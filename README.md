@@ -16,7 +16,7 @@ FormalChem is designed for the **full breadth of theoretical and computational c
 
 FormalChem synthesizes proven organizational patterns from leading Lean 4 scientific repositories:
 
-- **Domain-modular core library (`ChemPaperLib/`)** — inspired by [PhysLean / Physlib](https://github.com/HEPLean/PhysLean), [Lean4PHYS](https://openreview.net/), and [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) (`PaperLib`).
+- **Domain-modular core library (`ChemPaperLib/`)** — inspired by and complementary to [`leanprover-community/physlib`](https://github.com/leanprover-community/physlib), [Lean4PHYS](https://openreview.net/), and [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) (`PaperLib`); see [`ROADMAP.md`](ROADMAP.md) for ecosystem positioning and upstream reuse policies.
 - **Explicit separation of physical assumptions and mathematical theorems** — empirical approximations (e.g., ideal-solution behavior, quasi-steady-state approximations, mean-field lateral interactions, Born–Oppenheimer separation) are encoded as explicit typed hypotheses (`ModelAssumptions`) rather than hidden premises.
 - **Controlled `Megatheorems` registry** — following `formal-papers`, widely accepted upstream textbook theorems not yet in Mathlib may be isolated in [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.md) with mandatory citations and systematic discharge tracking; novel lemmas of a target paper may never be axiomatized.
 - **Statements vs. Proofs separation ([`Conjectures/`](Conjectures/README.md), [`STATEMENTS.md`](STATEMENTS.md), [`PROOFS.md`](PROOFS.md))** — inspired by [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
@@ -94,7 +94,7 @@ FormalChem/
 
 ### Key Documentation
 
-- [Whole-Chemistry Roadmap (`ROADMAP.md`)](ROADMAP.md) — concrete formalization targets across all 14 domains and phased release milestones.
+- [Whole-Chemistry Roadmap (`ROADMAP.md`)](ROADMAP.md) — ecosystem positioning & upstream reuse policy, concrete formalization targets across all 14 domains, and Milestone 1–2 expansion plans.
 - [Formal Statements Index (`STATEMENTS.md`)](STATEMENTS.md) — paper, conjecture, and comparator targets synchronized with `formalization.yaml`.
 - [Kernel-Verified Proofs Index (`PROOFS.md`)](PROOFS.md) — zero-`sorry` theorems verified under Lean 4 kernel axiom checks.
 - [Megatheorems Policy & Registry (`ChemPaperLib/Megatheorems/README.md`)](ChemPaperLib/Megatheorems/README.md) — admission criteria, CI enforcement, and discharge workflow.
@@ -114,6 +114,8 @@ While FormalChem spans all domains of theoretical chemistry ([`ROADMAP.md`](ROAD
 | `M1-B2` | `Papers/ComplexBalancedGAC` | Complex-Balanced Global Attractor Conjecture (single- and multi-linkage formalization bridging weakly reversible persistence) | `in_progress` |
 | `M1-A1` | `Papers/ElectrocatalysisHER_OER` | Non-equilibrium steady-state uniqueness, global convergence, and polarization monotonicity for surface-site-conserved HER (Volmer–Heyrovsky–Tafel) & 4-step OER microkinetics | `in_progress` |
 | `M1-A2` | `Papers/FrumkinMultistationarity` | Non-mass-action Frumkin/Temkin lateral-interaction surface networks: sufficient conditions for hysteresis-free global stability & certified saddle-node multistationarity witnesses | `in_progress` |
+
+For the five prioritized `planned` **Milestone 2** cross-chemistry expansion tracks (stoichiometry/FBA, axiomatic thermodynamics & phase equilibria, phase-diagram convex hulls, chemical group representation theory, and DFT/QSSA approximation-boundary auditing) and upstream reuse guidelines, see [`ROADMAP.md`](ROADMAP.md#phased-release-plan). For multi-domain candidate open problems, see [`Conjectures/README.md`](Conjectures/README.md).
 
 ---
 

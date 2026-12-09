@@ -6,11 +6,34 @@ Every scientific target follows the core FormalChem contract ([`AI-POLICY.md`](A
 
 ---
 
+## Ecosystem Positioning & Upstream Dependencies
+
+FormalChem is designed to complement existing Lean 4 scientific formalization efforts through explicit upstream reuse and deduplication rather than parallel reimplementation.
+
+### Complementary Lean 4 Scientific Ecosystems
+
+- **Physics (`leanprover-community/physlib`, Apache-2.0)**: [`leanprover-community/physlib`](https://github.com/leanprover-community/physlib) already develops formal physics infrastructure including reciprocal crystal lattices (`PhyslibAlpha/CondensedMatter/Crystal/Reciprocal.lean`), Bloch theory (`Bloch/FiniteBloch.lean`, `Bloch/Spectrum.lean`), and quantum information entropy (`QuantumInfo/Entropy/`). FormalChem aims to interface with `physlib` for shared condensed-matter and quantum-information foundations rather than reimplementing them.
+- **Biology (`fractastical/leanbio`)**: [`fractastical/leanbio`](https://github.com/fractastical/leanbio) targets biological formalizations, complementing FormalChem's `Biochemistry` modules focused on stoichiometric networks, flux cones, and kinetic reduction.
+- **Chemical Engineering & Single-Topic Libraries**: Focused libraries such as [`ATOMSLab/LeanLJ`](https://github.com/ATOMSLab/LeanLJ) (Lennard-Jones), [`ATOMSLab/LeanBET`](https://github.com/ATOMSLab/LeanBET) (BET adsorption), [`ATOMSLab/LeanDimensionalAnalysis`](https://github.com/ATOMSLab/LeanDimensionalAnalysis) ([arXiv:2509.13142](https://arxiv.org/abs/2509.13142)), [`ATOMSLab/LeanChemicalTheories`](https://github.com/ATOMSLab/LeanChemicalTheories) ([arXiv:2610.36343](https://arxiv.org/abs/2610.36343)), and [`Oscario0/RealLike`](https://github.com/Oscario0/RealLike) (unifying symbolic `Real` proofs with executable `Float` evaluation) address specialized topics and numerical interfaces. FormalChem avoids reimplementing standalone BET or Lennard-Jones libraries unless minimal integration into unified `ChemPaperLib` abstractions is required, while evaluating `RealLike`-style proof/numeric interfaces for `Foundations` and `SurfaceAndCatalysis`.
+- **Formula & Genealogy Catalogs**: [`JGong-CatenaryGong/chem-genealogy-public`](https://github.com/JGong-CatenaryGong/chem-genealogy-public) ([arXiv:2609.32251](https://arxiv.org/abs/2609.32251)) organizes chemical relations and derivation lineage, serving as a complementary catalog alongside FormalChem's machine-checked proof library.
+
+### Reusable Apache-2.0 Mathematical Foundations & Tooling to Evaluate
+
+- **[`google-deepmind/formal-papers`](https://github.com/google-deepmind/formal-papers) (`PaperLib`, Apache-2.0)**: Candidate upstream source for convex duality (`LegendreDuality`, `FenchelRockafellar`, `KreinMilman`, `LineFreePolyhedron`, `Majorization`), bipartite graph spectra (`Sachs/BipartiteSpectrum`), and statistical entropy (`Entropy/GibbsBoltzmann`), directly supporting `Thermodynamics`, `StatisticalMechanics`, `Structure`, `MaterialsAndSolidState`, and `Biochemistry`.
+- **[`openai/math`](https://github.com/openai/math) (Apache-2.0)**: Candidate upstream reference and foundation for `MassAction.lean` (weakly reversible persistence in `Kinetics`) and quantum Coulomb / representability modules—including known counterexamples to naive local-potential $L^{3/2} + L^\infty$ Kohn–Sham ensemble representability, which motivate framing `QuantumChemistry` around Levy–Lieb constrained-search convex duality with explicit unique-continuation hypotheses.
+- **[`lean-dojo/PDEAtlas`](https://github.com/lean-dojo/PDEAtlas) & [`lean-dojo/SymLean`](https://github.com/lean-dojo/SymLean) ([arXiv:2612.04720](https://arxiv.org/abs/2612.04720))**: Candidate PDE and symbolic-computation dependencies to evaluate for `MaterialsAndSolidState` (Fick and Nernst–Planck transport PDEs) and `QuantumChemistry`.
+
+### FormalChem's Distinct Scope
+
+FormalChem focuses on building a unified, reusable, cross-domain **`ChemPaperLib`** emphasizing deep analytic, geometric, convex-duality, and representation-theoretic proofs paired with explicit `ModelAssumptions` approximation-boundary auditing, rather than isolated standalone formula cards.
+
+---
+
 ## Domain-by-Domain Formalization Plan
 
 ### 1. `Foundations` — Stoichiometry, Conservation & Units
 
-- **SI / CODATA Dimensional Analysis** (`proved` in `v0.1` via `ChemPaperLib/Foundations/Units.lean`): Strongly typed dimensional quantities (`BaseDimension`, `Dimension`, `Quantity`), derived thermodynamic/electrochemical dimensions, and exact 2019 SI fundamental constants ($N_A$, $k_B$, $e$, $h$, $R = N_A k_B$, $F = N_A e$) with positivity and consistency theorems.
+- **SI / CODATA Dimensional Analysis** (`proved` in `v0.1` via `ChemPaperLib/Foundations/Units.lean`): Strongly typed dimensional quantities (`BaseDimension`, `Dimension`, `Quantity`), derived thermodynamic/electrochemical dimensions, and exact 2019 SI fundamental constants ($N_A$, $k_B$, $e$, $h$, $R = N_A k_B$, $F = N_A e$) with positivity and consistency theorems; future work evaluates `RealLike`-style bridges between symbolic `Real` proofs and executable `Float` evaluation.
 - **Periodic Table & Isotope Data** (`planned`): Typed representations of atomic number, mass number, nuclear charge, valence electron shells, and standard isotopic abundance simplices.
 - **Stoichiometric Matrices & Conservation Laws** (`planned`): Species–reaction stoichiometry matrices $S$, elemental composition matrices $E$, mass/element/charge conservation ($E S = 0$), stoichiometric compatibility classes, and rank-nullity invariants linking reaction subspaces to conserved moieties.
 
@@ -24,7 +47,7 @@ Every scientific target follows the core FormalChem contract ([`AI-POLICY.md`](A
 
 - **Born–Oppenheimer Separation** (`planned`): Explicit adiabatic / clamped-nuclei `ModelAssumptions` separating electronic parametric Hamiltonians $H_{\text{el}}(R)$ from nuclear motion, defining potential energy surfaces cleanly without conflating approximation with exact identity.
 - **Rayleigh–Ritz Variational Principle** (`planned`): Ground-state energy upper-bound theorems on Hilbert spaces and finite-dimensional Galerkin / basis-set subspaces, plus Hylleraas–Undheim–MacDonald interlacing bounds for excited states.
-- **Hohenberg–Kohn Theorems (DFT Foundations)** (`planned`): First Hohenberg–Kohn injectivity theorem (external potential modulo additive constant determined by non-degenerate ground-state density), second variational theorem, and the Levy–Lieb constrained-search universal functional $F[\rho]$.
+- **Hohenberg–Kohn Theorems & Levy–Lieb DFT Foundations** (`planned`): First Hohenberg–Kohn injectivity theorem under explicit unique-continuation hypotheses, second variational theorem, and the Levy–Lieb constrained-search universal functional $F[\rho]$ with explicit representability boundaries.
 - **Hellmann–Feynman Theorem** (`planned`): Derivative of parametric eigenvalues with respect to nuclear coordinates or external fields under explicit differentiability and normalization hypotheses, along with the molecular virial theorem.
 - **Woodward–Hoffmann Orbital Symmetry Rules** (`planned`): Formal conservation of orbital symmetry along symmetry-preserving reaction coordinates for electrocyclic, cycloaddition, and sigmatropic pericyclic reactions via orbital/state correlation parity.
 
@@ -50,7 +73,7 @@ Every scientific target follows the core FormalChem contract ([`AI-POLICY.md`](A
 
 ### 7. `SurfaceAndCatalysis` — Adsorption, Microkinetics & Lateral Interactions
 
-- **Adsorption Isotherms** (`planned`): Algebraic and statistical-mechanical derivations of Langmuir (single- and multi-site competitive), BET (multilayer), Frumkin, and Temkin adsorption isotherms, with explicit surface-uniformity and interaction hypotheses.
+- **Adsorption Isotherms** (`planned`): Algebraic and statistical-mechanical derivations of Langmuir (single- and multi-site competitive), Frumkin, and Temkin adsorption isotherms with explicit surface-uniformity and interaction hypotheses (avoiding standalone duplication of existing BET or Lennard-Jones libraries unless needed for unified `ChemPaperLib` integration, while evaluating `RealLike`-style proof/numeric interfaces).
 - **Coverage Simplices & Microkinetic Conservation** (`in_progress` in Milestone 1): Positive-orthant and closed-simplex invariance for catalytic site conservation $\sum_i \theta_i + \theta_* = 1$.
 - **Sabatier Volcano Bounds** (`planned`): Upper bounds on catalytic turnover frequency under linear scaling relations (Brønsted–Evans–Polanyi and adsorption-energy correlations), characterizing optimal binding descriptors.
 - **Lateral-Interaction Multistationarity** (`in_progress` in Milestone 1): Non-mass-action Frumkin/Temkin coverage-dependent kinetics—sufficient conditions for hysteresis-free global stability and certified saddle-node multistationarity witnesses (`M1-A2`).
@@ -64,10 +87,10 @@ Every scientific target follows the core FormalChem contract ([`AI-POLICY.md`](A
 
 ### 9. `MaterialsAndSolidState` — Lattices, Bands, Phase Stability & Transport
 
-- **Bravais Lattices & Reciprocal Space** (`planned`): Discrete rank-$d$ lattices in $\mathbb{R}^d$, dual/reciprocal lattice bases ($a_i \cdot b_j = 2\pi \delta_{ij}$), Wigner–Seitz cells, and first Brillouin zone geometry.
-- **Bloch's Theorem & Basic Band Theory** (`planned`): Commutation of translation operators with periodic Hamiltonians, Bloch wave decomposition $\psi_{n,k}(r) = e^{ik\cdot r} u_{n,k}(r)$, and basic energy-band periodicity and symmetry properties.
-- **Thermodynamic Convex-Hull Phase Stability** (`planned`): Lower convex envelope of formation energy over composition simplices, phase coexistence tie-lines, and energy-above-hull ($E_{\text{hull}} \ge 0$) stability criteria.
-- **Fickian & Nernst–Planck Transport** (`planned`): Flux conservation equations, Fick's laws, and Nernst–Planck electrodiffusion equations with zero-flux Boltzmann/Donnan equilibrium solutions.
+- **Bravais Lattices & Reciprocal Space** (`planned`): Discrete rank-$d$ lattices in $\mathbb{R}^d$, dual/reciprocal lattice bases ($a_i \cdot b_j = 2\pi \delta_{ij}$), Wigner–Seitz cells, and first Brillouin zone geometry—interfacing with `physlib` (`Reciprocal.lean`) rather than duplicating upstream lattice infrastructure.
+- **Bloch's Theorem & Basic Band Theory** (`planned`): Commutation of translation operators with periodic Hamiltonians, Bloch wave decomposition $\psi_{n,k}(r) = e^{ik\cdot r} u_{n,k}(r)$, and energy-band periodicity and symmetry properties—interfacing with `physlib` (`FiniteBloch.lean`, `Spectrum.lean`).
+- **Thermodynamic Convex-Hull Phase Stability** (`planned`): Lower convex envelope of formation energy over composition simplices, phase coexistence tie-lines, energy-above-hull ($E_{\text{hull}} \ge 0$) stability criteria, and machine-checkable common-tangent / phase-decomposition certificates.
+- **Fickian & Nernst–Planck Transport** (`planned`): Flux conservation equations, Fick's laws, and Nernst–Planck electrodiffusion equations with zero-flux Boltzmann/Donnan equilibrium solutions (evaluating `PDEAtlas` and `SymLean` as candidate PDE/symbolic dependencies).
 
 ### 10. `OrganicAndInorganic` — Coordination, Electron Counting & Polymers
 
@@ -100,7 +123,21 @@ Every scientific target follows the core FormalChem contract ([`AI-POLICY.md`](A
 |---|---|---|---|
 | **`v0.1` — Infrastructure, CI & Core Foundations** | Lean 4.34.1 + Mathlib `v4.34.1` build, kernel axiom CI (`verify_axioms.sh`, `check_repo.py`), `Meta.Status` & `Foundations.Units` (13 verified theorems), `Megatheorems` registry, whole-chemistry roadmap | `Meta`, `Foundations`, `Megatheorems` | **Current Release** |
 | **Milestone 1 (`v0.2` target) — CRNT & Electrocatalysis Vertical Slice** | First 4 zero-`sorry` paper formalizations (`M1-B1` Deficiency Theory, `M1-B2` Complex-Balanced GAC, `M1-A1` HER/OER Electrocatalysis, `M1-A2` Frumkin/Temkin Multistationarity) + initial `ComparatorChallenges/` | `Kinetics`, `SurfaceAndCatalysis`, `Electrochemistry`, `Thermodynamics`, `Dynamics` | `in_progress` |
-| **Milestone 2 (`v0.3+` candidates) — Cross-Chemistry Foundations** | Community- and maintainer-selected foundational modules across non-electrochemistry domains: stoichiometric conservation (`Foundations`), molecular graphs & point-group symmetry (`Structure`), axiomatic thermodynamics & Gibbs phase rule (`Thermodynamics`), Rayleigh–Ritz & Hohenberg–Kohn (`QuantumChemistry`), partition functions & equilibrium distributions (`StatisticalMechanics`), Bravais lattices & convex-hull phase stability (`MaterialsAndSolidState`), electron counting & Flory–Stockmayer (`OrganicAndInorganic`), FBA & MCA (`Biochemistry`) | All 12 scientific domains | `planned` |
+| **Milestone 2 (`v0.3+` candidates) — Cross-Chemistry Expansion** | Five prioritized Mathlib-4-accessible whole-chemistry tracks (detailed below) covering stoichiometry/FBA, axiomatic thermodynamics & phase equilibria, phase-diagram convex hulls, chemical group representation theory, and DFT/QSSA approximation-boundary auditing | All 12 scientific domains | `planned` |
+
+### Prioritized Milestone 2 Expansion Tracks (`planned`)
+
+The following five cross-chemistry tracks are prioritized **candidate** modules for Milestone 2 (`v0.3+`), selected for Mathlib 4 readiness, cross-domain reuse in `ChemPaperLib`, and maintainer/community claiming:
+
+1. **`Foundations` + `Biochemistry` — Stoichiometry, Flux Cones & FBA** (`planned`): Element and charge conservation ($E S = 0$), Gordan-type positive-integer reaction balancing, elementary flux mode (EFM) extreme-ray cones, and flux balance analysis (FBA) convex duality with conserved metabolite pools.
+2. **`Thermodynamics` — Axiomatic Entropy & Phase Equilibria** (`planned`): Manifold-free Lieb–Yngvason order-and-convexity existence and uniqueness of entropy, Legendre–Fenchel thermodynamic stability (evaluating `PaperLib` convex-duality tools), and a rigorous Gibbs phase rule under explicit regularity hypotheses.
+3. **`MaterialsAndSolidState` — Phase-Diagram Convex Hull & Certified Decomposition** (`planned`): Compositional phase-diagram convex-hull stability and machine-checkable common-tangent / phase-decomposition certificate verification, interfacing with `physlib` for reciprocal lattices and Bloch theory rather than duplicating them.
+4. **`OrganicAndInorganic` + `Structure` — Group Representation Theory in Chemistry** (`planned`): Character-theoretic crystal-field splitting ($O_h / T_d$), group-theoretic Jahn–Teller symmetry breaking, and Woodward–Hoffmann orbital-symmetry parity conservation.
+5. **`QuantumChemistry` + `Biochemistry` — Approximation-Boundary Auditing Pair** (`planned`): Finite-dimensional / lattice Levy–Lieb constrained-search DFT (with explicit unique-continuation and representability boundaries) paired with singular-perturbation $O(\varepsilon)$ trajectory error bounds for the Michaelis–Menten quasi-steady-state approximation (QSSA), moving beyond algebraic steady-state substitution.
+
+**Cross-cutting reuse & interoperability notes for Milestone 2:**
+- Evaluate `RealLike`-style proof/numeric interfaces in `Foundations` and `SurfaceAndCatalysis` so symbolic `Real` theorems can be linked cleanly to executable `Float` calculations.
+- Avoid reimplementing existing standalone single-topic libraries (such as BET adsorption or Lennard-Jones potentials) unless required for unified `ChemPaperLib` integration.
 
 ---
 
