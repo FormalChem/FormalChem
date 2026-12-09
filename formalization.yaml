@@ -2,7 +2,8 @@ schema_version: 1
 project: FormalChem
 core_library: ChemPaperLib
 license: Apache-2.0
-lean_version: "TBD (aligned with Milestone 1 toolchain freeze)"
+lean_version: "4.34.1"
+toolchain: "leanprover/lean4:v4.34.1"
 
 domains:
   - Foundations
@@ -21,20 +22,57 @@ domains:
   - Meta
 
 entries:
+  - id: CORE-META-01
+    title: "Formalization metadata and proof status"
+    domain: Meta
+    kind: core_library
+    path: ChemPaperLib/Meta/Status.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Meta.Status
+        declarations:
+          - ChemPaperLib.Meta.isKernelVerified_proved_standard
+          - ChemPaperLib.Meta.isKernelVerified_pending_false
+
+  - id: CORE-FOUND-01
+    title: "SI quantities, dimensions and defining constants"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/Units.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.Units
+        declarations:
+          - ChemPaperLib.Foundations.Units.concentration_add_volume
+          - ChemPaperLib.Foundations.Units.reactionRate_add_time
+          - ChemPaperLib.Foundations.Units.electricPotential_add_charge
+          - ChemPaperLib.Foundations.Units.avogadroConstant_pos
+          - ChemPaperLib.Foundations.Units.boltzmannConstant_pos
+          - ChemPaperLib.Foundations.Units.elementaryCharge_pos
+          - ChemPaperLib.Foundations.Units.planckConstant_pos
+          - ChemPaperLib.Foundations.Units.gasConstant_pos
+          - ChemPaperLib.Foundations.Units.faradayConstant_pos
+          - ChemPaperLib.Foundations.Units.gasConstant_value_eq
+          - ChemPaperLib.Foundations.Units.faradayConstant_value_eq
+
   - id: M1-B1
     title: "Feinberg Deficiency Zero and Deficiency One Theorems"
     domain: Kinetics
+    kind: paper
     path: Papers/DeficiencyTheory
     status: in_progress
-    axioms: standard_only
+    axioms: pending_proof
     notes: "Foundational CRNT algebraic and dynamical theorems supporting downstream catalytic and GAC formalizations."
 
   - id: M1-B2
     title: "Complex-Balanced Global Attractor Conjecture"
     domain: Kinetics
+    kind: paper
     path: Papers/ComplexBalancedGAC
     status: in_progress
-    axioms: standard_only
+    axioms: pending_proof
     references:
       - "arXiv:2609.24553 (Wiuf, 2026)"
       - "openai/math Family 149 (weakly reversible persistence, Apache-2.0)"
@@ -43,15 +81,17 @@ entries:
   - id: M1-A1
     title: "Non-Equilibrium Global Convergence and Monotonicity of HER/OER Electrocatalytic Microkinetics"
     domain: Electrochemistry
+    kind: paper
     path: Papers/ElectrocatalysisHER_OER
     status: in_progress
-    axioms: standard_only
+    axioms: pending_proof
     notes: "Surface-site-conserved simplex dynamics under Butler–Volmer potential coupling (VHT HER and 4-step OER)."
 
   - id: M1-A2
     title: "Global Stability and Multistationarity Thresholds for Frumkin/Temkin Lateral-Interaction Surface Networks"
     domain: SurfaceAndCatalysis
+    kind: paper
     path: Papers/FrumkinMultistationarity
     status: in_progress
-    axioms: standard_only
+    axioms: pending_proof
     notes: "Non-mass-action coverage-dependent kinetics: hysteresis-free sufficient conditions and certified multistationarity witnesses."

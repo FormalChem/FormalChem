@@ -1,0 +1,29 @@
+name = "FormalChem"
+defaultTargets = ["ChemPaperLib"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "ChemPaperLib"
+
+[[lean_lib]]
+name = "Papers"
+roots = []
+globs = ["Papers.+"]
+
+[[lean_lib]]
+name = "Conjectures"
+roots = []
+globs = ["Conjectures.+"]
+
+[[lean_lib]]
+name = "ComparatorChallenges"
+roots = []
+globs = ["ComparatorChallenges.+"]
