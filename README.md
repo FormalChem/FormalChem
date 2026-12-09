@@ -29,7 +29,7 @@ FormalChem synthesizes proven organizational patterns from leading Lean 4 scient
 ### Prerequisites
 
 - [`elan`](https://github.com/leanprover/elan) (automatically selects the pinned toolchain `leanprover/lean4:v4.34.1` from `lean-toolchain`)
-- Python 3 with `PyYAML` (`pip install pyyaml`)
+- Python 3 with `PyYAML` (`python3 -m pip install pyyaml` in a virtual environment, or `python3-yaml` via your system package manager)
 
 ### Build & Verify Locally
 

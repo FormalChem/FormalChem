@@ -16,9 +16,9 @@ Every scientific target follows the core FormalChem contract ([`AI-POLICY.md`](A
 
 ### 2. `Structure` — Molecular Graphs, Stereochemistry & Symmetry
 
-- **Molecular Graphs & Valence Invariants** (`planned`): Multigraph and weighted-graph models of chemical connectivity, valence and bond-order degree constraints, degree-sum / handshaking identities, and cyclomatic number (degree of unsaturation / ring-plus-double-bond equivalence).
+- **Molecular Graphs & Valence Invariants** (`planned`): Multigraph and weighted-graph models of chemical connectivity, valence and bond-order degree constraints, degree-sum / handshaking identities, and cyclomatic number (matching degree of unsaturation / ring-plus-double-bond equivalence when bond orders are encoded as edge multiplicities).
 - **Stereochemistry & Permutation Chirality** (`planned`): Oriented tetrahedral centers modeled via $S_4 / A_4$ parity, enantiomeric inversion, cis/trans double-bond invariants, and formalization of canonical priority-based configurational descriptors.
-- **Molecular Point Groups & Crystallographic Space Groups** (`planned`): Finite subgroups of $O(3)$ (Schoenflies classification: $C_n, D_n, T_d, O_h, I_h$), crystallographic restriction theorem, symmetry operations on molecular orbitals, and character orthogonality relations.
+- **Molecular Point Groups & Crystallographic Space Groups** (`planned`): Finite subgroups of $O(3)$ (Schoenflies classes such as $C_n, D_n, C_{nv}, D_{nh}, T_d, O_h, I_h$), crystallographic restriction theorem, symmetry operations on molecular orbitals, and character orthogonality relations.
 
 ### 3. `QuantumChemistry` — Electronic Structure & Orbital Symmetry
 
