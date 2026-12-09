@@ -1,0 +1,57 @@
+schema_version: 1
+project: FormalChem
+core_library: ChemPaperLib
+license: Apache-2.0
+lean_version: "TBD (aligned with Milestone 1 toolchain freeze)"
+
+domains:
+  - Foundations
+  - Structure
+  - QuantumChemistry
+  - Thermodynamics
+  - StatisticalMechanics
+  - Kinetics
+  - SurfaceAndCatalysis
+  - Electrochemistry
+  - MaterialsAndSolidState
+  - OrganicAndInorganic
+  - Biochemistry
+  - Dynamics
+  - Megatheorems
+  - Meta
+
+entries:
+  - id: M1-B1
+    title: "Feinberg Deficiency Zero and Deficiency One Theorems"
+    domain: Kinetics
+    path: Papers/DeficiencyTheory
+    status: in_progress
+    axioms: standard_only
+    notes: "Foundational CRNT algebraic and dynamical theorems supporting downstream catalytic and GAC formalizations."
+
+  - id: M1-B2
+    title: "Complex-Balanced Global Attractor Conjecture"
+    domain: Kinetics
+    path: Papers/ComplexBalancedGAC
+    status: in_progress
+    axioms: standard_only
+    references:
+      - "arXiv:2609.24553 (Wiuf, 2026)"
+      - "openai/math Family 149 (weakly reversible persistence, Apache-2.0)"
+    notes: "Covers single-linkage and multi-linkage complex-balanced GAC formalization and generalization."
+
+  - id: M1-A1
+    title: "Non-Equilibrium Global Convergence and Monotonicity of HER/OER Electrocatalytic Microkinetics"
+    domain: Electrochemistry
+    path: Papers/ElectrocatalysisHER_OER
+    status: in_progress
+    axioms: standard_only
+    notes: "Surface-site-conserved simplex dynamics under Butler–Volmer potential coupling (VHT HER and 4-step OER)."
+
+  - id: M1-A2
+    title: "Global Stability and Multistationarity Thresholds for Frumkin/Temkin Lateral-Interaction Surface Networks"
+    domain: SurfaceAndCatalysis
+    path: Papers/FrumkinMultistationarity
+    status: in_progress
+    axioms: standard_only
+    notes: "Non-mass-action coverage-dependent kinetics: hysteresis-free sufficient conditions and certified multistationarity witnesses."
