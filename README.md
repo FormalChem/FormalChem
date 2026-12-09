@@ -16,7 +16,7 @@ FormalChem is designed for the **full breadth of theoretical and computational c
 
 FormalChem synthesizes proven organizational patterns from leading Lean 4 scientific repositories:
 
-- **Domain-modular core library (`ChemPaperLib/`)** — inspired by and complementary to [`leanprover-community/physlib`](https://github.com/leanprover-community/physlib), [Lean4PHYS](https://openreview.net/), and [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) (`PaperLib`); see [`ROADMAP.md`](ROADMAP.md) for ecosystem positioning and upstream reuse policies.
+- **Domain-modular core library (`ChemPaperLib/`)** — inspired by and complementary to **PhysLean / Physlib** ([`leanprover-community/physlib`](https://github.com/leanprover-community/physlib), Apache-2.0) and [`google-deepmind/formal-papers`](https://github.com/google-deepmind/formal-papers) (`PaperLib`, Apache-2.0); see [`ROADMAP.md`](ROADMAP.md) for ecosystem positioning, upstream reuse, and license hygiene policies.
 - **Explicit separation of physical assumptions and mathematical theorems** — empirical approximations (e.g., ideal-solution behavior, quasi-steady-state approximations, mean-field lateral interactions, Born–Oppenheimer separation) are encoded as explicit typed hypotheses (`ModelAssumptions`) rather than hidden premises.
 - **Controlled `Megatheorems` registry** — following `formal-papers`, widely accepted upstream textbook theorems not yet in Mathlib may be isolated in [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.md) with mandatory citations and systematic discharge tracking; novel lemmas of a target paper may never be axiomatized.
 - **Statements vs. Proofs separation ([`Conjectures/`](Conjectures/README.md), [`STATEMENTS.md`](STATEMENTS.md), [`PROOFS.md`](PROOFS.md))** — inspired by [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
@@ -70,7 +70,7 @@ FormalChem/
 ├── ChemPaperLib/                            # Core reusable Lean 4 chemistry library (14 domains)
 │   ├── Foundations/                         # Elements, stoichiometry, conservation laws, SI/CODATA units
 │   ├── Structure/                           # Molecular graphs, bonding, stereochemistry, point/space groups
-│   ├── QuantumChemistry/                    # Born–Oppenheimer, variational principles, HF/DFT theory, orbital symmetry
+│   ├── QuantumChemistry/                    # Born–Oppenheimer, orbital symmetry, DFT/RDM interfaces & representability boundaries
 │   ├── Thermodynamics/                      # Axiomatic thermodynamics, state functions, phase rule, dissipation
 │   ├── StatisticalMechanics/                # Ensembles, partition functions, Legendre duality, TST
 │   ├── Kinetics/                            # Chemical reaction network theory (CRNT), mass-action & generalized kinetics
@@ -115,7 +115,7 @@ While FormalChem spans all domains of theoretical chemistry ([`ROADMAP.md`](ROAD
 | `M1-A1` | `Papers/ElectrocatalysisHER_OER` | Non-equilibrium steady-state uniqueness, global convergence, and polarization monotonicity for surface-site-conserved HER (Volmer–Heyrovsky–Tafel) & 4-step OER microkinetics | `in_progress` |
 | `M1-A2` | `Papers/FrumkinMultistationarity` | Non-mass-action Frumkin/Temkin lateral-interaction surface networks: sufficient conditions for hysteresis-free global stability & certified saddle-node multistationarity witnesses | `in_progress` |
 
-For the five prioritized `planned` **Milestone 2** cross-chemistry expansion tracks (stoichiometry/FBA, axiomatic thermodynamics & phase equilibria, phase-diagram convex hulls, chemical group representation theory, and DFT/QSSA approximation-boundary auditing) and upstream reuse guidelines, see [`ROADMAP.md`](ROADMAP.md#phased-release-plan). For multi-domain candidate open problems, see [`Conjectures/README.md`](Conjectures/README.md).
+For the five prioritized `planned` **Milestone 2** cross-chemistry expansion tracks (stoichiometry/FBA, axiomatic thermodynamics & phase equilibria, phase-diagram convex hulls, chemical group representation theory, and QSSA / electronic-structure approximation-boundary auditing), the planned post-Milestone-1 upgrade to `Lean 4.36.0`, and upstream reuse guidelines, see [`ROADMAP.md`](ROADMAP.md#phased-release-plan). For multi-domain candidate open problems, see [`Conjectures/README.md`](Conjectures/README.md).
 
 ---
 
