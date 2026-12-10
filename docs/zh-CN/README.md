@@ -1,0 +1,45 @@
+# 文档
+
+> 中文译本，对应英文 [`docs/README.md`](../README.md)，以英文版为准。
+> 同步标记：本页与英文页在同一次提交内维护；修改英文页时请在同一提交内更新本页。
+
+FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其他页的内容，定量结论一律回溯到 [`formalization.yaml`](../../formalization.yaml)。
+
+## 按角色的阅读路径
+
+**化学与化工研究者。** 先看 [README](../../README.zh-CN.md) 的覆盖表，确认 21 个域里哪些已有验证内容；再读 [`domains.md`](domains.md)，看你所在领域的定理以及它们成立的假设。你预期存在却找不到的浓度、光谱或反应器结论属于路线图缺口，而不是隐藏引理——[`ROADMAP.md`](../../ROADMAP.zh-CN.md) 会说明它在哪里。
+
+**Lean / Mathlib 使用者。** [`architecture.md`](architecture.md) 说明层次边界与目录结构；[`verification.md`](verification.md) 给出确切的构建与审计命令；[`PROOFS.md`](../../PROOFS.md) 按全名列出全部已登记定理。
+
+**审稿人或质疑者。** [`verification.md`](verification.md) 说明内核审计究竟证明了什么、不证明什么；[`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) 说明在类型检查之外还要求的语义审查。[`ComparatorChallenges/`](../../ComparatorChallenges/README.zh-CN.md) 的存在是为了让头条结论能从最小陈述被重新证明。
+
+**贡献者。** [`CONTRIBUTING.md`](../../CONTRIBUTING.zh-CN.md) 讲流程，[`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) 讲完整性规则，[`domains.md`](domains.md) 告诉你题目归哪个域。
+
+**AI Agent。** 动手前先读 [`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) 与 [`verification.md`](verification.md)。`formalization.yaml` 是机器可读的权威来源，散文文档由它派生。
+
+## 页面索引
+
+| 页面 | 回答什么问题 |
+|---|---|
+| [`architecture.md`](architecture.md) | 仓库如何分层，每层保证什么 |
+| [`verification.md`](verification.md) | 如何在本地复现全部结论，检查会拦下什么 |
+| [`domains.md`](domains.md) | 21 个域各自真正证明了什么 |
+| [`glossary.md`](glossary.md) | 这里的化学与 Lean 术语是什么含义 |
+| [`faq.md`](faq.md) | 范围、严谨性、许可与贡献方面的常见问题 |
+
+英文原文见 [`docs/`](../README.md)。
+
+## 单一事实来源
+
+| 事实 | 权威出处 |
+|---|---|
+| 条目、状态、公理配置、已声明定理 | [`formalization.yaml`](../../formalization.yaml) |
+| 定理级证明索引（生成视图） | [`PROOFS.md`](../../PROOFS.md) |
+| 论文、猜想与 comparator 的陈述目标 | [`STATEMENTS.md`](../../STATEMENTS.md) |
+| 已登记公理 | [`ChemPaperLib/Megatheorems/registry.yaml`](../../ChemPaperLib/Megatheorems/registry.yaml) |
+| 类型化域分类 | [`ChemPaperLib/Meta/Status.lean`](../../ChemPaperLib/Meta/Status.lean) |
+| 构建与审计行为 | [`scripts/`](../../scripts) |
+
+`scripts/check_repo.py` 会在索引行与目录在 ID、域、路径、状态、公理配置与定理集合上不一致时报错，因此这些字段不会静默漂移。行序不参与比较，`STATEMENTS.md` 的 `Statement / Target` 文字只检查非空，所以那里的措辞仍需人工审查。
+
+`STATEMENTS.md` 与 `PROOFS.md` 保持英文，理由是维护性而非解析限制：检查器按固定文件名读取它们，独立的中文副本不会影响解析，但一份权威索引比两份互相比对的索引更不容易漂移。若需要中文说明，写在本页或对应域目录，不另建索引。

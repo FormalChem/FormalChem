@@ -1,0 +1,98 @@
+# Architecture
+
+> 中文版： [`zh-CN/architecture.md`](zh-CN/architecture.md)。英文页为准；两页在同一次提交内维护。
+
+## Layers
+
+FormalChem separates reusable chemistry from per-paper work. The import direction is one-way and enforced.
+
+```text
+Mathlib v4.36.0  (pinned, external)
+      │
+      ├── GACPersistence          vendor/openai-math-persistence/  (vendored, independently compiled)
+      │
+ChemPaperLib/                     Domain-oriented core library
+      │   ├── <Domain>/            Verified modules, one directory per scientific domain
+      │   ├── Meta/                Typed domain, entry kind, status, axiom profile
+      │   └── Megatheorems/        Registered upstream axioms (registry, empty by default)
+      │
+      ├── Papers/<PaperSlug>/      Formalizations of one paper or one standard model
+      ├── Conjectures/             Open-problem statements (review required before
+      │                            statement_audited; existing records 待核定)
+      └── ComparatorChallenges/    Minimal-import statement targets for external re-proving
+```
+
+**Core must not depend on the leaves.** `scripts/check_repo.py` rejects any `import` of `Papers`, `Conjectures` or `ComparatorChallenges` from `ChemPaperLib/` or `ChemPaperLib.lean`. A result that a paper needs belongs in the core library; a paper may not become load-bearing for the library.
+
+**Layer guarantees.**
+
+| Layer | Guarantee |
+|---|---|
+| `ChemPaperLib/` | Reusable definitions and theorems, zero `sorry`, `standard_only` axioms, no import of the paper/conjecture/comparator layers |
+| `Papers/<Slug>/` | Zero-`sorry` formalization of one paper or one standard model, with a statement file and alignment notes mapping the source theorems or model assumptions |
+| `Conjectures/` | Statements that compile and may stay open; independent semantic review is required before `statement_audited`, and the public record of reviews for existing entries is 待核定 |
+| `ComparatorChallenges/` | Self-contained statement with minimal imports, intended to be re-proved independently |
+| `ChemPaperLib/Megatheorems/` | The only place an `axiom` may appear, registered and audited |
+| `vendor/` | Third-party code at a pinned commit SHA, compiled and scanned but not re-derived here |
+
+## The catalog
+
+[`formalization.yaml`](../formalization.yaml) is the authoritative machine-readable description of the repository. `scripts/check_repo.py` validates it and cross-checks it against `STATEMENTS.md` and `PROOFS.md`; those two Markdown files are views, not sources.
+
+An entry records `id`, `title`, `domain`, `kind`, `path`, `status` and `axioms`, plus the declarations that back its status:
+
+```yaml
+- id: M2-GibbsPhaseRule
+  title: "Reacting Gibbs phase rule and coexistence manifolds"
+  domain: Thermodynamics
+  kind: core_library
+  path: ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean
+  status: proved
+  axioms: standard_only
+  verified_declarations:
+    - module: ChemPaperLib.Thermodynamics.GibbsPhaseRule
+      declarations: [...]
+```
+
+Every declaration named in `verified_declarations` must resolve to a `.lean` file inside the entry's own `path`—or inside its `proof_path`, when a statement and its proof live in different files, as they do for the two GAC adapter entries—and every such declaration is re-checked in the Lean kernel by `scripts/verify_axioms.sh`. Naming an upstream theorem from another module is rejected, which prevents an entry from claiming credit for code it does not own.
+
+### Taxonomies
+
+| Field | Values |
+|---|---|
+| `domain` | the 21 registered domains: 19 scientific plus `Megatheorems` and `Meta` |
+| `kind` | `core_library`, `paper`, `conjecture`, `comparator` |
+| `status` | `planned`, `in_progress`, `statement_audited`, `proved` |
+| `axioms` | `standard_only`, `megatheorems`, `pending_proof` |
+
+The domain list is duplicated as a fixed list in `scripts/check_repo.py` and as a Lean enum in [`ChemPaperLib/Meta/Status.lean`](../ChemPaperLib/Meta/Status.lean). Both must agree with the catalog, so a domain cannot exist in prose alone.
+
+`Statement / Target` rows in [`STATEMENTS.md`](../STATEMENTS.md) cover the `paper`, `conjecture` and `comparator` kinds, plus any entry at `statement_audited` regardless of kind. [`PROOFS.md`](../PROOFS.md) covers every `proved` entry. Both files hold exactly one table with a fixed header, because the checker parses them structurally.
+
+## Verification chain
+
+```text
+lean-toolchain            → pins Lean 4.36.0
+lakefile.toml             → pins Mathlib v4.36.0, autoImplicit = false
+scripts/build_all.sh      → lake build of every library target
+scripts/check_repo.py     → hygiene, catalog, source scan, index sync
+scripts/verify_axioms.sh  → Lean kernel axiom audit of named declarations
+.github/workflows/ci.yml  → runs all of the above on push and pull request
+```
+
+`check_repo.py` and `verify_axioms.sh` fail closed: a missing file, an unparsable catalog, an unknown status or an unresolvable module is an error, never a skip. See [`verification.md`](verification.md) for what each guard rejects.
+
+## Assumption discipline
+
+Physical content is encoded as data, not as prose. Modules that rely on an approximation declare a structure or a parameter record—`ModelAssumptions` in several domains, `MMParams`, `VHTRates`, `FrumkinAdsorptionNetwork`, `MassAssumptions`, and so on—whose fields carry the regime restrictions and their proof obligations. Theorems then quantify over that structure, so a result is never silently conditioned on an unstated physical premise.
+
+Nine of the 37 core modules carry a `## ModelAssumptions` docstring section and 21 carry a Lean module docstring at all; in the remaining files the assumptions are those visible in the theorem signatures and parameter records. The domain catalogue in [`domains.md`](domains.md) collects them per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for existing entries is 待核定—see [`AI-POLICY.md`](../AI-POLICY.md).
+
+## Axiom control
+
+Permitted axioms are exactly `propext`, `Classical.choice` and `Quot.sound`. Anything else must be registered in [`ChemPaperLib/Megatheorems/registry.yaml`](../ChemPaperLib/Megatheorems/registry.yaml) with a reference, a justification, a discharge status and a review record; the admission rules are in [its README](../ChemPaperLib/Megatheorems/README.md). Two guards apply:
+
+- `scripts/verify_axioms.sh` computes the transitive axiom set of each named theorem in the Lean environment and rejects `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler` under every profile.
+- `scripts/check_repo.py` rejects global automation attributes (`simp`, `grind`, `aesop`, `instance`, `default_instance`) on axioms in the megatheorem namespace. The scan is directory- and name-based and does not resolve aliases, so it narrows the risk of implicit use of a registered axiom rather than eliminating it; review still matters.
+
+The registry is currently empty, so every theorem the catalog registers depends only on the three standard axioms. The kernel audit covers the declarations named in the catalog, not every lemma in the tree.

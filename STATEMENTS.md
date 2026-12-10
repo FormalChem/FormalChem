@@ -1,14 +1,20 @@
-# Formal Statements & Open Conjectures Index
+# Formal Statements and Conjectures Index
 
-This file tracks formal statement targets in `FormalChem` for papers (`Papers/`), open conjectures (`Conjectures/`), and self-contained verification interfaces (`ComparatorChallenges/`). It is synchronized automatically with [`formalization.yaml`](formalization.yaml) by `scripts/check_repo.py`.
+中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本文件保持英文，因为检查器按结构解析其表格。
 
 > **Current Totals:** 17 tracked entries (9 proved: 6 paper suites, 2 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
 
-Lifecycle statuses:
-- `planned` — scoped target not yet drafted in Lean 4.
-- `in_progress` — Lean 4 statement drafting and semantic review underway.
-- `statement_audited` — compiles in Lean 4 and has passed independent semantic review (see [`AI-POLICY.md`](AI-POLICY.md)).
-- `proved` — complete zero-`sorry` proof merged and kernel-verified (also listed in [`PROOFS.md`](PROOFS.md)).
+This file indexes the repository's statement targets: paper formalizations (`Papers/`), audited open conjectures (`Conjectures/`) and self-contained comparator challenges (`ComparatorChallenges/`). It is a view of [`formalization.yaml`](formalization.yaml) and is checked against it by `scripts/check_repo.py`; the catalog, not this page, is authoritative.
+
+Statuses follow the lifecycle defined in [`docs/architecture.md`](docs/architecture.md):
+- `planned`: scoped target, not yet drafted in Lean 4.
+- `in_progress`: statement drafting or semantic review underway.
+- `statement_audited`: compiles and has passed independent semantic review (see [`AI-POLICY.md`](AI-POLICY.md)).
+- `proved`: zero-`sorry` proof, kernel-audited, and also listed in [`PROOFS.md`](PROOFS.md).
+
+A statement target may remain open. An open conjecture is never axiomatized; see [`Conjectures/README.md`](Conjectures/README.md).
+
+Rows here serve two different purposes and should be read accordingly. A `comparator` or `paper` row is **foundation**: the result is known, and what is outstanding is the statement or its proof inside this repository. A `conjecture` row is a **problem**: the mathematics is open. The `kind` field in [`formalization.yaml`](formalization.yaml) decides which, and no row may claim a known theorem as a conjecture. The table below carries exactly the entries this index covers, and the checker fails if a row is missing, extra, or disagrees with the catalog.
 
 | ID | Domain | Statement / Target | Status | Path |
 |---|---|---|---|---|

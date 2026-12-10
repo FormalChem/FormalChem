@@ -1,52 +1,45 @@
-# Comparator Challenges — Self-Contained Verification Interface
+# Comparator Challenges
 
-`ComparatorChallenges/` provides minimal-import, self-contained Lean 4 statement targets for headline theorems in FormalChem, inspired by [`openai/math` ComparatorChallenges](https://github.com/openai/math).
+> 中文版： [`README.zh-CN.md`](README.zh-CN.md)。英文页为准；两页在同一次提交内维护。
 
-> **Current Status (`v0.2`):** **1 verified self-contained challenge** — [`ComparatorChallenges/ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean) (`M1-GAC-Comparator`, `proved` via [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean), `standard_only`).
+Minimal-import, self-contained Lean 4 statement targets for headline FormalChem results, in the spirit of the comparator challenges in `openai/math`.
 
----
+> **Current status:** one verified challenge — [`ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean), catalog entry `M1-GAC-Comparator`, `proved` through [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean) under `standard_only` axioms.
 
-## Purpose
+## Why this directory exists
 
-Large formalization libraries naturally accumulate helper modules, tactics, and domain abstractions. To guarantee that a headline chemistry theorem can be audited and independently re-proved without hidden definitions or implicit assumptions, `ComparatorChallenges/` enforces a strict separation between **problem statement** and **proof implementation**:
+A large formalization library accumulates helper modules, tactics and domain abstractions. Those are useful for proving and harmful for auditing: a reader who wants to know exactly what is claimed should not have to reconstruct it from the library's internals.
 
-- Reviewers can inspect a single compact statement file to confirm exactly what is being claimed.
-- Independent human contributors and automated provers can submit alternative proofs against the exact same Lean type signature.
+A comparator challenge is therefore a single compact file that states the claim with as little machinery as possible. A reviewer reads it directly, and an independent prover—human or automated—can submit an alternative proof against the same Lean type signature.
 
----
+## Specification
 
-## Specification & File Layout
+Each challenge lives in `ComparatorChallenges/<ChallengeSlug>/` or as a standalone `ComparatorChallenges/<ChallengeSlug>.lean`.
 
-Each challenge resides under `ComparatorChallenges/<ChallengeSlug>/` (or as a standalone `ComparatorChallenges/<ChallengeSlug>.lean` file):
+1. **Minimal imports.** Lean core and Mathlib only, plus—when genuinely essential—audited `ChemPaperLib` definitions with zero axioms. No proof-engineering helpers, no custom tactics, no non-standard axioms.
+2. **Explicit physical assumptions.** Every empirical or regime assumption (mass action, Butler–Volmer kinetics, site conservation, mean-field interaction, ideal-solution chemical potential) appears as a typed parameter or assumption structure in the challenge signature. A solution must satisfy the exact universally quantified statement without strengthening hypotheses or specializing parameters.
+3. **Zero-`sorry` solutions.** Every claimed solution compiles against the challenge statement with zero `sorry` and passes the semantic audit required by [`AI-POLICY.md`](../AI-POLICY.md). The challenge file itself is a statement; the solution lives elsewhere.
 
-1. **Minimal-Import Statement File**:
-   - Imports only Lean core / Mathlib (plus, when essential, strictly audited foundational definitions from `ChemPaperLib` with zero axioms).
-   - Contains **no** proof-engineering helpers, custom tactics, or non-standard axioms.
-   - Uses `autoImplicit = false` and `relaxedAutoImplicit = false` (enforced globally by `lakefile.toml`).
-2. **Explicit Separation of Physical Assumptions**:
-   - Every empirical or regime assumption (e.g., mass-action law, Butler–Volmer kinetics, site conservation, Frumkin mean-field interaction, ideal-solution chemical potential) is represented explicitly as a typed parameter or `ModelAssumptions` structure in the challenge signature.
-   - A solution proof must satisfy the exact universally quantified statement without strengthening hypotheses or specializing physical parameters.
-3. **Zero-`sorry` Solution Verification**:
-   - Every claimed solution must compile cleanly against the challenge statement with zero `sorry` and pass semantic audit as required by [`AI-POLICY.md`](../AI-POLICY.md).
+`autoImplicit = false` and `relaxedAutoImplicit = false` are set project-wide in `lakefile.toml`, so an unbound identifier in a challenge is an error rather than a silently generalized variable.
 
----
+## Verification
 
-## Kernel-Backed Verification (`v0.2`)
-
-In `v0.2`, verification of declarations and axiom dependencies is enforced directly through the Lean 4 kernel via `scripts/verify_axioms.sh` and `scripts/check_repo.py`:
+Declarations and axiom dependencies are checked in the Lean 4 kernel:
 
 ```bash
 scripts/verify_axioms.sh --profile standard_only <ModuleName> <Decl1> [Decl2 ...]
 ```
 
-For each declared theorem, `scripts/verify_axioms.sh` queries Lean's `Lean.Environment` and `Lean.collectAxioms` to verify that:
+For each named declaration the script confirms that:
 
-1. Every listed declaration exists in the compiled environment as an actual `theorem` (`ConstantInfo.thmInfo`, never an `axiom`, `def`, or `opaque`).
-2. Each declaration's defining module matches `<ModuleName>` verbatim (preventing substitution of unrelated upstream theorems).
-3. Transitive axiom dependencies contain zero `sorryAx` and stay strictly within `{propext, Classical.choice, Quot.sound}` (or, if explicitly declared `megatheorems`, within active registered entries of [`ChemPaperLib/Megatheorems/registry.yaml`](../ChemPaperLib/Megatheorems/registry.yaml)).
+1. it exists as a genuine `theorem` (`ConstantInfo.thmInfo`) rather than an `axiom`, `def` or `opaque`;
+2. its defining module matches `<ModuleName>` verbatim, preventing substitution of an unrelated upstream theorem;
+3. its transitive axiom dependencies contain no `sorryAx` and stay within `{propext, Classical.choice, Quot.sound}`, or within active registry entries when the profile is `megatheorems`.
 
----
+Statement-only targets use `--check-statement`, which checks that each named declaration exists and is defined in the expected module. It does not compare Lean signatures.
 
-## Future Compatibility with Standalone Comparator Tooling
+## Relation to the full library
 
-The minimal-import statement/solution split in `ComparatorChallenges/` is intentionally structured to remain compatible with standalone `comparator`-style verification tools (which check definitional signature equivalence between an untrusted solution environment and a trusted challenge statement environment). With the first Milestone 1 challenge (`M1-GAC-Comparator`) verified, FormalChem plans to pair kernel verification with automated comparator checks in CI.
+The challenge is written from the paper formalization, never the other way round: `M1-GAC-Comparator` is discharged by `ComparatorAdapter.lean` in the paper suite, and the adapter is what the kernel audits. What the catalog check compares is metadata and the registered theorem set—entry ID, domain, path, status, axiom profile and declarations—not a definitional comparison of the two Lean signatures. A true signature-level comparison is planned; until then, a reader who wants the strongest guarantee should compare the two statements by inspecting them.
+
+Tooling compatibility with external `comparator`-style checkers—definitional signature equivalence between an untrusted solution environment and a trusted statement environment—is a planned CI addition; see the infrastructure section of [`ROADMAP.md`](../ROADMAP.md). Until it lands, the guarantee is kernel verification of the declarations the catalog registers, performed on every run.

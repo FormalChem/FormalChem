@@ -1,164 +1,150 @@
 # FormalChem & ChemPaperLib
 
-**FormalChem** is an open-source initiative to formalize the mathematical and theoretical foundations of chemistry—along with landmark papers and open conjectures across the chemical sciences—in **Lean 4** (built on top of Mathlib).
+> 中文版： [`README.zh-CN.md`](README.zh-CN.md)。英文页为准；两页在同一次提交内维护。
 
-Its core reusable library is **`ChemPaperLib`**.
+**FormalChem** formalizes the mathematical foundations of chemistry in **Lean 4** on top of Mathlib. Its scope is the full breadth of the chemical sciences—physical, organic, inorganic, analytical, polymer, nuclear, computational, environmental and engineering chemistry. What is verified so far is narrower, and is stated exactly below.
 
-> **Status (Milestone 1 + Milestone 2 Core Verified):** Built on **Lean 4.36.0** and **Mathlib `v4.36.0`**. FormalChem currently provides **200 distinct kernel-verified theorems** across **25 audited entries**—**19 core `ChemPaperLib` modules (167 theorems)**, **4 complete paper formalizations (31 theorems)**, **1 conjecture adapter (1 theorem)**, and **1 self-contained comparator challenge (1 theorem)**—all verified under `standard_only` axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. Together, **Milestone 1** (CRNT, open thermodynamics, and electrocatalysis vertical slice: 82 theorems across 14 entries) and **Milestone 2 Core** (11 new pure-Mathlib `v4.36.0` modules spanning stoichiometry, flux cones, FBA, bridges, and axiomatic/differential thermodynamics: 118 theorems across 11 entries) are `proved` and merged on `main`, alongside hardened `v0.2` kernel-backed CI (`scripts/verify_axioms.sh`, `scripts/check_repo.py`, `.github/workflows/ci.yml`), a controlled megatheorem registry, and a **21-domain whole-chemistry architecture and roadmap** (**19 scientific domains + 2 infrastructure namespaces**) covering the full breadth of IUPAC/ACS modern chemistry and chemical engineering.
+The reusable core library is **`ChemPaperLib`**.
 
----
-
-## Vision & Design Principles
-
-Chemistry and chemical engineering span an extraordinary spectrum of formal mathematical structures—from stoichiometry, molecular graphs, symmetry groups, and quantum mechanics to thermodynamics, statistical mechanics, chemical reaction network theory, surface catalysis, electrochemistry, solid-state materials, coordination and organic chemistry, biochemical networks, analytical chemometrics, polymer and soft-matter physics, transport and reactor engineering, spectroscopy and photochemistry, nuclear and radiochemistry, computational potential-energy surfaces, and environmental geochemistry. While mathematics, computer science, and theoretical physics have built active Lean 4 formalization ecosystems, **chemistry benefits from a unified, community-extensible formalization foundation** that connects seamlessly with peer libraries rather than fragmenting into isolated silos.
-
-FormalChem is built around **open interoperability and full-spectrum rigor**:
-
-- **Inclusive & interoperable across the full breadth of chemistry**: FormalChem welcomes contributions from every branch of theoretical, computational, and mathematical chemistry—from foundational textbook laws and reusable core definitions to frontier papers, open conjectures, self-contained comparator challenges, and future audited bridges to Apache-2.0/MIT sibling projects such as **PhysLean / Physlib** ([`leanprover-community/physlib`](https://github.com/leanprover-community/physlib), Apache-2.0), [`hyllios/lean_dft`](https://github.com/hyllios/lean_dft) (Apache-2.0), [`the-matter-lab/fqchem`](https://github.com/the-matter-lab/fqchem) (Apache-2.0), [`google-deepmind/formal-papers`](https://github.com/google-deepmind/formal-papers) (Apache-2.0), [`openai/math`](https://github.com/openai/math) (Apache-2.0), and [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) (MIT). At the same time, FormalChem upholds strict scientific authority: currently FormalChem builds on **`Mathlib v4.36.0`** (pinned upstream-built foundation via official precompiled oleans, `lake-manifest.json` commit SHA) and has independently compiled and kernel-audited the vendored Apache-2.0 **`openai/math` / `BitMiracle-AI`** persistence modules (`vendor/openai-math-persistence/`); no external Lean library, proof, or preprint is adopted as a dependency or endorsed as verified by FormalChem until it passes explicit Apache-2.0/MIT license and commit-SHA provenance verification, independent semantic review of definitions and theorem statements, and full local reproduction and kernel axiom auditing inside FormalChem's CI (see [`ROADMAP.md`](ROADMAP.md#upstream-evaluation--independent-reproduction-policy)).
-- **100% open-source & end-to-end reproducible**: Released under **Apache-2.0** with zero closed or private kernel dependencies—every claimed proof reproduces cleanly from scratch via `lake build`, repository CI, and direct Lean 4 kernel axiom auditing (`scripts/verify_axioms.sh` and `scripts/check_repo.py`).
-- **Explicit separation of physical assumptions and mathematical theorems**: Empirical approximations (e.g., ideal-solution behavior, quasi-steady-state approximations, mean-field lateral interactions, Born–Oppenheimer separation) are encoded as explicit typed hypotheses (`ModelAssumptions`) rather than hidden premises.
-- **Controlled `Megatheorems` registry**: Following `formal-papers`, widely accepted upstream textbook theorems not yet in Mathlib may be isolated in [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.md) with mandatory citations and systematic discharge tracking; novel lemmas of a target paper may never be axiomatized.
-- **Statements vs. Proofs separation & self-contained verification**: Open conjectures ([`Conjectures/`](Conjectures/README.md), [`STATEMENTS.md`](STATEMENTS.md), [`PROOFS.md`](PROOFS.md), inspired by [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures)) and minimal-import verification interfaces ([`ComparatorChallenges/`](ComparatorChallenges/README.md), inspired by [`openai/math`](https://github.com/openai/math)) enable independent semantic auditing and re-proving of headline theorems without hidden assumptions.
-- **Built for long-term scale**: The `v0.2` CI pipeline already enforces compiler-trust guards (`import all`, `@[csimp]`, `@[extern]`, `Lean.ofReduceBool`, `Lean.trustCompiler`), the automated megatheorem contagion firewall, and the `ChemPaperLib` layer-import boundary; planned future hardening adds an optional `ChemPaperLibAlpha` staging namespace (`noAlphaImports`), sidecar `annotations/`, automated statement-signature checks for `ComparatorChallenges/`, `VacuityAudit` checks for hypothesis satisfiability, and `formalization.yaml v0.4` (`premise_gaps`) metadata (see [`ROADMAP.md`](ROADMAP.md#toolchain--infrastructure-evolution)).
+> **Status:** **538 kernel-verified theorems** across **43 catalogued entries**, on **Lean 4.36.0 / Mathlib `v4.36.0`**. Every entry is `proved` under the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. Coverage spans **14 of the 19 scientific domains** plus the `Meta` infrastructure namespace; the remaining five domains are the active Milestone 3 Wave 3 line (see [`ROADMAP.md`](ROADMAP.md)). The figures are taken from [`formalization.yaml`](formalization.yaml). `scripts/check_repo.py` checks [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md) against it on ID, domain, path, status, axiom profile and the declared theorem set; this table and the domain catalogue are maintained by hand and reviewed.
 
 ---
 
-## Quick Start & Local Verification
+## What this repository is for
 
-### Prerequisites
+Chemistry has an active informal mathematical tradition—thermodynamic identities, reaction-network theory, microkinetic models, spectral selection rules—but almost none of it is machine-checked. FormalChem provides a shared, reusable Lean 4 base so that chemical results can be stated precisely, proved once, and reused across subfields instead of being re-derived in isolation.
 
-- [`elan`](https://github.com/leanprover/elan) (automatically selects the pinned toolchain `leanprover/lean4:v4.36.0` from `lean-toolchain`)
-- Python 3 with `PyYAML` (`python3 -m pip install pyyaml` in a virtual environment, or `python3-yaml` via your system package manager)
+The library is built on four commitments:
 
-### Build & Verify Locally
+- **Full coverage, one taxonomy.** 19 scientific domains aligned with IUPAC divisions and ACS technical disciplines, plus `Megatheorems` and `Meta` infrastructure namespaces—21 domains registered in [`formalization.yaml`](formalization.yaml) and mirrored in [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean). Domain, entry kind, status and axiom profile are typed Lean enums, not free-text labels.
+- **Hypotheses are explicit.** Empirical content—ideal-solution behaviour, quasi-steady state, mean-field lateral interactions, Born–Oppenheimer separation, constant relative volatility—enters as data: either a typed structure such as `ModelAssumptions` passed as a hypothesis, or a parameter record whose fields carry the regime restrictions. Where a module carries a module docstring or a `## ModelAssumptions` section, it restates them in words; the domain catalogue collects them per domain.
+- **Axioms are controlled.** The only permitted axioms are the three Lean/Mathlib foundations. Any additional axiom must be registered, justified and tracked in [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.md); a CI firewall blocks global automation attributes on registered axioms so they cannot leak silently into unrelated proofs.
+- **Statements are separable from proofs.** Paper suites, open conjectures ([`Conjectures/`](Conjectures/README.md)) and self-contained verification targets ([`ComparatorChallenges/`](ComparatorChallenges/README.md)) keep a compact statement file apart from the proof engineering, so an external reviewer can read exactly what is claimed and re-prove it.
+
+Interoperability with sibling Lean 4 projects is welcome but never assumed: see the [upstream evaluation and independent reproduction policy](ROADMAP.md#upstream-evaluation-and-independent-reproduction-policy). Only Mathlib and the vendored, independently compiled persistence modules in [`vendor/openai-math-persistence/`](vendor/openai-math-persistence/ATTRIBUTION.md) currently count as verified dependencies. Every other project named in the roadmap is tracked for evaluation and is **not** endorsed as verified by FormalChem.
+
+## Two ways to take part
+
+The work splits into **foundation** and **problem**, and the distinction is kept explicit in the catalog:
+
+- **Foundation** — a theorem that is already known but not yet formalized here. This covers core modules still to be built (`kind: core_library`, typically `planned`) and classical theorems stated in minimal form for independent re-proof (`ComparatorChallenges/`, `kind: comparator`, `statement_audited`).
+- **Problem** — a question that is genuinely open in the literature, verified against primary sources before entry (`Conjectures/`, `kind: conjecture`, `statement_audited`).
+
+A known theorem is never filed as a conjecture, and an open problem is never described as awaiting formalization or axiomatized to make a build pass. Details and the contribution workflow are in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
+
+## Quick start
 
 ```bash
-# 1. Fetch precompiled Mathlib v4.36.0 oleans
+# 1. Install elan (selects the pinned toolchain from lean-toolchain)
+#    https://github.com/leanprover/elan
+
+# 2. Fetch precompiled Mathlib v4.36.0 oleans
 lake exe cache get
 
-# 2. Build ChemPaperLib, GACPersistence, Papers, Conjectures, and ComparatorChallenges
+# 3. Build every library target
 bash scripts/build_all.sh
 
-# 3. Run full repository, catalog-sync, static hygiene, and Lean kernel axiom verification
+# 4. Verify catalog sync, public hygiene, source policy and kernel axioms
 python3 -B scripts/check_repo.py
 ```
 
-`scripts/build_all.sh` builds `ChemPaperLib`, `Papers`, `Conjectures`, `ComparatorChallenges`, and `GACPersistence`. `scripts/check_repo.py` validates `formalization.yaml` (including exact alignment with `lean-toolchain`) and `ChemPaperLib/Megatheorems/registry.yaml`, enforces bidirectional consistency with [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md), scans both project and vendored Lean sources (`vendor/openai-math-persistence/`) for forbidden `sorry`, `admit`, `unsafe`, `implemented_by`, `native_decide`, `import all`, `@[csimp]`, `@[extern]`, and misplaced `axiom` declarations, enforces the automated **megatheorem contagion firewall** (rejecting global `@[simp]`/`@[grind]`/`@[aesop]`/`instance`/`default_instance` and `attribute [...]` automation tags on axioms in `ChemPaperLib/Megatheorems/`) and the **`ChemPaperLib` layer-import boundary** (blocking core library imports of `Papers`, `Conjectures`, or `ComparatorChallenges`), and verifies every claimed proof directly in the Lean 4 kernel via `scripts/verify_axioms.sh` (which verifies defining-module ownership and unconditionally rejects `sorryAx`, `Lean.ofReduceBool`, and `Lean.trustCompiler` alongside any unapproved axioms).
+`check_repo.py` requires Python 3 with `PyYAML` and takes several minutes, because it re-checks every declared theorem in the Lean kernel. Use `--skip-axioms` for a fast static-only pass while iterating. The full walkthrough, including what each guard rejects and how to diagnose failures, is in [`docs/verification.md`](docs/verification.md).
 
----
+## Coverage at a glance
 
-## Repository Architecture
+The 21 registered namespaces are presented in four layers; the taxonomy itself is unchanged. `Dynamics` sits with the systems foundation because what it provides—forward-trajectory vocabulary, invariance and Lyapunov tools—is reused across domains rather than belonging to one.
+
+**Layer 1 — Mathematical & Systems Foundations**
+
+| Domain | Entries | Theorems | Status |
+|---|---|---|---|
+| `Foundations` | 4 | 49 | verified |
+| `Dynamics` | 1 | 2 | verified |
+| `Meta` | 1 | 2 | verified |
+| `Megatheorems` | 0 | 0 | empty registry |
+| *Layer total* | *6* | *53* | |
+
+**Layer 2 — Core Physical & Theoretical Chemistry**
+
+| Domain | Entries | Theorems | Status |
+|---|---|---|---|
+| `Thermodynamics` | 6 | 66 | verified |
+| `Kinetics` | 7 | 33 | verified |
+| `SpectroscopyAndPhotochemistry` | 2 | 51 | verified |
+| `Structure` | — | — | Wave 3 |
+| `QuantumChemistry` | — | — | Wave 3 |
+| `StatisticalMechanics` | — | — | Wave 3 |
+| *Layer total* | *15* | *150* | |
+
+**Layer 3 — Chemical Subdisciplines & Computation**
+
+| Domain | Entries | Theorems | Status |
+|---|---|---|---|
+| `AnalyticalChemistry` | 3 | 48 | verified |
+| `Biochemistry` | 3 | 44 | verified |
+| `NuclearAndRadiochemistry` | 2 | 41 | verified |
+| `ComputationalChemistry` | 2 | 20 | verified |
+| `OrganicAndInorganic` | — | — | Wave 3 |
+| *Layer total* | *10* | *153* | |
+
+**Layer 4 — Materials, Interfaces & Applied Chemistry**
+
+| Domain | Entries | Theorems | Status |
+|---|---|---|---|
+| `ChemicalEngineering` | 3 | 47 | verified |
+| `EnvironmentalAndGeochemistry` | 2 | 44 | verified |
+| `PolymerAndSoftMatter` | 2 | 38 | verified |
+| `Electrochemistry` | 3 | 37 | verified |
+| `SurfaceAndCatalysis` | 2 | 16 | verified |
+| `MaterialsAndSolidState` | — | — | Wave 3 |
+| *Layer total* | *12* | *182* | |
+
+By entry kind: 37 core `ChemPaperLib` modules (505 theorems), 4 paper suites (31), 1 conjecture adapter (1), 1 comparator challenge (1). Per-module scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [`docs/README.md`](docs/README.md) | Documentation index and reading paths by role |
+| [`docs/architecture.md`](docs/architecture.md) | Layer boundaries, catalog schema, status vocabulary, CI checks |
+| [`docs/verification.md`](docs/verification.md) | Reproducing the build and every kernel check locally |
+| [`docs/domains.md`](docs/domains.md) | The 21-domain matrix: verified modules, assumptions, open gaps |
+| [`docs/glossary.md`](docs/glossary.md) | Chemistry and Lean terminology used across the repository |
+| [`docs/faq.md`](docs/faq.md) | Common questions about scope, rigour and contribution |
+| [`ROADMAP.md`](ROADMAP.md) | Phased plan, upstream policy, ecosystem and future directions |
+| [`STATEMENTS.md`](STATEMENTS.md) | Indexed statement targets for papers, conjectures and comparators |
+| [`PROOFS.md`](PROOFS.md) | Indexed kernel-verified theorems |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribution workflow and PR checklist |
+| [`AI-POLICY.md`](AI-POLICY.md) | Requirements for AI-assisted formalization |
+
+Chinese readers can start from [`README.zh-CN.md`](README.zh-CN.md); the English documents are canonical.
+
+## Repository layout
 
 ```text
 FormalChem/
-├── README.md
-├── ROADMAP.md                               # Whole-chemistry 21-domain formalization roadmap
-├── LICENSE                                  # Apache-2.0
-├── CITATION.cff
-├── AI-POLICY.md                             # Standards for AI-assisted formalization & semantic auditing
-├── CONTRIBUTING.md
-├── lean-toolchain                           # Pinned Lean 4 toolchain (leanprover/lean4:v4.36.0)
-├── lakefile.toml                            # Lake configuration (Mathlib v4.36.0)
-├── formalization.yaml                       # Machine-readable catalog of targets, status, and declarations
-├── STATEMENTS.md                            # Index of audited formal statements & paper/conjecture targets
-├── PROOFS.md                                # Index of kernel-verified (zero-sorry) proofs
-├── .github/
-│   └── workflows/
-│       └── ci.yml                           # GitHub Actions CI: build + kernel verification
-├── ChemPaperLib.lean                        # Root library import module
-├── ChemPaperLib/                            # Core reusable Lean 4 chemistry library (21 canonical domains: 19 scientific + 2 infrastructure; planned domain folders are created on demand as verified Lean modules land)
-│   ├── Foundations/                         # Elements, stoichiometry, conservation laws, SI/CODATA units
-│   ├── Structure/                           # Molecular graphs, bonding, stereochemistry, point/space groups, chemical topology
-│   ├── QuantumChemistry/                    # Born–Oppenheimer, orbital symmetry, DFT/RDM interfaces & representability boundaries
-│   ├── Thermodynamics/                      # Axiomatic thermodynamics, state functions, phase rule, solutions, dissipation
-│   ├── StatisticalMechanics/                # Ensembles, partition functions, Legendre duality, TST, ionization equilibria
-│   ├── Kinetics/                            # Chemical reaction network theory (CRNT), mass-action, astro/plasma & generalized kinetics
-│   ├── SurfaceAndCatalysis/                 # Adsorption isotherms, coverage simplices, microkinetics, colloid & interface chemistry
-│   ├── Electrochemistry/                    # Nernst, Butler–Volmer, Marcus theory, electrocatalytic networks
-│   ├── MaterialsAndSolidState/              # Bravais lattices, band theory, convex-hull stability, transport
-│   ├── OrganicAndInorganic/                 # Coordination/ligand field theory, electron counting, physical organic & supramolecular
-│   ├── Biochemistry/                        # Flux balance analysis (FBA), elementary flux modes, metabolic control, medicinal & PK/PD
-│   ├── Dynamics/                            # Positive-orthant/simplex invariance, Lyapunov, LaSalle, Chetaev tools
-│   ├── AnalyticalChemistry/                 # Acid-base equilibria, Beer–Lambert, chromatography, chemometrics
-│   ├── PolymerAndSoftMatter/                # Step-growth, Flory–Stockmayer gelation, Flory–Huggins, chain statistics & self-assembly
-│   ├── ChemicalEngineering/                 # Reactors (PFR/CSTR), transport, separations, process safety & green metrics
-│   ├── SpectroscopyAndPhotochemistry/       # Selection rules, vibronic spectra, Lorentz/Bloch lineshapes, photophysics
-│   ├── NuclearAndRadiochemistry/            # Bateman decay chains, nuclear stability, Rayleigh & kinetic isotope effects
-│   ├── ComputationalChemistry/              # E(3)-equivariant PES, symplectic MD integrators, basis-set interlacing, Hessian index
-│   ├── EnvironmentalAndGeochemistry/        # Pourbaix diagrams, aquatic carbonate equilibria, atmospheric cycles, box models
-│   ├── Megatheorems/                        # Audited upstream textbook axioms pending discharge
-│   │   ├── README.md
-│   │   └── registry.yaml
-│   └── Meta/                                # Typed status tags and formalization metadata
-├── Papers/                                  # Per-paper zero-sorry Lean 4 formalizations & alignment notes
-├── Conjectures/                             # Formalized open conjectures across chemistry
-│   ├── ComplexBalancedGAC.lean              # Verified GAC conjecture statement (M1-GAC-Conjecture)
-│   └── README.md
-├── ComparatorChallenges/                    # Self-contained verification targets for headline results
-│   ├── ComplexBalancedGAC.lean              # Verified self-contained GAC challenge (M1-GAC-Comparator)
-│   └── README.md
-├── vendor/
-│   └── openai-math-persistence/             # Apache-2.0 vendored persistence modules (GACPersistence)
-│       ├── ATTRIBUTION.md                   # Upstream revision and license attribution
-│       ├── LICENSE                          # Apache-2.0
-│       ├── NOTICE
-│       └── lean/
-│           └── docs/SOURCE_MAP.md           # File-by-file upstream source map
-└── scripts/                                 # Local & CI build, repo audit, and kernel axiom verification scripts
+├── README.md                  # This file
+├── README.zh-CN.md            # Chinese front door
+├── ROADMAP.md                 # Phases, upstream policy, ecosystem
+├── CONTRIBUTING.md            # How to contribute
+├── AI-POLICY.md               # AI-assisted formalization policy
+├── STATEMENTS.md              # Statement index (machine-synchronized)
+├── PROOFS.md                  # Proof index (machine-synchronized)
+├── formalization.yaml         # Authoritative catalog of entries and declarations
+├── lean-toolchain             # Pinned Lean 4 toolchain
+├── lakefile.toml              # Lake build configuration
+├── docs/                      # Architecture, verification, domains, glossary, FAQ
+├── ChemPaperLib/              # Core reusable library, one directory per domain
+│   ├── Meta/                  # Typed domain, kind, status and axiom-profile enums
+│   ├── Megatheorems/          # Registered upstream axioms and their audit registry
+│   └── <Domain>/              # Verified modules, grouped by scientific domain
+├── Papers/                    # Per-paper zero-sorry formalizations with alignment notes
+├── Conjectures/               # Audited open-problem statements
+├── ComparatorChallenges/      # Minimal-import self-contained verification targets
+├── vendor/                    # Vendored, independently compiled Apache-2.0 modules
+└── scripts/                   # Build, catalog audit and kernel verification
 ```
-
-### Key Documentation
-
-- [Whole-Chemistry Roadmap (`ROADMAP.md`)](ROADMAP.md) — ecosystem positioning, upstream evaluation & independent-reproduction policy, concrete formalization targets across all 21 domains (19 scientific + 2 infrastructure) plus cross-cutting sub-namespaces, and Milestone 1–2 expansion plans.
-- [Formal Statements Index (`STATEMENTS.md`)](STATEMENTS.md) — paper, conjecture, and comparator targets synchronized with `formalization.yaml`.
-- [Kernel-Verified Proofs Index (`PROOFS.md`)](PROOFS.md) — zero-`sorry` theorems verified under Lean 4 kernel axiom checks.
-- [Megatheorems Policy & Registry (`ChemPaperLib/Megatheorems/README.md`)](ChemPaperLib/Megatheorems/README.md) — admission criteria, CI enforcement, and discharge workflow.
-- [Open Conjectures Guide (`Conjectures/README.md`)](Conjectures/README.md) — contribution standards and multi-domain conjecture backlog.
-- [Comparator Challenges Specification (`ComparatorChallenges/README.md`)](ComparatorChallenges/README.md) — self-contained verification interface for headline theorems.
-- [AI Policy (`AI-POLICY.md`)](AI-POLICY.md) & [Contributing Guide (`CONTRIBUTING.md`)](CONTRIBUTING.md).
-
----
-
-## Verified Targets on `main` (`proved`)
-
-While FormalChem spans all 21 domains of theoretical chemistry and infrastructure ([`ROADMAP.md`](ROADMAP.md)), **Milestone 1** and **Milestone 2 Core** are `proved` and merged on `main`, providing **200 distinct kernel-verified `standard_only` theorems across 25 audited entries** (**167 core library** across 19 modules, **31 paper** across 4 paper suites, **1 conjecture**, and **1 comparator**), all zero `sorry` on **Lean 4.36.0** / **Mathlib `v4.36.0`** (see [`STATEMENTS.md`](STATEMENTS.md), [`PROOFS.md`](PROOFS.md), and [`formalization.yaml`](formalization.yaml)).
-
-### Milestone 1 — CRNT, Open Thermodynamics & Electrocatalysis (82 theorems, 14 entries)
-
-Together with `v0.1` core foundations (`CORE-META-01`, `CORE-FOUND-01`), Milestone 1 (`v0.2`) delivers an end-to-end kernel-verified vertical slice across `Meta`, `Foundations`, `Kinetics`, `Thermodynamics`, `SurfaceAndCatalysis`, `Electrochemistry`, and `Dynamics`, comprising 8 core `ChemPaperLib` modules (`CORE-META-01`, `CORE-FOUND-01`, `M1-Network`, `M1-MassAction`, `M1-Simplex`, `M1-ButlerVolmer`, `M1-Flow`, `M1-A3`; 49 theorems) and 6 paper/conjecture/comparator targets (33 theorems):
-
-| ID | Path | Scope | Status |
-|---|---|---|---|
-| `M1-B1` | `Papers/DeficiencyTheory` | Feinberg Deficiency Zero & Deficiency One Theorems in Lean 4 (8 theorems) | `proved` (`standard_only`) |
-| `M1-B2` | `Papers/ComplexBalancedGAC` | Complex-Balanced Global Attractor Conjecture (4 theorems; unified `ChemPaperLib` CRNT formulation building on vendored Apache-2.0 persistence modules from [`openai/math`](https://github.com/openai/math) Family 149 / [`BitMiracle-AI/detailed-balance-gac`](https://github.com/BitMiracle-AI/detailed-balance-gac) compiled in FormalChem, and respectfully acknowledging independent prior-art work reported in [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) [MIT]) | `proved` (`standard_only`) |
-| `M1-A1` | `Papers/ElectrocatalysisHER_OER` | Non-equilibrium steady-state uniqueness, global convergence, and polarization monotonicity for surface-site-conserved HER (Volmer–Heyrovsky–Tafel) & 4-step OER microkinetics (8 theorems) | `proved` (`standard_only`) |
-| `M1-A2` | `Papers/FrumkinMultistationarity` | Non-mass-action Frumkin/Temkin lateral-interaction surface networks: sufficient conditions for hysteresis-free global stability & certified saddle-node multistationarity witnesses (11 theorems) | `proved` (`standard_only`) |
-| `M1-A3` | `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean` | Open-system entropy production, cycle affinities, Wegscheider closed-loop identities, and entropy/free-energy balances (8 theorems) | `proved` (`standard_only`) |
-| `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | Formalized complex-balanced Global Attractor Conjecture statement proved via `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` (1 theorem) | `proved` (`standard_only`) |
-| `M1-GAC-Comparator` | `ComparatorChallenges/ComplexBalancedGAC.lean` | Self-contained minimal-import Global Attractor Conjecture verification interface proved via `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` (1 theorem) | `proved` (`standard_only`) |
-
-### Milestone 2 Core — Pure-Mathlib Stoichiometry, Biochemistry & Thermodynamics (118 theorems, 11 modules)
-
-Milestone 2 Core adds 11 new pure-Mathlib `v4.36.0` core `ChemPaperLib` modules (`standard_only`, zero `sorry`) across `Foundations`, `Biochemistry`, `Kinetics`, and `Thermodynamics`:
-
-| ID | Path | Scope | Status |
-|---|---|---|---|
-| `M2-Stoichiometry` | `ChemPaperLib/Foundations/Stoichiometry.lean` | Stoichiometric matrices, element/charge balance ($E S = 0$), rank-nullity, compatibility classes & open-system conservation (15 theorems) | `proved` (`standard_only`) |
-| `M2-Farkas` | `ChemPaperLib/Foundations/Farkas.lean` | Finitely generated cone closure, matrix Farkas equality/inequality alternatives, rational/natural positive kernel lifting, and integer Gordan & Stiemke alternatives (8 theorems) | `proved` (`standard_only`) |
-| `M2-ReactionBalancing` | `ChemPaperLib/Foundations/ReactionBalancing.lean` | Single-reaction nontrivial/positive natural-number balancing criteria with impossibility certificates & network steady-state flux criteria (10 theorems) | `proved` (`standard_only`) |
-| `M2-FluxCone` | `ChemPaperLib/Biochemistry/FluxCone.lean` | Pointed (`Salient`) irreversible steady-state flux cones, elementary flux modes (EFMs), extreme-ray equivalence, conic-span decomposition & reversible splitting (10 theorems) | `proved` (`standard_only`) |
-| `M2-FBA` | `ChemPaperLib/Biochemistry/FBA.lean` | Flux balance analysis (FBA) weak/strong LP duality, complementary slackness, flux-polytope compactness & conserved metabolite pool invariants (10 theorems) | `proved` (`standard_only`) |
-| `M2-KineticsBridge` | `ChemPaperLib/Kinetics/StoichiometryBridge.lean` | Reaction-network integer net stoichiometry bridge, compatibility-class conservation & stoichiometric rank-nullity (7 theorems) | `proved` (`standard_only`) |
-| `M2-ThermoBridge` | `ChemPaperLib/Thermodynamics/StoichiometryBridge.lean` | Open-system internal/reservoir/electron block stoichiometry bridge & full-system element conservation (6 theorems) | `proved` (`standard_only`) |
-| `M2-LiebYngvason` | `ChemPaperLib/Thermodynamics/LiebYngvason.lean` | Lieb–Yngvason axiomatic adiabatic entropy representation for a thermodynamic system and its finite positively scaled products & affine uniqueness (18 theorems) | `proved` (`standard_only`) |
-| `M2-LegendreStability` | `ChemPaperLib/Thermodynamics/LegendreStability.lean` | Partial Legendre–Fenchel thermodynamic potentials ($F, G$), biconjugate recovery & second-order stability ($C_V \ge 0$, strict pressure monotonicity, $\kappa_T > 0$) (10 theorems) | `proved` (`standard_only`) |
-| `M2-GibbsDuhem` | `ChemPaperLib/Thermodynamics/GibbsDuhem.lean` | Euler homogeneity for extensive potentials, Gibbs–Duhem bilinear/differential relations & open-system free-energy derivative adapter (7 theorems) | `proved` (`standard_only`) |
-| `M2-GibbsPhaseRule` | `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean` | Implicit-function local coexistence manifold parametrization & reacting Gibbs phase rule $F + P + r = N + 2$ (17 theorems) | `proved` (`standard_only`) |
-
-For the remaining `planned` **Milestone 2+** cross-chemistry expansion tracks (phase-diagram convex hulls, chemical group representation theory, QSSA / electronic-structure approximation-boundary auditing, and initial modules across the expanded 19 scientific domains), completed `Lean 4.36.0` / `v0.2` CI hardening, and FormalChem's upstream evaluation and independent-reproduction policy, see [`ROADMAP.md`](ROADMAP.md#phased-release-plan). For multi-domain candidate open problems, see [`Conjectures/README.md`](Conjectures/README.md).
-
----
 
 ## License
 
-Released under the **Apache License 2.0** (see [LICENSE](LICENSE)) to ensure broad compatibility with upstream Lean 4 / Mathlib and open scientific formalization ecosystems.
+Released under the **Apache License 2.0** (see [LICENSE](LICENSE)), compatible with Mathlib and the wider Lean 4 scientific ecosystem.

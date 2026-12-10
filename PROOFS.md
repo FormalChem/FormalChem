@@ -1,8 +1,14 @@
 # Kernel-Verified Proofs Index
 
-This file lists only entries whose Lean 4 theorems compile cleanly with **zero `sorry`** and pass Lean kernel declaration and axiom auditing (`scripts/verify_axioms.sh` and `scripts/check_repo.py`). It is synchronized 1-to-1 with all `status: proved` entries in [`formalization.yaml`](formalization.yaml).
+中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本文件保持英文，因为检查器按结构解析其表格。
 
 > **Current Verified Totals (Milestone 1 + Milestone 2 Core + Milestone 3 Waves 1–3 + Track B1 Frontier Papers + Mohar Conjecture + Milestone 4 Wave 1):** 921 distinct kernel-verified theorems across 66 proved entries (779 core library, 76 paper, 65 conjecture and 1 comparator theorem) covering all 19/19 scientific chemistry domains. All use the `standard_only` axiom profile.
+
+Every entry listed here is `status: proved` in [`formalization.yaml`](formalization.yaml): its Lean 4 theorems compile with zero `sorry` and pass declaration-ownership and axiom auditing through `scripts/verify_axioms.sh` and `scripts/check_repo.py`. This page is a view of the catalog, not a source; the checker compares the theorem sets exactly and fails on any difference.
+
+All results use the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`). No entry depends on a registered megatheorem, and the registry in [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.md) is empty. What this index establishes, and what it does not, is set out in [`docs/verification.md`](docs/verification.md): the kernel confirms the proof, while the chemistry is established by semantic audit.
+
+Per-domain scope and assumptions are in [`docs/domains.md`](docs/domains.md). Paper, conjecture and comparator targets are in [`STATEMENTS.md`](STATEMENTS.md).
 
 | ID | Domain | Path | Verified Theorems | Axioms |
 |---|---|---|---|---|

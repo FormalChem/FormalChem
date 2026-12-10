@@ -1,6 +1,6 @@
 # Formalized Open Conjectures in Chemistry
 
-`Conjectures/` collects clean, semantically audited Lean 4 statements of open mathematical problems across all branches of chemistry—inspired by [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
+> 中文版： [`README.zh-CN.md`](README.zh-CN.md)。英文页为准；两页在同一次提交内维护。
 
 > **Current Status (`v0.2`, `Lean 4.36.0` / `Mathlib v4.36.0`):** **2 verified formalizations** —
 > 1. [`Conjectures/ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean) (`M1-GAC-Conjecture`, `Kinetics`, `proved` via [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean), `standard_only`, building on vendored Apache-2.0 persistence modules from [`openai/math`](https://github.com/openai/math) Family 149 / [`BitMiracle-AI/detailed-balance-gac`](https://github.com/BitMiracle-AI/detailed-balance-gac) compiled in FormalChem and respectfully acknowledging independent prior-art work reported in [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) [MIT]); and
@@ -10,66 +10,67 @@
 
 ---
 
-## Statement Standards & Lifecycle
+## Statement standards
 
-### File & Naming Convention
+### File and naming
 
-- Each conjecture lives in `Conjectures/<ProblemSlug>.lean` (or `Conjectures/<ProblemSlug>/Statement.lean` when accompanied by domain-specific helper definitions).
-- Statements may import Mathlib and stable definitions from `ChemPaperLib`, keeping dependencies as light as possible so external provers and reviewers can read the claim directly.
-- Open conjectures must **never** be declared as `axiom`s in `ChemPaperLib/Megatheorems/`.
+- A conjecture lives in `Conjectures/<ProblemSlug>.lean`, or in `Conjectures/<ProblemSlug>/Statement.lean` when it needs domain-specific helper definitions.
+- Statements may import Mathlib and stable `ChemPaperLib` definitions, and should keep dependencies light so an outsider can read the claim directly.
+- Open conjectures are **never** declared as `axiom`s in `ChemPaperLib/Megatheorems/`.
 
-### Status Vocabulary & Backlog Labels
+### Status vocabulary
 
-FormalChem distinguishes between the **canonical catalog status vocabulary** enforced in [`formalization.yaml`](../formalization.yaml) and the informal backlog label used in this document:
+The canonical catalog statuses are `planned`, `in_progress`, `statement_audited` and `proved`. This document additionally uses **`candidate`**, a backlog-only label for ideas that are not yet drafted in Lean or registered anywhere. A candidate becomes real only when it has a clean Lean 4 statement with explicit `ModelAssumptions` and a literature check confirming the problem is actually open.
 
-- **Canonical [`formalization.yaml`](../formalization.yaml) statuses**: `planned`, `in_progress`, `statement_audited`, and `proved`.
-- **Backlog-only label (`candidate`)**: Used exclusively in the multi-domain backlog below for unformalized open-problem ideas that have not yet been drafted in Lean 4 or registered in [`formalization.yaml`](../formalization.yaml) or [`STATEMENTS.md`](../STATEMENTS.md). Before leaving the `candidate` backlog to enter `formalization.yaml`, an item requires a clean Lean 4 statement with explicit `ModelAssumptions` and verification of its current open-problem status against the literature.
+### Before a conjecture reaches `statement_audited`
 
-### Semantic Audit & Indexing
+1. **Explicit hypotheses.** Every physical approximation and regularity condition—mass-action kinetics, boundedness, smoothness, non-degeneracy—appears as a typed hypothesis.
+2. **Non-vacuity.** Where feasible, include a sanity check that a canonical chemical system satisfies the hypotheses, or that known low-dimensional cases are consistent.
+3. **Independent semantic audit.** A reviewer checks that the Lean statement matches the canonical problem in the literature.
+4. **Catalog registration.** Add the entry to [`formalization.yaml`](../formalization.yaml) with `kind: conjecture`, `status: statement_audited`, `audited_declarations` and a `semantic_audit_record`, and index it in [`STATEMENTS.md`](../STATEMENTS.md).
+5. **External claims.** Apply the [upstream policy](../ROADMAP.md#upstream-evaluation-and-independent-reproduction-policy), which is the authoritative statement of the conditions under which an external library, proof or preprint may be treated as verified or used to promote an entry to `proved`.
 
-Passing the Lean 4 type-checker guarantees syntactic well-formedness, not chemical or mathematical fidelity. Before a conjecture reaches `statement_audited`:
-
-1. **Explicit Hypotheses (`ModelAssumptions`)**: All physical approximations and regularity conditions (e.g., mass-action kinetics, boundedness, smoothness, non-degeneracy) must appear as explicit typed hypotheses.
-2. **Non-Vacuity & Sanity Checks**: Where feasible, accompany the statement with lightweight sanity examples (e.g., verifying that a canonical chemical system satisfies the hypotheses, or that known small-dimension special cases are consistent).
-3. **Independent Semantic Audit**: A domain reviewer or independent auditor checks that the Lean statement accurately matches the canonical open problem from the literature (see [`AI-POLICY.md`](../AI-POLICY.md)).
-4. **Catalog Registration**: Add the entry to [`formalization.yaml`](../formalization.yaml) (`kind: conjecture`, `status: statement_audited`, `audited_declarations`, and `semantic_audit_record`) and index it in [`STATEMENTS.md`](../STATEMENTS.md). If a complete zero-`sorry` proof or disproof is later verified in FormalChem's CI, promote the entry to `status: proved` and list it in [`PROOFS.md`](../PROOFS.md).
-5. **External Claims & Independent Reproduction**: Consistent with FormalChem's [Upstream Evaluation & Independent Reproduction Policy](../ROADMAP.md#upstream-evaluation--independent-reproduction-policy), no external Lean library, proof, or preprint is endorsed as verified by FormalChem—or used to promote a catalog entry to `proved`—until it passes explicit Apache-2.0/MIT license and commit-SHA provenance verification, independent semantic review of definitions and theorem statements, and full local reproduction and kernel axiom auditing inside FormalChem's CI.
+A complete zero-`sorry` proof or disproof promotes the entry to `proved` and lists it in [`PROOFS.md`](../PROOFS.md).
 
 ---
 
-## Multi-Domain Candidate Conjecture Backlog (`candidate`)
+## Backlog (`candidate`)
 
-All items below carry the backlog-only **`candidate`** label (distinct from the canonical [`formalization.yaml`](../formalization.yaml) statuses `planned` / `in_progress` / `statement_audited` / `proved`): before any item enters `formalization.yaml` and reaches `statement_audited` in [`STATEMENTS.md`](../STATEMENTS.md), it requires both a clean Lean 4 formalization with explicit `ModelAssumptions` and verification of its current open-problem status against the latest literature.
+### `Kinetics` — chemical reaction network theory
 
-### `Kinetics` — Chemical Reaction Network Theory
+The complex-balanced global attractor conjecture is **not** listed here: FormalChem has kernel-verified statements for the hypothesis sets recorded in `M1-B2`, `M1-GAC-Conjecture` and `M1-GAC-Comparator`. `marpaia/crnt-lean` (MIT) separately reports a Lean 4 formalization of the conjecture, stating a general result alongside documentation that lists proof routes still to be completed; it has not been reproduced or audited here, so its coverage is left as reported. The open targets are the regimes beyond what is verified:
 
-> **Note on formalized mass-action landmarks:** Within FormalChem, the complex-balanced mass-action Global Attractor Conjecture (GAC) is independently compiled and kernel-verified under `standard_only` axioms with zero `sorry` (`M1-B2`, [`Conjectures/ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean) [`M1-GAC-Conjecture`], and [`ComparatorChallenges/ComplexBalancedGAC.lean`](../ComparatorChallenges/ComplexBalancedGAC.lean) [`M1-GAC-Comparator`]), building on the vendored Apache-2.0 weakly reversible mass-action persistence modules adapted from [`openai/math`](https://github.com/openai/math) Family 149 and [`BitMiracle-AI/detailed-balance-gac`](https://github.com/BitMiracle-AI/detailed-balance-gac) (`vendor/openai-math-persistence/`, compiled as `GACPersistence` and audited in FormalChem's CI). Independently, [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) (MIT) reports a Lean 4 formalization of the complex-balanced GAC in its public repository (not independently reproduced or kernel-audited by FormalChem). Consequently, weakly reversible mass-action persistence and complex-balanced mass-action GAC are **not** listed below as open `candidate` conjectures; open `Kinetics` targets focus on genuinely open extensions beyond those regimes:
+- **Persistence beyond weakly reversible mass-action networks** (`candidate`): general persistence criteria for non-weakly-reversible, non-complex-balanced or non-mass-action networks, including open inflow/outflow systems where the persistence arguments used here do not apply.
+- **Global stability of non-mass-action and lateral-interaction kinetics** (`candidate`): global asymptotic stability beyond complex-balanced mass action, covering coverage-dependent, Michaelis–Menten/Hill and power-law networks.
+- **Multistationarity and oscillation thresholds** (`candidate`): sharp structural and parametric criteria separating monostationarity, multistationarity and sustained oscillation.
 
-- **Persistence Beyond Weakly Reversible Mass-Action Networks** (`candidate`): General persistence criteria for non-weakly-reversible, non-complex-balanced, or non-mass-action chemical reaction networks (including open inflow/outflow systems and generalized rate laws where weakly reversible mass-action persistence arguments do not directly apply).
-- **Global Stability of General Non-Mass-Action & Lateral-Interaction Kinetics** (`candidate`): Global asymptotic stability beyond complex-balanced mass-action kinetics, covering coverage-dependent (Frumkin/Temkin), Michaelis–Menten/Hill, and generalized power-law or non-ideal reaction networks.
-- **Multistationarity & Oscillation Thresholds** (`candidate`): Sharp structural and parametric criteria separating monostationarity, multistationarity, and sustained Hopf oscillations in mass-action and generalized kinetic networks.
+### `Structure` — molecular graphs and mathematical chemistry
 
-### `Structure` — Molecular Graphs & Mathematical Chemistry
-- **Gutman Molecular Graph Energy Extremals** (`candidate`): Extremal conjectures for Gutman molecular graph energy $E(G) = \sum_i |\lambda_i|$ (and related spectral descriptors such as the Estrada index) over chemically meaningful graph families, including molecular trees, benzenoid hydrocarbons, and fullerene/cubic graphs.
-- **Clar Number vs. Fries Number Bounds in Benzenoid Hydrocarbons** (`candidate`): Sharp structural inequalities and extremal characterizations relating the Clar number (maximum number of disjoint resonant sextets) and Fries number (maximum number of alternating benzene rings in a Kekulé structure) across benzenoid systems.
-- **Isomer Enumeration & Chirality Invariants** (`candidate`): Asymptotic and extremal bounds on stereoisomer counts under valence and ring-strain constraints.
+- **Gutman molecular graph energy extremals** (`candidate`): extremal results for $E(G) = \sum_i |\lambda_i|$ and related spectral descriptors over molecular trees, benzenoid hydrocarbons and fullerene/cubic graphs.
+- **Clar number versus Fries number** (`candidate`): sharp inequalities and extremal characterizations relating maximum disjoint resonant sextets to alternating Kekulé rings in benzenoid systems.
+- **Isomer enumeration and chirality invariants** (`candidate`): asymptotic and extremal bounds on stereoisomer counts under valence and ring-strain constraints.
 
-### `QuantumChemistry` — Electronic Structure & Representability
-- **Lieb–Oxford Optimal Exchange-Correlation Constant Bounds** (`candidate`): Tightening the universal lower-bound constant $C_{\mathrm{LO}}$ for the indirect Coulomb interaction energy in $N$-electron systems across density-functional regimes.
-- **Generalized Pauli Constraints for Pure-State $N$-Representability** (`candidate`): Structural characterization and pinning/quasipinning boundaries of generalized Pauli inequalities governing natural orbital occupation numbers for pure $N$-fermion quantum states.
-- **$N$-Representability Bounds for 2-RDMs** (`candidate`): Tractable algebraic and semidefinite characterizations of the exact set of $N$-representable two-electron reduced density matrices beyond $P, Q, G$ positivity conditions.
-- **Density-Functional Representability & Universal Functional Properties** (`candidate`): Characterization of $v$-representable densities and differentiability / derivative-discontinuity properties of the exact Levy–Lieb universal functional $F[\rho]$.
+### `QuantumChemistry` — electronic structure and representability
 
-### `Thermodynamics` & `StatisticalMechanics`
-- **Sharp Bounds on Thermodynamic Stability & Dissipation** (`candidate`): Tight thermodynamic stability inequalities, non-equilibrium entropy-production bounds, and thermodynamic/kinetic uncertainty relations (TURs/KURs) for driven chemical networks beyond linear-response regimes.
-- **Phase-Transition & Uniqueness Thresholds in Lattice Gases** (`candidate`): Sharp critical-activity and interaction bounds separating uniqueness from coexistence of Gibbs measures on chemically relevant adsorption and crystal lattices.
+- **Lieb–Oxford optimal exchange–correlation bounds** (`candidate`): tightening the universal constant $C_{\mathrm{LO}}$ for indirect Coulomb interaction energy.
+- **Generalized Pauli constraints for pure-state $N$-representability** (`candidate`): characterization and pinning/quasipinning boundaries of the natural-orbital occupation inequalities.
+- **$N$-representability bounds for 2-RDMs** (`candidate`): tractable algebraic and semidefinite characterizations beyond $P$, $Q$, $G$ positivity.
+- **Density-functional representability and universal functional properties** (`candidate`): $v$-representable densities and derivative discontinuities of the exact Levy–Lieb functional.
+
+### `Thermodynamics` and `StatisticalMechanics`
+
+- **Sharp stability and dissipation bounds** (`candidate`): tight thermodynamic stability inequalities, non-equilibrium entropy-production bounds, and thermodynamic/kinetic uncertainty relations beyond linear response.
+- **Phase-transition and uniqueness thresholds in lattice gases** (`candidate`): sharp critical-activity bounds separating uniqueness from coexistence of Gibbs measures on adsorption and crystal lattices.
 
 ### `MaterialsAndSolidState`
-- **Phase-Diagram Hull Complexity & Polymorph Stability Bounds** (`candidate`): Combinatorial complexity bounds on compositional convex-hull facets, phase-coexistence simplices, and energy-above-hull stability margins for multi-component inorganic systems.
 
-### `SurfaceAndCatalysis` & `Electrochemistry`
-- **Beyond-Mean-Field Lateral-Interaction Bifurcations** (`candidate`): Sharp conditions for multistationarity, hysteresis, and kinetic oscillations on catalytic surfaces with spatially correlated adsorbate–adsorbate interactions.
-- **Multi-Intermediate Electrocatalytic Overpotential Bounds** (`candidate`): Structural lower bounds on theoretical overpotential under constrained adsorption-energy scaling relations.
+- **Phase-diagram hull complexity** (`candidate`): combinatorial bounds on convex-hull facets, coexistence simplices and energy-above-hull margins in multi-component systems.
 
-### `Biochemistry` — Metabolic & Regulatory Networks
-- **Multistationarity & Oscillation Thresholds in Biochemical Networks** (`candidate`): Sharp upper and lower bounds on the maximum number of positive steady states in sequential/distributive multisite phosphorylation cascades, together with necessary and sufficient network-motif conditions for sustained oscillations in Michaelis–Menten and allosteric regulatory networks.
+### `SurfaceAndCatalysis` and `Electrochemistry`
+
+- **Beyond-mean-field lateral-interaction bifurcations** (`candidate`): conditions for multistationarity, hysteresis and oscillation with spatially correlated interactions.
+- **Multi-intermediate overpotential bounds** (`candidate`): structural lower bounds under constrained adsorption-energy scaling relations.
+
+### `Biochemistry` — metabolic and regulatory networks
+
+- **Multistationarity and oscillation in biochemical networks** (`candidate`): bounds on the number of positive steady states in multi-site phosphorylation cascades, and network-motif conditions for oscillation in Michaelis–Menten and allosteric networks.

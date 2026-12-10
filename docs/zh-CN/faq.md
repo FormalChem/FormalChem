@@ -1,0 +1,60 @@
+# 常见问题
+
+> 中文译本，对应英文 [`docs/faq.md`](../faq.md)，以英文版为准。
+> 同步标记：与英文页同提交维护。
+
+## 范围与方法
+
+**这是化学计算引擎吗？** 不是。FormalChem 是证明库：它陈述并证明关于化学模型的数学结论，不做光谱计算、不跑模拟、不预测性质。数值与生成式工作在 [`ROADMAP.md`](../../ROADMAP.zh-CN.md) 中规划为独立配套仓，不进本仓。
+
+**为什么是 Lean 4 与 Mathlib？** 内核提供端到端信任：被检查的证明从公理到结论都被检查。Mathlib 提供化学赖以成立的分析、线性代数与凸性，因此精力可以放在建模化学而不是重建实分析。
+
+**为什么是 21 个域而不是几篇论文？** 化学无法归约为单一形式体系：化学计量需要整数上的线性代数，微动力学需要 ODE 稳定性，选择定则需表示论，相稳定性需凸分析。域分类让覆盖与缺口都可读，也避免贡献被困在某篇论文的目录里。
+
+**已验证定理意味着化学是对的？** 它意味着证明契合陈述。陈述是否契合化学是另一个问题，由语义审查回答——见 [`verification.md`](verification.md)。这正是假设必须成为公开接口一部分的原因：一个以理想溶液行为为条件的定理，不是对真实溶液的断言。
+
+**我在意的方向为什么还是空的？** Structure、QuantumChemistry、StatisticalMechanics、MaterialsAndSolidState、OrganicAndInorganic 五域属于当前 Wave 3，见 [`domains.md`](domains.md)。没有任何隐藏：空域就是空域。
+
+## 严谨性
+
+**公理如何受限？** 只允许 `propext`、`Classical.choice`、`Quot.sound`。其他公理须通过 [`ChemPaperLib/Megatheorems/`](../../ChemPaperLib/Megatheorems/README.zh-CN.md) 的准入条件；那一页是政策的权威表述，包括 CI 执行哪些检查。注册表当前为空。
+
+**贡献者能为了过关加一条公理吗？** 不能。目标论文的新引理永不可公理化；可准入的 megatheorem 必须是固定 Mathlib 中缺失的既有上游结果，且不得编码任何物理近似。
+
+**`sorry` 如何被挡住？** 两道彼此独立的防线：源码扫描拒绝 `sorry`、`admit`、`unsafe`、`implemented_by`、`native_decide`、`import all`、`@[csimp]`、`@[extern]`；内核审计拒绝定理传递依赖中的 `sorryAx`。其中 `sorry` 与 `admit` 按文件归属适用：只在 core、vendored 以及支撑 `proved` 条目的文件中被拒绝，其他文件（例如独立的 `statement_audited` 目标）不由这一条约束；`unsafe`、`import all`、`@[extern]` 等禁项则对所有项目源码生效。
+
+**如何防止条目冒领不属于它的定理？** 每个已声明定理必须位于条目自身的文件路径内——当陈述与证明分开时位于 `proof_path` 内——并在目录具名的模块中定义。借用 Mathlib 或其他模块的声明会被拒绝。
+
+**散文可信吗？** 状态与定理集合通过 `STATEMENTS.md`、`PROOFS.md` 与目录机器核对，这些字段漂移会让 CI 失败。覆盖表与域目录由人工维护并经审查；已经标记 `proved` 的条目背后的语义审查记录并未保存在本仓库，该记录为待核定。若你发现化学上站不住的表述，那是最严重的一类缺陷，请报告。
+
+## 使用
+
+**引用结论时写哪个文件？** 先写目录条目（`formalization.yaml`），再写 Lean 模块，最后写定理名。条目 ID 在重构中稳定，定理名是读者可以去核验的东西。
+
+**能在我自己的 Lean 项目里用吗？** 可以，Apache-2.0。作为 Lake 依赖引入并导入所需模块。核心库不含论文依赖，正是为了让这件事可行。
+
+**不跑全量构建怎么检查单条定理？** `scripts/verify_axioms.sh --profile standard_only <Module> <Declaration>`，详见 [`verification.md`](verification.md)。
+
+**构建很慢。** 瓶颈是 Mathlib，先跑 `lake exe cache get`。迭代期用 `python3 -B scripts/check_repo.py --skip-axioms` 做快速静态检查，但提交前必须跑全量。
+
+**为什么两个索引文件要保持单一表格？** 检查器按结构解析这两个文件：恰好一张固定表头的表，表体各行的 ID、域、路径、状态、公理配置与定理集合必须与目录一致。多余格式可能产生第二张表或畸形行，从而让检查失败。其他内容不要写进这两个文件。
+
+## 贡献
+
+**我是化学背景，不懂 Lean，能贡献吗？** 能。最有价值的贡献往往是一个精确陈述加它的假设，或对既有陈述的语义审查。[`CONTRIBUTING.md`](../../CONTRIBUTING.zh-CN.md) 把陈述工作与证明工作分开。
+
+**可以用 AI 助手吗？** 可以，遵守 [`AI-POLICY.md`](../../AI-POLICY.zh-CN.md)。生成的证明要通过同样的内核审计，生成的陈述要通过同样的语义审查；AI 辅助不改变任何一条标准。
+
+**可以引入外部 Lean 库吗？** 只有在满足 [`ROADMAP.md`](../../ROADMAP.zh-CN.md) 的上游评估与独立复现政策之后。那一页是条件的权威表述；在满足之前，可以把它作为相关工作引用，但不能描述为已在本仓验证。
+
+**新结论放哪里？** 可复用定义与定理放 `ChemPaperLib/<Domain>/`；单篇论文，或作为套件形式化的标准模型，放 `Papers/<Slug>/`；开放问题经语义审查后放 `Conjectures/`；可重新证明的精简陈述放 `ComparatorChallenges/`。并在 `formalization.yaml` 登记、更新索引。
+
+**接受半成品吗？** 接受，但要用对状态：`planned` 与 `in_progress` 都是合法状态，`statement_audited` 正是为了在证明之前先贡献一个审慎的陈述。不接受的是把半成品标成 `proved`。
+
+## 许可与署名
+
+**为什么是 Apache-2.0？** 与 Mathlib 及更广的 Lean 4 科学生态兼容，对学术与商业复用都不设障碍。
+
+**vendored 代码如何署名？** `vendor/openai-math-persistence/` 记录了两个上游修订、Apache-2.0 许可证、逐文件源码映射，以及为固定工具链所做的本地改动，见 [`ATTRIBUTION.md`](../../vendor/openai-math-persistence/ATTRIBUTION.md)。
+
+**如何引用 FormalChem？** 使用 [`CITATION.cff`](../../CITATION.cff)。若某条结论对你的论证关键，请连模块名与定理名一起引用，以便核对。
