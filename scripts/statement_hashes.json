@@ -1,0 +1,8 @@
+{
+  "ComparatorChallenges/ComplexBalancedGAC.lean": "1714993d951d86d6764ca6ddfa3276151c456cd0a8c97b3d640cdf0fc9df85be",
+  "Conjectures/ComplexBalancedGAC.lean": "0d9b6855256b6dc8a4036ba4581c328bc8734648015908053c518130b163ac00",
+  "Papers/ComplexBalancedGAC/Statement.lean": "b54276abb1476adab0b0d4fdebf69871e6f49dd090840e394533de29fba277ea",
+  "Papers/DeficiencyTheory/Statement.lean": "f9f95b9848c3031e268c1b039a6fa6593c1f1dd892c91bd9ac8f5d348a3b084d",
+  "Papers/ElectrocatalysisHER_OER/Statement.lean": "a4aa81a60772d593663751abc7acd3c48077674e4a91862e039e111c207887f0",
+  "Papers/FrumkinMultistationarity/Statement.lean": "6a5c5e2f1d6751171ccc2dac8e6b4beef2fe66f7aa3c5c6564dc1d4e8ffac297"
+}
