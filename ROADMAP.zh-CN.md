@@ -137,11 +137,11 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 在该规模下目录必须保持可用，因此按内容性质分层：
 
 - **`formalization.yaml`** 只保存 `proved` 或 `statement_audited` 的 Lean 条目，仍是仓库的机器校验核心。
-- **`catalog/domains/<Domain>.yaml`** 保存未认领的地基目标，每域一个文件；它们是"可以建什么"的登记，不是带证明的条目。
+- **`catalog/domains/<Domain>.yaml`** 将保存未认领的地基目标，每域一个文件；该目录尚在规划中、尚未建立，这些文件是"可以建什么"的登记，不是带证明的条目。
 - **`ComparatorChallenges/`** 保存以最小形式陈述的经典硬定理，供外部独立重新证明。
 - **`Conjectures/`** 保存真正开放的问题，仅在通过一手文献核查后准入。
 
-这四者的区分由审查维护，而不是由 `check_repo.py` 强制：只有第一类进入被强制的目录。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
+`check_repo.py` 强制的是第一类：`formalization.yaml` 与它校验的两个索引。猜想与 comparator 目标是目录里的普通条目，与其他条目一样受索引检查；按域文件的清单不在强制范围内，由审查把关。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
 ## 交叉子命名空间
 
@@ -162,10 +162,10 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 **已完成。** Lean 4.36.0 / Mathlib `v4.36.0` 收敛，此前全部结果在新版本线上重新验证。CI 执行编译器信任防线、megatheorem 自动化属性防火墙、核心层导入边界，以及 [`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) 所述的目录与索引精确同步。
 
-**计划中。**
+- **陈述哈希锁（`scripts/statement_hashes.json`）。** 六个已审陈述文件以 SHA-256 固定，每次运行都校验。锁按整文件计算：在这些文件内部改动证明体同样会改变摘要，被导入的定义文件不在锁内，因此"只改证明体"仍是审查规则而非机器保证；把锁扩展到定义仍在计划中。
+- **故障注入自测（`scripts/self_test_ci.py`）。** 在临时目录搭建微型项目，用故意有缺陷的输入——被篡改的陈述、假证明、未授权公理、未登记陈述——跑检查器，使"检查器能拦住什么"是被演示出来的，而不是假设出来的。
 
-- **陈述与定义哈希锁。** 冻结已审陈述的哈希，使自动化证明修复只能改证明体，不能改假设或结论。
-- **故障注入自测。** 用故意有缺陷的样例——假证明、未授权公理、被篡改的陈述——跑检查器，证明它确实能拦下每一类。从未被已知坏输入检验过的检查器只是假设，不是防线。
+**计划中。**
 - **`ChemPaperLibAlpha` 暂存命名空间。** 实验模块受保护，稳定模块不得导入，并配以旁注文献 `annotations/`。
 - **陈述签名检查与 `VacuityAudit`。** 对 `ComparatorChallenges/` 做 comparator 式的定义性签名比较，并检查 `ModelAssumptions` 假设可满足、非空泛。
 - **目录 schema `v0.4`。** 显式 `premise_gaps` 元数据，把剩余的建模或数学缺口写进目录，而不是留在审稿人的记忆里。

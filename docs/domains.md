@@ -75,9 +75,9 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M3-MolecularGraph` | `Structure/MolecularGraph.lean` | 11 | Finite σ-skeleton graph with bond-order excess, hydrogen counting on a tetravalent carbon skeleton, and parity classes of alternant hydrocarbons |
 | `M3-Stereochemistry` | `Structure/Stereochemistry.lean` | 12 | Handedness from the oriented volume of four ligand positions, permutation parity effects, and orbits of a finite point group acting on the four sites |
 
-*Assumptions.* Molecular graphs are finite simple graphs with one edge per bonded pair, and bond-order excess counts one unit per additional π bond; hydrogen counts model a single-bonded tetravalent carbon skeleton with degree at most four. Stereochemistry fixes four ligand positions in Cartesian coordinates, reads handedness from the sign of the oriented volume, and lets a spatial transformation act with determinant $-1$ without requiring orthogonality. A finite point group acts on the four sites and must preserve ligand labels; no classification of molecular point groups is assumed.
+*Assumptions.* Molecular graphs are finite simple graphs with one edge per bonded pair; bond-order excess counts one unit per additional π bond; hydrogen counts model a single-bonded tetravalent carbon skeleton with degree at most four. The $\mathbb{Z}/2$ labels on alternant hydrocarbons are the two bipartite classes of the conjugated skeleton's vertices. Stereochemistry fixes four ligand positions in Cartesian coordinates and reads handedness from the sign of the oriented volume for a noncoplanar configuration under the given ligand order; a spatial transformation acts with determinant $-1$ and is not assumed orthogonal; a finite point group acts on the four sites and must preserve ligand labels, with no classification of molecular point groups assumed.
 
-*Open.* Continuous point groups, character tables and the crystallographic restriction are not formalized here, nor are the `ChemicalTopology` invariants (knots, catenanes, rotaxanes).
+*Open.* Continuous point groups, character tables and the crystallographic restriction are not covered by this suite, nor are the `ChemicalTopology` invariants (knots, catenanes, rotaxanes).
 
 ---
 
@@ -85,12 +85,12 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
-| `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 | Rayleigh–Ritz variational principle, secular bounds for excited states, and the Hellmann–Feynman theorem for an affine perturbation family |
+| `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 | Rayleigh–Ritz variational principle, a lower bound on the excited-state Rayleigh quotient, the two-state secular equation with normalized complex coefficients, and the Hellmann–Feynman theorem for an affine perturbation family |
 | `M3-HohenbergKohnAndHuckel` | `QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | Discrete Hohenberg–Kohn theorems on a finite lattice, and Hückel spectra for cyclic and open chains |
 
-*Assumptions.* States live in a nonempty finite-dimensional complex Euclidean space and Hamiltonians are Hermitian matrices; the Rayleigh quotient uses nonzero trial states, and the excited-state bound assumes orthogonality to every ground-energy basis vector, including degenerate ones. The perturbation family is affine in a real parameter with a differentiable normalized eigenpath. The Hohenberg–Kohn results are the discrete, finite-lattice versions, with real amplitudes and unit squared norm.
+*Assumptions.* The one-particle Hamiltonian has a real symmetric kinetic matrix and a diagonal external potential on a finite lattice; states have real amplitudes and unit squared norm. The first density theorem assumes a variational ground state whose ground eigenspace for the first potential is one-dimensional, and recovery of the potential difference uses a shared eigenstate with full support. The constrained search ranges over representable densities of total mass one. The Hückel ring (at least three sites) and open chain use orthonormal site orbitals, a common site energy and nearest-neighbour hopping for independent π electrons; the two-site model uses a real hopping amplitude, taken positive in the explicit construction.
 
-*Open.* Kohn–Sham representability boundaries, approximation-boundary auditing, interfacial electronic structure and Born–Oppenheimer separation are not formalized here; basic DFT is left to sibling projects under the upstream policy in [`ROADMAP.md`](../ROADMAP.md).
+*Open.* Kohn–Sham representability boundaries, approximation-boundary auditing, interfacial electronic structure and Born–Oppenheimer separation are not covered by this suite. How the work is divided with sibling projects is a question for [`ROADMAP.md`](../ROADMAP.md), not a claim about what these modules prove.
 
 ### `Thermodynamics` — 6 entries, 66 theorems
 
@@ -115,9 +115,9 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M3-BoltzmannGibbs` | `StatisticalMechanics/BoltzmannGibbs.lean` | 18 | Finite canonical ensemble, Boltzmann probabilities, Gibbs inequality and fluctuation–dissipation identities |
 | `M3-IdealGasAndEnsembles` | `StatisticalMechanics/IdealGasAndEnsembles.lean` | 10 | Sackur–Tetrode entropy, the Gibbs paradox, adiabatic paths with the Carnot bound, and finite grand canonical ensembles |
 
-*Assumptions.* The canonical ensemble has finitely many microstates with at least one state; energies are fixed real numbers and degeneracy is allowed. Temperature is positive and units are chosen so that $k_B = 1$ and $\beta = 1/T$. The Gibbs inequality compares a probability distribution, which may vanish on some states, with a strictly positive one. The gas is classical, monatomic, nonrelativistic and noninteracting, and the adiabatic path is quasistatic with a constant heat-capacity ratio greater than one.
+*Assumptions.* The canonical ensemble has finitely many microstates with at least one state; energies are fixed real numbers and degeneracy is allowed; temperature is positive and **volume is fixed**, in units where $k_B = 1$ and $\beta = 1/T$. The Gibbs inequality compares a probability distribution, which may vanish on some states, with a strictly positive one. The gas is classical, monatomic, nonrelativistic and noninteracting with at least one particle; the corrected entropy uses the Stirling approximation in the thermodynamic limit, and the algebra holds exactly for that formula at each positive argument. The adiabatic path is quasistatic with a constant heat-capacity ratio greater than one. The Carnot bound is a separate hypothesis set: it assumes the Clausius inequality with positive heat input and ordered positive reservoir temperatures. The grand ensemble has positive inverse temperature, fixed real energies, and one state for each particle count from zero through a finite cutoff.
 
-*Open.* The maximum-entropy derivation of Fermi–Dirac and Bose–Einstein occupations and Eyring transition-state theory with an explicit transmission coefficient are not formalized here.
+*Open.* The maximum-entropy derivation of Fermi–Dirac and Bose–Einstein occupations, and Eyring transition-state theory with an explicit transmission coefficient, are not covered by this suite.
 
 ### `Kinetics` — 7 entries, 33 theorems
 
@@ -159,9 +159,9 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M3-AromaticityAndPericyclic` | `OrganicAndInorganic/AromaticityAndPericyclic.lean` | 10 | Hückel $4n+2$ aromaticity rule for annulenes and Woodward–Hoffmann electrocyclic selection rules |
 | `M3-CoordinationChemistry` | `OrganicAndInorganic/CoordinationChemistry.lean` | 14 | Octahedral and tetrahedral crystal-field splitting, high-spin filling, spin crossover and the 18-electron rule |
 
-*Assumptions.* The annulene ring is planar and rigid with independent electrons, uniform nearest-neighbour coupling and no Jahn–Teller distortion; the closed-form Hückel spectrum is model data with the chemical convention $\beta < 0$, two electrons per spatial orbital, and degeneracy alone not selecting a many-electron configuration. The pericyclic analysis assumes parallel terminal $p_z$ axes, a conrotatory $C_2$ axis in the molecular plane and a disrotatory mirror plane perpendicular to it; thermal selection uses the HOMO and single photoexcitation. Crystal field: an ideal field splits the five $d$ orbitals into a triplet and a doublet, the octahedral and tetrahedral splitting parameters are independent, and the shell holds at most ten electrons.
+*Assumptions.* The annulene ring is planar and rigid with independent electrons, uniform nearest-neighbour coupling and no Jahn–Teller distortion; the closed-form Hückel spectrum is model data with the chemical convention $\beta < 0$, two electrons per spatial orbital, and degeneracy alone not selecting a many-electron configuration. The pericyclic analysis assumes parallel terminal $p_z$ axes, a conrotatory $C_2$ axis in the molecular plane and a disrotatory mirror plane perpendicular to it, each bisecting the forming or breaking bond; positive terminal overlap defines bonding, thermal selection uses the HOMO, and the photochemical case promotes one electron to the next orbital. Crystal field: an ideal field splits the five $d$ orbitals into a triply and a doubly degenerate set; the octahedral and tetrahedral splitting parameters are independent; the shell holds at most ten electrons, electrons fill distinct orbitals within a degenerate set before pairing, and each pair costs the same in either spin configuration. The 18-electron count uses a ligand model in which each ligand donates two electrons and the metal contributes its $d$ electrons.
 
-*Open.* Wade–Mingos skeletal electron counting for clusters, linear free-energy relations and supramolecular host–guest isotherms are not formalized here.
+*Open.* Wade–Mingos skeletal electron counting for clusters, linear free-energy relations and supramolecular host–guest isotherms are not covered by this suite.
 
 ---
 
@@ -251,9 +251,9 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M3-Crystallography` | `MaterialsAndSolidState/Crystallography.lean` | 9 | Reciprocal lattice biorthogonality, the Laue condition and Bragg diffraction geometry |
 | `M3-BandTheory` | `MaterialsAndSolidState/BandTheory.lean` | 16 | One-dimensional tight-binding dispersion, group velocity, effective mass and the SSH Peierls gap |
 
-*Assumptions.* Plane spacing uses the Euclidean norm on $\mathbb{R}^3$. The chain has one orbital per site, real nearest-neighbour hopping, and no interactions or spin–orbit coupling; in the monatomic chain the lattice constant is positive and the hopping nonzero, and group velocity and effective mass are read as $E'/\hbar$ and $\hbar^2/E''$ wherever the curvature is nonzero. The SSH chain has two sites per unit cell with alternating real hoppings and a dimerization prescribed independently of lattice energetics.
+*Assumptions.* The rows of a real matrix are the three primitive basis vectors of a periodic lattice in Cartesian coordinates; a physical cell has nonzero determinant and its volume is oriented; the reciprocal basis uses the physicists' convention with a factor of $2\pi$; Miller indices and direct lattice coordinates are integers; plane spacing uses the Euclidean norm on $\mathbb{R}^3$. The Bragg relation describes geometric diffraction with positive wavelength, plane spacing and diffraction order, and omits structure factors, atomic form factors, absorption, superlattices, aperiodic structures and space-group chirality. The chain has one orbital per site, real nearest-neighbour hopping and no interactions or spin–orbit coupling; in the monatomic chain the lattice constant and the hopping are positive, and group velocity and effective mass are read as $E'/\hbar$ and $\hbar^2/E''$ wherever the curvature is nonzero. The SSH chain has two sites per unit cell with alternating real hoppings and a dimerization prescribed independently of lattice energetics; its direct gap compares the two branch energies at the same wave vector.
 
-*Open.* Convex-hull phase stability with common-tangent certificates, and Fickian or Nernst–Planck transport, are not formalized here.
+*Open.* Convex-hull phase stability with common-tangent certificates, and Fickian or Nernst–Planck transport, are not covered by this suite.
 
 ---
 

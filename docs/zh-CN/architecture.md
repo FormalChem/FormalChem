@@ -87,7 +87,7 @@ scripts/verify_axioms.sh  → 对指定声明做 Lean 内核公理审计
 
 物理内容以数据表达，而非散文。依赖近似条件的模块声明一个结构或参数记录——若干域中的 `ModelAssumptions`，以及 `MMParams`、`VHTRates`、`FrumkinAdsorptionNetwork`、`MassAssumptions` 等——其字段承载适用范围约束及其证明义务。定理在该结构上量化，因此结论不会悄悄依赖未声明的物理前提。
 
-37 个 core 模块中，9 个另有 `## ModelAssumptions` 文档小节，21 个至少有 Lean 模块文档字符串；其余文件的假设体现在定理签名与参数记录里。[`domains.md`](domains.md) 按域汇总。
+47 个 core 模块中，19 个另有 `## ModelAssumptions` 文档小节，31 个至少有 Lean 模块文档字符串；其余文件的假设体现在定理签名与参数记录里。[`domains.md`](domains.md) 按域汇总。
 
 这一层正是"化学可能错、而 Lean 正确"的地方：一个关于错误模型的、类型正确的定理依然是错的化学。因此陈述、假设结构与文献对照必须在机器检查之外独立审查——见 [`AI-POLICY.md`](../../AI-POLICY.zh-CN.md)。
 

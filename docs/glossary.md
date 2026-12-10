@@ -6,7 +6,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 ## Repository and catalogue
 
-**Entry.** One catalogued unit in [`formalization.yaml`](../formalization.yaml): a module, a paper or model suite, a conjecture or a comparator challenge. Entries carry an `id`, a `domain`, a `kind`, a `status` and an axiom profile. The repository currently has 43 entries.
+**Entry.** One catalogued unit in [`formalization.yaml`](../formalization.yaml): a module, a paper or model suite, a conjecture or a comparator challenge. Entries carry an `id`, a `domain`, a `kind`, a `status` and an axiom profile. The repository currently has 53 entries.
 
 **Kind.** What an entry is: `core_library` (reusable `ChemPaperLib` module), `paper` (formalization of one publication or of one standard model), `conjecture` (audited open statement), `comparator` (self-contained minimal-import target).
 

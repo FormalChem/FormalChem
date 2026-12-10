@@ -7,7 +7,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 ## 仓库与目录
 
-**条目（entry）。** [`formalization.yaml`](../../formalization.yaml) 中登记的一个单位：一个模块、一个论文或模型套件、一个猜想、一个 comparator 挑战。条目带 `id`、`domain`、`kind`、`status` 与公理配置。当前共 43 个条目。
+**条目（entry）。** [`formalization.yaml`](../../formalization.yaml) 中登记的一个单位：一个模块、一个论文或模型套件、一个猜想、一个 comparator 挑战。条目带 `id`、`domain`、`kind`、`status` 与公理配置。当前共 53 个条目。
 
 **类型（kind）。** 条目是什么：`core_library`（可复用的 `ChemPaperLib` 模块）、`paper`（单篇论文或单个标准模型的形式化）、`conjecture`（经审查的开放陈述）、`comparator`（最小导入的自包含目标）。
 

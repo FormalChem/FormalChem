@@ -25,7 +25,7 @@ python3 -B scripts/check_repo.py
 
 ## What `check_repo.py` checks
 
-**1. Public hygiene.** Every tracked and untracked-but-not-ignored file is scanned for private key blocks, access tokens, absolute personal paths, and internal thread identifiers. A filename matching a private-governance pattern fails immediately. This runs first so a leak stops the pipeline before anything else executes.
+**1. Public hygiene.** Every tracked and untracked-but-not-ignored file is scanned for private key blocks, access tokens, absolute personal paths, and internal thread identifiers. A filename matching a private-governance pattern fails immediately.
 
 **2. Toolchain and catalog.** `lean-toolchain` must pin a release; `formalization.yaml` must declare `schema_version: 1`, the project name, `ChemPaperLib`, Apache-2.0, the same Lean version and toolchain string as the pin, and the exact 21-domain list. Every entry must carry non-empty `id`, `title`, `domain`, `kind`, `path`, `status` and `axioms`, with unique IDs, a known domain, kind, status and axiom profile. YAML duplicate keys are rejected.
 
@@ -37,7 +37,9 @@ python3 -B scripts/check_repo.py
 
 **6. Index synchronization.** `STATEMENTS.md` and `PROOFS.md` are parsed as tables. Each must contain exactly one table with its fixed header; every row's ID must exist in the catalog and appear once; domain, path, status and axiom profile must match the catalog; and the theorem set in `PROOFS.md` must equal the declarations recorded in `verified_declarations` exactly—same names, no duplicates, no omissions.
 
-**7. Statement hash lock.** `scripts/statement_hashes.json` records the SHA-256 of each audited statement file—the four paper `Statement.lean` files, the conjecture and the comparator challenge. `scripts/check_repo.py` recomputes the digests and fails on any mismatch. The lock exists so that an automated proof-repair pass can change proof bodies without silently altering a hypothesis or a conclusion: touching a locked statement is possible, but it is a reviewed change that must update the lock in the same commit.
+**7. Statement hash lock.** This check runs before the hygiene scan, so a tampered statement is reported even when an unrelated file also violates hygiene. `scripts/statement_hashes.json` maps six files—the four paper `Statement.lean` files, the conjecture and the comparator challenge—to a whole-file SHA-256, and `scripts/check_repo.py` recomputes each digest. It fails on a mismatch, on a locked file that is missing, and on a matching file that is not registered.
+
+What the lock covers is narrower than it may appear. It hashes whole files, so editing a proof *inside* a locked statement file changes the digest, and a file imported by a locked statement (`Defs.lean`, say) is not covered at all. "Change proof bodies only" is therefore a contribution rule enforced by review; the checker only says whether these six files are byte-for-byte what was registered.
 
 **8. Kernel audit.** For every `proved` and `statement_audited` entry, `scripts/verify_axioms.sh` is invoked per declaration group, in one of two modes.
 
@@ -48,9 +50,9 @@ Only proof mode consults the profile, and it treats it as an allowed superset: a
 
 ## Fault-injection self-test
 
-`python3 -B scripts/self_test_ci.py` builds a throwaway copy of the project and runs the checks against deliberately defective inputs—a tampered statement, a fake proof, an unauthorized axiom—one fault at a time, asserting that each is rejected with the expected diagnostic. Without such a test, "the checker catches X" is an assumption about the code rather than a demonstrated property of it.
+`python3 -B scripts/self_test_ci.py` builds a miniature project in a temporary directory—copying the checking scripts and the toolchain pin, and generating an example statement and proof—then runs the checks against deliberately defective inputs—a tampered statement, a fake proof, an unauthorized axiom—one fault at a time, asserting that each is rejected with the expected diagnostic. Without such a test, "the checker catches X" is an assumption about the code rather than a demonstrated property of it.
 
-The self-test needs a built environment and writes only to a temporary directory; it does not verify the repository's own content.
+The self-test writes only to a temporary directory and does not need the repository to be pre-built; it does not verify the repository's own content.
 
 ## What the checks establish
 

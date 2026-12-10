@@ -43,7 +43,7 @@
 | **第二档 —— 研究级可形式化化学** | 1,500–2,500 个模块，20,000–40,000 条内核验证公开定理 |
 | **第三档 —— 真正未决问题** | `Conjectures/` 中 50–150 条经审查的开放猜想 |
 
-为让目录在该规模下仍可用，`formalization.yaml` 只保存 `proved` 或 `statement_audited` 的 Lean 条目。未认领的地基目标按域登记在 `catalog/domains/<Domain>.yaml`，并与 `ComparatorChallenges/`（经典硬定理，供独立重新证明）和 `Conjectures/`（真正开放问题）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
+为让目录在该规模下仍可用，`formalization.yaml` 只保存 `proved` 或 `statement_audited` 的 Lean 条目。未认领的地基目标将按域登记在 `catalog/domains/<Domain>.yaml`（该目录尚在规划中，尚未建立），并与 `ComparatorChallenges/`（经典硬定理，供独立重新证明）和 `Conjectures/`（真正开放问题）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
 ## 快速开始
 

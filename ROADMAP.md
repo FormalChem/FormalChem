@@ -135,11 +135,11 @@ Taxonomy coverage is complete, so the remaining work is depth. Three tiers are t
 At that scale the catalog has to stay usable, so it is split by kind of content:
 
 - **`formalization.yaml`** holds only Lean entries that are `proved` or `statement_audited`. It stays the machine-checked core of the repository.
-- **`catalog/domains/<Domain>.yaml`** holds unclaimed foundation targets, one file per domain. These are statements of what could be built, not entries with proofs.
+- **`catalog/domains/<Domain>.yaml`** will hold unclaimed foundation targets, one file per domain. The directory is planned and does not exist yet; these files are statements of what could be built, not entries with proofs.
 - **`ComparatorChallenges/`** holds classical hard theorems stated in minimal form, so an outsider can re-prove them independently.
 - **`Conjectures/`** holds genuinely open problems, admitted only after a primary-literature check.
 
-The distinction is enforced socially and by review, not by `check_repo.py`: only the first of the four appears in the enforced catalog. See the two participation paths in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
+What `check_repo.py` enforces is the first: `formalization.yaml` and the two indexes it validates. Conjecture and comparator targets are ordinary catalog entries there, so they are index-checked like any other. The per-domain files are outside that enforcement and are governed by review. See the two participation paths in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 
 ## Cross-cutting sub-namespaces
 
@@ -160,10 +160,10 @@ Six interdisciplinary subfields map onto explicit sub-namespaces rather than new
 
 **Completed.** Lean 4.36.0 / Mathlib `v4.36.0` convergence, with all earlier results re-verified on the new line. CI enforces compiler-trust guards, the megatheorem automation firewall, the core-layer import boundary, and the exact synchronization of catalog and indexes described in [`docs/verification.md`](docs/verification.md).
 
-**Planned.**
+- **Statement hash lock (`scripts/statement_hashes.json`).** The six audited statement files are pinned by SHA-256 and checked on every run. The lock covers whole files: editing a proof inside one of them changes the digest, and imported definition files are not covered, so "proof bodies only" remains a review rule rather than a machine guarantee. Extending the lock to definitions is still planned.
+- **Fault-injection self-test (`scripts/self_test_ci.py`).** A miniature project is built in a temporary directory and the checkers are run against deliberately defective inputs—a tampered statement, a fake proof, an unauthorized axiom, an unregistered statement—so that "the checker catches X" is demonstrated rather than assumed.
 
-- **Statement and definition hash locks.** Freeze the hashes of audited statements so that an automated proof-repair pass can change proof bodies only, never hypotheses or conclusions.
-- **Fault-injection self-tests.** Deliberately defective fixtures—a fake proof, an unauthorized axiom, a tampered statement—run against the checkers to demonstrate that each is actually caught. A checker that is never tested against a known-bad input is an assumption, not a guard.
+**Planned.**
 - **`ChemPaperLibAlpha` staging namespace.** Experimental modules guarded so that stable modules cannot import them, alongside sidecar literature `annotations/`.
 - **Statement-signature checks and `VacuityAudit`.** Comparator-style definitional signature comparison for `ComparatorChallenges/`, and satisfiability checks confirming that `ModelAssumptions` hypotheses are not vacuous.
 - **Catalog schema `v0.4`.** Explicit `premise_gaps` metadata, so any remaining modelling or mathematical gap is surfaced in the catalog rather than in a reviewer's memory.

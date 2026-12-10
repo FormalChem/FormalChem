@@ -42,7 +42,7 @@ Domain coverage is complete at the level of taxonomy, so the next work is depth 
 | **2 — research-grade formalizable chemistry** | 1,500–2,500 modules, 20,000–40,000 kernel-verified public theorems |
 | **3 — genuinely open problems** | 50–150 audited open conjectures in `Conjectures/` |
 
-To keep the catalog usable at that scale, `formalization.yaml` holds only Lean entries that are `proved` or `statement_audited`. Unclaimed foundation targets are catalogued per domain under `catalog/domains/<Domain>.yaml`, and stay distinct from `ComparatorChallenges/` (classical hard theorems stated for independent re-proof) and `Conjectures/` (genuinely open problems). See the two participation paths in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
+To keep the catalog usable at that scale, `formalization.yaml` holds only Lean entries that are `proved` or `statement_audited`. Unclaimed foundation targets will be catalogued per domain under `catalog/domains/<Domain>.yaml`—that directory is planned, not created yet—and stay distinct from `ComparatorChallenges/` (classical hard theorems stated for independent re-proof) and `Conjectures/` (genuinely open problems). See the two participation paths in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 
 ## Quick start
 
