@@ -140,7 +140,7 @@
 | `M4-A5` | `Papers/NonIdealCRNT` | 24 | 非理想复平衡网络：活度为理想单项式乘以侧向相互作用的 Boltzmann 因子，给出广义 Horn–Jackson 自由能与耗散、正速率与对称正半定相互作用下每个正相容类至多有一个正的非理想复平衡态、正半定相互作用下的 Frumkin 单稳桥，以及一个非弱可逆网络，其正平衡态所在的相容类内有一条趋于零的正轨迹 |
 | `M1-B1` | `Papers/DeficiencyTheory` | 8 | Feinberg 亏零与亏一定理：无弱可逆时不存在正平衡与正周期轨道；正相容类内的存在唯一性；局部渐近稳定性；至多一个与弱可逆唯一性陈述 |
 | `M1-B2` | `Papers/ComplexBalancedGAC` | 4 | 复平衡全局吸引子定理：单连接类（Anderson 2011）、Wiuf（2026）主定理与局部排边界、以及一般复平衡情形 |
-| `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | 1 | 有限质量作用网络上全局吸引子猜想的正式陈述，经适配器消解。本条目及其余条目的独立语义审查记录为待核定，见 [`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) |
+| `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | 1 | 有限质量作用网络上全局吸引子猜想的正式陈述，经适配器消解。本已证条目的独立语义审查记录待核定，见 [`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) |
 | `M1-GAC-Comparator` | `ComparatorChallenges/ComplexBalancedGAC.lean` | 1 | 同一断言的最小导入自包含接口，不依赖 `ChemPaperLib` |
 | `CMP-GaleNikaidoInjectivity` | `ComparatorChallenges/GaleNikaidoInjectivity.lean` | — | `statement_audited`。速率常数严格为正时，若质量作用速度场的 Jacobian 在正卦限的每一点上都是 P-矩阵，则该场在正卦限上单射；2 条已审陈述 |
 

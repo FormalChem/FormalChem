@@ -2,7 +2,7 @@
 
 > 中文版： [`zh-CN/verification.md`](zh-CN/verification.md)。英文页为准；两页在同一次提交内维护。
 
-The build and every machine check described here are reproducible from a clean checkout with the commands below; the semantic reviews behind existing results are a separate matter, and their record is 待核定 (see below). This page explains what the checks establish, what they do not, and how to diagnose a failure.
+The build and every machine check described here are reproducible from a clean checkout with the commands below; the semantic reviews behind the `proved` entries are a separate matter, and their public record is 待核定 (see below). This page explains what the checks establish, what they do not, and how to diagnose a failure.
 
 ## Prerequisites
 
