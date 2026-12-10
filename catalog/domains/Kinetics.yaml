@@ -1,0 +1,367 @@
+domain: Kinetics
+layer: 2
+layer_name: "Core Physical & Theoretical Chemistry"
+entries:
+  - id: CAT-KIN-001
+    title: "Arrhenius rate law and activation energy extraction"
+    target_path: "ChemPaperLib/Kinetics/ArrheniusLaw.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 3"
+    key_theorems:
+      - "The rate constant factorizes as the pre-exponential factor times the exponential of minus the activation energy over R T."
+      - "The logarithm of the rate constant is affine in inverse temperature with slope minus the activation energy over R."
+      - "The activation energy is recovered exactly from the rate constants at two temperatures when the pre-exponential factor is temperature independent."
+    scope_notes: "Single elementary step with a temperature-independent pre-exponential factor; curved Arrhenius plots arising from temperature-dependent pre-exponential factors are excluded from the exact statements."
+
+  - id: CAT-KIN-002
+    title: "First-order rate laws, half-life and exponential decay"
+    target_path: "ChemPaperLib/Kinetics/FirstOrderRateLaws.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.ArrheniusLaw"
+    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 20"
+    key_theorems:
+      - "The concentration of a first-order reactant decays exponentially with time from its initial value."
+      - "The half-life of a first-order reaction is independent of the initial concentration and equals the logarithm of two divided by the rate constant."
+      - "The rate constant is the negative slope of the logarithm of concentration against time."
+    scope_notes: "Isothermal batch reactor with a single irreversible first-order step and conserved volume; non-isothermal and back-mixed flow reactors are excluded."
+
+  - id: CAT-KIN-003
+    title: "Second-order rate laws and inverse-concentration linearity"
+    target_path: "ChemPaperLib/Kinetics/SecondOrderRateLaws.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.FirstOrderRateLaws"
+    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 20"
+    key_theorems:
+      - "For a single second-order reactant the inverse concentration is affine in time with slope equal to the rate constant."
+      - "The second-order half-life is inversely proportional to the initial concentration and to the rate constant."
+      - "For two reactants with unequal initial concentrations the integrated law is a difference of two inverse concentrations whose coefficient is the concentration difference."
+    scope_notes: "Isothermal batch conditions with constant volume and no back reaction. The equal-concentration case is stated separately to avoid division by zero."
+
+  - id: CAT-KIN-004
+    title: "Reversible first-order reaction and approach to equilibrium"
+    target_path: "ChemPaperLib/Kinetics/ReversibleFirstOrder.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.FirstOrderRateLaws"
+    primary_reference: "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2"
+    key_theorems:
+      - "The deviation of the concentration from its equilibrium value decays exponentially with the relaxation rate equal to the sum of the forward and reverse rate constants."
+      - "The equilibrium ratio of concentrations equals the ratio of the forward to the reverse rate constant."
+      - "The relaxation rate is bounded below by twice the geometric mean of the two rate constants."
+    scope_notes: "Two-species first-order interconversion at constant volume and temperature; the equilibrium constant is treated as concentration based, so non-ideal activity corrections are excluded."
+
+  - id: CAT-KIN-005
+    title: "Parallel competing reactions and product branching selectivity"
+    target_path: "ChemPaperLib/Kinetics/ParallelReactions.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.FirstOrderRateLaws"
+    primary_reference: "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 2"
+    key_theorems:
+      - "The consumed reactant fraction is the exponential of minus the total rate constant times time, with the total equal to the sum over parallel channels."
+      - "The ratio of product concentrations equals the ratio of the corresponding rate constants and is independent of time and initial concentration."
+      - "At any conversion the selectivity toward a given product is its rate constant divided by the total of all parallel rate constants."
+    scope_notes: "Parallel irreversible first-order channels consuming a common reactant, isothermal and constant volume; consecutive and mixed-order competitive networks are excluded."
+
+  - id: CAT-KIN-006
+    title: "Equilibrium constants from forward and reverse rate constants"
+    target_path: "ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.ReversibleFirstOrder"
+    primary_reference: "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2"
+    key_theorems:
+      - "For an elementary reversible step the equilibrium constant equals the ratio of forward to reverse rate constants."
+      - "The standard Gibbs energy of reaction equals minus R T times the logarithm of that ratio."
+      - "At equilibrium every elementary step satisfies detailed balance, so each forward rate equals its reverse rate."
+    scope_notes: "Elementary steps with mass-action kinetics and concentration-based equilibrium constants at fixed temperature; activity corrections and non-elementary composite mechanisms are excluded."
+
+  - id: CAT-KIN-007
+    title: "Hard-sphere collision theory and the steric factor"
+    target_path: "ChemPaperLib/Kinetics/CollisionTheory.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.ArrheniusLaw"
+    primary_reference: "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 4"
+    key_theorems:
+      - "The hard-sphere collision frequency of two species in a gas equals the product of number densities, collision cross section and mean relative speed."
+      - "Averaging the Maxwell-Boltzmann distribution gives a bimolecular rate coefficient proportional to the square root of temperature."
+      - "The steric factor is the ratio of the experimental pre-exponential factor to the collision-theory prediction and is at most one for reactive cross sections not exceeding the geometric one."
+    scope_notes: "Structureless hard spheres with a reaction probability depending only on collision energy; orientational and long-range potential effects are lumped into the steric factor rather than derived."
+
+  - id: CAT-KIN-008
+    title: "Eyring transition state theory and activation parameters"
+    target_path: "ChemPaperLib/Kinetics/TransitionStateTheory.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.CollisionTheory"
+    primary_reference: "Eyring, The Activated Complex in Chemical Reactions, Journal of Chemical Physics 3 (1935), 107-115; Evans and Polanyi, Some Applications of the Transition State Method, Transactions of the Faraday Society 31 (1935), 875-894"
+    key_theorems:
+      - "The rate constant equals the transmission coefficient times k T over h times the exponential of minus the activation Gibbs energy over R T."
+      - "In partition function form the rate constant is k T over h times the ratio of the activated complex partition function to the reactant partition functions with one translational degree removed."
+      - "The activation enthalpy and entropy follow from the temperature derivative and the intercept of the Eyring plot respectively."
+    scope_notes: "Quasi-equilibrium between reactants and a dividing surface in the configuration space, with unit transmission coefficient unless stated; recrossing, tunneling and nonequilibrium corrections are excluded."
+
+  - id: CAT-KIN-009
+    title: "Lindemann-Hinshelwood falloff of unimolecular reactions"
+    target_path: "ChemPaperLib/Kinetics/LindemannFalloff.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.TransitionStateTheory"
+    primary_reference: "Lindemann, Discussion on the Radiation Theory of Chemical Action, Transactions of the Faraday Society 17 (1922), 598-606"
+    key_theorems:
+      - "The effective first-order rate constant is the product of the collisional activation rate and the bath concentration divided by the sum of the deactivation term and the reaction rate."
+      - "In the high-pressure limit the effective rate tends to the pressure-independent microcanonical reaction rate."
+      - "In the low-pressure limit the effective rate becomes second order in bath concentration, and the falloff curve is monotone increasing in pressure."
+    scope_notes: "Three-step collisional activation, deactivation and reaction scheme with a single energized intermediate; the strong-collision assumption is made explicit. RRKM energy-resolved refinements are treated separately."
+
+  - id: CAT-KIN-010
+    title: "RRKM microcanonical rate and its thermal average"
+    target_path: "ChemPaperLib/Kinetics/RRKMRate.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.LindemannFalloff"
+    primary_reference: "Marcus, Unimolecular Dissociations and Free Radical Recombination Reactions, Journal of Chemical Physics 20 (1952), 359-364"
+    key_theorems:
+      - "The microcanonical rate at energy E equals the number of transition-state states at energy E minus the barrier height divided by h times the reactant density of states at energy E."
+      - "The microcanonical rate increases with energy and vanishes below the barrier threshold."
+      - "The Boltzmann average of the microcanonical rate weighted by the reactant density of states reproduces the transition state theory rate constant."
+    scope_notes: "Microcanonical transition state theory with a tight transition state, harmonic oscillator densities of states and unit transmission; variational and loose transition states are excluded."
+
+  - id: CAT-KIN-011
+    title: "Radical polymerization kinetics and kinetic chain length"
+    target_path: "ChemPaperLib/Kinetics/RadicalPolymerization.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.ArrheniusLaw"
+    primary_reference: "Odian, Principles of Polymerization, 4th ed. (2004), Ch. 3"
+    key_theorems:
+      - "Applying the steady-state approximation to radical concentration gives a propagation rate proportional to monomer concentration times the square root of initiator concentration."
+      - "The steady-state radical concentration equals the square root of the ratio of initiation rate to termination rate constant."
+      - "The kinetic chain length equals the propagation rate divided by the initiation rate and is proportional to monomer concentration over the square root of initiator concentration."
+    scope_notes: "Free-radical addition polymerization with instantaneous initiation, bimolecular termination and no chain transfer; Trommsdorff autoacceleration and depolymerization at high temperature are excluded."
+
+  - id: CAT-KIN-012
+    title: "Chain branching, degenerate branching and explosion limits"
+    target_path: "ChemPaperLib/Kinetics/ChainBranching.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.LindemannFalloff"
+    primary_reference: "Semenov, Chemical Kinetics and Chain Reactions (1935), Ch. 2"
+    key_theorems:
+      - "The radical concentration grows exponentially when the branching rate exceeds the termination rate and decays otherwise."
+      - "The critical condition for explosion is an equality between branching and termination rates, defining critical pressure and temperature surfaces."
+      - "At the critical condition the induction period diverges, and the growth rate is continuous through the transition while the long-time behaviour is not."
+    scope_notes: "Isothermal homogeneous branched chain mechanism with linear termination and constant rates; thermal explosion and spatial flame propagation are excluded."
+
+  - id: CAT-KIN-013
+    title: "Competitive and noncompetitive enzyme inhibition"
+    target_path: "ChemPaperLib/Kinetics/EnzymeInhibition.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.FirstOrderRateLaws"
+    primary_reference: "Segel, Enzyme Kinetics: Behavior and Analysis of Rapid Equilibrium and Steady-State Enzyme Systems (1975), Ch. 3-4"
+    key_theorems:
+      - "Competitive inhibition increases the apparent Michaelis constant by a factor of one plus inhibitor concentration over inhibitor constant without changing the maximal velocity."
+      - "Noncompetitive inhibition reduces the maximal velocity by the same factor without changing the Michaelis constant."
+      - "The half-inhibitory concentration relates to the inhibition constant through the Cheng-Prusoff expression involving substrate concentration over the Michaelis constant."
+    scope_notes: "Single-substrate steady-state enzyme kinetics with rapid equilibrium binding of a reversible inhibitor; substrate inhibition, cooperativity and time-dependent inactivation are excluded."
+
+  - id: CAT-KIN-014
+    title: "Detailed balance, Wegscheider conditions and thermodynamic consistency"
+    target_path: "ChemPaperLib/Kinetics/DetailedBalance.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.EquilibriumFromKinetics"
+    primary_reference: "Wegscheider, Ueber simultane Gleichgewichte und die Beziehungen zwischen Thermodynamik und Reactionskinetik, Zeitschrift fuer physikalische Chemie 39 (1901), 257-303"
+    key_theorems:
+      - "A mass-action network admits a positive detailed-balanced equilibrium exactly when the product of forward rate constants around every cycle equals the product of reverse rate constants."
+      - "The cycle conditions are equivalent to the existence of a chemical potential vector reproducing the rate-constant ratios along every reaction."
+      - "Detailed-balanced equilibria are unique within each stoichiometric compatibility class."
+    scope_notes: "Mass-action networks with positive rate constants and a fixed stoichiometric matrix; the cycle conditions characterize detailed balance, not merely stationarity. Zero rate constants and non-mass-action kinetics are excluded."
+
+  - id: CAT-KIN-015
+    title: "Linear stability and relaxation of reaction network steady states"
+    target_path: "ChemPaperLib/Kinetics/RelaxationStability.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.DetailedBalance"
+    primary_reference: "Gray and Scott, Chemical Oscillations and Instabilities: Non-Linear Chemical Kinetics (1990), Ch. 3"
+    key_theorems:
+      - "A steady state of a mass-action network is linearly stable exactly when every eigenvalue of the Jacobian has negative real part."
+      - "For a two-variable network the Routh-Hurwitz conditions reduce to a positive trace and a positive determinant of the Jacobian."
+      - "When the discriminant of the Jacobian is negative and the trace is negative, the relaxation toward the steady state is damped oscillatory with frequency set by the imaginary part."
+    scope_notes: "Smooth mass-action vector fields linearized about a hyperbolic steady state; the statements are local. Global stability, delay terms and nonhyperbolic bifurcation points are excluded."
+
+  - id: CAT-KIN-016
+    title: "Autocatalysis, bistability and ignition-extinction hysteresis"
+    target_path: "ChemPaperLib/Kinetics/Autocatalysis.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.RelaxationStability"
+    primary_reference: "Epstein and Pojman, An Introduction to Nonlinear Chemical Dynamics (1998), Ch. 5"
+    key_theorems:
+      - "Logistic autocatalytic growth with substrate limitation is solved by a sigmoidal function approaching complete conversion at long times."
+      - "Cubic autocatalysis with a first-order decay admits three steady states over a range of the feed parameter, two stable and one unstable."
+      - "Sweeping the feed parameter upward and downward traces distinct ignition and extinction thresholds, producing hysteresis."
+    scope_notes: "Well-mixed isothermal continuous-flow reactors with polynomial rate laws; spatial pattern formation and stochastic switching between stable states are excluded."
+
+  - id: CAT-KIN-017
+    title: "Oscillatory instability and Hopf bifurcation in the Brusselator"
+    target_path: "ChemPaperLib/Kinetics/OscillatoryInstability.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.Autocatalysis"
+    primary_reference: "Prigogine and Lefever, Symmetry Breaking Instabilities in Dissipative Systems II, Journal of Chemical Physics 48 (1968), 1695-1700"
+    key_theorems:
+      - "The Brusselator steady state loses stability when the bifurcation parameter exceeds the square of one plus the ratio of the two kinetic constants."
+      - "At the critical parameter the Jacobian has purely imaginary eigenvalues and the crossing is transverse, satisfying the Hopf conditions."
+      - "For parameters just above the critical value the system possesses a stable limit cycle whose amplitude grows as the square root of the excess parameter."
+    scope_notes: "Two-variable trimolecular Brusselator model in a well-mixed isothermal reactor; the bifurcation theorems are applied under smoothness and genericity hypotheses. Spatial diffusion and noise-induced oscillations are excluded."
+
+  - id: CAT-KIN-018
+    title: "Diffusion-controlled reaction rates and the Smoluchowski encounter rate"
+    target_path: "ChemPaperLib/Kinetics/DiffusionControlled.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.CollisionTheory"
+    primary_reference: "Smoluchowski, Versuch einer mathematischen Theorie der Koagulationskinetik kolloider Loesungen, Zeitschrift fuer physikalische Chemie 92 (1917), 129-168"
+    key_theorems:
+      - "The steady-state diffusive flux onto an absorbing sphere of reaction radius gives a rate constant of four pi times the relative diffusion coefficient times the reaction radius."
+      - "The relative diffusion coefficient is the sum of the two species diffusion coefficients, and for hydrodynamically equivalent spheres it is fixed by the Stokes-Einstein relation."
+      - "The observed rate constant equals the diffusion-limited value reduced by the probability that an encounter is reactive, interpolating between the reaction-controlled and diffusion-controlled limits."
+    scope_notes: "Isotropic three-dimensional diffusion with an absorbing or partially absorbing boundary and negligible hydrodynamic interaction beyond the Stokes drag; Coulombic steering and rotational anisotropy are excluded."
+
+  - id: CAT-KIN-019
+    title: "Kramers escape rate and the friction turnover"
+    target_path: "ChemPaperLib/Kinetics/KramersEscape.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.DiffusionControlled"
+    primary_reference: "Kramers, Brownian Motion in a Field of Force and the Diffusion Model of Chemical Reactions, Physica 7 (1940), 284-304"
+    key_theorems:
+      - "In the strong-friction limit the escape rate over a barrier is proportional to the inverse friction coefficient times the exponential of minus the barrier height over k T."
+      - "In the weak-friction limit the escape rate is proportional to the friction coefficient, so the rate vanishes as friction goes to zero."
+      - "The rate as a function of friction has an interior maximum, the Kramers turnover."
+    scope_notes: "One-dimensional Langevin dynamics in a smooth double-well potential with a high barrier compared to k T; the prefactors are those of the parabolic barrier and well approximations. Quantum tunneling corrections are excluded."
+
+  - id: CAT-KIN-020
+    title: "Campbell degree of rate control and microkinetic sensitivity summation"
+    target_path: "ChemPaperLib/Kinetics/SurfaceCatalysis.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood"
+      - "ChemPaperLib.SurfaceAndCatalysis.EleyRideal"
+    primary_reference: "Campbell, C. T., Future directions and industrial perspectives micro- and macro-kinetics: their relationship in heterogeneous catalysis, Topics in Catalysis 1 (1994), 353-366"
+    key_theorems:
+      - "For a steady-state catalytic mechanism with elementary forward and reverse rate constants scaled at fixed equilibrium constants, the degree of rate control X_RC,i equals the normalized partial derivative d ln r / d ln k_i."
+      - "The sum of the degrees of rate control over all transition states in a single-pathway catalytic network equals one (Campbell summation identity)."
+      - "A single rate-determining step is the special case where one step has degree of rate control equal to one and all other steps have zero degree of rate control."
+    scope_notes: "Steady-state microkinetic mechanisms with differentiable rate laws; builds on the Langmuir-Hinshelwood and Eley-Rideal rate laws in ChemPaperLib.SurfaceAndCatalysis without duplicating them. Excludes mass-transport limitations and deactivation."
+
+  - id: CAT-KIN-021
+    title: "Gillespie stochastic simulation algorithm and the chemical master equation"
+    target_path: "ChemPaperLib/Kinetics/StochasticSimulation.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.FirstOrderRateLaws"
+    primary_reference: "Gillespie, Exact Stochastic Simulation of Coupled Chemical Reactions, Journal of Physical Chemistry 81 (1977), 2340-2361"
+    key_theorems:
+      - "The waiting time to the next reaction is exponentially distributed with rate equal to the total propensity of all enabled reactions."
+      - "The probability that the next reaction is a given channel equals its propensity divided by the total propensity, independent of the waiting time."
+      - "The direct method samples exactly from the chemical master equation, so the empirical distribution of states after any fixed time converges to the master equation solution."
+    scope_notes: "Well-mixed isothermal system of species counts with mass-action propensities; the derivation assumes elementary reactions, constant volume and no delays. Continuous-state and diffusion-limited reactions are excluded."
+
+  - id: CAT-KIN-022
+    title: "Mean-field limit and the law of large numbers for mass-action kinetics"
+    target_path: "ChemPaperLib/Kinetics/MeanFieldLimit.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.StochasticSimulation"
+    primary_reference: "Kurtz, The Relationship between Stochastic and Deterministic Models for Chemical Reactions, Journal of Chemical Physics 57 (1972), 2976-2978"
+    key_theorems:
+      - "Rescaled species concentrations converge in probability to the solution of the deterministic mass-action rate equations as the system volume tends to infinity."
+      - "The deviation process, rescaled by the square root of the volume, converges to a Gaussian diffusion with covariance determined by the propensities."
+      - "On any bounded time interval the approximation error is of order the inverse square root of the volume uniformly in time."
+    scope_notes: "Density-dependent Markov jump processes with mass-action propensities and finite time horizons; the limit theorems require locally Lipschitz rate functions and bounded initial densities. Rare-event and long-time asymptotics are excluded."
+
+  - id: CAT-KIN-023
+    title: "Metabolic control analysis, control coefficients and summation theorems"
+    target_path: "ChemPaperLib/Kinetics/SensitivityControl.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.RelaxationStability"
+    primary_reference: "Heinrich and Schuster, The Regulation of Cellular Systems (1996), Ch. 3"
+    key_theorems:
+      - "The flux control coefficient of an enzyme is the normalized derivative of steady-state flux with respect to the normalized enzyme concentration."
+      - "The sum of flux control coefficients over all enzymes of an unbranched pathway equals one."
+      - "The elasticity of a rate with respect to its substrate and the control coefficients satisfy the connectivity theorem at a steady state."
+    scope_notes: "Steady-state enzyme networks linearized about a stable reference state, with rate laws differentiable in metabolite concentrations; time-dependent control and large perturbations are excluded."
+
+  - id: CAT-KIN-024
+    title: "Bigeleisen kinetic isotope effect theory from transition-state partition functions"
+    target_path: "ChemPaperLib/Kinetics/KineticIsotopeEffect.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.TransitionStateTheory"
+    primary_reference: "Bigeleisen, J., The relative reaction velocities of isotopic molecules, Journal of Chemical Physics 17 (1949), 675-678"
+    key_theorems:
+      - "In semiclassical harmonic transition-state theory the kinetic isotope rate ratio k_1/k_2 factors into the imaginary reaction-coordinate frequency ratio (nu_1^dagger / nu_2^dagger) times the Bigeleisen-Mayer reduced partition-function ratio of reactants over transition states."
+      - "Under the Teller-Redlich product rule, translational and rotational mass/inertia factors cancel into ratios of vibrational frequencies, leaving a purely vibrational and reaction-coordinate expression."
+      - "In the high-temperature classical limit the vibrational zero-point and excitation factors tend to one, so k_1/k_2 approaches the temperature-independent imaginary-frequency ratio nu_1^dagger / nu_2^dagger."
+    scope_notes: "Semiclassical transition-state theory with Born-Oppenheimer isotope-invariant potential energy surfaces and harmonic vibrations (citing Bigeleisen 1949 for kinetic rate ratios, distinct from Bigeleisen-Mayer 1947 equilibrium exchange). Tunneling and anharmonic corrections are excluded."
+
+  - id: CAT-KIN-025
+    title: "General acid-base catalysis and the Bronsted relation"
+    target_path: "ChemPaperLib/Kinetics/AcidBaseCatalysis.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.ArrheniusLaw"
+    primary_reference: "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 6"
+    key_theorems:
+      - "When catalysis is general, the observed rate constant is the sum of a pH-dependent background term and a buffer-weighted term for each catalytic acid or base."
+      - "The Bronsted relation states that the logarithm of the catalytic rate constant is affine in the logarithm of the acid dissociation constant with slope between zero and one."
+      - "In the limit of a very strong catalyzing acid the slope vanishes and the mechanism reduces to specific catalysis by the solvated proton."
+    scope_notes: "Homogeneous proton-transfer catalysis in dilute aqueous solution with fast pre-equilibria; medium effects, salt effects and diffusion-limited proton transfer are excluded."
+
+  - id: CAT-KIN-026
+    title: "Activation volume and the pressure dependence of rate constants"
+    target_path: "ChemPaperLib/Kinetics/ActivationVolume.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.TransitionStateTheory"
+    primary_reference: "Evans and Polanyi, Some Applications of the Transition State Method, Transactions of the Faraday Society 31 (1935), 875-894"
+    key_theorems:
+      - "The isothermal pressure derivative of the logarithm of the rate constant equals minus the activation volume divided by R T."
+      - "A negative activation volume accelerates the reaction under pressure, indicating an associative rate-determining step."
+      - "For an elementary step the activation volume is the difference between the partial molar volume of the activated complex and the sum of reactant partial molar volumes."
+    scope_notes: "Condensed-phase elementary reaction with a well-defined activated complex and pressure-independent activation volume to first order; phase changes and solvent compressibility anomalies are excluded."

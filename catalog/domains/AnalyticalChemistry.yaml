@@ -1,0 +1,290 @@
+domain: AnalyticalChemistry
+layer: 3
+layer_name: "Chemical Subdisciplines & Computation"
+entries:
+  - id: CAT-ANA-001
+    title: "Propagation of uncertainty in derived analytical quantities"
+    target_path: "ChemPaperLib/AnalyticalChemistry/UncertaintyPropagation.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "JCGM, Evaluation of Measurement Data - Guide to the Expression of Uncertainty in Measurement (JCGM 100:2008), Sec. 5"
+    key_theorems:
+      - "For y = f(x1, ..., xn) with independent inputs the variance of y is the sum over i of the squared partial derivative times the variance of x_i, to first order in the deviations"
+      - "With correlated inputs the first-order propagation adds the covariance cross terms, so input independence is sufficient but not necessary for the simplified law"
+      - "For products and quotients the relative variances add in quadrature, so (s_y/y)^2 equals the sum of the squared relative input uncertainties"
+    scope_notes: "First-order (delta method) propagation for a smooth function near the operating point; makes no claim when the function is strongly non-linear over the input uncertainty range."
+
+  - id: CAT-ANA-002
+    title: "Statistical comparison of analytical methods: bias, precision and outliers"
+    target_path: "ChemPaperLib/AnalyticalChemistry/MethodValidationStatistics.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Miller and Miller, Statistics and Chemometrics for Analytical Chemistry (6th ed., 2010), Ch. 3-4"
+    key_theorems:
+      - "The two-sided t-test of a mean against a certified value rejects at level alpha if and only if |x_bar - mu| exceeds t(alpha/2, n-1)*s/sqrt(n)"
+      - "Under normality the ratio of two independent sample variances follows the F distribution with the corresponding degrees of freedom and tests equality of precision"
+      - "Dixon's Q statistic for a single suspect value is the gap to the nearest neighbour divided by the range, and the value is rejected when it exceeds the tabulated critical value"
+    scope_notes: "Normal-theory tests with independent observations; assumes the certified value is exact and that any outlier is a single extreme member of an otherwise normal sample."
+
+  - id: CAT-ANA-003
+    title: "Weighted least squares for heteroscedastic calibration"
+    target_path: "ChemPaperLib/AnalyticalChemistry/WeightedCalibrationRegression.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Miller and Miller, Statistics and Chemometrics for Analytical Chemistry (6th ed., 2010), Ch. 5"
+    key_theorems:
+      - "Weighted least squares with weights equal to the inverse variances gives the minimum-variance linear unbiased estimator among all linear unbiased estimators of slope and intercept"
+      - "The weighted estimator coincides with ordinary least squares exactly when the weights are constant"
+      - "The standard error of a concentration interpolated from the calibration line is proportional to the residual standard deviation divided by the slope and grows with the squared distance of the measured response from the mean response"
+    scope_notes: "Linear calibration with independent errors of known relative magnitude; does not cover non-linear response, correlated replicate errors or censored data at the detection limit."
+
+  - id: CAT-ANA-004
+    title: "Detection limits and figures of merit for a linear calibration"
+    target_path: "ChemPaperLib/AnalyticalChemistry/DetectionLimitsFiguresOfMerit.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Ingle and Crouch, Spectrochemical Analysis (1988), Ch. 5"
+    key_theorems:
+      - "For a linear calibration of slope m and blank standard deviation s, the detection limit 3*s/m and the quantification limit 10*s/m follow from the one-sided normal criteria at the corresponding confidence levels"
+      - "Averaging n independent replicate measurements reduces the standard deviation of the mean by a factor of the square root of n and lowers the detection limit by the same factor"
+      - "At the detection limit the relative standard deviation of the net signal is one third, and at the quantification limit it is one tenth"
+    scope_notes: "Blank-limited detection under constant absolute noise and a linear response through the origin region; ignores multiplicative noise, matrix effects and the confidence-interval interpretation of the detection limit."
+
+  - id: CAT-ANA-005
+    title: "Standard addition and internal standardization"
+    target_path: "ChemPaperLib/AnalyticalChemistry/StandardAdditionAndInternalStandard.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Harris, Quantitative Chemical Analysis (8th ed., 2010), Ch. 5"
+    key_theorems:
+      - "In single standard addition the extrapolated abscissa intercept recovers the analyte amount exactly, because the matrix-dependent sensitivity cancels between the spiked and unspiked measurements"
+      - "Internal standardization makes the analyte-to-standard signal ratio invariant under multiplicative fluctuations of sample volume, injection size or detector gain"
+      - "Standard addition corrects multiplicative matrix effects but not additive interferences, which shift the intercept and bias the extrapolation"
+    scope_notes: "Linear response in the working range with a matrix factor common to sample and spike; assumes the spike equilibrates with the native analyte and that the internal standard behaves identically to the analyte."
+
+  - id: CAT-ANA-006
+    title: "Photometric error propagation and the optimum transmittance"
+    target_path: "ChemPaperLib/AnalyticalChemistry/PhotometricErrorPropagation.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Ingle and Crouch, Spectrochemical Analysis (1988), Ch. 2"
+    key_theorems:
+      - "For absorbance A = -log10(T) with constant absolute transmittance uncertainty the relative concentration error is proportional to 1/(T*log10(T))"
+      - "The relative error is minimised at A = 1/ln(10) and T = 1/e, the classical optimum transmittance of 0.368"
+      - "When the noise is multiplicative rather than additive the optimum shifts toward low absorbance, so the 0.368 result is specific to constant absolute photometric noise"
+    scope_notes: "Ideal single-wavelength absorbance measurement with independent additive noise on transmittance; excludes stray light, source drift and multi-wavelength spectral overlap."
+
+  - id: CAT-ANA-007
+    title: "Polyprotic acid speciation, charge balance and titration curves"
+    target_path: "ChemPaperLib/AnalyticalChemistry/PolyproticSpeciationAndTitration.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Harris, Quantitative Chemical Analysis (8th ed., 2010), Ch. 10-11"
+    key_theorems:
+      - "The distribution fractions of an n-protic acid are positive, sum to one at every pH, and for well-separated constants each fraction has a single interior maximum near its own pKa"
+      - "Mass balance plus electroneutrality for a solution of a polyprotic acid or its salt admits a unique positive hydrogen-ion concentration in the ideal-dilute model"
+      - "The titration curve of a polyprotic acid has an inflection at each equivalence point when successive pKa values differ by more than about three units, and the buffer capacity is maximal at each pKa"
+    scope_notes: "Ideal aqueous solution with activity coefficients set to unity and well-separated acidity constants; does not treat overlapping equivalence points, ion pairing or non-aqueous media."
+
+  - id: CAT-ANA-008
+    title: "Complexometric and redox titration feasibility"
+    target_path: "ChemPaperLib/AnalyticalChemistry/ComplexometricAndRedoxTitration.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry (9th ed., 2014), Ch. 17-20"
+    key_theorems:
+      - "The conditional formation constant of an EDTA complex is the product of the absolute formation constant and the fraction of the fully deprotonated ligand at the working pH"
+      - "Quantitative complexometric titration to 99.9 percent conversion requires the product of conditional constant and analytical concentration to exceed the threshold obtained from the mass-balance inequality"
+      - "For a redox titration with equal electron numbers the potential at the equivalence point is the arithmetic mean of the two formal potentials, and a sharp end point requires a potential separation of a few tenths of a volt"
+    scope_notes: "Equilibrium treatment in aqueous solution with side reactions lumped into conditional constants; does not model electrode kinetics, indicator transition widths or kinetic hindrance."
+
+  - id: CAT-ANA-009
+    title: "Solubility products, common-ion effects and fractional precipitation"
+    target_path: "ChemPaperLib/AnalyticalChemistry/SolubilityProductPrecipitation.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Harris, Quantitative Chemical Analysis (8th ed., 2010), Ch. 6"
+    key_theorems:
+      - "For a salt dissociating into a cations and b anions the molar solubility satisfies s^(a+b) = Ksp/(a^a*b^b) in the ideal model"
+      - "Adding a common ion decreases the solubility strictly and the solubility as a function of added common-ion concentration is convex"
+      - "Fractional precipitation separates two ions quantitatively only when the ratio of their solubility products exceeds the threshold set by the permitted residual concentration of the first ion"
+    scope_notes: "Ideal-dilute model with activities replaced by concentrations and no complex formation; the separation criterion is a necessary condition, not a claim about achievable purity."
+
+  - id: CAT-ANA-010
+    title: "Extended Debye-Huckel finite-ion-size activity corrections"
+    target_path: "ChemPaperLib/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.DebyeHuckelActivity"
+    primary_reference: "Robinson and Stokes, Electrolyte Solutions (2nd ed., 1959), Ch. 3"
+    key_theorems:
+      - "Building on ChemPaperLib.Electrochemistry.DebyeHuckelActivity, the extended Debye-Huckel law log10 gamma_pm = -A_10 |z_+ z_-| sqrt(I) / (1 + B a sqrt(I)) is strictly decreasing in ionic strength I > 0 for positive ion-size parameter a"
+      - "As ionic strength I tends to zero, the extended law converges asymptotically to the limiting law log10 gamma_pm = -A_10 |z_+ z_-| sqrt(I), with strictly positive finite-size correction relative to the limiting law for all I > 0"
+      - "The stoichiometrically weighted mean ionic activity coefficient gamma_pm = (gamma_+^nu_+ * gamma_-^nu_-)^(1/(nu_+ + nu_-)) is invariant under electroneutrality-preserving single-ion gauge shifts"
+    scope_notes: "Primitive electrolyte model with point or finite-size ions in a continuous dielectric; valid only at low ionic strength and makes no claim in concentrated or ion-paired solutions."
+
+  - id: CAT-ANA-011
+    title: "Ion-selective electrode response and Nikolsky-Eisenman selectivity"
+    target_path: "ChemPaperLib/AnalyticalChemistry/IonSelectiveElectrodeSelectivity.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Skoog, Holler and Crouch, Principles of Instrumental Analysis (6th ed., 2007), Ch. 23"
+    key_theorems:
+      - "The Nikolsky-Eisenman equation adds the interfering activities raised to the charge ratio to the primary ion activity inside the logarithm, with the Nernstian slope set by the primary ion charge"
+      - "Interference is negligible exactly when the selectivity-weighted interferent term is small compared with the primary ion activity, which fixes the detection limit set by the background"
+      - "The electrode slope is 59.16/z millivolts per decade at 25 degrees Celsius and deviates from Nernstian behaviour when the membrane response is sub-Nernstian"
+    scope_notes: "Empirical Nikolsky-Eisenman response model for a membrane electrode at steady state; does not cover drift, response time, or the mixed-solution theory beyond the first-order correction."
+
+  - id: CAT-ANA-012
+    title: "Conductometric titration and breakpoint identification"
+    target_path: "ChemPaperLib/AnalyticalChemistry/ConductometricTitration.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry (9th ed., 2014), Ch. 21"
+    key_theorems:
+      - "The conductivity of an ideal electrolyte mixture is the sum over ions of molar conductivity times concentration, corrected for the volume change on titration"
+      - "Strong acid-strong base conductometric titration produces a piecewise-linear V-shaped curve whose minimum lies at the equivalence volume"
+      - "Weak acid-strong base conductometric titration has a rising segment before equivalence and a falling segment after it, and the intersection of the two fitted lines locates the equivalence volume"
+    scope_notes: "Ideal dilute solutions with constant molar conductivities and no hydrolysis beyond the weak-acid equilibrium; the breakpoint is defined geometrically by the extrapolated linear segments."
+
+  - id: CAT-ANA-013
+    title: "Solvent extraction, distribution ratios and multiple-stage extraction"
+    target_path: "ChemPaperLib/AnalyticalChemistry/SolventExtractionDistribution.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry (9th ed., 2014), Ch. 30"
+    key_theorems:
+      - "The Nernst distribution ratio is independent of total solute concentration in the ideal two-phase model and the extracted fraction is the distribution ratio times the organic volume divided by the sum of both phase volumes"
+      - "n successive extractions with organic volume V leave the fraction (V_aq/(V_aq + K*V_org))^n in the aqueous phase, strictly below the fraction left by a single extraction with volume n*V"
+      - "Craig countercurrent distribution after r transfers places the solute in the tubes according to a binomial distribution that converges to a Gaussian as r grows"
+    scope_notes: "Ideal immiscible phases with a constant distribution ratio, no dissociation or complexation, and complete phase separation; the comparison of multiple against single extraction assumes equal total organic volume."
+
+  - id: CAT-ANA-014
+    title: "Kinetic methods of analysis: initial-rate and fixed-time determinations"
+    target_path: "ChemPaperLib/AnalyticalChemistry/KineticMethodsOfAnalysis.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry (9th ed., 2014), Ch. 29"
+    key_theorems:
+      - "Under pseudo-first-order conditions with excess reagent the initial rate is strictly proportional to the analyte concentration, which is the basis of the differential (tangent) method"
+      - "The fixed-time signal equals the analyte concentration times a factor (1 - exp(-k*t)), so its calibration slope is linear only while the conversion remains small"
+      - "The systematic error of the fixed-time method is monotone in the extent of conversion and vanishes as the measurement time tends to zero"
+    scope_notes: "Homogeneous first-order or pseudo-first-order kinetics at constant temperature with a detector linear in product concentration; excludes induction periods and enzyme-catalysed systems with non-linear progress curves."
+
+  - id: CAT-ANA-015
+    title: "Isotope patterns in mass spectrometry"
+    target_path: "ChemPaperLib/AnalyticalChemistry/IsotopePatternMassSpectrometry.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Gross, Mass Spectrometry: A Textbook (3rd ed., 2017), Ch. 3"
+    key_theorems:
+      - "The isotope envelope of a molecule is the convolution of the elemental isotope distributions, that is, the coefficient sequence of the product of the elemental distribution polynomials"
+      - "Under convolution the mean of the envelope equals the average molecular mass and its variance is the sum of the elemental isotope variances"
+      - "The monoisotopic peak intensity relative to the envelope maximum decreases exponentially in the number of carbon atoms, so the monoisotopic peak ceases to be the base peak beyond a composition-dependent size"
+    scope_notes: "Statistical isotope model with natural abundances fixed by reference tables and no isotope fractionation; does not model instrumental mass discrimination or resolution-limited peak overlap."
+
+  - id: CAT-ANA-016
+    title: "Isotope dilution mass spectrometry and optimum spike ratio"
+    target_path: "ChemPaperLib/AnalyticalChemistry/IsotopeDilutionMassSpectrometry.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Gross, Mass Spectrometry: A Textbook (3rd ed., 2017), Ch. 12"
+    key_theorems:
+      - "The isotope dilution equation expresses the sample amount as the spike amount times the ratio of spike-to-blend and blend-to-sample isotope ratio differences"
+      - "The sensitivity of the derived sample amount to the measured blend ratio is minimised when the blend ratio equals the geometric mean of the sample and spike ratios"
+      - "Uncertainty propagation of the isotope dilution equation assigns the dominant contribution to the blend-ratio measurement near the optimum blend"
+    scope_notes: "Two-isotope system at equilibrium with complete homogenisation and no mass discrimination; the optimum-ratio result holds under constant relative uncertainty of the ratio measurement."
+
+  - id: CAT-ANA-017
+    title: "Fourier-transform instrumentation: sampling, resolution and apodization"
+    target_path: "ChemPaperLib/AnalyticalChemistry/FourierTransformInstrumentation.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Skoog, Holler and Crouch, Principles of Instrumental Analysis (6th ed., 2007), Ch. 7"
+    key_theorems:
+      - "The Nyquist-Shannon theorem guarantees reconstruction of a signal band-limited to a maximum frequency from samples spaced by half the inverse of that frequency"
+      - "The discrete Fourier transform of N samples has frequency spacing equal to the inverse of the total acquisition time, and zero filling interpolates the spectrum without adding resolving power"
+      - "Apodization by a window function convolves the spectrum with the transform of that window, so exponential multiplication broadens lines while improving the signal-to-noise ratio by the same factor"
+    scope_notes: "Ideal linear time-invariant measurement with uniform sampling and no phase error; the resolution statement refers to the Rayleigh-type criterion for equal-intensity lines."
+
+  - id: CAT-ANA-018
+    title: "Signal averaging, filtering and the matched filter"
+    target_path: "ChemPaperLib/AnalyticalChemistry/SignalAveragingAndFiltering.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Ingle and Crouch, Spectrochemical Analysis (1988), Ch. 4"
+    key_theorems:
+      - "Averaging n independent replicate scans reduces the noise standard deviation by the square root of n while leaving the signal unchanged"
+      - "A moving-average filter of width m reduces white-noise variance by a factor of m but broadens a Lorentzian line and degrades resolution proportionally"
+      - "For white noise the matched filter, given by convolution with the signal shape, maximises the signal-to-noise ratio among all linear filters, by the Cauchy-Schwarz inequality"
+    scope_notes: "Additive stationary noise with known spectrum and linear filters; does not cover non-stationary drift, spike noise or non-linear denoising."
+
+  - id: CAT-ANA-019
+    title: "Coulometric analysis and Faraday's law"
+    target_path: "ChemPaperLib/AnalyticalChemistry/CoulometricAnalysis.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Bard and Faulkner, Electrochemical Methods: Fundamentals and Applications (2nd ed., 2001), Ch. 1"
+    key_theorems:
+      - "The amount of substance electrolysed equals the charge passed divided by the product of the electron number and the Faraday constant"
+      - "The charge is the time integral of the current, so constant-current electrolysis reaches completion in a time inversely proportional to the applied current"
+      - "Coulometric determination requires unit current efficiency; otherwise the apparent electron number exceeds the stoichiometric value and the result is biased high"
+    scope_notes: "Total electrolysis with negligible charging current and side reactions; the method is absolute in the ideal case and needs no chemical standard."
+
+  - id: CAT-ANA-020
+    title: "Statistical quality control charts for analytical measurement"
+    target_path: "ChemPaperLib/AnalyticalChemistry/QualityControlCharts.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Miller and Miller, Statistics and Chemometrics for Analytical Chemistry (6th ed., 2010), Ch. 7"
+    key_theorems:
+      - "The three-sigma control limits of a Shewhart mean chart give a per-point false-alarm probability of 0.0027 under normality"
+      - "The probability of a run of k consecutive points on one side of the centre line is 2^(-k), so runs rules trade a higher combined false-alarm rate for sensitivity to small persistent shifts"
+      - "A cumulative-sum chart accumulates deviations from the target, so a sustained shift of size delta increases the cumulative sum linearly in the number of samples and is detected once the decision interval is exceeded"
+    scope_notes: "Independent normally distributed measurements with known target and standard deviation; control-chart rules are statistical decision procedures and do not identify root causes."
+
+  - id: CAT-ANA-021
+    title: "Principal-component calibration and low-rank approximation"
+    target_path: "ChemPaperLib/AnalyticalChemistry/PrincipalComponentCalibration.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Brereton, Chemometrics for Pattern Recognition (2009), Ch. 2"
+    key_theorems:
+      - "The first principal component maximises explained variance over unit vectors and is therefore the maximiser of the Rayleigh quotient of the sample covariance matrix"
+      - "The Eckart-Young theorem identifies the truncated singular value decomposition as the best rank-k approximation in both the Frobenius and the spectral norm"
+      - "Scores are mutually orthogonal and loadings are orthonormal, and the number of components with non-zero variance is bounded by the rank of the centred data matrix"
+    scope_notes: "Centred data matrix with independent samples and no missing values; multivariate calibration assumes a linear relation between scores and the reference values."
+
+  - id: CAT-ANA-022
+    title: "Redox indicator transition ranges and end-point detection"
+    target_path: "ChemPaperLib/AnalyticalChemistry/RedoxIndicatorTransition.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry (9th ed., 2014), Ch. 20"
+    key_theorems:
+      - "For a one-electron redox indicator the visible transition spans the potential range where the oxidised-to-reduced ratio lies between ten and one tenth, centred on the formal potential"
+      - "The transition width is proportional to the inverse electron number, so two-electron indicators have half the transition width of one-electron indicators"
+      - "End-point detection requires the indicator transition range to overlap the steep segment of the titration curve near the equivalence potential"
+    scope_notes: "Nernstian reversible indicator with ideal colour thresholds at a tenfold ratio; does not model kinetic inertness, indicator consumption or colour perception limits."

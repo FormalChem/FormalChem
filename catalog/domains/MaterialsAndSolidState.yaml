@@ -1,0 +1,280 @@
+domain: MaterialsAndSolidState
+layer: 4
+layer_name: "Materials, Interfaces & Applied Chemistry"
+entries:
+  - id: CAT-MAT-001
+    title: "Packing fractions of the cubic crystal structures"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/CrystalPacking.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Kittel, C., Introduction to Solid State Physics, 8th ed. (2005), Wiley, Ch. 1."
+    key_theorems:
+      - "For hard spheres of radius r on a face-centred cubic lattice with parameter a = 2 sqrt(2) r, the packing fraction is 16 pi r^3/(3 a^3) = pi/(3 sqrt 2), approximately 0.7405."
+      - "For the body-centred cubic structure a = 4 r/sqrt 3 gives packing fraction pi sqrt 3/8, approximately 0.6802, and for simple cubic pi/6, approximately 0.5236."
+      - "Among the three cubic structures the face-centred cubic arrangement has the largest packing fraction and the simple cubic the smallest."
+    scope_notes: "Idealized hard spheres of equal radius with ideal lattice positions and no thermal motion. Excludes defects, thermal expansion, and non-spherical atoms; the result is a geometric ratio of volume occupied to cell volume."
+  - id: CAT-MAT-002
+    title: "Binary alloy eutectic and proeutectic microconstituent fractions"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/LeverRule.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.GibbsPhaseRule"
+      - "ChemPaperLib.Thermodynamics.LeverRule"
+    primary_reference: "Callister, W. D. and Rethwisch, D. G., Materials Science and Engineering: An Introduction, 9th ed. (2014), Wiley, Ch. 9."
+    key_theorems:
+      - "Applying the general two-phase lever rule (ChemPaperLib.Thermodynamics.LeverRule) just above and below a binary eutectic isotherm determines the proeutectic primary-phase and eutectic microconstituent mass fractions uniquely."
+      - "For hypoeutectic alloys the eutectic microconstituent fraction increases linearly from zero at the maximum solubility limit to one at the eutectic composition, while the proeutectic alpha fraction decreases linearly."
+      - "Total alpha-phase mass fraction below the eutectic temperature equals the sum of proeutectic alpha and eutectic alpha fractions."
+    scope_notes: "Equilibrium solidification of binary eutectic alloys with constant terminal phase compositions; builds on ChemPaperLib.Thermodynamics.LeverRule without duplicating the abstract binary lever derivation. Excludes non-equilibrium coring and interfacial energy."
+  - id: CAT-MAT-003
+    title: "Dulong-Petit law and its classical limit"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.LegendreStability"
+    primary_reference: "Kittel, C., Introduction to Solid State Physics, 8th ed. (2005), Wiley, Ch. 5."
+    key_theorems:
+      - "For N classical three-dimensional harmonic oscillators the molar heat capacity at constant volume is 3 N_A k_B = 3R, independent of temperature."
+      - "The classical value is the high-temperature limit of both the Einstein and the Debye models, and each approaches 3R from below."
+      - "The measured heat capacity falls below 3R at low temperature, so the classical law is an upper bound valid only above the Debye temperature."
+    scope_notes: "Classical equipartition for independent harmonic oscillators. Excludes quantum freezing of modes, anharmonicity and electronic contributions; the low-temperature failure is identified but not modelled here."
+  - id: CAT-MAT-004
+    title: "Fick's laws and diffusivity in solids"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/SolidStateDiffusion.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.MaterialsAndSolidState.DulongPetit"
+    primary_reference: "Callister, W. D. and Rethwisch, D. G., Materials Science and Engineering: An Introduction, 9th ed. (2014), Wiley, Ch. 5."
+    key_theorems:
+      - "Fick's first law J = -D grad c combined with mass conservation gives the second law dc/dt = div(D grad c), which reduces to dc/dt = D lap c for constant diffusivity."
+      - "Steady-state diffusion through a slab of thickness L gives a linear concentration profile and flux J = D (c_1 - c_2)/L."
+      - "For an Arrhenius diffusivity D = D_0 exp(-Q/(R T)) with Q > 0, the flux at fixed gradient is strictly increasing in temperature."
+    scope_notes: "Continuum diffusion with a concentration-independent diffusivity and no convection or stress coupling. Excludes grain-boundary short circuits, concentration-dependent diffusivity, and the atomic jump mechanism, which is treated separately."
+  - id: CAT-MAT-005
+    title: "Einstein model of lattice heat capacity"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/EinsteinHeatCapacity.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.BoltzmannGibbs"
+    primary_reference: "Einstein, A., Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Warme, Ann. Phys. 327 (1907) 180-190."
+    key_theorems:
+      - "For N three-dimensional oscillators of frequency nu the heat capacity is C_V = 3 N k_B (Theta_E/T)^2 exp(Theta_E/T)/(exp(Theta_E/T) - 1)^2, with Theta_E = h nu/k_B."
+      - "The heat capacity is strictly increasing in temperature and bounded above by 3 N k_B, which is attained only in the limit of infinite temperature."
+      - "As temperature tends to zero the heat capacity vanishes exponentially as 3 N k_B (Theta_E/T)^2 exp(-Theta_E/T)."
+    scope_notes: "Independent harmonic oscillators with a single frequency, no dispersion and no anharmonicity. Excludes the acoustic spectrum, which requires the Debye model; the exponential low-temperature decay is the signature that distinguishes the model from experiment."
+  - id: CAT-MAT-006
+    title: "Born-Lande lattice energy and bulk modulus"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/BornLandeLattice.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.LegendreStability"
+    primary_reference: "Kittel, C., Introduction to Solid State Physics, 8th ed. (2005), Wiley, Ch. 3."
+    key_theorems:
+      - "For an ionic crystal with Madelung constant M, nearest-neighbour distance r and Born exponent n, the cohesive energy is U = -N_A M z^2 e^2/(4 pi eps_0 r)(1 - 1/n)."
+      - "The equilibrium spacing r_0 is the zero of dU/dr, and the bulk modulus is B = (n - 1) M z^2 e^2/(18 eps_0 r_0^4)."
+      - "At r_0 the second derivative of the potential is strictly positive, so the equilibrium is a strict minimum of the lattice energy."
+    scope_notes: "Point-charge ionic model with a repulsive power law of exponent n and nearest-neighbour Madelung summation. Excludes covalency, van der Waals attraction, zero-point motion and ion polarizability; n is a fitted parameter of the model."
+  - id: CAT-MAT-007
+    title: "Point defect equilibria in crystals"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/PointDefects.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity"
+    primary_reference: "Kittel, C., Introduction to Solid State Physics, 8th ed. (2005), Wiley, Ch. 20."
+    key_theorems:
+      - "For Schottky defects the equilibrium site fraction satisfies n/N = exp(-Delta H_s/(2 k_B T)), and for Frenkel pairs n = sqrt(N N_i) exp(-Delta H_f/(2 k_B T))."
+      - "The defect concentration at fixed composition is strictly increasing in temperature whenever the formation enthalpy is positive."
+      - "The Frenkel concentration increases with the square root of the number of interstitial sites, so it is strictly increasing in that capacity at fixed temperature."
+    scope_notes: "Non-interacting defects in thermal equilibrium with a perfect lattice, with negligible defect-defect interaction. Excludes defect clustering, charge compensation by dopants, and defect migration kinetics; only equilibrium concentrations are asserted."
+  - id: CAT-MAT-008
+    title: "Johnson-Mehl-Avrami-Kolmogorov transformation kinetics"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/AvramiKinetics.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.Flow"
+    primary_reference: "Avrami, M., Kinetics of phase change I: general theory, J. Chem. Phys. 7 (1939) 1103-1112."
+    key_theorems:
+      - "For nucleation and growth with constant nucleation and growth rates in three dimensions, the transformed volume fraction is X(t) = 1 - exp(-k t^n)."
+      - "The fraction is strictly increasing with X(0) = 0 and limit 1, and the Avrami exponent equals the growth dimensionality plus one for continuous nucleation."
+      - "The double logarithm transform ln(-ln(1 - X)) is affine in ln t with slope n, which is the basis of the Avrami plot."
+    scope_notes: "Random nucleation, isotropic growth and impingement described by the extended-volume correction, constant rates and uniform temperature. Excludes incubation transients, anisotropic growth, and diffusion-controlled growth with a changing exponent."
+  - id: CAT-MAT-009
+    title: "Griffith criterion for brittle fracture"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/GriffithFracture.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.LegendreStability"
+    primary_reference: "Griffith, A. A., The phenomena of rupture and flow in solids, Philos. Trans. R. Soc. A 221 (1921) 163-198."
+    key_theorems:
+      - "For an elliptical crack of length 2a in an infinite plate under remote stress sigma, the released elastic energy per unit crack area is pi sigma^2 a/E and crack growth is energetically favourable when it exceeds twice the surface energy."
+      - "The critical stress is sigma_c = sqrt(2 E gamma_s/(pi a)), strictly decreasing in crack length and strictly increasing in surface energy."
+      - "The Griffith criterion is equivalent to the statement that the total energy of the cracked body is stationary with respect to crack length at the critical point and unstable beyond it."
+    scope_notes: "Linear elastic, isotropic body with a through-thickness elliptical crack and negligible plastic dissipation. Excludes crack-tip plasticity, R-curve behaviour, and dynamic crack propagation; the surface energy is taken as a material constant."
+  - id: CAT-MAT-010
+    title: "Voigt and Reuss bounds for elastic composites"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/VoigtReussBounds.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.LegendreStability"
+    primary_reference: "Hill, R., The elastic behaviour of a crystalline aggregate, Proc. Phys. Soc. A 65 (1952) 349-354."
+    key_theorems:
+      - "For a two-phase composite the Voigt average is the volume-fraction average of the stiffnesses and the Reuss average is the harmonic volume-fraction average."
+      - "The effective elastic modulus of any microstructure lies between the Reuss and the Voigt average, with equality if and only if the phases are elastically identical."
+      - "The Voigt average bounds the effective modulus from above and the Reuss average from below, and the two bounds coincide under uniform strain and uniform stress respectively."
+    scope_notes: "Linear elasticity of a two-phase composite with perfectly bonded phases and small strains. Excludes plastic deformation, interface sliding and third-phase inclusions; the bounds are variational estimates, not exact effective moduli."
+  - id: CAT-MAT-011
+    title: "Drude model and metallic conduction"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/DrudeConductivity.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion"
+    primary_reference: "Ashcroft, N. W. and Mermin, N. D., Solid State Physics (1976), Holt-Saunders, Ch. 1."
+    key_theorems:
+      - "The Drude model with carrier density n, charge e, mass m and relaxation time tau gives conductivity sigma = n e^2 tau/m and mobility mu = e tau/m."
+      - "The plasma frequency is omega_p = sqrt(n e^2/(eps_0 m)) and the dielectric function is negative for frequencies below omega_p, giving near-unity reflectivity."
+      - "The conductivity is linear in carrier density and relaxation time, and the mean drift velocity relaxes exponentially with time constant tau after a field is switched off."
+    scope_notes: "Free classical electrons with a single momentum relaxation time and no band structure. Excludes quantum degeneracy, interband transitions and phonon-specific scattering; the reflectivity statement concerns the collisionless infrared response."
+  - id: CAT-MAT-012
+    title: "Carrier statistics and the mass-action law in semiconductors"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/SemiconductorCarriers.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.MaterialsAndSolidState.DrudeConductivity"
+      - "ChemPaperLib.StatisticalMechanics.BoltzmannGibbs"
+    primary_reference: "Kittel, C., Introduction to Solid State Physics, 8th ed. (2005), Wiley, Ch. 8."
+    key_theorems:
+      - "For a non-degenerate semiconductor the electron and hole densities satisfy the mass-action law n p = n_i^2 with n_i^2 = N_C N_V exp(-E_g/(k_B T))."
+      - "The intrinsic Fermi level is E_i = (E_C + E_V)/2 + (3/4) k_B T ln(m_h/m_e), which reduces to mid-gap for equal effective masses."
+      - "The intrinsic carrier density is strictly increasing in temperature and vanishes as the temperature tends to zero, and doping shifts the majority carrier density while preserving n p = n_i^2."
+    scope_notes: "Parabolic bands, Boltzmann statistics and negligible compensation. Excludes degeneracy, band-gap narrowing at high doping and temperature-dependent effective masses; the mass-action statement holds only where the Boltzmann approximation is valid."
+  - id: CAT-MAT-013
+    title: "Wulff construction for equilibrium crystal shape"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.GibbsDuhem"
+    primary_reference: "Herring, C., Some theorems on the free energies of crystal surfaces, Phys. Rev. 82 (1951) 87-93."
+    key_theorems:
+      - "The equilibrium shape minimizes total surface free energy at fixed volume, and its facets satisfy the Wulff relation h_i/gamma_i = constant, where h_i is the distance from a common origin to facet i and gamma_i its surface energy."
+      - "The Wulff shape is the intersection of half-spaces defined by the surface-energy polar plot normalized by distance, so it is the lower envelope of the gamma-plot."
+      - "Facets whose surface energy lies above the convex envelope of the polar plot are absent from the equilibrium shape, so only a convex subset of orientations appears."
+    scope_notes: "Anisotropic surface energy with a fixed volume, at zero temperature and without elastic or electrostatic contributions. Excludes surface reconstruction, adsorbate-induced anisotropy and kinetic growth shapes; the theorem concerns the thermodynamic equilibrium shape only."
+  - id: CAT-MAT-014
+    title: "Debye temperature scaling, monotonicity and sound-velocity bounds in solids"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/DebyeHeatCapacity.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity"
+      - "ChemPaperLib.StatisticalMechanics.DebyeModel"
+    primary_reference: "Debye, P., Zur Theorie der spezifischen Warmen, Ann. Phys. 344 (1912) 789-839."
+    key_theorems:
+      - "Building on the phonon density of states and asymptotic limits in ChemPaperLib.StatisticalMechanics.DebyeModel, the reduced Debye heat capacity C_V / (3 N k_B) is a universal strictly increasing function of the dimensionless ratio T / Theta_D alone (law of corresponding states for lattice heat capacity)."
+      - "For all positive temperatures T, C_V(T) lies strictly between zero and the Dulong-Petit upper bound 3 N k_B, and increases strictly as Theta_D decreases at fixed T."
+      - "The Debye temperature Theta_D = (hbar v_s / k_B) (6 pi^2 N / V)^(1/3) scales linearly with the effective acoustic velocity v_s and inversely with atomic spacing."
+    scope_notes: "Isotropic elastic continuum crystal model extending ChemPaperLib.StatisticalMechanics.DebyeModel with universal scaling, strict monotonicity, and elastic-velocity parameter relations; excludes optical branches and anharmonicity."
+  - id: CAT-MAT-015
+    title: "Madelung sums and ionic lattice stability"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/MadelungLattice.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.MaterialsAndSolidState.BornLandeLattice"
+    primary_reference: "Kittel, C., Introduction to Solid State Physics, 8th ed. (2005), Wiley, Ch. 3."
+    key_theorems:
+      - "The Coulomb energy per ion pair of an infinite ionic lattice is -M z^2 e^2/(4 pi eps_0 r_0), where the Madelung constant M is a purely geometric lattice sum."
+      - "For the sodium chloride structure the shell-by-shell alternating sum converges to M = 1.7476, but the naive term-by-term sum diverges and neutrality of successive shells is required."
+      - "The Madelung constant depends only on lattice geometry, so structures with the same coordination pattern share the same constant up to a scale fixed by the nearest-neighbour distance."
+    scope_notes: "Point charges on rigid lattice sites in vacuum with a uniform neutralizing background implied by shell neutrality. Excludes polarizability, covalency and surface termination; the conditional convergence statement is part of the theorem, not an approximation."
+  - id: CAT-MAT-016
+    title: "Classical nucleation theory and the critical nucleus"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/ClassicalNucleation.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.LegendreStability"
+      - "ChemPaperLib.MaterialsAndSolidState.AvramiKinetics"
+    primary_reference: "Kelton, K. F. and Greer, A. L., Nucleation in Condensed Matter (2010), Pergamon, Ch. 2."
+    key_theorems:
+      - "The free energy of a spherical nucleus of radius r is Delta G(r) = 4 pi r^2 gamma - (4/3) pi r^3 Delta G_v for a positive driving force Delta G_v."
+      - "The critical radius is r* = 2 gamma/Delta G_v and the barrier is Delta G* = 16 pi gamma^3/(3 Delta G_v^2), with r* strictly decreasing and Delta G* strictly decreasing in the driving force."
+      - "The steady-state nucleation rate is proportional to exp(-Delta G*/(k_B T)) and increases exponentially with undercooling through the driving force."
+    scope_notes: "Spherical nucleus with a sharp interface and bulk free-energy difference, neglecting elastic strain and nucleus shape anisotropy. Excludes heterogeneous nucleation on substrates, transient nucleation and size-dependent surface energy; the exponential rate law is a steady-state approximation."
+  - id: CAT-MAT-017
+    title: "Sommerfeld free electron gas"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/SommerfeldGas.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles"
+    primary_reference: "Ashcroft, N. W. and Mermin, N. D., Solid State Physics (1976), Holt-Saunders, Ch. 2."
+    key_theorems:
+      - "For a three-dimensional free electron gas the Fermi energy is E_F = (hbar^2/2m)(3 pi^2 n)^(2/3) and the density of states is g(E) = V/(2 pi^2)(2m/hbar^2)^(3/2) sqrt(E)."
+      - "The electronic heat capacity at low temperature is C_e = (pi^2/2) n k_B T/T_F, linear in temperature and suppressed relative to the classical value by T/T_F."
+      - "The Sommerfeld expansion expresses all low-temperature thermodynamic quantities as power series in (T/T_F)^2, and the Fermi-Dirac occupation becomes a step function at zero temperature."
+    scope_notes: "Non-interacting electrons in a rigid box with periodic boundary conditions and no lattice potential. Excludes band structure, electron-electron and electron-phonon interactions; the expansion is asymptotic in T/T_F."
+  - id: CAT-MAT-018
+    title: "Bloch theorem for periodic potentials"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/BlochTheorem.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.QuantumChemistry.VariationalPrinciple"
+    primary_reference: "Bloch, F., Uber die Quantenmechanik der Elektronen in Kristallgittern, Z. Phys. 52 (1928) 555-600."
+    key_theorems:
+      - "For a potential periodic with lattice translation a, the translation operators commute with the Hamiltonian, and a simultaneous eigenfunction satisfies psi(x + a) = exp(i k a) psi(x) for some real Bloch wave vector k."
+      - "The Bloch wave vector is defined modulo reciprocal lattice vectors, so the dispersion is periodic with the reciprocal lattice and can be restricted to the first Brillouin zone."
+      - "The spectrum of the periodic Hamiltonian equals the union over k in the Brillouin zone of the eigenvalues of the k-dependent Hamiltonian obtained by substituting the Bloch ansatz."
+    scope_notes: "One-dimensional periodic potential treated as a bounded operator problem with periodic boundary conditions. Excludes many-body effects, disorder and surface states; the k-quantization statement is made for finite crystals with periodic boundary conditions only."
+  - id: CAT-MAT-019
+    title: "Curie-Weiss law and mean-field ferromagnetism"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/CurieWeiss.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.BoltzmannGibbs"
+    primary_reference: "Kittel, C., Introduction to Solid State Physics, 8th ed. (2005), Wiley, Ch. 11."
+    key_theorems:
+      - "Non-interacting magnetic moments of magnitude mu give the Curie law chi = C/T with C = N mu^2/(3 k_B) in the classical limit."
+      - "A mean-field exchange of strength lambda replaces T by T - Theta in the Curie law, giving chi = C/(T - Theta) and a ferromagnetic transition temperature T_c = Theta when Theta > 0."
+      - "The mean-field magnetization satisfies the self-consistency equation m = B_J(g J mu_B lambda m/(k_B T)) with the Brillouin function, which has a non-zero solution exactly below T_c."
+    scope_notes: "Localized moments with a molecular-field approximation and no spatial correlations. Excludes spin waves, critical fluctuations and anisotropy; the self-consistency analysis is qualitative near T_c and exact only within mean field."
+  - id: CAT-MAT-020
+    title: "Scheil solidification and solute segregation"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/ScheilSolidification.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.MaterialsAndSolidState.LeverRule"
+    primary_reference: "Porter, D. A., Easterling, K. E. and Sherif, M. Y., Phase Transformations in Metals and Alloys, 3rd ed. (2009), CRC Press, Ch. 4."
+    key_theorems:
+      - "With complete liquid mixing, no solid diffusion and a constant partition coefficient k, solute conservation gives c_s = k c_0 (1 - f_s)^(k - 1) as a function of solid fraction."
+      - "For k < 1 the solid composition is strictly increasing in the solid fraction and diverges as the solid fraction approaches one."
+      - "The solid fraction at which the liquid reaches a given eutectic composition is explicitly (1 - k) log-law in the composition ratio, and it increases with the partition coefficient."
+    scope_notes: "Planar solidification front, constant partition coefficient, no solid-state diffusion, and complete mixing in the liquid. Excludes convection, dendrite morphology and back-diffusion; the divergence at complete solidification signals the model limit."
+  - id: CAT-MAT-021
+    title: "Gruneisen relation between thermal expansion and heat capacity"
+    target_path: "ChemPaperLib/MaterialsAndSolidState/GruneisenExpansion.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.MaterialsAndSolidState.DebyeHeatCapacity"
+    primary_reference: "Gruneisen, E., Theorie des festen Zustandes einatomiger Elemente, Ann. Phys. 344 (1912) 257-306."
+    key_theorems:
+      - "The Gruneisen relation gives the volumetric thermal expansion coefficient alpha = gamma C_V/(3 B V), with gamma the Gruneisen parameter, B the bulk modulus and V the molar volume."
+      - "For a purely harmonic crystal the Gruneisen parameter vanishes, so thermal expansion requires anharmonicity of the interatomic potential."
+      - "For an isotropic crystal the linear expansion coefficient is one third of the volumetric coefficient, and it is strictly proportional to the heat capacity at fixed gamma and B."
+    scope_notes: "Quasi-harmonic approximation with a mode-independent Gruneisen parameter and constant bulk modulus. Excludes explicit anharmonic phonon-phonon scattering, electronic contributions and phase transitions; gamma is treated as a material constant over the fitted range."

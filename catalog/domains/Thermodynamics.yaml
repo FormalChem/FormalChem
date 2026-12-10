@@ -1,0 +1,374 @@
+domain: Thermodynamics
+layer: 2
+layer_name: "Core Physical & Theoretical Chemistry"
+entries:
+  - id: CAT-THERMO-001
+    title: "First law, cyclic processes and path independence of internal energy"
+    target_path: "ChemPaperLib/Thermodynamics/FirstLawCycle.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 1-2"
+    key_theorems:
+      - "For a closed system traversing a cycle, the net heat absorbed equals the net work performed, Q_net = W_net."
+      - "Internal energy is a state function: the change between two equilibrium states is the same along every path with the same endpoints."
+      - "For an adiabatic closed system the work performed equals the decrease of internal energy, and no two distinct adiabatic processes connect the same pair of states with different work."
+    scope_notes: "Finite-dimensional equilibrium state space with exact differential forms; sign convention is work done by the system. No kinetic, viscous or non-equilibrium dynamics is modelled."
+
+  - id: CAT-THERMO-002
+    title: "Carnot bound for cyclic heat engines with arbitrary working substance"
+    target_path: "ChemPaperLib/Thermodynamics/CarnotTheorems.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.FirstLawCycle"
+    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 4"
+    key_theorems:
+      - "Any cyclic engine exchanging heat with two reservoirs at temperatures T_hot > T_cold has efficiency at most 1 - T_cold/T_hot."
+      - "Equality in the Carnot bound holds exactly for reversible cycles and fails strictly for cycles with nonzero entropy production."
+      - "The bound is monotone increasing in T_hot and monotone decreasing in T_cold."
+    scope_notes: "Reservoir temperatures are fixed and the working substance is arbitrary; no assumption of an ideal gas, no rate or finite-time constraints. The result is the thermodynamic efficiency bound, not a computation for a particular fluid."
+
+  - id: CAT-THERMO-003
+    title: "Clausius inequality and entropy increase in isolated systems"
+    target_path: "ChemPaperLib/Thermodynamics/ClausiusInequality.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Kondepudi and Prigogine, Modern Thermodynamics, 2nd ed. (2014), Ch. 4"
+    key_theorems:
+      - "For any cyclic process the Clausius integral satisfies closed-loop integral of dQ/T <= 0."
+      - "The entropy change between two states dominates the reduced heat, S(b) - S(a) >= integral dQ/T along any path connecting them."
+      - "The entropy of a thermally isolated system is nondecreasing, with equality only for reversible processes."
+    scope_notes: "Quasi-static paths with a well-defined temperature along the path; irreversible processes are handled by the inequality only. No pathwise temperature for strongly non-equilibrium states."
+
+  - id: CAT-THERMO-004
+    title: "Caratheodory integrability and the existence of entropy and absolute temperature"
+    target_path: "ChemPaperLib/Thermodynamics/CaratheodoryIntegrability.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.ClausiusInequality"
+    primary_reference: "Caratheodory, Untersuchungen ueber die Grundlagen der Thermodynamik, Mathematische Annalen 67 (1909), 355-386"
+    key_theorems:
+      - "If every neighbourhood of every equilibrium state contains adiabatically inaccessible states, then the adiabatic one-form admits an integrating factor."
+      - "An integrating factor yields a state function S and an integrating denominator T with dS = dQ_rev/T."
+      - "The integrating factor is unique up to multiplication by a function of S, so entropy is determined up to an additive constant and affine rescaling."
+    scope_notes: "Two independent thermodynamic coordinates and a smooth Pfaffian form; the inaccessibility postulate is taken as an axiom. No claim about systems whose state space is not a smooth manifold."
+
+  - id: CAT-THERMO-005
+    title: "Maxwell relations from exactness of thermodynamic differentials"
+    target_path: "ChemPaperLib/Thermodynamics/MaxwellRelations.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 7"
+    key_theorems:
+      - "For a twice continuously differentiable internal energy, the mixed partial derivatives agree, giving equality of the four classical Maxwell relations."
+      - "Each Maxwell relation equates a derivative at fixed extensive variable with a derivative at fixed intensive variable of the conjugate pair."
+      - "The Hessian of each thermodynamic potential is symmetric, so the matrix of second derivatives has no antisymmetric part."
+    scope_notes: "Local smoothness and invertibility of the coordinate change are assumed. Statements are pointwise identities for classical thermodynamic potentials."
+
+  - id: CAT-THERMO-006
+    title: "Gibbs-Helmholtz equations for the Helmholtz and Gibbs potentials"
+    target_path: "ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.MaxwellRelations"
+    primary_reference: "Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981), Ch. 5"
+    key_theorems:
+      - "The Gibbs potential satisfies G = H - T S at fixed temperature and pressure."
+      - "The temperature derivative of G/T at fixed pressure equals minus H/T squared."
+      - "The temperature derivative of A/T at fixed volume equals minus U/T squared."
+    scope_notes: "Single-component or fixed-composition systems with differentiable potentials. The identities are local and do not assert global convexity."
+
+  - id: CAT-THERMO-007
+    title: "Heat capacity relations and the isothermal compressibility identity"
+    target_path: "ChemPaperLib/Thermodynamics/HeatCapacityRelations.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.MaxwellRelations"
+    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 3"
+    key_theorems:
+      - "At fixed composition, C_p - C_v = T V alpha^2 / kappa_T, where alpha is the thermal expansion coefficient and kappa_T the isothermal compressibility."
+      - "For a stable system the isochoric heat capacity C_v = T times the partial derivative of entropy with respect to temperature at fixed volume."
+      - "The ratio gamma = C_p/C_v is at least one whenever the stability conditions hold."
+    scope_notes: "Smooth equations of state with positive temperature and nonzero isothermal compressibility. No microcanonical or quantum corrections."
+
+  - id: CAT-THERMO-008
+    title: "Le Chatelier-Braun response of stable equilibria"
+    target_path: "ChemPaperLib/Thermodynamics/LeChatelierBraun.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.HeatCapacityRelations"
+    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 8"
+    key_theorems:
+      - "In a stable equilibrium the susceptibility matrix of extensive variables with respect to their conjugate intensive variables is symmetric and positive semidefinite."
+      - "A positive displacement of an intensive parameter induces a response of the conjugate extensive variable of the same sign."
+      - "The induced response of the full system is bounded above by the response of the same system constrained to hold the conjugate variable fixed."
+    scope_notes: "Local linear response around a stable equilibrium of a system with a concave entropy. Global nonlinear responses and systems with negative compressibility regions are excluded."
+
+  - id: CAT-THERMO-009
+    title: "Chemical equilibrium, reaction quotient and standard Gibbs energy"
+    target_path: "ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.GibbsHelmholtz"
+    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6"
+    key_theorems:
+      - "The reaction Gibbs energy satisfies Delta G = Delta G_standard + R T ln Q for the reaction quotient built from activities."
+      - "At equilibrium the reaction quotient equals the equilibrium constant, and Delta G_standard = -R T ln K."
+      - "The equilibrium extent of reaction maximizes the Gibbs potential at fixed temperature and pressure, with second-order decrease in the Gibbs potential around the maximum."
+    scope_notes: "Ideal or activity-corrected mixtures at fixed temperature and pressure; activities are assumed positive. No kinetic mechanism or catalyst effects are modelled."
+
+  - id: CAT-THERMO-010
+    title: "Van 't Hoff equation and the temperature response of equilibrium"
+    target_path: "ChemPaperLib/Thermodynamics/VanTHoffEquation.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.ChemicalEquilibrium"
+    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6"
+    key_theorems:
+      - "The logarithmic derivative of the equilibrium constant with respect to temperature equals Delta H_standard / (R T^2)."
+      - "The equilibrium constant increases with temperature when the standard reaction enthalpy is positive and decreases when it is negative."
+      - "Between two temperatures the integrated form gives ln(K2/K1) = -(Delta H_standard/R)(1/T2 - 1/T1) when the standard enthalpy is constant."
+    scope_notes: "Standard enthalpy treated as temperature independent unless stated; activities are referenced to the standard state. No pressure dependence or non-ideal corrections beyond activities."
+
+  - id: CAT-THERMO-011
+    title: "Clapeyron and Clausius-Clapeyron equations for phase coexistence"
+    target_path: "ChemPaperLib/Thermodynamics/ClapeyronEquation.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.ChemicalEquilibrium"
+    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 9"
+    key_theorems:
+      - "Along a coexistence curve the slope of the pressure-temperature relation is the entropy change divided by the volume change of the transition."
+      - "For a condensed phase in equilibrium with an ideal vapour the slope satisfies d ln p / dT = Delta H_vap / (R T^2)."
+      - "Vapour pressure is strictly increasing in temperature whenever the enthalpy of vaporization is positive."
+    scope_notes: "Two-phase coexistence with a single nonreacting component, negligible vapour volume and ideal vapour behaviour for the Clausius-Clapeyron form. Critical-point behaviour is excluded."
+
+  - id: CAT-THERMO-012
+    title: "Two-phase mass balance and the lever rule"
+    target_path: "ChemPaperLib/Thermodynamics/LeverRule.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 4"
+    key_theorems:
+      - "The overall composition of a two-phase mixture is a convex combination of the two phase compositions."
+      - "The phase fractions sum to one and are given by the lever rule, with each fraction proportional to the opposite segment length of the tie line."
+      - "For every component the sum of phase fractions times phase compositions recovers the overall mole fraction."
+    scope_notes: "Binary or multicomponent mixtures in equilibrium at fixed temperature and pressure; phase compositions are taken from the phase boundary. No kinetic or interfacial effects."
+
+  - id: CAT-THERMO-013
+    title: "Van der Waals equation, critical point and corresponding states"
+    target_path: "ChemPaperLib/Thermodynamics/VanDerWaals.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Stanley, Introduction to Phase Transitions and Critical Phenomena (1971), Ch. 2"
+    key_theorems:
+      - "At the critical point of the van der Waals isotherm the first and second volume derivatives of pressure both vanish."
+      - "The critical constants are T_c = 8a/(27 R b), p_c = a/(27 b^2) and V_c = 3 b in terms of the van der Waals parameters."
+      - "In reduced variables the equation of state contains no material parameters, so all van der Waals fluids share one reduced isotherm family."
+    scope_notes: "Mean-field cubic equation of state for a pure fluid; below the critical temperature the isotherm has an unphysical loop that the Maxwell construction must remove. No fluctuation corrections."
+
+  - id: CAT-THERMO-014
+    title: "Maxwell equal-area construction and coexistence of liquid and vapour"
+    target_path: "ChemPaperLib/Thermodynamics/MaxwellConstruction.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.VanDerWaals"
+    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 9"
+    key_theorems:
+      - "The coexistence pressure of a non-convex isotherm is the unique pressure for which the two lobes bounded by the isotherm and the horizontal line have equal area."
+      - "At the coexistence pressure the Gibbs potentials of the two branches coincide, so the coexistence line is the common tangent construction."
+      - "The coexistence pressure lies strictly between the two spinodal pressures, where the isothermal compressibility changes sign."
+    scope_notes: "Single-component fluid with a smooth non-convex isotherm; the construction selects the global Gibbs minimum. No interface free energy or nucleation kinetics."
+
+  - id: CAT-THERMO-015
+    title: "Virial equation of state and the second virial coefficient"
+    target_path: "ChemPaperLib/Thermodynamics/VirialExpansion.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.VanDerWaals"
+    primary_reference: "Mason and Spurling, The Virial Equation of State (1969), Ch. 2"
+    key_theorems:
+      - "The compressibility factor admits an expansion p V / (R T) = 1 + B/V + C/V^2 + ... in inverse molar volume."
+      - "The second virial coefficient is determined by the pair interaction through the Mayer cluster integral."
+      - "Truncation after the second virial coefficient is exact to first order in density, with remainder bounded by the third virial coefficient times the squared density."
+    scope_notes: "Classical monatomic or effective pairwise fluid in the dilute regime; quantum virial corrections and many-body potentials are excluded. Convergence of the series is not asserted."
+
+  - id: CAT-THERMO-016
+    title: "Joule-Thomson expansion and the inversion curve"
+    target_path: "ChemPaperLib/Thermodynamics/JouleThomson.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.MaxwellRelations"
+    primary_reference: "Zemansky and Dittman, Heat and Thermodynamics, 7th ed. (1997), Ch. 10-11"
+    key_theorems:
+      - "The Joule-Thomson coefficient is the isenthalpic temperature derivative with respect to pressure, mu = partial T / partial p at fixed enthalpy."
+      - "An ideal gas has vanishing Joule-Thomson coefficient, so isenthalpic expansion changes neither temperature nor internal energy."
+      - "The sign of the coefficient determines whether an isenthalpic expansion cools or heats the fluid, and the inversion curve is its zero set."
+    scope_notes: "Steady adiabatic throttling with negligible kinetic energy change; real-gas behaviour enters through the equation of state. No two-phase or near-critical treatment."
+
+  - id: CAT-THERMO-017
+    title: "Ideal solution mixing, Raoult's law and the entropy of mixing"
+    target_path: "ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 5"
+    key_theorems:
+      - "The Gibbs energy of mixing of an ideal solution is R T times the sum over components of mole number times logarithm of mole fraction."
+      - "The entropy of mixing is minus R times the sum over components of mole number times logarithm of mole fraction, and is positive for distinct components."
+      - "Each component obeys Raoult's law, with partial vapour pressure proportional to its mole fraction and to the pure-component vapour pressure."
+    scope_notes: "Components of equal molecular size with negligible interaction asymmetry at fixed temperature and pressure. Excess quantities are zero by construction, so non-ideal mixtures are out of scope."
+
+  - id: CAT-THERMO-018
+    title: "Activities, activity coefficients and Henry's law in non-ideal mixtures"
+    target_path: "ChemPaperLib/Thermodynamics/ActivityCoefficients.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.IdealSolutionMixing"
+    primary_reference: "Prausnitz, Lichtenthaler and de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria, 3rd ed. (1999), Ch. 3"
+    key_theorems:
+      - "The chemical potential of a component equals its standard chemical potential plus R T times the logarithm of its activity."
+      - "Activity is the product of activity coefficient and mole fraction, and the ideal limit is recovered when every activity coefficient tends to one."
+      - "The excess Gibbs energy determines the activity coefficients, and consistency of the excess Gibbs energy with the Gibbs-Duhem relation is a necessary condition on any activity model."
+    scope_notes: "Isothermal mixtures at moderate pressure with positive activities; pressure-dependent standard states and electrolyte non-ideality are not treated."
+
+  - id: CAT-THERMO-019
+    title: "Colligative properties from equality of solvent chemical potential"
+    target_path: "ChemPaperLib/Thermodynamics/ColligativeProperties.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.ActivityCoefficients"
+    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 5"
+    key_theorems:
+      - "Osmotic pressure of a dilute solution obeys the van 't Hoff relation, equal to the solute concentration times R T."
+      - "Boiling point elevation equals the ebullioscopic constant times the molality of solute."
+      - "Freezing point depression equals the cryoscopic constant times the molality of solute, with the two constants determined by the solvent enthalpy of transition."
+    scope_notes: "Dilute non-volatile non-dissociating solutes with ideal-solution solvent behaviour; the derivation uses the linearized chemical potential difference. Concentrated solutions and electrolyte dissociation factors are excluded."
+
+  - id: CAT-THERMO-020
+    title: "Osmotic virial expansion and the McMillan-Mayer second coefficient"
+    target_path: "ChemPaperLib/Thermodynamics/OsmoticVirial.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.ColligativeProperties"
+    primary_reference: "McMillan and Mayer, The Statistical Mechanics of Multicomponent Systems, Journal of Chemical Physics 13 (1945), 276-305"
+    key_theorems:
+      - "The reduced osmotic pressure Pi / (R T c) admits a virial expansion 1 + B_2 c + O(c^2) in molar solute concentration c."
+      - "The second osmotic virial coefficient B_2 equals the negative half-cluster integral of the Mayer f-function over the potential of mean force between two solute particles."
+      - "At low solute concentration the osmotic pressure Pi = R T (c + B_2 c^2 + ...) has zero-concentration slope R T, while the reduced osmotic pressure Pi / (R T c) has intercept 1 and initial slope B_2."
+    scope_notes: "Solute-solvent system at fixed solvent chemical potential with pairwise additive potentials of mean force; classical statistics and the thermodynamic limit. No polyelectrolyte or association effects."
+
+  - id: CAT-THERMO-021
+    title: "Nernst heat theorem, third law and unattainability of absolute zero"
+    target_path: "ChemPaperLib/Thermodynamics/ThirdLawNernst.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.HeatCapacityRelations"
+    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 11"
+    key_theorems:
+      - "The entropy of a system in internal equilibrium tends to a temperature-independent constant as temperature tends to zero at fixed pressure."
+      - "The heat capacities at fixed volume and fixed pressure vanish in the zero-temperature limit."
+      - "Absolute zero is unattainable in finitely many reversible adiabatic plus isothermal steps from any nonzero temperature."
+    scope_notes: "Systems with a well-defined unique equilibrium ground state; glasses and systems with residual entropy are excluded by hypothesis. The unattainability statement is the operational Nernst-Simon form."
+
+  - id: CAT-THERMO-022
+    title: "Local entropy production and the minimum entropy production principle"
+    target_path: "ChemPaperLib/Thermodynamics/EntropyProduction.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.ClausiusInequality"
+    primary_reference: "de Groot and Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 4"
+    key_theorems:
+      - "In the local equilibrium approximation the entropy production rate is a sum of flux-force products, each nonnegative when fluxes are linear in the conjugate forces with a positive definite matrix."
+      - "The entropy production is a nonnegative quadratic form in the thermodynamic forces near equilibrium."
+      - "For fixed boundary conditions the stationary state of a linear irreversible process minimizes the total entropy production among states compatible with the constraints."
+    scope_notes: "Local equilibrium with continuous fields, linear phenomenological relations and no inertia; the minimum entropy production statement holds only for the linear regime with fixed forces. Turbulent and far-from-equilibrium regimes are excluded."
+
+  - id: CAT-THERMO-023
+    title: "Onsager reciprocal relations from microscopic reversibility"
+    target_path: "ChemPaperLib/Thermodynamics/OnsagerReciprocity.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.EntropyProduction"
+    primary_reference: "Onsager, Reciprocal Relations in Irreversible Processes I and II, Physical Review 37 (1931), 405-426 and 38 (1931), 2265-2279"
+    key_theorems:
+      - "Fluctuations of thermodynamic variables obey time-reversal symmetry in their two-time correlation functions at equilibrium."
+      - "The matrix of phenomenological coefficients relating fluxes to forces is symmetric whenever the fluxes are chosen conjugate to the forces with the same parity under time reversal."
+      - "The symmetric part of the phenomenological matrix is positive semidefinite and reproduces the nonnegative entropy production."
+    scope_notes: "Linear irreversible thermodynamics with fluxes of definite parity under time reversal; magnetic fields and Coriolis terms require the Onsager-Casimir modification and are not covered."
+
+  - id: CAT-THERMO-024
+    title: "Gibbs adsorption isotherm and surface excess"
+    target_path: "ChemPaperLib/Thermodynamics/GibbsAdsorption.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.ActivityCoefficients"
+    primary_reference: "Adamson and Gast, Physical Chemistry of Surfaces, 6th ed. (1997), Ch. 2"
+    key_theorems:
+      - "At constant temperature the change of surface tension equals minus the sum over components of surface excess times the change of chemical potential."
+      - "For a single dilute solute the surface excess equals minus the surface tension derivative with respect to chemical potential divided by R T."
+      - "Surface tension decreases with solute chemical potential exactly when the surface excess is positive, so positive adsorption lowers the tension."
+    scope_notes: "Planar interface with a Gibbs dividing surface and local equilibrium between bulk and surface; curved interfaces with Laplace pressure and micellar aggregation are excluded."
+
+  - id: CAT-THERMO-025
+    title: "De Donder affinity and entropy production of chemical reactions"
+    target_path: "ChemPaperLib/Thermodynamics/DeDonderAffinity.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.ChemicalEquilibrium"
+    primary_reference: "Kondepudi and Prigogine, Modern Thermodynamics, 2nd ed. (2014), Ch. 8"
+    key_theorems:
+      - "The affinity of a reaction is minus the sum over species of stoichiometric coefficients times chemical potentials."
+      - "The entropy production of a reaction equals the affinity times the rate of extent of reaction divided by temperature and is nonnegative for thermodynamically consistent kinetics."
+      - "Chemical equilibrium holds exactly when the affinity vanishes, and the sign of the affinity fixes the spontaneous direction of the reaction."
+    scope_notes: "Homogeneous reacting mixture with coupled reactions described by a stoichiometric matrix; kinetics are assumed compatible with the second law. No spatial transport or coupling to external fields."
+
+  - id: CAT-THERMO-026
+    title: "Hess's law and Kirchhoff's law for reaction enthalpies"
+    target_path: "ChemPaperLib/Thermodynamics/Thermochemistry.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 2"
+    key_theorems:
+      - "Reaction enthalpy is a state function and equals the sum of formation enthalpies of products minus those of reactants weighted by stoichiometric coefficients."
+      - "Hess's law: the enthalpy change of a reaction equals the sum of enthalpy changes of any sequence of reactions that sums to it."
+      - "Kirchhoff's law: the temperature derivative of the reaction enthalpy equals the difference of heat capacities between products and reactants."
+    scope_notes: "Standard states at fixed pressure with temperature-independent heat capacities when integrating Kirchhoff's law. Phase changes inside the temperature interval require explicit enthalpy increments."
+
+  - id: CAT-THERMO-027
+    title: "Maximum work theorem, availability and exergy"
+    target_path: "ChemPaperLib/Thermodynamics/MaximumWork.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.CarnotTheorems"
+    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 4"
+    key_theorems:
+      - "The work extractable in passing between two states in contact with a reservoir at temperature T_0 and pressure p_0 is at most the decrease of availability U - T_0 S + p_0 V."
+      - "A reversible process attains the availability bound exactly, and any irreversible process yields strictly less work."
+      - "Availability is nonincreasing in any process with the environment at fixed T_0 and p_0."
+    scope_notes: "A single reservoir pair at fixed temperature and pressure; the system exchanges only heat and volume work with the environment. Chemical exergy of mixing and gravitational terms are excluded."

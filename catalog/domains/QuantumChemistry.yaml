@@ -1,0 +1,363 @@
+domain: QuantumChemistry
+layer: 2
+layer_name: "Core Physical & Theoretical Chemistry"
+entries:
+  - id: CAT-QC-001
+    title: "Pauli matrices and the spin-one-half representation"
+    target_path: "ChemPaperLib/QuantumChemistry/SpinHalf.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Sakurai, J.J., Modern Quantum Mechanics (2nd ed., 2011), Ch. 3."
+    key_theorems:
+      - "The three Pauli matrices are Hermitian, traceless and satisfy the anticommutation and commutation relations of the angular momentum algebra"
+      - "The spin-one-half Hilbert space is two-dimensional and the spin operators are half the Pauli matrices with eigenvalues plus and minus one half"
+      - "Any state on the Bloch sphere is a pure spin-one-half state and orthogonal states correspond to antipodal points"
+    scope_notes: "Finite-dimensional spin-one-half Hilbert space over the complex numbers. Non-claims: no relativistic spinors and no decoherence dynamics."
+
+  - id: CAT-QC-002
+    title: "Angular momentum algebra and ladder operators"
+    target_path: "ChemPaperLib/QuantumChemistry/AngularMomentum.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.QuantumChemistry.SpinHalf"
+    primary_reference: "Sakurai, J.J., Modern Quantum Mechanics (2nd ed., 2011), Ch. 3."
+    key_theorems:
+      - "The raising and lowering operators satisfy the commutation relations with the squared angular momentum and with the projection operator"
+      - "Eigenvalues of the squared angular momentum are of the form j times j plus one with j a nonnegative half-integer, and projections range from minus j to j in unit steps"
+      - "The ladder operators annihilate the extremal states, which closes the finite-dimensional representation"
+    scope_notes: "Abstract angular momentum algebra with a finite-dimensional irreducible representation. Non-claims: no infinite-dimensional or deformed algebras and no orbital-specific realization."
+
+  - id: CAT-QC-003
+    title: "Slater determinants and antisymmetry of many-electron states"
+    target_path: "ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.QuantumChemistry.SpinHalf"
+    primary_reference: "Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 2."
+    key_theorems:
+      - "The Slater determinant of a list of orthonormal spin orbitals is normalized and changes sign under transposition of two electrons"
+      - "The determinant vanishes exactly when two spin orbitals coincide, which is the Pauli exclusion principle"
+      - "Fermionic Fock space decomposes into symmetric and antisymmetric sectors, and the antisymmetric sector is spanned by Slater determinants"
+    scope_notes: "Finite electron numbers with orthonormal spin orbital sets in a finite-dimensional one-particle space. Non-claims: no second-quantized field theory and no infinite-volume limit."
+
+  - id: CAT-QC-004
+    title: "Laplace expansion and cofactor identities for determinants"
+    target_path: "ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 2."
+    key_theorems:
+      - "The determinant equals the alternating sum over permutations of products of entries with the sign of the permutation"
+      - "Laplace expansion along any row or column reproduces the determinant as a sum of entries times cofactors"
+      - "The determinant of a block triangular matrix is the product of the determinants of its diagonal blocks"
+    scope_notes: "Finite square matrices over a commutative ring. Non-claims: no numerical evaluation algorithms and no Pfaffian identities."
+
+  - id: CAT-QC-005
+    title: "Lowdin symmetric orthogonalization of nonorthogonal orbitals"
+    target_path: "ChemPaperLib/QuantumChemistry/LowdinOrthogonalization.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.SlaterDeterminant"
+      - "ChemPaperLib.Foundations.CauchyBinet"
+    primary_reference: "Lowdin, P.-O., On the non-orthogonality problem connected with the use of atomic wave functions in the theory of molecules and crystals, Journal of Chemical Physics 18 (1950), 365-375."
+    key_theorems:
+      - "For a positive definite overlap matrix there exists an invertible transformation whose matrix is the inverse square root of the overlap and which makes the transformed basis orthonormal"
+      - "The symmetric orthogonalization minimizes the squared distance to the original basis among all orthonormalizing transformations"
+      - "Any two orthonormalizing transformations of a positive definite basis differ by a unitary transformation of the transformed basis"
+    scope_notes: "Finite linearly independent orbital sets with positive definite overlap matrix. Non-claims: no stability analysis near linear dependence and no canonical orthogonalization variants beyond the stated minimal-distance property."
+
+  - id: CAT-QC-006
+    title: "Nondegenerate Rayleigh-Schrodinger perturbation series"
+    target_path: "ChemPaperLib/QuantumChemistry/PerturbationSeries.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.QuantumChemistry.AngularMomentum"
+    primary_reference: "Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 6."
+    key_theorems:
+      - "For a self-adjoint Hamiltonian with a simple eigenvalue and an analytic perturbation, the eigenvalue and eigenvector admit convergent power series in the coupling parameter"
+      - "The first-order eigenvalue correction is the expectation of the perturbation in the unperturbed state"
+      - "The second-order eigenvalue correction is minus the sum over the complementary spectral subspace of squared matrix elements divided by energy differences"
+    scope_notes: "Finite-dimensional self-adjoint operators with a simple eigenvalue and analytic perturbation paths. Non-claims: no perturbation theory for continuous spectra and no divergence analysis of the asymptotic series."
+
+  - id: CAT-QC-007
+    title: "Degenerate perturbation theory and secular equations"
+    target_path: "ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.PerturbationSeries"
+    primary_reference: "Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 6."
+    key_theorems:
+      - "The first-order energy corrections within a degenerate eigenspace are the eigenvalues of the perturbation restricted to that subspace"
+      - "The zeroth-order states adapted to the perturbation diagonalize the projected perturbation matrix"
+      - "Degenerate perturbation theory reduces to nondegenerate theory within each split component once the degeneracy is lifted"
+    scope_notes: "Finite-dimensional self-adjoint operators with a finite-dimensional degenerate eigenspace. Non-claims: no accidental degeneracy of higher order and no treatment of continuous spectra."
+
+  - id: CAT-QC-008
+    title: "Hylleraas-Undheim-MacDonald interlacing theorem"
+    target_path: "ChemPaperLib/QuantumChemistry/HylleraasUndheimMacDonald.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.PerturbationSeries"
+      - "ChemPaperLib.Foundations.CourantFischer"
+    primary_reference: "MacDonald, J.K.L., Successive approximations by the Rayleigh-Ritz variation method, Physical Review 43 (1933), 830-833."
+    key_theorems:
+      - "Rayleigh-Ritz eigenvalues computed in a nested sequence of trial subspaces interlace and are bounded below by the exact eigenvalues"
+      - "Each approximate eigenvalue increases or stays equal as the trial subspace is enlarged"
+      - "Roots of the secular determinant are the stationary points of the Rayleigh quotient restricted to the trial subspace"
+    scope_notes: "Self-adjoint operators bounded below on a Hilbert space with nested finite-dimensional trial subspaces. Non-claims: no convergence rate and no guarantee that all eigenvalues are captured."
+
+  - id: CAT-QC-009
+    title: "Brillouin theorem for the Hartree-Fock reference"
+    target_path: "ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.SlaterDeterminant"
+    primary_reference: "Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 3."
+    key_theorems:
+      - "The Hamiltonian matrix element between the Hartree-Fock determinant and any singly excited determinant vanishes"
+      - "The vanishing of singly excited couplings is equivalent to the Fock operator being diagonal within the occupied-orbital block"
+      - "Brillouin's theorem implies that single excitations do not contribute to the energy through the leading order of the perturbation expansion"
+    scope_notes: "Closed-shell Hartree-Fock determinants built from canonical orbitals in a finite basis. Non-claims: no multi-reference generalization and no numerical accuracy statements."
+
+  - id: CAT-QC-010
+    title: "Koopmans theorem for ionization potentials"
+    target_path: "ChemPaperLib/QuantumChemistry/Koopmans.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.BrillouinTheorem"
+    primary_reference: "Koopmans, T., Uber die Zuordnung von Wellenfunktionen und Eigenwerten zu den einzelnen Elektronen eines Atoms, Physica 1 (1934), 104-113."
+    key_theorems:
+      - "In the frozen-orbital approximation the ionization potential equals minus the orbital energy of the removed spin orbital"
+      - "The occupied orbital energies satisfy the bracketing relation that follows from the variational optimality of the reference determinant"
+      - "Summed orbital energies reproduce the Hartree-Fock energy up to the double counting correction of electron-electron repulsion"
+    scope_notes: "Restricted Hartree-Fock with canonical orbitals and frozen orbitals upon ionization. Non-claims: no claim that orbital energies equal exact ionization potentials and no correlation corrections."
+
+  - id: CAT-QC-011
+    title: "Gaussian product theorem and Boys integral evaluation"
+    target_path: "ChemPaperLib/QuantumChemistry/GaussianIntegrals.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.SlaterDeterminant"
+    primary_reference: "Boys, S.F., Electronic wave functions I: a general method of calculation for the stationary states of any molecular system, Proceedings of the Royal Society A 200 (1950), 542-554."
+    key_theorems:
+      - "The product of two Gaussian functions is a single Gaussian centred at a weighted mean with a pre-exponential factor depending on the distance of the centres"
+      - "Multicentre Gaussian integrals reduce recursively to one-centre integrals through the Gaussian product theorem and separation of Cartesian components"
+      - "The overlap of two primitive Gaussians is a closed-form expression in the exponents, centres and angular momentum indices"
+    scope_notes: "Primitive Cartesian Gaussian basis functions in three dimensions with positive exponents. Non-claims: no contraction schemes and no numerical quadrature error analysis."
+
+  - id: CAT-QC-012
+    title: "Virial theorem for Coulombic eigenstates"
+    target_path: "ChemPaperLib/QuantumChemistry/VirialTheorem.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.PerturbationSeries"
+    primary_reference: "Fock, V., Bemerkung zum Virialsatz, Zeitschrift fur Physik 63 (1930), 855-858."
+    key_theorems:
+      - "For a Coulombic Hamiltonian the kinetic and potential expectation values satisfy twice the kinetic equals minus the potential in every eigenstate"
+      - "The virial identity follows from homogeneity of the potential under coordinate scaling together with stationarity of the energy functional"
+      - "The total energy equals minus the kinetic energy and one half of the potential energy for Coulombic stationary states"
+    scope_notes: "Electronic Hamiltonians with Coulomb interactions and square-integrable eigenfunctions in the domain of the scaling generator. Non-claims: no extension to approximate wavefunctions, for which the identity generically fails, and no nuclei-in-motion terms."
+
+  - id: CAT-QC-013
+    title: "Coordinate scaling and the virial relation for density functionals"
+    target_path: "ChemPaperLib/QuantumChemistry/CoordinateScaling.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.VirialTheorem"
+    primary_reference: "Parr, R.G. and Yang, W., Density-Functional Theory of Atoms and Molecules (1989)."
+    key_theorems:
+      - "Scaling the density by a cubic factor with a scale parameter preserves normalization and changes the kinetic functional quadratically and the electron-electron functional linearly"
+      - "Stationarity of the scaled energy with respect to the scale parameter reproduces the virial relation"
+      - "The exchange functional scales linearly and the correlation functional has a non homogeneous scaling behaviour characterized by its scaling exponent"
+    scope_notes: "Density functionals defined on normalized densities with finite kinetic energy. Non-claims: no exact correlation scaling law and no Kohn-Sham orbital scaling statements beyond the stated identities."
+
+  - id: CAT-QC-014
+    title: "Spherical harmonic addition theorem and Unsold theorem"
+    target_path: "ChemPaperLib/QuantumChemistry/AdditionTheorem.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.AngularMomentum"
+    primary_reference: "Unsold, A., Beitrage zur Quantenmechanik der Atome, Annalen der Physik 387 (1927), 355-393."
+    key_theorems:
+      - "The addition theorem expresses a Legendre polynomial of the angular separation as a sum over products of spherical harmonics of the two directions"
+      - "The sum of squared moduli of all spherical harmonics of fixed degree is constant on the sphere"
+      - "A closed subshell has spherically symmetric total density, which is the chemical content of Unsold's theorem"
+    scope_notes: "Spherical harmonics of fixed degree on the unit sphere in three dimensions. Non-claims: no claims about open-shell anisotropy and no relativistic corrections."
+
+  - id: CAT-QC-015
+    title: "Thomas-Fermi kinetic functional and its virial"
+    target_path: "ChemPaperLib/QuantumChemistry/ThomasFermi.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.CoordinateScaling"
+    primary_reference: "Thomas, L.H., The calculation of atomic fields, Proceedings of the Cambridge Philosophical Society 23 (1927), 542-548."
+    key_theorems:
+      - "The Thomas-Fermi kinetic energy is proportional to the five-thirds power of the density integrated over space"
+      - "Minimizing the Thomas-Fermi energy at fixed particle number and nuclear potential yields the Thomas-Fermi equation relating density and potential"
+      - "The Thomas-Fermi energy satisfies the virial relation with energy equal to minus the kinetic part, matching the Coulombic virial theorem"
+    scope_notes: "Semiclassical density functionals without exchange or correlation. Non-claims: no claim that Thomas-Fermi theory binds molecules and no Shell structure."
+
+  - id: CAT-QC-016
+    title: "Moller-Plesset second-order correlation energy"
+    target_path: "ChemPaperLib/QuantumChemistry/MollerPlesset.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.BrillouinTheorem"
+      - "ChemPaperLib.QuantumChemistry.PerturbationSeries"
+    primary_reference: "Moller, C. and Plesset, M.S., Note on an approximation treatment for many-electron systems, Physical Review 46 (1934), 618-622."
+    key_theorems:
+      - "Partitioning the electronic Hamiltonian about the Fock operator makes the Hartree-Fock determinant the unperturbed ground state"
+      - "The second-order energy correction is a sum over doubly excited determinants of squared coupling elements divided by the negative of the orbital energy denominator"
+      - "Single excitations do not contribute at second order because of Brillouin's theorem"
+    scope_notes: "Closed-shell restricted Hartree-Fock reference in a finite orbital basis. Non-claims: no size-consistency discussion and no higher-order cluster corrections."
+
+  - id: CAT-QC-017
+    title: "Pulay forces and analytic gradients in finite basis sets"
+    target_path: "ChemPaperLib/QuantumChemistry/PulayForces.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.GaussianIntegrals"
+    primary_reference: "Pulay, P., Ab initio calculation of force constants and equilibrium geometries in polyatomic molecules I: theory, Molecular Physics 17 (1969), 197-204."
+    key_theorems:
+      - "The nuclear gradient of the variational energy equals the expectation of the Hamiltonian derivative plus a basis-dependent correction term"
+      - "The correction term vanishes when the one-particle density matrix satisfies the generalized Brillouin condition of a stationary molecular orbital set"
+      - "Hellmann-Feynman forces alone are exact only for basis sets independent of nuclear coordinates"
+    scope_notes: "Variational wavefunctions expanded in atom-centred basis functions that depend on nuclear positions. Non-claims: no nuclear relaxation algorithms and no claims of gradient accuracy for nonvariational methods."
+
+  - id: CAT-QC-018
+    title: "Slater-Condon rules for matrix elements between determinants"
+    target_path: "ChemPaperLib/QuantumChemistry/SlaterCondonRules.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.SlaterDeterminant"
+    primary_reference: "Slater, J.C., The theory of complex spectra, Physical Review 34 (1929), 1293-1322."
+    key_theorems:
+      - "Determinants differing in more than two spin orbitals have vanishing matrix elements for any two-body Hamiltonian"
+      - "Determinants differing in one spin orbital couple through a Fock-type sum of one- and two-electron integrals"
+      - "Determinants differing in two spin orbitals couple through a single antisymmetrized two-electron integral"
+    scope_notes: "Orthonormal spin orbital sets and spin-independent two-body Hamiltonians in a finite basis. Non-claims: no three-body operators and no open-shell configuration state functions beyond the stated determinant rules."
+
+  - id: CAT-QC-019
+    title: "Second quantization, anticommutation and Wick theorem"
+    target_path: "ChemPaperLib/QuantumChemistry/SecondQuantization.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.SlaterCondonRules"
+    primary_reference: "Helgaker, T., Jorgensen, P. and Olsen, J., Molecular Electronic-Structure Theory (2000), Ch. 1."
+    key_theorems:
+      - "Creation and annihilation operators for orthonormal spin orbitals satisfy the canonical anticommutation relations and act on determinants by signed occupancy changes"
+      - "The Fock vacuum is annihilated by every annihilation operator and Slater determinants are obtained by applying creation operators in a fixed order"
+      - "Wick's theorem expresses the vacuum expectation of a product of operators as the sum over complete contractions with signs"
+    scope_notes: "Finite orbital spaces with fermionic Fock space built as an exterior algebra. Non-claims: no field-theoretic renormalization and no time-ordered products beyond the stated contractions."
+
+  - id: CAT-QC-020
+    title: "Roothaan-Hall self-consistent field equations"
+    target_path: "ChemPaperLib/QuantumChemistry/RoothaanHall.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.LowdinOrthogonalization"
+      - "ChemPaperLib.QuantumChemistry.BrillouinTheorem"
+    primary_reference: "Roothaan, C.C.J., New developments in molecular orbital theory, Reviews of Modern Physics 23 (1951), 69-89."
+    key_theorems:
+      - "Stationarity of the Hartree-Fock energy over a finite atomic orbital basis yields the generalized eigenvalue problem coupling the Fock and overlap matrices"
+      - "The generalized eigenproblem reduces to a standard one after symmetric orthogonalization by the inverse square root of the overlap"
+      - "A self-consistent solution is exactly a fixed point of the density-to-Fock-to-orbitals map"
+    scope_notes: "Closed-shell restricted Hartree-Fock in a finite, linearly independent basis. Non-claims: no convergence guarantees for the self-consistent iteration and no post-Hartree-Fock corrections."
+
+  - id: CAT-QC-021
+    title: "Wigner-Eckart theorem for spherical tensor operators"
+    target_path: "ChemPaperLib/QuantumChemistry/WignerEckart.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.ClebschGordan"
+    primary_reference: "Wigner, E.P., Group Theory and Its Application to the Quantum Mechanics of Atomic Spectra (1959)."
+    key_theorems:
+      - "The matrix element of a spherical tensor operator between angular momentum eigenstates factors into a Clebsch-Gordan coefficient and a reduced matrix element independent of the magnetic quantum numbers"
+      - "Selection rules for magnetic quantum numbers follow from the vanishing of Clebsch-Gordan coefficients outside the allowed range"
+      - "The reduced matrix element is the same for all components of a tensor operator, which makes the dependence on orientation purely geometric"
+    scope_notes: "Finite-dimensional representations of the angular momentum algebra with spherical tensor operators. Non-claims: no continuous-group analogue and no claims about the numerical reduction scheme."
+
+  - id: CAT-QC-022
+    title: "Clebsch-Gordan series and addition of angular momenta"
+    target_path: "ChemPaperLib/QuantumChemistry/ClebschGordan.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.AngularMomentum"
+    primary_reference: "Sakurai, J.J., Modern Quantum Mechanics (2nd ed., 2011), Ch. 3."
+    key_theorems:
+      - "The tensor product of two irreducible angular momentum representations decomposes into a direct sum of irreducibles with total quantum numbers ranging from the absolute difference to the sum"
+      - "The dimension identity for the decomposition holds for all admissible half-integer quantum numbers"
+      - "The coupled basis is related to the uncoupled product basis by a unitary Clebsch-Gordan matrix whose entries vanish unless the magnetic quantum numbers add up"
+    scope_notes: "Finite-dimensional irreducible representations of the angular momentum algebra. Non-claims: no recoupling coefficients beyond the stated series and no continuous spectrum."
+
+  - id: CAT-QC-023
+    title: "Fermi golden rule from time-dependent perturbation theory"
+    target_path: "ChemPaperLib/QuantumChemistry/FermiGoldenRule.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.PerturbationSeries"
+    primary_reference: "Dirac, P.A.M., The quantum theory of the emission and absorption of radiation, Proceedings of the Royal Society A 114 (1927), 243-265."
+    key_theorems:
+      - "First-order time-dependent perturbation theory gives a transition amplitude whose squared modulus is a sinc-squared function of the detuning"
+      - "In the long-time limit the sinc-squared weight converges to a delta distribution, giving a constant transition rate proportional to the squared coupling"
+      - "The rate for a continuum of final states is the integral of the squared coupling over the density of states at energy conservation"
+    scope_notes: "Finite-dimensional systems coupled to a continuum treated distributionally, with weak and slowly varying perturbation assumptions. Non-claims: no strong-field or nonperturbative transitions and no dissipation beyond the stated density of states model."
+
+  - id: CAT-QC-024
+    title: "Jahn-Teller theorem for orbitally degenerate states"
+    target_path: "ChemPaperLib/QuantumChemistry/JahnTeller.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.PerturbationSeries"
+      - "ChemPaperLib.Structure.CharacterTables"
+    primary_reference: "Jahn, H.A. and Teller, E., Stability of polyatomic molecules in degenerate electronic states I: orbital degeneracy, Proceedings of the Royal Society A 161 (1937), 220-235."
+    key_theorems:
+      - "A nonlinear molecule in an orbitally degenerate electronic state has a symmetry-lowering distortion along a nontotally-symmetric normal mode that splits the degeneracy at first order"
+      - "The linear Jahn-Teller coupling splits an orbital degeneracy into branches whose first-order energy shifts are the eigenvalues of the coupling matrix projected on the degenerate space"
+      - "Symmetry alone guarantees a nonzero coupling unless the degenerate representation appears only quadratically in the symmetric square"
+    scope_notes: "First-order vibronic coupling in the harmonic approximation for orbitally degenerate electronic states of nonlinear molecules. Non-claims: no spin degeneracy case beyond Kramers statements and no full vibronic eigenstate calculation."
+
+  - id: CAT-QC-025
+    title: "Kramers degeneracy from time-reversal symmetry"
+    target_path: "ChemPaperLib/QuantumChemistry/KramersDegeneracy.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.SpinHalf"
+    primary_reference: "Kramers, H.A., Theorie generale de la rotation paramagnetique dans les cristaux, Proceedings of the Royal Netherlands Academy of Arts and Sciences 33 (1930), 959-972."
+    key_theorems:
+      - "The time-reversal operator for an odd number of electrons is antiunitary and squares to minus the identity"
+      - "Every eigenstate of a time-reversal-invariant Hamiltonian with an odd electron count is at least doubly degenerate"
+      - "The degeneracy is robust against perturbations that preserve time-reversal symmetry"
+    scope_notes: "Finite-dimensional Hilbert spaces with an antiunitary time-reversal operator squaring to minus one, spin-orbit coupling allowed. Non-claims: no degeneracy lifting by symmetry-breaking fields beyond the stated robustness and no many-body topological classification."
+
+  - id: CAT-QC-026
+    title: "Uniform electron gas and Dirac exchange energy"
+    target_path: "ChemPaperLib/QuantumChemistry/UniformElectronGas.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.ThomasFermi"
+    primary_reference: "Dirac, P.A.M., Note on exchange phenomena in the Thomas atom, Proceedings of the Cambridge Philosophical Society 26 (1930), 376-385."
+    key_theorems:
+      - "The exchange energy per electron of a spin-unpolarized uniform electron gas is proportional to the cube root of the density"
+      - "The exchange functional is the negative of three quarters of the electrostatic self-interaction of a homogeneous density of the same value"
+      - "The second functional derivative of the exchange functional is negative definite, so exchange is a convex contribution to the energy"
+    scope_notes: "Homogeneous electron gas exchange in the local density approximation, restricted to the exchange part. Non-claims: no correlation energy and no gradient corrections."
+
+  - id: CAT-QC-027
+    title: "Coupled-cluster exponential ansatz and correlation energy"
+    target_path: "ChemPaperLib/QuantumChemistry/CoupledCluster.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.QuantumChemistry.SecondQuantization"
+      - "ChemPaperLib.QuantumChemistry.MollerPlesset"
+    primary_reference: "Cizek, J., On the correlation problem in atomic and molecular systems: calculation of wavefunction components in Ursell-type expansion using quantum-field-theoretical methods, Journal of Chemical Physics 45 (1966), 4256-4266."
+    key_theorems:
+      - "The exponential ansatz maps the cluster operator to a normalized wavefunction whose energy equals the expectation of the similarity-transformed Hamiltonian on the reference determinant"
+      - "The amplitude equations are obtained by projecting the similarity-transformed Schrodinger equation onto the excited determinants"
+      - "Truncation at single and double excitations yields a size-extensive correlation energy while truncating a linear expansion does not"
+    scope_notes: "Finite basis, single-reference coupled cluster with the similarity-transformed Hamiltonian treated as a formal power series. Non-claims: no exactness of truncated coupled cluster and no numerical convergence analysis."

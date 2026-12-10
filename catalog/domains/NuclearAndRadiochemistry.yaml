@@ -1,0 +1,289 @@
+domain: NuclearAndRadiochemistry
+layer: 3
+layer_name: "Chemical Subdisciplines & Computation"
+entries:
+  - id: CAT-NUC-001
+    title: "Counting statistics and dead-time models in radioactivity measurement"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/RadioactiveCountingStatistics.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Knoll, Radiation Detection and Measurement (4th ed., 2010), Ch. 3"
+    key_theorems:
+      - "Counts recorded in a fixed interval from a constant source follow a Poisson distribution whose mean and variance both equal the product of decay rate and counting time"
+      - "The paralysable (extending) dead-time model gives an observed rate equal to the true rate times an exponential attenuation, while the non-paralysable model gives true rate divided by one plus true rate times dead time"
+      - "Dead-time correction is monotone in the observed rate only below the reciprocal dead time, beyond which the observed rate decreases with increasing true rate"
+    scope_notes: "Stationary Poisson source with a single dead-time parameter and no background; the models assume a fixed dead time per event and no pulse pile-up correction."
+
+  - id: CAT-NUC-002
+    title: "Exponential attenuation, half-value layers and mean free path"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/RadiationAttenuation.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Knoll, Radiation Detection and Measurement (4th ed., 2010), Ch. 2"
+    key_theorems:
+      - "The transmitted intensity through a homogeneous absorber decays exponentially with thickness, and the half-value layer equals the logarithm of two divided by the linear attenuation coefficient"
+      - "For a mixture the linear attenuation coefficient is the mass-weighted sum of the component coefficients"
+      - "The mean free path is the reciprocal of the attenuation coefficient and the interaction probability in a layer of thickness x is one minus the exponential factor"
+    scope_notes: "Narrow-beam geometry with a single photon energy and no buildup; the mixture rule refers to homogeneous absorbers of the same density."
+
+  - id: CAT-NUC-003
+    title: "Radiation dose quantities and shielding estimators"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/RadiationDoseShielding.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Knoll, Radiation Detection and Measurement (4th ed., 2010), Ch. 17"
+    key_theorems:
+      - "Absorbed dose is the differential energy deposited per unit mass and the equivalent dose is the absorbed dose weighted by the radiation weighting factor"
+      - "For a point source the uncollided fluence falls as the inverse square of the distance, so the uncollided dose rate obeys the same law"
+      - "The shielded dose rate is the unshielded rate times the exponential attenuation factor times a buildup factor that accounts for scattered radiation"
+    scope_notes: "Point isotropic source in a homogeneous shield with a single energy; the buildup factor is empirical and the inverse-square law neglects finite source size and air scatter."
+
+  - id: CAT-NUC-004
+    title: "Compton scattering kinematics and energy transfer"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/ComptonScatteringKinematics.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Knoll, Radiation Detection and Measurement (4th ed., 2010), Ch. 2"
+    key_theorems:
+      - "The Compton wavelength shift equals the Compton wavelength of the electron times one minus the cosine of the scattering angle"
+      - "The scattered photon energy decreases monotonically with scattering angle and reaches its minimum at backward scattering, where it equals the incident energy divided by one plus twice the incident energy in electron rest-mass units"
+      - "The recoil electron kinetic energy is the difference between incident and scattered photon energies, maximised at a scattering angle of pi"
+    scope_notes: "Elastic scattering from a free electron at rest in the impulse approximation; binding effects and Doppler broadening are neglected."
+
+  - id: CAT-NUC-005
+    title: "The Bethe-Weizsacker semi-empirical mass formula and beta stability"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/BetheWeizsackerMassFormula.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Krane, Introductory Nuclear Physics (1988), Ch. 3"
+    key_theorems:
+      - "The binding energy is the sum of volume, surface, Coulomb, asymmetry and pairing terms with negative coefficients for all but the volume term"
+      - "For fixed mass number the binding energy is a concave quadratic in the proton number, so the most stable isobar is the integer nearest the vertex of the parabola"
+      - "The pairing term makes even-even nuclei more bound than odd-odd isobars, so beta stability alternates with nucleon parity"
+    scope_notes: "Liquid-drop parametrisation with globally fitted coefficients; shell effects, deformation and the residual neutron-proton interaction are not captured."
+
+  - id: CAT-NUC-006
+    title: "Fission energetics and the fissility parameter"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/NuclearFissionEnergetics.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Krane, Introductory Nuclear Physics (1988), Ch. 13"
+    key_theorems:
+      - "The fission energy release is the difference between the binding energies of the fragments and the parent, dominated by the decrease in Coulomb energy on separation"
+      - "In the liquid-drop model the fission barrier decreases with the fissility parameter and vanishes in the limit of large fissility, so spontaneous fission rates increase with proton number squared over mass number"
+      - "The kinetic energy of the fragments is consistent with the Coulomb repulsion evaluated at the scission separation"
+    scope_notes: "Liquid-drop estimates at scission with symmetric division; asymmetric mass splits, shell corrections and prompt neutron emission are neglected."
+
+  - id: CAT-NUC-007
+    title: "Reaction Q values, thresholds and centre-of-mass energy"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/ReactionQValueThreshold.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Krane, Introductory Nuclear Physics (1988), Ch. 11"
+    key_theorems:
+      - "The Q value is the mass difference between initial and final states times the square of the speed of light, and the reaction is exothermic exactly when Q is positive"
+      - "For an endothermic reaction on a stationary target the laboratory threshold energy exceeds the Q value by the factor one plus the projectile-to-target mass ratio"
+      - "The centre-of-mass energy available for the reaction is the laboratory kinetic energy scaled by the target mass divided by the total mass"
+    scope_notes: "Non-relativistic two-body kinematics with a stationary target and ground-state masses; excitation of the residual nucleus and momentum carried by emitted gamma rays are neglected."
+
+  - id: CAT-NUC-008
+    title: "Beta-decay energetics and the competition with electron capture"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/BetaDecayEnergetics.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Krane, Introductory Nuclear Physics (1988), Ch. 9"
+    key_theorems:
+      - "The beta-minus Q value is the parent-daughter atomic mass difference, whereas the beta-plus Q value is reduced by twice the electron mass"
+      - "Electron capture is energetically allowed whenever the atomic mass difference is positive, and positron emission requires the mass difference to exceed twice the electron mass"
+      - "The beta spectrum endpoint equals the Q value up to nuclear recoil, and the average beta energy is a fixed fraction of the endpoint for allowed transitions"
+    scope_notes: "Atomic-mass bookkeeping with negligible neutrino mass; the average-to-endpoint ratio refers to the allowed spectral shape and not to forbidden transitions."
+
+  - id: CAT-NUC-009
+    title: "Alpha decay and the Gamow tunnelling theory"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/AlphaDecayGamowTheory.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Krane, Introductory Nuclear Physics (1988), Ch. 8"
+    key_theorems:
+      - "The WKB transmission probability through the Coulomb barrier is exponential in the Gamow factor, which is proportional to the product of the fragment charges divided by the relative velocity"
+      - "The resulting decay constant obeys the Geiger-Nuttall law, with the logarithm of the half-life linear in the inverse square root of the alpha energy"
+      - "Over a range of a few MeV in alpha energy the predicted half-life varies over many orders of magnitude, in agreement with the observed systematics"
+    scope_notes: "One-dimensional WKB tunnelling through a pure Coulomb barrier with a preformation factor treated as constant; angular momentum barriers and nuclear-structure effects are omitted."
+
+  - id: CAT-NUC-010
+    title: "The deuteron as a square-well bound state"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/DeuteronBoundState.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Krane, Introductory Nuclear Physics (1988), Ch. 4"
+    key_theorems:
+      - "In the square-well model the neutron-proton system supports exactly one bound state for well depths that reproduce the 2.224 MeV binding energy, so no excited bound level exists"
+      - "The deuteron has spin-parity one plus and isospin zero, and its small electric quadrupole moment requires a D-state admixture in the predominantly S-state wavefunction"
+      - "The exterior wavefunction decays exponentially with a range parameter fixed by the binding energy, which links the rms radius to the measured binding energy"
+    scope_notes: "Central square-well potential with no tensor force in the bound-state count; the quadrupole moment statement is a qualitative necessity, not a computed value."
+
+  - id: CAT-NUC-011
+    title: "Nuclear shell model and the magic numbers"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/NuclearShellModel.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Krane, Introductory Nuclear Physics (1988), Ch. 5"
+    key_theorems:
+      - "Each spin-orbit level of angular momentum j accommodates 2j+1 nucleons of one isospin, and the cumulative occupations of the spin-orbit ordered levels reproduce the magic numbers 2, 8, 20, 28, 50, 82 and 126"
+      - "The spin-orbit term lowers the j = l + 1/2 level below j = l - 1/2, and this splitting is what generates the observed shell gaps"
+      - "Closed-shell nuclei show anomalously large separation energies and high first excited states, which is the experimental signature of a shell gap"
+    scope_notes: "Spherical mean-field model with a Wood-Saxon or harmonic-oscillator potential plus spin-orbit coupling; deformation, pairing correlations and dripline effects are excluded."
+
+  - id: CAT-NUC-012
+    title: "One-group neutron diffusion and criticality"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/NeutronDiffusionCriticality.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Lamarsh, Introduction to Nuclear Reactor Theory (1966), Ch. 5-6"
+    key_theorems:
+      - "The one-group diffusion equation balances leakage, absorption and source, and the infinite-medium multiplication factor is the ratio of production to absorption"
+      - "For a bare homogeneous reactor criticality requires the effective multiplication factor, given by the infinite-medium factor divided by one plus the diffusion area times the geometric buckling, to equal one"
+      - "The flux in a critical bare slab is a cosine whose extrapolated boundary lies beyond the geometric surface by the extrapolation distance"
+    scope_notes: "One-group diffusion theory with a homogenised medium and no reflector; the criticality condition is a necessary balance statement and does not give a transport-accurate eigenvalue."
+
+  - id: CAT-NUC-013
+    title: "Point kinetics with delayed neutrons and the inhour equation"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/PointKineticsDelayedNeutrons.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Hetrick, Dynamics of Nuclear Reactors (1993), Ch. 2"
+    key_theorems:
+      - "The point-kinetics equations couple the neutron density to one delayed precursor group per fission-product family, conserving the total reactivity-weighted population"
+      - "The inhour equation relates a stable reactor period to reactivity through the prompt generation time and the delayed-group fractions and decay constants"
+      - "Prompt criticality occurs at a reactivity equal to the total delayed fraction, and below that threshold the response is governed by the longest delayed-group time constant"
+    scope_notes: "Lumped point reactor with a fixed prompt generation time and group-averaged delayed fractions; spatial effects, feedback and burnup are excluded."
+
+  - id: CAT-NUC-014
+    title: "Neutron activation analysis and saturation factors"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/NeutronActivationAnalysis.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Friedlander, Kennedy, Macias and Miller, Nuclear and Radiochemistry (3rd ed., 1981), Ch. 8"
+    key_theorems:
+      - "Under constant flux the induced activity grows as the product of target nuclei, cross section and flux times one minus the exponential saturation factor"
+      - "The saturation factor tends to one for irradiation times long compared with the half-life, so the marginal gain in activity per unit irradiation time becomes negligible"
+      - "The activity at the end of irradiation followed by a decay delay is the saturation activity attenuated by the decay factor of the induced nuclide"
+    scope_notes: "Thin target with constant flux, negligible burnup of the target and a single activation product; does not model self-shielding or competing reactions."
+
+  - id: CAT-NUC-015
+    title: "Radiocarbon dating: inversion and uncertainty"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/RadiocarbonDating.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Faure and Mensing, Isotopes: Principles and Applications (3rd ed., 2005), Ch. 5"
+    key_theorems:
+      - "The radiocarbon age is the mean life times the logarithm of the ratio of the initial to the measured specific activity"
+      - "The calibration from radiocarbon years to calendar years is a piecewise monotone map, so dating is invertible only on monotone segments of the calibration curve"
+      - "The age uncertainty is the specific-activity uncertainty divided by the decay constant times the activity, so constant relative activity uncertainty gives constant absolute age uncertainty"
+    scope_notes: "Closed-system single-reservoir model with a constant initial activity and exponential decay; reservoir variation, contamination and calibration-plateau ambiguity are excluded."
+
+  - id: CAT-NUC-016
+    title: "Isochron dating and age extraction from isotope ratios"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/IsochronDating.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Faure and Mensing, Isotopes: Principles and Applications (3rd ed., 2005), Ch. 8"
+    key_theorems:
+      - "For a cogenetic suite the daughter-to-reference isotope ratio is an affine function of the parent-to-reference ratio, with slope equal to the exponential of the decay constant times age minus one"
+      - "A valid isochron requires all samples to share the same initial isotope ratio, which is exactly the statement that the regression lines intersect at a common intercept"
+      - "The age uncertainty follows from the slope uncertainty divided by the product of the decay constant and one plus the slope"
+    scope_notes: "Closed-system evolution of a cogenetic suite with a single parent-daughter pair and no inheritance; linear regression assumes uncorrelated errors of equal magnitude, which must be weighted in practice."
+
+  - id: CAT-NUC-017
+    title: "Recoil energy and the Mossbauer recoilless fraction"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/MossbauerRecoilFreeFraction.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Greenwood and Gibb, Mossbauer Spectroscopy (1971), Ch. 2"
+    key_theorems:
+      - "The free-nucleus recoil energy on gamma emission is the square of the transition energy divided by twice the nuclear rest energy, which far exceeds the natural linewidth for the 14.4 keV transition of iron-57"
+      - "The recoilless fraction is an exponential of minus the square of the wave vector times the mean-square displacement along the emission direction"
+      - "As the mean-square displacement tends to zero at low temperature the recoilless fraction tends to one, restoring the resonance condition through lattice binding"
+    scope_notes: "Harmonic phonon model with a Debye spectrum for the mean-square displacement; the correspondence between recoil energy and linewidth is a necessary condition, not a claim about line positions."
+
+  - id: CAT-NUC-018
+    title: "Decay heat after shutdown and the Way-Wigner approximation"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/DecayHeat.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Lamarsh, Introduction to Nuclear Reactor Theory (1966), Ch. 8"
+    key_theorems:
+      - "The prompt decay heat after shutdown is the sum over fission products of the initial activity of each nuclide attenuated by its own exponential decay"
+      - "A sum of many exponentials over a wide range of half-lives is approximated by a power law in time, and the Way-Wigner form reproduces the measured decay heat after a long irradiation"
+      - "The decay heat integrated over the first hour after shutdown is a small but non-negligible fraction of the operating power and must be removed by residual-heat-removal systems"
+    scope_notes: "Sum of independent fission-product decay channels with no neutron capture during irradiation; the power-law approximation is asymptotic in time and not exact at short cooling times."
+
+  - id: CAT-NUC-019
+    title: "Isotope separation factors and cascade enrichment"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/IsotopeSeparationCascade.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Cohen, The Theory of Isotope Separation as Applied to the Large-Scale Production of U-235 (1951), Ch. 2"
+    key_theorems:
+      - "The single-stage separation factor is the ratio of the abundance ratios after and before the stage, and the enrichment of a stage chain is the product of the stage factors when no streams are mixed"
+      - "The number of stages needed for a given enrichment is the logarithm of the overall abundance-ratio ratio divided by the logarithm of the stage factor"
+      - "Mixing streams of different assay at any point wastes separative work, so the ideal cascade with no such mixing minimises the total separative work for a specified product assay"
+    scope_notes: "Ideal cascade theory with a constant stage separation factor and no holdup; the separative-work statement assumes ideal gas behaviour and negligible stage losses."
+
+  - id: CAT-NUC-020
+    title: "Radiochemical yield, carrier and specific activity"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/RadiochemicalYield.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Friedlander, Kennedy, Macias and Miller, Nuclear and Radiochemistry (3rd ed., 1981), Ch. 9"
+    key_theorems:
+      - "The true activity of a separated radionuclide is the measured activity divided by the chemical yield of the separation"
+      - "The specific activity of a pure radionuclide is fixed by its half-life and molar mass, and cannot exceed the carrier-free value"
+      - "For a carrier-free preparation the mass present is determined by the activity and the half-life, so a high specific activity corresponds to a very small mass"
+    scope_notes: "Chemical-yield correction assumes a homogeneous sample and a detector with constant efficiency; isotope effects in the separation are neglected."
+
+  - id: CAT-NUC-021
+    title: "Fission product yields: normalisation and mass distribution"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/FissionProductYields.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Friedlander, Kennedy, Macias and Miller, Nuclear and Radiochemistry (3rd ed., 1981), Ch. 7"
+    key_theorems:
+      - "Mass yields are normalised so that the sum over all chains of the mass number times yield equals the parent mass number, and the sum of the yields equals two fragments per fission"
+      - "Low-energy fission of actinides produces a bimodal mass-yield curve with a pronounced valley at symmetric division"
+      - "Independent yields of a chain and the cumulative yield of its stable end member are linked by the branching ratios of the intermediate decays"
+    scope_notes: "Yield systematics for thermal-neutron-induced fission of heavy actinides; the bimodal shape is an empirical regularity and not derived from first principles here."
+
+  - id: CAT-NUC-022
+    title: "Positron annihilation and pair production thresholds"
+    target_path: "ChemPaperLib/NuclearAndRadiochemistry/PositronAnnihilationPairProduction.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Knoll, Radiation Detection and Measurement (4th ed., 2010), Ch. 2"
+    key_theorems:
+      - "Two-photon annihilation of a positron-electron pair at rest yields two photons of 511 keV emitted back to back, by conservation of energy and momentum"
+      - "Pair production in the field of a nucleus has a threshold of twice the electron rest energy, so no pair is created below 1.022 MeV"
+      - "The 511 keV annihilation line is Doppler broadened by the momentum distribution of the bound electrons, and its width measures the electron momenta"
+    scope_notes: "Free-particle kinematics in the centre-of-mass frame with negligible thermal motion; three-photon annihilation and in-flight annihilation are excluded."
