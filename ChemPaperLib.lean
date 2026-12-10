@@ -8,6 +8,7 @@ import ChemPaperLib.Kinetics.MassAction
 import ChemPaperLib.Kinetics.StoichiometryBridge
 import ChemPaperLib.SurfaceAndCatalysis.Simplex
 import ChemPaperLib.Electrochemistry.ButlerVolmer
+import ChemPaperLib.Electrochemistry.Marcus
 import ChemPaperLib.Thermodynamics.OpenThermodynamics
 import ChemPaperLib.Thermodynamics.StoichiometryBridge
 import ChemPaperLib.Thermodynamics.LiebYngvason
@@ -16,4 +17,12 @@ import ChemPaperLib.Thermodynamics.GibbsDuhem
 import ChemPaperLib.Thermodynamics.GibbsPhaseRule
 import ChemPaperLib.Biochemistry.FluxCone
 import ChemPaperLib.Biochemistry.FBA
+import ChemPaperLib.Biochemistry.QSSA
 import ChemPaperLib.Dynamics.Flow
+import ChemPaperLib.AnalyticalChemistry.AcidBase
+import ChemPaperLib.AnalyticalChemistry.BeerLambert
+import ChemPaperLib.AnalyticalChemistry.Chromatography
+import ChemPaperLib.PolymerAndSoftMatter.StepGrowth
+import ChemPaperLib.PolymerAndSoftMatter.FloryHuggins
+import ChemPaperLib.ComputationalChemistry.Equivariance
+import ChemPaperLib.ComputationalChemistry.MolecularDynamics

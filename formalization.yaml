@@ -514,3 +514,257 @@ entries:
           - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive_int
           - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point_int
           - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_gibbsDuhem_int
+
+  - id: M3-Equivariance
+    title: "Rigid-motion symmetries, O(3)-equivariant forces, zero net force and zero net torque"
+    domain: ComputationalChemistry
+    kind: core_library
+    path: ChemPaperLib/ComputationalChemistry/Equivariance.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ComputationalChemistry.Equivariance
+        declarations:
+          - ChemPaperLib.ComputationalChemistry.Equivariance.fderiv_eq_sum_dotProduct
+          - ChemPaperLib.ComputationalChemistry.Equivariance.force_translate
+          - ChemPaperLib.ComputationalChemistry.Equivariance.force_orthogonal_equivariant
+          - ChemPaperLib.ComputationalChemistry.Equivariance.sum_force_eq_zero
+          - ChemPaperLib.ComputationalChemistry.Equivariance.sum_torque_eq_zero_of_SO3
+          - ChemPaperLib.ComputationalChemistry.Equivariance.sum_torque_eq_zero_of_O3
+          - ChemPaperLib.ComputationalChemistry.Equivariance.harmonicPairPotential_witness
+
+  - id: M3-MolecularDynamics
+    title: "Velocity Verlet time-reversibility, symplecticity, Liouville volume preservation and shadow energy"
+    domain: ComputationalChemistry
+    kind: core_library
+    path: ChemPaperLib/ComputationalChemistry/MolecularDynamics.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ComputationalChemistry.MolecularDynamics
+        declarations:
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.verletStep_eq_explicit
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.verletStep_reversible
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.verletStep_momFlip_symm
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.jacobianPhase_verletStep
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.verletStep_det_eq_one
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.verletStep_symplectic
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.verletStep_preserves_J
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.verletStep_symplectic_of_potential
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.harmonicVerletStep_eq_verletStep
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.harmonicShadowEnergy_step
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.harmonicShadowEnergy_conserved
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.harmonicShadowEnergy_pos_def
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.harmonicEnergy_error_bound_all_time
+
+  - id: M3-AcidBase
+    title: "Monoprotic aqueous charge balance, Henderson–Hasselbalch and Van Slyke buffer capacity"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/AcidBase.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.AcidBase
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.hOfPH_pos
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.pH_hOfPH
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.hOfPH_pH
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.hasDerivAt_hOfPH
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.cbExactOfH_iff_chargeBalance
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.henderson_hasselbalch
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.hendersonHasselbalch
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.hasDerivAt_cbAcidPairOfPH
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.hasDerivAt_cbExactOfPH
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.vanSlykeFull_pos
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.strictMono_cbExactOfPH
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.hasDerivAt_vanSlykeFull_at_Ka
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.deriv_vanSlykeFull_at_Ka_ne_zero
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.tendsto_vanSlykeFull_atTop
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.tendsto_vanSlykeFull_nhdsGT_zero
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.vanSlykeAcidPair_le_max
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.vanSlykeAcidPair_eq_max_iff
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.pH_eq_pKa_iff
+
+  - id: M3-BeerLambert
+    title: "Multi-component Beer–Lambert identifiability, perturbation bounds and Gauss–Markov optimality"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/BeerLambert.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.BeerLambert
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.BeerLambert.identifiable_tfae
+          - ChemPaperLib.AnalyticalChemistry.BeerLambert.leftInvOLS_mul_self
+          - ChemPaperLib.AnalyticalChemistry.BeerLambert.recoverConc_leftInvOLS
+          - ChemPaperLib.AnalyticalChemistry.BeerLambert.error_propagation_exact
+          - ChemPaperLib.AnalyticalChemistry.BeerLambert.error_propagation_bound
+          - ChemPaperLib.AnalyticalChemistry.BeerLambert.leftInv_gram_pythagoras
+          - ChemPaperLib.AnalyticalChemistry.BeerLambert.leftInvOLS_gauss_markov_optimal
+          - ChemPaperLib.AnalyticalChemistry.BeerLambert.leftInvOLS_frobenius_sq_eq
+          - ChemPaperLib.AnalyticalChemistry.BeerLambert.leftInvOLS_frobenius_le
+          - ChemPaperLib.AnalyticalChemistry.BeerLambert.leftInvOLS_opNorm_le
+          - ChemPaperLib.AnalyticalChemistry.BeerLambert.recoverConc_leftInvOLS_min_residual
+          - ChemPaperLib.AnalyticalChemistry.BeerLambert.recoverConc_leftInvOLS_min_residual_eq_iff
+
+  - id: M3-Chromatography
+    title: "van Deemter optimal mobile-phase velocity and Purnell chromatographic resolution"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/Chromatography.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.Chromatography
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_sub_hMin
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_le_vanDeemter
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_ge_hMin
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_eq_hMin_iff
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_pos
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_pos
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.deriv_vanDeemter_uOpt
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter_deriv
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.deriv2_vanDeemter_pos
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.strictConvexOn_vanDeemter
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.strictAntiOn_vanDeemter_left
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.strictMonoOn_vanDeemter_right
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_N
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_alpha
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_k
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_le_opt
+          - ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_eq_opt_iff
+
+  - id: M3-StepGrowth
+    title: "Carothers equation, Schulz–Flory dispersity and Flory–Stockmayer gelation threshold"
+    domain: PolymerAndSoftMatter
+    kind: core_library
+    path: ChemPaperLib/PolymerAndSoftMatter/StepGrowth.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.PolymerAndSoftMatter.StepGrowth
+        declarations:
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_one
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_denom_pos
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_ge_one
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_strictMono_p
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.carothersDPn_strictMonoOn
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_strictMono_r
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_complete_conversion
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.sfNumber_of_model
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.hasSum_sfNumber
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.tsum_sfNumber
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.tsum_sfNumberAt
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.hasSum_sfWeight
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.tsum_sfWeight
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.sfDPn_eq_carothers
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.sfDPw_eq
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.dispersity_eq
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.dispersity_lt_two
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.gelPoint_pos
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.gelPoint_le_half
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.floryStockmayerDPw_ge_one
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.floryStockmayerDPw_strictMonoOn
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.tendsto_floryStockmayerDPw_atTop
+
+  - id: M3-FloryHuggins
+    title: "Flory–Huggins polymer solution mixing free energy, spinodal curve and critical consolute point"
+    domain: PolymerAndSoftMatter
+    kind: core_library
+    path: ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.PolymerAndSoftMatter.FloryHuggins
+        declarations:
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhFreeEnergy
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhDeriv1
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhDeriv2
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_nonneg_iff
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_pos_iff
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_neg_iff
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.phiCrit_mem_Ioo
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiSpinodal_sub_chiCrit
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiCrit_le_chiSpinodal
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiSpinodal_eq_chiCrit_iff
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv3_phiCrit
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.phiCrit_one
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiCrit_one
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.convexOn_fhFreeEnergy_of_le_chiCrit
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.strictConvexOn_fhFreeEnergy_of_lt_chiCrit
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.exists_spinodal_interval_of_chiCrit_lt
+
+  - id: M3-QSSA
+    title: "Michaelis–Menten conservation and Segel–Slemrod non-asymptotic QSSA slow-manifold error bounds"
+    domain: Biochemistry
+    kind: core_library
+    path: ChemPaperLib/Biochemistry/QSSA.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Biochemistry.QSSA
+        declarations:
+          - ChemPaperLib.Biochemistry.QSSA.MMParams.K_M_pos
+          - ChemPaperLib.Biochemistry.QSSA.epsSS_eq_eta_div
+          - ChemPaperLib.Biochemistry.QSSA.tC_div_tS_eq
+          - ChemPaperLib.Biochemistry.QSSA.tC_div_tS_le_epsSS
+          - ChemPaperLib.Biochemistry.QSSA.enzyme_conservation
+          - ChemPaperLib.Biochemistry.QSSA.substrate_plus_complex_antitone
+          - ChemPaperLib.Biochemistry.QSSA.substrate_plus_complex_le_initial
+          - ChemPaperLib.Biochemistry.QSSA.invariant_box_bounds
+          - ChemPaperLib.Biochemistry.QSSA.cQSS_nonneg
+          - ChemPaperLib.Biochemistry.QSSA.cQSS_lt_e0
+          - ChemPaperLib.Biochemistry.QSSA.cQSS_strictMonoOn
+          - ChemPaperLib.Biochemistry.QSSA.hasDerivAt_cQSS
+          - ChemPaperLib.Biochemistry.QSSA.cQSS_deriv_le
+          - ChemPaperLib.Biochemistry.QSSA.cQSS_nullcline
+          - ChemPaperLib.Biochemistry.QSSA.relaxation_rate_le_mu
+          - ChemPaperLib.Biochemistry.QSSA.drift_nonneg
+          - ChemPaperLib.Biochemistry.QSSA.hasDerivWithinAt_qssaResidual
+          - ChemPaperLib.Biochemistry.QSSA.exp_decay_of_deriv_le_neg_mul
+          - ChemPaperLib.Biochemistry.QSSA.driftBound_eq
+          - ChemPaperLib.Biochemistry.QSSA.drift_domination
+          - ChemPaperLib.Biochemistry.QSSA.qssa_error_bound_of_substrate_floor
+          - ChemPaperLib.Biochemistry.QSSA.qssa_error_bound_global
+          - ChemPaperLib.Biochemistry.QSSA.qssa_error_bound_segel_slemrod
+          - ChemPaperLib.Biochemistry.QSSA.segel_slemrod_drift_term_le
+
+  - id: M3-Marcus
+    title: "Diabatic Marcus electron-transfer barrier, inverted region and cross relation"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/Marcus.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.Marcus
+        declarations:
+          - ChemPaperLib.Electrochemistry.Marcus.reorgEnergy_pos
+          - ChemPaperLib.Electrochemistry.Marcus.G_R_at_qP_sub_qR
+          - ChemPaperLib.Electrochemistry.Marcus.G_P_at_qR_sub_qP
+          - ChemPaperLib.Electrochemistry.Marcus.crossing_iff_eq_qTS
+          - ChemPaperLib.Electrochemistry.Marcus.marcusBarrier_from_parabolas
+          - ChemPaperLib.Electrochemistry.Marcus.marcusBarrier_nonneg
+          - ChemPaperLib.Electrochemistry.Marcus.marcusBarrier_eq_zero_iff
+          - ChemPaperLib.Electrochemistry.Marcus.hasDerivAt_marcusBarrier
+          - ChemPaperLib.Electrochemistry.Marcus.transferCoeff_mem_Ioo_iff
+          - ChemPaperLib.Electrochemistry.Marcus.transferCoeff_selfExchange
+          - ChemPaperLib.Electrochemistry.Marcus.transferCoeff_activationless
+          - ChemPaperLib.Electrochemistry.Marcus.transferCoeff_neg_iff
+          - ChemPaperLib.Electrochemistry.Marcus.marcusRate_pos
+          - ChemPaperLib.Electrochemistry.Marcus.marcusRate_le_A
+          - ChemPaperLib.Electrochemistry.Marcus.marcusRate_eq_A_iff
+          - ChemPaperLib.Electrochemistry.Marcus.marcusRate_normal_strictMono
+          - ChemPaperLib.Electrochemistry.Marcus.marcusRate_inverted_strictAnti
+          - ChemPaperLib.Electrochemistry.Marcus.marcus_cross_barrier
+          - ChemPaperLib.Electrochemistry.Marcus.marcus_cross_relation
+          - ChemPaperLib.Electrochemistry.Marcus.log_crossFactor_denominator
+          - ChemPaperLib.Electrochemistry.Marcus.log_crossFactor_eq
+          - ChemPaperLib.Electrochemistry.Marcus.crossFactor_pos_le_one
+          - ChemPaperLib.Electrochemistry.Marcus.crossFactor_eq_one_iff
+          - ChemPaperLib.Electrochemistry.Marcus.marcus_cross_le_sqrt
+          - ChemPaperLib.Electrochemistry.Marcus.marcus_cross_eq_sqrt_iff
