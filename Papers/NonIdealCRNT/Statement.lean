@@ -148,7 +148,8 @@ theorem nonIdealBalanced_witness_identity :
   Uniqueness.nonIdealBalanced_witness_identity
 
 /-- The converse fails for `twoIntermG 1`, which meets the monostability threshold
-despite a negative diagonal entry. `a > 4` 时存在具有三个稳态点的双稳态窗口（两稳态节点 + 一鞍点）。 -/
+despite a negative diagonal entry. For `a > 4`, the system exhibits a bistable window
+with three equilibria (two stable nodes and one saddle). -/
 theorem frumkinMonostableMatrix_of_psd (G : Matrix (Fin n) (Fin n) ℝ)
     (hG : ∀ v : Fin n → ℝ, 0 ≤ v ⬝ᵥ (G *ᵥ v)) :
     FrumkinMonostableMatrix G :=
