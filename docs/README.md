@@ -2,7 +2,7 @@
 
 > 中文版： [`zh-CN/README.md`](zh-CN/README.md)。英文页为准；两页在同一次提交内维护。
 
-FormalChem's documentation is split by responsibility. Each page answers one kind of question; no page restates another's content, and every quantitative claim traces back to [`formalization.yaml`](../formalization.yaml).
+FormalChem's documentation is split by responsibility. Each page answers one kind of question; no page restates another's content, and quantitative claims trace back to their source: verified counts to [`formalization.yaml`](../formalization.yaml), foundation target counts to [`catalog/domains/<Domain>.yaml`](../catalog/README.md).
 
 ## Reading paths
 
@@ -32,7 +32,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 | Fact | Authority |
 |---|---|
 | Entries, statuses, axiom profiles, declared theorems | [`formalization.yaml`](../formalization.yaml) |
-| Unclaimed foundation targets, their references and difficulty | [`catalog/domains/<Domain>.yaml`](../catalog/README.md), format in [`catalog/schema.yaml`](../catalog/schema.yaml) |
+| Foundation module targets, their references and difficulty | [`catalog/domains/<Domain>.yaml`](../catalog/README.md), format in [`catalog/schema.yaml`](../catalog/schema.yaml) |
 | Theorem-level proof index (generated view) | [`PROOFS.md`](../PROOFS.md) |
 | Statement targets for papers, conjectures, comparators | [`STATEMENTS.md`](../STATEMENTS.md) |
 | Registered axioms | [`ChemPaperLib/Megatheorems/registry.yaml`](../ChemPaperLib/Megatheorems/registry.yaml) |

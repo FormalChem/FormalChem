@@ -3,7 +3,7 @@
 > 中文译本，对应英文 [`docs/README.md`](../README.md)，以英文版为准。
 > 同步标记：本页与英文页在同一次提交内维护；修改英文页时请在同一提交内更新本页。
 
-FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其他页的内容，定量结论一律回溯到 [`formalization.yaml`](../../formalization.yaml)。
+FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其他页的内容，定量结论回溯到各自的来源：已验证内容的数量来自 [`formalization.yaml`](../../formalization.yaml)，地基目标的数量来自 [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)。
 
 ## 按角色的阅读路径
 

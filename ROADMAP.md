@@ -140,11 +140,11 @@ At that scale the registry has to stay usable, so content is split by what it cl
 - **`formalization.yaml`** is the registry: all 56 current entries are `proved`, and the validator accepts all four documented statuses. Policy keeps bulk foundation roadmaps in the catalog rather than as `planned` rows here. It stays the machine-checked core of the repository.
 - **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** holds the foundation module targets, one file per domain so that two contributors claiming modules in different domains never touch the same file. These are statements of what could be built, not entries with proofs.
 - **`ComparatorChallenges/`** holds classical hard theorems stated in minimal form, so an outsider can re-prove them independently.
-- **`Conjectures/`** holds conjecture-track statements, and the proofs of those that the repository has resolved. Admission requires a primary-literature check.
+- **`Conjectures/`** holds conjecture-track statements and may also hold their proofs. A proof kept elsewhere is recorded in the entry's `proof_path`. Admission requires a primary-literature check.
 
 No module may appear in the catalog and the registry at once. Graduating means deleting the catalog entry in the same pull request that registers the proved module—so the count of 458 and the count of 771 verified theorems move in opposite directions as work lands.
 
-`check_repo.py` validates the registry and the two indexes it synchronises, and scans `catalog/` for public hygiene like any other tracked file. No automated check validates catalog entries against the schema; reviewers do. The catalog is not part of the kernel-verified record. See the two participation paths in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
+`check_repo.py` validates the registry and checks both index tables against it, and scans `catalog/` for public hygiene like any other tracked file. No automated check validates catalog entries against the schema; reviewers do. The catalog is not part of the kernel-verified record. See the two participation paths in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 
 ## Cross-cutting sub-namespaces
 

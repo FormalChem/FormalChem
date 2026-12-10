@@ -34,7 +34,7 @@ FormalChem keeps two kinds of work apart, because conflating them misleads reade
 
 Two boundaries follow from this, and both are enforced by review rather than by tooling:
 
-- **A known theorem is not a conjecture.** If a proof exists in the literature, the entry belongs to the foundation path. Filing it as `kind: conjecture` claims the problem is open, which is false.
+- **A known theorem is not a conjecture.** Send results with a published proof to the foundation path. `kind: conjecture` identifies the conjecture track; `status` describes the registered formalization, so a conjecture-track entry may itself be `proved`.
 - **An open problem is not a "theorem to be formalized".** If no proof exists, do not describe it as awaiting formalization, and never axiomatize it to make a build pass.
 
 The registry in [`formalization.yaml`](formalization.yaml) records which proved entries exist and in what status, and it is the only source of those counts; this page states none, because a forecast here would drift. Foundation work that is not yet in the registry is enumerated separately in the [foundation catalog](catalog/README.md), which lists targets rather than results—458 modules across 20 domains, each with a target path, prerequisites, three target statements, one primary reference and the assumptions under which the statements hold.
