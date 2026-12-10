@@ -19,7 +19,7 @@
 
 - **统一分类，全学科覆盖。** 19 个科学域对齐 IUPAC 分部与 ACS 技术分类，加 `Megatheorems`、`Meta` 两个基础设施命名空间，共 21 域，登记于 [`formalization.yaml`](formalization.yaml)，并在 [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean) 中有对应的 Lean 枚举定义。域、条目类型、状态与公理配置都是类型化的，不是自由文本标签。
 - **假设显式化。** 经验内容——理想溶液、准稳态近似、平均场侧向相互作用、Born–Oppenheimer 近似、恒定相对挥发度——一律作为数据传入：或为类型化的 `ModelAssumptions` 等结构作为前提，或为承载适用范围约束的参数记录。模块若有模块文档字符串或 `## ModelAssumptions` 小节，会以文字复述；域目录按域汇总。
-- **公理受控。** 只允许 Lean/Mathlib 的三条基础公理。任何额外公理必须在 [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.zh-CN.md) 登记、审计并追踪消解；CI 禁止在注册公理上挂全局自动化属性，以降低其借战术搜索静默进入无关证明的风险。
+- **公理受控。** 只允许 Lean/Mathlib 的三条基础公理。任何额外公理必须在 [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.zh-CN.md) 登记、审计并追踪消解；CI 检查 `ChemPaperLib/Megatheorems/` 下的文件，拦截对公理施加的名单内全局自动化属性，使挂在已登记公理上的自动化属性不会被漏看。
 - **陈述与证明。** 论文套件与自包含验证目标（[`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)）设有专门的陈述文件，与证明实现分开，外部审稿人可以直接读到"究竟断言了什么"，并用同一类型签名重新证明。猜想路线（[`Conjectures/`](Conjectures/README.zh-CN.md)）收录陈述与形式化结果，部分套件在同一模块中陈述并证明定理。
 
 与同生态 Lean 4 项目的互操作是欢迎的，但从不预设：见 [`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md) 中的上游评估与独立复现政策。目前只有 Mathlib 与 [`vendor/openai-math-persistence/`](vendor/openai-math-persistence/ATTRIBUTION.md) 中经独立编译的持久性（persistence）模块属于已验证依赖；路线图中提到的其他项目均为待评估对象，**不**构成 FormalChem 的验证背书。

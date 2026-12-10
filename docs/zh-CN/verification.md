@@ -34,7 +34,7 @@ python3 -B scripts/check_repo.py
 
 **4. Megatheorem 注册表。** `registry.yaml` 必须恰好声明三条标准公理；每个登记项需要 `ChemPaperLib.Megatheorems.` 下唯一完全限定名、匹配模块，以及非空的 `reference`、`justification`、`review_record`，`discharge_status` 取 `open` / `in_progress` / `discharged`。
 
-**5. 源码策略。** 项目源码、vendored 源码以及支撑 `proved` 条目的每个文件都会被去除注释与字符串后做词法扫描，拒绝：`unsafe`、`implemented_by`、`native_decide`、`import all`、`@[csimp]`、`@[extern]`，以及 `ChemPaperLib/Megatheorems/` 之外的任何 `axiom`。`sorry` 与 `admit` 在每个 core、vendored 以及 `proved` 来源中被拒绝；该规则按文件适用，因此不在这些集合内的 Lean 文件（例如独立的 `statement_audited` 目标）不受这一条约束。核心库模块导入 `Papers`、`Conjectures`、`ComparatorChallenges` 是错误；在公理上施加全局自动化属性也是错误。
+**5. 源码策略。** 项目源码、vendored 源码以及支撑 `proved` 条目的每个文件都会被去除注释与字符串后做词法扫描，拒绝：`unsafe`、`implemented_by`、`native_decide`、`import all`、`@[csimp]`、`@[extern]`，以及 `ChemPaperLib/Megatheorems/` 之外的任何 `axiom`。`sorry` 与 `admit` 在每个 core、vendored 以及 `proved` 来源中被拒绝；该规则按文件适用，因此不在这些集合内的 Lean 文件（例如独立的 `statement_audited` 目标）不受这一条约束。核心库模块导入 `Papers`、`Conjectures`、`ComparatorChallenges` 是错误。在 `ChemPaperLib/Megatheorems/` 下——即扫描器能解析公理目标的文件——对公理施加全局自动化属性会被拒绝；属性名单固定于扫描器中（`simp`、`grind`、`grind!`、`grind?`、`grind!?`、`aesop`、`instance`、`default_instance`）。
 
 **6. 索引同步。** `STATEMENTS.md` 与 `PROOFS.md` 按表格解析：各自必须恰好包含一张固定表头的表；每行 ID 必须存在于目录且只出现一次；域、路径、状态、公理配置必须与目录一致；`PROOFS.md` 的定理集合必须与 `verified_declarations` 完全一致——同名、不重复、不遗漏。
 

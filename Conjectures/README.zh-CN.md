@@ -22,7 +22,7 @@
 
 ### 文件与命名
 
-- 猜想写在 `Conjectures/<ProblemSlug>.lean`；需要域内辅助定义时写在 `Conjectures/<ProblemSlug>/Statement.lean`。
+- 独立陈述通常写在 `Conjectures/<ProblemSlug>.lean`；需要域内辅助定义时写在 `Conjectures/<ProblemSlug>/Statement.lean`。套件可在各自模块中陈述并证明结果，`Conjectures/Mohar/` 即如此。
 - 可导入 Mathlib 与 `ChemPaperLib` 中的稳定定义，依赖应尽量轻，以便外部读者直接看清断言。
 - 开放猜想**绝不**作为 `axiom` 出现在 `ChemPaperLib/Megatheorems/`。
 
