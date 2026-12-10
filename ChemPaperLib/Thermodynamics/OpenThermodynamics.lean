@@ -133,7 +133,8 @@ theorem wegscheider_closed_loop_zpow (L : LocalDetailedBalance N K) (A : Activit
     (by exact_mod_cast he)
   have hp r : 0 < (A.kForward r / A.kReverse r) ^ c r :=
     zpow_pos (div_pos (A.kForward_pos r) (A.kReverse_pos r)) _
-  apply Real.log_injOn_pos (Finset.prod_pos (fun r _ => hp r)) (show (0 : ℝ) < 1 by norm_num)
+  apply Real.log_injOn_pos (x₁ := ∏ r, (A.kForward r / A.kReverse r) ^ c r)
+    (Finset.prod_pos (fun r _ => hp r)) (show (0 : ℝ) < 1 by norm_num)
   rw [Real.log_prod (fun r _ => (hp r).ne'), Real.log_one]
   simpa only [Real.log_zpow] using h
 

@@ -1,5 +1,6 @@
 -- Derived from upstream lean/OAI/Analysis/MassAction/AffineCertificates.lean (revision 1581d4c), Apache-2.0.
 -- Modified: module path, namespaces and cited declaration names changed; see docs/SOURCE_MAP.md.
+-- FormalChem changed the strong induction case label for Lean 4.36.0.
 import GAC.Persistence.Approximation.Layers.Labels
 
 namespace GAC
@@ -151,7 +152,7 @@ theorem fullCertificate_of_local_and_glue
       a < b → (∀ r, Cube a b r → 0 < E r) → Nonempty (FullCertificate d a b E) := by
   intro d
   induction d using Nat.strong_induction_on with
-  | h d ih =>
+  | ind d ih =>
       intro a b E hab hE
       by_cases hd : d = 0
       · subst d

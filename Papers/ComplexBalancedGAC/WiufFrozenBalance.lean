@@ -16,8 +16,9 @@ variable {N} in
 theorem closedClass_of_mem_closure {x₀ z : S → ℝ}
     (hz : z ∈ closure {u | N.PosCompatClass x₀ u}) : N.ClosedCompatClass x₀ z := by
   have hn : IsClosed {x : S → ℝ | ∀ i, 0 ≤ x i} := isClosed_Ici (a := 0)
-  exact ⟨closure_minimal (fun _ hx i => (hx.1 i).le) hn hz,
-    closure_minimal (fun _ hx => hx.2) (Core.affineClass_closed N x₀) hz⟩
+  refine ⟨closure_minimal ?_ hn hz, closure_minimal ?_ (Core.affineClass_closed N x₀) hz⟩
+  · exact fun _ hx i => (hx.1 i).le
+  · exact fun _ hx => hx.2
 
 private theorem monomial_zero_of_active {σ : Finset S} {z : S → ℝ}
     (hz : ∀ i, z i = 0 ↔ i ∈ σ) {a : C} (ha : N.projectedComplex σ a ≠ 0) :

@@ -199,7 +199,7 @@ private lemma vf_smooth : ContDiff ℝ 1 (N.massActionVF k) := by
 private lemma segment_class {a z : S → ℝ} {T : ℝ} {x : ℝ → S → ℝ}
     (hz : z - a ∈ N.stoichSubspace) (hs : IsForwardSolutionSegment (N.massActionVF k) z x T)
     {t : ℝ} (ht : t ∈ Icc 0 T) : x t - a ∈ N.stoichSubspace := by
-  let _ : IsClosed (N.stoichSubspace : Set (S → ℝ)) := N.stoichSubspace.closed_of_finiteDimensional
+  let _ : IsClosed (N.stoichSubspace : Set (S → ℝ)) := N.stoichSubspace.isClosed_of_finiteDimensional
   let Q : (S → ℝ) →L[ℝ] ((S → ℝ) ⧸ N.stoichSubspace) := N.stoichSubspace.mkQL
   have hv (y : S → ℝ) : Q (N.massActionVF k y) = 0 := by
     apply (Submodule.Quotient.mk_eq_zero _).mpr
@@ -373,7 +373,7 @@ private lemma converge_in_trap {a z : S → ℝ} {K : Set (S → ℝ)}
   let V := entropy q
   let D := K ∩ {y | y - a ∈ N.stoichSubspace}
   have hD : IsCompact D := hK.inter_right
-    (N.stoichSubspace.closed_of_finiteDimensional.preimage (continuous_id.sub continuous_const))
+    (N.stoichSubspace.isClosed_of_finiteDimensional.preimage (continuous_id.sub continuous_const))
   have hp (y : S → ℝ) (hy : y ∈ D) := hpos y hy.1
   have hc : ContinuousOn V D := entropy_cont hp
   have hx (t : ℝ) (ht : 0 ≤ t) : x t ∈ D :=
@@ -510,7 +510,7 @@ end Continuation
 theorem dzt_weaklyReversible_locallyAsymptoticallyStable
     (_hC : N.HasDistinctComplexes) (hδ : N.deficiency = 0) (hk : PosRates k)
     (_hN : N.IsWeaklyReversible) (a : S → ℝ) (ha : N.IsPosEquilibrium k a) :
-    LocallyAsymptoticallyStableWithin (N.PosCompatClass a) (N.massActionVF k) a := by
+    LocallyAsymptoticallyStableWithin (Set.ofPred (N.PosCompatClass a)) (N.massActionVF k) a := by
   have hb := dzt_posEquilibrium_isComplexBalanced N k hδ ha
   refine ⟨⟨ha.1, by simp⟩, ha.2, ?_, ?_⟩
   · intro ε hε

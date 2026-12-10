@@ -108,7 +108,7 @@ def VHTBVParams.ThermodynamicallyConsistent (p : VHTBVParams) : Prop :=
   KV * KT = KH ∧ KV * KH = 1
 
 def vhtKinetics (r : VHTRates) (hr : r.Pos) : PositiveKinetics (Fin 2) (Fin 3) where
-  domain := OpenSimplex (Fin 2)
+  domain := Set.ofPred (OpenSimplex (Fin 2))
   forward := fun j θ => vhtForward r θ j
   reverse := fun j θ => vhtReverse r θ j
   forward_pos := by
