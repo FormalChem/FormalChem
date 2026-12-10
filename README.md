@@ -4,7 +4,7 @@
 
 Its core reusable library is **`ChemPaperLib`**.
 
-> **Status (`v0.2` — Milestone 1 Verified: CRNT & Electrocatalysis Vertical Slice):** Built on **Lean 4.36.0** and **Mathlib `v4.36.0`**. This release provides **82 kernel-verified theorems** across **14 audited entries**—**8 core `ChemPaperLib` modules (49 theorems)**, **4 complete paper formalizations (31 theorems)**, **1 conjecture adapter (1 theorem)**, and **1 self-contained comparator challenge (1 theorem)**—all verified under `standard_only` axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, alongside hardened `v0.2` kernel-backed CI (`scripts/verify_axioms.sh`, `scripts/check_repo.py`, `.github/workflows/ci.yml`), a controlled megatheorem registry, and a **21-domain whole-chemistry architecture and roadmap** (**19 scientific domains + 2 infrastructure namespaces**) covering the full breadth of IUPAC/ACS modern chemistry and chemical engineering.
+> **Status (Milestone 1 + Milestone 2 Core Verified):** Built on **Lean 4.36.0** and **Mathlib `v4.36.0`**. FormalChem currently provides **200 distinct kernel-verified theorems** across **25 audited entries**—**19 core `ChemPaperLib` modules (167 theorems)**, **4 complete paper formalizations (31 theorems)**, **1 conjecture adapter (1 theorem)**, and **1 self-contained comparator challenge (1 theorem)**—all verified under `standard_only` axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. Together, **Milestone 1** (CRNT, open thermodynamics, and electrocatalysis vertical slice: 82 theorems across 14 entries) and **Milestone 2 Core** (11 new pure-Mathlib `v4.36.0` modules spanning stoichiometry, flux cones, FBA, bridges, and axiomatic/differential thermodynamics: 118 theorems across 11 entries) are `proved` and merged on `main`, alongside hardened `v0.2` kernel-backed CI (`scripts/verify_axioms.sh`, `scripts/check_repo.py`, `.github/workflows/ci.yml`), a controlled megatheorem registry, and a **21-domain whole-chemistry architecture and roadmap** (**19 scientific domains + 2 infrastructure namespaces**) covering the full breadth of IUPAC/ACS modern chemistry and chemical engineering.
 
 ---
 
@@ -119,20 +119,43 @@ FormalChem/
 
 ---
 
-## Milestone 1 Verified Targets (`proved`)
+## Verified Targets on `main` (`proved`)
 
-While FormalChem spans all domains of theoretical chemistry ([`ROADMAP.md`](ROADMAP.md)), Milestone 1 (`v0.2`) delivers the first end-to-end kernel-verified vertical slice across `Kinetics`, `Thermodynamics`, `SurfaceAndCatalysis`, `Electrochemistry`, and `Dynamics` (**82 kernel-verified theorems** across 14 audited entries, all `standard_only` with zero `sorry`; see [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md)):
+While FormalChem spans all 21 domains of theoretical chemistry and infrastructure ([`ROADMAP.md`](ROADMAP.md)), **Milestone 1** and **Milestone 2 Core** are `proved` and merged on `main`, providing **200 distinct kernel-verified `standard_only` theorems across 25 audited entries** (**167 core library** across 19 modules, **31 paper** across 4 paper suites, **1 conjecture**, and **1 comparator**), all zero `sorry` on **Lean 4.36.0** / **Mathlib `v4.36.0`** (see [`STATEMENTS.md`](STATEMENTS.md), [`PROOFS.md`](PROOFS.md), and [`formalization.yaml`](formalization.yaml)).
 
-| ID | Track | Scope | Status |
+### Milestone 1 — CRNT, Open Thermodynamics & Electrocatalysis (82 theorems, 14 entries)
+
+Together with `v0.1` core foundations (`CORE-META-01`, `CORE-FOUND-01`), Milestone 1 (`v0.2`) delivers an end-to-end kernel-verified vertical slice across `Meta`, `Foundations`, `Kinetics`, `Thermodynamics`, `SurfaceAndCatalysis`, `Electrochemistry`, and `Dynamics`, comprising 8 core `ChemPaperLib` modules (`CORE-META-01`, `CORE-FOUND-01`, `M1-Network`, `M1-MassAction`, `M1-Simplex`, `M1-ButlerVolmer`, `M1-Flow`, `M1-A3`; 49 theorems) and 6 paper/conjecture/comparator targets (33 theorems):
+
+| ID | Path | Scope | Status |
 |---|---|---|---|
-| `M1-B1` | `Papers/DeficiencyTheory` | Feinberg Deficiency Zero & Deficiency One Theorems in Lean 4 | `proved` (`standard_only`) |
-| `M1-B2` | `Papers/ComplexBalancedGAC` | Complex-Balanced Global Attractor Conjecture (unified `ChemPaperLib` CRNT formulation, building on vendored Apache-2.0 persistence modules from [`openai/math`](https://github.com/openai/math) Family 149 / [`BitMiracle-AI/detailed-balance-gac`](https://github.com/BitMiracle-AI/detailed-balance-gac) compiled in FormalChem, and respectfully acknowledging independent prior-art work reported in [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) [MIT]) | `proved` (`standard_only`) |
-| `M1-A1` | `Papers/ElectrocatalysisHER_OER` | Non-equilibrium steady-state uniqueness, global convergence, and polarization monotonicity for surface-site-conserved HER (Volmer–Heyrovsky–Tafel) & 4-step OER microkinetics | `proved` (`standard_only`) |
-| `M1-A2` | `Papers/FrumkinMultistationarity` | Non-mass-action Frumkin/Temkin lateral-interaction surface networks: sufficient conditions for hysteresis-free global stability & certified saddle-node multistationarity witnesses | `proved` (`standard_only`) |
-| `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | Formalized complex-balanced Global Attractor Conjecture statement proved via `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` | `proved` (`standard_only`) |
-| `M1-GAC-Comparator` | `ComparatorChallenges/ComplexBalancedGAC.lean` | Self-contained minimal-import Global Attractor Conjecture verification interface proved via `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` | `proved` (`standard_only`) |
+| `M1-B1` | `Papers/DeficiencyTheory` | Feinberg Deficiency Zero & Deficiency One Theorems in Lean 4 (8 theorems) | `proved` (`standard_only`) |
+| `M1-B2` | `Papers/ComplexBalancedGAC` | Complex-Balanced Global Attractor Conjecture (4 theorems; unified `ChemPaperLib` CRNT formulation building on vendored Apache-2.0 persistence modules from [`openai/math`](https://github.com/openai/math) Family 149 / [`BitMiracle-AI/detailed-balance-gac`](https://github.com/BitMiracle-AI/detailed-balance-gac) compiled in FormalChem, and respectfully acknowledging independent prior-art work reported in [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) [MIT]) | `proved` (`standard_only`) |
+| `M1-A1` | `Papers/ElectrocatalysisHER_OER` | Non-equilibrium steady-state uniqueness, global convergence, and polarization monotonicity for surface-site-conserved HER (Volmer–Heyrovsky–Tafel) & 4-step OER microkinetics (8 theorems) | `proved` (`standard_only`) |
+| `M1-A2` | `Papers/FrumkinMultistationarity` | Non-mass-action Frumkin/Temkin lateral-interaction surface networks: sufficient conditions for hysteresis-free global stability & certified saddle-node multistationarity witnesses (11 theorems) | `proved` (`standard_only`) |
+| `M1-A3` | `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean` | Open-system entropy production, cycle affinities, Wegscheider closed-loop identities, and entropy/free-energy balances (8 theorems) | `proved` (`standard_only`) |
+| `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | Formalized complex-balanced Global Attractor Conjecture statement proved via `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` (1 theorem) | `proved` (`standard_only`) |
+| `M1-GAC-Comparator` | `ComparatorChallenges/ComplexBalancedGAC.lean` | Self-contained minimal-import Global Attractor Conjecture verification interface proved via `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` (1 theorem) | `proved` (`standard_only`) |
 
-For the five prioritized `planned` **Milestone 2** cross-chemistry expansion tracks (stoichiometry/FBA, axiomatic thermodynamics & phase equilibria, phase-diagram convex hulls, chemical group representation theory, and QSSA / electronic-structure approximation-boundary auditing), completed `Lean 4.36.0` / `v0.2` CI hardening, and FormalChem's upstream evaluation and independent-reproduction policy, see [`ROADMAP.md`](ROADMAP.md#phased-release-plan). For multi-domain candidate open problems, see [`Conjectures/README.md`](Conjectures/README.md).
+### Milestone 2 Core — Pure-Mathlib Stoichiometry, Biochemistry & Thermodynamics (118 theorems, 11 modules)
+
+Milestone 2 Core adds 11 new pure-Mathlib `v4.36.0` core `ChemPaperLib` modules (`standard_only`, zero `sorry`) across `Foundations`, `Biochemistry`, `Kinetics`, and `Thermodynamics`:
+
+| ID | Path | Scope | Status |
+|---|---|---|---|
+| `M2-Stoichiometry` | `ChemPaperLib/Foundations/Stoichiometry.lean` | Stoichiometric matrices, element/charge balance ($E S = 0$), rank-nullity, compatibility classes & open-system conservation (15 theorems) | `proved` (`standard_only`) |
+| `M2-Farkas` | `ChemPaperLib/Foundations/Farkas.lean` | Finitely generated cone closure, matrix Farkas equality/inequality alternatives, rational/natural positive kernel lifting, and integer Gordan & Stiemke alternatives (8 theorems) | `proved` (`standard_only`) |
+| `M2-ReactionBalancing` | `ChemPaperLib/Foundations/ReactionBalancing.lean` | Single-reaction nontrivial/positive natural-number balancing criteria with impossibility certificates & network steady-state flux criteria (10 theorems) | `proved` (`standard_only`) |
+| `M2-FluxCone` | `ChemPaperLib/Biochemistry/FluxCone.lean` | Pointed (`Salient`) irreversible steady-state flux cones, elementary flux modes (EFMs), extreme-ray equivalence, conic-span decomposition & reversible splitting (10 theorems) | `proved` (`standard_only`) |
+| `M2-FBA` | `ChemPaperLib/Biochemistry/FBA.lean` | Flux balance analysis (FBA) weak/strong LP duality, complementary slackness, flux-polytope compactness & conserved metabolite pool invariants (10 theorems) | `proved` (`standard_only`) |
+| `M2-KineticsBridge` | `ChemPaperLib/Kinetics/StoichiometryBridge.lean` | Reaction-network integer net stoichiometry bridge, compatibility-class conservation & stoichiometric rank-nullity (7 theorems) | `proved` (`standard_only`) |
+| `M2-ThermoBridge` | `ChemPaperLib/Thermodynamics/StoichiometryBridge.lean` | Open-system internal/reservoir/electron block stoichiometry bridge & full-system element conservation (6 theorems) | `proved` (`standard_only`) |
+| `M2-LiebYngvason` | `ChemPaperLib/Thermodynamics/LiebYngvason.lean` | Lieb–Yngvason axiomatic adiabatic entropy representation for a thermodynamic system and its finite positively scaled products & affine uniqueness (18 theorems) | `proved` (`standard_only`) |
+| `M2-LegendreStability` | `ChemPaperLib/Thermodynamics/LegendreStability.lean` | Partial Legendre–Fenchel thermodynamic potentials ($F, G$), biconjugate recovery & second-order stability ($C_V \ge 0$, strict pressure monotonicity, $\kappa_T > 0$) (10 theorems) | `proved` (`standard_only`) |
+| `M2-GibbsDuhem` | `ChemPaperLib/Thermodynamics/GibbsDuhem.lean` | Euler homogeneity for extensive potentials, Gibbs–Duhem bilinear/differential relations & open-system free-energy derivative adapter (7 theorems) | `proved` (`standard_only`) |
+| `M2-GibbsPhaseRule` | `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean` | Implicit-function local coexistence manifold parametrization & reacting Gibbs phase rule $F + P + r = N + 2$ (17 theorems) | `proved` (`standard_only`) |
+
+For the remaining `planned` **Milestone 2+** cross-chemistry expansion tracks (phase-diagram convex hulls, chemical group representation theory, QSSA / electronic-structure approximation-boundary auditing, and initial modules across the expanded 19 scientific domains), completed `Lean 4.36.0` / `v0.2` CI hardening, and FormalChem's upstream evaluation and independent-reproduction policy, see [`ROADMAP.md`](ROADMAP.md#phased-release-plan). For multi-domain candidate open problems, see [`Conjectures/README.md`](Conjectures/README.md).
 
 ---
 
