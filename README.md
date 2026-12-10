@@ -66,7 +66,7 @@ FormalChem/
 │   └── workflows/
 │       └── ci.yml                           # GitHub Actions CI: build + kernel verification
 ├── ChemPaperLib.lean                        # Root library import module
-├── ChemPaperLib/                            # Core reusable Lean 4 chemistry library (21 domains: 19 scientific + 2 infrastructure)
+├── ChemPaperLib/                            # Core reusable Lean 4 chemistry library (21 canonical domains: 19 scientific + 2 infrastructure; planned domain folders are created on demand as verified Lean modules land)
 │   ├── Foundations/                         # Elements, stoichiometry, conservation laws, SI/CODATA units
 │   ├── Structure/                           # Molecular graphs, bonding, stereochemistry, point/space groups, chemical topology
 │   ├── QuantumChemistry/                    # Born–Oppenheimer, orbital symmetry, DFT/RDM interfaces & representability boundaries
