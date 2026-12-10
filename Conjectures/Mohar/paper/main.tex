@@ -59,7 +59,7 @@ Third, we establish strict quantitative gaps below $\sqrt{d-1}$ at the non-proje
 
 Fourth, toward Conjecture~6.2 of Acharya--Jiang--Zhang ($|\lambda_h|, |\lambda_\ell| \le \sqrt{2}$ for connected non-bipartite graphs with $\Delta(G) \le 4$), we prove bounds of $5/4$ at girth~$\ge 7$, $7/5$ for triangle-free graphs with sparse short cycles, and $7/5$ for line graphs of cubic graphs satisfying $\tr(A_H^4) \le \frac{63}{4}|V(H)|$ (covering all $C_4$-free cubic roots), develop induced-subgraph and balanced-partition criteria, exhibit a $22$-vertex girth-$5$ obstruction to universal $\{K_1, K_2, P_3\}$ majorities, and formalize a degree-$\le 8$ moment no-go theorem at girth~$6$ via a $78$-vertex graph.
 
-The $64$ Lean-exported declarations---$7$ in \code{MoharGeneral}, $53$ in \code{MoharExtensions}, and $4$ standalone exports in \code{MoharD4}, covering Theorems~1.1, 1.2(a--b), 1.3(a), 1.4, and 4.1---are machine-checked in Lean~4 (\code{v4.34.1}) with zero \code{sorry}, zero \code{native\_decide}, and transitive axioms restricted to \{\code{propext}, \code{Classical.choice}, \code{Quot.sound}\}; the remaining analytic and pure-rational results (Theorems~1.2(c--e), 1.3(b--c), and 4.3) are verified by explicit algebraic proofs and exact rational certificates.
+The $64$ Lean-exported declarations---$7$ in \code{MoharGeneral}, $53$ in \code{MoharExtensions}, and $4$ standalone exports in \code{MoharD4}, covering Theorems~1.1, 1.2(a--b), 1.3(a), 1.4, and 4.1---are machine-checked in Lean~4 (\code{v4.36.0}) with zero \code{sorry}, zero \code{native\_decide}, and transitive axioms restricted to \{\code{propext}, \code{Classical.choice}, \code{Quot.sound}\}; the remaining analytic and pure-rational results (Theorems~1.2(c--e), 1.3(b--c), and 4.3) are verified by explicit algebraic proofs and exact rational certificates.
 \end{abstract}
 
 \tableofcontents
@@ -169,7 +169,7 @@ Let $G$ be a nonempty finite simple graph with $\Delta(G) \le 4$.
 
 \subsection{Status Overview and Epistemic Boundaries}
 
-Throughout the paper, we maintain a strict distinction between four levels of verification: (i)~\emph{Lean~4 verified} (machine-checked in Lean~4 \code{v4.34.1} with zero \code{sorry}, zero \code{native\_decide}, and only the three standard axioms); (ii)~\emph{mathematically / pure-rationally verified} (complete proofs and/or exact \code{fractions.Fraction} interval-arithmetic verification); (iii)~\emph{empirical censuses}; and (iv)~\emph{open problems}. Table~\ref{tab:status} summarizes the status of each problem treated here.
+Throughout the paper, we maintain a strict distinction between four levels of verification: (i)~\emph{Lean~4 verified} (machine-checked in Lean~4 \code{v4.36.0} with zero \code{sorry}, zero \code{native\_decide}, and only the three standard axioms); (ii)~\emph{mathematically / pure-rationally verified} (complete proofs and/or exact \code{fractions.Fraction} interval-arithmetic verification); (iii)~\emph{empirical censuses}; and (iv)~\emph{open problems}. Table~\ref{tab:status} summarizes the status of each problem treated here.
 
 \begin{table}[ht]
 \centering
@@ -803,7 +803,7 @@ Additional censuses of cubic-root line graphs up to $n_H = 18$ ($41{,}301$ cubic
 \label{sec:lean}
 % ============================================================================
 
-All machine-verified theorems are developed in Lean~4 (\code{v4.34.1}) with Mathlib (\code{v4.34.1}), compiled with strict project options \code{autoImplicit = false}, \code{relaxedAutoImplicit = false}, and \code{-E declarationUsesSorry}.
+All machine-verified theorems are verified in Lean~4 (\code{v4.36.0}) with Mathlib (\code{v4.36.0}) under \code{FormalChem} (ported from the original \code{v4.34.1} development with zero statement changes), compiled with strict project options \code{autoImplicit = false} and \code{relaxedAutoImplicit = false}, static escape-token scanning, and kernel \code{collectAxioms} auditing.
 
 \subsection{Kernel Reflective Checker without \code{native\_decide}}
 \label{subsec:reflective}
@@ -840,18 +840,18 @@ Thm.~\ref{thm:conj62}(b--d) & \pathcode{MoharExtensions/lean/Conjecture62Extensi
 \addlinespace
 Thm.~\ref{thm:non-pp-gaps}(a), Thm.~\ref{thm:br6} & \pathcode{MoharExtensions/lean/NonProjectivePlaneGaps.lean} & $1{,}375$ & $10$ & \code{bruck\_ryser\_order\_six}, \code{not\_hasProjectivePlane\_six}, \code{projectivePlane\_spectral\_defect}, \code{mohar\_d4\_connected\_nonbipartite\_upper\_gap}, \code{mohar\_d7\_upper\_gap}, \code{mohar\_d7\_triangle\_free\_lower\_gap}, \code{mohar\_d11\_upper\_gap}, \code{mohar\_d11\_triangle\_free\_lower\_gap} (+2) \\
 \midrule
-\textbf{Total} & \textbf{52 unique modules} & \textbf{12{,}554} & \textbf{60 (+4)} & \textbf{All pass static escape scan \& $\le 3$-axiom audit (4 \code{MoharD4} exports audited separately)} \\
+\textbf{Total} & \textbf{52 unique modules} & \textbf{12{,}559} & \textbf{64} & \textbf{All 64 declarations pass static escape scan \& \code{standard\_only} axiom audit} \\
 \bottomrule
 \end{tabular}
-\caption{Traceability from Lean-verified theorem components to Lean~4 modules (paths relative to \pathcode{attempts/Conjectures/}) and exported declarations (analytic/exact-rational components Theorems~\ref{thm:conj64}(c--e), \ref{thm:non-pp-gaps}(b--c), and~\ref{thm:sixth-defect} are classified in Table~\ref{tab:status}). Note that \code{MoharD4} ($6$ modules, $2{,}600$~LOC) is imported by \code{MoharTheorem.lean} and counted once inside the $47$-module ($8{,}962$~LOC) \code{MoharAllD} dependency graph; adding the $5$ \code{MoharExtensions} modules ($3{,}592$~LOC) yields $52$ modules and $12{,}554$~LOC.}
+\caption{Traceability from Lean-verified theorem components to Lean~4 modules (stored under \pathcode{Conjectures/Mohar/\{D4,General,Extensions\}/} in \code{FormalChem}, corresponding directly to the \code{MoharD4}/\code{MoharGeneral}/\code{MoharExtensions} namespaces) and exported declarations (analytic/exact-rational components Theorems~\ref{thm:conj64}(c--e), \ref{thm:non-pp-gaps}(b--c), and~\ref{thm:sixth-defect} are classified in Table~\ref{tab:status}). Note that \code{D4} ($6$ modules, $2{,}599$~LOC) is imported by \code{MoharTheorem.lean} and counted once inside the $47$-module ($8{,}965$~LOC) \code{MoharAllD} dependency graph; adding the $5$ \code{Extensions} modules ($3{,}594$~LOC) yields $52$ modules and $12{,}559$~LOC.}
 \label{tab:traceability}
 \end{table}
 
-Static scans over all Lean~4 sources confirm zero occurrences of \code{sorry}, \code{sorryAx}, \code{admit}, \code{native\_decide}, \code{axiom}, or \code{unsafe} (and additionally zero \code{implemented\_by}, \code{extern}, \code{opaque}, or \code{partial} in \pathcode{MoharExtensions/lean/}). Transitive axiom audits via \pathcode{./scripts/verify_axioms.sh} confirm that every audited declaration has axiom set contained in the three standard axioms
+Static scans over all Lean~4 sources confirm zero occurrences of \code{sorry}, \code{sorryAx}, \code{admit}, \code{native\_decide}, \code{axiom}, \code{unsafe}, \code{implemented\_by}, \code{extern}, or \code{csimp}. Transitive axiom audits via \code{FormalChem}'s \pathcode{scripts/check\_repo.py} and \pathcode{scripts/verify\_axioms.sh --profile standard\_only} confirm that every one of the $64$ registered declarations has axiom set contained in the three standard axioms
 \[
   \{\text{\code{propext}},\; \text{\code{Classical.choice}},\; \text{\code{Quot.sound}}\}
 \]
-(with all $60$ declarations audited by \code{verify\_mohar.sh} and \code{verify\_extensions.sh}, plus the $4$ standalone \code{MoharD4} exports, printing exactly those three axioms). In representative runs on the author's workstation ($2$-thread Lean worker), \pathcode{./attempts/Conjectures/MoharGeneral/verify_mohar.sh} completes in about $1\,\mathrm{m}$ using cached \code{.olean} dependencies (and $13\,\mathrm{m}\,12\,\mathrm{s}$ for a full $47$-module cold rebuild with \code{--rebuild}), while \pathcode{./attempts/Conjectures/MoharExtensions/verify_extensions.sh} compiles and audits all $5$ extension modules and $53$ declarations in about $4\,\mathrm{m}$. A unified entry point \pathcode{./attempts/Conjectures/MoharPaper/repro/verify_all.sh} orchestrates both Lean suites and the pure-rational Python certificate checkers (\code{--certs-only} completes all $13/13$ integrity and exact-certificate checks in about $30\,\mathrm{s}$; see \code{REPRODUCE.md}).
+(with all $64$ live audits printing exactly those three axioms). In \code{FormalChem}, all $52$ Lean~4 modules build via \pathcode{bash scripts/build\_all.sh} (\code{lake build Conjectures}) and all $64$ declarations are verified end-to-end by \pathcode{python3 -B scripts/check\_repo.py}; external Python exact-rational certificates referenced for the non-Lean analytic results live in the companion research archive.
 
 \clearpage
 % ============================================================================
