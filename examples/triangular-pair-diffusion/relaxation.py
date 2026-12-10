@@ -250,7 +250,7 @@ def main():
     derivative = [sum(int(q[0,i])*p[i] for i in range(6)) for p in profiles]
     assert derivative == [F(4,3),F(-2,3)]
     with (OUT/"trajectories.csv").open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["tau", "p_HH_isolated", "p_HH_rows", "gap", "gap_over_initial"])
         for s,(a,b) in zip(times,trajectories):
             writer.writerow([f"{s:.6f}",f"{a:.15f}",f"{b:.15f}",f"{b-a:.15f}",f"{(b-a)*4.5:.15f}"])
@@ -265,7 +265,7 @@ def main():
               small_cell_micro_generator=small, small_cell_dual_intertwining="exact integer equality",
               independent_threshold_certificate="97-term Poisson uniformization and rational tail bounds",
               sufficient_tau_for_1pct_from_energy=log(sqrt(29/162)/(2/900))/4.5)
-    (OUT/"results.json").write_text(json.dumps(summary,indent=2)+"\n", encoding="utf-8")
+    (OUT/"results.json").write_text(json.dumps(summary,indent=2)+"\n", encoding="utf-8", newline="\n")
     print(json.dumps({k:summary[k] for k in ("certified_crossings","dual_vs_shell_max_abs_error",
          "decay_rates_approx","residues_approx","sufficient_tau_for_1pct_from_energy")},indent=2))
 

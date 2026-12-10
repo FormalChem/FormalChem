@@ -27,7 +27,7 @@ Lean verifies the quartic polynomial that annihilates the initial profile differ
 
 ## Reproduce the example
 
-From the repository root, in a Python environment with NumPy, SciPy and Matplotlib, run
+The published data and figure were generated with NumPy 2.5.4, SciPy 1.18.1 and Matplotlib 3.11.2. From the repository root, in a Python environment with these packages, run
 
 ~~~sh
 python examples/triangular-pair-diffusion/relaxation.py
