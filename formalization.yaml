@@ -275,3 +275,242 @@ entries:
       - module: Papers.ComplexBalancedGAC.ComparatorAdapter
         declarations:
           - Papers.ComplexBalancedGAC.ComparatorAdapter.comparator_globalAttractor
+
+  - id: M2-Stoichiometry
+    title: "Stoichiometric matrices, element/charge balance and open-system conservation"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/Stoichiometry.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.Stoichiometry
+        declarations:
+          - ChemPaperLib.Foundations.Stoichiometry.castRat_apply
+          - ChemPaperLib.Foundations.Stoichiometry.castReal_apply
+          - ChemPaperLib.Foundations.Stoichiometry.ratCastReal_castRat
+          - ChemPaperLib.Foundations.Stoichiometry.stoichSubspace_eq_span_cols
+          - ChemPaperLib.Foundations.Stoichiometry.mem_conservationSubspace_iff
+          - ChemPaperLib.Foundations.Stoichiometry.dotProduct_eq_zero_of_mem_conservationSubspace
+          - ChemPaperLib.Foundations.Stoichiometry.elementBalanced_iff_mul_eq_zero
+          - ChemPaperLib.Foundations.Stoichiometry.mul_eq_zero_iff_range_le_ker
+          - ChemPaperLib.Foundations.Stoichiometry.elementBalanced_iff_range_le_ker
+          - ChemPaperLib.Foundations.Stoichiometry.finrank_conservationSubspace_add_rank
+          - ChemPaperLib.Foundations.Stoichiometry.conservation_on_compatClass
+          - ChemPaperLib.Foundations.Stoichiometry.element_conservation_on_compatClass
+          - ChemPaperLib.Foundations.Stoichiometry.fullStoichMatrix_internal_flux
+          - ChemPaperLib.Foundations.Stoichiometry.fullStoichMatrix_balance_blocks
+          - ChemPaperLib.Foundations.Stoichiometry.openSystem_full_conservation
+
+  - id: M2-Farkas
+    title: "Finitely generated cone closure, matrix Farkas, Gordan and Stiemke alternatives"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/Farkas.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.Farkas
+        declarations:
+          - ChemPaperLib.Foundations.Farkas.farkas_eq
+          - ChemPaperLib.Foundations.Farkas.isClosed_nonnegImage
+          - ChemPaperLib.Foundations.Farkas.farkas_le
+          - ChemPaperLib.Foundations.Farkas.exists_rat_kernel_approx
+          - ChemPaperLib.Foundations.Farkas.exists_rat_kernel_pos_of_real
+          - ChemPaperLib.Foundations.Farkas.exists_nat_kernel_pos_of_real
+          - ChemPaperLib.Foundations.Farkas.gordan_int
+          - ChemPaperLib.Foundations.Farkas.stiemke_int
+
+  - id: M2-ReactionBalancing
+    title: "Single-reaction balancing and network steady-state flux criteria"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/ReactionBalancing.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.ReactionBalancing
+        declarations:
+          - ChemPaperLib.Foundations.ReactionBalancing.isBalancedReaction_iff_mulVec_eq_zero
+          - ChemPaperLib.Foundations.ReactionBalancing.exists_nontrivial_balancing_iff
+          - ChemPaperLib.Foundations.ReactionBalancing.exists_pos_balancing_iff
+          - ChemPaperLib.Foundations.ReactionBalancing.not_exists_pos_balancing_of_weight
+          - ChemPaperLib.Foundations.ReactionBalancing.not_exists_pos_balancing_of_row
+          - ChemPaperLib.Foundations.ReactionBalancing.isSteadyStateFlux_iff_mulVec_eq_zero
+          - ChemPaperLib.Foundations.ReactionBalancing.exists_nat_steadyStateFlux_of_real
+          - ChemPaperLib.Foundations.ReactionBalancing.exists_nontrivial_steadyStateFlux_iff
+          - ChemPaperLib.Foundations.ReactionBalancing.exists_pos_steadyStateFlux_iff
+          - ChemPaperLib.Foundations.ReactionBalancing.mem_conservationSubspace_of_pos_steadyStateFlux
+
+  - id: M2-FluxCone
+    title: "Elementary flux modes, extreme rays and steady-state cone decomposition"
+    domain: Biochemistry
+    kind: core_library
+    path: ChemPaperLib/Biochemistry/FluxCone.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Biochemistry.FluxCone
+        declarations:
+          - ChemPaperLib.Biochemistry.FluxCone.mem_fluxCone
+          - ChemPaperLib.Biochemistry.FluxCone.fluxCone_salient
+          - ChemPaperLib.Biochemistry.FluxCone.mem_fluxSupport
+          - ChemPaperLib.Biochemistry.FluxCone.efm_unique_up_to_pos_scale
+          - ChemPaperLib.Biochemistry.FluxCone.isEFM_iff_extremeRay
+          - ChemPaperLib.Biochemistry.FluxCone.fluxCone_eq_efm_conic_span
+          - ChemPaperLib.Biochemistry.FluxCone.splitReversibleMatrix_mulVec
+          - ChemPaperLib.Biochemistry.FluxCone.trivialReversiblePair_netFlux
+          - ChemPaperLib.Biochemistry.FluxCone.trivialReversiblePair_mem_splitCone
+          - ChemPaperLib.Biochemistry.FluxCone.trivialReversiblePair_not_originalEFM
+
+  - id: M2-FBA
+    title: "Flux balance analysis strong duality and conserved metabolite pool invariants"
+    domain: Biochemistry
+    kind: core_library
+    path: ChemPaperLib/Biochemistry/FBA.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Biochemistry.FBA
+        declarations:
+          - ChemPaperLib.Biochemistry.FBA.fba_weak_duality
+          - ChemPaperLib.Biochemistry.FBA.fba_complementary_slackness_iff
+          - ChemPaperLib.Biochemistry.FBA.isCompact_fluxPolytope
+          - ChemPaperLib.Biochemistry.FBA.exists_fba_primal_optimal
+          - ChemPaperLib.Biochemistry.FBA.fba_strong_duality
+          - ChemPaperLib.Biochemistry.FBA.conserved_pool_invariant
+          - ChemPaperLib.Biochemistry.FBA.conserved_pool_species_upper_bound
+          - ChemPaperLib.Biochemistry.FBA.conserved_pool_invariant_castReal
+          - ChemPaperLib.Biochemistry.FBA.conserved_pool_species_upper_bound_castReal
+          - ChemPaperLib.Biochemistry.FBA.element_conservation_along_trajectory
+
+  - id: M2-KineticsBridge
+    title: "Stoichiometric compatibility and conservation bridge for reaction networks"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/StoichiometryBridge.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.StoichiometryBridge
+        declarations:
+          - ChemPaperLib.Kinetics.StoichiometryBridge.castReal_netStoichMatrix_col_eq_rxnVec
+          - ChemPaperLib.Kinetics.StoichiometryBridge.stoichSubspace_netStoichMatrix_eq
+          - ChemPaperLib.Kinetics.StoichiometryBridge.conservation_on_compatClass
+          - ChemPaperLib.Kinetics.StoichiometryBridge.conservation_on_posCompatClass
+          - ChemPaperLib.Kinetics.StoichiometryBridge.elementBalanced_conservation_on_compatClass
+          - ChemPaperLib.Kinetics.StoichiometryBridge.rank_netStoichMatrix_eq_finrank_stoichSubspace
+          - ChemPaperLib.Kinetics.StoichiometryBridge.finrank_conservationSubspace_add_stoichRank
+
+  - id: M2-ThermoBridge
+    title: "Open thermodynamic stoichiometry and full-system conservation bridge"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/StoichiometryBridge.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.StoichiometryBridge
+        declarations:
+          - ChemPaperLib.Thermodynamics.StoichiometryBridge.internal_mulVec_eq_blockFlux
+          - ChemPaperLib.Thermodynamics.StoichiometryBridge.fullMatrix_internal_flux_eq_blockFlux
+          - ChemPaperLib.Thermodynamics.StoichiometryBridge.fullMatrix_reservoir_flux_eq_blockFlux
+          - ChemPaperLib.Thermodynamics.StoichiometryBridge.openSystem_full_element_conservation
+          - ChemPaperLib.Thermodynamics.StoichiometryBridge.openSystem_full_element_conservation_on_compatClass
+          - ChemPaperLib.Thermodynamics.StoichiometryBridge.internal_conservation_of_closed_reservoir_and_electron
+
+  - id: M2-LiebYngvason
+    title: "Lieb–Yngvason axiomatic adiabatic entropy representation and affine uniqueness"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/LiebYngvason.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.LiebYngvason
+        declarations:
+          - ChemPaperLib.Thermodynamics.LiebYngvason.ScaledProduct.weightedSum_state
+          - ChemPaperLib.Thermodynamics.LiebYngvason.ScaledProduct.totalScale_state
+          - ChemPaperLib.Thermodynamics.LiebYngvason.ScaledProduct.weightedSum_add
+          - ChemPaperLib.Thermodynamics.LiebYngvason.ScaledProduct.weightedSum_smul
+          - ChemPaperLib.Thermodynamics.LiebYngvason.ScaledProduct.weightedSum_ofFamily
+          - ChemPaperLib.Thermodynamics.LiebYngvason.ScaledProduct.totalScale_ofFamily
+          - ChemPaperLib.Thermodynamics.LiebYngvason.cancel
+          - ChemPaperLib.Thermodynamics.LiebYngvason.mem_referenceCut_iff
+          - ChemPaperLib.Thermodynamics.LiebYngvason.referenceCut_nonempty
+          - ChemPaperLib.Thermodynamics.LiebYngvason.referenceCut_bddAbove
+          - ChemPaperLib.Thermodynamics.LiebYngvason.referenceCut_band
+          - ChemPaperLib.Thermodynamics.LiebYngvason.canonicalEntropy_ref_zero
+          - ChemPaperLib.Thermodynamics.LiebYngvason.canonicalEntropy_ref_one
+          - ChemPaperLib.Thermodynamics.LiebYngvason.canonicalEntropy_scaledProduct_iff_prec
+          - ChemPaperLib.Thermodynamics.LiebYngvason.canonicalEntropy_ofFamily_iff_prec
+          - ChemPaperLib.Thermodynamics.LiebYngvason.canonicalEntropy_iff_prec
+          - ChemPaperLib.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique
+          - ChemPaperLib.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique_scaled
+
+  - id: M2-LegendreStability
+    title: "Partial Legendre–Fenchel thermodynamic potentials and second-order stability"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/LegendreStability.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.LegendreStability
+        declarations:
+          - ChemPaperLib.Thermodynamics.LegendreStability.legendreStar_add_ge
+          - ChemPaperLib.Thermodynamics.LegendreStability.helmholtzF_eq_neg_legendreStar
+          - ChemPaperLib.Thermodynamics.LegendreStability.helmholtzF_concave_in_T
+          - ChemPaperLib.Thermodynamics.LegendreStability.gibbsG_concave_in_p
+          - ChemPaperLib.Thermodynamics.LegendreStability.helmholtzF_convex_in_Vn
+          - ChemPaperLib.Thermodynamics.LegendreStability.biconjugate_eq_of_convex_lsc
+          - ChemPaperLib.Thermodynamics.LegendreStability.heatCapacity_nonneg
+          - ChemPaperLib.Thermodynamics.LegendreStability.pressure_strictAntiOn
+          - ChemPaperLib.Thermodynamics.LegendreStability.isothermalCompressibility_pos
+          - ChemPaperLib.Thermodynamics.LegendreStability.isothermalCompressibility_localInverse
+
+  - id: M2-GibbsDuhem
+    title: "Euler extensivity, Gibbs–Duhem relations and open-system free-energy adapter"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.GibbsDuhem
+        declarations:
+          - ChemPaperLib.Thermodynamics.GibbsDuhem.euler_homogeneous_one
+          - ChemPaperLib.Thermodynamics.GibbsDuhem.intensiveResidual_apply
+          - ChemPaperLib.Thermodynamics.GibbsDuhem.internalEnergy_fderiv_apply
+          - ChemPaperLib.Thermodynamics.GibbsDuhem.euler_internalEnergy
+          - ChemPaperLib.Thermodynamics.GibbsDuhem.gibbsDuhem_intensiveResidual
+          - ChemPaperLib.Thermodynamics.GibbsDuhem.gibbsDuhem_differential
+          - ChemPaperLib.Thermodynamics.GibbsDuhem.freeEnergy_hasFDerivAt
+
+  - id: M2-GibbsPhaseRule
+    title: "Reacting Gibbs phase rule and local coexistence manifold parametrization"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.GibbsPhaseRule
+        declarations:
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_state
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.affinityResidual_apply
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_eq_zero_iff
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbsDuhemPhaseDeriv_apply
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_affinitySpace
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_hasStrictFDerivAt
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_jointResidual_codomain
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.exists_local_coexistence_parametrization
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add_int
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components_int
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive_int
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point_int
+          - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_gibbsDuhem_int
