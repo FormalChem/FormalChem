@@ -2,7 +2,7 @@
 
 `ComparatorChallenges/` provides minimal-import, self-contained Lean 4 statement targets for headline theorems in FormalChem, inspired by [`openai/math` ComparatorChallenges](https://github.com/openai/math).
 
-> **Current Count (`v0.1`):** 0 comparator challenges merged into `main`. The first challenges will be added alongside Milestone 1 headline formalizations (`M1-B1`, `M1-B2`, `M1-A1`, `M1-A2`).
+> **Current Status (`v0.2`):** **1 verified self-contained challenge** — [`ComparatorChallenges/ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean) (`M1-GAC-Comparator`, `proved` via [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean), `standard_only`).
 
 ---
 
@@ -31,9 +31,9 @@ Each challenge resides under `ComparatorChallenges/<ChallengeSlug>/` (or as a st
 
 ---
 
-## Kernel-Backed Verification (`v0.1`)
+## Kernel-Backed Verification (`v0.2`)
 
-In `v0.1`, verification of declarations and axiom dependencies is enforced directly through the Lean 4 kernel via `scripts/verify_axioms.sh` and `scripts/check_repo.py`:
+In `v0.2`, verification of declarations and axiom dependencies is enforced directly through the Lean 4 kernel via `scripts/verify_axioms.sh` and `scripts/check_repo.py`:
 
 ```bash
 scripts/verify_axioms.sh --profile standard_only <ModuleName> <Decl1> [Decl2 ...]
@@ -49,4 +49,4 @@ For each declared theorem, `scripts/verify_axioms.sh` queries Lean's `Lean.Envir
 
 ## Future Compatibility with Standalone Comparator Tooling
 
-The minimal-import statement/solution split in `ComparatorChallenges/` is intentionally structured to remain compatible with standalone `comparator`-style verification tools (which check definitional signature equivalence between an untrusted solution environment and a trusted challenge statement environment). As Milestone 1 headline proofs land, FormalChem plans to pair kernel verification with automated comparator checks in CI.
+The minimal-import statement/solution split in `ComparatorChallenges/` is intentionally structured to remain compatible with standalone `comparator`-style verification tools (which check definitional signature equivalence between an untrusted solution environment and a trusted challenge statement environment). With the first Milestone 1 challenge (`M1-GAC-Comparator`) verified, FormalChem plans to pair kernel verification with automated comparator checks in CI.

@@ -2,7 +2,7 @@
 
 `Conjectures/` collects clean, semantically audited Lean 4 statements of open mathematical problems across all branches of chemistry—inspired by [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
 
-> **Current Count (`v0.1`):** 0 conjecture files merged into `main`. The backlog below lists curated multi-domain candidates ready for drafting and semantic audit.
+> **Current Status (`v0.2`):** **1 verified formalization** — [`Conjectures/ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean) (`M1-GAC-Conjecture`, `proved` via [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean), `standard_only`, complementing [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) [MIT] and [`openai/math`](https://github.com/openai/math) Family 149 [Apache-2.0]). All remaining multi-domain backlog items below remain `candidate` targets ready for drafting and semantic audit.
 
 ---
 
@@ -38,7 +38,7 @@ All items below carry the backlog-only **`candidate`** label (distinct from the 
 
 ### `Kinetics` — Chemical Reaction Network Theory
 
-> **Note on formalized mass-action landmarks:** Weakly reversible mass-action persistence is formalized in [`openai/math`](https://github.com/openai/math) Family 149 (Apache-2.0), and the complex-balanced mass-action Global Attractor Conjecture (GAC) is formalized with zero `sorry` in [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) (MIT) and targeted for compact self-contained [`ComparatorChallenges`](../ComparatorChallenges/README.md) verification in FormalChem (alongside `M1-B2`). Consequently, those two mass-action results are **not** listed here as open conjectures; open `Kinetics` targets focus on genuinely open extensions beyond those regimes:
+> **Note on formalized mass-action landmarks:** Weakly reversible mass-action persistence is formalized in [`openai/math`](https://github.com/openai/math) Family 149 (Apache-2.0), and the complex-balanced mass-action Global Attractor Conjecture (GAC) is formalized with zero `sorry` in [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) (MIT) as well as verified in FormalChem (`M1-B2`, [`Conjectures/ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean) [`M1-GAC-Conjecture`], and [`ComparatorChallenges/ComplexBalancedGAC.lean`](../ComparatorChallenges/ComplexBalancedGAC.lean) [`M1-GAC-Comparator`], all `proved` with `standard_only` axioms). Consequently, those two mass-action results are **not** listed below as open `candidate` conjectures; open `Kinetics` targets focus on genuinely open extensions beyond those regimes:
 
 - **Persistence Beyond Weakly Reversible Mass-Action Networks** (`candidate`): General persistence criteria for non-weakly-reversible, non-complex-balanced, or non-mass-action chemical reaction networks (including open inflow/outflow systems and generalized rate laws where weakly reversible mass-action persistence arguments do not directly apply).
 - **Global Stability of General Non-Mass-Action & Lateral-Interaction Kinetics** (`candidate`): Global asymptotic stability beyond complex-balanced mass-action kinetics, covering coverage-dependent (Frumkin/Temkin), Michaelis–Menten/Hill, and generalized power-law or non-ideal reaction networks.
