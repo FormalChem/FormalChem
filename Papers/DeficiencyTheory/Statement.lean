@@ -53,7 +53,7 @@ stoichiometric compatibility class. -/
 theorem dzt_weaklyReversible_locallyAsymptoticallyStable
     (hC : N.HasDistinctComplexes) (hδ : N.deficiency = 0) (hk : PosRates k)
     (hN : N.IsWeaklyReversible) (x : S → ℝ) (hx : N.IsPosEquilibrium k x) :
-    LocallyAsymptoticallyStableWithin (N.PosCompatClass x) (N.massActionVF k) x :=
+    LocallyAsymptoticallyStableWithin (Set.ofPred (N.PosCompatClass x)) (N.massActionVF k) x :=
   DZTStability.dzt_weaklyReversible_locallyAsymptoticallyStable N k hC hδ hk hN x hx
 
 /-- For positive rates on a weakly reversible deficiency-zero network, every

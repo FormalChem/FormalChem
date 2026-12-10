@@ -36,7 +36,7 @@ theorem trajectory_mem {k : Rates R} {x₀ : S → ℝ} {x : ℝ → S → ℝ}
 
 theorem affineClass_closed (x₀ : S → ℝ) :
     IsClosed {x | x - x₀ ∈ N.stoichSubspace} :=
-  N.stoichSubspace.closed_of_finiteDimensional.preimage (continuous_id.sub continuous_const)
+  N.stoichSubspace.isClosed_of_finiteDimensional.preimage (continuous_id.sub continuous_const)
 
 end
 end Papers.ComplexBalancedGAC.Core

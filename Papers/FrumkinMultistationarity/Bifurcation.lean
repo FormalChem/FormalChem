@@ -286,7 +286,7 @@ theorem exp_root_iff (a e : ℝ) {x : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) :
   have h1 := sub_pos.mpr hx.2
   have he : (1-x)*Real.exp (e/2+a*x-3) = x ↔ Real.exp (e/2+a*x-3) = x/(1-x) := by
     rw [eq_div_iff h1.ne', mul_comm]
-  rw [he, ← (Real.strictMonoOn_log.injOn.eq_iff (show 0 < Real.exp _ from Real.exp_pos _) (div_pos hx.1 h1)), Real.log_exp]
+  rw [he, ← Real.exp_log (x := x / (1-x)) (div_pos hx.1 h1), Real.exp_injective.eq_iff]
   unfold hFold
   constructor <;> intro h <;> linarith
 
@@ -427,7 +427,8 @@ theorem param_fold {a e x : ℝ} (hroot : (1-x)*expo a e x=x) :
   fin_cases i
   · change HasDerivAt (fun u => twoIntermVF a u (twoIntermState x) 0) _ e
     simp only [vf_state0]
-    convert hD.mul ((hE.const_mul (1-x)).sub_const x) using 1 <;> first | rfl | skip
+    convert hD.mul ((hE.const_mul (1-x)).sub_const x) using 1
+    · rfl
     dsimp [expo] at hroot
     simp [twoIntermDesorptionFactor, hroot]
     linear_combination (-(1/4 * Real.exp (-e/2)+3/4)/2) * hroot

@@ -48,7 +48,7 @@ theorem redCompact : IsCompact {x : V n | ReducedClosedSimplex x} := by
 
 theorem continuousF (G : M n) (b : V n) : Continuous (F G b) := by
   unfold F smoothPart
-  apply Continuous.add
+  apply Continuous.fun_add
   · apply continuous_finsetSum
     intro k _
     apply Real.continuous_mul_log.comp
@@ -495,7 +495,7 @@ theorem production_sign (hm : 1 ≤ m) {x : V n} (hx : ReducedOpenSimplex x) :
 theorem F_diff (G : M n) (b : V n) {x : V n} (hx : ReducedOpenSimplex x) :
     DifferentiableAt ℝ (F G b) x := by
   unfold F
-  apply DifferentiableAt.add
+  apply DifferentiableAt.fun_add
   · apply DifferentiableAt.fun_sum
     intro k _
     have hp := ((withVacancy_open_iff _).2 hx).1 k
@@ -521,7 +521,8 @@ theorem energy_descent (hm : 1 ≤ m) {z : ℝ → V n} {t : ℝ}
   have hline := hh.comp_hasDerivAt 0 hl
   have hs := hline.unique (line_derivative N.G N.symmetric b x v (t := 0) (by rwa [h0]))
   rw [slope_at_zero _ _ _ _ hx] at hs
-  convert h' using 1 <;> first | rfl | skip
+  convert h' using 1
+  · rfl
   change -production N e x = (fderiv ℝ (F N.G b) x) v
   rw [hs]
   simp [production, dotProduct, log_rate_ratio N e hm hx, b, v, x, mul_sub, mul_comm]
@@ -567,7 +568,7 @@ theorem invariant_near (N : FrumkinAdsorptionNetwork n m) (hm : 1 ≤ m) (e : �
   suffices Icc 0 T ⊆ S from this ⟨hT,le_rfl⟩
   apply IsClosed.Icc_subset_of_forall_mem_nhdsWithin
   · rw [inter_comm]
-    exact (cont.mono (fun _ h => h.1)).preimage_isClosed_of_isClosed isClosed_Icc redCompact.isClosed
+    exact (cont.mono Icc_subset_Ici_self).preimage_isClosed_of_isClosed isClosed_Icc redCompact.isClosed
   · simpa [S, sol.1.1] using hz
   intro t ht
   obtain ⟨hc,hat,_⟩ := ht
@@ -637,13 +638,13 @@ theorem lower_after {y d : ℝ → ℝ} {a c g : ℝ} (hc : 0 < c) (hg : 0 < g)
   by_cases h : ∃ s ∈ Icc a t, c ≤ y s
   · obtain ⟨s,hs,hsc⟩ := h
     have h' := stays_nonneg (f := fun v => y v - c) hs.2 (sub_nonneg.mpr hsc)
-      ((hy.mono (fun _ hu => hs.1.trans hu.1)).sub continuousOn_const) (by
+      ((hy.mono (Icc_subset_Ici_self.trans (Ici_subset_Ici.mpr hs.1))).sub continuousOn_const) (by
         intro v hv hvneg
         have hav := hs.1.trans_lt hv.1
         exact ⟨_,hg.trans_le (hpush v hav (sub_neg.mp hvneg)),(hd v hav).sub_const c⟩)
     exact sub_nonneg.mp h'
   push Not at h
-  obtain ⟨s,hs,he⟩ := exists_hasDerivAt_eq_slope y d hat (hy.mono (fun _ hu => hu.1))
+  obtain ⟨s,hs,he⟩ := exists_hasDerivAt_eq_slope y d hat (hy.mono Icc_subset_Ici_self)
     (fun u hu => hd u hu.1)
   have h1 := hpush s hs.1 (h s ⟨hs.1.le,hs.2.le⟩)
   rw [he, le_div_iff₀ (sub_pos.mpr hat)] at h1
@@ -673,8 +674,10 @@ theorem rate_bounds (N : FrumkinAdsorptionNetwork n m) (hm : 1 ≤ m) (e : ℝ)
     lt_of_lt_of_le (rate_pos N e hm u.1 u.2).1 (le_max_left _ _),?_⟩
   intro x hx i
   have hz : (x,i) ∈ S := ⟨hx,mem_univ _⟩
-  exact ⟨(hmin hz).trans (min_le_left ..),(hmin hz).trans (min_le_right ..),
-    (le_max_left ..).trans (hmax hz),(le_max_right ..).trans (hmax hz)⟩
+  have hlo := isMinOn_iff.mp hmin (x, i) hz
+  have hhi := isMaxOn_iff.mp hmax (x, i) hz
+  exact ⟨hlo.trans (min_le_left ..), hlo.trans (min_le_right ..),
+    (le_max_left ..).trans hhi, (le_max_right ..).trans hhi⟩
 
 theorem persistence (N : FrumkinAdsorptionNetwork n m) (hm : 1 ≤ m) (e : ℝ) :
     ∃ δ T : ℝ, 0 < δ ∧ 0 < T ∧ ∀ z, ReducedClosedSimplex z → ∀ x,
@@ -765,7 +768,7 @@ theorem stationary_iff {x : V n} (hx : ReducedOpenSimplex x) :
 
 theorem compact_core (d : ℝ) :
     IsCompact {x : V n | ReducedClosedSimplex x ∧ d ≤ vacancy x ∧ ∀ i, d ≤ x i} := by
-  apply redCompact.inter_right
+  apply redCompact.inter_right (t := {x : V n | d ≤ vacancy x ∧ ∀ i, d ≤ x i})
   change IsClosed ({x : V n | d ≤ vacancy x} ∩ {x | ∀ i, d ≤ x i})
   apply IsClosed.inter (isClosed_le continuous_const (by unfold vacancy; fun_prop))
   simp only [Set.ofPred_forall]
@@ -782,7 +785,7 @@ theorem continuousProduction {x : V n} (hx : ReducedOpenSimplex x) :
   have hs : Continuous (vacancy (ι := Fin n)) := by unfold vacancy; fun_prop
   have hratio := div_pos (mul_pos hx.2 (rate_pos N e hm x i).1) (mul_pos (hx.1 i) (rate_pos N e hm x i).2)
   simp_rw [vf_rates]
-  apply ContinuousAt.mul
+  apply ContinuousAt.fun_mul
   · fun_prop
   · exact ((hs.continuousAt.mul hf.continuousAt).div ((continuous_apply i).continuousAt.mul hr.continuousAt)
       (mul_pos (hx.1 i) (rate_pos N e hm x i).2).ne').log hratio.ne'

@@ -361,7 +361,7 @@ theorem trajectory_mem {k : Rates R} {x₀ : S → ℝ} {x : ℝ → S → ℝ}
 
 theorem affineClass_closed (x₀ : S → ℝ) :
     IsClosed {x | x - x₀ ∈ N.stoichSubspace} :=
-  N.stoichSubspace.closed_of_finiteDimensional.preimage (continuous_id.sub continuous_const)
+  N.stoichSubspace.isClosed_of_finiteDimensional.preimage (continuous_id.sub continuous_const)
 
 end
 end Papers.ComplexBalancedGAC.SingleLinkageGAC.Core
@@ -479,7 +479,7 @@ private theorem bounded_speed {k : Rates R} {x₀ : S → ℝ} {x : ℝ → S �
     ∃ v : ℝ≥0, LipschitzOnWith v x (Ici 0) := by
   obtain ⟨B, hB⟩ := hK.bddAbove_image (continuous_vf N k).norm.continuousOn
   refine ⟨⟨max B 0, le_max_right _ _⟩, ?_⟩
-  apply (convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnnorm_hasDerivWithin_le hs.1.2
+  apply (convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnNorm_hasDerivWithin_le hs.1.2
   intro t ht
   change ‖N.massActionVF k (x t)‖ ≤ max B 0
   exact (hB (Set.mem_image_of_mem _ (hin t ht))).trans (le_max_left _ _)

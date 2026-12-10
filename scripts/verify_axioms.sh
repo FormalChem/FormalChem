@@ -77,8 +77,8 @@ run_cmd do
         throwError "{name} is not a theorem"
       let axioms ← collectAxioms name
       for ax in axioms do
-        if ax == `sorryAx then
-          throwError "{name} depends on sorryAx"
+        if [`sorryAx, `Lean.ofReduceBool, `Lean.trustCompiler].contains ax then
+          throwError "{name} depends on forbidden axiom {ax}"
         unless standard.contains ax do
           let some axOrigin := owner ax | throwError "missing defining module for {ax}"
           unless mode == "megatheorems" && active.contains s!"{ax}\t{axOrigin}" do

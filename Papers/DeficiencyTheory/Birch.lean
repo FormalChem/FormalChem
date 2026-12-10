@@ -111,7 +111,7 @@ private theorem minimum (T : Submodule ℝ (ι → ℝ)) (a c : ι → ℝ)
   obtain ⟨lo, hi, hbox⟩ := sublevel_box a c ha hc
   let K : Set (ι → ℝ) := Icc lo hi ∩ (T : Set (ι → ℝ))
   have hK : IsCompact K :=
-    isCompact_Icc.inter_right T.closed_of_finiteDimensional
+    isCompact_Icc.inter_right T.isClosed_of_finiteDimensional
   have h0 : (0 : ι → ℝ) ∈ K := ⟨hbox 0 le_rfl, T.zero_mem⟩
   have hcont : Continuous (energy a c) := by
     unfold energy

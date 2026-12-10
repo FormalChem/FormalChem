@@ -51,6 +51,9 @@ private theorem exp_lower64 (z : ℝ) (hz : -64 ≤ z) :
       (n := 64) (t := -z) (by norm_num; linarith)
   simpa only [Nat.cast_ofNat, neg_div, sub_neg_eq_add, neg_neg] using hbound
 
+section
+set_option maxRecDepth 2048
+
 private theorem exp_upper64 (z : ℝ) (hz : z < 64) :
     Real.exp z ≤ ((1 - z / 64) ^ 64)⁻¹ := by
   have hbase : 0 < 1 - z / 64 := by linarith
@@ -119,6 +122,8 @@ private theorem right_endpoint_negative :
   norm_num [q]
   nlinarith [he]
 
+
+end
 
 private def q₁ (x : ℝ) : ℝ := (5 - 6 * x) * Real.exp (6 * x - 3) - 1
 private def q₂ (x : ℝ) : ℝ := (24 - 36 * x) * Real.exp (6 * x - 3)

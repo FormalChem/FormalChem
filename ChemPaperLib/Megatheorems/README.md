@@ -2,7 +2,7 @@
 
 `ChemPaperLib/Megatheorems/` isolates well-established, independent upstream mathematical theorems that are not yet available in the pinned version of Mathlib, allowing chemistry formalizations to proceed transparently while tracking every temporary dependency for eventual proof discharge.
 
-> **Current Count (`v0.1`):** 0 active megatheorems (`registry.yaml` has `megatheorems: []`).
+> **Current Count (`v0.2`):** 0 active megatheorems (`registry.yaml` has `megatheorems: []`).
 
 ---
 
@@ -11,7 +11,7 @@
 An `axiom` may be admitted to `ChemPaperLib/Megatheorems/` **only** if it satisfies every condition below:
 
 1. **Established Upstream Result Only**: The statement must be a widely accepted theorem from standard mathematical or mathematical-physics literature (e.g., classical ODE theory, convex analysis, spectral theory, functional analysis) whose proof is independent of the target chemistry paper.
-2. **Missing from Pinned Mathlib**: The result (or a straightforward corollary) is demonstrably absent from the repository's pinned Mathlib release (`v4.34.1` in `v0.1`).
+2. **Missing from Pinned Mathlib**: The result (or a straightforward corollary) is demonstrably absent from the repository's pinned Mathlib release (`v4.36.0` in `v0.2`).
 3. **No Paper-Specific or Novel Lemmas**: Novel lemmas, main results, or domain-specific intermediate claims of a target paper are **strictly forbidden** from being declared as axioms.
 4. **No Physical Modeling Assumptions**: Empirical approximations (e.g., ideal-solution behavior, QSSA, Born–Oppenheimer separation, mean-field lateral interactions) must never be axiomatized; they must be passed explicitly as typed `ModelAssumptions` hypotheses.
 5. **Strict Module Placement**: Every `axiom` declaration in the entire repository must reside under `ChemPaperLib/Megatheorems/` (in a Lean module prefixed `ChemPaperLib.Megatheorems.`).
@@ -49,13 +49,12 @@ Each future entry in `megatheorems` must provide all six required fields:
 
 Repository CI (`scripts/check_repo.py` invoking `scripts/verify_axioms.sh`) enforces the megatheorem policy at both the source level and the Lean 4 kernel level:
 
-- **Standard Axioms Locked**: CI verifies that `allowed_standard_axioms` equals the exact set `{propext, Classical.choice, Quot.sound}`.
-- **`sorryAx` Unconditionally Rejected**: Any theorem whose transitive axiom dependencies include `sorryAx` fails verification under all profiles.
+- **Standard Axioms Locked & Compiler-Trust Axioms Unconditionally Rejected**: Both `registry.yaml` validation (in `scripts/check_repo.py` and `scripts/verify_axioms.sh`) and Lean 4 kernel axiom auditing verify that `allowed_standard_axioms` equals the exact set `{propext, Classical.choice, Quot.sound}` and unconditionally reject `sorryAx`, `Lean.ofReduceBool`, and `Lean.trustCompiler` under all profiles.
 - **Profile Separation (`standard_only` vs. `megatheorems`)**:
   - Entries declared `axioms: standard_only` in `formalization.yaml` may depend **only** on `{propext, Classical.choice, Quot.sound}`.
   - Entries declared `axioms: megatheorems` may depend on standard axioms plus active entries in `registry.yaml` whose `axiom_name` **and** defining module in the Lean `Environment` match `registry.yaml` exactly.
-- **Static Placement Guard**: `scripts/check_repo.py` scans all project `.lean` files (ignoring comments and string literals) and rejects any `axiom` declaration outside `ChemPaperLib/Megatheorems/`.
-- **Automation-Attribute Firewall (Criterion 6)**: Banning `@[simp]`, `@[grind]`, `@[aesop]`, and typeclass `instance` attributes on registered megatheorems is currently **review-enforced** during PR and semantic audits; automated static CI enforcement is planned for `v0.2` alongside closure-level exclusion checks.
+- **Static Placement & Soundness Guards**: `scripts/check_repo.py` scans all project and vendored `.lean` files (ignoring comments and string literals) and rejects any `axiom` declaration outside `ChemPaperLib/Megatheorems/`, alongside forbidden constructs (`unsafe`, `implemented_by`, `native_decide`, `import all`, `@[csimp]`, `@[extern]`, plus `sorry` and `admit` in core, vendored, and `proved` sources).
+- **Automation-Attribute Firewall (Criterion 6 — Automated in CI)**: Enforced automatically in CI by `scripts/check_repo.py`, which scans `ChemPaperLib/Megatheorems/` and rejects global (non-`local`, non-`scoped`) automation attributes—`simp`, `grind` (`grind!`, `grind?`, `grind!?`), `aesop`, `instance`, and `default_instance`—applied to `axiom` declarations via either inline `@[...]` syntax or standalone `attribute [...]` commands targeting declared or registered axioms.
 
 ---
 

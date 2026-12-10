@@ -68,7 +68,8 @@ def registry_entries(path):
     for entry in entries:
         require(isinstance(entry, dict), "invalid megatheorem entry")
         name, module = entry.get("axiom_name"), entry.get("module")
-        require(identifier(name) and "." in name and name not in seen, "invalid or duplicate axiom name")
+        require(identifier(name) and name.startswith("ChemPaperLib.Megatheorems.") and name not in seen,
+                "invalid or duplicate megatheorem axiom name")
         require(identifier(module) and module.startswith("ChemPaperLib.Megatheorems."),
                 "invalid megatheorem module")
         require(all(nonempty(entry.get(k)) for k in ("reference", "justification", "review_record")),
@@ -100,13 +101,14 @@ def lean_files(path):
 
 def validate_entries():
     data = load_yaml(ROOT / "formalization.yaml")
+    pin = re.fullmatch(r"(leanprover/lean4:v(\d+\.\d+\.\d+(?:-rc\d+)?))\n?",
+                       (ROOT / "lean-toolchain").read_text())
+    require(pin, "expected a pinned Lean release in lean-toolchain")
     for key, expected in {
         "project": "FormalChem", "core_library": "ChemPaperLib", "license": "Apache-2.0",
-        "lean_version": "4.34.1", "toolchain": "leanprover/lean4:v4.34.1", "domains": DOMAINS,
+        "lean_version": pin[2], "toolchain": pin[1], "domains": DOMAINS,
     }.items():
         require(data.get(key) == expected, f"invalid {key}")
-    require((ROOT / "lean-toolchain").read_text().splitlines() == [data["toolchain"]],
-            "lean-toolchain differs from formalization.yaml")
     require(isinstance(data.get("entries"), list), "expected entries list")
     entries = {}
     proved_files = set()
@@ -228,15 +230,15 @@ def check_table(path, entries, proofs):
 # Consume comments and literals before considering policy-sensitive identifiers.
 LEX = re.compile(
     r'--[^\n]*|/-|r(?P<hashes>\#*)"|"(?:(?:\\.)|[^"\\])*(?:"|\Z)|'
-    r'(?P<interpolated>[smf]!\s*")|[{}]|«[^»]*»|'
-    r"""'(?:\\.|[^'\\\n])'|\w[\w'!?]*""",
+    r'(?P<interpolated>[smf]!\s*")|«[^»]*»|'
+    r"""'(?:\\.|[^'\\\n])'|\w[\w'!?]*|@\[|\S""",
     re.S,
 )
 COMMENT = re.compile(r"/-|-/")
 INTERPOLATION = re.compile(r'\\.|["{]', re.S)
 
 
-def lean_keywords(source):
+def lean_tokens(source):
     pos = 0
     # A zero depth denotes literal text. Positive depths delimit embedded Lean terms.
     interpolation_depth = []
@@ -273,11 +275,131 @@ def lean_keywords(source):
             interpolation_depth.append(0)
         elif interpolation_depth and token in {"{", "}"}:
             interpolation_depth[-1] += 1 if token == "{" else -1
-        elif token in {"sorry", "admit", "axiom", "unsafe", "implemented_by", "native_decide"}:
-            yield token, source.count("\n", 0, match.start()) + 1
+        else:
+            yield token, match.start()
 
 
-def check_lean_sources(git_files, proved_files):
+AUTOMATION = {"simp", "grind", "grind!", "grind?", "grind!?", "aesop", "instance", "default_instance"}
+DECL_MODIFIERS = {"private", "public", "protected", "meta", "noncomputable", "unsafe", "partial", "nonrec"}
+NAME_PART = re.compile(r"(?:[^\W\d][\w'!?]*|«[^»]+»)")
+DECLARATIONS = {"axiom", "theorem", "lemma", "def", "abbrev", "opaque", "instance",
+                "class", "structure", "inductive"}
+COMMANDS = DECLARATIONS | DECL_MODIFIERS | {"in", "end", "namespace", "section", "open", "attribute", "example"}
+
+
+def attribute_list(tokens, start):
+    """Read attribute heads, skipping their arguments and nested delimiters."""
+    heads = []
+    depth = 0
+    at_head = True
+    for i in range(start, len(tokens)):
+        token = tokens[i]
+        if depth == 0:
+            if token == "]":
+                return heads, i + 1
+            if token == ",":
+                at_head = True
+                continue
+            if at_head and token not in {"local", "scoped"}:
+                local = i > start and tokens[i - 1] in {"local", "scoped"}
+                heads.append((token.strip("«»"), local))
+                at_head = False
+        if token in {"(", "[", "@[", "{", "⟨"}:
+            depth += 1
+        elif token in {")", "]", "}", "⟩"}:
+            depth -= 1
+    return heads, len(tokens)
+
+
+def lean_names(tokens, start):
+    """Read consecutive Lean names, including quoted and qualified components."""
+    i = start
+    while i < len(tokens) and NAME_PART.fullmatch(tokens[i]):
+        # These keywords start or terminate commands, and cannot be bare target names.
+        if tokens[i] in COMMANDS:
+            break
+        parts = [tokens[i].strip("«»")]
+        i += 1
+        while i + 1 < len(tokens) and tokens[i] == "." and NAME_PART.fullmatch(tokens[i + 1]):
+            parts.append(tokens[i + 1].strip("«»"))
+            i += 2
+        yield ".".join(parts)
+
+
+def megatheorem_context(source):
+    tokens = [word for word, _ in lean_tokens(source)]
+    scopes = []
+    names = {}
+    attributes = {}
+    for i, word in enumerate(tokens):
+        if word == "namespace":
+            scopes.append(next(lean_names(tokens, i + 1), ""))
+        elif word == "section":
+            scopes.append("")
+        elif word == "end" and scopes:
+            scopes.pop()
+        elif word == "attribute":
+            attributes[i] = ".".join(filter(None, scopes))
+        elif word in DECLARATIONS:
+            name = next(lean_names(tokens, i + 1), "")
+            if name.startswith("_root_."):
+                names[name.removeprefix("_root_.")] = word
+            elif name:
+                names[".".join(filter(None, [*scopes, name]))] = word
+    return names, attributes
+
+
+def targets_axiom(target, namespace, names):
+    if target.startswith("_root_."):
+        return names.get(target.removeprefix("_root_.")) == "axiom"
+    while namespace:
+        candidate = namespace + "." + target
+        if candidate in names:
+            return names[candidate] == "axiom"
+        namespace = namespace.rpartition(".")[0]
+    if target in names:
+        return names[target] == "axiom"
+    # An opened namespace can make an axiom available under a shorter name.
+    return any(kind == "axiom" and name.endswith("." + target) for name, kind in names.items())
+
+
+def lean_findings(source, core, attribute_scopes, names):
+    lexed = list(lean_tokens(source))
+    tokens = [word for word, _ in lexed]
+    for i, (word, offset) in enumerate(lexed):
+        issues = []
+        if word in {"sorry", "admit", "unsafe", "implemented_by", "native_decide"}:
+            issues.append(word)
+        elif word == "axiom" and attribute_scopes is None:
+            issues.append(word)
+        elif word == "import" and i + 1 < len(tokens):
+            module = i + 1
+            if tokens[module] == "all":
+                issues.append("import all")
+                module += 1
+            if core and module < len(tokens) and tokens[module].strip("«»") in {
+                "Papers", "Conjectures", "ComparatorChallenges",
+            }:
+                issues.append("core import")
+        elif word == "@[" or (word == "attribute" and tokens[i + 1:i + 2] == ["["]):
+            heads, end = attribute_list(tokens, i + (1 if word == "@[" else 2))
+            issues.extend(name for name, _ in heads if name in {"csimp", "extern"})
+            automation = {name for name, local in heads if not local and name in AUTOMATION}
+            if attribute_scopes is not None and automation:
+                if word == "@[":
+                    while end < len(tokens) and tokens[end] in DECL_MODIFIERS:
+                        end += 1
+                    on_axiom = tokens[end:end + 1] == ["axiom"]
+                else:
+                    on_axiom = any(targets_axiom(target, attribute_scopes[i], names)
+                                   for target in lean_names(tokens, end))
+                if on_axiom:
+                    issues.extend(f"axiom {name}" for name in sorted(automation))
+        for issue in issues:
+            yield issue, source.count("\n", 0, offset) + 1
+
+
+def check_lean_sources(git_files, proved_files, registered):
     core = ROOT / "ChemPaperLib"
     vendor = ROOT / "vendor/openai-math-persistence/lean"
     sources = {ROOT / p for p in git_files if p.suffix == ".lean"}
@@ -286,17 +408,25 @@ def check_lean_sources(git_files, proved_files):
     sources.update(vendor.rglob("*.lean"))
     sources.update(proved_files)
     sources.add(ROOT / "ChemPaperLib.lean")
+    mega = core / "Megatheorems"
+    axioms = dict.fromkeys(registered, "axiom")
+    local_names = {}
+    attribute_scopes = {}
+    for path in sources:
+        if path.is_relative_to(mega) and path.resolve().is_relative_to(ROOT) and path.is_file():
+            declared, attribute_scopes[path] = megatheorem_context(path.read_text(encoding="utf-8"))
+            axioms.update((name, kind) for name, kind in declared.items() if kind == "axiom")
+            local_names[path] = declared
     good = True
     for path in sorted(sources):
         if not path.resolve().is_relative_to(ROOT) or not path.is_file():
             print(f"[lean-source] {path.relative_to(ROOT)}:1")
             good = False
             continue
-        proof_source = (path in proved_files or path.is_relative_to(core)
-                        or path == ROOT / "ChemPaperLib.lean" or path.is_relative_to(vendor))
-        for token, line in lean_keywords(path.read_text(encoding="utf-8")):
-            if token == "axiom" and path.is_relative_to(core / "Megatheorems"):
-                continue
+        core_source = path.is_relative_to(core) or path == ROOT / "ChemPaperLib.lean"
+        proof_source = path in proved_files or core_source or path.is_relative_to(vendor)
+        for token, line in lean_findings(path.read_text(encoding="utf-8"), core_source,
+                                         attribute_scopes.get(path), axioms | local_names.get(path, {})):
             if token in {"sorry", "admit"} and not proof_source:
                 continue
             print(f"[{token}] {path.relative_to(ROOT)}:{line}")
@@ -367,10 +497,10 @@ def main():
         return 1
     print("Public hygiene passed.", flush=True)
     good = True
-    registry_entries(ROOT / REGISTRY)
+    registered = registry_entries(ROOT / REGISTRY)
     entries, proved_files = validate_entries()
     print("Registry, metadata and toolchain passed.", flush=True)
-    if check_lean_sources(paths, proved_files):
+    if check_lean_sources(paths, proved_files, registered):
         print("Lean source scan passed.", flush=True)
     else:
         good = False

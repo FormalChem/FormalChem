@@ -161,7 +161,7 @@ private theorem rootDissipation_tendsto_zero {k : Rates R} {c x₀ : S → ℝ} 
       simp [F, max_eq_left ht])
   obtain ⟨B, hB⟩ := hK.bddAbove_image (smooth_vf N k).continuous.norm.continuousOn
   have hspeed : LipschitzOnWith ⟨max B 0, le_max_right _ _⟩ x (Ici 0) := by
-    apply (convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnnorm_hasDerivWithin_le hs.1.2
+    apply (convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnNorm_hasDerivWithin_le hs.1.2
     intro t ht
     change ‖N.massActionVF k (x t)‖ ≤ max B 0
     exact (hB (mem_image_of_mem _ (hin t ht))).trans (le_max_left _ _)

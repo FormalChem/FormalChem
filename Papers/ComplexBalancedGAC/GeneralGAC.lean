@@ -37,7 +37,7 @@ theorem general_complex_balanced_gac (N : ReactionNetwork S C R)
       compact := hK
       confined := hconf
       speedBound := Real.toNNReal M
-      speed := (convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnnorm_hasDerivWithin_le hs.1.2
+      speed := (convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnNorm_hasDerivWithin_le hs.1.2
         (fun t ht => show ‖N.massActionVF k (x t)‖ ≤ (M.toNNReal : ℝ) from
           (hM _ (hconf t ht)).trans (Real.le_coe_toNNReal _))
       continuousDissipation := fun y hy => (continuousAt_dissipation N k hc.1 (hpos y hy)).continuousWithinAt
