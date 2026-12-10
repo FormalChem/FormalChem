@@ -4,5 +4,7 @@
   "Papers/ComplexBalancedGAC/Statement.lean": "b54276abb1476adab0b0d4fdebf69871e6f49dd090840e394533de29fba277ea",
   "Papers/DeficiencyTheory/Statement.lean": "f9f95b9848c3031e268c1b039a6fa6593c1f1dd892c91bd9ac8f5d348a3b084d",
   "Papers/ElectrocatalysisHER_OER/Statement.lean": "a4aa81a60772d593663751abc7acd3c48077674e4a91862e039e111c207887f0",
-  "Papers/FrumkinMultistationarity/Statement.lean": "6a5c5e2f1d6751171ccc2dac8e6b4beef2fe66f7aa3c5c6564dc1d4e8ffac297"
+  "Papers/ElectrocatalysisScalingWall/Statement.lean": "5b99f0e06354fb4e45f097842a926ef5d84c51166407a86701db28ec7484baa9",
+  "Papers/FrumkinMultistationarity/Statement.lean": "6a5c5e2f1d6751171ccc2dac8e6b4beef2fe66f7aa3c5c6564dc1d4e8ffac297",
+  "Papers/NonIdealCRNT/Statement.lean": "636fccd7ef2c9a0b3e534405b0b3950bae297aa86586eeaa780897b09bf929c0"
 }
