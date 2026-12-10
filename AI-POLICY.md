@@ -13,8 +13,9 @@ Only `propext`, `Classical.choice` and `Quot.sound`. Any other axiom must be reg
 1. **Zero `sorry`.** Any entry listed in [`PROOFS.md`](PROOFS.md) or marked `status: proved` in [`formalization.yaml`](formalization.yaml) must compile with no `sorry` and no `admit`. The source scan and the kernel audit both check this, independently.
 2. **Axiom dependencies inside the declared profile.** For a `proved` entry, the transitive axiom dependencies must lie within the allowed set of its `axioms` profile—`standard_only` permits only `propext`, `Classical.choice` and `Quot.sound`, `megatheorems` additionally permits active registry entries. `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler` are rejected under every profile.
 3. **Own definition.** Every declaration in `verified_declarations` must exist as a `theorem`, be defined in the module the catalog names, and live inside the entry's own path. Naming an upstream theorem is not a contribution.
-4. **Explicit assumptions.** Empirical and regime content belongs in a typed structure passed as a hypothesis, never inside a definition and never as an unstated premise.
-5. **Semantic fidelity.** The statement must say what the chemistry says. This is the requirement no kernel can check.
+4. **Statement immutability.** Audited statement files are hash-locked in `scripts/statement_hashes.json` and checked by `scripts/check_repo.py`. An automated proof-repair pass may change proof bodies only. Changing a locked statement is permitted, but it must update the lock in the same commit and be reviewed as a statement change, not as a proof change.
+5. **Explicit assumptions.** Empirical and regime content belongs in a typed structure passed as a hypothesis, never inside a definition and never as an unstated premise.
+6. **Semantic fidelity.** The statement must say what the chemistry says. This is the requirement no kernel can check.
 
 ## Semantic audit is mandatory and separate
 

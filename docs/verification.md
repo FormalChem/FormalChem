@@ -37,12 +37,20 @@ python3 -B scripts/check_repo.py
 
 **6. Index synchronization.** `STATEMENTS.md` and `PROOFS.md` are parsed as tables. Each must contain exactly one table with its fixed header; every row's ID must exist in the catalog and appear once; domain, path, status and axiom profile must match the catalog; and the theorem set in `PROOFS.md` must equal the declarations recorded in `verified_declarations` exactly—same names, no duplicates, no omissions.
 
-**7. Kernel audit.** For every `proved` and `statement_audited` entry, `scripts/verify_axioms.sh` is invoked per declaration group, in one of two modes.
+**7. Statement hash lock.** `scripts/statement_hashes.json` records the SHA-256 of each audited statement file—the four paper `Statement.lean` files, the conjecture and the comparator challenge. `scripts/check_repo.py` recomputes the digests and fails on any mismatch. The lock exists so that an automated proof-repair pass can change proof bodies without silently altering a hypothesis or a conclusion: touching a locked statement is possible, but it is a reviewed change that must update the lock in the same commit.
+
+**8. Kernel audit.** For every `proved` and `statement_audited` entry, `scripts/verify_axioms.sh` is invoked per declaration group, in one of two modes.
 
 - **Proof mode** (`--profile standard_only` or `--profile megatheorems`), used for `proved` entries: the module is built, then in the Lean environment each name must be a genuine `theorem` whose defining module matches the catalog, and whose transitive axiom set contains no `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, and no axiom outside the allowed set for that profile.
 - **Statement mode** (`--check-statement`), used for `statement_audited` entries: only existence and defining-module ownership are checked. No theorem-kind or axiom query is performed, because a statement file need not contain a proof.
 
 Only proof mode consults the profile, and it treats it as an allowed superset: a `standard_only` entry may use fewer than all three axioms, and widening a profile is permitted. Statement mode does not look at axioms at all. The audit is per entry, over the declarations the catalog names.
+
+## Fault-injection self-test
+
+`python3 -B scripts/self_test_ci.py` builds a throwaway copy of the project and runs the checks against deliberately defective inputs—a tampered statement, a fake proof, an unauthorized axiom—one fault at a time, asserting that each is rejected with the expected diagnostic. Without such a test, "the checker catches X" is an assumption about the code rather than a demonstrated property of it.
+
+The self-test needs a built environment and writes only to a temporary directory; it does not verify the repository's own content.
 
 ## What the checks establish
 
@@ -70,6 +78,7 @@ That gap is meant to be closed by semantic audit, not by tooling: every statemen
 | `[sorry]`, `[axiom]`, `[import all]`, `[csimp]`, `[extern]` | Source policy violation, with file and line |
 | `[sync] PROOFS.md: theorem set mismatch` | The index lists different theorems than the catalog; regenerate the row from `verified_declarations` |
 | `[sync] expected one table with the ... header` | A second table appeared, or the header row no longer matches. Keep both files pipe-free outside the single table |
+| `[statement-hash] <file>: expected ..., actual ...` | A hash-locked statement changed; revert it, or update `scripts/statement_hashes.json` in the same reviewed commit |
 | `lake build` failure inside `verify_axioms.sh` | The module does not compile, or is not imported by any built target |
 
 Because the checks fail closed, a partial state—half-edited catalog, half-edited index—surfaces as an error rather than a silent pass. That is the intended behaviour: fix the source of truth first, then the view.

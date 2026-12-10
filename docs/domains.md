@@ -5,6 +5,13 @@
 The 21 registered domains—19 scientific plus `Megatheorems` and `Meta`—define where chemistry lives in the repository. This page records what is verified in each, the assumptions the results are conditioned on, and what remains open. Counts and theorem names are those of [`formalization.yaml`](../formalization.yaml) and [`PROOFS.md`](../PROOFS.md); the entry-level narrative below is a reading aid, not a second source of truth.
 
 For how statuses and axiom profiles are defined, see [`architecture.md`](architecture.md). For the audit that produces them, [`verification.md`](verification.md).
+## Status summary
+
+- **All 19 scientific domains now carry kernel-verified modules**, alongside the `Meta` and `Megatheorems` infrastructure namespaces. The catalog holds **53 entries and 662 theorems**; 20 of the 21 registered namespaces have entries, and `Megatheorems` holds no registered axiom.
+- **By layer:** foundations 6 entries / 53 theorems; core physical and theoretical chemistry 21 / 225; chemical subdisciplines and computation 12 / 177; materials, interfaces and applied chemistry 14 / 207.
+- **`Megatheorems`** is the registry for audited upstream axioms and is empty, so every registered theorem uses the `standard_only` profile: `propext`, `Classical.choice`, `Quot.sound`. Vendored code compiled from upstream modules is identified per entry.
+- **Next coverage line** is not another domain but depth: unclaimed foundation modules, classical hard theorems stated as comparator challenges, and genuinely open conjectures are tracked separately. See the two participation paths in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+
 ## Domain layers
 
 The 21 registered namespaces are unchanged; for navigation the repository presents them in four layers. `Dynamics` sits with the systems foundation rather than with a chemical subdiscipline, because what it provides is trajectory vocabulary reused across domains.
@@ -61,17 +68,29 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ## 2. Core Physical & Theoretical Chemistry
 
-### `Structure` — 0 entries (Wave 3)
+### `Structure` — 2 entries, 23 theorems
 
+| Entry | Module | Theorems | Content |
+|---|---|---|---|
+| `M3-MolecularGraph` | `Structure/MolecularGraph.lean` | 11 | Finite σ-skeleton graph with bond-order excess, hydrogen counting on a tetravalent carbon skeleton, and parity classes of alternant hydrocarbons |
+| `M3-Stereochemistry` | `Structure/Stereochemistry.lean` | 12 | Handedness from the oriented volume of four ligand positions, permutation parity effects, and orbits of a finite point group acting on the four sites |
 
-*Planned targets.* Molecular graphs with valence and bond-order constraints, degree-sum and cyclomatic invariants; stereochemistry via $S_4/A_4$ permutation parity and cis/trans invariants; finite point groups and the crystallographic restriction, with character orthogonality.
+*Assumptions.* Molecular graphs are finite simple graphs with one edge per bonded pair, and bond-order excess counts one unit per additional π bond; hydrogen counts model a single-bonded tetravalent carbon skeleton with degree at most four. Stereochemistry fixes four ligand positions in Cartesian coordinates, reads handedness from the sign of the oriented volume, and lets a spatial transformation act with determinant $-1$ without requiring orthogonality. A finite point group acts on the four sites and must preserve ligand labels; no classification of molecular point groups is assumed.
+
+*Open.* Continuous point groups, character tables and the crystallographic restriction are not formalized here, nor are the `ChemicalTopology` invariants (knots, catenanes, rotaxanes).
 
 ---
 
-### `QuantumChemistry` — 0 entries (Wave 3)
+### `QuantumChemistry` — 2 entries, 24 theorems
 
+| Entry | Module | Theorems | Content |
+|---|---|---|---|
+| `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 | Rayleigh–Ritz variational principle, secular bounds for excited states, and the Hellmann–Feynman theorem for an affine perturbation family |
+| `M3-HohenbergKohnAndHuckel` | `QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | Discrete Hohenberg–Kohn theorems on a finite lattice, and Hückel spectra for cyclic and open chains |
 
-*Planned targets.* Kohn–Sham representability boundaries and approximation-boundary auditing; interfacial electronic structure linking work function, potential of zero charge and adsorbate coupling; Born–Oppenheimer separation with parametric derivatives and virial regularity; Woodward–Hoffmann orbital-symmetry conservation. Basic DFT is deliberately left to sibling projects rather than duplicated; see the upstream policy in [`ROADMAP.md`](../ROADMAP.md).
+*Assumptions.* States live in a nonempty finite-dimensional complex Euclidean space and Hamiltonians are Hermitian matrices; the Rayleigh quotient uses nonzero trial states, and the excited-state bound assumes orthogonality to every ground-energy basis vector, including degenerate ones. The perturbation family is affine in a real parameter with a differentiable normalized eigenpath. The Hohenberg–Kohn results are the discrete, finite-lattice versions, with real amplitudes and unit squared norm.
+
+*Open.* Kohn–Sham representability boundaries, approximation-boundary auditing, interfacial electronic structure and Born–Oppenheimer separation are not formalized here; basic DFT is left to sibling projects under the upstream policy in [`ROADMAP.md`](../ROADMAP.md).
 
 ### `Thermodynamics` — 6 entries, 66 theorems
 
@@ -89,10 +108,16 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Open.* Maxwell relations from Schwarz symmetry, Jacobian thermodynamic identities, Onsager reciprocity under microscopic reversibility, Carathéodory adiabatic inaccessibility, and multi-system thermal equilibrium.
 
-### `StatisticalMechanics` — 0 entries (Wave 3)
+### `StatisticalMechanics` — 2 entries, 28 theorems
 
+| Entry | Module | Theorems | Content |
+|---|---|---|---|
+| `M3-BoltzmannGibbs` | `StatisticalMechanics/BoltzmannGibbs.lean` | 18 | Finite canonical ensemble, Boltzmann probabilities, Gibbs inequality and fluctuation–dissipation identities |
+| `M3-IdealGasAndEnsembles` | `StatisticalMechanics/IdealGasAndEnsembles.lean` | 10 | Sackur–Tetrode entropy, the Gibbs paradox, adiabatic paths with the Carnot bound, and finite grand canonical ensembles |
 
-*Planned targets.* Canonical and grand-canonical partition functions with cumulant identities; Legendre–Fenchel duality between microcanonical entropy, Helmholtz free energy and the grand potential; maximum-entropy derivation of Boltzmann, Fermi–Dirac and Bose–Einstein occupations; Eyring transition-state theory with explicit transmission coefficient.
+*Assumptions.* The canonical ensemble has finitely many microstates with at least one state; energies are fixed real numbers and degeneracy is allowed. Temperature is positive and units are chosen so that $k_B = 1$ and $\beta = 1/T$. The Gibbs inequality compares a probability distribution, which may vanish on some states, with a strictly positive one. The gas is classical, monatomic, nonrelativistic and noninteracting, and the adiabatic path is quasistatic with a constant heat-capacity ratio greater than one.
+
+*Open.* The maximum-entropy derivation of Fermi–Dirac and Bose–Einstein occupations and Eyring transition-state theory with an explicit transmission coefficient are not formalized here.
 
 ### `Kinetics` — 7 entries, 33 theorems
 
@@ -127,10 +152,16 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ## 3. Chemical Subdisciplines & Computation
 
-### `OrganicAndInorganic` — 0 entries (Wave 3)
+### `OrganicAndInorganic` — 2 entries, 24 theorems
 
+| Entry | Module | Theorems | Content |
+|---|---|---|---|
+| `M3-AromaticityAndPericyclic` | `OrganicAndInorganic/AromaticityAndPericyclic.lean` | 10 | Hückel $4n+2$ aromaticity rule for annulenes and Woodward–Hoffmann electrocyclic selection rules |
+| `M3-CoordinationChemistry` | `OrganicAndInorganic/CoordinationChemistry.lean` | 14 | Octahedral and tetrahedral crystal-field splitting, high-spin filling, spin crossover and the 18-electron rule |
 
-*Planned targets.* Ligand-field splitting under $O_h$, $T_d$, $D_{4h}$ with crystal-field stabilization bounds; 18-electron counting and Wade–Mingos skeletal electron pairs for *closo*, *nido* and *arachno* clusters; Hammett and Brønsted linear free-energy relations and supramolecular host–guest isotherms under the `Supramolecular` sub-namespace.
+*Assumptions.* The annulene ring is planar and rigid with independent electrons, uniform nearest-neighbour coupling and no Jahn–Teller distortion; the closed-form Hückel spectrum is model data with the chemical convention $\beta < 0$, two electrons per spatial orbital, and degeneracy alone not selecting a many-electron configuration. The pericyclic analysis assumes parallel terminal $p_z$ axes, a conrotatory $C_2$ axis in the molecular plane and a disrotatory mirror plane perpendicular to it; thermal selection uses the HOMO and single photoexcitation. Crystal field: an ideal field splits the five $d$ orbitals into a triplet and a doublet, the octahedral and tetrahedral splitting parameters are independent, and the shell holds at most ten electrons.
+
+*Open.* Wade–Mingos skeletal electron counting for clusters, linear free-energy relations and supramolecular host–guest isotherms are not formalized here.
 
 ---
 
@@ -213,10 +244,16 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Open.* Nernst equilibrium potential from electrochemical potential equality; Tafel asymptotics and exchange-current extensions; multi-intermediate overpotential bounds under scaling relations.
 
-### `MaterialsAndSolidState` — 0 entries (Wave 3)
+### `MaterialsAndSolidState` — 2 entries, 25 theorems
 
+| Entry | Module | Theorems | Content |
+|---|---|---|---|
+| `M3-Crystallography` | `MaterialsAndSolidState/Crystallography.lean` | 9 | Reciprocal lattice biorthogonality, the Laue condition and Bragg diffraction geometry |
+| `M3-BandTheory` | `MaterialsAndSolidState/BandTheory.lean` | 16 | One-dimensional tight-binding dispersion, group velocity, effective mass and the SSH Peierls gap |
 
-*Planned targets.* Bravais lattices and reciprocal bases with Wigner–Seitz and Brillouin-zone geometry; Bloch decomposition and band periodicity; convex-hull phase stability with common-tangent certificates; Fickian and Nernst–Planck transport with zero-flux equilibria.
+*Assumptions.* Plane spacing uses the Euclidean norm on $\mathbb{R}^3$. The chain has one orbital per site, real nearest-neighbour hopping, and no interactions or spin–orbit coupling; in the monatomic chain the lattice constant is positive and the hopping nonzero, and group velocity and effective mass are read as $E'/\hbar$ and $\hbar^2/E''$ wherever the curvature is nonzero. The SSH chain has two sites per unit cell with alternating real hoppings and a dimerization prescribed independently of lattice energetics.
+
+*Open.* Convex-hull phase stability with common-tangent certificates, and Fickian or Nernst–Planck transport, are not formalized here.
 
 ---
 

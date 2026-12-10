@@ -7,7 +7,7 @@
 
 可复用的核心库为 **`ChemPaperLib`**。
 
-> **当前状态：** **538 条内核验证定理**、**43 个目录条目**，构建于 **Lean 4.36.0 / Mathlib `v4.36.0`**。所有条目状态为 `proved`，公理配置为 `standard_only`（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。已点亮 **19 个科学学科域中的 14 个**，另加 `Meta` 基础设施命名空间；剩余 5 个域属于正在推进的 Milestone 3 Wave 3（见 [`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md)）。下列数字取自 [`formalization.yaml`](formalization.yaml)；`scripts/check_repo.py` 校验 [`STATEMENTS.md`](STATEMENTS.md) 与 [`PROOFS.md`](PROOFS.md) 在条目 ID、域、路径、状态、公理配置与定理集合上与之相符（不比较行序与 `Statement / Target` 文字）；本页覆盖表与域目录由人工维护并经审查。
+> **当前状态：** **662 条内核验证定理**、**53 个目录条目**，构建于 **Lean 4.36.0 / Mathlib `v4.36.0`**。所有条目状态为 `proved`，公理配置为 `standard_only`（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。**19 个科学学科域全部覆盖**，另加 `Meta` 基础设施命名空间；`Megatheorems` 未登记任何公理。下列数字取自 [`formalization.yaml`](formalization.yaml)；`scripts/check_repo.py` 校验 [`STATEMENTS.md`](STATEMENTS.md) 与 [`PROOFS.md`](PROOFS.md) 在条目 ID、域、路径、状态、公理配置与定理集合上与之相符（不比较行序与 `Statement / Target` 文字）；本页覆盖表与域目录由人工维护并经审查。
 
 ---
 
@@ -33,6 +33,18 @@
 
 已知定理绝不标为猜想，开放问题绝不写成"等待形式化"，也不会为了构建通过而被公理化。细节与流程见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的「两条参与路径」一节。
 
+## 项目走向
+
+域级覆盖在分类层面已完整，接下来的工作是深度而非广度。三档是长期目标，都不是对现状的陈述，内容仍以目录为唯一来源：
+
+| 档 | 目标 |
+|---|---|
+| **第一档 —— 经典教材主干** | 600–800 个模块，8,000–12,000 条内核验证公开定理 |
+| **第二档 —— 研究级可形式化化学** | 1,500–2,500 个模块，20,000–40,000 条内核验证公开定理 |
+| **第三档 —— 真正未决问题** | `Conjectures/` 中 50–150 条经审查的开放猜想 |
+
+为让目录在该规模下仍可用，`formalization.yaml` 只保存 `proved` 或 `statement_audited` 的 Lean 条目。未认领的地基目标按域登记在 `catalog/domains/<Domain>.yaml`，并与 `ComparatorChallenges/`（经典硬定理，供独立重新证明）和 `Conjectures/`（真正开放问题）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
+
 ## 快速开始
 
 ```bash
@@ -55,52 +67,48 @@ python3 -B scripts/check_repo.py
 
 21 个登记命名空间按四层呈现，分类本身不变。`Dynamics` 归入系统底座：它提供的是前向轨迹词汇、不变性与 Lyapunov 工具，被多个域复用，而不属于某个化学分支。
 
-**第 1 层 —— 数学与系统底座**
+**第 1 层 —— 数学与系统底座**（6 条目，53 定理）
 
-| 学科域 | 条目 | 定理 | 状态 |
-|---|---|---|---|
-| `Foundations` | 4 | 49 | 已验证 |
-| `Dynamics` | 1 | 2 | 已验证 |
-| `Meta` | 1 | 2 | 已验证 |
-| `Megatheorems` | 0 | 0 | 注册表为空 |
-| *本层合计* | *6* | *53* | |
+| 学科域 | 条目 | 定理 |
+|---|---|---|
+| `Foundations` | 4 | 49 |
+| `Dynamics` | 1 | 2 |
+| `Meta` | 1 | 2 |
+| `Megatheorems` | 0 | 0 |
 
-**第 2 层 —— 核心物理与理论化学**
+**第 2 层 —— 核心物理与理论化学**（21 条目，225 定理）
 
-| 学科域 | 条目 | 定理 | 状态 |
-|---|---|---|---|
-| `Thermodynamics` | 6 | 66 | 已验证 |
-| `Kinetics` | 7 | 33 | 已验证 |
-| `SpectroscopyAndPhotochemistry` | 2 | 51 | 已验证 |
-| `Structure` | — | — | Wave 3 |
-| `QuantumChemistry` | — | — | Wave 3 |
-| `StatisticalMechanics` | — | — | Wave 3 |
-| *本层合计* | *15* | *150* | |
+| 学科域 | 条目 | 定理 |
+|---|---|---|
+| `Thermodynamics` | 6 | 66 |
+| `SpectroscopyAndPhotochemistry` | 2 | 51 |
+| `Kinetics` | 7 | 33 |
+| `StatisticalMechanics` | 2 | 28 |
+| `QuantumChemistry` | 2 | 24 |
+| `Structure` | 2 | 23 |
 
-**第 3 层 —— 化学分支与计算**
+**第 3 层 —— 化学分支与计算**（12 条目，177 定理）
 
-| 学科域 | 条目 | 定理 | 状态 |
-|---|---|---|---|
-| `AnalyticalChemistry` | 3 | 48 | 已验证 |
-| `Biochemistry` | 3 | 44 | 已验证 |
-| `NuclearAndRadiochemistry` | 2 | 41 | 已验证 |
-| `ComputationalChemistry` | 2 | 20 | 已验证 |
-| `OrganicAndInorganic` | — | — | Wave 3 |
-| *本层合计* | *10* | *153* | |
+| 学科域 | 条目 | 定理 |
+|---|---|---|
+| `AnalyticalChemistry` | 3 | 48 |
+| `Biochemistry` | 3 | 44 |
+| `NuclearAndRadiochemistry` | 2 | 41 |
+| `OrganicAndInorganic` | 2 | 24 |
+| `ComputationalChemistry` | 2 | 20 |
 
-**第 4 层 —— 材料、界面与应用化学**
+**第 4 层 —— 材料、界面与应用化学**（14 条目，207 定理）
 
-| 学科域 | 条目 | 定理 | 状态 |
-|---|---|---|---|
-| `ChemicalEngineering` | 3 | 47 | 已验证 |
-| `EnvironmentalAndGeochemistry` | 2 | 44 | 已验证 |
-| `PolymerAndSoftMatter` | 2 | 38 | 已验证 |
-| `Electrochemistry` | 3 | 37 | 已验证 |
-| `SurfaceAndCatalysis` | 2 | 16 | 已验证 |
-| `MaterialsAndSolidState` | — | — | Wave 3 |
-| *本层合计* | *12* | *182* | |
+| 学科域 | 条目 | 定理 |
+|---|---|---|
+| `ChemicalEngineering` | 3 | 47 |
+| `EnvironmentalAndGeochemistry` | 2 | 44 |
+| `PolymerAndSoftMatter` | 2 | 38 |
+| `Electrochemistry` | 3 | 37 |
+| `MaterialsAndSolidState` | 2 | 25 |
+| `SurfaceAndCatalysis` | 2 | 16 |
 
-按条目类型：core `ChemPaperLib` 模块 37 条（505 定理）、论文套件 4 条（31）、猜想 1 条（1）、comparator 挑战 1 条（1）。逐模块范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
+按条目类型：core `ChemPaperLib` 模块 47 条（629 定理）、论文套件 4 条（31）、猜想 1 条（1）、comparator 挑战 1 条（1）。逐模块范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
 
 ## 文档入口
 

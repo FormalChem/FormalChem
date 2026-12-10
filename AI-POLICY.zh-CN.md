@@ -14,8 +14,9 @@ FormalChem 面向 AI 辅助工作设计，并要求它与人类工作遵守同�
 1. **零 `sorry`。** 任何列在 [`PROOFS.md`](PROOFS.md) 或 `formalization.yaml` 中标记 `status: proved` 的条目，必须无 `sorry`、无 `admit` 地编译。源码扫描与内核审计各自独立检查这一点。
 2. **公理依赖落在声明档位内。** 对 `proved` 条目，其传递公理依赖必须落在 `axioms` 档位允许的集合内——`standard_only` 只允许 `propext`、`Classical.choice`、`Quot.sound`，`megatheorems` 另允许注册表中的活跃条目。`sorryAx`、`Lean.ofReduceBool`、`Lean.trustCompiler` 在任何档位下都被拒绝。
 3. **自有定义。** `verified_declarations` 中的每个声明必须作为 `theorem` 存在、定义于目录具名的模块，并位于条目自身的 `path` 内（陈述与证明分开时位于 `proof_path` 内）。引用上游定理不构成贡献。
-4. **显式假设。** 经验与范围内容属于作为假设传入的类型化结构，不得进入定义，也不得作为未声明前提。
-5. **语义忠实。** 陈述必须表达化学想说的事。这是内核无法检查的要求。
+4. **陈述不可被悄悄改动。** 已审陈述文件在 `scripts/statement_hashes.json` 中做哈希锁定，并由 `scripts/check_repo.py` 校验。自动化证明修复只能改证明体。改动被锁陈述是允许的，但必须在同一提交内更新锁，并作为"陈述变更"而非"证明变更"接受审查。
+5. **显式假设。** 经验与范围内容属于作为假设传入的类型化结构，不得进入定义，也不得作为未声明前提。
+6. **语义忠实。** 陈述必须表达化学想说的事。这是内核无法检查的要求。
 
 ## 语义审查是强制的，且必须独立
 

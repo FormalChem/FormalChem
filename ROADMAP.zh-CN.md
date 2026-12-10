@@ -84,53 +84,31 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 | **Milestone 2 Core** —— 纯 Mathlib 化学计量、生物化学、热力学 | 化学计量矩阵、Farkas/Gordan/Stiemke 择一、反应配平、通量锥、FBA、动力学与热力学桥、Lieb–Yngvason 熵、Legendre 稳定性、Gibbs–Duhem、反应相律 | **`proved`** |
 | **Milestone 3 Wave 1** —— 首批多域 | ComputationalChemistry（等变性、辛积分器）、AnalyticalChemistry（酸碱、Beer–Lambert、色谱）、PolymerAndSoftMatter（逐步增长、Flory–Huggins）、Biochemistry QSSA、Electrochemistry Marcus | **`proved`** |
 | **Milestone 3 Wave 2** —— 四个新顶层域 | ChemicalEngineering（反应器、输运、分离）、SpectroscopyAndPhotochemistry（选择定则、光物理）、NuclearAndRadiochemistry（衰变链、同位素与稳定性）、EnvironmentalAndGeochemistry（Pourbaix 与碳酸盐、大气与箱室模型） | **`proved`** |
-| **Milestone 3 Wave 3** —— 剩余五域 | Structure、QuantumChemistry、StatisticalMechanics、MaterialsAndSolidState、OrganicAndInorganic | 进行中 |
+| **Milestone 3 Wave 3** —— 最后五域 | 10 个模块、124 条定理，覆盖 Structure、QuantumChemistry、StatisticalMechanics、MaterialsAndSolidState、OrganicAndInorganic；实现 19/19 科学域 | **`proved`** |
 | **开放问题线** —— CRNT 全局吸引子 | `M1-B2` 已证假设集之外的区域 | 进行中 |
 
 逐模块结果与假设见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)，定理级记录见 [`PROOFS.md`](PROOFS.md)。
 
 ---
 
-## Wave 3：剩余科学域
+## Milestone 3 Wave 3：最后五个域（已完成）
 
-这五个域将完成 19/19 科学域覆盖。全部按纯 Mathlib `v4.36.0`、零 `sorry`、`standard_only` 公理与显式 `ModelAssumptions` 界定。
+该波次闭合了分类：随着 `Structure`、`QuantumChemistry`、`StatisticalMechanics`、`MaterialsAndSolidState`、`OrganicAndInorganic` 就位，**19 个科学域全部**拥有内核验证模块。共新增 10 个模块、124 条定理，全部为纯 Mathlib `v4.36.0`、零 `sorry`、`standard_only` 公理与显式假设。
 
-### `Structure` —— 分子图、立体化学、对称性（第 2 层）
+| 域 | 条目 | 模块 | 定理 |
+|---|---|---|---|
+| `Structure` | `M3-MolecularGraph` | `Structure/MolecularGraph.lean` | 11 |
+| `Structure` | `M3-Stereochemistry` | `Structure/Stereochemistry.lean` | 12 |
+| `QuantumChemistry` | `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 |
+| `QuantumChemistry` | `M3-HohenbergKohnAndHuckel` | `QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 |
+| `StatisticalMechanics` | `M3-BoltzmannGibbs` | `StatisticalMechanics/BoltzmannGibbs.lean` | 18 |
+| `StatisticalMechanics` | `M3-IdealGasAndEnsembles` | `StatisticalMechanics/IdealGasAndEnsembles.lean` | 10 |
+| `MaterialsAndSolidState` | `M3-Crystallography` | `MaterialsAndSolidState/Crystallography.lean` | 9 |
+| `MaterialsAndSolidState` | `M3-BandTheory` | `MaterialsAndSolidState/BandTheory.lean` | 16 |
+| `OrganicAndInorganic` | `M3-AromaticityAndPericyclic` | `OrganicAndInorganic/AromaticityAndPericyclic.lean` | 10 |
+| `OrganicAndInorganic` | `M3-CoordinationChemistry` | `OrganicAndInorganic/CoordinationChemistry.lean` | 14 |
 
-- **分子图与价态不变量。** 连通性的多重图与加权图模型、价态与键级度数约束、度数和恒等式，以及把不饱和度解释为圈数（键级作为边重数时）。
-- **立体化学与置换手性。** 通过 $S_4/A_4$ 奇偶性的定向四面体中心、对映体反转、顺反不变量与基于优先级的规范描述符。
-- **点群与晶体学限制。** $O(3)$ 的有限子群（Schoenflies 类）、周期格点的限制定理、对称性对分子轨道的作用，以及特征标正交关系。
-
-### `QuantumChemistry` —— 电子结构边界（第 2 层）
-
-基础 DFT 留给 `lean_dft` 与 `fqchem`（见上文政策）。FormalChem 聚焦缺口：
-
-- **Kohn–Sham 可表示性边界。** 可表示性障碍，以及对唯一延拓、基组截断与交换关联有效性范围的显式近似边界审计。
-- **界面电子结构。** 电化固液界面：功函数、零电荷电位、巨正则电子化学势、吸附物-表面耦合。这是 `QuantumChemistry` 通向 `Electrochemistry` 与 `SurfaceAndCatalysis` 的桥。
-- **Born–Oppenheimer 分离。** 对参数化电子 Hamilton 量的显式绝热建模，配合 Hellmann–Feynman 与分子维里正则性边界，把近似与恒等式区分开。
-- **Woodward–Hoffmann 轨道对称性。** 对称保持反应坐标上电环化、环加成与 σ 迁移反应的宇称守恒。
-
-### `StatisticalMechanics` —— 系综与速率理论（第 2 层）
-
-- **配分函数。** 正则与巨正则系综的存在性、严格正性与累积量恒等式，含能量方差恒等式。
-- **自由能的 Legendre–Fenchel 对偶。** $\ln Z$ 与 $\ln\Xi$ 的凸性、微正则熵/Helmholtz 自由能/巨势之间的对偶，以及热力学稳定性不等式。
-- **平衡分布。** 能量与粒子数约束下 Boltzmann、Fermi–Dirac、Bose–Einstein 占据的最大熵推导。
-- **Eyring 过渡态理论。** 以准平衡与透射系数为显式假设的 Eyring–Polanyi 速率表达式，连接 `Foundations.Units`。
-
-### `MaterialsAndSolidState` —— 晶格、能带、相稳定性、输运（第 4 层）
-
-- **Bravais 格与倒易空间。** $\mathbb{R}^d$ 中秩 $d$ 的格、对偶基 $a_i \cdot b_j = 2\pi\delta_{ij}$、Wigner–Seitz 胞与布里渊区几何；`Physlib` 的晶体模块只作经审计桥接的候选，而非重复实现。
-- **Bloch 理论。** 平移与周期 Hamilton 量的对易性、Bloch 分解、能带周期性与对称性。
-- **凸包相稳定性。** 组分单纯形上形成能的下凸包、共存连线、hull 上方能量判据，以及机器可检的公切线证书。
-- **Fick 与 Nernst–Planck 输运。** 通量守恒、Fick 定律、带零通量 Boltzmann 与 Donnan 平衡的电扩散。
-
-### `OrganicAndInorganic` —— 配位与超分子化学（第 3 层）
-
-- **配体场理论。** $O_h$、$T_d$、$D_{4h}$ 下 $d$ 轨道流形的群论分裂与晶体场稳定化能界。
-- **电子计数。** 过渡金属配合物的 18 电子规则，以及 *closo*、*nido*、*arachno* 簇的 Wade–Mingos 骨架电子对。
-- **线性自由能与主客体平衡。** 显式假设下的 Hammett 与 Brønsted 关系，以及 `Supramolecular` 子命名空间下的超分子结合等温式。
-
----
+覆盖从广度转为深度。各域仍未覆盖的部分——`Structure` 的连续点群与特征标表、`QuantumChemistry` 的 Kohn–Sham 可表示性边界、`StatisticalMechanics` 的 Fermi–Dirac 与 Bose–Einstein 占据及 Eyring 理论、`MaterialsAndSolidState` 的凸包相稳定性与输运、`OrganicAndInorganic` 的 Wade–Mingos 计数与线性自由能关系——逐域记录在 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)，连同每条结论所依赖的假设。
 
 ## 开放问题线
 
@@ -143,6 +121,27 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 其他域的候选开放问题见 [`Conjectures/README.zh-CN.md`](Conjectures/README.zh-CN.md)，并明确说明：清单条目是构想，不是关于文献的已验证判断。
 
 ---
+
+## 长期覆盖目标
+
+分类层面的覆盖已完成，剩下的工作是深度。三档是长期目标，属于规划数字，不是对现状的陈述——内容仍以目录为唯一来源。
+
+| 档 | 目标 |
+|---|---|
+| **第一档 —— 经典教材主干** | 600–800 个模块，8,000–12,000 条内核验证公开定理 |
+| **第二档 —— 研究级可形式化化学** | 1,500–2,500 个模块，20,000–40,000 条内核验证公开定理 |
+| **第三档 —— 真正未决问题** | `Conjectures/` 中 50–150 条经审查的开放猜想 |
+
+### 存储分层
+
+在该规模下目录必须保持可用，因此按内容性质分层：
+
+- **`formalization.yaml`** 只保存 `proved` 或 `statement_audited` 的 Lean 条目，仍是仓库的机器校验核心。
+- **`catalog/domains/<Domain>.yaml`** 保存未认领的地基目标，每域一个文件；它们是"可以建什么"的登记，不是带证明的条目。
+- **`ComparatorChallenges/`** 保存以最小形式陈述的经典硬定理，供外部独立重新证明。
+- **`Conjectures/`** 保存真正开放的问题，仅在通过一手文献核查后准入。
+
+这四者的区分由审查维护，而不是由 `check_repo.py` 强制：只有第一类进入被强制的目录。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
 ## 交叉子命名空间
 
@@ -190,6 +189,6 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 1. 先确定你走哪条路：**地基**（已知但尚未在本仓形式化的定理，或待建的核心模块）还是**问题**（经一手文献核验的真正开放问题）。两者对应不同的目录类型与完成标准，见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条路径表。
 2. 阅读 [`CONTRIBUTING.md`](CONTRIBUTING.zh-CN.md)、[`AI-POLICY.md`](AI-POLICY.zh-CN.md) 与 [`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md)。
-3. 在 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md) 中确认所属域，以及它是已有内容还是 Wave 3 目标。
+3. 在 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md) 中确认所属域，以及它已覆盖什么、哪些缺口被列为开放。
 4. 对开放问题，先查 [`Conjectures/README.zh-CN.md`](Conjectures/README.zh-CN.md)；可能已有经审查的陈述覆盖它。
 5. 对核心模块，先开提案，写明目标域与 `ModelAssumptions` 边界，再开始证明。先议定陈述，比事后返工一个证明便宜。

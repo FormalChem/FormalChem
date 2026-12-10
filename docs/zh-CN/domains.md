@@ -6,6 +6,13 @@
 21 个登记域——19 个科学域加 `Megatheorems` 与 `Meta`——界定了化学在仓库中的位置。本页记录每个域已验证了什么、结论所依赖的假设、以及仍然开放的部分。计数与定理名以 [`formalization.yaml`](../../formalization.yaml) 和 [`PROOFS.md`](../../PROOFS.md) 为准；下面的逐条目叙述是阅读辅助，不是第二个事实来源。
 
 状态与公理配置的定义见 [`architecture.md`](architecture.md)，产出它们的审计见 [`verification.md`](verification.md)。
+## 状态总览
+
+- **19 个科学域现已全部有内核验证模块**，另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。目录现有 **53 个条目、662 条定理**；21 个登记命名空间中 20 个有内容，`Megatheorems` 未登记任何公理。
+- **按层：** 系统底座 6 条目 / 53 定理；核心物理与理论化学 21 / 225；化学分支与计算 12 / 177；材料、界面与应用化学 14 / 207。
+- **`Megatheorems`** 是已审计上游公理的注册表，当前为空，因此每个登记定理都使用 `standard_only` 配置：`propext`、`Classical.choice`、`Quot.sound`。由上游模块编译而来的 vendored 代码逐条目注明。
+- **下一条覆盖线**不是新域，而是深度：未认领的地基模块、以 comparator 挑战形式陈述的经典硬定理，以及真正开放的猜想，三者分别追踪。见 [`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md) 的两条参与路径。
+
 ## 域分层
 
 21 个登记命名空间不变；为便于导航，文档按四层呈现。`Dynamics` 归入系统底座而非某个化学分支，因为它提供的是被多个域复用的轨迹词汇。
@@ -64,17 +71,29 @@
 
 ## 核心物理与理论化学
 
-### `Structure` —— 0 个条目（Wave 3）
+### `Structure` —— 2 个条目，23 条定理
 
+| 条目 | 模块 | 定理 | 内容 |
+|---|---|---|---|
+| `M3-MolecularGraph` | `Structure/MolecularGraph.lean` | 11 | 有限 $\sigma$ 骨架图与键级余量、四价碳骨架上的氢计数、交替烃的宇称类 |
+| `M3-Stereochemistry` | `Structure/Stereochemistry.lean` | 12 | 由四个配体位置的有向体积判定手性、置换奇偶的作用，以及有限点群在四个位点上的轨道 |
 
-*计划目标。* 带价态与键级约束的分子图、度数和与圈数不变量；经 $S_4/A_4$ 置换奇偶性的立体化学与顺反不变量；有限点群与晶体学限制定理，以及特征标正交关系。
+*假设。* 分子图是每对成键顶点一条边的有限简单图，键级余量每多一个 $\pi$ 键计一单位；氢计数针对单键四价碳骨架，每个顶点度数不超过四。立体化学把四个配体位置固定在笛卡尔坐标中，用有向体积的符号判定手性，允许空间变换行列式为 $-1$ 而不要求正交。有限点群作用于四个位点且须保持配体标签；不假设任何分子点群分类。
+
+*开放。* 连续点群、特征标表与晶体学限制定理未在此形式化，`ChemicalTopology` 的不变量（分子结、索烃、轮烷）亦然。
 
 ---
 
-### `QuantumChemistry` —— 0 个条目（Wave 3）
+### `QuantumChemistry` —— 2 个条目，24 条定理
 
+| 条目 | 模块 | 定理 | 内容 |
+|---|---|---|---|
+| `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 | Rayleigh–Ritz 变分原理、激发态的割线界，以及仿射参数族的 Hellmann–Feynman 定理 |
+| `M3-HohenbergKohnAndHuckel` | `QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | 有限格点上的离散 Hohenberg–Kohn 定理，以及环状与开链的 Hückel 谱 |
 
-*计划目标。* Kohn–Sham 可表示性边界与近似边界审计；连接功函数、零电荷电位与吸附物耦合的界面电子结构；带参数导数的 Born–Oppenheimer 分离与维里正则性；Woodward–Hoffmann 轨道对称性守恒。基础 DFT 有意留给姊妹项目而非重复实现，见 [`ROADMAP.md`](../../ROADMAP.zh-CN.md) 的上游政策。
+*假设。* 态属于非空有限维复欧氏空间，Hamilton 量为 Hermitian 矩阵；Rayleigh 商使用非零试探态，激发态界要求与每个基态能量向量正交（含全部简并态）。扰动族对实参数仿射，所选本征态路径可微且归一。Hohenberg–Kohn 结果是离散、有限格点版本，振幅为实数且平方范数为 1。
+
+*开放。* Kohn–Sham 可表示性边界、近似边界审计、界面电子结构与 Born–Oppenheimer 分离未在此形式化；基础 DFT 按 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md) 的上游政策留给姊妹项目。
 
 ### `Thermodynamics` —— 6 个条目，66 条定理
 
@@ -92,10 +111,16 @@
 
 *开放。* 由 Schwarz 对称性推出的 Maxwell 关系与 Jacobian 热力学恒等式；微观可逆性下的 Onsager 倒易关系；Carathéodory 绝热不可达性；多系统热平衡。
 
-### `StatisticalMechanics` —— 0 个条目（Wave 3）
+### `StatisticalMechanics` —— 2 个条目，28 条定理
 
+| 条目 | 模块 | 定理 | 内容 |
+|---|---|---|---|
+| `M3-BoltzmannGibbs` | `StatisticalMechanics/BoltzmannGibbs.lean` | 18 | 有限正则系综、Boltzmann 概率、Gibbs 不等式与涨落-耗散恒等式 |
+| `M3-IdealGasAndEnsembles` | `StatisticalMechanics/IdealGasAndEnsembles.lean` | 10 | Sackur–Tetrode 熵、Gibbs 佯谬、绝热路径与 Carnot 界，以及有限巨正则系综 |
 
-*计划目标。* 正则与巨正则配分函数及累积量恒等式；微正则熵、Helmholtz 自由能与巨势之间的 Legendre–Fenchel 对偶；能量与粒子数约束下 Boltzmann、Fermi–Dirac、Bose–Einstein 分布的最大熵推导；带显式透射系数的 Eyring 过渡态理论。
+*假设。* 正则系综有有限多个微观态且至少一个；能量为固定实数并允许简并。温度为正，单位取 $k_B = 1$、$\beta = 1/T$。Gibbs 不等式比较一个概率分布（可在某些态上为零）与一个严格正分布。气体为经典、单原子、非相对论且无相互作用；绝热路径为准静态，热容比大于一且恒定。
+
+*开放。* Fermi–Dirac 与 Bose–Einstein 占据的最大熵推导，以及带显式透射系数的 Eyring 过渡态理论未在此形式化。
 
 ### `Kinetics` —— 7 个条目，33 条定理
 
@@ -130,10 +155,16 @@
 
 ## 化学分支与计算
 
-### `OrganicAndInorganic` —— 0 个条目（Wave 3）
+### `OrganicAndInorganic` —— 2 个条目，24 条定理
 
+| 条目 | 模块 | 定理 | 内容 |
+|---|---|---|---|
+| `M3-AromaticityAndPericyclic` | `OrganicAndInorganic/AromaticityAndPericyclic.lean` | 10 | 轮烯的 Hückel $4n+2$ 芳香性规则与 Woodward–Hoffmann 电环化选择定则 |
+| `M3-CoordinationChemistry` | `OrganicAndInorganic/CoordinationChemistry.lean` | 14 | 八面体与四面体晶体场分裂、高自旋填充、自旋交叉与 18 电子规则 |
 
-*计划目标。* $O_h$、$T_d$、$D_{4h}$ 下的配体场分裂与晶体场稳定化能界；18 电子计数与 *closo*、*nido*、*arachno* 簇的 Wade–Mingos 骨架电子对；Hammett 与 Brønsted 线性自由能关系，以及 `Supramolecular` 子命名空间下的超分子主客体等温式。
+*假设。* 轮烯环平面且刚性，电子独立，最近邻耦合均匀，无 Jahn–Teller 畸变；闭式 Hückel 谱是模型数据，采用化学惯例 $\beta < 0$，每个空间轨道容纳两个电子，简并本身不选定某个多电子组态。电环化分析假设端基 $p_z$ 轴平行、同旋 $C_2$ 轴位于分子平面内、异旋镜面与之垂直；热反应选择用 HOMO，光化学过程为单激发。晶体场：理想场把五个 $d$ 轨道劈裂为三重态与二重态，八面体与四面体分裂参量相互独立，壳层至多容纳十个电子。
+
+*开放。* 簇合物的 Wade–Mingos 骨架电子计数、线性自由能关系与超分子主客体等温式未在此形式化。
 
 ### `AnalyticalChemistry` —— 3 个条目，48 条定理
 
@@ -214,10 +245,16 @@
 
 *开放。* 由电化学势相等推导 Nernst 平衡电位；Tafel 渐近与交换电流扩展；标度关系下的多中间体过电位界。
 
-### `MaterialsAndSolidState` —— 0 个条目（Wave 3）
+### `MaterialsAndSolidState` —— 2 个条目，25 条定理
 
+| 条目 | 模块 | 定理 | 内容 |
+|---|---|---|---|
+| `M3-Crystallography` | `MaterialsAndSolidState/Crystallography.lean` | 9 | 倒易格的双正交性、Laue 条件与 Bragg 衍射几何 |
+| `M3-BandTheory` | `MaterialsAndSolidState/BandTheory.lean` | 16 | 一维紧束缚色散、群速度、有效质量与 SSH Peierls 能隙 |
 
-*计划目标。* Bravais 格与倒易基、Wigner–Seitz 与布里渊区几何；Bloch 分解与能带周期性；带公切线证书的凸包相稳定性；零通量平衡下的 Fick 与 Nernst–Planck 输运。
+*假设。* 面间距使用 $\mathbb{R}^3$ 上的欧氏范数。链上每个格点一个轨道，最近邻跃迁为实数，无相互作用与自旋-轨道耦合；单原子链的晶格常数与跃迁均非零，群速度与有效质量在曲率非零处分别取 $E'/\hbar$ 与 $\hbar^2/E''$。SSH 链每原胞两个格点，跃迁交替取实数，二聚化独立于晶格能量学给定。
+
+*开放。* 带公切线证书的凸包相稳定性，以及 Fick 与 Nernst–Planck 输运未在此形式化。
 
 ---
 

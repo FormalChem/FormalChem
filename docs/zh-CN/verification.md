@@ -38,12 +38,20 @@ python3 -B scripts/check_repo.py
 
 **6. 索引同步。** `STATEMENTS.md` 与 `PROOFS.md` 按表格解析：各自必须恰好包含一张固定表头的表；每行 ID 必须存在于目录且只出现一次；域、路径、状态、公理配置必须与目录一致；`PROOFS.md` 的定理集合必须与 `verified_declarations` 完全一致——同名、不重复、不遗漏。
 
-**7. 内核审计。** 对每个 `proved` 与 `statement_audited` 条目，按声明组调用 `scripts/verify_axioms.sh`，分两种模式：
+**7. 陈述哈希锁。** `scripts/statement_hashes.json` 记录每个已审陈述文件的 SHA-256——四个论文套件的 `Statement.lean`、猜想与 comparator 挑战各一。`scripts/check_repo.py` 重新计算摘要并在不一致时报错。锁的作用是让自动化证明修复只能改证明体，不能悄悄改动假设或结论：改动被锁陈述是可能的，但那是一次需要审查的改动，并且必须在同一提交内更新锁文件。
+
+**8. 内核审计。** 对每个 `proved` 与 `statement_audited` 条目，按声明组调用 `scripts/verify_axioms.sh`，分两种模式：
 
 - **证明模式**（`--profile standard_only` 或 `--profile megatheorems`），用于 `proved` 条目：先构建模块，然后在 Lean 环境中确认每个名称是真正的 `theorem`、定义模块与目录一致，且传递公理集中不含 `sorryAx`、`Lean.ofReduceBool`、`Lean.trustCompiler`，也不含该档位允许集合之外的公理。
 - **陈述模式**（`--check-statement`），用于 `statement_audited` 条目：只检查存在性与定义模块归属，不查询定理类型与公理，因为陈述文件不一定包含证明。
 
 只有证明模式使用档位，且把它当作允许的超集：`standard_only` 条目可以只用其中两条公理，放宽档位也不会导致失败。陈述模式完全不看公理。审计按条目进行，覆盖目录具名的声明。
+
+## 故障注入自测
+
+`python3 -B scripts/self_test_ci.py` 会在临时副本上针对故意有缺陷的输入逐项运行检查——被篡改的陈述、假证明、未授权公理——并断言每一项都以预期诊断被拒绝。没有这样的自测，"检查器能拦住 X"只是对代码的假设，而不是已演示的性质。
+
+自测需要可用的构建环境，且只写入临时目录；它不校验仓库自身的内容。
 
 ## 检查确立的结论
 
@@ -71,6 +79,7 @@ python3 -B scripts/check_repo.py
 | `[sorry]`、`[axiom]`、`[import all]`、`[csimp]`、`[extern]` | 源码策略违规，带文件名与行号 |
 | `[sync] PROOFS.md: theorem set mismatch` | 索引列出的定理与目录不同；按 `verified_declarations` 重新生成该行 |
 | `[sync] expected one table with the ... header` | 出现了第二张表，或表头不再匹配。两个文件除单表外应保持无竖线 |
+| `[statement-hash] <file>: expected ..., actual ...` | 被锁定的陈述被改动；还原它，或在同一受审提交内更新 `scripts/statement_hashes.json` |
 | `verify_axioms.sh` 中的 `lake build` 失败 | 模块无法编译，或未被任何已构建目标导入 |
 
 检查失败即报错，因此"目录改一半、索引改一半"会以错误形式暴露，而不会静默通过。这是刻意设计：先改事实来源，再改视图。

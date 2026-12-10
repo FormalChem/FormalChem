@@ -13,7 +13,7 @@
 
 **已验证定理意味着化学是对的？** 它意味着证明契合陈述。陈述是否契合化学是另一个问题，由语义审查回答——见 [`verification.md`](verification.md)。这正是假设必须成为公开接口一部分的原因：一个以理想溶液行为为条件的定理，不是对真实溶液的断言。
 
-**我在意的方向为什么还是空的？** Structure、QuantumChemistry、StatisticalMechanics、MaterialsAndSolidState、OrganicAndInorganic 五域属于当前 Wave 3，见 [`domains.md`](domains.md)。没有任何隐藏：空域就是空域。
+**我在意的方向为什么还是空的？** 在域这一层已经不再为空：19 个科学域都有内核验证模块。剩下的是深度，每个域在 [`domains.md`](domains.md) 中写明它尚未覆盖什么。没有任何隐藏——缺口就是缺口，不是隐藏引理。
 
 ## 严谨性
 

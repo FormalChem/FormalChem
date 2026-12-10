@@ -98,6 +98,7 @@ The last item matters most. A suite that quietly covers three of its five theore
 - [ ] `PROOFS.md` or `STATEMENTS.md` updated by regenerating the row from the catalog, not by hand-editing the theorem list.
 - [ ] `ModelAssumptions` explicit, and documented in the module docstring.
 - [ ] New statements received independent semantic review; the record is registered.
+- [ ] If a hash-locked statement changed, `scripts/statement_hashes.json` is updated in the same commit and the change is described as a statement change.
 - [ ] No private paths, credentials, internal references or personal data anywhere in the tree.
 - [ ] No external Lean library introduced without passing the upstream evaluation and independent reproduction policy in [`ROADMAP.md`](ROADMAP.md).
 

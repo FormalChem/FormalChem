@@ -84,53 +84,31 @@ FormalChem is not a formula card collection, a numerical engine, or a wrapper ar
 | **Milestone 2 Core** — pure-Mathlib stoichiometry, biochemistry, thermodynamics | Stoichiometric matrices, Farkas/Gordan/Stiemke alternatives, reaction balancing, flux cones, FBA, kinetics and thermodynamics bridges, Lieb–Yngvason entropy, Legendre stability, Gibbs–Duhem, reacting phase rule | **proved** |
 | **Milestone 3 Wave 1** — first multi-domain batch | ComputationalChemistry (equivariance, symplectic integrators), AnalyticalChemistry (acid–base, Beer–Lambert, chromatography), PolymerAndSoftMatter (step-growth, Flory–Huggins), Biochemistry QSSA, Electrochemistry Marcus | **proved** |
 | **Milestone 3 Wave 2** — four new top-level domains | ChemicalEngineering (reactors, transport, separations), SpectroscopyAndPhotochemistry (selection rules, photophysics), NuclearAndRadiochemistry (decay chains, isotopes and stability), EnvironmentalAndGeochemistry (Pourbaix and carbonate, atmospheric and box models) | **proved** |
-| **Milestone 3 Wave 3** — remaining five domains | Structure, QuantumChemistry, StatisticalMechanics, MaterialsAndSolidState, OrganicAndInorganic | in progress |
+| **Milestone 3 Wave 3** — last five domains | 10 modules, 124 theorems across Structure, QuantumChemistry, StatisticalMechanics, MaterialsAndSolidState, OrganicAndInorganic; completes 19/19 scientific domains | **`proved`** |
 | **Open-problem line** — CRNT global attractor | A regime of the global attractor problem outside the hypothesis sets verified in `M1-B2` | in progress |
 
 Detailed module-level results and assumptions are in [`docs/domains.md`](docs/domains.md); theorem-level records are in [`PROOFS.md`](PROOFS.md).
 
 ---
 
-## Wave 3: remaining scientific domains
+## Milestone 3 Wave 3: the last five domains (completed)
 
-These five domains complete 19/19 scientific coverage. All are scoped for pure Mathlib `v4.36.0`, zero `sorry`, `standard_only` axioms and explicit `ModelAssumptions`.
+This wave closed the taxonomy: with `Structure`, `QuantumChemistry`, `StatisticalMechanics`, `MaterialsAndSolidState` and `OrganicAndInorganic` in place, **all 19 scientific domains** carry kernel-verified modules. It added 10 modules and 124 theorems, all pure Mathlib `v4.36.0`, zero `sorry`, `standard_only` axioms and explicit assumptions.
 
-### `Structure` — molecular graphs, stereochemistry, symmetry *(layer 2)*
+| Domain | Entry | Module | Theorems |
+|---|---|---|---|
+| `Structure` | `M3-MolecularGraph` | `Structure/MolecularGraph.lean` | 11 |
+| `Structure` | `M3-Stereochemistry` | `Structure/Stereochemistry.lean` | 12 |
+| `QuantumChemistry` | `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 |
+| `QuantumChemistry` | `M3-HohenbergKohnAndHuckel` | `QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 |
+| `StatisticalMechanics` | `M3-BoltzmannGibbs` | `StatisticalMechanics/BoltzmannGibbs.lean` | 18 |
+| `StatisticalMechanics` | `M3-IdealGasAndEnsembles` | `StatisticalMechanics/IdealGasAndEnsembles.lean` | 10 |
+| `MaterialsAndSolidState` | `M3-Crystallography` | `MaterialsAndSolidState/Crystallography.lean` | 9 |
+| `MaterialsAndSolidState` | `M3-BandTheory` | `MaterialsAndSolidState/BandTheory.lean` | 16 |
+| `OrganicAndInorganic` | `M3-AromaticityAndPericyclic` | `OrganicAndInorganic/AromaticityAndPericyclic.lean` | 10 |
+| `OrganicAndInorganic` | `M3-CoordinationChemistry` | `OrganicAndInorganic/CoordinationChemistry.lean` | 14 |
 
-- **Molecular graphs and valence invariants.** Multigraph and weighted-graph models of connectivity, valence and bond-order degree constraints, degree-sum identities, and the cyclomatic number as the degree of unsaturation when bond orders are edge multiplicities.
-- **Stereochemistry and permutation chirality.** Oriented tetrahedral centres via $S_4/A_4$ parity, enantiomeric inversion, cis/trans invariants, and canonical priority-based descriptors.
-- **Point groups and the crystallographic restriction.** Finite subgroups of $O(3)$ in Schoenflies classes, the restriction theorem for periodic lattices, symmetry action on molecular orbitals, and character orthogonality.
-
-### `QuantumChemistry` — electronic structure boundaries *(layer 2)*
-
-Basic DFT is left to `lean_dft` and `fqchem` (see the policy above). FormalChem targets the gaps:
-
-- **Kohn–Sham representability boundaries.** Obstructions to representability and explicit approximation-boundary auditing of unique continuation, basis truncation and exchange–correlation validity regimes.
-- **Interfacial electronic structure.** Electrified solid–liquid interfaces: work function, potential of zero charge, grand-canonical electron chemical potential, adsorbate–surface coupling. This is the bridge from `QuantumChemistry` to `Electrochemistry` and `SurfaceAndCatalysis`.
-- **Born–Oppenheimer separation.** Explicit adiabatic modelling of a parametric electronic Hamiltonian, with Hellmann–Feynman and molecular virial regularity boundaries defining potential energy surfaces without conflating approximation and identity.
-- **Woodward–Hoffmann orbital symmetry.** Parity conservation along symmetry-preserving reaction coordinates for electrocyclic, cycloaddition and sigmatropic reactions.
-
-### `StatisticalMechanics` — ensembles and rate theory *(layer 2)*
-
-- **Partition functions.** Existence, strict positivity and cumulant identities for canonical and grand-canonical ensembles, including the energy-variance identity.
-- **Legendre–Fenchel duality of free energies.** Convexity of $\ln Z$ and $\ln\Xi$, duality between microcanonical entropy, Helmholtz free energy and grand potential, and thermodynamic stability inequalities.
-- **Equilibrium distributions.** Maximum-entropy derivation of Boltzmann, Fermi–Dirac and Bose–Einstein occupations under energy and particle-number constraints.
-- **Eyring transition-state theory.** The Eyring–Polanyi rate expression with quasi-equilibrium and transmission coefficient as explicit assumptions, linking `Foundations.Units`.
-
-### `MaterialsAndSolidState` — lattices, bands, phase stability, transport *(layer 4)*
-
-- **Bravais lattices and reciprocal space.** Rank-$d$ lattices, dual bases $a_i \cdot b_j = 2\pi\delta_{ij}$, Wigner–Seitz cells and Brillouin-zone geometry, with `Physlib`'s crystal modules tracked for audited bridging rather than duplicated.
-- **Bloch theory.** Commutation of translations with periodic Hamiltonians, Bloch decomposition, band periodicity and symmetry.
-- **Convex-hull phase stability.** Lower convex envelope of formation energy over composition simplices, coexistence tie-lines, energy-above-hull criteria and machine-checkable common-tangent certificates.
-- **Fickian and Nernst–Planck transport.** Flux conservation, Fick's laws, electrodiffusion with zero-flux Boltzmann and Donnan equilibria.
-
-### `OrganicAndInorganic` — coordination and supramolecular chemistry *(layer 3)*
-
-- **Ligand-field theory.** Group-theoretic splitting of $d$-manifolds under $O_h$, $T_d$ and $D_{4h}$, with crystal-field stabilization bounds.
-- **Electron counting.** The 18-electron rule for transition-metal complexes and Wade–Mingos skeletal electron pairs for *closo*, *nido* and *arachno* clusters.
-- **Linear free-energy relations and host–guest equilibria.** Hammett and Brønsted correlations under explicit assumptions, and supramolecular binding isotherms in the `Supramolecular` sub-namespace.
-
----
+Coverage is now a matter of depth rather than breadth. What each domain still leaves out—continuous point groups and character tables in `Structure`, Kohn–Sham representability boundaries in `QuantumChemistry`, Fermi–Dirac and Bose–Einstein occupations and Eyring theory in `StatisticalMechanics`, convex-hull phase stability and transport in `MaterialsAndSolidState`, Wade–Mingos counting and linear free-energy relations in `OrganicAndInorganic`—is recorded per domain in [`docs/domains.md`](docs/domains.md), together with the assumptions each result rests on.
 
 ## Open-problem line
 
@@ -141,6 +119,27 @@ The current line works on a regime outside those hypothesis sets, with the same 
 Candidate open problems across other domains are catalogued in [`Conjectures/README.md`](Conjectures/README.md), with the explicit caveat that a backlog item is an idea, not a verified claim about the literature.
 
 ---
+
+## Long-term coverage targets
+
+Taxonomy coverage is complete, so the remaining work is depth. Three tiers are the standing target. They are planning figures, not claims about current content—the catalog remains the only source of what exists.
+
+| Tier | Target |
+|---|---|
+| **1 — classical textbook core** | 600–800 modules, 8,000–12,000 kernel-verified public theorems |
+| **2 — research-grade formalizable chemistry** | 1,500–2,500 modules, 20,000–40,000 kernel-verified public theorems |
+| **3 — genuinely open problems** | 50–150 audited open conjectures in `Conjectures/` |
+
+### Storage layering
+
+At that scale the catalog has to stay usable, so it is split by kind of content:
+
+- **`formalization.yaml`** holds only Lean entries that are `proved` or `statement_audited`. It stays the machine-checked core of the repository.
+- **`catalog/domains/<Domain>.yaml`** holds unclaimed foundation targets, one file per domain. These are statements of what could be built, not entries with proofs.
+- **`ComparatorChallenges/`** holds classical hard theorems stated in minimal form, so an outsider can re-prove them independently.
+- **`Conjectures/`** holds genuinely open problems, admitted only after a primary-literature check.
+
+The distinction is enforced socially and by review, not by `check_repo.py`: only the first of the four appears in the enforced catalog. See the two participation paths in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 
 ## Cross-cutting sub-namespaces
 
@@ -188,6 +187,6 @@ Beyond the library itself, two directions are planned. Neither is a promise abou
 
 1. Decide which path you are on: **foundation** (a known theorem not yet formalized here, or a core module still to be built) or **problem** (a genuinely open question verified against primary literature). The two carry different catalog kinds and different completion criteria; see the two-path table in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 2. Read [`CONTRIBUTING.md`](CONTRIBUTING.md), [`AI-POLICY.md`](AI-POLICY.md) and [`docs/architecture.md`](docs/architecture.md).
-3. Identify the domain in [`docs/domains.md`](docs/domains.md)—including whether it is already populated or a Wave 3 target.
+3. Identify the domain in [`docs/domains.md`](docs/domains.md)—including what it already covers and which gaps are listed as open.
 4. For an open problem, check [`Conjectures/README.md`](Conjectures/README.md) before drafting; an existing audited statement may already cover it.
 5. For a core module, open a proposal naming the target domain and stating the `ModelAssumptions` boundary before any proof work begins. A statement agreed first is cheaper than a proof that has to be re-targeted.
