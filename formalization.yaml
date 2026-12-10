@@ -1537,3 +1537,19 @@ entries:
         declarations:
           - ComparatorChallenges.GaleNikaidoInjectivity.InjectivityCriterion
           - ComparatorChallenges.GaleNikaidoInjectivity.injectivityCriterion_witness
+
+  - id: CONJ-SquareLatticeSAW
+    title: "Nienhuis strong asymptotic scaling conjecture for 2D square-lattice self-avoiding walks"
+    domain: PolymerAndSoftMatter
+    kind: conjecture
+    path: Conjectures/SquareLatticeSAW.lean
+    status: statement_audited
+    axioms: pending_proof
+    semantic_audit_record: "Independent cross-model semantic review and 2026 primary-literature audit confirmed open status (distinct from proved honeycomb connective constant), faithful real-exponent Nienhuis strong asymptotic encoding, and standard_only small-length witness counts c_0 = 1, c_1 = 4, c_2 = 12."
+    audited_declarations:
+      - module: Conjectures.SquareLatticeSAW
+        declarations:
+          - Conjectures.SquareLatticeSAW.NienhuisSquareLatticeScaling
+          - Conjectures.SquareLatticeSAW.sawCount_zero
+          - Conjectures.SquareLatticeSAW.sawCount_one
+          - Conjectures.SquareLatticeSAW.sawCount_two

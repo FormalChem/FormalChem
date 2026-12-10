@@ -8,6 +8,7 @@
   "ComparatorChallenges/OneDIsingCorrelation.lean": "c282a2b50ee83424f53d78579f55893cacfeca00277bc859e687620a9011e2b9",
   "ComparatorChallenges/OnsagerReciprocity.lean": "1ffa926f94fe876bc6312e5b606be863e14051dbefed888a9a710f14df2b72bf",
   "Conjectures/ComplexBalancedGAC.lean": "0d9b6855256b6dc8a4036ba4581c328bc8734648015908053c518130b163ac00",
+  "Conjectures/SquareLatticeSAW.lean": "ee7011131e70d0e16faf4b43c1895902cbdc74f46df8f865fcd7512f5d75740f",
   "Papers/ComplexBalancedGAC/Statement.lean": "b54276abb1476adab0b0d4fdebf69871e6f49dd090840e394533de29fba277ea",
   "Papers/DeficiencyTheory/Statement.lean": "f9f95b9848c3031e268c1b039a6fa6593c1f1dd892c91bd9ac8f5d348a3b084d",
   "Papers/ElectrocatalysisHER_OER/Statement.lean": "a4aa81a60772d593663751abc7acd3c48077674e4a91862e039e111c207887f0",
