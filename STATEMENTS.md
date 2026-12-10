@@ -2,7 +2,7 @@
 
 This file tracks formal statement targets in `FormalChem` for papers (`Papers/`), open conjectures (`Conjectures/`), and self-contained verification interfaces (`ComparatorChallenges/`). It is synchronized automatically with [`formalization.yaml`](formalization.yaml) by `scripts/check_repo.py`.
 
-> **Current Totals:** 8 proved entries (6 paper suites, 1 conjecture and 1 comparator).
+> **Current Totals:** 16 tracked entries (9 proved: 6 paper suites, 2 conjectures and 1 comparator; 7 statement-audited comparator challenges).
 
 Lifecycle statuses:
 - `planned` — scoped target not yet drafted in Lean 4.
@@ -21,3 +21,10 @@ Lifecycle statuses:
 | `M4-A4` | `Electrochemistry` | Universal scaling wall for four-electron OER/ORR with exact breaking criterion | `proved` | `Papers/ElectrocatalysisScalingWall` |
 | `M4-A5` | `Kinetics` | Generalized Horn-Jackson dissipation and uniqueness for non-ideal complex-balanced networks | `proved` | `Papers/NonIdealCRNT` |
 | `Conjecture-Mohar-MedianEigenvalues` | `Structure` | Mohar median eigenvalue conjecture (all d >= 2), connected average-degree disproof, non-projective-plane gaps, and quartic structural bounds | `proved` | `Conjectures/Mohar` |
+| `CMP-CoulsonRushbrooke` | `Structure` | Coulson-Rushbrooke alternant hydrocarbon pairing theorem | `statement_audited` | `ComparatorChallenges/CoulsonRushbrooke.lean` |
+| `CMP-OnsagerReciprocity` | `Thermodynamics` | Onsager reciprocal relations for detailed-balanced mass-action networks | `statement_audited` | `ComparatorChallenges/OnsagerReciprocity.lean` |
+| `CMP-BrillouinStationarity` | `QuantumChemistry` | Orthogonal-basis Brillouin / Fock projector stationarity theorem | `statement_audited` | `ComparatorChallenges/BrillouinStationarity.lean` |
+| `CMP-OneDIsingCorrelation` | `StatisticalMechanics` | Exact two-point correlation decay of the finite open-boundary 1D Ising chain | `statement_audited` | `ComparatorChallenges/OneDIsingCorrelation.lean` |
+| `CMP-FloryHugginsSpinodal` | `PolymerAndSoftMatter` | Multi-component Flory-Huggins spinodal stability criterion | `statement_audited` | `ComparatorChallenges/FloryHugginsSpinodal.lean` |
+| `CMP-NernstPlanckEquilibrium` | `Electrochemistry` | One-dimensional single-species zero-flux Nernst-Planck equilibrium | `statement_audited` | `ComparatorChallenges/NernstPlanckEquilibrium.lean` |
+| `CMP-GaleNikaidoInjectivity` | `Kinetics` | Gale-Nikaido P-matrix global injectivity for mass-action reaction networks | `statement_audited` | `ComparatorChallenges/GaleNikaidoInjectivity.lean` |

@@ -1439,3 +1439,101 @@ entries:
           - MoharGeneral.mohar_d7_triangle_free_lower_gap
           - MoharGeneral.mohar_d11_upper_gap
           - MoharGeneral.mohar_d11_triangle_free_lower_gap
+
+  - id: CMP-CoulsonRushbrooke
+    title: "Coulson-Rushbrooke alternant hydrocarbon pairing theorem"
+    domain: Structure
+    kind: comparator
+    path: ComparatorChallenges/CoulsonRushbrooke.lean
+    status: statement_audited
+    axioms: pending_proof
+    semantic_audit_record: "Independent cross-model semantic review verified bipartite characteristic-polynomial reflection P(-lambda) = (-1)^(p+q) P(lambda), eigenvalue pairing, explicit ModelAssumptions, and non-vacuous ethylene witness (standard_only)."
+    audited_declarations:
+      - module: ComparatorChallenges.CoulsonRushbrooke
+        declarations:
+          - ComparatorChallenges.CoulsonRushbrooke.AlternantPairing
+          - ComparatorChallenges.CoulsonRushbrooke.alternantPairing_witness
+
+  - id: CMP-OnsagerReciprocity
+    title: "Onsager reciprocal relations for detailed-balanced mass-action networks"
+    domain: Thermodynamics
+    kind: comparator
+    path: ComparatorChallenges/OnsagerReciprocity.lean
+    status: statement_audited
+    axioms: pending_proof
+    semantic_audit_record: "Independent cross-model semantic review verified linear-response symmetry L = -J * diag(c), strict rate positivity in ModelAssumptions, and non-vacuous unit-rate A <-> B witness (standard_only)."
+    audited_declarations:
+      - module: ComparatorChallenges.OnsagerReciprocity
+        declarations:
+          - ComparatorChallenges.OnsagerReciprocity.Reciprocity
+          - ComparatorChallenges.OnsagerReciprocity.reciprocity_witness
+
+  - id: CMP-BrillouinStationarity
+    title: "Orthogonal-basis Brillouin / Fock projector stationarity theorem"
+    domain: QuantumChemistry
+    kind: comparator
+    path: ComparatorChallenges/BrillouinStationarity.lean
+    status: statement_audited
+    axioms: pending_proof
+    semantic_audit_record: "Independent cross-model semantic review verified finite-dimensional real orthogonal-basis Fock projector stationarity, explicit ModelAssumptions, and non-degenerate diagonal witness (standard_only)."
+    audited_declarations:
+      - module: ComparatorChallenges.BrillouinStationarity
+        declarations:
+          - ComparatorChallenges.BrillouinStationarity.FockProjectorStationarity
+          - ComparatorChallenges.BrillouinStationarity.fockProjectorStationarity_witness
+
+  - id: CMP-OneDIsingCorrelation
+    title: "Exact two-point correlation decay of the finite open-boundary 1D Ising chain"
+    domain: StatisticalMechanics
+    kind: comparator
+    path: ComparatorChallenges/OneDIsingCorrelation.lean
+    status: statement_audited
+    axioms: pending_proof
+    semantic_audit_record: "Independent cross-model semantic review verified open-boundary two-point correlation tanh(beta * J)^|i-j| for arbitrary interior site pairs, explicit ModelAssumptions, and positive-partition-function witness (standard_only)."
+    audited_declarations:
+      - module: ComparatorChallenges.OneDIsingCorrelation
+        declarations:
+          - ComparatorChallenges.OneDIsingCorrelation.CorrelationDecay
+          - ComparatorChallenges.OneDIsingCorrelation.correlationDecay_witness
+
+  - id: CMP-FloryHugginsSpinodal
+    title: "Multi-component Flory-Huggins spinodal stability criterion"
+    domain: PolymerAndSoftMatter
+    kind: comparator
+    path: ComparatorChallenges/FloryHugginsSpinodal.lean
+    status: statement_audited
+    axioms: pending_proof
+    semantic_audit_record: "Independent cross-model semantic review verified multi-component Flory-Huggins Hessian, uniform simplex-relative strict local minimum LocallyStable, one-way sufficiency avoiding critical-point degeneracy, and equimolar binary witness (standard_only)."
+    audited_declarations:
+      - module: ComparatorChallenges.FloryHugginsSpinodal
+        declarations:
+          - ComparatorChallenges.FloryHugginsSpinodal.SpinodalCriterion
+          - ComparatorChallenges.FloryHugginsSpinodal.spinodalCriterion_witness
+
+  - id: CMP-NernstPlanckEquilibrium
+    title: "One-dimensional single-species zero-flux Nernst-Planck equilibrium"
+    domain: Electrochemistry
+    kind: comparator
+    path: ComparatorChallenges/NernstPlanckEquilibrium.lean
+    status: statement_audited
+    axioms: pending_proof
+    semantic_audit_record: "Independent cross-model semantic review verified single-species zero-flux Boltzmann profile without electroneutrality assumptions, explicit ModelAssumptions, and non-constant linear-potential witness (standard_only)."
+    audited_declarations:
+      - module: ComparatorChallenges.NernstPlanckEquilibrium
+        declarations:
+          - ComparatorChallenges.NernstPlanckEquilibrium.ZeroFluxEquilibrium
+          - ComparatorChallenges.NernstPlanckEquilibrium.zeroFluxEquilibrium_witness
+
+  - id: CMP-GaleNikaidoInjectivity
+    title: "Gale-Nikaido P-matrix global injectivity for mass-action reaction networks"
+    domain: Kinetics
+    kind: comparator
+    path: ComparatorChallenges/GaleNikaidoInjectivity.lean
+    status: statement_audited
+    axioms: pending_proof
+    semantic_audit_record: "Independent cross-model semantic review verified positive-orthant polynomial vector field, principal-minor P-matrix criterion, full-dimensional injectivity scope, and X -> 2X witness (standard_only)."
+    audited_declarations:
+      - module: ComparatorChallenges.GaleNikaidoInjectivity
+        declarations:
+          - ComparatorChallenges.GaleNikaidoInjectivity.InjectivityCriterion
+          - ComparatorChallenges.GaleNikaidoInjectivity.injectivityCriterion_witness
