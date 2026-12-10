@@ -7,8 +7,8 @@ The 21 registered domains—19 scientific plus `Megatheorems` and `Meta`—defin
 For how statuses and axiom profiles are defined, see [`architecture.md`](architecture.md). For the audit that produces them, [`verification.md`](verification.md).
 ## Status summary
 
-- **All 19 scientific domains now carry kernel-verified modules**, alongside the `Meta` and `Megatheorems` infrastructure namespaces. The registry holds **56 entries and 771 theorems**; 20 of the 21 registered namespaces have entries, and `Megatheorems` holds no registered axiom.
-- **By layer:** foundations 6 entries / 53 theorems; core physical and theoretical chemistry 23 / 313; chemical subdisciplines and computation 12 / 177; materials, interfaces and applied chemistry 15 / 228.
+- **All 19 scientific domains now carry kernel-verified modules**, alongside the `Meta` and `Megatheorems` infrastructure namespaces. The registry holds **63 entries**: 56 `proved` entries with **771 theorems**, plus 7 `statement_audited` comparator challenges carrying 14 audited statements and no proof yet; 20 of the 21 registered namespaces have entries, and `Megatheorems` holds no registered axiom.
+- **By layer:** foundations 6 entries / 53 theorems; core physical and theoretical chemistry 28 / 313; chemical subdisciplines and computation 12 / 177; materials, interfaces and applied chemistry 17 / 228.
 - **`Megatheorems`** is the registry for audited upstream axioms and is empty, so every registered theorem uses the `standard_only` profile: `propext`, `Classical.choice`, `Quot.sound`. Vendored code compiled from upstream modules is identified per entry.
 - **Next coverage line** is not another domain but depth: foundation module targets not yet in the registry, classical hard theorems stated as comparator challenges, and genuinely open conjectures are tracked separately. See the two participation paths in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
@@ -68,13 +68,14 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ## 2. Core Physical & Theoretical Chemistry
 
-### `Structure` — 3 entries, 87 theorems
+### `Structure` — 4 entries, 87 theorems
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M3-MolecularGraph` | `Structure/MolecularGraph.lean` | 11 | Finite σ-skeleton graph with bond-order excess, hydrogen counting on a tetravalent carbon skeleton, and parity classes of alternant hydrocarbons |
 | `M3-Stereochemistry` | `Structure/Stereochemistry.lean` | 12 | Handedness from the oriented volume of four ligand positions, permutation parity effects, and orbits of a finite point group acting on the four sites |
 | `Conjecture-Mohar-MedianEigenvalues` | `Conjectures/Mohar` | 64 | Mohar's median eigenvalue conjecture $\lvert\lambda_h\rvert, \lvert\lambda_\ell\rvert \le \sqrt{d-1}$ for every maximum degree $d \ge 2$; disproofs of the average-degree relaxation, disconnected and connected; strict gaps below $\sqrt{6}$, $\sqrt{10}$ and $\sqrt{3}$; structural bounds and a moment no-go theorem toward the $\pm\sqrt{2}$ threshold |
+| `CMP-CoulsonRushbrooke` | `ComparatorChallenges/CoulsonRushbrooke.lean` | — | `statement_audited`. Coulson–Rushbrooke pairing for an alternant Hückel graph: the characteristic polynomial satisfies $P(-\lambda) = (-1)^{p+q}P(\lambda)$, so every eigenvalue is mirrored by its negative; 2 audited statements |
 
 *Assumptions.* Molecular graphs are finite simple graphs with one edge per bonded pair; bond-order excess counts one unit per additional π bond; hydrogen counts model a single-bonded tetravalent carbon skeleton with degree at most four. The $\mathbb{Z}/2$ labels on alternant hydrocarbons are the two bipartite classes of the conjugated skeleton's vertices. Stereochemistry fixes four ligand positions in Cartesian coordinates and reads handedness from the sign of the oriented volume for a noncoplanar configuration under the given ligand order; a spatial transformation acts with determinant $-1$ and is not assumed orthogonal; a finite point group acts on the four sites and must preserve ligand labels, with no classification of molecular point groups assumed.
 
@@ -84,18 +85,19 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ---
 
-### `QuantumChemistry` — 2 entries, 24 theorems
+### `QuantumChemistry` — 3 entries, 24 theorems
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 | Rayleigh–Ritz variational principle, a lower bound on the excited-state Rayleigh quotient, the two-state secular equation with normalized complex coefficients, and the Hellmann–Feynman theorem for an affine perturbation family |
 | `M3-HohenbergKohnAndHuckel` | `QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | Discrete Hohenberg–Kohn theorems on a finite lattice, and Hückel spectra for cyclic and open chains |
+| `CMP-BrillouinStationarity` | `ComparatorChallenges/BrillouinStationarity.lean` | — | `statement_audited`. Brillouin stationarity of the Fock projector in an orthogonal basis: stationarity under every occupied–virtual rotation forces the block $(1-P)FP$ to vanish; 2 audited statements |
 
 *Assumptions.* The one-particle Hamiltonian has a real symmetric kinetic matrix and a diagonal external potential on a finite lattice; states have real amplitudes and unit squared norm. The first density theorem assumes a variational ground state whose ground eigenspace for the first potential is one-dimensional, and recovery of the potential difference uses a shared eigenstate with full support. The constrained search ranges over representable densities of total mass one. The Hückel ring (at least three sites) and open chain use orthonormal site orbitals, a common site energy and nearest-neighbour hopping for independent π electrons; the two-site model uses a real hopping amplitude, taken positive in the explicit construction.
 
 *Open.* Kohn–Sham representability boundaries, approximation-boundary auditing, interfacial electronic structure and Born–Oppenheimer separation are not covered by this suite. How the work is divided with sibling projects is a question for [`ROADMAP.md`](../ROADMAP.md), not a claim about what these modules prove.
 
-### `Thermodynamics` — 6 entries, 66 theorems
+### `Thermodynamics` — 7 entries, 66 theorems
 
 
 | Entry | Module | Theorems | Content |
@@ -106,23 +108,25 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M2-GibbsPhaseRule` | `Thermodynamics/GibbsPhaseRule.lean` | 17 | Implicit-function parametrization of the coexistence manifold; reacting phase rule $F + P + r = N + 2$, nonreactive $F = N - P + 2$, triple-point invariance, Gibbs–Duhem phase specialization |
 | `M1-A3` | `Thermodynamics/OpenThermodynamics.lean` | 8 | Non-negativity and vanishing characterization of entropy production, cycle affinities, Wegscheider closed-loop identities, entropy and free-energy balances |
 | `M2-ThermoBridge` | `Thermodynamics/StoichiometryBridge.lean` | 6 | Internal, reservoir and electron-exchange blocks connected to `Foundations.Stoichiometry`; block-flux identities, full-system element conservation, closed-system reduction |
+| `CMP-OnsagerReciprocity` | `ComparatorChallenges/OnsagerReciprocity.lean` | — | `statement_audited`. At a detailed-balanced equilibrium the linearised mass-action Jacobian is symmetric up to a positive diagonal weighting, so the Onsager matrix $L = -J\,\mathrm{diag}(c)$ is symmetric; 2 audited statements |
 
 *Assumptions.* The Lieb–Yngvason development is axiomatic: comparability and scaling are hypotheses, not consequences of a manifold model. `LegendreStability` needs convexity and lower semicontinuity for biconjugate recovery and smoothness for classical second-order statements. `GibbsPhaseRule` assumes a strictly differentiable residual whose joint derivative is surjective, which is what makes the implicit-function parametrization—and therefore the phase rule—local rather than global. `M1-A3` assumes a finite reaction network with positive rates and an entropy-production functional.
 
 *Open.* Maxwell relations from Schwarz symmetry, Jacobian thermodynamic identities, Onsager reciprocity under microscopic reversibility, Carathéodory adiabatic inaccessibility, and multi-system thermal equilibrium.
 
-### `StatisticalMechanics` — 2 entries, 28 theorems
+### `StatisticalMechanics` — 3 entries, 28 theorems
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M3-BoltzmannGibbs` | `StatisticalMechanics/BoltzmannGibbs.lean` | 18 | Finite canonical ensemble, Boltzmann probabilities, Gibbs inequality and fluctuation–dissipation identities |
 | `M3-IdealGasAndEnsembles` | `StatisticalMechanics/IdealGasAndEnsembles.lean` | 10 | Sackur–Tetrode entropy, the Gibbs paradox, adiabatic paths with the Carnot bound, and finite grand canonical ensembles |
+| `CMP-OneDIsingCorrelation` | `ComparatorChallenges/OneDIsingCorrelation.lean` | — | `statement_audited`. Exact two-point correlations $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ on a finite open Ising chain; 2 audited statements |
 
 *Assumptions.* The canonical ensemble has finitely many microstates with at least one state; energies are fixed real numbers and degeneracy is allowed; temperature is positive and **volume is fixed**, in units where $k_B = 1$ and $\beta = 1/T$. The Gibbs inequality compares a probability distribution, which may vanish on some states, with a strictly positive one. The gas is classical, monatomic, nonrelativistic and noninteracting with at least one particle; the corrected entropy uses the Stirling approximation in the thermodynamic limit, and the algebra holds exactly for that formula at each positive argument. The adiabatic path is quasistatic with a constant heat-capacity ratio greater than one. The Carnot bound is a separate hypothesis set: it assumes the Clausius inequality with positive heat input and ordered positive reservoir temperatures. The grand ensemble has positive inverse temperature, fixed real energies, and one state for each particle count from zero through a finite cutoff.
 
 *Open.* The maximum-entropy derivation of Fermi–Dirac and Bose–Einstein occupations, and Eyring transition-state theory with an explicit transmission coefficient, are not covered by this suite.
 
-### `Kinetics` — 8 entries, 57 theorems
+### `Kinetics` — 9 entries, 57 theorems
 
 
 | Entry | Module | Theorems | Content |
@@ -135,6 +139,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M1-B2` | `Papers/ComplexBalancedGAC` | 4 | Complex-balanced global attractor theorem: single linkage class (Anderson 2011), Wiuf (2026) main theorem and local boundary exclusion, and the general complex-balanced case |
 | `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | 1 | Formal statement of the global attractor conjecture for finite mass-action networks, discharged through the adapter. The independent semantic review record for this and the other entries is 待核定; see [`AI-POLICY.md`](../AI-POLICY.md) |
 | `M1-GAC-Comparator` | `ComparatorChallenges/ComplexBalancedGAC.lean` | 1 | Minimal-import self-contained interface for the same claim, generated without `ChemPaperLib` |
+| `CMP-GaleNikaidoInjectivity` | `ComparatorChallenges/GaleNikaidoInjectivity.lean` | — | `statement_audited`. If the Jacobian of a mass-action velocity field is a P-matrix on the positive orthant, the field is injective there; 2 audited statements |
 
 *Assumptions.* Mass-action kinetics with positive rate constants on a finite network; `HasDistinctComplexes` for the classical reaction-graph convention, because the core permits distinct vertex labels with equal complex vectors. The three GAC statements have different hypothesis sets. The general one assumes only positive rates, a positive complex-balanced witness and a positive initial state, deriving weak reversibility and persistence inside the proof. The Wiuf theorem states siphon and diamond hypotheses explicitly, and the local boundary-exclusion statement assumes a global forward solution with positive states and an eventual limit on the complement of the siphon.
 
@@ -235,7 +240,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Open.* Beyond-mean-field lateral interactions with spatial correlation; Langmuir/Frumkin/Temkin isotherm derivations as standalone results; Sabatier volcano bounds under scaling relations.
 
-### `Electrochemistry` — 4 entries, 58 theorems
+### `Electrochemistry` — 5 entries, 58 theorems
 
 
 | Entry | Module | Theorems | Content |
@@ -244,6 +249,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M3-Marcus` | `Electrochemistry/Marcus.lean` | 25 | Diabatic parabolas with equal force constant, reorganization energy $\lambda$, crossing-point barrier $\Delta G^\ddagger = \frac{(\lambda + \Delta G^\circ)^2}{4\lambda}$, inverted-region monotonicity, and the cross relation (Marcus, Rev. Mod. Phys. 65 (1993) 599–610) |
 | `M1-A1` | `Papers/ElectrocatalysisHER_OER` | 8 | Volmer–Heyrovsky–Tafel HER and four-step OER surface networks: 2D-to-1D reduction, unique NESS with exponential convergence, and—for nonzero overpotential and a thermodynamically consistent parameter set—nonzero current with positive entropy production; a zero-current non-Wegscheider counterexample; polarization strict monotonicity for HER; OER monotonicity, or negative differential conductance, depending on whether transfer coefficients lie in $[0,1]$ |
 | `M4-A4` | `Papers/ElectrocatalysisScalingWall` | 21 | Thermodynamic scaling wall for the four-electron OER/ORR cycle: the linear scaling relation plus cycle closure pin two disjoint pairs of step energies, their means bound the limiting step and hence the theoretical overpotential, an explicit family attains the bound, and the wall vanishes exactly at a critical scaling intercept |
+| `CMP-NernstPlanckEquilibrium` | `ComparatorChallenges/NernstPlanckEquilibrium.lean` | — | `statement_audited`. Zero-flux Nernst–Planck equilibrium for a single species: $J = 0$ reduces to $c' = -\kappa z\, c\, \phi'$; 2 audited statements |
 
 *Assumptions.* Marcus uses the zero-coupling diabatic approximation with a common positive force constant and an arithmetic-mean reorganization energy; the cross relation additionally assumes a geometric-mean prefactor. HER assumes an inward-flux rate condition and site conservation; the nonzero-current result additionally assumes $\eta \ne 0$ and `p.ThermodynamicallyConsistent`. OER assumes positive rate constants on the four-step cycle, with the monotonicity dichotomy controlled by the transfer coefficients $\alpha_i$. The scaling-wall suite assumes the linear relation $\Delta G_{\mathrm{OOH}} = \Delta G_{\mathrm{OH}} + c$ along the four-electron cycle at equilibrium potential $U$; its bounds concern limiting-step energies and theoretical overpotentials, and a parameter family attains them.
 
@@ -262,13 +268,14 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ---
 
-### `PolymerAndSoftMatter` — 2 entries, 38 theorems
+### `PolymerAndSoftMatter` — 3 entries, 38 theorems
 
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M3-StepGrowth` | `PolymerAndSoftMatter/StepGrowth.lean` | 22 | Carothers relation, Schulz–Flory distributions with dispersity $Đ = 1 + p$, Flory–Stockmayer gelation threshold $p_c = 1/(f-1)$ with diverging weight-average degree of polymerization, tree-cluster branching model |
 | `M3-FloryHuggins` | `PolymerAndSoftMatter/FloryHuggins.lean` | 16 | Incompressible binary lattice mixing free energy, spinodal curve, unique critical consolute point $(\phi_c, \chi_c)$ for degree of polymerization $N \ge 1$ |
+| `CMP-FloryHugginsSpinodal` | `ComparatorChallenges/FloryHugginsSpinodal.lean` | — | `statement_audited`. Multi-component Flory–Huggins spinodal criterion: stationarity on the simplex plus a positive-definite Hessian on its tangent space is sufficient for a strict local minimum; 2 audited statements |
 
 *Assumptions.* Ideal step-growth with conversion $p$ and initial functional-group ratio $r$; the branching model describes tree-like clusters strictly below the gel point, so post-gel connectivity is outside its scope. Flory–Huggins assumes an incompressible lattice with a site per solvent molecule and $N$ sites per chain, differentiating at fixed $\chi$.
 

@@ -7,7 +7,7 @@
 
 可复用的核心库为 **`ChemPaperLib`**。
 
-> **当前状态：** **771 条内核验证定理**、**56 个目录条目**，构建于 **Lean 4.36.0 / Mathlib `v4.36.0`**。所有条目状态为 `proved`，公理配置为 `standard_only`（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。**19 个科学学科域全部覆盖**，另加 `Meta` 基础设施命名空间；`Megatheorems` 未登记任何公理。下列数字取自 [`formalization.yaml`](formalization.yaml)；`scripts/check_repo.py` 校验 [`STATEMENTS.md`](STATEMENTS.md) 与 [`PROOFS.md`](PROOFS.md) 在条目 ID、域、路径、状态、公理配置与定理集合上与之相符（不比较行序与 `Statement / Target` 文字）；本页覆盖表与域目录由人工维护并经审查。
+> **当前状态：** **771 条内核验证定理**、**56 个已证条目**，构建于 **Lean 4.36.0 / Mathlib `v4.36.0`**。所有已证条目的公理配置为 `standard_only`（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。另有 7 条 comparator 挑战处于 `statement_audited`：14 条陈述可编译并有哈希锁定，但尚无证明；登记簿共跟踪 **63 个条目**。**19 个科学学科域全部覆盖**，另加 `Meta` 基础设施命名空间；`Megatheorems` 未登记任何公理。下列数字取自 [`formalization.yaml`](formalization.yaml)；`scripts/check_repo.py` 校验 [`STATEMENTS.md`](STATEMENTS.md) 与 [`PROOFS.md`](PROOFS.md) 在条目 ID、域、路径、状态、公理配置与定理集合上与之相符（不比较行序与 `Statement / Target` 文字）；本页覆盖表与域目录由人工维护并经审查。
 
 ---
 
@@ -45,7 +45,7 @@
 
 两个定理数测的不是同一件事：`key_theorems` 是目录自身的枚举，每模块固定三条目标陈述，因此当前 458 个模块给出 1,374 条；较大的那个数估计的是完成后的库在 `verified_declarations` 中登记的规模，因为每个模块还会带支撑引理与辅助构造。目录今天仍低于第一档：458 个模块对 600 的下限。
 
-目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 是登记簿——当前 56 个条目全部为 `proved`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在 `catalog/` 而非这里——因此保持精小而可核验；[`catalog/domains/<Domain>.yaml`](catalog/domains/) 保存地基模块目标，每域一个文件，记录的是意图而非证据。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)（经典硬定理，供独立重新证明）和 [`Conjectures/`](Conjectures/README.zh-CN.md)（猜想路线陈述与形式化）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
+目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 是登记簿——当前 63 个条目中 56 条为 `proved`、7 条为 `statement_audited`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在 `catalog/` 而非这里——因此保持精小而可核验；[`catalog/domains/<Domain>.yaml`](catalog/domains/) 保存地基模块目标，每域一个文件，记录的是意图而非证据。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)（经典硬定理，供独立重新证明）和 [`Conjectures/`](Conjectures/README.zh-CN.md)（猜想路线陈述与形式化）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
 ## 快速开始
 
@@ -71,46 +71,46 @@ python3 -B scripts/check_repo.py
 
 **第 1 层 —— 数学与系统底座**（6 条目，53 定理）
 
-| 学科域 | 条目 | 定理 |
+| 学科域 | 条目 | 已证定理 | 已审陈述 |
 |---|---|---|
-| `Foundations` | 4 | 49 |
-| `Dynamics` | 1 | 2 |
-| `Meta` | 1 | 2 |
-| `Megatheorems` | 0 | 0 |
+| `Foundations` | 4 | 49 | 0 |
+| `Dynamics` | 1 | 2 | 0 |
+| `Meta` | 1 | 2 | 0 |
+| `Megatheorems` | 0 | 0 | 0 |
 
-**第 2 层 —— 核心物理与理论化学**（23 条目，313 定理）
+**第 2 层 —— 核心物理与理论化学**（28 条目，313 定理，10 条已审陈述）
 
-| 学科域 | 条目 | 定理 |
+| 学科域 | 条目 | 已证定理 | 已审陈述 |
 |---|---|---|
-| `Thermodynamics` | 6 | 66 |
-| `SpectroscopyAndPhotochemistry` | 2 | 51 |
-| `Kinetics` | 8 | 57 |
-| `StatisticalMechanics` | 2 | 28 |
-| `QuantumChemistry` | 2 | 24 |
-| `Structure` | 3 | 87 |
+| `Thermodynamics` | 7 | 66 | 2 |
+| `SpectroscopyAndPhotochemistry` | 2 | 51 | 0 |
+| `Kinetics` | 9 | 57 | 2 |
+| `StatisticalMechanics` | 3 | 28 | 2 |
+| `QuantumChemistry` | 3 | 24 | 2 |
+| `Structure` | 4 | 87 | 2 |
 
 **第 3 层 —— 化学分支与计算**（12 条目，177 定理）
 
-| 学科域 | 条目 | 定理 |
+| 学科域 | 条目 | 已证定理 | 已审陈述 |
 |---|---|---|
-| `AnalyticalChemistry` | 3 | 48 |
-| `Biochemistry` | 3 | 44 |
-| `NuclearAndRadiochemistry` | 2 | 41 |
-| `OrganicAndInorganic` | 2 | 24 |
-| `ComputationalChemistry` | 2 | 20 |
+| `AnalyticalChemistry` | 3 | 48 | 0 |
+| `Biochemistry` | 3 | 44 | 0 |
+| `NuclearAndRadiochemistry` | 2 | 41 | 0 |
+| `OrganicAndInorganic` | 2 | 24 | 0 |
+| `ComputationalChemistry` | 2 | 20 | 0 |
 
-**第 4 层 —— 材料、界面与应用化学**（15 条目，228 定理）
+**第 4 层 —— 材料、界面与应用化学**（17 条目，228 定理，4 条已审陈述）
 
-| 学科域 | 条目 | 定理 |
+| 学科域 | 条目 | 已证定理 | 已审陈述 |
 |---|---|---|
-| `ChemicalEngineering` | 3 | 47 |
-| `EnvironmentalAndGeochemistry` | 2 | 44 |
-| `PolymerAndSoftMatter` | 2 | 38 |
-| `Electrochemistry` | 4 | 58 |
-| `MaterialsAndSolidState` | 2 | 25 |
-| `SurfaceAndCatalysis` | 2 | 16 |
+| `ChemicalEngineering` | 3 | 47 | 0 |
+| `EnvironmentalAndGeochemistry` | 2 | 44 | 0 |
+| `PolymerAndSoftMatter` | 3 | 38 | 2 |
+| `Electrochemistry` | 5 | 58 | 2 |
+| `MaterialsAndSolidState` | 2 | 25 | 0 |
+| `SurfaceAndCatalysis` | 2 | 16 | 0 |
 
-按条目类型：core `ChemPaperLib` 模块 47 条（629 定理）、论文套件 6 条（76）、猜想 2 条（65）、comparator 挑战 1 条（1）。逐模块范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
+按条目类型：core `ChemPaperLib` 模块 47 条（629 定理）、论文套件 6 条（76）、猜想 2 条（65）、comparator 挑战 8 条（1 条已证 + 7 条 `statement_audited`，14 条已审陈述）。逐模块范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
 
 ## 文档入口
 

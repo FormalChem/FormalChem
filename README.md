@@ -6,7 +6,7 @@
 
 The reusable core library is **`ChemPaperLib`**.
 
-> **Status:** **771 kernel-verified theorems** across **56 catalogued entries**, on **Lean 4.36.0 / Mathlib `v4.36.0`**. Every entry is `proved` under the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. Coverage spans **all 19 scientific domains** plus the `Meta` infrastructure namespace; `Megatheorems` holds no registered axiom. The figures are taken from [`formalization.yaml`](formalization.yaml). `scripts/check_repo.py` checks [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md) against it on ID, domain, path, status, axiom profile and the declared theorem set; this table and the domain catalogue are maintained by hand and reviewed.
+> **Status:** **771 kernel-verified theorems** across **56 proved entries**, on **Lean 4.36.0 / Mathlib `v4.36.0`**. Every proved entry uses the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. Seven further comparator challenges are `statement_audited`: their 14 statements compile and are hash-locked, but carry no proof yet, so the registry tracks **63 entries** in all. Coverage spans **all 19 scientific domains** plus the `Meta` infrastructure namespace; `Megatheorems` holds no registered axiom. The figures are taken from [`formalization.yaml`](formalization.yaml). `scripts/check_repo.py` checks [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md) against it on ID, domain, path, status, axiom profile and the declared theorem set; this table and the domain catalogue are maintained by hand and reviewed.
 
 ---
 
@@ -44,7 +44,7 @@ Domain coverage is complete at the level of taxonomy, so the next work is depth 
 
 The two theorem counts measure different things. `key_theorems` is what the catalog itself enumerates—exactly three target statements per module, so the current 458 modules give 1,374 targets. The larger figure projects what a finished library registers as `verified_declarations`, because each module also carries supporting lemmas and helper constructions. The catalog today sits below the Tier 1 band: 458 modules against a 600-module floor.
 
-The catalog and the registry are stored apart on purpose. [`formalization.yaml`](formalization.yaml) holds the registry—all 56 current entries are `proved`, and the validator accepts all four documented statuses; policy keeps bulk foundation roadmaps in `catalog/` instead—and it stays small and checkable; [`catalog/domains/<Domain>.yaml`](catalog/domains/) holds the foundation module targets, one file per domain, and records intent rather than evidence. No module may appear in both. Both stay distinct from [`ComparatorChallenges/`](ComparatorChallenges/README.md) (classical hard theorems stated for independent re-proof) and [`Conjectures/`](Conjectures/README.md) (conjecture-track statements and formalizations). See the two participation paths in [CONTRIBUTING.md](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
+The catalog and the registry are stored apart on purpose. [`formalization.yaml`](formalization.yaml) holds the registry—56 of its 63 current entries are `proved` and 7 are `statement_audited`, and the validator accepts all four documented statuses; policy keeps bulk foundation roadmaps in `catalog/` instead—and it stays small and checkable; [`catalog/domains/<Domain>.yaml`](catalog/domains/) holds the foundation module targets, one file per domain, and records intent rather than evidence. No module may appear in both. Both stay distinct from [`ComparatorChallenges/`](ComparatorChallenges/README.md) (classical hard theorems stated for independent re-proof) and [`Conjectures/`](Conjectures/README.md) (conjecture-track statements and formalizations). See the two participation paths in [CONTRIBUTING.md](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 
 ## Quick start
 
@@ -70,46 +70,46 @@ The 21 registered namespaces are presented in four layers; the taxonomy itself i
 
 **Layer 1 — Mathematical & Systems Foundations** (6 entries, 53 theorems)
 
-| Domain | Entries | Theorems |
+| Domain | Entries | Proved theorems | Audited statements |
 |---|---|---|
-| `Foundations` | 4 | 49 |
-| `Dynamics` | 1 | 2 |
-| `Meta` | 1 | 2 |
-| `Megatheorems` | 0 | 0 |
+| `Foundations` | 4 | 49 | 0 |
+| `Dynamics` | 1 | 2 | 0 |
+| `Meta` | 1 | 2 | 0 |
+| `Megatheorems` | 0 | 0 | 0 |
 
-**Layer 2 — Core Physical & Theoretical Chemistry** (23 entries, 313 theorems)
+**Layer 2 — Core Physical & Theoretical Chemistry** (28 entries, 313 theorems, 10 audited statements)
 
-| Domain | Entries | Theorems |
+| Domain | Entries | Proved theorems | Audited statements |
 |---|---|---|
-| `Thermodynamics` | 6 | 66 |
-| `SpectroscopyAndPhotochemistry` | 2 | 51 |
-| `Kinetics` | 8 | 57 |
-| `StatisticalMechanics` | 2 | 28 |
-| `QuantumChemistry` | 2 | 24 |
-| `Structure` | 3 | 87 |
+| `Thermodynamics` | 7 | 66 | 2 |
+| `SpectroscopyAndPhotochemistry` | 2 | 51 | 0 |
+| `Kinetics` | 9 | 57 | 2 |
+| `StatisticalMechanics` | 3 | 28 | 2 |
+| `QuantumChemistry` | 3 | 24 | 2 |
+| `Structure` | 4 | 87 | 2 |
 
 **Layer 3 — Chemical Subdisciplines & Computation** (12 entries, 177 theorems)
 
-| Domain | Entries | Theorems |
+| Domain | Entries | Proved theorems | Audited statements |
 |---|---|---|
-| `AnalyticalChemistry` | 3 | 48 |
-| `Biochemistry` | 3 | 44 |
-| `NuclearAndRadiochemistry` | 2 | 41 |
-| `OrganicAndInorganic` | 2 | 24 |
-| `ComputationalChemistry` | 2 | 20 |
+| `AnalyticalChemistry` | 3 | 48 | 0 |
+| `Biochemistry` | 3 | 44 | 0 |
+| `NuclearAndRadiochemistry` | 2 | 41 | 0 |
+| `OrganicAndInorganic` | 2 | 24 | 0 |
+| `ComputationalChemistry` | 2 | 20 | 0 |
 
-**Layer 4 — Materials, Interfaces & Applied Chemistry** (15 entries, 228 theorems)
+**Layer 4 — Materials, Interfaces & Applied Chemistry** (17 entries, 228 theorems, 4 audited statements)
 
-| Domain | Entries | Theorems |
+| Domain | Entries | Proved theorems | Audited statements |
 |---|---|---|
-| `ChemicalEngineering` | 3 | 47 |
-| `EnvironmentalAndGeochemistry` | 2 | 44 |
-| `PolymerAndSoftMatter` | 2 | 38 |
-| `Electrochemistry` | 4 | 58 |
-| `MaterialsAndSolidState` | 2 | 25 |
-| `SurfaceAndCatalysis` | 2 | 16 |
+| `ChemicalEngineering` | 3 | 47 | 0 |
+| `EnvironmentalAndGeochemistry` | 2 | 44 | 0 |
+| `PolymerAndSoftMatter` | 3 | 38 | 2 |
+| `Electrochemistry` | 5 | 58 | 2 |
+| `MaterialsAndSolidState` | 2 | 25 | 0 |
+| `SurfaceAndCatalysis` | 2 | 16 | 0 |
 
-By entry kind: 47 core `ChemPaperLib` modules (629 theorems), 6 paper suites (76), 2 conjectures (65), 1 comparator challenge (1). Per-module scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
+By entry kind: 47 core `ChemPaperLib` modules (629 theorems), 6 paper suites (76), 2 conjectures (65), 8 comparator challenges (1 proved + 7 statement-audited, 14 audited statements). Per-module scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
 
 ## Documentation
 

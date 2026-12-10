@@ -49,7 +49,7 @@
 
 **新结论放哪里？** 可复用定义与定理放 `ChemPaperLib/<Domain>/`；单篇论文，或作为套件形式化的标准模型，放 `Papers/<Slug>/`；开放问题经语义审查后放 `Conjectures/`；可重新证明的精简陈述放 `ComparatorChallenges/`。并在 `formalization.yaml` 登记、更新索引。
 
-**接受半成品吗？** 接受，但要用对状态：`planned` 与 `in_progress` 都是合法状态，`statement_audited` 正是为了在证明之前先贡献一个审慎的陈述。不接受的是把半成品标成 `proved`。
+**接受半成品吗？** 接受，但要用对状态：`planned` 与 `in_progress` 都是合法状态，`statement_audited` 正是为了在证明之前先贡献一个审慎的陈述。目前有 7 条 comparator 挑战正处于这一状态：陈述已审、已哈希锁定，尚无证明。不接受的是把半成品标成 `proved`。
 
 **我还没有具体题目，怎么开始？** 从 [`catalog/domains/`](../../catalog/README.md) 里取一个地基模块。难度为 `Starter`、前置恰好是 `["Mathlib"]` 的条目正是为首次贡献准备的：不需要任何仓内前置，是定义与标准 Mathlib 的直接推论。先读 `scope_notes`——那是假设边界，不是附注——并在 issue 里说明你取哪一条，避免两人建同一个模块。
 

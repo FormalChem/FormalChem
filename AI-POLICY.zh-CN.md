@@ -26,7 +26,7 @@ FormalChem 面向 AI 辅助工作设计，并要求它与人类工作遵守同�
 
 对 AI 辅助工作，这有一条直接后果：**生成证明的模型不是该证明陈述的审查者。** 生成与审查必须分离，且不能因为证明编译通过或结果看起来合理就免除审查。
 
-`formalization.yaml` 用 `semantic_audit_record` 记录该审查，`scripts/check_repo.py` 要求 `statement_audited` 条目提供该字段。对已经标记 `proved` 的条目，检查器不要求该字段，本仓库中也没有保存这些审查的公共记录；其记录为**待核定**，本文件不作断言。
+`formalization.yaml` 用 `semantic_audit_record` 记录该审查，`scripts/check_repo.py` 要求 `statement_audited` 条目提供该字段。对已经标记 `proved` 的条目，检查器不要求该字段，本仓库中也没有保存这些审查的公共记录；其记录为**待核定**，本文件不作断言。七条 `statement_audited` comparator 挑战则带有该字段。
 
 ## 关于外部工作的主张
 

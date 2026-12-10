@@ -8,8 +8,8 @@
 状态与公理配置的定义见 [`architecture.md`](architecture.md)，产出它们的审计见 [`verification.md`](verification.md)。
 ## 状态总览
 
-- **19 个科学域现已全部有内核验证模块**，另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿现有 **56 个条目、771 条定理**；21 个登记命名空间中 20 个有内容，`Megatheorems` 未登记任何公理。
-- **按层：** 系统底座 6 条目 / 53 定理；核心物理与理论化学 23 / 313；化学分支与计算 12 / 177；材料、界面与应用化学 15 / 228。
+- **19 个科学域现已全部有内核验证模块**，另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿现有 **63 个条目**：56 条 `proved` 条目共 **771 条定理**，另有 7 条 `statement_audited` comparator 挑战，带 14 条已审陈述、尚无证明；21 个登记命名空间中 20 个有内容，`Megatheorems` 未登记任何公理。
+- **按层：** 系统底座 6 条目 / 53 定理；核心物理与理论化学 28 / 313；化学分支与计算 12 / 177；材料、界面与应用化学 17 / 228。
 - **`Megatheorems`** 是已审计上游公理的注册表，当前为空，因此每个登记定理都使用 `standard_only` 配置：`propext`、`Classical.choice`、`Quot.sound`。由上游模块编译而来的 vendored 代码逐条目注明。
 - **下一条覆盖线**不是新域，而是深度：尚未进入登记簿的地基模块目标、以 comparator 挑战形式陈述的经典硬定理，以及真正开放的猜想，三者分别追踪。见 [`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
@@ -71,13 +71,14 @@
 
 ## 核心物理与理论化学
 
-### `Structure` —— 3 个条目，87 条定理
+### `Structure` —— 4 个条目，87 条定理
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
 | `M3-MolecularGraph` | `Structure/MolecularGraph.lean` | 11 | 有限 $\sigma$ 骨架图与键级余量、四价碳骨架上的氢计数、交替烃的宇称类 |
 | `M3-Stereochemistry` | `Structure/Stereochemistry.lean` | 12 | 由四个配体位置的有向体积判定手性、置换奇偶的作用，以及有限点群在四个位点上的轨道 |
 | `Conjecture-Mohar-MedianEigenvalues` | `Conjectures/Mohar` | 64 | 对所有最大度 $d \ge 2$ 的 Mohar 中位特征值猜想 $\lvert\lambda_h\rvert, \lvert\lambda_\ell\rvert \le \sqrt{d-1}$；平均度松弛版本的连通与非连通反例；$\sqrt{6}$、$\sqrt{10}$、$\sqrt{3}$ 之下的一致间隙；面向 $\pm\sqrt{2}$ 阈值的结构界与矩不可行定理 |
+| `CMP-CoulsonRushbrooke` | `ComparatorChallenges/CoulsonRushbrooke.lean` | — | `statement_audited`。交替（二分）Hückel 图的 Coulson–Rushbrooke 配对：特征多项式满足 $P(-\lambda) = (-1)^{p+q}P(\lambda)$，故每个特征值都有相反数作为镜像；2 条已审陈述 |
 
 *假设。* 分子图是每对成键顶点一条边的有限简单图；键级余量每多一个 π 键计一单位；氢计数针对单键四价碳骨架，每个顶点度数不超过四。交替烃上的 $\mathbb{Z}/2$ 标号是共轭骨架顶点的两个二分图类。立体化学把四个配体位置固定在笛卡尔坐标中，对**非共面构型**按给定配体顺序用有向体积的符号判定手性；空间变换行列式为 $-1$，不要求正交；有限点群作用于四个位点且须保持配体标签，不假设任何分子点群分类。
 
@@ -87,18 +88,19 @@
 
 ---
 
-### `QuantumChemistry` —— 2 个条目，24 条定理
+### `QuantumChemistry` —— 3 个条目，24 条定理
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
 | `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 | Rayleigh–Ritz 变分原理、激发态 Rayleigh 商的下界、归一化复系数下的二态久期方程结果，以及仿射参数族的 Hellmann–Feynman 定理 |
 | `M3-HohenbergKohnAndHuckel` | `QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | 有限格点上的离散 Hohenberg–Kohn 定理，以及环状与开链的 Hückel 谱 |
+| `CMP-BrillouinStationarity` | `ComparatorChallenges/BrillouinStationarity.lean` | — | `statement_audited`。正交基下的 Fock 投影 Brillouin 驻值性：在所有占据–空轨道旋转下驻值，迫使 $(1-P)FP$ 块为零；2 条已审陈述 |
 
 *假设。* 单粒子 Hamilton 量在有限格点上取实对称动能矩阵与对角外势；态的振幅为实数且平方范数为 1。第一密度定理要求存在变分基态，且第一个势的基态本征空间是一维；势差恢复使用支撑为全集的共同本征态。约束搜索在总质量为一的可表示密度上进行。Hückel 环（至少三个位点）与开链使用正交位点轨道、共同位点能与最近邻跃迁，对应独立的 π 电子；双位点模型使用实跃迁振幅，在显式构造中取正。
 
 *开放。* Kohn–Sham 可表示性边界、近似边界审计、界面电子结构与 Born–Oppenheimer 分离不在本套件覆盖范围内。与姊妹项目如何分工是 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md) 的问题，不是这些模块能证明的结论。
 
-### `Thermodynamics` —— 6 个条目，66 条定理
+### `Thermodynamics` —— 7 个条目，66 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -109,23 +111,25 @@
 | `M2-GibbsPhaseRule` | `Thermodynamics/GibbsPhaseRule.lean` | 17 | 共存流形的隐函数参数化；反应相律 $F + P + r = N + 2$、非反应 $F = N - P + 2$、三相点不变性、Gibbs–Duhem 相导数特化 |
 | `M1-A3` | `Thermodynamics/OpenThermodynamics.lean` | 8 | 熵产生的非负性与取零刻画、循环亲和势、Wegscheider 闭环恒等式、熵与自由能平衡 |
 | `M2-ThermoBridge` | `Thermodynamics/StoichiometryBridge.lean` | 6 | 内部、储库与电子交换块接入 `Foundations.Stoichiometry`；分块通量恒等式、全系统元素守恒、闭系统归约 |
+| `CMP-OnsagerReciprocity` | `ComparatorChallenges/OnsagerReciprocity.lean` | — | `statement_audited`。细致平衡处，线性化质量作用 Jacobian 经正对角加权后对称，即 Onsager 矩阵 $L = -J\,\mathrm{diag}(c)$ 对称；2 条已审陈述 |
 
 *假设。* Lieb–Yngvason 部分是公理化展开：可比较性与缩放是假设，不是流形模型的推论。`LegendreStability` 需要凸性与下半连续性才能做双共轭恢复，经典二阶陈述需要光滑性。`GibbsPhaseRule` 要求严格可微的残差且联合导数满射，这正是相律"局部而非全局"的原因。`M1-A3` 假设有限反应网络、正速率与一个熵产生泛函。
 
 *开放。* 由 Schwarz 对称性推出的 Maxwell 关系与 Jacobian 热力学恒等式；微观可逆性下的 Onsager 倒易关系；Carathéodory 绝热不可达性；多系统热平衡。
 
-### `StatisticalMechanics` —— 2 个条目，28 条定理
+### `StatisticalMechanics` —— 3 个条目，28 条定理
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
 | `M3-BoltzmannGibbs` | `StatisticalMechanics/BoltzmannGibbs.lean` | 18 | 有限正则系综、Boltzmann 概率、Gibbs 不等式与涨落-耗散恒等式 |
 | `M3-IdealGasAndEnsembles` | `StatisticalMechanics/IdealGasAndEnsembles.lean` | 10 | Sackur–Tetrode 熵、Gibbs 佯谬、绝热路径与 Carnot 界，以及有限巨正则系综 |
+| `CMP-OneDIsingCorrelation` | `ComparatorChallenges/OneDIsingCorrelation.lean` | — | `statement_audited`。有限开边界 Ising 链上的精确两点关联 $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$；2 条已审陈述 |
 
 *假设。* 正则系综有有限多个微观态且至少一个；能量为固定实数并允许简并；温度为正、**体积固定**，单位取 $k_B = 1$、$\beta = 1/T$。Gibbs 不等式比较一个概率分布（可在某些态上为零）与一个严格正分布。气体为经典、单原子、非相对论且无相互作用，粒子数至少为一；修正熵在热力学极限下使用 Stirling 近似，而代数结论对每个正参数上的该公式精确成立。绝热路径为准静态，热容比大于一且恒定。Carnot 界是另一组假设：它要求 Clausius 不等式、正的吸热以及有序的正热源温度。巨正则系综有正逆温度、固定实能量，并对从零到有限截断的每个粒子数各取一个态。
 
 *开放。* Fermi–Dirac 与 Bose–Einstein 占据的最大熵推导，以及带显式透射系数的 Eyring 过渡态理论，不在本套件覆盖范围内。
 
-### `Kinetics` —— 8 个条目，57 条定理
+### `Kinetics` —— 9 个条目，57 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -138,6 +142,7 @@
 | `M1-B2` | `Papers/ComplexBalancedGAC` | 4 | 复平衡全局吸引子定理：单连接类（Anderson 2011）、Wiuf（2026）主定理与局部排边界、以及一般复平衡情形 |
 | `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | 1 | 有限质量作用网络上全局吸引子猜想的正式陈述，经适配器消解。本条目及其余条目的独立语义审查记录为待核定，见 [`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) |
 | `M1-GAC-Comparator` | `ComparatorChallenges/ComplexBalancedGAC.lean` | 1 | 同一断言的最小导入自包含接口，不依赖 `ChemPaperLib` |
+| `CMP-GaleNikaidoInjectivity` | `ComparatorChallenges/GaleNikaidoInjectivity.lean` | — | `statement_audited`。若质量作用速度场的 Jacobian 在正卦限上是 P-矩阵，则该场在正卦限上单射；2 条已审陈述 |
 
 *假设。* 有限网络上的质量作用动力学与正常数速率；经典反应图约定要求 `HasDistinctComplexes`，因为核心允许不同顶点标签具有相同复合物向量。三个 GAC 陈述的假设集不同：一般定理只假设正速率、正复平衡见证与正初态，弱可逆与 persistence 在证明内部导出；Wiuf 定理把 siphon 与 diamond 条件作为前提；局部排边界则假设带正状态的全局前向解及补集上的极限。
 
@@ -236,7 +241,7 @@
 
 *开放。* 带空间关联的超越平均场相互作用；Langmuir/Frumkin/Temkin 等温式的独立推导；标度关系下的 Sabatier 火山界。
 
-### `Electrochemistry` —— 4 个条目，58 条定理
+### `Electrochemistry` —— 5 个条目，58 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -245,6 +250,7 @@
 | `M3-Marcus` | `Electrochemistry/Marcus.lean` | 25 | 等力常数的透热（diabatic）自由能抛物线、重组能 $\lambda$、交叉点势垒 $\Delta G^\ddagger = \frac{(\lambda + \Delta G^\circ)^2}{4\lambda}$、反转区单调性与交叉关系（Marcus, Rev. Mod. Phys. 65 (1993) 599–610） |
 | `M1-A1` | `Papers/ElectrocatalysisHER_OER` | 8 | Volmer–Heyrovsky–Tafel 与四步 OER 表面网络：二维到一维归约、唯一 NESS 与指数收敛；在非零过电位且参数组热力学一致时，电流非零、熵产生为正；零电流非 Wegscheider 反例；HER 极化严格单调；OER 依转移系数是否落在 $[0,1]$ 表现为单调或负微分电导 |
 | `M4-A4` | `Papers/ElectrocatalysisScalingWall` | 21 | 四电子 OER/ORR 循环的热力学标度墙：线性标度关系与循环闭合固定两组不相交步骤能之和，其均值给出决速步的下界、进而界定理论过电位，且有显式参数族取到该界；标度墙在临界标度截距处恰好消失 |
+| `CMP-NernstPlanckEquilibrium` | `ComparatorChallenges/NernstPlanckEquilibrium.lean` | — | `statement_audited`。单一物种的零通量 Nernst–Planck 平衡：$J = 0$ 归结为 $c' = -\kappa z\, c\, \phi'$；2 条已审陈述 |
 
 *假设。* Marcus 使用零电子耦合的透热近似、公共正力常数与算术平均重组能；交叉关系另需几何平均前因子。HER 假设内向通量条件与位点守恒；非零电流结论另需 $\eta \ne 0$ 与 `p.ThermodynamicallyConsistent`。OER 假设四步循环上正速率常数，单调性二分由转移系数 $\alpha_i$ 控制。标度墙套件假设平衡电位 $U$ 下的四电子循环满足线性关系 $\Delta G_{\mathrm{OOH}} = \Delta G_{\mathrm{OH}} + c$；其结论界定决速步能量与理论过电位，并有参数族取到该界。
 
@@ -263,13 +269,14 @@
 
 ---
 
-### `PolymerAndSoftMatter` —— 2 个条目，38 条定理
+### `PolymerAndSoftMatter` —— 3 个条目，38 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
 | `M3-StepGrowth` | `PolymerAndSoftMatter/StepGrowth.lean` | 22 | Carothers 关系、Schulz–Flory 分布与分散度 $Đ = 1 + p$、Flory–Stockmayer 凝胶阈值 $p_c = 1/(f-1)$ 与重均聚合度发散、树状簇支化模型 |
 | `M3-FloryHuggins` | `PolymerAndSoftMatter/FloryHuggins.lean` | 16 | 不可压缩二元格点混合自由能、旋节线、$N \ge 1$ 时唯一临界会溶点 $(\phi_c, \chi_c)$ |
+| `CMP-FloryHugginsSpinodal` | `ComparatorChallenges/FloryHugginsSpinodal.lean` | — | `statement_audited`。多组分 Flory–Huggins 旋节线判据：在单形上驻值且 Hessian 在其切空间上正定，是严格局部极小的充分条件；2 条已审陈述 |
 
 *假设。* 理想逐步增长，转化率 $p$，初始官能团比 $r$；支化模型描述凝胶点以下的树状簇，因此凝胶后连通性不在其范围内。Flory–Huggins 假设不可压缩格点，每个溶剂分子占一位、每条链占 $N$ 位，求导时 $\chi$ 固定。
 
