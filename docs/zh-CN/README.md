@@ -7,7 +7,7 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 
 ## 按角色的阅读路径
 
-**化学与化工研究者。** 先看 [README](../../README.zh-CN.md) 的覆盖表，确认 21 个域里哪些已有验证内容；再读 [`domains.md`](domains.md)，看你所在领域的定理以及它们成立的假设。你预期存在却找不到的浓度、光谱或反应器结论属于路线图缺口，而不是隐藏引理：[地基目录](../../catalog/README.md)按域列出 458 个待认领模块目标，[`ROADMAP.md`](../../ROADMAP.zh-CN.md) 说明它在长期计划中的位置。
+**化学与化工研究者。** 先看 [README](../../README.zh-CN.md) 的覆盖表，确认 21 个域里哪些已有验证内容；再读 [`domains.md`](domains.md)，看你所在领域的定理以及它们成立的假设。你预期存在却找不到的浓度、光谱或反应器结论属于路线图缺口，而不是隐藏引理：[地基目录](../../catalog/README.md)按域列出 458 个地基模块目标，[`ROADMAP.md`](../../ROADMAP.zh-CN.md) 说明它在长期计划中的位置。
 
 **Lean / Mathlib 使用者。** [`architecture.md`](architecture.md) 说明层次边界与目录结构；[`verification.md`](verification.md) 给出确切的构建与审计命令；[`PROOFS.md`](../../PROOFS.md) 按全名列出全部已登记定理。
 

@@ -12,7 +12,7 @@
 
 **Does a verified theorem mean the chemistry is right?** It means the proof fits the statement. Whether the statement fits the chemistry is a separate question answered by semantic audit—see [`verification.md`](verification.md). This is why assumptions are part of the public interface: whether they appear as a typed structure such as `ModelAssumptions`, as fields of a parameter record, or in the module's documented assumptions, a theorem conditioned on ideal-solution behaviour is not a claim about real solutions.
 
-**Why are some fields I care about still empty?** They are no longer empty at the level of domains: all 19 scientific domains carry kernel-verified modules. What remains is depth: each domain's section in [`domains.md`](domains.md) states what it covers, and the [foundation catalog](../catalog/README.md) enumerates 458 classical modules that nobody has built yet, grouped by domain and graded by difficulty. Nothing is hidden—a gap is a gap, not a hidden lemma.
+**Why are some fields I care about still empty?** They are no longer empty at the level of domains: all 19 scientific domains carry kernel-verified modules. What remains is depth: each domain's section in [`domains.md`](domains.md) states what it covers, and the [foundation catalog](../catalog/README.md) lists 458 foundation module targets by domain and difficulty. Nothing is hidden—a gap is a gap, not a hidden lemma.
 
 ## Rigour
 
