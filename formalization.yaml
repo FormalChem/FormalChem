@@ -92,7 +92,9 @@ entries:
     references:
       - "arXiv:2609.24553 (Wiuf, 2026)"
       - "openai/math Family 149 (weakly reversible persistence, Apache-2.0)"
-    notes: "Covers single-linkage and multi-linkage complex-balanced GAC formalization and generalization."
+      - "BitMiracle-AI/detailed-balance-gac@c0598eb5 (Apache-2.0, vendored persistence modules)"
+      - "marpaia/crnt-lean@7386777 (MIT, independent prior-art Lean 4 GAC formalization)"
+    notes: "Single-linkage, Wiuf (2026), and general complex-balanced GAC formalization with compact ComparatorChallenges verification (respectfully acknowledging marpaia/crnt-lean as independent prior art)."
     verified_declarations:
       - module: Papers.ComplexBalancedGAC.Statement
         declarations:
