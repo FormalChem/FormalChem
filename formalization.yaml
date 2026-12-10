@@ -1351,3 +1351,59 @@ entries:
           - Papers.NonIdealCRNT.curvature_twoInterm_dir
           - Papers.NonIdealCRNT.curvature_twoInterm_dir_neg_iff
           - Papers.NonIdealCRNT.nonWR_posEquilibrium_not_persistent
+
+  - id: TRI-TAFEL-PAIRS
+    title: "Sharp adjacent-H pair counts and the mean-field Tafel flux error on a triangular lattice"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/TriangularPairs.lean
+    status: proved
+    axioms: standard_only
+    references:
+      - "Kaburagi and Kanamori, Ordered Structure of Adatoms in the Extended Range Lattice Gas Model (1974), doi:10.7567/JJAPS.2S2.145, Table I, inequality (f1)."
+      - "Tan et al., J. Phys. Chem. C (2013), doi:10.1021/jp405760z, Supporting Information: adjacent adsorption-site occupation."
+    notes: "Finite three-colour-compatible triangular cells, uniform per-bond Tafel rates, and fixed site inventory. No equilibrium distribution or diffusion model is assumed."
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.TriangularPairs
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairs.pairCount_lower
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairs.exists_minimizing_configuration
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairs.isLeast_pairFraction
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairs.six_by_six_same_coverage
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairs.vacancy_pair_count
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairs.tafel_mean_field_error
+
+  - id: TRI-PAIR-EXCLUSION
+    title: "Finite-time nearest-neighbour Tafel readout under symmetric exclusion on a triangular torus"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/TriangularPairDiffusion
+    status: proved
+    axioms: standard_only
+    references:
+      - "Carinci, Giardinà and Redig, Consistent particle systems and duality, arXiv:1907.10583 (2019)."
+    notes: "Six-by-six triangular torus, twelve H in the two preparations, fixed inventory during diffusion, one uniform clock per undirected bond. The bound applies to the expected passive Tafel flux per bond at equal coverage."
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.Geometry
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.bond_counts
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.cell_counts
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.radial_generator
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.initial_profiles
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.weighted_reversibility
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.shell_poincare
+      - module: ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.Relaxation
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.flow_mass
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.energy_decay
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.nearest_decay
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.prepared_flux_bound
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.prepared_quartic
+      - module: ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.Exchange
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.moment_generator
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.moment_semigroup
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.microscopic_nearest
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.microscopic_flux_bound
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.inventory_mass
+          - ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.fixed_inventory_decay
