@@ -169,7 +169,7 @@ Two theorem counts are quoted per tier, and they measure different things:
    sync for `formalization.yaml` against `PROOFS.md` and `STATEMENTS.md`,
    statement-hash verification, public-hygiene scanning, a Lean source scan for
    `sorry`, custom axioms and forbidden imports, and a call to
-   `scripts/verify_axioms.sh` for every registered declaration. It also needs
+   `scripts/verify_axioms.sh` for each declaration group in `proved` and `statement_audited` entries. It also needs
    `pyyaml` installed (`python3 -m pip install pyyaml`, as in CI). Run it as
    `python3 -B scripts/check_repo.py`; the file is not marked executable, so
    `./scripts/check_repo.py` is not the supported invocation. A pull request is

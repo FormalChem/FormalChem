@@ -102,7 +102,7 @@ scripts/verify_axioms.sh  → 对指定声明做 Lean 内核公理审计
 .github/workflows/ci.yml  → 在推送到 main 或 PR 以 main 为目标时运行上述全部
 ```
 
-`check_repo.py` 与 `verify_axioms.sh` 采用失败即报错：文件缺失、目录不可解析、状态未知、模块无法解析都是错误，绝不跳过。各道检查拒绝什么，见 [`verification.md`](verification.md)。
+`check_repo.py` 与 `verify_axioms.sh` 对它检查的内容采用失败即报错：登记簿不可解析、状态未知、模块无法解析都是错误，绝不跳过。检查器校验每个条目的登记元数据，但只对 `proved` 与 `statement_audited` 条目要求源文件存在、审计所列声明；`planned` 与 `in_progress` 条目无需它们即可登记。各道检查拒绝什么，见 [`verification.md`](verification.md)。
 
 ## 假设纪律
 

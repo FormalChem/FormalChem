@@ -101,7 +101,7 @@ scripts/verify_axioms.sh  → Lean kernel axiom audit of named declarations
 .github/workflows/ci.yml  → runs all of the above on pushes to main and PRs targeting main
 ```
 
-`check_repo.py` and `verify_axioms.sh` fail closed: a missing file, an unparsable registry, an unknown status or an unresolvable module is an error, never a skip. See [`verification.md`](verification.md) for what each guard rejects.
+`check_repo.py` and `verify_axioms.sh` fail closed on what they examine: an unparsable registry, an unknown status or an unresolvable module is an error, never a skip. The checker validates registry metadata for every entry, but requires source files and audits the listed declarations only for `proved` and `statement_audited` entries; a `planned` or `in_progress` entry is registered without them. See [`verification.md`](verification.md) for what each guard rejects.
 
 ## Assumption discipline
 
