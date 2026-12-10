@@ -7,6 +7,8 @@ import ChemPaperLib.Kinetics.Network
 import ChemPaperLib.Kinetics.MassAction
 import ChemPaperLib.Kinetics.StoichiometryBridge
 import ChemPaperLib.SurfaceAndCatalysis.Simplex
+import ChemPaperLib.SurfaceAndCatalysis.TriangularPairs
+import ChemPaperLib.SurfaceAndCatalysis.TriangularPairDiffusion.Exchange
 import ChemPaperLib.Electrochemistry.ButlerVolmer
 import ChemPaperLib.Electrochemistry.Marcus
 import ChemPaperLib.Thermodynamics.OpenThermodynamics
