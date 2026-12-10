@@ -36,7 +36,7 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 |---|---|
 | 条目、状态、公理配置、已声明定理 | [`formalization.yaml`](../../formalization.yaml) |
 | 地基模块目标、其文献与难度 | [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)，格式见 [`catalog/schema.yaml`](../../catalog/schema.yaml) |
-| 定理级证明索引（生成视图） | [`PROOFS.md`](../../PROOFS.md) |
+| 定理级证明索引（按登记簿核对） | [`PROOFS.md`](../../PROOFS.md) |
 | 论文、猜想与 comparator 的陈述目标 | [`STATEMENTS.md`](../../STATEMENTS.md) |
 | 已登记公理 | [`ChemPaperLib/Megatheorems/registry.yaml`](../../ChemPaperLib/Megatheorems/registry.yaml) |
 | 类型化域分类 | [`ChemPaperLib/Meta/Status.lean`](../../ChemPaperLib/Meta/Status.lean) |

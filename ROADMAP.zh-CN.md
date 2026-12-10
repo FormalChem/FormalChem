@@ -86,7 +86,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 | **Milestone 3 Wave 2** —— 四个新顶层域 | ChemicalEngineering（反应器、输运、分离）、SpectroscopyAndPhotochemistry（选择定则、光物理）、NuclearAndRadiochemistry（衰变链、同位素与稳定性）、EnvironmentalAndGeochemistry（Pourbaix 与碳酸盐、大气与箱室模型） | **`proved`** |
 | **Milestone 3 Wave 3** —— 最后五域 | 10 个模块、124 条定理，覆盖 Structure、QuantumChemistry、StatisticalMechanics、MaterialsAndSolidState、OrganicAndInorganic；实现 19/19 科学域 | **`proved`** |
 | **Track B1** —— 前沿论文套件 | `M4-A4` 四电子 OER/ORR 标度墙（21 条定理）与 `M4-A5` 非理想复平衡 CRNT（24 条）；共 45 条定理，仓库达 55 条目 / 707 定理 | **`proved`** |
-| **开放问题线** —— CRNT 全局吸引子 | `M1-B2` 已证假设集之外的区域 | 进行中 |
+| **开放问题线** —— CRNT 全局吸引子 | 登记的复平衡全局吸引子猜想经 `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` 证出；其假设之外的推广是独立的候选问题，不是已登记目标 | **`proved`** |
 
 逐模块结果与假设见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)，定理级记录见 [`PROOFS.md`](PROOFS.md)。
 

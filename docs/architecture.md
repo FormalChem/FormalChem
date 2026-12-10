@@ -71,7 +71,7 @@ The domain list is duplicated as a fixed list in `scripts/check_repo.py` and as 
 
 ## The foundation catalog
 
-[`catalog/`](../catalog/README.md) is a second store, separate from the registry and separate on purpose. It enumerates classical chemistry modules that **have no Lean 4 formalization yet**: 458 entries across 20 domains, each with a target path, Lean prerequisites, three target statements, one primary reference and scope notes naming the regime in which the statements hold. One file per domain, so two contributors claiming modules in different domains never edit the same file. The format is [`catalog/schema.yaml`](../catalog/schema.yaml), and the 20 catalog domains are the 19 scientific domains plus `Composition`, a Layer 1 interface domain whose library directory does not exist yet.
+[`catalog/`](../catalog/README.md) is a second store, separate from the registry and separate on purpose. It enumerates classical chemistry modules **proposed for formalization at the listed target paths**: 458 entries across 20 domains, each with a target path, Lean prerequisites, three target statements, one primary reference and scope notes naming the regime in which the statements hold. One file per domain, so two contributors claiming modules in different domains never edit the same file. The format is [`catalog/schema.yaml`](../catalog/schema.yaml), and the 20 catalog domains are the 19 scientific domains plus `Composition`, a Layer 1 interface domain whose library directory does not exist yet.
 
 ```yaml
 - id: CAT-THERMO-001

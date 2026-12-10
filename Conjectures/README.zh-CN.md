@@ -14,7 +14,7 @@
 
 开放陈述的通用政策见 [`AI-POLICY.md`](../AI-POLICY.zh-CN.md)，生命周期词汇见 [`docs/zh-CN/architecture.md`](../docs/zh-CN/architecture.md)。
 
-**什么不该放在这里。** 已有发表证明的定理属于**地基**而非开放问题，即使它还没被形式化。这类条目应放入 `ChemPaperLib/<Domain>/`（`kind: core_library`）；若重点是给外部一个可重新证明的最小陈述，则放入 [`ComparatorChallenges/`](../ComparatorChallenges/README.zh-CN.md)（`kind: comparator`）。把已知定理标成 `kind: conjecture` 等于宣称该问题开放，这是关于文献的事实性错误。
+**什么不该放在这里。** 已有发表证明的定理属于**地基**而非开放问题，即使它还没被形式化。这类条目应放入 `ChemPaperLib/<Domain>/`（`kind: core_library`）；若重点是给外部一个可重新证明的最小陈述，则放入 [`ComparatorChallenges/`](../ComparatorChallenges/README.zh-CN.md)（`kind: comparator`）。`kind: conjecture` 标识猜想路线，`status` 记录形式化状态；已证明或反驳的条目可登记为 `proved`。
 
 ---
 

@@ -139,8 +139,8 @@ FormalChem/
 ├── ROADMAP.md                 # Phases, upstream policy, ecosystem
 ├── CONTRIBUTING.md            # How to contribute
 ├── AI-POLICY.md               # AI-assisted formalization policy
-├── STATEMENTS.md              # Statement index (machine-synchronized)
-├── PROOFS.md                  # Proof index (machine-synchronized)
+├── STATEMENTS.md              # Statement index (checked against the registry)
+├── PROOFS.md                  # Proof index (checked against the registry)
 ├── formalization.yaml         # Authoritative catalog of entries and declarations
 ├── lean-toolchain             # Pinned Lean 4 toolchain
 ├── lakefile.toml              # Lake build configuration

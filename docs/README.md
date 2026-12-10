@@ -33,7 +33,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 |---|---|
 | Entries, statuses, axiom profiles, declared theorems | [`formalization.yaml`](../formalization.yaml) |
 | Foundation module targets, their references and difficulty | [`catalog/domains/<Domain>.yaml`](../catalog/README.md), format in [`catalog/schema.yaml`](../catalog/schema.yaml) |
-| Theorem-level proof index (generated view) | [`PROOFS.md`](../PROOFS.md) |
+| Theorem-level proof index (registry-checked view) | [`PROOFS.md`](../PROOFS.md) |
 | Statement targets for papers, conjectures, comparators | [`STATEMENTS.md`](../STATEMENTS.md) |
 | Registered axioms | [`ChemPaperLib/Megatheorems/registry.yaml`](../ChemPaperLib/Megatheorems/registry.yaml) |
 | Domain taxonomy, typed | [`ChemPaperLib/Meta/Status.lean`](../ChemPaperLib/Meta/Status.lean) |

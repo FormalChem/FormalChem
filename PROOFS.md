@@ -6,7 +6,7 @@
 
 Every entry listed here is `status: proved` in [`formalization.yaml`](formalization.yaml): its Lean 4 theorems compile with zero `sorry` and pass declaration-ownership and axiom auditing through `scripts/verify_axioms.sh` and `scripts/check_repo.py`. This page is a view of the catalog, not a source; the checker compares the theorem sets exactly and fails on any difference.
 
-All results use the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`). No entry depends on a registered megatheorem, and the registry in [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.md) is empty. What this index establishes, and what it does not, is set out in [`docs/verification.md`](docs/verification.md): the kernel confirms the proof, while the chemistry is established by semantic audit.
+All results use the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`). No entry depends on a registered megatheorem, and the registry in [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.md) is empty. What this index establishes, and what it does not, is set out in [`docs/verification.md`](docs/verification.md): the kernel confirms the proofs, while independent semantic review is required in addition, and its public record for the existing entries is 待核定 (pending confirmation), not asserted here.
 
 Per-domain scope and assumptions are in [`docs/domains.md`](docs/domains.md). Paper, conjecture and comparator targets are in [`STATEMENTS.md`](STATEMENTS.md).
 
