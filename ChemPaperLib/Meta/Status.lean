@@ -3,7 +3,11 @@ namespace ChemPaperLib.Meta
 inductive Domain
   | foundations | structure | quantumChemistry | thermodynamics | statisticalMechanics
   | kinetics | surfaceAndCatalysis | electrochemistry | materialsAndSolidState
-  | organicAndInorganic | biochemistry | dynamics | megatheorems | «meta»
+  | organicAndInorganic | biochemistry | dynamics
+  | analyticalChemistry | polymerAndSoftMatter | chemicalEngineering
+  | spectroscopyAndPhotochemistry | nuclearAndRadiochemistry
+  | computationalChemistry | environmentalAndGeochemistry
+  | megatheorems | «meta»
   deriving DecidableEq, Repr
 
 inductive EntryKind

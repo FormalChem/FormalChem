@@ -4,13 +4,13 @@
 
 Its core reusable library is **`ChemPaperLib`**.
 
-> **Status (`v0.2` — Milestone 1 Verified: CRNT & Electrocatalysis Vertical Slice):** Built on **Lean 4.36.0** and **Mathlib `v4.36.0`**. This release provides **82 kernel-verified theorems** across **14 audited entries**—**8 core `ChemPaperLib` modules (49 theorems)**, **4 complete paper formalizations (31 theorems)**, **1 conjecture adapter (1 theorem)**, and **1 self-contained comparator challenge (1 theorem)**—all verified under `standard_only` axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, alongside hardened `v0.2` kernel-backed CI (`scripts/verify_axioms.sh`, `scripts/check_repo.py`, `.github/workflows/ci.yml`), a controlled megatheorem registry, and a 14-domain whole-chemistry roadmap.
+> **Status (`v0.2` — Milestone 1 Verified: CRNT & Electrocatalysis Vertical Slice):** Built on **Lean 4.36.0** and **Mathlib `v4.36.0`**. This release provides **82 kernel-verified theorems** across **14 audited entries**—**8 core `ChemPaperLib` modules (49 theorems)**, **4 complete paper formalizations (31 theorems)**, **1 conjecture adapter (1 theorem)**, and **1 self-contained comparator challenge (1 theorem)**—all verified under `standard_only` axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, alongside hardened `v0.2` kernel-backed CI (`scripts/verify_axioms.sh`, `scripts/check_repo.py`, `.github/workflows/ci.yml`), a controlled megatheorem registry, and a **21-domain whole-chemistry architecture and roadmap** (**19 scientific domains + 2 infrastructure namespaces**) covering the full breadth of IUPAC/ACS modern chemistry and chemical engineering.
 
 ---
 
 ## Vision & Design Principles
 
-Chemistry spans an extraordinary spectrum of formal mathematical structures—from stoichiometry, molecular graphs, symmetry groups, and quantum mechanics to thermodynamics, statistical mechanics, chemical reaction network theory, surface catalysis, electrochemistry, solid-state materials, coordination chemistry, and biochemical networks. While mathematics, computer science, and theoretical physics have built active Lean 4 formalization ecosystems, **chemistry benefits from a unified, community-extensible formalization foundation** that connects seamlessly with peer libraries rather than fragmenting into isolated silos.
+Chemistry and chemical engineering span an extraordinary spectrum of formal mathematical structures—from stoichiometry, molecular graphs, symmetry groups, and quantum mechanics to thermodynamics, statistical mechanics, chemical reaction network theory, surface catalysis, electrochemistry, solid-state materials, coordination and organic chemistry, biochemical networks, analytical chemometrics, polymer and soft-matter physics, transport and reactor engineering, spectroscopy and photochemistry, nuclear and radiochemistry, computational potential-energy surfaces, and environmental geochemistry. While mathematics, computer science, and theoretical physics have built active Lean 4 formalization ecosystems, **chemistry benefits from a unified, community-extensible formalization foundation** that connects seamlessly with peer libraries rather than fragmenting into isolated silos.
 
 FormalChem is built around **open interoperability and full-spectrum rigor**:
 
@@ -52,7 +52,7 @@ python3 -B scripts/check_repo.py
 ```text
 FormalChem/
 ├── README.md
-├── ROADMAP.md                               # Whole-chemistry 14-domain formalization roadmap
+├── ROADMAP.md                               # Whole-chemistry 21-domain formalization roadmap
 ├── LICENSE                                  # Apache-2.0
 ├── CITATION.cff
 ├── AI-POLICY.md                             # Standards for AI-assisted formalization & semantic auditing
@@ -66,19 +66,26 @@ FormalChem/
 │   └── workflows/
 │       └── ci.yml                           # GitHub Actions CI: build + kernel verification
 ├── ChemPaperLib.lean                        # Root library import module
-├── ChemPaperLib/                            # Core reusable Lean 4 chemistry library (14 domains)
+├── ChemPaperLib/                            # Core reusable Lean 4 chemistry library (21 canonical domains: 19 scientific + 2 infrastructure; planned domain folders are created on demand as verified Lean modules land)
 │   ├── Foundations/                         # Elements, stoichiometry, conservation laws, SI/CODATA units
-│   ├── Structure/                           # Molecular graphs, bonding, stereochemistry, point/space groups
+│   ├── Structure/                           # Molecular graphs, bonding, stereochemistry, point/space groups, chemical topology
 │   ├── QuantumChemistry/                    # Born–Oppenheimer, orbital symmetry, DFT/RDM interfaces & representability boundaries
-│   ├── Thermodynamics/                      # Axiomatic thermodynamics, state functions, phase rule, dissipation
-│   ├── StatisticalMechanics/                # Ensembles, partition functions, Legendre duality, TST
-│   ├── Kinetics/                            # Chemical reaction network theory (CRNT), mass-action & generalized kinetics
-│   ├── SurfaceAndCatalysis/                 # Adsorption isotherms, coverage simplices, microkinetics, lateral interactions
+│   ├── Thermodynamics/                      # Axiomatic thermodynamics, state functions, phase rule, solutions, dissipation
+│   ├── StatisticalMechanics/                # Ensembles, partition functions, Legendre duality, TST, ionization equilibria
+│   ├── Kinetics/                            # Chemical reaction network theory (CRNT), mass-action, astro/plasma & generalized kinetics
+│   ├── SurfaceAndCatalysis/                 # Adsorption isotherms, coverage simplices, microkinetics, colloid & interface chemistry
 │   ├── Electrochemistry/                    # Nernst, Butler–Volmer, Marcus theory, electrocatalytic networks
 │   ├── MaterialsAndSolidState/              # Bravais lattices, band theory, convex-hull stability, transport
-│   ├── OrganicAndInorganic/                 # Coordination/ligand field theory, electron counting, polymer statistics
-│   ├── Biochemistry/                        # Flux balance analysis (FBA), elementary flux modes, metabolic control
+│   ├── OrganicAndInorganic/                 # Coordination/ligand field theory, electron counting, physical organic & supramolecular
+│   ├── Biochemistry/                        # Flux balance analysis (FBA), elementary flux modes, metabolic control, medicinal & PK/PD
 │   ├── Dynamics/                            # Positive-orthant/simplex invariance, Lyapunov, LaSalle, Chetaev tools
+│   ├── AnalyticalChemistry/                 # Acid-base equilibria, Beer–Lambert, chromatography, chemometrics
+│   ├── PolymerAndSoftMatter/                # Step-growth, Flory–Stockmayer gelation, Flory–Huggins, chain statistics & self-assembly
+│   ├── ChemicalEngineering/                 # Reactors (PFR/CSTR), transport, separations, process safety & green metrics
+│   ├── SpectroscopyAndPhotochemistry/       # Selection rules, vibronic spectra, Lorentz/Bloch lineshapes, photophysics
+│   ├── NuclearAndRadiochemistry/            # Bateman decay chains, nuclear stability, Rayleigh & kinetic isotope effects
+│   ├── ComputationalChemistry/              # E(3)-equivariant PES, symplectic MD integrators, basis-set interlacing, Hessian index
+│   ├── EnvironmentalAndGeochemistry/        # Pourbaix diagrams, aquatic carbonate equilibria, atmospheric cycles, box models
 │   ├── Megatheorems/                        # Audited upstream textbook axioms pending discharge
 │   │   ├── README.md
 │   │   └── registry.yaml
@@ -102,7 +109,7 @@ FormalChem/
 
 ### Key Documentation
 
-- [Whole-Chemistry Roadmap (`ROADMAP.md`)](ROADMAP.md) — ecosystem positioning, upstream evaluation & independent-reproduction policy, concrete formalization targets across all 14 domains, and Milestone 1–2 expansion plans.
+- [Whole-Chemistry Roadmap (`ROADMAP.md`)](ROADMAP.md) — ecosystem positioning, upstream evaluation & independent-reproduction policy, concrete formalization targets across all 21 domains (19 scientific + 2 infrastructure) plus cross-cutting sub-namespaces, and Milestone 1–2 expansion plans.
 - [Formal Statements Index (`STATEMENTS.md`)](STATEMENTS.md) — paper, conjecture, and comparator targets synchronized with `formalization.yaml`.
 - [Kernel-Verified Proofs Index (`PROOFS.md`)](PROOFS.md) — zero-`sorry` theorems verified under Lean 4 kernel axiom checks.
 - [Megatheorems Policy & Registry (`ChemPaperLib/Megatheorems/README.md`)](ChemPaperLib/Megatheorems/README.md) — admission criteria, CI enforcement, and discharge workflow.
