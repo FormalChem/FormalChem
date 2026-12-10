@@ -20,9 +20,9 @@ FormalChem is inclusive and welcomes interoperability with Apache-2.0/MIT open-s
 
 Accordingly, FormalChem explicitly distinguishes between two categories of external code:
 
-- **Independently compiled & kernel-verified in FormalChem**:
-  - **[`leanprover-community/mathlib4`](https://github.com/leanprover-community/mathlib4) (`Mathlib v4.36.0`, Apache-2.0)**: pinned in [`lakefile.toml`](lakefile.toml) and compiled end-to-end with FormalChem.
-  - **Vendored `openai/math` / `BitMiracle-AI` persistence modules ([`vendor/openai-math-persistence/`](vendor/openai-math-persistence/ATTRIBUTION.md), Apache-2.0)**: pinned commit SHAs recorded in [`vendor/openai-math-persistence/ATTRIBUTION.md`](vendor/openai-math-persistence/ATTRIBUTION.md), compiled as `GACPersistence`, scanned by `scripts/check_repo.py`, and kernel-audited inside FormalChem's CI in support of `M1-B2`.
+- **Pinned foundation & independently compiled external code in FormalChem**:
+  - **[`leanprover-community/mathlib4`](https://github.com/leanprover-community/mathlib4) (`Mathlib v4.36.0`, Apache-2.0)**: pinned upstream-built foundation (tag `v4.36.0` in [`lakefile.toml`](lakefile.toml), commit SHA in [`lake-manifest.json`](lake-manifest.json), fetched via official precompiled oleans).
+  - **Vendored `openai/math` / `BitMiracle-AI` persistence modules ([`vendor/openai-math-persistence/`](vendor/openai-math-persistence/ATTRIBUTION.md), Apache-2.0)**: pinned commit SHAs recorded in [`vendor/openai-math-persistence/ATTRIBUTION.md`](vendor/openai-math-persistence/ATTRIBUTION.md), independently compiled as `GACPersistence`, scanned by `scripts/check_repo.py`, and kernel-audited inside FormalChem's CI in support of `M1-B2`.
 - **External ecosystem projects tracked for future evaluation**: All other sibling repositories mentioned in this roadmap (`Physlib`, `lean_dft`, `fqchem`, `formal-papers`, `marpaia/crnt-lean`, `leanbio`, `ATOMSLab` repositories, `LeanDojo` repositories, `RealLike`, `chem-genealogy-public`, etc.) are cited according to the scope and claims **reported in their public repositories** and have **not yet been independently reproduced, semantically audited, or kernel-verified by FormalChem**.
 
 ### Permissive Lean 4 Scientific Ecosystems (Apache-2.0 / MIT — Verified Foundations & Evaluation Candidates)
