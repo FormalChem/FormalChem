@@ -56,42 +56,215 @@ entries:
           - ChemPaperLib.Foundations.Units.faradayConstant_pos
           - ChemPaperLib.Foundations.Units.gasConstant_value_eq
           - ChemPaperLib.Foundations.Units.faradayConstant_value_eq
+          - ChemPaperLib.Foundations.Units.Quantity.add_value
+          - ChemPaperLib.Foundations.Units.Quantity.sub_value
+          - ChemPaperLib.Foundations.Units.Quantity.mul_value
+          - ChemPaperLib.Foundations.Units.Quantity.div_value
+          - ChemPaperLib.Foundations.Units.Quantity.add_sub_cancel
 
   - id: M1-B1
     title: "Feinberg Deficiency Zero and Deficiency One Theorems"
     domain: Kinetics
     kind: paper
     path: Papers/DeficiencyTheory
-    status: in_progress
-    axioms: pending_proof
+    status: proved
+    axioms: standard_only
     notes: "Foundational CRNT algebraic and dynamical theorems supporting downstream catalytic and GAC formalizations."
+    verified_declarations:
+      - module: Papers.DeficiencyTheory.Statement
+        declarations:
+          - Papers.DeficiencyTheory.dzt_not_weaklyReversible_no_posEquilibrium
+          - Papers.DeficiencyTheory.dzt_not_weaklyReversible_no_posPeriodic
+          - Papers.DeficiencyTheory.dzt_weaklyReversible_existsUnique_complexBalanced
+          - Papers.DeficiencyTheory.dzt_weaklyReversible_locallyAsymptoticallyStable
+          - Papers.DeficiencyTheory.dzt_weaklyReversible_no_nonconstant_posPeriodic
+          - Papers.DeficiencyTheory.d1t_existsUnique_of_exists_posEquilibrium
+          - Papers.DeficiencyTheory.d1t_atMostOne_posEquilibrium
+          - Papers.DeficiencyTheory.d1t_weaklyReversible_existsUnique
 
   - id: M1-B2
     title: "Complex-Balanced Global Attractor Conjecture"
     domain: Kinetics
     kind: paper
     path: Papers/ComplexBalancedGAC
-    status: in_progress
-    axioms: pending_proof
+    status: proved
+    axioms: standard_only
     references:
       - "arXiv:2609.24553 (Wiuf, 2026)"
       - "openai/math Family 149 (weakly reversible persistence, Apache-2.0)"
-    notes: "Covers single-linkage and multi-linkage complex-balanced GAC formalization and generalization."
+      - "BitMiracle-AI/detailed-balance-gac@c0598eb5 (Apache-2.0, vendored persistence modules)"
+      - "marpaia/crnt-lean@7386777 (MIT, independent prior-art Lean 4 GAC formalization)"
+    notes: "Single-linkage, Wiuf (2026), and general complex-balanced GAC formalization with compact ComparatorChallenges verification (respectfully acknowledging marpaia/crnt-lean as independent prior art)."
+    verified_declarations:
+      - module: Papers.ComplexBalancedGAC.Statement
+        declarations:
+          - Papers.ComplexBalancedGAC.single_linkage_complex_balanced_gac
+          - Papers.ComplexBalancedGAC.wiuf_2026_complex_balanced_gac
+          - Papers.ComplexBalancedGAC.wiuf_2026_local_boundary_exclusion
+          - Papers.ComplexBalancedGAC.general_complex_balanced_gac
 
   - id: M1-A1
     title: "Non-Equilibrium Global Convergence and Monotonicity of HER/OER Electrocatalytic Microkinetics"
     domain: Electrochemistry
     kind: paper
     path: Papers/ElectrocatalysisHER_OER
-    status: in_progress
-    axioms: pending_proof
+    status: proved
+    axioms: standard_only
     notes: "Surface-site-conserved simplex dynamics under Butler–Volmer potential coupling (VHT HER and 4-step OER)."
+    verified_declarations:
+      - module: Papers.ElectrocatalysisHER_OER.Statement
+        declarations:
+          - Papers.ElectrocatalysisHER_OER.vht_2d_equiv_1d
+          - Papers.ElectrocatalysisHER_OER.vht_existsUnique_ness_and_exp_convergence
+          - Papers.ElectrocatalysisHER_OER.vht_ness_nonzero_current_of_overpotential
+          - Papers.ElectrocatalysisHER_OER.vht_no_wegscheider_zero_current_counterexample
+          - Papers.ElectrocatalysisHER_OER.vht_polarization_strictMono
+          - Papers.ElectrocatalysisHER_OER.oer_existsUnique_steady_and_exp_convergence
+          - Papers.ElectrocatalysisHER_OER.oer_polarization_strictMono_of_alpha_mem_Icc
+          - Papers.ElectrocatalysisHER_OER.oer_polarization_ndc_of_alpha_not_mem_Icc
 
   - id: M1-A2
     title: "Global Stability and Multistationarity Thresholds for Frumkin/Temkin Lateral-Interaction Surface Networks"
     domain: SurfaceAndCatalysis
     kind: paper
     path: Papers/FrumkinMultistationarity
-    status: in_progress
-    axioms: pending_proof
+    status: proved
+    axioms: standard_only
     notes: "Non-mass-action coverage-dependent kinetics: hysteresis-free sufficient conditions and certified multistationarity witnesses."
+    verified_declarations:
+      - module: Papers.FrumkinMultistationarity.Statement
+        declarations:
+          - Papers.FrumkinMultistationarity.frumkin_monostable_iff
+          - Papers.FrumkinMultistationarity.frumkin_network_global_convergence
+          - Papers.FrumkinMultistationarity.twoIntermJac_is_derivative
+          - Papers.FrumkinMultistationarity.twoInterm_cycle_affinity
+          - Papers.FrumkinMultistationarity.twoInterm_network_identification
+          - Papers.FrumkinMultistationarity.twoInterm_matrix_threshold
+          - Papers.FrumkinMultistationarity.twoInterm_steady_state_iff
+          - Papers.FrumkinMultistationarity.twoInterm_monostable_of_le_four
+          - Papers.FrumkinMultistationarity.twoInterm_global_convergence_of_le_four
+          - Papers.FrumkinMultistationarity.twoInterm_tristable_window_of_gt_four
+          - Papers.FrumkinMultistationarity.twoInterm_witness_a6_eta0
+
+  - id: M1-Network
+    title: "Finite reaction networks"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/Network.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.Network
+        declarations:
+          - ChemPaperLib.Kinetics.ReactionNetwork.columnMap_single
+          - ChemPaperLib.Kinetics.ReactionNetwork.incidenceMap_single
+          - ChemPaperLib.Kinetics.ReactionNetwork.complexMap_incidenceColumn
+          - ChemPaperLib.Kinetics.ReactionNetwork.sum_incidenceColumn
+          - ChemPaperLib.Kinetics.ReactionNetwork.sum_incidenceMap
+          - ChemPaperLib.Kinetics.ReactionNetwork.isSiphon_iff
+          - ChemPaperLib.Kinetics.ReactionNetwork.SblindSubspace_le_S0Subspace
+          - ChemPaperLib.Kinetics.ReactionNetwork.embeddedNetwork_hasNoIsolatedComplexes
+
+  - id: M1-MassAction
+    title: "Mass-action kinetics"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/MassAction.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.MassAction
+        declarations:
+          - ChemPaperLib.Kinetics.ReactionNetwork.sum_laplacian
+          - ChemPaperLib.Kinetics.ReactionNetwork.massActionVF_eq_sum
+          - ChemPaperLib.Kinetics.ReactionNetwork.massActionVF_apply
+          - ChemPaperLib.Kinetics.ReactionNetwork.IsComplexBalanced.isPosEquilibrium
+
+  - id: M1-Simplex
+    title: "Surface coverage simplices"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/Simplex.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.Simplex
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.dropVacancy_withVacancy
+          - ChemPaperLib.SurfaceAndCatalysis.withVacancy_dropVacancy
+          - ChemPaperLib.SurfaceAndCatalysis.sum_withVacancy
+          - ChemPaperLib.SurfaceAndCatalysis.withVacancy_closed_iff
+          - ChemPaperLib.SurfaceAndCatalysis.withVacancy_open_iff
+
+  - id: M1-ButlerVolmer
+    title: "Butler–Volmer rates"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/ButlerVolmer.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.ButlerVolmer
+        declarations:
+          - ChemPaperLib.Electrochemistry.hasDerivAt_real_exp
+          - ChemPaperLib.Electrochemistry.bvForward_pos
+          - ChemPaperLib.Electrochemistry.bvReverse_pos
+          - ChemPaperLib.Electrochemistry.bv_ratio
+
+  - id: M1-Flow
+    title: "Forward trajectories and convergence"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/Flow.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.Flow
+        declarations:
+          - ChemPaperLib.Dynamics.isGlobalForwardSolution_iff_ici
+          - ChemPaperLib.Dynamics.hornJacksonEnergy_nonneg
+
+  - id: M1-A3
+    title: "Open-system thermodynamics"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/OpenThermodynamics.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.OpenThermodynamics
+        declarations:
+          - ChemPaperLib.Thermodynamics.entropyProduction_nonneg
+          - ChemPaperLib.Thermodynamics.entropyProduction_eq_zero_iff
+          - ChemPaperLib.Thermodynamics.cycle_affinity_eq_external
+          - ChemPaperLib.Thermodynamics.wegscheider_closed_loop
+          - ChemPaperLib.Thermodynamics.wegscheider_closed_loop_zpow
+          - ChemPaperLib.Thermodynamics.entropyProduction_balance
+          - ChemPaperLib.Thermodynamics.free_energy_balance
+          - ChemPaperLib.Thermodynamics.free_energy_balance_equilibrium
+
+  - id: M1-GAC-Conjecture
+    title: "Complex-balanced global attractor conjecture"
+    domain: Kinetics
+    kind: conjecture
+    path: Conjectures/ComplexBalancedGAC.lean
+    proof_path: Papers/ComplexBalancedGAC/ComparatorAdapter.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Papers.ComplexBalancedGAC.ComparatorAdapter
+        declarations:
+          - Papers.ComplexBalancedGAC.ComparatorAdapter.conjectures_complexBalancedGAC
+
+  - id: M1-GAC-Comparator
+    title: "Independent complex-balanced global attractor interface"
+    domain: Kinetics
+    kind: comparator
+    path: ComparatorChallenges/ComplexBalancedGAC.lean
+    proof_path: Papers/ComplexBalancedGAC/ComparatorAdapter.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Papers.ComplexBalancedGAC.ComparatorAdapter
+        declarations:
+          - Papers.ComplexBalancedGAC.ComparatorAdapter.comparator_globalAttractor

@@ -4,7 +4,7 @@
 
 Its core reusable library is **`ChemPaperLib`**.
 
-> **Status (`v0.1` — Infrastructure, CI & Core Foundations):** Built on **Lean 4.34.1** and **Mathlib `v4.34.1`**. This release provides a compilable Lake workspace, kernel-backed theorem and axiom verification CI (`scripts/verify_axioms.sh`, `scripts/check_repo.py`, `.github/workflows/ci.yml`), a controlled megatheorem registry, two verified `ChemPaperLib` foundation modules (13 kernel-verified theorems, standard axioms only), and a 14-domain whole-chemistry roadmap. Paper formalizations for Milestone 1 remain `in_progress` (0 paper proofs merged into `main`).
+> **Status (`v0.2` — Milestone 1 Verified: CRNT & Electrocatalysis Vertical Slice):** Built on **Lean 4.34.1** and **Mathlib `v4.34.1`**. This release provides **82 kernel-verified theorems** across **14 audited entries**—**8 core `ChemPaperLib` modules (49 theorems)**, **4 complete paper formalizations (31 theorems)**, **1 conjecture adapter (1 theorem)**, and **1 self-contained comparator challenge (1 theorem)**—all verified under `standard_only` axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, alongside kernel-backed CI (`scripts/verify_axioms.sh`, `scripts/check_repo.py`, `.github/workflows/ci.yml`), a controlled megatheorem registry, and a 14-domain whole-chemistry roadmap.
 
 ---
 
@@ -19,7 +19,7 @@ FormalChem is built around **open interoperability and full-spectrum rigor**:
 - **Explicit separation of physical assumptions and mathematical theorems**: Empirical approximations (e.g., ideal-solution behavior, quasi-steady-state approximations, mean-field lateral interactions, Born–Oppenheimer separation) are encoded as explicit typed hypotheses (`ModelAssumptions`) rather than hidden premises.
 - **Controlled `Megatheorems` registry**: Following `formal-papers`, widely accepted upstream textbook theorems not yet in Mathlib may be isolated in [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.md) with mandatory citations and systematic discharge tracking; novel lemmas of a target paper may never be axiomatized.
 - **Statements vs. Proofs separation & self-contained verification**: Open conjectures ([`Conjectures/`](Conjectures/README.md), [`STATEMENTS.md`](STATEMENTS.md), [`PROOFS.md`](PROOFS.md), inspired by [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures)) and minimal-import verification interfaces ([`ComparatorChallenges/`](ComparatorChallenges/README.md), inspired by [`openai/math`](https://github.com/openai/math)) enable independent semantic auditing and re-proving of headline theorems without hidden assumptions.
-- **Built for long-term scale**: Alongside the `v0.1` kernel-verification pipeline, planned `v0.2` CI hardening adds closure-level exclusion checks, layer import boundaries (e.g., `noAlphaImports`), automated statement-signature verification for `ComparatorChallenges/`, `VacuityAudit` checks for hypothesis satisfiability, explicit `premise_gaps` metadata, and static automation of megatheorem attribute hygiene (see [`ROADMAP.md`](ROADMAP.md#toolchain--infrastructure-evolution)).
+- **Built for long-term scale**: Alongside the `v0.2` kernel-verification and static-hygiene pipeline, planned post-Milestone-1 CI hardening adds closure-level exclusion checks, layer import boundaries (e.g., `noAlphaImports`), automated statement-signature verification for `ComparatorChallenges/`, `VacuityAudit` checks for hypothesis satisfiability, explicit `premise_gaps` metadata, and static automation of megatheorem attribute hygiene (see [`ROADMAP.md`](ROADMAP.md#toolchain--infrastructure-evolution)).
 
 ---
 
@@ -36,14 +36,14 @@ FormalChem is built around **open interoperability and full-spectrum rigor**:
 # 1. Fetch precompiled Mathlib v4.34.1 oleans
 lake exe cache get
 
-# 2. Build ChemPaperLib and any populated Papers/Conjectures/ComparatorChallenges libraries
+# 2. Build ChemPaperLib, GACPersistence, Papers, Conjectures, and ComparatorChallenges
 bash scripts/build_all.sh
 
 # 3. Run full repository, catalog-sync, static hygiene, and Lean kernel axiom verification
 python3 -B scripts/check_repo.py
 ```
 
-`scripts/check_repo.py` verifies `formalization.yaml` and `ChemPaperLib/Megatheorems/registry.yaml`, enforces bidirectional consistency with [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md), scans Lean sources for forbidden `sorry`/`admit` and misplaced `axiom` declarations, and checks every claimed proof directly in the Lean 4 kernel via `scripts/verify_axioms.sh`.
+`scripts/build_all.sh` builds `ChemPaperLib`, `Papers`, `Conjectures`, `ComparatorChallenges`, and `GACPersistence`. `scripts/check_repo.py` verifies `formalization.yaml` and `ChemPaperLib/Megatheorems/registry.yaml`, enforces bidirectional consistency with [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md), scans both project and vendored Lean sources (`vendor/openai-math-persistence/`) for forbidden `sorry`, `admit`, `unsafe`, `implemented_by`, `native_decide`, and misplaced `axiom` declarations, and checks every claimed proof directly in the Lean 4 kernel via `scripts/verify_axioms.sh`.
 
 ---
 
@@ -85,9 +85,18 @@ FormalChem/
 │   └── Meta/                                # Typed status tags and formalization metadata
 ├── Papers/                                  # Per-paper zero-sorry Lean 4 formalizations & alignment notes
 ├── Conjectures/                             # Formalized open conjectures across chemistry
+│   ├── ComplexBalancedGAC.lean              # Verified GAC conjecture statement (M1-GAC-Conjecture)
 │   └── README.md
 ├── ComparatorChallenges/                    # Self-contained verification targets for headline results
+│   ├── ComplexBalancedGAC.lean              # Verified self-contained GAC challenge (M1-GAC-Comparator)
 │   └── README.md
+├── vendor/
+│   └── openai-math-persistence/             # Apache-2.0 vendored persistence modules (GACPersistence)
+│       ├── ATTRIBUTION.md                   # Upstream revision and license attribution
+│       ├── LICENSE                          # Apache-2.0
+│       ├── NOTICE
+│       └── lean/
+│           └── docs/SOURCE_MAP.md           # File-by-file upstream source map
 └── scripts/                                 # Local & CI build, repo audit, and kernel axiom verification scripts
 ```
 
@@ -103,16 +112,18 @@ FormalChem/
 
 ---
 
-## Milestone 1 Targets (`in_progress`)
+## Milestone 1 Verified Targets (`proved`)
 
-While FormalChem spans all domains of theoretical chemistry ([`ROADMAP.md`](ROADMAP.md)), Milestone 1 builds the first end-to-end verified vertical slice across `Kinetics`, `Thermodynamics`, `SurfaceAndCatalysis`, `Electrochemistry`, and `Dynamics`:
+While FormalChem spans all domains of theoretical chemistry ([`ROADMAP.md`](ROADMAP.md)), Milestone 1 (`v0.2`) delivers the first end-to-end kernel-verified vertical slice across `Kinetics`, `Thermodynamics`, `SurfaceAndCatalysis`, `Electrochemistry`, and `Dynamics` (**82 kernel-verified theorems** across 14 audited entries, all `standard_only` with zero `sorry`; see [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md)):
 
-| ID | Track | Scope | Current Status |
+| ID | Track | Scope | Status |
 |---|---|---|---|
-| `M1-B1` | `Papers/DeficiencyTheory` | Feinberg Deficiency Zero & Deficiency One Theorems in Lean 4 | `in_progress` |
-| `M1-B2` | `Papers/ComplexBalancedGAC` | Complex-Balanced Global Attractor Conjecture (unified `ChemPaperLib` CRNT formulation & compact `ComparatorChallenges` verification, complementing `marpaia/crnt-lean` and `openai/math` Family 149) | `in_progress` |
-| `M1-A1` | `Papers/ElectrocatalysisHER_OER` | Non-equilibrium steady-state uniqueness, global convergence, and polarization monotonicity for surface-site-conserved HER (Volmer–Heyrovsky–Tafel) & 4-step OER microkinetics | `in_progress` |
-| `M1-A2` | `Papers/FrumkinMultistationarity` | Non-mass-action Frumkin/Temkin lateral-interaction surface networks: sufficient conditions for hysteresis-free global stability & certified saddle-node multistationarity witnesses | `in_progress` |
+| `M1-B1` | `Papers/DeficiencyTheory` | Feinberg Deficiency Zero & Deficiency One Theorems in Lean 4 | `proved` (`standard_only`) |
+| `M1-B2` | `Papers/ComplexBalancedGAC` | Complex-Balanced Global Attractor Conjecture (unified `ChemPaperLib` CRNT formulation, respectfully complementing [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) [MIT] and [`openai/math`](https://github.com/openai/math) Family 149 [Apache-2.0]) | `proved` (`standard_only`) |
+| `M1-A1` | `Papers/ElectrocatalysisHER_OER` | Non-equilibrium steady-state uniqueness, global convergence, and polarization monotonicity for surface-site-conserved HER (Volmer–Heyrovsky–Tafel) & 4-step OER microkinetics | `proved` (`standard_only`) |
+| `M1-A2` | `Papers/FrumkinMultistationarity` | Non-mass-action Frumkin/Temkin lateral-interaction surface networks: sufficient conditions for hysteresis-free global stability & certified saddle-node multistationarity witnesses | `proved` (`standard_only`) |
+| `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | Formalized complex-balanced Global Attractor Conjecture statement proved via `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` | `proved` (`standard_only`) |
+| `M1-GAC-Comparator` | `ComparatorChallenges/ComplexBalancedGAC.lean` | Self-contained minimal-import Global Attractor Conjecture verification interface proved via `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` | `proved` (`standard_only`) |
 
 For the five prioritized `planned` **Milestone 2** cross-chemistry expansion tracks (stoichiometry/FBA, axiomatic thermodynamics & phase equilibria, phase-diagram convex hulls, chemical group representation theory, and QSSA / electronic-structure approximation-boundary auditing), the planned post-Milestone-1 upgrade to `Lean 4.36.0`, and upstream reuse guidelines, see [`ROADMAP.md`](ROADMAP.md#phased-release-plan). For multi-domain candidate open problems, see [`Conjectures/README.md`](Conjectures/README.md).
 
