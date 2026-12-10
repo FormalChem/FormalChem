@@ -38,7 +38,7 @@ python3 -B scripts/check_repo.py
 
 **6. 索引同步。** `STATEMENTS.md` 与 `PROOFS.md` 按表格解析：各自必须恰好包含一张固定表头的表；每行 ID 必须存在于目录且只出现一次；域、路径、状态、公理配置必须与目录一致；`PROOFS.md` 的定理集合必须与 `verified_declarations` 完全一致——同名、不重复、不遗漏。
 
-**7. 陈述哈希锁。** 该检查在敏感信息扫描之前运行，因此即使另有文件违反卫生规则，被篡改的陈述也会被报出。`scripts/statement_hashes.json` 把每个论文套件各一份 `Statement.lean`，加上猜想与 comparator 挑战——目前共八个文件——映射到整文件 SHA-256，`scripts/check_repo.py` 逐个重算。摘要不符、被锁文件缺失、以及匹配到规则却未登记的文件，都会报错。
+**7. 陈述哈希锁。** 该检查在敏感信息扫描之前运行，因此即使另有文件违反卫生规则，被篡改的陈述也会被报出。`scripts/statement_hashes.json` 把八个文件映射到整文件 SHA-256，`scripts/check_repo.py` 逐个重算。范围由三条路径模式界定——`Conjectures/*.lean`、`ComparatorChallenges/*.lean` 与 `Papers/*/Statement.lean`——今天匹配六份论文 `Statement.lean`、一份顶层猜想文件与 comparator 挑战。这些模式不递归，因此嵌在这些目录之下的陈述（例如 `Conjectures/Mohar/` 下的文件）不在锁内。摘要不符、被锁文件缺失、以及匹配到规则却未登记的文件，都会报错。
 
 锁覆盖的范围比看上去窄。它按整文件计算，因此在被锁陈述文件**内部**改动证明体同样会改变摘要；而被锁陈述导入的文件（例如 `Defs.lean`）完全不在锁内。"只改证明体"因此是一条由审查执行的贡献规则，检查器只回答这八个文件是否与登记时逐字节一致。
 

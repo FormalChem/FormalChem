@@ -15,7 +15,7 @@ For a nonempty finite simple graph $G = (V, E)$ on $n = |V| \ge 1$ vertices with
 1. **Complete Resolution of Mohar's (2015) Conjecture for All $d \ge 2$** (`D4/` and `General/` — 47 modules)
    - For every integer $d \ge 2$ and every nonempty finite simple graph $G$ with maximum degree $\Delta(G) \le d$, both median eigenvalues satisfy
      $$-\sqrt{d-1} \le \lambda_\ell(G) \le \lambda_h(G) \le \sqrt{d-1}, \qquad |\lambda_h(G)|, |\lambda_\ell(G)| \le \sqrt{d-1}.$$
-   - Entry modules: [`General/MoharAllD.lean`](General/MoharAllD.lean), [`General/MoharTheorem.lean`](General/MoharTheorem.lean), [`General/LargeD.lean`](General/LargeD.lean), and [`D4/Main.lean`](D4/Main.lean) (standalone $d = 4$ lower-median certificate).
+   - Selected proof modules: [`General/MoharAllD.lean`](General/MoharAllD.lean), [`General/MoharTheorem.lean`](General/MoharTheorem.lean), [`General/LargeD.lean`](General/LargeD.lean), and [`D4/Main.lean`](D4/Main.lean) (standalone $d = 4$ lower-median certificate).
    - Combines a uniform five-interval analytic proof for all $d \ge 40$, the perfect-square case $d = k^2 + 1$, an odd-degree neighborhood-wedge moment inequality for $d \in \{3, 7\}$, pure-kernel reflective Sylvester-resultant integrality certificates for the finite non-square degrees below $40$, and a dedicated quartic proof for $d = 2$.
 
 2. **Disproof of Acharya–Jiang–Zhang (`arXiv:2603.27434`) Conjecture 6.4** (`Extensions/Conjecture64Disproof.lean`, `Extensions/Conjecture64Connected.lean`)

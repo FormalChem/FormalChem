@@ -5,11 +5,12 @@
 
 `Conjectures/` 收录跨化学各分支的开放数学问题的 Lean 4 陈述；进入 `statement_audited` 前须通过独立语义审查，现有条目的审查公开记录为待核定。形态参考 `google-deepmind/formal-conjectures`。
 
-> **当前状态：** **2 项已验证形式化**——
+> **当前状态（`v0.2`，`Lean 4.36.0` / `Mathlib v4.36.0`）：** **2 项已验证形式化**——
 > 1. [`ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean)（`M1-GAC-Conjecture`，`Kinetics`，经 [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean) 在 `standard_only` 公理下 `proved`，建立在由 [`openai/math`](https://github.com/openai/math) Family 149 / [`BitMiracle-AI/detailed-balance-gac`](https://github.com/BitMiracle-AI/detailed-balance-gac) 引入并在 FormalChem 中编译的 Apache-2.0 持久性模块之上，并致谢 [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) 报告的独立在先工作 [MIT]）；以及
 > 2. [`Mohar/`](Mohar/README.md)（`Conjecture-Mohar-MedianEigenvalues`，`Structure`，`proved`，`standard_only`，**64 条验证声明，分布于 52 个 Lean 4 模块**，覆盖所有整数 $d \ge 2$ 的 Mohar 中位特征值猜想、Acharya–Jiang–Zhang 猜想 6.4 的连通与非连通反例、非射影平面与 $d = 4$ 的定量谱间隙，以及面向猜想 6.2 的结构界与矩障碍）。
 >
-> 下面的候选清单是尚未形式化的 `candidate` 材料，不是已验证结论；相关审查记录为待核定。
+>
+> 下面的候选清单是尚未形式化的 `candidate` 材料，有待起草与语义审查；相关审查记录为待核定。
 
 开放陈述的通用政策见 [`AI-POLICY.md`](../AI-POLICY.zh-CN.md)，生命周期词汇见 [`docs/zh-CN/architecture.md`](../docs/zh-CN/architecture.md)。
 

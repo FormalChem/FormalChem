@@ -43,9 +43,9 @@
 | **第二档 —— 研究级可形式化化学** | 1,500–2,500 | 4,500–7,500 | 20,000–40,000 |
 | **第三档 —— 真正未决问题** | 50–150 条经审查的猜想 | 每条一个陈述 | 由 `Conjectures/` 跟踪 |
 
-两个定理数测的不是同一件事：`key_theorems` 是目录自身的枚举，每模块固定三条目标陈述；较大的那个数估计的是完成后的库在 `verified_declarations` 中登记的规模，因为每个模块还会带支撑引理与辅助构造。
+两个定理数测的不是同一件事：`key_theorems` 是目录自身的枚举，每模块固定三条目标陈述，因此当前 458 个模块给出 1,374 条；较大的那个数估计的是完成后的库在 `verified_declarations` 中登记的规模，因为每个模块还会带支撑引理与辅助构造。目录今天仍低于第一档：458 个模块对 600 的下限。
 
-目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 只保存 `proved` 或 `statement_audited` 的 Lean 条目，以保持精小而可核验；[`catalog/domains/<Domain>.yaml`](catalog/domains/) 保存未认领的地基目标，每域一个文件，记录的是意图而非证据。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)（经典硬定理，供独立重新证明）和 [`Conjectures/`](Conjectures/README.zh-CN.md)（真正开放问题）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
+目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 是登记簿——当前 56 个条目全部为 `proved`，仓库政策只收 `proved` 与 `statement_audited`，尽管校验器同时接受 `planned` 与 `in_progress`——因此保持精小而可核验；[`catalog/domains/<Domain>.yaml`](catalog/domains/) 保存未认领的地基目标，每域一个文件，记录的是意图而非证据。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)（经典硬定理，供独立重新证明）和 [`Conjectures/`](Conjectures/README.zh-CN.md)（真正开放问题）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
 ## 快速开始
 
@@ -78,7 +78,7 @@ python3 -B scripts/check_repo.py
 | `Meta` | 1 | 2 |
 | `Megatheorems` | 0 | 0 |
 
-**第 2 层 —— 核心物理与理论化学**（22 条目，249 定理）
+**第 2 层 —— 核心物理与理论化学**（23 条目，313 定理）
 
 | 学科域 | 条目 | 定理 |
 |---|---|---|

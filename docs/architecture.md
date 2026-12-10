@@ -84,7 +84,7 @@ The domain list is duplicated as a fixed list in `scripts/check_repo.py` and as 
   scope_notes: "..."
 ```
 
-**What it is not.** The catalog makes no claim that anything is proved. It is not read by `scripts/check_repo.py`, is not part of the index synchronization, and is outside the kernel-verified record; it is validated against its own schema and reviewed like any other contributed metadata. Nothing in it may duplicate a `formalization.yaml` entry: a module graduates by being proved, registered and **deleted from the catalog file** in the same pull request, so the two stores never list the same module.
+**What it is not.** The catalog makes no claim that anything is proved. It is not read by `scripts/check_repo.py`, is not part of the index synchronization, and is outside the kernel-verified record; contributors and reviewers hold it to its own schema; no automated check reads it. Nothing in it may duplicate a `formalization.yaml` entry: a module graduates by being proved, registered and **deleted from the catalog file** in the same pull request, so the two stores never list the same module.
 
 **Why the split.** `formalization.yaml` stays small and machine-checkable, while the roadmap can grow to thousands of entries without turning into a registry of unverifiable intentions. The tier targets that the catalog serves—600–800 modules for the textbook core, 1,500–2,500 for research-level foundations—are in [`ROADMAP.md`](../ROADMAP.md), with the two different theorem counts kept explicit there.
 

@@ -131,13 +131,13 @@ Taxonomy coverage is complete, so the remaining work is depth. [`catalog/`](cata
 | **2 — research-grade formalizable chemistry** | 1,500–2,500 | 4,500–7,500 | 20,000–40,000 |
 | **3 — genuinely open problems** | 50–150 audited conjectures | one statement per entry | tracked in `Conjectures/` |
 
-The two theorem counts measure different things and are not interchangeable. `key_theorems` is what the catalog enumerates: exactly three target statements per module, so its tier figure is three times the module count. The larger figure estimates what a finished module registers in `formalization.yaml` as `verified_declarations`—roughly twelve to sixteen per module, because each also carries supporting lemmas and helper constructions. The larger figure is an estimate; the smaller one is the catalog's own enumeration today.
+The two theorem counts measure different things and are not interchangeable. `key_theorems` is what the catalog enumerates: exactly three target statements per module, so its tier figure is three times the module count. The larger figure estimates what a finished module registers in `formalization.yaml` as `verified_declarations`—roughly twelve to sixteen per module, because each also carries supporting lemmas and helper constructions. The larger figure is an estimate of a finished library, not an inventory. The catalog's own enumeration today is 458 modules and 1,374 targets—below the Tier 1 band, whose floor is 600 modules.
 
 ### Storage layering
 
 At that scale the registry has to stay usable, so content is split by what it claims:
 
-- **`formalization.yaml`** holds only Lean entries that are `proved` or `statement_audited`. It stays the machine-checked core of the repository.
+- **`formalization.yaml`** is the registry: all 56 current entries are `proved`, and repository policy keeps the file to `proved` and `statement_audited` entries. The validator additionally accepts `planned` and `in_progress`; policy confines large unclaimed roadmaps to the catalog. It stays the machine-checked core of the repository.
 - **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** holds the unclaimed foundation targets, one file per domain so that two contributors claiming modules in different domains never touch the same file. These are statements of what could be built, not entries with proofs.
 - **`ComparatorChallenges/`** holds classical hard theorems stated in minimal form, so an outsider can re-prove them independently.
 - **`Conjectures/`** holds genuinely open problems, admitted only after a primary-literature check.
@@ -165,7 +165,7 @@ Six interdisciplinary subfields map onto explicit sub-namespaces rather than new
 
 **Completed.** Lean 4.36.0 / Mathlib `v4.36.0` convergence, with all earlier results re-verified on the new line. CI enforces compiler-trust guards, the megatheorem automation firewall, the core-layer import boundary, and the exact synchronization of catalog and indexes described in [`docs/verification.md`](docs/verification.md).
 
-- **Statement hash lock (`scripts/statement_hashes.json`).** The audited statement files—one per paper suite, plus the conjecture and the comparator challenge—are pinned by SHA-256 and checked on every run. The lock covers whole files: editing a proof inside one of them changes the digest, and imported definition files are not covered, so "proof bodies only" remains a review rule rather than a machine guarantee. Extending the lock to definitions is still planned.
+- **Statement hash lock (`scripts/statement_hashes.json`).** Eight audited statement files—six paper `Statement.lean` files, one top-level conjecture file and the comparator challenge—are pinned by SHA-256 and checked on every run. The lock is path-scoped by three patterns (`Conjectures/*.lean`, `ComparatorChallenges/*.lean`, `Papers/*/Statement.lean`) and is not recursive, so nested statements such as those under `Conjectures/Mohar/` are outside it. The lock covers whole files: editing a proof inside one of them changes the digest, and imported definition files are not covered, so "proof bodies only" remains a review rule rather than a machine guarantee. Extending the lock to definitions is still planned.
 - **Fault-injection self-test (`scripts/self_test_ci.py`).** A miniature project is built in a temporary directory and the checkers are run against deliberately defective inputs—a tampered statement, a fake proof, an unauthorized axiom, an unregistered statement—so that "the checker catches X" is demonstrated rather than assumed.
 
 **Planned.**

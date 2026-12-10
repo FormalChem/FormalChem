@@ -52,7 +52,7 @@
 
 **How do I start if I have nothing specific in mind?** Take a foundation module from [`catalog/domains/`](../catalog/README.md). Entries graded `Starter` whose prerequisites are exactly `["Mathlib"]` are the intended first contributions: they need no in-repository prerequisite and are direct consequences of definitions. Read the `scope_notes` first—they are the assumption boundary, not commentary—and say in an issue which module you are taking so two people do not build the same one.
 
-**Is the foundation catalog checked?** Not the way the registry is. `scripts/check_repo.py` never reads `catalog/`; its 458 entries are validated against [`catalog/schema.yaml`](../catalog/schema.yaml) and reviewed like any other contributed metadata, but no kernel audit applies to a target that has no proof. The catalog records intent, and a module's status as real begins when it graduates into `formalization.yaml`.
+**Is the foundation catalog checked?** Not the way the registry is. `scripts/check_repo.py` never reads `catalog/`; its 458 entries are held to [`catalog/schema.yaml`](../catalog/schema.yaml) by review rather than by tooling, and no kernel audit applies to a target that has no proof. The catalog records intent, and a module's status as real begins when it graduates into `formalization.yaml`.
 
 ## Licensing and attribution
 

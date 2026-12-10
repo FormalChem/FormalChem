@@ -16,7 +16,7 @@
 1. **对所有 $d \ge 2$ 完整解决 Mohar（2015）猜想**（`D4/` 与 `General/`，47 个模块）
    - 对每个整数 $d \ge 2$ 及每个最大度 $\Delta(G) \le d$ 的非空有限简单图 $G$，两个中位特征值都满足
      $$-\sqrt{d-1} \le \lambda_\ell(G) \le \lambda_h(G) \le \sqrt{d-1}, \qquad |\lambda_h(G)|, |\lambda_\ell(G)| \le \sqrt{d-1}.$$
-   - 条目模块：[`General/MoharAllD.lean`](General/MoharAllD.lean)、[`General/MoharTheorem.lean`](General/MoharTheorem.lean)、[`General/LargeD.lean`](General/LargeD.lean) 与 [`D4/Main.lean`](D4/Main.lean)（$d = 4$ 下中位的独立证书）。
+   - 主要证明模块：[`General/MoharAllD.lean`](General/MoharAllD.lean)、[`General/MoharTheorem.lean`](General/MoharTheorem.lean)、[`General/LargeD.lean`](General/LargeD.lean) 与 [`D4/Main.lean`](D4/Main.lean)（$d = 4$ 下中位的独立证书）。
    - 论证组合了：对所有 $d \ge 40$ 的一致五区间解析证明、完全平方情形 $d = k^2 + 1$、针对 $d \in \{3, 7\}$ 的奇度邻域楔形矩不等式、对 $40$ 以下有限非平方度数的纯内核反射 Sylvester 结式整性证书，以及针对 $d = 2$ 的独立四次证明。
 
 2. **反驳 Acharya–Jiang–Zhang（`arXiv:2603.27434`）猜想 6.4**（`Extensions/Conjecture64Disproof.lean`、`Extensions/Conjecture64Connected.lean`）

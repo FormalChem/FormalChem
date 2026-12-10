@@ -42,9 +42,9 @@ Domain coverage is complete at the level of taxonomy, so the next work is depth 
 | **2 — research-grade formalizable chemistry** | 1,500–2,500 | 4,500–7,500 | 20,000–40,000 |
 | **3 — genuinely open problems** | 50–150 audited conjectures | one statement per entry | tracked in `Conjectures/` |
 
-The two theorem counts measure different things. `key_theorems` is what the catalog itself enumerates—exactly three target statements per module. The larger figure estimates what a finished library registers as `verified_declarations`, because each module also carries supporting lemmas and helper constructions.
+The two theorem counts measure different things. `key_theorems` is what the catalog itself enumerates—exactly three target statements per module, so the current 458 modules give 1,374 targets. The larger figure projects what a finished library registers as `verified_declarations`, because each module also carries supporting lemmas and helper constructions. The catalog today sits below the Tier 1 band: 458 modules against a 600-module floor.
 
-The catalog and the registry are stored apart on purpose. [`formalization.yaml`](formalization.yaml) holds only Lean entries that are `proved` or `statement_audited` and stays small and checkable; [`catalog/domains/<Domain>.yaml`](catalog/domains/) holds the unclaimed foundation targets, one file per domain, and records intent rather than evidence. No module may appear in both. Both stay distinct from [`ComparatorChallenges/`](ComparatorChallenges/README.md) (classical hard theorems stated for independent re-proof) and [`Conjectures/`](Conjectures/README.md) (genuinely open problems). See the two participation paths in [CONTRIBUTING.md](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
+The catalog and the registry are stored apart on purpose. [`formalization.yaml`](formalization.yaml) holds the registry—all 56 current entries are `proved`, and repository policy keeps it to `proved` and `statement_audited` entries, although the validator also accepts `planned` and `in_progress`—and stays small and checkable; [`catalog/domains/<Domain>.yaml`](catalog/domains/) holds the unclaimed foundation targets, one file per domain, and records intent rather than evidence. No module may appear in both. Both stay distinct from [`ComparatorChallenges/`](ComparatorChallenges/README.md) (classical hard theorems stated for independent re-proof) and [`Conjectures/`](Conjectures/README.md) (genuinely open problems). See the two participation paths in [CONTRIBUTING.md](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 
 ## Quick start
 
@@ -77,7 +77,7 @@ The 21 registered namespaces are presented in four layers; the taxonomy itself i
 | `Meta` | 1 | 2 |
 | `Megatheorems` | 0 | 0 |
 
-**Layer 2 — Core Physical & Theoretical Chemistry** (22 entries, 249 theorems)
+**Layer 2 — Core Physical & Theoretical Chemistry** (23 entries, 313 theorems)
 
 | Domain | Entries | Theorems |
 |---|---|---|

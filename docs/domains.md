@@ -78,7 +78,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Assumptions.* Molecular graphs are finite simple graphs with one edge per bonded pair; bond-order excess counts one unit per additional π bond; hydrogen counts model a single-bonded tetravalent carbon skeleton with degree at most four. The $\mathbb{Z}/2$ labels on alternant hydrocarbons are the two bipartite classes of the conjugated skeleton's vertices. Stereochemistry fixes four ligand positions in Cartesian coordinates and reads handedness from the sign of the oriented volume for a noncoplanar configuration under the given ligand order; a spatial transformation acts with determinant $-1$ and is not assumed orthogonal; a finite point group acts on the four sites and must preserve ligand labels, with no classification of molecular point groups assumed.
 
-*Assumptions (Mohar suite).* Graphs are finite, simple and nonempty; median eigenvalues are taken at the middle indices of the adjacency spectrum, with the upper and lower median distinct for even order. The general result is unconditional in the maximum degree $d \ge 2$; the $d = 11$ gap is conditional on `¬ HasProjectivePlane 10`, an explicit hypothesis restating the Lam–Thiel–Swiercz non-existence result rather than an axiom. The moment no-go theorem is a statement about degree-$\le 8$ majorants at girth $6$, not a claim that the $\pm\sqrt{2}$ threshold is false. The suite is `kind: conjecture` because the entry was opened as an open problem and settled here; its status is `proved`, and the statements are hash-locked like the other conjecture files.
+*Assumptions (Mohar suite).* Graphs are finite, simple and nonempty; median eigenvalues are taken at the middle indices of the adjacency spectrum, for even order the two median indices differ while the eigenvalues themselves may coincide. The general result is unconditional in the maximum degree $d \ge 2$; the $d = 11$ gap is conditional on `¬ HasProjectivePlane 10`, an explicit hypothesis restating the Lam–Thiel–Swiercz non-existence result rather than an axiom. The moment no-go theorem is a statement about degree-$\le 8$ majorants at girth $6$, not a claim that the $\pm\sqrt{2}$ threshold is false. The suite is `kind: conjecture` because the entry was opened as an open problem and settled here; its status is `proved`. Its statement files are **not** covered by `scripts/statement_hashes.json`: the lock's patterns are `Conjectures/*.lean`, `ComparatorChallenges/*.lean` and `Papers/*/Statement.lean`, none of which matches a file under `Conjectures/Mohar/`.
 
 *Open.* For `Structure` as a whole: continuous point groups, character tables and the crystallographic restriction are not covered, nor are the `ChemicalTopology` invariants (knots, catenanes, rotaxanes). In the Mohar suite, the Conjecture 6.2 threshold at girth $6$ remains open beyond the degree-$\le 8$ obstruction.
 
@@ -122,7 +122,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Open.* The maximum-entropy derivation of Fermi–Dirac and Bose–Einstein occupations, and Eyring transition-state theory with an explicit transmission coefficient, are not covered by this suite.
 
-### `Kinetics` — 7 entries, 33 theorems
+### `Kinetics` — 8 entries, 57 theorems
 
 
 | Entry | Module | Theorems | Content |
@@ -235,7 +235,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Open.* Beyond-mean-field lateral interactions with spatial correlation; Langmuir/Frumkin/Temkin isotherm derivations as standalone results; Sabatier volcano bounds under scaling relations.
 
-### `Electrochemistry` — 3 entries, 37 theorems
+### `Electrochemistry` — 4 entries, 58 theorems
 
 
 | Entry | Module | Theorems | Content |
