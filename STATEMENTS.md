@@ -18,3 +18,4 @@ Lifecycle statuses:
 | `M1-A2` | `SurfaceAndCatalysis` | Frumkin/Temkin Lateral-Interaction Uniqueness & Multistationarity Thresholds | `proved` | `Papers/FrumkinMultistationarity` |
 | `M1-GAC-Conjecture` | `Kinetics` | Complex-balanced global attractor conjecture | `proved` | `Conjectures/ComplexBalancedGAC.lean` |
 | `M1-GAC-Comparator` | `Kinetics` | Independent complex-balanced global attractor interface | `proved` | `ComparatorChallenges/ComplexBalancedGAC.lean` |
+| `Conjecture-Mohar-MedianEigenvalues` | `Structure` | Mohar median eigenvalue conjecture (all d >= 2), connected average-degree disproof, non-projective-plane gaps, and quartic structural bounds | `proved` | `Conjectures/Mohar` |
