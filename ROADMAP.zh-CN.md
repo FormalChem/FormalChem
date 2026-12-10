@@ -85,6 +85,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 | **Milestone 3 Wave 1** —— 首批多域 | ComputationalChemistry（等变性、辛积分器）、AnalyticalChemistry（酸碱、Beer–Lambert、色谱）、PolymerAndSoftMatter（逐步增长、Flory–Huggins）、Biochemistry QSSA、Electrochemistry Marcus | **`proved`** |
 | **Milestone 3 Wave 2** —— 四个新顶层域 | ChemicalEngineering（反应器、输运、分离）、SpectroscopyAndPhotochemistry（选择定则、光物理）、NuclearAndRadiochemistry（衰变链、同位素与稳定性）、EnvironmentalAndGeochemistry（Pourbaix 与碳酸盐、大气与箱室模型） | **`proved`** |
 | **Milestone 3 Wave 3** —— 最后五域 | 10 个模块、124 条定理，覆盖 Structure、QuantumChemistry、StatisticalMechanics、MaterialsAndSolidState、OrganicAndInorganic；实现 19/19 科学域 | **`proved`** |
+| **Track B1** —— 前沿论文套件 | `M4-A4` 四电子 OER/ORR 标度墙（21 条定理）与 `M4-A5` 非理想复平衡 CRNT（24 条）；共 45 条定理，仓库达 55 条目 / 707 定理 | **`proved`** |
 | **开放问题线** —— CRNT 全局吸引子 | `M1-B2` 已证假设集之外的区域 | 进行中 |
 
 逐模块结果与假设见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)，定理级记录见 [`PROOFS.md`](PROOFS.md)。
@@ -162,7 +163,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 **已完成。** Lean 4.36.0 / Mathlib `v4.36.0` 收敛，此前全部结果在新版本线上重新验证。CI 执行编译器信任防线、megatheorem 自动化属性防火墙、核心层导入边界，以及 [`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) 所述的目录与索引精确同步。
 
-- **陈述哈希锁（`scripts/statement_hashes.json`）。** 六个已审陈述文件以 SHA-256 固定，每次运行都校验。锁按整文件计算：在这些文件内部改动证明体同样会改变摘要，被导入的定义文件不在锁内，因此"只改证明体"仍是审查规则而非机器保证；把锁扩展到定义仍在计划中。
+- **陈述哈希锁（`scripts/statement_hashes.json`）。** 每个论文套件各一份 `Statement.lean`，加上猜想与 comparator 挑战，共八份已审陈述文件以 SHA-256 固定，每次运行都校验。锁按整文件计算：在这些文件内部改动证明体同样会改变摘要，被导入的定义文件不在锁内，因此"只改证明体"仍是审查规则而非机器保证；把锁扩展到定义仍在计划中。
 - **故障注入自测（`scripts/self_test_ci.py`）。** 在临时目录搭建微型项目，用故意有缺陷的输入——被篡改的陈述、假证明、未授权公理、未登记陈述——跑检查器，使"检查器能拦住什么"是被演示出来的，而不是假设出来的。
 
 **计划中。**

@@ -37,9 +37,9 @@ python3 -B scripts/check_repo.py
 
 **6. Index synchronization.** `STATEMENTS.md` and `PROOFS.md` are parsed as tables. Each must contain exactly one table with its fixed header; every row's ID must exist in the catalog and appear once; domain, path, status and axiom profile must match the catalog; and the theorem set in `PROOFS.md` must equal the declarations recorded in `verified_declarations` exactly—same names, no duplicates, no omissions.
 
-**7. Statement hash lock.** This check runs before the hygiene scan, so a tampered statement is reported even when an unrelated file also violates hygiene. `scripts/statement_hashes.json` maps six files—the four paper `Statement.lean` files, the conjecture and the comparator challenge—to a whole-file SHA-256, and `scripts/check_repo.py` recomputes each digest. It fails on a mismatch, on a locked file that is missing, and on a matching file that is not registered.
+**7. Statement hash lock.** This check runs before the hygiene scan, so a tampered statement is reported even when an unrelated file also violates hygiene. `scripts/statement_hashes.json` maps one file per paper suite, plus the conjecture and the comparator challenge—eight files at present—to a whole-file SHA-256, and `scripts/check_repo.py` recomputes each digest. It fails on a mismatch, on a locked file that is missing, and on a matching file that is not registered.
 
-What the lock covers is narrower than it may appear. It hashes whole files, so editing a proof *inside* a locked statement file changes the digest, and a file imported by a locked statement (`Defs.lean`, say) is not covered at all. "Change proof bodies only" is therefore a contribution rule enforced by review; the checker only says whether these six files are byte-for-byte what was registered.
+What the lock covers is narrower than it may appear. It hashes whole files, so editing a proof *inside* a locked statement file changes the digest, and a file imported by a locked statement (`Defs.lean`, say) is not covered at all. "Change proof bodies only" is therefore a contribution rule enforced by review; the checker only says whether these eight files are byte-for-byte what was registered.
 
 **8. Kernel audit.** For every `proved` and `statement_audited` entry, `scripts/verify_axioms.sh` is invoked per declaration group, in one of two modes.
 

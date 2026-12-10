@@ -85,6 +85,7 @@ FormalChem is not a formula card collection, a numerical engine, or a wrapper ar
 | **Milestone 3 Wave 1** — first multi-domain batch | ComputationalChemistry (equivariance, symplectic integrators), AnalyticalChemistry (acid–base, Beer–Lambert, chromatography), PolymerAndSoftMatter (step-growth, Flory–Huggins), Biochemistry QSSA, Electrochemistry Marcus | **proved** |
 | **Milestone 3 Wave 2** — four new top-level domains | ChemicalEngineering (reactors, transport, separations), SpectroscopyAndPhotochemistry (selection rules, photophysics), NuclearAndRadiochemistry (decay chains, isotopes and stability), EnvironmentalAndGeochemistry (Pourbaix and carbonate, atmospheric and box models) | **proved** |
 | **Milestone 3 Wave 3** — last five domains | 10 modules, 124 theorems across Structure, QuantumChemistry, StatisticalMechanics, MaterialsAndSolidState, OrganicAndInorganic; completes 19/19 scientific domains | **`proved`** |
+| **Track B1** — frontier paper suites | `M4-A4` scaling wall for the four-electron OER/ORR cycle (21 theorems) and `M4-A5` non-ideal complex-balanced CRNT (24); 45 theorems, taking the repository to 55 entries / 707 theorems | **`proved`** |
 | **Open-problem line** — CRNT global attractor | A regime of the global attractor problem outside the hypothesis sets verified in `M1-B2` | in progress |
 
 Detailed module-level results and assumptions are in [`docs/domains.md`](docs/domains.md); theorem-level records are in [`PROOFS.md`](PROOFS.md).
@@ -160,7 +161,7 @@ Six interdisciplinary subfields map onto explicit sub-namespaces rather than new
 
 **Completed.** Lean 4.36.0 / Mathlib `v4.36.0` convergence, with all earlier results re-verified on the new line. CI enforces compiler-trust guards, the megatheorem automation firewall, the core-layer import boundary, and the exact synchronization of catalog and indexes described in [`docs/verification.md`](docs/verification.md).
 
-- **Statement hash lock (`scripts/statement_hashes.json`).** The six audited statement files are pinned by SHA-256 and checked on every run. The lock covers whole files: editing a proof inside one of them changes the digest, and imported definition files are not covered, so "proof bodies only" remains a review rule rather than a machine guarantee. Extending the lock to definitions is still planned.
+- **Statement hash lock (`scripts/statement_hashes.json`).** The audited statement files—one per paper suite, plus the conjecture and the comparator challenge—are pinned by SHA-256 and checked on every run. The lock covers whole files: editing a proof inside one of them changes the digest, and imported definition files are not covered, so "proof bodies only" remains a review rule rather than a machine guarantee. Extending the lock to definitions is still planned.
 - **Fault-injection self-test (`scripts/self_test_ci.py`).** A miniature project is built in a temporary directory and the checkers are run against deliberately defective inputs—a tampered statement, a fake proof, an unauthorized axiom, an unregistered statement—so that "the checker catches X" is demonstrated rather than assumed.
 
 **Planned.**

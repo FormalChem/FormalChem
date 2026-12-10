@@ -1,0 +1,67 @@
+# Non-Ideal Complex-Balanced Networks
+
+Formalization of complex balance and a generalized Horn–Jackson free energy for reaction networks whose rates are not mass action: activities carry a lateral-interaction Boltzmann factor, so the equilibrium condition depends on the composition through an interaction matrix.
+
+**Source.** This suite formalizes a standard model rather than transcribing one publication. Activities are ideal monomials multiplied by $\exp\!\big(\sum_i y_{ci}(Gx)_i\big)$ for an interaction matrix $G$; at $G = 0$ the model reduces to mass action. The construction reuses the free-energy interface of [`Papers/ComplexBalancedGAC`](../ComplexBalancedGAC/README.md) and the monostability predicate of [`Papers/FrumkinMultistationarity`](../FrumkinMultistationarity/README.md).
+
+**Catalog entry.** `M4-A5` — `proved`, `standard_only`, 24 theorems.
+
+## Theorem mapping
+
+| Result | Lean declaration |
+|---|---|
+| At $G = 0$ the non-ideal activity is the ideal monomial | `nonIdealActivity_zero` |
+| At $G = 0$, non-ideal complex balance is exactly ideal complex balance | `isNonIdealComplexBalanced_zero_iff` |
+| At $G = 0$ the non-ideal vector field is the mass-action field | `nonIdealVF_zero` |
+| The non-ideal system reduces to the ideal global-attractor setting | `nonIdeal_reduces_to_ideal_gac` |
+| The interaction quadratic form is non-negative for positive semidefinite $G$ | `interQuad_nonneg` |
+| The scalar Horn–Jackson term is non-negative, and vanishes only in the balanced case | `hornJacksonTerm_nonneg`, `hornJacksonTerm_eq_zero_iff` |
+| The generalized free energy is non-negative on the non-negative orthant and vanishes exactly at a complex-balanced state | `generalizedFreeEnergy_nonneg`, `generalizedFreeEnergy_eq_zero_iff` |
+| Activity ratios are positive, and their logarithm is the free-energy difference | `activityRatio_pos`, `log_activityRatio_eq` |
+| The free energy decreases along trajectories at the stated regularity | `generalizedFreeEnergy_line` |
+| The Laplacian splits into complex inflow minus outflow | `laplacian_eq_inflow_sub_outflow` |
+| The dissipation is differentiable, non-positive along the dynamics, and vanishes exactly under detailed balance of activities | `dissipation_hasDerivAt`, `dissipation_hasDerivWithinAt_zero`, `dissipation_nonpos`, `dissipation_eq_zero_iff` |
+| Uniqueness of the positive non-ideal complex-balanced equilibrium within its compatibility class, for symmetric positive semidefinite $G$ | `nonIdealComplexBalanced_unique_pos` |
+| The balanced witness identity used in the uniqueness argument | `nonIdealBalanced_witness_identity` |
+| Positive semidefinite interactions imply the Frumkin monostability predicate | `frumkinMonostableMatrix_of_psd` |
+| Curvature of the two-intermediate direction, and its sign flip exactly beyond $a = 4$ | `curvature_twoInterm_dir`, `curvature_twoInterm_dir_neg_iff` |
+| A non-weakly-reversible network with a positive equilibrium that is not persistent | `nonWR_posEquilibrium_not_persistent` |
+
+All declarations live in `Papers.NonIdealCRNT.Statement`.
+
+## Assumptions
+
+- **Interaction model.** Activities are ideal monomials times $\exp(\sum_i y_{ci}(Gx)_i)$. The matrix $G$ is a modelling input; symmetry and positive semidefiniteness are hypotheses of the results that need them, not built into the definition.
+- **Free energy and dissipation.** Non-negativity of the generalized free energy assumes $G$ positive semidefinite, a positive reference composition and a non-negative state. The dissipation results additionally assume positive rates and a positive complex-balanced witness.
+- **Uniqueness.** `nonIdealComplexBalanced_unique_pos` assumes positive rates, symmetric positive semidefinite $G$, two positive non-ideal complex-balanced states, and that their difference lies in the stoichiometric subspace. It concludes equality; it does not by itself assert existence.
+- **Frumkin bridge.** Positive semidefiniteness implies the Frumkin monostability predicate, and the converse fails: `twoIntermG 1` meets the monostability threshold despite a negative diagonal entry. For $a > 4$ the two-intermediate system has a bistable window with three equilibria, two stable nodes and one saddle.
+- **Counterexample.** The last theorem is an explicit finite network with positive rates that is not weakly reversible yet has a positive equilibrium in a compatibility class, together with a trajectory showing that persistence fails. It is a counterexample to a sufficient-condition claim, not a general classification.
+
+## File layout
+
+| File | Role |
+|---|---|
+| `Defs.lean` | Interaction quadratic form, activity and activity log, non-ideal complex balance, vector field |
+| `GeneralizedLyapunov.lean` | Generalized Horn–Jackson free energy and dissipation identities |
+| `Uniqueness.lean` | Uniqueness of the positive complex-balanced equilibrium |
+| `FrumkinBridge.lean` | Bridge to the Frumkin monostability predicate and two-intermediate curvature |
+| `Counterexample.lean` | Non-weakly-reversible network without persistence |
+| `Statement.lean` | Public theorem statements |
+
+## Verification
+
+```bash
+bash scripts/build_all.sh
+scripts/verify_axioms.sh --profile standard_only Papers.NonIdealCRNT.Statement \
+  Papers.NonIdealCRNT.nonIdeal_reduces_to_ideal_gac \
+  Papers.NonIdealCRNT.generalizedFreeEnergy_eq_zero_iff \
+  Papers.NonIdealCRNT.dissipation_nonpos \
+  Papers.NonIdealCRNT.dissipation_eq_zero_iff \
+  Papers.NonIdealCRNT.nonIdealComplexBalanced_unique_pos \
+  Papers.NonIdealCRNT.frumkinMonostableMatrix_of_psd \
+  Papers.NonIdealCRNT.nonWR_posEquilibrium_not_persistent
+```
+
+## Not formalized
+
+Global convergence for the non-ideal system is not proved here; the suite gives the free energy, its dissipation and uniqueness of the balanced state, not a LaSalle-type convergence argument. Thermodynamic loop-law filtering, non-symmetric interactions, and composition-dependent $G$ are also outside it. The statement file is hash-locked in `scripts/statement_hashes.json`.

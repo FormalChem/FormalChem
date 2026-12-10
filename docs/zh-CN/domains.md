@@ -8,8 +8,8 @@
 状态与公理配置的定义见 [`architecture.md`](architecture.md)，产出它们的审计见 [`verification.md`](verification.md)。
 ## 状态总览
 
-- **19 个科学域现已全部有内核验证模块**，另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。目录现有 **53 个条目、662 条定理**；21 个登记命名空间中 20 个有内容，`Megatheorems` 未登记任何公理。
-- **按层：** 系统底座 6 条目 / 53 定理；核心物理与理论化学 21 / 225；化学分支与计算 12 / 177；材料、界面与应用化学 14 / 207。
+- **19 个科学域现已全部有内核验证模块**，另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。目录现有 **55 个条目、707 条定理**；21 个登记命名空间中 20 个有内容，`Megatheorems` 未登记任何公理。
+- **按层：** 系统底座 6 条目 / 53 定理；核心物理与理论化学 22 / 249；化学分支与计算 12 / 177；材料、界面与应用化学 15 / 228。
 - **`Megatheorems`** 是已审计上游公理的注册表，当前为空，因此每个登记定理都使用 `standard_only` 配置：`propext`、`Classical.choice`、`Quot.sound`。由上游模块编译而来的 vendored 代码逐条目注明。
 - **下一条覆盖线**不是新域，而是深度：未认领的地基模块、以 comparator 挑战形式陈述的经典硬定理，以及真正开放的猜想，三者分别追踪。见 [`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
@@ -130,6 +130,7 @@
 | `M1-Network` | `Kinetics/Network.lean` | 8 | 有限反应网络、复合物、连接类、亏度 $\delta = n - \ell - s$ |
 | `M1-MassAction` | `Kinetics/MassAction.lean` | 4 | 质量作用向量场、正速率、复平衡、化学计量相容类 |
 | `M2-KineticsBridge` | `Kinetics/StoichiometryBridge.lean` | 7 | 整数净化学计量矩阵映射进 `Foundations.Stoichiometry`；化学计量子空间与秩相等、相容类守恒、秩-零化度 |
+| `M4-A5` | `Papers/NonIdealCRNT` | 24 | 非理想复平衡网络：活度为理想单项式乘以侧向相互作用的 Boltzmann 因子，给出广义 Horn–Jackson 自由能与耗散、正复平衡平衡点的唯一性、正半定相互作用下的 Frumkin 单稳桥，以及一个非弱可逆网络存在非持久正平衡的反例 |
 | `M1-B1` | `Papers/DeficiencyTheory` | 8 | Feinberg 亏零与亏一定理：无弱可逆时不存在正平衡与正周期轨道；正相容类内的存在唯一性；局部渐近稳定性；至多一个与弱可逆唯一性陈述 |
 | `M1-B2` | `Papers/ComplexBalancedGAC` | 4 | 复平衡全局吸引子定理：单连接类（Anderson 2011）、Wiuf（2026）主定理与局部排边界、以及一般复平衡情形 |
 | `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | 1 | 有限质量作用网络上全局吸引子猜想的正式陈述，经适配器消解。本条目及其余条目的独立语义审查记录为待核定，见 [`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) |
@@ -240,6 +241,7 @@
 | `M1-ButlerVolmer` | `Electrochemistry/ButlerVolmer.lean` | 4 | 电位耦合的基元电子转移速率、正性、热力学比值恒等式 |
 | `M3-Marcus` | `Electrochemistry/Marcus.lean` | 25 | 等力常数的透热（diabatic）自由能抛物线、重组能 $\lambda$、交叉点势垒 $\Delta G^\ddagger = \frac{(\lambda + \Delta G^\circ)^2}{4\lambda}$、反转区单调性与交叉关系（Marcus, Rev. Mod. Phys. 65 (1993) 599–610） |
 | `M1-A1` | `Papers/ElectrocatalysisHER_OER` | 8 | Volmer–Heyrovsky–Tafel 与四步 OER 表面网络：二维到一维归约、唯一 NESS 与指数收敛；在非零过电位且参数组热力学一致时，电流非零、熵产生为正；零电流非 Wegscheider 反例；HER 极化严格单调；OER 依转移系数是否落在 $[0,1]$ 表现为单调或负微分电导 |
+| `M4-A4` | `Papers/ElectrocatalysisScalingWall` | 21 | 四电子 OER/ORR 循环的热力学标度墙：线性标度关系与循环闭合固定两组不相交步骤能之和，其均值给出决速步的下界、进而界定理论过电位，且有显式参数族取到该界；标度墙在临界标度截距处恰好消失 |
 
 *假设。* Marcus 使用零电子耦合的透热近似、公共正力常数与算术平均重组能；交叉关系另需几何平均前因子。HER 假设内向通量条件与位点守恒；非零电流结论另需 $\eta \ne 0$ 与 `p.ThermodynamicallyConsistent`。OER 假设四步循环上正速率常数，单调性二分由转移系数 $\alpha_i$ 控制。
 

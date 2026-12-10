@@ -7,7 +7,7 @@
 
 可复用的核心库为 **`ChemPaperLib`**。
 
-> **当前状态：** **662 条内核验证定理**、**53 个目录条目**，构建于 **Lean 4.36.0 / Mathlib `v4.36.0`**。所有条目状态为 `proved`，公理配置为 `standard_only`（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。**19 个科学学科域全部覆盖**，另加 `Meta` 基础设施命名空间；`Megatheorems` 未登记任何公理。下列数字取自 [`formalization.yaml`](formalization.yaml)；`scripts/check_repo.py` 校验 [`STATEMENTS.md`](STATEMENTS.md) 与 [`PROOFS.md`](PROOFS.md) 在条目 ID、域、路径、状态、公理配置与定理集合上与之相符（不比较行序与 `Statement / Target` 文字）；本页覆盖表与域目录由人工维护并经审查。
+> **当前状态：** **707 条内核验证定理**、**55 个目录条目**，构建于 **Lean 4.36.0 / Mathlib `v4.36.0`**。所有条目状态为 `proved`，公理配置为 `standard_only`（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。**19 个科学学科域全部覆盖**，另加 `Meta` 基础设施命名空间；`Megatheorems` 未登记任何公理。下列数字取自 [`formalization.yaml`](formalization.yaml)；`scripts/check_repo.py` 校验 [`STATEMENTS.md`](STATEMENTS.md) 与 [`PROOFS.md`](PROOFS.md) 在条目 ID、域、路径、状态、公理配置与定理集合上与之相符（不比较行序与 `Statement / Target` 文字）；本页覆盖表与域目录由人工维护并经审查。
 
 ---
 
@@ -76,13 +76,13 @@ python3 -B scripts/check_repo.py
 | `Meta` | 1 | 2 |
 | `Megatheorems` | 0 | 0 |
 
-**第 2 层 —— 核心物理与理论化学**（21 条目，225 定理）
+**第 2 层 —— 核心物理与理论化学**（22 条目，249 定理）
 
 | 学科域 | 条目 | 定理 |
 |---|---|---|
 | `Thermodynamics` | 6 | 66 |
 | `SpectroscopyAndPhotochemistry` | 2 | 51 |
-| `Kinetics` | 7 | 33 |
+| `Kinetics` | 8 | 57 |
 | `StatisticalMechanics` | 2 | 28 |
 | `QuantumChemistry` | 2 | 24 |
 | `Structure` | 2 | 23 |
@@ -97,18 +97,18 @@ python3 -B scripts/check_repo.py
 | `OrganicAndInorganic` | 2 | 24 |
 | `ComputationalChemistry` | 2 | 20 |
 
-**第 4 层 —— 材料、界面与应用化学**（14 条目，207 定理）
+**第 4 层 —— 材料、界面与应用化学**（15 条目，228 定理）
 
 | 学科域 | 条目 | 定理 |
 |---|---|---|
 | `ChemicalEngineering` | 3 | 47 |
 | `EnvironmentalAndGeochemistry` | 2 | 44 |
 | `PolymerAndSoftMatter` | 2 | 38 |
-| `Electrochemistry` | 3 | 37 |
+| `Electrochemistry` | 4 | 58 |
 | `MaterialsAndSolidState` | 2 | 25 |
 | `SurfaceAndCatalysis` | 2 | 16 |
 
-按条目类型：core `ChemPaperLib` 模块 47 条（629 定理）、论文套件 4 条（31）、猜想 1 条（1）、comparator 挑战 1 条（1）。逐模块范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
+按条目类型：core `ChemPaperLib` 模块 47 条（629 定理）、论文套件 6 条（76）、猜想 1 条（1）、comparator 挑战 1 条（1）。逐模块范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
 
 ## 文档入口
 

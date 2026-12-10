@@ -6,7 +6,7 @@
 
 The reusable core library is **`ChemPaperLib`**.
 
-> **Status:** **662 kernel-verified theorems** across **53 catalogued entries**, on **Lean 4.36.0 / Mathlib `v4.36.0`**. Every entry is `proved` under the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. Coverage spans **all 19 scientific domains** plus the `Meta` infrastructure namespace; `Megatheorems` holds no registered axiom. The figures are taken from [`formalization.yaml`](formalization.yaml). `scripts/check_repo.py` checks [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md) against it on ID, domain, path, status, axiom profile and the declared theorem set; this table and the domain catalogue are maintained by hand and reviewed.
+> **Status:** **707 kernel-verified theorems** across **55 catalogued entries**, on **Lean 4.36.0 / Mathlib `v4.36.0`**. Every entry is `proved` under the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. Coverage spans **all 19 scientific domains** plus the `Meta` infrastructure namespace; `Megatheorems` holds no registered axiom. The figures are taken from [`formalization.yaml`](formalization.yaml). `scripts/check_repo.py` checks [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md) against it on ID, domain, path, status, axiom profile and the declared theorem set; this table and the domain catalogue are maintained by hand and reviewed.
 
 ---
 
@@ -75,13 +75,13 @@ The 21 registered namespaces are presented in four layers; the taxonomy itself i
 | `Meta` | 1 | 2 |
 | `Megatheorems` | 0 | 0 |
 
-**Layer 2 — Core Physical & Theoretical Chemistry** (21 entries, 225 theorems)
+**Layer 2 — Core Physical & Theoretical Chemistry** (22 entries, 249 theorems)
 
 | Domain | Entries | Theorems |
 |---|---|---|
 | `Thermodynamics` | 6 | 66 |
 | `SpectroscopyAndPhotochemistry` | 2 | 51 |
-| `Kinetics` | 7 | 33 |
+| `Kinetics` | 8 | 57 |
 | `StatisticalMechanics` | 2 | 28 |
 | `QuantumChemistry` | 2 | 24 |
 | `Structure` | 2 | 23 |
@@ -96,18 +96,18 @@ The 21 registered namespaces are presented in four layers; the taxonomy itself i
 | `OrganicAndInorganic` | 2 | 24 |
 | `ComputationalChemistry` | 2 | 20 |
 
-**Layer 4 — Materials, Interfaces & Applied Chemistry** (14 entries, 207 theorems)
+**Layer 4 — Materials, Interfaces & Applied Chemistry** (15 entries, 228 theorems)
 
 | Domain | Entries | Theorems |
 |---|---|---|
 | `ChemicalEngineering` | 3 | 47 |
 | `EnvironmentalAndGeochemistry` | 2 | 44 |
 | `PolymerAndSoftMatter` | 2 | 38 |
-| `Electrochemistry` | 3 | 37 |
+| `Electrochemistry` | 4 | 58 |
 | `MaterialsAndSolidState` | 2 | 25 |
 | `SurfaceAndCatalysis` | 2 | 16 |
 
-By entry kind: 47 core `ChemPaperLib` modules (629 theorems), 4 paper suites (31), 1 conjecture adapter (1), 1 comparator challenge (1). Per-module scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
+By entry kind: 47 core `ChemPaperLib` modules (629 theorems), 6 paper suites (76), 1 conjecture adapter (1), 1 comparator challenge (1). Per-module scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
 
 ## Documentation
 
