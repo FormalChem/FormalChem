@@ -330,26 +330,30 @@ storage_separation:
   verified_registry:
     path: "formalization.yaml"
     role: >
-      Authoritative registry of Lean 4 code that exists in the repository, kept
-      deliberately small. Every record is a mapping that must supply non-empty
-      `id`, `title`, `domain`, `kind`, `path`, `status` and `axioms`, and may
-      additionally carry `proof_path`, `semantic_audit_record`,
-      `verified_declarations` or `audited_declarations` as required by its
-      status. `kind` is one of `paper`, `conjecture`, `comparator` or
-      `core_library`; `domain` must be a value of the registry's own `domains:`
-      list, and that list must equal the `DOMAINS` list in
-      `scripts/check_repo.py` exactly. `axioms` is one of `standard_only`,
-      `megatheorems` or `pending_proof`.
+      Authoritative repository registry, kept deliberately small (all current
+      entries in `formalization.yaml` have `status: proved`). Every record is a
+      mapping that must supply non-empty `id`, `title`, `domain`, `kind`,
+      `path`, `status` and `axioms`, and may additionally carry `proof_path`,
+      `semantic_audit_record`, `verified_declarations` or
+      `audited_declarations` depending on its status. `kind` is one of `paper`,
+      `conjecture`, `comparator` or `core_library`; `domain` must be a value of
+      the registry's own `domains:` list, and that list must equal the `DOMAINS`
+      list in `scripts/check_repo.py` exactly. `axioms` is one of
+      `standard_only`, `megatheorems` or `pending_proof`.
     field_rules: >
       `status: proved` requires `axioms` other than `pending_proof`, a `path`
       holding Lean files, and `verified_declarations` grouped by
       `module` + `declarations`, where every declared module resolves to a file
       inside `path` (or inside `proof_path` when present, which is itself
-      allowed only for `proved`). `status: statement_audited` requires a
-      non-empty `semantic_audit_record` and `audited_declarations` with the same
-      grouping rules. `status: in_progress` and `status: planned` carry no
-      declaration lists. `domain` and `kind` are validated for every record
-      regardless of status.
+      allowed only for `proved`). `status: statement_audited` requires a `path`
+      holding Lean files, a non-empty `semantic_audit_record`, and
+      `audited_declarations` with the same grouping rules; the validator accepts
+      any of the three `axioms` values (`pending_proof` is the convention for
+      unproved statements) and does not tie statement hashes to status alone.
+      For `status: in_progress` and `status: planned`, `validate_entries()`
+      checks only `path` syntax/bounds and skips file-existence and declaration
+      list checks (no declaration list is required). `domain` and `kind` are
+      validated for every record regardless of status.
     status_values:
       - value: proved
         description: >
@@ -359,19 +363,26 @@ storage_separation:
           against the audited megatheorem profile.
       - value: statement_audited
         description: >
-          A faithful Lean 4 statement exists and has passed independent semantic
-          audit, recorded in `semantic_audit_record`; `audited_declarations`
-          names the audited statements and the record lists `axioms:
-          pending_proof`. Such a statement file is frozen by a byte hash in
-          `scripts/statement_hashes.json`.
+          A faithful Lean 4 statement exists on disk and has passed independent
+          semantic audit, recorded in `semantic_audit_record`;
+          `audited_declarations` names the audited statements. Conventionally
+          uses `axioms: pending_proof` while unproved (the validator also
+          accepts `standard_only` or `megatheorems`). Byte-hash locking in
+          `scripts/statement_hashes.json` applies whenever the file matches one
+          of the locked path patterns described in `statement_lock`, rather than
+          automatically for every `statement_audited` path.
       - value: in_progress
         description: >
-          Scoped and registered, with Lean 4 statement drafting and semantic
-          review still underway. No declaration list is required.
+          Scoped and registered, with Lean 4 drafting and semantic review still
+          underway. Existing `.lean` files and declaration lists are not
+          required by `validate_entries()`.
       - value: planned
         description: >
-          A scoped target that has not been drafted in Lean 4 yet. No
-          declaration list is required.
+          A scoped target accepted by `validate_entries()` with only `path`
+          syntax/bounds checks; existing `.lean` files and declaration lists are
+          not required. By repository policy, large unclaimed foundation
+          roadmaps belong in `catalog/domains/*.yaml` rather than as `planned`
+          rows in `formalization.yaml`.
     statement_lock: >
       `scripts/statement_hashes.json` pins statement files by path, not by
       status: every file matching `Conjectures/*.lean`,
@@ -381,9 +392,9 @@ storage_separation:
       status; it does not follow `status` automatically, and a hash is updated
       only after an independent semantic review confirms an intentional
       statement revision.
-    excludes:
-      - Entries with no Lean 4 file in the repository.
-      - Catalog entries, roadmap items and unclaimed work.
+    policy_excludes:
+      - Large unclaimed foundation catalog roadmaps (stored in `catalog/domains/*.yaml` instead).
+      - Unformalized conjecture backlog items labelled `candidate` in `Conjectures/README.md`.
   foundation_catalog:
     path: "catalog/domains/<Domain>.yaml"
     role: >
@@ -482,4 +493,5 @@ coverage_targets:
         Tier 3 is counted per statement rather than per module: one audited or
         proved declaration per conjecture.
       location: "Conjectures/"
-      registry: "scripts/statement_hashes.json"
+      registry: "formalization.yaml"
+      statement_lock: "scripts/statement_hashes.json"

@@ -15,15 +15,17 @@ mixed:
 | Layer | Location | What it holds |
 |---|---|---|
 | **Foundation Catalog** | `catalog/domains/<Domain>.yaml` | Classic textbook and research-level chemistry theorems that have no Lean 4 formalization yet. Intent, not evidence. |
-| **Verified Registry** | `formalization.yaml` | Lean 4 code that exists in this repository and has been checked. Records carry one of four statuses -- `planned`, `in_progress`, `statement_audited` (faithful statement, semantic audit record, hash-locked, proof pending) or `proved` (compiled and kernel-checked, with a listed axiom profile) -- and one of four kinds (`core_library`, `paper`, `conjecture`, `comparator`). |
+| **Verified Registry** | `formalization.yaml` | Authoritative repository registry (all current entries are `proved`). The validator accepts four statuses -- `planned`, `in_progress`, `statement_audited` (existing Lean statement with `semantic_audit_record` and `audited_declarations`; typically `axioms: pending_proof`, with byte-hash locks enforced by path pattern in `scripts/statement_hashes.json`), or `proved` (compiled and kernel-checked with `verified_declarations` and a listed axiom profile) -- and four kinds (`core_library`, `paper`, `conjecture`, `comparator`). |
 | **Conjecture Track** | `Conjectures/` | Lean 4 statements on the conjecture track, across the whole lifecycle: `planned`, `in_progress`, `statement_audited`, or `proved` once the open problem has been settled inside the repository. Unformalized open-problem ideas are listed as backlog items labelled `candidate` in `Conjectures/README.md`, a backlog-only label that is not a registry status. Managed independently of this catalog. |
 
-`formalization.yaml` is deliberately kept small and authoritative: it carries
-only records for code that actually exists. The catalog is where scale lives,
-so that the roadmap can grow to thousands of entries without inflating the
-proof registry. Current verified counts, declaration lists and axiom status are
-reported by `formalization.yaml`, `PROOFS.md` and `STATEMENTS.md` rather than
-duplicated here, where they would go stale.
+While `scripts/check_repo.py` accepts `planned` and `in_progress` records in
+`formalization.yaml` without requiring existing `.lean` files or declaration
+lists, repository policy keeps `formalization.yaml` small and authoritative for
+active or checked Lean code (currently all entries are `proved`). The catalog is
+where scale lives, so that the roadmap can grow to thousands of entries without
+inflating the proof registry. Current verified counts, declaration lists and
+axiom status are reported by `formalization.yaml`, `PROOFS.md` and
+`STATEMENTS.md` rather than duplicated here, where they would go stale.
 
 The two public indices split by kind and status, not by directory. `PROOFS.md`
 lists exactly the `status: proved` registry entries. `STATEMENTS.md` lists every
