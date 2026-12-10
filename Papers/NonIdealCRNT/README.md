@@ -16,9 +16,9 @@ Formalization of complex balance and a generalized Horn–Jackson free energy fo
 | The non-ideal system reduces to the ideal global-attractor setting | `nonIdeal_reduces_to_ideal_gac` |
 | The interaction quadratic form is non-negative for positive semidefinite $G$ | `interQuad_nonneg` |
 | The scalar Horn–Jackson term is non-negative, and vanishes only in the balanced case | `hornJacksonTerm_nonneg`, `hornJacksonTerm_eq_zero_iff` |
-| The generalized free energy is non-negative on the non-negative orthant and vanishes exactly at a complex-balanced state | `generalizedFreeEnergy_nonneg`, `generalizedFreeEnergy_eq_zero_iff` |
+| For positive reference composition $c$ and positive semidefinite $G$, the generalized free energy is non-negative for $x \ge 0$ and vanishes exactly when $x = c$ | `generalizedFreeEnergy_nonneg`, `generalizedFreeEnergy_eq_zero_iff` |
 | Activity ratios are positive, and their logarithm is the free-energy difference | `activityRatio_pos`, `log_activityRatio_eq` |
-| The free energy decreases along trajectories at the stated regularity | `generalizedFreeEnergy_line` |
+| The directional derivative of the generalized free energy, computed for symmetric $G$ and positive $c$ and $x$ | `generalizedFreeEnergy_line` |
 | The Laplacian splits into complex inflow minus outflow | `laplacian_eq_inflow_sub_outflow` |
 | The dissipation is differentiable, non-positive along the dynamics, and vanishes exactly under detailed balance of activities | `dissipation_hasDerivAt`, `dissipation_hasDerivWithinAt_zero`, `dissipation_nonpos`, `dissipation_eq_zero_iff` |
 | Uniqueness of the positive non-ideal complex-balanced equilibrium within its compatibility class, for symmetric positive semidefinite $G$ | `nonIdealComplexBalanced_unique_pos` |

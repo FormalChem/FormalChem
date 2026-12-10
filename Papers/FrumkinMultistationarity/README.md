@@ -12,7 +12,7 @@ Formalization of non-mass-action surface kinetics with mean-field lateral adsorb
 
 | Result | Lean declaration |
 |---|---|
-| Monostability of a symmetric interaction matrix is equivalent to unique solvability of the equilibrium equation for every composition | `frumkin_monostable_iff` |
+| For symmetric $G$, `FrumkinMonostableMatrix G` is equivalent to `frumkinPhi G θ = b` having a unique solution $\theta$ in the reduced open simplex for every real vector $b$ | `frumkin_monostable_iff` |
 | Under monostability: unique steady state, global convergence from the closed simplex, invariance of the simplex, and a current determined by that steady state | `frumkin_network_global_convergence` |
 | The two-intermediate Jacobian is the derivative of the vector field | `twoIntermJac_is_derivative` |
 | The two-intermediate cycle affinity equals $\log 9 + \eta$, and vanishes only at $\eta = -\log 9$ | `twoInterm_cycle_affinity` |

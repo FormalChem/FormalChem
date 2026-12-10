@@ -13,7 +13,7 @@
 
 | 结论 | Lean 声明 |
 |---|---|
-| 对称相互作用矩阵的单稳性，等价于：对每个组分向量 $b$ 都存在唯一的覆盖度向量 $\theta$ 满足耦合平衡方程 | `frumkin_monostable_iff` |
+| 对称矩阵 $G$ 满足 `FrumkinMonostableMatrix G`，当且仅当对任意实向量 $b$，方程 `frumkinPhi G θ = b` 在约化开单形内存在唯一解 $\theta$ | `frumkin_monostable_iff` |
 | 单稳条件下：唯一稳态、从闭单纯形全局收敛、单纯形不变、电流由该稳态决定 | `frumkin_network_global_convergence` |
 | 两中间体 Jacobian 是向量场的导数 | `twoIntermJac_is_derivative` |
 | 两中间体循环亲和等于 $\log 9 + \eta$，仅在 $\eta = -\log 9$ 处为零 | `twoInterm_cycle_affinity` |

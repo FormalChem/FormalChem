@@ -19,9 +19,9 @@
 | 非理想系统归约到理想全局吸引子设定 | `nonIdeal_reduces_to_ideal_gac` |
 | 正半定 $G$ 下相互作用二次型非负 | `interQuad_nonneg` |
 | 标量 Horn–Jackson 项非负，且仅在平衡时取零 | `hornJacksonTerm_nonneg`、`hornJacksonTerm_eq_zero_iff` |
-| 广义自由能在非负卦限上非负，且恰在复平衡态取零 | `generalizedFreeEnergy_nonneg`、`generalizedFreeEnergy_eq_zero_iff` |
+| 参考组成 $c$ 为正且 $G$ 为正半定时，广义自由能在 $x \ge 0$ 时非负，恰在 $x = c$ 时为零 | `generalizedFreeEnergy_nonneg`、`generalizedFreeEnergy_eq_zero_iff` |
 | 活度比为正，其对数等于自由能差 | `activityRatio_pos`、`log_activityRatio_eq` |
-| 在所声明的正则性下自由能沿轨迹下降 | `generalizedFreeEnergy_line` |
+| 在 $G$ 对称且 $c$、$x$ 均为正时，给出广义自由能的方向导数 | `generalizedFreeEnergy_line` |
 | Laplacian 分解为复合物流入减流出 | `laplacian_eq_inflow_sub_outflow` |
 | 耗散可微、沿动力系统非正，且恰在活度细致平衡时取零 | `dissipation_hasDerivAt`、`dissipation_hasDerivWithinAt_zero`、`dissipation_nonpos`、`dissipation_eq_zero_iff` |
 | 对称正半定 $G$ 下，相容类内正的非理想复平衡平衡点唯一 | `nonIdealComplexBalanced_unique_pos` |

@@ -28,7 +28,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 **Kernel.** Lean 4's trusted core. A theorem is only accepted if the kernel checks its proof term; everything else is elaboration around that.
 
-**`sorry`.** Lean's placeholder for an omitted proof. FormalChem permits zero in any claimed result; the source scan rejects it and the kernel audit rejects `sorryAx` in transitive dependencies.
+**`sorry`.** Lean's placeholder for an omitted proof. The source scan rejects `sorry` and `admit` in core sources, vendored sources and files backing a `proved` entry. Proof-mode auditing also rejects transitive `sorryAx` dependencies.
 
 **`admit`.** Tactic form of `sorry`, rejected identically.
 
