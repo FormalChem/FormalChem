@@ -41,7 +41,7 @@
    - **满足五阶与六阶迹预算 `hbudget` 的无三角形图：** $|\lambda_h(G)|, |\lambda_\ell(G)| \le 7/5 < \sqrt{2}$（`mohar_d4_tf_sparse_cycles_le_seven_fifths`）。
    - **三次线图：** 对每个满足 $\operatorname{tr}(A_H^4) \le \frac{63}{4}|V(H)|$ 的 $3$-正则图 $H$（覆盖所有无 $C_4$ 的三次根图），其线图 $L(H)$ 满足 $|\lambda_h(L(H))|, |\lambda_\ell(L(H))| \le 7/5$（`lineGraph_median_abs_le_seven_fifths`、`lineGraph_squareFree_cubic_median_abs_le_seven_fifths`）。
    - **严格多数 $\{K_1, K_2, P_3\}$ 与子空间判据：** 二次型尾部界、诱导子图 $\{K_1, K_2, P_3\}$ 的路径/团判据，以及交叉邻域平衡划分判据（`median_abs_le_sqrt_two_of_induced_paths`、`median_abs_le_sqrt_two_of_cross_neighbor_difference`）。
-   - **围长 $6$ 处度数 $\le 8$ 的矩不可行定理：** 对所存 $78$ 顶点示例的谱矩，$\pm\sqrt{2}$ 外侧任一严格尾部均存在质量大于 $1/2$ 的正有理匹配测度；且在 $(-4,4]$ 内的有理点上逐点支配所选尾部指示函数的任意至多八次实系数多项式，其谱矩加权值均大于 $1/2$（`degreeEight_moment_matching_tail_obstruction`、`no_degreeEight_tail_majorant`）。两条都关于该示例的谱矩；后一条的证明用到了前一条给出的匹配测度，因此不是围长 $6$ 处的一般性障碍。
+   - **围长 $6$ 处至多八次多项式的矩障碍定理：** 对所存 $78$ 顶点示例的谱矩，$\pm\sqrt{2}$ 外侧任一严格尾部均存在质量大于 $1/2$ 的正有理匹配测度；且在 $(-4,4]$ 内的有理点上逐点支配所选尾部指示函数的任意至多八次实系数多项式，其谱矩加权值均大于 $1/2$（`degreeEight_moment_matching_tail_obstruction`、`no_degreeEight_tail_majorant`）。两条都关于该示例的谱矩；后一条的证明用到了前一条给出的匹配测度，因此不是围长 $6$ 处的一般性障碍。
 
 ---
 
@@ -53,7 +53,7 @@
 |---|---|---:|---|
 | [`D4/`](D4/) | $d = 4$ 下中位的独立证书（多项式界、矩、代数整性、主定理） | 6 | `D4.Main`（4） |
 | [`General/`](General/) | 对所有 $d \ge 2$ 的 Mohar 猜想完整证明：`LargeD.lean`、`UpperAndSquare.lean`、`SmallDegreesAll.lean`、`SmallDegrees/` 下 29 份限度证书、`MoharTheorem.lean`、`MoharAllD.lean` | 41 | `General.MoharTheorem`（5）、`General.MoharAllD`（2） |
-| [`Extensions/`](Extensions/) | 猜想 6.4 的反驳（非连通与连通）、非射影平面与 $d = 4$ 的定量谱间隙、猜想 6.2 的结构界，以及度数 $\le 8$ 的矩不可行定理 | 5 | `Extensions.Conjecture64Disproof`（9）、`Extensions.Conjecture64Connected`（8）、`Extensions.Conjecture62Girth`（5）、`Extensions.Conjecture62Extensions`（21）、`Extensions.NonProjectivePlaneGaps`（10） |
+| [`Extensions/`](Extensions/) | 猜想 6.4 的反驳（非连通与连通）、非射影平面与 $d = 4$ 的定量谱间隙、猜想 6.2 的结构界，以及至多八次多项式的矩障碍定理 | 5 | `Extensions.Conjecture64Disproof`（9）、`Extensions.Conjecture64Connected`（8）、`Extensions.Conjecture62Girth`（5）、`Extensions.Conjecture62Extensions`（21）、`Extensions.NonProjectivePlaneGaps`（10） |
 | [`paper/`](paper/) | 配套手稿（[`main.tex`](paper/main.tex)）与参考文献（[`references.bib`](paper/references.bib)） | — | — |
 | **合计** | | **52** | **8 个条目模块 / 64 条验证声明** |
 
