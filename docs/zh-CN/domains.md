@@ -78,7 +78,7 @@
 | `M3-MolecularGraph` | `Structure/MolecularGraph.lean` | 11 | 有限 $\sigma$ 骨架图与键级余量、四价碳骨架上的氢计数、交替烃的宇称类 |
 | `M3-Stereochemistry` | `Structure/Stereochemistry.lean` | 12 | 由四个配体位置的有向体积判定手性、置换奇偶的作用，以及有限点群在四个位点上的轨道 |
 | `Conjecture-Mohar-MedianEigenvalues` | `Conjectures/Mohar` | 64 | 对所有最大度 $d \ge 2$ 的 Mohar 中位特征值猜想 $\lvert\lambda_h\rvert, \lvert\lambda_\ell\rvert \le \sqrt{d-1}$；平均度松弛版本的连通与非连通反例；$\sqrt{6}$、$\sqrt{10}$、$\sqrt{3}$ 之下的一致间隙；面向 $\pm\sqrt{2}$ 阈值的结构界与矩不可行定理 |
-| `CMP-CoulsonRushbrooke` | `ComparatorChallenges/CoulsonRushbrooke.lean` | — | `statement_audited`。交替（二分）Hückel 图的 Coulson–Rushbrooke 配对：特征多项式满足 $P(-\lambda) = (-1)^{p+q}P(\lambda)$，故每个特征值都有相反数作为镜像；2 条已审陈述 |
+| `CMP-CoulsonRushbrooke` | `ComparatorChallenges/CoulsonRushbrooke.lean` | — | `statement_audited`。Coulson–Rushbrooke 配对：对对角块为零、跨部键级非负的二分 Hückel 矩阵，$P(-\lambda) = (-1)^{p+q}P(\lambda)$，且每个特征值 $\lambda$ 都有 $-\lambda$ 与之镜像；2 条已审陈述 |
 
 *假设。* 分子图是每对成键顶点一条边的有限简单图；键级余量每多一个 π 键计一单位；氢计数针对单键四价碳骨架，每个顶点度数不超过四。交替烃上的 $\mathbb{Z}/2$ 标号是共轭骨架顶点的两个二分图类。立体化学把四个配体位置固定在笛卡尔坐标中，对**非共面构型**按给定配体顺序用有向体积的符号判定手性；空间变换行列式为 $-1$，不要求正交；有限点群作用于四个位点且须保持配体标签，不假设任何分子点群分类。
 
@@ -94,7 +94,7 @@
 |---|---|---|---|
 | `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 | Rayleigh–Ritz 变分原理、激发态 Rayleigh 商的下界、归一化复系数下的二态久期方程结果，以及仿射参数族的 Hellmann–Feynman 定理 |
 | `M3-HohenbergKohnAndHuckel` | `QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | 有限格点上的离散 Hohenberg–Kohn 定理，以及环状与开链的 Hückel 谱 |
-| `CMP-BrillouinStationarity` | `ComparatorChallenges/BrillouinStationarity.lean` | — | `statement_audited`。在正交归一基下，闭壳层能量在所有占据–空轨道旋转下驻值，迫使 Fock 矩阵的 $(1-P)FP$ 块为零；2 条已审陈述 |
+| `CMP-BrillouinStationarity` | `ComparatorChallenges/BrillouinStationarity.lean` | — | `statement_audited`。对对称的 $F$ 与正交占据投影 $P$，在任意反对称旋转生成元下的驻值性推出 Fock 矩阵的 $(1-P)FP$ 块为零；2 条已审陈述 |
 
 *假设。* 单粒子 Hamilton 量在有限格点上取实对称动能矩阵与对角外势；态的振幅为实数且平方范数为 1。第一密度定理要求存在变分基态，且第一个势的基态本征空间是一维；势差恢复使用支撑为全集的共同本征态。约束搜索在总质量为一的可表示密度上进行。Hückel 环（至少三个位点）与开链使用正交位点轨道、共同位点能与最近邻跃迁，对应独立的 π 电子；双位点模型使用实跃迁振幅，在显式构造中取正。
 
@@ -123,7 +123,7 @@
 |---|---|---|---|
 | `M3-BoltzmannGibbs` | `StatisticalMechanics/BoltzmannGibbs.lean` | 18 | 有限正则系综、Boltzmann 概率、Gibbs 不等式与涨落-耗散恒等式 |
 | `M3-IdealGasAndEnsembles` | `StatisticalMechanics/IdealGasAndEnsembles.lean` | 10 | Sackur–Tetrode 熵、Gibbs 佯谬、绝热路径与 Carnot 界，以及有限巨正则系综 |
-| `CMP-OneDIsingCorrelation` | `ComparatorChallenges/OneDIsingCorrelation.lean` | — | `statement_audited`。有限开边界 Ising 链、外场为零且 $\beta > 0$ 时，对 $i \le j$ 两点关联等于 $\tanh(\beta J)^{j-i}$；2 条已审陈述 |
+| `CMP-OneDIsingCorrelation` | `ComparatorChallenges/OneDIsingCorrelation.lean` | — | `statement_audited`。有限开边界 Ising 链、至少一条键、均匀近邻耦合 $J$、外场为零且 $\beta > 0$ 时，对 $i \le j$ 两点关联等于 $\tanh(\beta J)^{j-i}$；2 条已审陈述 |
 
 *假设。* 正则系综有有限多个微观态且至少一个；能量为固定实数并允许简并；温度为正、**体积固定**，单位取 $k_B = 1$、$\beta = 1/T$。Gibbs 不等式比较一个概率分布（可在某些态上为零）与一个严格正分布。气体为经典、单原子、非相对论且无相互作用，粒子数至少为一；修正熵在热力学极限下使用 Stirling 近似，而代数结论对每个正参数上的该公式精确成立。绝热路径为准静态，热容比大于一且恒定。Carnot 界是另一组假设：它要求 Clausius 不等式、正的吸热以及有序的正热源温度。巨正则系综有正逆温度、固定实能量，并对从零到有限截断的每个粒子数各取一个态。
 

@@ -59,4 +59,4 @@ Contributions are accepted under Apache-2.0. Vendored code retains its upstream 
 
 ## Review record
 
-An entry at `statement_audited` records the semantic review that admitted it—reviewer, scope and date—in `semantic_audit_record`, and `scripts/check_repo.py` requires that field for such entries. For the entries already at `proved`, the catalog does not require the field and no such records are stored in this repository; their public audit record is **待核定**, and this document does not assert that it exists.
+The checker requires a nonempty `semantic_audit_record` for each `statement_audited` entry. The seven current records describe the review's scope and outcome and identify it as independent and cross-model; reviewer identity and date are 待核定 rather than recorded. For the entries already at `proved`, the catalog does not require the field and no such records are stored in this repository; their public audit record is **待核定**, and this document does not assert that it exists.

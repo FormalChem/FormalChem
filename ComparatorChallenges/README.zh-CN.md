@@ -9,10 +9,10 @@
 
 | 挑战 | 域 | 陈述要求什么 |
 |---|---|---|
-| [`CoulsonRushbrooke.lean`](CoulsonRushbrooke.lean) | `Structure` | Coulson–Rushbrooke 配对：二分 Hückel 图满足 $P(-\lambda) = (-1)^{p+q}P(\lambda)$，特征值成对相反 |
+| [`CoulsonRushbrooke.lean`](CoulsonRushbrooke.lean) | `Structure` | 对对角块为零、跨部键级非负的二分 Hückel 矩阵，$P(-\lambda) = (-1)^{p+q}P(\lambda)$，且每个特征值 $\lambda$ 都有 $-\lambda$ 与之镜像 |
 | [`OnsagerReciprocity.lean`](OnsagerReciprocity.lean) | `Thermodynamics` | 细致平衡处，线性化质量作用 Jacobian 经正对角加权后对称 |
-| [`BrillouinStationarity.lean`](BrillouinStationarity.lean) | `QuantumChemistry` | 在正交归一基下，占据–空轨道旋转下的驻值性推出 $(1-P)FP = 0$ |
-| [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | 有限开边界 Ising 链、外场为零且 $\beta > 0$ 时，对 $i \le j$ 有 $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ |
+| [`BrillouinStationarity.lean`](BrillouinStationarity.lean) | `QuantumChemistry` | 对对称的 $F$ 与正交占据投影 $P$，在任意反对称旋转生成元下的驻值性推出 $(1-P)FP = 0$ |
+| [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | 有限开边界 Ising 链、至少一条键、均匀近邻耦合 $J$、外场为零且 $\beta > 0$ 时，对 $i \le j$ 有 $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ |
 | [`FloryHugginsSpinodal.lean`](FloryHugginsSpinodal.lean) | `PolymerAndSoftMatter` | 在单形上驻值且切空间 Hessian 正定，是严格局部极小的充分条件 |
 | [`NernstPlanckEquilibrium.lean`](NernstPlanckEquilibrium.lean) | `Electrochemistry` | 在一维电池中，单一物种的零通量微分方程推出 Boltzmann 浓度分布 $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$ |
 | [`GaleNikaidoInjectivity.lean`](GaleNikaidoInjectivity.lean) | `Kinetics` | 正卦限上 Jacobian 为 P-矩阵，则质量作用速度场单射 |
@@ -53,4 +53,4 @@ scripts/verify_axioms.sh --profile standard_only <ModuleName> <Decl1> [Decl2 ...
 
 挑战是从论文形式化写出的，而不是反过来：`M1-GAC-Comparator` 由论文套件中的 `ComparatorAdapter.lean` 消解，内核审计的正是该适配器。目录检查比较的是元数据与已登记定理集合——条目 ID、域、路径、状态、公理配置与声明——而不是两个 Lean 签名的定义等价性。真正的签名级比较仍在计划中；在此之前，想要最强保证的读者应直接对读两份陈述。
 
-与外部 `comparator` 式检查工具的兼容——在不可信解答环境与可信陈述环境之间做定义性签名等价——是计划中的 CI 增项，见 [`ROADMAP.md`](../ROADMAP.zh-CN.md) 的基础设施部分。在它落地之前，保证是对目录登记声明所做的内核验证，且每次运行都执行。
+与外部 `comparator` 式检查工具的兼容——在不可信解答环境与可信陈述环境之间做定义性签名等价——是计划中的 CI 增项，见 [`ROADMAP.md`](../ROADMAP.zh-CN.md) 的基础设施部分。启用审计时，`proved` 条目接受定理类型与公理检查；对 `statement_audited` 条目，检查器构建模块并校验每个登记声明的存在性与所属模块。

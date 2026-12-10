@@ -8,10 +8,10 @@ Minimal-import, self-contained Lean 4 statement targets for headline FormalChem 
 
 | Challenge | Domain | What the statement asks for |
 |---|---|---|
-| [`CoulsonRushbrooke.lean`](CoulsonRushbrooke.lean) | `Structure` | Coulson–Rushbrooke pairing: a bipartite Hückel graph has $P(-\lambda) = (-1)^{p+q}P(\lambda)$, so eigenvalues come in opposite pairs |
+| [`CoulsonRushbrooke.lean`](CoulsonRushbrooke.lean) | `Structure` | For a bipartite Hückel matrix with zero diagonal blocks and nonnegative inter-part bond orders, $P(-\lambda) = (-1)^{p+q}P(\lambda)$, and every eigenvalue $\lambda$ is mirrored by $-\lambda$ |
 | [`OnsagerReciprocity.lean`](OnsagerReciprocity.lean) | `Thermodynamics` | At detailed balance the linearised mass-action Jacobian is symmetric after a positive diagonal weighting |
-| [`BrillouinStationarity.lean`](BrillouinStationarity.lean) | `QuantumChemistry` | In an orthonormal basis, stationarity under occupied–virtual rotations implies $(1-P)FP = 0$ |
-| [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | On a finite open Ising chain with zero external field and $\beta > 0$, $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ for $i \le j$ |
+| [`BrillouinStationarity.lean`](BrillouinStationarity.lean) | `QuantumChemistry` | For symmetric $F$ and an orthogonal occupied projector $P$, stationarity under every skew-symmetric rotation generator implies $(1-P)FP = 0$ |
+| [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | On a finite open Ising chain with at least one bond, uniform nearest-neighbour coupling $J$, zero external field and $\beta > 0$, $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ for $i \le j$ |
 | [`FloryHugginsSpinodal.lean`](FloryHugginsSpinodal.lean) | `PolymerAndSoftMatter` | Stationarity plus a positive-definite Hessian on the simplex tangent space is sufficient for a strict local minimum |
 | [`NernstPlanckEquilibrium.lean`](NernstPlanckEquilibrium.lean) | `Electrochemistry` | For one species in a one-dimensional cell, the zero-flux ODE implies the Boltzmann profile $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$ |
 | [`GaleNikaidoInjectivity.lean`](GaleNikaidoInjectivity.lean) | `Kinetics` | A P-matrix Jacobian on the positive orthant makes the mass-action velocity field injective |
@@ -52,4 +52,4 @@ Statement-only targets use `--check-statement`, which checks that each named dec
 
 The challenge is written from the paper formalization, never the other way round: `M1-GAC-Comparator` is discharged by `ComparatorAdapter.lean` in the paper suite, and the adapter is what the kernel audits. What the catalog check compares is metadata and the registered theorem set—entry ID, domain, path, status, axiom profile and declarations—not a definitional comparison of the two Lean signatures. A true signature-level comparison is planned; until then, a reader who wants the strongest guarantee should compare the two statements by inspecting them.
 
-Tooling compatibility with external `comparator`-style checkers—definitional signature equivalence between an untrusted solution environment and a trusted statement environment—is a planned CI addition; see the infrastructure section of [`ROADMAP.md`](../ROADMAP.md). Until it lands, the guarantee is kernel verification of the declarations the catalog registers, performed on every run.
+Tooling compatibility with external `comparator`-style checkers—definitional signature equivalence between an untrusted solution environment and a trusted statement environment—is a planned CI addition; see the infrastructure section of [`ROADMAP.md`](../ROADMAP.md). With auditing enabled, proved entries receive theorem-kind and axiom checks; for statement-audited entries the checker builds the module and checks each registered declaration's existence and defining module.
