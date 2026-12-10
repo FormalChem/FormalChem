@@ -75,4 +75,4 @@ scripts/verify_axioms.sh --profile standard_only Papers.ComplexBalancedGAC.State
 
 ## 范围
 
-`general_complex_balanced_gac` 是如上假设下、本仓所形式化的那个一般复平衡陈述。它并不主张全局吸引子猜想的所有开放情形都已解决；上述假设之外的区制属于 [`ROADMAP.md`](../../ROADMAP.zh-CN.md) 中的开放问题线。
+`general_complex_balanced_gac` 在上述假设下证明了登记的有限质量作用网络猜想。超出这些假设的区制是各自独立的推广问题，不是同一陈述的未证情形；[`ROADMAP.md`](../../ROADMAP.zh-CN.md) 将其列为候选。

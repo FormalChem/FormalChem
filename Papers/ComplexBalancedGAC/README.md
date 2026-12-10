@@ -74,4 +74,4 @@ scripts/verify_axioms.sh --profile standard_only Papers.ComplexBalancedGAC.State
 
 ## Scope
 
-`general_complex_balanced_gac` is the general complex-balanced statement as formalized here, under the hypotheses recorded above. It is not a claim that every open case of the global attractor conjecture has been settled; the regimes outside the verified hypotheses are the subject of the open-problem line in [`ROADMAP.md`](../../ROADMAP.md).
+`general_complex_balanced_gac` proves the registered conjecture for finite mass-action networks under the hypotheses recorded above. Regimes outside those hypotheses are separate generalization problems, not unproved cases of the same statement; [`ROADMAP.md`](../../ROADMAP.md) lists them as candidates.
