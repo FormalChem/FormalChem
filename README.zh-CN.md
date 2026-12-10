@@ -35,7 +35,7 @@
 
 ## 项目走向
 
-域级覆盖在分类层面已完整，接下来的工作是深度而非广度。[地基目录](catalog/README.md) 把这份深度逐条列出：20 个域共 **458 个待认领模块**、**1,374 条核心定理目标**，每条标注 `Starter`、`Intermediate` 或 `Hard`。其中没有任何一条被声称为已证。下面三档是长期目标，不是对现状的陈述：
+域级覆盖在分类层面已完整，接下来的工作是深度而非广度。[地基目录](catalog/README.md) 把这份深度逐条列出：20 个域共 **458 个地基模块目标**、**1,374 条核心定理陈述**，每条标注 `Starter`、`Intermediate` 或 `Hard`。其中没有任何一条被声称为已证。下面三档是长期目标，不是对现状的陈述：
 
 | 档 | 模块数 | 核心定理目标（每模块 3 条） | 预计内核验证声明数 |
 |---|---|---|---|
@@ -45,7 +45,7 @@
 
 两个定理数测的不是同一件事：`key_theorems` 是目录自身的枚举，每模块固定三条目标陈述，因此当前 458 个模块给出 1,374 条；较大的那个数估计的是完成后的库在 `verified_declarations` 中登记的规模，因为每个模块还会带支撑引理与辅助构造。目录今天仍低于第一档：458 个模块对 600 的下限。
 
-目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 是登记簿——当前 56 个条目全部为 `proved`，仓库政策只收 `proved` 与 `statement_audited`，尽管校验器同时接受 `planned` 与 `in_progress`——因此保持精小而可核验；[`catalog/domains/<Domain>.yaml`](catalog/domains/) 保存未认领的地基目标，每域一个文件，记录的是意图而非证据。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)（经典硬定理，供独立重新证明）和 [`Conjectures/`](Conjectures/README.zh-CN.md)（真正开放问题）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
+目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 是登记簿——当前 56 个条目全部为 `proved`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在 `catalog/` 而非这里——因此保持精小而可核验；[`catalog/domains/<Domain>.yaml`](catalog/domains/) 保存地基模块目标，每域一个文件，记录的是意图而非证据。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)（经典硬定理，供独立重新证明）和 [`Conjectures/`](Conjectures/README.zh-CN.md)（真正开放问题）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
 ## 快速开始
 
@@ -122,7 +122,7 @@ python3 -B scripts/check_repo.py
 | [`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md) | 层次边界、目录结构、状态词汇、CI 校验链 |
 | [`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) | 本地复现与全部内核校验 |
 | [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md) | 21 域矩阵：已验证模块、假设、待补缺口 |
-| [`catalog/README.md`](catalog/README.md) | 地基目录：458 个待认领模块及其目标、前置与难度 |
+| [`catalog/README.md`](catalog/README.md) | 地基目录：458 个模块目标及其陈述、前置与难度 |
 | [`docs/zh-CN/glossary.md`](docs/zh-CN/glossary.md) | 化学与 Lean 术语 |
 | [`docs/zh-CN/faq.md`](docs/zh-CN/faq.md) | 范围、严谨性与贡献常见问题 |
 | [`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md) | 阶段计划、上游政策、生态与远期方向 |
@@ -146,7 +146,7 @@ FormalChem/
 ├── formalization.yaml         # 条目与声明的权威目录
 ├── lean-toolchain             # 固定 Lean 4 工具链
 ├── lakefile.toml              # Lake 构建配置
-├── catalog/                   # 地基目录：待认领模块目标，每域一个文件
+├── catalog/                   # 地基目录：模块目标，每域一个文件
 ├── docs/                      # 架构、验证、域目录、术语、FAQ
 │   └── zh-CN/                 # 上述五页与索引的中文译本
 ├── ChemPaperLib/              # 核心可复用库，每域一个目录

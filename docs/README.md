@@ -6,7 +6,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 
 ## Reading paths
 
-**Chemist or chemical engineer.** Start with the coverage table in the [README](../README.md) to see which of the 21 domains carry verified content, then read [`domains.md`](domains.md) for the specific theorems in your field and the assumptions under which they hold. A concentration, spectroscopic or reactor result you expected but cannot find is a roadmap gap, not a hidden lemma: the [foundation catalog](../catalog/README.md) lists 458 unclaimed module targets by domain, and [`ROADMAP.md`](../ROADMAP.md) says where the gap sits in the long-term plan.
+**Chemist or chemical engineer.** Start with the coverage table in the [README](../README.md) to see which of the 21 domains carry verified content, then read [`domains.md`](domains.md) for the specific theorems in your field and the assumptions under which they hold. A concentration, spectroscopic or reactor result you expected but cannot find is a roadmap gap, not a hidden lemma: the [foundation catalog](../catalog/README.md) lists 458 module targets by domain, and [`ROADMAP.md`](../ROADMAP.md) says where the gap sits in the long-term plan.
 
 **Lean or Mathlib user.** [`architecture.md`](architecture.md) describes the layer boundaries and catalog schema. [`verification.md`](verification.md) gives the exact build and audit commands. [`PROOFS.md`](../PROOFS.md) lists every registered theorem by fully qualified name; helper lemmas that no entry registers are not indexed.
 
@@ -39,4 +39,4 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 | Domain taxonomy, typed | [`ChemPaperLib/Meta/Status.lean`](../ChemPaperLib/Meta/Status.lean) |
 | Build and audit behaviour | [`scripts/`](../scripts) |
 
-`scripts/check_repo.py` fails the build if an indexed row disagrees with the registry on ID, domain, path, status, axiom profile or the theorem set, so those fields cannot drift silently. It does not read `catalog/`: that directory is validated against [`catalog/schema.yaml`](../catalog/schema.yaml) by review, not by CI. Row order is not compared, and the `Statement / Target` text of `STATEMENTS.md` is only checked for being non-empty—so the prose there still needs review.
+`scripts/check_repo.py` fails the build if an indexed row disagrees with the registry on ID, domain, path, status, axiom profile or the theorem set, so those fields cannot drift silently. `catalog/` is scanned for public hygiene like any other tracked file, but its schema and its entries are checked by review, not by CI, and no kernel audit applies to a target that has no proof. Row order is not compared, and the `Statement / Target` text of `STATEMENTS.md` is only checked for being non-empty—so the prose there still needs review.

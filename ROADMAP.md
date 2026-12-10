@@ -123,7 +123,7 @@ Candidate open problems across other domains are catalogued in [`Conjectures/REA
 
 ## Long-term coverage targets
 
-Taxonomy coverage is complete, so the remaining work is depth. [`catalog/`](catalog/README.md) is where that depth is enumerated: **458 unclaimed modules** with **1,374 key theorem targets** across 20 domains—the 19 chemistry domains plus the Layer 1 `Composition` interface—graded `Starter` (99), `Intermediate` (221) and `Hard` (138). Every entry names a target path, its Lean prerequisites, three target statements, one primary reference and the assumptions under which the statements hold. The format is specified in [`catalog/schema.yaml`](catalog/schema.yaml).
+Taxonomy coverage is complete, so the remaining work is depth. [`catalog/`](catalog/README.md) is where that depth is enumerated: **458 foundation module targets** with **1,374 key theorem statements** across 20 domains—the 19 chemistry domains plus the Layer 1 `Composition` interface—graded `Starter` (99), `Intermediate` (221) and `Hard` (138). Every entry names a target path, its Lean prerequisites, three target statements, one primary reference and the assumptions under which the statements hold. The format is specified in [`catalog/schema.yaml`](catalog/schema.yaml).
 
 | Tier | Modules | Key theorem targets (3 per module) | Projected kernel-verified declarations |
 |---|---|---|---|
@@ -137,8 +137,8 @@ The two theorem counts measure different things and are not interchangeable. `ke
 
 At that scale the registry has to stay usable, so content is split by what it claims:
 
-- **`formalization.yaml`** is the registry: all 56 current entries are `proved`, and repository policy keeps the file to `proved` and `statement_audited` entries. The validator additionally accepts `planned` and `in_progress`; policy confines large unclaimed roadmaps to the catalog. It stays the machine-checked core of the repository.
-- **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** holds the unclaimed foundation targets, one file per domain so that two contributors claiming modules in different domains never touch the same file. These are statements of what could be built, not entries with proofs.
+- **`formalization.yaml`** is the registry: all 56 current entries are `proved`, and the validator accepts all four documented statuses. Policy keeps bulk foundation roadmaps in the catalog rather than as `planned` rows here. It stays the machine-checked core of the repository.
+- **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** holds the foundation module targets, one file per domain so that two contributors claiming modules in different domains never touch the same file. These are statements of what could be built, not entries with proofs.
 - **`ComparatorChallenges/`** holds classical hard theorems stated in minimal form, so an outsider can re-prove them independently.
 - **`Conjectures/`** holds genuinely open problems, admitted only after a primary-literature check.
 

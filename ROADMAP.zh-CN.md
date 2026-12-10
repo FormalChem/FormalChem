@@ -125,7 +125,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 ## 长期覆盖目标
 
-分类层面的覆盖已完成，剩下的工作是深度。[`catalog/`](catalog/README.md) 把这份深度逐条列出：20 个域共 **458 个待认领模块**、**1,374 条核心定理目标**——20 个域即 19 个化学域加上第一层的 `Composition` 接口域——难度分为 `Starter`（99）、`Intermediate`（221）、`Hard`（138）。每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及这些陈述成立所依据的假设。格式规范见 [`catalog/schema.yaml`](catalog/schema.yaml)。
+分类层面的覆盖已完成，剩下的工作是深度。[`catalog/`](catalog/README.md) 把这份深度逐条列出：20 个域共 **458 个地基模块目标**、**1,374 条核心定理陈述**——20 个域即 19 个化学域加上第一层的 `Composition` 接口域——难度分为 `Starter`（99）、`Intermediate`（221）、`Hard`（138）。每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及这些陈述成立所依据的假设。格式规范见 [`catalog/schema.yaml`](catalog/schema.yaml)。
 
 | 档 | 模块数 | 核心定理目标（每模块 3 条） | 预计内核验证声明数 |
 |---|---|---|---|
@@ -139,8 +139,8 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 在该规模下登记簿必须保持可用，因此按"主张什么"分层：
 
-- **`formalization.yaml`** 是登记簿：当前 56 个条目全部为 `proved`，仓库政策只收 `proved` 与 `statement_audited`。校验器另接受 `planned` 与 `in_progress`，但政策把大规模未认领路线图限制在地基目录里。它仍是仓库的机器校验核心。
-- **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** 保存未认领的地基目标，每域一个文件，使不同域的两个认领者不会改到同一文件。这些是"可以建什么"的登记，不是带证明的条目。
+- **`formalization.yaml`** 是登记簿：当前 56 个条目全部为 `proved`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在地基目录，而不是作为 `planned` 行写在这里。它仍是仓库的机器校验核心。
+- **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** 保存地基模块目标，每域一个文件，使不同域的两个认领者不会改到同一文件。这些是"可以建什么"的登记，不是带证明的条目。
 - **`ComparatorChallenges/`** 保存以最小形式陈述的经典硬定理，供外部独立重新证明。
 - **`Conjectures/`** 保存真正开放的问题，仅在通过一手文献核查后准入。
 

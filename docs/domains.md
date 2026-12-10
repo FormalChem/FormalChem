@@ -10,7 +10,7 @@ For how statuses and axiom profiles are defined, see [`architecture.md`](archite
 - **All 19 scientific domains now carry kernel-verified modules**, alongside the `Meta` and `Megatheorems` infrastructure namespaces. The registry holds **56 entries and 771 theorems**; 20 of the 21 registered namespaces have entries, and `Megatheorems` holds no registered axiom.
 - **By layer:** foundations 6 entries / 53 theorems; core physical and theoretical chemistry 23 / 313; chemical subdisciplines and computation 12 / 177; materials, interfaces and applied chemistry 15 / 228.
 - **`Megatheorems`** is the registry for audited upstream axioms and is empty, so every registered theorem uses the `standard_only` profile: `propext`, `Classical.choice`, `Quot.sound`. Vendored code compiled from upstream modules is identified per entry.
-- **Next coverage line** is not another domain but depth: unclaimed foundation modules, classical hard theorems stated as comparator challenges, and genuinely open conjectures are tracked separately. See the two participation paths in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+- **Next coverage line** is not another domain but depth: foundation module targets not yet in the registry, classical hard theorems stated as comparator challenges, and genuinely open conjectures are tracked separately. See the two participation paths in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 ## Domain layers
 

@@ -15,7 +15,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 **登记簿（registry）。** [`formalization.yaml`](../../formalization.yaml)。已证条目、其状态与已声明定理的唯一来源；散文文档是它的视图。
 
-**地基目录（foundation catalog）。** [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)，每域一个文件。列出**本仓尚无 Lean 形式化**的经典化学结论，附目标路径、前置、三条目标陈述、一手参考文献与范围说明。它记录意图而非证据：一条条目不是"已证"的主张，`scripts/check_repo.py` 也不读取它。说"目录"指 458 条这个具体清单；说"登记簿"才指 `formalization.yaml`——两者口头上都叫 catalog，这里按此区分。
+**地基目录（foundation catalog）。** [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)，每域一个文件。列出**本仓尚无 Lean 形式化**的经典化学结论，附目标路径、前置、三条目标陈述、一手参考文献与范围说明。它记录意图而非证据：一条条目不是"已证"的主张，也没有自动检查校验它是否符合 schema。说"目录"指 458 条这个具体清单；说"登记簿"才指 `formalization.yaml`——两者口头上都叫 catalog，这里按此区分。
 
 **地基模块。** 地基目录中的一条记录，例如 `CAT-THERMO-001`。难度分为 `Starter`（定义与标准 Mathlib 的直接推论）、`Intermediate`（需要非平凡构造或多步论证）、`Hard`（研究级工具）。模块毕业指它被证明、登记，并在同一次 PR 内从其域文件中删除。
 

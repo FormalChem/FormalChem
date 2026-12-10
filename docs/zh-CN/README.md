@@ -35,13 +35,13 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 | 事实 | 权威出处 |
 |---|---|
 | 条目、状态、公理配置、已声明定理 | [`formalization.yaml`](../../formalization.yaml) |
-| 未认领的地基目标、其文献与难度 | [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)，格式见 [`catalog/schema.yaml`](../../catalog/schema.yaml) |
+| 地基模块目标、其文献与难度 | [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)，格式见 [`catalog/schema.yaml`](../../catalog/schema.yaml) |
 | 定理级证明索引（生成视图） | [`PROOFS.md`](../../PROOFS.md) |
 | 论文、猜想与 comparator 的陈述目标 | [`STATEMENTS.md`](../../STATEMENTS.md) |
 | 已登记公理 | [`ChemPaperLib/Megatheorems/registry.yaml`](../../ChemPaperLib/Megatheorems/registry.yaml) |
 | 类型化域分类 | [`ChemPaperLib/Meta/Status.lean`](../../ChemPaperLib/Meta/Status.lean) |
 | 构建与审计行为 | [`scripts/`](../../scripts) |
 
-`scripts/check_repo.py` 会在索引行与目录在 ID、域、路径、状态、公理配置与定理集合上不一致时报错，因此这些字段不会静默漂移。行序不参与比较，`STATEMENTS.md` 的 `Statement / Target` 文字只检查非空，所以那里的措辞仍需人工审查。检查器不读取 `catalog/`：该目录按 [`catalog/schema.yaml`](../../catalog/schema.yaml) 由审查把关，而非由 CI 把关。
+`scripts/check_repo.py` 会在索引行与目录在 ID、域、路径、状态、公理配置与定理集合上不一致时报错，因此这些字段不会静默漂移。行序不参与比较，`STATEMENTS.md` 的 `Statement / Target` 文字只检查非空，所以那里的措辞仍需人工审查。`catalog/` 与其他受跟踪文件一样接受通用卫生扫描，但其 schema 与条目由审查把关、不由 CI 把关，且对一个还没有证明的目标谈不上内核审计。
 
 `STATEMENTS.md` 与 `PROOFS.md` 保持英文，理由是维护性而非解析限制：检查器按固定文件名读取它们，独立的中文副本不会影响解析，但一份权威索引比两份互相比对的索引更不容易漂移。若需要中文说明，写在本页或对应域目录，不另建索引。

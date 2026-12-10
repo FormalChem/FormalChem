@@ -20,7 +20,7 @@
 
 **Can a contributor add an axiom to get unstuck?** No. Novel lemmas of a target paper may never be axiomatized; an admissible megatheorem must be an established upstream result missing from the pinned Mathlib, and must not encode a physical approximation.
 
-**What stops a `sorry` from slipping in?** Two independent guards: a source scan that rejects `sorry`, `admit`, `unsafe`, `implemented_by`, `native_decide`, `import all`, `@[csimp]` and `@[extern]`, and a kernel audit that rejects `sorryAx` in a theorem's transitive dependencies.
+**What stops a `sorry` from slipping in?** Two independent guards: a source scan that rejects `sorry`, `admit`, `unsafe`, `implemented_by`, `native_decide`, `import all`, `@[csimp]` and `@[extern]`, and a kernel audit that rejects `sorryAx` in a theorem's transitive dependencies. `sorry` and `admit` are checked per file ownership—they are rejected in core, vendored and `proved` sources, while a standalone `statement_audited` target is not covered by that rule; `unsafe`, `import all`, `@[extern]` and the rest apply to all project source.
 
 **What stops an entry from claiming a theorem it does not own?** Every declared theorem must live in the entry's own file path—or in its `proof_path`, when the statement and proof are separated—and must be defined in the module the catalog names. A declaration borrowed from Mathlib or another module is rejected.
 
@@ -52,7 +52,7 @@
 
 **How do I start if I have nothing specific in mind?** Take a foundation module from [`catalog/domains/`](../catalog/README.md). Entries graded `Starter` whose prerequisites are exactly `["Mathlib"]` are the intended first contributions: they need no in-repository prerequisite and are direct consequences of definitions. Read the `scope_notes` first—they are the assumption boundary, not commentary—and say in an issue which module you are taking so two people do not build the same one.
 
-**Is the foundation catalog checked?** Not the way the registry is. `scripts/check_repo.py` never reads `catalog/`; its 458 entries are held to [`catalog/schema.yaml`](../catalog/schema.yaml) by review rather than by tooling, and no kernel audit applies to a target that has no proof. The catalog records intent, and a module's status as real begins when it graduates into `formalization.yaml`.
+**Is the foundation catalog checked?** Not the way the registry is. `scripts/check_repo.py` scans `catalog/` for public hygiene like any other tracked file, but it never validates the entries against [`catalog/schema.yaml`](../catalog/schema.yaml)—that is a review task—and no kernel audit applies to a target that has no proof. The catalog records intent, and a module's status as real begins when it graduates into `formalization.yaml`.
 
 ## Licensing and attribution
 

@@ -53,7 +53,7 @@
 
 **我还没有具体题目，怎么开始？** 从 [`catalog/domains/`](../../catalog/README.md) 里取一个地基模块。难度为 `Starter`、前置恰好是 `["Mathlib"]` 的条目正是为首次贡献准备的：不需要任何仓内前置，是定义与标准 Mathlib 的直接推论。先读 `scope_notes`——那是假设边界，不是附注——并在 issue 里说明你取哪一条，避免两人建同一个模块。
 
-**地基目录受检查吗？** 不像登记簿那样。`scripts/check_repo.py` 从不读取 `catalog/`；其中 458 条按 [`catalog/schema.yaml`](../../catalog/schema.yaml) 校验，并与其他贡献元数据一样接受审查，但对一个还没有证明的目标谈不上内核审计。目录记录的是意图，一条模块真正成立，从它毕业进入 `formalization.yaml` 开始。
+**地基目录受检查吗？** 不像登记簿那样。`scripts/check_repo.py` 会像其他受跟踪文件一样对 `catalog/` 做通用卫生扫描，但不会按 [`catalog/schema.yaml`](../../catalog/schema.yaml) 校验其中条目——那是审查的工作——而对一个还没有证明的目标也谈不上内核审计。目录记录的是意图，一条模块真正成立，从它毕业进入 `formalization.yaml` 开始。
 
 ## 许可与署名
 

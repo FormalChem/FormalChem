@@ -34,7 +34,7 @@ A known theorem is never filed as a conjecture, and an open problem is never des
 
 ## Where the project is going
 
-Domain coverage is complete at the level of taxonomy, so the next work is depth rather than breadth. The [foundation catalog](catalog/README.md) is where that depth is enumerated: **458 unclaimed modules** with **1,374 key theorem targets** across 20 domains, each graded `Starter`, `Intermediate` or `Hard`. Nothing in it is claimed to be proved. The three tiers below are the long-term target, not a description of current content:
+Domain coverage is complete at the level of taxonomy, so the next work is depth rather than breadth. The [foundation catalog](catalog/README.md) is where that depth is enumerated: **458 foundation module targets** with **1,374 key theorem statements** across 20 domains, each graded `Starter`, `Intermediate` or `Hard`. Nothing in it is claimed to be proved. The three tiers below are the long-term target, not a description of current content:
 
 | Tier | Modules | Key theorem targets (3 per module) | Projected kernel-verified declarations |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Domain coverage is complete at the level of taxonomy, so the next work is depth 
 
 The two theorem counts measure different things. `key_theorems` is what the catalog itself enumerates—exactly three target statements per module, so the current 458 modules give 1,374 targets. The larger figure projects what a finished library registers as `verified_declarations`, because each module also carries supporting lemmas and helper constructions. The catalog today sits below the Tier 1 band: 458 modules against a 600-module floor.
 
-The catalog and the registry are stored apart on purpose. [`formalization.yaml`](formalization.yaml) holds the registry—all 56 current entries are `proved`, and repository policy keeps it to `proved` and `statement_audited` entries, although the validator also accepts `planned` and `in_progress`—and stays small and checkable; [`catalog/domains/<Domain>.yaml`](catalog/domains/) holds the unclaimed foundation targets, one file per domain, and records intent rather than evidence. No module may appear in both. Both stay distinct from [`ComparatorChallenges/`](ComparatorChallenges/README.md) (classical hard theorems stated for independent re-proof) and [`Conjectures/`](Conjectures/README.md) (genuinely open problems). See the two participation paths in [CONTRIBUTING.md](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
+The catalog and the registry are stored apart on purpose. [`formalization.yaml`](formalization.yaml) holds the registry—all 56 current entries are `proved`, and the validator accepts all four documented statuses; policy keeps bulk foundation roadmaps in `catalog/` instead—and it stays small and checkable; [`catalog/domains/<Domain>.yaml`](catalog/domains/) holds the foundation module targets, one file per domain, and records intent rather than evidence. No module may appear in both. Both stay distinct from [`ComparatorChallenges/`](ComparatorChallenges/README.md) (classical hard theorems stated for independent re-proof) and [`Conjectures/`](Conjectures/README.md) (genuinely open problems). See the two participation paths in [CONTRIBUTING.md](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 
 ## Quick start
 
@@ -119,7 +119,7 @@ By entry kind: 47 core `ChemPaperLib` modules (629 theorems), 6 paper suites (76
 | [`docs/architecture.md`](docs/architecture.md) | Layer boundaries, catalog schema, status vocabulary, CI checks |
 | [`docs/verification.md`](docs/verification.md) | Reproducing the build and every kernel check locally |
 | [`docs/domains.md`](docs/domains.md) | The 21-domain matrix: verified modules, assumptions, open gaps |
-| [`catalog/README.md`](catalog/README.md) | Foundation catalog: 458 unclaimed modules with targets, prerequisites and difficulty |
+| [`catalog/README.md`](catalog/README.md) | Foundation catalog: 458 module targets with statements, prerequisites and difficulty |
 | [`docs/glossary.md`](docs/glossary.md) | Chemistry and Lean terminology used across the repository |
 | [`docs/faq.md`](docs/faq.md) | Common questions about scope, rigour and contribution |
 | [`ROADMAP.md`](ROADMAP.md) | Phased plan, upstream policy, ecosystem and future directions |
@@ -144,7 +144,7 @@ FormalChem/
 ├── formalization.yaml         # Authoritative catalog of entries and declarations
 ├── lean-toolchain             # Pinned Lean 4 toolchain
 ├── lakefile.toml              # Lake build configuration
-├── catalog/                   # Foundation catalog: unclaimed module targets, one file per domain
+├── catalog/                   # Foundation catalog: module targets, one file per domain
 ├── docs/                      # Architecture, verification, domains, glossary, FAQ
 ├── ChemPaperLib/              # Core reusable library, one directory per domain
 │   ├── Meta/                  # Typed domain, kind, status and axiom-profile enums

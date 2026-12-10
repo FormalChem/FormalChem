@@ -4,7 +4,7 @@
 
 > **Current Totals:** 17 tracked entries (9 proved: 6 paper suites, 2 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
 
-This file indexes the repository's statement targets: paper formalizations (`Papers/`), audited open conjectures (`Conjectures/`) and self-contained comparator challenges (`ComparatorChallenges/`). It is a view of [`formalization.yaml`](formalization.yaml) and is checked against it by `scripts/check_repo.py`; the catalog, not this page, is authoritative.
+This file indexes the repository's statement targets: paper formalizations (`Papers/`), conjecture-track entries (`Conjectures/`) and self-contained comparator challenges (`ComparatorChallenges/`). It is a view of [`formalization.yaml`](formalization.yaml) and is checked against it by `scripts/check_repo.py`; the catalog, not this page, is authoritative.
 
 Statuses follow the lifecycle defined in [`docs/architecture.md`](docs/architecture.md):
 - `planned`: scoped target, not yet drafted in Lean 4.
@@ -14,7 +14,7 @@ Statuses follow the lifecycle defined in [`docs/architecture.md`](docs/architect
 
 A statement target may remain open. An open conjecture is never axiomatized; see [`Conjectures/README.md`](Conjectures/README.md).
 
-Rows here serve two different purposes and should be read accordingly. A `comparator` or `paper` row is **foundation**: the result is known, and what is outstanding is the statement or its proof inside this repository. A `conjecture` row is a **problem**: the mathematics is open. The `kind` field in [`formalization.yaml`](formalization.yaml) decides which, and no row may claim a known theorem as a conjecture. The table below carries exactly the entries this index covers, and the checker fails if a row is missing, extra, or disagrees with the catalog.
+Rows here serve two different purposes and should be read accordingly. A `comparator` or `paper` row is **foundation**: the result is known, and what is outstanding is the statement or its proof inside this repository. A `conjecture` row is a **problem** at the time it was admitted: the statement targets a question that was open in the literature. Its status then records what the repository has done with it, so a `proved` conjecture row means the question was settled here, not that it is still open. The `kind` field in [`formalization.yaml`](formalization.yaml) decides which, and no row may claim a known theorem as a conjecture. The table below carries exactly the entries this index covers, and the checker fails if a row is missing, extra, or disagrees with the catalog.
 
 | ID | Domain | Statement / Target | Status | Path |
 |---|---|---|---|---|

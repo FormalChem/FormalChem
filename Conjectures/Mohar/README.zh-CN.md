@@ -21,8 +21,8 @@
 
 2. **反驳 Acharya–Jiang–Zhang（`arXiv:2603.27434`）猜想 6.4**（`Extensions/Conjecture64Disproof.lean`、`Extensions/Conjecture64Connected.lean`）
    - 反驳平均度松弛 $\bar{d}(G) \le d \implies |\lambda_h(G)|, |\lambda_\ell(G)| \le \sqrt{d-1}$，连通与非连通图皆给出反例：
-     - **非连通反例：** $\mathrm{Petersen} \sqcup (K_4 \square K_4)$（$26$ 个顶点、$63$ 条边、$\bar{d} = 63/13$、$\lambda_\ell = -2$），在 $d \in [63/13, 5)$ 上反驳猜想 6.4（`MoharExtensions.conjecture64_disproved`、`not_conjecture64`）。
-     - **连通反例：** 一个显式的 $16$ 顶点、$39$ 边连通 $E_8$-根图（$\bar{d} = 39/8$、$\lambda_\ell = -2$），在 $d \in [39/8, 5)$ 上反驳连通版本（`MoharExtensions.conjecture64_connected_disproved`、`not_conjecture64_connected`）。
+     - **非连通反例：** $\mathrm{Petersen} \sqcup (K_4 \square K_4)$（$26$ 个顶点、$63$ 条边、$\bar{d} = 63/13$，Lean 中证明的是 $\lambda_\ell \le -2$），在 $d \in [63/13, 5)$ 上反驳猜想 6.4（`MoharExtensions.conjecture64_disproved`、`not_conjecture64`）。
+     - **连通反例：** 一个显式的 $16$ 顶点、$39$ 边连通 $E_8$-根图（$\bar{d} = 39/8$，Lean 中证明的是 $\lambda_\ell \le -2$），在 $d \in [39/8, 5)$ 上反驳连通版本（`MoharExtensions.conjecture64_connected_disproved`、`not_conjecture64_connected`）。
 
 3. **非射影平面度数与 $d = 4$ 下严格低于 $\sqrt{d-1}$ 的定量间隙**（`Extensions/NonProjectivePlaneGaps.lean`）
    - **无条件的 $d = 7$ 间隙：** 通过对 $6$ 阶的自足有理 Bruck–Ryser 证明（`MoharGeneral.bruck_ryser_order_six`、`not_hasProjectivePlane_six`），每个 $\Delta(G) \le 7$ 的图满足
@@ -36,8 +36,9 @@
      （`mohar_d4_connected_nonbipartite_upper_gap`）。
 
 4. **面向猜想 6.2（$d = 4$、$\pm\sqrt{2}$）的结构定理与矩障碍**（`Extensions/Conjecture62Girth.lean`、`Extensions/Conjecture62Extensions.lean`）
+   以下两条界均要求 $\Delta(G) \le 4$。
    - **围长 $\ge 7$：** $|\lambda_h(G)|, |\lambda_\ell(G)| \le 5/4 < \sqrt{2}$（`mohar_d4_girth7_median_abs_le_five_fourths`、`mohar_d4_girth7_median_abs_le_sqrt_two`）。
-   - **短圈稀疏的无三角形图：** $|\lambda_h(G)|, |\lambda_\ell(G)| \le 7/5 < \sqrt{2}$（`mohar_d4_tf_sparse_cycles_le_seven_fifths`）。
+   - **满足五阶与六阶迹预算 `hbudget` 的无三角形图：** $|\lambda_h(G)|, |\lambda_\ell(G)| \le 7/5 < \sqrt{2}$（`mohar_d4_tf_sparse_cycles_le_seven_fifths`）。
    - **三次线图：** 对每个满足 $\operatorname{tr}(A_H^4) \le \frac{63}{4}|V(H)|$ 的 $3$-正则图 $H$（覆盖所有无 $C_4$ 的三次根图），其线图 $L(H)$ 满足 $|\lambda_h(L(H))|, |\lambda_\ell(L(H))| \le 7/5$（`lineGraph_median_abs_le_seven_fifths`、`lineGraph_squareFree_cubic_median_abs_le_seven_fifths`）。
    - **严格多数 $\{K_1, K_2, P_3\}$ 与子空间判据：** 二次型尾部界、诱导子图 $\{K_1, K_2, P_3\}$ 的路径/团判据，以及交叉邻域平衡划分判据（`median_abs_le_sqrt_two_of_induced_paths`、`median_abs_le_sqrt_two_of_cross_neighbor_difference`）。
    - **围长 $6$ 处度数 $\le 8$ 的矩不可行定理：** 一个形式化障碍，说明在围长 $6$ 处没有任何度数 $\le 8$ 的矩优函数能证明 $\pm\sqrt{2}$ 阈值（`degreeEight_moment_matching_tail_obstruction`、`no_degreeEight_tail_majorant`）。
