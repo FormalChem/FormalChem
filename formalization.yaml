@@ -768,3 +768,285 @@ entries:
           - ChemPaperLib.Electrochemistry.Marcus.crossFactor_eq_one_iff
           - ChemPaperLib.Electrochemistry.Marcus.marcus_cross_le_sqrt
           - ChemPaperLib.Electrochemistry.Marcus.marcus_cross_eq_sqrt_iff
+
+  - id: M3-Reactors
+    title: "Ideal reactor space times and Semenov steady states"
+    domain: ChemicalEngineering
+    kind: core_library
+    path: ChemPaperLib/ChemicalEngineering/Reactors.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ChemicalEngineering.Reactors
+        declarations:
+          - ChemPaperLib.ChemicalEngineering.Reactors.tauPFR_lt_tauCSTR
+          - ChemPaperLib.ChemicalEngineering.Reactors.tauPFR_conversion_strictMonoOn
+          - ChemPaperLib.ChemicalEngineering.Reactors.tauCSTR_conversion_strictMonoOn
+          - ChemPaperLib.ChemicalEngineering.Reactors.conversion_PFR_gt_CSTR
+          - ChemPaperLib.ChemicalEngineering.Reactors.tauPFRFirstOrder_eq
+          - ChemPaperLib.ChemicalEngineering.Reactors.tauNCSTRFirstOrder_eq
+          - ChemPaperLib.ChemicalEngineering.Reactors.tauPFRFirstOrder_lt_tauNCSTRFirstOrder
+          - ChemPaperLib.ChemicalEngineering.Reactors.tauNCSTRFirstOrder_strictAnti
+          - ChemPaperLib.ChemicalEngineering.Reactors.tendsto_tauNCSTRFirstOrder_atTop
+          - ChemPaperLib.ChemicalEngineering.Reactors.semenov_mul_exp_le
+          - ChemPaperLib.ChemicalEngineering.Reactors.semenov_eq_iff
+          - ChemPaperLib.ChemicalEngineering.Reactors.semenov_no_steady_of_gt
+          - ChemPaperLib.ChemicalEngineering.Reactors.semenov_unique_steady_of_eq
+          - ChemPaperLib.ChemicalEngineering.Reactors.semenov_two_steady_of_lt
+
+  - id: M3-Transport
+    title: "Internal effectiveness factors for porous catalysts"
+    domain: ChemicalEngineering
+    kind: core_library
+    path: ChemPaperLib/ChemicalEngineering/Transport.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ChemicalEngineering.Transport
+        declarations:
+          - ChemPaperLib.ChemicalEngineering.Transport.etaSlab_pos
+          - ChemPaperLib.ChemicalEngineering.Transport.etaSlab_lt_one
+          - ChemPaperLib.ChemicalEngineering.Transport.etaSlab_strictAntiOn
+          - ChemPaperLib.ChemicalEngineering.Transport.tendsto_etaSlab_nhdsGT_zero
+          - ChemPaperLib.ChemicalEngineering.Transport.tendsto_phi_mul_etaSlab_atTop
+          - ChemPaperLib.ChemicalEngineering.Transport.etaSphere_eq_frac
+          - ChemPaperLib.ChemicalEngineering.Transport.etaSphere_pos
+          - ChemPaperLib.ChemicalEngineering.Transport.etaSphere_lt_one
+          - ChemPaperLib.ChemicalEngineering.Transport.etaSphere_strictAntiOn
+          - ChemPaperLib.ChemicalEngineering.Transport.etaSphere_eq_helper_div
+          - ChemPaperLib.ChemicalEngineering.Transport.tendsto_etaSphere_nhdsGT_zero
+          - ChemPaperLib.ChemicalEngineering.Transport.tendsto_phi_mul_etaSphere_atTop
+
+  - id: M3-Separations
+    title: "Distillation, absorption and material efficiency"
+    domain: ChemicalEngineering
+    kind: core_library
+    path: ChemPaperLib/ChemicalEngineering/Separations.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ChemicalEngineering.Separations
+        declarations:
+          - ChemPaperLib.ChemicalEngineering.Separations.fenskeNmin_pos
+          - ChemPaperLib.ChemicalEngineering.Separations.fenskeNmin_spec
+          - ChemPaperLib.ChemicalEngineering.Separations.fenskeNmin_strictMono_xD
+          - ChemPaperLib.ChemicalEngineering.Separations.fenskeNmin_strictAnti_xB
+          - ChemPaperLib.ChemicalEngineering.Separations.fenskeNmin_strictAnti_alpha
+          - ChemPaperLib.ChemicalEngineering.Separations.fenskeStages_spec
+          - ChemPaperLib.ChemicalEngineering.Separations.kremserRecovery_eq_one_sub_inv_sum
+          - ChemPaperLib.ChemicalEngineering.Separations.kremserRecovery_nonneg
+          - ChemPaperLib.ChemicalEngineering.Separations.kremserRecovery_lt_one
+          - ChemPaperLib.ChemicalEngineering.Separations.kremserRecovery_zero_stages
+          - ChemPaperLib.ChemicalEngineering.Separations.kremserRecovery_unit_factor
+          - ChemPaperLib.ChemicalEngineering.Separations.kremserRecovery_strictMono_nat
+          - ChemPaperLib.ChemicalEngineering.Separations.kremserRecovery_strictMono_A
+          - ChemPaperLib.ChemicalEngineering.Separations.tendsto_kremserRecovery_atTop_one
+          - ChemPaperLib.ChemicalEngineering.Separations.tendsto_kremserRecovery_atTop_self
+          - ChemPaperLib.ChemicalEngineering.Separations.atomEconomy_pos
+          - ChemPaperLib.ChemicalEngineering.Separations.atomEconomy_le_one
+          - ChemPaperLib.ChemicalEngineering.Separations.eFactor_eq_atomEconomy_inv_sub_one
+          - ChemPaperLib.ChemicalEngineering.Separations.eFactorActual_sub_eq
+          - ChemPaperLib.ChemicalEngineering.Separations.eFactorActual_ge
+          - ChemPaperLib.ChemicalEngineering.Separations.eFactorActual_eq_iff
+
+  - id: M3-SelectionRules
+    title: "Inversion selection rules and Morse vibrational levels"
+    domain: SpectroscopyAndPhotochemistry
+    kind: core_library
+    path: ChemPaperLib/SpectroscopyAndPhotochemistry/SelectionRules.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules
+        declarations:
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.projG_apply
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.projU_apply
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.projG_add_projU
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.decomp_gerade_ungerade
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.isEvenState_iff_snd_eq_zero
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.isOddState_iff_fst_eq_zero
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.not_even_and_odd
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.projG_idempotent
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.projU_idempotent
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.invariantBilin_even_odd_eq_zero
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.invariantBilin_odd_even_eq_zero
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.evenOp_maps_even
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.evenOp_maps_odd
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.oddOp_flips_parity
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.evenOp_couples_same_parity
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.oddOp_couples_opposite_parity
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion_example
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.example_transition_nonvanishing
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.morseSpacing_eq
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.morseSpacing_strictAnti
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.morseSpacing_pos_iff
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.isBoundLevel_zero_iff
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.isBoundLevel_iff_vertex
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.morseVMax_lt
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.birgeSponer_telescope
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.morseEnergy_sub_le_dissoc
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.morseEnergy_sub_eq_iff
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.morseDissocBound_attained_iff
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules.morse_bound_sum_lt_dissoc
+
+  - id: M3-Photophysics
+    title: "Fluorescence quenching and homogeneous spectral lines"
+    domain: SpectroscopyAndPhotochemistry
+    kind: core_library
+    path: ChemPaperLib/SpectroscopyAndPhotochemistry/Photophysics.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics
+        declarations:
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.phi_total
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.phi_mem_Icc
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.phi_radiative_le_one
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.sternVolmer_intensity
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.sternVolmer_lifetime
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.integral_dampedPhase
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_eq_re
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.lorenzDisp_eq_im
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_pos
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_max
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_half_max_iff
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_fwhm
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.blochV_denom_pos
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.blochV_pos
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.blochSteadyState_exists
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.blochSteadyState_v_eq
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.blochSteadyState_unique
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.blochV_saturated_fwhm
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.tendsto_blochV_weak_punctured
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.tendsto_blochV_weak
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics.tendsto_fwhmSat_weak
+
+  - id: M3-DecayChains
+    title: "Serial radioactive decay and the Bateman solutions"
+    domain: NuclearAndRadiochemistry
+    kind: core_library
+    path: ChemPaperLib/NuclearAndRadiochemistry/DecayChains.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.NuclearAndRadiochemistry.DecayChains
+        declarations:
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.serialChain_total_conserved
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_batemanN1
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_batemanN2
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.bateman_total_conserved
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_batemanN3
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_resonantN2
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.batemanN3Res_zero
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_batemanN3Res
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.resonant_total_conserved
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.bateman_initial
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.resonantN2_zero
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.bateman_nonneg
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.resonant_nonneg
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.daughterPeakTime_pos
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.daughterPeak_time_iff
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.daughterPeak_mono
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.daughterPeak_antitone
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.resonantPeakTime
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.tendsto_transient_equilibrium
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.tendsto_activity_ratio
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.activityRatio_eq_of_rates
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.activityRatio_tendsto_one
+          - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.activityRatio_diverges_of_gt
+
+  - id: M3-IsotopeAndStability
+    title: "Isotopes, stability, and fractionation"
+    domain: NuclearAndRadiochemistry
+    kind: core_library
+    path: ChemPaperLib/NuclearAndRadiochemistry/IsotopeAndStability.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability
+        declarations:
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_eq_quadratic
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_strictConvex
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_sub_betaStableZ
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_ge
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_eq_iff
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_int_min_le_floor_ceil
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_int_min_at_floor
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_hasDerivAt
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_unique
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_strictMono
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_strictAnti
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_const
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.kieRatio_gt_one
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.kieRatio_strictAnti_T
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.tendsto_kieRatio_atZero
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.tendsto_kieRatio_atTop
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.kieRatio_forceConstant
+          - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.freq_order_of_mass_order
+
+  - id: M3-AquaticAndPourbaix
+    title: "Pourbaix predominance and carbonate buffering"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/AquaticAndPourbaix.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.pourbaix_continuous
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_closed
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_convex
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_cover
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_can_be_empty
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_unbounded
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterWindow_conv
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterWindow_width
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.triplePoint_unique
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.triplePoint_stable_requires_global_lowest
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha_pos
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha_sum_one
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha0_strictAnti_pH
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha2_strictMono_pH
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha1_max_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha_crossovers
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.carbAlk_fixedAlkCT
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.fixedAlkCT_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.revelleFactor_eq_closed
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.revelleFactor_eq_implicit
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix.revelle_gt_one
+
+  - id: M3-AtmosphericAndBoxModels
+    title: "Atmospheric photostationary states and open box models"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/AtmosphericAndBoxModels.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.leightonO3_pos
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.leightonO3_steady
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.leightonO3_strictMono_J
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.leightonO3_strictAnti_k
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.leightonO3_strictAnti_NO
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.chapmanResidual_unique_pos_root
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.chapmanPosRoot_pos
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.chapmanSteady_existsUnique
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.chapmanO3_sq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.chapmanO3_sq_bracket
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.chapmanO3_error
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.chapmanO3_strictMono_J2
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.chapmanO3_strictAnti_J3
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.zmatrix_comparison
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.negBoxA_inv_nonneg
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.steadyState_solves
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.steadyState_unique
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.steadyState_eq_zero_of_inflow_zero
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.steadyState_nonneg
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.steadyState_pos
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.steadyState_massBalance
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.littleLaw
+          - ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels.residenceTime_pos
