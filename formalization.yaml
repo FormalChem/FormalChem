@@ -1285,6 +1285,72 @@ entries:
           - ChemPaperLib.OrganicAndInorganic.CoordinationChemistry.eighteen_electron
           - ChemPaperLib.OrganicAndInorganic.CoordinationChemistry.no_eighteen_of_odd
 
+  - id: M4-A4
+    title: "Universal scaling wall for four-electron OER/ORR and its exact breaking criterion"
+    domain: Electrochemistry
+    kind: paper
+    path: Papers/ElectrocatalysisScalingWall
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Papers.ElectrocatalysisScalingWall.Statement
+        declarations:
+          - Papers.ElectrocatalysisScalingWall.oerSteps_sum
+          - Papers.ElectrocatalysisScalingWall.oerScalingFamily_eq_oerSteps
+          - Papers.ElectrocatalysisScalingWall.oerScalingFamily_pairSum
+          - Papers.ElectrocatalysisScalingWall.oerScalingFamily_complementSum
+          - Papers.ElectrocatalysisScalingWall.pair_le_sup
+          - Papers.ElectrocatalysisScalingWall.inf_le_pair
+          - Papers.ElectrocatalysisScalingWall.oer_scaling_wall_lower
+          - Papers.ElectrocatalysisScalingWall.oer_overpotential_lower
+          - Papers.ElectrocatalysisScalingWall.orr_overpotential_lower
+          - Papers.ElectrocatalysisScalingWall.oer_sharp
+          - Papers.ElectrocatalysisScalingWall.orr_sharp
+          - Papers.ElectrocatalysisScalingWall.oer_wall_eq_iff
+          - Papers.ElectrocatalysisScalingWall.oer_wall_eq_iff_lower
+          - Papers.ElectrocatalysisScalingWall.oer_wall_value_3_2
+          - Papers.ElectrocatalysisScalingWall.oer_wall_zero_at_c_eq_two_U
+          - Papers.ElectrocatalysisScalingWall.wall_breaking_witness
+          - Papers.ElectrocatalysisScalingWall.flat_face_sup_iff
+          - Papers.ElectrocatalysisScalingWall.flat_face_overpotential_iff
+          - Papers.ElectrocatalysisScalingWall.chain_wall
+          - Papers.ElectrocatalysisScalingWall.chain_sharp
+          - Papers.ElectrocatalysisScalingWall.chain_card
+
+  - id: M4-A5
+    title: "Generalized Horn-Jackson dissipation and uniqueness for non-ideal complex-balanced networks"
+    domain: Kinetics
+    kind: paper
+    path: Papers/NonIdealCRNT
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Papers.NonIdealCRNT.Statement
+        declarations:
+          - Papers.NonIdealCRNT.nonIdealActivity_zero
+          - Papers.NonIdealCRNT.isNonIdealComplexBalanced_zero_iff
+          - Papers.NonIdealCRNT.nonIdealVF_zero
+          - Papers.NonIdealCRNT.nonIdeal_reduces_to_ideal_gac
+          - Papers.NonIdealCRNT.interQuad_nonneg
+          - Papers.NonIdealCRNT.hornJacksonTerm_nonneg
+          - Papers.NonIdealCRNT.hornJacksonTerm_eq_zero_iff
+          - Papers.NonIdealCRNT.hornJacksonEnergy_eq_zero_iff
+          - Papers.NonIdealCRNT.generalizedFreeEnergy_nonneg
+          - Papers.NonIdealCRNT.generalizedFreeEnergy_eq_zero_iff
+          - Papers.NonIdealCRNT.activityRatio_pos
+          - Papers.NonIdealCRNT.log_activityRatio_eq
+          - Papers.NonIdealCRNT.generalizedFreeEnergy_line
+          - Papers.NonIdealCRNT.laplacian_eq_inflow_sub_outflow
+          - Papers.NonIdealCRNT.dissipation_hasDerivAt
+          - Papers.NonIdealCRNT.dissipation_hasDerivWithinAt_zero
+          - Papers.NonIdealCRNT.dissipation_nonpos
+          - Papers.NonIdealCRNT.dissipation_eq_zero_iff
+          - Papers.NonIdealCRNT.nonIdealComplexBalanced_unique_pos
+          - Papers.NonIdealCRNT.nonIdealBalanced_witness_identity
+          - Papers.NonIdealCRNT.frumkinMonostableMatrix_of_psd
+          - Papers.NonIdealCRNT.curvature_twoInterm_dir
+          - Papers.NonIdealCRNT.curvature_twoInterm_dir_neg_iff
+          - Papers.NonIdealCRNT.nonWR_posEquilibrium_not_persistent
   - id: Conjecture-Mohar-MedianEigenvalues
     title: "Mohar median eigenvalue conjecture (all d >= 2), connected average-degree disproof, non-projective-plane gaps, and quartic structural bounds"
     domain: Structure
