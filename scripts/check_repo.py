@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Check FormalChem metadata, public indices, source policy and Lean declarations."""
+
+import argparse
+import io
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path, PurePosixPath
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = Path("ChemPaperLib/Megatheorems/registry.yaml")
+STANDARD = {"propext", "Classical.choice", "Quot.sound"}
+DOMAINS = [
+    "Foundations", "Structure", "QuantumChemistry", "Thermodynamics", "StatisticalMechanics",
+    "Kinetics", "SurfaceAndCatalysis", "Electrochemistry", "MaterialsAndSolidState",
+    "OrganicAndInorganic", "Biochemistry", "Dynamics", "Megatheorems", "Meta",
+]
+TRACKS = {"paper", "conjecture", "comparator"}
+IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+class UniqueLoader(yaml.SafeLoader):
+    def construct_mapping(self, node, deep=False):
+        mapping = super().construct_mapping(node, deep)
+        require(len(mapping) == len(node.value), "duplicate YAML key")
+        return mapping
+
+
+def load_yaml(path):
+    try:
+        data = yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueLoader)
+    except yaml.YAMLError as exc:
+        # Parser context can include source lines with unpublished data.
+        raise ValueError("invalid YAML") from exc
+    require(isinstance(data, dict), "expected a YAML mapping")
+    require(type(data.get("schema_version")) is int and data["schema_version"] == 1,
+            "expected schema_version 1")
+    return data
+
+
+def nonempty(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def identifier(value):
+    return isinstance(value, str) and IDENTIFIER.fullmatch(value) is not None
+
+
+def registry_entries(path):
+    data = load_yaml(path)
+    standard = data.get("allowed_standard_axioms")
+    require(isinstance(standard, list) and all(identifier(s) for s in standard)
+            and len(standard) == len(STANDARD) and set(standard) == STANDARD,
+            "incorrect standard axiom set")
+    entries = data.get("megatheorems")
+    require(isinstance(entries, list), "expected megatheorems list")
+    seen = set()
+    active = {}
+    for entry in entries:
+        require(isinstance(entry, dict), "invalid megatheorem entry")
+        name, module = entry.get("axiom_name"), entry.get("module")
+        require(identifier(name) and "." in name and name not in seen, "invalid or duplicate axiom name")
+        require(identifier(module) and module.startswith("ChemPaperLib.Megatheorems."),
+                "invalid megatheorem module")
+        require(all(nonempty(entry.get(k)) for k in ("reference", "justification", "review_record")),
+                "missing megatheorem audit details")
+        status = entry.get("discharge_status")
+        require(status in ("open", "in_progress", "discharged"), "invalid discharge_status")
+        seen.add(name)
+        if status != "discharged":
+            active[name] = module
+    return active
+
+
+def entry_path(value):
+    require(nonempty(value), "missing entry path")
+    path = PurePosixPath(value)
+    require(path.parts and not path.is_absolute() and ".." not in path.parts
+            and str(path) == value and "\\" not in value, "expected canonical relative path")
+    result = ROOT / path
+    require(result.resolve().is_relative_to(ROOT), "path leaves repository")
+    return result
+
+
+def validate_entries():
+    data = load_yaml(ROOT / "formalization.yaml")
+    for key, expected in {
+        "project": "FormalChem", "core_library": "ChemPaperLib", "license": "Apache-2.0",
+        "lean_version": "4.34.1", "toolchain": "leanprover/lean4:v4.34.1", "domains": DOMAINS,
+    }.items():
+        require(data.get(key) == expected, f"invalid {key}")
+    require((ROOT / "lean-toolchain").read_text().splitlines() == [data["toolchain"]],
+            "lean-toolchain differs from formalization.yaml")
+    require(isinstance(data.get("entries"), list), "expected entries list")
+    entries = {}
+    proved_files = set()
+    for entry in data["entries"]:
+        require(isinstance(entry, dict), "invalid entry")
+        fields = ("id", "title", "domain", "kind", "path", "status", "axioms")
+        require(all(nonempty(entry.get(k)) for k in fields), "missing entry field")
+        key, status = entry["id"], entry["status"]
+        require(key not in entries, "duplicate entry ID")
+        entries[key] = entry
+        require(entry["domain"] in DOMAINS and entry["kind"] in TRACKS | {"core_library"},
+                "invalid domain or kind")
+        require(status in {"proved", "statement_audited", "in_progress", "planned"}, "invalid status")
+        require(entry["axioms"] in {"standard_only", "megatheorems", "pending_proof"}, "invalid profile")
+        path = entry_path(entry["path"])
+        if status not in {"proved", "statement_audited"}:
+            continue
+        if status == "proved":
+            require(entry["axioms"] != "pending_proof", "proved entry has pending_proof")
+            field = "verified_declarations"
+        else:
+            require(nonempty(entry.get("semantic_audit_record")), "missing semantic_audit_record")
+            field = "audited_declarations"
+        files = set(path.rglob("*.lean")) if path.is_dir() else {path}
+        files = {f for f in files if f.suffix == ".lean" and f.is_file()}
+        require(files and all(f.resolve().is_relative_to(ROOT) for f in files),
+                "expected Lean sources within repository")
+        if status == "proved":
+            proved_files.update(files)
+        groups = entry.get(field)
+        require(isinstance(groups, list) and groups, f"empty {field}")
+        seen = set()
+        for group in groups:
+            require(isinstance(group, dict) and identifier(group.get("module")), "invalid module")
+            source = ROOT.joinpath(*group["module"].split(".")).with_suffix(".lean")
+            require(source in files, "declaration module outside entry path")
+            names = group.get("declarations")
+            require(isinstance(names, list) and names and all(identifier(n) for n in names),
+                    "invalid declarations list")
+            require(len(names) == len(set(names)) and seen.isdisjoint(names), "duplicate declaration")
+            seen.update(names)
+    return entries, proved_files
+
+
+def table_rows(path, header):
+    rows = []
+    blocks = []
+    fence = ""
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if fence:
+            if line.startswith(fence) and not line.strip(fence[0]):
+                fence = ""
+            continue
+        opening = re.match(r"^(`{3,}|~{3,})", line)
+        if opening:
+            fence = opening[1]
+        if not opening and "|" in line:
+            # GFM permits either outer pipe to be omitted, including in body rows.
+            cells = re.split(r"(?<!\\)\|", line)
+            if cells[0] == "":
+                cells.pop(0)
+            if cells and cells[-1] == "":
+                cells.pop()
+            rows.append([cell.strip() for cell in cells])
+        elif rows:
+            blocks.append(rows)
+            rows = []
+    if rows:
+        blocks.append(rows)
+    tables = [block[i-1:] for block in blocks for i in range(1, len(block))
+              if block[i] and all(re.fullmatch(r":?-+:?", c) for c in block[i])]
+    require(len(tables) == 1 and tables[0][0] == header,
+            "expected one table with the Rev 2 header")
+    _, separator, *body = tables[0]
+    require(len(separator) == len(header), "invalid table delimiter")
+    require(all(len(row) == len(header) for row in body), "incorrect column count")
+    return body
+
+
+def unquote(value):
+    match = re.fullmatch(r"`([^`]+)`", value)
+    return match[1] if match else value
+
+
+def check_table(path, entries, proofs):
+    header = (["ID", "Domain", "Path", "Verified Theorems", "Axioms"] if proofs
+              else ["ID", "Domain", "Statement / Target", "Status", "Path"])
+    if proofs:
+        expected = {k for k, e in entries.items() if e["status"] == "proved"}
+    else:
+        expected = {k for k, e in entries.items() if e["kind"] in TRACKS or e["status"] == "statement_audited"}
+    seen = set()
+    for row in table_rows(path, header):
+        key, domain, third, fourth, fifth = map(unquote, row)
+        require(key in expected and key not in seen, "unexpected or duplicate ID")
+        seen.add(key)
+        entry = entries[key]
+        require(domain == entry["domain"], "domain mismatch")
+        if proofs:
+            require(third == entry["path"] and fifth == entry["axioms"], "path or axioms mismatch")
+            cells = [re.fullmatch(r"\s*`([^`]+)`\s*", part) for part in row[3].split(",")]
+            require(all(cells), "theorem names must be backtick-wrapped and comma-separated")
+            names = [m[1] for m in cells]
+            declared = {n for g in entry["verified_declarations"] for n in g["declarations"]}
+            require(len(names) == len(declared) and set(names) == declared, "theorem set mismatch")
+        else:
+            require(third and fourth == entry["status"] and fifth == entry["path"],
+                    "target, status or path mismatch")
+    require(seen == expected, "missing IDs")
+
+
+# Consume comments and literals before considering policy-sensitive identifiers.
+LEX = re.compile(
+    r'--[^\n]*|/-|r(?P<hashes>\#*)"|"(?:(?:\\.)|[^"\\])*(?:"|\Z)|'
+    r'(?P<interpolated>[smf]!\s*")|[{}]|«[^»]*»|'
+    r"""'(?:\\.|[^'\\\n])'|\w[\w'!?]*""",
+    re.S,
+)
+COMMENT = re.compile(r"/-|-/")
+INTERPOLATION = re.compile(r'\\.|["{]', re.S)
+
+
+def lean_keywords(source):
+    pos = 0
+    # A zero depth denotes literal text. Positive depths delimit embedded Lean terms.
+    interpolation_depth = []
+    while pos < len(source):
+        if interpolation_depth and interpolation_depth[-1] == 0:
+            boundary = INTERPOLATION.search(source, pos)
+            if not boundary:
+                return
+            pos = boundary.end()
+            if boundary[0] == '"':
+                interpolation_depth.pop()
+            elif boundary[0] == "{":
+                interpolation_depth[-1] = 1
+            continue
+        match = LEX.search(source, pos)
+        if not match:
+            return
+        pos = match.end()
+        token = match[0]
+        if token == "/-":
+            depth = 1
+            for delimiter in COMMENT.finditer(source, pos):
+                depth += 1 if delimiter[0] == "/-" else -1
+                if not depth:
+                    pos = delimiter.end()
+                    break
+            else:
+                return
+        elif match["hashes"] is not None:
+            end = '"' + match["hashes"]
+            close = source.find(end, pos)
+            pos = len(source) if close == -1 else close + len(end)
+        elif match["interpolated"] is not None:
+            interpolation_depth.append(0)
+        elif interpolation_depth and token in {"{", "}"}:
+            interpolation_depth[-1] += 1 if token == "{" else -1
+        elif token in {"sorry", "admit", "axiom"}:
+            yield token, source.count("\n", 0, match.start()) + 1
+
+
+def check_lean_sources(git_files, proved_files):
+    core = ROOT / "ChemPaperLib"
+    sources = {ROOT / p for p in git_files if p.suffix == ".lean"}
+    for name in ("ChemPaperLib", "Papers", "Conjectures", "ComparatorChallenges"):
+        sources.update((ROOT / name).rglob("*.lean"))
+    sources.update(proved_files)
+    sources.add(ROOT / "ChemPaperLib.lean")
+    good = True
+    for path in sorted(sources):
+        if not path.resolve().is_relative_to(ROOT) or not path.is_file():
+            print(f"[lean-source] {path.relative_to(ROOT)}:1")
+            good = False
+            continue
+        proof = path.is_relative_to(core) or path == ROOT / "ChemPaperLib.lean" or path in proved_files
+        for token, line in lean_keywords(path.read_text(encoding="utf-8")):
+            forbidden = (not path.is_relative_to(core / "Megatheorems")) if token == "axiom" else proof
+            if forbidden:
+                print(f"[{token}] {path.relative_to(ROOT)}:{line}")
+                good = False
+    return good
+
+
+PRIVATE_NAME = re.compile(r"^(?:DECISIONS\.md|OPEN_QUESTIONS\.md|\.env|.*\.(?:pem|key)|.*git-credentials.*)$")
+REDACTIONS = {
+    "private-key": rb"-----BEGIN " rb"(?:[A-Z0-9]+ )*PRIVATE KEY-----",
+    "token": rb"(?:gh[pousr]" rb"_[A-Za-z0-9]+|github" rb"_pat_[A-Za-z0-9_]+|sk" rb"-[A-Za-z0-9_-]{16,})",
+    "local-path": rb"/(?:home|Users|mnt)/[A-Za-z0-9._-]+/",
+    "thread-link": rb"(?:t3" rb"-thread://|mcp:" rb"launch:)",
+}
+
+
+def check_hygiene(paths):
+    rules = [(name, re.compile(pattern)) for name, pattern in REDACTIONS.items()]
+    good = True
+    for path in paths:
+        if PRIVATE_NAME.fullmatch(path.name):
+            print(f"[private-filename] {path}:1")
+            good = False
+        file = ROOT / path
+        if file.is_symlink():
+            stream = io.BytesIO(os.fsencode(os.readlink(file)))
+        elif file.is_file():
+            stream = file.open("rb")
+        else:
+            print(f"[unreadable-file] {path}:1")
+            good = False
+            continue
+        with stream as lines:
+            for line_no, line in enumerate(lines, 1):
+                for name, rule in rules:
+                    if rule.search(line):
+                        print(f"[{name}] {path}:{line_no}")
+                        good = False
+    return good
+
+
+def verify_kernel(entries):
+    good = True
+    for entry in entries.values():
+        if entry["status"] == "proved":
+            args = ["--profile", entry["axioms"]]
+            groups = entry["verified_declarations"]
+        elif entry["status"] == "statement_audited":
+            args = ["--check-statement"]
+            groups = entry["audited_declarations"]
+        else:
+            continue
+        for group in groups:
+            cmd = [ROOT / "scripts/verify_axioms.sh", *args, group["module"], *group["declarations"]]
+            if subprocess.run(cmd, cwd=ROOT).returncode:
+                good = False
+    return good
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--skip-axioms", action="store_true", help="run only static checks")
+    args = parser.parse_args()
+    files = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+                                    cwd=ROOT)
+    paths = sorted({Path(os.fsdecode(p)) for p in files.split(b"\0") if p})
+    if not check_hygiene(paths):
+        return 1
+    print("Public hygiene passed.", flush=True)
+    good = True
+    registry_entries(ROOT / REGISTRY)
+    entries, proved_files = validate_entries()
+    print("Registry, metadata and toolchain passed.", flush=True)
+    if check_lean_sources(paths, proved_files):
+        print("Lean source scan passed.", flush=True)
+    else:
+        good = False
+    for filename in ("STATEMENTS.md", "PROOFS.md"):
+        try:
+            check_table(ROOT / filename, entries, filename == "PROOFS.md")
+        except (OSError, ValueError) as exc:
+            print(f"[sync] {filename}: {exc}", flush=True)
+            good = False
+    if not args.skip_axioms and not verify_kernel(entries):
+        good = False
+    return 0 if good else 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(f"[audit] {error}")
