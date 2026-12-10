@@ -1,0 +1,278 @@
+domain: EnvironmentalAndGeochemistry
+layer: 4
+layer_name: "Materials, Interfaces & Applied Chemistry"
+entries:
+  - id: CAT-ENV-001
+    title: "Solubility product and common-ion precipitation"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/SolubilityProduct.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.AnalyticalChemistry.AcidBase"
+    primary_reference: "Stumm, W. and Morgan, J. J., Aquatic Chemistry, 3rd ed. (1996), Wiley, Ch. 6."
+    key_theorems:
+      - "For a sparingly soluble salt M_m X_n the solubility product is K_sp = [M]^m [X]^n, and the molar solubility in pure water is s = (K_sp/(m^m n^n))^(1/(m+n))."
+      - "A common ion at concentration c_X reduces the molar solubility, and s is strictly decreasing in c_X at fixed K_sp."
+      - "Precipitation is thermodynamically possible exactly when the ion activity product exceeds K_sp, and the saturation index log(IAP/K_sp) changes sign at that threshold."
+    scope_notes: "Equilibrium solubility with activities replaced by concentrations inside the ideal-dilution window and no complexation or hydrolysis. Excludes activity coefficients, ion pairing and solid-solution formation; the common-ion statement concerns a single added salt."
+  - id: CAT-ENV-002
+    title: "Darcy's law and one-dimensional groundwater flow"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/DarcyFlow.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Freeze, R. A. and Cherry, J. A., Groundwater (1979), Prentice-Hall, Ch. 2."
+    key_theorems:
+      - "Darcy's law states that the specific discharge is q = -K grad h, proportional to the hydraulic gradient with conductivity K."
+      - "For one-dimensional flow through a column of length L the discharge is q = K (h_1 - h_2)/L, linear in the head difference."
+      - "The seepage velocity of a conservative tracer is q/theta, where theta is the porosity, so it exceeds the specific discharge by the inverse porosity."
+    scope_notes: "Saturated, isothermal, laminar flow in a homogeneous isotropic porous medium with constant fluid density and viscosity. Excludes turbulent flow, unsaturated media, and reactive transport; K is a lumped medium property."
+  - id: CAT-ENV-003
+    title: "Two-endmember isotope mass balance"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/IsotopeMixing.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Foundations.Stoichiometry"
+    primary_reference: "Hoefs, J., Stable Isotope Geochemistry, 7th ed. (2015), Springer, Ch. 1."
+    key_theorems:
+      - "The delta notation delta = (R/R_std - 1) times 1000 is an affine transformation of the isotope ratio, so ratio mixing is not linear in delta but delta mixing is linear to first order in small enrichments."
+      - "For conservative mixing of two endmembers with fractions f and 1 - f, the mixture composition satisfies exactly the linear relation delta_mix = f delta_A + (1 - f) delta_B in the exact ratio convention."
+      - "Any mixture of two endmembers lies on the straight line joining them in a plot of one isotope ratio against another, and the mixture fraction is the segment ratio."
+    scope_notes: "Conservative mixing with no isotope fractionation and complete homogenization. Excludes kinetic and equilibrium fractionation, evaporation, and three-endmember mixing; the linear line statement is exact in ratio space."
+  - id: CAT-ENV-004
+    title: "Steady geothermal heat conduction"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/GeothermalConduction.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Turcotte, D. L. and Schubert, G., Geodynamics, 3rd ed. (2014), Cambridge University Press, Ch. 4."
+    key_theorems:
+      - "Fourier's law for one-dimensional steady conduction gives the heat flux q = k dT/dz, with k the thermal conductivity."
+      - "In a layer of constant conductivity and no internal heat production the temperature profile is linear and the geothermal gradient is constant."
+      - "With uniform volumetric heat production H, the steady profile is quadratic with curvature -H/k, and the surface heat flux equals the basal flux plus H times the layer thickness."
+    scope_notes: "One-dimensional steady conduction with constant conductivity and no advection. Excludes convection, radioactive decay chains with depth dependence, and transient thermal perturbations; the profile statements are static solutions."
+  - id: CAT-ENV-005
+    title: "Metal-ligand speciation and conditional formation constants"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/MetalSpeciation.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.AnalyticalChemistry.AcidBase"
+    primary_reference: "Stumm, W. and Morgan, J. J., Aquatic Chemistry, 3rd ed. (1996), Wiley, Ch. 6."
+    key_theorems:
+      - "For a metal binding a ligand with stepwise constants beta_i, the fraction of metal in complex i is alpha_i = beta_i [L]^i/(1 + sum_j beta_j [L]^j), and the fractions sum to one."
+      - "The dominant complex changes monotonically with ligand concentration, with the mean ligand number strictly increasing in free ligand concentration."
+      - "The conditional formation constant at fixed pH is the product of the intrinsic constant with the side-reaction coefficients of metal and ligand."
+    scope_notes: "Aqueous equilibrium with a single metal and a single monodentate ligand, ideal activities and no ternary complexes. Excludes polynuclear complexes, surface binding and redox reactions; side-reaction coefficients summarize acid-base side equilibria."
+  - id: CAT-ENV-006
+    title: "Retardation of contaminants in advective-dispersive transport"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/ContaminantTransport.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow"
+      - "ChemPaperLib.ChemicalEngineering.FickDiffusion"
+    primary_reference: "Fetter, C. W., Contaminant Hydrogeology, 2nd ed. (1999), Prentice Hall, Ch. 5."
+    key_theorems:
+      - "With linear equilibrium sorption the transport equation reduces to the advection-dispersion equation with a retardation factor R = 1 + (rho_b/theta) K_d."
+      - "The retarded front velocity is v/R, so the arrival time at a fixed distance is strictly increasing in the distribution coefficient and in the bulk density."
+      - "For a step input the breakthrough concentration is the complementary error function of (x - v t/R)/(2 sqrt(D t/R)), which tends to a sharp front as dispersion tends to zero."
+    scope_notes: "One-dimensional saturated flow with linear instantaneous sorption, constant porosity and dispersion coefficient, and a conservative aqueous species. Excludes rate-limited sorption, non-linear isotherms and biodegradation."
+  - id: CAT-ENV-007
+    title: "Gas-particle partitioning of semivolatile organics"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/GasParticlePartitioning.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.ChemicalEngineering.HenryLaw"
+    primary_reference: "Pankow, J. F., An absorption model of gas/particle partitioning of organic compounds in the atmosphere, Atmos. Environ. 28 (1994) 185-188."
+    key_theorems:
+      - "The particle-gas partition coefficient in the absorption model is K_p proportional to f_om/(rho_om gamma p_L), with organic mass fraction, activity coefficient and subcooled liquid vapour pressure."
+      - "The particle-bound fraction is theta = K_p TSP/(1 + K_p TSP), strictly increasing in K_p and in total suspended particulate mass."
+      - "Partitioning favours the particle phase for compounds of low vapour pressure, and the bound fraction is strictly decreasing in the subcooled liquid vapour pressure."
+    scope_notes: "Absorption into a quasi-ideal organic aerosol phase at equilibrium with constant temperature and no chemical reaction. Excludes adsorption to mineral surfaces, aerosol-phase non-ideality and kinetic mass transfer; K_p is defined per unit particulate mass."
+  - id: CAT-ENV-008
+    title: "Photolysis rates from actinic flux and quantum yields"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/PhotolysisRate.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics"
+    primary_reference: "Seinfeld, J. H. and Pandis, S. N., Atmospheric Chemistry and Physics, 3rd ed. (2016), Wiley, Ch. 4."
+    key_theorems:
+      - "The photolysis frequency is the integral over wavelength of the absorption cross section times the quantum yield times the actinic flux."
+      - "At fixed spectral shape the photolysis frequency is linear in the actinic flux, so attenuation of sunlight with optical depth reduces J exponentially."
+      - "The first-order decay of a photolabile species under constant actinic flux is exponential with rate J, and the photolytic lifetime is 1/J."
+    scope_notes: "Optically thin medium with wavelength-independent photolysis in each band, constant quantum yield and no secondary chemistry. Excludes multiple scattering, temperature-dependent cross sections and photolysis of the products."
+  - id: CAT-ENV-009
+    title: "Transition-state theory of mineral dissolution"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/MineralDissolution.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SurfaceAndCatalysis.EyringTST"
+    primary_reference: "Lasaga, A. C., Kinetic Theory in the Earth Sciences (1998), Princeton University Press, Ch. 4."
+    key_theorems:
+      - "The surface-normalized dissolution rate is k (1 - exp(-Delta G/(R T))) with Delta G the Gibbs free energy of reaction driving dissolution."
+      - "For small driving force the rate is linear in the affinity, giving the near-equilibrium linear rate law, while far from equilibrium the rate saturates at the forward rate constant k."
+      - "The rate is strictly increasing in the affinity and strictly increasing in temperature through the Arrhenius dependence of the rate constant."
+    scope_notes: "Elementary dissolution at a uniform surface with a single rate-determining step and no precipitation. Excludes surface area evolution, inhibition by dissolved products, and pH-dependent speciation of the surface; the affinity term is the detailed-balance factor."
+  - id: CAT-ENV-010
+    title: "Logarithmic radiative forcing by greenhouse gases"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/RadiativeForcing.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.BoltzmannGibbs"
+    primary_reference: "Myhre, G. et al., New estimates of radiative forcing due to well mixed greenhouse gases, Geophys. Res. Lett. 25 (1998) 2715-2718."
+    key_theorems:
+      - "For a weakly absorbing gas in an otherwise transparent atmosphere, band saturation implies a forcing that grows as the logarithm of concentration, F = 5.35 ln(C/C_0) per square metre for carbon dioxide."
+      - "The forcing per unit concentration change is strictly decreasing in concentration, so each additional increment produces less forcing."
+      - "A doubled concentration produces an approximately constant forcing increment regardless of the baseline concentration."
+    scope_notes: "Global-mean, annual-mean clear-sky forcing in the weak-absorption and band-saturation limit with fixed atmospheric structure. Excludes clouds, stratospheric adjustment, overlap with other absorbers and the logarithmic approximation's breakdown at high concentration."
+  - id: CAT-ENV-011
+    title: "Dry deposition velocity and pollutant removal"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/DepositionVelocity.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate"
+    primary_reference: "Seinfeld, J. H. and Pandis, S. N., Atmospheric Chemistry and Physics, 3rd ed. (2016), Wiley, Ch. 19."
+    key_theorems:
+      - "The dry deposition flux is the product of the deposition velocity and the near-surface concentration, and the velocity combines aerodynamic, quasi-laminar and surface uptake resistances in series."
+      - "The deposition velocity is strictly decreasing in each of the three resistances, so the largest resistance limits removal."
+      - "The lifetime of a well-mixed boundary layer against dry deposition is the layer depth divided by the deposition velocity."
+    scope_notes: "Single-layer well-mixed boundary layer with a single surface type and no chemical production. Excludes canopy heterogeneity, resuspension and wet deposition; the resistance analogy treats the three pathways as additive."
+  - id: CAT-ENV-012
+    title: "Clapeyron equation for phase boundaries"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.GibbsPhaseRule"
+    primary_reference: "Clapeyron, E., Memoire sur la puissance motrice de la chaleur, J. Ec. Polytech. 14 (1834) 153-190."
+    key_theorems:
+      - "Along a coexistence line the slope satisfies dP/dT = Delta H/(T Delta V), obtained from equality of chemical potentials in the two phases."
+      - "For a first-order transition with positive enthalpy and volume change of the same sign the coexistence pressure is strictly increasing in temperature."
+      - "For the liquid-vapour transition with an ideal vapour the Clapeyron equation reduces to d ln P/dT = Delta H_vap/(R T^2), yielding the Clausius-Clapeyron form."
+    scope_notes: "Two-phase coexistence with a single component and well-defined molar volumes and enthalpies. Excludes critical-point behaviour and solid solutions; the ideal-vapour reduction additionally assumes negligible liquid molar volume."
+  - id: CAT-ENV-013
+    title: "Liebig's law of the minimum"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/LiebigMinimum.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Liebig, J., Die organische Chemie in ihrer Anwendung auf Agricultur und Physiologie (1840), Vieweg, Braunschweig, Part I."
+    key_theorems:
+      - "If growth is limited by the least available resource, the realized growth rate is the minimum over resources of the individual resource-limited rates."
+      - "The minimum is homogeneous of degree zero in the resource vector only if all individual rates are, so proportional enrichment of all resources leaves growth unchanged in the perfectly limiting case."
+      - "Increasing the supply of any non-limiting resource has zero marginal effect on growth, while increasing the limiting resource increases growth in every neighbourhood where that resource remains the minimum."
+    scope_notes: "Growth as a function of supply with a fixed stoichiometric requirement and no interactions between resources. Excludes co-limitation models with multiplicative or additive uptake, luxury consumption, and toxicity; the law is a min-plus model of limitation."
+  - id: CAT-ENV-014
+    title: "Bioaccumulation and biomagnification factors"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/Bioaccumulation.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel"
+    primary_reference: "Schwarzenbach, R. P., Gschwend, P. M. and Imboden, D. M., Environmental Organic Chemistry, 2nd ed. (2003), Wiley, Ch. 16."
+    key_theorems:
+      - "For a single-compartment organism with first-order uptake and elimination the steady-state bioconcentration factor is the ratio of the uptake rate constant to the elimination rate constant."
+      - "The biomagnification factor across one trophic level is the ratio of predator to prey lipid-normalized concentrations and exceeds one exactly when dietary uptake outpaces elimination."
+      - "The elimination half-life is ln 2 divided by the elimination rate constant, and the concentration approaches its steady-state value monotonically from below."
+    scope_notes: "Single-compartment first-order toxicokinetics with constant exposure and no metabolism saturations. Excludes growth dilution, maternal transfer and multi-compartment physiology; the factors are defined on a lipid or organic-carbon normalized basis."
+  - id: CAT-ENV-015
+    title: "Equilibrium fugacity partitioning among environmental compartments"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/FugacityModel.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.ChemicalEngineering.HenryLaw"
+    primary_reference: "Mackay, D., Multimedia Environmental Models: The Fugacity Approach, 2nd ed. (2001), Lewis Publishers, Ch. 3."
+    key_theorems:
+      - "In an equilibrium level-one fugacity model the amount in compartment i is the product of its fugacity capacity, its volume and the common fugacity, so all compartments share one fugacity."
+      - "The common fugacity equals the total mass divided by the sum of the volume-weighted fugacity capacities, and the mass fraction in each compartment is its capacity share."
+      - "The compartment share is strictly increasing in its own fugacity capacity and independent of every other compartment's mass."
+    scope_notes: "Closed, equilibrated system of homogeneous compartments with linear partitioning and no degradation or advection. Excludes reaction, intercompartmental transport and non-linear sorption; fugacity capacities are constants of the model."
+  - id: CAT-ENV-016
+    title: "Surface complexation and pH-dependent surface charge"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/SurfaceComplexation.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.GouyChapman"
+      - "ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation"
+    primary_reference: "Dzombak, D. A. and Morel, F. M. M., Surface Complexation Modeling: Hydrous Ferric Oxide (1990), Wiley, Ch. 3."
+    key_theorems:
+      - "For the two-site protonation model the surface charge density is the sum of protonated and deprotonated site densities weighted by their charges, and it vanishes at the point of zero charge."
+      - "The surface charge is strictly increasing in pH, and its sign changes exactly at the pH where the protonated and deprotonated site densities are equal."
+      - "The surface potential follows from a Gouy-Chapman relation applied to the surface charge, so the potential and the charge have the same sign and vanish together."
+    scope_notes: "Two-site surface protonation model with a diffuse-layer capacitance and no specific adsorption of background electrolyte. Excludes triple-layer models, surface precipitation and heterogeneous site distributions; the charge-pH relation is algebraic within the model."
+  - id: CAT-ENV-017
+    title: "Streeter-Phelps oxygen sag in rivers"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/StreeterPhelps.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.Flow"
+      - "ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport"
+    primary_reference: "Streeter, H. W. and Phelps, E. B., A study of the pollution and natural purification of the Ohio River, Public Health Bulletin 146 (1925)."
+    key_theorems:
+      - "With first-order biochemical oxygen demand and first-order reaeration, the dissolved oxygen deficit is D(x) = (k_d L_0/(k_a - k_d))(exp(-k_d t) - exp(-k_a t)) plus the initial deficit term, with t = x/u."
+      - "The deficit is non-negative and attains a unique maximum at t_c = ln((k_a/k_d)(1 - D_0 (k_a - k_d)/(k_d L_0)))/(k_a - k_d) when that critical time is positive."
+      - "The critical deficit is strictly increasing in the initial BOD load and strictly decreasing in the reaeration coefficient."
+    scope_notes: "One-dimensional steady plug flow in a river with constant velocity, temperature and rate constants, no dispersion and no photosynthesis. Excludes sediment oxygen demand, algal cycles and tributary mixing; the classical solution assumes complete mixing across the channel."
+  - id: CAT-ENV-018
+    title: "Kohler theory of cloud droplet activation"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/KohlerActivation.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity"
+    primary_reference: "Kohler, H., The nucleus in and the growth of hygroscopic droplets, Trans. Faraday Soc. 32 (1936) 1152-1161."
+    key_theorems:
+      - "The equilibrium supersaturation of a solution droplet is the sum of a Kelvin curvature term proportional to 1/r and a Raoult solute term proportional to r^(-3)."
+      - "The Kohler curve has a unique maximum at the critical radius r_c proportional to the cube root of the solute volume and inversely proportional to the logarithm of the water activity."
+      - "Droplets smaller than the critical radius grow only at supersaturations below the critical value, and above it they grow without bound in the model, so activation is a threshold phenomenon."
+    scope_notes: "Spherical dilute solution droplet with a single involatile solute, ideal solution behaviour and a constant surface tension. Excludes surfactant effects, soluble-gas partitioning and kinetic growth limitations; the critical point is a stationary point of the equilibrium curve."
+  - id: CAT-ENV-019
+    title: "Silicate weathering thermostat"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/SilicateWeathering.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution"
+      - "ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing"
+    primary_reference: "Walker, J. C. G., Hays, P. B. and Kasting, J. F., A negative feedback mechanism for the long-term stabilization of Earth's surface temperature, J. Geophys. Res. 86 (1981) 9776-9782."
+    key_theorems:
+      - "With weathering proportional to an Arrhenius factor in temperature and to a runoff factor increasing in temperature, the silicate weathering flux is strictly increasing in surface temperature."
+      - "The carbon cycle steady state equates the degassing flux with the weathering flux, and the equilibrium carbon dioxide level is strictly decreasing in temperature sensitivity of weathering."
+      - "The steady state is linearly stable, with a negative feedback: a positive temperature perturbation raises weathering, lowers carbon dioxide and lowers temperature again."
+    scope_notes: "Lumped global carbon cycle with a single weathering reservoir and a logarithmic radiative forcing. Excludes land-area changes, lithology, and ocean chemistry transients; the thermostat is a steady-state property of the lumped model."
+  - id: CAT-ENV-020
+    title: "Transient diffusion from a finite source"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/TransientDiffusion.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.ChemicalEngineering.FickDiffusion"
+    primary_reference: "Crank, J., The Mathematics of Diffusion, 2nd ed. (1975), Oxford University Press, Ch. 2."
+    key_theorems:
+      - "For one-dimensional diffusion from an instantaneous planar source of mass M per unit area the concentration is M/(2 sqrt(pi D t)) exp(-x^2/(4 D t))."
+      - "The solution conserves total mass at every positive time and its second moment grows linearly as 2 D t."
+      - "The concentration at a fixed position is unimodal in time, rising as the cloud arrives and decaying as it disperses, and the peak time scales with x^2/D."
+    scope_notes: "Infinite one-dimensional domain with constant diffusivity and an instantaneous point source. Excludes advection, boundaries, and sorption; the fundamental solution is the heat kernel, and total mass conservation is the defining normalization."
+  - id: CAT-ENV-021
+    title: "Gaussian plume dispersion from a continuous source"
+    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/GaussianPlume.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.EnvironmentalAndGeochemistry.TransientDiffusion"
+    primary_reference: "Stockie, J. M., The mathematics of atmospheric dispersion modeling, SIAM Review 53 (2011) 349-372."
+    key_theorems:
+      - "For steady advection with Fickian turbulent diffusion and a continuous point source, the concentration field is Gaussian in the crosswind and vertical directions with spreads proportional to the square root of downwind distance."
+      - "The centreline ground-level concentration is inversely proportional to wind speed and to the product of the horizontal and vertical spread coefficients."
+      - "The crosswind-integrated concentration is independent of the crosswind spread, and the source strength is recovered exactly by integrating the flux across any downwind plane."
+    scope_notes: "Steady-state advection-diffusion with uniform wind, constant eddy diffusivities prescribed by Pasquill-Gifford classes, flat terrain and total reflection at the ground. Excludes building wakes, terrain effects, chemical transformation and buoyant plumes."

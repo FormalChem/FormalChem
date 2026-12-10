@@ -1,0 +1,377 @@
+domain: StatisticalMechanics
+layer: 2
+layer_name: "Core Physical & Theoretical Chemistry"
+entries:
+  - id: CAT-STAT-001
+    title: "Microcanonical ensemble, equal a priori probability and Boltzmann entropy"
+    target_path: "ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 1-2"
+    key_theorems:
+      - "In the microcanonical ensemble each accessible microstate on the energy shell carries equal probability."
+      - "The Boltzmann entropy k times the logarithm of the number of accessible states is additive over statistically independent subsystems."
+      - "The microcanonical temperature is the inverse of the energy derivative of the Boltzmann entropy, and it is positive for systems with an unbounded spectrum."
+    scope_notes: "Finite classical or quantum systems with a well-defined energy shell and discrete states; the thermodynamic limit is not required for the combinatorial identities. No coarse graining beyond the energy shell."
+
+  - id: CAT-STAT-002
+    title: "Einstein solid, harmonic partition function and Dulong-Petit limit"
+    target_path: "ChemPaperLib/StatisticalMechanics/EinsteinSolid.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
+    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3"
+    key_theorems:
+      - "The canonical partition function of N independent oscillators at frequency omega equals the inverse 3N-th power of one minus the exponential of minus beta hbar omega."
+      - "The mean energy equals 3 N hbar omega divided by the exponential of beta hbar omega minus one, including the zero-point contribution when quantized."
+      - "The heat capacity tends to 3 N k at high temperature and vanishes exponentially at low temperature."
+    scope_notes: "Independent identical harmonic oscillators with a single frequency; anharmonicity and phonon dispersion are excluded. Quantum statistics of the oscillators themselves are irrelevant since they are distinguishable sites."
+
+  - id: CAT-STAT-003
+    title: "Two-level system, Schottky anomaly and negative temperature"
+    target_path: "ChemPaperLib/StatisticalMechanics/TwoLevelSystem.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
+    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3"
+    key_theorems:
+      - "The population ratio of the upper to the lower level equals the exponential of minus beta times the level gap."
+      - "The heat capacity of a two-level system has a single maximum at a temperature of order the level gap, the Schottky anomaly."
+      - "A population inversion of a bounded spectrum corresponds to a negative microcanonical temperature, and the entropy is a decreasing function of energy there."
+    scope_notes: "Noninteracting two-level subsystems in thermal contact with a bath, or isolated with fixed total energy. Negative temperature statements apply only to systems with an upper energy bound."
+
+  - id: CAT-STAT-004
+    title: "Equipartition theorem for quadratic degrees of freedom"
+    target_path: "ChemPaperLib/StatisticalMechanics/Equipartition.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3"
+    key_theorems:
+      - "Each canonical degree of freedom entering the Hamiltonian quadratically contributes one half k T to the mean energy."
+      - "A classical ideal gas of N point particles has mean energy three halves N k T and heat capacity three halves N k."
+      - "A classical harmonic oscillator has mean energy k T, split equally between kinetic and potential contributions."
+    scope_notes: "Classical canonical ensemble with a Hamiltonian that is quadratic and positive definite in the relevant coordinates and momenta, with convergent integrals. Quantum freeze-out at low temperature is excluded."
+
+  - id: CAT-STAT-005
+    title: "Kinetic theory, Maxwell velocity distribution and collision frequency"
+    target_path: "ChemPaperLib/StatisticalMechanics/KineticTheory.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.Equipartition"
+    primary_reference: "Present, Kinetic Theory of Gases (1958), Ch. 2-3"
+    key_theorems:
+      - "The Maxwell velocity distribution is stationary under binary elastic collisions and maximizes entropy at fixed mean energy."
+      - "The mean speed is the square root of eight k T divided by pi m, and the most probable speed differs from it by a fixed factor."
+      - "The hard-sphere collision frequency per unit volume equals the product of number densities, cross section and mean relative speed."
+    scope_notes: "Dilute classical monatomic gas with binary elastic collisions and molecular chaos; the rigorous derivation of the Boltzmann equation from mechanics is not included. Dense gases and quantum degeneracy are excluded."
+
+  - id: CAT-STAT-006
+    title: "Random walk, Gaussian diffusion limit and the diffusion equation"
+    target_path: "ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Chandrasekhar, Stochastic Problems in Physics and Astronomy, Reviews of Modern Physics 15 (1943), 1-89"
+    key_theorems:
+      - "The mean square displacement of an n-step one-dimensional random walk with step length a is n a squared."
+      - "The rescaled walk converges in distribution to a centered Gaussian with variance proportional to time."
+      - "The continuum limit of the walk satisfies the diffusion equation with diffusivity a squared divided by twice the step time."
+    scope_notes: "Independent identically distributed steps with finite variance on a lattice; continuous-time or anomalous transport is excluded. Convergence statements are distributional."
+
+  - id: CAT-STAT-007
+    title: "Equivalence of microcanonical and canonical ensembles"
+    target_path: "ChemPaperLib/StatisticalMechanics/EnsembleEquivalence.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
+    primary_reference: "Hill, Statistical Mechanics: Principles and Selected Applications (1956), Ch. 2"
+    key_theorems:
+      - "The relative energy fluctuation in the canonical ensemble is of order one over the square root of the particle number."
+      - "The canonical and microcanonical entropies agree to leading order in the particle number for systems with short-range interactions."
+      - "Thermodynamic intensive quantities computed in the two ensembles coincide in the thermodynamic limit."
+    scope_notes: "Systems with short-range interactions and a stable thermodynamic limit; long-range interacting systems, small systems and phase coexistence are excluded from the equivalence statement."
+
+  - id: CAT-STAT-008
+    title: "Rigid rotor partition function, symmetry number and rotational heat capacity"
+    target_path: "ChemPaperLib/StatisticalMechanics/RigidRotor.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.Equipartition"
+    primary_reference: "McQuarrie, Statistical Mechanics (1976), Ch. 6"
+    key_theorems:
+      - "The high-temperature rotational partition function of a linear rotor equals temperature divided by the symmetry number times the rotational temperature."
+      - "The rotational contribution to the heat capacity of a linear molecule tends to R at high temperature and vanishes at low temperature."
+      - "The symmetry number divides the partition function and shifts the rotational entropy by k times its logarithm."
+    scope_notes: "Rigid linear rotor with a moment of inertia and distinguishable molecular frame; the high-temperature approximation is stated explicitly. Internal rotation and centrifugal distortion are excluded."
+
+  - id: CAT-STAT-009
+    title: "Debye model, phonon density of states and the low-temperature T-cubed law"
+    target_path: "ChemPaperLib/StatisticalMechanics/DebyeModel.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.EinsteinSolid"
+    primary_reference: "Kittel, Introduction to Solid State Physics, 8th ed. (2005), Ch. 5"
+    key_theorems:
+      - "The Debye density of acoustic modes grows quadratically in frequency up to a cut-off fixed by the total mode count."
+      - "The low-temperature heat capacity scales as the cube of temperature divided by the cube of the Debye temperature."
+      - "The high-temperature heat capacity saturates at three times the particle number times k, matching the Dulong-Petit value."
+    scope_notes: "Isotropic elastic continuum approximation with a sharp frequency cut-off; optical branches, anisotropy and anharmonicity are excluded. Numerical prefactors are taken from the standard Debye integral."
+
+  - id: CAT-STAT-010
+    title: "Photon gas, Planck spectrum and the Stefan-Boltzmann law"
+    target_path: "ChemPaperLib/StatisticalMechanics/PlanckRadiation.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
+    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7"
+    key_theorems:
+      - "The mean occupation of a photon mode at frequency nu equals the inverse of the exponential of beta h nu minus one, with chemical potential zero."
+      - "The spectral energy density follows the Planck distribution and its maximum shifts linearly with temperature."
+      - "The total energy density is proportional to the fourth power of temperature with a coefficient expressed through the Riemann zeta value at four."
+    scope_notes: "Electromagnetic field in a cavity in thermal equilibrium with zero chemical potential and two transverse polarizations. Interaction with matter is treated only through equilibrium; non-equilibrium emission is excluded."
+
+  - id: CAT-STAT-011
+    title: "Bose-Einstein condensation of the ideal Bose gas"
+    target_path: "ChemPaperLib/StatisticalMechanics/BoseEinsteinCondensation.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.PlanckRadiation"
+    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7"
+    key_theorems:
+      - "The critical temperature is the temperature at which the thermal de Broglie wavelength cubed equals the inverse number density."
+      - "Below the critical temperature the ground-state occupation is a positive fraction of the particle number that scales as one minus the three-halves power of the reduced temperature."
+      - "Below the critical temperature the chemical potential is pinned at the ground-state energy and cannot follow the ideal-gas prediction."
+    scope_notes: "Noninteracting bosons in a three-dimensional box in the thermodynamic limit; interactions, finite-size rounding and lower-dimensional cases are excluded. The treatment uses the continuum density of states with the ground state handled separately."
+
+  - id: CAT-STAT-012
+    title: "Ideal Fermi gas, Fermi energy and Sommerfeld heat capacity"
+    target_path: "ChemPaperLib/StatisticalMechanics/FermiGas.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
+    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 8"
+    key_theorems:
+      - "The zero-temperature Fermi energy is fixed by the number density through the three-dimensional density of states."
+      - "The zero-temperature mean energy equals three fifths of the particle number times the Fermi energy, giving a positive degeneracy pressure."
+      - "At low temperature the heat capacity is linear in temperature with a slope proportional to the density of states at the Fermi surface."
+    scope_notes: "Noninteracting spin-degenerate fermions in three dimensions at zero temperature and to leading order in the Sommerfeld expansion. Superconducting or interacting Fermi liquids are excluded."
+
+  - id: CAT-STAT-013
+    title: "One-dimensional Ising model, transfer matrix and absence of a transition"
+    target_path: "ChemPaperLib/StatisticalMechanics/IsingChain.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
+    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 13"
+    key_theorems:
+      - "The partition function of a finite chain with periodic boundary conditions equals the sum of the nth powers of the two transfer-matrix eigenvalues."
+      - "In zero field the free energy per spin is an analytic function of temperature for every positive temperature."
+      - "The spin-spin correlation function decays exponentially with a finite correlation length, so the spontaneous magnetization vanishes at every positive temperature."
+    scope_notes: "Nearest-neighbour classical Ising chain with periodic boundary conditions; finite-size boundary corrections are separated from bulk statements. The zero-temperature limit is excluded."
+
+  - id: CAT-STAT-014
+    title: "Transfer matrix method and the Perron-Frobenius free energy density"
+    target_path: "ChemPaperLib/StatisticalMechanics/TransferMatrix.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.IsingChain"
+    primary_reference: "Baxter, Exactly Solved Models in Statistical Mechanics (1982), Ch. 2"
+    key_theorems:
+      - "For a one-dimensional chain the partition function is the trace of the nth power of a finite transfer matrix."
+      - "When the transfer matrix is positive, the free energy per site in the thermodynamic limit equals the logarithm of its largest eigenvalue."
+      - "The correlation length is the inverse logarithm of the ratio of the two largest eigenvalue magnitudes."
+    scope_notes: "Finite-state chains with positive Boltzmann weights and periodic boundary conditions; nonpositive weights and boundary-condition dependent surface terms are excluded from the bulk statement."
+
+  - id: CAT-STAT-015
+    title: "Mean-field magnetization, critical temperature and susceptibility divergence"
+    target_path: "ChemPaperLib/StatisticalMechanics/MeanFieldMagnetization.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.IsingChain"
+    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 12"
+    key_theorems:
+      - "The mean-field magnetization satisfies the self-consistency equation with hyperbolic tangent of beta times the sum of exchange field and external field."
+      - "Spontaneous magnetization appears below a critical temperature fixed by the coordination number and exchange coupling."
+      - "Near the critical temperature the spontaneous magnetization vanishes as the square root of the reduced temperature and the zero-field susceptibility diverges inversely in the reduced temperature."
+    scope_notes: "Bragg-Williams mean-field approximation for a lattice with coordination number z and nearest-neighbour coupling; fluctuation corrections and the exact critical exponents of low-dimensional models are excluded."
+
+  - id: CAT-STAT-016
+    title: "Landau free energy expansion and second-order phase transitions"
+    target_path: "ChemPaperLib/StatisticalMechanics/LandauTheory.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.MeanFieldMagnetization"
+    primary_reference: "Landau and Lifshitz, Statistical Physics, Part 1, 3rd ed. (1980), Ch. XIV"
+    key_theorems:
+      - "Minimizing a quartic free energy in the order parameter gives a nonzero equilibrium order parameter exactly when the quadratic coefficient is negative."
+      - "At the transition the equilibrium order parameter vanishes continuously, while the heat capacity has a finite jump."
+      - "The order parameter scales as the square root of the distance from the transition on the ordered side."
+    scope_notes: "Phenomenological expansion to fourth order in a single scalar order parameter with smooth coefficients; tricritical points and coupled multicomponent order parameters are excluded."
+
+  - id: CAT-STAT-017
+    title: "Lattice gas, Langmuir isotherm and Ising correspondence"
+    target_path: "ChemPaperLib/StatisticalMechanics/LatticeGas.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.MeanFieldMagnetization"
+    primary_reference: "Chandler, Introduction to Modern Statistical Mechanics (1987), Ch. 3"
+    key_theorems:
+      - "An occupancy variable maps the lattice gas onto an Ising model with the magnetic field set by the chemical potential."
+      - "In the noninteracting limit the mean coverage follows the Langmuir isotherm, proportional to pressure over one plus a constant times pressure."
+      - "Mean-field attractions produce a critical temperature below which the coverage jumps discontinuously with pressure."
+    scope_notes: "Grand canonical lattice gas with at most one particle per site and nearest-neighbour interactions; multilayer adsorption is excluded. The mapping to the Ising model preserves the free energy up to a field-dependent constant."
+
+  - id: CAT-STAT-018
+    title: "Statistical mechanics of chemical equilibrium from molecular partition functions"
+    target_path: "ChemPaperLib/StatisticalMechanics/ChemicalEquilibriumStatMech.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.RigidRotor"
+    primary_reference: "Hill, An Introduction to Statistical Thermodynamics (1960), Ch. 9"
+    key_theorems:
+      - "The equilibrium constant of a gas-phase reaction is the stoichiometric product of molecular partition functions per unit volume times the exponential of minus beta times the zero-point energy change."
+      - "The translational factor of the equilibrium constant is the three-halves power of the thermal de Broglie wavelength ratio."
+      - "Isotope exchange equilibrium constants equal ratios of partition functions and reduce to products of symmetry numbers and mass factors."
+    scope_notes: "Ideal gas of independent molecules with separable translational, rotational, vibrational and electronic partition functions; non-ideal and solvation effects are excluded. Electronic degeneracies are treated as given input data."
+
+  - id: CAT-STAT-019
+    title: "Langevin dynamics, Einstein relation and the Stokes-Einstein diffusivity"
+    target_path: "ChemPaperLib/StatisticalMechanics/BrownianLangevin.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion"
+    primary_reference: "Einstein, Ueber die von der molekularkinetischen Theorie der Waerme geforderte Bewegung von in ruhenden Fluessigkeiten suspendierten Teilchen, Annalen der Physik 17 (1905), 549-560"
+    key_theorems:
+      - "The mean square displacement of a Brownian particle grows linearly in time with slope twice the diffusion coefficient."
+      - "The diffusion coefficient equals k T divided by the friction coefficient, the Einstein relation."
+      - "For a sphere of radius a in a fluid of shear viscosity eta the Stokes-Einstein relation gives the diffusion coefficient as k T divided by six pi eta a."
+    scope_notes: "Overdamped Brownian motion with white Gaussian noise and linear friction; memory friction and hydrodynamic interactions between particles are excluded. Statements are in the long-time diffusive regime."
+
+  - id: CAT-STAT-020
+    title: "Fokker-Planck equation, Kramers-Moyal truncation and stationary solutions"
+    target_path: "ChemPaperLib/StatisticalMechanics/FokkerPlanck.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.BrownianLangevin"
+    primary_reference: "Risken, The Fokker-Planck Equation, 2nd ed. (1996), Ch. 4"
+    key_theorems:
+      - "Truncating the Kramers-Moyal expansion after the second term yields the Fokker-Planck equation for the probability density."
+      - "For linear drift and constant diffusion the stationary density is Gaussian with mean and variance fixed by the drift coefficients."
+      - "The mean first passage time for a one-dimensional diffusion in a potential well is given by an integral of the inverse of the stationary density."
+    scope_notes: "Continuous Markov processes with differentiable drift and diffusion coefficients and smooth densities; jump processes and non-Gaussian Levy noise are excluded."
+
+  - id: CAT-STAT-021
+    title: "Kubo linear response and equilibrium correlation functions"
+    target_path: "ChemPaperLib/StatisticalMechanics/KuboLinearResponse.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.BrownianLangevin"
+    primary_reference: "Kubo, Statistical-Mechanical Theory of Irreversible Processes I, Journal of the Physical Society of Japan 12 (1957), 570-586"
+    key_theorems:
+      - "The first-order response of an observable to a weak time-dependent perturbation is an integral of the perturbation history against a retarded equilibrium correlation function."
+      - "The frequency-dependent susceptibility is the Fourier-Laplace transform of the response function."
+      - "In the classical limit the relaxation of a perturbed observable follows the regression of its equilibrium fluctuations."
+    scope_notes: "Quantum or classical systems near thermal equilibrium with weak external perturbations linearized to first order; strong-field and far-from-equilibrium responses are excluded. Convergence of the transforms is assumed."
+
+  - id: CAT-STAT-022
+    title: "Jarzynski equality, Crooks theorem and nonequilibrium work relations"
+    target_path: "ChemPaperLib/StatisticalMechanics/NonequilibriumWork.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.KuboLinearResponse"
+    primary_reference: "Jarzynski, Nonequilibrium Equality for Free Energy Differences, Physical Review Letters 78 (1997), 2690-2693; Crooks, Entropy Production Fluctuation Theorem and the Nonequilibrium Work Relation for Free Energy Differences, Physical Review E 60 (1999), 2721-2726"
+    key_theorems:
+      - "The exponential average of minus beta times the work performed in a driven process equals the exponential of minus beta times the free energy difference."
+      - "The forward and reverse work distributions satisfy a ratio relation with exponent beta times the work minus the free energy difference."
+      - "Jensen's inequality applied to the Jarzynski equality yields the second-law bound that the mean work is at least the free energy difference."
+    scope_notes: "Classical system initially in canonical equilibrium, driven by an arbitrary external protocol with Hamiltonian dynamics; the relation is exact for any protocol and any speed. Quantum and open-system versions are excluded."
+
+  - id: CAT-STAT-023
+    title: "Block-spin renormalization, fixed points and scaling exponents"
+    target_path: "ChemPaperLib/StatisticalMechanics/BlockSpinRG.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.TransferMatrix"
+    primary_reference: "Cardy, Scaling and Renormalization in Statistical Physics (1996), Ch. 3"
+    key_theorems:
+      - "Decimation of a one-dimensional chain maps the coupling to a rescaled coupling through the hyperbolic tangent of the logarithm of the original Boltzmann factor."
+      - "The recursion has a trivial stable fixed point at zero coupling and an unstable fixed point at infinite coupling."
+      - "Linearizing the recursion about a fixed point gives the scaling dimension of the coupling and hence the correlation length exponent."
+    scope_notes: "Real-space decimation for nearest-neighbour Ising chains with uniform coupling; the one-dimensional recursion is exact. Approximate schemes in higher dimensions are not asserted as exact."
+
+  - id: CAT-STAT-024
+    title: "Pair distribution function, structure factor and the compressibility sum rule"
+    target_path: "ChemPaperLib/StatisticalMechanics/StructureFactor.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
+    primary_reference: "Hansen and McDonald, Theory of Simple Liquids, 4th ed. (2013), Ch. 4"
+    key_theorems:
+      - "The static structure factor is one plus the density times the Fourier transform of the pair correlation function minus one."
+      - "The zero-wavevector limit of the structure factor equals the density times k T times the isothermal compressibility."
+      - "The pair correlation function tends to one at large separation in a homogeneous fluid."
+    scope_notes: "Isotropic homogeneous classical fluid with pairwise additive interactions in the thermodynamic limit; orientational order, molecular anisotropy and quantum effects are excluded."
+
+  - id: CAT-STAT-025
+    title: "Free energy perturbation and thermodynamic integration"
+    target_path: "ChemPaperLib/StatisticalMechanics/FreeEnergyPerturbation.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
+    primary_reference: "Zwanzig, High-Temperature Equation of State by a Perturbation Method I, Journal of Chemical Physics 22 (1954), 1420-1426"
+    key_theorems:
+      - "The free energy difference between two Hamiltonians equals minus k T times the logarithm of the reference average of the exponential of minus beta times the perturbation."
+      - "The exponential average converges to the exact free energy difference for any perturbation strength, whereas its second-order cumulant truncation is only approximate."
+      - "Thermodynamic integration of the derivative of the free energy along a coupling parameter reproduces the same free energy difference."
+    scope_notes: "Classical canonical ensembles with Hamiltonians differing by a bounded perturbation and convergent exponential moments; sampling error is not modelled. Quantum free energy estimation is excluded."
+
+  - id: CAT-STAT-026
+    title: "Hard-sphere fluid, Percus-Yevick contact value and Carnahan-Starling equation"
+    target_path: "ChemPaperLib/StatisticalMechanics/HardSphereFluid.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.StatisticalMechanics.StructureFactor"
+    primary_reference: "Carnahan and Starling, Equation of State for Nonattracting Rigid Spheres, Journal of Chemical Physics 51 (1969), 635-636"
+    key_theorems:
+      - "The Percus-Yevick closure for hard spheres gives a contact value of the pair correlation function equal to one plus half the packing fraction divided by the square of one minus the packing fraction."
+      - "The Carnahan-Starling compressibility factor equals one plus packing fraction plus packing fraction squared minus packing fraction cubed, all divided by the cube of one minus the packing fraction."
+      - "The Carnahan-Starling equation reproduces the first three virial coefficients of the hard-sphere fluid exactly."
+    scope_notes: "Classical hard-sphere fluid with pair potential infinite inside diameter sigma and zero outside; the Percus-Yevick solution is an approximation whose contact-value virial pressure differs from the exact one above third order."
+
+  - id: CAT-STAT-027
+    title: "Density of states and the Laplace transform relation to the partition function"
+    target_path: "ChemPaperLib/StatisticalMechanics/DensityOfStates.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 6"
+    key_theorems:
+      - "The density of states of a free particle in a three-dimensional box grows as the square root of energy."
+      - "In d dimensions the free-particle density of states grows as energy to the power d over two minus one."
+      - "The canonical partition function is the Laplace transform of the density of states, weighted by the Boltzmann factor."
+    scope_notes: "Single nonrelativistic particle with Dirichlet boundary conditions on a box, continuum approximation for large quantum numbers. Spin degeneracy is a multiplicative factor and is not counted in the baseline statement."

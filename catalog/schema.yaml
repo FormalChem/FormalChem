@@ -1,0 +1,497 @@
+# FormalChem Foundation Catalog -- metadata schema
+#
+# This file is the machine-readable contract for the files under
+# `catalog/domains/<Domain>.yaml`. It describes the on-disk format that the
+# catalog ships with; it is not a proposal for a different format.
+#
+# Every file under `catalog/domains/` is a YAML document with exactly four
+# top-level keys: `domain`, `layer`, `layer_name`, `entries`. Every entry is a
+# YAML mapping with exactly the eight per-record keys listed under
+# `entry_schema` below; the record's `domain` is the ninth logical field and is
+# inherited from the file header.
+#
+# Validation is plain YAML parsing plus the structural checks described here.
+# A conforming catalog parses with no duplicate top-level keys, uses only the
+# domains and difficulty levels enumerated below, and satisfies every
+# constraint marked `required: true`.
+
+catalog_version: "1.0"
+schema_version: 1
+
+description: >
+  The FormalChem Foundation Catalog is the machine-readable roadmap of classic
+  chemistry theorem modules that have not yet been formalized in Lean 4. It is
+  the task board from which external contributors and AI coding agents claim
+  work. Each module entry names a self-contained scientific result, its
+  intended Lean module path, its prerequisite Lean modules, three target
+  theorem statements, a difficulty grade and one primary reference. The
+  catalog is a statement of intent, not a proof record: nothing in it is
+  claimed to be verified. Verified code is registered separately in
+  `formalization.yaml`.
+
+repository_layout:
+  catalog_directory: "catalog/"
+  domain_directory: "catalog/domains/"
+  domain_file_pattern: "catalog/domains/<Domain>.yaml"
+  one_file_per_domain: true
+  note: >
+    One file per domain keeps contributions conflict-free: two contributors
+    claiming modules in different domains never touch the same file.
+
+layers:
+  - id: 1
+    name: "Mathematical & Systems Foundations"
+    summary: >
+      Mathematical and systems-level foundations that the rest of the catalog
+      depends on: exact differential forms and equilibrium state spaces,
+      dynamical systems and stability, and the cross-domain mechanism
+      composition interface.
+    domains:
+      - Foundations
+      - Dynamics
+      - Composition
+
+  - id: 2
+    name: "Core Physical & Theoretical Chemistry"
+    summary: >
+      Microscopic structure and statistical mechanics through to the core
+      theoretical pillars of physical chemistry: molecular structure,
+      electronic structure, thermodynamics, statistical mechanics, chemical
+      kinetics and molecular spectroscopy.
+    domains:
+      - Structure
+      - QuantumChemistry
+      - Thermodynamics
+      - StatisticalMechanics
+      - Kinetics
+      - SpectroscopyAndPhotochemistry
+
+  - id: 3
+    name: "Chemical Subdisciplines & Computation"
+    summary: >
+      Classical chemical subdisciplines and numerical methods: organic and
+      inorganic chemistry, analytical chemistry, biochemistry, nuclear and
+      radiochemistry, and computational chemistry.
+    domains:
+      - OrganicAndInorganic
+      - AnalyticalChemistry
+      - Biochemistry
+      - NuclearAndRadiochemistry
+      - ComputationalChemistry
+
+  - id: 4
+    name: "Materials, Interfaces & Applied Chemistry"
+    summary: >
+      Applied, interfacial and materials chemistry: surfaces and catalysis,
+      electrochemistry, solid-state and materials chemistry, polymers and soft
+      matter, chemical reaction engineering, and environmental and
+      geochemistry.
+    domains:
+      - SurfaceAndCatalysis
+      - Electrochemistry
+      - MaterialsAndSolidState
+      - PolymerAndSoftMatter
+      - ChemicalEngineering
+      - EnvironmentalAndGeochemistry
+
+domain_enum:
+  - Foundations
+  - Dynamics
+  - Composition
+  - Structure
+  - QuantumChemistry
+  - Thermodynamics
+  - StatisticalMechanics
+  - Kinetics
+  - SpectroscopyAndPhotochemistry
+  - OrganicAndInorganic
+  - AnalyticalChemistry
+  - Biochemistry
+  - NuclearAndRadiochemistry
+  - ComputationalChemistry
+  - SurfaceAndCatalysis
+  - Electrochemistry
+  - MaterialsAndSolidState
+  - PolymerAndSoftMatter
+  - ChemicalEngineering
+  - EnvironmentalAndGeochemistry
+
+domain_enum_notes: >
+  The twenty legal domain values are the nineteen chemistry domains of the
+  catalog plus `Composition`, a Layer 1 domain whose entries define the
+  cross-domain reaction-mechanism composition interface: how a mechanism
+  proved in one chemistry domain is assembled with a mechanism proved in
+  another (Petri-net semantics for reaction networks, state equations and
+  invariants, composition and refinement of mechanisms, and the conditions
+  under which the composite inherits the persistence, stability or
+  thermodynamic properties of its parts). `Megatheorems` and `Meta` appear in
+  `formalization.yaml` as Lean namespaces but are internal library bookkeeping,
+  not catalog science domains, and are therefore not part of this enum.
+  Adding or renaming a catalog domain requires a schema version bump.
+
+catalog_graduation_note: >
+  `Composition` is a target path, not yet a live library namespace: as of this
+  catalog revision there is no `ChemPaperLib/Composition/` directory,
+  `scripts/check_repo.py` does not list `Composition` in its `DOMAINS` set, and
+  `formalization.yaml` does not list it under `domains:`. The first `Composition`
+  module to graduate therefore carries repository changes the other nineteen
+  domains do not need. Its pull request must, in addition to the usual
+  registration steps, add `Composition` to the `DOMAINS` list in
+  `scripts/check_repo.py` and to the `domains:` list in `formalization.yaml`
+  (the two lists must stay identical, because `validate_entries` requires
+  `formalization.yaml` to match `DOMAINS` exactly) and create the
+  `ChemPaperLib/Composition/` directory holding the graduated module.
+
+id_prefixes:
+  Foundations: FOUND
+  Dynamics: DYN
+  Composition: COMP
+  Structure: STR
+  QuantumChemistry: QC
+  Thermodynamics: THERMO
+  StatisticalMechanics: STAT
+  Kinetics: KIN
+  SpectroscopyAndPhotochemistry: SPEC
+  OrganicAndInorganic: ORG
+  AnalyticalChemistry: ANA
+  Biochemistry: BIO
+  NuclearAndRadiochemistry: NUC
+  ComputationalChemistry: COMPCHEM
+  SurfaceAndCatalysis: SURF
+  Electrochemistry: EC
+  MaterialsAndSolidState: MAT
+  PolymerAndSoftMatter: POLY
+  ChemicalEngineering: CHE
+  EnvironmentalAndGeochemistry: ENV
+
+domain_file_schema:
+  format: yaml
+  required_keys:
+    - key: domain
+      type: string
+      description: >
+        Must equal one value of `domain_enum` and must equal the file stem
+        (`catalog/domains/Thermodynamics.yaml` carries `domain: Thermodynamics`).
+    - key: layer
+      type: integer
+      allowed_values: [1, 2, 3, 4]
+      description: Logical presentation layer, as defined under `layers`.
+    - key: layer_name
+      type: string
+      description: Must equal the `name` of the layer whose `id` matches `layer`.
+    - key: entries
+      type: list
+      min_items: 1
+      description: List of module records, each conforming to `entry_schema`.
+  uniqueness: >
+    Entry `id` values are unique across the whole catalog, not merely within a
+    domain file.
+
+entry_schema:
+  required_entry_key_count: 8
+  logical_field_count_with_domain: 9
+  file_level_fields:
+    - domain
+  counting_note: >
+    The two counts measure different things and both are exact for every record
+    shipped in the catalog. A record is a YAML mapping with `required_entry_key_count:
+    8` keys: `id`, `title`, `target_path`, `prerequisites`, `key_theorems`,
+    `difficulty`, `primary_reference` and `scope_notes`. The ninth field,
+    `domain`, is `file_level_fields` only: it is supplied by the containing file
+    header and is never repeated inside a record. All 458 shipped records have
+    exactly those eight keys, so `logical_field_count_with_domain: 9` is the
+    field count of a fully resolved record and `required_entry_key_count: 8` is
+    the key count of the YAML mapping on disk. Consumers that flatten the
+    catalog attach the file-level value when emitting rows.
+  ordering_note: >
+    Field order within a record is presentational. The order used across the
+    shipped catalog is `id`, `title`, `target_path`, `difficulty`,
+    `prerequisites`, `primary_reference`, `key_theorems`, `scope_notes`.
+  fields:
+    - name: id
+      required: true
+      type: string
+      pattern: "^CAT-[A-Z0-9]+-[0-9]{3}$"
+      description: >
+        Stable catalog identifier. The middle segment is the domain prefix from
+        `id_prefixes`; the trailing segment is a zero-padded three-digit
+        sequence number within the domain. Identifiers are never reused or
+        renumbered, even after a module graduates out of the catalog.
+      example: "CAT-THERMO-001"
+
+    - name: domain
+      required: true
+      type: string
+      level: file
+      description: >
+        Logical field supplied by the containing file header rather than
+        repeated in every record. A record's domain is the `domain` value of
+        the file it lives in. Consumers that need a per-record domain resolve
+        it from the file. Consumers that flatten the catalog should attach the
+        file-level value when emitting rows.
+
+    - name: title
+      required: true
+      type: string
+      description: >
+        One-line statement of the scientific content of the module, in plain
+        English. A title names a result, not an implementation task.
+
+    - name: target_path
+      required: true
+      type: string
+      pattern: "^ChemPaperLib/[A-Za-z0-9]+/[A-Za-z0-9]+\\.lean$"
+      description: >
+        Intended Lean 4 module path for the finished proof. The directory
+        segment must equal the record's `domain`. The file segment is CamelCase
+        and names the module. This is also the module path (`ChemPaperLib.Dir.File`)
+        used in `prerequisites` and in `ChemPaperLib.lean`.
+      example: "ChemPaperLib/Thermodynamics/FirstLawCycle.lean"
+
+    - name: prerequisites
+      required: true
+      type: list
+      item_type: string
+      min_items: 1
+      description: >
+        Lean-level dependencies, not informal chemistry prerequisites. Every
+        item is either the literal string `Mathlib` or a dotted Lean module name
+        rooted at `ChemPaperLib` that must be proved first, and every list holds
+        at least one item. Most entries combine the two: 275 of the 458 shipped
+        records list `Mathlib` together with one or more named
+        `ChemPaperLib.*` modules that the module is meant to build on. Listing
+        `Mathlib` is therefore not a claim that no repository module is needed.
+        The one form that does mean "no in-repository prerequisite" is a list
+        that is exactly `["Mathlib"]`, written with `Mathlib` as the only item:
+        the module can then be started directly on top of Mathlib. A named
+        prerequisite normally names another catalog `target_path` with slashes
+        replaced by dots and the `.lean` suffix dropped; it may also name an
+        already proved module from `formalization.yaml`.
+      item_format: "^Mathlib$|^ChemPaperLib(\\.[A-Za-z0-9]+)+$"
+      example:
+        - "Mathlib"
+        - "ChemPaperLib.Thermodynamics.FirstLawCycle"
+
+    - name: key_theorems
+      required: true
+      type: list
+      item_type: string
+      item_count: 3
+      description: >
+        Exactly three target theorem statements in plain mathematical English,
+        each self-contained and falsifiable. They define the acceptance bar for
+        the module: a claim graduates when these statements, or their faithful
+        Lean restatements, are proved with no `sorry` and no custom axioms.
+
+    - name: difficulty
+      required: true
+      type: string
+      allowed_values: [Starter, Intermediate, Hard]
+      description: Coarse effort grade, defined under `difficulty_levels`.
+
+    - name: primary_reference
+      required: true
+      type: string
+      description: >
+        One authoritative source: a textbook chapter, monograph section, or
+        primary paper, given as author, title, edition or journal, year, and
+        the relevant chapter or pages. It must be verifiable offline. Secondary
+        or supplementary reading belongs in `scope_notes`.
+
+    - name: scope_notes
+      required: true
+      type: string
+      description: >
+        What the module deliberately does not cover, plus the modelling
+        assumptions under which the three target statements are true. Scope
+        notes keep a claim honest: they name the physical regime, the finite or
+        smoothness assumptions, and the boundaries of the intended result.
+
+difficulty_levels:
+  - value: Starter
+    description: >
+      Direct consequences of definitions and standard Mathlib analysis, algebra
+      or linear algebra. Suitable as a first contribution.
+  - value: Intermediate
+    description: >
+      Requires a nontrivial construction or a multi-step argument, typically
+      building on one or two earlier catalog modules.
+  - value: Hard
+    description: >
+      Research-level formalization: substantial measure theory, functional
+      analysis, topology or combinatorics, or a long chain of dependencies.
+
+storage_separation:
+  principle: >
+    The catalog and the verified registry answer different questions and are
+    stored in different files. Keeping them apart keeps `formalization.yaml`
+    small, authoritative and checkable, while letting the roadmap grow to
+    thousands of entries without touching verified code records.
+  verified_registry:
+    path: "formalization.yaml"
+    role: >
+      Authoritative repository registry, kept deliberately small (all current
+      entries in `formalization.yaml` have `status: proved`). Every record is a
+      mapping that must supply non-empty `id`, `title`, `domain`, `kind`,
+      `path`, `status` and `axioms`, and may additionally carry `proof_path`,
+      `semantic_audit_record`, `verified_declarations` or
+      `audited_declarations` depending on its status. `kind` is one of `paper`,
+      `conjecture`, `comparator` or `core_library`; `domain` must be a value of
+      the registry's own `domains:` list, and that list must equal the `DOMAINS`
+      list in `scripts/check_repo.py` exactly. `axioms` is one of
+      `standard_only`, `megatheorems` or `pending_proof`.
+    field_rules: >
+      `status: proved` requires `axioms` other than `pending_proof`, a `path`
+      holding Lean files, and `verified_declarations` grouped by
+      `module` + `declarations`, where every declared module resolves to a file
+      inside `path` (or inside `proof_path` when present, which is itself
+      allowed only for `proved`). `status: statement_audited` requires a `path`
+      holding Lean files, a non-empty `semantic_audit_record`, and
+      `audited_declarations` with the same grouping rules; the validator accepts
+      any of the three `axioms` values (`pending_proof` is the convention for
+      unproved statements) and does not tie statement hashes to status alone.
+      For `status: in_progress` and `status: planned`, `validate_entries()`
+      checks only `path` syntax/bounds and skips file-existence and declaration
+      list checks (no declaration list is required). `domain` and `kind` are
+      validated for every record regardless of status.
+    status_values:
+      - value: proved
+        description: >
+          Compiled and checked by the Lean 4 kernel; `verified_declarations`
+          lists the declarations whose axioms are confirmed by
+          `scripts/verify_axioms.sh`, either against the standard axiom set or
+          against the audited megatheorem profile.
+      - value: statement_audited
+        description: >
+          A faithful Lean 4 statement exists on disk and has passed independent
+          semantic audit, recorded in `semantic_audit_record`;
+          `audited_declarations` names the audited statements. Conventionally
+          uses `axioms: pending_proof` while unproved (the validator also
+          accepts `standard_only` or `megatheorems`). Byte-hash locking in
+          `scripts/statement_hashes.json` applies whenever the file matches one
+          of the locked path patterns described in `statement_lock`, rather than
+          automatically for every `statement_audited` path.
+      - value: in_progress
+        description: >
+          Scoped and registered, with Lean 4 drafting and semantic review still
+          underway. Existing `.lean` files and declaration lists are not
+          required by `validate_entries()`.
+      - value: planned
+        description: >
+          A scoped target accepted by `validate_entries()` with only `path`
+          syntax/bounds checks; existing `.lean` files and declaration lists are
+          not required. By repository policy, large unclaimed foundation
+          roadmaps belong in `catalog/domains/*.yaml` rather than as `planned`
+          rows in `formalization.yaml`.
+    statement_lock: >
+      `scripts/statement_hashes.json` pins statement files by path, not by
+      status: every file matching `Conjectures/*.lean`,
+      `ComparatorChallenges/*.lean` or `Papers/*/Statement.lean` must have a
+      SHA-256 entry, and every entry must match the file's current bytes. The
+      lock is therefore enforced for files that exist, whatever their registry
+      status; it does not follow `status` automatically, and a hash is updated
+      only after an independent semantic review confirms an intentional
+      statement revision.
+    policy_excludes:
+      - Large unclaimed foundation catalog roadmaps (stored in `catalog/domains/*.yaml` instead).
+      - Unformalized conjecture backlog items labelled `candidate` in `Conjectures/README.md`.
+  foundation_catalog:
+    path: "catalog/domains/<Domain>.yaml"
+    role: >
+      Roadmap of classic textbook and research-level chemistry theorems that
+      have not yet been formalized in Lean 4, together with their references,
+      target statements, prerequisites and difficulty. Entries here are claims
+      about what should be proved, never claims about what has been proved.
+  open_conjectures:
+    path: "Conjectures/"
+    role: >
+      Conjecture-track Lean 4 statements spanning the full lifecycle, not a
+      directory of unresolved problems only. A file under `Conjectures/` may hold
+      a statement that is still `planned`, `in_progress` or `statement_audited`,
+      or one that has since been `proved`; the current registry status of each
+      file is whatever `formalization.yaml` records for its entry, while
+      `scripts/statement_hashes.json` pins the statement bytes. Unformalized
+      open-problem ideas are tracked as backlog items in `Conjectures/README.md`
+      under the backlog-only label `candidate`, which is not a
+      `formalization.yaml` status. The directory is managed independently of
+      this catalog.
+  statement_index_layers: >
+    Two public indices, split by kind and status rather than by storage
+    directory. `PROOFS.md` lists exactly the `status: proved` registry entries,
+    with their verified declarations and axiom profiles. `STATEMENTS.md` lists
+    exactly those registry entries whose `kind` is `paper`, `conjecture` or
+    `comparator`, plus every `status: statement_audited` entry, whatever its
+    kind. A `proved` entry of kind `core_library` therefore appears in
+    `PROOFS.md` only; it does not need a `STATEMENTS.md` row.
+  graduation_rule: >
+    Graduating a catalog module into the core library is stricter than the
+    registry's own admissible contract. The registry accepts four statuses and
+    three axiom profiles, but a module graduating out of this catalog must enter
+    with `kind: core_library`, `status: proved` and `axioms: standard_only`: its
+    Lean 4 file compiles with zero `sorry` and no axioms beyond the standard
+    set, and `scripts/verify_axioms.sh` confirms that profile for every listed
+    declaration. The same pull request imports the module from
+    `ChemPaperLib.lean`, adds the `formalization.yaml` record, updates
+    `PROOFS.md`, deletes the entry from the domain YAML, and creates
+    `ChemPaperLib/<Domain>/` if the domain does not have a library directory
+    yet. `STATEMENTS.md` gains a row only if the entry also satisfies the
+    `kind`-or-`statement_audited` rule recorded in `statement_index_layers`,
+    which a `proved` `core_library` record does not. No module may be listed in
+    the catalog and the registry at the same time.
+
+coverage_targets:
+  note: >
+    Long-term coverage goals for the whole of chemistry. Tier boundaries are
+    fixed; the entry counts inside them are ranges.
+  theorem_counting_conventions: >
+    Two different theorem counts are quoted for the same tier, and they are not
+    interchangeable. The first is the catalog summary target: `key_theorems` is
+    fixed at exactly three declarations per module, so a tier's key-theorem
+    target is three times its module count (Tier 1: 600-800 modules, 1,800-2,400
+    key theorems; Tier 2: 1,500-2,500 modules, 4,500-7,500 key theorems). The
+    second is the projected final total of kernel-verified public declarations
+    recorded in `formalization.yaml` as `verified_declarations`: a finished
+    module contributes roughly twelve to sixteen verified declarations, because
+    it carries supporting lemmas and helper constructions around its three
+    headline targets (Tier 1: about 8,000-12,000 verified declarations;
+    Tier 2: about 20,000-40,000). The larger figure is an estimate of what the
+    completed library registers; the smaller figure is what the catalog itself
+    enumerates today.
+  tiers:
+    - tier: 1
+      name: "Textbook core"
+      scope: >
+        Undergraduate and first-year graduate standard theory across all
+        domains: every axiomatizable law of the standard textbooks.
+      modules: "600-800"
+      key_theorems: "1,800-2,400"
+      verified_declarations_estimate: "8,000-12,000"
+      modules_per_domain: "30-40"
+
+    - tier: 2
+      name: "Research-level foundations"
+      scope: >
+        Most research-level formalizable chemistry: specialized theorems,
+        counterexamples, approximation error bounds, symmetry classification,
+        reaction-network topology criteria, multistability and bifurcation,
+        band and topological invariants, and microkinetic and transport
+        equations.
+      modules: "1,500-2,500"
+      key_theorems: "4,500-7,500"
+      verified_declarations_estimate: "20,000-40,000"
+      modules_per_domain: "80-150"
+
+    - tier: 3
+      name: "Open conjectures"
+      scope: >
+        Genuinely unresolved frontier chemistry conjectures, each verified
+        against primary literature as still open, stated unambiguously in Lean
+        4 with explicit model assumptions and a non-vacuous witness, and frozen
+        by a statement hash.
+      modules: "50-150"
+      theorem_counting: >
+        Tier 3 is counted per statement rather than per module: one audited or
+        proved declaration per conjecture.
+      location: "Conjectures/"
+      registry: "formalization.yaml"
+      statement_lock: "scripts/statement_hashes.json"

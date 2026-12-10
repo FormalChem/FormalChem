@@ -1,0 +1,337 @@
+domain: Structure
+layer: 2
+layer_name: "Core Physical & Theoretical Chemistry"
+entries:
+  - id: CAT-STR-001
+    title: "Burnside lemma and orbit counting for molecular substitution patterns"
+    target_path: "ChemPaperLib/Structure/BurnsideOrbits.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Harary, F. and Palmer, E.M., Graphical Enumeration (1973), Ch. 1."
+    key_theorems:
+      - "The number of orbits of a finite group acting on a finite set equals the average number of fixed points over the group elements"
+      - "The orbit-stabilizer relation gives the orbit size as the quotient of the group order by the stabilizer order"
+      - "Orbit counting under a product of permutation groups reduces to the product of the corresponding orbit counts when the actions are independent"
+    scope_notes: "Finite group actions on finite sets. Non-claims: no weighted enumeration with integer weights and no infinite group actions."
+
+  - id: CAT-STR-002
+    title: "Polya enumeration theorem and cycle index polynomials"
+    target_path: "ChemPaperLib/Structure/PolyaEnumeration.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Structure.BurnsideOrbits"
+    primary_reference: "Polya, G., Kombinatorische Anzahlbestimmungen fur Gruppen, Graphen und chemische Verbindungen, Acta Mathematica 68 (1937), 145-254."
+    key_theorems:
+      - "The generating function of orbits weighted by a colouring monomial is obtained by substituting the colour power sums into the cycle index of the acting group"
+      - "The cycle index of a direct product of permutation groups is the product of the cycle indices"
+      - "Setting all colour variables equal to one recovers the Burnside orbit count as the value of the cycle index"
+    scope_notes: "Finite permutation groups acting on finite labelled sets with a finite colour alphabet. Non-claims: no Polya theory for continuous symmetry groups and no unlabelled graph enumeration beyond explicit classes."
+
+  - id: CAT-STR-003
+    title: "Counting alkane constitutional isomers by cycle index"
+    target_path: "ChemPaperLib/Structure/AlkaneIsomers.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.Structure.PolyaEnumeration"
+    primary_reference: "Polya, G., Kombinatorische Anzahlbestimmungen fur Gruppen, Graphen und chemische Verbindungen, Acta Mathematica 68 (1937), 145-254."
+    key_theorems:
+      - "Alkane constitutional isomers with a fixed carbon count are unlabelled carbon trees with maximum carbon degree four, counted by a recursive cycle index functional equation"
+      - "The recursive equation for the number of rooted alkyl radicals terminates and yields finite counts for every carbon number"
+      - "The count of alkane isomers equals the coefficient sequence of the species decomposition obtained from the functional equation for radicals"
+    scope_notes: "Unlabelled carbon skeletons with carbon degree at most four and implicit hydrogens. Non-claims: no stereoisomer counting, no heteroatom substitution and no conformer counts."
+
+  - id: CAT-STR-004
+    title: "Cayley formula and Prufer sequences for trees"
+    target_path: "ChemPaperLib/Structure/CayleyPrufer.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Cayley, A., A theorem on trees, Quarterly Journal of Mathematics 23 (1889), 376-378."
+    key_theorems:
+      - "The number of labelled trees on n vertices equals n raised to the power n minus two"
+      - "The Prufer code construction is a bijection between labelled trees on n vertices and words of length n minus two over the vertex set"
+      - "The degree of a vertex in a labelled tree equals one plus the number of occurrences of that vertex in its Prufer code"
+    scope_notes: "Finite labelled trees with n at least two. Non-claims: no counting of trees with prescribed degree bounds and no rooted or ordered variants."
+
+  - id: CAT-STR-005
+    title: "Unlabelled trees with maximum degree four"
+    target_path: "ChemPaperLib/Structure/DegreeBoundedTrees.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.Structure.AlkaneIsomers"
+    primary_reference: "Otter, R., The number of trees, Annals of Mathematics 49 (1948), 583-599."
+    key_theorems:
+      - "The number of unlabelled trees with maximum degree at most four is finite for each order and grows according to the Otter asymptotic constant"
+      - "A functional equation with the Otter dissymmetry correction counts unlabelled trees from rooted tree counts"
+      - "The rooted tree counts with degree bound four are obtained as the coefficients of a composition of the cycle index of the symmetric group with the generating function itself"
+    scope_notes: "Unlabelled finite trees with a fixed degree bound and asymptotics stated at the level of existence of the limit constant. Non-claims: no exact closed form and no enumeration of chemical graphs with cycles."
+
+  - id: CAT-STR-006
+    title: "Matrix-tree theorem for molecular skeletons"
+    target_path: "ChemPaperLib/Structure/MolecularSpanningTrees.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.Foundations.MatrixTree"
+      - "ChemPaperLib.Structure.MolecularGraph"
+    primary_reference: "Biggs, N., Algebraic Graph Theory (2nd ed., 1993), Ch. 6."
+    key_theorems:
+      - "The number of acyclic spanning subgraphs of a molecular graph equals any cofactor of its Laplacian"
+      - "For a molecular graph with v vertices and e edges, the coefficient of the linear term of the Laplacian characteristic polynomial equals v times the number of spanning trees"
+      - "A connected molecular graph with a single cycle has spanning tree count equal to the cycle length"
+    scope_notes: "Finite simple molecular graphs with the hydrogen-suppressed convention. Non-claims: no weighted tree counting with non unit weights and no enumeration of spanning forests of fixed size."
+
+  - id: CAT-STR-007
+    title: "Kuratowski planarity criterion and molecular embedding"
+    target_path: "ChemPaperLib/Structure/Planarity.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.Structure.MolecularGraph"
+    primary_reference: "Kuratowski, K., Sur le probleme des courbes gauches en topologie, Fundamenta Mathematicae 15 (1930), 271-283."
+    key_theorems:
+      - "A finite graph is planar if and only if it contains no subdivision of the complete graph on five vertices and no subdivision of the complete bipartite graph on three and three vertices"
+      - "A planar simple graph with at least three vertices satisfies the edge bound of three times the vertex count minus six"
+      - "Every planar graph admits a straight-line embedding with vertices at distinct points and edges drawn as noncrossing segments"
+    scope_notes: "Finite simple graphs and combinatorial planarity. Non-claims: no topological embedding uniqueness, no three-dimensional realizability and no chemical feasibility claims about specific drawings."
+
+  - id: CAT-STR-008
+    title: "Erdos-Gallai degree sequence characterization"
+    target_path: "ChemPaperLib/Structure/DegreeSequences.lean"
+    difficulty: Starter
+    prerequisites:
+      - "ChemPaperLib.Structure.MolecularGraph"
+    primary_reference: "Erdos, P. and Gallai, T., Graphs with prescribed degrees of vertices, Matematikai Lapok 11 (1960), 264-274."
+    key_theorems:
+      - "A nonincreasing sequence of nonnegative integers is the degree sequence of a simple graph if and only if the sum is even and the Erdos-Gallai inequalities hold for every prefix"
+      - "The number of odd-degree vertices in any graph is even, so every degree sequence with an odd sum is not graphical"
+      - "A molecular skeleton realizes a given degree sequence if and only if every entry is at most four and the graphicality conditions hold"
+    scope_notes: "Finite simple graphs without loops or multiedges. Non-claims: no enumeration of realizations of a degree sequence and no valence-bond realizability beyond the degree bound."
+
+  - id: CAT-STR-009
+    title: "Spectral radius bounds for molecular adjacency matrices"
+    target_path: "ChemPaperLib/Structure/AdjacencySpectrum.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.Foundations.PerronFrobenius"
+      - "ChemPaperLib.Structure.MolecularGraph"
+    primary_reference: "Cvetkovic, D., Doob, M. and Sachs, H., Spectra of Graphs: Theory and Application (1980), Ch. 3."
+    key_theorems:
+      - "The spectral radius of the adjacency matrix of a connected graph is bounded by the maximum degree and the bound is attained exactly for regular graphs"
+      - "The spectral radius is at least the average degree and strictly greater than the average degree for any nonregular connected graph"
+      - "Bipartiteness of a connected graph is equivalent to the symmetry of its adjacency spectrum about the origin"
+    scope_notes: "Finite simple undirected graphs with nonnegative adjacency matrices. Non-claims: no bounds on individual nonleading eigenvalues and no results for signed or weighted molecular graphs."
+
+  - id: CAT-STR-010
+    title: "Sachs theorem on the characteristic polynomial of a graph"
+    target_path: "ChemPaperLib/Structure/SachsTheorem.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.Structure.AdjacencySpectrum"
+    primary_reference: "Sachs, H., Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem charakteristischen Polynom, Publicationes Mathematicae Debrecen 11 (1964), 119-134."
+    key_theorems:
+      - "The coefficients of the characteristic polynomial of a graph are sums over Sachs subgraphs of products of edge terms weighted by the number of cycle components"
+      - "Sachs subgraphs are the spanning subgraphs whose components are edges or cycles, and the coefficient sign depends on the number of components"
+      - "Total pi-electron energy and the Coulson integral formula are expressed through the Sachs expansion of the characteristic polynomial"
+    scope_notes: "Finite simple graphs and the characteristic polynomial of the adjacency matrix. Non-claims: no molecular orbital interpretation beyond the explicit energy formula and no results for non-symmetric matrices."
+
+  - id: CAT-STR-011
+    title: "Matching and acyclic polynomials of molecular graphs"
+    target_path: "ChemPaperLib/Structure/MatchingPolynomial.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.Structure.SachsTheorem"
+    primary_reference: "Gutman, I., The acyclic polynomial of a graph, Publications de l'Institut Mathematique 22 (1977), 63-69."
+    key_theorems:
+      - "The matching polynomial of a forest coincides with the characteristic polynomial of its adjacency matrix"
+      - "The matching polynomial satisfies a deletion-contraction recursion on edges for acyclic graphs"
+      - "For a tree with n vertices the matching polynomial is determined by the number of k-matchings for each k up to half of n"
+    scope_notes: "Finite acyclic molecular graphs and simple undirected graphs for the acyclic polynomial. Non-claims: no equivalence for graphs containing cycles and no fast numerical root-finding guarantees."
+
+  - id: CAT-STR-012
+    title: "Coulson integral formula for total pi-electron energy"
+    target_path: "ChemPaperLib/Structure/CoulsonFormula.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.Structure.SachsTheorem"
+    primary_reference: "Coulson, C.A., On the calculation of the energy in unsaturated hydrocarbon molecules, Proceedings of the Cambridge Philosophical Society 36 (1940), 201-203."
+    key_theorems:
+      - "Total pi-electron energy of a conjugated system at half filling is the integral over the real line of a log-determinant expression involving the adjacency matrix"
+      - "The integral representation is valid for graphs whose adjacency spectrum is symmetric, in particular for alternant hydrocarbons"
+      - "The Coulson integral orders molecules by total pi-electron energy and is monotone under the matching polynomial partial order"
+    scope_notes: "Huckel tight-binding models of alternant conjugated hydrocarbons with equal Coulomb and resonance integrals. Non-claims: no electron correlation, no heteroatom parameterization and no geometry optimization."
+
+  - id: CAT-STR-013
+    title: "McClelland bounds for total pi-electron energy"
+    target_path: "ChemPaperLib/Structure/McClelland.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.Structure.AdjacencySpectrum"
+    primary_reference: "McClelland, B.J., Properties of the latent roots of a matrix: the estimation of pi-electron energies, Journal of Chemical Physics 54 (1971), 640-643."
+    key_theorems:
+      - "Total pi-electron energy of an alternant hydrocarbon is bounded above by twice the square root of the product of the edge count and the vertex count"
+      - "Equality in the McClelland bound holds exactly for acyclic structures in the stated model class"
+      - "The bound is monotone in the number of edges for a fixed number of vertices"
+    scope_notes: "Huckel models of alternant hydrocarbons at half filling. Non-claims: no refined bounds involving degree sequences and no claims for nonalternant systems."
+
+  - id: CAT-STR-014
+    title: "Randic connectivity index and its bounds"
+    target_path: "ChemPaperLib/Structure/ConnectivityIndex.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.Structure.DegreeSequences"
+    primary_reference: "Randic, M., Characterization of molecular branching, Journal of the American Chemical Society 97 (1975), 6609-6615."
+    key_theorems:
+      - "The Randic index of a molecular graph is the sum over edges of inverse square roots of the product of endpoint degrees"
+      - "For a tree on n vertices the Randic index is bounded by half of n minus one with equality only for paths in the stated range"
+      - "The Randic index is invariant under graph isomorphism and additive over connected components"
+    scope_notes: "Finite simple molecular graphs with degrees between one and four. Non-claims: no correlation with experimental boiling points and no uniqueness of the inverse problem."
+
+  - id: CAT-STR-015
+    title: "Wiener index of trees and extremal values"
+    target_path: "ChemPaperLib/Structure/WienerIndex.lean"
+    difficulty: Starter
+    prerequisites:
+      - "ChemPaperLib.Structure.MolecularGraph"
+    primary_reference: "Wiener, H., Structural determination of paraffin boiling points, Journal of the American Chemical Society 69 (1947), 17-20."
+    key_theorems:
+      - "The Wiener index is the sum over unordered vertex pairs of graph distance and equals the sum over edges of the product of component sizes obtained by deleting the edge, for trees"
+      - "Among trees on n vertices the path maximizes the Wiener index and the star minimizes it"
+      - "The Wiener index is additive over connected components"
+    scope_notes: "Finite connected simple graphs, with the edge cut formula stated for trees. Non-claims: no prediction of physical properties and no bounds for graphs with cycles."
+
+  - id: CAT-STR-016
+    title: "Hosoya index and matching counts of paths"
+    target_path: "ChemPaperLib/Structure/HosoyaIndex.lean"
+    difficulty: Starter
+    prerequisites:
+      - "ChemPaperLib.Structure.MatchingPolynomial"
+    primary_reference: "Hosoya, H., Topological index: a newly proposed quantity characterizing the topological nature of structural isomers of saturated hydrocarbons, Bulletin of the Chemical Society of Japan 44 (1971), 2332-2339."
+    key_theorems:
+      - "The Hosoya index is the total number of matchings of a graph including the empty matching"
+      - "For a path on n vertices the Hosoya index equals the Fibonacci number with index n plus one"
+      - "The Hosoya index multiplies over connected components and is at most the corresponding quantity for the path among trees of the same order"
+    scope_notes: "Finite simple graphs and trees. Non-claims: no boiling point correlations and no enumeration algorithm complexity claims."
+
+  - id: CAT-STR-017
+    title: "Canonical labelling and the Morgan algorithm"
+    target_path: "ChemPaperLib/Structure/CanonicalLabelling.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.Structure.DegreeSequences"
+    primary_reference: "Morgan, H.L., The generation of a unique machine description for chemical structures, Journal of Chemical Documentation 5 (1965), 107-113."
+    key_theorems:
+      - "Iterated extended connectivity refinement assigns to each vertex a label that is invariant under graph isomorphism"
+      - "The refinement reaches a fixed point in at most a number of rounds bounded by the vertex count"
+      - "Vertices in the same orbit of the automorphism group always receive identical refinement labels, while the converse can fail on regular graphs"
+    scope_notes: "Finite molecular graphs with iterated neighbour label aggregation. Non-claims: no claim that refinement decides graph isomorphism and no canonical form uniqueness in the presence of ties."
+
+  - id: CAT-STR-018
+    title: "Colour refinement and one-dimensional Weisfeiler-Leman stability"
+    target_path: "ChemPaperLib/Structure/ColourRefinement.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.Structure.CanonicalLabelling"
+    primary_reference: "Weisfeiler, B. and Leman, A., A reduction of a graph to a canonical form and an algebra arising during this reduction, Nauchno-Tekhnicheskaya Informatsiya 2 (1968), 12-16."
+    key_theorems:
+      - "Colour refinement stabilizes after finitely many rounds and the stable colouring is isomorphism invariant"
+      - "Colour refinement distinguishes all nonisomorphic trees, so the stable colour class histogram is a complete invariant for trees"
+      - "Two graphs with the same stable colouring class multiplicities can still be nonisomorphic once cycles are present"
+    scope_notes: "Finite simple graphs with the one-dimensional refinement procedure. Non-claims: no higher-dimensional Weisfeiler-Leman results and no polynomial-time isomorphism algorithm beyond trees."
+
+  - id: CAT-STR-019
+    title: "Linear-time tree isomorphism and canonical forms"
+    target_path: "ChemPaperLib/Structure/TreeIsomorphism.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.Structure.ColourRefinement"
+    primary_reference: "Aho, A.V., Hopcroft, J.E. and Ullman, J.D., The Design and Analysis of Computer Algorithms (1974), Ch. 4."
+    key_theorems:
+      - "Rooted trees are isomorphic if and only if their recursively sorted children canonical strings coincide"
+      - "Unrooted trees are isomorphic if and only if their centroid-rooted canonical forms coincide after choosing minimizers over at most two centroids"
+      - "The canonical string construction runs in time linear in the number of vertices for bounded vertex labels"
+    scope_notes: "Finite labelled trees with bounded label alphabets. Non-claims: no extension to general graphs and no claims about parallel complexity."
+
+  - id: CAT-STR-020
+    title: "Automorphism groups, orbit-stabilizer and molecular orbits"
+    target_path: "ChemPaperLib/Structure/AutomorphismActions.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Structure.MolecularGraph"
+      - "ChemPaperLib.Structure.Stereochemistry"
+    primary_reference: "Cotton, F.A., Chemical Applications of Group Theory (3rd ed., 1990), Ch. 2."
+    key_theorems:
+      - "The automorphism group of a finite graph acts on vertices and on edges, and orbit sizes divide the group order"
+      - "Equivalent nuclei under the molecular automorphism group have equal refined topological labels and equal orbit-stabilizer ratio"
+      - "The number of vertex orbits equals the number of orbits of the stabilizer chain computed by successive orbit-stabilizer quotients"
+    scope_notes: "Finite graphs and their automorphism groups, with the chemical reading restricted to hydrogen-suppressed skeletons. Non-claims: no claims that topological automorphisms coincide with geometrical symmetry operations."
+
+  - id: CAT-STR-021
+    title: "Point-group operations as orthogonal transformations"
+    target_path: "ChemPaperLib/Structure/PointGroupOperations.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Structure.AutomorphismActions"
+    primary_reference: "Cotton, F.A., Chemical Applications of Group Theory (3rd ed., 1990), Ch. 3."
+    key_theorems:
+      - "Every proper or improper rotation of a point group is an orthogonal linear map with determinant plus one for proper and minus one for improper operations"
+      - "Products of symmetry operations close under composition, contain the identity, and each element has an inverse in the same point group"
+      - "The trace of a rotation matrix in three dimensions equals one plus twice the cosine of the rotation angle, which yields the character of the operation"
+    scope_notes: "Finite point groups acting on three-dimensional Euclidean space with a fixed origin. Non-claims: no classification of all crystallographic space groups and no treatment of translations."
+
+  - id: CAT-STR-022
+    title: "Character tables and projection operators"
+    target_path: "ChemPaperLib/Structure/CharacterTables.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.Structure.PointGroupOperations"
+    primary_reference: "Cotton, F.A., Chemical Applications of Group Theory (3rd ed., 1990), Ch. 4."
+    key_theorems:
+      - "Characters of irreducible representations are orthonormal with respect to the group averaging inner product"
+      - "The number of irreducible representations equals the number of conjugacy classes, and their squared dimensions sum to the group order"
+      - "The projection operator built from a character isolates the component of a representation in the corresponding isotypic subspace"
+    scope_notes: "Finite groups over the complex numbers with unitary representations. Non-claims: no infinite-group representation theory and no explicit tabulation of all point groups."
+
+  - id: CAT-STR-023
+    title: "Chirality criterion and improper rotation absence"
+    target_path: "ChemPaperLib/Structure/ChiralityCriterion.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "ChemPaperLib.Structure.PointGroupOperations"
+      - "ChemPaperLib.Structure.Stereochemistry"
+    primary_reference: "IUPAC, Basic terminology of stereochemistry, Pure and Applied Chemistry 68 (1996), 2193-2222."
+    key_theorems:
+      - "A molecular configuration is achiral if and only if its symmetry group contains an improper rotation, and chiral otherwise"
+      - "A tetrahedral centre with four distinct substituents has only proper rotations in its symmetry group and is therefore chiral"
+      - "Composition of two improper operations is a proper operation, so the chiral operations form the index-two subgroup of proper rotations"
+    scope_notes: "Idealized rigid molecular models with point-group symmetry at a fixed geometry. Non-claims: no conformational or dynamic chirality and no resolution of the CIP priority rules beyond parity."
+
+  - id: CAT-STR-024
+    title: "Enumeration of tetrahedral and octahedral stereoisomers"
+    target_path: "ChemPaperLib/Structure/StereoisomerCounting.lean"
+    difficulty: Hard
+    prerequisites:
+      - "ChemPaperLib.Structure.PolyaEnumeration"
+      - "ChemPaperLib.Structure.ChiralityCriterion"
+    primary_reference: "Harary, F. and Palmer, E.M., Graphical Enumeration (1973), Ch. 4."
+    key_theorems:
+      - "The number of substitution patterns on the vertices of a tetrahedron with a given multiset of substituents is the coefficient extracted from the cycle index of the rotation group acting on four sites"
+      - "For an octahedral complex with two distinguishable monodentate ligands the rotation group yields distinct patterns indexed by the cycle index of the octahedral rotation group"
+      - "Counting with the full symmetry group including reflections gives achiral patterns, and counting with rotations alone gives the total including enantiomeric pairs"
+    scope_notes: "Idealized tetrahedral and octahedral coordination geometries with indistinguishable ligands of specified multiplicities. Non-claims: no counting for fluxional or distorted geometries and no assignment of absolute configuration labels."
+
+  - id: CAT-STR-025
+    title: "Coordination number, degree bounds and molecular formula constraints"
+    target_path: "ChemPaperLib/Structure/ValenceConstraints.lean"
+    difficulty: Starter
+    prerequisites:
+      - "ChemPaperLib.Structure.DegreeSequences"
+      - "ChemPaperLib.Structure.MolecularGraph"
+    primary_reference: "Trinajstic, N., Chemical Graph Theory (2nd ed., 1992), Ch. 2."
+    key_theorems:
+      - "A hydrogen-suppressed molecular graph has maximum degree at most four, and the sum of degrees equals twice the number of bonds"
+      - "For a connected acyclic skeleton the number of hydrogens equals two plus the sum over carbon vertices of four minus the carbon degree"
+      - "The number of rings in a connected skeleton equals the cycle rank, which fixes the hydrogen count through the degree sum identity"
+    scope_notes: "Hydrogen-suppressed valence structures with the octet constraint and degree bound four. Non-claims: no electronic structure validity, no radical or charge bookkeeping beyond explicit extensions."

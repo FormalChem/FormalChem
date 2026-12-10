@@ -1,0 +1,258 @@
+domain: Composition
+layer: 1
+layer_name: "Mathematical & Systems Foundations"
+entries:
+  - id: CAT-COMP-001
+    title: "Petri net semantics for reaction networks: markings and firing"
+    target_path: "ChemPaperLib/Composition/PetriNet.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Kinetics.Network"
+    primary_reference: "Murata, T., Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580."
+    key_theorems:
+      - "A reaction network together with a place set is a Petri net whose firing rule is enabled exactly when the marking dominates the reaction input vector"
+      - "Firing a reaction replaces the marking by adding the signed stoichiometric column, so the reachability set is contained in the affine stoichiometric coset"
+      - "Petri net reachability satisfies additive monotonicity: if marking m reaches marking n via firing sequence sigma, then m + d reaches n + d via the same sequence sigma for every nonnegative marking d"
+    scope_notes: "Finite place and transition sets with nonnegative integer markings. Non-claims: no decidability results for reachability and no timing or stochastic semantics."
+
+  - id: CAT-COMP-002
+    title: "State equation and T-invariants of a Petri net"
+    target_path: "ChemPaperLib/Composition/TInvariants.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.PetriNet"
+    primary_reference: "Murata, T., Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580."
+    key_theorems:
+      - "Every firing count vector of a reachable firing sequence satisfies the state equation relating initial marking, incidence matrix and final marking"
+      - "The integer kernel of the incidence matrix consists exactly of the T-invariants, and each nonnegative T-invariant admits a starting marking that supports a cyclic firing sequence"
+      - "A network has a positive T-invariant if and only if the incidence matrix has a positive kernel vector"
+    scope_notes: "Finite Petri nets with integer incidence matrices. Non-claims: no converse of the state equation for reachability and no liveness characterization."
+
+  - id: CAT-COMP-003
+    title: "Place invariants and conserved species pools"
+    target_path: "ChemPaperLib/Composition/PlaceInvariants.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.PetriNet"
+    primary_reference: "Murata, T., Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580."
+    key_theorems:
+      - "A nonnegative left kernel vector of the incidence matrix defines a linear functional that is constant on all reachable markings"
+      - "The space of conserved linear functionals of a reaction network coincides with the left kernel of the stoichiometric matrix"
+      - "A network is conservative if and only if its incidence matrix admits a strictly positive left kernel vector"
+    scope_notes: "Finite reaction networks over rationals with integer stoichiometry. Non-claims: no nonlinear conservation laws and no statements about approximate conservation."
+
+  - id: CAT-COMP-004
+    title: "Stoichiometry as a monoid homomorphism on free commutative monoids"
+    target_path: "ChemPaperLib/Composition/StoichiometricMonoid.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Foundations.Stoichiometry"
+    primary_reference: "Baez, J.C. and Pollard, B.S., A compositional framework for reaction networks, Reviews in Mathematical Physics 29 (2017), 1750028."
+    key_theorems:
+      - "The species-set complex vector space is the free commutative monoid algebra on the species set, and reactions act as monoid algebra elements with integer coefficients"
+      - "Reaction composition is associative and the empty reaction is a two-sided identity in the monoid algebra"
+      - "The stoichiometric map sending species to element counts is a monoid homomorphism whose kernel consists of balanced reaction vectors"
+    scope_notes: "Finite species and reaction sets over the field of rationals. Non-claims: no topological or measure-theoretic structure on the monoid algebra and no uniqueness of element decompositions."
+
+  - id: CAT-COMP-005
+    title: "Open reaction networks as cospans of finite sets"
+    target_path: "ChemPaperLib/Composition/OpenNetworks.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.StoichiometricMonoid"
+    primary_reference: "Baez, J.C. and Master, J., Open Petri nets, Mathematical Structures in Computer Science 30 (2020), 314-341."
+    key_theorems:
+      - "An open reaction network is a Petri net equipped with two functions from a boundary set to its places, and gluing along a common boundary is pushout composition of cospans"
+      - "Composition of open networks is associative up to canonical isomorphism of the resulting pushout"
+      - "The symmetric monoidal structure is given by disjoint union of open networks on the coproduct of boundaries"
+    scope_notes: "Open networks over finite sets with injective boundary maps. Non-claims: no treatment of noninjective boundary maps beyond the stated restriction and no rate-law semantics at this layer."
+
+  - id: CAT-COMP-006
+    title: "Symmetric monoidal category of open reaction networks"
+    target_path: "ChemPaperLib/Composition/SymmetricMonoidalNetworks.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.OpenNetworks"
+    primary_reference: "Baez, J.C. and Pollard, B.S., A compositional framework for reaction networks, Reviews in Mathematical Physics 29 (2017), 1750028."
+    key_theorems:
+      - "Open reaction networks with boundary-preserving maps form a symmetric monoidal category whose objects are finite sets and whose morphisms are isomorphism classes of cospans with network decoration"
+      - "The coherence isomorphisms of the monoidal structure satisfy the pentagon and triangle equations"
+      - "The category of open networks is a hypergraph category with Frobenius structure inherited from cospan composition"
+    scope_notes: "Categorical semantics for finite open networks, formulated at the level of isomorphism classes. Non-claims: no bicategorical coherence and no semantics for infinite networks."
+
+  - id: CAT-COMP-007
+    title: "Black-boxing functor and compositional rate laws"
+    target_path: "ChemPaperLib/Composition/BlackBoxing.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.SymmetricMonoidalNetworks"
+      - "ChemPaperLib.Kinetics.MassAction"
+    primary_reference: "Baez, J.C. and Pollard, B.S., A compositional framework for reaction networks, Reviews in Mathematical Physics 29 (2017), 1750028."
+    key_theorems:
+      - "Mass-action kinetics defines a gray-boxing symmetric monoidal functor mapping open reaction networks to open dynamical systems, preserving network composition"
+      - "Steady-state black-boxing is a symmetric monoidal functor mapping open dynamical systems (and hence open reaction networks by composition) to relations between boundary concentrations and net boundary fluxes"
+      - "The steady-state boundary relation of a composite conservative network equals the relational composition of its component boundary relations"
+    scope_notes: "Compositional semantics for networks with mass-action kinetics following Baez-Pollard (2017), distinguishing the gray-boxing functor to open dynamical systems from the black-boxing functor to steady-state boundary relations. Non-claims: no differential-algebraic semantics for arbitrary non-mass-action kinetics."
+
+  - id: CAT-COMP-008
+    title: "Decorated cospans as a syntax for open systems"
+    target_path: "ChemPaperLib/Composition/DecoratedCospans.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.OpenNetworks"
+    primary_reference: "Fong, B., Decorated cospans, Theory and Applications of Categories 30 (2015), 1096-1120."
+    key_theorems:
+      - "Decorating a cospan by a lax monoidal functor into a category of decorations yields a lax monoidal functor out of cospans, given a chosen pushforward of decorations"
+      - "Network decoration by underlying graphs is an instance of the decorated cospan construction"
+      - "Decorated cospan composition is associative and unital whenever the decoration pushforward satisfies the coherence conditions"
+    scope_notes: "Finite cospans of sets decorated by a lax monoidal functor. Non-claims: no treatment of arbitrary double categories and no enriched decoration."
+
+  - id: CAT-COMP-009
+    title: "Hypergraph categories and Frobenius interconnection"
+    target_path: "ChemPaperLib/Composition/HypergraphCategory.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.SymmetricMonoidalNetworks"
+    primary_reference: "Fong, B. and Spivak, D.I., An Invitation to Applied Category Theory: Seven Sketches in Compositionality (2019), Ch. 6."
+    key_theorems:
+      - "A hypergraph category is a symmetric monoidal category in which every object carries a special commutative Frobenius monoid"
+      - "Cospans of finite sets form a hypergraph category whose Frobenius structure encodes gluing and sharing of ports"
+      - "Morphisms of hypergraph categories correspond to wiring diagrams modulo the Frobenius equations"
+    scope_notes: "Strict symmetric monoidal structure with finite objects. Non-claims: no weak or bicategorical version and no claims about graphical languages beyond the stated equations."
+
+  - id: CAT-COMP-010
+    title: "Wiring diagrams and operadic interconnection"
+    target_path: "ChemPaperLib/Composition/WiringDiagrams.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Spivak, D.I., Category Theory for the Sciences (2014), Ch. 4."
+    key_theorems:
+      - "Wiring diagrams form an operad whose composition substitutes one diagram into a labeled slot of another"
+      - "Operadic composition is associative and unital, and its algebras assign a system to each box and a composite system to each diagram"
+      - "Every labeled wiring diagram determines a functor from its shape category to the algebra's category of systems"
+    scope_notes: "Symmetric operads over sets of boxes with labeled ports. Non-claims: no claims about infinite diagrams and no continuous-time semantics."
+
+  - id: CAT-COMP-011
+    title: "Signal flow graphs and the categories-in-control framework"
+    target_path: "ChemPaperLib/Composition/SignalFlowGraphs.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.WiringDiagrams"
+    primary_reference: "Baez, J.C. and Erbele, J., Categories in control, Theory and Applications of Categories 30 (2015), 836-881."
+    key_theorems:
+      - "Signal flow graphs over a fixed field form a prop whose morphisms are linear relations between input and output signals"
+      - "Interconnection of signal flow graphs is composition of linear relations, and the feedback operation is partial trace"
+      - "Every signal flow graph realizes a linear passive relation whose transfer function is obtained by Gaussian elimination along the diagram"
+    scope_notes: "Finite linear time-invariant networks over a field with specified port ordering. Non-claims: no nonlinear control and no stability theory for the resulting feedback loops."
+
+  - id: CAT-COMP-012
+    title: "Graphical linear algebra and interacting Hopf algebras"
+    target_path: "ChemPaperLib/Composition/GraphicalLinearAlgebra.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.SignalFlowGraphs"
+    primary_reference: "Bonchi, F., Sobocinski, P. and Zanasi, F., Interacting Hopf algebras, Journal of Pure and Applied Algebra 221 (2017), 144-184."
+    key_theorems:
+      - "The prop of linear relations is presented by two Hopf algebras interacting through the antipode, with sound and complete rewrite rules"
+      - "Two diagrams denote the same linear relation if and only if they are equal under the stated equational theory"
+      - "The kernel and cokernel of a diagram's relation can be read off from the diagram's atomic generators"
+    scope_notes: "Linear relations over a field with finite interfaces. Non-claims: no rational or integer coefficients beyond the field case and no algorithmic complexity claim."
+
+  - id: CAT-COMP-013
+    title: "Passive linear networks, Dirichlet forms and black-boxing"
+    target_path: "ChemPaperLib/Composition/PassiveNetworks.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.GraphicalLinearAlgebra"
+    primary_reference: "Baez, J.C. and Fong, B., A compositional framework for passive linear networks, Theory and Applications of Categories 33 (2018), 1158-1222."
+    key_theorems:
+      - "A passive linear network composed of resistors and inductors realizes a Dirichlet form on its boundary ports"
+      - "Black-boxing is a symmetric monoidal functor from passive networks to Lagrangian relations, and it preserves circuit composition"
+      - "Energy dissipation of a composite passive network is the sum of the dissipation rates of its parts modulo the shared ports"
+    scope_notes: "Finite passive networks with positive semidefinite element impedances. Non-claims: no active elements and no frequency-domain stability theory."
+
+  - id: CAT-COMP-014
+    title: "Stochastic Petri nets and mass-action Markov generators"
+    target_path: "ChemPaperLib/Composition/StochasticPetri.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.TInvariants"
+      - "ChemPaperLib.Kinetics.MassAction"
+    primary_reference: "Anderson, D.F. and Kurtz, T.G., Stochastic Analysis of Biochemical Systems (2015), Ch. 1."
+    key_theorems:
+      - "A mass-action reaction network with rate constants defines a continuous-time Markov chain on the nonnegative integer lattice whose generator transitions are the reaction firing rates"
+      - "The generator is conservative on the reachability class of the initial marking and vanishes off the stoichiometric compatibility class"
+      - "The mean of the pure jump process satisfies the mass-action moment equation obtained by applying the generator to coordinate functions"
+    scope_notes: "Finite reaction networks with constant positive rate constants and finite initial populations. Non-claims: no diffusion approximation or large-volume limit and no stationarity results."
+
+  - id: CAT-COMP-015
+    title: "Lumpability and exact aggregation of Markov chains"
+    target_path: "ChemPaperLib/Composition/Lumpability.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.DetailedBalance"
+    primary_reference: "Kemeny, J.G. and Snell, J.L., Finite Markov Chains (1960), Ch. 6."
+    key_theorems:
+      - "A partition of the state space is lumpable exactly when the aggregated transition probabilities are independent of the representative chosen inside each block"
+      - "Strong lumpability implies that the aggregated chain's stationary distribution is the pushforward of the original stationary distribution"
+      - "A partition is lumpable if and only if the block-indicator matrix intertwines the transition matrix with the aggregated one"
+    scope_notes: "Finite-state discrete-time or continuous-time Markov chains with a given partition. Non-claims: no approximate lumpability bounds and no optimal partition algorithms."
+
+  - id: CAT-COMP-016
+    title: "Rule-based reaction schemes as sites and rule algebras"
+    target_path: "ChemPaperLib/Composition/RuleSchemes.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.StochasticPetri"
+    primary_reference: "Danos, V. and Laneve, C., Formal molecular biology, Theoretical Computer Science 325 (2004), 69-110."
+    key_theorems:
+      - "A rule scheme consists of a site of molecular species with embeddings together with a set of rewrite rules, and its rule algebra generates the reachable species set as a least fixed point"
+      - "Rule application commutes with the embedding relation, so the rule algebra is closed under composition of rules"
+      - "The number of distinct reaction instances generated by a rule on a species equals the number of distinct embeddings of the rule's left-hand side"
+    scope_notes: "Finite site graphs with injective embeddings and finite rule sets. Non-claims: no complexity results for rule compilation and no quantitative rate semantics beyond distinct instance counting."
+
+  - id: CAT-COMP-017
+    title: "Network morphisms and functoriality of steady-state sets"
+    target_path: "ChemPaperLib/Composition/NetworkMorphisms.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.PlaceInvariants"
+      - "ChemPaperLib.Kinetics.Network"
+    primary_reference: "Feinberg, M., Lectures on Chemical Reaction Networks (1979), Lecture 5."
+    key_theorems:
+      - "A reaction network morphism mapping species to species and reactions to reactions commutes with the stoichiometric and kinetic maps"
+      - "The steady-state set of a network is mapped into the steady-state set of its image network under an induced morphism of concentration spaces"
+      - "Network morphisms preserve deficiency and the complex-balanced property under surjective images"
+    scope_notes: "Finite reaction networks with stoichiometric-compatible morphisms and mass-action kinetics. Non-claims: no classification of all network morphisms and no inverse-limit constructions."
+
+  - id: CAT-COMP-018
+    title: "Compositional semantics of Markov processes and detailed balance"
+    target_path: "ChemPaperLib/Composition/MarkovComposition.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Composition.HypergraphCategory"
+      - "ChemPaperLib.Dynamics.DetailedBalance"
+    primary_reference: "Baez, J.C., Fong, B. and Pollard, B.S., A compositional framework for Markov processes, Journal of Mathematical Physics 57 (2016), 033301."
+    key_theorems:
+      - "Open Markov processes form a symmetric monoidal category whose composition glues boundary states and identifies their rates"
+      - "Equilibrium states of open Markov processes compose: the equilibrium of a composite is the restriction of the equilibrium of the assembled closed process"
+      - "The black-boxing functor from open Markov processes to linear relations preserves detailed balance"
+    scope_notes: "Finite-state continuous-time Markov processes with a distinguished boundary. Non-claims: no transients and no convergence rates."

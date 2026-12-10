@@ -1,0 +1,293 @@
+domain: Dynamics
+layer: 1
+layer_name: "Mathematical & Systems Foundations"
+entries:
+  - id: CAT-DYN-001
+    title: "Linear systems, matrix exponential and stability trichotomy"
+    target_path: "ChemPaperLib/Dynamics/LinearSystems.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.Flow"
+    primary_reference: "Perko, L., Differential Equations and Dynamical Systems (3rd ed., 2001), Ch. 1."
+    key_theorems:
+      - "The solution of a constant-coefficient linear system is given by the exponential of the coefficient matrix times the initial vector"
+      - "The origin is asymptotically stable exactly when every eigenvalue of the coefficient matrix has strictly negative real part, and unstable exactly when some eigenvalue has strictly positive real part"
+      - "The exponential of a real matrix is invertible with inverse given by the exponential of the negated matrix"
+    scope_notes: "Finite-dimensional autonomous linear systems over the reals. Non-claims: no nonlinear stability and no treatment of nonautonomous or time-delayed systems."
+
+  - id: CAT-DYN-002
+    title: "Integral Gronwall and Bihari-LaSalle comparison bounds for chemical ODEs"
+    target_path: "ChemPaperLib/Dynamics/Gronwall.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Gronwall, T.H., Note on the derivatives with respect to a parameter of the solutions of a system of differential equations, Annals of Mathematics 20 (1919), 292-296."
+    key_theorems:
+      - "A nonnegative continuous function bounded by an affine functional of its own Riemann integral is bounded above by the corresponding exponential expression"
+      - "A continuous scalar solution satisfying the differential inequality u'(t) <= g(t, u(t)) with u(0) <= v(0) is bounded above pointwise by the maximal comparison solution v'(t) = g(t, v(t))"
+      - "Nonlinear Bihari-LaSalle integral inequalities yield explicit finite-time upper bounds for superlinear polynomial chemical rate laws"
+    scope_notes: "Continuous real-valued functions on a compact time interval; builds on Mathlib.Analysis.ODE.Gronwall (which already proves exponential separation for Lipschitz ODE solutions). Non-claims: no discrete stochastic analogues and no global blow-up classification beyond the stated comparison bound."
+
+  - id: CAT-DYN-003
+    title: "Logistic growth: exact solution, equilibria and stability"
+    target_path: "ChemPaperLib/Dynamics/LogisticGrowth.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Strogatz, S.H., Nonlinear Dynamics and Chaos (2nd ed., 2015), Ch. 2."
+    key_theorems:
+      - "The logistic initial value problem with positive rate and positive carrying capacity has the closed-form logistic solution for all nonnegative times"
+      - "The carrying-capacity equilibrium is attracting and the zero equilibrium is repelling on the positive half-line"
+      - "Every solution with positive initial data is monotone increasing and converges to the carrying capacity"
+    scope_notes: "Scalar autonomous logistic equation with constant positive parameters. Non-claims: no delay or stochastic variants and no spatial diffusion."
+
+  - id: CAT-DYN-004
+    title: "Classification of equilibria in scalar autonomous flows"
+    target_path: "ChemPaperLib/Dynamics/ScalarFlows.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.Flow"
+    primary_reference: "Hirsch, M.W., Smale, S. and Devaney, R.L., Differential Equations, Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 1."
+    key_theorems:
+      - "In a scalar autonomous equation with continuous right-hand side and nonzero derivative at an equilibrium, the equilibrium is asymptotically stable if the derivative is negative and unstable if positive"
+      - "Orbits of a scalar autonomous flow are monotone and cannot cross, so distinct trajectories preserve their order in time"
+      - "No nonconstant periodic orbit exists for a scalar autonomous equation with a continuously differentiable right-hand side whose zeros are isolated"
+    scope_notes: "Scalar autonomous equations with continuously differentiable right-hand side on an interval. Non-claims: no higher-dimensional flow classification and no statements about noise-induced transitions."
+
+  - id: CAT-DYN-005
+    title: "First integrals and conservative planar systems"
+    target_path: "ChemPaperLib/Dynamics/FirstIntegrals.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Hirsch, M.W., Smale, S. and Devaney, R.L., Differential Equations, Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 4."
+    key_theorems:
+      - "A continuously differentiable first integral is constant along every trajectory"
+      - "The harmonic oscillator conserves the sum of kinetic and potential energy and its orbits are level sets of that energy on the energy surface"
+      - "A strict Lyapunov function with a negative definite orbital derivative precludes nonconstant periodic orbits inside the region where it is defined"
+    scope_notes: "Planar systems with continuously differentiable right-hand side admitting a global first integral. Non-claims: no converse of the conservative-system statement and no ergodic consequences."
+
+  - id: CAT-DYN-006
+    title: "Lotka-Volterra planar system: first integral and center"
+    target_path: "ChemPaperLib/Dynamics/LotkaVolterra.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.FirstIntegrals"
+    primary_reference: "Hirsch, M.W., Smale, S. and Devaney, R.L., Differential Equations, Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 4."
+    key_theorems:
+      - "The classical two-species Lotka-Volterra system possesses the conserved function combining logarithmic and linear terms on the positive quadrant"
+      - "The positive interior equilibrium is a center whose level curves bound a foliation of a neighbourhood by periodic orbits"
+      - "The time average of each species along a periodic orbit equals the corresponding interior equilibrium coordinate"
+    scope_notes: "Two-species conservative Lotka-Volterra dynamics on the open positive quadrant. Non-claims: no generalization to three or more species where the first integral generally fails and no asymptotic stability of the interior equilibrium."
+
+  - id: CAT-DYN-007
+    title: "Lyapunov functions and the LaSalle invariance principle"
+    target_path: "ChemPaperLib/Dynamics/LaSalle.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.LinearSystems"
+    primary_reference: "LaSalle, J.P., Some extensions of Liapunov's second method, IRE Transactions on Circuit Theory 7 (1960), 520-527."
+    key_theorems:
+      - "A positive definite Lyapunov function with negative semidefinite orbital derivative confines trajectories to sublevel sets and every bounded trajectory approaches the largest invariant subset of the zero-derivative set"
+      - "Asymptotic stability follows from a positive definite Lyapunov function with negative definite orbital derivative"
+      - "Every equilibrium of an asymptotically stable linearization satisfies the LaSalle confinement condition with the quadratic Lyapunov function of the linearized system"
+    scope_notes: "Autonomous ordinary differential equations with continuously differentiable vector fields and compact sublevel sets. Non-claims: no construction algorithm for Lyapunov functions and no converse theorem outside the stated linear case."
+
+  - id: CAT-DYN-008
+    title: "Nagumo tangent condition and positive invariance of regions"
+    target_path: "ChemPaperLib/Dynamics/NagumoTangency.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Nagumo, M., Uber die Lage der Integralkurven gewohnlicher Differentialgleichungen, Proceedings of the Physico-Mathematical Society of Japan 24 (1942), 551-559."
+    key_theorems:
+      - "A closed set is positively invariant for a locally Lipschitz vector field if and only if the vector field points into the set at every boundary point"
+      - "A convex closed region defined by differentiable inequalities is positively invariant exactly when each constraint functional has nonpositive orbital derivative on its active boundary"
+      - "A convex set invariant under a linear vector field is characterized by the nonpositivity of the support function at the outermost active boundary points"
+    scope_notes: "Closed subsets of finite-dimensional Euclidean space and locally Lipschitz autonomous vector fields. Non-claims: no invariance criteria for nonconvex sets and no probabilistic invariance statements."
+
+  - id: CAT-DYN-009
+    title: "Bendixson-Dulac negative criterion for planar flows"
+    target_path: "ChemPaperLib/Dynamics/BendixsonDulac.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.FirstIntegrals"
+    primary_reference: "Bendixson, I., Sur les courbes definies par des equations differentielles, Acta Mathematica 24 (1901), 1-88."
+    key_theorems:
+      - "If the divergence of a planar vector field has a constant strict sign with a multiplier on a simply connected region then no nonconstant periodic orbit lies in that region"
+      - "The Dulac multiplier version follows by applying the divergence criterion to the rescaled vector field"
+      - "In a simply connected planar region without nonconstant periodic orbits, every compact limit set is an equilibrium"
+    scope_notes: "Planar systems with continuously differentiable right-hand side on a simply connected region. Non-claims: no converse statement and no criterion for the existence of limit cycles."
+
+  - id: CAT-DYN-010
+    title: "Kamke comparison theorem for cooperative systems"
+    target_path: "ChemPaperLib/Dynamics/KamkeComparison.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.Gronwall"
+    primary_reference: "Smith, H.L., Monotone Dynamical Systems: An Introduction to the Theory of Competitive and Cooperative Systems (1995), Ch. 1."
+    key_theorems:
+      - "If the off-diagonal Jacobian entries of a system are nonnegative then the solution map preserves the coordinatewise partial order"
+      - "For a cooperative system, coordinatewise ordered initial data yield coordinatewise ordered trajectories for all forward times"
+      - "The comparability of two trajectories implies a monotone comparison of their omega-limit sets under a strict-cooperativity hypothesis"
+    scope_notes: "Finite systems with continuously differentiable right-hand side satisfying the cooperative (nonnegative off-diagonal) condition. Non-claims: no competitive-systems sign reversal theory and no infinite-dimensional comparison results."
+
+  - id: CAT-DYN-011
+    title: "Brusselator steady-state stability and Hopf onset"
+    target_path: "ChemPaperLib/Dynamics/Brusselator.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.LinearSystems"
+    primary_reference: "Prigogine, I. and Lefever, R., Symmetry breaking instabilities in dissipative systems II, Journal of Chemical Physics 48 (1968), 1695-1700."
+    key_theorems:
+      - "The unique positive steady state of the Brusselator loses stability exactly when the parameter product threshold is crossed"
+      - "At the threshold the Jacobian has a purely imaginary pair of eigenvalues and its trace changes sign"
+      - "Below the threshold the positive steady state is asymptotically stable for all positive parameter values in the admissible range"
+    scope_notes: "Two-variable Brusselator dynamics with positive parameters and linearized stability criteria. Non-claims: no global existence proof of periodic orbits and no spatial pattern formation."
+
+  - id: CAT-DYN-012
+    title: "Detailed balance and convergence of continuous-time Markov chains"
+    target_path: "ChemPaperLib/Dynamics/DetailedBalance.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Foundations.PerronFrobenius"
+    primary_reference: "Anderson, D.F. and Kurtz, T.G., Stochastic Analysis of Biochemical Systems (2015), Ch. 2."
+    key_theorems:
+      - "An irreducible finite continuous-time Markov chain with a reversible stationary distribution satisfies the detailed balance relation for every pair of states"
+      - "If the chain is reversible and irreducible then the stationary distribution is unique and the transition semigroup converges to it from every initial distribution"
+      - "The detailed balance condition makes the Kolmogorov cycle criterion hold for every closed loop of states"
+    scope_notes: "Finite-state continuous-time Markov chains with bounded transition rates. Non-claims: no convergence rates beyond the stated spectral gap discussion and no nonreversible chains."
+
+  - id: CAT-DYN-013
+    title: "Saddle-node bifurcation normal form"
+    target_path: "ChemPaperLib/Dynamics/SaddleNodeBifurcation.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.ScalarFlows"
+    primary_reference: "Strogatz, S.H., Nonlinear Dynamics and Chaos (2nd ed., 2015), Ch. 3."
+    key_theorems:
+      - "The normal form of a saddle-node bifurcation of a scalar flow has two equilibria for one sign of the parameter and none for the other"
+      - "At the bifurcation value the equilibrium is nonhyperbolic with vanishing derivative and nonvanishing second derivative"
+      - "Coordinate change brings a generic scalar fold to the normal form up to higher-order terms"
+    scope_notes: "Scalar autonomous flows with a one-dimensional parameter and generic nondegeneracy conditions. Non-claims: no higher-codimension bifurcations and no global bifurcation theory."
+
+  - id: CAT-DYN-014
+    title: "Poincare-Bendixson theorem for planar flows"
+    target_path: "ChemPaperLib/Dynamics/PoincareBendixson.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.BendixsonDulac"
+    primary_reference: "Perko, L., Differential Equations and Dynamical Systems (3rd ed., 2001), Ch. 3."
+    key_theorems:
+      - "Every nonempty compact omega-limit set of a planar system that contains no equilibrium is a periodic orbit"
+      - "A trajectory entering a compact positively invariant annulus that excludes equilibria approaches a periodic orbit contained in the annulus"
+      - "A planar system whose omega-limit set contains a nonconstant recurrent point has a periodic orbit as its limit set"
+    scope_notes: "Planar continuously differentiable systems on open subsets of the plane. Non-claims: no three-dimensional analogue, which fails in general, and no quantitative period estimates."
+
+  - id: CAT-DYN-015
+    title: "Hartman-Grobman linearization theorem"
+    target_path: "ChemPaperLib/Dynamics/HartmanGrobman.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.LinearSystems"
+    primary_reference: "Perko, L., Differential Equations and Dynamical Systems (3rd ed., 2001), Ch. 2."
+    key_theorems:
+      - "Near a hyperbolic equilibrium a continuously differentiable flow is topologically conjugate to its linearization"
+      - "The conjugating homeomorphism preserves orbit structure and the sense of time"
+      - "Spectral conditions of the linearization determine the local topological type up to conjugacy"
+    scope_notes: "Local flow near a hyperbolic equilibrium in finite dimensions, with continuous differentiability of the vector field. Non-claims: no differentiability of the conjugacy and no nonhyperbolic case."
+
+  - id: CAT-DYN-016
+    title: "Stable and unstable manifold theorem"
+    target_path: "ChemPaperLib/Dynamics/StableManifold.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.HartmanGrobman"
+    primary_reference: "Perko, L., Differential Equations and Dynamical Systems (3rd ed., 2001), Ch. 2."
+    key_theorems:
+      - "At a hyperbolic equilibrium the local stable set is a continuously differentiable manifold tangent to the stable eigenspace and of the same dimension"
+      - "The local unstable set is a manifold tangent to the unstable eigenspace and trajectories on it converge to the equilibrium backward in time"
+      - "The center-stable and center-unstable sets are invariant manifolds tangent to the corresponding spectral subspaces"
+    scope_notes: "Finite-dimensional flows with sufficiently smooth vector fields at hyperbolic equilibria. Non-claims: no global manifold statements beyond compact invariant neighbourhoods and no differentiability order beyond the stated smoothness."
+
+  - id: CAT-DYN-017
+    title: "Center manifold reduction and its approximation"
+    target_path: "ChemPaperLib/Dynamics/CenterManifold.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.StableManifold"
+    primary_reference: "Wiggins, S., Introduction to Applied Nonlinear Dynamical Systems and Chaos (2nd ed., 2003), Ch. 2."
+    key_theorems:
+      - "At a nonhyperbolic equilibrium a center manifold exists, is invariant, and is tangent to the center eigenspace"
+      - "The reduced flow on a center manifold determines the topological type of the equilibrium up to finite-order approximation"
+      - "Center manifolds are not unique but agree to first order at the equilibrium"
+    scope_notes: "Finite-dimensional flows at equilibria whose linearization has eigenvalues with zero real part alongside a hyperbolic part. Non-claims: no uniqueness of center manifolds and no claims about asymptotically stable directions."
+
+  - id: CAT-DYN-018
+    title: "Hopf bifurcation theorem for a simple imaginary pair"
+    target_path: "ChemPaperLib/Dynamics/HopfBifurcation.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.CenterManifold"
+    primary_reference: "Guckenheimer, J. and Holmes, P., Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields (1983), Ch. 3."
+    key_theorems:
+      - "A one-parameter family with a simple pair of purely imaginary eigenvalues and nonzero crossing speed admits a branch of periodic orbits emanating from the equilibrium"
+      - "The direction of the branch and its stability are determined by the first Lyapunov coefficient"
+      - "The Hopf branch reduces, on a two-dimensional center manifold, to the normal form with cubic correction"
+    scope_notes: "One-parameter families of sufficiently smooth planar-type flows near an equilibrium with a simple imaginary eigenvalue pair. Non-claims: no degenerate Hopf cases and no explicit formulas beyond the first Lyapunov coefficient."
+
+  - id: CAT-DYN-019
+    title: "Tikhonov singular perturbation and boundary layers"
+    target_path: "ChemPaperLib/Dynamics/TikhonovReduction.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.LinearSystems"
+    primary_reference: "Tikhonov, A.N., Systems of differential equations containing small parameters in the derivatives, Matematicheskii Sbornik 31 (1952), 575-586."
+    key_theorems:
+      - "Under a uniform asymptotic stability condition on the fast subsystem, solutions of the singularly perturbed system converge on compact time intervals to solutions of the reduced slow system as the parameter tends to zero"
+      - "The reduced system is obtained by solving the algebraic constraint for the fast variables on a stable branch"
+      - "Trajectory convergence is uniform after an initial boundary layer of width proportional to the perturbation parameter"
+    scope_notes: "Finite-dimensional singularly perturbed systems with isolated stable roots of the fast equation. Non-claims: no nonstandard analysis formulation and no convergence on time scales of order one over the parameter."
+
+  - id: CAT-DYN-020
+    title: "Existence of the global attractor for dissipative semiflows"
+    target_path: "ChemPaperLib/Dynamics/GlobalAttractor.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.LaSalle"
+    primary_reference: "Temam, R., Infinite-Dimensional Dynamical Systems in Mechanics and Physics (2nd ed., 1997), Ch. 1."
+    key_theorems:
+      - "A semiflow with a compact absorbing set and closed bounded orbits possesses a unique global attractor that is compact, invariant and attracting"
+      - "The global attractor equals the omega-limit set of any absorbing set and is the union of all bounded complete trajectories"
+      - "Under a gradient structure the global attractor coincides with the unstable set of the equilibrium set"
+    scope_notes: "Continuous semiflows on a complete metric space with a compact absorbing set. Non-claims: no finite-dimensional reduction of the attractor dimension and no rate of attraction."
+
+  - id: CAT-DYN-021
+    title: "Hirsch generic convergence for irreducible cooperative systems"
+    target_path: "ChemPaperLib/Dynamics/GenericConvergence.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Dynamics.KamkeComparison"
+    primary_reference: "Hirsch, M.W., Systems of differential equations that are competitive or cooperative II: convergence almost everywhere, SIAM Journal on Mathematical Analysis 16 (1985), 423-439."
+    key_theorems:
+      - "For a finite-dimensional irreducible cooperative system on a p-convex open domain whose forward orbits have compact closures, the set of initial states whose trajectories converge to the equilibrium set has full Lebesgue measure (Hirsch 1985, Theorem 4.1)"
+      - "Under the additional hypothesis that the equilibrium set is totally disconnected (e.g., isolated equilibria), the set of quasiconvergent points converging to a single equilibrium contains a dense open subset of the domain"
+      - "No omega-limit set of a strongly monotone flow contains two distinct strongly ordered points, so no nontrivial periodic orbit can contain a pair of strongly ordered states"
+    scope_notes: "Finite-dimensional continuously differentiable irreducible cooperative systems on p-convex open domains with precompact forward orbits (and totally disconnected equilibrium set for the open-dense refinement). Non-claims: no convergence of every single trajectory, no infinite-dimensional Banach-space generalization, and no claim that periodic orbits are ordered."

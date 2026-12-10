@@ -1,0 +1,281 @@
+domain: Electrochemistry
+layer: 4
+layer_name: "Materials, Interfaces & Applied Chemistry"
+entries:
+  - id: CAT-EC-001
+    title: "Nernst equation and cell thermodynamics"
+    target_path: "ChemPaperLib/Electrochemistry/NernstEquation.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.LegendreStability"
+    primary_reference: "Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 2."
+    key_theorems:
+      - "For a cell reaction transferring n electrons with reaction quotient Q, the reversible potential is E = E_0 - (R T/(n F)) ln Q."
+      - "At equilibrium E = 0 forces ln K = n F E_0/(R T), so the standard potential determines the equilibrium constant of the cell reaction."
+      - "The temperature coefficient is dE/dT = Delta S_r/(n F) and the pressure coefficient is dE/dp = -Delta V_r/(n F), matching the Gibbs free energy of reaction."
+    scope_notes: "Reversible cell at equilibrium with unit activity reference for the standard potential and ideal-solution activities. Excludes kinetic overpotentials, junction potentials, and non-ideal activity coefficients; the equation is the thermodynamic limit of zero current."
+  - id: CAT-EC-002
+    title: "Faraday's laws of electrolysis"
+    target_path: "ChemPaperLib/Electrochemistry/FaradayLaws.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Foundations.Stoichiometry"
+      - "ChemPaperLib.Foundations.Units"
+    primary_reference: "Faraday, M., Experimental Researches in Electricity (1834), Taylor, London, Seventh Series."
+    key_theorems:
+      - "The charge passed equals n F times the extent of reaction, Q = n F Delta xi, for a single electron-transfer reaction."
+      - "The mass of electrodeposited species is m = M Q/(n F), strictly increasing and linear in the passed charge."
+      - "The faradaic efficiency eta_F = Q_reaction/Q_total lies in the closed unit interval and equals one for a single electron-transfer pathway with no side reactions."
+    scope_notes: "Stoichiometric electrolysis with a single identified electrode reaction and constant current efficiency. Excludes competing side reactions, capacitive charging, and current distribution non-uniformity; efficiency is defined only as a charge ratio."
+  - id: CAT-EC-003
+    title: "Electrochemical potential and phase equilibria"
+    target_path: "ChemPaperLib/Electrochemistry/ElectrochemicalPotential.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Thermodynamics.GibbsDuhem"
+    primary_reference: "Newman, J. and Thomas-Alyea, K. E., Electrochemical Systems, 3rd ed. (2004), Wiley, Ch. 2."
+    key_theorems:
+      - "At equilibrium the electrochemical potential mu_i + z_i F phi of every mobile species is uniform within a conducting phase."
+      - "Equality of electrochemical potentials across an interface gives the potential difference phi_2 - phi_1 = (mu_1 - mu_2)/(z F) for a single ionic species."
+      - "Adding a common constant to the electrostatic potential of all phases leaves every measurable potential difference and every equilibrium composition unchanged."
+    scope_notes: "Local equilibrium with a well-defined electrostatic potential per phase and ideal or non-ideal chemical potentials treated as given. Excludes space charge in the interfacial region and the structure of the double layer; the gauge-invariance statement concerns measurable differences only."
+  - id: CAT-EC-004
+    title: "Voltage, faradaic and energy efficiency of electrochemical cells"
+    target_path: "ChemPaperLib/Electrochemistry/CellEfficiency.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.NernstEquation"
+    primary_reference: "Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 1."
+    key_theorems:
+      - "Voltage efficiency eta_V = E_cell/E_th and energy efficiency eta_E = eta_V times the faradaic efficiency both lie in the closed unit interval for an electrolytic cell driven above its thermodynamic voltage."
+      - "The dissipated power density equals the current density times the sum of activation, ohmic and concentration overpotentials, all non-negative in the driven direction."
+      - "At fixed current density the energy efficiency is strictly decreasing in the total overpotential and strictly increasing in the thermodynamic cell voltage."
+    scope_notes: "Steady-state cell with a single overall reaction and defined thermodynamic voltage at the operating temperature and pressure. Excludes heat integration, cell ageing and parasitic crossover; efficiencies are ratios of electrical quantities only."
+  - id: CAT-EC-005
+    title: "Tafel asymptotics of electrode kinetics"
+    target_path: "ChemPaperLib/Electrochemistry/TafelKinetics.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.ButlerVolmer"
+    primary_reference: "Bockris, J. O'M. and Reddy, A. K. N., Modern Electrochemistry, Vol. 2 (1970), Plenum Press, Ch. 8."
+    key_theorems:
+      - "For a single-electron transfer with transfer coefficient alpha, the large-overpotential limit of the Butler-Volmer current is i = i_0 exp(alpha F eta/(R T)), so log i is affine in the overpotential."
+      - "The Tafel slope is b = 2.303 R T/(alpha F), strictly decreasing in alpha and strictly increasing in temperature."
+      - "The exchange current density is recovered as the exponential of the intercept of the Tafel line at zero overpotential, and the two branches intersect there."
+    scope_notes: "One-electron, single-step kinetics with a constant transfer coefficient and negligible mass transport. Excludes multistep mechanisms with a change of rate-determining step, porous electrodes and bubble coverage; Tafel behaviour is an asymptotic limit, not an identity."
+  - id: CAT-EC-006
+    title: "Decomposition of cell overpotential"
+    target_path: "ChemPaperLib/Electrochemistry/OverpotentialDecomposition.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.TafelKinetics"
+    primary_reference: "Newman, J. and Thomas-Alyea, K. E., Electrochemical Systems, 3rd ed. (2004), Wiley, Ch. 8."
+    key_theorems:
+      - "The cell voltage decomposes as V = E_eq + eta_act + eta_conc + i R_ohm, with each overpotential non-negative when the cell is driven in its spontaneous direction."
+      - "At fixed current density the minimizer of the total overpotential satisfies d eta_act/di = -d eta_conc/di - R_ohm, so the marginal losses of the three mechanisms balance."
+      - "The ohmic overpotential is linear in current density while the activation overpotential is logarithmic at high current, so activation losses dominate at low current and ohmic losses at high current."
+    scope_notes: "Lumped one-dimensional cell model with separable loss mechanisms and current-independent conductivities. Excludes current distribution in porous electrodes, gas transport in flow fields, and coupled thermal effects."
+  - id: CAT-EC-007
+    title: "Debye-Huckel activity coefficients and ionic strength"
+    target_path: "ChemPaperLib/Electrochemistry/DebyeHuckelActivity.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.AnalyticalChemistry.AcidBase"
+    primary_reference: "Debye, P. and Huckel, E., Zur Theorie der Elektrolyte, Phys. Z. 24 (1923) 185-206."
+    key_theorems:
+      - "The Debye-Huckel limiting law gives ln gamma_pm = -A |z_+ z_-| sqrt(I) (natural-log base; equivalently log10 gamma_pm = -(A / ln 10) |z_+ z_-| sqrt(I)), where gamma_pm = (gamma_+^nu_+ * gamma_-^nu_-)^(1/(nu_+ + nu_-)) is the stoichiometrically weighted mean ionic activity coefficient and I = (1/2) sum c_i z_i^2."
+      - "At fixed ion valences z_i, the ionic strength I = (1/2) sum c_i z_i^2 is a nonnegative linear functional of the ion concentrations c_i and is additive over independent neutral electrolyte components."
+      - "The mean ionic activity coefficient tends to one as I tends to zero and is strictly decreasing in I throughout the limiting-law regime."
+    scope_notes: "Point-charge ions in a dielectric continuum with the linearized Poisson-Boltzmann approximation and a single Debye length. Excludes ion pairing, finite ion size, and concentrated-electrolyte corrections; the strict monotonicity is asserted inside the stated concentration range."
+  - id: CAT-EC-008
+    title: "Nernst-Planck transport and transport numbers"
+    target_path: "ChemPaperLib/Electrochemistry/NernstPlanck.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.ChemicalEngineering.Transport"
+      - "ChemPaperLib.Electrochemistry.ElectrochemicalPotential"
+    primary_reference: "Newman, J. and Thomas-Alyea, K. E., Electrochemical Systems, 3rd ed. (2004), Wiley, Ch. 4."
+    key_theorems:
+      - "The ionic flux is J_i = -D_i grad c_i - (z_i F D_i/(R T)) c_i grad phi, the sum of a diffusion and a migration term."
+      - "In the electroneutrality approximation the current density is determined by the conductivity, with transport numbers t_i = z_i^2 D_i c_i / sum_j z_j^2 D_j c_j summing to one."
+      - "For a binary electrolyte the conductivity equals z^2 F^2 (D_+ + D_-) c/(R T) and the salt diffusion coefficient is the harmonic combination of the ion diffusivities."
+    scope_notes: "Dilute-solution theory with constant diffusivities, isothermal conditions and local electroneutrality outside thin space-charge layers. Excludes concentrated-solution activity corrections, solvation-sheath effects and convection; transport numbers are defined for this model only."
+  - id: CAT-EC-009
+    title: "Diffusion-limited current and the mass-transfer coefficient"
+    target_path: "ChemPaperLib/Electrochemistry/LimitingCurrent.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.NernstPlanck"
+    primary_reference: "Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 1."
+    key_theorems:
+      - "With a stagnant layer of thickness delta and bulk concentration c_b, the limiting current density is i_lim = n F D c_b/delta = n F k_m c_b."
+      - "The surface concentration vanishes exactly at the limiting current, and the current cannot exceed i_lim without an additional charge carrier."
+      - "The limiting current is linear in bulk concentration and strictly decreasing in the diffusion-layer thickness at fixed diffusivity."
+    scope_notes: "Steady one-dimensional diffusion across a stagnant layer with no migration and no homogeneous reaction. Excludes convective enhancement and transient depletion; i_lim is a supremum for the given transport model."
+  - id: CAT-EC-010
+    title: "Rotating disk electrode and the Levich equation"
+    target_path: "ChemPaperLib/Electrochemistry/RotatingDisk.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.LimitingCurrent"
+      - "ChemPaperLib.ChemicalEngineering.Transport"
+    primary_reference: "Levich, V. G., Physicochemical Hydrodynamics (1962), Prentice-Hall, Ch. 2."
+    key_theorems:
+      - "For a rotating disk electrode the diffusion-layer thickness is delta = 1.61 D^(1/3) nu^(1/6) omega^(-1/2), where nu is the kinematic viscosity and omega the angular velocity."
+      - "The Levich limiting current density is i_lim = 0.620 n F D^(2/3) nu^(-1/6) omega^(1/2) c, so a Levich plot of current against the square root of rotation rate is linear."
+      - "The limiting current is strictly increasing in rotation rate with square-root scaling and independent of the electrode radius."
+    scope_notes: "Laminar von Karman flow with uniform accessibility of the disk, dilute solution and a single diffusing species. Excludes edge effects, non-uniform current distribution at high rates, and mixed control; the constant 0.620 follows from the Levich similarity solution."
+  - id: CAT-EC-011
+    title: "Open-circuit voltage and entropy of electrochemical cells"
+    target_path: "ChemPaperLib/Electrochemistry/BatteryThermodynamics.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.NernstEquation"
+    primary_reference: "Bernardi, D., Pawlikowski, E. and Newman, J., A general energy balance for battery systems, J. Electrochem. Soc. 132 (1985) 5-12."
+    key_theorems:
+      - "The temperature coefficient of the open-circuit voltage satisfies dE/dT = Delta S_r/(n F), so the reversible heat generation rate is T Delta S_r per mole of reaction."
+      - "For an intercalation electrode the open-circuit voltage equals the negative derivative of the Gibbs free energy of the host with respect to the intercalated amount."
+      - "The entropy coefficient changes sign exactly at a temperature extremum of the open-circuit voltage, and the reversible heat vanishes there."
+    scope_notes: "Thermodynamic cell model at zero current with uniform temperature and composition. Excludes polarization heat, phase coexistence hysteresis and ageing; the derivative statements presuppose differentiability of the measured open-circuit voltage."
+  - id: CAT-EC-012
+    title: "Mixed-potential theory of corrosion"
+    target_path: "ChemPaperLib/Electrochemistry/CorrosionMixedPotential.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.TafelKinetics"
+    primary_reference: "Wagner, C. and Traud, W., Uber die Deutung von Korrosionsvorgangen durch Uberlagerung elektrochemischer Teilprozesse, Z. Elektrochem. 44 (1938) 391-402."
+    key_theorems:
+      - "At the corrosion potential the anodic and cathodic partial current densities are equal in magnitude, so the net current vanishes and the corrosion current equals that common magnitude."
+      - "If both partial currents obey Tafel kinetics, the corrosion potential lies between the two equilibrium potentials and is a weighted mean with weights given by the inverse Tafel slopes."
+      - "The corrosion current density is strictly increasing in the exchange current density of the cathodic reaction and strictly decreasing in the anodic Tafel slope at fixed potential difference."
+    scope_notes: "Two independent partial reactions on a single equipotential surface with Tafel kinetics and no ohmic drop. Excludes passivation, localized corrosion, and time-dependent film growth; the mixed-potential result is an algebraic consequence of current cancellation."
+  - id: CAT-EC-013
+    title: "Donnan membrane equilibrium"
+    target_path: "ChemPaperLib/Electrochemistry/DonnanEquilibrium.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.ElectrochemicalPotential"
+    primary_reference: "Donnan, F. G., Theorie der Membrangleichgewichte und Membranpotentiale bei Vorhandensein von nicht dialysierenden Elektrolyten, Z. Elektrochem. 17 (1911) 572-581."
+    key_theorems:
+      - "For two compartments separated by a semipermeable membrane and containing a non-diffusible fixed charge, equilibrium of the diffusible ions requires equal activity products c_+ c_- on both sides."
+      - "The Donnan potential is phi_D = (R T/(z F)) ln(c_out/c_in), and it vanishes when the fixed charge density is zero."
+      - "The Donnan ratio is strictly decreasing in the fixed charge density at fixed external concentration, and the accompanying osmotic pressure excess is proportional to the ion imbalance."
+    scope_notes: "Ideal solutions of fully dissociated ions with a perfectly semipermeable membrane and a fixed charge that is uniformly distributed in one compartment. Excludes ion-specific binding, membrane swelling, and activity coefficients; electroneutrality holds in each compartment."
+  - id: CAT-EC-014
+    title: "Liquid junction potential and the Henderson approximation"
+    target_path: "ChemPaperLib/Electrochemistry/LiquidJunction.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.NernstPlanck"
+    primary_reference: "Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 2."
+    key_theorems:
+      - "The junction potential between two electrolyte solutions is the integral over the junction of the transport-number weighted chemical potential gradient, taken with the sign fixed by the charge of each ion."
+      - "The Henderson approximation replaces the activity gradients by a linear interpolation and makes the junction potential a weighted average over the mixing path between the two end compositions."
+      - "The junction potential vanishes when the two solutions are identical and is antisymmetric under exchange of the two compartments."
+    scope_notes: "One-dimensional junction with local electroneutrality, constant transport numbers in the Henderson limit, and no convection. Excludes junction structure at the Debye length scale and activity coefficient gradients; only the integrated potential is asserted."
+  - id: CAT-EC-015
+    title: "Kohlrausch law and the Debye-Huckel-Onsager limiting law"
+    target_path: "ChemPaperLib/Electrochemistry/KohlrauschConductivity.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.DebyeHuckelActivity"
+    primary_reference: "Bockris, J. O'M. and Reddy, A. K. N., Modern Electrochemistry, Vol. 1 (1970), Plenum Press, Ch. 4."
+    key_theorems:
+      - "The limiting molar conductivity obeys Kohlrausch's law of independent migration, Lambda_0 = nu_+ lambda_+^0 + nu_- lambda_-^0."
+      - "The Debye-Huckel-Onsager limiting law gives Lambda = Lambda_0 - (A + B Lambda_0) sqrt(c), linear in the square root of concentration."
+      - "The molar conductivity is strictly decreasing in the square root of concentration in the limiting-law regime, and the ratio Lambda/Lambda_0 tends to one as c tends to zero."
+    scope_notes: "Dilute binary electrolyte with the relaxation and electrophoretic corrections treated to first order in the square root of concentration. Excludes ion association, solvation changes and high-field effects; the coefficient A and B are functions of temperature, viscosity and dielectric constant only."
+  - id: CAT-EC-016
+    title: "Gouy-Chapman diffuse layer and Grahame equation"
+    target_path: "ChemPaperLib/Electrochemistry/GouyChapman.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.DebyeHuckelActivity"
+    primary_reference: "Grahame, D. C., The electrical double layer and the theory of electrocapillarity, Chem. Rev. 41 (1947) 441-501."
+    key_theorems:
+      - "The Poisson-Boltzmann equation for a planar charged wall in a symmetric electrolyte has the closed-form potential phi(x) = (2 R T/F) artanh(tanh(F psi_0/(4 R T)) exp(-kappa x)), with kappa the inverse Debye length."
+      - "The diffuse-layer charge density satisfies the Grahame equation sigma = sqrt(8 R T epsilon c) sinh(F psi_0/(2 R T))."
+      - "The differential capacitance of the diffuse layer has a minimum at the potential of zero charge and is symmetric about it for a symmetric electrolyte."
+    scope_notes: "Planar, uniformly charged wall in contact with a symmetric point-charge electrolyte at the mean-field level. Excludes specifically adsorbed ions, finite ion size (Stern layer), and dielectric saturation; the capacitance minimum belongs to the diffuse-layer model alone."
+  - id: CAT-EC-017
+    title: "Randles-Sevcik peak current for reversible voltammetry"
+    target_path: "ChemPaperLib/Electrochemistry/RandlesSevcik.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.NernstEquation"
+      - "ChemPaperLib.ChemicalEngineering.Transport"
+    primary_reference: "Randles, J. E. B., Kinetics of rapid electrode reactions, Discuss. Faraday Soc. 1 (1947) 11-19."
+    key_theorems:
+      - "For a reversible one-electron transfer with semi-infinite linear diffusion and a linear potential ramp, the peak current is i_p = 0.4463 n F A c sqrt(n F v D/(R T)), with v the scan rate."
+      - "The peak current is proportional to the square root of the scan rate, and the peak potential is independent of scan rate for a Nernstian couple."
+      - "The Randles-Sevcik constant equals the maximum of the dimensionless current function divided by the square root of pi, attained at a fixed dimensionless overpotential."
+    scope_notes: "Semi-infinite planar diffusion, reversible Nernstian boundary condition, and a linear potential ramp with no uncompensated resistance. Excludes quasi-reversible kinetics, adsorption, and spherical or microelectrode geometry; the coefficient is that of the standard dimensionless solution."
+  - id: CAT-EC-018
+    title: "Cottrell current for a potential step"
+    target_path: "ChemPaperLib/Electrochemistry/CottrellResponse.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.LimitingCurrent"
+    primary_reference: "Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 5."
+    key_theorems:
+      - "After a potential step into the diffusion-limited regime, the current decays as i(t) = n F A c sqrt(D/(pi t)) for semi-infinite linear diffusion."
+      - "The Cottrell current is strictly decreasing and convex in time, and the charge passed grows as the square root of time."
+      - "The surface concentration is held at zero and the concentration profile is the complementary error function of x/(2 sqrt(D t)), which satisfies the diffusion equation and the step boundary condition."
+    scope_notes: "Instantaneous potential step with a fully diffusion-controlled reaction, semi-infinite planar geometry and no migration or convection. Excludes double-layer charging current, kinetic control, and spherical diffusion; the response is the exact solution of the stated boundary value problem."
+  - id: CAT-EC-019
+    title: "Warburg impedance of semi-infinite diffusion"
+    target_path: "ChemPaperLib/Electrochemistry/WarburgImpedance.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.RandlesSevcik"
+    primary_reference: "Warburg, E., Uber das Verhalten sogenannter unpolarisierbarer Elektroden gegen Wechselstrom, Ann. Phys. 303 (1899) 493-499."
+    key_theorems:
+      - "For semi-infinite linear diffusion with a reversible redox couple, the faradaic impedance is Z_W = sigma_W omega^(-1/2) (1 - j), with sigma_W a diffusion coefficient depending on concentration, diffusivity and electrode area."
+      - "The Warburg element has a constant phase angle of 45 degrees, and its real and imaginary parts are equal in magnitude."
+      - "Both impedance components decay as the inverse square root of frequency, so the Nyquist plot is a straight line of unit slope in the diffusion-controlled region."
+    scope_notes: "Small-amplitude sinusoidal perturbation, linear diffusion and a reversible interfacial boundary condition. Excludes finite-length (bounded) Warburg behaviour, coupled homogeneous reactions, and porous geometry; the constant-phase behaviour is exact only in the semi-infinite limit."
+  - id: CAT-EC-020
+    title: "de Levie transmission-line impedance of porous electrodes"
+    target_path: "ChemPaperLib/Electrochemistry/PorousElectrodeImpedance.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.GouyChapman"
+    primary_reference: "de Levie, R., On porous electrodes in electrolyte solutions, Electrochim. Acta 8 (1963) 751-780."
+    key_theorems:
+      - "For a cylindrical pore of radius r filled with electrolyte of resistivity rho and lined with double-layer capacitance per unit area C_dl, the impedance is Z = sqrt(r rho/(2 pi j omega C_dl)) coth(L sqrt(2 pi j omega C_dl rho/r)) for pore length L."
+      - "At low frequency the pore impedance tends to the pure capacitance of the total interfacial area, and at high frequency it tends to a 45-degree constant-phase element."
+      - "The penetration depth of the ac signal into the pore scales as the inverse square root of frequency, so only a fraction of the pore area is addressed at high frequency."
+    scope_notes: "Uniform cylindrical pores with an ideal double-layer capacitance, no faradaic current and no pore-size distribution. Excludes surface roughness beyond the pore model, electrolyte concentration gradients, and pore-mouth blockage; the closed form is the solution of the distributed transmission line."
+  - id: CAT-EC-021
+    title: "Sand equation for chronopotentiometry"
+    target_path: "ChemPaperLib/Electrochemistry/SandEquation.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.Electrochemistry.CottrellResponse"
+    primary_reference: "Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 11."
+    key_theorems:
+      - "For constant-current electrolysis with semi-infinite linear diffusion, the transition time satisfies i tau^(1/2) = n F c sqrt(pi D)/2."
+      - "The Sand product i tau^(1/2) is independent of the applied current density, so it identifies the concentration-diffusivity combination of the electroactive species."
+      - "The transition time is inversely proportional to the square of the current density, and the surface concentration reaches zero exactly at the transition time."
+    scope_notes: "Constant current, semi-infinite planar diffusion, a single electroactive species and no migration or convection. Excludes coupled homogeneous reactions, double-layer charging and spherical geometry; the result is the first passage time to zero surface concentration."

@@ -1,0 +1,335 @@
+domain: SpectroscopyAndPhotochemistry
+layer: 2
+layer_name: "Core Physical & Theoretical Chemistry"
+entries:
+  - id: CAT-SPEC-001
+    title: "Rigid rotor rotational spectrum, line spacing and intensity envelope"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. III"
+    key_theorems:
+      - "Rigid rotor energies are proportional to the rotational constant times J times J plus one."
+      - "The selection rule for the electric dipole transition is a change of rotational quantum number by plus or minus one, giving equally spaced lines of spacing twice the rotational constant."
+      - "The Boltzmann-weighted line intensity in absorption increases with J at low J and decreases after a maximum at a temperature-dependent quantum number."
+    scope_notes: "Rigid linear rotor with a fixed dipole moment and no centrifugal distortion; the intensity envelope uses the high-temperature degeneracy approximation. Asymmetric tops and internal rotation are excluded."
+
+  - id: CAT-SPEC-002
+    title: "Einstein coefficients, stimulated emission and the Planck law"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Einstein, Zur Quantentheorie der Strahlung, Physikalische Zeitschrift 18 (1917), 121-128"
+    key_theorems:
+      - "Detailed balance between absorption, spontaneous emission and stimulated emission at thermal equilibrium fixes the ratio of the spontaneous to the stimulated coefficient as eight pi h nu cubed over c cubed."
+      - "Combining the coefficient relations with the Boltzmann population ratio reproduces the Planck spectral energy density."
+      - "Without stimulated emission the derived spectral density cannot reproduce the Planck law at any temperature, so stimulated emission is required by consistency."
+    scope_notes: "Two-level atom in thermal equilibrium with an isotropic radiation field of uniform spectral density over the line; line broadening and coherence effects are excluded."
+
+  - id: CAT-SPEC-003
+    title: "Koopmans' theorem and ionization energies from orbital energies"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Koopmans, Ueber die Zuordnung von Wellenfunktionen und Eigenwerten zu den einzelnen Elektronen eines Atoms, Physica 1 (1934), 104-113"
+    key_theorems:
+      - "Under the frozen-orbital approximation the ionization energy of an electron in orbital i equals the negative of the Hartree-Fock orbital energy."
+      - "The sum of occupied orbital energies equals the total electronic energy minus the electron-electron repulsion energy counted once instead of twice."
+      - "The ordering of Hartree-Fock orbital energies reproduces the ordering of ionization energies within the approximation."
+    scope_notes: "Closed-shell Hartree-Fock wavefunction with frozen orbitals upon ionization; electron correlation and orbital relaxation shift the predicted energies, so the theorem is an approximation statement, not an identity for exact energies."
+
+  - id: CAT-SPEC-004
+    title: "Nuclear shielding, chemical shift and field-independent ppm scale"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/ChemicalShift.lean"
+    difficulty: Starter
+    prerequisites:
+      - "Mathlib"
+    primary_reference: "Levitt, Spin Dynamics: Basics of Nuclear Magnetic Resonance, 2nd ed. (2008), Ch. 2-3"
+    key_theorems:
+      - "The local magnetic field at a nucleus is reduced by the shielding constant times the applied field, so the Larmor frequency shifts linearly with shielding."
+      - "The chemical shift in parts per million is the frequency difference from a reference divided by the reference frequency and is independent of the applied field strength."
+      - "Diamagnetic shielding increases with local electron density, so deshielded nuclei resonate at higher frequency."
+    scope_notes: "Isolated spin in a uniform applied field with an isotropic shielding tensor; anisotropic shielding, spin-spin coupling and relaxation are excluded from the stated identities."
+
+  - id: CAT-SPEC-005
+    title: "Normal modes of polyatomic molecules and the GF eigenvalue problem"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum"
+    primary_reference: "Wilson, Decius and Cross, Molecular Vibrations: The Theory of Infrared and Raman Vibrational Spectra (1955), Ch. 4"
+    key_theorems:
+      - "A nonlinear molecule with N nuclei has three N minus six vibrational normal modes, and a linear molecule has three N minus five."
+      - "Normal mode frequencies squared are the eigenvalues of the mass-weighted force constant matrix, equivalently the generalized eigenvalues of the force constant matrix against the inverse mass matrix."
+      - "Each normal mode is an eigenvector orthogonal with respect to the mass metric, so the modes decouple the harmonic Hamiltonian."
+    scope_notes: "Harmonic approximation with a quadratic potential expanded about a minimum of the potential energy surface; anharmonicity, Coriolis coupling and mode mixing at high energy are excluded."
+
+  - id: CAT-SPEC-006
+    title: "Franck-Condon factors, vertical transitions and the reflection principle"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/FranckCondon.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes"
+    primary_reference: "Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. IV"
+    key_theorems:
+      - "The vibronic transition probability factorizes into an electronic part and the squared overlap of the initial and final vibrational wavefunctions, the Franck-Condon factor."
+      - "The squared overlap is largest for final vibrational levels whose classical turning points lie near the equilibrium geometry of the initial state, which yields the reflection principle."
+      - "For harmonic oscillators with equal frequencies and a displaced equilibrium geometry the overlap probabilities form a Poisson distribution in the vibrational quantum number."
+    scope_notes: "Born-Oppenheimer separation with a vertical electronic transition and harmonic vibrational states; Duschinsky rotation of normal coordinates and non-Condon effects are excluded."
+
+  - id: CAT-SPEC-007
+    title: "Two-level Rabi oscillation and the rotating wave approximation"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients"
+    primary_reference: "Allen and Eberly, Optical Resonance and Two-Level Atoms (1975), Ch. 2"
+    key_theorems:
+      - "Under the rotating wave approximation the excited-state population oscillates as the squared sine of half the generalized Rabi frequency times time."
+      - "At exact resonance the oscillation amplitude reaches one, and the generalized Rabi frequency reduces to the on-resonance Rabi frequency."
+      - "Detuning increases the oscillation frequency and decreases its amplitude, with the amplitude given by the squared ratio of Rabi frequency to generalized Rabi frequency."
+    scope_notes: "Closed two-level system driven by a classical monochromatic field with negligible relaxation and counter-rotating terms dropped; spontaneous emission and dephasing require the optical Bloch equations instead."
+
+  - id: CAT-SPEC-008
+    title: "Fermi golden rule and the regime of exponential decay"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.TwoLevelRabi"
+    primary_reference: "Cohen-Tannoudji, Diu and Laloe, Quantum Mechanics (1977), Ch. XIII"
+    key_theorems:
+      - "The first-order transition rate into a continuum equals two pi over hbar times the squared coupling matrix element times the density of final states at energy conservation."
+      - "The survival probability of the initial state decays exponentially at times long compared with the inverse level spacing but short compared with the recurrence time."
+      - "The golden rule rate is proportional to the square of the perturbation strength in the perturbative regime."
+    scope_notes: "Time-dependent perturbation theory to first order with a quasi-continuum of final states and a smooth density of states; strong-coupling Rabi physics and short-time quadratic growth are excluded from the rate statement."
+
+  - id: CAT-SPEC-009
+    title: "Doppler broadening, Gaussian line shape and the Voigt profile"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/DopplerBroadening.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum"
+    primary_reference: "Demtroeder, Laser Spectroscopy, Vol. 1: Basic Principles, 4th ed. (2008), Ch. 3"
+    key_theorems:
+      - "The Maxwell-Boltzmann velocity distribution maps onto a Gaussian absorption line whose width is proportional to the square root of temperature over molar mass."
+      - "The Voigt profile is the convolution of a Lorentzian homogeneous line with a Gaussian inhomogeneous line."
+      - "The Voigt profile reduces to the Gaussian in the limit of dominant Doppler width and to the Lorentzian in the limit of dominant homogeneous width."
+    scope_notes: "Doppler shift linear in the velocity component along the beam with an isotropic Maxwellian velocity distribution; collisional narrowing, speed-dependent effects and saturation are excluded."
+
+  - id: CAT-SPEC-010
+    title: "Raman scattering, Stokes-anti-Stokes ratio and polarizability selection rule"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/RamanScattering.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes"
+    primary_reference: "Herzberg, Molecular Spectra and Molecular Structure II: Infrared and Raman Spectra of Polyatomic Molecules (1945), Ch. II"
+    key_theorems:
+      - "The Raman shift equals the vibrational energy difference, so scattered light is displaced from the excitation frequency by a molecular vibrational quantum."
+      - "The ratio of anti-Stokes to Stokes intensities equals the exponential of minus the vibrational energy over k T."
+      - "A vibrational mode is Raman active exactly when the derivative of the polarizability with respect to the normal coordinate is nonzero."
+    scope_notes: "Nonresonant Raman scattering in the Placzek polarizability approximation with harmonic vibrations; resonance Raman enhancement and surface enhancement are excluded."
+
+  - id: CAT-SPEC-011
+    title: "Atomic term symbols, Russell-Saunders coupling and Hund's rules"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/TermSymbols.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization"
+    primary_reference: "Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. V"
+    key_theorems:
+      - "Russell-Saunders coupling composes orbital and spin angular momenta into total angular momentum with quantum numbers between the absolute difference and the sum."
+      - "Hund's rules order the terms of a given configuration by maximum spin multiplicity first and maximum orbital angular momentum second."
+      - "Spin-orbit coupling splits a term into levels spaced according to the Lande interval rule, proportional to the larger total angular momentum quantum number."
+    scope_notes: "Light atoms in the LS-coupling limit with a well-defined configuration; intermediate and jj coupling regimes are excluded, and Hund's rules are ordering heuristics whose derivation requires explicit exchange integrals."
+
+  - id: CAT-SPEC-012
+    title: "Zeeman effect, Lande g-factor and magnetic sublevel splitting"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/ZeemanEffect.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols"
+    primary_reference: "Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. V"
+    key_theorems:
+      - "In a weak magnetic field each level splits linearly in the magnetic quantum number with spacing proportional to the Lande g-factor and the field strength."
+      - "The Lande g-factor reduces to one for pure orbital angular momentum and to two for pure spin angular momentum."
+      - "The electric dipole selection rules on magnetic quantum numbers produce the normal Zeeman triplet pattern for singlet transitions and anomalous patterns otherwise."
+    scope_notes: "Weak-field limit where the Zeeman splitting is small compared with spin-orbit splitting; the Paschen-Back strong-field regime and molecular rotational Zeeman effects are excluded."
+
+  - id: CAT-SPEC-013
+    title: "Stark effect of rigid rotors and polar molecules"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/StarkEffect.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum"
+    primary_reference: "Townes and Schawlow, Microwave Spectroscopy (1955), Ch. 10"
+    key_theorems:
+      - "A permanent dipole moment produces a first-order Stark shift linear in the applied field and in the magnetic quantum number over the total angular momentum quantum number."
+      - "A molecule without a permanent dipole moment has no first-order Stark shift, and its leading response is quadratic in the field."
+      - "The second-order shift of a rigid rotor level is proportional to the squared dipole moment times the field squared and diverges in magnitude as rotational levels come close."
+    scope_notes: "Isolated molecule in a uniform static electric field with the rigid rotor approximation and no polarizability anisotropy; strong-field orientation and field-induced mixing beyond perturbation theory are excluded."
+
+  - id: CAT-SPEC-014
+    title: "Hyperfine structure from nuclear spin coupling"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/HyperfineStructure.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.ZeemanEffect"
+    primary_reference: "Townes and Schawlow, Microwave Spectroscopy (1955), Ch. 8"
+    key_theorems:
+      - "Coupling of electronic and nuclear angular momenta produces hyperfine levels labelled by total angular momentum quantum number F ranging over the allowed interval."
+      - "The hyperfine splitting is proportional to the scalar product of electronic and nuclear angular momenta, giving the interval rule in the quantum number F."
+      - "Electric dipole selection rules require no change of nuclear spin and allow changes of F consistent with the electronic transition selection rules."
+    scope_notes: "First-order hyperfine interaction for a single nucleus with spin, in the weak-field limit; quadrupole coupling constants and second-order effects are treated only as given parameters."
+
+  - id: CAT-SPEC-015
+    title: "Steady-state fluorescence anisotropy and the Perrin equation"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients"
+    primary_reference: "Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed. (2006), Ch. 10"
+    key_theorems:
+      - "The steady-state anisotropy of a fluorophore with a single exponential lifetime follows the Perrin equation, equal to the limiting anisotropy divided by one plus the lifetime over the rotational correlation time."
+      - "The limiting anisotropy for one-photon excitation of a randomly oriented sample is two fifths, and the anisotropy of a fully depolarized signal is zero."
+      - "The rotational correlation time is proportional to viscosity times volume over k T, so the anisotropy decreases with increasing viscosity at fixed lifetime."
+    scope_notes: "Isotropic rotational diffusion of a spherical rotor with a single fluorescence lifetime and no energy transfer or static orientation; hindered rotors and multi-exponential decays are excluded."
+
+  - id: CAT-SPEC-016
+    title: "Foerster resonance energy transfer and the sixth-power distance law"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/ResonanceEnergyTransfer.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy"
+    primary_reference: "Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed. (2006), Ch. 13"
+    key_theorems:
+      - "The energy transfer rate between a donor and an acceptor is proportional to the inverse sixth power of their separation."
+      - "The transfer efficiency equals the Foerster radius to the sixth power divided by the sum of that quantity and the separation to the sixth power."
+      - "The Foerster radius is determined by the donor quantum yield, the orientation factor and the spectral overlap integral of donor emission with acceptor absorption."
+    scope_notes: "Weak dipole-dipole coupling in the Foerster regime with fixed relative orientation and point dipoles; strong-coupling coherent transfer and distance distributions are excluded."
+
+  - id: CAT-SPEC-017
+    title: "Two-photon absorption and its quadratic intensity dependence"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.FermiGoldenRule"
+    primary_reference: "Goeppert-Mayer, Ueber Elementarakte mit zwei Quantenspruengen, Annalen der Physik 9 (1931), 273-294"
+    key_theorems:
+      - "Second-order perturbation theory gives a two-photon transition rate proportional to the square of the intensity in the weak-field regime."
+      - "The two-photon transition amplitude is a sum over intermediate states of products of dipole matrix elements divided by energy denominators."
+      - "Two-photon selection rules relax the parity restriction of one-photon absorption, so transitions forbidden for one photon can be allowed for two."
+    scope_notes: "Perturbative weak-field regime with monochromatic beams and a nonresonant intermediate state; saturation, multiphoton ionization and strong-field effects are excluded."
+
+  - id: CAT-SPEC-018
+    title: "Laser gain, population inversion and the threshold condition"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/LaserGain.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients"
+    primary_reference: "Svelto, Principles of Lasers, 5th ed. (2010), Ch. 2"
+    key_theorems:
+      - "The small-signal gain coefficient is proportional to the population inversion and to the stimulated emission cross section."
+      - "The laser threshold condition requires that the round-trip gain equal the round-trip loss including output coupling."
+      - "Above threshold the gain saturates and the intracavity intensity grows until the saturated gain exactly balances the losses."
+    scope_notes: "Homogeneous broadening with a two-level or effective two-level medium and a linear resonator; mode locking, spatial hole burning and transverse mode structure are excluded."
+
+  - id: CAT-SPEC-019
+    title: "Spin echo, refocusing of static dephasing and transverse relaxation"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/SpinEcho.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift"
+    primary_reference: "Hahn, Spin Echoes, Physical Review 80 (1950), 580-594"
+    key_theorems:
+      - "A refocusing pulse applied after a delay reverses the phase accrued from static field inhomogeneity, so a spin echo forms after twice the delay."
+      - "The echo amplitude after a delay equals the initial amplitude times the exponential of minus twice the delay over the transverse relaxation time in the absence of diffusion."
+      - "Molecular self-diffusion in a field gradient attenuates the echo amplitude by an exponential of a term cubic in the delay and quadratic in the gradient."
+    scope_notes: "Ensemble of noninteracting spins with static field inhomogeneity and a hard refocusing pulse; J-modulation, radiation damping and multi-spin cross relaxation are excluded."
+
+  - id: CAT-SPEC-020
+    title: "Moessbauer effect, recoilless fraction and isomer shift"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/MoessbauerEffect.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients"
+    primary_reference: "Moessbauer, Kernresonanzfluoreszenz von Gammastrahlung in Ir-191, Zeitschrift fuer Physik 151 (1958), 124-143"
+    key_theorems:
+      - "Emission and absorption of a gamma quantum without recoil occur with a probability given by the Lamb-Moessbauer factor, which is nonzero only when the nucleus is bound in a lattice."
+      - "The recoilless linewidth is the natural linewidth of the nuclear transition, orders of magnitude narrower than the recoil-broadened line."
+      - "The isomer shift is proportional to the difference of electron density at the nucleus between absorber and source, and the quadrupole splitting is proportional to the electric field gradient."
+    scope_notes: "Harmonic lattice with nuclei bound to lattice sites, treated with the Debye model for the recoilless fraction; magnetic hyperfine splitting and thick-absorber effects are excluded."
+
+  - id: CAT-SPEC-021
+    title: "Kasha exciton coupling, Davydov splitting and dimer selection rules"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.FranckCondon"
+    primary_reference: "Kasha, Energy Transfer Mechanisms and the Molecular Exciton Model for Molecular Aggregates, Radiation Research 20 (1963), 55-70"
+    key_theorems:
+      - "Two identical chromophores coupled by a dipole-dipole interaction split the excited state into two exciton levels separated by twice the coupling energy."
+      - "The signs and magnitudes of the two transition dipole moments follow from the relative orientation of the monomers, so the geometry fixes which exciton component carries the oscillator strength."
+      - "For a coplanar head-to-tail arrangement the lower exciton component is allowed, while for a parallel face-to-face arrangement the upper component is allowed."
+    scope_notes: "Point-dipole coupling between identical two-level chromophores with fixed relative orientation and negligible charge transfer; vibronic coupling and disorder-broadened line shapes are excluded."
+
+  - id: CAT-SPEC-022
+    title: "Circular dichroism, rotational strength and the Kuhn dissymmetry factor"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/CircularDichroism.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients"
+    primary_reference: "Rodger and Norden, Circular Dichroism and Linear Dichroism (1997), Ch. 2"
+    key_theorems:
+      - "The rotational strength of a transition is the imaginary part of the scalar product of electric and magnetic transition dipole moments, so it vanishes for achiral chromophores."
+      - "The Kuhn dissymmetry factor is the difference of absorption coefficients for left and right circularly polarized light divided by their sum."
+      - "The sum rule states that rotational strengths over all transitions of a chiral molecule sum to zero."
+    scope_notes: "Isotropic solution of randomly oriented chiral molecules in the electric dipole-magnetic dipole approximation; electric quadrupole contributions and solid-state orientation effects are excluded."
+
+  - id: CAT-SPEC-023
+    title: "Kubo lineshape theory, correlation functions and motional narrowing"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/LineShapeTheory.lean"
+    difficulty: Hard
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening"
+    primary_reference: "Kubo, Note on the Stochastic Theory of Resonance Absorption, Journal of the Physical Society of Japan 9 (1954), 935-944"
+    key_theorems:
+      - "The absorption line shape is the Fourier transform of the autocorrelation function of the transition frequency fluctuations."
+      - "In the fast-fluctuation limit the line narrows with increasing fluctuation rate, and the width is proportional to the squared fluctuation amplitude divided by the rate."
+      - "In the slow-fluctuation limit the line shape approaches a Gaussian whose width is the root mean square fluctuation amplitude."
+    scope_notes: "Stationary Gaussian frequency modulation with a single correlation time and no population relaxation; non-Gaussian modulation and nonstationary environments are excluded."
+
+  - id: CAT-SPEC-024
+    title: "Raman depolarization ratios and vibrational symmetry classification"
+    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/RamanDepolarization.lean"
+    difficulty: Intermediate
+    prerequisites:
+      - "Mathlib"
+      - "ChemPaperLib.SpectroscopyAndPhotochemistry.RamanScattering"
+    primary_reference: "Long, Raman Spectroscopy (1977), Ch. 3"
+    key_theorems:
+      - "The depolarization ratio is determined by the isotropic and anisotropic invariants of the derived polarizability tensor, taking the values zero for a totally symmetric mode in linearly polarized scattering and three quarters for a non-totally-symmetric mode."
+      - "The invariants transform under the molecular point group, so each vibrational mode is classified as polarized, depolarized or inversely polarized."
+      - "The number of polarized Raman bands equals the number of totally symmetric modes, giving a symmetry-based assignment criterion complementing infrared activity."
+    scope_notes: "Nonresonant Raman scattering with linearly polarized incident light, randomly oriented molecules and the Placzek approximation; resonance and hyper-Raman effects are excluded."
