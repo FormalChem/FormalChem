@@ -2,7 +2,11 @@
 
 `Conjectures/` collects clean, semantically audited Lean 4 statements of open mathematical problems across all branches of chemistry—inspired by [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
 
-> **Current Status (`v0.2`, `Lean 4.36.0` / `Mathlib v4.36.0`):** **1 verified formalization** — [`Conjectures/ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean) (`M1-GAC-Conjecture`, `proved` via [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean), `standard_only`, building on vendored Apache-2.0 persistence modules from [`openai/math`](https://github.com/openai/math) Family 149 / [`BitMiracle-AI/detailed-balance-gac`](https://github.com/BitMiracle-AI/detailed-balance-gac) compiled in FormalChem and respectfully acknowledging independent prior-art work reported in [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) [MIT]). All remaining multi-domain backlog items below remain `candidate` targets ready for drafting and semantic audit.
+> **Current Status (`v0.2`, `Lean 4.36.0` / `Mathlib v4.36.0`):** **2 verified formalizations** —
+> 1. [`Conjectures/ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean) (`M1-GAC-Conjecture`, `Kinetics`, `proved` via [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean), `standard_only`, building on vendored Apache-2.0 persistence modules from [`openai/math`](https://github.com/openai/math) Family 149 / [`BitMiracle-AI/detailed-balance-gac`](https://github.com/BitMiracle-AI/detailed-balance-gac) compiled in FormalChem and respectfully acknowledging independent prior-art work reported in [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) [MIT]); and
+> 2. [`Conjectures/Mohar/`](Mohar/README.md) (`Conjecture-Mohar-MedianEigenvalues`, `Structure`, `proved`, `standard_only`, **64 verified declarations across 52 Lean 4 modules** covering Mohar's median eigenvalue conjecture for all integer $d \ge 2$, disconnected and connected disproofs of Acharya–Jiang–Zhang Conjecture 6.4, quantitative non-projective-plane and $d = 4$ spectral gaps, and structural bounds and moment obstructions toward Conjecture 6.2).
+>
+> All remaining multi-domain backlog items below remain `candidate` targets ready for drafting and semantic audit.
 
 ---
 
