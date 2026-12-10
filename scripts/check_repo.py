@@ -17,7 +17,11 @@ STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 DOMAINS = [
     "Foundations", "Structure", "QuantumChemistry", "Thermodynamics", "StatisticalMechanics",
     "Kinetics", "SurfaceAndCatalysis", "Electrochemistry", "MaterialsAndSolidState",
-    "OrganicAndInorganic", "Biochemistry", "Dynamics", "Megatheorems", "Meta",
+    "OrganicAndInorganic", "Biochemistry", "Dynamics",
+    "AnalyticalChemistry", "PolymerAndSoftMatter", "ChemicalEngineering",
+    "SpectroscopyAndPhotochemistry", "NuclearAndRadiochemistry",
+    "ComputationalChemistry", "EnvironmentalAndGeochemistry",
+    "Megatheorems", "Meta",
 ]
 TRACKS = {"paper", "conjecture", "comparator"}
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")

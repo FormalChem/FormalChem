@@ -18,6 +18,13 @@ domains:
   - OrganicAndInorganic
   - Biochemistry
   - Dynamics
+  - AnalyticalChemistry
+  - PolymerAndSoftMatter
+  - ChemicalEngineering
+  - SpectroscopyAndPhotochemistry
+  - NuclearAndRadiochemistry
+  - ComputationalChemistry
+  - EnvironmentalAndGeochemistry
   - Megatheorems
   - Meta
 

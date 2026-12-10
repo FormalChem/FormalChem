@@ -1,6 +1,6 @@
 # FormalChem Whole-Chemistry Roadmap
 
-FormalChem aims to establish an inclusive, interoperable, and machine-checked Lean 4 library (`ChemPaperLib`) covering the full breadth of theoretical, computational, and mathematical chemistry. Rather than focusing narrowly on a single subfield, the library welcomes contributions across the entire spectrum of the chemical sciences—from foundational textbook laws to frontier papers, open conjectures, self-contained comparator challenges, and clean bridges to Apache-2.0/MIT sibling projects—structured around **12 scientific chemistry domains** supported by **2 infrastructure namespaces** (`Megatheorems` and `Meta`), matching the 14 domains registered in [`formalization.yaml`](formalization.yaml).
+FormalChem aims to establish an inclusive, interoperable, and machine-checked Lean 4 library (`ChemPaperLib`) covering the full breadth of theoretical, computational, and mathematical chemistry and chemical engineering. Rather than focusing narrowly on a single subfield, the library welcomes contributions across the entire spectrum of the chemical sciences—from foundational textbook laws to frontier papers, open conjectures, self-contained comparator challenges, and clean bridges to Apache-2.0/MIT sibling projects—structured around **19 scientific domains** (aligned with the full breadth of IUPAC divisions and ACS technical disciplines) supported by **2 infrastructure namespaces** (`Megatheorems` and `Meta`), matching the **21 domains** registered in [`formalization.yaml`](formalization.yaml) and complemented by explicit **cross-cutting sub-namespaces** for interdisciplinary subfields.
 
 FormalChem is **100% open-source (Apache-2.0) and end-to-end reproducible**, with zero closed or private kernel dependencies, full `lake build` and CI verification, and Lean 4 kernel axiom auditing. Every scientific target follows the core FormalChem contract ([`AI-POLICY.md`](AI-POLICY.md)): empirical approximations and regime restrictions are encoded as explicit typed hypotheses (`ModelAssumptions`), and mathematical consequences are proved inside the Lean 4 kernel with zero `sorry`.
 
@@ -137,11 +137,11 @@ Because `Physlib/Thermodynamics` is reported as minimal, chemical thermodynamics
 - **Thermodynamic Convex-Hull Phase Stability** (`planned`): Lower convex envelope of formation energy over composition simplices, phase coexistence tie-lines, energy-above-hull ($E_{\text{hull}} \ge 0$) stability criteria, and machine-checkable common-tangent / phase-decomposition certificates.
 - **Fickian & Nernst–Planck Transport** (`planned`): Flux conservation equations, Fick's laws, and Nernst–Planck electrodiffusion equations with zero-flux Boltzmann/Donnan equilibrium solutions (evaluating `PDEAtlas` and `SymLean` as tracked candidate PDE/symbolic dependencies, pending independent verification).
 
-### 10. `OrganicAndInorganic` — Coordination, Electron Counting & Polymers
+### 10. `OrganicAndInorganic` — Coordination, Electron Counting & Supramolecular
 
 - **Coordination Complexes & Ligand-Field Splitting** (`planned`): Group-theoretic splitting of $d$-orbital manifolds under octahedral ($O_h$), tetrahedral ($T_d$), and square-planar ($D_{4h}$) ligand fields, plus crystal-field stabilization energy bounds.
 - **Electron-Counting & Wade–Mingos Rules** (`planned`): Formal 18-electron rule bookkeeping for transition-metal complexes and Wade–Mingos polyhedral skeletal electron pair (PSEP) topological invariants for *closo*, *nido*, and *arachno* clusters.
-- **Flory–Stockmayer Polymer Statistics** (`planned`): Random branching-tree / percolation models of step-growth polymerization, critical gelation conversion $p_c = \frac{1}{f - 1}$, and closed-form molecular weight distribution moments.
+- **Physical Organic LFER & Supramolecular Host–Guest Equilibria** (`planned`): Linear free-energy relationships (Hammett and Brønsted correlations under explicit `ModelAssumptions`) and supramolecular host–guest binding isotherms under `OrganicAndInorganic.Supramolecular`. *(Note: Flory–Stockmayer gelation and polymer statistics now live in domain 14, `PolymerAndSoftMatter`.)*
 
 ### 11. `Biochemistry` — Stoichiometric & Metabolic Network Analysis
 
@@ -155,10 +155,88 @@ Because `Physlib/Thermodynamics` is reported as minimal, chemical thermodynamics
 - **Lyapunov, LaSalle & Chetaev Stability** (`proved` in Milestone 1 / `v0.2` via `ChemPaperLib/Dynamics/Flow.lean`, `Papers/DeficiencyTheory`, and `Papers/ComplexBalancedGAC`, `standard_only`): Horn–Jackson pseudo-Helmholtz free energy (`hornJacksonEnergy_nonneg`), entropy-dissipation Lyapunov stability, local asymptotic stability, and Wiuf Chetaev boundary-exclusion inequalities.
 - **Bounded-Speed Descent & Confinement** (`proved` in Milestone 1 / `v0.2` via `ChemPaperLib/Dynamics/Flow.lean` and `Papers/ComplexBalancedGAC`, `standard_only`): Trajectory confinement, persistence barriers, and `BoundedSpeedDescent` machinery supporting global convergence across kinetics and catalysis.
 
+*All initial formalization targets in Domains 13–19 below are designed for pure **`Mathlib v4.36.0`** (calculus, linear algebra, convex analysis, group representations, and elementary ODEs) with zero unverified external library dependencies, explicit typed `ModelAssumptions`, and non-vacuous satisfiability witnesses.*
+
+### 13. `AnalyticalChemistry` — Analytical Chemistry & Chemometrics
+
+Planned sub-namespaces: `AcidBase`, `Spectrophotometry`, `Chromatography`, `Chemometrics`.
+
+- **Henderson–Hasselbalch & Van Slyke Buffer Capacity Maximum** (`planned`): Under explicit dilute-solution and negligible water-autoionization `ModelAssumptions`, proof that monoprotic acid–base titration curves are strictly monotone and that buffer capacity $\beta = dC_b / d\mathrm{pH} > 0$ achieves its unique local maximum at $\mathrm{pH} = \mathrm{p}K_a$.
+- **Multicomponent Beer–Lambert Identifiability & Perturbation Bounds** (`planned`): Proof that full column rank of the molar absorptivity matrix $E$ is necessary and sufficient for unique linear concentration inversion, paired with operator-norm error bounds mapping absorbance measurement noise to concentration uncertainty.
+- **van Deemter Plate-Height Optimality & Purnell Resolution** (`planned`): For $H(u) = A + B/u + Cu$ ($A \ge 0$, $B, C > 0$), proof of the unique global minimum $H_{\min} = A + 2\sqrt{BC}$ at optimal linear velocity $u_{\mathrm{opt}} = \sqrt{B/C}$, together with monotonicity of chromatographic resolution under Purnell's equation.
+- **Linear Calibration OLS Optimality & IUPAC Limit-of-Detection Lower Bounds** (`planned`): Gauss–Markov minimum-variance optimality of ordinary least-squares linear calibration estimators and strict lower bounds on IUPAC detection limits at fixed signal-to-noise ratios.
+
+### 14. `PolymerAndSoftMatter` — Polymer & Soft-Matter Chemistry
+
+Planned sub-namespaces: `StepGrowth`, `Gelation`, `Solutions`, `ChainStatistics`, `SelfAssembly`.
+
+- **Carothers Equation & Schulz–Flory Molecular-Weight Dispersity** (`planned`): Exact number-average and weight-average degrees of polymerization for ideal linear step-growth geometric distributions, proving dispersity $Đ = M_w / M_n = 1 + p < 2$ for $0 \le p < 1$.
+- **Flory–Stockmayer Gelation Threshold** (`planned`): Random branching-tree / percolation model of ideal $f$-functional ($f \ge 3$) step-growth polymerization, proving critical gelation conversion $p_c = \frac{1}{f - 1}$, closed-form molecular-weight moments, and divergence $DP_w \to +\infty$ as $p \uparrow p_c$.
+- **Flory–Huggins Solution Spinodal & Critical Consolute Point** (`planned`): Derivation of the spinodal boundary from the second derivative of the Flory–Huggins mixing free energy, proving the unique critical volume fraction $\phi_c = (1 + \sqrt{N})^{-1}$ and critical interaction parameter $\chi_c = \frac{1}{2}(1 + N^{-1/2})^2$ for degree of polymerization $N \ge 1$.
+- **Freely Jointed Chain (FJC) Statistics & Langevin Force–Extension Monotonicity** (`planned`): Mean-square end-to-end distance $\langle \|R\|^2 \rangle = N b^2$ for isotropic $N$-segment chains, strict monotonicity of the Langevin force–extension response, and its linear Hookean small-force limit.
+
+### 15. `ChemicalEngineering` — Chemical Engineering, Transport & Reactor Theory
+
+Planned sub-namespaces: `Reactors`, `Transport`, `Separations`, `ProcessSafetyAndGreen`.
+
+- **PFR vs. CSTR Conversion Dominance for Positive-Order Kinetics** (`planned`): For strictly increasing positive rate laws $r(C)$, proof that achieving a given conversion requires strictly smaller residence time in an ideal plug-flow reactor (PFR) than in a single ideal continuous stirred-tank reactor (CSTR), and that an $N$-CSTR cascade approaches PFR performance monotonically as $N$ grows.
+- **Thiele Modulus & Catalyst Effectiveness Factor Bounds** (`planned`): For isothermal first-order reaction–diffusion in slab and spherical catalyst pellets, proof that the effectiveness factor $\eta(\phi) = \tanh(\phi)/\phi$ (slab) satisfies $0 < \eta(\phi) \le 1$, is strictly decreasing, approaches $1$ as $\phi \to 0$, and is asymptotic to $1/\phi$ as $\phi \to \infty$.
+- **Fenske Minimum Theoretical Stages & Kremser Absorption Recovery** (`planned`): Under constant relative volatility $\alpha > 1$ `ModelAssumptions`, exact derivation of the Fenske total-reflux minimum stage count and the finite-stage countercurrent Kremser geometric-series absorption recovery identity.
+- **Semenov Thermal-Runaway Criterion & Green-Chemistry Conservation Bounds** (`planned`): Under the Frank-Kamenetskii exponential approximation and Newtonian heat loss, proof of the critical tangency Semenov number $\psi_c = 1/e$; paired with `Foundations.Stoichiometry` conservation bounds proving atom economy $0 < \mathrm{AE} \le 1$ and stoichiometric lower bounds on the E-factor.
+
+### 16. `SpectroscopyAndPhotochemistry` — Spectroscopy & Photochemistry
+
+Planned sub-namespaces: `SelectionRules`, `Vibrational`, `Lineshapes`, `Photochemistry`.
+
+- **Rule of Mutual Exclusion for Centrosymmetric Molecules** (`planned`): For molecular point groups containing the inversion operation $i$, irreducible character parity proof that electric-dipole-active ($u$, infrared) and polarizability-active ($g$, Raman) fundamental transitions are mutually exclusive.
+- **Jablonski Quantum-Yield Conservation & Stern–Volmer Quenching Law** (`planned`): From linear steady-state excited-state balance equations, proof that competing deactivation quantum yields sum to at most $1$ and exact derivation of the dynamic quenching law $\Phi_0 / \Phi = 1 + K_{\mathrm{SV}} [Q]$.
+- **Lorentzian Lineshapes & Steady-State Bloch Absorption/Dispersion** (`planned`): Proof that the Fourier transform of exponentially damped signals $e^{-t/T_2}\cos(\omega_0 t)$—and steady-state solutions of the Bloch equations—produce Lorentzian lineshapes with exact full width at half maximum $\mathrm{FWHM} = 2 / T_2$.
+- **Morse Anharmonic Levels & Birge–Sponer Dissociation Sum** (`planned`): Proof that quadratic vibrational energy spacing $\Delta G_{v+1/2} = \omega_e - 2\omega_e x_e (v + 1)$ admits only finitely many bound levels and yields an exact discrete dissociation-energy upper bound.
+
+### 17. `NuclearAndRadiochemistry` — Nuclear, Radio- & Isotope Chemistry
+
+Planned sub-namespaces: `DecayChains`, `NuclearStructure`, `IsotopeEffects`.
+
+- **Bateman Decay-Chain Solutions, Conservation & Equilibrium Limits** (`planned`): Explicit Bateman solutions for $n$-step serial radioactive decay ODEs with distinct decay constants $\lambda_i > 0$, proving non-negativity, total-nuclide conservation, and asymptotic secular ($\lambda_1 \ll \lambda_2$) and transient ($\lambda_1 < \lambda_2$) equilibrium limits.
+- **Bethe–Weizsäcker Valley of Beta Stability** (`planned`): Strict convexity in atomic number $Z$ at fixed mass number $A$ of the semi-empirical liquid-drop mass formula, determining the unique continuous most-stable nuclear charge $Z^*(A)$.
+- **Rayleigh Isotope Fractionation Law** (`planned`): Integration of the open-system differential fractionation equation yielding $R / R_0 = f^{\alpha - 1}$ and monotonicity of isotopic enrichment governed by the sign of $\alpha - 1$.
+- **Harmonic Zero-Point Kinetic Isotope Effect (KIE) & Classical High-$T$ Limit** (`planned`): From harmonic vibrational partition-function ratios, proof that $\omega_H > \omega_D$ implies $k_H / k_D > 1$ in the zero-point-energy regime and converges to the classical square-root mass-ratio limit as $T \to \infty$.
+
+### 18. `ComputationalChemistry` — Computational Chemistry, Potential Energy Surfaces & Equivariant ML Foundations
+
+Planned sub-namespaces: `Equivariance`, `PotentialEnergySurfaces`, `MolecularDynamics`, `BasisSets`.
+
+- **$O(3)$-Equivariant Conservative Forces & Zero Net Force/Torque for $E(3)$-Invariant PES** (`planned`): For any differentiable potential energy surface $V : (\mathbb{R}^3)^N \to \mathbb{R}$ invariant under translations and orthogonal transformations $O(3)$, proof that the conservative force field $F = -\nabla V$ is $O(3)$-equivariant and satisfies $\sum_i F_i = 0$ and $\sum_i r_i \times F_i = 0$.
+- **Velocity Verlet Time-Reversibility, Symplecticity & Volume Preservation** (`planned`): Kick–Drift–Kick shear factorization proving exact time-reversibility ($\Phi_{-\Delta t} \circ \Phi_{\Delta t} = \mathrm{id}$), symplecticity ($D\Phi^\top J D\Phi = J$), and unit Jacobian determinant (Liouville phase-space volume preservation).
+- **Hylleraas–Undheim–MacDonald Nested Basis-Set Interlacing** (`planned`): For nested finite-dimensional variational subspaces $V_n \subset V_{n+1}$, symmetric-matrix Cauchy interlacing proof that Rayleigh–Ritz eigenvalues converge monotonically from above: $\lambda_k^{(n+1)} \le \lambda_k^{(n)} \le \lambda_{k+1}^{(n+1)}$.
+- **PES Stationary-Point Hessian Index & First-Order Saddle Descent Cone** (`planned`): Formal characterization of local minima (Hessian index 0) and first-order transition states (index 1), proving the existence of a local strictly energy-decreasing path along the unique negative-eigenvalue direction.
+
+### 19. `EnvironmentalAndGeochemistry` — Atmospheric, Environmental & Geochemistry
+
+Planned sub-namespaces: `Pourbaix`, `AquaticEquilibria`, `AtmosphericCycles`, `BoxModels`.
+
+- **Pourbaix ($E_h$–$\mathrm{pH}$) Convex Polygonal Stability Partition** (`planned`): From Nernst and acid–base free-energy minimization, proof that species predominance domains in the $(E_h, \mathrm{pH})$ plane are convex intersections of affine half-spaces, characterizing the water stability window and triple-point coexistence equations.
+- **Aquatic Carbonate Bjerrum Simplex, Alkalinity & Revelle Buffer Factor** (`planned`): Proof that carbonate speciation fractions satisfy $\alpha_0 + \alpha_1 + \alpha_2 = 1$ with exact $\mathrm{pH}$-monotonicity intervals, conservation of carbonate alkalinity under $\mathrm{CO}_2$ exchange, and strict positivity of the Revelle buffer factor.
+- **Leighton $\mathrm{NO}_x$–$\mathrm{O}_3$ Photostationary State & Chapman Ozone Cycle** (`planned`): Proof of unique positivity of the photostationary ozone concentration $[\mathrm{O}_3] = J_{\mathrm{NO}_2}[\mathrm{NO}_2]/(k[\mathrm{NO}])$ and analytic steady-state radical bounds for the Chapman stratospheric ozone cycle.
+- **Linear Geochemical Box-Model Residence-Time Identity** (`planned`): For mass-conserving Metzler compartment matrices with positive outflow, proof of M-matrix invertibility, unique positive steady-state reservoir vector, and the Little's-law mean residence-time identity $\tau = M^* / F_{\mathrm{in}}$.
+
 ### Supporting Namespaces (`Megatheorems` & `Meta`)
 
-- **`ChemPaperLib/Meta/`** (`proved` in `v0.1`): Typed domain enums, entry kinds, proof statuses, and axiom profiles (`ChemPaperLib/Meta/Status.lean`).
+- **`ChemPaperLib/Meta/`** (`proved` in `v0.1`, updated to 21 domains): Typed domain enums, entry kinds, proof statuses, and axiom profiles (`ChemPaperLib/Meta/Status.lean`).
 - **`ChemPaperLib/Megatheorems/`** (`v0.1` infrastructure ready): Audited upstream textbook axioms missing from Mathlib, tracked in `registry.yaml` for systematic discharge (see [`ChemPaperLib/Megatheorems/README.md`](ChemPaperLib/Megatheorems/README.md)).
+
+### Cross-Cutting Sub-Namespaces
+
+To maintain complete disciplinary coverage without fragmenting the top-level taxonomy, six interdisciplinary subfields map cleanly onto explicit sub-namespaces within the 19 scientific domains:
+
+| Cross-Cutting Subfield | Target Sub-Namespace(s) | Representative Scope |
+|---|---|---|
+| Solutions & Electrolytes | `Thermodynamics.SolutionsAndElectrolytes` | Activity coefficients, Debye–Hückel / Pitzer models, osmotic pressure, Donnan equilibria (reused by `Electrochemistry`) |
+| Colloid & Interface | `SurfaceAndCatalysis.ColloidAndInterface` | DLVO stability, Young–Laplace & Kelvin equations, electrical double layers, CMC (bridging `PolymerAndSoftMatter.SelfAssembly`) |
+| Medicinal Chemistry, Chemical Biology & PK/PD | `Biochemistry.MedicinalAndPKPD` | Receptor–ligand binding equilibria (Hill, Cheng–Prusoff) and compartmental PK/PD ODEs (reusing `Dynamics`) |
+| Chemical Topology & Supramolecular Chemistry | `Structure.ChemicalTopology` + `OrganicAndInorganic.Supramolecular` | Molecular knots, catenanes, rotaxanes (`Structure`), and host–guest binding isotherms (`OrganicAndInorganic`) |
+| Astrochemistry & Plasma Chemistry | `Kinetics.AstroAndPlasma` + `StatisticalMechanics.IonizationEquilibria` | Extreme-regime reaction networks, low-temperature tunneling kinetics, and Saha ionization equilibria |
+| Process Safety & Green Chemistry | `ChemicalEngineering.ProcessSafetyAndGreen` | Thermal-runaway stability boundaries, atom economy, and stoichiometric E-factor bounds (reusing `Foundations.Stoichiometry`) |
 
 ---
 
@@ -168,7 +246,7 @@ Because `Physlib/Thermodynamics` is reported as minimal, chemical thermodynamics
 |---|---|---|---|
 | **`v0.1` — Infrastructure, CI & Core Foundations** | Initial Lean 4.34.1 + Mathlib `v4.34.1` build, kernel axiom CI (`verify_axioms.sh`, `check_repo.py`), initial `Meta.Status` & `Foundations.Units` modules, `Megatheorems` registry, whole-chemistry roadmap | `Meta`, `Foundations`, `Megatheorems` | Completed |
 | **Milestone 1 (`v0.2`) — CRNT & Electrocatalysis Vertical Slice + `v4.36.0` CI Hardening** | **82 kernel-verified theorems** across 14 audited entries (`standard_only`, zero `sorry`) verified on **Lean 4.36.0 / Mathlib `v4.36.0`** with hardened `v0.2` CI guards: 8 core `ChemPaperLib` modules (49 theorems), 4 complete paper formalizations (`M1-B1` Deficiency Theory, `M1-B2` Complex-Balanced GAC, `M1-A1` HER/OER Electrocatalysis, `M1-A2` Frumkin/Temkin Multistationarity; 31 theorems), `M1-GAC-Conjecture` (1 theorem), and `M1-GAC-Comparator` (1 theorem) | `Kinetics`, `SurfaceAndCatalysis`, `Electrochemistry`, `Thermodynamics`, `Dynamics` | **`proved` (Current Release)** |
-| **Milestone 2 (`v0.3+` candidates) — Cross-Chemistry Expansion** | Audited ecosystem evaluation & bridging (`Physlib`, `formal-papers`, `lean_dft`, `fqchem`, subject to independent reproduction and CI verification) plus five prioritized whole-chemistry tracks (detailed below) covering stoichiometry/FBA, axiomatic thermodynamics & phase equilibria, phase-diagram convex hulls, chemical group representation theory, and QSSA / electronic-structure approximation-boundary auditing | All 12 scientific domains | `planned` |
+| **Milestone 2 (`v0.3+` candidates) — Cross-Chemistry Expansion** | Audited ecosystem evaluation & bridging (`Physlib`, `formal-papers`, `lean_dft`, `fqchem`, subject to independent reproduction and CI verification) plus five prioritized whole-chemistry tracks (detailed below) covering stoichiometry/FBA, axiomatic thermodynamics & phase equilibria, phase-diagram convex hulls, chemical group representation theory, and QSSA / electronic-structure approximation-boundary auditing | All 19 scientific domains | `planned` |
 
 ### Toolchain & Infrastructure Evolution
 
