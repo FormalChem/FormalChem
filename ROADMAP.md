@@ -27,7 +27,7 @@ FormalChem is designed to interoperate with the Lean 4 scientific ecosystem rath
 
 ### Upstream evaluation and independent reproduction policy
 
-**No external Lean library, proof or preprint is adopted as a dependency, or described as verified by FormalChem, until it has passed all of the following.**
+The following requirements govern new dependencies and claims of upstream verification. The current dependency table records what FormalChem uses and the checks documented here.
 
 1. **License and provenance.** An explicit Apache-2.0 or MIT `LICENSE` in the upstream repository, with a pinned commit SHA recorded in an `ATTRIBUTION.md` or `NOTICE` file. Unstated licenses and non-commercial or AI-restricted terms are excluded; license exclusion is a technical compatibility statement, not a judgement about the work.
 2. **Independent semantic review.** A reviewer with no history in the upstream project checks the definitions and theorem statements against the underlying chemistry and mathematics, looking for hidden hypotheses, degenerate definitions, unstated premises and conceptual drift.
@@ -86,6 +86,7 @@ FormalChem is not a formula card collection, a numerical engine, or a wrapper ar
 | **Milestone 3 Wave 2** — four new top-level domains | ChemicalEngineering (reactors, transport, separations), SpectroscopyAndPhotochemistry (selection rules, photophysics), NuclearAndRadiochemistry (decay chains, isotopes and stability), EnvironmentalAndGeochemistry (Pourbaix and carbonate, atmospheric and box models) | **proved** |
 | **Milestone 3 Wave 3** — last five domains | 10 modules, 124 theorems across Structure, QuantumChemistry, StatisticalMechanics, MaterialsAndSolidState, OrganicAndInorganic; completes 19/19 scientific domains | **`proved`** |
 | **Track B1** — frontier paper suites | `M4-A4` scaling wall for the four-electron OER/ORR cycle (21 theorems) and `M4-A5` non-ideal complex-balanced CRNT (24); 45 theorems, taking the repository to 55 entries / 707 theorems | **`proved`** |
+| **Conjecture track** — square-lattice self-avoiding walks | `CONJ-SquareLatticeSAW`: the Nienhuis scaling conjecture for self-avoiding walks on the square lattice, stated with real exponents and a strong asymptotic form, with sanity lemmas on the first walk counts; 4 audited declarations | **`statement_audited`** |
 | **Comparator challenges** — seven statement-audited interfaces | Classical results stated in minimal form for independent re-proof: Coulson–Rushbrooke pairing, Onsager reciprocity, Brillouin stationarity, the one-dimensional Ising correlation, the Flory–Huggins spinodal, Nernst–Planck equilibrium and Gale–Nikaido injectivity; 14 audited declarations: seven unproved general targets and seven proved witnesses | **`statement_audited`** |
 | **Open-problem line** — CRNT global attractor | The registered complex-balanced global attractor conjecture is proved through `Papers/ComplexBalancedGAC/ComparatorAdapter.lean`. Extensions beyond its hypotheses are separate candidate problems, not registered targets | **`proved`** |
 
@@ -138,7 +139,7 @@ The two theorem counts measure different things and are not interchangeable. `ke
 
 At that scale the registry has to stay usable, so content is split by what it claims:
 
-- **`formalization.yaml`** is the registry: 56 of its 63 current entries are `proved` and 7 are `statement_audited`, and the validator accepts all four documented statuses. Policy keeps bulk foundation roadmaps in the catalog rather than as `planned` rows here. It stays the machine-checked core of the repository.
+- **`formalization.yaml`** is the registry: 56 of its 64 current entries are `proved` and 8 are `statement_audited`, and the validator accepts all four documented statuses. Policy keeps bulk foundation roadmaps in the catalog rather than as `planned` rows here. It stays the machine-checked core of the repository.
 - **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** holds the foundation module targets, one file per domain so that two contributors claiming modules in different domains never touch the same file. These are statements of what could be built, not entries with proofs.
 - **`ComparatorChallenges/`** holds classical hard theorems stated in minimal form, so an outsider can re-prove them independently.
 - **`Conjectures/`** holds conjecture-track statements and may also hold their proofs. A proof kept elsewhere is recorded in the entry's `proof_path`. Admission requires a primary-literature check.
@@ -166,7 +167,7 @@ The table below proposes sub-namespaces for six interdisciplinary fields within 
 
 **Completed.** Lean 4.36.0 / Mathlib `v4.36.0` convergence, with all earlier results re-verified on the new line. CI enforces compiler-trust guards, the megatheorem automation firewall, the core-layer import boundary, and the exact synchronization of catalog and indexes described in [`docs/verification.md`](docs/verification.md).
 
-- **Statement hash lock (`scripts/statement_hashes.json`).** Fifteen statement files—six paper `Statement.lean` files, one top-level conjecture file, the proved comparator challenge and the seven statement-audited challenges—are pinned by SHA-256 and checked on every run. The lock is path-scoped by three patterns (`Conjectures/*.lean`, `ComparatorChallenges/*.lean`, `Papers/*/Statement.lean`) and is not recursive, so nested statements such as those under `Conjectures/Mohar/` are outside it. The lock covers whole files: editing a proof inside one of them changes the digest, and imported definition files are not covered, so "proof bodies only" remains a review rule rather than a machine guarantee. Extending the lock to definitions is still planned.
+- **Statement hash lock (`scripts/statement_hashes.json`).** Sixteen statement files—six paper `Statement.lean` files, two top-level conjecture files, the proved comparator challenge and the seven statement-audited challenges—are pinned by SHA-256 and checked on every run. The lock is path-scoped by three patterns (`Conjectures/*.lean`, `ComparatorChallenges/*.lean`, `Papers/*/Statement.lean`) and is not recursive, so nested statements such as those under `Conjectures/Mohar/` are outside it. The lock covers whole files: editing a proof inside one of them changes the digest, and imported definition files are not covered, so "proof bodies only" remains a review rule rather than a machine guarantee. Extending the lock to definitions is still planned.
 - **Fault-injection self-test (`scripts/self_test_ci.py`).** A miniature project is built in a temporary directory and the checkers are run against deliberately defective inputs—a tampered statement, a fake proof, an unauthorized axiom, an unregistered statement—so that "the checker catches X" is demonstrated rather than assumed.
 
 **Planned.**

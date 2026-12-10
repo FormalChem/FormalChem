@@ -24,7 +24,8 @@
 | 当 $c$ 与 $x$ 均为正时，活度比为正；其对数是以复合物的化学计量系数加权的物种对数活度差之和 | `activityRatio_pos`、`log_activityRatio_eq` |
 | 在 $G$ 对称且 $c$、$x$ 均为正时，给出广义自由能的方向导数 | `generalizedFreeEnergy_line` |
 | Laplacian 分解为复合物流入减流出 | `laplacian_eq_inflow_sub_outflow` |
-| 在正速率、正的非理想复平衡参考态与对称 $G$ 下，沿非理想 ODE 的正解，自由能的导数（含初始时刻的右导数）等于非正的耗散表达式；该表达式为零当且仅当每条反应的源与靶活度比相等 | `dissipation_hasDerivAt`、`dissipation_hasDerivWithinAt_zero`、`dissipation_nonpos`、`dissipation_eq_zero_iff` |
+| 在正速率、正的非理想复平衡参考态与对称 $G$ 下，沿非理想 ODE 正解的自由能导数（含零时刻右导数）等于耗散表达式 | `dissipation_hasDerivAt`、`dissipation_hasDerivWithinAt_zero` |
+| 在正速率、正的非理想复平衡参考态与正组成下，耗散表达式非正，且恰在每条反应两端的活度比相等时为零 | `dissipation_nonpos`、`dissipation_eq_zero_iff` |
 | 在速率均为正且 $G$ 对称正半定时，每个正相容类至多有一个正的非理想复平衡态 | `nonIdealComplexBalanced_unique_pos` |
 | $G = I$ 的交换网络复平衡见证（显式） | `nonIdealBalanced_witness_identity` |
 | 正半定相互作用蕴含 Frumkin 单稳判据 | `frumkinMonostableMatrix_of_psd` |

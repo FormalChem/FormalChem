@@ -7,8 +7,8 @@ The 21 registered domains—19 scientific plus `Megatheorems` and `Meta`—defin
 For how statuses and axiom profiles are defined, see [`architecture.md`](architecture.md). For the audit that produces them, [`verification.md`](verification.md).
 ## Status summary
 
-- **All 19 scientific domains now carry kernel-verified modules**, alongside the `Meta` and `Megatheorems` infrastructure namespaces. The registry holds **63 entries**: 56 `proved` entries with **771 theorems**, plus 7 `statement_audited` comparator challenges carrying 14 audited declarations: seven unproved general targets and seven proved witnesses; 20 of the 21 registered namespaces have entries, and `Megatheorems` holds no registered axiom.
-- **By layer:** foundations 6 entries / 53 theorems; core physical and theoretical chemistry 28 / 313; chemical subdisciplines and computation 12 / 177; materials, interfaces and applied chemistry 17 / 228.
+- **All 19 scientific domains now carry kernel-verified modules**, alongside the `Meta` and `Megatheorems` infrastructure namespaces. The registry holds **64 entries**: 56 `proved` entries with **771 theorems**, plus 8 `statement_audited` entries carrying 18 audited declarations: eight unproved general targets and ten witnesses and sanity lemmas; 20 of the 21 registered namespaces have entries, and `Megatheorems` holds no registered axiom.
+- **By layer:** foundations 6 entries / 53 theorems; core physical and theoretical chemistry 28 / 313; chemical subdisciplines and computation 12 / 177; materials, interfaces and applied chemistry 18 / 228.
 - **`Megatheorems`** is the registry for audited upstream axioms and is empty, so every registered theorem uses the `standard_only` profile: `propext`, `Classical.choice`, `Quot.sound`. Vendored code compiled from upstream modules is identified per entry.
 - **Next coverage line** is not another domain but depth: foundation module targets not yet in the registry, classical hard theorems stated as comparator challenges, and genuinely open conjectures are tracked separately. See the two participation paths in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
@@ -134,7 +134,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M1-Network` | `Kinetics/Network.lean` | 8 | Finite reaction networks, complexes, linkage classes, deficiency $\delta = n - \ell - s$ |
 | `M1-MassAction` | `Kinetics/MassAction.lean` | 4 | Mass-action vector field, positive rates, complex balance, stoichiometric compatibility classes |
 | `M2-KineticsBridge` | `Kinetics/StoichiometryBridge.lean` | 7 | Integer net-stoichiometry mapping into `Foundations.Stoichiometry`; stoichiometric-subspace and rank equality, compatibility-class conservation, rank–nullity |
-| `M4-A5` | `Papers/NonIdealCRNT` | 24 | Non-ideal complex-balanced networks: activities as ideal monomials times a lateral-interaction Boltzmann factor, a generalized Horn–Jackson free energy and dissipation, uniqueness of the positive complex-balanced equilibrium, a Frumkin-monostability bridge under positive semidefinite interactions, and a counterexample where a non-weakly-reversible network has a positive equilibrium that is not persistent |
+| `M4-A5` | `Papers/NonIdealCRNT` | 24 | Non-ideal complex-balanced networks: activities as ideal monomials times a lateral-interaction Boltzmann factor, a generalized Horn–Jackson free energy and dissipation, at most one positive non-ideal complex-balanced state per positive compatibility class for positive rates and symmetric positive semidefinite interactions, a Frumkin-monostability bridge under positive semidefinite interactions, and a non-weakly-reversible network with a positive equilibrium and a positive trajectory in the same class tending to zero |
 | `M1-B1` | `Papers/DeficiencyTheory` | 8 | Feinberg deficiency zero and deficiency one theorems: absence of positive equilibria and periodic orbits without weak reversibility, existence and uniqueness per compatibility class, local asymptotic stability, at-most-one and weakly reversible uniqueness statements |
 | `M1-B2` | `Papers/ComplexBalancedGAC` | 4 | Complex-balanced global attractor theorem: single linkage class (Anderson 2011), Wiuf (2026) main theorem and local boundary exclusion, and the general complex-balanced case |
 | `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | 1 | Formal statement of the global attractor conjecture for finite mass-action networks, discharged through the adapter. The independent semantic review record for this and the other entries is 待核定; see [`AI-POLICY.md`](../AI-POLICY.md) |
@@ -268,7 +268,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ---
 
-### `PolymerAndSoftMatter` — 3 entries, 38 theorems
+### `PolymerAndSoftMatter` — 4 entries, 38 theorems
 
 
 | Entry | Module | Theorems | Content |
@@ -276,6 +276,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M3-StepGrowth` | `PolymerAndSoftMatter/StepGrowth.lean` | 22 | Carothers relation, Schulz–Flory distributions with dispersity $Đ = 1 + p$, Flory–Stockmayer gelation threshold $p_c = 1/(f-1)$ with diverging weight-average degree of polymerization, tree-cluster branching model |
 | `M3-FloryHuggins` | `PolymerAndSoftMatter/FloryHuggins.lean` | 16 | Incompressible binary lattice mixing free energy, spinodal curve, unique critical consolute point $(\phi_c, \chi_c)$ for degree of polymerization $N \ge 1$ |
 | `CMP-FloryHugginsSpinodal` | `ComparatorChallenges/FloryHugginsSpinodal.lean` | — | `statement_audited`. Multi-component Flory–Huggins spinodal criterion: stationarity on the simplex plus a positive-definite Hessian on its tangent space is sufficient for a strict local minimum; 2 audited statements |
+| `CONJ-SquareLatticeSAW` | `Conjectures/SquareLatticeSAW.lean` | — | `statement_audited`. Nienhuis scaling conjecture for self-avoiding walks on the square lattice, stated with real exponents and a strong asymptotic form, plus three sanity lemmas on the walk counts at $n = 0, 1, 2$; 4 audited declarations |
 
 *Assumptions.* Ideal step-growth with conversion $p$ and initial functional-group ratio $r$; the branching model describes tree-like clusters strictly below the gel point, so post-gel connectivity is outside its scope. Flory–Huggins assumes an incompressible lattice with a site per solvent molecule and $N$ sites per chain, differentiating at fixed $\chi$.
 

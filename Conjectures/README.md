@@ -2,9 +2,11 @@
 
 > 中文版： [`README.zh-CN.md`](README.zh-CN.md)。英文页为准；两页在同一次提交内维护。
 
-> **Current Status (`v0.2`, `Lean 4.36.0` / `Mathlib v4.36.0`):** **2 verified formalizations** —
+> **Current Status (`v0.2`, `Lean 4.36.0` / `Mathlib v4.36.0`):** **2 verified formalizations and 1 audited open statement** —
 > 1. [`Conjectures/ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean) (`M1-GAC-Conjecture`, `Kinetics`, `proved` via [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean), `standard_only`, building on vendored Apache-2.0 persistence modules from [`openai/math`](https://github.com/openai/math) Family 149 / [`BitMiracle-AI/detailed-balance-gac`](https://github.com/BitMiracle-AI/detailed-balance-gac) compiled in FormalChem and respectfully acknowledging independent prior-art work reported in [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) [MIT]); and
 > 2. [`Conjectures/Mohar/`](Mohar/README.md) (`Conjecture-Mohar-MedianEigenvalues`, `Structure`, `proved`, `standard_only`, a suite of 52 Lean 4 modules, with 64 verified declarations registered from eight of them, covering Mohar's median eigenvalue conjecture for all integer $d \ge 2$, disconnected and connected disproofs of Acharya–Jiang–Zhang Conjecture 6.4, quantitative non-projective-plane and $d = 4$ spectral gaps, and structural bounds and moment obstructions toward Conjecture 6.2).
+>
+> 3. [`Conjectures/SquareLatticeSAW.lean`](SquareLatticeSAW.lean) (`CONJ-SquareLatticeSAW`, `PolymerAndSoftMatter`, `statement_audited`, `pending_proof`, hash-locked): the Nienhuis scaling conjecture for self-avoiding walks on the square lattice, stated with real exponents and a strong asymptotic form, with sanity lemmas on the walk counts at $n = 0, 1, 2$ and an independent review confirming the problem is still open.
 >
 > All remaining multi-domain backlog items below remain `candidate` targets ready for drafting and semantic audit.
 

@@ -5,17 +5,17 @@
 
 面向 FormalChem 头条结论的最小导入、自包含 Lean 4 陈述目标，参考 `openai/math` 中的 comparator challenges。
 
-> **当前状态：** 共八份挑战。一份已证——[`ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean)，登记条目 `M1-GAC-Comparator`，经 [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean) 在 `standard_only` 公理下 `proved`。另七份为 `statement_audited`：每份以一个已证见证对应一个尚未证明的一般命题，经独立审查并固定在 `scripts/statement_hashes.json` 中，一般命题本身在仓内尚无证明。
+> **当前状态：** 共八份挑战。一份已证——[`ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean)，登记条目 `M1-GAC-Comparator`，其声明为 `comparator_globalAttractor`，经 [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean) 在 `standard_only` 公理下 `proved`。另七份为 `statement_audited`：每份以一个已证见证对应一个尚未证明的一般命题，经独立审查并固定在 `scripts/statement_hashes.json` 中，一般命题本身在仓内尚无证明。
 
-| 挑战 | 域 | 陈述要求什么 |
-|---|---|---|
-| [`CoulsonRushbrooke.lean`](CoulsonRushbrooke.lean) | `Structure` | 对对角块为零、跨部键级非负的二分 Hückel 矩阵，$P(-\lambda) = (-1)^{p+q}P(\lambda)$，且每个特征值 $\lambda$ 都有 $-\lambda$ 与之镜像 |
-| [`OnsagerReciprocity.lean`](OnsagerReciprocity.lean) | `Thermodynamics` | 细致平衡处，线性化质量作用 Jacobian 经正对角加权后对称 |
-| [`BrillouinStationarity.lean`](BrillouinStationarity.lean) | `QuantumChemistry` | 对对称的 $F$ 与正交占据投影 $P$，在任意反对称旋转生成元下的驻值性推出 $(1-P)FP = 0$ |
-| [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | 有限开边界 Ising 链、至少一条键、均匀近邻耦合 $J$、外场为零且 $\beta > 0$ 时，对 $i \le j$ 有 $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ |
-| [`FloryHugginsSpinodal.lean`](FloryHugginsSpinodal.lean) | `PolymerAndSoftMatter` | 在单形上驻值且切空间 Hessian 正定，是严格局部极小的充分条件 |
-| [`NernstPlanckEquilibrium.lean`](NernstPlanckEquilibrium.lean) | `Electrochemistry` | 在一维电池中，单一物种的零通量微分方程推出 Boltzmann 浓度分布 $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$ |
-| [`GaleNikaidoInjectivity.lean`](GaleNikaidoInjectivity.lean) | `Kinetics` | 若速率常数严格为正，且质量作用速度场的 Jacobian 在整个正正交象限内均为 P-矩阵，则该场在该象限内单射 |
+| 挑战 | 域 | 陈述要求什么 | Lean 声明 |
+|---|---|---|---|
+| [`CoulsonRushbrooke.lean`](CoulsonRushbrooke.lean) | `Structure` | 对对角块为零、跨部键级非负的二分 Hückel 矩阵，$P(-\lambda) = (-1)^{p+q}P(\lambda)$，且每个特征值 $\lambda$ 都有 $-\lambda$ 与之镜像 | `AlternantPairing`, `alternantPairing_witness` |
+| [`OnsagerReciprocity.lean`](OnsagerReciprocity.lean) | `Thermodynamics` | 细致平衡处，线性化质量作用 Jacobian 经正对角加权后对称 | `Reciprocity`, `reciprocity_witness` |
+| [`BrillouinStationarity.lean`](BrillouinStationarity.lean) | `QuantumChemistry` | 对对称的 $F$ 与正交占据投影 $P$，在任意反对称旋转生成元下的驻值性推出 $(1-P)FP = 0$ | `FockProjectorStationarity`, `fockProjectorStationarity_witness` |
+| [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | 有限开边界 Ising 链、至少一条键、均匀近邻耦合 $J$、外场为零且 $\beta > 0$ 时，对 $i \le j$ 有 $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ | `CorrelationDecay`, `correlationDecay_witness` |
+| [`FloryHugginsSpinodal.lean`](FloryHugginsSpinodal.lean) | `PolymerAndSoftMatter` | 在单形上驻值且切空间 Hessian 正定，是严格局部极小的充分条件 | `SpinodalCriterion`, `spinodalCriterion_witness` |
+| [`NernstPlanckEquilibrium.lean`](NernstPlanckEquilibrium.lean) | `Electrochemistry` | 在一维电池中，单一物种的零通量微分方程推出 Boltzmann 浓度分布 $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$ | `ZeroFluxEquilibrium`, `zeroFluxEquilibrium_witness` |
+| [`GaleNikaidoInjectivity.lean`](GaleNikaidoInjectivity.lean) | `Kinetics` | 若速率常数严格为正，且质量作用速度场的 Jacobian 在整个正正交象限内均为 P-矩阵，则该场在该象限内单射 | `InjectivityCriterion`, `injectivityCriterion_witness` |
 
 ## 为什么要这个目录
 

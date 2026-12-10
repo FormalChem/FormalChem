@@ -13,7 +13,7 @@ Formalization of the non-equilibrium steady states of two standard electrocataly
 | Result | Lean declaration |
 |---|---|
 | Two-species VHT state reduces to a scalar interval ODE, with the lift recovering both coordinates | `vht_2d_equiv_1d` |
-| Under the inward-flux condition: unique steady state, existence and uniqueness of the forward solution, interior positivity, exponential convergence | `vht_existsUnique_ness_and_exp_convergence` |
+| Under inward flux: the unique steady state in $[0,1]$ is interior. Each initial value in $[0,1]$ has a unique global forward solution that stays in $[0,1]$, is interior for $t > 0$, and converges exponentially | `vht_existsUnique_ness_and_exp_convergence` |
 | At nonzero overpotential, for a thermodynamically consistent parameter set (`p.ThermodynamicallyConsistent`): no detailed balance, strictly positive entropy production, nonzero current with the correct sign | `vht_ness_nonzero_current_of_overpotential` |
 | A concrete rate set that violates the Wegscheider cycle condition, has a steady state, carries nonzero individual step fluxes, is not detailed balanced, and yet has zero net current | `vht_no_wegscheider_zero_current_counterexample` |
 | VHT steady-state current, as a function of the cathodic drive $u = -f\eta$, is differentiable with positive derivative and strictly monotone | `vht_polarization_strictMono` |

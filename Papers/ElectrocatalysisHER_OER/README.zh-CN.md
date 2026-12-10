@@ -14,7 +14,7 @@
 | 结论 | Lean 声明 |
 |---|---|
 | 两物种 VHT 状态归约为标量区间 ODE，提升映射恢复两个坐标 | `vht_2d_equiv_1d` |
-| 在内向通量条件下：唯一稳态、前向解的存在唯一性、内部正性、指数收敛 | `vht_existsUnique_ness_and_exp_convergence` |
+| 内向通量条件下，区间 $[0,1]$ 内有唯一稳态且位于内部。从该区间内任一初值出发，全局前向解唯一，始终留在区间内，在 $t > 0$ 时位于内部，并指数收敛 | `vht_existsUnique_ness_and_exp_convergence` |
 | 非零过电位、且参数组热力学一致（`p.ThermodynamicallyConsistent`）时：无细致平衡、熵产生严格为正、电流非零且符号正确 | `vht_ness_nonzero_current_of_overpotential` |
 | 一组具体速率：违反 Wegscheider 循环条件，存在稳态，分步通量非零，非细致平衡，而净电流为零 | `vht_no_wegscheider_zero_current_counterexample` |
 | VHT 稳态电流作为阴极驱动 $u = -f\eta$ 的函数可微、导数正、严格单调 | `vht_polarization_strictMono` |

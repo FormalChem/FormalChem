@@ -8,8 +8,8 @@
 状态与公理配置的定义见 [`architecture.md`](architecture.md)，产出它们的审计见 [`verification.md`](verification.md)。
 ## 状态总览
 
-- **19 个科学域现已全部有内核验证模块**，另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿现有 **63 个条目**：56 条 `proved` 条目共 **771 条定理**，另有 7 条 `statement_audited` comparator 挑战，带 14 个已审声明：七个尚未证明的一般命题与七个已证见证；21 个登记命名空间中 20 个有内容，`Megatheorems` 未登记任何公理。
-- **按层：** 系统底座 6 条目 / 53 定理；核心物理与理论化学 28 / 313；化学分支与计算 12 / 177；材料、界面与应用化学 17 / 228。
+- **19 个科学域现已全部有内核验证模块**，另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿现有 **64 个条目**：56 条 `proved` 条目共 **771 条定理**，另有 8 个 `statement_audited` 条目，带 18 个已审声明：八个尚未证明的一般命题与十个见证及健全性引理；21 个登记命名空间中 20 个有内容，`Megatheorems` 未登记任何公理。
+- **按层：** 系统底座 6 条目 / 53 定理；核心物理与理论化学 28 / 313；化学分支与计算 12 / 177；材料、界面与应用化学 18 / 228。
 - **`Megatheorems`** 是已审计上游公理的注册表，当前为空，因此每个登记定理都使用 `standard_only` 配置：`propext`、`Classical.choice`、`Quot.sound`。由上游模块编译而来的 vendored 代码逐条目注明。
 - **下一条覆盖线**不是新域，而是深度：尚未进入登记簿的地基模块目标、以 comparator 挑战形式陈述的经典硬定理，以及真正开放的猜想，三者分别追踪。见 [`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
@@ -137,7 +137,7 @@
 | `M1-Network` | `Kinetics/Network.lean` | 8 | 有限反应网络、复合物、连接类、亏度 $\delta = n - \ell - s$ |
 | `M1-MassAction` | `Kinetics/MassAction.lean` | 4 | 质量作用向量场、正速率、复平衡、化学计量相容类 |
 | `M2-KineticsBridge` | `Kinetics/StoichiometryBridge.lean` | 7 | 整数净化学计量矩阵映射进 `Foundations.Stoichiometry`；化学计量子空间与秩相等、相容类守恒、秩-零化度 |
-| `M4-A5` | `Papers/NonIdealCRNT` | 24 | 非理想复平衡网络：活度为理想单项式乘以侧向相互作用的 Boltzmann 因子，给出广义 Horn–Jackson 自由能与耗散、正复平衡平衡点的唯一性、正半定相互作用下的 Frumkin 单稳桥，以及一个非弱可逆网络存在非持久正平衡的反例 |
+| `M4-A5` | `Papers/NonIdealCRNT` | 24 | 非理想复平衡网络：活度为理想单项式乘以侧向相互作用的 Boltzmann 因子，给出广义 Horn–Jackson 自由能与耗散、正速率与对称正半定相互作用下每个正相容类至多有一个正的非理想复平衡态、正半定相互作用下的 Frumkin 单稳桥，以及一个非弱可逆网络，其正平衡态所在的相容类内有一条趋于零的正轨迹 |
 | `M1-B1` | `Papers/DeficiencyTheory` | 8 | Feinberg 亏零与亏一定理：无弱可逆时不存在正平衡与正周期轨道；正相容类内的存在唯一性；局部渐近稳定性；至多一个与弱可逆唯一性陈述 |
 | `M1-B2` | `Papers/ComplexBalancedGAC` | 4 | 复平衡全局吸引子定理：单连接类（Anderson 2011）、Wiuf（2026）主定理与局部排边界、以及一般复平衡情形 |
 | `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | 1 | 有限质量作用网络上全局吸引子猜想的正式陈述，经适配器消解。本条目及其余条目的独立语义审查记录为待核定，见 [`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) |
@@ -252,7 +252,7 @@
 | `M4-A4` | `Papers/ElectrocatalysisScalingWall` | 21 | 四电子 OER/ORR 循环的热力学标度墙：线性标度关系与循环闭合固定两组不相交步骤能之和，两组均值中的较大值给出最高步骤自由能的下界、进而界定理论过电位，且有显式参数族取到该界；标度墙在临界标度截距处恰好消失 |
 | `CMP-NernstPlanckEquilibrium` | `ComparatorChallenges/NernstPlanckEquilibrium.lean` | — | `statement_audited`。在一维电池中，单一物种的零通量微分方程推出 Boltzmann 浓度分布 $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$；2 个已审声明，一个一般命题与一个见证 |
 
-*假设。* Marcus 使用零电子耦合的透热近似、公共正力常数与算术平均重组能；交叉关系另需几何平均前因子。HER 假设内向通量条件与位点守恒；非零电流结论另需 $\eta \ne 0$ 与 `p.ThermodynamicallyConsistent`。OER 假设四步循环上正速率常数，单调性二分由转移系数 $\alpha_i$ 控制。标度墙套件假设平衡电位 $U$ 下的四电子循环满足线性关系 $\Delta G_{\mathrm{OOH}} = \Delta G_{\mathrm{OH}} + c$；其结论界定决速步能量与理论过电位，并有参数族取到该界。
+*假设。* Marcus 使用零电子耦合的透热近似、公共正力常数与算术平均重组能；交叉关系另需几何平均前因子。HER 假设内向通量条件与位点守恒；非零电流结论另需 $\eta \ne 0$ 与 `p.ThermodynamicallyConsistent`。OER 假设四步循环上正速率常数，单调性二分由转移系数 $\alpha_i$ 控制。标度墙套件假设平衡电位 $U$ 下的四电子循环满足线性关系 $\Delta G_{\mathrm{OOH}} = \Delta G_{\mathrm{OH}} + c$；其结论给出最高步骤自由能与理论过电位，并有参数族取到过电位下界。
 
 *开放。* 由电化学势相等推导 Nernst 平衡电位；Tafel 渐近与交换电流扩展；标度关系下的多中间体过电位界。
 
@@ -269,7 +269,7 @@
 
 ---
 
-### `PolymerAndSoftMatter` —— 3 个条目，38 条定理
+### `PolymerAndSoftMatter` —— 4 个条目，38 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -277,6 +277,7 @@
 | `M3-StepGrowth` | `PolymerAndSoftMatter/StepGrowth.lean` | 22 | Carothers 关系、Schulz–Flory 分布与分散度 $Đ = 1 + p$、Flory–Stockmayer 凝胶阈值 $p_c = 1/(f-1)$ 与重均聚合度发散、树状簇支化模型 |
 | `M3-FloryHuggins` | `PolymerAndSoftMatter/FloryHuggins.lean` | 16 | 不可压缩二元格点混合自由能、旋节线、$N \ge 1$ 时唯一临界会溶点 $(\phi_c, \chi_c)$ |
 | `CMP-FloryHugginsSpinodal` | `ComparatorChallenges/FloryHugginsSpinodal.lean` | — | `statement_audited`。多组分 Flory–Huggins 旋节线判据：在单形上驻值且 Hessian 在其切空间上正定，是严格局部极小的充分条件；2 条已审陈述 |
+| `CONJ-SquareLatticeSAW` | `Conjectures/SquareLatticeSAW.lean` | — | `statement_audited`。方晶格自回避行走的 Nienhuis 标度猜想，以实指数与强渐近形式陈述，另附 $n = 0, 1, 2$ 处行走计数的三条健全性引理；4 个已审声明 |
 
 *假设。* 理想逐步增长，转化率 $p$，初始官能团比 $r$；支化模型描述凝胶点以下的树状簇，因此凝胶后连通性不在其范围内。Flory–Huggins 假设不可压缩格点，每个溶剂分子占一位、每条链占 $N$ 位，求导时 $\chi$ 固定。
 

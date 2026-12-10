@@ -59,4 +59,4 @@ Contributions are accepted under Apache-2.0. Vendored code retains its upstream 
 
 ## Review record
 
-The checker requires a nonempty `semantic_audit_record` for each `statement_audited` entry. The seven current records describe the review's scope and outcome and identify it as independent and cross-model; reviewer identity and date are 待核定 rather than recorded. For the entries already at `proved`, the catalog does not require the field and no such records are stored in this repository; their public audit record is **待核定**, and this document does not assert that it exists.
+The checker requires a nonempty `semantic_audit_record` for each `statement_audited` entry. The eight current records describe the review's scope and outcome and identify it as independent and cross-model; reviewer identity and date are 待核定 rather than recorded. For the entries already at `proved`, the catalog does not require the field and no such records are stored in this repository; their public audit record is **待核定**, and this document does not assert that it exists.

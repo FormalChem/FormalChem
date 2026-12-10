@@ -4,17 +4,17 @@
 
 Minimal-import, self-contained Lean 4 statement targets for headline FormalChem results, in the spirit of the comparator challenges in `openai/math`.
 
-> **Current status:** eight challenges. One is proved — [`ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean), registry entry `M1-GAC-Comparator`, proved through [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean) under `standard_only` axioms. Seven are `statement_audited`: each pairs an unproved general target with a proved witness, is independently reviewed and is pinned in `scripts/statement_hashes.json`. No proof of the general statement exists in the repository yet.
+> **Current status:** eight challenges. One is proved — [`ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean), registry entry `M1-GAC-Comparator` with declaration `comparator_globalAttractor`, proved through [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean) under `standard_only` axioms. Seven are `statement_audited`: each pairs an unproved general target with a proved witness, is independently reviewed and is pinned in `scripts/statement_hashes.json`. No proof of the general statement exists in the repository yet.
 
-| Challenge | Domain | What the statement asks for |
-|---|---|---|
-| [`CoulsonRushbrooke.lean`](CoulsonRushbrooke.lean) | `Structure` | For a bipartite Hückel matrix with zero diagonal blocks and nonnegative inter-part bond orders, $P(-\lambda) = (-1)^{p+q}P(\lambda)$, and every eigenvalue $\lambda$ is mirrored by $-\lambda$ |
-| [`OnsagerReciprocity.lean`](OnsagerReciprocity.lean) | `Thermodynamics` | At detailed balance the linearised mass-action Jacobian is symmetric after a positive diagonal weighting |
-| [`BrillouinStationarity.lean`](BrillouinStationarity.lean) | `QuantumChemistry` | For symmetric $F$ and an orthogonal occupied projector $P$, stationarity under every skew-symmetric rotation generator implies $(1-P)FP = 0$ |
-| [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | On a finite open Ising chain with at least one bond, uniform nearest-neighbour coupling $J$, zero external field and $\beta > 0$, $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ for $i \le j$ |
-| [`FloryHugginsSpinodal.lean`](FloryHugginsSpinodal.lean) | `PolymerAndSoftMatter` | Stationarity plus a positive-definite Hessian on the simplex tangent space is sufficient for a strict local minimum |
-| [`NernstPlanckEquilibrium.lean`](NernstPlanckEquilibrium.lean) | `Electrochemistry` | For one species in a one-dimensional cell, the zero-flux ODE implies the Boltzmann profile $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$ |
-| [`GaleNikaidoInjectivity.lean`](GaleNikaidoInjectivity.lean) | `Kinetics` | With strictly positive rate constants and a P-matrix Jacobian throughout the positive orthant, the mass-action velocity field is injective on that orthant |
+| Challenge | Domain | What the statement asks for | Lean declarations |
+|---|---|---|---|
+| [`CoulsonRushbrooke.lean`](CoulsonRushbrooke.lean) | `Structure` | For a bipartite Hückel matrix with zero diagonal blocks and nonnegative inter-part bond orders, $P(-\lambda) = (-1)^{p+q}P(\lambda)$, and every eigenvalue $\lambda$ is mirrored by $-\lambda$ | `AlternantPairing`, `alternantPairing_witness` |
+| [`OnsagerReciprocity.lean`](OnsagerReciprocity.lean) | `Thermodynamics` | At detailed balance the linearised mass-action Jacobian is symmetric after a positive diagonal weighting | `Reciprocity`, `reciprocity_witness` |
+| [`BrillouinStationarity.lean`](BrillouinStationarity.lean) | `QuantumChemistry` | For symmetric $F$ and an orthogonal occupied projector $P$, stationarity under every skew-symmetric rotation generator implies $(1-P)FP = 0$ | `FockProjectorStationarity`, `fockProjectorStationarity_witness` |
+| [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | On a finite open Ising chain with at least one bond, uniform nearest-neighbour coupling $J$, zero external field and $\beta > 0$, $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ for $i \le j$ | `CorrelationDecay`, `correlationDecay_witness` |
+| [`FloryHugginsSpinodal.lean`](FloryHugginsSpinodal.lean) | `PolymerAndSoftMatter` | Stationarity plus a positive-definite Hessian on the simplex tangent space is sufficient for a strict local minimum | `SpinodalCriterion`, `spinodalCriterion_witness` |
+| [`NernstPlanckEquilibrium.lean`](NernstPlanckEquilibrium.lean) | `Electrochemistry` | For one species in a one-dimensional cell, the zero-flux ODE implies the Boltzmann profile $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$ | `ZeroFluxEquilibrium`, `zeroFluxEquilibrium_witness` |
+| [`GaleNikaidoInjectivity.lean`](GaleNikaidoInjectivity.lean) | `Kinetics` | With strictly positive rate constants and a P-matrix Jacobian throughout the positive orthant, the mass-action velocity field is injective on that orthant | `InjectivityCriterion`, `injectivityCriterion_witness` |
 
 ## Why this directory exists
 

@@ -21,7 +21,8 @@ Formalization of complex balance and a generalized Horn–Jackson free energy fo
 | For positive $c$ and $x$, activity ratios are positive, and the logarithm of a ratio is the complex-weighted sum of species log-activity differences | `activityRatio_pos`, `log_activityRatio_eq` |
 | The directional derivative of the generalized free energy, computed for symmetric $G$ and positive $c$ and $x$ | `generalizedFreeEnergy_line` |
 | The Laplacian splits into complex inflow minus outflow | `laplacian_eq_inflow_sub_outflow` |
-| For positive rates, a positive non-ideal complex-balanced reference and symmetric $G$, along positive solutions of the non-ideal ODE the free-energy derivative—including the right derivative at zero—equals a non-positive dissipation expression, which vanishes exactly when every reaction's source and target activity ratios agree | `dissipation_hasDerivAt`, `dissipation_hasDerivWithinAt_zero`, `dissipation_nonpos`, `dissipation_eq_zero_iff` |
+| For positive rates, a positive non-ideal complex-balanced reference and symmetric $G$, the free-energy derivative along positive solutions of the non-ideal ODE—including the right derivative at zero—equals the dissipation expression | `dissipation_hasDerivAt`, `dissipation_hasDerivWithinAt_zero` |
+| For positive rates, a positive non-ideal complex-balanced reference and a positive composition, the dissipation expression is nonpositive and vanishes exactly when the activity ratios agree at both ends of every reaction | `dissipation_nonpos`, `dissipation_eq_zero_iff` |
 | With positive rates and symmetric positive semidefinite $G$, each positive compatibility class contains at most one positive non-ideal complex-balanced equilibrium | `nonIdealComplexBalanced_unique_pos` |
 | Explicit balanced exchange-network witness with $G = I$ | `nonIdealBalanced_witness_identity` |
 | Positive semidefinite interactions imply the Frumkin monostability predicate | `frumkinMonostableMatrix_of_psd` |

@@ -28,7 +28,7 @@ FormalChem 旨在与 Lean 4 科学生态互操作，而不是把它切碎；同�
 
 ### 上游评估与独立复现政策
 
-**任何外部 Lean 库、证明或预印本，在通过下列全部条件之前，不作为依赖采纳，也不被描述为经 FormalChem 验证。**
+以下条件适用于新增依赖和上游验证声明。当前依赖表记录本仓使用的代码与已有记录支持的检查范围。
 
 1. **许可与溯源。** 上游仓库中存在明确的 Apache-2.0 或 MIT `LICENSE`，并在 `ATTRIBUTION.md` 或 `NOTICE` 中记录固定的 commit SHA。许可未声明、非商业或限制 AI 使用的条款一律排除；许可排除是技术兼容性判断，不是对工作本身的评价。
 2. **独立语义审查。** 与上游项目无渊源史的审查者核对其定义与定理陈述是否忠实于背后的化学与数学，排查隐藏假设、退化定义、未声明前提与概念漂移。
@@ -86,6 +86,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 | **Milestone 3 Wave 2** —— 四个新顶层域 | ChemicalEngineering（反应器、输运、分离）、SpectroscopyAndPhotochemistry（选择定则、光物理）、NuclearAndRadiochemistry（衰变链、同位素与稳定性）、EnvironmentalAndGeochemistry（Pourbaix 与碳酸盐、大气与箱室模型） | **`proved`** |
 | **Milestone 3 Wave 3** —— 最后五域 | 10 个模块、124 条定理，覆盖 Structure、QuantumChemistry、StatisticalMechanics、MaterialsAndSolidState、OrganicAndInorganic；实现 19/19 科学域 | **`proved`** |
 | **Track B1** —— 前沿论文套件 | `M4-A4` 四电子 OER/ORR 标度墙（21 条定理）与 `M4-A5` 非理想复平衡 CRNT（24 条）；共 45 条定理，仓库达 55 条目 / 707 定理 | **`proved`** |
+| **猜想路线** —— 方晶格自回避行走 | `CONJ-SquareLatticeSAW`：方晶格自回避行走的 Nienhuis 标度猜想，以实指数与强渐近形式陈述，并附首批行走计数的健全性引理；4 个已审声明 | **`statement_audited`** |
 | **Comparator 挑战** —— 七份 `statement_audited` 接口 | 以最小形式陈述、供独立重新证明的经典结论：Coulson–Rushbrooke 配对、Onsager 倒易关系、Brillouin 驻值性、一维 Ising 关联、Flory–Huggins 旋节线、Nernst–Planck 平衡与 Gale–Nikaido 单射性；14 个已审声明，包括七个尚未证明的一般命题和七个已证见证 | **`statement_audited`** |
 | **开放问题线** —— CRNT 全局吸引子 | 登记的复平衡全局吸引子猜想经 `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` 证出；其假设之外的推广是独立的候选问题，不是已登记目标 | **`proved`** |
 
@@ -140,7 +141,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 在该规模下登记簿必须保持可用，因此按"主张什么"分层：
 
-- **`formalization.yaml`** 是登记簿：当前 63 个条目中 56 条为 `proved`、7 条为 `statement_audited`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在地基目录，而不是作为 `planned` 行写在这里。它仍是仓库的机器校验核心。
+- **`formalization.yaml`** 是登记簿：当前 64 个条目中 56 条为 `proved`、8 条为 `statement_audited`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在地基目录，而不是作为 `planned` 行写在这里。它仍是仓库的机器校验核心。
 - **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** 保存地基模块目标，每域一个文件，使不同域的两个认领者不会改到同一文件。这些是"可以建什么"的登记，不是带证明的条目。
 - **`ComparatorChallenges/`** 保存以最小形式陈述的经典硬定理，供外部独立重新证明。
 - **`Conjectures/`** 保存猜想路线的陈述，也可保存其证明；另置的证明文件由条目的 `proof_path` 登记。准入须经一手文献核查。
@@ -168,7 +169,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 **已完成。** Lean 4.36.0 / Mathlib `v4.36.0` 收敛，此前全部结果在新版本线上重新验证。CI 执行编译器信任防线、megatheorem 自动化属性防火墙、核心层导入边界，以及 [`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) 所述的目录与索引精确同步。
 
-- **陈述哈希锁（`scripts/statement_hashes.json`）。** 十五份陈述文件——六份论文 `Statement.lean`、一份顶层猜想文件、已证的 comparator 挑战，以及七份 `statement_audited` 挑战——以 SHA-256 固定，每次运行都校验。锁按三条路径模式界定（`Conjectures/*.lean`、`ComparatorChallenges/*.lean`、`Papers/*/Statement.lean`），且不递归，因此 `Conjectures/Mohar/` 这类嵌套陈述不在其内。锁按整文件计算：在这些文件内部改动证明体同样会改变摘要，被导入的定义文件不在锁内，因此"只改证明体"仍是审查规则而非机器保证；把锁扩展到定义仍在计划中。
+- **陈述哈希锁（`scripts/statement_hashes.json`）。** 十六份陈述文件——六份论文 `Statement.lean`、两份顶层猜想文件、已证的 comparator 挑战，以及七份 `statement_audited` 挑战——以 SHA-256 固定，每次运行都校验。锁按三条路径模式界定（`Conjectures/*.lean`、`ComparatorChallenges/*.lean`、`Papers/*/Statement.lean`），且不递归，因此 `Conjectures/Mohar/` 这类嵌套陈述不在其内。锁按整文件计算：在这些文件内部改动证明体同样会改变摘要，被导入的定义文件不在锁内，因此"只改证明体"仍是审查规则而非机器保证；把锁扩展到定义仍在计划中。
 - **故障注入自测（`scripts/self_test_ci.py`）。** 在临时目录搭建微型项目，用故意有缺陷的输入——被篡改的陈述、假证明、未授权公理、未登记陈述——跑检查器，使"检查器能拦住什么"是被演示出来的，而不是假设出来的。
 
 **计划中。**
