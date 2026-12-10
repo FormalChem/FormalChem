@@ -18,7 +18,7 @@
 | 非零过电位、且参数组热力学一致（`p.ThermodynamicallyConsistent`）时：无细致平衡、熵产生严格为正、电流非零且符号正确 | `vht_ness_nonzero_current_of_overpotential` |
 | 一组具体速率：违反 Wegscheider 循环条件，存在稳态，分步通量非零，非细致平衡，而净电流为零 | `vht_no_wegscheider_zero_current_counterexample` |
 | VHT 稳态电流作为阴极驱动 $u = -f\eta$ 的函数可微、导数正、严格单调 | `vht_polarization_strictMono` |
-| OER：唯一内部稳态、前向解存在唯一、在 $\chi^2$ 与 $L^1$ 上指数衰减 | `oer_existsUnique_steady_and_exp_convergence` |
+| OER：正、逆反应速率均严格为正时，闭单纯形内唯一稳态且位于内部；任一闭单纯形初态都有唯一的全局前向解，在 $\chi^2$ 与 $L^1$ 下指数收敛 | `oer_existsUnique_steady_and_exp_convergence` |
 | OER：所有转移系数落在 $[0,1]$ 时极化严格单调 | `oer_polarization_strictMono_of_alpha_mem_Icc` |
 | OER：存在落在此区间外的转移系数时，某个电位处出现负微分电导 | `oer_polarization_ndc_of_alpha_not_mem_Icc` |
 

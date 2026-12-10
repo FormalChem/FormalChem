@@ -22,8 +22,8 @@
 | 开单形稳态由 $x = \theta_0$（$0 < x < 1$）满足折叠方程 $h_{\mathrm{fold}}(x) = \eta/2 - 3$ 参数化 | `twoInterm_steady_state_iff` |
 | $0 \le a \le 4$：每个 $\eta$ 都有唯一的开单形稳态 | `twoInterm_monostable_of_le_four` |
 | $0 \le a \le 4$：从闭单纯形出发全局收敛，闭单纯形不变，且每个开稳态都带同一稳态电流 | `twoInterm_global_convergence_of_le_four` |
-| $a > 4$：存在 $\eta$ 的窗口，恰有三个稳态——两个稳定结点夹一个鞍点，即双稳——窗口两端为非退化鞍结分岔 | `twoInterm_tristable_window_of_gt_four` |
-| $a = 6$、$\eta = 0$ 的具体见证：三个稳态，分支位置、电流区间与指标数据均给出 | `twoInterm_witness_a6_eta0` |
+| $a > 4$：存在 $\eta$ 的窗口，约化开单纯形内恰有三个稳态——两个稳定结点夹一个鞍点，即双稳——窗口两端为非退化鞍结分岔 | `twoInterm_tristable_window_of_gt_four` |
+| $a = 6$、$\eta = 0$ 的具体见证：约化开单纯形内三个稳态，分支位置、电流区间与指标数据均给出 | `twoInterm_witness_a6_eta0` |
 
 全部声明位于 `Papers.FrumkinMultistationarity.Statement`。
 

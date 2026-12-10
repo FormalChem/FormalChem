@@ -21,7 +21,7 @@
 | OER 与 ORR 的过电位下界 | `oer_overpotential_lower`、`orr_overpotential_lower` |
 | 界是锐的：显式参数族分别取到两个界 | `oer_sharp`、`orr_sharp` |
 | 标度墙的等号条件（双向） | `oer_wall_eq_iff`、`oer_wall_eq_iff_lower` |
-| 数值见证：步骤能量 $(0.86, 2.46, 4.06)$ eV、$U = 1.23$ V 时 OER 过电位为 $0.37$ | `oer_wall_value_3_2` |
+| 数值见证：*OH、*O 与 *OOH 的形成能取 $(0.86, 2.46, 4.06)$ eV、$U = 1.23$ V 时，OER 过电位为 $0.37$ | `oer_wall_value_3_2` |
 | 标度截距为 $2U$ 的见证处标度墙为零；结合过电位下界，这是它唯一能消失的情形 | `oer_wall_zero_at_c_eq_two_U` |
 | $U > 0$ 且截距不等于 $2U$ 时给出精确破缺见证 | `wall_breaking_witness` |
 | 平坦面刻画：在步骤能量均值为 $U$ 时，过电位为零当且仅当每个步骤能量都等于 $U$ | `flat_face_sup_iff`、`flat_face_overpotential_iff` |

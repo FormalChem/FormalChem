@@ -17,7 +17,7 @@ Formalization of the non-equilibrium steady states of two standard electrocataly
 | At nonzero overpotential, for a thermodynamically consistent parameter set (`p.ThermodynamicallyConsistent`): no detailed balance, strictly positive entropy production, nonzero current with the correct sign | `vht_ness_nonzero_current_of_overpotential` |
 | A concrete rate set that violates the Wegscheider cycle condition, has a steady state, carries nonzero individual step fluxes, is not detailed balanced, and yet has zero net current | `vht_no_wegscheider_zero_current_counterexample` |
 | VHT steady-state current, as a function of the cathodic drive $u = -f\eta$, is differentiable with positive derivative and strictly monotone | `vht_polarization_strictMono` |
-| OER: unique interior steady state, existence and uniqueness of the forward solution, exponential decay in $\chi^2$ and $L^1$ | `oer_existsUnique_steady_and_exp_convergence` |
+| OER, with strictly positive forward and reverse rates: a unique steady state in the closed simplex, lying in its interior, and for each closed-simplex initial state a unique global forward solution with exponential decay in $\chi^2$ and $L^1$ | `oer_existsUnique_steady_and_exp_convergence` |
 | OER: polarization strictly monotone when every transfer coefficient lies in $[0,1]$ | `oer_polarization_strictMono_of_alpha_mem_Icc` |
 | OER: negative differential conductance at some potential when some transfer coefficient lies outside $[0,1]$ | `oer_polarization_ndc_of_alpha_not_mem_Icc` |
 

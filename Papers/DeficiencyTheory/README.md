@@ -30,7 +30,7 @@ All declarations live in `Papers.DeficiencyTheory.Statement`.
 - **Deficiency.** $\delta = n - \ell - s$ computed by the core library from complexes, linkage classes and stoichiometric rank. The deficiency-one theorems assume `DeficiencyOneHypotheses`: every linkage class has deficiency at most one, the linkage-class deficiencies sum to the network deficiency, and each linkage class contains exactly one terminal strong linkage class. The last condition constrains the terminal structure of the reaction digraph; it is compatible with linkage deficiencies equal to one.
 - **Parallel reactions.** Parallel reaction channels may carry independent positive rates.
 
-The deficiency-one existence result is conditional: it assumes a positive equilibrium exists *somewhere* in the network and concludes uniqueness in each positive compatibility class. It does not assert that such an equilibrium exists.
+For fixed positive rates, the first deficiency-one result starts from one positive equilibrium and concludes uniqueness in each positive compatibility class. Under weak reversibility, the last result guarantees existence and uniqueness in every positive compatibility class.
 
 No thermodynamic assumption is made: the results are about the combinatorial structure of the network and positivity of the rate constants.
 

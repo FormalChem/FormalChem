@@ -21,8 +21,8 @@ Formalization of non-mass-action surface kinetics with mean-field lateral adsorb
 | Open-simplex steady states are parametrized by $x = \theta_0$ with $0 < x < 1$ satisfying the fold equation $h_{\mathrm{fold}}(x) = \eta/2 - 3$ | `twoInterm_steady_state_iff` |
 | For $0 \le a \le 4$: a unique open-simplex steady state for every $\eta$ | `twoInterm_monostable_of_le_four` |
 | For $0 \le a \le 4$: global convergence from the closed simplex, with the closed simplex invariant and every open steady state carrying the steady-state current | `twoInterm_global_convergence_of_le_four` |
-| For $a > 4$: an explicit window of $\eta$ with exactly three steady states—two stable nodes around a saddle, i.e. bistability—with nondegenerate saddle-node bifurcations at the window ends | `twoInterm_tristable_window_of_gt_four` |
-| A concrete witness at $a = 6$, $\eta = 0$: three steady states with located branches, current intervals and index data | `twoInterm_witness_a6_eta0` |
+| For $a > 4$: an explicit window of $\eta$ with exactly three steady states in the reduced open simplex—two stable nodes around a saddle, i.e. bistability—with nondegenerate saddle-node bifurcations at the window ends | `twoInterm_tristable_window_of_gt_four` |
+| A concrete witness at $a = 6$, $\eta = 0$: three steady states in the reduced open simplex, with located branches, current intervals and index data | `twoInterm_witness_a6_eta0` |
 
 All declarations live in `Papers.FrumkinMultistationarity.Statement`.
 
