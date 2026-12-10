@@ -14,6 +14,13 @@
 - Statements may import Mathlib and stable definitions from `ChemPaperLib`, keeping dependencies as light as possible so external provers and reviewers can read the claim directly.
 - Open conjectures must **never** be declared as `axiom`s in `ChemPaperLib/Megatheorems/`.
 
+### Status Vocabulary & Backlog Labels
+
+FormalChem distinguishes between the **canonical catalog status vocabulary** enforced in [`formalization.yaml`](../formalization.yaml) and the informal backlog label used in this document:
+
+- **Canonical [`formalization.yaml`](../formalization.yaml) statuses**: `planned`, `in_progress`, `statement_audited`, and `proved`.
+- **Backlog-only label (`candidate`)**: Used exclusively in the multi-domain backlog below for unformalized open-problem ideas that have not yet been drafted in Lean 4 or registered in [`formalization.yaml`](../formalization.yaml) or [`STATEMENTS.md`](../STATEMENTS.md). Before leaving the `candidate` backlog to enter `formalization.yaml`, an item requires a clean Lean 4 statement with explicit `ModelAssumptions` and verification of its current open-problem status against the literature.
+
 ### Semantic Audit & Indexing
 
 Passing the Lean 4 type-checker guarantees syntactic well-formedness, not chemical or mathematical fidelity. Before a conjecture reaches `statement_audited`:
@@ -27,12 +34,15 @@ Passing the Lean 4 type-checker guarantees syntactic well-formedness, not chemic
 
 ## Multi-Domain Candidate Conjecture Backlog (`candidate`)
 
-All items below are currently **`candidate`** entries: before any item is promoted to `statement_audited` (and registered in [`formalization.yaml`](../formalization.yaml) and [`STATEMENTS.md`](../STATEMENTS.md)), it requires both a clean Lean 4 formalization with explicit `ModelAssumptions` and verification of its current open-problem status against the latest literature.
+All items below carry the backlog-only **`candidate`** label (distinct from the canonical [`formalization.yaml`](../formalization.yaml) statuses `planned` / `in_progress` / `statement_audited` / `proved`): before any item enters `formalization.yaml` and reaches `statement_audited` in [`STATEMENTS.md`](../STATEMENTS.md), it requires both a clean Lean 4 formalization with explicit `ModelAssumptions` and verification of its current open-problem status against the latest literature.
 
 ### `Kinetics` — Chemical Reaction Network Theory
-- **Global Attractor Conjecture (GAC)** (`candidate`): Every complex-balanced mass-action chemical reaction network has a globally attracting positive equilibrium within each positive stoichiometric compatibility class (general multi-linkage case beyond currently settled subclasses).
-- **Persistence Conjecture** (`candidate`): Every weakly reversible mass-action reaction network is persistent (no trajectory starting in the positive orthant approaches the boundary $\partial \mathbb{R}_{>0}^n$).
-- **Extended Deficiency & Oscillation Thresholds** (`candidate`): Sharp structural criteria separating monostationarity, multistationarity, and sustained Hopf oscillations in mass-action and generalized kinetic networks.
+
+> **Note on formalized mass-action landmarks:** Weakly reversible mass-action persistence is formalized in [`openai/math`](https://github.com/openai/math) Family 149 (Apache-2.0), and the complex-balanced mass-action Global Attractor Conjecture (GAC) is formalized with zero `sorry` in [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) (MIT) and targeted for compact self-contained [`ComparatorChallenges`](../ComparatorChallenges/README.md) verification in FormalChem (alongside `M1-B2`). Consequently, those two mass-action results are **not** listed here as open conjectures; open `Kinetics` targets focus on genuinely open extensions beyond those regimes:
+
+- **Persistence Beyond Weakly Reversible Mass-Action Networks** (`candidate`): General persistence criteria for non-weakly-reversible, non-complex-balanced, or non-mass-action chemical reaction networks (including open inflow/outflow systems and generalized rate laws where weakly reversible mass-action persistence arguments do not directly apply).
+- **Global Stability of General Non-Mass-Action & Lateral-Interaction Kinetics** (`candidate`): Global asymptotic stability beyond complex-balanced mass-action kinetics, covering coverage-dependent (Frumkin/Temkin), Michaelis–Menten/Hill, and generalized power-law or non-ideal reaction networks.
+- **Multistationarity & Oscillation Thresholds** (`candidate`): Sharp structural and parametric criteria separating monostationarity, multistationarity, and sustained Hopf oscillations in mass-action and generalized kinetic networks.
 
 ### `Structure` — Molecular Graphs & Mathematical Chemistry
 - **Gutman Molecular Graph Energy Extremals** (`candidate`): Extremal conjectures for Gutman molecular graph energy $E(G) = \sum_i |\lambda_i|$ (and related spectral descriptors such as the Estrada index) over chemically meaningful graph families, including molecular trees, benzenoid hydrocarbons, and fullerene/cubic graphs.
