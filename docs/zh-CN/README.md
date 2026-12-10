@@ -26,7 +26,7 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 | [`domains.md`](domains.md) | 21 个域各自真正证明了什么 |
 | [`glossary.md`](glossary.md) | 这里的化学与 Lean 术语是什么含义 |
 | [`faq.md`](faq.md) | 范围、严谨性、许可与贡献方面的常见问题 |
-| [`../../catalog/README.md`](../../catalog/README.md) | 哪些经典化学结论尚未形式化，以及如何认领一条 |
+| [`../../catalog/README.md`](../../catalog/README.md) | 有哪些拟形式化的地基模块，以及如何认领一条 |
 
 英文原文见 [`docs/`](../README.md)。
 

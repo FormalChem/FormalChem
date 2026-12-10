@@ -77,7 +77,7 @@
 |---|---|---|---|
 | `M3-MolecularGraph` | `Structure/MolecularGraph.lean` | 11 | 有限 $\sigma$ 骨架图与键级余量、四价碳骨架上的氢计数、交替烃的宇称类 |
 | `M3-Stereochemistry` | `Structure/Stereochemistry.lean` | 12 | 由四个配体位置的有向体积判定手性、置换奇偶的作用，以及有限点群在四个位点上的轨道 |
-| `Conjecture-Mohar-MedianEigenvalues` | `Conjectures/Mohar` | 64 | 对所有最大度 $d \ge 2$ 的 Mohar 中位特征值猜想 $|\lambda_h|, |\lambda_\ell| \le \sqrt{d-1}$；平均度松弛版本的连通与非连通反例；$\sqrt{6}$、$\sqrt{10}$、$\sqrt{3}$ 之下的一致间隙；面向 $\pm\sqrt{2}$ 阈值的结构界与矩不可行定理 |
+| `Conjecture-Mohar-MedianEigenvalues` | `Conjectures/Mohar` | 64 | 对所有最大度 $d \ge 2$ 的 Mohar 中位特征值猜想 $\lvert\lambda_h\rvert, \lvert\lambda_\ell\rvert \le \sqrt{d-1}$；平均度松弛版本的连通与非连通反例；$\sqrt{6}$、$\sqrt{10}$、$\sqrt{3}$ 之下的一致间隙；面向 $\pm\sqrt{2}$ 阈值的结构界与矩不可行定理 |
 
 *假设。* 分子图是每对成键顶点一条边的有限简单图；键级余量每多一个 π 键计一单位；氢计数针对单键四价碳骨架，每个顶点度数不超过四。交替烃上的 $\mathbb{Z}/2$ 标号是共轭骨架顶点的两个二分图类。立体化学把四个配体位置固定在笛卡尔坐标中，对**非共面构型**按给定配体顺序用有向体积的符号判定手性；空间变换行列式为 $-1$，不要求正交；有限点群作用于四个位点且须保持配体标签，不假设任何分子点群分类。
 

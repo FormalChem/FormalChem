@@ -25,7 +25,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 | [`domains.md`](domains.md) | What is actually proved in each of the 21 domains? |
 | [`glossary.md`](glossary.md) | What do these chemistry and Lean terms mean here? |
 | [`faq.md`](faq.md) | Scope, rigour, licensing and contribution questions |
-| [`../catalog/README.md`](../catalog/README.md) | Which classical chemistry results are still unformalized, and how does one claim one? |
+| [`../catalog/README.md`](../catalog/README.md) | Which foundation modules are proposed for formalization, and how does one claim one? |
 
 ## Single source of truth
 
