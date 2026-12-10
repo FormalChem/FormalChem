@@ -7,7 +7,7 @@
 
 可复用的核心库为 **`ChemPaperLib`**。
 
-> **当前状态：** **771 条内核验证定理**、**56 个已证条目**，构建于 **Lean 4.36.0 / Mathlib `v4.36.0`**。所有已证条目的公理配置为 `standard_only`（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。另有 7 条 comparator 挑战处于 `statement_audited`：14 条陈述可编译并有哈希锁定，但尚无证明；登记簿共跟踪 **63 个条目**。**19 个科学学科域全部覆盖**，另加 `Meta` 基础设施命名空间；`Megatheorems` 未登记任何公理。下列数字取自 [`formalization.yaml`](formalization.yaml)；`scripts/check_repo.py` 校验 [`STATEMENTS.md`](STATEMENTS.md) 与 [`PROOFS.md`](PROOFS.md) 在条目 ID、域、路径、状态、公理配置与定理集合上与之相符（不比较行序与 `Statement / Target` 文字）；本页覆盖表与域目录由人工维护并经审查。
+> **当前状态：** **771 条内核验证定理**、**56 个已证条目**，构建于 **Lean 4.36.0 / Mathlib `v4.36.0`**。所有已证条目的公理配置为 `standard_only`（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。另有 7 条 comparator 挑战处于 `statement_audited`：14 个已审声明，包括七个尚未证明的一般命题和七个已证见证，均哈希锁定；登记簿共跟踪 **63 个条目**。**19 个科学学科域全部覆盖**，另加 `Meta` 基础设施命名空间；`Megatheorems` 未登记任何公理。下列数字取自 [`formalization.yaml`](formalization.yaml)；`scripts/check_repo.py` 校验 [`STATEMENTS.md`](STATEMENTS.md) 与 [`PROOFS.md`](PROOFS.md) 在条目 ID、域、路径、状态、公理配置与定理集合上与之相符（不比较行序与 `Statement / Target` 文字）；本页覆盖表与域目录由人工维护并经审查。
 
 ---
 
@@ -72,7 +72,7 @@ python3 -B scripts/check_repo.py
 **第 1 层 —— 数学与系统底座**（6 条目，53 定理）
 
 | 学科域 | 条目 | 已证定理 | 已审陈述 |
-|---|---|---|
+|---|---|---|---|
 | `Foundations` | 4 | 49 | 0 |
 | `Dynamics` | 1 | 2 | 0 |
 | `Meta` | 1 | 2 | 0 |
@@ -81,7 +81,7 @@ python3 -B scripts/check_repo.py
 **第 2 层 —— 核心物理与理论化学**（28 条目，313 定理，10 条已审陈述）
 
 | 学科域 | 条目 | 已证定理 | 已审陈述 |
-|---|---|---|
+|---|---|---|---|
 | `Thermodynamics` | 7 | 66 | 2 |
 | `SpectroscopyAndPhotochemistry` | 2 | 51 | 0 |
 | `Kinetics` | 9 | 57 | 2 |
@@ -92,7 +92,7 @@ python3 -B scripts/check_repo.py
 **第 3 层 —— 化学分支与计算**（12 条目，177 定理）
 
 | 学科域 | 条目 | 已证定理 | 已审陈述 |
-|---|---|---|
+|---|---|---|---|
 | `AnalyticalChemistry` | 3 | 48 | 0 |
 | `Biochemistry` | 3 | 44 | 0 |
 | `NuclearAndRadiochemistry` | 2 | 41 | 0 |
@@ -102,7 +102,7 @@ python3 -B scripts/check_repo.py
 **第 4 层 —— 材料、界面与应用化学**（17 条目，228 定理，4 条已审陈述）
 
 | 学科域 | 条目 | 已证定理 | 已审陈述 |
-|---|---|---|
+|---|---|---|---|
 | `ChemicalEngineering` | 3 | 47 | 0 |
 | `EnvironmentalAndGeochemistry` | 2 | 44 | 0 |
 | `PolymerAndSoftMatter` | 3 | 38 | 2 |

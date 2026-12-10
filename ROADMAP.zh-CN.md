@@ -86,7 +86,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 | **Milestone 3 Wave 2** —— 四个新顶层域 | ChemicalEngineering（反应器、输运、分离）、SpectroscopyAndPhotochemistry（选择定则、光物理）、NuclearAndRadiochemistry（衰变链、同位素与稳定性）、EnvironmentalAndGeochemistry（Pourbaix 与碳酸盐、大气与箱室模型） | **`proved`** |
 | **Milestone 3 Wave 3** —— 最后五域 | 10 个模块、124 条定理，覆盖 Structure、QuantumChemistry、StatisticalMechanics、MaterialsAndSolidState、OrganicAndInorganic；实现 19/19 科学域 | **`proved`** |
 | **Track B1** —— 前沿论文套件 | `M4-A4` 四电子 OER/ORR 标度墙（21 条定理）与 `M4-A5` 非理想复平衡 CRNT（24 条）；共 45 条定理，仓库达 55 条目 / 707 定理 | **`proved`** |
-| **Comparator 挑战** —— 七份 `statement_audited` 接口 | 以最小形式陈述、供独立重新证明的经典结论：Coulson–Rushbrooke 键级、Onsager 倒易关系、Brillouin 驻值性、一维 Ising 关联、Flory–Huggins 旋节线、Nernst–Planck 平衡与 Gale–Nikaido 单射性；14 条已审陈述，尚无证明 | **`statement_audited`** |
+| **Comparator 挑战** —— 七份 `statement_audited` 接口 | 以最小形式陈述、供独立重新证明的经典结论：Coulson–Rushbrooke 配对、Onsager 倒易关系、Brillouin 驻值性、一维 Ising 关联、Flory–Huggins 旋节线、Nernst–Planck 平衡与 Gale–Nikaido 单射性；14 个已审声明，包括七个尚未证明的一般命题和七个已证见证 | **`statement_audited`** |
 | **开放问题线** —— CRNT 全局吸引子 | 登记的复平衡全局吸引子猜想经 `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` 证出；其假设之外的推广是独立的候选问题，不是已登记目标 | **`proved`** |
 
 逐模块结果与假设见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)，定理级记录见 [`PROOFS.md`](PROOFS.md)。

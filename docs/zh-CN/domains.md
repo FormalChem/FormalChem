@@ -8,7 +8,7 @@
 状态与公理配置的定义见 [`architecture.md`](architecture.md)，产出它们的审计见 [`verification.md`](verification.md)。
 ## 状态总览
 
-- **19 个科学域现已全部有内核验证模块**，另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿现有 **63 个条目**：56 条 `proved` 条目共 **771 条定理**，另有 7 条 `statement_audited` comparator 挑战，带 14 条已审陈述、尚无证明；21 个登记命名空间中 20 个有内容，`Megatheorems` 未登记任何公理。
+- **19 个科学域现已全部有内核验证模块**，另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿现有 **63 个条目**：56 条 `proved` 条目共 **771 条定理**，另有 7 条 `statement_audited` comparator 挑战，带 14 个已审声明：七个尚未证明的一般命题与七个已证见证；21 个登记命名空间中 20 个有内容，`Megatheorems` 未登记任何公理。
 - **按层：** 系统底座 6 条目 / 53 定理；核心物理与理论化学 28 / 313；化学分支与计算 12 / 177；材料、界面与应用化学 17 / 228。
 - **`Megatheorems`** 是已审计上游公理的注册表，当前为空，因此每个登记定理都使用 `standard_only` 配置：`propext`、`Classical.choice`、`Quot.sound`。由上游模块编译而来的 vendored 代码逐条目注明。
 - **下一条覆盖线**不是新域，而是深度：尚未进入登记簿的地基模块目标、以 comparator 挑战形式陈述的经典硬定理，以及真正开放的猜想，三者分别追踪。见 [`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md) 的两条参与路径。
@@ -94,7 +94,7 @@
 |---|---|---|---|
 | `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 | Rayleigh–Ritz 变分原理、激发态 Rayleigh 商的下界、归一化复系数下的二态久期方程结果，以及仿射参数族的 Hellmann–Feynman 定理 |
 | `M3-HohenbergKohnAndHuckel` | `QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | 有限格点上的离散 Hohenberg–Kohn 定理，以及环状与开链的 Hückel 谱 |
-| `CMP-BrillouinStationarity` | `ComparatorChallenges/BrillouinStationarity.lean` | — | `statement_audited`。正交基下的 Fock 投影 Brillouin 驻值性：在所有占据–空轨道旋转下驻值，迫使 $(1-P)FP$ 块为零；2 条已审陈述 |
+| `CMP-BrillouinStationarity` | `ComparatorChallenges/BrillouinStationarity.lean` | — | `statement_audited`。在正交归一基下，闭壳层能量在所有占据–空轨道旋转下驻值，迫使 Fock 矩阵的 $(1-P)FP$ 块为零；2 条已审陈述 |
 
 *假设。* 单粒子 Hamilton 量在有限格点上取实对称动能矩阵与对角外势；态的振幅为实数且平方范数为 1。第一密度定理要求存在变分基态，且第一个势的基态本征空间是一维；势差恢复使用支撑为全集的共同本征态。约束搜索在总质量为一的可表示密度上进行。Hückel 环（至少三个位点）与开链使用正交位点轨道、共同位点能与最近邻跃迁，对应独立的 π 电子；双位点模型使用实跃迁振幅，在显式构造中取正。
 
@@ -123,7 +123,7 @@
 |---|---|---|---|
 | `M3-BoltzmannGibbs` | `StatisticalMechanics/BoltzmannGibbs.lean` | 18 | 有限正则系综、Boltzmann 概率、Gibbs 不等式与涨落-耗散恒等式 |
 | `M3-IdealGasAndEnsembles` | `StatisticalMechanics/IdealGasAndEnsembles.lean` | 10 | Sackur–Tetrode 熵、Gibbs 佯谬、绝热路径与 Carnot 界，以及有限巨正则系综 |
-| `CMP-OneDIsingCorrelation` | `ComparatorChallenges/OneDIsingCorrelation.lean` | — | `statement_audited`。有限开边界 Ising 链上的精确两点关联 $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$；2 条已审陈述 |
+| `CMP-OneDIsingCorrelation` | `ComparatorChallenges/OneDIsingCorrelation.lean` | — | `statement_audited`。有限开边界 Ising 链、外场为零且 $\beta > 0$ 时，对 $i \le j$ 两点关联等于 $\tanh(\beta J)^{j-i}$；2 条已审陈述 |
 
 *假设。* 正则系综有有限多个微观态且至少一个；能量为固定实数并允许简并；温度为正、**体积固定**，单位取 $k_B = 1$、$\beta = 1/T$。Gibbs 不等式比较一个概率分布（可在某些态上为零）与一个严格正分布。气体为经典、单原子、非相对论且无相互作用，粒子数至少为一；修正熵在热力学极限下使用 Stirling 近似，而代数结论对每个正参数上的该公式精确成立。绝热路径为准静态，热容比大于一且恒定。Carnot 界是另一组假设：它要求 Clausius 不等式、正的吸热以及有序的正热源温度。巨正则系综有正逆温度、固定实能量，并对从零到有限截断的每个粒子数各取一个态。
 
@@ -250,7 +250,7 @@
 | `M3-Marcus` | `Electrochemistry/Marcus.lean` | 25 | 等力常数的透热（diabatic）自由能抛物线、重组能 $\lambda$、交叉点势垒 $\Delta G^\ddagger = \frac{(\lambda + \Delta G^\circ)^2}{4\lambda}$、反转区单调性与交叉关系（Marcus, Rev. Mod. Phys. 65 (1993) 599–610） |
 | `M1-A1` | `Papers/ElectrocatalysisHER_OER` | 8 | Volmer–Heyrovsky–Tafel 与四步 OER 表面网络：二维到一维归约、唯一 NESS 与指数收敛；在非零过电位且参数组热力学一致时，电流非零、熵产生为正；零电流非 Wegscheider 反例；HER 极化严格单调；OER 依转移系数是否落在 $[0,1]$ 表现为单调或负微分电导 |
 | `M4-A4` | `Papers/ElectrocatalysisScalingWall` | 21 | 四电子 OER/ORR 循环的热力学标度墙：线性标度关系与循环闭合固定两组不相交步骤能之和，其均值给出决速步的下界、进而界定理论过电位，且有显式参数族取到该界；标度墙在临界标度截距处恰好消失 |
-| `CMP-NernstPlanckEquilibrium` | `ComparatorChallenges/NernstPlanckEquilibrium.lean` | — | `statement_audited`。单一物种的零通量 Nernst–Planck 平衡：$J = 0$ 归结为 $c' = -\kappa z\, c\, \phi'$；2 条已审陈述 |
+| `CMP-NernstPlanckEquilibrium` | `ComparatorChallenges/NernstPlanckEquilibrium.lean` | — | `statement_audited`。在一维电池中，单一物种的零通量微分方程推出 Boltzmann 浓度分布 $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$；2 个已审声明，一个一般命题与一个见证 |
 
 *假设。* Marcus 使用零电子耦合的透热近似、公共正力常数与算术平均重组能；交叉关系另需几何平均前因子。HER 假设内向通量条件与位点守恒；非零电流结论另需 $\eta \ne 0$ 与 `p.ThermodynamicallyConsistent`。OER 假设四步循环上正速率常数，单调性二分由转移系数 $\alpha_i$ 控制。标度墙套件假设平衡电位 $U$ 下的四电子循环满足线性关系 $\Delta G_{\mathrm{OOH}} = \Delta G_{\mathrm{OH}} + c$；其结论界定决速步能量与理论过电位，并有参数族取到该界。
 

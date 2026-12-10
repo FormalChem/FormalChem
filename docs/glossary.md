@@ -32,7 +32,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 **`admit`.** Tactic form of `sorry`, rejected identically.
 
-**`standard_only`.** Axiom profile permitting exactly `propext`, `Classical.choice` and `Quot.sound`. Every entry in the repository currently uses it.
+**`standard_only`.** Axiom profile permitting exactly `propext`, `Classical.choice` and `Quot.sound`. All 56 proved entries currently use it; the seven `statement_audited` challenges are declared as `pending_proof`.
 
 **`#print axioms` / axiom audit.** Query of a theorem's transitive axiom dependencies. `scripts/verify_axioms.sh` performs this through `Lean.collectAxioms` and additionally checks that the named declaration is a real `theorem` and lives in the expected module.
 

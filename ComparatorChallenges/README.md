@@ -4,16 +4,16 @@
 
 Minimal-import, self-contained Lean 4 statement targets for headline FormalChem results, in the spirit of the comparator challenges in `openai/math`.
 
-> **Current status:** eight challenges. One is proved — [`ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean), registry entry `M1-GAC-Comparator`, proved through [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean) under `standard_only` axioms. Seven are `statement_audited`: their statements compile, are independently reviewed and are pinned in `scripts/statement_hashes.json`, but no proof exists in the repository yet.
+> **Current status:** eight challenges. One is proved — [`ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean), registry entry `M1-GAC-Comparator`, proved through [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean) under `standard_only` axioms. Seven are `statement_audited`: each pairs an unproved general target with a proved witness, is independently reviewed and is pinned in `scripts/statement_hashes.json`. No proof of the general statement exists in the repository yet.
 
 | Challenge | Domain | What the statement asks for |
 |---|---|---|
 | [`CoulsonRushbrooke.lean`](CoulsonRushbrooke.lean) | `Structure` | Coulson–Rushbrooke pairing: a bipartite Hückel graph has $P(-\lambda) = (-1)^{p+q}P(\lambda)$, so eigenvalues come in opposite pairs |
 | [`OnsagerReciprocity.lean`](OnsagerReciprocity.lean) | `Thermodynamics` | At detailed balance the linearised mass-action Jacobian is symmetric after a positive diagonal weighting |
-| [`BrillouinStationarity.lean`](BrillouinStationarity.lean) | `QuantumChemistry` | Brillouin stationarity: occupied–virtual rotations force $(1-P)FP = 0$ |
-| [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | Exact two-point correlations $\tanh(\beta J)^{j-i}$ on a finite open Ising chain |
+| [`BrillouinStationarity.lean`](BrillouinStationarity.lean) | `QuantumChemistry` | In an orthonormal basis, stationarity under occupied–virtual rotations implies $(1-P)FP = 0$ |
+| [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | On a finite open Ising chain with zero external field and $\beta > 0$, $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ for $i \le j$ |
 | [`FloryHugginsSpinodal.lean`](FloryHugginsSpinodal.lean) | `PolymerAndSoftMatter` | Stationarity plus a positive-definite Hessian on the simplex tangent space is sufficient for a strict local minimum |
-| [`NernstPlanckEquilibrium.lean`](NernstPlanckEquilibrium.lean) | `Electrochemistry` | Zero Nernst–Planck flux reduces to $c' = -\kappa z\, c\, \phi'$ |
+| [`NernstPlanckEquilibrium.lean`](NernstPlanckEquilibrium.lean) | `Electrochemistry` | For one species in a one-dimensional cell, the zero-flux ODE implies the Boltzmann profile $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$ |
 | [`GaleNikaidoInjectivity.lean`](GaleNikaidoInjectivity.lean) | `Kinetics` | A P-matrix Jacobian on the positive orthant makes the mass-action velocity field injective |
 
 ## Why this directory exists

@@ -6,7 +6,7 @@
 
 The reusable core library is **`ChemPaperLib`**.
 
-> **Status:** **771 kernel-verified theorems** across **56 proved entries**, on **Lean 4.36.0 / Mathlib `v4.36.0`**. Every proved entry uses the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. Seven further comparator challenges are `statement_audited`: their 14 statements compile and are hash-locked, but carry no proof yet, so the registry tracks **63 entries** in all. Coverage spans **all 19 scientific domains** plus the `Meta` infrastructure namespace; `Megatheorems` holds no registered axiom. The figures are taken from [`formalization.yaml`](formalization.yaml). `scripts/check_repo.py` checks [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md) against it on ID, domain, path, status, axiom profile and the declared theorem set; this table and the domain catalogue are maintained by hand and reviewed.
+> **Status:** **771 kernel-verified theorems** across **56 proved entries**, on **Lean 4.36.0 / Mathlib `v4.36.0`**. Every proved entry uses the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. Seven further comparator challenges are `statement_audited`: 14 audited declarations, made up of seven unproved general targets and seven proved witnesses, all hash-locked, so the registry tracks **63 entries** in all. Coverage spans **all 19 scientific domains** plus the `Meta` infrastructure namespace; `Megatheorems` holds no registered axiom. The figures are taken from [`formalization.yaml`](formalization.yaml). `scripts/check_repo.py` checks [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md) against it on ID, domain, path, status, axiom profile and the declared theorem set; this table and the domain catalogue are maintained by hand and reviewed.
 
 ---
 
@@ -71,7 +71,7 @@ The 21 registered namespaces are presented in four layers; the taxonomy itself i
 **Layer 1 — Mathematical & Systems Foundations** (6 entries, 53 theorems)
 
 | Domain | Entries | Proved theorems | Audited statements |
-|---|---|---|
+|---|---|---|---|
 | `Foundations` | 4 | 49 | 0 |
 | `Dynamics` | 1 | 2 | 0 |
 | `Meta` | 1 | 2 | 0 |
@@ -80,7 +80,7 @@ The 21 registered namespaces are presented in four layers; the taxonomy itself i
 **Layer 2 — Core Physical & Theoretical Chemistry** (28 entries, 313 theorems, 10 audited statements)
 
 | Domain | Entries | Proved theorems | Audited statements |
-|---|---|---|
+|---|---|---|---|
 | `Thermodynamics` | 7 | 66 | 2 |
 | `SpectroscopyAndPhotochemistry` | 2 | 51 | 0 |
 | `Kinetics` | 9 | 57 | 2 |
@@ -91,7 +91,7 @@ The 21 registered namespaces are presented in four layers; the taxonomy itself i
 **Layer 3 — Chemical Subdisciplines & Computation** (12 entries, 177 theorems)
 
 | Domain | Entries | Proved theorems | Audited statements |
-|---|---|---|
+|---|---|---|---|
 | `AnalyticalChemistry` | 3 | 48 | 0 |
 | `Biochemistry` | 3 | 44 | 0 |
 | `NuclearAndRadiochemistry` | 2 | 41 | 0 |
@@ -101,7 +101,7 @@ The 21 registered namespaces are presented in four layers; the taxonomy itself i
 **Layer 4 — Materials, Interfaces & Applied Chemistry** (17 entries, 228 theorems, 4 audited statements)
 
 | Domain | Entries | Proved theorems | Audited statements |
-|---|---|---|
+|---|---|---|---|
 | `ChemicalEngineering` | 3 | 47 | 0 |
 | `EnvironmentalAndGeochemistry` | 2 | 44 | 0 |
 | `PolymerAndSoftMatter` | 3 | 38 | 2 |

@@ -5,16 +5,16 @@
 
 面向 FormalChem 头条结论的最小导入、自包含 Lean 4 陈述目标，参考 `openai/math` 中的 comparator challenges。
 
-> **当前状态：** 共八份挑战。一份已证——[`ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean)，登记条目 `M1-GAC-Comparator`，经 [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean) 在 `standard_only` 公理下 `proved`。另七份为 `statement_audited`：陈述可编译、经独立审查并固定在 `scripts/statement_hashes.json` 中，但仓内尚无证明。
+> **当前状态：** 共八份挑战。一份已证——[`ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean)，登记条目 `M1-GAC-Comparator`，经 [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean) 在 `standard_only` 公理下 `proved`。另七份为 `statement_audited`：每份以一个已证见证对应一个尚未证明的一般命题，经独立审查并固定在 `scripts/statement_hashes.json` 中，一般命题本身在仓内尚无证明。
 
 | 挑战 | 域 | 陈述要求什么 |
 |---|---|---|
 | [`CoulsonRushbrooke.lean`](CoulsonRushbrooke.lean) | `Structure` | Coulson–Rushbrooke 配对：二分 Hückel 图满足 $P(-\lambda) = (-1)^{p+q}P(\lambda)$，特征值成对相反 |
 | [`OnsagerReciprocity.lean`](OnsagerReciprocity.lean) | `Thermodynamics` | 细致平衡处，线性化质量作用 Jacobian 经正对角加权后对称 |
-| [`BrillouinStationarity.lean`](BrillouinStationarity.lean) | `QuantumChemistry` | Brillouin 驻值性：占据–空轨道旋转迫使 $(1-P)FP = 0$ |
-| [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | 有限开边界 Ising 链上的精确两点关联 $\tanh(\beta J)^{j-i}$ |
+| [`BrillouinStationarity.lean`](BrillouinStationarity.lean) | `QuantumChemistry` | 在正交归一基下，占据–空轨道旋转下的驻值性推出 $(1-P)FP = 0$ |
+| [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | 有限开边界 Ising 链、外场为零且 $\beta > 0$ 时，对 $i \le j$ 有 $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ |
 | [`FloryHugginsSpinodal.lean`](FloryHugginsSpinodal.lean) | `PolymerAndSoftMatter` | 在单形上驻值且切空间 Hessian 正定，是严格局部极小的充分条件 |
-| [`NernstPlanckEquilibrium.lean`](NernstPlanckEquilibrium.lean) | `Electrochemistry` | 零 Nernst–Planck 通量归结为 $c' = -\kappa z\, c\, \phi'$ |
+| [`NernstPlanckEquilibrium.lean`](NernstPlanckEquilibrium.lean) | `Electrochemistry` | 在一维电池中，单一物种的零通量微分方程推出 Boltzmann 浓度分布 $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$ |
 | [`GaleNikaidoInjectivity.lean`](GaleNikaidoInjectivity.lean) | `Kinetics` | 正卦限上 Jacobian 为 P-矩阵，则质量作用速度场单射 |
 
 ## 为什么要这个目录
