@@ -18,7 +18,7 @@ ChemPaperLib/                     Domain-oriented core library
       │
       ├── Papers/<PaperSlug>/      Formalizations of one paper or one standard model
       ├── Conjectures/             Open-problem statements (review required before
-      │                            statement_audited; existing records 待核定)
+      │                            statement_audited; proved records 待核定)
       └── ComparatorChallenges/    Minimal-import statement targets for external re-proving
 ```
 
@@ -30,7 +30,7 @@ ChemPaperLib/                     Domain-oriented core library
 |---|---|
 | `ChemPaperLib/` | Reusable definitions and theorems, zero `sorry`, `standard_only` axioms, no import of the paper/conjecture/comparator layers |
 | `Papers/<Slug>/` | Zero-`sorry` formalization of one paper or one standard model, with a statement file and alignment notes mapping the source theorems or model assumptions |
-| `Conjectures/` | Statements that compile and may stay open; independent semantic review is required before `statement_audited`, and the public record of reviews for existing entries is 待核定 |
+| `Conjectures/` | Statements that compile and may stay open; independent semantic review is required before `statement_audited`, and the public record of reviews for proved entries is 待核定 while audited entries carry `semantic_audit_record` |
 | `ComparatorChallenges/` | Self-contained statement with minimal imports, intended to be re-proved independently |
 | `ChemPaperLib/Megatheorems/` | The only place an `axiom` may appear, registered and audited |
 | `vendor/` | Third-party code at a pinned commit SHA, compiled and scanned but not re-derived here |

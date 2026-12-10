@@ -67,7 +67,7 @@ Valued as literature and inspiration, not as code sources or verified dependenci
 
 ### License hygiene
 
-Direct code reuse and Lake dependencies are limited to repositories with a permissive, compatible license that have passed the policy above. Reference-only works are cited, never copied. Excluded datasets stay out of the tree. Every case is recorded in the table that applies to it, so the licensing position of any file in the repository can be traced to a specific statement.
+New direct code reuse and new Lake dependencies require a permissive, compatible license and completion of the evaluation above. Reference-only works are cited, never copied. Excluded datasets stay out of the tree. Every case is recorded in the table that applies to it, so the licensing position of any file in the repository can be traced to a specific statement.
 
 ### What FormalChem does not do
 

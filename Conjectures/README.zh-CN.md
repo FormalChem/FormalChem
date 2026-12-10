@@ -3,7 +3,7 @@
 > 中文译本，对应英文 [`Conjectures/README.md`](README.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
-`Conjectures/` 收录跨化学各分支的猜想路线的 Lean 4 陈述与形式化结果；进入 `statement_audited` 前须通过独立语义审查，现有条目的审查公开记录为待核定。形态参考 `google-deepmind/formal-conjectures`。
+`Conjectures/` 收录跨化学各分支的猜想路线的 Lean 4 陈述与形式化结果；进入 `statement_audited` 前须通过独立语义审查；已证猜想条目的公开语义审查记录待核定。形态参考 `google-deepmind/formal-conjectures`。
 
 > **当前状态（`v0.2`，`Lean 4.36.0` / `Mathlib v4.36.0`）：** **2 项已验证形式化与 1 条已审开放陈述**——
 > 1. [`ComplexBalancedGAC.lean`](ComplexBalancedGAC.lean)（`M1-GAC-Conjecture`，`Kinetics`，经 [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean) 在 `standard_only` 公理下 `proved`，建立在由 [`openai/math`](https://github.com/openai/math) Family 149 / [`BitMiracle-AI/detailed-balance-gac`](https://github.com/BitMiracle-AI/detailed-balance-gac) 引入并在 FormalChem 中编译的 Apache-2.0 持久性模块之上，并致谢 [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean) 报告的独立在先工作 [MIT]）；以及

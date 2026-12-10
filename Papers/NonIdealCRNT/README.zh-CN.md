@@ -69,4 +69,4 @@ scripts/verify_axioms.sh --profile standard_only Papers.NonIdealCRNT.Statement \
 
 ## 未形式化
 
-本套件不证明非理想系统的全局收敛：给出的是自由能、其耗散与平衡态唯一性，而不是 LaSalle 型收敛论证。热力学环路律过滤、非对称相互作用与随组成变化的 $G$ 亦不在其中。该陈述文件在 `scripts/statement_hashes.json` 中被哈希锁定。
+本套件不证明非理想系统的全局收敛：给出的是自由能、其耗散与平衡态唯一性，而不是 LaSalle 型收敛论证。导数恒等式与唯一性结论要求 $G$ 对称；耗散表达式的符号与零值判据对任意 $G$ 成立。热力学环路律过滤与随组成变化的 $G$ 超出本套件范围。该陈述文件在 `scripts/statement_hashes.json` 中被哈希锁定。

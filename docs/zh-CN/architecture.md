@@ -19,7 +19,7 @@ ChemPaperLib/                     面向域的核心库
       │
       ├── Papers/<PaperSlug>/      单篇论文或单个标准模型的形式化
       ├── Conjectures/             开放问题陈述（进入 statement_audited 前
-      │                            须语义审查；现有记录待核定）
+      │                            须语义审查；已证条目的记录待核定）
       └── ComparatorChallenges/    供外部重新证明的最小导入陈述目标
 ```
 
@@ -31,7 +31,7 @@ ChemPaperLib/                     面向域的核心库
 |---|---|
 | `ChemPaperLib/` | 可复用定义与定理，零 `sorry`，`standard_only` 公理，不导入论文/猜想/comparator 层 |
 | `Papers/<Slug>/` | 单篇论文或单个标准模型的零 `sorry` 形式化，含陈述文件与对齐说明 |
-| `Conjectures/` | 可编译、可以保持开放的陈述；进入 `statement_audited` 前须通过独立语义审查，而现有条目的审查公开记录为待核定 |
+| `Conjectures/` | 可编译、可以保持开放的陈述；进入 `statement_audited` 前须通过独立语义审查，而已证条目的审查公开记录为待核定，`statement_audited` 条目则带有 `semantic_audit_record` |
 | `ComparatorChallenges/` | 最小导入的自包含陈述，供独立重新证明 |
 | `ChemPaperLib/Megatheorems/` | 唯一允许出现 `axiom` 的位置，须登记并审计 |
 | `vendor/` | 按 commit SHA 固定的第三方代码，参与编译与扫描，但不在本仓重新推导 |

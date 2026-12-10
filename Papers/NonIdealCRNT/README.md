@@ -66,4 +66,4 @@ scripts/verify_axioms.sh --profile standard_only Papers.NonIdealCRNT.Statement \
 
 ## Not formalized
 
-Global convergence for the non-ideal system is not proved here; the suite gives the free energy, its dissipation and uniqueness of the balanced state, not a LaSalle-type convergence argument. Thermodynamic loop-law filtering, non-symmetric interactions, and composition-dependent $G$ are also outside it. The statement file is hash-locked in `scripts/statement_hashes.json`.
+Global convergence for the non-ideal system is not proved here; the suite gives the free energy, its dissipation and uniqueness of the balanced state, not a LaSalle-type convergence argument. The derivative and uniqueness results require symmetric $G$; the algebraic dissipation sign and zero criterion hold for arbitrary $G$. Thermodynamic loop-law filtering and composition-dependent $G$ are outside the suite. The statement file is hash-locked in `scripts/statement_hashes.json`.
