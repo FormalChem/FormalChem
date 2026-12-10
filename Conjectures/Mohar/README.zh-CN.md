@@ -5,7 +5,7 @@
 
 本目录包含一套完整、经内核验证的 Lean 4 形式化（`Conjecture-Mohar-MedianEigenvalues`，域 `Structure`，状态 `proved`），在一般情形下解决了 Mohar（2015）的中位特征值猜想，并对谱图论与 Hückel 分子轨道理论中的几个后续问题给出反例、定量谱间隙定理与结构界。
 
-> **验证状态（`Lean 4.36.0` / `Mathlib v4.36.0`）：** **64 条内核验证声明**，分布于 **52 个 Lean 4 模块**（在 [`formalization.yaml`](../../formalization.yaml) 中登记为 **8 个条目模块**），以 **零 `sorry`**、**零 `native_decide`**、**`standard_only` 公理**（`{propext, Classical.choice, Quot.sound}`）编译通过。
+> **验证状态（`Lean 4.36.0` / `Mathlib v4.36.0`）：** **52 个 Lean 4 模块**，其中 **8 个模块**在 [`formalization.yaml`](../../formalization.yaml) 中共登记 **64 条内核验证声明**，以 **零 `sorry`**、**零 `native_decide`**、**`standard_only` 公理**（`{propext, Classical.choice, Quot.sound}`）编译通过。
 
 ---
 

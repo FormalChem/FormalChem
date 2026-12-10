@@ -4,7 +4,7 @@
 
 This directory contains a complete, kernel-verified Lean 4 formalization suite (`Conjecture-Mohar-MedianEigenvalues`, domain `Structure`, status `proved`) resolving Mohar's (2015) median eigenvalue conjecture in full generality together with disproofs, quantitative spectral-gap theorems, and structural bounds for its main follow-up problems in spectral graph theory and Hückel molecular orbital theory.
 
-> **Verification Status (`Lean 4.36.0` / `Mathlib v4.36.0`):** **64 kernel-verified declarations** across **52 Lean 4 modules** (**8 registered entry modules** in [`formalization.yaml`](../../formalization.yaml)), compiling with **zero `sorry`**, **zero `native_decide`**, and **`standard_only` axioms** (`{propext, Classical.choice, Quot.sound}`).
+> **Verification Status (`Lean 4.36.0` / `Mathlib v4.36.0`):** **52 Lean 4 modules**, with **64 kernel-verified declarations** registered from **8 of them** in [`formalization.yaml`](../../formalization.yaml), compiling with **zero `sorry`**, **zero `native_decide`**, and **`standard_only` axioms** (`{propext, Classical.choice, Quot.sound}`).
 
 ---
 
