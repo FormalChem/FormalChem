@@ -142,7 +142,7 @@
 | `M1-B2` | `Papers/ComplexBalancedGAC` | 4 | 复平衡全局吸引子定理：单连接类（Anderson 2011）、Wiuf（2026）主定理与局部排边界、以及一般复平衡情形 |
 | `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | 1 | 有限质量作用网络上全局吸引子猜想的正式陈述，经适配器消解。本条目及其余条目的独立语义审查记录为待核定，见 [`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) |
 | `M1-GAC-Comparator` | `ComparatorChallenges/ComplexBalancedGAC.lean` | 1 | 同一断言的最小导入自包含接口，不依赖 `ChemPaperLib` |
-| `CMP-GaleNikaidoInjectivity` | `ComparatorChallenges/GaleNikaidoInjectivity.lean` | — | `statement_audited`。若质量作用速度场的 Jacobian 在正卦限上是 P-矩阵，则该场在正卦限上单射；2 条已审陈述 |
+| `CMP-GaleNikaidoInjectivity` | `ComparatorChallenges/GaleNikaidoInjectivity.lean` | — | `statement_audited`。速率常数严格为正时，若质量作用速度场的 Jacobian 在正卦限的每一点上都是 P-矩阵，则该场在正卦限上单射；2 条已审陈述 |
 
 *假设。* 有限网络上的质量作用动力学与正常数速率；经典反应图约定要求 `HasDistinctComplexes`，因为核心允许不同顶点标签具有相同复合物向量。三个 GAC 陈述的假设集不同：一般定理只假设正速率、正复平衡见证与正初态，弱可逆与 persistence 在证明内部导出；Wiuf 定理把 siphon 与 diamond 条件作为前提；局部排边界则假设带正状态的全局前向解及补集上的极限。
 

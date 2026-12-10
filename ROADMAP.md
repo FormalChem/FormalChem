@@ -149,7 +149,7 @@ No module may appear in the catalog and the registry at once. Graduating means d
 
 ## Cross-cutting sub-namespaces
 
-Six interdisciplinary subfields map onto explicit sub-namespaces rather than new top-level domains, keeping the taxonomy stable:
+The table below proposes sub-namespaces for six interdisciplinary fields within the existing top-level domains, keeping the taxonomy stable. None of these namespaces exists in the Lean sources or in the registry yet:
 
 | Subfield | Sub-namespace | Representative scope |
 |---|---|---|

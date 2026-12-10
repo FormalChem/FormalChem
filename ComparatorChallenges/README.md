@@ -14,7 +14,7 @@ Minimal-import, self-contained Lean 4 statement targets for headline FormalChem 
 | [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | On a finite open Ising chain with at least one bond, uniform nearest-neighbour coupling $J$, zero external field and $\beta > 0$, $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ for $i \le j$ |
 | [`FloryHugginsSpinodal.lean`](FloryHugginsSpinodal.lean) | `PolymerAndSoftMatter` | Stationarity plus a positive-definite Hessian on the simplex tangent space is sufficient for a strict local minimum |
 | [`NernstPlanckEquilibrium.lean`](NernstPlanckEquilibrium.lean) | `Electrochemistry` | For one species in a one-dimensional cell, the zero-flux ODE implies the Boltzmann profile $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$ |
-| [`GaleNikaidoInjectivity.lean`](GaleNikaidoInjectivity.lean) | `Kinetics` | A P-matrix Jacobian on the positive orthant makes the mass-action velocity field injective |
+| [`GaleNikaidoInjectivity.lean`](GaleNikaidoInjectivity.lean) | `Kinetics` | With strictly positive rate constants and a P-matrix Jacobian throughout the positive orthant, the mass-action velocity field is injective on that orthant |
 
 ## Why this directory exists
 
@@ -28,7 +28,7 @@ Each challenge lives in `ComparatorChallenges/<ChallengeSlug>/` or as a standalo
 
 1. **Minimal imports.** Lean core and Mathlib only, plus—when genuinely essential—audited `ChemPaperLib` definitions with zero axioms. No proof-engineering helpers, no custom tactics, no non-standard axioms.
 2. **Explicit physical assumptions.** Every empirical or regime assumption (mass action, Butler–Volmer kinetics, site conservation, mean-field interaction, ideal-solution chemical potential) appears as a typed parameter or assumption structure in the challenge signature. A solution must satisfy the exact universally quantified statement without strengthening hypotheses or specializing parameters.
-3. **Zero-`sorry` solutions.** Every claimed solution compiles against the challenge statement with zero `sorry` and passes the semantic audit required by [`AI-POLICY.md`](../AI-POLICY.md). The challenge file itself is a statement; the solution lives elsewhere.
+3. **Zero-`sorry` solutions.** Every claimed solution compiles against the challenge statement with zero `sorry` and passes the semantic audit required by [`AI-POLICY.md`](../AI-POLICY.md). A challenge file may include a proved witness; a proof of the general target belongs in a separate file.
 
 `autoImplicit = false` and `relaxedAutoImplicit = false` are set project-wide in `lakefile.toml`, so an unbound identifier in a challenge is an error rather than a silently generalized variable.
 

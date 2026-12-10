@@ -15,7 +15,7 @@
 | [`OneDIsingCorrelation.lean`](OneDIsingCorrelation.lean) | `StatisticalMechanics` | 有限开边界 Ising 链、至少一条键、均匀近邻耦合 $J$、外场为零且 $\beta > 0$ 时，对 $i \le j$ 有 $\langle\sigma_i\sigma_j\rangle = \tanh(\beta J)^{j-i}$ |
 | [`FloryHugginsSpinodal.lean`](FloryHugginsSpinodal.lean) | `PolymerAndSoftMatter` | 在单形上驻值且切空间 Hessian 正定，是严格局部极小的充分条件 |
 | [`NernstPlanckEquilibrium.lean`](NernstPlanckEquilibrium.lean) | `Electrochemistry` | 在一维电池中，单一物种的零通量微分方程推出 Boltzmann 浓度分布 $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$ |
-| [`GaleNikaidoInjectivity.lean`](GaleNikaidoInjectivity.lean) | `Kinetics` | 正卦限上 Jacobian 为 P-矩阵，则质量作用速度场单射 |
+| [`GaleNikaidoInjectivity.lean`](GaleNikaidoInjectivity.lean) | `Kinetics` | 若速率常数严格为正，且质量作用速度场的 Jacobian 在整个正正交象限内均为 P-矩阵，则该场在该象限内单射 |
 
 ## 为什么要这个目录
 
@@ -29,7 +29,7 @@
 
 1. **最小导入。** 只用 Lean core 与 Mathlib，以及（确实必要时的）零公理的、经审计的 `ChemPaperLib` 定义。不得含证明工程辅助、自定义战术或非标准公理。
 2. **显式物理假设。** 每个经验或范围假设（质量作用、Butler–Volmer 动力学、位点守恒、平均场相互作用、理想溶液化学势）都以类型化参数或假设结构出现在挑战签名中。解答必须在完全相同的全称陈述上成立，不得加强假设或特化参数。
-3. **零 `sorry` 解答。** 每个被主张的解答都在挑战陈述下零 `sorry` 编译，并通过 [`AI-POLICY.md`](../AI-POLICY.zh-CN.md) 要求的语义审查。挑战文件本身是陈述，解答在别处。
+3. **零 `sorry` 解答。** 每个被主张的解答都在挑战陈述下零 `sorry` 编译，并通过 [`AI-POLICY.md`](../AI-POLICY.zh-CN.md) 要求的语义审查。挑战文件可以包含已证见证；一般命题的证明放在独立文件中。
 
 `autoImplicit = false` 与 `relaxedAutoImplicit = false` 在 `lakefile.toml` 中全项目设置，所以挑战里的未绑定标识符会报错，而不是被悄悄泛化。
 
