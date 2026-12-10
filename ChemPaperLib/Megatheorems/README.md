@@ -15,6 +15,7 @@ An `axiom` may be admitted to `ChemPaperLib/Megatheorems/` **only** if it satisf
 3. **No Paper-Specific or Novel Lemmas**: Novel lemmas, main results, or domain-specific intermediate claims of a target paper are **strictly forbidden** from being declared as axioms.
 4. **No Physical Modeling Assumptions**: Empirical approximations (e.g., ideal-solution behavior, QSSA, Born–Oppenheimer separation, mean-field lateral interactions) must never be axiomatized; they must be passed explicitly as typed `ModelAssumptions` hypotheses.
 5. **Strict Module Placement**: Every `axiom` declaration in the entire repository must reside under `ChemPaperLib/Megatheorems/` (in a Lean module prefixed `ChemPaperLib.Megatheorems.`).
+6. **No Global Automation Attributes (Contagion Firewall)**: Registered megatheorems must **never** be tagged with global automation attributes (`@[simp]`, `@[grind]`, `@[aesop]`, or typeclass `instance`). This prevents an upstream axiom from silently leaking into unrelated downstream proofs through automated tactic search; every downstream proof that relies on a megatheorem must cite it explicitly.
 
 ---
 
@@ -54,6 +55,7 @@ Repository CI (`scripts/check_repo.py` invoking `scripts/verify_axioms.sh`) enfo
   - Entries declared `axioms: standard_only` in `formalization.yaml` may depend **only** on `{propext, Classical.choice, Quot.sound}`.
   - Entries declared `axioms: megatheorems` may depend on standard axioms plus active entries in `registry.yaml` whose `axiom_name` **and** defining module in the Lean `Environment` match `registry.yaml` exactly.
 - **Static Placement Guard**: `scripts/check_repo.py` scans all project `.lean` files (ignoring comments and string literals) and rejects any `axiom` declaration outside `ChemPaperLib/Megatheorems/`.
+- **Automation-Attribute Firewall (Criterion 6)**: Banning `@[simp]`, `@[grind]`, `@[aesop]`, and typeclass `instance` attributes on registered megatheorems is currently **review-enforced** during PR and semantic audits; automated static CI enforcement is planned for `v0.2` alongside closure-level exclusion checks.
 
 ---
 
