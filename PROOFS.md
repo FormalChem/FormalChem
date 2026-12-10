@@ -1,6 +1,6 @@
 # Kernel-Verified Proofs Index
 
-中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本文件保持英文，因为检查器按结构解析其表格。
+中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
 > **Current Verified Totals (Milestone 1 + Milestone 2 Core + Milestone 3 Waves 1–3 + Track B1 Frontier Papers + Mohar Conjecture + Milestone 4 Wave 1):** 921 distinct kernel-verified theorems across 66 proved entries (779 core library, 76 paper, 65 conjecture and 1 comparator theorem) covering all 19/19 scientific chemistry domains. All use the `standard_only` axiom profile.
 

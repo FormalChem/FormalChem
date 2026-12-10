@@ -13,19 +13,19 @@ Formalization of complex balance and a generalized Horn–Jackson free energy fo
 | At $G = 0$ the non-ideal activity is the ideal monomial | `nonIdealActivity_zero` |
 | At $G = 0$, non-ideal complex balance is exactly ideal complex balance | `isNonIdealComplexBalanced_zero_iff` |
 | At $G = 0$ the non-ideal vector field is the mass-action field | `nonIdealVF_zero` |
-| The non-ideal system reduces to the ideal global-attractor setting | `nonIdeal_reduces_to_ideal_gac` |
+| At $G = 0$, positive rates, a positive complex-balanced witness and a positive initial state give the ideal GAC conclusion: a unique balanced state in the class, global existence, positivity and convergence | `nonIdeal_reduces_to_ideal_gac` |
 | The interaction quadratic form is non-negative for positive semidefinite $G$ | `interQuad_nonneg` |
 | The scalar Horn–Jackson term is non-negative, and vanishes only in the balanced case | `hornJacksonTerm_nonneg`, `hornJacksonTerm_eq_zero_iff` |
 | For positive reference composition $c$ and positive semidefinite $G$, the generalized free energy is non-negative for $x \ge 0$ and vanishes exactly when $x = c$ | `generalizedFreeEnergy_nonneg`, `generalizedFreeEnergy_eq_zero_iff` |
-| Activity ratios are positive, and their logarithm is the free-energy difference | `activityRatio_pos`, `log_activityRatio_eq` |
+| Activity ratios are positive, and the logarithm of a ratio is the complex-weighted sum of species log-activity differences | `activityRatio_pos`, `log_activityRatio_eq` |
 | The directional derivative of the generalized free energy, computed for symmetric $G$ and positive $c$ and $x$ | `generalizedFreeEnergy_line` |
 | The Laplacian splits into complex inflow minus outflow | `laplacian_eq_inflow_sub_outflow` |
-| The dissipation is differentiable, non-positive along the dynamics, and vanishes exactly under detailed balance of activities | `dissipation_hasDerivAt`, `dissipation_hasDerivWithinAt_zero`, `dissipation_nonpos`, `dissipation_eq_zero_iff` |
+| Along positive trajectories with symmetric $G$, the free-energy derivative—including the right derivative at zero—equals a non-positive dissipation expression, which vanishes exactly when every reaction's source and target activity ratios agree | `dissipation_hasDerivAt`, `dissipation_hasDerivWithinAt_zero`, `dissipation_nonpos`, `dissipation_eq_zero_iff` |
 | Uniqueness of the positive non-ideal complex-balanced equilibrium within its compatibility class, for symmetric positive semidefinite $G$ | `nonIdealComplexBalanced_unique_pos` |
-| The balanced witness identity used in the uniqueness argument | `nonIdealBalanced_witness_identity` |
+| Explicit balanced exchange-network witness with $G = I$ | `nonIdealBalanced_witness_identity` |
 | Positive semidefinite interactions imply the Frumkin monostability predicate | `frumkinMonostableMatrix_of_psd` |
 | Curvature of the two-intermediate direction, and its sign flip exactly beyond $a = 4$ | `curvature_twoInterm_dir`, `curvature_twoInterm_dir_neg_iff` |
-| A non-weakly-reversible network with a positive equilibrium that is not persistent | `nonWR_posEquilibrium_not_persistent` |
+| A non-weakly-reversible network with a positive equilibrium and a trajectory in its compatibility class tending to zero | `nonWR_posEquilibrium_not_persistent` |
 
 All declarations live in `Papers.NonIdealCRNT.Statement`.
 

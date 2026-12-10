@@ -17,9 +17,9 @@ Formalization of Feinberg's deficiency zero and deficiency one theorems for mass
 | Deficiency zero, weakly reversible ⇒ exactly one positive equilibrium per positive compatibility class, all complex balanced | `dzt_weaklyReversible_existsUnique_complexBalanced` |
 | Deficiency zero, weakly reversible ⇒ local asymptotic stability within the compatibility class | `dzt_weaklyReversible_locallyAsymptoticallyStable` |
 | Deficiency zero, weakly reversible ⇒ no non-constant positive periodic orbit | `dzt_weaklyReversible_no_nonconstant_posPeriodic` |
-| Deficiency one: one positive equilibrium anywhere in the network implies a unique positive equilibrium in every positive compatibility class, for the same rates | `d1t_existsUnique_of_exists_posEquilibrium` |
-| Deficiency one: at most one positive equilibrium per positive compatibility class | `d1t_atMostOne_posEquilibrium` |
-| Deficiency one, weakly reversible ⇒ uniqueness per compatibility class | `d1t_weaklyReversible_existsUnique` |
+| Under `DeficiencyOneHypotheses`: one positive equilibrium anywhere in the network implies a unique positive equilibrium in every positive compatibility class, for the same rates | `d1t_existsUnique_of_exists_posEquilibrium` |
+| Under `DeficiencyOneHypotheses`: at most one positive equilibrium per positive compatibility class | `d1t_atMostOne_posEquilibrium` |
+| Under `DeficiencyOneHypotheses`, weak reversibility ⇒ exactly one positive equilibrium per positive compatibility class | `d1t_weaklyReversible_existsUnique` |
 
 All declarations live in `Papers.DeficiencyTheory.Statement`.
 

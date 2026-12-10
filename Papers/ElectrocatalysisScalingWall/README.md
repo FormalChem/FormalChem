@@ -12,16 +12,16 @@ Formalization of the thermodynamic bound that a linear scaling relation imposes 
 |---|---|
 | The four step energies of the cycle sum to $4U$ at equilibrium potential $U$ | `oerSteps_sum` |
 | Every step vector satisfying the scaling relation lies in the parametrized family | `oerScalingFamily_eq_oerSteps` |
-| The scaling relation fixes the sum of the first pair, and cycle closure fixes the sum of the complementary pair | `oerScalingFamily_pairSum`, `oerScalingFamily_complementSum` |
+| Steps 2 and 3 sum to $c$; steps 1 and 4 sum to $4U - c$ | `oerScalingFamily_pairSum`, `oerScalingFamily_complementSum` |
 | For any two indices whose entries sum to $c$, half that sum is at most the supremum and at least the infimum | `pair_le_sup`, `inf_le_pair` |
-| Scaling wall: $\max(c/2,\; 2U - c/2)$ bounds the limiting step energy | `oer_scaling_wall_lower` |
+| Scaling wall: $\max(c/2,\, 2U - c/2)$ is a lower bound on the limiting step energy | `oer_scaling_wall_lower` |
 | Overpotential lower bounds for OER and for ORR | `oer_overpotential_lower`, `orr_overpotential_lower` |
 | The bounds are sharp: an explicit family attains each of them | `oer_sharp`, `orr_sharp` |
 | Equality conditions for the wall, in both directions | `oer_wall_eq_iff`, `oer_wall_eq_iff_lower` |
-| A numerical instance at the experimental triple $(0.86, 2.46, 4.06)$ eV and $U = 1.23$ V | `oer_wall_value_3_2` |
-| The wall vanishes exactly when the scaling intercept equals $2U$ | `oer_wall_zero_at_c_eq_two_U` |
-| An exact breaking witness whenever the intercept differs from $2U$ | `wall_breaking_witness` |
-| Flat-face characterization: zero overpotential exactly when every step energy equals $U$ | `flat_face_sup_iff`, `flat_face_overpotential_iff` |
+| A numerical witness: step energies $(0.86, 2.46, 4.06)$ eV at $U = 1.23$ V give OER overpotential $0.37$ | `oer_wall_value_3_2` |
+| The wall vanishes at the witness whose scaling intercept is $2U$; with the overpotential lower bound this is the only case in which it vanishes | `oer_wall_zero_at_c_eq_two_U` |
+| An exact breaking witness for $U > 0$ whenever the intercept differs from $2U$ | `wall_breaking_witness` |
+| Flat-face characterization: for step energies averaging $U$, zero overpotential holds exactly when every step energy equals $U$ | `flat_face_sup_iff`, `flat_face_overpotential_iff` |
 | Chain version for a bond-indexed step family, with sharpness and a cardinality statement | `chain_wall`, `chain_sharp`, `chain_card` |
 
 All declarations live in `Papers.ElectrocatalysisScalingWall.Statement`.

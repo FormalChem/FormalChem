@@ -13,14 +13,14 @@ Formalization of non-mass-action surface kinetics with mean-field lateral adsorb
 | Result | Lean declaration |
 |---|---|
 | For symmetric $G$, `FrumkinMonostableMatrix G` is equivalent to `frumkinPhi G θ = b` having a unique solution $\theta$ in the reduced open simplex for every real vector $b$ | `frumkin_monostable_iff` |
-| Under monostability: unique steady state, global convergence from the closed simplex, invariance of the simplex, and a current determined by that steady state | `frumkin_network_global_convergence` |
-| The two-intermediate Jacobian is the derivative of the vector field | `twoIntermJac_is_derivative` |
-| The two-intermediate cycle affinity equals $\log 9 + \eta$, and vanishes only at $\eta = -\log 9$ | `twoInterm_cycle_affinity` |
+| For a monostable network with at least one channel per species: a unique open-simplex steady state and a unique current at it, global convergence from the closed simplex, and invariance of the closed simplex | `frumkin_network_global_convergence` |
+| The Jacobian applied to $v$ gives the directional derivative along $v$ | `twoIntermJac_is_derivative` |
+| On the reduced open simplex, the two-intermediate cycle affinity equals $\log 9 + \eta$ and vanishes only at $\eta = -\log 9$ | `twoInterm_cycle_affinity` |
 | The reduced two-intermediate model is the Frumkin network model at matching parameters | `twoInterm_network_identification` |
-| Monostability threshold: monostable exactly when the interaction parameter satisfies $a \le 4$ | `twoInterm_matrix_threshold` |
-| Steady states are parametrized by the fold equation $h_{\mathrm{fold}}(x) = \eta/2 - 3$ | `twoInterm_steady_state_iff` |
-| For $0 \le a \le 4$: unique steady state for every $\eta$ | `twoInterm_monostable_of_le_four` |
-| For $0 \le a \le 4$: global convergence, with the steady-state current unique | `twoInterm_global_convergence_of_le_four` |
+| Monostability threshold: `FrumkinMonostableMatrix (twoIntermG a)` holds exactly when $a \le 4$ | `twoInterm_matrix_threshold` |
+| Open-simplex steady states are parametrized by $x = \theta_0$ with $0 < x < 1$ satisfying the fold equation $h_{\mathrm{fold}}(x) = \eta/2 - 3$ | `twoInterm_steady_state_iff` |
+| For $0 \le a \le 4$: a unique open-simplex steady state for every $\eta$ | `twoInterm_monostable_of_le_four` |
+| For $0 \le a \le 4$: global convergence from the closed simplex, with the closed simplex invariant and every open steady state carrying the steady-state current | `twoInterm_global_convergence_of_le_four` |
 | For $a > 4$: an explicit window of $\eta$ with exactly three steady states—two stable nodes around a saddle, i.e. bistability—with nondegenerate saddle-node bifurcations at the window ends | `twoInterm_tristable_window_of_gt_four` |
 | A concrete witness at $a = 6$, $\eta = 0$: three steady states with located branches, current intervals and index data | `twoInterm_witness_a6_eta0` |
 

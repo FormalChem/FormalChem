@@ -14,14 +14,14 @@
 | 结论 | Lean 声明 |
 |---|---|
 | 对称矩阵 $G$ 满足 `FrumkinMonostableMatrix G`，当且仅当对任意实向量 $b$，方程 `frumkinPhi G θ = b` 在约化开单形内存在唯一解 $\theta$ | `frumkin_monostable_iff` |
-| 单稳条件下：唯一稳态、从闭单纯形全局收敛、单纯形不变、电流由该稳态决定 | `frumkin_network_global_convergence` |
-| 两中间体 Jacobian 是向量场的导数 | `twoIntermJac_is_derivative` |
-| 两中间体循环亲和等于 $\log 9 + \eta$，仅在 $\eta = -\log 9$ 处为零 | `twoInterm_cycle_affinity` |
+| 每种物种至少有一条通道的单稳网络：唯一开单形稳态及该稳态处的唯一电流，从闭单纯形出发全局收敛，且闭单纯形在其内不变 | `frumkin_network_global_convergence` |
+| Jacobian 作用于 $v$ 得到沿 $v$ 的方向导数 | `twoIntermJac_is_derivative` |
+| 在约化开单形上，两中间体循环亲和等于 $\log 9 + \eta$，仅在 $\eta = -\log 9$ 处为零 | `twoInterm_cycle_affinity` |
 | 约化两中间体模型在匹配参数下就是 Frumkin 网络模型 | `twoInterm_network_identification` |
-| 单稳阈值：当且仅当相互作用参数 $a \le 4$ 时单稳 | `twoInterm_matrix_threshold` |
-| 稳态由折叠方程 $h_{\mathrm{fold}}(x) = \eta/2 - 3$ 参数化 | `twoInterm_steady_state_iff` |
-| $0 \le a \le 4$：每个 $\eta$ 都有唯一稳态 | `twoInterm_monostable_of_le_four` |
-| $0 \le a \le 4$：全局收敛，且稳态电流唯一 | `twoInterm_global_convergence_of_le_four` |
+| 单稳阈值：`FrumkinMonostableMatrix (twoIntermG a)` 当且仅当 $a \le 4$ 时成立 | `twoInterm_matrix_threshold` |
+| 开单形稳态由 $x = \theta_0$（$0 < x < 1$）满足折叠方程 $h_{\mathrm{fold}}(x) = \eta/2 - 3$ 参数化 | `twoInterm_steady_state_iff` |
+| $0 \le a \le 4$：每个 $\eta$ 都有唯一的开单形稳态 | `twoInterm_monostable_of_le_four` |
+| $0 \le a \le 4$：从闭单纯形出发全局收敛，闭单纯形不变，且每个开稳态都带同一稳态电流 | `twoInterm_global_convergence_of_le_four` |
 | $a > 4$：存在 $\eta$ 的窗口，恰有三个稳态——两个稳定结点夹一个鞍点，即双稳——窗口两端为非退化鞍结分岔 | `twoInterm_tristable_window_of_gt_four` |
 | $a = 6$、$\eta = 0$ 的具体见证：三个稳态，分支位置、电流区间与指标数据均给出 | `twoInterm_witness_a6_eta0` |
 

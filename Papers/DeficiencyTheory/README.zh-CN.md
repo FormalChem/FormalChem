@@ -18,9 +18,9 @@ Feinberg 亏零与亏一定理在 Lean 4 / Mathlib 上的形式化，复用 `Che
 | 亏零且弱可逆 ⇒ 每个正相容类恰有一个正平衡，且均为复平衡 | `dzt_weaklyReversible_existsUnique_complexBalanced` |
 | 亏零且弱可逆 ⇒ 相容类内的局部渐近稳定性 | `dzt_weaklyReversible_locallyAsymptoticallyStable` |
 | 亏零且弱可逆 ⇒ 无非常数正周期轨道 | `dzt_weaklyReversible_no_nonconstant_posPeriodic` |
-| 亏一：网络中任一处存在正平衡 ⇒ 每个正相容类内唯一正平衡（同一组速率） | `d1t_existsUnique_of_exists_posEquilibrium` |
-| 亏一：每个正相容类至多一个正平衡 | `d1t_atMostOne_posEquilibrium` |
-| 亏一且弱可逆 ⇒ 相容类内唯一性 | `d1t_weaklyReversible_existsUnique` |
+| 在 `DeficiencyOneHypotheses` 下：网络中任一处存在正平衡 ⇒ 每个正相容类内唯一正平衡（同一组速率） | `d1t_existsUnique_of_exists_posEquilibrium` |
+| 在 `DeficiencyOneHypotheses` 下：每个正相容类至多一个正平衡 | `d1t_atMostOne_posEquilibrium` |
+| 在 `DeficiencyOneHypotheses` 下，弱可逆 ⇒ 每个正相容类恰有一个正平衡 | `d1t_weaklyReversible_existsUnique` |
 
 全部声明位于 `Papers.DeficiencyTheory.Statement`。
 

@@ -1,6 +1,6 @@
 # Formal Statements and Conjectures Index
 
-中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本文件保持英文，因为检查器按结构解析其表格。
+中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
 > **Current Totals:** 17 tracked entries (9 proved: 6 paper suites, 2 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
 
