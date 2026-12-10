@@ -91,6 +91,13 @@ def entry_path(value):
     return result
 
 
+def lean_files(path):
+    files = set(path.rglob("*.lean")) if path.is_dir() else {path}
+    require(files and all(f.suffix == ".lean" and f.is_file() and f.resolve().is_relative_to(ROOT)
+                          for f in files), "expected Lean sources within repository")
+    return files
+
+
 def validate_entries():
     data = load_yaml(ROOT / "formalization.yaml")
     for key, expected in {
@@ -115,6 +122,9 @@ def validate_entries():
         require(status in {"proved", "statement_audited", "in_progress", "planned"}, "invalid status")
         require(entry["axioms"] in {"standard_only", "megatheorems", "pending_proof"}, "invalid profile")
         path = entry_path(entry["path"])
+        if "proof_path" in entry:
+            require(status == "proved" and path.is_file(),
+                    "proof_path requires a proved statement file")
         if status not in {"proved", "statement_audited"}:
             continue
         if status == "proved":
@@ -123,12 +133,14 @@ def validate_entries():
         else:
             require(nonempty(entry.get("semantic_audit_record")), "missing semantic_audit_record")
             field = "audited_declarations"
-        files = set(path.rglob("*.lean")) if path.is_dir() else {path}
-        files = {f for f in files if f.suffix == ".lean" and f.is_file()}
-        require(files and all(f.resolve().is_relative_to(ROOT) for f in files),
-                "expected Lean sources within repository")
+        files = lean_files(path)
         if status == "proved":
             proved_files.update(files)
+            if "proof_path" in entry:
+                proof_path = entry_path(entry["proof_path"])
+                require(proof_path.is_file(), "expected proof_path to name a Lean file")
+                files = lean_files(proof_path)
+                proved_files.update(files)
         groups = entry.get(field)
         require(isinstance(groups, list) and groups, f"empty {field}")
         seen = set()
@@ -200,7 +212,8 @@ def check_table(path, entries, proofs):
         entry = entries[key]
         require(domain == entry["domain"], "domain mismatch")
         if proofs:
-            require(third == entry["path"] and fifth == entry["axioms"], "path or axioms mismatch")
+            require(third == entry.get("proof_path", entry["path"]) and fifth == entry["axioms"],
+                    "path or axioms mismatch")
             cells = [re.fullmatch(r"\s*`([^`]+)`\s*", part) for part in row[3].split(",")]
             require(all(cells), "theorem names must be backtick-wrapped and comma-separated")
             names = [m[1] for m in cells]
@@ -260,15 +273,17 @@ def lean_keywords(source):
             interpolation_depth.append(0)
         elif interpolation_depth and token in {"{", "}"}:
             interpolation_depth[-1] += 1 if token == "{" else -1
-        elif token in {"sorry", "admit", "axiom"}:
+        elif token in {"sorry", "admit", "axiom", "unsafe", "implemented_by", "native_decide"}:
             yield token, source.count("\n", 0, match.start()) + 1
 
 
 def check_lean_sources(git_files, proved_files):
     core = ROOT / "ChemPaperLib"
+    vendor = ROOT / "vendor/openai-math-persistence/lean"
     sources = {ROOT / p for p in git_files if p.suffix == ".lean"}
     for name in ("ChemPaperLib", "Papers", "Conjectures", "ComparatorChallenges"):
         sources.update((ROOT / name).rglob("*.lean"))
+    sources.update(vendor.rglob("*.lean"))
     sources.update(proved_files)
     sources.add(ROOT / "ChemPaperLib.lean")
     good = True
@@ -277,12 +292,15 @@ def check_lean_sources(git_files, proved_files):
             print(f"[lean-source] {path.relative_to(ROOT)}:1")
             good = False
             continue
-        proof = path.is_relative_to(core) or path == ROOT / "ChemPaperLib.lean" or path in proved_files
+        proof_source = (path in proved_files or path.is_relative_to(core)
+                        or path == ROOT / "ChemPaperLib.lean" or path.is_relative_to(vendor))
         for token, line in lean_keywords(path.read_text(encoding="utf-8")):
-            forbidden = (not path.is_relative_to(core / "Megatheorems")) if token == "axiom" else proof
-            if forbidden:
-                print(f"[{token}] {path.relative_to(ROOT)}:{line}")
-                good = False
+            if token == "axiom" and path.is_relative_to(core / "Megatheorems"):
+                continue
+            if token in {"sorry", "admit"} and not proof_source:
+                continue
+            print(f"[{token}] {path.relative_to(ROOT)}:{line}")
+            good = False
     return good
 
 

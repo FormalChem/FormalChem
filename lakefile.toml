@@ -12,6 +12,13 @@ rev = "v4.34.1"
 
 [[lean_lib]]
 name = "ChemPaperLib"
+globs = ["ChemPaperLib", "ChemPaperLib.+"]
+
+[[lean_lib]]
+name = "GACPersistence"
+srcDir = "vendor/openai-math-persistence/lean"
+roots = ["GAC.Persistence.BoundedPersistence"]
+globs = ["GAC.Persistence.+"]
 
 [[lean_lib]]
 name = "Papers"
