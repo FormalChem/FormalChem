@@ -98,7 +98,7 @@ lakefile.toml             → pins Mathlib v4.36.0, autoImplicit = false
 scripts/build_all.sh      → lake build of every library target
 scripts/check_repo.py     → hygiene, catalog, source scan, index sync
 scripts/verify_axioms.sh  → Lean kernel axiom audit of named declarations
-.github/workflows/ci.yml  → runs all of the above on push and pull request
+.github/workflows/ci.yml  → runs all of the above on pushes to main and PRs targeting main
 ```
 
 `check_repo.py` and `verify_axioms.sh` fail closed: a missing file, an unparsable registry, an unknown status or an unresolvable module is an error, never a skip. See [`verification.md`](verification.md) for what each guard rejects.

@@ -117,7 +117,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 猜想本身是关于有限质量作用网络、正速率、存在复平衡稳态，并对任意正初态量化的；结论中的相容类由该初态决定，用于证明的复平衡见证不必与它同类。该设定之外的问题——非弱可逆或非质量作用速率律、非复平衡网络、其他持久性概念——是**各自独立的推广问题**，不是同一陈述的未证情形；每一个都需要先给出精确命题，才谈得上任何状态断言。
 
-当前这条线针对已验证假设集之外的一个具体区域，沿用同样的完整性标准——零 `sorry`、`standard_only` 公理。该线最终会确立什么属于进行中的工作，此处不作为预期结论陈述。在证明之前不作任何主张；不受限猜想在仓内的正式陈述仍是 [`Conjectures/ComplexBalancedGAC.lean`](Conjectures/ComplexBalancedGAC.lean)。
+已登记的猜想由 [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](Papers/ComplexBalancedGAC/ComparatorAdapter.lean) 证明，该适配器消解的是 [`Conjectures/ComplexBalancedGAC.lean`](Conjectures/ComplexBalancedGAC.lean) 中的陈述。超出其假设的推广各自属于候选问题：其中没有任何一项是已登记目标，此处也不对它们作任何主张。
 
 其他域的候选开放问题见 [`Conjectures/README.zh-CN.md`](Conjectures/README.zh-CN.md)，并明确说明：清单条目是构想，不是关于文献的已验证判断。
 

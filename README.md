@@ -151,7 +151,7 @@ FormalChem/
 │   ├── Megatheorems/          # Registered upstream axioms and their audit registry
 │   └── <Domain>/              # Verified modules, grouped by scientific domain
 ├── Papers/                    # Per-paper zero-sorry formalizations with alignment notes
-├── Conjectures/               # Audited open-problem statements
+├── Conjectures/               # Conjecture-track statements and formalizations
 ├── ComparatorChallenges/      # Minimal-import self-contained verification targets
 ├── vendor/                    # Vendored, independently compiled Apache-2.0 modules
 └── scripts/                   # Build, catalog audit and kernel verification

@@ -45,7 +45,7 @@
 
 两个定理数测的不是同一件事：`key_theorems` 是目录自身的枚举，每模块固定三条目标陈述，因此当前 458 个模块给出 1,374 条；较大的那个数估计的是完成后的库在 `verified_declarations` 中登记的规模，因为每个模块还会带支撑引理与辅助构造。目录今天仍低于第一档：458 个模块对 600 的下限。
 
-目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 是登记簿——当前 56 个条目全部为 `proved`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在 `catalog/` 而非这里——因此保持精小而可核验；[`catalog/domains/<Domain>.yaml`](catalog/domains/) 保存地基模块目标，每域一个文件，记录的是意图而非证据。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)（经典硬定理，供独立重新证明）和 [`Conjectures/`](Conjectures/README.zh-CN.md)（真正开放问题）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
+目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 是登记簿——当前 56 个条目全部为 `proved`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在 `catalog/` 而非这里——因此保持精小而可核验；[`catalog/domains/<Domain>.yaml`](catalog/domains/) 保存地基模块目标，每域一个文件，记录的是意图而非证据。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)（经典硬定理，供独立重新证明）和 [`Conjectures/`](Conjectures/README.zh-CN.md)（猜想路线陈述与形式化）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
 ## 快速开始
 
@@ -128,7 +128,7 @@ python3 -B scripts/check_repo.py
 | [`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md) | 阶段计划、上游政策、生态与远期方向 |
 | [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) | 贡献流程与 PR 检查清单 |
 | [`AI-POLICY.zh-CN.md`](AI-POLICY.zh-CN.md) | AI 辅助形式化的强制要求 |
-| [`STATEMENTS.md`](STATEMENTS.md)、[`PROOFS.md`](PROOFS.md) | 陈述与证明索引（机器同步，保持英文） |
+| [`STATEMENTS.md`](STATEMENTS.md)、[`PROOFS.md`](PROOFS.md) | 陈述与证明索引（按登记簿核对，保持英文） |
 
 英文原文：[README.md](README.md) 与 [`docs/`](docs/README.md)。
 
@@ -141,8 +141,8 @@ FormalChem/
 ├── ROADMAP.md                 # 阶段、上游政策、生态
 ├── CONTRIBUTING.md            # 如何贡献
 ├── AI-POLICY.md               # AI 辅助形式化政策
-├── STATEMENTS.md              # 陈述索引（机器同步）
-├── PROOFS.md                  # 证明索引（机器同步）
+├── STATEMENTS.md              # 陈述索引（按登记簿核对）
+├── PROOFS.md                  # 证明索引（按登记簿核对）
 ├── formalization.yaml         # 条目与声明的权威目录
 ├── lean-toolchain             # 固定 Lean 4 工具链
 ├── lakefile.toml              # Lake 构建配置
@@ -154,7 +154,7 @@ FormalChem/
 │   ├── Megatheorems/          # 已登记上游公理及其审计注册表
 │   └── <Domain>/              # 按域分组的已验证模块
 ├── Papers/                    # 逐套件零 sorry 形式化与对齐说明
-├── Conjectures/               # 经审查的开放问题陈述
+├── Conjectures/               # 猜想路线的陈述与形式化
 ├── ComparatorChallenges/      # 最小导入的自包含验证目标
 ├── vendor/                    # vendored、独立编译的 Apache-2.0 模块
 └── scripts/                   # 构建、目录审计与内核验证

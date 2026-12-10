@@ -99,7 +99,7 @@ lakefile.toml             → 固定 Mathlib v4.36.0，autoImplicit = false
 scripts/build_all.sh      → 构建全部库目标
 scripts/check_repo.py     → 卫生、目录、源码扫描、索引同步
 scripts/verify_axioms.sh  → 对指定声明做 Lean 内核公理审计
-.github/workflows/ci.yml  → 在推送与 PR 上运行上述全部
+.github/workflows/ci.yml  → 在推送到 main 或 PR 以 main 为目标时运行上述全部
 ```
 
 `check_repo.py` 与 `verify_axioms.sh` 采用失败即报错：文件缺失、目录不可解析、状态未知、模块无法解析都是错误，绝不跳过。各道检查拒绝什么，见 [`verification.md`](verification.md)。
