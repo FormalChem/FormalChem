@@ -2,19 +2,6 @@ domain: Electrochemistry
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-EC-001
-    title: "Nernst equation and cell thermodynamics"
-    target_path: "ChemPaperLib/Electrochemistry/NernstEquation.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.LegendreStability"
-    primary_reference: "Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 2."
-    key_theorems:
-      - "For a cell reaction transferring n electrons with reaction quotient Q, the reversible potential is E = E_0 - (R T/(n F)) ln Q."
-      - "At equilibrium E = 0 forces ln K = n F E_0/(R T), so the standard potential determines the equilibrium constant of the cell reaction."
-      - "The temperature coefficient is dE/dT = Delta S_r/(n F) and the pressure coefficient is dE/dp = -Delta V_r/(n F), matching the Gibbs free energy of reaction."
-    scope_notes: "Reversible cell at equilibrium with unit activity reference for the standard potential and ideal-solution activities. Excludes kinetic overpotentials, junction potentials, and non-ideal activity coefficients; the equation is the thermodynamic limit of zero current."
   - id: CAT-EC-002
     title: "Faraday's laws of electrolysis"
     target_path: "ChemPaperLib/Electrochemistry/FaradayLaws.lean"

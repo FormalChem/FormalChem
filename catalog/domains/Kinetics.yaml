@@ -2,19 +2,6 @@ domain: Kinetics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-KIN-001
-    title: "Arrhenius rate law and activation energy extraction"
-    target_path: "ChemPaperLib/Kinetics/ArrheniusLaw.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 3"
-    key_theorems:
-      - "The rate constant factorizes as the pre-exponential factor times the exponential of minus the activation energy over R T."
-      - "The logarithm of the rate constant is affine in inverse temperature with slope minus the activation energy over R."
-      - "The activation energy is recovered exactly from the rate constants at two temperatures when the pre-exponential factor is temperature independent."
-    scope_notes: "Single elementary step with a temperature-independent pre-exponential factor; curved Arrhenius plots arising from temperature-dependent pre-exponential factors are excluded from the exact statements."
-
   - id: CAT-KIN-002
     title: "First-order rate laws, half-life and exponential decay"
     target_path: "ChemPaperLib/Kinetics/FirstOrderRateLaws.lean"

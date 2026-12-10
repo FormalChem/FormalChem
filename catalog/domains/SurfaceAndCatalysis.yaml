@@ -2,19 +2,6 @@ domain: SurfaceAndCatalysis
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-SURF-001
-    title: "Langmuir adsorption isotherm and site balance"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.Units"
-    primary_reference: "Langmuir, I., The adsorption of gases on plane surfaces of glass, mica and platinum, J. Am. Chem. Soc. 40 (1918) 1361-1403."
-    key_theorems:
-      - "With site balance theta + theta_v = 1 and Langmuir rate balance k_a p theta_v = k_d theta, the equilibrium coverage is theta(p) = K p / (1 + K p) for K = k_a / k_d > 0."
-      - "The coverage is strictly increasing in p, with limit 0 as p tends to 0 and limit 1 as p tends to infinity, and it is strictly concave in p."
-      - "The reciprocal linearization 1/theta = 1 + 1/(K p) is affine in 1/p, and its slope-intercept form identifies the monolayer capacity."
-    scope_notes: "Single homogeneous site type, non-interacting adsorbates, one adsorbed molecule per site, isothermal equilibrium. Excludes lateral interactions, multilayer formation, surface reconstruction and adsorbate-induced restructuring; only the algebraic isotherm and its monotonicity and concavity are claimed."
   - id: CAT-SURF-002
     title: "Adsorption-desorption relaxation kinetics"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/AdsorptionRelaxation.lean"

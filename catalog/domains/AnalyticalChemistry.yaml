@@ -106,19 +106,6 @@ entries:
       - "For a redox titration with equal electron numbers the potential at the equivalence point is the arithmetic mean of the two formal potentials, and a sharp end point requires a potential separation of a few tenths of a volt"
     scope_notes: "Equilibrium treatment in aqueous solution with side reactions lumped into conditional constants; does not model electrode kinetics, indicator transition widths or kinetic hindrance."
 
-  - id: CAT-ANA-009
-    title: "Solubility products, common-ion effects and fractional precipitation"
-    target_path: "ChemPaperLib/AnalyticalChemistry/SolubilityProductPrecipitation.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Harris, Quantitative Chemical Analysis (8th ed., 2010), Ch. 6"
-    key_theorems:
-      - "For a salt dissociating into a cations and b anions the molar solubility satisfies s^(a+b) = Ksp/(a^a*b^b) in the ideal model"
-      - "Adding a common ion decreases the solubility strictly and the solubility as a function of added common-ion concentration is convex"
-      - "Fractional precipitation separates two ions quantitatively only when the ratio of their solubility products exceeds the threshold set by the permitted residual concentration of the first ion"
-    scope_notes: "Ideal-dilute model with activities replaced by concentrations and no complex formation; the separation criterion is a necessary condition, not a claim about achievable purity."
-
   - id: CAT-ANA-010
     title: "Extended Debye-Huckel finite-ion-size activity corrections"
     target_path: "ChemPaperLib/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean"

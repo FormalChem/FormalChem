@@ -42,19 +42,6 @@ entries:
       - "Allosteric activators decrease the allosteric constant and inhibitors increase it, and the model preserves the quaternary symmetry of the oligomer in both states"
     scope_notes: "Two-state concerted model with identical sites per state and no intermediate hybrid states; excludes sequential (Koshland-Nemethy-Filmer) mechanisms and site heterogeneity."
 
-  - id: CAT-BIO-004
-    title: "Reversible enzyme kinetics and the Haldane relation"
-    target_path: "ChemPaperLib/Biochemistry/HaldaneRelationReversibleKinetics.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Cornish-Bowden, Fundamentals of Enzyme Kinetics (4th ed., 2012), Ch. 3"
-    key_theorems:
-      - "The reversible one-substrate rate law is a ratio of the net forward driving term to a common denominator involving both substrate and product concentrations"
-      - "The Haldane relation states that the equilibrium constant equals the ratio of the specificity constants of the forward and reverse directions"
-      - "Microscopic reversibility forces the Haldane relation, which is the projection onto kinetic constants of the detailed-balance condition for the underlying elementary steps"
-    scope_notes: "Single-substrate single-product mechanism with rapid-equilibrium binding; the Haldane relation is a necessary condition and violations signal an incomplete or incorrect mechanism."
-
   - id: CAT-BIO-005
     title: "Metabolic control analysis: summation and connectivity theorems"
     target_path: "ChemPaperLib/Biochemistry/MetabolicControlAnalysis.lean"

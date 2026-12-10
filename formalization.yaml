@@ -1553,3 +1553,263 @@ entries:
           - Conjectures.SquareLatticeSAW.sawCount_zero
           - Conjectures.SquareLatticeSAW.sawCount_one
           - Conjectures.SquareLatticeSAW.sawCount_two
+
+  - id: M4-W1-IdealSolutionMixing
+    title: "Ideal solution mixing Gibbs energy, entropy and Raoult law properties"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.IdealSolutionMixing
+        declarations:
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.moleFraction_pos
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.sum_moleFraction_eq_one
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.moleFraction_le_one
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_eq_RT_mul_sum_log
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_nonpos
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_neg_of_two_components
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_eq_zero_iff
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.entropyMixing_eq_neg_gibbs_div_T
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.entropyMixing_pos
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.entropyMixing_extensive
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.raoultPressure_pos
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.raoultPressure_lt_pure
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.totalPressure_eq_sum_mul_div
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.totalPressure_between_extremes
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.moleFraction_strictMono_in_component
+
+  - id: M4-W1-ArrheniusLaw
+    title: "Arrhenius rate law monotonicity, curvature inflection and two-temperature inversion"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/ArrheniusLaw.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.ArrheniusLaw
+        declarations:
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_pos
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_eq_preExp_mul_exp
+          - ChemPaperLib.Kinetics.ArrheniusLaw.log_arrhenius
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_hasDerivAt
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_deriv_hasDerivAt
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_deriv_pos
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictMonoOn_of_pos
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictAntiOn_of_neg
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_lt_preExp
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_two_temperatures
+          - ChemPaperLib.Kinetics.ArrheniusLaw.activationEnergy_recovered
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictConvexOn_below_inflection
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictConcaveOn_above_inflection
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_tendsto_atTop
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_tendsto_zero
+
+  - id: M4-W1-SpinHalf
+    title: "Pauli spin-half algebra, directional spectra and Bloch sphere bijection"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/SpinHalf.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.SpinHalf
+        declarations:
+          - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_isHermitian
+          - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_trace_zero
+          - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_sq
+          - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_anticommute
+          - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_cyclic_commutator
+          - ChemPaperLib.QuantumChemistry.SpinHalf.spin_state_dimension
+          - ChemPaperLib.QuantumChemistry.SpinHalf.sigma1_eigen_pair
+          - ChemPaperLib.QuantumChemistry.SpinHalf.sigma2_eigen_pair
+          - ChemPaperLib.QuantumChemistry.SpinHalf.sigma3_eigen_pair
+          - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_eigenvalue_sq
+          - ChemPaperLib.QuantumChemistry.SpinHalf.spin_half_spectrum
+          - ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_dot_self
+          - ChemPaperLib.QuantumChemistry.SpinHalf.bloch_sphere_surjective
+          - ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_third_eq_population_difference
+          - ChemPaperLib.QuantumChemistry.SpinHalf.bloch_orthogonal_iff_antipodal
+
+  - id: M4-W1-Equipartition
+    title: "Classical equipartition theorem, ideal gas and harmonic oscillator heat capacities"
+    domain: StatisticalMechanics
+    kind: core_library
+    path: ChemPaperLib/StatisticalMechanics/Equipartition.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.StatisticalMechanics.Equipartition
+        declarations:
+          - ChemPaperLib.StatisticalMechanics.Equipartition.gaussZ_eq
+          - ChemPaperLib.StatisticalMechanics.Equipartition.gaussMoment2_eq
+          - ChemPaperLib.StatisticalMechanics.Equipartition.gaussZ_pos
+          - ChemPaperLib.StatisticalMechanics.Equipartition.gaussMoment2_pos
+          - ChemPaperLib.StatisticalMechanics.Equipartition.equipartition_per_degree
+          - ChemPaperLib.StatisticalMechanics.Equipartition.equipartition_dofSum
+          - ChemPaperLib.StatisticalMechanics.Equipartition.equipartition_ratio_independent_of_T
+          - ChemPaperLib.StatisticalMechanics.Equipartition.equipartition_strictMono_in_T
+          - ChemPaperLib.StatisticalMechanics.Equipartition.idealGasMeanEnergy_eq
+          - ChemPaperLib.StatisticalMechanics.Equipartition.idealGasHeatCapacity
+          - ChemPaperLib.StatisticalMechanics.Equipartition.harmonic_kinetic_eq_potential
+          - ChemPaperLib.StatisticalMechanics.Equipartition.harmonicMeanEnergy_eq
+          - ChemPaperLib.StatisticalMechanics.Equipartition.harmonicHeatCapacity
+          - ChemPaperLib.StatisticalMechanics.Equipartition.dulongPetit
+          - ChemPaperLib.StatisticalMechanics.Equipartition.dofSumEnergy_nonneg
+
+  - id: M4-W1-LangmuirIsotherm
+    title: "Langmuir adsorption isotherm, concavity, Lineweaver-Burk linearization and capacity recovery"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_eq_of_site_balance
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_pos
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_lt_one
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_half_saturation_unique
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_strictMonoOn
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_tendsto_zero
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_tendsto_one
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_strictConcaveOn
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.inv_coverage_eq
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_over_vacancy
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorbedAmount_lineweaverBurk
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.lineweaverBurk_identifies_capacity
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.competitive_coverage_eq_of_site_balance
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.competitiveCoverage_sum_lt_one
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.tendsto_inv_adsorbedAmount_eq_intercept
+
+  - id: M4-W1-NernstEquation
+    title: "Nernst equation, equilibrium constant relation and Gibbs temperature-pressure coefficients"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/NernstEquation.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.NernstEquation
+        declarations:
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_eq_standard_add_log_inv
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_at_unit_quotient
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_strictAntiOn
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_hasDerivAt_log
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_slope_pos
+          - ChemPaperLib.Electrochemistry.NernstEquation.equilibrium_constant_from_E0
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_eq_zero_iff
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_conc_cell
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_temperature_slope
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_eq_gibbs
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_temperatureCoefficient_of_gibbs
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_pressureCoefficient_of_gibbs
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_strictMono_in_E0
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_additive_in_log
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_le_standard_of_quotient_ge_one
+
+  - id: M4-W1-SolubilityProductPrecipitation
+    title: "Solubility product equilibria, general common-ion convexity and selective precipitation criteria"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/SolubilityProductPrecipitation.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_rpow
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_pos
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_unique
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.ionProduct_eq
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.solubilityOneOne_pos
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.solubilityOneOne_eq_iff
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.solubilityOneOne_strictAntiOn
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.solubilityOneOne_strictConvexOn
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.solubilityOneOne_tendsto_zero
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.solubilityOneOne_at_zero
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.residualFraction_lt_one
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.separationCriterion_necessary
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.separationCriterion_sufficient
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.commonIon_strictAnti_general
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.commonIon_strictConvex_general
+
+  - id: M4-W1-StokesEinstein
+    title: "Einstein relation, Stokes-Einstein diffusivity and 3D mean-square displacement"
+    domain: PolymerAndSoftMatter
+    kind: core_library
+    path: ChemPaperLib/PolymerAndSoftMatter/StokesEinstein.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.PolymerAndSoftMatter.StokesEinstein
+        declarations:
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.stokesDrag_pos
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.terminalVelocity_eq_mobility_mul_force
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.mobility_pos
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusionCoefficient_pos
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einstein_relation
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.stokesEinstein
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.meanSquareDisplacement_eq_six_mul_D_mul
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.meanSquareDisplacement_strictMono_t
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusion_strictMono_T
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusion_strictAnti_radius
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusion_strictAnti_viscosity
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusionTime_pos
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusionTime_strictAnti_D
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einsteinRadius_identifies_radius
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einsteinRadius_strictAnti_D
+
+  - id: M4-W1-HeatExchangerLMTD
+    title: "Logarithmic mean temperature difference bounds, monotonicity and exchanger area identities"
+    domain: ChemicalEngineering
+    kind: core_library
+    path: ChemPaperLib/ChemicalEngineering/HeatExchangerLMTD.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD
+        declarations:
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_mul_log_sub
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_continuous_extension
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_continuousOn
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_pos
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_symm
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.geom_le_logMean
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_le_arith
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_strict_between
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.geom_eq_logMean_iff
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_eq_arith_iff
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_strictMono_in_y
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_hasDerivAt
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_factors
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_strictAntiOn_U
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_strictAntiOn_logMean
+
+  - id: M4-W1-HaldaneRelationReversibleKinetics
+    title: "Reversible enzyme kinetics, detailed balance and the Haldane relation"
+    domain: Biochemistry
+    kind: core_library
+    path: ChemPaperLib/Biochemistry/HaldaneRelationReversibleKinetics.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics
+        declarations:
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rateLaw_eq_ratio
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.denominator_pos
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.reversibleRate_eq_zero_iff
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.equilibriumRatio_pos
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.haldane_relation
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.detailedBalance_forces_Keq
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.haldane_necessary
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rate_strictMonoOn_S
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rate_strictAntiOn_P
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rate_le_Vf
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rate_scale_invariant
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.haldane_reverse
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rate_sign_iff_below_equilibrium
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rate_eq_zero_iff_product_ratio
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.specificity_pos

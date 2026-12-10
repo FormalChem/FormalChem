@@ -43,19 +43,6 @@ entries:
       - "A population inversion of a bounded spectrum corresponds to a negative microcanonical temperature, and the entropy is a decreasing function of energy there."
     scope_notes: "Noninteracting two-level subsystems in thermal contact with a bath, or isolated with fixed total energy. Negative temperature statements apply only to systems with an upper energy bound."
 
-  - id: CAT-STAT-004
-    title: "Equipartition theorem for quadratic degrees of freedom"
-    target_path: "ChemPaperLib/StatisticalMechanics/Equipartition.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3"
-    key_theorems:
-      - "Each canonical degree of freedom entering the Hamiltonian quadratically contributes one half k T to the mean energy."
-      - "A classical ideal gas of N point particles has mean energy three halves N k T and heat capacity three halves N k."
-      - "A classical harmonic oscillator has mean energy k T, split equally between kinetic and potential contributions."
-    scope_notes: "Classical canonical ensemble with a Hamiltonian that is quadratic and positive definite in the relevant coordinates and momenta, with convergent integrals. Quantum freeze-out at low temperature is excluded."
-
   - id: CAT-STAT-005
     title: "Kinetic theory, Maxwell velocity distribution and collision frequency"
     target_path: "ChemPaperLib/StatisticalMechanics/KineticTheory.lean"
