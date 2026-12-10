@@ -123,24 +123,28 @@ Candidate open problems across other domains are catalogued in [`Conjectures/REA
 
 ## Long-term coverage targets
 
-Taxonomy coverage is complete, so the remaining work is depth. Three tiers are the standing target. They are planning figures, not claims about current content—the catalog remains the only source of what exists.
+Taxonomy coverage is complete, so the remaining work is depth. [`catalog/`](catalog/README.md) is where that depth is enumerated: **458 unclaimed modules** with **1,374 key theorem targets** across 20 domains—the 19 chemistry domains plus the Layer 1 `Composition` interface—graded `Starter` (99), `Intermediate` (221) and `Hard` (138). Every entry names a target path, its Lean prerequisites, three target statements, one primary reference and the assumptions under which the statements hold. The format is specified in [`catalog/schema.yaml`](catalog/schema.yaml).
 
-| Tier | Target |
-|---|---|
-| **1 — classical textbook core** | 600–800 modules, 8,000–12,000 kernel-verified public theorems |
-| **2 — research-grade formalizable chemistry** | 1,500–2,500 modules, 20,000–40,000 kernel-verified public theorems |
-| **3 — genuinely open problems** | 50–150 audited open conjectures in `Conjectures/` |
+| Tier | Modules | Key theorem targets (3 per module) | Projected kernel-verified declarations |
+|---|---|---|---|
+| **1 — classical textbook core** | 600–800 | 1,800–2,400 | 8,000–12,000 |
+| **2 — research-grade formalizable chemistry** | 1,500–2,500 | 4,500–7,500 | 20,000–40,000 |
+| **3 — genuinely open problems** | 50–150 audited conjectures | one statement per entry | tracked in `Conjectures/` |
+
+The two theorem counts measure different things and are not interchangeable. `key_theorems` is what the catalog enumerates: exactly three target statements per module, so its tier figure is three times the module count. The larger figure estimates what a finished module registers in `formalization.yaml` as `verified_declarations`—roughly twelve to sixteen per module, because each also carries supporting lemmas and helper constructions. The larger figure is an estimate; the smaller one is the catalog's own enumeration today.
 
 ### Storage layering
 
-At that scale the catalog has to stay usable, so it is split by kind of content:
+At that scale the registry has to stay usable, so content is split by what it claims:
 
 - **`formalization.yaml`** holds only Lean entries that are `proved` or `statement_audited`. It stays the machine-checked core of the repository.
-- **`catalog/domains/<Domain>.yaml`** will hold unclaimed foundation targets, one file per domain. The directory is planned and does not exist yet; these files are statements of what could be built, not entries with proofs.
+- **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** holds the unclaimed foundation targets, one file per domain so that two contributors claiming modules in different domains never touch the same file. These are statements of what could be built, not entries with proofs.
 - **`ComparatorChallenges/`** holds classical hard theorems stated in minimal form, so an outsider can re-prove them independently.
 - **`Conjectures/`** holds genuinely open problems, admitted only after a primary-literature check.
 
-What `check_repo.py` enforces is the first: `formalization.yaml` and the two indexes it validates. Conjecture and comparator targets are ordinary catalog entries there, so they are index-checked like any other. The per-domain files are outside that enforcement and are governed by review. See the two participation paths in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
+No module may appear in the catalog and the registry at once. Graduating means deleting the catalog entry in the same pull request that registers the proved module—so the count of 458 and the count of 771 verified theorems move in opposite directions as work lands.
+
+What `check_repo.py` enforces is the first and the two indexes it validates. The catalog is plain YAML: it parses under the schema's structural rules and is reviewed like any other contributed metadata, but it is not part of the kernel-verified record. See the two participation paths in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 
 ## Cross-cutting sub-namespaces
 

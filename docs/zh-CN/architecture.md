@@ -70,6 +70,27 @@ ChemPaperLib/                     面向域的核心库
 
 [`STATEMENTS.md`](../../STATEMENTS.md) 的 `Statement / Target` 行覆盖 `paper`、`conjecture`、`comparator` 三类条目，以及任何处于 `statement_audited` 的条目（不限类型）。[`PROOFS.md`](../../PROOFS.md) 覆盖全部 `proved` 条目。两个文件各自只允许一张固定表头的表，因为检查器按结构解析它们。
 
+## 地基目录
+
+[`catalog/`](../../catalog/README.md) 是与登记簿并列的另一处存储，分开是刻意的。它枚举**尚无 Lean 4 形式化**的经典化学模块：20 个域共 458 条，每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及写明适用区制的范围说明。每域一个文件，使不同域的两个认领者不会改到同一文件。格式见 [`catalog/schema.yaml`](../../catalog/schema.yaml)；20 个目录域是 19 个科学域加上 `Composition`——第一层的接口域，其库目录尚不存在。
+
+```yaml
+- id: CAT-THERMO-001
+  title: "..."
+  target_path: ChemPaperLib/Thermodynamics/FirstLawCycle.lean
+  difficulty: Starter            # Starter | Intermediate | Hard
+  prerequisites: ["Mathlib", "ChemPaperLib.Thermodynamics.Other"]
+  primary_reference: "..."
+  key_theorems: ["...", "...", "..."]   # 恰好三条
+  scope_notes: "..."
+```
+
+**它不是什么。** 目录不声称其中任何一条已被证明；`scripts/check_repo.py` 不读取它，它不参与索引同步，也不属于内核验证记录；它按自己的 schema 校验，与其他贡献元数据一样接受审查。其中不得重复 `formalization.yaml` 的任何条目：一个模块的毕业方式是证明、登记，并在**同一次 PR 内从目录文件中删除**，因此两处永不会同时列出同一模块。
+
+**为什么分开。** `formalization.yaml` 保持精小而可机器校验，路线图则可以扩展到数千条，而不至于变成一份无法核验的意图登记。目录服务的三档目标——教材主干 600–800 个模块、研究级基础 1,500–2,500 个模块——见 [`ROADMAP.md`](../../ROADMAP.zh-CN.md)，那里把两种不同的定理计数分开写明。
+
+**`Composition` 模块的毕业**比其余十九个域代价更高，因为该域在登记簿里还不存在：同一次 PR 还须把 `Composition` 加入 `scripts/check_repo.py` 的 `DOMAINS` 列表与 `formalization.yaml` 的 `domains:` 列表，并建立 `ChemPaperLib/Composition/`。权威表述在目录的[毕业一节](../../catalog/README.md#graduating-a-composition-module)。
+
 ## 校验链
 
 ```text

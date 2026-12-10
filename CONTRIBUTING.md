@@ -27,7 +27,7 @@ FormalChem keeps two kinds of work apart, because conflating them misleads reade
 | | **Foundation** | **Problem** |
 |---|---|---|
 | What it is | A theorem that is already known, but not yet formalized here | A question that is genuinely open in the literature |
-| Where it lives | `ChemPaperLib/<Domain>/`, or `ComparatorChallenges/` for a classical theorem stated in minimal form | `Conjectures/` |
+| Where it lives | [`catalog/domains/<Domain>.yaml`](catalog/README.md) while unclaimed; `ChemPaperLib/<Domain>/` once proved, or `ComparatorChallenges/` for a classical theorem stated in minimal form | `Conjectures/` |
 | Catalog `kind` | `core_library` or `comparator` | `conjecture` |
 | Typical `status` | `planned` (module to build) or `statement_audited` (statement fixed, proof outstanding) | `statement_audited` |
 | What finishing means | A zero-`sorry` proof appears, or an outsider re-proves the comparator statement | The conjecture is proved or disproved, and the entry becomes `proved` |
@@ -37,7 +37,9 @@ Two boundaries follow from this, and both are enforced by review rather than by 
 - **A known theorem is not a conjecture.** If a proof exists in the literature, the entry belongs to the foundation path. Filing it as `kind: conjecture` claims the problem is open, which is false.
 - **An open problem is not a "theorem to be formalized".** If no proof exists, do not describe it as awaiting formalization, and never axiomatize it to make a build pass.
 
-The catalog records which entries exist and in what status. This page deliberately states no counts: the numbers belong to [`formalization.yaml`](formalization.yaml), and a forecast here would drift.
+The registry in [`formalization.yaml`](formalization.yaml) records which proved entries exist and in what status, and it is the only source of those counts; this page states none, because a forecast here would drift. Unclaimed foundation work is enumerated separately in the [foundation catalog](catalog/README.md), which lists targets rather than results—458 modules across 20 domains, each with a target path, prerequisites, three target statements, one primary reference and the assumptions under which the statements hold.
+
+To claim one, pick an entry, open or comment on an issue so the claim is visible, check that every named `ChemPaperLib.*` prerequisite is already proved, and read the `scope_notes` before starting: they state the physical regime, and they are part of the contract rather than commentary. Registration rules are in the catalog's [claim and graduate section](catalog/README.md#how-to-claim-and-graduate-a-foundation-module); the graduation step deletes the catalog entry in the same pull request that registers the proved module, so no module is ever listed in both places.
 
 ## Workflow
 

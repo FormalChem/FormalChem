@@ -28,7 +28,7 @@ FormalChem 把两类工作分开，混在一起会让读者误判"究竟什么�
 | | **地基** | **问题** |
 |---|---|---|
 | 是什么 | 已知但尚未在本仓形式化的定理 | 文献中确实未解决的问题 |
-| 放在哪里 | `ChemPaperLib/<Domain>/`；经典定理以最小形式陈述时放 `ComparatorChallenges/` | `Conjectures/` |
+| 放在哪里 | 未认领时在 [`catalog/domains/<Domain>.yaml`](catalog/README.md)；已证后在 `ChemPaperLib/<Domain>/`；经典定理以最小形式陈述时放 `ComparatorChallenges/` | `Conjectures/` |
 | 目录 `kind` | `core_library` 或 `comparator` | `conjecture` |
 | 典型 `status` | `planned`（待建模块）或 `statement_audited`（陈述已定、证明未完成） | `statement_audited` |
 | 完成意味着 | 出现零 `sorry` 证明，或外部重新证明该 comparator 陈述 | 猜想被证明或反证，条目转为 `proved` |
@@ -38,7 +38,9 @@ FormalChem 把两类工作分开，混在一起会让读者误判"究竟什么�
 - **已知定理不是猜想。** 文献中已有证明的，属于地基路径。标成 `kind: conjecture` 等于宣称问题开放，这是错的。
 - **开放问题不是"待形式化的定理"。** 没有证明的，不要写成等待形式化，更不能为了构建通过而公理化。
 
-条目是否存在、处于什么状态，由目录记录。本页刻意不写数量：数字属于 [`formalization.yaml`](formalization.yaml)，在这里预报只会漂移。
+已证条目是否存在、处于什么状态，由 [`formalization.yaml`](formalization.yaml) 记录，它也是这些数量的唯一来源；本页不写，因为在这里预报只会漂移。未认领的地基工作另行登记在[地基目录](catalog/README.md)中，列的是目标而非结果——20 个域共 458 个模块，每条给出目标路径、前置、三条目标陈述、一条一手参考文献，以及这些陈述成立的假设。
+
+认领方式：挑一条条目，开 issue 或在其下留言使认领可见，确认它列出的每个 `ChemPaperLib.*` 前置都已证完，并在动手前读 `scope_notes`——那里写明适用的物理区制，属于约定的一部分，不是附注。登记规则见目录的[认领与毕业一节](catalog/README.md#how-to-claim-and-graduate-a-foundation-module)；毕业是在登记已证模块的同一次 PR 内删除该目录条目，因此同一模块永不会同时出现在两处。
 
 ## 流程
 

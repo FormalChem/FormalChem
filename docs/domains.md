@@ -7,8 +7,8 @@ The 21 registered domains—19 scientific plus `Megatheorems` and `Meta`—defin
 For how statuses and axiom profiles are defined, see [`architecture.md`](architecture.md). For the audit that produces them, [`verification.md`](verification.md).
 ## Status summary
 
-- **All 19 scientific domains now carry kernel-verified modules**, alongside the `Meta` and `Megatheorems` infrastructure namespaces. The catalog holds **55 entries and 707 theorems**; 20 of the 21 registered namespaces have entries, and `Megatheorems` holds no registered axiom.
-- **By layer:** foundations 6 entries / 53 theorems; core physical and theoretical chemistry 22 / 249; chemical subdisciplines and computation 12 / 177; materials, interfaces and applied chemistry 15 / 228.
+- **All 19 scientific domains now carry kernel-verified modules**, alongside the `Meta` and `Megatheorems` infrastructure namespaces. The registry holds **56 entries and 771 theorems**; 20 of the 21 registered namespaces have entries, and `Megatheorems` holds no registered axiom.
+- **By layer:** foundations 6 entries / 53 theorems; core physical and theoretical chemistry 23 / 313; chemical subdisciplines and computation 12 / 177; materials, interfaces and applied chemistry 15 / 228.
 - **`Megatheorems`** is the registry for audited upstream axioms and is empty, so every registered theorem uses the `standard_only` profile: `propext`, `Classical.choice`, `Quot.sound`. Vendored code compiled from upstream modules is identified per entry.
 - **Next coverage line** is not another domain but depth: unclaimed foundation modules, classical hard theorems stated as comparator challenges, and genuinely open conjectures are tracked separately. See the two participation paths in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
@@ -68,16 +68,19 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ## 2. Core Physical & Theoretical Chemistry
 
-### `Structure` — 2 entries, 23 theorems
+### `Structure` — 3 entries, 87 theorems
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M3-MolecularGraph` | `Structure/MolecularGraph.lean` | 11 | Finite σ-skeleton graph with bond-order excess, hydrogen counting on a tetravalent carbon skeleton, and parity classes of alternant hydrocarbons |
 | `M3-Stereochemistry` | `Structure/Stereochemistry.lean` | 12 | Handedness from the oriented volume of four ligand positions, permutation parity effects, and orbits of a finite point group acting on the four sites |
+| `Conjecture-Mohar-MedianEigenvalues` | `Conjectures/Mohar` | 64 | Mohar's median eigenvalue conjecture $|\lambda_h|, |\lambda_\ell| \le \sqrt{d-1}$ for every maximum degree $d \ge 2$; disproofs of the average-degree relaxation, disconnected and connected; strict gaps below $\sqrt{6}$, $\sqrt{10}$ and $\sqrt{3}$; structural bounds and a moment no-go theorem toward the $\pm\sqrt{2}$ threshold |
 
 *Assumptions.* Molecular graphs are finite simple graphs with one edge per bonded pair; bond-order excess counts one unit per additional π bond; hydrogen counts model a single-bonded tetravalent carbon skeleton with degree at most four. The $\mathbb{Z}/2$ labels on alternant hydrocarbons are the two bipartite classes of the conjugated skeleton's vertices. Stereochemistry fixes four ligand positions in Cartesian coordinates and reads handedness from the sign of the oriented volume for a noncoplanar configuration under the given ligand order; a spatial transformation acts with determinant $-1$ and is not assumed orthogonal; a finite point group acts on the four sites and must preserve ligand labels, with no classification of molecular point groups assumed.
 
-*Open.* Continuous point groups, character tables and the crystallographic restriction are not covered by this suite, nor are the `ChemicalTopology` invariants (knots, catenanes, rotaxanes).
+*Assumptions (Mohar suite).* Graphs are finite, simple and nonempty; median eigenvalues are taken at the middle indices of the adjacency spectrum, with the upper and lower median distinct for even order. The general result is unconditional in the maximum degree $d \ge 2$; the $d = 11$ gap is conditional on `¬ HasProjectivePlane 10`, an explicit hypothesis restating the Lam–Thiel–Swiercz non-existence result rather than an axiom. The moment no-go theorem is a statement about degree-$\le 8$ majorants at girth $6$, not a claim that the $\pm\sqrt{2}$ threshold is false. The suite is `kind: conjecture` because the entry was opened as an open problem and settled here; its status is `proved`, and the statements are hash-locked like the other conjecture files.
+
+*Open.* For `Structure` as a whole: continuous point groups, character tables and the crystallographic restriction are not covered, nor are the `ChemicalTopology` invariants (knots, catenanes, rotaxanes). In the Mohar suite, the Conjecture 6.2 threshold at girth $6$ remains open beyond the degree-$\le 8$ obstruction.
 
 ---
 

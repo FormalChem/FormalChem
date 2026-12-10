@@ -6,13 +6,19 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 ## Repository and catalogue
 
-**Entry.** One catalogued unit in [`formalization.yaml`](../formalization.yaml): a module, a paper or model suite, a conjecture or a comparator challenge. Entries carry an `id`, a `domain`, a `kind`, a `status` and an axiom profile. The repository currently has 53 entries.
+**Entry.** One registered unit in [`formalization.yaml`](../formalization.yaml): a module, a paper or model suite, a conjecture or a comparator challenge. Entries carry an `id`, a `domain`, a `kind`, a `status` and an axiom profile. The registry currently holds 56 entries.
 
 **Kind.** What an entry is: `core_library` (reusable `ChemPaperLib` module), `paper` (formalization of one publication or of one standard model), `conjecture` (audited open statement), `comparator` (self-contained minimal-import target).
 
 **Status.** Lifecycle position: `planned` (scoped, not drafted), `in_progress` (drafting or review underway), `statement_audited` (compiles and passed semantic review), `proved` (zero-`sorry` proof merged and kernel-verified). Only `proved` entries appear in [`PROOFS.md`](../PROOFS.md).
 
-**Catalog.** [`formalization.yaml`](../formalization.yaml). The single source of truth for counts, statuses and declared theorems. Prose documents are views of it.
+**Registry.** [`formalization.yaml`](../formalization.yaml). The single source of truth for proved entries, their statuses and their declared theorems. Prose documents are views of it.
+
+**Foundation catalog.** [`catalog/domains/<Domain>.yaml`](../catalog/README.md), one file per domain. A list of classical chemistry results that have **no Lean formalization here yet**, with target path, prerequisites, three target statements, a primary reference and scope notes. It records intent, not evidence: an entry is not a claim that anything is proved, and it is not read by `scripts/check_repo.py`. Called "the catalog" in the concrete sense of "the 458 entries"; called "the registry" when `formalization.yaml` is meant, since both are colloquially catalogs.
+
+**Foundation module.** One record in the foundation catalog, e.g. `CAT-THERMO-001`. Its difficulty is `Starter` (consequences of definitions and standard Mathlib), `Intermediate` (a nontrivial construction or multi-step argument) or `Hard` (research-level machinery). A module graduates when it is proved, registered, and deleted from its domain file in the same pull request.
+
+**Key theorem target.** The three statements a foundation module is accepted against, listed under `key_theorems`. They are fixed at exactly three per module, which is why the catalog's tier counts of "key theorems" are three times its module counts; the larger figure quoted alongside is an estimate of `verified_declarations` in the finished library, not a catalog number.
 
 **Declaration.** A named Lean constant—`theorem`, `def`, `structure` and so on. A `verified_declarations` list names the theorems an entry claims, and the checker requires each to live inside the entry's own `path`, or inside its `proof_path` when statement and proof are separate files.
 

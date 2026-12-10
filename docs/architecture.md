@@ -69,6 +69,27 @@ The domain list is duplicated as a fixed list in `scripts/check_repo.py` and as 
 
 `Statement / Target` rows in [`STATEMENTS.md`](../STATEMENTS.md) cover the `paper`, `conjecture` and `comparator` kinds, plus any entry at `statement_audited` regardless of kind. [`PROOFS.md`](../PROOFS.md) covers every `proved` entry. Both files hold exactly one table with a fixed header, because the checker parses them structurally.
 
+## The foundation catalog
+
+[`catalog/`](../catalog/README.md) is a second store, separate from the registry and separate on purpose. It enumerates classical chemistry modules that **have no Lean 4 formalization yet**: 458 entries across 20 domains, each with a target path, Lean prerequisites, three target statements, one primary reference and scope notes naming the regime in which the statements hold. One file per domain, so two contributors claiming modules in different domains never edit the same file. The format is [`catalog/schema.yaml`](../catalog/schema.yaml), and the 20 catalog domains are the 19 scientific domains plus `Composition`, a Layer 1 interface domain whose library directory does not exist yet.
+
+```yaml
+- id: CAT-THERMO-001
+  title: "..."
+  target_path: ChemPaperLib/Thermodynamics/FirstLawCycle.lean
+  difficulty: Starter            # Starter | Intermediate | Hard
+  prerequisites: ["Mathlib", "ChemPaperLib.Thermodynamics.Other"]
+  primary_reference: "..."
+  key_theorems: ["...", "...", "..."]   # exactly three
+  scope_notes: "..."
+```
+
+**What it is not.** The catalog makes no claim that anything is proved. It is not read by `scripts/check_repo.py`, is not part of the index synchronization, and is outside the kernel-verified record; it is validated against its own schema and reviewed like any other contributed metadata. Nothing in it may duplicate a `formalization.yaml` entry: a module graduates by being proved, registered and **deleted from the catalog file** in the same pull request, so the two stores never list the same module.
+
+**Why the split.** `formalization.yaml` stays small and machine-checkable, while the roadmap can grow to thousands of entries without turning into a registry of unverifiable intentions. The tier targets that the catalog serves—600–800 modules for the textbook core, 1,500–2,500 for research-level foundations—are in [`ROADMAP.md`](../ROADMAP.md), with the two different theorem counts kept explicit there.
+
+**Graduating a `Composition` module** costs more than the other nineteen, because the domain does not exist in the registry yet: the same pull request must also add `Composition` to the `DOMAINS` list in `scripts/check_repo.py`, to the `domains:` list in `formalization.yaml`, and create `ChemPaperLib/Composition/`. The catalog's [graduation section](../catalog/README.md#graduating-a-composition-module) holds the authoritative wording.
+
 ## Verification chain
 
 ```text

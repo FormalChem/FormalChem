@@ -12,7 +12,7 @@
 
 **Does a verified theorem mean the chemistry is right?** It means the proof fits the statement. Whether the statement fits the chemistry is a separate question answered by semantic audit—see [`verification.md`](verification.md). This is why assumptions are part of the public interface: whether they appear as a typed structure such as `ModelAssumptions`, as fields of a parameter record, or in the module's documented assumptions, a theorem conditioned on ideal-solution behaviour is not a claim about real solutions.
 
-**Why are some fields I care about still empty?** They are no longer empty at the level of domains: all 19 scientific domains carry kernel-verified modules. What remains is depth, and each domain's section in [`domains.md`](domains.md) states what it does not yet cover. Nothing is hidden—a gap is a gap, not a hidden lemma.
+**Why are some fields I care about still empty?** They are no longer empty at the level of domains: all 19 scientific domains carry kernel-verified modules. What remains is depth: each domain's section in [`domains.md`](domains.md) states what it covers, and the [foundation catalog](../catalog/README.md) enumerates 458 classical modules that nobody has built yet, grouped by domain and graded by difficulty. Nothing is hidden—a gap is a gap, not a hidden lemma.
 
 ## Rigour
 
@@ -49,6 +49,10 @@
 **Where do new results go?** Reusable definitions and theorems to `ChemPaperLib/<Domain>/`; a single publication, or a standard model formalized as a suite, to `Papers/<Slug>/`; an open problem to `Conjectures/` after semantic audit; a compact re-provable statement to `ComparatorChallenges/`. Register the entry in `formalization.yaml` and update the index.
 
 **Do you accept partial work?** Yes, at the right status: `planned` and `in_progress` entries are legitimate, and `statement_audited` exists so a careful statement can be contributed before its proof. What is not accepted is a partial result labelled `proved`.
+
+**How do I start if I have nothing specific in mind?** Take a foundation module from [`catalog/domains/`](../catalog/README.md). Entries graded `Starter` whose prerequisites are exactly `["Mathlib"]` are the intended first contributions: they need no in-repository prerequisite and are direct consequences of definitions. Read the `scope_notes` first—they are the assumption boundary, not commentary—and say in an issue which module you are taking so two people do not build the same one.
+
+**Is the foundation catalog checked?** Not the way the registry is. `scripts/check_repo.py` never reads `catalog/`; its 458 entries are validated against [`catalog/schema.yaml`](../catalog/schema.yaml) and reviewed like any other contributed metadata, but no kernel audit applies to a target that has no proof. The catalog records intent, and a module's status as real begins when it graduates into `formalization.yaml`.
 
 ## Licensing and attribution
 

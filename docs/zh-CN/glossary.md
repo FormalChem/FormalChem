@@ -7,13 +7,19 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 ## 仓库与目录
 
-**条目（entry）。** [`formalization.yaml`](../../formalization.yaml) 中登记的一个单位：一个模块、一个论文或模型套件、一个猜想、一个 comparator 挑战。条目带 `id`、`domain`、`kind`、`status` 与公理配置。当前共 53 个条目。
+**条目（entry）。** [`formalization.yaml`](../../formalization.yaml) 中登记的一个单位：一个模块、一个论文或模型套件、一个猜想、一个 comparator 挑战。条目带 `id`、`domain`、`kind`、`status` 与公理配置。登记簿当前共 56 个条目。
 
 **类型（kind）。** 条目是什么：`core_library`（可复用的 `ChemPaperLib` 模块）、`paper`（单篇论文或单个标准模型的形式化）、`conjecture`（经审查的开放陈述）、`comparator`（最小导入的自包含目标）。
 
 **状态（status）。** 生命周期位置：`planned`（已界定未起草）、`in_progress`（起草或审查中）、`statement_audited`（可编译且通过语义审查）、`proved`（零 `sorry` 证明已合入并通过内核验证）。只有 `proved` 条目出现在 [`PROOFS.md`](../../PROOFS.md)。
 
-**目录（catalog）。** [`formalization.yaml`](../../formalization.yaml)。计数、状态与已声明定理的唯一来源；散文文档是它的视图。
+**登记簿（registry）。** [`formalization.yaml`](../../formalization.yaml)。已证条目、其状态与已声明定理的唯一来源；散文文档是它的视图。
+
+**地基目录（foundation catalog）。** [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)，每域一个文件。列出**本仓尚无 Lean 形式化**的经典化学结论，附目标路径、前置、三条目标陈述、一手参考文献与范围说明。它记录意图而非证据：一条条目不是"已证"的主张，`scripts/check_repo.py` 也不读取它。说"目录"指 458 条这个具体清单；说"登记簿"才指 `formalization.yaml`——两者口头上都叫 catalog，这里按此区分。
+
+**地基模块。** 地基目录中的一条记录，例如 `CAT-THERMO-001`。难度分为 `Starter`（定义与标准 Mathlib 的直接推论）、`Intermediate`（需要非平凡构造或多步论证）、`Hard`（研究级工具）。模块毕业指它被证明、登记，并在同一次 PR 内从其域文件中删除。
+
+**核心定理目标（key theorem target）。** 一个地基模块据以验收的三条陈述，列在 `key_theorems` 下。每模块固定三条，因此目录给出的"核心定理"档位数字是模块数的三倍；同时引用的更大数字是对完成后的库中 `verified_declarations` 的估计，不是目录的计数。
 
 **声明（declaration）。** 一个具名 Lean 常量——`theorem`、`def`、`structure` 等。`verified_declarations` 列出条目主张的定理，检查器要求每个都位于条目自身的 `path` 内；陈述与证明分处两个文件时位于 `proof_path` 内。
 

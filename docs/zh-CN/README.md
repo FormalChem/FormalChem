@@ -7,15 +7,15 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 
 ## 按角色的阅读路径
 
-**化学与化工研究者。** 先看 [README](../../README.zh-CN.md) 的覆盖表，确认 21 个域里哪些已有验证内容；再读 [`domains.md`](domains.md)，看你所在领域的定理以及它们成立的假设。你预期存在却找不到的浓度、光谱或反应器结论属于路线图缺口，而不是隐藏引理——[`ROADMAP.md`](../../ROADMAP.zh-CN.md) 会说明它在哪里。
+**化学与化工研究者。** 先看 [README](../../README.zh-CN.md) 的覆盖表，确认 21 个域里哪些已有验证内容；再读 [`domains.md`](domains.md)，看你所在领域的定理以及它们成立的假设。你预期存在却找不到的浓度、光谱或反应器结论属于路线图缺口，而不是隐藏引理：[地基目录](../../catalog/README.md)按域列出 458 个待认领模块目标，[`ROADMAP.md`](../../ROADMAP.zh-CN.md) 说明它在长期计划中的位置。
 
 **Lean / Mathlib 使用者。** [`architecture.md`](architecture.md) 说明层次边界与目录结构；[`verification.md`](verification.md) 给出确切的构建与审计命令；[`PROOFS.md`](../../PROOFS.md) 按全名列出全部已登记定理。
 
 **审稿人或质疑者。** [`verification.md`](verification.md) 说明内核审计究竟证明了什么、不证明什么；[`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) 说明在类型检查之外还要求的语义审查。[`ComparatorChallenges/`](../../ComparatorChallenges/README.zh-CN.md) 的存在是为了让头条结论能从最小陈述被重新证明。
 
-**贡献者。** [`CONTRIBUTING.md`](../../CONTRIBUTING.zh-CN.md) 讲流程，[`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) 讲完整性规则，[`domains.md`](domains.md) 告诉你题目归哪个域。
+**贡献者。** [`CONTRIBUTING.md`](../../CONTRIBUTING.zh-CN.md) 讲流程，[`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) 讲完整性规则，[`domains.md`](domains.md) 告诉你题目归哪个域，[地基目录](../../catalog/README.md) 给出今天就能上手的认领条目。
 
-**AI Agent。** 动手前先读 [`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) 与 [`verification.md`](verification.md)。`formalization.yaml` 是机器可读的权威来源，散文文档由它派生。
+**AI Agent。** 动手前先读 [`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) 与 [`verification.md`](verification.md)。`formalization.yaml` 是机器可读的权威来源，散文文档由它派生。从[地基目录](../../catalog/README.md)认领的工作与其他贡献适用同一套规则：目录条目描述的是意图，只有条目毕业之后才构成关于本仓的主张。
 
 ## 页面索引
 
@@ -26,6 +26,7 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 | [`domains.md`](domains.md) | 21 个域各自真正证明了什么 |
 | [`glossary.md`](glossary.md) | 这里的化学与 Lean 术语是什么含义 |
 | [`faq.md`](faq.md) | 范围、严谨性、许可与贡献方面的常见问题 |
+| [`../../catalog/README.md`](../../catalog/README.md) | 哪些经典化学结论尚未形式化，以及如何认领一条 |
 
 英文原文见 [`docs/`](../README.md)。
 
@@ -34,6 +35,7 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 | 事实 | 权威出处 |
 |---|---|
 | 条目、状态、公理配置、已声明定理 | [`formalization.yaml`](../../formalization.yaml) |
+| 未认领的地基目标、其文献与难度 | [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)，格式见 [`catalog/schema.yaml`](../../catalog/schema.yaml) |
 | 定理级证明索引（生成视图） | [`PROOFS.md`](../../PROOFS.md) |
 | 论文、猜想与 comparator 的陈述目标 | [`STATEMENTS.md`](../../STATEMENTS.md) |
 | 已登记公理 | [`ChemPaperLib/Megatheorems/registry.yaml`](../../ChemPaperLib/Megatheorems/registry.yaml) |

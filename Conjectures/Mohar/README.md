@@ -1,5 +1,7 @@
 # Mohar's Median Eigenvalue Conjecture and Spectral Extensions
 
+> 中文版： [`README.zh-CN.md`](README.zh-CN.md)。英文页为准；两页在同一次提交内维护。
+
 This directory contains a complete, kernel-verified Lean 4 formalization suite (`Conjecture-Mohar-MedianEigenvalues`, domain `Structure`, status `proved`) resolving Mohar's (2015) median eigenvalue conjecture in full generality together with disproofs, quantitative spectral-gap theorems, and structural bounds for its main follow-up problems in spectral graph theory and Hückel molecular orbital theory.
 
 > **Verification Status (`Lean 4.36.0` / `Mathlib v4.36.0`):** **64 kernel-verified declarations** across **52 Lean 4 modules** (**8 registered entry modules** in [`formalization.yaml`](../../formalization.yaml)), compiling with **zero `sorry`**, **zero `native_decide`**, and **`standard_only` axioms** (`{propext, Classical.choice, Quot.sound}`).
