@@ -249,7 +249,7 @@
 | `M1-ButlerVolmer` | `Electrochemistry/ButlerVolmer.lean` | 4 | 电位耦合的基元电子转移速率、正性、热力学比值恒等式 |
 | `M3-Marcus` | `Electrochemistry/Marcus.lean` | 25 | 等力常数的透热（diabatic）自由能抛物线、重组能 $\lambda$、交叉点势垒 $\Delta G^\ddagger = \frac{(\lambda + \Delta G^\circ)^2}{4\lambda}$、反转区单调性与交叉关系（Marcus, Rev. Mod. Phys. 65 (1993) 599–610） |
 | `M1-A1` | `Papers/ElectrocatalysisHER_OER` | 8 | Volmer–Heyrovsky–Tafel 与四步 OER 表面网络：二维到一维归约、唯一 NESS 与指数收敛；在非零过电位且参数组热力学一致时，电流非零、熵产生为正；零电流非 Wegscheider 反例；HER 极化严格单调；OER 依转移系数是否落在 $[0,1]$ 表现为单调或负微分电导 |
-| `M4-A4` | `Papers/ElectrocatalysisScalingWall` | 21 | 四电子 OER/ORR 循环的热力学标度墙：线性标度关系与循环闭合固定两组不相交步骤能之和，其均值给出决速步的下界、进而界定理论过电位，且有显式参数族取到该界；标度墙在临界标度截距处恰好消失 |
+| `M4-A4` | `Papers/ElectrocatalysisScalingWall` | 21 | 四电子 OER/ORR 循环的热力学标度墙：线性标度关系与循环闭合固定两组不相交步骤能之和，两组均值中的较大值给出最高步骤自由能的下界、进而界定理论过电位，且有显式参数族取到该界；标度墙在临界标度截距处恰好消失 |
 | `CMP-NernstPlanckEquilibrium` | `ComparatorChallenges/NernstPlanckEquilibrium.lean` | — | `statement_audited`。在一维电池中，单一物种的零通量微分方程推出 Boltzmann 浓度分布 $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$；2 个已审声明，一个一般命题与一个见证 |
 
 *假设。* Marcus 使用零电子耦合的透热近似、公共正力常数与算术平均重组能；交叉关系另需几何平均前因子。HER 假设内向通量条件与位点守恒；非零电流结论另需 $\eta \ne 0$ 与 `p.ThermodynamicallyConsistent`。OER 假设四步循环上正速率常数，单调性二分由转移系数 $\alpha_i$ 控制。标度墙套件假设平衡电位 $U$ 下的四电子循环满足线性关系 $\Delta G_{\mathrm{OOH}} = \Delta G_{\mathrm{OH}} + c$；其结论界定决速步能量与理论过电位，并有参数族取到该界。

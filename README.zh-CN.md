@@ -22,7 +22,7 @@
 - **公理受控。** 只允许 Lean/Mathlib 的三条基础公理。任何额外公理必须在 [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.zh-CN.md) 登记、审计并追踪消解；CI 在 `ChemPaperLib/Megatheorems/` 下的文件中，拦截施加于扫描器所识别公理的名单内全局自动化属性。
 - **陈述与证明。** 论文套件与自包含验证目标（[`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)）设有专门的陈述文件，与证明实现分开，外部审稿人可以直接读到"究竟断言了什么"，并用同一类型签名重新证明；挑战文件也可以在其一般命题之外带一个已证见证。猜想路线（[`Conjectures/`](Conjectures/README.zh-CN.md)）收录陈述与形式化结果，部分套件在同一模块中陈述并证明定理。
 
-与同生态 Lean 4 项目的互操作是欢迎的，但从不预设：见 [`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md) 中的上游评估与独立复现政策。目前只有 Mathlib 与 [`vendor/openai-math-persistence/`](vendor/openai-math-persistence/ATTRIBUTION.md) 中经独立编译的持久性（persistence）模块属于已验证依赖；路线图中提到的其他项目均为待评估对象，**不**构成 FormalChem 的验证背书。
+与同生态 Lean 4 项目的互操作是欢迎的，但从不预设：见 [`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md) 中的上游评估与独立复现政策。当前依赖为固定版本的 Mathlib 与作为 `GACPersistence` 编译的 vendored 持久性模块（[`vendor/openai-math-persistence/`](vendor/openai-math-persistence/ATTRIBUTION.md)）；路线图中提到的其他项目均为待评估对象，**不**构成 FormalChem 的验证背书。
 
 ## 两条参与路径
 

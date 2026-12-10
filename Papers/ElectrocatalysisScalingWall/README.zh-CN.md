@@ -17,10 +17,10 @@
 | 满足标度关系的步骤向量都落在参数化族中 | `oerScalingFamily_eq_oerSteps` |
 | 第 2、3 步之和为 $c$，第 1、4 步之和为 $4U - c$ | `oerScalingFamily_pairSum`、`oerScalingFamily_complementSum` |
 | 若两个分量之和为 $c$，则 $c/2$ 不超过上确界、不小于下确界 | `pair_le_sup`、`inf_le_pair` |
-| 标度墙：$\max(c/2,\, 2U - c/2)$ 是决速步能量的下界 | `oer_scaling_wall_lower` |
+| 标度墙：$\max(c/2,\, 2U - c/2)$ 是四个步骤自由能最大值的下界 | `oer_scaling_wall_lower` |
 | OER 与 ORR 的过电位下界 | `oer_overpotential_lower`、`orr_overpotential_lower` |
 | 界是锐的：显式参数族分别取到两个界 | `oer_sharp`、`orr_sharp` |
-| 标度墙的等号条件（双向） | `oer_wall_eq_iff`、`oer_wall_eq_iff_lower` |
+| OER 过电位分别等于 $c/2 - U$ 或 $U - c/2$ 的条件 | `oer_wall_eq_iff`、`oer_wall_eq_iff_lower` |
 | 数值见证：*OH、*O 与 *OOH 的形成能取 $(0.86, 2.46, 4.06)$ eV、$U = 1.23$ V 时，OER 过电位为 $0.37$ | `oer_wall_value_3_2` |
 | 标度截距为 $2U$ 的见证处标度墙为零；结合过电位下界，这是它唯一能消失的情形 | `oer_wall_zero_at_c_eq_two_U` |
 | $U > 0$ 且截距不等于 $2U$ 时给出精确破缺见证 | `wall_breaking_witness` |
@@ -34,7 +34,7 @@
 - **标度关系。** `ModelAssumptions` 只有一个字段 `scaling : dG_OOH = dG_OH + c`。这是模型的全部经验内容，其余都是循环上的代数。
 - **循环闭合。** 第四步闭合循环，因此其能量由另外三步与平衡电位决定。定理对所有可行步骤向量量化，而不是对某条拟合曲线。
 - **单位。** 步骤能量以电子伏特计，过电位是能量之差，因此证明内部不做单位换算与量纲检查。
-- **被界定的是什么。** 结论界定决速步能量与理论过电位；不建模动力学、能垒、覆盖度依赖或中间体溶剂化。
+- **被界定的是什么。** 结论界定最高步骤自由能与理论过电位；不建模动力学、能垒、覆盖度依赖或中间体溶剂化。
 
 ## 文件布局
 

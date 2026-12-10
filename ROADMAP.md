@@ -35,7 +35,7 @@ FormalChem is designed to interoperate with the Lean 4 scientific ecosystem rath
 4. **Auditable size.** A certificate too large to review meaningfully is not merged, however impressive. The repository stays a library a reader can inspect.
 5. **Honest status.** A project that has not passed steps 1–3 is described as reported upstream, with no implication of verification. Work that has passed but is not peer-reviewed is additionally marked as a preprint.
 
-### Verified dependencies
+### Current dependencies
 
 | Upstream | License | Status |
 |---|---|---|

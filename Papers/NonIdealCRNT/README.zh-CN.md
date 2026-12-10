@@ -19,12 +19,13 @@
 | 当 $G = 0$，且速率、复平衡见证与初态均为正时，得到理想 GAC 的结论：相容类内唯一正复平衡态、存在唯一且保持正性的全局前向解、并收敛到该状态 | `nonIdeal_reduces_to_ideal_gac` |
 | 正半定 $G$ 下相互作用二次型非负 | `interQuad_nonneg` |
 | 当 $a > 0$、$b \ge 0$ 时，标量 Horn–Jackson 项非负，且恰在 $b = a$ 时为零 | `hornJacksonTerm_nonneg`、`hornJacksonTerm_eq_zero_iff` |
+| 当 $c$ 为正且 $x$ 非负时，Horn–Jackson 自由能恰在 $x = c$ 时为零 | `hornJacksonEnergy_eq_zero_iff` |
 | 参考组成 $c$ 为正且 $G$ 为正半定时，广义自由能在 $x \ge 0$ 时非负，恰在 $x = c$ 时为零 | `generalizedFreeEnergy_nonneg`、`generalizedFreeEnergy_eq_zero_iff` |
 | 当 $c$ 与 $x$ 均为正时，活度比为正；其对数是以复合物的化学计量系数加权的物种对数活度差之和 | `activityRatio_pos`、`log_activityRatio_eq` |
 | 在 $G$ 对称且 $c$、$x$ 均为正时，给出广义自由能的方向导数 | `generalizedFreeEnergy_line` |
 | Laplacian 分解为复合物流入减流出 | `laplacian_eq_inflow_sub_outflow` |
 | 在正速率、正的非理想复平衡参考态与对称 $G$ 下，沿非理想 ODE 的正解，自由能的导数（含初始时刻的右导数）等于非正的耗散表达式；该表达式为零当且仅当每条反应的源与靶活度比相等 | `dissipation_hasDerivAt`、`dissipation_hasDerivWithinAt_zero`、`dissipation_nonpos`、`dissipation_eq_zero_iff` |
-| 对称正半定 $G$ 下，相容类内正的非理想复平衡平衡点唯一 | `nonIdealComplexBalanced_unique_pos` |
+| 在速率均为正且 $G$ 对称正半定时，每个正相容类至多有一个正的非理想复平衡态 | `nonIdealComplexBalanced_unique_pos` |
 | $G = I$ 的交换网络复平衡见证（显式） | `nonIdealBalanced_witness_identity` |
 | 正半定相互作用蕴含 Frumkin 单稳判据 | `frumkinMonostableMatrix_of_psd` |
 | 两中间体方向的曲率及其恰在 $a = 4$ 之外变号 | `curvature_twoInterm_dir`、`curvature_twoInterm_dir_neg_iff` |

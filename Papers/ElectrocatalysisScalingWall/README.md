@@ -17,7 +17,7 @@ Formalization of the thermodynamic bound that a linear scaling relation imposes 
 | Scaling wall: $\max(c/2,\, 2U - c/2)$ is a lower bound on the limiting step energy | `oer_scaling_wall_lower` |
 | Overpotential lower bounds for OER and for ORR | `oer_overpotential_lower`, `orr_overpotential_lower` |
 | The bounds are sharp: an explicit family attains each of them | `oer_sharp`, `orr_sharp` |
-| Equality conditions for the wall, in both directions | `oer_wall_eq_iff`, `oer_wall_eq_iff_lower` |
+| Conditions for the OER overpotential to equal $c/2 - U$ or $U - c/2$ | `oer_wall_eq_iff`, `oer_wall_eq_iff_lower` |
 | A numerical witness: formation energies of *OH, *O and *OOH equal to $(0.86, 2.46, 4.06)$ eV at $U = 1.23$ V give OER overpotential $0.37$ | `oer_wall_value_3_2` |
 | The wall vanishes at the witness whose scaling intercept is $2U$; with the overpotential lower bound this is the only case in which it vanishes | `oer_wall_zero_at_c_eq_two_U` |
 | An exact breaking witness for $U > 0$ whenever the intercept differs from $2U$ | `wall_breaking_witness` |
