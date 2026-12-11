@@ -25,6 +25,7 @@ domains:
   - NuclearAndRadiochemistry
   - ComputationalChemistry
   - EnvironmentalAndGeochemistry
+  - Composition
   - Megatheorems
   - Meta
 
@@ -2239,3 +2240,263 @@ entries:
           - ChemPaperLib.PolymerAndSoftMatter.SedimentationEquilibrium.freeEnergy_eq_iff
           - ChemPaperLib.PolymerAndSoftMatter.SedimentationEquilibrium.freeEnergy_sub_gibbs
           - ChemPaperLib.PolymerAndSoftMatter.SedimentationEquilibrium.gibbs_nonneg
+
+  - id: M4-W3-LeverRule
+    title: "Two-phase mass balance and the lever rule"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/LeverRule.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.LeverRule
+        declarations:
+          - ChemPaperLib.Thermodynamics.LeverRule.leverFractions_sum
+          - ChemPaperLib.Thermodynamics.LeverRule.leverFractionV_eq_one_sub
+          - ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_eq_overall
+          - ChemPaperLib.Thermodynamics.LeverRule.leverFractionV_eq_overall
+          - ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_pos
+          - ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_lt_one
+          - ChemPaperLib.Thermodynamics.LeverRule.leverFractionV_pos
+          - ChemPaperLib.Thermodynamics.LeverRule.leverFractionV_lt_one
+          - ChemPaperLib.Thermodynamics.LeverRule.leverFraction_ratio
+          - ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_endpoint_vapour
+          - ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_endpoint_liquid
+          - ChemPaperLib.Thermodynamics.LeverRule.phaseFractions_unique
+          - ChemPaperLib.Thermodynamics.LeverRule.overallComposition_mem_interval
+          - ChemPaperLib.Thermodynamics.LeverRule.overallVector_from_component_balance
+          - ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_eq_amountFraction
+
+  - id: M4-W3-CollisionTheory
+    title: "Hard-sphere collision theory and the steric factor"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/CollisionTheory.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.CollisionTheory
+        declarations:
+          - ChemPaperLib.Kinetics.CollisionTheory.reducedMass_pos
+          - ChemPaperLib.Kinetics.CollisionTheory.reducedMass_symm
+          - ChemPaperLib.Kinetics.CollisionTheory.reducedMass_lt_left
+          - ChemPaperLib.Kinetics.CollisionTheory.meanRelativeSpeed_eq_closedForm
+          - ChemPaperLib.Kinetics.CollisionTheory.meanRelativeSpeed_pos
+          - ChemPaperLib.Kinetics.CollisionTheory.meanRelativeSpeed_scaling
+          - ChemPaperLib.Kinetics.CollisionTheory.collisionFrequency_eq_velocityIntegral
+          - ChemPaperLib.Kinetics.CollisionTheory.collisionFrequency_eq_density_mul_flux
+          - ChemPaperLib.Kinetics.CollisionTheory.collisionFrequency_symm
+          - ChemPaperLib.Kinetics.CollisionTheory.collisionFrequency_linear_in_density
+          - ChemPaperLib.Kinetics.CollisionTheory.rateCoefficient_strictMono_temperature
+          - ChemPaperLib.Kinetics.CollisionTheory.reactionProbability_eq
+          - ChemPaperLib.Kinetics.CollisionTheory.thresholdRateCoefficient_eq
+          - ChemPaperLib.Kinetics.CollisionTheory.stericFactor_le_one_of_crossSection_le
+          - ChemPaperLib.Kinetics.CollisionTheory.stericFactor_of_arrhenius
+
+  - id: M4-W3-TafelKinetics
+    title: "Tafel asymptotics of electrode kinetics"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/TafelKinetics.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.TafelKinetics
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelKinetics.netAnodicCurrent_eq_forward_scaled
+          - ChemPaperLib.Electrochemistry.TafelKinetics.netAnodicCurrent_pos
+          - ChemPaperLib.Electrochemistry.TafelKinetics.netAnodicCurrent_ratio_tendsto_one
+          - ChemPaperLib.Electrochemistry.TafelKinetics.reverse_branch_negligible
+          - ChemPaperLib.Electrochemistry.TafelKinetics.reverse_branch_strictAnti_overpotential
+          - ChemPaperLib.Electrochemistry.TafelKinetics.branches_intersect_at_zero
+          - ChemPaperLib.Electrochemistry.TafelKinetics.tafelLog_eq_affine
+          - ChemPaperLib.Electrochemistry.TafelKinetics.tafelSlope_eq
+          - ChemPaperLib.Electrochemistry.TafelKinetics.tafelSlope_pos
+          - ChemPaperLib.Electrochemistry.TafelKinetics.tafelSlope_strictAnti_transfer
+          - ChemPaperLib.Electrochemistry.TafelKinetics.tafelSlope_strictMono_temperature
+          - ChemPaperLib.Electrochemistry.TafelKinetics.tafelLine_decade_shift
+          - ChemPaperLib.Electrochemistry.TafelKinetics.tafelLine_decade_shift_iff
+          - ChemPaperLib.Electrochemistry.TafelKinetics.exchangeCurrentFromIntercept_eq
+          - ChemPaperLib.Electrochemistry.TafelKinetics.tafelRelativeError_le
+
+  - id: M4-W3-RigidRotor
+    title: "Rigid rotor partition function, symmetry number and rotational heat capacity"
+    domain: StatisticalMechanics
+    kind: core_library
+    path: ChemPaperLib/StatisticalMechanics/RigidRotor.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.StatisticalMechanics.RigidRotor
+        declarations:
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotorLevel_zero
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotorLevel_strictMono
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotorWeight_pos
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotorWeight_summable
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotPartitionQuantum_pos
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotPartitionQuantum_strictMono_temperature
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotationalEnergy_eq_equipartition
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotPartitionQuantum_tendsto_classical
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_one_atTop
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_zero_lowT
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotEnergyQuantum_hasDerivAt
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_pos
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotEntropy_symmetry_shift
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotEntropy_strictAnti_symmetry
+          - ChemPaperLib.StatisticalMechanics.RigidRotor.rotClassicalHeatCapacity_eq
+
+  - id: M4-W3-DeterminantExpansion
+    title: "Laplace expansion and cofactor identities for determinants"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.DeterminantExpansion
+        declarations:
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_permutation_expansion
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_antisymmetry
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_transposition_flips_sign
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_duplicate_orbitals
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_zero_row
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_transpose
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_identity
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_mul
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_scale_orbital
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_row_expansion
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.cofactor_column_expansion
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_block_triangular
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_spin_blocks
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.overlapMatrix_det_eq
+          - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_linear_dependent_orbitals
+
+  - id: M4-W3-UncertaintyPropagation
+    title: "Propagation of uncertainty in derived analytical quantities"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/UncertaintyPropagation.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.linearizedDeviation_sq_eq_double_sum
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.propagatedVariance_eq_sum_squares
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.propagatedVariance_nonneg
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.propagatedVariance_zero_iff
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.propagatedVariance_mono_sigma
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.sampleVariance_linearCombination
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.propagatedCovariance_binary
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.propagatedCovariance_unit_correlation
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.propagatedCovariance_nonneg_of_correlation_bounds
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.product_partial_deriv_first
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.product_partial_deriv_second
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.quotient_partial_deriv_first
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.quotient_partial_deriv_second
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.propagatedVariance_product_eq_relative
+          - ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation.propagatedVariance_quotient_eq_relative
+
+  - id: M4-W3-TwoStateProteinFolding
+    title: "Two-state protein folding and the linear free-energy model"
+    domain: Biochemistry
+    kind: core_library
+    path: ChemPaperLib/Biochemistry/TwoStateProteinFolding.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Biochemistry.TwoStateProteinFolding
+        declarations:
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.foldedFractionFromConstant_eq_population
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.foldedFraction_pos
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.foldedFraction_lt_one
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.foldedFraction_complement
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.foldedFraction_strictAnti_freeEnergy
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.foldedFraction_strictAnti_denaturant
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.midpoint_eq_freeEnergy_zero
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.foldedFraction_at_midpoint
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.foldedFraction_slope_at_midpoint
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.meanEnergy_eq_unfolded_add_foldedExcess
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.foldedFraction_tendsto_zero
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.foldedFraction_tendsto_one
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.equilibrium_eq_boltzmann_ratio
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.vanTHoff_slope
+          - ChemPaperLib.Biochemistry.TwoStateProteinFolding.vanTHoffEnthalpy_eq_calorimetric
+
+  - id: M4-W3-HagenPoiseuille
+    title: "Hagen-Poiseuille flow in a circular tube"
+    domain: ChemicalEngineering
+    kind: core_library
+    path: ChemPaperLib/ChemicalEngineering/HagenPoiseuille.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ChemicalEngineering.HagenPoiseuille
+        declarations:
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.velocityProfile_zero_at_wall
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.velocityProfile_centreline
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.velocityProfile_strictAntiOn
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.velocityProfile_pos
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.velocityProfile_satisfies_radialODE
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.velocityProfile_eq_of_radialODE
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.flowRate_quartic
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.flowRate_linear_in_pressure
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.flowRate_strictMono_radius
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_closedForm
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_half_centreline
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.wallShear_eq
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.wallShear_pos
+          - ChemPaperLib.ChemicalEngineering.HagenPoiseuille.velocityProfile_le_centreline
+
+  - id: M4-W3-StoichiometricMonoid
+    title: "Stoichiometry as a monoid homomorphism on free commutative monoids"
+    domain: Composition
+    kind: core_library
+    path: ChemPaperLib/Composition/StoichiometricMonoid.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Composition.StoichiometricMonoid
+        declarations:
+          - ChemPaperLib.Composition.StoichiometricMonoid.netOfComplex_add
+          - ChemPaperLib.Composition.StoichiometricMonoid.netOfComplex_injective
+          - ChemPaperLib.Composition.StoichiometricMonoid.complexMonomial_mul
+          - ChemPaperLib.Composition.StoichiometricMonoid.complexMonomial_injective
+          - ChemPaperLib.Composition.StoichiometricMonoid.reactionLinearForm_add
+          - ChemPaperLib.Composition.StoichiometricMonoid.reactionLinearForm_zero
+          - ChemPaperLib.Composition.StoichiometricMonoid.compose_assoc
+          - ChemPaperLib.Composition.StoichiometricMonoid.compose_empty_left
+          - ChemPaperLib.Composition.StoichiometricMonoid.compose_empty_right
+          - ChemPaperLib.Composition.StoichiometricMonoid.elementCount_add
+          - ChemPaperLib.Composition.StoichiometricMonoid.elementCount_zero
+          - ChemPaperLib.Composition.StoichiometricMonoid.elementCount_neg
+          - ChemPaperLib.Composition.StoichiometricMonoid.reactionBalanced_iff
+          - ChemPaperLib.Composition.StoichiometricMonoid.reactionBalanced_compose
+          - ChemPaperLib.Composition.StoichiometricMonoid.elementBalanced_iff_column_balanced
+
+  - id: M4-W3-CompetitiveLangmuir
+    title: "Competitive Langmuir adsorption and separation selectivity"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_eq_competitiveCoverage
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_eq_competitiveCoverage
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_eq_of_siteBalance
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_eq_of_siteBalance
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_pos
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_pos
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage_sum_lt_one
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_div_coverage2_eq_coverageRatio
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.henryConstant_eq
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.normalizedSelectivity_eq_henryRatio
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_strictMono_pressure
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_strictAnti_competitor
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_strictMono_pressure
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_strictAnti_competitor
+          - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_eq_langmuir_of_zero_competitor

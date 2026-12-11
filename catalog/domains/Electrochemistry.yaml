@@ -42,19 +42,6 @@ entries:
       - "The dissipated power density equals the current density times the sum of activation, ohmic and concentration overpotentials, all non-negative in the driven direction."
       - "At fixed current density the energy efficiency is strictly decreasing in the total overpotential and strictly increasing in the thermodynamic cell voltage."
     scope_notes: "Steady-state cell with a single overall reaction and defined thermodynamic voltage at the operating temperature and pressure. Excludes heat integration, cell ageing and parasitic crossover; efficiencies are ratios of electrical quantities only."
-  - id: CAT-EC-005
-    title: "Tafel asymptotics of electrode kinetics"
-    target_path: "ChemPaperLib/Electrochemistry/TafelKinetics.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.ButlerVolmer"
-    primary_reference: "Bockris, J. O'M. and Reddy, A. K. N., Modern Electrochemistry, Vol. 2 (1970), Plenum Press, Ch. 8."
-    key_theorems:
-      - "For a single-electron transfer with transfer coefficient alpha, the large-overpotential limit of the Butler-Volmer current is i = i_0 exp(alpha F eta/(R T)), so log i is affine in the overpotential."
-      - "The Tafel slope is b = 2.303 R T/(alpha F), strictly decreasing in alpha and strictly increasing in temperature."
-      - "The exchange current density is recovered as the exponential of the intercept of the Tafel line at zero overpotential, and the two branches intersect there."
-    scope_notes: "One-electron, single-step kinetics with a constant transfer coefficient and negligible mass transport. Excludes multistep mechanisms with a change of rate-determining step, porous electrodes and bubble coverage; Tafel behaviour is an asymptotic limit, not an identity."
   - id: CAT-EC-006
     title: "Decomposition of cell overpotential"
     target_path: "ChemPaperLib/Electrochemistry/OverpotentialDecomposition.lean"
