@@ -1,0 +1,361 @@
+% ============================================================================
+\section[Suite 3: bimolecular CO2RR/HER selectivity ceiling]{Suite 3: nonlinear bimolecular $\mathrm{CO_2RR}(\Cone/\Ctwo)/\HER$\\
+selectivity ceiling and elastic compression}\label{sec:suite3}
+
+The second suite relied on linearity in the exponential family. Bimolecular
+$\mathrm{C}$--$\mathrm{C}$ coupling destroys it: the dimerization rate is
+quadratic in the surface coverage, so the steady state is the root of a
+quadratic equation rather than a Gibbs average. This section shows that the
+nonlinearity is tractable, and that it produces a selectivity ceiling of the same
+rigour as the Sabatier ceiling, but with a different functional form.
+
+\subsection{The seven-step network and its mass-action dynamics}
+
+We consider one site type $*$ and five monodentate species,
+\[
+s=\theta_*,\quad h=\theta_{*\mathrm H},\quad c=\theta_{*\mathrm{CO}},\quad
+y=\theta_{*\mathrm{CHO}},\quad z=\theta_{*\mathrm{OCCOH}},\qquad
+s+h+c+y+z=1,
+\]
+and seven elementary or effective steps,
+\begin{equation}\label{eq:co2net}
+\begin{aligned}
+\text{(V)}&\quad * + \mathrm H^+ + e^- \rightleftharpoons {}^{*}\mathrm H,
+&\text{(H)}&\quad {}^{*}\mathrm H + \mathrm H^+ + e^- \rightleftharpoons * + \mathrm H_2,\\
+\text{(A)}&\quad * + \mathrm{CO_2} + 2\mathrm H^+ + 2e^- \rightleftharpoons {}^{*}\mathrm{CO} + \mathrm{H_2O},
+&\text{(1)}&\quad {}^{*}\mathrm{CO} + \mathrm H^+ + e^- \to {}^{*}\mathrm{CHO},\\
+\text{(1d)}&\quad {}^{*}\mathrm{CHO} + 5\mathrm H^+ + 5e^- \to * + \mathrm{CH_4} + \mathrm{H_2O},
+&\text{(2)}&\quad 2\,{}^{*}\mathrm{CO} + \mathrm H^+ + e^- \to {}^{*}\mathrm{OCCOH} + *,\\
+\text{(2d)}&\quad {}^{*}\mathrm{OCCOH} + 7\mathrm H^+ + 7e^- \to * + \mathrm{C_2H_4} + 2\mathrm{H_2O}. &&
+\end{aligned}
+\end{equation}
+Every step is element- and charge-balanced. Step~(2) is an \emph{effective}
+proton-coupled dimerization, motivated by the CO--CO coupling examined
+computationally by Montoya \emph{et al.} \cite{montoya2015} in a charged water
+layer stabilized by cations: it consumes two ${}^{*}\mathrm{CO}$ and one
+proton--electron pair, produces one monodentate ${}^{*}\mathrm{OCCOH}$ and
+releases one vacancy. We do not import their solvation model; only the
+stoichiometry and the second-order coverage dependence are used.
+Step~(1d) transfers five electrons and step~(2d) seven; combined with the
+two-electron activation step~(A) and the one-electron branching steps~(1)
+and~(2), the full carbon pathways consume eight electrons per $\mathrm{CH_4}$
+and twelve per $\mathrm{C_2H_4}$ --- i.e.\ eight and six electrons per carbon
+atom, respectively --- while the competing Volmer--Heyrovsky pair transfers two
+electrons per $\mathrm{H_2}$.
+
+With ten strictly positive rate constants
+$(k_V^\pm,k_H^\pm,k_A^\pm,k_1,k_{1d},k_2,k_{2d})$ the mass-action vector field is
+\begin{equation}\label{eq:vf}
+\begin{aligned}
+F_s&=-(k_V^+ + k_H^- + k_A^+)s + (k_V^- + k_H^+)h + k_A^- c + k_{1d}y + k_2c^2 + k_{2d}z,\\
+F_h&=(k_V^+ + k_H^-)s - (k_V^- + k_H^+)h,\\
+F_c&=k_A^+ s - (k_A^- + k_1)c - 2k_2c^2,\\
+F_y&=k_1c - k_{1d}y,\\
+F_z&=k_2c^2 - k_{2d}z,
+\end{aligned}
+\end{equation}
+and the identity $F_s+F_h+F_c+F_y+F_z\equiv0$ holds identically, so trajectories
+starting in the simplex $\Delta_+^4=\{(s,h,c,y,z)>0:\ \sum=1\}$ remain there.
+Three lumped combinations control the steady state:
+\begin{equation}\label{eq:Q}
+r_H=\frac{k_V^+ + k_H^-}{k_V^- + k_H^+},\qquad
+Q_1=(1+r_H)\frac{k_A^- + k_1}{k_A^+}+1+\frac{k_1}{k_{1d}},\qquad
+Q_2=(1+r_H)\frac{2k_2}{k_A^+}+\frac{k_2}{k_{2d}} .
+\end{equation}
+Here $r_H$ is the effective $\mathrm H$ coverage ratio of the
+Volmer--Heyrovsky pair, $Q_1$ collects the linear $\mathrm{CO}$ sinks, and $Q_2$
+collects the quadratic ones.
+
+\begin{thm3A}[Unique positive steady state]\label{thm:3a}
+Let $c^\star=2\big/\big(Q_1+\sqrt{Q_1^2+4Q_2}\big)$ and
+\[
+s^\star=\frac{(k_A^-+k_1)c^\star+2k_2(c^\star)^2}{k_A^+},\quad
+h^\star=r_Hs^\star,\quad
+y^\star=\frac{k_1}{k_{1d}}c^\star,\quad
+z^\star=\frac{k_2}{k_{2d}}(c^\star)^2 .
+\]
+Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.1em,itemsep=1pt]
+\item all five components are strictly positive and sum to one; they satisfy all
+five steady-state equations $F_s=F_h=F_c=F_y=F_z=0$ and
+$Q_2(c^\star)^2+Q_1c^\star=1$;
+\item any nonnegative steady state with $s+h+c+y+z=1$ equals
+$(s^\star,h^\star,c^\star,y^\star,z^\star)$.
+\end{enumerate}
+\end{thm3A}
+
+The proof is elimination in a fixed order. $F_y=0$ and $F_z=0$ give
+$y=(k_1/k_{1d})c$ and $z=(k_2/k_{2d})c^2$; $F_h=0$ gives $h=r_Hs$; $F_c=0$ gives
+$s=\big((k_A^-+k_1)c+2k_2c^2\big)/k_A^+$. Substituting into the site balance
+yields $Q_1c+Q_2c^2=1$, whose unique positive root is $c^\star$ because
+$Q_1,Q_2>0$. Uniqueness of the nonnegative solution follows because each of the
+four substitutions is an identity, not an approximation, and the scalar equation
+has a single positive root.
+
+Two structural facts are worth recording. First, $Q_1>1$ strictly, since
+$Q_1\ge1+k_1/k_{1d}>1$; hence $c^\star<1$, which is used below. Second, the
+$\mathrm{H_2}$ flux and the two carbon fluxes are
+\begin{equation}\label{eq:fluxes}
+J_{\rm C_1}=k_1c^\star,\qquad J_{\rm C_2}=k_2(c^\star)^2,\qquad
+J_{\rm HER}=k_H^+h^\star-k_H^-s^\star>0\ \ \text{(for an appropriate driving)} .
+\end{equation}
+
+\subsection{The competition-number ceiling}
+
+The branching ratio between the two carbon channels and the total carbon flux
+are governed by a single dimensionless group,
+\begin{equation}\label{eq:chi}
+\chi=\frac{k_2}{k_1^2}\cdot\frac{k_A^+}{1+r_H}>0,\qquad
+R=\frac{J_{\rm C_2}}{J_{\rm C_1}}=\frac{k_2c^\star}{k_1}.
+\end{equation}
+
+\begin{thm3B}[Tight $\chi$-controlled selectivity ceiling]\label{thm:3b}
+For every choice of the ten strictly positive rate constants:
+\begin{enumerate}[label=(\roman*),leftmargin=2.1em,itemsep=1pt]
+\item $R+2R^2<\chi$, and consequently
+\begin{equation}\label{eq:3b-R}
+R<\frac{2\chi}{1+\sqrt{1+8\chi}}=\frac{\sqrt{1+8\chi}-1}{4},
+\qquad\text{and}\qquad R<\frac{k_2}{k_1};
+\end{equation}
+\item the carbon selectivity fraction
+$S_{\Ctwo}=2J_{\rm C_2}/(J_{\rm C_1}+2J_{\rm C_2})=2R/(1+2R)$ obeys
+\begin{equation}\label{eq:3b-S}
+S_{\Ctwo}<1-\frac{2}{1+\sqrt{1+8\chi}} ;
+\end{equation}
+\item \emph{$\eps$-tightness with strictly positive rates.} For every $\chi_0>0$
+and every $\eps\in(0,1)$ there is a rate set with $\chi=\chi_0$ and
+\begin{equation}\label{eq:3b-eps}
+R>(1-\eps)\,\frac{2\chi_0}{1+\sqrt{1+8\chi_0}} .
+\end{equation}
+\end{enumerate}
+\end{thm3B}
+
+\paragraph{Proof of (i).}
+Regroup the site-balance quadratic $Q_1c^\star+Q_2(c^\star)^2=1$ directly,
+splitting the $k_1$ and $k_2$ terms of $Q_1$ and $Q_2$:
+\[
+1=\underbrace{\frac{(1+r_H)c^\star(k_1+2k_2c^\star)}{k_A^+}}_{=:C_{\rm cap}}
++\underbrace{c^\star\Big[\frac{(1+r_H)k_A^-}{k_A^+}+1+\frac{k_1}{k_{1d}}\Big]
++\frac{k_2(c^\star)^2}{k_{2d}}}_{=:\mathrm{slack}} ,
+\]
+which is an identity: the first bracket collects exactly the $(1+r_H)(k_1+2k_2c^\star)/k_A^+$
+part of $Q_1c^\star+Q_2(c^\star)^2$, and the slack collects the remainder
+$((1+r_H)k_A^-/k_A^+ + 1 + k_1/k_{1d})c^\star + (k_2/k_{2d})(c^\star)^2$.
+By definition $C_{\rm cap}=\chi^{-1}(R+2R^2)$, and the slack is strictly positive
+because every term in it is positive. Hence $R+2R^2=\chi C_{\rm cap}<\chi$. The
+quadratic $2R^2+R-\chi<0$ has the positive root $\frac14(\sqrt{1+8\chi}-1)$,
+which rationalises to the stated form; $R<k_2/k_1$ follows from $c^\star<1$.
+
+\paragraph{Proof of (ii).}
+$S_{\Ctwo}=2R/(1+2R)$ is increasing in $R$, so $R<R_\chi$ gives
+$S_{\Ctwo}<2R_\chi/(1+2R_\chi)$. With $t=\sqrt{1+8\chi}$ one has
+$2R_\chi=(t-1)/2$ and $1+2R_\chi=(t+1)/2$, hence
+$2R_\chi/(1+2R_\chi)=(t-1)/(t+1)=1-2/(t+1)$.
+
+\paragraph{Proof of (iii).}
+Take $k_V^+=k_H^+=2$, $k_V^-=k_H^-=1$ (so $r_H=1$), $k_A^+=2$, $k_A^-=1$,
+$k_1=k_{1d}=M$, and $k_2=k_{2d}=\chi_0M^2$ with $M>0$. Then
+$\chi=\chi_0$ exactly, $Q_1=M+3$ and $Q_2=2\chi_0M^2+1$, so
+\[
+c^\star=\frac{2}{M+3+\sqrt{(M+3)^2+4(2\chi_0M^2+1)}} ,
+\qquad
+R=\chi_0Mc^\star\longrightarrow
+\frac{2\chi_0}{1+\sqrt{1+8\chi_0}}\quad(M\to\infty),
+\]
+which gives \eqref{eq:3b-eps} for $M$ large enough. The construction keeps every
+rate strictly positive at every finite $M$, so the ceiling is not an artefact of
+a degenerate limit.
+
+\paragraph{Interpretation and a distinction that matters.}
+The ceiling is a statement about the \emph{carbon} branching ratio. It is not a
+statement about Faradaic efficiency. The carbon selectivity fraction
+$S_{\Ctwo}$ counts carbon atoms entering each channel. The electron-weighted
+Faradaic efficiencies count two, eight and twelve electrons per Volmer--Heyrovsky
+event, per $\mathrm{CH_4}$ and per $\mathrm{C_2H_4}$, respectively,
+\begin{equation}\label{eq:fe}
+\fe_{\Ctwo}=\frac{12J_{\rm C_2}}{D_{\rm tot}},\qquad
+\fe_{\Cone}=\frac{8J_{\rm C_1}}{D_{\rm tot}},\qquad
+\fe_{\HER}=\frac{2J_{\rm HER}}{D_{\rm tot}},\qquad
+D_{\rm tot}=8J_{\rm C_1}+12J_{\rm C_2}+2J_{\rm HER},
+\end{equation}
+and therefore depend on the HER flux, which the ceiling of
+Theorem~\ref{thm:3b} does not control. Comparisons with measured product
+distributions \cite{kuhl2012,nitopi2019} must use \eqref{eq:fe}, not
+\eqref{eq:3b-S}. Even in the idealised limit $J_{\rm HER}\to0$ the two do not
+coincide: $\fe_{\Ctwo}=12R/(8+12R)$ while $S_{\Ctwo}=2R/(1+2R)$, and
+$12R(1+2R)-2R(8+12R)=-4R<0$ for any $R>0$, because $\mathrm{C_2H_4}$ costs six
+electrons per carbon against eight for $\mathrm{CH_4}$. The carbon fraction
+therefore always exceeds the Faradaic efficiency of the same mixture.
+
+Figure~\ref{fig:3}(a) tests the ceiling against 2200 random rate sets, each of
+whose ten constants is drawn log-uniformly from $[10^{-2},10^{2}]$, i.e.\ over
+four decades. Every point lies strictly below the tight curve. For small $\chi$,
+where dimerization is rate-limiting and $c^\star$ is $\chi$-independent, the
+bound follows $R_{\rm ceil}\sim\chi$; for large $\chi$ the \emph{upper bound}
+follows $R_{\rm ceil}\sim\sqrt{\chi/2}$, a square-root scaling forced by the
+quadratic term in the site balance (in the tight limit where $Q_2$ dominates,
+$c^\star\propto Q_2^{-1/2}\propto\chi^{-1/2}$, so the attainable ceiling grows
+only as $\chi^{1/2}$). The plotted viewport displays 1478 of the 2200 points
+(the remainder fall outside the axis ranges). This square-root ceiling scaling
+illustrates why strong dimerization yields diminishing returns in the tight
+limit; it is not claimed to be the sole cause of the experimental $\mathrm{C_2}$
+plateau on copper, which also reflects transport and coverage effects outside
+the model.
+
+\subsection{Nonlinear elasticity and the compression factor}
+
+We now let the rate constants depend on potential through Butler--Volmer
+kinetics. Each of the ten constants is of the form
+$k_j(\eta)=k_{j,0}e^{\alpha_jf\eta}$ for a forward step and
+$k_j(\eta)=k_{j,0}e^{-(1-\alpha_j)f\eta}$ for a reverse step; the two-electron
+activation step (A) is written as
+$\mathrm{bvF}(k_{A,0}^+,\alpha_A/2,2f,\eta)=k_{A,0}^+e^{\alpha_Af\eta}$ and
+$\mathrm{bvR}(k_{A,0}^-,\alpha_A/2,2f,\eta)=k_{A,0}^-e^{-(2-\alpha_A)f\eta}$, so
+that $\alpha_A\in[0,1]$ is the effective forward electronic exponent. All
+transfer coefficients lie in $[0,1]$.
+
+The nonlinearity of the steady state is captured by a single weight,
+\begin{equation}\label{eq:gammanl}
+\gamma_{\rm nl}(\eta)=Q_2(\eta)\,c^\star(\eta)^2\in(0,1),
+\end{equation}
+which measures the fraction of the vacancy balance carried by the quadratic
+(dimerization) channel: $\gamma_{\rm nl}+Q_1c^\star=1$. Let
+$q_k'(\eta)=\frac1f\frac{\dd\ln Q_k}{\dd\eta}$ for $k=1,2$.
+
+\begin{thm3C}[Elasticity identity and sensitivity envelope]\label{thm:3c}
+For every $\eta\in\R$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.1em,itemsep=1pt]
+\item $\gamma_{\rm nl}(\eta)\in(0,1)$ and
+\begin{equation}\label{eq:3c-elastic}
+\frac1f\frac{\dd\ln c^\star}{\dd\eta}
+=-\frac{(1-\gamma_{\rm nl})q_1'+\gamma_{\rm nl}q_2'}{1+\gamma_{\rm nl}},
+\qquad
+\frac1f\frac{\dd\ln R}{\dd\eta}
+=(\alpha_2-\alpha_1)
+-\frac{(1-\gamma_{\rm nl})q_1'+\gamma_{\rm nl}q_2'}{1+\gamma_{\rm nl}} ;
+\end{equation}
+\item the HER coverage ratio obeys
+\begin{equation}\label{eq:3c-her}
+-1\le\frac1f\frac{\dd\ln r_H}{\dd\eta}\le1,
+\qquad
+-1\le\frac1f\frac{\dd\ln(1+r_H)}{\dd\eta}\le1 ;
+\end{equation}
+\item with
+\[
+\begin{aligned}
+q_{1,\min}&=\min\{-3,\ \alpha_1-\alpha_{1d},\ 0\},&
+q_{1,\max}&=\max\{1+\alpha_1-\alpha_A,\ \alpha_1-\alpha_{1d},\ 0\},\\
+q_{2,\min}&=\min\{-1+\alpha_2-\alpha_A,\ \alpha_2-\alpha_{2d}\},&
+q_{2,\max}&=\max\{1+\alpha_2-\alpha_A,\ \alpha_2-\alpha_{2d}\},
+\end{aligned}
+\]
+the branching ratio satisfies the sharp convex-hull envelope
+\begin{equation}\label{eq:3c-env}
+(\alpha_2-\alpha_1)-\max\!\Big(q_{1,\max},\tfrac12q_{2,\max}\Big)
+\le\frac1f\frac{\dd\ln R}{\dd\eta}\le
+(\alpha_2-\alpha_1)-\min\!\Big(q_{1,\min},\tfrac12q_{2,\min}\Big).
+\end{equation}
+\end{enumerate}
+\end{thm3C}
+
+\paragraph{Proof of (i).}
+Differentiate $Q_2(c^\star)^2+Q_1c^\star=1$:
+$\big(2Q_2c^\star+Q_1\big)\dot c^\star=-(Q_2'c^{\star2}+Q_1'c^\star)$.
+Substituting $\dot c^\star=c^\star\,\dd\ln c^\star/\dd\eta$, dividing by $f$,
+and using $Q_1c^\star=1-\gamma_{\rm nl}$ and $2Q_2(c^\star)^2=2\gamma_{\rm nl}$
+gives the denominator $2\gamma_{\rm nl}+(1-\gamma_{\rm nl})=1+\gamma_{\rm nl}$
+and the numerator $\gamma_{\rm nl}q_2'+(1-\gamma_{\rm nl})q_1'$, hence the first
+identity. The second follows from $\ln R=\ln k_2-\ln k_1+\ln c^\star$ and
+$\frac1f(\ln k_j)'=\alpha_j$ for the two forward carbon steps.
+
+\paragraph{Proof of (ii).}
+$r_H=(k_V^++k_H^-)/(k_V^-+k_H^+)$. The logarithmic derivative of the numerator is
+$\big(k_V^+\alpha_V-k_H^-(1-\alpha_H)\big)/(k_V^++k_H^-)$, a convex combination of
+$\alpha_V$ and $\alpha_H-1$, hence lies in $[\alpha_H-1,\alpha_V]$. The
+logarithmic derivative of the denominator is a convex combination of
+$\alpha_V-1$ and $\alpha_H$, hence lies in $[\alpha_V-1,\alpha_H]$. Subtracting
+gives $\frac1f(\ln r_H)'\in[\alpha_H-1-\alpha_H,\alpha_V-(\alpha_V-1)]=[-1,1]$.
+For $1+r_H$, use $\frac1f(\ln(1+r_H))'=\frac{r_H}{1+r_H}\frac1f(\ln r_H)'$ and
+$0<r_H/(1+r_H)<1$.
+
+\paragraph{Proof of (iii).}
+Write the elastic term as $w_1q_1'+w_2(q_2'/2)$ with
+$w_1=(1-\gamma_{\rm nl})/(1+\gamma_{\rm nl})$ and
+$w_2=2\gamma_{\rm nl}/(1+\gamma_{\rm nl})$. The key structural identity is that
+these are convex weights,
+\begin{equation}\label{eq:w12}
+w_1+w_2=\frac{(1-\gamma_{\rm nl})+2\gamma_{\rm nl}}{1+\gamma_{\rm nl}}=1 ,
+\end{equation}
+so that
+$w_1q_1'+w_2(q_2'/2)=[(1-\gamma_{\rm nl})q_1'+\gamma_{\rm nl}q_2']/(1+\gamma_{\rm nl})$
+is the elastic term of \eqref{eq:3c-elastic}. The individual ranges
+$q_1'\in[q_{1,\min},q_{1,\max}]$ and
+$q_2'\in[q_{2,\min},q_{2,\max}]$ follow from
+$Q_1=T_1+1+T_3$ and $Q_2=U_1+U_2$, where
+$T_1=(1+r_H)(k_A^-+k_1)/k_A^+$, $T_3=k_1/k_{1d}$, $U_1=(1+r_H)2k_2/k_A^+$,
+$U_2=k_2/k_{2d}$ are ratios of Butler--Volmer constants with exponents in
+$[-3,1+\alpha_1-\alpha_A]$, $[\alpha_1-\alpha_{1d},\alpha_1-\alpha_{1d}]$,
+$[-1+\alpha_2-\alpha_A,1+\alpha_2-\alpha_A]$ and
+$[\alpha_2-\alpha_{2d},\alpha_2-\alpha_{2d}]$.
+Since $q_1'\le q_{1,\max}$ and $q_2'/2\le q_{2,\max}/2$, convexity gives
+$w_1q_1'+w_2(q_2'/2)\le w_1q_{1,\max}+w_2q_{2,\max}/2\le\max(q_{1,\max},q_{2,\max}/2)$,
+with equality only if both bounds coincide. The same argument with minima gives
+the lower bound. Inserting into \eqref{eq:3c-elastic} yields \eqref{eq:3c-env}.
+
+
+\paragraph{The compression factor.}
+Equation~\eqref{eq:3c-elastic} has a clean reading when the two lumped
+coefficients respond to potential in the same way, $q_1'=q_2'=q'$:
+\[
+\frac1f\frac{\dd\ln c^\star}{\dd\eta}=-\frac{q'}{1+\gamma_{\rm nl}} .
+\]
+The potential sensitivity of the $\mathrm{CO}$ coverage --- and therefore of the
+dimerization flux, which is quadratic in $c^\star$ --- is \emph{compressed} by
+the factor $(1+\gamma_{\rm nl})^{-1}\in(\tfrac12,1)$ relative to the linear
+expectation. At weak dimerization ($\gamma_{\rm nl}\to0$) one recovers the
+linear-response result; in the saturated bimolecular regime
+($\gamma_{\rm nl}\to1$) the response is halved exactly. This is the quantitative
+content of the statement that bimolecular kinetics ``flattens'' the
+potential response of $\mathrm{C_2}$ selectivity. It is a statement about the
+logarithmic derivative, not about the ratio itself: the prefactor
+$\alpha_2-\alpha_1$ in \eqref{eq:3c-elastic} is uncompressed and can dominate
+over long potential windows.
+
+Figure~\ref{fig:3}(b) illustrates both features on a representative
+copper-like parameter set. For this set the electron-weighted
+$\fe_{\Ctwo}$ peaks at $0.622$ at $\eta=0.470$~V, where $\chi\simeq937$ and
+$R\simeq19.7$; the carbon fraction $S_{\Ctwo}$, by contrast, increases
+monotonically across the whole window up to $2.0$~V, and it is this quantity,
+not $\fe_{\Ctwo}$, that the ceiling of Theorem~\ref{thm:3b} constrains. HER
+overtakes the carbon channels at high overpotential in this parameterization
+because the chosen $\alpha_H$ exceeds the activation exponent $\alpha_A$ --- an
+illustrative choice, not a general theorem --- and $\gamma_{\rm nl}$ rises from
+near zero to above $0.99$ across the window, so that the compression factor
+spans $[0.500245,\,0.999994]$ across the plotted range.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig3.pdf}
+\caption{\textbf{Nonlinear selectivity ceiling and dimer elastic compression.}
+\textbf{(a)} Branching ratio $R=J_{\rm C_2}/J_{\rm C_1}$ versus the competition
+number $\chi$ for 2200 random rate sets (each of the ten rate constants sampled
+log-uniformly on $[10^{-2},10^{2}]$ over four decades, yielding
+$\chi\in[2.0\times10^{-9},\,2.14\times10^{7}]$; 1478 points lie inside the
+plotted viewport). Every point lies strictly below the tight ceiling
+$2\chi/(1+\sqrt{1+8\chi})$ of Theorem~\ref{thm:3b}; the dashed and dotted lines
+are the linear (low-$\chi$) and square-root (high-$\chi$) asymptotes $\chi$ and
+$\sqrt{\chi/2}$. \textbf{(b)} Copper-like catalyst volcano at
+$T=298.15$~K, $f=38.9217$~V$^{-1}$, with rate prefactors
+$k_{V0}^+=1.71\times10^{-3}$, $k_{V0}^-=2.18\times10^{-2}$, $k_{H0}^+=8.14$,
+$k_{H0}^-=0.367$, $k_{A0}^+=1.47\times10^{-3}$, $k_{A0}^-=46.4$,
+$k_{10}=3.29\times10^{-3}$, $k_{1d0}=3.95\times10^{-2}$, $k_{20}=1.25\times10^{-3}$,
+$k_{2d0}=2.08$, and transfer coefficients $\alpha_V=0.595$, $\alpha_H=0.824$,
+$\alpha_A=0.575$, $\alpha_1=0.425$, $\alpha_{1d}=0.687$, $\alpha_2=0.746$,
+$\alpha_{2d}=0.529$. Electron-weighted Faradaic efficiencies
+\eqref{eq:fe} are shown together with the dimerization weight
+$\gamma_{\rm nl}(\eta)$ and the compression factor
+$(1+\gamma_{\rm nl})^{-1}$. The parameter set is illustrative, not fitted; all
+curves are evaluated from the closed-form steady state of
+Theorem~\ref{thm:3a}.}
+\label{fig:3}
+\end{figure}

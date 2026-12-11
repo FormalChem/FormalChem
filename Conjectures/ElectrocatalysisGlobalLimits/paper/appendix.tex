@@ -1,0 +1,451 @@
+% ============================================================================
+\appendix
+\section{Proofs for the unicyclic framework}\label{app:corem}
+
+\subsection*{Proof of Theorem C1}
+
+Let $\mathcal{W}_j$ be as in Sec.~\ref{sec:framework} and recall the path
+recursion behind it. Splitting the path at its last step gives
+\begin{equation}\label{eq:appW}
+\mathcal{W}_j=\frac{1}{k_j^+}+\frac{k_j^-}{k_j^+}\mathcal{W}_{j+1}
+-\frac{1}{k_j^+}\prod_r\frac{k_r^-}{k_r^+} ,
+\end{equation}
+where the last term subtracts the full cycle that the recursion would otherwise
+double-count. Multiplying by $k_j^+$ yields
+$k_j^+\mathcal{W}_j-k_j^-\mathcal{W}_{j+1}=1-\prod_rk_r^-/k_r^+$, which is
+property (ii) after division by $\mathcal{Z}$. Positivity of
+$\theta_j^\star=\mathcal{W}_j/\mathcal{Z}$ follows from positivity of every
+$\mathcal{T}(i,j)$, and $\sum_j\theta_j^\star=1$ is the definition of
+$\mathcal{Z}$.
+
+For uniqueness, suppose $(\theta,J)$ and $(\theta^\star,J^\star)$ both satisfy
+\eqref{eq:ss}, and let $\delta=\theta-\theta^\star$ and
+$\Delta=J-J^\star$, so that $\sum_i\delta_i=0$ and
+$k_i^+\delta_i-k_i^-\delta_{i+1}=\Delta$ for every $i$. Exchanging $\theta$ and
+$\theta^\star$ if necessary, take $\Delta\ge0$; then
+$\delta_{i+1}\le(k_i^+/k_i^-)\delta_i$ for all $i$. Since $\sum_i\delta_i=0$,
+some index $j$ has $\delta_j\le0$; the inequality gives
+$\delta_{j+1}\le(k_j^+/k_j^-)\delta_j\le0$, and induction around the cycle
+yields $\delta_i\le0$ for all $i$. With $\sum_i\delta_i=0$ this forces
+$\delta=0$, and then $\Delta=0$.
+
+\subsection*{Proof of Theorem C2}
+
+From \eqref{eq:k0} and \eqref{eq:bv},
+\[
+\frac{1}{k_i^+(\eta)}=\frac{1}{\nu_i}\exp\!\Big(\beta E_{a,i}+\beta\alpha_i\Delta G_i^0-\alpha_in_if\eta\Big),
+\qquad
+\frac{k_{j+r}^-}{k_{j+r}^+}=\exp\!\Big(\beta\Delta G_{j+r}^0-n_{j+r}f\eta\Big).
+\]
+Multiplying over the path $j\to i$ and summing the exponents gives
+\[
+-\ln\nu_i+\beta E_{a,i}+\beta\alpha_i\Delta G_i^0
++\sum_{r=0}^{d-1}\beta\Delta G_{j+r}^0
+-\Big(\alpha_in_i+N(j\to i)\Big)f\eta .
+\]
+The sum of $\Delta G^0$ telescopes to $G_i^0-G_j^0$, and
+$\alpha_i\Delta G_i^0=\alpha_iG_{i+1}^0-\alpha_iG_i^0$, so the zero-drive part is
+$L_0(i,j)$ of \eqref{eq:L0}. The $u$-coefficient is
+$X(i,j)=N(j\to i)+\alpha_in_i$. Finally, $\prod_rk_r^-/k_r^+=\exp(-n_ef\eta)$ by
+\eqref{eq:ratio}, so the numerator of the Christiansen flux is
+$1-e^{-n_ef\eta}$.
+
+\subsection*{Proof of Theorem C3}
+
+Part (i): multiply $\mathcal{T}(i,j)$ of \eqref{eq:term} by
+$\prod_kk_k^+$. On the path $j\to i$ the forward constants are
+$k_j^+,k_{j+1}^+,\dots,k_{j+d-1}^+$ with $j+d=i$, so
+\[
+\mathcal{T}(i,j)\prod_kk_k^+
+=\frac{\prod_{k}k_k^+}{k_i^+}\prod_{r=0}^{d-1}\frac{k_{j+r}^-}{k_{j+r}^+}
+=\Big(\prod_{r=0}^{d-1}k_{j+r}^-\Big)\Big(\prod_{k\notin\{i,\,j,\dots,j+d-1\}}k_k^+\Big),
+\]
+because the $d$ forward factors $k_{j+r}^+$ in the denominator cancel against
+the same factors in $\prod_kk_k^+$, and $k_i^+$ is removed by the prefactor.
+The result is a product of exactly $m-1=3$ rate constants, one per edge of the
+cycle: the $d$ path edges taken in reverse ($k^-$) and the remaining $3-d$ edges
+taken forward ($k^+$), i.e.\ a spanning tree of the four-cycle rooted at $j$
+with the forward edge $i$ deleted. Summing over both $i$ and $j$ gives
+$\mathcal{Z}\prod_ik_i^+=\mathrm{oerDenom}$. The flux identity follows because
+$1-\prod_rk_r^-/k_r^+=(\prod_ik_i^+-\prod_ik_i^-)/\prod_ik_i^+$. Part (ii) is
+\eqref{eq:ratio} with $n_i=1$, which is precisely the hypothesis under which the
+Butler--Volmer parameter set of the baseline is defined.
+
+\section{Proofs for Suite 1}\label{app:proofs1}
+
+\subsection*{Theorem 1A}
+
+The computation is given in the main text. The only point that requires care is
+the claim that the mean $\frac1m\sum_i\xi_d(i)$ is $d$-independent, which uses
+$\sum_iG_{i-d}^0=\sum_iG_i^0$ (cyclic relabelling) and $\sum_i\Delta G_i^0=0$
+(gauge). The equality statement is the strict case of
+Lemma~\ref{lem:c0}: for each $d$, equality requires $\xi_d$ constant in $i$;
+combined with the $d$-independence of the mean and the explicit form
+\eqref{eq:byD}, this is equivalent to all $G_i^0$ equal and all
+$\nu_ie^{-\beta E_{a,i}}$ equal. The restriction $u>0$ is needed because at
+$u=0$ the drive factor $1-e^{-mu}$ vanishes and the inequality degenerates.
+
+\subsection*{Theorem 1A-het}
+
+On the two distinguished diagonals, using $n_i=1$,
+\[
+\xi_0(i)=-\ln\nu_i+\beta E_{a,i}-\alpha_iu+(\text{terms that cancel}),
+\qquad
+\xi_{m-1}(i)=-\ln\nu_i+\beta E_{a,i}-(m-1+\alpha_i)u+(\cdots).
+\]
+We apply the exponentially weighted Jensen inequality in the form
+$\sum_ip_ie^{y_i}\ge\exp(\sum_ip_iy_i)$ to the shifted exponents
+$y_i=\xi_0(i)-\ln p_i^{(0)}$, which gives
+\[
+\sum_ie^{\xi_0(i)}=\sum_ip_i^{(0)}e^{\xi_0(i)-\ln p_i^{(0)}}
+\ge\exp\!\Big(\sum_ip_i^{(0)}\xi_0(i)-\sum_ip_i^{(0)}\ln p_i^{(0)}\Big)
+=A_0\,e^{-\bar\alpha_Hu},
+\]
+because $\sum_ip_i^{(0)}\big(\xi_0(i)-\ln p_i^{(0)}\big)
+=\sum_ip_i^{(0)}\big(-\ln\nu_i+\beta E_{a,i}-\ln p_i^{(0)}\big)-\bar\alpha_Hu$
+and $\sum_ip_i^{(0)}(-\ln(p_i^{(0)}\nu_i)+\beta E_{a,i})=\ln A_0$ by the
+definition of $A_0$. The shift by $-\ln p_i$ is exactly what converts the naive
+geometric mean of the rates into the weighted one appearing in $A_0$; we record
+that $\sum_ip_i^{(0)}\alpha_i=\bar\alpha_H$ and $\sum_ip_i^{(0)}=1$. The $d=m-1$ diagonal is treated identically with
+$\sum_ip_i^{(m-1)}\alpha_i=1-\overline{1-\alpha}_H$, which follows from
+$\overline{1-\alpha}_H=\big(\frac1m\sum_i(1-\alpha_i)^{-1}\big)^{-1}$ and
+$\sum_ip_i^{(m-1)}=1$. The two diagonals are disjoint exactly when $m\ge2$; their
+sum is bounded by $\mathcal{Z}$, which contains all $m$ diagonals. The final
+strict inequality in \eqref{eq:1ahet-J} drops the positive $A_{m-1}$ term.
+
+\subsection*{The centered configuration: all sixteen exponents}
+
+For the centered family \eqref{eq:centered} at $\alpha=\tfrac12$, write
+$\mathcal{T}(i,j)=r\exp A_{ij}$ with $r=(\nu e^{-\beta E_a})^{-1}$. A direct
+computation gives the $4\times4$ exponent matrix
+\begin{equation}\label{eq:Aij}
+\big(A_{ij}\big)=
+\begin{pmatrix}
+-\frac D4-\frac u2 & \frac D4-\frac{7u}{2} & -\frac D4+\ell-\frac{5u}{2} & -\frac{3D}4-\frac{3u}{2}\\[2pt]
+-\frac D4-\frac\ell2-\frac{3u}{2} & \frac D4-\frac\ell2-\frac u2 & -\frac D4+\frac\ell2-\frac{7u}{2} & -\frac{3D}4-\frac\ell2-\frac{5u}{2}\\[2pt]
+\frac D4-\frac\ell2-\frac{5u}{2} & \frac{3D}4-\frac\ell2-\frac{3u}{2} & \frac D4+\frac\ell2-\frac u2 & -\frac D4-\frac\ell2-\frac{7u}{2}\\[2pt]
+\frac D4-\frac{7u}{2} & \frac{3D}4-\frac{5u}{2} & \frac D4+\ell-\frac{3u}{2} & -\frac D4-\frac u2
+\end{pmatrix}.
+\end{equation}
+The entries $(1,1)$ and $(2,1)$ sum to the entry $(2,2)$, as stated in
+\eqref{eq:doubling}: dividing
+$e^{A_{11}}+e^{A_{21}}=e^{D/4-\ell/2-u/2}+e^{3D/4-\ell/2-3u/2}$ by
+$e^{D/4-\ell/2-u/2}$ turns the identity into $1+e^{D/2-u}=e^{\ell}$, which is
+the definition of $\ell$. It is an identity between the \emph{terms}, not
+between exponents: with $\mathcal{T}=re^{A}$ the statement is
+$\mathcal{T}_{1,1}+\mathcal{T}_{2,1}=\mathcal{T}_{2,2}$.
+
+Every comparison needed in Theorem~\ref{thm:1b}(F) is now a linear inequality in
+$D$, $\ell$ and $u$. In the regime $\ell\le2u$ we compare with
+$A_{22}=D/4+\ell/2-u/2$; the entries that are not immediate reduce to
+\[
+A_{32}-A_{22}=\tfrac{\ell}{2}-u\le0,\qquad
+A_{21}-A_{22}=\tfrac D2-\ell-u\le0,\qquad
+A_{00}-A_{22}=-\tfrac D2-\tfrac\ell2\le0,
+\]
+where the middle inequality uses $\ell+u\ge D/2$, which follows from
+$\ell=\ln(1+e^{D/2-u})\ge D/2-u$. In the regime $\ell>2u$ we compare with
+$A_{32}=D/4+\ell-3u/2$; then
+\[
+A_{22}-A_{32}=u-\tfrac{\ell}{2}\le0,\qquad
+A_{21}-A_{32}=\tfrac D2-\tfrac{3\ell}{2}\le0,\qquad
+A_{00}-A_{32}=-\tfrac D2-\ell+u\le0,
+\]
+using $\ell\ge D/3$ (from $\ell\ge D/2-u$ and $u\le\ell/2$) for the middle
+inequality and $\ell\ge2u\ge u-D/2$ for the last. The term separation
+$\mathcal{T}_{3,2}-\mathcal{T}_{3,1}=B\,e^{-\ell/2-u}$ with $B=\mathcal{T}_{2,2}$
+follows from the same algebra: after factoring $e^{A_{32}}$, using
+$e^{\ell}=1+e^{D/2-u}$ gives
+$1-e^{A_{31}-A_{32}}=1-e^{D/2-\ell-u}=e^{-\ell}(e^{\ell}-e^{D/2-u})=e^{-\ell}$,
+so $\mathcal{T}_{3,2}-\mathcal{T}_{3,1}=re^{A_{32}-\ell}=re^{D/4-3u/2}
+=re^{A_{22}-\ell/2-u}=Be^{-\ell/2-u}$, and $e^{-\ell/2-u}<1$ closes the
+argument. The Lean proof performs the comparison entry by entry and discharges
+each case with \texttt{nlinarith}; it is this enumeration that the formal
+development certifies.
+
+\subsection*{The high-overpotential ratio}
+
+Dividing \eqref{eq:1b-half} by \eqref{eq:1a} at $\alpha=\tfrac12$ gives
+\[
+\frac{J}{J_{\rm unconstr}}<
+\frac{1-e^{-4u}}{1-e^{-u}}\cdot\frac{2e^{-D/4}}{\sqrt{1+e^{D/2-u}}} .
+\]
+The first factor tends to $1$ and the second to $2e^{-D/4}$ as $u\to\infty$;
+both are elementary limits. At $T=298.15$~K, $k_BT=25.693$~meV, so
+$\beta=38.9217$~eV$^{-1}$, $D=\beta\delta=28.802$ for $\delta=0.74$~eV, and
+$2e^{-D/4}=2e^{-7.2005}=1.4924\times10^{-3}=1/670.07$.
+
+\section{Proofs for Suite 2}\label{app:proofs2}
+
+\subsection*{Variance identity}
+
+With $L_{ij}=L_0(i,j)-X(i,j)f\eta$ and $w_{ij}=e^{L_{ij}}/\mathcal{Z}$,
+\[
+\frac1f\frac{\dd w_{ij}}{\dd\eta}=w_{ij}\Big(-X(i,j)+\sum_{k,l}w_{kl}X(k,l)\Big)
+=w_{ij}\big(\widetilde\alpha_{\rm app}-X(i,j)\big).
+\]
+Then
+$\frac1f\frac{\dd}{\dd\eta}\widetilde\alpha_{\rm app}
+=\sum_{ij}w_{ij}(\widetilde\alpha_{\rm app}-X_{ij})X_{ij}
+=-V$, because
+$\sum_{ij}w_{ij}(\widetilde\alpha_{\rm app}-X_{ij})\widetilde\alpha_{\rm app}=0$.
+
+\subsection*{Zero-variance dichotomy}
+
+For $m=1$ there is a single pair $(0,0)$ and $V=0$. For $m\ge2$, choose $k$ with
+$n_k\ne0$ (possible since $n_e>0$), and set $i=k+1$. Then
+$X(i,k)-X(i,i)=N(k\to i)=n_k\ne0$ and both weights $w_{ik},w_{ii}$ are strictly
+positive, so the Gibbs distribution is not supported on a single value of $X$.
+Note that this argument uses only that $m\ge2$ and $n_e>0$; it makes no
+assumption on the sign of the individual $n_i$, which is why the theorem is
+stated for real $n_i$.
+
+\subsection*{Strict log-concavity}
+
+From \eqref{eq:2a-deriv},
+\[
+\frac1{f^2}\frac{\dd^2\ln J}{\dd\eta^2}
+=\frac1f\frac{\dd\widetilde\alpha_{\rm app}}{\dd\eta}
++\frac1f\frac{\dd}{\dd\eta}\frac{n_e}{e^{n_ef\eta}-1}
+=-V(\eta)-\frac{n_e^2e^{n_ef\eta}}{(e^{n_ef\eta}-1)^2},
+\]
+using $\frac{\dd}{\dd\eta}\big(e^{n_ef\eta}-1\big)^{-1}
+=-n_efe^{n_ef\eta}(e^{n_ef\eta}-1)^{-2}$. Both terms are non-positive and the
+second is strictly negative for $\eta>0$.
+
+\subsection*{Bhatia--Davis and Popoviciu bounds}
+
+For a random variable supported on $[a,b]$ with mean
+$\mu=\widetilde\alpha_{\rm app}\in[a,b]$, the Bhatia--Davis inequality
+\cite{bhatia2000} gives $V\le(\mu-a)(b-\mu)$ and Popoviciu's inequality gives
+the constant bound $V\le\frac14(b-a)^2$. Combining with \eqref{eq:2b-var} gives
+\eqref{eq:2b-popov}.
+
+\subsection*{The witness}
+
+For a thermoneutral four-step cycle with $G_i^0=E_{a,i}=0$, $n_i=1$, $\beta=f=1$
+and uniform $\alpha,\nu$,
+\[
+\mathcal{Z}(\eta)=4\nu^{-1}e^{-\alpha\eta}\big(1+e^{-\eta}+e^{-2\eta}+e^{-3\eta}\big),
+\]
+by direct evaluation of \eqref{eq:c2flux}; since
+$1+e^{-\eta}+e^{-2\eta}+e^{-3\eta}=(1-e^{-4\eta})/(1-e^{-\eta})$, the flux is
+$J(\eta)=\frac\nu4e^{\alpha\eta}(1-e^{-\eta})$. With $
+\nu_1=1,\alpha_1=\tfrac14$ and $\nu_2=\tfrac18,\alpha_2=\tfrac34$,
+\[
+J_{P_1}=\tfrac14e^{\eta/4}(1-e^{-\eta}),\qquad
+J_{P_2}=\tfrac1{32}e^{3\eta/4}(1-e^{-\eta}),
+\]
+and $J_{P_1}=J_{P_2}\iff 8e^{-\eta/2}=1\iff\eta=\ln64$. Each cycle has
+$\frac{\dd^2\ln J_{P_k}}{\dd\eta^2}
+=\frac{\dd^2}{\dd\eta^2}\ln(1-e^{-\eta})=-e^{\eta}(e^{\eta}-1)^{-2}$, equal to
+$-64/3969=-64/63^2$ at $\eta_0$. Since $p_1=p_2=\tfrac12$ and
+$a_1-a_2=\alpha_1-\alpha_2=-\tfrac12$, \eqref{eq:2c-id} gives
+\[
+\frac{\dd^2\ln I}{\dd\eta^2}(\eta_0)
+=-\frac{64}{63^2}+\underbrace{\tfrac12\cdot\tfrac12\cdot\Big(\tfrac12\Big)^{2}}_{=\,1/16}
+=-\frac{64}{63^2}+\frac1{16}=+0.046375031 .
+\]
+The cross term is $p_1p_2(a_1-a_2)^2=\tfrac12\cdot\tfrac12\cdot(\tfrac12)^2=\tfrac1{16}$,
+whose ingredients are $p_1=p_2=\tfrac12$ at the crossing and
+$(a_1-a_2)^2=(\alpha_1-\alpha_2)^2=(\tfrac12)^2$. Changing $\nu_2$ shifts both
+the potential at which the two currents are equal and the value of the
+individual (negative) curvature at that potential, so the number $1/16-64/63^2$
+belongs to this particular pair of cycles.
+
+\section{Proofs for Suite 3}\label{app:proofs3}
+
+\subsection*{Steady state}
+
+From $F_y=0$ and $F_z=0$, $y=(k_1/k_{1d})c$ and $z=(k_2/k_{2d})c^2$. From
+$F_h=0$, $h=r_Hs$. From $F_c=0$,
+$s=\big((k_A^-+k_1)c+2k_2c^2\big)/k_A^+$. Substituting into
+$s+h+c+y+z=1$:
+\[
+(1+r_H)\frac{(k_A^-+k_1)c+2k_2c^2}{k_A^+}
++c+\frac{k_1}{k_{1d}}c+\frac{k_2}{k_{2d}}c^2=1,
+\]
+i.e.\ $Q_2c^2+Q_1c=1$, whose positive root is
+$c^\star=2/(Q_1+\sqrt{Q_1^2+4Q_2})$. Nonnegativity plus $Q_1,Q_2>0$ forces
+uniqueness, and $Q_1>1$ gives $c^\star<1$.
+
+\subsection*{The ceiling}
+
+Regrouping the site-balance quadratic $Q_1c^\star+Q_2(c^\star)^2=1$ directly,
+\[
+1=\frac{(1+r_H)c^\star(k_1+2k_2c^\star)}{k_A^+}
++c^\star\Big[\frac{(1+r_H)k_A^-}{k_A^+}+1+\frac{k_1}{k_{1d}}\Big]
++\frac{k_2(c^\star)^2}{k_{2d}} .
+\]
+The first term is
+$\chi^{-1}\big(R+2R^2\big)$ with $\chi=k_2k_A^+/\big(k_1^2(1+r_H)\big)$; the
+remaining terms are strictly positive. Hence $R+2R^2<\chi$, and solving
+$2R^2+R-\chi<0$ gives
+$R<\frac14(\sqrt{1+8\chi}-1)=\frac{2\chi}{1+\sqrt{1+8\chi}}$. The carbon
+selectivity follows because $S=2R/(1+2R)$ is increasing in $R$.
+
+\subsection*{Tightness limit}
+
+With $k_V^\pm,k_H^\pm$ as in the text, $r_H=1$, $k_1=k_{1d}=M$,
+$k_2=k_{2d}=\chi_0M^2$:
+\[
+Q_1=M+3,\qquad Q_2=2\chi_0M^2+1,\qquad
+c^\star=\frac{2}{M+3+\sqrt{(M+3)^2+8\chi_0M^2+4}},
+\]
+and
+\[
+R=\chi_0Mc^\star=\frac{2\chi_0M}{M+3+\sqrt{(M+3)^2+8\chi_0M^2+4}}
+\;\longrightarrow\;
+\frac{2\chi_0}{1+\sqrt{1+8\chi_0}} ,
+\]
+since $(M+3)^2+8\chi_0M^2+4=(1+8\chi_0)M^2+O(M)$. All rate constants remain
+strictly positive at finite $M$, so the bound is attained as a limit of
+admissible models.
+
+\subsection*{Elasticity}
+
+Differentiating $Q_2c^2+Q_1c=1$ gives
+$(2Q_2c+Q_1)\dot c=-(Q_2'c^2+Q_1'c)$. Substituting
+$\dot c=c\,\dd\ln c/\dd\eta$ and dividing by $f$,
+\[
+\big(2Q_2c^2+Q_1c\big)\frac1f\frac{\dot c}{c}
+=-\Big[\gamma_{\rm nl}q_2'+(1-\gamma_{\rm nl})q_1'\Big],
+\]
+where the right side uses $\frac1fQ_2'c^2=Q_2c^2q_2'=\gamma_{\rm nl}q_2'$ and
+$\frac1fQ_1'c=Q_1cq_1'=(1-\gamma_{\rm nl})q_1'$. The bracket is
+$2Q_2c^2+Q_1c=2\gamma_{\rm nl}+(1-\gamma_{\rm nl})=1+\gamma_{\rm nl}$, which
+gives the first identity in \eqref{eq:3c-elastic}. Adding
+$\frac1f(\ln k_2-\ln k_1)'=\alpha_2-\alpha_1$ gives the second. For the envelope,
+write the normalised bracket as $w_1q_1'+w_2(q_2'/2)$ with
+$w_1=(1-\gamma_{\rm nl})/(1+\gamma_{\rm nl})$ and
+$w_2=2\gamma_{\rm nl}/(1+\gamma_{\rm nl})$; then $w_1+w_2=1$, so the bracket is a
+convex combination of $q_1'$ and $q_2'/2$ and lies in
+$[\min(q_{1,\min},q_{2,\min}/2),\max(q_{1,\max},q_{2,\max}/2)]$.
+
+\section{Numerical parameters and reproducibility}\label{app:params}
+
+The values of the closed forms used in the figures are tabulated in
+\texttt{paper/data/} as plain-text columns; the PGFPlots sources in
+\texttt{paper/figs/} read those files directly. The physical constants are
+\begin{center}
+\small
+\begin{tabular}{@{}l p{6.4cm} l@{}}
+\toprule
+Quantity & Value & Used in\\
+\midrule
+$k_B$ & $8.617333262\times10^{-5}$ eV~K$^{-1}$ & all\\
+$T$ & 298.15 K & all\\
+$\beta=1/(k_BT)$ & $38.9217$ eV$^{-1}$ & all\\
+$f=F/(RT)$ & $38.9217$ V$^{-1}$ & all\\
+$\delta$ & $0.74$ eV & Fig.~\ref{fig:1}\\
+$\eta_{\rm TD}=\delta/2$ & $0.37$ V & Fig.~\ref{fig:1}(a)\\
+$2e^{-\beta\delta/4}$ & $1.4924\times10^{-3}=1/670.07$ & Fig.~\ref{fig:1}\\
+$\eta_\times$, $\alpha=\tfrac12$ & $u_\times=D/2=14.401$, i.e.\ $\eta=0.370$ V & Fig.~\ref{fig:1}(a)\\
+$\ell=2u$ boundary & $u_{\rm tr}=4.800371$, $\eta_{\rm tr}=0.123334$ V, $\mathcal{Z}/M=3.999932$ & Fig.~\ref{fig:1}(b)\\
+$\mathcal{Z}/M$ at $0.05$ V & $2.0276$ (centered) & Fig.~\ref{fig:1}(b)\\
+$\min\mathcal{Z}/M$ on grid & $2.000001$ at $\eta\ge0.9$ V & Fig.~\ref{fig:1}(b)\\
+$\eta_0=\ln64$ & $4.158883$ & Fig.~\ref{fig:2}(b)\\
+$\tfrac1{16}-64/63^2$ & $0.046375031$ & Fig.~\ref{fig:2}(b)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the nonlinear network the representative rate set of Fig.~\ref{fig:3}(b) is
+listed in its caption. The steady state is evaluated from
+Theorem~\ref{thm:3a} at each potential; the site balance closes to machine
+precision ($\sum=1\pm10^{-15}$) and the Faradaic efficiencies sum to one to the
+same accuracy. The numerical prototype checked the closed forms in three
+independent ways: against a five-dimensional Newton--Raphson solve of
+\eqref{eq:vf}: the closed-form steady state satisfies all five ODE residual
+equations with normalised residual $1.22\times10^{-16}$, and an independent
+Newton solve from a uniform interior seed reproduces the closed form to
+$3.51\times10^{-16}$; against a direct
+linear solve for the unicyclic steady state; and against finite differences for
+the curvature identities. These checks are not used in the figures, which rely
+only on the certified closed forms.
+
+\section{Lean~4 declaration index}\label{app:lean}
+
+Every result of this paper is formalised in Lean~4.36.0 on Mathlib. The module
+\path{Conjectures/ElectrocatalysisGlobalLimits/Statement.lean}
+re-exports the 51 top-level declarations below under a single namespace, so that
+one audit command checks the whole corpus. In the table, ``Lean name'' refers to
+\path{Conjectures.ElectrocatalysisGlobalLimits.Statement.<name>}; the underlying
+proofs live in the modules indicated by the section of origin.
+The audit uses the repository's \path{scripts/verify_axioms.sh} checker to collect
+the axioms of each declaration. All 51 declarations use only axioms from
+\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}; no \texttt{sorry}, no
+\texttt{admitAx}, and no user-defined axiom occurs anywhere in the development,
+which compiles with \texttt{-DwarningAsError=true}.
+
+{\small\raggedright
+\begin{longtable}{@{}r p{5.2cm} >{\raggedright\arraybackslash}p{7.4cm}@{}}
+\toprule
+\# & Paper statement & Lean 4 declaration (suffix)\\
+\midrule
+\endfirsthead
+\toprule
+\# & Paper statement & Lean 4 declaration (suffix)\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{@{}l}{\emph{Core and compatibility (Theorems C0--C3)}}\\
+1 & C0: exponentially weighted Jensen & \Leanname{c0\_exp\_weighted\_jensen}\\
+2 & C0: equality iff all exponents equal & \Leanname{c0\_exp\_weighted\_jensen\_eq\_iff}\\
+3 & C1: unique positive steady state and flux & \Leanname{c1\_unicyclic\_steady\_exists\_unique}\\
+4 & C2: exponential Christiansen term & \Leanname{c2\_christiansenTerm\_eq\_exp}\\
+5 & C2: flux as ratio of exponentials & \Leanname{c2\_flux\_eq\_exp\_ratio}\\
+6 & C3: $\mathcal{Z}\prod_ik_i^+$ equals \texttt{oerDenom} & \Leanname{c3\_compat\_oer\_denom}\\
+7 & C3: flux equals \texttt{oerNetFlux} & \Leanname{c3\_compat\_oer\_netFlux}\\
+8 & C3: Butler--Volmer OER bridge & \Leanname{c3\_compat\_oer\_flux}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Suite 1 (Theorems 1A, 1A-het, 1B)}}\\
+9 & 1A: global Sabatier ceiling & \Leanname{thm1a\_sabatier\_global\_ceiling}\\
+10 & 1A: equality at $m=1$ & \Leanname{thm1a\_sabatier\_ceiling\_eq\_m1}\\
+11 & 1A: if-and-only-if equality ($m\ge2$) & \Leanname{thm1a\_sabatier\_ceiling\_eq\_iff}\\
+12 & 1A: single-term ratio at the optimum & \Leanname{thm1a\_sabatier\_single\_term\_ratio}\\
+13 & 1A: ratio lies in $(m,m^2)$ & \Leanname{thm1a\_sabatier\_single\_term\_ratio\_bounds}\\
+14 & 1A-het: dual-diagonal denominator bound & \Leanname{thm1a\_het\_denom\_lower}\\
+15 & 1A-het: global ceiling & \Leanname{thm1a\_het\_global\_ceiling}\\
+16 & 1A-het: strict forward ceiling & \Leanname{thm1a\_het\_fwd\_ceiling\_strict}\\
+17 & 1B(A): high-overpotential ceiling & \Leanname{thm1b\_oer\_lsr\_high\_ceiling}\\
+18 & 1B(B): low-overpotential ceiling & \Leanname{thm1b\_oer\_lsr\_low\_ceiling}\\
+19 & 1B(C): crossover characterisation & \Leanname{thm1b\_oer\_lsr\_crossover\_iff}\\
+20 & 1B(C): crossover equals $\beta\delta/2$ iff $\alpha=\tfrac12$ & \Leanname{thm1b\_oer\_lsr\_crossover\_half\_iff}\\
+21 & 1B(D): unified $\alpha=\tfrac12$ ceiling & \Leanname{thm1b\_oer\_lsr\_half\_ceiling}\\
+22 & 1B(E): ratio to the unconstrained ceiling & \Leanname{thm1b\_oer\_lsr\_half\_ceiling\_ratio}\\
+23 & 1B(E): $u\to\infty$ limit of the ceiling ratio & \Leanname{thm1b\_oer\_lsr\_half\_ceiling\_ratio\_tendsto}\\
+24 & 1B(F): three-term doubling identity & \Leanname{thm1b\_oer\_lsr\_three\_term\_doubling}\\
+25 & 1B(F): criterion for $J_{\rm single}/J>2$ & \Leanname{thm1b\_oer\_lsr\_single\_term\_gt\_two\_iff}\\
+26 & 1B(F): centered family, all $\eta>0$ & \Leanname{thm1b\_oer\_lsr\_centered\_single\_term\_gt\_two}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Suite 2 (Theorems 2A, 2B, 2C)}}\\
+27 & 2A: derivative of $-\ln\mathcal{Z}$ & \Leanname{thm2a\_hasDerivAt\_neg\_log\_denom}\\
+28 & 2A: derivative of $\ln J$ & \Leanname{thm2a\_hasDerivAt\_log\_flux}\\
+29 & 2A: envelope from $X$-bounds & \Leanname{thm2a\_alphaTilde\_mem\_Icc\_of\_bounds}\\
+30 & 2A: envelope $[\alpha_{\min},m-1+\alpha_{\max}]$ & \Leanname{thm2a\_alphaTilde\_envelope\_unit\_n}\\
+31 & 2A(iii): strict monotonicity of $J$ & \Leanname{thm2a\_log\_flux\_deriv\_pos\_of\_nonneg}\\
+32 & 2B(i): $(1/f)\,\dd\widetilde\alpha_{\rm app}/\dd\eta=-V$ & \Leanname{thm2b\_hasDerivAt\_alphaTilde}\\
+33 & 2B(ii): $V=0\iff m=1$ & \Leanname{thm2b\_slopeVar\_eq\_zero\_iff}\\
+34 & 2B(ii): $V>0\iff m\ge2$ & \Leanname{thm2b\_slopeVar\_pos\_iff}\\
+35 & 2B(iii): exact second derivative & \Leanname{thm2b\_log\_flux\_second\_deriv\_eq}\\
+36 & 2B(iii): strict log-concavity & \Leanname{thm2b\_log\_flux\_second\_deriv\_neg}\\
+37 & 2B(iii): Tafel slope comparison & \Leanname{thm2b\_tafelSlope\_lt\_of\_alphaApp\_pos}\\
+38 & 2B(iii): strict monotonicity of $b(\eta)$ & \Leanname{thm2b\_tafelSlope\_strictMonoOn}\\
+39 & 2B(iv): Popoviciu bounds & \Leanname{thm2b\_alphaTilde\_deriv\_popoviciu\_bounds}\\
+40 & 2B(iv): Popoviciu bound for unit $n$ & \Leanname{thm2b\_alphaTilde\_deriv\_popoviciu\_unit\_n}\\
+41 & 2C(i): parallel second-derivative identity & \Leanname{thm2c\_parallel\_log\_sum\_second\_deriv\_identity}\\
+42 & 2C(ii): positive-curvature witness & \Leanname{thm2c\_parallel\_two\_cycle\_positive\_curvature\_witness}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Suite 3 (Theorems 3A, 3B, 3C)}}\\
+43 & 3A: site conservation of the vector field & \Leanname{thm3a\_co2rrVF\_sum\_eq\_zero}\\
+44 & 3A: unique positive steady state & \Leanname{thm3a\_co2rr\_unique\_positive\_steady\_state}\\
+45 & 3B(i): selectivity upper bound & \Leanname{thm3b\_co2rr\_selectivity\_upper\_bound}\\
+46 & 3B(ii): carbon selectivity bound & \Leanname{thm3b\_co2rr\_carbon\_selectivity\_bound}\\
+47 & 3B(iii): $\eps$-tightness with positive rates & \Leanname{thm3b\_co2rr\_selectivity\_eps\_tight}\\
+48 & 3C(i): $\gamma_{\rm nl}\in(0,1)$ & \Leanname{thm3c\_co2rr\_gammaNL\_mem}\\
+49 & 3C(ii): HER log-derivative bounds & \Leanname{thm3c\_co2rr\_her\_log\_deriv\_bounds}\\
+50 & 3C(i): elasticity identity & \Leanname{thm3c\_co2rr\_elasticity\_identity}\\
+51 & 3C(iii): sensitivity envelope & \Leanname{thm3c\_co2rr\_selectivity\_sensitivity\_envelope}\\
+\end{longtable}
+}

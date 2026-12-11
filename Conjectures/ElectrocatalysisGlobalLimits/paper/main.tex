@@ -1,0 +1,162 @@
+% ============================================================================
+%  Strict Global Kinetic-Thermodynamic Limits in Nonequilibrium Multi-Step
+%  Electrocatalysis
+%
+%  From figs/, compile fig1.tex, fig2.tex and fig3.tex with Tectonic.
+%  Then run tectonic -X compile main.tex from this directory.
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.35cm,top=2.6cm,bottom=2.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=teal!60!black,
+            urlcolor=blue!55!black]{hyperref}
+\usepackage{cleveref}
+
+% Keep hyperref bookmarks clean: strip formatting and math from PDF strings.
+\pdfstringdefDisableCommands{%
+  \def\\{ }%
+  \def\thanks#1{}%
+  \def\url#1{#1}%
+  \def\path#1{#1}%
+  \def\texttt#1{#1}%
+  \def\mathrm#1{#1}%
+}
+
+% ---------------------------------------------------------------- typography
+\captionsetup{font=small,labelfont=bf,width=0.95\textwidth}
+\captionsetup[figure]{skip=6pt}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1.5em}
+\titlespacing*{\section}{0pt}{1.6ex plus .3ex}{0.9ex}
+\titlespacing*{\subsection}{0pt}{1.2ex plus .2ex}{0.6ex}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Global kinetic--thermodynamic limits in electrocatalysis}}
+\fancyhead[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% ---------------------------------------------------------------- theorems
+% The theorem labels (C0, 1A, 1A-het, 1B, 2A, ...) are carried verbatim
+% so that every statement can be matched one-to-one with its Lean 4 declaration
+% in Appendix~\ref{app:lean}.
+\theoremstyle{plain}
+\newtheorem*{thmC0}{Lemma C0}
+\newtheorem*{thmC1}{Theorem C1}
+\newtheorem*{thmC2}{Theorem C2}
+\newtheorem*{thmC3}{Theorem C3}
+\newtheorem*{thm1A}{Theorem 1A}
+\newtheorem*{thm1Ahet}{Theorem 1A-het}
+\newtheorem*{thm1B}{Theorem 1B}
+\newtheorem*{thm2A}{Theorem 2A}
+\newtheorem*{thm2B}{Theorem 2B}
+\newtheorem*{thm2C}{Theorem 2C}
+\newtheorem*{thm3A}{Theorem 3A}
+\newtheorem*{thm3B}{Theorem 3B}
+\newtheorem*{thm3C}{Theorem 3C}
+\newtheorem*{lemA}{Lemma A}
+\newtheorem*{lemB}{Lemma B}
+\theoremstyle{definition}
+\newtheorem*{defn}{Definition}
+\newtheorem*{assum}{Assumption}
+\theoremstyle{remark}
+\newtheorem*{rem}{Remark}
+
+\newcommand{\Leanname}[1]{\nolinkurl{#1}}
+\newcommand{\fe}{\mathrm{FE}}
+\newcommand{\Ctwo}{\mathrm{C_2}}
+\newcommand{\Cone}{\mathrm{C_1}}
+\newcommand{\HER}{\mathrm{HER}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+
+% ---------------------------------------------------------------- title
+\title{\texorpdfstring{\bfseries Strict Global Kinetic--Thermodynamic Limits
+in\\[2pt] Nonequilibrium Multi-Step Electrocatalysis}%
+{Strict Global Kinetic-Thermodynamic Limits in Nonequilibrium Multi-Step Electrocatalysis}}
+
+\author{\texorpdfstring{Keqin Hu\\[2pt]{\normalsize Oasis Era}\thanks{\textbf{Corresponding author.} E-mail:
+\texttt{hkq@lvzhou.tech}. Oasis Era. This
+manuscript was prepared with collaborative AI assistance from \textbf{Gemini},
+\textbf{Claude} and \textbf{GPT}; the scope of that assistance and the division
+of responsibility are stated in Sec.~\ref{sec:ai}.}}{Keqin Hu}}
+\date{Preprint --- December 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent
+Catalytic rate limits are usually discussed through two separate languages:
+thermodynamic scaling relations that bound \emph{equilibrium} energetics, and
+microkinetic denominators that describe \emph{nonequilibrium} turnover. Here we
+close the gap between them for a general $m$-step unicyclic mechanism, and we
+prove that the resulting ceilings are global, sharp, and mechanistically
+discriminating. Three theorem suites are established analytically and verified
+in Lean~4.36.0 with zero \texttt{sorry} (51 top-level theorems, standard axioms
+only). \emph{(i)~Sabatier and linear-scaling limits.} For homogeneous transfer
+coefficient the classical Sabatier bound is extended to arbitrary $m$, arbitrary
+attempt frequencies and intrinsic barriers, with an exact if-and-only-if
+equality condition; for heterogeneous $\alpha_i\in(0,1)$ a dual-diagonal
+harmonic bound replaces it. Under the oxide linear-scaling constraint
+$G_3^0-G_1^0=\delta$ the four-step oxygen-evolution reaction (OER) acquires a
+two-regime kinetic ceiling whose crossover coincides with the thermodynamic
+threshold $\beta\delta/2$ only at $\alpha=\tfrac12$; at
+$\delta=0.74$~eV and 298.15~K the unified $\alpha=\tfrac12$ ceiling lies below
+the unconstrained optimum at \emph{every} overpotential, with a deficit that
+saturates at $2e^{-\beta\delta/4}\approx1/670$ as $\eta\to\infty$. The widely used
+single-term truncation of the Christiansen denominator is shown to
+\emph{overestimate} the exact current by more than a factor of two for all
+$\eta>0$ in the centered linear-scaling family. \emph{(ii)~Tafel curvature.} For
+arbitrary step electron counts $n_i$ with $n_e=\sum_i n_i>0$ we prove the exact
+negative-variance identity $\frac1f\frac{d\widetilde\alpha_{\rm app}}{d\eta}=-V(\eta)$,
+the branch-free equivalence $V(\eta)=0\iff m=1$, and strict log-concavity of
+$\ln J(\eta)$; hence in any positive-$\alpha_{\rm app}$ regime (and globally on
+$(0,\infty)$ whenever $n_i,\alpha_i\ge0$), no ideal unicyclic Langmuir mechanism
+can display a Tafel slope that decreases with overpotential. Parallel pathways escape this
+no-go through a positive variance-competition term; a purely analytic
+two-cycle witness reaches $+\tfrac1{16}-\tfrac{64}{63^2}>0$ at
+$\eta_0=\ln64$. \emph{(iii)~Nonlinear selectivity.} For an explicit seven-step
+bimolecular $\mathrm{CO_2RR}(\Cone/\Ctwo)/\HER$ network with proton-coupled
+$\mathrm{C}$--$\mathrm{C}$ dimerization we prove existence and uniqueness of the
+positive steady state, a tight competition-number ceiling
+$R<\frac{2\chi}{1+\sqrt{1+8\chi}}$ that is $\eps$-attainable with strictly
+positive rates, and an exact nonlinear elasticity identity whose dimerization
+weight $\gamma_{\rm nl}\in(0,1)$ compresses the common potential sensitivity by
+$(1+\gamma_{\rm nl})^{-1}\in(\tfrac12,1)$. All numerical curves in this work are
+evaluated from the certified closed forms; no parameter is fitted.
+\end{abstract}
+
+\tableofcontents
+\vspace{0.5em}
+
+\input{sec_intro}
+\input{sec_framework}
+\input{sec_suite1}
+\input{sec_suite2}
+\input{sec_suite3}
+\input{sec_implications}
+\input{sec_conclusion}
+\input{appendix}
+
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\end{document}

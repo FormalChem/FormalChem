@@ -1,0 +1,309 @@
+% ============================================================================
+\section[Suite 2: Tafel envelope, negative-variance no-go, and parallel competition]{Suite 2: global Tafel envelope, negative-variance curvature no-go,\\ and parallel-pathway competition}\label{sec:suite2}
+
+Tafel analysis is the oldest diagnostic in electrocatalysis and the least
+constrained by theory: a measured slope is usually converted into a transfer
+coefficient, and a change of slope into a change of mechanism. This section
+shows that for the entire class of ideal unicyclic mechanisms the local response
+is rigidly constrained, in a way that turns slope \emph{curvature} into a
+one-sided discriminator.
+
+\subsection{The Gibbs family and its exact response identities}
+
+By Theorem~\ref{thm:c2} the Christiansen weights form an exponential family in
+the dimensionless drive $u=f\eta$. Define the normalized weights, the Gibbs-mean
+exponent, and its variance,
+\begin{equation}\label{eq:gibbs}
+w_{ij}(\eta)=\frac{\mathcal{T}(i,j;\eta)}{\mathcal{Z}(\eta)}>0,\qquad
+\widetilde\alpha_{\rm app}(\eta)=\sum_{i,j}w_{ij}(\eta)X(i,j),\qquad
+V(\eta)=\sum_{i,j}w_{ij}(\eta)\big(X(i,j)-\widetilde\alpha_{\rm app}(\eta)\big)^2 ,
+\end{equation}
+and the observable apparent transfer coefficient, which includes the Nernst
+back-reaction pole,
+\begin{equation}\label{eq:alphaapp}
+\alpha_{\rm app}(\eta)=\widetilde\alpha_{\rm app}(\eta)
++\frac{n_e}{e^{n_ef\eta}-1},\qquad
+b(\eta)=\frac{\ln10}{f\,\alpha_{\rm app}(\eta)} .
+\end{equation}
+The decomposition is exact: $\widetilde\alpha_{\rm app}$ is the purely
+mechanistic part, and the pole is the thermodynamic back-reaction correction
+that vanishes exponentially at large $\eta$.
+
+\begin{thm2A}[Exact derivatives and the global Tafel envelope]\label{thm:2a}
+Let $n_e>0$ and $\eta\in\R$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.1em,itemsep=1pt]
+\item $\dfrac1f\dfrac{\dd}{\dd\eta}\big(-\ln\mathcal{Z}(\eta)\big)
+=\widetilde\alpha_{\rm app}(\eta)$ for all $\eta$; and for $\eta>0$,
+\begin{equation}\label{eq:2a-deriv}
+\frac1f\frac{\dd}{\dd\eta}\ln J(\eta)
+=\widetilde\alpha_{\rm app}(\eta)+\frac{n_e}{e^{n_ef\eta}-1}.
+\end{equation}
+\item $\displaystyle\min_{i,j}X(i,j)\le\widetilde\alpha_{\rm app}(\eta)\le\max_{i,j}X(i,j)$
+for all $\eta$; in particular, for $n_i\equiv1$,
+\begin{equation}\label{eq:2a-envelope}
+\alpha_{\min}\le\widetilde\alpha_{\rm app}(\eta)\le m-1+\alpha_{\max}
+\qquad\text{whenever }\alpha_{\min}\le\alpha_i\le\alpha_{\max}.
+\end{equation}
+\item If $n_i\ge0$ and $\alpha_i\ge0$ for all $i$, then
+$\frac{\dd}{\dd\eta}\ln J(\eta)>0$ for all $\eta>0$: the current is strictly
+increasing on the anodic branch for every $m$ and every admissible
+stoichiometry.
+\end{enumerate}
+\end{thm2A}
+
+Part (i) is immediate from $\dd L_0/\dd\eta=0$ and $\dd(-Xf\eta)/\dd\eta=-fX$:
+differentiating $-\ln\mathcal{Z}$ produces the Gibbs average of $X$, and the
+numerator contributes the pole. Part (ii) is the elementary fact that an average
+lies between the extremes, combined with the range \eqref{eq:Xbounds}. Part
+(iii) follows from $\widetilde\alpha_{\rm app}\ge0$ and the positivity of the
+pole. Equation~\eqref{eq:2a-envelope} is the promised global Tafel envelope:
+whatever the energetics, attempt frequencies and barriers, the mechanistic part
+of the apparent transfer coefficient cannot leave the interval fixed by the
+transfer coefficients themselves.
+
+\subsection{The negative-variance no-go theorem}
+
+Differentiating the average once more gives the central identity of this
+section.
+
+\begin{thm2B}[Negative-variance curvature and its consequences]\label{thm:2b}
+Let $n_e>0$ and $m\ge1$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.1em,itemsep=1pt]
+\item For all $\eta\in\R$,
+\begin{equation}\label{eq:2b-var}
+\frac1f\frac{\dd\widetilde\alpha_{\rm app}}{\dd\eta}(\eta)=-V(\eta)\le0 .
+\end{equation}
+\item \emph{Branch-free variance dichotomy.} For arbitrary real $n_i$ with
+$\sum_in_i=n_e>0$, and every $\eta\in\R$,
+\begin{equation}\label{eq:2b-dichotomy}
+V(\eta)=0\iff m=1,\qquad V(\eta)>0\iff m\ge2 .
+\end{equation}
+\item \emph{Strict log-concavity.} For all $m\ge1$ and $\eta>0$,
+\begin{equation}\label{eq:2b-second}
+\frac1{f^2}\frac{\dd^2\ln J}{\dd\eta^2}(\eta)
+=-V(\eta)-\frac{n_e^2e^{n_ef\eta}}{\big(e^{n_ef\eta}-1\big)^2}<0 .
+\end{equation}
+Consequently, whenever $\alpha_{\rm app}(\eta)>0$, the instantaneous Tafel
+slope $b(\eta)$ increases strictly with $\eta$: for $\eta_1<\eta_2$,
+$b(\eta_1)<b(\eta_2)$ requires only $\alpha_{\rm app}(\eta_2)>0$, and if
+$n_i\ge0$ and $\alpha_i\ge0$ for all $i$ then $\alpha_{\rm app}>0$ on the whole
+of $(0,\infty)$ and $b$ is strictly increasing there. If some $\alpha_i$ is
+negative, $\alpha_{\rm app}$ may cross zero and $b$ becomes singular, which is
+why the global monotonicity statement carries the sign hypotheses while the
+curvature identity \eqref{eq:2b-second} does not. We also keep the two transfer
+coefficients apart: $\widetilde\alpha_{\rm app}$ is the Gibbs mean of the
+electrochemical lengths $X(i,j)$, and $\alpha_{\rm app}$ adds the Nernst pole
+$n_e/(e^{n_ef\eta}-1)$; only the latter is what a Tafel slope measures.
+\item \emph{Popoviciu bound.} If $a\le X(i,j)\le b$ for all $i,j$, then
+\begin{equation}\label{eq:2b-popov}
+-\tfrac14(b-a)^2\;\le\;\frac1f\frac{\dd\widetilde\alpha_{\rm app}}{\dd\eta}(\eta)\;\le\;0,
+\end{equation}
+and for $n_i\equiv1$ with $\alpha_i\in[\alpha_{\min},\alpha_{\max}]$ the bound
+reads $-\frac14\big(m-1+\alpha_{\max}-\alpha_{\min}\big)^2\le\cdots\le0$.
+\end{enumerate}
+\end{thm2B}
+
+\paragraph{Proof of (i).}
+Since $w_{ij}=e^{L_{ij}}/\mathcal{Z}$ with $L_{ij}=L_0(i,j)-X(i,j)f\eta$,
+\[
+\frac1f\frac{\dd w_{ij}}{\dd\eta}
+=w_{ij}\Big(\frac1f\frac{\dd L_{ij}}{\dd\eta}-\frac1f\frac{\dd\ln\mathcal{Z}}{\dd\eta}\Big)
+=w_{ij}\big(-X(i,j)+\widetilde\alpha_{\rm app}\big),
+\]
+where Theorem~\ref{thm:2a}(i) was used in the second step. Hence
+$\frac1f\frac{\dd}{\dd\eta}\widetilde\alpha_{\rm app}
+=\sum_{ij}w_{ij}(-X+\widetilde\alpha_{\rm app})X=-V$.
+
+\paragraph{Proof of (ii).}
+The direction $m=1\Rightarrow V=0$ is immediate: with one step the only pair is
+$(0,0)$, and a single-point distribution has zero variance. For the converse,
+suppose $m\ge2$. Since $\sum_in_i=n_e>0$ there is an index $k$ with $n_k\ne0$.
+Put $i=k+1$, which differs from $k$ because $m\ge2$. Then
+$d(k,i)=1$ and $d(i,i)=0$, so
+\[
+X(i,k)-X(i,i)=N(k\to i)=n_k\ne0 ,
+\]
+since $N(k\to i)$ is the single-step sum over $\{k\}$. Both $w_{ik}>0$ and
+$w_{ii}>0$, so the distribution is supported on at least two distinct values of
+$X$ and $V>0$. No genericity, smallness, or sign assumption on $n_i$ is used;
+the argument is purely combinatorial.
+
+\paragraph{Proof of (iii).}
+Differentiating \eqref{eq:2a-deriv} with respect to $\eta$, the term
+$-V(\eta)$ comes from (i) and the pole differentiates to
+$-n_e^2e^{n_ef\eta}/(e^{n_ef\eta}-1)^2<0$. For the Tafel slope,
+$\dd b/\dd\eta=-(\ln10/f)\alpha_{\rm app}'/\alpha_{\rm app}^2$ with
+$\alpha_{\rm app}'=-fV-fn_e^2e^{n_ef\eta}/(e^{n_ef\eta}-1)^2<0$, so $b$ is
+strictly increasing.
+
+\paragraph{Proof of (iv).}
+For a random variable supported on $[a,b]$, Popoviciu's inequality gives
+$V\le\frac14(b-a)^2$, and the sharper mean-dependent bound
+$V\le(\mu-a)(b-\mu)$ due to Bhatia and Davis \cite{bhatia2000} gives
+$V\le(\widetilde\alpha_{\rm app}-a)(b-\widetilde\alpha_{\rm app})$. Inserting
+the range \eqref{eq:Xbounds} into the former yields \eqref{eq:2b-popov}. The
+latter is the envelope plotted in Fig.~\ref{fig:2}(a); both bounds are sharp in
+general (a two-point mass $\tfrac12$ at $a$ and $\tfrac12$ at $b$ attains
+$V=\frac14(b-a)^2$), so the gap observed there is a property of the specific
+sixteen-point support and of the sampling, not of the inequality.
+
+\subsection{Consequences for mechanism assignment}
+
+Theorem~\ref{thm:2b} has a sharp logical content. In a Tafel plot,
+$\dd\ln J/\dd\eta=f\alpha_{\rm app}(\eta)$ is the local slope of $\ln J$ versus
+$\eta$. Equation~\eqref{eq:2b-second} proves $\dd^2\ln J/\dd\eta^2<0$ strictly
+at every $\eta>0$, for every $m$, every real electron stoichiometry with
+$n_e>0$ and every real transfer coefficient, without sign hypotheses on $n_i$ or
+$\alpha_i$. In any positive-$\alpha_{\rm app}$ regime (i.e.\ whenever
+$\alpha_{\rm app}(\eta_2)>0$ for a pairwise comparison $0<\eta_1<\eta_2$, and
+globally on $(0,\infty)$ whenever $n_i,\alpha_i\ge0$), a Tafel slope
+$b(\eta)=(\ln10)/(f\alpha_{\rm app}(\eta))$ that \emph{decreases} with
+overpotential requires $\dd\alpha_{\rm app}/\dd\eta>0$, which
+\eqref{eq:2b-second} strictly forbids. Hence:
+
+\begin{quote}
+\emph{In any positive-$\alpha_{\rm app}$ regime (and globally on $(0,\infty)$
+whenever $n_i,\alpha_i\ge0$), a decreasing Tafel slope cannot be produced by any
+ideal unicyclic Langmuir mechanism, however many steps it has and however its
+electron counts are distributed.}
+\end{quote}
+
+The word ``ideal'' carries the assumptions: strict positivity of rates,
+Butler--Volmer kinetics with constant transfer coefficients, a single site type,
+and no potential dependence of coverages beyond what mass action generates. Two
+calibrations are useful. For the uniform four-step benchmark $n_i\equiv1$,
+$\alpha_i\equiv\tfrac12$ at $298.15$~K the high-overpotential limit is
+$b\to2\ln10/f=118$~mV/decade, already far above the values often quoted for
+oxide catalysts; the no-go concerns the \emph{sign} of $\dd b/\dd\eta$, not its
+magnitude. And the no-go is one-directional: it does not say that a decreasing
+slope \emph{identifies} lattice-oxygen participation \cite{grimaud2017}, nor any
+other specific coupled mechanism. It says that the observation \emph{excludes}
+an entire class --- the class in which most Tafel-based mechanistic reasoning is
+carried out --- and therefore shifts the burden of proof onto mechanisms with
+parallel branches or non-Langmuir thermodynamics. Positive identification of LOM still requires independent
+evidence, for instance $^{18}\mathrm{O}$ isotope labelling
+\cite{grimaud2017}.
+
+\subsection{Parallel pathways: positive curvature through variance competition}
+
+The no-go is escaped, not violated, when several mechanisms operate in parallel
+on distinct site populations. Let $I=J_1+J_2$ be the total current of two
+independent channels, and define the partial weights
+$p_k=J_k/I$, the partial apparent coefficients
+$a_k=\frac1f(\ln J_k)'$ and the partial curvatures
+$c_k=\frac1{f^2}(\ln J_k)''$.
+
+\begin{thm2C}[Variance competition and an analytic witness]\label{thm:2c}
+\begin{enumerate}[label=(\roman*),leftmargin=2.1em,itemsep=1pt]
+\item If $J_1,J_2>0$ are twice differentiable near $\eta$, then
+\begin{equation}\label{eq:2c-id}
+\frac1{f^2}\frac{\dd^2\ln(J_1+J_2)}{\dd\eta^2}
+=p_1c_1+p_2c_2+p_1p_2\,(a_1-a_2)^2 .
+\end{equation}
+The first two terms are a weighted average of the single-channel curvatures; the
+third is strictly positive whenever the channels have different apparent
+coefficients, and it is this competition term that can override the single-cycle
+no-go.
+\item There exist two explicit thermoneutral four-step cycles $P_1,P_2$ with
+$\beta=f=1$, $G_i^0=0$, $E_{a,i}=0$, $n_i=1$,
+\[
+P_1:\ \alpha_1=\tfrac14,\ \nu_1=1;\qquad
+P_2:\ \alpha_2=\tfrac34,\ \nu_2=\tfrac18 ,
+\]
+and a potential $\eta_0=\ln64$, such that each cycle is strictly log-concave at
+$\eta_0$,
+\begin{equation}\label{eq:2c-single}
+\frac{\dd^2\ln J_{P_1}}{\dd\eta^2}(\eta_0)
+=\frac{\dd^2\ln J_{P_2}}{\dd\eta^2}(\eta_0)
+=-\frac{e^{\eta_0}}{(e^{\eta_0}-1)^2}=-\frac{64}{63^2}<0,
+\end{equation}
+while the parallel total $I=J_{P_1}+J_{P_2}$ is strictly log-convex there:
+\begin{equation}\label{eq:2c-witness}
+\frac{\dd^2\ln I}{\dd\eta^2}(\eta_0)=\frac1{16}-\frac{64}{63^2}=+0.046375\ldots>0 .
+\end{equation}
+\end{enumerate}
+\end{thm2C}
+
+\paragraph{Proof of (i).}
+Write $\ln I=\ln J_1+\ln(1+J_2/J_1)$ and use
+$(\ln J_k)'=fa_k$, $(\ln J_k)''=f^2c_k$. Differentiating
+$\ln(1+r)$ with $r=J_2/J_1$ gives
+\[
+\frac1{f^2}\frac{\dd^2\ln I}{\dd\eta^2}
+=c_1+\frac1{f^2}\frac{\dd}{\dd\eta}\Big[\frac{r}{1+r}(a_2-a_1)f\Big]
+=c_1+p_2\,(c_2-c_1)+p_1p_2(a_2-a_1)^2,
+\]
+where the derivative of $r/(1+r)=p_2$ contributes
+$p_1p_2(a_2-a_1)$ and the remaining factor $f(a_2-a_1)$ multiplies it. Rearranging
+gives \eqref{eq:2c-id}.
+
+\paragraph{Proof of (ii).}
+For a thermoneutral four-step cycle with uniform $\alpha$ and $\nu$, the
+sixteen-term denominator collapses to a truncated geometric series, and
+Theorem~\ref{thm:c2} gives the closed form
+\begin{equation}\label{eq:2c-closed}
+J(\eta)=\frac{\nu}{4}\,e^{\alpha\eta}\cdot
+\frac{1-e^{-4\eta}}{1+e^{-\eta}+e^{-2\eta}+e^{-3\eta}}
+=\frac{\nu}{4}e^{\alpha\eta}\big(1-e^{-\eta}\big),
+\end{equation}
+where the last equality uses
+$1+e^{-\eta}+e^{-2\eta}+e^{-3\eta}=(1-e^{-4\eta})/(1-e^{-\eta})$. Hence
+$J_{P_1}=\frac14e^{\eta/4}(1-e^{-\eta})$ and
+$J_{P_2}=\frac1{32}e^{3\eta/4}(1-e^{-\eta})$. The two currents are equal exactly
+when $8e^{-\eta/2}=1$, i.e.\ at $\eta_0=\ln64$, so $p_1=p_2=\tfrac12$ there.
+Each single-cycle curvature is
+$\frac{\dd^2}{\dd\eta^2}\ln(1-e^{-\eta})=-e^{\eta}/(e^{\eta}-1)^2$, which at
+$\eta_0$ equals $-64/63^2$. Finally $(a_1-a_2)^2=(\tfrac14-\tfrac34)^2=\tfrac14$,
+so $p_1p_2(a_1-a_2)^2=\tfrac1{16}$ and \eqref{eq:2c-witness} follows.
+
+
+Figure~\ref{fig:2} displays both faces of the result. Panel~(a) collects 2700
+states drawn from random heterogeneous four-step landscapes (uniform
+$\alpha_i\in(0.1,0.9)$, log-uniform $\nu_i$, random $G_i^0$ and $E_{a,i}$) and
+plots the Gibbs mean against the negative variance. Every state lies inside the
+global envelope $\alpha_{\min}<\widetilde\alpha_{\rm app}<3+\alpha_{\max}$ and
+\emph{above} the Bhatia--Davis parabola, i.e.\
+$-V\ge-(\widetilde\alpha_{\rm app}-a)(b-\widetilde\alpha_{\rm app})$, with a
+minimum vertical clearance of $0.623$ in the plotted sample; the Popoviciu floor
+$-\frac14(b-a)^2$ is never approached. Neither observation is a defect of the
+bounds --- both are sharp in general --- but a consequence of the fixed
+sixteen-point support of the four-step OER family and of the random sampling.
+Panel~(b) shows the separation between the single-cycle and parallel cases: the
+two single-cycle curvatures are negative and coincide (both are thermoneutral),
+while their parallel sum is positive over an interval around $\eta_0=\ln64$,
+where it takes the analytic value $+0.046375$ exactly; the maximum of the curve,
+$+0.053$, occurs slightly higher, at $\eta\simeq5.05$.
+
+\begin{rem}[What the positive witness requires]
+The witness of Theorem~\ref{thm:2c}(ii) uses two mechanisms with \emph{different
+transfer coefficients} on \emph{distinct} site populations and a fixed partition
+of sites between them. If the two mechanisms share sites, the parallel sum is no
+longer the correct observable, and a full multi-site kinetic model is required.
+The witness therefore establishes what is logically needed --- that positive
+curvature is possible --- without claiming that a particular material realises
+it. The competition term's magnitude, $p_1p_2(a_1-a_2)^2$, is maximal when the
+two channels carry equal current and when their apparent coefficients are most
+different.
+\end{rem}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig2.pdf}
+\caption{\textbf{The negative-variance curvature trap and its parallel-pathway
+escape.} \textbf{(a)} Gibbs mean $\widetilde\alpha_{\rm app}$ versus negative
+variance $-V$ for 2700 states of random heterogeneous four-step landscapes
+($\beta=f=1$, $n_i=1$, $\alpha_i\in(0.1,0.9)$, log-uniform $\nu_i$, random
+$G_i^0\in[-1.4,1.4]$~eV and $E_{a,i}\in[0,0.7]$~eV, $\eta\in[0.05,1.2]$). All
+points lie strictly inside the global envelope $a<\widetilde\alpha_{\rm app}<b$
+with $a=0.1$, $b=3.9$, and above the Bhatia--Davis parabola
+$-(\mu-a)(b-\mu)$ (orange dashed), with minimum clearance $0.623$; the
+Popoviciu floor $-\tfrac14(b-a)^2=-3.61$ (dotted) is far below. \textbf{(b)}
+Second log-derivative of the current for the two thermoneutral witness cycles
+$P_1$ ($\alpha_1=\tfrac14$, $\nu_1=1$) and $P_2$ ($\alpha_2=\tfrac34$,
+$\nu_2=\tfrac18$), which coincide exactly, and for their parallel sum
+$I=P_1+P_2$. The single-cycle curvatures are strictly negative; the sum is
+positive around $\eta_0=\ln64$, where it equals
+$\tfrac1{16}-\tfrac{64}{63^2}=+0.046375$ exactly. The maximum of the sum,
+$+0.053$, lies at $\eta\simeq5.05$ and is not the analytic witness value.}
+\label{fig:2}
+\end{figure}
