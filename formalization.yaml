@@ -1441,6 +1441,609 @@ entries:
           - MoharGeneral.mohar_d11_upper_gap
           - MoharGeneral.mohar_d11_triangle_free_lower_gap
 
+  - id: Conjecture-PerdewSun-ExactExchangeBound
+    title: "Perdew-Sun exact-exchange conjecture: kernel-checked F_x < 1.20 bound and exact two-electron radial transfer theorem"
+    domain: QuantumChemistry
+    kind: conjecture
+    path: Conjectures/PerdewSunFx
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.PerdewSunFx.Sub120.Sub120MainBound
+        declarations:
+          - PerdewSunFx.Sub120.slater_exchange_bound_polarized_11159
+          - PerdewSunFx.Sub120.slater_exchange_bound_unpolarized_08857
+          - PerdewSunFx.Sub120.slater_exchange_enhancement_factor_11992
+          - PerdewSunFx.Sub120.sub120_enhancement_factor_lt_six_fifths
+          - PerdewSunFx.Sub120.slater_exchange_enhancement_factor_lt_120
+          - PerdewSunFx.Sub120.sub120_bound_lt_prev_signed_bound
+          - PerdewSunFx.Sub120.sub120_bound_lt_classical_neg_corr_barrier
+      - module: Conjectures.PerdewSunFx.N2Bridge.SphereMeasure
+        declarations:
+          - PerdewSunFx.N2.sphereArea_real_univ
+          - PerdewSunFx.N2.polar_preserves
+          - PerdewSunFx.N2.integral_spherical_coordinates
+          - PerdewSunFx.N2.integral_ball_hasDerivAt_sphere
+      - module: Conjectures.PerdewSunFx.N2Bridge.PolarTransport
+        declarations:
+          - PerdewSunFx.N2.measurePreserving_sphereRadius
+          - PerdewSunFx.N2.measurePreserving_radius
+      - module: Conjectures.PerdewSunFx.N2Bridge.RadialVolume
+        declarations:
+          - PerdewSunFx.N2.radialVolume_ae_pos
+          - PerdewSunFx.N2.integral_radialVolume
+          - PerdewSunFx.N2.integral_norm_eq_radialVolume
+          - PerdewSunFx.N2.integrable_norm_iff_radialVolume
+          - PerdewSunFx.N2.integral_sphereProbability
+          - PerdewSunFx.N2.integral_radialVolume_sphereProbability
+      - module: Conjectures.PerdewSunFx.N2Bridge.SphereProjection
+        declarations:
+          - PerdewSunFx.N2.sphereArea_integral_inner
+          - PerdewSunFx.N2.sphereArea_map_inner
+      - module: Conjectures.PerdewSunFx.N2Bridge.DipoleProjection
+        declarations:
+          - PerdewSunFx.N2.sphereProbability_integral_zonal
+          - PerdewSunFx.N2.sphereLinear_mean
+          - PerdewSunFx.N2.sphereLinear_second_moment
+          - PerdewSunFx.N2.shellLinear_memLp_top
+          - PerdewSunFx.N2.dipoleProjection_orthogonal
+      - module: Conjectures.PerdewSunFx.N2Bridge.AngularMoments
+        declarations:
+          - PerdewSunFx.N2.sphere_zonal_linear_moment
+      - module: Conjectures.PerdewSunFx.N2Bridge.PairCoordinates
+        declarations:
+          - PerdewSunFx.N2.measurePreserving_shellPairPoint
+          - PerdewSunFx.N2.integral_shellPairPoint
+      - module: Conjectures.PerdewSunFx.N2Bridge.NewtonShell
+        declarations:
+          - PerdewSunFx.N2.sphere_shell_distance
+          - PerdewSunFx.N2.sphereArea_newton_shell
+          - PerdewSunFx.N2.sphereArea_dipole_shell
+      - module: Conjectures.PerdewSunFx.N2Bridge.RadialCoulomb
+        declarations:
+          - PerdewSunFx.N2.sphereProbability_newton_shell
+          - PerdewSunFx.N2.lintegral_radial_coulomb
+          - PerdewSunFx.N2.coulombSelf_radial_eq_newtonSelf
+          - PerdewSunFx.N2.finiteCoulomb_radial_iff
+      - module: Conjectures.PerdewSunFx.N2Bridge.ShellForm
+        declarations:
+          - PerdewSunFx.N2.shellForm_integrable
+          - PerdewSunFx.N2.shellForm_symmetric
+          - PerdewSunFx.N2.shellForm_schur_add
+      - module: Conjectures.PerdewSunFx.N2Bridge.ShellL2
+        declarations:
+          - PerdewSunFx.N2.unitShellKernel_L2_bound
+          - PerdewSunFx.N2.sphereArea_coulomb_L2_dipole
+      - module: Conjectures.PerdewSunFx.N2Bridge.DipoleOperator
+        declarations:
+          - PerdewSunFx.N2.unitShellKernel_continuous
+          - PerdewSunFx.N2.shellForm_mean_zero_dipole_add
+          - PerdewSunFx.N2.shellForm_mean_zero_dipole
+          - PerdewSunFx.N2.shellForm_covariance_dipole
+      - module: Conjectures.PerdewSunFx.N2Bridge.AffineResidual
+        declarations:
+          - PerdewSunFx.N2.shell_affine_residual_bound
+      - module: Conjectures.PerdewSunFx.N2Bridge.VectorShell
+        declarations:
+          - PerdewSunFx.N2.shellSpinIntegral_le_monopole_dipole
+      - module: Conjectures.PerdewSunFx.N2Bridge.LogRadius
+        declarations:
+          - PerdewSunFx.N2.radialDipoleTerm_aestronglyMeasurable
+          - PerdewSunFx.N2.radialDipoleTerm_ae_nonneg
+          - PerdewSunFx.N2.radial_dipole_mass_two
+      - module: Conjectures.PerdewSunFx.N2Bridge.SlaterShellData
+        declarations:
+          - PerdewSunFx.N2.norm_blochPoint_le_one
+          - PerdewSunFx.N2.blochPoint_aestronglyMeasurable
+          - PerdewSunFx.N2.norm_shellMeanBloch_le_one
+          - PerdewSunFx.N2.shellMeanBloch_aestronglyMeasurable
+          - PerdewSunFx.N2.radialNonradialDeficit_nonneg
+          - PerdewSunFx.N2.radial_spin_balance
+      - module: Conjectures.PerdewSunFx.N2Bridge.SlaterShellEnergy
+        declarations:
+          - PerdewSunFx.N2.spin_radial_bound
+      - module: Conjectures.PerdewSunFx.N2Bridge.RadialSlaterN2
+        declarations:
+          - PerdewSunFx.N2.oneElectronRadialCoulombBound_iff_newton
+          - PerdewSunFx.N2.n2_radial_exchange_monopole_split
+          - PerdewSunFx.N2.radialSlaterN2_deficit
+          - PerdewSunFx.N2.radialSlaterN2_bound
+  - id: Conjecture-LJ8-GlobalOptimality
+    title: "Conditional global-uniqueness assembly and certificate-soundness, separation, sparse-graph exclusion and local rigidity lemmas for the 3D untruncated eight-particle Lennard-Jones cluster"
+    domain: Structure
+    kind: conjecture
+    path: Conjectures/LJ8GlobalMin
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.LJ8GlobalMin.LJ8SoundnessKernel
+        declarations:
+          - LJ8SoundnessKernel.ljPair_eq_square
+          - LJ8SoundnessKernel.ljPair_ge_neg_one
+          - LJ8SoundnessKernel.ljEnergy_dilate
+          - LJ8SoundnessKernel.ljEnergy_hasDerivAt_dilate_one
+          - LJ8SoundnessKernel.dilation_stationary_of_isLocalExtr
+          - LJ8SoundnessKernel.stationary_virial_identity
+          - LJ8SoundnessKernel.ljEnergy_virial_shift
+          - LJ8SoundnessKernel.edge_inner_eq_sqDist
+          - LJ8SoundnessKernel.traceless_tensor_gram_sum_squares
+          - LJ8SoundnessKernel.traceless_tensor_gram_psd
+          - LJ8SoundnessKernel.collisionFree_iff_pair_positive
+          - LJ8SoundnessKernel.lifted_tensor_entry_eq
+          - LJ8SoundnessKernel.traceless_tensor_lifted_cut_nonneg
+          - LJ8SoundnessKernel.centered_gram_psd
+          - LJ8SoundnessKernel.centered_gram_sqDist
+          - LJ8SoundnessKernel.centered_gram_trace_sq_le
+          - LJ8SoundnessKernel.sum_sqDist
+          - LJ8SoundnessKernel.sum_sqDist_sq
+          - LJ8SoundnessKernel.rank3_distance_moment_ineq
+          - LJ8SoundnessKernel.rank3_distance_moment_ineq_eight
+          - LJ8SoundnessKernel.rank3_distance_moment_ineq_seven
+          - LJ8SoundnessKernel.lp_dual_certificate_sound
+          - LJ8SoundnessKernel.vertex_deletion_sound
+          - LJ8SoundnessKernel.ljPair_ge_neg_quarter
+          - LJ8SoundnessKernel.vertex_deletion_lower_bound
+          - LJ8SoundnessKernel.lj8_zero_long_pair_lower
+          - LJ8SoundnessKernel.lj8_zero_long_stationary_energy_gt
+          - LJ8SoundnessKernel.lj8_zero_long_stationary_excluded
+      - module: Conjectures.LJ8GlobalMin.LJ8UpperAndSeparation
+        declarations:
+          - LJ8UpperAndSeparation.lj8_Cs_witness_upper_bound
+          - LJ8UpperAndSeparation.lj8_D2d_witness_upper_bound
+          - LJ8UpperAndSeparation.ljPair_ge_neg_quarter_iff
+          - LJ8UpperAndSeparation.ljPair_ge_neg_quarter_iff_branches
+          - LJ8UpperAndSeparation.rmin_9013_eliminates_short_weak
+          - LJ8UpperAndSeparation.rmin_9013_weak_sqDist_gt
+          - LJ8UpperAndSeparation.ljPair_lt_neg_quarter_of_lt_weak_root
+          - LJ8UpperAndSeparation.ljPair_lt_neg_quarter_of_le_qlow
+          - LJ8UpperAndSeparation.ljPair_strictMonoOn
+          - LJ8UpperAndSeparation.lj8_sublevel_rmin_83647
+          - LJ8UpperAndSeparation.lj8_sublevel_rmin_8364
+          - LJ8UpperAndSeparation.lj8_sublevel_rmin_5_6
+          - LJ8UpperAndSeparation.ljEnergy_hasDerivAt_translateParticle_zero
+          - LJ8UpperAndSeparation.stationary_axial_force_balance
+      - module: Conjectures.LJ8GlobalMin.LJ8SparseGraphExclusion
+        declarations:
+          - LJ8SparseGraphExclusion.TracelessCut.sound
+          - LJ8SparseGraphExclusion.GramCut.sound
+          - LJ8SparseGraphExclusion.RLTCut.sound
+          - LJ8SparseGraphExclusion.DualLowerCertificate.sound
+          - LJ8SparseGraphExclusion.FarkasCertificate.sound
+          - LJ8SparseGraphExclusion.lj8_zero_weak_a_minus_energy_gt
+          - LJ8SparseGraphExclusion.lj8_zero_weak_a_minus_excluded
+          - LJ8SparseGraphExclusion.lj8_one_weak_a_minus_excluded
+      - module: Conjectures.LJ8GlobalMin.LJ8RigidityUniqueness
+        declarations:
+          - LJ8RigidityUniqueness.lj8_energy_ge_weak_edge_count
+          - LJ8RigidityUniqueness.lj8_at_most_ten_weak_edges
+          - LJ8RigidityUniqueness.projector_frobenius_contraction
+          - LJ8RigidityUniqueness.gram_from_squared_distances
+          - LJ8RigidityUniqueness.gram_frob_le_half_dist_sq
+          - LJ8RigidityUniqueness.gram_diff_eq_sym_product
+          - LJ8RigidityUniqueness.sym_product_frobenius_lower
+          - LJ8RigidityUniqueness.frobNorm_triangle
+          - LJ8RigidityUniqueness.procrustes_configuration_gram_lower
+          - LJ8RigidityUniqueness.procrustes_cross_gram_square_lower
+          - LJ8RigidityUniqueness.procrustes_cross_gram_lower
+          - LJ8RigidityUniqueness.procrustes_midpoint_gram_lower
+          - LJ8RigidityUniqueness.procrustes_displacement_bound
+          - LJ8RigidityUniqueness.procrustes_orthogonal_to_rigid_motions
+          - LJ8RigidityUniqueness.taylor_second_order_integral_remainder
+          - LJ8RigidityUniqueness.taylor_second_order_integral_coercivity
+          - LJ8RigidityUniqueness.gershgorin_posDef
+          - LJ8RigidityUniqueness.sliced_hessian_strict_minimum
+          - LJ8RigidityUniqueness.certificate_procrustes_constants
+          - LJ8RigidityUniqueness.certificate_thirty_two_slice_weights
+          - LJ8RigidityUniqueness.certificate_reference_error_margin
+          - LJ8RigidityUniqueness.certificate_gram_error_margin
+          - LJ8RigidityUniqueness.gram_ref_frob_le
+          - LJ8RigidityUniqueness.frobNorm_of_gram_bounds
+          - LJ8RigidityUniqueness.distance_error_triangle
+          - LJ8RigidityUniqueness.exists_orthogonal_procrustes
+          - LJ8RigidityUniqueness.gramReferenceError_eq_double_centering
+          - LJ8RigidityUniqueness.lj8_global_uniqueness_assembly
+  - id: Conjecture-Muller-AtomicQ2-PowerThreshold
+    title: "Conditional Müller lower-bound counterexample at physical spin q=2 (Neon-like atom) under explicit continuum-model interfaces and interval-endpoint hypotheses, plus the two-sided CHF disproof and the sharp power-functional exponent alpha_c = 1/2 for two-electron He-like atoms"
+    domain: QuantumChemistry
+    kind: conjecture
+    path: Conjectures/MullerQ2Atomic
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.MullerQ2Atomic.MullerQ2ShellMechanism
+        declarations:
+          - MullerQ2ShellMechanism.mp2Monopole_eq
+          - MullerQ2ShellMechanism.mullerMonopole_square
+          - MullerQ2ShellMechanism.mullerMonopole_lower
+          - MullerQ2ShellMechanism.mullerMonopoleOpt_eq
+          - MullerQ2ShellMechanism.mullerMonopole_minimum
+          - MullerQ2ShellMechanism.monopole_muller_minus_mp2
+          - MullerQ2ShellMechanism.monopole_gap_zero_at_K1
+          - MullerQ2ShellMechanism.monopole_gap_pos_of_two_le
+          - MullerQ2ShellMechanism.monopole_mp2_ratio
+          - MullerQ2ShellMechanism.resolvent_identity
+          - MullerQ2ShellMechanism.resolvent_residual_upper
+          - MullerQ2ShellMechanism.resolvent_muller_lower
+          - MullerQ2ShellMechanism.sylvester_equation
+          - MullerQ2ShellMechanism.sylvester_minimum
+          - MullerQ2ShellMechanism.sylvester_posSemidef
+          - MullerQ2ShellMechanism.centrifugal_comparison
+          - MullerQ2ShellMechanism.high_l_telescoping
+          - MullerQ2ShellMechanism.high_l_sum_bound
+          - MullerQ2ShellMechanism.hydrogenic_slater_condon_table
+          - MullerQ2ShellMechanism.mullerN2Core_eq
+          - MullerQ2ShellMechanism.neon_closed_shell_agrees
+          - MullerQ2ShellMechanism.neon_first_order_energy_exact
+          - MullerQ2ShellMechanism.neon_zeroth_order_energy_exact
+          - MullerQ2ShellMechanism.li_fci_levels_exact
+          - MullerQ2ShellMechanism.li_fci_hamiltonian_diagonal
+          - MullerQ2ShellMechanism.li_fci_energy_exact
+          - MullerQ2ShellMechanism.li_fci_ground_energy
+          - MullerQ2ShellMechanism.li_muller_strictly_below_fci
+      - module: Conjectures.MullerQ2Atomic.CHFContinuumDisproof
+        declarations:
+          - CHFContinuumDisproof.occupation_split
+          - CHFContinuumDisproof.occupation_polynomial
+          - CHFContinuumDisproof.occupation_le_sqrt
+          - CHFContinuumDisproof.finite_rank_functional_ordering
+          - CHFContinuumDisproof.single_site_self_interaction
+          - CHFContinuumDisproof.single_site_self_interaction_neg
+          - CHFContinuumDisproof.ims_gradient_identity
+          - CHFContinuumDisproof.ims_differentiated_partition
+          - CHFContinuumDisproof.ims_trigonometric_gradient
+          - CHFContinuumDisproof.ims_trigonometric_partition_derivatives
+          - CHFContinuumDisproof.ims_pointwise_quadratic_form
+          - CHFContinuumDisproof.hydrogen_ims_lower
+          - CHFContinuumDisproof.ims_integrated_quadratic_form
+          - CHFContinuumDisproof.hydrogen_radial_moment
+          - CHFContinuumDisproof.hydrogen_1s_direct_radial_integral
+          - CHFContinuumDisproof.hydrogen_transition_radial_integral
+          - CHFContinuumDisproof.sto_spin_trial_expansion
+          - CHFContinuumDisproof.sto_trial_formula
+          - CHFContinuumDisproof.sto_trial_strict_upper
+          - CHFContinuumDisproof.pi_lt_twenty_two_sevenths
+          - CHFContinuumDisproof.ims_rational_lower
+          - CHFContinuumDisproof.sto_ims_gap_20
+          - CHFContinuumDisproof.sto_ims_gap_24
+          - CHFContinuumDisproof.sto_ims_gap_32
+          - CHFContinuumDisproof.sto_ims_gap_48
+          - CHFContinuumDisproof.sto_ims_gap_64
+          - CHFContinuumDisproof.chf_h2plus_continuum_upper_bound_disproof
+          - CHFContinuumDisproof.chf_h2plus_continuum_at_twenty
+          - CHFContinuumDisproof.hydrogen_trial_expansion
+          - CHFContinuumDisproof.neutral_hydrogen_trial_strict_upper
+          - CHFContinuumDisproof.neutral_hydrogen_exact_ground
+          - CHFContinuumDisproof.chf_neutral_hydrogen_upper_bound_disproof
+          - CHFContinuumDisproof.hydrogen_cutoff_1s_radial_integral
+          - CHFContinuumDisproof.hydrogen_cutoff_2p_radial_integral
+          - CHFContinuumDisproof.exp_neg_nat_upper
+          - CHFContinuumDisproof.hydrogen_cutoff_tail_bounds
+          - CHFContinuumDisproof.hydrogen_cutoff_errors
+          - CHFContinuumDisproof.hydrogen_coupling_gt_one_sixty_fourth
+          - CHFContinuumDisproof.hydrogen_cutoff_exchange_lower
+          - CHFContinuumDisproof.cutoff_hydrogen_site_upper
+          - CHFContinuumDisproof.neutral_h2_intersite_kernel
+          - CHFContinuumDisproof.chf_neutral_h2_continuum_upper_bound_disproof
+          - CHFContinuumDisproof.neutral_h2_gap_positive
+      - module: Conjectures.MullerQ2Atomic.PowerFunctionalSharpThreshold
+        declarations:
+          - PowerFunctionalSharpThreshold.power_young_minimum
+          - PowerFunctionalSharpThreshold.power_young_scaled
+          - PowerFunctionalSharpThreshold.chf_rounding_strict
+          - PowerFunctionalSharpThreshold.chf_rounding_nonneg
+          - PowerFunctionalSharpThreshold.low_energy_excess
+          - PowerFunctionalSharpThreshold.tail_power_trace
+          - PowerFunctionalSharpThreshold.leading_two_trace_bound
+          - PowerFunctionalSharpThreshold.chf_correction_trace_weights
+          - PowerFunctionalSharpThreshold.power_natural_orbital_rounding
+          - PowerFunctionalSharpThreshold.chf_natural_orbital_rounding
+          - PowerFunctionalSharpThreshold.pair_coupling_radial_formula
+          - PowerFunctionalSharpThreshold.pair_drop_exact
+          - PowerFunctionalSharpThreshold.rayleigh_quotient_drop
+          - PowerFunctionalSharpThreshold.hf_square_completion
+          - PowerFunctionalSharpThreshold.radial_response_slope_upper
+          - PowerFunctionalSharpThreshold.hf_reference_lower_scaled
+          - PowerFunctionalSharpThreshold.centered_rayleigh_quotient
+          - PowerFunctionalSharpThreshold.two_determinant_reference_upper
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_le_hf
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_inf_mono
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.muller_le_power_and_hf
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.hf_reference_lower
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.exact_reference_upper
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.chf_eq_hf
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_lower_from_rounding
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_one_eq_hf
+          - PowerFunctionalSharpThreshold.heLikeContinuumModel_nonempty
+          - PowerFunctionalSharpThreshold.chf_he_like_lower_bound_disproof
+          - PowerFunctionalSharpThreshold.power_functional_alpha_one
+          - PowerFunctionalSharpThreshold.chf_he_like_gap_positive
+          - PowerFunctionalSharpThreshold.power_functional_sharp_threshold_general
+          - PowerFunctionalSharpThreshold.power_functional_alpha_three_quarters
+          - PowerFunctionalSharpThreshold.power_functional_alpha_two_thirds
+          - PowerFunctionalSharpThreshold.power_functional_alpha_three_fifths
+          - PowerFunctionalSharpThreshold.power_gap_positive
+      - module: Conjectures.MullerQ2Atomic.MullerQ2NeonContinuum
+        declarations:
+          - MullerQ2NeonContinuum.loss_constants
+          - MullerQ2NeonContinuum.offset_constants
+          - MullerQ2NeonContinuum.spectral_gap
+          - MullerQ2NeonContinuum.shifted_kinetic_form
+          - MullerQ2NeonContinuum.localization_norms
+          - MullerQ2NeonContinuum.trace_sqrt_bound
+          - MullerQ2NeonContinuum.core_coulomb
+          - MullerQ2NeonContinuum.prelocalization
+          - MullerQ2NeonContinuum.prelocalization_quadratic
+          - MullerQ2NeonContinuum.localized_quadratic_loss
+          - MullerQ2NeonContinuum.localized_spectral_cut
+          - MullerQ2NeonContinuum.rounding
+          - MullerQ2NeonContinuum.rounding_angular_multiplicities
+          - MullerQ2NeonContinuum.rounding_norms
+          - MullerQ2NeonContinuum.exchange_monotonicity
+          - MullerQ2NeonContinuum.virtual_projection_identity
+          - MullerQ2NeonContinuum.virtual_projection
+          - MullerQ2NeonContinuum.virtual_remainder
+          - MullerQ2NeonContinuum.virtual_square_completion
+          - MullerQ2NeonContinuum.singles_projection_identity
+          - MullerQ2NeonContinuum.singles_projection
+          - MullerQ2NeonContinuum.singles_remainder
+          - MullerQ2NeonContinuum.singles_square_completion
+          - MullerQ2NeonContinuum.angular_tail_constant
+          - MullerQ2NeonContinuum.angular_tail_sum
+          - MullerQ2NeonContinuum.muller_sturmian_offsets
+          - MullerQ2NeonContinuum.muller_angular_tail
+          - MullerQ2NeonContinuum.muller_lower_scaled
+          - MullerQ2NeonContinuum.shifted_ten_electron_form
+          - MullerQ2NeonContinuum.exact_trial_interaction_bound
+          - MullerQ2NeonContinuum.ten_electron_pair_bound
+          - MullerQ2NeonContinuum.trial_receipt_constants
+          - MullerQ2NeonContinuum.exact_trial_certificate
+          - MullerQ2NeonContinuum.trial_rayleigh_identity
+          - MullerQ2NeonContinuum.normalized_offset_upper
+          - MullerQ2NeonContinuum.exact_trial_rayleigh_upper
+          - MullerQ2NeonContinuum.NeonContinuumModel.muller_lower
+          - MullerQ2NeonContinuum.NeonContinuumModel.exact_upper
+          - MullerQ2NeonContinuum.finite_charge_cutoff
+          - MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof
+          - MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof_nat
+          - MullerQ2NeonContinuum.muller_q2_neon_continuum_asymptotic
+          - MullerQ2NeonContinuum.neon_continuum_model_nonvacuous
+  - id: Conjecture-2DLJ5to7-GlobalOptimality
+    title: "Conditional global-optimality assembly and rigidity/separation lemmas for planar untruncated Lennard-Jones (N = 5, 6, 7) and Morse clusters (N = 4, 8)"
+    domain: Structure
+    kind: conjecture
+    path: Conjectures/MorseAnd2DLJ
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.MorseAnd2DLJ.GeneralSoundnessKernel
+        declarations:
+          - GeneralSoundnessKernel.edge_inner_eq_sqDist
+          - GeneralSoundnessKernel.traceless_tensor_gram_sum_squares
+          - GeneralSoundnessKernel.traceless_tensor_gram_psd
+          - GeneralSoundnessKernel.traceless_tensor_gram_psd_dim2
+          - GeneralSoundnessKernel.traceless_tensor_gram_psd_dim3
+          - GeneralSoundnessKernel.lifted_tensor_entry_eq
+          - GeneralSoundnessKernel.traceless_tensor_lifted_cut_nonneg
+          - GeneralSoundnessKernel.centered_gram_psd
+          - GeneralSoundnessKernel.centered_gram_sqDist
+          - GeneralSoundnessKernel.centered_gram_eq_double_centered
+          - GeneralSoundnessKernel.double_centered_distance_psd
+          - GeneralSoundnessKernel.centered_gram_trace_sq_le
+          - GeneralSoundnessKernel.sum_sqDist
+          - GeneralSoundnessKernel.sum_sqDist_sq
+          - GeneralSoundnessKernel.rank_d_distance_moment_ineq
+          - GeneralSoundnessKernel.rank_d_distance_moment_ineq_dim2
+          - GeneralSoundnessKernel.rank_d_distance_moment_ineq_dim3
+          - GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq
+          - GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq_dim2
+          - GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq_dim3
+          - GeneralSoundnessKernel.shor_lift_psd
+          - GeneralSoundnessKernel.lp_sdp_dual_certificate_sound
+          - GeneralSoundnessKernel.farkas_infeasibility_sound
+          - GeneralSoundnessKernel.lp_sdp_dual_certificate_sound_of_zero_residual
+          - GeneralSoundnessKernel.farkas_infeasibility_sound_of_zero_residual
+          - GeneralSoundnessKernel.unordered_pairs_card
+          - GeneralSoundnessKernel.energy_ge_weak_edge_count
+          - GeneralSoundnessKernel.weak_edge_count_le
+          - GeneralSoundnessKernel.retained_pairs_card
+          - GeneralSoundnessKernel.incident_pairs_card
+          - GeneralSoundnessKernel.vertex_deletion_energy_lower_bound
+      - module: Conjectures.MorseAnd2DLJ.GeneralRigidityUniqueness
+        declarations:
+          - GeneralRigidityUniqueness.projector_frobenius_contraction
+          - GeneralRigidityUniqueness.gram_from_squared_distances
+          - GeneralRigidityUniqueness.gram_frob_le_half_dist_sq
+          - GeneralRigidityUniqueness.gram_diff_eq_sym_product
+          - GeneralRigidityUniqueness.sym_product_frobenius_lower
+          - GeneralRigidityUniqueness.procrustes_configuration_gram_lower
+          - GeneralRigidityUniqueness.procrustes_cross_gram_square_lower
+          - GeneralRigidityUniqueness.procrustes_cross_gram_lower
+          - GeneralRigidityUniqueness.procrustes_midpoint_gram_lower
+          - GeneralRigidityUniqueness.procrustes_displacement_bound
+          - GeneralRigidityUniqueness.orthogonal_group_isCompact
+          - GeneralRigidityUniqueness.exists_orthogonal_procrustes
+          - GeneralRigidityUniqueness.procrustes_cross_posSemidef
+          - GeneralRigidityUniqueness.procrustes_orthogonal_to_rigid_motions
+          - GeneralRigidityUniqueness.procrustes_gram_bound
+          - GeneralRigidityUniqueness.procrustes_displacement_le_gram_error
+          - GeneralRigidityUniqueness.centered_center
+          - GeneralRigidityUniqueness.gram_center
+          - GeneralRigidityUniqueness.procrustes_glue_of_gram_bound
+          - GeneralRigidityUniqueness.congruent_collisionFree
+          - GeneralRigidityUniqueness.procrustes_glue_of_distance_bound
+          - GeneralRigidityUniqueness.pairEnergy_symmetryInvariant
+          - GeneralRigidityUniqueness.taylor_second_order_integral_remainder
+          - GeneralRigidityUniqueness.taylor_second_order_integral_coercivity
+          - GeneralRigidityUniqueness.gershgorin_lower_bound
+          - GeneralRigidityUniqueness.gershgorin_posDef
+          - GeneralRigidityUniqueness.sliced_hessian_integral_coercivity
+          - GeneralRigidityUniqueness.sliced_hessian_strict_minimum
+          - GeneralRigidityUniqueness.isOpen_collisionFree
+          - GeneralRigidityUniqueness.congruent_globalMinimizer
+          - GeneralRigidityUniqueness.global_minimizer_stationary
+          - GeneralRigidityUniqueness.global_optimality_and_uniqueness_assembly
+          - GeneralRigidityUniqueness.global_optimality_and_uniqueness_of_stationary_gluing
+      - module: Conjectures.MorseAnd2DLJ.LJ2DSeparationAndWitness
+        declarations:
+          - LJ2DSeparationAndWitness.ljPair_ge_neg_one
+          - LJ2DSeparationAndWitness.ljPair_strictAntiOn
+          - LJ2DSeparationAndWitness.ljPair_strictMonoOn
+          - LJ2DSeparationAndWitness.ljPair_eq_neg_one_iff
+          - LJ2DSeparationAndWitness.ljPair_ge_neg_tau_iff_branches
+          - LJ2DSeparationAndWitness.ljPair_eliminates_short_weak
+          - LJ2DSeparationAndWitness.lj2d_3_global_min_and_unique
+          - LJ2DSeparationAndWitness.lj2d_3_equilateral_witness
+          - LJ2DSeparationAndWitness.lj2d_4_witness_upper_bound
+          - LJ2DSeparationAndWitness.lj2d_5_witness_upper_bound
+          - LJ2DSeparationAndWitness.lj2d_6_witness_upper_bound
+          - LJ2DSeparationAndWitness.lj2d_7_witness_upper_bound
+          - LJ2DSeparationAndWitness.lj2d_8_witness_upper_bound
+          - LJ2DSeparationAndWitness.lj2d_7_centered_hexagon_upper_bound
+          - LJ2DSeparationAndWitness.lj2d_sublevel_star_budget_rmin
+          - LJ2DSeparationAndWitness.ljEnergy_hasDerivAt_translateParticle_zero
+          - LJ2DSeparationAndWitness.lj2d_stationary_axial_force_balance
+          - LJ2DSeparationAndWitness.lj2d_stationary_virial_zero
+          - LJ2DSeparationAndWitness.plane_four_points_max_sqDist_ge_two_rmin_sq
+      - module: Conjectures.MorseAnd2DLJ.MorseSeparationAndTransition
+        declarations:
+          - MorseSeparationAndTransition.morsePair_ge_neg_one
+          - MorseSeparationAndTransition.morsePair_eq_neg_one_iff
+          - MorseSeparationAndTransition.morsePair_strictAntiOn
+          - MorseSeparationAndTransition.morsePair_strictMonoOn
+          - MorseSeparationAndTransition.morseU_sq_hasDerivAt
+          - MorseSeparationAndTransition.morseU_sq_second_deriv
+          - MorseSeparationAndTransition.morseU_sq_second_deriv_pos
+          - MorseSeparationAndTransition.morseU_sq_strictConvexOn
+          - MorseSeparationAndTransition.exp_taylor_lower_bound
+          - MorseSeparationAndTransition.exp_taylor_upper_bound
+          - MorseSeparationAndTransition.morse4_global_min_and_unique
+          - MorseSeparationAndTransition.morse4_tetrahedron_attains
+          - MorseSeparationAndTransition.morse_sublevel_star_budget_rmin
+          - MorseSeparationAndTransition.morse_stationary_virial_zero
+          - MorseSeparationAndTransition.morse_stationary_axial_force_balance
+          - MorseSeparationAndTransition.morse8_witnesses_collisionFree
+          - MorseSeparationAndTransition.morse8_rho3_D2d_upper_bound
+          - MorseSeparationAndTransition.morse8_rho6_Cs_upper_bound
+          - MorseSeparationAndTransition.morse8_rho3_D2d_lt_Cs
+          - MorseSeparationAndTransition.morse8_rho6_Cs_lt_D2d
+          - MorseSeparationAndTransition.exists_morse8_energy_crossover
+          - MorseSeparationAndTransition.morse8_D2d_not_equiv_Cs
+          - MorseSeparationAndTransition.morse8_structural_phase_transition
+  - id: Conjecture-Clar-ZZ-Unimodality
+    title: "Clar (ZZ) polynomial of benzenoid systems: block-graph identity for catacondensed systems, unbounded log-concavity failure, Darroch mode bound, and infinite pericondensed families"
+    domain: OrganicAndInorganic
+    kind: conjecture
+    path: Conjectures/ZZUnimodality
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.ZZUnimodality.Catacondensed.Statements
+        declarations:
+          - ZZCatacondensedUnimod.Statements.catacondensed_small_unimodal
+          - ZZCatacondensedUnimod.Statements.catacondensed_small_no_valley
+          - ZZCatacondensedUnimod.Statements.catacondensed_right_half_antitone
+          - ZZCatacondensedUnimod.Statements.acene_zzPoly_unimodal
+          - ZZCatacondensedUnimod.Statements.general_catacondensed_zzPoly_unimodal
+          - ZZCatacondensedUnimod.Statements.shifted_mean_ratio
+          - ZZCatacondensedUnimod.Statements.mean_div_antitone
+          - ZZCatacondensedUnimod.Statements.marked_prefix_upper
+          - ZZCatacondensedUnimod.Statements.marked_prefix_strict
+          - ZZCatacondensedUnimod.Statements.product_logConcave
+          - ZZCatacondensedUnimod.Statements.clique_mark_inclusion_coupling
+          - ZZCatacondensedUnimod.Statements.clique_partition_rank_ratio
+          - ZZCatacondensedUnimod.Statements.clique_partition_mode_tail
+          - ZZCatacondensedUnimod.Statements.straight_polynomials
+          - ZZCatacondensedUnimod.Statements.straight_state
+          - ZZCatacondensedUnimod.Statements.angular_state
+          - ZZCatacondensedUnimod.Statements.node_costs
+          - ZZCatacondensedUnimod.Statements.tail_merge
+          - ZZCatacondensedUnimod.Statements.rank_boxes_cover
+          - ZZCatacondensedUnimod.Statements.pointwise
+          - ZZCatacondensedUnimod.Statements.low_rank_real_unimodal_step
+          - ZZCatacondensedUnimod.Statements.certified_variance
+          - ZZCatacondensedUnimod.Statements.certified_tail_price
+          - ZZCatacondensedUnimod.Statements.activity_row_moments
+          - ZZCatacondensedUnimod.Statements.lvz_table_checks
+      - module: Conjectures.ZZUnimodality.DarrochAndPinned.Statements
+        declarations:
+          - ZZDarrochAndPinned.Statements.darrochModeBound_holds
+          - ZZDarrochAndPinned.Statements.general_catacondensed_zzPoly_unimodal_two_hypotheses
+          - ZZDarrochAndPinned.Statements.pinnedSystem_zzPoly
+          - ZZDarrochAndPinned.Statements.pinnedSystem_first_principles
+          - ZZDarrochAndPinned.Statements.pinnedSystem_cubePoly
+          - ZZDarrochAndPinned.Statements.pinnedSystem_reverse_shift
+          - ZZDarrochAndPinned.Statements.pinnedSystem_roots
+          - ZZDarrochAndPinned.Statements.pinnedSystem_variance_ratio
+          - ZZDarrochAndPinned.Statements.pinnedSystem_ratio_tendsto
+          - ZZDarrochAndPinned.Statements.pinnedSystem_ratio_500
+      - module: Conjectures.ZZUnimodality.PericondensedPoset.Statements
+        declarations:
+          - ZZPericondensedPoset.Statements.cubePoly_eq_antichainPoly_shift
+          - ZZPericondensedPoset.Statements.antichainPoly_coeff
+          - ZZPericondensedPoset.Statements.antichainPoly_coeff_pos_of_le_width
+          - ZZPericondensedPoset.Statements.cubePoly_coeff
+          - ZZPericondensedPoset.Statements.cubePoly_right_half_strict_anti
+          - ZZPericondensedPoset.Statements.cubePoly_eq_booleanIntervals
+          - ZZPericondensedPoset.Statements.antichainEquivOrderIdeal_spec
+          - ZZPericondensedPoset.Statements.booleanInterval_classification
+          - ZZPericondensedPoset.Statements.principalFilter_orderIso
+          - ZZPericondensedPoset.Statements.closedInterval_product_of_chains
+          - ZZPericondensedPoset.Statements.upper_cover_degree_le_three
+          - ZZPericondensedPoset.Statements.no_order_convex_ordinal_sum_iso
+          - ZZPericondensedPoset.Statements.Spine.antichainPoly_spine
+          - ZZPericondensedPoset.Statements.antichainPoly_C2305A9
+          - ZZPericondensedPoset.Statements.cubePoly_C2305A9_coeffs
+          - ZZPericondensedPoset.Statements.not_weaklyUnimodal_cubePoly_C2305A9
+          - ZZPericondensedPoset.Statements.cubePoly_combTree3073_coeffs
+          - ZZPericondensedPoset.Statements.not_weaklyUnimodal_cubePoly_combTree3073
+          - ZZPericondensedPoset.Statements.pinned_shift
+          - ZZPericondensedPoset.Statements.pinned_roots
+          - ZZPericondensedPoset.Statements.pinned_moments
+          - ZZPericondensedPoset.Statements.pinned_ratio_eq
+          - ZZPericondensedPoset.Statements.pinned_ratio_tendsto
+          - ZZPericondensedPoset.Statements.pinned_ratio_247
+          - ZZPericondensedPoset.Statements.pinned_logConcave_unimodal
+          - ZZPericondensedPoset.Statements.pinnedZZ_logConcave_unimodal
+          - ZZPericondensedPoset.Statements.pinnedSystem_benzenoid
+          - ZZPericondensedPoset.Statements.pinnedSystem_card
+      - module: Conjectures.ZZUnimodality.ShiftedUnimodality.Statements
+        declarations:
+          - ZZUnimodalityProof.Statements.small_graph_unimodal
+          - ZZUnimodalityProof.Statements.centered_reserve_of_box_certificate
+          - ZZUnimodalityProof.Statements.forest_shift_unimodal
+          - ZZUnimodalityProof.Statements.catacondensed_unimodal
+          - ZZUnimodalityProof.Statements.sellitto_C52_unimodal
+          - ZZUnimodalityProof.Statements.comb_unimodal
+          - ZZUnimodalityProof.Statements.sellitto_C52_counts
+      - module: Conjectures.ZZUnimodality.HexagonalSystems.UnboundedLogConcavityFailure
+        declarations:
+          - ZZUnimodality.zz_log_concavity_unbounded_failure
+          - ZZUnimodality.zz_log_concavity_false
+          - ZZUnimodality.combTransfer_unbounded
+          - ZZUnimodality.zzPoly_comb
+          - ZZUnimodality.combSystem_card
+      - module: Conjectures.ZZUnimodality.BlockGraph.BlockGraphIdentity
+        declarations:
+          - ZZBlockGraph.catacondensed_zzPoly_eq_blockGraph_indepPoly_shift
+          - ZZBlockGraph.catacondensed_shape_identity
+          - ZZBlockGraph.acene_zzPoly
+          - ZZBlockGraph.anthracene_zzPoly
+      - module: Conjectures.ZZUnimodality.HexagonalSystems.CatacondensedBijection
+        declarations:
+          - ZZUnimodality.zzPoly_eq_indepPoly_shift
+          - ZZUnimodality.clarCoverPairEquiv_marks
+      - module: Conjectures.ZZUnimodality.BlockGraph.WeightedForestCounterexample
+        declarations:
+          - ZZBlockGraph.no_positive_weighted_forest_for_hex6
+          - ZZBlockGraph.hex6_zzPoly
+      - module: Conjectures.ZZUnimodality.HexagonalSystems.HexSystem
+        declarations:
+          - ZZUnimodality.IsCatacondensedTree.counts
+          - ZZUnimodality.catacondensedTree_iff_dual_isTree
+      - module: Conjectures.ZZUnimodality.HexagonalSystems.RightHalfMonotone
+        declarations:
+          - ZZUnimodality.right_half_antitone
+
   - id: CMP-CoulsonRushbrooke
     title: "Coulson-Rushbrooke alternant hydrocarbon pairing theorem"
     domain: Structure
@@ -2335,6 +2938,514 @@ entries:
           - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_strictAnti_competitor
           - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_eq_langmuir_of_zero_competitor
 
+  - id: Electrochemistry-TafelIdentifiability
+    title: "Mechanistic non-uniqueness of Tafel slopes, explicit assumption ledger, and identifiability-breaking observables"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/TafelIdentifiability
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.decadeVoltage_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_eq_of_hasDerivAt
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.hasDerivAt_log_of_hasDerivAt
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.hasDerivAt_log10Current_eq_inv_localTafelSlope
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.localTafelSlope_eq_decadeVoltage_div_alpha
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.localTafelSlope_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_120
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_60
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_40
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_30
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.log_ten_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_decadeVoltage_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_tafel_120_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_tafel_40_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_tafel_30_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_mul
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_const_mul
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_pow
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_div
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_bvForward
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_bvReverse
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_eq_of_eq_fun
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_eq_of_hasDerivAt
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_mul
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_const_mul
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_pow
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_div
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_eq_of_eq_fun
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_overpotential_shift
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_reverse_correction
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reverse_correction_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reverse_correction_le_of_exp_le
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich_eq_ratio
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich_lt
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich_tendsto_zero
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK1p_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK1m_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK2p_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK2m_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK1p
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK1m
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK2p
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK2m
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_mem_Ioo
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_openSimplex
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_rate_balance
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_unique
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_eq_closed_form
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_factor_backReaction
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_eq_zero_at_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_pos_of_eta_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhIrrev2Current_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhIrrev2Current_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhIrrev2Current_c
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhIrrev2Current
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.reactionOrder_vhIrrev2Current
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhSteadyCurrent_of_consistent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhIrrev2Current_tendsto_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhIrrev2Current_tendsto_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhSteadyCurrent_tendsto_atTop
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecK1p_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecK1m_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_mem_Ioo
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_openSimplex
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_rate_balance
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_unique
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_eq_closed_form
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_eq_zero_at_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_factor_backReaction
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_pos_of_eta_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Current_eq_kc_mul_theta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Current_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Current_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Current_c
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecIrrev2Current
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.reactionOrder_ecIrrev2Current_eq_ratio
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.reactionOrder_ecIrrev2Current
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecIrrev2Current_strictAnti
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Current_tendsto_plateau
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecIrrev2Current_tendsto_zero
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecSteadyCurrent_of_consistent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Theta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Theta_deriv_peak_lt_quarter
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_solves_balance
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_mem_Ioo
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_openSimplex
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_unique
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyCurrent_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.hasDerivAt_vtSteadyTheta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.apparentAlpha_vtSteadyCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtQETheta_eq_of_site_balance
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.apparentAlpha_vtQECurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.reactionOrder_vtQECurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtQETheta_eq_half_at
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtQETheta_eq_quarter_at
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_lt_qe
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_qe_error_bound
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_tendsto_one_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyCurrent_tendsto_plateau
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.apparentAlpha_vtSteadyCurrent_tendsto_zero
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_qe_tendsto
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyAlpha_qe_tendsto
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinPhi
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_deriv_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_deriv_ge
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_lower_lipschitz
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_strictMonoOn
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_tendsto_atBot_zero
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_tendsto_atTop_one
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_existsUnique
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhiInv_spec
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhiInv_lipschitz
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.continuous_frumkinPhiInv
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinPhiInv
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_spec
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_existsUnique
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_lipschitz_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.continuous_frumkinTheta_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.continuousOn_frumkinTheta_c
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinTheta_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinTheta_c
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_tendsto_one_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_eq_half_iff
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_eq_half_at
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_eq_langmuir_of_g_zero
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_equilibrium_deriv_peak
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_equilibrium_deriv_peak_eq_iff_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinActivity_eq_of_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinVTCurrent_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinECCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.reactionOrder_frumkinECCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVTCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.reactionOrder_frumkinVTCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVHCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.reactionOrder_frumkinVHCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_alpha_half_coverage
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_alpha_half_coverage_symmetric
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_matched_coverage_anchor
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_temkin_window
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinECCurrent_tendsto_plateau
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinVTCurrent_tendsto_plateau
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinVHCurrent_tendsto_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinECCurrent_tendsto_zero
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVTCurrent_tendsto_zero
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVHCurrent_tendsto_beta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_coupled_ec_existsUnique
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinCoupledECTheta_spec
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_coupled_ec_tendsto_qe
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_eq_of_site_balance
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_mem_Ioo
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_openSimplex
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStateMultistepCurrent_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.hasDerivAt_twoStatePreTheta_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.hasDerivAt_twoStatePreTheta_c
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_twoStateMultistep
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.reactionOrder_twoStateMultistep
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_twoStateMultistep_lt_stoich
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_tendsto_one_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_twoStateMultistep_tendsto_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeStateTheta2_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeStateTheta2_eq_of_site_balance
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_threeStateMultistep
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_vs_twoState_alpha_diff
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_vs_twoState_alpha_le
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_zero_slope_error_with_large_theta1
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_zero_slope_error_example
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_volmer_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_heyrovsky_sat_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_highCoverage_vh
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_60_from_ec_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_60_from_temkin_vt_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_60_from_temkin_vh_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_40_from_vh_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_30_from_vt_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_30_from_vt_coupled_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.consistent_window_ec_60
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.consistent_window_vh_40
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_symmetricBarrier_shifts_singleStep_and_vh_limit
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_lowCoverage_bends_vt_qe
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_quasiEquilibrium_vh_gap
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_idealLangmuir_matched_coverage_vt
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_irreversibleRDS_inflates_alpha
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_noMassTransport_deflates_alpha
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.idealLangmuir_reduces_frumkin_to_langmuir
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.nonideal_repulsive_vt_matches_ideal_iff
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.backReaction_error_le_of_negligible
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.kouteckyLevich_relative_drop_of_smallMassTransport
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDualityVolmer_consistent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDualityHeyrovskySat_consistent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_current_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_apparentAlpha_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_reactionOrder_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_theta_sum_one
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_theta_strict_separation
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_highEta_limits
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_120_three_way_collision
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_60_three_way_collision
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_40_three_way_collision
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_collision_coverages
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_30_two_way_collision
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_60_ec_vs_temkinVT
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_40_vh_vs_vt
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_120_vh_duality
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.cardinal_tafel_non_identifiable
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.localTafelSlope_not_unique_within_eps
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.singleStepBVForward_alpha_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_singleStepBVForward_of_alpha_ge_one
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_singleStepBVForward_of_slope_le_decadeVoltage
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.ecIrrev2_alpha_strict_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_ecIrrev2_of_alpha_ge_one
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.vhIrrev2_alpha_strict_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vhIrrev2_of_alpha_ge_two
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vhIrrev2_of_prior_beta_bound
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.vtSteady_alpha_strict_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vtSteady_of_alpha_ge_two
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vtQE_of_alpha_ge_two
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.frumkinVT_nonneg_g_alpha_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.twoStateMultistep_stoich_lower_bound
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.reversible_falsification_with_backReaction_budget
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_reversible_of_alpha_ge_adjusted_bound
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.ecSteady_alpha_lt_backReaction_budget
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.vhSteady_alpha_lt_backReaction_budget
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.equal_2d_currents_indistinguishable_by_alpha_and_order
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.reactionOrder_separates_temkinVH_from_ec_and_temkinVT
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.reactionOrder_separates_temkinEC_from_vh_irrev2
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.highEta_separates_chemical_from_electrochemical_rds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.highEta_eventually_separates_kinetic_currents
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.coverage_separates_complementary_regimes
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.equilibrium_peak_separates_langmuir_from_repulsive_frumkin
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.Main
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.vh_duality_breaks_only_with_coverage
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.sixty_mV_degeneracy_resolution
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.forty_mV_degeneracy_resolution
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.one_twenty_mV_degeneracy_resolution
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.tafel_evidence_summary
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.modelAssumptions_bridge
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmarkObservables_grounded
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmark_five_observable_separation
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmark_minimal_separating_observable
+  - id: Conjecture-PhaseEq-NRTL-Wilson
+    title: "Strict convexity criterion for the general n-component NRTL Gibbs energy, with Wilson, Tsuboka-Katayama, and regular-solution companions"
+    domain: Thermodynamics
+    kind: conjecture
+    path: Conjectures/PhaseEqThermo
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.PhaseEqThermo.Defs
+        declarations:
+          - PhaseEqThermo.convex_posOrthant
+          - PhaseEqThermo.convex_openSimplex
+          - PhaseEqThermo.tpdFromGrad_eq_tpdFromChemPot
+          - PhaseEqThermo.StrictConvexOn_no_phase_split
+      - module: Conjectures.PhaseEqThermo.Wilson
+        declarations:
+          - PhaseEqThermo.wilsonDenom_pos
+          - PhaseEqThermo.wilsonGmix_eq_ideal_add_excess
+          - PhaseEqThermo.perspective_log_convex
+          - PhaseEqThermo.perspective_log_eq_iff
+          - PhaseEqThermo.coordFunctional_apply
+          - PhaseEqThermo.wilsonGmix_convexOn_posOrthant_of_nonneg
+          - PhaseEqThermo.wilsonGmix_convexOn_openSimplex_of_nonneg
+          - PhaseEqThermo.wilsonGmix_convexOn_posOrthant
+          - PhaseEqThermo.wilsonGmix_convexOn_openSimplex
+          - PhaseEqThermo.wilsonGmix_eq_iff_ratios
+          - PhaseEqThermo.wilsonGmix_eq_iff_ray
+          - PhaseEqThermo.wilsonGmix_strictConvexOn_openSimplex
+          - PhaseEqThermo.wilsonGmix_strictConvexOn_standard
+          - PhaseEqThermo.wilsonGmix_identity
+          - PhaseEqThermo.wilson_no_phase_split
+          - PhaseEqThermo.wilson_euler
+          - PhaseEqThermo.wilson_hasFDerivAt
+          - PhaseEqThermo.wilson_tpd_closed
+          - PhaseEqThermo.wilson_tpd_nonneg
+          - PhaseEqThermo.wilson_tpd_zero_iff
+          - PhaseEqThermo.wilson_no_negative_tpd
+          - PhaseEqThermo.wilson_chemPot_injective
+          - PhaseEqThermo.wilson_no_common_tangent
+      - module: Conjectures.PhaseEqThermo.TsubokaKatayama
+        declarations:
+          - PhaseEqThermo.tkWilsonGmix_simplex
+          - PhaseEqThermo.tkWilsonGmix_eq_ideal_add_excess
+          - PhaseEqThermo.tkWilsonGmix_homogeneous
+          - PhaseEqThermo.tkWilsonGmix_equal_volumes
+          - PhaseEqThermo.tkWilsonGmix_strictConvexOn_equal_volumes
+          - PhaseEqThermo.tkWilson_no_phase_split_equal_volumes
+          - PhaseEqThermo.tkWilsonChemPot_equal_volumes
+          - PhaseEqThermo.tkWilson_no_common_tangent_equal_volumes
+          - PhaseEqThermo.tkWilson_euler
+          - PhaseEqThermo.tkWilson_hasFDerivAt
+          - PhaseEqThermo.tkWilson_binary_midpoint_violation
+          - PhaseEqThermo.tkWilson_binary_not_convex
+          - PhaseEqThermo.tkWilson_binary_negative_tpd
+          - PhaseEqThermo.tkWilson_binary_common_tangent
+      - module: Conjectures.PhaseEqThermo.RegularSolution
+        declarations:
+          - PhaseEqThermo.regSolGmix_simplex
+          - PhaseEqThermo.regSolGmix_homogeneous
+          - PhaseEqThermo.regSol_euler
+          - PhaseEqThermo.regSol_hasFDerivAt
+          - PhaseEqThermo.regHessDet_spinodal
+          - PhaseEqThermo.regSol_directional_second
+          - PhaseEqThermo.regSecondDeriv_reduced
+          - PhaseEqThermo.regHess_posDef_iff
+          - PhaseEqThermo.regGlobal_posDef_iff
+          - PhaseEqThermo.regQuadFace_discriminant_iff
+          - PhaseEqThermo.regGlobal_posDef_discriminant_iff
+          - PhaseEqThermo.regConvex_curvature_nonneg
+          - PhaseEqThermo.regStrictConvex_of_faces_nonneg
+          - PhaseEqThermo.regNoPhaseSplit_of_faces_nonneg
+          - PhaseEqThermo.regNoCommonTangent_of_faces_nonneg
+          - PhaseEqThermo.regIsland_spinodal
+          - PhaseEqThermo.regIsland_not_convex
+          - PhaseEqThermo.regSym_strictConvex
+          - PhaseEqThermo.regCenter_spinodal
+          - PhaseEqThermo.regCenter_curvature
+          - PhaseEqThermo.regCenter_posDef_iff
+          - PhaseEqThermo.regFourPhase_contacts
+          - PhaseEqThermo.regFourPhase_global
+          - PhaseEqThermo.regFourPhase_minimum_value
+          - PhaseEqThermo.regFourPhase_support
+          - PhaseEqThermo.regFourPhase_LLLE
+          - PhaseEqThermo.regIso_restriction
+          - PhaseEqThermo.regIso_tcp_iff
+          - PhaseEqThermo.regIso_tcp_axis_curvature
+          - PhaseEqThermo.regIso_tcp_symmetric_iff
+          - PhaseEqThermo.regEntropy_lower
+          - PhaseEqThermo.regCentralRegion_positive
+          - PhaseEqThermo.regThreePhase_of_large_pairs
+          - PhaseEqThermo.regTilted_support_below_center
+          - PhaseEqThermo.regIsland_binary_edges
+          - PhaseEqThermo.regStrip_no_LLLE
+          - PhaseEqThermo.regStrip_no_LLLE_cyclic
+          - PhaseEqThermo.regIso_relaxed_path_derivatives
+          - PhaseEqThermo.regIso_effective_quartic
+          - PhaseEqThermo.regTilted_parameter_interval
+      - module: Conjectures.PhaseEqThermo.NRTL
+        declarations:
+          - PhaseEqThermo.nrtlGmix_simplex
+          - PhaseEqThermo.nrtlGmix_homogeneous
+          - PhaseEqThermo.nrtl_euler
+          - PhaseEqThermo.nrtl_hasFDerivAt
+          - PhaseEqThermo.nrtl_ideal_curvature_lower
+          - PhaseEqThermo.nrtl_line_hasDerivAt
+          - PhaseEqThermo.nrtl_ideal_curvature_sharp
+          - PhaseEqThermo.nrtl_line_hasDerivAt_deriv
+          - PhaseEqThermo.nrtl_second_deriv
+          - PhaseEqThermo.nrtl_excess_curvature_bound
+          - PhaseEqThermo.nrtl_curvature_pos_of_bound
+          - PhaseEqThermo.nrtlGmix_strictConvexOn_of_bound
+          - PhaseEqThermo.nrtl_no_phase_split_of_bound
+          - PhaseEqThermo.nrtl_no_common_tangent_of_bound
+          - PhaseEqThermo.nrtl_symmetric_matrix
+          - PhaseEqThermo.nrtl_symmetric_curvature_parameters
+          - PhaseEqThermo.nrtl_ternary_three_quarters_bound
+          - PhaseEqThermo.nrtl_ternary_three_quarters_strictConvex
+          - PhaseEqThermo.nrtl_ternary_three_quarters_no_phase_split
+          - PhaseEqThermo.nrtl_ternary_three_quarters_no_common_tangent
+          - PhaseEqThermo.nrtl_LLLE_matrix
+          - PhaseEqThermo.nrtl_LLLE_simplex_formula
+          - PhaseEqThermo.nrtl_symmetric_strict_LLLE
+          - PhaseEqThermo.nrtl_LLLE_negative_tpd
+          - PhaseEqThermo.nrtl_LLLE_not_convex
+  - id: Conjecture-CatalysisHopf-ERK
+    title: "Catalytic reverse-step deletion counterexamples to the Feliu-Kaihnsa Hopf conjecture and sharp ERK steady-state bounds"
+    domain: Kinetics
+    kind: conjecture
+    path: Conjectures/CatalysisHopfERK
+    status: proved
+    axioms: standard_only
+    notes: "Two kernel-checked suites on the mass-action theory of ChemPaperLib.Kinetics.ReactionNetwork: counterexamples to the Feliu-Kaihnsa deletion conjecture for catalytic reverse steps (three-species rank-two and Lotka-Volterra families, planar containment, minimality) and sharp equilibrium and stable-equilibrium counts for the full ERK network of dual-site phosphorylation and dephosphorylation."
+    verified_declarations:
+      - module: Conjectures.CatalysisHopfERK.ERK.Statement
+        declarations:
+          - CatalysisHopfERK.ERK.erkFull_five_posEquilibria
+          - CatalysisHopfERK.ERK.erkKonZero_three_posEquilibria
+          - CatalysisHopfERK.ERK.erkFull_atMost_five_posEquilibria
+          - CatalysisHopfERK.ERK.erkKonZero_atMost_three_posEquilibria
+          - CatalysisHopfERK.ERK.erkFull_atMost_three_stable_posEquilibria
+          - CatalysisHopfERK.ERK.erkKonZero_atMost_two_stable_posEquilibria
+          - CatalysisHopfERK.ERK.erkFull_disproves_conjecture_5_10
+          - CatalysisHopfERK.ERK.erkKonZero_attains_three_posEquilibria_two_stable
+      - module: Conjectures.CatalysisHopfERK.FeliuKaihnsa.Certificates
+        declarations:
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.massActionJac_apply
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.jac_flux
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.root_isStoich
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.eigen_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_motif
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_channels
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_molecularity
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_stoich
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_positive
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_equilibrium
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_jacobian
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_witness_on_branch
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_pair
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_third_eigenvalue
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_eq
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_eigenvalue_data
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.translated5_real
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_flux
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_jac
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_crossing
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_pair
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_distinct
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_motif
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_channels
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_conservation
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_positive
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_equilibrium
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_jacobian
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_witness_rate
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_jacobian
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.onLeaf_apply
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_pair
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_zero_not_stoich
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_branch
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_eigenvalue_data
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.translated4_real
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_flux
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_jac
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_distinct
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_crossing
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_pair
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced_distinct
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_motif
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_channels
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_stoich
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_positive
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_equilibrium
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_pair
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_positive
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_equilibrium
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_jacobian
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_flux
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_jac
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_crossing
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_pair
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_flux
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_jac
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_distinct
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_discriminants
+      - module: Conjectures.CatalysisHopfERK.FeliuKaihnsa.Statement
+        declarations:
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.hasFDerivAt_massActionVF
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.four_channels_needed
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.removal_preserves_stoich
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.five_reaction_counterexamples
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing_family
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_lyapunov
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_hurwitz
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.four_reaction_counterexamples
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_stoich
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_rank
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing_family
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_lyapunov
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_trace_zero
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.bimolecular_counterexamples
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_bimolecular
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_hurwitz
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_hurwitz
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_full
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_deleted
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_charpoly_containment
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_containment
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment
   - id: Conjecture-FancherHorowitz-TUR
     title: "Sharp state-count and graph-minor thresholds for the Fancher-Horowitz nonequilibrium response conjectures, minimal positive-rate counterexamples, adjoint duality for the fixed-(W,d) sensitivity bound, and a Q3 minimal-sensitivity erratum"
     domain: StatisticalMechanics
