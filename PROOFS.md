@@ -2,11 +2,7 @@
 
 中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
-<<<<<<< HEAD
-> **Current Verified Totals (Milestone 1 + Milestone 2 Core + Milestone 3 Waves 1–3 + Track B1 Frontier Papers + Mohar Conjecture + Müller q=2 Atomic Conjecture + Milestone 4 Waves 1–2):** 1,220 distinct kernel-verified theorems across 77 proved entries (929 core library, 76 paper, 214 conjecture and 1 comparator theorem) covering all 19/19 scientific chemistry domains. All use the `standard_only` axiom profile.
-=======
-> **Current Verified Totals (Milestone 1 + Milestone 2 Core + Milestone 3 Waves 1–3 + Track B1 Frontier Papers + Mohar Conjecture + Milestone 4 Waves 1–3):** 1,221 distinct kernel-verified theorems across 86 proved entries (1,079 core library, 76 paper, 65 conjecture and 1 comparator theorem) covering all 19/19 scientific chemistry domains plus the `Composition` interface domain. All use the `standard_only` axiom profile.
->>>>>>> 7fa9bab5a795f6fdd85cf491bc757cd0c7265ec2
+> **Current Verified Totals (Milestone 1 + Milestone 2 Core + Milestone 3 Waves 1–3 + Track B1 Frontier Papers + Mohar Conjecture + Müller q=2 Atomic Conjecture + Milestone 4 Waves 1–3):** 1,370 distinct kernel-verified theorems across 87 proved entries (1,079 core library, 76 paper, 214 conjecture and 1 comparator theorem) covering all 19/19 scientific chemistry domains plus the `Composition` interface domain. All use the `standard_only` axiom profile.
 
 Every entry listed here is `status: proved` in [`formalization.yaml`](formalization.yaml): its Lean 4 theorems compile with zero `sorry` and pass declaration-ownership and axiom auditing through `scripts/verify_axioms.sh` and `scripts/check_repo.py`. This page is a view of the catalog, not a source; the checker compares the theorem sets exactly and fails on any difference.
 
