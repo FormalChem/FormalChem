@@ -2,7 +2,7 @@
 
 中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
-> **Current Totals:** 18 tracked entries (10 proved: 6 paper suites, 3 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
+> **Current Totals:** 20 tracked entries (12 proved: 6 paper suites, 5 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
 
 This index covers every `paper`, `conjecture` and `comparator` entry, plus every entry whose status is `statement_audited`: paper formalizations (`Papers/`), conjecture-track entries (`Conjectures/`) and self-contained comparator challenges (`ComparatorChallenges/`). It is a view of [`formalization.yaml`](formalization.yaml) and is checked against it by `scripts/check_repo.py`; the catalog, not this page, is authoritative.
 
@@ -29,6 +29,7 @@ Each row's status records the state of its formalization. A `comparator` or `pap
 | `Conjecture-Mohar-MedianEigenvalues` | `Structure` | Mohar median eigenvalue conjecture (all d >= 2), connected average-degree disproof, non-projective-plane gaps, and quartic structural bounds | `proved` | `Conjectures/Mohar` |
 | `Conjecture-PerdewSun-ExactExchangeBound` | `QuantumChemistry` | Perdew-Sun exact-exchange bound with F_x < 1.20 and exact two-electron radial transfer theorem | `proved` | `Conjectures/PerdewSunFx` |
 | `Conjecture-LJ8-GlobalOptimality` | `Structure` | Conditional global-uniqueness assembly and certificate-soundness, separation, sparse-graph exclusion and local rigidity lemmas for the 3D untruncated eight-particle Lennard-Jones cluster (existence and the numeric hypotheses are supplied by the companion manuscript and the exact-rational replay, not inside Lean) | `proved` | `Conjectures/LJ8GlobalMin` |
+| `Conjecture-LowerEndotacticPersistence` | `Kinetics` | Uniform persistence of bounded positive trajectories in lower-endotactic reaction networks of arbitrary positive dimension | `proved` | `Conjectures/LowerEndotacticPersistence` |
 | `CMP-CoulsonRushbrooke` | `Structure` | Coulson-Rushbrooke alternant hydrocarbon pairing theorem | `statement_audited` | `ComparatorChallenges/CoulsonRushbrooke.lean` |
 | `CMP-OnsagerReciprocity` | `Thermodynamics` | Onsager reciprocal relations for detailed-balanced mass-action networks | `statement_audited` | `ComparatorChallenges/OnsagerReciprocity.lean` |
 | `CMP-BrillouinStationarity` | `QuantumChemistry` | Orthogonal-basis Brillouin / Fock projector stationarity theorem | `statement_audited` | `ComparatorChallenges/BrillouinStationarity.lean` |

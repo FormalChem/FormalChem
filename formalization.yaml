@@ -1643,6 +1643,39 @@ entries:
           - LJ8RigidityUniqueness.gramReferenceError_eq_double_centering
           - LJ8RigidityUniqueness.lj8_global_uniqueness_assembly
 
+  - id: Conjecture-LowerEndotacticPersistence
+    title: "Uniform persistence of bounded positive trajectories in lower-endotactic reaction networks of arbitrary positive dimension"
+    domain: Kinetics
+    kind: conjecture
+    path: Conjectures/LowerEndotacticPersistence
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.LowerEndotacticPersistence.LowerEndotactic
+        declarations:
+          - LowerEndotacticPersistence.isLowerEndotactic_iff_witness
+          - LowerEndotacticPersistence.exists_single_strict_witness_of_lowerEndotactic
+      - module: Conjectures.LowerEndotacticPersistence.CaratheodoryMono
+        declarations:
+          - LowerEndotacticPersistence.caratheodory_affineMinimum_monotoneOn
+      - module: Conjectures.LowerEndotacticPersistence.Main
+        declarations:
+          - LowerEndotacticPersistence.uniform_persistence_of_lowerEndotactic_caratheodory
+          - LowerEndotacticPersistence.liminf_pos_of_lowerEndotactic_caratheodory
+          - LowerEndotacticPersistence.bounded_persistent_of_lowerEndotactic
+      - module: Conjectures.LowerEndotacticPersistence.Examples.BlowUp3D
+        declarations:
+          - LowerEndotacticPersistence.blowup3D_isLowerEndotactic
+          - LowerEndotacticPersistence.blowup3D_not_ordinaryEndotactic
+          - LowerEndotacticPersistence.blowup3D_not_weaklyReversible
+          - LowerEndotacticPersistence.blowup3D_no_global_positive_solution_from_blowup_seed
+          - LowerEndotacticPersistence.blowup3D_has_bounded_solution_and_persistent
+      - module: Conjectures.LowerEndotacticPersistence.GMASRegime2A
+        declarations:
+          - LowerEndotacticPersistence.gmas_regime2A_linkage_persistence
+          - LowerEndotacticPersistence.gmas_regime2A_global_persistence
+          - LowerEndotacticPersistence.gmas_regime2A_3D_example
+
   - id: CMP-CoulsonRushbrooke
     title: "Coulson-Rushbrooke alternant hydrocarbon pairing theorem"
     domain: Structure
