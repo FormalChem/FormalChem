@@ -64,8 +64,10 @@ The common vocabulary is the positive orthant and the open composition simplex
 (`convex_posOrthant`, `convex_openSimplex`), two formulations of the tangent
 plane distance whose equality under $g(w)=\sum_i w_i\mu_i(w)$ is proved
 (`tpdFromGrad_eq_tpdFromChemPot`), and the phase-split predicate
-`IsPhaseSplit` (positive masses summing to one, distinct phases in the open
-simplex, mass balance, and a strict energy decrease).
+`IsPhaseSplit` (positive masses summing to one, at least two compositionally
+distinct phases in the open simplex, mass balance, and a mixture energy no larger
+than the feed energy — the inequality is non-strict, so an equal-energy split
+counts).
 
 The pivot of the whole development is `StrictConvexOn_no_phase_split`: if $g$ is
 strictly convex on the open simplex, no phase split of any composition into any
@@ -159,13 +161,19 @@ For the regular ternary solution with pair parameters $\omega=(\omega_{12},\omeg
   excluded by $|\omega_{23}|+|\omega_{12}-\omega_{31}|\le\tfrac14$ together with
   its cyclic variants, however large the remaining parameter
   (`regStrip_no_LLLE`, `regStrip_no_LLLE_cyclic`).
-- **Tricritical locus.** On the isosceles section $\omega_{12}=\omega_{13}=\alpha$,
-  $\omega_{23}=\beta$, after longitudinal relaxation at fixed field
-  (`regIso_restriction`, `regIso_relaxed_path_derivatives`,
-  `regIso_effective_quartic`) the tricritical conditions reduce to
-  $\beta=2/s$ and $\alpha=1/(4s)+1/(2(1-s))$ (`regIso_tcp_iff`,
-  `regIso_tcp_axis_curvature`); their intersection with $\alpha=\beta$ is the
-  single point $s=7/9$, $\alpha=\beta=18/7$ (`regIso_tcp_symmetric_iff`). The
+- **Candidate tricritical locus.** On the isosceles section
+  $\omega_{12}=\omega_{13}=\alpha$, $\omega_{23}=\beta$, after longitudinal
+  relaxation at fixed field (`regIso_restriction`,
+  `regIso_relaxed_path_derivatives`, `regIso_effective_quartic`) the conditions
+  $C_2=C_4=0$ reduce to $\beta=2/s$ and $\alpha=1/(4s)+1/(2(1-s))`
+  (`regIso_tcp_iff`, `regIso_tcp_axis_curvature`); their intersection with
+  $\alpha=\beta$ is the single point $s=7/9$, $\alpha=\beta=18/7$
+  (`regIso_tcp_symmetric_iff`). This is a *candidate* locus, not a stable
+  tricritical one: stability additionally requires a positive effective
+  sixth-order coefficient along the same relaxed path and the global
+  supporting-plane condition, neither of which is proved here. At $s=1/10$ the
+  candidate point $(\alpha,\beta)=(55/18,20)$ has sixth-order coefficient
+  $-71/1312200<0$, so it is not a stable tricritical point. The
   suite also proves the tilted-support ordering $18/7<11/4<4\log2$
   (`regTilted_parameter_interval`) and that a supporting plane with unequal
   coefficients touching an interior point lies strictly below the energy at the
@@ -201,7 +209,9 @@ For the regular ternary solution with pair parameters $\omega=(\omega_{12},\omeg
 - **Kernel-instantiated parameters.** `nrtl_symmetric_matrix` and
   `nrtl_symmetric_curvature_parameters` instantiate the closed forms
   $d=(1-q)/(2q)$, $b=t/(2q)$ for the symmetric cross-section
-  $G_{ij}=q$, $\tau_{ij}=t$ and prove that they satisfy `NRTLConvexityBound`;
+  $G_{ij}=q$, $\tau_{ij}=t$ off the diagonal ($i\ne j$), with diagonal entries
+  $G_{ii}=1$ and $\tau_{ii}=0$, under the hypotheses $0<q\le 1$, $t\ge 0$, and
+  prove that they satisfy `NRTLConvexityBound`;
   `nrtl_ternary_three_quarters_bound` and
   `nrtl_ternary_three_quarters_strictConvex` discharge the concrete case
   $\tau=3/4$, $\alpha=1/5$ end to end inside the kernel, with
@@ -255,12 +265,17 @@ formalized as general kernel statements:
 
 | File | Contents | Scope |
 |---|---|---|
-| [`certificates/nrtl_llle_cert.json`](certificates/nrtl_llle_cert.json) | Krawczyk existence/uniqueness for the six component-balance equations, phase widths, local convexity boxes, non-degeneracy, global TPD by branch-and-bound — for **two** ternary NRTL three-liquid witnesses (one fully asymmetric, one symmetric) | corroborates the numerical witnesses quoted in the manuscript; independent of Lean |
+| [`certificates/nrtl_llle_cert.json`](certificates/nrtl_llle_cert.json) | Krawczyk existence/uniqueness for the six chemical-potential equality equations — three components, for each of the two phase pairs — together with phase widths, local convexity boxes, non-degeneracy, and global TPD by branch-and-bound, for **two** ternary NRTL three-liquid witnesses (one fully asymmetric, one symmetric) | corroborates the numerical witnesses quoted in the manuscript; independent of Lean |
 | [`certificates/regular_llle_analysis.json`](certificates/regular_llle_analysis.json) | The same procedure for **four** regular-solution witnesses, plus interval re-evaluation of the spinodal polynomial identity at each root | exploratory/numerical analysis of the regular-solution landscape |
 
 Both files use 60-decimal-digit arithmetic with relative width below
-$2^{-160}$ and directed rounding. They are reproducible, but their validity
-rests on the interval implementation, not on the kernel; conversely,
+$2^{-160}$ and directed rounding. They record the root boxes, the Krawczyk images
+and the partition summaries, so every enclosure and every aggregate number can be
+re-checked independently. What they do not contain is the generator: the
+branch-and-bound script (`nrtl_llle_certify.py`) is not included in this
+repository, and the full branch-and-bound can only be replayed once it is
+archived publicly. Their validity rests on the interval implementation, not on
+the kernel; conversely,
 `nrtl_symmetric_strict_LLLE` proves existence without exhibiting coordinates.
 The two establish different things about the same model, and neither replaces
 the other. The certificates are not used as hypotheses anywhere in the Lean
@@ -345,7 +360,7 @@ of `sorryAx`.
 4. M. L. Michelsen, *The isothermal flash problem. Part I. Stability*, Fluid Phase Equilib. **9** (1982), 1–19.
 5. R. Privat, J.-N. Jaubert and G. M. Kontogeorgis, *The secret of the Wilson equation*, Fluid Phase Equilib. **579** (2024), 114018.
 6. J. L. Meijering, *Segregation in regular ternary solutions*, Philips Res. Rep. (1950).
-7. J. Z. Hua, J. F. Brennecke and M. A. Stadtherr, *Reliable computation of phase stability using interval analysis*, Comput. Chem. Eng. **22** (1998), 1207–1214.
+7. J. Z. Hua, J. F. Brennecke and M. A. Stadtherr, *Reliable computation of phase stability using interval analysis: Cubic equation of state models*, Comput. Chem. Eng. **22** (1998), 1207–1214.
 8. S. R. Tessier, J. F. Brennecke and M. A. Stadtherr, *Reliable phase stability analysis for excess Gibbs energy models*, Chem. Eng. Sci. **55** (2000), 1785–1796.
 9. G. Xu, W. D. Haynes and M. A. Stadtherr, *Reliable phase stability analysis for asymmetric models*, Fluid Phase Equilib. **235** (2005), 152–165.
 

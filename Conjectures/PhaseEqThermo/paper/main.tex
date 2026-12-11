@@ -739,6 +739,18 @@ Both displayed curvature formulas are paper-level analytic derivations; the root
 \(t_{\mathrm{bin}}\) and \(t_{\mathrm{tern}}\) are numerical.
 \end{description}
 
+One provenance caveat belongs here. The repository accompanying this submission
+ships the certificate files themselves --- 60-decimal-digit root boxes, the
+Krawczyk images and the per-leaf summaries --- and these suffice to re-check the
+root enclosures, the Krawczyk inclusions and every aggregate number quoted in the
+tables. It does \emph{not} ship the script that produces them
+(\path{nrtl_llle_certify.py}, which also yields the bisection values above and
+drives the branch-and-bound over the simplex). A complete replay of the
+branch-and-bound therefore depends on a separately archived public release of that
+script; the certificates are checkable from this repository, but the pipeline that
+generates them is not, and nothing here should be read as an end-to-end
+reproduction from the files in this submission alone.
+
 The three numbers are related by
 \[
 t_{\mathrm{suff}} < t_{\mathrm{bin}} < t_{\mathrm{tern}},
@@ -860,8 +872,13 @@ of \(x\log x+(1-x)\log(1-x)\) is \(1/x+1/(1-x)\), and the excess contributes
 \end{proof}
 
 In the Margules/regular-solution limit the criterion is therefore not merely a
-sufficient condition that happens to be close to the truth: on the open domain its
-certified region \(t<1\) and the strictly convex region coincide. The gap at
+sufficient condition that happens to be close to the truth: its certified region
+\(t<1\) is exactly the region on which the curvature is everywhere strictly
+positive, \(g''(x)>0\) for all \(x\in(0,1)\). The two regions are not literally
+equal, because the strictly convex region also contains the endpoint \(t=1\): there
+\(g''\) vanishes at the midpoint \(x=1/2\) without destroying strict convexity on
+the open interval. Strict loss of convexity, and with it the failure of the
+curvature test, begins only past \(t=1\). The gap at
 \(\alpha=1/5\) is the price of the \(L^{1}\) curvature bound (Theorem~\ref{thm:l1})
 and grows with \(\alpha\), because the denominator oscillation \(d\) grows as
 \(q\) departs from \(1\).
@@ -1291,18 +1308,33 @@ derivative is strictly positive under the stated bound, so the profile has at mo
 two zeros, while a three-phase equilibrium would supply three.
 
 The isosceles section \(\omega_{12}=\omega_{13}=\alpha\),
-\(\omega_{23}=\beta\) yields an exact tricritical locus. With effective quadratic
-and quartic coefficients \(C_2\) and \(C_4\) obtained after longitudinal
-relaxation at fixed field (\Lean{regIso\_effective\_quartic}), the tricritical
-conditions \(C_2=C_4=0\) are equivalent to
+\(\omega_{23}=\beta\) yields a \emph{candidate} tricritical locus. With effective
+quadratic and quartic coefficients \(C_2\) and \(C_4\) obtained after longitudinal
+relaxation at fixed field (\Lean{regIso\_effective\_quartic}), the conditions
+\(C_2=C_4=0\) are equivalent to
 \[
 \beta=\frac{2}{s},\qquad \alpha=\frac{1}{4s}+\frac{1}{2(1-s)},
 \]
 (\Lean{regIso\_tcp\_iff}), and the intersection with the symmetric line
 \(\alpha=\beta\) is the single point \(s=7/9\), \(\alpha=\beta=18/7\)
-(\Lean{regIso\_tcp\_symmetric\_iff}). The value \(18/7\) is the known symmetric
-tricritical threshold \citep{xin2026,kulske2020}; the contribution here is its
-derivation inside the kernel and the exactness of the locus.
+(\Lean{regIso\_tcp\_symmetric\_iff}).
+
+Two caveats attach to the word ``locus''. First, \(C_2=C_4=0\) is necessary but
+not sufficient for a stable tricritical point: a genuine one also needs a
+\emph{positive} effective sixth-order coefficient along the same relaxed path,
+and the global supporting-plane condition of Section~\ref{sec:companion}. These
+are not kernel results here, and away from the symmetric point they do not
+follow from \(C_2=C_4=0\). At \(s=1/10\), for instance, the longitudinally
+relaxed path at the candidate point \((\alpha,\beta)=(55/18,20)\) has
+sixth-order coefficient \(-71/1312200\approx-5.4\times10^{-5}\) (the coefficient
+of the sixth-order term, in the same normalisation in which \(C_2\) and \(C_4\)
+are the second- and fourth-order coefficients), so that candidate is a
+degeneracy of order six but not a stable tricritical point. Second, what is
+established is the algebraic characterisation of the candidate locus, not its
+physical interpretation at asymmetric parameters. The value \(18/7\) is the
+known symmetric tricritical threshold \citep{xin2026,kulske2020}; the
+contribution here is its derivation inside the kernel together with the exact
+algebraic description of the candidate curve containing it.
 
 \begin{table}[t]
 \centering
@@ -1326,7 +1358,7 @@ scale.}
 \((3.5,3.5,3.5)\) & \(5.77\times10^{-50}\) & \(1.73870\) & \(285.18\) & \(12.377\) & \(146.97\) & \(9.04\times10^{-6}\) & 172 / 7 \\
 \((3.1,3.3,3.6)\) & \(1.23\times10^{-49}\) & \(1.62642\) & \(91.74\) & \(12.760\) & \(40.801\) & \(1.90\times10^{-7}\) & 172 / 7 \\
 \((2.75,2.75,2.75)\) & \(6.38\times10^{-49}\) & \(0.60760\) & \(0.15844\) & \(0.45481\) & \(0.04956\) & \(2.90\times10^{-8}\) & 1501 / 8 \\
-\((-40,2.1,2.1)\) & \(1.10\times10^{-42}\) & \(0.57474\) & \(1974.76\) & \(0.20623\) & \(1035.44\) & \(2.75\times10^{-16}\) & 7672 / 19 \\
+\((-40,2.1,2.1)\) & \(1.10\times10^{-42}\) & \(0.57474\) & \(1974.76\) & \(0.20623\) & \(1035.44\) & \(4.55\times10^{-28}\) & 7672 / 19 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1393,9 +1425,13 @@ no numerical input.
 
 \emph{Interval certificates} are the tables. They are high-precision numerical
 verifications, independent of the kernel, carried out in directed-rounding
-arithmetic with relative width below \(2^{-160}\). They are reproducible, but
-their validity depends on the correctness of the interval implementation, which
-is not itself formalised.
+arithmetic with relative width below \(2^{-160}\). Their validity depends on the
+correctness of the interval implementation, which is not itself formalised. The
+certificate files shipped with this submission record the root boxes, the Krawczyk
+images and the partition summaries, so each enclosure can be re-checked
+independently; the generator script that produced them is archived separately and
+is not part of this submission, so the branch-and-bound itself cannot be replayed
+from these files alone.
 
 A third layer --- floating-point diagnostic scans, such as the random-direction
 statistics of Section~\ref{sec:calibration} and the one-dimensional hull scans
