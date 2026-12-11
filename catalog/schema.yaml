@@ -330,9 +330,10 @@ storage_separation:
   verified_registry:
     path: "formalization.yaml"
     role: >
-      Authoritative repository registry, kept deliberately small (all current
-      entries in `formalization.yaml` have `status: proved`). Every record is a
-      mapping that must supply non-empty `id`, `title`, `domain`, `kind`,
+      Authoritative repository registry, kept deliberately small. Entries are
+      `proved` or `statement_audited`; current counts are reported by the
+      registry itself. Every record is a mapping that must supply non-empty
+      `id`, `title`, `domain`, `kind`,
       `path`, `status` and `axioms`, and may additionally carry `proof_path`,
       `semantic_audit_record`, `verified_declarations` or
       `audited_declarations` depending on its status. `kind` is one of `paper`,
@@ -410,7 +411,8 @@ storage_separation:
       a statement that is still `planned`, `in_progress` or `statement_audited`,
       or one that has since been `proved`; the current registry status of each
       file is whatever `formalization.yaml` records for its entry, while
-      `scripts/statement_hashes.json` pins the statement bytes. Unformalized
+      `scripts/statement_hashes.json` pins the bytes of files matching the
+      patterns recorded under `statement_lock`. Unformalized
       open-problem ideas are tracked as backlog items in `Conjectures/README.md`
       under the backlog-only label `candidate`, which is not a
       `formalization.yaml` status. The directory is managed independently of
