@@ -741,15 +741,17 @@ Both displayed curvature formulas are paper-level analytic derivations; the root
 
 One provenance caveat belongs here. The repository accompanying this submission
 ships the certificate files themselves --- 60-decimal-digit root boxes, the
-Krawczyk images and the per-leaf summaries --- and these suffice to re-check the
-root enclosures, the Krawczyk inclusions and every aggregate number quoted in the
-tables. It does \emph{not} ship the script that produces them
-(\path{nrtl_llle_certify.py}, which also yields the bisection values above and
-drives the branch-and-bound over the simplex). A complete replay of the
-branch-and-bound therefore depends on a separately archived public release of that
-script; the certificates are checkable from this repository, but the pipeline that
-generates them is not, and nothing here should be read as an end-to-end
-reproduction from the files in this submission alone.
+Krawczyk images and aggregate partition summaries (leaf counts, maximum depth,
+and region-wise TPD lower bounds, without per-leaf records) --- and these
+suffice to check the recorded root boxes, Krawczyk inclusions, and aggregate
+summary counts and minima for internal consistency. It does \emph{not} ship the
+script that produces them (\path{nrtl_llle_certify.py}, which also yields the
+bisection values above and drives the branch-and-bound over the simplex). A
+complete replay of the branch-and-bound partition and leaf-level bounds
+therefore requires a separate public release of that script (not yet archived);
+the recorded intervals and summary figures are consistency-checkable from this
+repository, but the pipeline that generates them is not, and nothing here should
+be read as an end-to-end reproduction from the files in this submission alone.
 
 The three numbers are related by
 \[
@@ -877,8 +879,8 @@ sufficient condition that happens to be close to the truth: its certified region
 positive, \(g''(x)>0\) for all \(x\in(0,1)\). The two regions are not literally
 equal, because the strictly convex region also contains the endpoint \(t=1\): there
 \(g''\) vanishes at the midpoint \(x=1/2\) without destroying strict convexity on
-the open interval. Strict loss of convexity, and with it the failure of the
-curvature test, begins only past \(t=1\). The gap at
+the open interval. The everywhere-positive curvature test \(g''>0\) already
+fails at \(t=1\), whereas strict loss of convexity begins only past \(t=1\). The gap at
 \(\alpha=1/5\) is the price of the \(L^{1}\) curvature bound (Theorem~\ref{thm:l1})
 and grows with \(\alpha\), because the denominator oscillation \(d\) grows as
 \(q\) departs from \(1\).
@@ -1024,8 +1026,8 @@ verification procedure, applied identically to the regular-solution witnesses of
 Section~\ref{sec:companion}, is:
 
 \begin{enumerate}[leftmargin=1.6em,itemsep=0.2em]
-\item \textbf{Krawczyk existence and uniqueness.} The six component balance
-equations (three chemical-potential differences per pair of phases) are treated by
+\item \textbf{Krawczyk existence and uniqueness.} The six chemical-potential
+equality equations (three chemical-potential differences per pair of phases) are treated by
 a Krawczyk operator on interval boxes; the certificate requires both a
 contraction factor \(\rho<1\) and strict inclusion of the Krawczyk image in the
 interior of the starting box, which yields existence \emph{and} uniqueness of a
@@ -1428,10 +1430,11 @@ verifications, independent of the kernel, carried out in directed-rounding
 arithmetic with relative width below \(2^{-160}\). Their validity depends on the
 correctness of the interval implementation, which is not itself formalised. The
 certificate files shipped with this submission record the root boxes, the Krawczyk
-images and the partition summaries, so each enclosure can be re-checked
-independently; the generator script that produced them is archived separately and
-is not part of this submission, so the branch-and-bound itself cannot be replayed
-from these files alone.
+images and aggregate partition summaries (without per-leaf records), so the
+recorded intervals, inclusions, and aggregate summary counts and minima can be
+checked for consistency; the generator script that produced them is not part of
+this submission (pending separate public release), so the branch-and-bound
+partition itself cannot be replayed from these files alone.
 
 A third layer --- floating-point diagnostic scans, such as the random-direction
 statistics of Section~\ref{sec:calibration} and the one-dimensional hull scans
@@ -1692,7 +1695,7 @@ Symmetric thresholds & \Lean{regSym\_strictConvex}, \Lean{regCenter\_posDef\_iff
 Four-phase contact & \Lean{regFourPhase\_contacts}, \Lean{regFourPhase\_LLLE} \\
 Sufficient bound & \Lean{regThreePhase\_of\_large\_pairs} \\
 Exclusion bound & \Lean{regStrip\_no\_LLLE\_cyclic} \\
-Tricritical locus & \Lean{regIso\_tcp\_iff}, \Lean{regIso\_tcp\_symmetric\_iff} \\
+Candidate tricritical locus & \Lean{regIso\_tcp\_iff}, \Lean{regIso\_tcp\_symmetric\_iff} \\
 Tilted support & \Lean{regTilted\_support\_below\_center} \\
 Parameter ordering & \Lean{regTilted\_parameter\_interval} \\
 \bottomrule

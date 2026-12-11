@@ -165,7 +165,7 @@ For the regular ternary solution with pair parameters $\omega=(\omega_{12},\omeg
   $\omega_{12}=\omega_{13}=\alpha$, $\omega_{23}=\beta$, after longitudinal
   relaxation at fixed field (`regIso_restriction`,
   `regIso_relaxed_path_derivatives`, `regIso_effective_quartic`) the conditions
-  $C_2=C_4=0$ reduce to $\beta=2/s$ and $\alpha=1/(4s)+1/(2(1-s))`
+  $C_2=C_4=0$ reduce to $\beta=2/s$ and $\alpha=1/(4s)+1/(2(1-s))$
   (`regIso_tcp_iff`, `regIso_tcp_axis_curvature`); their intersection with
   $\alpha=\beta$ is the single point $s=7/9$, $\alpha=\beta=18/7$
   (`regIso_tcp_symmetric_iff`). This is a *candidate* locus, not a stable
@@ -270,11 +270,14 @@ formalized as general kernel statements:
 
 Both files use 60-decimal-digit arithmetic with relative width below
 $2^{-160}$ and directed rounding. They record the root boxes, the Krawczyk images
-and the partition summaries, so every enclosure and every aggregate number can be
-re-checked independently. What they do not contain is the generator: the
+and aggregate partition summaries (leaf counts, maximum depth, and region-wise
+TPD lower bounds, without per-leaf records), so the recorded intervals, Krawczyk
+inclusions, and summary counts/minima can be checked for internal consistency.
+What they do not contain is the generator: the
 branch-and-bound script (`nrtl_llle_certify.py`) is not included in this
-repository, and the full branch-and-bound can only be replayed once it is
-archived publicly. Their validity rests on the interval implementation, not on
+repository, and the full branch-and-bound partition and leaf-level bounds can
+only be replayed once that script is archived publicly. Their validity rests on
+the interval implementation, not on
 the kernel; conversely,
 `nrtl_symmetric_strict_LLLE` proves existence without exhibiting coordinates.
 The two establish different things about the same model, and neither replaces
@@ -293,7 +296,7 @@ them.
 | [`Defs.lean`](Defs.lean) | Positive orthant, open simplex, tangent plane distance, phase-split predicate, the strict-convexity/no-phase-split pivot | 4 |
 | [`Wilson.lean`](Wilson.lean) | Wilson equation: perspective inequality, convexity and strict convexity, ray equality characterization, closed-form TPD, no-split and no-common-tangent corollaries | 23 |
 | [`TsubokaKatayama.lean`](TsubokaKatayama.lean) | Volume-corrected Wilson equation: homogeneity, equal-volume degeneracy, binary witness where convexity fails, interior common tangent | 14 |
-| [`RegularSolution.lean`](RegularSolution.lean) | Regular ternary solution: spinodal identity, global positive-definiteness criteria, Meijering island, symmetric threshold chain, parameter-only LLLE criteria, tricritical locus | 40 |
+| [`RegularSolution.lean`](RegularSolution.lean) | Regular ternary solution: spinodal identity, global positive-definiteness criteria, Meijering island, symmetric threshold chain, parameter-only LLLE criteria, candidate tricritical locus | 40 |
 | [`NRTL.lean`](NRTL.lean) | NRTL: exact directional second derivative, sharp ideal bound, excess curvature bound, the strict convexity criterion, kernel-instantiated parameters, ternary three-liquid equilibrium where the criterion fails | 25 |
 | [`Main.lean`](Main.lean) | Aggregate import module | — |
 | [`certificates/`](certificates/) | Two JSON numerical certificates (independent of the kernel) | — |
