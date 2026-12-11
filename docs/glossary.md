@@ -6,7 +6,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 ## Repository and catalogue
 
-**Entry.** One registered unit in [`formalization.yaml`](../formalization.yaml): a module, a paper or model suite, a conjecture or a comparator challenge. Entries carry an `id`, a `domain`, a `kind`, a `status` and an axiom profile. The registry currently holds 74 entries: 66 `proved` and 8 `statement_audited`.
+**Entry.** One registered unit in [`formalization.yaml`](../formalization.yaml): a module, a paper or model suite, a conjecture or a comparator challenge. Entries carry an `id`, a `domain`, a `kind`, a `status` and an axiom profile. The registry currently holds **322** entries: **314** `proved` (**5,586** verified theorems) and **8** `statement_audited`.
 
 **Kind.** What an entry is: `core_library` (reusable `ChemPaperLib` module), `paper` (formalization of one publication or of one standard model), `conjecture` (conjecture-track statement), `comparator` (self-contained minimal-import target).
 
@@ -14,7 +14,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 **Registry.** [`formalization.yaml`](../formalization.yaml). The single source of truth for proved entries, their statuses and their declared theorems. Prose documents are views of it.
 
-**Foundation catalog.** [`catalog/domains/<Domain>.yaml`](../catalog/README.md), one file per domain. A list of classical chemistry results **proposed for formalization at the listed target paths**, with target path, prerequisites, three target statements, a primary reference and scope notes. It records intent, not evidence: an entry is not a claim that anything is proved, and no check validates it against the schema automatically. Called "the catalog" in the concrete sense of "the 448 remaining entries"; called "the registry" when `formalization.yaml` is meant, since both are colloquially catalogs.
+**Foundation catalog.** [`catalog/domains/<Domain>.yaml`](../catalog/README.md), one file per domain. A list of classical chemistry results **proposed for formalization at the listed target paths**, with target path, prerequisites, three target statements, a primary reference and scope notes. It records intent, not evidence: an entry is not a claim that anything is proved, and no check validates it against the schema automatically. Called "the catalog" in the concrete sense of "the **213** remaining entries" (245 of the original 458 Version 1 modules have graduated); called "the registry" when `formalization.yaml` is meant, since both are colloquially catalogs.
 
 **Foundation module.** One record in the foundation catalog, e.g. `CAT-THERMO-001`. Its difficulty is `Starter` (consequences of definitions and standard Mathlib), `Intermediate` (a nontrivial construction or multi-step argument) or `Hard` (research-level machinery). A module graduates when it is proved, registered, and deleted from its domain file in the same pull request.
 
@@ -22,7 +22,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 **Declaration.** A named Lean constant—`theorem`, `def`, `structure` and so on. A `verified_declarations` list names the theorems an entry claims, and the checker requires each to live inside the entry's own `path`, or inside its `proof_path` when statement and proof are separate files.
 
-**Entry ID.** The stable public label, e.g. `M2-GibbsPhaseRule`. Milestone prefixes: `CORE-` foundations, `M1-` Milestone 1, `M2-` Milestone 2, `M3-` Milestone 3.
+**Entry ID.** The stable public label, e.g. `M2-GibbsPhaseRule`. Milestone prefixes: `CORE-` foundations, `M1-` Milestone 1, `M2-` Milestone 2, `M3-` Milestone 3, `M4-` Milestone 4.
 
 ## Verification
 
@@ -32,7 +32,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 **`admit`.** Tactic form of `sorry`, rejected identically.
 
-**`standard_only`.** Axiom profile permitting exactly `propext`, `Classical.choice` and `Quot.sound`. All 66 proved entries currently use it; all eight `statement_audited` entries are declared as `pending_proof`.
+**`standard_only`.** Axiom profile permitting exactly `propext`, `Classical.choice` and `Quot.sound`. All **314** proved entries currently use it; all eight `statement_audited` entries are declared as `pending_proof`.
 
 **`#print axioms` / axiom audit.** Query of a theorem's transitive axiom dependencies. `scripts/verify_axioms.sh` performs this through `Lean.collectAxioms` and additionally checks that the named declaration is a real `theorem` and lives in the expected module.
 
