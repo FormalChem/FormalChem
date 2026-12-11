@@ -101,8 +101,9 @@ reduction, but is not yet kernel-checked, reaches $\Cpol\le1.1094715$ ($\Fx\le1.
 $88.77\%$ of the gap). Separately, a Lean-verified exact three-dimensional $N{=}2$
 Bloch-sphere identity reduces the two-electron exchange energy to a monopole plus a spin
 covariance, and a kernel-checked transfer theorem shows that for every radially symmetric
-two-electron density satisfying a one-electron Newton bound, $\negEx\le C\Idens$ with a strict
-spin deficit. Two finite counterexample searches find no state above $C_1$. All numbers are
+two-electron density satisfying a one-electron Newton bound, $\negEx\le C\Idens$ with an
+explicit spin deficit that is strict whenever the non-radial spin-channel energy
+$J_{\mathrm{nonrad}}>0$. Two finite counterexample searches find no state above $C_1$. All numbers are
 read from the Lean sources, build logs, and exact certificates in the accompanying archive.
 \end{abstract}
 
@@ -136,10 +137,13 @@ $\gamma(x,y)=\sum_i\varphi_i(x)\varphi_i^*(y)$, the Slater exchange energy
   \Idens[\rho]\;=\;\int_{\RR^3}\rho(x)^{4/3}\,\dd x ,
 \end{equation}
 and the ratio $R=\negEx/\Idens$. The task is the smallest universal $\Cpol$ with
-$R\le\Cpol$ for all admissible $\Phi$. Perdew and Sun~\cite{PerdewSun2022,Perdew2014}
-conjectured that the supremum is attained by the Lane--Emden $n{=}3$ polytrope,
-giving $\Cpol=C_1=1.0918171857861821\ldots$, equivalently the exchange enhancement
-factor $\Fx=1.1733336792\ldots<1.174$ (conventions in Section~\ref{sec:norm}).
+$R\le\Cpol$ for all admissible $\Phi$ (all finite orthonormal families in $L^2(\RR^3)$).
+Perdew and Sun~\cite{PerdewSun2022,Perdew2014} formulated their original tight-bound
+conjecture for spin-unpolarized electronic ground states, conjecturing attainment by the
+Lane--Emden $n{=}3$ polytrope with $\Cpol=C_1=1.0918171857861821\ldots$ (equivalently
+$\Fx=1.1733336792\ldots<1.174$; conventions in Section~\ref{sec:norm}); our Lean~4 upper
+bound is proved over the larger class of arbitrary finite orthonormal Slater orbital
+families, covering such ground states as a special case.
 
 \paragraph{The barrier.}
 Every proof of a Slater exchange bound published to date produces an
@@ -184,12 +188,13 @@ reaches $\Cpol\le1.1094715$, $\Fx\le1.1923061$ ($88.77\%$ of the gap).
 \item[(iii)] \textbf{Exact $N{=}2$ transfer theorem (Lean 4.34.1).} An
 unconditional Bloch-sphere identity plus a kernel-checked conditional transfer
 theorem give, for radially symmetric two-electron densities, $\negEx\le C\Idens$
-with an explicit strict spin deficit.
+with an explicit spin deficit that is strict whenever $J_{\mathrm{nonrad}}>0$.
 \end{enumerate}
-Two independent finite searches (Gaussian bases; axisymmetric spectral and
-multipole expansions) return no state with $R>C_1$, the closest being
-$C_1-7.2\times10^{-7}$. The three results and the full comparison are summarized
-in Figure~\ref{fig:bounds} and Table~\ref{tab:compare}.
+Two independent finite searches return no valid state with $R>C_1$: in the Gaussian-basis
+archive ($82$ valid states) the closest gap is $C_1-7.20\times10^{-7}$, while in the
+axisymmetric double Lane--Emden overlap scan ($58$ valid spacings) the closest refined
+converged record reaches $C_1-9.46\times10^{-17}$ at $\varepsilon=0.05$. The three results
+and the full comparison are summarized in Figure~\ref{fig:bounds} and Table~\ref{tab:compare}.
 
 \section{Normalization and the three conventions}
 \label{sec:norm}
@@ -680,7 +685,9 @@ it from below, and neither exceeds $C_1$ (Figure~\ref{fig:search}).
   plotting $C_1-R$ on a logarithmic axis. Four of the $86$ archived records are
   excluded by the campaign's own precision marker (double-precision pseudo-peaks
   whose numerator collapses under $50$-digit recomputation); no record is excluded
-  because of the value or sign of $C_1-R$, and every valid state lies below $C_1$.
+  because of the value or sign of $C_1-R$, and in this bundled dataset every valid
+  state lies below $C_1$ (\lean{make\_figures.py} computes counts and plots any
+  $C_1-R\le0$ records dynamically from its input).
   The closest is $C_1-R=7.2\times10^{-7}$, reached by the single-centre Lane--Emden
   radial fit (\lean{lane}: $N=1$, $M=10$ Gaussian primitives, radial geometry; the
   duplicate archive record \lean{radial\_10} reports the same value); next come the
@@ -688,10 +695,12 @@ it from below, and neither exceeds $C_1$ (Figure~\ref{fig:search}).
   $2.1\times10^{-6}$ ($M=6$), and the $d=24$ droplet replicas at
   $2.1\times10^{-6}$.
   (b) The double Lane--Emden overlap scan: $C_1-R$ versus the overlap parameter
-  $\varepsilon$ (log--log), showing $58$ valid spacings out of $59$ recorded (one
-  refinement run reports a non-converged optimiser and is excluded by that flag
-  alone), following the micro-overlap law
-  $C_1-R\sim5.9999\times10^{-9}\,\varepsilon^6$. Data from
+  $\varepsilon$ (log--log), plotting the $58$ valid spacings out of $59$ recorded
+  ($39$ refined-converged plus $19$ base-grid spacings without a refinement record;
+  the single non-converged refinement at $\varepsilon=6.5$ is excluded from both the
+  counts and the plotted curve by that flag alone), following the micro-overlap law
+  $C_1-R\sim5.9999\times10^{-9}\,\varepsilon^6$ down to $9.46\times10^{-17}$ at
+  $\varepsilon=0.05$. Data from
   \lean{paper/data/search\_gaussian\_states.json} and
   \lean{paper/data/search\_spectral\_droplets.json}, exported from
   \lean{search\_gaussian/results.json} and \lean{search\_spectral/droplets.log} of
@@ -711,8 +720,10 @@ configurations and bound only the supremum from below.
 \paragraph{Axisymmetric spectral and multipole expansions.}
 Eighteen real and complex spectral optimizations all fall below $C_1$, the
 smallest gap being $4.57\times10^{-5}$; the double Lane--Emden overlap scan
-contributes $59$ recorded overlap spacings of which $58$ carry a converged
-refinement, all below $C_1$, with the micro-overlap asymptotic
+contributes $59$ recorded overlap spacings of which $58$ are valid ($39$ refined-converged
+plus $19$ base-grid spacings without a refinement entry, with the single non-converged
+refinement at $\varepsilon=6.5$ excluded), all below $C_1$ down to
+$C_1-R=9.46\times10^{-17}$ at $\varepsilon=0.05$, with the micro-overlap asymptotic
 $\Delta R=-5.99993416\times10^{-9}\,\varepsilon^6+O(\varepsilon^7)$. Separately, an
 exact homogeneous Bochner dual brackets the uniform-density ratio in
 $[1.0242,\,1.0317]$, showing how far Bochner slack pushes below the additive
@@ -857,7 +868,9 @@ and the tail residual.
 \paragraph{Counterexample searches.}
 The Gaussian campaign archives $86$ states (\lean{search\_gaussian/}); the
 axisymmetric campaign records $18$ spectral optimizations and $59$ overlapping
-double-droplet spacings, $58$ of them with a converged refinement
+double-droplet spacings, $58$ of them valid ($39$ refined-converged plus $19$
+base-grid spacings without a refinement entry, with $1$ non-converged refinement
+at $\varepsilon=6.5$ excluded)
 (\lean{search\_spectral/}); the four analytic routes, including the homogeneous
 Bochner dual bracket $[1.0242,1.0317]$, are in \lean{bounds\_analysis/}. Each
 directory carries its own reproduction commands and summary. The records that

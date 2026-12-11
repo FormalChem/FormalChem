@@ -379,9 +379,9 @@ def figure_search(archive=None):
                framealpha=0.95, facecolor="white", edgecolor=GREY,
                borderpad=0.4).get_frame().set_linewidth(0.5)
 
-    s_pos = [(p["epsilon"], _gap_of(p)) for p in lens
+    s_pos = [(p["epsilon"], _gap_of(p)) for p in lens_valid
              if _gap_of(p) is not None and _gap_of(p) > 0]
-    s_nonpos = [(p["epsilon"], _gap_of(p)) for p in lens
+    s_nonpos = [(p["epsilon"], _gap_of(p)) for p in lens_valid
                 if _gap_of(p) is not None and _gap_of(p) <= 0]
     ax2.loglog([e for e, _ in s_pos], [g for _, g in s_pos], "o", ms=4.5,
                color=C_EXACT, label="measured $C_1-R$")
