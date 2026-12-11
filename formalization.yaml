@@ -1440,6 +1440,172 @@ entries:
           - MoharGeneral.mohar_d11_upper_gap
           - MoharGeneral.mohar_d11_triangle_free_lower_gap
 
+  - id: Conjecture-Muller-AtomicQ2-PowerThreshold
+    title: "Müller lower-bound conjecture fails at physical spin q=2 (Neon-like atom), two-sided CHF disproof, and the sharp power-functional exponent alpha_c = 1/2"
+    domain: QuantumChemistry
+    kind: conjecture
+    path: Conjectures/MullerQ2Atomic
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.MullerQ2Atomic.MullerQ2ShellMechanism
+        declarations:
+          - MullerQ2ShellMechanism.mp2Monopole_eq
+          - MullerQ2ShellMechanism.mullerMonopole_square
+          - MullerQ2ShellMechanism.mullerMonopole_lower
+          - MullerQ2ShellMechanism.mullerMonopoleOpt_eq
+          - MullerQ2ShellMechanism.mullerMonopole_minimum
+          - MullerQ2ShellMechanism.monopole_muller_minus_mp2
+          - MullerQ2ShellMechanism.monopole_gap_zero_at_K1
+          - MullerQ2ShellMechanism.monopole_gap_pos_of_two_le
+          - MullerQ2ShellMechanism.monopole_mp2_ratio
+          - MullerQ2ShellMechanism.resolvent_identity
+          - MullerQ2ShellMechanism.resolvent_residual_upper
+          - MullerQ2ShellMechanism.resolvent_muller_lower
+          - MullerQ2ShellMechanism.sylvester_equation
+          - MullerQ2ShellMechanism.sylvester_minimum
+          - MullerQ2ShellMechanism.sylvester_posSemidef
+          - MullerQ2ShellMechanism.centrifugal_comparison
+          - MullerQ2ShellMechanism.high_l_telescoping
+          - MullerQ2ShellMechanism.high_l_sum_bound
+          - MullerQ2ShellMechanism.hydrogenic_slater_condon_table
+          - MullerQ2ShellMechanism.mullerN2Core_eq
+          - MullerQ2ShellMechanism.neon_closed_shell_agrees
+          - MullerQ2ShellMechanism.neon_first_order_energy_exact
+          - MullerQ2ShellMechanism.neon_zeroth_order_energy_exact
+          - MullerQ2ShellMechanism.li_fci_levels_exact
+          - MullerQ2ShellMechanism.li_fci_hamiltonian_diagonal
+          - MullerQ2ShellMechanism.li_fci_energy_exact
+          - MullerQ2ShellMechanism.li_fci_ground_energy
+          - MullerQ2ShellMechanism.li_muller_strictly_below_fci
+      - module: Conjectures.MullerQ2Atomic.CHFContinuumDisproof
+        declarations:
+          - CHFContinuumDisproof.occupation_split
+          - CHFContinuumDisproof.occupation_polynomial
+          - CHFContinuumDisproof.occupation_le_sqrt
+          - CHFContinuumDisproof.finite_rank_functional_ordering
+          - CHFContinuumDisproof.single_site_self_interaction
+          - CHFContinuumDisproof.single_site_self_interaction_neg
+          - CHFContinuumDisproof.ims_gradient_identity
+          - CHFContinuumDisproof.ims_differentiated_partition
+          - CHFContinuumDisproof.ims_trigonometric_gradient
+          - CHFContinuumDisproof.ims_trigonometric_partition_derivatives
+          - CHFContinuumDisproof.ims_pointwise_quadratic_form
+          - CHFContinuumDisproof.hydrogen_ims_lower
+          - CHFContinuumDisproof.ims_integrated_quadratic_form
+          - CHFContinuumDisproof.hydrogen_radial_moment
+          - CHFContinuumDisproof.hydrogen_1s_direct_radial_integral
+          - CHFContinuumDisproof.hydrogen_transition_radial_integral
+          - CHFContinuumDisproof.sto_spin_trial_expansion
+          - CHFContinuumDisproof.sto_trial_formula
+          - CHFContinuumDisproof.sto_trial_strict_upper
+          - CHFContinuumDisproof.pi_lt_twenty_two_sevenths
+          - CHFContinuumDisproof.ims_rational_lower
+          - CHFContinuumDisproof.sto_ims_gap_20
+          - CHFContinuumDisproof.sto_ims_gap_24
+          - CHFContinuumDisproof.sto_ims_gap_32
+          - CHFContinuumDisproof.sto_ims_gap_48
+          - CHFContinuumDisproof.sto_ims_gap_64
+          - CHFContinuumDisproof.chf_h2plus_continuum_upper_bound_disproof
+          - CHFContinuumDisproof.chf_h2plus_continuum_at_twenty
+          - CHFContinuumDisproof.hydrogen_trial_expansion
+          - CHFContinuumDisproof.neutral_hydrogen_trial_strict_upper
+          - CHFContinuumDisproof.neutral_hydrogen_exact_ground
+          - CHFContinuumDisproof.chf_neutral_hydrogen_upper_bound_disproof
+          - CHFContinuumDisproof.hydrogen_cutoff_1s_radial_integral
+          - CHFContinuumDisproof.hydrogen_cutoff_2p_radial_integral
+          - CHFContinuumDisproof.exp_neg_nat_upper
+          - CHFContinuumDisproof.hydrogen_cutoff_tail_bounds
+          - CHFContinuumDisproof.hydrogen_cutoff_errors
+          - CHFContinuumDisproof.hydrogen_coupling_gt_one_sixty_fourth
+          - CHFContinuumDisproof.hydrogen_cutoff_exchange_lower
+          - CHFContinuumDisproof.cutoff_hydrogen_site_upper
+          - CHFContinuumDisproof.neutral_h2_intersite_kernel
+          - CHFContinuumDisproof.chf_neutral_h2_continuum_upper_bound_disproof
+          - CHFContinuumDisproof.neutral_h2_gap_positive
+      - module: Conjectures.MullerQ2Atomic.PowerFunctionalSharpThreshold
+        declarations:
+          - PowerFunctionalSharpThreshold.power_young_minimum
+          - PowerFunctionalSharpThreshold.power_young_scaled
+          - PowerFunctionalSharpThreshold.chf_rounding_strict
+          - PowerFunctionalSharpThreshold.chf_rounding_nonneg
+          - PowerFunctionalSharpThreshold.low_energy_excess
+          - PowerFunctionalSharpThreshold.tail_power_trace
+          - PowerFunctionalSharpThreshold.leading_two_trace_bound
+          - PowerFunctionalSharpThreshold.chf_correction_trace_weights
+          - PowerFunctionalSharpThreshold.power_natural_orbital_rounding
+          - PowerFunctionalSharpThreshold.chf_natural_orbital_rounding
+          - PowerFunctionalSharpThreshold.pair_coupling_radial_formula
+          - PowerFunctionalSharpThreshold.pair_drop_exact
+          - PowerFunctionalSharpThreshold.rayleigh_quotient_drop
+          - PowerFunctionalSharpThreshold.hf_square_completion
+          - PowerFunctionalSharpThreshold.radial_response_slope_upper
+          - PowerFunctionalSharpThreshold.hf_reference_lower_scaled
+          - PowerFunctionalSharpThreshold.centered_rayleigh_quotient
+          - PowerFunctionalSharpThreshold.two_determinant_reference_upper
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_le_hf
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_inf_mono
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.muller_le_power_and_hf
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.hf_reference_lower
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.exact_reference_upper
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.chf_eq_hf
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_lower_from_rounding
+          - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_one_eq_hf
+          - PowerFunctionalSharpThreshold.heLikeContinuumModel_nonempty
+          - PowerFunctionalSharpThreshold.chf_he_like_lower_bound_disproof
+          - PowerFunctionalSharpThreshold.power_functional_alpha_one
+          - PowerFunctionalSharpThreshold.chf_he_like_gap_positive
+          - PowerFunctionalSharpThreshold.power_functional_sharp_threshold_general
+          - PowerFunctionalSharpThreshold.power_functional_alpha_three_quarters
+          - PowerFunctionalSharpThreshold.power_functional_alpha_two_thirds
+          - PowerFunctionalSharpThreshold.power_functional_alpha_three_fifths
+          - PowerFunctionalSharpThreshold.power_gap_positive
+      - module: Conjectures.MullerQ2Atomic.MullerQ2NeonContinuum
+        declarations:
+          - MullerQ2NeonContinuum.loss_constants
+          - MullerQ2NeonContinuum.offset_constants
+          - MullerQ2NeonContinuum.spectral_gap
+          - MullerQ2NeonContinuum.shifted_kinetic_form
+          - MullerQ2NeonContinuum.localization_norms
+          - MullerQ2NeonContinuum.trace_sqrt_bound
+          - MullerQ2NeonContinuum.core_coulomb
+          - MullerQ2NeonContinuum.prelocalization
+          - MullerQ2NeonContinuum.prelocalization_quadratic
+          - MullerQ2NeonContinuum.localized_quadratic_loss
+          - MullerQ2NeonContinuum.localized_spectral_cut
+          - MullerQ2NeonContinuum.rounding
+          - MullerQ2NeonContinuum.rounding_angular_multiplicities
+          - MullerQ2NeonContinuum.rounding_norms
+          - MullerQ2NeonContinuum.exchange_monotonicity
+          - MullerQ2NeonContinuum.virtual_projection_identity
+          - MullerQ2NeonContinuum.virtual_projection
+          - MullerQ2NeonContinuum.virtual_remainder
+          - MullerQ2NeonContinuum.virtual_square_completion
+          - MullerQ2NeonContinuum.singles_projection_identity
+          - MullerQ2NeonContinuum.singles_projection
+          - MullerQ2NeonContinuum.singles_remainder
+          - MullerQ2NeonContinuum.singles_square_completion
+          - MullerQ2NeonContinuum.angular_tail_constant
+          - MullerQ2NeonContinuum.angular_tail_sum
+          - MullerQ2NeonContinuum.muller_sturmian_offsets
+          - MullerQ2NeonContinuum.muller_angular_tail
+          - MullerQ2NeonContinuum.muller_lower_scaled
+          - MullerQ2NeonContinuum.shifted_ten_electron_form
+          - MullerQ2NeonContinuum.exact_trial_interaction_bound
+          - MullerQ2NeonContinuum.ten_electron_pair_bound
+          - MullerQ2NeonContinuum.trial_receipt_constants
+          - MullerQ2NeonContinuum.exact_trial_certificate
+          - MullerQ2NeonContinuum.trial_rayleigh_identity
+          - MullerQ2NeonContinuum.normalized_offset_upper
+          - MullerQ2NeonContinuum.exact_trial_rayleigh_upper
+          - MullerQ2NeonContinuum.NeonContinuumModel.muller_lower
+          - MullerQ2NeonContinuum.NeonContinuumModel.exact_upper
+          - MullerQ2NeonContinuum.finite_charge_cutoff
+          - MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof
+          - MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof_nat
+          - MullerQ2NeonContinuum.muller_q2_neon_continuum_asymptotic
+          - MullerQ2NeonContinuum.neon_continuum_model_nonvacuous
+
   - id: CMP-CoulsonRushbrooke
     title: "Coulson-Rushbrooke alternant hydrocarbon pairing theorem"
     domain: Structure
