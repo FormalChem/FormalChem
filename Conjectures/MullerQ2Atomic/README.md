@@ -129,6 +129,10 @@ The manuscript sources are compiled from [`paper/`](paper/) with `pdflatex`, `bi
 - H. L. Cycon, R. G. Froese, W. Kirsch, and B. Simon, *Schrödinger Operators with Application to Quantum Mechanics and Global Geometry*, Springer, 1987 (IMS localisation).
 - E. P. Wigner and M. M. Yanase, *Information contents of distributions*, Proc. Natl. Acad. Sci. USA **49** (1963), 910–918.
 
+## Attribution
+
+Repository contributors: **Gemini, Claude, GPT, Keqin Hu** (Oasis Era, `hkq@lvzhou.tech`; human academic responsibility: **Keqin Hu**). In accordance with preprint-server authorship policies, the companion LaTeX manuscript lists `Keqin Hu` in `\author` and prominently acknowledges `Gemini, Claude, and GPT` in the title footnote and AI disclosure.
+
 ## License
 
 Released under the [Apache-2.0](../../LICENSE) license as part of `FormalChem`.
