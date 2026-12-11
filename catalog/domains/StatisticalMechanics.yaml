@@ -2,19 +2,6 @@ domain: StatisticalMechanics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-STAT-001
-    title: "Microcanonical ensemble, equal a priori probability and Boltzmann entropy"
-    target_path: "ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 1-2"
-    key_theorems:
-      - "In the microcanonical ensemble each accessible microstate on the energy shell carries equal probability."
-      - "The Boltzmann entropy k times the logarithm of the number of accessible states is additive over statistically independent subsystems."
-      - "The microcanonical temperature is the inverse of the energy derivative of the Boltzmann entropy, and it is positive for systems with an unbounded spectrum."
-    scope_notes: "Finite classical or quantum systems with a well-defined energy shell and discrete states; the thermodynamic limit is not required for the combinatorial identities. No coarse graining beyond the energy shell."
-
   - id: CAT-STAT-002
     title: "Einstein solid, harmonic partition function and Dulong-Petit limit"
     target_path: "ChemPaperLib/StatisticalMechanics/EinsteinSolid.lean"
@@ -42,33 +29,6 @@ entries:
       - "The heat capacity of a two-level system has a single maximum at a temperature of order the level gap, the Schottky anomaly."
       - "A population inversion of a bounded spectrum corresponds to a negative microcanonical temperature, and the entropy is a decreasing function of energy there."
     scope_notes: "Noninteracting two-level subsystems in thermal contact with a bath, or isolated with fixed total energy. Negative temperature statements apply only to systems with an upper energy bound."
-
-  - id: CAT-STAT-005
-    title: "Kinetic theory, Maxwell velocity distribution and collision frequency"
-    target_path: "ChemPaperLib/StatisticalMechanics/KineticTheory.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.Equipartition"
-    primary_reference: "Present, Kinetic Theory of Gases (1958), Ch. 2-3"
-    key_theorems:
-      - "The Maxwell velocity distribution is stationary under binary elastic collisions and maximizes entropy at fixed mean energy."
-      - "The mean speed is the square root of eight k T divided by pi m, and the most probable speed differs from it by a fixed factor."
-      - "The hard-sphere collision frequency per unit volume equals the product of number densities, cross section and mean relative speed."
-    scope_notes: "Dilute classical monatomic gas with binary elastic collisions and molecular chaos; the rigorous derivation of the Boltzmann equation from mechanics is not included. Dense gases and quantum degeneracy are excluded."
-
-  - id: CAT-STAT-006
-    title: "Random walk, Gaussian diffusion limit and the diffusion equation"
-    target_path: "ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Chandrasekhar, Stochastic Problems in Physics and Astronomy, Reviews of Modern Physics 15 (1943), 1-89"
-    key_theorems:
-      - "The mean square displacement of an n-step one-dimensional random walk with step length a is n a squared."
-      - "The rescaled walk converges in distribution to a centered Gaussian with variance proportional to time."
-      - "The continuum limit of the walk satisfies the diffusion equation with diffusivity a squared divided by twice the step time."
-    scope_notes: "Independent identically distributed steps with finite variance on a lattice; continuous-time or anomalous transport is excluded. Convergence statements are distributional."
 
   - id: CAT-STAT-007
     title: "Equivalence of microcanonical and canonical ensembles"
@@ -335,16 +295,3 @@ entries:
       - "The Carnahan-Starling compressibility factor equals one plus packing fraction plus packing fraction squared minus packing fraction cubed, all divided by the cube of one minus the packing fraction."
       - "The Carnahan-Starling equation reproduces the first three virial coefficients of the hard-sphere fluid exactly."
     scope_notes: "Classical hard-sphere fluid with pair potential infinite inside diameter sigma and zero outside; the Percus-Yevick solution is an approximation whose contact-value virial pressure differs from the exact one above third order."
-
-  - id: CAT-STAT-027
-    title: "Density of states and the Laplace transform relation to the partition function"
-    target_path: "ChemPaperLib/StatisticalMechanics/DensityOfStates.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 6"
-    key_theorems:
-      - "The density of states of a free particle in a three-dimensional box grows as the square root of energy."
-      - "In d dimensions the free-particle density of states grows as energy to the power d over two minus one."
-      - "The canonical partition function is the Laplace transform of the density of states, weighted by the Boltzmann factor."
-    scope_notes: "Single nonrelativistic particle with Dirichlet boundary conditions on a box, continuum approximation for large quantum numbers. Spin degeneracy is a multiplicative factor and is not counted in the baseline statement."

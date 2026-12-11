@@ -2,20 +2,6 @@ domain: Kinetics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-KIN-002
-    title: "First-order rate laws, half-life and exponential decay"
-    target_path: "ChemPaperLib/Kinetics/FirstOrderRateLaws.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.ArrheniusLaw"
-    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 20"
-    key_theorems:
-      - "The concentration of a first-order reactant decays exponentially with time from its initial value."
-      - "The half-life of a first-order reaction is independent of the initial concentration and equals the logarithm of two divided by the rate constant."
-      - "The rate constant is the negative slope of the logarithm of concentration against time."
-    scope_notes: "Isothermal batch reactor with a single irreversible first-order step and conserved volume; non-isothermal and back-mixed flow reactors are excluded."
-
   - id: CAT-KIN-003
     title: "Second-order rate laws and inverse-concentration linearity"
     target_path: "ChemPaperLib/Kinetics/SecondOrderRateLaws.lean"
@@ -114,20 +100,6 @@ entries:
       - "The Boltzmann average of the microcanonical rate weighted by the reactant density of states reproduces the transition state theory rate constant."
     scope_notes: "Microcanonical transition state theory with a tight transition state, harmonic oscillator densities of states and unit transmission; variational and loose transition states are excluded."
 
-  - id: CAT-KIN-011
-    title: "Radical polymerization kinetics and kinetic chain length"
-    target_path: "ChemPaperLib/Kinetics/RadicalPolymerization.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.ArrheniusLaw"
-    primary_reference: "Odian, Principles of Polymerization, 4th ed. (2004), Ch. 3"
-    key_theorems:
-      - "Applying the steady-state approximation to radical concentration gives a propagation rate proportional to monomer concentration times the square root of initiator concentration."
-      - "The steady-state radical concentration equals the square root of the ratio of initiation rate to termination rate constant."
-      - "The kinetic chain length equals the propagation rate divided by the initiation rate and is proportional to monomer concentration over the square root of initiator concentration."
-    scope_notes: "Free-radical addition polymerization with instantaneous initiation, bimolecular termination and no chain transfer; Trommsdorff autoacceleration and depolymerization at high temperature are excluded."
-
   - id: CAT-KIN-012
     title: "Chain branching, degenerate branching and explosion limits"
     target_path: "ChemPaperLib/Kinetics/ChainBranching.lean"
@@ -211,20 +183,6 @@ entries:
       - "At the critical parameter the Jacobian has purely imaginary eigenvalues and the crossing is transverse, satisfying the Hopf conditions."
       - "For parameters just above the critical value the system possesses a stable limit cycle whose amplitude grows as the square root of the excess parameter."
     scope_notes: "Two-variable trimolecular Brusselator model in a well-mixed isothermal reactor; the bifurcation theorems are applied under smoothness and genericity hypotheses. Spatial diffusion and noise-induced oscillations are excluded."
-
-  - id: CAT-KIN-018
-    title: "Diffusion-controlled reaction rates and the Smoluchowski encounter rate"
-    target_path: "ChemPaperLib/Kinetics/DiffusionControlled.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.CollisionTheory"
-    primary_reference: "Smoluchowski, Versuch einer mathematischen Theorie der Koagulationskinetik kolloider Loesungen, Zeitschrift fuer physikalische Chemie 92 (1917), 129-168"
-    key_theorems:
-      - "The steady-state diffusive flux onto an absorbing sphere of reaction radius gives a rate constant of four pi times the relative diffusion coefficient times the reaction radius."
-      - "The relative diffusion coefficient is the sum of the two species diffusion coefficients, and for hydrodynamically equivalent spheres it is fixed by the Stokes-Einstein relation."
-      - "The observed rate constant equals the diffusion-limited value reduced by the probability that an encounter is reactive, interpolating between the reaction-controlled and diffusion-controlled limits."
-    scope_notes: "Isotropic three-dimensional diffusion with an absorbing or partially absorbing boundary and negligible hydrodynamic interaction beyond the Stokes drag; Coulombic steering and rotational anisotropy are excluded."
 
   - id: CAT-KIN-019
     title: "Kramers escape rate and the friction turnover"
@@ -310,20 +268,6 @@ entries:
       - "Under the Teller-Redlich product rule, translational and rotational mass/inertia factors cancel into ratios of vibrational frequencies, leaving a purely vibrational and reaction-coordinate expression."
       - "In the high-temperature classical limit the vibrational zero-point and excitation factors tend to one, so k_1/k_2 approaches the temperature-independent imaginary-frequency ratio nu_1^dagger / nu_2^dagger."
     scope_notes: "Semiclassical transition-state theory with Born-Oppenheimer isotope-invariant potential energy surfaces and harmonic vibrations (citing Bigeleisen 1949 for kinetic rate ratios, distinct from Bigeleisen-Mayer 1947 equilibrium exchange). Tunneling and anharmonic corrections are excluded."
-
-  - id: CAT-KIN-025
-    title: "General acid-base catalysis and the Bronsted relation"
-    target_path: "ChemPaperLib/Kinetics/AcidBaseCatalysis.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.ArrheniusLaw"
-    primary_reference: "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 6"
-    key_theorems:
-      - "When catalysis is general, the observed rate constant is the sum of a pH-dependent background term and a buffer-weighted term for each catalytic acid or base."
-      - "The Bronsted relation states that the logarithm of the catalytic rate constant is affine in the logarithm of the acid dissociation constant with slope between zero and one."
-      - "In the limit of a very strong catalyzing acid the slope vanishes and the mechanism reduces to specific catalysis by the solvated proton."
-    scope_notes: "Homogeneous proton-transfer catalysis in dilute aqueous solution with fast pre-equilibria; medium effects, salt effects and diffusion-limited proton transfer are excluded."
 
   - id: CAT-KIN-026
     title: "Activation volume and the pressure dependence of rate constants"

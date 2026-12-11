@@ -2,32 +2,6 @@ domain: SurfaceAndCatalysis
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-SURF-002
-    title: "Adsorption-desorption relaxation kinetics"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/AdsorptionRelaxation.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.Flow"
-    primary_reference: "Chorkendorff, I. and Niemantsverdriet, J. W., Concepts of Modern Catalysis and Kinetics (2003), Wiley-VCH, Ch. 2."
-    key_theorems:
-      - "The coverage ODE d theta / dt = k_a p (1 - theta) - k_d theta has the unique equilibrium theta_eq = K p / (1 + K p)."
-      - "The solution from an initial coverage theta_0 is theta(t) = theta_eq + (theta_0 - theta_eq) exp(-(k_a p + k_d) t)."
-      - "The relaxation rate k_a p + k_d is strictly increasing in p and bounded below by k_d, and the coverage converges monotonically to the equilibrium value from either side."
-    scope_notes: "Well-mixed surface in contact with a reservoir at constant pressure, first-order adsorption and desorption with coverage-independent rate constants. Excludes diffusion limitation, precursor states and coverage-dependent sticking; states only the linear relaxation result."
-  - id: CAT-SURF-003
-    title: "van 't Hoff temperature dependence of adsorption equilibrium"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/AdsorptionVanHoff.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.LegendreStability"
-    primary_reference: "Chorkendorff, I. and Niemantsverdriet, J. W., Concepts of Modern Catalysis and Kinetics (2003), Wiley-VCH, Ch. 2."
-    key_theorems:
-      - "The van 't Hoff relation d ln K / dT = Delta H_ads / (R T^2) integrates to K(T) = exp(-Delta H_ads/(R T) + Delta S_ads/R) for temperature-independent adsorption enthalpy and entropy."
-      - "For exothermic adsorption with Delta H_ads < 0 the equilibrium constant and the coverage at fixed pressure are strictly decreasing in temperature."
-      - "The isosteric heat of adsorption q_st = R T^2 (d ln p / dT) at fixed coverage equals -Delta H_ads for the Langmuir model and is independent of coverage."
-    scope_notes: "Temperature dependence only, with constant adsorption enthalpy and entropy over the range considered. Excludes adsorbate phase transitions, surface melting, and coverage-dependent heats; does not model dissociation."
   - id: CAT-SURF-004
     title: "Dissociative Langmuir adsorption of diatomic molecules"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/DissociativeAdsorption.lean"
@@ -41,6 +15,7 @@ entries:
       - "The dissociative isotherm is strictly increasing with limits 0 and 1, and it lies strictly below the molecular isotherm at equal K p."
       - "The apparent reaction order in p is one half in the low-coverage limit and zero in the saturation limit."
     scope_notes: "Stoichiometric dissociation onto two identical, non-interacting sites with random site pairing and no reconstruction. Excludes adsorbate ordering, paired-site reconstructions and cooperative dissociation; the two-site requirement is modelled as the quadratic site balance only."
+
   - id: CAT-SURF-006
     title: "Temkin isotherm for energetically heterogeneous surfaces"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/TemkinIsotherm.lean"
@@ -54,32 +29,7 @@ entries:
       - "On its validity interval the Temkin isotherm is strictly increasing and concave as a function of ln p."
       - "The admissible pressure range is p in (1/K_0, exp(alpha)/K_0), obtained from requiring the coverage to lie in the open unit interval."
     scope_notes: "Phenomenological linear-in-coverage enthalpy model for a heterogeneous surface treated as a continuum of site strengths. Excludes a microscopic distribution of site energies and any claim about the true site population; only the integrated isotherm and its shape are asserted."
-  - id: CAT-SURF-007
-    title: "Langmuir-Hinshelwood bimolecular surface kinetics"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/LangmuirHinshelwood.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir"
-    primary_reference: "Chorkendorff, I. and Niemantsverdriet, J. W., Concepts of Modern Catalysis and Kinetics (2003), Wiley-VCH, Ch. 4."
-    key_theorems:
-      - "For A + B reacting between adsorbed species with quasi-equilibrated adsorption, the rate is r = k K_A K_B p_A p_B / (1 + K_A p_A + K_B p_B)^2."
-      - "The rate is non-monotone in p_A and attains its unique maximum where K_A p_A = 1 + K_B p_B."
-      - "The apparent order in A tends to one at low p_A, to zero at the maximum, and to minus one when A saturates the surface."
-    scope_notes: "Bimolecular surface reaction with a single rate-determining step, quasi-equilibrated adsorption and a site balance over the two adsorbates. Excludes coverage-dependent rate constants, adsorbate ordering, and product inhibition beyond the explicit site competition."
-  - id: CAT-SURF-008
-    title: "Eley-Rideal kinetics between adsorbed and gas-phase species"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/EleyRideal.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm"
-    primary_reference: "Bond, G. C., Catalysis by Metals (1962), Academic Press, Ch. 3."
-    key_theorems:
-      - "For reaction of an adsorbed species A with a gas-phase molecule B, the rate is r = k K_A p_A p_B / (1 + K_A p_A)."
-      - "The rate is strictly increasing in p_B and saturating in p_A, and the apparent order in A tends to one at low pressure and to zero at high pressure."
-      - "At fixed p_A the rate is linear in p_B, so no B-derived site competition appears in the rate law."
-    scope_notes: "One adsorbed reactant, one gas-phase reactant with direct impact and immediate reaction, quasi-equilibrated A adsorption. Excludes precursor-mediated sticking, B adsorption, and surface diffusion of A to the impact site."
+
   - id: CAT-SURF-009
     title: "Mars-van Krevelen lattice-oxygen redox kinetics"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/MarsVanKrevelen.lean"
@@ -93,19 +43,7 @@ entries:
       - "The steady reaction rate r = k_ox k_red p_O2 p_R / (k_ox p_O2 + k_red p_R) has apparent order k_ox p_O2 / (k_ox p_O2 + k_red p_R) in p_R (tending to one in the high-O2 reduction-limited regime and to zero at low O2) and symmetrically k_red p_R / (k_ox p_O2 + k_red p_R) in p_O2."
       - "The rate is bounded by both k_red p_R and k_ox p_O2 and equals their harmonic combination, hence increases strictly in each partial pressure."
     scope_notes: "Two-state site model with a single lattice-oxygen reservoir and irreversible reduction. Excludes bulk oxygen diffusion, lattice oxygen depletion with depth, and phase changes of the oxide; the model assumes a spatially uniform surface."
-  - id: CAT-SURF-010
-    title: "Apparent catalytic activation energy and temperature sensitivity ratios"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.ArrheniusLaw"
-    primary_reference: "Laidler, K. J., Chemical Kinetics, 3rd ed. (1987), Harper and Row, Ch. 3."
-    key_theorems:
-      - "Building on ChemPaperLib.Kinetics.ArrheniusLaw, for k(T) = A exp(-E_a/(R T)) with E_a > 0, ln k is strictly decreasing and affine in 1/T with slope -E_a / R."
-      - "Two rate measurements at T_1 < T_2 uniquely recover E_a = R ln(k_2/k_1) / (1/T_1 - 1/T_2), which is strictly positive whenever k_1 < k_2."
-      - "The temperature-sensitivity ratio k(T + 10)/k(T) is strictly decreasing in T at fixed E_a > 0, and for a unimolecular Langmuir-adsorbed step r = k * theta with theta = K p / (1 + K p) at constant pressure the apparent activation energy equals E_app = E_a + (1 - theta) * Delta-H_ads (approaching E_a + Delta-H_ads in the low-coverage limit theta -> 0 and E_a at saturation theta -> 1)."
-    scope_notes: "Empirical Arrhenius parameterization and apparent catalytic activation energy with temperature-independent prefactor and enthalpies. Excludes tunneling and diffusional masking."
+
   - id: CAT-SURF-011
     title: "Bell-Evans-Polanyi linear free-energy relation"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/BellEvansPolanyi.lean"
@@ -119,46 +57,7 @@ entries:
       - "The ratio k_fwd / k_rev equals the equilibrium constant implied by Delta H and Delta S, so the BEP family is thermodynamically consistent for every alpha."
       - "The Bronsted exponent d ln k / d ln K equals alpha/(1 - alpha) times the ratio of the reverse to the forward barrier factors."
     scope_notes: "Two-parameter linear free-energy family for a single reaction coordinate with a fixed pre-exponential factor. Excludes curved free-energy relations, solvent reorganization and the inverted regime; no claim is made about the microscopic origin of alpha."
-  - id: CAT-SURF-012
-    title: "Steady-state catalytic cycles and detailed balance"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/CatalyticCycle.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.Network"
-      - "ChemPaperLib.Kinetics.MassAction"
-    primary_reference: "Chorkendorff, I. and Niemantsverdriet, J. W., Concepts of Modern Catalysis and Kinetics (2003), Wiley-VCH, Ch. 5."
-    key_theorems:
-      - "At a steady state of a closed catalytic cycle with conserved catalyst loading, every elementary step carries the same net flux r, and the coverages sum to the loading."
-      - "For a two-step cycle with forward and reverse rate constants, r = (k_1 k_2 - k_-1 k_-2)/(k_1 + k_2 + k_-1 + k_-2) times the catalyst loading, and this is the unique steady-state turnover rate."
-      - "The turnover rate vanishes exactly when k_1 k_2 = k_-1 k_-2, the detailed-balance condition, and it is strictly positive on either side."
-    scope_notes: "Closed cycle with mass-action elementary steps and constant total catalyst loading. Excludes deactivation, catalyst leaching, and thermodynamic non-ideality; the conservation and flux-equality statements are finite algebraic consequences of the steady-state equations."
-  - id: CAT-SURF-013
-    title: "Site blocking by poisons and promoters"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/SiteBlocking.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir"
-    primary_reference: "Bartholomew, C. H., Mechanisms of catalyst deactivation, Appl. Catal. A 212 (2001) 17-60."
-    key_theorems:
-      - "An irreversibly bound poison occupying a fraction theta_P of sites reduces the accessible site count to (1 - theta_P) times the clean-surface count."
-      - "For an n-site rate law the poisoned rate is r(theta_P) = r_0 (1 - theta_P)^n, which is strictly decreasing in theta_P and positive except at full poisoning."
-      - "For a poison in adsorption equilibrium, the poison coverage theta_P = K_P p_P / (1 + K_P p_P + K_A p_A) is strictly increasing in p_P and strictly decreasing in p_A, so the residual activity (1 - theta_P)^n is strictly decreasing in p_P and strictly increasing in p_A."
-    scope_notes: "Geometric site-blocking model with a single poison species; poison sites are assumed catalytically inert. Excludes electronic promotion effects, poison-induced reconstruction, and diffusion of poison into the catalyst bulk."
-  - id: CAT-SURF-014
-    title: "First-order catalyst deactivation and time on stream"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/Deactivation.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.Flow"
-    primary_reference: "Levenspiel, O., Chemical Reaction Engineering, 3rd ed. (1999), Wiley, Ch. 21."
-    key_theorems:
-      - "First-order deactivation d a / dt = -k_d a with unit initial activity gives a(t) = exp(-k_d t) and half-life t_half = ln 2 / k_d."
-      - "For a first-order reaction in a well-mixed reactor the exit conversion is strictly decreasing in time on stream whenever k_d > 0."
-      - "The cumulative product yield over a fixed operating time is strictly decreasing in k_d at fixed initial activity."
-    scope_notes: "Activity treated as a scalar multiplier of the intrinsic rate with exponential decay. Excludes coke layup kinetics, sintering, and regeneration cycles; the yield monotonicity is stated for the first-order reaction case only."
+
   - id: CAT-SURF-015
     title: "Metal dispersion and crystallite size"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/MetalDispersion.lean"
@@ -172,6 +71,7 @@ entries:
       - "The dispersion is strictly decreasing in d, tends to 1 as d approaches the single-atom limit and tends to 0 as d grows without bound."
       - "The number of exposed metal atoms per unit mass equals the dispersion times the metal loading divided by the molar mass and Avogadro's number."
     scope_notes: "Geometric model of spherical particles with uniform atomic density and a single mean surface area per atom. Excludes faceting, support interactions, particle size distributions and reconstruction; dispersion is a purely geometric ratio."
+
   - id: CAT-SURF-016
     title: "Surface diffusion as a random walk"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/SurfaceDiffusion.lean"
@@ -185,6 +85,7 @@ entries:
       - "The tracer diffusion coefficient is D = lambda^2 Gamma / 2 in one dimension and D = lambda^2 Gamma / 6 in three dimensions."
       - "With an Arrhenius jump rate the diffusivity D = D_0 exp(-E_d/(R T)) is strictly increasing in temperature for E_d > 0."
     scope_notes: "Unbiased, uncorrelated hops with a single jump length and constant hop rate. Excludes correlated jumps, directional bias from gradients, and adsorbate-adsorbate blocking; only mean square displacement and the diffusion coefficient are asserted."
+
   - id: CAT-SURF-017
     title: "BET multilayer adsorption and monolayer capacity"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/BETIsotherm.lean"
@@ -198,6 +99,7 @@ entries:
       - "The BET transform x / ((1 - x) theta) equals 1/C + ((C - 1)/C) x, so the monolayer capacity and C are identified by the intercept and slope."
       - "The coverage is strictly increasing and convex in x and diverges as x tends to 1 from below, while the monolayer coverage is attained at the BET point where the transform reaches unity."
     scope_notes: "Layer-by-layer adsorption with identical multilayer binding constants and no lateral interactions; the first layer is distinguished only through C. Excludes capillary condensation, finite layer cutoff and adsorbent surface heterogeneity."
+
   - id: CAT-SURF-018
     title: "Fowler-Guggenheim mean-field lattice-gas isotherm"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/FowlerGuggenheim.lean"
@@ -212,6 +114,7 @@ entries:
       - "For attractive interactions w < 0 the isotherm is non-monotone in theta below T_c = -z w/(2 R), producing a loop and a two-dimensional critical point at half coverage."
       - "For repulsive interactions w > 0 the isotherm is strictly increasing at every temperature and no phase transition occurs in the model."
     scope_notes: "Bragg-Williams mean-field approximation with random site occupation and pairwise nearest-neighbour interactions. Excludes exact lattice statistics, finite-size effects, and long-range ordering; phase coexistence is read from the loop of the mean-field isotherm only."
+
   - id: CAT-SURF-019
     title: "Eyring transition-state theory rate expression"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/EyringTST.lean"
@@ -226,6 +129,7 @@ entries:
       - "For a harmonic reaction coordinate the rate equals (k_B T/h) exp(-Delta G_ddagger/(R T)), with Delta G_ddagger the activation free energy of the transition state."
       - "The Arrhenius activation energy equals E_0 + k_B T for a unimolecular step, so the apparent barrier exceeds the Born-Oppenheimer barrier by one thermal quantum."
     scope_notes: "Transition-state theory with a separable reaction coordinate, unit transmission coefficient and equilibrium reactant population. Excludes recrossing, tunneling, and non-adiabatic curve crossing; the tunnelling correction is not modelled."
+
   - id: CAT-SURF-020
     title: "Sabatier optimum for a two-step catalytic cycle"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/SabatierOptimum.lean"
@@ -240,6 +144,7 @@ entries:
       - "The optimal binding free energy equals half the total reaction free energy plus a constant fixed by the BEP intercepts, and shifts linearly with temperature through the intermediate entropy."
       - "At the optimum the turnover rate is bounded above by the geometric mean of the two intrinsic step rates and it exceeds either single-step rate."
     scope_notes: "Two-step cycle with linear free-energy relations and a single binding-energy descriptor. Excludes coverage effects, multi-descriptor scaling between adsorbates, and potential-dependent electrocatalytic kinetics; the optimum is an optimum within the model, not a claim about any real catalyst."
+
   - id: CAT-SURF-021
     title: "Thermal desorption peak analysis"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean"

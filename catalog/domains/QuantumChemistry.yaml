@@ -2,34 +2,6 @@ domain: QuantumChemistry
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-QC-002
-    title: "Angular momentum algebra and ladder operators"
-    target_path: "ChemPaperLib/QuantumChemistry/AngularMomentum.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.QuantumChemistry.SpinHalf"
-    primary_reference: "Sakurai, J.J., Modern Quantum Mechanics (2nd ed., 2011), Ch. 3."
-    key_theorems:
-      - "The raising and lowering operators satisfy the commutation relations with the squared angular momentum and with the projection operator"
-      - "Eigenvalues of the squared angular momentum are of the form j times j plus one with j a nonnegative half-integer, and projections range from minus j to j in unit steps"
-      - "The ladder operators annihilate the extremal states, which closes the finite-dimensional representation"
-    scope_notes: "Abstract angular momentum algebra with a finite-dimensional irreducible representation. Non-claims: no infinite-dimensional or deformed algebras and no orbital-specific realization."
-
-  - id: CAT-QC-003
-    title: "Slater determinants and antisymmetry of many-electron states"
-    target_path: "ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.QuantumChemistry.SpinHalf"
-    primary_reference: "Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 2."
-    key_theorems:
-      - "The Slater determinant of a list of orthonormal spin orbitals is normalized and changes sign under transposition of two electrons"
-      - "The determinant vanishes exactly when two spin orbitals coincide, which is the Pauli exclusion principle"
-      - "Fermionic Fock space decomposes into symmetric and antisymmetric sectors, and the antisymmetric sector is spanned by Slater determinants"
-    scope_notes: "Finite electron numbers with orthonormal spin orbital sets in a finite-dimensional one-particle space. Non-claims: no second-quantized field theory and no infinite-volume limit."
-
   - id: CAT-QC-005
     title: "Lowdin symmetric orthogonalization of nonorthogonal orbitals"
     target_path: "ChemPaperLib/QuantumChemistry/LowdinOrthogonalization.lean"

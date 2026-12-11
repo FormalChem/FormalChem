@@ -262,19 +262,6 @@ entries:
       - "The counterpoise correction is exact for the basis-incompleteness part of the error but introduces a correction error when the additional functions also improve the fragment's own description"
     scope_notes: "Variational single-determinant or correlated methods in a finite basis; the decomposition into superposition and correction errors is not unique and depends on the chosen reference."
 
-  - id: CAT-COMPCHEM-021
-    title: "Population analysis and charge partitioning"
-    target_path: "ChemPaperLib/ComputationalChemistry/PopulationAnalysis.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Szabo and Ostlund, Modern Quantum Chemistry (1989), Ch. 3"
-    key_theorems:
-      - "Mulliken population analysis partitions the electron count by summing the diagonal elements of the density-overlap product over the basis functions of each atom"
-      - "The partition is exact for any density matrix and any basis, since the trace of the density-overlap product equals the electron number"
-      - "The atomic charges are invariant under orthogonal transformations of the basis within each atom but not under transformations mixing different atoms"
-    scope_notes: "Single-determinant density in a non-orthogonal atomic basis; the charge values are basis dependent and carry no claim of physical uniqueness."
-
   - id: CAT-COMPCHEM-022
     title: "Matrix product states and the density matrix renormalisation group"
     target_path: "ChemPaperLib/ComputationalChemistry/TensorNetworkDMRG.lean"
@@ -287,19 +274,6 @@ entries:
       - "The entanglement entropy of a bipartition bounds the error of the best fixed-matrix-product-state approximation, so area-law states are representable at fixed bond dimension"
       - "Each two-site sweep step is a variational optimisation over one tensor with the others fixed, and the energy is non-increasing along the sweep"
     scope_notes: "One-dimensional orbital orderings of a finite spin or fermionic chain; the error bound is qualitative and the truncation error is controlled by the discarded weight."
-
-  - id: CAT-COMPCHEM-023
-    title: "Molecular-mechanics force fields and bonded topology"
-    target_path: "ChemPaperLib/ComputationalChemistry/MolecularMechanicsForceField.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Leach, Molecular Modelling: Principles and Applications (2nd ed., 2001), Ch. 2"
-    key_theorems:
-      - "A force-field energy is the sum of bond-stretching, angle-bending, torsional, van der Waals and electrostatic terms, each a smooth function of the internal coordinates"
-      - "The bonded terms define a molecular graph whose cycle rank equals the number of independent ring degrees of freedom, so acyclic molecules have internal-coordinate sets of size 3N-6 minus the torsional redundancies"
-      - "Minimisation of a force-field energy converges to a stationary point at which the net force vanishes and the Hessian is positive semidefinite"
-    scope_notes: "Classical additive force field with fixed atom types and no polarisation; the stationary-point statement concerns local minima reached from a given starting structure."
 
   - id: CAT-COMPCHEM-024
     title: "Nudged elastic band and climbing-image transition-state search"
