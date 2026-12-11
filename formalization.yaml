@@ -2804,3 +2804,127 @@ entries:
           - ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmarkObservables_grounded
           - ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmark_five_observable_separation
           - ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmark_minimal_separating_observable
+  - id: Conjecture-PhaseEq-NRTL-Wilson
+    title: "Strict convexity criterion for the general n-component NRTL Gibbs energy, with Wilson, Tsuboka-Katayama, and regular-solution companions"
+    domain: Thermodynamics
+    kind: conjecture
+    path: Conjectures/PhaseEqThermo
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.PhaseEqThermo.Defs
+        declarations:
+          - PhaseEqThermo.convex_posOrthant
+          - PhaseEqThermo.convex_openSimplex
+          - PhaseEqThermo.tpdFromGrad_eq_tpdFromChemPot
+          - PhaseEqThermo.StrictConvexOn_no_phase_split
+      - module: Conjectures.PhaseEqThermo.Wilson
+        declarations:
+          - PhaseEqThermo.wilsonDenom_pos
+          - PhaseEqThermo.wilsonGmix_eq_ideal_add_excess
+          - PhaseEqThermo.perspective_log_convex
+          - PhaseEqThermo.perspective_log_eq_iff
+          - PhaseEqThermo.coordFunctional_apply
+          - PhaseEqThermo.wilsonGmix_convexOn_posOrthant_of_nonneg
+          - PhaseEqThermo.wilsonGmix_convexOn_openSimplex_of_nonneg
+          - PhaseEqThermo.wilsonGmix_convexOn_posOrthant
+          - PhaseEqThermo.wilsonGmix_convexOn_openSimplex
+          - PhaseEqThermo.wilsonGmix_eq_iff_ratios
+          - PhaseEqThermo.wilsonGmix_eq_iff_ray
+          - PhaseEqThermo.wilsonGmix_strictConvexOn_openSimplex
+          - PhaseEqThermo.wilsonGmix_strictConvexOn_standard
+          - PhaseEqThermo.wilsonGmix_identity
+          - PhaseEqThermo.wilson_no_phase_split
+          - PhaseEqThermo.wilson_euler
+          - PhaseEqThermo.wilson_hasFDerivAt
+          - PhaseEqThermo.wilson_tpd_closed
+          - PhaseEqThermo.wilson_tpd_nonneg
+          - PhaseEqThermo.wilson_tpd_zero_iff
+          - PhaseEqThermo.wilson_no_negative_tpd
+          - PhaseEqThermo.wilson_chemPot_injective
+          - PhaseEqThermo.wilson_no_common_tangent
+      - module: Conjectures.PhaseEqThermo.TsubokaKatayama
+        declarations:
+          - PhaseEqThermo.tkWilsonGmix_simplex
+          - PhaseEqThermo.tkWilsonGmix_eq_ideal_add_excess
+          - PhaseEqThermo.tkWilsonGmix_homogeneous
+          - PhaseEqThermo.tkWilsonGmix_equal_volumes
+          - PhaseEqThermo.tkWilsonGmix_strictConvexOn_equal_volumes
+          - PhaseEqThermo.tkWilson_no_phase_split_equal_volumes
+          - PhaseEqThermo.tkWilsonChemPot_equal_volumes
+          - PhaseEqThermo.tkWilson_no_common_tangent_equal_volumes
+          - PhaseEqThermo.tkWilson_euler
+          - PhaseEqThermo.tkWilson_hasFDerivAt
+          - PhaseEqThermo.tkWilson_binary_midpoint_violation
+          - PhaseEqThermo.tkWilson_binary_not_convex
+          - PhaseEqThermo.tkWilson_binary_negative_tpd
+          - PhaseEqThermo.tkWilson_binary_common_tangent
+      - module: Conjectures.PhaseEqThermo.RegularSolution
+        declarations:
+          - PhaseEqThermo.regSolGmix_simplex
+          - PhaseEqThermo.regSolGmix_homogeneous
+          - PhaseEqThermo.regSol_euler
+          - PhaseEqThermo.regSol_hasFDerivAt
+          - PhaseEqThermo.regHessDet_spinodal
+          - PhaseEqThermo.regSol_directional_second
+          - PhaseEqThermo.regSecondDeriv_reduced
+          - PhaseEqThermo.regHess_posDef_iff
+          - PhaseEqThermo.regGlobal_posDef_iff
+          - PhaseEqThermo.regQuadFace_discriminant_iff
+          - PhaseEqThermo.regGlobal_posDef_discriminant_iff
+          - PhaseEqThermo.regConvex_curvature_nonneg
+          - PhaseEqThermo.regStrictConvex_of_faces_nonneg
+          - PhaseEqThermo.regNoPhaseSplit_of_faces_nonneg
+          - PhaseEqThermo.regNoCommonTangent_of_faces_nonneg
+          - PhaseEqThermo.regIsland_spinodal
+          - PhaseEqThermo.regIsland_not_convex
+          - PhaseEqThermo.regSym_strictConvex
+          - PhaseEqThermo.regCenter_spinodal
+          - PhaseEqThermo.regCenter_curvature
+          - PhaseEqThermo.regCenter_posDef_iff
+          - PhaseEqThermo.regFourPhase_contacts
+          - PhaseEqThermo.regFourPhase_global
+          - PhaseEqThermo.regFourPhase_minimum_value
+          - PhaseEqThermo.regFourPhase_support
+          - PhaseEqThermo.regFourPhase_LLLE
+          - PhaseEqThermo.regIso_restriction
+          - PhaseEqThermo.regIso_tcp_iff
+          - PhaseEqThermo.regIso_tcp_axis_curvature
+          - PhaseEqThermo.regIso_tcp_symmetric_iff
+          - PhaseEqThermo.regEntropy_lower
+          - PhaseEqThermo.regCentralRegion_positive
+          - PhaseEqThermo.regThreePhase_of_large_pairs
+          - PhaseEqThermo.regTilted_support_below_center
+          - PhaseEqThermo.regIsland_binary_edges
+          - PhaseEqThermo.regStrip_no_LLLE
+          - PhaseEqThermo.regStrip_no_LLLE_cyclic
+          - PhaseEqThermo.regIso_relaxed_path_derivatives
+          - PhaseEqThermo.regIso_effective_quartic
+          - PhaseEqThermo.regTilted_parameter_interval
+      - module: Conjectures.PhaseEqThermo.NRTL
+        declarations:
+          - PhaseEqThermo.nrtlGmix_simplex
+          - PhaseEqThermo.nrtlGmix_homogeneous
+          - PhaseEqThermo.nrtl_euler
+          - PhaseEqThermo.nrtl_hasFDerivAt
+          - PhaseEqThermo.nrtl_ideal_curvature_lower
+          - PhaseEqThermo.nrtl_line_hasDerivAt
+          - PhaseEqThermo.nrtl_ideal_curvature_sharp
+          - PhaseEqThermo.nrtl_line_hasDerivAt_deriv
+          - PhaseEqThermo.nrtl_second_deriv
+          - PhaseEqThermo.nrtl_excess_curvature_bound
+          - PhaseEqThermo.nrtl_curvature_pos_of_bound
+          - PhaseEqThermo.nrtlGmix_strictConvexOn_of_bound
+          - PhaseEqThermo.nrtl_no_phase_split_of_bound
+          - PhaseEqThermo.nrtl_no_common_tangent_of_bound
+          - PhaseEqThermo.nrtl_symmetric_matrix
+          - PhaseEqThermo.nrtl_symmetric_curvature_parameters
+          - PhaseEqThermo.nrtl_ternary_three_quarters_bound
+          - PhaseEqThermo.nrtl_ternary_three_quarters_strictConvex
+          - PhaseEqThermo.nrtl_ternary_three_quarters_no_phase_split
+          - PhaseEqThermo.nrtl_ternary_three_quarters_no_common_tangent
+          - PhaseEqThermo.nrtl_LLLE_matrix
+          - PhaseEqThermo.nrtl_LLLE_simplex_formula
+          - PhaseEqThermo.nrtl_symmetric_strict_LLLE
+          - PhaseEqThermo.nrtl_LLLE_negative_tpd
+          - PhaseEqThermo.nrtl_LLLE_not_convex
