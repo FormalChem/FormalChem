@@ -20,12 +20,12 @@ For beryllium ($Z = 4$) the formalization proves that binding stops strictly bef
 
 The proof is a single $N$-uniform instance of Lieb's removal strategy carried with the **quadratic weight** $a(r) = r^2 + \tfrac12$ and a **constant screen** $g \equiv \tfrac47$ — no phase-space box tree and no ordered-radius moments. Four finite-dimensional, exact-rational certificates discharge the four hypotheses of a composite spectral criterion:
 
-1. an exact Slater–Condon trial energy for neutral Be, giving $E(4,4) \le -\tfrac{289}{20}$ Ha;
-2. an $11$-leaf bivariate Bernstein certificate yielding the constant screen $\ge \tfrac{4N}{7}$ for all $N \ge 7$;
-3. four one-dimensional Riccati supersolution certificates ($160$ rational Bernstein intervals) pinning the radial negative indices at three thresholds;
+1. an exact Slater–Condon trial-energy arithmetic bound for neutral Be, `BeIonization.NeutralBeTrial.neutral_be_upper_bound` (`slater1s22s2Energy 4 1 ≤ -289/20`, [`NeutralBeTrial.lean`](NeutralBeTrial.lean#L74)), which transfers to the physical four-electron ground-state energy $E(4,4)$ (`M.E 4`) via the explicit model interface field `BeIonization.AtomicSpectralModel.rayleigh_ritz_1s2_2s2` ([`SpectralFramework.lean`](SpectralFramework.lean#L40)) and then to $E(N-1,4)$ for $N \ge 5$ via `BeIonization.AtomicSpectralModel.hvz_mono` ([`SpectralFramework.lean`](SpectralFramework.lean#L33));
+2. an $11$-leaf bivariate Bernstein certificate (`BeIonization.HomogeneousBe7.constant_screen_ge_seven`) yielding the constant screen $\ge \tfrac{4N}{7}$ for all $N \ge 7$;
+3. four one-dimensional Riccati supersolution certificates ($160$ rational Bernstein intervals: `BeIonization.RiccatiData.certS0_valid`, `BeIonization.RiccatiData.certS1_valid`, `BeIonization.RiccatiData.certS2_valid`, `BeIonization.RiccatiData.certP0_valid`), which yield the radial negative-index bounds at three thresholds via the explicit interface fields `BeIonization.AtomicSpectralModel.riccati_supersolution` ([`SpectralFramework.lean`](SpectralFramework.lean#L78)) and `BeIonization.AtomicSpectralModel.radial_index_mono_ell` ([`SpectralFramework.lean`](SpectralFramework.lean#L70));
 4. a spin-$\tfrac12$ Pauli/Ky Fan occupation count that assembles the one-body data into an energy margin of $+\tfrac{49}{200} = +0.245$ Ha at $N = 7$, rising with slope $\tfrac{6}{35}$ in $N$.
 
-Items 1–3 are unconditional theorems of the Lean kernel. The assembly into $N_c(4) \le 6$ is kernel-verified **relative to** an explicit five-field spectral interface `AtomicSpectralModel` ([`SpectralFramework.lean`](SpectralFramework.lean)); the two non-textbook fields of that interface are proved analytically in [`paper/main.tex`](paper/main.tex) and are not themselves formalized. Section 2 states this trust boundary precisely.
+In items 1–3, the exact-rational certificates themselves — namely the trial-energy arithmetic bound `slater1s22s2Energy 4 1 ≤ -289/20` (`BeIonization.NeutralBeTrial.neutral_be_upper_bound`), the constant screen `BeIonization.HomogeneousBe7.constant_screen_ge_seven`, and the four `RiccatiCertValid` certificates — are unconditional theorems of the Lean kernel. Passing the trial-energy bound to $E(4,4)$ (`M.E 4`), converting the Riccati certificates into radial negative-index bounds, and assembling all four hypotheses into $N_c(4) \le 6$ are kernel-verified **relative to** the explicit five-field spectral interface `BeIonization.AtomicSpectralModel` ([`SpectralFramework.lean`](SpectralFramework.lean)); the two non-textbook fields of that interface are proved analytically in [`paper/main.tex`](paper/main.tex) and are not themselves formalized. Section 2 states this trust boundary precisely.
 
 ---
 
@@ -92,13 +92,13 @@ The seven modules form a strict dependency chain: a self-contained exact-arithme
 
 ```mermaid
 flowchart TD
-  B["Bernstein.lean<br/>exact 1D/2D Bernstein positivity<br/>De Casteljau subdivision, Taylor shift"]
-  NT["NeutralBeTrial.lean<br/>P1: Slater-Condon energy, E(4,4) <= -289/20"]
-  H7["HomogeneousBe7.lean<br/>P2: 11-leaf screen, >= 4N/7 for all N >= 7"]
-  RR["RadialRiccati.lean<br/>RiccatiCert, checker + soundness"]
-  RD["RiccatiData.lean<br/>P3: certS0, certS1, certS2, certP0 valid"]
-  SF["SpectralFramework.lean<br/>AtomicSpectralModel (5-field interface)"]
-  M["Main.lean<br/>be_nonbinding_ge_seven, be_ionization_bound_le_six"]
+  B["Bernstein.lean: exact 1D/2D Bernstein positivity; De Casteljau subdivision, Taylor shift"]
+  NT["NeutralBeTrial.lean: P1 Slater-Condon trial energy, slater1s22s2Energy 4 1 <= -289/20"]
+  H7["HomogeneousBe7.lean: P2 11-leaf screen, >= 4N/7 for all N >= 7"]
+  RR["RadialRiccati.lean: RiccatiCert, checker + soundness"]
+  RD["RiccatiData.lean: P3 certS0, certS1, certS2, certP0 valid"]
+  SF["SpectralFramework.lean: AtomicSpectralModel (5-field interface)"]
+  M["Main.lean: be_nonbinding_ge_seven, be_ionization_bound_le_six"]
 
   B --> H7
   B --> RR
@@ -114,12 +114,12 @@ The logical flow of the argument (independent of file structure) is:
 
 ```mermaid
 flowchart TD
-  TRIAL["Pillar P1: trial energy<br/>E(4,4) <= -289/20 Ha  (Hypothesis a)"]
-  SCREEN["Pillar P2: constant screen<br/>sum >= 4N/7  (Hypothesis b)"]
-  RIC["Pillar P3: four Riccati certificates<br/>radial indices 0, <=1, <=2, 0  (Hypothesis c)"]
-  CENT["Centrifugal monotonicity<br/>index at l>=1 vanishes at tau_2"]
-  OCC["Pauli / Ky Fan occupation<br/>margin = 49/200 at N=7  (Hypothesis d)"]
-  CRIT["Composite removal + occupation criterion<br/>(Field 3 of the interface)"]
+  TRIAL["Pillar P1: trial energy <= -289/20 Ha (to E(4,4) via Field 2; Hypothesis a)"]
+  SCREEN["Pillar P2: constant screen sum >= 4N/7 (Hypothesis b)"]
+  RIC["Pillar P3: four Riccati certificates, radial indices 0, <=1, <=2, 0 (via Field 5; Hypothesis c)"]
+  CENT["Centrifugal monotonicity: index at l>=1 vanishes at tau_2 (Field 4)"]
+  OCC["Pauli / Ky Fan occupation: margin = 49/200 at N=7 (Hypothesis d)"]
+  CRIT["Composite removal + occupation criterion (Field 3 of the interface)"]
   MAIN["E(N) = E(N-1) and no threshold eigenfunction, all N >= 7"]
   NC["N_c(4) <= 6"]
 

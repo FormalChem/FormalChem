@@ -31,11 +31,11 @@ A state $x$ is a **positive equilibrium** (`IsPosEquilibrium`) when $x_i>0$ for 
 
 ### 1.2 The Jacobian and its spectral quantities
 
-The Jacobian of the field at $x$ is its Fréchet derivative, proved to exist and to equal the flux-weighted stoichiometric matrix (`CatalysisHopfERK.FeliuKaihnsa.hasFDerivAt_massActionVF`, [`FeliuKaihnsa/Defs.lean`](FeliuKaihnsa/Defs.lean)). Writing the flux $v_r = k_r\,x^{\,\mathrm{source}\,r}>0$, the closed-form entries are (`CatalysisHopfERK.FeliuKaihnsa.jac_flux`):
+The Jacobian of the field at $x$ is its Fréchet derivative, proved to exist and to equal the flux-weighted stoichiometric matrix (`CatalysisHopfERK.FeliuKaihnsa.Statement.hasFDerivAt_massActionVF`, [`FeliuKaihnsa/Defs.lean`](FeliuKaihnsa/Defs.lean)). Writing the flux $v_r = k_r\,x^{\,\mathrm{source}\,r}>0$, the closed-form entries are (`CatalysisHopfERK.FeliuKaihnsa.Statement.jac_flux`):
 
 $$J_{ij}(k,x) \;=\; \sum_{r\in R} \mathrm{rxnVec}(r)_i\, v_r\, \frac{\mathrm{complexVec}(\mathrm{source}\,r)_j}{x_j}.$$
 
-A complex number $z$ is a **stoichiometric eigenvalue** (`IsStoichEigenvalue`) when it is an eigenvalue of $J$ whose eigenvector lies in the complexified stoichiometric subspace; `CatalysisHopfERK.FeliuKaihnsa.eigen_charpoly` and `root_isStoich` identify these two-sidedly with the roots of the Jacobian characteristic polynomial. A **purely imaginary stoichiometric eigenvalue** is one of the form $w\,i$ with $w>0$.
+A complex number $z$ is a **stoichiometric eigenvalue** (`IsStoichEigenvalue`) when it is an eigenvalue of $J$ whose eigenvector lies in the complexified stoichiometric subspace; `CatalysisHopfERK.FeliuKaihnsa.Statement.eigen_charpoly` and `CatalysisHopfERK.FeliuKaihnsa.Statement.root_isStoich` identify these two-sidedly with the roots of the Jacobian characteristic polynomial. A **purely imaginary stoichiometric eigenvalue** is one of the form $w\,i$ with $w>0$.
 
 ### 1.3 The Feliu–Kaihnsa deletion problem
 
@@ -133,63 +133,63 @@ flowchart TD
 
 ### 4.1 Shared spectral calculus (`FeliuKaihnsa/Defs.lean`, `Spectral.lean`, `Crossing.lean`, `Exclusions.lean`)
 
-**Jacobian as flux-weighted stoichiometry.** Differentiating the monomial $x^{\,c}$ term by term gives the Fréchet derivative of the field, and collecting terms yields the entry formula of §1.2 (`CatalysisHopfERK.FeliuKaihnsa.jac_flux`, [`FeliuKaihnsa/Defs.lean`](FeliuKaihnsa/Defs.lean)). At an equilibrium the flux balance $\sum_r v_r\,\mathrm{rxnVec}(r)_i = 0$ holds for each $i$ (`equilibrium_balance`); this is the single algebraic fact that drives every flux-ratio computation below.
+**Jacobian as flux-weighted stoichiometry.** Differentiating the monomial $x^{\,c}$ term by term gives the Fréchet derivative of the field, and collecting terms yields the entry formula of §1.2 (`CatalysisHopfERK.FeliuKaihnsa.Statement.jac_flux`, [`FeliuKaihnsa/Defs.lean`](FeliuKaihnsa/Defs.lean)). At an equilibrium the flux balance $\sum_r v_r\,\mathrm{rxnVec}(r)_i = 0$ holds for each $i$ (`equilibrium_balance`); this is the single algebraic fact that drives every flux-ratio computation below.
 
-**Roots are stoichiometric eigenvalues.** For a positive state and nonzero $z$, $z$ is a root of $\chi_J$ (over $\mathbb{C}$) if and only if it is a stoichiometric eigenvalue (`CatalysisHopfERK.FeliuKaihnsa.root_isStoich` and `eigen_charpoly`, [`FeliuKaihnsa/Spectral.lean`](FeliuKaihnsa/Spectral.lean)). The forward direction uses that $J$ maps every vector into the stoichiometric subspace; the nonzero hypothesis lets one divide the eigenvector back into the subspace.
+**Roots are stoichiometric eigenvalues.** For a positive state and nonzero $z$, $z$ is a root of $\chi_J$ (over $\mathbb{C}$) if and only if it is a stoichiometric eigenvalue (`CatalysisHopfERK.FeliuKaihnsa.Statement.root_isStoich` and `CatalysisHopfERK.FeliuKaihnsa.Statement.eigen_charpoly`, [`FeliuKaihnsa/Spectral.lean`](FeliuKaihnsa/Spectral.lean)). The forward direction uses that $J$ maps every vector into the stoichiometric subspace; the nonzero hypothesis lets one divide the eigenvector back into the subspace.
 
 **Rational exclusion certificates** ([`FeliuKaihnsa/Exclusions.lean`](FeliuKaihnsa/Exclusions.lean), namespace `CatalysisHopfCertificates`). Substituting $z=w\,i$ ($w>0$) into a monic cubic $z^3+az^2+bz+c$ and separating real and imaginary parts gives $c = a b$ at any purely imaginary root (`cubic_imaginary`); for a monic quadratic $z^2+az+b$ it gives $a=0$ and $b>0$ (`quadratic_imaginary`). Each deleted network reduces to one closed-form positivity inequality: for the rank-three deletions $(b+y)(3xb)-2xby = xb(3b+y)>0$ (`rank_three_deleted`), contradicting $c=ab$; for the rank-two deletion, vanishing trace forces $y=x+b$ and then the constant term is $-(x^2+3xb+3b^2)<0$ (`rank_two_deleted`); for the Lotka–Volterra deletion $tx b^2>0$ (`lv_full`). These are collected as the non-existence lemmas `rank_three_no_pair`, `rank_two_no_pair`, `lv_no_pair`.
 
 **From a factorized family to a crossing** (`crossing_from_factorization`, [`FeliuKaihnsa/Crossing.lean`](FeliuKaihnsa/Crossing.lean)). If along a smooth family the characteristic polynomial factors as $\big(X-d(m)\big)\big(X^2-2a(m)X+b(m)\big)$ with $a(u)=0$, $b(u)=1$, the eigenvalue branch $\lambda(m)=a(m)+\sqrt{b(m)-a(m)^2}\,i$ is differentiable near $u$, equals $i$ at $u$, is a simple root, and has crossing speed $\tfrac{d}{dm}\operatorname{Re}\lambda = a'(u)$. Supplying $a'(u)\neq 0$ (and that $d(u)=0$ does not make $0$ a stoichiometric eigenvalue, excluding a spurious collision) produces `UnitCrossingInFamily`, hence `HasSimpleHopfCrossing`. The local inverse giving the parameter $m\mapsto$ root is `localParameter`. Absence of any imaginary pair excludes a crossing outright (`no_crossing_of_no_pair`).
 
-**Deletion bookkeeping.** `removal_preserves_stoich` ([`FeliuKaihnsa/Minimality.lean`](FeliuKaihnsa/Minimality.lean)) proves that removing the reverse step does not change the stoichiometric subspace, because $\mathrm{rxnVec}(r)=-\mathrm{rxnVec}(f)$ on the motif. The surviving-channel reindexing is handled by `surviving`/`sum_surviving` ([`FeliuKaihnsa/Spectral.lean`](FeliuKaihnsa/Spectral.lean)).
+**Deletion bookkeeping.** `CatalysisHopfERK.FeliuKaihnsa.Statement.removal_preserves_stoich` ([`FeliuKaihnsa/Minimality.lean`](FeliuKaihnsa/Minimality.lean)) proves that removing the reverse step does not change the stoichiometric subspace, because $\mathrm{rxnVec}(r)=-\mathrm{rxnVec}(f)$ on the motif. The surviving-channel reindexing is handled by `surviving`/`sum_surviving` ([`FeliuKaihnsa/Spectral.lean`](FeliuKaihnsa/Spectral.lean)).
 
 ### 4.2 Three species, five channels (`FeliuKaihnsa/Net5Simultaneous.lean`, `Net5Hopf.lean`)
 
-The network `net5` has 3 species, 7 complexes and 5 channels. Its motif is isolated with only-intermediate channels (`CatalysisHopfERK.FeliuKaihnsa.net5_motif`, `net5_channels`), the stoichiometric subspace is all of $\mathbb{R}^3$ (`net5_stoich`), and every complex has molecularity at most three (`net5_molecularity`).
+The network `net5` has 3 species, 7 complexes and 5 channels. Its motif is isolated with only-intermediate channels (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5_motif`, `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_channels`), the stoichiometric subspace is all of $\mathbb{R}^3$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5_stoich`), and every complex has molecularity at most three (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5_molecularity`).
 
-**Base point.** At rates $(2,1,\tfrac53,3,\tfrac{10}{3})$ and equilibrium $(1,1,\tfrac35)$ the Jacobian and characteristic polynomial are (`net5_jacobian`, `net5_charpoly`):
+**Base point.** At rates $(2,1,\tfrac53,3,\tfrac{10}{3})$ and equilibrium $(1,1,\tfrac35)$ the Jacobian and characteristic polynomial are (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5_jacobian`, `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_charpoly`):
 
 $$J=\begin{pmatrix} -2 & -1 & 10/3 \\ -5 & -3 & 5 \\ 3 & 3 & -5 \end{pmatrix}, \qquad \chi_J=(X+10)(X^2+1).$$
 
-So $\pm i$ is a purely imaginary stoichiometric eigenvalue (`net5_pair`) and $-10$ is the third, real, eigenvalue (`net5_third_eigenvalue`).
+So $\pm i$ is a purely imaginary stoichiometric eigenvalue (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5_pair`) and $-10$ is the third, real, eigenvalue (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5_third_eigenvalue`).
 
-**Crossing family.** The positive family $\mathrm{rates5}(m)=(2,m,\tfrac53,3,\tfrac{10}{3})$, $\mathrm{state5}(m)=(\tfrac1m,\tfrac1m,\tfrac{3}{5m^2})$ (equal to the base data at $m=1$, `net5_witness_on_branch`) has characteristic polynomial (`net5_branch_charpoly`)
+**Crossing family.** The positive family $\mathrm{rates5}(m)=(2,m,\tfrac53,3,\tfrac{10}{3})$, $\mathrm{state5}(m)=(\tfrac1m,\tfrac1m,\tfrac{3}{5m^2})$ (equal to the base data at $m=1$, `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_witness_on_branch`) has characteristic polynomial (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_charpoly`)
 
 $$\chi(m) \;=\; X^3+\frac{5(m+1)}{m}X^2+\frac{1}{m^2}X+\frac{10}{m^2}.$$
 
-Tracking the real root through `localParameter` and factoring out the quadratic yields `net5_eigenvalue_data` and then a unit-frequency crossing with transversal slope $\tfrac{5}{202}\neq 0$ (`net5_crossing_family`, `net5_crossing`).
+Tracking the real root through `localParameter` and factoring out the quadratic yields `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_eigenvalue_data` and then a unit-frequency crossing with transversal slope $\tfrac{5}{202}\neq 0$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing_family`, `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing`).
 
-**After deletion.** Set $\mathrm{net5}'=\mathrm{removeReaction}\,\mathrm{net5}\,(\mathrm{Fin.last}\,4)$. At any positive equilibrium the four surviving fluxes are forced by flux balance into the ratio $(2v,v,v,v)$ (`net5Deleted_flux`): the first surviving channel carries twice the common flux $v$, so the fluxes are *not* all equal. Writing $A=v/x_0$, $B=v/x_1$, $Y=v/x_2$, the reduced Jacobian and characteristic polynomial are (`net5Deleted_jac`, `net5Deleted_charpoly`)
+**After deletion.** Set $\mathrm{net5}'=\mathrm{removeReaction}\,\mathrm{net5}\,(\mathrm{Fin.last}\,4)$. At any positive equilibrium the four surviving fluxes are forced by flux balance into the ratio $(2v,v,v,v)$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_flux`): the first surviving channel carries twice the common flux $v$, so the fluxes are *not* all equal. Writing $A=v/x_0$, $B=v/x_1$, $Y=v/x_2$, the reduced Jacobian and characteristic polynomial are (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_jac`, `CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_charpoly`)
 
 $$J'=\begin{pmatrix} 0 & B & 0 \\ -3A & -B & Y \\ A & B & -Y \end{pmatrix}, \qquad \chi_{J'}=X^3+(B+Y)X^2+3AB\,X+2ABY.$$
 
-By `cubic_imaginary` a purely imaginary root would need $2ABY=(B+Y)\cdot 3AB$, i.e. $xb(3b+y)=0$, impossible for positive data (`net5Deleted_no_pair`); hence no crossing (`net5Deleted_no_crossing`) and $(X+10)(X^2+1)$ is not realizable (`net5Deleted_distinct`). The second Hurwitz determinant is strictly positive, $\Delta_2 = \tfrac{1}{x_0 x_1}v^3\big(\tfrac{3}{x_1}+\tfrac{1}{x_2}\big)>0$ (`net5Deleted_hurwitz`, [`FeliuKaihnsa/Hurwitz.lean`](FeliuKaihnsa/Hurwitz.lean)). The combined statement `CatalysisHopfERK.FeliuKaihnsa.five_reaction_counterexamples` ([`FeliuKaihnsa/Counterexamples.lean`](FeliuKaihnsa/Counterexamples.lean)) packages crossing, imaginary pair and reduced-polynomial realization as holding for `net5` and failing for `net5'`.
+By `cubic_imaginary` a purely imaginary root would need $2ABY=(B+Y)\cdot 3AB$, i.e. $xb(3b+y)=0$, impossible for positive data (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_pair`); hence no crossing (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_crossing`) and $(X+10)(X^2+1)$ is not realizable (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_distinct`). The second Hurwitz determinant is strictly positive, $\Delta_2 = \tfrac{1}{x_0 x_1}v^3\big(\tfrac{3}{x_1}+\tfrac{1}{x_2}\big)>0$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_hurwitz`, [`FeliuKaihnsa/Hurwitz.lean`](FeliuKaihnsa/Hurwitz.lean)). The combined statement `CatalysisHopfERK.FeliuKaihnsa.Statement.five_reaction_counterexamples` ([`FeliuKaihnsa/Counterexamples.lean`](FeliuKaihnsa/Counterexamples.lean)) packages crossing, imaginary pair and reduced-polynomial realization as holding for `net5` and failing for `net5'`.
 
 ### 4.3 The minimal rank-two example and why four channels are needed (`FeliuKaihnsa/Net4MinimalRank2.lean`, `Net4Hopf.lean`, `Minimality.lean`)
 
-**Minimality.** `CatalysisHopfERK.FeliuKaihnsa.four_channels_needed` ([`FeliuKaihnsa/Minimality.lean`](FeliuKaihnsa/Minimality.lean)) proves that for an isolated intermediate motif over a network with a positive equilibrium and stoichiometric rank at least two, at least four channels are necessary. The argument: on the motif $\mathrm{rxnVec}(r)=-\mathrm{rxnVec}(f)$, and if only $f,r,o$ existed, flux balance would force $\mathrm{rxnVec}(o)$ into the line $\mathbb{R}\cdot\mathrm{rxnVec}(f)$, making the stoichiometric subspace one-dimensional — contradicting rank $\ge 2$. Hence a rank-two refutation cannot be smaller than the four-channel `net4`.
+**Minimality.** `CatalysisHopfERK.FeliuKaihnsa.Statement.four_channels_needed` ([`FeliuKaihnsa/Minimality.lean`](FeliuKaihnsa/Minimality.lean)) proves that for an isolated intermediate motif over a network with a positive equilibrium and stoichiometric rank at least two, at least four channels are necessary. The argument: on the motif $\mathrm{rxnVec}(r)=-\mathrm{rxnVec}(f)$, and if only $f,r,o$ existed, flux balance would force $\mathrm{rxnVec}(o)$ into the line $\mathbb{R}\cdot\mathrm{rxnVec}(f)$, making the stoichiometric subspace one-dimensional — contradicting rank $\ge 2$. Hence a rank-two refutation cannot be smaller than the four-channel `net4`.
 
-**Base point.** `net4` has 3 species, 5 complexes, 4 channels, stoichiometric rank two with the single conservation law $v_0-v_1-v_2=0$ (`net4_stoich`, `net4_rank`, `net4_conservation`). At rates $(1,\tfrac{2}{29},\tfrac{29}{21},\tfrac{16}{609})$ and equilibrium $(1,1,\tfrac{29}{2})$ (`net4_jacobian`, `net4_charpoly`):
+**Base point.** `net4` has 3 species, 5 complexes, 4 channels, stoichiometric rank two with the single conservation law $v_0-v_1-v_2=0$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.net4_stoich`, `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_rank`, `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_conservation`). At rates $(1,\tfrac{2}{29},\tfrac{29}{21},\tfrac{16}{609})$ and equilibrium $(1,1,\tfrac{29}{2})$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.net4_jacobian`, `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_charpoly`):
 
 $$J=\begin{pmatrix} 13/21 & 47/21 & 16/609 \\ -16/21 & -11/21 & 74/609 \\ 29/21 & 58/21 & -2/21 \end{pmatrix}, \qquad \chi_J=X(X^2+1).$$
 
-Projecting onto the two-dimensional stoichiometric leaf via `onLeaf` gives the reduced matrix $\big(\begin{smallmatrix}131/203 & 449/203\\ -130/203 & -131/203\end{smallmatrix}\big)$ with reduced characteristic polynomial exactly $X^2+1$ (`net4_reduced_jacobian`, `net4_reduced_charpoly`), so $\pm i$ is a stoichiometric eigenvalue (`net4_pair`) and $0$ is not (`net4_zero_not_stoich`).
+Projecting onto the two-dimensional stoichiometric leaf via `onLeaf` gives the reduced matrix $\big(\begin{smallmatrix}131/203 & 449/203\\ -130/203 & -131/203\end{smallmatrix}\big)$ with reduced characteristic polynomial exactly $X^2+1$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_jacobian`, `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_charpoly`), so $\pm i$ is a stoichiometric eigenvalue (`CatalysisHopfERK.FeliuKaihnsa.Statement.net4_pair`) and $0$ is not (`CatalysisHopfERK.FeliuKaihnsa.Statement.net4_zero_not_stoich`).
 
-**Crossing family and deletion.** The family $\mathrm{rates4}(m)=(m,\tfrac{2}{29},\tfrac{29}{21},\tfrac{16}{609})$ with the leaf-adapted state produces a unit-frequency crossing of slope $-\tfrac{355}{294}\neq 0$ (`net4_branch`, `net4_eigenvalue_data`, `net4_crossing_family`, `net4_crossing`). Deleting the reverse step, with $A=v/x_0$, $B=v/x_1$, $Y=v/x_2$, the reduced characteristic polynomial is (`net4Deleted_reduced`)
+**Crossing family and deletion.** The family $\mathrm{rates4}(m)=(m,\tfrac{2}{29},\tfrac{29}{21},\tfrac{16}{609})$ with the leaf-adapted state produces a unit-frequency crossing of slope $-\tfrac{355}{294}\neq 0$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.net4_branch`, `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_eigenvalue_data`, `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing_family`, `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing`). Deleting the reverse step, with $A=v/x_0$, $B=v/x_1$, $Y=v/x_2$, the reduced characteristic polynomial is (`CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced`)
 
 $$X^2+(Y-A-B)X+(AB-AY-3BY).$$
 
-Whenever the reduced trace vanishes ($Y=A+B$) the determinant equals $-(A^2+3AB+3B^2)<0$ (`net4Deleted_trace_zero`), so no purely imaginary pair exists (`net4Deleted_no_pair`), $X^2+1$ is not realizable (`net4Deleted_reduced_distinct`, `net4Deleted_distinct`), and no crossing survives (`net4Deleted_no_crossing`). Combined: `CatalysisHopfERK.FeliuKaihnsa.four_reaction_counterexamples`.
+Whenever the reduced trace vanishes ($Y=A+B$) the determinant equals $-(A^2+3AB+3B^2)<0$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_trace_zero`), so no purely imaginary pair exists (`CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_pair`), $X^2+1$ is not realizable (`CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced_distinct`, `CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_distinct`), and no crossing survives (`CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_crossing`). Combined: `CatalysisHopfERK.FeliuKaihnsa.Statement.four_reaction_counterexamples`.
 
 ### 4.4 The bimolecular reverse implication (`FeliuKaihnsa/NetLVReverseBimolecular.lean`)
 
-`netLV` is a Lotka–Volterra-type network, 3 species, 5 channels, all complexes of molecularity at most two (`netLV_bimolecular`), full stoichiometric rank (`netLV_stoich`). At rates $(1,1,1,2,1)$ and equilibrium $(1,1,1)$ (`netLV_jacobian`, `netLV_charpoly`):
+`netLV` is a Lotka–Volterra-type network, 3 species, 5 channels, all complexes of molecularity at most two (`CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_bimolecular`), full stoichiometric rank (`CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_stoich`). At rates $(1,1,1,2,1)$ and equilibrium $(1,1,1)$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_jacobian`, `CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_charpoly`):
 
 $$J=\begin{pmatrix} 0 & -1 & 0 \\ 1 & -1 & 1 \\ 0 & 2 & -2 \end{pmatrix}, \qquad \chi_J=X^3+3X^2+X+2.$$
 
-With $A=v/x_0$, $B=v/x_1$, $Y=v/x_2$ and the backward-to-forward flux ratio $q=t/v$, the full-network characteristic polynomial is $X^3+(qB+(1+q)Y)X^2+AB\,X+(1+q)Y\!AB$ (`netLVFull_charpoly`); `lv_no_pair` (via $txb^2>0$) excludes any purely imaginary pair, so the full network has no imaginary pair and no crossing (`netLVFull_no_pair`, `netLVFull_no_crossing`), with $\Delta_2 = \tfrac{1}{x_0 x_1^2}\,t\,v^2>0$ (`netLVFull_hurwitz`).
+With $A=v/x_0$, $B=v/x_1$, $Y=v/x_2$ and the backward-to-forward flux ratio $q=t/v$, the full-network characteristic polynomial is $X^3+(qB+(1+q)Y)X^2+AB\,X+(1+q)Y\!AB$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_charpoly`); `lv_no_pair` (via $txb^2>0$) excludes any purely imaginary pair, so the full network has no imaginary pair and no crossing (`CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_pair`, `CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_crossing`), with $\Delta_2 = \tfrac{1}{x_0 x_1^2}\,t\,v^2>0$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_hurwitz`).
 
-Deleting the bimolecular reverse step gives `netLV'`. At the all-unit rates `lvUnitRates` and equilibrium $(1,1,1)$ its characteristic polynomial is $(X+1)(X^2+1)$ (`lvUnit_charpoly`), so `netLV'` **does** admit a purely imaginary pair $\pm i$ (`lvUnit_pair`), with $\Delta_2=0$ (`netLVDeleted_hurwitz`). This is a spectral statement, not a bifurcation: `AdmitsImaginaryPair netLV'` holds while `AdmitsImaginaryPair netLV` fails, and the reduced polynomial $X^3+3X^2+X+2$ realized by `netLV` is not realizable by `netLV'` (`netLVDeleted_distinct`). Combined: `CatalysisHopfERK.FeliuKaihnsa.bimolecular_counterexamples`. The witness rate vectors on the two sides are genuinely different and not interchangeable.
+Deleting the bimolecular reverse step gives `netLV'`. At the all-unit rates `lvUnitRates` and equilibrium $(1,1,1)$ its characteristic polynomial is $(X+1)(X^2+1)$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_charpoly`), so `netLV'` **does** admit a purely imaginary pair $\pm i$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_pair`), with $\Delta_2=0$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_hurwitz`). This is a spectral statement, not a bifurcation: `AdmitsImaginaryPair netLV'` holds while `AdmitsImaginaryPair netLV` fails, and the reduced polynomial $X^3+3X^2+X+2$ realized by `netLV` is not realizable by `netLV'` (`CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_distinct`). Combined: `CatalysisHopfERK.FeliuKaihnsa.Statement.bimolecular_counterexamples`. The witness rate vectors on the two sides are genuinely different and not interchangeable.
 
 ### 4.5 The two-species boundary: the deletion is sound (`FeliuKaihnsa/PlanarNetworks.lean`, `TwoSpeciesBoundary.lean`)
 
@@ -197,15 +197,15 @@ For two species the deletion provably preserves what the counterexamples break. 
 
 $$M=\begin{pmatrix}(d-a^2 t)u & (at+bv)w\\ a(t+v)u & -(t+v)w\end{pmatrix}, \qquad P=\begin{pmatrix} du & bvw \\ avu & -vw\end{pmatrix}$$
 
-([`FeliuKaihnsa/TwoSpeciesBoundary.lean`](FeliuKaihnsa/TwoSpeciesBoundary.lean), with $a,b\in\mathbb{N}$ off-diagonal multiplicities and $u,w,v,t>0$). Both discriminants are nonnegative, $\operatorname{tr}^2-4\det\ge 0$ (`planar_discriminants`), so neither matrix can carry a nonzero purely imaginary eigenvalue. The cooperative sign structure ($J_{ij}\ge 0$ for $i\ne j$) makes this hold at every positive state (`planar_full_spectrum`, `planar_deleted_spectrum`), giving `CatalysisHopfERK.FeliuKaihnsa.two_species_full` and `two_species_deleted` ([`FeliuKaihnsa/PlanarNetworks.lean`](FeliuKaihnsa/PlanarNetworks.lean)).
+([`FeliuKaihnsa/TwoSpeciesBoundary.lean`](FeliuKaihnsa/TwoSpeciesBoundary.lean), with $a,b\in\mathbb{N}$ off-diagonal multiplicities and $u,w,v,t>0$). Both discriminants are nonnegative, $\operatorname{tr}^2-4\det\ge 0$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.planar_discriminants`), so neither matrix can carry a nonzero purely imaginary eigenvalue. The cooperative sign structure ($J_{ij}\ge 0$ for $i\ne j$) makes this hold at every positive state (`planar_full_spectrum`, `planar_deleted_spectrum`), giving `CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_full` and `CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_deleted` ([`FeliuKaihnsa/PlanarNetworks.lean`](FeliuKaihnsa/PlanarNetworks.lean)).
 
-Moreover the deletion realizes the *same* characteristic polynomial: by an intermediate-value argument on a quadratic in the rescaling factor one finds fresh positive rates $u',w'$ (not inherited from the original) matching both trace and determinant (`planar_charpoly_containment`), and lifting through the motif presentation yields `two_species_containment` and `planar_reduced_containment`: every reduced polynomial realized by such a planar full network is realized by its deletion. So within two-species isolated-intermediate motifs the deletion preserves the characteristic polynomial and the exclusion of nonzero imaginary eigenvalues; the counterexamples cannot be pushed below three species and rank two.
+Moreover the deletion realizes the *same* characteristic polynomial: by an intermediate-value argument on a quadratic in the rescaling factor one finds fresh positive rates $u',w'$ (not inherited from the original) matching both trace and determinant (`CatalysisHopfERK.FeliuKaihnsa.Statement.planar_charpoly_containment`), and lifting through the motif presentation yields `CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_containment` and `CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment`: every reduced polynomial realized by such a planar full network is realized by its deletion. So within two-species isolated-intermediate motifs the deletion preserves the characteristic polynomial and the exclusion of nonzero imaginary eigenvalues; the counterexamples cannot be pushed below three species and rank two.
 
 ### 4.6 Supercriticality: first Lyapunov coefficients (`FeliuKaihnsa/Lyapunov.lean`, `Net4Lyapunov.lean`, `Net5Lyapunov.lean`)
 
 At a translated equilibrium the complexified field is expanded as a cubic radial jet $F(z u)_i = z(Au)_i+z^2 Q(u)_i+z^3 T(u)_i+z^4 p(z)$ with polynomial remainder $p$ (`CubicJet`), and `complexVF_real` confirms the complexified field restricts to the real mass-action field. `FirstLyapunovAtOne F l` fixes a right eigenvector $q$ ($Aq=iq$, $q_0=1$), a biorthonormal left eigenvector ($\mathrm{row}\cdot A=i\,\mathrm{row}$, $\mathrm{row}\cdot q=1$), the polar corrections $A h_{11}=\mathrm{polarTwo}\,Q\,q\,\bar q$ and $(2i)h_{20}-Ah_{20}=\mathrm{polarTwo}\,Q\,q\,q$, and sets $l$ to the real part of the assembled third-order term, halved.
 
-The two families are supercritical in the classical sense: the rank-two family has $l=-\tfrac{448865}{132006}<0$ (`net4_lyapunov`, [`FeliuKaihnsa/Net4Lyapunov.lean`](FeliuKaihnsa/Net4Lyapunov.lean)) and the five-channel family has $l=-\tfrac{6985}{34138}<0$ (`net5_lyapunov`, [`FeliuKaihnsa/Net5Lyapunov.lean`](FeliuKaihnsa/Net5Lyapunov.lean)). The jets and eigenvectors are explicit Gaussian rationals, verified by `norm_num` over the complex field; `translated4_real` and `translated5_real` tie the translated fields back to the real networks. The signatures stop at the sign of $l$; the periodic orbit is the classical consequence.
+The two families are supercritical in the classical sense: the rank-two family has $l=-\tfrac{448865}{132006}<0$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.net4_lyapunov`, [`FeliuKaihnsa/Net4Lyapunov.lean`](FeliuKaihnsa/Net4Lyapunov.lean)) and the five-channel family has $l=-\tfrac{6985}{34138}<0$ (`CatalysisHopfERK.FeliuKaihnsa.Statement.net5_lyapunov`, [`FeliuKaihnsa/Net5Lyapunov.lean`](FeliuKaihnsa/Net5Lyapunov.lean)). The jets and eigenvectors are explicit Gaussian rationals, verified by `norm_num` over the complex field; `CatalysisHopfERK.FeliuKaihnsa.Statement.translated4_real` and `CatalysisHopfERK.FeliuKaihnsa.Statement.translated5_real` tie the translated fields back to the real networks. The signatures stop at the sign of $l$; the periodic orbit is the classical consequence.
 
 ### 4.7 ERK: the mass-action field is the published ODE, and conservation (`ERK/ODE.lean`, `Stoichiometry.lean`)
 
@@ -231,7 +231,7 @@ where $s,c$ are the substrate and phosphatase totals and $r=\text{totalKinase}/\
 
 ### 4.9 The equilibrium-count upper bound (`ERK/UpperBound.lean`)
 
-`CatalysisHopfERK.ERK.equilibrium_count` ([`ERK/UpperBound.lean`](ERK/UpperBound.lean)) assembles the pieces. For a finite set $S$ of positive equilibria in one class, the map $x\mapsto u(x)=x_1/x_2$ is injective (by `lift_injective_fixed_totals`), each image is a positive root of the eliminant (`lift_root`), and the eliminant additionally has one negative root $b<0$ and one positive non-physical root $g$. The counting lemma `root_count` then gives $\lvert S\rvert+2 \le \deg(\mathrm{eliminant})$: the physical roots, the negative root, and (when the non-physical positive root is a genuine double root of the eliminant, handled by `double_factor` and `branch_sign`) a second unit of multiplicity, all fit inside the degree. With $\deg=7$ this yields $\lvert S\rvert\le 5$ (`erkFull_atMost_five_posEquilibria`, [`ERK/Statement.lean`](ERK/Statement.lean)); with $\deg=5$, $\lvert S\rvert\le 3$ (`erkKonZero_atMost_three_posEquilibria`). The sign lemma `branch_sign` proves $0\le d(u)\,n_r(u)$ at every physical-branch equilibrium — a polynomial inequality in the two eliminant factors, with no derivative and no Hurwitz hypothesis.
+`CatalysisHopfERK.ERK.equilibrium_count` ([`ERK/UpperBound.lean`](ERK/UpperBound.lean)) assembles the pieces. For a finite set $S$ of positive equilibria in one class, the map $x\mapsto u(x)=x_1/x_2$ is injective (by `lift_injective_fixed_totals`), each image is a positive root of the eliminant (`lift_root`), and the eliminant additionally has one negative root $b<0$ and one positive non-physical root $g$. The counting lemma `root_count` then gives $\lvert S\rvert+2 \le \deg(\mathrm{eliminant})$: the physical roots, the negative root, and (when the non-physical positive root is a genuine double root of the eliminant, handled by `double_factor` and `branch_sign`) a second unit of multiplicity, all fit inside the degree. With $\deg=7$ this yields $\lvert S\rvert\le 5$ (`CatalysisHopfERK.ERK.erkFull_atMost_five_posEquilibria`, [`ERK/Statement.lean`](ERK/Statement.lean)); with $\deg=5$, $\lvert S\rvert\le 3$ (`CatalysisHopfERK.ERK.erkKonZero_atMost_three_posEquilibria`). The sign lemma `branch_sign` proves $0\le d(u)\,n_r(u)$ at every physical-branch equilibrium — a polynomial inequality in the two eliminant factors, with no derivative and no Hurwitz hypothesis.
 
 ### 4.10 The stable-count bound (`ERK/StabilitySign.lean`, `Slope.lean`, `StableCount.lean`)
 
@@ -241,7 +241,7 @@ The stable count is *not* obtained by differentiating the eliminant. Three facts
 2. **The determinant is a negative multiple of the kinase-curve slope.** Along the physical branch parameterized by $u$, `determinant_slope` ([`ERK/Slope.lean`](ERK/Slope.lean)) identifies $\det\big(\text{reducedJac}\big) = -C\,E'(u)$ with an explicit constant $C>0$, where $E(u)=\text{totalKinase}$ along the branch (`kinaseCurve`). Hence Hurwitz stability forces $E'(u)>0$: stable equilibria sit where the kinase-total curve is strictly increasing.
 3. **Increasing roots interlace.** For a continuous $E$ on $(0,\infty)$, any two points of a level set $E=\text{const}$ at which $E$ is increasing leave a third level-set point strictly between them (`between_increasing_roots`); iterating gives a set $T$ with $2\lvert S\rvert\le\lvert T\rvert+1$ (`increasing_roots_count`).
 
-Since the points of $T$ are themselves positive equilibria of the class, the equilibrium bound $\lvert T\rvert\le n$ gives $2\lvert S\rvert\le n+1$. With $n=5$ this yields at most $3$ stable (`erkFull_atMost_three_stable_posEquilibria`); with $n=3$, at most $2$ (`erkKonZero_atMost_two_stable_posEquilibria`). The fine Jacobian structure feeding step 1–2 — monomial entries (`ERK/JacobianEntries.lean`), kinetic-minor signs ([`ERK/KineticMinor.lean`](ERK/KineticMinor.lean)) and the tangent-column computation (`ERK/Tangents.lean`, `ERK/CurveDifferentiation.lean`) — is kept exact throughout.
+Since the points of $T$ are themselves positive equilibria of the class, the equilibrium bound $\lvert T\rvert\le n$ gives $2\lvert S\rvert\le n+1$. With $n=5$ this yields at most $3$ stable (`CatalysisHopfERK.ERK.erkFull_atMost_three_stable_posEquilibria`); with $n=3$, at most $2$ (`CatalysisHopfERK.ERK.erkKonZero_atMost_two_stable_posEquilibria`). The fine Jacobian structure feeding step 1–2 — monomial entries (`ERK/JacobianEntries.lean`), kinetic-minor signs ([`ERK/KineticMinor.lean`](ERK/KineticMinor.lean)) and the tangent-column computation (`ERK/Tangents.lean`, `ERK/CurveDifferentiation.lean`) — is kept exact throughout.
 
 ### 4.11 Sharpness: witnesses and the refutation of Conjecture 5.10 (`ERK/WitnessFull.lean`, `WitnessKonZero.lean`, `*Stability.lean`, `Sharpness.lean`)
 
@@ -249,11 +249,11 @@ Since the points of $T$ are themselves positive equilibria of the class, the equ
 
 $$\mathrm{poly}(u)=152000000\,u^7-1744768000\,u^6+7113505720\,u^5-12010303978\,u^4+7164741031\,u^3-753107032\,u^2-249929634\,u+27040932,$$
 
-whose five positive roots lie in five disjoint rational brackets (`WitnessFull.roots` via `roots_in_intervals`). Each root $u$ reconstructs a positive state `state u` in the class of totals $(\tfrac{107}{25},\tfrac{37}{10},1)$: positivity on the physical domain is `physical`, the equilibrium identity is `kinetic`, and the totals are `conserved`. The five states are distinct because $u=x_1/x_2$ separates them. This gives `erkFull_five_posEquilibria` ([`ERK/Statement.lean`](ERK/Statement.lean)): five distinct positive equilibria, matching the upper bound of five.
+whose five positive roots lie in five disjoint rational brackets (`WitnessFull.roots` via `roots_in_intervals`). Each root $u$ reconstructs a positive state `state u` in the class of totals $(\tfrac{107}{25},\tfrac{37}{10},1)$: positivity on the physical domain is `physical`, the equilibrium identity is `kinetic`, and the totals are `conserved`. The five states are distinct because $u=x_1/x_2$ separates them. This gives `CatalysisHopfERK.ERK.erkFull_five_posEquilibria` ([`ERK/Statement.lean`](ERK/Statement.lean)): five distinct positive equilibria, matching the upper bound of five.
 
 Hurwitz stability of the equilibria at the three even root-indices $0,2,4$ is certified by `interval_stable` ([`ERK/IntervalMatrix.lean`](ERK/IntervalMatrix.lean)): a scaled $9\times 9$ Jacobian is placed inside rational entrywise enclosures, an integer similarity pair $(B,T)$ with $TB=d\,\mathbf 1$ ($d>0$) diagonalizes the sign structure, and a Gershgorin-style row bound (`Gershgorin.lean`, `FullPolynomialMatrix.lean`) proves every eigenvalue has negative real part, evaluated by `decide` (`stable0`, `stable2`, `stable4` in [`ERK/FullStability.lean`](ERK/FullStability.lean)). The combined `CatalysisHopfERK.ERK.erkFull_disproves_conjecture_5_10` exhibits the five equilibria with three simultaneously Hurwitz-stable — refuting the bound recorded as Conjecture 5.10 of the model's source, which the three-stable count violates.
 
-**Subnetwork $k_{\mathrm{on}}=0$.** At `KonZeroWitness.rates` the eliminant is the degree-five integer polynomial $464350\,u^5-702105\,u^4-1094184\,u^3+1060363\,u^2-188832\,u+4452$, with three bracketed positive roots in the class of totals $(5,\tfrac{7}{5},1)$, giving `erkKonZero_three_posEquilibria`, and exactly indices $0,2$ stable. The exhaustiveness lemma `exhaustive_family` ([`ERK/Sharpness.lean`](ERK/Sharpness.lean)) upgrades the attained maxima to an exact description: `erkKonZero_attains_three_posEquilibria_two_stable` states the positive equilibria in that class are precisely the three exhibited, and precisely the first and third are Hurwitz stable.
+**Subnetwork $k_{\mathrm{on}}=0$.** At `KonZeroWitness.rates` the eliminant is the degree-five integer polynomial $464350\,u^5-702105\,u^4-1094184\,u^3+1060363\,u^2-188832\,u+4452$, with three bracketed positive roots in the class of totals $(5,\tfrac{7}{5},1)$, giving `CatalysisHopfERK.ERK.erkKonZero_three_posEquilibria`, and exactly indices $0,2$ stable. The exhaustiveness lemma `exhaustive_family` ([`ERK/Sharpness.lean`](ERK/Sharpness.lean)) upgrades the attained maxima to an exact description: `CatalysisHopfERK.ERK.erkKonZero_attains_three_posEquilibria_two_stable` states the positive equilibria in that class are precisely the three exhibited, and precisely the first and third are Hurwitz stable.
 
 ---
 
@@ -263,139 +263,139 @@ All **102** declarations registered in [`formalization.yaml`](../../formalizatio
 
 ### 5.1 ERK network — module `Conjectures.CatalysisHopfERK.ERK.Statement`
 
-Full names have the prefix `CatalysisHopfERK.ERK`.
+All 8 declarations below are listed by their registered fully qualified Lean names under `CatalysisHopfERK.ERK`.
 
-| Lean name | Meaning | Source |
+| Fully qualified Lean name | Meaning | Source |
 |---|---|---|
-| `erkFull_five_posEquilibria` | Five distinct positive equilibria in one class (bound attained) | [ERK/Statement.lean](ERK/Statement.lean) |
-| `erkFull_atMost_five_posEquilibria` | At most five positive equilibria per class, all 18 rates positive | [ERK/Statement.lean](ERK/Statement.lean) |
-| `erkFull_atMost_three_stable_posEquilibria` | At most three Hurwitz-stable positive equilibria | [ERK/Statement.lean](ERK/Statement.lean) |
-| `erkFull_disproves_conjecture_5_10` | Five equilibria with three stable; refutes Conjecture 5.10 | [ERK/Statement.lean](ERK/Statement.lean) |
-| `erkKonZero_three_posEquilibria` | Three positive equilibria when the re-binding rate vanishes | [ERK/Statement.lean](ERK/Statement.lean) |
-| `erkKonZero_atMost_three_posEquilibria` | At most three positive equilibria for the 17-channel subnetwork | [ERK/Statement.lean](ERK/Statement.lean) |
-| `erkKonZero_atMost_two_stable_posEquilibria` | At most two Hurwitz-stable positive equilibria | [ERK/Statement.lean](ERK/Statement.lean) |
-| `erkKonZero_attains_three_posEquilibria_two_stable` | Exact description: precisely three equilibria, precisely two stable | [ERK/Statement.lean](ERK/Statement.lean) |
+| `CatalysisHopfERK.ERK.erkFull_five_posEquilibria` | Five distinct positive equilibria in one class (bound attained) | [ERK/Statement.lean](ERK/Statement.lean) |
+| `CatalysisHopfERK.ERK.erkFull_atMost_five_posEquilibria` | At most five positive equilibria per class, all 18 rates positive | [ERK/Statement.lean](ERK/Statement.lean) |
+| `CatalysisHopfERK.ERK.erkFull_atMost_three_stable_posEquilibria` | At most three Hurwitz-stable positive equilibria | [ERK/Statement.lean](ERK/Statement.lean) |
+| `CatalysisHopfERK.ERK.erkFull_disproves_conjecture_5_10` | Five equilibria with three stable; refutes Conjecture 5.10 | [ERK/Statement.lean](ERK/Statement.lean) |
+| `CatalysisHopfERK.ERK.erkKonZero_three_posEquilibria` | Three positive equilibria when the re-binding rate vanishes | [ERK/Statement.lean](ERK/Statement.lean) |
+| `CatalysisHopfERK.ERK.erkKonZero_atMost_three_posEquilibria` | At most three positive equilibria for the 17-channel subnetwork | [ERK/Statement.lean](ERK/Statement.lean) |
+| `CatalysisHopfERK.ERK.erkKonZero_atMost_two_stable_posEquilibria` | At most two Hurwitz-stable positive equilibria | [ERK/Statement.lean](ERK/Statement.lean) |
+| `CatalysisHopfERK.ERK.erkKonZero_attains_three_posEquilibria_two_stable` | Exact description: precisely three equilibria, precisely two stable | [ERK/Statement.lean](ERK/Statement.lean) |
 
 ### 5.2 General spectral calculus and minimality
 
-Full names have the prefix `CatalysisHopfERK.FeliuKaihnsa.Statement`.
+All 94 declarations in Sections 5.2–5.6 are listed by their registered fully qualified Lean names under `CatalysisHopfERK.FeliuKaihnsa.Statement`.
 
-| Lean name | Meaning | Entry | Source |
+| Fully qualified Lean name | Meaning | Entry | Source |
 |---|---|---|---|
-| `hasFDerivAt_massActionVF` | Jacobian is the Fréchet derivative of the field | S | [FeliuKaihnsa/Defs.lean](FeliuKaihnsa/Defs.lean) |
-| `massActionJac_apply` | Closed-form Jacobian entries | C | [FeliuKaihnsa/Defs.lean](FeliuKaihnsa/Defs.lean) |
-| `jac_flux` | Jacobian as flux-weighted stoichiometry | C | [FeliuKaihnsa/Defs.lean](FeliuKaihnsa/Defs.lean) |
-| `eigen_charpoly` | Stoichiometric eigenvalue is a charpoly root | C | [FeliuKaihnsa/Defs.lean](FeliuKaihnsa/Defs.lean) |
-| `root_isStoich` | Nonzero charpoly root is a stoichiometric eigenvalue | C | [FeliuKaihnsa/Spectral.lean](FeliuKaihnsa/Spectral.lean) |
-| `four_channels_needed` | Rank-two motif needs at least four channels | S | [FeliuKaihnsa/Minimality.lean](FeliuKaihnsa/Minimality.lean) |
-| `removal_preserves_stoich` | Deleting the reverse step preserves the stoichiometric subspace | S | [FeliuKaihnsa/Minimality.lean](FeliuKaihnsa/Minimality.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.hasFDerivAt_massActionVF` | Jacobian is the Fréchet derivative of the field | S | [FeliuKaihnsa/Defs.lean](FeliuKaihnsa/Defs.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.massActionJac_apply` | Closed-form Jacobian entries | C | [FeliuKaihnsa/Defs.lean](FeliuKaihnsa/Defs.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.jac_flux` | Jacobian as flux-weighted stoichiometry | C | [FeliuKaihnsa/Defs.lean](FeliuKaihnsa/Defs.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.eigen_charpoly` | Stoichiometric eigenvalue is a charpoly root | C | [FeliuKaihnsa/Defs.lean](FeliuKaihnsa/Defs.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.root_isStoich` | Nonzero charpoly root is a stoichiometric eigenvalue | C | [FeliuKaihnsa/Spectral.lean](FeliuKaihnsa/Spectral.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.four_channels_needed` | Rank-two motif needs at least four channels | S | [FeliuKaihnsa/Minimality.lean](FeliuKaihnsa/Minimality.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.removal_preserves_stoich` | Deleting the reverse step preserves the stoichiometric subspace | S | [FeliuKaihnsa/Minimality.lean](FeliuKaihnsa/Minimality.lean) |
 
 ### 5.3 Three species, five channels (`net5`)
 
 | Lean name | Meaning | Entry | Source |
 |---|---|---|---|
-| `net5_motif` | Isolated intermediate motif | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5_channels` | Only-intermediate channels | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5_molecularity` | Every complex has molecularity at most three | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5_stoich` | Full stoichiometric rank | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5_positive` | Witness rates strictly positive | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5_equilibrium` | Witness state is a positive equilibrium | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5_jacobian` | Explicit Jacobian matrix | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5_charpoly` | Characteristic polynomial equals $(X+10)(X^2+1)$ | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5_pair` | Purely imaginary eigenvalue pair present | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5_third_eigenvalue` | The third eigenvalue is the negative real $-10$ | C | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
-| `net5_witness_on_branch` | Base data lies on the parameter family at $m=1$ | C | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
-| `net5_branch_eq` | Family positive equilibrium for $m>0$ | C | [FeliuKaihnsa/Net5Hopf.lean](FeliuKaihnsa/Net5Hopf.lean) |
-| `net5_branch_charpoly` | Family characteristic polynomial in $m$ | C | [FeliuKaihnsa/Net5Hopf.lean](FeliuKaihnsa/Net5Hopf.lean) |
-| `net5_eigenvalue_data` | Real-root tracking and slope data | C | [FeliuKaihnsa/Net5Hopf.lean](FeliuKaihnsa/Net5Hopf.lean) |
-| `net5_crossing_family` | Unit-frequency crossing, slope $5/202$ | C | [FeliuKaihnsa/Net5Hopf.lean](FeliuKaihnsa/Net5Hopf.lean) |
-| `net5_crossing` | Simple Hopf crossing present | S | [FeliuKaihnsa/Net5Hopf.lean](FeliuKaihnsa/Net5Hopf.lean) |
-| `net5_lyapunov` | First Lyapunov coefficient $-6985/34138<0$ | S | [FeliuKaihnsa/Net5Lyapunov.lean](FeliuKaihnsa/Net5Lyapunov.lean) |
-| `translated5_real` | Complexified field restricts to the real field | C | [FeliuKaihnsa/Net5Lyapunov.lean](FeliuKaihnsa/Net5Lyapunov.lean) |
-| `net5Deleted_flux` | Surviving fluxes in ratio $(2v,v,v,v)$ | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5Deleted_jac` | Deleted-network Jacobian | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5Deleted_charpoly` | Deleted characteristic polynomial | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5Deleted_no_pair` | No purely imaginary eigenvalue after deletion | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5Deleted_no_crossing` | No Hopf crossing after deletion | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5Deleted_distinct` | $(X+10)(X^2+1)$ not realizable after deletion | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
-| `net5Deleted_hurwitz` | Second Hurwitz determinant strictly positive | S | [FeliuKaihnsa/Hurwitz.lean](FeliuKaihnsa/Hurwitz.lean) |
-| `five_reaction_counterexamples` | Combined five-channel counterexample | S | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_motif` | Isolated intermediate motif | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_channels` | Only-intermediate channels | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_molecularity` | Every complex has molecularity at most three | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_stoich` | Full stoichiometric rank | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_positive` | Witness rates strictly positive | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_equilibrium` | Witness state is a positive equilibrium | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_jacobian` | Explicit Jacobian matrix | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_charpoly` | Characteristic polynomial equals $(X+10)(X^2+1)$ | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_pair` | Purely imaginary eigenvalue pair present | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_third_eigenvalue` | The third eigenvalue is the negative real $-10$ | C | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_witness_on_branch` | Base data lies on the parameter family at $m=1$ | C | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_eq` | Family positive equilibrium for $m>0$ | C | [FeliuKaihnsa/Net5Hopf.lean](FeliuKaihnsa/Net5Hopf.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_charpoly` | Family characteristic polynomial in $m$ | C | [FeliuKaihnsa/Net5Hopf.lean](FeliuKaihnsa/Net5Hopf.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_eigenvalue_data` | Real-root tracking and slope data | C | [FeliuKaihnsa/Net5Hopf.lean](FeliuKaihnsa/Net5Hopf.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing_family` | Unit-frequency crossing, slope $5/202$ | C | [FeliuKaihnsa/Net5Hopf.lean](FeliuKaihnsa/Net5Hopf.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing` | Simple Hopf crossing present | S | [FeliuKaihnsa/Net5Hopf.lean](FeliuKaihnsa/Net5Hopf.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5_lyapunov` | First Lyapunov coefficient $-6985/34138<0$ | S | [FeliuKaihnsa/Net5Lyapunov.lean](FeliuKaihnsa/Net5Lyapunov.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.translated5_real` | Complexified field restricts to the real field | C | [FeliuKaihnsa/Net5Lyapunov.lean](FeliuKaihnsa/Net5Lyapunov.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_flux` | Surviving fluxes in ratio $(2v,v,v,v)$ | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_jac` | Deleted-network Jacobian | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_charpoly` | Deleted characteristic polynomial | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_pair` | No purely imaginary eigenvalue after deletion | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_crossing` | No Hopf crossing after deletion | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_distinct` | $(X+10)(X^2+1)$ not realizable after deletion | C | [FeliuKaihnsa/Net5Simultaneous.lean](FeliuKaihnsa/Net5Simultaneous.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_hurwitz` | Second Hurwitz determinant strictly positive | S | [FeliuKaihnsa/Hurwitz.lean](FeliuKaihnsa/Hurwitz.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.five_reaction_counterexamples` | Combined five-channel counterexample | S | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
 
 ### 5.4 Minimal rank-two example (`net4`)
 
 | Lean name | Meaning | Entry | Source |
 |---|---|---|---|
-| `net4_motif` | Isolated intermediate motif | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4_channels` | Only-intermediate channels | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4_positive` | Witness rates strictly positive | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4_equilibrium` | Witness state is a positive equilibrium | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4_jacobian` | Explicit Jacobian matrix | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4_charpoly` | Characteristic polynomial equals $X(X^2+1)$ | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4_pair` | Purely imaginary eigenvalue pair present | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `onLeaf_apply` | Leaf-projection action on the Jacobian | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4_stoich` | Stoichiometric subspace is the conservation kernel | S | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4_rank` | Stoichiometric rank equals two | S | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4_reduced_charpoly` | Reduced characteristic polynomial equals $X^2+1$ | S | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4Deleted_flux` | Surviving fluxes all equal | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4Deleted_jac` | Deleted-network Jacobian | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4Deleted_charpoly` | Deleted characteristic polynomial | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4Deleted_reduced` | Deleted reduced characteristic polynomial | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4Deleted_no_pair` | No purely imaginary eigenvalue after deletion | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4Deleted_no_crossing` | No Hopf crossing after deletion | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4Deleted_distinct` | $X(X^2+1)$ not realizable after deletion | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4Deleted_reduced_distinct` | $X^2+1$ not realizable on the leaf after deletion | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4Deleted_trace_zero` | Vanishing reduced trace forces negative determinant | S | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
-| `net4_conservation` | Linear conservation law of the network | C | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
-| `net4_reduced_jacobian` | Explicit reduced Jacobian on the leaf | C | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
-| `net4_witness_rate` | Base rates lie on the parameter family at $m=1$ | C | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
-| `net4_zero_not_stoich` | Zero is not a stoichiometric eigenvalue | C | [FeliuKaihnsa/Net4Hopf.lean](FeliuKaihnsa/Net4Hopf.lean) |
-| `net4_branch` | Family positive equilibrium and factored charpoly | C | [FeliuKaihnsa/Net4Hopf.lean](FeliuKaihnsa/Net4Hopf.lean) |
-| `net4_eigenvalue_data` | Real-root tracking and slope data | C | [FeliuKaihnsa/Net4Hopf.lean](FeliuKaihnsa/Net4Hopf.lean) |
-| `net4_crossing` | Simple Hopf crossing present | C | [FeliuKaihnsa/Net4Hopf.lean](FeliuKaihnsa/Net4Hopf.lean) |
-| `net4_crossing_family` | Unit-frequency crossing, slope $-355/294$ | S | [FeliuKaihnsa/Net4Hopf.lean](FeliuKaihnsa/Net4Hopf.lean) |
-| `net4_lyapunov` | First Lyapunov coefficient $-448865/132006<0$ | S | [FeliuKaihnsa/Net4Lyapunov.lean](FeliuKaihnsa/Net4Lyapunov.lean) |
-| `translated4_real` | Complexified field restricts to the real field | C | [FeliuKaihnsa/Net4Lyapunov.lean](FeliuKaihnsa/Net4Lyapunov.lean) |
-| `four_reaction_counterexamples` | Combined four-channel counterexample | S | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_motif` | Isolated intermediate motif | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_channels` | Only-intermediate channels | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_positive` | Witness rates strictly positive | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_equilibrium` | Witness state is a positive equilibrium | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_jacobian` | Explicit Jacobian matrix | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_charpoly` | Characteristic polynomial equals $X(X^2+1)$ | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_pair` | Purely imaginary eigenvalue pair present | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.onLeaf_apply` | Leaf-projection action on the Jacobian | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_stoich` | Stoichiometric subspace is the conservation kernel | S | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_rank` | Stoichiometric rank equals two | S | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_charpoly` | Reduced characteristic polynomial equals $X^2+1$ | S | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_flux` | Surviving fluxes all equal | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_jac` | Deleted-network Jacobian | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_charpoly` | Deleted characteristic polynomial | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced` | Deleted reduced characteristic polynomial | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_pair` | No purely imaginary eigenvalue after deletion | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_crossing` | No Hopf crossing after deletion | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_distinct` | $X(X^2+1)$ not realizable after deletion | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced_distinct` | $X^2+1$ not realizable on the leaf after deletion | C | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_trace_zero` | Vanishing reduced trace forces negative determinant | S | [FeliuKaihnsa/Net4MinimalRank2.lean](FeliuKaihnsa/Net4MinimalRank2.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_conservation` | Linear conservation law of the network | C | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_jacobian` | Explicit reduced Jacobian on the leaf | C | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_witness_rate` | Base rates lie on the parameter family at $m=1$ | C | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_zero_not_stoich` | Zero is not a stoichiometric eigenvalue | C | [FeliuKaihnsa/Net4Hopf.lean](FeliuKaihnsa/Net4Hopf.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_branch` | Family positive equilibrium and factored charpoly | C | [FeliuKaihnsa/Net4Hopf.lean](FeliuKaihnsa/Net4Hopf.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_eigenvalue_data` | Real-root tracking and slope data | C | [FeliuKaihnsa/Net4Hopf.lean](FeliuKaihnsa/Net4Hopf.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing` | Simple Hopf crossing present | C | [FeliuKaihnsa/Net4Hopf.lean](FeliuKaihnsa/Net4Hopf.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing_family` | Unit-frequency crossing, slope $-355/294$ | S | [FeliuKaihnsa/Net4Hopf.lean](FeliuKaihnsa/Net4Hopf.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.net4_lyapunov` | First Lyapunov coefficient $-448865/132006<0$ | S | [FeliuKaihnsa/Net4Lyapunov.lean](FeliuKaihnsa/Net4Lyapunov.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.translated4_real` | Complexified field restricts to the real field | C | [FeliuKaihnsa/Net4Lyapunov.lean](FeliuKaihnsa/Net4Lyapunov.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.four_reaction_counterexamples` | Combined four-channel counterexample | S | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
 
 ### 5.5 Bimolecular reverse implication (`netLV`)
 
 | Lean name | Meaning | Entry | Source |
 |---|---|---|---|
-| `netLV_motif` | Isolated intermediate motif | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLV_channels` | Only-intermediate channels | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLV_stoich` | Full stoichiometric rank | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLV_positive` | Full-network witness rates positive | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLV_equilibrium` | Full-network witness equilibrium | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLV_jacobian` | Full-network Jacobian matrix | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLV_charpoly` | Full charpoly equals $X^3+3X^2+X+2$ | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLV_bimolecular` | Every complex has molecularity at most two | S | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLVFull_flux` | Full-network flux balance $(v,v,v,v+t,t)$ | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLVFull_jac` | Full-network Jacobian in flux parameters | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLVFull_charpoly` | Full-network charpoly in flux parameters | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLVFull_no_pair` | Full network admits no purely imaginary eigenvalue | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLVFull_no_crossing` | Full network admits no Hopf crossing | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLVFull_hurwitz` | Full-network second Hurwitz determinant positive | S | [FeliuKaihnsa/Hurwitz.lean](FeliuKaihnsa/Hurwitz.lean) |
-| `lvUnit_positive` | Deleted-network unit rates positive | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `lvUnit_equilibrium` | Deleted-network unit-rate equilibrium | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `lvUnit_pair` | Deleted network admits a purely imaginary pair | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `lvUnit_charpoly` | Deleted charpoly equals $(X+1)(X^2+1)$ | S | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLVDeleted_flux` | Deleted-network flux balance all equal | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLVDeleted_jac` | Deleted-network Jacobian | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLVDeleted_charpoly` | Deleted-network charpoly in flux parameters | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLVDeleted_distinct` | $X^3+3X^2+X+2$ not realizable after deletion | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
-| `netLVDeleted_hurwitz` | Deleted second Hurwitz determinant vanishes | S | [FeliuKaihnsa/Hurwitz.lean](FeliuKaihnsa/Hurwitz.lean) |
-| `bimolecular_counterexamples` | Combined bimolecular counterexample | S | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_motif` | Isolated intermediate motif | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_channels` | Only-intermediate channels | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_stoich` | Full stoichiometric rank | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_positive` | Full-network witness rates positive | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_equilibrium` | Full-network witness equilibrium | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_jacobian` | Full-network Jacobian matrix | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_charpoly` | Full charpoly equals $X^3+3X^2+X+2$ | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_bimolecular` | Every complex has molecularity at most two | S | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_flux` | Full-network flux balance $(v,v,v,v+t,t)$ | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_jac` | Full-network Jacobian in flux parameters | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_charpoly` | Full-network charpoly in flux parameters | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_pair` | Full network admits no purely imaginary eigenvalue | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_crossing` | Full network admits no Hopf crossing | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_hurwitz` | Full-network second Hurwitz determinant positive | S | [FeliuKaihnsa/Hurwitz.lean](FeliuKaihnsa/Hurwitz.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_positive` | Deleted-network unit rates positive | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_equilibrium` | Deleted-network unit-rate equilibrium | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_pair` | Deleted network admits a purely imaginary pair | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_charpoly` | Deleted charpoly equals $(X+1)(X^2+1)$ | S | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_flux` | Deleted-network flux balance all equal | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_jac` | Deleted-network Jacobian | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_charpoly` | Deleted-network charpoly in flux parameters | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_distinct` | $X^3+3X^2+X+2$ not realizable after deletion | C | [FeliuKaihnsa/NetLVReverseBimolecular.lean](FeliuKaihnsa/NetLVReverseBimolecular.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_hurwitz` | Deleted second Hurwitz determinant vanishes | S | [FeliuKaihnsa/Hurwitz.lean](FeliuKaihnsa/Hurwitz.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.bimolecular_counterexamples` | Combined bimolecular counterexample | S | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
 
 ### 5.6 Two-species boundary (soundness)
 
 | Lean name | Meaning | Entry | Source |
 |---|---|---|---|
-| `planar_discriminants` | Both planar discriminants are nonnegative | C | [FeliuKaihnsa/TwoSpeciesBoundary.lean](FeliuKaihnsa/TwoSpeciesBoundary.lean) |
-| `two_species_full` | Full planar network: nonnegative discriminant, no imaginary pair | S | [FeliuKaihnsa/PlanarNetworks.lean](FeliuKaihnsa/PlanarNetworks.lean) |
-| `two_species_deleted` | Deleted planar network: same spectral exclusion | S | [FeliuKaihnsa/PlanarNetworks.lean](FeliuKaihnsa/PlanarNetworks.lean) |
-| `planar_charpoly_containment` | Deletion realizes the same characteristic polynomial | S | [FeliuKaihnsa/TwoSpeciesBoundary.lean](FeliuKaihnsa/TwoSpeciesBoundary.lean) |
-| `two_species_containment` | Containment of the characteristic polynomial under deletion | S | [FeliuKaihnsa/PlanarNetworks.lean](FeliuKaihnsa/PlanarNetworks.lean) |
-| `planar_reduced_containment` | Every reduced polynomial of the full network is realized by the deletion | S | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.planar_discriminants` | Both planar discriminants are nonnegative | C | [FeliuKaihnsa/TwoSpeciesBoundary.lean](FeliuKaihnsa/TwoSpeciesBoundary.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_full` | Full planar network: nonnegative discriminant, no imaginary pair | S | [FeliuKaihnsa/PlanarNetworks.lean](FeliuKaihnsa/PlanarNetworks.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_deleted` | Deleted planar network: same spectral exclusion | S | [FeliuKaihnsa/PlanarNetworks.lean](FeliuKaihnsa/PlanarNetworks.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.planar_charpoly_containment` | Deletion realizes the same characteristic polynomial | S | [FeliuKaihnsa/TwoSpeciesBoundary.lean](FeliuKaihnsa/TwoSpeciesBoundary.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_containment` | Containment of the characteristic polynomial under deletion | S | [FeliuKaihnsa/PlanarNetworks.lean](FeliuKaihnsa/PlanarNetworks.lean) |
+| `CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment` | Every reduced polynomial of the full network is realized by the deletion | S | [FeliuKaihnsa/Counterexamples.lean](FeliuKaihnsa/Counterexamples.lean) |
 
 ---
 
