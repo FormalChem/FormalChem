@@ -1,6 +1,6 @@
 # An Improved Ionization Bound for Beryllium: $N_c(4) \le 6$
 
-This directory contains the Lean 4 formalization suite (`Conjecture-Be-IonizationBound`, domain `QuantumChemistry`, status `proved`) for the improved negative-ionization bound of the nonrelativistic, spin-$\tfrac12$ beryllium Coulomb Hamiltonian: for every $N \ge 7$ the ground-state infimum satisfies $E(N,4) = E(N-1,4)$, and $H_{N,4}$ has no nonzero $L^2$ eigenfunction at any energy at or below $E(N-1,4)$. Equivalently, the maximal electron count that strictly lowers the energy satisfies $N_c(4) \le 6$, so $\mathrm{Be}^{3-}$, $\mathrm{Be}^{4-}, \ldots$ carry neither a bound state nor a threshold state.
+This directory contains the Lean 4 formalization suite (`Conjecture-Be-IonizationBound`, domain `QuantumChemistry`, status `proved`) for the improved negative-ionization bound of the nonrelativistic, spin-$\tfrac12$ beryllium Coulomb Hamiltonian: for every $N \ge 7$ the ground-state infimum satisfies $E(N,4) = E(N-1,4)$, and $H_{N,4}$ has no nonzero $L^2$ eigenfunction at any energy at or below $E(N-1,4)$. Since $N_c$ counts only strict energy lowering, this implies the bound $N_c(4) \le 6$; the implication is one-way, because $N_c(4) \le 6$ alone would still permit a threshold eigenfunction at some $N \ge 7$. The formal statement is therefore strictly stronger than the bound on $N_c$, and it says that $\mathrm{Be}^{3-}$, $\mathrm{Be}^{4-}, \ldots$ carry neither a bound state nor a threshold state.
 
 > **Verification Status (`Lean 4.36.0` / `Mathlib v4.36.0`):** **7 Lean 4 modules** with **23 registered public theorems** audited under the `standard_only` axiom profile (`{propext, Classical.choice, Quot.sound}`), compiling with **zero `sorry`**, **zero `admit`**, **zero declared `axiom`**, **zero `native_decide`** and **zero `ofReduceBool`**. Nineteen of the 23 theorems are unconditional; the four headline theorems of `Main.lean` are proved relative to the explicit spectral interface described in [Trust Boundary](#trust-boundary-what-the-kernel-checks-and-what-is-assumed) below.
 
@@ -29,8 +29,8 @@ The proof is a single $N$-uniform implementation of Lieb's removal strategy with
    $$-\frac{5340487529285657357740361}{369386059221814466028288} \approx -14.45774\ \text{Ha} \;<\; -\frac{289}{20}\ \text{Ha},$$
    together with the $1s/2s$ orthogonality statement as a Lebesgue integral over $(0,\infty)$ (`NeutralBeTrial.lean`).
 2. **$11$-leaf bivariate Bernstein certificate** for a two-body coercivity polynomial, combined with Legendre–Laplace positive-semidefinite kernels and a Cauchy–Schwarz/AM–GM estimate. This yields the constant screen
-   $$\frac{1}{2}\sum_{i \ne j} \frac{|x_i|^2 + |x_j|^2}{|x_i - x_j|} - 4\sum_i |x_i| \;\ge\; \frac{4N}{7}$$
-   for **all** $N \ge 7$ simultaneously (`HomogeneousBe7.lean`, `BeIonization.HomogeneousBe7.constant_screen_ge_seven`).
+   $$\frac{1}{2}\sum_{i \ne j} \frac{|x_i|^2 + |x_j|^2 + \tfrac12}{|x_i - x_j|} - 4\sum_i |x_i| \;\ge\; \frac{4N}{7}$$
+   for **all** $N \ge 7$ simultaneously and every configuration of **pairwise distinct** $x_1, \ldots, x_N \in \mathbb{R}^3$ (`HomogeneousBe7.lean`, `BeIonization.HomogeneousBe7.constant_screen_ge_seven`).
 3. **Four one-dimensional Riccati supersolution certificates**, comprising $160$ depth-zero rational Bernstein intervals, which pin the spin-excluded negative radial indices at three thresholds:
    - `certS0`: $\ell = 0$, $\tau = -102/25$, no cuts, index $0$;
    - `certS1`: $\ell = 0$, $\tau = -81/100$, one cut at $11/21$, index $\le 1$;
@@ -138,10 +138,10 @@ bash Conjectures/BeIonization/paper/build.sh
 The absence of forbidden commands can be confirmed directly:
 
 ```bash
-grep -rnw "sorry\|admit\|axiom\|native_decide\|ofReduceBool" Conjectures/BeIonization -g "*.lean"
+rg -nw 'sorry|admit|axiom|native_decide|ofReduceBool' Conjectures/BeIonization -g '*.lean'
 ```
 
-which returns no match.
+which returns no match (exit status `1`).
 
 ---
 
@@ -149,7 +149,7 @@ which returns no match.
 
 | Bound | Value at $Z = 4$ | Method |
 |---|---|---|
-| Lieb (1984) $N_c(Z) < 2Z + 1$ | $N_c(4) \le 8$ | Quadratic weight $|x_i|^2$, no moments |
+| Lieb (1984) $N_c(Z) < 2Z + 1$ | $N_c(4) \le 8$ | Linear weight $|x_i|$, triangle inequality, no moments |
 | Nam (2012) $N_c(Z) < 1.22\,Z + 3Z^{1/3}$ | $\approx 9.64$ (weaker than Lieb at $Z=4$) | Quadratic weight, Lieb–Thirring |
 | Benguria–González-Brantes (2025) | bosonic systems only | Coulomb uncertainty, Nam's scheme |
 | **This work** | $N_c(4) \le 6$ | Quadratic weight $r^2 + \tfrac12$, constant screen $g = 4/7$, exact rational certificates |
@@ -170,6 +170,11 @@ Lieb's $2Z + 1$ bound remained the best available for $Z = 4$ for four decades: 
 - D. Hundertmark, N. Pattakos, M. R. Schulz, *On the excess charge problem of atoms*, arXiv:2504.18487 (2025).
 - A. Shelley, C. Yang, D. M. Tartakovsky, *Sharp ionization bounds for helium and lithium* (2026); A. Shelley, D. M. Tartakovsky, *A bound helium dianion does not exist* (2026).
 - G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, Graduate Studies in Mathematics **99**, AMS, 2009.
+
+## Attribution
+
+Work on this module is credited to: Gemini, Claude, GPT, Keqin Hu (`Oasis Era`, `hkq@lvzhou.tech`).
+Human academic responsibility: `Keqin Hu`.
 
 ## License
 

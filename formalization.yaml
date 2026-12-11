@@ -1441,7 +1441,7 @@ entries:
           - MoharGeneral.mohar_d11_triangle_free_lower_gap
 
   - id: Conjecture-Be-IonizationBound
-    title: "Beryllium ionization bound N_c(4) <= 6 via constant-screen quadratic removal, 11-leaf Bernstein screen certificate and four rational Riccati supersolutions"
+    title: "Beryllium ionization bound N_c(4) <= 6, conditional on AtomicSpectralModel, via constant-screen quadratic removal, 11-leaf Bernstein screen certificate and four rational Riccati supersolutions"
     domain: QuantumChemistry
     kind: conjecture
     path: Conjectures/BeIonization

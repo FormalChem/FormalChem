@@ -17,10 +17,10 @@
             pdfkeywords={ionization problem, Beryllium, Coulomb systems,
                          computer-assisted proof, Lean 4, Riccati certificate}]{hyperref}
 
-% --- Author metadata placeholders (drop in at proof stage) ------------------
-\newcommand{\ManuscriptAuthor}{[Author Name(s)]}
-\newcommand{\ManuscriptAffiliation}{[Affiliation(s)]}
-\newcommand{\ManuscriptEmail}{[email@domain]}
+% --- Author metadata --------------------------------------------------------
+\newcommand{\ManuscriptAuthor}{Keqin Hu}
+\newcommand{\ManuscriptAffiliation}{Oasis Era}
+\newcommand{\ManuscriptEmail}{hkq@lvzhou.tech}
 
 % --- Theorem environments ---------------------------------------------------
 \theoremstyle{plain}
@@ -61,7 +61,11 @@
 ($N_c(4)\le 6$) via a Zero-Box Constant-Screen Proof and
 Machine-Checked Certificates in Lean~4}
 
-\author{\ManuscriptAuthor\\[2pt]
+\author{\ManuscriptAuthor\thanks{Human academic responsibility: Keqin Hu.
+The AI systems Gemini, Claude, and GPT were used as instruments of proof
+exploration, certificate construction and manuscript preparation, and are
+acknowledged here as such; Section~\ref{sec:ai} records their individual
+roles and states that no AI system certified any result.}\\[2pt]
 \small \ManuscriptAffiliation\\[2pt]
 \small \ManuscriptEmail}
 
@@ -80,7 +84,11 @@ which gives $N_c(4)\le 8$ for beryllium; this remained the best bound for
 $Z=4$ despite subsequent work, which improved the $Z$-asymptotics but gave
 nothing new at $Z=4$.  We prove $N_c(4)\le 6$: for every $N\ge 7$ one has
 $E(N,4)=E(N-1,4)$, and $H_{N,4}$ has no nonzero $L^2$ eigenfunction at any
-energy at or below $E(N-1,4)$.  Equivalently, $\mathrm{Be}^{3-}$,
+energy at or below $E(N-1,4)$.  Since $N_c$ counts only strict energy
+lowering, this implies $N_c(4)\le 6$.  The implication is one-way: the
+formal statement is strictly stronger than the bound on $N_c$, because
+$N_c(4)\le 6$ alone would still permit a threshold eigenfunction at some
+$N\ge7$.  In particular $\mathrm{Be}^{3-}$,
 $\mathrm{Be}^{4-},\dots$ carry no bound state and no threshold state at all.
 The proof is a single, $N$-uniform implementation of Lieb's removal strategy
 with the quadratic weight $r^2+\tfrac12$ and a \emph{constant} screen
@@ -115,7 +123,12 @@ Hylleraas--Temple lower bound $E(2,4)>-13.655794$~Ha together with a
 branchwise IMS exterior gap restores positivity $(2\sqrt3-3)\approx+0.4641$
 on the three-electron channel, yet the exact rational upper bounds that we
 compute remain strictly negative for every one-body screen in the tested
-families, including core-vanishing $C^{1,1}$ weights.  The cases $N=6$ and $N=5$ are therefore
+families, including core-vanishing $C^{1,1}$ weights.  The $N=6$ material is
+exploratory: the sixth-order Hylleraas polynomial and the $119$ branchwise
+IMS exterior gaps come from our own external computational reports whose raw
+coefficients and leaf data are not included in the accompanying repository
+and therefore cannot be recomputed from it.  No formal theorem about
+$N\ge7$ depends on any $N=6$ data.  The cases $N=6$ and $N=5$ are therefore
 left open and are not claimed.
 \end{abstract}
 
@@ -170,8 +183,8 @@ $N<1.4811Z+3.1516Z^{1/3}$ valid for $Z\ge12$
 \cite{hoffmann1983,gridnev2012,bellazzini2014,simon2000}; the early
 geometric methods are those of \cite{sigal1982,sigal1984,ruskai1982} and
 the asymptotic neutrality theory of
-\cite{lieb1988,fefferman1990,seco1990} explains why $N_c(Z)\sim Z$ up to a
-constant.
+\cite{lieb1988,fefferman1990,seco1990} explains why $N_c(Z)/Z\to1$ as
+$Z\to\infty$.
 
 At $Z=4$ the situation was, until now, exactly as in 1984.  Table~\ref{tab:prior}
 collects the bounds available at $Z=4$.
@@ -712,9 +725,10 @@ function: with $f=\sqrt a$ one has $f''+2f'/r = a^{-1/2}-r^2a^{-3/2}+
 2a^{-1/2}=(3a-r^2)/a^{3/2}=(3\beta+2r^2)/a^{3/2}$.
 
 \begin{lemma}[Substitution identity]\label{lem:subst}
-Let $a\in C^{1,1}((0,\infty))$ be positive, let
-$W:(0,\infty)\to\R$ be locally bounded, and put $\psi=a^{1/2}\varphi$.  For
-$\varphi\in C_c^\infty(\R^3)$,
+Let $\beta>0$ and $a(r)=r^2+\beta$, so $a$ is smooth with $a\ge\beta>0$.  Let
+$W:(0,\infty)\to\R$ be locally bounded with
+$W/a\in L^1_{\mathrm{loc}}((0,\infty);r^2\dd r)$, and put
+$\psi=a^{1/2}\varphi$.  For $\varphi\in C_c^\infty(\R^3)$,
 \begin{equation}\label{eq:subst}
 \frac12\int a\abs{\nabla\varphi}^2+\int W\abs{\varphi}^2
 =\frac12\int\abs{\nabla\psi}^2
@@ -1711,7 +1725,7 @@ On $[R_{\mathrm{end}},\infty)$ set $y=\alpha_{\mathrm{tail}}/r$.  Then
 T_{\mathrm{tail}}(r):=-4ra-2\tau r^2a-r^4
 +\bigl(\ell(\ell+1)-\alpha(\alpha-1)\bigr)a^2\;\ge\;0 ,
 \end{equation}
-and $T_{\mathrm{tail}}$ has degree $4$.
+and $T_{\mathrm{tail}}$ has degree at most $4$.
 \end{lemma}
 
 \begin{proof}
@@ -2076,14 +2090,28 @@ The proof of Theorem~\ref{thm:main} fails at $N=6$ for a reason that can be
 located precisely: $\delta_6=-\frac{681}{1000}<0$ in
 Lemma~\ref{lem:homogeneous}.  This section reports what we established about
 that failure.  \emph{None} of the statements in this section is a theorem
-about $N=6$ or $N=5$.  They are of exactly two kinds: rigorous statements
-about specific inequalities (an asymptotic coefficient computed exactly, and
-a certified lower bound for $E(2,4)$), and finite numerical evidence whose
-margins were sampled over explicitly listed families and are reported as
-such.  Every sampled margin in those families is negative, and the named
-candidates admit exact rational upper bounds that are negative; we make no
-claim that a screen outside the tested families cannot work, and we do not
-claim that $N=6$ is unbound.
+about $N=6$ or $N=5$.  They are of exactly two kinds: statements that are
+unconditional in the text (the exact asymptotic coefficients, computed by
+hand), and computational reports --- finite numerical evidence whose margins
+were sampled over explicitly listed families, and external computational
+reports introduced below --- which are reported as such.  Every sampled
+margin in those families is negative, and the named candidates admit exact
+rational upper bounds that are negative; we make no claim that a screen
+outside the tested families cannot work, and we do not claim that $N=6$ is
+unbound.
+
+Two of the numbers in this section originate outside this repository: the
+sixth-order Hylleraas polynomial that yields the core bound
+\eqref{eq:temple}, and the $119$ branchwise IMS exterior gaps.  Their raw
+inputs --- the polynomial's coefficients and the leaf data of the gap
+search --- are not published with this work, so neither figure can be
+recomputed from the repository or from the text.  We therefore report them
+as \emph{external computational reports}, not as results reproduced here, and
+we attach no certification beyond the exact rational arithmetic performed on
+the coefficients as stated.  Every formal theorem about $N\ge7$ --- the
+screen of Theorem~\ref{thm:screen}, the four Riccati certificates and the
+four headline statements of \code{Main.lean} --- is independent of all $N=6$
+data.
 
 \subsection{The tetrahedral escape channel}
 
@@ -2109,7 +2137,9 @@ the negative coefficient is the continuous limit of $\delta_6<0$.
 To go beyond two moments one needs a third moment, hence an exterior gap for
 a core of at most two electrons, hence a lower bound for $E(2,4)$.  A
 sixth-order Hylleraas trial function $\exp(-4s)C(s,\xi,d)$ in the even
-$\xi$ sector gives expectation $\mu\approx-13.655556$~Ha with variance at
+$\xi$ sector --- an external computational report, whose polynomial
+coefficients are not published with this work --- gives expectation
+$\mu\approx-13.655556$~Ha with variance at
 most $0.000867$; with the spin-antisymmetric second eigenvalue bounded below
 by $-10$~Ha, Temple's inequality
 $E\ge\mu-(\lambda_2-\mu)^{-1}\lVert(H-\mu)\psi\rVert^2$ gives the rigorous
@@ -2122,7 +2152,8 @@ With this core bound and the threshold assumption $E(5,4)\le E(4,4)\le U$
 high-precision variational Rayleigh--Ritz value $-14.66736$~Ha for neutral
 beryllium \cite{sims2014}),
 branchwise IMS localization with the cutoffs $b_1=1.25$, $b_2=1.5$,
-$b_3\in\{5.75,8\}$ certifies $119$ exterior gaps; representative values are
+$b_3\in\{5.75,8\}$ certifies $119$ exterior gaps (again an external
+computational report, with the leaf data not published); representative values are
 $d_1=8.352187$, $d_2=1.742867$, $d_3=0.186944$ (at $b_3=5.75$) and
 $d_3=0.429562$ (at $b_3=8$), all with $U=-14.665$~Ha.
 
@@ -2192,11 +2223,12 @@ $3.83\times10^{-4}$ at mesh $h=0.05$.  Within this family:
  antisymmetrize.  No single-body screen can repair a form whose infimum is
  already negative.
 \item At $\beta>0$ we optimized $192$ fixed shapes (112 hinge, 80 other)
- over $\beta\in[0,2]$, $\theta\in\{0,0.35\}$ and $r_0\in[0,2]$ jointly with
- the screen, the moment coefficients and the piecewise curvature.  Every
- sampled margin is negative (best $-0.012187$); the rational enclosure for
- the best joint candidate at $\beta=0.01$,
- $\theta=0.55$ is
+ over $\beta\in[0,2]$ and $r_0\in[0,2]$ jointly with the screen, the moment
+ coefficients and the piecewise curvature, first on the initial angular grid
+ $\theta\in\{0,0.35\}$ and then on the extended grid
+ $\theta\in[0,0.84]$.  Every sampled margin is negative (best $-0.012187$);
+ the rational enclosure for the best joint candidate, at $\beta=0.01$ and
+ $\theta=0.55$ from the extended grid, is
  \begin{equation}\label{eq:joint}
  -\frac{17977}{5000000}=-0.0035954 ,
  \end{equation}
@@ -2578,6 +2610,12 @@ $\tau_2+g=\frac{6}{35}$ is positive, so the margin is minimal at $N=7$.
 
 \subsection*{A.3.4 The $N=6$ witnesses}
 
+The first two coefficients are exact; the core bound and the sampled bounds
+below rest on external computational reports (Section~\ref{sec:n6}), namely
+the sixth-order Hylleraas coefficients and the leaf data of the IMS gap
+search, which are not published with this work.  The displayed values are
+exact rational evaluations of the stated functionals, not independent
+recomputations.
 \begin{equation*}
 3\sqrt6-8=-0.651531\ldots,\qquad
 2\sqrt3-3=+0.464102\ldots,\qquad
