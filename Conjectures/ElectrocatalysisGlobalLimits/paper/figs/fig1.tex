@@ -1,0 +1,101 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{cbblue}{RGB}{32,92,168}
+\definecolor{cbred}{RGB}{180,40,45}
+\definecolor{cbteal}{RGB}{20,130,120}
+\definecolor{cborange}{RGB}{210,120,20}
+\definecolor{cbgray}{RGB}{110,110,110}
+
+\pgfplotsset{
+  paperaxis/.style={
+    width=7.2cm, height=5.65cm,
+    tick label style={font=\scriptsize,
+      /pgf/number format/fixed, /pgf/number format/precision=2},
+    label style={font=\small},
+    title style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none, inner sep=1pt},
+    axis line style={line width=0.45pt},
+    tick style={line width=0.45pt},
+    major tick length=2pt,
+    every axis plot/.append style={line width=0.9pt},
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}
+% ---------------------------------------------------------------- panel (a)
+\begin{axis}[
+  paperaxis,
+  name=axa,
+  xmin=0.05, xmax=1.0, ymin=1e-8, ymax=2e9,
+  ymode=log, scaled x ticks=false,
+  xlabel={overpotential $\eta$ (V vs RHE)},
+  ylabel={$J/(\nu e^{-\beta E_a})$},
+  title={(a) 4-step OER with $G_3^0-G_1^0=\delta$},
+  legend pos=north west,
+  legend cell align=left,
+  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.9, text opacity=1, inner sep=1pt},
+  xtick={0.05,0.2,0.4,0.6,0.8,1.0},
+  xticklabels={0.05,0.2,0.4,0.6,0.8,1.0},
+  ytick={1e-6,1e-2,1e2,1e6},
+  yticklabels={$10^{-6}$,$10^{-2}$,$10^{2}$,$10^{6}$},
+  clip mode=individual,
+]
+\addplot[cbblue, dashed, line width=1.0pt]
+  table[x index=0, y index=1] {../data/fig1a_curves.dat};
+\addlegendentry{unconstrained ceiling}
+\addplot[cbred, line width=1.1pt, dash pattern=on 4pt off 2pt]
+  table[x index=0, y index=2] {../data/fig1a_curves.dat};
+\addlegendentry{LSR unified ceiling}
+\addplot[black, line width=0.9pt]
+  table[x index=0, y index=3] {../data/fig1a_curves.dat};
+\addlegendentry{exact, centered family}
+\addplot[cborange, densely dotted, line width=1.3pt]
+  table[x index=0, y index=4] {../data/fig1a_curves.dat};
+\addlegendentry{single term $J_{\mathrm{single}}$}
+
+\addplot[cbgray, densely dotted, line width=0.7pt, forget plot]
+  coordinates {(0.37,1e-8) (0.37,2e9)};
+\node[font=\scriptsize, anchor=south west, cbgray]
+  at (axis cs:0.378,1.5e-8) {$\eta_{\mathrm{TD}}=0.37$ V};
+
+\draw[<->, cbgray, line width=0.5pt]
+  (axis cs:0.93,2.70e4) -- (axis cs:0.93,1.81e7);
+\node[font=\scriptsize, anchor=east, cbgray]
+  at (axis cs:0.915,2.2e5) {$\times\,1/670$};
+\end{axis}
+
+% ---------------------------------------------------------------- panel (b)
+\begin{axis}[
+  paperaxis,
+  at={(axa.east)}, anchor=west, xshift=1.15cm,
+  xmin=0.05, xmax=1.0, ymin=1.9, ymax=4.1,
+  scaled x ticks=false,
+  xlabel={overpotential $\eta$ (V)},
+  ylabel={$J_{\mathrm{single}}/J=Z/M$},
+  title={(b) single-term overestimation, centered configuration},
+  xtick={0.05,0.2,0.4,0.6,0.8,1.0},
+  xticklabels={0.05,0.2,0.4,0.6,0.8,1.0},
+  ytick={2.0,2.5,3.0,3.5,4.0},
+]
+\addplot[cbteal, line width=1.1pt]
+  table[x index=0, y index=3] {../data/fig1b_ratio.dat};
+\addplot[black, dashed, line width=0.6pt, domain=0.05:1.0, samples=2, forget plot]
+  {2};
+\node[font=\scriptsize, anchor=south east] at (axis cs:0.985,2.02) {$Z/M=2$};
+
+\addplot[cbgray, densely dotted, line width=0.7pt, forget plot]
+  coordinates {(0.12333,1.9) (0.12333,4.1)};
+\filldraw[cbteal] (axis cs:0.12333,3.99993) circle (1.8pt);
+\node[font=\scriptsize, cbgray, anchor=west, align=left]
+  at (axis cs:0.165,3.62) {$\ell=2u$ transition\\ at $\eta=0.1233$ V};
+\draw[->, cbgray, line width=0.5pt] (axis cs:0.168,3.72) -- (axis cs:0.132,3.97);
+\node[font=\scriptsize, cbteal, anchor=east]
+  at (axis cs:0.93,2.72) {strict: $Z/M>2$ for all $\eta>0$};
+\end{axis}
+\end{tikzpicture}
+\end{document}

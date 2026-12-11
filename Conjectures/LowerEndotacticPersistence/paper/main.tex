@@ -1,0 +1,2513 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,patterns}
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle={Uniform Persistence of Bounded Trajectories in Arbitrary-Dimension Lower-Endotactic Reaction Networks},
+  pdfauthor={Keqin Hu},
+  pdfsubject={Dynamical systems: persistence and permanence of reaction networks (MSC 34D05, 92C42)},
+  pdfkeywords={reaction networks; persistence; endotactic networks; Caratheodory solutions;
+               measurable rates; generalized mass action; formal verification; Lean 4},
+  colorlinks=true,
+  linkcolor=blue!45!black,
+  citecolor=blue!45!black,
+  urlcolor=blue!45!black
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cL}{\Lambda}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\st}{\text{ s.t. }}
+\newcommand{\Lean}[1]{\textsf{#1}}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator*{\essinf}{ess\,inf}
+\DeclareMathOperator{\dist}{dist}
+
+\captionsetup{font=small,labelfont=bf}
+
+\title{\bfseries Uniform Persistence of Bounded Trajectories\\[2pt]
+in Arbitrary-Dimension Lower-Endotactic Reaction Networks}
+\author{Keqin Hu\thanks{%
+  \emph{Oasis Era}. E-mail: \texttt{hkq@lvzhou.tech}.\quad
+  \emph{AI assistance.} This work was carried out by the named author with substantial
+  assistance from large language model systems, whose contributions are described in
+  \S\ref{sec:acknowledgements}: Gemini for the literature audit and proof design,
+  Claude for independent design and code auditing of the Lean~4 development and
+  manuscript preparation, and GPT for the Lean~4 proof engineering and independent
+  mathematical auditing. The author directed the work, checked every
+  statement independently, and is solely responsible for the content of this article.
+  The formalization and the source of this manuscript are available at
+  \url{https://github.com/FormalChem/FormalChem}.}}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+We prove that in a finite \emph{lower-endotactic} reaction network with arbitrary real
+complexes, every bounded positive Carath\'eodory solution whose rate history is confined to a
+compact positive box admits a lower bound for each species that is positive and
+\emph{uniform} in the initial state, in the measurable rate history, and in time. The bound
+depends only on the network, the rate box, an a priori upper bound for the trajectory, and a
+lower bound for the initial state. This settles, in every dimension $d\ge 1$ and for measurable time-varying rates, the
+lower-endotactic persistence problem, which was previously resolved only when the
+stoichiometric subspace has dimension at most two; the integer-complex, autonomous
+mass-action case is the problem formulated by Pantea and by Craciun--Nazarov--Pantea.
+
+The proof is built on a one-sided affine certificate on the cube $[0,1]^d$. After a bounded
+solution is normalized into $(0,1/2]^d$, a finite family of affine functionals with slopes in
+$\R_{\ge0}^d$ resolves the vector field near the lower face, and a monotonicity lemma for
+finite minima of absolutely continuous functions rules out first contact with a level set.
+The nonnegativity of the slopes is exactly what lower-endotacticity provides, and the strict
+margin $u_i\le 1/2<1$ decouples the uncontrolled upper face.
+
+We also exhibit an explicit seven-reaction, three-dimensional lower-endotactic network that is
+neither ordinary endotactic nor weakly reversible, that possesses a bounded positive
+equilibrium, and from which a positive trajectory blows up in finite time; a separate
+two-dimensional global unbounded counterexample shows that the upper-bound hypothesis cannot be
+removed from the main theorem. Together, these examples mark the precise structural boundary at
+which the two-sided barrier arguments available for weakly reversible and ordinary endotactic
+networks necessarily fail. The same technique is extended to generalized mass-action systems
+with linkage-class scaling and negative inhibitory kinetic orders (Regime~2A). All core
+persistence theorems, the structural and non-existence properties of the three-dimensional
+network, and the Regime~2A generalized mass-action results (summarized in
+Table~\ref{tab:correspondence}) are formalized in Lean~4 with Mathlib; the development comprises
+seven modules and $1{,}444$ lines, contains no \texttt{sorry}, and compiles without warnings
+under \texttt{-DwarningAsError=true}, while the four classical analytical complements are
+explicitly delineated in Section~\ref{sec:lean}.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Key words.} reaction networks; persistence; endotactic networks; Carath\'eodory
+solutions; measurable rates; generalized mass action; formal verification.
+
+\medskip
+\noindent\textbf{Mathematics Subject Classification.} 34D05, 92C42, 34A34, 37N25, 68V20.
+
+\tableofcontents
+
+\bigskip
+
+\section{Introduction}
+
+\subsection{Persistence and the extinction problem}
+
+A reaction network generates a dynamical system on the positive orthant
+$\R_{>0}^d$ whose orbits describe the evolution of species concentrations. An orbit is
+\emph{persistent} if none of its $\omega$-limit points lies on the boundary
+$\partial\R^d_{\ge0}$, and it is \emph{uniformly persistent} if a single positive threshold
+separates every species from zero at all times.
+
+The two notions must be distinguished from the convergence of individual coordinates to
+zero. A bounded positive orbit may have limit inferior zero for some coordinate without that
+coordinate converging to zero, by oscillating towards the boundary; what persistence excludes
+is precisely the presence of a boundary point in the $\omega$-limit set. For an orbit that is
+bounded above and takes values in $\R^d_{>0}$ the two formulations agree: the $\omega$-limit
+set is a nonempty compact set, the limit inferior of each coordinate is attained at one of
+its points, and therefore the absence of boundary $\omega$-limit points is equivalent to
+$\liminf_{t\to\infty}x_i(t)>0$ for every~$i$. Uniform persistence strengthens this by
+requiring a single threshold valid for a whole family of orbits, and it is the property
+established in this paper.
+
+Deciding persistence from the reaction graph alone is one of the central problems of chemical
+reaction network theory. It is also a problem on which the qualitative hypotheses that make
+the graph readable---weak reversibility, complex balance, detailed balance---are markedly
+stronger than what the dynamics requires. The \emph{endotactic} condition of Craciun, Nazarov
+and Pantea \cite{craciun2013} was introduced precisely to weaken those hypotheses to a
+geometric statement about the directions in which a network can push a trajectory away from
+the boundary: every reaction that could drive a species to extinction must be dominated, in
+the sense of the source complex it draws on, by a reaction that drives the trajectory back
+into the interior.
+
+The weakest form of the condition tests only the directions of the positive orthant. A network
+is \emph{lower endotactic} if every reaction that is essential in a nonnegative direction $r$
+and whose source complex minimizes $r\cdot y$ among essential sources has $r\cdot\nu>0$,
+where $\nu$ is the reaction vector. Lower-endotactic networks need not be weakly reversible,
+and they need not even be endotactic: the class admits networks in which some species grows
+without bound. The persistence question for this class is the subject of the present paper.
+
+\subsection{The endotactic hierarchy}
+
+Throughout, $N$ is a finite set $\cR\subset\R^d\times\R^d$ of ordered pairs
+$(y_e,y'_e)$ with $y_e\ne y'_e$; we call $y_e$ the \emph{source complex}, $y'_e$ the
+\emph{target complex}, and $\nu_e=y'_e-y_e$ the \emph{reaction vector}. The complexes need not
+be nonnegative vectors: all our statements are about \emph{real} complexes, which allows
+kinetic orders outside the stoichiometric cone, and hence covers power-law kinetics with
+negative exponents.
+
+\begin{definition}[Endotacticity]\label{def:endotactic}
+Let $r\in\R^d$ and let $e\in\cR$. The reaction $e$ is \emph{$r$-essential} if
+$r\cdot\nu_e\ne0$. The network $N$ is \emph{$r$-endotactic} if every $r$-essential reaction $e$
+whose source minimizes $r\cdot y$ over all $r$-essential sources satisfies $r\cdot\nu_e>0$.
+The network $N$ is
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item \emph{ordinary endotactic} (or simply \emph{endotactic}) if it is $r$-endotactic for
+every $r\in\R^d$;
+\item \emph{lower endotactic} if it is $r$-endotactic for every $r\in\R^d_{\ge0}$.
+\end{itemize}
+\end{definition}
+
+\begin{remark}
+Definition~\ref{def:endotactic} is the minimal-source-face formulation of Pantea
+\cite[Definition~3.5]{pantea2012}, equivalent over finite networks to the sweep formulation of
+Craciun--Nazarov--Pantea \cite[\S6.1]{craciun2013} and to the witness form of
+Johnston--Pantea--Donnell \cite[Definition~3.1(2)]{jpd2016}. Section~\ref{sec:setting} makes
+the equivalences explicit and proves them, since the proof of the main theorem uses the
+witness form and the single-witness refinement in an essential way.
+\end{remark}
+
+The restriction to $r\ge0$ is not a technical convenience. Testing $r\ge0$ controls the
+\emph{minimal}-source face, hence the directions in which a species is driven to extinction;
+testing all $r\in\R^d$ additionally controls the \emph{maximal}-source face, hence the
+directions in which a species is driven to infinity. Ordinary endotacticity therefore excludes
+blow-up, while lower endotacticity does not. Section~\ref{sec:separation} constructs an
+explicit lower-endotactic network that blows up in finite time from a positive initial
+condition, which shows that the distinction is real and not an artefact of the definitions.
+
+Every weakly reversible network is ordinary endotactic, and every ordinary endotactic network
+is lower endotactic. Both inclusions are strict for the questions considered here.
+
+\subsection{The state of the art, and the precise gap closed here}
+
+For networks whose stoichiometric subspace has dimension at most two, persistence was
+established by Pantea \cite[Theorem~5.1]{pantea2012} for networks all of whose stoichiometric
+subnetworks are lower endotactic, and Craciun--Nazarov--Pantea
+\cite[Corollary~6.3]{craciun2013} treat the two-species lower-endotactic case. The
+higher-dimensional case, $d\ge3$, remained open. In the past year a series of results has
+resolved closely related but strictly different problems:
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Weak reversibility.} The permanence theorem of \cite{openai2026} (Result~149 of
+the \texttt{openai/math} formalization, commit \texttt{1581d4c}, released under the Apache
+License~2.0) covers autonomous weakly reversible mass-action networks and proceeds by
+two-sided affine barriers indexed by slopes in $[-1,1]^d$.
+\item \emph{Endotactic permanence.} Two results of Mislan treat the ordinary-endotactic
+class. The first \cite{mislan2026} proves endotactic permanence together with a quantitative
+recovery statement under vanishing reverse rates. The second \cite{palomar2026} establishes
+uniform permanence for ordinary endotactic networks with real complexes and measurable rates
+confined to a compact box, and states explicitly that its definition tests all $r\in\R^d$,
+so that restricting to $r\in\R^d_{\ge0}$ produces the strictly weaker lower-endotactic class,
+which it does not cover: the two-sided boxes $[h,h^{-1}]^d$ on which the argument rests fail
+in the presence of blow-up.
+\item \emph{Toric differential inclusions.} Craciun \cite{craciun2026} develops toric
+differential inclusions for globally attracting complex-balanced and ordinary endotactic
+systems.
+\item \emph{Complex and detailed balance.} Wiuf \cite{wiuf2026} proves the global attractor
+conjecture for complex-balanced mass-action networks satisfying a realizable-siphon condition,
+and Lv--Ni--Wang--He \cite{lv2026} establish global convergence for detailed-balanced
+mass-action systems.
+\item \emph{Positive transversality.} Feliu \cite{feliu2026} proves persistence of bounded
+trajectories in positively transverse reaction networks, with nonnegative integer complexes
+and constant positive rates, and proves that positive transversality and lower endotacticity
+are incomparable: neither class contains the other. For the lower-endotactic class the only
+persistence result available there is the two-dimensional theorem of \cite{pantea2012}.
+\item \emph{Regularity.} Xu \cite{xu2026} establishes regularity of binary mass-action
+systems and of second-order endotactic systems, a non-explosivity statement obtained under
+two-sided hypotheses.
+\end{itemize}
+
+The present paper fills the remaining gap. Its main theorem is stated for real complexes and
+measurable, bounded, time-varying rates, it does not assume weak reversibility, ordinary
+endotacticity, positive transversality, or any bound on the stoichiometric dimension, and the
+conclusion is a uniform positive lower bound for bounded trajectories. In particular it
+covers the network of Section~\ref{sec:separation}, which lies outside the weakly reversible,
+strongly endotactic, and ordinary endotactic classes treated by two-sided permanence theorems.
+
+\subsection{Results}
+
+\begin{itemize}[leftmargin=2em,itemsep=3pt]
+\item \textbf{Theorem~\ref{thm:main}} (uniform persistence). For every $d\ge1$, every finite
+lower-endotactic real-complex network $N$, every compact positive rate box
+$[k_{\min},k_{\max}]$, every upper bound $M>0$, and every $0<\delta_0\le M$, there is
+$\eps>0$ depending only on these data such that every global positive Carath\'eodory solution
+under any admissible measurable rate history in $[k_{\min},k_{\max}]$, with
+$\delta_0\le x_i(0)$ and $x_i(t)\le M$ for all $t\ge0$, satisfies $x_i(t)\ge\eps$ for all
+$t\ge0$ and all $i$. Consequently $\liminf_{t\to\infty}x_i(t)\ge\eps$.
+\item \textbf{Corollary~\ref{cor:classical}} (classical mass action). For a classical reaction
+network with integer complexes, constant positive rate vector, and a global positive bounded
+solution, the same conclusion holds. This resolves the higher-dimensional case of the
+lower-endotactic persistence problem formulated in \cite{pantea2012,craciun2013,jpd2016}, and
+in addition covers real complexes and measurable rate histories, to which the formulations
+there do not apply.
+\item \textbf{Section~\ref{sec:separation}} (separation). An explicit seven-reaction,
+three-dimensional lower-endotactic network $N_{3\mathrm{D}}$ with vector field
+$\dot x=z-x^2$, $\dot y=x-y^2$, $\dot z=y-2z^2+z^3$ is shown to be lower endotactic but
+neither ordinary endotactic nor weakly reversible; to admit the bounded positive equilibrium
+$(1,1,1)$, which is locally asymptotically stable; and to admit no global positive solution
+from $(1,1,4)$. The unique maximal positive solution from that point in fact blows up in
+finite time no later than $t=1/4$.
+\item \textbf{Theorem~\ref{thm:gmas}} and \textbf{Corollary~\ref{cor:gmas-global}} (generalized
+mass action). Uniform persistence is established for generalized mass-action systems whose
+kinetic complexes are obtained from the stoichiometric complexes by a linkage-class scaling,
+a common positive diagonal change of variables, and an arbitrary real shift---the Regime~2A
+of the generalized mass-action calculus. Negative inhibitory kinetic orders are permitted.
+\item \textbf{Section~\ref{sec:lean}} (formal verification). The persistence theorems, the
+structural classification of Section~\ref{sec:separation}, the non-existence of a global
+positive solution from $(1,1,4)$, and the Regime~2A results are verified in Lean~4 with
+Mathlib. The linearised stability of Proposition~\ref{prop:3deq}, the uniform bound on
+compact subsets of the basin used in Corollary~\ref{cor:3dpersist}, and the classical
+explosion statement of Proposition~\ref{prop:explosion} are analytical complements and are not
+part of the formal development.
+\end{itemize}
+
+\subsection{Why the one-sided regime is genuinely different}
+
+The results listed in \S1.3 all rest, in one form or another, on trapping a normalized
+trajectory inside a \emph{two-sided} box $[h,h^{-1}]^d$ in which the exponent of the
+logarithmic coordinate ranges over $[-1,1]^d$. Two-sidedness is what makes such an argument
+unconditional: slopes with negative entries are available, and the maximal-source face
+$r\le0$ is tested by ordinary endotacticity, so the barrier excludes both the extinction face
+and the blow-up face with no prior information about the size of the solution.
+
+For a lower-endotactic network no such certificate exists, for a structural reason: the
+certificate family would need slopes in $[-1,1]^d$, and the lower-endotactic hypothesis says
+nothing about $r$-essential reactions when $r$ has a negative entry. The remedy is to build
+the certificate on the one-sided cube $[0,1]^d$, where every slope lies in $\R^d_{\ge0}$ and
+the lower-endotactic hypothesis applies verbatim. The price is that the trap
+$[h,1]^d$ controls only the lower face. That price is paid by the a priori upper bound: after
+normalizing by $2M$, the trajectory lies in $(0,1/2]^d$, and the upper face $u_i=1$ of the
+trap is unreachable by a strict margin of one half. Figure~\ref{fig:boxes} illustrates the two
+geometries side by side.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0,>=Stealth]
+  % ================= left panel: two-sided box =================
+  \begin{scope}
+    \fill[blue!6] (0.60,0.60) rectangle (3.80,3.80);
+    \draw[thick] (0.60,0.60) rectangle (3.80,3.80);
+    \fill[red!16] (0.60,0.60) rectangle (1.00,1.00);
+    \draw[red!70!black,thick] (0.60,0.60) rectangle (1.00,1.00);
+    \node[red!70!black,font=\scriptsize] at (0.80,0.80) {$L_h$};
+    \draw[->] (0,0) -- (4.5,0) node[right,font=\small] {$u_1$};
+    \draw[->] (0,0) -- (0,4.4) node[above,font=\small] {$u_2$};
+    % horizontal faces carry u_2, vertical faces carry u_1
+    \node[font=\scriptsize,below] at (2.20,0.60) {$u_2=h$};
+    \node[font=\scriptsize,above] at (2.20,3.80) {$u_2=h^{-1}$};
+    \node[font=\scriptsize,left,rotate=90]  at (0.44,2.20) {$u_1=h$};
+    \node[font=\scriptsize,right,rotate=90] at (3.96,2.20) {$u_1=h^{-1}$};
+    % slopes range over all four quadrants
+    \foreach \a in {-135,-90,-45,0,45,90,135}{
+      \draw[gray!75,thin,->] (2.20,2.20) -- ++(\a:1.15);
+    }
+    \node[gray!55!black,font=\scriptsize] at (1.30,3.35) {$[-1,1]^2$};
+    \draw[very thick,green!45!black,->]
+      plot[smooth] coordinates {(1.45,1.30) (2.10,2.45) (2.75,1.95) (3.30,2.95)};
+    \node[font=\small\bfseries] at (2.20,-0.80) {(a) ordinary endotactic};
+    \node[font=\scriptsize,align=center] at (2.20,-1.40)
+      {slopes in $[-1,1]^d$; both faces excluded};
+  \end{scope}
+  % ================= right panel: one-sided box =================
+  \begin{scope}[xshift=7.3cm]
+    \fill[blue!6] (0.60,0.60) rectangle (3.80,3.80);
+    % upper-bound exclusion region: u_1 > 1/2 or u_2 > 1/2
+    \fill[gray!20,pattern=north east lines,pattern color=gray!55]
+      (2.30,0.60) rectangle (3.80,3.80);
+    \fill[gray!20,pattern=north east lines,pattern color=gray!55]
+      (0.60,2.30) rectangle (3.80,3.80);
+    \draw[thick] (0.60,0.60) rectangle (3.80,3.80);
+    \draw[dashed,thick] (2.30,0.60) -- (2.30,3.80);
+    \draw[dashed,thick] (0.60,2.30) -- (3.80,2.30);
+    \fill[red!16] (0.60,0.60) rectangle (1.00,1.00);
+    \draw[red!70!black,thick] (0.60,0.60) rectangle (1.00,1.00);
+    \node[red!70!black,font=\scriptsize] at (0.80,0.80) {$L_h$};
+    \draw[->] (0,0) -- (4.5,0) node[right,font=\small] {$u_1$};
+    \draw[->] (0,0) -- (0,4.4) node[above,font=\small] {$u_2$};
+    \node[font=\scriptsize,below] at (2.20,0.60) {$u_2=h$};
+    \node[font=\scriptsize,above] at (2.20,3.80) {$u_2=1$};
+    \node[font=\scriptsize,left,rotate=90]  at (0.44,2.20) {$u_1=h$};
+    \node[font=\scriptsize,right,rotate=90] at (3.96,2.20) {$u_1=1$};
+    \node[font=\scriptsize,right] at (2.36,0.95) {$u_1=\tfrac12$};
+    \node[font=\scriptsize,above] at (1.10,2.32) {$u_2=\tfrac12$};
+    % slopes range over the first quadrant only
+    \foreach \a in {0,22,45,67,90}{
+      \draw[gray!75,thin,->] (1.20,1.20) -- ++(\a:1.30);
+    }
+    \node[gray!55!black,font=\scriptsize] at (2.00,0.90) {$[0,1]^2$};
+    \draw[very thick,green!45!black,->]
+      plot[smooth] coordinates {(1.15,1.10) (1.75,1.85) (2.05,1.45) (2.25,1.95)};
+    \node[font=\small\bfseries] at (2.20,-0.80) {(b) lower endotactic};
+    \node[font=\scriptsize,align=center] at (2.20,-1.40)
+      {slopes in $[0,1]^d$; upper face unreachable};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two barrier geometries, drawn in the $(u_1,u_2)$-plane; the horizontal axis is
+$u_1$ and the vertical axis is $u_2$, so the horizontal faces are the level sets
+$u_2=\text{const}$ and the vertical faces are the level sets $u_1=\text{const}$. (a) In the
+ordinary-endotactic and weakly reversible theory the certificate is indexed by slopes in
+$[-1,1]^d$ --- the families of directions shown span all four quadrants --- and traps a
+normalized trajectory in the two-sided box $[h,h^{-1}]^d$; both the lower face (extinction)
+and the upper face (blow-up) are excluded, and no a priori size information is needed.
+(b) In the lower-endotactic theory the certificate must be indexed by slopes in $[0,1]^d$,
+since the hypothesis constrains only nonnegative directions, so only the first-quadrant
+directions are available. The trap is then one-sided, $[h,1]^d$, and controls only the lower
+faces; after normalization by the a priori upper bound the trajectory lies in
+$(0,\tfrac12]^d$, so it never enters the hatched region $\{u_1>\tfrac12\}\cup
+\{u_2>\tfrac12\}$, and in particular never reaches the upper faces $u_i=1$. This decoupling
+is the mechanism of Theorem~\ref{thm:main}.}
+\label{fig:boxes}
+\end{figure}
+
+\subsection{Comparison of classes}
+
+Table~\ref{tab:compare} places the result of this paper among the classes for which
+persistence of bounded trajectories is currently known. The last row is the only class in the
+table that admits both arbitrary real complexes and measurable time-varying rates while
+allowing finite-time blow-up, and it covers the network of Section~\ref{sec:separation} in all
+dimensions without requiring positive transversality.
+
+\begin{table}[t]
+\centering
+\caption{Persistence of bounded positive trajectories, by class. ``Test directions'' lists
+the directions $r$ in which the structural hypothesis is imposed. ``Blow-up excluded''
+records whether the hypothesis itself rules out escape to infinity, which is the case
+precisely when the tested directions include the negative ones that control the
+maximal-source face. ``Meas.\ rates'' records whether the corresponding theorem allows
+measurable, bounded, time-varying rate histories. ``Real cplx.'' records whether complexes may
+be arbitrary real vectors. ``Machine checked'' records whether the corresponding theorem has
+been verified formally, with the scope stated in the note below.}
+\label{tab:compare}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Class & Test directions & Weak rev. & Blow-up & Meas.\ & Real & Machine \\
+      &                 & required  & excluded & rates  & cplx. & checked \\
+\midrule
+Weakly reversible \cite{openai2026}
+      & all $r\in\R^d$    & yes & yes & no  & no  & yes \\
+Ordinary endotactic \cite{palomar2026,craciun2026}
+      & all $r\in\R^d$    & no  & yes & yes & yes & yes \\
+Positively transverse \cite{feliu2026}
+      & transverse        & no  & ---$^{\dagger}$ & no & no & no \\
+Lower endotactic, $\dim S\le2$ \cite{pantea2012}
+      & $r\in\R^d_{\ge0}$ & no  & no  & no  & no  & no \\
+Lower endotactic, any $d$ \textbf{(this paper)}
+      & $r\in\R^d_{\ge0}$ & no  & no  & yes & yes & yes \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{0.94\textwidth}
+\footnotesize
+$^{\dagger}$ Positive transversality and lower endotacticity are incomparable
+\cite{feliu2026}: neither class contains the other. The entry is left blank because the
+comparison here concerns the structural hypothesis and its test directions alone, not the
+blow-up behaviour of the transverse class.
+The machine-checked column records the scope of each formal statement: for weakly reversible
+networks the formalization is that of \cite{openai2026} at commit \texttt{1581d4c}; for
+ordinary endotactic networks it is the Palomar Registry submission
+\texttt{PALOMAR-2026-10-09-000015}~v1 \cite{palomar2026}; and for the last row it is the
+development of Section~\ref{sec:lean} of this paper.
+\end{minipage}
+\end{table}
+
+\subsection{Organisation}
+
+Section~\ref{sec:setting} fixes the setting: real-complex networks, measurable rate histories,
+Carath\'eodory solutions, and three equivalent forms of lower-endotacticity, each proved.
+Section~\ref{sec:main} states and proves the main theorem; the proof is decomposed into the
+normalization step, the one-sided corner certificate, the drift budget, the Carath\'eodory
+minimum lemma, and the first-touch contradiction, in that order.
+Section~\ref{sec:separation} analyses the three-dimensional blow-up network.
+Section~\ref{sec:gmas} treats generalized mass-action systems in Regime~2A.
+Section~\ref{sec:lean} describes the machine-checked development and gives the correspondence
+between statements in this paper and verified declarations.
+Section~\ref{sec:discussion} discusses the scope of the result, the sharpness of its
+hypotheses, and open questions. Appendix~\ref{app:certificate} records the construction
+underlying the one-sided corner certificate.
+
+\section{Setting}\label{sec:setting}
+
+\subsection{Real-complex reaction networks}
+
+\begin{definition}[Real-complex network]\label{def:network}
+A \emph{real-complex reaction network} of dimension $d\ge1$ is a finite set
+$\cR\subset\R^d\times\R^d$ such that $y\ne y'$ for every $(y,y')\in\cR$. For $e=(y_e,y'_e)\in\cR$
+we write $\nu_e := y'_e-y_e$, and we call
+$\cC(N) := \{y_e : e\in\cR\}\cup\{y'_e: e\in\cR\}$ the \emph{complex set} of $N$.
+\end{definition}
+
+The power-law monomial attached to a complex $y\in\R^d$ is
+\begin{equation}\label{eq:monomial}
+x^{y} := \exp\Bigl(\sum_{i=1}^d y_i\log x_i\Bigr), \qquad x\in\R^d_{>0},
+\end{equation}
+so that $x^y$ is defined for arbitrary real exponents, is positive, and satisfies
+$(x^{y})(x^{z})=x^{y+z}$ and $x^{y}=\prod_i x_i^{y_i}$ as a shorthand. When $y\in\N^d$ is a
+nonnegative integer vector, \eqref{eq:monomial} agrees with the usual monomial.
+
+\begin{definition}[Mass-action field]\label{def:field}
+For a network $N$ and a rate vector $k\in\R^{\cR}_{>0}$, the \emph{power-law mass-action
+vector field} is
+\begin{equation}\label{eq:field}
+f_k(x)_i := \sum_{e\in\cR} k_e\, x^{y_e}\, \nu_{e,i}, \qquad i=1,\dots,d .
+\end{equation}
+\end{definition}
+
+Definition~\ref{def:field} is the standard mass-action field when complexes are nonnegative
+integer vectors; for real complexes it is the usual power-law field with real kinetic orders,
+negative orders included. We write $\one_S$ for the indicator of a set $S$ and
+$r\cdot v:=\sum_i r_iv_i$ for the Euclidean pairing.
+
+\subsection{Measurable rate histories and Carath\'eodory solutions}
+
+The rates in \eqref{eq:field} are permitted to vary in time, subject to measurability and to
+uniform two-sided bounds. This is the weakest hypothesis under which the integral formulation
+of the initial value problem is meaningful.
+
+\begin{definition}[Admissible rate history]\label{def:rate}
+Let $0<k_{\min}\le k_{\max}$. A map $\kappa\colon[0,\infty)\to\R^{\cR}$ is an
+\emph{admissible rate history in $[k_{\min},k_{\max}]$} if each $t\mapsto\kappa(t)_e$ is
+Lebesgue measurable on $[0,\infty)$ and
+\begin{equation}\label{eq:ratebox}
+k_{\min}\le\kappa(t)_e\le k_{\max}
+\qquad\text{for almost every } t\ge0 \text{ and every } e\in\cR .
+\end{equation}
+\end{definition}
+
+\begin{definition}[Carath\'eodory solution]\label{def:carath}
+Let $\kappa$ be a rate history. A map $x\colon[0,\infty)\to\R^d_{>0}$ is a \emph{global
+positive Carath\'eodory solution} of \eqref{eq:field} with initial state $x_0\in\R^d_{>0}$
+under $\kappa$ if $x(0)=x_0$, if $x(t)\in\R^d_{>0}$ for all $t\ge0$, if
+$t\mapsto f_{\kappa(t)}(x(t))_i$ is integrable on $[0,T]$ for every $T\ge0$ and every $i$, and
+if
+\begin{equation}\label{eq:carath}
+x_i(t) = x_{0,i} + \int_0^t f_{\kappa(\tau)}(x(\tau))_i \dd\tau,
+\qquad t\ge0,\quad i=1,\dots,d .
+\end{equation}
+\end{definition}
+
+Under Definition~\ref{def:carath} each coordinate $t\mapsto x_i(t)$ is absolutely continuous
+on $[0,T]$ for every $T\ge0$, and $x_i'(t)=f_{\kappa(t)}(x(t))_i$ for almost every $t$; this is
+the only regularity used below. Every classical $C^1$ global solution with positive range is a
+Carath\'eodory solution, so nothing is lost in the autonomous setting.
+
+\begin{remark}[Scope of the time dependence]\label{rem:noregularity}
+No continuity or bounded-variation hypothesis is imposed on $t\mapsto\kappa(t)$. Two
+properties of $\kappa$ are used, and no others: the pointwise bounds \eqref{eq:ratebox}, and
+the measurability, which is needed only so that $t\mapsto
+f_{\kappa(t)}(u(t))$ be Lebesgue measurable and hence, by the bounds and the continuity of the
+field in the state variable, locally integrable. The integral identity \eqref{eq:carath}
+itself requires nothing beyond that local integrability. In particular the uniform persistence
+threshold is a function of the rate \emph{box} and not of the history.
+\end{remark}
+
+\subsection{Three equivalent forms of endotacticity}
+
+\begin{definition}[Directional and global forms]\label{def:direndo}
+Let $N$ be a real-complex network and $r\in\R^d$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item $N$ is \emph{$r$-endotactic} if
+\[
+\forall e\in\cR:\quad r\cdot\nu_e\ne0
+\ \text{ and }\ \bigl(\forall j\in\cR:\ r\cdot\nu_j\ne0\Rightarrow r\cdot y_e\le r\cdot y_j\bigr)
+\ \Longrightarrow\ 0<r\cdot\nu_e .
+\]
+\item $N$ is \emph{lower endotactic} if it is $r$-endotactic for every $r\in\R^d_{\ge0}$, and
+\emph{ordinary endotactic} if it is $r$-endotactic for every $r\in\R^d$.
+\end{enumerate}
+\end{definition}
+
+The following three lemmas are elementary, but the passage between the forms is used at
+several points of the main proof, so we record complete proofs. Throughout, ``$r$-essential''
+means $r\cdot\nu_e\ne0$, as in Definition~\ref{def:endotactic}.
+
+\begin{lemma}[Witness form]\label{lem:witness}
+For a finite network $N$ and $r\in\R^d$, the following are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item $N$ is $r$-endotactic in the sense of Definition~\ref{def:direndo};
+\item for every $e\in\cR$ with $r\cdot\nu_e<0$ there is $j\in\cR$ with
+$r\cdot\nu_j>0$ and $r\cdot y_j<r\cdot y_e$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(ii)$\Rightarrow$(i). Let $e$ be $r$-essential with $r\cdot y_e\le r\cdot y_j$ for every
+$r$-essential $j$. If $r\cdot\nu_e<0$, hypothesis (ii) supplies $j$ with $r\cdot\nu_j>0$ and
+$r\cdot y_j<r\cdot y_e$; the reaction $j$ is $r$-essential, so this contradicts the minimality
+of $y_e$. Hence $r\cdot\nu_e>0$.
+
+(i)$\Rightarrow$(ii). Let $e$ have $r\cdot\nu_e<0$. The set
+$\cR_{\mathrm{ess}}:=\{j\in\cR : r\cdot\nu_j\ne0\}$ is finite and nonempty, so it contains an
+element $j$ minimizing $r\cdot y_j$ over $\cR_{\mathrm{ess}}$. By (i), $r\cdot\nu_j>0$. If
+$r\cdot y_j=r\cdot y_e$, then $e$ also minimizes $r\cdot y$ over $\cR_{\mathrm{ess}}$, and (i)
+applied to $e$ gives $r\cdot\nu_e>0$, contradicting $r\cdot\nu_e<0$. Hence
+$r\cdot y_j<r\cdot y_e$, which is (ii).
+\end{proof}
+
+\begin{lemma}[Single strict witness]\label{lem:single}
+Let $N$ be lower endotactic and let $r\in\R^d_{\ge0}$ admit at least one adverse reaction,
+i.e.\ some $e\in\cR$ with $r\cdot\nu_e<0$. Then there is a single $e^{\ast}\in\cR$ such that
+\[
+r\cdot\nu_{e^{\ast}}>0
+\qquad\text{and}\qquad
+r\cdot y_{e^{\ast}}<r\cdot y_e
+\quad\text{for every } e\in\cR \text{ with } r\cdot\nu_e<0 .
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:witness} the lower-endotactic hypothesis gives, for each adverse $e$, a
+witness $j$ with positive drift and strictly smaller source. It remains to see that one
+witness serves all adverse reactions simultaneously. Let $e^{\ast}$ minimize $r\cdot y$ over
+the nonempty finite set $\cR_{\mathrm{ess}}$ of $r$-essential reactions. By
+Definition~\ref{def:direndo}, $r\cdot\nu_{e^{\ast}}>0$. Every adverse reaction is
+$r$-essential, so $r\cdot y_{e^{\ast}}\le r\cdot y_e$; equality would make $e$ a minimizer of
+$r\cdot y$ over $\cR_{\mathrm{ess}}$, whence $r\cdot\nu_e>0$ by
+Definition~\ref{def:direndo}, contradicting adversity. Hence the inequality is strict.
+\end{proof}
+
+\begin{corollary}[Equivalent global forms]\label{cor:forms}
+For a finite network $N$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item $N$ is lower endotactic if and only if for every $r\in\R^d_{\ge0}$ and every adverse
+$e$ there is a witness $j$ as in Lemma~\ref{lem:witness}(ii);
+\item $N$ is ordinary endotactic if and only if the same holds for every $r\in\R^d$;
+\item in either case, the hypothesis depends only on the sign pattern of $r\cdot\nu_e$ and of
+$r\cdot(y_j-y_e)$ over $e,j\in\cR$, and is therefore invariant under positive rescaling of
+$r$ and under a common additive shift of all complexes.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Items (i) and (ii) are Lemma~\ref{lem:witness} applied direction by direction, together with
+the quantifier structure of Definitions~\ref{def:endotactic} and~\ref{def:direndo}. Item (iii)
+follows because both conditions are expressed through the pairings $r\cdot\nu_e$ and
+$r\cdot(y_j-y_e)$, which are homogeneous of degree one in $r$ and unchanged when all
+$y$'s are shifted by a common vector.
+\end{proof}
+\section{The main theorem}\label{sec:main}
+
+\subsection{Statement}
+
+\begin{theorem}[Uniform persistence]\label{thm:main}
+Let $d\ge1$, let $N$ be a finite lower-endotactic real-complex reaction network,
+let $0<k_{\min}\le k_{\max}$, $M>0$, and $0<\delta_0\le M$. Then there exists
+$\eps=\eps(N,k_{\min},k_{\max},M,\delta_0)>0$ such that for every rate history
+$\kappa$ admissible in $[k_{\min},k_{\max}]$, every $x_0\in\R^d$ with
+\begin{equation}\label{eq:initbox}
+\delta_0\le x_{0,i}\le M,\qquad i=1,\dots,d,
+\end{equation}
+and every global positive Carath\'eodory solution $x$ of $N$ under $\kappa$ with $x(0)=x_0$
+which satisfies the a priori bound
+\begin{equation}\label{eq:apriori}
+x_i(t)\le M \qquad\text{for all } t\ge0 \text{ and } i=1,\dots,d,
+\end{equation}
+one has
+\begin{equation}\label{eq:concl}
+x_i(t)\ge\eps \qquad\text{for all } t\ge0 \text{ and } i=1,\dots,d .
+\end{equation}
+In particular $\liminf_{t\to\infty}x_i(t)\ge\eps$ for every $i$.
+\end{theorem}
+
+The threshold $\eps$ is a function of the data $(N,k_{\min},k_{\max},M,\delta_0)$ only. It does
+not depend on the rate history, on the initial state, or on the particular solution, and it is
+not obtained by a compactness argument on the (uncountable) set of rate histories, which would
+give no explicit dependence at all. Section~\ref{sec:main} constructs it.
+
+\begin{proposition}[Failure without an upper bound]\label{prop:counterexample}
+Let $N_{\mathrm{c}}$ be the network with species $X,Y$, unit rates, and reactions
+$0\to X$, $0\to Y$, $X+Y\to Y$, where $0=(0,0)$ denotes the zero complex. Then
+$N_{\mathrm{c}}$ is lower endotactic, and the initial state $(x_0,y_0)=(\tfrac12,2)$ admits a
+global positive solution with
+\begin{equation}\label{eq:counterexample}
+y(t)=2+t, \qquad 0<x(t)\le\tfrac12, \qquad x(t)\longrightarrow0 .
+\end{equation}
+Consequently the conclusion \eqref{eq:concl} of Theorem~\ref{thm:main} fails for this global
+solution and every $\eps>0$, and the a priori bound \eqref{eq:apriori} cannot be dropped even
+when attention is restricted to global solutions.
+\end{proposition}
+
+\begin{proof}
+The field is $f(x,y)=(1-xy,\,1)$: the reactions $0\to X$ and $0\to Y$ contribute $(1,0)$ and
+$(0,1)$ respectively, while $X+Y\to Y$ has source score $xy$ and reaction vector $(-1,0)$.
+
+\emph{Lower endotacticity.} For $r=(a,b)\in\R^2_{\ge0}$ the source scores of the three
+reactions are $0,0,a+b$ and their drifts are $a,b,-a$. The only adverse reaction is
+$X+Y\to Y$, and only when $a>0$; the reaction $0\to X$ then has drift $a>0$ and source score
+$0<a+b$, so it is a witness. When $a=0$ no reaction is adverse.
+
+\emph{The solution.} With $y(0)=2$ the second equation gives $y(t)=2+t$ for every $t\ge0$,
+and $x$ solves the linear equation $x'=1-(2+t)x$ with $x(0)=\tfrac12$; its coefficient is
+continuous and bounded on compact time intervals, so the solution is global. It is positive
+because
+\[
+x(t)=e^{-2t-t^{2}/2}x(0)+\int_0^{t}e^{-\int_s^{t}(2+\tau)\dd\tau}\dd s
+\]
+and the integrand is positive. For the upper bound, $x'=1-(2+t)x\le 1-2x$ because $t\ge0$
+and $x>0$; writing $z:=x-\tfrac12$ yields $z'\le-2z$ and hence
+$\frac{\dd}{\dd t}\bigl(ze^{2t}\bigr)\le0$ with $z(0)=0$, so $z\le0$ and $x\le\tfrac12$.
+
+\emph{The limit.} The homogeneous term in the integral formula tends to zero. Splitting the
+integral at $s=t/2$: for $s\in[t/2,t]$ one has
+$\int_s^{t}(2+\tau)\dd\tau\ge(2+t/2)(t-s)$, so this piece is at most $(2+t/2)^{-1}$; for
+$s\le t/2$ one has $\int_s^{t}(2+\tau)\dd\tau\ge\int_{t/2}^{t}\tau\dd\tau=\tfrac38t^{2}$, so
+this piece is at most $\tfrac t2e^{-3t^{2}/8}$. Both bounds tend to zero, hence $x(t)\to0$.
+\end{proof}
+
+\begin{remark}[Necessity of \eqref{eq:apriori}]
+\label{rem:necessity}
+Proposition~\ref{prop:counterexample} is the sharp form of the assertion that
+\eqref{eq:apriori} is needed: the offending trajectory is a genuine global solution, so the
+failure cannot be attributed to non-existence. Equally, no argument that traps a normalised
+trajectory inside a two-sided box can succeed in this class.
+Section~\ref{sec:separation} records a second, independent phenomenon: a lower-endotactic
+network with a bounded positive equilibrium from which a positive solution escapes every
+compact set in finite time, so that no bound derived from the network alone can serve as the
+normalisation.
+\end{remark}
+
+\subsection{Reduction to a normalized trajectory}
+
+The first step removes the scale $M$ from the problem. Set
+\begin{equation}\label{eq:S}
+S := 2M > 0, \qquad u(t) := \frac{x(t)}{S}, \qquad
+\widetilde\kappa(t)_e := \kappa(t)_e\, S^{\,\sigma_e-1},
+\quad \sigma_e:=\sum_{i=1}^d y_{e,i},
+\end{equation}
+so that $u_i(t) = x_i(t)/S$.
+
+\begin{lemma}[Normalized solution]\label{lem:scaling}
+Let $x$ be a global positive Carath\'eodory solution of $N$ under $\kappa$ with $x(0)=x_0$.
+Then $u=x/S$ is a global positive Carath\'eodory solution of $N$ under $\widetilde\kappa$ with
+$u(0)=x_0/S$, and
+\begin{equation}\label{eq:scaledfield}
+\frac{1}{S}f_{\kappa(t)}(x(t))
+= f_{\widetilde\kappa(t)}(u(t))
+\qquad\text{for all } t\ge0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Positivity and the initial condition are immediate. For the field identity, fix $t\ge0$ and
+$i$. Using $x(t)=Su(t)$ and the additivity of the exponent,
+\[
+k_e\,x(t)^{y_e}
+= k_e S^{\sigma_e}u(t)^{y_e}
+= \bigl(k_eS^{\sigma_e-1}\bigr)u(t)^{y_e}\cdot S
+= S\,\widetilde\kappa(t)_e\,u(t)^{y_e}.
+\]
+Summing against $\nu_{e,i}$ and dividing by $S$ gives \eqref{eq:scaledfield}. Integrating over
+$[0,t]$ and dividing \eqref{eq:carath} by $S$ gives the Carath\'eodory identity for $u$; local
+integrability is preserved because $f_{\widetilde\kappa}(u(t))$ is a fixed finite linear
+combination of the locally integrable functions $f_{\kappa}(x(t))_i/S$.
+\end{proof}
+
+\begin{lemma}[Rescaled rate box]\label{lem:ratebox}
+Let $0<k_{\min}\le k_{\max}$ and $S>0$. There exist $0<\ell\le L$, depending only on
+$(N,k_{\min},k_{\max},S)$, such that for every rate history $\kappa$ admissible in
+$[k_{\min},k_{\max}]$ the rescaled history $\widetilde\kappa$ of \eqref{eq:S} is admissible in
+$[\ell,L]$.
+\end{lemma}
+
+\begin{proof}
+Let $\Phi:=\{S^{\sigma_e-1}: e\in\cR\}\cup\{1\}$; this is a finite set of positive numbers
+because $S>0$. Put $\ell := k_{\min}\min\Phi$ and $L:=k_{\max}\max\Phi$; then $0<\ell\le L$
+since $k_{\min}\le k_{\max}$ and $\min\Phi\le 1\le\max\Phi$. For almost every $t\ge0$ and each
+$e$,
+\[
+\ell \le k_{\min}S^{\sigma_e-1}\le \kappa(t)_eS^{\sigma_e-1}\le k_{\max}S^{\sigma_e-1}\le L,
+\]
+and measurability is preserved by multiplication by the constant $S^{\sigma_e-1}$.
+\end{proof}
+
+With $S=2M$ and \eqref{eq:apriori} in force, the normalized trajectory satisfies the two
+one-sided bounds that drive the rest of the argument:
+\begin{equation}\label{eq:normalizedbounds}
+0<u_i(t)\le \tfrac12<1, \qquad
+u_i(0)\ge \delta:=\frac{\delta_0}{2M}\in(0,\tfrac12],
+\qquad t\ge0,\ i=1,\dots,d .
+\end{equation}
+By Lemmas~\ref{lem:scaling} and~\ref{lem:ratebox} it therefore suffices to prove the following
+scale-free statement; Theorem~\ref{thm:main} then follows with
+$\eps := 2Mh$, where $h$ is the constant produced by
+Proposition~\ref{prop:normalized}.
+
+\begin{proposition}[Normalized form]\label{prop:normalized}
+Let $d\ge1$ and let $N$ be a finite lower-endotactic real-complex network. For every
+$0<\ell\le L$ and $0<\delta\le\tfrac12$ there exists $h=h(N,\ell,L,\delta)\in(0,1)$ such that
+for every rate history $\kappa$ admissible in $[\ell,L]$, and every global positive
+Carath\'eodory solution $u$ of $N$ under $\kappa$ satisfying
+\begin{equation}\label{eq:normhyp}
+\delta\le u_j(0)\ \text{ for all } j,
+\qquad
+u_j(s)\le\tfrac12\ \text{ for all } j \text{ and all } s\ge0,
+\end{equation}
+one has
+\begin{equation}\label{eq:normconcl}
+u_i(t)> h \qquad\text{for all } t\ge0 \text{ and all } i=1,\dots,d .
+\end{equation}
+\end{proposition}
+
+\begin{remark}
+The hypothesis \eqref{eq:normhyp} is imposed on \emph{every} coordinate and on all times
+simultaneously, not on the single coordinate $i$ appearing in the conclusion: what is proved
+is that one constant $h$, chosen in advance, works for all coordinates and all trajectories of
+the class at once. The first-touch argument of \S\ref{sec:assembly} rules out equality at every
+finite time, yielding the strict inequality $u_i(t)>h$ in \eqref{eq:normconcl}; the weak form
+$u_i(t)\ge h$ used in Theorem~\ref{thm:main} follows a fortiori.
+\end{remark}
+
+The remainder of this section proves Proposition~\ref{prop:normalized}. The ingredients are
+collected in \S\ref{sec:certificate}--\S\ref{sec:constbranch}; the assembly is in
+\S\ref{sec:assembly}.
+
+\subsection{One-sided affine certificates on the cube}\label{sec:certificate}
+
+Everything in this paper that is imported from prior work is contained in the next statement.
+It is a reformulation of the affine approximation theorem of \cite{openai2026}, whose Lean~4
+implementation we use; Appendix~\ref{app:certificate} records its shape and the
+reason why the choice $[a,b]=[0,1]$ forces all slopes to be nonnegative.
+
+\begin{definition}[One-sided certificate]\label{def:certificate}
+Let $d\ge1$, $a<b$, and let $\rho\colon\R^d\to(0,\infty)$. A \emph{$(a,b;\rho)$-certificate}
+is a finite nonempty set $\cL$ of pairs $\lambda=(r_\lambda,c_\lambda)$ with $r_\lambda\in\R^d$
+and $c_\lambda\colon(0,\infty)\to\R$, together with a number $h_0>0$, such that
+\begin{enumerate}[label=\textup{(C\arabic*)},leftmargin=2.8em,itemsep=2pt]
+\item $r_\lambda\in[a,b]^d$ for every $\lambda\in\cL$;
+\item for every $h\in(0,h_0)$, every $p\in[a,b]^d$, and every $\lambda\in\cL$ that is
+\emph{active at $h^p$}, meaning
+\[
+r_\lambda\cdot h^{p}+c_\lambda(h)
+= \min_{\mu\in\cL}\bigl(r_\mu\cdot h^{p}+c_\mu(h)\bigr),
+\]
+one has $\abs{p_i-r_{\lambda,i}}<\rho(r_\lambda)$ for every $i=1,\dots,d$.
+\end{enumerate}
+Here $h^{p}:=(h^{p_1},\dots,h^{p_d})$.
+\end{definition}
+
+\begin{proposition}[Existence of one-sided certificates]\label{prop:certificate}
+For every $d\ge1$ and every $\rho\colon\R^d\to(0,\infty)$ there exists a
+$(0,1;\rho)$-certificate, and in every certificate supplied by the construction all slopes
+satisfy $r_\lambda\in[0,1]^d\subset\R^d_{\ge0}$.
+\end{proposition}
+
+\begin{proof}[Proof]
+This is the affine approximation theorem of \cite{openai2026} (Result~149), instantiated at
+$[a,b]=[0,1]$. The construction is recorded in Appendix~\ref{app:certificate}: it proceeds by
+induction on the dimension $d$, resolves the vector field on each level set of the minimum
+coordinate by a lower-dimensional certificate, and glues the resulting local certificates
+along a finite chain of levels using the uniform decay of the offsets $c_\lambda(h)$ as
+$h\to0^+$. Property (C1) is a field of the certificate: the slopes are required to lie in
+$[a,b]^d$, and with $a=0$, $b=1$ this is precisely nonnegativity. Property (C2) is the
+uniform activity bound, which the gluing step establishes with a single $h_0$ valid for all
+labels simultaneously.
+\end{proof}
+
+\begin{remark}[Why the interval endpoints matter]\label{rem:endpoints}
+The choice of interval is the only place where the two-sided and one-sided theories diverge.
+Instantiating Proposition~\ref{prop:certificate} at $[a,b]=[-1,1]$ produces a family whose
+slopes may have negative entries; the drift estimate of \S\ref{sec:drift} would then have to
+be applied in directions $r$ outside $\R^d_{\ge0}$, which is exactly what ordinary
+endotacticity supplies and what lower endotacticity does not. Instantiating at $[a,b]=[0,1]$
+costs the control of the upper face, and buys the applicability of the lower-endotactic
+hypothesis at every label. The upper face is recovered from the a priori bound
+\eqref{eq:normalizedbounds}.
+\end{remark}
+
+\begin{remark}[On the use of imported infrastructure]
+\label{rem:imported}
+Proposition~\ref{prop:certificate} is the sole ingredient of the proof of
+Theorem~\ref{thm:main} that is not proved in this paper. It is used as a black box through
+properties (C1) and (C2) alone; no other property of the certificate, in particular no
+property of the offsets beyond their being functions of $h$, enters the argument. The
+attribution is recorded in \S\ref{sec:lean}.
+\end{remark}
+
+\subsection{Sign margins, the comparison set, and monomial dominance}\label{sec:drift}
+
+Fix the network $N$ once and for all and define the finite \emph{comparison set}
+\begin{equation}\label{eq:comparison}
+D := \{e_1,\dots,e_d\}\cup\{y-z : y,z\in\cC(N)\}\subset\R^d ,
+\end{equation}
+where $e_i$ is the $i$-th standard basis vector. The coordinate directions are included for a
+reason that becomes clear in \S\ref{sec:constbranch}: they convert a bound on the
+logarithmic coordinates into a statement about the active slope itself. The differences of
+complexes convert a comparison of source scores into a comparison of monomials.
+
+\begin{lemma}[Sign margins]\label{lem:margin}
+There is $\rho\colon\R^d\to\R$ with $0<\rho(r)\le\tfrac12$ for all $r$ such that for all
+$r,p\in\R^d$ with $\abs{p_i-r_i}<\rho(r)$ for every $i$, and every $v\in D$ with $r\cdot v\ne0$,
+\begin{equation}\label{eq:margin}
+\sgn(p\cdot v)=\sgn(r\cdot v)
+\qquad\text{and}\qquad
+\tfrac12\abs{r\cdot v}<\abs{p\cdot v}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The tolerance is defined explicitly, pointwise in $r$, and no regularity of the resulting
+function is needed. Put
+\begin{equation}\label{eq:rho}
+\rho(r) := \min\Bigl\{\tfrac12,\ \min\bigl\{\abs{r\cdot v}/\bigl(2\norm{v}_1\bigr) :
+v\in D,\ r\cdot v\ne0\bigr\}\Bigr\},
+\end{equation}
+with the inner minimum omitted when $r\cdot v=0$ for every $v\in D$; the set being minimized
+over is then empty and the value is $\tfrac12$. Since $D$ is finite and $\norm{v}_1>0$
+whenever $r\cdot v\ne0$, the inner minimum is over finitely many strictly positive numbers,
+so $0<\rho(r)\le\tfrac12$ for every $r$, without any continuity assumption.
+
+Now let $r,p\in\R^d$ satisfy $\abs{p_i-r_i}<\rho(r)$ for every $i$, and let $v\in D$ with
+$r\cdot v\ne0$. Then
+\[
+\abs{p\cdot v-r\cdot v}
+=\Bigl|\sum_i(p_i-r_i)v_i\Bigr|
+\le\sum_i\abs{p_i-r_i}\abs{v_i}
+<\rho(r)\sum_i\abs{v_i}
+\le\tfrac12\abs{r\cdot v},
+\]
+the last inequality by \eqref{eq:rho}. If $r\cdot v>0$, this gives
+$p\cdot v > r\cdot v - \tfrac12 r\cdot v = \tfrac12 r\cdot v > 0$; if $r\cdot v<0$, it gives
+$p\cdot v < r\cdot v + \tfrac12\abs{r\cdot v} = \tfrac12 r\cdot v < 0$. In either case
+$\sgn(p\cdot v)=\sgn(r\cdot v)$ and $\abs{p\cdot v}>\tfrac12\abs{r\cdot v}$, which is
+\eqref{eq:margin}.
+\end{proof}
+
+\begin{remark}
+The function $\rho$ of \eqref{eq:rho} tends to zero as $r$ approaches the hyperplane
+$r\cdot v=0$, so there is no positive lower bound valid for all $r$; this is unavoidable, and
+is consistent with the family of labels used below, whose slopes lie in the compact cube
+$[0,1]^d$ where \eqref{eq:rho} is applied pointwise.
+\end{remark}
+
+\begin{lemma}[Uniform gap]\label{lem:gap}
+For every finite $R\subset\R^d$ there is $H\in(0,1]$ such that
+\begin{equation}\label{eq:gap}
+H\le \tfrac12\abs{r\cdot v}
+\qquad\text{for all } r\in R,\ v\in D \text{ with } r\cdot v\ne0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The set $\{(r,v)\in R\times D : r\cdot v\ne0\}$ is finite and nonempty or empty; in the
+latter case any $H\in(0,1]$ will do. Otherwise the map $(r,v)\mapsto\tfrac12\abs{r\cdot v}$
+takes finitely many strictly positive values, and their minimum, capped at $1$, is the
+required $H$.
+\end{proof}
+
+\begin{lemma}[Monomial dominance]\label{lem:dominance}
+Let $0<h\le1$, $p,y,z\in\R^d$, and $H>0$ with $p\cdot(z-y)\ge H$. Then
+\begin{equation}\label{eq:dominance}
+\bigl(h^{p}\bigr)^{z}\ \le\ h^{H}\,\bigl(h^{p}\bigr)^{y}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:monomial}, $(h^p)^{y}=\prod_i h^{p_iy_i}=h^{p\cdot y}$ because $h>0$, so
+\eqref{eq:dominance} is the inequality $h^{p\cdot z}\le h^{H+p\cdot y}$. If $h=1$ both sides
+equal $1$ and there is nothing to prove. If $0<h<1$ the map $t\mapsto h^t$ is strictly
+decreasing, so the inequality holds if and only if $p\cdot z\ge H+p\cdot y$, which is the
+hypothesis. Thus only the forward implication is asserted, and only for $h<1$; at $h=1$ the
+conclusion is vacuous.
+\end{proof}
+
+\subsection{The drift budget}\label{sec:driftbudget}
+
+The next lemma is the point at which lower-endotacticity is consumed. For a fixed slope
+$r\in\R^d_{\ge0}$ it exhibits a single reaction whose inward drift pays for the total outward
+flux of all adverse reactions, provided the monomials attached to the adverse sources are
+dominated, in the sense of Lemma~\ref{lem:dominance}, by the monomial attached to the
+witness source.
+
+\begin{lemma}[Drift budget]\label{lem:budget}
+Let $N$ be lower endotactic, let $r\in\R^d_{\ge0}$, and let $0<\ell\le L$. Then there is
+$C=C(N,r,\ell,L)>0$ such that for every $x\in\R^d_{>0}$, every $k\in\R^{\cR}$ with
+$\ell\le k_e\le L$, and every $q\ge0$, the two conditions
+\begin{equation}\label{eq:budget-hyp}
+q\le C
+\qquad\text{and}\qquad
+x^{y_e}\le q\,x^{y_f}\ \ \text{whenever}\ \ r\cdot y_f<r\cdot y_e
+\end{equation}
+together imply $r\cdot f_k(x)\ge0$.
+\end{lemma}
+
+\begin{proof}
+Write $a_e:=r\cdot\nu_e$ for the drift of $e$. Let
+$E^-:=\{e\in\cR : a_e<0\}$ be the set of adverse reactions.
+
+\emph{Case $E^-=\emptyset$.} Then every term of
+$r\cdot f_k(x)=\sum_e k_e x^{y_e}a_e$ is nonnegative, so the conclusion holds for any
+$C>0$, for instance $C=1$.
+
+\emph{Case $E^-\ne\emptyset$.} By Lemma~\ref{lem:single} there is $e^\ast\in\cR$ with
+$a_{e^\ast}>0$ and $r\cdot y_{e^\ast}<r\cdot y_e$ for every $e\in E^-$; in particular
+$e^\ast\notin E^-$. Set
+\begin{equation}\label{eq:C}
+B := \sum_{e\in E^-}L\,\abs{a_e}>0,
+\qquad
+C := \frac{\ell\,a_{e^\ast}}{B}>0 .
+\end{equation}
+Fix $x,k,q$ satisfying \eqref{eq:budget-hyp} and abbreviate $m_e:=x^{y_e}>0$. Splitting the sum
+over the complement of $E^-$, whose terms are nonnegative,
+\begin{equation}\label{eq:split}
+r\cdot f_k(x)
+=\sum_{e\in E^-}k_em_ea_e+\sum_{e\notin E^-}k_em_ea_e
+\ \ge\ \sum_{e\in E^-}k_em_ea_e .
+\end{equation}
+For $e\in E^-$ the ordering hypothesis of \eqref{eq:budget-hyp} applies with $f=e^\ast$,
+since $r\cdot y_{e^\ast}<r\cdot y_e$; hence $m_e\le q\,m_{e^\ast}$, and
+\[
+-\sum_{e\in E^-}k_em_ea_e
+=\sum_{e\in E^-}k_em_e(-a_e)
+\le\sum_{e\in E^-}L\,q\,m_{e^\ast}(-a_e)
+= B\,q\,m_{e^\ast}.
+\]
+On the other hand, the reaction $e^\ast$ is not adverse and so belongs to the complement of
+$E^-$, where its term is $k_{e^\ast}m_{e^\ast}a_{e^\ast}\ge \ell\,a_{e^\ast}m_{e^\ast}$.
+Therefore
+\[
+r\cdot f_k(x)
+\ \ge\ \ell\,a_{e^\ast}m_{e^\ast}-B\,q\,m_{e^\ast}
+\ =\ m_{e^\ast}\bigl(\ell\,a_{e^\ast}-Bq\bigr)
+\ \ge\ 0,
+\]
+the last inequality being $q\le C=\ell a_{e^\ast}/B$.
+\end{proof}
+
+\begin{remark}
+The constant $C$ of \eqref{eq:C} depends on the slope $r$, on the rate bounds and on the
+network, and it is positive whenever $E^-\ne\emptyset$; no uniformity in $r$ is asserted, and
+none is needed, because the certificate supplies only finitely many slopes and the argument
+below takes the minimum of the corresponding constants. Note also that no sign condition is
+imposed on the complexes: $y_e$ and $y'_e$ range over $\R^d$, and $m_e$ is a positive monomial
+regardless.
+\end{remark}
+
+\subsection{Carath\'eodory monotonicity of a finite minimum}\label{sec:monotone}
+
+The certificate produces a function $F(u)=\min_\lambda(r_\lambda\cdot u+c_\lambda(h))$ which,
+evaluated along the trajectory, must be shown to be nondecreasing. The classical argument uses
+the differentiability of $F$ at almost every time and the Fermat condition at the active
+branch. Under Carath\'eodory regularity the trajectory is only absolutely continuous, and the
+correct substitute for differentiability of the minimum is the following lemma.
+
+\begin{lemma}[Absolute continuity of finite minima]\label{lem:acmin}
+Let $I=[a,b]\subset\R$ and let $g_1,\dots,g_n$ be absolutely continuous on $I$. Then
+$t\mapsto\min_{j\le n}g_j(t)$ is absolutely continuous on $I$.
+\end{lemma}
+
+\begin{proof}
+It suffices to treat $n=2$, since the general case follows by induction. The identity
+\[
+\min(u,v)=\tfrac12\bigl(u+v-\abs{u-v}\bigr), \qquad u,v\in\R,
+\]
+expresses the minimum of two absolutely continuous functions as a combination of sums,
+differences and absolute values of absolutely continuous functions. Sums and scalar multiples
+of absolutely continuous functions are absolutely continuous, and so is $\abs{g}$, because
+$\bigl|\abs{u}-\abs{v}\bigr|\le\abs{u-v}$ shows that $\abs{\cdot}$ is $1$-Lipschitz and the
+composition of a Lipschitz map with an absolutely continuous function is absolutely
+continuous.
+\end{proof}
+
+\begin{lemma}[Monotonicity of a finite minimum]\label{lem:monotone}
+Let $T\ge0$ and let $(g_\lambda)_{\lambda\in\cL}$ be a nonempty finite family of functions
+absolutely continuous on $[0,T]$, each differentiable almost everywhere with derivative
+$g_\lambda'$. Put $F(t):=\min_{\lambda\in\cL}g_\lambda(t)$. Suppose that for almost every
+$t\in(0,T)$ and every $\lambda\in\cL$ that is active at $t$, i.e.\ $g_\lambda(t)=F(t)$, one has
+$g_\lambda'(t)\ge0$. Then $F$ is nondecreasing on $[0,T]$. In particular $F(0)\le F(T)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:acmin}, $F$ is absolutely continuous on $[0,T]$, hence differentiable
+almost everywhere, and the fundamental theorem of calculus in the form
+$F(v)-F(u)=\int_u^vF'(\tau)\dd\tau$ holds for $0\le u\le v\le T$.
+
+Fix a point $t\in(0,T)$ at which $F$ is differentiable, at which every $g_\lambda$ is
+differentiable, and at which the hypothesis of the lemma holds; these conditions fail only on
+a null set. Choose $\lambda_0$ active at $t$, which is possible because $\cL$ is finite and
+nonempty. Define $h:=g_{\lambda_0}-F$. For every $s\in[0,T]$,
+\[
+h(s)=g_{\lambda_0}(s)-F(s)\ \ge\ g_{\lambda_0}(s)-g_{\lambda_0}(s)=0,
+\]
+while $h(t)=0$. Thus $t$ is a local minimum of $h$. The function $h$ is differentiable at $t$
+with $h'(t)=g_{\lambda_0}'(t)-F'(t)$, and Fermat's condition at an interior local minimum
+gives $h'(t)=0$, i.e.\ $F'(t)=g_{\lambda_0}'(t)\ge0$ by the hypothesis.
+
+Consequently $F'\ge0$ almost everywhere on $(0,T)$, and integrating over $[u,v]\subset[0,T]$
+yields $F(v)-F(u)=\int_u^vF'\ge0$.
+\end{proof}
+
+\begin{corollary}[Affine minimum along a Carath\'eodory trajectory]\label{cor:affinemin}
+Let $T\ge0$, let $\cL$ be a nonempty finite index set, and let $r_\lambda\in\R^d$ and
+$c_\lambda\in\R$ be given. Let $u\colon[0,T]\to\R^d$ satisfy
+$u_i(t)=u_i(0)+\int_0^tv_i(\tau)\dd\tau$ for locally integrable $v_i$. Then
+\[
+t\mapsto F(t):=\min_{\lambda\in\cL}\bigl(r_\lambda\cdot u(t)+c_\lambda\bigr)
+\]
+is absolutely continuous on $[0,T]$ and satisfies $F'(t)=r_{\lambda_0}\cdot v(t)$ at almost
+every $t\in(0,T)$, for any $\lambda_0$ active at $t$. In particular, if $r_\lambda\cdot v(t)\ge0$
+for almost every $t\in(0,T)$ and every active $\lambda$, then $F(0)\le F(T)$.
+\end{corollary}
+
+\begin{proof}
+Each $u_i$ is absolutely continuous on $[0,T]$ with derivative $v_i$ almost everywhere, since
+it is the integral of a locally integrable function. Each $g_\lambda:=r_\lambda\cdot u+c_\lambda$
+is a finite linear combination of absolutely continuous functions and hence absolutely
+continuous, with $g_\lambda'=r_\lambda\cdot v$ almost everywhere. Apply
+Lemma~\ref{lem:monotone}.
+\end{proof}
+
+\subsection{Identification of a constant branch}\label{sec:constbranch}
+
+Let $\cL$ be a certificate as in Proposition~\ref{prop:certificate}, let
+$R:=\{r_\lambda:\lambda\in\cL\}$, and let $H$ be the uniform gap of Lemma~\ref{lem:gap} for
+this $R$. Fix a starting point $u^{(0)}\in(0,1)^d$ and write it as $u^{(0)}=h^{p^{(0)}}$ with
+$p^{(0)}\in[0,1]^d$, i.e.\ $p^{(0)}_i=\log_hu^{(0)}_i$.
+
+\begin{lemma}[Initial exponents are subcritical]\label{lem:subcritical}
+Let $h\in(0,1)$, $0<H\le1$, and $u^{(0)}\in\R^d_{>0}$ with $h^H<u^{(0)}_i\le\tfrac12$ for
+every $i$. Then $p^{(0)}_i:=\log_hu^{(0)}_i$ satisfies $0<p^{(0)}_i<H$.
+\end{lemma}
+
+\begin{proof}
+Since $0<h<1$ the map $t\mapsto h^t$ is strictly decreasing, and $h^0=1$. From
+$u^{(0)}_i\le\tfrac12<1=h^0$ we get $p^{(0)}_i>0$; from $u^{(0)}_i>h^H$ we get
+$p^{(0)}_i<H$.
+\end{proof}
+
+\begin{lemma}[The initially active slope vanishes]\label{lem:zeroslope}
+Let $\rho$ be the sign-margin tolerance of Lemma~\ref{lem:margin} for the comparison set $D$ of
+\eqref{eq:comparison}, let $\cL$ be a $(0,1;\rho)$-certificate with scale bound $h_0$ as in
+Definition~\ref{def:certificate}, let $R:=\{r_\lambda:\lambda\in\cL\}$, let $H$ be the uniform
+gap of Lemma~\ref{lem:gap} for $R$, and let $h\in(0,h_0)$. Suppose that
+$p^{(0)}\in[0,1]^d$ satisfies $\abs{p^{(0)}_i}<H$ for all $i$. Then every $\lambda_0\in\cL$
+that is active at $u^{(0)}=h^{p^{(0)}}$ has $r_{\lambda_0}=0$.
+\end{lemma}
+
+\begin{proof}
+Let $\lambda_0$ be active at $u^{(0)}$ and suppose $r_{\lambda_0,i}\ne0$ for some $i$. The
+vector $e_i$ lies in $D$ by \eqref{eq:comparison}, and $r_{\lambda_0}\cdot e_i=r_{\lambda_0,i}\ne0$.
+Property (C2) of the certificate, with $p=p^{(0)}$ and $\lambda=\lambda_0$, gives
+$\abs{p^{(0)}_k-r_{\lambda_0,k}}<\rho(r_{\lambda_0})$ for every $k$; Lemma~\ref{lem:margin}
+then gives $\tfrac12\abs{r_{\lambda_0,i}}<\abs{p^{(0)}_i}$. On the other hand
+Lemma~\ref{lem:gap} applied to $r_{\lambda_0}\in R$ and $v=e_i\in D$ gives
+$H\le\tfrac12\abs{r_{\lambda_0,i}}$. Hence $H\le\abs{p^{(0)}_i}<H$, a contradiction.
+\end{proof}
+
+\begin{lemma}[A zero slope cannot be active on the boundary]\label{lem:boundary}
+Let $\cL$ be a $(0,1;\rho)$-certificate with scale bound $h_0$, where
+$0<\rho\le\tfrac12$, let $h\in(0,h_0)$, and let $\lambda_0\in\cL$ satisfy $r_{\lambda_0}=0$.
+Let $p\in[0,1]^d$ with $\abs{p_{i^\ast}}=1$ for some $i^\ast$. Then $\lambda_0$ is not active at
+$h^{p}$.
+\end{lemma}
+
+\begin{proof}
+If $\lambda_0$ were active at $h^{p}$, property (C2) would give
+$\abs{p_{i^\ast}-0}<\rho(0)\le\tfrac12$, contradicting $\abs{p_{i^\ast}}=1$.
+\end{proof}
+
+\begin{remark}
+\label{rem:whycoords}
+The proof of Lemma~\ref{lem:zeroslope} is the only place where the coordinate directions
+$e_i$ are used, and it explains their presence in \eqref{eq:comparison}: without an element of
+$D$ whose pairing with $r_{\lambda_0}$ isolates a single coordinate, activity of
+$\lambda_0$ at $h^{p^{(0)}}$ would constrain only differences $p\cdot(y-z)$ and would not
+prevent a small nonzero slope from remaining active. Lemma~\ref{lem:boundary} in turn is the
+only place where the bound $\rho\le\tfrac12$ is used: the one-half margin is precisely what
+separates the boundary value $\abs{p}=1$ from the tolerance.
+\end{remark}
+
+\subsection{Assembly: the first-touch argument}\label{sec:assembly}
+
+We now prove Proposition~\ref{prop:normalized}.
+
+\begin{proof}[Proof of Proposition~\ref{prop:normalized}]
+Let $d\ge1$, let $N$ be a finite lower-endotactic real-complex network, let $0<\ell\le L$ and
+$0<\delta\le\tfrac12$.
+
+\emph{Step 1: the certificate and its constants.} Let $D$ be the comparison set
+\eqref{eq:comparison}, let $\rho$ be the tolerance of Lemma~\ref{lem:margin}, and let $\cL$,
+$h_0$ be a $(0,1;\rho)$-certificate as in Proposition~\ref{prop:certificate}. Then
+$R:=\{r_\lambda:\lambda\in\cL\}\subset[0,1]^d\subset\R^d_{\ge0}$, and $\cL$ is finite and
+nonempty. Let $H\in(0,1]$ be the uniform gap of Lemma~\ref{lem:gap} for $R$ and $D$.
+
+\emph{Step 2: the drift budget, uniform over the certificate.} For each $\lambda\in\cL$ apply
+Lemma~\ref{lem:budget} with $r=r_\lambda\in\R^d_{\ge0}$ to obtain $C_\lambda>0$. Set
+\[
+C_{\min} := \min\bigl(\{1\}\cup\{C_\lambda:\lambda\in\cL\}\bigr)>0 .
+\]
+
+\emph{Step 3: the inward drift at every cube point.} We claim that for every
+$h\in(0,\min(h_0,1))$ with
+\begin{equation}\label{eq:hchoice}
+h^{H}\le C_{\min},
+\end{equation}
+every $p\in[0,1]^d$, every $\lambda\in\cL$ active at $h^{p}$, and every $k\in\R^{\cR}$ with
+$\ell\le k_e\le L$, one has
+\begin{equation}\label{eq:inward}
+r_\lambda\cdot f_k(h^{p})\ \ge\ 0 .
+\end{equation}
+Indeed, fix such data and set $q:=h^{H}\le C_{\min}\le C_\lambda$. Let $e,f\in\cR$ with
+$r_\lambda\cdot y_f<r_\lambda\cdot y_e$. Then $y_e-y_f\in D$ by \eqref{eq:comparison}, and
+$r_\lambda\cdot(y_e-y_f)>0$. Property (C2) gives $\abs{p_i-r_{\lambda,i}}<\rho(r_\lambda)$
+for all $i$, so Lemma~\ref{lem:margin} yields
+$\tfrac12\abs{r_\lambda\cdot(y_e-y_f)}<\abs{p\cdot(y_e-y_f)}$ with matching sign; since
+$r_\lambda\in R$ and $y_e-y_f\in D$, Lemma~\ref{lem:gap} gives
+$H\le\tfrac12\abs{r_\lambda\cdot(y_e-y_f)}$, hence $p\cdot(y_e-y_f)>H$. By
+Lemma~\ref{lem:dominance} with $y=y_f$, $z=y_e$, the monomials satisfy
+$(h^{p})^{y_e}\le h^{H}(h^{p})^{y_f}=q\,(h^{p})^{y_f}$. Thus \eqref{eq:budget-hyp} holds for
+$x=h^{p}$, this $k$, and this $q$, and Lemma~\ref{lem:budget} gives \eqref{eq:inward}.
+
+\emph{Step 4: choice of $h$.} Since $H>0$ and $0<h<1$ ranges over an interval on which
+$h\mapsto h^{H}$ is continuous and tends to $0$ as $h\to0^+$, the set of $h\in(0,\min(h_0,1))$
+satisfying \eqref{eq:hchoice} and additionally
+\begin{equation}\label{eq:hdelta}
+h^{H}<\delta
+\end{equation}
+is nonempty; fix such an $h$. This $h$ depends only on $(N,\ell,L,\delta)$, through $D$,
+$\rho$, $\cL$, $h_0$, $H$, the constants $C_\lambda$, and $\delta$.
+
+\emph{Step 5: setup of the contradiction.} Let $\kappa$ be admissible in $[\ell,L]$ and let $u$
+be a global positive Carath\'eodory solution of $N$ under $\kappa$ with $u_i(0)\ge\delta$ and
+$u_i(s)\le\tfrac12$ for all $s\ge0$, $i$. Write
+\[
+p_i(t):=\log_h u_i(t),\qquad t\ge0,\ i=1,\dots,d,
+\]
+so that $h^{p(t)}=u(t)$ because $h>0$, $h\ne1$ and $u_i(t)>0$. Note that $u_i(0)\ge\delta>h^{H}$
+by \eqref{eq:hdelta} and $u_i(0)\le\tfrac12$, so Lemma~\ref{lem:subcritical} gives
+$0<p_i(0)<H$ for every $i$; in particular $p(0)\in[0,1]^d$ and
+\begin{equation}\label{eq:p0small}
+\abs{p_i(0)}<H,\qquad i=1,\dots,d .
+\end{equation}
+
+\emph{Step 6: the initial branch is constant.} Recall that $h<\min(h_0,1)$ by Step~4, and
+$p(0)\in[0,1]^d$ with \eqref{eq:p0small} by Step~5. Let $\lambda_0\in\cL$ be active at
+$u(0)=h^{p(0)}$, which exists because $\cL$ is finite and nonempty. By
+Lemma~\ref{lem:zeroslope} and \eqref{eq:p0small},
+\begin{equation}\label{eq:r0}
+r_{\lambda_0}=0 .
+\end{equation}
+Consequently
+\begin{equation}\label{eq:F0}
+F(u(0))=c_{\lambda_0}(h),
+\qquad\text{where}\quad
+F(u):=\min_{\lambda\in\cL}\bigl(r_\lambda\cdot u+c_\lambda(h)\bigr),
+\end{equation}
+because $r_{\lambda_0}\cdot u(0)=0$ and $\lambda_0$ is active.
+
+\emph{Step 7: suppose the lower face is reached.} Assume, for contradiction, that
+$u_i(T)\le h$ for some $T\ge0$ and some $i$. We first note that $u_i(0)>h$ for every $i$:
+indeed $u_i(0)\ge\delta>h^{H}\ge h$ because $0<H\le1$ and $0<h<1$.
+
+Let
+\[
+A:=\{t\in[0,T] : \exists i,\ u_i(t)\le h\},
+\]
+a nonempty closed subset of the compact interval $[0,T]$, since $T\in A$ and $u$ is continuous
+on $[0,T]$ (absolute continuity gives continuity). Put $\tau:=\inf A$. Then
+$\tau\in(0,T]$, and by closedness $u_i(\tau)\ge h$ for all $i$ with equality for some
+$i^\ast$; moreover, for $t\in[0,\tau)$ one has $u_i(t)>h$ for all $i$.
+
+\emph{Step 8: the trap.} For $t\in[0,\tau]$ and every $i$,
+\[
+h\le u_i(t)\le\tfrac12\le1 .
+\]
+Since $0<h<1$, the map $s\mapsto h^{s}$ is a decreasing bijection of $\R$ onto $(0,\infty)$;
+hence $p(t)\in[0,1]^d$ for every $t\in[0,\tau]$, because $h^0=1\ge u_i(t)\ge h=h^1$.
+
+\emph{Step 9: the minimum is nondecreasing on $[0,\tau]$.} On $[0,\tau]$ the trajectory is a
+Carath\'eodory solution, so Corollary~\ref{cor:affinemin} applies to the family
+$g_\lambda(t):=r_\lambda\cdot u(t)+c_\lambda(h)$, whose minimum over $\cL$ is $F(u(t))$. For
+almost every $t\in(0,\tau)$ at which some $\lambda$ is active, the point $p(t)$ lies in
+$[0,1]^d$, so Step 3 with $k=\kappa(t)$ gives \eqref{eq:inward} for that $\lambda$; the rate
+bounds hold for almost every $t$ by \eqref{eq:ratebox}. Therefore
+\begin{equation}\label{eq:mono}
+F(u(0))\le F(u(\tau)) .
+\end{equation}
+
+\emph{Step 10: the constant branch is active at time $\tau$.} By \eqref{eq:F0},
+\eqref{eq:mono}, and the trivial inequality $F(u(\tau))\le c_{\lambda_0}(h)$, which holds
+because $r_{\lambda_0}=0$ and $\lambda_0\in\cL$,
+\[
+c_{\lambda_0}(h)=F(u(0))\le F(u(\tau))\le c_{\lambda_0}(h).
+\]
+Hence $F(u(\tau))=c_{\lambda_0}(h)$, i.e.\ $\lambda_0$ is active at $u(\tau)=h^{p(\tau)}$.
+
+\emph{Step 11: contradiction at the boundary.} By construction $p(\tau)\in[0,1]^d$ and
+$p_{i^\ast}(\tau)=\log_h u_{i^\ast}(\tau)=\log_h h=1$, so $\abs{p_{i^\ast}(\tau)}=1$. But
+Lemma~\ref{lem:boundary}, applied with this $p(\tau)$ and with $r_{\lambda_0}=0$ from
+\eqref{eq:r0}, says that the zero-slope label $\lambda_0$ is not active at $h^{p(\tau)}$. This
+contradicts Step 10.
+
+\emph{Step 12: conclusion.} No such $T,i$ exist; hence $u_i(t)>h\ge h$ for all $t\ge0$ and
+all $i$, which is the assertion of Proposition~\ref{prop:normalized} with the constant $h$
+constructed in Step 4.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If $\cR=\emptyset$ then $f_k\equiv0$ for every $k$, so every Carath\'eodory solution is
+constant and $\eps:=\delta_0$ works. Otherwise set $S:=2M$, let $\ell\le L$ be the rescaled
+rate box of Lemma~\ref{lem:ratebox}, let $h$ be the constant of
+Proposition~\ref{prop:normalized} for $(N,\ell,L,\delta_0/(2M))$, and put $\eps:=2Mh>0$. Let
+$\kappa$, $x_0$, $x$ satisfy the hypotheses. By Lemma~\ref{lem:scaling} the normalized map
+$u=x/(2M)$ is a global positive Carath\'eodory solution of $N$ under $\widetilde\kappa$, which
+is admissible in $[\ell,L]$ by Lemma~\ref{lem:ratebox}; moreover
+$u_i(0)=x_{0,i}/(2M)\ge\delta_0/(2M)$ and $u_i(t)=x_i(t)/(2M)\le\tfrac12$. Applying
+Proposition~\ref{prop:normalized} gives $u_i(t)\ge h$, hence $x_i(t)\ge 2Mh=\eps$. The
+conclusion for $\liminf$ follows because the bound holds for all $t\ge0$; formally, the
+constant sequence $\eps$ is eventually a lower bound for $t\mapsto x_i(t)$ along
+$t\to\infty$, so its limit is at most the limes inferior.
+\end{proof}
+
+\begin{remark}[Uniformity and the order of quantifiers]\label{rem:quantifiers}
+The threshold $\eps$ is chosen \emph{before} the rate history, the initial state and the
+solution, and depends only on the data listed in Theorem~\ref{thm:main}. In particular
+Theorem~\ref{thm:main} is a statement about the whole family of admissible problems indexed by
+$(\kappa,x_0,x)$ simultaneously, and not a statement that each admissible problem has some
+positive threshold of its own. This distinction is what gives the theorem its content for
+time-varying rates: a trajectory whose rate history is switched adversarially at every moment
+cannot drive a species below the same $\eps$.
+\end{remark}
+
+\subsection{Corollaries}
+
+\begin{corollary}[Classical integer-complex lower-endotactic persistence]
+\label{cor:classical}
+Let $d\ge1$, let $\tilde N$ be a classical reaction network with integer complexes, let
+$k\in\R^{\cR(\tilde N)}_{>0}$ be a constant positive rate vector, and let $x$ be a global
+positive solution of the mass-action system of $\tilde N$ with rates $k$ which is bounded
+above. If the real-complex network obtained from $\tilde N$ by the canonical embedding of
+integer complexes is lower endotactic, then there is $\eps>0$ with $x_i(t)\ge\eps$ for all
+$t\ge0$ and all $i$. Consequently the lower-endotactic persistence problem of
+\cite[Definition~3.5]{pantea2012}, \cite[\S6.1]{craciun2013},
+\cite[Definition~3.1(2)]{jpd2016} is resolved in every dimension $d\ge1$.
+\end{corollary}
+
+\begin{proof}
+The canonical embedding $\iota\colon\N^d\to\R^d$, $\iota(y)_i=y_i$, sends a classical network
+to a real-complex network $N$: the reactions are the embedded pairs, and the sources and
+targets differ because the original ones do. On positive states, the power-law monomial
+\eqref{eq:monomial} of an integer complex coincides with the usual monomial, so the mass-action
+fields agree pointwise; consequently every classical global positive $C^1$ solution is a
+global positive Carath\'eodory solution of $N$ under the constant rate history, which is
+admissible in the box $[\ell,L]$ with $\ell:=\min(\{k_e:e\in\cR(\tilde N)\}\cup\{1\})$ and
+$L:=\max(\{k_e:e\in\cR(\tilde N)\}\cup\{1\})$, the extra value $1$ making the minimum and the
+maximum well defined when the reaction set is empty.
+
+Let $M$ bound $x$ above and put $\delta_0:=\min_ix_i(0)>0$, which is positive because $x(0)$
+is a positive vector and $d$ is finite; enlarge $M$ if necessary so that $\delta_0\le M$. The
+hypotheses of Theorem~\ref{thm:main} are then satisfied, and the conclusion follows. That the
+resulting hypothesis is precisely the lower-endotacticity of $\tilde N$ in the classical sense
+follows from Corollary~\ref{cor:forms}(iii): the conditions are expressed through pairings of
+real vectors, and the embedding preserves them.
+\end{proof}
+
+\begin{corollary}[Positive limes inferior]\label{cor:liminf}
+Let $d\ge1$, let $N$ be a finite lower-endotactic real-complex network, let $\kappa$ be
+admissible in some $[k_{\min},k_{\max}]$ with $0<k_{\min}\le k_{\max}$, and let $x$ be a global
+positive Carath\'eodory solution of $N$ under $\kappa$ which is bounded above, i.e.\
+$x_i(t)\le M$ for some $M$ and all $t\ge0$, $i$. Then there is $\eps>0$ with
+$\liminf_{t\to\infty}x_i(t)\ge\eps$ for every $i$.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:main} with $\delta_0:=\min_ix_i(0)>0$, which is positive because $x(0)$
+is a positive vector and $d$ is finite, and with $M$ the given bound (enlarged if necessary so
+that $\delta_0\le M$). This produces $\eps>0$ with $x_i(t)\ge\eps$ for all $t\ge0$; a constant
+eventual lower bound implies the corresponding bound on the limes inferior.
+\end{proof}
+
+\begin{remark}[Relation to earlier low-dimensional theorems]
+For two-dimensional stoichiometric subspaces with lower-endotactic stoichiometric subnetworks,
+persistence of bounded positive mass-action trajectories was proved by Pantea
+\cite[Theorem~5.1]{pantea2012}, and the two-species lower-endotactic case appears as
+\cite[Corollary~6.3]{craciun2013}. Corollary~\ref{cor:classical} removes the dimensional
+restriction for classical autonomous integer-complex networks, while Theorem~\ref{thm:main}
+further extends uniform persistence to arbitrary real complexes and measurable time-varying
+rates in a compact positive box.
+\end{remark}
+\section{A lower-endotactic network with finite-time blow-up}\label{sec:separation}
+
+This section shows that the class covered by Theorem~\ref{thm:main} is genuinely larger than
+the classes for which two-sided barrier arguments are available, and that the hypothesis
+\eqref{eq:apriori} of Theorem~\ref{thm:main} cannot be weakened to a statement about the
+network alone.
+
+\subsection{The network}
+
+Let $N_{3\mathrm{D}}$ be the real-complex network on the species $X,Y,Z$, indexed by
+$1,\dots,3$ in this order, with the seven reactions of Table~\ref{tab:network}.
+
+\begin{table}[t]
+\centering
+\caption{The reactions of $N_{3\mathrm{D}}$ and their rate constants.}
+\label{tab:network}
+\small
+\begin{tabular}{@{}clcc@{}}
+\toprule
+Edge & Reaction & Reaction vector $\nu_e$ & Rate $k_e$ \\
+\midrule
+$e_1$ & $X\longrightarrow X+Y$      & $(0,1,0)$  & $1$ \\
+$e_2$ & $Y\longrightarrow Y+Z$      & $(0,0,1)$  & $1$ \\
+$e_3$ & $Z\longrightarrow X+Z$      & $(1,0,0)$  & $1$ \\
+$e_4$ & $2X\longrightarrow 0$       & $(-2,0,0)$ & $1/2$ \\
+$e_5$ & $2Y\longrightarrow Y$       & $(0,-1,0)$ & $1$ \\
+$e_6$ & $2Z\longrightarrow Z$       & $(0,0,-1)$ & $2$ \\
+$e_7$ & $3Z\longrightarrow 4Z$      & $(0,0,1)$  & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All complexes are nonnegative integer vectors, so $N_{3\mathrm{D}}$ is a classical mass-action
+network and the power-law monomials of \eqref{eq:monomial} reduce to ordinary monomials.
+
+\begin{lemma}[Vector field]\label{lem:3dfield}
+For every $x\in\R^3_{>0}$ the mass-action field \eqref{eq:field} of $N_{3\mathrm{D}}$ with the
+rate vector of Table~\ref{tab:network} is
+\begin{equation}\label{eq:3dode}
+f(x)=\bigl(z-x^2,\ \ x-y^2,\ \ y-2z^2+z^3\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Sum \eqref{eq:field} over the seven reactions, using the complexes read off
+Table~\ref{tab:network}: the source complexes are $(1,0,0)$, $(0,1,0)$, $(0,0,1)$,
+$(2,0,0)$, $(0,2,0)$, $(0,0,2)$, $(0,0,3)$ with respective monomials
+$x$, $y$, $z$, $x^2$, $y^2$, $z^2$, $z^3$. The first coordinate receives $z$ from $e_3$ and
+$(1/2)(-2)x^2=-x^2$ from $e_4$, and nothing else; the second receives $x$ from $e_1$ and
+$-y^2$ from $e_5$; the third receives $y$ from $e_2$, $-2z^2$ from $e_6$, and $+z^3$ from
+$e_7$.
+\end{proof}
+
+The three reactions $e_1,e_2,e_3$ close a cyclic transfer $X\to Y\to Z\to X$; the reactions
+$e_4,e_5,e_6$ are quadratic degradations; and $e_7$ is a cubic autocatalytic step in $Z$. The
+interplay between the linear cyclic transfer and the cubic autocatalysis is what produces
+blow-up while the cycle produces persistence.
+
+\subsection{The structural classes of $N_{3\mathrm{D}}$}
+
+We record the source scores $r\cdot y_e$ and the drifts $r\cdot\nu_e$ for $r=(a,b,c)$, which
+are the data of every endotacticity test:
+\begin{equation}\label{eq:3dscores}
+\begin{array}{c|ccccccc}
+ & e_1 & e_2 & e_3 & e_4 & e_5 & e_6 & e_7 \\\hline
+r\cdot y_e & a & b & c & 2a & 2b & 2c & 3c \\
+r\cdot\nu_e & b & c & a & -2a & -b & -c & c
+\end{array}
+\end{equation}
+
+\begin{proposition}[Lower endotacticity]\label{prop:3dlower}
+$N_{3\mathrm{D}}$ is lower endotactic.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:witness} it suffices, for each $r=(a,b,c)\in\R^3_{\ge0}$ and each adverse
+reaction, to exhibit a witness with positive drift and strictly smaller source score. The
+adverse reactions are those among $e_4,e_5,e_6$ whose coordinate is positive, as
+\eqref{eq:3dscores} shows. We treat the cases according to the support of $r$; in each line
+of the table below, the witness $j$ assigned to an adverse $e$ has
+$r\cdot\nu_j>0$ and $r\cdot y_j<r\cdot y_e$ by inspection of \eqref{eq:3dscores}.
+
+\medskip
+\noindent
+\begin{tabular}{@{}llll@{}}
+\toprule
+Support of $r$ & Adverse reactions & Witness assignment & Verification \\
+\midrule
+$a,b,c>0$      & $e_4,e_5,e_6$ & $e_4\mapsto e_1,\ e_5\mapsto e_2,\ e_6\mapsto e_3$
+               & $a<2a$, $b<2b$, $c<2c$ \\
+$a,b>0,\ c=0$  & $e_4,e_5$     & $e_4\mapsto e_1,\ e_5\mapsto e_3$
+               & $a<2a$, $0<2b$ \\
+$a,c>0,\ b=0$  & $e_4,e_6$     & $e_4\mapsto e_2,\ e_6\mapsto e_3$
+               & $0<2a$, $c<2c$ \\
+$b,c>0,\ a=0$  & $e_5,e_6$     & $e_5\mapsto e_2,\ e_6\mapsto e_1$
+               & $b<2b$, $0<2c$ \\
+$a>0,\ b=c=0$  & $e_4$         & $e_4\mapsto e_3$ & $0<2a$ \\
+$b>0,\ a=c=0$  & $e_5$         & $e_5\mapsto e_1$ & $0<2b$ \\
+$c>0,\ a=b=0$  & $e_6$         & $e_6\mapsto e_2$ & $0<2c$ \\
+$r=0$          & none          & ---              & --- \\
+\bottomrule
+\end{tabular}
+\medskip
+
+In every case the drift of the assigned witness is one of $a,b,c$ and is therefore strictly
+positive under the support hypothesis of its row, and the source comparison is the one listed.
+This proves the witness form, hence lower endotacticity.
+\end{proof}
+
+\begin{proposition}[$N_{3\mathrm{D}}$ is neither ordinary endotactic nor weakly reversible]
+\label{prop:3dnot}
+The following hold.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item $N_{3\mathrm{D}}$ is not ordinary endotactic.
+\item $N_{3\mathrm{D}}$ is not weakly reversible.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Take $r=(0,0,-1)$. By \eqref{eq:3dscores} the drifts are
+$(0,-1,0,0,0,1,-1)$ and the source scores are $(0,0,-1,0,0,-2,-3)$. The essential reactions,
+i.e.\ those with nonzero drift, are $e_2,e_6,e_7$ with source scores $0,-2,-3$; the minimizer
+is $e_7$, whose drift is $-1<0$. Hence $N_{3\mathrm{D}}$ is not $r$-endotactic for this $r$,
+so it is not ordinary endotactic.
+
+(ii) The complex $0=(0,0,0)$ is the target of $e_4$ and the source of no reaction, as
+Table~\ref{tab:network} shows. Hence the out-degree of $0$ in the reaction graph is zero, and
+in particular $0$ cannot be reached from itself by a nonempty directed path. Weak
+reversibility, which requires every reaction to lie on a directed cycle, therefore fails.
+\end{proof}
+
+\begin{remark}
+Weak reversibility implies ordinary endotacticity, and ordinary endotacticity implies lower
+endotacticity; both inclusions are strict (for ordinary endotactic networks that are not
+weakly reversible, see e.g.\ \cite{craciun2013,jpd2016}). Propositions~\ref{prop:3dlower}
+and~\ref{prop:3dnot} show that $N_{3\mathrm{D}}$ refutes the converse from lower endotacticity
+to ordinary endotacticity (and hence also to weak reversibility): $N_{3\mathrm{D}}$ is lower
+endotactic, yet it fails ordinary endotacticity at $r=(0,0,-1)$, where $e_7$ is the minimal
+essential source with negative drift, and it fails weak reversibility at the zero complex
+$(0,0,0)$, which is the target of $e_4$ and has out-degree zero.
+\end{remark}
+
+\subsection{A bounded positive equilibrium and its basin}
+
+\begin{proposition}[Equilibrium and local stability]\label{prop:3deq}
+The point $p=(1,1,1)$ is a positive equilibrium of \eqref{eq:3dode}. The Jacobian there is
+\begin{equation}\label{eq:3djac}
+J=\begin{pmatrix} -2 & 0 & 1\\ 1 & -2 & 0\\ 0 & 1 & -1\end{pmatrix},
+\qquad \operatorname{tr}J=-5,\qquad \det J=-3,
+\end{equation}
+and its characteristic polynomial is $\chi(\lambda)=\lambda^3+5\lambda^2+8\lambda+3$. All
+roots of $\chi$ have strictly negative real part; consequently $p$ is locally asymptotically
+stable and its basin of attraction $\mathcal B$ contains an open subset of $\R^3_{>0}$.
+\end{proposition}
+
+\begin{proof}
+Substituting $p$ into \eqref{eq:3dode} gives $(1-1,\,1-1,\,1-2+1)=(0,0,0)$. The Jacobian of
+\eqref{eq:3dode} is
+$\begin{pmatrix}-2x&0&1\\ 1&-2y&0\\ 0&1&-4z+3z^2\end{pmatrix}$, which at $p$ is \eqref{eq:3djac};
+its trace is $-5$ and its determinant is $(-2)(2)+1=-3$, computed by expanding along the
+first row. Expanding $\det(\lambda I-J)$ along the first row,
+\begin{equation}\label{eq:3dchar}
+\det(\lambda I-J)=(\lambda+2)\bigl[(\lambda+2)(\lambda+1)\bigr]-1=\lambda^3+5\lambda^2+8\lambda+3 .
+\end{equation}
+The Routh--Hurwitz criterion, in the form needed here, states that a monic cubic
+$\lambda^3+a_2\lambda^2+a_1\lambda+a_0$ with real coefficients has all roots in the open left
+half-plane if and only if
+\begin{equation}\label{eq:routh}
+a_2>0,\qquad a_2a_1>a_0>0 .
+\end{equation}
+(In the general cubic $a_3\lambda^3+a_2\lambda^2+a_1\lambda+a_0$, the condition reads
+$a_2a_1>a_3a_0$ together with the positivity of $a_2,a_1,a_0,a_3$; here $a_3=1$.) For
+$\chi$ one has $a_2=5>0$, $a_1=8>0$, $a_0=3>0$ and $a_2a_1=40>3=a_0$, so \eqref{eq:routh}
+holds. Consequently no root of $\chi$ has zero or positive real part; $p$ is a hyperbolic sink,
+hence locally asymptotically stable by the stable-manifold theorem for equilibria, and its
+basin of attraction is a nonempty open set meeting the positive orthant.
+\end{proof}
+
+\begin{remark}
+The equilibrium is not a complex-balanced or detailed-balanced one, since $N_{3\mathrm{D}}$ is
+not weakly reversible by Proposition~\ref{prop:3dnot}(ii); the stability in
+Proposition~\ref{prop:3deq} is a linearized statement about this particular parameter point
+and is not a consequence of any toric or complex-balancing theory.
+\end{remark}
+
+\subsection{No global positive solution from $(1,1,4)$}
+
+\begin{theorem}[No global positive solution]\label{thm:3dblowup}
+There is no global positive solution of \eqref{eq:3dode} with $x(0)=y(0)=1$, $z(0)=4$.
+\end{theorem}
+
+Theorem~\ref{thm:3dblowup} is machine-checked. The sharper statement, that the maximal
+positive solution from that state explodes in finite time, is a classical analytical
+complement and is proved in \S\ref{sec:blowup-classical}. We begin with the elementary
+estimate on which both rest.
+
+\begin{lemma}[Blow-up estimate]\label{lem:blowupest}
+Let $z\colon[0,T]\to(0,\infty)$ be continuous and differentiable on $(0,T)$ with $z(0)=4$, and
+suppose there is a continuous $v\colon[0,T]\to\R$ with $z'(t)\ge v(t)$ and $v(t)>z(t)^2$ on
+$(0,T)$. Then $T\le\tfrac14$.
+\end{lemma}
+
+\begin{proof}
+The function $z$ is continuous on the compact interval and therefore attains a minimum there;
+let $m:=\min_{[0,T]}z$. If $m\le3$, let $\sigma$ be the first time at which $z(\sigma)=3$;
+this exists because $z(0)=4>3$ and $z$ is continuous. On $[0,\sigma]$ we have $z\ge3$ and
+$z'\ge v>z^2>0$, so $z$ is strictly increasing on $[0,\sigma]$ and hence
+$3=z(\sigma)>z(0)=4$, a contradiction. Therefore $z(t)>3$ for all $t\in[0,T]$, and in
+particular $z'(t)>z(t)^2$ on $(0,T)$.
+
+Set $w(t):=1/z(t)+t$. Then $w$ is differentiable on $(0,T)$ with
+\[
+w'(t)=-\frac{z'(t)}{z(t)^2}+1<-\frac{z(t)^2}{z(t)^2}+1=0,
+\]
+so $w$ is strictly decreasing. Hence
+\[
+\frac{1}{z(T)}+T=w(T)\le w(0)=\frac{1}{4},
+\]
+and since $z(T)>0$ we get $T<\tfrac14$.
+\end{proof}
+
+\begin{proof}[Proof of the first assertion of Theorem~\ref{thm:3dblowup}]
+Suppose $x\colon[0,\infty)\to\R^3_{>0}$ is a global positive classical solution with
+$x(0)=y(0)=1$, $z(0)=4$. Then $z$ is continuously differentiable with
+$z'=y-2z^2+z^3=y+z^2(z-2)$, and since $y>0$ and $z\ge3$ on any interval where $z$ exceeds
+$3$, the hypothesis of Lemma~\ref{lem:blowupest} is satisfied on $[0,T]$ for every $T>0$:
+indeed $z'\ge z^2$ whenever $z\ge3$, and by the first paragraph of the proof of that lemma $z$
+cannot fall below $3$. Lemma~\ref{lem:blowupest} then gives $T\le\tfrac14$ for every $T>0$,
+which is impossible. Hence no global positive solution exists.
+\end{proof}
+
+\subsection{The maximal solution explodes}\label{sec:blowup-classical}
+
+The argument above establishes non-existence of a global positive solution. The following
+classical complement identifies the mechanism: the solution does not merely cease to be
+positive, it ceases to be finite, and the explosion time is bounded by $1/4$.
+
+\begin{proposition}[Explosion]\label{prop:explosion}
+Let $x\colon[0,T_{\max})\to\R^3_{>0}$ be the maximal positive solution of \eqref{eq:3dode}
+with $x(0)=y(0)=1$, $z(0)=4$, defined on a maximal interval of existence $[0,T_{\max})$ with
+$T_{\max}\in(0,\infty]$. Then $T_{\max}\le\tfrac14$ and $z(t)\to+\infty$ as
+$t\uparrow T_{\max}$.
+\end{proposition}
+
+\begin{proof}
+The right-hand side of \eqref{eq:3dode} is polynomial, hence locally Lipschitz, so a unique
+maximal solution exists on some interval $[0,T_{\max})$. We work throughout on that interval;
+below we obtain explicit positive lower bounds for $x,y,z$, show $T_{\max}\le\tfrac14$, and
+show that if $z$ had a finite upper bound $L<\infty$ on $[0,T_{\max})$ then the solution would
+stay in a compact subset of $\R^3_{>0}$, contradicting maximality.
+
+\emph{$x$ and $y$ are positive, with explicit lower bounds.} On any subinterval on which
+$x>0$,
+\[
+\frac{\dd}{\dd t}\frac1x=-\frac{\dot x}{x^2}=\frac{x^2-z}{x^2}\le1
+\qquad\text{because } z>0,
+\]
+and integrating from $0$ gives $1/x(t)\le1+t$, that is $x(t)\ge 1/(1+t)>0$. If $x$ reached
+$0$ at a first time $\tau$, this estimate would give $x(t)\ge1/(1+\tau)>0$ for all $t<\tau$,
+contradicting $x(\tau)=0$ by continuity. Hence $x>0$ on $[0,T_{\max})$ with
+$x(t)\ge1/(1+t)$. The same computation with $\dot y=x-y^2\ge-y^2$ (valid since $x>0$) gives
+$y>0$ and $y(t)\ge1/(1+t)$.
+
+\emph{$z$ stays above $3$.} Suppose $z(\sigma)=3$ for some
+$\sigma\in(0,T_{\max})$, and take $\sigma$ minimal. On $[0,\sigma)$ we have $z>3$, hence
+\[
+\dot z=y-2z^2+z^3=y+z^2(z-2)>z^2>0,
+\]
+so $z$ is strictly increasing on $[0,\sigma]$ and $3=z(\sigma)\ge z(0)=4$, a contradiction.
+Therefore $z(t)>3$ on the whole of $[0,T_{\max})$, and $\dot z>0$ there.
+
+\emph{First bound on the explosion time.} On $[0,T_{\max})$ we have $\dot z\ge z^2$, so
+\[
+\frac{\dd}{\dd t}\frac{1}{z(t)}=-\frac{\dot z}{z(t)^2}\le-1,
+\qquad\text{whence}\qquad
+\frac{1}{z(t)}\le\frac14-t,\qquad 0\le t<T_{\max}.
+\]
+Since $1/z(t)>0$, this forces $T_{\max}\le\tfrac14$; in particular $T_{\max}<\infty$ whenever
+the maximal interval is finite, and the estimate alone does not yet identify the limit of $z$.
+
+\emph{The limit is infinite.} Since $\dot z>0$ on $[0,T_{\max})$, the limit
+$L:=\lim_{t\uparrow T_{\max}}z(t)\in(4,\infty]$ exists. Suppose $L<\infty$. Then
+$4\le z(t)\le L$ on $[0,T_{\max})$, and consequently
+\[
+\dot x=z-x^2\le L,\qquad \dot y=x-y^2\le x\le x(0)+LT_{\max},
+\]
+so the trajectory is confined to the compact box
+\[
+K:=\Bigl\{(x,y,z) : \tfrac{1}{1+T_{\max}}\le x,y\le x(0)+LT_{\max}+1,\ \ 4\le z\le L\Bigr\}
+\subset\R^3_{>0}
+\]
+for all $t\in[0,T_{\max})$. The continuation theorem for ordinary differential equations with
+locally Lipschitz right-hand side then extends the solution beyond $T_{\max}$, contradicting
+maximality. Hence $L=+\infty$, that is $z(t)\to+\infty$ as $t\uparrow T_{\max}$.
+\end{proof}
+
+\begin{remark}[What is and is not machine-checked]
+The non-existence statement of Theorem~\ref{thm:3dblowup} is verified formally, by the
+first-exit argument of Lemma~\ref{lem:blowupest} applied to the positivity of $y$.
+Proposition~\ref{prop:explosion} is a classical analytical complement: it identifies the
+maximal solution, proves that the finite escape is a genuine blow-up rather than a loss of
+positivity, and is not part of the formal development. The two statements are consistent,
+since Proposition~\ref{prop:explosion} implies Theorem~\ref{thm:3dblowup}, and the formal
+proof of the latter is self-contained and does not appeal to existence theory for the maximal
+solution.
+\end{remark}
+
+\subsection{Uniform persistence of the bounded trajectories}
+
+\begin{corollary}[Persistence in $N_{3\mathrm{D}}$]\label{cor:3dpersist}
+Let $\kappa$ be a constant positive rate vector on $N_{3\mathrm{D}}$, let $x$ be a global
+positive solution of the associated mass-action system, and suppose $x$ is bounded above.
+Then there is $\eps>0$, depending on $\min_ek_e$, $\max_ek_e$, the bound, and
+$\min_ix_i(0)$, such that $x_i(t)\ge\eps$ for all $t\ge0$ and all $i$. In particular every
+trajectory in the basin $\mathcal B$ of Proposition~\ref{prop:3deq} is uniformly persistent,
+and for every compact $K\subset\mathcal B$ there is a single $\eps_K>0$ that works for all
+trajectories starting in $K$.
+\end{corollary}
+
+\begin{proof}
+Apply Corollary~\ref{cor:classical} with $N=N_{3\mathrm{D}}$, which is lower endotactic by
+Proposition~\ref{prop:3dlower}.
+
+For the last assertion, let $K\subset\mathcal B$ be compact. By
+Proposition~\ref{prop:3deq} the equilibrium $p$ is asymptotically stable, so there is a bounded
+neighbourhood $V\subset\R^3_{>0}$ of $p$ which is forward invariant; one may take for $V$ a
+sublevel set of a quadratic Lyapunov function associated with the Hurwitz matrix of
+\eqref{eq:3djac}. Every trajectory starting at $x_0\in K$ converges to $p$ and therefore enters
+$V$ at some finite time. By continuity of the flow in its initial datum, for each $x_0$ there
+is an open neighbourhood $U_{x_0}$ of $x_0$ in $K$ and a common time $\tau_{x_0}$ such that the
+trajectory from every $y\in U_{x_0}$ lies in $V$ at time $\tau_{x_0}$; the sets $U_{x_0}$ cover
+the compact set $K$, so finitely many of them cover it, and
+$T_K:=\max_i\tau_{x_0^{(i)}}$ is a finite time after which the trajectory from every $y\in K$
+lies in $V$, hence stays in the bounded set $V$ for all later times. On the compact set
+$[0,T_K]\times K$ the flow is continuous, hence bounded. Therefore
+\[
+M_K:=\max\Bigl\{\sup_{t\le T_K,\ y\in K}\max_i x_i(t;y),\ \sup_{v\in V}\max_i v_i\Bigr\}<\infty,
+\qquad
+\delta_K:=\min_{y\in K}\min_i y_i>0,
+\]
+and Theorem~\ref{thm:main} applied with $M_K$ and $\delta_K$ gives a single $\eps_K>0$ valid for
+every trajectory starting in $K$.
+\end{proof}
+
+\begin{remark}[On positive transversality]\label{rem:feliu}
+We do not claim that $N_{3\mathrm{D}}$ fails to be positively transverse in the sense of
+\cite{feliu2026}; positive transversality and lower endotacticity are incomparable, and the
+present example is used only to separate the lower-endotactic class from the ordinary
+endotactic and weakly reversible ones. It is nevertheless worth recording the structural
+reason why the exponential growth in $Z$ is invisible to minimal-source tests in
+\emph{positive} directions: the complex $(0,0,0)$ is the unique global minimizer of
+$y\mapsto a\cdot y$ over $\cC(N_{3\mathrm{D}})$ for every $a\in\R^3_{>0}$, because all
+complexes are nonnegative and $a$ is positive, and $(0,0,0)$ occurs only as the target of
+$e_4$ and never as a source. A minimal-\emph{source} test therefore never selects it, and the
+growth direction it would reveal is detected only through the secondary mechanism of
+\S\ref{sec:driftbudget}, namely the drift budget of the cyclic reactions.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.0]
+  % ---------- panel (a): species interaction diagram ----------
+  \begin{scope}
+    \node[circle,draw,thick,fill=blue!8,minimum size=6mm,inner sep=0pt] (X) at (0,0) {$X$};
+    \node[circle,draw,thick,fill=blue!8,minimum size=6mm,inner sep=0pt] (Y) at (3.4,0) {$Y$};
+    \node[circle,draw,thick,fill=blue!8,minimum size=6mm,inner sep=0pt] (Z) at (1.7,2.4) {$Z$};
+    \node[circle,draw,thick,fill=gray!15,minimum size=6mm,inner sep=0pt] (O) at (1.7,-1.5) {$0$};
+    \draw[->,thick,blue!55!black] (X) to[bend left=12] node[below,font=\scriptsize]
+      {$X\to X+Y$} (Y);
+    \draw[->,thick,blue!55!black] (Y) to[bend left=12] node[right,font=\scriptsize]
+      {$Y\to Y+Z$} (Z);
+    \draw[->,thick,blue!55!black] (Z) to[bend left=12] node[left,font=\scriptsize]
+      {$Z\to X+Z$} (X);
+    \draw[->,thick,red!60!black] (X) to[bend right=18] node[right,font=\scriptsize]
+      {$2X\to0$} (O);
+    \draw[->,thick,red!60!black] (Y) to[loop right,looseness=7] node[right,font=\scriptsize]
+      {$2Y\to Y$} (Y);
+    \draw[->,thick,red!60!black] (Z) to[loop above,looseness=7] node[above,font=\scriptsize]
+      {$2Z\to Z$} (Z);
+    \draw[->,thick,orange!80!black] (Z) to[loop left,looseness=6] node[left,font=\scriptsize]
+      {$3Z\to4Z$} (Z);
+    \node[font=\small\bfseries] at (1.7,-2.4) {(a) species interaction diagram};
+  \end{scope}
+  % ---------- panel (b): trajectories ----------
+  \begin{scope}[xshift=7.4cm]
+    \draw[->] (0,0) -- (4.9,0) node[right,font=\small] {$t$};
+    \draw[->] (0,0) -- (0,4.9) node[above,font=\small] {$z$};
+    \draw[dashed,gray] (0,1) -- (4.6,1) node[right,font=\scriptsize] {$z=1$};
+    \fill[black] (4.15,1) circle (1.6pt);
+    % bounded trajectory: inside the basin, stays below z=2, converges to z=1
+    \draw[very thick,blue!60!black]
+      plot[domain=0:4.2,samples=140,smooth] (\x,{1+0.9*exp(-0.9*\x)*cos(deg(1.6*\x))});
+    \node[blue!60!black,font=\scriptsize,align=left] at (2.55,2.05)
+      {bounded, $z(0)=1.9$};
+    % the blow-up trajectory: starts at z(0)=4 with strictly positive slope
+    \draw[dashed,red!60!black,thick] (1.15,0) -- (1.15,4.75);
+    \node[red!60!black,font=\scriptsize,rotate=90,above] at (1.13,2.75)
+      {$t=T_{\max}\le\tfrac14$};
+    \draw[very thick,orange!80!black,->]
+      plot[smooth] coordinates {(0,4.0) (0.42,4.16) (0.78,4.42) (1.02,4.70)};
+    \node[orange!80!black,font=\scriptsize,align=left,right] at (1.20,4.55) {$z(t)\to\infty$};
+    \node[orange!80!black,font=\scriptsize,align=right,left] at (-0.05,3.75) {$z(0)=4$};
+    \node[font=\small\bfseries] at (2.3,-0.7) {(b) two trajectories in $z$};
+    \node[font=\scriptsize,align=center] at (2.3,-1.35)
+      {schematic: the time axes of the two curves are not the same};
+  \end{scope}
+\end{tikzpicture}
+\caption{The network $N_{3\mathrm{D}}$ of \S\ref{sec:separation}. (a) Its species interaction
+diagram: an arrow $S\to S'$ records that some reaction uses $S$ as a reactant and produces $S'$,
+and the label names the reaction. The three blue arrows are the cyclic catalytic production
+reactions $e_1,e_2,e_3$ (each preserving its catalyst species); the red arrows are the quadratic
+degradations $e_4,e_5,e_6$, of which $e_4$ passes to the zero complex, which has out-degree zero
+and therefore destroys weak reversibility; and the orange arrow is the cubic autocatalytic step
+$e_7$, the only reaction without a counterpart in the two-dimensional theory. (b) Two
+trajectories of the
+$Z$-coordinate. The blue curve starts inside the basin of the equilibrium $(1,1,1)$, stays
+below $z=2$ and converges to $z=1$; the orange curve is the trajectory from $(1,1,4)$, which
+leaves through the upper face with strictly positive slope --- $\dot z(0)=y(0)+z(0)^2(z(0)-2)
+=33>0$ --- and blows up before $t=\tfrac14$ by Proposition~\ref{prop:explosion}. Both
+phenomena coexist in a single lower-endotactic network, and Theorem~\ref{thm:main} asserts
+that every bounded trajectory of the first kind is uniformly persistent.}
+\label{fig:network}
+\end{figure}
+
+\section{Generalized mass-action systems in Regime~2A}\label{sec:gmas}
+
+Generalized mass-action systems separate the stoichiometry of a reaction from its kinetic
+orders. When the two are related by a positive diagonal scaling of the concentrations, together
+with linkage-class-dependent scales and shifts, the system is conjugate to an ordinary
+power-law system and Theorem~\ref{thm:main} applies. This section makes the reduction precise,
+including the case in which distinct reactions of the generalized system collapse to a single
+reaction of the transformed network.
+
+\subsection{Generalized mass-action systems}
+
+\begin{definition}[Generalized network]\label{def:gmas}
+A \emph{generalized mass-action network} of dimension $d$ is a finite set $G$ of triples
+$(y^s_e,y^t_e,y^k_e)\in(\R^d)^3$ with $y^s_e\ne y^t_e$, the \emph{stoichiometric source},
+\emph{stoichiometric target} and \emph{kinetic complex}. The associated field is
+\begin{equation}\label{eq:gmasfield}
+f^{G}_\kappa(x)_i := \sum_{e\in G}\kappa_e\,x^{y^k_e}\,\bigl(y^t_{e,i}-y^s_{e,i}\bigr),
+\qquad i=1,\dots,d .
+\end{equation}
+The \emph{stoichiometric network} $G_{\mathrm{st}}$ is the real-complex network with reactions
+$(y^s_e,y^t_e)$, $e\in G$.
+\end{definition}
+
+When $y^k_e=y^s_e$ for every $e$, \eqref{eq:gmasfield} is the classical power-law field
+\eqref{eq:field}. Admissible rate histories and Carath\'eodory solutions are defined exactly as
+in Definitions~\ref{def:rate} and~\ref{def:carath}, with $\cR$ replaced by $G$.
+
+\begin{definition}[Classwise lower endotacticity]\label{def:classwise}
+Let $\ell\colon G\to L$ be a map to a set $L$. The pair $(G,\ell)$ is \emph{classwise lower
+endotactic} if for every $l\in L$, every $w\in\R^d_{\ge0}$, and every $e\in G$ with $\ell(e)=l$
+and $w\cdot(y^t_e-y^s_e)<0$, there is $j\in G$ with $\ell(j)=l$, $w\cdot(y^t_j-y^s_j)>0$ and
+$w\cdot y^s_j<w\cdot y^s_e$.
+\end{definition}
+
+\begin{lemma}[Single class]\label{lem:singleclass}
+If $G_{\mathrm{st}}$ is lower endotactic then $(G,\ell)$ is classwise lower endotactic for the
+constant class map $\ell\equiv l_0$. Conversely, if the class map is constant and $(G,\ell)$
+is classwise lower endotactic, then $G_{\mathrm{st}}$ is lower endotactic.
+\end{lemma}
+
+\begin{proof}
+The stoichiometric reactions of $G$ and the set $G_{\mathrm{st}}$ differ only in that
+distinct triples may share their stoichiometric pair; the witness conditions are the same, and
+Definition~\ref{def:classwise} with a constant class map is the witness form of
+Definition~\ref{def:direndo} for $G_{\mathrm{st}}$, which by Lemma~\ref{lem:witness} is
+equivalent to lower endotacticity.
+\end{proof}
+
+\subsection{The Regime~2A change of variables}
+
+\begin{definition}[Regime~2A]\label{def:regime2a}
+The generalized network $G$ is in \emph{Regime~2A} for the class map $\ell\colon G\to L$ if
+there are $D\in\R^d_{>0}$, $\alpha\colon L\to\R_{>0}$ and $c\colon L\to\R^d$ such that
+\begin{equation}\label{eq:regime2a}
+y^k_e = \alpha_{\ell(e)}\,\bigl(D\odot y^s_e\bigr) + c_{\ell(e)}
+\qquad\text{for every } e\in G,
+\end{equation}
+where $(D\odot y)_i:=D_iy_i$.
+\end{definition}
+
+Throughout this section $D\odot x$ denotes the vector with components $D_ix_i$. The
+parameters $\alpha_l$ may be arbitrary positive reals and the shifts $c_l$ arbitrary real
+vectors; in particular, a negative coordinate of $c_{\ell(e)}$ \emph{can} produce a negative
+kinetic order, and hence an inhibitory dependence on the corresponding species, whenever the
+corresponding coordinate of the scaled stoichiometric complex $\alpha_{\ell(e)}D\odot y^s_e$
+does not compensate it.
+
+\begin{definition}[Transformed network and fiber-summed rate]\label{def:transformed}
+Assume \eqref{eq:regime2a}. Define the edge map
+\[
+\phi(e) := \Bigl(y^k_e,\ \alpha_{\ell(e)}\bigl(D\odot y^t_e\bigr)+c_{\ell(e)}\Bigr),
+\]
+which satisfies $\phi(e)_1\ne\phi(e)_2$ because $\alpha_{\ell(e)}>0$, $D_i>0$ and
+$y^s_e\ne y^t_e$. Let $\hat N$ be the real-complex network with reaction set
+$\phi(G)$, and for a rate vector $k$ on $G$ define the \emph{fiber-summed rate} on $\hat N$ by
+\begin{equation}\label{eq:fibersum}
+\hat k_q := \sum_{e\in G:\ \phi(e)=q}\frac{k_e}{\alpha_{\ell(e)}}\ D^{-y^k_e},
+\qquad q\in\phi(G),
+\end{equation}
+where $D^{-y}$ is the \emph{scalar}
+\begin{equation}\label{eq:Dpow}
+D^{-y} := \prod_{i=1}^{d}D_i^{-y_i},
+\end{equation}
+that is, the power-law monomial \eqref{eq:monomial} of the positive vector $D$ evaluated at the
+exponent $-y$. In particular $D^{-y^k_e}$ is a positive real number, identical for all $e$ in
+the same fiber $\phi^{-1}(q)$ whenever $\phi$ is not injective on that fiber (the kinetic
+complex $y^k_e$ is determined by $q=\phi(e)$), so the fiber sum \eqref{eq:fibersum} is a sum of
+positive numbers.
+\end{definition}
+
+Each fiber $\phi^{-1}(q)$ is a nonempty finite set, so \eqref{eq:fibersum} is a finite sum of
+positive terms. Distinct reactions of $G$ with the same image under $\phi$ --- including
+reactions from different linkage classes --- are merged without any injectivity assumption on
+$\phi$; the merging is correct because merged reactions have identical kinetic source and
+identical reaction vector after the change of variables, as the next lemma shows.
+
+\begin{lemma}[Fiber-summed isomorphism]\label{lem:fiber}
+Assume Regime~2A. For every rate vector $k$ on $G$, every $x\in\R^d_{>0}$ and every $i$,
+\begin{equation}\label{eq:fiberiso}
+D_i\,f^{G}_k(x)_i = f^{\hat N}_{\hat k}\bigl(D\odot x\bigr)_i .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $k$, $x$ and $i$, and abbreviate $z:=D\odot x$. Group the sum in \eqref{eq:gmasfield} by
+the fibers of $\phi$:
+\[
+D_i\,f^{G}_k(x)_i
+=\sum_{q\in\phi(G)}\ \sum_{e\in\phi^{-1}(q)} D_i\,k_e\,x^{y^k_e}\,\bigl(y^t_{e,i}-y^s_{e,i}\bigr).
+\]
+For $e\in\phi^{-1}(q)$ the reaction vector of the transformed network at $q$ is
+$q_2-q_1=\alpha_{\ell(e)}(D\odot(y^t_e-y^s_e))$, by \eqref{eq:regime2a} for the source and
+the analogous relation for the target, so its $i$-th component is
+$\alpha_{\ell(e)}D_i(y^t_{e,i}-y^s_{e,i})$. Moreover
+$z^{y^k_e}=(D\odot x)^{y^k_e}=D^{y^k_e}x^{y^k_e}$, since the power-law monomial is
+multiplicative in its exponent argument. Hence each summand equals
+\[
+\frac{k_e}{\alpha_{\ell(e)}}\,D^{-y^k_e}\,z^{y^k_e}\cdot\alpha_{\ell(e)}D_i\bigl(y^t_{e,i}-y^s_{e,i}\bigr)
+=\Bigl(\frac{k_e}{\alpha_{\ell(e)}}D^{-y^k_e}\Bigr)z^{q_1}\bigl(q_{2,i}-q_{1,i}\bigr),
+\]
+and summing over $q$ gives \eqref{eq:fiberiso} by \eqref{eq:fibersum}.
+\end{proof}
+
+\begin{lemma}[Rate boxes and solvability transfer]\label{lem:transfer}
+Assume Regime~2A and let $0<a\le b$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item There are $0<\ell\le L$, depending only on $(G,D,\alpha,a,b)$, such that the
+fiber-summed history $\hat\kappa$ of every history $\kappa$ admissible in $[a,b]$ is admissible
+in $[\ell,L]$.
+\item A map $x$ is a global positive Carath\'eodory solution of $G$ under $\kappa$ with
+initial state $x_0$ if and only if $z:=D\odot x$ is a global positive Carath\'eodory solution
+of $\hat N$ under $\hat\kappa$ with initial state $D\odot x_0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) If $G=\emptyset$ then $\hat N$ has no reactions and every history whatsoever is
+admissible in the box $[a,b]$, so $\ell:=a$ and $L:=b$ will do; assume henceforth that $G$ is
+nonempty, so that $\phi(G)$ is a nonempty finite set and every minimum below is taken over a
+nonempty finite set. Put $\Psi(q):=\sum_{e\in\phi^{-1}(q)}\alpha_{\ell(e)}^{-1}D^{-y^k_e}$,
+which is a finite sum of positive numbers and hence positive; then $\hat\kappa(t)_q$ lies
+between $a\min_{q\in\phi(G)}\Psi(q)$ and $b\max_{q\in\phi(G)}\Psi(q)$ for almost every $t$.
+The choices $\ell:=a\min_q\Psi(q)$ and $L:=b\max_q\Psi(q)$ depend only on the listed data and
+satisfy $0<\ell\le L$. Measurability of $t\mapsto\hat\kappa(t)_q$ follows because it is a
+finite sum of measurable functions multiplied by constants.
+
+(ii) That $x$ is absolutely continuous with locally integrable derivative in each coordinate
+is equivalent to the same for $z$, since $D$ is a fixed positive vector; and by
+Lemma~\ref{lem:fiber} the two integral identities \eqref{eq:carath} are equivalent term by
+term after multiplying by $D_i$ and using linearity of the integral.
+\end{proof}
+
+\subsection{Lower-endotacticity is preserved}
+
+\begin{lemma}[Preservation]\label{lem:preserve}
+Assume Regime~2A and that $(G,\ell)$ is classwise lower endotactic. Then $\hat N$ is lower
+endotactic.
+\end{lemma}
+
+\begin{proof}
+We verify the witness form of Lemma~\ref{lem:witness}. Let $r\in\R^d_{\ge0}$ and let
+$q\in\phi(G)$ satisfy $r\cdot(q_2-q_1)<0$. Choose $e\in\phi^{-1}(q)$ and set
+$w:=D\odot r\in\R^d_{\ge0}$. By the computation in the proof of Lemma~\ref{lem:fiber},
+$r\cdot(q_2-q_1)=\alpha_{\ell(e)}\,w\cdot(y^t_e-y^s_e)$, so $w\cdot(y^t_e-y^s_e)<0$ and
+Definition~\ref{def:classwise} supplies $j\in G$ with $\ell(j)=\ell(e)$,
+$w\cdot(y^t_j-y^s_j)>0$ and $w\cdot y^s_j<w\cdot y^s_e$. Let $q':=\phi(j)$. Then, again by the
+computation of the reaction vector,
+$r\cdot(q'_2-q'_1)=\alpha_{\ell(j)}\,w\cdot(y^t_j-y^s_j)>0$. For the source comparison, note
+that $q'_1=y^k_j=\alpha_{\ell(j)}(D\odot y^s_j)+c_{\ell(j)}$ and
+$q_1=y^k_e=\alpha_{\ell(e)}(D\odot y^s_e)+c_{\ell(e)}$, and since $\ell(j)=\ell(e)$ the
+affine maps have the same scale $\alpha$ and the same shift $c$; hence
+\[
+r\cdot q'_1=\alpha_{\ell(e)}\,w\cdot y^s_j+r\cdot c_{\ell(e)}
+< \alpha_{\ell(e)}\,w\cdot y^s_e+r\cdot c_{\ell(e)}=r\cdot q_1 .
+\]
+Thus $q'$ is a witness for $q$, and $\hat N$ is lower endotactic.
+\end{proof}
+
+\begin{remark}[Why cross-class collisions are harmless]
+\label{rem:collisions}
+If two reactions $e,e'$ of the generalized system have $\phi(e)=\phi(e')=q=(q_1,q_2)$ while
+$\ell(e)\ne\ell(e')$, the transformed network records a single reaction. This is legitimate
+because the two reactions have the same kinetic complex $y^k_e=y^k_{e'}=q_1$ and the same
+transformed reaction vector, so their contributions to the transformed field are
+indistinguishable; the fiber sum \eqref{eq:fibersum} accumulates their rescaled rates with the
+common scalar factor $D^{-y^k_e}=D^{-q_1}$ and the class-dependent scaling factors
+$\alpha_{\ell(e)}^{-1}$. The lower-endotacticity check is likewise harmless, because it is
+performed inside a single class: the witness $j$ produced for $e$ has $\ell(j)=\ell(e)$.
+\end{remark}
+
+\subsection{The persistence theorems}
+
+\begin{theorem}[Regime~2A uniform persistence]\label{thm:gmas}
+Let $d\ge1$, let $G$ be a generalized mass-action network in Regime~2A for the class map
+$\ell\colon G\to L$ with data $(D,\alpha,c)$, and suppose $(G,\ell)$ is classwise lower
+endotactic. Let $0<k_{\min}\le k_{\max}$, $M>0$ and $0<\delta_0\le M$. Then there is
+$\eps>0$, depending only on $(G,D,\alpha,c,k_{\min},k_{\max},M,\delta_0)$, such that for every
+history $\kappa$ admissible in $[k_{\min},k_{\max}]$, every $x_0$ with
+$\delta_0\le x_{0,i}\le M$, and every global positive Carath\'eodory solution $x$ of $G$ under
+$\kappa$ with $x(0)=x_0$ and $x_i(t)\le M$ for all $t\ge0$, one has $x_i(t)\ge\eps$ for all
+$t\ge0$ and all $i$.
+\end{theorem}
+
+\begin{proof}
+Let $\ell\le L$ be the rate box of Lemma~\ref{lem:transfer}(i) and let $m:=\min_iD_i$,
+$B:=\max_iD_i$, so $0<m\le B$. For a trajectory satisfying the hypotheses, $z:=D\odot x$
+satisfies
+\[
+m\,\delta_0\le z_i(0)\le B\,M,
+\qquad
+z_i(t)\le B\,M \quad (t\ge0),
+\]
+and $z$ is a global positive Carath\'eodory solution of $\hat N$ under $\hat\kappa$ by
+Lemma~\ref{lem:transfer}(ii). By Lemma~\ref{lem:preserve} the network $\hat N$ is lower
+endotactic, so Theorem~\ref{thm:main} applies to $\hat N$ with the rate box $[\ell,L]$, upper
+bound $BM$ and initial lower bound $m\delta_0$, and produces $\eta>0$ with
+$z_i(t)\ge\eta$ for all $t\ge0$. Then $x_i(t)=z_i(t)/D_i\ge\eta/B$. Setting
+$\eps:=\eta/B>0$ completes the proof.
+\end{proof}
+
+\begin{corollary}[Global affine-diagonal kinetics]\label{cor:gmas-global}
+Let $d\ge1$, let $G$ be a generalized mass-action network whose stoichiometric network
+$G_{\mathrm{st}}$ is lower endotactic, and suppose there are $D\in\R^d_{>0}$, $\alpha>0$ and
+$c\in\R^d$ with
+\[
+y^k_e=\alpha\,(D\odot y^s_e)+c
+\qquad\text{for every } e\in G .
+\]
+Then the conclusion of Theorem~\ref{thm:gmas} holds, with constants depending
+only on the data $(G,D,\alpha,c)$ and on
+$k_{\min},k_{\max},M,\delta_0$.
+\end{corollary}
+
+\begin{proof}
+Take $L$ to be a singleton and $\ell$ constant; the hypothesis is Regime~2A for this class
+map, and Lemma~\ref{lem:singleclass} converts the lower-endotacticity of $G_{\mathrm{st}}$ into
+classwise lower endotacticity.
+\end{proof}
+
+\begin{example}[Two-linkage inhibitory system]\label{ex:inhibitory}
+Let $d=3$ and let $G$ consist of the five reactions with stoichiometric sources
+\[
+s_0=(1,0,0),\quad s_1=(2,0,0),\quad s_2=(1,1,0),\quad s_3=(1,0,1),\quad s_4=(0,1,2),
+\]
+targets $s_1,s_2,s_0,s_4,s_3$ respectively, and class map $\ell$ that assigns $0,1,2$ to
+class $0$ and $3,4$ to class $1$. Take
+\[
+D=\bigl(\tfrac32,\tfrac{7}{10},2\bigr),\qquad
+\alpha_0=\tfrac12,\quad \alpha_1=\tfrac95,\qquad
+c_0=\bigl(0,0,-\tfrac25\bigr),\quad c_1=\bigl(\tfrac3{10},-\tfrac15,0\bigr),
+\]
+and define the kinetic complexes by \eqref{eq:regime2a}. The resulting system is in
+Regime~2A, its classes are the directed triangle $s_0\to s_1\to s_2\to s_0$ and the reversible
+pair $s_3\rightleftarrows s_4$, and the kinetic orders include the negative values
+\[
+\frac{\partial\log(\text{rate of }0)}{\partial\log z}=-\frac25<0,
+\qquad
+\frac{\partial\log(\text{rate of }3)}{\partial\log y}=-\frac15<0,
+\]
+so the first reaction is inhibited by $Z$ and the fourth by $Y$. Both classes are classwise
+lower endotactic: in a directed cycle $a\to b\to c\to a$, if $w\cdot b<w\cdot a$ then either
+$w\cdot c>w\cdot b$, in which case $b\to c$ is a witness with source score $w\cdot b<w\cdot a$,
+or $w\cdot c\le w\cdot b<w\cdot a$, in which case $c\to a$ is a witness; and in a reversible
+pair the reverse reaction witnesses its own adversary. Hence Theorem~\ref{thm:gmas} applies
+and all bounded positive Carath\'eodory solutions of this inhibitory system are uniformly
+persistent in any compact rate box.
+\end{example}
+
+\begin{remark}[The boundary of Regime~2A]\label{rem:beyond2a}
+The hypothesis \eqref{eq:regime2a} is a diagonal-plus-shift relation between kinetic and
+stoichiometric complexes, and it is what makes the fiber-summed isomorphism
+\eqref{eq:fiberiso} exact. Away from it, generalized mass-action systems with non-diagonal
+kinetic orders can exhibit behaviour that is impossible for complex-balanced systems, including
+unstable positive equilibria and Hopf bifurcation; see \cite{mullerregensburger} for the
+general framework of generalized mass-action systems and sign vectors, and
+\cite{boroshofbauermuller} for a family of power-law reactions with generalized kinetics whose
+qualitative behaviour departs from that of the corresponding mass-action system. Neither the
+methods of this section nor those of \S\ref{sec:main} apply to such systems, and we make no
+claim about them. Regime~2A is a natural intermediate setting in which the structural
+hypothesis survives an explicit change of variables; identifying the maximal class of
+generalized systems for which lower endotacticity is preserved under a change of variables
+remains open.
+\end{remark}
+
+\section{Machine-checked verification}\label{sec:lean}
+
+\subsection{Architecture}
+
+All core persistence results, the structural and non-existence theorems for $N_{3\mathrm{D}}$,
+and the Regime~2A generalized mass-action theorems---precisely the statements listed in
+Table~\ref{tab:correspondence}---have been verified in Lean~4, using Mathlib and a read-only
+vendor library of $71$ modules under the Apache License~2.0 (the four classical analytical
+complements that are proved conventionally rather than in Lean~4 are listed explicitly below
+Table~\ref{tab:correspondence}). The vendor library is the formalization accompanying
+\cite{openai2026}, adapted by \cite{lv2026} with module paths and namespaces changed and the
+mathematical content left intact. The vendored library contributes the
+affine certificate machinery of Proposition~\ref{prop:certificate} together with the lower-level
+estimates of Lemmas~\ref{lem:margin} and~\ref{lem:gap}.
+
+The development comprises seven modules and $1{,}444$ lines. It contains no
+\texttt{sorry}, and it compiles with no warnings under
+\texttt{-DwarningAsError=true}.
+
+\begin{table}[t]
+\centering
+\caption{The seven modules of the development. Line counts are for the full module.}
+\label{tab:modules}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.85cm}p{6.15cm}r p{3.0cm}@{}}
+\toprule
+Module & Role in the paper & Lines & Imports \\
+\midrule
+\texttt{Defs} & Definitions~\ref{def:network}--\ref{def:carath},
+    Lemmas~\ref{lem:scaling} and~\ref{lem:dominance}, the embedding of
+    Corollary~\ref{cor:classical}
+  & 186 & Mathlib; vendor model \\[2pt]
+\texttt{LowerEndotactic} & Lemmas~\ref{lem:witness} and~\ref{lem:single},
+    Corollary~\ref{cor:forms}
+  & 68 & \texttt{Defs} \\[2pt]
+\texttt{Caratheodory\-Mono} & Lemmas~\ref{lem:acmin} and~\ref{lem:monotone},
+    Corollary~\ref{cor:affinemin}
+  & 135 & Mathlib; vendor \texttt{Model.}\allowbreak\texttt{Network}
+    (imported for \texttt{dot}) \\[2pt]
+\texttt{OneSided\-Barrier} & Lemma~\ref{lem:ratebox}, Lemma~\ref{lem:budget},
+    Proposition~\ref{prop:normalized}
+  & 350 & \texttt{Defs}, \texttt{Lower\-Endotactic}, \texttt{Caratheodory\-Mono};
+    vendor barrier \\[2pt]
+\texttt{Main} & Theorem~\ref{thm:main}, Corollaries~\ref{cor:classical}
+    and~\ref{cor:liminf}
+  & 72 & \texttt{OneSided\-Barrier} \\[2pt]
+\texttt{Examples/} \newline \texttt{BlowUp3D}
+  & Lemma~\ref{lem:3dfield}, Propositions~\ref{prop:3dlower} and~\ref{prop:3dnot},
+    Theorem~\ref{thm:3dblowup}, Corollary~\ref{cor:3dpersist}
+  & 223 & \texttt{Main} \\[2pt]
+\texttt{GMASRegime2A} & Lemma~\ref{lem:fiber}, Lemma~\ref{lem:preserve},
+    Theorem~\ref{thm:gmas}, Corollary~\ref{cor:gmas-global},
+    Example~\ref{ex:inhibitory}
+  & 410 & \texttt{Main} \\[2pt]
+\midrule
+\textbf{Total} & & \textbf{1{,}444} & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The modular structure follows the mathematical one exactly. \texttt{CaratheodoryMono} has no
+dependency on the reaction-network theory of this paper: it is a statement about absolutely
+continuous functions and finite minima, proved from Mathlib's theory of absolutely continuous
+functions on intervals and of local extrema, and it imports the vendor module
+\texttt{GAC.Persistence.Model.Network} only for the notation \texttt{dot} (the Euclidean
+pairing). \texttt{OneSidedBarrier} is the analytic heart of the development and contains the
+first-touch argument of \S\ref{sec:assembly}.
+
+Within four of the modules certain helper declarations are marked \texttt{private} in the Lean
+source, which means they are not exported and cannot be referred to by a qualified name from
+outside their module; Table~\ref{tab:correspondence} marks these with a dagger. The remaining
+declarations are public.
+
+\subsection{Statement-to-declaration correspondence}
+
+Table~\ref{tab:correspondence} maps the numbered statements of this paper that are covered by
+the development to the module and declaration that verify them. Four families of statements
+are deliberately absent from the table, because they are classical analytical complements and
+not part of the formal development: the counterexample of
+Proposition~\ref{prop:counterexample}, the linearised stability of
+Proposition~\ref{prop:3deq}, the uniform bound on compact subsets of the basin used in
+Corollary~\ref{cor:3dpersist}, and the explosion statement of
+Proposition~\ref{prop:explosion}. The final column of the table records membership of the
+fourteen declarations whose axioms were audited; each of those depends only on
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, the three axioms of
+Mathlib's standard foundation.
+
+{
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{4.05cm}p{2.45cm}p{5.9cm}r c@{}}
+\caption{Correspondence between the numbered statements of this paper and the verified
+declarations. The module and the declaration are separate columns because a Lean name is
+qualified by its module; declarations marked $^{\dagger}$ are \texttt{private} in the source
+and therefore have no qualified name outside their module. Line numbers refer to the module
+named in the same row. The last column records membership of the fourteen declarations whose
+axioms were audited.}
+\label{tab:correspondence}\\
+\toprule
+Statement & Module & Declaration & Line & Audited \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\footnotesize\itshape Table~\ref{tab:correspondence}, continued}\\
+\toprule
+Statement & Module & Declaration & Line & Audited \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Defs.~\ref{def:network} and~\ref{def:field}
+  & \texttt{Defs} & \texttt{RealReactionNetwork, realMassAction} & 13, 74 & -- \\
+Defs.~\ref{def:rate} and~\ref{def:carath}
+  & \texttt{Defs} & \texttt{IsAdmissibleRateHistory, IsCaratheodorySolution} & 78, 101 & -- \\
+Lemma~\ref{lem:dominance}
+  & \texttt{Defs} & \texttt{realMonomial\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}exponent\_\allowbreak{}gap} & 48 & -- \\
+Lemma~\ref{lem:scaling} (normalization)
+  & \texttt{OneSidedBarrier} & \texttt{scaled\_\allowbreak{}solution}$^{\dagger}$ & 49 & -- \\
+Cor.~\ref{cor:classical} (integer-complex embedding)
+  & \texttt{Defs} & \texttt{IsGlobalForwardSolution.toCaratheodory} & 153 & -- \\
+Def.~\ref{def:direndo}
+  & \texttt{LowerEndotactic} & \texttt{IsDirEndotactic, IsLowerEndotactic, IsOrdinaryEndotactic} & 10, 15, 18 & -- \\
+Lemma~\ref{lem:witness}, fixed $r$
+  & \texttt{LowerEndotactic} & \texttt{isDirEndotactic\_\allowbreak{}iff\_\allowbreak{}witness} & 41 & -- \\
+Lemma~\ref{lem:witness}, Cor.~\ref{cor:forms}, $r\in\R^d_{\ge0}$
+  & \texttt{LowerEndotactic} & \texttt{isLowerEndotactic\_\allowbreak{}iff\_\allowbreak{}witness} & 54 & yes \\
+Lemma~\ref{lem:single}
+  & \texttt{LowerEndotactic} & \texttt{exists\_\allowbreak{}single\_\allowbreak{}strict\_\allowbreak{}witness\_\allowbreak{}of\_\allowbreak{}lowerEndotactic} & 61 & yes \\
+Lemma~\ref{lem:acmin}
+  & \texttt{CaratheodoryMono} & \texttt{ac\_\allowbreak{}finset\_\allowbreak{}inf'} & 34 & -- \\
+Lemma~\ref{lem:monotone}
+  & \texttt{CaratheodoryMono} & \texttt{caratheodory\_\allowbreak{}finset\_\allowbreak{}inf'\_\allowbreak{}monotoneOn} & 46 & -- \\
+Cor.~\ref{cor:affinemin}
+  & \texttt{CaratheodoryMono} & \texttt{caratheodory\_\allowbreak{}affineMinimum\_\allowbreak{}monotoneOn} & 97 & yes \\
+Lemma~\ref{lem:ratebox}
+  & \texttt{OneSidedBarrier} & \texttt{scaled\_\allowbreak{}rate\_\allowbreak{}box}$^{\dagger}$ & 25 & -- \\
+Lemma~\ref{lem:budget}
+  & \texttt{OneSidedBarrier} & \texttt{exists\_\allowbreak{}drift\_\allowbreak{}ratio}$^{\dagger}$ & 100 & -- \\
+Prop.~\ref{prop:normalized}, all coordinates
+  & \texttt{OneSidedBarrier} & \texttt{normalized\_\allowbreak{}persistence}$^{\dagger}$ & 221 & -- \\
+Prop.~\ref{prop:normalized}, original variables and $M$
+  & \texttt{OneSidedBarrier} & \texttt{uniform\_\allowbreak{}persistence\_\allowbreak{}of\_\allowbreak{}lowerEndotactic\_\allowbreak{}caratheodory\_\allowbreak{}aux} & 319 & -- \\
+Theorem~\ref{thm:main}
+  & \texttt{Main} & \texttt{uniform\_\allowbreak{}persistence\_\allowbreak{}of\_\allowbreak{}lowerEndotactic\_\allowbreak{}caratheodory} & 7 & yes \\
+Cor.~\ref{cor:classical}
+  & \texttt{Main} & \texttt{bounded\_\allowbreak{}persistent\_\allowbreak{}of\_\allowbreak{}lowerEndotactic} & 58 & yes \\
+Cor.~\ref{cor:liminf}
+  & \texttt{Main} & \texttt{liminf\_\allowbreak{}pos\_\allowbreak{}of\_\allowbreak{}lowerEndotactic\_\allowbreak{}caratheodory} & 39 & yes \\
+Lemma~\ref{lem:3dfield}
+  & \texttt{BlowUp3D} & \texttt{blowup3D\_\allowbreak{}massAction} & 76 & -- \\
+Prop.~\ref{prop:3dlower}
+  & \texttt{BlowUp3D} & \texttt{blowup3D\_\allowbreak{}isLowerEndotactic} & 97 & yes \\
+Prop.~\ref{prop:3dnot}\textup{(i)}
+  & \texttt{BlowUp3D} & \texttt{blowup3D\_\allowbreak{}not\_\allowbreak{}ordinaryEndotactic} & 116 & yes \\
+Prop.~\ref{prop:3dnot}\textup{(ii)}
+  & \texttt{BlowUp3D} & \texttt{blowup3D\_\allowbreak{}not\_\allowbreak{}weaklyReversible} & 130 & yes \\
+Theorem~\ref{thm:3dblowup}
+  & \texttt{BlowUp3D} & \texttt{blowup3D\_\allowbreak{}no\_\allowbreak{}global\_\allowbreak{}positive\_\allowbreak{}solution\_\allowbreak{}from\_\allowbreak{}blowup\_\allowbreak{}seed} & 138 & yes \\
+Prop.~\ref{prop:3deq} (equilibrium), Cor.~\ref{cor:3dpersist}
+  & \texttt{BlowUp3D} & \texttt{blowup3D\_\allowbreak{}has\_\allowbreak{}bounded\_\allowbreak{}solution\_\allowbreak{}and\_\allowbreak{}persistent} & 195 & yes \\
+Lemma~\ref{lem:fiber}
+  & \texttt{GMASRegime2A} & \texttt{Regime2A.massAction\_\allowbreak{}eq} & 173 & -- \\
+Lemma~\ref{lem:preserve}
+  & \texttt{GMASRegime2A} & \texttt{Regime2A.lowerEndotactic} & 205 & -- \\
+Lemma~\ref{lem:transfer}\textup{(i)}
+  & \texttt{GMASRegime2A} & \texttt{Regime2A.admissible\_\allowbreak{}rate\_\allowbreak{}box} & 142 & -- \\
+Lemma~\ref{lem:transfer}\textup{(ii)}
+  & \texttt{GMASRegime2A} & \texttt{Regime2A.solution\_\allowbreak{}iff} & 226 & -- \\
+Theorem~\ref{thm:gmas}
+  & \texttt{GMASRegime2A} & \texttt{gmas\_\allowbreak{}regime2A\_\allowbreak{}linkage\_\allowbreak{}persistence} & 266 & yes \\
+Cor.~\ref{cor:gmas-global}
+  & \texttt{GMASRegime2A} & \texttt{gmas\_\allowbreak{}regime2A\_\allowbreak{}global\_\allowbreak{}persistence} & 294 & yes \\
+Example~\ref{ex:inhibitory}, negative orders
+  & \texttt{GMASRegime2A} & \texttt{Inhibitory3D.inhibitory\_\allowbreak{}orders} & 353 & -- \\
+Example~\ref{ex:inhibitory}, classwise
+  & \texttt{GMASRegime2A} & \texttt{Inhibitory3D.classwiseLowerEndotactic} & 359 & -- \\
+Example~\ref{ex:inhibitory}, persistence
+  & \texttt{GMASRegime2A} & \texttt{gmas\_\allowbreak{}regime2A\_\allowbreak{}3D\_\allowbreak{}example} & 391 & yes \\
+\end{longtable}
+}
+
+Two remarks on the correspondence are in order.
+
+First, the statement that is verified is the statement that is proved: the formal hypotheses
+of the main declaration are those of Theorem~\ref{thm:main}, including the a priori bound
+\eqref{eq:apriori} as an explicit hypothesis rather than a derived consequence, and including
+$d\ge1$ as an explicit hypothesis. This matters for the interpretation of the result, since a
+proof that silently derived boundedness from the network structure would prove a different and
+stronger theorem, one that Proposition~\ref{prop:counterexample} shows to be false within the
+class.
+
+Second, the correspondence is not merely notational for the network computations. In the
+module \texttt{BlowUp3D} the vector field \eqref{eq:3dode} is obtained by expanding the
+seven-term sum of \eqref{eq:field} and simplifying, rather than by postulating it; the source
+scores and drifts \eqref{eq:3dscores} are likewise computed from the reaction data; and the
+case analysis of Proposition~\ref{prop:3dlower} is discharged from these computations. The
+non-existence theorem is proved by the first-exit argument of Lemma~\ref{lem:blowupest}, with
+the monotonicity of the relevant auxiliary functions obtained from Mathlib's
+monotonicity-from-derivative-sign results rather than assumed.
+
+\subsection{Verification procedure}
+
+The seven modules of Table~\ref{tab:modules} are in
+\path{Conjectures/LowerEndotacticPersistence} in the FormalChem repository.
+They build with Lean~4.36.0 and Mathlib~4.36.0 and compile separately with
+\texttt{-DautoImplicit=false}, \texttt{-DrelaxedAutoImplicit=false}, and
+\texttt{-DwarningAsError=true}. The repository's \path{scripts/verify_axioms.sh}
+checks the \texttt{standard\_only} axiom profile for the
+fourteen exported declarations marked as audited in Table~\ref{tab:correspondence} and prints
+for each of them the set of axioms on which it depends, comparing that set with
+\texttt{\{propext, Classical.choice, Quot.sound\}}. The audit is a machine check on the
+declarations themselves rather than on the modules as a whole, so a stray axiom elsewhere in a
+module cannot make an audited declaration pass. The private helpers marked with a dagger in
+Table~\ref{tab:correspondence} lie outside the audit, and are reached only through the
+exported declarations that use them.
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{What the theorem says, and what it does not}
+
+Theorem~\ref{thm:main} is a statement about \emph{bounded} trajectories. It does not assert
+that trajectories of a lower-endotactic network are bounded, and
+Section~\ref{sec:separation} shows that they need not be. What it asserts is that the
+qualitative dichotomy familiar from the weakly reversible theory --- either a species dies out
+or it stays above a positive threshold --- persists in a quantitatively weaker form: once an
+upper bound is known, a lower bound follows, and both are uniform over the initial data and
+over the measurable rate history.
+
+The uniformity is the substantive part. A non-uniform statement, in which $\eps$ may depend on
+the particular solution, is a triviality for a single trajectory: a positive continuous
+function on $[0,\infty)$ with a positive limit inferior has a positive lower bound on every
+compact time interval, and the interesting content is the behaviour at infinity. Even the
+weaker statement that each individual trajectory has a positive limit inferior is not
+available from the structure of the equations alone, because the limit inferior may be
+approached along a sequence of times at which the rate history is chosen adversarially. What
+Theorem~\ref{thm:main} supplies is a threshold attached to the data of the problem and not to
+its solution.
+
+\subsection{The role of the one-sided certificate}
+
+The proof has exactly one non-elementary ingredient, the one-sided affine certificate of
+Proposition~\ref{prop:certificate}, and the role of that ingredient is sharply delimited. It
+provides a finite family of affine functionals with nonnegative slopes whose lower envelope
+resolves the vector field near the lower face of the normalized cube, together with a uniform
+activity bound that converts activity into a coordinatewise closeness statement. Everything
+else --- the drift budget, the monomial dominance, the monotonicity of the minimum, the
+identification of the constant branch, the first-touch argument --- is proved here and is
+elementary.
+
+The choice of the interval $[a,b]=[0,1]$ in the certificate is the hinge on which the whole
+argument turns. At $[a,b]=[-1,1]$ the construction is that of the two-sided theory and yields
+the ordinary-endotactic and weakly reversible results of \S1.3; at $[a,b]=[0,1]$ it yields
+slopes in the nonnegative orthant, which is exactly the region where lower-endotacticity is
+informative, and it costs the control of the upper face, which is then supplied by the a priori
+bound. The two choices are not interchangeable in either direction: the two-sided certificate
+cannot be applied to a lower-endotactic network, as the slopes in the family are prescribed by
+the construction and may be negative; and the one-sided certificate cannot replace the
+two-sided one in the weakly reversible theory, because without an a priori upper bound there is
+no face at which the trap can be closed.
+
+\subsection{On the sharpness of the hypotheses}
+
+Three hypotheses of Theorem~\ref{thm:main} deserve comment.
+
+The lower-endotactic hypothesis is strictly weaker than the absence of adverse reactions,
+which is the hypothesis of an ``inflow'' or ``no self-loop downwards'' condition: a
+lower-endotactic network may have adverse reactions, and the drift budget of
+Lemma~\ref{lem:budget} is precisely what pays for their flux. Replacing the hypothesis by the
+absence of adverse reactions would discard exactly the content of the theorem, since a network
+with an adverse reaction and no inward compensation can drive a species to zero along a
+bounded trajectory.
+
+The measurable-rate hypothesis cannot be strengthened to continuity without loss, but neither
+can it be weakened much: the proof uses only the pointwise rate bounds and the measurability
+needed to define the integral, so any notion of solution for which coordinates are absolutely
+continuous and satisfy the integral identity, with rates bounded in a compact box, is covered.
+
+The a priori bound \eqref{eq:apriori} cannot be removed: Proposition~\ref{prop:counterexample}
+constructs a global positive trajectory of a two-dimensional lower-endotactic network whose
+unbounded coordinate drives the bounded coordinate to zero as $t\to\infty$, while
+Section~\ref{sec:separation} shows that lower-endotactic networks can also exhibit finite-time
+blow-up alongside bounded persistent orbits. The bound \eqref{eq:apriori} can be replaced by any
+hypothesis that confines a trajectory to a fixed compact subset of the positive orthant, for
+example forward invariance of a compact set, or convergence to a compact attractor.
+
+\subsection{Open questions}
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em,itemsep=2pt]
+\item \emph{Quantitative thresholds.} The constant $h$ produced in the proof is effective in the sense that it is any number
+satisfying the explicit conditions \eqref{eq:hchoice}--\eqref{eq:hdelta}, and the proof selects
+one such number; no algorithm for computing it is proposed and no optimality is claimed. The
+resulting $\eps=2Mh$ is determined by the certificate and by the drift constants $C_\lambda$,
+and its dependence on $M$ and $\delta_0$ is not claimed to be sharp.
+\item \emph{Rates of convergence.} Theorem~\ref{thm:main} gives no information about the rate
+at which a trajectory approaches its limit set. For time-varying rates the question is
+delicate even in the weakly reversible case, since the rate history may be switched
+adversarially, and we leave it open.
+\item \emph{The maximal class.} Section~\ref{sec:gmas} shows that lower-endotacticity survives
+the Regime~2A change of variables. Whether it survives a larger class of generalized
+mass-action changes of variables, and whether the resulting persistence statement is sharp, is
+open; Remark~\ref{rem:beyond2a} records the obstruction.
+\item \emph{The upper face.} Section~\ref{sec:separation} shows that no two-sided barrier can
+work in the lower-endotactic class. It would be interesting to characterise the lower-endotactic
+networks whose bounded trajectories are in fact uniformly bounded away from the maximal face as
+well, since for such networks a two-sided argument might be recoverable with a strictly weaker
+structural hypothesis than ordinary endotacticity.
+\end{enumerate}
+
+\subsection{On the formal verification}
+
+The development described in Section~\ref{sec:lean} does not merely restate the results; it
+discharges the parts of the argument that are most easily got wrong. The finite case analyses
+of Propositions~\ref{prop:3dlower} and~\ref{prop:3dnot} are exhaustive claims over a
+seven-element reaction set and a three-dimensional orthant decomposition, and the drift budget
+of Lemma~\ref{lem:budget} involves a strict inequality whose direction is easy to reverse. The
+correspondence of Table~\ref{tab:correspondence} makes it possible to check, statement by
+statement, that what is claimed in this paper is what was proved.
+
+One design decision is worth recording. The vendor library supplies the same affine certificates, so
+the formal proof of Theorem~\ref{thm:main} and the formal proof of the two-sided results of
+\cite{openai2026} share the certificate construction and differ only in the interval at which
+it is instantiated and in the drift estimate that is applied to the resulting slopes. This is
+the formal counterpart of the observation in \S\ref{sec:discussion} that the two theories
+differ by the choice of interval and by nothing else.
+
+\section{Acknowledgements and AI assistance disclosure}\label{sec:acknowledgements}
+
+The author is the sole responsible author of this article: the problem was formulated, the
+work directed, and every statement checked independently by the author, who is accountable for
+the content. The following large language model systems were used as instruments in the course
+of the work, and their contributions are recorded here for transparency.
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Gemini} (Google): literature audit of the prior and concurrent work discussed in
+Section~1 and proof design.
+\item \textbf{Claude} (Anthropic): independent design and code auditing of the Lean~4
+development, and manuscript drafting and revision.
+\item \textbf{GPT} (OpenAI): Lean~4 proof engineering across the seven modules of
+Section~\ref{sec:lean}, and independent mathematical auditing of the formalization
+and of the manuscript (including the hypotheses of Theorem~\ref{thm:main}, the global unbounded
+counterexample, and the classical complements in \S\ref{sec:blowup-classical}).
+\end{itemize}
+
+The Lean~4 development described in \S\ref{sec:lean} was checked mechanically, and the
+classical arguments of \S\ref{sec:separation} were checked by hand against the estimates
+displayed. No AI system is credited as an author, and no responsibility for the content is
+assigned to any of them.
+
+\appendix
+
+\section{The one-sided affine certificate}\label{app:certificate}
+
+This appendix records the content of Proposition~\ref{prop:certificate}, the reason its slopes
+are confined to the interval at which it is instantiated, and the sense in which it is used.
+The construction is not due to the present work: it is the affine approximation theorem of
+\cite{openai2026}, Result~149, released under the Apache License~2.0 at commit
+\texttt{1581d4c}, and used here through the formalization described in
+\S\ref{sec:lean}. We describe its shape so that the reader can see exactly which properties are
+consumed.
+
+\subsection{Labels, activity, and offsets}
+
+A \emph{label} is a pair $L=(r,c)$ consisting of a slope $r\in\R^d$ and an offset function
+$c\colon(0,\infty)\to\R$. At a scale $h>0$ and a point $x\in\R^d$ the label evaluates to
+$L(x,h)=r\cdot x+c(h)$. A finite family $\cL$ of labels is \emph{active} at $(x,h)$ in the
+label $\lambda$ if $\lambda$ attains the minimum of $L(x,h)$ over $L\in\cL$; such a $\lambda$
+always exists when $\cL$ is finite and nonempty.
+
+The point of the offset being a function of $h$, rather than a constant, is that it allows the
+family to be assembled from local pieces at different levels of a stratification without
+enlarging the slope set. The offsets are required to decay as $h\to0^+$, but the decay rate
+plays no role in this paper beyond guaranteeing that a single $h_0$ works uniformly for all
+labels.
+
+\subsection{Why the interval determines the sign of the slopes}
+
+The certificate produced by the construction carries its slopes inside the interval at which it
+is instantiated: this is field (C1) of Definition~\ref{def:certificate}, and in the formal
+development it is the hypothesis \texttt{Cube a b L.slope} attached to every label of a
+certificate of type \texttt{FullCertificate d a b E}. Two consequences follow, and they are the
+reason the distinction between the two theories is structural rather than cosmetic.
+
+At $[a,b]=[0,1]$, every slope is a nonnegative vector, and the lower-endotactic hypothesis,
+which is a statement about $r\cdot\nu_e$ for $r\in\R^d_{\ge0}$, applies at every label. At
+$[a,b]=[-1,1]$, slopes with negative entries occur, and only ordinary endotacticity constrains
+the corresponding drift estimates. There is no way to obtain the first conclusion from a
+certificate built for the second interval, because the slope set is part of the certificate's
+data and is not under the control of the user.
+
+Symmetrically, a certificate at $[0,1]$ resolves the field only for states whose logarithmic
+coordinates lie in $[0,1]$, i.e.\ for states in $[h,1]^d$. The corresponding trap is one-sided,
+and closing it requires the a priori bound that keeps the trajectory away from the upper face.
+This is the content of Remark~\ref{rem:endpoints} and of Figure~\ref{fig:boxes}.
+
+\subsection{The construction, in outline}
+
+The proof of Proposition~\ref{prop:certificate} is by \emph{strong} induction on the
+dimension, starting from $d=0$: to build a certificate in dimension $d$ one assumes the
+statement for every $k<d$ and applies it on the faces of the cube.
+
+\emph{The stratification.} Fix $t\in[a,b]$ and consider the points of the cube at which the
+minimum of the exponents equals $t$. Since $0<h<1$ the map $s\mapsto h^s$ is strictly
+decreasing, so
+\[
+\min_i p_i = t
+\quad\Longleftrightarrow\quad
+\max_i h^{p_i} = h^{t},
+\]
+that is, the level set is the set on which the largest \emph{coordinate} of the point $h^p$
+equals $h^{t}$. Every point of the cube lies at exactly one level, so the levels stratify
+$[a,b]^d$ by the largest coordinate, and the construction resolves one level at a time.
+
+\emph{One level.} At a fixed level $t<b$, the level set $\{p\in[a,b]^d:\min_i p_i=t\}$ is not a
+single face; it is the union of lower-dimensional strata indexed by the nonempty proper subsets
+of coordinates that are strictly raised above $t$, of every dimension $0<k<d$. For each such
+subset of cardinality $k<d$, the strong inductive hypothesis in dimension $k$ supplies a
+certificate on the raised coordinates over $[\beta,b]^k$ (for a threshold $\beta\in(t,b)$),
+which is lifted to $[t,b]^d$ by fixing the remaining coordinates at $t$. Combining these
+type-family layers yields a local certificate valid in a neighbourhood of the level $t$ whose
+slopes lie in $[t,b]^d$. In the lowest positive-dimensional case $d=1$ (and at the upper corner
+$t=b$ in any dimension $d\ge1$), there is nothing further to resolve: the local certificate
+consists of the single \emph{label} whose slope is identically $t$ (respectively $b$) and whose
+offset is identically zero.
+
+\emph{Gluing.} The local certificates are assembled along a finite chain of levels covering
+$[a,b]$, compactness of the interval supplying finitely many suitably spaced levels and the
+decay of the offsets ensuring that the assembly preserves the activity bound. The result is a
+finite family and a single $h_0$ valid for the whole of it, which is property (C2). Every
+slope that occurs is built from the interval endpoints and from levels $t\in[a,b]$, so all
+slopes lie in $[a,b]^d$, which is property (C1).
+
+The two features that make the construction usable in the present setting are that the gluing
+never introduces a slope outside the interval, and that the activity bound is uniform in the
+scale $h$ once $h<h_0$. Both are properties of the construction and not of the particular
+application; this is why the present paper can reuse the construction without change while
+instantiating it at a different interval from the one used in \cite{openai2026}.
+
+\subsection{What is used, and what is not}
+
+Of the certificate we use exactly two facts: that all slopes lie in $[0,1]^d$
+(property (C1)), and that activity at $h^p$ with $p\in[0,1]^d$ forces coordinatewise closeness
+of $p$ to the slope within a prescribed tolerance (property (C2)). We do not use the decay rate
+of the offsets, the specific form of the local certificates, or any quantitative bound on the
+cardinality of the family. The drift budget of Lemma~\ref{lem:budget} is applied separately at
+each label, and the constants are then minimized over the finite family, which is why the
+cardinality of the family does not enter the final threshold except through that minimum.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
