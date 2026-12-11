@@ -1,8 +1,10 @@
 # Mohar's Median Eigenvalue Conjecture and Spectral Extensions
 
+> 中文版： [`README.zh-CN.md`](README.zh-CN.md)。英文页为准；两页在同一次提交内维护。
+
 This directory contains a complete, kernel-verified Lean 4 formalization suite (`Conjecture-Mohar-MedianEigenvalues`, domain `Structure`, status `proved`) resolving Mohar's (2015) median eigenvalue conjecture in full generality together with disproofs, quantitative spectral-gap theorems, and structural bounds for its main follow-up problems in spectral graph theory and Hückel molecular orbital theory.
 
-> **Verification Status (`Lean 4.36.0` / `Mathlib v4.36.0`):** **64 kernel-verified declarations** across **52 Lean 4 modules** (**8 registered entry modules** in [`formalization.yaml`](../../formalization.yaml)), compiling with **zero `sorry`**, **zero `native_decide`**, and **`standard_only` axioms** (`{propext, Classical.choice, Quot.sound}`).
+> **Verification Status (`Lean 4.36.0` / `Mathlib v4.36.0`):** **52 Lean 4 modules**, with **64 kernel-verified declarations** registered from **8 of them** in [`formalization.yaml`](../../formalization.yaml), compiling with **zero `sorry`**, **zero `native_decide`**, and **`standard_only` axioms** (`{propext, Classical.choice, Quot.sound}`).
 
 ---
 
@@ -13,13 +15,13 @@ For a nonempty finite simple graph $G = (V, E)$ on $n = |V| \ge 1$ vertices with
 1. **Complete Resolution of Mohar's (2015) Conjecture for All $d \ge 2$** (`D4/` and `General/` — 47 modules)
    - For every integer $d \ge 2$ and every nonempty finite simple graph $G$ with maximum degree $\Delta(G) \le d$, both median eigenvalues satisfy
      $$-\sqrt{d-1} \le \lambda_\ell(G) \le \lambda_h(G) \le \sqrt{d-1}, \qquad |\lambda_h(G)|, |\lambda_\ell(G)| \le \sqrt{d-1}.$$
-   - Entry modules: [`General/MoharAllD.lean`](General/MoharAllD.lean), [`General/MoharTheorem.lean`](General/MoharTheorem.lean), [`General/LargeD.lean`](General/LargeD.lean), and [`D4/Main.lean`](D4/Main.lean) (standalone $d = 4$ lower-median certificate).
+   - Selected proof modules: [`General/MoharAllD.lean`](General/MoharAllD.lean), [`General/MoharTheorem.lean`](General/MoharTheorem.lean), [`General/LargeD.lean`](General/LargeD.lean), and [`D4/Main.lean`](D4/Main.lean) (standalone $d = 4$ lower-median certificate).
    - Combines a uniform five-interval analytic proof for all $d \ge 40$, the perfect-square case $d = k^2 + 1$, an odd-degree neighborhood-wedge moment inequality for $d \in \{3, 7\}$, pure-kernel reflective Sylvester-resultant integrality certificates for the finite non-square degrees below $40$, and a dedicated quartic proof for $d = 2$.
 
 2. **Disproof of Acharya–Jiang–Zhang (`arXiv:2603.27434`) Conjecture 6.4** (`Extensions/Conjecture64Disproof.lean`, `Extensions/Conjecture64Connected.lean`)
    - Refutes the average-degree relaxation $\bar{d}(G) \le d \implies |\lambda_h(G)|, |\lambda_\ell(G)| \le \sqrt{d-1}$ for both disconnected and connected graphs:
-     - **Disconnected counterexample:** $\mathrm{Petersen} \sqcup (K_4 \square K_4)$ ($26$ vertices, $63$ edges, $\bar{d} = 63/13$, $\lambda_\ell = -2$), refuting Conjecture 6.4 on $d \in [63/13, 5)$ (`MoharExtensions.conjecture64_disproved`, `not_conjecture64`).
-     - **Connected counterexample:** an explicit $16$-vertex, $39$-edge connected $E_8$-root graph ($\bar{d} = 39/8$, $\lambda_\ell = -2$), refuting the connected version on $d \in [39/8, 5)$ (`MoharExtensions.conjecture64_connected_disproved`, `not_conjecture64_connected`).
+     - **Disconnected counterexample:** $\mathrm{Petersen} \sqcup (K_4 \square K_4)$ ($26$ vertices, $63$ edges, $\bar{d} = 63/13$, with $\lambda_\ell \le -2$ shown in Lean), refuting Conjecture 6.4 on $d \in [63/13, 5)$ (`MoharExtensions.conjecture64_disproved`, `not_conjecture64`).
+     - **Connected counterexample:** an explicit $16$-vertex, $39$-edge connected $E_8$-root graph ($\bar{d} = 39/8$, with $\lambda_\ell = -2$ shown in Lean), refuting the connected version on $d \in [39/8, 5)$ (`MoharExtensions.conjecture64_connected_disproved`, `not_conjecture64_connected`).
 
 3. **Quantitative Strict Gaps Below $\sqrt{d-1}$ for Non-Projective-Plane Degrees and $d = 4$** (`Extensions/NonProjectivePlaneGaps.lean`)
    - **Unconditional $d = 7$ gap:** via a self-contained rational Bruck–Ryser proof for order $6$ (`MoharGeneral.bruck_ryser_order_six`, `not_hasProjectivePlane_six`), every graph with $\Delta(G) \le 7$ satisfies
@@ -33,11 +35,12 @@ For a nonempty finite simple graph $G = (V, E)$ on $n = |V| \ge 1$ vertices with
      (`mohar_d4_connected_nonbipartite_upper_gap`).
 
 4. **Structural Theorems and Moment Obstructions Toward Conjecture 6.2 ($d = 4$, $\pm\sqrt{2}$)** (`Extensions/Conjecture62Girth.lean`, `Extensions/Conjecture62Extensions.lean`)
+   Both bounds below assume $\Delta(G) \le 4$.
    - **Girth $\ge 7$:** $|\lambda_h(G)|, |\lambda_\ell(G)| \le 5/4 < \sqrt{2}$ (`mohar_d4_girth7_median_abs_le_five_fourths`, `mohar_d4_girth7_median_abs_le_sqrt_two`).
-   - **Triangle-free graphs with sparse short cycles:** $|\lambda_h(G)|, |\lambda_\ell(G)| \le 7/5 < \sqrt{2}$ (`mohar_d4_tf_sparse_cycles_le_seven_fifths`).
+   - **Triangle-free graphs satisfying the fifth- and sixth-trace budget `hbudget`:** $|\lambda_h(G)|, |\lambda_\ell(G)| \le 7/5 < \sqrt{2}$ (`mohar_d4_tf_sparse_cycles_le_seven_fifths`).
    - **Cubic line graphs:** for every $3$-regular graph $H$ with $\operatorname{tr}(A_H^4) \le \frac{63}{4}|V(H)|$ (covering all $C_4$-free cubic roots), the line graph $L(H)$ satisfies $|\lambda_h(L(H))|, |\lambda_\ell(L(H))| \le 7/5$ (`lineGraph_median_abs_le_seven_fifths`, `lineGraph_squareFree_cubic_median_abs_le_seven_fifths`).
    - **Strict-majority $\{K_1, K_2, P_3\}$ and subspace criteria:** quadratic-form tail bounds, induced-subgraph $\{K_1, K_2, P_3\}$ path/clique criteria, and cross-neighbor balanced-partition criteria (`median_abs_le_sqrt_two_of_induced_paths`, `median_abs_le_sqrt_two_of_cross_neighbor_difference`).
-   - **Degree-$\le 8$ moment no-go theorem at girth $6$:** formal obstruction showing that no degree-$\le 8$ moment majorant can certify the $\pm\sqrt{2}$ threshold at girth $6$ (`degreeEight_moment_matching_tail_obstruction`, `no_degreeEight_tail_majorant`).
+   - **Degree-$\le 8$ moment no-go theorem at girth $6$:** on a stored moment tuple that the companion manuscript reports for a $78$-vertex graph of girth six, each strict tail beyond $\pm\sqrt{2}$ admits a positive rational matching measure with mass above $1/2$, and every real polynomial of degree at most eight that majorizes that tail's indicator on the rational points of $(-4,4]$ has moment-weighted value above $1/2$ (`degreeEight_moment_matching_tail_obstruction`, `no_degreeEight_tail_majorant`). The majorant proof uses the matching measure, and both statements concern this example's moments rather than a general obstruction at girth $6$.
 
 ---
 
