@@ -7,8 +7,8 @@ The 21 registered domains—19 scientific plus `Megatheorems` and `Meta`—defin
 For how statuses and axiom profiles are defined, see [`architecture.md`](architecture.md). For the audit that produces them, [`verification.md`](verification.md).
 ## Status summary
 
-- **All 19 scientific domains now carry kernel-verified modules**, alongside the `Meta` and `Megatheorems` infrastructure namespaces. The registry holds **74 entries**: 66 `proved` entries with **921 theorems**, plus 8 `statement_audited` entries carrying 18 audited declarations: eight unproved general targets and ten witnesses and sanity lemmas; 20 of the 21 registered namespaces have entries, and `Megatheorems` holds no registered axiom.
-- **By layer:** foundations 6 entries / 53 theorems; core physical and theoretical chemistry 32 / 373; chemical subdisciplines and computation 14 / 207; materials, interfaces and applied chemistry 22 / 288.
+- **All 19 scientific domains now carry kernel-verified modules**, alongside the `Meta` and `Megatheorems` infrastructure namespaces. The registry holds **84 entries**: 76 `proved` entries with **1,071 theorems**, plus 8 `statement_audited` entries carrying 18 audited declarations: eight unproved general targets and ten witnesses and sanity lemmas; 20 of the 21 registered namespaces have entries, and `Megatheorems` holds no registered axiom.
+- **By layer:** foundations 8 entries / 83 theorems; core physical and theoretical chemistry 34 / 403; chemical subdisciplines and computation 17 / 252; materials, interfaces and applied chemistry 25 / 333.
 - **`Megatheorems`** is the registry for audited upstream axioms and is empty, so every registered theorem uses the `standard_only` profile: `propext`, `Classical.choice`, `Quot.sound`. Vendored code compiled from upstream modules is identified per entry.
 - **Next coverage line** is not another domain but depth: foundation module targets not yet in the registry, classical hard theorems stated as comparator challenges, and genuinely open conjectures are tracked separately. See the two participation paths in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
@@ -27,7 +27,7 @@ The 21 registered namespaces are unchanged; for navigation the repository presen
 
 ## 1. Mathematical & Systems Foundations
 
-### `Foundations` — 4 entries, 49 theorems
+### `Foundations` — 5 entries, 64 theorems
 
 
 | Entry | Module | Theorems | Content |
@@ -36,6 +36,7 @@ The 21 registered namespaces are unchanged; for navigation the repository presen
 | `M2-Stoichiometry` | `Foundations/Stoichiometry.lean` | 15 | Integer/rational/real stoichiometry matrices, element and charge balance $ES = 0$, conservation subspaces, rank–nullity, compatibility classes, open-system block conservation |
 | `M2-Farkas` | `Foundations/Farkas.lean` | 8 | Finitely generated cone closure, matrix Farkas equality and inequality alternatives, rational and natural positive kernel lifting, integer Gordan and Stiemke alternatives |
 | `M2-ReactionBalancing` | `Foundations/ReactionBalancing.lean` | 10 | Nontrivial and strictly positive natural-number balancing criteria with impossibility certificates; network steady-state flux criteria |
+| `M4-W2-JensenConvexity` | `Foundations/JensenConvexity.lean` | 15 | Jensen's inequality, the second-derivative characterization of convexity, local minima of convex functions are global with strict-convexity uniqueness, closure of convexity under sums, addition of linear terms and pointwise maxima, and convexity of nonnegative quadratic potentials |
 
 *Assumptions.* Stoichiometry is exact integer arithmetic with no thermodynamic content. The underlying cone and alternative results are stated over a linearly ordered field; the public balancing criteria use integer element matrices with natural-number coefficients and real separating certificates. Nothing here assumes a rate law.
 
@@ -47,10 +48,11 @@ The 21 registered namespaces are unchanged; for navigation the repository presen
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M1-Flow` | `Dynamics/Flow.lean` | 2 | Global forward-solution characterization on `Ici 0`, and non-negativity of the Horn–Jackson pseudo-Helmholtz free energy |
+| `M4-W2-LogisticGrowth` | `Dynamics/LogisticGrowth.lean` | 15 | The logistic equation's closed-form solution with positivity and carrying-capacity bounds, strict monotonicity, convergence to capacity, the zero and capacity equilibria, and uniqueness of the positive forward solution |
 
-*Assumptions.* The forward-solution predicate is stated for an autonomous vector field with a prescribed initial state; no smoothness is built in, because downstream results supply it as a hypothesis. The Horn–Jackson energy is a finite-dimensional construction on the positive orthant.
+*Assumptions.* The forward-solution predicate is stated for an autonomous vector field with a prescribed initial state; no smoothness is built in, because downstream results supply it as a hypothesis. The Horn–Jackson energy is a finite-dimensional construction on the positive orthant. The logistic results assume a positive intrinsic growth rate and a positive carrying capacity, and hold on that regime.
 
-*Note.* This module is small by design: it holds the shared trajectory vocabulary that kinetics, catalysis and box models reuse, rather than results specific to one domain.
+*Note.* `Dynamics/Flow.lean` is small by design: it holds the shared trajectory vocabulary that kinetics, catalysis and box models reuse, rather than results specific to one domain. `LogisticGrowth` is the first concrete single-species growth model placed here.
 
 ### `Megatheorems` — 0 registered axioms
 
@@ -68,7 +70,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ## 2. Core Physical & Theoretical Chemistry
 
-### `Structure` — 4 entries, 87 theorems
+### `Structure` — 5 entries, 102 theorems
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
@@ -76,6 +78,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M3-Stereochemistry` | `Structure/Stereochemistry.lean` | 12 | Handedness from the oriented volume of four ligand positions, permutation parity effects, and orbits of a finite point group acting on the four sites |
 | `Conjecture-Mohar-MedianEigenvalues` | `Conjectures/Mohar` | 64 | Mohar's median eigenvalue conjecture $\lvert\lambda_h\rvert, \lvert\lambda_\ell\rvert \le \sqrt{d-1}$ for every maximum degree $d \ge 2$; disproofs of the average-degree relaxation, disconnected and connected; strict gaps below $\sqrt{6}$, $\sqrt{10}$ and $\sqrt{3}$; structural bounds and a moment no-go theorem toward the $\pm\sqrt{2}$ threshold |
 | `CMP-CoulsonRushbrooke` | `ComparatorChallenges/CoulsonRushbrooke.lean` | — | `statement_audited`. Coulson–Rushbrooke pairing: for a bipartite Hückel matrix with zero diagonal blocks and nonnegative inter-part bond orders, $P(-\lambda) = (-1)^{p+q}P(\lambda)$, and every eigenvalue $\lambda$ is mirrored by $-\lambda$; 2 audited statements |
+| `M4-W2-BurnsideOrbits` | `Structure/BurnsideOrbits.lean` | 15 | The Burnside orbit-counting lemma expressing orbits as the average fixed-point count, orbit–stabilizer divisibility, behaviour under product actions, and enumeration of the binary two-site molecular substitution patterns |
 
 *Assumptions.* Molecular graphs are finite simple graphs with one edge per bonded pair; bond-order excess counts one unit per additional π bond; hydrogen counts model a single-bonded tetravalent carbon skeleton with degree at most four. The $\mathbb{Z}/2$ labels on alternant hydrocarbons are the two bipartite classes of the conjugated skeleton's vertices. Stereochemistry fixes four ligand positions in Cartesian coordinates and reads handedness from the sign of the oriented volume for a noncoplanar configuration under the given ligand order; a spatial transformation acts with determinant $-1$ and is not assumed orthogonal; a finite point group acts on the four sites and must preserve ligand labels, with no classification of molecular point groups assumed.
 
@@ -149,13 +152,14 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Open.* Persistence for networks outside the weakly reversible mass-action regime; global stability for non-mass-action rate laws; sharp multistationarity and Hopf thresholds.
 
-### `SpectroscopyAndPhotochemistry` — 2 entries, 51 theorems
+### `SpectroscopyAndPhotochemistry` — 3 entries, 66 theorems
 
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M3-SelectionRules` | `SpectroscopyAndPhotochemistry/SelectionRules.lean` | 30 | Rule of mutual exclusion for groups with a central involution: with the IR operator anticommuting and the Raman operator commuting with inversion, the two transition matrix elements for the *same pair of inversion eigenstates* cannot both be non-zero; Morse oscillator with finitely many bound levels and the Birge–Sponer dissociation sum |
 | `M3-Photophysics` | `SpectroscopyAndPhotochemistry/Photophysics.lean` | 21 | Jablonski quantum-yield conservation and Stern–Volmer quenching; Lorentzian lineshape from a single damped coherence with $\mathrm{FWHM} = 2/T_2$; weak-excitation Bloch steady-state absorption and dispersion |
+| `M4-W2-RotationalSpectrum` | `SpectroscopyAndPhotochemistry/RotationalSpectrum.lean` | 15 | Rigid-rotor rotational energy levels, equally spaced line positions with constant spacing, and the thermal intensity envelope with its peak rotational quantum number and monotonic rise and fall |
 
 *Assumptions.* The selection-rule development is representation-theoretic and deliberately abstract: a group with a central involution acting linearly over a field of characteristic $\ne 2$, with a group-invariant bilinear form that may be degenerate or nonsymmetric. A state with mixed parity is explicitly excluded—the docstring gives the counterexample—so the theorem is about inversion eigenstates. The Morse model requires positive harmonic frequency and anharmonicity below one for a bound ground state. Photophysics assumes a stationary excited population, first-order radiative decay, nonnegative nonradiative and quenching rates, no excimer formation, a single homogeneous $T_2$ with no Doppler or instrumental broadening, and the rotating-wave approximation for Bloch.
 
@@ -165,16 +169,17 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ## 3. Chemical Subdisciplines & Computation
 
-### `OrganicAndInorganic` — 2 entries, 24 theorems
+### `OrganicAndInorganic` — 3 entries, 39 theorems
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M3-AromaticityAndPericyclic` | `OrganicAndInorganic/AromaticityAndPericyclic.lean` | 10 | Hückel $4n+2$ aromaticity rule for annulenes and Woodward–Hoffmann electrocyclic selection rules |
 | `M3-CoordinationChemistry` | `OrganicAndInorganic/CoordinationChemistry.lean` | 14 | Octahedral and tetrahedral crystal-field splitting, high-spin filling, spin crossover and the 18-electron rule |
+| `M4-W2-HammettEquation` | `OrganicAndInorganic/HammettEquation.lean` | 15 | The Hammett linear free-energy relation between substituent constants and rate ratios, its equivalence to the activation free-energy-difference relation with a sign condition for barrier lowering, and substituent-constant properties read off a reference equilibrium ratio (sign, swap antisymmetry and log-difference form) |
 
 *Assumptions.* The annulene ring is planar and rigid with independent electrons, uniform nearest-neighbour coupling and no Jahn–Teller distortion; the closed-form Hückel spectrum is model data with the chemical convention $\beta < 0$, two electrons per spatial orbital, and degeneracy alone not selecting a many-electron configuration. The pericyclic analysis assumes parallel terminal $p_z$ axes, a conrotatory $C_2$ axis in the molecular plane and a disrotatory mirror plane perpendicular to it, each bisecting the forming or breaking bond; positive terminal overlap defines bonding, thermal selection uses the HOMO, and the photochemical case promotes one electron to the next orbital. Crystal field: an ideal field splits the five $d$ orbitals into a triply and a doubly degenerate set; the octahedral and tetrahedral splitting parameters are independent; the shell holds at most ten electrons, electrons fill distinct orbitals within a degenerate set before pairing, and each pair costs the same in either spin configuration. The 18-electron count uses a ligand model in which each ligand donates two electrons and the metal contributes its $d$ electrons.
 
-*Open.* Wade–Mingos skeletal electron counting for clusters, linear free-energy relations and supramolecular host–guest isotherms are not covered by this suite.
+*Open.* Wade–Mingos skeletal electron counting for clusters, linear free-energy relations beyond the Hammett series and supramolecular host–guest isotherms are not covered by this suite.
 
 ---
 
@@ -206,25 +211,27 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Open.* Metabolic control analysis summation and connectivity theorems; thermodynamic loop-law filtering of flux modes.
 
-### `NuclearAndRadiochemistry` — 2 entries, 41 theorems
+### `NuclearAndRadiochemistry` — 3 entries, 56 theorems
 
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M3-DecayChains` | `NuclearAndRadiochemistry/DecayChains.lean` | 23 | Explicit Bateman solutions for a parent, one radioactive daughter and the stable terminal daughter (distinct and equal rate cases), non-negativity, total-nuclide conservation for the serial chain, daughter peak and activity-ratio results, transient and secular equilibrium limits |
 | `M3-IsotopeAndStability` | `NuclearAndRadiochemistry/IsotopeAndStability.lean` | 18 | Bethe–Weizsäcker isobaric mass as a strictly convex quadratic in $Z$ with a unique most-stable charge; Rayleigh fractionation $R/R_0 = f^{\alpha-1}$ with sign-governed monotonicity; harmonic zero-point kinetic isotope effect $k_H/k_D > 1$ with high-temperature limit $\omega_H/\omega_D$ |
+| `M4-W2-RadiocarbonDating` | `NuclearAndRadiochemistry/RadiocarbonDating.lean` | 15 | Radiocarbon activity decay, age recovered as the mean life times a log activity-ratio with the half-life special case, the calibration-curve plateau that breaks injectivity, and linear propagation of age uncertainty |
 
 *Assumptions.* Each decay is first-order with a constant positive rate and produces exactly one nucleus of the next species; the chain is closed, with no activation or external source. The mass formula is the smooth spherical liquid drop with pairing deliberately omitted. The uniqueness statements quantify over real $Z$, where the minimizer is unique; an accompanying integer result locates the integral minimum at the floor or ceiling of that charge, so adjacent integers may tie. Rayleigh fractionation assumes instantaneous equilibrium and a constant positive fractionation factor. The KIE result uses the full single-mode harmonic partition function including zero-point energy, with spectator modes cancelling.
 
 *Open.* Branching decay networks; pairing and shell corrections; non-harmonic reaction-coordinate models.
 
-### `ComputationalChemistry` — 2 entries, 20 theorems
+### `ComputationalChemistry` — 3 entries, 35 theorems
 
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M3-Equivariance` | `ComputationalChemistry/Equivariance.lean` | 7 | For a translation- and $O(3)$-invariant potential energy surface, the conservative force field is $O(3)$-equivariant with zero net force $\sum_i F_i = 0$ and zero net torque $\sum_i r_i \times F_i = 0$ |
 | `M3-MolecularDynamics` | `ComputationalChemistry/MolecularDynamics.lean` | 13 | Velocity Verlet kick–drift–kick factorization: exact time reversal, symplecticity $D\Phi^\top J D\Phi = J$, unit Jacobian (Liouville volume preservation), and—for the harmonic oscillator under the step-size condition $h^2 k < 4m$—a conserved shadow energy with an all-time bounded energy error |
+| `M4-W2-ConformationalAveraging` | `ComputationalChemistry/ConformationalAveraging.lean` | 15 | Boltzmann conformational weights that are positive and normalized, bounds on ensemble averages and the partition function, free-energy bounds and additive behaviour under a uniform energy shift, and decay of high-energy contributions |
 
 *Assumptions.* Equivariance requires differentiability of the surface and its invariance under the full Euclidean group. Molecular dynamics uses the standard separable Hamiltonian with per-particle masses subject to a positivity structure, and the symplecticity statement is about the map, not a numerical trajectory on a finite grid.
 
@@ -263,12 +270,13 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Open.* Nernst equilibrium potential from electrochemical potential equality; Tafel asymptotics and exchange-current extensions; multi-intermediate overpotential bounds under scaling relations.
 
-### `MaterialsAndSolidState` — 2 entries, 25 theorems
+### `MaterialsAndSolidState` — 3 entries, 40 theorems
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M3-Crystallography` | `MaterialsAndSolidState/Crystallography.lean` | 9 | Reciprocal lattice biorthogonality, the Laue condition and Bragg diffraction geometry |
 | `M3-BandTheory` | `MaterialsAndSolidState/BandTheory.lean` | 16 | One-dimensional tight-binding dispersion, group velocity, effective mass and the SSH Peierls gap |
+| `M4-W2-CrystalPacking` | `MaterialsAndSolidState/CrystalPacking.lean` | 15 | Atomic packing fractions of the simple-cubic, body-centred-cubic and face-centred-cubic structures from their contact conditions, and the strict ordering simple < body-centred < face-centred < 1 |
 
 *Assumptions.* The rows of a real matrix are the three primitive basis vectors of a periodic lattice in Cartesian coordinates; a physical cell has nonzero determinant and its volume is oriented; the reciprocal basis uses the physicists' convention with a factor of $2\pi$; Miller indices and direct lattice coordinates are integers; plane spacing uses the Euclidean norm on $\mathbb{R}^3$. The Bragg relation describes geometric diffraction with positive wavelength, plane spacing and diffraction order, and omits structure factors, atomic form factors, absorption, superlattices, aperiodic structures and space-group chirality. The chain has one orbital per site, real nearest-neighbour hopping and no interactions or spin–orbit coupling; in the monatomic chain the lattice constant and the hopping are positive, and group velocity and effective mass are read as $E'/\hbar$ and $\hbar^2/E''$ wherever the curvature is nonzero. The SSH chain has two sites per unit cell with alternating real hoppings and a dimerization prescribed independently of lattice energetics; its direct gap compares the two branch energies at the same wave vector.
 
@@ -276,7 +284,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ---
 
-### `PolymerAndSoftMatter` — 5 entries, 53 theorems
+### `PolymerAndSoftMatter` — 6 entries, 68 theorems
 
 
 | Entry | Module | Theorems | Content |
@@ -286,6 +294,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `CMP-FloryHugginsSpinodal` | `ComparatorChallenges/FloryHugginsSpinodal.lean` | — | `statement_audited`. Multi-component Flory–Huggins spinodal criterion: stationarity on the simplex plus a positive-definite Hessian on its tangent space is sufficient for a strict local minimum; 2 audited statements |
 | `CONJ-SquareLatticeSAW` | `Conjectures/SquareLatticeSAW.lean` | — | `statement_audited`. Nienhuis scaling conjecture for self-avoiding walks on the square lattice, stated with real exponents and a strong asymptotic form, plus three sanity lemmas on the walk counts at $n = 0, 1, 2$; 4 audited declarations |
 | `M4-W1-StokesEinstein` | `PolymerAndSoftMatter/StokesEinstein.lean` | 15 | Einstein relation, Stokes–Einstein diffusivity and three-dimensional mean-square displacement |
+| `M4-W2-SedimentationEquilibrium` | `PolymerAndSoftMatter/SedimentationEquilibrium.lean` | 15 | The barometric sedimentation concentration profile and how its scale height depends on buoyant mass and temperature, the vanishing drift–diffusion flux at equilibrium, and the discrete free-energy-minimum characterization |
 
 *Assumptions.* Ideal step-growth with conversion $p$ and initial functional-group ratio $r$; the branching model describes tree-like clusters strictly below the gel point, so post-gel connectivity is outside its scope. Flory–Huggins assumes an incompressible lattice with a site per solvent molecule and $N$ sites per chain, differentiating at fixed $\chi$.
 
@@ -307,13 +316,14 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ---
 
-### `EnvironmentalAndGeochemistry` — 2 entries, 44 theorems
+### `EnvironmentalAndGeochemistry` — 3 entries, 59 theorems
 
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M3-AquaticAndPourbaix` | `EnvironmentalAndGeochemistry/AquaticAndPourbaix.lean` | 21 | Pourbaix predominance domains as intersections of affine half-spaces with continuity and overlap structure, water stability window with the shared Nernst slope, carbonate Bjerrum speciation simplex with alkalinity conservation and Revelle buffer factor |
 | `M3-AtmosphericAndBoxModels` | `EnvironmentalAndGeochemistry/AtmosphericAndBoxModels.lean` | 23 | Leighton $\mathrm{NO}_x$–$\mathrm{O}_3$ photostationary state, Chapman ozone balance with exact quadratic and square-root approximation plus a neglect criterion, and open linear Metzler box models with unique steady state and residence-time identity $\tau = \mathbf{1}^\top M^*/F_{\mathrm{in}}$ |
+| `M4-W2-IsotopeMixing` | `EnvironmentalAndGeochemistry/IsotopeMixing.lean` | 15 | Delta-notation isotope ratios as an affine map, two-endmember mass balance conserving total amount, the exact isotopic composition of a mixture, and recovery of the mixing fraction from a measured delta |
 
 *Assumptions.* Pourbaix coordinates are $(E_h, \mathrm{pH})$; at fixed oxidation and coordination state each species has affine free energy, equilibrium is the global minimum over a finite species family, and kinetic metastability is ignored, so a domain may be empty or unbounded. At unit activities the hydrogen and oxygen boundaries share the slope $-RT\ln 10/F$. The carbonate system is closed and dilute with unit activity coefficients and positive dissociation constants. Atmospheric models use steady photochemical balance, ideal gases, uniform temperature and photolysis rates, negligible transport; the Leighton balance absorbs the $\mathrm{O} + \mathrm{NO}_2 \to \mathrm{NO} + \mathrm{O}_2$ branch. Box models are well mixed with constant nonnegative sources, first-order exchange and outflow, time-independent coefficients, no chemistry, and outflow reachability from every compartment.
 

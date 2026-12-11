@@ -6,7 +6,7 @@
 
 The reusable core library is **`ChemPaperLib`**.
 
-> **Status:** **921 kernel-verified theorems** across **66 proved entries**, on **Lean 4.36.0 / Mathlib `v4.36.0`**. Every proved entry uses the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. A further eight entries are `statement_audited`: 18 audited declarations, made up of eight unproved general targets and ten witnesses and sanity lemmas, all hash-locked, so the registry tracks **74 entries** in all. Coverage spans **all 19 scientific domains** plus the `Meta` infrastructure namespace; `Megatheorems` holds no registered axiom. The figures are taken from [`formalization.yaml`](formalization.yaml). `scripts/check_repo.py` checks [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md) against it on ID, domain, path, status, axiom profile and the declared theorem set; this table and the domain catalogue are maintained by hand and reviewed.
+> **Status:** **1,071 kernel-verified theorems** across **76 proved entries**, on **Lean 4.36.0 / Mathlib `v4.36.0`**. Every proved entry uses the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. A further eight entries are `statement_audited`: 18 audited declarations, made up of eight unproved general targets and ten witnesses and sanity lemmas, all hash-locked, so the registry tracks **84 entries** in all. Coverage spans **all 19 scientific domains** plus the `Meta` infrastructure namespace; `Megatheorems` holds no registered axiom. The figures are taken from [`formalization.yaml`](formalization.yaml). `scripts/check_repo.py` checks [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md) against it on ID, domain, path, status, axiom profile and the declared theorem set; this table and the domain catalogue are maintained by hand and reviewed.
 
 ---
 
@@ -34,7 +34,7 @@ A known theorem is never filed as a conjecture, and an open problem is never des
 
 ## Where the project is going
 
-Domain coverage is complete at the level of taxonomy, so the next work is depth rather than breadth. The [foundation catalog](catalog/README.md) is where that depth is enumerated: **448 foundation module targets** with **1,344 key theorem statements** across 20 domains, each graded `Starter`, `Intermediate` or `Hard`. Nothing in it is claimed to be proved. The three tiers below are the long-term target, not a description of current content:
+Domain coverage is complete at the level of taxonomy, so the next work is depth rather than breadth. The [foundation catalog](catalog/README.md) is where that depth is enumerated: **438 foundation module targets** with **1,314 key theorem statements** across 20 domains, each graded `Starter`, `Intermediate` or `Hard`. Nothing in it is claimed to be proved. The three tiers below are the long-term target, not a description of current content:
 
 | Tier | Modules | Key theorem targets (3 per module) | Projected kernel-verified declarations |
 |---|---|---|---|
@@ -42,9 +42,9 @@ Domain coverage is complete at the level of taxonomy, so the next work is depth 
 | **2 — research-grade formalizable chemistry** | 1,500–2,500 | 4,500–7,500 | 20,000–40,000 |
 | **3 — genuinely open problems** | 50–150 audited conjectures | one statement per entry | tracked in `Conjectures/` |
 
-The two theorem counts measure different things. `key_theorems` is what the catalog itself enumerates—exactly three target statements per module, so the current 448 modules give 1,344 targets. The larger figure projects what a finished library registers as `verified_declarations`, because each module also carries supporting lemmas and helper constructions. The catalog today sits below the Tier 1 band: 448 modules against a 600-module floor.
+The two theorem counts measure different things. `key_theorems` is what the catalog itself enumerates—exactly three target statements per module, so the current 438 modules give 1,314 targets. The larger figure projects what a finished library registers as `verified_declarations`, because each module also carries supporting lemmas and helper constructions. The catalog today sits below the Tier 1 band: 438 modules against a 600-module floor.
 
-The catalog and the registry are stored apart on purpose. [`formalization.yaml`](formalization.yaml) holds the registry—56 of its 64 current entries are `proved` and 8 are `statement_audited`, and the validator accepts all four documented statuses; policy keeps bulk foundation roadmaps in `catalog/` instead—and it stays small and checkable; [`catalog/domains/<Domain>.yaml`](catalog/domains/) holds the foundation module targets, one file per domain, and records intent rather than evidence. No module may appear in both. Both stay distinct from [`ComparatorChallenges/`](ComparatorChallenges/README.md) (classical hard theorems stated for independent re-proof) and [`Conjectures/`](Conjectures/README.md) (conjecture-track statements and formalizations). See the two participation paths in [CONTRIBUTING.md](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
+The catalog and the registry are stored apart on purpose. [`formalization.yaml`](formalization.yaml) holds the registry—76 of its 84 current entries are `proved` and 8 are `statement_audited`, and the validator accepts all four documented statuses; policy keeps bulk foundation roadmaps in `catalog/` instead—and it stays small and checkable; [`catalog/domains/<Domain>.yaml`](catalog/domains/) holds the foundation module targets, one file per domain, and records intent rather than evidence. No module may appear in both. Both stay distinct from [`ComparatorChallenges/`](ComparatorChallenges/README.md) (classical hard theorems stated for independent re-proof) and [`Conjectures/`](Conjectures/README.md) (conjecture-track statements and formalizations). See the two participation paths in [CONTRIBUTING.md](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 
 ## Quick start
 
@@ -68,47 +68,48 @@ python3 -B scripts/check_repo.py
 
 The 21 registered namespaces are presented in four layers; the taxonomy itself is unchanged. `Dynamics` sits with the systems foundation because what it provides—forward-trajectory vocabulary, invariance and Lyapunov tools—is reused across domains rather than belonging to one.
 
-**Layer 1 — Mathematical & Systems Foundations** (6 entries, 53 theorems)
+**Layer 1 — Mathematical & Systems Foundations** (8 entries, 83 theorems)
 
 | Domain | Entries | Proved theorems | Audited statements |
 |---|---|---|---|
-| `Foundations` | 4 | 49 | 0 |
-| `Dynamics` | 1 | 2 | 0 |
+| `Foundations` | 5 | 64 | 0 |
+| `Dynamics` | 2 | 17 | 0 |
 | `Meta` | 1 | 2 | 0 |
 | `Megatheorems` | 0 | 0 | 0 |
 
-**Layer 2 — Core Physical & Theoretical Chemistry** (32 entries, 373 theorems, 10 audited statements)
+**Layer 2 — Core Physical & Theoretical Chemistry** (34 entries, 403 theorems, 10 audited statements)
 
 | Domain | Entries | Proved theorems | Audited statements |
 |---|---|---|---|
-| `Structure` | 4 | 87 | 2 |
+| `Structure` | 5 | 102 | 2 |
 | `Thermodynamics` | 8 | 81 | 2 |
 | `Kinetics` | 10 | 72 | 2 |
-| `SpectroscopyAndPhotochemistry` | 2 | 51 | 0 |
+| `SpectroscopyAndPhotochemistry` | 3 | 66 | 0 |
 | `StatisticalMechanics` | 4 | 43 | 2 |
 | `QuantumChemistry` | 4 | 39 | 2 |
 
-**Layer 3 — Chemical Subdisciplines & Computation** (14 entries, 207 theorems)
+**Layer 3 — Chemical Subdisciplines & Computation** (17 entries, 252 theorems)
 
 | Domain | Entries | Proved theorems | Audited statements |
 |---|---|---|---|
 | `AnalyticalChemistry` | 4 | 63 | 0 |
 | `Biochemistry` | 4 | 59 | 0 |
-| `NuclearAndRadiochemistry` | 2 | 41 | 0 |
-| `OrganicAndInorganic` | 2 | 24 | 0 |
-| `ComputationalChemistry` | 2 | 20 | 0 |
+| `NuclearAndRadiochemistry` | 3 | 56 | 0 |
+| `OrganicAndInorganic` | 3 | 39 | 0 |
+| `ComputationalChemistry` | 3 | 35 | 0 |
 
-**Layer 4 — Materials, Interfaces & Applied Chemistry** (22 entries, 288 theorems, 8 audited statements)
+**Layer 4 — Materials, Interfaces & Applied Chemistry** (25 entries, 333 theorems, 8 audited statements)
 
 | Domain | Entries | Proved theorems | Audited statements |
 |---|---|---|---|
 | `Electrochemistry` | 6 | 73 | 2 |
+| `PolymerAndSoftMatter` | 6 | 68 | 6 |
 | `ChemicalEngineering` | 4 | 62 | 0 |
-| `PolymerAndSoftMatter` | 5 | 53 | 6 |
-| `EnvironmentalAndGeochemistry` | 2 | 44 | 0 |
+| `EnvironmentalAndGeochemistry` | 3 | 59 | 0 |
+| `MaterialsAndSolidState` | 3 | 40 | 0 |
 | `SurfaceAndCatalysis` | 3 | 31 | 0 |
-| `MaterialsAndSolidState` | 2 | 25 | 0 |
-By entry kind: 57 core `ChemPaperLib` modules (779 theorems), 6 paper suites (76), 3 conjectures (65 proved: two proved entries and one statement-audited), 8 comparator challenges (1 proved + 7 statement-audited). Per-module scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
+
+By entry kind: 67 core `ChemPaperLib` modules (929 theorems), 6 paper suites (76), 3 conjectures (65 proved: two proved entries and one statement-audited), 8 comparator challenges (1 proved + 7 statement-audited). Per-module scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
 
 ## Documentation
 
@@ -118,7 +119,7 @@ By entry kind: 57 core `ChemPaperLib` modules (779 theorems), 6 paper suites (76
 | [`docs/architecture.md`](docs/architecture.md) | Layer boundaries, catalog schema, status vocabulary, CI checks |
 | [`docs/verification.md`](docs/verification.md) | Reproducing the build and every kernel check locally |
 | [`docs/domains.md`](docs/domains.md) | The 21-domain matrix: verified modules, assumptions, open gaps |
-| [`catalog/README.md`](catalog/README.md) | Foundation catalog: 448 module targets with statements, prerequisites and difficulty |
+| [`catalog/README.md`](catalog/README.md) | Foundation catalog: 438 module targets with statements, prerequisites and difficulty |
 | [`docs/glossary.md`](docs/glossary.md) | Chemistry and Lean terminology used across the repository |
 | [`docs/faq.md`](docs/faq.md) | Common questions about scope, rigour and contribution |
 | [`ROADMAP.md`](ROADMAP.md) | Phased plan, upstream policy, ecosystem and future directions |

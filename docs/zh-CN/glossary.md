@@ -7,7 +7,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 ## 仓库与目录
 
-**条目（entry）。** [`formalization.yaml`](../../formalization.yaml) 中登记的一个单位：一个模块、一个论文或模型套件、一个猜想、一个 comparator 挑战。条目带 `id`、`domain`、`kind`、`status` 与公理配置。登记簿当前共 74 个条目：66 条 `proved`、8 条 `statement_audited`。
+**条目（entry）。** [`formalization.yaml`](../../formalization.yaml) 中登记的一个单位：一个模块、一个论文或模型套件、一个猜想、一个 comparator 挑战。条目带 `id`、`domain`、`kind`、`status` 与公理配置。登记簿当前共 84 个条目：76 条 `proved`、8 条 `statement_audited`。
 
 **类型（kind）。** 条目是什么：`core_library`（可复用的 `ChemPaperLib` 模块）、`paper`（单篇论文或单个标准模型的形式化）、`conjecture`（猜想路线陈述）、`comparator`（最小导入的自包含目标）。
 
@@ -15,7 +15,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 **登记簿（registry）。** [`formalization.yaml`](../../formalization.yaml)。已证条目、其状态与已声明定理的唯一来源；散文文档是它的视图。
 
-**地基目录（foundation catalog）。** [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)，每域一个文件。列出**拟在所列目标路径上形式化**的经典化学结论，附目标路径、前置、三条目标陈述、一手参考文献与范围说明。它记录意图而非证据：一条条目不是"已证"的主张，也没有自动检查校验它是否符合 schema。说"目录"指剩余的 448 条这个具体清单；说"登记簿"才指 `formalization.yaml`——两者口头上都叫 catalog，这里按此区分。
+**地基目录（foundation catalog）。** [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)，每域一个文件。列出**拟在所列目标路径上形式化**的经典化学结论，附目标路径、前置、三条目标陈述、一手参考文献与范围说明。它记录意图而非证据：一条条目不是"已证"的主张，也没有自动检查校验它是否符合 schema。说"目录"指剩余的 438 条这个具体清单；说"登记簿"才指 `formalization.yaml`——两者口头上都叫 catalog，这里按此区分。
 
 **地基模块。** 地基目录中的一条记录，例如 `CAT-THERMO-001`。难度分为 `Starter`（定义与标准 Mathlib 的直接推论）、`Intermediate`（需要非平凡构造或多步论证）、`Hard`（研究级工具）。模块毕业指它被证明、登记，并在同一次 PR 内从其域文件中删除。
 
@@ -33,7 +33,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 **`admit`。** `sorry` 的战术写法，同样被拒绝。
 
-**`standard_only`。** 只允许 `propext`、`Classical.choice`、`Quot.sound` 的公理配置。目前 66 个已证条目使用它；八个 `statement_audited` 条目均声明为 `pending_proof`。
+**`standard_only`。** 只允许 `propext`、`Classical.choice`、`Quot.sound` 的公理配置。目前 76 个已证条目使用它；八个 `statement_audited` 条目均声明为 `pending_proof`。
 
 **公理审计。** 查询定理的传递公理依赖。`scripts/verify_axioms.sh` 通过 `Lean.collectAxioms` 执行，并额外确认具名声明是真正的 `theorem` 且位于预期模块。
 

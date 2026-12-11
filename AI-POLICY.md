@@ -23,7 +23,7 @@ Type-checking proves a proof inhabits a type. It cannot establish that the type 
 
 Every statement, every `ModelAssumptions` structure and every correspondence with the source literature must therefore pass independent semantic review before an entry reaches `statement_audited`, and before any entry is described as proved. The review is performed by someone who did not produce the statement.
 
-The catalog records such a review in `semantic_audit_record`, and `scripts/check_repo.py` requires that field for `statement_audited` entries. For entries already marked `proved`, the field is not required by the checker; the public record of the reviews behind the 66 proved entries is not stored in this repository and is **待核定** (to be confirmed) rather than asserted here. The seven `statement_audited` comparator challenges do carry the field.
+The catalog records such a review in `semantic_audit_record`, and `scripts/check_repo.py` requires that field for `statement_audited` entries. For entries already marked `proved`, the field is not required by the checker; the public record of the reviews behind the 76 proved entries is not stored in this repository and is **待核定** (to be confirmed) rather than asserted here. The seven `statement_audited` comparator challenges do carry the field.
 
 For AI-assisted work this has a direct consequence: **a model that generated a proof is not an auditor of that proof's statement.** Generation and audit must be separated, and the audit must not be waived because the proof compiled or because the result looks plausible.
 
