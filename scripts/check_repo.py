@@ -22,7 +22,7 @@ DOMAINS = [
     "OrganicAndInorganic", "Biochemistry", "Dynamics",
     "AnalyticalChemistry", "PolymerAndSoftMatter", "ChemicalEngineering",
     "SpectroscopyAndPhotochemistry", "NuclearAndRadiochemistry",
-    "ComputationalChemistry", "EnvironmentalAndGeochemistry",
+    "ComputationalChemistry", "EnvironmentalAndGeochemistry", "Composition",
     "Megatheorems", "Meta",
 ]
 TRACKS = {"paper", "conjecture", "comparator"}
