@@ -1,0 +1,91 @@
+\begin{tikzpicture}[
+  >=Stealth,
+  box/.style={
+    rectangle, rounded corners=3.5pt, draw=#1!75!black, fill=#1!8,
+    line width=0.8pt, align=center, inner sep=5pt, minimum height=11.5mm,
+    font=\small
+  },
+  smallbox/.style={
+    rectangle, rounded corners=3pt, draw=#1!75!black, fill=#1!10,
+    line width=0.75pt, align=center, inner sep=4.5pt, font=\footnotesize
+  },
+  impl/.style={->, line width=1pt, color=fhnavy},
+  strict/.style={->, line width=1.15pt, color=fhcrimson},
+  tag/.style={font=\scriptsize\sffamily, align=center},
+  badge/.style={rectangle, rounded corners=2pt, draw=fhcrimson!70, fill=white,
+                text=fhcrimson, inner sep=2pt, font=\scriptsize\bfseries}
+]
+
+% --- Top Panel: Logical Hierarchy ---
+\node[font=\small\bfseries, text=fhnavy, anchor=west] at (-0.35, 2.35)
+  {(a) Exact Logical Hierarchy of the Fancher--Horowitz Conjectures};
+
+\node[box=fhteal, text width=2.25cm] (Adom) at (0.95, 1.15)
+  {\textbf{Conj.\ $\mathrm{A}_{\mathrm{dom}}$}\\[-1pt]\scriptsize $P(W) \in \operatorname{conv}(\mathcal{D})$};
+
+\node[box=fhnavy, text width=2.85cm] (AB) at (4.75, 1.15)
+  {\textbf{Conj.\ A $\iff$ Conj.\ B}\\[-1pt]\scriptsize $d$-indep.\ Eq.\,(6) / SI (S.20)};
+
+\node[box=fhamber, text width=2.4cm] (Cp) at (9.45, 1.15)
+  {\textbf{Conj.\ $\mathrm{C}'$}\\[-1pt]\scriptsize uncentered fixed $(W,d)$};
+
+\node[box=fhamber, text width=3.05cm] (Ceq8) at (13.45, 1.15)
+  {\textbf{Conj.\ C $\iff$ Eq.\,(8)}\\[-1pt]\scriptsize centered fixed $(W,d)$};
+
+\draw[impl] (Adom) -- node[above=2pt, tag, text=fhslate] {$\mathcal{D} \subseteq \mathcal{U}$} (AB);
+\draw[strict] (AB) -- node[above=2pt, tag, text=fhcrimson, font=\scriptsize\bfseries] {$\subsetneq$}
+                      node[below=2pt, tag, text=fhcrimson] {strict on $G_{5,8}$} (Cp);
+\draw[impl] (Cp) -- node[above=2pt, tag, text=fhslate] {$\Pi_\pi$} (Ceq8);
+
+% Refuted Classwise C branch
+\node[smallbox=fhcrimson, dashed, text width=3.95cm] (ClassC) at (9.45, -0.82)
+  {\textbf{Classwise Conj.\ C}\; (\textcolor{fhcrimson}{Refuted})\\[-1pt]
+   \scriptsize fails on $H_{5,8}$ (gap $2/13$) \& $118$ graphs};
+
+\draw[->, dashed, line width=0.85pt, color=fhcrimson] (ClassC.east) -| (Ceq8.south);
+\node[tag, text=fhcrimson, anchor=north] at (13.35, -0.92) {sufficient, not necessary};
+\draw[->, dotted, line width=0.85pt, color=fhslate] (AB.south) |- (ClassC.west);
+\node[tag, text=fhslate, anchor=north] at (4.75, -0.92) {$H_{5,8}$ obeys A, fails Classwise C};
+
+% Divider
+\draw[color=fhslate!35, line width=0.6pt] (-0.35, -1.85) -- (15.15, -1.85);
+
+% --- Bottom Left Panel: Sharp Dimension Threshold ---
+\node[font=\small\bfseries, text=fhnavy, anchor=west] at (-0.35, -2.3)
+  {(b) Sharp State-Count Threshold};
+
+\node[smallbox=fhteal, text width=3.15cm, minimum height=17.5mm] (Nle4) at (1.35, -3.95)
+  {\textbf{$N \le 4$ States}\\[-1pt]
+   \textcolor{fhteal!85!black}{\textbf{A, B, C Hold}}\\[-1pt]
+   \scriptsize All SC multigraphs\\[-2pt]
+   \scriptsize ($K_4$: $93$ cubic mon.\ $\to 78\,\mathcal{D}$)};
+
+\node[smallbox=fhcrimson, text width=3.15cm, minimum height=17.5mm] (Nge5) at (5.55, -3.95)
+  {\textbf{$N \ge 5$ States}\\[-1pt]
+   \textcolor{fhcrimson}{\textbf{A \& B Refuted}}\\[-1pt]
+   \scriptsize Minimal $G_{5,8}$ (gap $13/7125$)\\[-2pt]
+   \scriptsize lifted to all $K_N$ ($N \ge 5$)};
+
+\draw[line width=1.15pt, dashed, color=fhcrimson] (3.45, -2.8) -- (3.45, -5.05);
+\node[badge] at (3.45, -3.95) {$4 \mid 5$};
+
+% --- Bottom Right Panel: Sharp Graph-Minor / Treewidth Threshold ---
+\node[font=\small\bfseries, text=fhnavy, anchor=west] at (7.65, -2.3)
+  {(c) Sharp Graph-Minor / Treewidth Threshold};
+
+\node[smallbox=fhteal, text width=3.25cm, minimum height=17.5mm] (tw2) at (9.4, -3.95)
+  {\textbf{$K_4$-Minor-Free ($\mathrm{tw} \le 2$)}\\[-1pt]
+   \textcolor{fhteal!85!black}{\textbf{$\mathrm{A}_{\mathrm{dom}}$, A, B, C Hold}}\\[-1pt]
+   \scriptsize All $N$, series-parallel multigraphs\\[-2pt]
+   \scriptsize ($C_N$, cacti, $\Theta$, $K_{2,k}$, $2$-trees)};
+
+\node[smallbox=fhcrimson, text width=3.25cm, minimum height=17.5mm] (tw3) at (13.65, -3.95)
+  {\textbf{$K_4$ Minor ($\mathrm{tw} \ge 3$)}\\[-1pt]
+   \textcolor{fhcrimson}{\textbf{A \& B Refuted}}\\[-1pt]
+   \scriptsize Immediate at $\mathrm{tw} = 3$ on $G_{5,8}$\\[-2pt]
+   \scriptsize (underlying $W_4 \succeq K_4$)};
+
+\draw[line width=1.15pt, dashed, color=fhcrimson] (11.52, -2.8) -- (11.52, -5.05);
+\node[badge] at (11.52, -3.95) {$2 \mid 3$};
+
+\end{tikzpicture}
