@@ -1440,6 +1440,50 @@ entries:
           - MoharGeneral.mohar_d11_upper_gap
           - MoharGeneral.mohar_d11_triangle_free_lower_gap
 
+  - id: Conjecture-Be-IonizationBound
+    title: "Beryllium ionization bound N_c(4) <= 6 via constant-screen quadratic removal, 11-leaf Bernstein screen certificate and four rational Riccati supersolutions"
+    domain: QuantumChemistry
+    kind: conjecture
+    path: Conjectures/BeIonization
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.BeIonization.Bernstein
+        declarations:
+          - BeIonization.Bernstein.checkBernstein1D_sound
+          - BeIonization.Bernstein.shiftPoly_eval
+          - BeIonization.Bernstein.shiftPoly_nonneg
+          - BeIonization.Bernstein.checkBernstein2D_sound
+          - BeIonization.Bernstein.boxes_sound
+          - BeIonization.Bernstein.checkSubdivided_sound
+      - module: Conjectures.BeIonization.NeutralBeTrial
+        declarations:
+          - BeIonization.NeutralBeTrial.orthogonality_moments
+          - BeIonization.NeutralBeTrial.orthogonality_1s_2s
+          - BeIonization.NeutralBeTrial.slater1s22s2Energy_4_1_eq
+          - BeIonization.NeutralBeTrial.neutral_be_upper_bound
+      - module: Conjectures.BeIonization.HomogeneousBe7
+        declarations:
+          - BeIonization.HomogeneousBe7.minorant_square_nonneg
+          - BeIonization.HomogeneousBe7.laplace_legendre_pair_bound
+          - BeIonization.HomogeneousBe7.cauchy_pair_bound
+          - BeIonization.HomogeneousBe7.constant_screen_ge_seven
+      - module: Conjectures.BeIonization.RadialRiccati
+        declarations:
+          - BeIonization.RadialRiccati.riccatiCertValid_of_check
+      - module: Conjectures.BeIonization.RiccatiData
+        declarations:
+          - BeIonization.RiccatiData.certS0_valid
+          - BeIonization.RiccatiData.certS1_valid
+          - BeIonization.RiccatiData.certS2_valid
+          - BeIonization.RiccatiData.certP0_valid
+      - module: Conjectures.BeIonization.Main
+        declarations:
+          - BeIonization.be_nonbinding_ge_seven
+          - BeIonization.be_nonbinding_seven
+          - BeIonization.be_nonbinding_eight
+          - BeIonization.be_ionization_bound_le_six
+
   - id: CMP-CoulsonRushbrooke
     title: "Coulson-Rushbrooke alternant hydrocarbon pairing theorem"
     domain: Structure
