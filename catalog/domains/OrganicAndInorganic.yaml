@@ -2,19 +2,6 @@ domain: OrganicAndInorganic
 layer: 3
 layer_name: "Chemical Subdisciplines & Computation"
 entries:
-  - id: CAT-ORG-001
-    title: "Torsional potentials and Boltzmann populations of alkane rotamers"
-    target_path: "ChemPaperLib/OrganicAndInorganic/AlkaneConformationalAnalysis.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Carey and Sundberg, Advanced Organic Chemistry, Part A: Structure and Mechanisms (5th ed., 2007), Ch. 3"
-    key_theorems:
-      - "The threefold torsional potential V(phi) = (V3/2)*(1 - cos 3*phi) is periodic with period 2*pi/3, with global minima at the staggered angles and maxima at the eclipsed angles"
-      - "For butane with anti energy below the gauche energy, the anti conformer is the unique global minimum and the two gauche conformers are degenerate local minima"
-      - "Canonical Boltzmann populations of the anti and gauche conformers satisfy p_anti/p_gauche = exp(-DeltaE/(R*T)) and the three populations sum to one"
-    scope_notes: "Rigid-rotor torsional model with a single fitted V3 term; neglects vibrational-rotational coupling, solvent and dispersion beyond the fitted barrier, and claims nothing about absolute barrier heights."
-
   - id: CAT-ORG-002
     title: "Cyclohexane conformers, ring flip and axial-equatorial free-energy differences"
     target_path: "ChemPaperLib/OrganicAndInorganic/CyclohexaneConformersAndAValues.lean"
@@ -27,19 +14,6 @@ entries:
       - "The ring flip is a bijection of the six ring positions exchanging axial and equatorial sites and preserving the counts of six axial and six equatorial hydrogen positions"
       - "The conformational free energy A = -R*T*ln([axial]/[equatorial]) equals the energy difference between the axial and equatorial substituent in the two-chair equilibrium"
     scope_notes: "Idealised skeleton with fixed bond lengths and tetrahedral angles; energetics restricted to torsional and 1,3-diaxial terms; does not model the ring-flip transition state, solvent or entropy of mixing."
-
-  - id: CAT-ORG-003
-    title: "Valence-shell electron-pair repulsion: steric-number classification and lone-pair ordering"
-    target_path: "ChemPaperLib/OrganicAndInorganic/VSEPRGeometryPrediction.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Gillespie and Hargittai, The VSEPR Model of Molecular Geometry (1991), Ch. 2"
-    key_theorems:
-      - "For a central atom with m bonding pairs and k lone pairs the steric number n = m + k selects the parent arrangement among the canonical geometries for n from 2 to 6"
-      - "Among arrangements with fixed steric number, the number of 90-degree lone-pair/lone-pair contacts is minimised exactly by the VSEPR-preferred geometry"
-      - "In the trigonal-bipyramidal parent geometry a lone pair occupies an equatorial position, since axial placement strictly increases the count of 90-degree repulsive contacts"
-    scope_notes: "Point-charge repulsion on a sphere; ignores pi bonding, relativistic effects and quantitative deformation; the conclusion is a symmetry-class prediction only."
 
   - id: CAT-ORG-004
     title: "Stereotopic relationships and prochirality by the replacement test"
@@ -80,19 +54,6 @@ entries:
       - "For a rigid ring system the elimination is stereospecific: the alkene geometry is fixed by the configuration of the substrate"
     scope_notes: "Orbital-overlap model on a fixed chair geometry; excludes syn elimination in rigid systems, E1cB pathways and solvent-mediated mechanisms."
 
-  - id: CAT-ORG-007
-    title: "Carbocation stability, hyperconjugation and substituent ordering"
-    target_path: "ChemPaperLib/OrganicAndInorganic/CarbocationHyperconjugationStability.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Lowry and Richardson, Mechanism and Theory in Organic Chemistry (3rd ed., 1987), Ch. 4"
-    key_theorems:
-      - "The number of beta C-H bonds available for sigma-to-p hyperconjugation orders tertiary above secondary above primary above methyl carbocations"
-      - "In the two-orbital hyperconjugation model the stabilisation energy is the second-order term (H_sigma_p)^2/(E_p - E_sigma), monotone in the number of equivalent donor bonds"
-      - "Hydride-ion affinity decreases monotonically along the primary to tertiary series in the additive isodesmic scheme"
-    scope_notes: "Thermochemical ordering in the gas phase or in non-nucleophilic media; does not extend to carbocations whose stability is dominated by heteroatom donation or by strain relief."
-
   - id: CAT-ORG-009
     title: "Grunwald-Winstein solvolysis correlation and solvent ionising power"
     target_path: "ChemPaperLib/OrganicAndInorganic/GrunwaldWinsteinSolventScale.lean"
@@ -132,19 +93,6 @@ entries:
       - "Under an explicit affine BEP hypothesis Ea = alpha * Delta-G + beta with 0 < alpha < 1 (or equivalently in Delta-H at fixed T*Delta-S), the reverse reaction obeys the complementary affine relation with slope 1 - alpha"
       - "The quadratic remainder between the equal-curvature parabolic Marcus barrier and its first-order BEP tangent line at Delta-G0 is nonnegative and equals (Delta-G - Delta-G0)^2 / (4 * lambda)"
     scope_notes: "Local tangent linearization of the quadratic parabolic crossing model in reaction free energy Delta-G (building on ChemPaperLib.Electrochemistry.Marcus; equating Delta-G and Delta-H increments only at fixed T*Delta-S) and explicit empirical affine BEP families; does not claim that equal-curvature parabolas give an exact global affine barrier."
-
-  - id: CAT-ORG-012
-    title: "Curtin-Hammett principle: conformational pre-equilibrium and product ratio"
-    target_path: "ChemPaperLib/OrganicAndInorganic/CurtinHammettPrinciple.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Seeman, Chem. Rev. 83 (1983) 83"
-    key_theorems:
-      - "If two conformers equilibrate rapidly relative to product formation, the product ratio is P_A/P_B = (k_A/k_B)*exp(-Delta-G0(A to B)/(R*T)) and does not depend on the conformer populations"
-      - "The selectivity is a function of the difference of transition-state free energies alone and is unchanged by any ground-state conformational bias"
-      - "The principle requires the exchange rate to exceed both product-forming rate constants; outside that regime the product ratio reduces to the population-weighted kinetic limit"
-    scope_notes: "Two-conformer, two-product model with irreversible product-forming steps; excludes product interconversion and diffusion-limited association."
 
   - id: CAT-ORG-013
     title: "Frontier-orbital perturbation theory: gap, charge and electron-transfer control"
@@ -197,19 +145,6 @@ entries:
       - "In the two-state E x e linear vibronic model with coupling matrix [[0, k*Q], [k*Q, 0]] the lower adiabatic surface 0.5*K*Q^2 - |k*Q| has two minima at Q = plus or minus |k|/K away from the symmetric point"
       - "First-order degeneracy is removed in every non-linear point group, whereas linear molecules retain the degeneracy at the symmetric geometry and show the weaker Renner-Teller splitting"
     scope_notes: "Linear vibronic-coupling model; excludes higher-order couplings, pseudo-Jahn-Teller mixing with non-degenerate states, and makes no quantitative claim about distortion magnitudes."
-
-  - id: CAT-ORG-017
-    title: "Benson group additivity for ideal-gas thermochemistry"
-    target_path: "ChemPaperLib/OrganicAndInorganic/BensonGroupAdditivity.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Benson, Thermochemical Kinetics (2nd ed., 1976), Ch. 2"
-    key_theorems:
-      - "The estimated standard enthalpy of formation is the inner product of the group-count vector with the group increments plus zero-order corrections, hence affine in the group counts"
-      - "Group-count vectors of constitutional isomers coincide in element balance but generally differ in the additivity estimate, so the map from constitution to thermochemistry is many-to-one"
-      - "For two groups with distinct increments, two isomeric species with the same elemental composition can be constructed whose additive enthalpies differ by any prescribed nontrivial multiple of the increment difference"
-    scope_notes: "Ideal-gas 298 K group increments with first-shell corrections; the linear model reproduces experimental values within its documented uncertainty and is not claimed to be exact."
 
   - id: CAT-ORG-018
     title: "Radical halogenation selectivity and the Hammond postulate"

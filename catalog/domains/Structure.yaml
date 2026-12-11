@@ -2,20 +2,6 @@ domain: Structure
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-STR-002
-    title: "Polya enumeration theorem and cycle index polynomials"
-    target_path: "ChemPaperLib/Structure/PolyaEnumeration.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Structure.BurnsideOrbits"
-    primary_reference: "Polya, G., Kombinatorische Anzahlbestimmungen fur Gruppen, Graphen und chemische Verbindungen, Acta Mathematica 68 (1937), 145-254."
-    key_theorems:
-      - "The generating function of orbits weighted by a colouring monomial is obtained by substituting the colour power sums into the cycle index of the acting group"
-      - "The cycle index of a direct product of permutation groups is the product of the cycle indices"
-      - "Setting all colour variables equal to one recovers the Burnside orbit count as the value of the cycle index"
-    scope_notes: "Finite permutation groups acting on finite labelled sets with a finite colour alphabet. Non-claims: no Polya theory for continuous symmetry groups and no unlabelled graph enumeration beyond explicit classes."
-
   - id: CAT-STR-003
     title: "Counting alkane constitutional isomers by cycle index"
     target_path: "ChemPaperLib/Structure/AlkaneIsomers.lean"
@@ -28,19 +14,6 @@ entries:
       - "The recursive equation for the number of rooted alkyl radicals terminates and yields finite counts for every carbon number"
       - "The count of alkane isomers equals the coefficient sequence of the species decomposition obtained from the functional equation for radicals"
     scope_notes: "Unlabelled carbon skeletons with carbon degree at most four and implicit hydrogens. Non-claims: no stereoisomer counting, no heteroatom substitution and no conformer counts."
-
-  - id: CAT-STR-004
-    title: "Cayley formula and Prufer sequences for trees"
-    target_path: "ChemPaperLib/Structure/CayleyPrufer.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Cayley, A., A theorem on trees, Quarterly Journal of Mathematics 23 (1889), 376-378."
-    key_theorems:
-      - "The number of labelled trees on n vertices equals n raised to the power n minus two"
-      - "The Prufer code construction is a bijection between labelled trees on n vertices and words of length n minus two over the vertex set"
-      - "The degree of a vertex in a labelled tree equals one plus the number of occurrences of that vertex in its Prufer code"
-    scope_notes: "Finite labelled trees with n at least two. Non-claims: no counting of trees with prescribed degree bounds and no rooted or ordered variants."
 
   - id: CAT-STR-005
     title: "Unlabelled trees with maximum degree four"
@@ -81,19 +54,6 @@ entries:
       - "A planar simple graph with at least three vertices satisfies the edge bound of three times the vertex count minus six"
       - "Every planar graph admits a straight-line embedding with vertices at distinct points and edges drawn as noncrossing segments"
     scope_notes: "Finite simple graphs and combinatorial planarity. Non-claims: no topological embedding uniqueness, no three-dimensional realizability and no chemical feasibility claims about specific drawings."
-
-  - id: CAT-STR-008
-    title: "Erdos-Gallai degree sequence characterization"
-    target_path: "ChemPaperLib/Structure/DegreeSequences.lean"
-    difficulty: Starter
-    prerequisites:
-      - "ChemPaperLib.Structure.MolecularGraph"
-    primary_reference: "Erdos, P. and Gallai, T., Graphs with prescribed degrees of vertices, Matematikai Lapok 11 (1960), 264-274."
-    key_theorems:
-      - "A nonincreasing sequence of nonnegative integers is the degree sequence of a simple graph if and only if the sum is even and the Erdos-Gallai inequalities hold for every prefix"
-      - "The number of odd-degree vertices in any graph is even, so every degree sequence with an odd sum is not graphical"
-      - "A molecular skeleton realizes a given degree sequence if and only if every entry is at most four and the graphicality conditions hold"
-    scope_notes: "Finite simple graphs without loops or multiedges. Non-claims: no enumeration of realizations of a degree sequence and no valence-bond realizability beyond the degree bound."
 
   - id: CAT-STR-009
     title: "Spectral radius bounds for molecular adjacency matrices"
@@ -174,19 +134,6 @@ entries:
       - "The Randic index is invariant under graph isomorphism and additive over connected components"
     scope_notes: "Finite simple molecular graphs with degrees between one and four. Non-claims: no correlation with experimental boiling points and no uniqueness of the inverse problem."
 
-  - id: CAT-STR-015
-    title: "Wiener index of trees and extremal values"
-    target_path: "ChemPaperLib/Structure/WienerIndex.lean"
-    difficulty: Starter
-    prerequisites:
-      - "ChemPaperLib.Structure.MolecularGraph"
-    primary_reference: "Wiener, H., Structural determination of paraffin boiling points, Journal of the American Chemical Society 69 (1947), 17-20."
-    key_theorems:
-      - "The Wiener index is the sum over unordered vertex pairs of graph distance and equals the sum over edges of the product of component sizes obtained by deleting the edge, for trees"
-      - "Among trees on n vertices the path maximizes the Wiener index and the star minimizes it"
-      - "The Wiener index is additive over connected components"
-    scope_notes: "Finite connected simple graphs, with the edge cut formula stated for trees. Non-claims: no prediction of physical properties and no bounds for graphs with cycles."
-
   - id: CAT-STR-016
     title: "Hosoya index and matching counts of paths"
     target_path: "ChemPaperLib/Structure/HosoyaIndex.lean"
@@ -238,21 +185,6 @@ entries:
       - "Unrooted trees are isomorphic if and only if their centroid-rooted canonical forms coincide after choosing minimizers over at most two centroids"
       - "The canonical string construction runs in time linear in the number of vertices for bounded vertex labels"
     scope_notes: "Finite labelled trees with bounded label alphabets. Non-claims: no extension to general graphs and no claims about parallel complexity."
-
-  - id: CAT-STR-020
-    title: "Automorphism groups, orbit-stabilizer and molecular orbits"
-    target_path: "ChemPaperLib/Structure/AutomorphismActions.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Structure.MolecularGraph"
-      - "ChemPaperLib.Structure.Stereochemistry"
-    primary_reference: "Cotton, F.A., Chemical Applications of Group Theory (3rd ed., 1990), Ch. 2."
-    key_theorems:
-      - "The automorphism group of a finite graph acts on vertices and on edges, and orbit sizes divide the group order"
-      - "Equivalent nuclei under the molecular automorphism group have equal refined topological labels and equal orbit-stabilizer ratio"
-      - "The number of vertex orbits equals the number of orbits of the stabilizer chain computed by successive orbit-stabilizer quotients"
-    scope_notes: "Finite graphs and their automorphism groups, with the chemical reading restricted to hydrogen-suppressed skeletons. Non-claims: no claims that topological automorphisms coincide with geometrical symmetry operations."
 
   - id: CAT-STR-021
     title: "Point-group operations as orthogonal transformations"
