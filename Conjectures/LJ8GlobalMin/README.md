@@ -30,7 +30,7 @@ The threshold used throughout is the exact rational
 
 $$U_8 = -\frac{396429783843}{20000000000} = -\frac{1982148919215}{100000000000} = -19.82148919215,$$
 
-a strict upper bound for $E_8(Y_{C_s})$ with exact margin $4.760636229140602 \times 10^{-12}$.
+a strict upper bound for $E_8(Y_{C_s})$. The stored witness record reports the margin in two forms: `margin_below_U_display` $= 4.760636229140602 \times 10^{-12}$, the float rendering of $U_8 - E_8(Y_{C_s})$ at the rational witness point, and `margin_below_U_exact`, the exact rational fraction that the replay compares against zero. This witness margin is a separate quantity from the width of the energy interval in the main theorem: the interval of width $9.31 \times 10^{-46}$ comes from the stationary-point energy estimate, not from the witness point.
 
 ---
 
@@ -54,15 +54,15 @@ The assembly theorem is `LJ8RigidityUniqueness.lj8_global_uniqueness_assembly`: 
 
 The result is computer-assisted and its verification has three genuinely different parts. They are kept separate in the module design and in the manuscript, and the claim of this directory is their conjunction.
 
-**(A) Verified unconditionally by the Lean 4 kernel.** All 78 declarations listed above are checked by the kernel and depend only on `propext`, `Classical.choice` and `Quot.sound`. This covers the pair-bound and virial algebra, the Gram and tensor PSD inequalities, the rank-three moment inequality, the soundness of every certificate format used by the pipeline (rational dual bounds, Farkas certificates, traceless-tensor and Gram cuts, vertex deletion), the rational witness bounds, the sublevel and separation lemmas that Lean states, the Procrustes and Taylor-integrated Hessian estimates, and the assembly implication.
+**(A) Verified unconditionally by the Lean 4 kernel.** All 78 declarations listed above are checked by the kernel and depend only on `propext`, `Classical.choice` and `Quot.sound`. Concretely, the kernel establishes the following, and nothing beyond it: the pair-bound and virial algebra; the traceless-tensor, centred-Gram and moment inequalities and the rank-three distance moment inequality; the soundness lemmas for the certificate forms this pipeline actually emits — rational dual lower-bound certificates, Farkas infeasibility certificates, traceless-tensor, centred-Gram and RLT cuts, and vertex deletion; the rational $C_s$ and $D_{2d}$ upper bounds and the exact energy margin that separates the witness energy from $U_8$; the strong/weak dichotomy, the short-pair elimination, the sublevel bounds and the axial force balance, as stated in the modules; the exclusion of the zero-weak-edge and one-weak-edge graphs; the Procrustes, Taylor-integrated Hessian and certificate-constant estimates; and the assembly implication. What the kernel does **not** contain is the enumeration of the $1\,055$ non-$C_s$ graphs and the certificate data those graphs carry: that is the replay and the manifest, parts (B) below.
 
 What the kernel establishes is an implication: the abstract hypotheses imply the conclusion. The numeric hypotheses of the assembly theorem — that the reference point is collision-free, centred, has a certified Gram eigenvalue lower bound and a certified reference error, that every minimiser is separated, that the incident filters and the exclusion of the $1\,055$ non-$C_s$ graphs hold, and that the rigidity ball carries the sliced Hessian certificate — are *not* produced inside Lean.
 
 **(B) Verified by a separate exact-rational replay, outside Lean.** The Python drivers [`scripts/verify_all_non_cs.py`](scripts/verify_all_non_cs.py) and [`scripts/verify_cs_v5.py`](scripts/verify_cs_v5.py) replay the combinatorial census, the 36-case separation interval cover, the subcluster tables, the ten exclusion stages over the $1\,055$ non-$C_s$ graphs, and the $C_s$ localisation tree. The replay uses rational arithmetic and does not import a semidefinite solver, so no floating-point tolerance enters the exclusions; the tightest non-$C_s$ certificate still clears $U_8$ by $1.375 \times 10^{-5}$, and the stored report records $\texttt{clarabel\_imported} = \textrm{false}$. The localisation tree has $5\,927$ nodes and $2\,964$ terminal leaves, exhausted by $2\,685$ exclusions and $279$ uniqueness glues, with no open leaf.
 
-The certificate data themselves are **not** in this repository. [`manifest/master_non_cs_manifest.json`](manifest/master_non_cs_manifest.json) records, per graph, the certificate file paths and their **SHA-256 digests**, and the last replay verified $459$ such files ($458$ exclusion-stage files plus `benchmarks.json`). The compressed certificate bodies (`.json.gz`, some hundreds of megabytes in total) are distributed in the external archival package rather than committed to git; the SHA-256 manifest is what binds the replay to that archive.
+The certificate data themselves are **not** in this repository, and they are **not yet publicly distributed**: the archival package is to be deposited at Zenodo and the companion manuscript still carries a placeholder DOI (`10.5281/zenodo.PENDING`), so the replay command below cannot currently be run end-to-end from public sources. What *is* committed here is the binding. [`manifest/master_non_cs_manifest.json`](manifest/master_non_cs_manifest.json) records, per graph, the certificate file paths and their **SHA-256 digests**, $459$ records in total: precisely the $458$ non-$C_s$ exclusion-stage files (the combinatorial census with its per-graph records, and the ten exclusion stages with their dual and Farkas certificates) together with `benchmarks.json`. The compressed certificate bodies (`.json.gz`, some hundreds of megabytes in total) are not committed to git. Outside those $459$ entries lie the $C_s$ localisation certificate trees (`localization_tree*.json.gz`), the upstream local and rigidity certificates, and the Stage 3–5 subcluster table snapshots; the manifest carries no digest for them, and the manuscript's archival-package list enumerates them separately as additional contents.
 
-**(C) Imported from prior work.** Four constants — the subcluster bounds $L_5, L_6, L_7$ and the diameter bound $D_8 < 24827/10000$ — are published results for the six- and seven-particle problems (arXiv:2611.37098), not recomputed here. The replay checks that its recomputed subcluster tables agree exactly with the stored Stage 3–5 snapshots *given* those constants; it does not re-run the published proofs. This is the irreducible external dependence of the result.
+**(C) Imported from prior work.** Four constants — the subcluster bounds $L_5, L_6, L_7$ and the diameter bound $D_8 < 24827/10000$ — are published results for the six- and seven-particle problems (arXiv:2611.37098), not recomputed here. The replay checks that its recomputed subcluster tables agree exactly with the stored Stage 3–5 snapshots *given* those constants; it does not re-run the published proofs. It does, however, re-derive the consequence drawn from the diameter bound: the driver [`scripts/verify_all_non_cs.py`](scripts/verify_all_non_cs.py) evaluates the endpoint field $v(t) + v(D_8 - t)$ on a $1\,024$-point grid, combines its minimum with $L_6$ (six leftover particles) and $L_7$ (three twofold pairs), and checks that the resulting diameter margin $\max\{L_6 + v(D_8) + 6\min(v(t)+v(D_8-t)),\; L_7 + v(D_8) + 3\min(v(t)+v(D_8-t))\}$ exceeds $U_8$ strictly. This is the quantitative form of the imported bound used in the manuscript, and it is reproduced rather than assumed. This is the irreducible external dependence of the result.
 
 Neither half alone is a proof of the main theorem: the replay does not run inside Lean, and Lean does not consume the replay receipts. What is claimed here is the conjunction, and the manuscript states it in the same terms.
 
@@ -97,32 +97,30 @@ bash scripts/verify_axioms.sh --profile standard_only \
      LJ8RigidityUniqueness.lj8_global_uniqueness_assembly \
      LJ8RigidityUniqueness.certificate_gram_error_margin
 
-# Full audit: every one of the 78 registered declarations, per module
+# The first two declarations of the soundness kernel, same call shape, executable as written
 bash scripts/verify_axioms.sh --profile standard_only \
-     Conjectures.LJ8GlobalMin.LJ8SoundnessKernel     LJ8SoundnessKernel.<decl> ...
-bash scripts/verify_axioms.sh --profile standard_only \
-     Conjectures.LJ8GlobalMin.LJ8UpperAndSeparation  LJ8UpperAndSeparation.<decl> ...
-bash scripts/verify_axioms.sh --profile standard_only \
-     Conjectures.LJ8GlobalMin.LJ8SparseGraphExclusion LJ8SparseGraphExclusion.<decl> ...
-bash scripts/verify_axioms.sh --profile standard_only \
-     Conjectures.LJ8GlobalMin.LJ8RigidityUniqueness  LJ8RigidityUniqueness.<decl> ...
+     Conjectures.LJ8GlobalMin.LJ8SoundnessKernel \
+     LJ8SoundnessKernel.ljPair_eq_square LJ8SoundnessKernel.ljPair_ge_neg_one
 
 # Whole-repository catalog audit, including the 78 declarations registered here
 python3 -B scripts/check_repo.py
 ```
 
-The declaration names of each module are those listed in the `verified_declarations` block of the `Conjecture-LJ8-GlobalOptimality` entry in [`formalization.yaml`](../../formalization.yaml); `scripts/verify_axioms.sh` takes fully qualified names after the module argument.
+`scripts/verify_axioms.sh` takes a module name followed by one or more fully qualified declaration names and has no wildcard form, so the full 78-declaration audit is four calls of this shape, one per module, each passing verbatim that module's list from the `verified_declarations` block of the `Conjecture-LJ8-GlobalOptimality` entry in [`formalization.yaml`](../../formalization.yaml).
 
-The exact-rational replay needs Python $\ge 3.11$ with NumPy and SciPy, without Clarabel, and the unpacked certificate archive:
+The exact-rational replay needs Python $\ge 3.11$ with NumPy and SciPy, without Clarabel, and an unpacked copy of the certificate archive, which is not publicly available yet (see part (B) above). Run both commands from the repository root:
 
 ```bash
-LJ8_ARCHIVE_ROOT=/path/to/unpacked/archive \
+export LJ8_ARCHIVE_ROOT=/path/to/unpacked/archive
+```
+
+```bash
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 \
 nice -n 10 python3 -B Conjectures/LJ8GlobalMin/scripts/verify_all_non_cs.py \
   --workers 8 --include-cs "$LJ8_ARCHIVE_ROOT/lj8_cs_localize_v5"
 ```
 
-Both commands were run to completion for the recorded claims; the Lean audit reports `[propext, Classical.choice, Quot.sound]` for every declaration, and the replay reports `status = verified`, `total_failures = 0`.
+Both commands were run to completion by the authors against the full archive before this registration; the Lean audit reports `[propext, Classical.choice, Quot.sound]` for every declaration, and the replay reports `status = verified`, `total_failures = 0`.
 
 ---
 

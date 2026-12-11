@@ -1441,7 +1441,7 @@ entries:
           - MoharGeneral.mohar_d11_triangle_free_lower_gap
 
   - id: Conjecture-LJ8-GlobalOptimality
-    title: "Exact global optimality and uniqueness of the three-dimensional eight-particle Lennard-Jones cluster"
+    title: "Conditional global-uniqueness assembly and certificate-soundness, separation, sparse-graph exclusion and local rigidity lemmas for the 3D untruncated eight-particle Lennard-Jones cluster"
     domain: Structure
     kind: conjecture
     path: Conjectures/LJ8GlobalMin
