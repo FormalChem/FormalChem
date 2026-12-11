@@ -19,11 +19,18 @@
 \usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
 
 % ---------------------------------------------------------------------------
-% Author metadata: replace the three macros below before submission.
+% Author metadata.
 % ---------------------------------------------------------------------------
-\newcommand{\ManuscriptAuthors}{[Author Name(s) Placeholder]}
-\newcommand{\ManuscriptAffiliations}{[Institution / Department Placeholder]}
-\newcommand{\ManuscriptEmail}{[corresponding.author@institution.edu]}
+\newcommand{\ManuscriptAuthors}{Keqin Hu}
+\newcommand{\ManuscriptAffiliations}{Oasis Era}
+\newcommand{\ManuscriptEmail}{hkq@lvzhou.tech}
+\newcommand{\ManuscriptThanks}{Corresponding author. Human academic
+responsibility for this work---for its claims, its correctness, and its
+adherence to publication norms---is borne by Keqin Hu. The Lean~4 formalization,
+interval certificate computation, and manuscript drafting were developed in
+collaboration with three AI systems: \textbf{Gemini}, \textbf{Claude}, and
+\textbf{GPT}; their respective roles are detailed in the AI-assisted research
+and writing disclosure at the end of the paper.}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -52,7 +59,7 @@
 General \(n\)-Component NRTL Gibbs Energy of Mixing}
 
 \author{%
-  \ManuscriptAuthors\\
+  \ManuscriptAuthors\thanks{\ManuscriptThanks}\\
   \ManuscriptAffiliations\\
   \texttt{\ManuscriptEmail}%
 }

@@ -1,13 +1,17 @@
 \documentclass[11pt,a4paper]{article}
 
 % ---------------------------------------------------------------------------
-% Fill-in macros.  Everything that must be edited before an arXiv upload
-% lives here and nowhere else.
+% Author and archive metadata.
 % ---------------------------------------------------------------------------
-\newcommand{\PaperAuthor}{[Author Name(s) --- To Be Finalized]}
-\newcommand{\PaperAffiliation}{[Affiliation --- To Be Finalized]}
-\newcommand{\PaperEmail}{[corresponding@email.placeholder]}
-\newcommand{\ZenodoDOI}{[10.5281/zenodo.PENDING]}
+\newcommand{\PaperAuthor}{Keqin Hu}
+\newcommand{\PaperAffiliation}{Oasis Era}
+\newcommand{\PaperEmail}{hkq@lvzhou.tech}
+\newcommand{\PaperThanks}{Corresponding author. Human academic responsibility for
+this work---for its claims, its correctness, and its adherence to publication
+norms---is borne by Keqin Hu. The Lean~4 formalization, certificate computation
+and verification, and manuscript drafting were developed in collaboration with
+three AI systems: \textbf{Gemini}, \textbf{Claude}, and \textbf{GPT}.}
+\newcommand{\ZenodoDOI}{\url{https://github.com/FormalChem/FormalChem}}
 
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
@@ -77,7 +81,7 @@
 \title{\textbf{Exact Global Optimality and Uniqueness of the\\ Eight-Particle
 Three-Dimensional Lennard--Jones Cluster}}
 
-\author{\PaperAuthor\\[4pt]
+\author{\PaperAuthor\thanks{\PaperThanks}\\[4pt]
 \small \PaperAffiliation\\[2pt]
 \small \texttt{\PaperEmail}}
 
@@ -1843,7 +1847,7 @@ code $0$ and the following headline figures:
 
 \subsection{Archival package}
 
-The reproducibility package will be deposited at Zenodo under
+The reproducibility package is archived in the public FormalChem repository at
 \ZenodoDOI. Exactly $459$ files are covered by the SHA-256 manifest; the
 remaining items listed below are bundled alongside them but are \emph{not} part
 of the $459$-file manifest. The package contains:
