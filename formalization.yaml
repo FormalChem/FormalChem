@@ -1813,3 +1813,115 @@ entries:
           - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rate_sign_iff_below_equilibrium
           - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rate_eq_zero_iff_product_ratio
           - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.specificity_pos
+
+  - id: Conjecture-FancherHorowitz-TUR
+    title: "Sharp state-count and graph-minor thresholds for the Fancher-Horowitz nonequilibrium response conjectures, minimal positive-rate counterexamples, adjoint duality for the fixed-(W,d) sensitivity bound, and a Q3 minimal-sensitivity erratum"
+    domain: StatisticalMechanics
+    kind: conjecture
+    path: Conjectures/FancherHorowitz
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.FancherHorowitz.AdjointDualityC
+        declarations:
+          - FancherHorowitz.adjObs_surjective_zeroSum
+          - FancherHorowitz.balLaplacian_strictly_accretive
+          - FancherHorowitz.conjectureC_iff_forall_adjObs_bound
+          - FancherHorowitz.conjectureC_iff_forall_eq8
+          - FancherHorowitz.globalW_potential_implies_adjObs_bound
+          - FancherHorowitz.oneSidedBinaryCut_eq8_all_N
+      - module: Conjectures.FancherHorowitz.BidirectedCycles
+        declarations:
+          - FancherHorowitz.conjectureA_bidirCycle
+          - FancherHorowitz.isUniquelyConstructable_bidirCycle_iff
+      - module: Conjectures.FancherHorowitz.BinaryCutConjectureC
+        declarations:
+          - FancherHorowitz.adjoint_edge_identity_all_N
+          - FancherHorowitz.adjoint_trilinear_identity_all_N
+          - FancherHorowitz.binaryCut_conjectureC_all_N
+          - FancherHorowitz.kirchhoff_stationary_all_N
+      - module: Conjectures.FancherHorowitz.BipartiteCutC
+        declarations:
+          - FancherHorowitz.bidirected_allCuts_N_le_five
+          - FancherHorowitz.bidirected_twoComponent_binaryCut_all_N
+          - FancherHorowitz.bipartite_minSideTwo_conjectureC_all_N
+          - FancherHorowitz.bipartite_minSideTwo_eq8_all_N
+          - FancherHorowitz.bipartite_voronoiSC_conjectureC_all_N
+          - FancherHorowitz.multi_bipartite_minSideTwo_conjectureC_all_N
+      - module: Conjectures.FancherHorowitz.CactusClosure
+        declarations:
+          - FancherHorowitz.conjectureADom_bidirCycle
+          - FancherHorowitz.conjectureADom_wedge
+          - FancherHorowitz.conjectures_cactus_spanning_subgraph
+      - module: Conjectures.FancherHorowitz.DetailedBalance
+        declarations:
+          - FancherHorowitz.conjectureADom_detailedBalance
+      - module: Conjectures.FancherHorowitz.GeneralTheorems
+        declarations:
+          - FancherHorowitz.conjectureA_iff_conjectureB
+      - module: Conjectures.FancherHorowitz.GeneralizedTheta
+        declarations:
+          - FancherHorowitz.conjectureADom_generalizedTheta
+          - FancherHorowitz.conjectures_K2k
+          - FancherHorowitz.multiConjectures_K2k_all_multigraphs
+      - module: Conjectures.FancherHorowitz.MultigraphLifting
+        declarations:
+          - FancherHorowitz.multiConjectureA_iff_multiConjectureB
+          - FancherHorowitz.multiConjectures_at_most_four_states
+          - FancherHorowitz.multiConjectures_bidirCycle_all_multigraphs
+      - module: Conjectures.FancherHorowitz.N4Complete
+        declarations:
+          - FancherHorowitz.conjectureADom_K4
+          - FancherHorowitz.conjectures_four_state_of_strongly_connected
+          - FancherHorowitz.sharp_dimension_threshold_AB
+      - module: Conjectures.FancherHorowitz.OneSidedBinaryCutC
+        declarations:
+          - FancherHorowitz.multi_adjoint_trilinear_gap_all_N
+          - FancherHorowitz.multi_oneSidedBinaryCut_conjectureC_all_N
+          - FancherHorowitz.not_gcs_K22_all_families
+          - FancherHorowitz.oneSidedBinaryCut_conjectureC_all_N
+          - FancherHorowitz.singletonCut_conjectureC_all_N
+      - module: Conjectures.FancherHorowitz.Q3Erratum
+        declarations:
+          - FancherHorowitz.q3_erratum_refutation
+      - module: Conjectures.FancherHorowitz.Q3ErratumLimit
+        declarations:
+          - FancherHorowitz.q3_finite_rate_refutes_three_quarters
+          - FancherHorowitz.q3_finite_rate_sensitivity_approx_quarter
+      - module: Conjectures.FancherHorowitz.RefutationAB_N5
+        declarations:
+          - FancherHorowitz.L_n5_separation_gap
+          - FancherHorowitz.not_conjectureA_G_n5
+          - FancherHorowitz.not_conjectureB_G_n5
+      - module: Conjectures.FancherHorowitz.RefutationCompleteGraphs
+        declarations:
+          - FancherHorowitz.not_conjectureB_completeGraph_all_ge_five
+      - module: Conjectures.FancherHorowitz.SingleBranching
+        declarations:
+          - FancherHorowitz.conjectureADom_singleBranching
+          - FancherHorowitz.multiConjectures_bicyclic
+          - FancherHorowitz.multiConjectures_singleBranching_all_multigraphs
+          - FancherHorowitz.pl_first_hit_prob
+      - module: Conjectures.FancherHorowitz.StrictSeparationN5
+        declarations:
+          - FancherHorowitz.conjectureC_G_n5
+          - FancherHorowitz.conjectureC_prime_G_n5
+          - FancherHorowitz.strict_separation_AB_vs_C
+      - module: Conjectures.FancherHorowitz.SubgraphClosure
+        declarations:
+          - FancherHorowitz.conjectureA_of_spanning_supergraph
+      - module: Conjectures.FancherHorowitz.ThetaK23Complete
+        declarations:
+          - FancherHorowitz.conjectureADom_K23
+          - FancherHorowitz.conjectureADom_Theta123
+      - module: Conjectures.FancherHorowitz.TreewidthTwoComplete
+        declarations:
+          - FancherHorowitz.G_n5_hasK4Minor
+          - FancherHorowitz.P_mat_balFlux
+          - FancherHorowitz.balancedFlux_conjectureADom_noK4Minor
+          - FancherHorowitz.conjectureADom_noK4Minor
+          - FancherHorowitz.multiConjectures_noK4Minor
+          - FancherHorowitz.noK4Minor_exists_deg_le_two
+          - FancherHorowitz.noK4Minor_of_contract
+          - FancherHorowitz.noK4Minor_of_subgraph
+          - FancherHorowitz.sharp_minor_threshold_AB

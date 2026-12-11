@@ -2,7 +2,7 @@
 
 This file tracks formal statement targets in `FormalChem` for papers (`Papers/`), open conjectures (`Conjectures/`), and self-contained verification interfaces (`ComparatorChallenges/`). It is synchronized automatically with [`formalization.yaml`](formalization.yaml) by `scripts/check_repo.py`.
 
-> **Current Totals:** 17 tracked entries (9 proved: 6 paper suites, 2 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
+> **Current Totals:** 18 tracked entries (10 proved: 6 paper suites, 3 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
 
 Lifecycle statuses:
 - `planned` — scoped target not yet drafted in Lean 4.
@@ -29,3 +29,4 @@ Lifecycle statuses:
 | `CMP-NernstPlanckEquilibrium` | `Electrochemistry` | One-dimensional single-species zero-flux Nernst-Planck equilibrium | `statement_audited` | `ComparatorChallenges/NernstPlanckEquilibrium.lean` |
 | `CMP-GaleNikaidoInjectivity` | `Kinetics` | Gale-Nikaido P-matrix global injectivity for mass-action reaction networks | `statement_audited` | `ComparatorChallenges/GaleNikaidoInjectivity.lean` |
 | `CONJ-SquareLatticeSAW` | `PolymerAndSoftMatter` | Nienhuis strong asymptotic scaling conjecture for 2D square-lattice self-avoiding walks | `statement_audited` | `Conjectures/SquareLatticeSAW.lean` |
+| `Conjecture-FancherHorowitz-TUR` | `StatisticalMechanics` | Sharp state-count and graph-minor thresholds for the Fancher-Horowitz nonequilibrium response conjectures, minimal positive-rate counterexamples, adjoint duality for the fixed-(W,d) sensitivity bound, and a Q3 minimal-sensitivity erratum | `proved` | `Conjectures/FancherHorowitz` |
