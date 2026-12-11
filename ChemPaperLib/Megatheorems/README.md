@@ -1,27 +1,25 @@
-# ChemPaperLib Megatheorems Registry & Policy
+# Megatheorems Registry and Policy
 
-`ChemPaperLib/Megatheorems/` isolates well-established, independent upstream mathematical theorems that are not yet available in the pinned version of Mathlib, allowing chemistry formalizations to proceed transparently while tracking every temporary dependency for eventual proof discharge.
+> 中文版： [`README.zh-CN.md`](README.zh-CN.md)。英文页为准；两页在同一次提交内维护。
 
-> **Current Count (`v0.2`):** 0 active megatheorems (`registry.yaml` has `megatheorems: []`).
+`ChemPaperLib/Megatheorems/` is the only place in the repository where an `axiom` may appear. It isolates well-established upstream theorems that are missing from the pinned Mathlib, so that chemistry formalization can proceed while every temporary dependency stays visible and tracked for discharge.
 
----
+> **Current status:** zero registered axioms (`registry.yaml` has `megatheorems: []`). Every theorem the catalog registers depends only on `propext`, `Classical.choice` and `Quot.sound`. The kernel audit covers the declarations named in `formalization.yaml`, not every lemma in the tree.
 
-## Admission Criteria
+This page is the authoritative statement of megatheorem policy. Other documents link here rather than restating it.
 
-An `axiom` may be admitted to `ChemPaperLib/Megatheorems/` **only** if it satisfies every condition below:
+## Admission criteria
 
-1. **Established Upstream Result Only**: The statement must be a widely accepted theorem from standard mathematical or mathematical-physics literature (e.g., classical ODE theory, convex analysis, spectral theory, functional analysis) whose proof is independent of the target chemistry paper.
-2. **Missing from Pinned Mathlib**: The result (or a straightforward corollary) is demonstrably absent from the repository's pinned Mathlib release (`v4.36.0` in `v0.2`).
-3. **No Paper-Specific or Novel Lemmas**: Novel lemmas, main results, or domain-specific intermediate claims of a target paper are **strictly forbidden** from being declared as axioms.
-4. **No Physical Modeling Assumptions**: Empirical approximations (e.g., ideal-solution behavior, QSSA, Born–Oppenheimer separation, mean-field lateral interactions) must never be axiomatized; they must be passed explicitly as typed `ModelAssumptions` hypotheses.
-5. **Strict Module Placement**: Every `axiom` declaration in the entire repository must reside under `ChemPaperLib/Megatheorems/` (in a Lean module prefixed `ChemPaperLib.Megatheorems.`).
-6. **No Global Automation Attributes (Contagion Firewall)**: Registered megatheorems must **never** be tagged with global automation attributes (`@[simp]`, `@[grind]`, `@[aesop]`, or typeclass `instance`). This prevents an upstream axiom from silently leaking into unrelated downstream proofs through automated tactic search; every downstream proof that relies on a megatheorem must cite it explicitly.
+An `axiom` may be admitted **only** if it satisfies every condition:
 
----
+1. **Established upstream result.** A widely accepted theorem from standard mathematics or mathematical physics—classical ODE theory, convex analysis, spectral theory, functional analysis—whose proof is independent of the target chemistry.
+2. **Missing from the pinned Mathlib.** Demonstrably absent from `v4.36.0`, including straightforward corollaries.
+3. **No paper-specific or novel lemmas.** Novel lemmas, main results and domain-specific intermediate claims of a target paper are strictly forbidden as axioms.
+4. **No physical modelling assumptions.** Empirical approximations—ideal-solution behaviour, QSSA, Born–Oppenheimer separation, mean-field lateral interactions—must never be axiomatized; they are hypotheses on theorems.
+5. **Strict module placement.** Every `axiom` in the repository lives under `ChemPaperLib/Megatheorems/`, in a module prefixed `ChemPaperLib.Megatheorems.`.
+6. **No global automation attributes.** Registered axioms are never tagged `@[simp]`, `@[grind]`, `@[aesop]` or as typeclass `instance`. Every downstream proof must cite a megatheorem explicitly, so an axiom cannot leak into unrelated results through tactic search.
 
-## `registry.yaml` Schema
-
-All permitted axioms are cataloged in [`registry.yaml`](registry.yaml):
+## Registry schema
 
 ```yaml
 schema_version: 1
@@ -32,38 +30,49 @@ allowed_standard_axioms:
 megatheorems: []
 ```
 
-Each future entry in `megatheorems` must provide all six required fields:
+Each future entry under `megatheorems` must provide all six fields:
 
 | Field | Requirement |
 |---|---|
-| `axiom_name` | Fully qualified Lean declaration name (e.g., `ChemPaperLib.Megatheorems.ODE.lasalle_invariance`). |
-| `module` | Defining Lean module name; must begin with `ChemPaperLib.Megatheorems.`. |
-| `reference` | Authoritative textbook, monograph, or peer-reviewed citation with exact theorem/section number. |
-| `justification` | Brief explanation of why downstream chemistry formalizations require the theorem and why it is absent in the pinned Mathlib release. |
-| `discharge_status` | One of `open`, `in_progress`, or `discharged`. |
-| `review_record` | Reference (PR number, commit SHA, or review log identifier) to the independent mathematical and semantic review approving admission. |
+| `axiom_name` | Fully qualified Lean name, e.g. `ChemPaperLib.Megatheorems.ODE.laSalleInvariance` |
+| `module` | Defining module; must begin with `ChemPaperLib.Megatheorems.` |
+| `reference` | Authoritative textbook, monograph or peer-reviewed citation with exact theorem or section |
+| `justification` | Why downstream chemistry needs it, and why the pinned Mathlib lacks it |
+| `discharge_status` | `open`, `in_progress` or `discharged` |
+| `review_record` | PR number, commit SHA or review-log identifier for the independent mathematical and semantic approval |
 
----
+## Enforcement
 
-## CI & Kernel Verification Enforcement
+CI enforces the policy at two levels.
 
-Repository CI (`scripts/check_repo.py` invoking `scripts/verify_axioms.sh`) enforces the megatheorem policy at both the source level and the Lean 4 kernel level:
+**Source level (`scripts/check_repo.py`).**
 
-- **Standard Axioms Locked & Compiler-Trust Axioms Unconditionally Rejected**: Both `registry.yaml` validation (in `scripts/check_repo.py` and `scripts/verify_axioms.sh`) and Lean 4 kernel axiom auditing verify that `allowed_standard_axioms` equals the exact set `{propext, Classical.choice, Quot.sound}` and unconditionally reject `sorryAx`, `Lean.ofReduceBool`, and `Lean.trustCompiler` under all profiles.
-- **Profile Separation (`standard_only` vs. `megatheorems`)**:
-  - Entries declared `axioms: standard_only` in `formalization.yaml` may depend **only** on `{propext, Classical.choice, Quot.sound}`.
-  - Entries declared `axioms: megatheorems` may depend on standard axioms plus active entries in `registry.yaml` whose `axiom_name` **and** defining module in the Lean `Environment` match `registry.yaml` exactly.
-- **Static Placement & Soundness Guards**: `scripts/check_repo.py` scans all project and vendored `.lean` files (ignoring comments and string literals) and rejects any `axiom` declaration outside `ChemPaperLib/Megatheorems/`, alongside forbidden constructs (`unsafe`, `implemented_by`, `native_decide`, `import all`, `@[csimp]`, `@[extern]`, plus `sorry` and `admit` in core, vendored, and `proved` sources).
-- **Automation-Attribute Firewall (Criterion 6 — Automated in CI)**: Enforced automatically in CI by `scripts/check_repo.py`, which scans `ChemPaperLib/Megatheorems/` and rejects global (non-`local`, non-`scoped`) automation attributes—`simp`, `grind` (`grind!`, `grind?`, `grind!?`), `aesop`, `instance`, and `default_instance`—applied to `axiom` declarations via either inline `@[...]` syntax or standalone `attribute [...]` commands targeting declared or registered axioms.
+- `registry.yaml` must declare `allowed_standard_axioms` as exactly the three standard axioms.
+- Any `axiom` declaration outside `ChemPaperLib/Megatheorems/` is rejected, alongside `unsafe`, `implemented_by`, `native_decide`, `import all`, `@[csimp]` and `@[extern]`. `sorry` and `admit` are rejected in core sources, vendored sources and every file backing a `proved` entry; the rule is applied per file, so a Lean file outside those sets is not covered by it.
+- Global automation attributes on axioms in the megatheorem namespace are rejected, whether applied inline with `@[...]` or through a standalone `attribute [...]` command. The scan resolves declaration names and kinds; it does not build an alias graph, so an alias pointing at an axiom is an audit gap to watch for in review.
 
----
+**Kernel level (`scripts/verify_axioms.sh`).**
 
-## Discharge Workflow
+- `standard_only` entries may depend only on `propext`, `Classical.choice` and `Quot.sound`.
+- `megatheorems` entries may additionally depend on active registry entries whose `axiom_name` **and** defining module both match the registry.
+- `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler` are rejected under every profile.
+- The profile is an allowed set, not an exact requirement: a `standard_only` theorem may use fewer than all three axioms.
+- In `--check-statement` mode, used for statement-only targets, only existence and defining-module ownership are checked; the theorem-kind and axiom queries above run in proof mode.
 
-Megatheorems are temporary dependencies meant to be retired as proofs are formalized in `ChemPaperLib` or upstreamed to Mathlib:
+Discharge status is respected: an axiom marked `discharged` no longer counts as permitted, so retiring the proof and updating the registry are two steps that must agree.
 
-1. **Prove or Upstream**: Replace the `axiom` with a zero-`sorry` `theorem` proved in `ChemPaperLib/` (or import the equivalent theorem after upgrading Mathlib).
-2. **Verify Axiom Reduction**: Run `bash scripts/build_all.sh` and `python3 -B scripts/check_repo.py` to confirm via Lean's kernel that the former axiom no longer appears in transitive axiom sets.
-3. **Update Registry & Metadata**:
-   - Mark `discharge_status: discharged` in `ChemPaperLib/Megatheorems/registry.yaml` (or retire the axiom entry once no declaration depends on it).
-   - Upgrade downstream entries in [`formalization.yaml`](../../formalization.yaml) and [`PROOFS.md`](../../PROOFS.md) from `megatheorems` to `standard_only` once all their megatheorem dependencies are discharged.
+## Discharge workflow
+
+Megatheorems are temporary dependencies, meant to be retired:
+
+1. **Prove or upstream.** Replace the `axiom` with a zero-`sorry` theorem in `ChemPaperLib/`, or import the equivalent after a Mathlib upgrade, then delete the axiom.
+2. **Verify the reduction.** Run `bash scripts/build_all.sh` and `python3 -B scripts/check_repo.py` and confirm in the Lean kernel that the former axiom no longer appears in the transitive axiom set.
+3. **Update the record.** Mark `discharge_status: discharged` in [`registry.yaml`](registry.yaml), or retire the entry entirely once nothing depends on it, and downgrade affected catalog entries in [`formalization.yaml`](../../formalization.yaml) from `megatheorems` to `standard_only` once no dependency remains.
+
+The audit verifies that an entry's dependencies stay inside its declared allowed set, not that the footprint is exactly that set. Widening a profile therefore does not fail the check, so a discharge is only complete once the registry entry and the affected catalog profiles are both updated.
+
+## Relationship to the rest of the repository
+
+- Layer boundaries and the catalog schema: [`docs/architecture.md`](../../docs/architecture.md)
+- What the kernel audit establishes: [`docs/verification.md`](../../docs/verification.md)
+- Integrity requirements for any contributor: [`AI-POLICY.md`](../../AI-POLICY.md)

@@ -65,3 +65,13 @@ import ChemPaperLib.EnvironmentalAndGeochemistry.IsotopeMixing
 import ChemPaperLib.Foundations.JensenConvexity
 import ChemPaperLib.Dynamics.LogisticGrowth
 import ChemPaperLib.PolymerAndSoftMatter.SedimentationEquilibrium
+import ChemPaperLib.Thermodynamics.LeverRule
+import ChemPaperLib.Kinetics.CollisionTheory
+import ChemPaperLib.Electrochemistry.TafelKinetics
+import ChemPaperLib.StatisticalMechanics.RigidRotor
+import ChemPaperLib.QuantumChemistry.DeterminantExpansion
+import ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation
+import ChemPaperLib.Biochemistry.TwoStateProteinFolding
+import ChemPaperLib.ChemicalEngineering.HagenPoiseuille
+import ChemPaperLib.Composition.StoichiometricMonoid
+import ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir

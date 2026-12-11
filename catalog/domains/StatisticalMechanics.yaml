@@ -84,20 +84,6 @@ entries:
       - "Thermodynamic intensive quantities computed in the two ensembles coincide in the thermodynamic limit."
     scope_notes: "Systems with short-range interactions and a stable thermodynamic limit; long-range interacting systems, small systems and phase coexistence are excluded from the equivalence statement."
 
-  - id: CAT-STAT-008
-    title: "Rigid rotor partition function, symmetry number and rotational heat capacity"
-    target_path: "ChemPaperLib/StatisticalMechanics/RigidRotor.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.Equipartition"
-    primary_reference: "McQuarrie, Statistical Mechanics (1976), Ch. 6"
-    key_theorems:
-      - "The high-temperature rotational partition function of a linear rotor equals temperature divided by the symmetry number times the rotational temperature."
-      - "The rotational contribution to the heat capacity of a linear molecule tends to R at high temperature and vanishes at low temperature."
-      - "The symmetry number divides the partition function and shifts the rotational entropy by k times its logarithm."
-    scope_notes: "Rigid linear rotor with a moment of inertia and distinguishable molecular frame; the high-temperature approximation is stated explicitly. Internal rotation and centrifugal distortion are excluded."
-
   - id: CAT-STAT-009
     title: "Debye model, phonon density of states and the low-temperature T-cubed law"
     target_path: "ChemPaperLib/StatisticalMechanics/DebyeModel.lean"
