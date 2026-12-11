@@ -2,19 +2,6 @@ domain: Structure
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-STR-001
-    title: "Burnside lemma and orbit counting for molecular substitution patterns"
-    target_path: "ChemPaperLib/Structure/BurnsideOrbits.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Harary, F. and Palmer, E.M., Graphical Enumeration (1973), Ch. 1."
-    key_theorems:
-      - "The number of orbits of a finite group acting on a finite set equals the average number of fixed points over the group elements"
-      - "The orbit-stabilizer relation gives the orbit size as the quotient of the group order by the stabilizer order"
-      - "Orbit counting under a product of permutation groups reduces to the product of the corresponding orbit counts when the actions are independent"
-    scope_notes: "Finite group actions on finite sets. Non-claims: no weighted enumeration with integer weights and no infinite group actions."
-
   - id: CAT-STR-002
     title: "Polya enumeration theorem and cycle index polynomials"
     target_path: "ChemPaperLib/Structure/PolyaEnumeration.lean"

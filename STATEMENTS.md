@@ -1,14 +1,20 @@
-# Formal Statements & Open Conjectures Index
+# Formal Statements and Conjectures Index
 
-This file tracks formal statement targets in `FormalChem` for papers (`Papers/`), open conjectures (`Conjectures/`), and self-contained verification interfaces (`ComparatorChallenges/`). It is synchronized automatically with [`formalization.yaml`](formalization.yaml) by `scripts/check_repo.py`.
+中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
 > **Current Totals:** 18 tracked entries (10 proved: 6 paper suites, 3 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
 
-Lifecycle statuses:
-- `planned` — scoped target not yet drafted in Lean 4.
-- `in_progress` — Lean 4 statement drafting and semantic review underway.
-- `statement_audited` — compiles in Lean 4 and has passed independent semantic review (see [`AI-POLICY.md`](AI-POLICY.md)).
-- `proved` — complete zero-`sorry` proof merged and kernel-verified (also listed in [`PROOFS.md`](PROOFS.md)).
+This index covers every `paper`, `conjecture` and `comparator` entry, plus every entry whose status is `statement_audited`: paper formalizations (`Papers/`), conjecture-track entries (`Conjectures/`) and self-contained comparator challenges (`ComparatorChallenges/`). It is a view of [`formalization.yaml`](formalization.yaml) and is checked against it by `scripts/check_repo.py`; the catalog, not this page, is authoritative.
+
+Statuses follow the lifecycle defined in [`docs/architecture.md`](docs/architecture.md):
+- `planned`: scoped target, not yet drafted in Lean 4.
+- `in_progress`: statement drafting or semantic review underway.
+- `statement_audited`: compiles and has passed independent semantic review (see [`AI-POLICY.md`](AI-POLICY.md)).
+- `proved`: zero-`sorry` proof, kernel-audited, and also listed in [`PROOFS.md`](PROOFS.md).
+
+A statement target may remain open. An open conjecture is never axiomatized; see [`Conjectures/README.md`](Conjectures/README.md).
+
+Each row's status records the state of its formalization. A `comparator` or `paper` row is **foundation**: the result is known, and what the repository holds is the statement or its proof. A `conjecture` row identifies a conjecture-track target. Its status then records what the repository holds for that target: a `proved` row means a verified proof or disproof of the registered statement, not that the question is still open. The registry does not record whether a target was open when it was first registered. The `kind` field in [`formalization.yaml`](formalization.yaml) decides which, and no row may claim a known theorem as a conjecture. The table below carries exactly the entries this index covers. The checker verifies the expected IDs, domains, paths and statuses, and requires nonempty target text; it does not compare the wording of that text.
 
 | ID | Domain | Statement / Target | Status | Path |
 |---|---|---|---|---|

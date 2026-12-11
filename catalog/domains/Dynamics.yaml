@@ -29,19 +29,6 @@ entries:
       - "Nonlinear Bihari-LaSalle integral inequalities yield explicit finite-time upper bounds for superlinear polynomial chemical rate laws"
     scope_notes: "Continuous real-valued functions on a compact time interval; builds on Mathlib.Analysis.ODE.Gronwall (which already proves exponential separation for Lipschitz ODE solutions). Non-claims: no discrete stochastic analogues and no global blow-up classification beyond the stated comparison bound."
 
-  - id: CAT-DYN-003
-    title: "Logistic growth: exact solution, equilibria and stability"
-    target_path: "ChemPaperLib/Dynamics/LogisticGrowth.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Strogatz, S.H., Nonlinear Dynamics and Chaos (2nd ed., 2015), Ch. 2."
-    key_theorems:
-      - "The logistic initial value problem with positive rate and positive carrying capacity has the closed-form logistic solution for all nonnegative times"
-      - "The carrying-capacity equilibrium is attracting and the zero equilibrium is repelling on the positive half-line"
-      - "Every solution with positive initial data is monotone increasing and converges to the carrying capacity"
-    scope_notes: "Scalar autonomous logistic equation with constant positive parameters. Non-claims: no delay or stochastic variants and no spatial diffusion."
-
   - id: CAT-DYN-004
     title: "Classification of equilibria in scalar autonomous flows"
     target_path: "ChemPaperLib/Dynamics/ScalarFlows.lean"

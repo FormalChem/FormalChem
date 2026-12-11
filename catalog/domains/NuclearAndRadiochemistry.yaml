@@ -184,19 +184,6 @@ entries:
       - "The activity at the end of irradiation followed by a decay delay is the saturation activity attenuated by the decay factor of the induced nuclide"
     scope_notes: "Thin target with constant flux, negligible burnup of the target and a single activation product; does not model self-shielding or competing reactions."
 
-  - id: CAT-NUC-015
-    title: "Radiocarbon dating: inversion and uncertainty"
-    target_path: "ChemPaperLib/NuclearAndRadiochemistry/RadiocarbonDating.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Faure and Mensing, Isotopes: Principles and Applications (3rd ed., 2005), Ch. 5"
-    key_theorems:
-      - "The radiocarbon age is the mean life times the logarithm of the ratio of the initial to the measured specific activity"
-      - "The calibration from radiocarbon years to calendar years is a piecewise monotone map, so dating is invertible only on monotone segments of the calibration curve"
-      - "The age uncertainty is the specific-activity uncertainty divided by the decay constant times the activity, so constant relative activity uncertainty gives constant absolute age uncertainty"
-    scope_notes: "Closed-system single-reservoir model with a constant initial activity and exponential decay; reservoir variation, contamination and calibration-plateau ambiguity are excluded."
-
   - id: CAT-NUC-016
     title: "Isochron dating and age extraction from isotope ratios"
     target_path: "ChemPaperLib/NuclearAndRadiochemistry/IsochronDating.lean"

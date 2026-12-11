@@ -112,19 +112,6 @@ entries:
       - "In the rigid-rotor harmonic-oscillator approximation the molecular partition function is a product of translational, rotational, vibrational and electronic factors, so thermochemical corrections are additive"
     scope_notes: "Harmonic approximation at a minimum of the potential-energy surface with the ideal-gas rigid-rotor model; excludes anharmonicity, hindered rotors and low-frequency torsional modes."
 
-  - id: CAT-COMPCHEM-009
-    title: "Conformational ensembles and Boltzmann averaging"
-    target_path: "ChemPaperLib/ComputationalChemistry/ConformationalAveraging.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Leach, Molecular Modelling: Principles and Applications (2nd ed., 2001), Ch. 4"
-    key_theorems:
-      - "The Boltzmann average of an observable over a conformer ensemble weights each conformer by its exponential energy factor normalised by the ensemble partition function"
-      - "The ensemble free energy is minus the thermal energy times the logarithm of the sum of exponential factors and lies below the energy of the lowest conformer"
-      - "The weights decay exponentially in the energy gap, so conformers above a few thermal energy units contribute negligibly to the average"
-    scope_notes: "Rigid conformers with fixed geometries and energies from a single force field or electronic-structure level; conformational entropy within a basin is not captured."
-
   - id: CAT-COMPCHEM-010
     title: "Metropolis Monte Carlo sampling and detailed balance"
     target_path: "ChemPaperLib/ComputationalChemistry/MetropolisMonteCarlo.lean"

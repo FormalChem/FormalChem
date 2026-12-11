@@ -93,19 +93,6 @@ entries:
       - "Hydride-ion affinity decreases monotonically along the primary to tertiary series in the additive isodesmic scheme"
     scope_notes: "Thermochemical ordering in the gas phase or in non-nucleophilic media; does not extend to carbocations whose stability is dominated by heteroatom donation or by strain relief."
 
-  - id: CAT-ORG-008
-    title: "Hammett substituent constants and the linear free-energy relation"
-    target_path: "ChemPaperLib/OrganicAndInorganic/HammettEquation.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Hammett, Physical Organic Chemistry (2nd ed., 1970), Ch. 11"
-    key_theorems:
-      - "The Hammett relation log10(k/k0) = rho*sigma is linear in the substituent constant sigma for a fixed reaction series, with slope rho equal to the sensitivity of that series"
-      - "The constant sigma_X is defined by sigma_X = log10(K_X/K_H) for the ionisation of substituted benzoic acids in water at 25 degrees Celsius"
-      - "The relation is equivalent to a linear free-energy relation Delta-G-double-dagger = Delta-G0-double-dagger + rho_prime*sigma with rho_prime = 2.303*R*T*rho"
-    scope_notes: "Empirical correlation within one reaction series and solvent; meta/para additivity holds only to first order, and sigma constants do not capture through-space or steric effects."
-
   - id: CAT-ORG-009
     title: "Grunwald-Winstein solvolysis correlation and solvent ionising power"
     target_path: "ChemPaperLib/OrganicAndInorganic/GrunwaldWinsteinSolventScale.lean"

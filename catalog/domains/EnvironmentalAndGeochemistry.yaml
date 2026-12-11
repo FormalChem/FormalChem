@@ -27,19 +27,6 @@ entries:
       - "For one-dimensional flow through a column of length L the discharge is q = K (h_1 - h_2)/L, linear in the head difference."
       - "The seepage velocity of a conservative tracer is q/theta, where theta is the porosity, so it exceeds the specific discharge by the inverse porosity."
     scope_notes: "Saturated, isothermal, laminar flow in a homogeneous isotropic porous medium with constant fluid density and viscosity. Excludes turbulent flow, unsaturated media, and reactive transport; K is a lumped medium property."
-  - id: CAT-ENV-003
-    title: "Two-endmember isotope mass balance"
-    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/IsotopeMixing.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.Stoichiometry"
-    primary_reference: "Hoefs, J., Stable Isotope Geochemistry, 7th ed. (2015), Springer, Ch. 1."
-    key_theorems:
-      - "The delta notation delta = (R/R_std - 1) times 1000 is an affine transformation of the isotope ratio, so ratio mixing is not linear in delta but delta mixing is linear to first order in small enrichments."
-      - "For conservative mixing of two endmembers with fractions f and 1 - f, the mixture composition satisfies exactly the linear relation delta_mix = f delta_A + (1 - f) delta_B in the exact ratio convention."
-      - "Any mixture of two endmembers lies on the straight line joining them in a plot of one isotope ratio against another, and the mixture fraction is the segment ratio."
-    scope_notes: "Conservative mixing with no isotope fractionation and complete homogenization. Excludes kinetic and equilibrium fractionation, evaporation, and three-endmember mixing; the linear line statement is exact in ratio space."
   - id: CAT-ENV-004
     title: "Steady geothermal heat conduction"
     target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/GeothermalConduction.lean"

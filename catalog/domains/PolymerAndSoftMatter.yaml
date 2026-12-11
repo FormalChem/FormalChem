@@ -27,19 +27,6 @@ entries:
       - "For an ideal Gaussian chain R_g^2 = N b^2/6, so R_g^2 is one sixth of the mean square end-to-end distance."
       - "The radius of gyration is strictly increasing in chain length and scales with the square root of N for an ideal chain."
     scope_notes: "Ideal chain without excluded volume, in the large-N Gaussian regime. Excludes polydispersity and branching; for polydisperse samples the z-average definition must be used and is not covered here."
-  - id: CAT-POLY-004
-    title: "Sedimentation equilibrium of colloidal suspensions"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/SedimentationEquilibrium.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.StokesEinstein"
-    primary_reference: "Russel, W. B., Saville, D. A. and Schowalter, W. R., Colloidal Dispersions (1989), Cambridge University Press, Ch. 3."
-    key_theorems:
-      - "At sedimentation-diffusion equilibrium the number density profile is exponential with scale height H = k_B T/(Delta m g), where Delta m is the buoyant mass."
-      - "The profile minimizes the free energy of the suspension at fixed particle number, and the equilibrium constant between heights follows the Boltzmann factor."
-      - "The scale height is strictly decreasing in buoyant mass and strictly increasing in temperature, and the profile reduces to uniform density when the particles are neutrally buoyant."
-    scope_notes: "Dilute suspension of non-interacting particles in a uniform gravitational field at constant temperature. Excludes particle-particle interactions, polydispersity and convective instability; the exponential profile is the barometric law for colloids."
   - id: CAT-POLY-005
     title: "Persistence length of a worm-like chain"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/PersistenceLength.lean"
