@@ -1,0 +1,132 @@
+\begin{tikzpicture}[
+  >=Stealth,
+  vtx/.style={circle, draw=fhnavy, fill=white, line width=0.9pt,
+              minimum size=6.2mm, inner sep=0pt, font=\scriptsize\bfseries, text=fhnavy},
+  supervtx/.style={circle, draw=fhteal!85!black, fill=fhteal!15, line width=1pt,
+                   minimum size=7.2mm, inner sep=0pt, font=\scriptsize\bfseries, text=fhteal!85!black},
+  arc/.style={->, line width=0.95pt, color=fhnavy, shorten >=1.5pt, shorten <=1.5pt},
+  symarc/.style={->, line width=1.3pt, color=fhcrimson, shorten >=1.5pt, shorten <=1.5pt},
+  patharc/.style={->, line width=1.35pt, color=fhteal!85!black, shorten >=1.5pt, shorten <=1.5pt},
+  ctxarc/.style={->, line width=0.8pt, color=fhslate!75, densely dashed, shorten >=1.5pt, shorten <=1.5pt},
+  panel/.style={rounded corners=4pt, draw=fhslate!45, fill=fhnavy!2, line width=0.65pt},
+  tag/.style={font=\scriptsize, align=center}
+]
+
+% ================= PANEL (a): Symmetric-Pair Contraction =================
+\draw[panel] (-0.3, -2.75) rectangle (15.7, 2.0);
+\node[font=\small\bfseries, text=fhnavy, anchor=west] at (0.0, 1.65)
+  {(a) Case 1: Symmetric-Pair Split ($S \neq \emptyset$,\; $q_{ab}, q_{ba} > 0$,\; $k := \min(q_{ab}, q_{ba}) > 0$)};
+
+% Original H with symmetric pair a <-> b
+\node[vtx] (a1) at (1.15, 0.25) {$a$};
+\node[vtx] (b1) at (2.95, 0.25) {$b$};
+\node[vtx, minimum size=5.2mm, font=\tiny\bfseries] (x1) at (0.5,  1.05) {$x$};
+\node[vtx, minimum size=5.2mm, font=\tiny\bfseries] (y1) at (3.6,  1.05) {$y$};
+\node[vtx, minimum size=5.2mm, font=\tiny\bfseries] (z1) at (2.05, -0.82) {$z$};
+
+\draw[symarc, bend left=20]  (a1) to node[above, font=\scriptsize\bfseries, text=fhcrimson] {$q_{ab}$} (b1);
+\draw[symarc, bend left=20]  (b1) to node[below, font=\scriptsize\bfseries, text=fhcrimson] {$q_{ba}$} (a1);
+\draw[ctxarc] (x1) -- (a1);
+\draw[ctxarc] (b1) -- (y1);
+\draw[ctxarc] (a1) -- (z1);
+\draw[ctxarc] (z1) -- (b1);
+\node[tag, text=fhslate, text width=4.1cm] at (2.05, -1.9)
+  {\textbf{Balanced flux} $q$ on $H$\\[-1pt]
+   $N$ vertices, $m_+$ positive arcs};
+
+% Splitting arrow (=)
+\node[font=\large\bfseries, text=fhnavy] at (4.7, 0.25) {$=$};
+
+% Term 1: Residual q_0 (inner induction on positiveArcCount)
+\node[vtx] (a2) at (6.5, 0.25) {$a$};
+\node[vtx] (b2) at (8.3, 0.25) {$b$};
+\node[vtx, minimum size=5.2mm, font=\tiny\bfseries] (x2) at (5.85, 1.05) {$x$};
+\node[vtx, minimum size=5.2mm, font=\tiny\bfseries] (y2) at (8.95, 1.05) {$y$};
+\node[vtx, minimum size=5.2mm, font=\tiny\bfseries] (z2) at (7.4, -0.82) {$z$};
+
+\draw[arc, bend left=16] (a2) to node[above, font=\scriptsize, text=fhnavy] {$q_{ab}-k$} (b2);
+\draw[->, dotted, line width=0.8pt, color=fhslate!55, bend left=16] (b2) to node[below, font=\tiny, text=fhslate] {$0$} (a2);
+\draw[ctxarc] (x2) -- (a2);
+\draw[ctxarc] (b2) -- (y2);
+\draw[ctxarc] (a2) -- (z2);
+\draw[ctxarc] (z2) -- (b2);
+\node[tag, text=fhnavy, text width=4.3cm] at (7.4, -1.9)
+  {\textbf{Residual flux} $q_0 = q - k\,\mathbf{1}_{a\leftrightarrow b}$\\[-1pt]
+   fewer positive arcs ($m'_+ < m_+$): inner IH};
+
+% Plus sign
+\node[font=\large\bfseries, text=fhnavy] at (10.1, 0.25) {$+$};
+\node[font=\small\bfseries, text=fhteal!85!black] at (10.8, 0.25) {$k \cdot$};
+
+% Term 2: Contracted multigraph H / {a,b} (outer induction on N-1)
+\node[supervtx] (ab3) at (13.15, 0.25) {$\overline{ab}$};
+\node[vtx, minimum size=5.2mm, font=\tiny\bfseries] (x3) at (11.95, 1.05) {$x$};
+\node[vtx, minimum size=5.2mm, font=\tiny\bfseries] (y3) at (14.35, 1.05) {$y$};
+\node[vtx, minimum size=5.2mm, font=\tiny\bfseries] (z3) at (13.15, -0.82) {$z$};
+
+\draw[ctxarc] (x3) -- (ab3);
+\draw[ctxarc] (ab3) -- (y3);
+\draw[ctxarc, bend right=16] (ab3) to (z3);
+\draw[ctxarc, bend right=16] (z3) to (ab3);
+\node[tag, text=fhteal!85!black, text width=4.3cm] at (13.15, -1.9)
+  {\textbf{Contraction slice} $H / \{a, b\}$\\[-1pt]
+   $N-1$ vertices, $K_4$-minor-free: outer IH + lift};
+
+% ================= PANEL (b): Antiparallel-Free Degree-2 Suppression =================
+\draw[panel] (-0.3, -8.8) rectangle (15.7, -3.1);
+\node[font=\small\bfseries, text=fhnavy, anchor=west] at (0.0, -3.45)
+  {(b) Case 2: Antiparallel-Free Dirac Degree-$2$ Suppression ($S = \emptyset$,\; $q_{uv} = q_{vw} > 0$)};
+
+% Original path u -> v -> w
+\node[vtx] (u0) at (0.75, -5.25) {$u$};
+\node[vtx, draw=fhcrimson, fill=fhcrimson!10, text=fhcrimson] (v0) at (2.2, -5.25) {$v$};
+\node[vtx] (w0) at (3.65, -5.25) {$w$};
+\node[vtx, minimum size=5mm, font=\tiny\bfseries] (p0) at (0.75, -4.35) {$x$};
+\node[vtx, minimum size=5mm, font=\tiny\bfseries] (q0) at (0.75, -6.15) {$y$};
+
+\draw[patharc] (u0) -- node[above, font=\scriptsize\bfseries, text=fhteal!85!black] {$q_{uv}$} (v0);
+\draw[patharc] (v0) -- node[above, font=\scriptsize\bfseries, text=fhteal!85!black] {$q_{vw}$} (w0);
+\draw[ctxarc] (p0) -- (u0);
+\draw[ctxarc] (u0) -- (q0);
+
+\node[tag, text=fhslate, text width=4.1cm] at (2.2, -7.45)
+  {Dirac ($\deg_H(v) \le 2$) $+$ flow balance\\[-1pt]
+   $\implies$ unique $u \to v \to w$,\; $q_{uv}=q_{vw}$};
+
+% Arrow to contracted graph
+\draw[->, line width=1.15pt, color=fhteal!85!black] (4.35, -5.25) -- node[above=2pt, font=\scriptsize\bfseries, text=fhteal!85!black] {suppress $v$} (5.75, -5.25);
+
+% Contracted graph H' on N-1 vertices
+\node[supervtx] (ub) at (6.75, -5.25) {$\bar u$};
+\node[vtx] (w1) at (8.4, -5.25) {$w$};
+\node[vtx, minimum size=5mm, font=\tiny\bfseries] (p1) at (6.75, -4.35) {$x$};
+\node[vtx, minimum size=5mm, font=\tiny\bfseries] (q1) at (6.75, -6.15) {$y$};
+
+\draw[patharc] (ub) -- node[above, font=\scriptsize\bfseries, text=fhteal!85!black] {$q_{vw}$} (w1);
+\draw[ctxarc] (p1) -- (ub);
+\draw[ctxarc] (ub) -- (q1);
+
+\node[tag, text=fhteal!85!black, text width=3.95cm] at (7.45, -7.45)
+  {$H' = H/\{u,v\}$ ($N-1$ vertices)\\[-1pt]
+   $K_4$-minor-free, channel $(\bar u \to w)$};
+
+% Two Root-Bijection Mini-Boxes cleanly below title (anchor=north!)
+\node[rectangle, rounded corners=3pt, draw=fhnavy!55, fill=white,
+      line width=0.65pt, inner sep=4.5pt, text width=5.45cm, font=\scriptsize,
+      align=left, anchor=north]
+      at (12.6, -3.9) {
+  \textbf{Root Bijection 1 ($r \neq v$):}\\[1.5pt]
+  In every $T \in \mathcal{T}_r(H)$, vertex $v$ \emph{must} use its unique out-arc $v \to w$. Contracting $u \to v$ yields $\tilde T \in \mathcal{T}_{\pi(r)}(H')$ with uniform weight factor:\\[1pt]
+  \centering $\omega_q(T) = q_{vw}\cdot \omega_{q'}(\tilde T)$.
+};
+
+\node[rectangle, rounded corners=3pt, draw=fhcrimson!65, fill=white,
+      line width=0.65pt, inner sep=4.5pt, text width=5.45cm, font=\scriptsize,
+      align=left, anchor=north]
+      at (12.6, -6.1) {
+  \textbf{Root Bijection 2 ($r = v$):}\\[1.5pt]
+  Every $T \in \mathcal{T}_v(H)$ enters root $v$ exclusively via $u \to v$. Deleting $v$ and $u \to v$ maps $T \leftrightarrow \tilde T \in \mathcal{T}_{\bar u}(H')$ with the \emph{exact same} factor:\\[1pt]
+  \centering $\omega_q(T) = q_{uv}\cdot \omega_{q'}(\tilde T) = q_{vw}\cdot \omega_{q'}(\tilde T)$.
+};
+
+\end{tikzpicture}
