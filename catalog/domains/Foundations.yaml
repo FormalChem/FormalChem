@@ -2,19 +2,6 @@ domain: Foundations
 layer: 1
 layer_name: "Mathematical & Systems Foundations"
 entries:
-  - id: CAT-FOUND-001
-    title: "Dimensional analysis and the Buckingham pi theorem"
-    target_path: "ChemPaperLib/Foundations/DimensionalAnalysis.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Buckingham, E., On Physically Similar Systems: Illustrations of the Use of Dimensional Equations, Physical Review 4 (1914), 345-376."
-    key_theorems:
-      - "A dimensionally homogeneous physical relation among n quantities with k independent base dimensions admits a reparametrization by exactly n - k independent dimensionless groups"
-      - "The exponent matrix of a maximal set of dimensionless groups has rank n - k and its rational kernel is saturated"
-      - "A rate law is invariant under simultaneous rescaling of all units with rational exponents if and only if its exponent vector lies in the row space of the dimension matrix"
-    scope_notes: "Finite lists of quantities with rational exponent dimension vectors over a fixed finite set of base dimensions. Non-claims: no treatment of logarithmic or trigonometric functions of dimensioned arguments, no continuum or relativistic dimensional anomalies."
-
   - id: CAT-FOUND-002
     title: "Motzkin transposition theorem and strict polyhedral alternatives"
     target_path: "ChemPaperLib/Foundations/MotzkinTransposition.lean"
@@ -29,19 +16,6 @@ entries:
       - "Strict separation of a point from a closed convex cone is equivalent to solvability of the corresponding strict transposed system"
     scope_notes: "Finite-dimensional real linear systems. Non-claims: no integer or mixed-integer solvability, no numerical conditioning statements, no claim about infinite-dimensional separation."
 
-  - id: CAT-FOUND-003
-    title: "Perron-Frobenius theorem for nonnegative matrices"
-    target_path: "ChemPaperLib/Foundations/PerronFrobenius.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Berman, A. and Plemmons, R.J., Nonnegative Matrices in the Mathematical Sciences (1994), Ch. 2."
-    key_theorems:
-      - "Every nonnegative square matrix has a nonnegative eigenvalue equal to its spectral radius with a nonnegative eigenvector"
-      - "If the matrix is irreducible then the peripheral eigenvalue is simple and its eigenvector is strictly positive"
-      - "If the matrix is primitive then all other eigenvalues have strictly smaller modulus and powers converge to a rank-one limit after normalization"
-    scope_notes: "Finite real nonnegative matrices. Non-claims: no infinite-dimensional Krein-Rutman theory, no claims on sign-indefinite or complex matrices."
-
   - id: CAT-FOUND-004
     title: "Collatz-Wielandt formula and spectral radius bounds"
     target_path: "ChemPaperLib/Foundations/CollatzWielandt.lean"
@@ -55,84 +29,6 @@ entries:
       - "For an irreducible nonnegative matrix the eigenvalue equation with a positive eigenvector yields equality in the Collatz-Wielandt bound"
       - "Every positive eigenvector of a nonnegative matrix is associated with the spectral radius"
     scope_notes: "Finite nonnegative matrices with positive test vectors. Non-claims: no sharpness of bounds for general real matrices, no perturbation analysis."
-
-  - id: CAT-FOUND-005
-    title: "Birkhoff-von Neumann theorem on doubly stochastic matrices"
-    target_path: "ChemPaperLib/Foundations/BirkhoffVonNeumann.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Birkhoff, G., Tres observaciones sobre el algebra lineal, Revista Universidad Nacional de Tucuman, Serie A 5 (1946), 147-151."
-    key_theorems:
-      - "Every doubly stochastic matrix is a convex combination of permutation matrices"
-      - "The permutation matrices are exactly the extreme points of the doubly stochastic polytope"
-      - "A linear functional attains its maximum over the doubly stochastic polytope at a permutation matrix"
-    scope_notes: "Finite square real matrices with nonnegative entries and unit row and column sums. Non-claims: no infinite-dimensional rearrangement results, no optimal transport duality beyond the finite case."
-
-  - id: CAT-FOUND-006
-    title: "Gershgorin circle theorem and eigenvalue localization"
-    target_path: "ChemPaperLib/Foundations/Gershgorin.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Horn, R.A. and Johnson, C.R., Matrix Analysis (2nd ed., 2013), Ch. 6."
-    key_theorems:
-      - "Every eigenvalue of a square complex matrix lies in the union of its Gershgorin discs centered at the diagonal entries with radii equal to the off-diagonal absolute row sums"
-      - "If k discs form a connected component disjoint from the remaining discs then that component contains exactly k eigenvalues counted with multiplicity"
-      - "A strictly diagonally dominant matrix is nonsingular"
-    scope_notes: "Finite complex matrices. Non-claims: no sharpness guarantee for localization and no statements about generalized eigenvalue problems."
-
-  - id: CAT-FOUND-007
-    title: "Courant-Fischer min-max principle and eigenvalue interlacing"
-    target_path: "ChemPaperLib/Foundations/CourantFischer.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Horn, R.A. and Johnson, C.R., Matrix Analysis (2nd ed., 2013), Ch. 4."
-    key_theorems:
-      - "Each eigenvalue of a Hermitian matrix equals the minimum over subspaces of maximal Rayleigh quotient, and dually the maximum over subspaces of minimal Rayleigh quotient"
-      - "Eigenvalues of a Hermitian matrix and of a principal submatrix interlace in the Loewner order"
-      - "The Rayleigh quotient is stationary exactly at eigenvectors and its stationary values are eigenvalues"
-    scope_notes: "Finite Hermitian matrices over the real or complex field. Non-claims: no results for nonnormal matrices and no numerical convergence guarantees for iterative eigensolvers."
-
-  - id: CAT-FOUND-008
-    title: "Sylvester law of inertia and quadratic form classification"
-    target_path: "ChemPaperLib/Foundations/SylvesterInertia.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Horn, R.A. and Johnson, C.R., Matrix Analysis (2nd ed., 2013), Ch. 4."
-    key_theorems:
-      - "Congruent real symmetric matrices have the same numbers of positive, negative and zero eigenvalues"
-      - "Every real symmetric matrix is congruent to a diagonal matrix with entries in {1, -1, 0} whose counts are invariants"
-      - "A quadratic form is positive definite if and only if all leading principal minors are positive"
-    scope_notes: "Finite real symmetric matrices and congruence by invertible real transformations. Non-claims: no indefinite inertia computation algorithms and no complex Hermitian inertia beyond signature counting."
-
-  - id: CAT-FOUND-009
-    title: "Schur complement criterion for block positive semidefiniteness"
-    target_path: "ChemPaperLib/Foundations/SchurComplement.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Zhang, F., The Schur Complement and Its Applications (2005), Ch. 1."
-    key_theorems:
-      - "For an invertible leading block, a block matrix is positive semidefinite if and only if the block and its Schur complement are positive semidefinite"
-      - "The determinant factorization of a block matrix in terms of its leading block and Schur complement holds whenever the leading block is invertible"
-      - "The Schur complement provides a finitely checkable criterion for a bordered Hessian to be negative definite on a constraint subspace"
-    scope_notes: "Finite block matrices with an invertible leading block. Non-claims: no semidefinite-programming duality and no treatment of singular leading blocks beyond limiting statements."
-
-  - id: CAT-FOUND-011
-    title: "Karamata majorization inequality and Schur convexity"
-    target_path: "ChemPaperLib/Foundations/Majorization.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Marshall, A.W., Olkin, I. and Arnold, B.C., Inequalities: Theory of Majorization and Its Applications (2nd ed., 2011), Ch. 3."
-    key_theorems:
-      - "Majorization is equivalent to obtainability by a finite sequence of Robin Hood transfers between components"
-      - "If a vector majorizes another then every convex symmetric function evaluated at the first is at least the value at the second"
-      - "The vector of equal components is majorized by every vector with the same sum"
-    scope_notes: "Finite real vectors of fixed length with equal sums. Non-claims: no weak majorization on infinite sequences and no integral versions."
 
   - id: CAT-FOUND-012
     title: "Weyl inequalities for Hermitian eigenvalue perturbation"
@@ -162,33 +58,6 @@ entries:
       - "The eigenvalue map is Lipschitz continuous with respect to the Frobenius norm"
     scope_notes: "Finite Hermitian matrices. Non-claims: no optimal constants for unitarily invariant norms other than Frobenius and spectral norms discussed explicitly, no normal-matrix generalization."
 
-  - id: CAT-FOUND-014
-    title: "Karush-Kuhn-Tucker conditions and Lagrangian duality"
-    target_path: "ChemPaperLib/Foundations/KKTDuality.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.JensenConvexity"
-    primary_reference: "Boyd, S. and Vandenberghe, L., Convex Optimization (2004), Ch. 5."
-    key_theorems:
-      - "For a convex program with differentiable objective and affine constraints, the KKT conditions are necessary and sufficient for global optimality"
-      - "Weak duality holds for every feasible primal-dual pair; strong duality holds under a Slater constraint qualification"
-      - "Complementary slackness pairs the active constraints of a primal optimum with the support of a dual optimum"
-    scope_notes: "Finite-dimensional convex programs with affine equality and inequality constraints. Non-claims: no nonconvex global optimality theory, no constraint qualification taxonomy beyond Slater."
-
-  - id: CAT-FOUND-015
-    title: "Matrix-tree theorem and spanning-tree enumeration"
-    target_path: "ChemPaperLib/Foundations/MatrixTree.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Biggs, N., Algebraic Graph Theory (2nd ed., 1993), Ch. 6."
-    key_theorems:
-      - "Each cofactor of the Laplacian of a finite graph equals the number of spanning trees"
-      - "The number of spanning trees of a connected graph equals the product of its nonzero Laplacian eigenvalues divided by the number of vertices"
-      - "The Laplacian kernels on each connected component are one-dimensional and spanned by the component indicator vectors"
-    scope_notes: "Finite undirected multigraphs with an explicitly stated edge multiplicity convention. Non-claims: no directed version and no weighted enumeration beyond integer weights."
-
   - id: CAT-FOUND-016
     title: "Algebraic connectivity and Fiedler inequality"
     target_path: "ChemPaperLib/Foundations/AlgebraicConnectivity.lean"
@@ -202,59 +71,6 @@ entries:
       - "The second Laplacian eigenvalue is monotone under edge addition and equals the minimum over balanced bipartitions of the normalized cut ratio"
       - "The bipartition realizing the minimum quotient has a Fiedler eigenvector strictly positive on one side and negative on the other"
     scope_notes: "Finite connected undirected graphs. Non-claims: no spectral clustering guarantees, no bounds on isoperimetric constants beyond the stated quotient identity."
-
-  - id: CAT-FOUND-017
-    title: "Finite-height lattice fixed-point iteration and chemical closure operators"
-    target_path: "ChemPaperLib/Foundations/LatticeClosureIteration.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Tarski, A., A lattice-theoretical fixpoint theorem and its applications, Pacific Journal of Mathematics 5 (1955), 285-309."
-    key_theorems:
-      - "Building on Mathlib.Order.FixedPoints, iteration from the bottom element of a complete lattice of finite height h for any monotone self-map reaches its least fixed point in at most h steps"
-      - "Because the union of reaction-network siphons is again a siphon, every species subset W contains a unique maximal siphon, obtained as the greatest fixed point of the monotone siphon-contraction operator on subsets of W"
-      - "Every antitone Galois connection between species and reaction subsets induces a dual isomorphism between closed species sets and closed reaction sets"
-    scope_notes: "Finite-height lattices and finite power-set closure operators; builds directly on Mathlib.Order.FixedPoints (which already formalizes the Knaster-Tarski least/greatest fixed point and complete-lattice structure). Non-claims: no transfinite iteration schemes for infinite-height lattices."
-
-  - id: CAT-FOUND-018
-    title: "Cauchy-Binet formula and Gram determinant volumes"
-    target_path: "ChemPaperLib/Foundations/CauchyBinet.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Horn, R.A. and Johnson, C.R., Matrix Analysis (2nd ed., 2013), Ch. 0."
-    key_theorems:
-      - "The determinant of the product of a rectangular matrix and its transpose equals the sum of squared maximal minors"
-      - "The squared volume of a parallelepiped spanned by vectors in a nonorthogonal basis is the Gram determinant of their coordinate matrix"
-      - "A set of vectors is linearly independent if and only if its Gram determinant is positive"
-    scope_notes: "Finite real matrices and finite vector lists. Non-claims: no integration theory of Jacobians and no infinite-dimensional Fredholm determinants."
-
-  - id: CAT-FOUND-019
-    title: "Sherman-Morrison-Woodbury rank-one update identities"
-    target_path: "ChemPaperLib/Foundations/MatrixInversionUpdate.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Horn, R.A. and Johnson, C.R., Matrix Analysis (2nd ed., 2013), Ch. 0."
-    key_theorems:
-      - "The inverse of a rank-one update of an invertible matrix is again a rank-one update whenever the scalar denominator is nonzero"
-      - "The determinant of a rank-one update equals the base determinant times the scalar denominator"
-      - "The block Woodbury identity relates the inverse of a partitioned matrix to the inverses of its blocks and Schur complements"
-    scope_notes: "Finite invertible real or complex matrices with explicitly required nonzero denominators. Non-claims: no numerical stability analysis and no treatment of singular base matrices."
-
-  - id: CAT-FOUND-020
-    title: "Separating hyperplane theorem and Gibbs tangent construction"
-    target_path: "ChemPaperLib/Foundations/SeparationAndTangent.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.JensenConvexity"
-    primary_reference: "Rockafellar, R.T., Convex Analysis (1970), Ch. 2."
-    key_theorems:
-      - "A point outside a closed convex set is strictly separated from it by a continuous linear functional"
-      - "At every boundary point of a convex set in finite dimensions a supporting hyperplane exists"
-      - "A tangent line to the graph of a convex function lies below the graph and touches it at the point of tangency"
-    scope_notes: "Finite-dimensional real vector spaces with the Euclidean topology. Non-claims: no Hahn-Banach theory in infinite dimensions and no differentiability requirement beyond the supporting-hyperplane statement."
 
   - id: CAT-FOUND-021
     title: "Logarithmic norm bounds for linear evolution"

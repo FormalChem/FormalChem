@@ -3784,3 +3784,2941 @@ entries:
           - FancherHorowitz.noK4Minor_of_contract
           - FancherHorowitz.noK4Minor_of_subgraph
           - FancherHorowitz.sharp_minor_threshold_AB
+
+  - id: M4-W5-FickDiffusion
+    title: "Fick's law and steady one-dimensional diffusion"
+    domain: ChemicalEngineering
+    kind: core_library
+    path: ChemPaperLib/ChemicalEngineering/FickDiffusion.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ChemicalEngineering.FickDiffusion
+        declarations:
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.steadyFlux_constant
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.steadyFlux_eq
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.concentration_eq_affine
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.affineSolution
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_scale_diffusivity
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_scale_drop
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_strictAntiOn_thickness
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_strictMono_diffusivity
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_strictMono_drop
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.filmLaw_of_slab
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.series_drop
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.series_flux_eq
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.series_reciprocal
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.series_coefficient_le_film
+          - ChemPaperLib.ChemicalEngineering.FickDiffusion.slowerFilm_larger_drop
+
+  - id: M4-W5-HenryLaw
+    title: "Henry's law and phase distribution coefficients"
+    domain: ChemicalEngineering
+    kind: core_library
+    path: ChemPaperLib/ChemicalEngineering/HenryLaw.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ChemicalEngineering.HenryLaw
+        declarations:
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.stationary_iff_equal_potentials
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.henryConstant_pos
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.equilibrium_log_activity_gap
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.henry_ratio_independent
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure_increasing
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.infinite_dilution_limit
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_hasDerivAt
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_solution_enthalpy
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_henry_ratio
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_independent
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_exp_transfer
+          - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_heat_released
+
+  - id: M4-W5-ReactionEnthalpy
+    title: "Kirchhoff law and Hess law for reaction enthalpies"
+    domain: ChemicalEngineering
+    kind: core_library
+    path: ChemPaperLib/ChemicalEngineering/ReactionEnthalpy.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ChemicalEngineering.ReactionEnthalpy
+        declarations:
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.molarEnthalpy_hasDerivAt
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_eq_reference_add_integral
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_hasDerivAt
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.deriv_reactionEnthalpy
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_sub_eq_integral
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_const_deltaCp_affine
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_strictMono
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_strictAnti
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.hess_add
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.hess_smul
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.hess_sum
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.hess_cycle_zero
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_neg
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.exothermic_magnitude_strictAnti
+          - ChemPaperLib.ChemicalEngineering.ReactionEnthalpy.heatPerConversion_strictAnti
+
+  - id: M4-W5-PetriNet
+    title: "Petri net semantics for reaction networks: markings and firing"
+    domain: Composition
+    kind: core_library
+    path: ChemPaperLib/Composition/PetriNet.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Composition.PetriNet
+        declarations:
+          - ChemPaperLib.Composition.PetriNet.enabled_iff_input_le
+          - ChemPaperLib.Composition.PetriNet.fire_state
+          - ChemPaperLib.Composition.PetriNet.fire_deterministic
+          - ChemPaperLib.Composition.PetriNet.fire_add
+          - ChemPaperLib.Composition.PetriNet.fires_append
+          - ChemPaperLib.Composition.PetriNet.reachable_trans
+          - ChemPaperLib.Composition.PetriNet.fires_add
+          - ChemPaperLib.Composition.PetriNet.reachable_add
+          - ChemPaperLib.Composition.PetriNet.fires_stateEquation
+          - ChemPaperLib.Composition.PetriNet.reachable_mem_stoichCoset
+          - ChemPaperLib.Composition.PetriNet.pInvariant_conserved
+          - ChemPaperLib.Composition.PetriNet.fires_cycle_iff_tInvariant
+          - ChemPaperLib.Composition.PetriNet.reaction_enabled_iff
+          - ChemPaperLib.Composition.PetriNet.reaction_incidence_column
+          - ChemPaperLib.Composition.PetriNet.reaction_reachable_mem_stoichSubspace
+
+  - id: M4-W5-WiringDiagrams
+    title: "Wiring diagrams and operadic interconnection"
+    domain: Composition
+    kind: core_library
+    path: ChemPaperLib/Composition/WiringDiagrams.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Composition.WiringDiagrams
+        declarations:
+          - ChemPaperLib.Composition.WiringDiagrams.relabel_id
+          - ChemPaperLib.Composition.WiringDiagrams.relabel_comp
+          - ChemPaperLib.Composition.WiringDiagrams.substitute_assoc
+          - ChemPaperLib.Composition.WiringDiagrams.substitute_unit_left
+          - ChemPaperLib.Composition.WiringDiagrams.substitute_unit_right
+          - ChemPaperLib.Composition.WiringDiagrams.substitute_interchange
+          - ChemPaperLib.Composition.WiringDiagrams.substitute_relabel
+          - ChemPaperLib.Composition.WiringDiagrams.eval_identity
+          - ChemPaperLib.Composition.WiringDiagrams.eval_relabel
+          - ChemPaperLib.Composition.WiringDiagrams.eval_substitute
+          - ChemPaperLib.Composition.WiringDiagrams.shapeFunctor_map_id
+          - ChemPaperLib.Composition.WiringDiagrams.shapeFunctor_map_comp
+          - ChemPaperLib.Composition.WiringDiagrams.shapeFunctor_map_edge
+          - ChemPaperLib.Composition.WiringDiagrams.shapeFunctor_route
+          - ChemPaperLib.Composition.WiringDiagrams.eval_iff_shape_route
+
+  - id: M4-W5-FirstIntegrals
+    title: "First integrals and conservative planar systems"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/FirstIntegrals.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.FirstIntegrals
+        declarations:
+          - ChemPaperLib.Dynamics.FirstIntegrals.hasDerivAt_along_trajectory
+          - ChemPaperLib.Dynamics.FirstIntegrals.firstIntegral_constant
+          - ChemPaperLib.Dynamics.FirstIntegrals.trajectory_mapsTo_level
+          - ChemPaperLib.Dynamics.FirstIntegrals.hamiltonian_lieDerivative_zero
+          - ChemPaperLib.Dynamics.FirstIntegrals.hamiltonian_energy_conserved
+          - ChemPaperLib.Dynamics.FirstIntegrals.hamiltonian_energy_at_limit
+          - ChemPaperLib.Dynamics.FirstIntegrals.hamiltonian_strict_extremum_no_attraction_or_repulsion
+          - ChemPaperLib.Dynamics.FirstIntegrals.oscillator_energy_conserved
+          - ChemPaperLib.Dynamics.FirstIntegrals.oscillatorCircle_isTrajectory
+          - ChemPaperLib.Dynamics.FirstIntegrals.oscillator_trajectory_unique
+          - ChemPaperLib.Dynamics.FirstIntegrals.oscillator_orbit_eq_level
+          - ChemPaperLib.Dynamics.FirstIntegrals.massSpring_orbit_eq_level_and_periodic
+          - ChemPaperLib.Dynamics.FirstIntegrals.lyapunov_antitone
+          - ChemPaperLib.Dynamics.FirstIntegrals.lyapunov_periodic_stationary
+          - ChemPaperLib.Dynamics.FirstIntegrals.lyapunov_no_nonconstant_periodic
+
+  - id: M4-W5-LinearSystems
+    title: "Linear systems, matrix exponential and stability trichotomy"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/LinearSystems.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.LinearSystems
+        declarations:
+          - ChemPaperLib.Dynamics.LinearSystems.fundamental_zero
+          - ChemPaperLib.Dynamics.LinearSystems.fundamental_add
+          - ChemPaperLib.Dynamics.LinearSystems.exponential_isUnit
+          - ChemPaperLib.Dynamics.LinearSystems.exponential_inverse
+          - ChemPaperLib.Dynamics.LinearSystems.trajectory_hasDerivAt
+          - ChemPaperLib.Dynamics.LinearSystems.trajectory_globalForward
+          - ChemPaperLib.Dynamics.LinearSystems.solution_eq_exponential
+          - ChemPaperLib.Dynamics.LinearSystems.complexify_exponential
+          - ChemPaperLib.Dynamics.LinearSystems.generalizedEigenvector_trajectory
+          - ChemPaperLib.Dynamics.LinearSystems.eigenvector_trajectory
+          - ChemPaperLib.Dynamics.LinearSystems.segment_eq_exponential
+          - ChemPaperLib.Dynamics.LinearSystems.lyapunovStable_iff_bounded
+          - ChemPaperLib.Dynamics.LinearSystems.lyapunovStable_iff_spectrum
+          - ChemPaperLib.Dynamics.LinearSystems.unstable_iff_spectrum
+          - ChemPaperLib.Dynamics.LinearSystems.asymptoticallyStable_iff_spectrum
+
+  - id: M4-W5-ScalarFlows
+    title: "Classification of equilibria in scalar autonomous flows"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/ScalarFlows.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.ScalarFlows
+        declarations:
+          - ChemPaperLib.Dynamics.ScalarFlows.forwardSegment_iff
+          - ChemPaperLib.Dynamics.ScalarFlows.trajectories_eqOn_of_meet
+          - ChemPaperLib.Dynamics.ScalarFlows.trajectories_preserve_order
+          - ChemPaperLib.Dynamics.ScalarFlows.stationary_of_reaches_zero
+          - ChemPaperLib.Dynamics.ScalarFlows.orbit_trichotomy
+          - ChemPaperLib.Dynamics.ScalarFlows.orbit_monotone_or_antitone
+          - ChemPaperLib.Dynamics.ScalarFlows.stationary_of_return
+          - ChemPaperLib.Dynamics.ScalarFlows.periodic_trajectory_constant
+          - ChemPaperLib.Dynamics.ScalarFlows.simple_zero_isolated
+          - ChemPaperLib.Dynamics.ScalarFlows.local_exponential_estimate
+          - ChemPaperLib.Dynamics.ScalarFlows.lyapunovStable_of_deriv_neg
+          - ChemPaperLib.Dynamics.ScalarFlows.nearby_forward_existence
+          - ChemPaperLib.Dynamics.ScalarFlows.asymptoticallyStable_of_deriv_neg
+          - ChemPaperLib.Dynamics.ScalarFlows.unstable_of_deriv_pos
+          - ChemPaperLib.Dynamics.ScalarFlows.asymptoticallyStable_iff_deriv_neg
+
+  - id: M4-W5-ElectrochemicalPotential
+    title: "Electrochemical potential and phase equilibria"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/ElectrochemicalPotential.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.ElectrochemicalPotential
+        declarations:
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.electrochem_shift_phi
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.electrochem_difference_shift_invariant
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_antisymm
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_add
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_unique
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.equilibrium_galvani
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.electrochem_eq_iff_galvani
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.uniform_of_zero_gradient
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.uniform_iff_chemical_compensation
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.uniform_at_constant_phi
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.electrochemFun_hasDerivAt
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.equilibrium_gradient_balance
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.donnan_log_ratio
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.donnan_equilibrium_composition
+          - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.donnanRatio_shift_invariant
+
+  - id: M4-W5-DarcyFlow
+    title: "Darcy's law and one-dimensional groundwater flow"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/DarcyFlow.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.specificDischarge_pos_of_deriv_neg
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.specificDischarge_neg_of_deriv_pos
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.specificDischarge_eq_zero_of_deriv_eq_zero
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.head_affine_of_steady_flow
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.headProfile_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.specificDischarge_headProfile
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.columnDischarge_shift_invariant
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.columnDischarge_pos_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.seepageVelocity_eq_discharge_mul_inv_porosity
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.seepageVelocity_gt_discharge
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.seriesDischarge_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.lt_seriesConductivity_of_ne
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.parallelDischarge_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.parallelConductivity_lt_max_of_ne
+          - ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow.parallelConductivity_gt_seriesConductivity
+
+  - id: M4-W5-CauchyBinet
+    title: "Cauchy-Binet formula and Gram determinant volumes"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/CauchyBinet.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.CauchyBinet
+        declarations:
+          - ChemPaperLib.Foundations.CauchyBinet.cauchyBinet
+          - ChemPaperLib.Foundations.CauchyBinet.det_mul_transpose_eq_sum_sq
+          - ChemPaperLib.Foundations.CauchyBinet.det_transpose_mul_eq_sum_sq
+          - ChemPaperLib.Foundations.CauchyBinet.det_mul_transpose_nonneg
+          - ChemPaperLib.Foundations.CauchyBinet.det_mul_transpose_pos_iff_exists_minor
+          - ChemPaperLib.Foundations.CauchyBinet.det_mul_transpose_eq_zero_iff_minors
+          - ChemPaperLib.Foundations.CauchyBinet.gram_in_basis
+          - ChemPaperLib.Foundations.CauchyBinet.gram_det_nonneg
+          - ChemPaperLib.Foundations.CauchyBinet.linearIndependent_iff_gram_det_pos
+          - ChemPaperLib.Foundations.CauchyBinet.gram_det_zero_iff_dependent
+          - ChemPaperLib.Foundations.CauchyBinet.gram_det_in_basis
+          - ChemPaperLib.Foundations.CauchyBinet.parallelepiped_volume_sq
+          - ChemPaperLib.Foundations.CauchyBinet.parallelepiped_volume_sq_in_basis
+          - ChemPaperLib.Foundations.CauchyBinet.parallelepiped_volume_pos_iff
+          - ChemPaperLib.Foundations.CauchyBinet.lebesgue_volume_sq_in_basis
+
+  - id: M4-W5-Gershgorin
+    title: "Gershgorin circle theorem and eigenvalue localization"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/Gershgorin.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.Gershgorin
+        declarations:
+          - ChemPaperLib.Foundations.Gershgorin.gershgorin_row
+          - ChemPaperLib.Foundations.Gershgorin.root_mem_row_disc
+          - ChemPaperLib.Foundations.Gershgorin.root_mem_col_disc
+          - ChemPaperLib.Foundations.Gershgorin.eigenvalue_mem_col_disc
+          - ChemPaperLib.Foundations.Gershgorin.homotopy_disc_subset
+          - ChemPaperLib.Foundations.Gershgorin.separated_row_discs_count
+          - ChemPaperLib.Foundations.Gershgorin.separated_col_discs_count
+          - ChemPaperLib.Foundations.Gershgorin.strictDominant_det_ne_zero_row
+          - ChemPaperLib.Foundations.Gershgorin.strictDominant_det_ne_zero_col
+          - ChemPaperLib.Foundations.Gershgorin.strictDominant_isUnit_row
+          - ChemPaperLib.Foundations.Gershgorin.strictDominant_isUnit_col
+          - ChemPaperLib.Foundations.Gershgorin.real_symm_quadForm_lower_bound
+          - ChemPaperLib.Foundations.Gershgorin.real_symm_posDef_of_strict_dominant
+          - ChemPaperLib.Foundations.Gershgorin.root_re_nonpos
+          - ChemPaperLib.Foundations.Gershgorin.compartment_eigenvalue_re_nonpos
+
+  - id: M4-W5-FirstOrderRateLaws
+    title: "First-order rate laws, half-life and exponential decay"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/FirstOrderRateLaws.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.FirstOrderRateLaws
+        declarations:
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.integrating_factor_constant
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.integrated_rate_law
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.solution_existsUnique
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_after_interval
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_pos
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_strictAnti
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_tendsto_zero
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.log_concentration_affine
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.log_concentration_hasDerivAt
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.rate_eq_neg_log_secant
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_after_half_life
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.half_life_iff
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.half_life_independent_of_initial
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_after_n_half_lives
+          - ChemPaperLib.Kinetics.FirstOrderRateLaws.half_life_iff_arrhenius
+
+  - id: M4-W5-DulongPetit
+    title: "Dulong-Petit law and its classical limit"
+    domain: MaterialsAndSolidState
+    kind: core_library
+    path: ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.MaterialsAndSolidState.DulongPetit
+        declarations:
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.dulongPetit_molar_heat_capacity
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.modePartition_eq_tsum
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.modeMeanEnergy_eq_neg_deriv_log_partition
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.hasDerivAt_modeMeanEnergy
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.einsteinFactor_lt_one
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_lt_dulongPetit
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_tendsto_dulongPetit
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_tendsto_zero
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_lt_dulongPetit
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_tendsto_dulongPetit
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_tendsto_zero
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_lt_dulongPetit
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_dulongPetit
+          - ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_zero
+
+  - id: M4-W5-LeverRule
+    title: "Binary alloy eutectic and proeutectic microconstituent fractions"
+    domain: MaterialsAndSolidState
+    kind: core_library
+    path: ChemPaperLib/MaterialsAndSolidState/LeverRule.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.MaterialsAndSolidState.LeverRule
+        declarations:
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.microconstituentFractions_sum
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.microconstituentFractions_unique
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.proeutecticFraction_nonneg
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.proeutecticFraction_le_one
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_nonneg
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_le_one
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_endpoint_solubility
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_endpoint_eutectic
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_slope
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_strictMono
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.proeutecticFraction_strictAnti
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.totalAlphaFraction_bounds
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.totalAlphaFraction_endpoints
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.totalAlphaFraction_decomposition
+          - ChemPaperLib.MaterialsAndSolidState.LeverRule.proeutecticFraction_lt_totalAlphaFraction
+
+  - id: M4-W5-AngularMomentum
+    title: "Angular momentum algebra and ladder operators"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/AngularMomentum.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.AngularMomentum
+        declarations:
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.spinHalf_cartesian
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.projection_raising
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.projection_lowering
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.ladder_commutator
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_factorization
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_raising
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_lowering
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.exists_highest_weight
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.descendant_weight
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.raising_descendant
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.quantized_ladder
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_descendant
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.irreducible_ladder_basis
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.projection_spectrum
+          - ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_scalar
+
+  - id: M4-W5-SlaterDeterminant
+    title: "Slater determinants and antisymmetry of many-electron states"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.SlaterDeterminant
+        declarations:
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.occupation_coefficient_eq_det
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.electron_permutation
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.electron_exchange
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.repeated_orbitals
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.overlap_eq_det
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.self_overlap_eq_gram_det
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.orthonormal_normalized
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.zero_iff_dependent
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.pauli_iff_repeated
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.orbital_transform
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.unitary_phase
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.orthogonal_sign
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.two_electron_exchange_decomposition
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.antisymmetric_sector_span
+          - ChemPaperLib.QuantumChemistry.SlaterDeterminant.spin_shell_overfilled
+
+  - id: M4-W5-ChemicalShift
+    title: "Nuclear shielding, chemical shift and field-independent ppm scale"
+    domain: SpectroscopyAndPhotochemistry
+    kind: core_library
+    path: ChemPaperLib/SpectroscopyAndPhotochemistry/ChemicalShift.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift
+        declarations:
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.localField_pos_and_lt
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_affine_in_shielding
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_hasDerivAt_shielding
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_strictAntiOn_shielding
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_gt_iff_shielding_lt
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_ratio_of_localField
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_eq_shielding
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_scale_eq
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_fieldIndependent
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_gyrMagneticIndependent
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_ref
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_pos_iff
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_strictAntiOn_shielding
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.lambDiamagneticShielding_strictResponse
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_change_reference
+
+  - id: M4-W5-KoopmansIonization
+    title: "Koopmans' theorem and ionization energies from orbital energies"
+    domain: SpectroscopyAndPhotochemistry
+    kind: core_library
+    path: ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization
+        declarations:
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.orbitalEnergy_eq_core_add_coulombSubExchange
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.orbitalEnergy_excluding_self
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.sum_orbitalEnergy_eq_core_add_two_mul_repulsion
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.sum_orbitalEnergy_eq_determinantEnergy_add_repulsion
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_eq_sum_orbitalEnergy_sub_repulsion
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_eq_neg_orbitalEnergy
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.attachmentEnergy_eq_neg_orbitalEnergy
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.repulsionEnergy_insert
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_anti
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_strictAnti
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_homo_le_occupied
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_relaxed_le_koopmans
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_empty
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_singleton
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_pair
+
+  - id: M4-W5-MicrocanonicalEnsemble
+    title: "Microcanonical ensemble, equal a priori probability and Boltzmann entropy"
+    domain: StatisticalMechanics
+    kind: core_library
+    path: ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble
+        declarations:
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.mem_energyShell
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.singleton_probability
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.probability_outside_shell
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.equal_a_priori
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.shell_probability_normalized
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.boltzmann_entropy
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.independent_probability_mul
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.independent_entropy_add
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.entropyProfile_hasDerivAt
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.temperature_eq_inv_entropy_deriv
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.temperature_pos_of_count_growth
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_spectrum_unbounded
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_shell_card
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_entropy_interpolation
+          - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_temperature
+
+  - id: M4-W5-DegreeSequences
+    title: "Erdos-Gallai degree sequence characterization"
+    domain: Structure
+    kind: core_library
+    path: ChemPaperLib/Structure/DegreeSequences.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Structure.DegreeSequences
+        declarations:
+          - ChemPaperLib.Structure.DegreeSequences.degreeSum_eq_twice_edges
+          - ChemPaperLib.Structure.DegreeSequences.even_oddDegree_count
+          - ChemPaperLib.Structure.DegreeSequences.graphical_even_sum
+          - ChemPaperLib.Structure.DegreeSequences.not_graphical_of_odd_sum
+          - ChemPaperLib.Structure.DegreeSequences.subset_degree_bound
+          - ChemPaperLib.Structure.DegreeSequences.graphical_prefix_bounds
+          - ChemPaperLib.Structure.DegreeSequences.graphical_of_prefix_bounds
+          - ChemPaperLib.Structure.DegreeSequences.erdos_gallai
+          - ChemPaperLib.Structure.DegreeSequences.havel_hakimi
+          - ChemPaperLib.Structure.DegreeSequences.havel_hakimi_normal_form
+          - ChemPaperLib.Structure.DegreeSequences.graphical_degree_lt_card
+          - ChemPaperLib.Structure.DegreeSequences.graphical_relabel
+          - ChemPaperLib.Structure.DegreeSequences.molecularGraphical_iff
+          - ChemPaperLib.Structure.DegreeSequences.molecular_erdos_gallai
+          - ChemPaperLib.Structure.DegreeSequences.hydrogenCount_of_realization
+
+  - id: M4-W5-ArrheniusLaw
+    title: "Apparent catalytic activation energy and temperature sensitivity ratios"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logRate_affine_inverseTemperature
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logRate_strictAnti_inverseTemperature
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.energy_from_two_measurements
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.energy_unique_of_two_measurements
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.recoveredEnergy_pos
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.tenDegreeRatio_eq
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.tenDegreeRatio_strictAntiOn
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logElementaryRate_hasDerivAt
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.coverage_hasDerivAt
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logCoverage_hasDerivAt
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logProduct_hasDerivAt
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logSurfaceRate_hasDerivAt
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_eq
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_lowCoverage
+          - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_saturation
+
+  - id: M4-W5-ClausiusInequality
+    title: "Clausius inequality and entropy increase in isolated systems"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/ClausiusInequality.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.ClausiusInequality
+        declarations:
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.carnot_reference_heat
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.reference_compensation
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.finite_cycle_clausius
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.finite_reversible_cycle_eq_zero
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.entropy_difference_reference
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.finite_path_clausius
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.finite_reversible_iff_entropy_eq
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.finite_isolated_entropy_nondecreasing
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.finite_isolated_entropy_eq_iff_reversible
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.isothermal_path_of_single_exchange
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.integral_path_clausius
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.integral_cycle_clausius
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.integral_reversible_cycle_eq_zero
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.isolated_entropy_nondecreasing
+          - ChemPaperLib.Thermodynamics.ClausiusInequality.isolated_entropy_eq_iff_reversible
+
+  - id: M4-W5-MaxwellRelations
+    title: "Maxwell relations from exactness of thermodynamic differentials"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/MaxwellRelations.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.MaxwellRelations
+        declarations:
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.firstPartial_eq_deriv
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.secondPartial_eq_deriv
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.hessian_symmetric
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.hessian_antisymmetricPart_zero
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.mixedPartials_commute
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.stateFunction_iff_symmetric
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.stateFunction_iff_crossPartials
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.internalEnergy_differential
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.helmholtz_differential
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.enthalpy_differential
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.gibbs_differential
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.maxwell_internalEnergy
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.maxwell_helmholtz
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.maxwell_enthalpy
+          - ChemPaperLib.Thermodynamics.MaxwellRelations.maxwell_gibbs
+
+  - id: M4-W6-ConductometricTitration
+    title: "Conductometric titration and breakpoint identification"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/ConductometricTitration.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.ConductometricTitration
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.dilution_correction
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.extent_eq_min_iff
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.stoichiometry_iff
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.corrected_before
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.corrected_after
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.slope_jump
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.intersection_iff
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.unique_intersection
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.strong_beforeSlope_neg
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.strong_decreases_before
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.increases_after
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.strong_unique_minimum
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.weak_increases_before
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.weak_steepens_iff
+          - ChemPaperLib.AnalyticalChemistry.ConductometricTitration.weak_unique_intersection_iff
+
+  - id: M4-W6-DetectionLimitsFiguresOfMerit
+    title: "Detection limits and figures of merit for a linear calibration"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/DetectionLimitsFiguresOfMerit.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.gaussianBlank_upperTail
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.signalToNoise_linear
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.analyticalSensitivity_eq
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.criterion_iff
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.detectionLimit_eq
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.quantificationLimit_eq
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.quantificationLimit_proportional
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.limit_times_sensitivity
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.relativeSD_at_detectionLimit
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.relativeSD_at_quantificationLimit
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.replicateMean_variance
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.replicateMean_sd
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.detectionLimit_replicateMean
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.linearRange_eq_interval
+          - ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.linearRange_foldSpan
+
+  - id: M4-W6-KineticMethodsOfAnalysis
+    title: "Kinetic methods of analysis: initial-rate and fixed-time determinations"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/KineticMethodsOfAnalysis.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.concentration_eq_exp
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.initialRate_eq
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.fixedTime_change
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.fixedTime_slope_bounds
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.fixedTime_detector
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.fixedTime_underestimates_initialRate
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.rateBias_lt_of_change_lt
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.rateBias_tendsto_zero
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.variableTime_threshold
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.variableTime_recover_initial
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.mixture_initialRate
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.mixture_fixedTime
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.mixture_determinant_ne_zero
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.mixture_recover_both
+          - ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis.mixture_equalRates
+
+  - id: M4-W7-QualityControlCharts
+    title: "Statistical quality control charts for analytical measurement"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/QualityControlCharts.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.QualityControlCharts
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.subgroupMean_expectation
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.subgroupMean_variance
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.subgroupMean_gaussian
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.shewhart_control_limits
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.shewhart_two_sided_rate
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.three_sigma_false_alarm
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.standardized_subgroup_law
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.fixed_side_run_probability
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.shifted_run_power
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.combined_rule_false_alarm
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.cusum_sustained_shift
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.cusum_detection_time
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.cusum_expected_drift
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.geometric_average_run_length
+          - ChemPaperLib.AnalyticalChemistry.QualityControlCharts.average_run_length_antitone
+
+  - id: M4-W7-RedoxIndicatorTransition
+    title: "Redox indicator transition ranges and end-point detection"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/RedoxIndicatorTransition.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.potential_eq_log_ratio
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.potential_strictMonoOn
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.potential_at_equal_activities
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.lower_threshold_potential
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.upper_threshold_potential
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.potential_in_band_iff
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.transitionRange_eq_interval
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.one_electron_transitionRange
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.threshold_midpoint
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.transitionWidth_eq
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.transitionWidth_pos
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.transitionWidth_inverse_electron_count
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.two_electron_half_width
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.endpoint_overlap_iff
+          - ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition.endpoint_on_monotone_segment_iff
+
+  - id: M4-W6-DegreeOfReductionBalance
+    title: "Degree of reduction and theoretical biomass yields"
+    domain: Biochemistry
+    kind: core_library
+    path: ChemPaperLib/Biochemistry/DegreeOfReductionBalance.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Biochemistry.DegreeOfReductionBalance
+        declarations:
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.oxidation_electrons_eq
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.oxidation_electrons_existsUnique
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.degree_formula
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.neutral_degree_per_carbon
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.balanced_reaction_conserves_degree
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.inorganic_electron_balance
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.growth_carbon_balance
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.available_electron_balance
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.product_rates_without_acceptor
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.respiratory_quotient
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.complete_oxidation_quotient
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.feasible_yields_iff
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.biomass_yield_le
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.biomass_yield_eq_iff
+          - ChemPaperLib.Biochemistry.DegreeOfReductionBalance.maximum_product_yield
+
+  - id: M4-W6-OsmoticVirial
+    title: "Osmotic virial expansion for protein solutions"
+    domain: Biochemistry
+    kind: core_library
+    path: ChemPaperLib/Biochemistry/OsmoticVirial.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Biochemistry.OsmoticVirial
+        declarations:
+          - ChemPaperLib.Biochemistry.OsmoticVirial.secondVirial_of_meanForce
+          - ChemPaperLib.Biochemistry.OsmoticVirial.secondVirial_split
+          - ChemPaperLib.Biochemistry.OsmoticVirial.secondVirial_pos_iff
+          - ChemPaperLib.Biochemistry.OsmoticVirial.secondVirial_neg_iff
+          - ChemPaperLib.Biochemistry.OsmoticVirial.theta_iff
+          - ChemPaperLib.Biochemistry.OsmoticVirial.hardSphere_secondVirial
+          - ChemPaperLib.Biochemistry.OsmoticVirial.donnan_ion_excess
+          - ChemPaperLib.Biochemistry.OsmoticVirial.donnan_mass_coefficient
+          - ChemPaperLib.Biochemistry.OsmoticVirial.osmoticPressure_from_solvent
+          - ChemPaperLib.Biochemistry.OsmoticVirial.osmoticPressure_expansion
+          - ChemPaperLib.Biochemistry.OsmoticVirial.reducedPressure_slope
+          - ChemPaperLib.Biochemistry.OsmoticVirial.reducedPressure_dilute
+          - ChemPaperLib.Biochemistry.OsmoticVirial.repulsive_pressure_excess
+          - ChemPaperLib.Biochemistry.OsmoticVirial.attractive_pressure_deficit
+          - ChemPaperLib.Biochemistry.OsmoticVirial.quadratic_osmotic_stability
+
+  - id: M4-W7-ProteinChargeIsoelectricPoint
+    title: "Net protein charge, buffering and the isoelectric point"
+    domain: Biochemistry
+    kind: core_library
+    path: ChemPaperLib/Biochemistry/ProteinChargeIsoelectricPoint.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint
+        declarations:
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.deprotonated_hendersonHasselbalch
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.deprotonated_eq_sigmoid
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_eq_occupancySums
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.hasDerivAt_netCharge
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.bufferCapacity_eq_neg_deriv
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.bufferCapacity_pos
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_strictAnti
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_tendsto_atBot
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_tendsto_atTop
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.existsUnique_isoelectricPoint
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_pos_below
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_neg_above
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_add_basic
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.isoelectricPoint_lt_add_basic
+          - ChemPaperLib.Biochemistry.ProteinChargeIsoelectricPoint.twoSite_isoelectricPoint_iff
+
+  - id: M4-W6-ScatchardAnalysis
+    title: "Scatchard transformation and its statistical limitations"
+    domain: Biochemistry
+    kind: core_library
+    path: ChemPaperLib/Biochemistry/ScatchardAnalysis.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Biochemistry.ScatchardAnalysis
+        declarations:
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.isotherm_of_site_balance
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.bound_range
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.scatchard_line
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.scatchard_secant_slope
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.scatchard_intercepts
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.totalBound_of_site_balances
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.totalBound_over_free
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.totalBound_strictMonoOn
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.equal_affinities_line
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.heterogeneous_strict_chord
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.cooperative_pair_above_chord
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.axis_error_covariance_pos
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.paired_residual_score
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.paired_means_on_line
+          - ChemPaperLib.Biochemistry.ScatchardAnalysis.paired_ols_slope_bias
+
+  - id: M4-W6-ConversionSelectivity
+    title: "Conversion, yield and selectivity relations"
+    domain: ChemicalEngineering
+    kind: core_library
+    path: ChemPaperLib/ChemicalEngineering/ConversionSelectivity.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ChemicalEngineering.ConversionSelectivity
+        declarations:
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.consumption_eq_product_sum
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.yield_eq_conversion_mul_selectivity
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.fractions_mem_unitInterval
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.yield_le_conversion
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.cstr_selectivity_eq_exit
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.pfr_selectivity_eq_weightedAverage
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.pfr_selectivity_between_endpoints
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.parallel_outlet_from_extents
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.parallel_selectivity_strictMono
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.parallel_optimum_at_upper_endpoint
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.series_outlet_from_extents
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.series_yield_bound
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.series_tank_yield_from_balances
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.series_tank_selectivity_from_balances
+          - ChemPaperLib.ChemicalEngineering.ConversionSelectivity.series_tank_optimal_residence
+
+  - id: M4-W6-MolecularMechanicsForceField
+    title: "Molecular-mechanics force fields and bonded topology"
+    domain: ComputationalChemistry
+    kind: core_library
+    path: ChemPaperLib/ComputationalChemistry/MolecularMechanicsForceField.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField
+        declarations:
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.bondLength_rigid
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.bondAngle_rigid
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.dihedral_rigid
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.potential_rigid
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.sum_force_eq_zero
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.sum_torque_eq_zero
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.stretchEnergy_nonneg
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.bendEnergy_nonneg
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.harmonic_equilibrium_global_min
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.potential_equilibrium_global_min
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.spanningTree_chord_count
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.zMatrixSlot_count
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.potential_smoothAt
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.localMin_force_and_curvature
+          - ChemPaperLib.ComputationalChemistry.MolecularMechanicsForceField.localMin_of_minimizing_sequence
+
+  - id: M4-W6-CellEfficiency
+    title: "Voltage, faradaic and energy efficiency of electrochemical cells"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/CellEfficiency.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.CellEfficiency
+        declarations:
+          - ChemPaperLib.Electrochemistry.CellEfficiency.drivenVoltage_nernst_eq_gibbs_add_loss
+          - ChemPaperLib.Electrochemistry.CellEfficiency.faradaicEfficiency_mem_unitInterval
+          - ChemPaperLib.Electrochemistry.CellEfficiency.faradaicEfficiency_eq_one_iff
+          - ChemPaperLib.Electrochemistry.CellEfficiency.driven_voltageEfficiency_mem_unitInterval
+          - ChemPaperLib.Electrochemistry.CellEfficiency.energyEfficiency_eq_voltage_mul_faradaic
+          - ChemPaperLib.Electrochemistry.CellEfficiency.driven_energyEfficiency_mem_unitInterval
+          - ChemPaperLib.Electrochemistry.CellEfficiency.polarization_power_balance
+          - ChemPaperLib.Electrochemistry.CellEfficiency.input_sub_useful_power
+          - ChemPaperLib.Electrochemistry.CellEfficiency.driven_energyEfficiency_eq_one_iff
+          - ChemPaperLib.Electrochemistry.CellEfficiency.energyEfficiency_strictAntiOn_overpotential
+          - ChemPaperLib.Electrochemistry.CellEfficiency.energyEfficiency_strictMonoOn_reversibleVoltage
+          - ChemPaperLib.Electrochemistry.CellEfficiency.discharge_voltageEfficiency_mem_unitInterval
+          - ChemPaperLib.Electrochemistry.CellEfficiency.ohmicPower_peak_gap
+          - ChemPaperLib.Electrochemistry.CellEfficiency.ohmicPower_le_peak
+          - ChemPaperLib.Electrochemistry.CellEfficiency.ohmicPower_eq_peak_iff
+
+  - id: M4-W6-FaradayLaws
+    title: "Faraday's laws of electrolysis"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/FaradayLaws.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.FaradayLaws
+        declarations:
+          - ChemPaperLib.Electrochemistry.FaradayLaws.electronRate_eq_stoich
+          - ChemPaperLib.Electrochemistry.FaradayLaws.passedCharge_add_adjacent
+          - ChemPaperLib.Electrochemistry.FaradayLaws.passedCharge_constant
+          - ChemPaperLib.Electrochemistry.FaradayLaws.current_eq_faraday_mul_rate
+          - ChemPaperLib.Electrochemistry.FaradayLaws.charge_eq_faraday_mul_extent
+          - ChemPaperLib.Electrochemistry.FaradayLaws.faradayFirstLaw
+          - ChemPaperLib.Electrochemistry.FaradayLaws.depositedMass_scales_with_charge
+          - ChemPaperLib.Electrochemistry.FaradayLaws.depositedMass_lt_of_charge_lt
+          - ChemPaperLib.Electrochemistry.FaradayLaws.equalCharge_mass_cross_mul
+          - ChemPaperLib.Electrochemistry.FaradayLaws.faradaySecondLaw
+          - ChemPaperLib.Electrochemistry.FaradayLaws.series_charge_eq
+          - ChemPaperLib.Electrochemistry.FaradayLaws.series_electron_amount_eq
+          - ChemPaperLib.Electrochemistry.FaradayLaws.efficiency_mem_unitInterval
+          - ChemPaperLib.Electrochemistry.FaradayLaws.efficiency_eq_one_iff
+          - ChemPaperLib.Electrochemistry.FaradayLaws.efficiency_singlePathway
+
+  - id: M4-W7-SolubilityProduct
+    title: "Solubility product and common-ion precipitation"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/SolubilityProduct.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.ionProduct_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.detailedBalance_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.pureWater_product
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.dissolutionProduct_strictMonoOn
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.existsUnique_solubility
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.solubility_spec
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.pureWater_solubility
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.solubility_strictAnti
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.commonIon_lt_pureWater
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.precipitationGibbs_eq_neg_log_ratio
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.precipitation_favorable_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.chemicalEquilibrium_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.saturationIndex_pos_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.saturationIndex_neg_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct.saturationIndex_zero_iff
+
+  - id: M4-W7-BirkhoffVonNeumann
+    title: "Birkhoff-von Neumann theorem on doubly stochastic matrices"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/BirkhoffVonNeumann.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.BirkhoffVonNeumann
+        declarations:
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.hallCondition
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.existsPositivePermutation
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.existsMatchingSubtraction
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.scaledPermutationDecomposition
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.convexCombination
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.polytope_eq_convexHull
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.entry_mem_unitInterval
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.permutation_extreme
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.extremePoints_eq_permutations
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.weightedPermutations_mem
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.linearValue_eq_average
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.linearUpperBound_iff
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.linearMaximum
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.linearMinimum
+          - ChemPaperLib.Foundations.BirkhoffVonNeumann.average_eq_bound_iff
+
+  - id: M4-W7-LatticeClosureIteration
+    title: "Finite-height lattice fixed-point iteration and chemical closure operators"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/LatticeClosureIteration.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.LatticeClosureIteration
+        declarations:
+          - ChemPaperLib.Foundations.LatticeClosureIteration.strict_orbit_length_le
+          - ChemPaperLib.Foundations.LatticeClosureIteration.iterate_fixed_of_height
+          - ChemPaperLib.Foundations.LatticeClosureIteration.iterate_bot_eq_lfp
+          - ChemPaperLib.Foundations.LatticeClosureIteration.iterate_top_eq_gfp
+          - ChemPaperLib.Foundations.LatticeClosureIteration.powerset_height_bound
+          - ChemPaperLib.Foundations.LatticeClosureIteration.reachStep_fixed_iff
+          - ChemPaperLib.Foundations.LatticeClosureIteration.reach_iterate_isLeast
+          - ChemPaperLib.Foundations.LatticeClosureIteration.siphon_sUnion
+          - ChemPaperLib.Foundations.LatticeClosureIteration.siphonStep_fixed_iff
+          - ChemPaperLib.Foundations.LatticeClosureIteration.siphon_gfp_isGreatest
+          - ChemPaperLib.Foundations.LatticeClosureIteration.existsUnique_maximal_siphon
+          - ChemPaperLib.Foundations.LatticeClosureIteration.siphon_iterate_eq_gfp
+          - ChemPaperLib.Foundations.LatticeClosureIteration.species_closure_laws
+          - ChemPaperLib.Foundations.LatticeClosureIteration.reaction_closure_laws
+          - ChemPaperLib.Foundations.LatticeClosureIteration.closed_sets_dual_iso
+
+  - id: M4-W7-SylvesterInertia
+    title: "Sylvester law of inertia and quadratic form classification"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/SylvesterInertia.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.SylvesterInertia
+        declarations:
+          - ChemPaperLib.Foundations.SylvesterInertia.quadraticForm_congruence
+          - ChemPaperLib.Foundations.SylvesterInertia.positiveIndex_isGreatest
+          - ChemPaperLib.Foundations.SylvesterInertia.negativeIndex_isGreatest
+          - ChemPaperLib.Foundations.SylvesterInertia.inertia_congruence
+          - ChemPaperLib.Foundations.SylvesterInertia.inertia_dimension
+          - ChemPaperLib.Foundations.SylvesterInertia.inertia_diagonal
+          - ChemPaperLib.Foundations.SylvesterInertia.positiveIndex_eq_eigenvalueCount
+          - ChemPaperLib.Foundations.SylvesterInertia.negativeIndex_eq_eigenvalueCount
+          - ChemPaperLib.Foundations.SylvesterInertia.nullity_eq_zeroEigenvalueCount
+          - ChemPaperLib.Foundations.SylvesterInertia.eigenvalueCounts_congruence
+          - ChemPaperLib.Foundations.SylvesterInertia.exists_signDiagonal
+          - ChemPaperLib.Foundations.SylvesterInertia.posDef_iff_leadingMinors
+          - ChemPaperLib.Foundations.SylvesterInertia.morseIndex_congruence
+          - ChemPaperLib.Foundations.SylvesterInertia.minimumCurvature_congruence
+          - ChemPaperLib.Foundations.SylvesterInertia.stationaryHessian_coordinateChange
+
+  - id: M4-W7-PositronAnnihilationPairProduction
+    title: "Positron annihilation and pair production thresholds"
+    domain: NuclearAndRadiochemistry
+    kind: core_library
+    path: ChemPaperLib/NuclearAndRadiochemistry/PositronAnnihilationPairProduction.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction
+        declarations:
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.mass_shell
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.massive_pair_timelike
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.no_single_photon_annihilation
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.no_vacuum_pair_production
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.rest_photon_energies
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.rest_photons_back_to_back
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.annihilation_line_keV
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.photon_target_invariant
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.final_invariant_lower_bound
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.nuclear_pair_threshold
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.no_pair_below_1_022_MeV
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.free_electron_triplet_threshold
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.longitudinal_doppler_shift
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.doppler_line_width
+          - ChemPaperLib.NuclearAndRadiochemistry.PositronAnnihilationPairProduction.momentum_width_from_line
+
+  - id: M4-W7-RadiationAttenuation
+    title: "Exponential attenuation, half-value layers and mean free path"
+    domain: NuclearAndRadiochemistry
+    kind: core_library
+    path: ChemPaperLib/NuclearAndRadiochemistry/RadiationAttenuation.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation
+        declarations:
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.exponential_solves_balance
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.intensity_eq_exponential
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.intensity_strictAntiOn
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.reduction_depth_iff
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.half_value_layer_iff
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.tenth_value_layer_iff
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.interaction_probability
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.interaction_probability_eq_loss
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.loss_hasDerivAt_density
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.free_path_density_first_moment
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.mean_free_path
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.mixture_coefficient_mass_weighted
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.homogeneous_layers
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.two_layer_intensity
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.multilayer_optical_depth
+
+  - id: M4-W7-RadiationDoseShielding
+    title: "Radiation dose quantities and shielding estimators"
+    domain: NuclearAndRadiochemistry
+    kind: core_library
+    path: ChemPaperLib/NuclearAndRadiochemistry/RadiationDoseShielding.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding
+        declarations:
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.absorbedDose_of_energy_derivative
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.absorbedDose_uniform
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.equivalentDose_single
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.effectiveDose_uniform
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.effectiveDose_bounds
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.fluence_of_sphere_balance
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.fluence_inverse_square
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.doseRate_inverse_square
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.doseRate_double_distance
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.transmission_of_removal
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.transmission_bounds
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.shieldedRate_with_buildup
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.primaryRate_le_shieldedRate
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.exposureDose_constant
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiationDoseShielding.time_distance_shielding
+
+  - id: M4-W7-RadiochemicalYield
+    title: "Radiochemical yield, carrier and specific activity"
+    domain: NuclearAndRadiochemistry
+    kind: core_library
+    path: ChemPaperLib/NuclearAndRadiochemistry/RadiochemicalYield.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield
+        declarations:
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.trueActivity_of_measured
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.uncorrectedYield_eq
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.decayCorrectedYield_eq
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.decayCorrectedYield_of_uncorrected
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.rate_of_halfLife
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.activity_eq_mass_mul
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.specificActivity_eq_massFraction
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.carrierFree_specificActivity
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.specificActivity_le_carrierFree
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.specificActivity_eq_max_iff
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.carrierFree_specificActivity_of_halfLife
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.carrierFree_mass_of_activity_halfLife
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.mass_lt_of_specificActivity_gt
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.aliquot_specificActivity
+          - ChemPaperLib.NuclearAndRadiochemistry.RadiochemicalYield.isotopeDilution_unknownMass
+
+  - id: M4-W7-AlkaneConformationalAnalysis
+    title: "Torsional potentials and Boltzmann populations of alkane rotamers"
+    domain: OrganicAndInorganic
+    kind: core_library
+    path: ChemPaperLib/OrganicAndInorganic/AlkaneConformationalAnalysis.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis
+        declarations:
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_periodic
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_derivatives
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_stationary_curvature
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_global_minima
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_global_maxima
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_periodic
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_derivatives
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_stationary_iff
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_anti_unique_minimum
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_gauche_minima
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_eclipsed_maxima
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.populations_sum_one
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.anti_to_gauche_ratio
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.gauche_populations_equal
+          - ChemPaperLib.OrganicAndInorganic.AlkaneConformationalAnalysis.total_gauche_to_anti_ratio
+
+  - id: M4-W6-RandomWalkDiffusion
+    title: "Random walk, Gaussian diffusion limit and the diffusion equation"
+    domain: StatisticalMechanics
+    kind: core_library
+    path: ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion
+        declarations:
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.rightCount_hasLaw
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.displacement_eq_count
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.displacement_probability
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.step_mean
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.step_variance
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.displacement_mean
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.displacement_variance
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.meanSquareDisplacement
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.diffusivity_eq
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.meanSquareDisplacement_time
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.diffusionLimit
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.heatKernel_eq_gaussianPDF
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.heatKernel_integral
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.heatKernel_spaceDerivative
+          - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.heatKernel_diffusionEquation
+
+  - id: M4-W6-FirstLawCycle
+    title: "First law, cyclic processes and path independence of internal energy"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/FirstLawCycle.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.FirstLawCycle
+        declarations:
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.balance_append
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.cycle_heat_add_workOn
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.balance_return
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.balance_path_independent
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.internalEnergy_self
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.internalEnergy_difference
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.internalEnergy_change_reference
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.balance_zero_iff_energy_eq
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.internalEnergy_unique_up_to_constant
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.heat_difference_eq_work_difference
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.adiabatic_work_eq_energy_decrease
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.adiabatic_work_unique
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.adiabatic_cycle_work_zero
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.adiabatic_work_from_other_path
+          - ChemPaperLib.Thermodynamics.FirstLawCycle.internalEnergy_hasFDerivAt
+
+  - id: M4-W10-MethodValidationStatistics
+    title: "Statistical comparison of analytical methods: bias, precision and outliers"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/MethodValidationStatistics.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.residualSS_eq
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.mse_eq_bias_sq_add_variance
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.mse_eq_variance_iff_unbiased
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.variance_sampleMean
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.sampleVariance_unbiased
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.totalVariance_repeatability_betweenLabs
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.spikeRecovery_affine
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.sampleVariance_scaled_law
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.tStatistic_hasLaw
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.t_reject_iff
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.t_test_size
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.varianceRatio_hasLaw
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.f_test_size
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.dixonQ_mem_unitInterval
+          - ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics.dixon_reject_iff
+
+  - id: M4-W10-PhotometricErrorPropagation
+    title: "Photometric error propagation and the optimum transmittance"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/PhotometricErrorPropagation.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.absorbance_hasDerivAt
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.beer_lambert
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.concentration_hasDerivAt
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.differential_relative_error
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.additive_error
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.shot_noise_error
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.depthCurve_hasDerivAt
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.errorCurve_hasDerivAt
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.additive_unique_min
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.shot_noise_unique_min
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.optimum_absorbances
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.errorCurve_at_zero
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.errorCurve_at_one
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.multiplicative_error
+          - ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation.multiplicative_strictMono
+
+  - id: M4-W10-StandardAdditionAndInternalStandard
+    title: "Standard addition and internal standardization"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/StandardAdditionAndInternalStandard.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_increment
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.spikeSlope_eq
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.xIntercept_eq
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_zero_iff
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.blank_free_xIntercept
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.matrix_factor_invariance
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.amount_bias
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.nonzero_blank_bias
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.blank_subtraction_recovers_amount
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.channel_gain_scaling
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_ratio_cancel
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_ratio_gain_invariant
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_ratio_response_factor
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_ratio_linear
+          - ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard.ratio_recovers_amount
+
+  - id: M4-W10-WeightedCalibrationRegression
+    title: "Weighted least squares for heteroscedastic calibration"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: ChemPaperLib/AnalyticalChemistry/WeightedCalibrationRegression.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression
+        declarations:
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.normalEquations
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.residualSumSquares_decomposition
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.unique_global_minimizer
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.contrast_linear
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.unbiasedWeights_iff
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.varianceFactor_exact
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.aitken_variance_gap
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.contrast_unbiased
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.contrast_variance
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.gaussMarkov
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.strict_improvement_over_ols_iff
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.coincides_with_ols_iff_constant
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.inverseCalibration_derivative
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.inverseCalibration_standardError
+          - ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression.interpolationSE_strictMono
+
+  - id: M4-W10-PhotolysisRate
+    title: "Photolysis rates from actinic flux and quantum yields"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/PhotolysisRate.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.frequency_eq_integral
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.frequency_constant_band
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.frequency_two_bands
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.frequency_nonneg
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.tripletFrequency_le_nonradiative
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.frequency_dark
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.frequency_scale
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.frequency_add
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.actinicFlux_at_depth
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.frequency_at_depth
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.frequency_lt_surface
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.concentration_eq_exponential
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.concentration_constant_in_dark
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.eFoldingTime_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate.meanLifetime_eq_reciprocal
+
+  - id: M4-W10-RadiativeForcing
+    title: "Logarithmic radiative forcing by greenhouse gases"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/RadiativeForcing.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.opticalDepth_of_boltzmann_ratio
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.existsUnique_unitDepth
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.edge_shift
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_eq_contrast_mul_shift
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_log_ratio
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.co2_forcing
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_add
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_strictMono
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.marginal_forcing_strictAnti
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.fixed_increment_strictAnti
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_mul_concentration
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.doubling_forcing
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.doubling_baseline_independent
+          - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.co2_doubling_bounds
+
+  - id: M4-W10-DiffusionControlled
+    title: "Diffusion-controlled reaction rates and the Smoluchowski encounter rate"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/DiffusionControlled.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.DiffusionControlled
+        declarations:
+          - ChemPaperLib.Kinetics.DiffusionControlled.radialCurrent_constant
+          - ChemPaperLib.Kinetics.DiffusionControlled.exterior_concentration
+          - ChemPaperLib.Kinetics.DiffusionControlled.exterior_solution_exists
+          - ChemPaperLib.Kinetics.DiffusionControlled.absorbing_concentration
+          - ChemPaperLib.Kinetics.DiffusionControlled.absorbing_flux
+          - ChemPaperLib.Kinetics.DiffusionControlled.smoluchowski_rate
+          - ChemPaperLib.Kinetics.DiffusionControlled.relativeDiffusivity_add
+          - ChemPaperLib.Kinetics.DiffusionControlled.stokesEinstein_relativeDiffusivity
+          - ChemPaperLib.Kinetics.DiffusionControlled.equivalentSphere_encounterRate
+          - ChemPaperLib.Kinetics.DiffusionControlled.radiation_surfaceConcentration
+          - ChemPaperLib.Kinetics.DiffusionControlled.collinsKimball_rate
+          - ChemPaperLib.Kinetics.DiffusionControlled.encounter_captureProbability
+          - ChemPaperLib.Kinetics.DiffusionControlled.observedRate_eq_encounterRate_mul_probability
+          - ChemPaperLib.Kinetics.DiffusionControlled.reactionControlled_limit
+          - ChemPaperLib.Kinetics.DiffusionControlled.diffusionControlled_limit
+
+  - id: M4-W10-AvramiKinetics
+    title: "Johnson-Mehl-Avrami-Kolmogorov transformation kinetics"
+    domain: MaterialsAndSolidState
+    kind: core_library
+    path: ChemPaperLib/MaterialsAndSolidState/AvramiKinetics.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.MaterialsAndSolidState.AvramiKinetics
+        declarations:
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.extendedVolume_eq
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.poissonOverlap_solution
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.continuousNucleation_law
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.sphericalGrowth_law
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_zero
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_strictMonoOn
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_tendsto_one
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_bounds
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_hasDerivAt
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.rate_hasDerivAt
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_inflection
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.rate_unique_maximum
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_eq_half_iff
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_affine
+          - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_slope
+
+  - id: M4-W10-BornLandeLattice
+    title: "Born-Lande lattice energy and bulk modulus"
+    domain: MaterialsAndSolidState
+    kind: core_library
+    path: ChemPaperLib/MaterialsAndSolidState/BornLandeLattice.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.MaterialsAndSolidState.BornLandeLattice
+        declarations:
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.potential_hasDerivAt
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibriumSpacing_pos
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibriumSpacing_power
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.stationary_iff_eq_equilibrium
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_repulsion
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_strict_global_min
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_energy
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.bornLande_molar_energy
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_curvature_hasDerivAt
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_curvature_pos
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_bulkModulus
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_bulkModulus_pos
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.rocksalt_bulkModulus
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.cohesiveEnergy_madelung_scale
+          - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.cohesiveEnergy_charge_scale
+
+  - id: M4-W8-BensonGroupAdditivity
+    title: "Benson group additivity for ideal-gas thermochemistry"
+    domain: OrganicAndInorganic
+    kind: core_library
+    path: ChemPaperLib/OrganicAndInorganic/BensonGroupAdditivity.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity
+        declarations:
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.enthalpy_count_formula
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.enthalpy_append
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.composition_of_perm
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.distinct_chains_same_estimates
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.isomers_prescribed_enthalpy_gap
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.symmetry_entropy_shift
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.reaction_enthalpy
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.reaction_entropy
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.reaction_heatCapacity
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.group_balanced_cancellation
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.isodesmic_cancellation
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.homologous_CH2_increment
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.homologous_exchange
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.entropy_of_permuted_groups
+          - ChemPaperLib.OrganicAndInorganic.BensonGroupAdditivity.reaction_uncertainty
+
+  - id: M4-W8-CarbocationHyperconjugationStability
+    title: "Carbocation stability, hyperconjugation and substituent ordering"
+    domain: OrganicAndInorganic
+    kind: core_library
+    path: ChemPaperLib/OrganicAndInorganic/CarbocationHyperconjugationStability.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability
+        declarations:
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.exactShift_balance
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.secondOrderShift_formula
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.secondOrderShift_error_bound
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.secondOrderShift_neg
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.betaCH_counts
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.betaCH_strictMono
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_eq
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_strictMono
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.stabilization_difference
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.seriesStability_strictMono
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.methyl_primary_secondary_tertiary
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.hydrideAffinity_balance
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.hydrideAffinity_series
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.rearrangement_downhill_iff
+          - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.hammond_downhill_rearrangement
+
+  - id: M4-W8-VSEPRGeometryPrediction
+    title: "Valence-shell electron-pair repulsion: steric-number classification and lone-pair ordering"
+    domain: OrganicAndInorganic
+    kind: core_library
+    path: ChemPaperLib/OrganicAndInorganic/VSEPRGeometryPrediction.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction
+        declarations:
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.centered_simplex_minimizes
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.linear_minimum_angle
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.trigonal_minimum_angle
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.tetrahedral_minimum_angle
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.trigonal_bipyramid_minimum
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.octahedral_minimum
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.steric_number_unique_parent
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.pair_repulsion_order
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.pyramidal_bond_angle_compression
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.bipyramid_right_angles
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.bipyramid_preferred_iff
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.single_lone_equatorial
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.double_lone_equatorial
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.octahedral_preferred_iff
+          - ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction.octahedral_trans_before_cis
+
+  - id: M4-W10-OsmoticVirial
+    title: "Osmotic pressure and second virial coefficient of polymer solutions"
+    domain: PolymerAndSoftMatter
+    kind: core_library
+    path: ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial
+        declarations:
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.solventPotential_eq_freeEnergy_sub
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.solventPotential_hasDerivAt_totalFreeEnergy
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_eq_iff_equilibrium
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_zero
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.logTail_abs_le
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial_factored
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_remainder_bound
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_pos_iff
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_zero_iff
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_neg_iff
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.idealPressure_strictMono
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_hasDerivAt_zero
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.reducedPressure_tendsto_inv_molarMass
+          - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_div_ideal_tendsto_one
+
+  - id: M4-W10-SmoluchowskiCoagulation
+    title: "Smoluchowski coagulation of Brownian particles"
+    domain: PolymerAndSoftMatter
+    kind: core_library
+    path: ChemPaperLib/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation
+        declarations:
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.absorbingKernel_eq
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.equalSphereKernel_eq
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.equalSphereKernel_radius_independent
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.stickingRate_bound
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.number_hasDerivAt
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.mass_conserved
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.numberProfile_hasDerivAt
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.numberSolution_unique
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.halfTime_characterization
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.monodisperse_initial
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.monodisperse_number
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.monodisperse_mass
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.monodisperse_solves
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.monodisperse_unique
+          - ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation.meanSize_linear
+
+  - id: M4-W10-WettingCapillarity
+    title: "Young equation and capillary pressure"
+    domain: PolymerAndSoftMatter
+    kind: core_library
+    path: ChemPaperLib/PolymerAndSoftMatter/WettingCapillarity.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity
+        declarations:
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.contactEnergy_firstVariation
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngEquation_of_localMin
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.contactAngle_of_localMin
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.filmEnergyChange_eq
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.completeWetting_iff
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.completeWetting_iff_angle_zero
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.partialWetting_iff
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngEquation_of_partialWetting
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.parallelArea_firstVariation
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.sweptVolume_hasDerivAt
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.normalEnergy_firstVariation
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_iff_stationary
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_principalRadii
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_sphere
+          - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.jurin_height
+
+  - id: M4-W10-DopplerBroadening
+    title: "Doppler broadening, Gaussian line shape and the Voigt profile"
+    domain: SpectroscopyAndPhotochemistry
+    kind: core_library
+    path: ChemPaperLib/SpectroscopyAndPhotochemistry/DopplerBroadening.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening
+        declarations:
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_eq_velocityDensity
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.doppler_changeOfVariables
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_integral
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_symmetric
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_unique_peak
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_halfMaximum_iff
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_eq
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_temperature_scale
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_mass_scale
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_molar
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_convolution
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_integral
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_symmetric
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_tendsto_gaussian
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_tendsto_lorentzian
+
+  - id: M4-W8-DensityOfStates
+    title: "Density of states and the Laplace transform relation to the partition function"
+    domain: StatisticalMechanics
+    kind: core_library
+    path: ChemPaperLib/StatisticalMechanics/DensityOfStates.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.StatisticalMechanics.DensityOfStates
+        declarations:
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.kineticSublevel_eq_ball
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.freeParticleCount_eq
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.freeParticleDensity_eq
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.freeParticleDensity_three
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.canonicalPartition_eq_laplace
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.partition_convolution
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.partition_pos
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.partition_hasDerivAt
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.meanEnergy_eq_neg_deriv_logPartition
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.energyVariance_eq_second_deriv_logPartition
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.logPartition_second_deriv_nonneg
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.logPartition_convexOn
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.powerLawPartition_eq
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.powerLawPartition_pos
+          - ChemPaperLib.StatisticalMechanics.DensityOfStates.freeParticlePartition_eq
+
+  - id: M4-W8-KineticTheory
+    title: "Kinetic theory, Maxwell velocity distribution and collision frequency"
+    domain: StatisticalMechanics
+    kind: core_library
+    path: ChemPaperLib/StatisticalMechanics/KineticTheory.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.StatisticalMechanics.KineticTheory
+        declarations:
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.radial_reduction
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.speedDensity_normalized
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.velocityDensity_normalized
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.maxwell_stationary
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.meanSpeed_eq
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.meanSquareSpeed_eq
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.rmsSpeed_eq
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.speedDensity_hasDerivAt
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.mostProbableSpeed_unique
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.meanToMode_ratio
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.characteristicSpeeds_ordered
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.entropy_maximal
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.relativeVelocityDensity_eq
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.collisionFrequency_eq
+          - ChemPaperLib.StatisticalMechanics.KineticTheory.meanFreePath_eq
+
+  - id: M4-W8-CayleyPrufer
+    title: "Cayley formula and Prufer sequences for trees"
+    domain: Structure
+    kind: core_library
+    path: ChemPaperLib/Structure/CayleyPrufer.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Structure.CayleyPrufer
+        declarations:
+          - ChemPaperLib.Structure.CayleyPrufer.encode_length
+          - ChemPaperLib.Structure.CayleyPrufer.degree_eq_count_add_one
+          - ChemPaperLib.Structure.CayleyPrufer.count_eq_degree_sub_one
+          - ChemPaperLib.Structure.CayleyPrufer.leaf_iff_absent
+          - ChemPaperLib.Structure.CayleyPrufer.decode_encode
+          - ChemPaperLib.Structure.CayleyPrufer.encode_decode
+          - ChemPaperLib.Structure.CayleyPrufer.encode_bijective
+          - ChemPaperLib.Structure.CayleyPrufer.decode_bijective
+          - ChemPaperLib.Structure.CayleyPrufer.cayley_formula
+          - ChemPaperLib.Structure.CayleyPrufer.degree_decode
+          - ChemPaperLib.Structure.CayleyPrufer.tree_degree_sum
+          - ChemPaperLib.Structure.CayleyPrufer.word_multiplicity_count
+          - ChemPaperLib.Structure.CayleyPrufer.prescribed_degree_count
+          - ChemPaperLib.Structure.CayleyPrufer.prescribed_degree_factorial
+          - ChemPaperLib.Structure.CayleyPrufer.degree_sequence_realizable
+
+  - id: M4-W8-WienerIndex
+    title: "Wiener index of trees and extremal values"
+    domain: Structure
+    kind: core_library
+    path: ChemPaperLib/Structure/WienerIndex.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Structure.WienerIndex
+        declarations:
+          - ChemPaperLib.Structure.WienerIndex.wienerIndex_unordered
+          - ChemPaperLib.Structure.WienerIndex.twice_wienerIndex
+          - ChemPaperLib.Structure.WienerIndex.component_dist
+          - ChemPaperLib.Structure.WienerIndex.wienerIndex_components
+          - ChemPaperLib.Structure.WienerIndex.cutSide_partition
+          - ChemPaperLib.Structure.WienerIndex.wienerIndex_edge_cuts
+          - ChemPaperLib.Structure.WienerIndex.cutSide_card_sum
+          - ChemPaperLib.Structure.WienerIndex.tree_lower_bound
+          - ChemPaperLib.Structure.WienerIndex.wienerIndex_star
+          - ChemPaperLib.Structure.WienerIndex.tree_transmission_le
+          - ChemPaperLib.Structure.WienerIndex.tree_upper_bound
+          - ChemPaperLib.Structure.WienerIndex.path_dist
+          - ChemPaperLib.Structure.WienerIndex.wienerIndex_path
+          - ChemPaperLib.Structure.WienerIndex.tree_bounds
+          - ChemPaperLib.Structure.WienerIndex.star_le_tree_le_path
+
+  - id: M4-W8-AdsorptionRelaxation
+    title: "Adsorption-desorption relaxation kinetics"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/AdsorptionRelaxation.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.desorption_le_rate
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.rate_strictMono_pressure
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_iff_zero_flux
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_eq_langmuir
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_mem_unitInterval
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.netFlux_eq_centered
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.solution_formula
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.existsUnique_solution
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.solution_isGlobalForwardSolution
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.solution_monotone_from_below
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.solution_antitone_from_above
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.solution_tendsto_equilibrium
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.solution_mem_unitInterval
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_iff
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_strictAntiOn_pressure
+
+  - id: M4-W8-AdsorptionVanHoff
+    title: "van 't Hoff temperature dependence of adsorption equilibrium"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/AdsorptionVanHoff.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.fixedState_gibbs_difference
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_of_freeEnergy_balance
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_eq_exp
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.logEquilibriumConstant_hasDerivAt
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_intervalIntegral
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_log_ratio
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_hasDerivAt
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_strictAntiOn
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.isobarCoverage_hasDerivAt
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.isobarCoverage_strictAntiOn
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.isosterePressure_pos
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.coverage_eq_iff_pressure_eq_isostere
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.logIsosterePressure_hasDerivAt
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_eq_neg_enthalpy
+          - ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_independent_of_coverage
+
+  - id: M4-W10-CatalyticCycle
+    title: "Steady-state catalytic cycles and detailed balance"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/CatalyticCycle.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.loading_conserved
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.steady_flux_and_loading
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.steady_coverages_iff
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.steady_rate_formula
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.existsUnique_steady_rate
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.turnover_direction
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.zero_iff_detailed_balance
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.equilibrium_constant_product
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.operating_product_ratio
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.cycle_flux_direction
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.campbell_sum_of_homogeneous
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.steady_rate_unique
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.cycle_campbell_sum
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.twoStep_scaling
+          - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.twoStep_campbell_sum
+
+  - id: M4-W8-Deactivation
+    title: "First-order catalyst deactivation and time on stream"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/Deactivation.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.Deactivation
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.firstOrder_exp_solution
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.firstOrder_unique
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.firstOrder_forwardSolution
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.firstOrder_strictAnti
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.firstOrder_halfLife_iff
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.secondOrder_solution
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.secondOrder_unique
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.conversion_of_balance
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.exitConversion_strictAnti
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.cumulativeYield_eq
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.cumulativeYield_strictAnti
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.cumulativeYield_tendsto
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.constantRate_iff_reciprocalTemperature
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.constantRate_feasible_iff
+          - ChemPaperLib.SurfaceAndCatalysis.Deactivation.constantRate_temperature_strictMono
+
+  - id: M4-W10-EleyRideal
+    title: "Eley-Rideal kinetics between adsorbed and gas-phase species"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/EleyRideal.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.EleyRideal
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_eq
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.impact_rate_of_site_balance
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_linear_pB
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_strictMono_pB
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_tendsto_atTop_pB
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pB_eq_one
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_strictMonoOn_pA
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_lt_saturation
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_tendsto_saturation
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_hasDerivAt_pA
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pA_eq
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pA_tendsto_one
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pA_tendsto_zero
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.langmuirHinshelwoodRate_tendsto_zero
+          - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.eventually_langmuirHinshelwoodRate_lt_rate
+
+  - id: M4-W10-LangmuirHinshelwood
+    title: "Langmuir-Hinshelwood bimolecular surface kinetics"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/LangmuirHinshelwood.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq_of_siteBalance
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_pos
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_hasDerivAt
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictMonoOn
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictAntiOn
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_at_optimalPressure
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_maximal_iff
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.coverage1_at_optimalPressure
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_at_optimalPressure
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_quarter
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_eq
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_low
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_at_optimalPressure
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_high
+
+  - id: M4-W8-SiteBlocking
+    title: "Site blocking by poisons and promoters"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: ChemPaperLib/SurfaceAndCatalysis/SiteBlocking.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SurfaceAndCatalysis.SiteBlocking
+        declarations:
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.accessibleSites_of_conservation
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.ensembleRate_eq
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.poisoningFactor_eq
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_coverage
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.ensembleRate_endpoints
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.ensembleRate_pos_iff
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_size
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictMono_poisonPressure
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictAnti_reactantPressure
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictMono_reactantPressure
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.equilibriumPoisoningFactor_eq
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.promotedRate_eq
+          - ChemPaperLib.SurfaceAndCatalysis.SiteBlocking.promotedRate_gt
+
+  - id: M4-W8-Thermochemistry
+    title: "Hess's law and Kirchhoff's law for reaction enthalpies"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/Thermochemistry.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.Thermochemistry
+        declarations:
+          - ChemPaperLib.Thermodynamics.Thermochemistry.reactionEnthalpy_eq_state_difference
+          - ChemPaperLib.Thermodynamics.Thermochemistry.formationEnthalpy_reference
+          - ChemPaperLib.Thermodynamics.Thermochemistry.reactionEnthalpy_eq_formation_difference
+          - ChemPaperLib.Thermodynamics.Thermochemistry.formation_difference_of_balanced_network
+          - ChemPaperLib.Thermodynamics.Thermochemistry.hess_sum
+          - ChemPaperLib.Thermodynamics.Thermochemistry.hess_path_independence
+          - ChemPaperLib.Thermodynamics.Thermochemistry.hess_cycle
+          - ChemPaperLib.Thermodynamics.Thermochemistry.reactionEnthalpy_reverse
+          - ChemPaperLib.Thermodynamics.Thermochemistry.kirchhoff_hasDerivAt
+          - ChemPaperLib.Thermodynamics.Thermochemistry.kirchhoff_deriv_products_minus_reactants
+          - ChemPaperLib.Thermodynamics.Thermochemistry.kirchhoff_integral
+          - ChemPaperLib.Thermodynamics.Thermochemistry.kirchhoff_constant_heat_capacity
+          - ChemPaperLib.Thermodynamics.Thermochemistry.kirchhoff_phase_transition
+          - ChemPaperLib.Thermodynamics.Thermochemistry.reactionEnthalpy_sub_internalEnergy
+          - ChemPaperLib.Thermodynamics.Thermochemistry.idealGas_reactionEnthalpy_sub_internalEnergy
+
+  - id: M4-W9-ResidenceTimeDistribution
+    title: "Residence time distributions of ideal reactors"
+    domain: ChemicalEngineering
+    kind: core_library
+    path: ChemPaperLib/ChemicalEngineering/ResidenceTimeDistribution.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution
+        declarations:
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.cstr_from_balance
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.cstr_cumulative
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.pfr_delay
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.pfr_mean
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.pfr_variance
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.series_erlang
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.series_one_eq_cstr
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.series_normalization
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.series_mean
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.series_variance
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.cstr_normalization
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.cstr_mean
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.cstr_variance
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.series_variance_strictAnti
+          - ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution.series_variance_tendsto
+
+  - id: M4-W9-OpenNetworks
+    title: "Open reaction networks as cospans of finite sets"
+    domain: Composition
+    kind: core_library
+    path: ChemPaperLib/Composition/OpenNetworks.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Composition.OpenNetworks
+        declarations:
+          - ChemPaperLib.Composition.OpenNetworks.glue_boundary
+          - ChemPaperLib.Composition.OpenNetworks.glue_universal
+          - ChemPaperLib.Composition.OpenNetworks.glue_left_injective
+          - ChemPaperLib.Composition.OpenNetworks.glue_right_injective
+          - ChemPaperLib.Composition.OpenNetworks.compose_stoich
+          - ChemPaperLib.Composition.OpenNetworks.tensor_stoich
+          - ChemPaperLib.Composition.OpenNetworks.compose_assoc
+          - ChemPaperLib.Composition.OpenNetworks.compose_left_unit
+          - ChemPaperLib.Composition.OpenNetworks.compose_right_unit
+          - ChemPaperLib.Composition.OpenNetworks.tensor_assoc
+          - ChemPaperLib.Composition.OpenNetworks.tensor_left_unit
+          - ChemPaperLib.Composition.OpenNetworks.tensor_right_unit
+          - ChemPaperLib.Composition.OpenNetworks.tensor_braiding
+          - ChemPaperLib.Composition.OpenNetworks.braiding_involutive
+          - ChemPaperLib.Composition.OpenNetworks.interchange
+
+  - id: M4-W9-PopulationAnalysis
+    title: "Population analysis and charge partitioning"
+    domain: ComputationalChemistry
+    kind: core_library
+    path: ChemPaperLib/ComputationalChemistry/PopulationAnalysis.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.ComputationalChemistry.PopulationAnalysis
+        declarations:
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.population_eq_sum_diagonal
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.sum_population_eq_trace
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.sum_population_eq_electron_count
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.sum_charge_eq_molecular_charge
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.population_eq_net_add_overlap
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.population_eq_net_add_half_pair_overlap
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.population_orthonormal_basis
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.orbital_density_trace
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.closed_shell_density_trace
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.transformed_density_overlap
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.atomProjector_commutes_of_block_diagonal
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.population_invariant_within_atom
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.charge_invariant_within_atom
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.mixingRotation_orthogonal
+          - ChemPaperLib.ComputationalChemistry.PopulationAnalysis.mixingRotation_strictly_changes_charge
+
+  - id: M4-W9-DebyeHuckelActivity
+    title: "Debye-Huckel activity coefficients and ionic strength"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/DebyeHuckelActivity.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.DebyeHuckelActivity
+        declarations:
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_nonneg
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_linear
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.neutralComponents_add
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_one_one
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_one_two
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_two_two
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.atmospherePotential_tendsto
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.chargingEnergy_eq
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength_eq
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.log_singleIonActivity
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.log_meanActivity
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.log10_meanActivity
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_eq_exp
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_tendsto_one
+          - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_strictAntiOn
+
+  - id: M4-W9-GeothermalConduction
+    title: "Steady geothermal heat conduction"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/GeothermalConduction.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.upwardFlux_eq_conductivity_mul_deriv
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.flux_eq_surface_sub_production
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.gradient_eq_affine
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.steady_temperature_curvature
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.temperature_eq_quadratic
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.surface_data_unique
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.no_production_linear_unique
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.surface_flux_eq_basal_plus_production
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.basal_flux_data_unique
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.endpoint_temperatures_unique
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.flux_strictAntiOn
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.gradient_strictAntiOn
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.temperature_strictMonoOn
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.basal_temperature_excess
+          - ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction.modelAssumptions_nonempty
+
+  - id: M4-W13-LiebigMinimum
+    title: "Liebig's law of the minimum"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/LiebigMinimum.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.feasible_iff_le_minimum
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.growth_eq_minimum
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.exists_limiting_resource
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.growth_mono
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.growth_scale_invariant_of_individual
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.scale_invariance_converse_counterexample
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.nonlimiting_enrichment_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.nonlimiting_marginal_zero
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.limiting_growth_increment
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.limiting_enrichment_strict_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.tied_enrichment_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.limiting_plateau_counterexample
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.enrichment_strict_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.budget_growth_eq_minimum
+          - ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum.budget_growth_scales
+
+  - id: M4-W9-MetalSpeciation
+    title: "Metal-ligand speciation and conditional formation constants"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/MetalSpeciation.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.total_eq_free_mul_bindingSum
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.fraction_eq_alpha
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.alpha_mem_Ioo
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.sum_alpha
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.variance_pos
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.hasDerivAt_mean_log
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.strictMonoOn_mean
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.tendsto_mean_zero
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.tendsto_mean_atTop
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.alpha_ratio
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.dominance_shift
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.conditional_cumulative
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.conditional_formation
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.conditional_formation_le
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation.conditional_monoprotic
+
+  - id: M4-W13-PhaseBoundaryClapeyron
+    title: "Clapeyron equation for phase boundaries"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.twoPhase_degreesOfFreedom
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.chemicalPotential_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.coexistence_tangent
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.coexistence_enthalpy_jump
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.zero_volume_jump_forces_zero_entropy_jump
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clapeyron_entropy_slope
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clapeyron_enthalpy_slope
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.pressure_slope_pos_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.coexistence_pressure_strictMonoOn
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.idealVapour_volume_jump
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.idealVapour_log_slope_finiteLiquid
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_pressure_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_log_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_two_temperatures
+          - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.modelAssumptions_realizable
+
+  - id: M4-W9-CourantFischer
+    title: "Courant-Fischer min-max principle and eigenvalue interlacing"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/CourantFischer.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.CourantFischer
+        declarations:
+          - ChemPaperLib.Foundations.CourantFischer.rayleigh_at_eigenvector
+          - ChemPaperLib.Foundations.CourantFischer.spectral_tail_maximum
+          - ChemPaperLib.Foundations.CourantFischer.spectral_head_minimum
+          - ChemPaperLib.Foundations.CourantFischer.exists_rayleigh_ge
+          - ChemPaperLib.Foundations.CourantFischer.exists_rayleigh_le
+          - ChemPaperLib.Foundations.CourantFischer.subspace_extrema
+          - ChemPaperLib.Foundations.CourantFischer.courant_fischer_min_max
+          - ChemPaperLib.Foundations.CourantFischer.courant_fischer_max_min
+          - ChemPaperLib.Foundations.CourantFischer.compression_rayleigh
+          - ChemPaperLib.Foundations.CourantFischer.compression_interlacing
+          - ChemPaperLib.Foundations.CourantFischer.principal_interlacing
+          - ChemPaperLib.Foundations.CourantFischer.principal_interlacing_codim_one
+          - ChemPaperLib.Foundations.CourantFischer.rayleigh_directional_derivative
+          - ChemPaperLib.Foundations.CourantFischer.rayleigh_stationary_iff
+          - ChemPaperLib.Foundations.CourantFischer.stationary_values_eq_spectrum
+
+  - id: M4-W13-KKTDuality
+    title: "Karush-Kuhn-Tucker conditions and Lagrangian duality"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/KKTDuality.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.KKTDuality
+        declarations:
+          - ChemPaperLib.Foundations.KKTDuality.feasible_convex
+          - ChemPaperLib.Foundations.KKTDuality.lagrangian_convex
+          - ChemPaperLib.Foundations.KKTDuality.lagrangian_le_objective
+          - ChemPaperLib.Foundations.KKTDuality.weak_duality
+          - ChemPaperLib.Foundations.KKTDuality.weak_duality_values
+          - ChemPaperLib.Foundations.KKTDuality.lower_bound_multipliers
+          - ChemPaperLib.Foundations.KKTDuality.dual_attainment
+          - ChemPaperLib.Foundations.KKTDuality.strong_duality_of_slater
+          - ChemPaperLib.Foundations.KKTDuality.complementary_slackness
+          - ChemPaperLib.Foundations.KKTDuality.support_subset_active
+          - ChemPaperLib.Foundations.KKTDuality.kkt_necessary
+          - ChemPaperLib.Foundations.KKTDuality.kkt_sufficient
+          - ChemPaperLib.Foundations.KKTDuality.optimal_iff_kkt
+          - ChemPaperLib.Foundations.KKTDuality.kkt_iff_zero_gap
+          - ChemPaperLib.Foundations.KKTDuality.active_with_zero_multiplier
+
+  - id: M4-W13-Majorization
+    title: "Karamata majorization inequality and Schur convexity"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/Majorization.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.Majorization
+        declarations:
+          - ChemPaperLib.Foundations.Majorization.majorizes_refl
+          - ChemPaperLib.Foundations.Majorization.majorizes_trans
+          - ChemPaperLib.Foundations.Majorization.majorizes_perm
+          - ChemPaperLib.Foundations.Majorization.transfer_preserves_sum
+          - ChemPaperLib.Foundations.Majorization.reachable_perm
+          - ChemPaperLib.Foundations.Majorization.reachable_of_majorizes
+          - ChemPaperLib.Foundations.Majorization.transfer_convex_le
+          - ChemPaperLib.Foundations.Majorization.schur_convex
+          - ChemPaperLib.Foundations.Majorization.karamata
+          - ChemPaperLib.Foundations.Majorization.majorizes_iff_excess
+          - ChemPaperLib.Foundations.Majorization.transfer_majorizes
+          - ChemPaperLib.Foundations.Majorization.majorizes_iff_reachable
+          - ChemPaperLib.Foundations.Majorization.noncrossing_counterexample
+          - ChemPaperLib.Foundations.Majorization.majorizes_constant
+          - ChemPaperLib.Foundations.Majorization.majorizes_mean
+
+  - id: M4-W13-MatrixInversionUpdate
+    title: "Sherman-Morrison-Woodbury rank-one update identities"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/MatrixInversionUpdate.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.MatrixInversionUpdate
+        declarations:
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.block_ldu
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.det_block_top
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.det_block_bottom
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.block_isUnit_iff
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.inv_block_top
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.inv_block_bottom
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.det_lowRank_update
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.woodbury
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.rankOne_mulVec
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.det_rankOne_update
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.det_one_add_rankOne
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.rankOne_isUnit_iff
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.rankOne_kernel_of_zero
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.sherman_morrison
+          - ChemPaperLib.Foundations.MatrixInversionUpdate.rankOne_solve
+
+  - id: M4-W9-MatrixTree
+    title: "Matrix-tree theorem and spanning-tree enumeration"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/MatrixTree.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.MatrixTree
+        declarations:
+          - ChemPaperLib.Foundations.MatrixTree.incidence_transpose_mulVec
+          - ChemPaperLib.Foundations.MatrixTree.laplacian_quadratic_form
+          - ChemPaperLib.Foundations.MatrixTree.laplacian_quadratic_nonneg
+          - ChemPaperLib.Foundations.MatrixTree.laplacian_kernel_iff
+          - ChemPaperLib.Foundations.MatrixTree.kernel_finrank
+          - ChemPaperLib.Foundations.MatrixTree.kernel_eq_span_componentIndicators
+          - ChemPaperLib.Foundations.MatrixTree.incidence_minor_trichotomy
+          - ChemPaperLib.Foundations.MatrixTree.abs_minor_eq_one_iff_spanningTree
+          - ChemPaperLib.Foundations.MatrixTree.cauchy_binet_gram
+          - ChemPaperLib.Foundations.MatrixTree.principal_cofactor_eq_treeCount
+          - ChemPaperLib.Foundations.MatrixTree.cofactor_eq_treeCount
+          - ChemPaperLib.Foundations.MatrixTree.charpoly_linear_coeff_minors
+          - ChemPaperLib.Foundations.MatrixTree.charpoly_linear_coeff_treeCount
+          - ChemPaperLib.Foundations.MatrixTree.laplacian_hermitian
+          - ChemPaperLib.Foundations.MatrixTree.treeCount_eq_eigenvalue_product
+
+  - id: M4-W9-PerronFrobenius
+    title: "Perron-Frobenius theorem for nonnegative matrices"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/PerronFrobenius.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.PerronFrobenius
+        declarations:
+          - ChemPaperLib.Foundations.PerronFrobenius.exists_perron
+          - ChemPaperLib.Foundations.PerronFrobenius.irreducible_vector_pos
+          - ChemPaperLib.Foundations.PerronFrobenius.irreducible_root_pos
+          - ChemPaperLib.Foundations.PerronFrobenius.irreducible_eigenspace_finrank
+          - ChemPaperLib.Foundations.PerronFrobenius.complexEigenvalue_iff
+          - ChemPaperLib.Foundations.PerronFrobenius.exists_spectral_radius
+          - ChemPaperLib.Foundations.PerronFrobenius.irreducible_left_vector
+          - ChemPaperLib.Foundations.PerronFrobenius.irreducible_rootMultiplicity
+          - ChemPaperLib.Foundations.PerronFrobenius.irreducible_perron
+          - ChemPaperLib.Foundations.PerronFrobenius.primitive_irreducible
+          - ChemPaperLib.Foundations.PerronFrobenius.primitive_perron
+          - ChemPaperLib.Foundations.PerronFrobenius.projector_idempotent
+          - ChemPaperLib.Foundations.PerronFrobenius.projector_rank
+          - ChemPaperLib.Foundations.PerronFrobenius.primitive_powers_tendsto
+          - ChemPaperLib.Foundations.PerronFrobenius.primitive_spectral_gap
+
+  - id: M4-W13-SchurComplement
+    title: "Schur complement criterion for block positive semidefiniteness"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/SchurComplement.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.SchurComplement
+        declarations:
+          - ChemPaperLib.Foundations.SchurComplement.block_ldu
+          - ChemPaperLib.Foundations.SchurComplement.block_det_factorization
+          - ChemPaperLib.Foundations.SchurComplement.block_isUnit_iff
+          - ChemPaperLib.Foundations.SchurComplement.block_complete_square
+          - ChemPaperLib.Foundations.SchurComplement.block_posSemidef_iff
+          - ChemPaperLib.Foundations.SchurComplement.block_posDef_iff
+          - ChemPaperLib.Foundations.SchurComplement.offDiagonal_counterexample
+          - ChemPaperLib.Foundations.SchurComplement.borderedPivot_isUnit
+          - ChemPaperLib.Foundations.SchurComplement.tangentLift_injective
+          - ChemPaperLib.Foundations.SchurComplement.constraint_iff_tangentLift
+          - ChemPaperLib.Foundations.SchurComplement.borderedSchur_eq_pullback
+          - ChemPaperLib.Foundations.SchurComplement.bordered_det_factorization
+          - ChemPaperLib.Foundations.SchurComplement.tangent_quadratic_eq
+          - ChemPaperLib.Foundations.SchurComplement.constrained_negative_iff
+          - ChemPaperLib.Foundations.SchurComplement.constrained_negative_iff_finite
+
+  - id: M4-W13-SeparationAndTangent
+    title: "Separating hyperplane theorem and Gibbs tangent construction"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/SeparationAndTangent.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.SeparationAndTangent
+        declarations:
+          - ChemPaperLib.Foundations.SeparationAndTangent.exists_projection_normal
+          - ChemPaperLib.Foundations.SeparationAndTangent.strict_separation_closed_point
+          - ChemPaperLib.Foundations.SeparationAndTangent.mem_iff_all_containing_halfspaces
+          - ChemPaperLib.Foundations.SeparationAndTangent.convex_interior_closure
+          - ChemPaperLib.Foundations.SeparationAndTangent.supporting_hyperplane_at_frontier
+          - ChemPaperLib.Foundations.SeparationAndTangent.supporting_slope_iff_secant_bounds
+          - ChemPaperLib.Foundations.SeparationAndTangent.exists_supporting_slope_iff_bounded_secants
+          - ChemPaperLib.Foundations.SeparationAndTangent.exists_supporting_slope_at_interior
+          - ChemPaperLib.Foundations.SeparationAndTangent.tangent_line_bounds_and_touches
+          - ChemPaperLib.Foundations.SeparationAndTangent.supporting_slope_eq_derivative
+          - ChemPaperLib.Foundations.SeparationAndTangent.supporting_slopes_bound_chord
+          - ChemPaperLib.Foundations.SeparationAndTangent.common_tangent_slope_eq_chord
+          - ChemPaperLib.Foundations.SeparationAndTangent.common_tangent_affine_on_mixtures
+          - ChemPaperLib.Foundations.SeparationAndTangent.gibbs_two_phase_common_tangent
+          - ChemPaperLib.Foundations.SeparationAndTangent.neg_sqrt_endpoint_no_supporting_slope
+
+  - id: M4-W13-AcidBaseCatalysis
+    title: "General acid-base catalysis and the Bronsted relation"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/AcidBaseCatalysis.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.AcidBaseCatalysis
+        declarations:
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.buffer_partition
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.observedRate_eq_background_add_buffer
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.observedRate_eq_weighted_totals
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.bronsted_slope_mem_Icc
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.bronsted_log_affine
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.intrinsic_log_hasDerivAt
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.intrinsic_slope_tendsto_zero_iff
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.intrinsic_eq_reference_mul_exp
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.leveledRate_of_proton_balance
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.molecularChannel_tendsto_zero
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.solvatedChannel_tendsto_specific
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.leveledRate_tendsto_specific
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.leveled_logSlope_tendsto_zero
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.unitSlope_tendsto_residual
+          - ChemPaperLib.Kinetics.AcidBaseCatalysis.unitSlope_not_specific
+
+  - id: M4-W13-RadicalPolymerization
+    title: "Radical polymerization kinetics and kinetic chain length"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/RadicalPolymerization.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.RadicalPolymerization
+        declarations:
+          - ChemPaperLib.Kinetics.RadicalPolymerization.steadyState_iff_flux_balance
+          - ChemPaperLib.Kinetics.RadicalPolymerization.steadyState_radical_eq_sqrt
+          - ChemPaperLib.Kinetics.RadicalPolymerization.existsUnique_steadyState
+          - ChemPaperLib.Kinetics.RadicalPolymerization.steadyState_zero_iff_zero_initiation
+          - ChemPaperLib.Kinetics.RadicalPolymerization.zero_termination_steadyState_iff
+          - ChemPaperLib.Kinetics.RadicalPolymerization.steadyState_radical_massAction
+          - ChemPaperLib.Kinetics.RadicalPolymerization.propagation_rate_law
+          - ChemPaperLib.Kinetics.RadicalPolymerization.propagation_scales_with_initiator
+          - ChemPaperLib.Kinetics.RadicalPolymerization.chainLength_iff_hazard_balance
+          - ChemPaperLib.Kinetics.RadicalPolymerization.existsUnique_chainLength
+          - ChemPaperLib.Kinetics.RadicalPolymerization.chainLength_eq_rate_ratio
+          - ChemPaperLib.Kinetics.RadicalPolymerization.chainLength_inverse_sqrt_law
+          - ChemPaperLib.Kinetics.RadicalPolymerization.chainLength_scales_with_initiator
+          - ChemPaperLib.Kinetics.RadicalPolymerization.no_finite_chainLength_at_zero_initiation
+          - ChemPaperLib.Kinetics.RadicalPolymerization.propagation_arrhenius_coefficient
+
+  - id: M4-W13-CurieWeiss
+    title: "Curie-Weiss law and mean-field ferromagnetism"
+    domain: MaterialsAndSolidState
+    kind: core_library
+    path: ChemPaperLib/MaterialsAndSolidState/CurieWeiss.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.MaterialsAndSolidState.CurieWeiss
+        declarations:
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.classical_slope
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.curie_law
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.molecular_field_response
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.curie_weiss_law
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.spin_second_moment
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.brillouin_canonical
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.brillouin_odd
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.brillouin_slope
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.classical_limit
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.brillouin_le_one
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.brillouin_lt_tangent
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.self_consistency
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.nonzero_equilibrium_iff
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.classical_transition
+          - ChemPaperLib.MaterialsAndSolidState.CurieWeiss.spin_curie_weiss_law
+
+  - id: M4-W9-EinsteinHeatCapacity
+    title: "Einstein model of lattice heat capacity"
+    domain: MaterialsAndSolidState
+    kind: core_library
+    path: ChemPaperLib/MaterialsAndSolidState/EinsteinHeatCapacity.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity
+        declarations:
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.oscillator_hasSum
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.partition_eq
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.finitePartition_tendsto
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.logPartition_hasDerivAt
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.oscillatorEnergy_eq
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.internalEnergy_eq
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.internalEnergy_hasDerivAt
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_eq
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_pos
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_strictMonoOn
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_lt_classical
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_tendsto_classical
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_eq_decay
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_decay_ratio
+          - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_tendsto_zero
+
+  - id: M4-W13-GriffithFracture
+    title: "Griffith criterion for brittle fracture"
+    domain: MaterialsAndSolidState
+    kind: core_library
+    path: ChemPaperLib/MaterialsAndSolidState/GriffithFracture.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.MaterialsAndSolidState.GriffithFracture
+        declarations:
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.openingVolume_eq
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.releasedEnergy_eq
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.energyReleaseRate_eq
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.totalEnergy_hasDerivAt
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.favourable_iff_release_exceeds_surfaceCost
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.criticalStress_eq
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.stationary_iff_criticalStress
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.favourable_iff_above_criticalStress
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.criticalStress_strictAntiOn_halfLength
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.criticalStress_strictMonoOn_surfaceEnergy
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.stationary_iff_criticalLength
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.energy_increment
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.stationary_strictGlobalMaximum
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.totalEnergy_strictAntiOn_beyond_criticalLength
+          - ChemPaperLib.MaterialsAndSolidState.GriffithFracture.zeroSurfaceEnergy_boundary
+
+  - id: M4-W13-VoigtReussBounds
+    title: "Voigt and Reuss bounds for elastic composites"
+    domain: MaterialsAndSolidState
+    kind: core_library
+    path: ChemPaperLib/MaterialsAndSolidState/VoigtReussBounds.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds
+        declarations:
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.uniform_strain_response
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.uniform_stress_response
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.voigt_eq_arithmetic
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.reuss_eq_harmonic
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.energy_excess
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.reuss_le_effective
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.effective_le_voigt
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.effective_eq_voigt_of_uniform_strain
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.effective_eq_reuss_of_uniform_stress
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.voigt_reuss_gap
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.bounds_coincide_iff
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.bounds_coincide_iff_same_stiffness
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.identical_phases_effective
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.pure_phase_effective
+          - ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds.distinct_phases_can_attain_either
+
+  - id: M4-W13-BetaDecayEnergetics
+    title: "Beta-decay energetics and the competition with electron capture"
+    domain: NuclearAndRadiochemistry
+    kind: core_library
+    path: ChemPaperLib/NuclearAndRadiochemistry/BetaDecayEnergetics.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics
+        declarations:
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.betaMinus_atomic
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.betaPlus_atomic
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.capture_atomic
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.betaMinus_open_iff
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.capture_open_iff
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.betaPlus_open_iff
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.capture_only_iff
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.betaPlus_implies_capture
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.energiesAtRecoil_interval
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.endpoint_at_recoil
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.endpoint_recoil_mass_shell
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.meanEnergy_fixed_shape
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.ultrarelativistic_mean
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.nonrelativistic_mean
+          - ChemPaperLib.NuclearAndRadiochemistry.BetaDecayEnergetics.no_common_mean_fraction
+
+  - id: M4-W13-ComptonScatteringKinematics
+    title: "Compton scattering kinematics and energy transfer"
+    domain: NuclearAndRadiochemistry
+    kind: core_library
+    path: ChemPaperLib/NuclearAndRadiochemistry/ComptonScatteringKinematics.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics
+        declarations:
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.scattering_balance
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.scattered_energy
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.scattered_energy_pos
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.reciprocal_energy_shift
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.wavelength_shift
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.forward_energy
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.backward_energy
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.scattered_energy_strictAntiOn
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.backward_minimum
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.recoil_energy_transfer
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.recoil_strictMonoOn
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.backward_maximum
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.recoil_edge
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.recoil_nonneg
+          - ChemPaperLib.NuclearAndRadiochemistry.ComptonScatteringKinematics.model_exists
+
+  - id: M4-W13-NuclearFissionEnergetics
+    title: "Fission energetics and the fissility parameter"
+    domain: NuclearAndRadiochemistry
+    kind: core_library
+    path: ChemPaperLib/NuclearAndRadiochemistry/NuclearFissionEnergetics.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics
+        declarations:
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.release_eq_binding_gain
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.fragment_surface_sum
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.fragment_coulomb_sum
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.symmetric_release
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.exothermic_iff
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.endothermic_example
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.fissility_eq_charge_mass_ratio
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.saddle_maximizes
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.barrier_eq_peak
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.barrier_antitone
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.barrier_zero_iff
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.rate_mono_charge_mass_ratio
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.kinetic_gain
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.kinetic_limit
+          - ChemPaperLib.NuclearAndRadiochemistry.NuclearFissionEnergetics.kinetic_limit_from_rest
+
+  - id: M4-W13-RadioactiveCountingStatistics
+    title: "Counting statistics and dead-time models in radioactivity measurement"
+    domain: NuclearAndRadiochemistry
+    kind: core_library
+    path: ChemPaperLib/NuclearAndRadiochemistry/RadioactiveCountingStatistics.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics
+        declarations:
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.binomialSlotLimit
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.intervalCountLaw
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.intervalCountMean
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.intervalCountVariance
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.emptyWindowProbability
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.paralysableRate
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.nonparalysableRate
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.nonparalysableStrictMono
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.nonparalysableCorrection
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.nonparalysableRange
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.nonparalysableCorrectionStrictMono
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.paralysableIncreasing
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.paralysableDecreasing
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.paralysableUniquePeak
+          - ChemPaperLib.NuclearAndRadiochemistry.RadioactiveCountingStatistics.paralysableTwoRates
+
+  - id: M4-W9-FreelyJointedChain
+    title: "Freely jointed chain statistics"
+    domain: PolymerAndSoftMatter
+    kind: core_library
+    path: ChemPaperLib/PolymerAndSoftMatter/FreelyJointedChain.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain
+        declarations:
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.bond_squaredLength
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.independent_product
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.cross_moment_zero
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.endpoint_mean_zero
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.component_second_moment
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.endpoint_mean_square
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.rms_eq
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.endpoint_characteristic
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.joint_gaussian_limit
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.component_gaussian_limit
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.component_characteristic
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.radialDensity_hasDerivAt
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.radialMode_stationary
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.radialMode_unique_max
+          - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.radialMode_lt_rms
+
+  - id: M4-W9-EinsteinCoefficients
+    title: "Einstein coefficients, stimulated emission and the Planck law"
+    domain: SpectroscopyAndPhotochemistry
+    kind: core_library
+    path: ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+        declarations:
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.modelAssumptions_nonempty
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckPrefactor_pos
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponential_gt_one
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponential_injective
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckDensity_pos
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.reduced_balance
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_density
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planck_match_constraint
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.coefficients_of_two_planck_matches
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.density_eq_planck_of_coefficients
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_density
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_match_iff
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.calibrated_wien_lt_planck
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_cannot_match_two_temperatures
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_cannot_match_all_temperatures
+
+  - id: M4-W9-VibrationalNormalModes
+    title: "Normal modes of polyatomic molecules and the GF eigenvalue problem"
+    domain: SpectroscopyAndPhotochemistry
+    kind: core_library
+    path: ChemPaperLib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
+        declarations:
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.rigid_finrank_nonlinear
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.rigid_finrank_linear
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.mem_vibrationalSubspace
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.vibrational_finrank_nonlinear
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.vibrational_finrank_linear
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.weightedHessian_isHermitian
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.generalized_iff_GF
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.generalized_iff_weighted
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.generalized_eigenvalue_nonneg
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalBasis_generalized
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalBasis_mass_orthogonal
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalBasis_force_orthogonal
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.kinetic_energy_decoupled
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.potential_energy_decoupled
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.harmonic_hamiltonian_decoupled
+
+  - id: M4-W9-PolyaEnumeration
+    title: "Polya enumeration theorem and cycle index polynomials"
+    domain: Structure
+    kind: core_library
+    path: ChemPaperLib/Structure/PolyaEnumeration.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Structure.PolyaEnumeration
+        declarations:
+          - ChemPaperLib.Structure.PolyaEnumeration.weighted_burnside
+          - ChemPaperLib.Structure.PolyaEnumeration.cycleLength_pos
+          - ChemPaperLib.Structure.PolyaEnumeration.sum_cycleLengths
+          - ChemPaperLib.Structure.PolyaEnumeration.colouringWeight_smul
+          - ChemPaperLib.Structure.PolyaEnumeration.fixedColouring_iff
+          - ChemPaperLib.Structure.PolyaEnumeration.cycleColouring_weight
+          - ChemPaperLib.Structure.PolyaEnumeration.fixedColouring_sum
+          - ChemPaperLib.Structure.PolyaEnumeration.polya_enumeration
+          - ChemPaperLib.Structure.PolyaEnumeration.cycleMonomial_of_partition
+          - ChemPaperLib.Structure.PolyaEnumeration.cycleMonomial_disjointUnion
+          - ChemPaperLib.Structure.PolyaEnumeration.cycleIndex_disjointUnion
+          - ChemPaperLib.Structure.PolyaEnumeration.cycleIndex_uniform
+          - ChemPaperLib.Structure.PolyaEnumeration.cycleIndex_one
+          - ChemPaperLib.Structure.PolyaEnumeration.benzene_fixed_pairs
+          - ChemPaperLib.Structure.PolyaEnumeration.benzene_disubstitution_orbits
+
+  - id: M4-W9-ActivityCoefficients
+    title: "Activities, activity coefficients and Henry's law in non-ideal mixtures"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/ActivityCoefficients.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.ActivityCoefficients
+        declarations:
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.chemicalPotential_activity
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.activity_factorization
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.excessChemicalPotential_log
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.idealChemicalPotential_limit
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.henry_standardState_conversion
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.excessGibbs_euler
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.logCoefficient_partial
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.molarExcessGibbs
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.idealExcessGibbs_limit
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.gibbsDuhem
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.binary_excess_derivative
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.binary_area_test
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.margules_logCoefficients
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.margules_gibbsDuhem
+          - ChemPaperLib.Thermodynamics.ActivityCoefficients.margules_infiniteDilution
+
+  - id: M4-W9-VanDerWaals
+    title: "Van der Waals equation, critical point and corresponding states"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/VanDerWaals.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.VanDerWaals
+        declarations:
+          - ChemPaperLib.Thermodynamics.VanDerWaals.pressure_hasDerivAt
+          - ChemPaperLib.Thermodynamics.VanDerWaals.pressure_deriv_hasDerivAt
+          - ChemPaperLib.Thermodynamics.VanDerWaals.isCritical_iff
+          - ChemPaperLib.Thermodynamics.VanDerWaals.existsUnique_criticalPoint
+          - ChemPaperLib.Thermodynamics.VanDerWaals.critical_pressure
+          - ChemPaperLib.Thermodynamics.VanDerWaals.critical_constants_iff
+          - ChemPaperLib.Thermodynamics.VanDerWaals.critical_compressibility
+          - ChemPaperLib.Thermodynamics.VanDerWaals.supercritical_deriv_neg
+          - ChemPaperLib.Thermodynamics.VanDerWaals.supercritical_strictAntiOn
+          - ChemPaperLib.Thermodynamics.VanDerWaals.subcritical_deriv_pos
+          - ChemPaperLib.Thermodynamics.VanDerWaals.subcritical_spinodal_interval
+          - ChemPaperLib.Thermodynamics.VanDerWaals.reducedVolume_gt_third
+          - ChemPaperLib.Thermodynamics.VanDerWaals.corresponding_states_equation
+          - ChemPaperLib.Thermodynamics.VanDerWaals.reducedPressure_eq
+          - ChemPaperLib.Thermodynamics.VanDerWaals.corresponding_states
+
+  - id: M4-W4-Gronwall
+    title: "Integral Gronwall and Bihari-LaSalle comparison bounds for chemical ODEs"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/Gronwall.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.Gronwall
+        declarations:
+          - ChemPaperLib.Dynamics.Gronwall.comparisonSolution_unique
+          - ChemPaperLib.Dynamics.Gronwall.nonautonomous_rate_solution
+          - ChemPaperLib.Dynamics.Gronwall.damped_trajectory_steadyState_bound
+          - ChemPaperLib.Dynamics.Gronwall.perturbed_trajectory_error_bound
+          - ChemPaperLib.Dynamics.Gronwall.nonautonomous_comparison
+          - ChemPaperLib.Dynamics.Gronwall.integral_gronwall_bound
+          - ChemPaperLib.Dynamics.Gronwall.concentration_integral_affine_bound
+          - ChemPaperLib.Dynamics.Gronwall.solution_unique
+          - ChemPaperLib.Dynamics.Gronwall.subsolution_le_comparison
+          - ChemPaperLib.Dynamics.Gronwall.biharyQuadratic_init
+          - ChemPaperLib.Dynamics.Gronwall.biharyQuadratic_hasDerivAt
+          - ChemPaperLib.Dynamics.Gronwall.biharyQuadratic_pos
+          - ChemPaperLib.Dynamics.Gronwall.blowUpTime_pos
+          - ChemPaperLib.Dynamics.Gronwall.biharyQuadratic_comparison_bound
+          - ChemPaperLib.Dynamics.Gronwall.biharyQuadratic_integral_bound
+
+  - id: M4-W4-DimensionalAnalysis
+    title: "Dimensional analysis and the Buckingham pi theorem"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/DimensionalAnalysis.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.DimensionalAnalysis
+        declarations:
+          - ChemPaperLib.Foundations.DimensionalAnalysis.zero_isDimensionless
+          - ChemPaperLib.Foundations.DimensionalAnalysis.isDimensionless_iff_mem_span
+          - ChemPaperLib.Foundations.DimensionalAnalysis.isDimensionless_add
+          - ChemPaperLib.Foundations.DimensionalAnalysis.isDimensionless_smul
+          - ChemPaperLib.Foundations.DimensionalAnalysis.rankNullity
+          - ChemPaperLib.Foundations.DimensionalAnalysis.piGroupCount_eq
+          - ChemPaperLib.Foundations.DimensionalAnalysis.piGroupCount_eq_of_fullRowRank
+          - ChemPaperLib.Foundations.DimensionalAnalysis.exists_dimensionlessGroupBasis
+          - ChemPaperLib.Foundations.DimensionalAnalysis.dimensionless_factors_of_mem
+          - ChemPaperLib.Foundations.DimensionalAnalysis.span_rows_groupMatrix_eq
+          - ChemPaperLib.Foundations.DimensionalAnalysis.rank_groupMatrix_eq
+          - ChemPaperLib.Foundations.DimensionalAnalysis.dimensionlessSpace_saturated
+          - ChemPaperLib.Foundations.DimensionalAnalysis.lawLogResponse_eq_mulVec
+          - ChemPaperLib.Foundations.DimensionalAnalysis.law_invariant_iff_dimensionless
+          - ChemPaperLib.Foundations.DimensionalAnalysis.homogeneousLaw_factors_through_groups
+
+  - id: M4-W4-ReactionQValueThreshold
+    title: "Reaction Q values, thresholds and centre-of-mass energy"
+    domain: NuclearAndRadiochemistry
+    kind: core_library
+    path: ChemPaperLib/NuclearAndRadiochemistry/ReactionQValueThreshold.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold
+        declarations:
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_eq_massDifference
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_pos_iff_exothermic
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_neg_iff_endothermic
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_strictAnti_finalMass
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.availableEnergy_eq_comKineticEnergy
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.feasible_iff_physicalThreshold_le
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.physicalThreshold_eq_of_endothermic
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.physicalThreshold_eq_zero_of_exothermic
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.physicalThreshold_eq_max
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.physicalThreshold_nonneg
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_at_physicalThreshold
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_le_lab
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_ratio
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_strictMono_lab
+          - ChemPaperLib.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_pos
+
+  - id: M4-W4-CurtinHammettPrinciple
+    title: "Curtin-Hammett principle: conformational pre-equilibrium and product ratio"
+    domain: OrganicAndInorganic
+    kind: core_library
+    path: ChemPaperLib/OrganicAndInorganic/CurtinHammettPrinciple.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple
+        declarations:
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.rateConstant_pos
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.population_pos
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.partition_pos
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.population_ratio
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.population_normalized
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.productRate_eq
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.curtinHammett_formula
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.productRatio_eq_ts_only
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.detailedBalance_fastExchangeRatio
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.productRatioFromTS_strictAnti
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.lowerTS_dominates
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.twoStateFlux_conserved
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.fluxBalance_terminalRatio
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.fastExchange_tendsto
+          - ChemPaperLib.OrganicAndInorganic.CurtinHammettPrinciple.finiteExchange_ne_fastExchange
+
+  - id: M4-W4-AutomorphismActions
+    title: "Automorphism groups, orbit-stabilizer and molecular orbits"
+    domain: Structure
+    kind: core_library
+    path: ChemPaperLib/Structure/AutomorphismActions.lean
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Structure.AutomorphismActions
+        declarations:
+          - ChemPaperLib.Structure.AutomorphismActions.graphAut_mul
+          - ChemPaperLib.Structure.AutomorphismActions.mem_edgeSet_map_iff
+          - ChemPaperLib.Structure.AutomorphismActions.orbit_card_dvd_group
+          - ChemPaperLib.Structure.AutomorphismActions.orbit_eq_of_mem
+          - ChemPaperLib.Structure.AutomorphismActions.finRotate_isAut_C6_and_vertexTransitive
+          - ChemPaperLib.Structure.AutomorphismActions.refinedLabel_eq_of_mem_orbit
+          - ChemPaperLib.Structure.AutomorphismActions.stabilizerChain_index_product
+          - ChemPaperLib.Structure.AutomorphismActions.vertexOrbitCount_eq_one_iff_vertexTransitive
+          - ChemPaperLib.Structure.AutomorphismActions.edgeOrbitCount_pos
+          - ChemPaperLib.Structure.AutomorphismActions.orbitCount_mul_stabilizerChain_index_product
+          - ChemPaperLib.Structure.AutomorphismActions.C6_automorphism_card_ge_six
+          - ChemPaperLib.Structure.AutomorphismActions.C6_vertexStabilizer_card_mul
+          - ChemPaperLib.Structure.AutomorphismActions.C6_automorphism_card_eq_twelve
+          - ChemPaperLib.Structure.AutomorphismActions.C6_edgeOrbit_card_eq_six
+          - ChemPaperLib.Structure.AutomorphismActions.edgeOrbit_card_dvd_group_and_le

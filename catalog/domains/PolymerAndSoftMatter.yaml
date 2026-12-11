@@ -2,18 +2,6 @@ domain: PolymerAndSoftMatter
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-POLY-001
-    title: "Freely jointed chain statistics"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/FreelyJointedChain.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2."
-    key_theorems:
-      - "For a freely jointed chain of N segments of length b with independent orientations, the mean end-to-end vector vanishes and the mean square end-to-end distance is N b^2."
-      - "The end-to-end distribution converges, for large N, to a Gaussian with variance N b^2/3 in each Cartesian component."
-      - "The root mean square end-to-end distance is sqrt(N) b, and the most probable end-to-end distance is sqrt(2 N/3) b."
-    scope_notes: "Independent segment orientations, no excluded volume, no bond-angle restrictions and no external field. Excludes semiflexible chains and real excluded-volume statistics; the Gaussian form is the central limit for large N."
   - id: CAT-POLY-002
     title: "Radius of gyration of an ideal chain"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/RadiusOfGyration.lean"
@@ -27,6 +15,7 @@ entries:
       - "For an ideal Gaussian chain R_g^2 = N b^2/6, so R_g^2 is one sixth of the mean square end-to-end distance."
       - "The radius of gyration is strictly increasing in chain length and scales with the square root of N for an ideal chain."
     scope_notes: "Ideal chain without excluded volume, in the large-N Gaussian regime. Excludes polydispersity and branching; for polydisperse samples the z-average definition must be used and is not covered here."
+
   - id: CAT-POLY-005
     title: "Persistence length of a worm-like chain"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/PersistenceLength.lean"
@@ -40,6 +29,7 @@ entries:
       - "The mean square end-to-end distance is 2 l_p L (1 - (l_p/L)(1 - exp(-L/l_p))) for contour length L."
       - "In the rod limit L much less than l_p the chain is rigid with mean square end-to-end distance L^2, and in the coil limit L much greater than l_p the Gaussian result 2 l_p L is recovered."
     scope_notes: "Continuous chain of constant bending stiffness with thermal fluctuations and no excluded volume. Excludes torsional stiffness, sequence heterogeneity and self-interaction; the two limits are asymptotic statements with explicit error terms."
+
   - id: CAT-POLY-006
     title: "Entropic elasticity of a Gaussian chain"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/GaussianChainSpring.lean"
@@ -54,19 +44,7 @@ entries:
       - "The entropic force is f(r) = 3 k_B T r/(N b^2), a linear spring with stiffness 3 k_B T/(N b^2) that decreases with chain length."
       - "The free energy increase on stretching is quadratic in extension, and the force is strictly increasing in temperature at fixed extension, unlike an energetic spring."
     scope_notes: "Ideal Gaussian chain with no finite extensibility and no excluded volume. Excludes the Langevin correction at large extension, where the force diverges; the linear regime is r much less than the contour length."
-  - id: CAT-POLY-007
-    title: "Osmotic pressure and second virial coefficient of polymer solutions"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.FloryHuggins"
-    primary_reference: "Flory, P. J., Principles of Polymer Chemistry (1953), Cornell University Press, Ch. XII."
-    key_theorems:
-      - "The osmotic pressure of a dilute polymer solution is Pi = (R T/M) c (1 + A_2 M c + higher order), with A_2 = (v_bar^2/V_1)(1/2 - chi)."
-      - "The theta condition chi = 1/2 makes the second virial coefficient vanish, and A_2 is positive in a good solvent and negative in a poor solvent."
-      - "In the ideal dilute limit the osmotic pressure reduces to van 't Hoff's law Pi = R T c/M and is strictly increasing in concentration."
-    scope_notes: "Dilute solution with a lattice-based mixing free energy and a single interaction parameter. Excludes ternary interactions, polyelectrolyte effects and concentration-dependent partial specific volume; A_2 here is the lattice-model value."
+
   - id: CAT-POLY-008
     title: "Mark-Houwink intrinsic viscosity scaling"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/MarkHouwink.lean"
@@ -80,6 +58,7 @@ entries:
       - "The exponent satisfies a = 3 nu - 1 because the intrinsic viscosity scales as the hydrodynamic volume per unit mass, and it lies between 0.5 and 0.8 for flexible linear chains."
       - "The viscosity-average molecular weight defined through the Mark-Houwink exponent coincides with the weight-average at a = 1 and with the number-average at a = 0."
     scope_notes: "Dilute solution of linear flexible chains in the hydrodynamic limit, with a single scaling exponent over a molecular-weight window. Excludes branched and rod-like polymers, polyelectrolytes and very low molecular weights where the exponent crosses over."
+
   - id: CAT-POLY-009
     title: "Affine network model of rubber elasticity"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/RubberElasticity.lean"
@@ -93,32 +72,7 @@ entries:
       - "For uniaxial extension at constant volume the nominal stress is sigma = G (lambda - 1/lambda^2), and the modulus is strictly increasing in crosslink density."
       - "The modulus is strictly increasing in temperature at fixed crosslink density, so the stress at fixed extension grows with temperature."
     scope_notes: "Gaussian chains between permanent crosslinks, affine deformation, incompressibility and no network defects. Excludes finite extensibility, entanglement effects, filler reinforcement and strain-induced crystallization."
-  - id: CAT-POLY-010
-    title: "Smoluchowski coagulation of Brownian particles"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.StokesEinstein"
-    primary_reference: "von Smoluchowski, M., Versuch einer mathematischen Theorie der Koagulationskinetik kolloider Losungen, Z. Phys. Chem. 92 (1917) 129-168."
-    key_theorems:
-      - "For diffusion-limited aggregation of equal spheres the rate constant is k = 8 k_B T/(3 eta), independent of particle radius."
-      - "The number concentration decays as a second-order process with half-life 1/(k n_0), and the mean cluster size grows linearly in time."
-      - "The diffusion-limited rate is the upper bound on the coagulation rate for a given pair potential, attained when every encounter is sticky."
-    scope_notes: "Brownian motion in the absence of hydrodynamic or electrostatic interactions, with absorbing boundary conditions at contact. Excludes double-layer repulsion, shear-induced coagulation and cluster-size-dependent mobilities."
-  - id: CAT-POLY-011
-    title: "Young equation and capillary pressure"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/WettingCapillarity.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.LegendreStability"
-    primary_reference: "de Gennes, P.-G., Brochard-Wyart, F. and Quere, D., Capillarity and Wetting Phenomena (2004), Springer, Ch. 2."
-    key_theorems:
-      - "Minimizing the total interfacial energy at a contact line gives Young's equation gamma_sv = gamma_sl + gamma_lv cos(theta) for the equilibrium contact angle."
-      - "The Young-Laplace equation gives the pressure jump across a curved interface as gamma times the sum of the two principal curvatures, equal to 2 gamma/R for a spherical drop."
-      - "Complete wetting occurs exactly when gamma_sv is at least gamma_sl + gamma_lv, which corresponds to a vanishing contact angle."
-    scope_notes: "Rigid, chemically homogeneous, smooth solid with a Drop in mechanical equilibrium and negligible gravity. Excludes contact-angle hysteresis, line tension and roughness; the equations are static equilibrium conditions."
+
   - id: CAT-POLY-012
     title: "Flory exponent from excluded-volume balance"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/FloryExponent.lean"
@@ -132,6 +86,7 @@ entries:
       - "For positive excluded volume the swollen chain is larger than the ideal sqrt(N) scaling at sufficiently large N, and the ratio diverges as N^(1/10)."
       - "The crossover between ideal and swollen behaviour occurs at N of order b^6/v^2, where the interaction term becomes comparable to the elastic term."
     scope_notes: "Flory mean-field estimate with a single excluded-volume parameter and no screening of excluded volume. Excludes the exact renormalization-group corrections to the exponent and the logarithmic corrections at the theta point; the exponent 3/5 is a variational estimate that is exact in three dimensions for the model's assumptions."
+
   - id: CAT-POLY-013
     title: "Rouse model of unentangled polymer dynamics"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/RouseDynamics.lean"
@@ -146,6 +101,7 @@ entries:
       - "The zero-shear viscosity is proportional to N, and the terminal relaxation time scales with the square of the chain length."
       - "In the Rouse regime the loss modulus scales as the square root of frequency and the storage modulus as frequency to the first power at low frequency."
     scope_notes: "Gaussian chain with local monomer friction, no hydrodynamic interactions and no entanglements. Excludes excluded volume, Zimm hydrodynamics and reptation; the mode spectrum is that of the linear Rouse equations."
+
   - id: CAT-POLY-014
     title: "Reptation model of entangled polymer melts"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/ReptationDynamics.lean"
@@ -159,6 +115,7 @@ entries:
       - "The zero-shear viscosity scales as N^3 in the pure reptation model, and the terminal relaxation time scales as N^3."
       - "Contour-length fluctuations and constraint release produce a viscosity exponent above 3, so the pure reptation exponent is a lower bound on the observed scaling."
     scope_notes: "Entangled monodisperse melt with a fixed tube and no constraint release in the leading model. Excludes polydispersity, contour-length fluctuations and tube dilation; the N^3 scaling is the idealized reptation result and the deviations are stated rather than modelled."
+
   - id: CAT-POLY-015
     title: "Zimm model with hydrodynamic interactions"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/ZimmDynamics.lean"
@@ -172,6 +129,7 @@ entries:
       - "The diffusion coefficient obeys the Stokes-Einstein form D = k_B T/(6 pi eta_s R_h) with the hydrodynamic radius proportional to R."
       - "The intrinsic viscosity scales as R^3/M, so the Mark-Houwink exponent follows directly from the size exponent."
     scope_notes: "Dilute solution with preaveraged Oseen hydrodynamic interactions and no excluded-volume corrections beyond nu. Excludes long-range hydrodynamic screening at finite concentration and internal viscosity; the preaveraging is an approximation of the model."
+
   - id: CAT-POLY-016
     title: "Flory-Rehner swelling equilibrium of polymer networks"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/FloryRehnerSwelling.lean"
@@ -186,6 +144,7 @@ entries:
       - "The equilibrium volume fraction is strictly decreasing in the solvent interaction parameter chi, so better solvents produce greater swelling."
       - "In a good solvent the equilibrium swelling of a network strand of N monomers follows phi proportional to N^(-3/5)."
     scope_notes: "Homogeneous network with Gaussian strands, affine deformation and a Flory-Huggins mixing term. Excludes ionic networks, strain-induced crystallization and network defects; the equilibrium condition is the balance of two osmotic pressures."
+
   - id: CAT-POLY-017
     title: "Derjaguin-Landau-Verwey-Overbeek colloid stability"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/DLVOColloids.lean"
@@ -200,6 +159,7 @@ entries:
       - "The total interaction has a secondary minimum and a primary maximum, and the height of the barrier relative to thermal energy controls whether coagulation is fast or slow."
       - "In the Schulze-Hardy limit the critical coagulation concentration scales as the inverse sixth power of the counterion valence."
     scope_notes: "Two identical charged spheres with Derjaguin approximation, constant surface potential, and pairwise additivity of dispersion forces. Excludes hydration forces, steric stabilization, and charge regulation; the sixth-power law is an asymptotic result of the screened-Coulomb term."
+
   - id: CAT-POLY-018
     title: "Depletion interaction in colloid-polymer mixtures"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/DepletionInteraction.lean"
@@ -214,6 +174,7 @@ entries:
       - "The depletion potential is strictly increasing in depletant concentration and vanishes when the surface separation exceeds twice the depletant radius."
       - "The range of the attraction is independent of depletant concentration, so only its depth is tunable."
     scope_notes: "Hard-sphere colloids and ideal non-adsorbing depletants with size ratio below the sphere radius. Excludes depletant-depletant interactions, polymer adsorption and many-body depletion; the potential is a second-virial result."
+
   - id: CAT-POLY-019
     title: "Maier-Saupe theory of the nematic transition"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean"
@@ -227,6 +188,7 @@ entries:
       - "The orientational order parameter satisfies the self-consistency equation S = (3/2) times the mean of cos^2 theta minus one third, with a Maier-Saupe potential of strength proportional to S."
       - "Below the transition temperature the ordered solution is the global minimum of the free energy and above it the isotropic solution is, with both solutions coexisting exactly at the transition."
     scope_notes: "Mean-field orientational interaction with a single scalar order parameter and rigid rod-like mesogens. Excludes positional order, biaxiality and density changes; the transition is first order within mean field, unlike simpler two-state models."
+
   - id: CAT-POLY-020
     title: "Onsager theory of the isotropic-nematic transition"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/OnsagerNematic.lean"
@@ -240,6 +202,7 @@ entries:
       - "The isotropic phase becomes unstable, and a nematic phase appears, when the number density times the rod excluded volume exceeds a critical value of order one; the transition concentration scales inversely with the rod length squared times diameter."
       - "The transition is first order, so the order parameter jumps discontinuously at coexistence, and the transition concentration decreases strictly with the aspect ratio."
     scope_notes: "Hard rods with excluded-volume interactions only, in the second-virial approximation, with no attractive forces and no polydispersity. Excludes higher-virial corrections, twist-bend phases and mixtures; the numerical transition density depends on the chosen trial distribution."
+
   - id: CAT-POLY-021
     title: "Manning counterion condensation on polyelectrolytes"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/ManningCondensation.lean"

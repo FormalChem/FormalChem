@@ -2,19 +2,6 @@ domain: Thermodynamics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-THERMO-001
-    title: "First law, cyclic processes and path independence of internal energy"
-    target_path: "ChemPaperLib/Thermodynamics/FirstLawCycle.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 1-2"
-    key_theorems:
-      - "For a closed system traversing a cycle, the net heat absorbed equals the net work performed, Q_net = W_net."
-      - "Internal energy is a state function: the change between two equilibrium states is the same along every path with the same endpoints."
-      - "For an adiabatic closed system the work performed equals the decrease of internal energy, and no two distinct adiabatic processes connect the same pair of states with different work."
-    scope_notes: "Finite-dimensional equilibrium state space with exact differential forms; sign convention is work done by the system. No kinetic, viscous or non-equilibrium dynamics is modelled."
-
   - id: CAT-THERMO-002
     title: "Carnot bound for cyclic heat engines with arbitrary working substance"
     target_path: "ChemPaperLib/Thermodynamics/CarnotTheorems.lean"
@@ -29,19 +16,6 @@ entries:
       - "The bound is monotone increasing in T_hot and monotone decreasing in T_cold."
     scope_notes: "Reservoir temperatures are fixed and the working substance is arbitrary; no assumption of an ideal gas, no rate or finite-time constraints. The result is the thermodynamic efficiency bound, not a computation for a particular fluid."
 
-  - id: CAT-THERMO-003
-    title: "Clausius inequality and entropy increase in isolated systems"
-    target_path: "ChemPaperLib/Thermodynamics/ClausiusInequality.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Kondepudi and Prigogine, Modern Thermodynamics, 2nd ed. (2014), Ch. 4"
-    key_theorems:
-      - "For any cyclic process the Clausius integral satisfies closed-loop integral of dQ/T <= 0."
-      - "The entropy change between two states dominates the reduced heat, S(b) - S(a) >= integral dQ/T along any path connecting them."
-      - "The entropy of a thermally isolated system is nondecreasing, with equality only for reversible processes."
-    scope_notes: "Quasi-static paths with a well-defined temperature along the path; irreversible processes are handled by the inequality only. No pathwise temperature for strongly non-equilibrium states."
-
   - id: CAT-THERMO-004
     title: "Caratheodory integrability and the existence of entropy and absolute temperature"
     target_path: "ChemPaperLib/Thermodynamics/CaratheodoryIntegrability.lean"
@@ -55,19 +29,6 @@ entries:
       - "An integrating factor yields a state function S and an integrating denominator T with dS = dQ_rev/T."
       - "The integrating factor is unique up to multiplication by a function of S, so entropy is determined up to an additive constant and affine rescaling."
     scope_notes: "Two independent thermodynamic coordinates and a smooth Pfaffian form; the inaccessibility postulate is taken as an axiom. No claim about systems whose state space is not a smooth manifold."
-
-  - id: CAT-THERMO-005
-    title: "Maxwell relations from exactness of thermodynamic differentials"
-    target_path: "ChemPaperLib/Thermodynamics/MaxwellRelations.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 7"
-    key_theorems:
-      - "For a twice continuously differentiable internal energy, the mixed partial derivatives agree, giving equality of the four classical Maxwell relations."
-      - "Each Maxwell relation equates a derivative at fixed extensive variable with a derivative at fixed intensive variable of the conjugate pair."
-      - "The Hessian of each thermodynamic potential is symmetric, so the matrix of second derivatives has no antisymmetric part."
-    scope_notes: "Local smoothness and invertibility of the coordinate change are assumed. Statements are pointwise identities for classical thermodynamic potentials."
 
   - id: CAT-THERMO-006
     title: "Gibbs-Helmholtz equations for the Helmholtz and Gibbs potentials"
@@ -153,19 +114,6 @@ entries:
       - "Vapour pressure is strictly increasing in temperature whenever the enthalpy of vaporization is positive."
     scope_notes: "Two-phase coexistence with a single nonreacting component, negligible vapour volume and ideal vapour behaviour for the Clausius-Clapeyron form. Critical-point behaviour is excluded."
 
-  - id: CAT-THERMO-013
-    title: "Van der Waals equation, critical point and corresponding states"
-    target_path: "ChemPaperLib/Thermodynamics/VanDerWaals.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Stanley, Introduction to Phase Transitions and Critical Phenomena (1971), Ch. 2"
-    key_theorems:
-      - "At the critical point of the van der Waals isotherm the first and second volume derivatives of pressure both vanish."
-      - "The critical constants are T_c = 8a/(27 R b), p_c = a/(27 b^2) and V_c = 3 b in terms of the van der Waals parameters."
-      - "In reduced variables the equation of state contains no material parameters, so all van der Waals fluids share one reduced isotherm family."
-    scope_notes: "Mean-field cubic equation of state for a pure fluid; below the critical temperature the isotherm has an unphysical loop that the Maxwell construction must remove. No fluctuation corrections."
-
   - id: CAT-THERMO-014
     title: "Maxwell equal-area construction and coexistence of liquid and vapour"
     target_path: "ChemPaperLib/Thermodynamics/MaxwellConstruction.lean"
@@ -207,20 +155,6 @@ entries:
       - "An ideal gas has vanishing Joule-Thomson coefficient, so isenthalpic expansion changes neither temperature nor internal energy."
       - "The sign of the coefficient determines whether an isenthalpic expansion cools or heats the fluid, and the inversion curve is its zero set."
     scope_notes: "Steady adiabatic throttling with negligible kinetic energy change; real-gas behaviour enters through the equation of state. No two-phase or near-critical treatment."
-
-  - id: CAT-THERMO-018
-    title: "Activities, activity coefficients and Henry's law in non-ideal mixtures"
-    target_path: "ChemPaperLib/Thermodynamics/ActivityCoefficients.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.IdealSolutionMixing"
-    primary_reference: "Prausnitz, Lichtenthaler and de Azevedo, Molecular Thermodynamics of Fluid-Phase Equilibria, 3rd ed. (1999), Ch. 3"
-    key_theorems:
-      - "The chemical potential of a component equals its standard chemical potential plus R T times the logarithm of its activity."
-      - "Activity is the product of activity coefficient and mole fraction, and the ideal limit is recovered when every activity coefficient tends to one."
-      - "The excess Gibbs energy determines the activity coefficients, and consistency of the excess Gibbs energy with the Gibbs-Duhem relation is a necessary condition on any activity model."
-    scope_notes: "Isothermal mixtures at moderate pressure with positive activities; pressure-dependent standard states and electrolyte non-ideality are not treated."
 
   - id: CAT-THERMO-019
     title: "Colligative properties from equality of solvent chemical potential"
@@ -319,19 +253,6 @@ entries:
       - "The entropy production of a reaction equals the affinity times the rate of extent of reaction divided by temperature and is nonnegative for thermodynamically consistent kinetics."
       - "Chemical equilibrium holds exactly when the affinity vanishes, and the sign of the affinity fixes the spontaneous direction of the reaction."
     scope_notes: "Homogeneous reacting mixture with coupled reactions described by a stoichiometric matrix; kinetics are assumed compatible with the second law. No spatial transport or coupling to external fields."
-
-  - id: CAT-THERMO-026
-    title: "Hess's law and Kirchhoff's law for reaction enthalpies"
-    target_path: "ChemPaperLib/Thermodynamics/Thermochemistry.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 2"
-    key_theorems:
-      - "Reaction enthalpy is a state function and equals the sum of formation enthalpies of products minus those of reactants weighted by stoichiometric coefficients."
-      - "Hess's law: the enthalpy change of a reaction equals the sum of enthalpy changes of any sequence of reactions that sums to it."
-      - "Kirchhoff's law: the temperature derivative of the reaction enthalpy equals the difference of heat capacities between products and reactants."
-    scope_notes: "Standard states at fixed pressure with temperature-independent heat capacities when integrating Kirchhoff's law. Phase changes inside the temperature interval require explicit enthalpy increments."
 
   - id: CAT-THERMO-027
     title: "Maximum work theorem, availability and exergy"
