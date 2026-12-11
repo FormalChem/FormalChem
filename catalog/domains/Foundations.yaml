@@ -121,19 +121,6 @@ entries:
       - "The Schur complement provides a finitely checkable criterion for a bordered Hessian to be negative definite on a constraint subspace"
     scope_notes: "Finite block matrices with an invertible leading block. Non-claims: no semidefinite-programming duality and no treatment of singular leading blocks beyond limiting statements."
 
-  - id: CAT-FOUND-010
-    title: "Jensen inequality and convexity of thermodynamic potentials"
-    target_path: "ChemPaperLib/Foundations/JensenConvexity.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Hardy, G.H., Littlewood, J.E. and Polya, G., Inequalities (1934), Ch. 3."
-    key_theorems:
-      - "For a convex function and a finite probability vector, the value at the mean is bounded by the mean of the values"
-      - "A twice differentiable function on an interval is convex if and only if its second derivative is nonnegative"
-      - "Any local minimum of a convex function on a convex set is a global minimum"
-    scope_notes: "Finite-dimensional convex sets and finite probability vectors over the reals. Non-claims: no measurability or integrability theory and no strict-convexity characterization beyond the twice differentiable case."
-
   - id: CAT-FOUND-011
     title: "Karamata majorization inequality and Schur convexity"
     target_path: "ChemPaperLib/Foundations/Majorization.lean"

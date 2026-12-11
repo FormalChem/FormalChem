@@ -2,19 +2,6 @@ domain: SpectroscopyAndPhotochemistry
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-SPEC-001
-    title: "Rigid rotor rotational spectrum, line spacing and intensity envelope"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. III"
-    key_theorems:
-      - "Rigid rotor energies are proportional to the rotational constant times J times J plus one."
-      - "The selection rule for the electric dipole transition is a change of rotational quantum number by plus or minus one, giving equally spaced lines of spacing twice the rotational constant."
-      - "The Boltzmann-weighted line intensity in absorption increases with J at low J and decreases after a maximum at a temperature-dependent quantum number."
-    scope_notes: "Rigid linear rotor with a fixed dipole moment and no centrifugal distortion; the intensity envelope uses the high-temperature degeneracy approximation. Asymmetric tops and internal rotation are excluded."
-
   - id: CAT-SPEC-002
     title: "Einstein coefficients, stimulated emission and the Planck law"
     target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean"
