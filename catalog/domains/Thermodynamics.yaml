@@ -153,19 +153,6 @@ entries:
       - "Vapour pressure is strictly increasing in temperature whenever the enthalpy of vaporization is positive."
     scope_notes: "Two-phase coexistence with a single nonreacting component, negligible vapour volume and ideal vapour behaviour for the Clausius-Clapeyron form. Critical-point behaviour is excluded."
 
-  - id: CAT-THERMO-012
-    title: "Two-phase mass balance and the lever rule"
-    target_path: "ChemPaperLib/Thermodynamics/LeverRule.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 4"
-    key_theorems:
-      - "The overall composition of a two-phase mixture is a convex combination of the two phase compositions."
-      - "The phase fractions sum to one and are given by the lever rule, with each fraction proportional to the opposite segment length of the tie line."
-      - "For every component the sum of phase fractions times phase compositions recovers the overall mole fraction."
-    scope_notes: "Binary or multicomponent mixtures in equilibrium at fixed temperature and pressure; phase compositions are taken from the phase boundary. No kinetic or interfacial effects."
-
   - id: CAT-THERMO-013
     title: "Van der Waals equation, critical point and corresponding states"
     target_path: "ChemPaperLib/Thermodynamics/VanDerWaals.lean"

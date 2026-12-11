@@ -72,20 +72,6 @@ entries:
       - "At equilibrium every elementary step satisfies detailed balance, so each forward rate equals its reverse rate."
     scope_notes: "Elementary steps with mass-action kinetics and concentration-based equilibrium constants at fixed temperature; activity corrections and non-elementary composite mechanisms are excluded."
 
-  - id: CAT-KIN-007
-    title: "Hard-sphere collision theory and the steric factor"
-    target_path: "ChemPaperLib/Kinetics/CollisionTheory.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.ArrheniusLaw"
-    primary_reference: "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 4"
-    key_theorems:
-      - "The hard-sphere collision frequency of two species in a gas equals the product of number densities, collision cross section and mean relative speed."
-      - "Averaging the Maxwell-Boltzmann distribution gives a bimolecular rate coefficient proportional to the square root of temperature."
-      - "The steric factor is the ratio of the experimental pre-exponential factor to the collision-theory prediction and is at most one for reactive cross sections not exceeding the geometric one."
-    scope_notes: "Structureless hard spheres with a reaction probability depending only on collision energy; orientational and long-range potential effects are lumped into the steric factor rather than derived."
-
   - id: CAT-KIN-008
     title: "Eyring transition state theory and activation parameters"
     target_path: "ChemPaperLib/Kinetics/TransitionStateTheory.lean"
