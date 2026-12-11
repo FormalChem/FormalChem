@@ -2,7 +2,7 @@
 
 中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
-> **Current Totals:** 17 tracked entries (9 proved: 6 paper suites, 2 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
+> **Current Totals:** 18 tracked entries (10 proved: 6 paper suites, 3 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
 
 This index covers every `paper`, `conjecture` and `comparator` entry, plus every entry whose status is `statement_audited`: paper formalizations (`Papers/`), conjecture-track entries (`Conjectures/`) and self-contained comparator challenges (`ComparatorChallenges/`). It is a view of [`formalization.yaml`](formalization.yaml) and is checked against it by `scripts/check_repo.py`; the catalog, not this page, is authoritative.
 
@@ -27,6 +27,7 @@ Each row's status records the state of its formalization. A `comparator` or `pap
 | `M4-A4` | `Electrochemistry` | Universal scaling wall for four-electron OER/ORR with exact breaking criterion | `proved` | `Papers/ElectrocatalysisScalingWall` |
 | `M4-A5` | `Kinetics` | Generalized Horn-Jackson dissipation and uniqueness for non-ideal complex-balanced networks | `proved` | `Papers/NonIdealCRNT` |
 | `Conjecture-Mohar-MedianEigenvalues` | `Structure` | Mohar median eigenvalue conjecture (all d >= 2), connected average-degree disproof, non-projective-plane gaps, and quartic structural bounds | `proved` | `Conjectures/Mohar` |
+| `Conjecture-PhaseEq-NRTL-Wilson` | `Thermodynamics` | Strict convexity criterion for the general n-component NRTL Gibbs energy, with Wilson, Tsuboka-Katayama, and regular-solution companions | `proved` | `Conjectures/PhaseEqThermo` |
 | `CMP-CoulsonRushbrooke` | `Structure` | Coulson-Rushbrooke alternant hydrocarbon pairing theorem | `statement_audited` | `ComparatorChallenges/CoulsonRushbrooke.lean` |
 | `CMP-OnsagerReciprocity` | `Thermodynamics` | Onsager reciprocal relations for detailed-balanced mass-action networks | `statement_audited` | `ComparatorChallenges/OnsagerReciprocity.lean` |
 | `CMP-BrillouinStationarity` | `QuantumChemistry` | Orthogonal-basis Brillouin / Fock projector stationarity theorem | `statement_audited` | `ComparatorChallenges/BrillouinStationarity.lean` |
