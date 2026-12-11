@@ -4,15 +4,15 @@
 
 ## Scope and approach
 
-**Is this a chemistry engine?** No. FormalChem is a proof library. It states and proves mathematical results about chemical models; it does not compute spectra, run simulations or predict properties. Numerical and generative work belongs to future companion tooling, described in [`ROADMAP.md`](../ROADMAP.md), not to this repository.
+**Is this a chemistry engine?** No. FormalChem is a proof library. It states and proves mathematical results about chemical models; it does not compute spectra, run simulations or predict properties. Numerical and generative work belongs to companion tooling (`FormalChemGen`), described in [`ROADMAP.md`](../ROADMAP.md), not to this repository.
 
 **Why Lean 4 and Mathlib?** The kernel provides end-to-end trust: a checked proof is checked from axioms to conclusion. Mathlib supplies the analysis, linear algebra and convexity the chemistry rests on, so effort goes into modelling chemistry rather than rebuilding real analysis.
 
-**Why 21 domains rather than a few papers?** Chemistry is not reducible to one formalism. Stoichiometry needs linear algebra over the integers, microkinetics needs ODE stability, selection rules need representation theory, phase stability needs convex analysis. A domain taxonomy makes both the coverage and the gaps legible, and keeps a contribution from being stranded inside one paper's directory.
+**Why 22 domains rather than a few papers?** Chemistry is not reducible to one formalism. Stoichiometry needs linear algebra over the integers, microkinetics needs ODE stability, selection rules need representation theory, phase stability needs convex analysis. A domain taxonomy makes both the coverage and the gaps legible, and keeps a contribution from being stranded inside one paper's directory.
 
 **Does a verified theorem mean the chemistry is right?** It means the proof fits the statement. Whether the statement fits the chemistry is a separate question answered by semantic audit—see [`verification.md`](verification.md). This is why assumptions are part of the public interface: whether they appear as a typed structure such as `ModelAssumptions`, as fields of a parameter record, or in the module's documented assumptions, a theorem conditioned on ideal-solution behaviour is not a claim about real solutions.
 
-**Why are some fields I care about still empty?** They are no longer empty at the level of domains: all 19 scientific domains carry kernel-verified modules. What remains is depth: each domain's section in [`domains.md`](domains.md) states what it covers, and the [foundation catalog](../catalog/README.md) lists 448 foundation module targets by domain and difficulty. A summary line is not a complete index: for an individual result, search [`PROOFS.md`](../PROOFS.md) and the relevant Lean module.
+**Why are some fields I care about still empty?** They are no longer empty at the level of domains: all 19 scientific domains and the `Composition` interface domain carry kernel-verified modules. What remains is depth: each domain's section in [`domains.md`](domains.md) states what it covers, and the [foundation catalog](../catalog/README.md) lists **213 remaining foundation module targets** by domain and difficulty (245 of the original 458 Version 1 modules have graduated into `ChemPaperLib/`). For an individual result, search [`PROOFS.md`](../PROOFS.md) and the relevant Lean module.
 
 ## Rigour
 
@@ -28,7 +28,9 @@
 
 ## Using the repository
 
-**Which files do I cite for a result?** Cite the catalog entry (`formalization.yaml`), then the Lean module, then the theorem name. The entry ID is stable across refactoring; the theorem name is what a reader can check.
+**Where can I read the companion papers and human-readable derivations?** [`PAPERS.md`](../PAPERS.md) indexes all **12 companion papers** (314 pages, released as PDFs in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) with permanent Zenodo DOIs and LaTeX sources) and all **13 GitHub-native `DERIVATION.md` guides** across the frontier conjecture suites. You can also browse chemistry-first on the [community portal](https://formalchem.github.io/website/).
+
+**Which files do I cite for a result?** Cite the catalog entry (`formalization.yaml`), then the Lean module, then the theorem name—and, for a frontier conjecture suite with a companion paper, its permanent Zenodo DOI from [`PAPERS.md`](../PAPERS.md). The entry ID is stable across refactoring; the theorem name is what a reader can check.
 
 **Can I use this in my own Lean project?** Yes, under Apache-2.0. Add it as a Lake dependency and import the module you need. Keeping the core library free of paper dependencies is what makes that practical.
 
@@ -60,4 +62,4 @@
 
 **How is vendored code attributed?** `vendor/openai-math-persistence/` records both upstream revisions, the Apache-2.0 license, a file-by-file source map and the local changes made for the pinned toolchain. See [`ATTRIBUTION.md`](../vendor/openai-math-persistence/ATTRIBUTION.md).
 
-**How do I cite FormalChem?** Use [`CITATION.cff`](../CITATION.cff). If a specific result matters to your argument, cite the module and theorem name so the claim can be checked.
+**How do I cite FormalChem?** Use [`CITATION.cff`](../CITATION.cff), or cite individual companion papers by their permanent Zenodo DOIs listed in [`PAPERS.md`](../PAPERS.md). If a specific result matters to your argument, cite the module and theorem name so the claim can be checked.

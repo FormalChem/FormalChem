@@ -17,8 +17,8 @@ ChemPaperLib/                     Domain-oriented core library
       │   └── Megatheorems/        Registered upstream axioms (registry, empty by default)
       │
       ├── Papers/<PaperSlug>/      Formalizations of one paper or one standard model
-      ├── Conjectures/             Open-problem statements (review required before
-      │                            statement_audited; proved records 待核定)
+      ├── Conjectures/             Conjecture-track suites, companion LaTeX papers & DERIVATION.md guides
+      │                            (review required before statement_audited; proved records 待核定)
       └── ComparatorChallenges/    Minimal-import statement targets for external re-proving
 ```
 
@@ -30,7 +30,7 @@ ChemPaperLib/                     Domain-oriented core library
 |---|---|
 | `ChemPaperLib/` | Reusable definitions and theorems, zero `sorry`, `standard_only` axioms, no import of the paper/conjecture/comparator layers |
 | `Papers/<Slug>/` | Zero-`sorry` formalization of one paper or one standard model, with a statement file and alignment notes mapping the source theorems or model assumptions |
-| `Conjectures/` | Statements that compile and may stay open; independent semantic review is required before `statement_audited`, and the public record of reviews for proved entries is 待核定 while audited entries carry `semantic_audit_record` |
+| `Conjectures/` | Statements and suites that compile and may stay open or be proved/disproved; independent semantic review is required before `statement_audited`, and the public record of reviews for proved entries is 待核定 while audited entries carry `semantic_audit_record` |
 | `ComparatorChallenges/` | Self-contained statement with minimal imports, intended to be re-proved independently |
 | `ChemPaperLib/Megatheorems/` | The only place an `axiom` may appear, registered and audited |
 | `vendor/` | Third-party code at a pinned commit SHA, compiled and scanned but not re-derived here |
@@ -60,7 +60,7 @@ Every declaration named in `verified_declarations` must resolve to a `.lean` fil
 
 | Field | Values |
 |---|---|
-| `domain` | the 21 registered domains: 19 scientific plus `Megatheorems` and `Meta` |
+| `domain` | the 22 registered domains: 19 scientific plus the `Composition` interface domain, `Megatheorems` and `Meta` |
 | `kind` | `core_library`, `paper`, `conjecture`, `comparator` |
 | `status` | `planned`, `in_progress`, `statement_audited`, `proved` |
 | `axioms` | `standard_only`, `megatheorems`, `pending_proof` |
@@ -71,7 +71,7 @@ The domain list is duplicated as a fixed list in `scripts/check_repo.py` and as 
 
 ## The foundation catalog
 
-[`catalog/`](../catalog/README.md) is a second store, separate from the registry and separate on purpose. It enumerates classical chemistry modules **proposed for formalization at the listed target paths**: 458 entries across 20 domains, each with a target path, Lean prerequisites, three target statements, one primary reference and scope notes naming the regime in which the statements hold. One file per domain, so two contributors claiming modules in different domains never edit the same file. The format is [`catalog/schema.yaml`](../catalog/schema.yaml), and the 20 catalog domains are the 19 scientific domains plus `Composition`, a Layer 1 interface domain whose library directory does not exist yet.
+[`catalog/`](../catalog/README.md) is a second store, separate from the registry and separate on purpose. It enumerates classical chemistry modules **proposed for formalization at the listed target paths**: originally 458 Version 1 entries across 20 domains, of which **245 have graduated** into `ChemPaperLib/`, leaving **213 remaining entries** (**639** `key_theorems`), each with a target path, Lean prerequisites, three target statements, one primary reference and scope notes naming the regime in which the statements hold. One file per domain, so two contributors claiming modules in different domains never edit the same file. The format is [`catalog/schema.yaml`](../catalog/schema.yaml), and the 20 catalog domains are the 19 scientific domains plus `Composition`, a Layer 1 interface domain whose library directory exists (`ChemPaperLib/Composition/`).
 
 ```yaml
 - id: CAT-THERMO-001
@@ -88,7 +88,7 @@ The domain list is duplicated as a fixed list in `scripts/check_repo.py` and as 
 
 **Why the split.** `formalization.yaml` stays small and machine-checkable, while the roadmap can grow to thousands of entries without turning into a registry of unverifiable intentions. The tier targets that the catalog serves—600–800 modules for the textbook core, 1,500–2,500 for research-level foundations—are in [`ROADMAP.md`](../ROADMAP.md), with the two different theorem counts kept explicit there.
 
-**Graduating a `Composition` module** costs more than the other nineteen, because the domain does not exist in the registry yet: the same pull request must also add `Composition` to the `DOMAINS` list in `scripts/check_repo.py`, to the `domains:` list in `formalization.yaml`, and create `ChemPaperLib/Composition/`. The catalog's [graduation section](../catalog/README.md#graduating-a-composition-module) holds the authoritative wording.
+**`Composition` was a special case until Wave 3.** The first `Composition` module (`StoichiometricMonoid`) also added `Composition` to the `DOMAINS` list in `scripts/check_repo.py`, to the `domains:` list in `formalization.yaml`, and created `ChemPaperLib/Composition/`. Those steps are in place, so further `Composition` modules follow the standard graduation path. The catalog's [graduation section](../catalog/README.md#graduating-a-composition-module) holds the authoritative wording.
 
 ## Verification chain
 
@@ -107,7 +107,7 @@ scripts/verify_axioms.sh  → Lean kernel axiom audit of named declarations
 
 Physical content is encoded as data, not as prose. Modules that rely on an approximation declare a structure or a parameter record—`ModelAssumptions` in several domains, `MMParams`, `VHTRates`, `FrumkinAdsorptionNetwork`, `MassAssumptions`, and so on—whose fields carry the regime restrictions and their proof obligations. Theorems then quantify over that structure, so a result is never silently conditioned on an unstated physical premise.
 
-Of the 47 core modules, 19 carry a `## ModelAssumptions` docstring section and 31 carry a Lean module docstring at all; in the remaining files the assumptions are those visible in the theorem signatures and parameter records. The domain catalogue in [`domains.md`](domains.md) collects them per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for the `proved` entries is 待核定—see [`AI-POLICY.md`](../AI-POLICY.md).
+Across the **293 proved `core_library` modules** in `ChemPaperLib/`, **277** carry a Lean module docstring (`/-!`) and **268** explicitly reference or document `ModelAssumptions`; in the remaining files the assumptions are those visible in theorem signatures and parameter records. The domain catalogue in [`domains.md`](domains.md) collects them per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for the `proved` entries is 待核定—see [`AI-POLICY.md`](../AI-POLICY.md).
 
 ## Axiom control
 

@@ -3,17 +3,17 @@
 > 中文译本，对应英文 [`ROADMAP.md`](ROADMAP.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
-FormalChem 为整个理论、计算与数学化学构建机器校验的 Lean 4 基础。本页记录项目当前所在位置、下一步计划，以及采纳外部工作时遵循的规则。已验证内容与逐域细节见 [`README.zh-CN.md`](README.zh-CN.md) 与 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；本页不复述定理计数。
+FormalChem 为整个理论、计算与数学化学构建机器校验的 Lean 4 基础。本页记录项目当前所在位置、下一步计划，以及采纳外部工作时遵循的规则。已验证内容与逐域细节见 [`README.zh-CN.md`](README.zh-CN.md)、[`PAPERS.zh-CN.md`](PAPERS.zh-CN.md) 与 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)。
 
-科学范围是 **19 个域**，对齐 IUPAC 分部与 ACS 技术分类，另加 `Megatheorems` 与 `Meta` 两个基础设施命名空间——共 21 个域，登记于 [`formalization.yaml`](formalization.yaml)，并在 [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean) 中镜像。
+科学范围是 **19 个域**，对齐 IUPAC 分部与 ACS 技术分类，另加 `Composition` 接口域与 `Megatheorems`、`Meta` 两个基础设施命名空间——共 22 个域，登记于 [`formalization.yaml`](formalization.yaml)，并在 [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean) 中镜像。
 
 ### 域分层
 
-21 个命名空间与目录枚举保持不变。为便于导航，仓库把它们分为四层，[README 覆盖表](README.zh-CN.md)与[域目录](docs/zh-CN/domains.md)使用同一分组。
+22 个命名空间与目录枚举保持不变。为便于导航，仓库把它们分为四层，[README 覆盖表](README.zh-CN.md#覆盖)与[域目录](docs/zh-CN/domains.md)使用同一分组。
 
 | 层 | 域 |
 |---|---|
-| **1. 数学与系统底座**（4） | `Foundations`、`Dynamics`、`Megatheorems`、`Meta`；二期规划的 `Composition` 接口属于本层 |
+| **1. 数学与系统底座**（5） | `Foundations`、`Dynamics`、`Composition`、`Megatheorems`、`Meta` |
 | **2. 核心物理与理论化学**（6） | `Structure`、`QuantumChemistry`、`Thermodynamics`、`StatisticalMechanics`、`Kinetics`、`SpectroscopyAndPhotochemistry` |
 | **3. 化学分支与计算**（5） | `OrganicAndInorganic`、`AnalyticalChemistry`、`Biochemistry`、`NuclearAndRadiochemistry`、`ComputationalChemistry` |
 | **4. 材料、界面与应用化学**（6） | `SurfaceAndCatalysis`、`Electrochemistry`、`MaterialsAndSolidState`、`PolymerAndSoftMatter`、`ChemicalEngineering`、`EnvironmentalAndGeochemistry` |
@@ -24,7 +24,7 @@ FormalChem 为整个理论、计算与数学化学构建机器校验的 Lean 4 �
 
 ## 生态定位与上游评估
 
-FormalChem 旨在与 Lean 4 科学生态互操作，而不是把它切碎；同时要对"究竟检查过什么"保持诚实。二者存在张力，解法是固定的评估流程，并把结论记在读者能查到的位置。
+FormalChem 旨在与 Lean 4 科学生态互操作，而不是把它切碎；同时要对“究竟检查过什么”保持诚实。二者存在张力，解法是固定的评估流程，并把结论记在读者能查到的位置。
 
 ### 上游评估与独立复现政策
 
@@ -85,13 +85,14 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 | **Milestone 3 Wave 1** —— 首批多域 | ComputationalChemistry（等变性、辛积分器）、AnalyticalChemistry（酸碱、Beer–Lambert、色谱）、PolymerAndSoftMatter（逐步增长、Flory–Huggins）、Biochemistry QSSA、Electrochemistry Marcus | **`proved`** |
 | **Milestone 3 Wave 2** —— 四个新顶层域 | ChemicalEngineering（反应器、输运、分离）、SpectroscopyAndPhotochemistry（选择定则、光物理）、NuclearAndRadiochemistry（衰变链、同位素与稳定性）、EnvironmentalAndGeochemistry（Pourbaix 与碳酸盐、大气与箱室模型） | **`proved`** |
 | **Milestone 3 Wave 3** —— 最后五域 | 10 个模块、124 条定理，覆盖 Structure、QuantumChemistry、StatisticalMechanics、MaterialsAndSolidState、OrganicAndInorganic；实现 19/19 科学域 | **`proved`** |
-| **Track B1** —— 前沿论文套件 | `M4-A4` 四电子 OER/ORR 标度墙（21 条定理）与 `M4-A5` 非理想复平衡 CRNT（24 条）；共 45 条定理，仓库达 55 条目 / 707 定理 | **`proved`** |
-| **Milestone 4 Wave 1** —— 从地基目录毕业的十个模块 | 理想溶液混合、Arrhenius 定律、自旋半代数、能量均分、Langmuir 等温线、Nernst 方程、溶度积沉淀、Stokes–Einstein、换热器 LMTD 与 Haldane 关系；10 个既有域共 150 条定理，且在同一次 PR 内从各域目录文件中删除 | **`proved`** |
+| **Track B1** —— 前沿论文套件 | `M4-A4` 四电子 OER/ORR 标度墙（21 条定理）与 `M4-A5` 非理想复平衡 CRNT（24 条）；`Papers/` 下合计 6 套论文模块（76 条核验定理） | **`proved`** |
+| **Milestone 4** —— 地基目录批量毕业入 `ChemPaperLib/` | 原始 **458** 个 V1 地基目录模块中已有 **245** 个毕业进入 `ChemPaperLib/`，覆盖全部 20 个目录域（含 `Composition`，且 `OrganicAndInorganic` 与 `ComputationalChemistry` 的 V1 地基目录均已完成 100% 毕业）；`core_library` 达 **293** 个已证模块、**4,543** 条核验定理 | **`proved`** |
+| **前沿猜想套件与 `papers-v0.3`** | **14** 套已证猜想套件（**966** 条核验定理），含 **12** 篇伴随论文（314 页、永久 Zenodo DOI，见 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3)）与 **13** 份 GitHub 原生 `DERIVATION.md` 推导导读；完整索引见 [`PAPERS.zh-CN.md`](PAPERS.zh-CN.md) | **`proved`** |
 | **猜想路线** —— 方晶格自回避行走 | `CONJ-SquareLatticeSAW`：方晶格自回避行走的 Nienhuis 标度猜想，以实指数与强渐近形式陈述，并附首批行走计数的健全性引理；4 个已审声明 | **`statement_audited`** |
 | **Comparator 挑战** —— 七份 `statement_audited` 接口 | 以最小形式陈述、供独立重新证明的经典结论：Coulson–Rushbrooke 配对、Onsager 倒易关系、Brillouin 驻值性、一维 Ising 关联、Flory–Huggins 旋节线、Nernst–Planck 平衡与 Gale–Nikaido 单射性；14 个已审声明，包括七个尚未证明的一般命题和七个已证见证 | **`statement_audited`** |
 | **开放问题线** —— CRNT 全局吸引子 | 登记的复平衡全局吸引子猜想经 `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` 证出；其假设之外的推广是独立的候选问题，不是已登记目标 | **`proved`** |
 
-逐模块结果与假设见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)，定理级记录见 [`PROOFS.md`](PROOFS.md)。
+逐域结果与假设见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)，伴随论文与 DOI 总表见 [`PAPERS.zh-CN.md`](PAPERS.zh-CN.md)，定理级记录见 [`PROOFS.md`](PROOFS.md)。
 
 ---
 
@@ -112,7 +113,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 | `OrganicAndInorganic` | `M3-AromaticityAndPericyclic` | `OrganicAndInorganic/AromaticityAndPericyclic.lean` | 10 |
 | `OrganicAndInorganic` | `M3-CoordinationChemistry` | `OrganicAndInorganic/CoordinationChemistry.lean` | 14 |
 
-覆盖从广度转为深度。各域仍未覆盖的部分——`Structure` 的连续点群与特征标表、`QuantumChemistry` 的 Kohn–Sham 可表示性边界、`StatisticalMechanics` 的 Fermi–Dirac 与 Bose–Einstein 占据及 Eyring 理论、`MaterialsAndSolidState` 的凸包相稳定性与输运、`OrganicAndInorganic` 的 Wade–Mingos 计数与线性自由能关系——逐域记录在 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)，连同每条结论所依赖的假设。
+覆盖从广度转为深度。各域仍未覆盖的部分逐域记录在 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md) 与 [`catalog/domains/`](catalog/README.md)。
 
 ## 开放问题线
 
@@ -128,7 +129,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 ## 长期覆盖目标
 
-分类层面的覆盖已完成，剩下的工作是深度。[`catalog/`](catalog/README.md) 把这份深度逐条列出：20 个域共 **448 个地基模块目标**、**1,344 条核心定理陈述**——20 个域即 19 个化学域加上第一层的 `Composition` 接口域——难度分为 `Starter`（99）、`Intermediate`（221）、`Hard`（138）。每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及这些陈述成立所依据的假设。格式规范见 [`catalog/schema.yaml`](catalog/schema.yaml)。
+分类层面的覆盖已完成，剩下的工作是深度。[`catalog/`](catalog/README.md) 最初发布 **458 个模块**（**1,374** 条 `key_theorems`），覆盖 20 个域——19 个化学域加上第一层的 `Composition` 接口域。目前已有 **245** 个模块毕业进入 `ChemPaperLib/`，剩余 **213 个待认领地基模块目标**、**639 条核心定理陈述**，难度分为 `Starter`（**11**）、`Intermediate`（**112**）、`Hard`（**90**）。每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及这些陈述成立所依据的假设。格式规范见 [`catalog/schema.yaml`](catalog/schema.yaml)。
 
 | 档 | 模块数 | 核心定理目标（每模块 3 条） | 预计内核验证声明数 |
 |---|---|---|---|
@@ -136,20 +137,20 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 | **第二档 —— 研究级可形式化化学** | 1,500–2,500 | 4,500–7,500 | 20,000–40,000 |
 | **第三档 —— 真正未决问题** | 50–150 条经审查的猜想 | 每条一个陈述 | 由 `Conjectures/` 跟踪 |
 
-两个定理数测的不是同一件事，不可互换。`key_theorems` 是目录自身的枚举：每模块固定三条目标陈述，因此该档数字是模块数的三倍。较大的那个数估计的是完成后的模块在 `formalization.yaml` 中登记的 `verified_declarations`——每模块约十二条至十六条，因为模块还会带支撑引理与辅助构造。大数是对完成后的库的估计，不是现有清单。目录今天的实际枚举是 448 个模块、1,344 条目标——仍低于第一档，该档下限为 600 个模块。
+两个定理数测的不是同一件事，不可互换。`key_theorems` 是目录自身的枚举：每模块固定三条目标陈述，因此该档数字是模块数的三倍。较大的那个数估计的是完成后的模块在 `formalization.yaml` 中登记的 `verified_declarations`——每模块约十二条至十六条，因为模块还会带支撑引理与辅助构造。大数是对完成后的库的估计，不是现有清单。
 
 ### 存储分层
 
-在该规模下登记簿必须保持可用，因此按"主张什么"分层：
+在该规模下登记簿必须保持可用，因此按“主张什么”分层：
 
-- **`formalization.yaml`** 是登记簿：当前 74 个条目中 66 条为 `proved`、8 条为 `statement_audited`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在地基目录，而不是作为 `planned` 行写在这里。它仍是仓库的机器校验核心。
-- **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** 保存地基模块目标，每域一个文件，使不同域的两个认领者不会改到同一文件。这些是"可以建什么"的登记，不是带证明的条目。
+- **`formalization.yaml`** 是登记簿：当前 **322** 个条目中 **314** 条为 `proved`、**8** 条为 `statement_audited`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在地基目录，而不是作为 `planned` 行写在这里。它仍是仓库的机器校验核心。
+- **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** 保存剩余待认领的地基模块目标，每域一个文件，使不同域的两个认领者不会改到同一文件。这些是“可以建什么”的登记，不是带证明的条目。
 - **`ComparatorChallenges/`** 保存以最小形式陈述的经典硬定理，供外部独立重新证明。
-- **`Conjectures/`** 保存猜想路线的陈述，也可保存其证明；另置的证明文件由条目的 `proof_path` 登记。准入须经一手文献核查。
+- **`Conjectures/`** 保存猜想路线的陈述，也可保存其证明、LaTeX 伴随论文与原生 `DERIVATION.md` 推导导读；另置的证明文件由条目的 `proof_path` 登记。准入须经一手文献核查。
 
-同一个模块不得同时出现在目录与登记簿中。毕业意味着在与登记已证模块同一次 PR 内删除该目录条目——因此随着工作落地，448 与 921 这两个数朝相反方向移动。
+同一个模块不得同时出现在目录与登记簿中。毕业意味着在与登记已证模块同一次 PR 内删除该目录条目——因此随着工作推进，剩余待认领数（**213**）与已核验定理数（**5,586**）朝相反方向移动。
 
-`check_repo.py` 校验登记簿并按其核对两份索引表，并对 `catalog/` 做与其他受跟踪文件相同的敏感信息扫描；但没有任何自动检查按 schema 校验目录条目，那是审查的工作。地基目录不属于内核验证记录的一部分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
+`check_repo.py` 校验登记簿并按其核对两份索引表，并对 `catalog/` 做与其他受跟踪文件相同的敏感信息扫描；但没有任何自动检查按 schema 校验目录条目，那是审查的工作。地基目录不属于内核验证记录的一部分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md#两条参与路径地基与问题)。
 
 ## 交叉子命名空间
 
@@ -170,8 +171,8 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 **已完成。** Lean 4.36.0 / Mathlib `v4.36.0` 收敛，此前全部结果在新版本线上重新验证。CI 执行编译器信任防线、megatheorem 自动化属性防火墙、核心层导入边界，以及 [`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) 所述的目录与索引精确同步。
 
-- **陈述哈希锁（`scripts/statement_hashes.json`）。** 十六份陈述文件——六份论文 `Statement.lean`、两份顶层猜想文件、已证的 comparator 挑战，以及七份 `statement_audited` 挑战——以 SHA-256 固定，每次运行都校验。锁按三条路径模式界定（`Conjectures/*.lean`、`ComparatorChallenges/*.lean`、`Papers/*/Statement.lean`），且不递归，因此 `Conjectures/Mohar/` 这类嵌套陈述不在其内。锁按整文件计算：在这些文件内部改动证明体同样会改变摘要，被导入的定义文件不在锁内，因此"只改证明体"仍是审查规则而非机器保证；把锁扩展到定义仍在计划中。
-- **故障注入自测（`scripts/self_test_ci.py`）。** 在临时目录搭建微型项目，用故意有缺陷的输入——被篡改的陈述、假证明、未授权公理、未登记陈述——跑检查器，使"检查器能拦住什么"是被演示出来的，而不是假设出来的。
+- **陈述哈希锁（`scripts/statement_hashes.json`）。** 十七份陈述文件——六份论文 `Statement.lean`、`Conjectures/ElectrocatalysisGlobalLimits/Statement.lean`、两份顶层猜想文件、已证的 comparator 挑战，以及七份 `statement_audited` 挑战——以 SHA-256 固定，每次运行都校验。锁按四条路径模式界定（`Conjectures/*.lean`、`Conjectures/*/Statement.lean`、`ComparatorChallenges/*.lean`、`Papers/*/Statement.lean`），且不递归，因此不含顶层 `Statement.lean` 的套件（如 `Conjectures/Mohar/`）不在其内。锁按整文件计算：在这些文件内部改动证明体同样会改变摘要，被导入的定义文件不在锁内，因此“只改证明体”仍是审查规则而非机器保证；把锁扩展到定义仍在计划中。
+- **故障注入自测（`scripts/self_test_ci.py`）。** 在临时目录搭建微型项目，用故意有缺陷的输入——被篡改的陈述、假证明、未授权公理、未登记陈述——跑检查器，使“检查器能拦住什么”是被演示出来的，而不是假设出来的。
 
 **计划中。**
 - **`ChemPaperLibAlpha` 暂存命名空间。** 实验模块受保护，稳定模块不得导入，并配以旁注文献 `annotations/`。
@@ -183,20 +184,20 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 ## 未来生态
 
-库之外有两个方向已规划。二者都不是关于时间的承诺。
+在核心证明库之外，配套工具与门户站点独立组织：
 
-**`ChemPaperLib/Composition/` —— 化学机理态射层。** 一层 Lean 接口，用于组合反应机理，携带量纲、化学计量守恒与表面覆盖度单纯形约束，并沿机理态射输运轨迹。它给下游生成式与数值工具一个被检查过的接口，而不是临时约定，并遵守与其他上游复用相同的署名与复现规则。
+**`ChemPaperLib/Composition/` —— 化学机理态射层。** 已在登记簿中启用（4 个已证模块、60 条定理，地基目录剩余 14 个目标）：一层 Lean 接口，用于组合反应机理，携带量纲、化学计量守恒与表面覆盖度单纯形约束，并沿机理态射输运轨迹。
 
 **`FormalChemGen` —— 配套仓。** [FormalChem/FormalChemGen](https://github.com/FormalChem/FormalChemGen) 已在本组织下以同许可建立，当前为 **v0.0 骨架**；它不属于证明基座，本仓也不依赖它。FormalChem 保持纯净 Lean 4 证明基座，不混入 Python、SMT 或仿真引擎：机理枚举、变异与数值仿真属于那个配套仓，消费 `ChemPaperLib` 而不是扩展它。这个切分是刻意的——证明基座要能一次坐下读完。
 
-**社区门户。** 将基于本套信息架构构建文档站点——域矩阵、验证指南、结果索引——让读者按化学而不是按文件浏览。
+**社区门户。** 文档门户已上线 **[formalchem.github.io/website](https://formalchem.github.io/website/)**，基于本套信息架构构建——域矩阵、验证指南、伴随论文与结果索引——让读者按化学学科而不是按文件路径浏览。
 
 ---
 
 ## 提出或认领工作
 
-1. 先确定你走哪条路：**地基**（已知但尚未在本仓形式化的定理，或待建的核心模块）还是**问题**（经一手文献核验的真正开放问题）。两者对应不同的目录类型与完成标准，见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条路径表。
-2. 阅读 [`CONTRIBUTING.md`](CONTRIBUTING.zh-CN.md)、[`AI-POLICY.md`](AI-POLICY.zh-CN.md) 与 [`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md)。
-3. 在 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md) 中确认所属域，以及它已覆盖什么、哪些缺口被列为开放。
+1. 先确定你走哪条路：**地基**（已知但尚未在本仓形式化的定理，或待建的核心模块）还是**问题**（经一手文献核验的真正开放问题）。两者对应不同的目录类型与完成标准，见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md#两条参与路径地基与问题)。
+2. 阅读 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)、[`AI-POLICY.zh-CN.md`](AI-POLICY.zh-CN.md) 与 [`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md)。
+3. 在 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md) 中确认所属域，以及它已覆盖什么、[`catalog/domains/`](catalog/README.md) 中仍有哪些待认领目标。
 4. 对开放问题，先查 [`Conjectures/README.zh-CN.md`](Conjectures/README.zh-CN.md)；可能已有经审查的陈述覆盖它。
 5. 对核心模块，先开提案，写明目标域与 `ModelAssumptions` 边界，再开始证明。先议定陈述，比事后返工一个证明便宜。

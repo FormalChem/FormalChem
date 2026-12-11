@@ -7,7 +7,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 ## 仓库与目录
 
-**条目（entry）。** [`formalization.yaml`](../../formalization.yaml) 中登记的一个单位：一个模块、一个论文或模型套件、一个猜想、一个 comparator 挑战。条目带 `id`、`domain`、`kind`、`status` 与公理配置。登记簿当前共 74 个条目：66 条 `proved`、8 条 `statement_audited`。
+**条目（entry）。** [`formalization.yaml`](../../formalization.yaml) 中登记的一个单位：一个模块、一个论文或模型套件、一个猜想、一个 comparator 挑战。条目带 `id`、`domain`、`kind`、`status` 与公理配置。登记簿当前共 **322** 个条目：**314** 条 `proved`（**5,586** 条核验定理）、**8** 条 `statement_audited`。
 
 **类型（kind）。** 条目是什么：`core_library`（可复用的 `ChemPaperLib` 模块）、`paper`（单篇论文或单个标准模型的形式化）、`conjecture`（猜想路线陈述）、`comparator`（最小导入的自包含目标）。
 
@@ -15,15 +15,15 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 **登记簿（registry）。** [`formalization.yaml`](../../formalization.yaml)。已证条目、其状态与已声明定理的唯一来源；散文文档是它的视图。
 
-**地基目录（foundation catalog）。** [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)，每域一个文件。列出**拟在所列目标路径上形式化**的经典化学结论，附目标路径、前置、三条目标陈述、一手参考文献与范围说明。它记录意图而非证据：一条条目不是"已证"的主张，也没有自动检查校验它是否符合 schema。说"目录"指剩余的 448 条这个具体清单；说"登记簿"才指 `formalization.yaml`——两者口头上都叫 catalog，这里按此区分。
+**地基目录（foundation catalog）。** [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)，每域一个文件。列出**拟在所列目标路径上形式化**的经典化学结论，附目标路径、前置、三条目标陈述、一手参考文献与范围说明。它记录意图而非证据：一条条目不是“已证”的主张，也没有自动检查校验它是否符合 schema。说“目录”指剩余的 **213** 条这个具体清单（原始 458 个第一版模块中已有 245 个毕业）；说“登记簿”才指 `formalization.yaml`——两者口头上都叫 catalog，这里按此区分。
 
 **地基模块。** 地基目录中的一条记录，例如 `CAT-THERMO-001`。难度分为 `Starter`（定义与标准 Mathlib 的直接推论）、`Intermediate`（需要非平凡构造或多步论证）、`Hard`（研究级工具）。模块毕业指它被证明、登记，并在同一次 PR 内从其域文件中删除。
 
-**核心定理目标（key theorem target）。** 一个地基模块据以验收的三条陈述，列在 `key_theorems` 下。每模块固定三条，因此目录给出的"核心定理"档位数字是模块数的三倍；同时引用的更大数字是对完成后的库中 `verified_declarations` 的估计，不是目录的计数。
+**核心定理目标（key theorem target）。** 一个地基模块据以验收的三条陈述，列在 `key_theorems` 下。每模块固定三条，因此目录给出的“核心定理”档位数字是模块数的三倍；同时引用的更大数字是对完成后的库中 `verified_declarations` 的估计，不是目录的计数。
 
 **声明（declaration）。** 一个具名 Lean 常量——`theorem`、`def`、`structure` 等。`verified_declarations` 列出条目主张的定理，检查器要求每个都位于条目自身的 `path` 内；陈述与证明分处两个文件时位于 `proof_path` 内。
 
-**条目 ID。** 稳定公开标签，如 `M2-GibbsPhaseRule`。里程碑前缀：`CORE-` 基础、`M1-`、`M2-`、`M3-`。
+**条目 ID。** 稳定公开标签，如 `M2-GibbsPhaseRule`。里程碑前缀：`CORE-` 基础、`M1-`、`M2-`、`M3-`、`M4-`。
 
 ## 验证
 
@@ -33,7 +33,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 **`admit`。** `sorry` 的战术写法，同样被拒绝。
 
-**`standard_only`。** 只允许 `propext`、`Classical.choice`、`Quot.sound` 的公理配置。目前 66 个已证条目使用它；八个 `statement_audited` 条目均声明为 `pending_proof`。
+**`standard_only`。** 只允许 `propext`、`Classical.choice`、`Quot.sound` 的公理配置。目前全部 **314** 个已证条目使用它；八个 `statement_audited` 条目均声明为 `pending_proof`。
 
 **公理审计。** 查询定理的传递公理依赖。`scripts/verify_axioms.sh` 通过 `Lean.collectAxioms` 执行，并额外确认具名声明是真正的 `theorem` 且位于预期模块。
 
@@ -43,7 +43,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 **传染防火墙。** 禁止在公理上施加全局自动化属性（`simp`、`grind`、`aesop`、`instance`、`default_instance`）的 CI 规则，避免注册公理在无关证明中被隐式消解。
 
-**语义审查。** 独立检查 Lean 陈述是否表达了化学想说的内容。内核给不出这个保证：类型检查证明的是"证明栖居此类型"，而不是"类型是正确模型"。
+**语义审查。** 独立检查 Lean 陈述是否表达了化学想说的内容。内核给不出这个保证：类型检查证明的是“证明栖居此类型”，而不是“类型是正确模型”。
 
 **空泛（vacuity）。** 仅因假设不可满足、或定义退化而成立的陈述。已知风险类别与审查重点，内核无法识别。
 
