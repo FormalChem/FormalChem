@@ -1,0 +1,1053 @@
+% !TEX program = tectonic
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\rad}{rad}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\bmu}{\boldsymbol{\mu}}
+\newcommand{\bE}{\mathcal{E}}
+\newcommand{\bH}{\mathcal{H}}
+\newcommand{\bD}{\mathcal{D}}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\repo}{\url{https://github.com/FormalChem/FormalChem}}
+\newcommand{\half}{\tfrac12}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\nodelist}[1]{{\footnotesize\raggedright #1\par}}
+
+\title[Universal non-asymptotic ionization bounds]{Improved Universal Non-Asymptotic Ionization Bounds for Atoms\\ via Elementary Cosine Sum-of-Squares Certificates}
+
+\author{Keqin Hu}
+\address{Oasis Era}
+\email{hkq@lvzhou.tech}
+\thanks{Mathematical exploration, the Lean~4.34.1 formalization, cross-checking of every statement and
+constant, and the preparation of this manuscript were carried out with assistance from collaborative AI
+models (Gemini, Claude and GPT). All results, numerical constants and formal proofs were verified by the
+author, who assumes full responsibility for the content. The formalization, the exact certificate data
+and the exact verification script are available at \repo.}
+
+\keywords{ionization conjecture, excess charge, Coulomb systems, sum-of-squares certificates, rigorous numerics, formal verification}
+\subjclass[2020]{81V45, 81Q10, 35Q40, 65G20}
+
+\begin{document}
+
+\begin{abstract}
+We give improved explicit, non-asymptotic bounds on the maximal excess charge $N_c(Z)$ of non-relativistic Coulomb atoms.
+The improvements come from a new and completely elementary class of sum-of-squares certificates for the radial excess-charge functional: a finite sum of cosines of rank $2M$ that separates the radial kernel $\tfrac12(r^s+t^s)/\max(r,t)$ from a multiple $\kappa$ of $\tfrac12(r^{s-1}+t^{s-1})$ in a positive-semidefinite way.
+Each certificate is a finite list of rationals, and the only analytic input is the positivity of an explicit one-variable function on $[0,\infty)$; we certify that positivity by a scaling-and-reflection argument in exact integer arithmetic at scale $2^{40}$ and formalize the whole chain in Lean~4. The formalization and the exact certificate data are available at \repo.
+For the physical exponent $s=3$ this yields the machine-checked lower bound $\beta_3^{\mathrm{rad}}\ge 2297/2500=0.9188$, which in the fermionic analysis of Hundertmark--Pattakos--Schulz gives
+$N_c(Z)<\tfrac{2500}{2297}Z+3.91\,Z^{1/3}$ for $Z\ge 4$, $+\,3.96\,Z^{1/3}$ for $Z\ge 2$, and $+\,4.11\,Z^{1/3}$ for $Z\ge 1$; a single cosine term already gives $\tfrac{100}{91}Z+3.93\,Z^{1/3}$ for $Z\ge4$.
+For the quadratic weight $s=2$ we obtain $\beta_2^{\mathrm{rad}}\ge 4327/5000=0.8654$ and $N_c(Z)<\tfrac{5000}{4327}Z+2.87\,Z^{1/3}$ for $Z\ge2$, below the bosonic asymptotic ratio $t_c\approx 1.21$.
+The same certificate gives $N\le\tfrac{6250}{4327}Z<1.4445\,Z$ for the one-particle Hartree model, and, conditionally on the numerical constants of Benguria and Gonz\'alez-Brantes, $N_c^{\mathrm{bos}}(Z)<1.4126\,Z+3.044\,Z^{1/3}$ already for $Z\ge 10$ in the statistics-independent setting.
+All constants are proved, not fitted: every numerical comparison is an inequality between rationals, and every theorem depends only on the Lean axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+\section{Introduction}
+
+\subsection{The excess charge of an atom}
+
+For $N\in\N$ and $Z>0$ let
+\begin{equation}\label{eq:hamiltonian}
+  H_{N,Z}\;=\;\sum_{i=1}^{N}\Big(-\Delta_{x_i}-\frac{Z}{\abs{x_i}}\Big)\;+\;\sum_{1\le i<j\le N}\frac{1}{\abs{x_i-x_j}},
+  \qquad x_i\in\R^3,
+\end{equation}
+be the non-relativistic Hamiltonian of $N$ charged particles of one sign in the field of a nucleus of charge $Z$ (units $\hbar=1$, $2m=1$). The statistics enters only through the symmetry sector of $H_{N,Z}$ and through the kinetic-energy bounds: we write
+\begin{equation}\label{eq:sectors}
+  \bH_N^{f}=\bigwedge^{N}L^2(\R^3;\C^2)\quad\text{(spin-$\tfrac12$ fermions, $u=2$ internal states)},
+  \qquad
+  \bH_N^{b}=\bigvee^{N}L^2(\R^3)\quad\text{(bosons)},
+\end{equation}
+and the statements below concern $H_{N,Z}$ restricted to one of these sectors. By the HVZ theorem the essential spectrum of $H_{N,Z}$ in the sector $\bH_N^{f}$ (resp.\ $\bH_N^{b}$) begins at $E_{N-1,Z}$, the bottom of the spectrum of $H_{N-1,Z}$ (with $E_{0,Z}:=0$), which is the threshold at which one particle is moved to infinity. Accordingly we set $E_{N,Z}:=\inf\sigma\big(H_{N,Z}\restriction\bH_N\big)$ and call $N$ particles \emph{bound} if
+\begin{equation}\label{eq:binding}
+  E_{N,Z}\;<\;E_{N-1,Z}.
+\end{equation}
+Equivalently, $N$ particles are bound if and only if $H_{N,Z}$ has a normalized eigenstate strictly below the continuum threshold $E_{N-1,Z}$.
+
+We stress that \eqref{eq:binding} is strictly stronger than requiring a normalized trial state with negative total energy $\langle\psi,H_{N,Z}\psi\rangle<0$: the latter holds for \emph{every} $N$ by placing one particle in a negative-energy orbital and the remaining $N-1$ particles far apart with arbitrarily small kinetic and interaction energy, and says nothing about binding.
+
+\begin{definition}\label{def:Nc}
+The \emph{maximal excess charge} of the atom is
+\begin{equation}\label{eq:Nc}
+  N_c(Z)\;=\;\max\big\{N\in\N:\ E_{N,Z}<E_{N-1,Z}\big\},
+\end{equation}
+the maximal number of bound particles, i.e.\ the largest $N$ for which \eqref{eq:binding} holds; the quantity $N_c(Z)-Z$ is the \emph{excess charge}. The ionization conjecture, in the formulation of Lieb, asserts that $N_c(Z)\le Z+C$ uniformly in $Z$, and the asymptotic statement $N_c(Z)/Z\to1$ holds; see \cite{lieb1984,nam2022,simon1984,liebseiringer2009} for background and \cite{liebsigal1984} for the asymptotics.
+\end{definition}
+
+The constants obtained below are fermionic unless the contrary is stated: the kinetic bound (A2) of \S\ref{sec:s3} uses the spin degeneracy $u=2$ of spin-$\tfrac12$ electrons, and the corresponding statements for bosons replace it by the energy estimate \eqref{eq:bgb40} of \cite{bgb2025}.
+
+Every quantitative result on $N_c(Z)$ proceeds by testing the Schr\"odinger equation against a weight $\abs{x_k}^{s}$, which converts the problem into two independent estimates: an \emph{upper} bound for a weighted single-particle energy and a \emph{lower} bound for the same energy in terms of $N$. The two-sided quantity is $\alpha_{N,s}$ of \cite{hps2025}; what enters the estimates is the product
+\begin{equation}\label{eq:Adef}
+  A_{N,s}\;:=\;(N-1)\,\alpha_{N,s},
+\end{equation}
+and the object we certify here is the $N$-independent limit $\beta_s=\lim_{N}\alpha_{N,s}$.
+
+Three benchmarks frame the present work.
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item Lieb \cite{lieb1984} proved $N_c(Z)<2Z+1$ for all $Z\ge1$ and all statistics; this is the estimate that supplies the threshold bound (A3) below.
+\item Nam \cite{nam2012} proved $N_c(Z)<1.22\,Z+3Z^{1/3}$ for spin-$\tfrac12$ fermions and all $Z\ge 1$, the first bound with a leading constant below $2$.
+\item Hundertmark, Pattakos and Schulz \cite{hps2025} (arXiv:2504.18487) proved
+\begin{equation}\label{eq:hps}
+  N_c(Z)< 1.1185\,Z+4Z^{1/3}\quad (Z\ge4),\qquad N_c(Z)<1.2072\,Z+2.96\,Z^{1/3}\quad(Z\ge2),
+\end{equation}
+the second inequality referring to the quadratic weight $s=2$.
+For bosons, the asymptotic ratio $N_c^{\mathrm{bos}}(Z)/Z\to t_c$ holds, with the lower bound proved by Benguria and Lieb \cite{bengurialieb1983} and the matching upper bound by Solovej \cite{solovej1990}; the numerical value $t_c\approx1.21$ is due to Baumgartner \cite{baumgartner1984}. Benguria and Gonz\'alez-Brantes \cite{bgb2025} (arXiv:2511.07582) proved the statistics-independent bound $N_c^{\mathrm{bos}}(Z)<1.4811\,Z+3.1516\,Z^{1/3}$ for $Z\ge12$, and Benguria and Tubino \cite{benguriatubino2022} the bound $N\le1.5211\,Z$ for the one-particle Hartree model.
+\end{itemize}
+
+The constants in \eqref{eq:hps} rest on the elementary pointwise inequality
+\begin{equation}\label{eq:pointwise-hps}
+  \frac{\abs{x}^s+\abs{y}^s}{\max(\abs{x},\abs{y})}\ \ge\ m_s\,\big(\abs{x}^{s-1}+\abs{y}^{s-1}\big),
+  \qquad m_s=\min_{0\le t\le1}\frac{1+t^s}{1+t^{s-1}} .
+\end{equation}
+Hundertmark, Pattakos and Schulz define $b(s):=1/m_s$ and prove the inequality $\beta_s^{-1}\le b(s)$; this is what yields the leading constants $1.2072$ and $1.1185$ of \eqref{eq:hps}, obtained by rounding $b(2)=1.20710\ldots$ and $b(3)=1.11843\ldots$ upwards. Inequality \eqref{eq:pointwise-hps} is sharp on pairs $(x,y)$ with $\abs{y}/\abs{x}$ equal to the minimizing $t_0$, but it ignores all information carried by the \emph{distribution} of the radii. Our contribution is to exploit that information with a certificate of the same elementary type.
+
+\subsection{Results}
+
+Write $K_s(r,t)=\tfrac12(r^s+t^s)/\max(r,t)$ for $r,t\ge0$, and for a probability measure $\mu$ on $\R^3$ with $\int\norm{x}^{s-1}\dd\mu<\infty$ and $\int\norm{x}^{s-1}\dd\mu>0$ put
+\begin{equation}\label{eq:Qs}
+  Q_s(\mu)\;=\;\frac{\displaystyle\iint K_s(\norm{x},\norm{y})\dd\mu(x)\dd\mu(y)}{\displaystyle\int\norm{x}^{s-1}\dd\mu(x)},
+  \qquad
+  \beta_s^{\rad}\;=\;\inf_{\mu}Q_s(\mu).
+\end{equation}
+The infimum runs over the class $\mathrm{RadialDomain}(s)$ of such measures (Definition~\ref{def:radialdomain}). For the two exponents used in this paper, $s\in\{2,3\}$, Newton's theorem together with the radial theorem of \cite[Theorem~4.2]{hps2025} gives
+\begin{equation}\label{eq:kappa-chain}
+  \kappa\ \le\ \beta_s^{\rad}\ \le\ \beta_s ,
+\end{equation}
+so that lower bounds for $\beta_s^{\rad}$ are lower bounds for the constant $\beta_s$ of \cite{hps2025}; see Proposition~\ref{prop:hps-radial} and the remark following it for why the range is restricted to $s\in\{2,3\}$. (The inequality $\beta_s^{\rad}\le\beta_s$ is the one that is used; equality is not needed and is not claimed.)
+
+Our main new input are three \emph{cosine certificates} $\mathrm{C1}$, $\mathrm{C2}$ and $\mathrm{C3}$ (Definition~\ref{def:cert} and Table~\ref{tab:certs}), which are finite lists of rationals. Their content is summarized as follows.
+
+\begin{theorem}[certified radial constants]\label{thm:main-certs}
+The following rational lower bounds hold:
+\begin{equation}\label{eq:beta-bounds}
+  \beta_3^{\rad}\ \ge\ \frac{2297}{2500}=0.9188,\qquad
+  \beta_3^{\rad}\ \ge\ \frac{91}{100}=0.91,\qquad
+  \beta_2^{\rad}\ \ge\ \frac{4327}{5000}=0.8654 .
+\end{equation}
+The first and the third bound strictly improve the elementary values $m_3=0.8941074569\ldots$ and $m_2=2(\sqrt2-1)=0.8284271247\ldots$ of \eqref{eq:pointwise-hps}; the second is obtained from a single cosine term and is included because its verification is elementary in the strict sense (one term, a single frequency).
+\end{theorem}
+
+Feeding these constants into the fermionic analysis of \cite{hps2025} gives the following bounds, all of which are unconditional in the sense that they rely only on the analytic results of \cite{lieb1984,hps2025} and on Theorem~\ref{thm:main-certs}.
+
+\begin{theorem}[fermions, $s=3$]\label{thm:fermion-s3}
+Let $Z\ge4$. Then every fermionic bound state of \eqref{eq:hamiltonian} with $N\ge2$ particles satisfies
+\begin{equation}\label{eq:fermion-s3-4}
+  N\ <\ \frac{2500}{2297}\,Z+3.91\,Z^{1/3}\ <\ 1.0884\,Z+3.91\,Z^{1/3}.
+\end{equation}
+If $Z\ge2$ the constant $3.91$ may be replaced by $3.96$, and if $Z\ge1$ by $4.11$. With the single-term certificate $\mathrm{C1}$ one obtains, for $Z\ge4$,
+\begin{equation}\label{eq:fermion-s3-1term}
+  N\ <\ \frac{100}{91}\,Z+3.93\,Z^{1/3}\ <\ 1.0990\,Z+3.93\,Z^{1/3}.
+\end{equation}
+\end{theorem}
+
+The restriction $Z\ge4$ in \eqref{eq:fermion-s3-4} is an artefact of the proof of \cite{hps2025}, which uses a reciprocal bound whose subsequent remainder bounds the test radius by $r<0.53$; we remove it by an inversion-free rearrangement of the mean-field inequality, which is valid for every $r\in(0,1]$.
+
+\begin{theorem}[fermions, $s=2$, and the Hartree model]\label{thm:fermion-s2}
+Let $Z\ge2$. Then every fermionic bound state with $N\ge2$ particles satisfies
+\begin{equation}\label{eq:fermion-s2}
+  N\ <\ \frac{5000}{4327}\,Z+2.87\,Z^{1/3}\ <\ 1.1556\,Z+2.87\,Z^{1/3}.
+\end{equation}
+For the one-particle Hartree model, every number of particles $N$ of a bound state satisfies
+\begin{equation}\label{eq:hartree}
+  N\ \le\ \frac{6250}{4327}\,Z\ <\ 1.4445\,Z .
+\end{equation}
+\end{theorem}
+
+Two remarks on \eqref{eq:fermion-s2}. First, $1.1556$ lies below the bosonic asymptotic ratio $t_c\approx1.21$, so the quadratic weight alone already excludes the bosonic behaviour for fermions; the point of the second-order weight is that its mean-field inequality is particularly simple ($f(r,2)\equiv0$). Second, the improvement over the constant $1.2072$ of \eqref{eq:hps} is due entirely to the certificate: the analytic steps are those of \cite[Proposition~2.4]{hps2025}.
+
+For bosonic, respectively statistics-independent, systems the leading constant is governed by a different mechanism, and our result is conditional on the numerical constants used in \cite{bgb2025}.
+
+\begin{theorem}[statistics-independent systems]\label{thm:boson}
+Let $Z>0$, $N\ge2$, let $A_{N,2}=(N-1)\alpha_{N,2}$ be as in \eqref{eq:Adef}, and let $C_{\mathrm{IE}}>0$, $D\ge0$ be such that the three analytic inputs hold:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=1pt]
+\item the energy estimate \cite[Eq.~(40)]{bgb2025}
+\begin{equation}\label{eq:bgb40}
+  A_{N,2}\ \le\ Z+\frac34 N^{-1/2}\Big(C_{\mathrm{IE}}Z^3+\frac{D}{\sqrt2}N^{4/3}Z\Big)^{1/2};
+\end{equation}
+\item the $s=2$ mean-field inequality \cite[Lemma~5.9, Eq.~(5.50)]{hps2025}, that is, \eqref{eq:A1-s2} with $\beta=\beta_2$;
+\item Lieb's bound \eqref{eq:A3}, $N<2Z+1$.
+\end{enumerate}
+Let $0<\kappa\le\beta_2^{\rad}$ with $N\kappa\ge\tfrac34$, and let $x_0>0$ satisfy $1/\kappa+\frac{3}{4\kappa}C_{\mathrm{IE}}^{1/2}x_0^{-1/2}\le x_0$. Then
+\begin{equation}\label{eq:bgb-general}
+  N\ <\ x_0\,Z+\left(\frac{3D}{8\kappa\sqrt{2C_{\mathrm{IE}}}}\Big(2+\frac1Z\Big)^{5/6}
+  +\Big(\frac92\Big)^{1/3}\kappa^{-2/3}\Big(2+\frac1Z\Big)^{1/3}\right)Z^{1/3}.
+\end{equation}
+In particular, if $C_{\mathrm{IE}}\le\tfrac{1242}{10000}$ and $D\le\tfrac{4433118}{10000000}$, then with $\kappa=\tfrac{4327}{5000}$ and $x_0=\tfrac{14126}{10000}$
+\begin{equation}\label{eq:bgb-num}
+  N_c^{\mathrm{bos}}(Z)\ <\ \tfrac{14126}{10000}\,Z+\tfrac{3044}{1000}\,Z^{1/3}\quad(Z\ge10),
+  \qquad
+  N_c^{\mathrm{bos}}(Z)\ <\ \tfrac{14126}{10000}\,Z+\tfrac{3033}{1000}\,Z^{1/3}\quad(Z\ge12).
+\end{equation}
+\end{theorem}
+
+Here $C_{\mathrm{IE}}$ is a constant such that the energy $\bE[\psi]$ of the one-particle Hartree functional satisfies the \emph{lower} bound $\bE[\psi]\ge-C_{\mathrm{IE}}Z^3$ for every admissible $\psi$ (it is this sign that enters \eqref{eq:bgb40}), and $D=C_{\mathrm{LO}}C_{\mathrm{GNS}}$ is the product of a Lieb--Oxford constant and a Gagliardo--Nirenberg--Sobolev constant.
+
+The numerical constants in \eqref{eq:bgb-num} deserve a comment. In \cite{bgb2025} the bound is evaluated with $D\le0.4433$; the product of the quoted rounded values is $1.5765\times0.2812=0.4433118>0.4433$, so $0.4433$ is not implied by the cited numbers. We therefore impose the larger, safe hypothesis $D\le0.4433118$, which weakens the numerical output by less than $10^{-3}$ in the constant of $Z^{1/3}$, and in the general form \eqref{eq:bgb-general} we make no hypothesis at all on $C_{\mathrm{IE}}$ and $D$ beyond the displayed inequalities. The values $C_{\mathrm{IE}}\approx0.1242$ (improvable, in principle, by better numerical work) and $C_{\mathrm{GNS}}\approx0.2812$, with $D=C_{\mathrm{LO}}C_{\mathrm{GNS}}$ and $C_{\mathrm{LO}}\le1.5765$ from \cite[Eq.~(79)]{lewinliebseiringer2022}, are numerical estimates from \cite{gonzalezbrantes2025}; the improvement of the $Z$-threshold from $12$ to $10$ relative to \cite{bgb2025} comes from the certificate, the threshold being determined by the competition with Lieb's $2Z+1$.
+
+Theorem~\ref{thm:boson} also improves the leading constant from $1.4811$ to $1.4126$: in \cite{bgb2025} the value $\min\beta=0.8218$ of \cite{nam2012} is used, whereas $\beta_2^{\rad}\ge0.8654$.
+
+\subsection{Comparison with known bounds}
+
+Table~\ref{tab:comparison} collects the explicit bounds. The fermionic, Hartree and Lieb rows are unconditional; the three bosonic rows, including the BGB (2025) benchmark, rest on the numerical constants $(C_{\mathrm{IE}},C_{\mathrm{GNS}})$ of the thesis \cite{gonzalezbrantes2025}, discussed after Theorem~\ref{thm:boson}. We stress that the improvement is in the leading coefficient, \emph{and} in the range of $Z$, \emph{and} in the subleading coefficient.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Explicit bounds on the number of particles of a bound state. ``Cert.'' indicates which certificate enters; ``inputs'' lists the analytic results used. The three bosonic rows, among them the BGB (2025) baseline, are conditional on the numerical constants $(C_{\mathrm{IE}},C_{\mathrm{GNS}})$ of \cite{gonzalezbrantes2025}; all other rows are unconditional.}
+\label{tab:comparison}
+\begin{tabular}{@{}llll@{}}
+\toprule
+System & Bound & Range & Provenance \\
+\midrule
+any statistics & $N<2Z+1$ & $Z\ge1$ & Lieb \cite{lieb1984} \\
+fermions ($s=2$) & $N_c<1.22\,Z+3Z^{1/3}$ & $Z\ge1$ & Nam \cite{nam2012} \\
+fermions ($s=3$) & $N_c<1.1185\,Z+4Z^{1/3}$ & $Z\ge4$ & HPS \cite{hps2025} \\
+fermions ($s=2$) & $N_c<1.2072\,Z+2.96\,Z^{1/3}$ & $Z\ge2$ & HPS \cite{hps2025} \\
+1-particle Hartree & $N\le1.5211\,Z$ & all $Z$ & Benguria--Tubino \cite{benguriatubino2022} \\
+bosons & $N_c<1.4811\,Z+3.1516\,Z^{1/3}$ & $Z\ge12$ & BGB \cite{bgb2025} \\
+\midrule
+fermions ($s=3$, C1) & $N<\tfrac{100}{91}Z+3.93\,Z^{1/3}$ & $Z\ge4$ & Thm~\ref{thm:fermion-s3}, \cite{lieb1984,hps2025} \\
+fermions ($s=3$, C2) & $N<\tfrac{2500}{2297}Z+3.91\,Z^{1/3}$ & $Z\ge4$ & Thm~\ref{thm:fermion-s3}, \cite{lieb1984,hps2025} \\
+fermions ($s=3$, C2) & $N<\tfrac{2500}{2297}Z+3.96\,Z^{1/3}$ & $Z\ge2$ & Thm~\ref{thm:fermion-s3}, \cite{lieb1984,hps2025} \\
+fermions ($s=3$, C2) & $N<\tfrac{2500}{2297}Z+4.11\,Z^{1/3}$ & $Z\ge1$ & Thm~\ref{thm:fermion-s3}, \cite{lieb1984,hps2025} \\
+fermions ($s=2$, C3) & $N<\tfrac{5000}{4327}Z+2.87\,Z^{1/3}$ & $Z\ge2$ & Thm~\ref{thm:fermion-s2}, \cite{lieb1984,hps2025} \\
+1-particle Hartree (C3) & $N\le\tfrac{6250}{4327}Z$ & all $Z$ & Thm~\ref{thm:fermion-s2}, \cite{benguriatubino2022} \\
+bosons (C3) & $N_c<1.4126\,Z+3.044\,Z^{1/3}$ & $Z\ge10$ & Thm~\ref{thm:boson}, \cite{bgb2025} \\
+bosons (C3) & $N_c<1.4126\,Z+3.033\,Z^{1/3}$ & $Z\ge12$ & Thm~\ref{thm:boson}, \cite{bgb2025} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $Z=4$ the new bound reads $4\times\tfrac{2500}{2297}+3.91\times4^{1/3}=10.560$, against $10.824$ for \eqref{eq:hps}; at $Z=12$ the bosonic bound of the row $Z\ge12$ reads $23.895$, against $24.989$ for \cite{bgb2025} and $25$ for Lieb's bound.
+
+\subsection{The mechanism, and related work}
+
+The certificate is a statement about two particles at a time. For $r\ge t\ge0$ put
+\begin{equation}\label{eq:kernel-difference}
+  \Delta_\kappa(r,t)\;=\;K_s(r,t)-\frac{\kappa}{2}\big(r^{s-1}+t^{s-1}\big),
+\end{equation}
+so that $\Delta_\kappa\ge0$ on the diagonal is precisely \eqref{eq:pointwise-hps} with $\kappa=m_s$. Because $K_s$ is a function of the ratio $r/t$ and of one of the two radii, the substitution $r=t e^{u}$ (respectively $r=te^{2u}$) turns the question ``is $\Delta_\kappa\ge 0$?'' into a one-dimensional problem, and $\Delta_\kappa$ itself is a sum of two terms: a positive part, and a \emph{positive-definite} part of the form $\sum_j c_j(\phi_j(r)\phi_j(t)+\psi_j(r)\psi_j(t))$ with $\phi_j,\psi_j$ oscillating in $\log r$. Positive-definiteness is exactly what survives the passage from two particles to $N$ particles and to measures: it produces the $N$-particle sums of Theorem~\ref{thm:discrete} and the measure inequality of Theorem~\ref{thm:measure} verbatim, with no loss.
+
+In this sense the certificates are a rank-$2M$ sum-of-squares refinement of the pointwise inequality \eqref{eq:pointwise-hps}: the latter is the rank-zero case in which the oscillating part is discarded. The oscillating part cannot improve the \emph{diagonal}, where $\phi_j(r)\phi_j(r)+\psi_j(r)\psi_j(r)=r^{2\alpha}$ is maximal; it improves the off-diagonal contribution, which is what the $N$-particle sum sees. This is why the gain, while real, is modest: the certified constants $1.0884$ and $1.1555$ are within $0.3\%$ and $0.6\%$ of the numerical values of \S\ref{sec:numerical} and of the known upper bound for $\beta_2$ respectively.
+
+Prior explicit constants in this circle of ideas were obtained by resolving the two-particle inequality pointwise, i.e.\ by \eqref{eq:pointwise-hps} and its refinements; see \cite{bengurialieb1983,lieb1984,nam2012,hps2025}. The use of positive-definite two-point kernels to certify exchange-correlation-type inequalities is classical in the sum-of-squares literature, but we are not aware of a previous instantiation for the excess-charge functional.
+
+\subsection{Formal verification}
+
+Every numerical claim in this paper is a statement about rational numbers. We therefore verify the entire chain---from the finite certificate to the final theorem---in Lean~4 \cite{lean4} with Mathlib \cite{mathlib}, and report the details in Section~\ref{sec:lean}. Two features of the formalization are worth announcing here.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item The certificate is checked in exact integer arithmetic at scale $S=2^{40}$, with outward rounding everywhere; no floating-point number enters, and no numerical constant is assumed.
+\item The analytic inputs of \cite{lieb1984,hps2025,bgb2025} enter as explicit hypotheses of a structure, not as axioms: the theorem ``fermionic bound states satisfy $N<\tfrac{2500}{2297}Z+3.91Z^{1/3}$'' is proved from the HPS statements as hypotheses, and separate theorems exhibit explicit tuples satisfying those hypotheses, so that the implication is not vacuous.
+\end{enumerate}
+The development, the certificate data and the script that reproduces them are maintained at \repo.
+
+\section{The radial functional and cosine certificates}\label{sec:certificates}
+
+\subsection{The radial reduction}
+
+For $r,t\ge0$ let
+\begin{equation}\label{eq:Ks}
+  K_s(r,t)=\frac{r^s+t^s}{2\max(r,t)},\qquad (r,t)\neq(0,0),\qquad K_s(0,0)=0 .
+\end{equation}
+$K_s$ is symmetric, non-negative and homogeneous of degree $s-1$.
+
+\begin{lemma}\label{lem:kernel-bounds}
+For $r,t\ge0$ and $s\ge1$,
+\begin{equation}\label{eq:kernel-sandwich}
+  0\ \le\ K_s(r,t)\ \le\ \tfrac12\big(r^{s-1}+t^{s-1}\big).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Assume $r\ge t$; then $K_s=\tfrac12(r^{s-1}+t^s/r)\le\tfrac12(r^{s-1}+t^{s-1})$.
+\end{proof}
+
+\begin{definition}\label{def:radialdomain}
+$\mathrm{RadialDomain}(s)$, abbreviated $\bD_s$, is the set of Borel probability measures $\mu$ on $\R^3$ such that $\int\norm{x}^{s-1}\dd\mu(x)<\infty$ and $\int\norm{x}^{s-1}\dd\mu(x)>0$. For $\mu\in\bD_s$,
+\begin{equation}\label{eq:Q}
+  Q_s(\mu)=\frac{\iint K_s(\norm{x},\norm{y})\dd\mu(x)\dd\mu(y)}{\int\norm{x}^{s-1}\dd\mu(x)},
+  \qquad
+  \beta_s^{\rad}=\inf_{\mu\in\bD_s}Q_s(\mu).
+\end{equation}
+\end{definition}
+
+By Lemma~\ref{lem:kernel-bounds} the quotient is well defined. The unit mass at a unit vector belongs to $\bD_s$ and gives $Q_s=1$, so $\beta_s^{\rad}\le1$. The following is \cite[Theorem~4.2 and its proof]{hps2025}, combined with \cite{lieb1984}.
+
+\begin{proposition}[HPS, radial reduction for $s\in\{2,3\}$]\label{prop:hps-radial}
+Let $s\in\{2,3\}$, let $\beta_s$ be the constant of \cite{hps2025}, and let $\mathrm{D}_{s,\mathrm{rad}}(\R^3)\subseteq\bD_s$ be the class of radial measures admissible in \cite[Theorem~4.2]{hps2025}. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=1pt]
+\item (Newton) for every radial $\mu\in\bD_s$, the quotient $Q_s(\mu)$ equals the radial quotient of \cite{hps2025} evaluated on $\mu$;
+\item the inclusion $\mathrm{D}_{s,\mathrm{rad}}(\R^3)\subseteq\mathrm{RadialDomain}(s)$ holds, hence $\beta_s^{\rad}\le\beta_s$;
+\item $\beta_s\ge m_s$ with $m_s$ as in \eqref{eq:pointwise-hps}, and $m_2=2(\sqrt2-1)$,
+$m_3=\tfrac32\big((1+\sqrt2)^{2/3}-1\big)/\sqrt[3]{1+\sqrt2}=0.8941074569\ldots$
+\end{enumerate}
+Consequently $\kappa\le\beta_s^{\rad}\le\beta_s$ for every $\kappa\le\beta_s^{\rad}$.
+\end{proposition}
+
+\begin{proof}
+Part (i) is Newton's theorem: for radial measures the pair interaction $\iint|x-y|^{-1}\dd\mu\dd\mu$ is a one-dimensional integral of $\max(r,t)^{-1}$, which is the mechanism by which \cite{hps2025} reduce $\beta_s$ to a radial functional. Part (ii): if $\mu\in\bD_s$ satisfies $\int\norm{x}^{s-1}\dd\mu=0$ with $s>1$, then $\mu$ is the unit mass at the origin, and $\delta_0\notin H^{-1}(\R^3)$ because its Fourier transform is the constant $1$; hence every measure of $\mathrm{D}_{s,\mathrm{rad}}(\R^3)$ satisfies the positivity condition of Definition~\ref{def:radialdomain}, and the infimum over the larger class is no larger. Part (iii) is \cite[Theorem~4.2 and the remark after it]{hps2025}; the closed form of $m_3$ is elementary calculus.
+\end{proof}
+
+\begin{remark}[why $s=1$ is excluded]\label{rem:s1}
+For $s=1$ the two classes genuinely differ. Since $\abs{x}^{0}=1$, every probability measure has $\int\norm{x}^{0}\dd\mu=1>0$, so $\delta_0\in\bD_1$; and since $K_1(0,0)=0$ we get $Q_1(\delta_0)=0$, hence $\beta_1^{\rad}=0$. The class of \cite{hps2025} excludes $\delta_0$, and the constant attached to it is at least $\tfrac12$. For $s>1$ the discrepancy disappears in the direction used in \eqref{eq:kappa-chain}: a probability measure with $\int\norm{x}^{s-1}\dd\mu=0$ is $\delta_0$, which is excluded by the $H^{-1}(\R^3)$ condition. We therefore restrict all radial statements in this paper to $s\in\{2,3\}$, the two exponents that are used.
+\end{remark}
+
+Numerically $m_3=0.8941074569\ldots$ and $m_2=0.8284271247\ldots$, and $\beta_s^{-1}\le b(s):=1/m_s$ gives $b(3)=1.11843\ldots$ and $b(2)=1.20710\ldots$; the rounded values $1.1185$ and $1.2072$ are the leading constants in \eqref{eq:hps}.
+
+\subsection{The certificate inequality}
+
+\begin{definition}\label{def:cert}
+Let $s\in\{2,3\}$, $\alpha=\tfrac{s-1}{2}$, $b=2$ if $s=3$ and $b=3$ if $s=2$. Let $\kappa\in(0,1]$ and let $(c_m,w_m)_{m=1}^{M}\subset[0,\infty)^2$. Put
+\begin{equation}\label{eq:witnessH}
+  H(u)=\frac{1-\kappa}{2}e^{u}-\frac{\kappa}{2}e^{-u}+\frac12 e^{-bu}-\sum_{m=1}^{M}c_m\cos(w_m u),\qquad u\ge0 .
+\end{equation}
+The data $(\kappa,b,(c_m,w_m)_{m=1}^{M})$ are \emph{admissible for $s$} if $H(u)\ge0$ for all $u\ge0$.
+\end{definition}
+
+For $s=3$ set $\phi_m(r)=r\cos(w_m\log r)$, $\psi_m(r)=r\sin(w_m\log r)$ and for $s=2$ set $\phi_m(r)=\sqrt r\cos(\tfrac{w_m}{2}\log r)$, $\psi_m(r)=\sqrt r\sin(\tfrac{w_m}{2}\log r)$, with the convention $\phi_m(0)=\psi_m(0)=0$.
+
+\begin{theorem}[pointwise reduction]\label{thm:pointwise}
+Let $(\kappa,b,(c_m,w_m)_{m=1}^{M})$ be admissible for $s$, with $\kappa\le1$. Then for all $r,t\ge0$,
+\begin{equation}\label{eq:pointwise-abstract}
+  K_s(r,t)-\frac{\kappa}{2}\big(r^{s-1}+t^{s-1}\big)\ \ge\ \sum_{m=1}^{M}c_m\big(\phi_m(r)\phi_m(t)+\psi_m(r)\psi_m(t)\big).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By symmetry assume $r\ge t$, and by continuity assume $t>0$.
+For $s=3$ write $r=te^{u}$ with $u\ge0$. Then $K_3(r,t)=\tfrac{t^2}{2}(e^{2u}+e^{-u})$ and $\tfrac{\kappa}{2}(r^2+t^2)=\tfrac{\kappa t^2}{2}(e^{2u}+1)$, while $\phi_m(r)\phi_m(t)+\psi_m(r)\psi_m(t)=t^2e^{u}\cos(w_m u)$ by the addition theorem for $\cos$. Dividing the claimed inequality by $t^2e^{u}>0$ gives exactly $H(u)\ge0$ with $b=2$.
+For $s=2$ write $r=te^{2u}$ with $u\ge0$. Then $K_2(r,t)=\tfrac t2(e^{2u}+e^{-2u})$ and $\tfrac\kappa2(r+t)=\tfrac{\kappa t}{2}(e^{2u}+1)$, while $\phi_m(r)\phi_m(t)+\psi_m(r)\psi_m(t)=te^{u}\cos(w_m u)$. Dividing by $te^{u}$ gives $H(u)\ge0$ with $b=3$.
+The case $t=0$ follows by continuity since $K_s(r,0)=\tfrac12 r^{s-1}$ and $\phi_m(0)=\psi_m(0)=0$.
+\end{proof}
+
+Summing \eqref{eq:pointwise-abstract} over pairs yields the $N$-particle statement; summing against a measure yields the variational statement.
+
+\begin{theorem}[discrete sums]\label{thm:discrete}
+Let $(\kappa,b,(c_m,w_m)_{m=1}^{M})$ be admissible for $s$ with $\kappa\le1$, $c_m\ge0$. Then for every $N\ge1$ and all $r_1,\dots,r_N\ge0$,
+\begin{align}
+  \kappa N\sum_{i=1}^{N}r_i^{s-1}\ &\le\ \sum_{i,j=1}^{N}K_s(r_i,r_j),\label{eq:disc-full}\\
+  \Big(\kappa(N-1)-\sum_{m=1}^{M}c_m\Big)\sum_{i=1}^{N}r_i^{s-1}\ &\le\ \sum_{i\neq j}K_s(r_i,r_j).\label{eq:disc-offdiag}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Sum \eqref{eq:pointwise-abstract} over all pairs $(i,j)$ with $1\le i,j\le N$ and use $\phi_m(r)^2+\psi_m(r)^2=r^{s-1}$. The contribution of the $m$-th term is
+\[
+c_m\sum_{i,j=1}^{N}\big(\phi_m(r_i)\phi_m(r_j)+\psi_m(r_i)\psi_m(r_j)\big)
+=c_m\Big[\Big(\sum_{i=1}^{N}\phi_m(r_i)\Big)^{2}+\Big(\sum_{i=1}^{N}\psi_m(r_i)\Big)^{2}\Big]\ \ge\ 0,
+\]
+which gives \eqref{eq:disc-full}. For \eqref{eq:disc-offdiag} use the same identity on the off-diagonal pairs, and note that the diagonal contribution to the left-hand side is $N\sum_{i=1}^{N}r_i^{s-1}$ while the off-diagonal one is $(N-1)\sum_{i=1}^{N}r_i^{s-1}$.
+\end{proof}
+
+Note that \eqref{eq:disc-offdiag} loses the sum of the coefficients, which is why the coefficients in Table~\ref{tab:certs} are kept small.
+
+\begin{theorem}[measure form]\label{thm:measure}
+Let $(\kappa,b,(c_m,w_m)_{m=1}^{M})$ be admissible for $s$ with $\kappa\le1$ and $c_m\ge0$. Then $\kappa\le\beta_s^{\rad}$.
+\end{theorem}
+
+\begin{proof}
+Let $\mu\in\bD_s$. The functions $\phi_m,\psi_m$ are measurable and satisfy $\abs{\phi_m(r)},\abs{\psi_m(r)}\le r^{\alpha}$, so they are square integrable with respect to $\mu$ because $\int r^{2\alpha}\dd\mu=\int r^{s-1}\dd\mu<\infty$; the double integral of the right-hand side of \eqref{eq:pointwise-abstract} is therefore the sum of squares $\sum_m c_m\big[(\int\phi_m\dd\mu)^2+(\int\psi_m\dd\mu)^2\big]\ge0$ by Fubini--Tonelli. Lemma~\ref{lem:kernel-bounds} makes the left-hand side integrable. Hence
+$\iint K_s\dd\mu\dd\mu\ge\kappa\int r^{s-1}\dd\mu$, i.e.\ $Q_s(\mu)\ge\kappa$, and the infimum inherits the bound.
+\end{proof}
+
+The proof of Theorem~\ref{thm:measure} reduces the statement to the two-particle inequality; the role of the coefficients $c_m$ is only to make that inequality available, since the sum of squares is discarded at the end.
+
+\subsection{The three certificates}
+
+The certificates were obtained by optimizing the constant $\kappa$ over trigonometric polynomials with a fixed number of terms, subject to a tail budget, and then rounding all data to rationals and re-certifying them. Table~\ref{tab:certs} lists the result.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The three certified datum sets, with $S=2^{40}$. Here $\kappa$ is the certified lower bound for $\beta_s^{\rad}$, ``$M_2$'' is the certified curvature budget on $[0,3]$, and ``leaves'' is the number of subintervals in the reflection argument. The tail bounds attached to the three data sets are $3401/4000$, $73203/100000$ and $250193/200000$ respectively. The numbers $178102226/S$, $9086263/S$ and $2708590/S$ are the \emph{minimum post-penalty leaf margins} $\min\{v_\ell,v_{\ell+1}\}-\mathrm{pen}_\ell$ over all leaves, where $v_\ell$ is the certified lower bound for $SH(u_\ell)$ and $\mathrm{pen}_\ell$ the secant penalty of \eqref{eq:penalty}; the corresponding minima of $v_\ell$ alone, before the secant penalty is subtracted, are $714973138/S$, $186750262/S$ and $103371886/S$.}
+\label{tab:certs}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & $s$ & $b$ & $M$ & $\kappa$ & $1/\kappa$ & $\sum_m c_m$ & $M_2$ & leaves \\
+\midrule
+C1 & $3$ & $2$ & $1$ & $\tfrac{91}{100}=0.91$ & $\tfrac{100}{91}=1.098901$ & $\tfrac{27}{1000}$ & $4$ & $28$\\
+C2 & $3$ & $2$ & $6$ & $\tfrac{2297}{2500}=0.9188$ & $\tfrac{2500}{2297}=1.088376$ & $\tfrac{57}{1000}$ & $8$ & $79$\\
+C3 & $2$ & $3$ & $4$ & $\tfrac{4327}{5000}=0.8654$ & $\tfrac{5000}{4327}=1.155535$ & $\tfrac{367}{5000}$ & $12$ & $95$\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{minipage}{0.92\linewidth}
+\small
+\textbf{C1.} $M=1$: $(c_1,w_1)=(\tfrac{27}{1000},\tfrac{111}{20})$.
+
+\smallskip
+\textbf{C2.} $M=6$:
+$(c_m,w_m)=(\tfrac{367}{10000},\tfrac{131}{25})$, $(\tfrac{3}{250},\tfrac{193}{20})$, $(\tfrac{1}{625},\tfrac{269}{20})$, $(\tfrac{9}{2500},\tfrac{731}{50})$, $(\tfrac{21}{10000},\tfrac{97}{5})$, $(\tfrac{1}{1000},\tfrac{2373}{100})$.
+
+\smallskip
+\textbf{C3.} $M=4$:
+$(c_m,w_m)=(\tfrac{127}{2500},\tfrac{153}{25})$, $(\tfrac{81}{5000},\tfrac{278}{25})$, $(\tfrac{51}{10000},\tfrac{414}{25})$, $(\tfrac{13}{10000},\tfrac{553}{25})$.
+\end{minipage}
+\end{table}
+
+Two structural remarks. The coefficients $\sum_mc_m$ are $2.7\%$, $5.7\%$ and $7.3\%$ of unity respectively; they are bounded by the requirement that the tail inequality of Lemma~\ref{lem:tail} hold with room to spare, since $\kappa$ close to $1$ forces $\sum_mc_m\lesssim 20(1-\kappa)/2$. The frequencies $w_m$ are of size $\log$ of the aspect ratios of the underlying model problem (Section~\ref{sec:numerical}); they are not tunable at will, because a large $w_m$ inflates the curvature budget $M_2$, hence the loss in the reflection argument, hence the number of leaves. The three data sets represent three points on the trade-off curve between $\kappa$ and the verification cost.
+
+\section{Certifying positivity}\label{sec:certify}
+
+We must check $H(u)\ge0$ for all $u\ge0$. The proof has three parts: a tail estimate for $u\ge3$, a curvature bound on $[0,3]$, and a finite check on $[0,3]$ using concavity of the second primitive. All three are elementary; their combination is what makes the certificate checkable in exact arithmetic.
+
+\subsection{Tail}
+
+\begin{lemma}\label{lem:tail}
+Let $\kappa\in(0,1)$, $c_m\ge0$ and $b\ge1$. If
+\begin{equation}\label{eq:tail-condition}
+  10(1-\kappa)-\frac{\kappa}{40}-\sum_{m=1}^{M}c_m\ \ge\ 0,
+\end{equation}
+then $H(u)\ge0$ for all $u\ge3$.
+\end{lemma}
+
+\begin{proof}
+For $u\ge3$ we have $e^{u}\ge e^{3}>20$ and $e^{-u}<1/20$, while $\tfrac12e^{-bu}>0$ and $\sum_mc_m\cos(w_mu)\le\sum_mc_m$. Hence
+$H(u)>10(1-\kappa)-\tfrac{\kappa}{40}-\sum_mc_m$.
+\end{proof}
+
+The numerical inputs $e^{3}>20$ and $e^{3}<21$ are the standard Mathlib bounds on $\exp 1$, cubed.
+
+\subsection{Curvature}
+
+\begin{lemma}\label{lem:curvature}
+Let $M_2\ge0$ and suppose
+\begin{equation}\label{eq:M2}
+  \frac{21(1-\kappa)}{2}+\frac{b^2}{2}+\sum_{m=1}^{M}c_mw_m^2\ \le\ M_2 .
+\end{equation}
+Then $H''(u)\le M_2$ for all $u\in[0,3]$.
+\end{lemma}
+
+\begin{proof}
+Differentiating \eqref{eq:witnessH} twice,
+\[
+H''(u)=\frac{1-\kappa}{2}e^{u}-\frac{\kappa}{2}e^{-u}+\frac{b^2}{2}e^{-bu}+\sum_{m=1}^{M}c_mw_m^2\cos(w_m u).
+\]
+On $[0,3]$ we have $e^{u}\le e^{3}<21$, $e^{-bu}\le1$ and $\cos(w_mu)\le1$, while the second term satisfies $-\frac{\kappa}{2}e^{-u}\le0$ and is simply dropped (rather than absorbed into the slack). Hence $H''(u)\le\frac{21(1-\kappa)}{2}+\frac{b^2}{2}+\sum_mc_mw_m^2\le M_2$.
+\end{proof}
+
+The numbers $M_2=4,8,12$ in Table~\ref{tab:certs} are the least integers satisfying \eqref{eq:M2}; the constraint is active, which is why the tail and the curvature conditions together pin down the achievable $\kappa$.
+
+\subsection{Reflection on \texorpdfstring{$[0,3]$}{[0,3]}}
+
+\begin{lemma}[secant bound]\label{lem:secant}
+Let $M_2\ge0$ and $a\le b$, and let $f:[a,b]\to\R$ be twice differentiable with $f''(x)\le M_2$ for $x\in[a,b]$. Then for all $t\in[a,b]$,
+\begin{equation}\label{eq:secant}
+  f(t)\ \ge\ \min\{f(a),f(b)\}-\frac{M_2}{8}(b-a)^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $a=b$ the assertion is trivial, so assume $a<b$. The function $g(t)=f(t)-\tfrac{M_2}{2}(t-a)(t-b)$ satisfies $g''\le0$, hence is concave, hence lies above its chord: $g(t)\ge\frac{b-t}{b-a}g(a)+\frac{t-a}{b-a}g(b)\ge\min\{g(a),g(b)\}$. Since $g(a)=f(a)$ and $g(b)=f(b)$ and $\tfrac{M_2}{2}(t-a)(b-t)\le\tfrac{M_2}{8}(b-a)^2$, the claim follows.
+\end{proof}
+
+Note that the hypothesis $M_2\ge0$ is used: the concavity argument is applied with the penalty $+\tfrac{M_2}{2}(t-a)(b-t)\ge0$.
+
+\begin{proposition}[finite check]\label{prop:checker}
+Let $0=u_0<u_1<\dots<u_L=3$ be rationals, let $M_2\ge0$, and suppose that for every $\ell$,
+\begin{equation}\label{eq:leaf-condition}
+  \min\{H(u_\ell),H(u_{\ell+1})\}\ \ge\ \frac{M_2}{8}(u_{\ell+1}-u_\ell)^2 .
+\end{equation}
+Then, if \eqref{eq:M2} holds, $H\ge0$ on $[0,3]$.
+\end{proposition}
+
+\begin{proof}
+Apply Lemma~\ref{lem:secant} on each $[u_\ell,u_{\ell+1}]$.
+\end{proof}
+
+\subsection{Exact integer arithmetic}
+
+Condition \eqref{eq:leaf-condition} involves $H$ at rational arguments; to check it without floating point we evaluate $\exp$ and $\cos$ in exact integer arithmetic at a fixed scale and propagate an explicit error.
+
+\begin{definition}\label{def:bounds}
+For integers $p,q$ with $q>0$, write $\mathrm{Bounds}\big((i_{lo},i_{hi}),x\big)$ if $i_{lo}\le Sx\le i_{hi}$, where $S=2^{40}=1099511627776$. We say $(i_{lo},i_{hi})$ \emph{encloses} $x$.
+\end{definition}
+
+The scale $S$ gives twelve significant decimal digits. It is chosen so that every quantity compared by the checker is an integer of moderate size: in the squaring step of the exponential and the doubling step of the cosine, intermediate products such as $i_{lo}^2$ are of order $S^2\approx2^{80}$ and exceed a machine word, so the evaluators use Lean's arbitrary-precision \lean{Int} throughout. The margins and the accumulated rounding error are separated by a wide gap: the enclosures lose a few units in the twelfth decimal place, while the smallest certified post-penalty margin is $2.46\times10^{-6}$ (Table~\ref{tab:certs}).
+
+The two evaluators are as follows; both are pure integer functions, with no rational or floating-point arithmetic at all.
+
+\emph{Exponential.} \lean{expFixed} halves the argument, $p/q\mapsto p/(2^{k}q)$, until $4\abs p\le q$, evaluates a ten-term Taylor polynomial in interval arithmetic, adds a conservative remainder (valid because $e^{1/4}<2$), and applies $k$ outward-rounded squarings. Outward rounding is implemented by \lean{fdiv a b = a.ediv b} (floor division) and \lean{cdiv a b = -((-a).ediv b)} (ceiling division), and the soundness of both is a lemma.
+
+\emph{Cosine.} \lean{cosFixed} reduces the absolute value of the argument to at most $1/4$, computes the magnitudes of the Taylor terms up to degree $12$ by outward-rounded multiplication, brackets the alternating sum between its degree-$10$ lower and degree-$12$ upper partial sums, clamps to $[-S,S]$, and applies the doubling identity $\cos 2y=2\cos^2y-1$, outward-rounded, $k$ times.
+
+Both evaluators are proved sound: \lean{expFixed_sound} and \lean{cosFixed_sound} state that, for integers $p,q$ with $q>0$ and the fuel condition $4\abs p\le2^{20}q$, the returned integer interval encloses $S\exp(p/q)$, respectively $S\cos(p/q)$. The fuel condition is precisely what the checker establishes for the arguments it uses.
+
+The checker \lean{checkLeaves} then walks the ordered list of nodes and, at each consecutive pair $(u_\ell,u_{\ell+1})$, verifies that
+\begin{equation}\label{eq:penalty}
+  \mathrm{cdiv}\!\left(\frac{S\,M_2\,(u_{\ell+1}-u_\ell)^2}{8}\right)\ \le\ \min\big\{\text{lower bound of }SH(u_\ell),\ \text{lower bound of }SH(u_{\ell+1})\big\},
+\end{equation}
+where the lower bound of $SH$ at a rational $u$ is assembled from the exponential and cosine enclosures in the correct direction (the positive terms rounded down, the negative terms rounded up); at each node it therefore evaluates three exponentials, $e^{u}$, $e^{-u}$ and $e^{-bu}$, and $M$ cosines. It returns a Boolean, and its soundness is a theorem.
+
+\begin{proposition}[soundness of the checker]\label{prop:checker-sound}
+If \lean{checkLeaves} returns \lean{true} on a certificate $c$ and node list $\{u_\ell\}$, if the data pass the validity checks of the checker ($0<\kappa\le1$, $b\le10$, $M_2>0$, $c_m\ge0$, $0\le u_\ell\le3$), and if the accompanying rational inequalities \eqref{eq:M2} and \eqref{eq:tail-condition} hold, then \lean{certH} is non-negative on $[0,\infty)$, hence the data are admissible for $s$.
+\end{proposition}
+
+Theorem~\ref{thm:main-certs} is then obtained by running the checker; the three instance theorems are proved by \lean{decide +kernel}, i.e.\ by evaluation in the kernel of Lean's trusted core.
+
+\begin{remark}[cost]\label{rem:cost}
+In the original Lean~4.34.1 development, the modules \lean{CertC1}, \lean{CertC2} and \lean{CertC3} built in $16.2\,\mathrm s$, $34.4\,\mathrm s$ and $41.0\,\mathrm s$ of wall time respectively (\lean{build_lean.py}, single core); these are whole-module build times, dominated by the kernel evaluation of the certificate but not identical to it. The number of leaves, not the size of the certificate, dominates the cost. The margins in Table~\ref{tab:certs} are the exact minimal post-penalty values found by the checker, not estimates.
+\end{remark}
+
+\section{Fermionic bounds for the physical weight \texorpdfstring{$s=3$}{s=3}}\label{sec:s3}
+
+\subsection{The analytic inputs}
+
+We use the following three statements from \cite{hps2025}. Fix $N\ge2$, $Z>0$, let $\alpha_{N,s}$ be the excess-charge parameter of \cite{hps2025}, and write $A_{N,s}=(N-1)\alpha_{N,s}$ as in \eqref{eq:Adef}. The formal development works with $\alpha_{N,s}$ and with the product $A_{N,s}$; no other property of $\alpha_{N,s}$ is used.
+
+\begin{description}[leftmargin=1.6em,style=nextline,itemsep=4pt]
+\item[(A1) mean-field inequality] \cite[Lemma~5.9, Eq.~(5.50)]{hps2025}. For $2\le s\le4$, $r\in(0,1]$,
+\begin{equation}\label{eq:A1}
+  \frac{(1+r)^{s+1}-(1-r)^{s+1}}{2r(s+1)}N\beta_s\ \le\ \frac{(1+r)^{s+2}-(1-r)^{s+2}}{2r(s+2)}\Big(A_{N,s}+\frac1r\Big)+r^2f(r,s)\,A_{N,s},
+\end{equation}
+with $f(r,2)=0$ and $f(r,3)=\tfrac15+\tfrac r{35}+\tfrac{168}{625}r^2$.
+\item[(A2) kinetic bound] \cite[Eq.~(3.10), Lemma~6.4 and Eq.~(6.9)]{hps2025}. For a bound state of spin-$\tfrac12$ fermions ($u=2$ internal states) and $s\ge2$,
+\begin{equation}\label{eq:A2}
+  A_{N,s}\ <\ Z+c_{\mathrm{kin}}(s)\,Z\,N^{-2/3},
+  \qquad c_{\mathrm{kin}}(3)=\frac4{\sqrt3}\Big(\frac{2\cdot1.456}{9}\Big)^{1/3},
+\end{equation}
+and $c_{\mathrm{kin}}(3)=1.5854369\ldots<15855/10000$. The underlying single-particle kinetic-energy inequality is the one quoted in \cite[Eq.~(6.9)]{hps2025} from \cite{fnvdb2018}; the factor $2$ in $2\cdot1.456$ is the spin degeneracy $u=2$.
+\item[(A3) Lieb's bound] \cite{lieb1984}.
+\begin{equation}\label{eq:A3}
+  N\ <\ 2Z+1 .
+\end{equation}
+\end{description}
+
+For $s=3$ the fractions in \eqref{eq:A1} evaluate to
+\begin{equation}\label{eq:A1-s3}
+  \frac{(1+r)^4-(1-r)^4}{8r}=1+r^2,\qquad
+  \frac{(1+r)^5-(1-r)^5}{10r}=1+2r^2+\frac{r^4}{5},
+\end{equation}
+so that (A1) becomes
+\begin{equation}\label{eq:A1-s3b}
+  (1+r^2)N\beta_3\ \le\ \Big(1+2r^2+\frac{r^4}{5}\Big)\Big(A_{N,3}+\frac1r\Big)+r^2\Big(\frac15+\frac r{35}+\frac{168}{625}r^2\Big)A_{N,3} .
+\end{equation}
+
+\subsection{Removing the denominator}
+
+Write $D(r)=1+2r^2+r^4/5$ for the factor multiplying $A_{N,3}+1/r$ in \eqref{eq:A1-s3b}. The proof of \cite{hps2025} divides \eqref{eq:A1-s3b} by $D(r)$ and then replaces the reciprocal $1/D(r)$ by the polynomial $1-2r^2+\tfrac{19}{5}r^4$. The reciprocal bound
+\begin{equation}\label{eq:hps-reciprocal}
+  \frac{5}{r^4+10r^2+5}=\frac1{D(r)}\ \le\ 1-2r^2+\frac{19}{5}r^4
+\end{equation}
+is valid for \emph{every} $r\ge0$: the difference between the two sides equals $D(r)^{-1}\big(\tfrac{36}{5}r^6+\tfrac{19}{25}r^8\big)$, which is non-negative. It is therefore not \eqref{eq:hps-reciprocal} itself, but the sign of the remainder polynomial that arises from its product with the term $r^2f(r,3)$ in \eqref{eq:A1-s3b}, that restricts the test radius to $r<0.53$ and hence, with $r\le\tfrac12$, the charge to $Z\ge4$.
+
+We keep $D(r)$ instead of replacing it. Multiplying \eqref{eq:A1-s3b} by $(1-r^2)\ge0$ and using the two polynomial identities
+\begin{align}
+  (1-r^2)D(r)\ &=\ 1+r^2-\Big(\frac95r^4+\frac15r^6\Big)\ \le\ 1+r^2,\label{eq:identity1}\\
+  r^2\Big(\frac15+\frac r{35}+\frac{168}{625}r^2\Big)\ &=\ \Big(\frac{r^2}{5}+\frac{r^3}{35}\Big)D(r)-\Big(\frac{82}{625}r^4+\frac{2}{35}r^5+\frac1{25}r^6+\frac1{175}r^7\Big)\nonumber\\
+  &\le\ \Big(\frac{r^2}{5}+\frac{r^3}{35}\Big)D(r),\label{eq:identity2}
+\end{align}
+both valid for all $r\ge0$, we obtain the denominator-free form.
+
+\begin{lemma}\label{lem:clearing}
+Let $Z\ge1$, $N\ge2$, $0<\kappa\le\beta_3^{\rad}$, $A_{N,3}\ge0$, and assume \eqref{eq:A1-s3b} and \eqref{eq:A2}. Then for every $r\in(0,1]$,
+\begin{equation}\label{eq:cleared}
+  (1-r^2)N\kappa-\frac1r\ <\ \Big(1+\frac{r^2}{5}+\frac{r^3}{35}\Big)\big(Z+c_{\mathrm{kin}}(3)\,Z\,N^{-2/3}\big).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $0<r\le1$, so that $(1-r^2)\ge0$. Combining \eqref{eq:identity1} with $\kappa\le\beta_3^{\rad}\le\beta_3$ gives
+\[
+(1-r^2)D(r)\,N\kappa\ \le\ (1+r^2)N\kappa\ \le\ (1+r^2)N\beta_3 ,
+\]
+and by \eqref{eq:A1-s3b} the last quantity is at most $D(r)(A_{N,3}+\frac1r)+r^2f(r,3)A_{N,3}$. By \eqref{eq:identity2} and $A_{N,3}\ge0$,
+\[
+r^2f(r,3)\,A_{N,3}\ \le\ \Big(\frac{r^2}{5}+\frac{r^3}{35}\Big)D(r)\,A_{N,3},
+\]
+so that
+\[
+(1-r^2)D(r)N\kappa\ \le\ D(r)\Big[\Big(1+\frac{r^2}{5}+\frac{r^3}{35}\Big)A_{N,3}+\frac1r\Big].
+\]
+Dividing by $D(r)>0$ gives $(1-r^2)N\kappa-\frac1r\le\big(1+\frac{r^2}{5}+\frac{r^3}{35}\big)A_{N,3}$, and \eqref{eq:A2} yields \eqref{eq:cleared}, with a strict inequality.
+\end{proof}
+
+The two identities are the only algebraic content of this step; both are polynomial identities valid for all $r\ge0$, and both are verified in the formal development as \lean{denominator_bound} and \lean{remainder_bound}.
+
+\subsection{An inversion-free choice of the test radius}
+
+Suppose $N\kappa>Z$; otherwise $N\le Z/\kappa$ already gives the conclusion. Since $Z\ge1$, the radius
+\begin{equation}\label{eq:radius-choice}
+  r\ =\ \lambda\,(N\kappa)^{-1/3},\qquad \lambda=\Big(\frac5{12}\Big)^{1/3}=0.746900\ldots,
+\end{equation}
+satisfies $r\le\lambda<1$, because $N\kappa>Z\ge1>\lambda^3=5/12$; no further condition on $\kappa$ is needed. The point of the choice is that $r$ is defined through $(N\kappa)^{1/3}$, so that no division by $1-r^2$ is ever needed: the term $(1-r^2)N\kappa=N\kappa-\lambda^2(N\kappa)^{1/3}$ is moved to the right.
+
+\begin{lemma}\label{lem:optimize}
+Let $Z\ge1$, $t=(N\kappa)^{1/3}>0$, $u=Z^{1/3}$, $k=\kappa^{1/3}$, and assume $Z\le t^3$ and $u\le t$. Then \eqref{eq:cleared} implies
+\begin{equation}\label{eq:optimized}
+  t^3\ <\ Z+3\Big(\frac3{10}\Big)^{1/3}t+c_{\mathrm{kin}}(3)\,Z\,\frac{k^2}{t^2}+\frac1{84}
+  +\frac{c_{\mathrm{kin}}(3)}5\Big(\frac5{12}\Big)^{2/3}\frac{k^2}{u}+\frac{c_{\mathrm{kin}}(3)}{84}\frac{k^2}{u^2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Insert \eqref{eq:radius-choice} into \eqref{eq:cleared}; then $N\kappa=t^3$, $1-r^2=1-\lambda^2/t^2$ and $1/r=t/\lambda$, so the left side equals $t^3-\lambda^2t-\frac t\lambda$. Expanding the right side, and using $N^{-2/3}=\kappa^{2/3}t^{-2}=k^2t^{-2}$, we get
+\[
+t^3-\lambda^2t-\frac t\lambda\ <\ Z+\frac{c_{\mathrm{kin}}Zk^2}{t^2}
++\frac{\lambda^2Z}{5t^2}+\frac{c_{\mathrm{kin}}\lambda^2k^2Z}{5t^4}
++\frac{\lambda^3Z}{35t^3}+\frac{c_{\mathrm{kin}}\lambda^3k^2Z}{35t^5}.
+\]
+The hypothesis $Z\le t^3$ is used only on these four \emph{mixed} terms, i.e.\ those containing both $Z$ and a negative power of $t$: it gives
+$\frac{\lambda^2Z}{5t^2}\le\frac{\lambda^2t}{5}$,
+$\frac{c_{\mathrm{kin}}\lambda^2k^2Z}{5t^4}\le\frac{c_{\mathrm{kin}}}{5}\frac{\lambda^2k^2}{t}$,
+$\frac{\lambda^3Z}{35t^3}\le\frac{\lambda^3}{35}=\frac1{84}$ and
+$\frac{c_{\mathrm{kin}}\lambda^3k^2Z}{35t^5}\le\frac{c_{\mathrm{kin}}}{84}\frac{k^2}{t^2}$.
+Moving $\lambda^2t$ and $t/\lambda$ to the right and combining the two with the first mixed term gives $\big(\frac1\lambda+\frac65\lambda^2\big)t$, where the key identity
+\begin{equation}\label{eq:lambda-identity}
+  \frac1\lambda+\frac65\lambda^2=3\Big(\frac3{10}\Big)^{1/3}
+\end{equation}
+holds because $\lambda^3=5/12$: with $c=(3/10)^{1/3}$ one has $c\lambda=\tfrac12$, whence $3c=3/(2\lambda)=\tfrac1\lambda+\tfrac65\lambda^2$. Finally $\frac{k^2}{t}\le\frac{k^2}{u}$ and $\frac{k^2}{t^2}\le\frac{k^2}{u^2}$ because $u\le t$.
+\end{proof}
+
+\subsection{The general four-term expansion}
+
+Dividing \eqref{eq:optimized} by $\kappa$ and writing $x=N/Z$, $t=(N\kappa)^{1/3}=\kappa^{1/3}x^{1/3}Z^{1/3}$, we obtain the following.
+
+\begin{theorem}[general $s=3$ bound]\label{thm:s3-general}
+Let $Z\ge1$, $N\ge2$, $0<\kappa\le\beta_3^{\rad}$, $A_{N,3}\ge0$, and assume \eqref{eq:A1-s3b}, \eqref{eq:A2} and \eqref{eq:A3}. Then
+\begin{equation}\label{eq:s3-expansion}
+  N\ <\ \frac{Z}{\kappa}+g\Big(\frac NZ\Big)Z^{1/3}+a_2+a_3Z^{-1/3}+a_4Z^{-2/3},
+\end{equation}
+where
+\begin{equation}\label{eq:g-and-a}
+\begin{aligned}
+  g(x)&=3\Big(\frac3{10}\Big)^{1/3}\kappa^{-2/3}x^{1/3}+c_{\mathrm{kin}}(3)\,\kappa^{-1}x^{-2/3},\\
+  a_2&=\frac1{84\kappa},\qquad
+  a_3=\frac{c_{\mathrm{kin}}(3)}5\Big(\frac5{12}\Big)^{2/3}\kappa^{-1/3},\qquad
+  a_4=\frac{c_{\mathrm{kin}}(3)}{84}\kappa^{-1/3}.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+For $\kappa=2297/2500$ these coefficients are $a_2=0.0129569$, $a_3=0.181955$, $a_4=0.0194146$.
+
+\subsection{Two-endpoint optimization}
+
+By \eqref{eq:A3}, $x=N/Z<2+1/Z$; by $N\kappa>Z$, $x>1/\kappa$. Write
+\begin{equation}\label{eq:convex}
+  g(x)=A x^{1/3}+B x^{-2/3},\qquad A=3\Big(\frac3{10}\Big)^{1/3}\kappa^{-2/3}>0,\quad B=c_{\mathrm{kin}}(3)\kappa^{-1}>0 .
+\end{equation}
+The map $x\mapsto x^{1/3}$ is concave, so $g$ is \emph{not} convex in $x$ and is not monotone; the correct statement uses the substitution $y=x^{1/3}$, under which $g$ becomes the function $h(y)=Ay+By^{-2}$ with $h''(y)=6By^{-4}>0$. Thus $h$ is strictly convex on $(0,\infty)$, and since $y\mapsto y^3$ is a bijection of $(0,\infty)$, the supremum of $g$ over an interval is attained at an endpoint.
+
+\begin{lemma}[two endpoints]\label{lem:endpoints}
+Let $0<a\le x\le b$. Then $g(x)\le\max\{g(a),g(b)\}$.
+\end{lemma}
+
+\begin{proof}
+With $y=x^{1/3}$, $h$ as above, and $h''(y)=6By^{-4}>0$, the function $h$ is convex on the interval $[a^{1/3},b^{1/3}]$, which contains $y$; a convex function lies below the maximum of its values at the endpoints. (The formal proof uses \lean{ConvexOn.le_max_of_mem_Icc} applied to $t\mapsto At+Bt^{-2}$.)
+\end{proof}
+
+Hence for $Z\ge z$, with both endpoints $1/\kappa$ and $2+1/z$ retained,
+\begin{equation}\label{eq:compact}
+\begin{aligned}
+  N &< \frac{Z}{\kappa}+C_z\,Z^{1/3},\qquad
+  C_z=\max\Big\{g\Big(\frac1\kappa\Big),\,g\Big(2+\frac1z\Big)\Big\}\\
+  &\qquad+\frac{1}{84\kappa z^{1/3}}
+     +\frac{c_3}{5}\Big(\frac5{12}\Big)^{2/3}\frac{\kappa^{-1/3}}{z^{2/3}}
+     +\frac{c_3}{84}\frac{\kappa^{-1/3}}{z},
+\end{aligned}
+\end{equation}
+where $c_3=c_{\mathrm{kin}}(3)$. The three correction terms of \eqref{eq:s3-expansion}, namely $a_2$, $a_3Z^{-1/3}$ and $a_4Z^{-2/3}$, have been factored by $Z^{1/3}$ and bounded above using $Z\ge z\ge1$ by $a_2z^{-1/3}$, $a_3z^{-2/3}$ and $a_4z^{-1}$, which is the exact form proved in Lean.
+
+\begin{theorem}[compact constants, $s=3$]\label{thm:s3-compact}
+Let $\kappa=2297/2500$, $c_3\le15855/10000$, and assume the hypotheses of Theorem~\ref{thm:s3-general}. Then
+\begin{equation}\label{eq:C4}
+  Z\ge4:\quad N<\frac{2500}{2297}Z+3.91\,Z^{1/3},
+\end{equation}
+and the same inequality with $3.91$ replaced by $3.96$ holds for $Z\ge2$, and with $3.91$ replaced by $4.11$ for $Z\ge1$; the certified rational budgets are $3.901982$, $3.955509$ and $4.108714$ respectively. With $\kappa=91/100$ (certificate C1) one has, for $Z\ge4$,
+\begin{equation}\label{eq:C1-term}
+  N<\frac{100}{91}Z+3.93\,Z^{1/3},
+\end{equation}
+with certified rational budget $3.928675$.
+\end{theorem}
+
+\begin{proof}[Proof and numerical detail]
+By \eqref{eq:compact}, $C_z$ is $\max\{g(1/\kappa),g(2+\tfrac1z)\}$ plus the correction, and the final constant is a rational upper bound for $C_z$: each surd is replaced by a rational bracket, and the two endpoints are enclosed by rational cubes. For C2 one uses $(3/10)^{1/3}\le0.66944$, $(5/12)^{1/3}\le0.74691$, $\kappa^{1/3}\ge0.97216$, $c_3\le1.5855$, together with $1.02863^3\le1/\kappa\le1.02864^3$ and, at $z=4$, $1.31037^3\le2+\tfrac14\le1.31038^3$. The endpoint $1/\kappa$ gives the larger value: the resulting rational budget is $3.901981\ldots$, strictly below $3.901982<3.91$. The same computation gives $3.955508\ldots<3.955509<3.96$ at $z=2$ and $4.108713\ldots<4.108714<4.11$ at $z=1$, both attained at the endpoint $2+1/z$. For the single-term certificate C1 one uses $\kappa=91/100$, $\kappa^{1/3}\ge0.96905$ and $1.03193^3\le1/\kappa\le1.03194^3$, and obtains $3.928674\ldots<3.928675<3.93$. All comparisons are between rationals and are discharged by \lean{norm_num}.
+\end{proof}
+
+\begin{remark}
+The displayed budgets are the values of the rational upper bound actually used in the proof, not of the ideal constant $C_z$; the ideal constants are slightly smaller. We display budgets rather than ideal values precisely because the budgets are what the formal proof certifies: an inequality between rationals, with every surd eliminated by cubing. No statement in the paper depends on the decimal digits beyond the asserted strict inequality, and all displayed decimals are rounded upwards.
+\end{remark}
+
+\subsection{From the interface to the physical statement}
+
+Theorems~\ref{thm:s3-general} and \ref{thm:s3-compact} are statements about numbers satisfying \eqref{eq:A1-s3b}, \eqref{eq:A2}, \eqref{eq:A3}, not about wave functions. That the hypotheses are met by the physical system is the content of \cite{hps2025}; that they are met \emph{simultaneously} by at least one tuple of numbers is checked explicitly (see Section~\ref{sec:lean}), which rules out vacuity. Theorem~\ref{thm:fermion-s3} is the result of combining the two.
+
+\section{The quadratic weight \texorpdfstring{$s=2$}{s=2}, and the Hartree model}\label{sec:s2}
+
+For $s=2$ the mean-field inequality reads
+\begin{equation}\label{eq:A1-s2}
+  \frac{r^2/3+1}{r^2+1}N\beta_2-\frac1r\ \le\ A_{N,2},\qquad 0<r\le1,
+\end{equation}
+and the kinetic constant satisfies $c_{\mathrm{kin}}(2)\le\tfrac{6284}{10000}$.
+
+\begin{theorem}[discrete lower bound]\label{thm:s2-lower}
+Let $0<\kappa\le\beta_2^{\rad}$, $N\ge2$, $\tfrac34\le N\kappa$, and assume \eqref{eq:A1-s2}. Then
+\begin{equation}\label{eq:s2-lower}
+  A_{N,2}\ \ge\ N\kappa-\Big(\frac92\Big)^{1/3}(N\kappa)^{1/3}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Use $\tfrac{r^2/3+1}{r^2+1}\ge1-\tfrac23r^2$ and $\kappa\le\beta_2^{\rad}\le\beta_2$ to get $A_{N,2}\ge(1-\tfrac23r^2)N\kappa-\tfrac1r$, and optimize the right side over $r\in(0,1]$. The optimum $r=(3/(4N\kappa))^{1/3}$ is admissible because $N\kappa\ge\tfrac34$, and yields \eqref{eq:s2-lower}.
+\end{proof}
+
+This is the $s=2$ analogue of Lemma~\ref{lem:clearing}, and it is the step at which \cite{hps2025} loses a factor: their Proposition~2.4 uses \eqref{eq:A1-s2} in the same way, so the only difference between their constant $1.2072$ and ours is the value of $\beta_2$.
+
+\begin{theorem}[fermionic bound, $s=2$]\label{thm:s2-fermion}
+Let $Z\ge2$, $N\ge2$, $\kappa=4327/5000$, and assume \eqref{eq:A1-s2}, \eqref{eq:A2} with $s=2$, and \eqref{eq:A3}. Then
+\begin{equation}\label{eq:s2-final}
+  N\ <\ \frac{5000}{4327}Z+2.87\,Z^{1/3}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $t=(N/Z)^{1/3}$ and $z=Z^{1/3}$, so that $N^{1/3}=tz$. Combining \eqref{eq:s2-lower} with \eqref{eq:A2} gives
+\[
+N\kappa\ <\ Z+\Big(\frac92\Big)^{1/3}(N\kappa)^{1/3}+c_{\mathrm{kin}}(2)\,ZN^{-2/3}.
+\]
+Divide by $\kappa$ and bound the two remainder terms. First,
+\[
+\kappa^{-1}\Big(\frac92\Big)^{1/3}(N\kappa)^{1/3}
+=\kappa^{-1}\Big(\frac92\Big)^{1/3}\kappa^{1/3}N^{1/3}
+\le 1.574\,\kappa^{-1}tz ,
+\]
+where $(9/2)^{1/3}\kappa^{1/3}\le1.574$ follows by cubing. Second, $\kappa^{-1}c_{\mathrm{kin}}(2)ZN^{-2/3}\le\kappa^{-1}0.6284\,t^{-2}z$. Hence
+\[
+N\ <\ \frac{Z}{\kappa}+\frac{z}{\kappa}\Big(1.574\,t+\frac{0.6284}{t^{2}}\Big).
+\]
+By \eqref{eq:A3} with $Z\ge2$, $N/Z<(2+1/Z)\le5/2$, so $t\le(5/2)^{1/3}=1.357209$; and if $N\le Z$ the claim is immediate, so it suffices to consider $t\ge1$. On $[1,(5/2)^{1/3}]$ the function $t\mapsto1.574t+0.6284t^{-2}$ has derivative $1.574-1.2568t^{-3}>0$ (since $1.2568t^{-3}\le1.2568<1.574$), hence is increasing, with the maximum
+\[
+1.574\,(5/2)^{1/3}+0.6284\,(5/2)^{-2/3}=2.477394\ldots\ <\ 2.477396 .
+\]
+Since $2.87\kappa=2.483698>2.477396$, the claim follows.
+\end{proof}
+
+\begin{theorem}[Hartree model]\label{thm:hartree}
+Let $Z>0$ and let $N$ be the number of particles of a bound state of the one-particle Hartree model of \cite{benguriatubino2022}. Then
+\begin{equation}\label{eq:hartree-bound}
+  N\ \le\ \frac{5}{4\beta_2^{\rad}}Z\ \le\ \frac{6250}{4327}Z\ <\ 1.4445\,Z .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\cite[Theorem~3.1]{benguriatubino2022} bounds the number of particles in terms of the critical mass of the Hartree equation, whose positive minimizer is unique: in the notation there one obtains $N\le\frac5{4\beta}Z$, where $\beta$ is the constant of the Hartree minimization problem. Proposition~1 of \cite{nam2012} identifies this constant with $\beta_{\mathrm{Nam}}$, and the remark ``\lean{ch5:5:convergence alpha for large N}'' of \cite[Remark~5.4]{hps2025} identifies $\beta_{\mathrm{Nam}}$ with $\beta_2=\lim_N\alpha_{N,2}$ of \cite{hps2025}. By Proposition~\ref{prop:hps-radial}, $\beta_2\ge\beta_2^{\rad}\ge4327/5000$, whence $5/(4\beta_2)\le6250/4327=1.4444187\ldots<1.4445$.
+\end{proof}
+
+Theorem~\ref{thm:hartree} is the cleanest instance of the general principle: the entire improvement over $1.5211$ comes from replacing the numerical constant $\beta\ge0.8218$ of \cite{nam2012} by the certified $\beta_2^{\rad}\ge0.8654$.
+
+\section{Statistics-independent systems}\label{sec:boson}
+
+For bosons one replaces the kinetic bound by the energy estimate \eqref{eq:bgb40} of \cite{bgb2025}, which involves two constants: $C_{\mathrm{IE}}$, which bounds below the energy $\bE[\psi]\ge-C_{\mathrm{IE}}Z^{3}$ of the one-particle Hartree functional, and $D=C_{\mathrm{LO}}C_{\mathrm{GNS}}$, a product of a Lieb--Oxford constant and a Gagliardo--Nirenberg--Sobolev constant. Both enter the estimate \eqref{eq:bgb40} monotonically from above, so it suffices to bound them from above and then to work with the bounds; the square root is handled by the tangent inequality $\sqrt{a^2+b}\le a+b/(2a)$ with $a=\overline C^{1/2}Z^{3/2}$, which is monotone in $\overline C$ and $\overline D$ inside the root.
+
+\begin{theorem}\label{thm:bgb-general}
+Let $Z>0$, $N\ge2$, $0<\kappa\le\beta_2^{\rad}$, $N\kappa\ge\tfrac34$. Let $\overline C\ge C_{\mathrm{IE}}>0$, $\overline D\ge D\ge0$, and let $x_0>0$ satisfy
+\begin{equation}\label{eq:x0}
+  \frac1\kappa+\frac3{4\kappa}\frac{\overline C^{1/2}}{x_0^{1/2}}\ \le\ x_0 .
+\end{equation}
+Assume \eqref{eq:A1-s2} (the $s=2$ mean-field inequality), \eqref{eq:A3} (Lieb's bound) and \eqref{eq:bgb40} (the BGB energy estimate, with $\overline C,\overline D$ in place of $C_{\mathrm{IE}},D$). Then
+\begin{equation}\label{eq:bgb-bound}
+  N\ <\ x_0Z+\left(\frac{3\overline D}{8\kappa\sqrt{2\overline C}}\Big(2+\frac1Z\Big)^{5/6}
+  +\Big(\frac92\Big)^{1/3}\kappa^{-2/3}\Big(2+\frac1Z\Big)^{1/3}\right)Z^{1/3}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Sketch]
+Starting from \eqref{eq:bgb40} with $\overline C,\overline D$, use $\sqrt{1+y}\le1+\tfrac y2$ to get
+$A_{N,2}\le Z\big(1+\tfrac34\overline C^{1/2}(Z/N)^{1/2}\big)+\tfrac{3\overline D}{8\sqrt{2\overline C}}(N/Z)^{5/6}Z^{1/3}$;
+combine with \eqref{eq:s2-lower}; divide by $Z$ and set $x=N/Z$, $L=2+1/Z$ (so that $x<L$ by \eqref{eq:A3}). If $x\le x_0$ there is nothing to prove; otherwise \eqref{eq:x0} gives $1/\kappa+\tfrac3{4\kappa}\overline C^{1/2}x^{-1/2}\le x_0$, and monotonicity of $x^{5/6}$ and $x^{1/3}$ finishes.
+\end{proof}
+
+\begin{corollary}[numerical constants]\label{cor:bgb-num}
+Let $C_{\mathrm{IE}}\le\tfrac{1242}{10000}$, $D\le\tfrac{4433118}{10000000}$, $\kappa=\tfrac{4327}{5000}$, $x_0=\tfrac{14126}{10000}$. Then \eqref{eq:bgb-num} holds.
+\end{corollary}
+
+\begin{proof}[Numerical detail]
+Keeping exact $\kappa=4327/5000$ and using the rational square-root bounds $\sqrt{0.1242}\le0.35243$ and $\sqrt{1.4126}\ge1.18852$ (both verified by squaring), condition \eqref{eq:x0} reads
+$\tfrac{5000}{4327}+\tfrac{3\cdot5000}{4\cdot4327}\cdot\tfrac{0.35243}{1.18852}<1.412522<1.4126$.
+For $z=10$ the bracket in \eqref{eq:bgb-bound} is at most $0.38544\cdot1.85574+1.818\cdot1.28058<3.043371<3.044$; for $z=12$ it is at most $0.38544\cdot1.84346+1.818\cdot1.27719<3.032475<3.033$. Here $\frac{3\overline D}{8\kappa\sqrt{2\overline C}}\le0.38544$, $(9/2)^{1/3}\kappa^{-2/3}\le1.818$, and $(2+1/z)^{5/6}\le1.85574$ resp.\ $1.84346$, $(2+1/z)^{1/3}\le1.28058$ resp.\ $1.27719$; all upper bounds are rounded upwards.
+\end{proof}
+
+The threshold $Z\ge10$ is determined by comparison with Lieb's bound $N<2Z+1$: at $Z=10$ the right side of \eqref{eq:bgb-num} equals $20.684<21$, while at $Z=9$ it exceeds $19$. In \cite{bgb2025} the corresponding threshold is $12$ because the leading constant there is $1.4811$.
+
+\section{A numerical radial variational reference}\label{sec:numerical}
+
+The constants of Theorem~\ref{thm:main-certs} can be compared with the best value of $Q_3$ attainable in a natural class of test measures. Let $\mu$ have radial mass density $\rho$ with respect to the radial variable, so that $\int_0^\infty\rho(r)\dd r=1$ (equivalently, $\mu$ has three-dimensional density $\rho(\abs{x})/(4\pi\abs{x}^2)$). The Euler--Lagrange equation of the radial problem, on the interior of the set $\{r:\rho(r)>0\}$ and after separating the leading power $r^{-\frac{s+1}{2}}$, reduces to the Cauchy--Euler equation
+\begin{equation}\label{eq:cauchy-euler}
+  r^2\rho''(r)+(s+2)\,r\rho'(r)+\frac{s(s+1)}{2}\,\rho(r)=0 .
+\end{equation}
+Power-law solutions $\rho=r^{\gamma}$ require $\gamma^2+(s+1)\gamma+\tfrac{s(s+1)}2=0$, i.e.\ $\gamma=-\tfrac{s+1}2\pm i\tfrac{\sqrt{s^2-1}}2$: for $s=3$, $\gamma=-2\pm i\sqrt2$, and for $s=2$, $\gamma=-\tfrac32\pm i\tfrac{\sqrt3}2$. This is the reason for the oscillatory structure of the certificates, whose frequencies $w_m$ are the counterparts of $\sqrt{s^2-1}$ after rescaling by $\alpha$.
+
+A numerical \emph{upper} bound for $\beta_3$ is obtained from any explicit test measure. The class used for Figure~2 of \cite{hps2025} consists of densities of power-law type on annuli; the numerical value reported there is $1/\beta_3\approx1.086183$, i.e.\ $Q_3\approx0.920655$. A simple explicit instance reproduces it: the radial density
+\begin{equation}\label{eq:trial}
+  \rho(r)\ \propto\ r^{-2}\quad\text{on }[1,7/2],\qquad \rho=0\text{ otherwise}
+\end{equation}
+(equivalently, a three-dimensional density proportional to $\abs{x}^{-4}\ind_{[1,7/2]}(\abs{x})$) gives, in terms of the elementary double integral of $K_3$ over $[1,7/2]^2$,
+\begin{equation}\label{eq:kappa-num}
+  Q_3\ =\ 0.920655\ldots,\qquad \frac1{Q_3}\ =\ 1.086183\ldots .
+\end{equation}
+This is a numerical upper bound on $\beta_3$: it is obtained by numerical quadrature of an explicit trial measure, it is \emph{not} a proof, we do not use it in any theorem, and we make no claim that it is optimal. Taken together with Theorem~\ref{thm:main-certs},
+\begin{equation}\label{eq:window}
+  \beta_3^{\rad}\ \ge\ 0.9188\quad\text{(certified)},\qquad
+  \beta_3^{\rad}\ \le\ 0.9207\quad\text{(numerically)},
+\end{equation}
+so that the certified constant $1/0.9188=1.088376\ldots$ lies approximately $0.2\%$ above the numerical reference $1.086183\ldots$ (relative difference $Q_3/0.9188-1\approx0.202\%$).
+
+For $s=2$ the corresponding information is an upper bound from the literature rather than from a variational family: Proposition~1 of \cite{nam2012} gives $\beta_2<0.8705$, so the certified lower bound $\beta_2^{\rad}\ge0.8654$ places $\beta_2$ in the window
+\begin{equation}\label{eq:window2}
+  0.8654\ \le\ \beta_2^{\rad}\ \le\ \beta_2\ <\ 0.8705 .
+\end{equation}
+The certified $1/0.8654=1.155535$ therefore lies at most $0.6\%$ above $1/\beta_2$.
+
+\section{Machine verification in Lean~4}\label{sec:lean}
+
+\subsection{Scope and architecture}
+
+The formalization consists of nine modules of Lean~4.36.0 with Mathlib~4.36.0, containing $62$ public theorems, and is maintained at \repo. The dependency structure follows the mathematics: a numerical layer, an abstract layer, three instance layers, and two algebraic layers that are independent of the certificates.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The nine modules, their role and their number of audited public theorems.}
+\label{tab:modules}
+\footnotesize
+\begin{tabular}{@{}llc@{}}
+\toprule
+Module & Role & Theorems \\
+\midrule
+\lean{IntervalArith} & pure-\lean{Int} evaluators \lean{expFixed}, \lean{cosFixed} and their soundness & $6$ \\
+\lean{SecantConcavity} & certificate data, the checker \lean{checkLeaves}, the tail lemma, soundness & $3$ \\
+\lean{CosineSOSCore} & pointwise, discrete and measure forms; $\beta_s^{\rad}$ & $9$ \\
+\lean{CertC1}, \lean{CertC2}, \lean{CertC3} & the three kernel-checked instances & $3$ each \\
+\lean{HPSAlgebraS3} & inversion-free $s=3$ algebra and the compact constants & $8$ \\
+\lean{HPSAlgebraOther} & $s=2$ fermions, Hartree, statistics-independent case & $9$ \\
+\lean{MainTheorems} & assembly, plus non-vacuity of all interfaces & $18$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The certificate layer}
+
+The certificate data are structures of integers (\lean{CosCert} with fields \lean{bExp}, \lean{kn}, \lean{kd}, \lean{m2} and a list of \lean{CosTerm} with numerators and denominators), so that the formal objects are the rationals of Table~\ref{tab:certs} and nothing else. The checker \lean{checkLeaves} compares integers and returns a Boolean; its soundness \lean{checkLeaves_sound} is proved by induction over the node list, using Lemma~\ref{lem:secant} (formalized as \lean{secant_concavity_lower_bound} via concavity of the second primitive). The three instance theorems \lean{check_C1_s3_m1}, \lean{check_C2_s3_m6} and \lean{check_C3_s2_m4} are proved by \lean{decide +kernel}: the statement is a decidable equality between integers, evaluated by the kernel's own evaluator, not by compiled code.
+
+The bridge from the checker to the mathematics is \lean{certH_nonneg_of_checkLeaves}, which combines the compact check with the tail estimate of Lemma~\ref{lem:tail} (using \lean{exp_three_gt_twenty}) and the curvature budget of Lemma~\ref{lem:curvature}; it produces $\forall u\ge0,\,H(u)\ge0$, which is exactly admissibility. The three lower bounds \lean{betaRad_s3_ge_c1}, \lean{betaRad_s3_ge_c2}, \lean{betaRad_s2_ge_c3} then follow from Theorem~\ref{thm:measure}.
+
+\subsection{The analytic layers}
+
+The substantial analytic work is the passage from admissibility to the finite-$Z$ bounds. It is formalized twice, once for $s=3$ and once for $s=2$, and in both cases the physical inputs appear as \emph{fields of a structure} rather than as axioms:
+{\small
+\begin{verbatim}
+structure HPSAtomInputS3 (Z : R) (N : Nat) (alpha beta beta_rad : R) : Prop where
+  hN : 2 <= N
+  halpha_nonneg : 0 <= alpha
+  hbeta_radial : beta_rad <= beta
+  hmeanfield : forall r, 0 < r -> r <= 1 -> ...  -- (A1), s = 3, alpha*(N-1)
+  hkinetic : alpha*(N-1) < Z + c_kin_s3*Z*N^(-2/3)   -- (A2)
+  hlieb : (N : R) < 2*Z + 1                          -- (A3)
+\end{verbatim}
+}
+
+\begin{remark}[what the formal theorems assume]\label{rem:assumptions}
+Three points about the interface. First, the certificate constant does not appear in the structure: the field \lean{hbeta_radial} relates an abstract $\beta_{\mathrm{rad}}$ to the $\beta$ of the mean-field inequality, and the instance is produced at the end by setting $\beta_{\mathrm{rad}}=\beta_s^{\rad}$ and feeding \lean{betaRad_s3_ge_c2}; consequently the algebraic layer was developed independently of the numerical layer. Second, the field \lean{hlieb} is a hypothesis, not a consequence, and the identification of (A1)--(A3) with the physical situation is the content of \cite{hps2025,lieb1984}; in this paper ``unconditional'' therefore means ``unconditional modulo the published analytic inputs'', which is the standard meaning in this literature. Third, the formal development separates cleanly into an unconditional measure-theoretic part (Theorems~\ref{thm:pointwise}, \ref{thm:discrete}, \ref{thm:measure} and the lower bounds $\beta_s^{\rad}\ge\kappa$), an unconditional pointwise part (the certificate inequalities and their verification), a conditional algebraic part (Theorems~\ref{thm:s3-general}, \ref{thm:s2-fermion}, \ref{thm:bgb-general} and the compact constants), and the cited physical identification. A future improvement of any analytic input can therefore be inserted as a new instance of the structure without touching the numerical layer, and vice versa.
+\end{remark}
+
+\subsection{Non-vacuity}
+
+A conditional theorem with unsatisfiable hypotheses is true but empty. Three theorems exhibit explicit witnesses:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \lean{HPSAtomInputS3.nonempty_witness}: $Z=10$, $N=10$, $\alpha_{10,3}=9/10$ (so $A_{10,3}=8.1$), $\beta=\beta_{\mathrm{rad}}=0.92$ satisfy (A1)--(A3).
+\item \lean{HPSAtomInputS2.nonempty_witness} and \lean{BGBBosonInputS2.nonempty_witness}: $Z=12$, $N=2$, $\alpha=2$, $\beta=\beta_{\mathrm{rad}}=1$, with $C_{\mathrm{IE}}=1/10$, $D=0$ in the bosonic case.
+\item the same values of $Z$, $N$ and $\alpha$ together with $\beta=1$, packaged with the certificate bound $\beta_{\mathrm{rad}}=\beta_s^{\rad}$ at the actual certified constant, in the three interfaces \lean{fermion_s3_interface_nonempty}, \lean{fermion_s2_interface_nonempty} and \lean{boson_s2_interface_nonempty}.
+\end{itemize}
+The values of $Z$, $N$, $\alpha$ and $\beta$ in these witnesses are rational and each verification is a finite computation. The last three use \lean{betaRad_le_one}, so the witnesses live at $\beta_{\mathrm{rad}}=\beta_s^{\rad}$ and not at an artificial value; here $\beta_s^{\rad}$ is the infimum of Definition~\ref{def:radialdomain} and is \emph{not} a rational number, only a real number proved to satisfy $\kappa\le\beta_s^{\rad}\le1$.
+
+\subsection{The axiom audit}
+
+Every declaration was audited individually against its defining module, and the audit restricts the axiom sets to \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The result is uniform: all $62$ public theorems depend only on these three. No declaration depends on a custom axiom, none contains \lean{sorry} or \lean{admit}, and none uses \lean{native_decide}: the computations are performed by the kernel.
+
+Two consequences are worth stating plainly.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item The numerical constants of Table~\ref{tab:certs} are \emph{proved}, in the following precise sense: the kernel certifies that the exact integer certificate encoded in the modules satisfies the leaf condition \eqref{eq:leaf-condition} and the budget inequalities \eqref{eq:M2}, \eqref{eq:tail-condition}, and the Lean theorem states the resulting lower bound for $\beta_s^{\rad}$. What is certified is the validity of the exact encoded certificate; no stability under modification of the data is claimed (indeed the leaves carry a strictly positive margin, so the check is not sensitive to every last digit).
+\item The rational comparisons of Theorems~\ref{thm:s3-compact}--\ref{thm:boson} are also proved: surds are eliminated by cubing, and no inequality is discharged by appeal to floating point. In particular the constants $1.5855$, $0.6284$, $0.35243$, $1.18852$, $1.85574$, $1.28058$ and their fellows are all established as rational bounds.
+\end{enumerate}
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{How far the radial route can go}
+
+The certificates certify $\beta_3^{\rad}\ge0.9188$ against the numerical value $0.9207$ of \S\ref{sec:numerical}; the route is therefore essentially exhausted at $s=3$, in the sense that no improvement of the present two-point certificate can move the leading constant $2500/2297$ by more than a fraction of a percent. Three structural remarks frame this observation.
+
+\emph{(i) The domain of the radial reduction.} The radial theorem of \cite{hps2025} identifies $\beta_s$ with the radial infimum for $1\le s\le3$, and the mechanism that limits the range is the comparison of the improved Hardy inequality on the subspace orthogonal to radial functions---which has sharp constant $d^2/4$ in $\R^d$---with the constant $s^2/4$ attached to the weight $\abs{x}^{s}$; in $d=3$ the inequality $s^2/4\le d^2/4$ gives $s\le3$. The mean-field inequality \eqref{eq:A1} is proved for $2\le s\le4$. Thus $s=3$ is the largest exponent covered by the radialization proof of \cite{hps2025}, and extending the bound to $s>3$ would require controlling non-radial contributions directly.
+
+\emph{(ii) The non-radial kinetic wall.} Within the fixed kinetic estimate \eqref{eq:A2}, the certificates use only the radial variable and angular variables enter only through Newton's theorem. This discards the angular correlations of the $N$-particle state: the correction of relative size $Z^{-2/3}$ in \eqref{eq:A2} is the price of that kinetic-energy estimate, so holding \eqref{eq:A2} fixed and varying only the radial lower bound $\kappa$ cannot remove the $c_{\mathrm{kin}}\kappa^{-1}x^{-2/3}$ term in \eqref{eq:s3-expansion}.
+
+\emph{(iii) What the method does not see.} A certificate of the present type constrains only the radial profile of the two-point function. Phenomena that are invisible to that profile---configurations concentrated away from the nucleus, or the angular structure of a multi-centre problem---are outside its reach: the argument uses the single-centre structure of \eqref{eq:A1} and does not apply to molecules.
+
+\subsection{What the improvement buys}
+
+At the level of constants the gain is modest: $1.1185\to1.0884$ for $s=3$, $1.2072\to1.1556$ for $s=2$, $1.5211\to1.4445$ for Hartree, $1.4811\to1.4126$ conditional for bosons. At the level of method the gain is larger. First, the $Z$-thresholds move: $Z\ge4$ becomes $Z\ge2$ and $Z\ge1$ for $s=3$, and the bosonic threshold moves from $12$ to $10$. Second, the subleading constants improve even where the leading constant is held fixed: the four-term expansion \eqref{eq:s3-expansion} with $a_2=0.0129569$, $a_3=0.181955$, $a_4=0.0194146$ is strictly better than the corresponding expansion of \cite{hps2025}. Third, the certificate method is completely transparent: three finite lists of rationals generate all the bounds, and each can be re-verified in under a minute.
+
+It is worth being explicit about what has \emph{not} been achieved. The bound \eqref{eq:fermion-s3-4} does not prove the ionization conjecture; it shows that a fermionic atom binds at most $8.84\%$ more particles than its nuclear charge, asymptotically, and the gap to $Z+C$ remains. The bounds for $s=2$ and $s=3$ concern two different functionals: $Q_2$ and $Q_3$ are different functionals of the measure, with different kernels $K_2$ and $K_3$, and the two certificates certify $\beta_2^{\rad}$ and $\beta_3^{\rad}$ separately. Finally, the method does not settle whether the true $\beta_3$ is closer to the numerical value $0.9207$ or to the certified $0.9188$; the information of \eqref{eq:window} is what it can say.
+
+\appendix
+
+\section{Certificate data}\label{app:data}
+
+For reproducibility we record the node lists of the three certificates, as fractions $u_\ell=(\text{numerator})/(\text{denominator})$. The corresponding Lean terms are the lists \lean{nodesC1}, \lean{nodesC2}, \lean{nodesC3}.
+
+\paragraph{C1} ($28$ leaves):
+\nodelist{$0/1$, $1/8$, $3/16$, $7/32$, $1/4$, $9/32$, $5/16$, $11/32$, $3/8$, $7/16$, $1/2$, $9/16$, $5/8$, $11/16$, $3/4$, $13/16$, $27/32$, $7/8$, $29/32$, $15/16$, $31/32$, $1/1$, $17/16$, $9/8$, $5/4$, $3/2$, $2/1$, $5/2$, $3/1$.}
+
+
+\paragraph{C2} ($79$ leaves):
+\nodelist{$0/1$, $1/16$, $5/64$, $3/32$, $7/64$, $1/8$, $9/64$, $5/32$, $11/64$, $3/16$, $13/64$, $7/32$, $15/64$, $1/4$, $17/64$, $35/128$, $9/32$, $37/128$, $19/64$, $39/128$, $5/16$, $41/128$, $21/64$, $11/32$, $23/64$, $3/8$, $25/64$, $13/32$, $7/16$, $15/32$, $31/64$, $1/2$, $33/64$, $17/32$, $35/64$, $9/16$, $37/64$, $19/32$, $39/64$, $5/8$, $21/32$, $11/16$, $23/32$, $3/4$, $49/64$, $25/32$, $51/64$, $13/16$, $53/64$, $27/32$, $55/64$, $7/8$, $57/64$, $29/32$, $59/64$, $15/16$, $61/64$, $31/32$, $63/64$, $1/1$, $65/64$, $33/32$, $17/16$, $35/32$, $9/8$, $37/32$, $75/64$, $19/16$, $77/64$, $39/32$, $79/64$, $5/4$, $41/32$, $21/16$, $11/8$, $3/2$, $7/4$, $2/1$, $5/2$, $3/1$.}
+
+
+\paragraph{C3} ($95$ leaves):
+\nodelist{$0/1$, $1/16$, $3/32$, $1/8$, $9/64$, $5/32$, $21/128$, $11/64$, $23/128$, $3/16$, $25/128$, $13/64$, $27/128$, $7/32$, $15/64$, $1/4$, $17/64$, $9/32$, $37/128$, $19/64$, $39/128$, $5/16$, $41/128$, $21/64$, $43/128$, $11/32$, $45/128$, $23/64$, $47/128$, $3/8$, $49/128$, $25/64$, $13/32$, $27/64$, $7/16$, $29/64$, $15/32$, $31/64$, $1/2$, $33/64$, $67/128$, $17/32$, $69/128$, $35/64$, $71/128$, $9/16$, $73/128$, $37/64$, $75/128$, $19/32$, $77/128$, $39/64$, $79/128$, $5/8$, $81/128$, $41/64$, $83/128$, $21/32$, $85/128$, $43/64$, $87/128$, $11/16$, $89/128$, $45/64$, $91/128$, $23/32$, $93/128$, $47/64$, $95/128$, $3/4$, $97/128$, $49/64$, $25/32$, $51/64$, $13/16$, $53/64$, $27/32$, $7/8$, $29/32$, $15/16$, $31/32$, $63/64$, $1/1$, $65/64$, $33/32$, $67/64$, $17/16$, $35/32$, $9/8$, $19/16$, $5/4$, $3/2$, $7/4$, $2/1$, $5/2$, $3/1$.}
+
+
+The minimum post-penalty leaf margins are $178102226/2^{40}$, $9086263/2^{40}$ and $2708590/2^{40}$ for C1, C2 and C3 respectively; the minima of the endpoint lower bounds alone, before the secant penalty is subtracted, are $714973138/2^{40}$, $186750262/2^{40}$ and $103371886/2^{40}$.
+
+\section{Reproduction}\label{app:repro}
+
+The certificates were generated by a nonlinear optimization over coefficients and frequencies with a tail constraint, exported to rationals, and verified in exact dyadic arithmetic by an independent script before being transcribed into Lean. The three stages are:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item \emph{Generation} (\lean{optimize_rational_certs.py}): a sequential convex program in the frequencies followed by a linear program in the coefficients, with the tail constraint \eqref{eq:tail-condition} and the curvature budget \eqref{eq:M2} imposed as linear constraints after discretization; the output is a high-precision floating-point candidate, used only as a starting point and never as a proof.
+\item \emph{Exact verification} (\lean{verify_exact_dyadic_certs.py}): a script in exact integer arithmetic, operation-for-operation identical to the Lean evaluators, which re-checks the curvature budget and the tail condition, bisects the three unit intervals adaptively until each leaf satisfies \eqref{eq:leaf-condition}, and emits the node lists and the margins recorded in this paper (as \lean{certs_fixed40.json}).
+\item \emph{Formal verification}: the nine Lean modules of Table~\ref{tab:modules}, built with \lean{lake build +Conjectures.UniversalIonization.MainTheorems}, then followed by a per-declaration axiom audit that pins each theorem to its defining module and restricts the axiom sets as described in Section~\ref{sec:lean}.
+\end{enumerate}
+No floating-point number is used in stages 2 and 3.
+
+\paragraph{Data availability.} The Lean development, the certificate data and the exact verification script are maintained at \repo.
+
+\section*{AI Assistance and Acknowledgments}
+
+The mathematical exploration reported here, the Lean~4.34.1 formalization, the cross-checking of every analytic step and numerical constant, and the preparation of this manuscript were carried out with the assistance of three collaborative AI models, whose roles were as follows. \emph{Gemini} led the exploratory analysis of the radial functional and the search over Cosine-SOS certificate structures. \emph{GPT} (Codex) implemented the Lean~4.34.1 formalization modules and conducted independent cross-checks of the analytic steps, numerical trial densities, constants, and manuscript revisions. \emph{Claude} performed independent design and code reviews of the Lean formalization, and drafted and revised this manuscript. None of these models is credited with an authorship role: the author verified every statement, every numerical constant and every formal proof, and assumes full responsibility for the content of the paper.
+
+The trustworthiness of the numerical chain does not rest on any of these models. All certificate data are finite lists of rationals, and their admissibility is established by the Lean~4.36.0 kernel, which checks the exact integer certificate against the leaf conditions of Proposition~\ref{prop:checker} using only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The analytic inputs (A1)--(A3), the BGB energy estimate and the literature constants are cited, not formalized, and each is attributed to its published source in the text.
+
+The author thanks the developers of Lean~4 and Mathlib for the formal infrastructure, and the authors of \cite{hps2025,bgb2025} for a careful and readable account of the analytic input.
+
+\begin{thebibliography}{99}
+
+\bibitem{baumgartner1984}
+B.~Baumgartner,
+\emph{On Thomas--Fermi--von Weizs\"acker and Hartree energies as functions of the degree of ionisation},
+J.\ Phys.\ A: Math.\ Gen.\ \textbf{17} (1984), 1593--1602.
+
+\bibitem{bengurialieb1983}
+R.~Benguria and E.~H.~Lieb,
+\emph{Proof of the stability of highly negative ions in the absence of the Pauli principle},
+Phys.\ Rev.\ Lett.\ \textbf{50} (1983), 1771--1774.
+
+\bibitem{benguriatubino2022}
+R.~D.~Benguria and T.~Tubino,
+\emph{Analytic bound on the excess charge for the Hartree model},
+in: The Elliott Lieb Anniversary Volume, R.~Frank, A.~Laptev, M.~Lewin and R.~Seiringer (eds.), EMS Press, Berlin, 2022.
+
+\bibitem{bgb2025}
+R.~D.~Benguria and J.~M.~Gonz\'alez-Brantes,
+\emph{Bound on the excess charge for bosonic systems interacting through Coulomb potentials},
+arXiv:2511.07582 (2025).
+
+\bibitem{fnvdb2018}
+R.~L.~Frank, P.~T.~Nam and H.~Van Den Bosch,
+\emph{The ionization conjecture in Thomas--Fermi--Dirac--von Weizs\"acker theory},
+Comm.\ Pure Appl.\ Math.\ \textbf{71} (2018), no.~3, 577--614.
+
+\bibitem{gonzalezbrantes2025}
+J.~M.~Gonz\'alez-Brantes,
+\emph{New bounds on the excess charge for bosonic systems interacting through Coulomb potentials},
+PhD thesis, Pontificia Universidad Cat\'olica de Chile, 2025.
+
+\bibitem{hps2025}
+D.~Hundertmark, N.~Pattakos and M.~R.~Schulz,
+\emph{On the excess charge problem of atoms},
+arXiv:2504.18487 (2025).
+
+\bibitem{lean4}
+L.~de Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in: Automated Deduction -- CADE 28, Lecture Notes in Comput.\ Sci.\ \textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem{lewinliebseiringer2022}
+M.~Lewin, E.~H.~Lieb and R.~Seiringer,
+\emph{Improved Lieb--Oxford bound on the indirect and exchange energies},
+Lett.\ Math.\ Phys.\ \textbf{112} (2022), 92.
+
+\bibitem{lieb1984}
+E.~H.~Lieb,
+\emph{Bound on the maximum negative ionization of atoms and molecules},
+Phys.\ Rev.\ A \textbf{29} (1984), 3018--3028.
+
+\bibitem{liebsigal1984}
+E.~H.~Lieb, I.~M.~Sigal, B.~Simon and W.~Thirring,
+\emph{Asymptotic neutrality of large-$Z$ ions},
+Phys.\ Rev.\ Lett.\ \textbf{52} (1984), 994--996.
+
+\bibitem{liebseiringer2009}
+E.~H.~Lieb and R.~Seiringer,
+\emph{The Stability of Matter in Quantum Mechanics},
+Cambridge University Press, 2009.
+
+\bibitem{mathlib}
+The Mathlib Community,
+\emph{The Lean mathematical library},
+in: Proc.\ 9th ACM SIGPLAN International Conference on Certified Programs and Proofs, 2020, 367--381.
+
+\bibitem{nam2012}
+P.~T.~Nam,
+\emph{New bounds on the maximum ionization of atoms},
+Comm.\ Math.\ Phys.\ \textbf{312} (2012), 427--445.
+
+\bibitem{nam2022}
+P.~T.~Nam,
+\emph{The ionization problem in quantum mechanics},
+in: The Physics and Mathematics of Elliott Lieb, Vol.~II, EMS Press, Berlin, 2022, 93--120.
+
+\bibitem{simon1984}
+B.~Simon,
+\emph{Fifteen problems in mathematical physics},
+in: Perspectives in Mathematics, Birkh\"auser, Basel, 1984, 423--454.
+
+\bibitem{solovej1990}
+J.~P.~Solovej,
+\emph{Asymptotics for bosonic atoms},
+Lett.\ Math.\ Phys.\ \textbf{20} (1990), 165--172.
+
+\end{thebibliography}
+
+\end{document}
