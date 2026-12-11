@@ -1821,7 +1821,7 @@ entries:
     path: Conjectures/CatalysisHopfERK
     status: proved
     axioms: standard_only
-    notes: "Two kernel-checked suites on the mass-action theory of ChemPaperLib.Kinetics.ReactionNetwork: counterexamples to the Feliu-Kaihnsa deletion conjecture for catalytic reverse steps (three-species rank-two and Lotka-Volterra families, planar containment, minimality) and sharp equilibrium and stable-equilibrium counts for the distributive double-phosphorylation ERK network."
+    notes: "Two kernel-checked suites on the mass-action theory of ChemPaperLib.Kinetics.ReactionNetwork: counterexamples to the Feliu-Kaihnsa deletion conjecture for catalytic reverse steps (three-species rank-two and Lotka-Volterra families, planar containment, minimality) and sharp equilibrium and stable-equilibrium counts for the full ERK network of dual-site phosphorylation and dephosphorylation."
     verified_declarations:
       - module: Conjectures.CatalysisHopfERK.ERK.Statement
         declarations:
