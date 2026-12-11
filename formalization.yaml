@@ -1440,6 +1440,129 @@ entries:
           - MoharGeneral.mohar_d11_upper_gap
           - MoharGeneral.mohar_d11_triangle_free_lower_gap
 
+  - id: Conjecture-2DLJ5to7-GlobalOptimality
+    title: "Planar untruncated Lennard-Jones global optimality for N = 5, 6, 7 and Morse cluster separation at N = 4, 8"
+    domain: Structure
+    kind: conjecture
+    path: Conjectures/MorseAnd2DLJ
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.MorseAnd2DLJ.GeneralSoundnessKernel
+        declarations:
+          - GeneralSoundnessKernel.edge_inner_eq_sqDist
+          - GeneralSoundnessKernel.traceless_tensor_gram_sum_squares
+          - GeneralSoundnessKernel.traceless_tensor_gram_psd
+          - GeneralSoundnessKernel.traceless_tensor_gram_psd_dim2
+          - GeneralSoundnessKernel.traceless_tensor_gram_psd_dim3
+          - GeneralSoundnessKernel.lifted_tensor_entry_eq
+          - GeneralSoundnessKernel.traceless_tensor_lifted_cut_nonneg
+          - GeneralSoundnessKernel.centered_gram_psd
+          - GeneralSoundnessKernel.centered_gram_sqDist
+          - GeneralSoundnessKernel.centered_gram_eq_double_centered
+          - GeneralSoundnessKernel.double_centered_distance_psd
+          - GeneralSoundnessKernel.centered_gram_trace_sq_le
+          - GeneralSoundnessKernel.sum_sqDist
+          - GeneralSoundnessKernel.sum_sqDist_sq
+          - GeneralSoundnessKernel.rank_d_distance_moment_ineq
+          - GeneralSoundnessKernel.rank_d_distance_moment_ineq_dim2
+          - GeneralSoundnessKernel.rank_d_distance_moment_ineq_dim3
+          - GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq
+          - GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq_dim2
+          - GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq_dim3
+          - GeneralSoundnessKernel.shor_lift_psd
+          - GeneralSoundnessKernel.lp_sdp_dual_certificate_sound
+          - GeneralSoundnessKernel.farkas_infeasibility_sound
+          - GeneralSoundnessKernel.lp_sdp_dual_certificate_sound_of_zero_residual
+          - GeneralSoundnessKernel.farkas_infeasibility_sound_of_zero_residual
+          - GeneralSoundnessKernel.unordered_pairs_card
+          - GeneralSoundnessKernel.energy_ge_weak_edge_count
+          - GeneralSoundnessKernel.weak_edge_count_le
+          - GeneralSoundnessKernel.retained_pairs_card
+          - GeneralSoundnessKernel.incident_pairs_card
+          - GeneralSoundnessKernel.vertex_deletion_energy_lower_bound
+      - module: Conjectures.MorseAnd2DLJ.GeneralRigidityUniqueness
+        declarations:
+          - GeneralRigidityUniqueness.projector_frobenius_contraction
+          - GeneralRigidityUniqueness.gram_from_squared_distances
+          - GeneralRigidityUniqueness.gram_frob_le_half_dist_sq
+          - GeneralRigidityUniqueness.gram_diff_eq_sym_product
+          - GeneralRigidityUniqueness.sym_product_frobenius_lower
+          - GeneralRigidityUniqueness.procrustes_configuration_gram_lower
+          - GeneralRigidityUniqueness.procrustes_cross_gram_square_lower
+          - GeneralRigidityUniqueness.procrustes_cross_gram_lower
+          - GeneralRigidityUniqueness.procrustes_midpoint_gram_lower
+          - GeneralRigidityUniqueness.procrustes_displacement_bound
+          - GeneralRigidityUniqueness.orthogonal_group_isCompact
+          - GeneralRigidityUniqueness.exists_orthogonal_procrustes
+          - GeneralRigidityUniqueness.procrustes_cross_posSemidef
+          - GeneralRigidityUniqueness.procrustes_orthogonal_to_rigid_motions
+          - GeneralRigidityUniqueness.procrustes_gram_bound
+          - GeneralRigidityUniqueness.procrustes_displacement_le_gram_error
+          - GeneralRigidityUniqueness.centered_center
+          - GeneralRigidityUniqueness.gram_center
+          - GeneralRigidityUniqueness.procrustes_glue_of_gram_bound
+          - GeneralRigidityUniqueness.congruent_collisionFree
+          - GeneralRigidityUniqueness.procrustes_glue_of_distance_bound
+          - GeneralRigidityUniqueness.pairEnergy_symmetryInvariant
+          - GeneralRigidityUniqueness.taylor_second_order_integral_remainder
+          - GeneralRigidityUniqueness.taylor_second_order_integral_coercivity
+          - GeneralRigidityUniqueness.gershgorin_lower_bound
+          - GeneralRigidityUniqueness.gershgorin_posDef
+          - GeneralRigidityUniqueness.sliced_hessian_integral_coercivity
+          - GeneralRigidityUniqueness.sliced_hessian_strict_minimum
+          - GeneralRigidityUniqueness.isOpen_collisionFree
+          - GeneralRigidityUniqueness.congruent_globalMinimizer
+          - GeneralRigidityUniqueness.global_minimizer_stationary
+          - GeneralRigidityUniqueness.global_optimality_and_uniqueness_assembly
+          - GeneralRigidityUniqueness.global_optimality_and_uniqueness_of_stationary_gluing
+      - module: Conjectures.MorseAnd2DLJ.LJ2DSeparationAndWitness
+        declarations:
+          - LJ2DSeparationAndWitness.ljPair_ge_neg_one
+          - LJ2DSeparationAndWitness.ljPair_strictAntiOn
+          - LJ2DSeparationAndWitness.ljPair_strictMonoOn
+          - LJ2DSeparationAndWitness.ljPair_eq_neg_one_iff
+          - LJ2DSeparationAndWitness.ljPair_ge_neg_tau_iff_branches
+          - LJ2DSeparationAndWitness.ljPair_eliminates_short_weak
+          - LJ2DSeparationAndWitness.lj2d_3_global_min_and_unique
+          - LJ2DSeparationAndWitness.lj2d_3_equilateral_witness
+          - LJ2DSeparationAndWitness.lj2d_4_witness_upper_bound
+          - LJ2DSeparationAndWitness.lj2d_5_witness_upper_bound
+          - LJ2DSeparationAndWitness.lj2d_6_witness_upper_bound
+          - LJ2DSeparationAndWitness.lj2d_7_witness_upper_bound
+          - LJ2DSeparationAndWitness.lj2d_8_witness_upper_bound
+          - LJ2DSeparationAndWitness.lj2d_7_centered_hexagon_upper_bound
+          - LJ2DSeparationAndWitness.lj2d_sublevel_star_budget_rmin
+          - LJ2DSeparationAndWitness.ljEnergy_hasDerivAt_translateParticle_zero
+          - LJ2DSeparationAndWitness.lj2d_stationary_axial_force_balance
+          - LJ2DSeparationAndWitness.lj2d_stationary_virial_zero
+          - LJ2DSeparationAndWitness.plane_four_points_max_sqDist_ge_two_rmin_sq
+      - module: Conjectures.MorseAnd2DLJ.MorseSeparationAndTransition
+        declarations:
+          - MorseSeparationAndTransition.morsePair_ge_neg_one
+          - MorseSeparationAndTransition.morsePair_eq_neg_one_iff
+          - MorseSeparationAndTransition.morsePair_strictAntiOn
+          - MorseSeparationAndTransition.morsePair_strictMonoOn
+          - MorseSeparationAndTransition.morseU_sq_hasDerivAt
+          - MorseSeparationAndTransition.morseU_sq_second_deriv
+          - MorseSeparationAndTransition.morseU_sq_second_deriv_pos
+          - MorseSeparationAndTransition.morseU_sq_strictConvexOn
+          - MorseSeparationAndTransition.exp_taylor_lower_bound
+          - MorseSeparationAndTransition.exp_taylor_upper_bound
+          - MorseSeparationAndTransition.morse4_global_min_and_unique
+          - MorseSeparationAndTransition.morse4_tetrahedron_attains
+          - MorseSeparationAndTransition.morse_sublevel_star_budget_rmin
+          - MorseSeparationAndTransition.morse_stationary_virial_zero
+          - MorseSeparationAndTransition.morse_stationary_axial_force_balance
+          - MorseSeparationAndTransition.morse8_witnesses_collisionFree
+          - MorseSeparationAndTransition.morse8_rho3_D2d_upper_bound
+          - MorseSeparationAndTransition.morse8_rho6_Cs_upper_bound
+          - MorseSeparationAndTransition.morse8_rho3_D2d_lt_Cs
+          - MorseSeparationAndTransition.morse8_rho6_Cs_lt_D2d
+          - MorseSeparationAndTransition.exists_morse8_energy_crossover
+          - MorseSeparationAndTransition.morse8_D2d_not_equiv_Cs
+          - MorseSeparationAndTransition.morse8_structural_phase_transition
+
   - id: CMP-CoulsonRushbrooke
     title: "Coulson-Rushbrooke alternant hydrocarbon pairing theorem"
     domain: Structure
