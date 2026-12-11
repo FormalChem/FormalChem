@@ -2442,3 +2442,271 @@ entries:
           - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_strictMono_pressure
           - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_strictAnti_competitor
           - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_eq_langmuir_of_zero_competitor
+
+  - id: Electrochemistry-TafelIdentifiability
+    title: "Mechanistic non-uniqueness of Tafel slopes, explicit assumption ledger, and identifiability-breaking observables"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/TafelIdentifiability
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.decadeVoltage_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_eq_of_hasDerivAt
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.hasDerivAt_log_of_hasDerivAt
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.hasDerivAt_log10Current_eq_inv_localTafelSlope
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.localTafelSlope_eq_decadeVoltage_div_alpha
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.localTafelSlope_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_120
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_60
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_40
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_30
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.log_ten_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_decadeVoltage_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_tafel_120_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_tafel_40_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_tafel_30_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_mul
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_const_mul
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_pow
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_div
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_bvForward
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_bvReverse
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_eq_of_eq_fun
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_eq_of_hasDerivAt
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_mul
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_const_mul
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_pow
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_div
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_eq_of_eq_fun
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_overpotential_shift
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_reverse_correction
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reverse_correction_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reverse_correction_le_of_exp_le
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich_eq_ratio
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich_lt
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich_tendsto_zero
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK1p_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK1m_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK2p_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK2m_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK1p
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK1m
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK2p
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK2m
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_mem_Ioo
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_openSimplex
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_rate_balance
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_unique
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_eq_closed_form
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_factor_backReaction
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_eq_zero_at_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_pos_of_eta_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhIrrev2Current_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhIrrev2Current_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhIrrev2Current_c
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhIrrev2Current
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.reactionOrder_vhIrrev2Current
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhSteadyCurrent_of_consistent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhIrrev2Current_tendsto_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhIrrev2Current_tendsto_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhSteadyCurrent_tendsto_atTop
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecK1p_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecK1m_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_mem_Ioo
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_openSimplex
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_rate_balance
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_unique
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_eq_closed_form
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_eq_zero_at_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_factor_backReaction
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_pos_of_eta_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Current_eq_kc_mul_theta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Current_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Current_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Current_c
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecIrrev2Current
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.reactionOrder_ecIrrev2Current_eq_ratio
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.reactionOrder_ecIrrev2Current
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecIrrev2Current_strictAnti
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Current_tendsto_plateau
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecIrrev2Current_tendsto_zero
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecSteadyCurrent_of_consistent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Theta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Theta_deriv_peak_lt_quarter
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_solves_balance
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_mem_Ioo
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_openSimplex
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_unique
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyCurrent_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.hasDerivAt_vtSteadyTheta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.apparentAlpha_vtSteadyCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtQETheta_eq_of_site_balance
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.apparentAlpha_vtQECurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.reactionOrder_vtQECurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtQETheta_eq_half_at
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtQETheta_eq_quarter_at
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_lt_qe
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_qe_error_bound
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_tendsto_one_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyCurrent_tendsto_plateau
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.apparentAlpha_vtSteadyCurrent_tendsto_zero
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_qe_tendsto
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyAlpha_qe_tendsto
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinPhi
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_deriv_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_deriv_ge
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_lower_lipschitz
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_strictMonoOn
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_tendsto_atBot_zero
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_tendsto_atTop_one
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_existsUnique
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhiInv_spec
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhiInv_lipschitz
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.continuous_frumkinPhiInv
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinPhiInv
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_spec
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_existsUnique
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_lipschitz_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.continuous_frumkinTheta_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.continuousOn_frumkinTheta_c
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinTheta_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinTheta_c
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_tendsto_one_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_eq_half_iff
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_eq_half_at
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_eq_langmuir_of_g_zero
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_equilibrium_deriv_peak
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_equilibrium_deriv_peak_eq_iff_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinActivity_eq_of_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinVTCurrent_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinECCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.reactionOrder_frumkinECCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVTCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.reactionOrder_frumkinVTCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVHCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.reactionOrder_frumkinVHCurrent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_alpha_half_coverage
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_alpha_half_coverage_symmetric
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_matched_coverage_anchor
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_temkin_window
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinECCurrent_tendsto_plateau
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinVTCurrent_tendsto_plateau
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinVHCurrent_tendsto_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinECCurrent_tendsto_zero
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVTCurrent_tendsto_zero
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVHCurrent_tendsto_beta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_coupled_ec_existsUnique
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinCoupledECTheta_spec
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_coupled_ec_tendsto_qe
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_eq_of_site_balance
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_mem_Ioo
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_openSimplex
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStateMultistepCurrent_pos
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.hasDerivAt_twoStatePreTheta_eta
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.hasDerivAt_twoStatePreTheta_c
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_twoStateMultistep
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.reactionOrder_twoStateMultistep
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_twoStateMultistep_lt_stoich
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_tendsto_one_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_twoStateMultistep_tendsto_atTop
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeStateTheta2_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeStateTheta2_eq_of_site_balance
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_threeStateMultistep
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_vs_twoState_alpha_diff
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_vs_twoState_alpha_le
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_zero_slope_error_with_large_theta1
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_zero_slope_error_example
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_volmer_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_heyrovsky_sat_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_highCoverage_vh
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_60_from_ec_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_60_from_temkin_vt_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_60_from_temkin_vh_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_40_from_vh_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_30_from_vt_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_30_from_vt_coupled_assumptions
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.consistent_window_ec_60
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.consistent_window_vh_40
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_symmetricBarrier_shifts_singleStep_and_vh_limit
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_lowCoverage_bends_vt_qe
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_quasiEquilibrium_vh_gap
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_idealLangmuir_matched_coverage_vt
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_irreversibleRDS_inflates_alpha
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_noMassTransport_deflates_alpha
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.idealLangmuir_reduces_frumkin_to_langmuir
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.nonideal_repulsive_vt_matches_ideal_iff
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.backReaction_error_le_of_negligible
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.kouteckyLevich_relative_drop_of_smallMassTransport
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDualityVolmer_consistent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDualityHeyrovskySat_consistent
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_current_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_apparentAlpha_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_reactionOrder_eq
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_theta_sum_one
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_theta_strict_separation
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_highEta_limits
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_120_three_way_collision
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_60_three_way_collision
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_40_three_way_collision
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_collision_coverages
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_30_two_way_collision
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_60_ec_vs_temkinVT
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_40_vh_vs_vt
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_120_vh_duality
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.cardinal_tafel_non_identifiable
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.localTafelSlope_not_unique_within_eps
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.singleStepBVForward_alpha_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_singleStepBVForward_of_alpha_ge_one
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_singleStepBVForward_of_slope_le_decadeVoltage
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.ecIrrev2_alpha_strict_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_ecIrrev2_of_alpha_ge_one
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.vhIrrev2_alpha_strict_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vhIrrev2_of_alpha_ge_two
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vhIrrev2_of_prior_beta_bound
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.vtSteady_alpha_strict_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vtSteady_of_alpha_ge_two
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vtQE_of_alpha_ge_two
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.frumkinVT_nonneg_g_alpha_bounds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.twoStateMultistep_stoich_lower_bound
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.reversible_falsification_with_backReaction_budget
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_reversible_of_alpha_ge_adjusted_bound
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.ecSteady_alpha_lt_backReaction_budget
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.vhSteady_alpha_lt_backReaction_budget
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.equal_2d_currents_indistinguishable_by_alpha_and_order
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.reactionOrder_separates_temkinVH_from_ec_and_temkinVT
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.reactionOrder_separates_temkinEC_from_vh_irrev2
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.highEta_separates_chemical_from_electrochemical_rds
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.highEta_eventually_separates_kinetic_currents
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.coverage_separates_complementary_regimes
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.equilibrium_peak_separates_langmuir_from_repulsive_frumkin
+      - module: ChemPaperLib.Electrochemistry.TafelIdentifiability.Main
+        declarations:
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.vh_duality_breaks_only_with_coverage
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.sixty_mV_degeneracy_resolution
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.forty_mV_degeneracy_resolution
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.one_twenty_mV_degeneracy_resolution
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.tafel_evidence_summary
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.modelAssumptions_bridge
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmarkObservables_grounded
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmark_five_observable_separation
+          - ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmark_minimal_separating_observable
