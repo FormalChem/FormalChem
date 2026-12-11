@@ -149,7 +149,7 @@ which returns no match (exit status `1`).
 
 | Bound | Value at $Z = 4$ | Method |
 |---|---|---|
-| Lieb (1984) $N_c(Z) < 2Z + 1$ | $N_c(4) \le 8$ | Linear weight $|x_i|$, triangle inequality, no moments |
+| Lieb (1984) $N_c(Z) < 2Z + 1$ | $N_c(4) \le 8$ | Linear weight $\lvert x_i\rvert$, triangle inequality, no moments |
 | Nam (2012) $N_c(Z) < 1.22\,Z + 3Z^{1/3}$ | $\approx 9.64$ (weaker than Lieb at $Z=4$) | Quadratic weight, Lieb–Thirring |
 | Benguria–González-Brantes (2025) | bosonic systems only | Coulomb uncertainty, Nam's scheme |
 | **This work** | $N_c(4) \le 6$ | Quadratic weight $r^2 + \tfrac12$, constant screen $g = 4/7$, exact rational certificates |

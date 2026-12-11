@@ -726,8 +726,8 @@ function: with $f=\sqrt a$ one has $f''+2f'/r = a^{-1/2}-r^2a^{-3/2}+
 
 \begin{lemma}[Substitution identity]\label{lem:subst}
 Let $\beta>0$ and $a(r)=r^2+\beta$, so $a$ is smooth with $a\ge\beta>0$.  Let
-$W:(0,\infty)\to\R$ be locally bounded with
-$W/a\in L^1_{\mathrm{loc}}((0,\infty);r^2\dd r)$, and put
+$W:(0,\infty)\to\R$ be locally bounded on $(0,\infty)$ and satisfy
+$\int_0^R \abs{W(r)/a(r)}\,r^2\dd r < \infty$ for every $R>0$, and put
 $\psi=a^{1/2}\varphi$.  For $\varphi\in C_c^\infty(\R^3)$,
 \begin{equation}\label{eq:subst}
 \frac12\int a\abs{\nabla\varphi}^2+\int W\abs{\varphi}^2
