@@ -111,13 +111,16 @@ entries:
           - Papers.ComplexBalancedGAC.general_complex_balanced_gac
 
   - id: M1-A1
-    title: "Non-Equilibrium Global Convergence and Monotonicity of HER/OER Electrocatalytic Microkinetics"
+    title: "Steady-state convergence and polarization of HER/OER microkinetics and HER parameter nonidentifiability"
     domain: Electrochemistry
     kind: paper
     path: Papers/ElectrocatalysisHER_OER
     status: proved
     axioms: standard_only
-    notes: "Surface-site-conserved simplex dynamics under Butler–Volmer potential coupling (VHT HER and 4-step OER)."
+    references:
+      - "Gennero de Chialvo and Chialvo, J. Electrochem. Soc. (2000), doi:10.1149/1.1393407, two parameter sets for the hydrogen electrode reaction."
+      - "Bao et al., ChemElectroChem (2021), doi:10.1002/celc.202001436, discussion following Eq. (14)."
+    notes: "Surface-site-conserved simplex dynamics under Butler–Volmer potential coupling. The HER mirror ambiguity concerns steady current at fixed activities and its resolution for a given pair by an absolute H coverage measurement."
     verified_declarations:
       - module: Papers.ElectrocatalysisHER_OER.Statement
         declarations:
@@ -129,6 +132,16 @@ entries:
           - Papers.ElectrocatalysisHER_OER.oer_existsUnique_steady_and_exp_convergence
           - Papers.ElectrocatalysisHER_OER.oer_polarization_strictMono_of_alpha_mem_Icc
           - Papers.ElectrocatalysisHER_OER.oer_polarization_ndc_of_alpha_not_mem_Icc
+      - module: Papers.ElectrocatalysisHER_OER.Identifiability
+        declarations:
+          - Papers.ElectrocatalysisHER_OER.vht_mirror_involutive
+          - Papers.ElectrocatalysisHER_OER.vht_mirror_thermodynamicallyConsistent
+          - Papers.ElectrocatalysisHER_OER.vht_mirror_flux
+          - Papers.ElectrocatalysisHER_OER.vht_mirror_steady
+          - Papers.ElectrocatalysisHER_OER.vht_mirror_steadyCurrent
+          - Papers.ElectrocatalysisHER_OER.vht_coverage_error_separates
+          - Papers.ElectrocatalysisHER_OER.vht_witness_coverage_precision
+          - Papers.ElectrocatalysisHER_OER.vht_mirror_nonidentifiability_witness
 
   - id: M1-A2
     title: "Global Stability and Multistationarity Thresholds for Frumkin/Temkin Lateral-Interaction Surface Networks"

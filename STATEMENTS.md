@@ -14,7 +14,7 @@ Lifecycle statuses:
 |---|---|---|---|---|
 | `M1-B1` | `Kinetics` | Feinberg Deficiency Zero & Deficiency One Theorems | `proved` | `Papers/DeficiencyTheory` |
 | `M1-B2` | `Kinetics` | Complex-Balanced Global Attractor Conjecture | `proved` | `Papers/ComplexBalancedGAC` |
-| `M1-A1` | `Electrochemistry` | HER (VHT) & 4-step OER Non-Equilibrium Steady-State Global Convergence | `proved` | `Papers/ElectrocatalysisHER_OER` |
+| `M1-A1` | `Electrochemistry` | HER/OER steady-state convergence, polarization and HER parameter nonidentifiability | `proved` | `Papers/ElectrocatalysisHER_OER` |
 | `M1-A2` | `SurfaceAndCatalysis` | Frumkin/Temkin Lateral-Interaction Uniqueness & Multistationarity Thresholds | `proved` | `Papers/FrumkinMultistationarity` |
 | `M1-GAC-Conjecture` | `Kinetics` | Complex-balanced global attractor conjecture | `proved` | `Conjectures/ComplexBalancedGAC.lean` |
 | `M1-GAC-Comparator` | `Kinetics` | Independent complex-balanced global attractor interface | `proved` | `ComparatorChallenges/ComplexBalancedGAC.lean` |
