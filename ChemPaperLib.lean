@@ -68,6 +68,7 @@ import ChemPaperLib.PolymerAndSoftMatter.SedimentationEquilibrium
 import ChemPaperLib.Thermodynamics.LeverRule
 import ChemPaperLib.Kinetics.CollisionTheory
 import ChemPaperLib.Electrochemistry.TafelKinetics
+import ChemPaperLib.Electrochemistry.TafelIdentifiability.Main
 import ChemPaperLib.StatisticalMechanics.RigidRotor
 import ChemPaperLib.QuantumChemistry.DeterminantExpansion
 import ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation
