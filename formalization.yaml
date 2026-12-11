@@ -2087,6 +2087,95 @@ entries:
           - BeIonization.be_nonbinding_eight
           - BeIonization.be_ionization_bound_le_six
 
+  - id: Conjecture-UniversalIonization
+    title: "Cosine sum-of-squares certificates for radial excess charge and conditional non-asymptotic ionization bounds"
+    domain: QuantumChemistry
+    kind: conjecture
+    path: Conjectures/UniversalIonization
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.UniversalIonization.IntervalArith
+        declarations:
+          - Conjectures.UniversalIonization.IntervalArith.fdiv_sound
+          - Conjectures.UniversalIonization.IntervalArith.cdiv_sound
+          - Conjectures.UniversalIonization.IntervalArith.expFixed_sound
+          - Conjectures.UniversalIonization.IntervalArith.cosFixed_sound
+          - Conjectures.UniversalIonization.IntervalArith.exp_three_gt_twenty
+          - Conjectures.UniversalIonization.IntervalArith.exp_three_lt_twentyone
+      - module: Conjectures.UniversalIonization.SecantConcavity
+        declarations:
+          - Conjectures.UniversalIonization.SecantConcavity.secant_concavity_lower_bound
+          - Conjectures.UniversalIonization.SecantConcavity.checkLeaves_sound
+          - Conjectures.UniversalIonization.SecantConcavity.certH_nonneg_of_checkLeaves
+      - module: Conjectures.UniversalIonization.CosineSOSCore
+        declarations:
+          - Conjectures.UniversalIonization.CosineSOSCore.pointwise_cosine_sos_s3
+          - Conjectures.UniversalIonization.CosineSOSCore.pointwise_cosine_sos_s2
+          - Conjectures.UniversalIonization.CosineSOSCore.discrete_sum_full_s3
+          - Conjectures.UniversalIonization.CosineSOSCore.discrete_sum_offdiag_s3
+          - Conjectures.UniversalIonization.CosineSOSCore.discrete_sum_full_s2
+          - Conjectures.UniversalIonization.CosineSOSCore.discrete_sum_offdiag_s2
+          - Conjectures.UniversalIonization.CosineSOSCore.betaRad_le_one
+          - Conjectures.UniversalIonization.CosineSOSCore.betaRad_ge_of_cert_s3
+          - Conjectures.UniversalIonization.CosineSOSCore.betaRad_ge_of_cert_s2
+      - module: Conjectures.UniversalIonization.CertC1
+        declarations:
+          - Conjectures.UniversalIonization.CertC1.check_C1_s3_m1
+          - Conjectures.UniversalIonization.CertC1.cert_c1_nonneg
+          - Conjectures.UniversalIonization.CertC1.betaRad_s3_ge_c1
+      - module: Conjectures.UniversalIonization.CertC2
+        declarations:
+          - Conjectures.UniversalIonization.CertC2.check_C2_s3_m6
+          - Conjectures.UniversalIonization.CertC2.cert_c2_nonneg
+          - Conjectures.UniversalIonization.CertC2.betaRad_s3_ge_c2
+      - module: Conjectures.UniversalIonization.CertC3
+        declarations:
+          - Conjectures.UniversalIonization.CertC3.check_C3_s2_m4
+          - Conjectures.UniversalIonization.CertC3.cert_c3_nonneg
+          - Conjectures.UniversalIonization.CertC3.betaRad_s2_ge_c3
+      - module: Conjectures.UniversalIonization.HPSAlgebraS3
+        declarations:
+          - Conjectures.UniversalIonization.HPSAlgebraS3.c_kin_s3_lt
+          - Conjectures.UniversalIonization.HPSAlgebraS3.HPSAtomInputS3.nonempty_witness
+          - Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_bound_of_beta_ge
+          - Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_endpoint_bound
+          - Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_compact_Z4
+          - Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_compact_Z2
+          - Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_compact_Z1
+          - Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_compact_m1_Z4
+      - module: Conjectures.UniversalIonization.HPSAlgebraOther
+        declarations:
+          - Conjectures.UniversalIonization.HPSAlgebraOther.c_kin_s2_lt
+          - Conjectures.UniversalIonization.HPSAlgebraOther.s2_discrete_lower_bound
+          - Conjectures.UniversalIonization.HPSAlgebraOther.hartree_s2_bound_of_beta_ge
+          - Conjectures.UniversalIonization.HPSAlgebraOther.hps_s2_fermion_bound_of_beta_ge
+          - Conjectures.UniversalIonization.HPSAlgebraOther.HPSAtomInputS2.nonempty_witness
+          - Conjectures.UniversalIonization.HPSAlgebraOther.BGBBosonInputS2.nonempty_witness
+          - Conjectures.UniversalIonization.HPSAlgebraOther.bgb_s2_boson_general_bound
+          - Conjectures.UniversalIonization.HPSAlgebraOther.bgb_s2_boson_conditional_Z10
+          - Conjectures.UniversalIonization.HPSAlgebraOther.bgb_s2_boson_conditional_Z12
+      - module: Conjectures.UniversalIonization.MainTheorems
+        declarations:
+          - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m1_Z4
+          - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z4
+          - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z2
+          - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z1
+          - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s2_m4_Z2
+          - Conjectures.UniversalIonization.MainTheorems.boson_ionization_s2_m4_conditional_Z10
+          - Conjectures.UniversalIonization.MainTheorems.boson_ionization_s2_m4_conditional_Z12
+          - Conjectures.UniversalIonization.MainTheorems.hartree_ionization_s2_m4
+          - Conjectures.UniversalIonization.MainTheorems.fermion_s3_interface_nonempty
+          - Conjectures.UniversalIonization.MainTheorems.fermion_s2_interface_nonempty
+          - Conjectures.UniversalIonization.MainTheorems.boson_s2_interface_nonempty
+          - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m1_Z4_allN
+          - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z4_allN
+          - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z2_allN
+          - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z1_allN
+          - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s2_m4_Z2_allN
+          - Conjectures.UniversalIonization.MainTheorems.boson_ionization_s2_m4_conditional_Z10_allN
+          - Conjectures.UniversalIonization.MainTheorems.boson_ionization_s2_m4_conditional_Z12_allN
+
   - id: CMP-CoulsonRushbrooke
     title: "Coulson-Rushbrooke alternant hydrocarbon pairing theorem"
     domain: Structure

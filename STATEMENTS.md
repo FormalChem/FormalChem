@@ -2,7 +2,7 @@
 
 中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
-> **Current Totals:** 18 tracked entries (10 proved: 6 paper suites, 3 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
+> **Current Totals:** 20 tracked entries (12 proved: 6 paper suites, 5 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
 
 This index covers every `paper`, `conjecture` and `comparator` entry, plus every entry whose status is `statement_audited`: paper formalizations (`Papers/`), conjecture-track entries (`Conjectures/`) and self-contained comparator challenges (`ComparatorChallenges/`). It is a view of [`formalization.yaml`](formalization.yaml) and is checked against it by `scripts/check_repo.py`; the catalog, not this page, is authoritative.
 
@@ -33,6 +33,7 @@ Each row's status records the state of its formalization. A `comparator` or `pap
 | `Conjecture-Muller-AtomicQ2-PowerThreshold` | `QuantumChemistry` | Conditional Müller lower-bound counterexample at physical spin q=2 (Neon-like atom) under explicit continuum-model interfaces and interval-endpoint hypotheses, plus the two-sided CHF disproof and the sharp power-functional exponent alpha_c = 1/2 for two-electron He-like atoms | `proved` | `Conjectures/MullerQ2Atomic` |
 | `Conjecture-2DLJ5to7-GlobalOptimality` | `Structure` | Conditional global-optimality assembly and rigidity/separation lemmas for planar untruncated Lennard-Jones (N = 5, 6, 7) and Morse clusters (N = 4, 8) | `proved` | `Conjectures/MorseAnd2DLJ` |
 | `Conjecture-Be-IonizationBound` | `QuantumChemistry` | Beryllium ionization bound N_c(4) <= 6, conditional on AtomicSpectralModel, via constant-screen quadratic removal, 11-leaf Bernstein screen certificate and four rational Riccati supersolutions | `proved` | `Conjectures/BeIonization` |
+| `Conjecture-UniversalIonization` | `QuantumChemistry` | Radial bounds β₃ ≥ 2297/2500 and β₂ ≥ 4327/5000, giving N < (2500/2297) Z + 3.91 Z^(1/3) for Z ≥ 4 under the Hundertmark–Pattakos–Schulz hypotheses | `proved` | `Conjectures/UniversalIonization` |
 | `CMP-CoulsonRushbrooke` | `Structure` | Coulson-Rushbrooke alternant hydrocarbon pairing theorem | `statement_audited` | `ComparatorChallenges/CoulsonRushbrooke.lean` |
 | `CMP-OnsagerReciprocity` | `Thermodynamics` | Onsager reciprocal relations for detailed-balanced mass-action networks | `statement_audited` | `ComparatorChallenges/OnsagerReciprocity.lean` |
 | `CMP-BrillouinStationarity` | `QuantumChemistry` | Orthogonal-basis Brillouin / Fock projector stationarity theorem | `statement_audited` | `ComparatorChallenges/BrillouinStationarity.lean` |
