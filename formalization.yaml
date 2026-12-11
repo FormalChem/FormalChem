@@ -1929,6 +1929,120 @@ entries:
           - MorseSeparationAndTransition.exists_morse8_energy_crossover
           - MorseSeparationAndTransition.morse8_D2d_not_equiv_Cs
           - MorseSeparationAndTransition.morse8_structural_phase_transition
+  - id: Conjecture-Clar-ZZ-Unimodality
+    title: "Clar (ZZ) polynomial of benzenoid systems: block-graph identity for catacondensed systems, unbounded log-concavity failure, Darroch mode bound, and infinite pericondensed families"
+    domain: OrganicAndInorganic
+    kind: conjecture
+    path: Conjectures/ZZUnimodality
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.ZZUnimodality.Catacondensed.Statements
+        declarations:
+          - ZZCatacondensedUnimod.Statements.catacondensed_small_unimodal
+          - ZZCatacondensedUnimod.Statements.catacondensed_small_no_valley
+          - ZZCatacondensedUnimod.Statements.catacondensed_right_half_antitone
+          - ZZCatacondensedUnimod.Statements.acene_zzPoly_unimodal
+          - ZZCatacondensedUnimod.Statements.general_catacondensed_zzPoly_unimodal
+          - ZZCatacondensedUnimod.Statements.shifted_mean_ratio
+          - ZZCatacondensedUnimod.Statements.mean_div_antitone
+          - ZZCatacondensedUnimod.Statements.marked_prefix_upper
+          - ZZCatacondensedUnimod.Statements.marked_prefix_strict
+          - ZZCatacondensedUnimod.Statements.product_logConcave
+          - ZZCatacondensedUnimod.Statements.clique_mark_inclusion_coupling
+          - ZZCatacondensedUnimod.Statements.clique_partition_rank_ratio
+          - ZZCatacondensedUnimod.Statements.clique_partition_mode_tail
+          - ZZCatacondensedUnimod.Statements.straight_polynomials
+          - ZZCatacondensedUnimod.Statements.straight_state
+          - ZZCatacondensedUnimod.Statements.angular_state
+          - ZZCatacondensedUnimod.Statements.node_costs
+          - ZZCatacondensedUnimod.Statements.tail_merge
+          - ZZCatacondensedUnimod.Statements.rank_boxes_cover
+          - ZZCatacondensedUnimod.Statements.pointwise
+          - ZZCatacondensedUnimod.Statements.low_rank_real_unimodal_step
+          - ZZCatacondensedUnimod.Statements.certified_variance
+          - ZZCatacondensedUnimod.Statements.certified_tail_price
+          - ZZCatacondensedUnimod.Statements.activity_row_moments
+          - ZZCatacondensedUnimod.Statements.lvz_table_checks
+      - module: Conjectures.ZZUnimodality.DarrochAndPinned.Statements
+        declarations:
+          - ZZDarrochAndPinned.Statements.darrochModeBound_holds
+          - ZZDarrochAndPinned.Statements.general_catacondensed_zzPoly_unimodal_two_hypotheses
+          - ZZDarrochAndPinned.Statements.pinnedSystem_zzPoly
+          - ZZDarrochAndPinned.Statements.pinnedSystem_first_principles
+          - ZZDarrochAndPinned.Statements.pinnedSystem_cubePoly
+          - ZZDarrochAndPinned.Statements.pinnedSystem_reverse_shift
+          - ZZDarrochAndPinned.Statements.pinnedSystem_roots
+          - ZZDarrochAndPinned.Statements.pinnedSystem_variance_ratio
+          - ZZDarrochAndPinned.Statements.pinnedSystem_ratio_tendsto
+          - ZZDarrochAndPinned.Statements.pinnedSystem_ratio_500
+      - module: Conjectures.ZZUnimodality.PericondensedPoset.Statements
+        declarations:
+          - ZZPericondensedPoset.Statements.cubePoly_eq_antichainPoly_shift
+          - ZZPericondensedPoset.Statements.antichainPoly_coeff
+          - ZZPericondensedPoset.Statements.antichainPoly_coeff_pos_of_le_width
+          - ZZPericondensedPoset.Statements.cubePoly_coeff
+          - ZZPericondensedPoset.Statements.cubePoly_right_half_strict_anti
+          - ZZPericondensedPoset.Statements.cubePoly_eq_booleanIntervals
+          - ZZPericondensedPoset.Statements.antichainEquivOrderIdeal_spec
+          - ZZPericondensedPoset.Statements.booleanInterval_classification
+          - ZZPericondensedPoset.Statements.principalFilter_orderIso
+          - ZZPericondensedPoset.Statements.closedInterval_product_of_chains
+          - ZZPericondensedPoset.Statements.upper_cover_degree_le_three
+          - ZZPericondensedPoset.Statements.no_order_convex_ordinal_sum_iso
+          - ZZPericondensedPoset.Statements.Spine.antichainPoly_spine
+          - ZZPericondensedPoset.Statements.antichainPoly_C2305A9
+          - ZZPericondensedPoset.Statements.cubePoly_C2305A9_coeffs
+          - ZZPericondensedPoset.Statements.not_weaklyUnimodal_cubePoly_C2305A9
+          - ZZPericondensedPoset.Statements.cubePoly_combTree3073_coeffs
+          - ZZPericondensedPoset.Statements.not_weaklyUnimodal_cubePoly_combTree3073
+          - ZZPericondensedPoset.Statements.pinned_shift
+          - ZZPericondensedPoset.Statements.pinned_roots
+          - ZZPericondensedPoset.Statements.pinned_moments
+          - ZZPericondensedPoset.Statements.pinned_ratio_eq
+          - ZZPericondensedPoset.Statements.pinned_ratio_tendsto
+          - ZZPericondensedPoset.Statements.pinned_ratio_247
+          - ZZPericondensedPoset.Statements.pinned_logConcave_unimodal
+          - ZZPericondensedPoset.Statements.pinnedZZ_logConcave_unimodal
+          - ZZPericondensedPoset.Statements.pinnedSystem_benzenoid
+          - ZZPericondensedPoset.Statements.pinnedSystem_card
+      - module: Conjectures.ZZUnimodality.ShiftedUnimodality.Statements
+        declarations:
+          - ZZUnimodalityProof.Statements.small_graph_unimodal
+          - ZZUnimodalityProof.Statements.centered_reserve_of_box_certificate
+          - ZZUnimodalityProof.Statements.forest_shift_unimodal
+          - ZZUnimodalityProof.Statements.catacondensed_unimodal
+          - ZZUnimodalityProof.Statements.sellitto_C52_unimodal
+          - ZZUnimodalityProof.Statements.comb_unimodal
+          - ZZUnimodalityProof.Statements.sellitto_C52_counts
+      - module: Conjectures.ZZUnimodality.HexagonalSystems.UnboundedLogConcavityFailure
+        declarations:
+          - ZZUnimodality.zz_log_concavity_unbounded_failure
+          - ZZUnimodality.zz_log_concavity_false
+          - ZZUnimodality.combTransfer_unbounded
+          - ZZUnimodality.zzPoly_comb
+          - ZZUnimodality.combSystem_card
+      - module: Conjectures.ZZUnimodality.BlockGraph.BlockGraphIdentity
+        declarations:
+          - ZZBlockGraph.catacondensed_zzPoly_eq_blockGraph_indepPoly_shift
+          - ZZBlockGraph.catacondensed_shape_identity
+          - ZZBlockGraph.acene_zzPoly
+          - ZZBlockGraph.anthracene_zzPoly
+      - module: Conjectures.ZZUnimodality.HexagonalSystems.CatacondensedBijection
+        declarations:
+          - ZZUnimodality.zzPoly_eq_indepPoly_shift
+          - ZZUnimodality.clarCoverPairEquiv_marks
+      - module: Conjectures.ZZUnimodality.BlockGraph.WeightedForestCounterexample
+        declarations:
+          - ZZBlockGraph.no_positive_weighted_forest_for_hex6
+          - ZZBlockGraph.hex6_zzPoly
+      - module: Conjectures.ZZUnimodality.HexagonalSystems.HexSystem
+        declarations:
+          - ZZUnimodality.IsCatacondensedTree.counts
+          - ZZUnimodality.catacondensedTree_iff_dual_isTree
+      - module: Conjectures.ZZUnimodality.HexagonalSystems.RightHalfMonotone
+        declarations:
+          - ZZUnimodality.right_half_antitone
 
   - id: CMP-CoulsonRushbrooke
     title: "Coulson-Rushbrooke alternant hydrocarbon pairing theorem"
