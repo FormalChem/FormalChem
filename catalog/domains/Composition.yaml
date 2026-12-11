@@ -2,20 +2,6 @@ domain: Composition
 layer: 1
 layer_name: "Mathematical & Systems Foundations"
 entries:
-  - id: CAT-COMP-001
-    title: "Petri net semantics for reaction networks: markings and firing"
-    target_path: "ChemPaperLib/Composition/PetriNet.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.Network"
-    primary_reference: "Murata, T., Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580."
-    key_theorems:
-      - "A reaction network together with a place set is a Petri net whose firing rule is enabled exactly when the marking dominates the reaction input vector"
-      - "Firing a reaction replaces the marking by adding the signed stoichiometric column, so the reachability set is contained in the affine stoichiometric coset"
-      - "Petri net reachability satisfies additive monotonicity: if marking m reaches marking n via firing sequence sigma, then m + d reaches n + d via the same sequence sigma for every nonnegative marking d"
-    scope_notes: "Finite place and transition sets with nonnegative integer markings. Non-claims: no decidability results for reachability and no timing or stochastic semantics."
-
   - id: CAT-COMP-002
     title: "State equation and T-invariants of a Petri net"
     target_path: "ChemPaperLib/Composition/TInvariants.lean"
@@ -43,20 +29,6 @@ entries:
       - "The space of conserved linear functionals of a reaction network coincides with the left kernel of the stoichiometric matrix"
       - "A network is conservative if and only if its incidence matrix admits a strictly positive left kernel vector"
     scope_notes: "Finite reaction networks over rationals with integer stoichiometry. Non-claims: no nonlinear conservation laws and no statements about approximate conservation."
-
-  - id: CAT-COMP-005
-    title: "Open reaction networks as cospans of finite sets"
-    target_path: "ChemPaperLib/Composition/OpenNetworks.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Composition.StoichiometricMonoid"
-    primary_reference: "Baez, J.C. and Master, J., Open Petri nets, Mathematical Structures in Computer Science 30 (2020), 314-341."
-    key_theorems:
-      - "An open reaction network is a Petri net equipped with two functions from a boundary set to its places, and gluing along a common boundary is pushout composition of cospans"
-      - "Composition of open networks is associative up to canonical isomorphism of the resulting pushout"
-      - "The symmetric monoidal structure is given by disjoint union of open networks on the coproduct of boundaries"
-    scope_notes: "Open networks over finite sets with injective boundary maps. Non-claims: no treatment of noninjective boundary maps beyond the stated restriction and no rate-law semantics at this layer."
 
   - id: CAT-COMP-006
     title: "Symmetric monoidal category of open reaction networks"
@@ -114,19 +86,6 @@ entries:
       - "Cospans of finite sets form a hypergraph category whose Frobenius structure encodes gluing and sharing of ports"
       - "Morphisms of hypergraph categories correspond to wiring diagrams modulo the Frobenius equations"
     scope_notes: "Strict symmetric monoidal structure with finite objects. Non-claims: no weak or bicategorical version and no claims about graphical languages beyond the stated equations."
-
-  - id: CAT-COMP-010
-    title: "Wiring diagrams and operadic interconnection"
-    target_path: "ChemPaperLib/Composition/WiringDiagrams.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Spivak, D.I., Category Theory for the Sciences (2014), Ch. 4."
-    key_theorems:
-      - "Wiring diagrams form an operad whose composition substitutes one diagram into a labeled slot of another"
-      - "Operadic composition is associative and unital, and its algebras assign a system to each box and a composite system to each diagram"
-      - "Every labeled wiring diagram determines a functor from its shape category to the algebra's category of systems"
-    scope_notes: "Symmetric operads over sets of boxes with labeled ports. Non-claims: no claims about infinite diagrams and no continuous-time semantics."
 
   - id: CAT-COMP-011
     title: "Signal flow graphs and the categories-in-control framework"

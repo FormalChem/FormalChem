@@ -1,0 +1,110 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{cbblue}{RGB}{32,92,168}
+\definecolor{cbred}{RGB}{180,40,45}
+\definecolor{cbteal}{RGB}{20,130,120}
+\definecolor{cborange}{RGB}{210,120,20}
+\definecolor{cbgray}{RGB}{110,110,110}
+\definecolor{cbslate}{RGB}{70,90,140}
+
+\pgfplotsset{
+  paperaxis/.style={
+    width=7.2cm, height=5.65cm,
+    tick label style={font=\scriptsize,
+      /pgf/number format/fixed, /pgf/number format/precision=2},
+    label style={font=\small},
+    title style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none, inner sep=1pt},
+    axis line style={line width=0.45pt},
+    tick style={line width=0.45pt},
+    major tick length=2pt,
+    every axis plot/.append style={line width=0.9pt},
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}
+% ---------------------------------------------------------------- panel (a)
+\begin{axis}[
+  paperaxis,
+  name=axa,
+  xmin=1e-3, xmax=1e5, ymin=1e-3, ymax=1e5,
+  ymode=log, xmode=log, scaled x ticks=false, scaled y ticks=false,
+  log basis x=10, log basis y=10,
+  xlabel={competition number $\chi$},
+  ylabel={branching ratio $R=J_{\mathrm{C}_2}/J_{\mathrm{C}_1}$},
+  title={(a) nonlinear selectivity ceiling},
+  xtick={1e-3,1e-1,1e1,1e3,1e5},
+  xticklabels={$10^{-3}$,$10^{-1}$,$10^{1}$,$10^{3}$,$10^{5}$},
+  ytick={1e-3,1e-1,1e1,1e3,1e5},
+  yticklabels={$10^{-3}$,$10^{-1}$,$10^{1}$,$10^{3}$,$10^{5}$},
+  legend pos=north west,
+  legend cell align=left,
+  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.9, text opacity=1, inner sep=1pt},
+]
+\addplot[cbred, line width=1.2pt] table[x index=0, y index=1] {../data/fig3a_ceiling.dat};
+\addlegendentry{ceiling $\frac{2\chi}{1+\sqrt{1+8\chi}}$}
+\addplot[cbgray, dashed, line width=0.7pt, domain=1e-3:1e5, samples=2]
+  {x};
+\addlegendentry{$\chi$ (linear limit)}
+\addplot[cbgray, densely dotted, line width=0.9pt, domain=1e-3:1e5, samples=2]
+  {sqrt(x/2)};
+\addlegendentry{$\sqrt{\chi/2}$ (bimolecular limit)}
+\addplot[only marks, mark=*, mark size=0.42pt, opacity=0.6,
+         mark options={fill=cbslate, draw=cbslate}]
+  table[x index=0, y index=1] {../data/fig3a_scatter.dat};
+\addlegendentry{random catalysts}
+\end{axis}
+
+% ---------------------------------------------------------------- panel (b)
+\begin{axis}[
+  paperaxis,
+  at={(axa.east)}, anchor=west, xshift=1.15cm,
+  xmin=0.05, xmax=2.0, ymin=-0.02, ymax=1.05,
+  scaled x ticks=false,
+  xlabel={overpotential $\eta$ (V)},
+  ylabel={Faradaic efficiency},
+  title={(b) Cu-like volcano and dimer elasticity},
+  xtick={0.05,0.4,0.8,1.2,1.6,2.0},
+  xticklabels={0.05,0.4,0.8,1.2,1.6,2.0},
+  ytick={0,0.2,0.4,0.6,0.8,1.0},
+  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.9, text opacity=1,
+                at={(0.98,0.02)}, anchor=south east, legend cell align=left},
+]
+\addplot[cbred, line width=1.1pt] table[x index=0, y index=1] {../data/fig3b_volcano.dat};
+\addlegendentry{$\mathrm{FE}_{\mathrm{C}_2}$}
+\addplot[cbblue, line width=1.1pt, dash pattern=on 4pt off 2pt]
+  table[x index=0, y index=2] {../data/fig3b_volcano.dat};
+\addlegendentry{$\mathrm{FE}_{\mathrm{C}_1}$}
+\addplot[cbteal, line width=1.1pt, dash pattern=on 1.5pt off 1.5pt]
+  table[x index=0, y index=3] {../data/fig3b_volcano.dat};
+\addlegendentry{$\mathrm{FE}_{\mathrm{HER}}$}
+\addplot[cbgray, densely dotted, line width=0.9pt]
+  table[x index=0, y index=4] {../data/fig3b_volcano.dat};
+\addplot[cborange, dash pattern=on 3pt off 2pt, line width=0.8pt, forget plot]
+  table[x index=0, y index=5] {../data/fig3b_volcano.dat};
+\node[font=\scriptsize, cbgray, anchor=west] at (axis cs:1.55,0.90) {$\gamma_{\mathrm{nl}}$};
+\node[font=\scriptsize, cborange, anchor=west] at (axis cs:1.62,0.36) {$(1+\gamma_{\mathrm{nl}})^{-1}$};
+\end{axis}
+
+\begin{axis}[
+  paperaxis,
+  at={(axa.east)}, anchor=west, xshift=1.15cm,
+  width=7.2cm, height=5.65cm,
+  xmin=0.05, xmax=2.0, ymin=-0.02, ymax=1.05,
+  axis y line*=right, axis x line=none,
+  ylabel={$\gamma_{\mathrm{nl}}$, $(1+\gamma_{\mathrm{nl}})^{-1}$},
+  ytick={0,0.2,0.4,0.6,0.8,1.0},
+  xtick=\empty,
+]
+\addplot[cbgray, densely dotted, line width=0.9pt, forget plot]
+  table[x index=0, y index=4] {../data/fig3b_volcano.dat};
+\addplot[cborange, dash pattern=on 3pt off 2pt, line width=0.8pt, forget plot]
+  table[x index=0, y index=5] {../data/fig3b_volcano.dat};
+\end{axis}
+\end{tikzpicture}
+\end{document}

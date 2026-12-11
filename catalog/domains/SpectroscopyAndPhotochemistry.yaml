@@ -2,59 +2,6 @@ domain: SpectroscopyAndPhotochemistry
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-SPEC-002
-    title: "Einstein coefficients, stimulated emission and the Planck law"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Einstein, Zur Quantentheorie der Strahlung, Physikalische Zeitschrift 18 (1917), 121-128"
-    key_theorems:
-      - "Detailed balance between absorption, spontaneous emission and stimulated emission at thermal equilibrium fixes the ratio of the spontaneous to the stimulated coefficient as eight pi h nu cubed over c cubed."
-      - "Combining the coefficient relations with the Boltzmann population ratio reproduces the Planck spectral energy density."
-      - "Without stimulated emission the derived spectral density cannot reproduce the Planck law at any temperature, so stimulated emission is required by consistency."
-    scope_notes: "Two-level atom in thermal equilibrium with an isotropic radiation field of uniform spectral density over the line; line broadening and coherence effects are excluded."
-
-  - id: CAT-SPEC-003
-    title: "Koopmans' theorem and ionization energies from orbital energies"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Koopmans, Ueber die Zuordnung von Wellenfunktionen und Eigenwerten zu den einzelnen Elektronen eines Atoms, Physica 1 (1934), 104-113"
-    key_theorems:
-      - "Under the frozen-orbital approximation the ionization energy of an electron in orbital i equals the negative of the Hartree-Fock orbital energy."
-      - "The sum of occupied orbital energies equals the total electronic energy minus the electron-electron repulsion energy counted once instead of twice."
-      - "The ordering of Hartree-Fock orbital energies reproduces the ordering of ionization energies within the approximation."
-    scope_notes: "Closed-shell Hartree-Fock wavefunction with frozen orbitals upon ionization; electron correlation and orbital relaxation shift the predicted energies, so the theorem is an approximation statement, not an identity for exact energies."
-
-  - id: CAT-SPEC-004
-    title: "Nuclear shielding, chemical shift and field-independent ppm scale"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/ChemicalShift.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Levitt, Spin Dynamics: Basics of Nuclear Magnetic Resonance, 2nd ed. (2008), Ch. 2-3"
-    key_theorems:
-      - "The local magnetic field at a nucleus is reduced by the shielding constant times the applied field, so the Larmor frequency shifts linearly with shielding."
-      - "The chemical shift in parts per million is the frequency difference from a reference divided by the reference frequency and is independent of the applied field strength."
-      - "Diamagnetic shielding increases with local electron density, so deshielded nuclei resonate at higher frequency."
-    scope_notes: "Isolated spin in a uniform applied field with an isotropic shielding tensor; anisotropic shielding, spin-spin coupling and relaxation are excluded from the stated identities."
-
-  - id: CAT-SPEC-005
-    title: "Normal modes of polyatomic molecules and the GF eigenvalue problem"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum"
-    primary_reference: "Wilson, Decius and Cross, Molecular Vibrations: The Theory of Infrared and Raman Vibrational Spectra (1955), Ch. 4"
-    key_theorems:
-      - "A nonlinear molecule with N nuclei has three N minus six vibrational normal modes, and a linear molecule has three N minus five."
-      - "Normal mode frequencies squared are the eigenvalues of the mass-weighted force constant matrix, equivalently the generalized eigenvalues of the force constant matrix against the inverse mass matrix."
-      - "Each normal mode is an eigenvector orthogonal with respect to the mass metric, so the modes decouple the harmonic Hamiltonian."
-    scope_notes: "Harmonic approximation with a quadratic potential expanded about a minimum of the potential energy surface; anharmonicity, Coriolis coupling and mode mixing at high energy are excluded."
-
   - id: CAT-SPEC-006
     title: "Franck-Condon factors, vertical transitions and the reflection principle"
     target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/FranckCondon.lean"
@@ -96,20 +43,6 @@ entries:
       - "The survival probability of the initial state decays exponentially at times long compared with the inverse level spacing but short compared with the recurrence time."
       - "The golden rule rate is proportional to the square of the perturbation strength in the perturbative regime."
     scope_notes: "Time-dependent perturbation theory to first order with a quasi-continuum of final states and a smooth density of states; strong-coupling Rabi physics and short-time quadratic growth are excluded from the rate statement."
-
-  - id: CAT-SPEC-009
-    title: "Doppler broadening, Gaussian line shape and the Voigt profile"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/DopplerBroadening.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum"
-    primary_reference: "Demtroeder, Laser Spectroscopy, Vol. 1: Basic Principles, 4th ed. (2008), Ch. 3"
-    key_theorems:
-      - "The Maxwell-Boltzmann velocity distribution maps onto a Gaussian absorption line whose width is proportional to the square root of temperature over molar mass."
-      - "The Voigt profile is the convolution of a Lorentzian homogeneous line with a Gaussian inhomogeneous line."
-      - "The Voigt profile reduces to the Gaussian in the limit of dominant Doppler width and to the Lorentzian in the limit of dominant homogeneous width."
-    scope_notes: "Doppler shift linear in the velocity component along the beam with an isotropic Maxwellian velocity distribution; collisional narrowing, speed-dependent effects and saturation are excluded."
 
   - id: CAT-SPEC-010
     title: "Raman scattering, Stokes-anti-Stokes ratio and polarizability selection rule"

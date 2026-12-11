@@ -1,0 +1,98 @@
+\begin{tikzpicture}[
+  >=Stealth,
+  vtx/.style={circle, draw=fhnavy, fill=white, line width=0.9pt,
+              minimum size=8.0mm, inner sep=0pt, font=\scriptsize\ttfamily\bfseries, text=fhnavy},
+  endvtx/.style={circle, draw=fhcrimson, fill=fhcrimson!12, line width=1.25pt,
+                 minimum size=8.6mm, inner sep=0pt, font=\scriptsize\ttfamily\bfseries, text=fhcrimson},
+  bind/.style={->, line width=1.6pt, color=fhcrimson, shorten >=2pt, shorten <=2pt},
+  unbind/.style={->, line width=1.6pt, color=fhteal!85!black, shorten >=2pt, shorten <=2pt},
+  offedge/.style={line width=0.75pt, color=fhslate!55, dashed}
+]
+
+% 3D isometric-like projection of Q_3
+\coordinate (c000) at (0.0,  0.0);
+\coordinate (c001) at (3.3,  0.0);
+\coordinate (c010) at (0.0,  2.75);
+\coordinate (c011) at (3.3,  2.75);
+\coordinate (c100) at (1.6,  1.2);
+\coordinate (c101) at (4.9,  1.2);
+\coordinate (c110) at (1.6,  3.95);
+\coordinate (c111) at (4.9,  3.95);
+
+\node[font=\small\bfseries, text=fhnavy, anchor=west] at (-0.65, 5.25)
+  {(a) Gray-Code $8$-Cycle $C$ on $Q_3$};
+
+% Non-cycle edges
+\draw[offedge] (c000) -- (c010);
+\draw[offedge] (c001) -- (c011);
+\draw[offedge] (c100) -- (c101);
+\draw[offedge] (c110) -- (c111);
+
+% Vertices
+\node[endvtx] (v000) at (c000) {000};
+\node[vtx]    (v001) at (c001) {001};
+\node[vtx]    (v010) at (c010) {010};
+\node[vtx]    (v011) at (c011) {011};
+\node[vtx]    (v100) at (c100) {100};
+\node[vtx]    (v101) at (c101) {101};
+\node[vtx]    (v110) at (c110) {110};
+\node[endvtx] (v111) at (c111) {111};
+
+% Gray-code cycle edges with non-overlapping label positions
+\draw[bind]   (v000) -- node[below=2pt, font=\scriptsize\bfseries, text=fhcrimson] {$d=1$} (v001);
+\draw[bind]   (v001) -- node[below right=-1pt, font=\scriptsize\bfseries, text=fhcrimson] {$d=1$} (v101);
+\draw[bind]   (v101) -- node[right=2pt, font=\scriptsize\bfseries, text=fhcrimson] {$d=1$} (v111);
+\draw[unbind] (v111) -- node[above left=-1pt, font=\scriptsize\bfseries, text=fhteal!85!black] {$d=0$} (v011);
+\draw[unbind] (v011) -- node[above=2pt, pos=0.35, font=\scriptsize\bfseries, text=fhteal!85!black] {$d=0$} (v010);
+\draw[bind]   (v010) -- node[above left=-1pt, font=\scriptsize\bfseries, text=fhcrimson] {$d=1$} (v110);
+\draw[unbind] (v110) -- node[left=2pt, pos=0.68, font=\scriptsize\bfseries, text=fhteal!85!black, fill=white, inner sep=0.8pt] {$d=0$} (v100);
+\draw[unbind] (v100) -- node[above left=-1pt, pos=0.55, font=\scriptsize\bfseries, text=fhteal!85!black] {$d=0$} (v000);
+
+% Endpoint weight annotations (well clear of title!)
+\node[font=\scriptsize\bfseries, text=fhcrimson, anchor=north west] at (-0.65, -0.58)
+  {$\pi_{000}=\tfrac{1}{2},\; Q=0,\; G_{000}=3$};
+\node[font=\scriptsize\bfseries, text=fhcrimson, anchor=south] at (4.5, 4.48)
+  {$\pi_{111}=\tfrac{1}{2},\; Q=1,\; G_{111}=4$};
+
+% Clean 3-row legend beneath cube (zero collision!)
+\draw[bind]    (-0.55, -1.35) -- (0.3, -1.35);
+\node[font=\scriptsize, anchor=west] at (0.38, -1.35) {binding arc ($d=1$, $4$ arcs on $C$, $W=2$)};
+\draw[unbind]  (-0.55, -1.78) -- (0.3, -1.78);
+\node[font=\scriptsize, anchor=west] at (0.38, -1.78) {unbinding arc ($d=0$, $4$ arcs on $C$, $W=2$)};
+\draw[offedge] (-0.55, -2.21) -- (0.3, -2.21);
+\node[font=\scriptsize, anchor=west] at (0.38, -2.21) {non-cycle $Q_3$ edges ($W=1$, off $C$)};
+
+% ================= Right Panel: Exact Erratum Comparison & Census =================
+\node[font=\small\bfseries, text=fhnavy, anchor=west] at (6.75, 5.25)
+  {(b) Exact Endpoint-Pair Census \& Limit Refutation};
+
+% Top box (anchor=north at y=4.85)
+\node[rectangle, rounded corners=3.5pt, draw=fhcrimson!65, fill=fhcrimson!4,
+      line width=0.7pt, inner sep=6pt, text width=7.5cm, font=\scriptsize,
+      align=left, anchor=north]
+      at (10.7, 4.85) {
+  \textbf{Refutation of the Claimed $3/4$ Lower Bound:}\\[2pt]
+  $\bullet$ Rates $W_e = 2$ on $C$, $W_e = 1$ off $C$ expose strictly dominant $\alpha^*_r := C \setminus \{\mathrm{out}_C(r)\}$ ($\omega = 128 > \le 64$).\\
+  $\bullet$ $C$ has $4$ binding and $4$ unbinding arcs; deleting $\mathrm{out}_C(000)$ ($d=1$) gives $G_{000}=3 > 2$, and deleting $\mathrm{out}_C(111)$ ($d=0$) gives $G_{111}=4 < 5$.\\
+  $\bullet$ True minimum sensitivity at $\pi_{000}=\pi_{111}=\tfrac{1}{2}$:\\[2pt]
+  \centering $\operatorname{Cov}_{\pi_{\mathrm{two}}}(Q, G^{\alpha^*}) = \dfrac{1}{4}(G_{111} - G_{000}) = \mathbf{\dfrac{1}{4}} < \dfrac{3}{4}$.
+};
+
+% Bottom box (anchor=north at y=1.35 -> huge clean gap below top box!)
+\node[rectangle, rounded corners=3.5pt, draw=fhnavy!55, fill=fhnavy!4,
+      line width=0.7pt, inner sep=6pt, text width=7.5cm, font=\scriptsize,
+      align=left, anchor=north]
+      at (10.7, 1.35) {
+  \textbf{Complete $384^2 = 147{,}456$ Endpoint-Pair Census:}\\[2pt]
+  $\bullet$ Multiset-unique pairs: \textbf{15,636} (across $58{,}761$ multisets):\\[2pt]
+  \hspace*{0.2em}{\setlength{\tabcolsep}{3.4pt}\begin{tabular}{@{}c|ccccccc@{}}
+    $\Delta G$ & \textbf{1} & 2 & 3 & 4 & 5 & 6 & 7 \\ \hline
+    count & \textbf{576} & 3,000 & 5,904 & 4,368 & 1,560 & 216 & 12
+  \end{tabular}}\\[3pt]
+  $\bullet$ $\Delta G = 1$ splits as $(2,3)\!:\!96,\; \mathbf{(3,4)\!:\!384},\; (4,5)\!:\!96$.\\
+  $\bullet$ Imposing \emph{edge-disjointness} ($T_{000}\cap T_{111}=\emptyset$) leaves $726$ pairs with $G_{000}\le 2, G_{111}\ge 5, \min\Delta G = 3$ (reproducing $3/4$; exact filter unverified).\\
+  $\bullet$ \textbf{Finite positive rates} (\texttt{Q3ErratumLimit.lean}):\\
+  \hspace*{0.8em}$\pi(W) \to \pi_{\mathrm{two}}$ and $\partial_\lambda\langle Q\rangle \to 1/4$ (integer witness: $0.25490 < 3/4$).
+};
+
+\end{tikzpicture}

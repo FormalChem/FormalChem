@@ -2,7 +2,7 @@
 
 中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
-> **Current Totals:** 18 tracked entries (10 proved: 6 paper suites, 3 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
+> **Current Totals:** 20 tracked entries (12 proved: 6 paper suites, 5 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
 
 This index covers every `paper`, `conjecture` and `comparator` entry, plus every entry whose status is `statement_audited`: paper formalizations (`Papers/`), conjecture-track entries (`Conjectures/`) and self-contained comparator challenges (`ComparatorChallenges/`). It is a view of [`formalization.yaml`](formalization.yaml) and is checked against it by `scripts/check_repo.py`; the catalog, not this page, is authoritative.
 
@@ -29,6 +29,13 @@ Each row's status records the state of its formalization. A `comparator` or `pap
 | `Conjecture-Mohar-MedianEigenvalues` | `Structure` | Mohar median eigenvalue conjecture (all d >= 2), connected average-degree disproof, non-projective-plane gaps, and quartic structural bounds | `proved` | `Conjectures/Mohar` |
 | `Conjecture-PerdewSun-ExactExchangeBound` | `QuantumChemistry` | Perdew-Sun exact-exchange bound with F_x < 1.20 and exact two-electron radial transfer theorem | `proved` | `Conjectures/PerdewSunFx` |
 | `Conjecture-LJ8-GlobalOptimality` | `Structure` | Conditional global-uniqueness assembly and certificate-soundness, separation, sparse-graph exclusion and local rigidity lemmas for the 3D untruncated eight-particle Lennard-Jones cluster (existence and the numeric hypotheses are supplied by the companion manuscript and the exact-rational replay, not inside Lean) | `proved` | `Conjectures/LJ8GlobalMin` |
+| `Conjecture-PhaseEq-NRTL-Wilson` | `Thermodynamics` | Strict convexity criterion for the general n-component NRTL Gibbs energy, with Wilson, Tsuboka-Katayama, and regular-solution companions | `proved` | `Conjectures/PhaseEqThermo` |
+| `Conjecture-Muller-AtomicQ2-PowerThreshold` | `QuantumChemistry` | Conditional Müller lower-bound counterexample at physical spin q=2 (Neon-like atom) under explicit continuum-model interfaces and interval-endpoint hypotheses, plus the two-sided CHF disproof and the sharp power-functional exponent alpha_c = 1/2 for two-electron He-like atoms | `proved` | `Conjectures/MullerQ2Atomic` |
+| `Conjecture-2DLJ5to7-GlobalOptimality` | `Structure` | Conditional global-optimality assembly and rigidity/separation lemmas for planar untruncated Lennard-Jones (N = 5, 6, 7) and Morse clusters (N = 4, 8) | `proved` | `Conjectures/MorseAnd2DLJ` |
+| `Conjecture-Be-IonizationBound` | `QuantumChemistry` | Beryllium ionization bound N_c(4) <= 6, conditional on AtomicSpectralModel, via constant-screen quadratic removal, 11-leaf Bernstein screen certificate and four rational Riccati supersolutions | `proved` | `Conjectures/BeIonization` |
+| `Conjecture-UniversalIonization` | `QuantumChemistry` | Radial bounds β₃ ≥ 2297/2500 and β₂ ≥ 4327/5000, giving N < (2500/2297) Z + 3.91 Z^(1/3) for Z ≥ 4 under the Hundertmark–Pattakos–Schulz hypotheses | `proved` | `Conjectures/UniversalIonization` |
+| `Conjecture-ElectrocatalysisGlobalLimits` | `Electrochemistry` | Strict global kinetic-thermodynamic limits in nonequilibrium multi-step electrocatalysis (51 declarations listed in [Appendix](Conjectures/ElectrocatalysisGlobalLimits/paper/appendix.tex)) | `proved` | `Conjectures/ElectrocatalysisGlobalLimits` |
+| `Conjecture-LowerEndotacticPersistence` | `Kinetics` | Uniform persistence of bounded positive trajectories in lower-endotactic reaction networks of arbitrary positive dimension | `proved` | `Conjectures/LowerEndotacticPersistence` |
 | `CMP-CoulsonRushbrooke` | `Structure` | Coulson-Rushbrooke alternant hydrocarbon pairing theorem | `statement_audited` | `ComparatorChallenges/CoulsonRushbrooke.lean` |
 | `CMP-OnsagerReciprocity` | `Thermodynamics` | Onsager reciprocal relations for detailed-balanced mass-action networks | `statement_audited` | `ComparatorChallenges/OnsagerReciprocity.lean` |
 | `CMP-BrillouinStationarity` | `QuantumChemistry` | Orthogonal-basis Brillouin / Fock projector stationarity theorem | `statement_audited` | `ComparatorChallenges/BrillouinStationarity.lean` |
@@ -37,3 +44,6 @@ Each row's status records the state of its formalization. A `comparator` or `pap
 | `CMP-NernstPlanckEquilibrium` | `Electrochemistry` | One-dimensional single-species zero-flux Nernst-Planck equilibrium | `statement_audited` | `ComparatorChallenges/NernstPlanckEquilibrium.lean` |
 | `CMP-GaleNikaidoInjectivity` | `Kinetics` | Gale-Nikaido P-matrix global injectivity for mass-action reaction networks | `statement_audited` | `ComparatorChallenges/GaleNikaidoInjectivity.lean` |
 | `CONJ-SquareLatticeSAW` | `PolymerAndSoftMatter` | Nienhuis strong asymptotic scaling conjecture for 2D square-lattice self-avoiding walks | `statement_audited` | `Conjectures/SquareLatticeSAW.lean` |
+| `Conjecture-CatalysisHopf-ERK` | `Kinetics` | Catalytic reverse-step deletion counterexamples to the Feliu-Kaihnsa Hopf conjecture and sharp ERK steady-state bounds | `proved` | `Conjectures/CatalysisHopfERK` |
+| `Conjecture-Clar-ZZ-Unimodality` | `OrganicAndInorganic` | Clar (ZZ) polynomial of benzenoid systems: block-graph identity for catacondensed systems, unbounded log-concavity failure, Darroch mode bound, and infinite pericondensed families | `proved` | `Conjectures/ZZUnimodality` |
+| `Conjecture-FancherHorowitz-TUR` | `StatisticalMechanics` | Sharp state-count and graph-minor thresholds for the Fancher-Horowitz nonequilibrium response conjectures, minimal positive-rate counterexamples, adjoint duality for the fixed-(W,d) sensitivity bound, and a Q3 minimal-sensitivity erratum | `proved` | `Conjectures/FancherHorowitz` |

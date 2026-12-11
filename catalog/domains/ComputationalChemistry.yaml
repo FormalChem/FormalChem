@@ -1,30 +1,4 @@
 domain: ComputationalChemistry
 layer: 3
 layer_name: "Chemical Subdisciplines & Computation"
-entries:
-  - id: CAT-COMPCHEM-021
-    title: "Population analysis and charge partitioning"
-    target_path: "ChemPaperLib/ComputationalChemistry/PopulationAnalysis.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Szabo and Ostlund, Modern Quantum Chemistry (1989), Ch. 3"
-    key_theorems:
-      - "Mulliken population analysis partitions the electron count by summing the diagonal elements of the density-overlap product over the basis functions of each atom"
-      - "The partition is exact for any density matrix and any basis, since the trace of the density-overlap product equals the electron number"
-      - "The atomic charges are invariant under orthogonal transformations of the basis within each atom but not under transformations mixing different atoms"
-    scope_notes: "Single-determinant density in a non-orthogonal atomic basis; the charge values are basis dependent and carry no claim of physical uniqueness."
-
-  - id: CAT-COMPCHEM-023
-    title: "Molecular-mechanics force fields and bonded topology"
-    target_path: "ChemPaperLib/ComputationalChemistry/MolecularMechanicsForceField.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Leach, Molecular Modelling: Principles and Applications (2nd ed., 2001), Ch. 2"
-    key_theorems:
-      - "A force-field energy is the sum of bond-stretching, angle-bending, torsional, van der Waals and electrostatic terms, each a smooth function of the internal coordinates"
-      - "The bonded terms define a molecular graph whose cycle rank equals the number of independent ring degrees of freedom, so acyclic molecules have internal-coordinate sets of size 3N-6 minus the torsional redundancies"
-      - "Minimisation of a force-field energy converges to a stationary point at which the net force vanishes and the Hessian is positive semidefinite"
-    scope_notes: "Classical additive force field with fixed atom types and no polarisation; the stationary-point statement concerns local minima reached from a given starting structure."
-
+entries: []

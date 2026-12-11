@@ -2,58 +2,6 @@ domain: ChemicalEngineering
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-CHE-001
-    title: "Fick's law and steady one-dimensional diffusion"
-    target_path: "ChemPaperLib/ChemicalEngineering/FickDiffusion.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.Transport"
-    primary_reference: "Bird, R. B., Stewart, W. E. and Lightfoot, E. N., Transport Phenomena, 2nd ed. (2002), Wiley, Ch. 17."
-    key_theorems:
-      - "The steady diffusive flux through a plane slab of thickness L is J = D (c_1 - c_2)/L, linear in the concentration difference and in the diffusivity."
-      - "For resistances in series the overall mass-transfer coefficient satisfies 1/K = sum 1/k_i, so the smallest coefficient controls the rate."
-      - "The flux is strictly decreasing in slab thickness and strictly increasing in diffusivity and in the concentration difference."
-    scope_notes: "Dilute binary mixture with constant diffusivity, one-dimensional steady diffusion and no convection or chemical reaction. Excludes multicomponent coupling, variable diffusivity, and transient profiles; the resistance-in-series statement assumes films in series with a common flux."
-  - id: CAT-CHE-002
-    title: "Henry's law and phase distribution coefficients"
-    target_path: "ChemPaperLib/ChemicalEngineering/HenryLaw.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.GibbsDuhem"
-    primary_reference: "Seader, J. D., Henley, E. J. and Roper, D. K., Separation Process Principles, 3rd ed. (2011), Wiley, Ch. 2."
-    key_theorems:
-      - "In the dilute limit the equilibrium partial pressure is proportional to the liquid mole fraction, p_i = H_i x_i, with the Henry constant H_i independent of composition."
-      - "The temperature dependence of the Henry constant follows d ln H_i/dT = Delta H_sol/(R T^2), where Delta H_sol is the enthalpy of dissolution."
-      - "The distribution coefficient of a solute between two dilute phases is the ratio of Henry constants and is independent of solute concentration within the validity window."
-    scope_notes: "Infinite-dilution limit with a single non-condensable solute and ideal gas phase. Excludes concentrated solutions, chemical reaction in the liquid, and salting-out; the temperature derivative assumes a composition-independent dissolution enthalpy."
-  - id: CAT-CHE-004
-    title: "Conversion, yield and selectivity relations"
-    target_path: "ChemPaperLib/ChemicalEngineering/ConversionSelectivity.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.Stoichiometry"
-    primary_reference: "Fogler, H. S., Elements of Chemical Reaction Engineering, 5th ed. (2016), Prentice Hall, Ch. 6."
-    key_theorems:
-      - "Conversion X, yield Y and selectivity S satisfy Y = S X, so yield never exceeds conversion; all three lie in the closed unit interval for a single reactant and product."
-      - "For a well-mixed reactor at steady state the overall selectivity equals the instantaneous selectivity evaluated at the exit composition."
-      - "For a plug-flow reactor the overall selectivity is the flow-weighted average of the instantaneous selectivity along the reactor, and it lies between its endpoint values."
-    scope_notes: "Single-reaction and parallel or series reaction schemes with defined stoichiometry and no recycling. Excludes transient operation, catalyst deactivation, and separation of intermediates; the averaging statements presume monotone instantaneous selectivity where an ordering is claimed."
-  - id: CAT-CHE-005
-    title: "Kirchhoff law and Hess law for reaction enthalpies"
-    target_path: "ChemPaperLib/ChemicalEngineering/ReactionEnthalpy.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.LegendreStability"
-    primary_reference: "Fogler, H. S., Elements of Chemical Reaction Engineering, 5th ed. (2016), Prentice Hall, Ch. 11."
-    key_theorems:
-      - "The standard enthalpy of reaction satisfies d Delta H_r/dT = Delta C_p, so Delta H_r(T_2) = Delta H_r(T_1) plus the integral of Delta C_p over the temperature interval."
-      - "For constant Delta C_p the reaction enthalpy is affine in temperature, and Hess's law makes the reaction enthalpy additive over any sequence of reactions summing to the overall reaction."
-      - "An exothermic reaction with positive Delta C_p becomes less exothermic as temperature rises, and the enthalpy change per unit conversion is strictly decreasing in temperature in magnitude."
-    scope_notes: "Standard-state enthalpies with ideal-gas or ideal-solution heat capacities and no phase change in the interval. Excludes latent heats and pressure effects; Hess's law is stated for stoichiometric combinations at a common temperature."
   - id: CAT-CHE-006
     title: "Bubble and dew points of ideal mixtures"
     target_path: "ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean"
@@ -67,6 +15,7 @@ entries:
       - "The relative volatility alpha_ij = P_i^sat/P_j^sat is composition independent for an ideal mixture and equals the ratio of pure-component saturation pressures."
       - "For an ideal binary mixture the bubble-point temperature is strictly increasing in the light-component liquid fraction at fixed pressure."
     scope_notes: "Ideal liquid mixture obeying Raoult's law and an ideal gas phase at moderate pressure. Excludes activity coefficients, association in the vapour and pressure-dependent saturation fugacities; the monotonicity statement uses a strictly increasing Antoine-type saturation curve."
+
   - id: CAT-CHE-007
     title: "Rachford-Rice flash equation"
     target_path: "ChemPaperLib/ChemicalEngineering/FlashCalculation.lean"
@@ -80,6 +29,7 @@ entries:
       - "The Rachford-Rice function is strictly decreasing wherever it is defined, and it has a unique root in the closed unit interval exactly when the single-phase bubble and dew tests both fail."
       - "The vapour fraction is strictly increasing in the feed content of the more volatile component at fixed K values."
     scope_notes: "Isothermal-isobaric flash with composition-independent K values and no reaction. Excludes three-phase flashes, non-ideal K values and the numerical branch when the root lies outside the physical interval."
+
   - id: CAT-CHE-008
     title: "McCabe-Thiele stage construction"
     target_path: "ChemPaperLib/ChemicalEngineering/McCabeThiele.lean"
@@ -94,19 +44,7 @@ entries:
       - "For constant relative volatility the construction terminates exactly when the operating line lies strictly below the equilibrium curve on the rectifying section."
       - "The number of ideal stages is strictly decreasing in the reflux ratio and bounded below by the Fenske minimum-stage count at total reflux."
     scope_notes: "Binary distillation with constant molar overflow, saturated liquid feed and a single feed stage. Excludes non-ideal VLE, variable overflow and multiple feeds; the stage count is the integer obtained by the graphical recursion."
-  - id: CAT-CHE-012
-    title: "Residence time distributions of ideal reactors"
-    target_path: "ChemPaperLib/ChemicalEngineering/ResidenceTimeDistribution.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.Reactors"
-    primary_reference: "Danckwerts, P. V., Continuous flow systems: distribution of residence times, Chem. Eng. Sci. 2 (1953) 1-13."
-    key_theorems:
-      - "The ideal continuous stirred tank has the exponential distribution E(t) = exp(-t/tau)/tau, while the ideal plug-flow reactor has a unit mass at t = tau."
-      - "Both distributions have mean tau; the stirred tank has variance tau^2 and the plug-flow reactor has zero variance."
-      - "The tanks-in-series model with n equal tanks has variance tau^2/n, interpolating monotonically between complete mixing and plug flow as n increases."
-    scope_notes: "Tracer experiments at steady flow with a non-reacting, non-adsorbing tracer and constant density. Excludes dead zones, bypassing and recirculation, which require multi-parameter models; E(t) is normalized to unit area."
+
   - id: CAT-CHE-014
     title: "Two-film theory and overall mass-transfer coefficients"
     target_path: "ChemPaperLib/ChemicalEngineering/FilmTheory.lean"
@@ -121,6 +59,7 @@ entries:
       - "The overall resistance is the sum of the film resistances, so the slower film controls the transfer rate and the interfacial compositions lie on the equilibrium line."
       - "The interfacial composition is found where the line of slope -k_L/k_G through the bulk composition meets the equilibrium curve, and it moves monotonically with the film coefficient ratio."
     scope_notes: "Steady transfer across two stagnant films with linear equilibrium and no interfacial resistance or chemical reaction. Excludes surface renewal, eddy diffusion and Marangoni effects; the film thicknesses are model parameters."
+
   - id: CAT-CHE-016
     title: "Adiabatic energy balance and steady-state multiplicity"
     target_path: "ChemPaperLib/ChemicalEngineering/AdiabaticReactor.lean"
@@ -135,6 +74,7 @@ entries:
       - "Steady states are intersections of the mass-balance curve and this energy-balance line, and multiple intersections correspond to multiple steady states with alternating stability."
       - "At fixed residence time the adiabatic temperature rise is strictly increasing in conversion and proportional to the magnitude of the reaction enthalpy."
     scope_notes: "Lumped adiabatic reactor with constant density, constant heat capacities and a single reaction. Excludes heat exchange, axial gradients and thermal runaway dynamics; multiplicity is an algebraic statement about the intersection count."
+
   - id: CAT-CHE-017
     title: "Underwood equations for minimum reflux"
     target_path: "ChemPaperLib/ChemicalEngineering/UnderwoodReflux.lean"
@@ -148,6 +88,7 @@ entries:
       - "Given the roots, the minimum reflux ratio satisfies sum of alpha_i x_Di/(alpha_i - theta) = R_min + 1."
       - "The minimum reflux ratio is strictly increasing in the feed quality q and in the specified distillate purity, and it tends to zero as the separation becomes trivial."
     scope_notes: "Multicomponent distillation with constant relative volatilities, constant molar overflow and a single feed. Excludes non-ideal VLE and multiple feeds; the roots are those of the Underwood polynomial obtained by clearing denominators."
+
   - id: CAT-CHE-018
     title: "Axial dispersion model and its residence time variance"
     target_path: "ChemPaperLib/ChemicalEngineering/AxialDispersion.lean"
@@ -161,6 +102,7 @@ entries:
       - "The model interpolates between plug flow as the Peclet number tends to infinity and complete mixing as it tends to zero, with the variance decreasing monotonically in Pe."
       - "At fixed space time the conversion of a first-order reaction increases monotonically with the Peclet number."
     scope_notes: "One-dimensional plug flow superimposed on Fickian axial dispersion with a constant dispersion coefficient. Excludes radial gradients and adsorption; the variance formula depends on the chosen boundary conditions and only open-open is asserted here."
+
   - id: CAT-CHE-019
     title: "Solution-diffusion model of membrane gas separation"
     target_path: "ChemPaperLib/ChemicalEngineering/MembraneSeparation.lean"
@@ -175,6 +117,7 @@ entries:
       - "For a binary feed the retentate and permeate compositions satisfy the component material balances with the stage cut, and the permeate composition is the flow-weighted average of the local permeate."
       - "The achievable separation factor is bounded by the ratio of permeances and increases with the pressure ratio across the membrane."
     scope_notes: "Isothermal permeation through a dense homogeneous membrane with constant permeabilities and negligible concentration polarization. Excludes asymmetric and mixed-matrix membranes, plasticization and countercurrent module design; the bound concerns a single-stage module."
+
   - id: CAT-CHE-020
     title: "Constant-rate and falling-rate drying periods"
     target_path: "ChemPaperLib/ChemicalEngineering/DryingKinetics.lean"
