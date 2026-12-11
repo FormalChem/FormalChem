@@ -8,15 +8,16 @@ work.
 
 \subsection{Tier A: kernel-checked proofs in Lean~4}
 
-The formalisation uses \texttt{leanprover/lean4:v4.36.0} with the repository's compilation
+The formalisation uses \texttt{leanprover/lean4:v4.34.1} with the repository's compilation
 flags (\texttt{-DautoImplicit=false -DrelaxedAutoImplicit=false}) and consists of four
 modules.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Tier A: the Lean~4.36.0 formalisation. ``Thms'' counts the declarations
-checked by the \texttt{standard\_only} axiom audit.}
+\caption{Tier A: the Lean~4.34.1 formalisation. ``Thms'' counts the declarations
+exposed to the axiom audit; the audit covers every row and reports \texttt{PASS} for all
+of them.}
 \label{tab:lean}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}rr>{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
 \toprule
@@ -46,7 +47,8 @@ Module & Lines & Thms & Content \\
 \texttt{\#eval}, or \texttt{set\_option}. There is no proof-by-reflection escape hatch and
 no evaluation of compiled code inside a proof.
 
-\paragraph{Axiom audit.} The audit covers $43+43+28+35=149$ public theorems. Every entry reports
+\paragraph{Axiom audit.} The audit script prints the axiom set of every public theorem and
+ends with \texttt{PASS: 149 declaration(s)} split as $43+43+28+35$. Every entry reports
 \texttt{[propext, Classical.choice, Quot.sound]}, with two exceptions that are \emph{weaker}
 rather than stronger: the purely algebraic identities \texttt{virtual\_projection\_identity}
 and \texttt{singles\_projection\_identity} use only \texttt{[propext]}. No theorem depends
@@ -69,13 +71,15 @@ section exist as separate evidence.
 \subsection{\texorpdfstring{Tier B: $105$-digit directed interval arithmetic}{Tier B:
 105-digit directed interval arithmetic}}
 
-The interval certificate of Section~\ref{sec:sturmian} uses $105$ decimal digits and contains, for every claimed quantity,
+The object \texttt{sturmian\_o1\_certified.json} ($2{,}585{,}832$ bytes) is the interval
+certificate of Section~\ref{sec:sturmian}. Its status is \texttt{certified}, its
+\texttt{interval\_decimal\_precision} is $105$, and it contains, for every claimed quantity,
 a rational lower and upper endpoint computed with directed rounding. All Sturmian matrix
 elements are rational, so no quadrature error is present; the only rounding is in square
 roots, which are bracketed from integer square roots, and in the single 250-digit
 multiplication that merges the $86$ rational channel bounds.
 
-Three independent regenerations produced
+Three independent regenerations (initial, Round~1 and Round~2 review) produced
 byte-identical files. The He control value \eqref{eq:he-check} is part of the same object
 and is the sharpest single test of the pipeline: a claim of $+0.01297$ Ha for Ne is credible
 only if the same computation returns $0\pm10^{-55}$ Ha for He.
@@ -84,7 +88,7 @@ only if the same computation returns $0\pm10^{-55}$ Ha for He.
 
 The analytic content is Section~\ref{sec:chain}. To make each of its inequalities
 executable rather than merely asserted, we replay every inequality numerically on actual
-density matrices: the numerical replay evaluates $79$ distinct operator or
+density matrices: \texttt{verify\_finite\_z\_chain.py} evaluates $79$ distinct operator or
 form inequalities on $277$ positive-semidefinite density matrices and reports zero
 violations.
 
@@ -139,18 +143,18 @@ Tier & Carries & Mechanism & Independent check \\
 \midrule
 A & 149 theorems: mechanism $K(2K-1)$; all 18 chain implications; $c_{\mathrm M}$, $c_{\mathrm{exact}}$,
 $Z_{0}$ arithmetic; CHF/IMS/neutral-H/$\mathrm{H}_2$ assembly; power thresholds;
-non-vacuity & Lean~4.36.0 kernel; standard axioms only &
+non-vacuity & Lean~4.34.1 kernel; standard axioms only &
 Recompile with \texttt{lean}; rerun the axiom audit; read each statement \\
 B & All interval endpoints: $l\le14$ Galerkin with non-Galerkin residual, $l=15\dots100$
 exact rational Hardy sums, $l>100$ tail $10201/224450000$; $d=112/6561$,
 $g=1568/129140163$, $392/43046721$, $784/129140163$; all $\mathrm{H}_2$/H$_2^+$ rationals &
 105-digit directed interval arithmetic, zero quadrature &
-Check the rational endpoints by hand \\
+Rerun \texttt{sturmian.py} and compare bytes; check the rational endpoints by hand \\
 C & Continuum PDE/operator inputs: translated Hardy, Ky Fan principle, M\"uller convexity
 \cite{FLSS2007}, natural-orbital pair Coulomb positivity, spherical averaging; plus the
 277-RDM $\times$ 79-check replay (binary64) &
 Standard theorems, cited; replay is numerical &
-Read the hypothesis lists; compare the replay (expected: 277
+Read the hypothesis lists; rerun \texttt{verify\_finite\_z\_chain.py} (expected: 277
 matrices, 79 checks, 0 violations) \\
 D & Phase diagrams: $Z^{0}$-order partial waves, finite-$Z$ diagnostics, molecular scans,
 CHF/power scans & float64 / binary &
@@ -181,10 +185,11 @@ boundary (Section~\ref{sec:discussion}).
 
 \subsection{Review provenance}
 
-Each artefact---the four Lean modules, the interval certificate, the operator
+Every delivered artefact---the four Lean modules, the interval certificate, the operator
 chain and its replay, and the exploratory receipts---was independently reviewed by readers
 who did not write the code and who worked read-only on isolated copies, until no blocking
 item remained. Two review findings are reflected directly in this paper: the $l>100$ tail
 was tightened to $10201/224450000$, and the open-shell $n=2$ receipt is explicitly described
 as neutral with respect to the sign of $\EM-\Eex$ (Section~\ref{sec:exploratory}). The
-machine-checkable artefacts of Tiers~A--B are what carry the result; Section~\ref{sec:ai} describes the review process.
+machine-checkable artefacts of Tiers~A--B are what carry the result; the review history is
+recorded with the project sources for completeness.

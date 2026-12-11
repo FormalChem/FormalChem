@@ -1,32 +1,94 @@
 \section{Data and code availability}
 \label{sec:data}
 
-The four Lean modules and manuscript sources are in
-\path{Conjectures/MullerQ2Atomic/}. The numerical certificates and exploration
-scripts are outside the scope of this source distribution.
+All artefacts are available at \RepositoryURL{} under an open licence. The repository layout
+is summarised in Table~\ref{tab:artefacts}.
 
-\paragraph{Minimal reproduction.} From the FormalChem repository root, run
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Artefact index. Paths are relative to the project root
+(\texttt{Conjectures/MullerQ2Atomic/}).}
+\label{tab:artefacts}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.49\textwidth}@{}}
+\toprule
+Artefact & Content \\
+\midrule
+\texttt{ne\_continuum\_cert/} \newline \texttt{ne\_finite\_z\_continuum\_proof.json}
+  & main theorem receipt: 18-step ledger, $Z_{0}$, certified gap \\
+\texttt{ne\_continuum\_cert/} \newline \texttt{sturmian\_o1\_certified.json}
+  & 105-digit interval certificate ($2{,}585{,}832$ bytes) \\
+\texttt{ne\_continuum\_cert/} \newline \texttt{ne\_finite\_z\_operator\_replay.json}
+  & 277-RDM $\times$ 79-check replay, 0 violations \\
+\texttt{ne\_continuum\_cert/} \newline \texttt{ne\_finite\_z\_diagnostics.json}
+  & finite-$Z$ diagnostics (outside the proven range) \\
+\texttt{ne\_continuum\_cert/sturmian.py}, \newline \texttt{finite\_z.py}
+  & generators of the two certificates \\
+\texttt{ne\_continuum\_cert/} \newline \texttt{verify\_finite\_z\_chain.py}
+  & replay script \\
+\texttt{Lean/*.lean}
+  & four Lean~4.34.1 modules, 3{,}607 lines, 149 theorems \\
+\texttt{Lean/.olean/*.build.log}, \newline \texttt{*.verify-axioms.log}
+  & compilation and axiom-audit logs \\
+\texttt{chf\_power/*.json}
+  & CHF ($\mathrm{H}_2^+$, neutral $\mathrm{H}_2$, 53 cases) and power thresholds \\
+\texttt{large\_z\_shells/*.json}
+  & partial-wave tables, open-shell $n=2$ rational receipts \\
+\texttt{molecular\_scan/*.json}
+  & 1{,}182-geometry negative scan, integral validation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Minimal reproduction.} The following commands reproduce the certified artefacts.
+All steps are single-threaded, CPU-only, and use no GPU or cluster resource.
 
 {\footnotesize
 \begin{verbatim}
-lake build Conjectures.MullerQ2Atomic.Main
+# 1) Lean compilation and axiom audit (4 modules)
+mkdir -p /tmp/muller_lean
+lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false \
+  -o /tmp/muller_lean/MullerQ2NeonContinuum.olean \
+  Conjectures/MullerQ2Atomic/Lean/MullerQ2NeonContinuum.lean
+LEAN_PATH=/tmp/muller_lean:$(lake env printenv LEAN_PATH) \
+  ./scripts/verify_axioms.sh MullerQ2NeonContinuum
+
+# 2) 105-digit Sturmian interval certificate (~20 min, one core)
+cd Conjectures/MullerQ2Atomic/ne_continuum_cert
+python3 -B sturmian.py --cutoff 14 --size 16 --tail-to 100
+cmp sturmian_o1_certified.json <regenerated copy>    # expect byte equality
+
+# 3) finite-Z receipt and 277-RDM replay
+python3 -B finite_z.py
+python3 -B verify_finite_z_chain.py   # expect 277 / 79 checks, 0 violations
 \end{verbatim}
 }
 
-The Lean toolchain is \texttt{leanprover/lean4:v4.36.0} with Mathlib v4.36.0.
-Compile \path{paper/main.tex} from the paper directory with
-\texttt{pdflatex}, \texttt{bibtex}, and two further \texttt{pdflatex} passes.
+The Lean toolchain is \texttt{leanprover/lean4:v4.34.1}; the exploratory Python requires
+PySCF~2.11, NumPy~2.5 and SciPy~1.18 as recorded in the scan receipts. Regeneration of the
+two certificates was performed independently several times with byte-identical results. This
+manuscript uses only \texttt{pdflatex}-compatible packages and compiles cleanly (no errors,
+no undefined references or citations, no overfull boxes) with a standard
+\texttt{pdflatex}+\texttt{bibtex} toolchain or with \texttt{tectonic}.
 
 \section*{Acknowledgements}
 
-% Placeholder: funding, compute allocation, and personal acknowledgements.
-[To be completed by the authors.]
+The author gratefully acknowledges the substantial collaborative contributions of the large
+language models \textbf{Gemini, Claude, and GPT} in symbolic and numerical exploration,
+interval-arithmetic certification, Lean~4 formalisation, independent cross-model auditing,
+and manuscript preparation (detailed in Section~\ref{sec:ai}). All scientific claims,
+proofs, formal artefacts, and conclusions remain the sole academic responsibility of the
+human author.
 
 \section*{Author contributions}
 
-% Placeholder: CRediT taxonomy statement.
-[To be completed by the authors.]
+\AuthorList{} (\AffiliationList) conceived and directed the project, established the
+mathematical objectives and verification standards, oversaw and verified all Lean~4
+formalisation modules, interval-arithmetic certificates, and numerical receipts, and takes
+full academic responsibility for the manuscript. Collaborative AI models (\textbf{Gemini,
+Claude, and GPT}) assisted with code implementation, formalisation, cross-model review, and
+manuscript drafting as disclosed in Section~\ref{sec:ai}.
 
 \section*{Competing interests}
 
-The authors declare no competing financial or non-financial interests.
+The author declares no competing financial or non-financial interests.
