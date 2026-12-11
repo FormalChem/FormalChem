@@ -2,19 +2,6 @@ domain: AnalyticalChemistry
 layer: 3
 layer_name: "Chemical Subdisciplines & Computation"
 entries:
-  - id: CAT-ANA-001
-    title: "Propagation of uncertainty in derived analytical quantities"
-    target_path: "ChemPaperLib/AnalyticalChemistry/UncertaintyPropagation.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "JCGM, Evaluation of Measurement Data - Guide to the Expression of Uncertainty in Measurement (JCGM 100:2008), Sec. 5"
-    key_theorems:
-      - "For y = f(x1, ..., xn) with independent inputs the variance of y is the sum over i of the squared partial derivative times the variance of x_i, to first order in the deviations"
-      - "With correlated inputs the first-order propagation adds the covariance cross terms, so input independence is sufficient but not necessary for the simplified law"
-      - "For products and quotients the relative variances add in quadrature, so (s_y/y)^2 equals the sum of the squared relative input uncertainties"
-    scope_notes: "First-order (delta method) propagation for a smooth function near the operating point; makes no claim when the function is strongly non-linear over the input uncertainty range."
-
   - id: CAT-ANA-002
     title: "Statistical comparison of analytical methods: bias, precision and outliers"
     target_path: "ChemPaperLib/AnalyticalChemistry/MethodValidationStatistics.lean"

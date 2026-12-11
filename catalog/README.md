@@ -15,13 +15,13 @@ mixed:
 | Layer | Location | What it holds |
 |---|---|---|
 | **Foundation Catalog** | `catalog/domains/<Domain>.yaml` | Classic textbook and research-level chemistry theorems that have no Lean 4 formalization yet. Intent, not evidence. |
-| **Verified Registry** | `formalization.yaml` | Authoritative repository registry (all current entries are `proved`). The validator accepts four statuses -- `planned`, `in_progress`, `statement_audited` (existing Lean statement with `semantic_audit_record` and `audited_declarations`; typically `axioms: pending_proof`, with byte-hash locks enforced by path pattern in `scripts/statement_hashes.json`), or `proved` (compiled and kernel-checked with `verified_declarations` and a listed axiom profile) -- and four kinds (`core_library`, `paper`, `conjecture`, `comparator`). |
+| **Verified Registry** | `formalization.yaml` | Authoritative repository registry. The validator accepts four statuses -- `planned`, `in_progress`, `statement_audited` (existing Lean statement with `semantic_audit_record` and `audited_declarations`; typically `axioms: pending_proof`, with byte-hash locks enforced by path pattern in `scripts/statement_hashes.json`), or `proved` (compiled and kernel-checked with `verified_declarations` and a listed axiom profile) -- and four kinds (`core_library`, `paper`, `conjecture`, `comparator`). |
 | **Conjecture Track** | `Conjectures/` | Lean 4 statements on the conjecture track, across the whole lifecycle: `planned`, `in_progress`, `statement_audited`, or `proved` once the open problem has been settled inside the repository. Unformalized open-problem ideas are listed as backlog items labelled `candidate` in `Conjectures/README.md`, a backlog-only label that is not a registry status. Managed independently of this catalog. |
 
 While `scripts/check_repo.py` accepts `planned` and `in_progress` records in
 `formalization.yaml` without requiring existing `.lean` files or declaration
 lists, repository policy keeps `formalization.yaml` small and authoritative for
-active or checked Lean code (currently all entries are `proved`). The catalog is
+active or checked Lean code. The catalog is
 where scale lives, so that the roadmap can grow to thousands of entries without
 inflating the proof registry. Current verified counts, declaration lists and
 axiom status are reported by `formalization.yaml`, `PROOFS.md` and
@@ -37,17 +37,17 @@ module therefore appears in `PROOFS.md` only.
 
 Version 1 of the catalog launched with **458 modules** (**1,374 key theorem
 targets**) across **20 domains** -- the 19 chemistry domains plus the
-`Composition` interface domain. Ten core chemistry modules have since graduated
-into `ChemPaperLib/`, leaving **448 unclaimed modules** and **1,344 key theorem
-targets** below.
+`Composition` interface domain. Thirty core chemistry modules have since
+graduated into `ChemPaperLib/`, leaving **428 unclaimed modules** and **1,284 key
+theorem targets** below.
 
 Domains are presented in four logical layers. The layer split is a
 presentation device: it groups domains for readers and for the community
 portal. It does not merge Lean namespaces, and every domain keeps its own target
-directory under `ChemPaperLib/`. Nineteen of the twenty exist there today;
-`ChemPaperLib/Composition/` is the target path for Layer 1's composition
-interface and is created by the first module that graduates in that domain (see
-"Graduating a `Composition` module" below).
+directory under `ChemPaperLib/`. All twenty exist there today; Layer 1's
+composition interface lives in `ChemPaperLib/Composition/`, created when the
+first module graduated in that domain (see "Graduating a `Composition` module"
+below).
 
 | Layer | Name | Domains |
 |---|---|---|
@@ -67,27 +67,27 @@ is the separate, larger estimate given under "Long-term coverage targets".
 
 | Domain | Layer | Catalog Modules | Starter | Intermediate | Hard | Key Theorem Targets (`key_theorems`) |
 |---|---|---|---|---|---|---|
-| AnalyticalChemistry | 3 | 21 | 6 | 10 | 5 | 63 |
-| Biochemistry | 3 | 22 | 4 | 10 | 8 | 66 |
-| ChemicalEngineering | 4 | 20 | 5 | 10 | 5 | 60 |
-| Composition | 1 | 18 | 4 | 8 | 6 | 54 |
-| ComputationalChemistry | 3 | 25 | 3 | 11 | 11 | 75 |
-| Dynamics | 1 | 21 | 5 | 8 | 8 | 63 |
-| Electrochemistry | 4 | 20 | 3 | 10 | 7 | 60 |
-| EnvironmentalAndGeochemistry | 4 | 21 | 4 | 11 | 6 | 63 |
-| Foundations | 1 | 21 | 7 | 11 | 3 | 63 |
-| Kinetics | 2 | 25 | 5 | 12 | 8 | 75 |
-| MaterialsAndSolidState | 4 | 21 | 3 | 11 | 7 | 63 |
-| NuclearAndRadiochemistry | 3 | 22 | 5 | 11 | 6 | 66 |
-| OrganicAndInorganic | 3 | 24 | 4 | 12 | 8 | 72 |
-| PolymerAndSoftMatter | 4 | 20 | 3 | 9 | 8 | 60 |
-| QuantumChemistry | 2 | 26 | 3 | 13 | 10 | 78 |
-| SpectroscopyAndPhotochemistry | 2 | 24 | 4 | 14 | 6 | 72 |
-| StatisticalMechanics | 2 | 26 | 5 | 13 | 8 | 78 |
-| Structure | 2 | 25 | 7 | 11 | 7 | 75 |
-| SurfaceAndCatalysis | 4 | 20 | 5 | 10 | 5 | 60 |
-| Thermodynamics | 2 | 26 | 7 | 13 | 6 | 78 |
-| **Total** | | **448** | **92** | **218** | **138** | **1,344** |
+| AnalyticalChemistry | 3 | 20 | 5 | 10 | 5 | 60 |
+| Biochemistry | 3 | 21 | 4 | 9 | 8 | 63 |
+| ChemicalEngineering | 4 | 19 | 4 | 10 | 5 | 57 |
+| Composition | 1 | 17 | 3 | 8 | 6 | 51 |
+| ComputationalChemistry | 3 | 24 | 2 | 11 | 11 | 72 |
+| Dynamics | 1 | 20 | 4 | 8 | 8 | 60 |
+| Electrochemistry | 4 | 19 | 3 | 9 | 7 | 57 |
+| EnvironmentalAndGeochemistry | 4 | 20 | 3 | 11 | 6 | 60 |
+| Foundations | 1 | 20 | 6 | 11 | 3 | 60 |
+| Kinetics | 2 | 24 | 5 | 11 | 8 | 72 |
+| MaterialsAndSolidState | 4 | 20 | 2 | 11 | 7 | 60 |
+| NuclearAndRadiochemistry | 3 | 21 | 4 | 11 | 6 | 63 |
+| OrganicAndInorganic | 3 | 23 | 4 | 11 | 8 | 69 |
+| PolymerAndSoftMatter | 4 | 19 | 2 | 9 | 8 | 57 |
+| QuantumChemistry | 2 | 25 | 2 | 13 | 10 | 75 |
+| SpectroscopyAndPhotochemistry | 2 | 23 | 3 | 14 | 6 | 69 |
+| StatisticalMechanics | 2 | 25 | 5 | 12 | 8 | 75 |
+| Structure | 2 | 24 | 6 | 11 | 7 | 72 |
+| SurfaceAndCatalysis | 4 | 19 | 5 | 9 | 5 | 57 |
+| Thermodynamics | 2 | 25 | 6 | 13 | 6 | 75 |
+| **Total** | | **428** | **78** | **212** | **138** | **1,284** |
 
 ### Difficulty grades
 
@@ -169,7 +169,7 @@ Two theorem counts are quoted per tier, and they measure different things:
    sync for `formalization.yaml` against `PROOFS.md` and `STATEMENTS.md`,
    statement-hash verification, public-hygiene scanning, a Lean source scan for
    `sorry`, custom axioms and forbidden imports, and a call to
-   `scripts/verify_axioms.sh` for every registered declaration. It also needs
+   `scripts/verify_axioms.sh` for each declaration group in `proved` and `statement_audited` entries. It also needs
    `pyyaml` installed (`python3 -m pip install pyyaml`, as in CI). Run it as
    `python3 -B scripts/check_repo.py`; the file is not marked executable, so
    `./scripts/check_repo.py` is not the supported invocation. A pull request is
@@ -177,20 +177,19 @@ Two theorem counts are quoted per tier, and they measure different things:
 
 ### Graduating a `Composition` module
 
-`Composition` is the one domain whose library directory does not exist yet.
-`scripts/check_repo.py` does not list `Composition` in its `DOMAINS` set, and
-`formalization.yaml` does not list it under `domains:`; those two lists are
-required to match. The first `Composition` module to graduate therefore also
-prepares the domain:
+`Composition` has already graduated: `ChemPaperLib/Composition/` exists, and
+`Composition` appears in the `DOMAINS` list of `scripts/check_repo.py`, in the
+`domains:` list of `formalization.yaml`, and as a constructor of the `Domain`
+inductive in `ChemPaperLib/Meta/Status.lean`. A later `Composition` module
+therefore follows the ordinary graduation steps, with no domain set-up.
 
-- create `ChemPaperLib/Composition/` and place the graduated module in it, at
-  the entry's `target_path`;
-- add `Composition` to the `DOMAINS` list in `scripts/check_repo.py`;
-- add `Composition` to the `domains:` list in `formalization.yaml`.
-
-All three changes belong in the same pull request, together with the usual
-registration steps, so that the registry validator and the library layout agree
-from the moment the first `Composition` record appears.
+The history is worth keeping in mind for any new domain: when a domain first
+appears here, three files must gain the domain in the same pull request -- the
+`DOMAINS` list in `scripts/check_repo.py`, the `domains:` list in
+`formalization.yaml` (both in matching order), and the `Domain` inductive in
+`ChemPaperLib/Meta/Status.lean` -- together with the library directory and the
+usual registration steps, so that the registry validator and the library layout
+agree from the moment the first record appears.
 
 ## Adding new catalog entries
 

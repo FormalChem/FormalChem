@@ -69,19 +69,6 @@ entries:
       - "A reaction sequence is thermodynamically feasible in the forward direction exactly when the sum of the Gibbs energies of its coupled steps is negative"
     scope_notes: "Ideal-solution thermodynamics with standard transformed Gibbs energies at fixed pH and ionic strength; the pathway-level statement assumes negligible intermediate accumulation."
 
-  - id: CAT-BIO-007
-    title: "Two-state protein folding and the linear free-energy model"
-    target_path: "ChemPaperLib/Biochemistry/TwoStateProteinFolding.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Fersht, Structure and Mechanism in Protein Science (1999), Ch. 21"
-    key_theorems:
-      - "For a two-state equilibrium the folded fraction is the equilibrium constant divided by one plus that constant, so the transition is a sigmoid in the free-energy difference"
-      - "Under the linear extrapolation model the denaturant midpoint equals the extrapolated free energy divided by the slope, and the slope of the folded fraction at the midpoint equals minus the slope parameter divided by four times the thermal energy"
-      - "Agreement between the van't Hoff enthalpy and the calorimetric enthalpy is a necessary condition for two-state behaviour"
-    scope_notes: "Two-state equilibrium with no populated intermediates and a linear dependence of the free-energy difference on denaturant concentration; does not certify two-state behaviour, only tests consistency."
-
   - id: CAT-BIO-008
     title: "Scatchard transformation and its statistical limitations"
     target_path: "ChemPaperLib/Biochemistry/ScatchardAnalysis.lean"
