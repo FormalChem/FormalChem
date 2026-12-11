@@ -153,20 +153,6 @@ entries:
       - "The electric dipole selection rules on magnetic quantum numbers produce the normal Zeeman triplet pattern for singlet transitions and anomalous patterns otherwise."
     scope_notes: "Weak-field limit where the Zeeman splitting is small compared with spin-orbit splitting; the Paschen-Back strong-field regime and molecular rotational Zeeman effects are excluded."
 
-  - id: CAT-SPEC-013
-    title: "Stark effect of rigid rotors and polar molecules"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/StarkEffect.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum"
-    primary_reference: "Townes and Schawlow, Microwave Spectroscopy (1955), Ch. 10"
-    key_theorems:
-      - "A permanent dipole moment produces a first-order Stark shift linear in the applied field and in the magnetic quantum number over the total angular momentum quantum number."
-      - "A molecule without a permanent dipole moment has no first-order Stark shift, and its leading response is quadratic in the field."
-      - "The second-order shift of a rigid rotor level is proportional to the squared dipole moment times the field squared and diverges in magnitude as rotational levels come close."
-    scope_notes: "Isolated molecule in a uniform static electric field with the rigid rotor approximation and no polarizability anisotropy; strong-field orientation and field-induced mixing beyond perturbation theory are excluded."
-
   - id: CAT-SPEC-014
     title: "Hyperfine structure from nuclear spin coupling"
     target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/HyperfineStructure.lean"

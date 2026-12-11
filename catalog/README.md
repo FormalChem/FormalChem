@@ -37,8 +37,8 @@ module therefore appears in `PROOFS.md` only.
 
 Version 1 of the catalog launched with **458 modules** (**1,374 key theorem
 targets**) across **20 domains** -- the 19 chemistry domains plus the
-`Composition` interface domain. Thirty core chemistry modules have since
-graduated into `ChemPaperLib/`, leaving **428 unclaimed modules** and **1,284 key
+`Composition` interface domain. One hundred thirty-two core chemistry modules have since
+graduated into `ChemPaperLib/`, leaving **326 unclaimed modules** and **978 key
 theorem targets** below.
 
 Domains are presented in four logical layers. The layer split is a
@@ -67,27 +67,27 @@ is the separate, larger estimate given under "Long-term coverage targets".
 
 | Domain | Layer | Catalog Modules | Starter | Intermediate | Hard | Key Theorem Targets (`key_theorems`) |
 |---|---|---|---|---|---|---|
-| AnalyticalChemistry | 3 | 20 | 5 | 10 | 5 | 60 |
-| Biochemistry | 3 | 21 | 4 | 9 | 8 | 63 |
-| ChemicalEngineering | 4 | 19 | 4 | 10 | 5 | 57 |
+| AnalyticalChemistry | 3 | 10 | 5 | 4 | 1 | 30 |
+| Biochemistry | 3 | 5 | 4 | 1 | 0 | 15 |
+| ChemicalEngineering | 4 | 14 | 4 | 6 | 4 | 42 |
 | Composition | 1 | 17 | 3 | 8 | 6 | 51 |
-| ComputationalChemistry | 3 | 24 | 2 | 11 | 11 | 72 |
-| Dynamics | 1 | 20 | 4 | 8 | 8 | 60 |
-| Electrochemistry | 4 | 19 | 3 | 9 | 7 | 57 |
+| ComputationalChemistry | 3 | 2 | 2 | 0 | 0 | 6 |
+| Dynamics | 1 | 19 | 4 | 7 | 8 | 57 |
+| Electrochemistry | 4 | 15 | 3 | 6 | 6 | 45 |
 | EnvironmentalAndGeochemistry | 4 | 20 | 3 | 11 | 6 | 60 |
-| Foundations | 1 | 20 | 6 | 11 | 3 | 60 |
-| Kinetics | 2 | 24 | 5 | 11 | 8 | 72 |
-| MaterialsAndSolidState | 4 | 20 | 2 | 11 | 7 | 60 |
-| NuclearAndRadiochemistry | 3 | 21 | 4 | 11 | 6 | 63 |
-| OrganicAndInorganic | 3 | 23 | 4 | 11 | 8 | 69 |
-| PolymerAndSoftMatter | 4 | 19 | 2 | 9 | 8 | 57 |
-| QuantumChemistry | 2 | 25 | 2 | 13 | 10 | 75 |
-| SpectroscopyAndPhotochemistry | 2 | 23 | 3 | 14 | 6 | 69 |
-| StatisticalMechanics | 2 | 25 | 5 | 12 | 8 | 75 |
-| Structure | 2 | 24 | 6 | 11 | 7 | 72 |
-| SurfaceAndCatalysis | 4 | 19 | 5 | 9 | 5 | 57 |
+| Foundations | 1 | 19 | 6 | 11 | 2 | 57 |
+| Kinetics | 2 | 23 | 5 | 11 | 7 | 69 |
+| MaterialsAndSolidState | 4 | 17 | 2 | 11 | 4 | 51 |
+| NuclearAndRadiochemistry | 3 | 12 | 4 | 6 | 2 | 36 |
+| OrganicAndInorganic | 3 | 5 | 4 | 1 | 0 | 15 |
+| PolymerAndSoftMatter | 4 | 18 | 2 | 9 | 7 | 54 |
+| QuantumChemistry | 2 | 24 | 2 | 13 | 9 | 72 |
+| SpectroscopyAndPhotochemistry | 2 | 22 | 3 | 13 | 6 | 66 |
+| StatisticalMechanics | 2 | 24 | 5 | 11 | 8 | 72 |
+| Structure | 2 | 23 | 6 | 11 | 6 | 69 |
+| SurfaceAndCatalysis | 4 | 12 | 5 | 5 | 2 | 36 |
 | Thermodynamics | 2 | 25 | 6 | 13 | 6 | 75 |
-| **Total** | | **428** | **78** | **212** | **138** | **1,284** |
+| **Total** | | **326** | **78** | **158** | **90** | **978** |
 
 ### Difficulty grades
 

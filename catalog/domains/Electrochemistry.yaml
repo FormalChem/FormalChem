@@ -42,19 +42,6 @@ entries:
       - "The dissipated power density equals the current density times the sum of activation, ohmic and concentration overpotentials, all non-negative in the driven direction."
       - "At fixed current density the energy efficiency is strictly decreasing in the total overpotential and strictly increasing in the thermodynamic cell voltage."
     scope_notes: "Steady-state cell with a single overall reaction and defined thermodynamic voltage at the operating temperature and pressure. Excludes heat integration, cell ageing and parasitic crossover; efficiencies are ratios of electrical quantities only."
-  - id: CAT-EC-006
-    title: "Decomposition of cell overpotential"
-    target_path: "ChemPaperLib/Electrochemistry/OverpotentialDecomposition.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.TafelKinetics"
-    primary_reference: "Newman, J. and Thomas-Alyea, K. E., Electrochemical Systems, 3rd ed. (2004), Wiley, Ch. 8."
-    key_theorems:
-      - "The cell voltage decomposes as V = E_eq + eta_act + eta_conc + i R_ohm, with each overpotential non-negative when the cell is driven in its spontaneous direction."
-      - "At fixed current density the minimizer of the total overpotential satisfies d eta_act/di = -d eta_conc/di - R_ohm, so the marginal losses of the three mechanisms balance."
-      - "The ohmic overpotential is linear in current density while the activation overpotential is logarithmic at high current, so activation losses dominate at low current and ohmic losses at high current."
-    scope_notes: "Lumped one-dimensional cell model with separable loss mechanisms and current-independent conductivities. Excludes current distribution in porous electrodes, gas transport in flow fields, and coupled thermal effects."
   - id: CAT-EC-007
     title: "Debye-Huckel activity coefficients and ionic strength"
     target_path: "ChemPaperLib/Electrochemistry/DebyeHuckelActivity.lean"
@@ -109,32 +96,6 @@ entries:
       - "The Levich limiting current density is i_lim = 0.620 n F D^(2/3) nu^(-1/6) omega^(1/2) c, so a Levich plot of current against the square root of rotation rate is linear."
       - "The limiting current is strictly increasing in rotation rate with square-root scaling and independent of the electrode radius."
     scope_notes: "Laminar von Karman flow with uniform accessibility of the disk, dilute solution and a single diffusing species. Excludes edge effects, non-uniform current distribution at high rates, and mixed control; the constant 0.620 follows from the Levich similarity solution."
-  - id: CAT-EC-011
-    title: "Open-circuit voltage and entropy of electrochemical cells"
-    target_path: "ChemPaperLib/Electrochemistry/BatteryThermodynamics.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.NernstEquation"
-    primary_reference: "Bernardi, D., Pawlikowski, E. and Newman, J., A general energy balance for battery systems, J. Electrochem. Soc. 132 (1985) 5-12."
-    key_theorems:
-      - "The temperature coefficient of the open-circuit voltage satisfies dE/dT = Delta S_r/(n F), so the reversible heat generation rate is T Delta S_r per mole of reaction."
-      - "For an intercalation electrode the open-circuit voltage equals the negative derivative of the Gibbs free energy of the host with respect to the intercalated amount."
-      - "The entropy coefficient changes sign exactly at a temperature extremum of the open-circuit voltage, and the reversible heat vanishes there."
-    scope_notes: "Thermodynamic cell model at zero current with uniform temperature and composition. Excludes polarization heat, phase coexistence hysteresis and ageing; the derivative statements presuppose differentiability of the measured open-circuit voltage."
-  - id: CAT-EC-012
-    title: "Mixed-potential theory of corrosion"
-    target_path: "ChemPaperLib/Electrochemistry/CorrosionMixedPotential.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.TafelKinetics"
-    primary_reference: "Wagner, C. and Traud, W., Uber die Deutung von Korrosionsvorgangen durch Uberlagerung elektrochemischer Teilprozesse, Z. Elektrochem. 44 (1938) 391-402."
-    key_theorems:
-      - "At the corrosion potential the anodic and cathodic partial current densities are equal in magnitude, so the net current vanishes and the corrosion current equals that common magnitude."
-      - "If both partial currents obey Tafel kinetics, the corrosion potential lies between the two equilibrium potentials and is a weighted mean with weights given by the inverse Tafel slopes."
-      - "The corrosion current density is strictly increasing in the exchange current density of the cathodic reaction and strictly decreasing in the anodic Tafel slope at fixed potential difference."
-    scope_notes: "Two independent partial reactions on a single equipotential surface with Tafel kinetics and no ohmic drop. Excludes passivation, localized corrosion, and time-dependent film growth; the mixed-potential result is an algebraic consequence of current cancellation."
   - id: CAT-EC-013
     title: "Donnan membrane equilibrium"
     target_path: "ChemPaperLib/Electrochemistry/DonnanEquilibrium.lean"
@@ -187,20 +148,6 @@ entries:
       - "The diffuse-layer charge density satisfies the Grahame equation sigma = sqrt(8 R T epsilon c) sinh(F psi_0/(2 R T))."
       - "The differential capacitance of the diffuse layer has a minimum at the potential of zero charge and is symmetric about it for a symmetric electrolyte."
     scope_notes: "Planar, uniformly charged wall in contact with a symmetric point-charge electrolyte at the mean-field level. Excludes specifically adsorbed ions, finite ion size (Stern layer), and dielectric saturation; the capacitance minimum belongs to the diffuse-layer model alone."
-  - id: CAT-EC-017
-    title: "Randles-Sevcik peak current for reversible voltammetry"
-    target_path: "ChemPaperLib/Electrochemistry/RandlesSevcik.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.NernstEquation"
-      - "ChemPaperLib.ChemicalEngineering.Transport"
-    primary_reference: "Randles, J. E. B., Kinetics of rapid electrode reactions, Discuss. Faraday Soc. 1 (1947) 11-19."
-    key_theorems:
-      - "For a reversible one-electron transfer with semi-infinite linear diffusion and a linear potential ramp, the peak current is i_p = 0.4463 n F A c sqrt(n F v D/(R T)), with v the scan rate."
-      - "The peak current is proportional to the square root of the scan rate, and the peak potential is independent of scan rate for a Nernstian couple."
-      - "The Randles-Sevcik constant equals the maximum of the dimensionless current function divided by the square root of pi, attained at a fixed dimensionless overpotential."
-    scope_notes: "Semi-infinite planar diffusion, reversible Nernstian boundary condition, and a linear potential ramp with no uncompensated resistance. Excludes quasi-reversible kinetics, adsorption, and spherical or microelectrode geometry; the coefficient is that of the standard dimensionless solution."
   - id: CAT-EC-018
     title: "Cottrell current for a potential step"
     target_path: "ChemPaperLib/Electrochemistry/CottrellResponse.lean"

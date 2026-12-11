@@ -147,19 +147,6 @@ entries:
       - "The intrinsic Fermi level is E_i = (E_C + E_V)/2 + (3/4) k_B T ln(m_h/m_e), which reduces to mid-gap for equal effective masses."
       - "The intrinsic carrier density is strictly increasing in temperature and vanishes as the temperature tends to zero, and doping shifts the majority carrier density while preserving n p = n_i^2."
     scope_notes: "Parabolic bands, Boltzmann statistics and negligible compensation. Excludes degeneracy, band-gap narrowing at high doping and temperature-dependent effective masses; the mass-action statement holds only where the Boltzmann approximation is valid."
-  - id: CAT-MAT-013
-    title: "Wulff construction for equilibrium crystal shape"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.GibbsDuhem"
-    primary_reference: "Herring, C., Some theorems on the free energies of crystal surfaces, Phys. Rev. 82 (1951) 87-93."
-    key_theorems:
-      - "The equilibrium shape minimizes total surface free energy at fixed volume, and its facets satisfy the Wulff relation h_i/gamma_i = constant, where h_i is the distance from a common origin to facet i and gamma_i its surface energy."
-      - "The Wulff shape is the intersection of half-spaces defined by the surface-energy polar plot normalized by distance, so it is the lower envelope of the gamma-plot."
-      - "Facets whose surface energy lies above the convex envelope of the polar plot are absent from the equilibrium shape, so only a convex subset of orientations appears."
-    scope_notes: "Anisotropic surface energy with a fixed volume, at zero temperature and without elastic or electrostatic contributions. Excludes surface reconstruction, adsorbate-induced anisotropy and kinetic growth shapes; the theorem concerns the thermodynamic equilibrium shape only."
   - id: CAT-MAT-014
     title: "Debye temperature scaling, monotonicity and sound-velocity bounds in solids"
     target_path: "ChemPaperLib/MaterialsAndSolidState/DebyeHeatCapacity.lean"
@@ -201,32 +188,6 @@ entries:
       - "The critical radius is r* = 2 gamma/Delta G_v and the barrier is Delta G* = 16 pi gamma^3/(3 Delta G_v^2), with r* strictly decreasing and Delta G* strictly decreasing in the driving force."
       - "The steady-state nucleation rate is proportional to exp(-Delta G*/(k_B T)) and increases exponentially with undercooling through the driving force."
     scope_notes: "Spherical nucleus with a sharp interface and bulk free-energy difference, neglecting elastic strain and nucleus shape anisotropy. Excludes heterogeneous nucleation on substrates, transient nucleation and size-dependent surface energy; the exponential rate law is a steady-state approximation."
-  - id: CAT-MAT-017
-    title: "Sommerfeld free electron gas"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/SommerfeldGas.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles"
-    primary_reference: "Ashcroft, N. W. and Mermin, N. D., Solid State Physics (1976), Holt-Saunders, Ch. 2."
-    key_theorems:
-      - "For a three-dimensional free electron gas the Fermi energy is E_F = (hbar^2/2m)(3 pi^2 n)^(2/3) and the density of states is g(E) = V/(2 pi^2)(2m/hbar^2)^(3/2) sqrt(E)."
-      - "The electronic heat capacity at low temperature is C_e = (pi^2/2) n k_B T/T_F, linear in temperature and suppressed relative to the classical value by T/T_F."
-      - "The Sommerfeld expansion expresses all low-temperature thermodynamic quantities as power series in (T/T_F)^2, and the Fermi-Dirac occupation becomes a step function at zero temperature."
-    scope_notes: "Non-interacting electrons in a rigid box with periodic boundary conditions and no lattice potential. Excludes band structure, electron-electron and electron-phonon interactions; the expansion is asymptotic in T/T_F."
-  - id: CAT-MAT-018
-    title: "Bloch theorem for periodic potentials"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/BlochTheorem.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.QuantumChemistry.VariationalPrinciple"
-    primary_reference: "Bloch, F., Uber die Quantenmechanik der Elektronen in Kristallgittern, Z. Phys. 52 (1928) 555-600."
-    key_theorems:
-      - "For a potential periodic with lattice translation a, the translation operators commute with the Hamiltonian, and a simultaneous eigenfunction satisfies psi(x + a) = exp(i k a) psi(x) for some real Bloch wave vector k."
-      - "The Bloch wave vector is defined modulo reciprocal lattice vectors, so the dispersion is periodic with the reciprocal lattice and can be restricted to the first Brillouin zone."
-      - "The spectrum of the periodic Hamiltonian equals the union over k in the Brillouin zone of the eigenvalues of the k-dependent Hamiltonian obtained by substituting the Bloch ansatz."
-    scope_notes: "One-dimensional periodic potential treated as a bounded operator problem with periodic boundary conditions. Excludes many-body effects, disorder and surface states; the k-quantization statement is made for finite crystals with periodic boundary conditions only."
   - id: CAT-MAT-019
     title: "Curie-Weiss law and mean-field ferromagnetism"
     target_path: "ChemPaperLib/MaterialsAndSolidState/CurieWeiss.lean"

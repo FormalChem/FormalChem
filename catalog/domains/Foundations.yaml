@@ -15,20 +15,6 @@ entries:
       - "A rate law is invariant under simultaneous rescaling of all units with rational exponents if and only if its exponent vector lies in the row space of the dimension matrix"
     scope_notes: "Finite lists of quantities with rational exponent dimension vectors over a fixed finite set of base dimensions. Non-claims: no treatment of logarithmic or trigonometric functions of dimensioned arguments, no continuum or relativistic dimensional anomalies."
 
-  - id: CAT-FOUND-002
-    title: "Motzkin transposition theorem and strict polyhedral alternatives"
-    target_path: "ChemPaperLib/Foundations/MotzkinTransposition.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.Farkas"
-    primary_reference: "Schrijver, A., Theory of Linear and Integer Programming (1986), Ch. 7."
-    key_theorems:
-      - "Motzkin transposition: for real matrices A, B and vectors with compatible dimensions, exactly one of the primal system and the strict alternative system is solvable"
-      - "A strict Farkas alternative characterizes the relative interior of a finitely generated cone"
-      - "Strict separation of a point from a closed convex cone is equivalent to solvability of the corresponding strict transposed system"
-    scope_notes: "Finite-dimensional real linear systems. Non-claims: no integer or mixed-integer solvability, no numerical conditioning statements, no claim about infinite-dimensional separation."
-
   - id: CAT-FOUND-003
     title: "Perron-Frobenius theorem for nonnegative matrices"
     target_path: "ChemPaperLib/Foundations/PerronFrobenius.lean"

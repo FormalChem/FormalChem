@@ -214,19 +214,6 @@ entries:
       - "The depletion potential is strictly increasing in depletant concentration and vanishes when the surface separation exceeds twice the depletant radius."
       - "The range of the attraction is independent of depletant concentration, so only its depth is tunable."
     scope_notes: "Hard-sphere colloids and ideal non-adsorbing depletants with size ratio below the sphere radius. Excludes depletant-depletant interactions, polymer adsorption and many-body depletion; the potential is a second-virial result."
-  - id: CAT-POLY-019
-    title: "Maier-Saupe theory of the nematic transition"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.BoltzmannGibbs"
-    primary_reference: "Maier, W. and Saupe, A., Eine einfache molekulare Theorie des nematischen kristallin-flussigen Zustandes, Z. Naturforsch. A 13 (1958) 564-566."
-    key_theorems:
-      - "The Maier-Saupe mean-field free energy F(S) = (1/2) U S^2 - k_B T ln Z(S) has a first-order isotropic-nematic transition at a temperature fixed by the interaction strength U."
-      - "The orientational order parameter satisfies the self-consistency equation S = (3/2) times the mean of cos^2 theta minus one third, with a Maier-Saupe potential of strength proportional to S."
-      - "Below the transition temperature the ordered solution is the global minimum of the free energy and above it the isotropic solution is, with both solutions coexisting exactly at the transition."
-    scope_notes: "Mean-field orientational interaction with a single scalar order parameter and rigid rod-like mesogens. Excludes positional order, biaxiality and density changes; the transition is first order within mean field, unlike simpler two-state models."
   - id: CAT-POLY-020
     title: "Onsager theory of the isotropic-nematic transition"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/OnsagerNematic.lean"

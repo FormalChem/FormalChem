@@ -210,20 +210,6 @@ entries:
       - "Mean-field attractions produce a critical temperature below which the coverage jumps discontinuously with pressure."
     scope_notes: "Grand canonical lattice gas with at most one particle per site and nearest-neighbour interactions; multilayer adsorption is excluded. The mapping to the Ising model preserves the free energy up to a field-dependent constant."
 
-  - id: CAT-STAT-018
-    title: "Statistical mechanics of chemical equilibrium from molecular partition functions"
-    target_path: "ChemPaperLib/StatisticalMechanics/ChemicalEquilibriumStatMech.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.RigidRotor"
-    primary_reference: "Hill, An Introduction to Statistical Thermodynamics (1960), Ch. 9"
-    key_theorems:
-      - "The equilibrium constant of a gas-phase reaction is the stoichiometric product of molecular partition functions per unit volume times the exponential of minus beta times the zero-point energy change."
-      - "The translational factor of the equilibrium constant is the three-halves power of the thermal de Broglie wavelength ratio."
-      - "Isotope exchange equilibrium constants equal ratios of partition functions and reduce to products of symmetry numbers and mass factors."
-    scope_notes: "Ideal gas of independent molecules with separable translational, rotational, vibrational and electronic partition functions; non-ideal and solvation effects are excluded. Electronic degeneracies are treated as given input data."
-
   - id: CAT-STAT-019
     title: "Langevin dynamics, Einstein relation and the Stokes-Einstein diffusivity"
     target_path: "ChemPaperLib/StatisticalMechanics/BrownianLangevin.lean"
