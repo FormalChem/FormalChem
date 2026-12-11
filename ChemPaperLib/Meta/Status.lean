@@ -6,7 +6,7 @@ inductive Domain
   | organicAndInorganic | biochemistry | dynamics
   | analyticalChemistry | polymerAndSoftMatter | chemicalEngineering
   | spectroscopyAndPhotochemistry | nuclearAndRadiochemistry
-  | computationalChemistry | environmentalAndGeochemistry
+  | computationalChemistry | environmentalAndGeochemistry | composition
   | megatheorems | «meta»
   deriving DecidableEq, Repr
 

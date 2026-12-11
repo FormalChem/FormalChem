@@ -28,18 +28,6 @@ entries:
       - "The temperature dependence of the Henry constant follows d ln H_i/dT = Delta H_sol/(R T^2), where Delta H_sol is the enthalpy of dissolution."
       - "The distribution coefficient of a solute between two dilute phases is the ratio of Henry constants and is independent of solute concentration within the validity window."
     scope_notes: "Infinite-dilution limit with a single non-condensable solute and ideal gas phase. Excludes concentrated solutions, chemical reaction in the liquid, and salting-out; the temperature derivative assumes a composition-independent dissolution enthalpy."
-  - id: CAT-CHE-003
-    title: "Hagen-Poiseuille flow in a circular tube"
-    target_path: "ChemPaperLib/ChemicalEngineering/HagenPoiseuille.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Bird, R. B., Stewart, W. E. and Lightfoot, E. N., Transport Phenomena, 2nd ed. (2002), Wiley, Ch. 2."
-    key_theorems:
-      - "Steady laminar Newtonian flow in a tube of radius R under a pressure gradient gives the parabolic profile u(r) = (Delta p/(4 mu L))(R^2 - r^2)."
-      - "The volumetric flow rate is Q = pi R^4 Delta p/(8 mu L), quartic in the radius and linear in the pressure drop."
-      - "The mean velocity is one half of the centreline velocity, and the wall shear stress equals R Delta p/(2 L)."
-    scope_notes: "Fully developed, laminar, isothermal flow of a Newtonian fluid with no slip at the wall and constant viscosity. Excludes entrance effects, turbulence and non-Newtonian rheology; the quartic radius dependence is the source of the strong sensitivity to tube diameter."
   - id: CAT-CHE-004
     title: "Conversion, yield and selectivity relations"
     target_path: "ChemPaperLib/ChemicalEngineering/ConversionSelectivity.lean"

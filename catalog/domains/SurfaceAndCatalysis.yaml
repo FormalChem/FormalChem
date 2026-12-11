@@ -41,19 +41,6 @@ entries:
       - "The dissociative isotherm is strictly increasing with limits 0 and 1, and it lies strictly below the molecular isotherm at equal K p."
       - "The apparent reaction order in p is one half in the low-coverage limit and zero in the saturation limit."
     scope_notes: "Stoichiometric dissociation onto two identical, non-interacting sites with random site pairing and no reconstruction. Excludes adsorbate ordering, paired-site reconstructions and cooperative dissociation; the two-site requirement is modelled as the quadratic site balance only."
-  - id: CAT-SURF-005
-    title: "Competitive Langmuir adsorption and separation selectivity"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm"
-    primary_reference: "Ruthven, D. M., Principles of Adsorption and Adsorption Processes (1984), Wiley, Ch. 3."
-    key_theorems:
-      - "For two species competing for one site type, theta_i = K_i p_i / (1 + K_1 p_1 + K_2 p_2) and theta_1 / theta_2 = K_1 p_1 / (K_2 p_2) is independent of total coverage."
-      - "The adsorption selectivity S_12 = (K_1 p_1)/(K_2 p_2) coincides with the ratio of Henry constants in the limit of vanishing partial pressures."
-      - "When both partial pressures are positive the coverages sum to strictly less than one, and each coverage is strictly increasing in its own partial pressure and strictly decreasing in the competing one."
-    scope_notes: "Two-component competition on a single homogeneous site type with independent Langmuir constants. Excludes multisite adsorption, lateral interactions and mixture non-ideality in the gas phase; the selectivity statement concerns surface concentrations only."
   - id: CAT-SURF-006
     title: "Temkin isotherm for energetically heterogeneous surfaces"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/TemkinIsotherm.lean"

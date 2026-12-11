@@ -30,19 +30,6 @@ entries:
       - "Fermionic Fock space decomposes into symmetric and antisymmetric sectors, and the antisymmetric sector is spanned by Slater determinants"
     scope_notes: "Finite electron numbers with orthonormal spin orbital sets in a finite-dimensional one-particle space. Non-claims: no second-quantized field theory and no infinite-volume limit."
 
-  - id: CAT-QC-004
-    title: "Laplace expansion and cofactor identities for determinants"
-    target_path: "ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 2."
-    key_theorems:
-      - "The determinant equals the alternating sum over permutations of products of entries with the sign of the permutation"
-      - "Laplace expansion along any row or column reproduces the determinant as a sum of entries times cofactors"
-      - "The determinant of a block triangular matrix is the product of the determinants of its diagonal blocks"
-    scope_notes: "Finite square matrices over a commutative ring. Non-claims: no numerical evaluation algorithms and no Pfaffian identities."
-
   - id: CAT-QC-005
     title: "Lowdin symmetric orthogonalization of nonorthogonal orbitals"
     target_path: "ChemPaperLib/QuantumChemistry/LowdinOrthogonalization.lean"

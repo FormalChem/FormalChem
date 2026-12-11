@@ -44,20 +44,6 @@ entries:
       - "A network is conservative if and only if its incidence matrix admits a strictly positive left kernel vector"
     scope_notes: "Finite reaction networks over rationals with integer stoichiometry. Non-claims: no nonlinear conservation laws and no statements about approximate conservation."
 
-  - id: CAT-COMP-004
-    title: "Stoichiometry as a monoid homomorphism on free commutative monoids"
-    target_path: "ChemPaperLib/Composition/StoichiometricMonoid.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.Stoichiometry"
-    primary_reference: "Baez, J.C. and Pollard, B.S., A compositional framework for reaction networks, Reviews in Mathematical Physics 29 (2017), 1750028."
-    key_theorems:
-      - "The species-set complex vector space is the free commutative monoid algebra on the species set, and reactions act as monoid algebra elements with integer coefficients"
-      - "Reaction composition is associative and the empty reaction is a two-sided identity in the monoid algebra"
-      - "The stoichiometric map sending species to element counts is a monoid homomorphism whose kernel consists of balanced reaction vectors"
-    scope_notes: "Finite species and reaction sets over the field of rationals. Non-claims: no topological or measure-theoretic structure on the monoid algebra and no uniqueness of element decompositions."
-
   - id: CAT-COMP-005
     title: "Open reaction networks as cospans of finite sets"
     target_path: "ChemPaperLib/Composition/OpenNetworks.lean"
