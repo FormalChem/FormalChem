@@ -1,0 +1,2599 @@
+% ---------------------------------------------------------------------------
+%  ChemRxiv preprint source.
+%  Build:  tectonic -X compile main.tex     (pdflatex + bibtex compatible)
+% ---------------------------------------------------------------------------
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\setlength{\emergencystretch}{3em}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,
+            pdftitle={An Improved Rigorous Ionization Bound for Beryllium},
+            pdfkeywords={ionization problem, Beryllium, Coulomb systems,
+                         computer-assisted proof, Lean 4, Riccati certificate}]{hyperref}
+
+% --- Author metadata placeholders (drop in at proof stage) ------------------
+\newcommand{\ManuscriptAuthor}{[Author Name(s)]}
+\newcommand{\ManuscriptAffiliation}{[Affiliation(s)]}
+\newcommand{\ManuscriptEmail}{[email@domain]}
+
+% --- Theorem environments ---------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+% --- Notation ---------------------------------------------------------------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\NegIndex}{\operatorname{NegIndex}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[1]{\langle #1\rangle}
+\newcommand{\Hcal}{\mathcal{H}}
+\newcommand{\Ncal}{\mathbb{N}_\infty}
+\newcommand{\Lean}{\textsf{Lean}~4}
+% \code renders monospace and lets long Lean identifiers wrap: each escaped
+% underscore becomes a breakpoint inside narrow table columns.
+\newcommand{\codeus}{\textunderscore\allowbreak}
+\newcommand{\code}[1]{\texttt{\let\_\codeus #1}}
+
+\begin{document}
+
+\title{\bfseries An Improved Rigorous Ionization Bound for Beryllium
+($N_c(4)\le 6$) via a Zero-Box Constant-Screen Proof and
+Machine-Checked Certificates in Lean~4}
+
+\author{\ManuscriptAuthor\\[2pt]
+\small \ManuscriptAffiliation\\[2pt]
+\small \ManuscriptEmail}
+
+\date{\today}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+For the nonrelativistic, spin-$\tfrac12$, infinitely heavy nucleus Coulomb
+Hamiltonian of a nucleus of charge $Z$ interacting with $N$ electrons, let
+$E(N,Z)=\inf\sigma(H_{N,Z})$ and let
+$N_c(Z)=\sup\{N\ge1 : E(N,Z)<E(N-1,Z)\}$ be the maximal number of electrons
+that strictly lowers the energy.  Lieb proved in 1984 that $N_c(Z)<2Z+1$,
+which gives $N_c(4)\le 8$ for beryllium; this remained the best bound for
+$Z=4$ despite subsequent work, which improved the $Z$-asymptotics but gave
+nothing new at $Z=4$.  We prove $N_c(4)\le 6$: for every $N\ge 7$ one has
+$E(N,4)=E(N-1,4)$, and $H_{N,4}$ has no nonzero $L^2$ eigenfunction at any
+energy at or below $E(N-1,4)$.  Equivalently, $\mathrm{Be}^{3-}$,
+$\mathrm{Be}^{4-},\dots$ carry no bound state and no threshold state at all.
+The proof is a single, $N$-uniform implementation of Lieb's removal strategy
+with the quadratic weight $r^2+\tfrac12$ and a \emph{constant} screen
+$g\equiv\frac47$.  It uses no phase-space box tree and no ordered-radius
+moments; the four ingredients are (i) an explicit single-determinant
+$1s^22s^2$ trial function with exact rational energy
+$-5340487529285657357740361/369386059221814\allowbreak 466028288
+\approx -14.45774$~Ha $< -289/20$~Ha for neutral beryllium, (ii) an
+$11$-leaf bivariate Bernstein certificate for a two-body coercivity
+polynomial combined with Legendre--Laplace positive-semidefinite kernels and
+a Cauchy--Schwarz/AM--GM estimate, which yields the screen for all $N\ge7$
+simultaneously, (iii) four explicit one-dimensional Riccati supersolution
+certificates, comprising $160$ depth-zero rational Bernstein intervals,
+which pin the spin-excluded negative radial indices at three thresholds, and
+(iv) a fermionic Pauli/Ky~Fan occupation count.  The resulting occupation
+margin is at least $+49/200$~Ha $=+0.245$~Ha for all $N\ge7$, with equality
+at $N=7$, and increases linearly with $N$ through the positive slope
+$\tau_2+g=6/35$.  All
+finite-dimensional components --- the $1$D and $2$D Bernstein positivity
+criteria, the trial-energy bound, the screen inequality, the four Riccati
+certificates and the occupation arithmetic --- are verified by the
+\textsf{Lean}~4.36.0 kernel with \code{propext}, \code{Classical.choice} and
+\code{Quot.sound} as the only axioms, with no \code{sorry}, \code{admit},
+\code{axiom}, \code{native\_decide} or \code{ofReduceBool}; the four
+headline theorems are kernel-verified relative to an explicit five-field
+spectral interface whose analytic content, including the composite removal
+and occupation criterion, is proved in the text.  We also report a
+quantitative diagnosis of the obstruction at $N=6$ ($\mathrm{Be}^{2-}$):
+$2$-moment quadratic weights diverge along the four-electron tetrahedral
+escape channel with coefficient $3\sqrt6-8\approx-0.6515$, a sixth-order
+Hylleraas--Temple lower bound $E(2,4)>-13.655794$~Ha together with a
+branchwise IMS exterior gap restores positivity $(2\sqrt3-3)\approx+0.4641$
+on the three-electron channel, yet the exact rational upper bounds that we
+compute remain strictly negative for every one-body screen in the tested
+families, including core-vanishing $C^{1,1}$ weights.  The cases $N=6$ and $N=5$ are therefore
+left open and are not claimed.
+\end{abstract}
+
+\tableofcontents
+
+% ===========================================================================
+\section{Introduction}
+% ===========================================================================
+
+\subsection{The ionization problem}
+
+Let $Z>0$ and $N\ge0$.  In Hartree atomic units the nonrelativistic
+Hamiltonian of $N$ electrons of spin $\tfrac12$ in the field of a fixed
+nucleus of charge $Z$ acts on the antisymmetric space
+\begin{equation}\label{eq:Hilbert}
+\Hcal_N \;=\; \bigwedge^{N} L^2(\R^3;\C^2),
+\qquad
+H_{N,Z} \;=\; -\frac12\sum_{i=1}^{N}\Delta_{x_i}
+- Z\sum_{i=1}^{N}\frac{1}{\abs{x_i}}
++ \sum_{1\le i<j\le N}\frac{1}{\abs{x_i-x_j}} ,
+\end{equation}
+with form domain $\bigwedge^N H^1(\R^3;\C^2)$.  The operator is bounded
+below \cite{lieb1984,simon2000} and we write
+\begin{equation}\label{eq:ENZ}
+E(N,Z) \;=\; \inf\sigma(H_{N,Z}), \qquad E(0,Z)=0 ,
+\qquad
+N_c(Z) \;=\; \sup\{\,N\ge 1 : E(N,Z)<E(N-1,Z)\,\}.
+\end{equation}
+Because the essential spectrum is computed by the Hunziker--van Winter--
+Zhislin (HVZ) theorem,
+\begin{equation}\label{eq:hvz}
+\sigma_{\mathrm{ess}}(H_{N,Z}) \;=\; [\,E(N-1,Z),\infty\,),
+\end{equation}
+the inequality $E(N,Z)<E(N-1,Z)$ means exactly that the $N$-electron system
+is bound, i.e.\ that $H_{N,Z}$ has a discrete eigenvalue strictly below
+the threshold.  The quantity $N_c(Z)$ is the largest number of electrons a
+nucleus of charge $Z$ can bind; the question of its exact value is the
+\emph{ionization problem} \cite{nam2020,simon2000}.  Its history is long:
+under the definition \eqref{eq:ENZ} the answer at $Z=1$ is $N_c(1)=2$, because
+$\mathrm{H}^{-}$ is bound (with two electrons) while $\mathrm{H}^{2-}$ is not,
+and Lieb's inequality $N_c(1)<2\cdot1+1$ already caps $N_c(1)$ at $2$
+\cite{lieb1984}; the underlying spectral facts are that $\mathrm{H}^{-}$ has a
+ground state and, as Hill proved, exactly one bound state
+\cite{bethe1929,hylleraas1930,hill1977}, while the
+higher negative ions are studied to high precision by configuration-interaction
+methods \cite{sims2017}; for general
+$Z$ the best general bounds are Lieb's $N_c(Z)<2Z+1$ \cite{lieb1984},
+Nam's $N_c(Z)<1.22\,Z+3Z^{1/3}$ \cite{nam2012}, the bosonic bound
+$N<1.4811Z+3.1516Z^{1/3}$ valid for $Z\ge12$
+\cite{benguria2025}, and very recent refinements
+\cite{hundertmark2025}.  Threshold binding is delicate and is discussed in
+\cite{hoffmann1983,gridnev2012,bellazzini2014,simon2000}; the early
+geometric methods are those of \cite{sigal1982,sigal1984,ruskai1982} and
+the asymptotic neutrality theory of
+\cite{lieb1988,fefferman1990,seco1990} explains why $N_c(Z)\sim Z$ up to a
+constant.
+
+At $Z=4$ the situation was, until now, exactly as in 1984.  Table~\ref{tab:prior}
+collects the bounds available at $Z=4$.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}p{0.30\textwidth}p{0.30\textwidth}p{0.30\textwidth}@{}}
+\toprule
+Reference & Bound for $Z=4$ & Method \\
+\midrule
+Lieb \cite{lieb1984} & $N_c(4)\le 8$ \;($N<2Z+1$) &
+linear weight $\abs{x_i}$, triangle inequality \\
+Nam \cite{nam2012} & $N_c(4)\le 9$ \;($1.22Z+3Z^{1/3}\approx9.64$;
+weaker than Lieb) & quadratic weight $\abs{x_i}^2$, Lieb--Thirring \\
+Benguria--Gonz\'alez-Brantes \cite{benguria2025} &
+not applicable at $Z=4$ (stated for $Z\ge12$, bosonic) &
+Coulomb uncertainty, Nam's scheme \\
+Shelley--Yang--Tartakovsky \cite{shelley2026} &
+$N_c(2)=2$, $N_c(3)=4$;  $Z=4$ untouched &
+quadratic weight $r^2+2$, ordered-radius moments, box trees \\
+\midrule
+\textbf{this work} & $\mathbf{N_c(4)\le 6}$ &
+constant screen $g=\tfrac47$ with $\beta=\tfrac12$, zero boxes,
+zero moments, four Riccati certificates \\
+\bottomrule
+\end{tabular}
+\caption{Bounds on the number of electrons bound by a nucleus of charge $Z=4$
+(beryllium) prior to this work.  The numbers refer to the fermionic
+($\text{spin-}\tfrac12$) problem in the normalization \eqref{eq:Hilbert}.}
+\label{tab:prior}
+\end{table}
+
+We stress two points of intellectual priority.  First, the two-electron and
+three-electron sharp answers $N_c(2)=2$ and $N_c(3)=4$ were settled only very
+recently \cite{shelley2026,shelley2026dianion}; an earlier announcement for
+$Z=4$ (the preprint \href{https://arxiv.org/abs/2207.08328}{arXiv:2207.08328})
+was withdrawn and produced no result.  Second, the methods behind
+\cite{nam2012,benguria2025,shelley2026} improve as $Z\to\infty$: at $Z=4$
+they are weaker than Lieb's $2Z+1$, or silent.  Consequently
+$N_c(4)\le6$ is the first rigorous improvement for beryllium since 1984, and
+it cuts two electrons from Lieb's bound.
+
+Our proof belongs to the tradition of computer-assisted mathematics in which
+a theorem is reduced to a finite set of inequalities checked in exact or
+interval arithmetic, as in the formal proof of the Kepler conjecture
+\cite{hales2017}, the methodology of validated numerics \cite{tucker2011},
+and the recent program of machine-verified conjecture resolution
+\cite{ju2026,shelley2026}.
+
+\subsection{What is proved here}
+
+Our main analytic result is the following.
+
+\begin{theorem}[Ionization bound for beryllium]\label{thm:main}
+For every integer $N\ge 7$,
+\begin{equation}\label{eq:main-conclusion}
+E(N,4) \;=\; E(N-1,4),
+\end{equation}
+and $H_{N,4}$ has no nonzero $L^2$ eigenfunction with energy
+$\lambda\le E(N-1,4)$.  Consequently $N_c(4)\le 6$, and in fact
+\begin{equation}\label{eq:plateau}
+E(N,4) \;=\; E(6,4) \qquad\text{for all } N\ge 6 .
+\end{equation}
+\end{theorem}
+
+The equality \eqref{eq:plateau} is an immediate corollary of
+\eqref{eq:main-conclusion} and the monotonicity $E(N,4)\le E(N-1,4)$ of
+\eqref{eq:hvz}.  The statement excludes $\mathrm{Be}^{3-}$,
+$\mathrm{Be}^{4-}$ and all higher anions in the strongest possible sense:
+not only is the energy not lowered, but no $L^2$ eigenfunction exists at or
+below the threshold, so there is not even a bound state \emph{at} threshold
+in the sense of \cite{hoffmann1983,gridnev2012}.
+
+Theorem~\ref{thm:main} is the visible top of a layered argument.  The
+engine, stated for arbitrary $N\ge4$ and proved in full in
+Section~\ref{sec:criterion}, is the following composite criterion.
+
+\begin{theorem}[Removal with constant screen and Pauli occupation,
+Theorem~\ref{thm:criterion} below]\label{thm:criterion-intro}
+Let $N\ge4$ and let $U_0,g,\tau_0,\tau_1,\tau_2,\eps$ be real with
+$\tau_0<\tau_1<\tau_2$ and $\eps>0$.  Assume:
+\begin{enumerate}
+\item[\textup{(a)}] $E(N-1,4)\le U_0$;
+\item[\textup{(b)}] $\displaystyle
+ \sum_{i<j}\frac{r_i^2+r_j^2+\tfrac12}{\abs{x_i-x_j}} - 4\sum_{i}r_i
+ \;\ge\; N g$
+ for all $(x_1,\dots,x_N)\in(\R^3)^N$ with $x_i\ne x_j$ for $i\ne j$,
+ where $r_i=\abs{x_i}$;
+\item[\textup{(c)}] with $q_{\ell,\tau}$ the reduced radial form
+\eqref{eq:radial-form} below,
+ $\NegIndex(q_{0,\tau_0})=0$, $\NegIndex(q_{0,\tau_1})\le1$,
+ $\NegIndex(q_{0,\tau_2})\le2$ and $\NegIndex(q_{\ell,\tau_2})=0$ for all
+ $\ell\ge1$;
+\item[\textup{(d)}] $\displaystyle
+ 2\tau_0+2\tau_1+(N-4)\tau_2+Ng-\tfrac12U_0 \;\ge\; \eps$.
+\end{enumerate}
+Then $E(N,4)=E(N-1,4)$ and $H_{N,4}$ has no nonzero $L^2$ eigenfunction
+with energy at or below $E(N-1,4)$.
+\end{theorem}
+
+All four hypotheses are discharged here at $Z=4$ with the single parameter
+set
+\begin{equation}\label{eq:params}
+\begin{gathered}
+\beta=\frac12,\qquad
+g=\frac47,\qquad
+U_0=-\frac{289}{20}=-14.45,\qquad
+\tau_0=-\frac{102}{25},\\[2pt]
+\tau_1=-\frac{81}{100},\qquad
+\tau_2=-\frac25,\qquad
+\eps=\frac{49}{200},
+\end{gathered}
+\end{equation}
+valid uniformly for all $N\ge7$; the margin in (d) is
+$-\frac{191}{200}+\frac{6}{35}N$, which equals $+49/200$ at $N=7$ and grows.
+
+\subsection{The four finite-dimensional pillars}
+
+Reducing Theorem~\ref{thm:criterion-intro} to finite-dimensional, exactly
+checkable claims is the substance of the work.  The four pillars are:
+
+\begin{enumerate}
+\item[(P1)] \emph{Neutral trial.}  The closed-shell determinant built from
+ $e^{-4r}$ and $r e^{-r}-\frac{1536}{625}e^{-4r}$ has exact rational energy
+ $-\frac{5340487529285657357740361}{369386059221814466028288}$, a quantity
+ smaller than $-\frac{289}{20}$ by about $0.0077$~Ha.  This supplies
+ hypothesis (a) for all $N\ge5$ via HVZ monotonicity
+ (Section~\ref{sec:trial}).
+\item[(P2)] \emph{Screen for all $N\ge7$.}  An $11$-leaf bivariate
+ Bernstein certificate proves
+ $Q(v,w)\ge0$ on $[0,1]^2$, where $Q$ encodes that
+ $\frac{r_i^2+r_j^2}{d_{ij}}\ge(r_i+r_j)m(v_{ij},w_{ij})$ with an explicit
+ trigonometric polynomial $m$.  Four Legendre--Laplace kernels are positive
+ semidefinite with diagonal $2r_i$, giving
+ $\sum_{i<j}\frac{r_i^2+r_j^2}{d_{ij}}\ge\frac{791N-1427}{1000}R$ for every
+ $N\ge2$, and a tangent-line estimate gives
+ $\sum_{i<j}1/d_{ij}\ge N^2(N-1)/(4R)$.  Am--Gm then produces hypothesis
+ (b) with $g=4/7$ whenever $N\ge7$; at $N=6$ the same chain fails with
+ $\delta_6=-\frac{681}{1000}<0$ (Section~\ref{sec:screen}).
+\item[(P3)] \emph{Four Riccati certificates.}  At the three thresholds
+ $\tau_0,\tau_1,\tau_2$ below the critical exponent $-\frac38$, explicit
+ piecewise-affine Riccati supersolutions certify
+ $\NegIndex(q_{0,\tau_0})=0$, $\NegIndex(q_{0,\tau_1})\le1$,
+ $\NegIndex(q_{0,\tau_2})\le2$ and $\NegIndex(q_{1,\tau_2})=0$; centrifugal
+ monotonicity then gives $\NegIndex(q_{\ell,\tau_2})=0$ for all
+ $\ell\ge1$.  The certificates consist of $29+73+55+3=160$ rational
+ intervals, each certified at Bernstein depth $0$
+ (Section~\ref{sec:riccati}).
+\item[(P4)] \emph{Occupation arithmetic.}  Pauli's principle, in the form of
+ a Ky~Fan trace bound for the one-particle density matrix, converts the
+ three index bounds into
+ $\sum_i\langle h_{0,i}\rangle\ge(2\tau_0+2\tau_1+(N-4)\tau_2)\norm{u}^2$
+ for every fermionic $u$ and every $N\ge4$ (Section~\ref{sec:pauli}).
+\end{enumerate}
+
+The one genuinely new analytic ingredient is the combination of (P2)--(P4)
+with the weighted removal identity in the \emph{constant}-screen,
+\emph{zero-moment} regime.  Earlier implementations of Lieb's method
+\cite{nam2012,shelley2026} either tolerate a weaker constant or need a
+phase-space covering of the ordered-radius simplex; the choice
+$\beta=\tfrac12$ with a screen that is a pure constant removes both
+requirements.  The price is that the screen can be delivered only for
+$N\ge7$: the geometric inequality behind (P2) has a positive margin exactly
+when $7\cdot\frac{791}{1000}>5.427$.  That arithmetic fact, and not a gap in
+the argument, is what stops the method at $N=6$; Section~\ref{sec:n6}
+analyses the resulting obstruction quantitatively.
+
+\subsection{Machine verification and its scope}
+
+Every finite-dimensional claim is checked twice: once by exact rational
+arithmetic in Python and once by the \Lean{} kernel.  The seven Lean modules
+comprise $1{,}328$ lines and compile in $251$~s of wall time in the original
+Lean 4.34.1 audit; $23$ declarations pass an axiom audit whose result is exactly
+$[\code{propext},\code{Classical.choice},\code{Quot.sound}]$, and the source
+contains no \code{sorry}, \code{admit}, \code{axiom}, \code{native\_decide}
+or \code{ofReduceBool}.  Nineteen of the $23$ are unconditional theorems of
+\Lean{}; the four headline statements of \code{Conjectures.BeIonization.Main} are proved
+under an explicit hypothesis
+$M:\code{AtomicSpectralModel}$, a five-field record that isolates the
+infinite-dimensional functional analysis that Mathlib does not yet provide.
+Field~3 of that record, the composite removal and occupation criterion, is
+the content of Theorem~\ref{thm:criterion-intro}, and its complete proof is
+given here rather than delegated to a citation; the other four fields are
+standard results with named sources.
+
+Section~\ref{sec:lean} states this provenance grading precisely.  The
+intention is that a referee can see, without reading Lean, exactly which
+statements are kernel-verified unconditionally, which are kernel-verified
+relative to an explicitly stated interface, and where each interface field
+comes from.
+
+\subsection{Organisation}
+
+Section~\ref{sec:setting} fixes conventions, including the three atomic-unit
+normalizations.  Section~\ref{sec:criterion} proves the composite criterion:
+Part~A (cutoff quadratic-weight removal), Part~B (Liouville substitution and
+the ${\mathbb N}_\infty$-valued radial index), Part~C (Pauli/Ky~Fan
+occupation) and their assembly.  Sections~\ref{sec:trial}--\ref{sec:riccati}
+present the four pillars, and Section~\ref{sec:assembly} assembles the
+theorem and records the exact arithmetic.  Section~\ref{sec:lean} describes
+the formalization and its provenance grading.
+Section~\ref{sec:n6} reports the $N=6$ obstruction analysis and the outlook
+for $N_c(4)\le5$ and $N_c(4)=4$.  Section~\ref{sec:ai} is the AI-assisted
+research and verification disclosure; Section~\ref{sec:repro} lists exact
+reproduction commands.  Appendices~\ref{app:bernstein}--\ref{app:arith}
+contain the Bernstein criterion, the certificate data and the rational
+arithmetic tables.
+
+% ===========================================================================
+\section{Setting, units and the negative spectral index}\label{sec:setting}
+% ===========================================================================
+
+\subsection{Hamiltonians and energies}
+
+Throughout, $Z=4$ unless stated otherwise, and we abbreviate
+\begin{equation}\label{eq:E4N}
+E(N) \;:=\; E(N,4)\qquad (N\ge0),\qquad E(0)=0 .
+\end{equation}
+The operator \eqref{eq:Hilbert} is the Friedrichs extension of the
+associated quadratic form
+\begin{equation}\label{eq:qN}
+\mathfrak q_{N}[u]=\frac12\sum_{i=1}^N\int_{\R^{3N}}\abs{\nabla_i u}^2
+-4\sum_{i=1}^N\int_{\R^{3N}}\frac{\abs{u}^2}{\abs{x_i}}
++\sum_{i<j}\int_{\R^{3N}}\frac{\abs{u}^2}{\abs{x_i-x_j}},
+\end{equation}
+which is bounded below on $\bigwedge^NH^1(\R^3;\C^2)$ and closed there; the
+operator domain contains all compactly supported antisymmetric smooth
+spinors.  The HVZ theorem \eqref{eq:hvz} applies in this normalization with
+the fermionic threshold $E(N-1,4)$, see \cite[Thm.~11.2]{teschl2009} and
+\cite{nam2012}.  We write $r_i=\abs{x_i}$, $d_{ij}=\abs{x_i-x_j}$ and
+$R=\sum_ir_i$ throughout.
+
+\subsection{Unit conventions}
+
+Three normalizations circulate in the literature and it is worth fixing
+them once.  In \emph{Hartree atomic units}, used throughout this paper,
+\begin{equation}\label{eq:hartree}
+H_{N,Z}=-\frac12\sum_i\Delta_{x_i}-Z\sum_i\abs{x_i}^{-1}
++\sum_{i<j}\abs{x_i-x_j}^{-1},
+\end{equation}
+so the ground state of hydrogen is $-Z^2/2$ and the kinetic coefficient is
+$\tfrac12$.  In the \emph{unit-Laplacian normalization} used, for instance,
+by Lieb \cite{lieb1984} and by Benguria--Gonz\'alez-Brantes
+\cite{benguria2025},
+\begin{equation}\label{eq:unitlap}
+\widetilde H_{N,Z}=-\sum_i\Delta_{y_i}-Z\sum_i\abs{y_i}^{-1}
++\sum_{i<j}\abs{y_i-y_j}^{-1},
+\end{equation}
+and the unitary dilation $x_i=y_i/2$ (equivalently $y_i=2x_i$) gives, exactly,
+\begin{equation}\label{eq:dilation}
+\widetilde H_{N,Z} \;=\; \tfrac12\,H_{N,Z},
+\qquad\text{i.e.}\qquad
+\widetilde E(N,Z) \;=\; \tfrac12 E(N,Z).
+\end{equation}
+Indeed $\Delta_{y_i}=\tfrac14\Delta_{x_i}$ and
+$\abs{y_i}^{-1}=\tfrac12\abs{x_i}^{-1}$, so each term of \eqref{eq:unitlap}
+is \emph{half} the corresponding term of \eqref{eq:hartree} (hence
+$H_{N,Z}=2\widetilde H_{N,Z}$, consistent with the ground energies $-8$~Ha
+versus $-4$ for $N=1$, $Z=4$).  Finally, in \emph{Rydberg atomic units}
+\begin{equation}\label{eq:rydberg}
+H^{\mathrm{Ryd}}_{N,Z}=-\sum_i\Delta_{x_i}-2Z\sum_i\abs{x_i}^{-1}
++2\sum_{i<j}\abs{x_i-x_j}^{-1} \;=\; 2H_{N,Z}.
+\end{equation}
+Since $N_c$ and the presence or absence of $L^2$ eigenfunctions at or below
+the threshold involve only \emph{comparisons} of energies and the sign of
+spectral gaps, all three normalizations give the same $N_c(Z)$ and the same
+eigenfunction statements; only the numerical value of $E(N,Z)$ changes, by
+the factors $1$, $1/2$ and $2$.  All energies quoted below are Hartree.
+
+\subsection{The negative spectral index, valued in $\Ncal$}
+
+\begin{definition}[Negative index]\label{def:negindex}
+Let $q$ be a closed, densely defined, bounded-below quadratic form on a
+Hilbert space $\Hcal$ with associated self-adjoint operator $A$, and let
+$\mathbf 1_{(-\infty,0)}(A)$ be the spectral projection of $A$ on
+$(-\infty,0)$, defined by the spectral theorem.  We define
+\begin{equation}\label{eq:negindex}
+\NegIndex(q)\;=\;\NegIndex(A)\;:=\;\dim\operatorname{Ran}\mathbf 1_{(-\infty,0)}(A)
+\;\in\;\N\cup\{\infty\}=\Ncal .
+\end{equation}
+This definition is valid for \emph{every} semibounded self-adjoint $A$ and
+requires no hypothesis on the structure of the negative spectrum: being a
+closed subspace of $\Hcal$, $\operatorname{Ran}\mathbf 1_{(-\infty,0)}(A)$ has
+a dimension in $\Ncal$, and the negative spectrum contributes $\infty$ exactly
+when that dimension is infinite.  By the min--max principle the value agrees
+with the supremum of the dimensions of those subspaces on which $q$ is
+negative definite, and we shall use both descriptions interchangeably.
+For $\tau\in\R$ we abbreviate $\NegIndex(A-\tau)=\NegIndex(q-\tau\norm{\cdot}^2)$.
+\end{definition}
+
+The value $\infty$ is not an artifact: it occurs for the operators below and
+must be representable.  In \Lean{} this is the reason $\code{radialNegIndex}$
+is typed in \code{ENat} $=\Ncal$ rather than $\N$; see
+Remark~\ref{rem:enat}.
+
+% ===========================================================================
+\section{The composite removal and occupation criterion}\label{sec:criterion}
+% ===========================================================================
+
+This section proves Theorem~\ref{thm:criterion-intro} in full.  The result
+is Field~3 of the spectral interface in Section~\ref{sec:lean}; its proof is
+carried here rather than attributed to a source, because it is a
+combination of the weighted removal identity of \cite{shelley2026} ---
+their Proposition~3.4, stated for general $N$, in the specialization
+$\beta=\tfrac12$ with no moments and a constant screen --- with an
+$N$-uniform version of the Pauli occupation lemma of
+\cite[Section~4, occupation lemma]{shelley2026}, and the two
+pieces must be matched with care.  Shelley--Yang--Tartakovsky's own helium
+instance, $N=4$, uses $\beta=2$ and two ordered-radius moments, so neither
+their weight nor their moment structure is the one used here.
+
+\subsection{The weighted form and its one-body decomposition}
+
+Put
+\begin{equation}\label{eq:a-weight}
+a(r)\;=\;r^2+\beta,\qquad \beta>0,
+\end{equation}
+and for $U\in\R$ define, for compactly supported fermionic
+$u\in H^1((\R^3)^N;(\C^2)^{\otimes N})$,
+\begin{equation}\label{eq:MbetaU}
+\begin{aligned}
+M_{\beta,U}[u]\;:=\;&\frac12\sum_{i=1}^N\int a(r_i)\abs{\nabla_i u}^2
++\int\Bigl[\sum_{i<j}\frac{r_i^2+r_j^2+\beta}{d_{ij}}
+-4\sum_i\Bigl(r_i+\frac{\beta}{r_i}\Bigr)\\
+&\qquad\qquad -\frac{3N}{2}-\beta U\Bigr]\abs{u}^2 .
+\end{aligned}
+\end{equation}
+This is the object of \cite[Section~3, weighted removal proposition]{shelley2026}
+specialized to $Z=4$; the terms $-4r_i$ and $-3N/2$ are the traces of the
+weighted identity and of $\Delta_i r_i^2=6$, and $-4\beta/r_i$ comes from
+inserting $\beta$ times the unweighted eigenvalue identity.
+
+The one-body operator $h_0$ that will carry the spectral index is defined
+through its \emph{weighted} quadratic form
+\begin{equation}\label{eq:h0-form}
+\ip{v,h_0v}\;=\;\frac12\int_{\R^3}a(\abs{x})\abs{\nabla v(x)}^2\dd x
+-\int_{\R^3}\Bigl(\frac{2}{\abs{x}}+\frac32\Bigr)\abs{v(x)}^2\dd x ,
+\end{equation}
+on the form domain $\{v\in H^1(\R^3;\C):\int r^2\abs{\nabla v}^2<\infty\}$.
+The reason for the specific potential $-(2/r+3/2)$ is that it is exactly
+the potential produced by the weighted identity and it is compatible with
+the screen of hypothesis (b): see Remark~\ref{rem:screen-compat} below.
+
+\begin{lemma}[One-body decomposition]\label{lem:decomp}
+For $\beta>0$, $U\in\R$ and every compactly supported fermionic $u\in H^1$,
+\begin{equation}\label{eq:decomp}
+M_{\beta,U}[u]\;\ge\;\sum_{i=1}^N\ip{u,(h_0)_iu}
++\int\Bigl[\sum_{i<j}\frac{r_i^2+r_j^2+\tfrac12}{d_{ij}}-4R\Bigr]\abs{u}^2
+-\tfrac12U\norm{u}^2 ,
+\end{equation}
+where $(h_0)_i$ denotes $h_0$ acting in the $i$-th variable, provided
+$\beta=\tfrac12$.  If in addition the screen inequality
+\begin{equation}\label{eq:screen}
+\sum_{i<j}\frac{r_i^2+r_j^2+\tfrac12}{d_{ij}}-4R\;\ge\;Ng
+\qquad\text{a.e.},
+\end{equation}
+holds on the support of $u$, then
+\begin{equation}\label{eq:decomp2}
+M_{\beta,U}[u]\;\ge\;\sum_{i=1}^N\ip{u,(h_0+g)_iu}-\tfrac12U\norm{u}^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Take $\beta=\tfrac12$.  By \eqref{eq:MbetaU},
+\begin{equation*}
+M_{\beta,U}[u]-\sum_i\ip{u,(h_0)_iu}+\tfrac12U\norm{u}^2
+=\int\Bigl[\sum_{i<j}\frac{r_i^2+r_j^2+\tfrac12}{d_{ij}}-4\sum_ir_i
+-2\sum_i\frac{1}{r_i}+\frac{3N}{2}
++2\sum_i\frac{1}{r_i}-\frac{3N}{2}
+\Bigr]\abs{u}^2 ,
+\end{equation*}
+because the kinetic terms cancel identically (the same $a$-weight appears in
+\eqref{eq:MbetaU} and in \eqref{eq:h0-form}) and the one-body potential of
+\eqref{eq:h0-form} contributes $-2\sum_i r_i^{-1}-\frac{3N}{2}$.  The
+remaining integrand is
+$\sum_{i<j}(r_i^2+r_j^2+\tfrac12)/d_{ij}-4R$, which proves
+\eqref{eq:decomp}.  Adding $g$ to $h_0$ shifts the right-hand side by
+$Ng\norm{u}^2$; together with \eqref{eq:screen} this gives \eqref{eq:decomp2}.
+\end{proof}
+
+\begin{remark}\label{rem:screen-compat}
+The choice of the potential $-(2/r+\tfrac32)$ in \eqref{eq:h0-form} is
+forced by the desire that the residual integrand in
+Lemma~\ref{lem:decomp} be exactly the screen of hypothesis (b): the
+coefficients $-4r_i$ of \eqref{eq:MbetaU} must cancel, the artificial
+$-2\sum_i r_i^{-1}$ must be absorbed, and the $\Delta_ir_i^2=6$ term
+$-3N/2$ must be absorbed.  The potential $-(2/r+3/2)$ does all three at
+once.  Note that the physical Coulomb singularity $-4/r$ does \emph{not}
+appear here: it has been converted into the linear weight $-4r_i$ by the
+identity of Part~A.
+\end{remark}
+
+\subsection{Part A: the cutoff quadratic-weight removal identity}
+
+The first ingredient is the weighted eigenvalue identity, in the cutoff form
+that makes every term integrable.  We follow the structure of
+\cite[Section~3, weighted removal proposition]{shelley2026} and record the
+constants for $\beta=\frac12$, $Z=4$ and the empty set of moment indices
+$J=\varnothing$.
+
+\begin{lemma}[Cutoff removal identity]\label{lem:partA}
+Let $N\ge2$, $\beta>0$, $U\ge E(N-1,4)$, and let
+$\Psi\in\dom H_{N,4}$ satisfy $H_{N,4}\Psi=E\Psi$ with $\norm{\Psi}=1$ and
+$E\le E(N-1,4)\le U$.  Let $\chi\in C^\infty([0,\infty))$ be real with
+$0\le\chi\le1$, $\chi=1$ on $[0,1]$, $\chi=0$ on $[2,\infty)$, put
+$C_\chi=\norm{\chi'}_\infty$ and, for $R\ge1$,
+\begin{equation}\label{eq:cutoff}
+\rho=\abs{X},\quad \chi_R(X)=\chi(\rho/R),\quad u_R=\chi_R\Psi,
+\quad A_R=\{R\le\rho\le2R\} .
+\end{equation}
+Then $u_R$ is a compactly supported fermionic $H^1$ spinor, and
+\begin{equation}\label{eq:partA-concl}
+\limsup_{R\to\infty}M_{\beta,U}[u_R]\;\le\;0 ,
+\qquad\text{with the explicit bound}\qquad
+M_{\beta,U}[u_R]\;\le\;
+\Bigl(2C_\chi^2+2C_\chi+\frac{\beta C_\chi^2}{2R^2}\Bigr)\int_{A_R}\abs{\Psi}^2 .
+\end{equation}
+In particular, for $\beta=\tfrac12$ the error constant is
+$2C_\chi^2+2C_\chi+C_\chi^2/(4R^2)$.
+\end{lemma}
+
+\begin{proof}
+Write $T=E(N-1,4)$.  Since $\chi_R$ has compact support and bounded
+derivatives, $u_R\in\dom\mathfrak q_N$; it is fermionic because $\chi_R$ is
+symmetric, and $\norm{u_R}\to1$ by dominated convergence.
+
+\emph{Weighted test.}  All multipliers used below are bounded with bounded
+first derivatives, so the weak eigenvalue identity extends to them.  Two
+points about the choice of test vectors need to be made, because the
+multiplier $r_i^2\chi_R^2$ destroys antisymmetry.  Let
+$\mathcal{A}_N$ denote the orthogonal projection of
+$L^2(\R^{3N};(\C^2)^{\otimes N})$ onto $\mathcal{H}_N$; it is an
+orthogonal projection that commutes with $H_{N,4}$, since $H_{N,4}$ is
+invariant under every permutation of the particle labels, and it maps
+$H^1(\R^{3N};(\C^2)^{\otimes N})$ into $\mathcal{H}_N\cap H^1$.  Because
+$\Psi\in\mathcal{H}_N$ is fixed by $\mathcal{A}_N$ and $\mathcal{A}_N$ is
+symmetric,
+\begin{equation}\label{eq:weak-extension}
+\bigl\langle\Phi,(H_{N,4}-\lambda)\Psi\bigr\rangle
+=\bigl\langle\mathcal{A}_N\Phi,(H_{N,4}-\lambda)\Psi\bigr\rangle
+\end{equation}
+for \emph{every} $\Phi\in H^1(\R^{3N};(\C^2)^{\otimes N})$, so the weak
+eigenvalue equation is available for test vectors that are only
+$H^1$ and not antisymmetric.  This licenses the unweighted test $\chi_R^2\Psi$
+as well as the weighted test $\Phi=r_i^2\chi_R^2\Psi$, which is not
+antisymmetric in all $N$ electrons and therefore does not itself lie in
+$\mathcal{H}_N\cap H^1$.  Testing $H\Psi=E\Psi$ against $r_i^2\chi_R^2\Psi$
+and against $\chi_R^2\Psi$ is legitimate in this extended sense; the
+compactly supported $H^1$ slices used below are then antisymmetric in the
+remaining $N-1$ labels, which is where antisymmetry is actually needed.
+Expanding the gradients and integrating by parts with $\Delta_i(r_i^2)=6$
+gives, for each $i$,
+\begin{equation}\label{eq:weighted-test}
+\begin{aligned}
+&\frac12\int r_i^2\abs{\nabla_iu_R}^2
++\int\Bigl(-4r_i+\sum_{k\ne i}\frac{r_i^2}{d_{ik}}-\frac32\Bigr)\abs{u_R}^2\\
+&\qquad\le (E-T)\int r_i^2\abs{u_R}^2
++\frac12\int\Bigl(r_i^2\abs{\nabla\chi_R}^2+\chi_R\nabla(r_i^2)\cdot\nabla\chi_R\Bigr)
+\abs{\Psi}^2 .
+\end{aligned}
+\end{equation}
+Here the term $(E-T)\int r_i^2\abs{u_R}^2$ is what remains of the
+eigenvalue after the other $N-1$ electrons are bounded below by $T$: in each
+slice in the remaining labels the vector $r_iu_R$ is antisymmetric, so the
+HVZ threshold applies.  Since $E\le T$, the first term on the right of
+\eqref{eq:weighted-test} is nonpositive and is discarded.
+
+\emph{Slices and antisymmetry.}  The preceding sentence is the only place in
+this proof where the lower bound $H_{N-1,4}\ge T$ is used, and it is used
+slice by slice.  Fix the coordinate $x_i$ of particle $i$, together with its
+spin index $\sigma_i$, write $x=(x_i,x_{\neq i})$, and set
+\begin{equation}\label{eq:slice}
+\Phi_{x_i,\sigma_i}(x_{\neq i})\;:=\;r_i\,\chi_R(x_i,x_{\neq i})\,
+\Psi(x_i,x_{\neq i}) .
+\end{equation}
+For fixed $(x_i,\sigma_i)$, the multiplier $r_i=\abs{x_i}$ is constant in
+$x_{\neq i}$ and the radial cutoff $\chi_R(x_i,x_{\neq i})$ is symmetric in
+all $N$ particle coordinates (hence invariant under every permutation of the
+remaining $N-1$ labels).  Consequently, for almost every $x_i\in\R^3$ and
+each $\sigma_i$, the slice $\Phi_{x_i,\sigma_i}$ lies in the $(N-1)$-electron
+antisymmetric form domain
+$\mathcal{H}_{N-1}\cap H^1((\R^3)^{N-1};(\C^2)^{\otimes(N-1)})$, so the
+threshold $H_{N-1,4}\ge T$ applies to it.  By Fubini's theorem,
+\begin{equation}\label{eq:slice-fubini}
+\int r_i^2\abs{u_R}^2
+=\int_{\R^3}\sum_{\sigma_i\in\{\uparrow,\downarrow\}}
+\norm{\Phi_{x_i,\sigma_i}}^2\dd x_i ,
+\end{equation}
+so the $(N-1)$-particle threshold bound may indeed be applied slice by slice
+and yields the term $(E-T)\int r_i^2\abs{u_R}^2$ in \eqref{eq:weighted-test},
+leaving the cutoff error constants unchanged; the unweighted slices
+$\chi_R(x_i,\cdot)\Psi(x_i,\cdot)$ behave identically.
+
+\emph{Unweighted test.}  Testing the same identity against $\chi_R^2\Psi$
+gives the exact identity
+\begin{equation}\label{eq:unweighted-test}
+\mathfrak q_N[u_R]-E\norm{u_R}^2=\frac12\int\abs{\nabla\chi_R}^2\abs{\Psi}^2 .
+\end{equation}
+
+\emph{Summation.}  Summing \eqref{eq:weighted-test} over $i$ and using
+$\sum_{i\ne k}r_i^2/d_{ik}=\sum_{i<j}(r_i^2+r_j^2)/d_{ij}$ and
+$\sum_i\nabla(r_i^2)=2X$, then adding $\beta$ times
+\eqref{eq:unweighted-test} and using $E\le U$ in the form
+$-\beta E\norm{u_R}^2\ge-\beta U\norm{u_R}^2$, yields
+\begin{equation}\label{eq:partA-boundary}
+M_{\beta,U}[u_R]\;\le\;
+\frac12\int\Bigl((\rho^2+\beta)\abs{\nabla\chi_R}^2
++2\chi_RX\cdot\nabla\chi_R\Bigr)\abs{\Psi}^2 .
+\end{equation}
+On $A_R$ one has $\rho\le2R$ and $\abs{\nabla\chi_R}=\abs{\chi'(\rho/R)}/R
+\le C_\chi/R$, whence $(\rho^2+\beta)\abs{\nabla\chi_R}^2\le4C_\chi^2+
+\beta C_\chi^2/R^2$; and
+$\abs{X\cdot\nabla\chi_R}=\rho\abs{\chi'(\rho/R)}/R\le2C_\chi$.  Inserting
+these into \eqref{eq:partA-boundary} gives the stated bound, and
+$\int_{A_R}\abs{\Psi}^2\to0$ because $A_R$ escapes to infinity.
+\end{proof}
+
+\begin{remark}
+The limit $R\to\infty$ is never taken inside a quadratic-weight energy: the
+cutoff is present throughout, and only the \emph{cutoff error} is estimated,
+which is why the divergent-looking weight is harmless.  This is the
+technical point that distinguishes a valid quadratic-weight argument from a
+formal one.
+\end{remark}
+
+\subsection{Part B: Liouville substitution and the radial negative index}
+
+The second ingredient turns \eqref{eq:h0-form} into a one-dimensional
+problem and identifies the critical exponent at which the index becomes
+infinite.  Let
+\begin{equation}\label{eq:a-beta}
+a(r)=r^2+\beta,\qquad \sqrt a=\sqrt{r^2+\beta},\qquad
+\Delta\sqrt a\;=\;\frac{3\beta+2r^2}{a^{3/2}} ,
+\end{equation}
+the last identity being a direct computation in $\R^3$ for a radial
+function: with $f=\sqrt a$ one has $f''+2f'/r = a^{-1/2}-r^2a^{-3/2}+
+2a^{-1/2}=(3a-r^2)/a^{3/2}=(3\beta+2r^2)/a^{3/2}$.
+
+\begin{lemma}[Substitution identity]\label{lem:subst}
+Let $a\in C^{1,1}((0,\infty))$ be positive, let
+$W:(0,\infty)\to\R$ be locally bounded, and put $\psi=a^{1/2}\varphi$.  For
+$\varphi\in C_c^\infty(\R^3)$,
+\begin{equation}\label{eq:subst}
+\frac12\int a\abs{\nabla\varphi}^2+\int W\abs{\varphi}^2
+=\frac12\int\abs{\nabla\psi}^2
++\int\Bigl(\frac{\Delta\sqrt a}{2\sqrt a}+\frac{W}{a}\Bigr)\abs{\psi}^2 .
+\end{equation}
+Consequently, with $a(r)=r^2+\beta$ and $W_\tau=-(2/r+\tfrac32+\tau)$,
+\begin{equation}\label{eq:Vtau}
+\frac12\int a\abs{\nabla\varphi}^2-\int\Bigl(\frac2r+\frac32+\tau\Bigr)\abs{\varphi}^2
+=\frac12\int\abs{\nabla\psi}^2+\int V_\tau(r)\abs{\psi}^2 ,
+\end{equation}
+where
+\begin{equation}\label{eq:Vtau-explicit}
+V_\tau(r)\;=\;-\frac{2}{r\,a(r)}-\frac{\tau}{a(r)}-\frac{r^2}{2a(r)^2} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+With $\varphi=a^{-1/2}\psi$ one computes
+$\nabla\varphi=a^{-1/2}\nabla\psi-\tfrac12a^{-3/2}\psi\nabla a$, hence
+\begin{equation*}
+\frac12\int a\abs{\nabla\varphi}^2
+=\frac12\int\abs{\nabla\psi}^2
+-\frac12\int\frac{\operatorname{Re}(\bar\psi\nabla\psi)\cdot\nabla a}{a}
++\frac18\int\frac{\abs{\nabla a}^2}{a^2}\abs{\psi}^2 .
+\end{equation*}
+Since $\operatorname{Re}(\bar\psi\nabla\psi)=\tfrac12\nabla\abs{\psi}^2$ and
+$\operatorname{div}(\nabla a/a)=a^{-1}\Delta a-a^{-2}\abs{\nabla a}^2$, an
+integration by parts gives
+\begin{equation*}
+-\frac12\int\frac{\operatorname{Re}(\bar\psi\nabla\psi)\cdot\nabla a}{a}
+=\frac14\int\Bigl(\frac{\Delta a}{a}-\frac{\abs{\nabla a}^2}{a^2}\Bigr)
+\abs{\psi}^2 ,
+\end{equation*}
+and the three terms combine into
+$\frac14\Delta a/a-\frac18\abs{\nabla a}^2/a^2=\Delta\sqrt a/(2\sqrt a)$,
+using $\Delta\sqrt a=\frac12\Delta a/\sqrt a-\frac14\abs{\nabla a}^2/a^{3/2}$.
+No boundary term appears, because $\psi$ has compact support.  This is
+\eqref{eq:subst}.  For \eqref{eq:Vtau-explicit}, insert
+$\Delta\sqrt a/\sqrt a=(3\beta+2r^2)/a^2$ and $W_\tau/a=-(2/r+\tfrac32+\tau)/a$:
+with $\beta=\tfrac12$ the numerator over $a^2$ is
+\begin{equation*}
+\tfrac12(3\beta+2r^2)-r\bigl(2/r+\tfrac32+\tau\bigr)a/r
+=\tfrac34+r^2-(2+\tfrac32r+\tau r)\frac{r^2+\frac12}{r},
+\end{equation*}
+and after clearing denominators one obtains
+$-2a/r-\tau a-\tfrac12r^2=-2r-1/r-\tau r^2-\tau/2-\tfrac12r^2$, which is
+exactly $V_\tau a^2$ as defined in \eqref{eq:Vtau-explicit}.  Equivalently,
+direct substitution verifies \eqref{eq:Vtau} term by term; we record the
+identity
+\begin{equation}\label{eq:Vtau-check}
+V_\tau(r)\,a(r)^2=-2r-\frac1r-\bigl(\tau+\tfrac12\bigr)r^2-\frac{\tau}{2},
+\qquad a(r)=\tfrac12+r^2 .
+\end{equation}
+\end{proof}
+
+\begin{remark}[Equality of the two negative indices]\label{rem:index-bridge}
+Identity \eqref{eq:Vtau} is first proved on $C_c^\infty$, and it must be
+upgraded to an equality of negative indices without any surjectivity claim on
+$\varphi\mapsto\sqrt a\,\varphi$ over the whole form domain: multiplying an
+arbitrary $f$ in the weighted form domain by $\sqrt a$ does not necessarily
+produce an $L^2$ function (a smooth $r^{-2}$ tail, for instance, would
+escape).  The upgrade is by form-core approximation and never needs the
+pointwise image.
+\begin{enumerate}
+\item[\textup{(i)}] Multiplication by $\sqrt a$ is a bijection of
+ $C_c^\infty(\R^3)$ onto itself, with inverse multiplication by $a^{-1/2}$;
+ both $a$ and $a^{-1/2}$ are smooth and $a\ge\beta=\frac12>0$, so no regularity is
+ lost.
+\item[\textup{(ii)}] $C_c^\infty(\R^3)$ is a form core for both
+ $\tilde q_1[\psi]=\frac12\int\abs{\nabla\psi}^2+\int V_\tau\abs{\psi}^2$ on
+ $L^2(\R^3)$ and $q_1[\varphi]=\frac12\int a\abs{\nabla\varphi}^2+\int W_\tau
+ \abs{\varphi}^2$ on its form domain: for the first this is the standard
+ density of test functions in $H^1(\R^3)$ together with the form
+ boundedness of $V_\tau$; for the second one truncates by smooth radial cutoffs
+ and uses $a\le\frac12+\rho^2$ on compact sets.
+\item[\textup{(iii)}] On $C_c^\infty(\R^3)$ the equality
+ $\tilde q_1[\sqrt a\,f]=q_1[f]$ is exact, by \eqref{eq:Vtau}: there is no
+ boundary term precisely because $f$ has compact support.  Hence the linear
+ bijection $f\mapsto\sqrt a\,f$ of \textup{(i)} maps every finite-dimensional
+ subspace $V\subset C_c^\infty(\R^3)$ on which $q_1$ is negative definite
+ ($q_1[v]<0$ for all $v\in V\setminus\{0\}$) onto a subspace
+ $\sqrt a\,V\subset C_c^\infty(\R^3)$ of the same dimension on which
+ $\tilde q_1$ is negative definite, and conversely.
+\item[\textup{(iv)}] For any closed, densely defined, bounded-below quadratic
+ form $q$ with form core $\mathcal{D}_{\text{core}}$, approximating a basis
+ of any finite-dimensional negative-definite subspace in the form domain by
+ elements of $\mathcal{D}_{\text{core}}$ in the form norm preserves linear
+ independence and negative definiteness, yielding the core variational
+ characterization
+ \begin{equation}\label{eq:neg-minmax}
+ \NegIndex(q)=\sup\bigl\{m\in\N:\ \exists\,V\subset\mathcal{D}_{\text{core}},
+ \ \dim V=m,\ q[v]<0\ \ \forall v\in V\setminus\{0\}\bigr\}.
+ \end{equation}
+\end{enumerate}
+Putting \textup{(iii)} and \textup{(iv)} together,
+$\NegIndex(q_1)=\NegIndex(\tilde q_1)$ in $\Ncal$, and the common value can
+be summed over angular momenta as in Lemma~\ref{lem:radial}.  This is the
+precise sense in which the form-core identity \eqref{eq:Vtau} implies
+equality of negative indices.
+\end{remark}
+
+\begin{lemma}[Radial reduction]\label{lem:radial}
+Let $V$ be as in \eqref{eq:Vtau-explicit} and
+$W_{\tau,\ell}(r)=V_\tau(r)+\ell(\ell+1)/(2r^2)$.  For the 3D operator
+$h_0$ of \eqref{eq:h0-form} one has, with spin excluded,
+\begin{equation}\label{eq:radial-sum}
+\NegIndex(h_0-\tau)\;=\;\sum_{\ell\ge0}(2\ell+1)\,\NegIndex(q_{\ell,\tau}),
+\end{equation}
+where
+\begin{equation}\label{eq:radial-form}
+q_{\ell,\tau}[u]\;=\;\int_0^\infty\Bigl(\frac12\abs{u'}^2
++W_{\tau,\ell}(r)\abs{u}^2\Bigr)\dd r,
+\qquad u\in H^1_0((0,\infty)).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Use the standard orthogonal spherical-harmonic decomposition
+\begin{equation}\label{eq:sh-decomp}
+L^2(\R^3)\;=\;\bigoplus_{\ell=0}^{\infty}\bigoplus_{m=-\ell}^{\ell}
+L^2\bigl((0,\infty);r^2\dd r\bigr)\otimes\operatorname{span}\{Y_{\ell m}\},
+\end{equation}
+in which $f=f(r)$ acts on the first tensor factor and $Y_{\ell m}$ on the
+second.  Write $\psi=\sum_{\ell,m}r^{-1}u_{\ell m}(r)Y_{\ell m}(\hat x)$.
+The substitution $\psi\mapsto u=r\psi$ is an isometry of
+$L^2((0,\infty);r^2\dd r)$ onto $L^2((0,\infty);\dd r)$ and a bijection of
+the respective $H^1_0$ classes, so no form or index is lost by it.  The
+three terms of $\frac12\int\abs{\nabla\psi}^2+\int V_\tau\abs{\psi}^2$
+separate because $\Delta$ leaves each
+$\ell$-channel invariant (the angular eigenvalue is $-\ell(\ell+1)$) and
+$V_\tau$ is radial: the gradient contributes $\frac12\int\abs{u'}^2$, the
+angular part contributes $\ell(\ell+1)/(2r^2)$, and $V_\tau$ acts radially.
+Hence the form is the orthogonal direct sum over $(\ell,m)$ of
+$q_{\ell,\tau}$, and the negative index of a direct sum is the sum of the
+negative indices, by the additivity of the spectral projection under
+orthogonal direct sums.  Each $\ell$ thus occurs with multiplicity $2\ell+1$
+for the magnetic quantum number; a further factor $2$ would come from spin
+and is excluded by convention.  The decomposition extends from
+$C_c^\infty$ to $H^1$ by form closure.
+\end{proof}
+
+\begin{remark}[The $\Ncal$-valued index and why $\tau=-\frac38$ is critical]
+\label{rem:enat}
+From \eqref{eq:Vtau-explicit},
+\begin{equation}\label{eq:tail}
+V_\tau(r)=-\frac{2}{r(r^2+\beta)}-\frac{\tau}{r^2+\beta}
+-\frac{r^2}{2(r^2+\beta)^2}
+\;=\;-\frac{\tau+\frac12}{r^2}-\frac{2}{r^3}+O(r^{-4})\qquad (r\to\infty).
+\end{equation}
+At $\ell=0$ the radial form is therefore, at infinity, that of
+$\frac12(-u'')-(\tau+\tfrac12)u/r^2$.  The one-dimensional Hardy inequality
+\begin{equation}\label{eq:hardy1d}
+\int_0^\infty\frac12\abs{u'}^2\;\ge\;\frac18\int_0^\infty\frac{\abs{u}^2}{r^2}
+\end{equation}
+has the sharp constant $\frac18$ for $-\frac12u''$, so the critical coupling
+of the tail is exactly $\tau+\frac12=\frac18$, i.e.\ $\tau=-\frac38$.  Two
+points deserve to be separated, because the short-range and the long-range
+behaviour play opposite roles.
+\begin{enumerate}
+\item[\textup{(a)}] \emph{The form is closed and bounded below for every
+ $\tau\in\R$.}  At the origin, $a(r)=\frac12+r^2\ge\frac12$ regularizes the
+ weight so that $V_\tau(r)=-\frac{4}{r}+O(1)$ as $r\to0$, which is a standard
+ Coulomb singularity and hence infinitesimally form-bounded relative to
+ $-\frac12u''$ on $H^1_0(0,\infty)$.  On $[1,\infty)$, every term of
+ \eqref{eq:tail} is bounded below by a finite constant depending only on
+ $\tau$.  Consequently $q_{0,\tau}$ is closed and semibounded from below on
+ $H^1_0(0,\infty)$ for all $\tau\in\R$; the transition at $\tau=-\frac38$
+ is \emph{not} a loss of semiboundedness, but a transition from finite to
+ infinite negative index (accumulation of negative eigenvalues at $0^-$).
+\item[\textup{(b)}] \emph{Finiteness versus infiniteness of the negative
+ index.}  At infinity $V_\tau(r)=-(\tau+\frac12)r^{-2}-2r^{-3}+O(r^{-4})$,
+ whose indicial equation $-\frac12\alpha(\alpha-1)-(\tau+\frac12)=0$ (i.e.\
+ $\alpha^2-\alpha+2\tau+1=0$) has real roots precisely when its discriminant
+ $-3-8\tau\ge0$, i.e.\ $\tau\le-\frac38$.  For $\tau<-\frac38$, the sharp
+ Hardy inequality \eqref{eq:hardy1d} leaves a strictly positive margin
+ $(\frac18-\tau-\frac12)r^{-2}$ that dominates $-2r^{-3}+O(r^{-4})$ outside a
+ finite radius, so $\NegIndex(q_{0,\tau})<\infty$.  At the critical endpoint
+ $\tau=-\frac38$, the $r^{-2}$ terms cancel identically and the attractive
+ $-2r^{-3}+O(r^{-4})$ remainder is still controlled by the explicit Riccati
+ supersolution $y(r)=\frac{1}{2r}+\frac{5}{r^2}$, which satisfies
+ $y'+y^2=-\frac{1}{4r^2}-\frac{5}{r^3}+\frac{25}{r^4}\le
+ 2V_{-3/8}(r)=-\frac{1}{4r^2}-\frac{4}{r^3}+O(r^{-4})$ on $[R_0,\infty)$ for
+ sufficiently large $R_0$; a single Dirichlet split at $R_0$ makes the exterior
+ form nonnegative while the interior Dirichlet problem on $(0,R_0)$ has
+ compact resolvent, so $\NegIndex(q_{0,-3/8})<\infty$ as well.  For
+ $\tau>-\frac38$, fix a smooth cutoff
+ $\chi\in C_c^\infty(0,\infty)$ supported in $[1,L]$ with $\chi\equiv1$ on
+ $[2,L/2]$, and test $v_R(r)=\chi(r/R)\,r^{1/2}$:
+ \begin{equation}\label{eq:indicial}
+ q_{0,\tau}[v_R]
+ =\Bigl(\frac18-\tau-\frac12\Bigr)\log\frac{L}{4}+O(1)+O(R^{-1}),
+ \end{equation}
+ where the $O(1)$ constant depends only on the transition profiles of $\chi$
+ on $[1,2]$ and $[L/2,L]$ and is independent of $L$ and $R$.  (Note that
+ $\norm{v_R}_{L^2}^2\asymp R^2$, so the Rayleigh quotient
+ $q_{0,\tau}[v_R]/\norm{v_R}^2\to0^-$ as $R\to\infty$, in full agreement
+ with semiboundedness.)  Choosing $L$ large enough that the leading negative
+ logarithm dominates the $O(1)$ boundary term, and then $R_0$ large enough
+ that $q_{0,\tau}[v_R]<0$ for all $R\ge R_0$, the sequence $v_{R_k}$ with
+ $R_k=L^kR_0$ ($k=1,2,\dots$) consists of infinitely many pairwise disjointly
+ supported test functions on which $q_{0,\tau}<0$.  Hence
+ $\NegIndex(q_{0,\tau})=\infty=\top$ for every $\tau>-\frac38$.  All
+ certificates of Section~\ref{sec:riccati} operate strictly below this
+ critical value: $\tau_2=-0.4<-\frac38=-0.375$, and $\tau_1,\tau_0$ are
+ smaller still.
+\end{enumerate}
+Because the true index can be $\infty$, the Lean interface types
+$\code{radialNegIndex}:\N\to\R\to\code{ENat}$, and the four certificates are
+used only through values $\le3$, well inside the finite regime.  At
+$\ell\ge1$ the centrifugal term dominates the tail: the index is infinite
+only if $\tau>\ell(\ell+1)/2-\tfrac38$, which for $\ell=1$ is
+$\tau>\tfrac58$; the threshold $\tau_2=-\tfrac25$ is far below.
+\end{remark}
+
+\subsection{Part C: fermionic Pauli/Ky~Fan occupation for arbitrary $N\ge4$}
+\label{sec:pauli}
+
+The third ingredient is the occupation bound.  It is the only place where
+the number of electrons enters the \emph{spectrum} rather than the
+geometry, and it is where the constant $\tfrac12$ in $\beta$ pays off: with
+three thresholds below the critical exponent, the occupation pattern
+$(2,2,N-4)$ saturates the first two energy levels twice each.
+
+\begin{lemma}[Occupation]\label{lem:pauli}
+Let $N\ge4$.  Let $h$ be a self-adjoint operator, bounded below, on the
+scalar spatial space $L^2(\R^3)$ (spin excluded), associated with a closed
+form with domain $\mathcal{Q}(h)$, and let $h\otimes I_{\C^2}$ be its
+spin-orbital extension to $L^2(\R^3;\C^2)$.  Suppose $\tau_0<\tau_1<\tau_2$
+satisfy
+\begin{equation}\label{eq:index-hyp}
+\NegIndex(h-\tau_0)=0,\quad
+\NegIndex(h-\tau_1)\le1,\quad
+\NegIndex(h-\tau_2)\le2 .
+\end{equation}
+Write $(h\otimes I_{\C^2})_i$ for $h\otimes I_{\C^2}$ acting in the $i$-th
+factor and let
+\begin{equation}\label{eq:common-domain}
+\mathcal{D}_N\;:=\;\bigl(\mathcal{H}_N\cap H^1(\R^{3N};(\C^2)^{\otimes N})\bigr)
+\cap\bigcap_{i=1}^{N}\mathcal{Q}\bigl((h\otimes I_{\C^2})_i\bigr)
+\end{equation}
+be the common form domain.  Then for every $u\in\mathcal{D}_N$ the pairing
+$\ip{u,(h\otimes I_{\C^2})_iu}$ is well defined and
+\begin{equation}\label{eq:pauli-bound}
+\sum_{i=1}^N\ip{u,(h\otimes I_{\C^2})_iu}\;\ge\;
+\bigl(2\tau_0+2\tau_1+(N-4)\tau_2\bigr)\norm{u}^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+All spectral projections below are of the scalar operator $h$ on
+$L^2(\R^3)$.  Define
+\begin{equation*}
+\Pi_1:=\mathbf 1_{(-\infty,\tau_1)}(h),\qquad
+\Pi_{12}:=\mathbf 1_{(-\infty,\tau_2)}(h),
+\end{equation*}
+so that, by \eqref{eq:index-hyp},
+\begin{equation}\label{eq:ranks}
+\operatorname{rank}\Pi_1=\NegIndex(h-\tau_1)\le1,\qquad
+\operatorname{rank}\Pi_{12}=\NegIndex(h-\tau_2)\le2 .
+\end{equation}
+Since $\tau_1<\tau_2$ we have $\Pi_1\le\Pi_{12}$ and
+$\Pi_{12}-\Pi_1=\mathbf 1_{[\tau_1,\tau_2)}(h)$.  The three ranges
+$\operatorname{Ran}\Pi_1$, $\operatorname{Ran}(\Pi_{12}-\Pi_1)$ and
+$\operatorname{Ran}(I-\Pi_{12})$ are mutually orthogonal and span
+$L^2(\R^3)$, and on them the spectral theorem gives $h\ge\tau_0$ (using
+$\NegIndex(h-\tau_0)=0$), $h\ge\tau_1$ and $h\ge\tau_2$, respectively.
+Evaluating the right-hand side of
+\begin{equation}\label{eq:h-lower}
+h\;\ge\;\tau_2 I-(\tau_2-\tau_1)\Pi_{12}-(\tau_1-\tau_0)\Pi_1
+\end{equation}
+on each of these three subspaces returns exactly $\tau_0$, $\tau_1$ and
+$\tau_2$, so \eqref{eq:h-lower} holds in the quadratic-form sense for every
+admissible pair of ranks $\operatorname{rank}\Pi_1\in\{0,1\}$,
+$\operatorname{rank}\Pi_{12}\in\{0,1,2\}$.  Tensoring with $I_{\C^2}$ gives,
+on $L^2(\R^3;\C^2)$,
+\begin{equation}\label{eq:h-lower-spin}
+h\otimes I_{\C^2}\;\ge\;\tau_2 I
+-(\tau_2-\tau_1)\,(\Pi_{12}\otimes I_{\C^2})
+-(\tau_1-\tau_0)\,(\Pi_1\otimes I_{\C^2}),
+\end{equation}
+with $\operatorname{rank}(\Pi_1\otimes I_{\C^2})=2\operatorname{rank}\Pi_1\le2$
+and $\operatorname{rank}(\Pi_{12}\otimes I_{\C^2})
+=2\operatorname{rank}\Pi_{12}\le4$.
+
+Now let $\gamma_u$ be the one-particle density matrix of $u$, defined for
+every bounded one-body operator $A$ on $L^2(\R^3;\C^2)$ by
+\begin{equation}\label{eq:gamma-def}
+\Tr(A\gamma_u)\;=\;\sum_{i=1}^N\ip{u,A_iu}
+\qquad
+\bigl(=N\,\ip{u,A_1u}\text{ by antisymmetry of }u\bigr).
+\end{equation}
+Then $\gamma_u$ is a positive trace-class operator on $L^2(\R^3;\C^2)$ with
+$0\le\gamma_u\le\norm{u}^2I$ (Pauli's exclusion principle: in any orthonormal
+spin-orbital basis each spin orbital is occupied at most once) and trace
+\begin{equation}\label{eq:gamma-trace}
+\Tr\gamma_u\;=\;\sum_{i=1}^N\ip{u,I_iu}\;=\;N\norm{u}^2 .
+\end{equation}
+Since $u\in\mathcal{D}_N$, we apply the quadratic-form inequality
+\eqref{eq:h-lower-spin} particle by particle in each coordinate
+$i=1,\dots,N$ and sum over $i$; every operator remaining on the right-hand
+side is bounded, so \eqref{eq:gamma-def} rewrites the right-hand side
+unconditionally as traces against $\gamma_u$ without ever taking the trace
+of the unbounded operator $h\otimes I_{\C^2}$:
+\begin{equation}\label{eq:tr-h-gamma}
+\begin{aligned}
+\sum_{i=1}^N\ip{u,(h\otimes I_{\C^2})_iu}
+&\ge\tau_2\sum_{i=1}^N\ip{u,I_iu}
+ -(\tau_2-\tau_1)\sum_{i=1}^N\ip{u,(\Pi_{12}\otimes I_{\C^2})_iu}
+ -(\tau_1-\tau_0)\sum_{i=1}^N\ip{u,(\Pi_1\otimes I_{\C^2})_iu}\\
+&=\tau_2\Tr\gamma_u
+ -(\tau_2-\tau_1)\Tr\bigl((\Pi_{12}\otimes I_{\C^2})\gamma_u\bigr)
+ -(\tau_1-\tau_0)\Tr\bigl((\Pi_1\otimes I_{\C^2})\gamma_u\bigr).
+\end{aligned}
+\end{equation}
+Because $\tau_2-\tau_1>0$, $\tau_1-\tau_0>0$, and
+$\Tr(P\gamma_u)\le\operatorname{rank}(P)\,\norm{\gamma_u}
+\le\operatorname{rank}(P)\norm{u}^2$ for any orthogonal projection $P$
+(Ky~Fan / Pauli bound), substituting the cumulative rank bounds
+$\operatorname{rank}(\Pi_{12}\otimes I_{\C^2})\le4$ and
+$\operatorname{rank}(\Pi_1\otimes I_{\C^2})\le2$ together with
+\eqref{eq:gamma-trace} gives
+\begin{equation*}
+\begin{aligned}
+\sum_{i=1}^N\ip{u,(h\otimes I_{\C^2})_iu}
+&\ge\bigl(N\tau_2-4(\tau_2-\tau_1)-2(\tau_1-\tau_0)\bigr)\norm{u}^2\\
+&=\bigl(2\tau_0+2\tau_1+(N-4)\tau_2\bigr)\norm{u}^2
+\end{aligned}
+\end{equation*}
+for every $N\ge4$, which is \eqref{eq:pauli-bound}.
+\end{proof}
+
+\begin{remark}\label{rem:n-ge-4}
+The hypothesis $N\ge4$ is used only through the counting $2+2\le N$.  For
+$N<4$ the estimate \eqref{eq:pauli-bound} remains true but is not the
+optimal counting; it is irrelevant here because the application has
+$N\ge7$.  For $N=4$ the bound reflects that at most four spin orbitals can lie
+in $\operatorname{Ran}(\Pi_{12}\otimes I_{\C^2})$ (whose rank may be strictly
+smaller than $4$), of which at most two can lie in the distinguished subspace
+$\operatorname{Ran}(\Pi_1\otimes I_{\C^2})$.
+Only the cumulative ranks are used, and they are exact:
+\begin{equation}\label{eq:cumulative-ranks}
+\operatorname{rank}\bigl(\Pi_1\otimes I_{\C^2}\bigr)
+=2\,\operatorname{rank}\Pi_1\le 2,
+\qquad
+\operatorname{rank}\bigl(\Pi_{12}\otimes I_{\C^2}\bigr)
+=2\,\operatorname{rank}\Pi_{12}\le 4 .
+\end{equation}
+Neither shell is separately required to be doubly occupied: when $\Pi_1=0$
+and $\operatorname{rank}(\Pi_{12}\otimes I_{\C^2})=4$, the difference
+$\Pi_{12}-\Pi_1=\Pi_{12}$ has spinor rank $4$, so the second shell can absorb
+all four electrons of the $N=4$ case on its own.  At $N=4$ the coefficient $(N-4)=0$ and \eqref{eq:pauli-bound} reads
+\begin{equation}\label{eq:pauli-N4}
+\sum_{i=1}^4\ip{u,(h\otimes I_{\C^2})_iu}\;\ge\;(2\tau_0+2\tau_1)\norm{u}^2 ,
+\end{equation}
+a lower bound assigning weight $2$ to $\tau_0$, weight $2$ to $\tau_1$, and
+weight $0$ to $\tau_2$, with actual occupations constrained only by the
+cumulative rank bounds \eqref{eq:cumulative-ranks}.  The passage to general
+$N\ge4$ is what makes the same three thresholds serve all $N$ simultaneously:
+each further electron contributes at least $\tau_2$ to the lower bound, and
+the constant screen adds $g$ per electron.
+\end{remark}
+
+\begin{remark}[Where $g$ enters]
+Lemma~\ref{lem:pauli} is applied to $h=h_0+g$.  Adding the constant $g$
+shifts every threshold by $g$ without changing any index, so the lower
+bound becomes
+\begin{equation}\label{eq:pauli-g}
+2(\tau_0+g)+2(\tau_1+g)+(N-4)(\tau_2+g)
+=2\tau_0+2\tau_1+(N-4)\tau_2+Ng ,
+\end{equation}
+which is precisely the combination appearing in hypothesis (d) of
+Theorem~\ref{thm:criterion-intro}.
+\end{remark}
+
+\subsection{Assembly: proof of the criterion}
+
+\begin{theorem}[Removal and occupation criterion]\label{thm:criterion}
+Let $N\ge4$ and let $U_0,g,\tau_0,\tau_1,\tau_2,\eps\in\R$ satisfy
+$\tau_0<\tau_1<\tau_2$, $\eps>0$, and
+\begin{enumerate}
+\item[\textup{(a)}] $E(N-1)\le U_0$, where $E(N)=E(N,4)$;
+\item[\textup{(b)}] $\displaystyle\sum_{i<j}\frac{r_i^2+r_j^2+\tfrac12}{d_{ij}}-4R
+\ge Ng$ for all $x\in(\R^3)^N$ with pairwise distinct coordinates;
+\item[\textup{(c)}] $\NegIndex(q_{0,\tau_0})=0$,
+$\NegIndex(q_{0,\tau_1})\le1$, $\NegIndex(q_{0,\tau_2})\le2$ and
+$\NegIndex(q_{\ell,\tau_2})=0$ for all $\ell\ge1$, with $q_{\ell,\tau}$ as in
+\eqref{eq:radial-form};
+\item[\textup{(d)}] $\displaystyle
+2\tau_0+2\tau_1+(N-4)\tau_2+Ng-\tfrac12U_0\;\ge\;\eps$.
+\end{enumerate}
+Then $E(N)=E(N-1)$ and $H_{N,4}$ has no nonzero $L^2$ eigenfunction with
+energy $\lambda\le E(N-1)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: one-body input.}  By Field~4 of the interface
+(centrifugal monotonicity, Lemma~\ref{lem:centrifugal} below),
+$\NegIndex(q_{\ell,\tau_2})=0$ for all $\ell\ge1$ follows from
+$\NegIndex(q_{1,\tau_2})=0$.  Hence, by Lemma~\ref{lem:radial} and
+Remark~\ref{rem:enat}, the operator $h_0$ of \eqref{eq:h0-form} satisfies
+\begin{equation}\label{eq:three-levels}
+\NegIndex(h_0-\tau_0)=0,\qquad
+\NegIndex(h_0-\tau_1)\le1,\qquad
+\NegIndex(h_0-\tau_2)\le2 .
+\end{equation}
+Indeed $\NegIndex(h_0-\tau)=\sum_{\ell\ge0}(2\ell+1)\NegIndex(q_{\ell,\tau})$
+and each summand with $\ell\ge1$ vanishes at $\tau_2$, so the three values
+of $\NegIndex(h_0-\tau_j)$ are exactly the $s$-wave values.
+
+\emph{Step 2: pointwise occupation.}  Lemma~\ref{lem:pauli} applied to the
+scalar operator $h=h_0+g$ on $L^2(\R^3)$, with \eqref{eq:three-levels},
+gives for every $u$ in the common form domain \eqref{eq:common-domain}, where
+$(h_0+g)_i$ denotes the spin-orbital extension acting on the $i$-th
+particle,
+\begin{equation}\label{eq:occ-final}
+\sum_{i=1}^N\ip{u,(h_0+g)_iu}\;\ge\;
+\bigl(2\tau_0+2\tau_1+(N-4)\tau_2+Ng\bigr)\norm{u}^2 .
+\end{equation}
+
+\emph{Step 3: contradiction.}  Suppose $H_{N,4}\Psi=E\Psi$ with
+$\norm{\Psi}=1$ and $E\le T:=E(N-1)$.  Then $E\le T\le U_0$ by (a), so
+Lemma~\ref{lem:partA} applies with $\beta=\tfrac12$ and $U=U_0$, and gives
+$\limsup_{R\to\infty}M_{\beta,U_0}[u_R]\le0$.  On the other hand,
+Lemma~\ref{lem:decomp} and hypothesis (b) give, for each $R$,
+\begin{equation}\label{eq:lower-M}
+\begin{aligned}
+M_{\beta,U_0}[u_R]
+&\ge\sum_{i=1}^N\ip{u_R,(h_0+g)_iu_R}-\tfrac12U_0\norm{u_R}^2\\
+&\ge\bigl(2\tau_0+2\tau_1+(N-4)\tau_2+Ng-\tfrac12U_0\bigr)\norm{u_R}^2
+\;\ge\;\eps\norm{u_R}^2 .
+\end{aligned}
+\end{equation}
+Since $\norm{u_R}\to1$, \eqref{eq:lower-M} contradicts
+$\limsup M_{\beta,U_0}[u_R]\le0$.  Hence no such eigenfunction exists, in
+particular no eigenvalue at or below $T$.
+
+\emph{Step 4: the energy equality.}  By HVZ \eqref{eq:hvz},
+$\sigma_{\mathrm{ess}}(H_{N,4})=[T,\infty)$.  If $E(N)<T$, then $E(N)$ is an
+eigenvalue strictly below the essential spectrum, contradicting Step~3.
+Since always $E(N)\le T$ by the interface property
+$E(N)\le E(N-1)$ (Field~1), we conclude $E(N)=T$.
+\end{proof}
+
+\begin{lemma}[Centrifugal monotonicity]\label{lem:centrifugal}
+For every $\tau\in\R$ and every $\ell\ge1$,
+$\NegIndex(q_{\ell,\tau})\le\NegIndex(q_{1,\tau})$, since
+$\ell(\ell+1)/(2r^2)\ge1/r^2=1\cdot 2/(2r^2)$.
+\end{lemma}
+
+\begin{proof}
+The forms $q_{\ell,\tau}$ differ only by the potential
+$\ell(\ell+1)/(2r^2)$; the map $\ell\mapsto\ell(\ell+1)$ is increasing, so
+the forms are increasing in $\ell$, and the negative index of a
+bounded-below form is monotone under form domination by the min--max
+principle \cite[Thm.~4.10]{teschl2009}.
+\end{proof}
+
+Theorem~\ref{thm:criterion-intro} is exactly Theorem~\ref{thm:criterion} in
+the notation of \eqref{eq:MbetaU}.  Its hypotheses (a)--(d) are discharged
+in Sections~\ref{sec:trial}--\ref{sec:riccati}.
+
+% ===========================================================================
+\section{Pillar P1: the neutral beryllium trial function}\label{sec:trial}
+% ===========================================================================
+
+Hypothesis (a) for all $N\ge5$ requires an upper bound on $E(4)=E(4,4)$ that
+is at least as small as $U_0=-\frac{289}{20}=-14.45$~Ha.  A closed-shell
+single determinant suffices; no multi-configuration expansion is needed.
+
+\subsection{The trial spinor}
+
+Let $\alpha=4$, $\gamma=1$ and
+\begin{equation}\label{eq:trial}
+\phi_{1s}(r)=e^{-4r},\qquad
+\phi_{2s}(r)=r\,e^{-r}-c\,e^{-4r},\qquad
+c=\frac{24\alpha^3}{(\alpha+\gamma)^4}=\frac{1536}{625}=\frac{24\cdot64}{625} .
+\end{equation}
+The constant $c$ is chosen so that $\phi_{1s}$ and $\phi_{2s}$ are
+orthogonal in the radial $L^2$ sense; with
+$\int_0^\infty r^ne^{-ar}\dd r=n!/a^{n+1}$,
+\begin{equation}\label{eq:orth}
+\int_0^\infty r^2\phi_{1s}(r)\phi_{2s}(r)\dd r
+=\frac{3!}{5^4}-\frac{1536}{625}\cdot\frac{2!}{8^3}
+=\frac{6}{625}-\frac{1536\cdot2}{625\cdot512}=0 .
+\end{equation}
+The trial spinor is the normalized Slater determinant of four spin orbitals,
+$\phi_{1s}\chi_\uparrow,\phi_{1s}\chi_\downarrow,
+\phi_{2s}\chi_\uparrow,\phi_{2s}\chi_\downarrow$; by the Rayleigh--Ritz
+principle \cite[Thm.~4.10]{teschl2009} the energy of this determinant
+bounds $E(4)$ from above.
+
+\subsection{Exact Slater--Condon energy}
+
+For a closed-shell ($1s^22s^2$) orthogonal radial determinant the
+Slater--Condon energy is
+\begin{equation}\label{eq:slater-condon}
+E_{\text{trial}}=2e_{1s}+2e_{2s}+J_{1s,1s}+4J_{1s,2s}-2K_{1s,2s}+J_{2s,2s},
+\end{equation}
+where $e_a$ is the one-electron energy (kinetic plus nuclear attraction) of
+the normalized orbital $a$ and
+\begin{equation}\label{eq:JK}
+J_{ab}=\int\!\!\int\frac{\abs{\phi_a(x)}^2\abs{\phi_b(y)}^2}{\abs{x-y}}\dd x\dd y
+,\qquad
+K_{ab}=\int\!\!\int\frac{\phi_a(x)\phi_b(x)\phi_a(y)\phi_b(y)}{\abs{x-y}}\dd x\dd y
+\end{equation}
+are the Coulomb and exchange integrals.  All of these are rational
+functions of $\alpha$ and $\gamma$: for radial functions the two-electron
+integrals reduce to the classical identity
+\begin{equation}\label{eq:radial-coulomb}
+\int\!\!\int\frac{f(\abs{x})g(\abs{y})}{\abs{x-y}}\dd x\dd y
+=16\pi^2\int_0^\infty r^2f(r)\Bigl[\frac1r\int_0^rs^2g(s)\dd s
++\int_r^\infty sg(s)\dd s\Bigr]\dd r ,
+\end{equation}
+and every remaining integral is a moment
+$\int_0^\infty r^ne^{-ar}\dd r=n!/a^{n+1}$.
+
+\begin{proposition}[Rational upper bound]\label{prop:trial}
+With $\alpha=4$, $\gamma=1$ and $c=1536/625$,
+\begin{equation}\label{eq:trial-value}
+E_{\text{trial}}(4,1)
+=-\frac{5340487529285657357740361}{369386059221814466028288}
+=-14.4577397981\ldots\;\text{Ha},
+\end{equation}
+and consequently
+\begin{equation}\label{eq:trial-bound}
+E(4,4)\;\le\;E_{\text{trial}}(4,1)\;<\;-\frac{289}{20}\;=\;-14.45\;\text{Ha}.
+\end{equation}
+The gap is $\frac{5340487529285657357740361}{369386059221814466028288}-\frac{289}{20}
+\approx 0.00774$~Ha.
+\end{proposition}
+
+\begin{proof}
+The value \eqref{eq:trial-value} follows from \eqref{eq:slater-condon},
+\eqref{eq:radial-coulomb} and the moment formula by exact rational
+arithmetic; in the formalization it is the statement
+\code{NeutralBeTrial.slater1s22s2Energy\_4\_1\_eq}, proved by
+\code{norm\_num} after expansion.  The comparison with $-\frac{289}{20}$ is
+\code{neutral\_be\_upper\_bound}.  Orthogonality
+\eqref{eq:orth} is \code{orthogonality\_1s\_2s}, an identity of Lebesgue
+integrals on $(0,\infty)$.
+\end{proof}
+
+\begin{corollary}[Hypothesis (a)]\label{cor:U0}
+For every $N\ge5$, $E(N-1)\le E(4)\le-\frac{289}{20}$.  Hence $U_0=-\frac{289}{20}$
+satisfies hypothesis (a) of Theorem~\ref{thm:criterion} for all $N\ge5$, and
+in particular for all $N\ge7$.
+\end{corollary}
+
+\begin{proof}
+Iterate $E(n)\le E(n-1)$ (Field~1, \eqref{eq:hvz}) from $n=N-1$ down to
+$4$, then apply Proposition~\ref{prop:trial}.
+\end{proof}
+
+\begin{remark}
+The bound $-\frac{289}{20}$ is deliberately coarse.  The high-precision
+variational value for neutral beryllium is $-14.66736$~Ha \cite{sims2014},
+roughly $0.21$~Ha lower; our margin of $0.0077$~Ha is nonetheless sufficient,
+because the screen and occupation margins are computed exactly and the
+budget closes at $+0.245$~Ha.  A tighter trial would improve the margin at
+$N=7$ but would not extend the range of $N$: the obstruction at $N=6$ is the
+sign of $\delta_6$ in Section~\ref{sec:screen}, not the size of $U_0$.
+\end{remark}
+
+% ===========================================================================
+\section{Pillar P2: the constant screen for all $N\ge7$}\label{sec:screen}
+% ===========================================================================
+
+Hypothesis (b) requires a lower bound for the weighted repulsion minus the
+linear nuclear attraction, uniform in the configuration and valid for all
+$N\ge7$.  Three ingredients combine: a two-body coercivity polynomial
+certified on the unit square, a family of positive semidefinite kernels that
+converts angular information into a negative linear term, and a tangent-line
+estimate for the reciprocal distances.
+
+\subsection{Two-body reduction}
+
+For a pair $(x_i,x_j)$ put $s=r_i+r_j>0$,
+\begin{equation}\label{eq:pair-vars}
+v=\frac{4r_ir_j}{(r_i+r_j)^2}\in[0,1],\qquad
+w=\frac{1+\langle\hat x_i,\hat x_j\rangle}{2}\in[0,1],\qquad
+t=2w-1=\langle\hat x_i,\hat x_j\rangle .
+\end{equation}
+Two exact algebraic identities hold:
+\begin{equation}\label{eq:pair-ids}
+\frac{r_i^2+r_j^2}{s^2}=1-\frac{v}{2},
+\qquad
+\frac{d_{ij}^2}{s^2}=1-vw ,
+\end{equation}
+the second following from
+$d_{ij}^2=r_i^2+r_j^2-2r_ir_jt=(r_i+r_j)^2-2r_ir_j(1+t)$,
+$2r_ir_j(1+t)=2r_ir_j\cdot2w=vws^2$ and $\abs{\hat x_i-\hat x_j}^2=2(1-t)$,
+so no further angular factor enters.  In the original coordinates $(x_i,x_j)$
+the ratio $v=4r_ir_j/s^2$ depends on the direction of approach to $s=0$
+($r_i=r_j=0$); on the compactified parameter square $(v,w)\in[0,1]^2$ the
+identities \eqref{eq:pair-ids} hold for every $(v,w)$, and every pairwise
+inequality below is applied only where $s=r_i+r_j>0$.
+
+\subsection{The coercivity polynomial and its $11$-leaf certificate}
+
+Let $P_1(t)=t$, $P_2(t)=(3t^2-1)/2$, $P_3(t)=(5t^3-3t)/2$ be the Legendre
+polynomials and define
+\begin{equation}\label{eq:m}
+m(v,w)=\frac{791}{1000}+\frac{17}{40}\,vP_1(t)+\frac1{25}\,vP_3(t)
++\frac{121}{2000}\,v^2P_2(t)+\frac{221}{2000}\,v^4P_2(t),
+\qquad t=2w-1 .
+\end{equation}
+The pair inequality
+\begin{equation}\label{eq:pair-goal}
+\frac{r_i^2+r_j^2}{d_{ij}}\;\ge\;(r_i+r_j)\,m(v,w)
+\end{equation}
+is, by \eqref{eq:pair-ids}, equivalent to
+\begin{equation}\label{eq:Q}
+Q(v,w):=\Bigl(1-\frac v2\Bigr)^2-(1-vw)\,m(v,w)^2\;\ge\;0
+\qquad\text{on }[0,1]^2 ,
+\end{equation}
+since $r_i+r_j>0$ and $(r_i+r_j)m\ge0$ on the range of $m$ under
+consideration.
+
+\begin{lemma}[Coercivity on the square]\label{lem:coercivity}
+$Q(v,w)\ge0$ for all $(v,w)\in[0,1]^2$.
+\end{lemma}
+
+\begin{proof}[Proof (computer-assisted, kernel-checked)]
+Multiply $Q$ by $4\cdot10^6$; the result is the integer-coefficient
+bivariate polynomial $\code{gridPoly}$ of bidegree $(9,7)$ recorded in
+\code{HomogeneousBe7.lean}.  Subdivide $[0,1]^2$ alternately in $v$ and $w$
+by bisection to depth $6$ and retain the leaves
+\begin{equation}\label{eq:leaves}
+\begin{aligned}
+&[0,\tfrac12]\times[0,1],\quad
+[\tfrac12,\tfrac34]\times[0,\tfrac12],\quad
+[\tfrac34,1]\times[0,\tfrac14],\quad
+[\tfrac34,1]\times[\tfrac14,\tfrac12],\\
+&[\tfrac12,\tfrac34]\times[\tfrac12,\tfrac34],\quad
+[\tfrac12,\tfrac58]\times[\tfrac34,1],\quad
+[\tfrac58,\tfrac34]\times[\tfrac34,1],\quad
+[\tfrac34,\tfrac78]\times[\tfrac12,\tfrac34],\\
+&[\tfrac78,1]\times[\tfrac12,\tfrac58],\quad
+[\tfrac78,1]\times[\tfrac58,\tfrac34],\quad
+[\tfrac34,1]\times[\tfrac34,1].
+\end{aligned}
+\end{equation}
+On each leaf the rescaled $2$D Bernstein coefficients of $\code{gridPoly}$,
+after clearing positive integer denominators, are all nonnegative integers;
+hence $Q\ge0$ on that leaf.  The leaves tile $[0,1]^2$.  In \Lean{} this is the
+theorem \code{minorant\_square\_nonneg}, and the certificate data are the
+$11$ leaves of \code{cert/homogeneous\_leaves.json}.
+\end{proof}
+
+\begin{corollary}[Pairwise form]\label{cor:pair}
+For all $x_i\ne x_j$,
+$\dfrac{r_i^2+r_j^2}{d_{ij}}\ge(r_i+r_j)\,m(v_{ij},w_{ij})$.
+\end{corollary}
+
+\subsection{Legendre--Laplace kernels and their diagonals}
+
+The polynomial $m$ was chosen so that each of its four nontrivial terms can
+be summed over pairs by a positive semidefinite kernel.  For
+$k\in\{1,2,4\}$ and $\ell\in\{1,2,3\}$ put
+\begin{equation}\label{eq:kernel}
+K_{k,\ell}(x,y)=(r_x+r_y)\Bigl(\frac{4r_xr_y}{(r_x+r_y)^2}\Bigr)^k
+P_\ell\bigl(\langle\hat x,\hat y\rangle\bigr),
+\qquad r_x=\abs x,\ r_y=\abs y .
+\end{equation}
+
+\begin{lemma}[Laplace--Legendre bound]\label{lem:laplace}
+For every $N\ge2$ and all pairwise distinct $x_1,\dots,x_N\in\R^3$,
+\begin{equation}\label{eq:laplace-bound}
+\sum_{1\le i<j\le N}K_{k,\ell}(x_i,x_j)\;\ge\;-R,
+\qquad R=\sum_ir_i ,
+\end{equation}
+and $K_{k,\ell}(x_i,x_i)=2r_i$.
+\end{lemma}
+
+\begin{proof}
+For $k\ge1$ and $r_x,r_y>0$,
+\begin{equation}\label{eq:laplace}
+\frac{1}{(r_x+r_y)^{2k-1}}
+=\frac{1}{(2k-2)!}\int_0^\infty u^{2k-2}e^{-ur_x}e^{-ur_y}\dd u ,
+\end{equation}
+so that, writing $K_{k,\ell}(x,y)=(4^k/(2k-2)!)r_x^kr_y^k
+P_\ell(\langle\hat x,\hat y\rangle)\int_0^\infty u^{2k-2}e^{-u(r_x+r_y)}\dd u$,
+the kernel is an integral of products of the form
+$r_x^k e^{-ur_x}r_y^ke^{-ur_y}P_\ell(\langle\hat x,\hat y\rangle)$.  By the
+addition theorem for spherical harmonics,
+$P_\ell(\langle\hat x,\hat y\rangle)=\frac{4\pi}{2\ell+1}
+\sum_{m=-\ell}^{\ell}Y_{\ell m}(\hat x)\overline{Y_{\ell m}(\hat y)}$, so
+each integrand is a positive semidefinite kernel on $\R^3$; an integral of
+positive semidefinite kernels with nonnegative weight is positive
+semidefinite.  Hence $\sum_{i<j}K_{k,\ell}(x_i,x_j)\ge-\tfrac12\sum_i
+K_{k,\ell}(x_i,x_i)$ for any positive semidefinite kernel, and the diagonal
+value is $K_{k,\ell}(x_i,x_i)=2r_i\cdot(4r_i^2/(4r_i^2))^kP_\ell(1)=2r_i$.
+This gives \eqref{eq:laplace-bound}.  In \Lean{} the statement is
+\code{laplace\_legendre\_pair\_bound}.
+\end{proof}
+
+\subsection{The homogeneous bound}
+
+Summing \eqref{eq:pair-goal} over pairs and inserting
+\eqref{eq:laplace-bound} for each term of $m$:
+the constant term contributes $\frac{791}{1000}\sum_{i<j}(r_i+r_j)
+=\frac{791}{1000}(N-1)R$, and the four $P$-terms contribute at least
+$-(\frac{17}{40}+\frac1{25}+\frac{121}{2000}+\frac{221}{2000})R
+=-\frac{636}{1000}R$ because their coefficient sums to $0.636$.
+
+\begin{lemma}[Homogeneous lower bound]\label{lem:homogeneous}
+For every $N\ge2$ and all pairwise distinct $x_1,\dots,x_N$,
+\begin{equation}\label{eq:homog}
+\sum_{1\le i<j\le N}\frac{r_i^2+r_j^2}{d_{ij}}
+\;\ge\;\frac{791N-1427}{1000}\,R
+\;=\;\Bigl(\delta_N+4\Bigr)R,
+\qquad
+\delta_N:=\frac{791N-5427}{1000} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Sum Corollary~\ref{cor:pair} over pairs, apply Lemma~\ref{lem:laplace} to
+each of the four $P$-terms, and use
+$\sum_{i<j}(r_i+r_j)=(N-1)R$.
+\end{proof}
+
+\subsection{Reciprocal distances and the Am--Gm step}
+
+\begin{lemma}[Tangent estimate]\label{lem:cauchy}
+For every $N\ge2$ and all pairwise distinct $x_1,\dots,x_N$,
+\begin{equation}\label{eq:cauchy}
+\sum_{1\le i<j\le N}\frac{1}{d_{ij}}\;\ge\;\frac{N^2(N-1)}{4R} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By convexity of $d\mapsto1/d$, for $a=2R/N$
+$\frac{a^2}{d_{ij}}\ge2a-d_{ij}\ge2a-(r_i+r_j)$, the last step by the
+triangle inequality.  Summing over the $\binom N2$ pairs,
+$a^2\sum_{i<j}1/d_{ij}\ge2a\binom N2-(N-1)R$, i.e.
+$\sum_{i<j}1/d_{ij}\ge2\binom N2/a-(N-1)R/a^2
+=\frac{N^2(N-1)}{2R}-\frac{N^2(N-1)}{4R}$, which is \eqref{eq:cauchy}.
+The \Lean{} statement is \code{cauchy\_pair\_bound}.
+\end{proof}
+
+\begin{theorem}[Constant screen]\label{thm:screen}
+For every $N\ge7$ and all pairwise distinct $x_1,\dots,x_N\in\R^3$,
+\begin{equation}\label{eq:screen-theorem}
+\sum_{1\le i<j\le N}\frac{r_i^2+r_j^2+\tfrac12}{d_{ij}}-4R
+\;\ge\;\frac{4N}{7} .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Adding $\tfrac12\sum_{i<j}1/d_{ij}$ to \eqref{eq:homog} and using
+Lemma~\ref{lem:cauchy},
+\begin{equation*}
+\sum_{i<j}\frac{r_i^2+r_j^2+\tfrac12}{d_{ij}}-4R
+\ge\delta_NR+\frac{N^2(N-1)}{8R} .
+\end{equation*}
+For $N\ge7$ we have $\delta_N\ge\delta_7=\frac{11}{100}>0$, so the
+arithmetic--geometric mean inequality applies:
+$\delta_NR+\frac{N^2(N-1)}{8R}\ge2\sqrt{\delta_NN^2(N-1)/8}
+=N\sqrt{\delta_N(N-1)/2}$.  It remains to check
+$N\sqrt{\delta_N(N-1)/2}\ge\frac47N$, i.e.
+$\delta_N(N-1)\ge\frac{32}{49}$.  Equivalently, keeping rationals,
+\begin{equation}\label{eq:discriminant}
+4\delta_N\frac{N^2(N-1)}{8}-\Bigl(\frac{4N}{7}\Bigr)^2
+=\frac{\delta_NN^2(N-1)}{2}-\frac{16N^2}{49}
+\;\ge\;\frac{17}{4900}N^2\;>\;0 ,
+\end{equation}
+where dividing \eqref{eq:discriminant} by $N^2>0$ gives the equivalent
+inequality $\frac12\delta_N(N-1)-\frac{16}{49}\ge\frac{17}{4900}$.  Both
+$\delta_N=\frac{791N-5427}{1000}$ and $N-1$ are positive and strictly
+increasing for $N\ge7$, so $\delta_N(N-1)$ is strictly increasing for
+$N\ge7$.  At $N=7$ we have $\delta_7=\frac{11}{100}$, so
+$\frac12\delta_7\cdot6-\frac{16}{49}=\frac{33}{100}-\frac{16}{49}
+=\frac{17}{4900}$ (equivalently, multiplying by $N^2=49$ gives
+$\frac{17}{100}$ on both sides of \eqref{eq:discriminant}), and strict
+inequality holds for every $N\ge8$.  This is the
+statement \code{constant\_screen\_ge\_seven} in \Lean{}, whose proof reduces
+to \code{nlinarith} on \eqref{eq:discriminant}.
+\end{proof}
+
+\begin{remark}[Why the method stops at $N=6$]\label{rem:why6}
+At $N=6$ one has $\delta_6=\frac{791\cdot6-5427}{1000}=-\frac{681}{1000}$,
+so the homogeneous bound is \emph{negative} and the Am--Gm step is
+vacuous; no choice of trial function or threshold repairs this, because
+$\delta_6<0$ is a statement about the two-body geometry alone.  Section
+\ref{sec:n6} shows that the failure is real: there is an explicit
+configuration whose weighted repulsion minus attraction grows like
+$(3\sqrt6-8)R$.
+\end{remark}
+
+% ===========================================================================
+\section{Pillar P3: four one-dimensional Riccati certificates}\label{sec:riccati}
+% ===========================================================================
+
+Hypothesis (c) asks for the negative indices of the radial forms
+$q_{\ell,\tau}$ at the three thresholds
+$\tau_0=-\frac{102}{25}$, $\tau_1=-\frac{81}{100}$, $\tau_2=-\frac25$, all
+below the critical exponent $-\frac38$, plus vanishing at $\ell=1$.
+
+\subsection{The supersolution criterion}
+
+\begin{lemma}[Riccati/Barta supersolution]\label{lem:supersolution}
+Let $J\subset(0,\infty)$ be an open interval and let
+$y\in C^{0,1}_{\mathrm{loc}}(J)$ satisfy the differential inequality
+\begin{equation}\label{eq:riccati-ineq}
+y'+y^2\;\le\;2W\quad\text{a.e.\ on }J ,
+\end{equation}
+where $W=W_{\tau,\ell}$ is as in \eqref{eq:radial-form}.  Then
+$q_{\ell,\tau}\ge0$ on $C_c^\infty(J)$, and by density on every
+$H^1_0(J)$-function supported in $J$.  Consequently the index of
+$q_{\ell,\tau}$ on $(0,\infty)$ is $0$ if $J=(0,\infty)$; it is at most $1$
+if one Dirichlet condition is imposed at a finite cut $c$, i.e.\ if
+$J=(0,c)$ and $J=(c,\infty)$ both carry nonnegative forms.
+\end{lemma}
+
+\begin{proof}
+For $u\in C_c^\infty(J)$, integrate
+$-\operatorname{Re}(\bar u'u)y=-\tfrac12(\abs{u}^2)'y$ by parts:
+\begin{equation}\label{eq:completion}
+\int_J\Bigl(\frac12\abs{u'}^2+W\abs{u}^2\Bigr)
+=\int_J\frac12\abs{u'-yu}^2+\int_J\Bigl(W-\frac12(y'+y^2)\Bigr)\abs{u}^2\ge0 ,
+\end{equation}
+using \eqref{eq:riccati-ineq}.  The index statement is the min--max
+principle applied to the decomposition of the form domain by the Dirichlet
+condition at $c$.
+\end{proof}
+
+\begin{lemma}[Multi-cut negative index bound]\label{lem:multicut}
+Let $\ell\ge0$ and $\tau\in\R$.  Let $0<c_1<\dots<c_k<\infty$ be finitely many
+cut points, $k\ge0$ (so $k=0$ means no cut at all), and put
+\begin{equation}\label{eq:Vk}
+\mathcal{V}_k\;:=\;\bigl\{u\in C_c^\infty(0,\infty):\ u(c_1)=\dots=u(c_k)=0\bigr\},
+\end{equation}
+which has codimension at most $k$ in the form core $C_c^\infty(0,\infty)$.
+Suppose there is a function $y\in C^{0,1}_{\mathrm{loc}}\bigl((0,\infty)
+\setminus\{c_1,\dots,c_k\}\bigr)$ such that
+\begin{equation}\label{eq:riccati-ineq-multi}
+y'+y^2\;\le\;2W_{\tau,\ell}\qquad\text{a.e.\ on }(0,\infty)\setminus\{c_1,\dots,c_k\},
+\end{equation}
+and such that at each cut $c_j$,
+\begin{equation}\label{eq:simple-pole}
+y(r)\;=\;\frac{1}{r-c_j}+O(1)
+\quad (r\to c_j)
+\end{equation}
+with $O(1)$ bounded on each one-sided approach (matching the ansatz
+\eqref{eq:y-ansatz}, where the residue $1$ cancels the second-order pole of
+$y'+y^2$ at $c_j$, while $y(r)=(\ell+1)/r+O(1)$ as $r\to0$).  Then
+$q_{\ell,\tau}[u]\ge0$ for all $u\in\mathcal{V}_k$, and consequently
+\begin{equation}\label{eq:multicut-concl}
+\NegIndex(q_{\ell,\tau})\;\le\;k .
+\end{equation}
+For $k=0$ this gives $\NegIndex(q_{\ell,\tau})=0$.  In particular the
+two-cut certificate of Table~\ref{tab:riccati} with $\ell=0$, $c_1=\frac12$,
+$c_2=\frac{40}{9}$ yields $\NegIndex(q_{0,\tau_2})\le2$.
+\end{lemma}
+
+\begin{proof}
+Let $u\in\mathcal{V}_k\subset C_c^\infty(0,\infty)$ and complete the square
+separately on each of the $k+1$ open subintervals
+\begin{equation*}
+(0,c_1),\quad (c_1,c_2),\quad\dots,\quad(c_{k-1},c_k),\quad(c_k,\infty),
+\end{equation*}
+on each of which $y$ is locally Lipschitz.  On a bounded subinterval
+$I=(\alpha,\beta)$ one integrates $-\operatorname{Re}(\bar u'u)y
+=-\tfrac12(\abs{u}^2)'y$ by parts on $[\alpha+\delta,\beta-\delta]$ and lets
+$\delta\downarrow0$; on the semi-infinite subinterval $I=(\alpha,\infty)$
+(where $\alpha=c_k$ for $k\ge1$, or $\alpha=0$ for $k=0$), one integrates by
+parts on $[\alpha+\delta,M]$ with a finite cutoff $M>\sup(\operatorname{supp} u)$
+and lets $\delta\downarrow0$ (and $M\to\infty$).  In both cases,
+\begin{equation}\label{eq:multi-completion}
+\int_I\Bigl(\frac12\abs{u'}^2+W_{\tau,\ell}\abs{u}^2\Bigr)
+=\int_I\frac12\abs{u'-yu}^2+\int_I\Bigl(W_{\tau,\ell}-\frac12(y'+y^2)\Bigr)\abs{u}^2
++\frac12\lim_{\delta\downarrow0,\,M\to\infty}\Bigl[y\abs{u}^2\Bigr]_{\alpha+\delta}^{\beta_M},
+\end{equation}
+where $\beta_M=\beta-\delta$ for bounded $I$ and $\beta_M=M$ for $I=(\alpha,\infty)$.
+All boundary limits vanish:
+\begin{itemize}
+\item \emph{The origin and infinity.}  Because $u\in C_c^\infty(0,\infty)$ has
+ compact support strictly inside $(0,\infty)$, $u$ vanishes identically in a
+ neighbourhood of $0$ and of $\infty$, so the boundary terms at $r\to0^+$
+ and $r\to\infty$ are identically zero.
+\item \emph{Each cut $c_j$.}  Since $u\in C_c^\infty(0,\infty)$ satisfies
+ $u(c_j)=0$, Taylor's theorem gives $u(r)=O(\abs{r-c_j})$, hence
+ $\abs{u(r)}^2=O(\abs{r-c_j}^2)$.  Combined with \eqref{eq:simple-pole},
+ $y(r)\abs{u(r)}^2=O(\abs{r-c_j})\to0$ from both sides.
+\end{itemize}
+Summing \eqref{eq:multi-completion} over the $k+1$ intervals and using
+\eqref{eq:riccati-ineq-multi} therefore yields $q_{\ell,\tau}[u]\ge0$ for
+every $u\in\mathcal{V}_k$.
+
+For the index bound, let $U\subset C_c^\infty(0,\infty)$ be any
+finite-dimensional subspace on which $q_{\ell,\tau}$ is negative definite
+(i.e.\ $q_{\ell,\tau}[u]<0$ for all $u\in U\setminus\{0\}$).  The linear
+evaluation map $\Phi:U\to\C^k$, $\Phi(u):=(u(c_1),\dots,u(c_k))$, has kernel
+$\ker\Phi=U\cap\mathcal{V}_k=\{0\}$, because a nonzero element of
+$U\cap\mathcal{V}_k$ would satisfy both $q_{\ell,\tau}[u]<0$ and
+$q_{\ell,\tau}[u]\ge0$.  Hence $\Phi$ is injective, so $\dim U\le k$.
+Taking the supremum over all such subspaces $U\subset C_c^\infty(0,\infty)$
+in the form-core variational characterization \eqref{eq:neg-minmax} yields
+\eqref{eq:multicut-concl}.
+\end{proof}
+
+\subsection{The reduced polynomial}
+
+We build $y$ of the form
+\begin{equation}\label{eq:y-ansatz}
+y(r)=\frac{\ell+1}{r}+\sum_{m=1}^{k}\frac{1}{r-c_m}+z(r),
+\end{equation}
+with $0<c_1<\dots<c_k<R_{\mathrm{end}}$ and $z$ continuous piecewise
+affine through a rational knot table
+$0=r_0<r_1<\dots<r_m=R_{\mathrm{end}}$; on $[R_{\mathrm{end}},\infty)$ we
+set $y=\alpha_{\mathrm{tail}}/r$.  Writing
+$Q(r)=\prod_{m=1}^k(r-c_m)$ and $u=Q'/Q$, the identity
+$u'+u^2=Q''/Q$ keeps the denominator $Q$ rather than $Q^2$, so that the
+second-order poles at $r=0$ and $r=c_m$ cancel identically.
+
+\begin{lemma}[Reduced inequality]\label{lem:reduced}
+Let $z$ be affine on $[lo,hi]$, $z(r)=z_0+s(r-lo)$, let
+$a(r)=r^2+\frac12$, and define
+\begin{equation}\label{eq:Rseg}
+\begin{aligned}
+R_{\mathrm{seg}}(r):=&\Bigl(-4a(r)-2\tau ra(r)-r^3\Bigr)Q(r)^2\\
+&-a(r)^2Q(r)\Bigl[2(\ell+1)\bigl(Q'(r)+z(r)Q(r)\bigr)
++r\bigl(Q''(r)+2z(r)Q'(r)+(s+z(r)^2)Q(r)\bigr)\Bigr] .
+\end{aligned}
+\end{equation}
+Then $R_{\mathrm{seg}}$ has degree at most $2k+7$ and, on every open knot
+interval $(lo,hi)$ that contains none of the points $0,c_1,\dots,c_k$,
+\begin{equation}\label{eq:Rseg-equiv}
+R_{\mathrm{seg}}(r)\;\ge\;0
+\quad\Longleftrightarrow\quad
+2W_{\tau,\ell}(r)-\bigl(y'(r)+y(r)^2\bigr)\;\ge\;0 ,
+\end{equation}
+the factor relating the two sides being $ra(r)^2Q(r)^2>0$.  Since the knot
+table contains the cut points, this covers every open knot interval on which
+$y$ is defined.  At a cut $c_m$, Lemma~\ref{lem:junctions} ensures that
+$2W_{\tau,\ell}-(y'+y^2)$ remains bounded across $c_m$ while $Q(r)^2$ has a
+double zero there, so the polynomial $R_{\mathrm{seg}}$ vanishes to at least
+second order at $c_m$.
+\end{lemma}
+
+\begin{proof}
+Multiply \eqref{eq:riccati-ineq} by $ra^2Q^2>0$ and use
+\eqref{eq:Vtau-check}: $2W_{\tau,\ell}(r)=2V_\tau+\ell(\ell+1)/r^2$, and
+\begin{equation}\label{eq:2Vtau}
+2V_\tau\,r\,a^2 \;=\; -4a-2\tau r a-r^3 ,
+\end{equation}
+because $2V_\tau\,r\,a^2=2r\bigl[-2r-r^{-1}-(\tau+\tfrac12)r^2-\tau/2\bigr]
+=-4r^2-2-2\tau r^3-r^3-\tau r$ and
+$-4a-2\tau ra-r^3=-4(\tfrac12+r^2)-2\tau r(\tfrac12+r^2)-r^3
+=-2-4r^2-\tau r-2\tau r^3-r^3$ coincide term by term.  Collecting the
+$r$-multiple of this expression, which is the first bracket of
+\eqref{eq:Rseg}, and the second bracket, which collects
+$y'+y^2-\ell(\ell+1)/r^2$ with denominator $rQ^2$ after multiplication,
+gives \eqref{eq:Rseg}.  The degree is at most $2+2k+3+2=2k+7$ at $k$ cuts.
+\end{proof}
+
+\begin{lemma}[Junction conditions]\label{lem:junctions}
+Suppose the knot table satisfies
+\begin{equation}\label{eq:junctions}
+\begin{aligned}
+z(0)&=-\frac{4}{\ell+1}+\sum_{m}\frac{1}{c_m},
+\qquad
+z(c_m)=-\frac{\ell+1}{c_m}-\sum_{n\ne m}\frac{1}{c_m-c_n},\\
+z(R_{\mathrm{end}})&=\frac{\alpha_{\mathrm{tail}}-(\ell+1)}{R_{\mathrm{end}}}
+-\sum_m\frac{1}{R_{\mathrm{end}}-c_m}.
+\end{aligned}
+\end{equation}
+Then the poles at $r=0$ and at $r=c_m$ cancel identically, and
+$R_{\mathrm{seg}}(0)=0$, $R_{\mathrm{seg}}(c_m)=R_{\mathrm{seg}}'(c_m)=0$;
+the tail is continuous at $R_{\mathrm{end}}$.
+\end{lemma}
+
+\begin{proof}
+At $r=0$ the cut residues combine with the choice
+$z(0)=-4/(\ell+1)+\sum_m1/c_m$ to give the effective expansion
+$y=(\ell+1)/r+z(0)-\sum_m1/c_m+O(r)=(\ell+1)/r-4/(\ell+1)+O(r)$.  Hence
+$y'+y^2$ has the $1/r^2$ part $(\ell+1)^2/r^2-(\ell+1)/r^2=\ell(\ell+1)/r^2$
+and the $1/r$ part $2(\ell+1)\bigl(-4/(\ell+1)\bigr)/r=-8/r$.  Since
+$2V_\tau\sim-8/r$, the two $-8/r$ terms cancel in
+$2W_{\tau,\ell}-(y'+y^2)$, and the surviving $\ell(\ell+1)/r^2$ is exactly
+the centrifugal pole carried by $2W_{\tau,\ell}$.  At a cut $c_m$, $y$ has residue $1$; the second-order pole of
+$y'$ cancels the second-order pole $1/(r-c_m)^2$ of $y^2$, and the
+first-order residue is $2(\ell+1)/c_m+2z(c_m)+2\sum_{n\ne m}1/(c_m-c_n)$,
+which vanishes by the displayed choice.  Both statements are identities in
+the reduced polynomial, whence the double zero at $c_m$.
+\end{proof}
+
+\begin{lemma}[Tail]\label{lem:tail}
+On $[R_{\mathrm{end}},\infty)$ set $y=\alpha_{\mathrm{tail}}/r$.  Then
+\begin{equation}\label{eq:Ttail}
+2W_{\tau,\ell}-\frac{\alpha(\alpha-1)}{r^2}\;\ge\;0
+\quad\Longleftrightarrow\quad
+T_{\mathrm{tail}}(r):=-4ra-2\tau r^2a-r^4
++\bigl(\ell(\ell+1)-\alpha(\alpha-1)\bigr)a^2\;\ge\;0 ,
+\end{equation}
+and $T_{\mathrm{tail}}$ has degree $4$.
+\end{lemma}
+
+\begin{proof}
+Multiply by $r^2a^2>0$ and use \eqref{eq:Vtau-check}.
+\end{proof}
+
+\subsection{The four certificates}
+
+Each certificate is a tuple $(\ell,\tau,\{c_m\},\alpha_{\mathrm{tail}},\{r_j\})$
+of rationals.  Positivity of $R_{\mathrm{seg}}$ on each knot interval and of
+$T_{\mathrm{tail}}$ on $[R_{\mathrm{end}},\infty)$ is certified by
+nonnegativity of all Bernstein coefficients at depth $0$, after clearing
+denominators to integers; the tail is certified by nonnegativity of the five
+Taylor coefficients of $T_{\mathrm{tail}}(R_{\mathrm{end}}+t)$.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+certificate & $\ell$ & $\tau$ & cuts $c_m$ & $R_{\mathrm{end}}$ &
+$\alpha_{\mathrm{tail}}$ & intervals & max input denom. & conclusion \\
+\midrule
+\code{certS0} & $0$ & $-\frac{102}{25}$ & --- & $\frac74$ & $-\frac{31}{19}$
+ & $29$ & $954$ & $\NegIndex(q_{0,\tau_0})=0$ \\
+\code{certS1} & $0$ & $-\frac{81}{100}$ & $\frac{11}{21}$ & $10$ & $-\frac{3}{17}$
+ & $73$ & $3383$ & $\NegIndex(q_{0,\tau_1})\le1$ \\
+\code{certS2} & $0$ & $-\frac25$ & $\frac12,\frac{40}{9}$ & $88$ & $\frac12$
+ & $55$ & $723800$ & $\NegIndex(q_{0,\tau_2})\le2$ \\
+\code{certP0} & $1$ & $-\frac25$ & --- & $\frac32$ & $\frac{5}{18}$
+ & $3$ & $225$ & $\NegIndex(q_{1,\tau_2})=0$ \\
+\midrule
+total & & & & & & $160$ & & all $\ell\ge1$ at $\tau_2$ \\
+\bottomrule
+\end{tabular}
+\caption{The four Riccati certificates.  Each interval passes its Bernstein
+test at depth $0$.  The column ``max input denom.'' is the maximum
+denominator of the \emph{input rational coefficients} of the certificate
+\code{cert/riccati\_certs.json} --- the knot abscissae and ordinates
+(including the junction ordinates fixed by \eqref{eq:junctions}), together
+with $\tau$ and $\alpha_{\mathrm{tail}}$; it is the field
+\code{maxDenominator} of that file, not an intermediate denominator of the
+Bernstein test.  In \Lean{}, the Bernstein test clears the denominators of the
+constructed rational polynomial $R_{\mathrm{seg}}$ (or its Bernstein
+coefficients) and checks integer numerators.  A zero minimum coefficient is attained on $10$ of the
+$160$ segments, namely those adjacent to a junction, and the global minimum
+of the Bernstein coefficients of each of the four certificates is $0$
+(Table~\ref{tab:stats}); so one verifies nonnegativity rather than strict
+positivity, which is exactly what \eqref{eq:Rseg} asserts.  The
+certificates are stored in \code{cert/riccati\_certs.json} and represented in \code{RiccatiData.lean}.}
+\label{tab:riccati}
+\end{table}
+
+\begin{theorem}[Certified indices]\label{thm:indices}
+The four certificates of Table~\ref{tab:riccati} satisfy
+$R_{\mathrm{seg}}\ge0$ on every knot interval and $T_{\mathrm{tail}}\ge0$ on
+the tail.  Consequently
+\begin{equation}\label{eq:indices}
+\NegIndex(q_{0,\tau_0})=0,\quad
+\NegIndex(q_{0,\tau_1})\le1,\quad
+\NegIndex(q_{0,\tau_2})\le2,\quad
+\NegIndex(q_{1,\tau_2})=0 .
+\end{equation}
+Combined with Lemma~\ref{lem:centrifugal}, $\NegIndex(q_{\ell,\tau_2})=0$
+for all $\ell\ge1$.
+\end{theorem}
+
+\begin{proof}
+Each certificate satisfies the structural conditions of
+Lemma~\ref{lem:junctions}, so its piecewise-affine $z$ and tail
+$\alpha_{\mathrm{tail}}/r$ splice into a function
+$y\in C^{0,1}_{\mathrm{loc}}((0,\infty)\setminus\{c_1,\dots,c_k\})$ with
+simple poles of residue~$1$ at the $k$ cut points (where $k=0,1,2,0$ for
+\code{certS0}, \code{certS1}, \code{certS2}, \code{certP0}, respectively).
+The exact rational Bernstein and shifted-Taylor checks certify
+$R_{\mathrm{seg}}\ge0$ on every open knot interval and $T_{\mathrm{tail}}\ge0$
+on $[R_{\mathrm{end}},\infty)$, so Lemmas~\ref{lem:reduced} and~\ref{lem:tail}
+yield $y'+y^2\le 2W_{\tau,\ell}$ a.e.\ on
+$(0,\infty)\setminus\{c_1,\dots,c_k\}$.  Applying Lemma~\ref{lem:multicut}
+with $k=0,1,2,0$ then gives $\NegIndex(q_{0,\tau_0})\le0$,
+$\NegIndex(q_{0,\tau_1})\le1$, $\NegIndex(q_{0,\tau_2})\le2$, and
+$\NegIndex(q_{1,\tau_2})\le0$.  Since $\NegIndex\ge0$, the first and fourth
+bounds force equality to $0$.
+\end{proof}
+
+\begin{remark}
+The tail exponent $\alpha_{\mathrm{tail}}$ is negative in
+\code{certS0} and \code{certS1}, which is legitimate: $y=\alpha/r$ with
+$\alpha\in\R$ is a perfectly good supersolution as long as the tail
+polynomial is nonnegative, and \eqref{eq:Ttail} contains
+$\alpha(\alpha-1)$, which is positive for $\alpha<0$.  For
+\code{certS2} the exponent is $\alpha=\frac12$, exactly the critical value;
+then $\alpha(\alpha-1)=-\frac14$ and the centrifugal term $\ell=0$ leaves
+\begin{equation}\label{eq:certS2-tail}
+T_{\mathrm{tail}}(r)=-4ra-2\tau r^2a-r^4+\tfrac14a^2
+=\tfrac{1}{20}r^4-4r^3+\tfrac{13}{20}r^2-2r+\tfrac1{16},
+\qquad a=\tfrac12+r^2,\ \tau=-\tfrac25 ,
+\end{equation}
+which is nonnegative on $[88,\infty)$; two arguments, either of which
+suffices, are given below.
+\begin{enumerate}
+\item[\textup{(i)}] \emph{Exact factor form.}  With $r_0=88$, one has
+ $r_0^3(r_0/20-4)=88^3\cdot(4.4-4)=88^3\cdot0.4>0$ and
+ $r_0(13r_0/20-2)=88\cdot(57.2-2)>0$; more importantly the identity
+ \begin{equation}\label{eq:certS2-identity}
+ T_{\mathrm{tail}}(r)\;=\;r^3\Bigl(\frac{r}{20}-4\Bigr)
+ +r\Bigl(\frac{13r}{20}-2\Bigr)+\frac1{16}
+ \end{equation}
+ holds for all $r>0$, and each summand is strictly positive for every
+ $r\ge88$ and increasing there: at $r=88$ the first is
+ $88^3(\frac{88}{20}-4)=88^3\cdot\frac25=\frac{1362944}{5}$ and the second is
+ $88(\frac{13\cdot88}{20}-2)=88\cdot\frac{276}{5}=\frac{24288}{5}$, while the
+ derivatives $\frac{r^3}{5}-12r^2$ and $\frac{13r}{10}-2$ are positive for
+ $r\ge88$.  The identity
+ follows by expanding the right-hand side and collecting powers.
+ In the formalization it is checked through the power representation of
+ \code{riccatiTailPoly}; the file \code{RadialRiccati.lean} shifts the tail
+ polynomial to $R_{\mathrm{end}}$ and checks the five resulting Taylor
+ coefficients.
+\item[\textup{(ii)}] \emph{The five Taylor coefficients.}  Expanding about
+ $r_0=88$, the coefficients of $1,t,t^2,t^3,t^4$ in
+ $T_{\mathrm{tail}}(88+t)$ are, in ascending order,
+ \begin{equation}\label{eq:certS2-taylor}
+ \frac{22195717}{80},\quad \frac{217394}{5},\quad \frac{25357}{20},\quad
+ \frac{68}{5},\quad \frac1{20},
+ \end{equation}
+ all strictly positive, so $T_{\mathrm{tail}}(88+t)\ge\frac{22195717}{80}$
+ for $t\ge0$.  This is the test \code{min(tail) >= 0}, applied to the five coefficients above; the
+ display is strictly stronger than nonnegativity.
+\end{enumerate}
+The reason $R_{\mathrm{end}}=88$ is so much larger than the other endpoints is
+that the critical exponent $\alpha=\frac12$ leaves a quartic tail whose small
+positive leading term $+\frac{1}{20}r^4$ overtakes the negative cubic term
+$-4r^3$ only above $r=80$, well beyond the other cut radii.
+\end{remark}
+
+% ===========================================================================
+\section{Assembly: proof of Theorem~\ref{thm:main}}\label{sec:assembly}
+% ===========================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $N\ge7$ and use the parameters \eqref{eq:params}.
+\emph{Hypothesis (a):} Corollary~\ref{cor:U0} gives $E(N-1)\le-\frac{289}{20}=U_0$.
+\emph{Hypothesis (b):} Theorem~\ref{thm:screen} gives the screen with
+$g=\frac47$.
+\emph{Hypothesis (c):} Theorem~\ref{thm:indices} gives the four index
+bounds at $\tau_0,\tau_1,\tau_2$, together with
+$\NegIndex(q_{\ell,\tau_2})=0$ for $\ell\ge1$.
+\emph{Hypothesis (d):} with $N\ge7$,
+\begin{equation}\label{eq:margin}
+2\tau_0+2\tau_1+(N-4)\tau_2+Ng-\tfrac12U_0
+=-\frac{191}{200}+\frac{6}{35}N
+\;\ge\;-\frac{191}{200}+\frac{6}{5}
+=\frac{49}{200}=\eps .
+\end{equation}
+Theorem~\ref{thm:criterion} then yields $E(N)=E(N-1)$ and the absence of
+$L^2$ eigenfunctions at or below $E(N-1)$, for every $N\ge7$.  Iterating
+gives $E(N)=E(6)$ for $N\ge6$ and $N_c(4)\le6$.
+\end{proof}
+
+\begin{remark}[Margin structure]
+The margin \eqref{eq:margin} has slope
+$\tau_2+g=-\frac25+\frac47=\frac{6}{35}>0$ in $N$, so the bound improves with
+$N$; only $N=7$ is critical.  At $N=7$ the contributions are
+$-\frac{204}{25}-1.62=-9.78$ from the two lowest thresholds
+$2\tau_0+2\tau_1$, $(N-4)\tau_2=-1.2$ from the top threshold, $Ng=4$ from the
+constant screen, and $+7.225$ from the trial energy $-\tfrac12U_0$; these sum
+to $-9.78-1.2+4+7.225=+0.245=\frac{49}{200}$.  (In general the screen
+contributes $\frac47N$.)  If one insisted on $\beta=\frac12$ and a constant
+screen, the only adjustable quantity is $g$.  We take
+$g=\frac47\approx0.5714$, a convenient rational slightly below the maximal
+AM--GM threshold $\sqrt{33/100}\approx0.57446$ that
+Theorem~\ref{thm:screen} can deliver at $N=7$ (there
+$\delta_7(N-1)=\frac{33}{50}$, so the AM--GM step admits any
+$g\le\sqrt{\delta_7(N-1)/2}=\sqrt{33/100}$); the clean rational $\frac47$
+keeps the certificate arithmetic exact and still leaves the positive
+discriminant \eqref{eq:discriminant}, equal to $\frac{17}{100}$ at $N=7$.
+\end{remark}
+
+% ===========================================================================
+\section{Formalization in Lean 4 and provenance grading}\label{sec:lean}
+% ===========================================================================
+
+\subsection{Architecture}
+
+All sources live in \code{Conjectures/BeIonization/}
+and are compiled with \textsf{Lean}~4.36.0 \cite{demoura2021} against Mathlib 4.36.0
+\cite{mathlib2020}.  The seven modules are listed in Table~\ref{tab:lean}.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrp{0.52\textwidth}@{}}
+\toprule
+module & lines & compile & content \\
+\midrule
+\code{Bernstein} & $299$ & $23$~s &
+$1$D and $2$D integer-scaled Bernstein positivity, De Casteljau
+subdivision, Taylor-shift check; soundness proofs \\
+\code{NeutralBeTrial} & $79$ & $26$~s &
+$1s/2s$ orthogonality as a Lebesgue integral, exact Slater--Condon energy,
+bound $\le-289/20$ \\
+\code{HomogeneousBe7} & $466$ & $61$~s &
+$11$-leaf bivariate certificate, Legendre--Laplace kernels, Cauchy estimate,
+constant screen for all $N\ge7$ \\
+\code{RadialRiccati} & $88$ & $23$~s &
+\code{RiccatiCert}, reduced segment and tail polynomials,
+\code{checkRiccatiCert} and its soundness \\
+\code{SpectralFramework} & $83$ & $22$~s &
+the five-field record \code{AtomicSpectralModel}; no \code{axiom} \\
+\code{RiccatiData} & $252$ & $83$~s &
+the four certificates as data and kernel-checked validity proofs \\
+\code{Main} & $61$ & $13$~s &
+assembly of the four headline theorems \\
+\midrule
+total & $1{,}328$ & $251$~s & full build and audit: $1{,}177.79$~s wall \\
+\bottomrule
+\end{tabular}
+\caption{The Lean modules, their size and their compile times in the original
+Lean 4.34.1 audit.  Each module was compiled in dependency order
+with a resource cap of two logical CPUs.}
+\label{tab:lean}
+\end{table}
+
+The main statements are:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.66\textwidth}@{}}
+\toprule
+name & statement \\
+\midrule
+\code{be\_nonbinding\_ge\_seven} &
+$\forall N\ge7$, $M.E\,N=M.E\,(N-1)\wedge\neg M.\code{HasEigenLeThreshold}\,N$ \\
+\code{be\_nonbinding\_seven} & the case $N=7$ \\
+\code{be\_nonbinding\_eight} & the case $N=8$ \\
+\code{be\_ionization\_bound\_le\_six} &
+$M.E\,N<M.E\,(N-1)\Rightarrow N\le6$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each is quantified over $M:\code{AtomicSpectralModel}$; the proofs use the
+five fields, the four certified Riccati data, Lemma~\ref{lem:centrifugal} in
+the form of \code{radial\_index\_mono\_ell}, and
+\code{constant\_screen\_ge\_seven}.
+
+\subsection{The five-field interface and its provenance}
+
+No Lean \code{axiom} is declared.  Five statements of infinite-dimensional
+functional analysis are collected
+in a record and passed as an explicit hypothesis.  Table~\ref{tab:prov}
+grades them.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}p{0.22\textwidth}p{0.42\textwidth}p{0.28\textwidth}@{}}
+\toprule
+field & mathematical content & provenance \\
+\midrule
+\code{hvz\_mono} & $E(N,4)\le E(N-1,4)$ for $N\ge2$ &
+HVZ theorem, \cite[Thm.~11.2]{teschl2009}, \cite{nam2012}:
+\textbf{established} \\
+\code{rayleigh\_ritz\_1s2\_2s2} &
+$E(4,4)\le\code{slater1s22s2Energy}\,\alpha\,\gamma$ for $\alpha,\gamma>0$ &
+min--max principle \cite[Thm.~4.10]{teschl2009} and Slater--Condon rules:
+\textbf{established} \\
+\code{quadratic\_removal\_constant\_screen} &
+$\beta=\frac12$, no moments, constant screen; concludes $E(N)=E(N-1)$ and
+absence of threshold eigenfunctions &
+\textbf{proved in this paper}, Theorem~\ref{thm:criterion}
+(Section~\ref{sec:criterion}) \\
+\code{radial\_index\_mono\_ell} &
+$\NegIndex(q_{\ell,\tau})\le\NegIndex(q_{1,\tau})$ for $\ell\ge1$ &
+form monotonicity, min--max \cite{teschl2009}:
+\textbf{established} \\
+\code{riccati\_supersolution} &
+$\code{RiccatiCertValid}\,c\Rightarrow
+\code{radialNegIndex}\,c.\ell\,c.\tau\le\#c.\text{cuts}$ &
+Barta--Sturm supersolution criterion, Lemma~\ref{lem:supersolution};
+cf.\ \cite[Appendix~D.2]{shelley2026}: \textbf{established} \\
+\bottomrule
+\end{tabular}
+\caption{Provenance grading of the five interface fields.  Fields 1, 2, 4 and
+5 are standard results with named sources; Field 3 is the composite lemma
+proved analytically in this paper.  The interface is an explicit hypothesis
+of the four headline theorems, not an axiom of the development.}
+\label{tab:prov}
+\end{table}
+
+\begin{remark}[Why Field~3 is not attributed to a source]
+\label{rem:field3}
+While the weighted removal proposition of \cite{shelley2026}
+(Proposition~3.4) is stated for general $N\ge2$, their helium application and
+occupation lemma are specialized to $N=4$ with weight $r^2+2$, two
+ordered-radius moments, a piecewise-affine screen and an exterior-gap
+apparatus.  That combination is not directly applicable here.
+Theorem~\ref{thm:criterion} is the specialization $\beta=\frac12$,
+$J=\varnothing$, constant screen $g$, arbitrary $N\ge4$, with a three-level
+occupation count and no exterior gaps; the proof had to be reorganized
+(Parts A, B, C) and the constant bookkeeping redone.  We therefore treat it as
+a result of this paper and prove it in full rather than cite it.
+\end{remark}
+
+\begin{remark}[Realizability and \code{ENat}]
+\label{rem:enat2}
+The field \code{radialNegIndex} is typed $\N\to\R\to\code{ENat}$ because
+the true index is $\top$ for $\tau>-\frac38$ at $\ell=0$
+(Remark~\ref{rem:enat}).  Typing it in $\N$ would make the record
+inhabited only by false statements, or force a hidden side condition; the
+$\Ncal$-valued version is exactly realizable for all $\tau$, and the
+certificates are used only below $-\frac38$, where the values are finite.
+The same care applies to the centering: the convention excludes spin, so
+each scalar radial eigenvalue at angular momentum $\ell$ carries
+multiplicity $2(2\ell+1)$ in $L^2(\R^3;\C^2)$, which is what fixes the
+cumulative ranks $\operatorname{rank}(\Pi_1\otimes I_{\C^2})\le2$ and
+$\operatorname{rank}(\Pi_{12}\otimes I_{\C^2})\le4$ used in
+Lemma~\ref{lem:pauli}.
+\end{remark}
+
+\subsection{Axiom audit}
+
+The repository script \code{scripts/verify\_axioms.sh} checks, for each
+listed declaration, that the constant is a theorem of the current
+module and that its axiom set is
+contained in the standard three.  All $23$ declarations pass with the exact
+set $[\code{propext},\code{Classical.choice},\code{Quot.sound}]$:
+$6$ in \code{Bernstein}, $4$ in \code{NeutralBeTrial}, $4$ in
+\code{HomogeneousBe7}, $1$ in \code{RadialRiccati}, $4$ in
+\code{RiccatiData} (all unconditional) and $4$ in \code{Main} (conditional
+on $M$).  A scan of all seven sources for
+\code{sorry}, \code{admit}, \code{axiom}, \code{native\_decide} and
+\code{ofReduceBool} returns zero matches.
+
+\subsection{What the formalization does and does not claim}
+
+The formalization certifies, unconditionally:
+\begin{enumerate}
+\item the $1$D and $2$D Bernstein positivity criteria and their soundness
+ (\code{Bernstein});
+\item the trial-state orthogonality, the exact rational Slater--Condon
+ energy and the bound $-289/20$ (\code{NeutralBeTrial});
+\item the $11$-leaf bivariate certificate, the Legendre--Laplace kernel
+ bound, the tangent estimate and the screen for all $N\ge7$
+ (\code{HomogeneousBe7});
+\item the soundness of the Riccati checker and the validity of the four
+ certificates (\code{RadialRiccati}, \code{RiccatiData}).
+\end{enumerate}
+Relative to the interface, it certifies the four headline statements.  It
+does not, and does not claim to, formalize the HVZ theorem, the min--max
+principle for the many-body form, or the supersolution criterion in
+infinite dimension; those are Fields 1, 2, 4 and 5, all with named
+sources, and Field 3 is proved on paper here.
+
+% ===========================================================================
+\section{Structural obstructions at $N=6$ ($\mathrm{Be}^{2-}$) and outlook}
+\label{sec:n6}
+% ===========================================================================
+
+The proof of Theorem~\ref{thm:main} fails at $N=6$ for a reason that can be
+located precisely: $\delta_6=-\frac{681}{1000}<0$ in
+Lemma~\ref{lem:homogeneous}.  This section reports what we established about
+that failure.  \emph{None} of the statements in this section is a theorem
+about $N=6$ or $N=5$.  They are of exactly two kinds: rigorous statements
+about specific inequalities (an asymptotic coefficient computed exactly, and
+a certified lower bound for $E(2,4)$), and finite numerical evidence whose
+margins were sampled over explicitly listed families and are reported as
+such.  Every sampled margin in those families is negative, and the named
+candidates admit exact rational upper bounds that are negative; we make no
+claim that a screen outside the tested families cannot work, and we do not
+claim that $N=6$ is unbound.
+
+\subsection{The tetrahedral escape channel}
+
+Take two electrons near the nucleus and four on the vertices of a regular
+tetrahedron of circumradius $R\to\infty$.  The six outer-outer distances are
+all $\sqrt{8/3}\,R$, the eight inner-outer distances are asymptotically $R$,
+and the two inner radii stay bounded.  Then
+\begin{equation}\label{eq:tetra}
+\sum_{i<j}\frac{r_i^2+r_j^2}{d_{ij}}-4R
+=\Bigl(6\cdot\frac{2R^2}{\sqrt{8/3}R}+8\cdot\frac{R^2}{R}-4\cdot4R\Bigr)+O(1)
+=\bigl(3\sqrt6-8\bigr)R+O(1),
+\end{equation}
+and $3\sqrt6-8\approx-0.6515<0$.  Because only two radii are bounded, the
+first two ordered-radius moments $q_1,q_2$ are bounded while
+$q_3\to\infty$; no bounded one-body field $g(r)$ and no penalty involving
+only $q_1,q_2$ can control this channel.  This is a rigorous statement about
+the family of weighted forms that use two moments, and it explains why
+Theorem~\ref{thm:screen} cannot be pushed to $N=6$ within that framework:
+the negative coefficient is the continuous limit of $\delta_6<0$.
+
+\subsection{A certified core bound and branchwise IMS gaps}
+
+To go beyond two moments one needs a third moment, hence an exterior gap for
+a core of at most two electrons, hence a lower bound for $E(2,4)$.  A
+sixth-order Hylleraas trial function $\exp(-4s)C(s,\xi,d)$ in the even
+$\xi$ sector gives expectation $\mu\approx-13.655556$~Ha with variance at
+most $0.000867$; with the spin-antisymmetric second eigenvalue bounded below
+by $-10$~Ha, Temple's inequality
+$E\ge\mu-(\lambda_2-\mu)^{-1}\lVert(H-\mu)\psi\rVert^2$ gives the rigorous
+bound
+\begin{equation}\label{eq:temple}
+E(2,4)\;>\;-\frac{6827897}{500000}\;=\;-13.655794\ \text{Ha}.
+\end{equation}
+With this core bound and the threshold assumption $E(5,4)\le E(4,4)\le U$
+(with $U=-14.665$~Ha as the working value, justified by the published
+high-precision variational Rayleigh--Ritz value $-14.66736$~Ha for neutral
+beryllium \cite{sims2014}),
+branchwise IMS localization with the cutoffs $b_1=1.25$, $b_2=1.5$,
+$b_3\in\{5.75,8\}$ certifies $119$ exterior gaps; representative values are
+$d_1=8.352187$, $d_2=1.742867$, $d_3=0.186944$ (at $b_3=5.75$) and
+$d_3=0.429562$ (at $b_3=8$), all with $U=-14.665$~Ha.
+
+With a third moment the only surviving linear channel has three inner and
+three outer electrons, and the equal-radius triangle configuration gives
+\begin{equation}\label{eq:triangle}
+3\cdot\frac{2R^2}{\sqrt3R}+9\cdot\frac{R^2}{R}-4\cdot3R
+=\bigl(2\sqrt3-3\bigr)R+O(1),
+\qquad 2\sqrt3-3\approx+0.4641>0 .
+\end{equation}
+For unequal radii the uniform three-electron bound
+$V_3\ge\frac{144}{125}\sum_{\text{out}}q$ and the nine cross-pair estimates
+\begin{equation}\label{eq:cross-pair}
+\frac{q_{\text{out}}^2+q_{\text{in}}^2}{d_{ij}}
+\;\ge\;q_{\text{out}}-q_{\text{in}}
+\qquad\text{(one inner, one outer)},
+\end{equation}
+which follow from $d_{ij}\le q_{\text{out}}+q_{\text{in}}$, give, summing
+\eqref{eq:cross-pair} over the nine inner--outer pairs,
+$V_6-4\sum q\ge\frac{19}{125}\sum_{\text{out}}q-7\sum_{\text{in}}q$, so a
+positive third-moment coefficient restores asymptotic positivity.  The
+asymptotic obstruction is therefore removed at third order.
+
+\subsection{Exact negative witnesses for one-body screens}
+
+What remains is a finite-radius deficit.  We tested two families
+systematically.
+
+\emph{Standard quadratic and linear-corrected weights.}  With
+$W(r)=r^2+\alpha r+\beta$, a $16$-knot piecewise-affine one-body screen
+$g(r)$, angular kinetic allocation $\theta\in[0,0.84]$, and dual potentials
+distinguishing the $s$ and non-$s$ channels, no positive margin was found;
+the free parameter $\alpha$ always converged to $0$ and forcing $\alpha>0$
+worsened the margin.  Outward-rounded rational enclosures on an explicit
+finite-element radial subspace and a $46$-dimensional pair basis
+($1$ and $P_\ell(\hat n_i\cdot\hat n_j)$, $\ell=1,2,3$) give rigorous
+\emph{upper} bounds for the best candidates: $-63554461/10000000=-6.3554461$~Ha
+for the scalar reference screen, and
+\begin{equation}\label{eq:pair-ref}
+-\frac{315141}{312500}=-1.0084512\ \text{Ha}
+\end{equation}
+for the angular screening candidate at $\beta=2.2$, $\theta=0.35$,
+$\eta=0.75$, even when the geometric support is replaced by the exact
+angular ground state.  At the rejected radius $q_4\approx1.44$, any
+fourth-moment penalty is inactive, since the smallest positive fourth-order
+gap radius is $b_4\ge14.52$.
+
+\emph{Core-vanishing $C^{1,1}$ weights.}  For a general $C^{1,1}$ radial
+weight $W=w+\beta$ one has the exact identity, for
+$\phi(x)=r^{-1}z(r)Y_{\ell m}(\hat x)$,
+\begin{equation}\label{eq:c11}
+\operatorname{Re}\int_{\R^3}W(r)\overline{\phi}\Bigl(-\frac12\Delta\phi\Bigr)\dd x
+=\int_0^\infty\Bigl[\frac{W}{2}\abs{z'}^2
++\Bigl(\frac{W\ell(\ell+1)}{2r^2}-\frac{w''}{4}\Bigr)\abs{z}^2\Bigr]\dd r ,
+\end{equation}
+in which the first-order term $W'/(2r)$ cancels $-\tfrac14\Delta w$ exactly
+and the $C^{1,1}$ regularity excludes a derivative jump measure.  We
+verified \eqref{eq:c11} independently on a Cartesian grid against direct
+three-dimensional differentiation for quadratic, hinge, piecewise-curvature
+and rational weights at $\ell=0,1$, with worst absolute error
+$3.83\times10^{-4}$ at mesh $h=0.05$.  Within this family:
+\begin{itemize}
+\item At $\beta=0$ the removal form has a rigorous analytic \emph{upper}
+ bound $-1.125$ for every $r_0>0$ and $-2.25$ at $r_0=0$: put three $s$
+ orbitals inside the zero-weight core and three on shrinking logarithmic
+ annuli $y=r-r_0$, where each orbital costs $-\frac38+\pi^2/(2L^2)$, and
+ antisymmetrize.  No single-body screen can repair a form whose infimum is
+ already negative.
+\item At $\beta>0$ we optimized $192$ fixed shapes (112 hinge, 80 other)
+ over $\beta\in[0,2]$, $\theta\in\{0,0.35\}$ and $r_0\in[0,2]$ jointly with
+ the screen, the moment coefficients and the piecewise curvature.  Every
+ sampled margin is negative (best $-0.012187$); the rational enclosure for
+ the best joint candidate at $\beta=0.01$,
+ $\theta=0.55$ is
+ \begin{equation}\label{eq:joint}
+ -\frac{17977}{5000000}=-0.0035954 ,
+ \end{equation}
+ i.e.\ $-0.35954$~Ha per unit $\beta$, with exact radial upper bound
+ $-\frac{2050057}{5000000}$ and exact geometric upper envelope
+ $\frac{129883}{500000}$.  The deficit scales like $O(\beta)$ and does not
+ change sign.
+\item Superquadratic weights $w=r^p$, $p>2$, make the one-body infimum
+ $-\infty$ for every $\beta\ge0$: the log-annulus trial
+ $z=r^{-(p-1)/2}\sin(\pi\log(r/R)/L)$ gives
+ $\frac L2\bigl(\frac{1-p^2}{8}+\frac{\pi^2}{2L^2}\bigr)<0$ in the numerator
+ while the squared norm scales as $R^{2-p}$.  For $p=3$, $\beta=2$ the
+ Rayleigh quotients at $R=1,10,100,1000$ are $-11.38,-99.40,-992.36,
+ -9923.48$.
+\item Fermionic angular symmetry gives no additive gain at distinct radii:
+ a fully antisymmetric extension of an arbitrary angular trial function over
+ disjoint radial shells has the same energy expectation, so the guaranteed
+ fixed-distinct-radius gain is $0$.  (On a common sphere at $r=1.44$ an
+ angular CI at $l_{\max}=4$ does show a fermionic energy about $0.669$ above
+ the bosonic one, $20.673$ versus $20.003$, but this does not extend to
+ neighbouring unequal radii.)
+\end{itemize}
+
+\subsection{Outlook}
+
+Two conclusions seem warranted.  First, the obstruction is not a defect of
+the constant-screen design: every sampled configuration across the tested
+families --- including core-vanishing $C^{1,1}$ weights and joint
+reoptimization of the weight, field, moments and curvature --- yields a
+negative margin, and the named candidates admit rigorous exact-rational
+negative upper bounds.  This
+suggests that proving $N_c(4)\le5$ by this route requires going beyond the
+tested radial-screen ans\"atze, rather than that no one-body decomposition can
+work.  Second, the natural next step is a genuine two-body operator: at
+$\beta=2.2$, replacing the inner pair by independent hydrogenic bounds costs
+about $2.344$~Ha per unit $\beta$, while peeling
+$\beta H_{2,4}$ without spatial localization costs even more
+($-33.14$ observed).  A viable strategy must localize the two-electron core
+in space and couple it to the outer electrons through a smooth cutoff,
+balancing the IMS error, the cross-Coulomb repulsion and the weighted
+kinetic energy.  For $N_c(4)=4$ an additional ingredient is needed on the
+$N=5$ side: a certified high-precision upper bound for neutral beryllium
+substantially better than our single-determinant $-14.4577$~Ha, together
+with three- and four-electron core lower bounds in the spirit of the
+rigorous atomic energy bounds of \cite{ireland2022lower,king1995}.
+
+% ===========================================================================
+\section{AI-assisted research and verification disclosure}\label{sec:ai}
+% ===========================================================================
+
+\subsection*{Scope and statement}
+
+In accordance with the ChemRxiv policy on the use of generative artificial
+intelligence, we disclose the following.  AI systems were used as
+instruments of proof \emph{exploration}, certificate construction and
+manuscript preparation.  Specifically, AI assistance was used to
+(i) search for the constant-screen parameter set
+$(\beta,g,U_0,\tau_0,\tau_1,\tau_2)$ and to propose the trigonometric
+minorant $m$ of \eqref{eq:m}; (ii) shoot, knot and subdivide the Riccati
+certificates until every interval certifies at Bernstein depth $0$;
+(iii) generate the Lean~4 sources and the exact-rational Python certificate
+suite; and (iv) draft and revise this manuscript.  The role of AI was
+instrumental: it proposed candidates, it did not certify them.
+
+\subsection*{AI systems used and their roles}
+
+The following systems were used, each in the role indicated.  No system
+produced a certified fact; every certified fact is a rational identity or
+inequality re-checked in exact rational arithmetic and, independently, by the
+Lean kernel, as detailed below.
+\begin{itemize}
+\item Anthropic's Claude models: certificate-knot proposal and subdivision,
+ Lean~4 sources under human review, exact-rational certificate-suite
+ implementation, manuscript drafting and revision, and the exploratory
+ floating-point screening for $N=6$.
+\item DeepSeek models: complementary exploratory calculation, including
+ parameter search for the screen and trial functions and numerical
+ re-derivation of the constant-screen and trial-energy arithmetic.
+\item OpenAI's GPT models: independent cross-model technical audit of the
+ proof structure, the constants and the manuscript, in two review rounds,
+ with the findings each round addressed item by item.
+\item Google's Gemini models: drafting and editorial revision of
+ human-readable prose, and an independent check of the literature
+ attributions.
+\end{itemize}
+Two model families were used deliberately for the audit, so that the review
+of the argument would not be a second pass of the model that produced it.
+
+\subsection*{The two-stage workflow for the main result}
+
+The proof of Theorem~\ref{thm:main} was produced by a two-stage pipeline,
+and the distinction between the stages is the reason that no proved statement
+depends on floating point.
+\begin{enumerate}
+\item \emph{Proposal stage (floating point, exploratory).}  The shooting procedure solves the radial comparison equation by
+ fourth-order Runge--Kutta shooting in double precision in the variable
+ $s=\log r$, from $r=10^{-7}$ to $r=4096$ with step $10^{-3}$, and bisects
+ the sign changes of the radial solution $u$ to locate its zeros $c_m$, where
+ the Riccati slope $y=u'/u$ has simple poles of residue~$1$.  The resulting slopes are divided into
+ piecewise-affine segments, each rational knot $(r_j,z(r_j))$ being rounded
+ to a rational with a fixed denominator.  The knot values $z(0)$, $z(c_m)$
+ and $z(R_{\mathrm{end}})$ are then reset from the exact junction
+ conditions \eqref{eq:junctions}, so that the singular terms in the Riccati
+residual $2W_{\tau,\ell}-(y'+y^2)$ cancel identically (while $y$ itself retains
+its simple poles of residue~$1$ at each cut $c_m$).
+\item \emph{Exact stage (rational and integer arithmetic, unconditional).}
+ Every floating-point output is converted to an exact rational, and the
+ resulting certificate is verified unconditionally in exact rational
+ arithmetic: the reduced polynomial $R_{\mathrm{seg}}$ is formed as an exact
+ rational polynomial, its Bernstein coefficients are computed from
+ \eqref{eq:bern-coeff} in exact rationals, and their signs are decided.  The
+ same data are re-emitted as \code{RiccatiData.lean} and re-checked by the
+ \textup{Lean}~4.36.0 kernel, which knows nothing of the shooting and sees
+ only the rationals.  The soundness of the checker,
+ $\code{checkRiccatiCert}\Rightarrow\code{RiccatiCertValid}$, is an
+ unconditional kernel-checked theorem (while the passage from
+ $\code{RiccatiCertValid}$ to $\NegIndex\le\#\text{cuts}$ is encapsulated by
+ Field~5, \code{riccati\_supersolution}, of the spectral interface), so the
+ finite-dimensional verification does not depend on the numerical trajectory
+ that proposed the certificate.
+\end{enumerate}
+The float-to-rational conversion discards the shooting solution entirely:
+the certificate is a finite list of rationals, and its validity is a
+conjunction of finitely many rational inequalities.  A defect in the
+shooting could only produce a certificate that fails the exact test.  The
+$N=6$ screening of Section~\ref{sec:n6} is exploratory in the same sense;
+the certified statements there are exact rational evaluations of specific
+rational functionals, and the Temple variance for the $N=6$ core bound
+\eqref{eq:temple} is upper-bounded in exact rational arithmetic
+before being substituted into the rational
+Temple lower bound.
+
+\subsection*{What is verified, and how}
+
+The verification chain has no probabilistic step.
+\begin{enumerate}
+\item \emph{Finite-dimensional claims.}  Every polynomial inequality used in
+ the proof --- the $11$-leaf bivariate certificate, the $160$ one-dimensional
+ Bernstein intervals, the tail Taylor coefficients, the exact Slater--Condon
+ energy, the orthogonality identity, the screen arithmetic and the
+ occupation margin --- is an inequality between rationals or a statement
+ about integer-scaled Bernstein coefficients.  Each is evaluated in exact
+ rational or integer arithmetic in Python and,
+ independently, by the \textsf{Lean}~4.36.0 kernel.  Neither evaluation uses
+ floating point.
+\item \emph{Formal statements.}  The $23$ audited declarations are checked by
+ the kernel to depend only on \code{propext}, \code{Classical.choice} and
+ \code{Quot.sound}.  No \code{sorry}, \code{admit}, \code{axiom},
+ \code{native\_decide} or \code{ofReduceBool} occurs anywhere in the seven
+ modules, so no computation is trusted beyond the kernel's own reduction.
+\item \emph{Analytic statements.}  The criterion of
+ Section~\ref{sec:criterion}, the reduction of Section~\ref{sec:riccati} and
+ the estimates of Section~\ref{sec:screen} are proved in the text; every
+ constant was recomputed by hand from the displayed formulas and
+ cross-checked against the certificate data before submission.  The
+ provenance of each unformalized interface field is recorded in
+ Table~\ref{tab:prov}.
+\item \emph{Human oversight and accountability.}  The decision to claim
+ $N_c(4)\le6$ and to leave $N=6,5$ open, the reading of the literature, the
+ choice of what to regard as proved, and the responsibility for the text and
+ for the claims rest with the authors.  The authors verified the manuscript
+ against the certificate data and the Lean sources before submission, and the
+ AI systems are not credited with any step of that verification.
+\end{enumerate}
+
+\subsection*{Reproducibility as an audit trail}
+
+The certificate data are stored in machine-readable form
+(\code{cert/riccati\_certs.json}, \code{cert/homogeneous\_leaves.json}).  No \emph{proved} result in this manuscript depends on
+floating-point arithmetic: the proved bound $N_c(4)\le6$, the exact
+Slater--Condon trial energy, the screen and occupation arithmetic, and the
+exact-rational negative witnesses of Section~\ref{sec:n6} are all evaluated
+in exact rational or integer arithmetic.  Floating-point computation, an
+optimizer trajectory and a random seed entered only the exploratory $N=6$
+numerical screening used to \emph{propose} parameters and candidate screens,
+never a certified step.
+
+% ===========================================================================
+\section{Reproducibility}\label{sec:repro}
+% ===========================================================================
+
+From the repository root:
+
+\begin{enumerate}
+\item Confirm the absence of forbidden commands:
+\begin{verbatim}
+rg -n -w "sorry|admit|axiom|native_decide|ofReduceBool" \
+  Conjectures/BeIonization -g "*.lean"
+\end{verbatim}
+(expects no match, exit status $1$).
+\item Compile the seven modules in dependency order:
+\begin{verbatim}
+LEAN_NUM_THREADS=4 lake build Conjectures.BeIonization.Main
+\end{verbatim}
+\item Audit all $23$ declarations (Bash):
+\begin{verbatim}
+audit() {
+  local mod=$1 ns=BeIonization decl
+  local -a names=()
+  shift
+  if [[ $mod != Main ]]; then ns=$ns.$mod; fi
+  for decl do names+=("$ns.$decl"); done
+  bash scripts/verify_axioms.sh --profile standard_only \
+    "Conjectures.BeIonization.$mod" "${names[@]}"
+}
+audit Bernstein checkBernstein1D_sound shiftPoly_eval \
+  shiftPoly_nonneg checkBernstein2D_sound boxes_sound \
+  checkSubdivided_sound
+audit NeutralBeTrial orthogonality_moments orthogonality_1s_2s \
+  slater1s22s2Energy_4_1_eq neutral_be_upper_bound
+audit HomogeneousBe7 minorant_square_nonneg \
+  laplace_legendre_pair_bound cauchy_pair_bound \
+  constant_screen_ge_seven
+audit RadialRiccati riccatiCertValid_of_check
+audit RiccatiData certS0_valid certS1_valid certS2_valid certP0_valid
+audit Main be_nonbinding_ge_seven be_nonbinding_seven \
+  be_nonbinding_eight be_ionization_bound_le_six
+\end{verbatim}
+\item Rebuild this manuscript:
+\begin{verbatim}
+bash Conjectures/BeIonization/paper/build.sh
+\end{verbatim}
+\end{enumerate}
+
+\appendix
+
+% ===========================================================================
+\section{Bernstein positivity criteria}\label{app:bernstein}
+% ===========================================================================
+
+For completeness we record the two criteria that carry all polynomial
+certificates, in the integer-scaled form used in \Lean{}.
+
+\begin{definition}[Bernstein coefficients]\label{def:bernstein}
+Let $p\in\Q[r]$ have degree $n$ and let $[lo,hi]\subset\R$ with $lo<hi$.
+Writing $p(lo+(hi-lo)\sigma)=\sum_{k=0}^n b_k\binom nk\sigma^k(1-\sigma)^{n-k}$
+defines the Bernstein coefficients $b_0,\dots,b_n$ of $p$ on $[lo,hi]$.  They
+are given explicitly by
+\begin{equation}\label{eq:bern-coeff}
+b_k=\sum_{j\le k}\frac{p^{(j)}(lo)}{j!}\,(hi-lo)^j\,
+\frac{\binom kj}{\binom nj}
+=\sum_{j\le k}p^{(j)}(lo)\,\frac{\binom kj(hi-lo)^j}{j!\,\binom nj},
+\end{equation}
+and are rational when $p,lo,hi$ are.  The divisor $\binom nj$ in the $j$-th
+term is indispensable: writing $p(lo+(hi-lo)\sigma)=\sum_{j=0}^n a_j\sigma^j$
+with $a_j=p^{(j)}(lo)(hi-lo)^j/j!$, expanding
+$\sigma^j=\sigma^j\bigl(\sigma+(1-\sigma)\bigr)^{n-j}
+=\sum_{k=j}^n\binom{n-j}{k-j}\sigma^k(1-\sigma)^{n-k}
+=\sum_{k=j}^n\frac{\binom kj}{\binom nj}\binom nk\sigma^k(1-\sigma)^{n-k}$,
+and collecting the coefficient of $\binom nk\sigma^k(1-\sigma)^{n-k}$ yields
+$b_k=\sum_{j=0}^k a_j\binom kj/\binom nj$, which is
+\eqref{eq:bern-coeff}.  For instance, $p(\sigma)=\sigma^2$ on $[0,1]$ has
+$n=2$, $a_2=1$ and $a_0=a_1=0$, and \eqref{eq:bern-coeff} returns
+$b_0=b_1=0$, $b_2=1$, as it should.
+\end{definition}
+
+\begin{lemma}[$1$D criterion]\label{lem:bern1}
+If $b_k\ge0$ for all $k$, then $p(r)\ge0$ for all $r\in[lo,hi]$.
+\end{lemma}
+
+\begin{proof}
+The Bernstein basis $\{\binom nk\sigma^k(1-\sigma)^{n-k}\}$ is a partition
+of unity on $[0,1]$ with nonnegative elements.
+\end{proof}
+
+The \Lean{} checker \code{checkBernstein1D} clears denominators
+($b_k=N_k/D$ with $D>0$ integral) and tests $N_k\ge0$, so no rational GCD
+arithmetic is performed; its soundness is \code{checkBernstein1D\_sound}.
+The $2$D criterion applies the same test on each leaf after the affine
+change of variables; the kernel-checked interface is
+\code{checkBernstein2D\_sound}, \code{boxes\_sound} and
+\code{checkSubdivided\_sound}, the last allowing recursive bisection to
+depth $d$.  The tail test uses the Taylor shift
+$T_{\mathrm{tail}}(R_{\mathrm{end}}+t)$, whose coefficients must be
+nonnegative for $t\ge0$ (\code{shiftPoly\_nonneg}).
+
+% ===========================================================================
+\section{Certificate data}\label{app:data}
+% ===========================================================================
+
+Table~\ref{tab:riccati} lists the four Riccati certificates.  We record
+additional data needed to replay them.  For \code{certS0} the knot table has
+$30$ entries from $r_0=0$ with $z(0)=-4$ to $r_m=\frac74$; the largest
+free denominator is $954$ and the largest input denominator, which also
+covers the fixed junction ordinates, $\tau$ and $\alpha_{\mathrm{tail}}$, is
+$954$ as well, so the integers tested by \code{by decide} stay small.  For
+\code{certS1} the knot table has $74$ entries, the cut is at
+$c_1=\frac{11}{21}$, and the largest free denominator is $2041$, while the
+largest input denominator --- the ordinate at the outer endpoint, fixed by
+the continuity condition \eqref{eq:junctions}, rather than a free knot
+coordinate --- reaches $3383$.  For \code{certS2} the cuts are
+$c_1=\frac12$ and $c_2=\frac{40}{9}$, the table has $56$ entries, the tail
+radius is $88$, the largest free denominator is $1993$, and the largest
+input denominator $723800$ is again the ordinate at $R_{\mathrm{end}}$ fixed
+by \eqref{eq:junctions}.  For \code{certP0} the table has $4$ entries, the tail
+radius is $\frac32$, and the largest input denominator is $225$.
+
+The Bernstein coefficients themselves are fractions whose denominators are
+the common denominators cleared by the checker; the data column
+``max input denom.'' of Table~\ref{tab:riccati} refers only to the input
+rationals, and must not be confused with those intermediate denominators.
+
+The minimum Bernstein coefficient is $0$ on exactly $10$ of the $160$
+segments, namely the segments adjacent to a junction zero of
+Lemma~\ref{lem:junctions}; on the remaining $150$ segments it is strictly
+positive.  In each of the four certificates the global minimum over all its
+segments is exactly $0$ (Table~\ref{tab:stats}).  Consequently the
+certificates prove $R_{\mathrm{seg}}\ge0$ and not $R_{\mathrm{seg}}>0$; this
+is the correct strength, because the reduced polynomial vanishes identically
+at the junctions.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+certificate & knots & segments & max free denom. & max input denom. &
+segments with minimum $0$ \\
+\midrule
+\code{certS0} & $30$ & $29$ & $954$ & $954$ & $1$ \\
+\code{certS1} & $74$ & $73$ & $2041$ & $3383$ & $3$ \\
+\code{certS2} & $56$ & $55$ & $1993$ & $723800$ & $5$ \\
+\code{certP0} & $4$ & $3$ & $225$ & $225$ & $1$ \\
+\midrule
+total & $164$ & $160$ & & & $10$ \\
+\bottomrule
+\end{tabular}
+\caption{Sizes and Bernstein statistics of the certificate data.
+``Max free denom.'' is the largest denominator among the free knot abscissae
+and ordinates; ``max input denom.'' additionally includes the junction
+ordinates fixed by \eqref{eq:junctions} and the rationals $\tau$ and
+$\alpha_{\mathrm{tail}}$.  Both are input data of the certificate.  The last
+column counts the segments whose minimum Bernstein coefficient is exactly
+$0$; on the other $150$ segments of the total it is strictly positive.}
+\label{tab:stats}
+\end{table}
+
+The $11$-leaf certificate is stored as a list of rectangles with their
+bisection paths (\code{"0"}, \code{"100"}, \code{"1010"}, \ldots{}) together
+with the subdivision depth $6$ and the alternating split order $(v,w)$; see
+\code{cert/homogeneous\_leaves.json}.
+
+% ===========================================================================
+\section{Exact arithmetic tables}\label{app:arith}
+% ===========================================================================
+
+\subsection*{A.3.1 The trial energy}
+
+\begin{align*}
+E_{\text{trial}}(4,1)
+&=-\frac{5340487529285657357740361}{369386059221814466028288},\\
+-\frac{289}{20}-E_{\text{trial}}(4,1)
+&=\frac{14294867652191618157997}{1846930296109072330141440}>0 .
+\end{align*}
+Numerically $E_{\text{trial}}=-14.4577397981$ and the gap to
+$-\frac{289}{20}$ is $7.7398\times10^{-3}$~Ha.
+
+\subsection*{A.3.2 The screen}
+
+With $\delta_N=(791N-5427)/1000$: $\delta_6=-\frac{681}{1000}$,
+$\delta_7=\frac{11}{100}$, and $\delta_N>0$ for $N\ge7$.  The panel of
+constants used in Theorem~\ref{thm:screen} is
+\begin{equation*}
+4\delta_7\frac{7^2\cdot6}{8}-\Bigl(7\cdot\frac47\Bigr)^2
+=\frac{17}{100}>0,
+\qquad
+4\delta_N\frac{N^2(N-1)}{8}-\Bigl(\frac{4N}{7}\Bigr)^2\ge\frac{17}{4900}N^2 .
+\end{equation*}
+
+\subsection*{A.3.3 The occupation margin}
+
+\begin{equation*}
+2\tau_0+2\tau_1+(N-4)\tau_2+Ng-\tfrac12U_0
+=-\frac{204}{25}-\frac{81}{50}-\frac{2}{5}N+\frac85+\frac{4}{7}N+\frac{289}{40}
+=-\frac{191}{200}+\frac{6}{35}N ,
+\end{equation*}
+and at $N=7$ this equals $\frac{49}{200}=0.245$~Ha.  The slope
+$\tau_2+g=\frac{6}{35}$ is positive, so the margin is minimal at $N=7$.
+
+\subsection*{A.3.4 The $N=6$ witnesses}
+
+\begin{equation*}
+3\sqrt6-8=-0.651531\ldots,\qquad
+2\sqrt3-3=+0.464102\ldots,\qquad
+E(2,4)>-\frac{6827897}{500000}=-13.655794,
+\end{equation*}
+and the exact rational upper bounds
+$-\frac{315141}{312500}=-1.0084512$ (Eq.~\ref{eq:pair-ref}),
+$-\frac{17977}{5000000}=-0.0035954$ (Eq.~\ref{eq:joint} at
+$\beta=0.01$), with radial and geometric components
+$-\frac{2050057}{5000000}$ and $\frac{129883}{500000}$.
+
+\section*{Acknowledgements}
+
+[To be completed.]
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
