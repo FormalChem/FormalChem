@@ -1441,7 +1441,7 @@ entries:
           - MoharGeneral.mohar_d11_triangle_free_lower_gap
 
   - id: Conjecture-Muller-AtomicQ2-PowerThreshold
-    title: "Müller lower-bound conjecture fails at physical spin q=2 (Neon-like atom), two-sided CHF disproof, and the sharp power-functional exponent alpha_c = 1/2"
+    title: "Conditional Müller lower-bound counterexample at physical spin q=2 (Neon-like atom) under explicit continuum-model interfaces and interval-endpoint hypotheses, plus the two-sided CHF disproof and the sharp power-functional exponent alpha_c = 1/2 for two-electron He-like atoms"
     domain: QuantumChemistry
     kind: conjecture
     path: Conjectures/MullerQ2Atomic

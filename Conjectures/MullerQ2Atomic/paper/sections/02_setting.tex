@@ -78,9 +78,16 @@ $-\tfrac12\X(\gamma^{1/2})$---and hence the full M\"uller functional $\EM[\gamma
 \emph{convex} in $\gamma$. This convexity is why the minimizer is the convex tangent and
 why the response to a shell is linear in its multiplicity. This is the theory developed in
 \cite{FLSS2007}.
-\item $\EM$ is exact for one electron, and reproduces $E_{\mathrm{HF}}$ for every
-one-determinant $\gamma$ only in the limit $\sqrt{n_in_j}=n_in_j$; for fractional
-occupations it lies strictly below $E_{\mathrm{HF}}$.
+\item $\EM$ is exact for one-electron \emph{pure} states: for a rank-one projection
+$\gamma=|\varphi\rangle\langle\varphi|$ with $\lVert\varphi\rVert=1$, $\EM[\gamma]$ equals
+the one-particle expectation $\langle\varphi|h^{(Z)}|\varphi\rangle$. It reproduces
+$E_{\mathrm{HF}}$ for every one-determinant $\gamma$ only in the limit
+$\sqrt{n_in_j}=n_in_j$; for fractional occupations it lies strictly below
+$E_{\mathrm{HF}}$. Neither statement extends to a general ensemble 1-RDM: the exchange
+term is linear in the occupations, the direct term quadratic, so
+$\EM[\gamma]\le\EC[\gamma]$, and the neutral-hydrogen ensemble trial of
+Section~\ref{sec:chf} satisfies
+$\EM[\gamma]\le\EC[\gamma]<-0.50004<-1/2$, above the exact ground-state energy.
 \end{itemize}
 
 \subsection{The corrected Hartree--Fock functional}
