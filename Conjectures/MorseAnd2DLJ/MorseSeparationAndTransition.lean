@@ -707,19 +707,39 @@ theorem morse8_D2d_not_equiv_Cs : ¬ RigidPermEquiv Y_D2d_3 Y_Cs_6 := by
   have hlt := (sqDist_bound_of_congruent h 2.8).mp d2d_diameter_bound 2 7
   linarith only [hlt, cs_diameter_bound]
 
-/-- Endpoint uniqueness hypotheses imply separation of the two global minimizer classes. -/
+/-- The endpoints carry a squared-distance neighbourhood hypothesis rather than an exact
+uniqueness statement. If every global minimizer at `ρ = 3` matches `Y_D2d_3` up to particle
+relabeling in all squared distances within tolerance `ε`, and every global minimizer at `ρ = 6`
+matches `Y_Cs_6` the same way, then no global minimizer at `ρ = 3` is rigidly
+permutation-equivalent to a global minimizer at `ρ = 6`, provided `ε < 1/2`.
+
+The tolerance is essential: `Y_D2d_3` and `Y_Cs_6` are high-precision rational approximations,
+not exact critical configurations, and small rescalings of them are both collision-free and
+strictly better. The statement below is therefore about the exact global minimizers lying in an
+`ε`-neighbourhood of those approximations, for any `ε < 1/2`. -/
 theorem morse8_structural_phase_transition
-    (h3 : ∀ X, GlobalMinimizer (morseEnergy 3 3 8) X ↔ RigidPermEquiv X Y_D2d_3)
-    (h6 : ∀ Y, GlobalMinimizer (morseEnergy 6 3 8) Y ↔ RigidPermEquiv Y Y_Cs_6)
+    {ε : ℝ} (hε : ε < (1 / 2 : ℝ))
+    (h3 : ∀ X, GlobalMinimizer (morseEnergy 3 3 8) X →
+      ∃ σ : Equiv.Perm (Fin 8), ∀ i j, |sqDist X (σ i) (σ j) - sqDist Y_D2d_3 i j| ≤ ε)
+    (h6 : ∀ Y, GlobalMinimizer (morseEnergy 6 3 8) Y →
+      ∃ τ : Equiv.Perm (Fin 8), ∀ i j, |sqDist Y (τ i) (τ j) - sqDist Y_Cs_6 i j| ≤ ε)
     (X Y : Config 3 8)
     (hX : GlobalMinimizer (morseEnergy 3 3 8) X)
     (hY : GlobalMinimizer (morseEnergy 6 3 8) Y) :
     ¬ RigidPermEquiv X Y := by
   intro hXY
-  have hdX := (sqDist_bound_of_congruent ((h3 X).mp hX) 2.8).mpr d2d_diameter_bound
-  have hdY := (sqDist_bound_of_congruent hXY 2.8).mp hdX
-  have hdCs := (sqDist_bound_of_congruent ((h6 Y).mp hY) 2.8).mp hdY 2 7
-  linarith only [hdCs, cs_diameter_bound]
+  obtain ⟨σ, hσ⟩ := h3 X hX
+  have hdX : ∀ i j, sqDist X i j < 2.8 + ε := by
+    intro i j
+    have h := (abs_sub_le_iff.mp (hσ (σ.symm i) (σ.symm j))).1
+    simp only [Equiv.apply_symm_apply] at h
+    linarith only [h, d2d_diameter_bound (σ.symm i) (σ.symm j)]
+  have hdY : ∀ i j, sqDist Y i j < 2.8 + ε :=
+    (sqDist_bound_of_congruent hXY (2.8 + ε)).mp hdX
+  obtain ⟨τ, hτ⟩ := h6 Y hY
+  have hCs := (abs_sub_le_iff.mp (hτ 2 7)).2
+  have h27 := hdY (τ 2) (τ 7)
+  linarith only [hCs, h27, hε, cs_diameter_bound]
 
 end
 
