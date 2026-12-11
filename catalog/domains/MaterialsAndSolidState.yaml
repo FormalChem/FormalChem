@@ -2,18 +2,6 @@ domain: MaterialsAndSolidState
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-MAT-001
-    title: "Packing fractions of the cubic crystal structures"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/CrystalPacking.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Kittel, C., Introduction to Solid State Physics, 8th ed. (2005), Wiley, Ch. 1."
-    key_theorems:
-      - "For hard spheres of radius r on a face-centred cubic lattice with parameter a = 2 sqrt(2) r, the packing fraction is 16 pi r^3/(3 a^3) = pi/(3 sqrt 2), approximately 0.7405."
-      - "For the body-centred cubic structure a = 4 r/sqrt 3 gives packing fraction pi sqrt 3/8, approximately 0.6802, and for simple cubic pi/6, approximately 0.5236."
-      - "Among the three cubic structures the face-centred cubic arrangement has the largest packing fraction and the simple cubic the smallest."
-    scope_notes: "Idealized hard spheres of equal radius with ideal lattice positions and no thermal motion. Excludes defects, thermal expansion, and non-spherical atoms; the result is a geometric ratio of volume occupied to cell volume."
   - id: CAT-MAT-002
     title: "Binary alloy eutectic and proeutectic microconstituent fractions"
     target_path: "ChemPaperLib/MaterialsAndSolidState/LeverRule.lean"
