@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 
 import yaml
@@ -515,7 +516,7 @@ def check_hygiene(paths):
 
 
 def verify_kernel(entries):
-    good = True
+    commands = []
     for entry in entries.values():
         if entry["status"] == "proved":
             args = ["--profile", entry["axioms"]]
@@ -527,7 +528,18 @@ def verify_kernel(entries):
             continue
         for group in groups:
             cmd = [ROOT / "scripts/verify_axioms.sh", *args, group["module"], *group["declarations"]]
-            if subprocess.run(cmd, cwd=ROOT).returncode:
+            commands.append(cmd)
+
+    def audit(cmd):
+        return subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+    good = True
+    with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 2)) as pool:
+        # Replay each group's combined output in registry order, even after a failure.
+        for result in pool.map(audit, commands):
+            sys.stdout.buffer.write(result.stdout)
+            sys.stdout.buffer.flush()
+            if result.returncode:
                 good = False
     return good
 
