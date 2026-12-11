@@ -37,8 +37,8 @@ module therefore appears in `PROOFS.md` only.
 
 Version 1 of the catalog launched with **458 modules** (**1,374 key theorem
 targets**) across **20 domains** -- the 19 chemistry domains plus the
-`Composition` interface domain. Twenty core chemistry modules have since
-graduated into `ChemPaperLib/`, leaving **438 unclaimed modules** and **1,314 key
+`Composition` interface domain. Thirty core chemistry modules have since
+graduated into `ChemPaperLib/`, leaving **428 unclaimed modules** and **1,284 key
 theorem targets** below.
 
 Domains are presented in four logical layers. The layer split is a
