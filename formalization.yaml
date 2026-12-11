@@ -1813,3 +1813,121 @@ entries:
           - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rate_sign_iff_below_equilibrium
           - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rate_eq_zero_iff_product_ratio
           - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.specificity_pos
+
+  - id: Conjecture-CatalysisHopf-ERK
+    title: "Catalytic reverse-step deletion counterexamples to the Feliu-Kaihnsa Hopf conjecture and sharp ERK steady-state bounds"
+    domain: Kinetics
+    kind: conjecture
+    path: Conjectures/CatalysisHopfERK
+    status: proved
+    axioms: standard_only
+    notes: "Two kernel-checked suites on the mass-action theory of ChemPaperLib.Kinetics.ReactionNetwork: counterexamples to the Feliu-Kaihnsa deletion conjecture for catalytic reverse steps (three-species rank-two and Lotka-Volterra families, planar containment, minimality) and sharp equilibrium and stable-equilibrium counts for the distributive double-phosphorylation ERK network."
+    verified_declarations:
+      - module: Conjectures.CatalysisHopfERK.ERK.Statement
+        declarations:
+          - CatalysisHopfERK.ERK.erkFull_five_posEquilibria
+          - CatalysisHopfERK.ERK.erkKonZero_three_posEquilibria
+          - CatalysisHopfERK.ERK.erkFull_atMost_five_posEquilibria
+          - CatalysisHopfERK.ERK.erkKonZero_atMost_three_posEquilibria
+          - CatalysisHopfERK.ERK.erkFull_atMost_three_stable_posEquilibria
+          - CatalysisHopfERK.ERK.erkKonZero_atMost_two_stable_posEquilibria
+          - CatalysisHopfERK.ERK.erkFull_disproves_conjecture_5_10
+          - CatalysisHopfERK.ERK.erkKonZero_attains_three_posEquilibria_two_stable
+      - module: Conjectures.CatalysisHopfERK.FeliuKaihnsa.Certificates
+        declarations:
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.massActionJac_apply
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.jac_flux
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.root_isStoich
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.eigen_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_motif
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_channels
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_molecularity
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_stoich
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_positive
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_equilibrium
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_jacobian
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_witness_on_branch
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_pair
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_third_eigenvalue
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_eq
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_eigenvalue_data
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.translated5_real
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_flux
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_jac
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_crossing
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_pair
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_distinct
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_motif
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_channels
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_conservation
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_positive
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_equilibrium
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_jacobian
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_witness_rate
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_jacobian
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.onLeaf_apply
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_pair
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_zero_not_stoich
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_branch
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_eigenvalue_data
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.translated4_real
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_flux
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_jac
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_distinct
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_crossing
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_pair
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced_distinct
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_motif
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_channels
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_stoich
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_positive
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_equilibrium
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_pair
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_positive
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_equilibrium
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_jacobian
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_flux
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_jac
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_crossing
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_pair
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_flux
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_jac
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_distinct
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_discriminants
+      - module: Conjectures.CatalysisHopfERK.FeliuKaihnsa.Statement
+        declarations:
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.hasFDerivAt_massActionVF
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.four_channels_needed
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.removal_preserves_stoich
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.five_reaction_counterexamples
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing_family
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_lyapunov
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_hurwitz
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.four_reaction_counterexamples
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_stoich
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_rank
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing_family
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_lyapunov
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_trace_zero
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.bimolecular_counterexamples
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_bimolecular
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_charpoly
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_hurwitz
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_hurwitz
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_full
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_deleted
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_charpoly_containment
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_containment
+          - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment
