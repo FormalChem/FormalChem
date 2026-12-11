@@ -28,7 +28,7 @@ DOMAINS = [
 TRACKS = {"paper", "conjecture", "comparator"}
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
 STATEMENT_LOCK = Path("scripts/statement_hashes.json")
-STATEMENT_GLOBS = ("Conjectures/*.lean", "ComparatorChallenges/*.lean", "Papers/*/Statement.lean")
+STATEMENT_GLOBS = ("Conjectures/*.lean", "Conjectures/*/Statement.lean", "ComparatorChallenges/*.lean", "Papers/*/Statement.lean")
 
 
 def require(condition, message):

@@ -1,0 +1,167 @@
+% ============================================================================
+\section{Implications for catalyst design, surrogates, and machine-checked theory}\label{sec:implications}
+
+\subsection{Design rules for oxide OER}
+
+The first suite converts the linear-scaling wall into three quantitative design
+rules.
+\begin{enumerate}[label=\textbf{(D\arabic*)},leftmargin=2.6em,itemsep=2pt]
+\item \textbf{Do not price a catalyst by its unconstrained ceiling.} At the oxide
+benchmark the accessible ceiling is smaller than the unconstrained Sabatier
+ceiling by at least the factor \eqref{eq:1b-ratio}, which saturates at
+$1/670$; a candidate whose measured current is within an order of magnitude of
+the unconstrained ceiling is already outperforming every
+linear-scaling-constrained mechanism, and the comparison should be made against
+\eqref{eq:1b-half}, not against \eqref{eq:1a}.
+\item \textbf{Break the scaling relation to move the optimum, not to raise the
+ceiling.} Theorem~\ref{thm:1a} identifies the ceiling with the triple
+$(\bar\nu_G,\bar E_a,\alpha)$; the free-energy landscape enters only through the
+attainment condition \eqref{eq:1a-iff}. A strategy that removes the $0.74$~eV
+excess span therefore buys the \emph{full} recovery of the unconstrained ceiling
+and nothing more. Conversely, raising $\bar\nu_G$ or lowering $\bar E_a$ ---
+intrinsic kinetics, not binding energies --- raises the ceiling itself, which is
+why the kinetic prefactors deserve the same scrutiny as the descriptors.
+\item \textbf{Use the intersection of the two ceilings as a consistency
+check.} For $\alpha\ne\tfrac12$ and $u_\times>0$, the two upper bounds
+\eqref{eq:1b-high}--\eqref{eq:1b-low} intersect at a reduced potential displaced
+from $D/2$ by $-\ln(2c(\alpha))/\alpha$, a parameter-free function of $\alpha$.
+This is a statement about bounds, not a prediction of an experimental Tafel
+kink; what it tests is whether a measured change of slope is \emph{compatible}
+with the linear-scaling-constrained unicyclic picture at the observed transfer
+coefficient.
+\end{enumerate}
+
+\subsection{A Tafel-curvature diagnostic protocol}
+
+Theorem~\ref{thm:2b} suggests a protocol that is cheap to apply and hard to
+satisfy accidentally.
+\begin{enumerate}[label=\textbf{(T\arabic*)},leftmargin=2.6em,itemsep=2pt]
+\item Fit $\ln J(\eta)$ on a dense potential grid and evaluate the second
+derivative numerically. Under the assumptions of Sec.~\ref{sec:suite2} it must
+satisfy \eqref{eq:2b-second}, with the variance term bounded below by the
+Popoviciu floor \eqref{eq:2b-popov}.
+\item If a strictly positive second derivative is resolved beyond the
+experimental uncertainty, the mechanism is \emph{not} a single ideal unicyclic
+Langmuir cycle. This is a one-sided exclusion and should be reported as such.
+\item To attribute the curvature, test whether the total current decomposes into
+two channels with different apparent coefficients and a potential-independent
+site partition. The competition term $p_1p_2(a_1-a_2)^2$ in \eqref{eq:2c-id}
+predicts the maximum positive curvature achievable at a given current ratio; a
+curvature well above that bound is evidence against the parallel-site
+interpretation as well, and points to potential-dependent site populations or
+non-Langmuir thermodynamics.
+\item Independent isotopic or spectroscopic evidence remains necessary for
+positive mechanism assignment; curvature alone cannot distinguish lattice-oxygen
+participation from other parallel channels \cite{grimaud2017}.
+\end{enumerate}
+
+\subsection[Optimizing the C2/C1 competition number]{Optimizing the $\mathrm{C_2}/\mathrm{C_1}$ competition number}
+
+The third suite reduces the carbon selectivity problem to a single number.
+\begin{enumerate}[label=\textbf{(S\arabic*)},leftmargin=2.6em,itemsep=2pt]
+\item Because $R$ is bounded by \eqref{eq:3b-R}, the most direct route to
+higher $\mathrm{C_2}$ branching is to increase the competition number
+$\chi=k_2k_A^+/\big(k_1^2(1+r_H)\big)$. The dependence on $k_1$ is quadratic and
+inverse, so suppressing $\mathrm{C_1}$ hydrogenation is twice as effective, in
+logarithmic terms, as promoting dimerization. Moving $\chi$ is not the only way
+to move $R$: at fixed $\chi$, lowering $k_A^-$ shrinks the slack in the
+site-balance identity and pushes $R$ toward its ceiling for the same
+competition number. The two levers should therefore be tracked separately.
+\item The $\sqrt{\chi/2}$ asymptote of the \emph{upper bound} means that the
+ceiling itself grows sublinearly: a hundredfold increase in $\chi$ raises the
+attainable ceiling only tenfold. Improving the actual branching ratio $R$ at
+large $\chi$ therefore benefits both from increasing $\chi$ (including
+suppressing HER via $1+r_H$ or slowing $k_1$) and from shrinking the slack
+below the ceiling (e.g.\ reducing $k_A^-$ or accelerating $k_{1d},k_{2d}$).
+\item The compression factor $(1+\gamma_{\rm nl})^{-1}$ is a warning for
+descriptor-based extrapolation. It acts on the \emph{coverage} term of the
+elastic response: when $q_1'=q_2'=q'$, the logarithmic derivative of
+$c^\star$ is $-q'/(1+\gamma_{\rm nl})$, whereas the branching ratio
+additionally carries the uncompressed prefactor $\alpha_2-\alpha_1$. For the
+illustrative copper-like parameter set of Fig.~\ref{fig:3}(b) the compression
+factor sweeps $[0.500245,0.999994]$ across $0.05$--$2.0$~V, so in the saturated
+regime a model calibrated at low coverage over-predicts the coverage
+sensitivity by a factor of up to two.
+\end{enumerate}
+
+\subsection{Physics-constrained surrogates and machine-learned potentials}
+
+The theorems of this paper are statements about the \emph{structure} of
+microkinetic models, not about particular materials, and they can therefore be
+used as hard constraints on learned surrogates.
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+\item A surrogate that predicts currents or Tafel slopes from descriptors can be
+projected onto the admissible set defined by \eqref{eq:2a-envelope} and
+\eqref{eq:2b-second}. Both constraints are convex in the predicted log-current
+(the envelope is a box; log-concavity is a linear inequality on second
+differences), so projection is cheap and does not require retraining.
+\item A surrogate that predicts selectivity can be constrained by
+\eqref{eq:3b-R} and \eqref{eq:3c-env}. The former bounds the output $R$ directly;
+the latter bounds its logarithmic derivative, which is the quantity that governs
+extrapolation in potential --- precisely where data are scarce.
+\item Machine-learned interatomic potentials enter through
+$E_{a,i}$, $\nu_i$ and $G_i^0$. Theorem~\ref{thm:1a} states that a
+configuration is optimal only if it is degenerate in both the energetics and the
+prefactors, so a surrogate trained only on energies cannot certify optimality;
+it must also resolve the prefactor combination $\nu_ie^{-\beta E_{a,i}}$.
+\end{itemize}
+
+\subsection{Machine verification of the whole corpus}
+
+All the \emph{statements} of this paper are formalised in Lean~4.36.0 with
+Mathlib, together with their proofs; the numerical figures are not part of the
+formal development. The
+development is organised exactly as the paper: a common core
+(\texttt{Core.lean}), the compatibility bridge (\texttt{CompatOER.lean}), and one
+module per suite (\texttt{SabatierLSR.lean}, \texttt{TafelNoGo.lean},
+\texttt{NonlinearCO2RR.lean}). A top-level index module restates every main
+result, so that a single audit command checks all of them.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Module & Content & Declarations & Status\\
+\midrule
+\texttt{Core} & Jensen lemma, Theorems C1--C2, parametrization & 5 & verified\\
+\texttt{CompatOER} & Theorem C3 and the OER bridge & 3 & verified\\
+\texttt{SabatierLSR} & Theorems 1A, 1A-het, 1B & 18 & verified\\
+\texttt{TafelNoGo} & Theorems 2A, 2B, 2C & 16 & verified\\
+\texttt{NonlinearCO2RR} & Theorems 3A, 3B, 3C & 9 & verified\\
+\midrule
+\texttt{Statement} & top-level index (audit target) & 51 & verified\\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Machine-verification summary.} Counts are of top-level
+declarations in the \texttt{Statement.lean} index ($5+3+18+16+9=51$), one for
+each numbered result of this paper. Every declaration compiles with
+\texttt{warningAsError} enabled and depends only on the standard axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; no
+\texttt{sorry}, \texttt{admit} or additional axiom is used. ``Verified'' refers
+to the formal statements and proofs; the numerical values plotted in the figures
+are computed separately and checked against the same closed forms. The exact
+correspondence between the statements of this paper and the Lean~4 declarations
+is given in Appendix~\ref{app:lean}.}
+\label{tab:audit}
+\end{table}
+
+Three aspects of the verification are worth stating explicitly, because they
+differ from the usual role of numerics in this field.
+\begin{enumerate}[label=(\arabic*),leftmargin=1.9em,itemsep=1pt]
+\item \textbf{There are no fitted constants.} The quantities that appear in the
+statements --- $2e^{-\beta\delta/4}$, $1/16-64/63^2$, $\eta_0=\ln64$ --- are
+evaluated exactly by the proof assistant from the definitions. The numerical
+values quoted in the figures are computed separately in double precision from
+the same closed forms; where the figures report an exact quantity (for example
+$1/16-64/63^2$ at $\eta_0=\ln64$) the double-precision evaluation agrees with
+the formal value to the last printed digit.
+\item \textbf{The quantifiers are real.} Each statement is universally quantified
+over the parameters (step count, rates, transfer coefficients, electron counts),
+not checked on a grid. A numerical scan can falsify a conjecture but cannot
+establish a theorem of this form; the Lean development does.
+\item \textbf{The hypotheses are visible.} Where a result requires
+$n_i\ge0$ or $\alpha_i\in[0,1]$ (Theorems 2A(iii), 3B, 3C) the hypotheses are
+part of the formal statement, so the boundary of validity is machine-checked
+rather than implicit.
+\end{enumerate}

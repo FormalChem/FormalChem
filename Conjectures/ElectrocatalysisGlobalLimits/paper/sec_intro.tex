@@ -1,0 +1,185 @@
+% ============================================================================
+\section{Introduction and positioning}\label{sec:intro}
+
+The rate of an electrocatalytic reaction is fixed by two very different kinds of
+information. Thermodynamics fixes how much free energy the catalyst surface can
+store in its intermediates; kinetics fixes how fast that free energy is turned
+over under a finite driving force. In practice the two are discussed in separate
+languages, and the separation has left a blind spot: thermodynamic scaling
+relations are routinely converted into activity ceilings, while microkinetic
+denominators are treated as bookkeeping that corrects those ceilings by an
+unspecified factor. This paper shows that the correction is not a factor to be
+estimated --- it is a theorem, and its size can be computed exactly.
+
+\subsection{Thermodynamic ceilings and the oxide scaling wall}
+
+For the four-step oxygen evolution reaction (OER) on oxide surfaces,
+\begin{equation}\label{eq:oersteps}
+\begin{aligned}
+* + \mathrm{H_2O} &\to {}^{*}\mathrm{OH} + \mathrm{H^+} + e^-, &
+{}^{*}\mathrm{OH} &\to {}^{*}\mathrm{O} + \mathrm{H^+} + e^-,\\
+{}^{*}\mathrm{O} + \mathrm{H_2O} &\to {}^{*}\mathrm{OOH} + \mathrm{H^+} + e^-, &
+{}^{*}\mathrm{OOH} &\to * + \mathrm{O_2} + \mathrm{H^+} + e^-,
+\end{aligned}
+\end{equation}
+density-functional studies established that the binding energies of
+${}^{*}\mathrm{OH}$ and ${}^{*}\mathrm{OOH}$ are linearly related across
+oxides, with a near-universal separation
+$\Delta G_{{}^{*}\mathrm{OOH}}-\Delta G_{{}^{*}\mathrm{OH}}\approx3.20$~eV
+\cite{man2011}. At the reversible potential $U_{\rm eq}=1.23$~V versus RHE the
+two proton--electron steps in between contribute the ideal reversible work
+$2eU_{\rm eq}=2.46$~eV, so the linear relation leaves an irreducible excess span
+\begin{equation}\label{eq:delta}
+\delta \;=\; 3.20\ \mathrm{eV}-2\times1.23\ \mathrm{eV}\;=\;0.74\ \mathrm{eV}
+\end{equation}
+that cannot be removed by shifting the ${}^{*}\mathrm{O}$ binding energy. The
+consequence, $\eta_{\rm TD}=\delta/(2e)=0.37$~V, is the canonical thermodynamic
+wall of oxide OER \cite{man2011}. Equation~\eqref{eq:delta} is a statement about
+\emph{equilibrium} free energies at $U=U_{\rm eq}$. It says nothing about what
+happens at $\eta=0.8$~V, where real catalysts operate.
+
+\subsection{Microkinetic denominators and single-term truncations}
+
+The steady-state current of any unicyclic mechanism is a ratio of the net
+thermodynamic driving force to a sum of products of rate constants --- the
+Christiansen denominator \cite{christiansen1953}. For the four-step OER this
+denominator has sixteen terms, a fact exploited explicitly by
+Huang, Zhu and Eikerling \cite{huang2021}, who used it to analyse rate control
+and local Tafel slopes. A parallel tradition describes the same physics through
+the energetic span model of Kozuch and Shaik \cite{kozuch2011}, in which the
+turnover frequency is dominated by a single energy span between a
+rate-determining transition state and a rate-determining intermediate. The
+energetic-span picture naturally suggests replacing the full denominator by its
+largest term --- a \emph{single-term truncation}. Such truncations underlie many
+volcano constructions and descriptor-based screenings. Two remarks keep the
+question in proportion. The elementary bounds
+$1\le\mathcal{Z}/\max_{i,j}\mathcal{T}(i,j)\le m^2$ follow at once from the
+definitions, so what is at issue is not whether a single term can be wrong, but
+by how much and for which configurations. And the descriptor tradition built on
+the intermediate energy $G_{\max}(\eta)$ \cite{razzaq2023,exner2024} is not the
+same object as a Christiansen truncation, because $G_{\max}$ omits the
+transition-state prefactors that enter $\mathcal{Z}$; its error is therefore
+not controlled by $\mathcal{Z}/M$ at all. What Theorem~1B below provides is an
+exact, configuration-explicit statement of the worst case within the
+linear-scaling family: at the centered configuration the single-term truncation
+overestimates the exact current by a factor strictly greater than two at every
+overpotential. Here the descriptor-based and microkinetic traditions are
+complementary: the former is reduced and predictive, the latter exact and
+reducible to a bound.
+
+\subsection{Can scaling relations be broken?}
+
+A large literature asks whether the linear relations can be circumvented by
+design \cite{koper2013}. The question has two logically distinct parts: whether
+the \emph{thermodynamic} relations can be altered (a question about adsorbate
+energetics, addressed by bifunctional and multi-site motifs), and whether the
+\emph{kinetic} prefactors $\nu_i e^{-\beta E_{a,i}}$ can be manipulated so that
+the optimal energetic configuration is no longer optimal kinetically. The
+results below show that the second question has an exact answer: breaking the
+scaling relation does not remove the kinetic ceiling, it merely moves the
+configuration at which the ceiling is attained, and it cannot beat a
+configuration-independent bound when the transfer coefficients are homogeneous.
+
+\subsection{Nonequilibrium response far from linear response}
+
+For Markovian networks, thermodynamic constraints on response coefficients are
+by now well developed. Owen, Gingrich and Horowitz derived equalities and inequalities that constrain
+the static response coefficients of nonequilibrium steady states arbitrarily far
+from equilibrium \cite{owen2020}; Aslyamov and Esposito obtained exact results
+and tight bounds for the edge-current response of Markov jump processes
+\cite{aslyamov2024}; and Aslyamov, Ptaszyński and Esposito developed
+fluctuation--response relations that turn correlation identities into bounds
+\cite{aslyamov2025}. Those results are formulated for linear generators: the
+steady state is a vector, and the response of an observable is controlled by
+the covariance of dynamical quantities. Electrocatalytic cycles
+with a single site type are linear generators in disguise --- the Gibbs form of
+the Christiansen weights is an exponential family --- but the physical
+observable of interest is a \emph{ratio} (the current) rather than a linear
+functional of the distribution, and real mechanisms contain parallel branches
+and bimolecular steps that break linearity outright. The second and third
+theorem suites below supply the corresponding statements for both situations.
+
+\subsection[Selectivity in bimolecular CO2 reduction]{Selectivity in bimolecular $\mathrm{CO_2}$ reduction}
+
+On copper, $\mathrm{C}$--$\mathrm{C}$ coupling toward $\mathrm{C_2}$ products is
+widely modelled via an effective proton-coupled dimerization of two adsorbed
+$\mathrm{CO}$ units (motivated by cation-stabilized CO--CO coupling
+\cite{montoya2015}), and its competition with $\mathrm{C_1}$ hydrogenation and
+with hydrogen evolution determines the product distribution
+\cite{kuhl2012,nitopi2019,montoya2015}. Experimentally the $\mathrm{C_2}$
+Faradaic efficiency on copper is non-monotonic in potential: it rises with
+overpotential, passes through a broad maximum, and is eventually overtaken by
+$\mathrm{HER}$ \cite{kuhl2012,nitopi2019}. Descriptor-based models reproduce the
+trend qualitatively, but because the dimerization step is second order in the
+$\mathrm{CO}$ coverage, its kinetic response is not of the linear-response type
+analysed in Refs.~\cite{owen2020,aslyamov2024}. A quantitative ceiling on the
+$\mathrm{C_2}/\mathrm{C_1}$ branching ratio, and a statement about how strongly
+that ratio can respond to potential, are therefore of practical interest.
+
+\subsection{Lattice oxygen and the diagnostic value of Tafel curvature}
+
+A recurring mechanistic hypothesis for oxide OER is lattice-oxygen
+participation (LOM), in which the oxygen evolving is supplied by the lattice
+rather than by water \cite{grimaud2017}. LOM is often invoked to explain Tafel
+slopes that bend downward at high overpotential, on the grounds that a single
+adsorbate-evolving mechanism should saturate. The second theorem suite below
+makes the logical content of this argument precise, in one direction only: in
+any positive-$\alpha_{\rm app}$ regime (and globally on $(0,\infty)$ whenever
+$n_i,\alpha_i\ge0$), a decreasing Tafel slope is \emph{impossible} for any ideal
+unicyclic Langmuir mechanism, whatever its step count, electron stoichiometry or
+slope magnitude. It does not follow that a decreasing slope
+\emph{identifies} LOM; positive identification still requires independent
+evidence such as $^{18}\mathrm{O}$ isotope labelling \cite{grimaud2017}.
+
+\subsection{Formal verification}
+
+Because the results below are inequalities that must hold for all parameter
+values in a continuum, we verify them mechanically. Every theorem quoted in this
+paper is stated and proved in Lean~4.36.0 \cite{lean4} on top of Mathlib, in a
+development of 51 top-level declarations that compiles with zero \texttt{sorry}
+and depends only on the standard axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The verification is not a
+translation of a numerical experiment: the statements are universally quantified
+over the model parameters, and the proofs are checked by the kernel. This
+responds to a practical weakness of the field, in which the numerical
+coefficients entering a mechanistic argument --- a crossover potential, a
+truncation error, a curvature sign --- are frequently reported without a
+certificate.
+
+\subsection{What is proved here}
+
+The paper is organized around three suites, all built on a common unicyclic
+framework (Sec.~\ref{sec:framework}).
+\begin{enumerate}[label=(\roman*),leftmargin=2.1em,itemsep=1pt]
+\item \textbf{Sabatier and linear-scaling limits} (Sec.~\ref{sec:suite1}).
+The classical Sabatier ceiling is extended to arbitrary step number $m$,
+arbitrary attempt frequencies and intrinsic barriers, with an exact
+if-and-only-if equality condition; a harmonic dual-diagonal bound covers
+heterogeneous transfer coefficients. Under the oxide linear-scaling constraint,
+the four-step OER acquires a two-regime ceiling whose crossover coincides with
+the thermodynamic threshold only at $\alpha=\tfrac12$, and the resulting unified
+ceiling saturates at an irreducible high-overpotential factor
+$2e^{-\beta\delta/4}$ relative to the unconstrained optimum. The single-term truncation of the Christiansen denominator is
+proved to overestimate the exact current by more than a factor of two, uniformly
+in overpotential, for the centered linear-scaling family.
+\item \textbf{Tafel curvature} (Sec.~\ref{sec:suite2}).
+For arbitrary step electron counts, the apparent transfer coefficient obeys an
+exact negative-variance identity; its variance vanishes if and only if the cycle
+has a single step; $\ln J$ is strictly log-concave. Wherever
+$\alpha_{\rm app}>0$ (and globally on $(0,\infty)$ whenever $n_i,\alpha_i\ge0$),
+no single ideal unicyclic mechanism can therefore show a Tafel slope that
+decreases with overpotential.
+Parallel pathways evade the no-go through a positive competition term, for which
+an explicit analytic witness is given.
+\item \textbf{Nonlinear selectivity} (Sec.~\ref{sec:suite3}).
+For a seven-step bimolecular $\mathrm{CO_2RR}(\Cone/\Ctwo)/\HER$ network the
+positive steady state is unique, the branching ratio obeys a tight
+competition-number ceiling that is $\eps$-attainable with strictly positive
+rates, and the dimerization elasticity identity compresses the common potential
+sensitivity by a factor $(1+\gamma_{\rm nl})^{-1}\in(\tfrac12,1)$.
+\end{enumerate}
+Section~\ref{sec:implications} converts the three suites into design rules,
+discusses their use as regularizers for physics-constrained surrogates, and
+documents the machine verification. Proofs and numerical parameters are
+collected in the appendices; Appendix~\ref{app:lean} maps every statement of
+this paper to its Lean~4 declaration.
