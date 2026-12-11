@@ -1440,6 +1440,101 @@ entries:
           - MoharGeneral.mohar_d11_upper_gap
           - MoharGeneral.mohar_d11_triangle_free_lower_gap
 
+  - id: Conjecture-LJ8-GlobalOptimality
+    title: "Exact global optimality and uniqueness of the three-dimensional eight-particle Lennard-Jones cluster"
+    domain: Structure
+    kind: conjecture
+    path: Conjectures/LJ8GlobalMin
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Conjectures.LJ8GlobalMin.LJ8SoundnessKernel
+        declarations:
+          - LJ8SoundnessKernel.ljPair_eq_square
+          - LJ8SoundnessKernel.ljPair_ge_neg_one
+          - LJ8SoundnessKernel.ljEnergy_dilate
+          - LJ8SoundnessKernel.ljEnergy_hasDerivAt_dilate_one
+          - LJ8SoundnessKernel.dilation_stationary_of_isLocalExtr
+          - LJ8SoundnessKernel.stationary_virial_identity
+          - LJ8SoundnessKernel.ljEnergy_virial_shift
+          - LJ8SoundnessKernel.edge_inner_eq_sqDist
+          - LJ8SoundnessKernel.traceless_tensor_gram_sum_squares
+          - LJ8SoundnessKernel.traceless_tensor_gram_psd
+          - LJ8SoundnessKernel.collisionFree_iff_pair_positive
+          - LJ8SoundnessKernel.lifted_tensor_entry_eq
+          - LJ8SoundnessKernel.traceless_tensor_lifted_cut_nonneg
+          - LJ8SoundnessKernel.centered_gram_psd
+          - LJ8SoundnessKernel.centered_gram_sqDist
+          - LJ8SoundnessKernel.centered_gram_trace_sq_le
+          - LJ8SoundnessKernel.sum_sqDist
+          - LJ8SoundnessKernel.sum_sqDist_sq
+          - LJ8SoundnessKernel.rank3_distance_moment_ineq
+          - LJ8SoundnessKernel.rank3_distance_moment_ineq_eight
+          - LJ8SoundnessKernel.rank3_distance_moment_ineq_seven
+          - LJ8SoundnessKernel.lp_dual_certificate_sound
+          - LJ8SoundnessKernel.vertex_deletion_sound
+          - LJ8SoundnessKernel.ljPair_ge_neg_quarter
+          - LJ8SoundnessKernel.vertex_deletion_lower_bound
+          - LJ8SoundnessKernel.lj8_zero_long_pair_lower
+          - LJ8SoundnessKernel.lj8_zero_long_stationary_energy_gt
+          - LJ8SoundnessKernel.lj8_zero_long_stationary_excluded
+      - module: Conjectures.LJ8GlobalMin.LJ8UpperAndSeparation
+        declarations:
+          - LJ8UpperAndSeparation.lj8_Cs_witness_upper_bound
+          - LJ8UpperAndSeparation.lj8_D2d_witness_upper_bound
+          - LJ8UpperAndSeparation.ljPair_ge_neg_quarter_iff
+          - LJ8UpperAndSeparation.ljPair_ge_neg_quarter_iff_branches
+          - LJ8UpperAndSeparation.rmin_9013_eliminates_short_weak
+          - LJ8UpperAndSeparation.rmin_9013_weak_sqDist_gt
+          - LJ8UpperAndSeparation.ljPair_lt_neg_quarter_of_lt_weak_root
+          - LJ8UpperAndSeparation.ljPair_lt_neg_quarter_of_le_qlow
+          - LJ8UpperAndSeparation.ljPair_strictMonoOn
+          - LJ8UpperAndSeparation.lj8_sublevel_rmin_83647
+          - LJ8UpperAndSeparation.lj8_sublevel_rmin_8364
+          - LJ8UpperAndSeparation.lj8_sublevel_rmin_5_6
+          - LJ8UpperAndSeparation.ljEnergy_hasDerivAt_translateParticle_zero
+          - LJ8UpperAndSeparation.stationary_axial_force_balance
+      - module: Conjectures.LJ8GlobalMin.LJ8SparseGraphExclusion
+        declarations:
+          - LJ8SparseGraphExclusion.TracelessCut.sound
+          - LJ8SparseGraphExclusion.GramCut.sound
+          - LJ8SparseGraphExclusion.RLTCut.sound
+          - LJ8SparseGraphExclusion.DualLowerCertificate.sound
+          - LJ8SparseGraphExclusion.FarkasCertificate.sound
+          - LJ8SparseGraphExclusion.lj8_zero_weak_a_minus_energy_gt
+          - LJ8SparseGraphExclusion.lj8_zero_weak_a_minus_excluded
+          - LJ8SparseGraphExclusion.lj8_one_weak_a_minus_excluded
+      - module: Conjectures.LJ8GlobalMin.LJ8RigidityUniqueness
+        declarations:
+          - LJ8RigidityUniqueness.lj8_energy_ge_weak_edge_count
+          - LJ8RigidityUniqueness.lj8_at_most_ten_weak_edges
+          - LJ8RigidityUniqueness.projector_frobenius_contraction
+          - LJ8RigidityUniqueness.gram_from_squared_distances
+          - LJ8RigidityUniqueness.gram_frob_le_half_dist_sq
+          - LJ8RigidityUniqueness.gram_diff_eq_sym_product
+          - LJ8RigidityUniqueness.sym_product_frobenius_lower
+          - LJ8RigidityUniqueness.frobNorm_triangle
+          - LJ8RigidityUniqueness.procrustes_configuration_gram_lower
+          - LJ8RigidityUniqueness.procrustes_cross_gram_square_lower
+          - LJ8RigidityUniqueness.procrustes_cross_gram_lower
+          - LJ8RigidityUniqueness.procrustes_midpoint_gram_lower
+          - LJ8RigidityUniqueness.procrustes_displacement_bound
+          - LJ8RigidityUniqueness.procrustes_orthogonal_to_rigid_motions
+          - LJ8RigidityUniqueness.taylor_second_order_integral_remainder
+          - LJ8RigidityUniqueness.taylor_second_order_integral_coercivity
+          - LJ8RigidityUniqueness.gershgorin_posDef
+          - LJ8RigidityUniqueness.sliced_hessian_strict_minimum
+          - LJ8RigidityUniqueness.certificate_procrustes_constants
+          - LJ8RigidityUniqueness.certificate_thirty_two_slice_weights
+          - LJ8RigidityUniqueness.certificate_reference_error_margin
+          - LJ8RigidityUniqueness.certificate_gram_error_margin
+          - LJ8RigidityUniqueness.gram_ref_frob_le
+          - LJ8RigidityUniqueness.frobNorm_of_gram_bounds
+          - LJ8RigidityUniqueness.distance_error_triangle
+          - LJ8RigidityUniqueness.exists_orthogonal_procrustes
+          - LJ8RigidityUniqueness.gramReferenceError_eq_double_centering
+          - LJ8RigidityUniqueness.lj8_global_uniqueness_assembly
+
   - id: CMP-CoulsonRushbrooke
     title: "Coulson-Rushbrooke alternant hydrocarbon pairing theorem"
     domain: Structure
