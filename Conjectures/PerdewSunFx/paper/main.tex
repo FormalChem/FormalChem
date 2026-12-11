@@ -16,11 +16,18 @@
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,
             urlcolor=blue!55!black]{hyperref}
 
-% ------------------------- author placeholders -----------------------------
-% EDIT AUTHOR DETAILS BEFORE arXiv SUBMISSION.
-\newcommand{\PaperAuthors}{Author One and Author Two}
-\newcommand{\PaperAffiliation}{Affiliation One, Affiliation Two}
-\newcommand{\PaperEmail}{\texttt{corresponding@example.org}}
+% ------------------------------ author metadata -----------------------------
+% One human responsible author; the AI systems that contributed are named in the
+% \thanks footnote on the title page and in the statement before the appendices.
+\newcommand{\PaperAuthors}{Keqin Hu}
+\newcommand{\PaperAffiliation}{Oasis Era}
+\newcommand{\PaperEmail}{\texttt{hkq@lvzhou.tech}}
+\newcommand{\PaperThanks}{Corresponding author. Human academic responsibility for
+this work---for its claims, its correctness and its adherence to publication
+norms---is borne by Keqin Hu. The Lean~4 formalization, the numerical
+certificate searches and this manuscript were developed together with three AI
+systems, \textbf{Gemini}, \textbf{Claude} and \textbf{GPT}; their respective
+contributions are stated in the AI-assistance statement at the end of the paper.}
 \newcommand{\RepoURL}{\texttt{https://github.com/\allowbreak FormalChem/FormalChem}}
 
 % ------------------------------- notation ----------------------------------
@@ -62,7 +69,7 @@
 \title{\bfseries Breaking the Negative-Correlation Barrier for the
 Kohn--Sham Exact-Exchange Lieb--Oxford Constant:\\
 Machine-Checked Bounds $\Fx<1.20$ and an Exact Two-Electron Radial Transfer Theorem}
-\author{\PaperAuthors\\ \PaperAffiliation\\ \PaperEmail}
+\author{\PaperAuthors\thanks{\PaperThanks}\\ \PaperAffiliation\\ \PaperEmail}
 \date{\today}
 \maketitle
 
@@ -81,7 +88,10 @@ $\Fx=1.1733336792\ldots<1.174$. The best published general-density bounds---Lewi
 negative-correlation barrier $\barrier=1.2089939655\ldots$ at which every purely additive
 envelope saturates.
 We report a machine-checked crossing of that barrier. In Lean~4.34.1 with Mathlib~v4.34.1,
-a kernel-checked theorem (234 modules, zero \lean{sorry}/\lean{admit}/\lean{native\_decide},
+a kernel-checked theorem (234 modules in \lean{Sub120/}, the certificate
+development that carries the bound; 256 with its \lean{Core/} import chain, 290
+for the whole \lean{PerdewSunFx} suite; zero
+\lean{sorry}/\lean{admit}/\lean{native\_decide},
 axioms \lean{[propext, Classical.choice, Quot.sound]}) proves
 $\Cpol\le2789639/2500000=1.1158556$ and
 $\Fx\le2997917/2500000=1.1991668<6/5$, closing $84.71\%$ of the gap from the
@@ -287,8 +297,10 @@ in a single claim.
 \subsection{Tier 1: end-to-end machine-checked Lean 4.34.1 theorems}
 \label{sec:tier1}
 
-Under Lean~4.34.1 with Mathlib~v4.34.1, the flagship development (234 modules,
-exported from \lean{Sub120MainBound.lean}) rebuilds from source in isolation
+Under Lean~4.34.1 with Mathlib~v4.34.1, the flagship development (234 modules in
+\lean{Sub120/}; 256 modules once the \lean{Core/} import chain of its entry module
+\lean{Sub120MainBound.lean} is counted, and 290 for the whole suite reached from
+\lean{Main.lean}) rebuilds from source in isolation
 (build $1509.2$~s, build-and-audit $1516.4$~s) with zero \lean{sorry}, zero
 \lean{admit}, and zero \lean{native\_decide}. All seven exported declarations
 pass \lean{scripts/verify\_axioms.sh} and depend only on the standard three
@@ -388,7 +400,11 @@ with zero \lean{sorry} and the standard three axioms throughout.
 For any three-dimensional complex \lean{SlaterOrbitals 2}, writing
 $\gamma(x,y)=\rho(x)^{1/2}\rho(y)^{1/2}u(x)u(y)^*$ with $u(x)\in\mathbb{C}^2$ and
 Bloch vector $n(x)=\langle u(x)|\sigma|u(x)\rangle$, the Lean theorems
-\lean{blochVector\_norm\_sq} ($\abs{n}=1$), \lean{density\_integral\_two}
+\lean{blochVector\_norm\_sq} ($\abs{n}=1$ \emph{on the region $\rho(x)>0$};
+in Lean the vector is $n=\rho^{-1}(\rho n)$ under division in $\RR$, so it is
+declared to be $0$ on the vacuum set $\{\rho=0\}$, where the unit-norm statement
+is not asserted and the pointwise bound $\abs{n}\le1$ is used instead),
+\lean{density\_integral\_two}
 ($\int\rho=2$), \lean{blochVector\_balance} ($\int\rho n=0$), and
 \lean{exchangeKernel\_eq\_bloch} give the pointwise exchange kernel
 $\tfrac12\rho(x)\rho(y)\bigl(1+n(x)\cdot n(y)\bigr)$, whence under finite Coulomb
@@ -413,9 +429,27 @@ carrying the sharp kernel constant $\tfrac{4\pi}{3}\,\min(r,s)/\max(r,s)^2$, and
 elementary one-dimensional Robin--Sobolev dipole bound with cube constant
 $400/1089$.
 
+\paragraph{Exact radial split (an identity).}
+For a radially symmetric two-electron state with finite Coulomb energy,
+\lean{n2\_radial\_exchange\_monopole\_split} proves the equality
+\begin{equation}
+  \label{eq:n2monopole}
+  \negEx[\varphi]\;=\;\tfrac12\,N[\rho_{\mathrm{rad}}]
+    \;+\;\tfrac12\sum_{\alpha=1}^{3}D(\rho n_\alpha,\rho n_\alpha),
+\end{equation}
+in which the first term is the one-dimensional Newton self-energy of the radial
+density and the other three are three-dimensional Coulomb self-energies of the
+spin components $\rho n_\alpha$ of the Bloch vector. Equation~\eqref{eq:n2monopole}
+is an identity, not a bound; the estimate enters only in the next step, where the
+dipole analysis above is used to dominate the three spin terms. Throughout,
+hypotheses are kept exactly as Lean states them: radial symmetry of the density,
+\lean{FiniteCoulomb (density $\varphi$)}, and $\rho^{4/3}\in L^1$.
+
 \paragraph{Conditional radial transfer theorem.}
 Let \lean{OneElectronRadialCoulombBound}~$C$ denote the one-electron Newton bound
-for radially symmetric charge; \lean{oneElectronRadialCoulombBound\_iff\_newton}
+for radially symmetric charge, i.e.\ the requirement that \emph{every} admissible
+unit-charge radial density $q$ satisfy $\mathrm{coulombSelf}\,q\le C\int q^{4/3}$;
+\lean{oneElectronRadialCoulombBound\_iff\_newton}
 proves it equivalent to \lean{OneElectronNewtonBound radialVolume}~$C$, which holds
 at $C=C_1=1.091817\ldots$. Then \lean{radialSlaterN2\_deficit} and
 \lean{radialSlaterN2\_bound} prove: for any three-dimensional complex
@@ -429,6 +463,10 @@ and $\rho^{4/3}\in L^1$, and any $C\ge27/25$ with
 \end{equation}
 where $J_{\mathrm{nonrad}}=\int\rho^{4/3}(1-a(r)^2)\ge0$ measures the departure of
 the Bloch field from purely radial ($a(r)=\abs{\langle n\rangle_{\mathbb{S}^2}}$).
+The first inequality is \emph{strict} as an improvement of the second only when
+$J_{\mathrm{nonrad}}>0$; on a state whose support is a union of disjoint radial
+shells carrying a shellwise-constant Bloch direction the defect vanishes, and the
+two inequalities then coincide.
 The Lean deficit constant is $\kappa_{\mathrm{Lean}}=1/1000$; the sharp-Young
 paper-level analysis gives the larger $\kappa=0.01260856\ldots$ (the difference
 $C_1(1-2^{-1/3})=0.2252413$ minus the angular dipole contribution $0.2126327$),
@@ -490,8 +528,10 @@ $a=\lambda\rho(x)^{1/3}r$ and $b=\lambda\rho(y)^{1/3}r$,
 \end{equation}
 In Lean, \eqref{eq:kernel} is the definition \lean{channelKernel} and
 \eqref{eq:kernel-dimensionless} is \lean{channelKernel\_dimensionless}; the lemma
-\lean{scaleLocalized\_bochner\_nonneg} proves
-$\iint\abs{\gamma(x,y)}^2K_{w,k}(x,y)\ge0$ for every bounded measurable profile
+\lean{scaleLocalized\_bochner\_nonneg} proves, under the integrability hypothesis
+$\rho^{4/3}\in L^1$ that the theorem takes as an explicit argument, that the
+pairing is integrable and non-negative,
+$\iint\abs{\gamma(x,y)}^2K_{w,k}(x,y)\ge0$, for every bounded measurable profile
 with compact support in $[c,1]$, $c>0$, $k>0$, $\lambda\ge0$. The companion lemma
 \lean{exchangeKernel\_bochner\_nonneg} in \lean{SlaterExchange.lean} is the
 general statement for a finite positive spectral measure $\nu$ and its Bochner
@@ -570,7 +610,11 @@ run independently over the step bands of the same profile. This is the statement
 of \lean{channelKernel\_step\_dimensionless}. For a single box
 ($\abs{S}=1$, $v_1=1$) it reduces to the ray formula
 $r\,K=\int_{\max(a,b)}^{\min(a,b)/c}\sinc(u)\,\dd u=H(a)+G(b)$, each term a sum of
-signed sine-integral contributions in one variable only.
+signed sine-integral contributions in one variable only. This single-box form
+holds on the overlap range $\max(a,b)<\min(a,b)/c$ alone; when the two boxes do
+not overlap the integral is empty and the formula is defined to be $0$ (the
+convention of \lean{Core/BoxWindows.lean}, where the window pair contributes only
+under the support condition and $0$ otherwise).
 
 The pointwise condition is the majorant inequality, in its exact cubic form
 \begin{equation}
@@ -596,13 +640,16 @@ signed step profile with all channel amplitudes is dominated by one rational num
      \sum_{i,j\in S_{\mathrm{ch}}}2h_i\abs{v_iv_j},
   \qquad\text{for } a>0 .
 \end{equation}
-Since $0<b\le a$ and $1-a-b+\tau/a\le 1-A+\tau/A$, the cutoff $A$ is admissible
-exactly when
+Since $0<b\le a$ and $1-a-b+\tau/a\le 1-A+\tau/A$, the condition
 \begin{equation}
   \label{eq:tailcond}
   a\cdot r\,K\le\tau\le A(A-1),
-  \qquad\text{equivalently}\qquad 1-A+\frac{\tau}{A}\le0 .
+  \qquad\text{which is implied by}\qquad 1-A+\frac{\tau}{A}\le0 ,
 \end{equation}
+is \emph{sufficient} for the cutoff $A$ to be admissible; it is not claimed to be
+necessary. The Lean side uses exactly this sufficient form: the tail is discharged
+by \lean{Sub120.tail\_sound} and \lean{Sub120.tail\_cell} on the integer pair grid
+of the cover, never by an appeal to optimality.
 For the flagship certificate $A=2$ and
 $\tau=112970458669771/56822417326080=1.9881319<2=A(A-1)$, with residual
 $1-2+\tau/2=-0.0059341<0$. This is a statement about the whole signed step profile
@@ -628,12 +675,27 @@ it from below, and neither exceeds $C_1$ (Figure~\ref{fig:search}).
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.98\linewidth]{figures/search.pdf}
-  \caption{Finite counterexample searches stay below $C_1$. (a) The $86$ archived
-  Gaussian-basis states ($N\in\{1,2,3,4,6,8\}$; real and complex), plotting $C_1-R$ on a
-  logarithmic axis; the closest is $C_1-R=7.2\times10^{-7}$. (b) The double
-  Lane--Emden overlap scan: $C_1-R$ versus the overlap parameter $\varepsilon$
-  (log--log), following the micro-overlap law $C_1-R\sim5.9999\times10^{-9}\,\varepsilon^6$.
-  Data from \lean{search\_gaussian/results.json} and \lean{search\_spectral/}.}
+  \caption{Finite counterexample searches relative to $C_1$. (a) The $82$ valid
+  states of the Gaussian-basis archive ($N\in\{1,2,3,4,6,8\}$; real and complex),
+  plotting $C_1-R$ on a logarithmic axis. Four of the $86$ archived records are
+  excluded by the campaign's own precision marker (double-precision pseudo-peaks
+  whose numerator collapses under $50$-digit recomputation); no record is excluded
+  because of the value or sign of $C_1-R$, and every valid state lies below $C_1$.
+  The closest is $C_1-R=7.2\times10^{-7}$, reached by the single-centre Lane--Emden
+  radial fit (\lean{lane}: $N=1$, $M=10$ Gaussian primitives, radial geometry; the
+  duplicate archive record \lean{radial\_10} reports the same value); next come the
+  smaller single-centre fits at $9.7\times10^{-7}$ ($M=8$) and
+  $2.1\times10^{-6}$ ($M=6$), and the $d=24$ droplet replicas at
+  $2.1\times10^{-6}$.
+  (b) The double Lane--Emden overlap scan: $C_1-R$ versus the overlap parameter
+  $\varepsilon$ (log--log), showing $58$ valid spacings out of $59$ recorded (one
+  refinement run reports a non-converged optimiser and is excluded by that flag
+  alone), following the micro-overlap law
+  $C_1-R\sim5.9999\times10^{-9}\,\varepsilon^6$. Data from
+  \lean{paper/data/search\_gaussian\_states.json} and
+  \lean{paper/data/search\_spectral\_droplets.json}, exported from
+  \lean{search\_gaussian/results.json} and \lean{search\_spectral/droplets.log} of
+  the original study archive.}
   \label{fig:search}
 \end{figure}
 
@@ -648,8 +710,9 @@ configurations and bound only the supremum from below.
 
 \paragraph{Axisymmetric spectral and multipole expansions.}
 Eighteen real and complex spectral optimizations all fall below $C_1$, the
-smallest gap being $4.57\times10^{-5}$; sixty-three double Lane--Emden overlap
-spacings are likewise below $C_1$, with the micro-overlap asymptotic
+smallest gap being $4.57\times10^{-5}$; the double Lane--Emden overlap scan
+contributes $59$ recorded overlap spacings of which $58$ carry a converged
+refinement, all below $C_1$, with the micro-overlap asymptotic
 $\Delta R=-5.99993416\times10^{-9}\,\varepsilon^6+O(\varepsilon^7)$. Separately, an
 exact homogeneous Bochner dual brackets the uniform-density ratio in
 $[1.0242,\,1.0317]$, showing how far Bochner slack pushes below the additive
@@ -689,18 +752,57 @@ the conservative value $1/1000$, and the sharp general-density constant $C_2$,
 together with the full three-dimensional spherical-harmonic and non-radial
 analysis, remains to be machine-checked.
 
+\section*{AI-assistance statement}
+\label{sec:ai}
+
+This work was produced by one human researcher with substantial assistance from
+three AI systems, \textbf{Gemini}, \textbf{Claude} and \textbf{GPT}, and the
+division of responsibility is stated here in full.
+
+\textbf{Keqin Hu} (Oasis Era) set the research direction and the verification
+standard, designed and ran the numerical campaigns, took the decisions recorded in
+the development log, and bears the human academic responsibility for every claim
+in this paper, for its correctness, and for its adherence to publication norms.
+Correspondence: \PaperEmail.
+
+The three AI systems contributed to the mathematical derivation and the
+manuscript, to the Lean~4 formalization and its axiom auditing, to the numerical
+search and certificate-checking code, and to review passes over the text, the
+certificates and the figure data; their outputs were used as working material,
+not as authority. No AI system is an author of this paper. Every machine-checked
+statement is backed by a Lean~4 theorem whose axiom dependencies are audited, and
+every numerical statement is backed by a checked-in record, so the claims rest on
+those artifacts and on the human author's decisions rather than on the standing
+of any of these systems.
+
 \appendix
 
 \section{Reproducibility and formalization}
 \label{app:repro}
 
-\paragraph{Toolchain.}
-The original builds used Lean~4.34.1 with Mathlib~v4.34.1~\cite{deMoura2021,mathlib2020}.
-Each development rebuilds from source in isolation and then runs an axiom audit;
-every exported theorem depends only on \lean{[propext, Classical.choice, Quot.sound]}
-and contains no \lean{sorry}, \lean{admit}, or \lean{native\_decide}
-(Table~\ref{tab:modules}). Independent byte-identical regeneration of the Lean
-sources is confirmed for the flagship development.
+\paragraph{Toolchain and versions.}
+The historical builds reported in this paper used Lean~4.34.1 with
+Mathlib~v4.34.1~\cite{deMoura2021,mathlib2020}; all build times quoted here
+(e.g.\ the $1509.2$~s flagship rebuild) are measurements of those Lean~4.34.1
+builds. The public FormalChem repository carries the port of the same statements
+to Lean~4.36.0 with Mathlib~v4.36.0, and the audit commands below run on that
+port. Each development rebuilds from source in isolation and then runs an axiom
+audit; every exported theorem depends only on
+\lean{[propext, Classical.choice, Quot.sound]} and contains no \lean{sorry},
+\lean{admit}, or \lean{native\_decide} (Table~\ref{tab:modules}). Independent
+byte-identical regeneration of the Lean sources is confirmed for the flagship
+development.
+
+\paragraph{Module accounting.}
+Three module counts appear in this paper and in the repository, and they measure
+different things. (i) $234$ is the number of Lean modules in \lean{Sub120/}, the
+certificate development that carries the flagship bound. (ii) $256$ is the
+flagship entry module \lean{Sub120/Sub120MainBound.lean} together with its
+\lean{Core/} import chain ($234+22$). (iii) $290$ is the whole
+\lean{Conjectures.PerdewSunFx} development reached from \lean{Main.lean}, i.e.\
+(ii) plus the $18$ modules of \lean{N2Bridge/}, the $15$ of \lean{N2/} and the
+root module itself ($234+22+18+15+1=290$). A bound quoted with ``$234$ modules''
+therefore refers to the certificate development alone, never to the whole suite.
 
 \begin{table}[h]
   \centering
@@ -754,18 +856,34 @@ and the tail residual.
 
 \paragraph{Counterexample searches.}
 The Gaussian campaign archives $86$ states (\lean{search\_gaussian/}); the
-axisymmetric campaign records $18$ spectral optimizations and $63$ overlapping
-double-droplet spacings (\lean{search\_spectral/}); the four analytic routes,
-including the homogeneous Bochner dual bracket $[1.0242,1.0317]$, are in
-\lean{bounds\_analysis/}. Each directory carries its own reproduction commands and
-summary.
+axisymmetric campaign records $18$ spectral optimizations and $59$ overlapping
+double-droplet spacings, $58$ of them with a converged refinement
+(\lean{search\_spectral/}); the four analytic routes, including the homogeneous
+Bochner dual bracket $[1.0242,1.0317]$, are in \lean{bounds\_analysis/}. Each
+directory carries its own reproduction commands and summary. The records that
+actually feed Figure~\ref{fig:search} are checked in as plain-text JSON under
+\texttt{paper/data/} (see the data-availability paragraph below), so the figure
+can be regenerated from the public repository alone.
 
 \paragraph{Data and code availability.}
-The Lean sources, exact certificates and figure script are under
-\texttt{Conjectures/PerdewSunFx/} in FormalChem (\RepoURL). The two
-certificate files are in \texttt{certificates/}. Figure~\ref{fig:search}
-also uses the Gaussian and spectral search data from the original study.
-The Zenodo accession for the full search archive is pending.
+The Lean sources, exact certificates, figure script and figure data are under
+\texttt{Conjectures/PerdewSunFx/} in FormalChem (\RepoURL). The two certificate
+files are in \texttt{certificates/}. Figure~\ref{fig:search} reads two plain-text
+JSON exports of the original search archive, checked into the repository:
+\texttt{paper/data/search\_gaussian\_states.json} (the $86$ archived Gaussian
+records with their validity status) and
+\texttt{paper/data/search\_spectral\_droplets.json} (the $59$ overlap spacings with
+their refinement and convergence flags); \texttt{paper/data/README.md} records how
+they were exported. From \texttt{Conjectures/PerdewSunFx/paper/} the command
+\begin{quote}\footnotesize\ttfamily
+python3 -B make\_figures.py
+\end{quote}
+regenerates \texttt{figures/bounds.pdf}, \texttt{figures/envelope.pdf} and
+\texttt{figures/search.pdf} from \texttt{certificates/} and \texttt{paper/data/}
+with no external input; passing \texttt{--search-archive~DIR} instead re-derives
+Figure~\ref{fig:search} from an unpacked copy of the original study archive. The
+script exits with an explicit error if either data file is missing. The Zenodo
+accession for the full search archive is pending.
 
 \bibliographystyle{unsrt}
 \bibliography{refs}
