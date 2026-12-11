@@ -1441,7 +1441,7 @@ entries:
           - MoharGeneral.mohar_d11_triangle_free_lower_gap
 
   - id: Conjecture-2DLJ5to7-GlobalOptimality
-    title: "Planar untruncated Lennard-Jones global optimality for N = 5, 6, 7 and Morse cluster separation at N = 4, 8"
+    title: "Conditional global-optimality assembly and rigidity/separation lemmas for planar untruncated Lennard-Jones (N = 5, 6, 7) and Morse clusters (N = 4, 8)"
     domain: Structure
     kind: conjecture
     path: Conjectures/MorseAnd2DLJ
