@@ -106,18 +106,6 @@ entries:
       - "For constant relative volatility the construction terminates exactly when the operating line lies strictly below the equilibrium curve on the rectifying section."
       - "The number of ideal stages is strictly decreasing in the reflux ratio and bounded below by the Fenske minimum-stage count at total reflux."
     scope_notes: "Binary distillation with constant molar overflow, saturated liquid feed and a single feed stage. Excludes non-ideal VLE, variable overflow and multiple feeds; the stage count is the integer obtained by the graphical recursion."
-  - id: CAT-CHE-009
-    title: "Logarithmic mean temperature difference in heat exchangers"
-    target_path: "ChemPaperLib/ChemicalEngineering/HeatExchangerLMTD.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Kern, D. Q., Process Heat Transfer (1950), McGraw-Hill, Ch. 7."
-    key_theorems:
-      - "For countercurrent exchange with terminal temperature differences Delta T_1 and Delta T_2, the mean driving force is the logarithmic mean (Delta T_1 - Delta T_2)/ln(Delta T_1/Delta T_2), with the continuous extension for equal terminals."
-      - "The logarithmic mean lies strictly between the geometric and arithmetic means of the two terminal differences whenever they are distinct and positive."
-      - "The required area is Q/(U Delta T_lm), strictly decreasing in the overall heat transfer coefficient and in the logarithmic mean difference."
-    scope_notes: "Steady countercurrent exchange with constant heat capacities, constant overall coefficient and no phase change. Excludes multipass configurations requiring a correction factor, axial conduction, and fouling transients."
   - id: CAT-CHE-010
     title: "Effectiveness-NTU relations for heat exchangers"
     target_path: "ChemPaperLib/ChemicalEngineering/EffectivenessNTU.lean"

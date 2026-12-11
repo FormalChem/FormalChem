@@ -221,19 +221,6 @@ entries:
       - "The sign of the coefficient determines whether an isenthalpic expansion cools or heats the fluid, and the inversion curve is its zero set."
     scope_notes: "Steady adiabatic throttling with negligible kinetic energy change; real-gas behaviour enters through the equation of state. No two-phase or near-critical treatment."
 
-  - id: CAT-THERMO-017
-    title: "Ideal solution mixing, Raoult's law and the entropy of mixing"
-    target_path: "ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 5"
-    key_theorems:
-      - "The Gibbs energy of mixing of an ideal solution is R T times the sum over components of mole number times logarithm of mole fraction."
-      - "The entropy of mixing is minus R times the sum over components of mole number times logarithm of mole fraction, and is positive for distinct components."
-      - "Each component obeys Raoult's law, with partial vapour pressure proportional to its mole fraction and to the pure-component vapour pressure."
-    scope_notes: "Components of equal molecular size with negligible interaction asymmetry at fixed temperature and pressure. Excess quantities are zero by construction, so non-ideal mixtures are out of scope."
-
   - id: CAT-THERMO-018
     title: "Activities, activity coefficients and Henry's law in non-ideal mixtures"
     target_path: "ChemPaperLib/Thermodynamics/ActivityCoefficients.lean"

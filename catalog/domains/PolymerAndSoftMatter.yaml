@@ -27,19 +27,6 @@ entries:
       - "For an ideal Gaussian chain R_g^2 = N b^2/6, so R_g^2 is one sixth of the mean square end-to-end distance."
       - "The radius of gyration is strictly increasing in chain length and scales with the square root of N for an ideal chain."
     scope_notes: "Ideal chain without excluded volume, in the large-N Gaussian regime. Excludes polydispersity and branching; for polydisperse samples the z-average definition must be used and is not covered here."
-  - id: CAT-POLY-003
-    title: "Stokes-Einstein diffusion of colloidal particles"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/StokesEinstein.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.BoltzmannGibbs"
-    primary_reference: "Russel, W. B., Saville, D. A. and Schowalter, W. R., Colloidal Dispersions (1989), Cambridge University Press, Ch. 2."
-    key_theorems:
-      - "For a sphere of radius a in a fluid of viscosity eta the translational diffusion coefficient is D = k_B T/(6 pi eta a)."
-      - "The Einstein relation D = mu k_B T links the diffusion coefficient to the mobility mu = 1/(6 pi eta a), and the mean square displacement in three dimensions grows as 6 D t."
-      - "The diffusion coefficient is strictly increasing in temperature and strictly decreasing in particle radius and solvent viscosity."
-    scope_notes: "Hard sphere in a Newtonian continuum at infinite dilution with no hydrodynamic interactions between particles. Excludes rotational diffusion, wall effects and non-Newtonian solvents."
   - id: CAT-POLY-004
     title: "Sedimentation equilibrium of colloidal suspensions"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/SedimentationEquilibrium.lean"

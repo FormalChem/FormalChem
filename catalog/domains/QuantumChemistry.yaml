@@ -2,19 +2,6 @@ domain: QuantumChemistry
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-QC-001
-    title: "Pauli matrices and the spin-one-half representation"
-    target_path: "ChemPaperLib/QuantumChemistry/SpinHalf.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Sakurai, J.J., Modern Quantum Mechanics (2nd ed., 2011), Ch. 3."
-    key_theorems:
-      - "The three Pauli matrices are Hermitian, traceless and satisfy the anticommutation and commutation relations of the angular momentum algebra"
-      - "The spin-one-half Hilbert space is two-dimensional and the spin operators are half the Pauli matrices with eigenvalues plus and minus one half"
-      - "Any state on the Bloch sphere is a pure spin-one-half state and orthogonal states correspond to antipodal points"
-    scope_notes: "Finite-dimensional spin-one-half Hilbert space over the complex numbers. Non-claims: no relativistic spinors and no decoherence dynamics."
-
   - id: CAT-QC-002
     title: "Angular momentum algebra and ladder operators"
     target_path: "ChemPaperLib/QuantumChemistry/AngularMomentum.lean"
