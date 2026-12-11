@@ -61,7 +61,7 @@ ChemPaperLib/                     面向域的核心库
 
 | 字段 | 取值 |
 |---|---|
-| `domain` | 21 个登记域：19 个科学域加 `Megatheorems` 与 `Meta` |
+| `domain` | 22 个登记域：19 个科学域加 `Composition` 接口域、`Megatheorems` 与 `Meta` |
 | `kind` | `core_library`、`paper`、`conjecture`、`comparator` |
 | `status` | `planned`、`in_progress`、`statement_audited`、`proved` |
 | `axioms` | `standard_only`、`megatheorems`、`pending_proof` |
@@ -72,7 +72,7 @@ ChemPaperLib/                     面向域的核心库
 
 ## 地基目录
 
-[`catalog/`](../../catalog/README.md) 是与登记簿并列的另一处存储，分开是刻意的。它枚举**拟在所列目标路径上形式化**的经典化学模块：20 个域共 458 条，每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及写明适用区制的范围说明。每域一个文件，使不同域的两个认领者不会改到同一文件。格式见 [`catalog/schema.yaml`](../../catalog/schema.yaml)；20 个目录域是 19 个科学域加上 `Composition`——第一层的接口域，其库目录尚不存在。
+[`catalog/`](../../catalog/README.md) 是与登记簿并列的另一处存储，分开是刻意的。它枚举**拟在所列目标路径上形式化**的经典化学模块：20 个域共 428 条，每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及写明适用区制的范围说明。每域一个文件，使不同域的两个认领者不会改到同一文件。格式见 [`catalog/schema.yaml`](../../catalog/schema.yaml)；20 个目录域是 19 个科学域加上 `Composition`——第一层的接口域，其库目录现已建立（`ChemPaperLib/Composition/`）。
 
 ```yaml
 - id: CAT-THERMO-001
@@ -89,7 +89,7 @@ ChemPaperLib/                     面向域的核心库
 
 **为什么分开。** `formalization.yaml` 保持精小而可机器校验，路线图则可以扩展到数千条，而不至于变成一份无法核验的意图登记。目录服务的三档目标——教材主干 600–800 个模块、研究级基础 1,500–2,500 个模块——见 [`ROADMAP.md`](../../ROADMAP.zh-CN.md)，那里把两种不同的定理计数分开写明。
 
-**`Composition` 模块的毕业**比其余十九个域代价更高，因为该域在登记簿里还不存在：同一次 PR 还须把 `Composition` 加入 `scripts/check_repo.py` 的 `DOMAINS` 列表与 `formalization.yaml` 的 `domains:` 列表，并建立 `ChemPaperLib/Composition/`。权威表述在目录的[毕业一节](../../catalog/README.md#graduating-a-composition-module)。
+**`Composition` 在 Wave 3 之前是特例。** 首个 `Composition` 模块（`StoichiometricMonoid`）当时须把 `Composition` 加入 `scripts/check_repo.py` 的 `DOMAINS` 列表与 `formalization.yaml` 的 `domains:` 列表，并建立 `ChemPaperLib/Composition/`。这些步骤已经就位，后续 `Composition` 模块按常规毕业流程处理。权威表述在目录的[毕业一节](../../catalog/README.md#graduating-a-composition-module)。
 
 ## 校验链
 

@@ -7,7 +7,7 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 
 ## 按角色的阅读路径
 
-**化学与化工研究者。** 先看 [README](../../README.zh-CN.md) 的覆盖表，确认 21 个域里哪些已有验证内容；再读 [`domains.md`](domains.md)，看你所在领域的定理以及它们成立的假设。查找具体结论时，可按声明全名检索 [`PROOFS.md`](../../PROOFS.md)（它列出 `proved` 条目的已验证声明）。[地基目录](../../catalog/README.md)按域列出 448 个拟形式化模块，[`ROADMAP.md`](../../ROADMAP.zh-CN.md) 说明长期计划。
+**化学与化工研究者。** 先看 [README](../../README.zh-CN.md) 的覆盖表，确认 22 个域里哪些已有验证内容；再读 [`domains.md`](domains.md)，看你所在领域的定理以及它们成立的假设。查找具体结论时，可按声明全名检索 [`PROOFS.md`](../../PROOFS.md)（它列出 `proved` 条目的已验证声明）。[地基目录](../../catalog/README.md)按域列出 428 个拟形式化模块，[`ROADMAP.md`](../../ROADMAP.zh-CN.md) 说明长期计划。
 
 **Lean / Mathlib 使用者。** [`architecture.md`](architecture.md) 说明层次边界与目录结构；[`verification.md`](verification.md) 给出确切的构建与审计命令；[`PROOFS.md`](../../PROOFS.md) 按全名列出 `proved` 条目的已验证声明。
 
@@ -23,7 +23,7 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 |---|---|
 | [`architecture.md`](architecture.md) | 仓库如何分层，每层保证什么 |
 | [`verification.md`](verification.md) | 如何在本地复现全部结论，检查会拦下什么 |
-| [`domains.md`](domains.md) | 21 个域各自真正证明了什么 |
+| [`domains.md`](domains.md) | 22 个域各自真正证明了什么 |
 | [`glossary.md`](glossary.md) | 这里的化学与 Lean 术语是什么含义 |
 | [`faq.md`](faq.md) | 范围、严谨性、许可与贡献方面的常见问题 |
 | [`../../catalog/README.md`](../../catalog/README.md) | 有哪些拟形式化的地基模块，以及如何认领一条 |

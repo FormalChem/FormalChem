@@ -130,17 +130,14 @@ domain_enum_notes: >
   Adding or renaming a catalog domain requires a schema version bump.
 
 catalog_graduation_note: >
-  `Composition` is a target path, not yet a live library namespace: as of this
-  catalog revision there is no `ChemPaperLib/Composition/` directory,
-  `scripts/check_repo.py` does not list `Composition` in its `DOMAINS` set, and
-  `formalization.yaml` does not list it under `domains:`. The first `Composition`
-  module to graduate therefore carries repository changes the other nineteen
-  domains do not need. Its pull request must, in addition to the usual
-  registration steps, add `Composition` to the `DOMAINS` list in
-  `scripts/check_repo.py` and to the `domains:` list in `formalization.yaml`
-  (the two lists must stay identical, because `validate_entries` requires
-  `formalization.yaml` to match `DOMAINS` exactly) and create the
-  `ChemPaperLib/Composition/` directory holding the graduated module.
+  `Composition` is now a live library namespace. The first `Composition` module
+  (`M4-W3-StoichiometricMonoid`) graduated in Milestone 4 Wave 3, which created
+  `ChemPaperLib/Composition/`, listed `Composition` in the `DOMAINS` set of
+  `scripts/check_repo.py` and under `domains:` in `formalization.yaml` (the two
+  lists must stay identical, because `validate_entries` requires
+  `formalization.yaml` to match `DOMAINS` exactly), and listed it in the
+  `Domain` enum of `ChemPaperLib/Meta/Status.lean`. Further `Composition`
+  modules therefore follow the same graduation steps as the other domains.
 
 id_prefixes:
   Foundations: FOUND

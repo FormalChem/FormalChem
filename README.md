@@ -1,50 +1,84 @@
-# FormalChem & ChemPaperLib
+<div align="center">
 
-> 中文版： [`README.zh-CN.md`](README.zh-CN.md)。英文页为准；两页在同一次提交内维护。
+# FormalChem
 
-**FormalChem** formalizes the mathematical foundations of chemistry in **Lean 4** on top of Mathlib. Its scope is the full breadth of the chemical sciences—physical, organic, inorganic, analytical, polymer, nuclear, computational, environmental and engineering chemistry. What is verified so far is narrower, and is stated exactly below.
+**The mathematical foundations of chemistry, machine-checked in Lean 4.**
 
-The reusable core library is **`ChemPaperLib`**.
+<p>
+  <a href="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml"><img alt="Lean CI" src="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Lean 4.36.0" src="https://img.shields.io/badge/Lean-4.36.0-2f4f4f?style=flat-square">
+  <img alt="Mathlib v4.36.0" src="https://img.shields.io/badge/Mathlib-v4.36.0-1f6feb?style=flat-square">
+  <img alt="Kernel-verified theorems" src="https://img.shields.io/badge/kernel--verified%20theorems-1%2C460-success?style=flat-square">
+  <img alt="Proved entries" src="https://img.shields.io/badge/proved%20entries-87-informational?style=flat-square">
+  <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square">
+  <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square">
+</p>
 
-> **Status:** **921 kernel-verified theorems** across **66 proved entries**, on **Lean 4.36.0 / Mathlib `v4.36.0`**. Every proved entry uses the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`. A further eight entries are `statement_audited`: 18 audited declarations, made up of eight unproved general targets and ten witnesses and sanity lemmas, all hash-locked, so the registry tracks **74 entries** in all. Coverage spans **all 19 scientific domains** plus the `Meta` infrastructure namespace; `Megatheorems` holds no registered axiom. The figures are taken from [`formalization.yaml`](formalization.yaml). `scripts/check_repo.py` checks [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md) against it on ID, domain, path, status, axiom profile and the declared theorem set; this table and the domain catalogue are maintained by hand and reviewed.
+[Overview](#overview) &nbsp;·&nbsp; [At a glance](#at-a-glance) &nbsp;·&nbsp; [Design](#design-principles) &nbsp;·&nbsp; [Coverage](#coverage) &nbsp;·&nbsp; [Quick start](#quick-start) &nbsp;·&nbsp; [Contributing](#two-ways-to-take-part) &nbsp;·&nbsp; [Documentation](#documentation)
+
+<sub>中文版：[`README.zh-CN.md`](README.zh-CN.md) · the English pages are canonical, and both front pages are maintained in the same commit.</sub>
+
+</div>
 
 ---
 
-## What this repository is for
+## Overview
 
-Chemistry has an active informal mathematical tradition—thermodynamic identities, reaction-network theory, microkinetic models, spectral selection rules—but almost none of it is machine-checked. FormalChem provides a shared, reusable Lean 4 base so that chemical results can be stated precisely, proved once, and reused across subfields instead of being re-derived in isolation.
+Chemistry carries a deep informal mathematical tradition—thermodynamic identities, reaction-network theory, microkinetic models, spectral selection rules—yet almost none of it is machine-checked. **FormalChem** provides a shared, reusable Lean 4 base so chemical results can be stated precisely, proved once, and reused across subfields instead of being re-derived in isolation.
 
-The library is built on four commitments:
+Its scope is the full breadth of the chemical sciences: physical, organic, inorganic, analytical, polymer, nuclear, computational, environmental and engineering chemistry. What is actually verified is **narrower than that scope, and is stated exactly**—never more.
 
-- **Full coverage, one taxonomy.** 19 scientific domains aligned with IUPAC divisions and ACS technical disciplines, plus `Megatheorems` and `Meta` infrastructure namespaces—21 domains registered in [`formalization.yaml`](formalization.yaml) and mirrored in [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean). Domain, entry kind, status and axiom profile are typed Lean enums, not free-text labels.
-- **Hypotheses are explicit.** Empirical content—ideal-solution behaviour, quasi-steady state, mean-field lateral interactions, Born–Oppenheimer separation, constant relative volatility—enters as data: either a typed structure such as `ModelAssumptions` passed as a hypothesis, or a parameter record whose fields carry the regime restrictions. Where a module carries a module docstring or a `## ModelAssumptions` section, it restates them in words; the domain catalogue collects them per domain.
+The reusable core library is **`ChemPaperLib`**.
+
+## At a glance
+
+- **1,460 kernel-verified theorems**—distinct declarations, every one in the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
+- **87 proved entries**, across all **19 scientific domains**, the `Composition` interface domain and the `Meta` infrastructure namespace.
+- **8 statement-audited entries** (18 audited declarations, all hash-locked): eight unproved general targets and ten witnesses and sanity lemmas.
+- **95 registry entries** in [`formalization.yaml`](formalization.yaml); `Megatheorems` holds no registered axiom.
+- **428 foundation module targets** with **1,284 key theorem statements**.
+- **Lean 4.36.0 / Mathlib `v4.36.0`**, pinned by [`lean-toolchain`](lean-toolchain).
+
+Every number here is read from [`formalization.yaml`](formalization.yaml). The two theorem-level indices, [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md), are checked against it by [`scripts/check_repo.py`](scripts/check_repo.py) on ID, domain, path, status, axiom profile and the declared theorem set. The coverage table and domain catalogue are maintained by hand and reviewed.
+
+## Design principles
+
+- **Full coverage, one taxonomy.** Nineteen scientific domains aligned with IUPAC divisions and ACS technical disciplines, plus the `Composition` interface domain and the `Megatheorems` and `Meta` infrastructure namespaces—22 domains registered in [`formalization.yaml`](formalization.yaml) and mirrored in [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean). Domain, entry kind, status and axiom profile are *typed Lean enums*, not free-text labels.
+- **Hypotheses are explicit.** Empirical content—ideal-solution behaviour, quasi-steady state, mean-field lateral interactions, Born–Oppenheimer separation, constant relative volatility—enters as data: a typed structure such as `ModelAssumptions` passed as a hypothesis, or a parameter record whose fields carry the regime restrictions. Module docstrings and `## ModelAssumptions` sections restate them in words, and the domain catalogue collects them per domain.
 - **Axioms are controlled.** The only permitted axioms are the three Lean/Mathlib foundations. Any additional axiom must be registered, justified and tracked in [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.md); CI rejects listed global automation attributes on axioms it identifies in files under `ChemPaperLib/Megatheorems/`.
-- **Statements are separable from proofs.** Paper suites and comparator challenges ([`ComparatorChallenges/`](ComparatorChallenges/README.md)) provide dedicated statement files, kept apart from the proof engineering so an external reviewer can read exactly what is claimed and re-prove it; a challenge file may also carry a proved witness alongside its general target. The conjecture track ([`Conjectures/`](Conjectures/README.md)) holds statements and formalizations, including suites that state and prove their results in the same module.
+- **Statements are separable from proofs.** Paper suites and comparator challenges ([`ComparatorChallenges/`](ComparatorChallenges/README.md)) keep dedicated statement files apart from the proof engineering, so an external reviewer can read exactly what is claimed and re-prove it; a challenge file may also carry a proved witness alongside its general target. The conjecture track ([`Conjectures/`](Conjectures/README.md)) holds statements and formalizations, including suites that state and prove their results in the same module.
 
-Interoperability with sibling Lean 4 projects is welcome but never assumed: see the [upstream evaluation and independent reproduction policy](ROADMAP.md#upstream-evaluation-and-independent-reproduction-policy). The current dependencies are pinned Mathlib and the vendored persistence modules compiled as `GACPersistence` ([`vendor/openai-math-persistence/`](vendor/openai-math-persistence/ATTRIBUTION.md)). Every other project named in the roadmap is tracked for evaluation and is **not** endorsed as verified by FormalChem.
+## Coverage
 
-## Two ways to take part
+The 22 registered namespaces are organised into four layers; the taxonomy itself is unchanged. `Dynamics` sits with the systems foundation because what it provides—forward-trajectory vocabulary, invariance and Lyapunov tools—is reused across domains rather than belonging to one.
 
-The work splits into **foundation** and **problem**, and the distinction is kept explicit in the catalog:
+| Domain | Layer | Entries | Proved theorems | Audited statements |
+|---|:---:|---:|---:|---:|
+| `Foundations` | 1 | 5 | 64 | 0 |
+| `Dynamics` | 1 | 2 | 17 | 0 |
+| `Composition` | 1 | 1 | 15 | 0 |
+| `Meta` | 1 | 1 | 2 | 0 |
+| `Megatheorems` | 1 | 0 | 0 | 0 |
+| `Structure` | 2 | 5 | 102 | 2 |
+| `Thermodynamics` | 2 | 9 | 96 | 2 |
+| `Kinetics` | 2 | 11 | 87 | 2 |
+| `SpectroscopyAndPhotochemistry` | 2 | 3 | 66 | 0 |
+| `StatisticalMechanics` | 2 | 5 | 58 | 2 |
+| `QuantumChemistry` | 2 | 5 | 54 | 2 |
+| `AnalyticalChemistry` | 3 | 5 | 78 | 0 |
+| `Biochemistry` | 3 | 5 | 74 | 0 |
+| `NuclearAndRadiochemistry` | 3 | 3 | 56 | 0 |
+| `OrganicAndInorganic` | 3 | 3 | 39 | 0 |
+| `ComputationalChemistry` | 3 | 3 | 35 | 0 |
+| `Electrochemistry` | 4 | 8 | 327 | 2 |
+| `ChemicalEngineering` | 4 | 5 | 77 | 0 |
+| `PolymerAndSoftMatter` | 4 | 6 | 68 | 6 |
+| `EnvironmentalAndGeochemistry` | 4 | 3 | 59 | 0 |
+| `SurfaceAndCatalysis` | 4 | 4 | 46 | 0 |
+| `MaterialsAndSolidState` | 4 | 3 | 40 | 0 |
+**By layer:** 1 — 9 entries / 98 theorems; 2 — 38 entries / 463 theorems / 10 audited; 3 — 19 entries / 282 theorems; 4 — 29 entries / 617 theorems / 8 audited.
 
-- **Foundation** — a theorem that is already known but not yet formalized here. This covers core modules still to be built (`kind: core_library`, typically `planned`) and classical theorems stated in minimal form for independent re-proof (`ComparatorChallenges/`, `kind: comparator`, `statement_audited`).
-- **Problem** — a question that is genuinely open in the literature, verified against primary sources before entry (`Conjectures/`, `kind: conjecture`, `statement_audited`).
-
-A known theorem is never filed as a conjecture, and an open problem is never described as awaiting formalization or axiomatized to make a build pass. Details and the contribution workflow are in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
-
-## Where the project is going
-
-Domain coverage is complete at the level of taxonomy, so the next work is depth rather than breadth. The [foundation catalog](catalog/README.md) is where that depth is enumerated: **448 foundation module targets** with **1,344 key theorem statements** across 20 domains, each graded `Starter`, `Intermediate` or `Hard`. Nothing in it is claimed to be proved. The three tiers below are the long-term target, not a description of current content:
-
-| Tier | Modules | Key theorem targets (3 per module) | Projected kernel-verified declarations |
-|---|---|---|---|
-| **1 — classical textbook core** | 600–800 | 1,800–2,400 | 8,000–12,000 |
-| **2 — research-grade formalizable chemistry** | 1,500–2,500 | 4,500–7,500 | 20,000–40,000 |
-| **3 — genuinely open problems** | 50–150 audited conjectures | one statement per entry | tracked in `Conjectures/` |
-
-The two theorem counts measure different things. `key_theorems` is what the catalog itself enumerates—exactly three target statements per module, so the current 448 modules give 1,344 targets. The larger figure projects what a finished library registers as `verified_declarations`, because each module also carries supporting lemmas and helper constructions. The catalog today sits below the Tier 1 band: 448 modules against a 600-module floor.
-
-The catalog and the registry are stored apart on purpose. [`formalization.yaml`](formalization.yaml) holds the registry—56 of its 64 current entries are `proved` and 8 are `statement_audited`, and the validator accepts all four documented statuses; policy keeps bulk foundation roadmaps in `catalog/` instead—and it stays small and checkable; [`catalog/domains/<Domain>.yaml`](catalog/domains/) holds the foundation module targets, one file per domain, and records intent rather than evidence. No module may appear in both. Both stay distinct from [`ComparatorChallenges/`](ComparatorChallenges/README.md) (classical hard theorems stated for independent re-proof) and [`Conjectures/`](Conjectures/README.md) (conjecture-track statements and formalizations). See the two participation paths in [CONTRIBUTING.md](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
+**By entry kind:** 78 core `ChemPaperLib` modules (1,318 theorems), 6 paper suites (76), 3 conjectures (65 theorems across two proved entries and one statement-audited), 8 comparator challenges (1 proved + 7 statement-audited). Per-module scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
 
 ## Quick start
 
@@ -64,51 +98,30 @@ python3 -B scripts/check_repo.py
 
 `check_repo.py` requires Python 3 with `PyYAML` and takes several minutes, because it re-checks every declared theorem in the Lean kernel. Use `--skip-axioms` for a fast static-only pass while iterating. The full walkthrough, including what each guard rejects and how to diagnose failures, is in [`docs/verification.md`](docs/verification.md).
 
-## Coverage at a glance
+## Two ways to take part
 
-The 21 registered namespaces are presented in four layers; the taxonomy itself is unchanged. `Dynamics` sits with the systems foundation because what it provides—forward-trajectory vocabulary, invariance and Lyapunov tools—is reused across domains rather than belonging to one.
+The work splits into **foundation** and **problem**, and the distinction is kept explicit in the catalog:
 
-**Layer 1 — Mathematical & Systems Foundations** (6 entries, 53 theorems)
+- **Foundation** — a theorem already known but not yet formalized here. This covers core modules still to be built (`kind: core_library`, typically `planned`) and classical theorems stated in minimal form for independent re-proof (`ComparatorChallenges/`, `kind: comparator`, `statement_audited`).
+- **Problem** — a question genuinely open in the literature, verified against primary sources before entry (`Conjectures/`, `kind: conjecture`, `statement_audited`).
 
-| Domain | Entries | Proved theorems | Audited statements |
-|---|---|---|---|
-| `Foundations` | 4 | 49 | 0 |
-| `Dynamics` | 1 | 2 | 0 |
-| `Meta` | 1 | 2 | 0 |
-| `Megatheorems` | 0 | 0 | 0 |
+A known theorem is never filed as a conjecture, and an open problem is never described as awaiting formalization or axiomatized to make a build pass. Details and the contribution workflow are in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 
-**Layer 2 — Core Physical & Theoretical Chemistry** (32 entries, 373 theorems, 10 audited statements)
+## Roadmap and ecosystem
 
-| Domain | Entries | Proved theorems | Audited statements |
-|---|---|---|---|
-| `Structure` | 4 | 87 | 2 |
-| `Thermodynamics` | 8 | 81 | 2 |
-| `Kinetics` | 10 | 72 | 2 |
-| `SpectroscopyAndPhotochemistry` | 2 | 51 | 0 |
-| `StatisticalMechanics` | 4 | 43 | 2 |
-| `QuantumChemistry` | 4 | 39 | 2 |
+Domain coverage is complete at the level of taxonomy, so the next work is depth rather than breadth. The [foundation catalog](catalog/README.md) enumerates that depth: **428 module targets** with **1,284 key theorem statements** across 20 domains, each graded `Starter`, `Intermediate` or `Hard`, and none claimed to be proved. The tiers below are the long-term target, not a description of current content:
 
-**Layer 3 — Chemical Subdisciplines & Computation** (14 entries, 207 theorems)
+| Tier | Modules | Key theorem targets | Projected kernel-verified declarations |
+|---|---:|---:|---:|
+| **1 — classical textbook core** | 600–800 | 1,800–2,400 | 8,000–12,000 |
+| **2 — research-grade formalizable chemistry** | 1,500–2,500 | 4,500–7,500 | 20,000–40,000 |
+| **3 — genuinely open problems** | 50–150 audited conjectures | one statement per entry | tracked in `Conjectures/` |
 
-| Domain | Entries | Proved theorems | Audited statements |
-|---|---|---|---|
-| `AnalyticalChemistry` | 4 | 63 | 0 |
-| `Biochemistry` | 4 | 59 | 0 |
-| `NuclearAndRadiochemistry` | 2 | 41 | 0 |
-| `OrganicAndInorganic` | 2 | 24 | 0 |
-| `ComputationalChemistry` | 2 | 20 | 0 |
+The two theorem counts measure different things: `key_theorems` is what the catalog itself enumerates—exactly three target statements per module—while the projected figure estimates what a finished library registers as `verified_declarations`, since each module also carries supporting lemmas and helper constructions. The catalog sits below the Tier 1 band today: 428 modules against a 600-module floor.
 
-**Layer 4 — Materials, Interfaces & Applied Chemistry** (22 entries, 288 theorems, 8 audited statements)
+The catalog and the registry are stored apart on purpose. [`formalization.yaml`](formalization.yaml) is the registry—87 of its 95 current entries are `proved` and 8 are `statement_audited`—and stays small and machine-checked; policy keeps bulk foundation roadmaps in `catalog/` instead. [`catalog/domains/<Domain>.yaml`](catalog/domains/) holds the module targets, one file per domain, and records intent rather than evidence. No module may appear in both. Both stay distinct from [`ComparatorChallenges/`](ComparatorChallenges/README.md) and [`Conjectures/`](Conjectures/README.md).
 
-| Domain | Entries | Proved theorems | Audited statements |
-|---|---|---|---|
-| `Electrochemistry` | 6 | 73 | 2 |
-| `ChemicalEngineering` | 4 | 62 | 0 |
-| `PolymerAndSoftMatter` | 5 | 53 | 6 |
-| `EnvironmentalAndGeochemistry` | 2 | 44 | 0 |
-| `SurfaceAndCatalysis` | 3 | 31 | 0 |
-| `MaterialsAndSolidState` | 2 | 25 | 0 |
-By entry kind: 57 core `ChemPaperLib` modules (779 theorems), 6 paper suites (76), 3 conjectures (65 proved: two proved entries and one statement-audited), 8 comparator challenges (1 proved + 7 statement-audited). Per-module scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
+Interoperability with sibling Lean 4 projects is welcome but never assumed: see the [upstream evaluation and independent reproduction policy](ROADMAP.md#upstream-evaluation-and-independent-reproduction-policy). The only dependencies are pinned Mathlib and the vendored persistence modules compiled as `GACPersistence` ([`vendor/openai-math-persistence/`](vendor/openai-math-persistence/ATTRIBUTION.md)). Every other project named in the roadmap is tracked for evaluation and is **not** endorsed as verified by FormalChem.
 
 ## Documentation
 
@@ -118,7 +131,7 @@ By entry kind: 57 core `ChemPaperLib` modules (779 theorems), 6 paper suites (76
 | [`docs/architecture.md`](docs/architecture.md) | Layer boundaries, catalog schema, status vocabulary, CI checks |
 | [`docs/verification.md`](docs/verification.md) | Reproducing the build and every kernel check locally |
 | [`docs/domains.md`](docs/domains.md) | The 21-domain matrix: verified modules, assumptions, open gaps |
-| [`catalog/README.md`](catalog/README.md) | Foundation catalog: 448 module targets with statements, prerequisites and difficulty |
+| [`catalog/README.md`](catalog/README.md) | Foundation catalog: 428 module targets with statements, prerequisites and difficulty |
 | [`docs/glossary.md`](docs/glossary.md) | Chemistry and Lean terminology used across the repository |
 | [`docs/faq.md`](docs/faq.md) | Common questions about scope, rigour and contribution |
 | [`ROADMAP.md`](ROADMAP.md) | Phased plan, upstream policy, ecosystem and future directions |
@@ -156,6 +169,14 @@ FormalChem/
 └── scripts/                   # Build, catalog audit and kernel verification
 ```
 
+## Contributing
+
+Contributions are welcome along the two paths above. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow and PR checklist, and [`AI-POLICY.md`](AI-POLICY.md) if formalization is AI-assisted. Two rules hold everywhere: every proved entry must compile with zero `sorry` under the `standard_only` axiom profile, and no result is described as verified until `scripts/check_repo.py` passes.
+
 ## License
 
 Released under the **Apache License 2.0** (see [LICENSE](LICENSE)), compatible with Mathlib and the wider Lean 4 scientific ecosystem.
+
+## Citation
+
+If you build on FormalChem, cite it using [`CITATION.cff`](CITATION.cff).

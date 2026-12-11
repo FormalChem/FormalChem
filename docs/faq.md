@@ -8,11 +8,11 @@
 
 **Why Lean 4 and Mathlib?** The kernel provides end-to-end trust: a checked proof is checked from axioms to conclusion. Mathlib supplies the analysis, linear algebra and convexity the chemistry rests on, so effort goes into modelling chemistry rather than rebuilding real analysis.
 
-**Why 21 domains rather than a few papers?** Chemistry is not reducible to one formalism. Stoichiometry needs linear algebra over the integers, microkinetics needs ODE stability, selection rules need representation theory, phase stability needs convex analysis. A domain taxonomy makes both the coverage and the gaps legible, and keeps a contribution from being stranded inside one paper's directory.
+**Why 22 domains rather than a few papers?** Chemistry is not reducible to one formalism. Stoichiometry needs linear algebra over the integers, microkinetics needs ODE stability, selection rules need representation theory, phase stability needs convex analysis. A domain taxonomy makes both the coverage and the gaps legible, and keeps a contribution from being stranded inside one paper's directory.
 
 **Does a verified theorem mean the chemistry is right?** It means the proof fits the statement. Whether the statement fits the chemistry is a separate question answered by semantic audit—see [`verification.md`](verification.md). This is why assumptions are part of the public interface: whether they appear as a typed structure such as `ModelAssumptions`, as fields of a parameter record, or in the module's documented assumptions, a theorem conditioned on ideal-solution behaviour is not a claim about real solutions.
 
-**Why are some fields I care about still empty?** They are no longer empty at the level of domains: all 19 scientific domains carry kernel-verified modules. What remains is depth: each domain's section in [`domains.md`](domains.md) states what it covers, and the [foundation catalog](../catalog/README.md) lists 448 foundation module targets by domain and difficulty. A summary line is not a complete index: for an individual result, search [`PROOFS.md`](../PROOFS.md) and the relevant Lean module.
+**Why are some fields I care about still empty?** They are no longer empty at the level of domains: all 19 scientific domains and the `Composition` interface domain carry kernel-verified modules. What remains is depth: each domain's section in [`domains.md`](domains.md) states what it covers, and the [foundation catalog](../catalog/README.md) lists 428 foundation module targets by domain and difficulty. A summary line is not a complete index: for an individual result, search [`PROOFS.md`](../PROOFS.md) and the relevant Lean module.
 
 ## Rigour
 
