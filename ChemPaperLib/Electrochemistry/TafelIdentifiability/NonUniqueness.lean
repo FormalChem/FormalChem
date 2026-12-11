@@ -26,7 +26,14 @@ inductive MechanismClass
   | twoState2ePreChemicalRDS
   | twoState2ePreElectrochemIntermediate
   | massTransportDistortedEC
-  deriving DecidableEq
+
+/-- Mechanism labels are compared only inside this file, so the decision
+procedure is deliberately `local` and never reaches importers. -/
+local instance decidableEqMechanismClass : DecidableEq MechanismClass := by
+  intro a b
+  cases a <;> cases b <;> first
+    | exact isTrue rfl
+    | exact isFalse (fun h => nomatch h)
 
 section Duality
 
@@ -324,7 +331,7 @@ inductive MechanismRealization (f : ℝ) :
       MechanismRealization f .volmerHeyrovskyQELow (vhIrrev2Current (vhCollisionParams hf) 1) 0
   | ecLow (hf : 0 < f) (s : ℝ) (hs : 0 < s) (hdom : 2 < s) :
       MechanismRealization f .ecChemicalRDSQELow (ecIrrev2Current (ecCollisionParams hf s hs) 1) 0
-  | vtLow (K : ℝ) (hK : 0 < K) (hl : K < 1) :
+  | vtLow (K : ℝ) (hK : 0 < K) (hl : K ≤ 1/4) :
       MechanismRealization f .volmerTafelQELow (vtQECurrent 1 K 1 f) 0
   | vtIntermediate (K : ℝ) (hK : K = 1 ∨ K = 1/3) :
       MechanismRealization f .volmerTafelIntermediateCoverage (vtQECurrent 1 K 1 f) 0
@@ -378,7 +385,8 @@ theorem approx_30_two_way_collision :
     CollisionWithin f 2 ε .volmerTafelQELow .twoState2ePreChemicalRDS := by
   let K := min (ε / 4) (1/4)
   have hK : 0 < K := lt_min (by positivity) (by norm_num)
-  have hl : K < 1 := (min_le_right _ _).trans_lt (by norm_num)
+  have hl : K ≤ 1/4 := min_le_right _ _
+  have hl1 : K < 1 := hl.trans_lt (by norm_num)
   let α := 2 * (1 - K / (1 + K))
   have hθ : 0 < K / (1 + K) := by positivity
   have hb : K / (1 + K) < K := by
@@ -388,7 +396,7 @@ theorem approx_30_two_way_collision :
     dsimp [α]
     rw [abs_of_neg (by linarith only [hθ])]
     linarith only [hb, hε, show K ≤ ε / 4 from min_le_left _ _]
-  apply collision_of_points (.vtLow K hK hl) (.twoStateChemical hf K hK hl)
+  apply collision_of_points (.vtLow K hK hl) (.twoStateChemical hf K hK hl1)
     (vtPoint hf K hK) _ hnear hnear
   simpa [α] using twoStatePoint hf K hK 0 (by decide)
 

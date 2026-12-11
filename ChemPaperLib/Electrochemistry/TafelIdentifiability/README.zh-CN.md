@@ -34,7 +34,7 @@
 
 ### 2.1 对数导数观测量与 298.15 K 标定（`Foundations.lean`）
 
-在 [`Foundations.lean`](./Foundations.lean) 中，以无量纲电位标度 $f = F/(RT) > 0$ 定义全部基础电化学观测量：
+在 [`Foundations.lean`](./Foundations.lean) 中，以逆电压标度 $f = F/(RT) > 0$（量纲为 $\mathrm{V}^{-1}$，无量纲的是乘积 $f\eta$）定义全部基础电化学观测量：
 
 - **十倍电流电压标度**（`Foundations.decadeVoltage`）：$\Delta E_{\mathrm{dec}} = \ln(10)/f$；
 - **表观传递系数**（`Foundations.apparentAlpha`）：
@@ -48,10 +48,12 @@
 
 | 经典标称值 | 精确 $\alpha_{\mathrm{app}}$ | 精确比例关系（`Foundations`） | 298.15 K 严格证明区间（V/dec） | 近似值（mV/dec） |
 | :--- | :--- | :--- | :--- | :--- |
-| **120 mV/dec** | $1/2$ | $2\,\Delta E_{\mathrm{dec}}$（`cardinal_tafel_120`） | $(0.1182,\, 0.1184)$（`room_temp_tafel_120_bounds`） | **118.3** |
-| **60 mV/dec** | $1$ | $\Delta E_{\mathrm{dec}}$（`cardinal_tafel_60`） | $(0.0591,\, 0.0592)$（`room_temp_decadeVoltage_bounds`） | **59.2** |
-| **40 mV/dec** | $3/2$ | $\frac{2}{3}\,\Delta E_{\mathrm{dec}}$（`cardinal_tafel_40`） | $(0.0394,\, 0.0395)$（`room_temp_tafel_40_bounds`） | **39.4** |
-| **30 mV/dec** | $2$ | $\frac{1}{2}\,\Delta E_{\mathrm{dec}}$（`cardinal_tafel_30`） | $(0.02955,\, 0.02960)$（`room_temp_tafel_30_bounds`） | **29.6** |
+| **120 mV/dec** | $1/2$ | $2\,\Delta E_{\mathrm{dec}}$（`cardinal_tafel_120`） | $(0.1182,\, 0.1184)$（`room_temp_tafel_120_bounds`） | **$\approx$ 118.3** |
+| **60 mV/dec** | $1$ | $\Delta E_{\mathrm{dec}}$（`cardinal_tafel_60`） | $(0.0591,\, 0.0592)$（`room_temp_decadeVoltage_bounds`） | **$\approx$ 59.2** |
+| **40 mV/dec** | $3/2$ | $\frac{2}{3}\,\Delta E_{\mathrm{dec}}$（`cardinal_tafel_40`） | $(0.0394,\, 0.0395)$（`room_temp_tafel_40_bounds`） | **$\approx$ 39.4** |
+| **30 mV/dec** | $2$ | $\frac{1}{2}\,\Delta E_{\mathrm{dec}}$（`cardinal_tafel_30`） | $(0.02955,\, 0.02960)$（`room_temp_tafel_30_bounds`） | **$\approx$ 29.6** |
+
+表中的 mV/dec 数值是 $\Delta E_{\mathrm{dec}}/\alpha_{\mathrm{app}}$ 的近似值：按上述 CODATA 2018 常数，精确十进制值约为 118.32 / 59.16 / 39.44 / 29.58 mV/dec；库内严格证明的是方括号中的 V/dec 区间。
 
 [`Foundations.lean`](./Foundations.lean) 还建立了三条贯穿全库的通用微积分恒等式：
 
@@ -149,7 +151,7 @@ $$\left|\alpha_{\mathrm{app}}^{\text{3-state}} - \left(n_r\beta + \frac{2q}{1+ab
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | `SymmetricBarrier β` | 电子转移对称能垒：$\beta = 1/2$ | **120**（Volmer / Heyrovsky 饱和）、**40**（VH）、**60**（Temkin-VH）；**理想 EC 60 与理想/耦合 VT 30 均不依赖** | `tafel_120_from_volmer_assumptions`、`tafel_120_from_heyrovsky_sat_assumptions`、`tafel_120_from_highCoverage_vh`、`tafel_40_from_vh_assumptions`、`tafel_60_from_temkin_vh_assumptions` | 单步正向 BV 偏离 $1/2$；等能垒 VH 的高/低电位极限分别偏移至 $\beta \neq 1/2$ 与 $1+\beta \neq 3/2$（`AssumptionLedger.drop_symmetricBarrier_shifts_singleStep_and_vh_limit`） |
 | 2 | `IdealLangmuir g` | 无横向相互作用的理想 Langmuir 表面：$g = 0$ | **30**（理想 VT）、**40**（理想 VH）、**60**（理想 EC）的常规 Langmuir 推导；Temkin 60/120 需其反面 $g > 0$ | `idealLangmuir_reduces_frumkin_to_langmuir`（$g=0$ 时 Frumkin 退化为 Langmuir） | $g > 0$ 排斥下，同覆盖度对比中 VT 仅在 $\theta = 1-\gamma$ 处与理想值相等；$\theta < 1-\gamma$ 时 $\alpha < 2(1-\theta)$，$\theta > 1-\gamma$ 时 $\alpha > 2(1-\theta)$（`AssumptionLedger.drop_idealLangmuir_matched_coverage_vt`、`nonideal_repulsive_vt_matches_ideal_iff`） |
-| 3 | `LowCoverageBound θ ε` | 中间体低覆盖度上界：$\theta \le \varepsilon$ | **30**（理想 VT 与耦合 VT） | `tafel_30_from_vt_assumptions`（误差 $\le 2\varepsilon$）、`tafel_30_from_vt_coupled_assumptions`（联合周转预算 $\tau$，误差 $\le 2(\varepsilon+\tau)$） | 有限覆盖度直接使 VT 准平衡斜率向上弯曲：$2 - \alpha = 2\theta > 0$（`AssumptionLedger.drop_lowCoverage_bends_vt_qe`）；$\theta = 1/4$ 时弯曲至 40 mV/dec，$\theta = 1/2$ 时弯曲至 60 mV/dec |
+| 3 | `LowCoverageBound θ ε` | 中间体低覆盖度上界：$\theta_{\mathrm{QE}} \le \varepsilon$（此处受约束的是**准平衡覆盖度** $\theta_{\mathrm{QE}}$，并非稳态覆盖度） | **30**（理想 VT 与耦合 VT） | `tafel_30_from_vt_assumptions`（单一预算，误差 $\le 2\varepsilon$）；`tafel_30_from_vt_coupled_assumptions` 同时使用**两项独立条件**：$\theta_{\mathrm{QE}} \le \varepsilon$ 与周转/交换预算 $\dfrac{4 k_T}{c\,k_{1+} + k_{1-}} \le \tau$，其中 $\tau > 0$ 是约束稳态覆盖度相对 $\theta_{\mathrm{QE}}$ 偏离量的第二个给定容差（误差 $\le 2(\varepsilon+\tau)$） | 有限覆盖度直接使 VT 准平衡斜率向上弯曲：$2 - \alpha = 2\theta > 0$（`AssumptionLedger.drop_lowCoverage_bends_vt_qe`）；$\theta = 1/4$ 时弯曲至 40 mV/dec，$\theta = 1/2$ 时弯曲至 60 mV/dec |
 | 4 | `HighCoverageBound θ ε` | 中间体高覆盖度（饱和）上界：$1 - \theta \le \varepsilon$ | **120**（Heyrovsky 饱和高覆盖度分支） | `tafel_120_from_highCoverage_vh`（$1-\theta_{\mathrm{irr2}} \le \varepsilon$ 且 $\beta_2 = 1/2 \implies \lvert \alpha - 1/2 \rvert \le \varepsilon$） | 离开高覆盖度区后，VH 不再维持 $\beta_2$ 极限，转为三项速率加权凸组合向 $1+\beta_2$（40 mV/dec）或 $\beta_1$ 过渡（`VHModel.apparentAlpha_vhIrrev2Current`） |
 | 5 | `TemkinWindow g θ δ` | 排斥型 Frumkin 中等覆盖度窗口：$g > 0 \wedge \delta > 0 \wedge \delta \le \theta \le 1-\delta$ | **60**（Temkin-VT、Temkin-VH，配合 $\gamma = 1/2$）、**120**（Temkin-EC，配合 $\gamma = 1/2$） | `tafel_60_from_temkin_vt_assumptions`（误差 $\le \frac{2}{1+g\delta(1-\delta)}$）、`tafel_60_from_temkin_vh_assumptions`（误差 $\le \frac{1}{1+g\delta(1-\delta)}$）、`FrumkinModel.frumkin_temkin_window` | 离开中等覆盖度窗口趋向 $\theta \to 1$ 时，Temkin 钉扎失效：Frumkin EC/VT 的 $\alpha \to 0$（进入化学平台），Frumkin VH 的 $\alpha \to \beta_2$（`FrumkinModel.apparentAlpha_frumkinECCurrent_tendsto_zero`、`apparentAlpha_frumkinVTCurrent_tendsto_zero`、`apparentAlpha_frumkinVHCurrent_tendsto_beta`） |
 | 6 | `VHLowCoverageWeight p c η ε` | VH 不可逆第二步模型中正向第一步权重有界：$\frac{c k_{1+}}{D_{\mathrm{irr}}} \le \varepsilon$（等价于 $\theta_{\mathrm{irr2}} \le \varepsilon$） | **40**（VH 准平衡低覆盖度区） | `tafel_40_from_vh_assumptions`（与 #7 联合，误差 $\le \varepsilon_1 + \frac{3}{2}\varepsilon_2$） | 权重增大使 $\alpha$ 严格低于 $1+\beta_2$，精确缺口见 `AssumptionLedger.drop_quasiEquilibrium_vh_gap` |
@@ -188,7 +190,7 @@ $$\left|\alpha_{\mathrm{app}}^{\text{3-state}} - \left(n_r\beta + \frac{2q}{1+ab
 - 两者均具有高过电位电化学增长极限 $\alpha_{\mathrm{app}} \to 1/2$（120 mV/dec）且 $j \to +\infty$（`vhDuality_highEta_limits`）；
 - 然而两者的稳态表面覆盖度在每一点 $(c > 0, \eta)$ 上严格互补并分居 $1/2$ 两侧：
   $$\theta_V(c,\eta) + \theta_H(c,\eta) = 1, \qquad \theta_V(c,\eta) < \frac{1}{2} < \theta_H(c,\eta)$$
-  在 $c = 1, \eta \to +\infty$ 时分别趋于 $\frac{1}{M+1}$ 与 $\frac{M}{M+1}$。这意味着**任何只依赖 $j(c,\eta)$ 的纯电化学稳态极化实验（含任意电位扫描、任意浓度依赖反应级数与高电位极限）都从数学上无法区分这两种机理；唯有原位覆盖度测量能够打破该对偶性**。
+  在 $c = 1, \eta \to +\infty$ 时分别趋于 $\frac{1}{M+1}$ 与 $\frac{M}{M+1}$。这意味着**任何只依赖 $j(c,\eta)$ 的纯电化学稳态极化实验（含任意电位扫描、任意浓度依赖反应级数与高电位极限）都从数学上无法区分这两种机理：在表列五项观测量（$\alpha_{\mathrm{app}}$、$\nu_c$、高过电位 $\alpha_{\mathrm{app}}$ 极限、工况覆盖度 $\theta$、平衡吸附导数峰高）中，唯有工况覆盖度不同**。表中两种机理的平衡吸附导数峰高同为 $1/4$，是因为 $c = 1$ 时两者的平衡等温线均为 Langmuir 型（$g = 0$）；由 `FrumkinModel.frumkin_equilibrium_deriv_peak_eq_iff_eta`，峰在 $\eta = -\ln(cK_0)/f$ 处取得，即 Volmer-RDS 扫描（$K_0 = 1/\sqrt{M}$）的峰位为 $+\ln(M)/(2f)$、Heyrovsky 饱和扫描（$K_0 = \sqrt{M}$）的峰位为 $-\ln(M)/(2f)$，故一旦可分辨第一步的平衡常数，峰**位**本身即可区分二者。
 
 ### 第二层：有限点上的精确多路碰撞
 
@@ -220,7 +222,8 @@ $$\left|\alpha_{\mathrm{app}}^{\text{3-state}} - \left(n_r\beta + \frac{2q}{1+ab
 
 | 观测条件（以 $\alpha_{\mathrm{app}} = \Delta E_{\mathrm{dec}}/b_{\mathrm{loc}}$ 表述） | 被严格证伪的模型类（须处于对应模型域内） | 依赖的物理前提与边界说明 | Lean 定理 FQN |
 | :--- | :--- | :--- | :--- |
-| $\alpha_{\mathrm{app}} \ge 1$（$b_{\mathrm{loc}} \le \Delta E_{\mathrm{dec}} \approx 59.2\text{ mV/dec}$） | 所有单步正向 Butler–Volmer（$0 < \beta < 1$）与所有理想不可逆化学步 EC | 无逆反应干扰；若存在先验界 $\beta \le \beta_{\max} < 1$，可收紧至 $\alpha_{\mathrm{app}} > \beta_{\max}$ | `EvidenceBounds.falsify_singleStepBVForward_of_alpha_ge_one`、`falsify_singleStepBVForward_of_slope_le_decadeVoltage`、`falsify_ecIrrev2_of_alpha_ge_one`、`singleStepBVForward_alpha_bounds` |
+| $\alpha_{\mathrm{app}} \ge 1$（$b_{\mathrm{loc}} \le \Delta E_{\mathrm{dec}} \approx 59.2\text{ mV/dec}$） | 所有单步正向 Butler–Volmer（$0 < \beta < 1$） | 无逆反应干扰；若存在先验界 $\beta \le \beta_{\max} < 1$，可收紧至 $\alpha_{\mathrm{app}} > \beta_{\max}$（单步 BV 斜率以其自身能垒因子为上界） | `EvidenceBounds.falsify_singleStepBVForward_of_alpha_ge_one`、`falsify_singleStepBVForward_of_slope_le_decadeVoltage`、`singleStepBVForward_alpha_bounds` |
+| $\alpha_{\mathrm{app}} \ge 1$（$b_{\mathrm{loc}} \le \Delta E_{\mathrm{dec}} \approx 59.2\text{ mV/dec}$） | 所有理想不可逆化学步 EC | 无逆反应干扰；**阈值保持 $1$，不得用先验界 $\beta \le \beta_{\max}$ 收紧**：理想 EC 斜率从下方逼近 $1$，且不需要 `SymmetricBarrier`（能垒因子只以有限电位修正项 $k_c\beta_1$ 的形式出现在 `apparentAlpha_ecIrrev2Current` 中，无法构成斜率上界）。例如 $\beta_1 = \beta_{\max} = 1/2$、$k_c = 1$、$c = 1$、$k_{1-}^0 = 4$ 的不可逆 EC 模型在 $\eta = 0$ 处 $\alpha_{\mathrm{app}} = 3/4$，本身完全合法；若按 $\alpha_{\mathrm{app}} > 1/2$ 排除即误判（见证参数 `ecCollisionParams 4`，见 `NonUniqueness.approx_60_ec_vs_temkinVT`） | `EvidenceBounds.falsify_ecIrrev2_of_alpha_ge_one`、`ecIrrev2_alpha_strict_bounds`、`tafel_60_from_ec_assumptions` |
 | $\alpha_{\mathrm{app}} \ge 1 + \beta_{\max}$（含 $\alpha_{\mathrm{app}} \ge 2$，$b_{\mathrm{loc}} \le \Delta E_{\mathrm{dec}}/2 \approx 29.6\text{ mV/dec}$） | 所有不可逆第二步 VH（若已知 $\beta_2 \le \beta_{\max}$，则由 $1+\beta_{\max}$ 排除；无先验界时由 $2$ 排除） | 无逆反应干扰；VH 在全参数域内严格满足 $\min(\beta_1,\beta_2) < \alpha_{\mathrm{app}} < 1 + \beta_2 < 2$ | `EvidenceBounds.vhIrrev2_alpha_strict_bounds`、`falsify_vhIrrev2_of_alpha_ge_two`、`falsify_vhIrrev2_of_prior_beta_bound` |
 | $\alpha_{\mathrm{app}} \ge 2$（$b_{\mathrm{loc}} \le \Delta E_{\mathrm{dec}}/2 \approx 29.6\text{ mV/dec}$） | 所有有限覆盖度全耦合稳态 VT、所有理想准平衡 VT、所有排斥型（$g \ge 0$）Frumkin VT | 无逆反应干扰；三者在有限参数下均严格满足 $0 < \alpha_{\mathrm{app}} < 2$ | `EvidenceBounds.vtSteady_alpha_strict_bounds`、`falsify_vtSteady_of_alpha_ge_two`、`falsify_vtQE_of_alpha_ge_two`、`frumkinVT_nonneg_g_alpha_bounds` |
 | $\alpha_{\mathrm{app}} \ge q n_p + n_r$ | 所有二态多步准平衡模型（决速步前 $n_p$ 个预转移电子、分子数 $q \ge 1$、决速步 $n_r \in \{0,1\}$） | 无逆反应干扰；给出从实测 $\alpha_{\mathrm{app}}$ 反推所需预转移电子数的严格化学计量下界 | `EvidenceBounds.twoStateMultistep_stoich_lower_bound` |
@@ -254,7 +257,8 @@ $$\left|\alpha_{\mathrm{app}}^{\text{3-state}} - \left(n_r\beta + \frac{2q}{1+ab
    - **第二步**：分离 `volmerRDSLow` 与 `heyrovskySat` **必须**借助原位表面覆盖度表征（如 operando 光谱、氢欠电位沉积/电荷积分等），判别 $\theta < 1/2$ 与 $\theta > 1/2$（`vh_duality_breaks_only_with_coverage`）。
 2. **60 mV/dec 三重简并**（`ecQELow` vs `temkinVT` vs `temkinVH`）：
    - **第一步**：反应级数 $\nu_c$ 与高过电位行为将 `temkinVH`（$\nu_c = 3/2$，$\alpha_{\infty} = 1/2$）与其余两者（$\nu_c = 1$，$\alpha_{\infty} = 0$）分离（`reactionOrder_separates_temkinVH_from_ec_and_temkinVT`）；
-   - **第二步**：`ecQELow` 与 `temkinVT` 在 $\alpha_{\mathrm{app}}$、$\nu_c$ 与高电位平台行为上完全一致，须依靠原位覆盖度（$\theta \approx 0$ vs $\theta \approx 1/2$）或**平衡吸附微分峰**（Langmuir $1/4$ vs 排斥 Frumkin $1/(4+g) < 1/4$）区分（`sixty_mV_degeneracy_resolution`、`equilibrium_peak_separates_langmuir_from_repulsive_frumkin`）。
+   - **第二步**：`ecQELow` 与 `temkinVT` 的标称 $\alpha_{\mathrm{app}}$、标称 $\nu_c$ 与高电位平台行为一致，须依靠原位覆盖度（$\theta \approx 0$ vs $\theta \approx 1/2$）或**平衡吸附微分峰**（Langmuir $1/4$ vs 排斥 Frumkin $1/(4+g) < 1/4$）区分（`sixty_mV_degeneracy_resolution`、`equilibrium_peak_separates_langmuir_from_repulsive_frumkin`）。
+   - **级数相等的适用范围**：$\nu_c$ 相等只是标称（极限）结论。`sixty_mV_degeneracy_resolution` 同时证明，在有限电位下理想 EC 的级数严格小于 $1$（对任意电位 $x$ 有 $\nu_c^{\mathrm{EC}}(x) < 1$），而半覆盖 Temkin VT 的级数恰等于 $1$（$\nu_c^{\mathrm{VT}} = 1$）；因此有限电位下的级数扫描本身即可区分二者，表中相等的 $\nu_c = 1$ 是两个标称极限值。
 3. **40 mV/dec 简并**（VH 准平衡 vs 中等覆盖度 Langmuir VT）：
    - 在排除传质限制的前提下，向高过电位延伸扫描即可实现渐近分离：VH 保持电化学增长（$\alpha \to \min(\beta_1,\beta_2) > 0$，$j \to +\infty$），而 VT 进入双分子复合化学平台（$\alpha \to 0$，$j \to 2 k_T$）（`forty_mV_degeneracy_resolution`、`highEta_separates_chemical_from_electrochemical_rds`、`highEta_eventually_separates_kinetic_currents`）。
 

@@ -348,11 +348,20 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
 
 inductive BenchmarkRegime
   | volmerRDSLow | heyrovskySat | vhQELow | ecQELow | vtQELow | temkinEC | temkinVH | temkinVT
-  deriving DecidableEq
 
-instance : Fintype BenchmarkRegime where
+section
+/-- Equality and finiteness of the benchmark labels are used only inside this
+file; both instances are `local` so that importers cannot rely on them. -/
+local instance decidableEqBenchmarkRegime : DecidableEq BenchmarkRegime := by
+  intro a b
+  cases a <;> cases b <;> first
+    | exact isTrue rfl
+    | exact isFalse (fun h => nomatch h)
+
+local instance fintypeBenchmarkRegime : Fintype BenchmarkRegime where
   elems := {.volmerRDSLow, .heyrovskySat, .vhQELow, .ecQELow, .vtQELow, .temkinEC, .temkinVH, .temkinVT}
   complete r := by cases r <;> decide
+end
 
 structure RealObservables where
   nominalAlpha : ℝ
