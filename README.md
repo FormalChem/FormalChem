@@ -8,8 +8,8 @@
   <a href="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml"><img alt="Lean CI" src="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Lean 4.36.0" src="https://img.shields.io/badge/Lean-4.36.0-2f4f4f?style=flat-square">
   <img alt="Mathlib v4.36.0" src="https://img.shields.io/badge/Mathlib-v4.36.0-1f6feb?style=flat-square">
-  <img alt="Kernel-verified theorems" src="https://img.shields.io/badge/kernel--verified%20theorems-1%2C071-success?style=flat-square">
-  <img alt="Proved entries" src="https://img.shields.io/badge/proved%20entries-76-informational?style=flat-square">
+  <img alt="Kernel-verified theorems" src="https://img.shields.io/badge/kernel--verified%20theorems-1%2C460-success?style=flat-square">
+  <img alt="Proved entries" src="https://img.shields.io/badge/proved%20entries-87-informational?style=flat-square">
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square">
   <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square">
 </p>
@@ -32,10 +32,10 @@ The reusable core library is **`ChemPaperLib`**.
 
 ## At a glance
 
-- **1,221 kernel-verified theorems**—distinct declarations, every one in the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
-- **86 proved entries**, across all **19 scientific domains** plus the `Meta` infrastructure namespace.
+- **1,460 kernel-verified theorems**—distinct declarations, every one in the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
+- **87 proved entries**, across all **19 scientific domains**, the `Composition` interface domain and the `Meta` infrastructure namespace.
 - **8 statement-audited entries** (18 audited declarations, all hash-locked): eight unproved general targets and ten witnesses and sanity lemmas.
-- **94 registry entries** in [`formalization.yaml`](formalization.yaml); `Megatheorems` holds no registered axiom.
+- **95 registry entries** in [`formalization.yaml`](formalization.yaml); `Megatheorems` holds no registered axiom.
 - **428 foundation module targets** with **1,284 key theorem statements**.
 - **Lean 4.36.0 / Mathlib `v4.36.0`**, pinned by [`lean-toolchain`](lean-toolchain).
 
@@ -70,15 +70,15 @@ The 22 registered namespaces are organised into four layers; the taxonomy itself
 | `NuclearAndRadiochemistry` | 3 | 3 | 56 | 0 |
 | `OrganicAndInorganic` | 3 | 3 | 39 | 0 |
 | `ComputationalChemistry` | 3 | 3 | 35 | 0 |
-| `Electrochemistry` | 4 | 7 | 88 | 2 |
+| `Electrochemistry` | 4 | 8 | 327 | 2 |
 | `ChemicalEngineering` | 4 | 5 | 77 | 0 |
 | `PolymerAndSoftMatter` | 4 | 6 | 68 | 6 |
 | `EnvironmentalAndGeochemistry` | 4 | 3 | 59 | 0 |
 | `SurfaceAndCatalysis` | 4 | 4 | 46 | 0 |
 | `MaterialsAndSolidState` | 4 | 3 | 40 | 0 |
-**By layer:** 1 — 9 entries / 98 theorems; 2 — 38 entries / 463 theorems / 10 audited; 3 — 19 entries / 282 theorems; 4 — 28 entries / 378 theorems / 8 audited.
+**By layer:** 1 — 9 entries / 98 theorems; 2 — 38 entries / 463 theorems / 10 audited; 3 — 19 entries / 282 theorems; 4 — 29 entries / 617 theorems / 8 audited.
 
-**By entry kind:** 77 core `ChemPaperLib` modules (1,079 theorems), 6 paper suites (76), 3 conjectures (65 theorems across two proved entries and one statement-audited), 8 comparator challenges (1 proved + 7 statement-audited). Per-module scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
+**By entry kind:** 78 core `ChemPaperLib` modules (1,318 theorems), 6 paper suites (76), 3 conjectures (65 theorems across two proved entries and one statement-audited), 8 comparator challenges (1 proved + 7 statement-audited). Per-module scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
 
 ## Quick start
 
@@ -119,7 +119,7 @@ Domain coverage is complete at the level of taxonomy, so the next work is depth 
 
 The two theorem counts measure different things: `key_theorems` is what the catalog itself enumerates—exactly three target statements per module—while the projected figure estimates what a finished library registers as `verified_declarations`, since each module also carries supporting lemmas and helper constructions. The catalog sits below the Tier 1 band today: 428 modules against a 600-module floor.
 
-The catalog and the registry are stored apart on purpose. [`formalization.yaml`](formalization.yaml) is the registry—76 of its 84 current entries are `proved` and 8 are `statement_audited`—and stays small and machine-checked; policy keeps bulk foundation roadmaps in `catalog/` instead. [`catalog/domains/<Domain>.yaml`](catalog/domains/) holds the module targets, one file per domain, and records intent rather than evidence. No module may appear in both. Both stay distinct from [`ComparatorChallenges/`](ComparatorChallenges/README.md) and [`Conjectures/`](Conjectures/README.md).
+The catalog and the registry are stored apart on purpose. [`formalization.yaml`](formalization.yaml) is the registry—87 of its 95 current entries are `proved` and 8 are `statement_audited`—and stays small and machine-checked; policy keeps bulk foundation roadmaps in `catalog/` instead. [`catalog/domains/<Domain>.yaml`](catalog/domains/) holds the module targets, one file per domain, and records intent rather than evidence. No module may appear in both. Both stay distinct from [`ComparatorChallenges/`](ComparatorChallenges/README.md) and [`Conjectures/`](Conjectures/README.md).
 
 Interoperability with sibling Lean 4 projects is welcome but never assumed: see the [upstream evaluation and independent reproduction policy](ROADMAP.md#upstream-evaluation-and-independent-reproduction-policy). The only dependencies are pinned Mathlib and the vendored persistence modules compiled as `GACPersistence` ([`vendor/openai-math-persistence/`](vendor/openai-math-persistence/ATTRIBUTION.md)). Every other project named in the roadmap is tracked for evaluation and is **not** endorsed as verified by FormalChem.
 

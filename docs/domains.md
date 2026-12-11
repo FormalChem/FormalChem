@@ -7,8 +7,8 @@ The 22 registered domains—19 scientific plus the `Composition` interface domai
 For how statuses and axiom profiles are defined, see [`architecture.md`](architecture.md). For the audit that produces them, [`verification.md`](verification.md).
 ## Status summary
 
-- **All 19 scientific domains now carry kernel-verified modules**, alongside the `Meta` and `Megatheorems` infrastructure namespaces. The registry holds **94 entries**: 86 `proved` entries with **1,221 theorems**, plus 8 `statement_audited` entries carrying 18 audited declarations: eight unproved general targets and ten witnesses and sanity lemmas; 21 of the 22 registered namespaces have entries, and `Megatheorems` holds no registered axiom.
-- **By layer:** foundations 9 entries / 98 theorems; core physical and theoretical chemistry 38 / 463; chemical subdisciplines and computation 19 / 282; materials, interfaces and applied chemistry 28 / 378.
+- **All 20 catalog domains now carry kernel-verified modules**—the 19 scientific domains plus the `Composition` interface domain—alongside the `Meta` and `Megatheorems` infrastructure namespaces. The registry holds **95 entries**: 87 `proved` entries with **1,460 theorems**, plus 8 `statement_audited` entries carrying 18 audited declarations: eight unproved general targets and ten witnesses and sanity lemmas; 21 of the 22 registered namespaces have entries, and `Megatheorems` holds no registered axiom.
+- **By layer:** foundations 9 entries / 98 theorems; core physical and theoretical chemistry 38 / 463; chemical subdisciplines and computation 19 / 282; materials, interfaces and applied chemistry 29 / 617.
 - **`Megatheorems`** is the registry for audited upstream axioms and is empty, so every registered theorem uses the `standard_only` profile: `propext`, `Classical.choice`, `Quot.sound`. Vendored code compiled from upstream modules is identified per entry.
 - **Next coverage line** is not another domain but depth: foundation module targets not yet in the registry, classical hard theorems stated as comparator challenges, and genuinely open conjectures are tracked separately. See the two participation paths in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
@@ -270,7 +270,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Open.* Beyond-mean-field lateral interactions with spatial correlation; Langmuir/Frumkin/Temkin isotherm derivations as standalone results; Sabatier volcano bounds under scaling relations.
 
-### `Electrochemistry` — 7 entries, 88 theorems
+### `Electrochemistry` — 8 entries, 327 theorems
 
 
 | Entry | Module | Theorems | Content |
@@ -282,6 +282,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `CMP-NernstPlanckEquilibrium` | `ComparatorChallenges/NernstPlanckEquilibrium.lean` | — | `statement_audited`. For one species in a one-dimensional cell, the zero-flux ODE implies the Boltzmann profile $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$; 2 audited declarations, one general target and one witness |
 | `M4-W1-NernstEquation` | `Electrochemistry/NernstEquation.lean` | 15 | Nernst equation, its relation to the equilibrium constant, and Gibbs temperature–pressure coefficients |
 | `M4-W3-TafelKinetics` | `Electrochemistry/TafelKinetics.lean` | 15 | Tafel asymptotics of electrode kinetics: the net anodic current as a forward-scaled current with a negligible reverse branch, an affine Tafel log whose slope is set by the transfer coefficient, and a constant decade shift of the Tafel line |
+| `Electrochemistry-TafelIdentifiability` | `Electrochemistry/TafelIdentifiability/` | 239 | Mechanistic non-uniqueness of Tafel slopes: the local Tafel slope as a decade voltage over an apparent transfer coefficient, an explicit assumption ledger across five kinetic model families, identifiability-breaking observables and evidence bounds, with a bilingual survey |
 
 *Assumptions.* Marcus uses the zero-coupling diabatic approximation with a common positive force constant and an arithmetic-mean reorganization energy; the cross relation additionally assumes a geometric-mean prefactor. HER assumes an inward-flux rate condition and site conservation; the nonzero-current result additionally assumes $\eta \ne 0$ and `p.ThermodynamicallyConsistent`. OER assumes positive rate constants on the four-step cycle, with the monotonicity dichotomy controlled by the transfer coefficients $\alpha_i$. The scaling-wall suite assumes the linear relation $\Delta G_{\mathrm{OOH}} = \Delta G_{\mathrm{OH}} + c$ along the four-electron cycle at equilibrium potential $U$; its bounds concern limiting-step energies and theoretical overpotentials, and a parameter family attains them.
 

@@ -8,8 +8,8 @@
 状态与公理配置的定义见 [`architecture.md`](architecture.md)，产出它们的审计见 [`verification.md`](verification.md)。
 ## 状态总览
 
-- **19 个科学域现已全部有内核验证模块**，另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿现有 **94 个条目**：86 条 `proved` 条目共 **1,221 条定理**，另有 8 个 `statement_audited` 条目，带 18 个已审声明：八个尚未证明的一般命题与十个见证及健全性引理；22 个登记命名空间中 21 个有内容，`Megatheorems` 未登记任何公理。
-- **按层：** 系统底座 9 条目 / 98 定理；核心物理与理论化学 38 / 463；化学分支与计算 19 / 282；材料、界面与应用化学 28 / 378。
+- **20 个目录域现已全部有内核验证模块**——19 个科学域加 `Composition` 接口域——另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿现有 **95 个条目**：87 条 `proved` 条目共 **1,460 条定理**，另有 8 个 `statement_audited` 条目，带 18 个已审声明：八个尚未证明的一般命题与十个见证及健全性引理；22 个登记命名空间中 21 个有内容，`Megatheorems` 未登记任何公理。
+- **按层：** 系统底座 9 条目 / 98 定理；核心物理与理论化学 38 / 463；化学分支与计算 19 / 282；材料、界面与应用化学 29 / 617。
 - **`Megatheorems`** 是已审计上游公理的注册表，当前为空，因此每个登记定理都使用 `standard_only` 配置：`propext`、`Classical.choice`、`Quot.sound`。由上游模块编译而来的 vendored 代码逐条目注明。
 - **下一条覆盖线**不是新域，而是深度：尚未进入登记簿的地基模块目标、以 comparator 挑战形式陈述的经典硬定理，以及真正开放的猜想，三者分别追踪。见 [`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
@@ -271,7 +271,7 @@
 
 *开放。* 带空间关联的超越平均场相互作用；Langmuir/Frumkin/Temkin 等温式的独立推导；标度关系下的 Sabatier 火山界。
 
-### `Electrochemistry` —— 7 个条目，88 条定理
+### `Electrochemistry` —— 8 个条目，327 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -283,6 +283,7 @@
 | `CMP-NernstPlanckEquilibrium` | `ComparatorChallenges/NernstPlanckEquilibrium.lean` | — | `statement_audited`。在一维电池中，单一物种的零通量微分方程推出 Boltzmann 浓度分布 $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$；2 个已审声明，一个一般命题与一个见证 |
 | `M4-W1-NernstEquation` | `Electrochemistry/NernstEquation.lean` | 15 | Nernst 方程、与平衡常数的关系，以及 Gibbs 能的温度–压力系数 |
 | `M4-W3-TafelKinetics` | `Electrochemistry/TafelKinetics.lean` | 15 | 电极动力学的 Tafel 渐近：净阳极电流为正缩放的电流且反向支可忽略、Tafel 对数仿射且斜率由传递系数决定，以及 Tafel 线的常数十倍频平移 |
+| `Electrochemistry-TafelIdentifiability` | `Electrochemistry/TafelIdentifiability/` | 239 | Tafel 斜率的机理非唯一性：局部 Tafel 斜率等于十进电压除以表观传递系数，五类动力学模型的显式假设台账、破坏可辨识性的可观测量与证据界，并附中英双语综述 |
 
 *假设。* Marcus 使用零电子耦合的透热近似、公共正力常数与算术平均重组能；交叉关系另需几何平均前因子。HER 假设内向通量条件与位点守恒；非零电流结论另需 $\eta \ne 0$ 与 `p.ThermodynamicallyConsistent`。OER 假设四步循环上正速率常数，单调性二分由转移系数 $\alpha_i$ 控制。标度墙套件假设平衡电位 $U$ 下的四电子循环满足线性关系 $\Delta G_{\mathrm{OOH}} = \Delta G_{\mathrm{OH}} + c$；其结论给出最高步骤自由能与理论过电位，并有参数族取到过电位下界。
 

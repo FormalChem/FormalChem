@@ -7,7 +7,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 ## 仓库与目录
 
-**条目（entry）。** [`formalization.yaml`](../../formalization.yaml) 中登记的一个单位：一个模块、一个论文或模型套件、一个猜想、一个 comparator 挑战。条目带 `id`、`domain`、`kind`、`status` 与公理配置。登记簿当前共 94 个条目：86 条 `proved`、8 条 `statement_audited`。
+**条目（entry）。** [`formalization.yaml`](../../formalization.yaml) 中登记的一个单位：一个模块、一个论文或模型套件、一个猜想、一个 comparator 挑战。条目带 `id`、`domain`、`kind`、`status` 与公理配置。登记簿当前共 95 个条目：87 条 `proved`、8 条 `statement_audited`。
 
 **类型（kind）。** 条目是什么：`core_library`（可复用的 `ChemPaperLib` 模块）、`paper`（单篇论文或单个标准模型的形式化）、`conjecture`（猜想路线陈述）、`comparator`（最小导入的自包含目标）。
 
@@ -33,7 +33,7 @@ FormalChem 中按精确含义使用的术语。一个词同时有化学义与 Le
 
 **`admit`。** `sorry` 的战术写法，同样被拒绝。
 
-**`standard_only`。** 只允许 `propext`、`Classical.choice`、`Quot.sound` 的公理配置。目前 86 个已证条目使用它；八个 `statement_audited` 条目均声明为 `pending_proof`。
+**`standard_only`。** 只允许 `propext`、`Classical.choice`、`Quot.sound` 的公理配置。目前 87 个已证条目使用它；八个 `statement_audited` 条目均声明为 `pending_proof`。
 
 **公理审计。** 查询定理的传递公理依赖。`scripts/verify_axioms.sh` 通过 `Lean.collectAxioms` 执行，并额外确认具名声明是真正的 `theorem` 且位于预期模块。
 

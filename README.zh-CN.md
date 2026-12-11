@@ -8,8 +8,8 @@
   <a href="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml"><img alt="Lean CI" src="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Lean 4.36.0" src="https://img.shields.io/badge/Lean-4.36.0-2f4f4f?style=flat-square">
   <img alt="Mathlib v4.36.0" src="https://img.shields.io/badge/Mathlib-v4.36.0-1f6feb?style=flat-square">
-  <img alt="内核验证定理" src="https://img.shields.io/badge/kernel--verified%20theorems-1%2C071-success?style=flat-square">
-  <img alt="已证条目" src="https://img.shields.io/badge/proved%20entries-76-informational?style=flat-square">
+  <img alt="内核验证定理" src="https://img.shields.io/badge/kernel--verified%20theorems-1%2C460-success?style=flat-square">
+  <img alt="已证条目" src="https://img.shields.io/badge/proved%20entries-87-informational?style=flat-square">
   <img alt="许可" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square">
   <img alt="欢迎 PR" src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square">
 </p>
@@ -32,10 +32,10 @@
 
 ## 数字一览
 
-- **1,221 条内核验证定理**——全部声明均处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。
-- **86 个已证条目**，覆盖**全部 19 个科学域**，另加 `Meta` 基础设施命名空间。
+- **1,460 条内核验证定理**——全部声明均处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。
+- **87 个已证条目**，覆盖**全部 19 个科学域**、`Composition` 接口域，另加 `Meta` 基础设施命名空间。
 - **8 个已审陈述条目**（18 个已审声明，均哈希锁定）：八个尚未证明的一般命题与十个见证及健全性引理。
-- **94 个登记条目**，见 [`formalization.yaml`](formalization.yaml)；`Megatheorems` 未登记任何公理。
+- **95 个登记条目**，见 [`formalization.yaml`](formalization.yaml)；`Megatheorems` 未登记任何公理。
 - **428 个地基模块目标**，含 **1,284 条核心定理陈述**。
 - **Lean 4.36.0 / Mathlib `v4.36.0`**，由 [`lean-toolchain`](lean-toolchain) 固定。
 
@@ -70,15 +70,15 @@
 | `NuclearAndRadiochemistry` | 3 | 3 | 56 | 0 |
 | `OrganicAndInorganic` | 3 | 3 | 39 | 0 |
 | `ComputationalChemistry` | 3 | 3 | 35 | 0 |
-| `Electrochemistry` | 4 | 7 | 88 | 2 |
+| `Electrochemistry` | 4 | 8 | 327 | 2 |
 | `ChemicalEngineering` | 4 | 5 | 77 | 0 |
 | `PolymerAndSoftMatter` | 4 | 6 | 68 | 6 |
 | `EnvironmentalAndGeochemistry` | 4 | 3 | 59 | 0 |
 | `SurfaceAndCatalysis` | 4 | 4 | 46 | 0 |
 | `MaterialsAndSolidState` | 4 | 3 | 40 | 0 |
-**按层：** 1 —— 9 条目 / 98 定理；2 —— 38 条目 / 463 定理 / 10 条已审；3 —— 19 条目 / 282 定理；4 —— 28 条目 / 378 定理 / 8 条已审。
+**按层：** 1 —— 9 条目 / 98 定理；2 —— 38 条目 / 463 定理 / 10 条已审；3 —— 19 条目 / 282 定理；4 —— 29 条目 / 617 定理 / 8 条已审。
 
-**按条目类型：** core `ChemPaperLib` 模块 77 条（1,079 定理）、论文套件 6 条（76）、猜想 3 条（65 定理，分布于两个已证条目与一个 `statement_audited`）、comparator 挑战 8 条（1 条已证 + 7 条 `statement_audited`）。逐模块范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
+**按条目类型：** core `ChemPaperLib` 模块 78 条（1,318 定理）、论文套件 6 条（76）、猜想 3 条（65 定理，分布于两个已证条目与一个 `statement_audited`）、comparator 挑战 8 条（1 条已证 + 7 条 `statement_audited`）。逐模块范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
 
 ## 快速开始
 
@@ -119,7 +119,7 @@ python3 -B scripts/check_repo.py
 
 两个定理数测的不是同一件事：`key_theorems` 是目录自身的枚举，每模块固定三条目标陈述；较大的那个数估计的是完成后的库在 `verified_declarations` 中登记的规模，因为每个模块还会带支撑引理与辅助构造。目录今天仍低于第一档：428 个模块对 600 的下限。
 
-目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 是登记簿——当前 94 个条目中 86 条为 `proved`、8 条为 `statement_audited`——因此保持精小而可机器校验；政策把成批的地基路线图放在 `catalog/` 而非这里。[`catalog/domains/<Domain>.yaml`](catalog/domains/) 保存地基模块目标，每域一个文件，记录的是意图而非证据。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md) 和 [`Conjectures/`](Conjectures/README.zh-CN.md) 严格区分。
+目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 是登记簿——当前 95 个条目中 87 条为 `proved`、8 条为 `statement_audited`——因此保持精小而可机器校验；政策把成批的地基路线图放在 `catalog/` 而非这里。[`catalog/domains/<Domain>.yaml`](catalog/domains/) 保存地基模块目标，每域一个文件，记录的是意图而非证据。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md) 和 [`Conjectures/`](Conjectures/README.zh-CN.md) 严格区分。
 
 与同生态 Lean 4 项目的互操作是欢迎的，但从不预设：见 [`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md) 中的上游评估与独立复现政策。当前依赖为固定版本的 Mathlib 与作为 `GACPersistence` 编译的 vendored 持久性模块（[`vendor/openai-math-persistence/`](vendor/openai-math-persistence/ATTRIBUTION.md)）；路线图中提到的其他项目均为待评估对象，**不**构成 FormalChem 的验证背书。
 

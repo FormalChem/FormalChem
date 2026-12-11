@@ -6,7 +6,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 ## Repository and catalogue
 
-**Entry.** One registered unit in [`formalization.yaml`](../formalization.yaml): a module, a paper or model suite, a conjecture or a comparator challenge. Entries carry an `id`, a `domain`, a `kind`, a `status` and an axiom profile. The registry currently holds 94 entries: 86 `proved` and 8 `statement_audited`.
+**Entry.** One registered unit in [`formalization.yaml`](../formalization.yaml): a module, a paper or model suite, a conjecture or a comparator challenge. Entries carry an `id`, a `domain`, a `kind`, a `status` and an axiom profile. The registry currently holds 95 entries: 87 `proved` and 8 `statement_audited`.
 
 **Kind.** What an entry is: `core_library` (reusable `ChemPaperLib` module), `paper` (formalization of one publication or of one standard model), `conjecture` (conjecture-track statement), `comparator` (self-contained minimal-import target).
 
@@ -32,7 +32,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 **`admit`.** Tactic form of `sorry`, rejected identically.
 
-**`standard_only`.** Axiom profile permitting exactly `propext`, `Classical.choice` and `Quot.sound`. All 86 proved entries currently use it; all eight `statement_audited` entries are declared as `pending_proof`.
+**`standard_only`.** Axiom profile permitting exactly `propext`, `Classical.choice` and `Quot.sound`. All 87 proved entries currently use it; all eight `statement_audited` entries are declared as `pending_proof`.
 
 **`#print axioms` / axiom audit.** Query of a theorem's transitive axiom dependencies. `scripts/verify_axioms.sh` performs this through `Lean.collectAxioms` and additionally checks that the named declaration is a real `theorem` and lives in the expected module.
 
