@@ -1,0 +1,384 @@
+% ============================================================================
+\section[Suite 1: global Sabatier limits and the linear-scaling penalty]{Suite 1: global Sabatier limits, harmonic bounds, and the\\ linear-scaling kinetic penalty}\label{sec:suite1}
+
+This section answers a question that is usually settled by inspection: how much
+current can a unicyclic mechanism deliver if the intermediate energetics are
+chosen optimally, and how much of that optimum survives when a linear scaling
+relation constrains the energetics?
+
+\subsection{Homogeneous transfer coefficient: the global Sabatier ceiling}
+
+We first specialise Theorem~\ref{thm:c2} to unit electron counts, a common
+transfer coefficient $\alpha_i\equiv\alpha$, and a common overpotential. Let
+\[
+\bar E_a=\frac1m\sum_iE_{a,i},\qquad
+\bar\nu_G=\exp\!\Big(\frac1m\sum_i\ln\nu_i\Big)=\Big(\prod_i\nu_i\Big)^{1/m}
+\]
+be the arithmetic mean barrier and the geometric mean attempt frequency.
+
+\begin{thm1A}[Global $m$-step Sabatier ceiling]\label{thm:1a}
+Let $m\ge1$, $n_i=1$ for all $i$, $\alpha_i=\alpha\in\R$ for all $i$, and
+$\eta>0$ with $u=f\eta>0$. Then
+\begin{equation}\label{eq:1a}
+J(\eta)\;\le\;\frac{\bar\nu_G}{m}\,e^{-\beta\bar E_a}\,
+e^{\alpha u}\,\big(1-e^{-u}\big).
+\end{equation}
+Moreover:
+\begin{enumerate}[label=(\roman*),leftmargin=2.1em,itemsep=1pt]
+\item if $m=1$ the inequality is an identity for all parameter values;
+\item if $m\ge2$ and $u>0$, equality holds if and only if
+\begin{equation}\label{eq:1a-iff}
+G_i^0=G_j^0\ \ \forall i,j
+\qquad\text{and}\qquad
+\nu_ie^{-\beta E_{a,i}}=\nu_je^{-\beta E_{a,j}}\ \ \forall i,j .
+\end{equation}
+\end{enumerate}
+\end{thm1A}
+
+The proof is a one-line application of the framework once the sum over $(i,j)$
+is reorganized by path length. Grouping \eqref{eq:c2flux} by $d=d(j,i)$ gives
+\begin{equation}\label{eq:byD}
+\mathcal{Z}(\eta)=\sum_{d=0}^{m-1}e^{-du}\sum_{i}
+\exp\!\big(\xi_{d}(i)\big),\qquad
+\xi_d(i)=-\ln\nu_i+\beta\big(E_{a,i}+G_i^0-G_{i-d}^0+\alpha\Delta G_i^0\big)-\alpha u ,
+\end{equation}
+where we used $G_{i+1}^0=G_i^0+\Delta G_i^0$ and $G_j^0=G_{i-d}^0$. For fixed
+$d$ the average of $\xi_d$ over $i$ is independent of $d$: the $G$-terms
+telescope, $\sum_i(G_i^0-G_{i-d}^0)=0$ by cyclic relabelling, and
+$\sum_i\Delta G_i^0=0$ by gauge. Hence
+\[
+\frac1m\sum_i\xi_d(i)
+=-\frac1m\sum_i\ln\nu_i+\beta\bar E_a-\alpha u
+=:-\ln\bar\nu_G+\beta\bar E_a-\alpha u
+\]
+for every $d$. Lemma~\ref{lem:c0} with uniform weights $p_x=1/m$ gives, for
+each $d$,
+\[
+\sum_i e^{\xi_d(i)}\ge m\exp\!\Big(\frac1m\sum_i\xi_d(i)\Big)
+=m\bar\nu_G^{-1}e^{\beta\bar E_a}e^{-\alpha u},
+\]
+and therefore
+\[
+\mathcal{Z}\ge\frac{m e^{\beta\bar E_a}}{\bar\nu_G}e^{-\alpha u}
+\sum_{d=0}^{m-1}e^{-du}
+=\frac{m e^{\beta\bar E_a}}{\bar\nu_G}e^{-\alpha u}\,
+\frac{1-e^{-mu}}{1-e^{-u}} .
+\]
+Dividing $1-e^{-mu}$ (the numerator of \eqref{eq:c2flux}) by this lower bound
+yields \eqref{eq:1a}. The equality case follows from the strict form of
+Lemma~\ref{lem:c0}: equality in every diagonal forces $\xi_d$ to be constant in
+$i$, which by \eqref{eq:byD} and the $d$-independence of the mean is equivalent
+to \eqref{eq:1a-iff}.
+
+\begin{rem}[What the ceiling does and does not say]
+Equation~\eqref{eq:1a} is \emph{not} a statement about the best catalyst at a
+fixed energetic configuration; it is a statement about the best configuration.
+It bounds the entire $m$-dimensional energetic landscape at once, for arbitrary
+and unequal attempt frequencies and intrinsic barriers, and it identifies the
+single degenerate configuration that saturates it. The appearance of the
+\emph{geometric} mean of the attempt frequencies, rather than the arithmetic
+mean, is the kinetic counterpart of the fact that the harmonic mean controls
+heterogeneous transfer coefficients (Theorem~\ref{thm:1ahet} below).
+\end{rem}
+
+\begin{rem}[Single-term truncation at the optimum]\label{rem:1a-trunc}
+At the equality configuration all $m^2$ Christiansen terms collapse to
+$m$ distinct values $\propto e^{-du}$, $d=0,\dots,m-1$. Replacing the
+denominator by its largest term therefore produces the current
+$J_{\rm single}(\eta)=(1-e^{-mu})/\max_{i,j}\mathcal{T}(i,j;\eta)$, and at the
+optimum
+\begin{equation}\label{eq:1a-ratio}
+\frac{J_{\rm single}}{J}=\frac{\mathcal{Z}}{\max_{i,j}\mathcal{T}(i,j)}
+=m\,\frac{1-e^{-mu}}{1-e^{-u}}\;\in\;(m,\,m^2)\quad(m\ge2,\ u>0).
+\end{equation}
+For a four-step mechanism the truncation thus overestimates the optimum by a
+factor between $4$ and $16$. This is the first indication that single-term
+reasoning, however useful as a heuristic, is quantitatively uncontrolled.
+\end{rem}
+
+\subsection{Heterogeneous transfer coefficients: dual-diagonal harmonic bounds}
+
+When $\alpha_i$ varies from step to step, the diagonal sums in
+\eqref{eq:byD} no longer share a common mean, and the single ceiling
+\eqref{eq:1a} is lost. Two diagonals survive, however: the shortest path
+($d=0$) and the longest ($d=m-1$). For $m\ge2$ they are disjoint, so their
+contributions to $\mathcal{Z}$ can be bounded separately and added. Let
+\[
+\bar\alpha_H=\Big(\frac1m\sum_i\frac{1}{\alpha_i}\Big)^{-1},\qquad
+\overline{1-\alpha}_H=\Big(\frac1m\sum_i\frac{1}{1-\alpha_i}\Big)^{-1}
+\]
+be the harmonic means of $\alpha_i$ and $1-\alpha_i$, and define the weighted
+constants
+\[
+p_i^{(0)}=\frac{\bar\alpha_H}{m\alpha_i},\qquad
+p_i^{(m-1)}=\frac{\overline{1-\alpha}_H}{m(1-\alpha_i)},\qquad
+A_0=\exp\!\Big(\sum_ip_i^{(0)}\big(-\ln(p_i^{(0)}\nu_i)+\beta E_{a,i}\big)\Big),
+\]
+with $A_{m-1}$ defined analogously from $p_i^{(m-1)}$.
+
+\begin{thm1Ahet}[Dual-diagonal harmonic ceiling]\label{thm:1ahet}
+Let $m\ge2$, $n_i=1$, $\alpha_i\in(0,1)$ for all $i$, and $\eta>0$. Then
+\begin{equation}\label{eq:1ahet}
+\mathcal{Z}(\eta)\;\ge\;A_0e^{-\bar\alpha_Hu}+A_{m-1}e^{-(m-\overline{1-\alpha}_H)u}
+\end{equation}
+and consequently
+\begin{equation}\label{eq:1ahet-J}
+J(\eta)\;\le\;\frac{1-e^{-mu}}{A_0e^{-\bar\alpha_Hu}+A_{m-1}e^{-(m-\overline{1-\alpha}_H)u}}
+\;<\;\frac{1-e^{-mu}}{A_0}\,e^{\bar\alpha_Hu}.
+\end{equation}
+\end{thm1Ahet}
+
+The mechanism of the proof is the harmonic mean's extremal property. On the
+$d=0$ diagonal, $\mathcal{T}(i,i)=e^{\xi_0(i)}$ with the $u$-coefficient
+$-\alpha_i$; applying Lemma~\ref{lem:c0} with weights $p^{(0)}$ to the shifted
+exponents $\xi_0(i)-\ln p_i^{(0)}$ converts
+$\sum_i e^{\xi_0(i)}=\sum_i p_i^{(0)}e^{\xi_0(i)-\ln p_i^{(0)}}$ into
+$\exp\!\big(\sum_i p_i^{(0)}(\xi_0(i)-\ln p_i^{(0)})\big)=A_0e^{-\bar\alpha_Hu}$,
+using $\sum_ip_i^{(0)}\alpha_i=\bar\alpha_H$ and $\sum_i p_i^{(0)}=1$. The same
+shifted computation on the $d=m-1$ diagonal with weights $p^{(m-1)}$ and
+exponents $\xi_{m-1}(i)-\ln p_i^{(m-1)}$ yields $A_{m-1}e^{-(m-\overline{1-\alpha}_H)u}$,
+using $\sum_ip_i^{(m-1)}\alpha_i=1-\overline{1-\alpha}_H$. Disjointness of the two
+diagonals for $m\ge2$ allows the two bounds to be added. Dropping the second term
+gives the strictly weaker single-exponential form \eqref{eq:1ahet-J}.
+
+Two remarks on sharpness. First, the asymptotic exponent $\bar\alpha_H$ is
+smaller than the arithmetic mean of the transfer coefficients, so heterogeneity
+\emph{lowers} the effective transfer coefficient of the optimal path --- a
+kinetic statement of the same flavour as the harmonic averaging of
+conductances. Second, for $m=2$ the $d=0$ diagonal bound becomes asymptotically
+attained in the double limit of high overpotential followed by optimization of
+the single free energy $G_1^0$ at fixed potential; the bound is therefore tight
+in that regime, although for $m\ge3$ the remaining diagonals prevent exact
+attainment.
+
+\subsection{The four-step OER under a linear scaling constraint}
+
+We now impose the oxide linear-scaling relation. Take $m=4$, $n_i=1$,
+$\nu_i=\nu>0$, $E_{a,i}=E_a$, $\alpha_i=\alpha\in(0,1)$, and
+\begin{equation}\label{eq:lsr}
+G_3^0-G_1^0=\delta\ge0,\qquad \delta=3.20\ \mathrm{eV}-2\times1.23\ \mathrm{eV}=0.74\ \mathrm{eV}
+\ \ \text{(oxide benchmark)}.
+\end{equation}
+Write $D=\beta\delta$, $u=f\eta$, $x=\beta(G_2^0-G_1^0)$ for the one free
+energy that the constraint leaves, and $r=(\nu e^{-\beta E_a})^{-1}$. Three
+Christiansen terms are computable in closed form:
+\begin{equation}\label{eq:1b-terms}
+\mathcal{T}_{1,1}=re^{\alpha x-\alpha u},\qquad
+\mathcal{T}_{2,2}=re^{\alpha(D-x)-\alpha u},\qquad
+\mathcal{T}_{2,1}=re^{(1-\alpha)x+\alpha D-(1+\alpha)u}.
+\end{equation}
+
+\begin{thm1B}[Linear-scaling kinetic ceilings and truncation error]\label{thm:1b}
+Let $m=4$, $n_i=1$, $\nu_i=\nu$, $E_{a,i}=E_a$, $\alpha_i=\alpha\in(0,1)$,
+$G_3^0-G_1^0=\delta$, and $\eta>0$. Then:
+\begin{enumerate}[label=\textbf{(\Alph*)},leftmargin=2.4em,itemsep=2pt]
+\item \emph{high-overpotential regime} (from $\mathcal{T}_{1,1}+\mathcal{T}_{2,2}$)
+\begin{equation}\label{eq:1b-high}
+J(\eta)<\frac{\nu}{2}e^{-\beta E_a}\,(1-e^{-4u})\,
+e^{-\frac{\alpha}{2}D+\alpha u};
+\end{equation}
+\item \emph{low-overpotential regime} (from $\mathcal{T}_{2,1}+\mathcal{T}_{2,2}$)
+\begin{equation}\label{eq:1b-low}
+J(\eta)<\nu\,c(\alpha)\,e^{-\beta E_a}(1-e^{-4u})\,e^{-\alpha D+2\alpha u},
+\qquad c(\alpha)=\alpha^{\alpha}(1-\alpha)^{1-\alpha};
+\end{equation}
+\item \emph{crossover}: the two bounds of (A) and (B), stripped of their common
+factor $1-e^{-4u}$, are equal exactly at
+\begin{equation}\label{eq:1b-cross}
+u_\times=\frac{D}{2}-\frac{\ln\!\big(2c(\alpha)\big)}{\alpha},
+\qquad\text{and}\qquad
+u_\times=\frac{D}{2}\iff\alpha=\frac12 .
+\end{equation}
+The physical crossover potential $\eta_\times=u_\times/f$ therefore coincides
+with the thermodynamic threshold $\eta_{\rm TD}=\delta/2=0.37$~V if and only if
+the transfer coefficient is one half;
+\item \emph{unified ceiling at $\alpha=\tfrac12$}: for every $\delta\in\R$ and
+every $u>0$,
+\begin{equation}\label{eq:1b-half}
+J(\eta)<\frac{\nu}{2}e^{-\beta E_a}(1-e^{-4u})\,
+\frac{e^{\frac{u}{2}-\frac D4}}{\sqrt{1+e^{\frac D2-u}}};
+\end{equation}
+\item \emph{irreducible penalty}: relative to the unconstrained Sabatier ceiling
+\eqref{eq:1a} at $\alpha=\tfrac12$,
+\begin{equation}\label{eq:1b-ratio}
+\frac{J(\eta)}{J_{\rm unconstrained}(\eta)}
+<\frac{1-e^{-4u}}{1-e^{-u}}\cdot
+\frac{2e^{-D/4}}{\sqrt{1+e^{D/2-u}}}
+\;\xrightarrow[u\to\infty]{}\;2e^{-D/4}
+=\frac{1}{670.07}\quad(\delta=0.74~\mathrm{eV},\ T=298.15~\mathrm{K});
+\end{equation}
+\item \emph{single-term truncation (at $\alpha=\tfrac12$)}. Define
+$J_{\rm single}(\eta)=(1-e^{-4u})/\max_{i,j}\mathcal{T}(i,j;\eta)$ and let the
+linear-scaling family be \emph{centered},
+\begin{equation}\label{eq:centered}
+G_0^0=0,\qquad G_1^0=-\delta/2,\qquad G_3^0=+\delta/2,\qquad
+G_2^0=-\ell/\beta,\qquad \ell=\ln\!\big(1+e^{D/2-u}\big)>0 .
+\end{equation}
+Then for the three-term subset
+$\{\mathcal{T}_{1,1},\mathcal{T}_{2,1},\mathcal{T}_{2,2}\}$ the exact identity
+\begin{equation}\label{eq:doubling}
+\mathcal{T}_{1,1}+\mathcal{T}_{2,1}=\mathcal{T}_{2,2}=:B,
+\qquad\text{hence}\qquad
+\mathcal{T}_{1,1}+\mathcal{T}_{2,2}+\mathcal{T}_{2,1}=2B
+\end{equation}
+holds; in general, with $M=\max_{i,j}\mathcal{T}(i,j)$ and $S=\mathcal{Z}-2B$,
+\begin{equation}\label{eq:iff2}
+\frac{J_{\rm single}}{J}=\frac{\mathcal{Z}}{M}>2
+\iff S>2(M-B);
+\end{equation}
+and for the centered family \eqref{eq:centered}, \emph{for every} $\delta\ge0$
+and \emph{every} $u>0$,
+\begin{equation}\label{eq:gt2}
+\frac{J_{\rm single}(\eta)}{J(\eta)}=\frac{\mathcal{Z}}{M}>2 .
+\end{equation}
+\end{enumerate}
+\end{thm1B}
+
+\paragraph{Proof of (A)--(B).}
+The terms are explicit in \eqref{eq:1b-terms}. For (A), the two-step geometric
+mean of $\mathcal{T}_{1,1}$ and $\mathcal{T}_{2,2}$ eliminates $x$:
+$\mathcal{T}_{1,1}+\mathcal{T}_{2,2}\ge2\sqrt{\mathcal{T}_{1,1}\mathcal{T}_{2,2}}
+=2re^{\alpha D/2-\alpha u}$. Since $\mathcal{Z}$ strictly exceeds the sum of any
+proper subset of its terms, $J<(1-e^{-4u})/(2re^{\alpha D/2-\alpha u})$, which
+is \eqref{eq:1b-high}. For (B), apply the two-point inequality
+$e^{w\xi+(1-w)\zeta}\le c(w)(e^{\xi}+e^{\zeta})$ with $w=\alpha$ to
+$\xi=(1-\alpha)x+\alpha D-(1+\alpha)u$ and $\zeta=\alpha(D-x)-\alpha u$: the
+left side becomes $e^{\alpha D-2\alpha u}$ because the $x$-dependence cancels
+identically. Hence $\mathcal{T}_{2,1}+\mathcal{T}_{2,2}\ge
+r\,c(\alpha)^{-1}e^{\alpha D-2\alpha u}$, and because $\mathcal{Z}$ strictly
+exceeds the sum of any two of its terms, \eqref{eq:1b-low} follows strictly upon
+inverting. Equality in $e^{w\xi+(1-w)\zeta}\le c(w)(e^\xi+e^\zeta)$ holds
+if and only if $e^{\xi}/e^{\zeta}=w/(1-w)=\alpha/(1-\alpha)$; whether or not it
+does, $\mathcal{Z}$ strictly exceeds the sum of any two of its terms, so both
+flux bounds are strict. The same remark applies to (A): the two-term geometric
+mean is attained at $x=D/2$, but the remaining terms in $\mathcal{Z}$ are
+strictly positive.
+
+\paragraph{Proof of (C).}
+Equating $\frac12e^{-\alpha D/2+\alpha u}$ and
+$c(\alpha)e^{-\alpha D+2\alpha u}$ and solving for $u$ gives
+\eqref{eq:1b-cross}. The crossover coincides with $D/2$ exactly when
+$\ln(2c(\alpha))=0$, i.e.\ $2\alpha^{\alpha}(1-\alpha)^{1-\alpha}=1$. The
+function $g(\alpha)=\ln 2+\alpha\ln\alpha+(1-\alpha)\ln(1-\alpha)$ has
+$g'(\alpha)=\ln\!\big(\alpha/(1-\alpha)\big)$ and $g''(\alpha)=1/[\alpha(1-\alpha)]>0$,
+so it is strictly convex on $(0,1)$ with a unique stationary point at
+$\alpha=\tfrac12$. Since $g(\tfrac12)=\ln 2-\ln 2=0$ and $g$ is convex with a
+flat tangent there, $\alpha=\tfrac12$ is the unique global minimiser, and
+$2c(\alpha)=1$ holds at $\alpha=\tfrac12$ and nowhere else. Note also that
+$u_\times>0$ is required for the intersection to lie in the positive-overpotential
+domain; when $u_\times\le0$ only one of the two bounds is active for $\eta>0$.
+
+\paragraph{Proof of (D).}
+At $\alpha=\tfrac12$ the three terms \eqref{eq:1b-terms} combine pairwise. From
+$\ell=\ln(1+e^{D/2-u})$ one checks
+$\mathcal{T}_{1,1}+\mathcal{T}_{2,1}=re^{\frac{x}{2}-\frac u2}(1+e^{D/2-u})
+=re^{\frac{x}{2}-\frac u2+\ell}$ and
+$\mathcal{T}_{2,2}=re^{\frac{D-x}{2}-\frac u2}$. The two-step geometric mean of
+this pair is $2r\exp(-\frac u2+\frac D4)\sqrt{1+e^{D/2-u}}$, independent of $x$;
+inverting the strict subset inequality gives \eqref{eq:1b-half}.
+
+\paragraph{Proof of (E).}
+Divide \eqref{eq:1b-half} by the unconstrained ceiling
+$J_{\rm unconstr}=\frac\nu4e^{-\beta E_a}e^{u/2}(1-e^{-u})$ from
+\eqref{eq:1a}. The finite-$u$ factor
+$(1-e^{-4u})/(1-e^{-u})\cdot2e^{-D/4}/\sqrt{1+e^{D/2-u}}$ tends to
+$2e^{-D/4}$ as $u\to\infty$. At $\delta=0.74$~eV and $T=298.15$~K,
+$\beta=1/(k_BT)=38.9217~\mathrm{eV}^{-1}$ and
+$2e^{-\beta\delta/4}=2e^{-7.2005}=1.4924\times10^{-3}=1/670.07$.
+
+\paragraph{Proof of (F).}
+The doubling identity \eqref{eq:doubling} follows from substituting
+$x=D/2-\ell$ at $\alpha=\tfrac12$:
+$\mathcal{T}_{1,1}+\mathcal{T}_{2,1}
+=re^{\frac D4-\frac\ell2-\frac u2}(1+e^{D/2-u})
+=re^{\frac D4+\frac\ell2-\frac u2}=\mathcal{T}_{2,2}$.
+The criterion \eqref{eq:iff2} is a rearrangement: since
+$\mathcal{Z}=2B+S$ and $B$ is one of the terms, $M\ge B$, and
+$\mathcal{Z}>2M\iff 2B+S>2M\iff S>2(M-B)$.
+For the centered family two regimes are distinguished by whether
+$\ell\lesseqgtr2u$.
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+\item If $\ell\le2u$, one verifies term by term that every one of the sixteen
+Christiansen terms is bounded by $B=\mathcal{T}_{2,2}$, so $M=B$; since all
+terms are strictly positive, $S=\mathcal{Z}-2B>0$ and
+$\mathcal{Z}=2B+S>2B=2M$.
+\item If $\ell>2u$, all sixteen terms are bounded by $T_{3,2}$, so $M=T_{3,2}$,
+and the exact identity $T_{3,2}-T_{3,1}=Be^{-\ell/2-u}$ with
+$e^{-\ell/2-u}<1$ gives
+$\mathcal{Z}>T_{3,2}+T_{3,1}+2B=2T_{3,2}+B(2-e^{-\ell/2-u})>2T_{3,2}=2M$.
+\end{itemize}
+Both cases give \eqref{eq:gt2}. The verification of the thirteen remaining
+inequalities, which is the only non-conceptual part of the proof, is carried
+out term by term in Appendix~\ref{app:proofs1} and, independently, by exhaustive
+symbolic evaluation in Lean (Appendix~\ref{app:proofs1}).
+
+\subsection{Reading the four-step results}
+
+Figure~\ref{fig:1} evaluates all four objects of Theorem~\ref{thm:1b} at the
+oxide benchmark. Panel~(a) shows the hierarchy: the unconstrained Sabatier
+ceiling \eqref{eq:1a} grows as $e^{u/2}$, the unified linear-scaling ceiling
+\eqref{eq:1b-half} grows with the same slope but is displaced downward by the
+irreducible factor, and the exact current of the centered family tracks the
+ceiling so closely at high overpotential that the two are visually
+indistinguishable --- the bound is asymptotically attained. Three consequences
+deserve emphasis.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.0em,itemsep=1pt]
+\item \textbf{The wall becomes a slope, not an offset.} The thermodynamic
+statement is that no configuration avoids $\eta_{\rm TD}=0.37$~V. The kinetic
+statement \eqref{eq:1b-ratio} is stronger: at \emph{every} overpotential any
+linear-scaling-constrained current is smaller than the unconstrained ceiling by
+at least the factor in \eqref{eq:1b-ratio}, and at high overpotential the deficit
+saturates at $1/670$. Driving harder does not remove it, because both ceilings
+grow with the same exponential slope $\alpha u$.
+\item \textbf{Breaking the scaling relation can only recover the unconstrained
+ceiling, never exceed it.} Theorem~\ref{thm:1a} is configuration-free. Any
+strategy that alters $\delta$ acts by changing which configuration saturates
+\eqref{eq:1a}, and the ceiling itself is set by $\bar\nu_G$, $\bar E_a$ and
+$\alpha$ alone. In this sense the linear-scaling penalty is a property of the
+\emph{mechanism class}, not of a particular catalyst.
+\item \textbf{The two ceilings intersect away from the thermodynamic
+threshold.} For $\alpha\ne\tfrac12$ the upper bounds of
+\eqref{eq:1b-high}--\eqref{eq:1b-low} intersect at $u_\times\ne D/2$, provided
+$u_\times>0$. We stress what this is and is not: $u_\times$ is the intersection
+of two \emph{upper bounds}, not a prediction of an experimental Tafel kink, and
+it is not a statement about the exact current of any particular configuration.
+What is parameter-free is the displacement
+$-\ln(2c(\alpha))/\alpha\,/f$ itself, which is a computable function of the
+transfer coefficient and can be used to test whether any observed change of
+slope is compatible with the linear-scaling-constrained unicyclic picture.
+\end{enumerate}
+
+Panel~(b) quantifies the truncation error for the centered family. The ratio
+$\mathcal{Z}/M$ exceeds $2$ at every plotted potential; it attains its maximum
+$3.99993$ exactly at the regime boundary $\ell=2u$, which for the oxide
+benchmark lies at $u_{\rm tr}=4.800371$, i.e.\ $\eta_{\rm tr}=0.123334$~V
+(distinct from the two-ceiling intersection $u_\times=D/2$ at $\eta=0.37$~V); it
+falls to $2.0276$ at the lower end of the plotted range ($\eta=0.05$~V) and to
+the grid minimum $2.000001$ near $\eta\simeq0.9$~V. The practical message is
+blunt: a single-term denominator misstates the current of the centered
+linear-scaling configuration by a factor between $2$ and $4$ across this range,
+and the error is largest precisely where experimental data are easiest to
+obtain.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig1.pdf}
+\caption{\textbf{Global ceilings and truncation error for the four-step OER
+under the oxide linear-scaling constraint.} Parameters: $\delta=0.74$~eV,
+$T=298.15$~K, $\beta=f=38.9217$, $\nu=1$, $E_a=0$, $\alpha=\tfrac12$; currents
+are in units of $\nu e^{-\beta E_a}$. \textbf{(a)} Unconstrained Sabatier
+ceiling \eqref{eq:1a} (blue dashed), unified linear-scaling ceiling
+\eqref{eq:1b-half} (red long-dashed), exact flux of the centered family
+\eqref{eq:centered} (black), and its single-term truncation $J_{\rm single}$
+(orange dotted). The vertical dotted line marks $\eta_{\rm TD}=\delta/2=0.37$~V.
+The high-overpotential gap between the unconstrained and constrained ceilings
+tends to $2e^{-\beta\delta/4}=1/670$. The exact flux merges with the unified
+ceiling at large $\eta$, showing that the bound is asymptotically attained.
+\textbf{(b)} Truncation ratio $J_{\rm single}/J=\mathcal{Z}/M$ for the centered
+family. It exceeds $2$ at every $\eta>0$; the marker sits at the regime
+boundary $\ell=2u$, i.e.\ $\eta=0.1233$~V, where the ratio attains its maximum
+$3.99993$. Curves are evaluated from the certified closed
+forms, not fitted.}
+\label{fig:1}
+\end{figure}

@@ -1,0 +1,127 @@
+% ============================================================================
+\section{Conclusions and outlook}\label{sec:conclusion}
+
+The two languages of electrocatalysis can be joined. A general unicyclic
+mechanism is a Gibbs exponential family: its Christiansen denominator
+$\mathcal{Z}$ is the Laplace transform of a finite measure on the electrochemical
+lengths $X(i,j)$, and the steady current is the Nernst driving factor
+$1-e^{-n_ef\eta}$ divided by $\mathcal{Z}$. Thermodynamic limits
+then become statements about the support of that measure, kinetic limits about
+its variance, and selectivity limits about the competition between a linear and
+a quadratic term in the mass-action balance. The three suites of this paper are
+the systematic exploitation of that observation.
+
+The first suite shows that the Sabatier ceiling is global in step number,
+attempt frequency and intrinsic barrier, that heterogeneous transfer
+coefficients degrade it to a harmonic dual-diagonal bound, and that the oxide
+linear-scaling relation leaves a kinetic deficit of the unified ceiling with
+respect to the unconstrained one that saturates at $2e^{-\beta\delta/4}=1/670$
+at the benchmark separation (the finite-overpotential deficit is the full
+right-hand side of \eqref{eq:1b-ratio}), together with an intersection of the
+two upper bounds that coincides with the thermodynamic threshold only at
+$\alpha=\tfrac12$. It also certifies
+that single-term truncations of the Christiansen denominator overestimate the
+current of the centered linear-scaling configuration by a factor of two or more
+at every $\eta>0$.
+
+The second suite shows that the apparent transfer coefficient of any single
+unicyclic mechanism has a non-positive derivative everywhere, with the exact
+identity $\frac1f\frac{\dd\widetilde\alpha}{\dd\eta}=-V$, that the variance
+vanishes only for one-step cycles, and that the log-current is strictly
+concave in overpotential. In any positive-$\alpha_{\rm app}$ regime (and
+globally on $(0,\infty)$ whenever $n_i,\alpha_i\ge0$), a decreasing Tafel slope
+is therefore impossible within the entire class, and the escape route ---
+parallel pathways --- comes with a quantitative prediction of the maximum
+positive curvature attainable.
+
+The third suite shows that a seven-step bimolecular
+$\mathrm{CO_2RR}(\Cone/\Ctwo)/\HER$ network has a unique positive steady state,
+that its carbon branching ratio is bounded by a tight function of a single
+competition number, and that the dimerization weight compresses the potential
+response of the $\mathrm{CO}$ coverage by a factor between one half and one.
+
+\paragraph{Limitations.}
+All three suites assume ideal Langmuir thermodynamics: one site type, mass
+action with constant rate constants, Butler--Volmer kinetics with constant
+transfer coefficients, and no lateral interactions. These are the standard
+assumptions of descriptor-based electrocatalysis, and the results are as strong
+as those assumptions allow. Several effects lie outside the framework and are
+natural targets for extension: coverage-dependent adsorption energies (which
+make $G_i^0$ a function of $\theta$), potential-dependent site populations,
+explicit double-layer and pH effects, and transport limitations. The last two
+are particularly relevant to the $\mathrm{CO_2}$ problem, where local
+$\mathrm{CO_2}$ activity is depleted at operating currents. One should also note
+that the linear-scaling constraint is imposed as an equality; the physically
+relevant question of how far a real material can depart from it is a statement
+about the ``scaling-breaking space'' that the theorems deliberately leave open.
+
+\paragraph{Outlook.}
+Three directions follow directly. First, the variance identity
+\eqref{eq:2b-var} suggests a transport-level analogue: for a network with
+spatially resolved sites, the response of the total current to a local driving
+force should decompose into an intra-site variance and an inter-site covariance,
+with the parallel-pathway competition term as the special case of zero
+covariance. Second, the competition-number ceiling should be extended to
+$\mathrm{C_2}$ products beyond ethylene, where the electron count per carbon
+changes and the mapping from branching ratio to Faradaic efficiency is no longer
+the simple one of \eqref{eq:fe}. Third, the combination of formal verification
+with descriptor-based screening suggests a workflow in which candidate mechanisms
+are filtered by machine-checked no-go theorems before any electronic-structure
+calculation is performed, so that computational effort is spent only on
+mechanisms that are not already excluded by structure.
+
+The broader point is methodological. In a field where mechanistic claims are
+increasingly made by machine-learned models trained on heterogeneous data, a
+corpus of universally quantified, machine-checked statements about model
+structure provides a fixed reference against which both models and experiments
+can be judged. The present work is a step towards such a corpus for
+electrocatalysis.
+
+% ============================================================================
+\section{AI assistance and disclosure}\label{sec:ai}
+
+The human author, Keqin Hu, is the sole author of this manuscript and takes full
+responsibility for all mathematical claims, formal proofs, numerical
+verification, physical interpretation, and the decision to submit.
+
+Collaborative large language models --- \textbf{Gemini}, \textbf{Claude}, and
+\textbf{GPT} --- were used as working tools in the following, clearly bounded
+roles:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+\item \emph{Conjecture exploration.} The models were used to propose and
+critique candidate statements, to search for counterexamples in the parameter
+space, and to suggest which inequalities were likely to be sharp. No statement in
+this paper was accepted on the basis of a model's assertion; every statement was
+either proved analytically by the author or checked by the Lean~4 kernel.
+\item \emph{Lean~4 formalisation.} The models assisted in drafting Lean~4 proof
+scripts, in locating Mathlib lemmas, and in debugging elaboration errors. The
+resulting proofs are verified mechanically, so the model contributions to the
+proof scripts are certified by the proof assistant rather than trusted.
+\item \emph{Cross-model verification.} Independent model instances were used as
+adversarial reviewers of the Lean development and of the numerical prototype,
+with the specific task of finding statements that are true numerically but
+unproved, or proofs that are formally valid but physically mis-stated.
+\item \emph{Manuscript preparation.} The models assisted with drafting, LaTeX
+typesetting, figure layout, and bibliographic checking. The author reviewed and
+edited all text, and verified every bibliographic entry and every numerical
+value quoted in the text and figures.
+\end{itemize}
+No large language model is credited as an author, in line with current publisher
+policy. The division of responsibility is therefore: models generated candidate
+material and draft text; the author selected, verified, corrected, and is
+accountable for everything that appears here.
+
+\section*{Acknowledgments}
+
+The author thanks the developers of Lean~4 and Mathlib, whose infrastructure
+made the machine verification possible. The author also gratefully acknowledges
+the assistance of the collaborative AI models \textbf{Gemini}, \textbf{Claude}
+and \textbf{GPT} in mathematical conjecture exploration, Lean~4 formalisation,
+cross-model verification, and manuscript preparation, as detailed in
+Sec.~\ref{sec:ai}; responsibility for all claims remains with the author.
+
+\section*{Data and code availability}
+
+The Lean~4 development is in \path{Conjectures/ElectrocatalysisGlobalLimits/}.
+The accompanying \path{paper/} directory contains the LaTeX sources, figure
+sources and tabulated data generated from the closed forms.

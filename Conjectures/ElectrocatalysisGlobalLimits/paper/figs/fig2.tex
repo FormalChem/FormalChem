@@ -1,0 +1,89 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{cbblue}{RGB}{32,92,168}
+\definecolor{cbred}{RGB}{180,40,45}
+\definecolor{cbteal}{RGB}{20,130,120}
+\definecolor{cborange}{RGB}{210,120,20}
+\definecolor{cbslate}{RGB}{70,90,140}
+\definecolor{cbgray}{RGB}{110,110,110}
+
+\pgfplotsset{
+  paperaxis/.style={
+    width=7.2cm, height=5.65cm,
+    tick label style={font=\scriptsize,
+      /pgf/number format/fixed, /pgf/number format/precision=2},
+    label style={font=\small},
+    title style={font=\small},
+    legend style={font=\scriptsize, draw=none, fill=none, inner sep=1pt},
+    axis line style={line width=0.45pt},
+    tick style={line width=0.45pt},
+    major tick length=2pt,
+    every axis plot/.append style={line width=0.9pt},
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}
+% ---------------------------------------------------------------- panel (a)
+\begin{axis}[
+  paperaxis,
+  name=axa,
+  xmin=0, xmax=4.0, ymin=-3.98, ymax=0.03,
+  scaled x ticks=false,
+  xlabel={Gibbs-mean exponent $\widetilde{\alpha}_{\mathrm{app}}$},
+  ylabel={$-V(\eta)=\frac{1}{f}\frac{d\widetilde{\alpha}_{\mathrm{app}}}{d\eta}$},
+  title={(a) negative-variance curvature trap},
+  xtick={0,1,2,3,4},
+  ytick={-3.5,-3,-2.5,-2,-1.5,-1,-0.5,0},
+  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.9, text opacity=1,
+                at={(0.03,0.03)}, anchor=south west, legend cell align=left},
+]
+\addplot[cborange, line width=1.0pt, dash pattern=on 3pt off 2pt]
+  table[x index=0, y index=1] {../data/fig2a_envelope.dat};
+\addlegendentry{Bhatia--Davis $-(\mu-a)(b-\mu)$}
+\addplot[cbgray, densely dotted, line width=0.8pt, forget plot, domain=0:4, samples=2]
+  {-0.25*(3.9-0.1)^2};
+
+
+\addplot[only marks, mark=*, mark size=0.5pt, opacity=0.6,
+         mark options={fill=cbblue, draw=cbblue}]
+  table[x index=0, y index=1] {../data/fig2a_scatter.dat};
+\addlegendentry{random heterogeneous-$\alpha$ states}
+
+\end{axis}
+
+% ---------------------------------------------------------------- panel (b)
+\begin{axis}[
+  paperaxis,
+  at={(axa.east)}, anchor=west, xshift=1.15cm,
+  xmin=2.4, xmax=6.6, ymin=-0.12, ymax=0.078,
+  scaled x ticks=false,
+  xlabel={$\eta$ ($\beta=f=1$ units)},
+  ylabel={$\frac{d^2\ln I}{d\eta^2}$},
+  title={(b) series versus parallel curvature},
+  xtick={2.5,3,3.5,4,4.5,5,5.5,6,6.5},
+  xticklabels={2.5,3,3.5,4,4.5,5,5.5,6,6.5},
+  ytick={-0.10,-0.05,0,0.05},
+  legend style={font=\scriptsize, draw=none, fill=none, at={(0.98,0.03)},
+                anchor=south east, legend cell align=left, fill=white, fill opacity=0.9, text opacity=1},
+]
+\addplot[cbblue, line width=1.0pt] table[x index=0, y index=1] {../data/fig2b_curves.dat};
+\addlegendentry{$P_1,P_2$ (single cycles)}
+\addplot[cbred, line width=1.0pt, dash pattern=on 4pt off 2pt, forget plot]
+  table[x index=0, y index=2] {../data/fig2b_curves.dat};
+\addplot[black, line width=1.2pt] table[x index=0, y index=3] {../data/fig2b_curves.dat};
+\addlegendentry{$I=P_1+P_2$ (parallel)}
+
+\addplot[cbgray, line width=0.5pt, domain=2.4:6.6, samples=2, forget plot] {0};
+\addplot[cbgray, densely dotted, line width=0.7pt, forget plot]
+  coordinates {(4.1589,-0.12) (4.1589,0.075)};
+\filldraw[cborange] (axis cs:4.1589,0.046375) circle (1.8pt);
+\node[font=\scriptsize, anchor=south west, align=left, cborange]
+  at (axis cs:4.30,0.055) {$\eta_0=\ln64$: $+0.0464$};
+\end{axis}
+\end{tikzpicture}
+\end{document}
