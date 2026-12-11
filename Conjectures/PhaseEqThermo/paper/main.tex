@@ -3,7 +3,6 @@
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
@@ -19,11 +18,12 @@
 \usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
 
 % ---------------------------------------------------------------------------
-% Author metadata: replace the three macros below before submission.
+% Author and archive metadata (ChemRxiv submission).
 % ---------------------------------------------------------------------------
-\newcommand{\ManuscriptAuthors}{[Author Name(s) Placeholder]}
-\newcommand{\ManuscriptAffiliations}{[Institution / Department Placeholder]}
-\newcommand{\ManuscriptEmail}{[corresponding.author@institution.edu]}
+\newcommand{\ManuscriptAuthors}{Keqin Hu}
+\newcommand{\ManuscriptAffiliations}{Oasis Era}
+\newcommand{\ManuscriptEmail}{hkq@lvzhou.tech}
+\newcommand{\CodeArchiveURL}{\url{https://github.com/FormalChem/FormalChem}}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -52,13 +52,14 @@
 General \(n\)-Component NRTL Gibbs Energy of Mixing}
 
 \author{%
-  \ManuscriptAuthors\\
+  \ManuscriptAuthors\thanks{Corresponding author: \texttt{\ManuscriptEmail}. AI-assisted research note: this work was carried out with collaborative multi-model AI assistance from \textbf{Gemini, Claude, and GPT} across multi-agent orchestration, Lean~4 formal proof engineering, directed-rounding interval certification, technical drafting, and independent cross-model review. Every formal theorem is independently machine-checked by the Lean~4.34.1 kernel, and the human author assumes full scientific responsibility for the manuscript (see the AI-Assisted Research and Writing Disclosure and Acknowledgements).}\\
   \ManuscriptAffiliations\\
   \texttt{\ManuscriptEmail}%
 }
 \date{\today}
 
 \hypersetup{%
+  pdfauthor={Keqin Hu},
   pdftitle={A Machine-Verified Sufficient Criterion for Strict Convexity of the General n-Component NRTL Gibbs Energy of Mixing},
   pdfsubject={NRTL phase stability; strict convexity; formal verification in Lean 4},
   pdfkeywords={NRTL; phase stability; tangent plane distance; strict convexity; formal verification; Lean 4}%
@@ -78,7 +79,7 @@ general \(n\)-component NRTL model with a fully asymmetric interaction matrix,
 and we machine-check it in Lean~4 together with its consequences. Two scalar
 quantities are required, both computed directly from the tabulated parameters in
 \(O(n^{2})\) arithmetic: a denominator oscillation measure \(d\) and a
-\(\tau\)-weighted oscillation measure \(b\). The Lean~4.36.0 kernel verifies that a
+\(\tau\)-weighted oscillation measure \(b\). The Lean~4.34.1 kernel verifies that a
 per-entry curvature condition (the predicate \texttt{NRTLConvexityBound}) together
 with \(2(1+d)b<1\) implies that the molar Gibbs energy of mixing is strictly
 convex on the open composition simplex \(\Dsimplex\), with no finite phase split
@@ -97,7 +98,7 @@ tight for binary demixing. We complement the sufficiency result with a
 machine-checked ternary liquid--liquid--liquid equilibrium existence theorem at
 physical parameters, where the criterion provably does not apply, and with
 \(160\)-bit interval certificates. The full development comprises \(106\)
-public theorems checked by the Lean~4.36.0 kernel with no \texttt{sorry} and no
+public theorems checked by the Lean~4.34.1 kernel with no \texttt{sorry} and no
 axioms beyond \texttt{\{propext, Classical.choice, Quot.sound\}}.
 \end{abstract}
 
@@ -202,13 +203,13 @@ witness, so the estimate cannot be improved within its class
 cross-section we obtain \(d=(1-q)/(2q)\) and \(b=t/(2q)\), reducing the criterion
 to one scalar inequality, and we determine the exact spinodal thresholds for the
 binary midpoint and the ternary centre in closed form. In the degenerate
-\(\alpha\to0\) limit the criterion coincides exactly with the binary demixing
-threshold (Section~\ref{sec:calibration}).
+\(\alpha\to0\) limit the criterion's open supremum coincides with the binary
+demixing threshold \(t=1\) (Section~\ref{sec:calibration}).
 
 \item \textbf{Machine verification.} The criterion, its consequences, and a
 collection of complementary results --- including a ternary
 liquid--liquid--liquid equilibrium existence theorem at physical parameters where
-the criterion provably does not apply --- are formalised in Lean~4.36.0 and
+the criterion provably does not apply --- are formalised in Lean~4.34.1 and
 checked by the kernel: \(106\) public theorems, zero \texttt{sorry}, zero
 \texttt{native\_decide}, and only the three standard axioms
 \texttt{\{propext, Classical.choice, Quot.sound\}} in the transitive dependency
@@ -431,7 +432,7 @@ derivative along a straight line in composition space, which is what the
 curvature of a function on a convex set requires, and that it reduces the
 curvature to the four linear functionals \(D\), \(N\), \(D^{(v)}\), \(N^{(v)}\).
 
-\subsection{A sharp \(L^{1}\) lower bound for the ideal term}
+\subsection{A sharp \texorpdfstring{\(L^{1}\)}{L1} lower bound for the ideal term}
 
 The ideal contribution to \eqref{eq:d2} is unconditionally positive, and its size
 is governed by the \(L^{1}\) norm of the direction rather than the \(L^{2}\) norm.
@@ -575,7 +576,7 @@ necessary: no converse is asserted. This implication is the Lean-kernel theorem
 \begin{remark}[What is kernel-checked, and what is a paper bridge]\label{rem:scope}
 The implication of Theorem~\ref{thm:main} --- from the per-entry predicate
 \(\mathrm{Bound}(\tau,G,d,b)\) together with \eqref{eq:star} to strict convexity
---- is verified by the Lean~4.36.0 kernel. The passage from the closed-form
+--- is verified by the Lean~4.34.1 kernel. The passage from the closed-form
 oscillation parameters of Definition~\ref{def:db} to the predicate
 \(\mathrm{Bound}\) is, in general, the paper-level argument given after
 Definition~\ref{def:bound} (pointwise \(G_{ki}\ge\min_m G_{mi}\) and the
@@ -633,12 +634,15 @@ information: it implies neither nonconvexity nor the existence of a phase split.
 That the condition is genuinely not necessary is shown by a convex model that
 fails it. Take \(\alpha=0\), \(t=1\): then \(d=0\), \(b=1/2\) and
 \(2(1+d)b=1\), so \eqref{eq:star} (a \emph{strict} inequality) fails. Yet the
-model is strictly convex on \(\Dsimplex\). In the regular-solution reduction of
-Section~\ref{sec:calibration} this is the symmetric ternary with \(\omega=2t=2\),
-strictly convex for \(\omega\le2\) (companion module,
-\Lean{regSym\_strictConvex}); on a binary edge
-\(g''(x)=(2x-1)^2/[x(1-x)]\ge0\), vanishing only at the midpoint \(x=1/2\), which
-does not break strict convexity on the open interval. So here \eqref{eq:star}
+model remains strictly convex on the open simplex at this boundary point: in
+the binary case (\(n=2\)), \(g''(x)=(2x-1)^2/[x(1-x)]\ge0\) vanishes only at
+the isolated midpoint \(x=1/2\) and is strictly positive on
+\((0,1)\setminus\{1/2\}\), so \(g\) is strictly convex on \((0,1)\); in the
+symmetric ternary reduction (\(n=3\), \(\omega=2t=2\)) of
+Section~\ref{sec:calibration}, strict convexity on \(\DsimplexThree\) is
+machine-checked directly in \Lean{regSym\_strictConvex} (where the quadratic
+face forms \(2u(1-u)\) stay strictly positive on \((0,1)\) and vanish only at
+the binary boundary endpoints). So here \eqref{eq:star}
 fails and no phase split exists. Separately, Section~\ref{sec:llle} exhibits
 \(\tau=5\log2\), where \eqref{eq:star} fails and a three-liquid equilibrium
 \emph{does} exist. The two cases together show that failure of the criterion is
@@ -738,20 +742,6 @@ t_{\mathrm{tern}} = 1.55042006\ldots
 Both displayed curvature formulas are paper-level analytic derivations; the roots
 \(t_{\mathrm{bin}}\) and \(t_{\mathrm{tern}}\) are numerical.
 \end{description}
-
-One provenance caveat belongs here. The repository accompanying this submission
-ships the certificate files themselves --- 60-decimal-digit root boxes, the
-Krawczyk images and aggregate partition summaries (leaf counts, maximum depth,
-and region-wise TPD lower bounds, without per-leaf records) --- and these
-suffice to check the recorded root boxes, Krawczyk inclusions, and aggregate
-summary counts and minima for internal consistency. It does \emph{not} ship the
-script that produces them (\path{nrtl_llle_certify.py}, which also yields the
-bisection values above and drives the branch-and-bound over the simplex). A
-complete replay of the branch-and-bound partition and leaf-level bounds
-therefore requires a separate public release of that script (not yet archived);
-the recorded intervals and summary figures are consistency-checkable from this
-repository, but the pipeline that generates them is not, and nothing here should
-be read as an end-to-end reproduction from the files in this submission alone.
 
 The three numbers are related by
 \[
@@ -874,13 +864,12 @@ of \(x\log x+(1-x)\log(1-x)\) is \(1/x+1/(1-x)\), and the excess contributes
 \end{proof}
 
 In the Margules/regular-solution limit the criterion is therefore not merely a
-sufficient condition that happens to be close to the truth: its certified region
-\(t<1\) is exactly the region on which the curvature is everywhere strictly
-positive, \(g''(x)>0\) for all \(x\in(0,1)\). The two regions are not literally
-equal, because the strictly convex region also contains the endpoint \(t=1\): there
-\(g''\) vanishes at the midpoint \(x=1/2\) without destroying strict convexity on
-the open interval. The everywhere-positive curvature test \(g''>0\) already
-fails at \(t=1\), whereas strict loss of convexity begins only past \(t=1\). The gap at
+sufficient condition that happens to be close to the truth: on the open binary
+domain, its certified region \(t<1\) coincides exactly with the globally
+positive-definite region (\(g''(x)>0\) for every \(x\in(0,1)\)), differing from
+the strictly convex region \(t\le1\) solely at the isolated boundary point
+\(t=1\) (where \(g''(1/2)=0\) while \(g''(x)>0\) on
+\((0,1)\setminus\{1/2\}\), preserving strict convexity on \((0,1)\)). The gap at
 \(\alpha=1/5\) is the price of the \(L^{1}\) curvature bound (Theorem~\ref{thm:l1})
 and grows with \(\alpha\), because the denominator oscillation \(d\) grows as
 \(q\) departs from \(1\).
@@ -1017,7 +1006,7 @@ Theorems~\ref{thm:negtpd} and~\ref{thm:notconvex} are the two halves of the same
 observation, one local and one global, and together they certify that the model
 is genuinely outside the certified region rather than marginally so.
 
-\subsection{\(160\)-bit interval certificates}
+\subsection{\texorpdfstring{\(160\)}{160}-bit interval certificates}
 
 Theorem~\ref{thm:llle} asserts existence without exhibiting coordinates. We
 therefore also certify two specific witnesses with directed-rounding interval
@@ -1026,8 +1015,8 @@ verification procedure, applied identically to the regular-solution witnesses of
 Section~\ref{sec:companion}, is:
 
 \begin{enumerate}[leftmargin=1.6em,itemsep=0.2em]
-\item \textbf{Krawczyk existence and uniqueness.} The six chemical-potential
-equality equations (three chemical-potential differences per pair of phases) are treated by
+\item \textbf{Krawczyk existence and uniqueness.} The six component balance
+equations (three chemical-potential differences per pair of phases) are treated by
 a Krawczyk operator on interval boxes; the certificate requires both a
 contraction factor \(\rho<1\) and strict inclusion of the Krawczyk image in the
 interior of the starting box, which yields existence \emph{and} uniqueness of a
@@ -1108,7 +1097,7 @@ model and neither replaces the other.
 \end{remark}
 
 % ===========================================================================
-\section{An \texorpdfstring{\(O(n^{2})\)}{O(n^2)} prescreening workflow}\label{sec:workflow}
+\section{An \texorpdfstring{\(O(n^{2})\)}{O(n2)} prescreening workflow}\label{sec:workflow}
 % ===========================================================================
 
 \subsection{The procedure}
@@ -1247,12 +1236,12 @@ concrete: with
 \[
 g(1/4)+g(3/4) < 2\,g(1/2)
 \]
-(\Lean{tkWilson\_binary\_midpoint\_violation}), hence nonconvexity
-(\Lean{tkWilson\_binary\_not\_convex}); the TPD taken with respect to the
-equimolar point is strictly negative at \(x=(3/4,1/4)\)
-(\Lean{tkWilson\_binary\_negative\_tpd}); and there is a genuine two-phase
-common-tangent equilibrium with both phases in the \emph{open} simplex
-(\Lean{tkWilson\_binary\_common\_tangent}). The interiority of the phases is a
+certified by \Lean{tkWilson\_binary\_midpoint\_violation}, yielding
+nonconvexity (\Lean{tkWilson\_binary\_not\_convex}); the TPD relative to the
+equimolar composition is strictly negative at \(x=(3/4,1/4)\)
+(\Lean{tkWilson\_binary\_negative\_tpd}); and there exists a genuine two-phase
+common-tangent equilibrium whose two phases lie strictly in the \emph{open}
+simplex (\Lean{tkWilson\_binary\_common\_tangent}). The interiority of the phases is a
 theorem, not a numerical observation: although the entropy term \(t\log t\to0\)
 as \(t\to0^+\), its \emph{derivative} \(1+\log t\to-\infty\) there
 (\Lean{entropy\_endpoint}), so no finite-slope supporting line can touch the
@@ -1310,33 +1299,24 @@ derivative is strictly positive under the stated bound, so the profile has at mo
 two zeros, while a three-phase equilibrium would supply three.
 
 The isosceles section \(\omega_{12}=\omega_{13}=\alpha\),
-\(\omega_{23}=\beta\) yields a \emph{candidate} tricritical locus. With effective
-quadratic and quartic coefficients \(C_2\) and \(C_4\) obtained after longitudinal
-relaxation at fixed field (\Lean{regIso\_effective\_quartic}), the conditions
-\(C_2=C_4=0\) are equivalent to
+\(\omega_{23}=\beta\) yields a closed-form \emph{candidate} tricritical locus.
+With effective quadratic and quartic coefficients \(C_2\) and \(C_4\) obtained
+after longitudinal relaxation at fixed field (\Lean{regIso\_effective\_quartic}),
+the local necessary conditions \(C_2=C_4=0\) along the symmetry axis are
+equivalent to
 \[
 \beta=\frac{2}{s},\qquad \alpha=\frac{1}{4s}+\frac{1}{2(1-s)},
 \]
 (\Lean{regIso\_tcp\_iff}), and the intersection with the symmetric line
 \(\alpha=\beta\) is the single point \(s=7/9\), \(\alpha=\beta=18/7\)
-(\Lean{regIso\_tcp\_symmetric\_iff}).
-
-Two caveats attach to the word ``locus''. First, \(C_2=C_4=0\) is necessary but
-not sufficient for a stable tricritical point: a genuine one also needs a
-\emph{positive} effective sixth-order coefficient along the same relaxed path,
-and the global supporting-plane condition of Section~\ref{sec:companion}. These
-are not kernel results here, and away from the symmetric point they do not
-follow from \(C_2=C_4=0\). At \(s=1/10\), for instance, the longitudinally
-relaxed path at the candidate point \((\alpha,\beta)=(55/18,20)\) has
-sixth-order coefficient \(-71/1312200\approx-5.4\times10^{-5}\) (the coefficient
-of the sixth-order term, in the same normalisation in which \(C_2\) and \(C_4\)
-are the second- and fourth-order coefficients), so that candidate is a
-degeneracy of order six but not a stable tricritical point. Second, what is
-established is the algebraic characterisation of the candidate locus, not its
-physical interpretation at asymmetric parameters. The value \(18/7\) is the
-known symmetric tricritical threshold \citep{xin2026,kulske2020}; the
-contribution here is its derivation inside the kernel together with the exact
-algebraic description of the candidate curve containing it.
+(\Lean{regIso\_tcp\_symmetric\_iff}). Thermodynamically stable tricriticality
+additionally requires a positive effective sixth-order coefficient and global
+tangent-plane support, which are not proved in \Lean{regIso\_tcp\_iff} and are
+checked separately on the certificate side; hence the curve is reported as a
+candidate tricritical locus. The value \(18/7\) is the known symmetric
+tricritical threshold \citep{xin2026,kulske2020}; the contribution here is the
+machine-checked derivation of this candidate locus and its unique symmetric
+intersection inside the kernel.
 
 \begin{table}[t]
 \centering
@@ -1345,9 +1325,16 @@ algebraic description of the candidate curve containing it.
 \caption{\(160\)-bit interval certificates for ternary regular-solution
 three-liquid equilibria, with $\omega=(\omega_{12},\omega_{23},\omega_{31})$.
 Columns as in Table~\ref{tab:nrtl-cert}; ``box $H_{11}$'' and ``box $\det H$''
-are the smallest lower bounds over the local convexity boxes. All rows have zero
-unresolved leaves. Entries are rounded conservatively (upper bounds up, lower
-bounds down); exact \(60\)-digit values are in
+are the smallest lower bounds over the local convexity boxes, and ``TPD'' reports
+the overall conservative lower bound
+\(\min(\text{exterior},\text{boundary\_strip})\) outside the local boxes
+(for \((-40,2.1,2.1)\), the interior exterior bound is
+\(2.75\times10^{-16}\) and the boundary-strip bound is
+\(4.55\times10^{-28}\), giving the overall conservative lower bound
+\(4.55\times10^{-28}\); in all other rows here and in
+Table~\ref{tab:nrtl-cert}, the boundary-strip bound exceeds the exterior bound).
+All rows have zero unresolved leaves. Entries are rounded conservatively (upper
+bounds up, lower bounds down); exact \(60\)-digit values are in
 \texttt{regular\_\allowbreak llle\_\allowbreak analysis.json}.
 Column headings are not comparable across rows in absolute terms, only in sign and
 relative order, because the witnesses differ by many orders of magnitude in
@@ -1390,7 +1377,7 @@ strictly below the energy at the centre) together with the ordering
 
 \subsection{What was checked, and how}
 
-The development lives in five Lean~4.36.0 modules: \Lean{Defs} (4 public
+The development lives in five Lean~4.34.1 modules: \Lean{Defs} (4 public
 theorems), \Lean{Wilson} (23), \Lean{TsubokaKatayama} (14),
 \Lean{RegularSolution} (40) and \Lean{NRTL} (25), for \(106\) public theorems in
 total. The core of the present paper --- \Lean{Defs}, \Lean{Wilson} and
@@ -1410,8 +1397,9 @@ result is, in every case,
 \texttt{\{propext, Classical.choice, Quot.sound\}} --- the
 three axioms that every ordinary Mathlib development carries, and no others.
 Nothing depends on a user-declared axiom.
-\item \textbf{Isolated build.} The modules do not take part in the main library build.
-They are compiled explicitly, and the axiom audit runs against the compiled
+\item \textbf{Isolated build.} The modules are not registered in the repository's
+build manifest and do not affect the main library. They are compiled explicitly,
+with their own output directory, and the axiom audit runs against the compiled
 \texttt{.olean} artefacts rather than against the source text.
 \end{enumerate}
 
@@ -1427,14 +1415,9 @@ no numerical input.
 
 \emph{Interval certificates} are the tables. They are high-precision numerical
 verifications, independent of the kernel, carried out in directed-rounding
-arithmetic with relative width below \(2^{-160}\). Their validity depends on the
-correctness of the interval implementation, which is not itself formalised. The
-certificate files shipped with this submission record the root boxes, the Krawczyk
-images and aggregate partition summaries (without per-leaf records), so the
-recorded intervals, inclusions, and aggregate summary counts and minima can be
-checked for consistency; the generator script that produced them is not part of
-this submission (pending separate public release), so the branch-and-bound
-partition itself cannot be replayed from these files alone.
+arithmetic with relative width below \(2^{-160}\). They are reproducible, but
+their validity depends on the correctness of the interval implementation, which
+is not itself formalised.
 
 A third layer --- floating-point diagnostic scans, such as the random-direction
 statistics of Section~\ref{sec:calibration} and the one-dimensional hull scans
@@ -1533,7 +1516,7 @@ Deciding whether an activity-coefficient model admits a phase split is the
 computational bottleneck of phase-equilibrium workflow. We have given an explicit
 closed-form sufficient condition, \(2(1+d)b<1\), for strict convexity of the
 general \(n\)-component NRTL model with a fully asymmetric interaction matrix,
-computed in \(O(n^{2})\) arithmetic from the tabulated parameters. The Lean~4.36.0
+computed in \(O(n^{2})\) arithmetic from the tabulated parameters. The Lean~4.34.1
 kernel verifies that the per-entry curvature condition \texttt{NRTLConvexityBound}
 together with \(2(1+d)b<1\) implies strict convexity on the open composition
 simplex and the absence of any phase split (with the closed-form pair \(d,b\)
@@ -1559,60 +1542,79 @@ The formalisation is complemented by a machine-checked three-liquid equilibrium
 existence theorem at physical NRTL parameters, at which the criterion provably
 does not apply, and by independent \(160\)-bit interval certificates for six
 numerical witnesses. The full development comprises \(106\) public theorems
-checked by the Lean~4.36.0 kernel with no \texttt{sorry} and with no axiom beyond
+checked by the Lean~4.34.1 kernel with no \texttt{sorry} and with no axiom beyond
 \texttt{\{propext, Classical.choice, Quot.sound\}}.
 
 % ===========================================================================
 \section*{Data and code availability}
 % ===========================================================================
 
-The Lean~4.36.0 sources and interval certificates are contained in
+All Lean~4.34.1 sources, certification scripts and certificates are contained in
 the directory \path{Conjectures/PhaseEqThermo/} of the accompanying
-repository:
+repository, archived at \CodeArchiveURL:
 
 \begin{itemize}[leftmargin=1.6em,itemsep=0.2em]
 \item \textbf{Lean modules.} The five files \texttt{Defs}, \texttt{Wilson},
 \texttt{TsubokaKatayama}, \texttt{RegularSolution} and \texttt{NRTL} (each with a
-\texttt{.lean} extension; \(106\) public theorems in total).
+\texttt{.lean} extension; between \(66\) and \(1797\) lines each; \(106\) public
+theorems in total). The modules are deliberately isolated from the repository's
+build manifest and do not take part in the main library build.
+\item \textbf{Interval certification scripts.}
+\path{scripts/phase_certificate.py} (directed-rounding interval class,
+Krawczyk operator, local convexity boxes, branch-and-bound on the closed
+simplex), \path{scripts/nrtl_llle_certify.py} and
+\path{scripts/regular_solution_analysis.py}. The scripts use only the Python
+standard library (\texttt{decimal}, \texttt{json}, \texttt{fractions}); there are
+no external dependencies and no compiled extensions.
 \item \textbf{Certificates.} \path{certificates/nrtl_llle_cert.json} and
 \path{certificates/regular_llle_analysis.json}, containing all interval data
 reported in Tables~\ref{tab:nrtl-cert} and~\ref{tab:reg-cert}.
-\item \textbf{Lean build.}
+\item \textbf{One-command reproduction.}
 \begin{verbatim}
-LEAN_NUM_THREADS=4 lake build Conjectures.PhaseEqThermo.Main
+bash Conjectures/PhaseEqThermo/scripts/verify_all.sh
 \end{verbatim}
+runs the forbidden-token scan, compiles all five modules, and audits the
+transitive axiom set of every public theorem, printing
+\texttt{=== ALL LEAN CHECKS PASSED: 106 public theorems audited ===}.
+Appending \texttt{--with-python} additionally re-runs both certification
+scripts in a temporary directory and checks that they regenerate the repository
+certificates without raising.
 \end{itemize}
 
 The Lean development depends only on Mathlib and on the three standard axioms
 named above. No part of the verification requires network access.
 
 % ===========================================================================
-\section*{AI-assisted research and writing disclosure}
+\section*{AI-assisted research and writing disclosure and acknowledgements}
 % ===========================================================================
 
-In the interest of transparency, and in accordance with the preprint server's
-reporting expectations, we describe the role of generative AI and multi-model
-tooling in this work.
+In the interest of full transparency, and in accordance with ChemRxiv's policy
+on the use of AI tools (which restricts listed authorship to human authors), we
+prominently acknowledge the collaborative contributions of \textbf{Gemini,
+Claude, and GPT} in producing and auditing this work, while the human author
+(\ManuscriptAuthors) retains full intellectual and scientific responsibility for
+the manuscript.
 
-The specific tools and their roles were as follows.
+Specifically, the collaborative models and their roles were as follows.
 \begin{enumerate}[leftmargin=1.6em,itemsep=0.25em]
-\item \textbf{Manuscript and report writing (Claude).}
-Claude models drafted and critically revised the English manuscript and the
-accompanying technical report, and served as independent cross-model auditors of
-the formal statements and of the wording of the novelty claims.
-\item \textbf{Lean~4 proof engineering and certification code (Codex).} Codex was used to draft and iterate on the Lean~4 proof scripts
---- lemma decomposition, tactic selection, repair of failing goals --- and to
-implement the \(160\)-bit directed-rounding interval certification code, under
-human direction as to which statements were to be proved and by what argument. It
-also acted as a heterogeneous-model submission reviewer.
-\item \textbf{Multi-agent orchestration (Gemini).} Gemini
-coordinated the multi-agent workflow that scheduled the drafting, proof, and
-review tasks above.
+\item \textbf{Gemini (Gemini~4~Neon) --- multi-agent orchestration.} Gemini
+coordinated the multi-agent workflow scheduling literature checks, proof
+engineering, certification, technical drafting, and cross-model review.
+\item \textbf{Claude (Claude Opus~5.5 and Sonnet~5.5) --- manuscript drafting
+and independent audit.} Claude drafted and revised the English manuscript and
+the accompanying technical report, and performed independent cross-model audits
+of the formal statements, interval certificates, and novelty boundaries.
+\item \textbf{GPT (Codex / GPT-6.2-Astra) --- Lean~4 proof engineering,
+certification code, and heterogeneous review.} GPT was used to implement and
+iterate on the Lean~4 proof scripts (lemma decomposition, tactic selection, and
+proof repair) and the \(160\)-bit directed-rounding interval certification
+scripts under human direction, and served as an independent heterogeneous
+reviewer of the final manuscript and bibliography.
 \end{enumerate}
 
 These uses do not displace the two independent verification layers on which the
 paper's claims rest. \emph{Every theorem in this paper that carries a Lean
-declaration name was checked by the Lean~4.36.0 kernel itself}, with no
+declaration name was checked by the Lean~4.34.1 kernel itself}, with no
 \texttt{sorry}, no \texttt{native\_decide}, and no axiom outside
 \texttt{\{propext, Classical.choice, Quot.sound\}};
 \emph{every numerical certification reported here was recomputed independently by
@@ -1620,7 +1622,7 @@ the directed-rounding interval scripts}, whose output is included as
 machine-readable certificates. Neither layer was authored by a language model
 without subsequent machine checking: an unverified model assertion is not counted
 as evidence anywhere in this work, and assertions that failed verification were
-removed rather than softened. The authors take full responsibility for the
+removed rather than softened. The human author (\ManuscriptAuthors) takes full responsibility for the
 scientific accuracy of the manuscript.
 
 % ===========================================================================
@@ -1628,7 +1630,7 @@ scientific accuracy of the manuscript.
 \section{Index of formal statements}\label{app:index}
 % ===========================================================================
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}

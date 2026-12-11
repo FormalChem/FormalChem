@@ -1,35 +1,41 @@
 \section{Use of artificial intelligence tools}
 \label{sec:ai}
 
-In accordance with the ChemRxiv policy on artificial intelligence, we describe the role of
-AI tools in this work fully and without overstatement.
+In accordance with the ChemRxiv policy on artificial intelligence, we explicitly disclose
+the collaborative role of the large language models \textbf{Gemini, Claude, and GPT} in
+this work, fully and without overstatement. In compliance with ChemRxiv authorship rules,
+AI systems are not listed in the author byline; the human author (\AuthorList,
+\AffiliationList) takes full academic responsibility for the entire work.
 
-\paragraph{Where AI tools were used.}
+\paragraph{Where AI tools (\textbf{Gemini, Claude, and GPT}) were used.}
 \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
-\item \textbf{Symbolic and numerical exploration.} AI coding assistants were used to write
-and iterate the exploration and certification scripts: the Sturmian interval-arithmetic
-pipeline, the finite-$Z$ receipt generator, the operator-chain replay, and the molecular and
-CHF/power scans. These scripts were reviewed, run, and re-run by the human authors,
-and the certified outputs are regenerable byte-for-byte.
-\item \textbf{Formalisation.} The four Lean~4 modules were drafted with AI assistance and
-then subjected to independent review by reviewers from a different model
-family, who worked read-only on isolated copies. The final modules contain no \texttt{sorry},
-no custom axioms, and pass the axiom audit; these properties are machine-checked, not
-asserted.
-\item \textbf{Independent cross-model review.} The review of
-Section~\ref{sec:verification} was conducted by an AI reviewer (a different model from the
-primary authoring model), on code, receipts and proofs. The two substantive changes it
-forced---the tightening of the $l>100$ angular tail to $10201/224450000$, and the neutral
-relabelling of the open-shell $n=2$ receipt---are described in this manuscript.
-\item \textbf{Manuscript preparation.} This manuscript was drafted with AI assistance and
-edited, checked, and approved by the human authors, who verified every numerical claim
-against the machine-readable receipts before submission.
+\item \textbf{Symbolic and numerical exploration.} Collaborative AI models (Gemini, Claude,
+and GPT) were used to design, write, and iterate the exploration and certification scripts:
+the Sturmian interval-arithmetic pipeline, the finite-$Z$ receipt generator, the
+operator-chain replay, and the molecular and CHF/power scans. All released scripts were
+reviewed, run, and re-run under human oversight, and the certified outputs are regenerable
+byte-for-byte.
+\item \textbf{Formalisation.} The four Lean~4 modules were drafted with AI assistance
+(Gemini, Claude, and GPT) and then subjected to independent blind review by reviewers from
+a different model family, who worked read-only on isolated copies. The final modules
+contain no \texttt{sorry}, no custom axioms, and pass the axiom audit; these properties are
+machine-checked, not asserted.
+\item \textbf{Independent cross-model review.} The audits of Section~\ref{sec:verification}
+were conducted by independent cross-model reviewers across Gemini, Claude, and GPT on code,
+receipts, Lean modules, and proofs. Substantive revisions enforced by these reviews---including
+tightening the $l>100$ angular tail to $10201/224450000$, strengthening the $[1/2,1]$
+interface of the power-functional Lean module, and neutrally relabelling the open-shell
+$n=2$ receipt---are visible in the published artefacts.
+\item \textbf{Manuscript preparation.} This manuscript was drafted with Claude and Gemini
+assistance, audited across model families, and reviewed, checked, and approved by the human
+author, who verified every numerical claim against the machine-readable receipts before
+submission.
 \end{itemize}
 
 \paragraph{What was not delegated.}
 The scientific claims, the choice of what to prove, the interpretation of the mechanism, and
-the decision to publish rest entirely with the human authors, who take full responsibility
-for the content, including any error that survives.
+the decision to publish rest entirely with the human author, who takes sole and full
+academic responsibility for the content, including any error that survives.
 
 \paragraph{Why the results are independently reproducible without AI.}
 Every truth claim in this paper reduces to one of three machine-checkable artefacts:

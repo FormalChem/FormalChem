@@ -42,7 +42,9 @@
 \newcommand{\ind}[1]{\mathbf{1}_{#1}}
 
 \title{Resolution of Mohar's Median Eigenvalue Conjecture, Disproof of the Average-Degree Variant, and Quantitative Spectral Gaps}
-\author{Keqin Hu}
+\author{Keqin Hu\thanks{Oasis Era. Corresponding author: \href{mailto:hkq@lvzhou.tech}{\texttt{hkq@lvzhou.tech}}. This work was conducted in collaboration with the AI models \textbf{Gemini, Claude, and GPT} (architecture exploration, Lean~4 formalization, exact-certificate verification, cross-model auditing, and manuscript preparation). In accordance with arXiv authorship policy, only the human author is listed in the byline; the human author, Keqin Hu, takes full scholarly responsibility for all mathematical statements, formal proofs, and text of this paper.}\\[2pt]
+\small Oasis Era\\
+\small \href{mailto:hkq@lvzhou.tech}{\texttt{hkq@lvzhou.tech}}}
 \date{\today}
 
 \begin{document}
@@ -197,7 +199,7 @@ AJZ Conj.~6.2 ($d=4, \pm\sqrt{2}$) & Girth~$\ge 7$ ($\le 5/4$), sparse cycles ($
 \label{sec:mohar-all-d}
 % ============================================================================
 
-The proof of Theorem~\ref{thm:mohar-all-d} rests on a unified four-pillar architecture for $d \ge 3$, augmented by a direct quartic proof for $d = 2$. Every pillar is formalized inside \pathcode{attempts/Conjectures/MoharGeneral/lean/} (and \pathcode{MoharD4/lean/} for $d = 4$).
+The proof of Theorem~\ref{thm:mohar-all-d} rests on a unified four-pillar architecture for $d \ge 3$, augmented by a direct quartic proof for $d = 2$. Every pillar is formalized inside \pathcode{Conjectures/Mohar/General/} (and \pathcode{Conjectures/Mohar/D4/} for $d = 4$).
 
 \subsection{Spectral Moments, Odd-Degree Wedge Inequality, and Integrality}
 \label{subsec:moments-integrality}
@@ -385,7 +387,7 @@ Combining the three estimates yields $E'(s) \le \frac{3}{4s} - \frac{9}{10s} + \
 Removing the $5$ perfect-square degrees $\{5, 10, 17, 26, 37\}$ (covered by Pillar~C) from $\{3, \dots, 39\}$ leaves $32$ finite non-square degrees. We certify every one of them via Lemma~\ref{lem:integrality} without any reliance on floating-point arithmetic or \code{native\_decide}:
 
 \begin{itemize}[leftmargin=1.8em]
-  \item \textbf{$d = 4$ (\code{MoharD4/lean/Main.lean})}: Five irreducible monic polynomials,
+  \item \textbf{$d = 4$ (\code{Conjectures/Mohar/D4/Main.lean})}: Five irreducible monic polynomials,
   \[
     x^2 - 3, \quad x + 2, \quad x^3 + x^2 - 2x - 1, \quad x^2 - x - 5, \quad x^4 - 6x^2 - x + 7,
   \]
@@ -413,7 +415,7 @@ Across all $31$ reflective-checker certificates ($d \in \{3, 6, 7, 8, 9, 11, \do
 $d$ & Lean module & Polys & Left & Right & Odd $j$ & Exact dual bound $E$ \\
 \midrule
 $3$  & \pathcode{SmallDegrees/D3.lean}  & $8$ & $83$ & $45$  & $3911817/50000000$  & $-28187/100000000$ \\
-$4$  & \pathcode{MoharD4/lean/Main.lean}  & $5$ & \multicolumn{2}{c}{$85$ total} & $0$ & $-1863/2000000$ \\
+$4$  & \pathcode{Conjectures/Mohar/D4/Main.lean}  & $5$ & \multicolumn{2}{c}{$85$ total} & $0$ & $-1863/2000000$ \\
 $6$  & \pathcode{Pilot6.lean}             & $9$ & $81$ & $100$ & $0$ & $-14943/100000000$ \\
 $7$  & \pathcode{Pilot7.lean}             & $5$ & $43$ & $52$  & $1463119/100000000$ & $-35169/50000000$ \\
 $8$  & \pathcode{SmallDegrees/D8.lean}  & $2$ & $19$ & $22$  & $0$ & $-1056229/50000000$ \\
@@ -424,7 +426,7 @@ $39$ & \pathcode{SmallDegrees/D39.lean} & $2$ & $21$ & $25$  & $0$ & $-319086984
 \multicolumn{2}{@{}l}{All $31$ reflective files ($d \neq 4$)} & $89$ & $848$ & $1071$ & $j>0$ ($d \in \{3,7\}$) & all strictly negative \\
 \bottomrule
 \end{tabular}
-\caption{Selected and aggregate statistics for the finite non-square degree certificates ($3 \le d \le 39$). Paths except $d=4$ are relative to \pathcode{attempts/Conjectures/MoharGeneral/lean/}.}
+\caption{Selected and aggregate statistics for the finite non-square degree certificates ($3 \le d \le 39$). Paths except $d=4$ are relative to \pathcode{Conjectures/Mohar/General/}.}
 \label{tab:small-degrees}
 \end{table}
 
@@ -818,7 +820,7 @@ To keep the trusted computing base minimal while certifying $31$ finite non-squa
 \subsection{Theorem-to-Lean Traceability and Axiom Audit}
 \label{subsec:traceability}
 
-Across the two unified verification entry points \code{verify\_mohar.sh} and \code{verify\_extensions.sh}, there are \textbf{$60$ exported public theorems} ($7$ in \code{MoharGeneral} and $53$ in \code{MoharExtensions}), plus $4$ standalone degree-$4$ exports in \code{MoharD4/lean/Main.lean} (audited separately via \code{verify\_axioms.sh}). Table~\ref{tab:traceability} maps every Lean-verified component of the main theorems to its Lean~4 module, declaration names, and line counts; the remaining analytic and exact-rational components---Theorems~\ref{thm:conj64}(c--e), \ref{thm:non-pp-gaps}(b--c), and~\ref{thm:sixth-defect}---are not formalized in Lean~4 and are verified via explicit proofs and exact rational certificates as summarized in Table~\ref{tab:status}.
+Across the two unified verification entry points \code{verify\_mohar.sh} and \code{verify\_extensions.sh}, there are \textbf{$60$ exported public theorems} ($7$ in \code{MoharGeneral} and $53$ in \code{MoharExtensions}), plus $4$ standalone degree-$4$ exports in \code{Conjectures/Mohar/D4/Main.lean} (audited separately via \code{verify\_axioms.sh}). Table~\ref{tab:traceability} maps every Lean-verified component of the main theorems to its Lean~4 module, declaration names, and line counts; the remaining analytic and exact-rational components---Theorems~\ref{thm:conj64}(c--e), \ref{thm:non-pp-gaps}(b--c), and~\ref{thm:sixth-defect}---are not formalized in Lean~4 and are verified via explicit proofs and exact rational certificates as summarized in Table~\ref{tab:status}.
 
 \begin{table}[p]
 \centering
@@ -828,17 +830,17 @@ Across the two unified verification entry points \code{verify\_mohar.sh} and \co
 \toprule
 \textbf{Paper Ref.} & \textbf{Lean~4 Module} & \textbf{LOC} & \textbf{Exp.} & \textbf{Key Exported Declarations} \\
 \midrule
-Thm.~\ref{thm:mohar-all-d} ($\forall d \ge 3$) & \pathcode{MoharGeneral/lean/MoharTheorem.lean} (+45 deps) & $8{,}807$ & $5$ & \code{mohar\_neg\_tail\_lt}, \code{mohar\_lower\_bound}, \code{mohar\_median\_bounds}, \code{mohar\_median\_abs\_bounds}, \code{mohar\_median\_abs\_bounds\_fin} \\
-Thm.~\ref{thm:mohar-all-d} ($\forall d \ge 2$) & \pathcode{MoharGeneral/lean/MoharAllD.lean} & $155$ & $2$ & \code{mohar\_median\_abs\_bounds\_ge\_two}, \code{mohar\_median\_abs\_bounds\_ge\_two\_fin} \\
-Thm.~\ref{thm:mohar-all-d} ($d = 4$) & \pathcode{MoharD4/lean/Main.lean} (+5 deps) & $2{,}600$ & $4$ & \code{mohar\_d4\_neg\_tail\_lt\_general}, \code{mohar\_d4\_neg\_tail\_lt}, \code{mohar\_d4\_lower\_median\_ge\_neg\_sqrt\_three\_general}, \code{mohar\_d4\_lower\_median\_ge\_neg\_sqrt\_three} \\
+Thm.~\ref{thm:mohar-all-d} ($\forall d \ge 3$) & \pathcode{Conjectures/Mohar/General/MoharTheorem.lean} (+45 deps) & $8{,}807$ & $5$ & \code{mohar\_neg\_tail\_lt}, \code{mohar\_lower\_bound}, \code{mohar\_median\_bounds}, \code{mohar\_median\_abs\_bounds}, \code{mohar\_median\_abs\_bounds\_fin} \\
+Thm.~\ref{thm:mohar-all-d} ($\forall d \ge 2$) & \pathcode{Conjectures/Mohar/General/MoharAllD.lean} & $155$ & $2$ & \code{mohar\_median\_abs\_bounds\_ge\_two}, \code{mohar\_median\_abs\_bounds\_ge\_two\_fin} \\
+Thm.~\ref{thm:mohar-all-d} ($d = 4$) & \pathcode{Conjectures/Mohar/D4/Main.lean} (+5 deps) & $2{,}600$ & $4$ & \code{mohar\_d4\_neg\_tail\_lt\_general}, \code{mohar\_d4\_neg\_tail\_lt}, \code{mohar\_d4\_lower\_median\_ge\_neg\_sqrt\_three\_general}, \code{mohar\_d4\_lower\_median\_ge\_neg\_sqrt\_three} \\
 \addlinespace
-Thm.~\ref{thm:conj64}(a) & \pathcode{MoharExtensions/lean/Conjecture64Disproof.lean} & $208$ & $9$ & \code{petersenRook\_lower\_median\_le\_neg\_two}, \code{conjecture64\_disproved}, \code{not\_conjecture64} (+6) \\
-Thm.~\ref{thm:conj64}(b) & \pathcode{MoharExtensions/lean/Conjecture64Connected.lean} & $301$ & $8$ & \code{connectedWitness\_connected}, \code{connectedWitness\_lower\_median\_eq\_neg\_two}, \code{conjecture64\_connected\_disproved}, \code{not\_conjecture64\_connected} (+4) \\
+Thm.~\ref{thm:conj64}(a) & \pathcode{Conjectures/Mohar/Extensions/Conjecture64Disproof.lean} & $208$ & $9$ & \code{petersenRook\_lower\_median\_le\_neg\_two}, \code{conjecture64\_disproved}, \code{not\_conjecture64} (+6) \\
+Thm.~\ref{thm:conj64}(b) & \pathcode{Conjectures/Mohar/Extensions/Conjecture64Connected.lean} & $301$ & $8$ & \code{connectedWitness\_connected}, \code{connectedWitness\_lower\_median\_eq\_neg\_two}, \code{conjecture64\_connected\_disproved}, \code{not\_conjecture64\_connected} (+4) \\
 \addlinespace
-Thm.~\ref{thm:conj62}(a) & \pathcode{MoharExtensions/lean/Conjecture62Girth.lean} & $676$ & $5$ & \code{mohar\_d4\_girth7\_median\_abs\_le\_five\_fourths}, \code{mohar\_d4\_girth7\_median\_abs\_le\_sqrt\_two}, \code{mohar\_d4\_tf\_sparse\_cycles\_le\_seven\_fifths} (+2) \\
-Thm.~\ref{thm:conj62}(b--d) & \pathcode{MoharExtensions/lean/Conjecture62Extensions.lean} & $1{,}032$ & $21$ & \code{lineGraph\_median\_abs\_le\_seven\_fifths}, \code{lineGraph\_squareFree\_cubic\_median\_abs\_le\_seven\_fifths}, \code{median\_abs\_le\_sqrt\_two\_of\_induced\_paths}, \code{degreeEight\_moment\_matching\_tail\_obstruction}, \code{no\_degreeEight\_tail\_majorant} (+16) \\
+Thm.~\ref{thm:conj62}(a) & \pathcode{Conjectures/Mohar/Extensions/Conjecture62Girth.lean} & $676$ & $5$ & \code{mohar\_d4\_girth7\_median\_abs\_le\_five\_fourths}, \code{mohar\_d4\_girth7\_median\_abs\_le\_sqrt\_two}, \code{mohar\_d4\_tf\_sparse\_cycles\_le\_seven\_fifths} (+2) \\
+Thm.~\ref{thm:conj62}(b--d) & \pathcode{Conjectures/Mohar/Extensions/Conjecture62Extensions.lean} & $1{,}032$ & $21$ & \code{lineGraph\_median\_abs\_le\_seven\_fifths}, \code{lineGraph\_squareFree\_cubic\_median\_abs\_le\_seven\_fifths}, \code{median\_abs\_le\_sqrt\_two\_of\_induced\_paths}, \code{degreeEight\_moment\_matching\_tail\_obstruction}, \code{no\_degreeEight\_tail\_majorant} (+16) \\
 \addlinespace
-Thm.~\ref{thm:non-pp-gaps}(a), Thm.~\ref{thm:br6} & \pathcode{MoharExtensions/lean/NonProjectivePlaneGaps.lean} & $1{,}375$ & $10$ & \code{bruck\_ryser\_order\_six}, \code{not\_hasProjectivePlane\_six}, \code{projectivePlane\_spectral\_defect}, \code{mohar\_d4\_connected\_nonbipartite\_upper\_gap}, \code{mohar\_d7\_upper\_gap}, \code{mohar\_d7\_triangle\_free\_lower\_gap}, \code{mohar\_d11\_upper\_gap}, \code{mohar\_d11\_triangle\_free\_lower\_gap} (+2) \\
+Thm.~\ref{thm:non-pp-gaps}(a), Thm.~\ref{thm:br6} & \pathcode{Conjectures/Mohar/Extensions/NonProjectivePlaneGaps.lean} & $1{,}375$ & $10$ & \code{bruck\_ryser\_order\_six}, \code{not\_hasProjectivePlane\_six}, \code{projectivePlane\_spectral\_defect}, \code{mohar\_d4\_connected\_nonbipartite\_upper\_gap}, \code{mohar\_d7\_upper\_gap}, \code{mohar\_d7\_triangle\_free\_lower\_gap}, \code{mohar\_d11\_upper\_gap}, \code{mohar\_d11\_triangle\_free\_lower\_gap} (+2) \\
 \midrule
 \textbf{Total} & \textbf{52 unique modules} & \textbf{12{,}559} & \textbf{64} & \textbf{All 64 declarations pass static escape scan \& \code{standard\_only} axiom audit} \\
 \bottomrule
@@ -880,6 +882,12 @@ For $d = 7$ (with $M_3 \in [0.029658, 10.1)$) and $d = 11$ (with $M_3 \in [0.015
 \begin{problem}[Complete Lean~4 Formalization of Analytic and Sixth-Moment Results]
 Formalize in Lean~4 the remaining mathematically and pure-rationally verified results of this paper---namely Theorem~\ref{thm:conj64}(c--e), Theorem~\ref{thm:sixth-defect}, and the high-triangle pure-rational dual certificates of Theorem~\ref{thm:non-pp-gaps}(c)---as well as the $10$-order projective plane nonexistence theorem (currently an explicit hypothesis in \code{NonProjectivePlaneGaps.lean}).
 \end{problem}
+
+% ============================================================================
+\section*{AI-Assisted Research Disclosure and Acknowledgements}
+% ============================================================================
+
+This work was produced through a human--AI research collaboration. The author gratefully acknowledges the contributions of the AI models \textbf{Gemini, Claude, and GPT}, which assisted with architecture exploration and proof-strategy design, Lean~4 formalization, exact rational certificate verification, cross-model review and auditing, and manuscript drafting and typesetting. Every formal theorem reported here is independently machine-checked by the Lean~4 kernel over the three standard axioms (\code{propext}, \code{Classical.choice}, and \code{Quot.sound}), and every exact-rational certificate is replayed in exact arithmetic. The human author, \textbf{Keqin Hu} (Oasis Era; \href{mailto:hkq@lvzhou.tech}{\texttt{hkq@lvzhou.tech}}), supervised the research program and assumes full scholarly responsibility for all mathematical statements, formal proofs, and the text of this paper.
 
 \bibliographystyle{plain}
 \bibliography{references}

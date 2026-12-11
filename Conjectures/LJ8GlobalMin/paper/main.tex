@@ -1,13 +1,12 @@
 \documentclass[11pt,a4paper]{article}
 
 % ---------------------------------------------------------------------------
-% Fill-in macros.  Everything that must be edited before an arXiv upload
-% lives here and nowhere else.
+% Author and repository metadata.
 % ---------------------------------------------------------------------------
-\newcommand{\PaperAuthor}{[Author Name(s) --- To Be Finalized]}
-\newcommand{\PaperAffiliation}{[Affiliation --- To Be Finalized]}
-\newcommand{\PaperEmail}{[corresponding@email.placeholder]}
-\newcommand{\ZenodoDOI}{[10.5281/zenodo.PENDING]}
+\newcommand{\PaperAuthor}{Keqin Hu}
+\newcommand{\PaperAffiliation}{Oasis Era}
+\newcommand{\PaperEmail}{hkq@lvzhou.tech}
+\newcommand{\RepoURL}{https://github.com/FormalChem/FormalChem}
 
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
@@ -34,6 +33,7 @@
   linkcolor=blue!55!black,
   citecolor=blue!55!black,
   urlcolor=blue!55!black,
+  pdfauthor={Keqin Hu},
   pdftitle={Exact Global Optimality and Uniqueness of the Eight-Particle
             Three-Dimensional Lennard-Jones Cluster},
   pdfsubject={Lennard-Jones clusters, computer-assisted proof, distance geometry}
@@ -77,7 +77,7 @@
 \title{\textbf{Exact Global Optimality and Uniqueness of the\\ Eight-Particle
 Three-Dimensional Lennard--Jones Cluster}}
 
-\author{\PaperAuthor\\[4pt]
+\author{\PaperAuthor\thanks{This research---including mathematical proof orchestration, exact-rational certificate verification, Lean~4 formalisation, cross-model review, and manuscript preparation---was conducted in collaboration with \textbf{Gemini}, \textbf{Claude}, and \textbf{GPT} under the direction, verification, and editorial oversight of Keqin Hu, who bears full scholarly responsibility for all results and claims. Source code, Lean~4 modules, and archival certificate bundles are distributed via \url{\RepoURL}.}\\[4pt]
 \small \PaperAffiliation\\[2pt]
 \small \texttt{\PaperEmail}}
 
@@ -113,8 +113,8 @@ bound is $-19.821475441$, i.e.\ $1.375\times10^{-5}$ above $\Ueight$), while
 the single $\Cs$ graph is closed by a $160$-bit, $32$-slice Taylor-integrated
 Procrustes--Hessian rigidity ball whose localisation tree of $5\,927$ nodes has
 no open leaf. The combinatorial and analytic ingredients are assembled by a
-machine-certified theorem stated and proved in Lean~4.36.0 (four
-modules, $78$ audited theorem declarations, no \code{sorry}, no
+machine-certified theorem stated and proved in Lean~4.34.1 (four
+modules, $78$ explicit public theorems (plus $7$ structure-generated lemmas, $85$ audited entries in total), no \code{sorry}, no
 \code{native\_decide}, axioms restricted to
 \texttt{[propext, Classical.choice, Quot.sound]}). Lean certifies that the
 abstract hypotheses imply the conclusion; the exact-rational replay certifies
@@ -296,7 +296,7 @@ The proof has five computational layers and one logical assembly layer.
   \item \emph{Uniqueness on the $\Cs$ graph} by a Taylor-integrated
         Procrustes--Hessian rigidity ball and a localisation tree with no open
         leaf (\cref{sec:layer-e}).
-  \item \emph{Assembly} in Lean~4.36.0: a single theorem consumes the
+  \item \emph{Assembly} in Lean~4.34.1: a single theorem consumes the
         computational facts as hypotheses and returns
         ``$\En(X)=\En(\YCS)$ and $X\cong\YCS$'' (\cref{sec:lean}).
 \end{enumerate}
@@ -1542,7 +1542,7 @@ not more search but a stronger per-leaf certificate.
 
 \subsection{The four modules}
 
-The formalisation is written for Lean~4.36.0 with Mathlib
+The formalisation is written for Lean~4.34.1 with Mathlib
 \citep{demoura2021,mathlib2020} and consists of four modules for the $\LJ_8$
 problem, listed in \cref{tab:lean}. It deliberately contains no axiom
 declarations, no \code{sorry} and no use of \code{native\_decide}; every
@@ -1550,20 +1550,28 @@ declaration is checked by the kernel, and the axiom audit of each module
 reports the same three axioms---\code{propext}, \code{Classical.choice} and
 \code{Quot.sound}---which are the standard axioms of classical mathematics and
 carry no computational content. The counts $28+14+8+28=78$ in \cref{tab:lean}
-are the \emph{audited theorem declarations} of each module; the total number of
-public source declarations is larger.
+are the \emph{explicit public theorems} of the four modules;
+\code{LJ8RigidityUniqueness} additionally carries $7$ structure-generated
+projection/constructor lemmas for \code{SlicedHessianCertificate} ($35$ audited
+entries in that module, $85$ across the four \code{LJ8*.verify-axioms.log}
+files), while its total number of public source declarations (including
+definitions) is $67$, all verified axiom-clean by an independent Claude
+Opus~5.5 round-two blind review against the source file
+\code{LJ8RigidityUniqueness.lean} at source SHA-256 \code{1aa8ad87\ldots}, which
+recompiled to a byte-identical \code{.olean}.
 
 \begin{table}[t]
 \centering
 \footnotesize
-\caption{The four Lean modules for the $\LJ_8$ problem. ``Decls'' is the number
-of audited theorem declarations, each verified by the axiom audit to depend only
-on \texttt{[propext, Classical.choice, Quot.sound]}; the total number of public
-source declarations per module is larger.}
+\caption{The four Lean modules for the $\LJ_8$ problem. ``Thms'' is the number
+of explicit public theorems, each verified by the axiom audit to depend only
+on \texttt{[propext, Classical.choice, Quot.sound]}; \texttt{LJ8RigidityUniqueness}
+additionally has $7$ structure-generated lemmas ($35$ audited entries in that
+module, $85$ audited entries in total across \texttt{LJ8*.verify-axioms.log}).}
 \label{tab:lean}
 \begin{tabular}{@{}p{3.95cm} p{7.95cm} r l@{}}
 \toprule
-module & content & decls & audit\\
+module & content & thms & audit\\
 \midrule
 \code{LJ8SoundnessKernel} & pair bounds, virial and dilation, Gram and rank-3
 moment inequalities, LP/Farkas soundness, vertex deletion & 28 & PASS\\
@@ -1575,7 +1583,7 @@ trapezoid certificates & 8 & PASS\\
 \code{LJ8RigidityUniqueness} & Frobenius and Procrustes estimates, Taylor
 integrated coercivity, sliced Hessian certificate, global assembly & 28 & PASS\\
 \midrule
-total & & 78 & PASS\\
+total & ($+7$ structure-generated lemmas; $85$ audited entries) & 78 & PASS\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1782,8 +1790,15 @@ dependence of the result.
 \subsection{Reproduction commands}
 
 The reproduction has two independent parts, run by two separate commands. The
-exact-rational Python replay is driven by \code{verify\_all\_non\_cs.py}. Set \verb|LJ8_ARCHIVE_ROOT| to the directory containing the unpacked
-certificate trees and stage modules. From the repository root, use any Python $\ge3.11$ that has
+exact-rational Python replay is driven by \code{verify\_all\_non\_cs.py}. The
+wrapper
+\begin{verbatim}
+  bash lj8_master_verify/run_master_verify.sh \
+       --include-cs lj8_cs_localize_v5
+\end{verbatim}
+is convenient but hard-codes a local virtual-environment interpreter
+(\code{python\_bin} points at \code{lj8-sdp-venv}); for a portable run, invoke
+the driver directly from the repository root with any Python $\ge3.11$ that has
 NumPy and SciPy and no Clarabel. The requirement is $3.11$ and not $3.10$
 because the driver hashes the input files with \code{hashlib.file\_digest},
 which entered the standard library in Python~$3.11$; the recorded run used
@@ -1794,29 +1809,30 @@ thread limits set to $1$:
   OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
   MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 \
   nice -n 10 python3 -B \
-    Conjectures/LJ8GlobalMin/scripts/verify_all_non_cs.py \
-    --workers 8 --include-cs "$LJ8_ARCHIVE_ROOT/lj8_cs_localize_v5"
+    Conjectures/LJ8GlobalMin/lj8_master_verify/verify_all_non_cs.py \
+    --workers 8 --include-cs lj8_cs_localize_v5
 \end{verbatim}
 The driver replays the combinatorial census, the separation and row-family
 stress tests, the subcluster tables, the ten exclusion stages, and the $\Cs$
 localisation tree, and then writes the report
-\code{Conjectures/LJ8GlobalMin/scripts/results/master\_full\_lj8\_report.json}. The Lean side is compiled and
-audited separately, with \code{lake build} followed by the axiom audit
-\code{scripts/verify\_axioms.sh}, which takes a profile, a module name and
-one or more \emph{fully qualified} declaration names. Run from the repository
-root, the two-declaration check quoted in the text is
+\code{results/master\_full\_lj8\_report.json}. The Lean side is compiled and
+audited separately, with \code{lake env lean} on the four modules followed by
+the axiom audit \code{scripts/verify\_axioms.sh}, which takes a module name and
+one or more \emph{fully qualified} declaration names and needs \code{LEAN\_PATH}
+to point at the compiled \code{.olean} directory. Run from the repository root,
+the two-declaration check quoted in the text is
 \begin{verbatim}
-  LEAN_NUM_THREADS=4 lake build Conjectures.LJ8GlobalMin.Main
-  bash scripts/verify_axioms.sh --profile standard_only \
-       Conjectures.LJ8GlobalMin.LJ8RigidityUniqueness \
+  LEAN_PATH="Conjectures/LJ8GlobalMin/Lean/.olean" \
+  ./scripts/verify_axioms.sh LJ8RigidityUniqueness \
        LJ8RigidityUniqueness.lj8_global_uniqueness_assembly \
        LJ8RigidityUniqueness.certificate_gram_error_margin
 \end{verbatim}
 which exits $0$ and reports \code{[propext, Classical.choice, Quot.sound]} for
 both declarations. This command is illustrative only, a two-declaration spot
 check: the full audit applies \code{./scripts/verify\_axioms.sh} across all of
-the $78$ audited theorem declarations of the four LJ8 modules
-($28+14+8+28=78$, the counts of \cref{tab:lean}), and only that complete run
+the $78$ explicit public theorems and $7$ structure-generated lemmas of the four
+LJ8 modules ($28+14+8+28=78$ explicit theorems; $85$ audited entries in total,
+matching \cref{tab:lean}), and only that complete run
 supports the claim of \cref{tab:lean} that every audited declaration is
 axiom-clean.
 The audit is run separately because the default
@@ -1843,8 +1859,10 @@ code $0$ and the following headline figures:
 
 \subsection{Archival package}
 
-The reproducibility package will be deposited at Zenodo under
-\ZenodoDOI. Exactly $459$ files are covered by the SHA-256 manifest; the
+The complete reproducibility package is distributed through the FormalChem
+repository and release archive at \url{\RepoURL} (including the companion
+Zenodo archival release package linked from the FormalChem release page).
+Exactly $459$ files are covered by the SHA-256 manifest; the
 remaining items listed below are bundled alongside them but are \emph{not} part
 of the $459$-file manifest. The package contains:
 \begin{enumerate}[leftmargin=1.6em]
@@ -1929,6 +1947,22 @@ must be complemented by further branching. Whether the present combination of
 exact rational relaxation and sliced Hessian certification scales to
 $N=10$--$12$ is an open computational question.
 
+\section*{Acknowledgements and AI-Assistance Statement}
+
+This work was directed, verified, and overseen by Keqin Hu (Oasis Era), in
+collaboration with three frontier AI model families---\textbf{Gemini},
+\textbf{Claude}, and \textbf{GPT}---serving across proof orchestration,
+semidefinite and interval certificate generation, exact-rational verifier
+engineering, Lean~4 formalisation, independent cross-model blind review, and
+manuscript preparation. Every mathematical claim is backed either by
+machine-checked Lean~4 proofs or by independent, solver-free exact-rational
+certificate replay, and all Lean modules and computational pipelines underwent
+cross-family blind verification. In accordance with academic authorship
+standards, the human author Keqin Hu bears full scholarly responsibility for
+the accuracy, integrity, and claims of this paper. All Lean~4 sources,
+verification scripts, and archival certificate bundles are released through
+FormalChem at \url{\RepoURL}.
+
 % ===========================================================================
 \appendix
 \section{Exact rational data}
@@ -1974,8 +2008,10 @@ denominators of $1$, $39$, $40$ and $41$ digits and are stored in
 \section{Lean declaration inventory}
 \label{app:lean}
 
-The four modules carry $78$ audited theorem declarations, as in
-\cref{tab:lean}. The declarations that carry the mathematical content of this
+The four modules carry $78$ explicit public theorems ($28+14+8+28$, plus $7$
+structure-generated lemmas in \code{LJ8RigidityUniqueness}, $85$ audited entries
+in total), as in \cref{tab:lean}. The declarations that carry the mathematical
+content of this
 paper are:
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
   \item \emph{Kernel}: \code{ljPair\_eq\_square},

@@ -1,0 +1,59 @@
+% Complex-level reaction diagram of the 18-reaction ERK network.
+% Requires tikz with arrows.meta (loaded in main.tex) and graphicx (\resizebox).
+% Top row (blue): the kinase (E / MEK) linkage class, channels 0-5, 12-14.
+% Bottom row (red): the phosphatase (F / MKP3) linkage class, channels 6-11, 15-17.
+% Every arrow and rate label corresponds to exactly one row of Table 2, and all
+% eighteen channels appear exactly once.  The dashed orange arrow is the
+% rebinding channel k_on (channel 4), deleted in the k_on = 0 subnetwork.
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\footnotesize,
+    kn/.style={draw,thick,rounded corners=2pt,fill=blue!6,inner sep=3pt,minimum height=0.68cm},
+    pn/.style={draw,thick,rounded corners=2pt,fill=red!6,inner sep=3pt,minimum height=0.68cm},
+    rate/.style={font=\scriptsize},
+    kon/.style={->,thick,orange!80!black,dashed}]
+
+  % ---- kinase linkage class (blue), channels 0,1,2,3,4,5,12,13,14
+  \node[kn] (A0)  at (0,2.4)    {$S_{00}{+}E$};
+  \node[kn] (A1)  at (2.7,2.4)  {$S_{00}E$};
+  \node[kn] (A2)  at (5.4,2.4)  {$S_{01}E$};
+  \node[kn] (A3)  at (8.1,2.4)  {$S_{11}{+}E$};
+  \node[kn] (A10) at (10.8,2.4) {$S_{10}E$};
+  \node[kn] (A11) at (13.5,2.4) {$S_{10}{+}E$};
+  \node[kn] (A4)  at (5.4,3.9)  {$S_{01}{+}E$};
+
+  \draw[->,thick] ([yshift=1.6pt]A0.east) -- node[rate,above]{$k_1$} ([yshift=1.6pt]A1.west);
+  \draw[->,thick] ([yshift=-1.6pt]A1.west) -- node[rate,below]{$k_2$} ([yshift=-1.6pt]A0.east);
+  \draw[->,thick] (A1.east) -- node[rate,above]{$k_3$} (A2.west);
+  \draw[->,thick] (A2.east) -- node[rate,above]{$\kcat$} (A3.west);
+  \draw[kon] ([xshift=-2.5pt]A4.south) -- node[rate,left]{$\kon$} ([xshift=-2.5pt]A2.north);
+  \draw[->,thick] ([xshift=2.5pt]A2.north) -- node[rate,right]{$\koff$} ([xshift=2.5pt]A4.south);
+  \draw[->,thick] ([yshift=1.6pt]A11.west) -- node[rate,above]{$m_2$} ([yshift=1.6pt]A10.east);
+  \draw[->,thick] ([yshift=-1.6pt]A10.east) -- node[rate,below]{$m_1$} ([yshift=-1.6pt]A11.west);
+  \draw[->,thick] (A10.west) -- node[rate,above]{$m_3$} (A3.east);
+
+  % ---- phosphatase linkage class (red), channels 6,7,8,9,10,11,15,16,17
+  \node[pn] (B5)  at (0,0)    {$S_{11}{+}F$};
+  \node[pn] (B6)  at (2.7,0)  {$S_{11}F$};
+  \node[pn] (B7)  at (5.4,0)  {$S_{10}F$};
+  \node[pn] (B8)  at (8.1,0)  {$S_{00}{+}F$};
+  \node[pn] (B12) at (10.8,0) {$S_{01}F$};
+  \node[pn] (B13) at (13.5,0) {$S_{01}{+}F$};
+  \node[pn] (B9)  at (5.4,-1.5) {$S_{10}{+}F$};
+
+  \draw[->,thick] ([yshift=1.6pt]B5.east) -- node[rate,above]{$l_1$} ([yshift=1.6pt]B6.west);
+  \draw[->,thick] ([yshift=-1.6pt]B6.west) -- node[rate,below]{$l_2$} ([yshift=-1.6pt]B5.east);
+  \draw[->,thick] (B6.east) -- node[rate,above]{$l_3$} (B7.west);
+  \draw[->,thick] (B7.east) -- node[rate,above]{$\lcat$} (B8.west);
+  \draw[->,thick] ([xshift=-2.5pt]B9.north) -- node[rate,left]{$\lon$} ([xshift=-2.5pt]B7.south);
+  \draw[->,thick] ([xshift=2.5pt]B7.south) -- node[rate,right]{$\loff$} ([xshift=2.5pt]B9.north);
+  \draw[->,thick] ([yshift=1.6pt]B13.west) -- node[rate,above]{$n_1$} ([yshift=1.6pt]B12.east);
+  \draw[->,thick] ([yshift=-1.6pt]B12.east) -- node[rate,below]{$n_2$} ([yshift=-1.6pt]B13.west);
+  \draw[->,thick] (B12.west) -- node[rate,above]{$n_3$} (B8.east);
+
+  % ---- band labels and legend
+  \node[anchor=west,blue!60!black] at (-0.2,4.55) {kinase $E$ (MEK) channels};
+  \node[anchor=west,red!65!black]  at (-0.2,-2.25) {phosphatase $F$ (MKP3) channels};
+  \node[anchor=west,orange!80!black,font=\scriptsize] at (7.0,3.9)
+    {\color{orange!80!black}dashed: rebinding $\kon$ (channel 4), deleted when $\kon=0$};
+\end{tikzpicture}%
+}

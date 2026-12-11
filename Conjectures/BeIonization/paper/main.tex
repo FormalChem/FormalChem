@@ -9,10 +9,12 @@
 \usepackage[margin=1.05in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{microtype}
 \usepackage[numbers,sort&compress]{natbib}
 \setlength{\emergencystretch}{3em}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,
+            pdfauthor={Keqin Hu},
             pdftitle={An Improved Rigorous Ionization Bound for Beryllium},
             pdfkeywords={ionization problem, Beryllium, Coulomb systems,
                          computer-assisted proof, Lean 4, Riccati certificate}]{hyperref}
@@ -20,7 +22,7 @@
 % --- Author metadata --------------------------------------------------------
 \newcommand{\ManuscriptAuthor}{Keqin Hu}
 \newcommand{\ManuscriptAffiliation}{Oasis Era}
-\newcommand{\ManuscriptEmail}{hkq@lvzhou.tech}
+\newcommand{\ManuscriptEmail}{\href{mailto:hkq@lvzhou.tech}{hkq@lvzhou.tech}}
 
 % --- Theorem environments ---------------------------------------------------
 \theoremstyle{plain}
@@ -61,11 +63,13 @@
 ($N_c(4)\le 6$) via a Zero-Box Constant-Screen Proof and
 Machine-Checked Certificates in Lean~4}
 
-\author{\ManuscriptAuthor\thanks{Human academic responsibility: Keqin Hu.
-The AI systems Gemini, Claude, and GPT were used as instruments of proof
-exploration, certificate construction and manuscript preparation, and are
-acknowledged here as such; Section~\ref{sec:ai} records their individual
-roles and states that no AI system certified any result.}\\[2pt]
+\author{\ManuscriptAuthor\thanks{Prepared with AI-assisted proof exploration,
+Lean~4 formalization, manuscript drafting, and independent cross-model
+technical auditing by \textbf{Gemini, Claude, and GPT} (with auxiliary
+early-round checks via DeepSeek); the human author assumes full scientific
+and academic responsibility for all claims and proofs.  Formal proofs,
+exact-rational certificates, and reproducibility scripts are available at
+\url{https://github.com/FormalChem/FormalChem}.}\\[2pt]
 \small \ManuscriptAffiliation\\[2pt]
 \small \ManuscriptEmail}
 
@@ -84,11 +88,7 @@ which gives $N_c(4)\le 8$ for beryllium; this remained the best bound for
 $Z=4$ despite subsequent work, which improved the $Z$-asymptotics but gave
 nothing new at $Z=4$.  We prove $N_c(4)\le 6$: for every $N\ge 7$ one has
 $E(N,4)=E(N-1,4)$, and $H_{N,4}$ has no nonzero $L^2$ eigenfunction at any
-energy at or below $E(N-1,4)$.  Since $N_c$ counts only strict energy
-lowering, this implies $N_c(4)\le 6$.  The implication is one-way: the
-formal statement is strictly stronger than the bound on $N_c$, because
-$N_c(4)\le 6$ alone would still permit a threshold eigenfunction at some
-$N\ge7$.  In particular $\mathrm{Be}^{3-}$,
+energy at or below $E(N-1,4)$.  Equivalently, $\mathrm{Be}^{3-}$,
 $\mathrm{Be}^{4-},\dots$ carry no bound state and no threshold state at all.
 The proof is a single, $N$-uniform implementation of Lieb's removal strategy
 with the quadratic weight $r^2+\tfrac12$ and a \emph{constant} screen
@@ -110,7 +110,7 @@ $\tau_2+g=6/35$.  All
 finite-dimensional components --- the $1$D and $2$D Bernstein positivity
 criteria, the trial-energy bound, the screen inequality, the four Riccati
 certificates and the occupation arithmetic --- are verified by the
-\textsf{Lean}~4.36.0 kernel with \code{propext}, \code{Classical.choice} and
+\textsf{Lean}~4.34.1 kernel with \code{propext}, \code{Classical.choice} and
 \code{Quot.sound} as the only axioms, with no \code{sorry}, \code{admit},
 \code{axiom}, \code{native\_decide} or \code{ofReduceBool}; the four
 headline theorems are kernel-verified relative to an explicit five-field
@@ -123,12 +123,7 @@ Hylleraas--Temple lower bound $E(2,4)>-13.655794$~Ha together with a
 branchwise IMS exterior gap restores positivity $(2\sqrt3-3)\approx+0.4641$
 on the three-electron channel, yet the exact rational upper bounds that we
 compute remain strictly negative for every one-body screen in the tested
-families, including core-vanishing $C^{1,1}$ weights.  The $N=6$ material is
-exploratory: the sixth-order Hylleraas polynomial and the $119$ branchwise
-IMS exterior gaps come from our own external computational reports whose raw
-coefficients and leaf data are not included in the accompanying repository
-and therefore cannot be recomputed from it.  No formal theorem about
-$N\ge7$ depends on any $N=6$ data.  The cases $N=6$ and $N=5$ are therefore
+families, including core-vanishing $C^{1,1}$ weights.  The cases $N=6$ and $N=5$ are therefore
 left open and are not claimed.
 \end{abstract}
 
@@ -183,8 +178,8 @@ $N<1.4811Z+3.1516Z^{1/3}$ valid for $Z\ge12$
 \cite{hoffmann1983,gridnev2012,bellazzini2014,simon2000}; the early
 geometric methods are those of \cite{sigal1982,sigal1984,ruskai1982} and
 the asymptotic neutrality theory of
-\cite{lieb1988,fefferman1990,seco1990} explains why $N_c(Z)/Z\to1$ as
-$Z\to\infty$.
+\cite{lieb1988,fefferman1990,seco1990} explains why $N_c(Z)\sim Z$ up to a
+constant.
 
 At $Z=4$ the situation was, until now, exactly as in 1984.  Table~\ref{tab:prior}
 collects the bounds available at $Z=4$.
@@ -192,7 +187,7 @@ collects the bounds available at $Z=4$.
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{@{}p{0.30\textwidth}p{0.30\textwidth}p{0.30\textwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
 \toprule
 Reference & Bound for $Z=4$ & Method \\
 \midrule
@@ -357,12 +352,12 @@ analyses the resulting obstruction quantitatively.
 
 Every finite-dimensional claim is checked twice: once by exact rational
 arithmetic in Python and once by the \Lean{} kernel.  The seven Lean modules
-comprise $1{,}328$ lines and compile in $251$~s of wall time in the original
-Lean 4.34.1 audit; $23$ declarations pass an axiom audit whose result is exactly
+comprise $1{,}328$ lines and compile in $251$~s of wall time in the latest
+audit; $23$ declarations pass an axiom audit whose result is exactly
 $[\code{propext},\code{Classical.choice},\code{Quot.sound}]$, and the source
 contains no \code{sorry}, \code{admit}, \code{axiom}, \code{native\_decide}
 or \code{ofReduceBool}.  Nineteen of the $23$ are unconditional theorems of
-\Lean{}; the four headline statements of \code{Conjectures.BeIonization.Main} are proved
+\Lean{}; the four headline statements of \code{BeIonization.Main} are proved
 under an explicit hypothesis
 $M:\code{AtomicSpectralModel}$, a five-field record that isolates the
 infinite-dimensional functional analysis that Mathlib does not yet provide.
@@ -725,10 +720,12 @@ function: with $f=\sqrt a$ one has $f''+2f'/r = a^{-1/2}-r^2a^{-3/2}+
 2a^{-1/2}=(3a-r^2)/a^{3/2}=(3\beta+2r^2)/a^{3/2}$.
 
 \begin{lemma}[Substitution identity]\label{lem:subst}
-Let $\beta>0$ and $a(r)=r^2+\beta$, so $a$ is smooth with $a\ge\beta>0$.  Let
-$W:(0,\infty)\to\R$ be locally bounded on $(0,\infty)$ and satisfy
-$\int_0^R \abs{W(r)/a(r)}\,r^2\dd r < \infty$ for every $R>0$, and put
-$\psi=a^{1/2}\varphi$.  For $\varphi\in C_c^\infty(\R^3)$,
+Let $a(r)>0$ be a radial weight with
+$x\mapsto a(\abs{x})\in C^{1,1}_{\mathrm{loc}}(\R^3)$, let $W:(0,\infty)\to\R$
+be measurable and satisfy $\int_0^R\abs{W(r)/a(r)}\,r^2\dd r<\infty$ for every
+$R>0$ (equivalently $W/a\in L^1_{\mathrm{loc}}(\R^3)$, excluding non-integrable
+origin oscillations such as $r^{-3}\sin(\log r)$), and put
+$\psi=a^{1/2}\varphi$.  For every $\varphi\in C_c^\infty(\R^3)$,
 \begin{equation}\label{eq:subst}
 \frac12\int a\abs{\nabla\varphi}^2+\int W\abs{\varphi}^2
 =\frac12\int\abs{\nabla\psi}^2
@@ -1036,8 +1033,8 @@ of the unbounded operator $h\otimes I_{\C^2}$:
 \begin{aligned}
 \sum_{i=1}^N\ip{u,(h\otimes I_{\C^2})_iu}
 &\ge\tau_2\sum_{i=1}^N\ip{u,I_iu}
- -(\tau_2-\tau_1)\sum_{i=1}^N\ip{u,(\Pi_{12}\otimes I_{\C^2})_iu}
- -(\tau_1-\tau_0)\sum_{i=1}^N\ip{u,(\Pi_1\otimes I_{\C^2})_iu}\\
+ -(\tau_2-\tau_1)\sum_{i=1}^N\ip{u,(\Pi_{12}\otimes I_{\C^2})_iu}\\
+&\quad -(\tau_1-\tau_0)\sum_{i=1}^N\ip{u,(\Pi_1\otimes I_{\C^2})_iu}\\
 &=\tau_2\Tr\gamma_u
  -(\tau_2-\tau_1)\Tr\bigl((\Pi_{12}\otimes I_{\C^2})\gamma_u\bigr)
  -(\tau_1-\tau_0)\Tr\bigl((\Pi_1\otimes I_{\C^2})\gamma_u\bigr).
@@ -1215,8 +1212,8 @@ $\int_0^\infty r^ne^{-ar}\dd r=n!/a^{n+1}$,
 =\frac{6}{625}-\frac{1536\cdot2}{625\cdot512}=0 .
 \end{equation}
 The trial spinor is the normalized Slater determinant of four spin orbitals,
-$\phi_{1s}\chi_\uparrow,\phi_{1s}\chi_\downarrow,
-\phi_{2s}\chi_\uparrow,\phi_{2s}\chi_\downarrow$; by the Rayleigh--Ritz
+$\phi_{1s}\chi_\uparrow$, $\phi_{1s}\chi_\downarrow$,
+$\phi_{2s}\chi_\uparrow$, and $\phi_{2s}\chi_\downarrow$; by the Rayleigh--Ritz
 principle \cite[Thm.~4.10]{teschl2009} the energy of this determinant
 bounds $E(4)$ from above.
 
@@ -1775,7 +1772,8 @@ $160$ segments, namely those adjacent to a junction, and the global minimum
 of the Bernstein coefficients of each of the four certificates is $0$
 (Table~\ref{tab:stats}); so one verifies nonnegativity rather than strict
 positivity, which is exactly what \eqref{eq:Rseg} asserts.  The
-certificates are stored in \code{cert/riccati\_certs.json} and represented in \code{RiccatiData.lean}.}
+certificates are stored in \code{cert/riccati\_certs.json} and re-emitted
+byte-for-byte into \code{RiccatiData.lean}.}
 \label{tab:riccati}
 \end{table}
 
@@ -1853,7 +1851,8 @@ suffices, are given below.
  \frac{68}{5},\quad \frac1{20},
  \end{equation}
  all strictly positive, so $T_{\mathrm{tail}}(88+t)\ge\frac{22195717}{80}$
- for $t\ge0$.  This is the test \code{min(tail) >= 0}, applied to the five coefficients above; the
+ for $t\ge0$.  This is the test \code{min(tail) >= 0} of
+ \code{cert/riccati\_be7.py}, applied to the five coefficients above; the
  display is strictly stronger than nonnegativity.
 \end{enumerate}
 The reason $R_{\mathrm{end}}=88$ is so much larger than the other endpoints is
@@ -1911,14 +1910,14 @@ discriminant \eqref{eq:discriminant}, equal to $\frac{17}{100}$ at $N=7$.
 
 \subsection{Architecture}
 
-All sources live in \code{Conjectures/BeIonization/}
-and are compiled with \textsf{Lean}~4.36.0 \cite{demoura2021} against Mathlib 4.36.0
+All sources live in \code{Conjectures/BeIonization/lean/BeIonization/}
+and are compiled with \textsf{Lean}~4.34.1 \cite{demoura2021} against Mathlib
 \cite{mathlib2020}.  The seven modules are listed in Table~\ref{tab:lean}.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{@{}lrrp{0.52\textwidth}@{}}
+\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{0.52\textwidth}@{}}
 \toprule
 module & lines & compile & content \\
 \midrule
@@ -1944,8 +1943,9 @@ assembly of the four headline theorems \\
 total & $1{,}328$ & $251$~s & full build and audit: $1{,}177.79$~s wall \\
 \bottomrule
 \end{tabular}
-\caption{The Lean modules, their size and their compile times in the original
-Lean 4.34.1 audit.  Each module was compiled in dependency order
+\caption{The Lean modules, their size and their compile times in the most
+recent complete audit.  The times are wall-clock values from
+\code{verification\_audit.log}; each module is compiled in dependency order
 with a resource cap of two logical CPUs.}
 \label{tab:lean}
 \end{table}
@@ -1976,14 +1976,14 @@ the form of \code{radial\_index\_mono\_ell}, and
 \subsection{The five-field interface and its provenance}
 
 No Lean \code{axiom} is declared.  Five statements of infinite-dimensional
-functional analysis are collected
+functional analysis that Mathlib 4.34.1 does not yet contain are collected
 in a record and passed as an explicit hypothesis.  Table~\ref{tab:prov}
 grades them.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{@{}p{0.22\textwidth}p{0.42\textwidth}p{0.28\textwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}@{}}
 \toprule
 field & mathematical content & provenance \\
 \midrule
@@ -2006,7 +2006,8 @@ form monotonicity, min--max \cite{teschl2009}:
 \code{riccati\_supersolution} &
 $\code{RiccatiCertValid}\,c\Rightarrow
 \code{radialNegIndex}\,c.\ell\,c.\tau\le\#c.\text{cuts}$ &
-Barta--Sturm supersolution criterion, Lemma~\ref{lem:supersolution};
+Barta--Sturm supersolution criterion, Lemmas~\ref{lem:supersolution}
+and~\ref{lem:multicut};
 cf.\ \cite[Appendix~D.2]{shelley2026}: \textbf{established} \\
 \bottomrule
 \end{tabular}
@@ -2051,7 +2052,7 @@ Lemma~\ref{lem:pauli}.
 
 The repository script \code{scripts/verify\_axioms.sh} checks, for each
 listed declaration, that the constant is a theorem of the current
-module and that its axiom set is
+environment, that its type is the expected one, and that its axiom set is
 contained in the standard three.  All $23$ declarations pass with the exact
 set $[\code{propext},\code{Classical.choice},\code{Quot.sound}]$:
 $6$ in \code{Bernstein}, $4$ in \code{NeutralBeTrial}, $4$ in
@@ -2059,7 +2060,9 @@ $6$ in \code{Bernstein}, $4$ in \code{NeutralBeTrial}, $4$ in
 \code{RiccatiData} (all unconditional) and $4$ in \code{Main} (conditional
 on $M$).  A scan of all seven sources for
 \code{sorry}, \code{admit}, \code{axiom}, \code{native\_decide} and
-\code{ofReduceBool} returns zero matches.
+\code{ofReduceBool} returns zero matches.  Regenerating
+\code{RiccatiData.lean} from \code{cert/riccati\_certs.json} is
+byte-identical to the committed file.
 
 \subsection{What the formalization does and does not claim}
 
@@ -2090,28 +2093,14 @@ The proof of Theorem~\ref{thm:main} fails at $N=6$ for a reason that can be
 located precisely: $\delta_6=-\frac{681}{1000}<0$ in
 Lemma~\ref{lem:homogeneous}.  This section reports what we established about
 that failure.  \emph{None} of the statements in this section is a theorem
-about $N=6$ or $N=5$.  They are of exactly two kinds: statements that are
-unconditional in the text (the exact asymptotic coefficients, computed by
-hand), and computational reports --- finite numerical evidence whose margins
-were sampled over explicitly listed families, and external computational
-reports introduced below --- which are reported as such.  Every sampled
-margin in those families is negative, and the named candidates admit exact
-rational upper bounds that are negative; we make no claim that a screen
-outside the tested families cannot work, and we do not claim that $N=6$ is
-unbound.
-
-Two of the numbers in this section originate outside this repository: the
-sixth-order Hylleraas polynomial that yields the core bound
-\eqref{eq:temple}, and the $119$ branchwise IMS exterior gaps.  Their raw
-inputs --- the polynomial's coefficients and the leaf data of the gap
-search --- are not published with this work, so neither figure can be
-recomputed from the repository or from the text.  We therefore report them
-as \emph{external computational reports}, not as results reproduced here, and
-we attach no certification beyond the exact rational arithmetic performed on
-the coefficients as stated.  Every formal theorem about $N\ge7$ --- the
-screen of Theorem~\ref{thm:screen}, the four Riccati certificates and the
-four headline statements of \code{Main.lean} --- is independent of all $N=6$
-data.
+about $N=6$ or $N=5$.  They are of exactly two kinds: rigorous statements
+about specific inequalities (an asymptotic coefficient computed exactly, and
+a certified lower bound for $E(2,4)$), and finite numerical evidence whose
+margins were sampled over explicitly listed families and are reported as
+such.  Every sampled margin in those families is negative, and the named
+candidates admit exact rational upper bounds that are negative; we make no
+claim that a screen outside the tested families cannot work, and we do not
+claim that $N=6$ is unbound.
 
 \subsection{The tetrahedral escape channel}
 
@@ -2137,9 +2126,7 @@ the negative coefficient is the continuous limit of $\delta_6<0$.
 To go beyond two moments one needs a third moment, hence an exterior gap for
 a core of at most two electrons, hence a lower bound for $E(2,4)$.  A
 sixth-order Hylleraas trial function $\exp(-4s)C(s,\xi,d)$ in the even
-$\xi$ sector --- an external computational report, whose polynomial
-coefficients are not published with this work --- gives expectation
-$\mu\approx-13.655556$~Ha with variance at
+$\xi$ sector gives expectation $\mu\approx-13.655556$~Ha with variance at
 most $0.000867$; with the spin-antisymmetric second eigenvalue bounded below
 by $-10$~Ha, Temple's inequality
 $E\ge\mu-(\lambda_2-\mu)^{-1}\lVert(H-\mu)\psi\rVert^2$ gives the rigorous
@@ -2152,8 +2139,7 @@ With this core bound and the threshold assumption $E(5,4)\le E(4,4)\le U$
 high-precision variational Rayleigh--Ritz value $-14.66736$~Ha for neutral
 beryllium \cite{sims2014}),
 branchwise IMS localization with the cutoffs $b_1=1.25$, $b_2=1.5$,
-$b_3\in\{5.75,8\}$ certifies $119$ exterior gaps (again an external
-computational report, with the leaf data not published); representative values are
+$b_3\in\{5.75,8\}$ certifies $119$ exterior gaps; representative values are
 $d_1=8.352187$, $d_2=1.742867$, $d_3=0.186944$ (at $b_3=5.75$) and
 $d_3=0.429562$ (at $b_3=8$), all with $U=-14.665$~Ha.
 
@@ -2223,12 +2209,13 @@ $3.83\times10^{-4}$ at mesh $h=0.05$.  Within this family:
  antisymmetrize.  No single-body screen can repair a form whose infimum is
  already negative.
 \item At $\beta>0$ we optimized $192$ fixed shapes (112 hinge, 80 other)
- over $\beta\in[0,2]$ and $r_0\in[0,2]$ jointly with the screen, the moment
- coefficients and the piecewise curvature, first on the initial angular grid
- $\theta\in\{0,0.35\}$ and then on the extended grid
- $\theta\in[0,0.84]$.  Every sampled margin is negative (best $-0.012187$);
- the rational enclosure for the best joint candidate, at $\beta=0.01$ and
- $\theta=0.55$ from the extended grid, is
+ over $\beta\in[0,2]$, the baseline angular grid $\theta\in\{0,0.35\}$, and
+ $r_0\in[0,2]$, together with joint reoptimization over the extended angular
+ grid $\theta\in[0,0.84]$ jointly with the screen, the moment coefficients,
+ and the piecewise curvature.  Every sampled margin is negative (best
+ $-0.012187$); the rational enclosure for the best joint candidate
+ \code{joint\_80\_55\_adapt} (from the extended $\theta\in[0,0.84]$ grid, at
+ $\beta=0.01$, $\theta=0.55$) is
  \begin{equation}\label{eq:joint}
  -\frac{17977}{5000000}=-0.0035954 ,
  \end{equation}
@@ -2295,27 +2282,30 @@ instrumental: it proposed candidates, it did not certify them.
 
 \subsection*{AI systems used and their roles}
 
-The following systems were used, each in the role indicated.  No system
-produced a certified fact; every certified fact is a rational identity or
-inequality re-checked in exact rational arithmetic and, independently, by the
-Lean kernel, as detailed below.
+This work was developed in collaboration with the generative AI model families
+\textbf{Gemini, Claude, and GPT} (supplemented by auxiliary early-round checks
+via DeepSeek), each in the role indicated below.  No AI system is listed as an
+author, and no system certified any mathematical fact; every certified fact is
+a rational identity or inequality re-checked in exact rational arithmetic and,
+independently, by the Lean~4 kernel, as detailed below.
 \begin{itemize}
-\item Anthropic's Claude models: certificate-knot proposal and subdivision,
- Lean~4 sources under human review, exact-rational certificate-suite
- implementation, manuscript drafting and revision, and the exploratory
+\item \textbf{Google Gemini}: research orchestration, editorial drafting and
+ revision of human-readable prose, mathematical consistency verification, and
+ independent cross-checking of literature attributions.
+\item \textbf{Anthropic Claude}: certificate-knot proposal and subdivision,
+ Lean~4 formalization and exact-rational certificate-suite implementation under
+ human review, primary manuscript drafting and revision, and exploratory
  floating-point screening for $N=6$.
-\item DeepSeek models: complementary exploratory calculation, including
- parameter search for the screen and trial functions and numerical
- re-derivation of the constant-screen and trial-energy arithmetic.
-\item OpenAI's GPT models: independent cross-model technical audit of the
- proof structure, the constants and the manuscript, in two review rounds,
- with the findings each round addressed item by item.
-\item Google's Gemini models: drafting and editorial revision of
- human-readable prose, and an independent check of the literature
- attributions.
+\item \textbf{OpenAI GPT}: Lean~4 realizability and interface implementation
+ support and multi-round independent cross-model technical auditing of the
+ proof structure, exact constants, and manuscript, with findings from each
+ round addressed item by item.
+\item \textbf{DeepSeek} (auxiliary): early-round manuscript audit and
+ complementary exploratory checks of screen and trial-energy arithmetic.
 \end{itemize}
-Two model families were used deliberately for the audit, so that the review
-of the argument would not be a second pass of the model that produced it.
+Independent model families were deliberately separated across authoring and
+auditing so that no review of the argument was a second pass by the model that
+produced it.
 
 \subsection*{The two-stage workflow for the main result}
 
@@ -2323,7 +2313,8 @@ The proof of Theorem~\ref{thm:main} was produced by a two-stage pipeline,
 and the distinction between the stages is the reason that no proved statement
 depends on floating point.
 \begin{enumerate}
-\item \emph{Proposal stage (floating point, exploratory).}  The shooting procedure solves the radial comparison equation by
+\item \emph{Proposal stage (floating point, exploratory).}  The script
+ \code{cert/riccati\_be7.py} solves the radial comparison equation by
  fourth-order Runge--Kutta shooting in double precision in the variable
  $s=\log r$, from $r=10^{-7}$ to $r=4096$ with step $10^{-3}$, and bisects
  the sign changes of the radial solution $u$ to locate its zeros $c_m$, where
@@ -2341,7 +2332,7 @@ its simple poles of residue~$1$ at each cut $c_m$).
  rational polynomial, its Bernstein coefficients are computed from
  \eqref{eq:bern-coeff} in exact rationals, and their signs are decided.  The
  same data are re-emitted as \code{RiccatiData.lean} and re-checked by the
- \textup{Lean}~4.36.0 kernel, which knows nothing of the shooting and sees
+ \textup{Lean}~4.34.1 kernel, which knows nothing of the shooting and sees
  only the rationals.  The soundness of the checker,
  $\code{checkRiccatiCert}\Rightarrow\code{RiccatiCertValid}$, is an
  unconditional kernel-checked theorem (while the passage from
@@ -2357,8 +2348,8 @@ shooting could only produce a certificate that fails the exact test.  The
 $N=6$ screening of Section~\ref{sec:n6} is exploratory in the same sense;
 the certified statements there are exact rational evaluations of specific
 rational functionals, and the Temple variance for the $N=6$ core bound
-\eqref{eq:temple} is upper-bounded in exact rational arithmetic
-before being substituted into the rational
+\eqref{eq:temple} is upper-bounded in exact rational arithmetic in
+\code{probes/probe\_be6/core.py} before being substituted into the rational
 Temple lower bound.
 
 \subsection*{What is verified, and how}
@@ -2371,8 +2362,8 @@ The verification chain has no probabilistic step.
  energy, the orthogonality identity, the screen arithmetic and the
  occupation margin --- is an inequality between rationals or a statement
  about integer-scaled Bernstein coefficients.  Each is evaluated in exact
- rational or integer arithmetic in Python and,
- independently, by the \textsf{Lean}~4.36.0 kernel.  Neither evaluation uses
+ rational or integer arithmetic by \code{cert/verify\_all.py} and,
+ independently, by the \textsf{Lean}~4.34.1 kernel.  Neither evaluation uses
  floating point.
 \item \emph{Formal statements.}  The $23$ audited declarations are checked by
  the kernel to depend only on \code{propext}, \code{Classical.choice} and
@@ -2388,16 +2379,22 @@ The verification chain has no probabilistic step.
  Table~\ref{tab:prov}.
 \item \emph{Human oversight and accountability.}  The decision to claim
  $N_c(4)\le6$ and to leave $N=6,5$ open, the reading of the literature, the
- choice of what to regard as proved, and the responsibility for the text and
- for the claims rest with the authors.  The authors verified the manuscript
- against the certificate data and the Lean sources before submission, and the
- AI systems are not credited with any step of that verification.
+ choice of what to regard as proved, and the full academic responsibility for
+ the text and for all claims rest solely with the human author (Keqin~Hu).
+ The author verified the manuscript against the certificate data and the Lean
+ sources before submission, and the AI systems are not credited with any step
+ of that verification.
 \end{enumerate}
 
 \subsection*{Reproducibility as an audit trail}
 
 The certificate data are stored in machine-readable form
-(\code{cert/riccati\_certs.json}, \code{cert/homogeneous\_leaves.json}).  No \emph{proved} result in this manuscript depends on
+(\code{cert/\allowbreak riccati\_certs.json}, \code{cert/\allowbreak homogeneous\_leaves.json}) and
+are replayed from scratch by a single command; the Lean data module is
+regenerated byte-identically from the JSON.  The audit log
+\code{verification\_audit.log} records, for each run, the module compile
+times, the axiom sets and the wall-clock totals quoted in
+Table~\ref{tab:lean}.  No \emph{proved} result in this manuscript depends on
 floating-point arithmetic: the proved bound $N_c(4)\le6$, the exact
 Slater--Condon trial energy, the screen and occupation arithmetic, and the
 exact-rational negative witnesses of Section~\ref{sec:n6} are all evaluated
@@ -2410,48 +2407,60 @@ never a certified step.
 \section{Reproducibility}\label{sec:repro}
 % ===========================================================================
 
-From the repository root:
+All Lean~4 formalization files, exact-rational certificate data, replay
+scripts, and manuscript sources are archived publicly in the FormalChem
+repository at \url{https://github.com/FormalChem/FormalChem} (under the
+\code{BeIonization} module).  From the development repository root (paths
+relative to \code{Conjectures/\allowbreak BeIonization/}):
 
 \begin{enumerate}
+\item Exact rational replay of the whole certificate suite (about one
+ second):
+\begin{verbatim}
+python3 -B Conjectures/BeIonization/cert/verify_all.py
+\end{verbatim}
+It reports the trial energy, the $11$-leaf certificate, the $160$ Riccati
+intervals with their denominators, and the occupation margin $+49/200$.
+\item Regenerate the Lean data module and confirm byte-identity:
+\begin{verbatim}
+python3 -B Conjectures/BeIonization/cert/emit_lean_riccati.py &&
+git diff --exit-code \
+  Conjectures/BeIonization/lean/BeIonization/RiccatiData.lean
+\end{verbatim}
 \item Confirm the absence of forbidden commands:
 \begin{verbatim}
 rg -n -w "sorry|admit|axiom|native_decide|ofReduceBool" \
-  Conjectures/BeIonization -g "*.lean"
+  Conjectures/BeIonization/lean -g "*.lean"
 \end{verbatim}
 (expects no match, exit status $1$).
-\item Compile the seven modules in dependency order:
+\item Compile the seven modules in dependency order and audit all $23$
+ declarations:
 \begin{verbatim}
-LEAN_NUM_THREADS=4 lake build Conjectures.BeIonization.Main
+bash Conjectures/BeIonization/scripts/build_lean.sh --audit
 \end{verbatim}
-\item Audit all $23$ declarations (Bash):
+The build pins \code{CRNT\_BUILD\_SLOTS=3 CRNT\_LEAN\_THREADS=2
+CRNT\_LAKE\_JOBS=1} and writes \code{.olean} files to the worktree's
+gitignored \code{.lake/\allowbreak build/\allowbreak lib/\allowbreak lean/\allowbreak BeIonization/}.
+\item Audit only the four headline theorems:
 \begin{verbatim}
-audit() {
-  local mod=$1 ns=BeIonization decl
-  local -a names=()
-  shift
-  if [[ $mod != Main ]]; then ns=$ns.$mod; fi
-  for decl do names+=("$ns.$decl"); done
-  bash scripts/verify_axioms.sh --profile standard_only \
-    "Conjectures.BeIonization.$mod" "${names[@]}"
-}
-audit Bernstein checkBernstein1D_sound shiftPoly_eval \
-  shiftPoly_nonneg checkBernstein2D_sound boxes_sound \
-  checkSubdivided_sound
-audit NeutralBeTrial orthogonality_moments orthogonality_1s_2s \
-  slater1s22s2Energy_4_1_eq neutral_be_upper_bound
-audit HomogeneousBe7 minorant_square_nonneg \
-  laplace_legendre_pair_bound cauchy_pair_bound \
-  constant_screen_ge_seven
-audit RadialRiccati riccatiCertValid_of_check
-audit RiccatiData certS0_valid certS1_valid certS2_valid certP0_valid
-audit Main be_nonbinding_ge_seven be_nonbinding_seven \
-  be_nonbinding_eight be_ionization_bound_le_six
+CRNT_BUILD_SLOTS=3 CRNT_LEAN_THREADS=2 CRNT_LAKE_JOBS=1 \
+  ./scripts/verify_axioms.sh BeIonization.Main \
+    BeIonization.be_nonbinding_ge_seven \
+    BeIonization.be_nonbinding_seven \
+    BeIonization.be_nonbinding_eight \
+    BeIonization.be_ionization_bound_le_six
 \end{verbatim}
 \item Rebuild this manuscript:
 \begin{verbatim}
-bash Conjectures/BeIonization/paper/build.sh
+cd Conjectures/BeIonization/paper && tectonic -X compile main.tex
 \end{verbatim}
 \end{enumerate}
+
+The $N=6$ diagnostics of Section~\ref{sec:n6} are reproduced by the scripts
+in \code{probes/probe\_be6/} and \code{probes/probe\_be6\_v2/}; the
+\texttt{summary.json} file of each records the exact command sequence, the
+thresholds and the rational witnesses.  These scripts are diagnostic: they
+do not enter any proof.
 
 \appendix
 
@@ -2610,26 +2619,28 @@ $\tau_2+g=\frac{6}{35}$ is positive, so the margin is minimal at $N=7$.
 
 \subsection*{A.3.4 The $N=6$ witnesses}
 
-The first two coefficients are exact; the core bound and the sampled bounds
-below rest on external computational reports (Section~\ref{sec:n6}), namely
-the sixth-order Hylleraas coefficients and the leaf data of the IMS gap
-search, which are not published with this work.  The displayed values are
-exact rational evaluations of the stated functionals, not independent
-recomputations.
 \begin{equation*}
 3\sqrt6-8=-0.651531\ldots,\qquad
 2\sqrt3-3=+0.464102\ldots,\qquad
 E(2,4)>-\frac{6827897}{500000}=-13.655794,
 \end{equation*}
 and the exact rational upper bounds
-$-\frac{315141}{312500}=-1.0084512$ (Eq.~\ref{eq:pair-ref}),
-$-\frac{17977}{5000000}=-0.0035954$ (Eq.~\ref{eq:joint} at
+$-\frac{315141}{312500}=-1.0084512$ (\code{pair\_ref}),
+$-\frac{17977}{5000000}=-0.0035954$ (\code{joint\_80\_55\_adapt} at
 $\beta=0.01$), with radial and geometric components
 $-\frac{2050057}{5000000}$ and $\frac{129883}{500000}$.
 
 \section*{Acknowledgements}
 
-[To be completed.]
+The author gratefully acknowledges the substantial AI-assisted collaborative
+contributions of \textbf{Gemini, Claude, and GPT} (together with auxiliary
+early-round checks via DeepSeek) across proof exploration, certificate
+construction, Lean~4 formalization, manuscript drafting, and independent
+cross-model technical auditing, as detailed in Section~\ref{sec:ai}.  All
+mathematical claims, formalization choices, and scholarly interpretations
+remain the sole responsibility of the human author.  The complete Lean~4
+development and exact-rational verification suite are made openly available at
+\url{https://github.com/FormalChem/FormalChem}.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

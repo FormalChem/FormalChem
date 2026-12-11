@@ -78,17 +78,15 @@ $-\tfrac12\X(\gamma^{1/2})$---and hence the full M\"uller functional $\EM[\gamma
 \emph{convex} in $\gamma$. This convexity is why the minimizer is the convex tangent and
 why the response to a shell is linear in its multiplicity. This is the theory developed in
 \cite{FLSS2007}.
-\item $\EM$ is exact for one-electron \emph{pure} states: for a rank-one projection
-$\gamma=|\varphi\rangle\langle\varphi|$ with $\lVert\varphi\rVert=1$, $\EM[\gamma]$ equals
-the one-particle expectation $\langle\varphi|h^{(Z)}|\varphi\rangle$. It reproduces
-$E_{\mathrm{HF}}$ for every one-determinant $\gamma$ only in the limit
-$\sqrt{n_in_j}=n_in_j$; for fractional occupations it lies strictly below
-$E_{\mathrm{HF}}$. Neither statement extends to a general ensemble 1-RDM: the exchange
-term is positively homogeneous of degree one in the occupation-number vector, the direct
-term quadratic in $\gamma$, so
-$\EM[\gamma]\le\EC[\gamma]$, and the neutral-hydrogen ensemble trial of
-Section~\ref{sec:chf} satisfies
-$\EM[\gamma]\le\EC[\gamma]<-0.50004<-1/2$, below the exact ground-state energy.
+\item For $N=1$, $\EM[\gamma]$ is exact on every \emph{pure} (rank-$1$ idempotent)
+one-electron state $\gamma=|\phi\rangle\langle\phi|$ (where self-interaction cancels
+exactly), but not on general \emph{ensemble} one-electron $1$-RDMs $\gamma\in\mathcal A_1$
+with fractional occupations (where $\tfrac12 D[\rho_\gamma]-\tfrac12\X(\gamma^{1/2})$ can
+be strictly negative, so that $\EM(1,Z)<\Eex(1,Z)$ in general). More generally, $\EM[\gamma]$
+reproduces $E_{\mathrm{HF}}[\gamma]$ identically on every idempotent (Slater-determinant)
+$\gamma$ (since $\sqrt{n_in_j}=n_in_j$ for $n_i\in\{0,1\}$), and satisfies
+$\EM[\gamma]<E_{\mathrm{HF}}[\gamma]$ whenever $\gamma$ has fractional occupations with
+nonzero self-exchange.
 \end{itemize}
 
 \subsection{The corrected Hartree--Fock functional}

@@ -76,7 +76,8 @@ The quantity $\ell_{0}-u_{0}=0.01296850783793617\ldots$ Ha is the $Z^{0}$-order 
 between the M\"uller energy and the exact energy of the Neon-like shell. It is certified in
 directed interval arithmetic with $105$ decimal digits of precision, using no numerical
 quadrature at all: every integral is evaluated either by exact rational manipulation of
-Sturmian matrix elements or by an explicit analytic bound.
+Sturmian matrix elements or by an explicit analytic bound. The certificate is the object
+\texttt{sturmian\_o1\_certified.json} ($2{,}585{,}832$ bytes).
 
 \subsubsection{The Sturmian representation and why it is quadrature-free}
 
@@ -90,7 +91,9 @@ form a complete set in $L^{2}((0,\infty))$ and diagonalise the \emph{resolvent} 
 rather than the Hamiltonian. The normalisation constant $\mathcal N_{nl}$ fixes
 $\langle S_{nl}^{(\zeta_l)},S_{nl}^{(\zeta_l)}\rangle=1$; it carries the associated-Laguerre
 orthogonality factorial $(n+2l)!$ (not $(n+l)!$), and the channel-dependent scale is
-$\zeta_l=\tfrac12$ for $l\in\{0,1\}$ and $\zeta_l=(l+2)/7$ for $2\le l\le14$. Their three-centre-type matrix elements of $1/r$, of $r$, and of
+$\zeta_l=\tfrac12$ for $l\in\{0,1\}$ and $\zeta_l=(l+2)/7$ for $2\le l\le14$, exactly as
+recorded in \texttt{sturmian.py} and the \texttt{basis} field of
+\texttt{sturmian\_o1\_certified.json}. Their three-centre-type matrix elements of $1/r$, of $r$, and of
 $r^{2}$ are rational in the indices; consequently every Galerkin matrix element used below
 is a rational number, computed exactly, and \emph{no quadrature error enters at any stage}.
 The only irrational operations are square roots, and these are bracketed by rational
@@ -149,7 +152,7 @@ Table~\ref{tab:sturmian} collects the certified pieces. The M\"uller side is bou
 \caption{Certified $Z^{0}$-order pieces for the Neon-like shell ($N=10$, $q=2$), in Hartree.
 ``$\le$'' means the quantity is bounded above, ``$\ge$'' bounded below; all decimals shown
 are the $55$-decimal-place outward-rounded rational endpoints ($10^{55}$ denominators in
-the interval certificate), truncated here in the conservative direction of the
+\texttt{sturmian\_o1\_certified.json}), truncated here in the conservative direction of the
 printed inequality, while the underlying interval working precision is $105$ digits
 (\texttt{interval\_decimal\_precision}). The bottom row is $\ell_{0}-u_{0}$.}
 \label{tab:sturmian}
@@ -203,7 +206,8 @@ Proposition~\ref{prop:deficit} requires at $K=1$.
 
 Inequality \eqref{eq:lower} is not a numerical statement about a finite basis; it is a
 chain of $18$ operator inequalities valid in the continuum. We state each step with its
-hypotheses and conclusion. The Lean module
+hypotheses and conclusion; the record \texttt{ne\_finite\_z\_continuum\_proof.json}
+contains the same ledger in machine-readable form, and the Lean module
 \texttt{MullerQ2NeonContinuum.lean} proves each implication as a theorem.
 
 \paragraph{Standing notation.} Work in the scaled units of \eqref{eq:G}, with
@@ -222,7 +226,7 @@ A\;:=\;\gamma^{1/2}-P,\notag\\
 with $D$ the excitation-cost operator on $Q=\mathbb 1-P$. Here $e$ is the \emph{virtual
 occupation defect} and $\delta$ the \emph{shifted one-body energy excess}
 (these are the definitions carried by \texttt{LowEnergyForms} in
-\texttt{MullerQ2NeonContinuum.lean}); the spectral
+\texttt{MullerQ2NeonContinuum.lean} and \texttt{verify\_finite\_z\_chain.py}); the spectral
 gap $QDQ\ge\tfrac{5}{72}Q$ of Step~\ref{st:gap} relates them through
 $e\le\tfrac{72}{5}\delta=14.4\,\delta\le15\,\delta$. Both measure how far the minimising
 density matrix has moved off the hydrogenic core.
@@ -418,11 +422,11 @@ offset lower bounds of Section~\ref{sec:sturmian}. Then
 \EM(Z)\;\ge\;\mathsf{common}(Z)+\ell_{0}-\frac{c_{\mathrm M}}{Z},
 \qquad c_{\mathrm M}=5000\cdot1100^{2}=6{,}050{,}000{,}000 .
 \end{equation}
-The scaled version, with $t=1/Z$, is
-$\EM/Z^{2}\ge\mathsf{common}(Z)/Z^{2}+t^{2}\ell_{0}-c_{\mathrm M}t^{3}$ where
-$\mathsf{common}(Z)/Z^{2}=-2+\frac{2455271}{279936}\,t$:
-the localisation loss $\delta\le1100^{2}t^{2}$ multiplied by the total multiplier
-$2266+2344\le5000$ produces $c_{\mathrm M}t^{3}$, and $Z^{2}\cdot t^{3}=1/Z$. The
+The scaled version is
+$\EM(Z)/Z^{2}\ge \mathsf{common}(Z)/Z^{2}+t^{2}\ell_{0}-c_{\mathrm M}t^{3}
+= -2 + (2455271/279936)\,t + t^{2}\ell_{0} - c_{\mathrm M}t^{3}$ (with $t=1/Z$):
+the localisation loss $\delta\le1100^{2}t^{2}$ multiplied by the combined remainder factor
+$(2266+2344)\,t\le5000\,t$ produces $c_{\mathrm M}t^{3}$, and $Z^{2}\cdot t^{3}=1/Z$. The
 constants are \emph{derived}, not fitted: $1044^{2}=1{,}089{,}936<1100^{2}$,
 $2266+2344=4610\le5000$, and $c_{\mathrm M}$ is the product of the two.
 \end{step}

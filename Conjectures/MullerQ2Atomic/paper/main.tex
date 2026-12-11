@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
+\ifdefined\XeTeXrevision\else\ifdefined\luatexversion\else\usepackage[utf8]{inputenc}\fi\fi
 \usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
@@ -55,12 +55,12 @@
 \newcommand{\norm}[1]{\lVert #1\rVert}
 
 % ----------------------------------------------------------------------
-% Preprint metadata (human author per arXiv/ChemRxiv policy; AI systems
-% acknowledged prominently in the title footnote and AI disclosure).
+% ChemRxiv submission metadata.
 % ----------------------------------------------------------------------
-\newcommand{\AuthorList}{Keqin Hu\thanks{Developed in collaboration with AI systems Gemini, Claude, and GPT across proof engineering, numerical verification, Lean~4 formalization, and manuscript drafting. Human academic responsibility rests solely with Keqin Hu.}}
+\newcommand{\AuthorList}{Keqin Hu}
 \newcommand{\AffiliationList}{Oasis Era}
 \newcommand{\CorrespondingEmail}{hkq@lvzhou.tech}
+\newcommand{\RepositoryURL}{\url{https://github.com/FormalChem/FormalChem}}
 
 \hypersetup{
   pdftitle={The Mueller lower-bound conjecture fails for physical spin q=2:
@@ -75,11 +75,17 @@ a certified single-nucleus atomic counterexample, a two-sided\\
 continuum disproof of CHF, and the sharp exponent
 \texorpdfstring{$\alpha_c=1/2$}{alpha\_c=1/2}}
 
-\author{\AuthorList\\
+\author{\AuthorList\thanks{AI-assisted research disclosure: Large language models
+(\textbf{Gemini, Claude, and GPT}) contributed substantially to symbolic and numerical
+exploration, interval-arithmetic certification scripts, Lean~4 formalisation, independent
+cross-model auditing, and manuscript preparation (see Section~\ref{sec:ai}). In accordance
+with ChemRxiv authorship policy, AI systems are not listed as authors; the human author
+bears sole and full academic responsibility for all claims, proofs, artefacts, and
+conclusions.}\\
 \small\AffiliationList\\
-\small Correspondence: \texttt{\CorrespondingEmail}}
+\small Correspondence: \href{mailto:\CorrespondingEmail}{\texttt{\CorrespondingEmail}}}
 
-\date{[Preprint date --- to be inserted at submission]}
+\date{\today}
 
 \begin{document}
 
