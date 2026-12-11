@@ -7,7 +7,7 @@
 
 可复用的核心库为 **`ChemPaperLib`**。
 
-> **当前状态：** **771 条内核验证定理**、**56 个已证条目**，构建于 **Lean 4.36.0 / Mathlib `v4.36.0`**。所有已证条目的公理配置为 `standard_only`（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。另有 8 个条目处于 `statement_audited`：18 个已审声明，包括八个尚未证明的一般命题与十个见证及健全性引理，均哈希锁定；登记簿共跟踪 **64 个条目**。**19 个科学学科域全部覆盖**，另加 `Meta` 基础设施命名空间；`Megatheorems` 未登记任何公理。下列数字取自 [`formalization.yaml`](formalization.yaml)；`scripts/check_repo.py` 校验 [`STATEMENTS.md`](STATEMENTS.md) 与 [`PROOFS.md`](PROOFS.md) 在条目 ID、域、路径、状态、公理配置与定理集合上与之相符（不比较行序与 `Statement / Target` 文字）；本页覆盖表与域目录由人工维护并经审查。
+> **当前状态：** **921 条内核验证定理**、**66 个已证条目**，构建于 **Lean 4.36.0 / Mathlib `v4.36.0`**。所有已证条目的公理配置为 `standard_only`（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。另有 8 个条目处于 `statement_audited`：18 个已审声明，包括八个尚未证明的一般命题与十个见证及健全性引理，均哈希锁定；登记簿共跟踪 **74 个条目**。**19 个科学学科域全部覆盖**，另加 `Meta` 基础设施命名空间；`Megatheorems` 未登记任何公理。下列数字取自 [`formalization.yaml`](formalization.yaml)；`scripts/check_repo.py` 校验 [`STATEMENTS.md`](STATEMENTS.md) 与 [`PROOFS.md`](PROOFS.md) 在条目 ID、域、路径、状态、公理配置与定理集合上与之相符（不比较行序与 `Statement / Target` 文字）；本页覆盖表与域目录由人工维护并经审查。
 
 ---
 
@@ -35,7 +35,7 @@
 
 ## 项目走向
 
-域级覆盖在分类层面已完整，接下来的工作是深度而非广度。[地基目录](catalog/README.md) 把这份深度逐条列出：20 个域共 **458 个地基模块目标**、**1,374 条核心定理陈述**，每条标注 `Starter`、`Intermediate` 或 `Hard`。其中没有任何一条被声称为已证。下面三档是长期目标，不是对现状的陈述：
+域级覆盖在分类层面已完整，接下来的工作是深度而非广度。[地基目录](catalog/README.md) 把这份深度逐条列出：20 个域共 **448 个地基模块目标**、**1,344 条核心定理陈述**，每条标注 `Starter`、`Intermediate` 或 `Hard`。其中没有任何一条被声称为已证。下面三档是长期目标，不是对现状的陈述：
 
 | 档 | 模块数 | 核心定理目标（每模块 3 条） | 预计内核验证声明数 |
 |---|---|---|---|
@@ -43,9 +43,9 @@
 | **第二档 —— 研究级可形式化化学** | 1,500–2,500 | 4,500–7,500 | 20,000–40,000 |
 | **第三档 —— 真正未决问题** | 50–150 条经审查的猜想 | 每条一个陈述 | 由 `Conjectures/` 跟踪 |
 
-两个定理数测的不是同一件事：`key_theorems` 是目录自身的枚举，每模块固定三条目标陈述，因此当前 458 个模块给出 1,374 条；较大的那个数估计的是完成后的库在 `verified_declarations` 中登记的规模，因为每个模块还会带支撑引理与辅助构造。目录今天仍低于第一档：458 个模块对 600 的下限。
+两个定理数测的不是同一件事：`key_theorems` 是目录自身的枚举，每模块固定三条目标陈述，因此当前 448 个模块给出 1,344 条；较大的那个数估计的是完成后的库在 `verified_declarations` 中登记的规模，因为每个模块还会带支撑引理与辅助构造。目录今天仍低于第一档：448 个模块对 600 的下限。
 
-目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 是登记簿——当前 64 个条目中 56 条为 `proved`、8 条为 `statement_audited`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在 `catalog/` 而非这里——因此保持精小而可核验；[`catalog/domains/<Domain>.yaml`](catalog/domains/) 保存地基模块目标，每域一个文件，记录的是意图而非证据。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)（经典硬定理，供独立重新证明）和 [`Conjectures/`](Conjectures/README.zh-CN.md)（猜想路线陈述与形式化）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
+目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 是登记簿——当前 74 个条目中 66 条为 `proved`、8 条为 `statement_audited`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在 `catalog/` 而非这里——因此保持精小而可核验；[`catalog/domains/<Domain>.yaml`](catalog/domains/) 保存地基模块目标，每域一个文件，记录的是意图而非证据。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)（经典硬定理，供独立重新证明）和 [`Conjectures/`](Conjectures/README.zh-CN.md)（猜想路线陈述与形式化）严格区分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
 ## 快速开始
 
@@ -78,39 +78,38 @@ python3 -B scripts/check_repo.py
 | `Meta` | 1 | 2 | 0 |
 | `Megatheorems` | 0 | 0 | 0 |
 
-**第 2 层 —— 核心物理与理论化学**（28 条目，313 定理，10 条已审陈述）
+**第 2 层 —— 核心物理与理论化学**（32 条目，373 定理，10 条已审陈述）
 
 | 学科域 | 条目 | 已证定理 | 已审陈述 |
 |---|---|---|---|
-| `Thermodynamics` | 7 | 66 | 2 |
-| `SpectroscopyAndPhotochemistry` | 2 | 51 | 0 |
-| `Kinetics` | 9 | 57 | 2 |
-| `StatisticalMechanics` | 3 | 28 | 2 |
-| `QuantumChemistry` | 3 | 24 | 2 |
 | `Structure` | 4 | 87 | 2 |
+| `Thermodynamics` | 8 | 81 | 2 |
+| `Kinetics` | 10 | 72 | 2 |
+| `SpectroscopyAndPhotochemistry` | 2 | 51 | 0 |
+| `StatisticalMechanics` | 4 | 43 | 2 |
+| `QuantumChemistry` | 4 | 39 | 2 |
 
-**第 3 层 —— 化学分支与计算**（12 条目，177 定理）
+**第 3 层 —— 化学分支与计算**（14 条目，207 定理）
 
 | 学科域 | 条目 | 已证定理 | 已审陈述 |
 |---|---|---|---|
-| `AnalyticalChemistry` | 3 | 48 | 0 |
-| `Biochemistry` | 3 | 44 | 0 |
+| `AnalyticalChemistry` | 4 | 63 | 0 |
+| `Biochemistry` | 4 | 59 | 0 |
 | `NuclearAndRadiochemistry` | 2 | 41 | 0 |
 | `OrganicAndInorganic` | 2 | 24 | 0 |
 | `ComputationalChemistry` | 2 | 20 | 0 |
 
-**第 4 层 —— 材料、界面与应用化学**（18 条目，228 定理，8 条已审陈述）
+**第 4 层 —— 材料、界面与应用化学**（22 条目，288 定理，8 条已审陈述）
 
 | 学科域 | 条目 | 已证定理 | 已审陈述 |
 |---|---|---|---|
-| `ChemicalEngineering` | 3 | 47 | 0 |
+| `Electrochemistry` | 6 | 73 | 2 |
+| `ChemicalEngineering` | 4 | 62 | 0 |
+| `PolymerAndSoftMatter` | 5 | 53 | 6 |
 | `EnvironmentalAndGeochemistry` | 2 | 44 | 0 |
-| `PolymerAndSoftMatter` | 4 | 38 | 6 |
-| `Electrochemistry` | 5 | 58 | 2 |
+| `SurfaceAndCatalysis` | 3 | 31 | 0 |
 | `MaterialsAndSolidState` | 2 | 25 | 0 |
-| `SurfaceAndCatalysis` | 2 | 16 | 0 |
-
-按条目类型：core `ChemPaperLib` 模块 47 条（629 定理）、论文套件 6 条（76）、猜想 3 条（65 条已证：两个已证条目加一个 `statement_audited`）、comparator 挑战 8 条（1 条已证 + 7 条 `statement_audited`）。逐模块范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
+按条目类型：core `ChemPaperLib` 模块 57 条（779 定理）、论文套件 6 条（76）、猜想 3 条（65 条已证：两个已证条目加一个 `statement_audited`）、comparator 挑战 8 条（1 条已证 + 7 条 `statement_audited`）。逐模块范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
 
 ## 文档入口
 
@@ -122,7 +121,7 @@ python3 -B scripts/check_repo.py
 | [`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md) | 层次边界、目录结构、状态词汇、CI 校验链 |
 | [`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) | 本地复现与全部内核校验 |
 | [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md) | 21 域矩阵：已验证模块、假设、待补缺口 |
-| [`catalog/README.md`](catalog/README.md) | 地基目录：458 个模块目标及其陈述、前置与难度 |
+| [`catalog/README.md`](catalog/README.md) | 地基目录：448 个模块目标及其陈述、前置与难度 |
 | [`docs/zh-CN/glossary.md`](docs/zh-CN/glossary.md) | 化学与 Lean 术语 |
 | [`docs/zh-CN/faq.md`](docs/zh-CN/faq.md) | 范围、严谨性与贡献常见问题 |
 | [`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md) | 阶段计划、上游政策、生态与远期方向 |

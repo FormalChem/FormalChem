@@ -8,8 +8,8 @@
 状态与公理配置的定义见 [`architecture.md`](architecture.md)，产出它们的审计见 [`verification.md`](verification.md)。
 ## 状态总览
 
-- **19 个科学域现已全部有内核验证模块**，另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿现有 **64 个条目**：56 条 `proved` 条目共 **771 条定理**，另有 8 个 `statement_audited` 条目，带 18 个已审声明：八个尚未证明的一般命题与十个见证及健全性引理；21 个登记命名空间中 20 个有内容，`Megatheorems` 未登记任何公理。
-- **按层：** 系统底座 6 条目 / 53 定理；核心物理与理论化学 28 / 313；化学分支与计算 12 / 177；材料、界面与应用化学 18 / 228。
+- **19 个科学域现已全部有内核验证模块**，另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿现有 **74 个条目**：66 条 `proved` 条目共 **921 条定理**，另有 8 个 `statement_audited` 条目，带 18 个已审声明：八个尚未证明的一般命题与十个见证及健全性引理；21 个登记命名空间中 20 个有内容，`Megatheorems` 未登记任何公理。
+- **按层：** 系统底座 6 条目 / 53 定理；核心物理与理论化学 32 / 373；化学分支与计算 14 / 207；材料、界面与应用化学 22 / 288。
 - **`Megatheorems`** 是已审计上游公理的注册表，当前为空，因此每个登记定理都使用 `standard_only` 配置：`propext`、`Classical.choice`、`Quot.sound`。由上游模块编译而来的 vendored 代码逐条目注明。
 - **下一条覆盖线**不是新域，而是深度：尚未进入登记簿的地基模块目标、以 comparator 挑战形式陈述的经典硬定理，以及真正开放的猜想，三者分别追踪。见 [`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
@@ -88,19 +88,20 @@
 
 ---
 
-### `QuantumChemistry` —— 3 个条目，24 条定理
+### `QuantumChemistry` —— 4 个条目，39 条定理
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
 | `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 | Rayleigh–Ritz 变分原理、激发态 Rayleigh 商的下界、归一化复系数下的二态久期方程结果，以及仿射参数族的 Hellmann–Feynman 定理 |
 | `M3-HohenbergKohnAndHuckel` | `QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | 有限格点上的离散 Hohenberg–Kohn 定理，以及环状与开链的 Hückel 谱 |
 | `CMP-BrillouinStationarity` | `ComparatorChallenges/BrillouinStationarity.lean` | — | `statement_audited`。对对称的 $F$ 与正交占据投影 $P$，在任意反对称旋转生成元下的驻值性推出 Fock 矩阵的 $(1-P)FP$ 块为零；2 条已审陈述 |
+| `M4-W1-SpinHalf` | `QuantumChemistry/SpinHalf.lean` | 15 | Pauli 自旋半代数、方向谱与 Bloch 球双射 |
 
 *假设。* 单粒子 Hamilton 量在有限格点上取实对称动能矩阵与对角外势；态的振幅为实数且平方范数为 1。第一密度定理要求存在变分基态，且第一个势的基态本征空间是一维；势差恢复使用支撑为全集的共同本征态。约束搜索在总质量为一的可表示密度上进行。Hückel 环（至少三个位点）与开链使用正交位点轨道、共同位点能与最近邻跃迁，对应独立的 π 电子；双位点模型使用实跃迁振幅，在显式构造中取正。
 
 *开放。* Kohn–Sham 可表示性边界、近似边界审计、界面电子结构与 Born–Oppenheimer 分离不在本套件覆盖范围内。与姊妹项目如何分工是 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md) 的问题，不是这些模块能证明的结论。
 
-### `Thermodynamics` —— 7 个条目，66 条定理
+### `Thermodynamics` —— 8 个条目，81 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -112,24 +113,26 @@
 | `M1-A3` | `Thermodynamics/OpenThermodynamics.lean` | 8 | 熵产生的非负性与取零刻画、循环亲和势、Wegscheider 闭环恒等式、熵与自由能平衡 |
 | `M2-ThermoBridge` | `Thermodynamics/StoichiometryBridge.lean` | 6 | 内部、储库与电子交换块接入 `Foundations.Stoichiometry`；分块通量恒等式、全系统元素守恒、闭系统归约 |
 | `CMP-OnsagerReciprocity` | `ComparatorChallenges/OnsagerReciprocity.lean` | — | `statement_audited`。细致平衡处，线性化质量作用 Jacobian 经正对角加权后对称，即 Onsager 矩阵 $L = -J\,\mathrm{diag}(c)$ 对称；2 条已审陈述 |
+| `M4-W1-IdealSolutionMixing` | `Thermodynamics/IdealSolutionMixing.lean` | 15 | 理想溶液混合 Gibbs 能与熵，以及 Raoult 定律性质 |
 
 *假设。* Lieb–Yngvason 部分是公理化展开：可比较性与缩放是假设，不是流形模型的推论。`LegendreStability` 需要凸性与下半连续性才能做双共轭恢复，经典二阶陈述需要光滑性。`GibbsPhaseRule` 要求严格可微的残差且联合导数满射，这正是相律"局部而非全局"的原因。`M1-A3` 假设有限反应网络、正速率与一个熵产生泛函。
 
 *开放。* 由 Schwarz 对称性推出的 Maxwell 关系与 Jacobian 热力学恒等式；微观可逆性下的 Onsager 倒易关系；Carathéodory 绝热不可达性；多系统热平衡。
 
-### `StatisticalMechanics` —— 3 个条目，28 条定理
+### `StatisticalMechanics` —— 4 个条目，43 条定理
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
 | `M3-BoltzmannGibbs` | `StatisticalMechanics/BoltzmannGibbs.lean` | 18 | 有限正则系综、Boltzmann 概率、Gibbs 不等式与涨落-耗散恒等式 |
 | `M3-IdealGasAndEnsembles` | `StatisticalMechanics/IdealGasAndEnsembles.lean` | 10 | Sackur–Tetrode 熵、Gibbs 佯谬、绝热路径与 Carnot 界，以及有限巨正则系综 |
 | `CMP-OneDIsingCorrelation` | `ComparatorChallenges/OneDIsingCorrelation.lean` | — | `statement_audited`。有限开边界 Ising 链、至少一条键、均匀近邻耦合 $J$、外场为零且 $\beta > 0$ 时，对 $i \le j$ 两点关联等于 $\tanh(\beta J)^{j-i}$；2 条已审陈述 |
+| `M4-W1-Equipartition` | `StatisticalMechanics/Equipartition.lean` | 15 | 经典能量均分定理，含理想气体与简谐振子热容 |
 
 *假设。* 正则系综有有限多个微观态且至少一个；能量为固定实数并允许简并；温度为正、**体积固定**，单位取 $k_B = 1$、$\beta = 1/T$。Gibbs 不等式比较一个概率分布（可在某些态上为零）与一个严格正分布。气体为经典、单原子、非相对论且无相互作用，粒子数至少为一；修正熵在热力学极限下使用 Stirling 近似，而代数结论对每个正参数上的该公式精确成立。绝热路径为准静态，热容比大于一且恒定。Carnot 界是另一组假设：它要求 Clausius 不等式、正的吸热以及有序的正热源温度。巨正则系综有正逆温度、固定实能量，并对从零到有限截断的每个粒子数各取一个态。
 
 *开放。* Fermi–Dirac 与 Bose–Einstein 占据的最大熵推导，以及带显式透射系数的 Eyring 过渡态理论，不在本套件覆盖范围内。
 
-### `Kinetics` —— 9 个条目，57 条定理
+### `Kinetics` —— 10 个条目，72 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -143,6 +146,7 @@
 | `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | 1 | 有限质量作用网络上全局吸引子猜想的正式陈述，经适配器消解。本已证条目的独立语义审查记录待核定，见 [`AI-POLICY.md`](../../AI-POLICY.zh-CN.md) |
 | `M1-GAC-Comparator` | `ComparatorChallenges/ComplexBalancedGAC.lean` | 1 | 同一断言的最小导入自包含接口，不依赖 `ChemPaperLib` |
 | `CMP-GaleNikaidoInjectivity` | `ComparatorChallenges/GaleNikaidoInjectivity.lean` | — | `statement_audited`。速率常数严格为正时，若质量作用速度场的 Jacobian 在正卦限的每一点上都是 P-矩阵，则该场在正卦限上单射；2 条已审陈述 |
+| `M4-W1-ArrheniusLaw` | `Kinetics/ArrheniusLaw.lean` | 15 | Arrhenius 速率定律：单调性、曲率拐点与双温度反转 |
 
 *假设。* 有限网络上的质量作用动力学与正常数速率；经典反应图约定要求 `HasDistinctComplexes`，因为核心允许不同顶点标签具有相同复合物向量。三个 GAC 陈述的假设集不同：一般定理只假设正速率、正复平衡见证与正初态，弱可逆与 persistence 在证明内部导出；Wiuf 定理把 siphon 与 diamond 条件作为前提；局部排边界则假设带正状态的全局前向解及补集上的极限。
 
@@ -175,7 +179,7 @@
 
 *开放。* 簇合物的 Wade–Mingos 骨架电子计数、线性自由能关系与超分子主客体等温式不在本套件覆盖范围内。
 
-### `AnalyticalChemistry` —— 3 个条目，48 条定理
+### `AnalyticalChemistry` —— 4 个条目，63 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -183,12 +187,13 @@
 | `M3-AcidBase` | `AnalyticalChemistry/AcidBase.lean` | 18 | 完整电荷平衡下的单元酸平衡与单调滴定曲线；酸对模型的 Van Slyke 缓冲容量在 $\mathrm{pH} = \mathrm{p}K_a$ 取唯一最大值。完整水溶液容量为正，但在该点的导数一般不取零，且两端发散 |
 | `M3-BeerLambert` | `AnalyticalChemistry/BeerLambert.lean` | 12 | 多组分吸光度可加性、浓度反演满秩可辨识性、算子范数扰动界、最小二乘标定的 Gauss–Markov 最优性 |
 | `M3-Chromatography` | `AnalyticalChemistry/Chromatography.lean` | 18 | van Deemter 板高在 $u_{\mathrm{opt}} = \sqrt{B/C}$ 取唯一最小 $A + 2\sqrt{BC}$；Purnell 分辨率的单调性 |
+| `M4-W1-SolubilityProductPrecipitation` | `AnalyticalChemistry/SolubilityProductPrecipitation.lean` | 15 | 溶度积平衡、同离子凸性与选择性沉淀判据 |
 
 *假设。* 浓度代表固定标准尺度下理想稀溶液中的活度；分析酸浓度在 pH 变化时保持不变，因此不建模滴定剂稀释，电荷平衡含自由氢离子。Beer–Lambert 假设无相互作用、无荧光、无散射，光程严格为正。色谱假设 $A \ge 0$、$B, C > 0$、$u > 0$。
 
 *开放。* IUPAC 检出限界；线性模型之外的化学计量学误差传播。
 
-### `Biochemistry` —— 3 个条目，44 条定理
+### `Biochemistry` —— 4 个条目，59 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -196,6 +201,7 @@
 | `M2-FluxCone` | `Biochemistry/FluxCone.lean` | 10 | 尖不可逆稳态通量锥、支撑极小基本通量模式、正缩放下的唯一性、与极射线等价、锥张成分解、可逆拆分 |
 | `M2-FBA` | `Biochemistry/FBA.lean` | 10 | 有界稳态通量多面体的紧性、原问题可达、弱强 LP 对偶、互补松弛、守恒代谢池不变量与物种上界 |
 | `M3-QSSA` | `Biochemistry/QSSA.lean` | 24 | Michaelis–Menten 守恒与 Segel–Slemrod 非渐近误差界：以复合物浓度相对准稳态曲线 $c = c_{\mathrm{QSS}}(s)$ 的偏差（该曲线上复合物生成速率为零）为对象，用区间比较估计界定瞬态与强制分量，不取奇异极限 |
+| `M4-W1-HaldaneRelationReversibleKinetics` | `Biochemistry/HaldaneRelationReversibleKinetics.lean` | 15 | 可逆酶动力学、细致平衡与 Haldane 关系 |
 
 *假设。* 稳态通量分析假设固定化学计量矩阵与有限通量界；不可逆性正是通量锥为尖的条件，热力学环路律过滤仍是开放项。QSSA 带显式速率与初值正性，不假设小参数。
 
@@ -229,19 +235,20 @@
 
 ## 材料、界面与应用化学
 
-### `SurfaceAndCatalysis` —— 2 个条目，16 条定理
+### `SurfaceAndCatalysis` —— 3 个条目，31 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
 | `M1-Simplex` | `SurfaceAndCatalysis/Simplex.lean` | 5 | 正卦限与闭/开单纯形坐标等价；位点守恒恒等式 $\sum_i \theta_i + \theta_* = 1$ |
 | `M1-A2` | `Papers/FrumkinMultistationarity` | 11 | 非质量作用 Frumkin/Temkin 侧向相互作用网络：单稳刻画、全局收敛、两中间体 Jacobian 推导、循环亲和 $\log 9 + \eta$、单稳阈值 $a \le 4$、$a > 4$ 时存在恰好三个稳态的窗口（两个稳定结点夹一个鞍点，窗口两端为非退化鞍结分岔）、以及 $a = 6, \eta = 0$ 的显式见证 |
+| `M4-W1-LangmuirIsotherm` | `SurfaceAndCatalysis/LangmuirIsotherm.lean` | 15 | Langmuir 等温线及其凹性、Lineweaver–Burk 线性化与容量回收 |
 
 *假设。* 对称相互作用矩阵下的平均场侧向相互作用；位点守恒精确成立，所以状态空间是单纯形而非正卦限。三稳态窗口是关于折叠函数的区间陈述，中间支为鞍点、外侧两支为稳定结点，即**双稳**而非三稳，且不是数值近似。收敛结论针对稳态电流，不是沿每一条轨迹恒定的量。
 
 *开放。* 带空间关联的超越平均场相互作用；Langmuir/Frumkin/Temkin 等温式的独立推导；标度关系下的 Sabatier 火山界。
 
-### `Electrochemistry` —— 5 个条目，58 条定理
+### `Electrochemistry` —— 6 个条目，73 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -251,6 +258,7 @@
 | `M1-A1` | `Papers/ElectrocatalysisHER_OER` | 8 | Volmer–Heyrovsky–Tafel 与四步 OER 表面网络：二维到一维归约、唯一 NESS 与指数收敛；在非零过电位且参数组热力学一致时，电流非零、熵产生为正；零电流非 Wegscheider 反例；HER 极化严格单调；OER 依转移系数是否落在 $[0,1]$ 表现为单调或负微分电导 |
 | `M4-A4` | `Papers/ElectrocatalysisScalingWall` | 21 | 四电子 OER/ORR 循环的热力学标度墙：线性标度关系与循环闭合固定两组不相交步骤能之和，两组均值中的较大值给出最高步骤自由能的下界、进而界定理论过电位，且有显式参数族取到该界；标度墙在临界标度截距处恰好消失 |
 | `CMP-NernstPlanckEquilibrium` | `ComparatorChallenges/NernstPlanckEquilibrium.lean` | — | `statement_audited`。在一维电池中，单一物种的零通量微分方程推出 Boltzmann 浓度分布 $c(x) = c(0)\,e^{-\kappa z(\phi(x)-\phi(0))}$；2 个已审声明，一个一般命题与一个见证 |
+| `M4-W1-NernstEquation` | `Electrochemistry/NernstEquation.lean` | 15 | Nernst 方程、与平衡常数的关系，以及 Gibbs 能的温度–压力系数 |
 
 *假设。* Marcus 使用零电子耦合的透热近似、公共正力常数与算术平均重组能；交叉关系另需几何平均前因子。HER 假设内向通量条件与位点守恒；非零电流结论另需 $\eta \ne 0$ 与 `p.ThermodynamicallyConsistent`。OER 假设四步循环上正速率常数，单调性二分由转移系数 $\alpha_i$ 控制。标度墙套件假设平衡电位 $U$ 下的四电子循环满足线性关系 $\Delta G_{\mathrm{OOH}} = \Delta G_{\mathrm{OH}} + c$；其结论给出最高步骤自由能与理论过电位，并有参数族取到过电位下界。
 
@@ -269,7 +277,7 @@
 
 ---
 
-### `PolymerAndSoftMatter` —— 4 个条目，38 条定理
+### `PolymerAndSoftMatter` —— 5 个条目，53 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -278,12 +286,13 @@
 | `M3-FloryHuggins` | `PolymerAndSoftMatter/FloryHuggins.lean` | 16 | 不可压缩二元格点混合自由能、旋节线、$N \ge 1$ 时唯一临界会溶点 $(\phi_c, \chi_c)$ |
 | `CMP-FloryHugginsSpinodal` | `ComparatorChallenges/FloryHugginsSpinodal.lean` | — | `statement_audited`。多组分 Flory–Huggins 旋节线判据：在单形上驻值且 Hessian 在其切空间上正定，是严格局部极小的充分条件；2 条已审陈述 |
 | `CONJ-SquareLatticeSAW` | `Conjectures/SquareLatticeSAW.lean` | — | `statement_audited`。方晶格自回避行走的 Nienhuis 标度猜想，以实指数与强渐近形式陈述，另附 $n = 0, 1, 2$ 处行走计数的三条健全性引理；4 个已审声明 |
+| `M4-W1-StokesEinstein` | `PolymerAndSoftMatter/StokesEinstein.lean` | 15 | Einstein 关系、Stokes–Einstein 扩散系数与三维均方位移 |
 
 *假设。* 理想逐步增长，转化率 $p$，初始官能团比 $r$；支化模型描述凝胶点以下的树状簇，因此凝胶后连通性不在其范围内。Flory–Huggins 假设不可压缩格点，每个溶剂分子占一位、每条链占 $N$ 位，求导时 $\chi$ 固定。
 
 *开放。* 自由连接链统计与 Langevin 力-伸长单调性；自组装与胶束化。
 
-### `ChemicalEngineering` —— 3 个条目，47 条定理
+### `ChemicalEngineering` —— 4 个条目，62 条定理
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -291,6 +300,7 @@
 | `M3-Reactors` | `ChemicalEngineering/Reactors.lean` | 14 | 严格递增正速率律下 PFR 相对 CSTR 的停留时间占优、$N$-CSTR 级联单调逼近、一阶串联釜；Semenov 稳态与 Frank-Kamenetskii 临界相切 $\psi_c = 1/e$ |
 | `M3-Transport` | `ChemicalEngineering/Transport.lean` | 12 | 平板 $(\tanh\phi)/\phi$ 与球形几何的 Thiele 模数与内有效因子：界、严格递减、小/大模数渐近 |
 | `M3-Separations` | `ChemicalEngineering/Separations.lean` | 21 | 全回流下 Fenske 最小理论板数、有限板数 Kremser 吸收回收率、原子经济性与 E-因子物料效率界 |
+| `M4-W1-HeatExchangerLMTD` | `ChemicalEngineering/HeatExchangerLMTD.lean` | 15 | 对数平均温差上下界、单调性与换热面积恒等式 |
 
 *假设。* 反应器假设体积流量恒定、无压降与温梯、理想平推流或完全混合，且操作区间内消耗速率正、严格递增。Semenov 模型采用集总热容、单一零级 Arrhenius 热源、线性 Newton 冷却，并仅在指数项上做 Frank-Kamenetskii 线性化。输运假设等温一阶反应、常数扩散系数、Fick 准稳态扩散、无外传质阻力、Thiele 模数严格为正。分离假设理想级与恒定摩尔流；Fenske 另需恒定相对挥发度 $\alpha > 1$ 与全回流；Kremser 使用有限正吸收因子 $A = L/(mV)$、稀溶质、线性平衡关系与无溶质入口溶剂（或以入口平衡为基准的浓度）。
 
