@@ -6,7 +6,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 
 ## Reading paths
 
-**Chemist or chemical engineer.** Start with the coverage table in the [README](../README.md) to see which of the 21 domains carry verified content, then read [`domains.md`](domains.md) for the specific theorems in your field and the assumptions under which they hold. For individual results, search [`PROOFS.md`](../PROOFS.md) and the module [`domains.md`](domains.md) points to; a summary line there is not a complete index. The [foundation catalog](../catalog/README.md) lists 438 proposed modules by domain, and [`ROADMAP.md`](../ROADMAP.md) describes the longer-term plan.
+**Chemist or chemical engineer.** Start with the coverage table in the [README](../README.md) to see which of the 22 domains carry verified content, then read [`domains.md`](domains.md) for the specific theorems in your field and the assumptions under which they hold. For individual results, search [`PROOFS.md`](../PROOFS.md) and the module [`domains.md`](domains.md) points to; a summary line there is not a complete index. The [foundation catalog](../catalog/README.md) lists 428 proposed modules by domain, and [`ROADMAP.md`](../ROADMAP.md) describes the longer-term plan.
 
 **Lean or Mathlib user.** [`architecture.md`](architecture.md) describes the layer boundaries and catalog schema. [`verification.md`](verification.md) gives the exact build and audit commands. [`PROOFS.md`](../PROOFS.md) lists the verified declarations of `proved` entries by fully qualified name; helper lemmas that no entry registers are not indexed.
 
@@ -22,7 +22,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 |---|---|
 | [`architecture.md`](architecture.md) | How is the repository structured, and what does each layer guarantee? |
 | [`verification.md`](verification.md) | How do I reproduce every claim locally, and what do the checks reject? |
-| [`domains.md`](domains.md) | What is actually proved in each of the 21 domains? |
+| [`domains.md`](domains.md) | What is actually proved in each of the 22 domains? |
 | [`glossary.md`](glossary.md) | What do these chemistry and Lean terms mean here? |
 | [`faq.md`](faq.md) | Scope, rigour, licensing and contribution questions |
 | [`../catalog/README.md`](../catalog/README.md) | Which foundation modules are proposed for formalization, and how does one claim one? |

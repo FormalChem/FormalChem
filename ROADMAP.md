@@ -4,11 +4,11 @@
 
 FormalChem builds a machine-checked Lean 4 foundation for the whole of theoretical, computational and mathematical chemistry. This page records where the project is, what it plans next, and the rules by which it adopts outside work. Verified content and per-domain detail live in [`README.md`](README.md) and [`docs/domains.md`](docs/domains.md); this document does not restate theorem counts.
 
-The scientific scope is **19 domains** aligned with IUPAC divisions and ACS technical disciplines, plus the `Megatheorems` and `Meta` infrastructure namespaces—21 domains registered in [`formalization.yaml`](formalization.yaml) and mirrored in [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean).
+The scientific scope is **19 domains** aligned with IUPAC divisions and ACS technical disciplines, plus the `Composition` interface domain and the `Megatheorems` and `Meta` infrastructure namespaces—22 domains registered in [`formalization.yaml`](formalization.yaml) and mirrored in [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean).
 
 ### Domain layers
 
-The 21 namespaces and the catalog enumerations are unchanged. For navigation, the repository groups them into four layers, and the same grouping is used in the [README coverage table](README.md) and the [domain catalogue](docs/domains.md).
+The 22 namespaces and the catalog enumerations are unchanged. For navigation, the repository groups them into four layers, and the same grouping is used in the [README coverage table](README.md) and the [domain catalogue](docs/domains.md).
 
 | Layer | Domains |
 |---|---|
@@ -88,6 +88,7 @@ FormalChem is not a formula card collection, a numerical engine, or a wrapper ar
 | **Track B1** — frontier paper suites | `M4-A4` scaling wall for the four-electron OER/ORR cycle (21 theorems) and `M4-A5` non-ideal complex-balanced CRNT (24); 45 theorems, taking the repository to 55 entries / 707 theorems | **`proved`** |
 | **Milestone 4 Wave 1** — ten modules graduated from the catalog | Ideal-solution mixing, Arrhenius law, spin-half algebra, equipartition, Langmuir isotherm, Nernst equation, solubility-product precipitation, Stokes–Einstein, exchanger LMTD and the Haldane relation; 150 theorems in ten existing domains, each removed from its catalog file in the same pull request | **`proved`** |
 | **Milestone 4 Wave 2** — ten more modules graduated from the catalog | Jensen convexity, logistic growth, Burnside orbit counting, the rigid-rotor rotational spectrum, radiocarbon dating, conformational Boltzmann averaging, the Hammett relation, cubic packing fractions, sedimentation equilibrium and two-endmember isotope mixing; 150 theorems in ten existing domains, each removed from its catalog file in the same pull request | **`proved`** |
+| **Milestone 4 Wave 3** — ten modules graduated from the catalog, opening the `Composition` domain | Collision theory, the lever rule, the rigid-rotor partition function, Slater-determinant and cofactor identities, uncertainty propagation, two-state protein folding, Tafel kinetics, Hagen–Poiseuille flow, competitive Langmuir selectivity and the stoichiometry monoid; 150 theorems, each removed from its catalog file in the same pull request, and the first `Composition` module, which brings the interface domain into the registry | **`proved`** |
 | **Conjecture track** — square-lattice self-avoiding walks | `CONJ-SquareLatticeSAW`: the Nienhuis scaling conjecture for self-avoiding walks on the square lattice, stated with real exponents and a strong asymptotic form, with sanity lemmas on the first walk counts; 4 audited declarations | **`statement_audited`** |
 | **Comparator challenges** — seven statement-audited interfaces | Classical results stated in minimal form for independent re-proof: Coulson–Rushbrooke pairing, Onsager reciprocity, Brillouin stationarity, the one-dimensional Ising correlation, the Flory–Huggins spinodal, Nernst–Planck equilibrium and Gale–Nikaido injectivity; 14 audited declarations: seven unproved general targets and seven proved witnesses | **`statement_audited`** |
 | **Open-problem line** — CRNT global attractor | The registered complex-balanced global attractor conjecture is proved through `Papers/ComplexBalancedGAC/ComparatorAdapter.lean`. Extensions beyond its hypotheses are separate candidate problems, not registered targets | **`proved`** |
@@ -127,7 +128,7 @@ Candidate open problems across other domains are catalogued in [`Conjectures/REA
 
 ## Long-term coverage targets
 
-Taxonomy coverage is complete, so the remaining work is depth. [`catalog/`](catalog/README.md) is where that depth is enumerated: **438 foundation module targets** with **1,314 key theorem statements** across 20 domains—the 19 chemistry domains plus the Layer 1 `Composition` interface—graded `Starter` (83), `Intermediate` (217) and `Hard` (138). Every entry names a target path, its Lean prerequisites, three target statements, one primary reference and the assumptions under which the statements hold. The format is specified in [`catalog/schema.yaml`](catalog/schema.yaml).
+Taxonomy coverage is complete, so the remaining work is depth. [`catalog/`](catalog/README.md) is where that depth is enumerated: **428 foundation module targets** with **1,284 key theorem statements** across 20 domains—the 19 chemistry domains plus the Layer 1 `Composition` interface—graded `Starter` (78), `Intermediate` (212) and `Hard` (138). Every entry names a target path, its Lean prerequisites, three target statements, one primary reference and the assumptions under which the statements hold. The format is specified in [`catalog/schema.yaml`](catalog/schema.yaml).
 
 | Tier | Modules | Key theorem targets (3 per module) | Projected kernel-verified declarations |
 |---|---|---|---|
@@ -135,18 +136,18 @@ Taxonomy coverage is complete, so the remaining work is depth. [`catalog/`](cata
 | **2 — research-grade formalizable chemistry** | 1,500–2,500 | 4,500–7,500 | 20,000–40,000 |
 | **3 — genuinely open problems** | 50–150 audited conjectures | one statement per entry | tracked in `Conjectures/` |
 
-The two theorem counts measure different things and are not interchangeable. `key_theorems` is what the catalog enumerates: exactly three target statements per module, so its tier figure is three times the module count. The larger figure estimates what a finished module registers in `formalization.yaml` as `verified_declarations`—roughly twelve to sixteen per module, because each also carries supporting lemmas and helper constructions. The larger figure is an estimate of a finished library, not an inventory. The catalog's own enumeration today is 438 modules and 1,314 targets—below the Tier 1 band, whose floor is 600 modules.
+The two theorem counts measure different things and are not interchangeable. `key_theorems` is what the catalog enumerates: exactly three target statements per module, so its tier figure is three times the module count. The larger figure estimates what a finished module registers in `formalization.yaml` as `verified_declarations`—roughly twelve to sixteen per module, because each also carries supporting lemmas and helper constructions. The larger figure is an estimate of a finished library, not an inventory. The catalog's own enumeration today is 428 modules and 1,284 targets—below the Tier 1 band, whose floor is 600 modules.
 
 ### Storage layering
 
 At that scale the registry has to stay usable, so content is split by what it claims:
 
-- **`formalization.yaml`** is the registry: 76 of its 84 current entries are `proved` and 8 are `statement_audited`, and the validator accepts all four documented statuses. Policy keeps bulk foundation roadmaps in the catalog rather than as `planned` rows here. It stays the machine-checked core of the repository.
+- **`formalization.yaml`** is the registry: 86 of its 94 current entries are `proved` and 8 are `statement_audited`, and the validator accepts all four documented statuses. Policy keeps bulk foundation roadmaps in the catalog rather than as `planned` rows here. It stays the machine-checked core of the repository.
 - **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** holds the foundation module targets, one file per domain so that two contributors claiming modules in different domains never touch the same file. These are statements of what could be built, not entries with proofs.
 - **`ComparatorChallenges/`** holds classical hard theorems stated in minimal form, so an outsider can re-prove them independently.
 - **`Conjectures/`** holds conjecture-track statements and may also hold their proofs. A proof kept elsewhere is recorded in the entry's `proof_path`. Admission requires a primary-literature check.
 
-No module may appear in the catalog and the registry at once. Graduating means deleting the catalog entry in the same pull request that registers the proved module—so the count of 438 and the count of 1,071 verified theorems move in opposite directions as work lands.
+No module may appear in the catalog and the registry at once. Graduating means deleting the catalog entry in the same pull request that registers the proved module—so the count of 428 and the count of 1,221 verified theorems move in opposite directions as work lands.
 
 `check_repo.py` validates the registry and checks both index tables against it, and scans `catalog/` for public hygiene like any other tracked file. No automated check validates catalog entries against the schema; reviewers do. The catalog is not part of the kernel-verified record. See the two participation paths in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 

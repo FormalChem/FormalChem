@@ -5,11 +5,11 @@
 
 FormalChem 为整个理论、计算与数学化学构建机器校验的 Lean 4 基础。本页记录项目当前所在位置、下一步计划，以及采纳外部工作时遵循的规则。已验证内容与逐域细节见 [`README.zh-CN.md`](README.zh-CN.md) 与 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；本页不复述定理计数。
 
-科学范围是 **19 个域**，对齐 IUPAC 分部与 ACS 技术分类，另加 `Megatheorems` 与 `Meta` 两个基础设施命名空间——共 21 个域，登记于 [`formalization.yaml`](formalization.yaml)，并在 [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean) 中镜像。
+科学范围是 **19 个域**，对齐 IUPAC 分部与 ACS 技术分类，另加 `Composition` 接口域与 `Megatheorems`、`Meta` 两个基础设施命名空间——共 22 个域，登记于 [`formalization.yaml`](formalization.yaml)，并在 [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean) 中镜像。
 
 ### 域分层
 
-21 个命名空间与目录枚举保持不变。为便于导航，仓库把它们分为四层，[README 覆盖表](README.zh-CN.md)与[域目录](docs/zh-CN/domains.md)使用同一分组。
+22 个命名空间与目录枚举保持不变。为便于导航，仓库把它们分为四层，[README 覆盖表](README.zh-CN.md)与[域目录](docs/zh-CN/domains.md)使用同一分组。
 
 | 层 | 域 |
 |---|---|
@@ -88,6 +88,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 | **Track B1** —— 前沿论文套件 | `M4-A4` 四电子 OER/ORR 标度墙（21 条定理）与 `M4-A5` 非理想复平衡 CRNT（24 条）；共 45 条定理，仓库达 55 条目 / 707 定理 | **`proved`** |
 | **Milestone 4 Wave 1** —— 从地基目录毕业的十个模块 | 理想溶液混合、Arrhenius 定律、自旋半代数、能量均分、Langmuir 等温线、Nernst 方程、溶度积沉淀、Stokes–Einstein、换热器 LMTD 与 Haldane 关系；10 个既有域共 150 条定理，且在同一次 PR 内从各域目录文件中删除 | **`proved`** |
 | **Milestone 4 Wave 2** —— 从地基目录再毕业的十个模块 | Jensen 凸性、logistic 增长、Burnside 轨道计数、刚性转子转动谱、放射性碳定年、构象 Boltzmann 平均、Hammett 关系、立方堆积分数、沉降平衡与两端元同位素混合；10 个既有域共 150 条定理，且在同一次 PR 内从各域目录文件中删除 | **`proved`** |
+| **Milestone 4 Wave 3** —— 再毕业十个模块并启用 `Composition` 域 | 碰撞理论、杠杆规则、刚性转子配分函数、Slater 行列式与余子式恒等式、不确定度传播、两态蛋白折叠、Tafel 动力学、Hagen–Poiseuille 流动、竞争 Langmuir 选择性与化学计量幺半群；150 条定理，均在同一次 PR 内从各域目录文件中删除，且首个 `Composition` 模块由此把该接口域纳入登记簿 | **`proved`** |
 | **猜想路线** —— 方晶格自回避行走 | `CONJ-SquareLatticeSAW`：方晶格自回避行走的 Nienhuis 标度猜想，以实指数与强渐近形式陈述，并附首批行走计数的健全性引理；4 个已审声明 | **`statement_audited`** |
 | **Comparator 挑战** —— 七份 `statement_audited` 接口 | 以最小形式陈述、供独立重新证明的经典结论：Coulson–Rushbrooke 配对、Onsager 倒易关系、Brillouin 驻值性、一维 Ising 关联、Flory–Huggins 旋节线、Nernst–Planck 平衡与 Gale–Nikaido 单射性；14 个已审声明，包括七个尚未证明的一般命题和七个已证见证 | **`statement_audited`** |
 | **开放问题线** —— CRNT 全局吸引子 | 登记的复平衡全局吸引子猜想经 `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` 证出；其假设之外的推广是独立的候选问题，不是已登记目标 | **`proved`** |
@@ -129,7 +130,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 ## 长期覆盖目标
 
-分类层面的覆盖已完成，剩下的工作是深度。[`catalog/`](catalog/README.md) 把这份深度逐条列出：20 个域共 **438 个地基模块目标**、**1,314 条核心定理陈述**——20 个域即 19 个化学域加上第一层的 `Composition` 接口域——难度分为 `Starter`（83）、`Intermediate`（217）、`Hard`（138）。每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及这些陈述成立所依据的假设。格式规范见 [`catalog/schema.yaml`](catalog/schema.yaml)。
+分类层面的覆盖已完成，剩下的工作是深度。[`catalog/`](catalog/README.md) 把这份深度逐条列出：20 个域共 **428 个地基模块目标**、**1,284 条核心定理陈述**——20 个域即 19 个化学域加上第一层的 `Composition` 接口域——难度分为 `Starter`（78）、`Intermediate`（212）、`Hard`（138）。每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及这些陈述成立所依据的假设。格式规范见 [`catalog/schema.yaml`](catalog/schema.yaml)。
 
 | 档 | 模块数 | 核心定理目标（每模块 3 条） | 预计内核验证声明数 |
 |---|---|---|---|
@@ -137,18 +138,18 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 | **第二档 —— 研究级可形式化化学** | 1,500–2,500 | 4,500–7,500 | 20,000–40,000 |
 | **第三档 —— 真正未决问题** | 50–150 条经审查的猜想 | 每条一个陈述 | 由 `Conjectures/` 跟踪 |
 
-两个定理数测的不是同一件事，不可互换。`key_theorems` 是目录自身的枚举：每模块固定三条目标陈述，因此该档数字是模块数的三倍。较大的那个数估计的是完成后的模块在 `formalization.yaml` 中登记的 `verified_declarations`——每模块约十二条至十六条，因为模块还会带支撑引理与辅助构造。大数是对完成后的库的估计，不是现有清单。目录今天的实际枚举是 438 个模块、1,314 条目标——仍低于第一档，该档下限为 600 个模块。
+两个定理数测的不是同一件事，不可互换。`key_theorems` 是目录自身的枚举：每模块固定三条目标陈述，因此该档数字是模块数的三倍。较大的那个数估计的是完成后的模块在 `formalization.yaml` 中登记的 `verified_declarations`——每模块约十二条至十六条，因为模块还会带支撑引理与辅助构造。大数是对完成后的库的估计，不是现有清单。目录今天的实际枚举是 428 个模块、1,284 条目标——仍低于第一档，该档下限为 600 个模块。
 
 ### 存储分层
 
 在该规模下登记簿必须保持可用，因此按"主张什么"分层：
 
-- **`formalization.yaml`** 是登记簿：当前 84 个条目中 76 条为 `proved`、8 条为 `statement_audited`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在地基目录，而不是作为 `planned` 行写在这里。它仍是仓库的机器校验核心。
+- **`formalization.yaml`** 是登记簿：当前 94 个条目中 86 条为 `proved`、8 条为 `statement_audited`，校验器接受文档列出的四种状态；政策把成批的地基路线图放在地基目录，而不是作为 `planned` 行写在这里。它仍是仓库的机器校验核心。
 - **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** 保存地基模块目标，每域一个文件，使不同域的两个认领者不会改到同一文件。这些是"可以建什么"的登记，不是带证明的条目。
 - **`ComparatorChallenges/`** 保存以最小形式陈述的经典硬定理，供外部独立重新证明。
 - **`Conjectures/`** 保存猜想路线的陈述，也可保存其证明；另置的证明文件由条目的 `proof_path` 登记。准入须经一手文献核查。
 
-同一个模块不得同时出现在目录与登记簿中。毕业意味着在与登记已证模块同一次 PR 内删除该目录条目——因此随着工作落地，438 与 1,071 这两个数朝相反方向移动。
+同一个模块不得同时出现在目录与登记簿中。毕业意味着在与登记已证模块同一次 PR 内删除该目录条目——因此随着工作落地，428 与 1,221 这两个数朝相反方向移动。
 
 `check_repo.py` 校验登记簿并按其核对两份索引表，并对 `catalog/` 做与其他受跟踪文件相同的敏感信息扫描；但没有任何自动检查按 schema 校验目录条目，那是审查的工作。地基目录不属于内核验证记录的一部分。见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) 的两条参与路径。
 
