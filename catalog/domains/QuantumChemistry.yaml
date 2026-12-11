@@ -268,19 +268,6 @@ entries:
       - "Symmetry alone guarantees a nonzero coupling unless the degenerate representation appears only quadratically in the symmetric square"
     scope_notes: "First-order vibronic coupling in the harmonic approximation for orbitally degenerate electronic states of nonlinear molecules. Non-claims: no spin degeneracy case beyond Kramers statements and no full vibronic eigenstate calculation."
 
-  - id: CAT-QC-025
-    title: "Kramers degeneracy from time-reversal symmetry"
-    target_path: "ChemPaperLib/QuantumChemistry/KramersDegeneracy.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.SpinHalf"
-    primary_reference: "Kramers, H.A., Theorie generale de la rotation paramagnetique dans les cristaux, Proceedings of the Royal Netherlands Academy of Arts and Sciences 33 (1930), 959-972."
-    key_theorems:
-      - "The time-reversal operator for an odd number of electrons is antiunitary and squares to minus the identity"
-      - "Every eigenstate of a time-reversal-invariant Hamiltonian with an odd electron count is at least doubly degenerate"
-      - "The degeneracy is robust against perturbations that preserve time-reversal symmetry"
-    scope_notes: "Finite-dimensional Hilbert spaces with an antiunitary time-reversal operator squaring to minus one, spin-orbit coupling allowed. Non-claims: no degeneracy lifting by symmetry-breaking fields beyond the stated robustness and no many-body topological classification."
-
   - id: CAT-QC-026
     title: "Uniform electron gas and Dirac exchange energy"
     target_path: "ChemPaperLib/QuantumChemistry/UniformElectronGas.lean"

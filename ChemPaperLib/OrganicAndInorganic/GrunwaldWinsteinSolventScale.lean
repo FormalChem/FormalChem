@@ -1,0 +1,241 @@
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Tactic
+
+/-!
+# Grunwald-Winstein solvent scale
+
+## ModelAssumptions
+
+At fixed positive thermal energy RT, the ionisation-limited step has a positive
+solvent-independent prefactor. The reactant and transition-state free energies
+respond linearly to an ionising field and a second solvent coordinate (for
+example, nucleophilicity). Their coupling differences govern the barrier.
+The effective charge separation is the change in coupling to the ionising
+field. Identifying it with a microscopic charge requires a physical model.
+
+The tert-butyl chloride calibration reaction has nonzero charge separation
+and zero differential coupling to the second coordinate. Its measured log
+rate ratio defines Y relative to a chosen standard solvent. All logarithms
+of rates below act on dimensionless ratios. Scatter refers to exact data.
+-/
+
+namespace ChemPaperLib.OrganicAndInorganic.GrunwaldWinsteinSolventScale
+
+noncomputable section
+
+structure Solvent where
+  ionising : ℝ
+  specific : ℝ
+
+structure State where
+  intrinsic : ℝ
+  charge : ℝ
+  specific : ℝ
+
+def State.energy (a : State) (s : Solvent) : ℝ :=
+  a.intrinsic - a.charge * s.ionising - a.specific * s.specific
+
+structure Reaction where
+  reactant : State
+  transition : State
+  prefactor : ℝ
+  prefactor_pos : 0 < prefactor
+
+def Reaction.chargeSeparation (r : Reaction) : ℝ := r.transition.charge - r.reactant.charge
+
+def Reaction.specificResponse (r : Reaction) : ℝ := r.transition.specific - r.reactant.specific
+
+def Reaction.rate (r : Reaction) (rt : ℝ) (s : Solvent) : ℝ :=
+  r.prefactor * Real.exp (-(r.transition.energy s - r.reactant.energy s) / rt)
+
+def Reaction.logRateRatio (r : Reaction) (rt : ℝ) (o s : Solvent) : ℝ :=
+  Real.logb 10 (r.rate rt s / r.rate rt o)
+
+structure ModelAssumptions where
+  thermalEnergy : ℝ
+  thermalEnergy_pos : 0 < thermalEnergy
+  reference : Reaction
+  reference_charge_ne : reference.chargeSeparation ≠ 0
+  reference_specific_zero : reference.specificResponse = 0
+
+def ionisingPower (M : ModelAssumptions) (o s : Solvent) : ℝ :=
+  M.reference.logRateRatio M.thermalEnergy o s
+
+def sensitivity (M : ModelAssumptions) (r : Reaction) : ℝ :=
+  r.chargeSeparation / M.reference.chargeSeparation
+
+private theorem scale_ne (M : ModelAssumptions) : M.thermalEnergy * Real.log 10 ≠ 0 :=
+  (mul_pos M.thermalEnergy_pos (Real.log_pos (by norm_num))).ne'
+
+theorem rate_pos (r : Reaction) (rt : ℝ) (s : Solvent) : 0 < r.rate rt s :=
+  mul_pos r.prefactor_pos (Real.exp_pos _)
+
+/-- Cancellation of the prefactor and intrinsic energies leaves the solvent work. -/
+theorem logRateRatio_of_state_energies (r : Reaction) (rt : ℝ) (o s : Solvent) :
+    r.logRateRatio rt o s =
+      (r.chargeSeparation * (s.ionising - o.ionising) +
+       r.specificResponse * (s.specific - o.specific)) / (rt * Real.log 10) := by
+  unfold Reaction.logRateRatio Real.logb Reaction.rate
+  rw [mul_div_mul_left _ _ r.prefactor_pos.ne', ← Real.exp_sub, Real.log_exp]
+  unfold State.energy Reaction.chargeSeparation Reaction.specificResponse
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
+
+theorem ionisingPower_at_standard (M : ModelAssumptions) (o : Solvent) :
+    ionisingPower M o o = 0 := by
+  simp [ionisingPower, logRateRatio_of_state_energies]
+
+theorem ionisingPower_of_reference (M : ModelAssumptions) (o s : Solvent) :
+    ionisingPower M o s = M.reference.chargeSeparation * (s.ionising - o.ionising) /
+      (M.thermalEnergy * Real.log 10) := by
+  simp [ionisingPower, logRateRatio_of_state_energies, M.reference_specific_zero]
+
+theorem reference_unit_sensitivity (M : ModelAssumptions) : sensitivity M M.reference = 1 :=
+  div_self M.reference_charge_ne
+
+theorem two_parameter_relation (M : ModelAssumptions) (r : Reaction) (o s : Solvent) :
+    r.logRateRatio M.thermalEnergy o s = sensitivity M r * ionisingPower M o s +
+      r.specificResponse / (M.thermalEnergy * Real.log 10) * (s.specific - o.specific) := by
+  rw [logRateRatio_of_state_energies, ionisingPower_of_reference]
+  unfold sensitivity
+  field_simp [M.reference_charge_ne, M.thermalEnergy_pos.ne',
+    (Real.log_pos (show (1 : ℝ) < 10 by norm_num)).ne']
+
+/-- The original correlation holds exactly when the second coordinate does no differential work. -/
+theorem grunwaldWinstein_relation (M : ModelAssumptions) (r : Reaction) (o s : Solvent) :
+    r.logRateRatio M.thermalEnergy o s = sensitivity M r * ionisingPower M o s ↔
+      r.specificResponse = 0 ∨ s.specific = o.specific := by
+  rw [two_parameter_relation, add_eq_left, mul_eq_zero, div_eq_zero_iff, sub_eq_zero]
+  simp [scale_ne M]
+
+/-- Two distinct calibrated powers identify the relative charge separation from observed rates. -/
+theorem sensitivity_from_solvent_pair (M : ModelAssumptions) (r : Reaction) (o a b : Solvent)
+    (ha : r.specificResponse = 0 ∨ a.specific = o.specific)
+    (hb : r.specificResponse = 0 ∨ b.specific = o.specific)
+    (hy : ionisingPower M o a ≠ ionisingPower M o b) :
+    (r.logRateRatio M.thermalEnergy o a - r.logRateRatio M.thermalEnergy o b) /
+      (ionisingPower M o a - ionisingPower M o b) = sensitivity M r := by
+  rw [(grunwaldWinstein_relation M r o a).2 ha, (grunwaldWinstein_relation M r o b).2 hb,
+    ← mul_sub, mul_div_cancel_right₀ _ (sub_ne_zero.mpr hy)]
+
+theorem sensitivity_eq_iff_charge_separation_eq (M : ModelAssumptions) (a b : Reaction) :
+    sensitivity M a = sensitivity M b ↔ a.chargeSeparation = b.chargeSeparation := by
+  simp [sensitivity, M.reference_charge_ne]
+
+theorem equal_sensitivity_rate_ratio (M : ModelAssumptions) (a b : Reaction) (o s : Solvent)
+    (hm : sensitivity M a = sensitivity M b)
+    (hn : a.specificResponse = b.specificResponse ∨ s.specific = o.specific) :
+    a.rate M.thermalEnergy s / b.rate M.thermalEnergy s =
+      a.rate M.thermalEnergy o / b.rate M.thermalEnergy o := by
+  have h : a.logRateRatio M.thermalEnergy o s = b.logRateRatio M.thermalEnergy o s := by
+    rw [two_parameter_relation, two_parameter_relation, hm]
+    rcases hn with hn | hn <;> simp [hn]
+  have h' := Real.logb_injOn_pos (show (1 : ℝ) < 10 by norm_num)
+    (Set.mem_Ioi.mpr (div_pos (rate_pos a _ s) (rate_pos a _ o)))
+    (Set.mem_Ioi.mpr (div_pos (rate_pos b _ s) (rate_pos b _ o))) h
+  apply (div_eq_div_iff (rate_pos b _ s).ne' (rate_pos b _ o).ne').2
+  simpa only [mul_comm] using
+    (div_eq_div_iff (rate_pos a _ o).ne' (rate_pos b _ o).ne').1 h'
+
+/-- Exact identifiability on the sampled solvents, including a scale identically zero. -/
+theorem common_slope_iff (M : ModelAssumptions) (r : Reaction) (o : Solvent)
+    {ι : Type*} (sample : ι → Solvent) :
+    (∃ m : ℝ, ∀ i, r.logRateRatio M.thermalEnergy o (sample i) =
+      m * ionisingPower M o (sample i)) ↔
+    r.specificResponse = 0 ∨ ∃ c : ℝ, ∀ i,
+      (sample i).specific - o.specific = c * ionisingPower M o (sample i) := by
+  let l := r.specificResponse / (M.thermalEnergy * Real.log 10)
+  have hlog (i : ι) := two_parameter_relation M r o (sample i)
+  change ∀ i, _ = _ + l * _ at hlog
+  constructor
+  · rintro ⟨m, hm⟩
+    by_cases h : r.specificResponse = 0
+    · exact Or.inl h
+    right
+    have hl : l ≠ 0 := div_ne_zero h (scale_ne M)
+    refine ⟨(m - sensitivity M r) / l, fun i => ?_⟩
+    rw [div_mul_eq_mul_div, eq_div_iff hl]
+    linarith only [hm i, hlog i]
+  · rintro (h | ⟨c, hc⟩)
+    · exact ⟨sensitivity M r, fun i => (grunwaldWinstein_relation M r o _).2 (Or.inl h)⟩
+    · refine ⟨sensitivity M r + l * c, fun i => ?_⟩
+      rw [hlog, hc]
+      ring
+
+/-- Scatter about every calibrated line has a one- or two-observation witness. -/
+theorem scatter_iff_observable_witness {ι : Type*} (Y L : ι → ℝ) :
+    (¬ ∃ m : ℝ, ∀ i, L i = m * Y i) ↔
+      (∃ i, Y i = 0 ∧ L i ≠ 0) ∨ (∃ i j, L i * Y j ≠ L j * Y i) := by
+  classical
+  constructor
+  · intro h
+    by_contra! hw
+    apply h
+    by_cases hY : ∃ i, Y i ≠ 0
+    · obtain ⟨i, hi⟩ := hY
+      exact ⟨L i / Y i, fun j => by
+        rw [div_mul_eq_mul_div, eq_div_iff hi]
+        exact hw.2 j i⟩
+    · push Not at hY
+      exact ⟨0, fun i => by simpa using hw.1 i (hY i)⟩
+  · rintro (⟨i, hy, hl⟩ | ⟨i, j, hij⟩) ⟨m, hm⟩
+    · exact hl (by simp [hm, hy])
+    · exact hij (by rw [hm i, hm j]; ring)
+
+/-- Different second coordinates at the same power force different observed log ratios. -/
+theorem matched_power_scatter (M : ModelAssumptions) (r : Reaction) (o a b : Solvent)
+    (hn : r.specificResponse ≠ 0) (hy : ionisingPower M o a = ionisingPower M o b)
+    (hab : a.specific ≠ b.specific) :
+    r.logRateRatio M.thermalEnergy o a ≠ r.logRateRatio M.thermalEnergy o b := by
+  rw [two_parameter_relation, two_parameter_relation, hy, ne_eq, add_right_inj]
+  exact fun h => hab (sub_left_inj.mp
+    (mul_left_cancel₀ (div_ne_zero hn (scale_ne M)) h))
+
+/-- An active collinear coordinate changes the fitted slope and produces no scatter. -/
+theorem proportional_second_coordinate_fit (M : ModelAssumptions) (r : Reaction) (o : Solvent)
+    {ι : Type*} (sample : ι → Solvent) (c : ℝ) (hc : c ≠ 0) (hn : r.specificResponse ≠ 0)
+    (h : ∀ i, (sample i).specific - o.specific = c * ionisingPower M o (sample i)) :
+    ∃ m : ℝ, m ≠ sensitivity M r ∧ ∀ i,
+      r.logRateRatio M.thermalEnergy o (sample i) = m * ionisingPower M o (sample i) := by
+  refine ⟨sensitivity M r + r.specificResponse / (M.thermalEnergy * Real.log 10) * c, ?_, ?_⟩
+  · simpa using mul_ne_zero (div_ne_zero hn (scale_ne M)) hc
+  · intro i
+    rw [two_parameter_relation, h]
+    ring
+
+/-- An explicit solvent series has Y = t and a varying second coordinate t.
+Both couplings are active: the observed slope is two while the charge sensitivity is one.
+This also exhibits a calibration satisfying all the model assumptions. -/
+theorem collinear_series_counterexample :
+    ∃ (M : ModelAssumptions) (r : Reaction) (o : Solvent) (sample : ℝ → Solvent),
+      r.specificResponse ≠ 0 ∧ sensitivity M r = 1 ∧ ∀ t : ℝ,
+        (sample t).specific - o.specific = t ∧ ionisingPower M o (sample t) = t ∧
+        r.logRateRatio M.thermalEnergy o (sample t) = 2 * t := by
+  have hq : Real.log 10 ≠ 0 := (Real.log_pos (by norm_num)).ne'
+  let ground : State := ⟨0, 0, 0⟩
+  let ref : Reaction := ⟨ground, ⟨1, Real.log 10, 0⟩, 1, one_pos⟩
+  let r : Reaction := ⟨ground, ⟨1, Real.log 10, Real.log 10⟩, 1, one_pos⟩
+  let M : ModelAssumptions := ⟨1, one_pos, ref, by simpa only [ref, ground, Reaction.chargeSeparation, sub_zero] using hq,
+    by simp [ref, ground, Reaction.specificResponse]⟩
+  refine ⟨M, r, ⟨0, 0⟩, fun t => ⟨t, t⟩, ?_, ?_, fun t => ⟨sub_zero _, ?_, ?_⟩⟩
+  · simpa only [r, ground, Reaction.specificResponse, sub_zero] using hq
+  · simp [M, ref, r, ground, sensitivity, Reaction.chargeSeparation, hq]
+  · rw [ionisingPower_of_reference]
+    simp [M, ref, ground, Reaction.chargeSeparation, hq]
+  · rw [logRateRatio_of_state_energies]
+    simp [M, r, ground, Reaction.chargeSeparation, Reaction.specificResponse]
+    field_simp [hq]
+    ring
+
+theorem modelAssumptions_bridge (M : ModelAssumptions) (r : Reaction) (o s : Solvent) :
+    0 < M.reference.rate M.thermalEnergy s ∧ sensitivity M M.reference = 1 ∧
+    (ionisingPower M o s = 0 ↔ s.ionising = o.ionising) ∧
+    (r.logRateRatio M.thermalEnergy o s = sensitivity M r * ionisingPower M o s ↔
+      r.specificResponse = 0 ∨ s.specific = o.specific) := by
+  refine ⟨rate_pos _ _ _, reference_unit_sensitivity M, ?_, grunwaldWinstein_relation M r o s⟩
+  rw [ionisingPower_of_reference, div_eq_zero_iff, mul_eq_zero, sub_eq_zero]
+  simp [M.reference_charge_ne, scale_ne M]
+
+end
+
+end ChemPaperLib.OrganicAndInorganic.GrunwaldWinsteinSolventScale

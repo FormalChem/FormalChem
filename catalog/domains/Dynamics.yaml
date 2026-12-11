@@ -30,19 +30,6 @@ entries:
       - "Every equilibrium of an asymptotically stable linearization satisfies the LaSalle confinement condition with the quadratic Lyapunov function of the linearized system"
     scope_notes: "Autonomous ordinary differential equations with continuously differentiable vector fields and compact sublevel sets. Non-claims: no construction algorithm for Lyapunov functions and no converse theorem outside the stated linear case."
 
-  - id: CAT-DYN-008
-    title: "Nagumo tangent condition and positive invariance of regions"
-    target_path: "ChemPaperLib/Dynamics/NagumoTangency.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-    primary_reference: "Nagumo, M., Uber die Lage der Integralkurven gewohnlicher Differentialgleichungen, Proceedings of the Physico-Mathematical Society of Japan 24 (1942), 551-559."
-    key_theorems:
-      - "A closed set is positively invariant for a locally Lipschitz vector field if and only if the vector field points into the set at every boundary point"
-      - "A convex closed region defined by differentiable inequalities is positively invariant exactly when each constraint functional has nonpositive orbital derivative on its active boundary"
-      - "A convex set invariant under a linear vector field is characterized by the nonpositivity of the support function at the outermost active boundary points"
-    scope_notes: "Closed subsets of finite-dimensional Euclidean space and locally Lipschitz autonomous vector fields. Non-claims: no invariance criteria for nonconvex sets and no probabilistic invariance statements."
-
   - id: CAT-DYN-009
     title: "Bendixson-Dulac negative criterion for planar flows"
     target_path: "ChemPaperLib/Dynamics/BendixsonDulac.lean"

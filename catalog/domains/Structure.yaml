@@ -42,19 +42,6 @@ entries:
       - "A connected molecular graph with a single cycle has spanning tree count equal to the cycle length"
     scope_notes: "Finite simple molecular graphs with the hydrogen-suppressed convention. Non-claims: no weighted tree counting with non unit weights and no enumeration of spanning forests of fixed size."
 
-  - id: CAT-STR-007
-    title: "Kuratowski planarity criterion and molecular embedding"
-    target_path: "ChemPaperLib/Structure/Planarity.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.Structure.MolecularGraph"
-    primary_reference: "Kuratowski, K., Sur le probleme des courbes gauches en topologie, Fundamenta Mathematicae 15 (1930), 271-283."
-    key_theorems:
-      - "A finite graph is planar if and only if it contains no subdivision of the complete graph on five vertices and no subdivision of the complete bipartite graph on three and three vertices"
-      - "A planar simple graph with at least three vertices satisfies the edge bound of three times the vertex count minus six"
-      - "Every planar graph admits a straight-line embedding with vertices at distinct points and edges drawn as noncrossing segments"
-    scope_notes: "Finite simple graphs and combinatorial planarity. Non-claims: no topological embedding uniqueness, no three-dimensional realizability and no chemical feasibility claims about specific drawings."
-
   - id: CAT-STR-009
     title: "Spectral radius bounds for molecular adjacency matrices"
     target_path: "ChemPaperLib/Structure/AdjacencySpectrum.lean"

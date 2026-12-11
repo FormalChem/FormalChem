@@ -1,0 +1,255 @@
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.List.Sort
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+# Spherical nuclear shells for one nucleon species
+
+In units of ℏ = 1 the spherical oscillator has N = 2r + ℓ. Each magnetic
+substate holds one nucleon of the chosen isospin. We resolve the coupled
+multiplets using the Casimir identity for L·S on a simultaneous eigenstate.
+
+To make the energy ordering independently checkable, we use a finite modified
+oscillator (N = 0,…,6). In dimensionless units its Hamiltonian is
+80 N − 2 [L² − N(N+3)/2] − 10 L·S, up to an additive constant. The L² term
+is a spherical central-field correction. These coefficients give an illustrative
+Mayer–Jensen ordering. Their magnitudes matter for major gaps. A uniform positive
+energy scale and a choice of zero are free. Within the first 126 occupations the
+small spacings are at most 24 units and the major gaps are at least 28 units.
+
+Binding energies are differences of independent-particle ground-state sums.
+Excitations are particle–hole promotions in this fixed field. Deformation,
+pairing, collective excitations and rearrangement of the potential are excluded.
+-/
+
+namespace ChemPaperLib.NuclearAndRadiochemistry.NuclearShellModel
+
+open Finset
+
+/-- Fix k = n_y + n_z. There are k+1 possible n_y, with n_x = N-k,
+n_z = k-n_y, and two spin projections for each Cartesian oscillator state. -/
+def oscillatorCapacity (N : ℕ) : ℕ := ∑ k ∈ range (N + 1), 2 * (k + 1)
+
+theorem oscillator_degeneracy (N : ℕ) : oscillatorCapacity N = (N + 1) * (N + 2) := by
+  induction N with
+  | zero => decide
+  | succ n ih =>
+    unfold oscillatorCapacity at ih ⊢
+    rw [sum_range_succ, ih]
+    ring
+
+def oscillatorClosure (N : ℕ) : ℕ := ∑ k ∈ range (N + 1), oscillatorCapacity k
+
+theorem oscillator_closures :
+    (List.range 7).map oscillatorClosure = [2, 8, 20, 40, 70, 112, 168] := by decide
+
+/-- Doubled magnetic projections −2j, −2j+2, …, 2j. -/
+def magneticWeights (twoJ : ℕ) : Finset ℤ :=
+  (range (twoJ + 1)).image (fun k : ℕ => 2 * (k : ℤ) - twoJ)
+
+theorem subshell_capacity (twoJ : ℕ) : (magneticWeights twoJ).card = twoJ + 1 := by
+  unfold magneticWeights
+  rw [card_image_of_injective, card_range]
+  intro a b h
+  dsimp at h
+  omega
+
+/-- Eigenvalue of (J²−L²−S²)/2 for s = 1/2. -/
+noncomputable def spinOrbit (l j : ℝ) : ℝ :=
+  (j * (j + 1) - l * (l + 1) - (1 / 2) * (1 / 2 + 1)) / 2
+
+theorem aligned_eigenvalue (l : ℕ) : spinOrbit l (l + 1 / 2) = l / 2 := by
+  unfold spinOrbit
+  ring
+
+/-- Parameter k labels ℓ = k+1, so the lower-j partner exists. -/
+theorem opposed_eigenvalue (k : ℕ) :
+    spinOrbit (k + 1) ((k + 1) - 1 / 2) = -((k : ℝ) + 2) / 2 := by
+  unfold spinOrbit
+  ring
+
+theorem spinOrbit_splitting (l : ℕ) (hl : 0 < l) :
+    spinOrbit l (l + 1 / 2) - spinOrbit l (l - 1 / 2) = (2 * l + 1) / 2 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hl.ne'
+  push_cast
+  rw [opposed_eigenvalue]
+  unfold spinOrbit
+  ring
+
+theorem aligned_energy_lt (l : ℕ) (hl : 0 < l) {κ : ℝ} (hκ : κ < 0) (center : ℝ) :
+    center + κ * spinOrbit l (l + 1 / 2) < center + κ * spinOrbit l (l - 1 / 2) := by
+  have hs := spinOrbit_splitting l hl
+  have h : spinOrbit l (l - 1 / 2) < spinOrbit l (l + 1 / 2) := by
+    linarith [Nat.cast_nonneg (α := ℝ) l]
+  exact add_lt_add_right (mul_lt_mul_of_neg_left h hκ) _
+
+/-- The shift of the highest-j member relative to its central-field energy. -/
+theorem intruder_shift_strictAnti {κ : ℝ} (hκ : κ < 0) :
+    StrictAnti (fun N : ℕ => κ * spinOrbit N (N + 1 / 2)) := by
+  intro a b hab
+  simpa only [aligned_eigenvalue] using
+    mul_lt_mul_of_neg_left (div_lt_div_of_pos_right (Nat.cast_lt.mpr hab) (by norm_num : (0:ℝ)<2)) hκ
+
+/-- Aligned ℓ=k or opposed ℓ=k+1. Both carry 2j=2k+1. -/
+inductive Multiplet where
+  | aligned (k : ℕ)
+  | opposed (k : ℕ)
+  deriving DecidableEq
+
+def Multiplet.ell : Multiplet → ℕ
+  | .aligned k => k
+  | .opposed k => k + 1
+
+def Multiplet.twoJ : Multiplet → ℕ
+  | .aligned k | .opposed k => 2 * k + 1
+
+def Multiplet.twiceLS : Multiplet → ℤ
+  | .aligned k => k
+  | .opposed k => -((k : ℤ) + 2)
+
+/-- The 3ℏω/2 zero point is absorbed into the energy origin. -/
+def orbitalEnergy (N : ℕ) (q : Multiplet) : ℤ :=
+  80 * (N : ℤ) + N * ((N : ℤ) + 3) - 2 * q.ell * ((q.ell : ℤ) + 1) - 5 * q.twiceLS
+
+theorem orbital_energy_formula (N : ℕ) (q : Multiplet) :
+    (orbitalEnergy N q : ℝ) =
+      80 * N - 2 * (q.ell * ((q.ell : ℝ) + 1) - N * ((N : ℝ) + 3) / 2) -
+        10 * spinOrbit q.ell (q.twoJ / 2) := by
+  cases q <;> simp [orbitalEnergy, Multiplet.ell, Multiplet.twoJ, Multiplet.twiceLS, spinOrbit] <;> ring
+
+/-- Each allowed radial node count gives ℓ=N−2r. An s orbital has just one branch. -/
+def shellMultiplets (N : ℕ) : List Multiplet :=
+  (List.range (N / 2 + 1)).flatMap fun r =>
+    match N - 2 * r with
+    | 0 => [.aligned 0]
+    | k + 1 => [.aligned (k + 1), .opposed k]
+
+/-- Each pair contains the energy and Pauli capacity of a single multiplet. -/
+def orderedLevels : List (ℤ × ℕ) :=
+  ((List.range 7).flatMap fun N =>
+    (shellMultiplets N).map fun q => (orbitalEnergy N q, q.twoJ + 1)).insertionSort
+    (fun a b => a.1 ≤ b.1)
+
+def spectrum : List ℤ := orderedLevels.flatMap fun p => List.replicate p.2 p.1
+
+/-- Zero-based slot. All spectral statements restrict the index to the basis. -/
+def slot (i : ℕ) : ℤ := spectrum[i]?.getD 0
+
+private theorem spectrum_size : spectrum.length = 168 := by decide +kernel
+
+theorem ordered_spectrum : MonotoneOn slot (Set.Iio spectrum.length) := by
+  have h : spectrum.IsChain (· ≤ ·) := by decide +kernel
+  intro i hi j hj hij
+  change i < spectrum.length at hi
+  change j < spectrum.length at hj
+  simpa [slot, hi, hj] using
+    (List.isChain_iff_pairwise.mp h).rel_get_of_le (a := ⟨i, hi⟩) (b := ⟨j, hj⟩) hij
+
+def magicNumbers : List ℕ := [2, 8, 20, 28, 50, 82, 126]
+
+/-- Occupations with a gap at least d after the last filled slot, up to 126. -/
+def closuresAt (d : ℤ) : List ℕ :=
+  ((List.range 126).filter fun i => decide (d ≤ slot (i + 1) - slot i)).map (· + 1)
+
+/-- Both extremal integer resolutions select exactly the same occupations. -/
+theorem magic_numbers_exact : closuresAt 25 = magicNumbers ∧ closuresAt 28 = magicNumbers := by
+  decide +kernel
+
+private theorem mem_closures {i : ℕ} (hi : i < 126) (d : ℤ) :
+    i + 1 ∈ closuresAt d ↔ d ≤ slot (i + 1) - slot i := by
+  simp [closuresAt, hi]
+
+/-- Independent-particle ground-state energy with the first n slots occupied. -/
+noncomputable def groundEnergy (e : ℕ → ℝ) (n : ℕ) : ℝ := ∑ i ∈ range n, e i
+
+/-- Energy required to remove the last particle from a system of n+1 particles. -/
+noncomputable def separation (e : ℕ → ℝ) (n : ℕ) : ℝ := groundEnergy e n - groundEnergy e (n + 1)
+
+theorem separation_energy_jump (e : ℕ → ℝ) (i : ℕ) :
+    separation e i - separation e (i + 1) = e (i + 1) - e i := by
+  simp only [separation, groundEnergy, sum_range_succ]
+  ring
+
+/-- All one-particle, one-hole excitation energies at occupation i+1. -/
+def promotions (e : ℕ → ℝ) (size i : ℕ) : Set ℝ :=
+  {δ | ∃ h p : ℕ, h ≤ i ∧ i < p ∧ p < size ∧ δ = e p - e h}
+
+theorem first_excitation_gap {e : ℕ → ℝ} {size i : ℕ}
+    (he : MonotoneOn e (Set.Iio size)) (hi : i + 1 < size) :
+    IsLeast (promotions e size i) (e (i + 1) - e i) := by
+  refine ⟨⟨i, i+1, le_rfl, Nat.lt_succ_self _, hi, rfl⟩, ?_⟩
+  rintro δ ⟨h, p, hh, hp, hsize, rfl⟩
+  have hi' : i < size := by omega
+  exact sub_le_sub (he hi hsize (by omega)) (he (lt_of_le_of_lt hh hi') hi' hh)
+
+noncomputable def physicalSlot (scale origin : ℝ) (i : ℕ) : ℝ := origin + scale * slot i
+
+structure ModelAssumptions where
+  scale : ℝ
+  origin : ℝ
+  resolution : ℝ
+  scale_pos : 0 < scale
+  small_lt : 24 * scale < resolution
+  large_ge : resolution ≤ 28 * scale
+
+/-- Separation-energy drop and the least particle–hole excitation use the same gap. -/
+theorem closed_shell_signatures {scale : ℝ} (hs : 0 < scale) (origin : ℝ)
+    {i : ℕ} (hi : i < 126) :
+    let e := physicalSlot scale origin
+    let jump := separation e i - separation e (i + 1)
+    jump = scale * ((slot (i + 1) - slot i : ℤ) : ℝ) ∧
+      IsLeast (promotions e spectrum.length i) jump := by
+  dsimp only
+  rw [separation_energy_jump]
+  constructor
+  · simp [physicalSlot]
+    ring
+  · apply first_excitation_gap
+    · intro a ha b hb hab
+      exact add_le_add_right (mul_le_mul_of_nonneg_left
+        (Int.cast_le.mpr (ordered_spectrum ha hb hab)) hs.le) _
+    · rw [spectrum_size]
+      omega
+
+/-- Bound-state witness. Removing particle 126 costs 154 units and removing
+particle 127 costs 126 units, so the drop across the last closure is 28. -/
+theorem model_exists : ∃ m : ModelAssumptions,
+    m.scale = 1 ∧ m.origin = -600 ∧ m.resolution = 26 ∧
+    separation (physicalSlot m.scale m.origin) 125 = 154 ∧
+    separation (physicalSlot m.scale m.origin) 126 = 126 := by
+  refine ⟨⟨1, -600, 26, by norm_num, by norm_num, by norm_num⟩, rfl, rfl, rfl, ?_⟩
+  have removal (n : ℕ) : separation (physicalSlot 1 (-600)) n = -(physicalSlot 1 (-600) n) := by
+    rw [separation, groundEnergy, groundEnergy, sum_range_succ]
+    ring
+  have h₁ : slot 125 = 446 := by decide +kernel
+  have h₂ : slot 126 = 474 := by decide +kernel
+  change separation (physicalSlot 1 (-600)) 125 = 154 ∧ separation (physicalSlot 1 (-600)) 126 = 126
+  norm_num [removal, physicalSlot, h₁, h₂]
+
+/-- A gap resolvable on the given energy scale characterizes the seven closures.
+At each such closure the separation-energy drop itself attains the excitation minimum. -/
+theorem modelAssumptions_bridge (m : ModelAssumptions) {i : ℕ} (hi : i < 126) :
+    let e := physicalSlot m.scale m.origin
+    let jump := separation e i - separation e (i + 1)
+    (i + 1 ∈ magicNumbers ↔ m.resolution ≤ jump) ∧
+      IsLeast (promotions e spectrum.length i) jump := by
+  dsimp only
+  obtain ⟨heq, hmin⟩ := closed_shell_signatures m.scale_pos m.origin hi
+  refine ⟨?_, hmin⟩
+  rw [heq]
+  constructor
+  · intro h
+    rw [← magic_numbers_exact.2, mem_closures hi] at h
+    have hd : (28 : ℝ) ≤ ((slot (i + 1) - slot i : ℤ) : ℝ) := by exact_mod_cast h
+    simpa [mul_comm] using m.large_ge.trans (mul_le_mul_of_nonneg_right hd m.scale_pos.le)
+  · contrapose!
+    intro h
+    rw [← magic_numbers_exact.1, mem_closures hi] at h
+    have hd : slot (i + 1) - slot i ≤ 24 := by omega
+    have hd' : ((slot (i + 1) - slot i : ℤ) : ℝ) ≤ 24 := by exact_mod_cast hd
+    simpa [mul_comm] using (mul_le_mul_of_nonneg_right hd' m.scale_pos.le).trans_lt m.small_lt
+
+end ChemPaperLib.NuclearAndRadiochemistry.NuclearShellModel

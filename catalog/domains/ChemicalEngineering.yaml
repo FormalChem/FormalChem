@@ -45,48 +45,6 @@ entries:
       - "The number of ideal stages is strictly decreasing in the reflux ratio and bounded below by the Fenske minimum-stage count at total reflux."
     scope_notes: "Binary distillation with constant molar overflow, saturated liquid feed and a single feed stage. Excludes non-ideal VLE, variable overflow and multiple feeds; the stage count is the integer obtained by the graphical recursion."
 
-  - id: CAT-CHE-010
-    title: "Effectiveness-NTU relations for heat exchangers"
-    target_path: "ChemPaperLib/ChemicalEngineering/EffectivenessNTU.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD"
-    primary_reference: "Incropera, F. P. and DeWitt, D. P., Fundamentals of Heat and Mass Transfer, 6th ed. (2007), Wiley, Ch. 11."
-    key_theorems:
-      - "For counterflow with heat capacity ratio C_r the effectiveness is epsilon = (1 - exp(-NTU(1 - C_r)))/(1 - C_r exp(-NTU(1 - C_r)))."
-      - "The effectiveness is strictly increasing in NTU and bounded above by one, with the bound approached only as the area tends to infinity."
-      - "For balanced flow with C_r = 1 the effectiveness reduces to NTU/(1 + NTU), which is strictly concave and increasing."
-    scope_notes: "Counterflow exchanger with constant heat capacities and overall coefficient, negligible heat loss and no phase change. Excludes crossflow and multipass geometries, which require different relations; epsilon is defined as the ratio of actual to maximum possible heat transfer."
-
-  - id: CAT-CHE-011
-    title: "Ergun equation for flow through packed beds"
-    target_path: "ChemPaperLib/ChemicalEngineering/ErgunPackedBed.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.HagenPoiseuille"
-    primary_reference: "Ergun, S., Fluid flow through packed columns, Chem. Eng. Prog. 48 (1952) 89-94."
-    key_theorems:
-      - "The Ergun equation gives the pressure drop per unit bed length as the sum of a viscous term proportional to (1 - eps)^2 mu u/(eps^3 d_p^2) and an inertial term proportional to (1 - eps) rho u^2/(eps^3 d_p)."
-      - "The pressure drop is strictly increasing in superficial velocity and strictly decreasing in particle diameter at fixed bed porosity."
-      - "The viscous term dominates at low Reynolds number and the inertial term at high Reynolds number, with the crossover at a particle Reynolds number of order one."
-    scope_notes: "Randomly packed bed of uniform spheres with constant porosity and no wall channelling. Excludes non-spherical particles, fluidization and two-phase flow; the coefficients 150 and 1.75 are empirical constants of the correlation."
-
-  - id: CAT-CHE-013
-    title: "Optimal time in consecutive first-order reactions"
-    target_path: "ChemPaperLib/ChemicalEngineering/ConsecutiveReactions.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.Flow"
-    primary_reference: "Fogler, H. S., Elements of Chemical Reaction Engineering, 5th ed. (2016), Prentice Hall, Ch. 8."
-    key_theorems:
-      - "For the first-order series A to B to C with rate constants k_1 and k_2, the intermediate concentration is c_B(t) = c_A0 k_1/(k_2 - k_1)(exp(-k_1 t) - exp(-k_2 t)) for unequal constants, with the limiting form t exp(-k_1 t) when they are equal."
-      - "The intermediate concentration is maximized at t_opt = ln(k_2/k_1)/(k_2 - k_1), and the maximum value is c_A0 (k_1/k_2)^(k_2/(k_2 - k_1))."
-      - "The maximum yield of the intermediate increases toward one as k_2/k_1 tends to zero, so a large separation of rate constants is required for high intermediate yield."
-    scope_notes: "Isothermal batch or plug-flow operation with irreversible first-order steps and no volume change. Excludes reversible steps, temperature programming and mass-transfer limitations; t_opt exists only for positive rate constants."
-
   - id: CAT-CHE-014
     title: "Two-film theory and overall mass-transfer coefficients"
     target_path: "ChemPaperLib/ChemicalEngineering/FilmTheory.lean"
@@ -101,20 +59,6 @@ entries:
       - "The overall resistance is the sum of the film resistances, so the slower film controls the transfer rate and the interfacial compositions lie on the equilibrium line."
       - "The interfacial composition is found where the line of slope -k_L/k_G through the bulk composition meets the equilibrium curve, and it moves monotonically with the film coefficient ratio."
     scope_notes: "Steady transfer across two stagnant films with linear equilibrium and no interfacial resistance or chemical reaction. Excludes surface renewal, eddy diffusion and Marangoni effects; the film thicknesses are model parameters."
-
-  - id: CAT-CHE-015
-    title: "Equilibrium conversion for reversible reactions"
-    target_path: "ChemPaperLib/ChemicalEngineering/EquilibriumConversion.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.LegendreStability"
-    primary_reference: "Levenspiel, O., Chemical Reaction Engineering, 3rd ed. (1999), Wiley, Ch. 5."
-    key_theorems:
-      - "For a reversible reaction A to B with equilibrium constant K the equilibrium conversion is X_eq = K/(1 + K) for unit stoichiometry in a constant-volume system."
-      - "The equilibrium conversion is strictly increasing in K, so for an exothermic reaction it decreases monotonically with temperature at fixed pressure."
-      - "The reactor volume required to reach a conversion below X_eq grows without bound as the conversion approaches X_eq."
-    scope_notes: "Single reversible reaction with ideal solution thermodynamics and no volume change. Excludes multiple reactions, non-ideal activities and in-situ separation; X_eq is the thermodynamic ceiling of the stated reaction system."
 
   - id: CAT-CHE-016
     title: "Adiabatic energy balance and steady-state multiplicity"
@@ -187,17 +131,3 @@ entries:
       - "The critical moisture content marks the transition to the falling-rate period, where the rate is proportional to the free moisture content above the equilibrium value."
       - "The total drying time is the sum of the constant-rate and falling-rate contributions and is strictly increasing in the initial moisture content and strictly decreasing in the air velocity."
     scope_notes: "Convective drying of a wet solid with a constant air state, negligible shrinkage and no internal temperature gradients. Excludes case hardening, bound-water diffusion and intermittent drying; the periods are defined by the observed rate curve."
-
-  - id: CAT-CHE-021
-    title: "Pinch analysis targets for heat exchanger networks"
-    target_path: "ChemPaperLib/ChemicalEngineering/PinchAnalysis.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD"
-    primary_reference: "Linnhoff, B. and Hindmarsh, E., The pinch design method for heat exchanger networks, Chem. Eng. Sci. 38 (1983) 745-763."
-    key_theorems:
-      - "After shifting the hot composite curve down by the minimum approach temperature, the minimum hot and cold utility duties equal the extremes of the cumulative enthalpy surplus of the combined composite curves."
-      - "The pinch point is the location where the cumulative surplus attains its minimum, and it divides the network into subproblems that can be designed independently without loss of utility optimality."
-      - "Increasing the minimum approach temperature increases the required utility duty monotonically and decreases the required exchanger area monotonically."
-    scope_notes: "Pinch analysis for steady-state networks with constant heat capacities, a single minimum approach temperature and no phase change in the intervals. Excludes pressure-dependent latent heats and network topology constraints such as forbidden matches."

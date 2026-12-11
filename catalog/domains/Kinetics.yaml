@@ -58,20 +58,6 @@ entries:
       - "At equilibrium every elementary step satisfies detailed balance, so each forward rate equals its reverse rate."
     scope_notes: "Elementary steps with mass-action kinetics and concentration-based equilibrium constants at fixed temperature; activity corrections and non-elementary composite mechanisms are excluded."
 
-  - id: CAT-KIN-008
-    title: "Eyring transition state theory and activation parameters"
-    target_path: "ChemPaperLib/Kinetics/TransitionStateTheory.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.CollisionTheory"
-    primary_reference: "Eyring, The Activated Complex in Chemical Reactions, Journal of Chemical Physics 3 (1935), 107-115; Evans and Polanyi, Some Applications of the Transition State Method, Transactions of the Faraday Society 31 (1935), 875-894"
-    key_theorems:
-      - "The rate constant equals the transmission coefficient times k T over h times the exponential of minus the activation Gibbs energy over R T."
-      - "In partition function form the rate constant is k T over h times the ratio of the activated complex partition function to the reactant partition functions with one translational degree removed."
-      - "The activation enthalpy and entropy follow from the temperature derivative and the intercept of the Eyring plot respectively."
-    scope_notes: "Quasi-equilibrium between reactants and a dividing surface in the configuration space, with unit transmission coefficient unless stated; recrossing, tunneling and nonequilibrium corrections are excluded."
-
   - id: CAT-KIN-009
     title: "Lindemann-Hinshelwood falloff of unimolecular reactions"
     target_path: "ChemPaperLib/Kinetics/LindemannFalloff.lean"
