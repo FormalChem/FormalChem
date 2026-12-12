@@ -31,21 +31,6 @@ entries:
       - "The number of ideal stages is strictly decreasing in the reflux ratio and bounded below by the Fenske minimum-stage count at total reflux."
     scope_notes: "Binary distillation with constant molar overflow, saturated liquid feed and a single feed stage. Excludes non-ideal VLE, variable overflow and multiple feeds; the stage count is the integer obtained by the graphical recursion."
 
-  - id: CAT-CHE-014
-    title: "Two-film theory and overall mass-transfer coefficients"
-    target_path: "ChemPaperLib/ChemicalEngineering/FilmTheory.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.FickDiffusion"
-      - "ChemPaperLib.ChemicalEngineering.HenryLaw"
-    primary_reference: "Treybal, R. E., Mass-Transfer Operations, 3rd ed. (1980), McGraw-Hill, Ch. 3."
-    key_theorems:
-      - "The two-film theory gives the overall gas-phase coefficient 1/K_G = 1/k_G + m/k_L, with m the slope of the equilibrium line."
-      - "The overall resistance is the sum of the film resistances, so the slower film controls the transfer rate and the interfacial compositions lie on the equilibrium line."
-      - "The interfacial composition is found where the line of slope -k_L/k_G through the bulk composition meets the equilibrium curve, and it moves monotonically with the film coefficient ratio."
-    scope_notes: "Steady transfer across two stagnant films with linear equilibrium and no interfacial resistance or chemical reaction. Excludes surface renewal, eddy diffusion and Marangoni effects; the film thicknesses are model parameters."
-
   - id: CAT-CHE-016
     title: "Adiabatic energy balance and steady-state multiplicity"
     target_path: "ChemPaperLib/ChemicalEngineering/AdiabaticReactor.lean"
@@ -103,17 +88,3 @@ entries:
       - "For a binary feed the retentate and permeate compositions satisfy the component material balances with the stage cut, and the permeate composition is the flow-weighted average of the local permeate."
       - "The achievable separation factor is bounded by the ratio of permeances and increases with the pressure ratio across the membrane."
     scope_notes: "Isothermal permeation through a dense homogeneous membrane with constant permeabilities and negligible concentration polarization. Excludes asymmetric and mixed-matrix membranes, plasticization and countercurrent module design; the bound concerns a single-stage module."
-
-  - id: CAT-CHE-020
-    title: "Constant-rate and falling-rate drying periods"
-    target_path: "ChemPaperLib/ChemicalEngineering/DryingKinetics.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.HenryLaw"
-    primary_reference: "Treybal, R. E., Mass-Transfer Operations, 3rd ed. (1980), McGraw-Hill, Ch. 7."
-    key_theorems:
-      - "In the constant-rate period the drying rate is proportional to the difference between the surface vapour pressure and the bulk partial pressure, and it is independent of the moisture content."
-      - "The critical moisture content marks the transition to the falling-rate period, where the rate is proportional to the free moisture content above the equilibrium value."
-      - "The total drying time is the sum of the constant-rate and falling-rate contributions and is strictly increasing in the initial moisture content and strictly decreasing in the air velocity."
-    scope_notes: "Convective drying of a wet solid with a constant air state, negligible shrinkage and no internal temperature gradients. Excludes case hardening, bound-water diffusion and intermittent drying; the periods are defined by the observed rate curve."

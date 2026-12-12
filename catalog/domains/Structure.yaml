@@ -2,19 +2,6 @@ domain: Structure
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-STR-003
-    title: "Counting alkane constitutional isomers by cycle index"
-    target_path: "ChemPaperLib/Structure/AlkaneIsomers.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.Structure.PolyaEnumeration"
-    primary_reference: "Polya, G., Kombinatorische Anzahlbestimmungen fur Gruppen, Graphen und chemische Verbindungen, Acta Mathematica 68 (1937), 145-254."
-    key_theorems:
-      - "Alkane constitutional isomers with a fixed carbon count are unlabelled carbon trees with maximum carbon degree four, counted by a recursive cycle index functional equation"
-      - "The recursive equation for the number of rooted alkyl radicals terminates and yields finite counts for every carbon number"
-      - "The count of alkane isomers equals the coefficient sequence of the species decomposition obtained from the functional equation for radicals"
-    scope_notes: "Unlabelled carbon skeletons with carbon degree at most four and implicit hydrogens. Non-claims: no stereoisomer counting, no heteroatom substitution and no conformer counts."
-
   - id: CAT-STR-005
     title: "Unlabelled trees with maximum degree four"
     target_path: "ChemPaperLib/Structure/DegreeBoundedTrees.lean"
@@ -120,19 +107,6 @@ entries:
       - "The Hosoya index multiplies over connected components and is at most the corresponding quantity for the path among trees of the same order"
     scope_notes: "Finite simple graphs and trees. Non-claims: no boiling point correlations and no enumeration algorithm complexity claims."
 
-  - id: CAT-STR-017
-    title: "Canonical labelling and the Morgan algorithm"
-    target_path: "ChemPaperLib/Structure/CanonicalLabelling.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.Structure.DegreeSequences"
-    primary_reference: "Morgan, H.L., The generation of a unique machine description for chemical structures, Journal of Chemical Documentation 5 (1965), 107-113."
-    key_theorems:
-      - "Iterated extended connectivity refinement assigns to each vertex a label that is invariant under graph isomorphism"
-      - "The refinement reaches a fixed point in at most a number of rounds bounded by the vertex count"
-      - "Vertices in the same orbit of the automorphism group always receive identical refinement labels, while the converse can fail on regular graphs"
-    scope_notes: "Finite molecular graphs with iterated neighbour label aggregation. Non-claims: no claim that refinement decides graph isomorphism and no canonical form uniqueness in the presence of ties."
-
   - id: CAT-STR-018
     title: "Colour refinement and one-dimensional Weisfeiler-Leman stability"
     target_path: "ChemPaperLib/Structure/ColourRefinement.lean"
@@ -199,17 +173,3 @@ entries:
       - "For an octahedral complex with two distinguishable monodentate ligands the rotation group yields distinct patterns indexed by the cycle index of the octahedral rotation group"
       - "Counting with the full symmetry group including reflections gives achiral patterns, and counting with rotations alone gives the total including enantiomeric pairs"
     scope_notes: "Idealized tetrahedral and octahedral coordination geometries with indistinguishable ligands of specified multiplicities. Non-claims: no counting for fluxional or distorted geometries and no assignment of absolute configuration labels."
-
-  - id: CAT-STR-025
-    title: "Coordination number, degree bounds and molecular formula constraints"
-    target_path: "ChemPaperLib/Structure/ValenceConstraints.lean"
-    difficulty: Starter
-    prerequisites:
-      - "ChemPaperLib.Structure.DegreeSequences"
-      - "ChemPaperLib.Structure.MolecularGraph"
-    primary_reference: "Trinajstic, N., Chemical Graph Theory (2nd ed., 1992), Ch. 2."
-    key_theorems:
-      - "A hydrogen-suppressed molecular graph has maximum degree at most four, and the sum of degrees equals twice the number of bonds"
-      - "For a connected acyclic skeleton the number of hydrogens equals two plus the sum over carbon vertices of four minus the carbon degree"
-      - "The number of rings in a connected skeleton equals the cycle rank, which fixes the hydrogen count through the degree sum identity"
-    scope_notes: "Hydrogen-suppressed valence structures with the octet constraint and degree bound four. Non-claims: no electronic structure validity, no radical or charge bookkeeping beyond explicit extensions."

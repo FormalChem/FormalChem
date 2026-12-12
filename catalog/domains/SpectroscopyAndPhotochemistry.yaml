@@ -2,34 +2,6 @@ domain: SpectroscopyAndPhotochemistry
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-SPEC-006
-    title: "Franck-Condon factors, vertical transitions and the reflection principle"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/FranckCondon.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes"
-    primary_reference: "Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. IV"
-    key_theorems:
-      - "The vibronic transition probability factorizes into an electronic part and the squared overlap of the initial and final vibrational wavefunctions, the Franck-Condon factor."
-      - "The squared overlap is largest for final vibrational levels whose classical turning points lie near the equilibrium geometry of the initial state, which yields the reflection principle."
-      - "For harmonic oscillators with equal frequencies and a displaced equilibrium geometry the overlap probabilities form a Poisson distribution in the vibrational quantum number."
-    scope_notes: "Born-Oppenheimer separation with a vertical electronic transition and harmonic vibrational states; Duschinsky rotation of normal coordinates and non-Condon effects are excluded."
-
-  - id: CAT-SPEC-007
-    title: "Two-level Rabi oscillation and the rotating wave approximation"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients"
-    primary_reference: "Allen and Eberly, Optical Resonance and Two-Level Atoms (1975), Ch. 2"
-    key_theorems:
-      - "Under the rotating wave approximation the excited-state population oscillates as the squared sine of half the generalized Rabi frequency times time."
-      - "At exact resonance the oscillation amplitude reaches one, and the generalized Rabi frequency reduces to the on-resonance Rabi frequency."
-      - "Detuning increases the oscillation frequency and decreases its amplitude, with the amplitude given by the squared ratio of Rabi frequency to generalized Rabi frequency."
-    scope_notes: "Closed two-level system driven by a classical monochromatic field with negligible relaxation and counter-rotating terms dropped; spontaneous emission and dephasing require the optical Bloch equations instead."
-
   - id: CAT-SPEC-008
     title: "Fermi golden rule and the regime of exponential decay"
     target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean"
@@ -43,34 +15,6 @@ entries:
       - "The survival probability of the initial state decays exponentially at times long compared with the inverse level spacing but short compared with the recurrence time."
       - "The golden rule rate is proportional to the square of the perturbation strength in the perturbative regime."
     scope_notes: "Time-dependent perturbation theory to first order with a quasi-continuum of final states and a smooth density of states; strong-coupling Rabi physics and short-time quadratic growth are excluded from the rate statement."
-
-  - id: CAT-SPEC-010
-    title: "Raman scattering, Stokes-anti-Stokes ratio and polarizability selection rule"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/RamanScattering.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes"
-    primary_reference: "Herzberg, Molecular Spectra and Molecular Structure II: Infrared and Raman Spectra of Polyatomic Molecules (1945), Ch. II"
-    key_theorems:
-      - "The Raman shift equals the vibrational energy difference, so scattered light is displaced from the excitation frequency by a molecular vibrational quantum."
-      - "The ratio of anti-Stokes to Stokes intensities equals the exponential of minus the vibrational energy over k T."
-      - "A vibrational mode is Raman active exactly when the derivative of the polarizability with respect to the normal coordinate is nonzero."
-    scope_notes: "Nonresonant Raman scattering in the Placzek polarizability approximation with harmonic vibrations; resonance Raman enhancement and surface enhancement are excluded."
-
-  - id: CAT-SPEC-011
-    title: "Atomic term symbols, Russell-Saunders coupling and Hund's rules"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/TermSymbols.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization"
-    primary_reference: "Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. V"
-    key_theorems:
-      - "Russell-Saunders coupling composes orbital and spin angular momenta into total angular momentum with quantum numbers between the absolute difference and the sum."
-      - "Hund's rules order the terms of a given configuration by maximum spin multiplicity first and maximum orbital angular momentum second."
-      - "Spin-orbit coupling splits a term into levels spaced according to the Lande interval rule, proportional to the larger total angular momentum quantum number."
-    scope_notes: "Light atoms in the LS-coupling limit with a well-defined configuration; intermediate and jj coupling regimes are excluded, and Hund's rules are ordering heuristics whose derivation requires explicit exchange integrals."
 
   - id: CAT-SPEC-012
     title: "Zeeman effect, Lande g-factor and magnetic sublevel splitting"
@@ -99,20 +43,6 @@ entries:
       - "The hyperfine splitting is proportional to the scalar product of electronic and nuclear angular momenta, giving the interval rule in the quantum number F."
       - "Electric dipole selection rules require no change of nuclear spin and allow changes of F consistent with the electronic transition selection rules."
     scope_notes: "First-order hyperfine interaction for a single nucleus with spin, in the weak-field limit; quadrupole coupling constants and second-order effects are treated only as given parameters."
-
-  - id: CAT-SPEC-015
-    title: "Steady-state fluorescence anisotropy and the Perrin equation"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients"
-    primary_reference: "Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed. (2006), Ch. 10"
-    key_theorems:
-      - "The steady-state anisotropy of a fluorophore with a single exponential lifetime follows the Perrin equation, equal to the limiting anisotropy divided by one plus the lifetime over the rotational correlation time."
-      - "The limiting anisotropy for one-photon excitation of a randomly oriented sample is two fifths, and the anisotropy of a fully depolarized signal is zero."
-      - "The rotational correlation time is proportional to viscosity times volume over k T, so the anisotropy decreases with increasing viscosity at fixed lifetime."
-    scope_notes: "Isotropic rotational diffusion of a spherical rotor with a single fluorescence lifetime and no energy transfer or static orientation; hindered rotors and multi-exponential decays are excluded."
 
   - id: CAT-SPEC-016
     title: "Foerster resonance energy transfer and the sixth-power distance law"

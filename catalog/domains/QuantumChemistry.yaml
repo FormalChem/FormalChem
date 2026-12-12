@@ -121,19 +121,6 @@ entries:
       - "Hellmann-Feynman forces alone are exact only for basis sets independent of nuclear coordinates"
     scope_notes: "Variational wavefunctions expanded in atom-centred basis functions that depend on nuclear positions. Non-claims: no nuclear relaxation algorithms and no claims of gradient accuracy for nonvariational methods."
 
-  - id: CAT-QC-018
-    title: "Slater-Condon rules for matrix elements between determinants"
-    target_path: "ChemPaperLib/QuantumChemistry/SlaterCondonRules.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.SlaterDeterminant"
-    primary_reference: "Slater, J.C., The theory of complex spectra, Physical Review 34 (1929), 1293-1322."
-    key_theorems:
-      - "Determinants differing in more than two spin orbitals have vanishing matrix elements for any two-body Hamiltonian"
-      - "Determinants differing in one spin orbital couple through a Fock-type sum of one- and two-electron integrals"
-      - "Determinants differing in two spin orbitals couple through a single antisymmetrized two-electron integral"
-    scope_notes: "Orthonormal spin orbital sets and spin-independent two-body Hamiltonians in a finite basis. Non-claims: no three-body operators and no open-shell configuration state functions beyond the stated determinant rules."
-
   - id: CAT-QC-019
     title: "Second quantization, anticommutation and Wick theorem"
     target_path: "ChemPaperLib/QuantumChemistry/SecondQuantization.lean"
@@ -173,19 +160,6 @@ entries:
       - "Selection rules for magnetic quantum numbers follow from the vanishing of Clebsch-Gordan coefficients outside the allowed range"
       - "The reduced matrix element is the same for all components of a tensor operator, which makes the dependence on orientation purely geometric"
     scope_notes: "Finite-dimensional representations of the angular momentum algebra with spherical tensor operators. Non-claims: no continuous-group analogue and no claims about the numerical reduction scheme."
-
-  - id: CAT-QC-022
-    title: "Clebsch-Gordan series and addition of angular momenta"
-    target_path: "ChemPaperLib/QuantumChemistry/ClebschGordan.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.AngularMomentum"
-    primary_reference: "Sakurai, J.J., Modern Quantum Mechanics (2nd ed., 2011), Ch. 3."
-    key_theorems:
-      - "The tensor product of two irreducible angular momentum representations decomposes into a direct sum of irreducibles with total quantum numbers ranging from the absolute difference to the sum"
-      - "The dimension identity for the decomposition holds for all admissible half-integer quantum numbers"
-      - "The coupled basis is related to the uncoupled product basis by a unitary Clebsch-Gordan matrix whose entries vanish unless the magnetic quantum numbers add up"
-    scope_notes: "Finite-dimensional irreducible representations of the angular momentum algebra. Non-claims: no recoupling coefficients beyond the stated series and no continuous spectrum."
 
   - id: CAT-QC-023
     title: "Fermi golden rule from time-dependent perturbation theory"

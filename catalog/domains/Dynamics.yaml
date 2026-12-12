@@ -2,48 +2,6 @@ domain: Dynamics
 layer: 1
 layer_name: "Mathematical & Systems Foundations"
 entries:
-  - id: CAT-DYN-006
-    title: "Lotka-Volterra planar system: first integral and center"
-    target_path: "ChemPaperLib/Dynamics/LotkaVolterra.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.FirstIntegrals"
-    primary_reference: "Hirsch, M.W., Smale, S. and Devaney, R.L., Differential Equations, Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 4."
-    key_theorems:
-      - "The classical two-species Lotka-Volterra system possesses the conserved function combining logarithmic and linear terms on the positive quadrant"
-      - "The positive interior equilibrium is a center whose level curves bound a foliation of a neighbourhood by periodic orbits"
-      - "The time average of each species along a periodic orbit equals the corresponding interior equilibrium coordinate"
-    scope_notes: "Two-species conservative Lotka-Volterra dynamics on the open positive quadrant. Non-claims: no generalization to three or more species where the first integral generally fails and no asymptotic stability of the interior equilibrium."
-
-  - id: CAT-DYN-011
-    title: "Brusselator steady-state stability and Hopf onset"
-    target_path: "ChemPaperLib/Dynamics/Brusselator.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.LinearSystems"
-    primary_reference: "Prigogine, I. and Lefever, R., Symmetry breaking instabilities in dissipative systems II, Journal of Chemical Physics 48 (1968), 1695-1700."
-    key_theorems:
-      - "The unique positive steady state of the Brusselator loses stability exactly when the parameter product threshold is crossed"
-      - "At the threshold the Jacobian has a purely imaginary pair of eigenvalues and its trace changes sign"
-      - "Below the threshold the positive steady state is asymptotically stable for all positive parameter values in the admissible range"
-    scope_notes: "Two-variable Brusselator dynamics with positive parameters and linearized stability criteria. Non-claims: no global existence proof of periodic orbits and no spatial pattern formation."
-
-  - id: CAT-DYN-013
-    title: "Saddle-node bifurcation normal form"
-    target_path: "ChemPaperLib/Dynamics/SaddleNodeBifurcation.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.ScalarFlows"
-    primary_reference: "Strogatz, S.H., Nonlinear Dynamics and Chaos (2nd ed., 2015), Ch. 3."
-    key_theorems:
-      - "The normal form of a saddle-node bifurcation of a scalar flow has two equilibria for one sign of the parameter and none for the other"
-      - "At the bifurcation value the equilibrium is nonhyperbolic with vanishing derivative and nonvanishing second derivative"
-      - "Coordinate change brings a generic scalar fold to the normal form up to higher-order terms"
-    scope_notes: "Scalar autonomous flows with a one-dimensional parameter and generic nondegeneracy conditions. Non-claims: no higher-codimension bifurcations and no global bifurcation theory."
-
   - id: CAT-DYN-014
     title: "Poincare-Bendixson theorem for planar flows"
     target_path: "ChemPaperLib/Dynamics/PoincareBendixson.lean"
@@ -57,20 +15,6 @@ entries:
       - "A trajectory entering a compact positively invariant annulus that excludes equilibria approaches a periodic orbit contained in the annulus"
       - "A planar system whose omega-limit set contains a nonconstant recurrent point has a periodic orbit as its limit set"
     scope_notes: "Planar continuously differentiable systems on open subsets of the plane. Non-claims: no three-dimensional analogue, which fails in general, and no quantitative period estimates."
-
-  - id: CAT-DYN-015
-    title: "Hartman-Grobman linearization theorem"
-    target_path: "ChemPaperLib/Dynamics/HartmanGrobman.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.LinearSystems"
-    primary_reference: "Perko, L., Differential Equations and Dynamical Systems (3rd ed., 2001), Ch. 2."
-    key_theorems:
-      - "Near a hyperbolic equilibrium a continuously differentiable flow is topologically conjugate to its linearization"
-      - "The conjugating homeomorphism preserves orbit structure and the sense of time"
-      - "Spectral conditions of the linearization determine the local topological type up to conjugacy"
-    scope_notes: "Local flow near a hyperbolic equilibrium in finite dimensions, with continuous differentiability of the vector field. Non-claims: no differentiability of the conjugacy and no nonhyperbolic case."
 
   - id: CAT-DYN-016
     title: "Stable and unstable manifold theorem"
