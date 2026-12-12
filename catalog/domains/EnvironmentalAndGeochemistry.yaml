@@ -2,21 +2,6 @@ domain: EnvironmentalAndGeochemistry
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-ENV-006
-    title: "Retardation of contaminants in advective-dispersive transport"
-    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/ContaminantTransport.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow"
-      - "ChemPaperLib.ChemicalEngineering.FickDiffusion"
-    primary_reference: "Fetter, C. W., Contaminant Hydrogeology, 2nd ed. (1999), Prentice Hall, Ch. 5."
-    key_theorems:
-      - "With linear equilibrium sorption the transport equation reduces to the advection-dispersion equation with a retardation factor R = 1 + (rho_b/theta) K_d."
-      - "The retarded front velocity is v/R, so the arrival time at a fixed distance is strictly increasing in the distribution coefficient and in the bulk density."
-      - "For a step input the breakthrough concentration is the complementary error function of (x - v t/R)/(2 sqrt(D t/R)), which tends to a sharp front as dispersion tends to zero."
-    scope_notes: "One-dimensional saturated flow with linear instantaneous sorption, constant porosity and dispersion coefficient, and a conservative aqueous species. Excludes rate-limited sorption, non-linear isotherms and biodegradation."
-
   - id: CAT-ENV-007
     title: "Gas-particle partitioning of semivolatile organics"
     target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/GasParticlePartitioning.lean"
@@ -30,20 +15,6 @@ entries:
       - "The particle-bound fraction is theta = K_p TSP/(1 + K_p TSP), strictly increasing in K_p and in total suspended particulate mass."
       - "Partitioning favours the particle phase for compounds of low vapour pressure, and the bound fraction is strictly decreasing in the subcooled liquid vapour pressure."
     scope_notes: "Absorption into a quasi-ideal organic aerosol phase at equilibrium with constant temperature and no chemical reaction. Excludes adsorption to mineral surfaces, aerosol-phase non-ideality and kinetic mass transfer; K_p is defined per unit particulate mass."
-
-  - id: CAT-ENV-009
-    title: "Transition-state theory of mineral dissolution"
-    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/MineralDissolution.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SurfaceAndCatalysis.EyringTST"
-    primary_reference: "Lasaga, A. C., Kinetic Theory in the Earth Sciences (1998), Princeton University Press, Ch. 4."
-    key_theorems:
-      - "The surface-normalized dissolution rate is k (1 - exp(-Delta G/(R T))) with Delta G the Gibbs free energy of reaction driving dissolution."
-      - "For small driving force the rate is linear in the affinity, giving the near-equilibrium linear rate law, while far from equilibrium the rate saturates at the forward rate constant k."
-      - "The rate is strictly increasing in the affinity and strictly increasing in temperature through the Arrhenius dependence of the rate constant."
-    scope_notes: "Elementary dissolution at a uniform surface with a single rate-determining step and no precipitation. Excludes surface area evolution, inhibition by dissolved products, and pH-dependent speciation of the surface; the affinity term is the detailed-balance factor."
 
   - id: CAT-ENV-011
     title: "Dry deposition velocity and pollutant removal"
@@ -72,20 +43,6 @@ entries:
       - "The biomagnification factor across one trophic level is the ratio of predator to prey lipid-normalized concentrations and exceeds one exactly when dietary uptake outpaces elimination."
       - "The elimination half-life is ln 2 divided by the elimination rate constant, and the concentration approaches its steady-state value monotonically from below."
     scope_notes: "Single-compartment first-order toxicokinetics with constant exposure and no metabolism saturations. Excludes growth dilution, maternal transfer and multi-compartment physiology; the factors are defined on a lipid or organic-carbon normalized basis."
-
-  - id: CAT-ENV-015
-    title: "Equilibrium fugacity partitioning among environmental compartments"
-    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/FugacityModel.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.HenryLaw"
-    primary_reference: "Mackay, D., Multimedia Environmental Models: The Fugacity Approach, 2nd ed. (2001), Lewis Publishers, Ch. 3."
-    key_theorems:
-      - "In an equilibrium level-one fugacity model the amount in compartment i is the product of its fugacity capacity, its volume and the common fugacity, so all compartments share one fugacity."
-      - "The common fugacity equals the total mass divided by the sum of the volume-weighted fugacity capacities, and the mass fraction in each compartment is its capacity share."
-      - "The compartment share is strictly increasing in its own fugacity capacity and independent of every other compartment's mass."
-    scope_notes: "Closed, equilibrated system of homogeneous compartments with linear partitioning and no degradation or advection. Excludes reaction, intercompartmental transport and non-linear sorption; fugacity capacities are constants of the model."
 
   - id: CAT-ENV-016
     title: "Surface complexation and pH-dependent surface charge"

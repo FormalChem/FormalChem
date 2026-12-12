@@ -2,21 +2,6 @@ domain: Electrochemistry
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-EC-008
-    title: "Nernst-Planck transport and transport numbers"
-    target_path: "ChemPaperLib/Electrochemistry/NernstPlanck.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.Transport"
-      - "ChemPaperLib.Electrochemistry.ElectrochemicalPotential"
-    primary_reference: "Newman, J. and Thomas-Alyea, K. E., Electrochemical Systems, 3rd ed. (2004), Wiley, Ch. 4."
-    key_theorems:
-      - "The ionic flux is J_i = -D_i grad c_i - (z_i F D_i/(R T)) c_i grad phi, the sum of a diffusion and a migration term."
-      - "In the electroneutrality approximation the current density is determined by the conductivity, with transport numbers t_i = z_i^2 D_i c_i / sum_j z_j^2 D_j c_j summing to one."
-      - "For a binary electrolyte the conductivity equals z^2 F^2 (D_+ + D_-) c/(R T) and the salt diffusion coefficient is the harmonic combination of the ion diffusivities."
-    scope_notes: "Dilute-solution theory with constant diffusivities, isothermal conditions and local electroneutrality outside thin space-charge layers. Excludes concentrated-solution activity corrections, solvation-sheath effects and convection; transport numbers are defined for this model only."
-
   - id: CAT-EC-009
     title: "Diffusion-limited current and the mass-transfer coefficient"
     target_path: "ChemPaperLib/Electrochemistry/LimitingCurrent.lean"
@@ -87,20 +72,6 @@ entries:
       - "The Debye-Huckel-Onsager limiting law gives Lambda = Lambda_0 - (A + B Lambda_0) sqrt(c), linear in the square root of concentration."
       - "The molar conductivity is strictly decreasing in the square root of concentration in the limiting-law regime, and the ratio Lambda/Lambda_0 tends to one as c tends to zero."
     scope_notes: "Dilute binary electrolyte with the relaxation and electrophoretic corrections treated to first order in the square root of concentration. Excludes ion association, solvation changes and high-field effects; the coefficient A and B are functions of temperature, viscosity and dielectric constant only."
-
-  - id: CAT-EC-016
-    title: "Gouy-Chapman diffuse layer and Grahame equation"
-    target_path: "ChemPaperLib/Electrochemistry/GouyChapman.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.DebyeHuckelActivity"
-    primary_reference: "Grahame, D. C., The electrical double layer and the theory of electrocapillarity, Chem. Rev. 41 (1947) 441-501."
-    key_theorems:
-      - "The Poisson-Boltzmann equation for a planar charged wall in a symmetric electrolyte has the closed-form potential phi(x) = (2 R T/F) artanh(tanh(F psi_0/(4 R T)) exp(-kappa x)), with kappa the inverse Debye length."
-      - "The diffuse-layer charge density satisfies the Grahame equation sigma = sqrt(8 R T epsilon c) sinh(F psi_0/(2 R T))."
-      - "The differential capacitance of the diffuse layer has a minimum at the potential of zero charge and is symmetric about it for a symmetric electrolyte."
-    scope_notes: "Planar, uniformly charged wall in contact with a symmetric point-charge electrolyte at the mean-field level. Excludes specifically adsorbed ions, finite ion size (Stern layer), and dielectric saturation; the capacitance minimum belongs to the diffuse-layer model alone."
 
   - id: CAT-EC-018
     title: "Cottrell current for a potential step"

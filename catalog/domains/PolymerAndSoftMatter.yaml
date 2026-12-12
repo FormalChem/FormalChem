@@ -2,20 +2,6 @@ domain: PolymerAndSoftMatter
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-POLY-002
-    title: "Radius of gyration of an ideal chain"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/RadiusOfGyration.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain"
-    primary_reference: "Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2."
-    key_theorems:
-      - "The radius of gyration satisfies R_g^2 = (1/N^2) sum over pairs of the mean square pair distance, and equals the mean square distance of the monomers from the centre of mass."
-      - "For an ideal Gaussian chain R_g^2 = N b^2/6, so R_g^2 is one sixth of the mean square end-to-end distance."
-      - "The radius of gyration is strictly increasing in chain length and scales with the square root of N for an ideal chain."
-    scope_notes: "Ideal chain without excluded volume, in the large-N Gaussian regime. Excludes polydispersity and branching; for polydisperse samples the z-average definition must be used and is not covered here."
-
   - id: CAT-POLY-005
     title: "Persistence length of a worm-like chain"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/PersistenceLength.lean"
@@ -29,21 +15,6 @@ entries:
       - "The mean square end-to-end distance is 2 l_p L (1 - (l_p/L)(1 - exp(-L/l_p))) for contour length L."
       - "In the rod limit L much less than l_p the chain is rigid with mean square end-to-end distance L^2, and in the coil limit L much greater than l_p the Gaussian result 2 l_p L is recovered."
     scope_notes: "Continuous chain of constant bending stiffness with thermal fluctuations and no excluded volume. Excludes torsional stiffness, sequence heterogeneity and self-interaction; the two limits are asymptotic statements with explicit error terms."
-
-  - id: CAT-POLY-006
-    title: "Entropic elasticity of a Gaussian chain"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/GaussianChainSpring.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain"
-      - "ChemPaperLib.StatisticalMechanics.BoltzmannGibbs"
-    primary_reference: "Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2."
-    key_theorems:
-      - "The conformational entropy of a Gaussian chain with end-to-end separation r is S(r) = S_0 - 3 k_B r^2/(2 N b^2)."
-      - "The entropic force is f(r) = 3 k_B T r/(N b^2), a linear spring with stiffness 3 k_B T/(N b^2) that decreases with chain length."
-      - "The free energy increase on stretching is quadratic in extension, and the force is strictly increasing in temperature at fixed extension, unlike an energetic spring."
-    scope_notes: "Ideal Gaussian chain with no finite extensibility and no excluded volume. Excludes the Langevin correction at large extension, where the force diverges; the linear regime is r much less than the contour length."
 
   - id: CAT-POLY-008
     title: "Mark-Houwink intrinsic viscosity scaling"

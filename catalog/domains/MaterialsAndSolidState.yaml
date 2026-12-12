@@ -2,20 +2,6 @@ domain: MaterialsAndSolidState
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-MAT-004
-    title: "Fick's laws and diffusivity in solids"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/SolidStateDiffusion.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.MaterialsAndSolidState.DulongPetit"
-    primary_reference: "Callister, W. D. and Rethwisch, D. G., Materials Science and Engineering: An Introduction, 9th ed. (2014), Wiley, Ch. 5."
-    key_theorems:
-      - "Fick's first law J = -D grad c combined with mass conservation gives the second law dc/dt = div(D grad c), which reduces to dc/dt = D lap c for constant diffusivity."
-      - "Steady-state diffusion through a slab of thickness L gives a linear concentration profile and flux J = D (c_1 - c_2)/L."
-      - "For an Arrhenius diffusivity D = D_0 exp(-Q/(R T)) with Q > 0, the flux at fixed gradient is strictly increasing in temperature."
-    scope_notes: "Continuum diffusion with a concentration-independent diffusivity and no convection or stress coupling. Excludes grain-boundary short circuits, concentration-dependent diffusivity, and the atomic jump mechanism, which is treated separately."
-
   - id: CAT-MAT-007
     title: "Point defect equilibria in crystals"
     target_path: "ChemPaperLib/MaterialsAndSolidState/PointDefects.lean"

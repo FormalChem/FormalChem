@@ -16,20 +16,6 @@ entries:
       - "For two reactants with unequal initial concentrations the integrated law is a difference of two inverse concentrations whose coefficient is the concentration difference."
     scope_notes: "Isothermal batch conditions with constant volume and no back reaction. The equal-concentration case is stated separately to avoid division by zero."
 
-  - id: CAT-KIN-004
-    title: "Reversible first-order reaction and approach to equilibrium"
-    target_path: "ChemPaperLib/Kinetics/ReversibleFirstOrder.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.FirstOrderRateLaws"
-    primary_reference: "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2"
-    key_theorems:
-      - "The deviation of the concentration from its equilibrium value decays exponentially with the relaxation rate equal to the sum of the forward and reverse rate constants."
-      - "The equilibrium ratio of concentrations equals the ratio of the forward to the reverse rate constant."
-      - "The relaxation rate is bounded below by twice the geometric mean of the two rate constants."
-    scope_notes: "Two-species first-order interconversion at constant volume and temperature; the equilibrium constant is treated as concentration based, so non-ideal activity corrections are excluded."
-
   - id: CAT-KIN-005
     title: "Parallel competing reactions and product branching selectivity"
     target_path: "ChemPaperLib/Kinetics/ParallelReactions.lean"
@@ -58,20 +44,6 @@ entries:
       - "At equilibrium every elementary step satisfies detailed balance, so each forward rate equals its reverse rate."
     scope_notes: "Elementary steps with mass-action kinetics and concentration-based equilibrium constants at fixed temperature; activity corrections and non-elementary composite mechanisms are excluded."
 
-  - id: CAT-KIN-009
-    title: "Lindemann-Hinshelwood falloff of unimolecular reactions"
-    target_path: "ChemPaperLib/Kinetics/LindemannFalloff.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.TransitionStateTheory"
-    primary_reference: "Lindemann, Discussion on the Radiation Theory of Chemical Action, Transactions of the Faraday Society 17 (1922), 598-606"
-    key_theorems:
-      - "The effective first-order rate constant is the product of the collisional activation rate and the bath concentration divided by the sum of the deactivation term and the reaction rate."
-      - "In the high-pressure limit the effective rate tends to the pressure-independent microcanonical reaction rate."
-      - "In the low-pressure limit the effective rate becomes second order in bath concentration, and the falloff curve is monotone increasing in pressure."
-    scope_notes: "Three-step collisional activation, deactivation and reaction scheme with a single energized intermediate; the strong-collision assumption is made explicit. RRKM energy-resolved refinements are treated separately."
-
   - id: CAT-KIN-010
     title: "RRKM microcanonical rate and its thermal average"
     target_path: "ChemPaperLib/Kinetics/RRKMRate.lean"
@@ -99,20 +71,6 @@ entries:
       - "The critical condition for explosion is an equality between branching and termination rates, defining critical pressure and temperature surfaces."
       - "At the critical condition the induction period diverges, and the growth rate is continuous through the transition while the long-time behaviour is not."
     scope_notes: "Isothermal homogeneous branched chain mechanism with linear termination and constant rates; thermal explosion and spatial flame propagation are excluded."
-
-  - id: CAT-KIN-013
-    title: "Competitive and noncompetitive enzyme inhibition"
-    target_path: "ChemPaperLib/Kinetics/EnzymeInhibition.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.FirstOrderRateLaws"
-    primary_reference: "Segel, Enzyme Kinetics: Behavior and Analysis of Rapid Equilibrium and Steady-State Enzyme Systems (1975), Ch. 3-4"
-    key_theorems:
-      - "Competitive inhibition increases the apparent Michaelis constant by a factor of one plus inhibitor concentration over inhibitor constant without changing the maximal velocity."
-      - "Noncompetitive inhibition reduces the maximal velocity by the same factor without changing the Michaelis constant."
-      - "The half-inhibitory concentration relates to the inhibition constant through the Cheng-Prusoff expression involving substrate concentration over the Michaelis constant."
-    scope_notes: "Single-substrate steady-state enzyme kinetics with rapid equilibrium binding of a reversible inhibitor; substrate inhibition, cooperativity and time-dependent inactivation are excluded."
 
   - id: CAT-KIN-014
     title: "Detailed balance, Wegscheider conditions and thermodynamic consistency"

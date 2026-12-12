@@ -2,20 +2,6 @@ domain: ChemicalEngineering
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-CHE-006
-    title: "Bubble and dew points of ideal mixtures"
-    target_path: "ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.HenryLaw"
-    primary_reference: "Seader, J. D., Henley, E. J. and Roper, D. K., Separation Process Principles, 3rd ed. (2011), Wiley, Ch. 4."
-    key_theorems:
-      - "Raoult's law with Dalton's law gives the bubble-point condition sum of x_i P_i^sat = P and the dew-point condition sum of y_i P/P_i^sat = 1."
-      - "The relative volatility alpha_ij = P_i^sat/P_j^sat is composition independent for an ideal mixture and equals the ratio of pure-component saturation pressures."
-      - "For an ideal binary mixture the bubble-point temperature is strictly increasing in the light-component liquid fraction at fixed pressure."
-    scope_notes: "Ideal liquid mixture obeying Raoult's law and an ideal gas phase at moderate pressure. Excludes activity coefficients, association in the vapour and pressure-dependent saturation fugacities; the monotonicity statement uses a strictly increasing Antoine-type saturation curve."
-
   - id: CAT-CHE-007
     title: "Rachford-Rice flash equation"
     target_path: "ChemPaperLib/ChemicalEngineering/FlashCalculation.lean"

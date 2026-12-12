@@ -42,20 +42,6 @@ entries:
       - "A connected molecular graph with a single cycle has spanning tree count equal to the cycle length"
     scope_notes: "Finite simple molecular graphs with the hydrogen-suppressed convention. Non-claims: no weighted tree counting with non unit weights and no enumeration of spanning forests of fixed size."
 
-  - id: CAT-STR-009
-    title: "Spectral radius bounds for molecular adjacency matrices"
-    target_path: "ChemPaperLib/Structure/AdjacencySpectrum.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.Foundations.PerronFrobenius"
-      - "ChemPaperLib.Structure.MolecularGraph"
-    primary_reference: "Cvetkovic, D., Doob, M. and Sachs, H., Spectra of Graphs: Theory and Application (1980), Ch. 3."
-    key_theorems:
-      - "The spectral radius of the adjacency matrix of a connected graph is bounded by the maximum degree and the bound is attained exactly for regular graphs"
-      - "The spectral radius is at least the average degree and strictly greater than the average degree for any nonregular connected graph"
-      - "Bipartiteness of a connected graph is equivalent to the symmetry of its adjacency spectrum about the origin"
-    scope_notes: "Finite simple undirected graphs with nonnegative adjacency matrices. Non-claims: no bounds on individual nonleading eigenvalues and no results for signed or weighted molecular graphs."
-
   - id: CAT-STR-010
     title: "Sachs theorem on the characteristic polynomial of a graph"
     target_path: "ChemPaperLib/Structure/SachsTheorem.lean"
@@ -172,20 +158,6 @@ entries:
       - "Unrooted trees are isomorphic if and only if their centroid-rooted canonical forms coincide after choosing minimizers over at most two centroids"
       - "The canonical string construction runs in time linear in the number of vertices for bounded vertex labels"
     scope_notes: "Finite labelled trees with bounded label alphabets. Non-claims: no extension to general graphs and no claims about parallel complexity."
-
-  - id: CAT-STR-021
-    title: "Point-group operations as orthogonal transformations"
-    target_path: "ChemPaperLib/Structure/PointGroupOperations.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Structure.AutomorphismActions"
-    primary_reference: "Cotton, F.A., Chemical Applications of Group Theory (3rd ed., 1990), Ch. 3."
-    key_theorems:
-      - "Every proper or improper rotation of a point group is an orthogonal linear map with determinant plus one for proper and minus one for improper operations"
-      - "Products of symmetry operations close under composition, contain the identity, and each element has an inverse in the same point group"
-      - "The trace of a rotation matrix in three dimensions equals one plus twice the cosine of the rotation angle, which yields the character of the operation"
-    scope_notes: "Finite point groups acting on three-dimensional Euclidean space with a fixed origin. Non-claims: no classification of all crystallographic space groups and no treatment of translations."
 
   - id: CAT-STR-022
     title: "Character tables and projection operators"

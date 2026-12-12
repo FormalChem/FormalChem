@@ -16,48 +16,6 @@ entries:
       - "The time average of each species along a periodic orbit equals the corresponding interior equilibrium coordinate"
     scope_notes: "Two-species conservative Lotka-Volterra dynamics on the open positive quadrant. Non-claims: no generalization to three or more species where the first integral generally fails and no asymptotic stability of the interior equilibrium."
 
-  - id: CAT-DYN-007
-    title: "Lyapunov functions and the LaSalle invariance principle"
-    target_path: "ChemPaperLib/Dynamics/LaSalle.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.LinearSystems"
-    primary_reference: "LaSalle, J.P., Some extensions of Liapunov's second method, IRE Transactions on Circuit Theory 7 (1960), 520-527."
-    key_theorems:
-      - "A positive definite Lyapunov function with negative semidefinite orbital derivative confines trajectories to sublevel sets and every bounded trajectory approaches the largest invariant subset of the zero-derivative set"
-      - "Asymptotic stability follows from a positive definite Lyapunov function with negative definite orbital derivative"
-      - "Every equilibrium of an asymptotically stable linearization satisfies the LaSalle confinement condition with the quadratic Lyapunov function of the linearized system"
-    scope_notes: "Autonomous ordinary differential equations with continuously differentiable vector fields and compact sublevel sets. Non-claims: no construction algorithm for Lyapunov functions and no converse theorem outside the stated linear case."
-
-  - id: CAT-DYN-009
-    title: "Bendixson-Dulac negative criterion for planar flows"
-    target_path: "ChemPaperLib/Dynamics/BendixsonDulac.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.FirstIntegrals"
-    primary_reference: "Bendixson, I., Sur les courbes definies par des equations differentielles, Acta Mathematica 24 (1901), 1-88."
-    key_theorems:
-      - "If the divergence of a planar vector field has a constant strict sign with a multiplier on a simply connected region then no nonconstant periodic orbit lies in that region"
-      - "The Dulac multiplier version follows by applying the divergence criterion to the rescaled vector field"
-      - "In a simply connected planar region without nonconstant periodic orbits, every compact limit set is an equilibrium"
-    scope_notes: "Planar systems with continuously differentiable right-hand side on a simply connected region. Non-claims: no converse statement and no criterion for the existence of limit cycles."
-
-  - id: CAT-DYN-010
-    title: "Kamke comparison theorem for cooperative systems"
-    target_path: "ChemPaperLib/Dynamics/KamkeComparison.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.Gronwall"
-    primary_reference: "Smith, H.L., Monotone Dynamical Systems: An Introduction to the Theory of Competitive and Cooperative Systems (1995), Ch. 1."
-    key_theorems:
-      - "If the off-diagonal Jacobian entries of a system are nonnegative then the solution map preserves the coordinatewise partial order"
-      - "For a cooperative system, coordinatewise ordered initial data yield coordinatewise ordered trajectories for all forward times"
-      - "The comparability of two trajectories implies a monotone comparison of their omega-limit sets under a strict-cooperativity hypothesis"
-    scope_notes: "Finite systems with continuously differentiable right-hand side satisfying the cooperative (nonnegative off-diagonal) condition. Non-claims: no competitive-systems sign reversal theory and no infinite-dimensional comparison results."
-
   - id: CAT-DYN-011
     title: "Brusselator steady-state stability and Hopf onset"
     target_path: "ChemPaperLib/Dynamics/Brusselator.lean"
@@ -71,20 +29,6 @@ entries:
       - "At the threshold the Jacobian has a purely imaginary pair of eigenvalues and its trace changes sign"
       - "Below the threshold the positive steady state is asymptotically stable for all positive parameter values in the admissible range"
     scope_notes: "Two-variable Brusselator dynamics with positive parameters and linearized stability criteria. Non-claims: no global existence proof of periodic orbits and no spatial pattern formation."
-
-  - id: CAT-DYN-012
-    title: "Detailed balance and convergence of continuous-time Markov chains"
-    target_path: "ChemPaperLib/Dynamics/DetailedBalance.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.PerronFrobenius"
-    primary_reference: "Anderson, D.F. and Kurtz, T.G., Stochastic Analysis of Biochemical Systems (2015), Ch. 2."
-    key_theorems:
-      - "An irreducible finite continuous-time Markov chain with a reversible stationary distribution satisfies the detailed balance relation for every pair of states"
-      - "If the chain is reversible and irreducible then the stationary distribution is unique and the transition semigroup converges to it from every initial distribution"
-      - "The detailed balance condition makes the Kolmogorov cycle criterion hold for every closed loop of states"
-    scope_notes: "Finite-state continuous-time Markov chains with bounded transition rates. Non-claims: no convergence rates beyond the stated spectral gap discussion and no nonreversible chains."
 
   - id: CAT-DYN-013
     title: "Saddle-node bifurcation normal form"

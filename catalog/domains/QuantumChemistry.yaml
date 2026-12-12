@@ -2,34 +2,6 @@ domain: QuantumChemistry
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-QC-005
-    title: "Lowdin symmetric orthogonalization of nonorthogonal orbitals"
-    target_path: "ChemPaperLib/QuantumChemistry/LowdinOrthogonalization.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.SlaterDeterminant"
-      - "ChemPaperLib.Foundations.CauchyBinet"
-    primary_reference: "Lowdin, P.-O., On the non-orthogonality problem connected with the use of atomic wave functions in the theory of molecules and crystals, Journal of Chemical Physics 18 (1950), 365-375."
-    key_theorems:
-      - "For a positive definite overlap matrix there exists an invertible transformation whose matrix is the inverse square root of the overlap and which makes the transformed basis orthonormal"
-      - "The symmetric orthogonalization minimizes the squared distance to the original basis among all orthonormalizing transformations"
-      - "Any two orthonormalizing transformations of a positive definite basis differ by a unitary transformation of the transformed basis"
-    scope_notes: "Finite linearly independent orbital sets with positive definite overlap matrix. Non-claims: no stability analysis near linear dependence and no canonical orthogonalization variants beyond the stated minimal-distance property."
-
-  - id: CAT-QC-006
-    title: "Nondegenerate Rayleigh-Schrodinger perturbation series"
-    target_path: "ChemPaperLib/QuantumChemistry/PerturbationSeries.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.QuantumChemistry.AngularMomentum"
-    primary_reference: "Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 6."
-    key_theorems:
-      - "For a self-adjoint Hamiltonian with a simple eigenvalue and an analytic perturbation, the eigenvalue and eigenvector admit convergent power series in the coupling parameter"
-      - "The first-order eigenvalue correction is the expectation of the perturbation in the unperturbed state"
-      - "The second-order eigenvalue correction is minus the sum over the complementary spectral subspace of squared matrix elements divided by energy differences"
-    scope_notes: "Finite-dimensional self-adjoint operators with a simple eigenvalue and analytic perturbation paths. Non-claims: no perturbation theory for continuous spectra and no divergence analysis of the asymptotic series."
-
   - id: CAT-QC-007
     title: "Degenerate perturbation theory and secular equations"
     target_path: "ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean"
@@ -57,19 +29,6 @@ entries:
       - "Roots of the secular determinant are the stationary points of the Rayleigh quotient restricted to the trial subspace"
     scope_notes: "Self-adjoint operators bounded below on a Hilbert space with nested finite-dimensional trial subspaces. Non-claims: no convergence rate and no guarantee that all eigenvalues are captured."
 
-  - id: CAT-QC-009
-    title: "Brillouin theorem for the Hartree-Fock reference"
-    target_path: "ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.SlaterDeterminant"
-    primary_reference: "Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 3."
-    key_theorems:
-      - "The Hamiltonian matrix element between the Hartree-Fock determinant and any singly excited determinant vanishes"
-      - "The vanishing of singly excited couplings is equivalent to the Fock operator being diagonal within the occupied-orbital block"
-      - "Brillouin's theorem implies that single excitations do not contribute to the energy through the leading order of the perturbation expansion"
-    scope_notes: "Closed-shell Hartree-Fock determinants built from canonical orbitals in a finite basis. Non-claims: no multi-reference generalization and no numerical accuracy statements."
-
   - id: CAT-QC-010
     title: "Koopmans theorem for ionization potentials"
     target_path: "ChemPaperLib/QuantumChemistry/Koopmans.lean"
@@ -82,19 +41,6 @@ entries:
       - "The occupied orbital energies satisfy the bracketing relation that follows from the variational optimality of the reference determinant"
       - "Summed orbital energies reproduce the Hartree-Fock energy up to the double counting correction of electron-electron repulsion"
     scope_notes: "Restricted Hartree-Fock with canonical orbitals and frozen orbitals upon ionization. Non-claims: no claim that orbital energies equal exact ionization potentials and no correlation corrections."
-
-  - id: CAT-QC-011
-    title: "Gaussian product theorem and Boys integral evaluation"
-    target_path: "ChemPaperLib/QuantumChemistry/GaussianIntegrals.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.SlaterDeterminant"
-    primary_reference: "Boys, S.F., Electronic wave functions I: a general method of calculation for the stationary states of any molecular system, Proceedings of the Royal Society A 200 (1950), 542-554."
-    key_theorems:
-      - "The product of two Gaussian functions is a single Gaussian centred at a weighted mean with a pre-exponential factor depending on the distance of the centres"
-      - "Multicentre Gaussian integrals reduce recursively to one-centre integrals through the Gaussian product theorem and separation of Cartesian components"
-      - "The overlap of two primitive Gaussians is a closed-form expression in the exponents, centres and angular momentum indices"
-    scope_notes: "Primitive Cartesian Gaussian basis functions in three dimensions with positive exponents. Non-claims: no contraction schemes and no numerical quadrature error analysis."
 
   - id: CAT-QC-012
     title: "Virial theorem for Coulombic eigenstates"
