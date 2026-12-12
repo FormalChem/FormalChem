@@ -1,17 +1,4 @@
 domain: EnvironmentalAndGeochemistry
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
-entries:
-  - id: CAT-ENV-021
-    title: "Gaussian plume dispersion from a continuous source"
-    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/GaussianPlume.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.EnvironmentalAndGeochemistry.TransientDiffusion"
-    primary_reference: "Stockie, J. M., The mathematics of atmospheric dispersion modeling, SIAM Review 53 (2011) 349-372."
-    key_theorems:
-      - "For steady advection with Fickian turbulent diffusion and a continuous point source, the concentration field is Gaussian in the crosswind and vertical directions with spreads proportional to the square root of downwind distance."
-      - "The centreline ground-level concentration is inversely proportional to wind speed and to the product of the horizontal and vertical spread coefficients."
-      - "The crosswind-integrated concentration is independent of the crosswind spread, and the source strength is recovered exactly by integrating the flux across any downwind plane."
-    scope_notes: "Steady-state advection-diffusion with uniform wind, constant eddy diffusivities prescribed by Pasquill-Gifford classes, flat terrain and total reflection at the ground. Excludes building wakes, terrain effects, chemical transformation and buoyant plumes."
+entries: []

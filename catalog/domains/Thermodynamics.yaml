@@ -30,34 +30,6 @@ entries:
       - "Vapour pressure is strictly increasing in temperature whenever the enthalpy of vaporization is positive."
     scope_notes: "Two-phase coexistence with a single nonreacting component, negligible vapour volume and ideal vapour behaviour for the Clausius-Clapeyron form. Critical-point behaviour is excluded."
 
-  - id: CAT-THERMO-020
-    title: "Osmotic virial expansion and the McMillan-Mayer second coefficient"
-    target_path: "ChemPaperLib/Thermodynamics/OsmoticVirial.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.ColligativeProperties"
-    primary_reference: "McMillan and Mayer, The Statistical Mechanics of Multicomponent Systems, Journal of Chemical Physics 13 (1945), 276-305"
-    key_theorems:
-      - "The reduced osmotic pressure Pi / (R T c) admits a virial expansion 1 + B_2 c + O(c^2) in molar solute concentration c."
-      - "The second osmotic virial coefficient B_2 equals the negative half-cluster integral of the Mayer f-function over the potential of mean force between two solute particles."
-      - "At low solute concentration the osmotic pressure Pi = R T (c + B_2 c^2 + ...) has zero-concentration slope R T, while the reduced osmotic pressure Pi / (R T c) has intercept 1 and initial slope B_2."
-    scope_notes: "Solute-solvent system at fixed solvent chemical potential with pairwise additive potentials of mean force; classical statistics and the thermodynamic limit. No polyelectrolyte or association effects."
-
-  - id: CAT-THERMO-023
-    title: "Onsager reciprocal relations from microscopic reversibility"
-    target_path: "ChemPaperLib/Thermodynamics/OnsagerReciprocity.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.EntropyProduction"
-    primary_reference: "Onsager, Reciprocal Relations in Irreversible Processes I and II, Physical Review 37 (1931), 405-426 and 38 (1931), 2265-2279"
-    key_theorems:
-      - "Fluctuations of thermodynamic variables obey time-reversal symmetry in their two-time correlation functions at equilibrium."
-      - "The matrix of phenomenological coefficients relating fluxes to forces is symmetric whenever the fluxes are chosen conjugate to the forces with the same parity under time reversal."
-      - "The symmetric part of the phenomenological matrix is positive semidefinite and reproduces the nonnegative entropy production."
-    scope_notes: "Linear irreversible thermodynamics with fluxes of definite parity under time reversal; magnetic fields and Coriolis terms require the Onsager-Casimir modification and are not covered."
-
   - id: CAT-THERMO-025
     title: "De Donder affinity and entropy production of chemical reactions"
     target_path: "ChemPaperLib/Thermodynamics/DeDonderAffinity.lean"
@@ -71,17 +43,3 @@ entries:
       - "The entropy production of a reaction equals the affinity times the rate of extent of reaction divided by temperature and is nonnegative for thermodynamically consistent kinetics."
       - "Chemical equilibrium holds exactly when the affinity vanishes, and the sign of the affinity fixes the spontaneous direction of the reaction."
     scope_notes: "Homogeneous reacting mixture with coupled reactions described by a stoichiometric matrix; kinetics are assumed compatible with the second law. No spatial transport or coupling to external fields."
-
-  - id: CAT-THERMO-027
-    title: "Maximum work theorem, availability and exergy"
-    target_path: "ChemPaperLib/Thermodynamics/MaximumWork.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.CarnotTheorems"
-    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 4"
-    key_theorems:
-      - "The work extractable in passing between two states in contact with a reservoir at temperature T_0 and pressure p_0 is at most the decrease of availability U - T_0 S + p_0 V."
-      - "A reversible process attains the availability bound exactly, and any irreversible process yields strictly less work."
-      - "Availability is nonincreasing in any process with the environment at fixed T_0 and p_0."
-    scope_notes: "A single reservoir pair at fixed temperature and pressure; the system exchanges only heat and volume work with the environment. Chemical exergy of mixing and gravitational terms are excluded."

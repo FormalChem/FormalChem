@@ -2,19 +2,6 @@ domain: Structure
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-STR-005
-    title: "Unlabelled trees with maximum degree four"
-    target_path: "ChemPaperLib/Structure/DegreeBoundedTrees.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.Structure.AlkaneIsomers"
-    primary_reference: "Otter, R., The number of trees, Annals of Mathematics 49 (1948), 583-599."
-    key_theorems:
-      - "The number of unlabelled trees with maximum degree at most four is finite for each order and grows according to the Otter asymptotic constant"
-      - "A functional equation with the Otter dissymmetry correction counts unlabelled trees from rooted tree counts"
-      - "The rooted tree counts with degree bound four are obtained as the coefficients of a composition of the cycle index of the symmetric group with the generating function itself"
-    scope_notes: "Unlabelled finite trees with a fixed degree bound and asymptotics stated at the level of existence of the limit constant. Non-claims: no exact closed form and no enumeration of chemical graphs with cycles."
-
   - id: CAT-STR-011
     title: "Matching and acyclic polynomials of molecular graphs"
     target_path: "ChemPaperLib/Structure/MatchingPolynomial.lean"
@@ -53,19 +40,6 @@ entries:
       - "For a path on n vertices the Hosoya index equals the Fibonacci number with index n plus one"
       - "The Hosoya index multiplies over connected components and is at most the corresponding quantity for the path among trees of the same order"
     scope_notes: "Finite simple graphs and trees. Non-claims: no boiling point correlations and no enumeration algorithm complexity claims."
-
-  - id: CAT-STR-018
-    title: "Colour refinement and one-dimensional Weisfeiler-Leman stability"
-    target_path: "ChemPaperLib/Structure/ColourRefinement.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.Structure.CanonicalLabelling"
-    primary_reference: "Weisfeiler, B. and Leman, A., A reduction of a graph to a canonical form and an algebra arising during this reduction, Nauchno-Tekhnicheskaya Informatsiya 2 (1968), 12-16."
-    key_theorems:
-      - "Colour refinement stabilizes after finitely many rounds and the stable colouring is isomorphism invariant"
-      - "Colour refinement distinguishes all nonisomorphic trees, so the stable colour class histogram is a complete invariant for trees"
-      - "Two graphs with the same stable colouring class multiplicities can still be nonisomorphic once cycles are present"
-    scope_notes: "Finite simple graphs with the one-dimensional refinement procedure. Non-claims: no higher-dimensional Weisfeiler-Leman results and no polynomial-time isomorphism algorithm beyond trees."
 
   - id: CAT-STR-019
     title: "Linear-time tree isomorphism and canonical forms"

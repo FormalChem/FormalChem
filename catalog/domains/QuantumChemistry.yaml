@@ -28,32 +28,6 @@ entries:
       - "The Thomas-Fermi energy satisfies the virial relation with energy equal to minus the kinetic part, matching the Coulombic virial theorem"
     scope_notes: "Semiclassical density functionals without exchange or correlation. Non-claims: no claim that Thomas-Fermi theory binds molecules and no Shell structure."
 
-  - id: CAT-QC-019
-    title: "Second quantization, anticommutation and Wick theorem"
-    target_path: "ChemPaperLib/QuantumChemistry/SecondQuantization.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.SlaterCondonRules"
-    primary_reference: "Helgaker, T., Jorgensen, P. and Olsen, J., Molecular Electronic-Structure Theory (2000), Ch. 1."
-    key_theorems:
-      - "Creation and annihilation operators for orthonormal spin orbitals satisfy the canonical anticommutation relations and act on determinants by signed occupancy changes"
-      - "The Fock vacuum is annihilated by every annihilation operator and Slater determinants are obtained by applying creation operators in a fixed order"
-      - "Wick's theorem expresses the vacuum expectation of a product of operators as the sum over complete contractions with signs"
-    scope_notes: "Finite orbital spaces with fermionic Fock space built as an exterior algebra. Non-claims: no field-theoretic renormalization and no time-ordered products beyond the stated contractions."
-
-  - id: CAT-QC-021
-    title: "Wigner-Eckart theorem for spherical tensor operators"
-    target_path: "ChemPaperLib/QuantumChemistry/WignerEckart.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.ClebschGordan"
-    primary_reference: "Wigner, E.P., Group Theory and Its Application to the Quantum Mechanics of Atomic Spectra (1959)."
-    key_theorems:
-      - "The matrix element of a spherical tensor operator between angular momentum eigenstates factors into a Clebsch-Gordan coefficient and a reduced matrix element independent of the magnetic quantum numbers"
-      - "Selection rules for magnetic quantum numbers follow from the vanishing of Clebsch-Gordan coefficients outside the allowed range"
-      - "The reduced matrix element is the same for all components of a tensor operator, which makes the dependence on orientation purely geometric"
-    scope_notes: "Finite-dimensional representations of the angular momentum algebra with spherical tensor operators. Non-claims: no continuous-group analogue and no claims about the numerical reduction scheme."
-
   - id: CAT-QC-024
     title: "Jahn-Teller theorem for orbitally degenerate states"
     target_path: "ChemPaperLib/QuantumChemistry/JahnTeller.lean"
