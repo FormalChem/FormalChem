@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import ChemPaperLib.ChemicalEngineering.FickDiffusion
 import ChemPaperLib.ChemicalEngineering.HenryLaw
 

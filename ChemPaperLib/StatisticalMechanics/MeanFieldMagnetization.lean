@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Analysis.Calculus.LHopital
+import Mathlib.Analysis.Calculus.Taylor
+import Mathlib.Analysis.SpecialFunctions.Artanh
 import ChemPaperLib.StatisticalMechanics.IsingChain
 
 /-!

@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.InnerProductSpace.NormDet
+import Mathlib.LinearAlgebra.ExteriorPower.Basis
 
 /-!
 # Cauchy-Binet, Gram determinants, and parallelepiped volumes

@@ -1,5 +1,9 @@
 import ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
-import Mathlib
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # The Mössbauer effect: recoilless emission, the Lamb–Mössbauer factor, hyperfine shifts

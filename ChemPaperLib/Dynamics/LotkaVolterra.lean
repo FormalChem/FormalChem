@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Analysis.Calculus.ImplicitContDiff
+import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import ChemPaperLib.Dynamics.FirstIntegrals
 
 /-!
