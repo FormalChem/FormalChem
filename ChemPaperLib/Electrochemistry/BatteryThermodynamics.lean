@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Electrochemistry.NernstEquation
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -13,6 +14,8 @@ energy is measured relative to the reference electrode chemical potential.
 -/
 
 namespace ChemPaperLib.Electrochemistry.BatteryThermodynamics
+
+open ChemPaperLib.Foundations.Premises
 
 noncomputable section
 
@@ -116,28 +119,30 @@ theorem plateau_counterexample (C T : ℝ) :
     Filter.Eventually.of_forall (fun _ => le_rfl), fun _ => deriv_const ..⟩
 
 /-- Data at a temperature and the fixed-composition reversible balance along its isobar. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends PositiveTemperature, FaradayConstant where
   H : ℝ → ℝ
   S : ℝ → ℝ
   E : ℝ → ℝ
-  T : ℝ
   n : ℝ
-  F : ℝ
   s : ℝ
   q : ℝ
-  temperature_pos : 0 < T
   electrons_pos : 0 < n
-  faraday_pos : 0 < F
   entropy_slope : HasDerivAt S s T
   isobaric : HasDerivAt H (T * s) T
   electrical : ∀ t, (H t - t * S t) + n * F * E t = 0
   first_law : H T = q - n * F * E T
 
+/-- Compatibility migration alias for `PositiveTemperature.T_pos`. -/
+theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
+
+/-- Compatibility migration alias for `FaradayConstant.F_pos`. -/
+theorem ModelAssumptions.faraday_pos (self : ModelAssumptions) : 0 < self.F := self.F_pos
+
 /-- Explicit cell with nonzero entropy, voltage slope and molar heat. -/
 theorem model_realizable : ∃ M : ModelAssumptions, M.q = 1 := by
   refine ⟨{ H := fun _ => 0, S := fun _ => 1, E := id, T := 1, n := 1, F := 1,
-            s := 0, q := 1, temperature_pos := by norm_num, electrons_pos := by norm_num,
-            faraday_pos := by norm_num, entropy_slope := hasDerivAt_const _ _,
+            s := 0, q := 1, T_pos := by norm_num, electrons_pos := by norm_num,
+            F_pos := by norm_num, entropy_slope := hasDerivAt_const _ _,
             isobaric := by simpa using (hasDerivAt_const (1 : ℝ) (0 : ℝ)),
             electrical := by intro t; simp, first_law := by norm_num }, rfl⟩
 

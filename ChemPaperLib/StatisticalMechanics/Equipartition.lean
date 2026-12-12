@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -16,6 +17,8 @@ oscillator, and a classical harmonic crystal. Quantum freeze-out is outside this
 -/
 
 namespace ChemPaperLib.StatisticalMechanics.Equipartition
+
+open ChemPaperLib.Foundations.Premises
 
 noncomputable section
 open MeasureTheory Filter
@@ -47,16 +50,14 @@ def crystalMeanEnergy (N : ℕ) (k T : ℝ) : ℝ :=
   dofSumEnergy k T (6 * N) (fun _ => 1)
 
 /-- Positive Boltzmann constant, absolute temperature, and quadratic coefficient. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends PositiveTemperature where
   k : ℝ
   k_pos : 0 < k
-  T : ℝ
-  T_pos : 0 < T
   c : ℝ
   c_pos : 0 < c
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, one_pos, 1, one_pos, 1, one_pos⟩⟩
+  ⟨{ T := 1, T_pos := one_pos, k := 1, k_pos := one_pos, c := 1, c_pos := one_pos }⟩
 
 /-- Reflection doubles the positive half-line integral, where the Gamma formula applies. -/
 private theorem gaussianMomentIntegral {b q : ℝ} (hb : 0 < b) (hq : -1 < q) :

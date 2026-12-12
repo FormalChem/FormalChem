@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Electrochemistry.ElectrochemicalPotential
 import ChemPaperLib.ChemicalEngineering.FickDiffusion
 
@@ -11,26 +12,32 @@ with positive flux directed from the left face to the right face.
 
 namespace ChemPaperLib.Electrochemistry.NernstPlanck
 
+open ChemPaperLib.Foundations.Premises
+
 open ElectrochemicalPotential
 open ChemPaperLib.ChemicalEngineering
 open scoped BigOperators
 
 noncomputable section
 
-structure ModelAssumptions where
+structure ModelAssumptions extends ThermalState, FaradayConstant where
   z : ℝ
-  F : ℝ
-  R : ℝ
-  T : ℝ
   u : ℝ
   charged : z ≠ 0
-  faraday_pos : 0 < F
-  gas_pos : 0 < R
-  temperature_pos : 0 < T
   mobility_pos : 0 < u
 
+/-- Compatibility migration alias for `ThermalState.R_pos`. -/
+theorem ModelAssumptions.gas_pos (self : ModelAssumptions) : 0 < self.R := self.R_pos
+
+/-- Compatibility migration alias for `ThermalState.T_pos`. -/
+theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
+
+/-- Compatibility migration alias for `FaradayConstant.F_pos`. -/
+theorem ModelAssumptions.faraday_pos (self : ModelAssumptions) : 0 < self.F := self.F_pos
+
 theorem model_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, 1, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩⟩
+  ⟨{ R := 1, T := 1, F := 1, z := 1, u := 1, R_pos := one_pos, T_pos := one_pos,
+     F_pos := one_pos, charged := one_ne_zero, mobility_pos := one_pos }⟩
 
 variable (M : ModelAssumptions)
 

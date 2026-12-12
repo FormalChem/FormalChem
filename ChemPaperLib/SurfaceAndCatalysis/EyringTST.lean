@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.StatisticalMechanics.BoltzmannGibbs
 import ChemPaperLib.QuantumChemistry.VariationalPrinciple
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -29,6 +30,8 @@ values in fixed units.
 noncomputable section
 
 namespace ChemPaperLib.SurfaceAndCatalysis.EyringTST
+
+open ChemPaperLib.Foundations.Premises
 
 open ChemPaperLib.StatisticalMechanics.BoltzmannGibbs (Z boltz Z_pos)
 open ChemPaperLib.QuantumChemistry.VariationalPrinciple (groundEnergy rayleigh rayleigh_ge_groundEnergy)
@@ -241,20 +244,15 @@ theorem variational_rate_bound {n : ℕ} [Nonempty (Fin n)] (H : Matrix (Fin n) 
 
 /-- Transverse spectra are relative to their sector origins. Unit transmission
 and independent reactants are encoded in the flux and product state space. -/
-structure ModelAssumptions (A B S : Type*) where
-  kB : ℝ
-  h : ℝ
-  T : ℝ
+structure ModelAssumptions (A B S : Type*) extends PositiveTemperature, BoltzmannConstant, PlanckConstant where
   E0 : ℝ
   reactantA : A → ℝ
   reactantB : B → ℝ
   activated : S → ℝ
-  kB_pos : 0 < kB
-  h_pos : 0 < h
-  T_pos : 0 < T
 
 private theorem modelAssumptions_nonempty (A B S : Type*) : Nonempty (ModelAssumptions A B S) :=
-  ⟨⟨1, 1, 1, 0, fun _ => 0, fun _ => 0, fun _ => 0, one_pos, one_pos, one_pos⟩⟩
+  ⟨{ T := 1, T_pos := one_pos, kB := 1, kB_pos := one_pos, h := 1, h_pos := one_pos
+     E0 := 0, reactantA := fun _ => 0, reactantB := fun _ => 0, activated := fun _ => 0 }⟩
 
 theorem modelAssumptions_bridge [Nonempty A] [Nonempty B] [Nonempty S] (m : ModelAssumptions A B S) :
     let u := m.kB * m.T

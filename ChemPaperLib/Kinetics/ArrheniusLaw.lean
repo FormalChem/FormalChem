@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Convex.Deriv
@@ -22,6 +23,8 @@ the scope of these exact statements.
 
 namespace ChemPaperLib.Kinetics.ArrheniusLaw
 
+open ChemPaperLib.Foundations.Premises
+
 noncomputable section
 open Filter Topology
 
@@ -29,15 +32,11 @@ section
 attribute [local instance 2100] PolynormableSpace.continuousSMul
 
 /-- Parameters for a positive activation energy at a positive absolute temperature. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends ThermalState where
   A : ℝ
   A_pos : 0 < A
   Ea : ℝ
   Ea_pos : 0 < Ea
-  R : ℝ
-  R_pos : 0 < R
-  T : ℝ
-  T_pos : 0 < T
 
 /-- The rate constant for a temperature-independent pre-exponential factor `A`. -/
 noncomputable def arrhenius (A Ea R T : ℝ) : ℝ := A * Real.exp (-(Ea / (R * T)))
@@ -487,7 +486,8 @@ theorem firstPrinciples_arrhenius_witness :
     exact ⟨Real.exp (-3), fun x _ => hflux x, by simpa using h.2, div_one _⟩
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, zero_lt_one, 3, by norm_num, 1, zero_lt_one, 1, zero_lt_one⟩⟩
+  ⟨{ T := 1, T_pos := zero_lt_one, R := 1, R_pos := zero_lt_one
+     A := 1, A_pos := zero_lt_one, Ea := 3, Ea_pos := by norm_num }⟩
 
 end
 end ChemPaperLib.Kinetics.ArrheniusLaw

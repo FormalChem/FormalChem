@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -19,22 +20,21 @@ lie outside the model.
 
 namespace ChemPaperLib.Thermodynamics.IdealSolutionMixing
 
+open ChemPaperLib.Foundations.Premises
+
 noncomputable section
 
-structure ModelAssumptions (n : ℕ) where
+structure ModelAssumptions (n : ℕ) extends ThermalState where
   n_pos : 0 < n
-  R : ℝ
-  R_pos : 0 < R
-  T : ℝ
-  T_pos : 0 < T
   pStar : Fin n → ℝ
   pStar_pos : ∀ i, 0 < pStar i
   N : Fin n → ℝ
   N_pos : ∀ i, 0 < N i
 
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 2) :=
-  ⟨⟨by decide, 1, one_pos, 1, one_pos, fun _ => 1, fun _ => one_pos,
-    fun _ => 1, fun _ => one_pos⟩⟩
+  ⟨{ T := 1, T_pos := one_pos, R := 1, R_pos := one_pos, n_pos := by decide
+     pStar := fun _ => 1, pStar_pos := fun _ => one_pos
+     N := fun _ => 1, N_pos := fun _ => one_pos }⟩
 
 noncomputable def moleFraction {n : ℕ} (N : Fin n → ℝ) (i : Fin n) : ℝ :=
   N i / ∑ j, N j

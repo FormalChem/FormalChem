@@ -1,5 +1,6 @@
 import ChemPaperLib.Meta.Status
 import ChemPaperLib.Foundations.Units
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Foundations.Stoichiometry
 import ChemPaperLib.Foundations.Farkas
 import ChemPaperLib.Foundations.ReactionBalancing

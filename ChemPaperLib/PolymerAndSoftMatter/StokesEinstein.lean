@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Topology.Order.Basic
 import Mathlib.Tactic
@@ -21,14 +22,14 @@ the per-axis displacement as a second moment.
 
 namespace ChemPaperLib.PolymerAndSoftMatter.StokesEinstein
 
+open ChemPaperLib.Foundations.Premises
+
 noncomputable section
 
 /-- Positive thermal, hydrodynamic, and trap parameters for a Brownian sphere. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends PositiveTemperature where
   k : ℝ
   k_pos : 0 < k
-  T : ℝ
-  T_pos : 0 < T
   eta : ℝ
   eta_pos : 0 < eta
   a : ℝ

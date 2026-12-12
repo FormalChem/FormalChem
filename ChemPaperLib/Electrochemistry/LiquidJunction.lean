@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Electrochemistry.NernstPlanck
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -14,6 +15,8 @@ can vary along this path even when its total conductivity is constant.
 
 namespace ChemPaperLib.Electrochemistry.LiquidJunction
 
+open ChemPaperLib.Foundations.Premises
+
 open NernstPlanck Set Filter
 open scoped BigOperators Interval Topology
 
@@ -21,17 +24,22 @@ noncomputable section
 
 variable {ι : Type*} [Fintype ι]
 
-structure ModelAssumptions (ι : Type*) where
+structure ModelAssumptions (ι : Type*) extends ThermalState, FaradayConstant where
   z : ι → ℝ
   D : ι → ℝ
-  R : ℝ
-  T : ℝ
-  F : ℝ
   charged : ∀ i, z i ≠ 0
   diff_pos : ∀ i, 0 < D i
-  gas_pos : 0 < R
-  temperature_pos : 0 < T
-  faraday_pos : 0 < F
+
+/-- Compatibility migration alias for `ThermalState.R_pos`. -/
+theorem ModelAssumptions.gas_pos {ι : Type*} (self : ModelAssumptions ι) : 0 < self.R := self.R_pos
+
+/-- Compatibility migration alias for `ThermalState.T_pos`. -/
+theorem ModelAssumptions.temperature_pos {ι : Type*} (self : ModelAssumptions ι) : 0 < self.T :=
+  self.T_pos
+
+/-- Compatibility migration alias for `FaradayConstant.F_pos`. -/
+theorem ModelAssumptions.faraday_pos {ι : Type*} (self : ModelAssumptions ι) : 0 < self.F :=
+  self.F_pos
 
 variable (M : ModelAssumptions ι)
 
@@ -341,9 +349,9 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool) := by
     F := 1
     charged := by intro i; cases i <;> norm_num
     diff_pos := by intro i; cases i <;> norm_num
-    gas_pos := one_pos
-    temperature_pos := one_pos
-    faraday_pos := one_pos }⟩
+    R_pos := one_pos
+    T_pos := one_pos
+    F_pos := one_pos }⟩
 
 end
 end ChemPaperLib.Electrochemistry.LiquidJunction

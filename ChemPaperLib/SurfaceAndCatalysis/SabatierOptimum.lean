@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.SurfaceAndCatalysis.BellEvansPolanyi
 import ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle
 
@@ -26,12 +27,14 @@ Reference: P. Sabatier, *La Catalyse en Chimie Organique* (1913), Ch. I.
 
 namespace ChemPaperLib.SurfaceAndCatalysis.SabatierOptimum
 
+open ChemPaperLib.Foundations.Premises
+
 noncomputable section
 
 open Filter Set Topology
 open ChemPaperLib.Kinetics.ArrheniusLaw (arrhenius arrhenius_pos log_arrhenius)
 
-structure ModelAssumptions where
+structure ModelAssumptions extends ThermalState where
   a : ℝ
   b : ℝ
   A₁ : ℝ
@@ -40,14 +43,10 @@ structure ModelAssumptions where
   B₂ : ℝ
   Gref : ℝ
   G : ℝ
-  R : ℝ
-  T : ℝ
   a_pos : 0 < a
   b_pos : 0 < b
   A₁_pos : 0 < A₁
   A₂_pos : 0 < A₂
-  R_pos : 0 < R
-  T_pos : 0 < T
 
 variable (M : ModelAssumptions)
 

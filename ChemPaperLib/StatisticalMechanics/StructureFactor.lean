@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble
 import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 import Mathlib.Analysis.Calculus.SmoothSeries
@@ -28,6 +29,8 @@ Reference: Hansen and McDonald, *Theory of Simple Liquids*, 4th ed. (2013), Ch. 
 -/
 
 namespace ChemPaperLib.StatisticalMechanics.StructureFactor
+
+open ChemPaperLib.Foundations.Premises
 
 noncomputable section
 
@@ -300,15 +303,13 @@ theorem fluctuation_response {Z : ℕ → ℝ} {β b μ kB T : ℝ} (D : GrandDo
 
 /-- Thermodynamic state and the two physical identities relating pair counts
 and the fixed-temperature density response to the grand ensemble. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant where
   Z : ℕ → ℝ
   β : ℝ
   μ : ℝ
   upper : ℝ
   ρ : ℝ
   V : ℝ
-  kB : ℝ
-  T : ℝ
   κ : ℝ
   g : Space → ℝ
   domain : GrandDomain Z β upper
@@ -316,12 +317,16 @@ structure ModelAssumptions where
   inverseTemperature : kB * T * β = 1
   density_pos : 0 < ρ
   volume_pos : 0 < V
-  boltzmann_pos : 0 < kB
-  temperature_pos : 0 < T
   correlation_integrable : Integrable (totalCorrelation g)
   mean_eq : meanNumber Z β μ = ρ * V
   gibbsDuhem : HasDerivAt (fun x => meanNumber Z β x / V) (ρ ^ 2 * κ) μ
   pairCount : numberVariance Z β μ = meanNumber Z β μ * (1 + ρ * ∫ x, totalCorrelation g x)
+
+/-- Compatibility migration alias for `PositiveTemperature.T_pos`. -/
+theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
+
+/-- Compatibility migration alias for `BoltzmannConstant.kB_pos`. -/
+theorem ModelAssumptions.boltzmann_pos (self : ModelAssumptions) : 0 < self.kB := self.kB_pos
 
 /-- Equal weights for the empty and two-particle sectors give mean and variance one. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
@@ -346,8 +351,8 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
     inverseTemperature := by norm_num
     density_pos := one_pos
     volume_pos := one_pos
-    boltzmann_pos := one_pos
-    temperature_pos := one_pos
+    kB_pos := one_pos
+    T_pos := one_pos
     correlation_integrable := by
       change Integrable (fun _ : Space => (1 : ℝ) - 1)
       simp
