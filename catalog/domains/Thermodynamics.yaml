@@ -30,34 +30,6 @@ entries:
       - "The integrating factor is unique up to multiplication by a function of S, so entropy is determined up to an additive constant and affine rescaling."
     scope_notes: "Two independent thermodynamic coordinates and a smooth Pfaffian form; the inaccessibility postulate is taken as an axiom. No claim about systems whose state space is not a smooth manifold."
 
-  - id: CAT-THERMO-006
-    title: "Gibbs-Helmholtz equations for the Helmholtz and Gibbs potentials"
-    target_path: "ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.MaxwellRelations"
-    primary_reference: "Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981), Ch. 5"
-    key_theorems:
-      - "The Gibbs potential satisfies G = H - T S at fixed temperature and pressure."
-      - "The temperature derivative of G/T at fixed pressure equals minus H/T squared."
-      - "The temperature derivative of A/T at fixed volume equals minus U/T squared."
-    scope_notes: "Single-component or fixed-composition systems with differentiable potentials. The identities are local and do not assert global convexity."
-
-  - id: CAT-THERMO-007
-    title: "Heat capacity relations and the isothermal compressibility identity"
-    target_path: "ChemPaperLib/Thermodynamics/HeatCapacityRelations.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.MaxwellRelations"
-    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 3"
-    key_theorems:
-      - "At fixed composition, C_p - C_v = T V alpha^2 / kappa_T, where alpha is the thermal expansion coefficient and kappa_T the isothermal compressibility."
-      - "For a stable system the isochoric heat capacity C_v = T times the partial derivative of entropy with respect to temperature at fixed volume."
-      - "The ratio gamma = C_p/C_v is at least one whenever the stability conditions hold."
-    scope_notes: "Smooth equations of state with positive temperature and nonzero isothermal compressibility. No microcanonical or quantum corrections."
-
   - id: CAT-THERMO-008
     title: "Le Chatelier-Braun response of stable equilibria"
     target_path: "ChemPaperLib/Thermodynamics/LeChatelierBraun.lean"

@@ -2,20 +2,6 @@ domain: StatisticalMechanics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-STAT-002
-    title: "Einstein solid, harmonic partition function and Dulong-Petit limit"
-    target_path: "ChemPaperLib/StatisticalMechanics/EinsteinSolid.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
-    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3"
-    key_theorems:
-      - "The canonical partition function of N independent oscillators at frequency omega equals the inverse 3N-th power of one minus the exponential of minus beta hbar omega."
-      - "The mean energy equals 3 N hbar omega divided by the exponential of beta hbar omega minus one, including the zero-point contribution when quantized."
-      - "The heat capacity tends to 3 N k at high temperature and vanishes exponentially at low temperature."
-    scope_notes: "Independent identical harmonic oscillators with a single frequency; anharmonicity and phonon dispersion are excluded. Quantum statistics of the oscillators themselves are irrelevant since they are distinguishable sites."
-
   - id: CAT-STAT-003
     title: "Two-level system, Schottky anomaly and negative temperature"
     target_path: "ChemPaperLib/StatisticalMechanics/TwoLevelSystem.lean"
@@ -100,20 +86,6 @@ entries:
       - "At low temperature the heat capacity is linear in temperature with a slope proportional to the density of states at the Fermi surface."
     scope_notes: "Noninteracting spin-degenerate fermions in three dimensions at zero temperature and to leading order in the Sommerfeld expansion. Superconducting or interacting Fermi liquids are excluded."
 
-  - id: CAT-STAT-013
-    title: "One-dimensional Ising model, transfer matrix and absence of a transition"
-    target_path: "ChemPaperLib/StatisticalMechanics/IsingChain.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
-    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 13"
-    key_theorems:
-      - "The partition function of a finite chain with periodic boundary conditions equals the sum of the nth powers of the two transfer-matrix eigenvalues."
-      - "In zero field the free energy per spin is an analytic function of temperature for every positive temperature."
-      - "The spin-spin correlation function decays exponentially with a finite correlation length, so the spontaneous magnetization vanishes at every positive temperature."
-    scope_notes: "Nearest-neighbour classical Ising chain with periodic boundary conditions; finite-size boundary corrections are separated from bulk statements. The zero-temperature limit is excluded."
-
   - id: CAT-STAT-014
     title: "Transfer matrix method and the Perron-Frobenius free energy density"
     target_path: "ChemPaperLib/StatisticalMechanics/TransferMatrix.lean"
@@ -169,20 +141,6 @@ entries:
       - "In the noninteracting limit the mean coverage follows the Langmuir isotherm, proportional to pressure over one plus a constant times pressure."
       - "Mean-field attractions produce a critical temperature below which the coverage jumps discontinuously with pressure."
     scope_notes: "Grand canonical lattice gas with at most one particle per site and nearest-neighbour interactions; multilayer adsorption is excluded. The mapping to the Ising model preserves the free energy up to a field-dependent constant."
-
-  - id: CAT-STAT-019
-    title: "Langevin dynamics, Einstein relation and the Stokes-Einstein diffusivity"
-    target_path: "ChemPaperLib/StatisticalMechanics/BrownianLangevin.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion"
-    primary_reference: "Einstein, Ueber die von der molekularkinetischen Theorie der Waerme geforderte Bewegung von in ruhenden Fluessigkeiten suspendierten Teilchen, Annalen der Physik 17 (1905), 549-560"
-    key_theorems:
-      - "The mean square displacement of a Brownian particle grows linearly in time with slope twice the diffusion coefficient."
-      - "The diffusion coefficient equals k T divided by the friction coefficient, the Einstein relation."
-      - "For a sphere of radius a in a fluid of shear viscosity eta the Stokes-Einstein relation gives the diffusion coefficient as k T divided by six pi eta a."
-    scope_notes: "Overdamped Brownian motion with white Gaussian noise and linear friction; memory friction and hydrodynamic interactions between particles are excluded. Statements are in the long-time diffusive regime."
 
   - id: CAT-STAT-020
     title: "Fokker-Planck equation, Kramers-Moyal truncation and stationary solutions"

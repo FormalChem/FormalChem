@@ -16,20 +16,6 @@ entries:
       - "Every positive eigenvector of a nonnegative matrix is associated with the spectral radius"
     scope_notes: "Finite nonnegative matrices with positive test vectors. Non-claims: no sharpness of bounds for general real matrices, no perturbation analysis."
 
-  - id: CAT-FOUND-012
-    title: "Weyl inequalities for Hermitian eigenvalue perturbation"
-    target_path: "ChemPaperLib/Foundations/WeylInequalities.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.CourantFischer"
-    primary_reference: "Bhatia, R., Matrix Analysis (1997), Ch. 3."
-    key_theorems:
-      - "Each ordered eigenvalue of a sum of Hermitian matrices is bounded below by the sum of the correspondingly ordered eigenvalues of the summands"
-      - "Each ordered eigenvalue is bounded above by the sum of the oppositely ordered eigenvalues"
-      - "Sorted eigenvalue lists satisfy the Lidskii majorization relation between the sum and the summands"
-    scope_notes: "Finite Hermitian matrices with eigenvalues ordered decreasingly. Non-claims: no singular value analogues beyond the stated Hermitian case and no infinite-dimensional spectral perturbation."
-
   - id: CAT-FOUND-013
     title: "Hoffman-Wielandt perturbation bound for eigenvalues"
     target_path: "ChemPaperLib/Foundations/HoffmanWielandt.lean"

@@ -9428,3 +9428,966 @@ entries:
           - ChemPaperLib.Structure.Planarity.k33_subdivision_not_planar
           - ChemPaperLib.Structure.Planarity.fan_straight_line
           - ChemPaperLib.Structure.Planarity.model_exists
+  - id: M5-W19-PerturbationSeries
+    title: "Nondegenerate Rayleigh-Schrodinger perturbation series"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/PerturbationSeries.lean
+    status: proved
+    axioms: standard_only
+    notes: "A finite-dimensional Hermitian Hamiltonian with a simple unperturbed level and a linear perturbation admits a local analytic eigenpair branch. The module identifies the first- and second-order energy corrections. Reference: Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 6."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.PerturbationSeries
+        declarations:
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.model_nonempty
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.row_zero
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.rows_zero
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.unperturbed
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.gap_ne_zero
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.perturbation_hermitian
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.unperturbed_hermitian
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.matrix_eigenpair_iff
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.eigenpair_iff
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.analytic_eigenpair
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.convergent_series
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.energy_row
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.first_order
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.first_order_expectation
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.complementary_amplitude
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.quadratic_remainder
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.second_order
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.ground_quadratic_nonpositive
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.ground_second_order
+          - ChemPaperLib.QuantumChemistry.PerturbationSeries.projection_complement
+  - id: M5-W19-GaussianChainSpring
+    title: "Entropic elasticity of a Gaussian chain"
+    domain: PolymerAndSoftMatter
+    kind: core_library
+    path: ChemPaperLib/PolymerAndSoftMatter/GaussianChainSpring.lean
+    status: proved
+    axioms: standard_only
+    notes: "Ideal Gaussian chain with no finite extensibility and no excluded volume. Excludes the Langevin correction at large extension, where the force diverges; the linear regime is r much less than the contour length. Reference: Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2."
+    verified_declarations:
+      - module: ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring
+        declarations:
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.modelAssumptions_nonempty
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.density_pos
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.spherical_density
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.density_normalized
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.gaussian_mean_square
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.gaussian_matches_chain
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.multiplicity_eq
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.entropy_eq
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.stretching_work
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.stretching_work_pos
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.freeEnergy_hasDerivAt
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.force_eq
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.stiffness_eq
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.force_linear
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.stiffness_decreases
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.force_temperature_hasDerivAt
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.force_temperature_deriv_pos
+          - ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring.force_temperature_strictMono
+  - id: M5-W19-BrillouinTheorem
+    title: "Brillouin theorem for the Hartree-Fock reference"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean
+    status: proved
+    axioms: standard_only
+    notes: "Closed-shell Hartree-Fock determinants built from canonical orbitals in a finite basis. Non-claims: no multi-reference generalization and no numerical accuracy statements. At a stationary Hartree-Fock determinant the Fock operator is block-diagonal between the occupied and virtual subspaces. Each block admits its own orthonormal canonical eigenbasis. Reference: Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 3."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.BrillouinTheorem
+        declarations:
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.reference_normalized
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.rotation_expansion
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.rotation_zero
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.energy_expansion
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.energy_derivative
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.stationary_iff_coupling_zero
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.brillouin
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.fock_entry_zero
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.couplings_iff_zero_block
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.reverse_fock_entry_zero
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.fock_block_diagonal
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.canonical_block_basis
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.stationary_energy_change
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.singles_linear_contribution
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.singles_second_order
+          - ChemPaperLib.QuantumChemistry.BrillouinTheorem.model_nonempty
+  - id: M5-W19-BubbleDewPoint
+    title: "Bubble and dew points of ideal mixtures"
+    domain: ChemicalEngineering
+    kind: core_library
+    path: ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean
+    status: proved
+    axioms: standard_only
+    notes: "Ideal liquid mixture obeying Raoult's law and an ideal gas phase at moderate pressure. Excludes activity coefficients, association in the vapour and pressure-dependent saturation fugacities; the monotonicity statement uses a strictly increasing Antoine-type saturation curve. At fixed pressure, the bubble temperature of a binary ideal mixture is strictly decreasing in the light-component liquid fraction when both saturation pressures strictly increase with temperature and the light component has the higher saturation pressure. Reference: Seader, J. D., Henley, E. J. and Roper, D. K., Separation Process Principles, 3rd ed. (2011), Wiley, Ch. 4."
+    verified_declarations:
+      - module: ChemPaperLib.ChemicalEngineering.BubbleDewPoint
+        declarations:
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.raoult_of_equilibrium
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.modelAssumptions_nonempty
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.component_balance
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_equation
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.liquid_fraction
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.dew_equation
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.distribution_ratio
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.relative_volatility
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.binary_bubble_pressure
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_pressure_strictMono
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.light_enrichment
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_pressure_temperature_strictMono
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_unique
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_strictAntiOn
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_heavy_strictMonoOn
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.dew_pressure_le_bubble_pressure
+          - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_le_dew_temperature
+  - id: M5-W19-DetailedBalance
+    title: "Detailed balance and convergence of continuous-time Markov chains"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/DetailedBalance.lean
+    status: proved
+    axioms: standard_only
+    notes: "Finite-state continuous-time Markov chains with bounded transition rates. Non-claims: no convergence rates beyond the stated spectral gap discussion and no nonreversible chains. Reference: Anderson, D.F. and Kurtz, T.G., Stochastic Analysis of Biochemical Systems (2015), Ch. 2."
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.DetailedBalance
+        declarations:
+          - ChemPaperLib.Dynamics.DetailedBalance.density_action
+          - ChemPaperLib.Dynamics.DetailedBalance.detailedBalance_stationary
+          - ChemPaperLib.Dynamics.DetailedBalance.selfAdjoint
+          - ChemPaperLib.Dynamics.DetailedBalance.dirichlet_identity
+          - ChemPaperLib.Dynamics.DetailedBalance.negative_semidefinite
+          - ChemPaperLib.Dynamics.DetailedBalance.kernel_iff_constant
+          - ChemPaperLib.Dynamics.DetailedBalance.stationary_unique
+          - ChemPaperLib.Dynamics.DetailedBalance.path_balance
+          - ChemPaperLib.Dynamics.DetailedBalance.detailedBalance_cycleCriterion
+          - ChemPaperLib.Dynamics.DetailedBalance.path_ratio_independent
+          - ChemPaperLib.Dynamics.DetailedBalance.cycleCriterion_iff_exists
+          - ChemPaperLib.Dynamics.DetailedBalance.stationary_detailedBalance_of_cycleCriterion
+          - ChemPaperLib.Dynamics.DetailedBalance.selfAdjoint_iff
+          - ChemPaperLib.Dynamics.DetailedBalance.transition_rowStochastic
+          - ChemPaperLib.Dynamics.DetailedBalance.spectral_decomposition
+          - ChemPaperLib.Dynamics.DetailedBalance.spectrum_real_nonpositive
+          - ChemPaperLib.Dynamics.DetailedBalance.positive_spectral_gap
+          - ChemPaperLib.Dynamics.DetailedBalance.transition_tendsto
+  - id: M5-W19-NernstPlanck
+    title: "Nernst-Planck transport and transport numbers"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/NernstPlanck.lean
+    status: proved
+    axioms: standard_only
+    notes: "Dilute-solution theory with constant diffusivities, isothermal conditions and local electroneutrality outside thin space-charge layers. Excludes concentrated-solution activity corrections, solvation-sheath effects and convection; transport numbers are defined for this model only. Uses ChemPaperLib.ChemicalEngineering.FickDiffusion and ChemPaperLib.Electrochemistry.ElectrochemicalPotential. Reference: Newman, J. and Thomas-Alyea, K. E., Electrochemical Systems, 3rd ed. (2004), Wiley, Ch. 4."
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.NernstPlanck
+        declarations:
+          - ChemPaperLib.Electrochemistry.NernstPlanck.model_nonempty
+          - ChemPaperLib.Electrochemistry.NernstPlanck.idealPotential_gradient
+          - ChemPaperLib.Electrochemistry.NernstPlanck.flux_from_potential
+          - ChemPaperLib.Electrochemistry.NernstPlanck.stagnant_flux
+          - ChemPaperLib.Electrochemistry.NernstPlanck.equilibrium_slope
+          - ChemPaperLib.Electrochemistry.NernstPlanck.equilibrium_boltzmann
+          - ChemPaperLib.Electrochemistry.NernstPlanck.equilibrium_nernst
+          - ChemPaperLib.Electrochemistry.NernstPlanck.ghk_flux
+          - ChemPaperLib.Electrochemistry.NernstPlanck.transportNumbers_sum
+          - ChemPaperLib.Electrochemistry.NernstPlanck.transportNumber_nonneg
+          - ChemPaperLib.Electrochemistry.NernstPlanck.migrationCurrent_eq
+          - ChemPaperLib.Electrochemistry.NernstPlanck.totalMigrationCurrent_eq
+          - ChemPaperLib.Electrochemistry.NernstPlanck.partialConductivity_eq_transportNumber_mul
+          - ChemPaperLib.Electrochemistry.NernstPlanck.migrationCurrent_eq_transportNumber_mul
+          - ChemPaperLib.Electrochemistry.NernstPlanck.totalMigrationCurrent_ne_zero_iff
+          - ChemPaperLib.Electrochemistry.NernstPlanck.migrationCurrent_fraction
+          - ChemPaperLib.Electrochemistry.NernstPlanck.electroneutral_current
+          - ChemPaperLib.Electrochemistry.NernstPlanck.uniform_current
+          - ChemPaperLib.Electrochemistry.NernstPlanck.uniform_current_fraction
+          - ChemPaperLib.Electrochemistry.NernstPlanck.binary_conductivity
+          - ChemPaperLib.Electrochemistry.NernstPlanck.binary_salt_flux
+          - ChemPaperLib.Electrochemistry.NernstPlanck.binary_salt_flux_of_zero_current
+          - ChemPaperLib.Electrochemistry.NernstPlanck.zero_field_slab
+          - ChemPaperLib.Electrochemistry.NernstPlanck.limiting_current
+  - id: M5-W19-IsingChain
+    title: "One-dimensional Ising model, transfer matrix and absence of a transition"
+    domain: StatisticalMechanics
+    kind: core_library
+    path: ChemPaperLib/StatisticalMechanics/IsingChain.lean
+    status: proved
+    axioms: standard_only
+    notes: "Nearest-neighbour classical Ising chain with periodic boundary conditions; finite-size boundary corrections are separated from bulk statements. The zero-temperature limit is excluded. Reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 13"
+    verified_declarations:
+      - module: ChemPaperLib.StatisticalMechanics.IsingChain
+        declarations:
+          - ChemPaperLib.StatisticalMechanics.IsingChain.model_nonempty
+          - ChemPaperLib.StatisticalMechanics.IsingChain.configuration_count
+          - ChemPaperLib.StatisticalMechanics.IsingChain.partition_energy_shells
+          - ChemPaperLib.StatisticalMechanics.IsingChain.pinned_sum
+          - ChemPaperLib.StatisticalMechanics.IsingChain.partition_trace
+          - ChemPaperLib.StatisticalMechanics.IsingChain.spectral_gap
+          - ChemPaperLib.StatisticalMechanics.IsingChain.trace_powers
+          - ChemPaperLib.StatisticalMechanics.IsingChain.partition_eigenvalues
+          - ChemPaperLib.StatisticalMechanics.IsingChain.characteristic_roots
+          - ChemPaperLib.StatisticalMechanics.IsingChain.free_energy_limit
+          - ChemPaperLib.StatisticalMechanics.IsingChain.correlation_configuration_sum
+          - ChemPaperLib.StatisticalMechanics.IsingChain.finite_correlation
+          - ChemPaperLib.StatisticalMechanics.IsingChain.bulk_correlation
+          - ChemPaperLib.StatisticalMechanics.IsingChain.correlation_decay
+          - ChemPaperLib.StatisticalMechanics.IsingChain.correlation_length
+          - ChemPaperLib.StatisticalMechanics.IsingChain.free_energy_analytic
+          - ChemPaperLib.StatisticalMechanics.IsingChain.zero_field_temperature_analytic
+          - ChemPaperLib.StatisticalMechanics.IsingChain.spontaneous_magnetization
+  - id: M5-W19-BrownianLangevin
+    title: "Langevin dynamics, Einstein relation and the Stokes-Einstein diffusivity"
+    domain: StatisticalMechanics
+    kind: core_library
+    path: ChemPaperLib/StatisticalMechanics/BrownianLangevin.lean
+    status: proved
+    axioms: standard_only
+    notes: "Stationary one-dimensional Langevin velocity with linear friction and equipartition. Integrating the velocity covariance gives the displacement variance, its short-time ballistic limit and its long-time diffusive limit. Reference: Einstein, Ueber die von der molekularkinetischen Theorie der Waerme geforderte Bewegung von in ruhenden Fluessigkeiten suspendierten Teilchen, Annalen der Physik 17 (1905), 549-560"
+    verified_declarations:
+      - module: ChemPaperLib.StatisticalMechanics.BrownianLangevin
+        declarations:
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.model_nonempty
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.fluctuation_dissipation
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.covariance_even
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.covariance_zero
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.covariance_of_nonneg
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.green_kubo
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.einstein_relation
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.stokes_einstein
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.diffusivity_pos
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.integrated_covariance
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.covariance_slice
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.msd_exact
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.ballistic_limit
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.diffusive_limit
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.msd_derivative
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.asymptotic_slope
+          - ChemPaperLib.StatisticalMechanics.BrownianLangevin.random_walk_diffusivity
+  - id: M5-W19-AdjacencySpectrum
+    title: "Spectral radius bounds for molecular adjacency matrices"
+    domain: Structure
+    kind: core_library
+    path: ChemPaperLib/Structure/AdjacencySpectrum.lean
+    status: proved
+    axioms: standard_only
+    notes: "Finite simple undirected graphs with nonnegative adjacency matrices. Non-claims: no bounds on individual nonleading eigenvalues and no results for signed or weighted molecular graphs. Reference: Cvetkovic, D., Doob, M. and Sachs, H., Spectra of Graphs: Theory and Application (1980), Ch. 3."
+    verified_declarations:
+      - module: ChemPaperLib.Structure.AdjacencySpectrum
+        declarations:
+          - ChemPaperLib.Structure.AdjacencySpectrum.adjacency_hermitian
+          - ChemPaperLib.Structure.AdjacencySpectrum.rayleigh_one
+          - ChemPaperLib.Structure.AdjacencySpectrum.adjacency_irreducible
+          - ChemPaperLib.Structure.AdjacencySpectrum.radius_mem_spectrum
+          - ChemPaperLib.Structure.AdjacencySpectrum.norm_eigenvalue_le_radius
+          - ChemPaperLib.Structure.AdjacencySpectrum.radius_le_maxDegree
+          - ChemPaperLib.Structure.AdjacencySpectrum.norm_eigenvalue_le_maxDegree
+          - ChemPaperLib.Structure.AdjacencySpectrum.radius_eq_maxDegree_iff
+          - ChemPaperLib.Structure.AdjacencySpectrum.maxDegree_mem_spectrum_iff
+          - ChemPaperLib.Structure.AdjacencySpectrum.rayleigh_le_radius
+          - ChemPaperLib.Structure.AdjacencySpectrum.rayleigh_eq_radius_iff
+          - ChemPaperLib.Structure.AdjacencySpectrum.averageDegree_le_radius
+          - ChemPaperLib.Structure.AdjacencySpectrum.averageDegree_lt_radius_of_nonregular
+          - ChemPaperLib.Structure.AdjacencySpectrum.bipartite_of_neg_radius_mem_spectrum
+          - ChemPaperLib.Structure.AdjacencySpectrum.exists_sign_conjugation
+          - ChemPaperLib.Structure.AdjacencySpectrum.roots_symmetric_of_bipartite
+          - ChemPaperLib.Structure.AdjacencySpectrum.bipartite_iff_symmetric_spectrum
+          - ChemPaperLib.Structure.AdjacencySpectrum.even_closed_walk_of_neg_radius_mem_spectrum
+          - ChemPaperLib.Structure.AdjacencySpectrum.sum_eigenvalues_eq_zero
+          - ChemPaperLib.Structure.AdjacencySpectrum.sum_sq_eigenvalues_eq_trace_sq
+          - ChemPaperLib.Structure.AdjacencySpectrum.trace_sq_eq_twice_card_edges
+  - id: M5-W19-PointGroupOperations
+    title: "Point-group operations as orthogonal transformations"
+    domain: Structure
+    kind: core_library
+    path: ChemPaperLib/Structure/PointGroupOperations.lean
+    status: proved
+    axioms: standard_only
+    notes: "Finite point groups acting on three-dimensional Euclidean space with a fixed origin. Non-claims: no classification of all crystallographic space groups and no treatment of translations. Reference: Cotton, F.A., Chemical Applications of Group Theory (3rd ed., 1990), Ch. 3."
+    verified_declarations:
+      - module: ChemPaperLib.Structure.PointGroupOperations
+        declarations:
+          - ChemPaperLib.Structure.PointGroupOperations.rotation_mul
+          - ChemPaperLib.Structure.PointGroupOperations.rotation_orthogonal
+          - ChemPaperLib.Structure.PointGroupOperations.det_eq_one_or_neg_one
+          - ChemPaperLib.Structure.PointGroupOperations.det_rotation
+          - ChemPaperLib.Structure.PointGroupOperations.reflection_orthogonal
+          - ChemPaperLib.Structure.PointGroupOperations.det_reflection
+          - ChemPaperLib.Structure.PointGroupOperations.inversion_orthogonal
+          - ChemPaperLib.Structure.PointGroupOperations.det_inversion
+          - ChemPaperLib.Structure.PointGroupOperations.improperRotation_orthogonal
+          - ChemPaperLib.Structure.PointGroupOperations.det_improperRotation
+          - ChemPaperLib.Structure.PointGroupOperations.orthogonal_preserves_dot
+          - ChemPaperLib.Structure.PointGroupOperations.orthogonal_preserves_norm
+          - ChemPaperLib.Structure.PointGroupOperations.orthogonal_preserves_distance
+          - ChemPaperLib.Structure.PointGroupOperations.inverse_eq_transpose
+          - ChemPaperLib.Structure.PointGroupOperations.mem_properRotations
+          - ChemPaperLib.Structure.PointGroupOperations.properRotations_normal
+          - ChemPaperLib.Structure.PointGroupOperations.properRotations_index
+          - ChemPaperLib.Structure.PointGroupOperations.trace_identity
+          - ChemPaperLib.Structure.PointGroupOperations.trace_inversion
+          - ChemPaperLib.Structure.PointGroupOperations.trace_reflection
+          - ChemPaperLib.Structure.PointGroupOperations.trace_rotation
+          - ChemPaperLib.Structure.PointGroupOperations.trace_improperRotation
+          - ChemPaperLib.Structure.PointGroupOperations.trace_similarity
+          - ChemPaperLib.Structure.PointGroupOperations.trace_conjugate
+          - ChemPaperLib.Structure.PointGroupOperations.rotation_pow
+          - ChemPaperLib.Structure.PointGroupOperations.cyclic_rotation_pow
+  - id: M5-W19-HeatCapacityRelations
+    title: "Heat capacity relations and the isothermal compressibility identity"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/HeatCapacityRelations.lean
+    status: proved
+    axioms: standard_only
+    notes: "Smooth equations of state with positive temperature and nonzero isothermal compressibility. No microcanonical or quantum corrections. Reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 3"
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.HeatCapacityRelations
+        declarations:
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.entropy_volume_eq_pressure_temperature
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.entropy_isobar_chainRule
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.pressure_implicit_partials
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.isothermalCompressibility_eq_inverse_slope
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.pressure_temperature_eq_expansion_div_compressibility
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.mayer_identity
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.cv_eq_internalEnergy_partial
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.cv_eq_neg_temperature_mul_curvature
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.thermal_stability_iff
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.mechanical_stability_iff
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.cv_le_cp
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.one_le_heatCapacityRatio
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.one_lt_heatCapacityRatio
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.cp_mul_adiabaticCompressibility
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.idealGas_pressure
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.idealGas_volumeBranch
+          - ChemPaperLib.Thermodynamics.HeatCapacityRelations.idealGas_cp_sub_cv
+  - id: M5-W19-SymmetricMonoidalNetworks
+    title: "Symmetric monoidal category of open reaction networks"
+    domain: Composition
+    kind: core_library
+    path: ChemPaperLib/Composition/SymmetricMonoidalNetworks.lean
+    status: proved
+    axioms: standard_only
+    notes: "Categorical semantics for finite open networks, formulated at the level of isomorphism classes. Non-claims: no bicategorical coherence and no semantics for infinite networks. Reference: Baez, J.C. and Pollard, B.S., A compositional framework for reaction networks, Reviews in Mathematical Physics 29 (2017), 1750028."
+    verified_declarations:
+      - module: ChemPaperLib.Composition.SymmetricMonoidalNetworks
+        declarations:
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.ofNetwork_iso
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_assoc
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_left_unit
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_right_unit
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_comm
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_assoc
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_left_counit
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_right_counit
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_comm
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.special
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.frobenius_left
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.frobenius_right
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.arrow_eq_iff
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.ofNetwork_comp
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.ofNetwork_identity
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.ofNetwork_tensor
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.pentagon
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.triangle
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.hexagon_forward
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.hexagon_reverse
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.symmetry
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_tensor
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_tensor
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.unit_tensor
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.counit_tensor
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.unit_empty
+          - ChemPaperLib.Composition.SymmetricMonoidalNetworks.counit_empty
+  - id: M5-W19-GouyChapman
+    title: "Gouy-Chapman diffuse layer and Grahame equation"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/GouyChapman.lean
+    status: proved
+    axioms: standard_only
+    notes: "Planar, uniformly charged wall in contact with a symmetric point-charge electrolyte at the mean-field level. Excludes specifically adsorbed ions, finite ion size (Stern layer), and dielectric saturation; the capacitance minimum belongs to the diffuse-layer model alone. The planar potential is ψ(x) = (4RT/(zF)) artanh(tanh(zFψ₀/(4RT)) exp(-κx)) for a symmetric z:z electrolyte. Reference: Grahame, D. C., The electrical double layer and the theory of electrocapillarity, Chem. Rev. 41 (1947) 441-501."
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.GouyChapman
+        declarations:
+          - ChemPaperLib.Electrochemistry.GouyChapman.kappa_eq
+          - ChemPaperLib.Electrochemistry.GouyChapman.kappa_pos
+          - ChemPaperLib.Electrochemistry.GouyChapman.potential_closed_form
+          - ChemPaperLib.Electrochemistry.GouyChapman.potential_one_one
+          - ChemPaperLib.Electrochemistry.GouyChapman.potential_at_wall
+          - ChemPaperLib.Electrochemistry.GouyChapman.half_prefactor_at_wall
+          - ChemPaperLib.Electrochemistry.GouyChapman.potential_hasDerivAt
+          - ChemPaperLib.Electrochemistry.GouyChapman.potential_second_hasDerivAt
+          - ChemPaperLib.Electrochemistry.GouyChapman.potential_tendsto
+          - ChemPaperLib.Electrochemistry.GouyChapman.potential_deriv_tendsto
+          - ChemPaperLib.Electrochemistry.GouyChapman.potential_decay_rate
+          - ChemPaperLib.Electrochemistry.GouyChapman.potential_solves_poissonBoltzmann
+          - ChemPaperLib.Electrochemistry.GouyChapman.grahame
+          - ChemPaperLib.Electrochemistry.GouyChapman.grahame_one_one
+          - ChemPaperLib.Electrochemistry.GouyChapman.surfaceCharge_neg
+          - ChemPaperLib.Electrochemistry.GouyChapman.surfaceCharge_zero
+          - ChemPaperLib.Electrochemistry.GouyChapman.surfaceCharge_eq_zero_iff
+          - ChemPaperLib.Electrochemistry.GouyChapman.surfaceCharge_hasDerivAt
+          - ChemPaperLib.Electrochemistry.GouyChapman.differentialCapacitance_eq
+          - ChemPaperLib.Electrochemistry.GouyChapman.differentialCapacitance_neg
+          - ChemPaperLib.Electrochemistry.GouyChapman.differentialCapacitance_zero
+          - ChemPaperLib.Electrochemistry.GouyChapman.differentialCapacitance_min
+          - ChemPaperLib.Electrochemistry.GouyChapman.differentialCapacitance_eq_min_iff
+  - id: M5-W19-LindemannFalloff
+    title: "Lindemann-Hinshelwood falloff of unimolecular reactions"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/LindemannFalloff.lean
+    status: proved
+    axioms: standard_only
+    notes: "Three-step collisional activation, deactivation and reaction scheme with a single energized intermediate; the strong-collision assumption is made explicit. RRKM energy-resolved refinements are treated separately. Reference: Lindemann, Discussion on the Radiation Theory of Chemical Action, Transactions of the Faraday Society 17 (1922), 598-606"
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.LindemannFalloff
+        declarations:
+          - ChemPaperLib.Kinetics.LindemannFalloff.mass_conservation
+          - ChemPaperLib.Kinetics.LindemannFalloff.qssa_iff
+          - ChemPaperLib.Kinetics.LindemannFalloff.qssa_existsUnique
+          - ChemPaperLib.Kinetics.LindemannFalloff.effectiveRate_eq
+          - ChemPaperLib.Kinetics.LindemannFalloff.qssa_product_flux
+          - ChemPaperLib.Kinetics.LindemannFalloff.qssa_product_rate
+          - ChemPaperLib.Kinetics.LindemannFalloff.generator_mulVec
+          - ChemPaperLib.Kinetics.LindemannFalloff.generator_spectrum
+          - ChemPaperLib.Kinetics.LindemannFalloff.eigenvalue_order
+          - ChemPaperLib.Kinetics.LindemannFalloff.slow_relative_bounds
+          - ChemPaperLib.Kinetics.LindemannFalloff.slow_rate_bounds
+          - ChemPaperLib.Kinetics.LindemannFalloff.slow_rate_asymptotic
+          - ChemPaperLib.Kinetics.LindemannFalloff.high_pressure_limit
+          - ChemPaperLib.Kinetics.LindemannFalloff.high_pressure_limit_normalized
+          - ChemPaperLib.Kinetics.LindemannFalloff.high_pressure_tst
+          - ChemPaperLib.Kinetics.LindemannFalloff.low_pressure_limit
+          - ChemPaperLib.Kinetics.LindemannFalloff.low_pressure_product_flux
+          - ChemPaperLib.Kinetics.LindemannFalloff.inverse_plot
+          - ChemPaperLib.Kinetics.LindemannFalloff.secant_slope
+          - ChemPaperLib.Kinetics.LindemannFalloff.effectiveRate_strictMono
+          - ChemPaperLib.Kinetics.LindemannFalloff.effectiveRate_strictConcave
+          - ChemPaperLib.Kinetics.LindemannFalloff.half_pressure_iff
+          - ChemPaperLib.Kinetics.LindemannFalloff.effectiveRate_hasDerivAt
+          - ChemPaperLib.Kinetics.LindemannFalloff.effectiveRate_second_hasDerivAt
+          - ChemPaperLib.Kinetics.LindemannFalloff.effectiveRate_derivative_signs
+  - id: M5-W19-PlaceInvariants
+    title: "Place invariants and conserved species pools"
+    domain: Composition
+    kind: core_library
+    path: ChemPaperLib/Composition/PlaceInvariants.lean
+    status: proved
+    axioms: standard_only
+    notes: "Finite reaction networks over rationals with integer stoichiometry. Non-claims: no nonlinear conservation laws and no statements about approximate conservation. Reference: Murata, T., Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580."
+    verified_declarations:
+      - module: ChemPaperLib.Composition.PlaceInvariants
+        declarations:
+          - ChemPaperLib.Composition.PlaceInvariants.isLeftKernel_intCast_iff
+          - ChemPaperLib.Composition.PlaceInvariants.weightedMass_fire_change
+          - ChemPaperLib.Composition.PlaceInvariants.weightedMass_fire
+          - ChemPaperLib.Composition.PlaceInvariants.weightedMass_fires
+          - ChemPaperLib.Composition.PlaceInvariants.weightedMass_reachable
+          - ChemPaperLib.Composition.PlaceInvariants.IsPSemiflow.conserved
+          - ChemPaperLib.Composition.PlaceInvariants.isLeftKernel_iff_conserved
+          - ChemPaperLib.Composition.PlaceInvariants.conservationSpace_eq_ker
+          - ChemPaperLib.Composition.PlaceInvariants.finrank_conservationSpace_add_rank
+          - ChemPaperLib.Composition.PlaceInvariants.conservative_iff_positive_leftKernel
+          - ChemPaperLib.Composition.PlaceInvariants.reachable_place_le
+          - ChemPaperLib.Composition.PlaceInvariants.IsConservative.structurallyBounded
+          - ChemPaperLib.Composition.PlaceInvariants.modelAssumptions_bridge
+  - id: M5-W19-ReversibleFirstOrder
+    title: "Reversible first-order reaction and approach to equilibrium"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/ReversibleFirstOrder.lean
+    status: proved
+    axioms: standard_only
+    notes: "Two-species first-order interconversion at constant volume and temperature; the equilibrium constant is treated as concentration based, so non-ideal activity corrections are excluded. Reference: Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2"
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.ReversibleFirstOrder
+        declarations:
+          - ChemPaperLib.Kinetics.ReversibleFirstOrder.total_conserved
+          - ChemPaperLib.Kinetics.ReversibleFirstOrder.equilibrium_iff_derivatives_zero
+          - ChemPaperLib.Kinetics.ReversibleFirstOrder.equilibrium_iff
+          - ChemPaperLib.Kinetics.ReversibleFirstOrder.equilibrium_existsUnique
+          - ChemPaperLib.Kinetics.ReversibleFirstOrder.equilibrium_ratio
+          - ChemPaperLib.Kinetics.ReversibleFirstOrder.integrating_factor_hasDerivAt
+          - ChemPaperLib.Kinetics.ReversibleFirstOrder.deviation_decay
+          - ChemPaperLib.Kinetics.ReversibleFirstOrder.solution_existsUnique
+          - ChemPaperLib.Kinetics.ReversibleFirstOrder.concentrations_nonneg
+          - ChemPaperLib.Kinetics.ReversibleFirstOrder.concentrations_tendsto_equilibrium
+          - ChemPaperLib.Kinetics.ReversibleFirstOrder.relaxation_rate_bound
+          - ChemPaperLib.Kinetics.ReversibleFirstOrder.relaxation_time_bound
+  - id: M5-W20-RadiusOfGyration
+    title: "Radius of gyration of an ideal chain"
+    domain: PolymerAndSoftMatter
+    kind: core_library
+    path: ChemPaperLib/PolymerAndSoftMatter/RadiusOfGyration.lean
+    status: proved
+    axioms: standard_only
+    notes: "Ideal chain without excluded volume, in the large-N Gaussian regime. Excludes polydispersity and branching; for polydisperse samples the z-average definition must be used and is not covered here. Reference: Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2."
+    verified_declarations:
+      - module: ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration
+        declarations:
+          - ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration.radiusSq_eq_ordered_pairs
+          - ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration.radiusSq_eq_unordered_pairs
+          - ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadiusSq_eq
+          - ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration.gaussian_radius_endpoint_ratio
+          - ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius_eq
+          - ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius_strictMonoOn
+          - ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius_scale
+          - ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadius_div_sqrt
+          - ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration.bead_last
+          - ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration.bead_pair_mean_square
+          - ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration.discrete_radiusSq_mean
+          - ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration.discrete_radius_endpoint_ratio_tendsto
+  - id: M5-W20-EinsteinSolid
+    title: "Einstein solid, harmonic partition function and Dulong-Petit limit"
+    domain: StatisticalMechanics
+    kind: core_library
+    path: ChemPaperLib/StatisticalMechanics/EinsteinSolid.lean
+    status: proved
+    axioms: standard_only
+    notes: "Independent identical harmonic oscillators with a single frequency; anharmonicity and phonon dispersion are excluded. Quantum statistics of the oscillators themselves are irrelevant since they are distinguishable sites. Uses ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble and ChemPaperLib.MaterialsAndSolidState.DulongPetit. Reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3"
+    verified_declarations:
+      - module: ChemPaperLib.StatisticalMechanics.EinsteinSolid
+        declarations:
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.occupationShell_card
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.occupationShell_entropy
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.modeSum_shifted
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.modeSum_absolute
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.partition_shifted
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.partition_absolute
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.meanEnergy_shifted
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.meanEnergy_absolute
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.meanEnergy_hasDerivAt_temperature
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.heatCapacity_eq
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.heatCapacity_bounds
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.heatCapacity_tendsto_dulongPetit
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.heatCapacity_lowTemperature_ratio
+          - ChemPaperLib.StatisticalMechanics.EinsteinSolid.heatCapacity_tendsto_zero
+  - id: M5-W20-GibbsHelmholtz
+    title: "Gibbs-Helmholtz equations for the Helmholtz and Gibbs potentials"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean
+    status: proved
+    axioms: standard_only
+    notes: "Single-component or fixed-composition systems with differentiable potentials. The identities are local and do not assert global convexity. Reference: Denbigh, The Principles of Chemical Equilibrium, 4th ed. (1981), Ch. 5"
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.GibbsHelmholtz
+        declarations:
+          - ChemPaperLib.Thermodynamics.GibbsHelmholtz.legendre_identities
+          - ChemPaperLib.Thermodynamics.GibbsHelmholtz.enthalpyTP_eq_enthalpy
+          - ChemPaperLib.Thermodynamics.GibbsHelmholtz.gibbs_coordinate_derivatives
+          - ChemPaperLib.Thermodynamics.GibbsHelmholtz.helmholtz_temperature_derivative
+          - ChemPaperLib.Thermodynamics.GibbsHelmholtz.gibbs_div_temperature
+          - ChemPaperLib.Thermodynamics.GibbsHelmholtz.helmholtz_div_temperature
+          - ChemPaperLib.Thermodynamics.GibbsHelmholtz.gibbs_inverse_temperature
+          - ChemPaperLib.Thermodynamics.GibbsHelmholtz.helmholtz_inverse_temperature
+          - ChemPaperLib.Thermodynamics.GibbsHelmholtz.reaction_gibbs_div_temperature
+          - ChemPaperLib.Thermodynamics.GibbsHelmholtz.van_t_hoff
+          - ChemPaperLib.Thermodynamics.GibbsHelmholtz.gibbs_integrated
+          - ChemPaperLib.Thermodynamics.GibbsHelmholtz.quadratic_energy_example
+  - id: M5-W20-TInvariants
+    title: "State equation and T-invariants of a Petri net"
+    domain: Composition
+    kind: core_library
+    path: ChemPaperLib/Composition/TInvariants.lean
+    status: proved
+    axioms: standard_only
+    notes: "Finite Petri nets with integer incidence matrices. Non-claims: no converse of the state equation for reachability and no liveness characterization. Reference: Murata, T., Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580."
+    verified_declarations:
+      - module: ChemPaperLib.Composition.TInvariants
+        declarations:
+          - ChemPaperLib.Composition.TInvariants.mem_integerKernel_iff
+          - ChemPaperLib.Composition.TInvariants.stateEquation
+          - ChemPaperLib.Composition.TInvariants.reachable_stateEquation
+          - ChemPaperLib.Composition.TInvariants.cycle_isTInvariant
+          - ChemPaperLib.Composition.TInvariants.parikh_firingWord
+          - ChemPaperLib.Composition.TInvariants.fires_from_input
+          - ChemPaperLib.Composition.TInvariants.fires_firingWord_of_invariant
+          - ChemPaperLib.Composition.TInvariants.cyclicallyRealizable_iff
+          - ChemPaperLib.Composition.TInvariants.isTSemiflow_iff_nonempty_cycle
+          - ChemPaperLib.Composition.TInvariants.consistent_iff_positive_integer_kernel
+          - ChemPaperLib.Composition.TInvariants.consistent_iff_positive_rational_kernel
+  - id: M5-W20-SignalFlowGraphs
+    title: "Signal flow graphs and the categories-in-control framework"
+    domain: Composition
+    kind: core_library
+    path: ChemPaperLib/Composition/SignalFlowGraphs.lean
+    status: proved
+    axioms: standard_only
+    notes: "Finite linear time-invariant networks over a field with specified port ordering. Non-claims: no nonlinear control and no stability theory for the resulting feedback loops. Reference: Baez, J.C. and Erbele, J., Categories in control, Theory and Applications of Categories 30 (2015), 836-881."
+    verified_declarations:
+      - module: ChemPaperLib.Composition.SignalFlowGraphs
+        declarations:
+          - ChemPaperLib.Composition.SignalFlowGraphs.mem_ofMatrix
+          - ChemPaperLib.Composition.SignalFlowGraphs.mem_identity
+          - ChemPaperLib.Composition.SignalFlowGraphs.mem_comp
+          - ChemPaperLib.Composition.SignalFlowGraphs.mem_tensor
+          - ChemPaperLib.Composition.SignalFlowGraphs.mem_braiding
+          - ChemPaperLib.Composition.SignalFlowGraphs.comp_assoc
+          - ChemPaperLib.Composition.SignalFlowGraphs.identity_comp
+          - ChemPaperLib.Composition.SignalFlowGraphs.comp_identity
+          - ChemPaperLib.Composition.SignalFlowGraphs.ofMatrix_mul
+          - ChemPaperLib.Composition.SignalFlowGraphs.ofMatrix_injective
+          - ChemPaperLib.Composition.SignalFlowGraphs.ofMatrix_one
+          - ChemPaperLib.Composition.SignalFlowGraphs.tensor_comp
+          - ChemPaperLib.Composition.SignalFlowGraphs.tensor_identity
+          - ChemPaperLib.Composition.SignalFlowGraphs.braiding_involution
+          - ChemPaperLib.Composition.SignalFlowGraphs.braiding_naturality
+          - ChemPaperLib.Composition.SignalFlowGraphs.mem_feedback
+          - ChemPaperLib.Composition.SignalFlowGraphs.feedback_yanking
+          - ChemPaperLib.Composition.SignalFlowGraphs.feedback_tightening
+          - ChemPaperLib.Composition.SignalFlowGraphs.mem_castRel
+          - ChemPaperLib.Composition.SignalFlowGraphs.feedback_vanishing_zero
+          - ChemPaperLib.Composition.SignalFlowGraphs.feedback_vanishing
+          - ChemPaperLib.Composition.SignalFlowGraphs.feedback_superposing
+          - ChemPaperLib.Composition.SignalFlowGraphs.feedback_sliding
+          - ChemPaperLib.Composition.SignalFlowGraphs.mem_cap
+          - ChemPaperLib.Composition.SignalFlowGraphs.mem_cup
+          - ChemPaperLib.Composition.SignalFlowGraphs.feedback_cup_cap
+          - ChemPaperLib.Composition.SignalFlowGraphs.feedback_as_comp
+          - ChemPaperLib.Composition.SignalFlowGraphs.blockMatrix_mulVec
+          - ChemPaperLib.Composition.SignalFlowGraphs.feedback_ofMatrix
+          - ChemPaperLib.Composition.SignalFlowGraphs.eval_wires_substitute
+          - ChemPaperLib.Composition.SignalFlowGraphs.Realization.projection
+          - ChemPaperLib.Composition.SignalFlowGraphs.Realization.asFeedback
+          - ChemPaperLib.Composition.SignalFlowGraphs.eval_elimination
+          - ChemPaperLib.Composition.SignalFlowGraphs.eval_transfer
+          - ChemPaperLib.Composition.SignalFlowGraphs.modelAssumptions_bridge
+          - ChemPaperLib.Composition.SignalFlowGraphs.arity_strict
+          - ChemPaperLib.Composition.SignalFlowGraphs.SFG.rewrite_sound
+          - ChemPaperLib.Composition.SignalFlowGraphs.SFG.semanticsFunctor_eval
+  - id: M5-W20-LaSalle
+    title: "Lyapunov functions and the LaSalle invariance principle"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/LaSalle.lean
+    status: proved
+    axioms: standard_only
+    notes: "Autonomous ordinary differential equations with continuously differentiable vector fields and compact sublevel sets. Non-claims: no construction algorithm for Lyapunov functions and no converse theorem outside the stated linear case. Reference: LaSalle, J.P., Some extensions of Liapunov's second method, IRE Transactions on Circuit Theory 7 (1960), 520-527."
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.LaSalle
+        declarations:
+          - ChemPaperLib.Dynamics.LaSalle.invariantCore_greatest
+          - ChemPaperLib.Dynamics.LaSalle.energy_antitone
+          - ChemPaperLib.Dynamics.LaSalle.sublevel_forwardInvariant
+          - ChemPaperLib.Dynamics.LaSalle.omega_connected
+          - ChemPaperLib.Dynamics.LaSalle.omega_energy_constant
+          - ChemPaperLib.Dynamics.LaSalle.laSalle_invariance
+          - ChemPaperLib.Dynamics.LaSalle.bounded_orbit_approaches_invariantCore
+          - ChemPaperLib.Dynamics.LaSalle.lyapunov_asymptotic_stability
+          - ChemPaperLib.Dynamics.LaSalle.orbit_globalForward
+          - ChemPaperLib.Dynamics.LaSalle.sublevel_asymptoticallyStable
+          - ChemPaperLib.Dynamics.LaSalle.quadratic_positiveDefinite
+          - ChemPaperLib.Dynamics.LaSalle.quadratic_orbitalDerivative
+          - ChemPaperLib.Dynamics.LaSalle.quadratic_orbitalDerivative_neg
+          - ChemPaperLib.Dynamics.LaSalle.quadratic_bounds
+          - ChemPaperLib.Dynamics.LaSalle.quadratic_compact_sublevel
+          - ChemPaperLib.Dynamics.LaSalle.quadratic_confinement
+          - ChemPaperLib.Dynamics.LaSalle.quadratic_exponential_decay
+  - id: M5-W20-BendixsonDulac
+    title: "Bendixson-Dulac negative criterion for planar flows"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/BendixsonDulac.lean
+    status: proved
+    axioms: standard_only
+    notes: "Planar systems with continuously differentiable right-hand side on a simply connected region. Non-claims: no converse statement and no criterion for the existence of limit cycles. Assuming the finite-equilibrium Poincaré–Bendixson trichotomy, a nonempty compact omega-limit set in the region is a single equilibrium, a periodic orbit, or a union of equilibria and homoclinic or heteroclinic connecting orbits. The Dulac criterion excludes periodic orbits under the stated Green formula and sign hypotheses. Excluding connections as well gives a singleton equilibrium. Reference: Bendixson, I., Sur les courbes definies par des equations differentielles, Acta Mathematica 24 (1901), 1-88."
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.BendixsonDulac
+        declarations:
+          - ChemPaperLib.Dynamics.BendixsonDulac.divergence_rescale
+          - ChemPaperLib.Dynamics.BendixsonDulac.rescaled_fluxDensity_zero
+          - ChemPaperLib.Dynamics.BendixsonDulac.fluxDensity_zero
+          - ChemPaperLib.Dynamics.BendixsonDulac.rescaled_boundaryFlux_zero
+          - ChemPaperLib.Dynamics.BendixsonDulac.boundaryFlux_zero
+          - ChemPaperLib.Dynamics.BendixsonDulac.divergence_continuousOn
+          - ChemPaperLib.Dynamics.BendixsonDulac.green_rectangle
+          - ChemPaperLib.Dynamics.BendixsonDulac.greenInterior_flux_ne_zero
+          - ChemPaperLib.Dynamics.BendixsonDulac.bendixson_flux_obstruction
+          - ChemPaperLib.Dynamics.BendixsonDulac.bendixson_no_periodicOrbit
+          - ChemPaperLib.Dynamics.BendixsonDulac.dulac_no_periodicOrbit
+          - ChemPaperLib.Dynamics.BendixsonDulac.massAction_rescaled_divergence
+          - ChemPaperLib.Dynamics.BendixsonDulac.massAction_no_periodicOrbit
+          - ChemPaperLib.Dynamics.BendixsonDulac.massAction_no_periodicOrbit_of_descent
+          - ChemPaperLib.Dynamics.BendixsonDulac.omegaSet_equilibrium_or_connections
+          - ChemPaperLib.Dynamics.BendixsonDulac.omegaSet_singleton_of_no_connections
+  - id: M5-W20-KamkeComparison
+    title: "Kamke comparison theorem for cooperative systems"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/KamkeComparison.lean
+    status: proved
+    axioms: standard_only
+    notes: "Finite systems with continuously differentiable right-hand side satisfying the cooperative (nonnegative off-diagonal) condition. Non-claims: no competitive-systems sign reversal theory and no infinite-dimensional comparison results. Reference: Smith, H.L., Monotone Dynamical Systems: An Introduction to the Theory of Competitive and Cooperative Systems (1995), Ch. 1."
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.KamkeComparison
+        declarations:
+          - ChemPaperLib.Dynamics.KamkeComparison.quasimonotone_of_offDiagonal
+          - ChemPaperLib.Dynamics.KamkeComparison.offDiagonal_of_quasimonotone
+          - ChemPaperLib.Dynamics.KamkeComparison.quasimonotone_iff_offDiagonal
+          - ChemPaperLib.Dynamics.KamkeComparison.strict_comparison
+          - ChemPaperLib.Dynamics.KamkeComparison.kamke_comparison
+          - ChemPaperLib.Dynamics.KamkeComparison.solutions_ordered
+          - ChemPaperLib.Dynamics.KamkeComparison.solutions_ordered_of_offDiagonal
+          - ChemPaperLib.Dynamics.KamkeComparison.metzler_exp_monotone
+          - ChemPaperLib.Dynamics.KamkeComparison.metzler_exp_nonnegative
+          - ChemPaperLib.Dynamics.KamkeComparison.limits_ordered
+          - ChemPaperLib.Dynamics.KamkeComparison.omega_upper_witness
+          - ChemPaperLib.Dynamics.KamkeComparison.omega_lower_witness
+          - ChemPaperLib.Dynamics.KamkeComparison.omega_coordinate_extrema
+          - ChemPaperLib.Dynamics.KamkeComparison.omega_sup_le_inf_of_convergence
+  - id: M5-W20-ContaminantTransport
+    title: "Retardation of contaminants in advective-dispersive transport"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/ContaminantTransport.lean
+    status: proved
+    axioms: standard_only
+    notes: "One-dimensional saturated flow with linear instantaneous sorption, constant porosity and dispersion coefficient, and a conservative aqueous species. Excludes rate-limited sorption, non-linear isotherms and biodegradation. For a whole-line concentration step, the positive-time solution is C(x,t) = (C_0/2) erfc((x - v t/R)/(2 sqrt(D t/R))). Reference: Fetter, C. W., Contaminant Hydrogeology, 2nd ed. (1999), Prentice Hall, Ch. 5."
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.one_le_retardation
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.neg_flux_deriv
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.retardedADE_of_massBalance
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.modelAssumptions_bridge
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.frontVelocity_bounds
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_strictMono_distribution
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_strictMono_density
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_strictAntiOn_porosity
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.arrivalTime_fixed_discharge
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.erfc_zero
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.erfc_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.erfc_tendsto_atTop
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.erfc_tendsto_atBot
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_at_zero
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_of_pos
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_retardedADE
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_initial_trace
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_midpoint
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_at_arrival
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.midpoint_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport.stepSolution_sharp_front
+  - id: M5-W20-MineralDissolution
+    title: "Transition-state theory of mineral dissolution"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/MineralDissolution.lean
+    status: proved
+    axioms: standard_only
+    notes: "The pure solid has unit activity. Flux is per unit area on a uniform surface with a common forward and reverse transition state. For a reversible elementary surface step, the affinity is A = -ΔG_r and exp(-A/(RT)) = Ω = Q/K. For positive Arrhenius prefactor and activation energy E, the dissolution rate strictly increases with positive temperature at fixed undersaturation 0 < Ω < 1. At fixed A > 0, its temperature derivative is positive exactly when E > A/(exp(A/(RT)) - 1). Reference: Lasaga, A. C., Kinetic Theory in the Earth Sciences (1998), Princeton University Press, Ch. 4."
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.affinity_eq_log
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.saturationRatio_eq_exp
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.eyring_balance
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.eyring_balance_of_activationRatios
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.netRate_eq_saturation
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.affinityRate_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.netRate_eq_affinityRate
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.netRate_eq_lasaga
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.affinityRate_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.affinityRate_deriv_pos
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.affinityRate_strictMono
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.affinityRate_deriv2_neg
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.affinityRate_strictConcaveOn
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.netRate_sign
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.equilibrium_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.nearEquilibrium_ratio
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.affinityRate_le_linear
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.affinityRate_lt_forward
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.farFromEquilibrium_plateau
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.fixedSaturation_strictMonoOn
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.fixedAffinity_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.fixedAffinity_deriv_pos_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.fixedAffinity_deriv_pos_of_thermalEnergy_le
+          - ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution.fixedAffinity_deriv_pos_eventually
+  - id: M5-W20-FugacityModel
+    title: "Equilibrium fugacity partitioning among environmental compartments"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/FugacityModel.lean
+    status: proved
+    axioms: standard_only
+    notes: "Closed, equilibrated system of homogeneous compartments with linear partitioning and no degradation or advection. Excludes reaction, intercompartmental transport and non-linear sorption; fugacity capacities are constants of the model. Reference: Mackay, D., Multimedia Environmental Models: The Fugacity Approach, 2nd ed. (2001), Lewis Publishers, Ch. 3."
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.fugacity_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.common_fugacity_and_amounts
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.partition_coefficient
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.air_water_capacity_ratio
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.unique_balancing_fugacity
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.fugacity_of_balance
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.amount_of_balance
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.mass_fraction
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.mass_fraction_pos
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.mass_fractions_sum_one
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.fraction_independent_of_total
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.amount_independent_of_initial_distribution
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.strictMonoOn_own_capacity
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.strictMonoOn_own_volume
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.own_capacity_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.own_volume_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel.strictAntiOn_other_capacity
+  - id: M5-W20-WeylInequalities
+    title: "Weyl inequalities for Hermitian eigenvalue perturbation"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/WeylInequalities.lean
+    status: proved
+    axioms: standard_only
+    notes: "Finite Hermitian matrices with eigenvalues ordered decreasingly. Non-claims: no singular value analogues beyond the stated Hermitian case and no infinite-dimensional spectral perturbation. In the majorization order, the correspondingly ordered sum of the two eigenvalue lists is an upper bound for the spectrum of their sum, and the oppositely ordered sum is a lower bound. Both bounds have the same trace. Reference: Bhatia, R., Matrix Analysis (1997), Ch. 3."
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.WeylInequalities
+        declarations:
+          - ChemPaperLib.Foundations.WeylInequalities.weyl_upper
+          - ChemPaperLib.Foundations.WeylInequalities.eigenvalue_neg
+          - ChemPaperLib.Foundations.WeylInequalities.weyl_lower
+          - ChemPaperLib.Foundations.WeylInequalities.weyl_perturbation_bounds
+          - ChemPaperLib.Foundations.WeylInequalities.weyl_monotone
+          - ChemPaperLib.Foundations.WeylInequalities.weyl_perturbation_norm
+          - ChemPaperLib.Foundations.WeylInequalities.operatorNorm_eq_max_abs_eigenvalue
+          - ChemPaperLib.Foundations.WeylInequalities.lidskii_trace
+          - ChemPaperLib.Foundations.WeylInequalities.ky_fan_maximum
+          - ChemPaperLib.Foundations.WeylInequalities.ky_fan_sum_le
+          - ChemPaperLib.Foundations.WeylInequalities.lidskii_upper_majorization
+          - ChemPaperLib.Foundations.WeylInequalities.wielandt_sum_le
+          - ChemPaperLib.Foundations.WeylInequalities.lidskii_lower_majorization
+          - ChemPaperLib.Foundations.WeylInequalities.lidskii_lower_prefix
+  - id: M5-W20-EnzymeInhibition
+    title: "Competitive and noncompetitive enzyme inhibition"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/EnzymeInhibition.lean
+    status: proved
+    axioms: standard_only
+    notes: "Single-substrate steady-state enzyme kinetics with rapid equilibrium binding of a reversible inhibitor; substrate inhibition, cooperativity and time-dependent inactivation are excluded. Reference: Segel, Enzyme Kinetics: Behavior and Analysis of Rapid Equilibrium and Steady-State Enzyme Systems (1975), Ch. 3-4"
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.EnzymeInhibition
+        declarations:
+          - ChemPaperLib.Kinetics.EnzymeInhibition.single_turnover_flux
+          - ChemPaperLib.Kinetics.EnzymeInhibition.mixed_mass_action_iff
+          - ChemPaperLib.Kinetics.EnzymeInhibition.active_complex_eq
+          - ChemPaperLib.Kinetics.EnzymeInhibition.populations_equilibrium
+          - ChemPaperLib.Kinetics.EnzymeInhibition.rate_eq
+          - ChemPaperLib.Kinetics.EnzymeInhibition.mixed_rate
+          - ChemPaperLib.Kinetics.EnzymeInhibition.competitive_conservation
+          - ChemPaperLib.Kinetics.EnzymeInhibition.competitive_rate
+          - ChemPaperLib.Kinetics.EnzymeInhibition.noncompetitive_rate
+          - ChemPaperLib.Kinetics.EnzymeInhibition.uncompetitive_rate
+          - ChemPaperLib.Kinetics.EnzymeInhibition.noncompetitive_half_saturation_iff
+          - ChemPaperLib.Kinetics.EnzymeInhibition.competitive_saturation
+          - ChemPaperLib.Kinetics.EnzymeInhibition.noncompetitive_saturation
+          - ChemPaperLib.Kinetics.EnzymeInhibition.competitive_strictAntiOn
+          - ChemPaperLib.Kinetics.EnzymeInhibition.competitive_lineweaver_burk
+          - ChemPaperLib.Kinetics.EnzymeInhibition.competitive_slope_and_intercept
+          - ChemPaperLib.Kinetics.EnzymeInhibition.noncompetitive_lineweaver_burk
+          - ChemPaperLib.Kinetics.EnzymeInhibition.noncompetitive_x_intercept
+          - ChemPaperLib.Kinetics.EnzymeInhibition.ic50_spec
+          - ChemPaperLib.Kinetics.EnzymeInhibition.mixed_ic50
+          - ChemPaperLib.Kinetics.EnzymeInhibition.competitive_ic50
+          - ChemPaperLib.Kinetics.EnzymeInhibition.competitive_ic50_gt_ki
+          - ChemPaperLib.Kinetics.EnzymeInhibition.noncompetitive_ic50
+  - id: M5-W20-SolidStateDiffusion
+    title: "Fick's laws and diffusivity in solids"
+    domain: MaterialsAndSolidState
+    kind: core_library
+    path: ChemPaperLib/MaterialsAndSolidState/SolidStateDiffusion.lean
+    status: proved
+    axioms: standard_only
+    notes: "Continuum diffusion with a concentration-independent diffusivity and no convection or stress coupling. Excludes grain-boundary short circuits, concentration-dependent diffusivity, and the atomic jump mechanism, which is treated separately. Reference: Callister, W. D. and Rethwisch, D. G., Materials Science and Engineering: An Introduction, 9th ed. (2014), Wiley, Ch. 5."
+    verified_declarations:
+      - module: ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion
+        declarations:
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law_1D
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.heat_equation_1D
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.divergence_diffusivity_gradient
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.modelAssumptions_bridge
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.heat_equation
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.gaussian_heat_equation
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.gaussian_mass
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.affine_slab_solution
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.steady_slab_unique
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_hasDerivAt
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_deriv_pos
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_strictMonoOn
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.log_diffusivity_affine
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_classical_molar_energy
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.flux_strictMonoOn_temperature
+          - ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion.slabFlux_strictMonoOn_temperature
+  - id: M5-W20-LowdinOrthogonalization
+    title: "Lowdin symmetric orthogonalization of nonorthogonal orbitals"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/LowdinOrthogonalization.lean
+    status: proved
+    axioms: standard_only
+    notes: "Finite linearly independent orbital sets with positive definite overlap matrix. Non-claims: no stability analysis near linear dependence and no canonical orthogonalization variants beyond the stated minimal-distance property. Reference: Lowdin, P.-O., On the non-orthogonality problem connected with the use of atomic wave functions in the theory of molecules and crystals, Journal of Chemical Physics 18 (1950), 365-375."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.LowdinOrthogonalization
+        declarations:
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_posDef
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_posDef
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_sq
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_mul_inverseSqrt
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_mul_overlapSqrt
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_sq
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_unique
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_unique
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_isUnit
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_orthogonalizes
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.gram_mixOrbitals
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.lowdin_orthonormal
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.lowdin_span
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.lowdin_of_gram_det_pos
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.unitary_factor_eq
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.orthogonalizes_iff_unique_unitary
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.unitary_between
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.distance_trace_matrix
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.distance_trace
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.trace_overlapSqrt_unitary_lt
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_strict
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_minimal
+          - ChemPaperLib.QuantumChemistry.LowdinOrthogonalization.modelAssumptions_bridge
+  - id: M5-W20-GaussianIntegrals
+    title: "Gaussian product theorem and Boys integral evaluation"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/GaussianIntegrals.lean
+    status: proved
+    axioms: standard_only
+    notes: "Primitive Cartesian Gaussian basis functions in three dimensions with positive exponents. Non-claims: no contraction schemes and no numerical quadrature error analysis. Reference: Boys, S.F., Electronic wave functions I: a general method of calculation for the stationary states of any molecular system, Proceedings of the Royal Society A 200 (1950), 542-554."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.GaussianIntegrals
+        declarations:
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.distanceSq_eq_norm_sq
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.gaussian_product_1D
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.gaussian_product_3D
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_cartesian
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_zero
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_odd
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_recurrence
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_even
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.boys_recurrence
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.boys_zero
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.boys_pos
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.boys_le
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_one_center
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_eq_closed
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_closed_1D
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_closed_3D
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_ss_1D
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_sp_1D
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_ps_1D
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_pp_1D
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_ss_3D
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_sp_3D
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_pp_3D
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.g3D_memLp
+          - ChemPaperLib.QuantumChemistry.GaussianIntegrals.slater_amplitude_closed

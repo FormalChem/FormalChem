@@ -2,48 +2,6 @@ domain: Composition
 layer: 1
 layer_name: "Mathematical & Systems Foundations"
 entries:
-  - id: CAT-COMP-002
-    title: "State equation and T-invariants of a Petri net"
-    target_path: "ChemPaperLib/Composition/TInvariants.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Composition.PetriNet"
-    primary_reference: "Murata, T., Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580."
-    key_theorems:
-      - "Every firing count vector of a reachable firing sequence satisfies the state equation relating initial marking, incidence matrix and final marking"
-      - "The integer kernel of the incidence matrix consists exactly of the T-invariants, and each nonnegative T-invariant admits a starting marking that supports a cyclic firing sequence"
-      - "A network has a positive T-invariant if and only if the incidence matrix has a positive kernel vector"
-    scope_notes: "Finite Petri nets with integer incidence matrices. Non-claims: no converse of the state equation for reachability and no liveness characterization."
-
-  - id: CAT-COMP-003
-    title: "Place invariants and conserved species pools"
-    target_path: "ChemPaperLib/Composition/PlaceInvariants.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Composition.PetriNet"
-    primary_reference: "Murata, T., Petri nets: properties, analysis and applications, Proceedings of the IEEE 77 (1989), 541-580."
-    key_theorems:
-      - "A nonnegative left kernel vector of the incidence matrix defines a linear functional that is constant on all reachable markings"
-      - "The space of conserved linear functionals of a reaction network coincides with the left kernel of the stoichiometric matrix"
-      - "A network is conservative if and only if its incidence matrix admits a strictly positive left kernel vector"
-    scope_notes: "Finite reaction networks over rationals with integer stoichiometry. Non-claims: no nonlinear conservation laws and no statements about approximate conservation."
-
-  - id: CAT-COMP-006
-    title: "Symmetric monoidal category of open reaction networks"
-    target_path: "ChemPaperLib/Composition/SymmetricMonoidalNetworks.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Composition.OpenNetworks"
-    primary_reference: "Baez, J.C. and Pollard, B.S., A compositional framework for reaction networks, Reviews in Mathematical Physics 29 (2017), 1750028."
-    key_theorems:
-      - "Open reaction networks with boundary-preserving maps form a symmetric monoidal category whose objects are finite sets and whose morphisms are isomorphism classes of cospans with network decoration"
-      - "The coherence isomorphisms of the monoidal structure satisfy the pentagon and triangle equations"
-      - "The category of open networks is a hypergraph category with Frobenius structure inherited from cospan composition"
-    scope_notes: "Categorical semantics for finite open networks, formulated at the level of isomorphism classes. Non-claims: no bicategorical coherence and no semantics for infinite networks."
-
   - id: CAT-COMP-007
     title: "Black-boxing functor and compositional rate laws"
     target_path: "ChemPaperLib/Composition/BlackBoxing.lean"
@@ -86,20 +44,6 @@ entries:
       - "Cospans of finite sets form a hypergraph category whose Frobenius structure encodes gluing and sharing of ports"
       - "Morphisms of hypergraph categories correspond to wiring diagrams modulo the Frobenius equations"
     scope_notes: "Strict symmetric monoidal structure with finite objects. Non-claims: no weak or bicategorical version and no claims about graphical languages beyond the stated equations."
-
-  - id: CAT-COMP-011
-    title: "Signal flow graphs and the categories-in-control framework"
-    target_path: "ChemPaperLib/Composition/SignalFlowGraphs.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Composition.WiringDiagrams"
-    primary_reference: "Baez, J.C. and Erbele, J., Categories in control, Theory and Applications of Categories 30 (2015), 836-881."
-    key_theorems:
-      - "Signal flow graphs over a fixed field form a prop whose morphisms are linear relations between input and output signals"
-      - "Interconnection of signal flow graphs is composition of linear relations, and the feedback operation is partial trace"
-      - "Every signal flow graph realizes a linear passive relation whose transfer function is obtained by Gaussian elimination along the diagram"
-    scope_notes: "Finite linear time-invariant networks over a field with specified port ordering. Non-claims: no nonlinear control and no stability theory for the resulting feedback loops."
 
   - id: CAT-COMP-012
     title: "Graphical linear algebra and interacting Hopf algebras"
