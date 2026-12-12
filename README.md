@@ -8,7 +8,7 @@
   <a href="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml"><img alt="Lean CI" src="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Lean 4.36.0" src="https://img.shields.io/badge/Lean-4.36.0-2f4f4f?style=flat-square">
   <img alt="Mathlib v4.36.0" src="https://img.shields.io/badge/Mathlib-v4.36.0-1f6feb?style=flat-square">
-  <a href="PROOFS.md"><img alt="10,974 Verified Theorems" src="https://img.shields.io/badge/verified%20theorems-10%2C736-success?style=flat-square"></a>
+  <a href="PROOFS.md"><img alt="10,974 Verified Theorems" src="https://img.shields.io/badge/verified%20theorems-10%2C974-success?style=flat-square"></a>
   <a href="formalization.yaml"><img alt="524 Proved Entries" src="https://img.shields.io/badge/proved%20entries-524-informational?style=flat-square"></a>
   <a href="PAPERS.md"><img alt="12 Companion Papers (314 pp.)" src="https://img.shields.io/badge/companion%20papers-12%20(314%20pp.%2C%20Zenodo%20DOIs)-0969da?style=flat-square"></a>
   <a href="#companion-papers-and-frontier-conjecture-derivations"><img alt="13 Native Derivation Guides" src="https://img.shields.io/badge/derivation%20guides-13%20DERIVATION.md-8250df?style=flat-square"></a>
