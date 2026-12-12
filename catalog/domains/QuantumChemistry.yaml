@@ -68,19 +68,6 @@ entries:
       - "The exchange functional scales linearly and the correlation functional has a non homogeneous scaling behaviour characterized by its scaling exponent"
     scope_notes: "Density functionals defined on normalized densities with finite kinetic energy. Non-claims: no exact correlation scaling law and no Kohn-Sham orbital scaling statements beyond the stated identities."
 
-  - id: CAT-QC-014
-    title: "Spherical harmonic addition theorem and Unsold theorem"
-    target_path: "ChemPaperLib/QuantumChemistry/AdditionTheorem.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.AngularMomentum"
-    primary_reference: "Unsold, A., Beitrage zur Quantenmechanik der Atome, Annalen der Physik 387 (1927), 355-393."
-    key_theorems:
-      - "The addition theorem expresses a Legendre polynomial of the angular separation as a sum over products of spherical harmonics of the two directions"
-      - "The sum of squared moduli of all spherical harmonics of fixed degree is constant on the sphere"
-      - "A closed subshell has spherically symmetric total density, which is the chemical content of Unsold's theorem"
-    scope_notes: "Spherical harmonics of fixed degree on the unit sphere in three dimensions. Non-claims: no claims about open-shell anisotropy and no relativistic corrections."
-
   - id: CAT-QC-015
     title: "Thomas-Fermi kinetic functional and its virial"
     target_path: "ChemPaperLib/QuantumChemistry/ThomasFermi.lean"

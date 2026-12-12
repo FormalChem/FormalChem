@@ -58,20 +58,6 @@ entries:
       - "The Hopf branch reduces, on a two-dimensional center manifold, to the normal form with cubic correction"
     scope_notes: "One-parameter families of sufficiently smooth planar-type flows near an equilibrium with a simple imaginary eigenvalue pair. Non-claims: no degenerate Hopf cases and no explicit formulas beyond the first Lyapunov coefficient."
 
-  - id: CAT-DYN-019
-    title: "Tikhonov singular perturbation and boundary layers"
-    target_path: "ChemPaperLib/Dynamics/TikhonovReduction.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.LinearSystems"
-    primary_reference: "Tikhonov, A.N., Systems of differential equations containing small parameters in the derivatives, Matematicheskii Sbornik 31 (1952), 575-586."
-    key_theorems:
-      - "Under a uniform asymptotic stability condition on the fast subsystem, solutions of the singularly perturbed system converge on compact time intervals to solutions of the reduced slow system as the parameter tends to zero"
-      - "The reduced system is obtained by solving the algebraic constraint for the fast variables on a stable branch"
-      - "Trajectory convergence is uniform after an initial boundary layer of width proportional to the perturbation parameter"
-    scope_notes: "Finite-dimensional singularly perturbed systems with isolated stable roots of the fast equation. Non-claims: no nonstandard analysis formulation and no convergence on time scales of order one over the parameter."
-
   - id: CAT-DYN-020
     title: "Existence of the global attractor for dissipative semiflows"
     target_path: "ChemPaperLib/Dynamics/GlobalAttractor.lean"

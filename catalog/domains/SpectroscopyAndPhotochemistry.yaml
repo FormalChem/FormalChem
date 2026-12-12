@@ -128,20 +128,6 @@ entries:
       - "For a coplanar head-to-tail arrangement the lower exciton component is allowed, while for a parallel face-to-face arrangement the upper component is allowed."
     scope_notes: "Point-dipole coupling between identical two-level chromophores with fixed relative orientation and negligible charge transfer; vibronic coupling and disorder-broadened line shapes are excluded."
 
-  - id: CAT-SPEC-022
-    title: "Circular dichroism, rotational strength and the Kuhn dissymmetry factor"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/CircularDichroism.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients"
-    primary_reference: "Rodger and Norden, Circular Dichroism and Linear Dichroism (1997), Ch. 2"
-    key_theorems:
-      - "The rotational strength of a transition is the imaginary part of the scalar product of electric and magnetic transition dipole moments, so it vanishes for achiral chromophores."
-      - "The Kuhn dissymmetry factor is the difference of absorption coefficients for left and right circularly polarized light divided by their sum."
-      - "The sum rule states that rotational strengths over all transitions of a chiral molecule sum to zero."
-    scope_notes: "Isotropic solution of randomly oriented chiral molecules in the electric dipole-magnetic dipole approximation; electric quadrupole contributions and solid-state orientation effects are excluded."
-
   - id: CAT-SPEC-023
     title: "Kubo lineshape theory, correlation functions and motional narrowing"
     target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/LineShapeTheory.lean"

@@ -45,20 +45,6 @@ entries:
       - "The junction potential vanishes when the two solutions are identical and is antisymmetric under exchange of the two compartments."
     scope_notes: "One-dimensional junction with local electroneutrality, constant transport numbers in the Henderson limit, and no convection. Excludes junction structure at the Debye length scale and activity coefficient gradients; only the integrated potential is asserted."
 
-  - id: CAT-EC-015
-    title: "Kohlrausch law and the Debye-Huckel-Onsager limiting law"
-    target_path: "ChemPaperLib/Electrochemistry/KohlrauschConductivity.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.DebyeHuckelActivity"
-    primary_reference: "Bockris, J. O'M. and Reddy, A. K. N., Modern Electrochemistry, Vol. 1 (1970), Plenum Press, Ch. 4."
-    key_theorems:
-      - "The limiting molar conductivity obeys Kohlrausch's law of independent migration, Lambda_0 = nu_+ lambda_+^0 + nu_- lambda_-^0."
-      - "The Debye-Huckel-Onsager limiting law gives Lambda = Lambda_0 - (A + B Lambda_0) sqrt(c), linear in the square root of concentration."
-      - "The molar conductivity is strictly decreasing in the square root of concentration in the limiting-law regime, and the ratio Lambda/Lambda_0 tends to one as c tends to zero."
-    scope_notes: "Dilute binary electrolyte with the relaxation and electrophoretic corrections treated to first order in the square root of concentration. Excludes ion association, solvation changes and high-field effects; the coefficient A and B are functions of temperature, viscosity and dielectric constant only."
-
   - id: CAT-EC-018
     title: "Cottrell current for a potential step"
     target_path: "ChemPaperLib/Electrochemistry/CottrellResponse.lean"
@@ -72,20 +58,6 @@ entries:
       - "The Cottrell current is strictly decreasing and convex in time, and the charge passed grows as the square root of time."
       - "The surface concentration is held at zero and the concentration profile is the complementary error function of x/(2 sqrt(D t)), which satisfies the diffusion equation and the step boundary condition."
     scope_notes: "Instantaneous potential step with a fully diffusion-controlled reaction, semi-infinite planar geometry and no migration or convection. Excludes double-layer charging current, kinetic control, and spherical diffusion; the response is the exact solution of the stated boundary value problem."
-
-  - id: CAT-EC-019
-    title: "Warburg impedance of semi-infinite diffusion"
-    target_path: "ChemPaperLib/Electrochemistry/WarburgImpedance.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.RandlesSevcik"
-    primary_reference: "Warburg, E., Uber das Verhalten sogenannter unpolarisierbarer Elektroden gegen Wechselstrom, Ann. Phys. 303 (1899) 493-499."
-    key_theorems:
-      - "For semi-infinite linear diffusion with a reversible redox couple, the faradaic impedance is Z_W = sigma_W omega^(-1/2) (1 - j), with sigma_W a diffusion coefficient depending on concentration, diffusivity and electrode area."
-      - "The Warburg element has a constant phase angle of 45 degrees, and its real and imaginary parts are equal in magnitude."
-      - "Both impedance components decay as the inverse square root of frequency, so the Nyquist plot is a straight line of unit slope in the diffusion-controlled region."
-    scope_notes: "Small-amplitude sinusoidal perturbation, linear diffusion and a reversible interfacial boundary condition. Excludes finite-length (bounded) Warburg behaviour, coupled homogeneous reactions, and porous geometry; the constant-phase behaviour is exact only in the semi-infinite limit."
 
   - id: CAT-EC-020
     title: "de Levie transmission-line impedance of porous electrodes"

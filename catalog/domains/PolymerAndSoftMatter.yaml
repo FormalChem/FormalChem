@@ -2,20 +2,6 @@ domain: PolymerAndSoftMatter
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-POLY-005
-    title: "Persistence length of a worm-like chain"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/PersistenceLength.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain"
-    primary_reference: "Kratky, O. and Porod, G., Rontgenuntersuchung geloster Fadenmolekule, Recl. Trav. Chim. Pays-Bas 68 (1949) 1106-1122."
-    key_theorems:
-      - "For a worm-like chain the tangent correlation decays exponentially, with the tangent product at contour separation s equal to exp(-s/l_p)."
-      - "The mean square end-to-end distance is 2 l_p L (1 - (l_p/L)(1 - exp(-L/l_p))) for contour length L."
-      - "In the rod limit L much less than l_p the chain is rigid with mean square end-to-end distance L^2, and in the coil limit L much greater than l_p the Gaussian result 2 l_p L is recovered."
-    scope_notes: "Continuous chain of constant bending stiffness with thermal fluctuations and no excluded volume. Excludes torsional stiffness, sequence heterogeneity and self-interaction; the two limits are asymptotic statements with explicit error terms."
-
   - id: CAT-POLY-008
     title: "Mark-Houwink intrinsic viscosity scaling"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/MarkHouwink.lean"
@@ -130,21 +116,6 @@ entries:
       - "The total interaction has a secondary minimum and a primary maximum, and the height of the barrier relative to thermal energy controls whether coagulation is fast or slow."
       - "In the Schulze-Hardy limit the critical coagulation concentration scales as the inverse sixth power of the counterion valence."
     scope_notes: "Two identical charged spheres with Derjaguin approximation, constant surface potential, and pairwise additivity of dispersion forces. Excludes hydration forces, steric stabilization, and charge regulation; the sixth-power law is an asymptotic result of the screened-Coulomb term."
-
-  - id: CAT-POLY-018
-    title: "Depletion interaction in colloid-polymer mixtures"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/DepletionInteraction.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial"
-      - "ChemPaperLib.PolymerAndSoftMatter.StokesEinstein"
-    primary_reference: "Asakura, S. and Oosawa, F., On interaction between two bodies immersed in a solution of macromolecules, J. Chem. Phys. 22 (1954) 1255-1256."
-    key_theorems:
-      - "The Asakura-Oosawa depletion potential between two hard spheres in a solution of ideal depletants is attractive, with range twice the depletant radius and depth proportional to the depletant osmotic pressure times the overlap volume."
-      - "The depletion potential is strictly increasing in depletant concentration and vanishes when the surface separation exceeds twice the depletant radius."
-      - "The range of the attraction is independent of depletant concentration, so only its depth is tunable."
-    scope_notes: "Hard-sphere colloids and ideal non-adsorbing depletants with size ratio below the sphere radius. Excludes depletant-depletant interactions, polymer adsorption and many-body depletion; the potential is a second-virial result."
 
   - id: CAT-POLY-020
     title: "Onsager theory of the isotropic-nematic transition"

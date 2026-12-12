@@ -46,20 +46,6 @@ entries:
       - "The critical deficit is strictly increasing in the initial BOD load and strictly decreasing in the reaeration coefficient."
     scope_notes: "One-dimensional steady plug flow in a river with constant velocity, temperature and rate constants, no dispersion and no photosynthesis. Excludes sediment oxygen demand, algal cycles and tributary mixing; the classical solution assumes complete mixing across the channel."
 
-  - id: CAT-ENV-018
-    title: "Kohler theory of cloud droplet activation"
-    target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/KohlerActivation.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity"
-    primary_reference: "Kohler, H., The nucleus in and the growth of hygroscopic droplets, Trans. Faraday Soc. 32 (1936) 1152-1161."
-    key_theorems:
-      - "The equilibrium supersaturation of a solution droplet is the sum of a Kelvin curvature term proportional to 1/r and a Raoult solute term proportional to r^(-3)."
-      - "The Kohler curve has a unique maximum at the critical radius r_c proportional to the cube root of the solute volume and inversely proportional to the logarithm of the water activity."
-      - "Droplets smaller than the critical radius grow only at supersaturations below the critical value, and above it they grow without bound in the model, so activation is a threshold phenomenon."
-    scope_notes: "Spherical dilute solution droplet with a single involatile solute, ideal solution behaviour and a constant surface tension. Excludes surfactant effects, soluble-gas partitioning and kinetic growth limitations; the critical point is a stationary point of the equilibrium curve."
-
   - id: CAT-ENV-019
     title: "Silicate weathering thermostat"
     target_path: "ChemPaperLib/EnvironmentalAndGeochemistry/SilicateWeathering.lean"
