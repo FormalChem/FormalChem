@@ -42,19 +42,6 @@ entries:
       - "Summed orbital energies reproduce the Hartree-Fock energy up to the double counting correction of electron-electron repulsion"
     scope_notes: "Restricted Hartree-Fock with canonical orbitals and frozen orbitals upon ionization. Non-claims: no claim that orbital energies equal exact ionization potentials and no correlation corrections."
 
-  - id: CAT-QC-012
-    title: "Virial theorem for Coulombic eigenstates"
-    target_path: "ChemPaperLib/QuantumChemistry/VirialTheorem.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.PerturbationSeries"
-    primary_reference: "Fock, V., Bemerkung zum Virialsatz, Zeitschrift fur Physik 63 (1930), 855-858."
-    key_theorems:
-      - "For a Coulombic Hamiltonian the kinetic and potential expectation values satisfy twice the kinetic equals minus the potential in every eigenstate"
-      - "The virial identity follows from homogeneity of the potential under coordinate scaling together with stationarity of the energy functional"
-      - "The total energy equals minus the kinetic energy and one half of the potential energy for Coulombic stationary states"
-    scope_notes: "Electronic Hamiltonians with Coulomb interactions and square-integrable eigenfunctions in the domain of the scaling generator. Non-claims: no extension to approximate wavefunctions, for which the identity generically fails, and no nuclei-in-motion terms."
-
   - id: CAT-QC-013
     title: "Coordinate scaling and the virial relation for density functionals"
     target_path: "ChemPaperLib/QuantumChemistry/CoordinateScaling.lean"
@@ -80,20 +67,6 @@ entries:
       - "Minimizing the Thomas-Fermi energy at fixed particle number and nuclear potential yields the Thomas-Fermi equation relating density and potential"
       - "The Thomas-Fermi energy satisfies the virial relation with energy equal to minus the kinetic part, matching the Coulombic virial theorem"
     scope_notes: "Semiclassical density functionals without exchange or correlation. Non-claims: no claim that Thomas-Fermi theory binds molecules and no Shell structure."
-
-  - id: CAT-QC-016
-    title: "Moller-Plesset second-order correlation energy"
-    target_path: "ChemPaperLib/QuantumChemistry/MollerPlesset.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.BrillouinTheorem"
-      - "ChemPaperLib.QuantumChemistry.PerturbationSeries"
-    primary_reference: "Moller, C. and Plesset, M.S., Note on an approximation treatment for many-electron systems, Physical Review 46 (1934), 618-622."
-    key_theorems:
-      - "Partitioning the electronic Hamiltonian about the Fock operator makes the Hartree-Fock determinant the unperturbed ground state"
-      - "The second-order energy correction is a sum over doubly excited determinants of squared coupling elements divided by the negative of the orbital energy denominator"
-      - "Single excitations do not contribute at second order because of Brillouin's theorem"
-    scope_notes: "Closed-shell restricted Hartree-Fock reference in a finite orbital basis. Non-claims: no size-consistency discussion and no higher-order cluster corrections."
 
   - id: CAT-QC-017
     title: "Pulay forces and analytic gradients in finite basis sets"

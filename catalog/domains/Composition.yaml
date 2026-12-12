@@ -17,34 +17,6 @@ entries:
       - "The steady-state boundary relation of a composite conservative network equals the relational composition of its component boundary relations"
     scope_notes: "Compositional semantics for networks with mass-action kinetics following Baez-Pollard (2017), distinguishing the gray-boxing functor to open dynamical systems from the black-boxing functor to steady-state boundary relations. Non-claims: no differential-algebraic semantics for arbitrary non-mass-action kinetics."
 
-  - id: CAT-COMP-009
-    title: "Hypergraph categories and Frobenius interconnection"
-    target_path: "ChemPaperLib/Composition/HypergraphCategory.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Composition.SymmetricMonoidalNetworks"
-    primary_reference: "Fong, B. and Spivak, D.I., An Invitation to Applied Category Theory: Seven Sketches in Compositionality (2019), Ch. 6."
-    key_theorems:
-      - "A hypergraph category is a symmetric monoidal category in which every object carries a special commutative Frobenius monoid"
-      - "Cospans of finite sets form a hypergraph category whose Frobenius structure encodes gluing and sharing of ports"
-      - "Morphisms of hypergraph categories correspond to wiring diagrams modulo the Frobenius equations"
-    scope_notes: "Strict symmetric monoidal structure with finite objects. Non-claims: no weak or bicategorical version and no claims about graphical languages beyond the stated equations."
-
-  - id: CAT-COMP-012
-    title: "Graphical linear algebra and interacting Hopf algebras"
-    target_path: "ChemPaperLib/Composition/GraphicalLinearAlgebra.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Composition.SignalFlowGraphs"
-    primary_reference: "Bonchi, F., Sobocinski, P. and Zanasi, F., Interacting Hopf algebras, Journal of Pure and Applied Algebra 221 (2017), 144-184."
-    key_theorems:
-      - "The prop of linear relations is presented by two Hopf algebras interacting through the antipode, with sound and complete rewrite rules"
-      - "Two diagrams denote the same linear relation if and only if they are equal under the stated equational theory"
-      - "The kernel and cokernel of a diagram's relation can be read off from the diagram's atomic generators"
-    scope_notes: "Linear relations over a field with finite interfaces. Non-claims: no rational or integer coefficients beyond the field case and no algorithmic complexity claim."
-
   - id: CAT-COMP-013
     title: "Passive linear networks, Dirichlet forms and black-boxing"
     target_path: "ChemPaperLib/Composition/PassiveNetworks.lean"
@@ -58,21 +30,6 @@ entries:
       - "Black-boxing is a symmetric monoidal functor from passive networks to Lagrangian relations, and it preserves circuit composition"
       - "Energy dissipation of a composite passive network is the sum of the dissipation rates of its parts modulo the shared ports"
     scope_notes: "Finite passive networks with positive semidefinite element impedances. Non-claims: no active elements and no frequency-domain stability theory."
-
-  - id: CAT-COMP-014
-    title: "Stochastic Petri nets and mass-action Markov generators"
-    target_path: "ChemPaperLib/Composition/StochasticPetri.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Composition.TInvariants"
-      - "ChemPaperLib.Kinetics.MassAction"
-    primary_reference: "Anderson, D.F. and Kurtz, T.G., Stochastic Analysis of Biochemical Systems (2015), Ch. 1."
-    key_theorems:
-      - "A mass-action reaction network with rate constants defines a continuous-time Markov chain on the nonnegative integer lattice whose generator transitions are the reaction firing rates"
-      - "The generator is conservative on the reachability class of the initial marking and vanishes off the stoichiometric compatibility class"
-      - "The mean of the pure jump process satisfies the mass-action moment equation obtained by applying the generator to coordinate functions"
-    scope_notes: "Finite reaction networks with constant positive rate constants and finite initial populations. Non-claims: no diffusion approximation or large-volume limit and no stationarity results."
 
   - id: CAT-COMP-015
     title: "Lumpability and exact aggregation of Markov chains"

@@ -16,18 +16,3 @@ entries:
       - "The optimal binding free energy equals half the total reaction free energy plus a constant fixed by the BEP intercepts, and shifts linearly with temperature through the intermediate entropy."
       - "At the optimum the turnover rate is bounded above by the geometric mean of the two intrinsic step rates and it exceeds either single-step rate."
     scope_notes: "Two-step cycle with linear free-energy relations and a single binding-energy descriptor. Excludes coverage effects, multi-descriptor scaling between adsorbates, and potential-dependent electrocatalytic kinetics; the optimum is an optimum within the model, not a claim about any real catalyst."
-
-  - id: CAT-SURF-021
-    title: "Thermal desorption peak analysis"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw"
-      - "ChemPaperLib.Dynamics.Flow"
-    primary_reference: "Redhead, P. A., Thermal desorption of gases, Vacuum 12 (1962) 203-211."
-    key_theorems:
-      - "For first-order desorption under a constant heating rate beta, the maximum desorption rate occurs at the peak temperature T_p satisfying E_d/(R T_p^2) = (nu/beta) exp(-E_d/(R T_p))."
-      - "The Redhead approximation E_d = R T_p (ln(nu T_p/beta) - 3.64) reproduces the peak condition within a stated relative error for pre-exponential factors between 10^8 and 10^13 per second."
-      - "The peak temperature is strictly increasing in the desorption energy and strictly decreasing in the heating rate, and the peak height is proportional to the initial coverage."
-    scope_notes: "First-order desorption from a uniform surface with a linear temperature ramp and a coverage-independent pre-exponential factor. Excludes readsorption, lateral interactions, and second-order recombinative desorption; the Redhead formula is an approximate inversion with an explicit error bound."

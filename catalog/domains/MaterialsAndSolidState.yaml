@@ -2,20 +2,6 @@ domain: MaterialsAndSolidState
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-MAT-011
-    title: "Drude model and metallic conduction"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/DrudeConductivity.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion"
-    primary_reference: "Ashcroft, N. W. and Mermin, N. D., Solid State Physics (1976), Holt-Saunders, Ch. 1."
-    key_theorems:
-      - "The Drude model with carrier density n, charge e, mass m and relaxation time tau gives conductivity sigma = n e^2 tau/m and mobility mu = e tau/m."
-      - "The plasma frequency is omega_p = sqrt(n e^2/(eps_0 m)) and the dielectric function is negative for frequencies below omega_p, giving near-unity reflectivity."
-      - "The conductivity is linear in carrier density and relaxation time, and the mean drift velocity relaxes exponentially with time constant tau after a field is switched off."
-    scope_notes: "Free classical electrons with a single momentum relaxation time and no band structure. Excludes quantum degeneracy, interband transitions and phonon-specific scattering; the reflectivity statement concerns the collisionless infrared response."
-
   - id: CAT-MAT-012
     title: "Carrier statistics and the mass-action law in semiconductors"
     target_path: "ChemPaperLib/MaterialsAndSolidState/SemiconductorCarriers.lean"

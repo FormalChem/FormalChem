@@ -15,19 +15,6 @@ entries:
       - "The rooted tree counts with degree bound four are obtained as the coefficients of a composition of the cycle index of the symmetric group with the generating function itself"
     scope_notes: "Unlabelled finite trees with a fixed degree bound and asymptotics stated at the level of existence of the limit constant. Non-claims: no exact closed form and no enumeration of chemical graphs with cycles."
 
-  - id: CAT-STR-010
-    title: "Sachs theorem on the characteristic polynomial of a graph"
-    target_path: "ChemPaperLib/Structure/SachsTheorem.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.Structure.AdjacencySpectrum"
-    primary_reference: "Sachs, H., Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem charakteristischen Polynom, Publicationes Mathematicae Debrecen 11 (1964), 119-134."
-    key_theorems:
-      - "The coefficients of the characteristic polynomial of a graph are sums over Sachs subgraphs of products of edge terms weighted by the number of cycle components"
-      - "Sachs subgraphs are the spanning subgraphs whose components are edges or cycles, and the coefficient sign depends on the number of components"
-      - "Total pi-electron energy and the Coulson integral formula are expressed through the Sachs expansion of the characteristic polynomial"
-    scope_notes: "Finite simple graphs and the characteristic polynomial of the adjacency matrix. Non-claims: no molecular orbital interpretation beyond the explicit energy formula and no results for non-symmetric matrices."
-
   - id: CAT-STR-011
     title: "Matching and acyclic polynomials of molecular graphs"
     target_path: "ChemPaperLib/Structure/MatchingPolynomial.lean"

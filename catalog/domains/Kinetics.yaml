@@ -2,20 +2,6 @@ domain: Kinetics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-KIN-006
-    title: "Equilibrium constants from forward and reverse rate constants"
-    target_path: "ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.ReversibleFirstOrder"
-    primary_reference: "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 1-2"
-    key_theorems:
-      - "For an elementary reversible step the equilibrium constant equals the ratio of forward to reverse rate constants."
-      - "The standard Gibbs energy of reaction equals minus R T times the logarithm of that ratio."
-      - "At equilibrium every elementary step satisfies detailed balance, so each forward rate equals its reverse rate."
-    scope_notes: "Elementary steps with mass-action kinetics and concentration-based equilibrium constants at fixed temperature; activity corrections and non-elementary composite mechanisms are excluded."
-
   - id: CAT-KIN-010
     title: "RRKM microcanonical rate and its thermal average"
     target_path: "ChemPaperLib/Kinetics/RRKMRate.lean"
