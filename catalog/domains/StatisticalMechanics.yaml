@@ -44,34 +44,6 @@ entries:
       - "Mean-field attractions produce a critical temperature below which the coverage jumps discontinuously with pressure."
     scope_notes: "Grand canonical lattice gas with at most one particle per site and nearest-neighbour interactions; multilayer adsorption is excluded. The mapping to the Ising model preserves the free energy up to a field-dependent constant."
 
-  - id: CAT-STAT-020
-    title: "Fokker-Planck equation, Kramers-Moyal truncation and stationary solutions"
-    target_path: "ChemPaperLib/StatisticalMechanics/FokkerPlanck.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.BrownianLangevin"
-    primary_reference: "Risken, The Fokker-Planck Equation, 2nd ed. (1996), Ch. 4"
-    key_theorems:
-      - "Truncating the Kramers-Moyal expansion after the second term yields the Fokker-Planck equation for the probability density."
-      - "For linear drift and constant diffusion the stationary density is Gaussian with mean and variance fixed by the drift coefficients."
-      - "The mean first passage time for a one-dimensional diffusion in a potential well is given by an integral of the inverse of the stationary density."
-    scope_notes: "Continuous Markov processes with differentiable drift and diffusion coefficients and smooth densities; jump processes and non-Gaussian Levy noise are excluded."
-
-  - id: CAT-STAT-021
-    title: "Kubo linear response and equilibrium correlation functions"
-    target_path: "ChemPaperLib/StatisticalMechanics/KuboLinearResponse.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.BrownianLangevin"
-    primary_reference: "Kubo, Statistical-Mechanical Theory of Irreversible Processes I, Journal of the Physical Society of Japan 12 (1957), 570-586"
-    key_theorems:
-      - "The first-order response of an observable to a weak time-dependent perturbation is an integral of the perturbation history against a retarded equilibrium correlation function."
-      - "The frequency-dependent susceptibility is the Fourier-Laplace transform of the response function."
-      - "In the classical limit the relaxation of a perturbed observable follows the regression of its equilibrium fluctuations."
-    scope_notes: "Quantum or classical systems near thermal equilibrium with weak external perturbations linearized to first order; strong-field and far-from-equilibrium responses are excluded. Convergence of the transforms is assumed."
-
   - id: CAT-STAT-022
     title: "Jarzynski equality, Crooks theorem and nonequilibrium work relations"
     target_path: "ChemPaperLib/StatisticalMechanics/NonequilibriumWork.lean"

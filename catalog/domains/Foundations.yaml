@@ -1,17 +1,4 @@
 domain: Foundations
 layer: 1
 layer_name: "Mathematical & Systems Foundations"
-entries:
-  - id: CAT-FOUND-013
-    title: "Hoffman-Wielandt perturbation bound for eigenvalues"
-    target_path: "ChemPaperLib/Foundations/HoffmanWielandt.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.WeylInequalities"
-    primary_reference: "Bhatia, R., Matrix Analysis (1997), Ch. 7."
-    key_theorems:
-      - "The Frobenius norm of the difference of ordered eigenvalue vectors is bounded by the Frobenius norm of the matrix difference for Hermitian matrices"
-      - "The optimal matching between two eigenvalue multisets is given by sorting in the same order"
-      - "The eigenvalue map is Lipschitz continuous with respect to the Frobenius norm"
-    scope_notes: "Finite Hermitian matrices. Non-claims: no optimal constants for unitarily invariant norms other than Frobenius and spectral norms discussed explicitly, no normal-matrix generalization."
+entries: []

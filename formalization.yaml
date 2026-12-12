@@ -13622,3 +13622,1032 @@ entries:
           - ChemPaperLib.Thermodynamics.LeChatelierBraun.heatCapacity_difference_nonneg
           - ChemPaperLib.Thermodynamics.LeChatelierBraun.compressibility_schur
           - ChemPaperLib.Thermodynamics.LeChatelierBraun.compressibility_difference_nonneg
+  - id: M5-W28-RelaxationStability
+    title: "Linear stability and relaxation of reaction network steady states"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/RelaxationStability.lean
+    status: proved
+    axioms: standard_only
+    notes: "The derivative of the production field acts on concentration perturbations. Spectra are taken after complexification. On a generalized eigenspace the propagator is an exponential times a finite polynomial, so the decay criterion includes defective Jacobians. The trace of a stable two-variable Jacobian is strictly negative. Its determinant is strictly positive. Conservation laws require restricting the perturbation to its stoichiometric compatibility class. Reference: Gray and Scott, Chemical Oscillations and Instabilities: Non-Linear Chemical Kinetics (1990), Ch. 3"
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.RelaxationStability
+        declarations:
+          - ChemPaperLib.Kinetics.RelaxationStability.steadyState_linearization
+          - ChemPaperLib.Kinetics.RelaxationStability.linearized_stability_iff
+          - ChemPaperLib.Kinetics.RelaxationStability.hurwitz_exponential_decay
+          - ChemPaperLib.Kinetics.RelaxationStability.positiveEigenvalue_growth
+          - ChemPaperLib.Kinetics.RelaxationStability.spectrum_iff_quadratic
+          - ChemPaperLib.Kinetics.RelaxationStability.routhHurwitz_iff
+          - ChemPaperLib.Kinetics.RelaxationStability.planar_attraction_iff
+          - ChemPaperLib.Kinetics.RelaxationStability.frequency_pos
+          - ChemPaperLib.Kinetics.RelaxationStability.oscillatory_eigenvalues
+          - ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_initial
+          - ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_hasDerivAt
+          - ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_eq_exponential
+          - ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_envelope
+          - ChemPaperLib.Kinetics.RelaxationStability.oscillation_period
+          - ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_halfPeriods
+          - ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_lateZeros
+          - ChemPaperLib.Kinetics.RelaxationStability.pair_production
+          - ChemPaperLib.Kinetics.RelaxationStability.pair_production_hasFDerivAt
+          - ChemPaperLib.Kinetics.RelaxationStability.pair_detailedBalance
+          - ChemPaperLib.Kinetics.RelaxationStability.pair_stoichiometric_relaxation
+          - ChemPaperLib.Kinetics.RelaxationStability.pair_fixedTotal_trajectory
+          - ChemPaperLib.Kinetics.RelaxationStability.detailedBalance_dissipation
+          - ChemPaperLib.Kinetics.RelaxationStability.pair_spectrum_real_nonpositive
+  - id: M5-W28-KuboLinearResponse
+    title: "Kubo linear response and equilibrium correlation functions"
+    domain: StatisticalMechanics
+    kind: core_library
+    path: ChemPaperLib/StatisticalMechanics/KuboLinearResponse.lean
+    status: proved
+    axioms: standard_only
+    notes: "Classical linear response, with a finite-state Gibbs equilibrium instance. Time differences are observation time minus perturbation time. The Fourier convention is exp(+iωt), so the imaginary part of a passive Debye susceptibility is positive at positive frequency. All time and frequency integrals use Lebesgue measure. Reference: Kubo, Statistical-Mechanical Theory of Irreversible Processes I, Journal of the Physical Society of Japan 12 (1957), 570-586"
+    verified_declarations:
+      - module: ChemPaperLib.StatisticalMechanics.KuboLinearResponse
+        declarations:
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.retarded_before
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.response_history
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.response_linear
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.response_causal
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.response_translate
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.response_step
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.relaxation_derivative
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.relaxation_derivative_at_switch
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.inverseTemperature_pos
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.classical_fdt
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.classical_relaxation
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.static_susceptibility
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.onsager_regression
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.normalized_regression
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.stationary_flux_response
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.equilibrium_history_response
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.gibbs_step_derivative
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.gibbs_step_response
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.susceptibility_zero
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.susceptibility_hermitian
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.susceptibility_parity
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.susceptibility_real
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.susceptibility_imag
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.even_power_spectrum
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.frequency_fdt
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.debye_classical_kernel
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.debye_relaxation
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.debye_susceptibility
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.debye_components
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.debye_loss_peak
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.debye_sum_rule
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.ou_mobility
+          - ChemPaperLib.StatisticalMechanics.KuboLinearResponse.einstein_kubo
+  - id: M5-W28-CharacterTables
+    title: "Character tables and projection operators"
+    domain: Structure
+    kind: core_library
+    path: ChemPaperLib/Structure/CharacterTables.lean
+    status: proved
+    axioms: standard_only
+    notes: "Representations are finite dimensional over ℂ. The finite group acts exactly. The spatial example is an ideal trigonal pyramid with three equivalent ligands. Reference: Cotton, F.A., Chemical Applications of Group Theory (3rd ed., 1990), Ch. 4."
+    verified_declarations:
+      - module: ChemPaperLib.Structure.CharacterTables
+        declarations:
+          - ChemPaperLib.Structure.CharacterTables.character_conjugate
+          - ChemPaperLib.Structure.CharacterTables.character_identity
+          - ChemPaperLib.Structure.CharacterTables.character_inverse
+          - ChemPaperLib.Structure.CharacterTables.character_multiplicity
+          - ChemPaperLib.Structure.CharacterTables.first_orthogonality
+          - ChemPaperLib.Structure.CharacterTables.irreducible_criterion
+          - ChemPaperLib.Structure.CharacterTables.irrep_index_eq_iff
+          - ChemPaperLib.Structure.CharacterTables.row_orthogonality
+          - ChemPaperLib.Structure.CharacterTables.class_function_expansion
+          - ChemPaperLib.Structure.CharacterTables.character_basis_apply
+          - ChemPaperLib.Structure.CharacterTables.number_of_irreps
+          - ChemPaperLib.Structure.CharacterTables.second_orthogonality
+          - ChemPaperLib.Structure.CharacterTables.projector_formula
+          - ChemPaperLib.Structure.CharacterTables.projector_equivariant
+          - ChemPaperLib.Structure.CharacterTables.projector_on_irrep
+          - ChemPaperLib.Structure.CharacterTables.projector_on_subrepresentation
+          - ChemPaperLib.Structure.CharacterTables.projector_range
+          - ChemPaperLib.Structure.CharacterTables.projector_idempotent
+          - ChemPaperLib.Structure.CharacterTables.projector_orthogonal
+          - ChemPaperLib.Structure.CharacterTables.projector_complete
+          - ChemPaperLib.Structure.CharacterTables.regular_character
+          - ChemPaperLib.Structure.CharacterTables.character_decomposition
+          - ChemPaperLib.Structure.CharacterTables.regular_multiplicity
+          - ChemPaperLib.Structure.CharacterTables.regular_decomposition
+          - ChemPaperLib.Structure.CharacterTables.sum_squared_dimensions
+          - ChemPaperLib.Structure.CharacterTables.c3v_faithful
+          - ChemPaperLib.Structure.CharacterTables.c3v_nonabelian
+          - ChemPaperLib.Structure.CharacterTables.c3v_mirror
+          - ChemPaperLib.Structure.CharacterTables.c3v_mirror_trace
+          - ChemPaperLib.Structure.CharacterTables.c3v_axis_unit
+          - ChemPaperLib.Structure.CharacterTables.c3v_rotation
+          - ChemPaperLib.Structure.CharacterTables.c3v_generators
+          - ChemPaperLib.Structure.CharacterTables.c3v_invariant_plane
+          - ChemPaperLib.Structure.CharacterTables.c3v_conjugacy_classes
+          - ChemPaperLib.Structure.CharacterTables.c3v_character_entries
+          - ChemPaperLib.Structure.CharacterTables.c3v_rows_orthonormal
+          - ChemPaperLib.Structure.CharacterTables.c3v_rows_irreducible
+          - ChemPaperLib.Structure.CharacterTables.c3v_degree_sum
+          - ChemPaperLib.Structure.CharacterTables.c3v_table_exhaustive
+  - id: M5-W28-ChiralityCriterion
+    title: "Chirality criterion and improper rotation absence"
+    domain: Structure
+    kind: core_library
+    path: ChemPaperLib/Structure/ChiralityCriterion.lean
+    status: proved
+    axioms: standard_only
+    notes: "Coordinates are relative to the geometric centroid. An orthogonal operation can permute sites carrying equal labels. The tetrahedral example describes four ligands around a centre at the origin, with no additional internal ligand geometry. In the presence of an improper symmetry, the proper rotations form a normal subgroup of index two. Reference: IUPAC, Basic terminology of stereochemistry, Pure and Applied Chemistry 68 (1996), 2193-2222."
+    verified_declarations:
+      - module: ChemPaperLib.Structure.ChiralityCriterion
+        declarations:
+          - ChemPaperLib.Structure.ChiralityCriterion.properSubgroup_eq_intersection
+          - ChemPaperLib.Structure.ChiralityCriterion.improper_mul_improper
+          - ChemPaperLib.Structure.ChiralityCriterion.proper_mul_improper
+          - ChemPaperLib.Structure.ChiralityCriterion.improper_mul_proper
+          - ChemPaperLib.Structure.ChiralityCriterion.normal_index_two_of_improper
+          - ChemPaperLib.Structure.ChiralityCriterion.card_eq_twice_proper
+          - ChemPaperLib.Structure.ChiralityCriterion.superimposable_image_iff
+          - ChemPaperLib.Structure.ChiralityCriterion.achiral_iff_exists_improper
+          - ChemPaperLib.Structure.ChiralityCriterion.chiral_iff_symmetryGroup_le_SO3
+          - ChemPaperLib.Structure.ChiralityCriterion.tetrahedron_edge_squared
+          - ChemPaperLib.Structure.ChiralityCriterion.tetrahedron_orientation
+          - ChemPaperLib.Structure.ChiralityCriterion.tetrahedron_affineIndependent
+          - ChemPaperLib.Structure.ChiralityCriterion.tetrahedron_affineSpan
+          - ChemPaperLib.Structure.ChiralityCriterion.distinct_labels_symmetryGroup
+          - ChemPaperLib.Structure.ChiralityCriterion.distinct_labels_chiral
+          - ChemPaperLib.Structure.ChiralityCriterion.edgeReflection_apply
+          - ChemPaperLib.Structure.ChiralityCriterion.edgeReflection_permutes_vertices
+          - ChemPaperLib.Structure.ChiralityCriterion.improper_tetrahedral_permutation_odd
+          - ChemPaperLib.Structure.ChiralityCriterion.equal_labels_reflection_mem
+          - ChemPaperLib.Structure.ChiralityCriterion.equal_labels_achiral
+  - id: M5-W28-EnzymeInhibitionKinetics
+    title: "Uncompetitive, mixed enzyme inhibition and Dixon-plot diagnostics"
+    domain: Biochemistry
+    kind: core_library
+    path: ChemPaperLib/Biochemistry/EnzymeInhibitionKinetics.lean
+    status: proved
+    axioms: standard_only
+    notes: "The variables a and b are the association constants for inhibitor binding to the free enzyme and to the enzyme–substrate complex. Zero denotes an absent binding interaction. The substrate dissociation constant K in the rapid-equilibrium balance is independent of the QSSA parameters. The same velocity formula specializes to the upstream QSSA assay at its Michaelis constant. The plotted lines agree with transformed velocities at physical concentrations. Their negative abscissae are intersections of affine extrapolations. Reference: Segel, Enzyme Kinetics: Behavior and Analysis of Rapid Equilibrium and Steady-State Enzyme Systems (1975), Ch. 3"
+    verified_declarations:
+      - module: ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics
+        declarations:
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.velocity_of_species_balance
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.mixedVelocity_eq_rate
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.mixed_apparent_parameters
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.uncompetitive_parameters
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.competitive_reduction
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.noncompetitive_reduction
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.uncompetitive_reduction
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.mixedVelocity_continuousAt
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.competitive_limit
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.uncompetitive_limit
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.uncompetitive_lineweaver_burk
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.uncompetitive_intercept_strictMono
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.plot_coordinates
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.plot_affine_forms
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.dixon_parallel_iff
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.cornishBowden_parallel_iff
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.dixon_intersection
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.cornishBowden_intersection
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.dixon_ordinate_signs
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.observed_abscissae
+          - ChemPaperLib.Biochemistry.EnzymeInhibitionKinetics.classification_and_recovery
+  - id: M5-W28-Lumpability
+    title: "Lumpability and exact aggregation of Markov chains"
+    domain: Composition
+    kind: core_library
+    path: ChemPaperLib/Composition/Lumpability.lean
+    status: proved
+    axioms: standard_only
+    notes: "A block records an observable of the microscopic state. The total transition probability (or rate) into each target block must agree for all microscopic states with the same observable. Laws are row vectors. Reference: Kemeny, J.G. and Snell, J.L., Finite Markov Chains (1960), Ch. 6."
+    verified_declarations:
+      - module: ChemPaperLib.Composition.Lumpability
+        declarations:
+          - ChemPaperLib.Composition.Lumpability.pushforward_apply
+          - ChemPaperLib.Composition.Lumpability.intertwining_iff_blockSum
+          - ChemPaperLib.Composition.Lumpability.lumpable_iff_exists_intertwining
+          - ChemPaperLib.Composition.Lumpability.intertwining_unique
+          - ChemPaperLib.Composition.Lumpability.aggregate_rowStochastic
+          - ChemPaperLib.Composition.Lumpability.intertwining_pow
+          - ChemPaperLib.Composition.Lumpability.intertwining_iff_evolution
+          - ChemPaperLib.Composition.Lumpability.kemenySnell
+          - ChemPaperLib.Composition.Lumpability.pushforward_distribution
+          - ChemPaperLib.Composition.Lumpability.stationary_pushforward
+          - ChemPaperLib.Composition.Lumpability.aggregate_generator
+          - ChemPaperLib.Composition.Lumpability.lumpable_generator_iff
+          - ChemPaperLib.Composition.Lumpability.detailedBalance_pushforward
+          - ChemPaperLib.Composition.Lumpability.examplePartition_surjective
+          - ChemPaperLib.Composition.Lumpability.exampleChain_stochastic
+          - ChemPaperLib.Composition.Lumpability.exampleChain_intertwines
+          - ChemPaperLib.Composition.Lumpability.exampleChain_lumpable
+          - ChemPaperLib.Composition.Lumpability.exampleChain_equilibrium
+          - ChemPaperLib.Composition.Lumpability.swapChain_counterexample
+  - id: M5-W28-LiquidJunction
+    title: "Liquid junction potential and the Henderson approximation"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/LiquidJunction.lean
+    status: proved
+    axioms: standard_only
+    notes: "The potential difference is right minus left, and ionic valences are signed. The solution is dilute and isothermal, with constant diffusivities and no flow. Local electroneutrality is compatible with the derivation; at zero fluid velocity the convective current vanishes for every composition. Henderson's approximation is linear interpolation of the concentrations. The individual transport numbers can vary along this path even when its total conductivity is constant. Reference: Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 2."
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.LiquidJunction
+        declarations:
+          - ChemPaperLib.Electrochemistry.LiquidJunction.strength_pos
+          - ChemPaperLib.Electrochemistry.LiquidJunction.transport_pos_sum
+          - ChemPaperLib.Electrochemistry.LiquidJunction.weightedSlope_eq
+          - ChemPaperLib.Electrochemistry.LiquidJunction.gradient_of_zero_current
+          - ChemPaperLib.Electrochemistry.LiquidJunction.local_log_gradient
+          - ChemPaperLib.Electrochemistry.LiquidJunction.potential_difference
+          - ChemPaperLib.Electrochemistry.LiquidJunction.junction_uniform
+          - ChemPaperLib.Electrochemistry.LiquidJunction.junction_reverse_orientation
+          - ChemPaperLib.Electrochemistry.LiquidJunction.junction_reverse_path
+          - ChemPaperLib.Electrochemistry.LiquidJunction.mix_electroneutral
+          - ChemPaperLib.Electrochemistry.LiquidJunction.integral_affine_reciprocal
+          - ChemPaperLib.Electrochemistry.LiquidJunction.logFactor_limit
+          - ChemPaperLib.Electrochemistry.LiquidJunction.junction_mix_eq_henderson
+          - ChemPaperLib.Electrochemistry.LiquidJunction.henderson_unequal
+          - ChemPaperLib.Electrochemistry.LiquidJunction.henderson_equal
+          - ChemPaperLib.Electrochemistry.LiquidJunction.henderson_limit
+          - ChemPaperLib.Electrochemistry.LiquidJunction.henderson_identical
+          - ChemPaperLib.Electrochemistry.LiquidJunction.henderson_swap
+          - ChemPaperLib.Electrochemistry.LiquidJunction.junction_constant_transport
+          - ChemPaperLib.Electrochemistry.LiquidJunction.junction_identical_of_constant_transport
+          - ChemPaperLib.Electrochemistry.LiquidJunction.transport_scaled
+          - ChemPaperLib.Electrochemistry.LiquidJunction.junction_fixed_stoichiometry
+          - ChemPaperLib.Electrochemistry.LiquidJunction.binary_electroneutral
+          - ChemPaperLib.Electrochemistry.LiquidJunction.binary_junction
+          - ChemPaperLib.Electrochemistry.LiquidJunction.binary_one_one
+          - ChemPaperLib.Electrochemistry.LiquidJunction.binary_one_one_diffusivity
+          - ChemPaperLib.Electrochemistry.LiquidJunction.binary_equal_diffusivities
+  - id: M5-W28-Bioaccumulation
+    title: "Bioaccumulation and biomagnification factors"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/Bioaccumulation.lean
+    status: proved
+    axioms: standard_only
+    notes: "A single well-mixed organism takes up solute at a rate proportional to a constant external concentration and eliminates it at a rate proportional to its own burden. For bioconcentration the external compartment is water. For dietary exposure both concentrations are expressed per unit lipid. Time zero marks the start of exposure or depuration, and the differential balance is imposed only for nonnegative time. Reference: Schwarzenbach, R. P., Gschwend, P. M. and Imboden, D. M., Environmental Organic Chemistry, 2nd ed. (2003), Wiley, Ch. 16."
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.steady_state_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.bcf_at_steady_state
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.concentration_solves
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.integrating_factor_constant
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.solution_unique
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.uptake_from_below
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.clearance_from_above
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.tendsto_steady_state
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.depuration
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.depuration_half_life_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.depuration_at_half_life
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.uptake_after_half_lives
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.uptake_at_half_life
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.dietary_bmf
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.trophic_profile
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.trophic_amplification_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.equilibrium_bcf
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.factor_from_fugacities
+          - ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation.lipid_bmf_and_fugacity
+  - id: M5-W28-MarkHouwink
+    title: "Mark-Houwink intrinsic viscosity scaling"
+    domain: PolymerAndSoftMatter
+    kind: core_library
+    path: ChemPaperLib/PolymerAndSoftMatter/MarkHouwink.lean
+    status: proved
+    axioms: standard_only
+    notes: "With mass-fraction weights, the number average occurs at exponent −1. The continuous extension at zero is the mass-weighted geometric mean. For a polydisperse sample it lies strictly between the number and weight averages. At exponent 1 every sample attains the upper bound. Negative exponents here describe mathematical means. Reference: Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 9."
+    verified_declarations:
+      - module: ChemPaperLib.PolymerAndSoftMatter.MarkHouwink
+        declarations:
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.floryFox_scaling
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.theta_exponent
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.gaussian_theta_viscosity
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.good_solvent_exponent
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.exponent_range_iff
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.exponent_strictMono
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.viscosity_strictMonoOn
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.log_viscosity
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.sum_weight
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.mixture_eq_iff
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.moment_from_counts
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.average_one
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.average_neg_one
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.average_zero
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.tendsto_average_zero
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.average_of_monodisperse
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.strictMono_average
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.monotone_average
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.average_eq_iff_monodisperse
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.average_hierarchy
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.Sample.endpoint_equalities
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.binary_counterexample
+          - ChemPaperLib.PolymerAndSoftMatter.MarkHouwink.binary_right_limit
+  - id: M5-W28-DegeneratePerturbation
+    title: "Degenerate perturbation theory and secular equations"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean
+    status: proved
+    axioms: standard_only
+    notes: "For a real coupling parameter on a complex Hilbert space the first derivative of an eigenbranch solves the secular problem in the unperturbed eigenspace. The quadratic coefficient involves only the orthogonal complement of that space. Reference: Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 6."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.DegeneratePerturbation
+        declarations:
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.compression_symmetric
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.differentiated_eigenbranch
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.secular_eigenvector
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.complementary_equation
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.adapted_basis
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.secular_determinant
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.secular_basis_invariance
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.simple_shift_phase
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.complementary_basis
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.second_order
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.split_first_order
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.two_orbital_states
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.two_orbital_determinant
+          - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.two_orbital_splitting
+  - id: M5-W28-HylleraasUndheimMacDonald
+    title: "Hylleraas-Undheim-MacDonald interlacing theorem"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/HylleraasUndheimMacDonald.lean
+    status: proved
+    axioms: standard_only
+    notes: "In a finite real or complex basis, the Hamiltonian is Hermitian. An orthonormal trial frame has columns spanning the trial space. In that frame the Ritz matrix is the compression of the Hamiltonian. With arbitrary independent trial columns the overlap matrix instead enters the generalized eigenvalue equation. In increasing spectral order each Ritz energy decreases or stays equal when the trial space grows. The exact energy is a lower bound. For a one-dimensional enlargement the old energy lies between two consecutive new energies. Reference: MacDonald, J.K.L., Successive approximations by the Rayleigh-Ritz variation method, Physical Review 43 (1933), 830-833."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald
+        declarations:
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.projected_action
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.exact_le_ritz
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.nested_interlacing
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.ritz_monotone
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.hum_interlacing
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.ritz_eq_exact_of_top
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.perturbation_ritz_bound
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.overlap_posDef
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.trial_basis_rayleigh
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.stationary_iff
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.secular_iff_stationary_value
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.chain_hermitian
+          - ChemPaperLib.QuantumChemistry.HylleraasUndheimMacDonald.strict_chain_witness
+  - id: M5-W28-McClelland
+    title: "McClelland bounds for total pi-electron energy"
+    domain: Structure
+    kind: core_library
+    path: ChemPaperLib/Structure/McClelland.lean
+    status: proved
+    axioms: standard_only
+    notes: "For the real, unweighted adjacency matrix of a finite simple graph, graph energy is the sum of the absolute eigenvalues with multiplicity. In half-filled alternant Hückel systems this counts the positive bonding levels twice, in units of the resonance integral. The sharp upper bound is √(2mn). Equality holds exactly for an edgeless or 1-regular graph, equivalently when the absolute eigenvalues are constant. The acyclic path on three vertices has energy 2√2 < √12, whereas ethylene attains the bound. Reference: McClelland, B.J., Properties of the latent roots of a matrix: the estimation of pi-electron energies, Journal of Chemical Physics 54 (1971), 640-643."
+    verified_declarations:
+      - module: ChemPaperLib.Structure.McClelland
+        declarations:
+          - ChemPaperLib.Structure.McClelland.energy_eq_twice_positive_sum
+          - ChemPaperLib.Structure.McClelland.energy_le_upperBound
+          - ChemPaperLib.Structure.McClelland.upperBound_le_twice_sqrt
+          - ChemPaperLib.Structure.McClelland.upperBound_strictMono_edges
+          - ChemPaperLib.Structure.McClelland.upperBound_strictMono_vertices
+          - ChemPaperLib.Structure.McClelland.energy_eq_upperBound_iff_abs
+          - ChemPaperLib.Structure.McClelland.energy_eq_upperBound_iff_magnitude
+          - ChemPaperLib.Structure.McClelland.energy_eq_upperBound_iff_regular
+          - ChemPaperLib.Structure.McClelland.energy_eq_upperBound_iff_square
+          - ChemPaperLib.Structure.McClelland.lowerBound_le_energy
+          - ChemPaperLib.Structure.McClelland.ethylene_energy
+          - ChemPaperLib.Structure.McClelland.allyl_spectrum
+          - ChemPaperLib.Structure.McClelland.allyl_acyclic_strict
+  - id: M5-W29-HoffmanWielandt
+    title: "Hoffman-Wielandt perturbation bound for eigenvalues"
+    domain: Foundations
+    kind: core_library
+    path: ChemPaperLib/Foundations/HoffmanWielandt.lean
+    status: proved
+    axioms: standard_only
+    notes: "The squared moduli of the transition matrix between two eigenbases give a doubly stochastic coupling of the spectra. Its quadratic transport cost is exactly the squared Frobenius distance. The Birkhoff–von Neumann decomposition and the rearrangement inequality identify the optimal coupling, including ties. Reference: Bhatia, R., Matrix Analysis (1997), Ch. 7."
+    verified_declarations:
+      - module: ChemPaperLib.Foundations.HoffmanWielandt
+        declarations:
+          - ChemPaperLib.Foundations.HoffmanWielandt.overlap_doublyStochastic
+          - ChemPaperLib.Foundations.HoffmanWielandt.trace_mul_eq_overlap_sum
+          - ChemPaperLib.Foundations.HoffmanWielandt.frobenius_sq_eq_overlap_sum
+          - ChemPaperLib.Foundations.HoffmanWielandt.doublyStochastic_rearrangement
+          - ChemPaperLib.Foundations.HoffmanWielandt.doublyStochastic_maximum
+          - ChemPaperLib.Foundations.HoffmanWielandt.optimal_matching
+          - ChemPaperLib.Foundations.HoffmanWielandt.hoffman_wielandt_sq
+          - ChemPaperLib.Foundations.HoffmanWielandt.hoffman_wielandt_eq_iff
+          - ChemPaperLib.Foundations.HoffmanWielandt.hoffman_wielandt
+          - ChemPaperLib.Foundations.HoffmanWielandt.sortedSpectrum_lipschitz
+          - ChemPaperLib.Foundations.HoffmanWielandt.weyl_coordinate_bound
+  - id: M5-W29-FloryExponent
+    title: "Flory exponent from excluded-volume balance"
+    domain: PolymerAndSoftMatter
+    kind: core_library
+    path: ChemPaperLib/PolymerAndSoftMatter/FloryExponent.lean
+    status: proved
+    axioms: standard_only
+    notes: "The elastic coefficient is the Gaussian stretching coefficient 3/2. The interaction coefficient is one (its normalization is absorbed into the excluded volume). The variational family uses a positive real dimension and a positive real segment count, so that the same size law can be evaluated on integer chain lengths. Reference: de Gennes, P.-G., Scaling Concepts in Polymer Physics (1979), Cornell University Press, Ch. I."
+    verified_declarations:
+      - module: ChemPaperLib.PolymerAndSoftMatter.FloryExponent
+        declarations:
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.modelAssumptions_nonempty
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.elasticEnergy_eq_stretching_work
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.floryRadius_pos
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.floryRadius_balance
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.freeEnergy_strictConvexOn
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.critical_iff
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.freeEnergy_strict_minimum
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.gaussian_freeEnergy_strict_minimum
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.floryExponent_dimensions
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.floryRadius_three
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.swelling_power_law
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.swelling_eq_fixman
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.swelling_tendsto_atTop
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.swelling_eventually_gt_one
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.idealEnergyRatio_eq_fixman
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.crossoverLength_formula
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.idealEnergyRatio_at_crossover
+          - ChemPaperLib.PolymerAndSoftMatter.FloryExponent.crossover_regimes
+  - id: M5-W29-Koopmans
+    title: "Koopmans theorem for ionization potentials"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/Koopmans.lean
+    status: proved
+    axioms: standard_only
+    notes: "The same one- and two-electron integrals are used at all three occupations. The orbital energies in the ionization and affinity formulas are evaluated at the neutral occupation. We use real spin orbitals as in BrillouinTheorem. Any constant nuclear repulsion cancels in the energy differences. Reference: Koopmans, T., Uber die Zuordnung von Wellenfunktionen und Eigenwerten zu den einzelnen Elektronen eines Atoms, Physica 1 (1934), 104-113."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.Koopmans
+        declarations:
+          - ChemPaperLib.QuantumChemistry.Koopmans.double_counting
+          - ChemPaperLib.QuantumChemistry.Koopmans.pairSum_insert
+          - ChemPaperLib.QuantumChemistry.Koopmans.frozen_energy_insert
+          - ChemPaperLib.QuantumChemistry.Koopmans.orbitalEnergy_erase
+          - ChemPaperLib.QuantumChemistry.Koopmans.ionization_potential
+          - ChemPaperLib.QuantumChemistry.Koopmans.electron_affinity
+          - ChemPaperLib.QuantumChemistry.Koopmans.ionization_extrema
+          - ChemPaperLib.QuantumChemistry.Koopmans.relaxed_ionization_bound
+          - ChemPaperLib.QuantumChemistry.Koopmans.fockMatrix_occupiedSet
+          - ChemPaperLib.QuantumChemistry.Koopmans.canonical_ionization_potential
+          - ChemPaperLib.QuantumChemistry.Koopmans.fock_occupied_action
+          - ChemPaperLib.QuantumChemistry.Koopmans.occupied_rayleigh_bounds
+          - ChemPaperLib.QuantumChemistry.Koopmans.single_hole_bracketing
+          - ChemPaperLib.QuantumChemistry.Koopmans.two_electron_witness
+  - id: M5-W29-PulayForces
+    title: "Pulay forces and analytic gradients in finite basis sets"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/PulayForces.lean
+    status: proved
+    axioms: standard_only
+    notes: "Generalized MO stationarity cancels the coefficient response. Motion of the basis still differentiates the Hamiltonian and overlap integrals. A fixed basis suffices for Hellmann–Feynman exactness. Accidental cancellation for a moving basis is possible. The Gaussian example has just one contracted trial function, so it is variationally stationary even though its energy changes under a fixed rank-one Hamiltonian. Reference: Pulay, P., Ab initio calculation of force constants and equilibrium geometries in polyatomic molecules I: theory, Molecular Physics 17 (1969), 197-204."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.PulayForces
+        declarations:
+          - ChemPaperLib.QuantumChemistry.PulayForces.gram_deriv
+          - ChemPaperLib.QuantumChemistry.PulayForces.orthonormality_deriv
+          - ChemPaperLib.QuantumChemistry.PulayForces.gradient_decomposition
+          - ChemPaperLib.QuantumChemistry.PulayForces.stationary_response_zero
+          - ChemPaperLib.QuantumChemistry.PulayForces.stationary_gradient
+          - ChemPaperLib.QuantumChemistry.PulayForces.integral_derivatives
+          - ChemPaperLib.QuantumChemistry.PulayForces.fixed_basis_derivatives
+          - ChemPaperLib.QuantumChemistry.PulayForces.fixed_basis_hellmann_feynman
+          - ChemPaperLib.QuantumChemistry.PulayForces.normalized_rayleigh_deriv
+          - ChemPaperLib.QuantumChemistry.PulayForces.moving_overlap_deriv
+          - ChemPaperLib.QuantumChemistry.PulayForces.stationary_gaussian_pulay
+  - id: M5-W29-RoothaanHall
+    title: "Roothaan-Hall self-consistent field equations"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/RoothaanHall.lean
+    status: proved
+    axioms: standard_only
+    notes: "Real finite, linearly independent atomic-orbital bases, with two electrons per occupied spatial orbital. The two-electron response is linear, symmetry preserving and reciprocal under the trace pairing. These are the integral symmetries used in the variation of the electronic energy. Orbital occupations in the SCF relation may select any invariant subspace, including a subspace of a degenerate eigenspace. Reference: Roothaan, C.C.J., New developments in molecular orbital theory, Reviews of Modern Physics 23 (1951), 69-89."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.RoothaanHall
+        declarations:
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.fock_symmetric
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.density_idempotent
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.density_electron_count
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.reducedFock_symmetric
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.lowdin_equivalence
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.lowdin_commutator
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.energy_derivative
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.stationary_iff_normalized_paths
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.stationary_iff_zeroBlock
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.density_rotation
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.zeroBlock_iff_canonical
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.stationary_iff_canonical
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.brillouin_stationarity
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.density_representation
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.scf_fixed_point_iff
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.generalized_eigenbasis
+          - ChemPaperLib.QuantumChemistry.RoothaanHall.two_orbital_fixed_point
+  - id: M5-W29-FermiGoldenRule
+    title: "Fermi golden rule from time-dependent perturbation theory"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/FermiGoldenRule.lean
+    status: proved
+    axioms: standard_only
+    notes: "A perturbation switched on at time zero produces a finite-time line profile. Its normalization is obtained by integrating a nonnegative Laplace integral in two orders. The parameter h is the reduced Planck constant ℏ. Energy integration then gives Dirac's continuum rate. Reference: Dirac, P.A.M., The quantum theory of the emission and absorption of radiation, Proceedings of the Royal Society A 114 (1927), 243-265."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.FermiGoldenRule
+        declarations:
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.amplitude_off_resonance
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.probability_off_resonance
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.amplitude_resonance
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.probability_resonance
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.probability_sinc
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.probability_continuous
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.model_transition_probability
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.harmonic_amplitude
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.integral_sinc_sq
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.kernel_nonneg
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.kernel_off_resonance
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.kernel_tail_bound
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.kernel_unit_mass
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.kernel_tail_mass_le
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.kernel_tail_tendsto
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.kernel_tendsto_delta
+          - ChemPaperLib.QuantumChemistry.FermiGoldenRule.golden_rule
+  - id: M5-W29-ThirdLawNernst
+    title: "Nernst heat theorem, third law and unattainability of absolute zero"
+    domain: Thermodynamics
+    kind: core_library
+    path: ChemPaperLib/Thermodynamics/ThirdLawNernst.lean
+    status: proved
+    axioms: standard_only
+    notes: "In equilibrium the entropy increment on a fixed-parameter branch is the integral of heat capacity divided by absolute temperature. Its integration constant is the ground-state entropy. Nernst's postulate makes this constant common to all branches. The finite-step argument uses the continuous extension of each branch to zero. For the converse, branches with different ground-state entropies must also have overlapping entropy ranges. Continuity then supplies the starting temperature. Reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 11"
+    verified_declarations:
+      - module: ChemPaperLib.Thermodynamics.ThirdLawNernst
+        declarations:
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.entropy_strictMono
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.entropy_tendsto
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.nernst_entropy_difference
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.capacity_liminf_zero
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.capacity_limit_eq_zero
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.capacity_tendsto_of_monotone_near
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.cp_cv_tendsto_zero
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.expansion_tendsto_zero
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.finite_cooling_positive
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.adiabat_to_zero_of_gap
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.ground_entropy_eq_iff_no_adiabat
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.adiabat_to_zero_at_intermediate_pressure
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.ground_entropy_eq_iff_finite_cooling
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.debye_integral
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.debye_low_temperature
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.debye_pressure_maxwell
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.coolingRatio_spec
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.debye_adiabat_temperature
+          - ChemPaperLib.Thermodynamics.ThirdLawNernst.debye_geometric_cooling
+  - id: M5-W29-RRKMRate
+    title: "RRKM microcanonical rate and its thermal average"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/RRKMRate.lean
+    status: proved
+    axioms: standard_only
+    notes: "We use a tight dividing surface with unit transmission, a positive barrier and positive Planck constant. The transition-state density is continuous, the reactant density is measurable, and both are positive at positive energies. Only their restrictions to nonnegative energies enter the model. Canonical averages require finite Boltzmann integrals at positive temperature. The harmonic specialization uses classical state counts for s reactant modes and s − 1 stable transition-state modes. The bath model uses equal collisional activation and deactivation coefficients at each energy. Reference: Marcus, Unimolecular Dissociations and Free Radical Recombination Reactions, Journal of Chemical Physics 20 (1952), 359-364"
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.RRKMRate
+        declarations:
+          - ChemPaperLib.Kinetics.RRKMRate.microRate_below
+          - ChemPaperLib.Kinetics.RRKMRate.microRate_above
+          - ChemPaperLib.Kinetics.RRKMRate.microRate_at_threshold
+          - ChemPaperLib.Kinetics.RRKMRate.stateSum_pos
+          - ChemPaperLib.Kinetics.RRKMRate.microRate_pos
+          - ChemPaperLib.Kinetics.RRKMRate.microRate_monotone_of_log_slopes
+          - ChemPaperLib.Kinetics.RRKMRate.harmonic_stateSum
+          - ChemPaperLib.Kinetics.RRKMRate.harmonic_rate_eq
+          - ChemPaperLib.Kinetics.RRKMRate.harmonic_strictMono
+          - ChemPaperLib.Kinetics.RRKMRate.harmonic_lt_prefactor
+          - ChemPaperLib.Kinetics.RRKMRate.harmonic_high_energy_limit
+          - ChemPaperLib.Kinetics.RRKMRate.partition_pos
+          - ChemPaperLib.Kinetics.RRKMRate.boltzmann_stateSum
+          - ChemPaperLib.Kinetics.RRKMRate.boltzmann_stateSum_at_temperature
+          - ChemPaperLib.Kinetics.RRKMRate.thermal_rate_eq_tst
+          - ChemPaperLib.Kinetics.RRKMRate.collisionRate_eq_lindemann
+          - ChemPaperLib.Kinetics.RRKMRate.collisionRate_limit
+          - ChemPaperLib.Kinetics.RRKMRate.unimolecular_le_thermal
+          - ChemPaperLib.Kinetics.RRKMRate.unimolecular_high_pressure_limit
+  - id: M5-W29-ChainBranching
+    title: "Chain branching, degenerate branching and explosion limits"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/ChainBranching.lean
+    status: proved
+    axioms: standard_only
+    notes: "At fixed temperature the initiation, branching and termination rates are constant. Growth means unbounded concentration in infinite time. A constant initiation source changes both the critical trajectory and the induction-time limit. The pressure model assumes fixed composition and bath concentration proportional to pressure. The coupled model tracks radicals and a precursor that releases secondary radicals. Reference: Semenov, Chemical Kinetics and Chain Reactions (1935), Ch. 2"
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.ChainBranching
+        declarations:
+          - ChemPaperLib.Kinetics.ChainBranching.netRate_continuous
+          - ChemPaperLib.Kinetics.ChainBranching.critical_iff
+          - ChemPaperLib.Kinetics.ChainBranching.concentration_isSolution
+          - ChemPaperLib.Kinetics.ChainBranching.solution_iff
+          - ChemPaperLib.Kinetics.ChainBranching.subcritical_formula
+          - ChemPaperLib.Kinetics.ChainBranching.subcritical_steady_state
+          - ChemPaperLib.Kinetics.ChainBranching.subcritical_limit
+          - ChemPaperLib.Kinetics.ChainBranching.subcritical_monotone
+          - ChemPaperLib.Kinetics.ChainBranching.critical_growth
+          - ChemPaperLib.Kinetics.ChainBranching.supercritical_growth
+          - ChemPaperLib.Kinetics.ChainBranching.runaway_iff
+          - ChemPaperLib.Kinetics.ChainBranching.runaway_indicator_discontinuous
+          - ChemPaperLib.Kinetics.ChainBranching.steadyState_diverges
+          - ChemPaperLib.Kinetics.ChainBranching.induction_hits_iff
+          - ChemPaperLib.Kinetics.ChainBranching.inductionTime_pos
+          - ChemPaperLib.Kinetics.ChainBranching.subcritical_threshold_domain
+          - ChemPaperLib.Kinetics.ChainBranching.inductionTime_continuous_at_zero
+          - ChemPaperLib.Kinetics.ChainBranching.homogeneous_hits_iff
+          - ChemPaperLib.Kinetics.ChainBranching.homogeneous_induction_diverges
+          - ChemPaperLib.Kinetics.ChainBranching.pressure_stabilization
+          - ChemPaperLib.Kinetics.ChainBranching.pressureRate_from_generator
+          - ChemPaperLib.Kinetics.ChainBranching.two_pressure_limits
+          - ChemPaperLib.Kinetics.ChainBranching.below_pressure_tip
+          - ChemPaperLib.Kinetics.ChainBranching.at_pressure_tip
+          - ChemPaperLib.Kinetics.ChainBranching.jacobian_mulVec
+          - ChemPaperLib.Kinetics.ChainBranching.trace_det_criterion
+          - ChemPaperLib.Kinetics.ChainBranching.delayed_runaway
+  - id: M5-W29-SurfaceComplexation
+    title: "Surface complexation and pH-dependent surface charge"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/SurfaceComplexation.lean
+    status: proved
+    axioms: standard_only
+    notes: "The site charge increases with proton activity and strictly decreases with bulk pH, both at fixed potential and along the unique diffuse-layer equilibrium. It is positive below the point of zero charge and negative above it. The arithmetic mean of the two pKa values gives the bulk pH of zero charge at zero potential. An externally imposed nonzero potential shifts that bulk pH through the Boltzmann factor. Reference: Dzombak, D. A. and Morel, F. M. M., Surface Complexation Modeling: Hydrous Ferric Oxide (1990), Wiley, Ch. 3."
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.fractions_sum
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.fractions_satisfy_mass_action
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.speciation_of_mass_action
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_from_populations
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_eq_zero_iff_populations_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_formula
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_eq_mean
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_strictMonoOn_h
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_bounds
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.charge_zero_iff_h
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.surface_fractions_of_mass_action
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.siteCharge_formula
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.siteCharge_strictAnti_ph
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.siteCharge_strictAnti_potential
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.fixedPotentialPzc_zero
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.fixedPotential_signs
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.zeroPotential_signs
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.grahame_strictMono
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.grahame_surjective
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.existsUnique_potential
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibrium_grahame
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumPotential_strictAnti
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumCharge_strictAnti
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumCharge_strictMonoOn_bulkH
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumPotential_at_pzc
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumPotential_signs
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibriumCharge_signs
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation.equilibrium_potential_charge_signs
+  - id: M5-W29-StreeterPhelps
+    title: "Streeter-Phelps oxygen sag in rivers"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/StreeterPhelps.lean
+    status: proved
+    axioms: standard_only
+    notes: "A fully mixed parcel moves at constant positive velocity without dispersion. First-order oxidation of its remaining biochemical oxygen demand supplies the oxygen deficit, and first-order atmospheric reaeration removes it. Temperature and rates are constant. Both rates are positive and both initial concentrations are nonnegative. Time zero is the mixing section. The analysis excludes photosynthesis, sediment demand, and downstream inputs. Reference: Streeter, H. W. and Phelps, E. B., A study of the pollution and natural purification of the Ohio River, Public Health Bulletin 146 (1925)."
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.travelTime_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_equal
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_distinct
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_rate_limit
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_distinct_limit
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.bod_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_nonneg
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_pos
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_recovery
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.trajectory_solves
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.trajectory_unique
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.modelAssumptions_bridge
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.critical_stationary
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.criticalTime_pos
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.criticalDeficit_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.stationary_iff_criticalTime
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.critical_strict_max
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_strictAnti_of_nonrising
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_zero_data
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.boundary_max
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.expRatio_deriv
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.criticalDeficit_load_deriv
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.criticalDeficit_rate_deriv
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.criticalDeficit_sensitivity_signs
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.criticalDeficit_load_strictMono
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.criticalDeficit_rate_strictAnti
+          - ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps.downstream_recovery
+  - id: M5-W29-SilicateWeathering
+    title: "Silicate weathering thermostat"
+    domain: EnvironmentalAndGeochemistry
+    kind: core_library
+    path: ChemPaperLib/EnvironmentalAndGeochemistry/SilicateWeathering.lean
+    status: proved
+    axioms: standard_only
+    notes: "The global flux is the undersaturated mineral dissolution rate times runoff and a direct CO₂ factor. The general temperature derivative only needs a positive increasing runoff law with positive derivative. For the full equilibrium family we use exponential runoff anchored at a fixed temperature. Its unbounded growth matters when the direct CO₂ exponent is zero. The logarithmic climate law gives a positive lower pressure cutoff at zero absolute temperature. The runoff anchor is independent of the climate reference temperature that represents solar heating. The steady-state equation reduces to a quadratic in positive temperature. A physical forward trajectory exists from each physical initial pressure. The squared displacement from equilibrium decreases outside equilibrium and forces convergence of both pressure and temperature. Reference: Walker, J. C. G., Hays, P. B. and Kasting, J. F., A negative feedback mechanism for the long-term stabilization of Earth's surface temperature, J. Geophys. Res. 86 (1981) 9776-9782."
+    verified_declarations:
+      - module: ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering
+        declarations:
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.mineral_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.flux_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.flux_pos
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.flux_differentiableAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.flux_temperature_response
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.flux_strictMono_temperature
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.climate_eq
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.climate_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.climate_strictMono
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.coupled_runoff_response
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.coupled_response
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.coupled_runoff_strictMono
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.coupled_strictMono
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.climate_pressureAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.physical_iff
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.existsUnique_steady
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.coupled_image
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.degassing_response
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.solar_buffering
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.sensitivity_threshold
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.feedback_jacobian
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.linearized_decay
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.lyapunov_descent
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.lyapunov_hasDerivAt
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.physical_forward_solution
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.physical_invariant
+          - ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering.global_convergence
+  - id: M5-W30-BlackBoxing
+    title: "Black-boxing functor and compositional rate laws"
+    domain: Composition
+    kind: core_library
+    path: ChemPaperLib/Composition/BlackBoxing.lean
+    status: proved
+    axioms: standard_only
+    notes: "Compositional semantics for networks with mass-action kinetics following Baez-Pollard (2017), distinguishing the gray-boxing functor to open dynamical systems from the black-boxing functor to steady-state boundary relations. The species, reactions and interfaces are finite. Both port maps are arbitrary. Concentrations and signed currents are real, and each mass-action transition has natural-number stoichiometry and a constant rate coefficient. The algebraic laws allow arbitrary real coefficients, including ordinary positive chemical rates. The closed formula for the reversible chain requires the sum of the two rate constants out of the intermediate species to be nonzero. Reference: Baez, J.C. and Pollard, B.S., A compositional framework for reaction networks, Reviews in Mathematical Physics 29 (2017), 1750028."
+    verified_declarations:
+      - module: ChemPaperLib.Composition.BlackBoxing
+        declarations:
+          - ChemPaperLib.Composition.BlackBoxing.interface_current
+          - ChemPaperLib.Composition.BlackBoxing.blackBox_serial
+          - ChemPaperLib.Composition.BlackBoxing.blackBox_tensor
+          - ChemPaperLib.Composition.BlackBoxing.blackBox_identity
+          - ChemPaperLib.Composition.BlackBoxing.grayBox_serial
+          - ChemPaperLib.Composition.BlackBoxing.grayBox_tensor
+          - ChemPaperLib.Composition.BlackBoxing.grayBox_wire
+          - ChemPaperLib.Composition.BlackBoxing.grayBox_identity
+          - ChemPaperLib.Composition.BlackBoxing.blackBox_wiring_equiv
+          - ChemPaperLib.Composition.BlackBoxing.blackBox_reaction_serial
+          - ChemPaperLib.Composition.BlackBoxing.blackBox_reaction_tensor
+          - ChemPaperLib.Composition.BlackBoxing.blackBox_reversible
+          - ChemPaperLib.Composition.BlackBoxing.reversible_chain
+          - ChemPaperLib.Composition.BlackBoxing.blackBox_iso
+          - ChemPaperLib.Composition.BlackBoxing.grayBoxFunctor_map
+          - ChemPaperLib.Composition.BlackBoxing.blackBoxFunctor_map
+          - ChemPaperLib.Composition.BlackBoxing.generator_surjective
+          - ChemPaperLib.Composition.BlackBoxing.blackBox_product
+          - ChemPaperLib.Composition.BlackBoxing.boundaryTensor_assoc
+          - ChemPaperLib.Composition.BlackBoxing.boundaryTensor_leftUnit
+          - ChemPaperLib.Composition.BlackBoxing.boundaryTensor_rightUnit
+          - ChemPaperLib.Composition.BlackBoxing.boundaryTensor_swap
+          - ChemPaperLib.Composition.BlackBoxing.grayBoxFunctor_tensor
+          - ChemPaperLib.Composition.BlackBoxing.blackBoxFunctor_tensor
+          - ChemPaperLib.Composition.BlackBoxing.forget_serial
+          - ChemPaperLib.Composition.BlackBoxing.forget_tensor
+          - ChemPaperLib.Composition.BlackBoxing.blackBox_symmetry
+  - id: M5-W30-NetworkMorphisms
+    title: "Network morphisms and functoriality of steady-state sets"
+    domain: Composition
+    kind: core_library
+    path: ChemPaperLib/Composition/NetworkMorphisms.lean
+    status: proved
+    axioms: standard_only
+    notes: "A map sums multiplicities over species fibers, respects both reaction endpoints, and can identify parallel channels. Pulling back a concentration makes its mass-action monomials agree exactly. Pushing forward an arbitrary concentration requires a separate kinetic hypothesis on the reaction fluxes. The functor uses zeros of the mass-action field on the full real coordinate space. Surjectivity on species carries positive equilibria to positive equilibria. A surjective image can change deficiency. The exact change compares the dimensions lost from incidence and stoichiometric images. Identifying A and B in the network 0 → A, 0 → A+B gives 0 → X, 0 → 2X. Both reactions have constant mass-action flux, so the quotient also respects kinetics. Reference: Feinberg, M., Lectures on Chemical Reaction Networks (1979), Lecture 5."
+    verified_declarations:
+      - module: ChemPaperLib.Composition.NetworkMorphisms
+        declarations:
+          - ChemPaperLib.Composition.NetworkMorphisms.complex_commutes
+          - ChemPaperLib.Composition.NetworkMorphisms.endpoint_commutes
+          - ChemPaperLib.Composition.NetworkMorphisms.incidence_commutes
+          - ChemPaperLib.Composition.NetworkMorphisms.stoichiometry_commutes
+          - ChemPaperLib.Composition.NetworkMorphisms.pullback_placeInvariant
+          - ChemPaperLib.Composition.NetworkMorphisms.conserved_on_reachable
+          - ChemPaperLib.Composition.NetworkMorphisms.monomial_pullback
+          - ChemPaperLib.Composition.NetworkMorphisms.flux_pullback
+          - ChemPaperLib.Composition.NetworkMorphisms.vectorField_of_flux
+          - ChemPaperLib.Composition.NetworkMorphisms.vectorField_pullback
+          - ChemPaperLib.Composition.NetworkMorphisms.complexBalanced_of_flux
+          - ChemPaperLib.Composition.NetworkMorphisms.map_posEquilibrium
+          - ChemPaperLib.Composition.NetworkMorphisms.map_complexBalanced
+          - ChemPaperLib.Composition.NetworkMorphisms.deficiency_image_balance
+          - ChemPaperLib.Composition.NetworkMorphisms.deficiency_eq_iff
+          - ChemPaperLib.Composition.NetworkMorphisms.deficiency_le_iff
+          - ChemPaperLib.Composition.NetworkMorphisms.deficiency_iso
+          - ChemPaperLib.Composition.NetworkMorphisms.surjective_deficiency_counterexample
+  - id: M5-W30-PoincareBendixson
+    title: "Poincare-Bendixson theorem for planar flows"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/PoincareBendixson.lean
+    status: proved
+    axioms: standard_only
+    notes: "For a complete, jointly C¹ planar flow, a nonempty compact omega-limit set free of equilibria is a periodic orbit under the local Jordan separation hypothesis SeparatedAt at each of its points. The trapping-annulus result assumes regularity and separation throughout the compact trapping region. In the globally smooth, complete spiral model, circles through the second radial hit realize SeparatedAt with distinct crossings from (1/2, 0), and the omega-limit set is the limit cycle. Reference: Perko, L., Differential Equations and Dynamical Systems (3rd ed., 2001), Ch. 3."
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.PoincareBendixson
+        declarations:
+          - ChemPaperLib.Dynamics.PoincareBendixson.separation_of_return_loops
+          - ChemPaperLib.Dynamics.PoincareBendixson.transversal_monotonicity
+          - ChemPaperLib.Dynamics.PoincareBendixson.successive_crossings_monotone
+          - ChemPaperLib.Dynamics.PoincareBendixson.omega_properties
+          - ChemPaperLib.Dynamics.PoincareBendixson.straight_flow_box
+          - ChemPaperLib.Dynamics.PoincareBendixson.regular_flow_box
+          - ChemPaperLib.Dynamics.PoincareBendixson.transversal_unique
+          - ChemPaperLib.Dynamics.PoincareBendixson.recurrent_limit
+          - ChemPaperLib.Dynamics.PoincareBendixson.periodic_limit
+          - ChemPaperLib.Dynamics.PoincareBendixson.poincare_bendixson
+          - ChemPaperLib.Dynamics.PoincareBendixson.trapping_annulus
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_radial_ode
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_trajectory
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_initial
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_annulus_invariant
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_annulus_regular
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_cycle_periodic
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_omega
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_jordan_separation
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_section_separation
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_crossings
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_distinct_crossings
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_transverse
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_annulus_compact
+          - ChemPaperLib.Dynamics.PoincareBendixson.hopf_annulus_limit
+          - ChemPaperLib.Dynamics.PoincareBendixson.oscillator_separatedAt
+          - ChemPaperLib.Dynamics.PoincareBendixson.oscillator_poincare_bendixson
+          - ChemPaperLib.Dynamics.PoincareBendixson.oscillator_trapping_annulus
+          - ChemPaperLib.Dynamics.PoincareBendixson.strict_divergence_excludes_cycle
+          - ChemPaperLib.Dynamics.PoincareBendixson.spiralField_smooth
+          - ChemPaperLib.Dynamics.PoincareBendixson.spiralFlow_smooth
+          - ChemPaperLib.Dynamics.PoincareBendixson.spiralScale_closed_form
+          - ChemPaperLib.Dynamics.PoincareBendixson.spiral_radial_ode
+          - ChemPaperLib.Dynamics.PoincareBendixson.spiral_radius_order
+          - ChemPaperLib.Dynamics.PoincareBendixson.spiral_separatedAt
+          - ChemPaperLib.Dynamics.PoincareBendixson.spiral_distinct_crossings
+          - ChemPaperLib.Dynamics.PoincareBendixson.spiral_radius_limit
+          - ChemPaperLib.Dynamics.PoincareBendixson.spiral_annulus_invariant
+          - ChemPaperLib.Dynamics.PoincareBendixson.spiral_annulus_omega
+          - ChemPaperLib.Dynamics.PoincareBendixson.spiral_poincare_bendixson
+          - ChemPaperLib.Dynamics.PoincareBendixson.spiral_trapping_annulus
+  - id: M5-W30-GlobalAttractor
+    title: "Existence of the global attractor for dissipative semiflows"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/GlobalAttractor.lean
+    status: proved
+    axioms: standard_only
+    notes: "A compact set absorbing all bounded sets supplies compactness at late times. Backward invariance uses convergent subsequences of delayed states, without assuming that the time maps are invertible. Nonemptiness requires a nonempty state space. Independence of the absorbing set holds for bounded absorbing sets. The unstable set uses complete trajectories with bounded past and alpha-limit contained in the equilibria. Reference: Temam, R., Infinite-Dimensional Dynamical Systems in Mechanics and Physics (2nd ed., 1997), Ch. 1."
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.GlobalAttractor
+        declarations:
+          - ChemPaperLib.Dynamics.GlobalAttractor.setOmega_eq
+          - ChemPaperLib.Dynamics.GlobalAttractor.attractor_nonempty
+          - ChemPaperLib.Dynamics.GlobalAttractor.attractor_compact
+          - ChemPaperLib.Dynamics.GlobalAttractor.attractor_attracts
+          - ChemPaperLib.Dynamics.GlobalAttractor.attractor_invariant
+          - ChemPaperLib.Dynamics.GlobalAttractor.globalAttractor
+          - ChemPaperLib.Dynamics.GlobalAttractor.globalAttractor_unique
+          - ChemPaperLib.Dynamics.GlobalAttractor.setOmega_absorbing_eq
+          - ChemPaperLib.Dynamics.GlobalAttractor.exists_completeTrajectory
+          - ChemPaperLib.Dynamics.GlobalAttractor.attractor_eq_completeBounded
+          - ChemPaperLib.Dynamics.GlobalAttractor.gradient_trajectory_limits
+          - ChemPaperLib.Dynamics.GlobalAttractor.gradient_attractor_eq_unstable
+          - ChemPaperLib.Dynamics.GlobalAttractor.laSalle_nonincreasing
+          - ChemPaperLib.Dynamics.GlobalAttractor.decay_absorbing
+          - ChemPaperLib.Dynamics.GlobalAttractor.decay_equilibria
+          - ChemPaperLib.Dynamics.GlobalAttractor.decay_globalAttractor
+  - id: M5-W30-GenericConvergence
+    title: "Hirsch generic convergence for irreducible cooperative systems"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/GenericConvergence.lean
+    status: proved
+    axioms: standard_only
+    notes: "Finite-dimensional continuously differentiable irreducible cooperative systems on p-convex open domains with precompact forward orbits (and totally disconnected equilibrium set for the open-dense refinement). Non-claims: no convergence of every single trajectory, no infinite-dimensional Banach-space generalization, and no claim that periodic orbits are ordered. Time is nonnegative real time. The state space may be a region of a finite coordinate space, with its relative topology. Compactness of an orbit closure is taken in that region. Reference: Hirsch, M.W., Systems of differential equations that are competitive or cooperative II: convergence almost everywhere, SIAM Journal on Mathematical Analysis 16 (1985), 423-439."
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.GenericConvergence
+        declarations:
+          - ChemPaperLib.Dynamics.GenericConvergence.ordered_iff
+          - ChemPaperLib.Dynamics.GenericConvergence.cooperative_solution_map_monotone
+          - ChemPaperLib.Dynamics.GenericConvergence.StronglyMonotone.monotone
+          - ChemPaperLib.Dynamics.GenericConvergence.omega_unordered
+          - ChemPaperLib.Dynamics.GenericConvergence.omega_not_strongly_ordered
+          - ChemPaperLib.Dynamics.GenericConvergence.periodic_mem_omega
+          - ChemPaperLib.Dynamics.GenericConvergence.periodic_orbit_unordered
+          - ChemPaperLib.Dynamics.GenericConvergence.converge_of_ordered_samples
+          - ChemPaperLib.Dynamics.GenericConvergence.monotone_samples
+          - ChemPaperLib.Dynamics.GenericConvergence.antitone_samples
+          - ChemPaperLib.Dynamics.GenericConvergence.periodic_or_convergent_of_ordered_return
+          - ChemPaperLib.Dynamics.GenericConvergence.common_limit_equilibrium
+          - ChemPaperLib.Dynamics.GenericConvergence.limit_set_dichotomy
+          - ChemPaperLib.Dynamics.GenericConvergence.countable_exceptional_parameters
+          - ChemPaperLib.Dynamics.GenericConvergence.exceptional_parameters_volume_zero
+          - ChemPaperLib.Dynamics.GenericConvergence.exceptional_volume_zero
+          - ChemPaperLib.Dynamics.GenericConvergence.omega_connected
+          - ChemPaperLib.Dynamics.GenericConvergence.converge_of_quasiconvergent
+          - ChemPaperLib.Dynamics.GenericConvergence.dense_quasiconvergent
+          - ChemPaperLib.Dynamics.GenericConvergence.stronglyMonotone_of_irreducible
+          - ChemPaperLib.Dynamics.GenericConvergence.hirsch_generic_convergence
+          - ChemPaperLib.Dynamics.GenericConvergence.dense_interior_convergent
+          - ChemPaperLib.Dynamics.GenericConvergence.hirsch_approaches_equilibria
+          - ChemPaperLib.Dynamics.GenericConvergence.hirsch_dense_open_convergence
+          - ChemPaperLib.Dynamics.GenericConvergence.exchange_solution
+          - ChemPaperLib.Dynamics.GenericConvergence.exchange_irreducible
+          - ChemPaperLib.Dynamics.GenericConvergence.exchange_strongly_monotone
+          - ChemPaperLib.Dynamics.GenericConvergence.exchange_converges
+  - id: M5-W30-PorousElectrodeImpedance
+    title: "de Levie transmission-line impedance of porous electrodes"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/PorousElectrodeImpedance.lean
+    status: proved
+    axioms: standard_only
+    notes: "The uniform electrolyte has axial resistance per length R = ρ/(πr²). Linearization at the wall bias gives shunt capacitance per length C = 2πr Cdl. The phasor convention is exp(+iωt), and positive current flows towards the blocking bottom. The finite interval has prescribed mouth voltage and zero bottom current. The cross section and wetted perimeter enter differently. Their product in RC = 2ρ Cdl/r cancels π, whereas their ratio in R/C = ρ/(2π²r³ Cdl) retains π² and r³. Taking the positive-real-part square roots gives the propagation constant and characteristic impedance. The low-frequency pole uses the full wall area 2πrL and the finite real correction is one third of the axial resistance. Reference: de Levie, R., On porous electrodes in electrolyte solutions, Electrochim. Acta 8 (1963) 751-780."
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.PorousElectrodeImpedance
+        declarations:
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.line_product
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.gamma_sq
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.gamma_closed_form
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.characteristic_closed_form
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.impedance_closed_form
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.totalCapacitance_at_bias
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.totalCapacitance_zero_bias
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.transmission_line
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.ode_of_transmission_line
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.potential_solves
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.potential_unique
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.bottom_current
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.mouth_impedance
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.low_frequency_regular
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.low_frequency_real
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.low_frequency_capacitance
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.low_frequency_gouyChapman
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.high_frequency_coth
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.high_frequency_normalized
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.high_frequency_components
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.sqrt_imaginary_unit
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.high_frequency_phase
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.penetration_inverse_sqrt
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.penetration_closed_form
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.penetration_strictAnti
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.penetration_tendsto_zero
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.high_frequency_voltage
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.high_frequency_at_bottom
+          - ChemPaperLib.Electrochemistry.PorousElectrodeImpedance.voltage_exponential_depth
+  - id: M5-W30-FokkerPlanck
+    title: "Fokker-Planck equation, Kramers-Moyal truncation and stationary solutions"
+    domain: StatisticalMechanics
+    kind: core_library
+    path: ChemPaperLib/StatisticalMechanics/FokkerPlanck.lean
+    status: proved
+    axioms: standard_only
+    notes: "The second jump moment includes the factor of two: the diffusion coefficient in the backward generator is one half of the infinitesimal variance. The forward/backward pairing is on the real line, with explicit boundary terms. The first-passage problem has a reflecting left endpoint and an absorbing right endpoint. Reference: Risken, The Fokker-Planck Equation, 2nd ed. (1996), Ch. 4"
+    verified_declarations:
+      - module: ChemPaperLib.StatisticalMechanics.FokkerPlanck
+        declarations:
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.current_derivative
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.forward_eq_neg_deriv_current
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.forward_backward_adjoint
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.probability_conservation
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.kramers_moyal_truncation
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.kramers_moyal_of_fourth_moment
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.chapman_kolmogorov_forward
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.gibbs_zero_current
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.zero_current_stationary
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.zero_current_iff_gibbs
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.normalized_gibbs_unique
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.normalized_gibbs_stationary
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.ou_stationary
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.ou_gaussian_moments
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.ou_stationary_unique
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.langevin_stationary_variance
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.ou_variance_pos
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.ou_transition_equation
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.ou_transition_mass
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.ou_transition_initial
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.stationaryWeight_derivative
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.stationaryWeight_zero_current
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.mfpt_derivative
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.mfpt_absorbing
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.mfpt_reflecting
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.mfpt_pos
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.mfpt_backward_equation
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.mfpt_unique
+          - ChemPaperLib.StatisticalMechanics.FokkerPlanck.mfpt_integral_formula

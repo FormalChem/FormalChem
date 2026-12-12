@@ -41,19 +41,6 @@ entries:
       - "The Coulson integral orders molecules by total pi-electron energy and is monotone under the matching polynomial partial order"
     scope_notes: "Huckel tight-binding models of alternant conjugated hydrocarbons with equal Coulomb and resonance integrals. Non-claims: no electron correlation, no heteroatom parameterization and no geometry optimization."
 
-  - id: CAT-STR-013
-    title: "McClelland bounds for total pi-electron energy"
-    target_path: "ChemPaperLib/Structure/McClelland.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.Structure.AdjacencySpectrum"
-    primary_reference: "McClelland, B.J., Properties of the latent roots of a matrix: the estimation of pi-electron energies, Journal of Chemical Physics 54 (1971), 640-643."
-    key_theorems:
-      - "Total pi-electron energy of an alternant hydrocarbon is bounded above by twice the square root of the product of the edge count and the vertex count"
-      - "Equality in the McClelland bound holds exactly for acyclic structures in the stated model class"
-      - "The bound is monotone in the number of edges for a fixed number of vertices"
-    scope_notes: "Huckel models of alternant hydrocarbons at half filling. Non-claims: no refined bounds involving degree sequences and no claims for nonalternant systems."
-
   - id: CAT-STR-016
     title: "Hosoya index and matching counts of paths"
     target_path: "ChemPaperLib/Structure/HosoyaIndex.lean"
@@ -92,33 +79,6 @@ entries:
       - "Unrooted trees are isomorphic if and only if their centroid-rooted canonical forms coincide after choosing minimizers over at most two centroids"
       - "The canonical string construction runs in time linear in the number of vertices for bounded vertex labels"
     scope_notes: "Finite labelled trees with bounded label alphabets. Non-claims: no extension to general graphs and no claims about parallel complexity."
-
-  - id: CAT-STR-022
-    title: "Character tables and projection operators"
-    target_path: "ChemPaperLib/Structure/CharacterTables.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.Structure.PointGroupOperations"
-    primary_reference: "Cotton, F.A., Chemical Applications of Group Theory (3rd ed., 1990), Ch. 4."
-    key_theorems:
-      - "Characters of irreducible representations are orthonormal with respect to the group averaging inner product"
-      - "The number of irreducible representations equals the number of conjugacy classes, and their squared dimensions sum to the group order"
-      - "The projection operator built from a character isolates the component of a representation in the corresponding isotypic subspace"
-    scope_notes: "Finite groups over the complex numbers with unitary representations. Non-claims: no infinite-group representation theory and no explicit tabulation of all point groups."
-
-  - id: CAT-STR-023
-    title: "Chirality criterion and improper rotation absence"
-    target_path: "ChemPaperLib/Structure/ChiralityCriterion.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.Structure.PointGroupOperations"
-      - "ChemPaperLib.Structure.Stereochemistry"
-    primary_reference: "IUPAC, Basic terminology of stereochemistry, Pure and Applied Chemistry 68 (1996), 2193-2222."
-    key_theorems:
-      - "A molecular configuration is achiral if and only if its symmetry group contains an improper rotation, and chiral otherwise"
-      - "A tetrahedral centre with four distinct substituents has only proper rotations in its symmetry group and is therefore chiral"
-      - "Composition of two improper operations is a proper operation, so the chiral operations form the index-two subgroup of proper rotations"
-    scope_notes: "Idealized rigid molecular models with point-group symmetry at a fixed geometry. Non-claims: no conformational or dynamic chirality and no resolution of the CIP priority rules beyond parity."
 
   - id: CAT-STR-024
     title: "Enumeration of tetrahedral and octahedral stereoisomers"

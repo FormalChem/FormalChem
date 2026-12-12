@@ -2,46 +2,6 @@ domain: QuantumChemistry
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-QC-007
-    title: "Degenerate perturbation theory and secular equations"
-    target_path: "ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.PerturbationSeries"
-    primary_reference: "Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 6."
-    key_theorems:
-      - "The first-order energy corrections within a degenerate eigenspace are the eigenvalues of the perturbation restricted to that subspace"
-      - "The zeroth-order states adapted to the perturbation diagonalize the projected perturbation matrix"
-      - "Degenerate perturbation theory reduces to nondegenerate theory within each split component once the degeneracy is lifted"
-    scope_notes: "Finite-dimensional self-adjoint operators with a finite-dimensional degenerate eigenspace. Non-claims: no accidental degeneracy of higher order and no treatment of continuous spectra."
-
-  - id: CAT-QC-008
-    title: "Hylleraas-Undheim-MacDonald interlacing theorem"
-    target_path: "ChemPaperLib/QuantumChemistry/HylleraasUndheimMacDonald.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.PerturbationSeries"
-      - "ChemPaperLib.Foundations.CourantFischer"
-    primary_reference: "MacDonald, J.K.L., Successive approximations by the Rayleigh-Ritz variation method, Physical Review 43 (1933), 830-833."
-    key_theorems:
-      - "Rayleigh-Ritz eigenvalues computed in a nested sequence of trial subspaces interlace and are bounded below by the exact eigenvalues"
-      - "Each approximate eigenvalue increases or stays equal as the trial subspace is enlarged"
-      - "Roots of the secular determinant are the stationary points of the Rayleigh quotient restricted to the trial subspace"
-    scope_notes: "Self-adjoint operators bounded below on a Hilbert space with nested finite-dimensional trial subspaces. Non-claims: no convergence rate and no guarantee that all eigenvalues are captured."
-
-  - id: CAT-QC-010
-    title: "Koopmans theorem for ionization potentials"
-    target_path: "ChemPaperLib/QuantumChemistry/Koopmans.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.BrillouinTheorem"
-    primary_reference: "Koopmans, T., Uber die Zuordnung von Wellenfunktionen und Eigenwerten zu den einzelnen Elektronen eines Atoms, Physica 1 (1934), 104-113."
-    key_theorems:
-      - "In the frozen-orbital approximation the ionization potential equals minus the orbital energy of the removed spin orbital"
-      - "The occupied orbital energies satisfy the bracketing relation that follows from the variational optimality of the reference determinant"
-      - "Summed orbital energies reproduce the Hartree-Fock energy up to the double counting correction of electron-electron repulsion"
-    scope_notes: "Restricted Hartree-Fock with canonical orbitals and frozen orbitals upon ionization. Non-claims: no claim that orbital energies equal exact ionization potentials and no correlation corrections."
-
   - id: CAT-QC-013
     title: "Coordinate scaling and the virial relation for density functionals"
     target_path: "ChemPaperLib/QuantumChemistry/CoordinateScaling.lean"
@@ -68,19 +28,6 @@ entries:
       - "The Thomas-Fermi energy satisfies the virial relation with energy equal to minus the kinetic part, matching the Coulombic virial theorem"
     scope_notes: "Semiclassical density functionals without exchange or correlation. Non-claims: no claim that Thomas-Fermi theory binds molecules and no Shell structure."
 
-  - id: CAT-QC-017
-    title: "Pulay forces and analytic gradients in finite basis sets"
-    target_path: "ChemPaperLib/QuantumChemistry/PulayForces.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.GaussianIntegrals"
-    primary_reference: "Pulay, P., Ab initio calculation of force constants and equilibrium geometries in polyatomic molecules I: theory, Molecular Physics 17 (1969), 197-204."
-    key_theorems:
-      - "The nuclear gradient of the variational energy equals the expectation of the Hamiltonian derivative plus a basis-dependent correction term"
-      - "The correction term vanishes when the one-particle density matrix satisfies the generalized Brillouin condition of a stationary molecular orbital set"
-      - "Hellmann-Feynman forces alone are exact only for basis sets independent of nuclear coordinates"
-    scope_notes: "Variational wavefunctions expanded in atom-centred basis functions that depend on nuclear positions. Non-claims: no nuclear relaxation algorithms and no claims of gradient accuracy for nonvariational methods."
-
   - id: CAT-QC-019
     title: "Second quantization, anticommutation and Wick theorem"
     target_path: "ChemPaperLib/QuantumChemistry/SecondQuantization.lean"
@@ -94,20 +41,6 @@ entries:
       - "Wick's theorem expresses the vacuum expectation of a product of operators as the sum over complete contractions with signs"
     scope_notes: "Finite orbital spaces with fermionic Fock space built as an exterior algebra. Non-claims: no field-theoretic renormalization and no time-ordered products beyond the stated contractions."
 
-  - id: CAT-QC-020
-    title: "Roothaan-Hall self-consistent field equations"
-    target_path: "ChemPaperLib/QuantumChemistry/RoothaanHall.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.LowdinOrthogonalization"
-      - "ChemPaperLib.QuantumChemistry.BrillouinTheorem"
-    primary_reference: "Roothaan, C.C.J., New developments in molecular orbital theory, Reviews of Modern Physics 23 (1951), 69-89."
-    key_theorems:
-      - "Stationarity of the Hartree-Fock energy over a finite atomic orbital basis yields the generalized eigenvalue problem coupling the Fock and overlap matrices"
-      - "The generalized eigenproblem reduces to a standard one after symmetric orthogonalization by the inverse square root of the overlap"
-      - "A self-consistent solution is exactly a fixed point of the density-to-Fock-to-orbitals map"
-    scope_notes: "Closed-shell restricted Hartree-Fock in a finite, linearly independent basis. Non-claims: no convergence guarantees for the self-consistent iteration and no post-Hartree-Fock corrections."
-
   - id: CAT-QC-021
     title: "Wigner-Eckart theorem for spherical tensor operators"
     target_path: "ChemPaperLib/QuantumChemistry/WignerEckart.lean"
@@ -120,19 +53,6 @@ entries:
       - "Selection rules for magnetic quantum numbers follow from the vanishing of Clebsch-Gordan coefficients outside the allowed range"
       - "The reduced matrix element is the same for all components of a tensor operator, which makes the dependence on orientation purely geometric"
     scope_notes: "Finite-dimensional representations of the angular momentum algebra with spherical tensor operators. Non-claims: no continuous-group analogue and no claims about the numerical reduction scheme."
-
-  - id: CAT-QC-023
-    title: "Fermi golden rule from time-dependent perturbation theory"
-    target_path: "ChemPaperLib/QuantumChemistry/FermiGoldenRule.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.PerturbationSeries"
-    primary_reference: "Dirac, P.A.M., The quantum theory of the emission and absorption of radiation, Proceedings of the Royal Society A 114 (1927), 243-265."
-    key_theorems:
-      - "First-order time-dependent perturbation theory gives a transition amplitude whose squared modulus is a sinc-squared function of the detuning"
-      - "In the long-time limit the sinc-squared weight converges to a delta distribution, giving a constant transition rate proportional to the squared coupling"
-      - "The rate for a continuum of final states is the integral of the squared coupling over the density of states at energy conservation"
-    scope_notes: "Finite-dimensional systems coupled to a continuum treated distributionally, with weak and slowly varying perturbation assumptions. Non-claims: no strong-field or nonperturbative transitions and no dissipation beyond the stated density of states model."
 
   - id: CAT-QC-024
     title: "Jahn-Teller theorem for orbitally degenerate states"

@@ -1,17 +1,4 @@
 domain: Biochemistry
 layer: 3
 layer_name: "Chemical Subdisciplines & Computation"
-entries:
-  - id: CAT-BIO-001
-    title: "Uncompetitive, mixed enzyme inhibition and Dixon-plot diagnostics"
-    target_path: "ChemPaperLib/Biochemistry/EnzymeInhibitionKinetics.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.EnzymeInhibition"
-    primary_reference: "Segel, Enzyme Kinetics: Behavior and Analysis of Rapid Equilibrium and Steady-State Enzyme Systems (1975), Ch. 3"
-    key_theorems:
-      - "Building on competitive and non-competitive inhibition in ChemPaperLib.Kinetics.EnzymeInhibition, uncompetitive inhibition scales both Km and Vmax identically by 1/alpha_prime, leaving the specificity ratio Vmax/Km invariant and producing parallel Lineweaver-Burk lines"
-      - "Mixed inhibition with distinct free-enzyme (Ki) and ES-complex (Ki_prime) dissociation constants interpolates continuously between competitive, pure non-competitive, and uncompetitive regimes"
-      - "In a Dixon plot (1/v versus [I]), uncompetitive inhibition yields parallel lines across substrate concentrations, while pairing the Dixon plot with the Cornish-Bowden plot ([S]/v versus [I]) uniquely discriminates competitive, uncompetitive, pure non-competitive, and mixed inhibition and identifies both Ki and Ki_prime"
-    scope_notes: "Rapid-equilibrium or steady-state Michaelis-Menten mechanism extending ChemPaperLib.Kinetics.EnzymeInhibition with uncompetitive, mixed, and graphical Dixon diagnostics; excludes tight-binding or irreversible inhibitors."
+entries: []

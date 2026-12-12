@@ -17,20 +17,6 @@ entries:
       - "The limiting current is strictly increasing in rotation rate with square-root scaling and independent of the electrode radius."
     scope_notes: "Laminar von Karman flow with uniform accessibility of the disk, dilute solution and a single diffusing species. Excludes edge effects, non-uniform current distribution at high rates, and mixed control; the constant 0.620 follows from the Levich similarity solution."
 
-  - id: CAT-EC-014
-    title: "Liquid junction potential and the Henderson approximation"
-    target_path: "ChemPaperLib/Electrochemistry/LiquidJunction.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.NernstPlanck"
-    primary_reference: "Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 2."
-    key_theorems:
-      - "The junction potential between two electrolyte solutions is the integral over the junction of the transport-number weighted chemical potential gradient, taken with the sign fixed by the charge of each ion."
-      - "The Henderson approximation replaces the activity gradients by a linear interpolation and makes the junction potential a weighted average over the mixing path between the two end compositions."
-      - "The junction potential vanishes when the two solutions are identical and is antisymmetric under exchange of the two compartments."
-    scope_notes: "One-dimensional junction with local electroneutrality, constant transport numbers in the Henderson limit, and no convection. Excludes junction structure at the Debye length scale and activity coefficient gradients; only the integrated potential is asserted."
-
   - id: CAT-EC-018
     title: "Cottrell current for a potential step"
     target_path: "ChemPaperLib/Electrochemistry/CottrellResponse.lean"
@@ -44,20 +30,6 @@ entries:
       - "The Cottrell current is strictly decreasing and convex in time, and the charge passed grows as the square root of time."
       - "The surface concentration is held at zero and the concentration profile is the complementary error function of x/(2 sqrt(D t)), which satisfies the diffusion equation and the step boundary condition."
     scope_notes: "Instantaneous potential step with a fully diffusion-controlled reaction, semi-infinite planar geometry and no migration or convection. Excludes double-layer charging current, kinetic control, and spherical diffusion; the response is the exact solution of the stated boundary value problem."
-
-  - id: CAT-EC-020
-    title: "de Levie transmission-line impedance of porous electrodes"
-    target_path: "ChemPaperLib/Electrochemistry/PorousElectrodeImpedance.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.GouyChapman"
-    primary_reference: "de Levie, R., On porous electrodes in electrolyte solutions, Electrochim. Acta 8 (1963) 751-780."
-    key_theorems:
-      - "For a cylindrical pore of radius r filled with electrolyte of resistivity rho and lined with double-layer capacitance per unit area C_dl, the impedance is Z = sqrt(r rho/(2 pi j omega C_dl)) coth(L sqrt(2 pi j omega C_dl rho/r)) for pore length L."
-      - "At low frequency the pore impedance tends to the pure capacitance of the total interfacial area, and at high frequency it tends to a 45-degree constant-phase element."
-      - "The penetration depth of the ac signal into the pore scales as the inverse square root of frequency, so only a fraction of the pore area is addressed at high frequency."
-    scope_notes: "Uniform cylindrical pores with an ideal double-layer capacitance, no faradaic current and no pore-size distribution. Excludes surface roughness beyond the pore model, electrolyte concentration gradients, and pore-mouth blockage; the closed form is the solution of the distributed transmission line."
 
   - id: CAT-EC-021
     title: "Sand equation for chronopotentiometry"
