@@ -9,7 +9,7 @@ FormalChem 为整个理论、计算与数学化学构建机器校验的 Lean 4 �
 
 ### 域分层
 
-22 个命名空间与目录枚举保持不变。为便于导航，仓库把它们分为四层，[README 覆盖表](README.zh-CN.md#覆盖)与[域目录](docs/zh-CN/domains/README.md)使用同一分组。
+登记命名空间与目录枚举保持不变。为便于导航，仓库把它们分为四层，[README 覆盖表](README.zh-CN.md#覆盖)与[域目录](docs/zh-CN/domains/README.md)使用同一分组。
 
 | 层 | 域 |
 |---|---|

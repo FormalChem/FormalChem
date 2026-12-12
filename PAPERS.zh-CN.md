@@ -2,15 +2,20 @@
 
 <sub>English：[`PAPERS.md`](PAPERS.md) · 英文页为准，两页在同一次提交内维护。</sub>
 
-本页汇总 FormalChem 的全部伴随论文、GitHub 原生推导导读、猜想路线套件与 `Papers/` 已形式化论文模块，包括：**12 篇猜想路线伴随论文**（共 314 页，全部在 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) Release 公开 PDF、分配永久 Zenodo DOI 并附仓内 LaTeX 源码）、**13 份 GitHub 原生 `DERIVATION.md` 推导导读**、其余猜想条目、**6 套 `Papers/` 已形式化论文模块**，以及相关项目。
+本页汇总 FormalChem 的全部伴随论文、GitHub 原生推导导读、猜想路线套件与 `Papers/` 已形式化论文模块，包括在 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) Release 公开 PDF、分配永久 Zenodo DOI 并附仓内 LaTeX 源码的猜想路线伴随论文，GitHub 原生 `DERIVATION.md` 推导导读，其余猜想条目，`Papers/` 下的已形式化论文模块，以及相关项目。各项计数见下方生成的数据块。
 
 ## 基线
 
 - **工具链：** Lean 4.36.0 与 Mathlib `v4.36.0`——Lean 由 [`lean-toolchain`](lean-toolchain) 固定，Mathlib 由 [`lake-manifest.json`](lake-manifest.json) 固定。
-- **登记簿：** [`formalization.yaml`](formalization.yaml) 共登记 **322** 个条目，其中 **314** 个为 `proved`，**8** 个为 `statement_audited`（7 个 `ComparatorChallenges` + `CONJ-SquareLatticeSAW`）。
 <!-- generated:totals:begin -->
 > **当前已验证总量：** 10,974 条内核验证定理，分布于 524 个已证条目（核心库 9,931、论文 76、猜想 966、comparator 1），另有 18 条已审声明，分布于 8 个已审陈述条目。
 <!-- generated:totals:end -->
+
+<!-- generated:paper-facts:begin -->
+- **12 篇伴随论文**已发布 PDF，合计 **879 条已验证定理**。
+- **13 份 `DERIVATION.md` 推导指南**，覆盖全部前沿猜想套件。
+- `Papers/` 下 **6 套**已形式化论文，共 **76 条已验证定理**。
+<!-- generated:paper-facts:end -->
 
 此处列出的声明全部处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。
 - **索引与门户：** 逐定理索引见 [`PROOFS.md`](PROOFS.md)，陈述目标见 [`STATEMENTS.md`](STATEMENTS.md)，按学科浏览的门户站点见 [formalchem.github.io/website](https://formalchem.github.io/website/)。

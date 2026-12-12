@@ -200,6 +200,75 @@ def render_stats(reg: Registry, lang: str) -> str:
     return "\n".join(lines)
 
 
+def paper_suites(reg: Registry) -> list[dict]:
+    """Conjecture-track entries that carry a companion paper directory."""
+    return [entry for entry in reg.entries
+            if (ROOT / entry["path"].rstrip("/") / "paper").is_dir()]
+
+
+def render_paper_facts(reg: Registry, lang: str) -> str:
+    papers = paper_suites(reg)
+    theorems = sum(reg.verified(entry) for entry in papers)
+    derivations = len(list(ROOT.glob("Conjectures/*/DERIVATION.md")))
+    suites = [entry for entry in reg.entries if entry["kind"] == "paper"]
+    suite_theorems = sum(reg.verified(entry) for entry in suites)
+    bullets = [
+        label(lang,
+              f"- **{number(len(papers))} companion papers** with released PDFs, together carrying "
+              f"**{number(theorems)} verified theorems**.",
+              f"- **{number(len(papers))} 篇伴随论文**已发布 PDF，合计 **{number(theorems)} 条已验证定理**。"),
+        label(lang,
+              f"- **{number(derivations)} `DERIVATION.md` guides**, one per frontier conjecture suite.",
+              f"- **{number(derivations)} 份 `DERIVATION.md` 推导指南**，覆盖全部前沿猜想套件。"),
+        label(lang,
+              f"- **{number(len(suites))} formalized paper suites** under `Papers/`, holding "
+              f"**{number(suite_theorems)} verified theorems**.",
+              f"- `Papers/` 下 **{number(len(suites))} 套**已形式化论文，共 **{number(suite_theorems)} 条已验证定理**。"),
+    ]
+    return "\n".join(bullets)
+
+
+def render_papers_table(reg: Registry, section: str, lang: str, previous: str,
+                        problems: list[str]) -> str:
+    """Refresh the theorem column of a papers table, keeping every hand column."""
+    previous = previous.strip("\n")
+    by_path = {entry["path"].rstrip("/"): entry for entry in reg.entries}
+    lines = []
+    number_col = None
+    for line in previous.splitlines():
+        if not line.startswith("|"):
+            lines.append(line)
+            continue
+        cells = split_row(line)
+        if not cells:
+            lines.append(line)
+            continue
+        if number_col is None:
+            for index, cell in enumerate(cells):
+                if cell.lower() in ("thms", "theorems", "定理"):
+                    number_col = index
+            lines.append("| " + " | ".join(cells) + " |")
+            continue
+        entry = None
+        for cell in cells:
+            for target in re.findall(r"\]\(([^)]+)\)", cell):
+                entry = by_path.get(target.rstrip("/"))
+                if entry:
+                    break
+            if entry:
+                break
+        if entry is None:
+            problems.append(f"papers table {section}: no registry entry for row `{cells[0]}`")
+            lines.append("| " + " | ".join(cells) + " |")
+            continue
+        cells[number_col] = number(reg.verified(entry))
+        lines.append("| " + " | ".join(cells) + " |")
+    if number_col is None:
+        problems.append(f"papers table {section}: no theorem column found")
+        return previous
+    return "\n".join(lines)
+
+
 def render_totals(reg: Registry, lang: str) -> str:
     """One-line verified totals, used by the proof index."""
     core = reg.theorems(kind="core_library")
@@ -319,6 +388,8 @@ def split_row(line: str) -> list[str]:
 
 def render_domain_table(reg: Registry, domain: str, lang: str, previous: str,
                         problems: list[str]) -> str:
+    previous = previous.strip("\n")
+
     """Per-entry table for one domain, keeping the hand-written content column.
 
     Verified theorems and audited declarations are separate columns: an entry
@@ -371,6 +442,10 @@ def render(name: str, reg: Registry, lang: str, previous: str,
         return render_bykind(reg, lang)
     if name == "bylayer":
         return render_bylayer(reg, lang)
+    if name == "paper-facts":
+        return render_paper_facts(reg, lang)
+    if name.startswith("papers-table:"):
+        return render_papers_table(reg, name.split(":", 1)[1], lang, previous, problems)
     if name == "totals":
         return render_totals(reg, lang)
     if name == "matrix":
@@ -384,7 +459,8 @@ def render(name: str, reg: Registry, lang: str, previous: str,
 
 def allowed(reg: Registry) -> set[str]:
     """The exact block names the build knows how to render."""
-    names = {"badges", "stats", "bykind", "bylayer", "matrix", "totals"}
+    names = {"badges", "stats", "bykind", "bylayer", "matrix", "totals", "paper-facts",
+             "papers-table:1", "papers-table:2", "papers-table:3"}
     for domain in reg.domains:
         names.add(f"domain-summary:{domain}")
         names.add(f"domain-table:{domain}")

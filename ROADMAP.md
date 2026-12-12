@@ -8,7 +8,7 @@ The scientific scope is aligned with IUPAC divisions and ACS technical disciplin
 
 ### Domain layers
 
-The 22 namespaces and the catalog enumerations are unchanged. For navigation, the repository groups them into four layers, and the same grouping is used in the [README coverage table](README.md#coverage) and the [domain catalogue](docs/domains/README.md).
+The registered namespaces and the catalog enumerations are unchanged. For navigation, the repository groups them into four layers, and the same grouping is used in the [README coverage table](README.md#coverage) and the [domain catalogue](docs/domains/README.md).
 
 | Layer | Domains |
 |---|---|
@@ -85,11 +85,11 @@ FormalChem is not a formula card collection, a numerical engine, or a wrapper ar
 | **Milestone 3 Wave 1** — first multi-domain batch | ComputationalChemistry (equivariance, symplectic integrators), AnalyticalChemistry (acid–base, Beer–Lambert, chromatography), PolymerAndSoftMatter (step-growth, Flory–Huggins), Biochemistry QSSA, Electrochemistry Marcus | **`proved`** |
 | **Milestone 3 Wave 2** — four new top-level domains | ChemicalEngineering (reactors, transport, separations), SpectroscopyAndPhotochemistry (selection rules, photophysics), NuclearAndRadiochemistry (decay chains, isotopes and stability), EnvironmentalAndGeochemistry (Pourbaix and carbonate, atmospheric and box models) | **`proved`** |
 | **Milestone 3 Wave 3** — last five domains | 10 modules, 124 theorems across Structure, QuantumChemistry, StatisticalMechanics, MaterialsAndSolidState, OrganicAndInorganic; completes 19/19 scientific domains | **`proved`** |
-| **Track B1** — frontier paper suites | `M4-A4` scaling wall for the four-electron OER/ORR cycle (21 theorems) and `M4-A5` non-ideal complex-balanced CRNT (24); 6 `Papers/` suites total (76 verified theorems) | **`proved`** |
+| **Track B1** — frontier paper suites | the `M4-A4` scaling wall for the four-electron OER/ORR cycle and `M4-A5` non-ideal complex-balanced CRNT, together with the other `Papers/` suites | **`proved`** |
 | **Milestone 4** — catalog graduation into `ChemPaperLib/` | The Version 1 foundation catalog closed: every in-scope module graduated into `ChemPaperLib/` across all 20 catalog domains, including `Composition`, `OrganicAndInorganic` and `ComputationalChemistry`; `core_library` became the library's main body | **`proved`** |
 | **Frontier conjecture suites & `papers-v0.3`** | the proved conjecture-track suites, together with their companion papers (permanent Zenodo DOIs in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3)) and their GitHub-native `DERIVATION.md` guides; indexed in [`PAPERS.md`](PAPERS.md) | **`proved`** |
 | **Conjecture track** — square-lattice self-avoiding walks | `CONJ-SquareLatticeSAW`: the Nienhuis scaling conjecture for self-avoiding walks on the square lattice, stated with real exponents and a strong asymptotic form, with sanity lemmas on the first walk counts; 4 audited declarations | **`statement_audited`** |
-| **Comparator challenges** — seven statement-audited interfaces | Classical results stated in minimal form for independent re-proof: Coulson–Rushbrooke pairing, Onsager reciprocity, Brillouin stationarity, the one-dimensional Ising correlation, the Flory–Huggins spinodal, Nernst–Planck equilibrium and Gale–Nikaido injectivity; 14 audited declarations: seven unproved general targets and seven proved witnesses | **`statement_audited`** |
+| **Comparator challenges** — statement-audited interfaces | Classical results stated in minimal form for independent re-proof: Coulson–Rushbrooke pairing, Onsager reciprocity, Brillouin stationarity, the one-dimensional Ising correlation, the Flory–Huggins spinodal, Nernst–Planck equilibrium and Gale–Nikaido injectivity; 14 audited declarations: seven unproved general targets and seven proved witnesses | **`statement_audited`** |
 | **Open-problem line** — CRNT global attractor | The registered complex-balanced global attractor conjecture is proved through `Papers/ComplexBalancedGAC/ComparatorAdapter.lean`. Extensions beyond its hypotheses are separate candidate problems, not registered targets | **`proved`** |
 
 Detailed module-level results and assumptions are in [`docs/domains.md`](docs/domains/README.md); companion papers and DOIs are in [`PAPERS.md`](PAPERS.md); theorem-level records are in [`PROOFS.md`](PROOFS.md).

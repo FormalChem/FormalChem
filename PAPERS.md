@@ -2,15 +2,20 @@
 
 <sub>中文版：[`PAPERS.zh-CN.md`](PAPERS.zh-CN.md) · the English page is canonical, and both pages are maintained in the same commit.</sub>
 
-This page indexes all companion papers, native derivation guides, conjecture-track suites and formalized paper modules in FormalChem. It collects the **12 conjecture-track companion papers** (314 pages total, released as PDFs in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) with permanent Zenodo DOIs and LaTeX sources in-tree), the **13 GitHub-native `DERIVATION.md` guides**, the remaining conjecture suites, the **6 formalized paper suites** under `Papers/`, and related repositories.
+This page indexes all companion papers, native derivation guides, conjecture-track suites and formalized paper modules in FormalChem. It collects the conjecture-track companion papers released as PDFs in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) with permanent Zenodo DOIs and LaTeX sources in-tree, the GitHub-native `DERIVATION.md` guides, the remaining conjecture suites, the formalized paper suites under `Papers/`, and related repositories. The counts are generated below.
 
 ## Baseline
 
 - **Toolchain:** Lean 4.36.0 and Mathlib `v4.36.0` — Lean pinned by [`lean-toolchain`](lean-toolchain), Mathlib by [`lake-manifest.json`](lake-manifest.json).
-- **Registry:** [`formalization.yaml`](formalization.yaml) holds **322** entries: **314** `proved` and **8** `statement_audited` (7 `ComparatorChallenges` + `CONJ-SquareLatticeSAW`).
 <!-- generated:totals:begin -->
 > **Current verified totals:** 10,974 kernel-verified theorems across 524 proved entries (9,931 core library, 76 paper, 966 conjecture and 1 comparator), plus 18 audited declarations across 8 statement-audited entries.
 <!-- generated:totals:end -->
+
+<!-- generated:paper-facts:begin -->
+- **12 companion papers** with released PDFs, together carrying **879 verified theorems**.
+- **13 `DERIVATION.md` guides**, one per frontier conjecture suite.
+- **6 formalized paper suites** under `Papers/`, holding **76 verified theorems**.
+<!-- generated:paper-facts:end -->
 
 Every declaration listed here is in the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
 - **Indices & portal:** Per-theorem index in [`PROOFS.md`](PROOFS.md), statement targets in [`STATEMENTS.md`](STATEMENTS.md), and chemistry-first portal at [formalchem.github.io/website](https://formalchem.github.io/website/).
@@ -25,8 +30,9 @@ A verification claim covers the Lean statement and its proof, not the surroundin
 
 ## 1. Companion papers with released PDFs and Zenodo DOIs
 
-Twelve frontier conjecture suites have a self-contained companion paper (**314 pages** and **879 verified theorems** across the 12 suites). All 12 PDFs are publicly released on GitHub Release [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3), each with a permanent Zenodo DOI, in-tree LaTeX source (`paper/main.tex`) and a GitHub-native [`DERIVATION.md`](README.md#companion-papers-and-frontier-conjecture-derivations) walkthrough. The theorem column counts the kernel-verified declarations registered in [`formalization.yaml`](formalization.yaml); the description column states each suite's registered result description.
+Each frontier conjecture suite in this section has a self-contained companion paper, with the page count of the published PDF in its row. Every PDF is publicly released on GitHub Release [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3), each with a permanent Zenodo DOI, in-tree LaTeX source (`paper/main.tex`) and a GitHub-native [`DERIVATION.md`](README.md#companion-papers-and-frontier-conjecture-derivations) walkthrough. The theorem column counts the kernel-verified declarations registered in [`formalization.yaml`](formalization.yaml); the description column states each suite's registered result description.
 
+<!-- generated:papers-table:1:begin -->
 | # | Suite | Registered result description | Domain | Thms | Pages | PDF (`papers-v0.3`) | Zenodo DOI | LaTeX | Derivation |
 |---:|---|---|---|---:|---:|---|---|---|---|
 | 1 | [`Conjectures/UniversalIonization/`](Conjectures/UniversalIonization/) | Cosine sum-of-squares certificates for radial excess charge and conditional non-asymptotic ionization bounds | `QuantumChemistry` | 62 | 22 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/UniversalIonization.pdf) | [10.5281/zenodo.25106392](https://doi.org/10.5281/zenodo.25106392) | [`main.tex`](Conjectures/UniversalIonization/paper/main.tex) | [`DERIVATION.md`](Conjectures/UniversalIonization/DERIVATION.md) |
@@ -41,25 +47,29 @@ Twelve frontier conjecture suites have a self-contained companion paper (**314 p
 | 10 | [`Conjectures/PhaseEqThermo/`](Conjectures/PhaseEqThermo/) | Strict convexity criterion for the general $n$-component NRTL Gibbs energy, with Wilson, Tsuboka–Katayama, and regular-solution companions | `Thermodynamics` | 106 | 23 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/PhaseEqThermo.pdf) | [10.5281/zenodo.25106434](https://doi.org/10.5281/zenodo.25106434) | [`main.tex`](Conjectures/PhaseEqThermo/paper/main.tex) | [`DERIVATION.md`](Conjectures/PhaseEqThermo/DERIVATION.md) |
 | 11 | [`Conjectures/FancherHorowitz/`](Conjectures/FancherHorowitz/) | Sharp state-count and graph-minor thresholds for the Fancher–Horowitz nonequilibrium response conjectures, minimal positive-rate counterexamples, adjoint duality for the fixed-$(W,d)$ sensitivity bound, and a $Q_3$ minimal-sensitivity erratum | `StatisticalMechanics` | 63 | 23 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/FancherHorowitz_TUR.pdf) | [10.5281/zenodo.25106436](https://doi.org/10.5281/zenodo.25106436) | [`main.tex`](Conjectures/FancherHorowitz/paper/main.tex) | [`DERIVATION.md`](Conjectures/FancherHorowitz/DERIVATION.md) |
 | 12 | [`Conjectures/Mohar/`](Conjectures/Mohar/) | Mohar median eigenvalue conjecture (all $d \ge 2$), connected average-degree disproof, non-projective-plane gaps, and quartic structural bounds | `Structure` | 64 | 25 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/Mohar_MedianEigenvalues.pdf) | [10.5281/zenodo.25106438](https://doi.org/10.5281/zenodo.25106438) | [`main.tex`](Conjectures/Mohar/paper/main.tex) | [`DERIVATION.md`](Conjectures/Mohar/DERIVATION.md) |
+<!-- generated:papers-table:1:end -->
 
 For `ElectrocatalysisGlobalLimits`, the declaration-by-declaration theorem listing also appears in [`appendix.tex`](Conjectures/ElectrocatalysisGlobalLimits/paper/appendix.tex) alongside [`main.tex`](Conjectures/ElectrocatalysisGlobalLimits/paper/main.tex).
 
 ## 2. Other frontier conjecture suites
 
-These three conjecture-track entries have no standalone companion PDF in `papers-v0.3`. `ZZUnimodality` is the 13th frontier conjecture suite and carries a full GitHub-native [`DERIVATION.md`](Conjectures/ZZUnimodality/DERIVATION.md) and [`README.md`](Conjectures/ZZUnimodality/README.md). Together with the 12 companion-paper suites above (879 theorems), `ZZUnimodality` (86) and `ComplexBalancedGAC.lean` (1) give all **966** kernel-verified `kind: conjecture` declarations in [`formalization.yaml`](formalization.yaml).
+The remaining conjecture-track entries have no standalone companion PDF in `papers-v0.3`. `ZZUnimodality` is the 13th frontier conjecture suite and carries a full GitHub-native [`DERIVATION.md`](Conjectures/ZZUnimodality/DERIVATION.md) and [`README.md`](Conjectures/ZZUnimodality/README.md). Together with the 12 companion-paper suites above (879 theorems), `ZZUnimodality` (86) and `ComplexBalancedGAC.lean` (1) give all **966** kernel-verified `kind: conjecture` declarations in [`formalization.yaml`](formalization.yaml).
 
+<!-- generated:papers-table:2:begin -->
 | Suite | Title | Domain | Theorems | Status | Native documentation |
 |---|---|---|---:|---|---|
 | [`Conjectures/ZZUnimodality/`](Conjectures/ZZUnimodality/) | Clar (ZZ) polynomial of benzenoid systems: block-graph identity for catacondensed systems, unbounded log-concavity failure, Darroch mode bound, and infinite pericondensed families | `OrganicAndInorganic` | 86 | `proved` | [`DERIVATION.md`](Conjectures/ZZUnimodality/DERIVATION.md) · [`README.md`](Conjectures/ZZUnimodality/README.md) |
 | [`Conjectures/ComplexBalancedGAC.lean`](Conjectures/ComplexBalancedGAC.lean) | Complex-balanced global attractor conjecture (registered statement discharged via [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](Papers/ComplexBalancedGAC/ComparatorAdapter.lean)) | `Kinetics` | 1 | `proved` | [`Conjectures/README.md`](Conjectures/README.md) |
-| [`Conjectures/SquareLatticeSAW.lean`](Conjectures/SquareLatticeSAW.lean) | Nienhuis strong asymptotic scaling conjecture for 2D square-lattice self-avoiding walks | `PolymerAndSoftMatter` | 4 audited | `statement_audited` | [`Conjectures/README.md`](Conjectures/README.md) |
+| [`Conjectures/SquareLatticeSAW.lean`](Conjectures/SquareLatticeSAW.lean) | Nienhuis strong asymptotic scaling conjecture for 2D square-lattice self-avoiding walks | `PolymerAndSoftMatter` | 0 | `statement_audited` | [`Conjectures/README.md`](Conjectures/README.md) |
+<!-- generated:papers-table:2:end -->
 
 `CONJ-SquareLatticeSAW` is an open target: it has passed independent semantic review and is hash-locked in [`scripts/statement_hashes.json`](scripts/statement_hashes.json), with three proved walk-count sanity lemmas and no proof of the general conjecture.
 
 ## 3. Formalized paper suites
 
-Six entries have `kind: paper`. They formalize published results and standard kinetic models under `Papers/` and hold **76** kernel-verified theorems in total. Each directory carries a `Statement.lean` (hash-locked) and a `README.md` mapping source claims to Lean declarations.
+The entries with `kind: paper` formalize published results and standard kinetic models under `Papers/`; their verified theorem counts are generated in the table below. Each directory carries a `Statement.lean` (hash-locked) and a `README.md` mapping source claims to Lean declarations.
 
+<!-- generated:papers-table:3:begin -->
 | ID | Suite | Title | Domain | Theorems |
 |---|---|---|---|---:|
 | `M1-B1` | [`Papers/DeficiencyTheory/`](Papers/DeficiencyTheory/) | Feinberg Deficiency Zero and Deficiency One Theorems | `Kinetics` | 8 |
@@ -68,6 +78,7 @@ Six entries have `kind: paper`. They formalize published results and standard ki
 | `M1-A2` | [`Papers/FrumkinMultistationarity/`](Papers/FrumkinMultistationarity/) | Global Stability and Multistationarity Thresholds for Frumkin/Temkin Lateral-Interaction Surface Networks | `SurfaceAndCatalysis` | 11 |
 | `M4-A4` | [`Papers/ElectrocatalysisScalingWall/`](Papers/ElectrocatalysisScalingWall/) | Universal scaling wall for four-electron OER/ORR and its exact breaking criterion | `Electrochemistry` | 21 |
 | `M4-A5` | [`Papers/NonIdealCRNT/`](Papers/NonIdealCRNT/) | Generalized Horn–Jackson dissipation and uniqueness for non-ideal complex-balanced networks | `Kinetics` | 24 |
+<!-- generated:papers-table:3:end -->
 
 ## 4. Authorship, attribution and related projects
 
