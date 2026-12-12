@@ -2,7 +2,7 @@
 
 中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
-> **Current Verified Totals (Core Library + Frontier Papers + Conjectures):** 5,586 distinct kernel-verified theorems across 314 proved entries (4,543 core library, 76 paper, 966 conjecture and 1 comparator theorem) covering all 19/19 scientific chemistry domains plus the `Composition` interface domain. All use the `standard_only` axiom profile.
+> **Current Verified Totals (Core Library + Frontier Papers + Conjectures):** 6,197 distinct kernel-verified theorems across 346 proved entries (5,154 core library, 76 paper, 966 conjecture and 1 comparator theorem) covering all 19/19 scientific chemistry domains plus the `Composition` interface domain. All use the `standard_only` axiom profile.
 
 Every entry listed here is `status: proved` in [`formalization.yaml`](formalization.yaml): its Lean 4 theorems compile with zero `sorry` and pass declaration-ownership and axiom auditing through `scripts/verify_axioms.sh` and `scripts/check_repo.py`. This page is a view of the catalog, not a source; the checker compares the theorem sets exactly and fails on any difference.
 
