@@ -24,7 +24,7 @@ The entry and declaration counts on this page are computed directly from [`forma
 
 ## How to read the conjecture track
 
-An entry with `kind: conjecture` and `status: proved` holds a kernel-verified proof or disproof of the statement registered for it. It does not assert that the problem was open when the entry was registered; the registry does not record that. A `kind: conjecture` entry with `status: statement_audited` is a stated but unproved target. Exactly one entry is in that state: `CONJ-SquareLatticeSAW`, listed in [Section 2](#2-other-frontier-conjecture-suites).
+An entry with `kind: conjecture` and `status: proved` holds a kernel-verified proof or disproof of the statement registered for it. It does not assert that the problem was open when the entry was registered; the registry does not record that. A `kind: conjecture` entry with `status: statement_audited` is a stated but unproved target. Such an entry is `CONJ-SquareLatticeSAW`, listed in [Section 2](#2-other-frontier-conjecture-suites).
 
 A verification claim covers the Lean statement and its proof, not the surrounding literature. FormalChem does not claim that any external result has been verified. Several suites are conditional: they prove an assembly or a bound under explicit hypotheses stated in the Lean source, the companion manuscript and the corresponding `DERIVATION.md`. Read the registered statement in [`STATEMENTS.md`](STATEMENTS.md) and the Lean source before relying on a result.
 
@@ -53,7 +53,7 @@ For `ElectrocatalysisGlobalLimits`, the declaration-by-declaration theorem listi
 
 ## 2. Other frontier conjecture suites
 
-The remaining conjecture-track entries have no standalone companion PDF in `papers-v0.3`. `ZZUnimodality` is one of the frontier conjecture suites and carries a full GitHub-native [`DERIVATION.md`](Conjectures/ZZUnimodality/DERIVATION.md) and [`README.md`](Conjectures/ZZUnimodality/README.md). Together with the 12 companion-paper suites above (879 theorems), `ZZUnimodality` (86) and `ComplexBalancedGAC.lean` (1) give all **966** kernel-verified `kind: conjecture` declarations in [`formalization.yaml`](formalization.yaml).
+The remaining conjecture-track entries have no standalone companion PDF in `papers-v0.3`. `ZZUnimodality` is one of the frontier conjecture suites and carries a full GitHub-native [`DERIVATION.md`](Conjectures/ZZUnimodality/DERIVATION.md) and [`README.md`](Conjectures/ZZUnimodality/README.md). Together with the companion-paper suites above, `ZZUnimodality` and `ComplexBalancedGAC.lean` account for every kernel-verified `kind: conjecture` declaration in [`formalization.yaml`](formalization.yaml).
 
 <!-- generated:papers-table:2:begin -->
 | Suite | Title | Domain | Theorems | Status | Native documentation |
@@ -63,7 +63,7 @@ The remaining conjecture-track entries have no standalone companion PDF in `pape
 | [`Conjectures/SquareLatticeSAW.lean`](Conjectures/SquareLatticeSAW.lean) | Nienhuis strong asymptotic scaling conjecture for 2D square-lattice self-avoiding walks | `PolymerAndSoftMatter` | 0 | `statement_audited` | [`Conjectures/README.md`](Conjectures/README.md) |
 <!-- generated:papers-table:2:end -->
 
-`CONJ-SquareLatticeSAW` is an open target: it has passed independent semantic review and is hash-locked in [`scripts/statement_hashes.json`](scripts/statement_hashes.json), with three proved walk-count sanity lemmas and no proof of the general conjecture.
+`CONJ-SquareLatticeSAW` is an open target: it has passed independent semantic review and is hash-locked in [`scripts/statement_hashes.json`](scripts/statement_hashes.json), with proved walk-count sanity lemmas and no proof of the general conjecture.
 
 ## 3. Formalized paper suites
 

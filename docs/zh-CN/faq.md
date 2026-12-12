@@ -29,7 +29,7 @@
 
 ## 使用
 
-**在哪里查看伴随论文与人类可读推导？** [`PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) 汇总伴随论文，均在 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) 提供 PDF、永久 Zenodo DOI 与仓内 LaTeX 源码）以及覆盖全部 13 套前沿猜想的 **13 份 GitHub 原生 `DERIVATION.md` 推导导读**。也可前往[社区门户](https://formalchem.github.io/website/)按学科浏览。
+**在哪里查看伴随论文与人类可读推导？** [`PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) 汇总伴随论文，均在 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) 提供 PDF、永久 Zenodo DOI 与仓内 LaTeX 源码）以及覆盖前沿猜想的 GitHub 原生 `DERIVATION.md` 推导导读。也可前往[社区门户](https://formalchem.github.io/website/)按学科浏览。
 
 **引用结论时写哪个文件？** 先写目录条目（`formalization.yaml`），再写 Lean 模块，最后写定理名；涉及带伴随论文的前沿猜想套件时，可同时引用 [`PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) 中的永久 Zenodo DOI。条目 ID 在重构中稳定，定理名是读者可以去核验的东西。
 

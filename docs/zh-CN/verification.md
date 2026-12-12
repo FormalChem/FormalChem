@@ -3,7 +3,7 @@
 > 中文译本，对应英文 [`docs/verification.md`](../verification.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
-本页描述的构建与全部机器检查都能从干净检出复现；已证条目背后的独立语义审查是另一层证据，记录于 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（已审 Tier-0 条目逐条入账，其余 `proved` 条目仍为**待核定**；见下）。本页说明检查证明了什么、不证明什么，以及失败时如何定位。
+本页描述的构建与全部机器检查都能从干净检出复现；已证条目背后的语义审查是另一回事，其公开记录为**待核定**（见下）。本页说明检查证明了什么、不证明什么，以及失败时如何定位。
 
 ## 前置条件
 
@@ -38,9 +38,9 @@ python3 -B scripts/check_repo.py
 
 **6. 索引同步。** `STATEMENTS.md` 与 `PROOFS.md` 按表格解析：各自必须恰好包含一张固定表头的表；每行 ID 必须存在于目录且只出现一次；域、路径、状态、公理配置必须与目录一致；`PROOFS.md` 的定理集合必须与 `verified_declarations` 完全一致——同名、不重复、不遗漏。
 
-**7. 陈述哈希锁。** 该检查在敏感信息扫描之前运行，因此即使另有文件违反卫生规则，被篡改的陈述也会被报出。`scripts/statement_hashes.json` 把十八个文件映射到整文件 SHA-256，`scripts/check_repo.py` 逐个重算。范围由四条路径模式界定——`Conjectures/*.lean`、`Conjectures/*/Statement.lean`、`ComparatorChallenges/*.lean` 与 `Papers/*/Statement.lean`——今天匹配七份论文 `Statement.lean`、一份猜想 `Statement.lean`（`Conjectures/ElectrocatalysisGlobalLimits/Statement.lean`）、两份顶层猜想文件与八份 comparator 挑战文件。这些模式不递归，因此不含顶层 `Statement.lean` 的子目录（例如 `Conjectures/Mohar/` 下的文件）不在锁内。摘要不符、被锁文件缺失、以及匹配到规则却未登记的文件，都会报错。
+**7. 陈述哈希锁。** 该检查在敏感信息扫描之前运行，因此即使另有文件违反卫生规则，被篡改的陈述也会被报出。`scripts/statement_hashes.json` 把十六个文件映射到整文件 SHA-256，`scripts/check_repo.py` 逐个重算。范围由三条路径模式界定——`Conjectures/*.lean`、`ComparatorChallenges/*.lean` 与 `Papers/*/Statement.lean`——今天匹配六份论文 `Statement.lean`、顶层猜想文件与 comparator 挑战文件。这些模式不递归，因此嵌在这些目录之下的陈述（例如 `Conjectures/Mohar/` 下的文件）不在锁内。摘要不符、被锁文件缺失、以及匹配到规则却未登记的文件，都会报错。
 
-锁覆盖的范围比看上去窄。它按整文件计算，因此在被锁陈述文件**内部**改动证明体同样会改变摘要；而被锁陈述导入的文件（例如 `Defs.lean`）完全不在锁内。"只改证明体"因此是一条由审查执行的贡献规则，检查器只回答这十八个文件是否与登记时逐字节一致。
+锁覆盖的范围比看上去窄。它按整文件计算，因此在被锁陈述文件**内部**改动证明体同样会改变摘要；而被锁陈述导入的文件（例如 `Defs.lean`）完全不在锁内。"只改证明体"因此是一条由审查执行的贡献规则，检查器只回答这十六个文件是否与登记时逐字节一致。
 
 **8. 内核审计。** 对每个 `proved` 与 `statement_audited` 条目，按声明组调用 `scripts/verify_axioms.sh`，分两种模式：
 
@@ -67,7 +67,7 @@ python3 -B scripts/check_repo.py
 
 内核验证确认一个证明栖居某个类型，但对类型是否是"想要的那个化学"一无所知：空定义、没有任何物理系统满足的过强假设、符号写反的陈述，都能顺利通过内核。
 
-这个缺口本应由语义审查而非工具补上：每个陈述、每个假设结构、每次与文献的对照都要独立审查，且记录是 `statement_audited` 条目的必需字段。对 `proved` 条目，Tier-0 条目的公开独立双模型语义审计记录保存在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（在 `77c4469c` 快照中，39 条里有 21 条为 `current` 通过——6 条 `verified_faithful` 与 15 条 `verified_with_caveats`——0 条 `needs_revision`、0 条 `stale`、5 条保留的历史 `superseded` `v1` 记录以及 18 条 `pending`）；其余未审计 `proved` 条目仍视为**待核定**，而不是由本页确立。详见 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)。阅读结论时，请把假设结构当作定理的一部分：`M3-Marcus` 中的定理是关于透热（diabatic）零耦合模型的定理，不是关于电子转移的一般结论。
+这个缺口本应由语义审查而非工具补上：每个陈述、每个假设结构、每次与文献的对照都要独立审查，且记录是 `statement_audited` 条目的必需字段。对已经标记 `proved` 的条目，这些审查并未记录在本仓库中；该记录应视为**待核定**，而不是由本页确立。阅读结论时，请把假设结构当作定理的一部分：`M3-Marcus` 中的定理是关于透热（diabatic）零耦合模型的定理，不是关于电子转移的一般结论。
 
 ## 失败定位
 
@@ -99,45 +99,3 @@ scripts/verify_axioms.sh --profile standard_only \
 ```
 
 对合法依赖已登记公理的条目使用 `--profile megatheorems`；对证明位于别处的陈述文件使用 `--check-statement`。模块名与声明名必须是合法 Lean 标识符，脚本在插值进 Lean 源码之前先校验，因此畸形名称会被拒绝而不是被编译。
-
-## 构建性能画像（`ef2fd1a0` 基线）
-
-在提交 `ef2fd1a0`（`ef2fd1a081ac87f3bba7801ac2e31f05aa973238`，PR #57 零裸导入之后的 10,126 作业基线）上，我们对全部 **513 / 513** 个 `ChemPaperLib` 叶模块（共 203,420 行）执行了可复现的单进程构建性能画像：
-
-- **测试方法**：在隔离的源码导出环境中按单进程顺序强制重新生成每个模块的 `.olean`，记录全部 513 个模块的单进程耗时（wall time）与峰值常驻内存（Peak RSS）；随后对耗时最高的 Top-20 模块单独运行 `lean -Dprofiler=true`，采集分项与事件级耗时明细。
-- **Profiler 口径说明**：下表中的所有 `cumulative.elaboration` 数值以及 `-Dprofiler=true` 类别/事件耗时均来自单独的 `-Dprofiler=true` 运行（而非无 profiler 的单进程耗时基线）。由于 Lean 的累计计时器包含剖析开销及并发/嵌套任务统计，单项累计值可能大于单进程 wall time。对于 Lean profiler 未附带声明名的事件（如 `type checking`、`simp`），仅按 Lean 实际报告的事件类别原样列出。
-- **总体统计（513 个模块）**：
-  - **累计顺序耗时**：**3,451.50 s**（57.52 分钟）
-  - **单模块耗时**：最小 **0.83 s**（`ChemPaperLib.Meta.Status`），中位数 **4.83 s**，p90 **12.15 s**，最大 **80.58 s**（`ChemPaperLib.QuantumChemistry.JahnTeller`）
-  - **单模块峰值 RSS**：最小 **492.6 MiB**（504,372 KB），中位数 **3,536.5 MiB**（3,621,416 KB），p90 **3,893.6 MiB**，最大 **5,922.7 MiB**（6,064,888 KB，`ChemPaperLib.Structure.StereoisomerCounting`）
-
-### 耗时最高的 Top-20 模块
-
-| 排名 | 模块 | 行数 | 直接导入数 | 耗时 (s) | 峰值 RSS (MiB) | 主要 Profiler 类别 / 归因热点 |
-|---:|---|---:|---:|---:|---:|---|
-| 1 | `ChemPaperLib.QuantumChemistry.JahnTeller` | 2,899 | 8 | 80.58 | 5,425.6 | `tactic execution` (63.3s)，`cumulative.elaboration` (5.13s)；最高事件：`tactic execution of Lean.Parser.Tactic.decide` (26.7s) |
-| 2 | `ChemPaperLib.Structure.StereoisomerCounting` | 801 | 5 | 79.03 | 5,922.7 | `blocked (unaccounted)` (110s)，`type checking` (57.9s)，`cumulative.elaboration` (988ms)；最高事件：`type checking` (24.2s) |
-| 3 | `ChemPaperLib.Dynamics.HopfBifurcation` | 3,404 | 8 | 43.33 | 4,576.3 | `tactic execution` (40.1s)，`cumulative.elaboration` (5.34s)；最高事件：`interpretation of Mathlib.Meta.FunProp.funPropTac._boxed` (5.1s) |
-| 4 | `ChemPaperLib.Dynamics.CenterManifold` | 2,025 | 6 | 42.19 | 3,656.2 | `tactic execution` (45.3s)，`cumulative.elaboration` (3.29s)；最高事件：`tactic execution of Lean.Parser.Tactic.refine` (11s) |
-| 5 | `ChemPaperLib.Composition.PassiveNetworks` | 2,174 | 5 | 37.42 | 2,948.9 | `tactic execution` (19.4s)，`simp` (15.4s)，`cumulative.elaboration` (3.7s)；最高事件：`simp` (9.06s) |
-| 6 | `ChemPaperLib.StatisticalMechanics.HardSphereFluid` | 428 | 3 | 37.02 | 3,862.5 | `interpretation` (40.5s)，`cumulative.elaboration` (553ms)；最高事件：`interpretation of Mathlib.Meta.FunProp.funPropTac._boxed` (13.9s) |
-| 7 | `ChemPaperLib.Structure.DegreeBoundedTrees` | 885 | 6 | 32.38 | 4,814.5 | `tactic execution` (33.7s)，`cumulative.elaboration` (859ms)；最高事件：`tactic execution of Lean.Parser.Tactic.exact` (10.5s) |
-| 8 | `ChemPaperLib.Dynamics.PoincareBendixson` | 1,334 | 5 | 27.30 | 3,946.0 | `tactic execution` (20.9s)，`cumulative.elaboration` (1.5s)；最高事件：`tactic execution of Lean.Parser.Tactic.simpa` (15.7s) |
-| 9 | `ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps` | 544 | 4 | 27.29 | 3,854.6 | `tactic execution` (20.5s)，`cumulative.elaboration` (396ms)；最高事件：`tactic execution of Lean.Parser.Tactic.exact` (8.87s) |
-| 10 | `ChemPaperLib.Electrochemistry.TafelIdentifiability.Main` | 638 | 9 | 27.06 | 3,813.1 | `interpretation` (30.7s)，`cumulative.elaboration` (693ms)；最高事件：`interpretation of Mathlib.Meta.FunProp.funPropTac._boxed` (7.13s) |
-| 11 | `ChemPaperLib.PolymerAndSoftMatter.ReptationDynamics` | 728 | 3 | 24.07 | 3,951.9 | `tactic execution` (25.2s)，`cumulative.elaboration` (590ms)；最高事件：`tactic execution of Lean.Parser.Tactic.refine` (20.3s) |
-| 12 | `ChemPaperLib.Foundations.WeylInequalities` | 379 | 3 | 23.59 | 3,254.2 | `tactic execution` (31.2s)，`cumulative.elaboration` (807ms)；最高事件：`tactic execution of Lean.Parser.Tactic.rewriteSeq` (27.3s) |
-| 13 | `ChemPaperLib.Dynamics.StableManifold` | 1,351 | 5 | 22.01 | 3,511.3 | `tactic execution` (13.9s)，`typeclass inference` (13.9s)，`cumulative.elaboration` (1.95s)；最高事件：`tactic execution of Lean.Parser.Tactic.refine` (4.55s) |
-| 14 | `ChemPaperLib.Foundations.CourantFischer` | 382 | 9 | 21.88 | 3,306.6 | `tactic execution` (27.6s)，`cumulative.elaboration` (4.29s)；最高事件：`tactic execution of Lean.Parser.Tactic.refine` (23s) |
-| 15 | `ChemPaperLib.OrganicAndInorganic.SN2WaldenInversion` | 281 | 3 | 20.46 | 3,565.4 | `tactic execution` (21.6s)，`cumulative.elaboration` (248ms)；最高事件：`tactic execution of Lean.Parser.Tactic.exact` (3.85s) |
-| 16 | `ChemPaperLib.Composition.StochasticPetri` | 362 | 8 | 20.35 | 3,421.3 | `tactic execution` (10.4s)，`typeclass inference` (9.04s)，`cumulative.elaboration` (471ms)；最高事件：`tactic execution of Lean.Parser.Tactic.change` (9.57s) |
-| 17 | `ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction` | 486 | 7 | 20.28 | 3,688.0 | `interpretation` (15s)，`cumulative.elaboration` (559ms)；最高非导入事件：`simp` (610ms) |
-| 18 | `ChemPaperLib.QuantumChemistry.ClebschGordan` | 755 | 7 | 20.19 | 3,972.8 | `interpretation` (12.2s)，`cumulative.elaboration` (2.15s)；最高非导入事件：`interpretation of Mathlib.Tactic._aux_Mathlib_Tactic_NormNum_Core___elabRules_Mathlib_Tactic_normNum_1._boxed` (2.35s) |
-| 19 | `ChemPaperLib.Biochemistry.ZeroOrderUltrasensitivity` | 590 | 11 | 19.57 | 2,776.3 | `interpretation` (44.7s)，`cumulative.elaboration` (467ms)；最高事件：`interpretation of Mathlib.Meta.FunProp.funPropTac._boxed` (16.6s) |
-| 20 | `ChemPaperLib.ComputationalChemistry.GaussianIntegrals` | 799 | 14 | 19.54 | 3,338.9 | `tactic execution` (23.3s)，`cumulative.elaboration` (671ms)；最高事件：`tactic execution of Lean.Parser.Tactic.congr` (17.4s) |
-
-### 核心结论
-
-- **长尾效应显著**：最慢的 20 个模块合计耗时 **645.54 s**，占全库顺序构建总耗时（**3,451.50 s**）的 **18.7%**；相比之下，模块耗时中位数仅为 **4.83 s**（p90 为 **12.15 s**）。峰值内存的中位数维持在 **3,536.5 MiB**，最高点出现在 `ChemPaperLib.Structure.StereoisomerCounting`（**5,922.7 MiB**）。
-- **瓶颈集中在策略执行与内核检查而非导入**：Top-20 模块的 `import` 耗时均处于 **1.76s–3.31s** 区间；主要开销来自策略执行（`decide`、`refine`、`rewriteSeq`、`exact`、`simpa`、`congr`、`change`）、`Mathlib.Meta.FunProp.funPropTac._boxed` 与 `norm_num` 解释执行，以及内核 `type checking`。
-- **领域聚合入口的隔离效果**：导入 `Foundations + Kinetics + ChemicalEngineering` 三个领域聚合入口（**99 个模块 / 35,813 行**）可避开 `ChemPaperLib.QuantumChemistry.JahnTeller`（80.58 s）、`ChemPaperLib.Structure.StereoisomerCounting`（79.03 s）及 `ChemPaperLib.Dynamics.HopfBifurcation`（43.33 s）等最重热点——Top-20 中仅有 `WeylInequalities`（#12，23.59 s）与 `CourantFischer`（#14，21.88 s）落在该聚合范围内。反之，导入完整的 `ChemPaperLib.Dynamics` 聚合入口则会引入 `HopfBifurcation`（#3，43.33 s）以及 `CenterManifold`（#4，42.19 s）、`PoincareBendixson`（#8，27.30 s）和 `StableManifold`（#13，22.01 s）。

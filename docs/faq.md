@@ -28,7 +28,7 @@
 
 ## Using the repository
 
-**Where can I read the companion papers and human-readable derivations?** [`PAPERS.md`](../PAPERS.md) indexes the companion papers, released as PDFs in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) with permanent Zenodo DOIs and LaTeX sources (each row carries the page count of the published PDF) and all **13 GitHub-native `DERIVATION.md` guides** across the frontier conjecture suites. You can also browse chemistry-first on the [community portal](https://formalchem.github.io/website/).
+**Where can I read the companion papers and human-readable derivations?** [`PAPERS.md`](../PAPERS.md) indexes the companion papers, released as PDFs in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) with permanent Zenodo DOIs and LaTeX sources (each row carries the page count of the published PDF) and all **GitHub-native `DERIVATION.md` guides** across the frontier conjecture suites. You can also browse chemistry-first on the [community portal](https://formalchem.github.io/website/).
 
 **Which files do I cite for a result?** Cite the catalog entry (`formalization.yaml`), then the Lean module, then the theorem name—and, for a frontier conjecture suite with a companion paper, its permanent Zenodo DOI from [`PAPERS.md`](../PAPERS.md). The entry ID is stable across refactoring; the theorem name is what a reader can check.
 

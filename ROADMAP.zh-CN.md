@@ -5,7 +5,7 @@
 
 FormalChem 为整个理论、计算与数学化学构建机器校验的 Lean 4 基础。本页记录项目当前所在位置、下一步计划，以及采纳外部工作时遵循的规则。已验证内容与逐域细节见 [`README.zh-CN.md`](README.zh-CN.md)、[`PAPERS.zh-CN.md`](PAPERS.zh-CN.md) 与 [`docs/zh-CN/domains.md`](docs/zh-CN/domains/README.md)。
 
-科学范围是 **19 个域**，对齐 IUPAC 分部与 ACS 技术分类，另加 `Composition` 接口域与 `Megatheorems`、`Meta` 两个基础设施命名空间——共 22 个域，登记于 [`formalization.yaml`](formalization.yaml)，并在 [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean) 中镜像。
+科学范围对齐 IUPAC 分部与 ACS 技术分类，由各科学域加 `Composition` 接口域与 `Megatheorems`、`Meta` 两个基础设施命名空间构成，登记于 [`formalization.yaml`](formalization.yaml)，并在 [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean) 中镜像。
 
 ### 域分层
 
@@ -84,12 +84,12 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 | **Milestone 2 Core** —— 纯 Mathlib 化学计量、生物化学、热力学 | 化学计量矩阵、Farkas/Gordan/Stiemke 择一、反应配平、通量锥、FBA、动力学与热力学桥、Lieb–Yngvason 熵、Legendre 稳定性、Gibbs–Duhem、反应相律 | **`proved`** |
 | **Milestone 3 Wave 1** —— 首批多域 | ComputationalChemistry（等变性、辛积分器）、AnalyticalChemistry（酸碱、Beer–Lambert、色谱）、PolymerAndSoftMatter（逐步增长、Flory–Huggins）、Biochemistry QSSA、Electrochemistry Marcus | **`proved`** |
 | **Milestone 3 Wave 2** —— 四个新顶层域 | ChemicalEngineering（反应器、输运、分离）、SpectroscopyAndPhotochemistry（选择定则、光物理）、NuclearAndRadiochemistry（衰变链、同位素与稳定性）、EnvironmentalAndGeochemistry（Pourbaix 与碳酸盐、大气与箱室模型） | **`proved`** |
-| **Milestone 3 Wave 3** —— 最后五域 | 10 个模块、124 条定理，覆盖 Structure、QuantumChemistry、StatisticalMechanics、MaterialsAndSolidState、OrganicAndInorganic；实现 19/19 科学域 | **`proved`** |
-| **Track B1** —— 前沿论文套件 | `M4-A4` 四电子 OER/ORR 标度墙（21 条定理）与 `M4-A5` 非理想复平衡 CRNT（24 条）；`Papers/` 下合计 6 套论文模块（76 条核验定理） | **`proved`** |
+| **Milestone 3 Wave 3** —— 最后五域 | 覆盖 Structure、QuantumChemistry、StatisticalMechanics、MaterialsAndSolidState、OrganicAndInorganic；科学域覆盖至此完成 | **`proved`** |
+| **Track B1** —— 前沿论文套件 | `M4-A4` 四电子 OER/ORR 标度墙与 `M4-A5` 非理想复平衡 CRNT，以及 `Papers/` 下其余论文模块 | **`proved`** |
 | **Milestone 4** —— 地基目录批量毕业入 `ChemPaperLib/` | 第一版地基目录已关闭：范围内模块均已毕业进入 `ChemPaperLib/`，覆盖全部 20 个目录域，含 `Composition`、`OrganicAndInorganic` 与 `ComputationalChemistry`；`core_library` 成为库的主体 | **`proved`** |
 | **前沿猜想套件与 `papers-v0.3`** | 已证猜想套件，含其伴随论文（永久 Zenodo DOI，见 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3)）与 GitHub 原生 `DERIVATION.md` 推导导读；完整索引见 [`PAPERS.zh-CN.md`](PAPERS.zh-CN.md) | **`proved`** |
-| **猜想路线** —— 方晶格自回避行走 | `CONJ-SquareLatticeSAW`：方晶格自回避行走的 Nienhuis 标度猜想，以实指数与强渐近形式陈述，并附首批行走计数的健全性引理；4 个已审声明 | **`statement_audited`** |
-| **Comparator 挑战** —— 七份 `statement_audited` 接口 | 以最小形式陈述、供独立重新证明的经典结论：Coulson–Rushbrooke 配对、Onsager 倒易关系、Brillouin 驻值性、一维 Ising 关联、Flory–Huggins 旋节线、Nernst–Planck 平衡与 Gale–Nikaido 单射性；14 个已审声明，包括七个尚未证明的一般命题和七个已证见证 | **`statement_audited`** |
+| **猜想路线** —— 方晶格自回避行走 | `CONJ-SquareLatticeSAW`：方晶格自回避行走的 Nienhuis 标度猜想，以实指数与强渐近形式陈述，并附首批行走计数的健全性引理；其声明登记为已审 | **`statement_audited`** |
+| **Comparator 挑战** —— `statement_audited` 接口 | 以最小形式陈述、供独立重新证明的经典结论：Coulson–Rushbrooke 配对、Onsager 倒易关系、Brillouin 驻值性、一维 Ising 关联、Flory–Huggins 旋节线、Nernst–Planck 平衡与 Gale–Nikaido 单射性；声明登记为已审，包括尚未证明的一般命题与已证见证 | **`statement_audited`** |
 | **开放问题线** —— CRNT 全局吸引子 | 登记的复平衡全局吸引子猜想经 `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` 证出；其假设之外的推广是独立的候选问题，不是已登记目标 | **`proved`** |
 
 逐域结果与假设见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains/README.md)，伴随论文与 DOI 总表见 [`PAPERS.zh-CN.md`](PAPERS.zh-CN.md)，定理级记录见 [`PROOFS.md`](PROOFS.md)。
@@ -98,7 +98,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 ## Milestone 3 Wave 3：最后五个域（已完成）
 
-该波次闭合了分类：随着 `Structure`、`QuantumChemistry`、`StatisticalMechanics`、`MaterialsAndSolidState`、`OrganicAndInorganic` 就位，**19 个科学域全部**拥有内核验证模块。共新增 10 个模块、124 条定理，全部为纯 Mathlib `v4.36.0`、零 `sorry`、`standard_only` 公理与显式假设。
+该波次闭合了分类：随着 `Structure`、`QuantumChemistry`、`StatisticalMechanics`、`MaterialsAndSolidState`、`OrganicAndInorganic` 就位，**全部科学域均**拥有内核验证模块。新增模块全部基于纯 Mathlib `v4.36.0`、零 `sorry`、`standard_only` 公理与显式假设。
 
 | 域 | 条目 | 模块 | 定理 |
 |---|---|---|---|
@@ -171,7 +171,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 **已完成。** Lean 4.36.0 / Mathlib `v4.36.0` 收敛，此前全部结果在新版本线上重新验证。CI 执行编译器信任防线、megatheorem 自动化属性防火墙、核心层导入边界，以及 [`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) 所述的目录与索引精确同步。
 
-- **陈述哈希锁（`scripts/statement_hashes.json`）。** 十七份陈述文件——六份论文 `Statement.lean`、`Conjectures/ElectrocatalysisGlobalLimits/Statement.lean`、两份顶层猜想文件、已证的 comparator 挑战，以及七份 `statement_audited` 挑战——以 SHA-256 固定，每次运行都校验。锁按四条路径模式界定（`Conjectures/*.lean`、`Conjectures/*/Statement.lean`、`ComparatorChallenges/*.lean`、`Papers/*/Statement.lean`），且不递归，因此不含顶层 `Statement.lean` 的套件（如 `Conjectures/Mohar/`）不在其内。锁按整文件计算：在这些文件内部改动证明体同样会改变摘要，被导入的定义文件不在锁内，因此“只改证明体”仍是审查规则而非机器保证；把锁扩展到定义仍在计划中。
+- **陈述哈希锁（`scripts/statement_hashes.json`）。** 陈述文件——论文 `Statement.lean`、`Conjectures/ElectrocatalysisGlobalLimits/Statement.lean`、顶层猜想文件、已证的 comparator 挑战，以及 `statement_audited` 挑战——以 SHA-256 固定，每次运行都校验。锁按四条路径模式界定（`Conjectures/*.lean`、`Conjectures/*/Statement.lean`、`ComparatorChallenges/*.lean`、`Papers/*/Statement.lean`），且不递归，因此不含顶层 `Statement.lean` 的套件（如 `Conjectures/Mohar/`）不在其内。锁按整文件计算：在这些文件内部改动证明体同样会改变摘要，被导入的定义文件不在锁内，因此“只改证明体”仍是审查规则而非机器保证；把锁扩展到定义仍在计划中。
 - **故障注入自测（`scripts/self_test_ci.py`）。** 在临时目录搭建微型项目，用故意有缺陷的输入——被篡改的陈述、假证明、未授权公理、未登记陈述——跑检查器，使“检查器能拦住什么”是被演示出来的，而不是假设出来的。
 
 **计划中。**
