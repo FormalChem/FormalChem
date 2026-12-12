@@ -38,7 +38,7 @@ FormalChem 把两类工作分开，混在一起会让读者误判"究竟什么�
 - **已知定理不是猜想。** 已有发表证明的结果走地基路径。`kind: conjecture` 标识猜想路线，`status` 说明已登记形式化的状态，因此猜想路线上的条目本身也可以是 `proved`。
 - **开放问题不是"待形式化的定理"。** 没有证明的，不要写成等待形式化，更不能为了构建通过而公理化。
 
-已证条目是否存在、处于什么状态，由 [`formalization.yaml`](formalization.yaml) 记录，它也是这些数量的唯一来源；本页不写，因为在这里预报只会漂移。尚未进入登记簿的地基工作另行登记在[地基目录](catalog/README.md)中，其第一版范围现已结项（原始 **458** 个模块中已有 **455** 个毕业进入 `ChemPaperLib/`、**3** 个标为范围之外，20 个目录域剩余 **0** 个活跃待认领目标）。后续新增目录目标时，每条均需给出目标路径、前置、三条目标陈述、一条一手参考文献，以及这些陈述成立的假设。
+已证条目是否存在、处于什么状态，由 [`formalization.yaml`](formalization.yaml) 记录，它也是这些数量的唯一来源；本页不写，因为在这里预报只会漂移。尚未进入登记簿的地基工作另行登记在[地基目录](catalog/README.md)中，列的是目标而非结果。第一版已关闭——范围内模块均已毕业进入 `ChemPaperLib/`，其余标为超出范围——因此新增条目是一项提议，须给出目标路径、前置、三条目标陈述、一条一手参考文献，以及这些陈述成立的假设。
 
 认领方式：挑一条条目，开 issue 或在其下留言使认领可见，确认它列出的每个 `ChemPaperLib.*` 前置都已证完，并在动手前读 `scope_notes`——那里写明适用的物理区制，属于约定的一部分，不是附注。登记规则见目录的[认领与毕业一节](catalog/README.md#how-to-claim-and-graduate-a-foundation-module)；毕业是在登记已证模块的同一次 PR 内删除该目录条目，因此同一模块永不会同时出现在两处。
 
@@ -70,13 +70,7 @@ FormalChem 刻意把二者分开，因为它们失败的方式不同：类型检
 
 **假设是数据。** 把经验内容编码进结构——`ModelAssumptions` 或域内等价物——字段承载范围约束及其证明义务。写进定义里的物理近似对读者不可见，也无法审计。
 
-**假设写两遍。** 一次在结构里，一次在 `## ModelAssumptions` 文档小节用文字说明同样的限制。凡新增承载前提的结构体，`## ModelAssumptions` 须覆盖五点：（1）前提结构体名与字段概要，（2）编码的物理理想化，（3）适用区间及无量纲有效区间（若适用），（4）各项关键前提被违反时的失效情形，以及（5）在该区制之外模块中仍成立的代数或结构结论。每个新增前提结构体均须附带同文件公开零参数可满足性见证（例如 `theorem modelAssumptions_nonempty : Nonempty ModelAssumptions`）。
-
-**复用共享前提与单位桥接。** 当 `ChemPaperLib/Foundations/Premises.lean` 已提供正温度或定义物理常数（`T`、`R`、`kB`、`F`、`h`）时，请勿重复声明，而应继承 `PositiveTemperature`、`GasConstant`、`BoltzmannConstant`、`FaradayConstant`、`PlanckConstant` 或 `ThermalState`。将符号前提记录连接到 `Foundations/Units.lean` 中的 2019 SI 精确量纲常数时，复用 `ChemPaperLib/Foundations/UnitsBridge.lean`。
-
-**保持 Mathlib 导入精确。** 严禁在 `ChemPaperLib/` 内编写裸 `import Mathlib`（全部 521 个子模块与 21 个域入口保持零处裸 `import Mathlib`）；仅导入文件实际需要的具体 `Mathlib.*` 子模块。
-
-**单向维护域聚合入口。** 在 `ChemPaperLib/<Domain>/` 下新增子模块时，同时将其导入加入对应域聚合入口 `ChemPaperLib/<Domain>.lean` 与根入口 `ChemPaperLib.lean`。严禁在 `ChemPaperLib/` 内部子模块或 `ChemPaperLib.lean` 中导入任何域聚合入口（`ChemPaperLib.<Domain>`）——域入口严格面向下游消费者。
+**假设写两遍。** 一次在结构里，一次在 `## ModelAssumptions` 文档小节用文字说明同样的限制。文字是化学审稿人读的，结构是 Lean 强制的。
 
 **为可读性命名。** 用 `gibbs_phase_rule_add`，不要 `thm_3_2_b`。条目 ID 沿用里程碑前缀：`CORE-`、`M1-`、`M2-`、`M3-`。
 
@@ -105,8 +99,7 @@ FormalChem 刻意把二者分开，因为它们失败的方式不同：类型检
 - [ ] 零 `sorry`，零 `admit`，无未授权公理，无 `unsafe`、`implemented_by`、`native_decide`、`import all`、`@[csimp]`、`@[extern]`。
 - [ ] `formalization.yaml` 已更新，`verified_declarations` 中的声明位于条目自身 `path` 内（陈述与证明分开时位于 `proof_path` 内）。
 - [ ] `PROOFS.md` 或 `STATEMENTS.md` 的行按目录重新生成，而不是手工改定理名。
-- [ ] `ModelAssumptions` 显式声明、在适用处继承 `Foundations/Premises.lean`、附带同文件公开零参数可满足性见证，并在模块文档中写明五点式 `## ModelAssumptions` 小节。
-- [ ] 仅使用精确的 `import Mathlib.*` 导入（`ChemPaperLib/` 内零处裸 `import Mathlib`），新增核心库子模块同时加入 `ChemPaperLib/<Domain>.lean` 与 `ChemPaperLib.lean`，且内部不导入任何域聚合入口。
+- [ ] 假设显式，并在模块文档中说明。
 - [ ] 新陈述已获独立语义审查，且审查记录已登记。
 - [ ] 若改动了被哈希锁定的陈述，`scripts/statement_hashes.json` 已在同一提交内更新，且改动按"陈述变更"说明。
 - [ ] 树内没有私有路径、凭据、内部引用或个人数据。

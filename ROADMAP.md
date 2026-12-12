@@ -2,13 +2,13 @@
 
 > 中文版： [`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md)。英文页为准；两页在同一次提交内维护。
 
-FormalChem builds a machine-checked Lean 4 foundation for the whole of theoretical, computational and mathematical chemistry. This page records where the project is, what it plans next, and the rules by which it adopts outside work. Verified content and per-domain detail live in [`README.md`](README.md), [`PAPERS.md`](PAPERS.md) and [`docs/domains.md`](docs/domains.md).
+FormalChem builds a machine-checked Lean 4 foundation for the whole of theoretical, computational and mathematical chemistry. This page records where the project is, what it plans next, and the rules by which it adopts outside work. Verified content and per-domain detail live in [`README.md`](README.md), [`PAPERS.md`](PAPERS.md) and [`docs/domains.md`](docs/domains/README.md).
 
-The scientific scope is **19 domains** aligned with IUPAC divisions and ACS technical disciplines, plus the `Composition` interface domain and the `Megatheorems` and `Meta` infrastructure namespaces—22 domains registered in [`formalization.yaml`](formalization.yaml) and mirrored in [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean).
+The scientific scope is aligned with IUPAC divisions and ACS technical disciplines: the scientific domains, plus the `Composition` interface domain and the `Megatheorems` and `Meta` infrastructure namespaces, are the registered namespaces in [`formalization.yaml`](formalization.yaml) and mirrored in [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean).
 
 ### Domain layers
 
-The 22 namespaces and the catalog enumerations are unchanged. For navigation, the repository groups them into four layers, and the same grouping is used in the [README coverage table](README.md#coverage) and the [domain catalogue](docs/domains.md).
+The 22 namespaces and the catalog enumerations are unchanged. For navigation, the repository groups them into four layers, and the same grouping is used in the [README coverage table](README.md#coverage) and the [domain catalogue](docs/domains/README.md).
 
 | Layer | Domains |
 |---|---|
@@ -86,13 +86,13 @@ FormalChem is not a formula card collection, a numerical engine, or a wrapper ar
 | **Milestone 3 Wave 2** — four new top-level domains | ChemicalEngineering (reactors, transport, separations), SpectroscopyAndPhotochemistry (selection rules, photophysics), NuclearAndRadiochemistry (decay chains, isotopes and stability), EnvironmentalAndGeochemistry (Pourbaix and carbonate, atmospheric and box models) | **`proved`** |
 | **Milestone 3 Wave 3** — last five domains | 10 modules, 124 theorems across Structure, QuantumChemistry, StatisticalMechanics, MaterialsAndSolidState, OrganicAndInorganic; completes 19/19 scientific domains | **`proved`** |
 | **Track B1** — frontier paper suites | `M4-A4` scaling wall for the four-electron OER/ORR cycle (21 theorems) and `M4-A5` non-ideal complex-balanced CRNT (24); 6 `Papers/` suites total (76 verified theorems) | **`proved`** |
-| **Milestone 4** — catalog graduation into `ChemPaperLib/` | **245** of the original **458** Version 1 foundation catalog modules graduated into `ChemPaperLib/` across all 20 catalog domains (including `Composition`, `OrganicAndInorganic` and `ComputationalChemistry` at 100% V1 catalog completion); `core_library` reaches **293** proved modules and **4,543** verified theorems | **`proved`** |
-| **Frontier conjecture suites & `papers-v0.3`** | **14** proved conjecture-track suites (**966** verified theorems), including **12** companion papers (314 pages, permanent Zenodo DOIs in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3)) and **13** GitHub-native `DERIVATION.md` guides; indexed in [`PAPERS.md`](PAPERS.md) | **`proved`** |
+| **Milestone 4** — catalog graduation into `ChemPaperLib/` | The Version 1 foundation catalog closed: every in-scope module graduated into `ChemPaperLib/` across all 20 catalog domains, including `Composition`, `OrganicAndInorganic` and `ComputationalChemistry`; `core_library` became the library's main body | **`proved`** |
+| **Frontier conjecture suites & `papers-v0.3`** | the proved conjecture-track suites, together with their companion papers (permanent Zenodo DOIs in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3)) and their GitHub-native `DERIVATION.md` guides; indexed in [`PAPERS.md`](PAPERS.md) | **`proved`** |
 | **Conjecture track** — square-lattice self-avoiding walks | `CONJ-SquareLatticeSAW`: the Nienhuis scaling conjecture for self-avoiding walks on the square lattice, stated with real exponents and a strong asymptotic form, with sanity lemmas on the first walk counts; 4 audited declarations | **`statement_audited`** |
 | **Comparator challenges** — seven statement-audited interfaces | Classical results stated in minimal form for independent re-proof: Coulson–Rushbrooke pairing, Onsager reciprocity, Brillouin stationarity, the one-dimensional Ising correlation, the Flory–Huggins spinodal, Nernst–Planck equilibrium and Gale–Nikaido injectivity; 14 audited declarations: seven unproved general targets and seven proved witnesses | **`statement_audited`** |
 | **Open-problem line** — CRNT global attractor | The registered complex-balanced global attractor conjecture is proved through `Papers/ComplexBalancedGAC/ComparatorAdapter.lean`. Extensions beyond its hypotheses are separate candidate problems, not registered targets | **`proved`** |
 
-Detailed module-level results and assumptions are in [`docs/domains.md`](docs/domains.md); companion papers and DOIs are in [`PAPERS.md`](PAPERS.md); theorem-level records are in [`PROOFS.md`](PROOFS.md).
+Detailed module-level results and assumptions are in [`docs/domains.md`](docs/domains/README.md); companion papers and DOIs are in [`PAPERS.md`](PAPERS.md); theorem-level records are in [`PROOFS.md`](PROOFS.md).
 
 ---
 
@@ -113,7 +113,7 @@ This wave closed the taxonomy: with `Structure`, `QuantumChemistry`, `Statistica
 | `OrganicAndInorganic` | `M3-AromaticityAndPericyclic` | `OrganicAndInorganic/AromaticityAndPericyclic.lean` | 10 |
 | `OrganicAndInorganic` | `M3-CoordinationChemistry` | `OrganicAndInorganic/CoordinationChemistry.lean` | 14 |
 
-Coverage is now a matter of depth rather than breadth. What each domain still leaves open is recorded per domain in [`docs/domains.md`](docs/domains.md) and enumerated in [`catalog/domains/`](catalog/README.md).
+Coverage is now a matter of depth rather than breadth. What each domain still leaves open is recorded per domain in [`docs/domains.md`](docs/domains/README.md) and enumerated in [`catalog/domains/`](catalog/README.md).
 
 ## Open-problem line
 
@@ -127,7 +127,7 @@ Candidate open problems across other domains are catalogued in [`Conjectures/REA
 
 ## Long-term coverage targets
 
-Taxonomy coverage is complete, so the remaining work is depth. [`catalog/`](catalog/README.md) launched with **458 modules** (**1,374** `key_theorems`) across 20 domains—the 19 chemistry domains plus the Layer 1 `Composition` interface. **245** modules have graduated into `ChemPaperLib/`, leaving **213 unclaimed foundation module targets** with **639 key theorem statements**, graded `Starter` (**11**), `Intermediate` (**112**) and `Hard` (**90**). Every entry names a target path, its Lean prerequisites, three target statements, one primary reference and the assumptions under which the statements hold. The format is specified in [`catalog/schema.yaml`](catalog/schema.yaml).
+Taxonomy coverage is complete, so the remaining work is depth. [`catalog/`](catalog/README.md) launched with 458 modules (1,374 `key_theorems`) across 20 domains—the 19 chemistry domains plus the Layer 1 `Composition` interface—and Version 1 is now closed: every in-scope module graduated into `ChemPaperLib/`, the rest are marked out of scope, and no target awaits a claimant. The record, including the difficulty grades, is kept in [`catalog/README.md`](catalog/README.md). Every entry names a target path, its Lean prerequisites, three target statements, one primary reference and the assumptions under which the statements hold. The format is specified in [`catalog/schema.yaml`](catalog/schema.yaml).
 
 | Tier | Modules | Key theorem targets (3 per module) | Projected kernel-verified declarations |
 |---|---|---|---|
@@ -141,12 +141,12 @@ The two theorem counts measure different things and are not interchangeable. `ke
 
 At that scale the registry has to stay usable, so content is split by what it claims:
 
-- **`formalization.yaml`** is the registry: **314** of its **322** current entries are `proved` and **8** are `statement_audited`, and the validator accepts all four documented statuses. Policy keeps bulk foundation roadmaps in the catalog rather than as `planned` rows here. It stays the machine-checked core of the repository.
+- **`formalization.yaml`** is the registry. Its entry counts and their statuses are generated from the file itself and shown on the [front page](README.md); the validator accepts all four documented statuses. Policy keeps bulk foundation roadmaps in the catalog rather than as `planned` rows here. It stays the machine-checked core of the repository.
 - **[`catalog/domains/<Domain>.yaml`](catalog/domains/)** holds the remaining foundation module targets, one file per domain so that two contributors claiming modules in different domains never touch the same file. These are statements of what could be built, not entries with proofs.
 - **`ComparatorChallenges/`** holds classical hard theorems stated in minimal form, so an outsider can re-prove them independently.
 - **`Conjectures/`** holds conjecture-track statements and may also hold their proofs, companion LaTeX papers and native `DERIVATION.md` guides. A proof kept elsewhere is recorded in the entry's `proof_path`. Admission requires a primary-literature check.
 
-No module may appear in the catalog and the registry at once. Graduating means deleting the catalog entry in the same pull request that registers the proved module—so the remaining catalog count (**213**) and the verified theorem count (**5,586**) move in opposite directions as work lands.
+No module may appear in the catalog and the registry at once. Graduating means deleting the catalog entry in the same pull request that registers the proved module—so the catalog count and the verified theorem count move in opposite directions as work lands.
 
 `check_repo.py` validates the registry and checks both index tables against it, and scans `catalog/` for public hygiene like any other tracked file. No automated check validates catalog entries against the schema; reviewers do. The catalog is not part of the kernel-verified record. See the two participation paths in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 
@@ -184,7 +184,7 @@ The table below proposes sub-namespaces for six interdisciplinary fields within 
 
 Beyond the core proof library, ecosystem tooling and documentation are organised into separate repositories and sites:
 
-**`ChemPaperLib/Composition/` — a chemical mechanism morphism layer.** Already active in the registry (4 proved modules, 60 theorems, with 14 catalog targets remaining): a Lean interface for composing reaction mechanisms, carrying quantity dimensions, stoichiometric conservation and surface-coverage simplex constraints, and transporting trajectories along mechanism morphisms.
+**`ChemPaperLib/Composition/` — a chemical mechanism morphism layer.** Already active in the registry, with its Version 1 catalog targets graduated: a Lean interface for composing reaction mechanisms, carrying quantity dimensions, stoichiometric conservation and surface-coverage simplex constraints, and transporting trajectories along mechanism morphisms.
 
 **`FormalChemGen` — the companion repository.** [FormalChem/FormalChemGen](https://github.com/FormalChem/FormalChemGen) is established under the same organization and license as a **v0.0 skeleton**; it is not part of the proof base and nothing in this repository depends on it. FormalChem remains a pure Lean 4 proof base with no Python, SMT or simulation engine mixed in: mechanism enumeration, mutation and numerical simulation that feed back into checked interfaces belong in that companion repository, consuming `ChemPaperLib` rather than extending it. The split is deliberate—the proof base stays auditable in one sitting.
 
@@ -196,6 +196,6 @@ Beyond the core proof library, ecosystem tooling and documentation are organised
 
 1. Decide which path you are on: **foundation** (a known theorem not yet formalized here, or a core module still to be built) or **problem** (a genuinely open question verified against primary literature). The two carry different catalog kinds and different completion criteria; see the two-path table in [`CONTRIBUTING.md`](CONTRIBUTING.md#two-participation-paths-foundation-and-problem).
 2. Read [`CONTRIBUTING.md`](CONTRIBUTING.md), [`AI-POLICY.md`](AI-POLICY.md) and [`docs/architecture.md`](docs/architecture.md).
-3. Identify the domain in [`docs/domains.md`](docs/domains.md)—including what it already covers and which gaps remain in [`catalog/domains/`](catalog/README.md).
+3. Identify the domain in [`docs/domains.md`](docs/domains/README.md)—including what it already covers and which gaps remain in [`catalog/domains/`](catalog/README.md).
 4. For an open problem, check [`Conjectures/README.md`](Conjectures/README.md) before drafting; an existing audited statement may already cover it.
 5. For a core module, open a proposal naming the target domain and stating the `ModelAssumptions` boundary before any proof work begins. A statement agreed first is cheaper than a proof that has to be re-targeted.

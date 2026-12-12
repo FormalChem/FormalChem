@@ -8,7 +8,11 @@
 
 - **工具链：** Lean 4.36.0 与 Mathlib `v4.36.0`——Lean 由 [`lean-toolchain`](lean-toolchain) 固定，Mathlib 由 [`lake-manifest.json`](lake-manifest.json) 固定。
 - **登记簿：** [`formalization.yaml`](formalization.yaml) 共登记 **322** 个条目，其中 **314** 个为 `proved`，**8** 个为 `statement_audited`（7 个 `ComparatorChallenges` + `CONJ-SquareLatticeSAW`）。
-- **内核验证声明：** **5,586** 条，全部处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`：核心库 `core_library` **4,543** 条（293 个已证模块）、猜想套件 `conjecture` **966** 条（14 套已证）、论文套件 `paper` **76** 条（6 套已证）、`comparator` **1** 条（1 套已证）。
+<!-- generated:totals:begin -->
+> **当前已验证总量：** 10,974 条内核验证定理，分布于 524 个已证条目（核心库 9,931、论文 76、猜想 966、comparator 1），另有 18 条已审声明，分布于 8 个已审陈述条目。
+<!-- generated:totals:end -->
+
+此处列出的声明全部处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。
 - **索引与门户：** 逐定理索引见 [`PROOFS.md`](PROOFS.md)，陈述目标见 [`STATEMENTS.md`](STATEMENTS.md)，按学科浏览的门户站点见 [formalchem.github.io/website](https://formalchem.github.io/website/)。
 
 本页全部条目数与声明数直接取自 [`formalization.yaml`](formalization.yaml)；PDF 页数取自 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) 已发布文档。

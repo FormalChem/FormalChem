@@ -8,7 +8,11 @@ This page indexes all companion papers, native derivation guides, conjecture-tra
 
 - **Toolchain:** Lean 4.36.0 and Mathlib `v4.36.0` — Lean pinned by [`lean-toolchain`](lean-toolchain), Mathlib by [`lake-manifest.json`](lake-manifest.json).
 - **Registry:** [`formalization.yaml`](formalization.yaml) holds **322** entries: **314** `proved` and **8** `statement_audited` (7 `ComparatorChallenges` + `CONJ-SquareLatticeSAW`).
-- **Kernel-verified declarations:** **5,586**, all in the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`: `core_library` **4,543** (293 proved modules), `conjecture` **966** (14 proved suites), `paper` **76** (6 proved suites) and `comparator` **1** (1 proved challenge).
+<!-- generated:totals:begin -->
+> **Current verified totals:** 10,974 kernel-verified theorems across 524 proved entries (9,931 core library, 76 paper, 966 conjecture and 1 comparator), plus 18 audited declarations across 8 statement-audited entries.
+<!-- generated:totals:end -->
+
+Every declaration listed here is in the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
 - **Indices & portal:** Per-theorem index in [`PROOFS.md`](PROOFS.md), statement targets in [`STATEMENTS.md`](STATEMENTS.md), and chemistry-first portal at [formalchem.github.io/website](https://formalchem.github.io/website/).
 
 The entry and declaration counts on this page are computed directly from [`formalization.yaml`](formalization.yaml); PDF page counts are from the released documents in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3).
