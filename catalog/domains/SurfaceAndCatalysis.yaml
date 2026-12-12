@@ -2,20 +2,6 @@ domain: SurfaceAndCatalysis
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-SURF-011
-    title: "Bell-Evans-Polanyi linear free-energy relation"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/BellEvansPolanyi.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw"
-    primary_reference: "Evans, M. G. and Polanyi, M., Inertia and driving force of chemical reactions, Trans. Faraday Soc. 34 (1938) 11-24."
-    key_theorems:
-      - "For a linear relation E_a = alpha Delta H + beta with 0 < alpha < 1, the reverse barrier is E_a_rev = E_a - Delta H = (1 - alpha)(-Delta H) + beta, and it is positive exactly when the forward barrier exceeds the reaction enthalpy."
-      - "The ratio k_fwd / k_rev equals the equilibrium constant implied by Delta H and Delta S, so the BEP family is thermodynamically consistent for every alpha."
-      - "The Bronsted exponent d ln k / d ln K equals alpha/(1 - alpha) times the ratio of the reverse to the forward barrier factors."
-    scope_notes: "Two-parameter linear free-energy family for a single reaction coordinate with a fixed pre-exponential factor. Excludes curved free-energy relations, solvent reorganization and the inverted regime; no claim is made about the microscopic origin of alpha."
-
   - id: CAT-SURF-016
     title: "Surface diffusion as a random walk"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/SurfaceDiffusion.lean"

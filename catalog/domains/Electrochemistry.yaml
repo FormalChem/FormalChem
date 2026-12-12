@@ -31,20 +31,6 @@ entries:
       - "The limiting current is strictly increasing in rotation rate with square-root scaling and independent of the electrode radius."
     scope_notes: "Laminar von Karman flow with uniform accessibility of the disk, dilute solution and a single diffusing species. Excludes edge effects, non-uniform current distribution at high rates, and mixed control; the constant 0.620 follows from the Levich similarity solution."
 
-  - id: CAT-EC-013
-    title: "Donnan membrane equilibrium"
-    target_path: "ChemPaperLib/Electrochemistry/DonnanEquilibrium.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.ElectrochemicalPotential"
-    primary_reference: "Donnan, F. G., Theorie der Membrangleichgewichte und Membranpotentiale bei Vorhandensein von nicht dialysierenden Elektrolyten, Z. Elektrochem. 17 (1911) 572-581."
-    key_theorems:
-      - "For two compartments separated by a semipermeable membrane and containing a non-diffusible fixed charge, equilibrium of the diffusible ions requires equal activity products c_+ c_- on both sides."
-      - "The Donnan potential is phi_D = (R T/(z F)) ln(c_out/c_in), and it vanishes when the fixed charge density is zero."
-      - "The Donnan ratio is strictly decreasing in the fixed charge density at fixed external concentration, and the accompanying osmotic pressure excess is proportional to the ion imbalance."
-    scope_notes: "Ideal solutions of fully dissociated ions with a perfectly semipermeable membrane and a fixed charge that is uniformly distributed in one compartment. Excludes ion-specific binding, membrane swelling, and activity coefficients; electroneutrality holds in each compartment."
-
   - id: CAT-EC-014
     title: "Liquid junction potential and the Henderson approximation"
     target_path: "ChemPaperLib/Electrochemistry/LiquidJunction.lean"

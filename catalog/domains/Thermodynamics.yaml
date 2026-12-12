@@ -2,20 +2,6 @@ domain: Thermodynamics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-THERMO-002
-    title: "Carnot bound for cyclic heat engines with arbitrary working substance"
-    target_path: "ChemPaperLib/Thermodynamics/CarnotTheorems.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.FirstLawCycle"
-    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 4"
-    key_theorems:
-      - "Any cyclic engine exchanging heat with two reservoirs at temperatures T_hot > T_cold has efficiency at most 1 - T_cold/T_hot."
-      - "Equality in the Carnot bound holds exactly for reversible cycles and fails strictly for cycles with nonzero entropy production."
-      - "The bound is monotone increasing in T_hot and monotone decreasing in T_cold."
-    scope_notes: "Reservoir temperatures are fixed and the working substance is arbitrary; no assumption of an ideal gas, no rate or finite-time constraints. The result is the thermodynamic efficiency bound, not a computation for a particular fluid."
-
   - id: CAT-THERMO-004
     title: "Caratheodory integrability and the existence of entropy and absolute temperature"
     target_path: "ChemPaperLib/Thermodynamics/CaratheodoryIntegrability.lean"
@@ -128,20 +114,6 @@ entries:
       - "The sign of the coefficient determines whether an isenthalpic expansion cools or heats the fluid, and the inversion curve is its zero set."
     scope_notes: "Steady adiabatic throttling with negligible kinetic energy change; real-gas behaviour enters through the equation of state. No two-phase or near-critical treatment."
 
-  - id: CAT-THERMO-019
-    title: "Colligative properties from equality of solvent chemical potential"
-    target_path: "ChemPaperLib/Thermodynamics/ColligativeProperties.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.ActivityCoefficients"
-    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 5"
-    key_theorems:
-      - "Osmotic pressure of a dilute solution obeys the van 't Hoff relation, equal to the solute concentration times R T."
-      - "Boiling point elevation equals the ebullioscopic constant times the molality of solute."
-      - "Freezing point depression equals the cryoscopic constant times the molality of solute, with the two constants determined by the solvent enthalpy of transition."
-    scope_notes: "Dilute non-volatile non-dissociating solutes with ideal-solution solvent behaviour; the derivation uses the linearized chemical potential difference. Concentrated solutions and electrolyte dissociation factors are excluded."
-
   - id: CAT-THERMO-020
     title: "Osmotic virial expansion and the McMillan-Mayer second coefficient"
     target_path: "ChemPaperLib/Thermodynamics/OsmoticVirial.lean"
@@ -169,20 +141,6 @@ entries:
       - "The heat capacities at fixed volume and fixed pressure vanish in the zero-temperature limit."
       - "Absolute zero is unattainable in finitely many reversible adiabatic plus isothermal steps from any nonzero temperature."
     scope_notes: "Systems with a well-defined unique equilibrium ground state; glasses and systems with residual entropy are excluded by hypothesis. The unattainability statement is the operational Nernst-Simon form."
-
-  - id: CAT-THERMO-022
-    title: "Local entropy production and the minimum entropy production principle"
-    target_path: "ChemPaperLib/Thermodynamics/EntropyProduction.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.ClausiusInequality"
-    primary_reference: "de Groot and Mazur, Non-Equilibrium Thermodynamics (1962), Ch. 4"
-    key_theorems:
-      - "In the local equilibrium approximation the entropy production rate is a sum of flux-force products, each nonnegative when fluxes are linear in the conjugate forces with a positive definite matrix."
-      - "The entropy production is a nonnegative quadratic form in the thermodynamic forces near equilibrium."
-      - "For fixed boundary conditions the stationary state of a linear irreversible process minimizes the total entropy production among states compatible with the constraints."
-    scope_notes: "Local equilibrium with continuous fields, linear phenomenological relations and no inertia; the minimum entropy production statement holds only for the linear regime with fixed forces. Turbulent and far-from-equilibrium regimes are excluded."
 
   - id: CAT-THERMO-023
     title: "Onsager reciprocal relations from microscopic reversibility"

@@ -17,20 +17,6 @@ entries:
       - "The steady-state boundary relation of a composite conservative network equals the relational composition of its component boundary relations"
     scope_notes: "Compositional semantics for networks with mass-action kinetics following Baez-Pollard (2017), distinguishing the gray-boxing functor to open dynamical systems from the black-boxing functor to steady-state boundary relations. Non-claims: no differential-algebraic semantics for arbitrary non-mass-action kinetics."
 
-  - id: CAT-COMP-008
-    title: "Decorated cospans as a syntax for open systems"
-    target_path: "ChemPaperLib/Composition/DecoratedCospans.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Composition.OpenNetworks"
-    primary_reference: "Fong, B., Decorated cospans, Theory and Applications of Categories 30 (2015), 1096-1120."
-    key_theorems:
-      - "Decorating a cospan by a lax monoidal functor into a category of decorations yields a lax monoidal functor out of cospans, given a chosen pushforward of decorations"
-      - "Network decoration by underlying graphs is an instance of the decorated cospan construction"
-      - "Decorated cospan composition is associative and unital whenever the decoration pushforward satisfies the coherence conditions"
-    scope_notes: "Finite cospans of sets decorated by a lax monoidal functor. Non-claims: no treatment of arbitrary double categories and no enriched decoration."
-
   - id: CAT-COMP-009
     title: "Hypergraph categories and Frobenius interconnection"
     target_path: "ChemPaperLib/Composition/HypergraphCategory.lean"

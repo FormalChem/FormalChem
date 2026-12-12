@@ -2,20 +2,6 @@ domain: Foundations
 layer: 1
 layer_name: "Mathematical & Systems Foundations"
 entries:
-  - id: CAT-FOUND-004
-    title: "Collatz-Wielandt formula and spectral radius bounds"
-    target_path: "ChemPaperLib/Foundations/CollatzWielandt.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.PerronFrobenius"
-    primary_reference: "Berman, A. and Plemmons, R.J., Nonnegative Matrices in the Mathematical Sciences (1994), Ch. 2."
-    key_theorems:
-      - "The Collatz-Wielandt quotient of a nonnegative vector attains the spectral radius of a nonnegative matrix as its supremum over positive vectors"
-      - "For an irreducible nonnegative matrix the eigenvalue equation with a positive eigenvector yields equality in the Collatz-Wielandt bound"
-      - "Every positive eigenvector of a nonnegative matrix is associated with the spectral radius"
-    scope_notes: "Finite nonnegative matrices with positive test vectors. Non-claims: no sharpness of bounds for general real matrices, no perturbation analysis."
-
   - id: CAT-FOUND-013
     title: "Hoffman-Wielandt perturbation bound for eigenvalues"
     target_path: "ChemPaperLib/Foundations/HoffmanWielandt.lean"
@@ -29,20 +15,6 @@ entries:
       - "The optimal matching between two eigenvalue multisets is given by sorting in the same order"
       - "The eigenvalue map is Lipschitz continuous with respect to the Frobenius norm"
     scope_notes: "Finite Hermitian matrices. Non-claims: no optimal constants for unitarily invariant norms other than Frobenius and spectral norms discussed explicitly, no normal-matrix generalization."
-
-  - id: CAT-FOUND-016
-    title: "Algebraic connectivity and Fiedler inequality"
-    target_path: "ChemPaperLib/Foundations/AlgebraicConnectivity.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.MatrixTree"
-    primary_reference: "Fiedler, M., Algebraic connectivity of graphs, Czechoslovak Mathematical Journal 23 (1973), 298-305."
-    key_theorems:
-      - "A finite graph is connected if and only if its second smallest Laplacian eigenvalue is positive"
-      - "The second Laplacian eigenvalue is monotone under edge addition and equals the minimum over balanced bipartitions of the normalized cut ratio"
-      - "The bipartition realizing the minimum quotient has a Fiedler eigenvector strictly positive on one side and negative on the other"
-    scope_notes: "Finite connected undirected graphs. Non-claims: no spectral clustering guarantees, no bounds on isoperimetric constants beyond the stated quotient identity."
 
   - id: CAT-FOUND-021
     title: "Logarithmic norm bounds for linear evolution"

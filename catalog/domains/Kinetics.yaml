@@ -2,34 +2,6 @@ domain: Kinetics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-KIN-003
-    title: "Second-order rate laws and inverse-concentration linearity"
-    target_path: "ChemPaperLib/Kinetics/SecondOrderRateLaws.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.FirstOrderRateLaws"
-    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 20"
-    key_theorems:
-      - "For a single second-order reactant the inverse concentration is affine in time with slope equal to the rate constant."
-      - "The second-order half-life is inversely proportional to the initial concentration and to the rate constant."
-      - "For two reactants with unequal initial concentrations the integrated law is a difference of two inverse concentrations whose coefficient is the concentration difference."
-    scope_notes: "Isothermal batch conditions with constant volume and no back reaction. The equal-concentration case is stated separately to avoid division by zero."
-
-  - id: CAT-KIN-005
-    title: "Parallel competing reactions and product branching selectivity"
-    target_path: "ChemPaperLib/Kinetics/ParallelReactions.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.FirstOrderRateLaws"
-    primary_reference: "Laidler, Chemical Kinetics, 3rd ed. (1987), Ch. 2"
-    key_theorems:
-      - "The consumed reactant fraction is the exponential of minus the total rate constant times time, with the total equal to the sum over parallel channels."
-      - "The ratio of product concentrations equals the ratio of the corresponding rate constants and is independent of time and initial concentration."
-      - "At any conversion the selectivity toward a given product is its rate constant divided by the total of all parallel rate constants."
-    scope_notes: "Parallel irreversible first-order channels consuming a common reactant, isothermal and constant volume; consecutive and mixed-order competitive networks are excluded."
-
   - id: CAT-KIN-006
     title: "Equilibrium constants from forward and reverse rate constants"
     target_path: "ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean"
@@ -156,20 +128,6 @@ entries:
       - "The sum of the degrees of rate control over all transition states in a single-pathway catalytic network equals one (Campbell summation identity)."
       - "A single rate-determining step is the special case where one step has degree of rate control equal to one and all other steps have zero degree of rate control."
     scope_notes: "Steady-state microkinetic mechanisms with differentiable rate laws; builds on the Langmuir-Hinshelwood and Eley-Rideal rate laws in ChemPaperLib.SurfaceAndCatalysis without duplicating them. Excludes mass-transport limitations and deactivation."
-
-  - id: CAT-KIN-021
-    title: "Gillespie stochastic simulation algorithm and the chemical master equation"
-    target_path: "ChemPaperLib/Kinetics/StochasticSimulation.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.FirstOrderRateLaws"
-    primary_reference: "Gillespie, Exact Stochastic Simulation of Coupled Chemical Reactions, Journal of Physical Chemistry 81 (1977), 2340-2361"
-    key_theorems:
-      - "The waiting time to the next reaction is exponentially distributed with rate equal to the total propensity of all enabled reactions."
-      - "The probability that the next reaction is a given channel equals its propensity divided by the total propensity, independent of the waiting time."
-      - "The direct method samples exactly from the chemical master equation, so the empirical distribution of states after any fixed time converges to the master equation solution."
-    scope_notes: "Well-mixed isothermal system of species counts with mass-action propensities; the derivation assumes elementary reactions, constant volume and no delays. Continuous-state and diffusion-limited reactions are excluded."
 
   - id: CAT-KIN-022
     title: "Mean-field limit and the law of large numbers for mass-action kinetics"

@@ -44,20 +44,6 @@ entries:
       - "The high-temperature heat capacity saturates at three times the particle number times k, matching the Dulong-Petit value."
     scope_notes: "Isotropic elastic continuum approximation with a sharp frequency cut-off; optical branches, anisotropy and anharmonicity are excluded. Numerical prefactors are taken from the standard Debye integral."
 
-  - id: CAT-STAT-010
-    title: "Photon gas, Planck spectrum and the Stefan-Boltzmann law"
-    target_path: "ChemPaperLib/StatisticalMechanics/PlanckRadiation.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
-    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7"
-    key_theorems:
-      - "The mean occupation of a photon mode at frequency nu equals the inverse of the exponential of beta h nu minus one, with chemical potential zero."
-      - "The spectral energy density follows the Planck distribution and its maximum shifts linearly with temperature."
-      - "The total energy density is proportional to the fourth power of temperature with a coefficient expressed through the Riemann zeta value at four."
-    scope_notes: "Electromagnetic field in a cavity in thermal equilibrium with zero chemical potential and two transverse polarizations. Interaction with matter is treated only through equilibrium; non-equilibrium emission is excluded."
-
   - id: CAT-STAT-011
     title: "Bose-Einstein condensation of the ideal Bose gas"
     target_path: "ChemPaperLib/StatisticalMechanics/BoseEinsteinCondensation.lean"
@@ -197,20 +183,6 @@ entries:
       - "The recursion has a trivial stable fixed point at zero coupling and an unstable fixed point at infinite coupling."
       - "Linearizing the recursion about a fixed point gives the scaling dimension of the coupling and hence the correlation length exponent."
     scope_notes: "Real-space decimation for nearest-neighbour Ising chains with uniform coupling; the one-dimensional recursion is exact. Approximate schemes in higher dimensions are not asserted as exact."
-
-  - id: CAT-STAT-024
-    title: "Pair distribution function, structure factor and the compressibility sum rule"
-    target_path: "ChemPaperLib/StatisticalMechanics/StructureFactor.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
-    primary_reference: "Hansen and McDonald, Theory of Simple Liquids, 4th ed. (2013), Ch. 4"
-    key_theorems:
-      - "The static structure factor is one plus the density times the Fourier transform of the pair correlation function minus one."
-      - "The zero-wavevector limit of the structure factor equals the density times k T times the isothermal compressibility."
-      - "The pair correlation function tends to one at large separation in a homogeneous fluid."
-    scope_notes: "Isotropic homogeneous classical fluid with pairwise additive interactions in the thermodynamic limit; orientational order, molecular anisotropy and quantum effects are excluded."
 
   - id: CAT-STAT-025
     title: "Free energy perturbation and thermodynamic integration"
