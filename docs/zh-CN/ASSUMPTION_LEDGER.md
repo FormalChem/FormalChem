@@ -72,27 +72,27 @@
 | Biochemistry | 22 | 22 | 216 | 0 | 17 | 5 | 0 | 22/22 |
 | ChemicalEngineering | 18 | 18 | 157 | 4 | 12 | 6 | 1 | 18/18 |
 | Composition | 7 | 7 | 34 | 0 | 6 | 1 | 0 | 7/7 |
-| ComputationalChemistry | 26 | 26 | 159 | 0 | 17 | 9 | 0 | 22/26 |
-| Dynamics | 15 | 12 | 73 | 0 | 11 | 4 | 0 | 15/15 |
+| ComputationalChemistry | 26 | 26 | 159 | 0 | 17 | 9 | 0 | 25/26 |
+| Dynamics | 15 | 12 | 73 | 0 | 11 | 4 | 0 | 14/15 |
 | Electrochemistry | 17 | 17 | 127 | 40 | 13 | 4 | 7 | 17/17 |
 | EnvironmentalAndGeochemistry | 17 | 17 | 137 | 0 | 7 | 10 | 0 | 17/17 |
 | Foundations | 16 | 16 | 55 | 0 | 7 | 9 | 0 | 16/16 |
-| Kinetics | 11 | 11 | 107 | 16 | 11 | 0 | 3 | 10/11 |
-| MaterialsAndSolidState | 12 | 12 | 78 | 0 | 6 | 6 | 0 | 11/12 |
+| Kinetics | 11 | 11 | 107 | 16 | 11 | 0 | 3 | 11/11 |
+| MaterialsAndSolidState | 12 | 12 | 78 | 0 | 6 | 6 | 0 | 12/12 |
 | NuclearAndRadiochemistry | 19 | 19 | 144 | 0 | 10 | 9 | 0 | 19/19 |
-| OrganicAndInorganic | 24 | 24 | 198 | 0 | 17 | 7 | 0 | 23/24 |
-| PolymerAndSoftMatter | 16 | 14 | 123 | 2 | 14 | 2 | 1 | 13/16 |
+| OrganicAndInorganic | 24 | 24 | 198 | 0 | 17 | 7 | 0 | 24/24 |
+| PolymerAndSoftMatter | 16 | 14 | 123 | 2 | 14 | 2 | 1 | 14/16 |
 | QuantumChemistry | 15 | 12 | 89 | 0 | 14 | 1 | 0 | 12/15 |
-| SpectroscopyAndPhotochemistry | 17 | 11 | 111 | 0 | 15 | 2 | 0 | 11/17 |
+| SpectroscopyAndPhotochemistry | 17 | 11 | 111 | 0 | 15 | 2 | 0 | 12/17 |
 | StatisticalMechanics | 19 | 17 | 153 | 12 | 17 | 2 | 4 | 19/19 |
-| Structure | 12 | 11 | 29 | 0 | 4 | 8 | 0 | 10/12 |
-| SurfaceAndCatalysis | 20 | 20 | 191 | 10 | 19 | 1 | 2 | 19/20 |
-| Thermodynamics | 11 | 11 | 52 | 4 | 3 | 8 | 1 | 10/11 |
-| **合计** | **337** | **320** | **2,382** | **88** | **233** | **104** | **19** | **314/337** |
+| Structure | 12 | 11 | 29 | 0 | 4 | 8 | 0 | 11/12 |
+| SurfaceAndCatalysis | 20 | 20 | 191 | 10 | 19 | 1 | 2 | 20/20 |
+| Thermodynamics | 11 | 11 | 52 | 4 | 3 | 8 | 1 | 11/11 |
+| **合计** | **337** | **320** | **2,382** | **88** | **233** | **104** | **19** | **324/337** |
 
 合计：**337 个结构体 / 320 个模块 / 2,470 个显式字段**，其中数据型（`Type`）233 个、命题型（`: Prop`）104 个；32 个结构体使用 `extends`，其中 19 个继承共享前提底座 `Foundations/Premises.lean`。本地字段共 **2,382** 个，另有 **88** 个字段经共享前提底座继承；`本地 + 继承 = 2,470`，与字段基线精确守恒。共享前提层提供六个基类——`PositiveTemperature`（`T`、`T_pos`）、`GasConstant`（`R`、`R_pos`）、`BoltzmannConstant`（`kB`、`kB_pos`）、`FaradayConstant`（`F`、`F_pos`）、`PlanckConstant`（`h`、`h_pos`）与组合记录 `ThermalState extends PositiveTemperature, GasConstant`——并各自附带一条无条件的 `*_nonempty` 非空见证。
 
-“有见证的结构体”统计同文件内为该前提结构体给出公开可满足性或非空声明的结构体数。321 个名为 `ModelAssumptions` 的结构体（横跨 319 个模块）中，**311 个（96.9%）具备同文件公开见证**，其中 **307 个为零前置绑定参数**的见证；四个见证带参数或依赖类型类假设（`Biochemistry/WymanLinkage`、`AnalyticalChemistry/PolyproticSpeciationAndTitration`、`Dynamics/HopfBifurcation`、`OrganicAndInorganic/SN2WaldenInversion`），一个仅有 `private` 见证（`ComputationalChemistry/GaussianIntegrals`），九个尚无见证（§5.2 逐一列出）。就全部 337 个前提结构体而言，**314 个具备同文件公开见证**（计入 `private` 见证则为 315 个）；320 个前提模块中 **303 个**至少含一个公开见证的结构体，16 个不含 `ModelAssumptions` 的其他前提结构体中有 3 个具备公开见证（`CenterManifold` 的 `ODEAssumptions`、`RateAssumptions` 与 `HopfBifurcation` 的 `FlowAssumptions`）。
+“有见证的结构体”统计同文件内零前置参数的公开声明中构造、定义或断言存在该前提结构体居民的数目：**337 个中有 324 个（96.1%）**。321 个名为 `ModelAssumptions` 的结构体（横跨 319 个模块）**全部 321 个（100.0%）具备此类见证**——其中 320 个由直接构造给出（`Nonempty` 定理、存在见证定理、结论本身为 `ModelAssumptions` 项的定理、具体模型 `def`，以及一个 `Inhabited` 实例），`Dynamics/HopfBifurcation` 则经由公开构造子 `radialFamily_model`，由零前置参数的定理 `supercritical_quintic`、`subcritical_quintic` 与 `spatial_suspension_attracting` 以具体实参实例化。另三个有见证的结构体为 `Dynamics/CenterManifold.ODEAssumptions`、`Dynamics/CenterManifold.RateAssumptions` 与 `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ThreeLevelAssumptions`。另有三个结构体只能经由消费已见证结构体的公开构造子在同文件内构造——`PolymerAndSoftMatter/ZimmDynamics.ZimmModeAssumptions`、`PolymerAndSoftMatter/ZimmDynamics.ZimmViscoelasticAssumptions` 与 `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ParityAssumptions`——计入后可在同文件内公开构造的结构体达 **327/337（97.0%）**；`Dynamics/HopfBifurcation.FlowAssumptions` 仅有 `private` 见证，在内核层面计入后为 328/337；其余九个无同文件见证（§5.2 逐一列出）。320 个前提模块中，**319 个（99.7%）至少含一个有见证的结构体**；唯一例外是 `ComputationalChemistry/MolecularDynamics`，其唯一的前提结构体是命题 `MassAssumptions`。
 
 ## 3. 三档分层
 
@@ -622,34 +622,35 @@
 
 ### 5.2 前提集合是否可满足
 
-
 > 说明：以下数字由对当前源码的只读扫描逐条目核对得出，口径在每段开头标明。
 
-可满足性由同文件内构造或给出前提结构体居民的声明作见证。按三种口径分别报告：
+可满足性由同文件内零前置参数的公开声明作见证：该声明的陈述构造、定义或断言存在前提结构体的居民。带参数的声明单独计列：它们说明在已有居民的前提下可以构造该前提，但本身不构成存在性断言。按三种口径分别报告：
 
-**（1）`ModelAssumptions` 结构体口径。** 319 个模块中共有 321 个名为 `ModelAssumptions` 的结构体（`Dynamics`、`PolymerAndSoftMatter`、`QuantumChemistry`、`SpectroscopyAndPhotochemistry`、`Structure` 等域存在同一模块多个前提结构体的情形）。其中 **311 个（96.9%）具备同文件、公开的见证**，**307 个为零前置绑定参数**的见证。
+**（1）`ModelAssumptions` 结构体口径。** 319 个模块中共有 321 个名为 `ModelAssumptions` 的结构体（`Dynamics`、`PolymerAndSoftMatter`、`QuantumChemistry`、`SpectroscopyAndPhotochemistry`、`Structure` 等域存在同一模块多个前提结构体的情形）。**全部 321 个（100.0%）具备同文件公开见证，无一缺证。**
 
-- 4 个见证带参数或依赖类型类假设：`Biochemistry/WymanLinkage`（`[Nonempty ι]`）、`AnalyticalChemistry/PolyproticSpeciationAndTitration`（`{n : ℕ} (hn : 0 < n)`）、`Dynamics/HopfBifurcation`（以 `M : ModelAssumptions F` 为参数给出分支存在性）、`OrganicAndInorganic/SN2WaldenInversion`（以 `modelAssumptions_bridge` 承载）。这些见证仍然证明前提集合非空，只是需要实例化参数。
-- 1 个仅有 `private` 见证：`ComputationalChemistry/GaussianIntegrals`（`private theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := ⟨default⟩`）。内核已核验其非空，但该见证不对外导出。
-- 9 个尚无任何同文件见证（既无公开见证，也无 `private` 见证）：
+- 其中 320 个由零前置参数声明的直接构造给出：`Nonempty` 定理、存在见证定理（`∃ ..., ModelAssumptions ...`）、结论本身为 `ModelAssumptions` 项的定理、具体模型 `def`，以及一个匿名 `instance : Inhabited ModelAssumptions`。各种形式在源码中均有实例：`instance : Inhabited ModelAssumptions`（`ComputationalChemistry/GaussianIntegrals:772`）；`def exampleModel : ModelAssumptions`（`Kinetics/Autocatalysis:643`、`OrganicAndInorganic/CyclohexaneConformersAndAValues:318`）；`def unitChain : ModelAssumptions`（`PolymerAndSoftMatter/FreelyJointedChain:284`）；`theorem modelAssumptions_nonempty : ModelAssumptions ...`（`MaterialsAndSolidState/SolidStateDiffusion:282`、`OrganicAndInorganic/SN2WaldenInversion:256`）；以及以存在量词结尾的陈述（`Thermodynamics/DeDonderAffinity:212`、`AnalyticalChemistry/PolyproticSpeciationAndTitration:452`）。`Biochemistry/WymanLinkage` 同时给出 `def twoSiteExample` 与带 `[Nonempty ι]` 参数的 `modelAssumptions_nonempty`；`ComputationalChemistry/KernelMachineLearningPotentials` 则在零前置参数的 `theorem covariance_only_counterexample` 中给出该结构体的见证。
+- 其余 1 个为 `Dynamics/HopfBifurcation.ModelAssumptions`：公开构造子 `def radialFamily_model (d a b w c : ℝ) (hd : d ≠ 0) (ha : a ≠ 0) (hw : 0 < w) : ModelAssumptions (radialFamily d a b w c)`（`:1985`）为具体数据构造居民，零前置参数的公开定理 `supercritical_quintic`（`:2008`）、`subcritical_quintic`（`:2012`）与 `spatial_suspension_attracting`（`:3360`）以显式实参实例化该构造子，因而前提集合公开可居。
+
+**（2）全部前提结构体口径。** 337 个前提结构体中有 **324 个（96.1%）具备同文件直接公开见证**：即上述 321 个 `ModelAssumptions`，加上三个名称不同的结构体——`Dynamics/CenterManifold.ODEAssumptions`（`def linearExample : ODEAssumptions ℝ ℝ`）、`Dynamics/CenterManifold.RateAssumptions`（`def linearExampleRates : RateAssumptions linearExample.model`）与 `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ThreeLevelAssumptions`（`def exampleLevels : ThreeLevelAssumptions`）。另有三个结构体只能经由消费已见证结构体的公开构造子在同文件内构造，计入后为 **327/337（97.0%）**：
+
+- `PolymerAndSoftMatter/ZimmDynamics.ZimmModeAssumptions`——`def canonicalZimmModeModel (M : ModelAssumptions) (nu : ℝ) : ZimmModeAssumptions nu`；
+- `PolymerAndSoftMatter/ZimmDynamics.ZimmViscoelasticAssumptions`——`def canonicalViscoelasticModel {nu : ℝ} (Z : ZimmModeAssumptions nu) (eta avogadro kBT : ℝ) : ZimmViscoelasticAssumptions Z eta avogadro kBT`；
+- `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ParityAssumptions`——`def parity (a : ThreeLevelAssumptions) : ParityAssumptions (Fin 3)`。
+
+另有 1 个结构体仅有 `private` 见证——`Dynamics/HopfBifurcation.FlowAssumptions`，由 `private theorem cutoff_model` 构造——故在内核层面同文件内可居的为 **328/337**。其余 **9 个**完全没有任何同文件见证：
 
 ```
-ComputationalChemistry/KernelMachineLearningPotentials
-ComputationalChemistry/PopulationAnalysis
-Kinetics/Autocatalysis
-MaterialsAndSolidState/SolidStateDiffusion
-OrganicAndInorganic/CyclohexaneConformersAndAValues
-PolymerAndSoftMatter/FreelyJointedChain
-Structure/TreeIsomorphism
-SurfaceAndCatalysis/SabatierOptimum
-Thermodynamics/DeDonderAffinity
+ComputationalChemistry/MolecularDynamics            MassAssumptions（`: Prop`）
+QuantumChemistry/CoupledCluster                     PerturbationModelAssumptions、FragmentSolutionAssumptions、PairModelAssumptions
+SpectroscopyAndPhotochemistry/TwoPhotonAbsorption  BandAssumptions、SecondColorAssumptions、TwoColorBandAssumptions、BeamAssumptions
+Structure/ValenceConstraints                        OrganicModelAssumptions
 ```
 
-**（2）全部前提结构体口径。** 337 个前提结构体中有 314 个具备同文件公开见证；若计入 `private` 见证则为 315 个。其余 22 个结构体无见证、1 个仅有 `private` 见证。除上述 9 个 `ModelAssumptions` 外，其余无见证的结构体均非 `ModelAssumptions`：`ComputationalChemistry/MolecularDynamics` 的 `MassAssumptions`（`: Prop`），`QuantumChemistry/CoupledCluster` 的 `PerturbationModelAssumptions`、`FragmentSolutionAssumptions`、`PairModelAssumptions`，`PolymerAndSoftMatter/ZimmDynamics` 的 `ZimmModeAssumptions`、`ZimmViscoelasticAssumptions`，`SpectroscopyAndPhotochemistry/TwoPhotonAbsorption` 的 `BandAssumptions`、`SecondColorAssumptions`、`TwoColorBandAssumptions`、`BeamAssumptions`、`ParityAssumptions`、`ThreeLevelAssumptions`，以及 `Structure/ValenceConstraints` 的 `OrganicModelAssumptions`。
+这些文件中没有任何声明断言其居民存在：这些结构体只作为假设出现，或作为定义项的输入出现。
 
-**（3）模块口径。** 320 个前提模块中有 **303 个**至少含一个公开见证的结构体；17 个模块不含任何公开见证的结构体，其中 16 个恰是上列 `ModelAssumptions` 无见证模块或仅有 `private` 见证的模块。
+**（3）模块口径。** 320 个前提模块中有 **319 个（99.7%）** 至少含一个有见证的结构体。唯一例外是 `ComputationalChemistry/MolecularDynamics`，其唯一前提结构体是命题 `MassAssumptions`，文件中未构造其居民。
 
-对上述无见证或仅有 `private` 见证的结构体，其前提是参数上的代数、符号或正则条件，由模块自身的定理提供；缺少见证意味着尚未写下显式的可满足性陈述，并不表示已知前提集合为空。
+对上述九个无见证的结构体以及仅有 `private` 见证的 `FlowAssumptions`，其前提是参数上的代数、符号或正则条件，由模块自身的定理提供；缺少见证意味着尚未写下显式的可满足性陈述，并不表示已知前提集合为空。
 
 ### 5.3 结论强度是否与前提匹配
 

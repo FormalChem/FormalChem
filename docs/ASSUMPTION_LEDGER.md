@@ -72,27 +72,27 @@ The protocol reproduces **337 structures in 320 modules with 2,470 explicit fiel
 | Biochemistry | 22 | 22 | 216 | 0 | 17 | 5 | 0 | 22/22 |
 | ChemicalEngineering | 18 | 18 | 157 | 4 | 12 | 6 | 1 | 18/18 |
 | Composition | 7 | 7 | 34 | 0 | 6 | 1 | 0 | 7/7 |
-| ComputationalChemistry | 26 | 26 | 159 | 0 | 17 | 9 | 0 | 22/26 |
-| Dynamics | 15 | 12 | 73 | 0 | 11 | 4 | 0 | 15/15 |
+| ComputationalChemistry | 26 | 26 | 159 | 0 | 17 | 9 | 0 | 25/26 |
+| Dynamics | 15 | 12 | 73 | 0 | 11 | 4 | 0 | 14/15 |
 | Electrochemistry | 17 | 17 | 127 | 40 | 13 | 4 | 7 | 17/17 |
 | EnvironmentalAndGeochemistry | 17 | 17 | 137 | 0 | 7 | 10 | 0 | 17/17 |
 | Foundations | 16 | 16 | 55 | 0 | 7 | 9 | 0 | 16/16 |
-| Kinetics | 11 | 11 | 107 | 16 | 11 | 0 | 3 | 10/11 |
-| MaterialsAndSolidState | 12 | 12 | 78 | 0 | 6 | 6 | 0 | 11/12 |
+| Kinetics | 11 | 11 | 107 | 16 | 11 | 0 | 3 | 11/11 |
+| MaterialsAndSolidState | 12 | 12 | 78 | 0 | 6 | 6 | 0 | 12/12 |
 | NuclearAndRadiochemistry | 19 | 19 | 144 | 0 | 10 | 9 | 0 | 19/19 |
-| OrganicAndInorganic | 24 | 24 | 198 | 0 | 17 | 7 | 0 | 23/24 |
-| PolymerAndSoftMatter | 16 | 14 | 123 | 2 | 14 | 2 | 1 | 13/16 |
+| OrganicAndInorganic | 24 | 24 | 198 | 0 | 17 | 7 | 0 | 24/24 |
+| PolymerAndSoftMatter | 16 | 14 | 123 | 2 | 14 | 2 | 1 | 14/16 |
 | QuantumChemistry | 15 | 12 | 89 | 0 | 14 | 1 | 0 | 12/15 |
-| SpectroscopyAndPhotochemistry | 17 | 11 | 111 | 0 | 15 | 2 | 0 | 11/17 |
+| SpectroscopyAndPhotochemistry | 17 | 11 | 111 | 0 | 15 | 2 | 0 | 12/17 |
 | StatisticalMechanics | 19 | 17 | 153 | 12 | 17 | 2 | 4 | 19/19 |
-| Structure | 12 | 11 | 29 | 0 | 4 | 8 | 0 | 10/12 |
-| SurfaceAndCatalysis | 20 | 20 | 191 | 10 | 19 | 1 | 2 | 19/20 |
-| Thermodynamics | 11 | 11 | 52 | 4 | 3 | 8 | 1 | 10/11 |
-| **Total** | **337** | **320** | **2,382** | **88** | **233** | **104** | **19** | **314/337** |
+| Structure | 12 | 11 | 29 | 0 | 4 | 8 | 0 | 11/12 |
+| SurfaceAndCatalysis | 20 | 20 | 191 | 10 | 19 | 1 | 2 | 20/20 |
+| Thermodynamics | 11 | 11 | 52 | 4 | 3 | 8 | 1 | 11/11 |
+| **Total** | **337** | **320** | **2,382** | **88** | **233** | **104** | **19** | **324/337** |
 
 Totals: **337 structures / 320 modules / 2,470 explicit fields**, of which 233 are data-valued (`Type`) and 104 proposition-valued (`: Prop`); 32 structures use `extends`, 19 of them inheriting from the shared premise base `Foundations/Premises.lean`. There are **2,382 local fields** plus **88 fields inherited** through the shared premise base; `local + inherited = 2,470`, reconciling exactly with the field baseline. The shared premise layer supplies six base structures—`PositiveTemperature` (`T`, `T_pos`), `GasConstant` (`R`, `R_pos`), `BoltzmannConstant` (`kB`, `kB_pos`), `FaradayConstant` (`F`, `F_pos`), `PlanckConstant` (`h`, `h_pos`) and the composite `ThermalState extends PositiveTemperature, GasConstant`—each with an unconditional `*_nonempty` witness.
 
-The `Witnessed structures` column counts structures for which a same-file public satisfiability or non-emptiness declaration exists. Of the 321 structures named `ModelAssumptions` (across 319 modules), **311 (96.9%) carry a same-file public witness**, and **307 of those are zero-binder**; four witnesses take parameters or typeclass assumptions (`Biochemistry/WymanLinkage`, `AnalyticalChemistry/PolyproticSpeciationAndTitration`, `Dynamics/HopfBifurcation`, `OrganicAndInorganic/SN2WaldenInversion`), one has a `private` witness only (`ComputationalChemistry/GaussianIntegrals`), and nine carry none (listed in §5.2). Across all 337 premise structures, **314 carry a same-file public witness** (315 when the `private` witness is counted); **303 of the 320 premise-bearing modules** contain at least one publicly witnessed structure, and 3 of the 16 other premise structures have a public witness (`CenterManifold.ODEAssumptions`, `CenterManifold.RateAssumptions`, `HopfBifurcation.FlowAssumptions`).
+The `Witnessed structures` column counts premise structures for which a zero-parameter public declaration in the same file asserts or defines an inhabitant: **324 of 337 (96.1%)**. Of the 321 structures named `ModelAssumptions` (across 319 modules), **all 321 (100.0%) carry such a witness**—320 as direct constructions (`Nonempty` theorems, existential witness theorems, theorems whose conclusion is itself a `ModelAssumptions` term, concrete model `def`s, and one `Inhabited` instance), and `Dynamics/HopfBifurcation` through the public constructor `radialFamily_model`, which the zero-parameter theorems `supercritical_quintic`, `subcritical_quintic` and `spatial_suspension_attracting` instantiate at concrete arguments. The three other witnessed structures are `Dynamics/CenterManifold.ODEAssumptions`, `Dynamics/CenterManifold.RateAssumptions` and `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ThreeLevelAssumptions`. A further three structures are publicly constructible only through a constructor that consumes an already-witnessed structure—`PolymerAndSoftMatter/ZimmDynamics.ZimmModeAssumptions`, `PolymerAndSoftMatter/ZimmDynamics.ZimmViscoelasticAssumptions` and `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ParityAssumptions`—which brings the count of structures publicly constructible within their own file to **327/337 (97.0%)**; one structure, `Dynamics/HopfBifurcation.FlowAssumptions`, has a `private` witness only, bringing the count to 328/337 at kernel level; nine have no same-file witness (listed in §5.2). Of the 320 premise-bearing modules, **319 (99.7%) contain at least one witnessed structure**; the exception is `ComputationalChemistry/MolecularDynamics`, whose only premise structure is the proposition `MassAssumptions`.
 
 ## 3. Three-tier classification
 
@@ -622,34 +622,35 @@ Of the 320 premise-bearing modules, **65 carry a `## ModelAssumptions` docstring
 
 ### 5.2 Is the premise set satisfiable?
 
+> The satisfiability figures below were re-derived entry by entry from a read-only scan of the current source; each paragraph states the basis it uses.
 
-The satisfiability figures below were re-derived entry by entry from a read-only scan of the current source; each paragraph states the basis it uses.
+Satisfiability is witnessed by a same-file public declaration that takes no parameters and whose statement constructs, defines or asserts the existence of an inhabitant of the premise structure. Declarations that take parameters are counted separately: they show that an inhabitant can be built once one is already at hand, but they do not assert that one exists. Three bases are reported separately.
 
-Satisfiability is witnessed by a same-file declaration that constructs or exhibits an inhabitant of the premise structure. Three bases are reported separately.
+**(1) `ModelAssumptions` structures.** The 319 modules declare 321 structures named `ModelAssumptions` (several domains—`Dynamics`, `PolymerAndSoftMatter`, `QuantumChemistry`, `SpectroscopyAndPhotochemistry`, `Structure`—declare more than one premise structure per module). **All 321 (100.0%) carry a same-file public witness; none is left without one.**
 
-**(1) `ModelAssumptions` structures.** The 319 modules declare 321 structures named `ModelAssumptions` (several domains—`Dynamics`, `PolymerAndSoftMatter`, `QuantumChemistry`, `SpectroscopyAndPhotochemistry`, `Structure`—declare more than one premise structure per module). **311 of the 321 (96.9%) carry a same-file public witness**, and **307 of those are zero-binder**.
+- 320 rest on a direct zero-parameter declaration: a `Nonempty` theorem, an existential witness theorem (`∃ ..., ModelAssumptions ...`), a theorem whose conclusion is itself a `ModelAssumptions` term, a concrete model `def`, or an anonymous `instance : Inhabited ModelAssumptions`. Every form occurs in the source: `instance : Inhabited ModelAssumptions` (`ComputationalChemistry/GaussianIntegrals:772`); `def exampleModel : ModelAssumptions` (`Kinetics/Autocatalysis:643`, `OrganicAndInorganic/CyclohexaneConformersAndAValues:318`); `def unitChain : ModelAssumptions` (`PolymerAndSoftMatter/FreelyJointedChain:284`); `theorem modelAssumptions_nonempty : ModelAssumptions ...` (`MaterialsAndSolidState/SolidStateDiffusion:282`, `OrganicAndInorganic/SN2WaldenInversion:256`); and existential conclusions (`Thermodynamics/DeDonderAffinity:212`, `AnalyticalChemistry/PolyproticSpeciationAndTitration:452`). `Biochemistry/WymanLinkage` carries both `def twoSiteExample` and a parameterised `modelAssumptions_nonempty [Nonempty ι]`, and `ComputationalChemistry/KernelMachineLearningPotentials` witnesses the structure inside the zero-parameter `theorem covariance_only_counterexample`.
+- The remaining one is `Dynamics/HopfBifurcation.ModelAssumptions`. The public constructor `def radialFamily_model (d a b w c : ℝ) (hd : d ≠ 0) (ha : a ≠ 0) (hw : 0 < w) : ModelAssumptions (radialFamily d a b w c)` (`:1985`) builds an inhabitant for concrete data, and the zero-parameter public theorems `supercritical_quintic` (`:2008`), `subcritical_quintic` (`:2012`) and `spatial_suspension_attracting` (`:3360`) instantiate it at explicit arguments, so the premise set is publicly inhabited.
 
-- Four witnesses take parameters or typeclass assumptions: `Biochemistry/WymanLinkage` (`[Nonempty ι]`), `AnalyticalChemistry/PolyproticSpeciationAndTitration` (`{n : ℕ} (hn : 0 < n)`), `Dynamics/HopfBifurcation` (a branch-existence statement parameterised by `M : ModelAssumptions F`) and `OrganicAndInorganic/SN2WaldenInversion` (carried by `modelAssumptions_bridge`). Each still proves the premise set nonempty; it merely requires an instantiation.
-- One has a `private` witness only: `ComputationalChemistry/GaussianIntegrals` (`private theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := ⟨default⟩`). The kernel verifies nonemptiness, but the witness is not exported.
-- Nine have no same-file witness at all (neither public nor `private`):
+**(2) All premise structures.** Of the 337 premise structures, **324 (96.1%) carry a direct same-file public witness**: the 321 `ModelAssumptions` above plus three structures named otherwise—`Dynamics/CenterManifold.ODEAssumptions` (`def linearExample : ODEAssumptions ℝ ℝ`), `Dynamics/CenterManifold.RateAssumptions` (`def linearExampleRates : RateAssumptions linearExample.model`) and `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ThreeLevelAssumptions` (`def exampleLevels : ThreeLevelAssumptions`). Three further structures are publicly constructible within their own file only through a constructor that consumes an already-witnessed structure, which brings the count to **327/337 (97.0%)**:
+
+- `PolymerAndSoftMatter/ZimmDynamics.ZimmModeAssumptions` — `def canonicalZimmModeModel (M : ModelAssumptions) (nu : ℝ) : ZimmModeAssumptions nu`;
+- `PolymerAndSoftMatter/ZimmDynamics.ZimmViscoelasticAssumptions` — `def canonicalViscoelasticModel {nu : ℝ} (Z : ZimmModeAssumptions nu) (eta avogadro kBT : ℝ) : ZimmViscoelasticAssumptions Z eta avogadro kBT`;
+- `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ParityAssumptions` — `def parity (a : ThreeLevelAssumptions) : ParityAssumptions (Fin 3)`.
+
+One structure has a `private` witness only—`Dynamics/HopfBifurcation.FlowAssumptions`, constructed by `private theorem cutoff_model`—so **328/337** are inhabited within the file at kernel level. The remaining **nine** have no same-file witness at all:
 
 ```
-ComputationalChemistry/KernelMachineLearningPotentials
-ComputationalChemistry/PopulationAnalysis
-Kinetics/Autocatalysis
-MaterialsAndSolidState/SolidStateDiffusion
-OrganicAndInorganic/CyclohexaneConformersAndAValues
-PolymerAndSoftMatter/FreelyJointedChain
-Structure/TreeIsomorphism
-SurfaceAndCatalysis/SabatierOptimum
-Thermodynamics/DeDonderAffinity
+ComputationalChemistry/MolecularDynamics            MassAssumptions (: Prop)
+QuantumChemistry/CoupledCluster                     PerturbationModelAssumptions, FragmentSolutionAssumptions, PairModelAssumptions
+SpectroscopyAndPhotochemistry/TwoPhotonAbsorption  BandAssumptions, SecondColorAssumptions, TwoColorBandAssumptions, BeamAssumptions
+Structure/ValenceConstraints                        OrganicModelAssumptions
 ```
 
-**(2) All premise structures.** Of the 337 premise structures, 314 carry a same-file public witness; counting the `private` witness raises this to 315. The remaining 22 structures have none and 1 has a `private` witness only. Apart from the nine `ModelAssumptions` above, the unwitnessed structures are all named otherwise: `MassAssumptions` (`: Prop`) in `ComputationalChemistry/MolecularDynamics`; `PerturbationModelAssumptions`, `FragmentSolutionAssumptions` and `PairModelAssumptions` in `QuantumChemistry/CoupledCluster`; `ZimmModeAssumptions` and `ZimmViscoelasticAssumptions` in `PolymerAndSoftMatter/ZimmDynamics`; `BandAssumptions`, `SecondColorAssumptions`, `TwoColorBandAssumptions`, `BeamAssumptions`, `ParityAssumptions` and `ThreeLevelAssumptions` in `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption`; and `OrganicModelAssumptions` in `Structure/ValenceConstraints`.
+No declaration in these files asserts that an inhabitant exists: the structures appear only as hypotheses or as inputs to definitions.
 
-**(3) Modules.** **303 of the 320 premise-bearing modules** contain at least one publicly witnessed structure; 17 contain none, and exactly 16 of the 17 are the modules with an unwitnessed or `private`-only `ModelAssumptions` structure listed above.
+**(3) Modules.** **319 of the 320 premise-bearing modules (99.7%)** contain at least one witnessed structure. The single exception is `ComputationalChemistry/MolecularDynamics`, whose only premise structure is the proposition `MassAssumptions`, for which the file constructs no inhabitant.
 
-For the structures without a witness, or with a `private` witness only, the premises are algebraic, sign or regularity conditions on parameters supplied by the module's own theorems; the absence of a witness means that an explicit satisfiability statement has not been written, not that the premise set is known to be empty.
+For the nine structures without a witness, and for the `private` `FlowAssumptions`, the premises are algebraic, sign or regularity conditions on parameters supplied by the module's own theorems; the absence of a witness means that an explicit satisfiability statement has not been written, not that the premise set is known to be empty.
 
 ### 5.3 Is the conclusion strength matched to the premises?
 
