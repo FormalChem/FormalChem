@@ -497,3 +497,7 @@ import ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure
 import ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption
 import ChemPaperLib.Structure.HosoyaIndex
 import ChemPaperLib.Structure.TreeIsomorphism
+import ChemPaperLib.Dynamics.HopfBifurcation
+import ChemPaperLib.Kinetics.OscillatoryInstability
+import ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion
+import ChemPaperLib.QuantumChemistry.UniformElectronGas

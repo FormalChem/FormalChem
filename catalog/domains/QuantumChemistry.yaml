@@ -1,16 +1,4 @@
 domain: QuantumChemistry
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
-entries:
-  - id: CAT-QC-026
-    title: "Uniform electron gas and Dirac exchange energy"
-    target_path: "ChemPaperLib/QuantumChemistry/UniformElectronGas.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.ThomasFermi"
-    primary_reference: "Dirac, P.A.M., Note on exchange phenomena in the Thomas atom, Proceedings of the Cambridge Philosophical Society 26 (1930), 376-385."
-    key_theorems:
-      - "The exchange energy per electron of a spin-unpolarized uniform electron gas is proportional to the cube root of the density"
-      - "The exchange functional is the negative of three quarters of the electrostatic self-interaction of a homogeneous density of the same value"
-      - "The second functional derivative of the exchange functional is negative definite, so exchange is a convex contribution to the energy"
-    scope_notes: "Homogeneous electron gas exchange in the local density approximation, restricted to the exchange part. Non-claims: no correlation energy and no gradient corrections."
+entries: []

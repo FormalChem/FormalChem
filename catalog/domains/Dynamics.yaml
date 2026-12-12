@@ -1,17 +1,4 @@
 domain: Dynamics
 layer: 1
 layer_name: "Mathematical & Systems Foundations"
-entries:
-  - id: CAT-DYN-018
-    title: "Hopf bifurcation theorem for a simple imaginary pair"
-    target_path: "ChemPaperLib/Dynamics/HopfBifurcation.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.CenterManifold"
-    primary_reference: "Guckenheimer, J. and Holmes, P., Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields (1983), Ch. 3."
-    key_theorems:
-      - "A one-parameter family with a simple pair of purely imaginary eigenvalues and nonzero crossing speed admits a branch of periodic orbits emanating from the equilibrium"
-      - "The direction of the branch and its stability are determined by the first Lyapunov coefficient"
-      - "The Hopf branch reduces, on a two-dimensional center manifold, to the normal form with cubic correction"
-    scope_notes: "One-parameter families of sufficiently smooth planar-type flows near an equilibrium with a simple imaginary eigenvalue pair. Non-claims: no degenerate Hopf cases and no explicit formulas beyond the first Lyapunov coefficient."
+entries: []
