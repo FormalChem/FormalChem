@@ -2,34 +2,6 @@ domain: StatisticalMechanics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-STAT-003
-    title: "Two-level system, Schottky anomaly and negative temperature"
-    target_path: "ChemPaperLib/StatisticalMechanics/TwoLevelSystem.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
-    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 3"
-    key_theorems:
-      - "The population ratio of the upper to the lower level equals the exponential of minus beta times the level gap."
-      - "The heat capacity of a two-level system has a single maximum at a temperature of order the level gap, the Schottky anomaly."
-      - "A population inversion of a bounded spectrum corresponds to a negative microcanonical temperature, and the entropy is a decreasing function of energy there."
-    scope_notes: "Noninteracting two-level subsystems in thermal contact with a bath, or isolated with fixed total energy. Negative temperature statements apply only to systems with an upper energy bound."
-
-  - id: CAT-STAT-007
-    title: "Equivalence of microcanonical and canonical ensembles"
-    target_path: "ChemPaperLib/StatisticalMechanics/EnsembleEquivalence.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
-    primary_reference: "Hill, Statistical Mechanics: Principles and Selected Applications (1956), Ch. 2"
-    key_theorems:
-      - "The relative energy fluctuation in the canonical ensemble is of order one over the square root of the particle number."
-      - "The canonical and microcanonical entropies agree to leading order in the particle number for systems with short-range interactions."
-      - "Thermodynamic intensive quantities computed in the two ensembles coincide in the thermodynamic limit."
-    scope_notes: "Systems with short-range interactions and a stable thermodynamic limit; long-range interacting systems, small systems and phase coexistence are excluded from the equivalence statement."
-
   - id: CAT-STAT-009
     title: "Debye model, phonon density of states and the low-temperature T-cubed law"
     target_path: "ChemPaperLib/StatisticalMechanics/DebyeModel.lean"
@@ -183,20 +155,6 @@ entries:
       - "The recursion has a trivial stable fixed point at zero coupling and an unstable fixed point at infinite coupling."
       - "Linearizing the recursion about a fixed point gives the scaling dimension of the coupling and hence the correlation length exponent."
     scope_notes: "Real-space decimation for nearest-neighbour Ising chains with uniform coupling; the one-dimensional recursion is exact. Approximate schemes in higher dimensions are not asserted as exact."
-
-  - id: CAT-STAT-025
-    title: "Free energy perturbation and thermodynamic integration"
-    target_path: "ChemPaperLib/StatisticalMechanics/FreeEnergyPerturbation.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
-    primary_reference: "Zwanzig, High-Temperature Equation of State by a Perturbation Method I, Journal of Chemical Physics 22 (1954), 1420-1426"
-    key_theorems:
-      - "The free energy difference between two Hamiltonians equals minus k T times the logarithm of the reference average of the exponential of minus beta times the perturbation."
-      - "The exponential average converges to the exact free energy difference for any perturbation strength, whereas its second-order cumulant truncation is only approximate."
-      - "Thermodynamic integration of the derivative of the free energy along a coupling parameter reproduces the same free energy difference."
-    scope_notes: "Classical canonical ensembles with Hamiltonians differing by a bounded perturbation and convergent exponential moments; sampling error is not modelled. Quantum free energy estimation is excluded."
 
   - id: CAT-STAT-026
     title: "Hard-sphere fluid, Percus-Yevick contact value and Carnahan-Starling equation"

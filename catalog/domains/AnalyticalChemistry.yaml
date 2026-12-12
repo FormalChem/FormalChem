@@ -1,17 +1,4 @@
 domain: AnalyticalChemistry
 layer: 3
 layer_name: "Chemical Subdisciplines & Computation"
-entries:
-  - id: CAT-ANA-010
-    title: "Extended Debye-Huckel finite-ion-size activity corrections"
-    target_path: "ChemPaperLib/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.DebyeHuckelActivity"
-    primary_reference: "Robinson and Stokes, Electrolyte Solutions (2nd ed., 1959), Ch. 3"
-    key_theorems:
-      - "Building on ChemPaperLib.Electrochemistry.DebyeHuckelActivity, the extended Debye-Huckel law log10 gamma_pm = -A_10 |z_+ z_-| sqrt(I) / (1 + B a sqrt(I)) is strictly decreasing in ionic strength I > 0 for positive ion-size parameter a"
-      - "As ionic strength I tends to zero, the extended law converges asymptotically to the limiting law log10 gamma_pm = -A_10 |z_+ z_-| sqrt(I), with strictly positive finite-size correction relative to the limiting law for all I > 0"
-      - "The stoichiometrically weighted mean ionic activity coefficient gamma_pm = (gamma_+^nu_+ * gamma_-^nu_-)^(1/(nu_+ + nu_-)) is invariant under electroneutrality-preserving single-ion gauge shifts"
-    scope_notes: "Primitive electrolyte model with point or finite-size ions in a continuous dielectric; valid only at low ionic strength and makes no claim in concentrated or ion-paired solutions."
+entries: []

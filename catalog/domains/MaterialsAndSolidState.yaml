@@ -2,20 +2,6 @@ domain: MaterialsAndSolidState
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-MAT-007
-    title: "Point defect equilibria in crystals"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/PointDefects.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity"
-    primary_reference: "Kittel, C., Introduction to Solid State Physics, 8th ed. (2005), Wiley, Ch. 20."
-    key_theorems:
-      - "For Schottky defects the equilibrium site fraction satisfies n/N = exp(-Delta H_s/(2 k_B T)), and for Frenkel pairs n = sqrt(N N_i) exp(-Delta H_f/(2 k_B T))."
-      - "The defect concentration at fixed composition is strictly increasing in temperature whenever the formation enthalpy is positive."
-      - "The Frenkel concentration increases with the square root of the number of interstitial sites, so it is strictly increasing in that capacity at fixed temperature."
-    scope_notes: "Non-interacting defects in thermal equilibrium with a perfect lattice, with negligible defect-defect interaction. Excludes defect clustering, charge compensation by dopants, and defect migration kinetics; only equilibrium concentrations are asserted."
-
   - id: CAT-MAT-011
     title: "Drude model and metallic conduction"
     target_path: "ChemPaperLib/MaterialsAndSolidState/DrudeConductivity.lean"
@@ -59,49 +45,6 @@ entries:
       - "For all positive temperatures T, C_V(T) lies strictly between zero and the Dulong-Petit upper bound 3 N k_B, and increases strictly as Theta_D decreases at fixed T."
       - "The Debye temperature Theta_D = (hbar v_s / k_B) (6 pi^2 N / V)^(1/3) scales linearly with the effective acoustic velocity v_s and inversely with atomic spacing."
     scope_notes: "Isotropic elastic continuum crystal model extending ChemPaperLib.StatisticalMechanics.DebyeModel with universal scaling, strict monotonicity, and elastic-velocity parameter relations; excludes optical branches and anharmonicity."
-
-  - id: CAT-MAT-015
-    title: "Madelung sums and ionic lattice stability"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/MadelungLattice.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.MaterialsAndSolidState.BornLandeLattice"
-    primary_reference: "Kittel, C., Introduction to Solid State Physics, 8th ed. (2005), Wiley, Ch. 3."
-    key_theorems:
-      - "The Coulomb energy per ion pair of an infinite ionic lattice is -M z^2 e^2/(4 pi eps_0 r_0), where the Madelung constant M is a purely geometric lattice sum."
-      - "For the sodium chloride structure the shell-by-shell alternating sum converges to M = 1.7476, but the naive term-by-term sum diverges and neutrality of successive shells is required."
-      - "The Madelung constant depends only on lattice geometry, so structures with the same coordination pattern share the same constant up to a scale fixed by the nearest-neighbour distance."
-    scope_notes: "Point charges on rigid lattice sites in vacuum with a uniform neutralizing background implied by shell neutrality. Excludes polarizability, covalency and surface termination; the conditional convergence statement is part of the theorem, not an approximation."
-
-  - id: CAT-MAT-016
-    title: "Classical nucleation theory and the critical nucleus"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/ClassicalNucleation.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.LegendreStability"
-      - "ChemPaperLib.MaterialsAndSolidState.AvramiKinetics"
-    primary_reference: "Kelton, K. F. and Greer, A. L., Nucleation in Condensed Matter (2010), Pergamon, Ch. 2."
-    key_theorems:
-      - "The free energy of a spherical nucleus of radius r is Delta G(r) = 4 pi r^2 gamma - (4/3) pi r^3 Delta G_v for a positive driving force Delta G_v."
-      - "The critical radius is r* = 2 gamma/Delta G_v and the barrier is Delta G* = 16 pi gamma^3/(3 Delta G_v^2), with r* strictly decreasing and Delta G* strictly decreasing in the driving force."
-      - "The steady-state nucleation rate is proportional to exp(-Delta G*/(k_B T)) and increases exponentially with undercooling through the driving force."
-    scope_notes: "Spherical nucleus with a sharp interface and bulk free-energy difference, neglecting elastic strain and nucleus shape anisotropy. Excludes heterogeneous nucleation on substrates, transient nucleation and size-dependent surface energy; the exponential rate law is a steady-state approximation."
-
-  - id: CAT-MAT-020
-    title: "Scheil solidification and solute segregation"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/ScheilSolidification.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.MaterialsAndSolidState.LeverRule"
-    primary_reference: "Porter, D. A., Easterling, K. E. and Sherif, M. Y., Phase Transformations in Metals and Alloys, 3rd ed. (2009), CRC Press, Ch. 4."
-    key_theorems:
-      - "With complete liquid mixing, no solid diffusion and a constant partition coefficient k, solute conservation gives c_s = k c_0 (1 - f_s)^(k - 1) as a function of solid fraction."
-      - "For k < 1 the solid composition is strictly increasing in the solid fraction and diverges as the solid fraction approaches one."
-      - "The solid fraction at which the liquid reaches a given eutectic composition is explicitly (1 - k) log-law in the composition ratio, and it increases with the partition coefficient."
-    scope_notes: "Planar solidification front, constant partition coefficient, no solid-state diffusion, and complete mixing in the liquid. Excludes convection, dendrite morphology and back-diffusion; the divergence at complete solidification signals the model limit."
 
   - id: CAT-MAT-021
     title: "Gruneisen relation between thermal expansion and heat capacity"

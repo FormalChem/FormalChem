@@ -2,20 +2,6 @@ domain: SurfaceAndCatalysis
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-SURF-016
-    title: "Surface diffusion as a random walk"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/SurfaceDiffusion.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw"
-    primary_reference: "Chorkendorff, I. and Niemantsverdriet, J. W., Concepts of Modern Catalysis and Kinetics (2003), Wiley-VCH, Ch. 3."
-    key_theorems:
-      - "For an unbiased nearest-neighbour random walk in one dimension with jump length lambda and jump rate Gamma, the mean square displacement after n jumps is n lambda^2 and the variance grows linearly in time."
-      - "The tracer diffusion coefficient is D = lambda^2 Gamma / 2 in one dimension and D = lambda^2 Gamma / 6 in three dimensions."
-      - "With an Arrhenius jump rate the diffusivity D = D_0 exp(-E_d/(R T)) is strictly increasing in temperature for E_d > 0."
-    scope_notes: "Unbiased, uncorrelated hops with a single jump length and constant hop rate. Excludes correlated jumps, directional bias from gradients, and adsorbate-adsorbate blocking; only mean square displacement and the diffusion coefficient are asserted."
-
   - id: CAT-SURF-020
     title: "Sabatier optimum for a two-step catalytic cycle"
     target_path: "ChemPaperLib/SurfaceAndCatalysis/SabatierOptimum.lean"

@@ -100,35 +100,6 @@ entries:
       - "For parameters just above the critical value the system possesses a stable limit cycle whose amplitude grows as the square root of the excess parameter."
     scope_notes: "Two-variable trimolecular Brusselator model in a well-mixed isothermal reactor; the bifurcation theorems are applied under smoothness and genericity hypotheses. Spatial diffusion and noise-induced oscillations are excluded."
 
-  - id: CAT-KIN-019
-    title: "Kramers escape rate and the friction turnover"
-    target_path: "ChemPaperLib/Kinetics/KramersEscape.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.DiffusionControlled"
-    primary_reference: "Kramers, Brownian Motion in a Field of Force and the Diffusion Model of Chemical Reactions, Physica 7 (1940), 284-304"
-    key_theorems:
-      - "In the strong-friction limit the escape rate over a barrier is proportional to the inverse friction coefficient times the exponential of minus the barrier height over k T."
-      - "In the weak-friction limit the escape rate is proportional to the friction coefficient, so the rate vanishes as friction goes to zero."
-      - "The rate as a function of friction has an interior maximum, the Kramers turnover."
-    scope_notes: "One-dimensional Langevin dynamics in a smooth double-well potential with a high barrier compared to k T; the prefactors are those of the parabolic barrier and well approximations. Quantum tunneling corrections are excluded."
-
-  - id: CAT-KIN-020
-    title: "Campbell degree of rate control and microkinetic sensitivity summation"
-    target_path: "ChemPaperLib/Kinetics/SurfaceCatalysis.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood"
-      - "ChemPaperLib.SurfaceAndCatalysis.EleyRideal"
-    primary_reference: "Campbell, C. T., Future directions and industrial perspectives micro- and macro-kinetics: their relationship in heterogeneous catalysis, Topics in Catalysis 1 (1994), 353-366"
-    key_theorems:
-      - "For a steady-state catalytic mechanism with elementary forward and reverse rate constants scaled at fixed equilibrium constants, the degree of rate control X_RC,i equals the normalized partial derivative d ln r / d ln k_i."
-      - "The sum of the degrees of rate control over all transition states in a single-pathway catalytic network equals one (Campbell summation identity)."
-      - "A single rate-determining step is the special case where one step has degree of rate control equal to one and all other steps have zero degree of rate control."
-    scope_notes: "Steady-state microkinetic mechanisms with differentiable rate laws; builds on the Langmuir-Hinshelwood and Eley-Rideal rate laws in ChemPaperLib.SurfaceAndCatalysis without duplicating them. Excludes mass-transport limitations and deactivation."
-
   - id: CAT-KIN-022
     title: "Mean-field limit and the law of large numbers for mass-action kinetics"
     target_path: "ChemPaperLib/Kinetics/MeanFieldLimit.lean"
@@ -156,31 +127,3 @@ entries:
       - "The sum of flux control coefficients over all enzymes of an unbranched pathway equals one."
       - "The elasticity of a rate with respect to its substrate and the control coefficients satisfy the connectivity theorem at a steady state."
     scope_notes: "Steady-state enzyme networks linearized about a stable reference state, with rate laws differentiable in metabolite concentrations; time-dependent control and large perturbations are excluded."
-
-  - id: CAT-KIN-024
-    title: "Bigeleisen kinetic isotope effect theory from transition-state partition functions"
-    target_path: "ChemPaperLib/Kinetics/KineticIsotopeEffect.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.TransitionStateTheory"
-    primary_reference: "Bigeleisen, J., The relative reaction velocities of isotopic molecules, Journal of Chemical Physics 17 (1949), 675-678"
-    key_theorems:
-      - "In semiclassical harmonic transition-state theory the kinetic isotope rate ratio k_1/k_2 factors into the imaginary reaction-coordinate frequency ratio (nu_1^dagger / nu_2^dagger) times the Bigeleisen-Mayer reduced partition-function ratio of reactants over transition states."
-      - "Under the Teller-Redlich product rule, translational and rotational mass/inertia factors cancel into ratios of vibrational frequencies, leaving a purely vibrational and reaction-coordinate expression."
-      - "In the high-temperature classical limit the vibrational zero-point and excitation factors tend to one, so k_1/k_2 approaches the temperature-independent imaginary-frequency ratio nu_1^dagger / nu_2^dagger."
-    scope_notes: "Semiclassical transition-state theory with Born-Oppenheimer isotope-invariant potential energy surfaces and harmonic vibrations (citing Bigeleisen 1949 for kinetic rate ratios, distinct from Bigeleisen-Mayer 1947 equilibrium exchange). Tunneling and anharmonic corrections are excluded."
-
-  - id: CAT-KIN-026
-    title: "Activation volume and the pressure dependence of rate constants"
-    target_path: "ChemPaperLib/Kinetics/ActivationVolume.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.TransitionStateTheory"
-    primary_reference: "Evans and Polanyi, Some Applications of the Transition State Method, Transactions of the Faraday Society 31 (1935), 875-894"
-    key_theorems:
-      - "The isothermal pressure derivative of the logarithm of the rate constant equals minus the activation volume divided by R T."
-      - "A negative activation volume accelerates the reaction under pressure, indicating an associative rate-determining step."
-      - "For an elementary step the activation volume is the difference between the partial molar volume of the activated complex and the sum of reactant partial molar volumes."
-    scope_notes: "Condensed-phase elementary reaction with a well-defined activated complex and pressure-independent activation volume to first order; phase changes and solvent compressibility anomalies are excluded."

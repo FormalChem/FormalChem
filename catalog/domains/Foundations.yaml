@@ -15,17 +15,3 @@ entries:
       - "The optimal matching between two eigenvalue multisets is given by sorting in the same order"
       - "The eigenvalue map is Lipschitz continuous with respect to the Frobenius norm"
     scope_notes: "Finite Hermitian matrices. Non-claims: no optimal constants for unitarily invariant norms other than Frobenius and spectral norms discussed explicitly, no normal-matrix generalization."
-
-  - id: CAT-FOUND-021
-    title: "Logarithmic norm bounds for linear evolution"
-    target_path: "ChemPaperLib/Foundations/LogarithmicNorm.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Foundations.Gershgorin"
-    primary_reference: "Soderlind, G., The logarithmic norm. History and modern theory, BIT Numerical Mathematics 46 (2006), 631-652."
-    key_theorems:
-      - "The logarithmic norm of a matrix bounds the growth rate of the norm of any solution of the corresponding linear evolution equation"
-      - "The logarithmic norm with respect to the Euclidean norm equals the largest eigenvalue of the symmetric part"
-      - "If the logarithmic norm is negative then the evolution is a strict contraction in the corresponding norm at every positive time"
-    scope_notes: "Finite real matrices and continuous-time linear evolution. Non-claims: no nonlinear stability theory and no sharpness claims for nonnormal matrices."

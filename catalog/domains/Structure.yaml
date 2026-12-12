@@ -15,20 +15,6 @@ entries:
       - "The rooted tree counts with degree bound four are obtained as the coefficients of a composition of the cycle index of the symmetric group with the generating function itself"
     scope_notes: "Unlabelled finite trees with a fixed degree bound and asymptotics stated at the level of existence of the limit constant. Non-claims: no exact closed form and no enumeration of chemical graphs with cycles."
 
-  - id: CAT-STR-006
-    title: "Matrix-tree theorem for molecular skeletons"
-    target_path: "ChemPaperLib/Structure/MolecularSpanningTrees.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.Foundations.MatrixTree"
-      - "ChemPaperLib.Structure.MolecularGraph"
-    primary_reference: "Biggs, N., Algebraic Graph Theory (2nd ed., 1993), Ch. 6."
-    key_theorems:
-      - "The number of acyclic spanning subgraphs of a molecular graph equals any cofactor of its Laplacian"
-      - "For a molecular graph with v vertices and e edges, the coefficient of the linear term of the Laplacian characteristic polynomial equals v times the number of spanning trees"
-      - "A connected molecular graph with a single cycle has spanning tree count equal to the cycle length"
-    scope_notes: "Finite simple molecular graphs with the hydrogen-suppressed convention. Non-claims: no weighted tree counting with non unit weights and no enumeration of spanning forests of fixed size."
-
   - id: CAT-STR-010
     title: "Sachs theorem on the characteristic polynomial of a graph"
     target_path: "ChemPaperLib/Structure/SachsTheorem.lean"
@@ -80,19 +66,6 @@ entries:
       - "Equality in the McClelland bound holds exactly for acyclic structures in the stated model class"
       - "The bound is monotone in the number of edges for a fixed number of vertices"
     scope_notes: "Huckel models of alternant hydrocarbons at half filling. Non-claims: no refined bounds involving degree sequences and no claims for nonalternant systems."
-
-  - id: CAT-STR-014
-    title: "Randic connectivity index and its bounds"
-    target_path: "ChemPaperLib/Structure/ConnectivityIndex.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.Structure.DegreeSequences"
-    primary_reference: "Randic, M., Characterization of molecular branching, Journal of the American Chemical Society 97 (1975), 6609-6615."
-    key_theorems:
-      - "The Randic index of a molecular graph is the sum over edges of inverse square roots of the product of endpoint degrees"
-      - "For a tree on n vertices the Randic index is bounded by half of n minus one with equality only for paths in the stated range"
-      - "The Randic index is invariant under graph isomorphism and additive over connected components"
-    scope_notes: "Finite simple molecular graphs with degrees between one and four. Non-claims: no correlation with experimental boiling points and no uniqueness of the inverse problem."
 
   - id: CAT-STR-016
     title: "Hosoya index and matching counts of paths"

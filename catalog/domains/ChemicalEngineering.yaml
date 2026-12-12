@@ -31,21 +31,6 @@ entries:
       - "The number of ideal stages is strictly decreasing in the reflux ratio and bounded below by the Fenske minimum-stage count at total reflux."
     scope_notes: "Binary distillation with constant molar overflow, saturated liquid feed and a single feed stage. Excludes non-ideal VLE, variable overflow and multiple feeds; the stage count is the integer obtained by the graphical recursion."
 
-  - id: CAT-CHE-016
-    title: "Adiabatic energy balance and steady-state multiplicity"
-    target_path: "ChemPaperLib/ChemicalEngineering/AdiabaticReactor.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.Reactors"
-      - "ChemPaperLib.ChemicalEngineering.ReactionEnthalpy"
-    primary_reference: "Fogler, H. S., Elements of Chemical Reaction Engineering, 5th ed. (2016), Prentice Hall, Ch. 12."
-    key_theorems:
-      - "For a steady adiabatic stirred tank with constant heat capacities the energy balance is linear in conversion, giving T = T_0 + (Delta H_r/(sum of theta_i C_pi)) X."
-      - "Steady states are intersections of the mass-balance curve and this energy-balance line, and multiple intersections correspond to multiple steady states with alternating stability."
-      - "At fixed residence time the adiabatic temperature rise is strictly increasing in conversion and proportional to the magnitude of the reaction enthalpy."
-    scope_notes: "Lumped adiabatic reactor with constant density, constant heat capacities and a single reaction. Excludes heat exchange, axial gradients and thermal runaway dynamics; multiplicity is an algebraic statement about the intersection count."
-
   - id: CAT-CHE-017
     title: "Underwood equations for minimum reflux"
     target_path: "ChemPaperLib/ChemicalEngineering/UnderwoodReflux.lean"
@@ -59,32 +44,3 @@ entries:
       - "Given the roots, the minimum reflux ratio satisfies sum of alpha_i x_Di/(alpha_i - theta) = R_min + 1."
       - "The minimum reflux ratio is strictly increasing in the feed quality q and in the specified distillate purity, and it tends to zero as the separation becomes trivial."
     scope_notes: "Multicomponent distillation with constant relative volatilities, constant molar overflow and a single feed. Excludes non-ideal VLE and multiple feeds; the roots are those of the Underwood polynomial obtained by clearing denominators."
-
-  - id: CAT-CHE-018
-    title: "Axial dispersion model and its residence time variance"
-    target_path: "ChemPaperLib/ChemicalEngineering/AxialDispersion.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.ResidenceTimeDistribution"
-    primary_reference: "Fogler, H. S., Elements of Chemical Reaction Engineering, 5th ed. (2016), Prentice Hall, Ch. 16."
-    key_theorems:
-      - "The axial dispersion model gives the dimensionless variance of the residence time distribution as 2/Pe - 2(1 - exp(-Pe))/Pe^2 for open-open boundary conditions."
-      - "The model interpolates between plug flow as the Peclet number tends to infinity and complete mixing as it tends to zero, with the variance decreasing monotonically in Pe."
-      - "At fixed space time the conversion of a first-order reaction increases monotonically with the Peclet number."
-    scope_notes: "One-dimensional plug flow superimposed on Fickian axial dispersion with a constant dispersion coefficient. Excludes radial gradients and adsorption; the variance formula depends on the chosen boundary conditions and only open-open is asserted here."
-
-  - id: CAT-CHE-019
-    title: "Solution-diffusion model of membrane gas separation"
-    target_path: "ChemPaperLib/ChemicalEngineering/MembraneSeparation.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.FickDiffusion"
-      - "ChemPaperLib.ChemicalEngineering.HenryLaw"
-    primary_reference: "Wankat, P. C., Separation Process Engineering, 3rd ed. (2012), Prentice Hall, Ch. 17."
-    key_theorems:
-      - "In the solution-diffusion model the permeability is the product of solubility and diffusivity, and the ideal selectivity is the ratio of permeabilities of the two components."
-      - "For a binary feed the retentate and permeate compositions satisfy the component material balances with the stage cut, and the permeate composition is the flow-weighted average of the local permeate."
-      - "The achievable separation factor is bounded by the ratio of permeances and increases with the pressure ratio across the membrane."
-    scope_notes: "Isothermal permeation through a dense homogeneous membrane with constant permeabilities and negligible concentration polarization. Excludes asymmetric and mixed-matrix membranes, plasticization and countercurrent module design; the bound concerns a single-stage module."
