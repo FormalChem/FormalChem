@@ -2,36 +2,6 @@ domain: MaterialsAndSolidState
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-MAT-012
-    title: "Carrier statistics and the mass-action law in semiconductors"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/SemiconductorCarriers.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.MaterialsAndSolidState.DrudeConductivity"
-      - "ChemPaperLib.StatisticalMechanics.BoltzmannGibbs"
-    primary_reference: "Kittel, C., Introduction to Solid State Physics, 8th ed. (2005), Wiley, Ch. 8."
-    key_theorems:
-      - "For a non-degenerate semiconductor the electron and hole densities satisfy the mass-action law n p = n_i^2 with n_i^2 = N_C N_V exp(-E_g/(k_B T))."
-      - "The intrinsic Fermi level is E_i = (E_C + E_V)/2 + (3/4) k_B T ln(m_h/m_e), which reduces to mid-gap for equal effective masses."
-      - "The intrinsic carrier density is strictly increasing in temperature and vanishes as the temperature tends to zero, and doping shifts the majority carrier density while preserving n p = n_i^2."
-    scope_notes: "Parabolic bands, Boltzmann statistics and negligible compensation. Excludes degeneracy, band-gap narrowing at high doping and temperature-dependent effective masses; the mass-action statement holds only where the Boltzmann approximation is valid."
-
-  - id: CAT-MAT-014
-    title: "Debye temperature scaling, monotonicity and sound-velocity bounds in solids"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/DebyeHeatCapacity.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity"
-      - "ChemPaperLib.StatisticalMechanics.DebyeModel"
-    primary_reference: "Debye, P., Zur Theorie der spezifischen Warmen, Ann. Phys. 344 (1912) 789-839."
-    key_theorems:
-      - "Building on the phonon density of states and asymptotic limits in ChemPaperLib.StatisticalMechanics.DebyeModel, the reduced Debye heat capacity C_V / (3 N k_B) is a universal strictly increasing function of the dimensionless ratio T / Theta_D alone (law of corresponding states for lattice heat capacity)."
-      - "For all positive temperatures T, C_V(T) lies strictly between zero and the Dulong-Petit upper bound 3 N k_B, and increases strictly as Theta_D decreases at fixed T."
-      - "The Debye temperature Theta_D = (hbar v_s / k_B) (6 pi^2 N / V)^(1/3) scales linearly with the effective acoustic velocity v_s and inversely with atomic spacing."
-    scope_notes: "Isotropic elastic continuum crystal model extending ChemPaperLib.StatisticalMechanics.DebyeModel with universal scaling, strict monotonicity, and elastic-velocity parameter relations; excludes optical branches and anharmonicity."
-
   - id: CAT-MAT-021
     title: "Gruneisen relation between thermal expansion and heat capacity"
     target_path: "ChemPaperLib/MaterialsAndSolidState/GruneisenExpansion.lean"

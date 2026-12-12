@@ -1,17 +1,4 @@
 domain: ChemicalEngineering
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
-entries:
-  - id: CAT-CHE-017
-    title: "Underwood equations for minimum reflux"
-    target_path: "ChemPaperLib/ChemicalEngineering/UnderwoodReflux.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.McCabeThiele"
-    primary_reference: "Underwood, A. J. V., Fractional distillation of multicomponent mixtures, Chem. Eng. Prog. 44 (1948) 603-614."
-    key_theorems:
-      - "The Underwood roots satisfy sum of alpha_i z_i/(alpha_i - theta) = 1 - q, and each root lies between consecutive relative volatilities."
-      - "Given the roots, the minimum reflux ratio satisfies sum of alpha_i x_Di/(alpha_i - theta) = R_min + 1."
-      - "The minimum reflux ratio is strictly increasing in the feed quality q and in the specified distillate purity, and it tends to zero as the separation becomes trivial."
-    scope_notes: "Multicomponent distillation with constant relative volatilities, constant molar overflow and a single feed. Excludes non-ideal VLE and multiple feeds; the roots are those of the Underwood polynomial obtained by clearing denominators."
+entries: []
