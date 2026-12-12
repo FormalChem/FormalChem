@@ -2,20 +2,6 @@ domain: StatisticalMechanics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-STAT-011
-    title: "Bose-Einstein condensation of the ideal Bose gas"
-    target_path: "ChemPaperLib/StatisticalMechanics/BoseEinsteinCondensation.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.PlanckRadiation"
-    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 7"
-    key_theorems:
-      - "The critical temperature is the temperature at which the thermal de Broglie wavelength cubed equals the inverse number density."
-      - "Below the critical temperature the ground-state occupation is a positive fraction of the particle number that scales as one minus the three-halves power of the reduced temperature."
-      - "Below the critical temperature the chemical potential is pinned at the ground-state energy and cannot follow the ideal-gas prediction."
-    scope_notes: "Noninteracting bosons in a three-dimensional box in the thermodynamic limit; interactions, finite-size rounding and lower-dimensional cases are excluded. The treatment uses the continuum density of states with the ground state handled separately."
-
   - id: CAT-STAT-016
     title: "Landau free energy expansion and second-order phase transitions"
     target_path: "ChemPaperLib/StatisticalMechanics/LandauTheory.lean"
@@ -71,17 +57,3 @@ entries:
       - "The recursion has a trivial stable fixed point at zero coupling and an unstable fixed point at infinite coupling."
       - "Linearizing the recursion about a fixed point gives the scaling dimension of the coupling and hence the correlation length exponent."
     scope_notes: "Real-space decimation for nearest-neighbour Ising chains with uniform coupling; the one-dimensional recursion is exact. Approximate schemes in higher dimensions are not asserted as exact."
-
-  - id: CAT-STAT-026
-    title: "Hard-sphere fluid, Percus-Yevick contact value and Carnahan-Starling equation"
-    target_path: "ChemPaperLib/StatisticalMechanics/HardSphereFluid.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.StructureFactor"
-    primary_reference: "Carnahan and Starling, Equation of State for Nonattracting Rigid Spheres, Journal of Chemical Physics 51 (1969), 635-636"
-    key_theorems:
-      - "The Percus-Yevick closure for hard spheres gives a contact value of the pair correlation function equal to one plus half the packing fraction divided by the square of one minus the packing fraction."
-      - "The Carnahan-Starling compressibility factor equals one plus packing fraction plus packing fraction squared minus packing fraction cubed, all divided by the cube of one minus the packing fraction."
-      - "The Carnahan-Starling equation reproduces the first three virial coefficients of the hard-sphere fluid exactly."
-    scope_notes: "Classical hard-sphere fluid with pair potential infinite inside diameter sigma and zero outside; the Percus-Yevick solution is an approximation whose contact-value virial pressure differs from the exact one above third order."

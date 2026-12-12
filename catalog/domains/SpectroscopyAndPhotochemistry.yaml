@@ -2,34 +2,6 @@ domain: SpectroscopyAndPhotochemistry
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-SPEC-008
-    title: "Fermi golden rule and the regime of exponential decay"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.TwoLevelRabi"
-    primary_reference: "Cohen-Tannoudji, Diu and Laloe, Quantum Mechanics (1977), Ch. XIII"
-    key_theorems:
-      - "The first-order transition rate into a continuum equals two pi over hbar times the squared coupling matrix element times the density of final states at energy conservation."
-      - "The survival probability of the initial state decays exponentially at times long compared with the inverse level spacing but short compared with the recurrence time."
-      - "The golden rule rate is proportional to the square of the perturbation strength in the perturbative regime."
-    scope_notes: "Time-dependent perturbation theory to first order with a quasi-continuum of final states and a smooth density of states; strong-coupling Rabi physics and short-time quadratic growth are excluded from the rate statement."
-
-  - id: CAT-SPEC-012
-    title: "Zeeman effect, Lande g-factor and magnetic sublevel splitting"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/ZeemanEffect.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols"
-    primary_reference: "Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. V"
-    key_theorems:
-      - "In a weak magnetic field each level splits linearly in the magnetic quantum number with spacing proportional to the Lande g-factor and the field strength."
-      - "The Lande g-factor reduces to one for pure orbital angular momentum and to two for pure spin angular momentum."
-      - "The electric dipole selection rules on magnetic quantum numbers produce the normal Zeeman triplet pattern for singlet transitions and anomalous patterns otherwise."
-    scope_notes: "Weak-field limit where the Zeeman splitting is small compared with spin-orbit splitting; the Paschen-Back strong-field regime and molecular rotational Zeeman effects are excluded."
-
   - id: CAT-SPEC-014
     title: "Hyperfine structure from nuclear spin coupling"
     target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/HyperfineStructure.lean"
@@ -44,20 +16,6 @@ entries:
       - "Electric dipole selection rules require no change of nuclear spin and allow changes of F consistent with the electronic transition selection rules."
     scope_notes: "First-order hyperfine interaction for a single nucleus with spin, in the weak-field limit; quadrupole coupling constants and second-order effects are treated only as given parameters."
 
-  - id: CAT-SPEC-016
-    title: "Foerster resonance energy transfer and the sixth-power distance law"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/ResonanceEnergyTransfer.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy"
-    primary_reference: "Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed. (2006), Ch. 13"
-    key_theorems:
-      - "The energy transfer rate between a donor and an acceptor is proportional to the inverse sixth power of their separation."
-      - "The transfer efficiency equals the Foerster radius to the sixth power divided by the sum of that quantity and the separation to the sixth power."
-      - "The Foerster radius is determined by the donor quantum yield, the orientation factor and the spectral overlap integral of donor emission with acceptor absorption."
-    scope_notes: "Weak dipole-dipole coupling in the Foerster regime with fixed relative orientation and point dipoles; strong-coupling coherent transfer and distance distributions are excluded."
-
   - id: CAT-SPEC-017
     title: "Two-photon absorption and its quadratic intensity dependence"
     target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean"
@@ -71,31 +29,3 @@ entries:
       - "The two-photon transition amplitude is a sum over intermediate states of products of dipole matrix elements divided by energy denominators."
       - "Two-photon selection rules relax the parity restriction of one-photon absorption, so transitions forbidden for one photon can be allowed for two."
     scope_notes: "Perturbative weak-field regime with monochromatic beams and a nonresonant intermediate state; saturation, multiphoton ionization and strong-field effects are excluded."
-
-  - id: CAT-SPEC-021
-    title: "Kasha exciton coupling, Davydov splitting and dimer selection rules"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.FranckCondon"
-    primary_reference: "Kasha, Energy Transfer Mechanisms and the Molecular Exciton Model for Molecular Aggregates, Radiation Research 20 (1963), 55-70"
-    key_theorems:
-      - "Two identical chromophores coupled by a dipole-dipole interaction split the excited state into two exciton levels separated by twice the coupling energy."
-      - "The signs and magnitudes of the two transition dipole moments follow from the relative orientation of the monomers, so the geometry fixes which exciton component carries the oscillator strength."
-      - "For a coplanar head-to-tail arrangement the lower exciton component is allowed, while for a parallel face-to-face arrangement the upper component is allowed."
-    scope_notes: "Point-dipole coupling between identical two-level chromophores with fixed relative orientation and negligible charge transfer; vibronic coupling and disorder-broadened line shapes are excluded."
-
-  - id: CAT-SPEC-024
-    title: "Raman depolarization ratios and vibrational symmetry classification"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/RamanDepolarization.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.RamanScattering"
-    primary_reference: "Long, Raman Spectroscopy (1977), Ch. 3"
-    key_theorems:
-      - "The depolarization ratio is determined by the isotropic and anisotropic invariants of the derived polarizability tensor, taking the values zero for a totally symmetric mode in linearly polarized scattering and three quarters for a non-totally-symmetric mode."
-      - "The invariants transform under the molecular point group, so each vibrational mode is classified as polarized, depolarized or inversely polarized."
-      - "The number of polarized Raman bands equals the number of totally symmetric modes, giving a symmetry-based assignment criterion complementing infrared activity."
-    scope_notes: "Nonresonant Raman scattering with linearly polarized incident light, randomly oriented molecules and the Placzek approximation; resonance and hyper-Raman effects are excluded."

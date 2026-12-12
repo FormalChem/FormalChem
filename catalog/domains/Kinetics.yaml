@@ -44,20 +44,6 @@ entries:
       - "For parameters just above the critical value the system possesses a stable limit cycle whose amplitude grows as the square root of the excess parameter."
     scope_notes: "Two-variable trimolecular Brusselator model in a well-mixed isothermal reactor; the bifurcation theorems are applied under smoothness and genericity hypotheses. Spatial diffusion and noise-induced oscillations are excluded."
 
-  - id: CAT-KIN-022
-    title: "Mean-field limit and the law of large numbers for mass-action kinetics"
-    target_path: "ChemPaperLib/Kinetics/MeanFieldLimit.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.StochasticSimulation"
-    primary_reference: "Kurtz, The Relationship between Stochastic and Deterministic Models for Chemical Reactions, Journal of Chemical Physics 57 (1972), 2976-2978"
-    key_theorems:
-      - "Rescaled species concentrations converge in probability to the solution of the deterministic mass-action rate equations as the system volume tends to infinity."
-      - "The deviation process, rescaled by the square root of the volume, converges to a Gaussian diffusion with covariance determined by the propensities."
-      - "On any bounded time interval the approximation error is of order the inverse square root of the volume uniformly in time."
-    scope_notes: "Density-dependent Markov jump processes with mass-action propensities and finite time horizons; the limit theorems require locally Lipschitz rate functions and bounded initial densities. Rare-event and long-time asymptotics are excluded."
-
   - id: CAT-KIN-023
     title: "Metabolic control analysis, control coefficients and summation theorems"
     target_path: "ChemPaperLib/Kinetics/SensitivityControl.lean"

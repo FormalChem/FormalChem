@@ -1,18 +1,4 @@
 domain: SurfaceAndCatalysis
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
-entries:
-  - id: CAT-SURF-020
-    title: "Sabatier optimum for a two-step catalytic cycle"
-    target_path: "ChemPaperLib/SurfaceAndCatalysis/SabatierOptimum.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SurfaceAndCatalysis.BellEvansPolanyi"
-      - "ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle"
-    primary_reference: "Sabatier, P., La Catalyse en Chimie Organique (1913), Beranger, Paris, Ch. I."
-    key_theorems:
-      - "For a two-step cycle whose barriers follow a BEP relation with slope alpha and whose intermediate binding energy varies, the turnover rate has a unique maximum where the two activation barriers are equal."
-      - "The optimal binding free energy equals half the total reaction free energy plus a constant fixed by the BEP intercepts, and shifts linearly with temperature through the intermediate entropy."
-      - "At the optimum the turnover rate is bounded above by the geometric mean of the two intrinsic step rates and it exceeds either single-step rate."
-    scope_notes: "Two-step cycle with linear free-energy relations and a single binding-energy descriptor. Excludes coverage effects, multi-descriptor scaling between adsorbates, and potential-dependent electrocatalytic kinetics; the optimum is an optimum within the model, not a claim about any real catalyst."
+entries: []

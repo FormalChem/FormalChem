@@ -2,20 +2,6 @@ domain: Dynamics
 layer: 1
 layer_name: "Mathematical & Systems Foundations"
 entries:
-  - id: CAT-DYN-016
-    title: "Stable and unstable manifold theorem"
-    target_path: "ChemPaperLib/Dynamics/StableManifold.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.HartmanGrobman"
-    primary_reference: "Perko, L., Differential Equations and Dynamical Systems (3rd ed., 2001), Ch. 2."
-    key_theorems:
-      - "At a hyperbolic equilibrium the local stable set is a continuously differentiable manifold tangent to the stable eigenspace and of the same dimension"
-      - "The local unstable set is a manifold tangent to the unstable eigenspace and trajectories on it converge to the equilibrium backward in time"
-      - "The center-stable and center-unstable sets are invariant manifolds tangent to the corresponding spectral subspaces"
-    scope_notes: "Finite-dimensional flows with sufficiently smooth vector fields at hyperbolic equilibria. Non-claims: no global manifold statements beyond compact invariant neighbourhoods and no differentiability order beyond the stated smoothness."
-
   - id: CAT-DYN-017
     title: "Center manifold reduction and its approximation"
     target_path: "ChemPaperLib/Dynamics/CenterManifold.lean"
