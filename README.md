@@ -8,7 +8,7 @@
   <a href="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml"><img alt="Lean CI" src="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Lean 4.36.0" src="https://img.shields.io/badge/Lean-4.36.0-2f4f4f?style=flat-square">
   <img alt="Mathlib v4.36.0" src="https://img.shields.io/badge/Mathlib-v4.36.0-1f6feb?style=flat-square">
-  <a href="PROOFS.md"><img alt="10,736 Verified Theorems" src="https://img.shields.io/badge/verified%20theorems-10%2C736-success?style=flat-square"></a>
+  <a href="PROOFS.md"><img alt="10,974 Verified Theorems" src="https://img.shields.io/badge/verified%20theorems-10%2C736-success?style=flat-square"></a>
   <a href="formalization.yaml"><img alt="524 Proved Entries" src="https://img.shields.io/badge/proved%20entries-524-informational?style=flat-square"></a>
   <a href="PAPERS.md"><img alt="12 Companion Papers (314 pp.)" src="https://img.shields.io/badge/companion%20papers-12%20(314%20pp.%2C%20Zenodo%20DOIs)-0969da?style=flat-square"></a>
   <a href="#companion-papers-and-frontier-conjecture-derivations"><img alt="13 Native Derivation Guides" src="https://img.shields.io/badge/derivation%20guides-13%20DERIVATION.md-8250df?style=flat-square"></a>
@@ -36,9 +36,10 @@ The reusable core library is **`ChemPaperLib`**. Browse the chemistry-first docu
 
 ## At a glance
 
-- **10,736 kernel-verified theorems**—distinct declarations, every one in the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
+- **10,974 kernel-verified theorems**—distinct declarations, every one in the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
 - **524 proved entries** across all **19 scientific domains**, the `Composition` interface domain and the `Meta` infrastructure namespace (**532** registry entries in total, including **8** `statement_audited` entries with 18 hash-locked audited declarations: seven `ComparatorChallenges` and `Conjectures/SquareLatticeSAW.lean`).
-- **Breakdown by entry kind:** `core_library` **9,693** theorems (503 proved modules), `conjecture` **966** theorems (14 proved + 1 `statement_audited`), `paper` **76** theorems (6 proved suites), `comparator` **1** theorem (1 proved + 7 `statement_audited`).
+- **Breakdown by entry kind:** `core_library` **9,931** theorems (503 proved modules), `conjecture` **966** theorems (14 proved + 1 `statement_audited`), `paper` **76** theorems (6 proved suites), `comparator` **1** theorem (1 proved + 7 `statement_audited`).
+- **Shared premises:** the 337 premise-bearing structures that condition those theorems are catalogued in [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md). `ChemPaperLib/Foundations/Premises.lean` supplies six shared base records (positive temperature, gas constant, Boltzmann constant, Faraday constant, Planck constant and their combination `ThermalState`), each with an unconditional non-emptiness witness, and 19 model structures now inherit them (2,382 local + 88 inherited = 2,470 fields). Of the 321 `ModelAssumptions` structures, 311 carry a same-file public satisfiability witness, including 307 with no bound parameters.
 - **12 companion papers (314 pages, 12 permanent Zenodo DOIs)** published as PDFs in the [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) release, paired with **13 GitHub-native `DERIVATION.md` guides** covering all 13 frontier conjecture suites.
 - **Foundation Catalog:** the Version 1 catalog is **closed**. **455** of the original **458** modules have graduated into `ChemPaperLib/`; the three that did not—neutron diffusion and criticality, point kinetics with delayed neutrons, and isotope cascade enrichment—are marked **out of scope**, leaving **0** active module targets in all 20 catalog domains.
 - **Lean 4.36.0 / Mathlib `v4.36.0`**, pinned by [`lean-toolchain`](lean-toolchain) and [`lake-manifest.json`](lake-manifest.json).
@@ -80,33 +81,33 @@ The 22 registered namespaces are organised into four layers; the taxonomy itself
 
 | Domain | Layer | Proved entries | Audited entries | Verified theorems | Audited decls | Catalog remaining |
 |---|:---:|---:|---:|---:|---:|---:|
-| `Foundations` | 1 | 25 | 0 | 362 | 0 | 0 |
-| `Dynamics` | 1 | 22 | 0 | 429 | 0 | 0 |
-| `Composition` | 1 | 18 | 0 | 439 | 0 | 0 |
+| `Foundations` | 1 | 25 | 0 | 376 | 0 | 0 |
+| `Dynamics` | 1 | 22 | 0 | 439 | 0 | 0 |
+| `Composition` | 1 | 18 | 0 | 445 | 0 | 0 |
 | `Meta` | 1 | 1 | 0 | 2 | 0 | — |
 | `Megatheorems` | 1 | 0 | 0 | 0 | 0 | — |
-| `QuantumChemistry` | 2 | 33 | 1 | 968 | 2 | 0 |
-| `Structure` | 2 | 30 | 1 | 789 | 2 | 0 |
-| `Thermodynamics` | 2 | 34 | 1 | 710 | 2 | 0 |
-| `Kinetics` | 2 | 36 | 1 | 739 | 2 | 0 |
-| `StatisticalMechanics` | 2 | 30 | 1 | 729 | 2 | 0 |
-| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 610 | 0 | 0 |
-| `OrganicAndInorganic` | 3 | 27 | 0 | 470 | 0 | 0 |
-| `ComputationalChemistry` | 3 | 27 | 0 | 395 | 0 | 0 |
-| `Biochemistry` | 3 | 26 | 0 | 402 | 0 | 0 |
-| `AnalyticalChemistry` | 3 | 25 | 0 | 403 | 0 | 0 |
-| `NuclearAndRadiochemistry` | 3 | 21 | 0 | 326 | 0 | 0 |
-| `Electrochemistry` | 4 | 27 | 1 | 760 | 2 | 0 |
-| `SurfaceAndCatalysis` | 4 | 23 | 0 | 376 | 0 | 0 |
-| `ChemicalEngineering` | 4 | 24 | 0 | 455 | 0 | 0 |
-| `MaterialsAndSolidState` | 4 | 23 | 0 | 413 | 0 | 0 |
-| `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 439 | 0 | 0 |
-| `PolymerAndSoftMatter` | 4 | 23 | 2 | 520 | 6 | 0 |
-| **Total** | | **524** | **8** | **10,736** | **18** | **0** |
+| `QuantumChemistry` | 2 | 33 | 1 | 978 | 2 | 0 |
+| `Structure` | 2 | 30 | 1 | 797 | 2 | 0 |
+| `Thermodynamics` | 2 | 34 | 1 | 720 | 2 | 0 |
+| `Kinetics` | 2 | 36 | 1 | 748 | 2 | 0 |
+| `StatisticalMechanics` | 2 | 30 | 1 | 746 | 2 | 0 |
+| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 620 | 0 | 0 |
+| `OrganicAndInorganic` | 3 | 27 | 0 | 482 | 0 | 0 |
+| `ComputationalChemistry` | 3 | 27 | 0 | 405 | 0 | 0 |
+| `Biochemistry` | 3 | 26 | 0 | 417 | 0 | 0 |
+| `AnalyticalChemistry` | 3 | 25 | 0 | 422 | 0 | 0 |
+| `NuclearAndRadiochemistry` | 3 | 21 | 0 | 340 | 0 | 0 |
+| `Electrochemistry` | 4 | 27 | 1 | 772 | 2 | 0 |
+| `SurfaceAndCatalysis` | 4 | 23 | 0 | 389 | 0 | 0 |
+| `ChemicalEngineering` | 4 | 24 | 0 | 471 | 0 | 0 |
+| `MaterialsAndSolidState` | 4 | 23 | 0 | 423 | 0 | 0 |
+| `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 454 | 0 | 0 |
+| `PolymerAndSoftMatter` | 4 | 23 | 2 | 528 | 6 | 0 |
+| **Total** | | **524** | **8** | **10,974** | **18** | **0** |
 
-**By layer:** 1 — 66 proved entries / 1,232 theorems; 2 — 189 proved + 5 audited entries / 4,545 theorems / 10 audited decls; 3 — 126 proved entries / 1,996 theorems; 4 — 143 proved + 3 audited entries / 2,963 theorems / 8 audited decls. Layer totals include `Meta` in Layer 1 and add to the registry total exactly.
+**By layer:** 1 — 66 proved entries / 1,262 theorems; 2 — 189 proved + 5 audited entries / 4,609 theorems / 10 audited decls; 3 — 126 proved entries / 2,066 theorems; 4 — 143 proved + 3 audited entries / 3,037 theorems / 8 audited decls. Layer totals include `Meta` in Layer 1 and add to the registry total exactly.
 
-**By entry kind:** 503 core `ChemPaperLib` modules (9,693 theorems), 6 paper suites (76), 15 conjecture-track suites (966 theorems across 14 proved entries and one `statement_audited`), 8 comparator challenges (1 proved theorem + 7 `statement_audited`). Per-domain scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
+**By entry kind:** 503 core `ChemPaperLib` modules (9,931 theorems), 6 paper suites (76), 15 conjecture-track suites (966 theorems across 14 proved entries and one `statement_audited`), 8 comparator challenges (1 proved theorem + 7 `statement_audited`). Per-domain scope, assumptions and remaining gaps are in [`docs/domains.md`](docs/domains.md); the authoritative theorem-level list is [`PROOFS.md`](PROOFS.md).
 
 ## Quick start
 
@@ -160,12 +161,13 @@ Interoperability with sibling Lean 4 projects is welcome but never assumed: see 
 | [`docs/architecture.md`](docs/architecture.md) | Layer boundaries, catalog schema, status vocabulary, CI checks |
 | [`docs/verification.md`](docs/verification.md) | Reproducing the build and every kernel check locally |
 | [`docs/domains.md`](docs/domains.md) | The 22-domain matrix: verified modules, assumptions, catalog closure |
+| [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) | Per-structure premise ledger: what each premise-bearing structure assumes, its tier, the theorems that depend on it, and what fails when it is violated |
 | [`catalog/README.md`](catalog/README.md) | Foundation catalog: Version 1 closed (455 graduated of 458, 3 out of scope, 0 active) |
 | [`docs/glossary.md`](docs/glossary.md) | Chemistry and Lean terminology used across the repository |
 | [`docs/faq.md`](docs/faq.md) | Common questions about scope, rigour and contribution |
 | [`ROADMAP.md`](ROADMAP.md) | Phased plan, upstream policy, ecosystem and future directions |
 | [`STATEMENTS.md`](STATEMENTS.md) | Indexed statement targets for papers, conjectures and comparators |
-| [`PROOFS.md`](PROOFS.md) | Indexed kernel-verified theorems (10,736 declarations across 524 proved entries) |
+| [`PROOFS.md`](PROOFS.md) | Indexed kernel-verified theorems (10,974 declarations across 524 proved entries) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribution workflow and PR checklist |
 | [`AI-POLICY.md`](AI-POLICY.md) | Requirements for AI-assisted formalization |
 

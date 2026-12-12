@@ -6,7 +6,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 
 ## Reading paths
 
-**Chemist or chemical engineer.** Start with the coverage table and featured papers table in the [README](../README.md) to see which of the 22 domains carry verified content, browse [`PAPERS.md`](../PAPERS.md) for the 12 companion papers (314 pp., Zenodo DOIs) and 13 `DERIVATION.md` guides, and read [`domains.md`](domains.md) for the specific theorems in your field and the assumptions under which they hold. For individual results, search [`PROOFS.md`](../PROOFS.md) and the module [`domains.md`](domains.md) points to; the [foundation catalog](../catalog/README.md) records the Version 1 closure (455 of 458 modules graduated, 3 marked out of scope, no active targets), and [`ROADMAP.md`](../ROADMAP.md) describes the longer-term plan.
+**Chemist or chemical engineer.** Start with the coverage table and featured papers table in the [README](../README.md) to see which of the 22 domains carry verified content, browse [`PAPERS.md`](../PAPERS.md) for the 12 companion papers (314 pp., Zenodo DOIs) and 13 `DERIVATION.md` guides, read [`domains.md`](domains.md) for the specific theorems in your field, and [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) for the premises under which they hold. For individual results, search [`PROOFS.md`](../PROOFS.md) and the module [`domains.md`](domains.md) points to; the [foundation catalog](../catalog/README.md) records the Version 1 closure (455 of 458 modules graduated, 3 marked out of scope, no active targets), and [`ROADMAP.md`](../ROADMAP.md) describes the longer-term plan.
 
 **Lean or Mathlib user.** [`architecture.md`](architecture.md) describes the layer boundaries and catalog schema. [`verification.md`](verification.md) gives the exact build and audit commands. [`PROOFS.md`](../PROOFS.md) lists the verified declarations of `proved` entries by fully qualified name; helper lemmas that no entry registers are not indexed.
 
@@ -24,6 +24,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 | [`architecture.md`](architecture.md) | How is the repository structured, and what does each layer guarantee? |
 | [`verification.md`](verification.md) | How do I reproduce every claim locally, and what do the checks reject? |
 | [`domains.md`](domains.md) | What is actually proved in each of the 22 domains? |
+| [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) | Which premises does each result rest on, how strong are they, and what fails when they are violated? |
 | [`glossary.md`](glossary.md) | What do these chemistry and Lean terms mean here? |
 | [`faq.md`](faq.md) | Scope, rigour, licensing and contribution questions |
 | [`../catalog/README.md`](../catalog/README.md) | Which foundation modules Version 1 covered, how they graduated, and how the catalog is extended beyond Version 1 |
@@ -35,6 +36,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 | Entries, statuses, axiom profiles, declared theorems | [`formalization.yaml`](../formalization.yaml) |
 | Foundation module targets, their references and difficulty | [`catalog/domains/<Domain>.yaml`](../catalog/README.md), format in [`catalog/schema.yaml`](../catalog/schema.yaml) |
 | Theorem-level proof index (registry-checked view) | [`PROOFS.md`](../PROOFS.md) |
+| Premise surface: per-structure assumptions, tiers and witnesses | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md), extracted from `ChemPaperLib/**/*.lean` and cross-referenced to [`formalization.yaml`](../formalization.yaml) |
 | Statement targets for papers, conjectures, comparators | [`STATEMENTS.md`](../STATEMENTS.md) |
 | Registered axioms | [`ChemPaperLib/Megatheorems/registry.yaml`](../ChemPaperLib/Megatheorems/registry.yaml) |
 | Domain taxonomy, typed | [`ChemPaperLib/Meta/Status.lean`](../ChemPaperLib/Meta/Status.lean) |
