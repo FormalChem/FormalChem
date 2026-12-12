@@ -1,17 +1,4 @@
 domain: Electrochemistry
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
-entries:
-  - id: CAT-EC-021
-    title: "Sand equation for chronopotentiometry"
-    target_path: "ChemPaperLib/Electrochemistry/SandEquation.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.CottrellResponse"
-    primary_reference: "Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 11."
-    key_theorems:
-      - "For constant-current electrolysis with semi-infinite linear diffusion, the transition time satisfies i tau^(1/2) = n F c sqrt(pi D)/2."
-      - "The Sand product i tau^(1/2) is independent of the applied current density, so it identifies the concentration-diffusivity combination of the electroactive species."
-      - "The transition time is inversely proportional to the square of the current density, and the surface concentration reaches zero exactly at the transition time."
-    scope_notes: "Constant current, semi-infinite planar diffusion, a single electroactive species and no migration or convection. Excludes coupled homogeneous reactions, double-layer charging and spherical geometry; the result is the first passage time to zero surface concentration."
+entries: []

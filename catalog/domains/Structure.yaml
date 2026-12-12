@@ -1,29 +1,4 @@
 domain: Structure
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
-entries:
-  - id: CAT-STR-016
-    title: "Hosoya index and matching counts of paths"
-    target_path: "ChemPaperLib/Structure/HosoyaIndex.lean"
-    difficulty: Starter
-    prerequisites:
-      - "ChemPaperLib.Structure.MatchingPolynomial"
-    primary_reference: "Hosoya, H., Topological index: a newly proposed quantity characterizing the topological nature of structural isomers of saturated hydrocarbons, Bulletin of the Chemical Society of Japan 44 (1971), 2332-2339."
-    key_theorems:
-      - "The Hosoya index is the total number of matchings of a graph including the empty matching"
-      - "For a path on n vertices the Hosoya index equals the Fibonacci number with index n plus one"
-      - "The Hosoya index multiplies over connected components and is at most the corresponding quantity for the path among trees of the same order"
-    scope_notes: "Finite simple graphs and trees. Non-claims: no boiling point correlations and no enumeration algorithm complexity claims."
-
-  - id: CAT-STR-019
-    title: "Linear-time tree isomorphism and canonical forms"
-    target_path: "ChemPaperLib/Structure/TreeIsomorphism.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.Structure.ColourRefinement"
-    primary_reference: "Aho, A.V., Hopcroft, J.E. and Ullman, J.D., The Design and Analysis of Computer Algorithms (1974), Ch. 4."
-    key_theorems:
-      - "Rooted trees are isomorphic if and only if their recursively sorted children canonical strings coincide"
-      - "Unrooted trees are isomorphic if and only if their centroid-rooted canonical forms coincide after choosing minimizers over at most two centroids"
-      - "The canonical string construction runs in time linear in the number of vertices for bounded vertex labels"
-    scope_notes: "Finite labelled trees with bounded label alphabets. Non-claims: no extension to general graphs and no claims about parallel complexity."
+entries: []

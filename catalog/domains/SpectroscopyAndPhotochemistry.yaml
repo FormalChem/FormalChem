@@ -1,31 +1,4 @@
 domain: SpectroscopyAndPhotochemistry
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
-entries:
-  - id: CAT-SPEC-014
-    title: "Hyperfine structure from nuclear spin coupling"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/HyperfineStructure.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.ZeemanEffect"
-    primary_reference: "Townes and Schawlow, Microwave Spectroscopy (1955), Ch. 8"
-    key_theorems:
-      - "Coupling of electronic and nuclear angular momenta produces hyperfine levels labelled by total angular momentum quantum number F ranging over the allowed interval."
-      - "The hyperfine splitting is proportional to the scalar product of electronic and nuclear angular momenta, giving the interval rule in the quantum number F."
-      - "Electric dipole selection rules require no change of nuclear spin and allow changes of F consistent with the electronic transition selection rules."
-    scope_notes: "First-order hyperfine interaction for a single nucleus with spin, in the weak-field limit; quadrupole coupling constants and second-order effects are treated only as given parameters."
-
-  - id: CAT-SPEC-017
-    title: "Two-photon absorption and its quadratic intensity dependence"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.FermiGoldenRule"
-    primary_reference: "Goeppert-Mayer, Ueber Elementarakte mit zwei Quantenspruengen, Annalen der Physik 9 (1931), 273-294"
-    key_theorems:
-      - "Second-order perturbation theory gives a two-photon transition rate proportional to the square of the intensity in the weak-field regime."
-      - "The two-photon transition amplitude is a sum over intermediate states of products of dipole matrix elements divided by energy denominators."
-      - "Two-photon selection rules relax the parity restriction of one-photon absorption, so transitions forbidden for one photon can be allowed for two."
-    scope_notes: "Perturbative weak-field regime with monochromatic beams and a nonresonant intermediate state; saturation, multiphoton ionization and strong-field effects are excluded."
+entries: []

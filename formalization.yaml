@@ -16174,3 +16174,521 @@ entries:
           - ChemPaperLib.Structure.StereoisomerCounting.tetrahedral_palette
           - ChemPaperLib.Structure.StereoisomerCounting.octahedral_binary_geometry
           - ChemPaperLib.Structure.StereoisomerCounting.octahedral_binary_total
+  - id: M5-W34-PassiveNetworks
+    title: "Passive linear networks, Dirichlet forms and black-boxing"
+    domain: Composition
+    kind: core_library
+    path: ChemPaperLib/Composition/PassiveNetworks.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Baez, J.C. and Fong, B., A compositional framework for passive linear networks, Theory and Applications of Categories 33 (2018), 1158-1222."
+    verified_declarations:
+      - module: ChemPaperLib.Composition.PassiveNetworks
+        declarations:
+          - ChemPaperLib.Composition.PassiveNetworks.Network.power_nonneg
+          - ChemPaperLib.Composition.PassiveNetworks.Network.green
+          - ChemPaperLib.Composition.PassiveNetworks.Network.extension_kcl
+          - ChemPaperLib.Composition.PassiveNetworks.Network.power_difference
+          - ChemPaperLib.Composition.PassiveNetworks.Network.kcl_iff_minimizes
+          - ChemPaperLib.Composition.PassiveNetworks.Network.response_symmetric
+          - ChemPaperLib.Composition.PassiveNetworks.Network.boundary_current_unique
+          - ChemPaperLib.Composition.PassiveNetworks.Network.boundary_power
+          - ChemPaperLib.Composition.PassiveNetworks.Network.response_psd
+          - ChemPaperLib.Composition.PassiveNetworks.Network.dirichlet_minimum
+          - ChemPaperLib.Composition.PassiveNetworks.Network.mem_behavior
+          - ChemPaperLib.Composition.PassiveNetworks.Network.behavior_passive
+          - ChemPaperLib.Composition.PassiveNetworks.Network.behavior_isotropic
+          - ChemPaperLib.Composition.PassiveNetworks.Network.behavior_lagrangian
+          - ChemPaperLib.Composition.PassiveNetworks.Network.response_schur
+          - ChemPaperLib.Composition.PassiveNetworks.ResistorGraph.weighted_drop
+          - ChemPaperLib.Composition.PassiveNetworks.ResistorGraph.laplacian_entry
+          - ChemPaperLib.Composition.PassiveNetworks.ResistorGraph.laplacian_diag
+          - ChemPaperLib.Composition.PassiveNetworks.ResistorGraph.laplacian_offdiag
+          - ChemPaperLib.Composition.PassiveNetworks.ResistorGraph.drop_split
+          - ChemPaperLib.Composition.PassiveNetworks.ResistorGraph.dissipation
+          - ChemPaperLib.Composition.PassiveNetworks.ResistorGraph.laplacian_power
+          - ChemPaperLib.Composition.PassiveNetworks.ResistorGraph.laplacian_currents
+          - ChemPaperLib.Composition.PassiveNetworks.ResistorGraph.response_contraction
+          - ChemPaperLib.Composition.PassiveNetworks.rl_admittance_real
+          - ChemPaperLib.Composition.PassiveNetworks.rl_passive
+          - ChemPaperLib.Composition.PassiveNetworks.rl_phasor_power
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.green
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.boundary_work
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.active_power
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.joule_dissipation
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.passive
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.stationary
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.shared_port_dissipation
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.existsUnique_extension
+          - ChemPaperLib.Composition.PassiveNetworks.series_impedance
+          - ChemPaperLib.Composition.PassiveNetworks.series_active_power
+          - ChemPaperLib.Composition.PassiveNetworks.mixed_phase_witness
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.idealInductor_unit_voltage
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.seriesPair_solution
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.complexSymplectic_apply
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.ComplexSelfOrthogonal.finrank_eq
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.mem_behavior
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.behavior_selfOrthogonal
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.behavior_lagrangian
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.behavior_passive
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.mem_composedBehavior
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.composedBehavior_lagrangian
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.composedBehavior_power
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.composedBehavior_passive
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.kcl_zero_reactance
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.idealInductor_behavior
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.idealInductor_lossless
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.threePortStar_abs_counterexample
+          - ChemPaperLib.Composition.PassiveNetworks.RLGraph.threePortStar_not_contractive
+          - ChemPaperLib.Composition.PassiveNetworks.Circuit.blackBox_exact
+          - ChemPaperLib.Composition.PassiveNetworks.Circuit.blackBox_wire
+          - ChemPaperLib.Composition.PassiveNetworks.Circuit.blackBox_swap
+          - ChemPaperLib.Composition.PassiveNetworks.Circuit.blackBox_series
+          - ChemPaperLib.Composition.PassiveNetworks.Circuit.blackBox_tensor
+          - ChemPaperLib.Composition.PassiveNetworks.Circuit.power_balance
+          - ChemPaperLib.Composition.PassiveNetworks.Circuit.blackBox_passive
+          - ChemPaperLib.Composition.PassiveNetworks.Circuit.series_dissipation
+          - ChemPaperLib.Composition.PassiveNetworks.Circuit.blackBox_selfOrthogonal
+          - ChemPaperLib.Composition.PassiveNetworks.SelfOrthogonal.finrank_eq
+          - ChemPaperLib.Composition.PassiveNetworks.Circuit.blackBox_lagrangian
+          - ChemPaperLib.Composition.PassiveNetworks.blackBox_respects
+          - ChemPaperLib.Composition.PassiveNetworks.CircuitCat.blackBoxQuot_id
+          - ChemPaperLib.Composition.PassiveNetworks.CircuitCat.blackBoxQuot_comp
+          - ChemPaperLib.Composition.PassiveNetworks.CircuitCat.blackBoxQuot_tensor
+          - ChemPaperLib.Composition.PassiveNetworks.CircuitCat.blackBoxQuot_braiding
+          - ChemPaperLib.Composition.PassiveNetworks.CircuitCat.image_lagrangian_passive
+          - ChemPaperLib.Composition.PassiveNetworks.CircuitCat.image_passive
+          - ChemPaperLib.Composition.PassiveNetworks.Examples.parallelDevice_law
+          - ChemPaperLib.Composition.PassiveNetworks.Examples.parallelDevice_power
+          - ChemPaperLib.Composition.PassiveNetworks.Examples.resistor_law
+          - ChemPaperLib.Composition.PassiveNetworks.Examples.series_resistance
+          - ChemPaperLib.Composition.PassiveNetworks.Examples.parallel_resistance
+          - ChemPaperLib.Composition.PassiveNetworks.Examples.rl_dirichlet
+          - ChemPaperLib.Composition.PassiveNetworks.Examples.series_joule
+          - ChemPaperLib.Composition.PassiveNetworks.Examples.rl_series_witness
+  - id: M5-W35-JahnTeller
+    title: "Jahn-Teller theorem for orbitally degenerate states"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/JahnTeller.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Jahn, H.A. and Teller, E., Stability of polyatomic molecules in degenerate electronic states I: orbital degeneracy, Proceedings of the Royal Society A 161 (1937), 220-235."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.JahnTeller
+        declarations:
+          - ChemPaperLib.QuantumChemistry.JahnTeller.tensor_character_split
+          - ChemPaperLib.QuantumChemistry.JahnTeller.symmetric_square_character
+          - ChemPaperLib.QuantumChemistry.JahnTeller.symmetric_square_dimension
+          - ChemPaperLib.QuantumChemistry.JahnTeller.coupling_multiplicity
+          - ChemPaperLib.QuantumChemistry.JahnTeller.symmetric_square_multiplicity
+          - ChemPaperLib.QuantumChemistry.JahnTeller.symmetry_allowed_iff
+          - ChemPaperLib.QuantumChemistry.JahnTeller.nontotal_conjugation_trace
+          - ChemPaperLib.QuantumChemistry.JahnTeller.nontotal_trace_zero
+          - ChemPaperLib.QuantumChemistry.JahnTeller.nontotal_displacement_lowers_symmetry
+          - ChemPaperLib.QuantumChemistry.JahnTeller.invariant_tensor_iff_scalar
+          - ChemPaperLib.QuantumChemistry.JahnTeller.totally_symmetric_multiplicity
+          - ChemPaperLib.QuantumChemistry.JahnTeller.c3v_symmetric_square
+          - ChemPaperLib.QuantumChemistry.JahnTeller.c3v_coupling_multiplicities
+          - ChemPaperLib.QuantumChemistry.JahnTeller.c3v_planar_coupling
+          - ChemPaperLib.QuantumChemistry.JahnTeller.branch_derivative
+          - ChemPaperLib.QuantumChemistry.JahnTeller.projected_branches
+          - ChemPaperLib.QuantumChemistry.JahnTeller.positive_ray_descent
+          - ChemPaperLib.QuantumChemistry.JahnTeller.secular_slope
+          - ChemPaperLib.QuantumChemistry.JahnTeller.adapted_row_slope
+          - ChemPaperLib.QuantumChemistry.JahnTeller.strict_splitting
+          - ChemPaperLib.QuantumChemistry.JahnTeller.harmonic_instability
+          - ChemPaperLib.QuantumChemistry.JahnTeller.traceless_dimension
+          - ChemPaperLib.QuantumChemistry.JahnTeller.splitting_channel_iff
+          - ChemPaperLib.QuantumChemistry.JahnTeller.vibrational_selection
+          - ChemPaperLib.QuantumChemistry.JahnTeller.jahn_teller_instability
+          - ChemPaperLib.QuantumChemistry.JahnTeller.orbital_block_properties
+          - ChemPaperLib.QuantumChemistry.JahnTeller.real_displacement_ray
+          - ChemPaperLib.QuantumChemistry.JahnTeller.doublet_covariance
+          - ChemPaperLib.QuantumChemistry.JahnTeller.doublet_eigenvalues
+          - ChemPaperLib.QuantumChemistry.JahnTeller.doublet_cone
+          - ChemPaperLib.QuantumChemistry.JahnTeller.doublet_trough
+          - ChemPaperLib.QuantumChemistry.JahnTeller.linear_bend_parity
+          - ChemPaperLib.QuantumChemistry.JahnTeller.FreeOrbit.noncommuting_of_degenerate
+          - ChemPaperLib.QuantumChemistry.JahnTeller.FreeOrbit.rigid_multiplicities
+          - ChemPaperLib.QuantumChemistry.JahnTeller.FreeOrbit.regular_site_embedding
+          - ChemPaperLib.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_embedding
+          - ChemPaperLib.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_character
+          - ChemPaperLib.QuantumChemistry.JahnTeller.FreeOrbit.cartesian_multiplicity
+          - ChemPaperLib.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_character
+          - ChemPaperLib.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_multiplicity
+          - ChemPaperLib.QuantumChemistry.JahnTeller.FreeOrbit.geometry_selection
+          - ChemPaperLib.QuantumChemistry.JahnTeller.FreeOrbit.real_geometry_selection
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.equilateral_nonlinear
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.spatial_permutation
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.cartesian_action
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.rigid_independent
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.internal_dimension
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.shape_equivariant
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.internal_invariant
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.internal_iff_orthogonal
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.rigid_actions
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.displacement_characters
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.internal_character
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.mode_dimensions
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.internal_normal_coordinates
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.breathing_radial
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.breathing_fixed
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.doublet_invariant
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.active_multiplicities
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.geometry_selection
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.real_internal_iff
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Triangle.nonlinear_instability
+          - ChemPaperLib.QuantumChemistry.JahnTeller.OrbitStabilizer.permutation_character
+          - ChemPaperLib.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_induced_character
+          - ChemPaperLib.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_reciprocity
+          - ChemPaperLib.QuantumChemistry.JahnTeller.OrbitStabilizer.single_orbit
+          - ChemPaperLib.QuantumChemistry.JahnTeller.OrbitStabilizer.vibration_multiplicity
+          - ChemPaperLib.QuantumChemistry.JahnTeller.RealDoublet.operator_coordinates
+          - ChemPaperLib.QuantumChemistry.JahnTeller.RealDoublet.split_of_nonzero
+          - ChemPaperLib.QuantumChemistry.JahnTeller.RealDoublet.equivariant_displacement
+          - ChemPaperLib.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_direction
+          - ChemPaperLib.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_splitting
+          - ChemPaperLib.QuantumChemistry.JahnTeller.RealDoublet.cyclic_order
+          - ChemPaperLib.QuantumChemistry.JahnTeller.RealDoublet.cyclic_real_irreducible
+          - ChemPaperLib.QuantumChemistry.JahnTeller.RealDoublet.complexification_action
+          - ChemPaperLib.QuantumChemistry.JahnTeller.RealDoublet.cyclic_complex_decomposition
+          - ChemPaperLib.QuantumChemistry.JahnTeller.RealDoublet.cyclic_coupling_covariant
+          - ChemPaperLib.QuantumChemistry.JahnTeller.RealDoublet.cyclic_internal_splitting
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.orthogonal
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.position_covariant
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.nonlinear
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.stabilizer_orders
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.no_free_orbit
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.faithful
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.regular_vertices
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.full_vertex_symmetry
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.vibration_decomposition
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.symmetric_square_decomposition
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.doublet_irreducible
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.polar_irreducible
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.active_embeddings
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.real_dimensions
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_injective
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.strain_covariant
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_equivariant
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.derivative_covariant
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.internal_splitting
+          - ChemPaperLib.QuantumChemistry.JahnTeller.Tetrahedral.real_vibration_decomposition
+  - id: M5-W36-CenterManifold
+    title: "Center manifold reduction and its approximation"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/CenterManifold.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Wiggins, S., Introduction to Applied Nonlinear Dynamical Systems and Chaos (2nd ed., 2003), Ch. 2."
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.CenterManifold
+        declarations:
+          - ChemPaperLib.Dynamics.CenterManifold.exists_centerGraph
+          - ChemPaperLib.Dynamics.CenterManifold.firstOrder_agreement
+          - ChemPaperLib.Dynamics.CenterManifold.reducedFlow_solves
+          - ChemPaperLib.Dynamics.CenterManifold.exponential_attraction
+          - ChemPaperLib.Dynamics.CenterManifold.tracking
+          - ChemPaperLib.Dynamics.CenterManifold.reduction
+          - ChemPaperLib.Dynamics.CenterManifold.carr_approximation
+          - ChemPaperLib.Dynamics.CenterManifold.ode_centerManifold
+          - ChemPaperLib.Dynamics.CenterManifold.flatGraph_smooth
+          - ChemPaperLib.Dynamics.CenterManifold.flatGraph_equation
+          - ChemPaperLib.Dynamics.CenterManifold.planarOrbit_solves
+          - ChemPaperLib.Dynamics.CenterManifold.flatGraph_invariant
+          - ChemPaperLib.Dynamics.CenterManifold.flatGraph_two_sided_invariant
+          - ChemPaperLib.Dynamics.CenterManifold.flatGraph_distinct
+          - ChemPaperLib.Dynamics.CenterManifold.reflected_graph_fails
+          - ChemPaperLib.Dynamics.CenterManifold.quadratic_residual
+          - ChemPaperLib.Dynamics.CenterManifold.quadratic_reduction
+          - ChemPaperLib.Dynamics.CenterManifold.triangular_approximation
+          - ChemPaperLib.Dynamics.CenterManifold.triangularOrbit_solves
+          - ChemPaperLib.Dynamics.CenterManifold.triangular_escape
+          - ChemPaperLib.Dynamics.CenterManifold.center_positive_multiplier
+          - ChemPaperLib.Dynamics.CenterManifold.asymptoticallyStable_reduction
+          - ChemPaperLib.Dynamics.CenterManifold.local_cutoff_pullback
+          - ChemPaperLib.Dynamics.CenterManifold.linearExample_centerManifold
+          - ChemPaperLib.Dynamics.CenterManifold.flatVelocity_flat
+          - ChemPaperLib.Dynamics.CenterManifold.leadingOrder_halfAxis
+          - ChemPaperLib.Dynamics.CenterManifold.leadingOrder_stability
+          - ChemPaperLib.Dynamics.CenterManifold.carr_finiteDeterminacy
+          - ChemPaperLib.Dynamics.CenterManifold.quadratic_solution_escape
+          - ChemPaperLib.Dynamics.CenterManifold.quadratic_firstExit
+          - ChemPaperLib.Dynamics.CenterManifold.quadratic_instability
+          - ChemPaperLib.Dynamics.CenterManifold.quadratic_escape_continuation
+          - ChemPaperLib.Dynamics.CenterManifold.flatVelocity_counterexample
+          - ChemPaperLib.Dynamics.CenterManifold.threeBlock_linearization
+          - ChemPaperLib.Dynamics.CenterManifold.threeBlock_centerManifold
+          - ChemPaperLib.Dynamics.CenterManifold.threeBlock_cutoff_pullback
+  - id: M5-W36-CoupledCluster
+    title: "Coupled-cluster exponential ansatz and correlation energy"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/CoupledCluster.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Cizek, J., On the correlation problem in atomic and molecular systems: calculation of wavefunction components in Ursell-type expansion using quantum-field-theoretical methods, Journal of Chemical Physics 45 (1966), 4256-4266."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.CoupledCluster
+        declarations:
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.nilpotent_cluster
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.finite_exponential
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.exponential_inverse
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.adjoint_reference
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.intermediate_normalization
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.norm_strict
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.exact_bch
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.eigenstate_iff_projected
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.eigenstate_energy
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.two_body_bch
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.similarity_linear_coefficient
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.first_order_amplitudes
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.second_order_correlation
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.formal_mp2
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.disjoint_commute
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.product_exponential
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.fragment_separation
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.fragment_truncation
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.fragment_projected_solution
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.additive_correlation
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.size_extensivity
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.pair_root_properties
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.pair_ci_ground
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.cid_is_compression
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.pair_cluster_restriction
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.pair_ccd_dimer
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.cid_strictly_above_ccd
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.pair_dimer_ground
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.pair_ccd_monomer
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.cisd_retained_space
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.cisd_size_failure
+  - id: M5-W36-HyperfineStructure
+    title: "Hyperfine structure from nuclear spin coupling"
+    domain: SpectroscopyAndPhotochemistry
+    kind: core_library
+    path: ChemPaperLib/SpectroscopyAndPhotochemistry/HyperfineStructure.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Townes and Schawlow, Microwave Spectroscopy (1955), Ch. 8"
+    verified_declarations:
+      - module: ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure
+        declarations:
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.mem_allowedTwoF
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.card_allowedTwoF
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.allowed_iff_channel
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.dimension_sum
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.coupled_multiplets
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.lande_interval
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.lande_interval_ratio
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.normalized_interval
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.quadrupole_breaks_interval_rule
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.dipole_center_of_gravity
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.quadrupole_center_of_gravity
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.spins_commute
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.total_casimir_expansion
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.spin_dot_from_casimirs
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.spin_dot_eigenvalue
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.dipole_hamiltonian_eigenvalue
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.hyperfine_lande_projection
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.weak_field_spacing
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.nuclear_intertwining
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.uncoupled_fixed_sector
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.nuclear_selection
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.electric_dipole_selection
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.hydrogen_ground
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_intervals
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_hyperfine_lande
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_quadrupole
+  - id: M5-W36-TwoPhotonAbsorption
+    title: "Two-photon absorption and its quadratic intensity dependence"
+    domain: SpectroscopyAndPhotochemistry
+    kind: core_library
+    path: ChemPaperLib/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Goeppert-Mayer, Ueber Elementarakte mit zwei Quantenspruengen, Annalen der Physik 9 (1931), 273-294"
+    verified_declarations:
+      - module: ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption
+        declarations:
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.kernel_off_resonance
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.kernel_resonance
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ordered_integral
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.dyson_eq
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.transient_div_time_bound
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.transient_div_time_limit
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.dyson_rate_limit
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.two_color_dyson
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.two_color_rate_limit
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.identical_color_reduction
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.field_rate
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.quadratic_scaling
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.rate_positive
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.rate_strictMono
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.rate_eq_flux_squared
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.one_photon_field_rate
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.linear_scaling
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.ratio_scaling
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.monochromatic_rate_limit
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_eigenvector
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_involution
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_selfadjoint
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_unitary
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.one_photon_forbidden
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.path_selection
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.two_photon_forbidden
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ThreeLevelAssumptions.allowed_transition
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ThreeLevelAssumptions.three_level_witness
+  - id: M5-W36-TreeIsomorphism
+    title: "Linear-time tree isomorphism and canonical forms"
+    domain: Structure
+    kind: core_library
+    path: ChemPaperLib/Structure/TreeIsomorphism.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Aho, A.V., Hopcroft, J.E. and Ullman, J.D., The Design and Analysis of Computer Algorithms (1974), Ch. 4."
+    verified_declarations:
+      - module: ChemPaperLib.Structure.TreeIsomorphism
+        declarations:
+          - ChemPaperLib.Structure.TreeIsomorphism.parse_canonString
+          - ChemPaperLib.Structure.TreeIsomorphism.canonString_prefix_free
+          - ChemPaperLib.Structure.TreeIsomorphism.rootedIso_iff_canonString
+          - ChemPaperLib.Structure.TreeIsomorphism.canonString_length
+          - ChemPaperLib.Structure.TreeIsomorphism.avoid_iff_reachable_induce
+          - ChemPaperLib.Structure.TreeIsomorphism.isCentroid_iff
+          - ChemPaperLib.Structure.TreeIsomorphism.centroid_exists
+          - ChemPaperLib.Structure.TreeIsomorphism.centroids_adjacent
+          - ChemPaperLib.Structure.TreeIsomorphism.centroid_card
+          - ChemPaperLib.Structure.TreeIsomorphism.centroid_edge_halves
+          - ChemPaperLib.Structure.TreeIsomorphism.centroid_edge_components
+          - ChemPaperLib.Structure.TreeIsomorphism.centroid_iso
+          - ChemPaperLib.Structure.TreeIsomorphism.centroids_map
+          - ChemPaperLib.Structure.TreeIsomorphism.Pointed.iso_iff_rootedIso
+          - ChemPaperLib.Structure.TreeIsomorphism.centroid_iff_minimizes
+          - ChemPaperLib.Structure.TreeIsomorphism.rootAt_size
+          - ChemPaperLib.Structure.TreeIsomorphism.rootAt_iso_iff
+          - ChemPaperLib.Structure.TreeIsomorphism.unrootedCanon_attained
+          - ChemPaperLib.Structure.TreeIsomorphism.labelledTreeIso_iff_unrootedCanon
+          - ChemPaperLib.Structure.TreeIsomorphism.refinement_of_equal_words
+          - ChemPaperLib.Structure.TreeIsomorphism.butane_isobutane_distinguished
+          - ChemPaperLib.Structure.TreeIsomorphism.butane_reindexing
+          - ChemPaperLib.Structure.TreeIsomorphism.Radix.sortTuples_spec
+          - ChemPaperLib.Structure.TreeIsomorphism.Radix.tupleSteps_bound
+          - ChemPaperLib.Structure.TreeIsomorphism.AHU.levelRanks_spec
+          - ChemPaperLib.Structure.TreeIsomorphism.AHU.rootIDs_eq_iff
+          - ChemPaperLib.Structure.TreeIsomorphism.AHU.canonicalWord_eq
+          - ChemPaperLib.Structure.TreeIsomorphism.AHU.childRankEntries_eq
+          - ChemPaperLib.Structure.TreeIsomorphism.AHU.canonicalWordWithSteps_correct
+          - ChemPaperLib.Structure.TreeIsomorphism.AHU.ahuSteps_linear
+  - id: M5-W37-SandEquation
+    title: "Sand equation for chronopotentiometry"
+    domain: Electrochemistry
+    kind: core_library
+    path: ChemPaperLib/Electrochemistry/SandEquation.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 11."
+    verified_declarations:
+      - module: ChemPaperLib.Electrochemistry.SandEquation
+        declarations:
+          - ChemPaperLib.Electrochemistry.SandEquation.concentration_eq
+          - ChemPaperLib.Electrochemistry.SandEquation.concentration_time_zero
+          - ChemPaperLib.Electrochemistry.SandEquation.concentration_bulk
+          - ChemPaperLib.Electrochemistry.SandEquation.concentration_initial
+          - ChemPaperLib.Electrochemistry.SandEquation.concentration_hasDerivAt_space
+          - ChemPaperLib.Electrochemistry.SandEquation.gradient_eq_cottrell_depletion
+          - ChemPaperLib.Electrochemistry.SandEquation.surface_flux
+          - ChemPaperLib.Electrochemistry.SandEquation.diffusion_equation
+          - ChemPaperLib.Electrochemistry.SandEquation.concentration_surface
+          - ChemPaperLib.Electrochemistry.SandEquation.transitionTime_pos
+          - ChemPaperLib.Electrochemistry.SandEquation.sand_product
+          - ChemPaperLib.Electrochemistry.SandEquation.sand_total_current
+          - ChemPaperLib.Electrochemistry.SandEquation.sand_product_independent
+          - ChemPaperLib.Electrochemistry.SandEquation.identify_concentration_diffusivity
+          - ChemPaperLib.Electrochemistry.SandEquation.transitionTime_scaling
+          - ChemPaperLib.Electrochemistry.SandEquation.sand_cottrell_ratio
+          - ChemPaperLib.Electrochemistry.SandEquation.surface_strictAntiOn
+          - ChemPaperLib.Electrochemistry.SandEquation.surface_at_transition
+          - ChemPaperLib.Electrochemistry.SandEquation.surface_pos_before
+          - ChemPaperLib.Electrochemistry.SandEquation.surface_neg_after
+          - ChemPaperLib.Electrochemistry.SandEquation.surface_zero_iff
+          - ChemPaperLib.Electrochemistry.SandEquation.worked_example
+  - id: M5-W37-ThomasFermi
+    title: "Thomas-Fermi kinetic functional and its virial"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/ThomasFermi.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Thomas, L.H., The calculation of atomic fields, Proceedings of the Cambridge Philosophical Society 23 (1927), 542-548."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.ThomasFermi
+        declarations:
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.kineticCoefficient_pos
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.fermiSphere_density
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.fermiSphere_kinetic
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.kinetic_nonneg
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.kinetic_scale
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.potential_scale
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.energy_scale
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.stationary_virial
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.minimizer_stationary
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.optimal_scale
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.power_strictConvex
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.kinetic_strictConvex
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.hartree_line
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.gaussian_mass
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.hartree_nonneg
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.energy_strictConvex
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.minimizer_unique_on
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.atomic_mass
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.atomic_energy
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.atomic_groundEnergy
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.firstVariation
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.variational_inequality
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.eulerLagrange
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.density_formula_iff
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.gaussian_kinetic
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.gaussian_nuclear
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.gaussian_hartree
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.gaussian_trial
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.atomic_mem_finiteDensities
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.gaussian_mem_finiteDensities
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.atomic_scaling
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.minimizer_equation
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.minimizer_unique
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.minimizer_virial
+          - ChemPaperLib.QuantumChemistry.ThomasFermi.occupied_variation
+  - id: M5-W37-HosoyaIndex
+    title: "Hosoya index and matching counts of paths"
+    domain: Structure
+    kind: core_library
+    path: ChemPaperLib/Structure/HosoyaIndex.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Hosoya, H., Topological index: a newly proposed quantity characterizing the topological nature of structural isomers of saturated hydrocarbons, Bulletin of the Chemical Society of Japan 44 (1971), 2332-2339."
+    verified_declarations:
+      - module: ChemPaperLib.Structure.HosoyaIndex
+        declarations:
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_eq_sum_matchingCount
+          - ChemPaperLib.Structure.HosoyaIndex.matchingGeneratingPoly_eval_one
+          - ChemPaperLib.Structure.HosoyaIndex.card_edges_add_one_le
+          - ChemPaperLib.Structure.HosoyaIndex.one_le_hosoyaIndex
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_bot
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_eq_one_iff
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_iso
+          - ChemPaperLib.Structure.HosoyaIndex.matchingPoly_eval_I
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_delete_edge
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_delete_vertex
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_leaf
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_disjoint_union
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_connectedComponents
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_path
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_cycle
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_star
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_le_fib_of_isAcyclic
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_tree_bounds
+          - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_star_lt_path
+          - ChemPaperLib.Structure.HosoyaIndex.butane_isomers
+          - ChemPaperLib.Structure.HosoyaIndex.pentane_isomers

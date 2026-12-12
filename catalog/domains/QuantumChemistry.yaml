@@ -2,33 +2,6 @@ domain: QuantumChemistry
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-QC-015
-    title: "Thomas-Fermi kinetic functional and its virial"
-    target_path: "ChemPaperLib/QuantumChemistry/ThomasFermi.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.CoordinateScaling"
-    primary_reference: "Thomas, L.H., The calculation of atomic fields, Proceedings of the Cambridge Philosophical Society 23 (1927), 542-548."
-    key_theorems:
-      - "The Thomas-Fermi kinetic energy is proportional to the five-thirds power of the density integrated over space"
-      - "Minimizing the Thomas-Fermi energy at fixed particle number and nuclear potential yields the Thomas-Fermi equation relating density and potential"
-      - "The Thomas-Fermi energy satisfies the virial relation with energy equal to minus the kinetic part, matching the Coulombic virial theorem"
-    scope_notes: "Semiclassical density functionals without exchange or correlation. Non-claims: no claim that Thomas-Fermi theory binds molecules and no Shell structure."
-
-  - id: CAT-QC-024
-    title: "Jahn-Teller theorem for orbitally degenerate states"
-    target_path: "ChemPaperLib/QuantumChemistry/JahnTeller.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.PerturbationSeries"
-      - "ChemPaperLib.Structure.CharacterTables"
-    primary_reference: "Jahn, H.A. and Teller, E., Stability of polyatomic molecules in degenerate electronic states I: orbital degeneracy, Proceedings of the Royal Society A 161 (1937), 220-235."
-    key_theorems:
-      - "A nonlinear molecule in an orbitally degenerate electronic state has a symmetry-lowering distortion along a nontotally-symmetric normal mode that splits the degeneracy at first order"
-      - "The linear Jahn-Teller coupling splits an orbital degeneracy into branches whose first-order energy shifts are the eigenvalues of the coupling matrix projected on the degenerate space"
-      - "Symmetry alone guarantees a nonzero coupling unless the degenerate representation appears only quadratically in the symmetric square"
-    scope_notes: "First-order vibronic coupling in the harmonic approximation for orbitally degenerate electronic states of nonlinear molecules. Non-claims: no spin degeneracy case beyond Kramers statements and no full vibronic eigenstate calculation."
-
   - id: CAT-QC-026
     title: "Uniform electron gas and Dirac exchange energy"
     target_path: "ChemPaperLib/QuantumChemistry/UniformElectronGas.lean"
@@ -41,17 +14,3 @@ entries:
       - "The exchange functional is the negative of three quarters of the electrostatic self-interaction of a homogeneous density of the same value"
       - "The second functional derivative of the exchange functional is negative definite, so exchange is a convex contribution to the energy"
     scope_notes: "Homogeneous electron gas exchange in the local density approximation, restricted to the exchange part. Non-claims: no correlation energy and no gradient corrections."
-
-  - id: CAT-QC-027
-    title: "Coupled-cluster exponential ansatz and correlation energy"
-    target_path: "ChemPaperLib/QuantumChemistry/CoupledCluster.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.SecondQuantization"
-      - "ChemPaperLib.QuantumChemistry.MollerPlesset"
-    primary_reference: "Cizek, J., On the correlation problem in atomic and molecular systems: calculation of wavefunction components in Ursell-type expansion using quantum-field-theoretical methods, Journal of Chemical Physics 45 (1966), 4256-4266."
-    key_theorems:
-      - "The exponential ansatz maps the cluster operator to a normalized wavefunction whose energy equals the expectation of the similarity-transformed Hamiltonian on the reference determinant"
-      - "The amplitude equations are obtained by projecting the similarity-transformed Schrodinger equation onto the excited determinants"
-      - "Truncation at single and double excitations yields a size-extensive correlation energy while truncating a linear expansion does not"
-    scope_notes: "Finite basis, single-reference coupled cluster with the similarity-transformed Hamiltonian treated as a formal power series. Non-claims: no exactness of truncated coupled cluster and no numerical convergence analysis."
