@@ -13,7 +13,7 @@ The derivative of the production field acts on concentration perturbations. Spec
 taken after complexification. On a generalized eigenspace the propagator is an exponential
 times a finite polynomial, so the decay criterion includes defective Jacobians.
 
-**stage2_catalog_fix** (CAT-KIN-015, KT2): the trace of a stable two-variable Jacobian
+Scope note: The trace of a stable two-variable Jacobian
 is strictly negative. Its determinant is strictly positive. Conservation laws require
 restricting the perturbation to its stoichiometric compatibility class.
 -/

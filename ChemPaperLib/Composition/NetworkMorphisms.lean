@@ -14,7 +14,7 @@ on species carries positive equilibria to positive equilibria.
 
 Reference: M. Feinberg, *Lectures on Chemical Reaction Networks* (1979), Lecture 5.
 
-stage2_catalog_fix (KT3): a surjective image can change deficiency. The exact
+Scope note: A surjective image can change deficiency. The exact
 change compares the dimensions lost from incidence and stoichiometric images.
 Identifying A and B in the network 0 → A, 0 → A+B gives 0 → X, 0 → 2X.
 Both reactions have constant mass-action flux, so the quotient also respects kinetics.

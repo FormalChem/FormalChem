@@ -10,9 +10,9 @@ For the real, unweighted adjacency matrix of a finite simple graph, graph energy
 sum of the absolute eigenvalues with multiplicity. In half-filled alternant Hückel systems
 this counts the positive bonding levels twice, in units of the resonance integral.
 
-* `stage2_catalog_fix` (KT1): the sharp upper bound is `√(2mn)`. The catalog's
+* Scope note: The sharp upper bound is `√(2mn)`. The catalog's
   `2√(mn)` is a weaker consequence.
-* `stage2_catalog_fix` (KT2): equality means that the absolute eigenvalues are constant.
+* Scope note: Equality means that the absolute eigenvalues are constant.
   The graph is edgeless or 1-regular. The acyclic path on three vertices has energy
   `2√2 < √12`, whereas ethylene attains the bound.
 

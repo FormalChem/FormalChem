@@ -12,7 +12,7 @@ The phasor convention is exp(+iωt), and positive current flows towards the
 blocking bottom. The finite interval has prescribed mouth voltage and zero
 bottom current.
 
-**stage2_catalog_fix**: the cross section and wetted perimeter enter differently.
+Scope note: The cross section and wetted perimeter enter differently.
 Their product in `RC = 2ρ Cdl/r` cancels π, whereas their ratio in
 `R/C = ρ/(2π²r³ Cdl)` retains π² and r³. Taking the positive-real-part
 square roots gives the propagation constant and characteristic impedance.

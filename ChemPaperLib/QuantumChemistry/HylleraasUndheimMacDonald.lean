@@ -9,7 +9,7 @@ trial frame has columns spanning the trial space. In that frame the Ritz matrix
 is the compression of the Hamiltonian. With arbitrary independent trial columns
 the overlap matrix instead enters the generalized eigenvalue equation.
 
-`stage2_catalog_fix` (CAT-QC-008, KT2): in increasing spectral order each Ritz
+Scope note: In increasing spectral order each Ritz
 energy decreases or stays equal when the trial space grows. The exact energy
 is a lower bound. For a one-dimensional enlargement the old energy lies between two
 consecutive new energies.

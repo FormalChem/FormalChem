@@ -8,7 +8,7 @@ A compact set absorbing all bounded sets supplies compactness at late times.
 Backward invariance uses convergent subsequences of delayed states, without
 assuming that the time maps are invertible.
 
-`stage2_catalog_fix`: nonemptiness requires a nonempty state space. Independence
+Scope note: Nonemptiness requires a nonempty state space. Independence
 of the absorbing set holds for bounded absorbing sets. The unstable set uses
 complete trajectories with bounded past and alpha-limit contained in the equilibria.
 -/

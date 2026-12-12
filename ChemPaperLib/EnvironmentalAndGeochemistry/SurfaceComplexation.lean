@@ -10,7 +10,7 @@ are defined with the proton activity at the surface. Bulk and surface activities
 use the same standard state. The electrolyte is symmetric and has no specific
 adsorption. Positive charge has the wall sign used in the Grahame equation.
 
-`stage2_catalog_fix` (CAT-ENV-016, KT2): the site charge increases with proton
+Scope note: The site charge increases with proton
 activity and strictly **decreases** with bulk pH, both at fixed potential and
 along the unique diffuse-layer equilibrium. The arithmetic mean of the two pKa
 values gives the bulk pH of zero charge at zero potential. An externally imposed

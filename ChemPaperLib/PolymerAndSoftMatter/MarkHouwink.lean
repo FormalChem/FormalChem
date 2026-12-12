@@ -11,7 +11,7 @@ molecular-weight window, the Flory–Fox relation converts a coil size law into
 an intrinsic viscosity law. At the theta point the Gaussian radius of gyration
 supplies the size law and its prefactor.
 
-Catalog CAT-POLY-008, stage2_catalog_fix. With mass-fraction weights, the
+Scope note: With mass-fraction weights, the
 number average occurs at exponent −1. The continuous extension at zero is
 the mass-weighted geometric mean. For a polydisperse sample it lies strictly
 between the number and weight averages. At exponent 1 every sample attains

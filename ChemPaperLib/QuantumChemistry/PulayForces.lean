@@ -13,7 +13,7 @@ overlap-orthonormal along the path. The symmetric multiplier matrix is held fixe
 when differentiating the constraint. Energy derivatives have the gradient sign;
 the corresponding force is their negative.
 
-`stage2_catalog_fix` (CAT-QC-017, KT2): generalized MO stationarity cancels the
+Scope note: Generalized MO stationarity cancels the
 coefficient response. Motion of the basis still differentiates the Hamiltonian
 and overlap integrals. A fixed basis suffices for Hellmann–Feynman exactness;
 accidental cancellation for a moving basis is possible. The Gaussian example
