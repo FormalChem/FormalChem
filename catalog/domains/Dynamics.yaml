@@ -2,20 +2,6 @@ domain: Dynamics
 layer: 1
 layer_name: "Mathematical & Systems Foundations"
 entries:
-  - id: CAT-DYN-017
-    title: "Center manifold reduction and its approximation"
-    target_path: "ChemPaperLib/Dynamics/CenterManifold.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.StableManifold"
-    primary_reference: "Wiggins, S., Introduction to Applied Nonlinear Dynamical Systems and Chaos (2nd ed., 2003), Ch. 2."
-    key_theorems:
-      - "At a nonhyperbolic equilibrium a center manifold exists, is invariant, and is tangent to the center eigenspace"
-      - "The reduced flow on a center manifold determines the topological type of the equilibrium up to finite-order approximation"
-      - "Center manifolds are not unique but agree to first order at the equilibrium"
-    scope_notes: "Finite-dimensional flows at equilibria whose linearization has eigenvalues with zero real part alongside a hyperbolic part. Non-claims: no uniqueness of center manifolds and no claims about asymptotically stable directions."
-
   - id: CAT-DYN-018
     title: "Hopf bifurcation theorem for a simple imaginary pair"
     target_path: "ChemPaperLib/Dynamics/HopfBifurcation.lean"

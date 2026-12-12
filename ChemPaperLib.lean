@@ -487,3 +487,13 @@ import ChemPaperLib.Structure.StereoisomerCounting
 import ChemPaperLib.Thermodynamics.ClapeyronEquation
 import ChemPaperLib.Thermodynamics.DeDonderAffinity
 import ChemPaperLib.Thermodynamics.VanTHoffEquation
+import ChemPaperLib.Composition.PassiveNetworks
+import ChemPaperLib.Dynamics.CenterManifold
+import ChemPaperLib.Electrochemistry.SandEquation
+import ChemPaperLib.QuantumChemistry.CoupledCluster
+import ChemPaperLib.QuantumChemistry.JahnTeller
+import ChemPaperLib.QuantumChemistry.ThomasFermi
+import ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure
+import ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption
+import ChemPaperLib.Structure.HosoyaIndex
+import ChemPaperLib.Structure.TreeIsomorphism
