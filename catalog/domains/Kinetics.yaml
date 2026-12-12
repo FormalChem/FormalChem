@@ -1,17 +1,4 @@
 domain: Kinetics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
-entries:
-  - id: CAT-KIN-017
-    title: "Oscillatory instability and Hopf bifurcation in the Brusselator"
-    target_path: "ChemPaperLib/Kinetics/OscillatoryInstability.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.Autocatalysis"
-    primary_reference: "Prigogine and Lefever, Symmetry Breaking Instabilities in Dissipative Systems II, Journal of Chemical Physics 48 (1968), 1695-1700"
-    key_theorems:
-      - "The Brusselator steady state loses stability when the bifurcation parameter exceeds the square of one plus the ratio of the two kinetic constants."
-      - "At the critical parameter the Jacobian has purely imaginary eigenvalues and the crossing is transverse, satisfying the Hopf conditions."
-      - "For parameters just above the critical value the system possesses a stable limit cycle whose amplitude grows as the square root of the excess parameter."
-    scope_notes: "Two-variable trimolecular Brusselator model in a well-mixed isothermal reactor; the bifurcation theorems are applied under smoothness and genericity hypotheses. Spatial diffusion and noise-induced oscillations are excluded."
+entries: []

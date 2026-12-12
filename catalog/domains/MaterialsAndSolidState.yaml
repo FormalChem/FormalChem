@@ -1,17 +1,4 @@
 domain: MaterialsAndSolidState
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
-entries:
-  - id: CAT-MAT-021
-    title: "Gruneisen relation between thermal expansion and heat capacity"
-    target_path: "ChemPaperLib/MaterialsAndSolidState/GruneisenExpansion.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.MaterialsAndSolidState.DebyeHeatCapacity"
-    primary_reference: "Gruneisen, E., Theorie des festen Zustandes einatomiger Elemente, Ann. Phys. 344 (1912) 257-306."
-    key_theorems:
-      - "The Gruneisen relation gives the volumetric thermal expansion coefficient alpha = gamma C_V/(3 B V), with gamma the Gruneisen parameter, B the bulk modulus and V the molar volume."
-      - "For a purely harmonic crystal the Gruneisen parameter vanishes, so thermal expansion requires anharmonicity of the interatomic potential."
-      - "For an isotropic crystal the linear expansion coefficient is one third of the volumetric coefficient, and it is strictly proportional to the heat capacity at fixed gamma and B."
-    scope_notes: "Quasi-harmonic approximation with a mode-independent Gruneisen parameter and constant bulk modulus. Excludes explicit anharmonic phonon-phonon scattering, electronic contributions and phase transitions; gamma is treated as a material constant over the fitted range."
+entries: []

@@ -16692,3 +16692,199 @@ entries:
           - ChemPaperLib.Structure.HosoyaIndex.hosoyaIndex_star_lt_path
           - ChemPaperLib.Structure.HosoyaIndex.butane_isomers
           - ChemPaperLib.Structure.HosoyaIndex.pentane_isomers
+  - id: M5-W37-GruneisenExpansion
+    title: "Gruneisen relation between thermal expansion and heat capacity"
+    domain: MaterialsAndSolidState
+    kind: core_library
+    path: ChemPaperLib/MaterialsAndSolidState/GruneisenExpansion.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Gruneisen, E., Theorie des festen Zustandes einatomiger Elemente, Ann. Phys. 344 (1912) 257-306."
+    verified_declarations:
+      - module: ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion
+        declarations:
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.gruneisen_log_derivative
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.internalEnergy_eq
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.mie_gruneisen
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.thermalPressure_hasDerivAt
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.isobar_expansion
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.cyclic_derivative_product
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.isotropic_expansion
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.linear_formula
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.isotropic_linear_formula
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.harmonic_zero
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.expansion_ne_zero_iff
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.inverse_volume_example
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.expansion_proportional
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.expansion_strictMono
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.capacity_difference
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.capacity_ratio
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.capacity_example
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.debye_internalEnergy
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.debye_heatCapacity
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.debye_pressure_derivative
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.debye_isotropic_expansion
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.debye_cubic_law
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.debye_dulongPetit
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.helmholtz_volumetric_formula
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.helmholtz_capacity_difference
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.helmholtz_capacity_ratio
+          - ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion.quadratic_helmholtz_example
+  - id: M5-W37-OscillatoryInstability
+    title: "Oscillatory instability and Hopf bifurcation in the Brusselator"
+    domain: Kinetics
+    kind: core_library
+    path: ChemPaperLib/Kinetics/OscillatoryInstability.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Prigogine and Lefever, Symmetry Breaking Instabilities in Dissipative Systems II, Journal of Chemical Physics 48 (1968), 1695-1700"
+    verified_declarations:
+      - module: ChemPaperLib.Kinetics.OscillatoryInstability
+        declarations:
+          - ChemPaperLib.Kinetics.OscillatoryInstability.positive_equilibrium_jacobian
+          - ChemPaperLib.Kinetics.OscillatoryInstability.dimensional_equilibrium
+          - ChemPaperLib.Kinetics.OscillatoryInstability.nondimensionalization
+          - ChemPaperLib.Kinetics.OscillatoryInstability.dimensional_threshold
+          - ChemPaperLib.Kinetics.OscillatoryInstability.autocatalytic_slice
+          - ChemPaperLib.Kinetics.OscillatoryInstability.homogeneous_threshold
+          - ChemPaperLib.Kinetics.OscillatoryInstability.critical_spectrum
+          - ChemPaperLib.Kinetics.OscillatoryInstability.focus_interval
+          - ChemPaperLib.Kinetics.OscillatoryInstability.translated_field
+          - ChemPaperLib.Kinetics.OscillatoryInstability.rotation_coordinates
+          - ChemPaperLib.Kinetics.OscillatoryInstability.firstLyapunov_value
+          - ChemPaperLib.Kinetics.OscillatoryInstability.coefficient_normalization
+          - ChemPaperLib.Kinetics.OscillatoryInstability.supercritical_crossing
+          - ChemPaperLib.Kinetics.OscillatoryInstability.velocity_zero_iff
+          - ChemPaperLib.Kinetics.OscillatoryInstability.compact_polygon
+          - ChemPaperLib.Kinetics.OscillatoryInstability.steadyState_interior
+          - ChemPaperLib.Kinetics.OscillatoryInstability.inward_velocity
+          - ChemPaperLib.Kinetics.OscillatoryInstability.polygon_invariant
+          - ChemPaperLib.Kinetics.OscillatoryInstability.cycleRadius_scaling
+          - ChemPaperLib.Kinetics.OscillatoryInstability.radialSolution_solves
+          - ChemPaperLib.Kinetics.OscillatoryInstability.radial_exponential_attraction
+          - ChemPaperLib.Kinetics.OscillatoryInstability.periodic_radius_unique
+          - ChemPaperLib.Kinetics.OscillatoryInstability.unit_feed_example
+          - ChemPaperLib.Kinetics.OscillatoryInstability.energy_zero_iff
+          - ChemPaperLib.Kinetics.OscillatoryInstability.displacement_velocity
+          - ChemPaperLib.Kinetics.OscillatoryInstability.nonlinear_energy_estimate
+          - ChemPaperLib.Kinetics.OscillatoryInstability.nonlinear_sink
+          - ChemPaperLib.Kinetics.OscillatoryInstability.source_trapping_annulus
+          - ChemPaperLib.Kinetics.OscillatoryInstability.normal_cycle
+          - ChemPaperLib.Kinetics.OscillatoryInstability.forward_existence
+          - ChemPaperLib.Kinetics.OscillatoryInstability.supercritical_periodic_orbit
+          - ChemPaperLib.Kinetics.OscillatoryInstability.local_amplitude_equation
+          - ChemPaperLib.Kinetics.OscillatoryInstability.local_cycle_amplitude
+          - ChemPaperLib.Kinetics.OscillatoryInstability.normal_cycle_unique
+          - ChemPaperLib.Kinetics.OscillatoryInstability.autocatalytic_gain
+          - ChemPaperLib.Kinetics.OscillatoryInstability.attracting_hopf_branch
+          - ChemPaperLib.Kinetics.OscillatoryInstability.transverse_variation_after_period
+          - ChemPaperLib.Kinetics.OscillatoryInstability.nonlinear_asymptotic_stability
+          - ChemPaperLib.Kinetics.OscillatoryInstability.nonlinear_source_escape
+          - ChemPaperLib.Kinetics.OscillatoryInstability.spectrum_sides
+          - ChemPaperLib.Kinetics.OscillatoryInstability.normal_radial_stability
+  - id: M5-W38-HopfBifurcation
+    title: "Hopf bifurcation theorem for a simple imaginary pair"
+    domain: Dynamics
+    kind: core_library
+    path: ChemPaperLib/Dynamics/HopfBifurcation.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Guckenheimer, J. and Holmes, P., Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields (1983), Ch. 3."
+    verified_declarations:
+      - module: ChemPaperLib.Dynamics.HopfBifurcation
+        declarations:
+          - ChemPaperLib.Dynamics.HopfBifurcation.quadratic_homological
+          - ChemPaperLib.Dynamics.HopfBifurcation.correctedCubic_eval
+          - ChemPaperLib.Dynamics.HopfBifurcation.cubic_homological
+          - ChemPaperLib.Dynamics.HopfBifurcation.firstLyapunov_eq_resonant
+          - ChemPaperLib.Dynamics.HopfBifurcation.periodic_reduction
+          - ChemPaperLib.Dynamics.HopfBifurcation.orbital_stability_reduction
+          - ChemPaperLib.Dynamics.HopfBifurcation.fiber_stability_reduction
+          - ChemPaperLib.Dynamics.HopfBifurcation.radialFamily_cycle
+          - ChemPaperLib.Dynamics.HopfBifurcation.radialFamily_amplitude
+          - ChemPaperLib.Dynamics.HopfBifurcation.radialFamily_variation
+          - ChemPaperLib.Dynamics.HopfBifurcation.supercritical_example
+          - ChemPaperLib.Dynamics.HopfBifurcation.subcritical_example
+          - ChemPaperLib.Dynamics.HopfBifurcation.spatialFamily_normal
+          - ChemPaperLib.Dynamics.HopfBifurcation.spatialFamily_cycle
+          - ChemPaperLib.Dynamics.HopfBifurcation.parameter_quadratic_homological
+          - ChemPaperLib.Dynamics.HopfBifurcation.parameter_cubic_homological
+          - ChemPaperLib.Dynamics.HopfBifurcation.PlanarJet.coefficient_formula
+          - ChemPaperLib.Dynamics.HopfBifurcation.PlanarJet.coordinates_tangent
+          - ChemPaperLib.Dynamics.HopfBifurcation.velocity_jet_of_derivatives
+          - ChemPaperLib.Dynamics.HopfBifurcation.weighted_normal_form
+          - ChemPaperLib.Dynamics.HopfBifurcation.planar_hopf
+          - ChemPaperLib.Dynamics.HopfBifurcation.hopf_bifurcation
+          - ChemPaperLib.Dynamics.HopfBifurcation.branch_direction
+          - ChemPaperLib.Dynamics.HopfBifurcation.branch_return_stability
+          - ChemPaperLib.Dynamics.HopfBifurcation.supercritical_quintic
+          - ChemPaperLib.Dynamics.HopfBifurcation.subcritical_quintic
+          - ChemPaperLib.Dynamics.HopfBifurcation.center_manifold_hopf
+          - ChemPaperLib.Dynamics.HopfBifurcation.stableGraphQuadratic_unique
+          - ChemPaperLib.Dynamics.HopfBifurcation.centerGraph_quadratic_homological
+          - ChemPaperLib.Dynamics.HopfBifurcation.highDim_reduced_firstLyapunov
+          - ChemPaperLib.Dynamics.HopfBifurcation.attracting_periodic_section
+          - ChemPaperLib.Dynamics.HopfBifurcation.repelling_periodic_section
+          - ChemPaperLib.Dynamics.HopfBifurcation.branch_first_section_hit
+          - ChemPaperLib.Dynamics.HopfBifurcation.branch_orbital_stability
+          - ChemPaperLib.Dynamics.HopfBifurcation.local_branch_orbital_stability
+          - ChemPaperLib.Dynamics.HopfBifurcation.center_manifold_hopf_stability
+          - ChemPaperLib.Dynamics.HopfBifurcation.spatial_suspension_data
+          - ChemPaperLib.Dynamics.HopfBifurcation.spatial_suspension_attracting
+  - id: M5-W38-UniformElectronGas
+    title: "Uniform electron gas and Dirac exchange energy"
+    domain: QuantumChemistry
+    kind: core_library
+    path: ChemPaperLib/QuantumChemistry/UniformElectronGas.lean
+    status: proved
+    axioms: standard_only
+    notes: "Reference: Dirac, P.A.M., Note on exchange phenomena in the Thomas atom, Proceedings of the Cambridge Philosophical Society 26 (1930), 376-385."
+    verified_declarations:
+      - module: ChemPaperLib.QuantumChemistry.UniformElectronGas
+        declarations:
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchangeCoefficient_pos
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.energyDensity_derivative
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchangePotential_derivative
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.curvature_neg
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchangePotential_neg
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.energyDensity_three_quarters
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.perElectron_three_quarters
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.slaterPotential_eq
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchange_integral
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchange_three_quarters
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.energyDensity_strictConcave
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.neg_energyDensity_strictConvex
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchange_strictJensen
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchange_strictConcaveOn
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.secondVariation_neg
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchange_scale
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.tfd_scale
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.tfd_virial
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.tfd_minimizer_virial
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.gaussian_exchange
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.gaussian_tfd_minimum
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.fermi_density_kinetic
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchangePotential_fermiMomentum
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchange_perElectron_fermiMomentum
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.radius_momentum
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchange_perElectron_density_radius
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.hfEnergy_of_density
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.hf_equilibrium
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.sphereSelfEnergy_eq
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.sphereSelfEnergy_comparison
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.formFactor_continuous
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchangeHole_nonpos
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchangeHole_contact
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.hole_coulomb_moment
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.hole_number_moment
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchangeHole_sum_rule
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchangeHole_coulomb
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.formFactor_fermi_sphere
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.fock_radial_integral
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.angular_coulomb_integral
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.fockEnergyDensity_eq
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.fock_dirac
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.exchange_second_derivative
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.gaussian_secondVariation
+          - ChemPaperLib.QuantumChemistry.UniformElectronGas.gaussian_exchange_second_derivative
