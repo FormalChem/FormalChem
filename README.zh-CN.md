@@ -161,7 +161,7 @@ python3 -B scripts/check_repo.py
 | [`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md) | 层次边界、目录结构、状态词汇、CI 校验链 |
 | [`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) | 本地复现与全部内核校验 |
 | [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md) | 22 域矩阵：已验证模块、假设、地基目录结项状态 |
-| [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md) | 逐结构体前提账目：每个承载前提的结构体假设了什么、属于哪一层、哪些定理依赖它、前提被违反时哪些结论失效 |
+| [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md) | 逐结构体前提账目：每个承载前提的结构体假设了什么、属于哪一层、其所属模块登记了哪些声明、前提被违反时哪些结论失效 |
 | [`catalog/README.md`](catalog/README.md) | 地基目录：第一版已结项（458 个中已毕业 455 个，3 个超出范围，活跃目标 0 个） |
 | [`docs/zh-CN/glossary.md`](docs/zh-CN/glossary.md) | 化学与 Lean 术语 |
 | [`docs/zh-CN/faq.md`](docs/zh-CN/faq.md) | 范围、严谨性与贡献常见问题 |

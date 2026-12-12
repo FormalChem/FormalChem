@@ -50,7 +50,7 @@ For how statuses and axiom profiles are defined, see [`architecture.md`](archite
 
 ## 1. Mathematical & Systems Foundations
 
-### `Foundations` — 25 proved entries, 362 theorems, 0 remaining catalog
+### `Foundations` — 25 proved entries, 376 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -85,7 +85,7 @@ For how statuses and axiom profiles are defined, see [`architecture.md`](archite
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Future depth beyond Version 1 is tracked in [`ROADMAP.md`](../ROADMAP.md).
 
-### `Dynamics` — 22 proved entries, 429 theorems, 0 remaining catalog
+### `Dynamics` — 22 proved entries, 439 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -118,7 +118,7 @@ For how statuses and axiom profiles are defined, see [`architecture.md`](archite
 *Note.* `Dynamics/Flow.lean` is small by design: it holds the shared trajectory vocabulary that kinetics, catalysis and box models reuse, rather than results specific to one domain. `LogisticGrowth` is the first concrete single-species growth model placed here.
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Future depth beyond Version 1 is tracked in [`ROADMAP.md`](../ROADMAP.md).
-### `Composition` — 18 proved entries, 439 theorems, 0 remaining catalog
+### `Composition` — 18 proved entries, 445 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -161,7 +161,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ## 2. Core Physical & Theoretical Chemistry
 
-### `Structure` — 30 proved entries (+ 1 `statement_audited`), 789 theorems, 0 remaining catalog
+### `Structure` — 30 proved entries (+ 1 `statement_audited`), 797 theorems, 0 remaining catalog
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
@@ -205,7 +205,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ---
 
-### `QuantumChemistry` — 33 proved entries (+ 1 `statement_audited`), 968 theorems, 0 remaining catalog
+### `QuantumChemistry` — 33 proved entries (+ 1 `statement_audited`), 978 theorems, 0 remaining catalog
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
@@ -248,7 +248,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Future depth beyond Version 1 is tracked in [`ROADMAP.md`](../ROADMAP.md).
 
-### `Thermodynamics` — 34 proved entries (+ 1 `statement_audited`), 710 theorems, 0 remaining catalog
+### `Thermodynamics` — 34 proved entries (+ 1 `statement_audited`), 720 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -293,7 +293,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Future depth beyond Version 1 is tracked in [`ROADMAP.md`](../ROADMAP.md).
 
-### `StatisticalMechanics` — 30 proved entries (+ 1 `statement_audited`), 729 theorems, 0 remaining catalog
+### `StatisticalMechanics` — 30 proved entries (+ 1 `statement_audited`), 746 theorems, 0 remaining catalog
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
@@ -333,7 +333,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Future depth beyond Version 1 is tracked in [`ROADMAP.md`](../ROADMAP.md).
 
-### `Kinetics` — 36 proved entries (+ 1 `statement_audited`), 739 theorems, 0 remaining catalog
+### `Kinetics` — 36 proved entries (+ 1 `statement_audited`), 748 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -380,7 +380,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Persistence beyond weakly reversible mass-action networks and general multistationarity and Hopf thresholds remain open research questions, tracked in [`Conjectures/README.md`](../Conjectures/README.md).
 
-### `SpectroscopyAndPhotochemistry` — 26 proved entries, 610 theorems, 0 remaining catalog
+### `SpectroscopyAndPhotochemistry` — 26 proved entries, 620 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -420,7 +420,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ## 3. Chemical Subdisciplines & Computation
 
-### `OrganicAndInorganic` — 27 proved entries, 470 theorems, 0 remaining catalog
+### `OrganicAndInorganic` — 27 proved entries, 482 theorems, 0 remaining catalog
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
@@ -458,7 +458,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ---
 
-### `AnalyticalChemistry` — 25 proved entries, 403 theorems, 0 remaining catalog
+### `AnalyticalChemistry` — 25 proved entries, 422 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -493,7 +493,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Future depth beyond Version 1 is tracked in [`ROADMAP.md`](../ROADMAP.md).
 
-### `Biochemistry` — 26 proved entries, 402 theorems, 0 remaining catalog
+### `Biochemistry` — 26 proved entries, 417 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -529,7 +529,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Future depth beyond Version 1 is tracked in [`ROADMAP.md`](../ROADMAP.md).
 
-### `NuclearAndRadiochemistry` — 21 proved entries, 326 theorems, 0 remaining catalog
+### `NuclearAndRadiochemistry` — 21 proved entries, 340 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -560,7 +560,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Remaining catalog targets.* **None.** The three remaining Version 1 targets in this domain—one-group neutron diffusion and criticality, point kinetics with delayed neutrons and the inhour equation, and isotope separation factors and cascade enrichment—concern nuclear reactor criticality and isotope-cascade enrichment. They are marked **out of scope** for the open chemistry foundation catalog, which is why [`catalog/domains/NuclearAndRadiochemistry.yaml`](../catalog/domains/NuclearAndRadiochemistry.yaml) carries no active entries. With that the Version 1 catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)).
 
-### `ComputationalChemistry` — 27 proved entries, 395 theorems, 0 remaining catalog
+### `ComputationalChemistry` — 27 proved entries, 405 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -601,7 +601,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ## 4. Materials, Interfaces & Applied Chemistry
 
-### `SurfaceAndCatalysis` — 23 proved entries, 376 theorems, 0 remaining catalog
+### `SurfaceAndCatalysis` — 23 proved entries, 389 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -634,7 +634,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Future depth beyond Version 1 is tracked in [`ROADMAP.md`](../ROADMAP.md).
 
-### `Electrochemistry` — 27 proved entries (+ 1 `statement_audited`), 760 theorems, 0 remaining catalog
+### `Electrochemistry` — 27 proved entries (+ 1 `statement_audited`), 772 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -672,7 +672,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Future depth beyond Version 1 is tracked in [`ROADMAP.md`](../ROADMAP.md).
 
-### `MaterialsAndSolidState` — 23 proved entries, 413 theorems, 0 remaining catalog
+### `MaterialsAndSolidState` — 23 proved entries, 423 theorems, 0 remaining catalog
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
@@ -706,7 +706,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ---
 
-### `PolymerAndSoftMatter` — 23 proved entries (+ 2 `statement_audited`), 520 theorems, 0 remaining catalog
+### `PolymerAndSoftMatter` — 23 proved entries (+ 2 `statement_audited`), 528 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -741,7 +741,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Future depth beyond Version 1 is tracked in [`ROADMAP.md`](../ROADMAP.md).
 
-### `ChemicalEngineering` — 24 proved entries, 455 theorems, 0 remaining catalog
+### `ChemicalEngineering` — 24 proved entries, 471 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -777,7 +777,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ---
 
-### `EnvironmentalAndGeochemistry` — 23 proved entries, 439 theorems, 0 remaining catalog
+### `EnvironmentalAndGeochemistry` — 23 proved entries, 454 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |

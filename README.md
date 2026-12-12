@@ -161,7 +161,7 @@ Interoperability with sibling Lean 4 projects is welcome but never assumed: see 
 | [`docs/architecture.md`](docs/architecture.md) | Layer boundaries, catalog schema, status vocabulary, CI checks |
 | [`docs/verification.md`](docs/verification.md) | Reproducing the build and every kernel check locally |
 | [`docs/domains.md`](docs/domains.md) | The 22-domain matrix: verified modules, assumptions, catalog closure |
-| [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) | Per-structure premise ledger: what each premise-bearing structure assumes, its tier, the theorems that depend on it, and what fails when it is violated |
+| [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) | Per-structure premise ledger: what each premise-bearing structure assumes, its tier, the declarations its own module registers, and what fails when it is violated |
 | [`catalog/README.md`](catalog/README.md) | Foundation catalog: Version 1 closed (455 graduated of 458, 3 out of scope, 0 active) |
 | [`docs/glossary.md`](docs/glossary.md) | Chemistry and Lean terminology used across the repository |
 | [`docs/faq.md`](docs/faq.md) | Common questions about scope, rigour and contribution |

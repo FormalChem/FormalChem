@@ -51,7 +51,7 @@
 
 ## 数学与系统底座
 
-### `Foundations` —— 25 个已证条目，362 条定理，地基目录剩余 0 个模块
+### `Foundations` —— 25 个已证条目，376 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -86,7 +86,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。第一版之后的深度扩展见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)。
 
-### `Dynamics` —— 22 个已证条目，429 条定理，地基目录剩余 0 个模块
+### `Dynamics` —— 22 个已证条目，439 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -122,7 +122,7 @@
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。第一版之后的深度扩展见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)。
 ---
 
-### `Composition` —— 18 个已证条目，439 条定理，地基目录剩余 0 个模块
+### `Composition` —— 18 个已证条目，445 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -165,7 +165,7 @@
 
 ## 核心物理与理论化学
 
-### `Structure` —— 30 个已证条目（另含 1 条 `statement_audited`），789 条定理，地基目录剩余 0 个模块
+### `Structure` —— 30 个已证条目（另含 1 条 `statement_audited`），797 条定理，地基目录剩余 0 个模块
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
@@ -209,7 +209,7 @@
 
 ---
 
-### `QuantumChemistry` —— 33 个已证条目（另含 1 条 `statement_audited`），968 条定理，地基目录剩余 0 个模块
+### `QuantumChemistry` —— 33 个已证条目（另含 1 条 `statement_audited`），978 条定理，地基目录剩余 0 个模块
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
@@ -252,7 +252,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。第一版之后的深度扩展见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)。
 
-### `Thermodynamics` —— 34 个已证条目（另含 1 条 `statement_audited`），710 条定理，地基目录剩余 0 个模块
+### `Thermodynamics` —— 34 个已证条目（另含 1 条 `statement_audited`），720 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -297,7 +297,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。第一版之后的深度扩展见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)。
 
-### `StatisticalMechanics` —— 30 个已证条目（另含 1 条 `statement_audited`），729 条定理，地基目录剩余 0 个模块
+### `StatisticalMechanics` —— 30 个已证条目（另含 1 条 `statement_audited`），746 条定理，地基目录剩余 0 个模块
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
@@ -337,7 +337,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。第一版之后的深度扩展见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)。
 
-### `Kinetics` —— 36 个已证条目（另含 1 条 `statement_audited`），739 条定理，地基目录剩余 0 个模块
+### `Kinetics` —— 36 个已证条目（另含 1 条 `statement_audited`），748 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -384,7 +384,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。弱可逆质量作用网络之外的持久性，以及一般多稳态与 Hopf 阈值，仍是开放研究问题，见 [`Conjectures/README.zh-CN.md`](../../Conjectures/README.zh-CN.md)。
 
-### `SpectroscopyAndPhotochemistry` —— 26 个已证条目，610 条定理，地基目录剩余 0 个模块
+### `SpectroscopyAndPhotochemistry` —— 26 个已证条目，620 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -424,7 +424,7 @@
 
 ## 化学分支与计算
 
-### `OrganicAndInorganic` —— 27 个已证条目，470 条定理，地基目录剩余 0 个模块
+### `OrganicAndInorganic` —— 27 个已证条目，482 条定理，地基目录剩余 0 个模块
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
@@ -460,7 +460,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。第一版之后的深度扩展见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)。
 
-### `AnalyticalChemistry` —— 25 个已证条目，403 条定理，地基目录剩余 0 个模块
+### `AnalyticalChemistry` —— 25 个已证条目，422 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -495,7 +495,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。第一版之后的深度扩展见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)。
 
-### `Biochemistry` —— 26 个已证条目，402 条定理，地基目录剩余 0 个模块
+### `Biochemistry` —— 26 个已证条目，417 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -531,7 +531,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。第一版之后的深度扩展见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)。
 
-### `NuclearAndRadiochemistry` —— 21 个已证条目，326 条定理，地基目录剩余 0 个模块
+### `NuclearAndRadiochemistry` —— 21 个已证条目，340 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -562,7 +562,7 @@
 
 *地基目录剩余目标。* **无。** 本域最后三个第一版目标——单群中子扩散与临界、含缓发中子的点堆动力学与 inhour 方程、同位素分离因子与级联浓缩——涉及核反应堆临界与同位素级联浓缩，已标记为**超出本开源基础化学目录范围**，因此 [`catalog/domains/NuclearAndRadiochemistry.yaml`](../../catalog/domains/NuclearAndRadiochemistry.yaml) 不再留有活跃条目。至此 20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。
 
-### `ComputationalChemistry` —— 27 个已证条目，395 条定理，地基目录剩余 0 个模块
+### `ComputationalChemistry` —— 27 个已证条目，405 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -603,7 +603,7 @@
 
 ## 材料、界面与应用化学
 
-### `SurfaceAndCatalysis` —— 23 个已证条目，376 条定理，地基目录剩余 0 个模块
+### `SurfaceAndCatalysis` —— 23 个已证条目，389 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -636,7 +636,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。第一版之后的深度扩展见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)。
 
-### `Electrochemistry` —— 27 个已证条目（另含 1 条 `statement_audited`），760 条定理，地基目录剩余 0 个模块
+### `Electrochemistry` —— 27 个已证条目（另含 1 条 `statement_audited`），772 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -674,7 +674,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。第一版之后的深度扩展见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)。
 
-### `MaterialsAndSolidState` —— 23 个已证条目，413 条定理，地基目录剩余 0 个模块
+### `MaterialsAndSolidState` —— 23 个已证条目，423 条定理，地基目录剩余 0 个模块
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
@@ -708,7 +708,7 @@
 
 ---
 
-### `PolymerAndSoftMatter` —— 23 个已证条目（另含 2 条 `statement_audited`），520 条定理，地基目录剩余 0 个模块
+### `PolymerAndSoftMatter` —— 23 个已证条目（另含 2 条 `statement_audited`），528 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -743,7 +743,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。第一版之后的深度扩展见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)。
 
-### `ChemicalEngineering` —— 24 个已证条目，455 条定理，地基目录剩余 0 个模块
+### `ChemicalEngineering` —— 24 个已证条目，471 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -779,7 +779,7 @@
 
 ---
 
-### `EnvironmentalAndGeochemistry` —— 23 个已证条目，439 条定理，地基目录剩余 0 个模块
+### `EnvironmentalAndGeochemistry` —— 23 个已证条目，454 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
