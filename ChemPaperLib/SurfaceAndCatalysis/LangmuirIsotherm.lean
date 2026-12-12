@@ -3,6 +3,9 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Topology.Order.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import ChemPaperLib.Dynamics.ScalarFlows
+import ChemPaperLib.StatisticalMechanics.BoltzmannGibbs
 
 /-!
 # Langmuir adsorption at isothermal equilibrium
@@ -183,6 +186,181 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   have hK : 0 < langmuirK M.ka M.kd := div_pos M.ka_pos M.kd_pos
   exact ⟨coverage_pos hK M.p_pos, coverage_lt_one hK M.p_pos,
     adsorbedAmount_lineweaverBurk M.nMax_pos hK M.p_pos⟩
+
+/-! ### Relaxation at fixed gas pressure -/
+
+/-- Net rate of adsorption onto vacant sites minus desorption from occupied sites. -/
+def adsorptionField (ka kd p theta : ℝ) : ℝ :=
+  ka * p * (1 - theta) - kd * theta
+
+theorem adsorptionField_eq_zero_iff {ka kd p theta : ℝ}
+    (hka : 0 < ka) (hkd : 0 < kd) (hp : 0 < p) :
+    adsorptionField ka kd p theta = 0 ↔ theta = coverage (langmuirK ka kd) p := by
+  constructor
+  · intro h
+    exact coverage_eq_of_site_balance hkd.ne' (thetaV := 1 - theta) (by ring) (sub_eq_zero.mp h)
+  · rintro rfl
+    unfold adsorptionField coverage langmuirK
+    field_simp
+    ring
+
+private theorem adsorptionField_centered {ka kd p : ℝ}
+    (hka : 0 < ka) (hkd : 0 < kd) (hp : 0 < p) (x : ℝ) :
+    adsorptionField ka kd p x = -(ka * p + kd) * (x - coverage (langmuirK ka kd) p) := by
+  have he := (adsorptionField_eq_zero_iff hka hkd hp).2 rfl
+  unfold adsorptionField at he ⊢
+  linarith only [he]
+
+private theorem exp_mul_hasDerivAt (r t : ℝ) :
+    HasDerivAt (fun s => Real.exp (r * s)) (Real.exp (r * t) * r) t := by
+  simpa using ((hasDerivAt_id t).const_mul r).exp
+
+/-- The integrating factor makes the displacement from equilibrium constant in time. -/
+theorem adsorptionODE_solution_formula {ka kd p : ℝ} {theta : ℝ → ℝ}
+    (hka : 0 < ka) (hkd : 0 < kd) (hp : 0 < p)
+    (hode : ∀ t, HasDerivAt theta (adsorptionField ka kd p (theta t)) t) (t : ℝ) :
+    theta t = coverage (langmuirK ka kd) p +
+      (theta 0 - coverage (langmuirK ka kd) p) * Real.exp (-(ka * p + kd) * t) := by
+  let r := ka * p + kd
+  let e := coverage (langmuirK ka kd) p
+  let f := fun s => (theta s - e) * Real.exp (r * s)
+  have hf (s : ℝ) : HasDerivAt f 0 s := by
+    apply (((hode s).sub_const e).mul (exp_mul_hasDerivAt r s)).congr_deriv
+    rw [adsorptionField_centered hka hkd hp]
+    change -r * (theta s - e) * Real.exp (r * s) + (theta s - e) * (Real.exp (r * s) * r) = 0
+    ring
+  have hc := is_const_of_deriv_eq_zero (fun s => (hf s).differentiableAt)
+    (fun s => (hf s).deriv) t 0
+  change (theta t - e) * Real.exp (r * t) = (theta 0 - e) * Real.exp (r * 0) at hc
+  simp only [mul_zero, Real.exp_zero, mul_one] at hc
+  change theta t = e + (theta 0 - e) * Real.exp (-r * t)
+  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, ← (eq_div_iff (Real.exp_pos _).ne').2 hc]
+  ring
+
+theorem adsorptionODE_existsUnique {ka kd p theta0 : ℝ}
+    (hka : 0 < ka) (hkd : 0 < kd) (hp : 0 < p) :
+    ∃! theta : ℝ → ℝ, theta 0 = theta0 ∧
+      ∀ t, HasDerivAt theta (adsorptionField ka kd p (theta t)) t := by
+  let r := ka * p + kd
+  let e := coverage (langmuirK ka kd) p
+  let f := fun t => e + (theta0 - e) * Real.exp (-r * t)
+  refine ⟨f, ⟨by simp [f], ?_⟩, ?_⟩
+  · intro t
+    apply (((exp_mul_hasDerivAt (-r) t).const_mul (theta0 - e)).const_add e).congr_deriv
+    rw [adsorptionField_centered hka hkd hp]
+    change (theta0 - e) * (Real.exp (-r * t) * -r) = -r * (f t - e)
+    dsimp [f]
+    ring
+  · rintro y ⟨hy, hode⟩
+    funext t
+    simpa only [hy] using adsorptionODE_solution_formula hka hkd hp hode t
+
+theorem adsorptionODE_tendsto_coverage {ka kd p : ℝ} {theta : ℝ → ℝ}
+    (hka : 0 < ka) (hkd : 0 < kd) (hp : 0 < p)
+    (hode : ∀ t, HasDerivAt theta (adsorptionField ka kd p (theta t)) t) :
+    Tendsto theta atTop (𝓝 (coverage (langmuirK ka kd) p)) := by
+  let e := coverage (langmuirK ka kd) p
+  have hr : 0 < ka * p + kd := by positivity
+  have he := Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr hr))
+  have hl := (he.const_mul (theta 0 - e)).const_add e
+  simp only [mul_zero, add_zero] at hl
+  exact hl.congr fun t => (adsorptionODE_solution_formula hka hkd hp hode t).symm
+
+theorem adsorptionODE_asymptoticallyStable {ka kd p : ℝ}
+    (hka : 0 < ka) (hkd : 0 < kd) (hp : 0 < p) :
+    Dynamics.LocallyAsymptoticallyStableWithin Set.univ
+      (Dynamics.ScalarFlows.scalarField (adsorptionField ka kd p))
+      (fun _ => coverage (langmuirK ka kd) p) := by
+  let e := coverage (langmuirK ka kd) p
+  have hd : HasDerivAt (adsorptionField ka kd p) (-(ka * p + kd)) e := by
+    rw [funext (adsorptionField_centered hka hkd hp)]
+    simpa using (((hasDerivAt_id e).sub_const e).const_mul (-(ka * p + kd)))
+  have hc : Continuous (adsorptionField ka kd p) := by
+    unfold adsorptionField
+    fun_prop
+  simpa using Dynamics.ScalarFlows.asymptoticallyStable_of_deriv_neg
+    (D := Set.univ) Filter.univ_mem hc.continuousOn ((adsorptionField_eq_zero_iff hka hkd hp).2 rfl)
+    hd (by linarith [mul_pos hka hp])
+
+/-! ### Single-site grand partition function -/
+
+open StatisticalMechanics.BoltzmannGibbs
+
+/-- The empty site has zero grand energy. An occupied site exchanges one molecule with the gas. -/
+def singleSiteGrandEnergy (eps μ : ℝ) (occupied : Bool) : ℝ :=
+  if occupied then eps - μ else 0
+
+/-- The site can be vacant or occupied by one molecule of a single species. -/
+def competitiveSiteGrandEnergy {n : ℕ} (eps μ : Fin n → ℝ) : Option (Fin n) → ℝ
+  | none => 0
+  | some i => eps i - μ i
+
+private theorem idealGas_site_weight {β μ μ0 eps p0 p : ℝ}
+    (hβ : 0 < β) (hp0 : 0 < p0) (hp : 0 < p)
+    (hμ : μ = μ0 + (1 / β) * Real.log (p / p0)) :
+    Real.exp (-(β * (eps - μ))) = (Real.exp (-(β * (eps - μ0))) / p0) * p := by
+  have h : -(β * (eps - μ)) = -(β * (eps - μ0)) + Real.log (p / p0) := by
+    rw [hμ]
+    field_simp
+    ring
+  rw [h, Real.exp_add, Real.exp_log (div_pos hp hp0)]
+  ring
+
+private theorem singleSite_Z (β eps μ : ℝ) :
+    Z β (singleSiteGrandEnergy eps μ) = Real.exp (-(β * (eps - μ))) + 1 := by
+  unfold Z
+  rw [Fintype.sum_bool]
+  change Real.exp (-(β * (eps - μ))) + Real.exp (-(β * 0)) = _
+  simp
+
+theorem singleSite_boltzmann_eq_coverage {β μ μ0 eps p0 p : ℝ}
+    (hβ : 0 < β) (hp0 : 0 < p0) (hp : 0 < p)
+    (hμ : μ = μ0 + (1 / β) * Real.log (p / p0)) :
+    boltz β (singleSiteGrandEnergy eps μ) true =
+      coverage ((1 / p0) * Real.exp (β * (μ0 - eps))) p := by
+  unfold boltz coverage
+  rw [singleSite_Z]
+  change Real.exp (-(β * (eps - μ))) / _ = _
+  rw [idealGas_site_weight hβ hp0 hp hμ, show -(β * (eps - μ0)) = β * (μ0 - eps) by ring]
+  ring
+
+/-- Differentiating the scaled log partition function with respect to chemical potential
+recovers the occupied fraction. -/
+theorem grandPotential_hasDerivAt_coverage {β μ μ0 eps p0 p : ℝ}
+    (hβ : 0 < β) (hp0 : 0 < p0) (hp : 0 < p)
+    (hμ : μ = μ0 + (1 / β) * Real.log (p / p0)) :
+    HasDerivAt (fun u => (1 / β) * Real.log (Z β (singleSiteGrandEnergy eps u)))
+      (coverage ((1 / p0) * Real.exp (β * (μ0 - eps))) p) μ := by
+  rw [← singleSite_boltzmann_eq_coverage hβ hp0 hp hμ, boltz]
+  simp_rw [singleSite_Z]
+  have hd : HasDerivAt (fun u => -(β * (eps - u))) β μ := by
+    simpa using (((hasDerivAt_id μ).const_sub eps).const_mul β).fun_neg
+  apply (((hd.exp.add_const 1).log (by positivity)).const_mul (1 / β)).congr_deriv
+  change 1 / β * (Real.exp _ * β / _) = Real.exp (-(β * (eps - μ))) / _
+  field_simp
+
+theorem competitiveCoverage_eq_boltzmann_site {n : ℕ} {β p0 : ℝ} {eps μ μ0 p : Fin n → ℝ}
+    (hβ : 0 < β) (hp0 : 0 < p0) (hp : ∀ i, 0 < p i)
+    (hμ : ∀ i, μ i = μ0 i + (1 / β) * Real.log (p i / p0)) (i : Fin n) :
+    let K := fun j => Real.exp (-(β * (eps j - μ0 j))) / p0
+    boltz β (competitiveSiteGrandEnergy eps μ) (some i) = competitiveCoverage K p i := by
+  dsimp only
+  unfold boltz Z competitiveCoverage
+  rw [Fintype.sum_option]
+  change Real.exp (-(β * (eps i - μ i))) /
+    (Real.exp (-(β * 0)) + ∑ j, Real.exp (-(β * (eps j - μ j)))) = _
+  simp only [mul_zero, neg_zero, Real.exp_zero,
+    fun j => idealGas_site_weight (eps := eps j) hβ hp0 (hp j) (hμ j)]
+
+/-- A site with rate ratio two at unit pressure has coverage two thirds by both derivations. -/
+theorem firstPrinciples_langmuir_witness :
+    adsorptionField 2 1 1 (2 / 3) = 0 ∧
+    boltz 1 (singleSiteGrandEnergy 0 (Real.log 2)) true = 2 / 3 ∧
+    coverage (langmuirK 2 1) 1 = 2 / 3 := by
+  have hμ : Real.log 2 = Real.log 2 + (1 / 1 : ℝ) * Real.log (1 / 1) := by simp
+  rw [singleSite_boltzmann_eq_coverage (by norm_num) (by norm_num) (by norm_num) hμ]
+  unfold adsorptionField coverage langmuirK
+  norm_num [Real.exp_log]
 
 end
 end ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm

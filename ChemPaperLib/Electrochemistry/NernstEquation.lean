@@ -2,6 +2,9 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Topology.Order.Basic
 import Mathlib.Tactic
+import ChemPaperLib.Electrochemistry.ElectrochemicalPotential
+import ChemPaperLib.Thermodynamics.OpenThermodynamics
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # The Nernst equation and reversible cell thermodynamics
@@ -136,6 +139,200 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   refine ⟨nernst_slope_pos M.R_pos M.T_pos M.n_pos M.F_pos, ?_, Real.exp_pos _⟩
   rw [nernst_eq_standard_add_log_inv M.Q_pos, one_div, Real.log_inv]
   ring
+
+
+open scoped BigOperators
+
+/-- Ideal-solution chemical potential `μ_i = μ_i^0 + R T log a_i`. -/
+noncomputable def idealChemicalPotential (mu0 R T a : ℝ) : ℝ :=
+  mu0 + R * T * Real.log a
+
+/-- Reaction quotient `Q = ∏_i a_i ^ ν_i` for integer stoichiometry `ν`. -/
+noncomputable def reactionQuotient {ι : Type*} [Fintype ι] (ν : ι → ℤ) (a : ι → ℝ) : ℝ :=
+  ∏ i, a i ^ ν i
+
+/-- Standard reaction Gibbs energy `Δ_r G^0 = ∑_i ν_i μ_i^0`. -/
+noncomputable def standardReactionGibbs {ι : Type*} [Fintype ι] (ν : ι → ℤ) (mu0 : ι → ℝ) : ℝ :=
+  Thermodynamics.stoichPotential (fun i (_ : Unit) => ν i) mu0 ()
+
+/-- Reaction Gibbs energy `Δ_r G = ∑_i ν_i μ_i`. -/
+noncomputable def reactionGibbs {ι : Type*} [Fintype ι] (ν : ι → ℤ) (mu : ι → ℝ) : ℝ :=
+  Thermodynamics.stoichPotential (fun i (_ : Unit) => ν i) mu ()
+
+private theorem idealCellPotential {ι : Type*} [Fintype ι] {ν : ι → ℤ} {mu0 a : ι → ℝ}
+    {R T n F : ℝ} (ha : ∀ i, 0 < a i) :
+    cellPotentialOfGibbs (reactionGibbs ν (fun i => idealChemicalPotential (mu0 i) R T (a i))) n F =
+      nernst (cellPotentialOfGibbs (standardReactionGibbs ν mu0) n F) R T n F (reactionQuotient ν a) := by
+  have hG : reactionGibbs ν (fun i => idealChemicalPotential (mu0 i) R T (a i)) =
+      standardReactionGibbs ν mu0 + R * T * Real.log (reactionQuotient ν a) := by
+    unfold reactionGibbs standardReactionGibbs Thermodynamics.stoichPotential reactionQuotient
+    rw [Real.log_prod (fun i _ => (zpow_pos (ha i) (ν i)).ne')]
+    simp only [idealChemicalPotential, Real.log_zpow, Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  rw [hG, ← nernst_eq_gibbs]
+  simp only [cellPotentialOfGibbs, neg_div]
+
+/-- Electron electrochemical balance fixes the cathode potential relative to the anode. -/
+theorem cellEMF_of_electrochem_balance {dG n F muE phiAlpha phiBeta : ℝ}
+    (hnF : n * F ≠ 0)
+    (hbal : dG + n * (ElectrochemicalPotential.electrochem muE (-1) F phiAlpha -
+      ElectrochemicalPotential.electrochem muE (-1) F phiBeta) = 0) :
+    phiBeta - phiAlpha = cellPotentialOfGibbs dG n F := by
+  unfold ElectrochemicalPotential.electrochem at hbal
+  apply (eq_div_iff hnF).2
+  linear_combination hbal
+
+/-- Ideal chemical potentials and reversible electron balance give the Nernst equation. -/
+theorem nernst_of_ideal_electrochem_balance {ι : Type*} [Fintype ι]
+    {ν : ι → ℤ} {mu0 a : ι → ℝ} {R T n F muE phiAlpha phiBeta : ℝ}
+    (ha : ∀ i, 0 < a i) (hnF : n * F ≠ 0)
+    (hbal : reactionGibbs ν (fun i => idealChemicalPotential (mu0 i) R T (a i)) +
+      n * (ElectrochemicalPotential.electrochem muE (-1) F phiAlpha -
+        ElectrochemicalPotential.electrochem muE (-1) F phiBeta) = 0) :
+    phiBeta - phiAlpha =
+      nernst (cellPotentialOfGibbs (standardReactionGibbs ν mu0) n F) R T n F
+        (reactionQuotient ν a) := by
+  exact (cellEMF_of_electrochem_balance hnF hbal).trans (idealCellPotential ha)
+
+/-- A common shift of both electrode potentials preserves the equilibrium EMF. -/
+theorem nernst_gauge_invariant {ι : Type*} [Fintype ι]
+    {ν : ι → ℤ} {mu0 a : ι → ℝ} {R T n F muE phiAlpha phiBeta c : ℝ}
+    (ha : ∀ i, 0 < a i) (hnF : n * F ≠ 0)
+    (hbal : reactionGibbs ν (fun i => idealChemicalPotential (mu0 i) R T (a i)) +
+      n * (ElectrochemicalPotential.electrochem muE (-1) F (phiAlpha + c) -
+        ElectrochemicalPotential.electrochem muE (-1) F (phiBeta + c)) = 0) :
+    phiBeta - phiAlpha =
+      nernst (cellPotentialOfGibbs (standardReactionGibbs ν mu0) n F) R T n F
+        (reactionQuotient ν a) := by
+  rw [ElectrochemicalPotential.electrochem_difference_shift_invariant] at hbal
+  exact nernst_of_ideal_electrochem_balance ha hnF hbal
+
+/-- For positive electron stoichiometry, the Nernst potential characterizes zero entropy
+production and separates forward from reverse net flux. -/
+theorem nernst_of_openThermodynamics_zeroCurrent {X : Type*} [Fintype X]
+    {N : Thermodynamics.OpenStoichiometry X Empty Unit}
+    {K : Thermodynamics.PositiveKinetics X Unit}
+    (L : Thermodynamics.LocalDetailedBalance N K)
+    {x : X → ℝ} (hx : x ∈ K.domain)
+    {mu0 a : X → ℝ} {R T F E : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hF : 0 < F) (hne : 0 < N.nuElectron ())
+    (ha : ∀ i, 0 < a i)
+    (hmuX : ∀ i, L.muX x i = idealChemicalPotential (mu0 i) R T (a i) / (R * T))
+    (hmuE : L.muElectron = F * E / (R * T)) :
+    let Eeq := nernst
+      (cellPotentialOfGibbs (standardReactionGibbs (fun i => N.nuX i ()) mu0)
+        (N.nuElectron () : ℝ) F)
+      R T (N.nuElectron () : ℝ) F (reactionQuotient (fun i => N.nuX i ()) a)
+    (K.entropyProduction x = 0 ↔ E = Eeq) ∧
+    (K.reverse () x < K.forward () x ↔ E < Eeq) := by
+  intro Eeq
+  have hn : 0 < (N.nuElectron () : ℝ) := by exact_mod_cast hne
+  have hscale := div_pos (mul_pos hn hF) (mul_pos hR hT)
+  have hlog : Real.log (K.forward () x / K.reverse () x) =
+      ((N.nuElectron () : ℝ) * F / (R * T)) * (Eeq - E) := by
+    rw [L.balance x hx (), Thermodynamics.OpenStoichiometry.externalAffinity]
+    dsimp only [Eeq]
+    rw [← idealCellPotential ha, cellPotentialOfGibbs, hmuE]
+    simp [Thermodynamics.stoichPotential, reactionGibbs, hmuX, mul_div_assoc',
+      ← Finset.sum_div]
+    field_simp
+    ring
+  have hf := K.forward_pos x hx ()
+  have hr := K.reverse_pos x hx ()
+  rw [Real.log_div hf.ne' hr.ne'] at hlog
+  constructor
+  · rw [Thermodynamics.entropyProduction_eq_zero_iff K hx]
+    refine Iff.trans ⟨(· ()), (fun h () => h)⟩ ?_
+    calc
+      K.forward () x = K.reverse () x ↔ Real.log (K.forward () x) = Real.log (K.reverse () x) :=
+        (Real.log_injOn_pos.eq_iff hf hr).symm
+      _ ↔ E = Eeq := by
+        rw [← sub_eq_zero, hlog, mul_eq_zero, or_iff_right hscale.ne', sub_eq_zero, eq_comm]
+  · calc
+      K.reverse () x < K.forward () x ↔ Real.log (K.reverse () x) < Real.log (K.forward () x) :=
+        (Real.log_lt_log_iff hr hf).symm
+      _ ↔ E < Eeq := by rw [← sub_pos, hlog, mul_pos_iff_of_pos_left hscale, sub_pos]
+
+/-- At zero cell potential, the positive reaction quotient equals the equilibrium constant. -/
+theorem equilibriumConstant_of_zeroPotential {ι : Type*} [Fintype ι]
+    {ν : ι → ℤ} {mu0 a : ι → ℝ} {R T n F muE phi : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hn : 0 < n) (hF : 0 < F) (ha : ∀ i, 0 < a i)
+    (hbal : reactionGibbs ν (fun i => idealChemicalPotential (mu0 i) R T (a i)) +
+      n * (ElectrochemicalPotential.electrochem muE (-1) F phi -
+        ElectrochemicalPotential.electrochem muE (-1) F phi) = 0) :
+    reactionQuotient ν a =
+      equilibriumConstantFromE0 (cellPotentialOfGibbs (standardReactionGibbs ν mu0) n F) R T n F := by
+  have hnF := (mul_pos hn hF).ne'
+  have hQ : 0 < reactionQuotient ν a := Finset.prod_pos (fun i _ => zpow_pos (ha i) _)
+  have hE := nernst_of_ideal_electrochem_balance ha hnF hbal
+  rw [sub_self] at hE
+  have hlog := (nernst_eq_zero_iff hQ (mul_pos hR hT).ne' hnF).mp hE.symm
+  exact (Real.exp_log hQ).symm.trans (congrArg Real.exp hlog)
+
+/-- The Gibbs energy temperature derivative gives the reversible cell enthalpy formula. -/
+theorem gibbsHelmholtz_enthalpy_of_cellPotential {E dG : ℝ → ℝ} {n F T dS dE : ℝ}
+    (hnF : n * F ≠ 0)
+    (hE : ∀ t, E t = cellPotentialOfGibbs (dG t) n F)
+    (hdG : HasDerivAt dG (-dS) T)
+    (hdE : HasDerivAt E dE T) :
+    dG T + T * dS = -n * F * (E T - T * dE) := by
+  have hder : HasDerivAt E (dS / (n * F)) T := by
+    rw [show E = (fun t => -dG t / (n * F)) from funext hE]
+    simpa using hdG.neg.div_const (n * F)
+  rw [hdE.unique hder, hE, cellPotentialOfGibbs]
+  obtain ⟨hn, hF⟩ := mul_ne_zero_iff.mp hnF
+  field_simp
+  ring
+
+/-- A two-species, two-electron reversible cell with unit rates, nonunit quotient
+and equilibrium potential 1/2 realizes both balance laws at a state in the kinetic domain. -/
+theorem firstPrinciples_nernst_witness :
+    let ν : Bool → ℤ := fun i => if i then 1 else -1
+    let mu0 : Bool → ℝ := fun i => if i then 0 else 2
+    let a : Bool → ℝ := fun i => if i then Real.exp 1 else 1
+    let mu := fun i => idealChemicalPotential (mu0 i) 1 1 (a i)
+    (∀ i, 0 < a i) ∧ standardReactionGibbs ν mu0 = -2 ∧ reactionQuotient ν a = Real.exp 1 ∧
+      reactionGibbs ν mu = -1 ∧
+      reactionGibbs ν mu + 2 * (ElectrochemicalPotential.electrochem 0 (-1) 1 0 -
+        ElectrochemicalPotential.electrochem 0 (-1) 1 (1 / 2)) = 0 ∧
+      (1 / 2 : ℝ) - 0 = cellPotentialOfGibbs (reactionGibbs ν mu) 2 1 ∧
+      nernst 1 1 1 2 1 (reactionQuotient ν a) = 1 / 2 ∧
+      ∃ (N : Thermodynamics.OpenStoichiometry Bool Empty Unit)
+        (K : Thermodynamics.PositiveKinetics Bool Unit) (L : Thermodynamics.LocalDetailedBalance N K),
+        (∀ i, N.nuX i () = ν i) ∧ N.nuElectron () = 2 ∧ a ∈ K.domain ∧
+        L.muX a = mu ∧ L.muElectron = 1 / 2 ∧ K.forward () a = 1 ∧ K.reverse () a = 1 ∧
+        K.entropyProduction a = 0 := by
+  intro ν mu0 a mu
+  have ha : ∀ i, 0 < a i := by
+    intro i
+    cases i
+    · exact zero_lt_one
+    · exact Real.exp_pos _
+  have hG : reactionGibbs ν mu = -1 := by
+    norm_num [reactionGibbs, Thermodynamics.stoichPotential, Fintype.sum_bool,
+      ν, mu, idealChemicalPotential, mu0, a]
+  have hbal : reactionGibbs ν mu + 2 * (ElectrochemicalPotential.electrochem 0 (-1) 1 0 -
+      ElectrochemicalPotential.electrochem 0 (-1) 1 (1 / 2)) = 0 := by
+    norm_num [hG, ElectrochemicalPotential.electrochem]
+  have hQ : reactionQuotient ν a = Real.exp 1 := by
+    simp [reactionQuotient, ν, a]
+  refine ⟨ha, ?_, hQ, hG, hbal, cellEMF_of_electrochem_balance (by norm_num) hbal, ?_, ?_⟩
+  · norm_num [standardReactionGibbs, Thermodynamics.stoichPotential, Fintype.sum_bool, ν, mu0]
+  · norm_num [hQ, nernst]
+  · let N : Thermodynamics.OpenStoichiometry Bool Empty Unit :=
+      ⟨fun i _ => ν i, Empty.elim, fun _ => 2⟩
+    let K : Thermodynamics.PositiveKinetics Bool Unit :=
+      ⟨Set.univ, fun _ _ => 1, fun _ _ => 1, fun _ _ _ => zero_lt_one, fun _ _ _ => zero_lt_one⟩
+    let L : Thermodynamics.LocalDetailedBalance N K := {
+      muX := fun _ => mu
+      muY := Empty.elim
+      muElectron := 1 / 2
+      balance := by
+        intro x hx r
+        change Real.log (1 / 1) = -reactionGibbs ν mu + N.externalAffinity _ (1 / 2) r
+        norm_num [hG, Thermodynamics.OpenStoichiometry.externalAffinity, Thermodynamics.stoichPotential, N] }
+    exact ⟨N, K, L, fun _ => rfl, rfl, Set.mem_univ _, rfl, rfl, rfl, rfl,
+      (Thermodynamics.entropyProduction_eq_zero_iff K (Set.mem_univ _)).2 (fun _ => rfl)⟩
 
 end
 end ChemPaperLib.Electrochemistry.NernstEquation

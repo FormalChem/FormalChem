@@ -586,6 +586,13 @@ entries:
           - ChemPaperLib.AnalyticalChemistry.AcidBase.vanSlykeAcidPair_le_max
           - ChemPaperLib.AnalyticalChemistry.AcidBase.vanSlykeAcidPair_eq_max_iff
           - ChemPaperLib.AnalyticalChemistry.AcidBase.pH_eq_pKa_iff
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.acidWaterNetwork_detailedBalance_iff
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.alpha_of_massAction_balance
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.cbExactOfH_of_electroneutrality
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.hendersonHasselbalch_of_species_equilibrium
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.ka_of_chemicalPotential_equilibrium
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.existsUnique_equilibrium_H_of_cb
+          - ChemPaperLib.AnalyticalChemistry.AcidBase.firstPrinciples_acidBase_witness
 
   - id: M3-BeerLambert
     title: "Multi-component Beer–Lambert identifiability, perturbation bounds and Gauss–Markov optimality"
@@ -671,6 +678,14 @@ entries:
           - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.floryStockmayerDPw_ge_one
           - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.floryStockmayerDPw_strictMonoOn
           - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.tendsto_floryStockmayerDPw_atTop
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.carothersNonStoichDPn_of_group_balance
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.secondOrder_conversion_of_ode
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.florySmoluchowski_totalChains_ode
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.florySmoluchowski_masterEq_solution
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.florySmoluchowski_masterEq_unique
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.sfNumber_sfWeight_of_masterEq
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.floryStockmayerDPw_of_branching_expectation
+          - ChemPaperLib.PolymerAndSoftMatter.StepGrowth.firstPrinciples_stepGrowth_witness
 
   - id: M3-FloryHuggins
     title: "Flory–Huggins polymer solution mixing free energy, spinodal curve and critical consolute point"
@@ -698,6 +713,14 @@ entries:
           - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.convexOn_fhFreeEnergy_of_le_chiCrit
           - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.strictConvexOn_fhFreeEnergy_of_lt_chiCrit
           - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.exists_spinodal_interval_of_chiCrit_lt
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.lattice_contact_enthalpy_per_site
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryMeanField_ratio_eq
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.stirling_log_choose_per_site_tendsto
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryHuggins_combinatorial_entropy_tendsto
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryHuggins_freeEnergy_thermodynamic_limit
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.singlePhase_unique_min_of_lt_chiCrit
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.commonTangent_requires_supercritical_chi
+          - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.firstPrinciples_floryHuggins_witness
 
   - id: M3-QSSA
     title: "Michaelis–Menten conservation and Segel–Slemrod non-asymptotic QSSA slow-manifold error bounds"
@@ -2410,6 +2433,16 @@ entries:
           - ChemPaperLib.Thermodynamics.IdealSolutionMixing.totalPressure_eq_sum_mul_div
           - ChemPaperLib.Thermodynamics.IdealSolutionMixing.totalPressure_between_extremes
           - ChemPaperLib.Thermodynamics.IdealSolutionMixing.moleFraction_strictMono_in_component
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbs_eq_sum_chemicalPotentials_of_extensive
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_of_extensive_chemicalPotentials
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.idealGibbs_unique_of_extensive
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.exists_extensive_idealGibbs
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.idealSolution_gibbsDuhem_isothermal_isobaric
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.entropyMixing_eq_neg_deriv_gibbsMixing_T
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.enthalpyMixing_eq_zero_of_gibbsHelmholtz
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.volumeMixing_eq_zero_of_extensive
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.raoultPressure_of_phaseEquilibrium
+          - ChemPaperLib.Thermodynamics.IdealSolutionMixing.firstPrinciples_idealSolution_witness
 
   - id: M4-W1-ArrheniusLaw
     title: "Arrhenius rate law monotonicity, curvature inflection and two-temperature inversion"
@@ -2436,6 +2469,14 @@ entries:
           - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictConcaveOn_above_inflection
           - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_tendsto_atTop
           - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_tendsto_zero
+          - ChemPaperLib.Kinetics.ArrheniusLaw.boltzmannEnergyDensity_normalized
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_of_boltzmann_threshold_integral
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_unique_of_differential_law
+          - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_of_differential_law_of_tendsto
+          - ChemPaperLib.Kinetics.ArrheniusLaw.kramers_steady_flux_integral
+          - ChemPaperLib.Kinetics.ArrheniusLaw.kramers_harmonic_escape_eq_arrhenius
+          - ChemPaperLib.Kinetics.ArrheniusLaw.kramers_barrier_activation_energy
+          - ChemPaperLib.Kinetics.ArrheniusLaw.firstPrinciples_arrhenius_witness
 
   - id: M4-W1-SpinHalf
     title: "Pauli spin-half algebra, directional spectra and Bloch sphere bijection"
@@ -2514,6 +2555,15 @@ entries:
           - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.competitive_coverage_eq_of_site_balance
           - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.competitiveCoverage_sum_lt_one
           - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.tendsto_inv_adsorbedAmount_eq_intercept
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionField_eq_zero_iff
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionODE_solution_formula
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionODE_existsUnique
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionODE_tendsto_coverage
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionODE_asymptoticallyStable
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.singleSite_boltzmann_eq_coverage
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.grandPotential_hasDerivAt_coverage
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.competitiveCoverage_eq_boltzmann_site
+          - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.firstPrinciples_langmuir_witness
 
   - id: M4-W1-NernstEquation
     title: "Nernst equation, equilibrium constant relation and Gibbs temperature-pressure coefficients"
@@ -2540,6 +2590,13 @@ entries:
           - ChemPaperLib.Electrochemistry.NernstEquation.nernst_strictMono_in_E0
           - ChemPaperLib.Electrochemistry.NernstEquation.nernst_additive_in_log
           - ChemPaperLib.Electrochemistry.NernstEquation.nernst_le_standard_of_quotient_ge_one
+          - ChemPaperLib.Electrochemistry.NernstEquation.cellEMF_of_electrochem_balance
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_of_ideal_electrochem_balance
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_gauge_invariant
+          - ChemPaperLib.Electrochemistry.NernstEquation.nernst_of_openThermodynamics_zeroCurrent
+          - ChemPaperLib.Electrochemistry.NernstEquation.equilibriumConstant_of_zeroPotential
+          - ChemPaperLib.Electrochemistry.NernstEquation.gibbsHelmholtz_enthalpy_of_cellPotential
+          - ChemPaperLib.Electrochemistry.NernstEquation.firstPrinciples_nernst_witness
 
   - id: M4-W1-SolubilityProductPrecipitation
     title: "Solubility product equilibria, general common-ion convexity and selective precipitation criteria"
@@ -2566,6 +2623,13 @@ entries:
           - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.separationCriterion_sufficient
           - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.commonIon_strictAnti_general
           - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.commonIon_strictConvex_general
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.dissolutionNetwork_detailedBalance_iff
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.ksp_of_chemicalPotential_equilibrium
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.molarSolubility_of_dissolution_equilibrium
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.solubilityOneOne_of_commonIon_equilibrium
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.existsUnique_commonIon_solubility
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.selectivePrecipitation_of_gibbs_driving_forces
+          - ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation.firstPrinciples_solubility_witness
 
   - id: M4-W1-StokesEinstein
     title: "Einstein relation, Stokes-Einstein diffusivity and 3D mean-square displacement"
@@ -2592,6 +2656,13 @@ entries:
           - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusionTime_strictAnti_D
           - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einsteinRadius_identifies_radius
           - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einsteinRadius_strictAnti_D
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.trapVariance_of_equipartition
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.overdampedTrap_solution_formula
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.overdampedTrap_relaxationTime_iff
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einstein_relation_of_driftDiffusion_zeroFlux
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.stokesEinstein_of_zeroFlux_and_stokesDrag
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.perAxisMSD_of_heatKernel_variance
+          - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.firstPrinciples_stokesEinstein_witness
 
   - id: M4-W1-HeatExchangerLMTD
     title: "Logarithmic mean temperature difference bounds, monotonicity and exchanger area identities"
@@ -2618,6 +2689,14 @@ entries:
           - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_factors
           - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_strictAntiOn_U
           - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_strictAntiOn_logMean
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_overall_energy_balance
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_deltaT_profile
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_UA_logMean
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_area_eq_requiredArea
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.cocurrent_duty_eq_UA_logMean
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.cocurrent_area_eq_requiredArea
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_solution_exists
+          - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.firstPrinciples_lmtd_witness
 
   - id: M4-W1-HaldaneRelationReversibleKinetics
     title: "Reversible enzyme kinetics, detailed balance and the Haldane relation"
@@ -2644,6 +2723,13 @@ entries:
           - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rate_sign_iff_below_equilibrium
           - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.rate_eq_zero_iff_product_ratio
           - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.specificity_pos
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.enzymeNetwork_enzyme_conservation
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.enzymeNetwork_detailedBalance_forces_haldane
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.reversibleRate_of_massAction_qssa
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.haldane_of_zero_qssa_flux
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.qssa_entropyProduction_nonneg
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.haldane_of_chemicalPotential_balance
+          - ChemPaperLib.Biochemistry.HaldaneRelationReversibleKinetics.firstPrinciples_haldane_witness
 
   - id: M4-W2-CrystalPacking
     title: "Packing fractions of the cubic crystal structures"

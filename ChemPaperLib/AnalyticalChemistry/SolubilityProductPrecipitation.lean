@@ -3,6 +3,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Topology.Order.Basic
 import Mathlib.Tactic
+import ChemPaperLib.Kinetics.MassAction
+import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Solubility products and selective precipitation
@@ -207,6 +209,151 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
         M.Ksp / ((M.a : ℝ) ^ M.a * (M.b : ℝ) ^ M.b) :=
   ⟨molarSolubility_pos M.Ksp_pos M.a_pos M.b_pos,
    molarSolubility_rpow M.Ksp_pos M.a_pos M.b_pos⟩
+
+/-- The pure solid has unit activity and is represented by the empty aqueous complex.
+The forward channel dissolves one formula unit into `a` cations and `b` anions. -/
+def dissolutionNetwork (a b : ℕ) : Kinetics.ReactionNetwork Bool Bool Bool where
+  complexVec c i := if c then (if i then a else b) else 0
+  source r := !r
+  target r := r
+
+/-- Rate constants for the dissolution (true) and precipitation (false) channels. -/
+def dissolutionRates (kd kp : ℝ) : Kinetics.Rates Bool :=
+  fun r => if r then kd else kp
+
+/-- Gibbs energy of dissolution from the ideal ionic potentials and the pure-solid potential. -/
+def dissolutionGibbs (a b : ℕ) (R T mu0A mu0B mu0S cA cB : ℝ) : ℝ :=
+  (a : ℝ) * (mu0A + R * T * Real.log cA) + (b : ℝ) * (mu0B + R * T * Real.log cB) - mu0S
+
+theorem dissolutionNetwork_detailedBalance_iff {a b : ℕ} {kd kp : ℝ} {x : Bool → ℝ}
+    (hkp : 0 < kp) (hx : Kinetics.IsPos x) :
+    (dissolutionNetwork a b).IsChannelDetailedBalanced (!·) (dissolutionRates kd kp) x ↔
+      x true ^ a * x false ^ b = kd / kp := by
+  rw [eq_div_iff hkp.ne', mul_comm _ kp]
+  let flux := kp * ∏ i : Bool, x i ^ (if i then a else b)
+  let solidFlux := kd * ∏ i : Bool, x i ^ (0 : ℕ)
+  have balance : flux = solidFlux ↔ kp * (x true ^ a * x false ^ b) = kd := by
+    simp [flux, solidFlux]
+  constructor
+  · intro h
+    exact balance.mp (h.2.2 true).2.2.symm
+  · intro h
+    have heq := balance.mpr h
+    refine ⟨hx, Bool.not_not, ?_⟩
+    intro r
+    cases r with
+    | false => exact ⟨rfl, rfl, heq⟩
+    | true => exact ⟨rfl, rfl, heq.symm⟩
+
+theorem ksp_of_chemicalPotential_equilibrium {a b : ℕ} {R T mu0A mu0B mu0S cA cB : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hA : 0 < cA) (hB : 0 < cB) :
+    let dG0 := (a : ℝ) * mu0A + (b : ℝ) * mu0B - mu0S
+    let Ksp := Real.exp (-(dG0 / (R * T)))
+    (dissolutionGibbs a b R T mu0A mu0B mu0S cA cB = 0 ↔ cA ^ a * cB ^ b = Ksp) ∧
+    (0 < dissolutionGibbs a b R T mu0A mu0B mu0S cA cB ↔ Ksp < cA ^ a * cB ^ b) := by
+  intro dG0 Ksp
+  let Q := cA ^ a * cB ^ b
+  have hQ : 0 < Q := mul_pos (pow_pos hA _) (pow_pos hB _)
+  have hK : 0 < Ksp := Real.exp_pos _
+  have hRT := mul_pos hR hT
+  have energy : dissolutionGibbs a b R T mu0A mu0B mu0S cA cB =
+      R * T * (Real.log Q - Real.log Ksp) := by
+    dsimp [dissolutionGibbs, Q, Ksp, dG0]
+    rw [Real.log_exp, Real.log_mul (pow_pos hA a).ne' (pow_pos hB b).ne',
+      Real.log_pow, Real.log_pow]
+    field_simp
+    ring
+  rw [energy, mul_eq_zero, or_iff_right hRT.ne', sub_eq_zero, mul_pos_iff_of_pos_left hRT,
+    sub_pos, Real.log_lt_log_iff hK hQ]
+  exact ⟨⟨fun h => Real.log_injOn_pos hQ hK h, congrArg Real.log⟩, Iff.rfl⟩
+
+theorem molarSolubility_of_dissolution_equilibrium {a b : ℕ} {kd kp s : ℝ} {x : Bool → ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hkd : 0 < kd) (hkp : 0 < kp) (hs : 0 < s)
+    (hdb : (dissolutionNetwork a b).IsChannelDetailedBalanced (!·) (dissolutionRates kd kp) x)
+    (hA : x true = (a : ℝ) * s) (hB : x false = (b : ℝ) * s) :
+    s = molarSolubility (kd / kp) a b := by
+  have h := (dissolutionNetwork_detailedBalance_iff hkp hdb.1).mp hdb
+  rw [hA, hB] at h
+  apply molarSolubility_unique (div_pos hkd hkp) ha hb hs
+  apply (eq_div_iff (by positivity)).mpr
+  simpa only [pow_add, mul_pow, mul_comm, mul_left_comm, mul_assoc] using h
+
+theorem solubilityOneOne_of_commonIon_equilibrium {kd kp c s : ℝ} {x : Bool → ℝ}
+    (hkd : 0 < kd) (hkp : 0 < kp) (hc : 0 ≤ c) (hs : 0 < s)
+    (hdb : (dissolutionNetwork 1 1).IsChannelDetailedBalanced (!·) (dissolutionRates kd kp) x)
+    (hA : x true = s) (hB : x false = s + c) :
+    s = solubilityOneOne (kd / kp) c := by
+  apply Eq.symm
+  apply (solubilityOneOne_eq_iff (div_pos hkd hkp) hc hs).mpr
+  simpa only [hA, hB, pow_one] using (dissolutionNetwork_detailedBalance_iff hkp hdb.1).mp hdb
+
+/-- The material balances give a continuous, strictly increasing ion product. Its unique
+positive saturation point lies between zero and the pure-water solubility. -/
+theorem existsUnique_commonIon_solubility {Ksp c : ℝ} {a b : ℕ}
+    (hK : 0 < Ksp) (ha : 0 < a) (hb : 0 < b) (hc : 0 ≤ c) :
+    ∃! s : ℝ, 0 < s ∧ ((a : ℝ) * s) ^ a * ((b : ℝ) * s + c) ^ b = Ksp := by
+  let Q (s : ℝ) := ((a : ℝ) * s) ^ a * ((b : ℝ) * s + c) ^ b
+  let u := molarSolubility Ksp a b
+  have hu : 0 < u := molarSolubility_pos hK ha hb
+  have hzero : Q 0 = 0 := by simp [Q, zero_pow ha.ne']
+  have hupper : Ksp ≤ Q u := by
+    calc
+      Ksp = ((a : ℝ) * u) ^ a * ((b : ℝ) * u) ^ b :=
+        (ionProduct_eq ha hb (molarSolubility_rpow hK ha hb)).symm
+      _ ≤ Q u := by dsimp [Q]; gcongr; linarith
+  have hcont : Continuous Q := by dsimp [Q]; fun_prop
+  obtain ⟨s, hs, heq⟩ := intermediate_value_Icc hu.le hcont.continuousOn
+    (show Ksp ∈ Set.Icc (Q 0) (Q u) from ⟨hzero.le.trans hK.le, hupper⟩)
+  have hspos : 0 < s := hs.1.lt_of_ne (by rintro rfl; exact hK.ne' (heq.symm.trans hzero))
+  have hmono : StrictMonoOn Q (Set.Ioi 0) := by
+    intro v hv w hw hvw
+    change 0 < v at hv
+    change 0 < w at hw
+    dsimp [Q]
+    apply mul_lt_mul_of_le_of_lt_of_nonneg_of_pos
+    · gcongr
+    · exact pow_lt_pow_left₀ (add_lt_add_left (mul_lt_mul_of_pos_left hvw (Nat.cast_pos.mpr hb)) c)
+        (by positivity) hb.ne'
+    · positivity
+    · positivity
+  exact ⟨s, ⟨hspos, heq⟩, fun t ht => hmono.injOn ht.1 hspos (ht.2.trans heq.symm)⟩
+
+theorem selectivePrecipitation_of_gibbs_driving_forces
+    {R T mu0A1 mu0A2 mu0X mu0S1 mu0S2 cRes cB aX : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hres : 0 < cRes) (hcB : 0 < cB) (haX : 0 < aX)
+    (h1 : 0 ≤ dissolutionGibbs 1 1 R T mu0A1 mu0X mu0S1 cRes aX)
+    (h2 : dissolutionGibbs 1 1 R T mu0A2 mu0X mu0S2 cB aX < 0) :
+    let Ksp1 := Real.exp (-((mu0A1 + mu0X - mu0S1) / (R * T)))
+    let Ksp2 := Real.exp (-((mu0A2 + mu0X - mu0S2) / (R * T)))
+    cB / cRes < Ksp2 / Ksp1 := by
+  intro Ksp1 Ksp2
+  have signs (m s x : ℝ) (hx : 0 < x) :=
+    ksp_of_chemicalPotential_equilibrium (a := 1) (b := 1) (mu0A := m) (mu0B := mu0X)
+      (mu0S := s) hR hT hx haX
+  simp only [Nat.cast_one, one_mul, pow_one] at signs
+  obtain ⟨eq₁, pos₁⟩ := signs mu0A1 mu0S1 cRes hres
+  obtain ⟨eq₂, pos₂⟩ := signs mu0A2 mu0S2 cB hcB
+  apply separationCriterion_necessary (aX := aX) (Real.exp_pos _) (Real.exp_pos _) hres hcB
+  · rw [div_le_iff₀ hres, mul_comm aX cRes]
+    rcases h1.eq_or_lt with h | h
+    · exact (eq₁.mp h.symm).ge
+    · exact (pos₁.mp h).le
+  · rw [lt_div_iff₀ hcB, mul_comm aX cB]
+    exact lt_of_not_ge (fun h => h2.not_ge (h.eq_or_lt.elim
+      (fun e => (eq₂.mpr e.symm).ge) (fun hlt => (pos₂.mpr hlt).le)))
+
+/-- A 1:2 salt with unit solubility releases one cation and two anions per unit volume. -/
+theorem firstPrinciples_solubility_witness :
+    let x : Bool → ℝ := fun i => if i then 1 else 2
+    (dissolutionNetwork 1 2).IsChannelDetailedBalanced (!·) (dissolutionRates 4 1) x ∧
+      1 = molarSolubility 4 1 2 := by
+  intro x
+  have hx : Kinetics.IsPos x := by intro i; cases i <;> norm_num [x]
+  have hdb := (dissolutionNetwork_detailedBalance_iff (a := 1) (b := 2) (kd := 4) (kp := 1)
+    (by norm_num) hx).mpr (by norm_num [x])
+  refine ⟨hdb, ?_⟩
+  simpa using molarSolubility_of_dissolution_equilibrium (s := 1) (by decide) (by decide)
+    (by norm_num) (by norm_num) (by norm_num) hdb (by norm_num [x]) (by norm_num [x])
 
 end
 end ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation
