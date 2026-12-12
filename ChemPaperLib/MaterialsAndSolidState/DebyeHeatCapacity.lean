@@ -55,12 +55,11 @@ def referenceSolid (v : ℝ) (hv : 0 < v) : ModelAssumptions where
   V := 6 * π ^ 2
   soundSpeed := v
   hbar := 1
-  kB := 1
+  toBoltzmannConstant := ⟨1, zero_lt_one⟩
   sites_pos := by decide
   volume_pos := by positivity
   speed_pos := hv
   hbar_pos := zero_lt_one
-  kB_pos := zero_lt_one
 
 private theorem reference_temperature (v : ℝ) (hv : 0 < v) :
     DebyeModel.debyeTemperature (referenceSolid v hv) = v := by

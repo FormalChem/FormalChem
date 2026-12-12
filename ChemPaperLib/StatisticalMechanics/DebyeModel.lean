@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.StatisticalMechanics.EinsteinSolid
 import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -19,25 +20,26 @@ Reference: Kittel, *Introduction to Solid State Physics*, 8th ed. (2005), Ch. 5.
 
 namespace ChemPaperLib.StatisticalMechanics.DebyeModel
 
+open ChemPaperLib.Foundations.Premises
+
 noncomputable section
 
 open Real Set Filter Topology MeasureTheory
 open ChemPaperLib.MaterialsAndSolidState.DulongPetit (modeHeatCapacity einsteinFactor)
 
-structure ModelAssumptions where
+structure ModelAssumptions extends BoltzmannConstant where
   N : ℕ
   V : ℝ
   soundSpeed : ℝ
   hbar : ℝ
-  kB : ℝ
   sites_pos : 0 < N
   volume_pos : 0 < V
   speed_pos : 0 < soundSpeed
   hbar_pos : 0 < hbar
-  kB_pos : 0 < kB
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, 1, one_pos, one_pos, one_pos, one_pos, one_pos⟩⟩
+  ⟨{ kB := 1, kB_pos := one_pos, N := 1, sites_pos := one_pos, V := 1, volume_pos := one_pos
+     soundSpeed := 1, speed_pos := one_pos, hbar := 1, hbar_pos := one_pos }⟩
 
 variable (M : ModelAssumptions)
 

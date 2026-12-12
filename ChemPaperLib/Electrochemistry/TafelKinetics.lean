@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Electrochemistry.ButlerVolmer
 import Mathlib.Tactic
 
@@ -24,6 +25,8 @@ written in arbitrary units so that only dimensionless current ratios are used.
 
 namespace ChemPaperLib.Electrochemistry.TafelKinetics
 
+open ChemPaperLib.Foundations.Premises
+
 noncomputable section
 open Filter Topology
 
@@ -47,18 +50,12 @@ def netAnodicCurrent (k0 alpha f eta : ℝ) : ℝ :=
 noncomputable def exchangeCurrentFromIntercept (iRef b : ℝ) : ℝ := iRef * Real.exp b
 
 /-- Data for a one-electron single-step electrode reaction. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends ThermalState, FaradayConstant where
   i0 : ℝ
   i0_pos : 0 < i0
   alpha : ℝ
   alpha_pos : 0 < alpha
   alpha_lt_one : alpha < 1
-  F : ℝ
-  F_pos : 0 < F
-  R : ℝ
-  R_pos : 0 < R
-  T : ℝ
-  T_pos : 0 < T
 
 private theorem reverse_eq_forward_mul_decay (k0 alpha f eta : ℝ) :
     bvReverse k0 alpha f eta = bvForward k0 alpha f eta * Real.exp (-(f * eta)) := by

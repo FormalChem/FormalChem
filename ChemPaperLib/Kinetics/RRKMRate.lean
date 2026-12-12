@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Kinetics.LindemannFalloff
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Prod
@@ -20,6 +21,8 @@ R. A. Marcus, J. Chem. Phys. 20 (1952), 359–364.
 -/
 
 namespace ChemPaperLib.Kinetics.RRKMRate
+
+open ChemPaperLib.Foundations.Premises
 
 noncomputable section
 
@@ -209,23 +212,23 @@ theorem boltzmann_stateSum {ts : ℝ → ℝ} {beta : ℝ} (hb : 0 < beta)
     integral_congr_ae ((ae_restrict_mem measurableSet_Ioi).mono hr), integral_div]
 
 /-- Positive model parameters and convergent partition integrals at the chosen temperature. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant, PlanckConstant where
   ts : ℝ → ℝ
   rho : ℝ → ℝ
-  h : ℝ
   barrier : ℝ
-  kB : ℝ
-  T : ℝ
-  planck_pos : 0 < h
   barrier_pos : 0 < barrier
-  boltzmann_pos : 0 < kB
-  temperature_pos : 0 < T
   ts_cont : Continuous ts
   rho_meas : Measurable rho
   ts_pos : ∀ u > 0, 0 < ts u
   rho_pos : ∀ E > 0, 0 < rho E
   ts_integrable : IntegrableOn (weight ts (kB * T)⁻¹) (Ioi 0)
   rho_integrable : IntegrableOn (weight rho (kB * T)⁻¹) (Ioi 0)
+
+theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
+
+theorem ModelAssumptions.boltzmann_pos (self : ModelAssumptions) : 0 < self.kB := self.kB_pos
+
+theorem ModelAssumptions.planck_pos (self : ModelAssumptions) : 0 < self.h := self.h_pos
 
 variable (p : ModelAssumptions)
 
@@ -381,8 +384,8 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
     simpa using integrableOn_exp_neg_Ioi 0
   exact ⟨{ ts := fun _ => 1, rho := fun _ => 1
            h := 1, barrier := 1, kB := 1, T := 1
-           planck_pos := zero_lt_one, barrier_pos := zero_lt_one
-           boltzmann_pos := zero_lt_one, temperature_pos := zero_lt_one
+           h_pos := zero_lt_one, barrier_pos := zero_lt_one
+           kB_pos := zero_lt_one, T_pos := zero_lt_one
            ts_cont := continuous_const, rho_meas := measurable_const
            ts_pos := fun _ _ => zero_lt_one, rho_pos := fun _ _ => zero_lt_one
            ts_integrable := hInt, rho_integrable := hInt }⟩

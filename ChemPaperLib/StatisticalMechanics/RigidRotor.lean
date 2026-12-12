@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.StatisticalMechanics.Equipartition
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Normed.Group.Tannery
@@ -24,6 +25,8 @@ statements.
 -/
 
 namespace ChemPaperLib.StatisticalMechanics.RigidRotor
+
+open ChemPaperLib.Foundations.Premises
 
 noncomputable section
 open Filter Topology
@@ -86,18 +89,15 @@ noncomputable def rotationalEnergyPerMolecule (k T : ℝ) : ℝ :=
     ChemPaperLib.StatisticalMechanics.Equipartition.dofEnergy k T 1
 
 /-- Data for a linear rigid rotor with a distinguished molecular frame. -/
-structure ModelAssumptions where
-  T : ℝ
-  T_pos : 0 < T
+structure ModelAssumptions extends ThermalState where
   theta : ℝ
   theta_pos : 0 < theta
   sigma : ℕ
   sigma_pos : 0 < sigma
-  R : ℝ
-  R_pos : 0 < R
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, one_pos, 1, one_pos, 1, one_pos, 1, one_pos⟩⟩
+  ⟨{ T := 1, T_pos := one_pos, R := 1, R_pos := one_pos
+     theta := 1, theta_pos := one_pos, sigma := 1, sigma_pos := one_pos }⟩
 
 theorem rotorLevel_zero (theta : ℝ) : rotorLevel theta 0 = 0 := by
   simp [rotorLevel]

@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Kinetics.CollisionTheory
 
 /-!
@@ -27,6 +28,8 @@ at fixed pressure and the transmission is known and constant.
 
 namespace ChemPaperLib.Kinetics.TransitionStateTheory
 
+open ChemPaperLib.Foundations.Premises
+
 noncomputable section
 
 open MeasureTheory Filter Topology
@@ -52,22 +55,16 @@ def plot (trans kB planck R : ℝ) (G : ℝ → ℝ) (x : ℝ) : ℝ :=
   Real.log (eyringRate trans kB planck R x⁻¹ (G x⁻¹) / x⁻¹)
 
 /-- Reduced surface weights and populations in the same standard state. -/
-structure ModelAssumptions where
-  kB : ℝ
-  T : ℝ
+structure ModelAssumptions extends ThermalState, BoltzmannConstant where
   mass : ℝ
   planck : ℝ
-  R : ℝ
   trans : ℝ
   surface : ℝ
   reactant : ℝ
   qSurface : ℝ
   qReactant : ℝ
-  kB_pos : 0 < kB
-  T_pos : 0 < T
   mass_pos : 0 < mass
   planck_pos : 0 < planck
-  R_pos : 0 < R
   trans_nonneg : 0 ≤ trans
   trans_le_one : trans ≤ 1
   reactant_pos : 0 < reactant
@@ -279,9 +276,13 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions ∧
     ∃ M : ModelAssumptions,
       surfaceRate M.trans M.kB M.T M.mass M.planck M.surface M.reactant = 1 / 2 ∧
       M.kB * M.T / M.planck * (M.qSurface / M.qReactant) = 1 := by
-  let M : ModelAssumptions := ⟨1, 1, 1, 1, 1, 1 / 2, 1, 1, 1, 1,
-    one_pos, one_pos, one_pos, one_pos, one_pos, by norm_num, by norm_num,
-    one_pos, one_pos, one_pos, rfl⟩
+  let M : ModelAssumptions := {
+    T := 1, T_pos := one_pos, R := 1, R_pos := one_pos, kB := 1, kB_pos := one_pos
+    mass := 1, mass_pos := one_pos, planck := 1, planck_pos := one_pos
+    trans := 1 / 2, trans_nonneg := by norm_num, trans_le_one := by norm_num
+    surface := 1, reactant := 1, reactant_pos := one_pos
+    qSurface := 1, qSurface_pos := one_pos, qReactant := 1, qReactant_pos := one_pos
+    quasiEquilibrium := rfl }
   refine ⟨⟨M⟩, M, ?_, ?_⟩
   · rw [surfaceRate_eq_partition]
     norm_num [M]

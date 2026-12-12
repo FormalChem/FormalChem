@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic
@@ -28,6 +29,8 @@ measurable differences only.
 
 namespace ChemPaperLib.Electrochemistry.ElectrochemicalPotential
 
+open ChemPaperLib.Foundations.Premises
+
 noncomputable section
 
 /-- Electrochemical potential `muTilde = mu + z F phi` of one species at one position. -/
@@ -56,19 +59,13 @@ species in either phase, its charge number, Faraday's constant, the two electros
 potentials, the thermal parameters `R T`, the two activities, a common gauge shift of the
 electrostatic potential, and the interphase equilibrium condition at the common standard
 chemical potential. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends ThermalState, FaradayConstant where
   mu1 : ℝ
   mu2 : ℝ
   z : ℝ
   z_ne : z ≠ 0
-  F : ℝ
-  F_pos : 0 < F
   phi1 : ℝ
   phi2 : ℝ
-  R : ℝ
-  R_pos : 0 < R
-  T : ℝ
-  T_pos : 0 < T
   a1 : ℝ
   a1_pos : 0 < a1
   a2 : ℝ

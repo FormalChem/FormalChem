@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Electrochemistry.NernstEquation
 import ChemPaperLib.ChemicalEngineering.Transport
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -27,24 +28,20 @@ No universal peak separation for arbitrary switching protocols is asserted.
 
 namespace ChemPaperLib.Electrochemistry.RandlesSevcik
 
+open ChemPaperLib.Foundations.Premises
+
 open Real Set Filter MeasureTheory
 open scoped Topology
 
 noncomputable section
 
 /-- Positive bulk and thermodynamic data; scan rate is varied independently. -/
-structure ModelAssumptions where
-  R : ℝ
-  T : ℝ
+structure ModelAssumptions extends ThermalState, FaradayConstant where
   n : ℝ
-  F : ℝ
   A : ℝ
   D : ℝ
   C : ℝ
-  R_pos : 0 < R
-  T_pos : 0 < T
   n_pos : 0 < n
-  F_pos : 0 < F
   A_pos : 0 < A
   D_pos : 0 < D
   C_pos : 0 < C
@@ -595,7 +592,9 @@ theorem scan_rate_discrimination (m : ModelAssumptions) {G v w : ℝ}
     simp [hv.ne']
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, 1, 1, 1, one_pos, one_pos, one_pos, one_pos, one_pos, one_pos, one_pos⟩⟩
+  ⟨{ R := 1, T := 1, F := 1, n := 1, A := 1, D := 1, C := 1,
+     R_pos := one_pos, T_pos := one_pos, F_pos := one_pos, n_pos := one_pos,
+     A_pos := one_pos, D_pos := one_pos, C_pos := one_pos }⟩
 
 theorem modelAssumptions_bridge (m : ModelAssumptions) {v G : ℝ} (hv : 0 < v) (hG : 0 < G) :
     0 < thermal m ∧

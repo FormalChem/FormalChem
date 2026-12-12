@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Thermodynamics.GibbsDuhem
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic
@@ -18,6 +19,8 @@ Reference: Seader, Henley and Roper, Separation Process Principles, 3rd ed., Ch.
 -/
 
 namespace ChemPaperLib.ChemicalEngineering.HenryLaw
+
+open ChemPaperLib.Foundations.Premises
 
 open ChemPaperLib.Thermodynamics.GibbsDuhem Filter Topology
 noncomputable section
@@ -165,20 +168,16 @@ theorem log_henryConstant_deriv_of_heat_released {heat : ℝ}
   rw [hheat, (log_henryConstant_hasDerivAt hR hT hpRef hg hl).deriv]
 
 /-- An ideal-dilute pair at a differentiable local energy minimum for solute exchange. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends ThermalState where
   U : State Bool → ℝ
   z : State Bool
   differentiable : DifferentiableAt ℝ U z
   minimum : IsLocalMin (fun e : ℝ => U (z + e • transferDirection)) 0
-  R : ℝ
-  T : ℝ
   pRef : ℝ
   p : ℝ
   x : ℝ
   gas : ℝ
   liq : ℝ
-  R_pos : 0 < R
-  T_pos : 0 < T
   pRef_pos : 0 < pRef
   p_pos : 0 < p
   x_pos : 0 < x

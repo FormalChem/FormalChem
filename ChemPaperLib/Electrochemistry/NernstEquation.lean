@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Topology.Order.Basic
@@ -18,19 +19,15 @@ junction potentials, and non-ideal activity coefficients.
 
 namespace ChemPaperLib.Electrochemistry.NernstEquation
 
+open ChemPaperLib.Foundations.Premises
+
 noncomputable section
 
 /-- Standard potential and positive parameters of a reversible cell. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends ThermalState, FaradayConstant where
   E0 : ℝ
-  R : ℝ
-  R_pos : 0 < R
-  T : ℝ
-  T_pos : 0 < T
   n : ℝ
   n_pos : 0 < n
-  F : ℝ
-  F_pos : 0 < F
   Q : ℝ
   Q_pos : 0 < Q
 
