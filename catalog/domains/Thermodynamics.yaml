@@ -2,48 +2,6 @@ domain: Thermodynamics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-THERMO-004
-    title: "Caratheodory integrability and the existence of entropy and absolute temperature"
-    target_path: "ChemPaperLib/Thermodynamics/CaratheodoryIntegrability.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.ClausiusInequality"
-    primary_reference: "Caratheodory, Untersuchungen ueber die Grundlagen der Thermodynamik, Mathematische Annalen 67 (1909), 355-386"
-    key_theorems:
-      - "If every neighbourhood of every equilibrium state contains adiabatically inaccessible states, then the adiabatic one-form admits an integrating factor."
-      - "An integrating factor yields a state function S and an integrating denominator T with dS = dQ_rev/T."
-      - "The integrating factor is unique up to multiplication by a function of S, so entropy is determined up to an additive constant and affine rescaling."
-    scope_notes: "Two independent thermodynamic coordinates and a smooth Pfaffian form; the inaccessibility postulate is taken as an axiom. No claim about systems whose state space is not a smooth manifold."
-
-  - id: CAT-THERMO-008
-    title: "Le Chatelier-Braun response of stable equilibria"
-    target_path: "ChemPaperLib/Thermodynamics/LeChatelierBraun.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.HeatCapacityRelations"
-    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 8"
-    key_theorems:
-      - "In a stable equilibrium the susceptibility matrix of extensive variables with respect to their conjugate intensive variables is symmetric and positive semidefinite."
-      - "A positive displacement of an intensive parameter induces a response of the conjugate extensive variable of the same sign."
-      - "The induced response of the full system is bounded above by the response of the same system constrained to hold the conjugate variable fixed."
-    scope_notes: "Local linear response around a stable equilibrium of a system with a concave entropy. Global nonlinear responses and systems with negative compressibility regions are excluded."
-
-  - id: CAT-THERMO-009
-    title: "Chemical equilibrium, reaction quotient and standard Gibbs energy"
-    target_path: "ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.GibbsHelmholtz"
-    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6"
-    key_theorems:
-      - "The reaction Gibbs energy satisfies Delta G = Delta G_standard + R T ln Q for the reaction quotient built from activities."
-      - "At equilibrium the reaction quotient equals the equilibrium constant, and Delta G_standard = -R T ln K."
-      - "The equilibrium extent of reaction maximizes the Gibbs potential at fixed temperature and pressure, with second-order decrease in the Gibbs potential around the maximum."
-    scope_notes: "Ideal or activity-corrected mixtures at fixed temperature and pressure; activities are assumed positive. No kinetic mechanism or catalyst effects are modelled."
-
   - id: CAT-THERMO-010
     title: "Van 't Hoff equation and the temperature response of equilibrium"
     target_path: "ChemPaperLib/Thermodynamics/VanTHoffEquation.lean"
@@ -113,20 +71,6 @@ entries:
       - "The matrix of phenomenological coefficients relating fluxes to forces is symmetric whenever the fluxes are chosen conjugate to the forces with the same parity under time reversal."
       - "The symmetric part of the phenomenological matrix is positive semidefinite and reproduces the nonnegative entropy production."
     scope_notes: "Linear irreversible thermodynamics with fluxes of definite parity under time reversal; magnetic fields and Coriolis terms require the Onsager-Casimir modification and are not covered."
-
-  - id: CAT-THERMO-024
-    title: "Gibbs adsorption isotherm and surface excess"
-    target_path: "ChemPaperLib/Thermodynamics/GibbsAdsorption.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.ActivityCoefficients"
-    primary_reference: "Adamson and Gast, Physical Chemistry of Surfaces, 6th ed. (1997), Ch. 2"
-    key_theorems:
-      - "At constant temperature the change of surface tension equals minus the sum over components of surface excess times the change of chemical potential."
-      - "For a single dilute solute the surface excess equals minus the surface tension derivative with respect to chemical potential divided by R T."
-      - "Surface tension decreases with solute chemical potential exactly when the surface excess is positive, so positive adsorption lowers the tension."
-    scope_notes: "Planar interface with a Gibbs dividing surface and local equilibrium between bulk and surface; curved interfaces with Laplace pressure and micellar aggregation are excluded."
 
   - id: CAT-THERMO-025
     title: "De Donder affinity and entropy production of chemical reactions"

@@ -72,48 +72,6 @@ entries:
       - "Two-photon selection rules relax the parity restriction of one-photon absorption, so transitions forbidden for one photon can be allowed for two."
     scope_notes: "Perturbative weak-field regime with monochromatic beams and a nonresonant intermediate state; saturation, multiphoton ionization and strong-field effects are excluded."
 
-  - id: CAT-SPEC-018
-    title: "Laser gain, population inversion and the threshold condition"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/LaserGain.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients"
-    primary_reference: "Svelto, Principles of Lasers, 5th ed. (2010), Ch. 2"
-    key_theorems:
-      - "The small-signal gain coefficient is proportional to the population inversion and to the stimulated emission cross section."
-      - "The laser threshold condition requires that the round-trip gain equal the round-trip loss including output coupling."
-      - "Above threshold the gain saturates and the intracavity intensity grows until the saturated gain exactly balances the losses."
-    scope_notes: "Homogeneous broadening with a two-level or effective two-level medium and a linear resonator; mode locking, spatial hole burning and transverse mode structure are excluded."
-
-  - id: CAT-SPEC-019
-    title: "Spin echo, refocusing of static dephasing and transverse relaxation"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/SpinEcho.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift"
-    primary_reference: "Hahn, Spin Echoes, Physical Review 80 (1950), 580-594"
-    key_theorems:
-      - "A refocusing pulse applied after a delay reverses the phase accrued from static field inhomogeneity, so a spin echo forms after twice the delay."
-      - "The echo amplitude after a delay equals the initial amplitude times the exponential of minus twice the delay over the transverse relaxation time in the absence of diffusion."
-      - "Molecular self-diffusion in a field gradient attenuates the echo amplitude by an exponential of a term cubic in the delay and quadratic in the gradient."
-    scope_notes: "Ensemble of noninteracting spins with static field inhomogeneity and a hard refocusing pulse; J-modulation, radiation damping and multi-spin cross relaxation are excluded."
-
-  - id: CAT-SPEC-020
-    title: "Moessbauer effect, recoilless fraction and isomer shift"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/MoessbauerEffect.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients"
-    primary_reference: "Moessbauer, Kernresonanzfluoreszenz von Gammastrahlung in Ir-191, Zeitschrift fuer Physik 151 (1958), 124-143"
-    key_theorems:
-      - "Emission and absorption of a gamma quantum without recoil occur with a probability given by the Lamb-Moessbauer factor, which is nonzero only when the nucleus is bound in a lattice."
-      - "The recoilless linewidth is the natural linewidth of the nuclear transition, orders of magnitude narrower than the recoil-broadened line."
-      - "The isomer shift is proportional to the difference of electron density at the nucleus between absorber and source, and the quadrupole splitting is proportional to the electric field gradient."
-    scope_notes: "Harmonic lattice with nuclei bound to lattice sites, treated with the Debye model for the recoilless fraction; magnetic hyperfine splitting and thick-absorber effects are excluded."
-
   - id: CAT-SPEC-021
     title: "Kasha exciton coupling, Davydov splitting and dimer selection rules"
     target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean"
@@ -127,20 +85,6 @@ entries:
       - "The signs and magnitudes of the two transition dipole moments follow from the relative orientation of the monomers, so the geometry fixes which exciton component carries the oscillator strength."
       - "For a coplanar head-to-tail arrangement the lower exciton component is allowed, while for a parallel face-to-face arrangement the upper component is allowed."
     scope_notes: "Point-dipole coupling between identical two-level chromophores with fixed relative orientation and negligible charge transfer; vibronic coupling and disorder-broadened line shapes are excluded."
-
-  - id: CAT-SPEC-023
-    title: "Kubo lineshape theory, correlation functions and motional narrowing"
-    target_path: "ChemPaperLib/SpectroscopyAndPhotochemistry/LineShapeTheory.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening"
-    primary_reference: "Kubo, Note on the Stochastic Theory of Resonance Absorption, Journal of the Physical Society of Japan 9 (1954), 935-944"
-    key_theorems:
-      - "The absorption line shape is the Fourier transform of the autocorrelation function of the transition frequency fluctuations."
-      - "In the fast-fluctuation limit the line narrows with increasing fluctuation rate, and the width is proportional to the squared fluctuation amplitude divided by the rate."
-      - "In the slow-fluctuation limit the line shape approaches a Gaussian whose width is the root mean square fluctuation amplitude."
-    scope_notes: "Stationary Gaussian frequency modulation with a single correlation time and no population relaxation; non-Gaussian modulation and nonstationary environments are excluded."
 
   - id: CAT-SPEC-024
     title: "Raman depolarization ratios and vibrational symmetry classification"

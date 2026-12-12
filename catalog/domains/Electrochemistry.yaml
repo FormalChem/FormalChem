@@ -2,20 +2,6 @@ domain: Electrochemistry
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-EC-009
-    title: "Diffusion-limited current and the mass-transfer coefficient"
-    target_path: "ChemPaperLib/Electrochemistry/LimitingCurrent.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.NernstPlanck"
-    primary_reference: "Bard, A. J. and Faulkner, L. R., Electrochemical Methods: Fundamentals and Applications, 2nd ed. (2001), Wiley, Ch. 1."
-    key_theorems:
-      - "With a stagnant layer of thickness delta and bulk concentration c_b, the limiting current density is i_lim = n F D c_b/delta = n F k_m c_b."
-      - "The surface concentration vanishes exactly at the limiting current, and the current cannot exceed i_lim without an additional charge carrier."
-      - "The limiting current is linear in bulk concentration and strictly decreasing in the diffusion-layer thickness at fixed diffusivity."
-    scope_notes: "Steady one-dimensional diffusion across a stagnant layer with no migration and no homogeneous reaction. Excludes convective enhancement and transient depletion; i_lim is a supremum for the given transport model."
-
   - id: CAT-EC-010
     title: "Rotating disk electrode and the Levich equation"
     target_path: "ChemPaperLib/Electrochemistry/RotatingDisk.lean"

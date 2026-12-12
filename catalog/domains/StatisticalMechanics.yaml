@@ -2,20 +2,6 @@ domain: StatisticalMechanics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-STAT-009
-    title: "Debye model, phonon density of states and the low-temperature T-cubed law"
-    target_path: "ChemPaperLib/StatisticalMechanics/DebyeModel.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.EinsteinSolid"
-    primary_reference: "Kittel, Introduction to Solid State Physics, 8th ed. (2005), Ch. 5"
-    key_theorems:
-      - "The Debye density of acoustic modes grows quadratically in frequency up to a cut-off fixed by the total mode count."
-      - "The low-temperature heat capacity scales as the cube of temperature divided by the cube of the Debye temperature."
-      - "The high-temperature heat capacity saturates at three times the particle number times k, matching the Dulong-Petit value."
-    scope_notes: "Isotropic elastic continuum approximation with a sharp frequency cut-off; optical branches, anisotropy and anharmonicity are excluded. Numerical prefactors are taken from the standard Debye integral."
-
   - id: CAT-STAT-011
     title: "Bose-Einstein condensation of the ideal Bose gas"
     target_path: "ChemPaperLib/StatisticalMechanics/BoseEinsteinCondensation.lean"
@@ -29,48 +15,6 @@ entries:
       - "Below the critical temperature the ground-state occupation is a positive fraction of the particle number that scales as one minus the three-halves power of the reduced temperature."
       - "Below the critical temperature the chemical potential is pinned at the ground-state energy and cannot follow the ideal-gas prediction."
     scope_notes: "Noninteracting bosons in a three-dimensional box in the thermodynamic limit; interactions, finite-size rounding and lower-dimensional cases are excluded. The treatment uses the continuum density of states with the ground state handled separately."
-
-  - id: CAT-STAT-012
-    title: "Ideal Fermi gas, Fermi energy and Sommerfeld heat capacity"
-    target_path: "ChemPaperLib/StatisticalMechanics/FermiGas.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble"
-    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 8"
-    key_theorems:
-      - "The zero-temperature Fermi energy is fixed by the number density through the three-dimensional density of states."
-      - "The zero-temperature mean energy equals three fifths of the particle number times the Fermi energy, giving a positive degeneracy pressure."
-      - "At low temperature the heat capacity is linear in temperature with a slope proportional to the density of states at the Fermi surface."
-    scope_notes: "Noninteracting spin-degenerate fermions in three dimensions at zero temperature and to leading order in the Sommerfeld expansion. Superconducting or interacting Fermi liquids are excluded."
-
-  - id: CAT-STAT-014
-    title: "Transfer matrix method and the Perron-Frobenius free energy density"
-    target_path: "ChemPaperLib/StatisticalMechanics/TransferMatrix.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.IsingChain"
-    primary_reference: "Baxter, Exactly Solved Models in Statistical Mechanics (1982), Ch. 2"
-    key_theorems:
-      - "For a one-dimensional chain the partition function is the trace of the nth power of a finite transfer matrix."
-      - "When the transfer matrix is positive, the free energy per site in the thermodynamic limit equals the logarithm of its largest eigenvalue."
-      - "The correlation length is the inverse logarithm of the ratio of the two largest eigenvalue magnitudes."
-    scope_notes: "Finite-state chains with positive Boltzmann weights and periodic boundary conditions; nonpositive weights and boundary-condition dependent surface terms are excluded from the bulk statement."
-
-  - id: CAT-STAT-015
-    title: "Mean-field magnetization, critical temperature and susceptibility divergence"
-    target_path: "ChemPaperLib/StatisticalMechanics/MeanFieldMagnetization.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.StatisticalMechanics.IsingChain"
-    primary_reference: "Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 12"
-    key_theorems:
-      - "The mean-field magnetization satisfies the self-consistency equation with hyperbolic tangent of beta times the sum of exchange field and external field."
-      - "Spontaneous magnetization appears below a critical temperature fixed by the coordination number and exchange coupling."
-      - "Near the critical temperature the spontaneous magnetization vanishes as the square root of the reduced temperature and the zero-field susceptibility diverges inversely in the reduced temperature."
-    scope_notes: "Bragg-Williams mean-field approximation for a lattice with coordination number z and nearest-neighbour coupling; fluctuation corrections and the exact critical exponents of low-dimensional models are excluded."
 
   - id: CAT-STAT-016
     title: "Landau free energy expansion and second-order phase transitions"

@@ -16,20 +16,6 @@ entries:
       - "The viscosity-average molecular weight defined through the Mark-Houwink exponent coincides with the weight-average at a = 1 and with the number-average at a = 0."
     scope_notes: "Dilute solution of linear flexible chains in the hydrodynamic limit, with a single scaling exponent over a molecular-weight window. Excludes branched and rod-like polymers, polyelectrolytes and very low molecular weights where the exponent crosses over."
 
-  - id: CAT-POLY-009
-    title: "Affine network model of rubber elasticity"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/RubberElasticity.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring"
-    primary_reference: "Treloar, L. R. G., The Physics of Rubber Elasticity, 3rd ed. (1975), Oxford University Press, Ch. 5."
-    key_theorems:
-      - "Affine deformation of an ideal network gives the strain energy W = (1/2) G (lambda_1^2 + lambda_2^2 + lambda_3^2 - 3) with shear modulus G = rho R T/M_c."
-      - "For uniaxial extension at constant volume the nominal stress is sigma = G (lambda - 1/lambda^2), and the modulus is strictly increasing in crosslink density."
-      - "The modulus is strictly increasing in temperature at fixed crosslink density, so the stress at fixed extension grows with temperature."
-    scope_notes: "Gaussian chains between permanent crosslinks, affine deformation, incompressibility and no network defects. Excludes finite extensibility, entanglement effects, filler reinforcement and strain-induced crystallization."
-
   - id: CAT-POLY-012
     title: "Flory exponent from excluded-volume balance"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/FloryExponent.lean"
@@ -43,21 +29,6 @@ entries:
       - "For positive excluded volume the swollen chain is larger than the ideal sqrt(N) scaling at sufficiently large N, and the ratio diverges as N^(1/10)."
       - "The crossover between ideal and swollen behaviour occurs at N of order b^6/v^2, where the interaction term becomes comparable to the elastic term."
     scope_notes: "Flory mean-field estimate with a single excluded-volume parameter and no screening of excluded volume. Excludes the exact renormalization-group corrections to the exponent and the logarithmic corrections at the theta point; the exponent 3/5 is a variational estimate that is exact in three dimensions for the model's assumptions."
-
-  - id: CAT-POLY-013
-    title: "Rouse model of unentangled polymer dynamics"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/RouseDynamics.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring"
-      - "ChemPaperLib.Dynamics.Flow"
-    primary_reference: "Rouse, P. E., A theory of the linear viscoelastic properties of dilute solutions of coiling polymers, J. Chem. Phys. 21 (1953) 1272-1280."
-    key_theorems:
-      - "The Rouse model gives the longest relaxation time tau_R = zeta N^2 b^2/(3 pi^2 k_B T) and the diffusion coefficient D = k_B T/(N zeta) for monomer friction zeta."
-      - "The zero-shear viscosity is proportional to N, and the terminal relaxation time scales with the square of the chain length."
-      - "In the Rouse regime the loss modulus scales as the square root of frequency and the storage modulus as frequency to the first power at low frequency."
-    scope_notes: "Gaussian chain with local monomer friction, no hydrodynamic interactions and no entanglements. Excludes excluded volume, Zimm hydrodynamics and reptation; the mode spectrum is that of the linear Rouse equations."
 
   - id: CAT-POLY-014
     title: "Reptation model of entangled polymer melts"
@@ -101,46 +72,3 @@ entries:
       - "The equilibrium volume fraction is strictly decreasing in the solvent interaction parameter chi, so better solvents produce greater swelling."
       - "In a good solvent the equilibrium swelling of a network strand of N monomers follows phi proportional to N^(-3/5)."
     scope_notes: "Homogeneous network with Gaussian strands, affine deformation and a Flory-Huggins mixing term. Excludes ionic networks, strain-induced crystallization and network defects; the equilibrium condition is the balance of two osmotic pressures."
-
-  - id: CAT-POLY-017
-    title: "Derjaguin-Landau-Verwey-Overbeek colloid stability"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/DLVOColloids.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.DebyeHuckelActivity"
-      - "ChemPaperLib.PolymerAndSoftMatter.SmoluchowskiCoagulation"
-    primary_reference: "Russel, W. B., Saville, D. A. and Schowalter, W. R., Colloidal Dispersions (1989), Cambridge University Press, Ch. 7."
-    key_theorems:
-      - "The DLVO potential is the sum of an attractive van der Waals term proportional to the Hamaker constant divided by the square of the separation and a repulsive screened-Coulomb term."
-      - "The total interaction has a secondary minimum and a primary maximum, and the height of the barrier relative to thermal energy controls whether coagulation is fast or slow."
-      - "In the Schulze-Hardy limit the critical coagulation concentration scales as the inverse sixth power of the counterion valence."
-    scope_notes: "Two identical charged spheres with Derjaguin approximation, constant surface potential, and pairwise additivity of dispersion forces. Excludes hydration forces, steric stabilization, and charge regulation; the sixth-power law is an asymptotic result of the screened-Coulomb term."
-
-  - id: CAT-POLY-020
-    title: "Onsager theory of the isotropic-nematic transition"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/OnsagerNematic.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic"
-    primary_reference: "Onsager, L., The effects of shape on the interaction of colloidal particles, Ann. N.Y. Acad. Sci. 51 (1949) 627-659."
-    key_theorems:
-      - "Onsager's second-virial theory expresses the excess free energy of hard rods as a functional of the orientational distribution, with the excluded volume entering through the second virial coefficient."
-      - "The isotropic phase becomes unstable, and a nematic phase appears, when the number density times the rod excluded volume exceeds a critical value of order one; the transition concentration scales inversely with the rod length squared times diameter."
-      - "The transition is first order, so the order parameter jumps discontinuously at coexistence, and the transition concentration decreases strictly with the aspect ratio."
-    scope_notes: "Hard rods with excluded-volume interactions only, in the second-virial approximation, with no attractive forces and no polydispersity. Excludes higher-virial corrections, twist-bend phases and mixtures; the numerical transition density depends on the chosen trial distribution."
-
-  - id: CAT-POLY-021
-    title: "Manning counterion condensation on polyelectrolytes"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/ManningCondensation.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Electrochemistry.DebyeHuckelActivity"
-    primary_reference: "Manning, G. S., Limiting laws and counterion condensation in polyelectrolyte solutions I, J. Chem. Phys. 51 (1969) 924-933."
-    key_theorems:
-      - "For a charged line with charge spacing b in a solvent of Bjerrum length l_B, counterions condense when the Manning parameter l_B/b exceeds one."
-      - "The condensed fraction is 1 - b/l_B, so the effective charge spacing is renormalized to the Bjerrum length and the effective charge density saturates."
-      - "The effective charge density is independent of the bare charge density above the condensation threshold, making the osmotic coefficient of the counterions independent of polymer charge density in that regime."
-    scope_notes: "Infinitely long line charge with point counterions in a continuum dielectric, at infinite dilution and with no added salt. Excludes finite chain length, ion-ion correlations and specific binding; the condensation threshold and fraction are the limiting-law results."

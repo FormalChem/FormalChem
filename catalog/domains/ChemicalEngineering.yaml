@@ -2,35 +2,6 @@ domain: ChemicalEngineering
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-CHE-007
-    title: "Rachford-Rice flash equation"
-    target_path: "ChemPaperLib/ChemicalEngineering/FlashCalculation.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.BubbleDewPoint"
-    primary_reference: "Seader, J. D., Henley, E. J. and Roper, D. K., Separation Process Principles, 3rd ed. (2011), Wiley, Ch. 4."
-    key_theorems:
-      - "The two-phase flash condition for vapour fraction beta is the Rachford-Rice equation sum of z_i (K_i - 1)/(1 + beta (K_i - 1)) = 0."
-      - "The Rachford-Rice function is strictly decreasing wherever it is defined, and it has a unique root in the closed unit interval exactly when the single-phase bubble and dew tests both fail."
-      - "The vapour fraction is strictly increasing in the feed content of the more volatile component at fixed K values."
-    scope_notes: "Isothermal-isobaric flash with composition-independent K values and no reaction. Excludes three-phase flashes, non-ideal K values and the numerical branch when the root lies outside the physical interval."
-
-  - id: CAT-CHE-008
-    title: "McCabe-Thiele stage construction"
-    target_path: "ChemPaperLib/ChemicalEngineering/McCabeThiele.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.ChemicalEngineering.BubbleDewPoint"
-      - "ChemPaperLib.ChemicalEngineering.Separations"
-    primary_reference: "McCabe, W. L. and Thiele, E. W., Graphical design of fractionating columns, Ind. Eng. Chem. 17 (1925) 605-608."
-    key_theorems:
-      - "The McCabe-Thiele step construction alternates between the equilibrium curve and the operating line, and the stage count is the least n for which the liquid composition falls below the specified bottoms composition."
-      - "For constant relative volatility the construction terminates exactly when the operating line lies strictly below the equilibrium curve on the rectifying section."
-      - "The number of ideal stages is strictly decreasing in the reflux ratio and bounded below by the Fenske minimum-stage count at total reflux."
-    scope_notes: "Binary distillation with constant molar overflow, saturated liquid feed and a single feed stage. Excludes non-ideal VLE, variable overflow and multiple feeds; the stage count is the integer obtained by the graphical recursion."
-
   - id: CAT-CHE-017
     title: "Underwood equations for minimum reflux"
     target_path: "ChemPaperLib/ChemicalEngineering/UnderwoodReflux.lean"
