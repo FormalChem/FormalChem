@@ -2,34 +2,6 @@ domain: PolymerAndSoftMatter
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
 entries:
-  - id: CAT-POLY-008
-    title: "Mark-Houwink intrinsic viscosity scaling"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/MarkHouwink.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.RadiusOfGyration"
-    primary_reference: "Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 9."
-    key_theorems:
-      - "The intrinsic viscosity obeys the scaling law [eta] = K M^a with a = 1/2 at the theta point and a = 3 nu - 1 in a good solvent for a chain with size exponent nu."
-      - "The exponent satisfies a = 3 nu - 1 because the intrinsic viscosity scales as the hydrodynamic volume per unit mass, and it lies between 0.5 and 0.8 for flexible linear chains."
-      - "The viscosity-average molecular weight defined through the Mark-Houwink exponent coincides with the weight-average at a = 1 and with the number-average at a = 0."
-    scope_notes: "Dilute solution of linear flexible chains in the hydrodynamic limit, with a single scaling exponent over a molecular-weight window. Excludes branched and rod-like polymers, polyelectrolytes and very low molecular weights where the exponent crosses over."
-
-  - id: CAT-POLY-012
-    title: "Flory exponent from excluded-volume balance"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/FloryExponent.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring"
-    primary_reference: "de Gennes, P.-G., Scaling Concepts in Polymer Physics (1979), Cornell University Press, Ch. I."
-    key_theorems:
-      - "Minimizing the Flory free energy F = k_B T R^2/(N b^2) + k_B T v N^2/R^3 over R gives the swollen size R proportional to N^(3/5)."
-      - "For positive excluded volume the swollen chain is larger than the ideal sqrt(N) scaling at sufficiently large N, and the ratio diverges as N^(1/10)."
-      - "The crossover between ideal and swollen behaviour occurs at N of order b^6/v^2, where the interaction term becomes comparable to the elastic term."
-    scope_notes: "Flory mean-field estimate with a single excluded-volume parameter and no screening of excluded volume. Excludes the exact renormalization-group corrections to the exponent and the logarithmic corrections at the theta point; the exponent 3/5 is a variational estimate that is exact in three dimensions for the model's assumptions."
-
   - id: CAT-POLY-014
     title: "Reptation model of entangled polymer melts"
     target_path: "ChemPaperLib/PolymerAndSoftMatter/ReptationDynamics.lean"

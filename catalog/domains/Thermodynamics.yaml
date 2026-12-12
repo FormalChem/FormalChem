@@ -44,20 +44,6 @@ entries:
       - "At low solute concentration the osmotic pressure Pi = R T (c + B_2 c^2 + ...) has zero-concentration slope R T, while the reduced osmotic pressure Pi / (R T c) has intercept 1 and initial slope B_2."
     scope_notes: "Solute-solvent system at fixed solvent chemical potential with pairwise additive potentials of mean force; classical statistics and the thermodynamic limit. No polyelectrolyte or association effects."
 
-  - id: CAT-THERMO-021
-    title: "Nernst heat theorem, third law and unattainability of absolute zero"
-    target_path: "ChemPaperLib/Thermodynamics/ThirdLawNernst.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.HeatCapacityRelations"
-    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 11"
-    key_theorems:
-      - "The entropy of a system in internal equilibrium tends to a temperature-independent constant as temperature tends to zero at fixed pressure."
-      - "The heat capacities at fixed volume and fixed pressure vanish in the zero-temperature limit."
-      - "Absolute zero is unattainable in finitely many reversible adiabatic plus isothermal steps from any nonzero temperature."
-    scope_notes: "Systems with a well-defined unique equilibrium ground state; glasses and systems with residual entropy are excluded by hypothesis. The unattainability statement is the operational Nernst-Simon form."
-
   - id: CAT-THERMO-023
     title: "Onsager reciprocal relations from microscopic reversibility"
     target_path: "ChemPaperLib/Thermodynamics/OnsagerReciprocity.lean"

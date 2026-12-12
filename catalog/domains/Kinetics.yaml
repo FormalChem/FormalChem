@@ -2,34 +2,6 @@ domain: Kinetics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-KIN-010
-    title: "RRKM microcanonical rate and its thermal average"
-    target_path: "ChemPaperLib/Kinetics/RRKMRate.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.LindemannFalloff"
-    primary_reference: "Marcus, Unimolecular Dissociations and Free Radical Recombination Reactions, Journal of Chemical Physics 20 (1952), 359-364"
-    key_theorems:
-      - "The microcanonical rate at energy E equals the number of transition-state states at energy E minus the barrier height divided by h times the reactant density of states at energy E."
-      - "The microcanonical rate increases with energy and vanishes below the barrier threshold."
-      - "The Boltzmann average of the microcanonical rate weighted by the reactant density of states reproduces the transition state theory rate constant."
-    scope_notes: "Microcanonical transition state theory with a tight transition state, harmonic oscillator densities of states and unit transmission; variational and loose transition states are excluded."
-
-  - id: CAT-KIN-012
-    title: "Chain branching, degenerate branching and explosion limits"
-    target_path: "ChemPaperLib/Kinetics/ChainBranching.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.LindemannFalloff"
-    primary_reference: "Semenov, Chemical Kinetics and Chain Reactions (1935), Ch. 2"
-    key_theorems:
-      - "The radical concentration grows exponentially when the branching rate exceeds the termination rate and decays otherwise."
-      - "The critical condition for explosion is an equality between branching and termination rates, defining critical pressure and temperature surfaces."
-      - "At the critical condition the induction period diverges, and the growth rate is continuous through the transition while the long-time behaviour is not."
-    scope_notes: "Isothermal homogeneous branched chain mechanism with linear termination and constant rates; thermal explosion and spatial flame propagation are excluded."
-
   - id: CAT-KIN-014
     title: "Detailed balance, Wegscheider conditions and thermodynamic consistency"
     target_path: "ChemPaperLib/Kinetics/DetailedBalance.lean"
@@ -43,20 +15,6 @@ entries:
       - "The cycle conditions are equivalent to the existence of a chemical potential vector reproducing the rate-constant ratios along every reaction."
       - "Detailed-balanced equilibria are unique within each stoichiometric compatibility class."
     scope_notes: "Mass-action networks with positive rate constants and a fixed stoichiometric matrix; the cycle conditions characterize detailed balance, not merely stationarity. Zero rate constants and non-mass-action kinetics are excluded."
-
-  - id: CAT-KIN-015
-    title: "Linear stability and relaxation of reaction network steady states"
-    target_path: "ChemPaperLib/Kinetics/RelaxationStability.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.DetailedBalance"
-    primary_reference: "Gray and Scott, Chemical Oscillations and Instabilities: Non-Linear Chemical Kinetics (1990), Ch. 3"
-    key_theorems:
-      - "A steady state of a mass-action network is linearly stable exactly when every eigenvalue of the Jacobian has negative real part."
-      - "For a two-variable network the Routh-Hurwitz conditions reduce to a positive trace and a positive determinant of the Jacobian."
-      - "When the discriminant of the Jacobian is negative and the trace is negative, the relaxation toward the steady state is damped oscillatory with frequency set by the imaginary part."
-    scope_notes: "Smooth mass-action vector fields linearized about a hyperbolic steady state; the statements are local. Global stability, delay terms and nonhyperbolic bifurcation points are excluded."
 
   - id: CAT-KIN-016
     title: "Autocatalysis, bistability and ignition-extinction hysteresis"

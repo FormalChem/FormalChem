@@ -2,20 +2,6 @@ domain: Dynamics
 layer: 1
 layer_name: "Mathematical & Systems Foundations"
 entries:
-  - id: CAT-DYN-014
-    title: "Poincare-Bendixson theorem for planar flows"
-    target_path: "ChemPaperLib/Dynamics/PoincareBendixson.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.BendixsonDulac"
-    primary_reference: "Perko, L., Differential Equations and Dynamical Systems (3rd ed., 2001), Ch. 3."
-    key_theorems:
-      - "Every nonempty compact omega-limit set of a planar system that contains no equilibrium is a periodic orbit"
-      - "A trajectory entering a compact positively invariant annulus that excludes equilibria approaches a periodic orbit contained in the annulus"
-      - "A planar system whose omega-limit set contains a nonconstant recurrent point has a periodic orbit as its limit set"
-    scope_notes: "Planar continuously differentiable systems on open subsets of the plane. Non-claims: no three-dimensional analogue, which fails in general, and no quantitative period estimates."
-
   - id: CAT-DYN-016
     title: "Stable and unstable manifold theorem"
     target_path: "ChemPaperLib/Dynamics/StableManifold.lean"
@@ -57,31 +43,3 @@ entries:
       - "The direction of the branch and its stability are determined by the first Lyapunov coefficient"
       - "The Hopf branch reduces, on a two-dimensional center manifold, to the normal form with cubic correction"
     scope_notes: "One-parameter families of sufficiently smooth planar-type flows near an equilibrium with a simple imaginary eigenvalue pair. Non-claims: no degenerate Hopf cases and no explicit formulas beyond the first Lyapunov coefficient."
-
-  - id: CAT-DYN-020
-    title: "Existence of the global attractor for dissipative semiflows"
-    target_path: "ChemPaperLib/Dynamics/GlobalAttractor.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.LaSalle"
-    primary_reference: "Temam, R., Infinite-Dimensional Dynamical Systems in Mechanics and Physics (2nd ed., 1997), Ch. 1."
-    key_theorems:
-      - "A semiflow with a compact absorbing set and closed bounded orbits possesses a unique global attractor that is compact, invariant and attracting"
-      - "The global attractor equals the omega-limit set of any absorbing set and is the union of all bounded complete trajectories"
-      - "Under a gradient structure the global attractor coincides with the unstable set of the equilibrium set"
-    scope_notes: "Continuous semiflows on a complete metric space with a compact absorbing set. Non-claims: no finite-dimensional reduction of the attractor dimension and no rate of attraction."
-
-  - id: CAT-DYN-021
-    title: "Hirsch generic convergence for irreducible cooperative systems"
-    target_path: "ChemPaperLib/Dynamics/GenericConvergence.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Dynamics.KamkeComparison"
-    primary_reference: "Hirsch, M.W., Systems of differential equations that are competitive or cooperative II: convergence almost everywhere, SIAM Journal on Mathematical Analysis 16 (1985), 423-439."
-    key_theorems:
-      - "For a finite-dimensional irreducible cooperative system on a p-convex open domain whose forward orbits have compact closures, the set of initial states whose trajectories converge to the equilibrium set has full Lebesgue measure (Hirsch 1985, Theorem 4.1)"
-      - "Under the additional hypothesis that the equilibrium set is totally disconnected (e.g., isolated equilibria), the set of quasiconvergent points converging to a single equilibrium contains a dense open subset of the domain"
-      - "No omega-limit set of a strongly monotone flow contains two distinct strongly ordered points, so no nontrivial periodic orbit can contain a pair of strongly ordered states"
-    scope_notes: "Finite-dimensional continuously differentiable irreducible cooperative systems on p-convex open domains with precompact forward orbits (and totally disconnected equilibrium set for the open-dense refinement). Non-claims: no convergence of every single trajectory, no infinite-dimensional Banach-space generalization, and no claim that periodic orbits are ordered."

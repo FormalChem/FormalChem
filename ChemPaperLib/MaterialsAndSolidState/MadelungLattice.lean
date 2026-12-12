@@ -9,11 +9,12 @@ charge, and its nearest-neighbour distance is the unit of length. The Coulomb
 energy uses the SI convention of Kittel, *Introduction to Solid State Physics*,
 8th ed., ch. 3. In the chain, limits refer to specified sequences of finite sums.
 
-stage2_catalog_fix (CAT-MAT-015, KT2): Expanding face-, edge-, and corner-weighted
-neutral Evjen cubes converge to the NaCl Madelung constant M ≈ 1.74756.
-Unweighted spherical truncations diverge (Borwein, Borwein & Taylor, 1985,
-doi:10.1063/1.526675). The finite cube evaluations and first shell charge below
-are distinct from these infinite-volume results.
+Scope note: Expanding face-, edge-, and corner-weighted neutral Evjen cubes are known
+in the literature to converge to the NaCl Madelung constant M ≈ 1.74756, while unweighted
+spherical truncations diverge (Borwein, Borwein & Taylor, 1985, doi:10.1063/1.526675).
+Those infinite-volume 3D convergence/divergence results are literature context and are
+not formalized here; this module formalizes the first two finite neutral Evjen cubes,
+first-shell charge, absolute divergence of unweighted NaCl sums, and 1D chain limits.
 -/
 
 namespace ChemPaperLib.MaterialsAndSolidState.MadelungLattice
