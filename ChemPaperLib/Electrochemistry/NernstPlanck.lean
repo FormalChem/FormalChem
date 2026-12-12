@@ -26,11 +26,14 @@ structure ModelAssumptions extends ThermalState, FaradayConstant where
   charged : z ≠ 0
   mobility_pos : 0 < u
 
-theorem ModelAssumptions.gas_pos (p : ModelAssumptions) : 0 < p.R := p.R_pos
+/-- Compatibility migration alias for `ThermalState.R_pos`. -/
+theorem ModelAssumptions.gas_pos (self : ModelAssumptions) : 0 < self.R := self.R_pos
 
-theorem ModelAssumptions.temperature_pos (p : ModelAssumptions) : 0 < p.T := p.T_pos
+/-- Compatibility migration alias for `ThermalState.T_pos`. -/
+theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
 
-theorem ModelAssumptions.faraday_pos (p : ModelAssumptions) : 0 < p.F := p.F_pos
+/-- Compatibility migration alias for `FaradayConstant.F_pos`. -/
+theorem ModelAssumptions.faraday_pos (self : ModelAssumptions) : 0 < self.F := self.F_pos
 
 theorem model_nonempty : Nonempty ModelAssumptions :=
   ⟨{ R := 1, T := 1, F := 1, z := 1, u := 1, R_pos := one_pos, T_pos := one_pos,

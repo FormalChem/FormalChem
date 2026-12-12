@@ -30,11 +30,16 @@ structure ModelAssumptions (ι : Type*) extends ThermalState, FaradayConstant wh
   charged : ∀ i, z i ≠ 0
   diff_pos : ∀ i, 0 < D i
 
-theorem ModelAssumptions.gas_pos {ι : Type*} (p : ModelAssumptions ι) : 0 < p.R := p.R_pos
+/-- Compatibility migration alias for `ThermalState.R_pos`. -/
+theorem ModelAssumptions.gas_pos {ι : Type*} (self : ModelAssumptions ι) : 0 < self.R := self.R_pos
 
-theorem ModelAssumptions.temperature_pos {ι : Type*} (p : ModelAssumptions ι) : 0 < p.T := p.T_pos
+/-- Compatibility migration alias for `ThermalState.T_pos`. -/
+theorem ModelAssumptions.temperature_pos {ι : Type*} (self : ModelAssumptions ι) : 0 < self.T :=
+  self.T_pos
 
-theorem ModelAssumptions.faraday_pos {ι : Type*} (p : ModelAssumptions ι) : 0 < p.F := p.F_pos
+/-- Compatibility migration alias for `FaradayConstant.F_pos`. -/
+theorem ModelAssumptions.faraday_pos {ι : Type*} (self : ModelAssumptions ι) : 0 < self.F :=
+  self.F_pos
 
 variable (M : ModelAssumptions ι)
 

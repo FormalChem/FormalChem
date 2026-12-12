@@ -224,10 +224,13 @@ structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant, Planc
   ts_integrable : IntegrableOn (weight ts (kB * T)⁻¹) (Ioi 0)
   rho_integrable : IntegrableOn (weight rho (kB * T)⁻¹) (Ioi 0)
 
+/-- Compatibility migration alias for `PositiveTemperature.T_pos`. -/
 theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
 
+/-- Compatibility migration alias for `BoltzmannConstant.kB_pos`. -/
 theorem ModelAssumptions.boltzmann_pos (self : ModelAssumptions) : 0 < self.kB := self.kB_pos
 
+/-- Compatibility migration alias for `PlanckConstant.h_pos`. -/
 theorem ModelAssumptions.planck_pos (self : ModelAssumptions) : 0 < self.h := self.h_pos
 
 variable (p : ModelAssumptions)

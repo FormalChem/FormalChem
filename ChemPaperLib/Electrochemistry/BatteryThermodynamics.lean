@@ -132,9 +132,11 @@ structure ModelAssumptions extends PositiveTemperature, FaradayConstant where
   electrical : ∀ t, (H t - t * S t) + n * F * E t = 0
   first_law : H T = q - n * F * E T
 
-theorem ModelAssumptions.temperature_pos (p : ModelAssumptions) : 0 < p.T := p.T_pos
+/-- Compatibility migration alias for `PositiveTemperature.T_pos`. -/
+theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
 
-theorem ModelAssumptions.faraday_pos (p : ModelAssumptions) : 0 < p.F := p.F_pos
+/-- Compatibility migration alias for `FaradayConstant.F_pos`. -/
+theorem ModelAssumptions.faraday_pos (self : ModelAssumptions) : 0 < self.F := self.F_pos
 
 /-- Explicit cell with nonzero entropy, voltage slope and molar heat. -/
 theorem model_realizable : ∃ M : ModelAssumptions, M.q = 1 := by

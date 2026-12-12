@@ -322,8 +322,10 @@ structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant where
   gibbsDuhem : HasDerivAt (fun x => meanNumber Z β x / V) (ρ ^ 2 * κ) μ
   pairCount : numberVariance Z β μ = meanNumber Z β μ * (1 + ρ * ∫ x, totalCorrelation g x)
 
+/-- Compatibility migration alias for `PositiveTemperature.T_pos`. -/
 theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
 
+/-- Compatibility migration alias for `BoltzmannConstant.kB_pos`. -/
 theorem ModelAssumptions.boltzmann_pos (self : ModelAssumptions) : 0 < self.kB := self.kB_pos
 
 /-- Equal weights for the empty and two-particle sectors give mean and variance one. -/
