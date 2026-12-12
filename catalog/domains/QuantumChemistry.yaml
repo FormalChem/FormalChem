@@ -2,19 +2,6 @@ domain: QuantumChemistry
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-QC-013
-    title: "Coordinate scaling and the virial relation for density functionals"
-    target_path: "ChemPaperLib/QuantumChemistry/CoordinateScaling.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.QuantumChemistry.VirialTheorem"
-    primary_reference: "Parr, R.G. and Yang, W., Density-Functional Theory of Atoms and Molecules (1989)."
-    key_theorems:
-      - "Scaling the density by a cubic factor with a scale parameter preserves normalization and changes the kinetic functional quadratically and the electron-electron functional linearly"
-      - "Stationarity of the scaled energy with respect to the scale parameter reproduces the virial relation"
-      - "The exchange functional scales linearly and the correlation functional has a non homogeneous scaling behaviour characterized by its scaling exponent"
-    scope_notes: "Density functionals defined on normalized densities with finite kinetic energy. Non-claims: no exact correlation scaling law and no Kohn-Sham orbital scaling statements beyond the stated identities."
-
   - id: CAT-QC-015
     title: "Thomas-Fermi kinetic functional and its virial"
     target_path: "ChemPaperLib/QuantumChemistry/ThomasFermi.lean"

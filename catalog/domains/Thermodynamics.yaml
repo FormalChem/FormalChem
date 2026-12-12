@@ -1,45 +1,4 @@
 domain: Thermodynamics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
-entries:
-  - id: CAT-THERMO-010
-    title: "Van 't Hoff equation and the temperature response of equilibrium"
-    target_path: "ChemPaperLib/Thermodynamics/VanTHoffEquation.lean"
-    difficulty: Starter
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.ChemicalEquilibrium"
-    primary_reference: "Atkins and de Paula, Physical Chemistry, 10th ed. (2014), Ch. 6"
-    key_theorems:
-      - "The logarithmic derivative of the equilibrium constant with respect to temperature equals Delta H_standard / (R T^2)."
-      - "The equilibrium constant increases with temperature when the standard reaction enthalpy is positive and decreases when it is negative."
-      - "Between two temperatures the integrated form gives ln(K2/K1) = -(Delta H_standard/R)(1/T2 - 1/T1) when the standard enthalpy is constant."
-    scope_notes: "Standard enthalpy treated as temperature independent unless stated; activities are referenced to the standard state. No pressure dependence or non-ideal corrections beyond activities."
-
-  - id: CAT-THERMO-011
-    title: "Clapeyron and Clausius-Clapeyron equations for phase coexistence"
-    target_path: "ChemPaperLib/Thermodynamics/ClapeyronEquation.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.ChemicalEquilibrium"
-    primary_reference: "Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 9"
-    key_theorems:
-      - "Along a coexistence curve the slope of the pressure-temperature relation is the entropy change divided by the volume change of the transition."
-      - "For a condensed phase in equilibrium with an ideal vapour the slope satisfies d ln p / dT = Delta H_vap / (R T^2)."
-      - "Vapour pressure is strictly increasing in temperature whenever the enthalpy of vaporization is positive."
-    scope_notes: "Two-phase coexistence with a single nonreacting component, negligible vapour volume and ideal vapour behaviour for the Clausius-Clapeyron form. Critical-point behaviour is excluded."
-
-  - id: CAT-THERMO-025
-    title: "De Donder affinity and entropy production of chemical reactions"
-    target_path: "ChemPaperLib/Thermodynamics/DeDonderAffinity.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Thermodynamics.ChemicalEquilibrium"
-    primary_reference: "Kondepudi and Prigogine, Modern Thermodynamics, 2nd ed. (2014), Ch. 8"
-    key_theorems:
-      - "The affinity of a reaction is minus the sum over species of stoichiometric coefficients times chemical potentials."
-      - "The entropy production of a reaction equals the affinity times the rate of extent of reaction divided by temperature and is nonnegative for thermodynamically consistent kinetics."
-      - "Chemical equilibrium holds exactly when the affinity vanishes, and the sign of the affinity fixes the spontaneous direction of the reaction."
-    scope_notes: "Homogeneous reacting mixture with coupled reactions described by a stoichiometric matrix; kinetics are assumed compatible with the second law. No spatial transport or coupling to external fields."
+entries: []

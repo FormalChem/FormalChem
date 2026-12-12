@@ -2,34 +2,6 @@ domain: Kinetics
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-KIN-014
-    title: "Detailed balance, Wegscheider conditions and thermodynamic consistency"
-    target_path: "ChemPaperLib/Kinetics/DetailedBalance.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.EquilibriumFromKinetics"
-    primary_reference: "Wegscheider, Ueber simultane Gleichgewichte und die Beziehungen zwischen Thermodynamik und Reactionskinetik, Zeitschrift fuer physikalische Chemie 39 (1901), 257-303"
-    key_theorems:
-      - "A mass-action network admits a positive detailed-balanced equilibrium exactly when the product of forward rate constants around every cycle equals the product of reverse rate constants."
-      - "The cycle conditions are equivalent to the existence of a chemical potential vector reproducing the rate-constant ratios along every reaction."
-      - "Detailed-balanced equilibria are unique within each stoichiometric compatibility class."
-    scope_notes: "Mass-action networks with positive rate constants and a fixed stoichiometric matrix; the cycle conditions characterize detailed balance, not merely stationarity. Zero rate constants and non-mass-action kinetics are excluded."
-
-  - id: CAT-KIN-016
-    title: "Autocatalysis, bistability and ignition-extinction hysteresis"
-    target_path: "ChemPaperLib/Kinetics/Autocatalysis.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.RelaxationStability"
-    primary_reference: "Epstein and Pojman, An Introduction to Nonlinear Chemical Dynamics (1998), Ch. 5"
-    key_theorems:
-      - "Logistic autocatalytic growth with substrate limitation is solved by a sigmoidal function approaching complete conversion at long times."
-      - "Cubic autocatalysis with a first-order decay admits three steady states over a range of the feed parameter, two stable and one unstable."
-      - "Sweeping the feed parameter upward and downward traces distinct ignition and extinction thresholds, producing hysteresis."
-    scope_notes: "Well-mixed isothermal continuous-flow reactors with polynomial rate laws; spatial pattern formation and stochastic switching between stable states are excluded."
-
   - id: CAT-KIN-017
     title: "Oscillatory instability and Hopf bifurcation in the Brusselator"
     target_path: "ChemPaperLib/Kinetics/OscillatoryInstability.lean"
@@ -43,17 +15,3 @@ entries:
       - "At the critical parameter the Jacobian has purely imaginary eigenvalues and the crossing is transverse, satisfying the Hopf conditions."
       - "For parameters just above the critical value the system possesses a stable limit cycle whose amplitude grows as the square root of the excess parameter."
     scope_notes: "Two-variable trimolecular Brusselator model in a well-mixed isothermal reactor; the bifurcation theorems are applied under smoothness and genericity hypotheses. Spatial diffusion and noise-induced oscillations are excluded."
-
-  - id: CAT-KIN-023
-    title: "Metabolic control analysis, control coefficients and summation theorems"
-    target_path: "ChemPaperLib/Kinetics/SensitivityControl.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.Kinetics.RelaxationStability"
-    primary_reference: "Heinrich and Schuster, The Regulation of Cellular Systems (1996), Ch. 3"
-    key_theorems:
-      - "The flux control coefficient of an enzyme is the normalized derivative of steady-state flux with respect to the normalized enzyme concentration."
-      - "The sum of flux control coefficients over all enzymes of an unbranched pathway equals one."
-      - "The elasticity of a rate with respect to its substrate and the control coefficients satisfy the connectivity theorem at a steady state."
-    scope_notes: "Steady-state enzyme networks linearized about a stable reference state, with rate laws differentiable in metabolite concentrations; time-dependent control and large perturbations are excluded."

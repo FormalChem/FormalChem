@@ -2,32 +2,6 @@ domain: Structure
 layer: 2
 layer_name: "Core Physical & Theoretical Chemistry"
 entries:
-  - id: CAT-STR-011
-    title: "Matching and acyclic polynomials of molecular graphs"
-    target_path: "ChemPaperLib/Structure/MatchingPolynomial.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "ChemPaperLib.Structure.SachsTheorem"
-    primary_reference: "Gutman, I., The acyclic polynomial of a graph, Publications de l'Institut Mathematique 22 (1977), 63-69."
-    key_theorems:
-      - "The matching polynomial of a forest coincides with the characteristic polynomial of its adjacency matrix"
-      - "The matching polynomial satisfies a deletion-contraction recursion on edges for acyclic graphs"
-      - "For a tree with n vertices the matching polynomial is determined by the number of k-matchings for each k up to half of n"
-    scope_notes: "Finite acyclic molecular graphs and simple undirected graphs for the acyclic polynomial. Non-claims: no equivalence for graphs containing cycles and no fast numerical root-finding guarantees."
-
-  - id: CAT-STR-012
-    title: "Coulson integral formula for total pi-electron energy"
-    target_path: "ChemPaperLib/Structure/CoulsonFormula.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.Structure.SachsTheorem"
-    primary_reference: "Coulson, C.A., On the calculation of the energy in unsaturated hydrocarbon molecules, Proceedings of the Cambridge Philosophical Society 36 (1940), 201-203."
-    key_theorems:
-      - "Total pi-electron energy of a conjugated system at half filling is the integral over the real line of a log-determinant expression involving the adjacency matrix"
-      - "The integral representation is valid for graphs whose adjacency spectrum is symmetric, in particular for alternant hydrocarbons"
-      - "The Coulson integral orders molecules by total pi-electron energy and is monotone under the matching polynomial partial order"
-    scope_notes: "Huckel tight-binding models of alternant conjugated hydrocarbons with equal Coulomb and resonance integrals. Non-claims: no electron correlation, no heteroatom parameterization and no geometry optimization."
-
   - id: CAT-STR-016
     title: "Hosoya index and matching counts of paths"
     target_path: "ChemPaperLib/Structure/HosoyaIndex.lean"
@@ -53,17 +27,3 @@ entries:
       - "Unrooted trees are isomorphic if and only if their centroid-rooted canonical forms coincide after choosing minimizers over at most two centroids"
       - "The canonical string construction runs in time linear in the number of vertices for bounded vertex labels"
     scope_notes: "Finite labelled trees with bounded label alphabets. Non-claims: no extension to general graphs and no claims about parallel complexity."
-
-  - id: CAT-STR-024
-    title: "Enumeration of tetrahedral and octahedral stereoisomers"
-    target_path: "ChemPaperLib/Structure/StereoisomerCounting.lean"
-    difficulty: Hard
-    prerequisites:
-      - "ChemPaperLib.Structure.PolyaEnumeration"
-      - "ChemPaperLib.Structure.ChiralityCriterion"
-    primary_reference: "Harary, F. and Palmer, E.M., Graphical Enumeration (1973), Ch. 4."
-    key_theorems:
-      - "The number of substitution patterns on the vertices of a tetrahedron with a given multiset of substituents is the coefficient extracted from the cycle index of the rotation group acting on four sites"
-      - "For an octahedral complex with two distinguishable monodentate ligands the rotation group yields distinct patterns indexed by the cycle index of the octahedral rotation group"
-      - "Counting with the full symmetry group including reflections gives achiral patterns, and counting with rotations alone gives the total including enantiomeric pairs"
-    scope_notes: "Idealized tetrahedral and octahedral coordination geometries with indistinguishable ligands of specified multiplicities. Non-claims: no counting for fluxional or distorted geometries and no assignment of absolute configuration labels."

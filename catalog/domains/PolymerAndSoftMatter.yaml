@@ -1,46 +1,4 @@
 domain: PolymerAndSoftMatter
 layer: 4
 layer_name: "Materials, Interfaces & Applied Chemistry"
-entries:
-  - id: CAT-POLY-014
-    title: "Reptation model of entangled polymer melts"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/ReptationDynamics.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.RouseDynamics"
-    primary_reference: "de Gennes, P.-G., Reptation of a polymer chain in the presence of fixed obstacles, J. Chem. Phys. 55 (1971) 572-579."
-    key_theorems:
-      - "Reptation along a fixed tube of diameter a gives the tube renewal time tau_d = zeta N^3 b^4/(a^2 k_B T) and the centre-of-mass diffusion coefficient proportional to N^(-2)."
-      - "The zero-shear viscosity scales as N^3 in the pure reptation model, and the terminal relaxation time scales as N^3."
-      - "Contour-length fluctuations and constraint release produce a viscosity exponent above 3, so the pure reptation exponent is a lower bound on the observed scaling."
-    scope_notes: "Entangled monodisperse melt with a fixed tube and no constraint release in the leading model. Excludes polydispersity, contour-length fluctuations and tube dilation; the N^3 scaling is the idealized reptation result and the deviations are stated rather than modelled."
-
-  - id: CAT-POLY-015
-    title: "Zimm model with hydrodynamic interactions"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/ZimmDynamics.lean"
-    difficulty: Hard
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.RouseDynamics"
-    primary_reference: "Zimm, B. H., Dynamics of polymer molecules in dilute solution: viscoelasticity, flow birefringence and dielectric loss, J. Chem. Phys. 24 (1956) 269-278."
-    key_theorems:
-      - "With hydrodynamic interactions the longest relaxation time scales as eta_s R^3/(k_B T), giving tau proportional to N^(3 nu) for a chain of size exponent nu."
-      - "The diffusion coefficient obeys the Stokes-Einstein form D = k_B T/(6 pi eta_s R_h) with the hydrodynamic radius proportional to R."
-      - "The intrinsic viscosity scales as R^3/M, so the Mark-Houwink exponent follows directly from the size exponent."
-    scope_notes: "Dilute solution with preaveraged Oseen hydrodynamic interactions and no excluded-volume corrections beyond nu. Excludes long-range hydrodynamic screening at finite concentration and internal viscosity; the preaveraging is an approximation of the model."
-
-  - id: CAT-POLY-016
-    title: "Flory-Rehner swelling equilibrium of polymer networks"
-    target_path: "ChemPaperLib/PolymerAndSoftMatter/FloryRehnerSwelling.lean"
-    difficulty: Intermediate
-    prerequisites:
-      - "Mathlib"
-      - "ChemPaperLib.PolymerAndSoftMatter.FloryHuggins"
-      - "ChemPaperLib.PolymerAndSoftMatter.RubberElasticity"
-    primary_reference: "Flory, P. J. and Rehner, J., Statistical mechanics of cross-linked polymer networks II: swelling equilibrium, J. Chem. Phys. 11 (1943) 521-526."
-    key_theorems:
-      - "At swelling equilibrium the mixing osmotic pressure balances the elastic pressure, giving ln(1 - phi) + phi + chi phi^2 + (V_1 rho/M_c)(phi^(1/3) - phi/2) = 0 for the polymer volume fraction phi."
-      - "The equilibrium volume fraction is strictly decreasing in the solvent interaction parameter chi, so better solvents produce greater swelling."
-      - "In a good solvent the equilibrium swelling of a network strand of N monomers follows phi proportional to N^(-3/5)."
-    scope_notes: "Homogeneous network with Gaussian strands, affine deformation and a Flory-Huggins mixing term. Excludes ionic networks, strain-induced crystallization and network defects; the equilibrium condition is the balance of two osmotic pressures."
+entries: []
