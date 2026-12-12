@@ -653,4 +653,33 @@ end
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions (Fin 3)) :=
   ⟨ThreeLevelAssumptions.exampleLevels.model⟩
 
+open ThreeLevelAssumptions (exampleLevels)
+
+theorem bandAssumptions_nonempty : Nonempty (BandAssumptions exampleLevels.model) :=
+  ⟨{ density := fun _ => 0
+     nonneg := fun _ => le_rfl
+     measurable_density := measurable_const
+     integrable_density := MeasureTheory.integrable_zero _ _ _
+     continuous_center := continuousAt_const
+     bound := 0
+     bounded := fun _ => le_rfl
+     gap := 1
+     gap_pos := zero_lt_one
+     separated := fun _ h => (h rfl).elim }⟩
+
+theorem secondColorAssumptions_nonempty : Nonempty (SecondColorAssumptions exampleLevels.model) :=
+  ⟨⟨exampleLevels.model.enter, exampleLevels.model.leave, exampleLevels.model.virtual⟩⟩
+
+theorem twoColorBandAssumptions_nonempty :
+    ∃ q : SecondColorAssumptions exampleLevels.model,
+      Nonempty (TwoColorBandAssumptions exampleLevels.model q) := by
+  obtain ⟨q⟩ := secondColorAssumptions_nonempty
+  obtain ⟨B⟩ := bandAssumptions_nonempty
+  exact ⟨q, ⟨⟨B, B.gap, B.gap_pos, B.separated⟩⟩⟩
+
+theorem beamAssumptions_nonempty : Nonempty BeamAssumptions :=
+  ⟨⟨1, 1, zero_lt_one, zero_lt_one⟩⟩
+
+theorem parityAssumptions_nonempty : Nonempty (ParityAssumptions (Fin 3)) := ⟨exampleLevels.parity⟩
+
 end ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption

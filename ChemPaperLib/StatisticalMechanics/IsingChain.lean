@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble
 
 /-!

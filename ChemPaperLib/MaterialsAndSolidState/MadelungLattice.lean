@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.PSeries
+import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+import Mathlib.Tactic.NormNum.RealSqrt
 import ChemPaperLib.MaterialsAndSolidState.BornLandeLattice
 
 /-!
