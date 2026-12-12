@@ -1,6 +1,9 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Topology.Order.Basic
 import Mathlib.Tactic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import ChemPaperLib.StatisticalMechanics.Equipartition
+import ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion
 
 /-!
 # Stokes–Einstein diffusion
@@ -9,6 +12,11 @@ For an isolated sphere in a Newtonian fluid, the ratio of the positional varianc
 to the relaxation time in a harmonic trap determines the diffusion coefficient.
 The trap stiffness cancels from this ratio. Isotropy gives the same mean square
 displacement along each of the three Cartesian axes.
+
+The equilibrium Boltzmann density has zero drift–diffusion flux at a point of
+nonzero force precisely when the Einstein relation holds. Stokes friction then
+identifies this diffusivity with the trap result. The free heat kernel realizes
+the per-axis displacement as a second moment.
 -/
 
 namespace ChemPaperLib.PolymerAndSoftMatter.StokesEinstein
@@ -146,6 +154,119 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   refine ⟨mobility_pos M.eta_pos M.a_pos, einstein_relation M.kappa_pos, ?_⟩
   rw [meanSquareDisplacement_eq_six_mul_D_mul, mul_one]
   exact mul_pos (by norm_num) (diffusionCoefficient_pos M.k_pos M.T_pos M.eta_pos M.a_pos M.kappa_pos)
+
+open StatisticalMechanics MeasureTheory ProbabilityTheory
+
+/-- Boltzmann equilibrium density in an external potential with amplitude `n0`. -/
+def boltzmannDensity (n0 k T : ℝ) (U : ℝ → ℝ) (x : ℝ) : ℝ :=
+  n0 * Real.exp (-(U x) / (k * T))
+
+/-- One-dimensional diffusive flux plus drift under the force `-U'`. -/
+def driftDiffusionFlux (D mob : ℝ) (U n : ℝ → ℝ) (x : ℝ) : ℝ :=
+  -D * deriv n x - mob * deriv U x * n x
+
+/-- The normalized Boltzmann second moment for a harmonic potential is the trap variance. -/
+theorem trapVariance_of_equipartition {k T kappa : ℝ}
+    (hk : 0 < k) (hT : 0 < T) (hkappa : 0 < kappa) :
+    Equipartition.gaussMoment2 (kappa / (2 * k * T)) = trapVariance k T kappa := by
+  rw [Equipartition.gaussMoment2_eq (by positivity), trapVariance]
+  field_simp
+
+/-- The overdamped force balance gives exponential relaxation from the initial position. -/
+theorem overdampedTrap_solution_formula {eta a kappa : ℝ} {x : ℝ → ℝ}
+    (heta : 0 < eta) (ha : 0 < a) (hkappa : 0 < kappa)
+    (hode : ∀ t, HasDerivAt x (-(kappa / dragCoefficient eta a) * x t) t) (t : ℝ) :
+    x t = x 0 * Real.exp (-t / relaxationTime eta a kappa) := by
+  let τ := relaxationTime eta a kappa
+  have hdrag : 0 < dragCoefficient eta a := by unfold dragCoefficient; positivity
+  have hrate : 1 / τ = kappa / dragCoefficient eta a := by
+    dsimp [τ, relaxationTime]
+    field_simp
+  have hder (s : ℝ) : HasDerivAt (fun u => x u * Real.exp (u / τ)) 0 s := by
+    exact ((hode s).mul (((hasDerivAt_id s).div_const τ).exp)).congr_deriv (by
+      dsimp
+      rw [hrate]
+      ring)
+  have hconst := is_const_of_deriv_eq_zero (fun s => (hder s).differentiableAt)
+    (fun s => (hder s).deriv) t 0
+  simp only [zero_div, Real.exp_zero, mul_one] at hconst
+  rw [neg_div, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
+  exact hconst
+
+/-- For nonzero initial displacement the e-folding time is unique. -/
+theorem overdampedTrap_relaxationTime_iff {eta a kappa t : ℝ} {x : ℝ → ℝ}
+    (heta : 0 < eta) (ha : 0 < a) (hkappa : 0 < kappa) (hx0 : x 0 ≠ 0)
+    (hode : ∀ s, HasDerivAt x (-(kappa / dragCoefficient eta a) * x s) s) :
+    x t = x 0 * Real.exp (-1) ↔ t = relaxationTime eta a kappa := by
+  have hτ : 0 < relaxationTime eta a kappa := by unfold relaxationTime dragCoefficient; positivity
+  rw [overdampedTrap_solution_formula heta ha hkappa hode, mul_right_inj' hx0,
+    Real.exp_injective.eq_iff, div_eq_iff hτ.ne']
+  simp
+
+/-- At a point of nonzero potential gradient the Boltzmann density has zero flux
+exactly when the diffusivity and mobility satisfy the Einstein relation. -/
+theorem einstein_relation_of_driftDiffusion_zeroFlux {D mob n0 k T x dU : ℝ} {U : ℝ → ℝ}
+    (hn0 : 0 < n0) (hk : 0 < k) (hT : 0 < T)
+    (hU : HasDerivAt U dU x) (hdU : dU ≠ 0) :
+    driftDiffusionFlux D mob U (boltzmannDensity n0 k T U) x = 0 ↔ D = mob * k * T := by
+  have hn : HasDerivAt (boltzmannDensity n0 k T U)
+      (n0 * (Real.exp (-(U x) / (k * T)) * (-dU / (k * T)))) x :=
+    ((hU.neg.div_const (k * T)).exp).const_mul n0
+  have hflux : driftDiffusionFlux D mob U (boltzmannDensity n0 k T U) x =
+      (D / (k * T) - mob) * dU * boltzmannDensity n0 k T U x := by
+    unfold driftDiffusionFlux
+    rw [hn.deriv, hU.deriv]
+    unfold boltzmannDensity
+    ring
+  have hpos : 0 < boltzmannDensity n0 k T U x := mul_pos hn0 (Real.exp_pos _)
+  rw [hflux]
+  simp [hpos.ne', hdU, sub_eq_zero, div_eq_iff (mul_pos hk hT).ne', mul_assoc]
+
+/-- Inserting the spherical Stokes mobility into the zero-flux relation identifies
+the diffusivity with both the hydrodynamic formula and the trap measurement. -/
+theorem stokesEinstein_of_zeroFlux_and_stokesDrag {D n0 k T eta a kappa x dU : ℝ} {U : ℝ → ℝ}
+    (hn0 : 0 < n0) (hk : 0 < k) (hT : 0 < T) (heta : 0 < eta) (ha : 0 < a) (hkappa : 0 < kappa)
+    (hU : HasDerivAt U dU x) (hdU : dU ≠ 0)
+    (hflux : driftDiffusionFlux D (mobility eta a) U (boltzmannDensity n0 k T U) x = 0) :
+    D = k * T / (6 * Real.pi * eta * a) ∧ D = diffusionCoefficient k T eta a kappa := by
+  have hD := (einstein_relation_of_driftDiffusion_zeroFlux hn0 hk hT hU hdU).mp hflux
+  have hstokes : D = k * T / (6 * Real.pi * eta * a) := by
+    rw [hD, mobility, dragCoefficient]
+    field_simp
+  exact ⟨hstokes, hstokes.trans (stokesEinstein hkappa).symm⟩
+
+/-- The free heat kernel has the per-axis MSD as its second moment and satisfies
+the diffusion equation with the same diffusivity. -/
+theorem perAxisMSD_of_heatKernel_variance {D t : ℝ} (hD : 0 < D) (ht : 0 < t) (x : ℝ) :
+    (∫ y : ℝ, y ^ 2 * RandomWalkDiffusion.heatKernel D t y) = perAxisMSD D t ∧
+    deriv (fun s => RandomWalkDiffusion.heatKernel D s x) t =
+      D * deriv (fun y => deriv (RandomWalkDiffusion.heatKernel D t) y) x := by
+  refine ⟨?_, RandomWalkDiffusion.heatKernel_diffusionEquation hD ht x⟩
+  let v := (2 * D * t).toNNReal
+  have hv : v ≠ 0 := by dsimp [v]; positivity
+  have hmoment := variance_fun_id_gaussianReal (μ := 0) (v := v)
+  rw [variance_eq_integral measurable_id'.aemeasurable] at hmoment
+  simp only [integral_id_gaussianReal, sub_zero] at hmoment
+  rw [integral_gaussianReal_eq_integral_smul hv] at hmoment
+  rw [show (v : ℝ) = perAxisMSD D t from Real.coe_toNNReal _ (by positivity)] at hmoment
+  simp_rw [RandomWalkDiffusion.heatKernel_eq_gaussianPDF hD ht]
+  simpa only [smul_eq_mul, mul_comm, v] using hmoment
+
+/-- Unit parameters and a unit potential gradient realize zero flux, unit trap variance,
+and the free heat-kernel second moment at every positive time. -/
+theorem firstPrinciples_stokesEinstein_witness :
+    let D := 1 / (6 * Real.pi)
+    (∀ x, driftDiffusionFlux D (mobility 1 1) id (boltzmannDensity 1 1 1 id) x = 0) ∧
+      D = diffusionCoefficient 1 1 1 1 1 ∧
+      Equipartition.gaussMoment2 (1 / 2) = 1 ∧
+      ∀ t : ℝ, 0 < t → (∫ y : ℝ, y ^ 2 * RandomWalkDiffusion.heatKernel D t y) = 2 * D * t := by
+  dsimp only
+  refine ⟨fun x => ?_, ?_, ?_, fun t ht => (perAxisMSD_of_heatKernel_variance (by positivity) ht 0).1⟩
+  · apply (einstein_relation_of_driftDiffusion_zeroFlux zero_lt_one zero_lt_one zero_lt_one
+      (hasDerivAt_id x) one_ne_zero).mpr
+    simp [mobility, dragCoefficient]
+  · simp [stokesEinstein zero_lt_one]
+  · simpa [trapVariance] using trapVariance_of_equipartition zero_lt_one zero_lt_one zero_lt_one
 
 end
 end ChemPaperLib.PolymerAndSoftMatter.StokesEinstein

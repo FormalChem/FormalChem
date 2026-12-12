@@ -4,6 +4,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import ChemPaperLib.Kinetics.MassAction
+import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Monoprotic acid titration
@@ -19,6 +21,9 @@ compared with the analytical concentration.
 namespace ChemPaperLib.AnalyticalChemistry.AcidBase
 
 noncomputable section
+
+section
+attribute [local instance 2100] PolynormableSpace.continuousSMul
 
 /-- Common parameter domain of the two models. The aqueous model also assumes positive `Kw`. -/
 structure ModelAssumptions (Ka Ca : ℝ) : Prop where
@@ -193,6 +198,179 @@ theorem pH_eq_pKa_iff {Ka h : ℝ} (hKa : 0 < Ka) (hh : 0 < h) :
     simpa only [hOfPH_pH hh, hOfPH_pH hKa] using congrArg hOfPH heq
   · rintro rfl
     rfl
+
+end
+
+/-- Reverse channels for the acid pair (0, 1) and water pair (2, 3). -/
+def acidWaterRev : Fin 4 → Fin 4 := ![1, 0, 3, 2]
+
+/-- Species are H⁺, OH⁻, HA, A⁻. The complexes are HA, H⁺ + A⁻, the empty
+complex (liquid water at unit activity), and H⁺ + OH⁻. Each complex labels
+the channel leaving it. -/
+def acidWaterNetwork : Kinetics.ReactionNetwork (Fin 4) (Fin 4) (Fin 4) where
+  complexVec := ![![0, 0, 1, 0], ![1, 0, 0, 1], ![0, 0, 0, 0], ![1, 1, 0, 0]]
+  source := id
+  target := acidWaterRev
+
+def acidWaterRates (kaf kar kwf kwr : ℝ) : Kinetics.Rates (Fin 4) :=
+  ![kaf, kar, kwf, kwr]
+
+/-- At a positive state, the four channel flux equalities reduce to the acid
+dissociation law and the ionic product of water. -/
+theorem acidWaterNetwork_detailedBalance_iff {kaf kar kwf kwr : ℝ} {x : Fin 4 → ℝ}
+    (hkar : 0 < kar) (hkwr : 0 < kwr) (hx : Kinetics.IsPos x) :
+    acidWaterNetwork.IsChannelDetailedBalanced acidWaterRev (acidWaterRates kaf kar kwf kwr) x ↔
+      x 0 * x 3 = (kaf / kar) * x 2 ∧ x 0 * x 1 = kwf / kwr := by
+  have flux : ∀ r : Fin 4, Kinetics.monomial (acidWaterNetwork.complexVec r) x =
+      ![x 2, x 0 * x 3, 1, x 0 * x 1] r := by
+    intro r
+    fin_cases r <;> simp [Kinetics.monomial, acidWaterNetwork, Fin.prod_univ_four]
+  have rev : Function.Involutive acidWaterRev := by intro r; fin_cases r <;> rfl
+  rw [div_mul_eq_mul_div, eq_div_iff hkar.ne', eq_div_iff hkwr.ne']
+  constructor
+  · intro h
+    have ha := (h.2.2 0).2.2
+    have hw := (h.2.2 2).2.2
+    simp only [flux] at ha hw
+    change kaf * x 2 = kar * (x 0 * x 3) at ha
+    change kwf * 1 = kwr * (x 0 * x 1) at hw
+    constructor <;> linarith
+  · rintro ⟨ha, hw⟩
+    refine ⟨hx, rev, fun r => ⟨rfl, rev r, ?_⟩⟩
+    simp only [flux]
+    fin_cases r <;> simp [acidWaterNetwork, acidWaterRev, acidWaterRates] <;> linarith
+
+theorem alpha_of_massAction_balance {Ka Ca h ha a : ℝ}
+    (hKa : 0 < Ka) (hh : 0 < h)
+    (heq : h * a = Ka * ha) (hmass : ha + a = Ca) :
+    ha = Ca * alpha0 Ka h ∧ a = Ca * alpha1 Ka h := by
+  subst Ca
+  unfold alpha0 alpha1
+  constructor <;> field_simp [(add_pos hh hKa).ne'] <;> linarith
+
+theorem cbExactOfH_of_electroneutrality {kaf kar kwf kwr Ca Cb : ℝ} {x : Fin 4 → ℝ}
+    (hkaf : 0 < kaf) (hkar : 0 < kar) (hkwr : 0 < kwr)
+    (hdb : acidWaterNetwork.IsChannelDetailedBalanced acidWaterRev (acidWaterRates kaf kar kwf kwr) x)
+    (hmass : x 2 + x 3 = Ca) (hcharge : x 0 + Cb = x 1 + x 3) :
+    Cb = cbExactOfH (kaf / kar) (kwf / kwr) Ca (x 0) := by
+  obtain ⟨ha, hw⟩ := (acidWaterNetwork_detailedBalance_iff hkar hkwr hdb.1).mp hdb
+  have hh := hdb.1 0
+  have hA := (alpha_of_massAction_balance (div_pos hkaf hkar) hh ha hmass).2
+  apply (cbExactOfH_iff_chargeBalance ..).2
+  rw [hcharge, ← hA, ← hw, mul_div_cancel_left₀ _ hh.ne']
+
+theorem hendersonHasselbalch_of_species_equilibrium {Ka h ha a : ℝ}
+    (hKa : 0 < Ka) (hh : 0 < h) (hha : 0 < ha) (ha_pos : 0 < a)
+    (heq : h * a = Ka * ha) :
+    pH h = pKa Ka + Real.logb 10 (a / ha) := by
+  have hlog := congrArg (Real.logb 10) heq
+  rw [Real.logb_mul hh.ne' ha_pos.ne', Real.logb_mul hKa.ne' hha.ne'] at hlog
+  rw [Real.logb_div ha_pos.ne' hha.ne', pH, pKa]
+  linarith
+
+theorem ka_of_chemicalPotential_equilibrium {R T mu0H mu0A mu0HA h a ha : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hh : 0 < h) (ha_pos : 0 < a) (hha : 0 < ha)
+    (hchem : (mu0H + R * T * Real.log h) + (mu0A + R * T * Real.log a) =
+      mu0HA + R * T * Real.log ha) :
+    h * a / ha = Real.exp (-((mu0H + mu0A - mu0HA) / (R * T))) := by
+  rw [← Real.exp_log (div_pos (mul_pos hh ha_pos) hha)]
+  congr 1
+  rw [Real.log_div (mul_pos hh ha_pos).ne' hha.ne', Real.log_mul hh.ne' ha_pos.ne']
+  field_simp [(mul_pos hR hT).ne']
+  linarith
+
+/-- The stoichiometric class fixes the acid pool and the charge compensated
+by spectator ions. This propagates both balances from the prepared solution. -/
+private theorem balances_of_compatibility {c x : Fin 4 → ℝ} {Ca Cb : ℝ}
+    (hc : x - c ∈ acidWaterNetwork.stoichSubspace)
+    (hmass : c 2 + c 3 = Ca) (hcharge : c 0 + Cb = c 1 + c 3) :
+    x 2 + x 3 = Ca ∧ x 0 + Cb = x 1 + x 3 := by
+  let preserved := fun v : Fin 4 → ℝ => v 2 + v 3 = 0 ∧ v 0 = v 1 + v 3
+  have hinv : preserved (x - c) := by
+    apply Submodule.span_induction (p := fun v _ => preserved v) _ _ _ _ hc
+    · rintro _ ⟨r, rfl⟩
+      fin_cases r <;> norm_num [preserved, Kinetics.ReactionNetwork.rxnVec,
+        acidWaterNetwork, acidWaterRev]
+    · simp [preserved]
+    · rintro u v _ _ ⟨hum, huq⟩ ⟨hvm, hvq⟩
+      dsimp [preserved] at *
+      constructor <;> linarith
+    · rintro t u _ ⟨hum, huq⟩
+      simp [preserved, ← mul_add, hum, huq]
+  obtain ⟨hm, hq⟩ := hinv
+  dsimp at hm hq
+  constructor <;> linarith
+
+/-- Clearing the two positive denominators introduces no extra positive roots. -/
+private theorem cbExactOfH_eq_iff_proton_cubic {Ka Kw Ca h Cb : ℝ}
+    (hKa : 0 < Ka) (hh : 0 < h) :
+    cbExactOfH Ka Kw Ca h = Cb ↔
+      h ^ 3 + (Ka + Cb) * h ^ 2 + (Ka * (Cb - Ca) - Kw) * h - Ka * Kw = 0 := by
+  unfold cbExactOfH alpha1
+  field_simp [hh.ne', (add_pos hh hKa).ne']
+  constructor <;> intro eqn <;> linarith
+
+/-- Along any pH-indexed family of detailed-balanced, electroneutral solutions
+with fixed analytical acid concentration, the titrant slope is the full buffer capacity. -/
+private theorem bufferCapacity_of_equilibria {kaf kar kwf kwr Ca : ℝ}
+    {x : ℝ → Fin 4 → ℝ} {Cb : ℝ → ℝ}
+    (hkaf : 0 < kaf) (hkar : 0 < kar) (hkwr : 0 < kwr)
+    (hdb : ∀ p, acidWaterNetwork.IsChannelDetailedBalanced acidWaterRev
+      (acidWaterRates kaf kar kwf kwr) (x p))
+    (hh : ∀ p, x p 0 = hOfPH p) (hmass : ∀ p, x p 2 + x p 3 = Ca)
+    (hcharge : ∀ p, x p 0 + Cb p = x p 1 + x p 3) (p : ℝ) :
+    HasDerivAt Cb (vanSlykeFull (kaf / kar) (kwf / kwr) Ca (x p 0)) p := by
+  have heq : Cb = cbExactOfPH (kaf / kar) (kwf / kwr) Ca := by
+    funext q
+    simpa only [cbExactOfPH, hh] using
+      cbExactOfH_of_electroneutrality hkaf hkar hkwr (hdb q) (hmass q) (hcharge q)
+  rw [heq, hh]
+  exact hasDerivAt_cbExactOfPH (div_pos hkaf hkar) _ _ _
+
+theorem existsUnique_equilibrium_H_of_cb {Ka Kw Ca : ℝ}
+    (model : ModelAssumptions Ka Ca) (hKw : 0 < Kw) (Cb : ℝ) :
+    ∃! h : ℝ, 0 < h ∧ cbExactOfH Ka Kw Ca h = Cb := by
+  -- At h = u the free proton term dominates; at h = Kw/u hydroxide dominates.
+  let u := 1 + Kw + Ca + |Cb|
+  have hCa := model.ca_pos
+  have hu : 0 < u := by dsimp [u]; positivity
+  have hsmall : 0 < Kw / u := div_pos hKw hu
+  have hone : Kw / u ≤ 1 := (div_le_one hu).2 (by dsimp [u]; linarith [abs_nonneg Cb])
+  have upper : cbExactOfH Ka Kw Ca u ≤ Cb := by
+    have hf : alpha1 Ka u ≤ 1 := (div_le_one (add_pos hu model.ka_pos)).2 (by linarith)
+    unfold cbExactOfH
+    have := mul_le_mul_of_nonneg_left hf hCa.le
+    dsimp [u] at *
+    linarith [neg_abs_le Cb]
+  have lower : Cb ≤ cbExactOfH Ka Kw Ca (Kw / u) := by
+    have hf : 0 < alpha1 Ka (Kw / u) := div_pos model.ka_pos (add_pos hsmall model.ka_pos)
+    unfold cbExactOfH
+    rw [div_div_cancel₀ hKw.ne']
+    dsimp [u] at *
+    linarith [mul_pos hCa hf, le_abs_self Cb]
+  have hc : Continuous (cbExactOfPH Ka Kw Ca) :=
+    continuous_iff_continuousAt.mpr fun p =>
+      (hasDerivAt_cbExactOfPH model.ka_pos Kw Ca p).continuousAt
+  obtain ⟨p, hp⟩ := intermediate_value_univ (pH u) (pH (Kw / u)) hc
+    (show Cb ∈ Set.Icc _ _ by
+      simpa only [Set.mem_Icc, cbExactOfPH, hOfPH_pH hu, hOfPH_pH hsmall] using And.intro upper lower)
+  refine ⟨hOfPH p, ⟨hOfPH_pos p, hp⟩, ?_⟩
+  rintro h ⟨hh, heq⟩
+  have hpH : pH h = p := (strictMono_cbExactOfPH model hKw).injective (by
+    simpa only [cbExactOfPH, hOfPH_pH hh] using heq.trans hp.symm)
+  rw [← hpH, hOfPH_pH hh]
+
+/-- Unit rates and unit species activities realize both flux balances, an
+analytical acid concentration of two, and a titrant concentration of one. -/
+theorem firstPrinciples_acidBase_witness :
+    ∃ x : Fin 4 → ℝ, x = ![1, 1, 1, 1] ∧
+      acidWaterNetwork.IsChannelDetailedBalanced acidWaterRev (acidWaterRates 1 1 1 1) x ∧
+      x 2 + x 3 = 2 ∧ x 0 + 1 = x 1 + x 3 ∧ pH (x 0) = 0 ∧ pKa 1 = 0 := by
+  refine ⟨fun _ => 1, ?_, ?_, ?_⟩
+  · funext i; fin_cases i <;> rfl
+  · apply (acidWaterNetwork_detailedBalance_iff (by norm_num) (by norm_num) (fun _ => zero_lt_one)).2
+    norm_num
+  · norm_num [pH, pKa]
 
 end
 end ChemPaperLib.AnalyticalChemistry.AcidBase

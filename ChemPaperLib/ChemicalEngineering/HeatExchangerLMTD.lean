@@ -3,20 +3,26 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Topology.Order.Basic
 import Mathlib.Tactic
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Logarithmic mean temperature difference in a countercurrent heat exchanger
+# Logarithmic mean temperature difference in steady heat exchangers
 
 For steady exchange with constant heat capacities and overall heat-transfer coefficient,
 the logarithmic mean of the positive terminal temperature differences gives the mean
 driving force. Its geometric and arithmetic bounds determine the continuous extension
 at equal terminals. The required area decreases with coefficient and mean driving force.
+The coupled stream balances give the duty and area equations for both flow directions.
 -/
 
 namespace ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD
 
 noncomputable section
 open Filter Topology
+
+section
+attribute [local instance 2100] PolynormableSpace.continuousSMul
 
 structure ModelAssumptions where
   dT1 : ℝ
@@ -256,6 +262,242 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   have hpos := (Real.sqrt_pos.2 (mul_pos M.dT1_pos M.dT2_pos)).trans_le hgeom
   exact ⟨hpos, hgeom, logMean_le_arith M.dT1_pos M.dT2_pos,
     div_pos M.Q_pos (mul_pos M.U_pos hpos)⟩
+
+end
+
+open Set
+
+/-- Area increases in the direction of hot flow and against the cold flow. -/
+structure CountercurrentBalance (U Ch Cc A : ℝ) (Th Tc : ℝ → ℝ) : Prop where
+  U_pos : 0 < U
+  Ch_pos : 0 < Ch
+  Cc_pos : 0 < Cc
+  A_pos : 0 < A
+  hot_ode : ∀ a ∈ Icc 0 A, HasDerivAt Th (-(U / Ch) * (Th a - Tc a)) a
+  cold_ode : ∀ a ∈ Icc 0 A, HasDerivAt Tc (-(U / Cc) * (Th a - Tc a)) a
+  driving_pos : 0 < Th 0 - Tc 0
+
+/-- Both streams flow in the direction of increasing area. -/
+structure CocurrentBalance (U Ch Cc A : ℝ) (Th Tc : ℝ → ℝ) : Prop where
+  U_pos : 0 < U
+  Ch_pos : 0 < Ch
+  Cc_pos : 0 < Cc
+  A_pos : 0 < A
+  hot_ode : ∀ a ∈ Icc 0 A, HasDerivAt Th (-(U / Ch) * (Th a - Tc a)) a
+  cold_ode : ∀ a ∈ Icc 0 A, HasDerivAt Tc ((U / Cc) * (Th a - Tc a)) a
+  driving_pos : 0 < Th 0 - Tc 0
+
+variable {U Ch Cc A : ℝ} {Th Tc : ℝ → ℝ}
+
+/-- Integrate the stream enthalpy balance in the chosen area coordinate. -/
+private theorem enthalpy_drop {C : ℝ} {T gap : ℝ → ℝ} (hC : C ≠ 0) (hA : 0 ≤ A)
+    (hd : ∀ a ∈ Icc 0 A, HasDerivAt T (-(U / C) * gap a) a)
+    (hc : ContinuousOn gap (Icc 0 A)) :
+    C * (T 0 - T A) = ∫ a in (0 : ℝ)..A, U * gap a := by
+  have ft := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (a := 0) (b := A) (f := fun a => -C * T a) (f' := fun a => U * gap a) (by
+      rw [uIcc_of_le hA]
+      intro a ha
+      exact ((hd a ha).const_mul (-C)).congr_deriv (by field_simp)) (by
+      apply ContinuousOn.intervalIntegrable
+      rw [uIcc_of_le hA]
+      exact continuousOn_const.mul hc)
+  rw [ft]
+  ring
+
+/-- Both stream enthalpy changes equal the heat transferred across the full area. -/
+theorem countercurrent_overall_energy_balance (h : CountercurrentBalance U Ch Cc A Th Tc) :
+    Ch * (Th 0 - Th A) = Cc * (Tc 0 - Tc A) ∧
+    Ch * (Th 0 - Th A) = ∫ a in (0 : ℝ)..A, U * (Th a - Tc a) := by
+  have hc := (HasDerivAt.continuousOn h.hot_ode).sub (HasDerivAt.continuousOn h.cold_ode)
+  have hot := enthalpy_drop h.Ch_pos.ne' h.A_pos.le h.hot_ode hc
+  have cold := enthalpy_drop h.Cc_pos.ne' h.A_pos.le h.cold_ode hc
+  exact ⟨hot.trans cold.symm, hot⟩
+
+/-- The integrating factor normalized at the evaluation point has zero derivative. -/
+private theorem gap_profile {gap : ℝ → ℝ} {k a : ℝ} (ha : a ∈ Icc 0 A)
+    (hd : ∀ t ∈ Icc 0 A, HasDerivAt gap (-k * gap t) t) :
+    gap a = gap 0 * Real.exp (-k * a) := by
+  have zeroSlope (t : ℝ) (ht : t ∈ Icc 0 a) :
+      HasDerivAt (fun x => gap x * Real.exp (k * (x - a))) 0 t := by
+    apply ((hd t ⟨ht.1, ht.2.trans ha.2⟩).mul
+      (((hasDerivAt_id t).sub_const a).const_mul k).exp).congr_deriv
+    dsimp
+    ring
+  have ft := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := a)
+    (by simpa only [uIcc_of_le ha.1] using zeroSlope)
+    (intervalIntegrable_const (c := (0 : ℝ)))
+  simpa [neg_mul, sub_eq_zero] using ft.symm
+
+private theorem countercurrent_gap_deriv (h : CountercurrentBalance U Ch Cc A Th Tc)
+    (a : ℝ) (ha : a ∈ Icc 0 A) :
+    HasDerivAt (fun x => Th x - Tc x) (-((1 / Ch - 1 / Cc) * U) * (Th a - Tc a)) a := by
+  exact ((h.hot_ode a ha).sub (h.cold_ode a ha)).congr_deriv (by ring)
+
+/-- The terminal differences stay positive even when the two heat capacities coincide. -/
+theorem countercurrent_deltaT_profile (h : CountercurrentBalance U Ch Cc A Th Tc)
+    {a : ℝ} (ha : a ∈ Icc 0 A) :
+    let α := 1 / Ch - 1 / Cc
+    Th a - Tc a = (Th 0 - Tc 0) * Real.exp (-(α * U) * a) ∧ 0 < Th a - Tc a := by
+  have hp := gap_profile ha (countercurrent_gap_deriv h)
+  exact ⟨hp, hp ▸ mul_pos h.driving_pos (Real.exp_pos _)⟩
+
+/-- Integrating an exponentially varying driving force gives its logarithmic mean.
+At zero decay rate the driving force is constant over the entire exchanger. -/
+private theorem integral_gap_eq_UA_logMean {gap : ℝ → ℝ} {k : ℝ} (hA : 0 < A)
+    (hg : 0 < gap 0) (hd : ∀ a ∈ Icc 0 A, HasDerivAt gap (-k * gap a) a) :
+    (∫ a in (0 : ℝ)..A, U * gap a) = U * A * logMean (gap 0) (gap A) := by
+  have hp := gap_profile (right_mem_Icc.mpr hA.le) hd
+  by_cases hk : k = 0
+  · subst k
+    have constGap (a : ℝ) (ha : a ∈ Icc 0 A) : gap a = gap 0 := by
+      simpa using gap_profile ha hd
+    rw [intervalIntegral.integral_congr (g := fun _ => U * gap 0) (by
+      rw [uIcc_of_le hA.le]
+      exact fun a ha => congrArg (U * ·) (constGap a ha))]
+    simp [constGap A (right_mem_Icc.mpr hA.le), logMean]
+    ring
+  · have hlog : Real.log (gap 0) - Real.log (gap A) = k * A := by
+      rw [hp, Real.log_mul hg.ne' (Real.exp_pos _).ne', Real.log_exp]
+      ring
+    have hkA := mul_ne_zero hk hA.ne'
+    have hne : gap 0 ≠ gap A := by
+      intro he
+      exact hkA (by simpa [he] using hlog.symm)
+    have ft := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := A)
+      (f := fun a => -(U / k) * gap a) (f' := fun a => U * gap a) (by
+        rw [uIcc_of_le hA.le]
+        intro a ha
+        exact ((hd a ha).const_mul (-(U / k))).congr_deriv (by field_simp)) (by
+        apply ContinuousOn.intervalIntegrable
+        rw [uIcc_of_le hA.le]
+        exact continuousOn_const.mul (HasDerivAt.continuousOn hd))
+    rw [ft, logMean, ite_eq_right hne, hlog]
+    field_simp
+    ring
+
+/-- Countercurrent design equation, including equal heat capacities. -/
+theorem countercurrent_duty_eq_UA_logMean (h : CountercurrentBalance U Ch Cc A Th Tc) :
+    Ch * (Th 0 - Th A) = U * A * logMean (Th 0 - Tc 0) (Th A - Tc A) :=
+  (countercurrent_overall_energy_balance h).2.trans
+    (integral_gap_eq_UA_logMean h.A_pos h.driving_pos (countercurrent_gap_deriv h))
+
+private theorem area_of_duty {Q x y : ℝ} (hU : 0 < U) (hx : 0 < x) (hy : 0 < y)
+    (hd : Q = U * A * logMean x y) : A = requiredArea Q U x y := by
+  have hm : 0 < logMean x y := by
+    rcases eq_or_ne x y with rfl | hne
+    · simpa [logMean] using hx
+    · exact logMean_pos hx hy hne
+  unfold requiredArea
+  apply (eq_div_iff (mul_pos hU hm).ne').2
+  rw [hd]
+  ring
+
+theorem countercurrent_area_eq_requiredArea (h : CountercurrentBalance U Ch Cc A Th Tc) :
+    A = requiredArea (Ch * (Th 0 - Th A)) U (Th 0 - Tc 0) (Th A - Tc A) :=
+  area_of_duty h.U_pos h.driving_pos
+    (countercurrent_deltaT_profile h (right_mem_Icc.mpr h.A_pos.le)).2
+    (countercurrent_duty_eq_UA_logMean h)
+
+private theorem cocurrent_gap_deriv (h : CocurrentBalance U Ch Cc A Th Tc)
+    (a : ℝ) (ha : a ∈ Icc 0 A) :
+    HasDerivAt (fun x => Th x - Tc x) (-((1 / Ch + 1 / Cc) * U) * (Th a - Tc a)) a := by
+  exact ((h.hot_ode a ha).sub (h.cold_ode a ha)).congr_deriv (by ring)
+
+/-- Cocurrent design equation from the two stream balances along the common flow direction. -/
+theorem cocurrent_duty_eq_UA_logMean (h : CocurrentBalance U Ch Cc A Th Tc) :
+    Ch * (Th 0 - Th A) = U * A * logMean (Th 0 - Tc 0) (Th A - Tc A) := by
+  have hd := cocurrent_gap_deriv h
+  exact (enthalpy_drop h.Ch_pos.ne' h.A_pos.le h.hot_ode (HasDerivAt.continuousOn hd)).trans
+    (integral_gap_eq_UA_logMean h.A_pos h.driving_pos hd)
+
+theorem cocurrent_area_eq_requiredArea (h : CocurrentBalance U Ch Cc A Th Tc) :
+    A = requiredArea (Ch * (Th 0 - Th A)) U (Th 0 - Tc 0) (Th A - Tc A) := by
+  have hp := gap_profile (right_mem_Icc.mpr h.A_pos.le) (cocurrent_gap_deriv h)
+  exact area_of_duty h.U_pos h.driving_pos (hp ▸ mul_pos h.driving_pos (Real.exp_pos _))
+    (cocurrent_duty_eq_UA_logMean h)
+
+/-- Given the temperatures at the hot inlet end, the two balances admit a solution
+for all positive capacities, including the balanced limit. -/
+theorem countercurrent_solution_exists {Th0 Tc0 : ℝ}
+    (hU : 0 < U) (hCh : 0 < Ch) (hCc : 0 < Cc) (hA : 0 < A) (hdrive : Tc0 < Th0) :
+    ∃ Th Tc : ℝ → ℝ, Th 0 = Th0 ∧ Tc 0 = Tc0 ∧ CountercurrentBalance U Ch Cc A Th Tc := by
+  let k := U / Ch - U / Cc
+  -- F is the accumulated driving force normalized by the inlet gap.
+  have primitive : ∃ F : ℝ → ℝ, F 0 = 0 ∧ ∀ a, HasDerivAt F (1 - k * F a) a := by
+    by_cases hk : k = 0
+    · exact ⟨id, rfl, fun a => by simpa [hk] using hasDerivAt_id a⟩
+    · refine ⟨fun a => (1 - Real.exp (-k * a)) / k, by simp, fun a => ?_⟩
+      apply ((((hasDerivAt_id a).const_mul (-k)).exp.const_sub 1).div_const k).congr_deriv
+      dsimp
+      field_simp
+      ring
+  obtain ⟨F, hF0, hF⟩ := primitive
+  let T (initial C a : ℝ) := initial - U / C * (Th0 - Tc0) * F a
+  have gap (a : ℝ) : T Th0 Ch a - T Tc0 Cc a = (Th0 - Tc0) * (1 - k * F a) := by
+    unfold T k
+    ring
+  have hd (initial C a : ℝ) :
+      HasDerivAt (T initial C) (-(U / C) * (T Th0 Ch a - T Tc0 Cc a)) a := by
+    rw [gap]
+    exact (((hF a).const_mul (U / C * (Th0 - Tc0))).const_sub initial).congr_deriv (by ring)
+  refine ⟨T Th0 Ch, T Tc0 Cc, by simp [T, hF0], by simp [T, hF0], hU, hCh, hCc, hA,
+    fun a _ => hd Th0 Ch a, fun a _ => hd Tc0 Cc a, ?_⟩
+  simpa [T, hF0] using sub_pos.mpr hdrive
+
+/-- Two countercurrent exchangers with inlet-end gap 40 (equal and unequal capacities),
+and a cocurrent exchanger with explicit profiles and duty. -/
+theorem firstPrinciples_lmtd_witness :
+    (∃ Th Tc : ℝ → ℝ, Th 0 = 100 ∧ Tc 0 = 60 ∧ CountercurrentBalance 1 1 1 2 Th Tc ∧
+      Th 2 - Tc 2 = 40 ∧ Th 0 - Th 2 = 80 ∧ logMean 40 (Th 2 - Tc 2) = 40) ∧
+    (∃ Th Tc : ℝ → ℝ, Th 0 = 100 ∧ Tc 0 = 60 ∧ CountercurrentBalance 1 1 2 2 Th Tc ∧
+      Th 2 - Tc 2 = 40 * Real.exp (-1) ∧ Th 0 - Th 2 = 2 * logMean 40 (Th 2 - Tc 2)) ∧
+    (let Th := fun a : ℝ => 80 + 20 * Real.exp (-2 * a)
+     let Tc := fun a : ℝ => 80 - 20 * Real.exp (-2 * a)
+     CocurrentBalance 1 1 1 1 Th Tc ∧ Th 0 - Tc 0 = 40 ∧
+       Th 0 - Th 1 = 20 * (1 - Real.exp (-2)) ∧
+       20 * (1 - Real.exp (-2)) = logMean 40 (40 * Real.exp (-2))) := by
+  constructor
+  · obtain ⟨Th, Tc, hTh, hTc, h⟩ := countercurrent_solution_exists
+      (U := 1) (Ch := 1) (Cc := 1) (A := 2) (Th0 := 100) (Tc0 := 60)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    have gap := (countercurrent_deltaT_profile h (right_mem_Icc.mpr h.A_pos.le)).1
+    norm_num [hTh, hTc] at gap
+    have duty := countercurrent_duty_eq_UA_logMean h
+    rw [hTh, hTc, gap] at duty
+    norm_num [logMean] at duty
+    exact ⟨Th, Tc, hTh, hTc, h, gap, hTh ▸ duty, by simp [gap, logMean]⟩
+  constructor
+  · obtain ⟨Th, Tc, hTh, hTc, h⟩ := countercurrent_solution_exists
+      (U := 1) (Ch := 1) (Cc := 2) (A := 2) (Th0 := 100) (Tc0 := 60)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine ⟨Th, Tc, hTh, hTc, h, ?_, ?_⟩
+    · have gap := (countercurrent_deltaT_profile h (right_mem_Icc.mpr h.A_pos.le)).1
+      norm_num [hTh, hTc] at gap
+      exact gap
+    · have duty := countercurrent_duty_eq_UA_logMean h
+      norm_num [hTh, hTc] at duty ⊢
+      exact duty
+  · let E (a : ℝ) := 20 * Real.exp (-2 * a)
+    have dE (a : ℝ) : HasDerivAt E (-2 * E a) a := by
+      apply ((((hasDerivAt_id a).const_mul (-2)).exp).const_mul 20).congr_deriv
+      dsimp [E]
+      ring
+    have h : CocurrentBalance 1 1 1 1 (fun a => 80 + E a) (fun a => 80 - E a) := by
+      refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, ?_, ?_, by norm_num [E]⟩
+      · intro a _
+        exact ((dE a).const_add 80).congr_deriv (by ring)
+      · intro a _
+        exact ((dE a).const_sub 80).congr_deriv (by ring)
+    have duty := cocurrent_duty_eq_UA_logMean h
+    have gap : (80 + E 1) - (80 - E 1) = 40 * Real.exp (-2) := by
+      simp only [E, mul_one]
+      ring
+    rw [gap] at duty
+    norm_num [E] at duty
+    refine ⟨h, by norm_num, by simp only [mul_zero, Real.exp_zero, mul_one]; ring, ?_⟩
+    rw [← duty]
+    ring
 
 end
 end ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD
