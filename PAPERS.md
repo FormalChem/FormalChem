@@ -53,7 +53,7 @@ For `ElectrocatalysisGlobalLimits`, the declaration-by-declaration theorem listi
 
 ## 2. Other frontier conjecture suites
 
-The remaining conjecture-track entries have no standalone companion PDF in `papers-v0.3`. `ZZUnimodality` is the 13th frontier conjecture suite and carries a full GitHub-native [`DERIVATION.md`](Conjectures/ZZUnimodality/DERIVATION.md) and [`README.md`](Conjectures/ZZUnimodality/README.md). Together with the 12 companion-paper suites above (879 theorems), `ZZUnimodality` (86) and `ComplexBalancedGAC.lean` (1) give all **966** kernel-verified `kind: conjecture` declarations in [`formalization.yaml`](formalization.yaml).
+The remaining conjecture-track entries have no standalone companion PDF in `papers-v0.3`. `ZZUnimodality` is one of the frontier conjecture suites and carries a full GitHub-native [`DERIVATION.md`](Conjectures/ZZUnimodality/DERIVATION.md) and [`README.md`](Conjectures/ZZUnimodality/README.md). Together with the 12 companion-paper suites above (879 theorems), `ZZUnimodality` (86) and `ComplexBalancedGAC.lean` (1) give all **966** kernel-verified `kind: conjecture` declarations in [`formalization.yaml`](formalization.yaml).
 
 <!-- generated:papers-table:2:begin -->
 | Suite | Title | Domain | Theorems | Status | Native documentation |

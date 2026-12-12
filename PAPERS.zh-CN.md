@@ -32,6 +32,7 @@
 
 12 套前沿猜想配有独立伴随论文（合计 **314 页**、**879 条内核验证定理**）。全部 12 份 PDF 均已在 GitHub Release [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) 公开生效，每篇均配有永久 Zenodo DOI、仓内 LaTeX 源码（`paper/main.tex`）及 GitHub 原生 [`DERIVATION.md`](README.zh-CN.md#伴随论文与前沿猜想推导总览) 推导导读。定理列为 [`formalization.yaml`](formalization.yaml) 中登记的内核验证声明数；描述列给出该套件的登记结果描述。
 
+<!-- generated:papers-table:1:begin -->
 | # | 套件 | 登记结果描述 | 域 | 定理数 | 页数 | PDF（`papers-v0.3`） | Zenodo DOI | LaTeX 源码 | 推导导读 |
 |---:|---|---|---|---:|---:|---|---|---|---|
 | 1 | [`Conjectures/UniversalIonization/`](Conjectures/UniversalIonization/) | 径向过剩电荷的余弦平方和证书与条件化非渐近电离界 | `QuantumChemistry` | 62 | 22 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/UniversalIonization.pdf) | [10.5281/zenodo.25106392](https://doi.org/10.5281/zenodo.25106392) | [`main.tex`](Conjectures/UniversalIonization/paper/main.tex) | [`DERIVATION.md`](Conjectures/UniversalIonization/DERIVATION.md) |
@@ -46,18 +47,21 @@
 | 10 | [`Conjectures/PhaseEqThermo/`](Conjectures/PhaseEqThermo/) | 一般 $n$ 组分 NRTL 吉布斯能的严格凸性判据，附 Wilson、Tsuboka–Katayama 与正规溶液配套结论 | `Thermodynamics` | 106 | 23 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/PhaseEqThermo.pdf) | [10.5281/zenodo.25106434](https://doi.org/10.5281/zenodo.25106434) | [`main.tex`](Conjectures/PhaseEqThermo/paper/main.tex) | [`DERIVATION.md`](Conjectures/PhaseEqThermo/DERIVATION.md) |
 | 11 | [`Conjectures/FancherHorowitz/`](Conjectures/FancherHorowitz/) | Fancher–Horowitz 非平衡响应猜想的锐态数与图子阈值、最小正速率反例、固定 $(W,d)$ 灵敏度界的伴随对偶，以及 $Q_3$ 最小灵敏度勘误 | `StatisticalMechanics` | 63 | 23 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/FancherHorowitz_TUR.pdf) | [10.5281/zenodo.25106436](https://doi.org/10.5281/zenodo.25106436) | [`main.tex`](Conjectures/FancherHorowitz/paper/main.tex) | [`DERIVATION.md`](Conjectures/FancherHorowitz/DERIVATION.md) |
 | 12 | [`Conjectures/Mohar/`](Conjectures/Mohar/) | 对所有最大度 $d \ge 2$ 的 Mohar 中位特征值猜想、连通平均度松弛反证、非射影平面谱间隙与四次图结构界 | `Structure` | 64 | 25 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/Mohar_MedianEigenvalues.pdf) | [10.5281/zenodo.25106438](https://doi.org/10.5281/zenodo.25106438) | [`main.tex`](Conjectures/Mohar/paper/main.tex) | [`DERIVATION.md`](Conjectures/Mohar/DERIVATION.md) |
+<!-- generated:papers-table:1:end -->
 
 `ElectrocatalysisGlobalLimits` 目录下除 [`main.tex`](Conjectures/ElectrocatalysisGlobalLimits/paper/main.tex) 外，逐声明对照附录另见 [`appendix.tex`](Conjectures/ElectrocatalysisGlobalLimits/paper/appendix.tex)。
 
 ## 2. 其他前沿猜想套件
 
-以下三个猜想路线条目在 `papers-v0.3` 中尚无独立伴随论文 PDF。其中 `ZZUnimodality` 为第 13 套前沿猜想，配有完整的 GitHub 原生 [`DERIVATION.md`](Conjectures/ZZUnimodality/DERIVATION.md) 与 [`README.md`](Conjectures/ZZUnimodality/README.md)。连同上述 12 套带伴随论文的套件（879 条），`ZZUnimodality`（86 条）与 `ComplexBalancedGAC.lean`（1 条）共同构成 [`formalization.yaml`](formalization.yaml) 中全部 **966** 条 `kind: conjecture` 内核验证声明。
+其余猜想路线条目在 `papers-v0.3` 中尚无独立伴随论文 PDF。其中 `ZZUnimodality` 属前沿猜想，配有完整的 GitHub 原生 [`DERIVATION.md`](Conjectures/ZZUnimodality/DERIVATION.md) 与 [`README.md`](Conjectures/ZZUnimodality/README.md)。连同上述 12 套带伴随论文的套件（879 条），`ZZUnimodality`（86 条）与 `ComplexBalancedGAC.lean`（1 条）共同构成 [`formalization.yaml`](formalization.yaml) 中全部 **966** 条 `kind: conjecture` 内核验证声明。
 
+<!-- generated:papers-table:2:begin -->
 | 套件 | 标题 | 域 | 定理数 | 状态 | 原生文档 |
 |---|---|---|---:|---|---|
 | [`Conjectures/ZZUnimodality/`](Conjectures/ZZUnimodality/) | benzenoid 系统的 Clar（ZZ）多项式：catacondensed 系统的块图恒等式、对数凹性的无界失效、Darroch 众数界，以及无穷 pericondensed 族 | `OrganicAndInorganic` | 86 | `proved` | [`DERIVATION.md`](Conjectures/ZZUnimodality/DERIVATION.md) · [`README.md`](Conjectures/ZZUnimodality/README.md) |
 | [`Conjectures/ComplexBalancedGAC.lean`](Conjectures/ComplexBalancedGAC.lean) | 复平衡全局吸引子猜想（登记陈述经 [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](Papers/ComplexBalancedGAC/ComparatorAdapter.lean) 完成证明） | `Kinetics` | 1 | `proved` | [`Conjectures/README.zh-CN.md`](Conjectures/README.zh-CN.md) |
-| [`Conjectures/SquareLatticeSAW.lean`](Conjectures/SquareLatticeSAW.lean) | 二维方晶格自回避行走的 Nienhuis 强渐近标度猜想 | `PolymerAndSoftMatter` | 4（已审） | `statement_audited` | [`Conjectures/README.zh-CN.md`](Conjectures/README.zh-CN.md) |
+| [`Conjectures/SquareLatticeSAW.lean`](Conjectures/SquareLatticeSAW.lean) | 二维方晶格自回避行走的 Nienhuis 强渐近标度猜想 | `PolymerAndSoftMatter` | 0 | `statement_audited` | [`Conjectures/README.zh-CN.md`](Conjectures/README.zh-CN.md) |
+<!-- generated:papers-table:2:end -->
 
 `CONJ-SquareLatticeSAW` 是开放目标：已通过独立语义审查并在 [`scripts/statement_hashes.json`](scripts/statement_hashes.json) 中哈希锁定，含三条已证行走计数健全性引理，但尚无一般命题的证明。
 
@@ -65,6 +69,7 @@
 
 六个条目的 `kind` 为 `paper`，位于 `Papers/` 下，共含 **76** 条内核验证定理。每个目录均配有哈希锁定的 `Statement.lean` 及将原文结果映射到 Lean 声明的 `README.md`。
 
+<!-- generated:papers-table:3:begin -->
 | ID | 套件 | 标题 | 域 | 定理数 |
 |---|---|---|---|---:|
 | `M1-B1` | [`Papers/DeficiencyTheory/`](Papers/DeficiencyTheory/) | Feinberg Deficiency Zero and Deficiency One Theorems | `Kinetics` | 8 |
@@ -73,6 +78,7 @@
 | `M1-A2` | [`Papers/FrumkinMultistationarity/`](Papers/FrumkinMultistationarity/) | Global Stability and Multistationarity Thresholds for Frumkin/Temkin Lateral-Interaction Surface Networks | `SurfaceAndCatalysis` | 11 |
 | `M4-A4` | [`Papers/ElectrocatalysisScalingWall/`](Papers/ElectrocatalysisScalingWall/) | Universal scaling wall for four-electron OER/ORR and its exact breaking criterion | `Electrochemistry` | 21 |
 | `M4-A5` | [`Papers/NonIdealCRNT/`](Papers/NonIdealCRNT/) | Generalized Horn–Jackson dissipation and uniqueness for non-ideal complex-balanced networks | `Kinetics` | 24 |
+<!-- generated:papers-table:3:end -->
 
 ## 4. 署名说明与相关项目
 

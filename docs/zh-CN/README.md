@@ -10,7 +10,7 @@ FormalChem 的文档分三层，每页只属于其中一层。每页说明自己
 | **任务文档** | 每页回答一类问题 | [`architecture.md`](architecture.md)、[`verification.md`](verification.md)、[`faq.md`](faq.md)、[`glossary.md`](glossary.md)、[`../../CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md)、[`../../AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)、[`../../ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)、[`../../catalog/README.md`](../../catalog/README.md) |
 | **参考层** | 穷举“有什么” | [`domains/README.md`](domains/README.md)、[`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md)、[`../../PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md)、[`../../STATEMENTS.md`](../../STATEMENTS.md)、[`../../PROOFS.md`](../../PROOFS.md) |
 
-随登记簿变动的计数一律由生成得出，不手写。文档构建从 [`formalization.yaml`](../../formalization.yaml) 与逐域目录文件计算本页组中的带标记数据块并原地重写，因此这类计数不会与它所描述的来源脱节。数据块承载这些计数与枚举行；块之外的行文由人工维护：它说明一条结果讲的是什么，且不自行给出随登记簿变动的计数。有三类数字仍写在正文里，因为登记簿不会改变它们——已关闭的第一版目录记录（多少模块毕业、多少条标为超出范围）、长期档位固定的覆盖目标，以及前提台账自身对 `ChemPaperLib/**/*.lean` 的提取总量，后者在该页内给出、推导并对平。
+随登记簿变动的计数一律由生成得出，不手写。文档构建从 [`formalization.yaml`](../../formalization.yaml) 与逐域目录文件计算本页组中的带标记数据块并原地重写，因此这类计数不会与它所描述的来源脱节。数据块承载这些计数与枚举行；块之外的行文由人工维护：它说明一条结果讲的是什么，且不自行给出随登记簿变动的计数。有三类数字仍写在正文里，因为登记簿不会改变它们——已关闭的第一版目录记录（多少模块毕业、多少条标为超出范围）、长期档位固定的覆盖目标，以及前提台账自身对 `ChemPaperLib/**/*.lean` 的提取总量，后者在该页内给出、推导并对平。第四类在本页组之下：`Conjectures/` 与 `Papers/` 下每个套件只陈述该套件自身的数字，随该套件审查时记录，其 README 即是这项记录。
 
 ## 语言约定
 

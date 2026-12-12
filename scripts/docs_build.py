@@ -245,7 +245,7 @@ def render_papers_table(reg: Registry, section: str, lang: str, previous: str,
             continue
         if number_col is None:
             for index, cell in enumerate(cells):
-                if cell.lower() in ("thms", "theorems", "定理"):
+                if cell.lower() in ("thms", "theorems", "定理", "定理数"):
                     number_col = index
             lines.append("| " + " | ".join(cells) + " |")
             continue

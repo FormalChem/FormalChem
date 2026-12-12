@@ -13,7 +13,7 @@
 
 **已验证定理意味着化学是对的？** 它意味着证明契合陈述。陈述是否契合化学是另一个问题，由语义审查回答——见 [`verification.md`](verification.md)。这正是假设必须成为公开接口一部分的原因：一个以理想溶液行为为条件的定理，不是对真实溶液的断言。
 
-**我在意的方向为什么还是空的？** 在域这一层已经不再为空：19 个科学域与 `Composition` 接口域都有内核验证模块。剩下的是深度：每个域在[域目录](domains/README.md)中写明它覆盖了什么，[地基目录](../../catalog/README.md) 记录第一版结项：范围内模块均已毕业进入 `ChemPaperLib/`，未毕业的少数模块标为超出范围，目录中不再有待做目标。查找具体结论时，请查阅 [`PROOFS.md`](../../PROOFS.md) 和对应的 Lean 模块。
+**我在意的方向为什么还是空的？** 在域这一层已经不再为空：每个科学域与 `Composition` 接口域都有内核验证模块。剩下的是深度：每个域在[域目录](domains/README.md)中写明它覆盖了什么，[地基目录](../../catalog/README.md) 记录第一版结项：范围内模块均已毕业进入 `ChemPaperLib/`，未毕业的少数模块标为超出范围，目录中不再有待做目标。查找具体结论时，请查阅 [`PROOFS.md`](../../PROOFS.md) 和对应的 Lean 模块。
 
 ## 严谨性
 
@@ -29,7 +29,7 @@
 
 ## 使用
 
-**在哪里查看伴随论文与人类可读推导？** [`PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) 汇总全部 **12 篇伴随论文**（共 314 页，在 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) 提供 PDF、永久 Zenodo DOI 与仓内 LaTeX 源码）以及覆盖全部 13 套前沿猜想的 **13 份 GitHub 原生 `DERIVATION.md` 推导导读**。也可前往[社区门户](https://formalchem.github.io/website/)按学科浏览。
+**在哪里查看伴随论文与人类可读推导？** [`PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) 汇总伴随论文，均在 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) 提供 PDF、永久 Zenodo DOI 与仓内 LaTeX 源码）以及覆盖全部 13 套前沿猜想的 **13 份 GitHub 原生 `DERIVATION.md` 推导导读**。也可前往[社区门户](https://formalchem.github.io/website/)按学科浏览。
 
 **引用结论时写哪个文件？** 先写目录条目（`formalization.yaml`），再写 Lean 模块，最后写定理名；涉及带伴随论文的前沿猜想套件时，可同时引用 [`PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) 中的永久 Zenodo DOI。条目 ID 在重构中稳定，定理名是读者可以去核验的东西。
 
@@ -53,7 +53,7 @@
 
 **接受半成品吗？** 接受，但要用对状态：`planned` 与 `in_progress` 都是合法状态，`statement_audited` 正是为了在证明之前先贡献一个审慎的陈述。处于该状态的条目均已审查并哈希锁定。每个 comparator 挑战各附一条已证见证；方晶格猜想附有已证的行走计数引理。它们都没有一般命题的证明。不接受的是把半成品标成 `proved`。
 
-**我还没有具体题目，怎么开始？** 从 [`catalog/domains/`](../../catalog/README.md) 里取一个地基模块。难度为 `Starter`、前置恰好是 `["Mathlib"]` 的条目正是为首次贡献准备的：不需要任何仓内前置，是定义与标准 Mathlib 的直接推论。先读 `scope_notes`——那是假设边界，不是附注——并在 issue 里说明你取哪一条，避免两人建同一个模块。
+**我还没有具体题目，怎么开始？** 第一版目录已关闭，没有可领取的目标，因此起点是一项提议：先读 [`catalog/README.md`](../../catalog/README.md) 了解格式，再开一个 issue 写明你要形式化的模块、所属域、三条目标陈述与一条一手参考文献。难度为 `Starter`、前置恰好是 `["Mathlib"]` 的条目适合首次贡献：不需要任何仓内前置，是定义与标准 Mathlib 的直接推论。在 issue 中说明 `scope_notes`——那是假设边界，不是附注。在 issue 中先行声明可避免两人建同一个模块。
 
 **地基目录受检查吗？** 不像登记簿那样。`scripts/check_repo.py` 会像其他受跟踪文件一样对 `catalog/` 做通用卫生扫描，但不会按 [`catalog/schema.yaml`](../../catalog/schema.yaml) 校验其中条目——那是审查的工作——而对一个还没有证明的目标也谈不上内核审计。目录记录的是意图，一条模块真正成立，从它毕业进入 `formalization.yaml` 开始。
 
