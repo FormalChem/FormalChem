@@ -1,0 +1,87 @@
+% ============================================================================
+\section{Joint Multi-Observable Falsification and In-Kernel Lean Certificates}\label{sec:comp}
+
+Pairing the 36 theorems of \texttt{M4-A7} with the exact rational interval engine \texttt{FormalChemGen v0.5.0} upgrades our computational audit from single-observable checks to \emph{joint multi-observable global falsification} with direct Lean~4.36.0 kernel verification.
+
+% ----------------------------------------------------------------------------
+\subsection{Live-verified Phase-2 literature corpus and provenance firewall}\label{sec:corpus}
+
+We curate 12 newly audited Phase-2 records (\path{examples/nh3_deep/sources/*.excerpt.json}), every DOI and numeric excerpt verified live against CrossRef, OpenAlex, PubMed, and NCBI PMC Open-Access XML: Simpson and Burris~1984~\cite{simpson1984nitrogen}, Yang et al.~2023~\cite{yang2023fe}, Lukoyanov et al.~2016a/b~\cite{lukoyanov2016photoinduced,lukoyanov2016reductive} (with Yang et al.~2013~\cite{yang2013reversible}), Wang et al.~2017~\cite{wang2017breaking}, Gao et al.~2018~\cite{gao2018production}, Bonati et al.~2023~\cite{bonati2023role}, Hunter et al.~2013~\cite{hunter2013study}, Steinberg et al.~2023~\cite{steinberg2023imaging}, Westhead et al.~2025~\cite{westhead2025ethanol}, and Waluyo, Ren, and Trenary~2013~\cite{waluyo2013observation}. Every paywalled or figure-only field is withheld rather than estimated.
+
+A strict provenance firewall distinguishes empirical literature records (\Leanname{lab_measured_literature}, 11 records) from computational molecular dynamics (\Leanname{in_silico_mlip_md}, Bonati~2023) and dry-lab synthetic runs (\Leanname{in_silico_simulation}). Automated negative controls verify that injecting \Leanname{in_silico_simulation}, \texttt{unknown}, or missing provenance into any source or observation record causes both the observation loader and \texttt{scorecard} to abort with \texttt{ValueError}, guaranteeing that synthetic data can never contaminate the literature scorecard.
+
+% ----------------------------------------------------------------------------
+\subsection{Joint multi-observable falsification scorecard (30 verdicts across 5 benchmarks)}\label{sec:joint-scorecard}
+
+For each benchmark group, \texttt{FormalChemGen v0.5.0} searches over a prescribed rational parameter root box ($\le 2048$ parameter boxes; inner interval budget $\le 512$ leaves, $4096$-bit rational cap, $10^{22}$ grid). A model class receives \Leanname{joint_consistent_witness} if a verified rational parameter point simultaneously satisfies every observable band in the group, \Leanname{joint_excluded_on_box} if a verified recursive binary-split \texttt{CertTree} covers the entire root box with every leaf disjoint from at least one observable band, or \Leanname{inconclusive_budget} if the budget exhausts.
+
+\begin{table}[t]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Joint multi-observable falsification scorecard across all 5 joint benchmarks and 7 groups (30 total verdicts; \Leanname{joint_falsification_scorecard.json}, \texttt{FormalChemGen v0.5.0}). Totals: 17 \Leanname{joint_consistent_witness}, 13 \Leanname{joint_excluded_on_box}, 0 \Leanname{inconclusive_budget}; 19 \Leanname{restricted_rate_law}, 11 \Leanname{conditional_on_shared_parameters}, and \Leanname{mechanism_family_unconditional}~$= 0$.}
+  \label{tab:joint-scorecard}
+  \begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.25cm} c c >{\raggedright\arraybackslash}p{2.75cm} >{\raggedright\arraybackslash}p{3.45cm} >{\raggedright\arraybackslash}p{3.15cm} @{}}
+    \toprule
+    Benchmark group & Tier & Constr. & Exclusion scope & Consistent witnesses (17) & Excluded on box (13) \\
+    \midrule
+    \Leanname{kitano2015_ru_c12a7}~\cite{kitano2015} & 2 & 2 & \Leanname{restricted_rate_law} & \Leanname{electride_H_transfer} (1) & \Leanname{weak_N_pure}, \Leanname{H_assisted} (2) \\
+    \addlinespace[2pt]
+    \Leanname{linrr_sei_joint}~\cite{du2022,steinberg2023imaging,westhead2025ethanol} & 2 & 5 & \Leanname{cond._shared_params} & \Leanname{stratified_electron_ledger} (1) & \Leanname{Du_high_loss} ($\eta\in[8\%,10\%]$) (1) \\
+    \addlinespace[2pt]
+    \Leanname{nitrogenase_femoco}~\cite{simpson1984nitrogen,yang2023fe,lukoyanov2016reductive} & 1 & 3 & \Leanname{cond._shared_params} & \Leanname{LT_E4_re_oa} (1) & \Leanname{uncoupled_6e} (1) \\
+    \addlinespace[2pt]
+    \Leanname{waluyo2013_multiT_kie}~\cite{waluyo2013observation} & 1 & 3 & \Leanname{restricted_rate_law} & \Leanname{classical_ZPE_only}, \texttt{Wigner} (2) & \emph{none} (0) \\
+    \addlinespace[2pt]
+    \Leanname{ye2020_nilan_bulk}~\cite{ye2020} & 2 & 2 & \Leanname{restricted_rate_law} & \Leanname{MvK_m{0,1}_nu{1,2}} (4) & \Leanname{weak_N}, \Leanname{full_N}, \Leanname{H_assisted} (3) \\
+    \addlinespace[2pt]
+    \Leanname{ye2020_nilan_np}~\cite{ye2020} & 2 & 2 & \Leanname{restricted_rate_law} & \Leanname{MvK_m{0,1}_nu{1,2}} (4) & \Leanname{weak_N}, \Leanname{full_N}, \Leanname{H_assisted} (3) \\
+    \addlinespace[2pt]
+    \Leanname{ye2020_cross_morph}~\cite{ye2020} & 2 & 4 & \Leanname{cond._shared_params} & \Leanname{MvK_m{0,1}_nu{1,2}} (4) & \Leanname{weak_N}, \Leanname{full_N}, \Leanname{H_assisted} (3) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:joint-scorecard} and Fig.~\ref{fig:3}(a) summarize all 30 verdicts:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Zero budget failures and strict anti-pooling.} Every verdict resolves cleanly (17 witnesses, 13 box exclusions, 0 \Leanname{inconclusive_budget}). Cross-study and cross-morphology benchmarks---combining Du~2022 FE, Steinberg~2023 cryo-EM SEI thickness, and Westhead~2025 LiF ratio (\Leanname{linrr_sei_joint}); combining Simpson--Burris~1984, Yang~2023, and Lukoyanov~2016 (\Leanname{nitrogenase_femoco_joint}); and combining bulk plus nanoparticle $\mathrm{Ni/LaN}$ (\Leanname{ye2020_cross_morph})---explicitly carry \Leanname{exclusion_scope}~$=$ \Leanname{conditional_on_shared_parameters} (11 verdicts) rather than pooling disparate assay conditions; the remaining 19 single-study verdicts carry \Leanname{restricted_rate_law}, preserving \Leanname{mechanism_family_unconditional}~$= 0$. Moreover, in \Leanname{nitrogenase_femoco_joint}, $\mathrm{HD}/\mathrm{D}_2=2$ is tagged \Leanname{bound_kind}~$=$ \Leanname{mechanistic_constraint} (used for consistency only, never as an independent measurement exclusion), while \Leanname{uncoupled_6e} is excluded cleanly by the measured $k=2$ $\mathrm{H}_2$ electron-flux interval $[0.225, 0.321]$~\cite{simpson1984nitrogen}.
+  \item \textbf{Multi-T slope-only non-exclusion (Waluyo~2013).} On Ru(0001) ($E_{a,\mathrm{NH}}=72.2\pm 1.9$, $E_{a,\mathrm{ND}}=87.1\pm 1.8$, $\Delta E_a=14.9\pm 2.6\text{ kJ mol}^{-1}$~\cite{waluyo2013observation}), \emph{both} \Leanname{classical_ZPE_only} and \texttt{Wigner} achieve \Leanname{joint_consistent_witness} when $\Delta E_{\mathrm{ZPE}}\in[0,30]\text{ kJ mol}^{-1}$ is unconstrained: endpoint slopes alone cannot certify tunneling curvature without either an independent ZPE ceiling or $\ge 3$ resolved temperatures (Theorem~\ref{thm:groupD}(v)--(vi)).
+  \item \textbf{Landmark Ye~2020 restricted MvK 3-leaf joint-only exclusion.} While the wide MvK parameter box ($K_{\mathrm{NH}_3}\in[1,50000]$, $K_V\in[10^{-7},1]$) admits shared witnesses for all four $(m,\nu)$ branches on Ye~2020 bulk $\mathrm{Ni/LaN}$ ($\beta_{\mathrm{H}_2}\in[1.25,1.55]$, $\gamma_{\mathrm{NH}_3}\in[-2.05,-1.55]$), restricting to the fixed-inhibition slice $m=0$, $\nu=2$, $K_{\mathrm{H}}=16/9$, $K_{\mathrm{NH}_3}=500$, $K_V\in[\tfrac{1}{5000},\tfrac{1}{500}]$ exposes a pure \emph{joint-only} exclusion (Fig.~\ref{fig:3}(b)): $\beta_{\mathrm{H}_2}$ alone admits consistent witnesses on $K_V\in[0.852,1.275]\times 10^{-3}$, and $\gamma_{\mathrm{NH}_3}$ alone admits consistent witnesses on $K_V\in[0.200,0.619]\times 10^{-3}$, yet their intersection is empty. A 3-leaf binary \texttt{CertTree} splitting at $c_1=13/20000=0.65\times 10^{-3}$ and $c_2=11/10000=1.10\times 10^{-3}$ excludes Leaf~1 via $\beta_{\mathrm{H}_2}>1.55$ and Leaves~2--3 via $\gamma_{\mathrm{NH}_3}>-1.55$.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig3.pdf}
+  \caption{Joint multi-observable falsification summary and Lean-certified 3-leaf joint-only exclusion.
+  \textbf{(a)}~Distribution of all 30 verdicts across the 5 joint benchmarks (7 groups, \Leanname{joint_falsification_scorecard.json}): 17 \Leanname{joint_consistent_witness} (teal), 13 \Leanname{joint_excluded_on_box} (red), 0 \Leanname{inconclusive_budget}, 19 \Leanname{restricted_rate_law}, 11 \Leanname{conditional_on_shared_parameters}, and 0 \Leanname{mechanism_family_unconditional}.
+  \textbf{(b)}~Ye~2020 restricted MvK sensitivity slice (\texttt{YeFixedInhibition.lean}: $m=0$, $\nu=2$, $K_{\mathrm{H}}=16/9$, $K_{\mathrm{NH}_3}=500$, $K_V\in[0.2,2.0]\times 10^{-3}$). Individual target bands ($\beta_{\mathrm{H}_2}\in[1.25,1.55]$ blue, $\gamma_{\mathrm{NH}_3}\in[-2.05,-1.55]$ red) each admit single-observable witnesses (bottom bars: $\gamma$-only $[0.200,0.619]\times 10^{-3}$, $\beta$-only $[0.852,1.275]\times 10^{-3}$), yet Lean~4.36.0's kernel certifies empty joint intersection via a 3-leaf \texttt{CertTree} with splits at $0.65\times 10^{-3}$ and $1.10\times 10^{-3}$.}
+  \label{fig:3}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+\subsection{In-kernel Lean~4.36.0 certificates and fail-closed negative tests}\label{sec:lean-certs}
+
+\texttt{FormalChemGen v0.5.0} (\Leanname{cert_nh3_kernel.py}) exports 4 standalone Lean~4.36.0 certificate files compiling directly against \Leanname{Papers.NH3SynthesisDeepTheory.Statement} under \texttt{-DautoImplicit=false -DrelaxedAutoImplicit=false} with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only (Table~\ref{tab:lean-certs}). All leaf separation inequalities reduce inside the Lean kernel via \texttt{crossNat} and \texttt{decide +kernel}.
+
+\begin{table}[t]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.2pt}
+  \caption{All 4 standalone Lean~4.36.0 kernel certificates (7 exported declarations, standard axioms only, zero \texttt{native\_decide}) verified against \texttt{M4-A7} (\Leanname{examples/nh3_deep/joint_results/lean_kernel_certs/}).}
+  \label{tab:lean-certs}
+  \begin{tabular}{@{}l c >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{7.4cm}@{}}
+    \toprule
+    Certificate file & Decls. & \texttt{M4-A7} theorem invoked & Certified claim and explicit scope \\
+    \midrule
+    \texttt{Electride.lean} & 4 & \Leanname{krawczyk_2d_normalized_contraction_sound}, \Leanname{krawczyk_1d_root_exists_unique} & Kitano~2015 electride witness ($0.75$~bar $\mathrm{H}_2$, $0.25$~bar $\mathrm{N}_2$, $K_{\mathrm{H}}=\tfrac{1}{12}$, $K_{\mathrm{N}}=\tfrac{1}{100}$): unique 2D site root in $\mathrm{box2}([\tfrac{19}{100},\tfrac{1}{25}],[\tfrac{1}{50},\tfrac{1}{100}])$ with $\rho_D\le\tfrac{1}{10}<1$, plus unique 1D cage root $2z-1=0$ on $[0,1]$ (\Leanname{physical_residual}, \Leanname{residual_at_center}, \Leanname{unique_site_root}, \Leanname{unique_cage_root}). \\
+    \addlinespace[2pt]
+    \texttt{Nitrogenase.lean} & 1 & \Leanname{joint_multi_observable_certTree_falsification} & 2-leaf \texttt{CertTree} (split at $n_{\mathrm{ATP}}=3$ on $[2,4]$) proving \texttt{excluded} for \Leanname{uncoupled_6e} against $\mathrm{H}_2$ electron fraction $[\tfrac{9}{40},\tfrac{321}{1000}]$. \\
+    \addlinespace[2pt]
+    \texttt{YeBulk.lean} & 1 & \Leanname{joint_multi_observable_certTree_falsification} & 2-leaf \texttt{CertTree} (split at $a_{\mathrm{TS}}=\tfrac{3}{2}$ on $[-1,4]$) proving \texttt{excluded} for \Leanname{weak_N_pure} conditional on the NIST Shomate enclosure for $s=(Q/K_p)/(1-Q/K_p)$. \\
+    \addlinespace[2pt]
+    \texttt{YeFixedInhibition.lean} & 1 & \Leanname{joint_multi_observable_certTree_falsification} & 3-leaf \texttt{CertTree} (splits at $K_V=\tfrac{13}{20000}, \tfrac{11}{10000}$ on $[\tfrac{1}{5000},\tfrac{1}{500}]$) proving joint-only \texttt{excluded} for $m=0, \nu=2, K_{\mathrm{H}}=\tfrac{16}{9}, K_{\mathrm{NH}_3}=500$ conditional on Shomate $s$. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Crucially, the verification pipeline enforces \emph{fail-closed negative tests} (\path{v05_nh3_deep_benchmark.py}): the verifier and Lean exporter explicitly reject out-of-range split cuts (\texttt{cut = 5} outside $[-1,4]$), missing tree branches (\texttt{right = None}), touching endpoints where model enclosure equals an observation boundary (\texttt{hi == target.lower}), under-budget searches (\texttt{max\_param\_boxes} below the required evaluation count, \texttt{max\_leaves = 0}, or \texttt{max\_bits = 3}, forcing \texttt{inconclusive\_budget} with no \texttt{cert\_tree}), and invalid Krawczyk inputs ($q=1$, zero half-width $D=(0,1)$, wrong center residual $F(m)=(0,0)$, or missing Jacobian $J$). As disclosed cleanly in \path{cert_nh3_kernel.py}, Lean verifies the reduced equations, box partitions, and contraction inequalities; the choice of reduced model and the external Shomate enclosure for $s=(Q/K_p)/(1-Q/K_p)$ remain explicit theorem hypotheses.

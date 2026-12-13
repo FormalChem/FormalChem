@@ -1,0 +1,154 @@
+% ============================================================================
+\section{Machine-Checked Deep-Physics Bounds and In-Kernel Interval Theory}\label{sec:formal}
+
+All 36 public theorems reside in namespace \path{Papers.NH3SynthesisDeepTheory} and are exported by \path{Papers/NH3SynthesisDeepTheory/Statement.lean} (catalog entry \texttt{M4-A7}, status \texttt{proved}, axiom profile \texttt{standard\_only}, compiled under Lean~4.36.0 with auto-implicits disabled: \texttt{-DautoImplicit=false}, \texttt{-DrelaxedAutoImplicit=false}). Shared rational-interval and tree definitions live in \path{Common.lean}; no Lean theorem cites measured data directly, and every module documents its model assumptions explicitly. Full declaration cross-references appear in Appendix~\ref{app:lean}.
+
+% ----------------------------------------------------------------------------
+\subsection{Group A: Biological nitrogenase FeMo-co accounting and \texorpdfstring{$\mathrm{re/oa}$}{re/oa} bounds}\label{sec:groupA}
+
+In the Lowe--Thorneley eight-state ($E_0\text{--}E_7$) mechanism of Mo-nitrogenase~\cite{lowe1984mechanism1,thorneley1984mechanism2,burgess1996mechanism,hoffman2014mechanism,seefeldt2020reduction}, accumulating four reducing equivalents to form the $E_4(4\mathrm{H})$ Janus intermediate enables reversible reductive elimination ($\mathrm{re}$) of one obligatory $\mathrm{H}_2$ coupled to $\mathrm{N}_2$ binding, reversed by oxidative addition ($\mathrm{oa}$) of $\mathrm{H}_2$ or $\mathrm{D}_2$~\cite{yang2013reversible,lukoyanov2016reductive,lukoyanov2020electron}. Letting $f\ge 0$ denote additional $\mathrm{H}_2$ equivalents evolved per $\mathrm{N}_2$ fixed beyond the obligatory one, the electron demand and biological Faradaic efficiency are
+\begin{equation}\label{eq:lt-stoich}
+  \mathrm{ltElectrons}(f) \;:=\; 3\cdot 2 + 2(1+f) \;=\; 8 + 2f,
+  \qquad
+  \fe_{\mathrm{bio}}(f) \;:=\; \frac{6}{\mathrm{ltElectrons}(f)} \;=\; \frac{6}{8+2f}.
+\end{equation}
+For $\mathrm{H}_2$ competitive inhibition via pre-equilibrium occupancy at fixed $p_{\mathrm{N}_2},k_f,k_r,k_{\mathrm{cat}}>0$, define $\theta_{\mathrm{N}_2}(p_{\mathrm{H}_2}) := k_f p_{\mathrm{N}_2}/(k_f p_{\mathrm{N}_2} + k_r p_{\mathrm{H}_2})$ and $r_{\mathrm{turn}}(p_{\mathrm{H}_2}) := k_{\mathrm{cat}}\theta_{\mathrm{N}_2}(p_{\mathrm{H}_2})$.
+
+\begin{theorem}[Nitrogenase FeMo-co electron, ATP, $\mathrm{re/oa}$, and conformational-ratchet bounds; Group~A]\label{thm:groupA}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+  \item (\Leanname{lt_mandatory_eight_electron_stoichiometry}) For every $f\ge 0$, $\mathrm{ltElectrons}(f) = 8+2f$, $\fe_{\mathrm{bio}}(f) = 6/(8+2f) \le \tfrac{3}{4}$, $\fe_{\mathrm{bio}}$ is strictly antitone on $[0,\infty)$, and $\fe_{\mathrm{bio}}(f)=\tfrac{3}{4} \iff f=0$.
+  \item (\Leanname{lt_atp_coupling_floor}) For $n_{\mathrm{ATP}}\ge 2$ (per electron~\cite{yang2023fe}), $f\ge 0$, and extra ATP cost $e_{\mathrm{extra}}\ge 0$ per $\mathrm{N}_2$, the total ATP consumption $n_{\mathrm{ATP}}(8+2f) + e_{\mathrm{extra}} \ge 16$, with equality if and only if $n_{\mathrm{ATP}}=2$, $f=0$, and $e_{\mathrm{extra}}=0$.
+  \item (\Leanname{re_oa_thermodynamic_rescue}) For all $\Delta G_{\mathrm{re}}, \Delta G_{\mathrm{bind}}\in\R$, $\Delta G_{\mathrm{re}}+\Delta G_{\mathrm{bind}}\le 0 \iff \Delta G_{\mathrm{re}} \le -\Delta G_{\mathrm{bind}}$; whenever bare binding is endergonic ($\Delta G_{\mathrm{bind}}>0$) and $\Delta G_{\mathrm{re}} \le -\Delta G_{\mathrm{bind}}$, necessarily $-\Delta G_{\mathrm{bind}}<0$ and net binding is exergonic or thermoneutral (matching $\Delta_{\mathrm{re}}G^\circ \approx -2\text{ kcal mol}^{-1}$ despite endergonic gas-phase $\mathrm{N}_2$ hydrogenation~\cite{seefeldt2020reduction,lukoyanov2016reductive}).
+  \item (\Leanname{re_oa_h2_inhibition_monotone}) For $p_{\mathrm{N}_2},k_f,k_r,k_{\mathrm{cat}}>0$, $\theta_{\mathrm{N}_2}(p_{\mathrm{H}_2})\in(0,1)$ for all $p_{\mathrm{H}_2}>0$, $r_{\mathrm{turn}}$ is strictly antitone on $(0,\infty)$, and $\lim_{p_{\mathrm{H}_2}\to\infty} r_{\mathrm{turn}}(p_{\mathrm{H}_2}) = 0$.
+  \item (\Leanname{re_oa_d2_hd_stoichiometry_bound}) Under protic $\mathrm{D}_2 + 2\mathrm{H}^+ + 2\mathrm{e}^- \to 2\mathrm{HD}$, if the two electron balances $r_e = 2r_{\mathrm{D}_2} + r_{\mathrm{other}}$ and $r_e = r_{\mathrm{HD}} + r_{\mathrm{other}}$ hold with $r_e>0$ and $r_{\mathrm{other}}\ge 0$, then $r_{\mathrm{HD}} = 2 r_{\mathrm{D}_2}$, $r_{\mathrm{HD}}/r_e \le 1$, and $r_{\mathrm{HD}}/r_e = 1 \iff r_{\mathrm{other}} = 0$.
+  \item (\Leanname{atp_conformational_ratchet_window}) If usable conformational work per electron satisfies $0 < W \le 2|\Delta G_{\mathrm{ATP}}|$, with Faraday constant $F>0$ and endergonic bare step $\Delta G_{\mathrm{bare}}>0$, then the redox shift lies in $0 < W/F \le 2|\Delta G_{\mathrm{ATP}}|/F$ and $\Delta G_{\mathrm{bare}} - W < 0 \iff 0 < \Delta G_{\mathrm{bare}} < W$.
+\end{enumerate}
+\end{theorem}
+
+Figure~\ref{fig:1}(a) confronts Theorem~\ref{thm:groupA}(i)--(ii) against Simpson and Burris's $50\text{ atm }\mathrm{N}_2$ measurement ($27.3\pm 2.4\%$ $\mathrm{H}_2$ electron flux, i.e., $\fe_{\mathrm{NH}_3} = 72.7\pm 2.4\%$~\cite{simpson1984nitrogen}), confirming consistency with the $f\to 0$ ceiling $\tfrac{3}{4}$ and $16\text{ ATP}/\mathrm{N}_2$ floor. Notably, while reversible $\mathrm{S}_{2\mathrm{B}}$ belt-sulfur displacement by CO is consensus-established~\cite{spatzal2014ligand}, crystallographic claims of $\mathrm{S}_{2\mathrm{B}}$ ejection during physiological $\mathrm{N}_2$ turnover~\cite{kang2020structural} remain actively disputed~\cite{peters2021comment,kang2021response}; Group~A therefore intentionally avoids encoding physiological $\mathrm{S}_{2\mathrm{B}}$ ejection as a formal axiom.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig1.pdf}
+  \caption{Biological nitrogenase, non-CHE field trichotomy, and dynamic SEI bounds (Groups~A and~B).
+  \textbf{(a)}~Lowe--Thorneley biological Faradaic efficiency $\fe_{\mathrm{bio}}(f)=6/(8+2f)\le 75\%$ (left axis, blue) and minimum ATP floor $16+4f$ (right axis, orange dashed) versus excess $\mathrm{H}_2$ equivalents $f$, overlaid with Simpson and Burris~\cite{simpson1984nitrogen} at $50\text{ atm }\mathrm{N}_2$ ($\mathrm{FE}_{\mathrm{NH}_3}=72.7\pm 2.4\%$, $k=1,2$ bands).
+  \textbf{(b)}~Exact non-CHE bounded-field overpotential floor shift $f(E)-f(0)=-\Delta\mu_{\mathrm{net}}E-\tfrac{1}{2}\Delta\alpha_{\mathrm{net}}E^2$ on $[-M,M]$ ($M=1$, $\Delta\mu_{\mathrm{net}}=0.4$) illustrating all three branches of Theorem~\ref{thm:groupB}(v): linear ($\Delta\alpha_{\mathrm{net}}=0$, teal), strictly convex with clipped interior vertex $c=\mu/|\alpha|=0.5$ ($\Delta\alpha_{\mathrm{net}}=-0.8$, blue), and strictly concave with endpoint minimum ($\Delta\alpha_{\mathrm{net}}=+0.8$, red).
+  \textbf{(c)}~Parabolic SEI thickening ($L(t)=\sqrt{L_0^2+2Dt}$, $\eta=0.06$): instantaneous $\fe(t)$ rises strictly monotonically toward yet never reaches $1/(1+\eta)\approx 94.34\%$ (left axis, blue), while normalized ammonia current $j_{\mathrm{NH}_3}(t)/j_0$ falls strictly monotonically (right axis, red dashed).}
+  \label{fig:1}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+\subsection{Group B: Dynamic SEI, non-CHE Stark/pH trichotomy, looping, and alkali promoters}\label{sec:groupB}
+
+Group~B formalizes four interfacial and solid-state mechanisms omitted from static single-site models: parabolic SEI growth~\cite{steinberg2023imaging,westhead2023solvation,westhead2025ethanol,deissler2024operando,chang2024lithium}, quadratic Stark and non-Nernstian pH barrier shifts~\cite{chen2016electric,chen2017coadsorption,ringe2019understanding}, stoichiometric hydride--imide--amide chemical looping~\cite{wang2017breaking,gao2018production}, and nonlinear alkali work-function promotion~\cite{ertl1982a}.
+
+For parabolic SEI growth with $L(t) := \sqrt{L_0^2+2Dt}$, interfacial proton supply $c(t) := c_0/(1+\kappa L(t))$, instantaneous efficiency $\fe(c) := 1/(1+\eta+\alpha c)$, and ammonia current $j_{\mathrm{NH}_3}(c) := A c/(1+K_{\mathrm{H}}c+K_{\mathrm{N}})$ ($L_0,D,\kappa,c_0,\alpha,A>0$, $\eta,K_{\mathrm{H}},K_{\mathrm{N}}\ge 0$), thickening creates an exact selectivity--productivity trade-off. For non-CHE proton-coupled electron transfer (PCET), we extend \Leanname{single_site_volcano_ceiling} from \texttt{M4-A6} with two affine barriers of slopes $a_1,-a_2$ ($a_1,a_2>0$) whose intercepts shift by $r_i.\mathrm{shift}(E,\Delta\mathrm{pH}) := -\mu_i E - \tfrac{1}{2}\alpha_i E^2 + c_i\Delta\mathrm{pH}$ against an equilibrium potential $U_{\mathrm{eq}}(E,\Delta\mathrm{pH}) := U_0 + \mu_{\mathrm{eq}}E + \tfrac{1}{2}\alpha_{\mathrm{eq}}E^2 - c_{\mathrm{eq}}\Delta\mathrm{pH}$. Defining opposite-slope weighted effective responses
+\begin{equation}\label{eq:weighted-stark}
+  \mu_{\mathrm{eff}} := \frac{a_2\mu_1+a_1\mu_2}{a_1+a_2}, \qquad
+  \alpha_{\mathrm{eff}} := \frac{a_2\alpha_1+a_1\alpha_2}{a_1+a_2}, \qquad
+  c_{\mathrm{eff}} := \frac{a_2 c_1+a_1 c_2}{a_1+a_2},
+\end{equation}
+the overpotential floor is $P.\mathrm{floor}(U_0,\mathrm{eq},E,\Delta\mathrm{pH}) := U_{\mathrm{eq}}(E,\Delta\mathrm{pH}) + P.\mathrm{minimum}(E,\Delta\mathrm{pH})$.
+
+\begin{theorem}[Dynamic SEI, non-CHE trichotomy, chemical looping, and alkali promotion; Group~B]\label{thm:groupB}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+  \item (\Leanname{dynamic_sei_parabolic_flux_and_fe}) On $[0,\infty)$, $c(t)$ is strictly antitone, $\fe(c(t))$ is strictly increasing and stays strictly below $1/(1+\eta)$ at every finite $t\ge 0$, and $j_{\mathrm{NH}_3}(c(t))$ is strictly antitone (Fig.~\ref{fig:1}(c)).
+  \item (\Leanname{finite_li_inventory_cumulative_fe_bound}) For integrated charges satisfying $\eta\ge 0$, unrecovered nitrogen fraction $h\in[0,1)$, $0<(1+\eta)Q_{\mathrm{N}}\le Q_{\mathrm{tot}}$, and recovered ammonia charge $Q_{\mathrm{rec}}\le (1-h)Q_{\mathrm{N}}$, the cumulative efficiency obeys $Q_{\mathrm{rec}}/Q_{\mathrm{tot}} \le (1-h)/(1+\eta)$, strictly below $1/(1+\eta)$ whenever $h>0$. (Ammonia recovered via $\mathrm{Li}_3\mathrm{N}$ hydrolysis contributes to $Q_{\mathrm{rec}}$ and is not a loss.)
+  \item (\Leanname{non_che_stark_ph_weighted_shift}) For $a_1,a_2>0$, $P.\mathrm{minimum}(E,\Delta\mathrm{pH})$ is the global minimum over all real descriptors and equals $P.\mathrm{minimum}(0,0) - \mu_{\mathrm{eff}}E - \tfrac{1}{2}\alpha_{\mathrm{eff}}E^2 + c_{\mathrm{eff}}\Delta\mathrm{pH}$.
+  \item (\Leanname{non_che_overpotential_common_mode_invariance}) $P.\mathrm{floor}(U_0,\mathrm{eq},E,\Delta\mathrm{pH}) = P.\mathrm{floor}(U_0,\mathrm{eq},0,0)$ for all $(E,\Delta\mathrm{pH})\in\R^2$ if and only if $\mu_{\mathrm{eff}}=\mu_{\mathrm{eq}}$, $\alpha_{\mathrm{eff}}=\alpha_{\mathrm{eq}}$, and $c_{\mathrm{eff}}=c_{\mathrm{eq}}$; identical responses ($P.\mathrm{first}=P.\mathrm{second}=\mathrm{eq}$) suffice.
+  \item (\Leanname{non_che_bounded_field_breakthrough_iff}) On the bounded field window $D=[-M,M]$ ($M>0$) at $\Delta\mathrm{pH}=0$, let $f(E):=P.\mathrm{floor}(U_0,\mathrm{eq},E,0)$, $\Delta\mu_{\mathrm{net}}:=\mu_{\mathrm{eff}}-\mu_{\mathrm{eq}}$, and $\Delta\alpha_{\mathrm{net}}:=\alpha_{\mathrm{eff}}-\alpha_{\mathrm{eq}}$. Then $f(E)-f(0) = -\Delta\mu_{\mathrm{net}}E - \tfrac{1}{2}\Delta\alpha_{\mathrm{net}}E^2$, and a strict reduction ($\exists E\in D,\; f(E)<f(0)$) obeys a complete trichotomy (Fig.~\ref{fig:1}(b)):
+  (a)~for $\Delta\alpha_{\mathrm{net}}=0$, reduction exists iff $\Delta\mu_{\mathrm{net}}\neq 0$, with maximum reduction $|\Delta\mu_{\mathrm{net}}|M$;
+  (b)~for $\Delta\alpha_{\mathrm{net}}<0$, $f$ is strictly convex on $D$ with unique minimizer $c=\max(-M,\min(M,\Delta\mu_{\mathrm{net}}/|\Delta\alpha_{\mathrm{net}}|))$, and reduction exists iff $\Delta\mu_{\mathrm{net}}\neq 0$;
+  (c)~for $\Delta\alpha_{\mathrm{net}}>0$, $f$ is strictly concave on $D$ and an endpoint $b\in\{-M,M\}$ globally minimizes $f$ with strict reduction $f(0)-f(b)=|\Delta\mu_{\mathrm{net}}|M+\tfrac{1}{2}\Delta\alpha_{\mathrm{net}}M^2>0$.
+  Across all regimes, strict reduction exists if and only if $\Delta\mu_{\mathrm{net}}\neq 0 \lor \Delta\alpha_{\mathrm{net}}>0$.
+  \item (\Leanname{hydride_imide_amide_stoichiometric_closure}) Every stage reaction of the $\{\mathrm{LiH},\mathrm{N}_2,\mathrm{Li}_2\mathrm{NH},$ $\mathrm{H}_2,\mathrm{LiNH}_2,\mathrm{NH}_3\}$ network is element-balanced for $(\mathrm{Li},\mathrm{N},\mathrm{H})$ via \texttt{ElementBalanced}, with exact 2-stage closure $(4\mathrm{LiH}+\mathrm{N}_2\to 2\mathrm{Li}_2\mathrm{NH}+\mathrm{H}_2) + (2\mathrm{Li}_2\mathrm{NH}+4\mathrm{H}_2\to 4\mathrm{LiH}+2\mathrm{NH}_3) = (\mathrm{N}_2+3\mathrm{H}_2\to 2\mathrm{NH}_3)$ and 3-stage $(1,2,2)$ closure via $\mathrm{Li}_2\mathrm{NH}+\mathrm{H}_2\to \mathrm{LiH}+\mathrm{LiNH}_2$ and $\mathrm{LiNH}_2+\mathrm{H}_2\to \mathrm{LiH}+\mathrm{NH}_3$~\cite{wang2017breaking,gao2018production}.
+  \item (\Leanname{chemical_looping_decoupling_window}) For arbitrary stage free-energy maps $\Delta G_1(T_1,P_1)$ and $\Delta G_2(T_2,P_2)$, $\max(\Delta G_1,\Delta G_2)<0 \iff \Delta G_1<0 \land \Delta G_2<0$, cleanly noting that inter-stage thermal/compression cycle work separates $\Delta G_1+\Delta G_2$ from single-condition $\Delta G_{\mathrm{net}}$.
+  \item (\Leanname{alkali_promoter_work_function_barrier_shift}) For depolarization shift $\Delta\Phi(\theta):=\Phi\theta/(1+k\theta)$ and promoted barrier $E_a(\theta):=E_0-\gamma\Delta\Phi(\theta)$ with $\Phi,k,\gamma>0$ on $\theta\in[0,1]$, $\Delta\Phi$ is strictly increasing and strictly concave with $\Delta\Phi''(\theta)=-2k\Phi/(1+k\theta)^3<0$; $E_a$ is strictly decreasing with global minimum $E_0-\gamma\Phi/(1+k)$ attained uniquely at $\theta=1$.
+\end{enumerate}
+\end{theorem}
+
+% ----------------------------------------------------------------------------
+\subsection{Group C: Subsurface nitrogen exchange and dynamic site ensembles}\label{sec:groupC}
+
+Subsurface nitrogen incorporation in Fe~\cite{goodwin2024operando}, $\mathrm{Co_3Mo_3N}$~\cite{hunter2013study}, and Li~\cite{ludwig2020}, alongside high-temperature surface premelting on Fe(111)~\cite{bonati2023role}, breaks static single-site assumptions. Group~C separates steady-state unobservability from transient observability and derives exact non-Arrhenius ensemble identities. For a finite nonempty site index set $I$ with positive weights $w_i>0$ and barriers $E_i\in\R$, define $R(\beta) := \sum_{i\in I} w_i e^{-\beta E_i}$, site probabilities $p_i(\beta) := w_i e^{-\beta E_i}/R(\beta)$, mean barrier $\bar{E}(\beta):=\sum_i p_i E_i$, barrier variance $\operatorname{Var}_p(E) := \sum_i p_i(E_i-\bar{E})^2$, and apparent activation energy $E_{a,\mathrm{app}}(\beta) := -\tfrac{\dd}{\dd\beta}\ln R(\beta)$.
+
+\begin{theorem}[Subsurface invariance/dilution and dynamic site-ensemble convexity; Group~C]\label{thm:groupC}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+  \item (\Leanname{subsurface_steady_state_equilibrium_ratio}) For $k_{\mathrm{in}},k_{\mathrm{out}}>0$ and interior coverages $\theta_s,\theta_b\in(0,1)$, zero net vacancy-gated flux $k_{\mathrm{in}}\theta_s(1-\theta_b) = k_{\mathrm{out}}\theta_b(1-\theta_s)$ holds if and only if $\theta_b/(1-\theta_b) = (k_{\mathrm{in}}/k_{\mathrm{out}})\,\theta_s/(1-\theta_s)$.
+  \item (\Leanname{subsurface_steady_state_scale_invariance}) For every $s>0$, scaling $(k_{\mathrm{in}},k_{\mathrm{out}})\mapsto (sk_{\mathrm{in}},sk_{\mathrm{out}})$ preserves the full steady-state locus $\mathrm{steadyStates}(k_{\mathrm{in}},k_{\mathrm{out}})\subset\R^2$ and therefore leaves the image of any steady-state coverage observable $\mathrm{obs}$ on any branch unchanged, without assuming branch uniqueness.
+  \item (\Leanname{subsurface_transient_initial_slope_and_dilution}) For $C_s,r,J>0$, compare the unlabeled-reservoir transient $x_s(t) := \tfrac{r}{r+J}(1-e^{-(r+J)t/C_s})$ against the surface-only baseline $x_0(t) := 1-e^{-rt/C_s}$ (Fig.~\ref{fig:2}(a)). Both have identical initial slope $x_s'(0)=x_0'(0)=r/C_s$; strict dilution $x_s(t)<x_0(t)$ holds for every $t>0$ (by strict convexity of $\exp$); and $\lim_{t\to\infty} x_s(t) = r/(r+J) < 1$.
+  \item (\Leanname{dynamic_ensemble_apparent_ea_mean}) For fixed weights $w_i>0$, $R(\beta)>0$, $\sum_{i\in I} p_i(\beta)=1$, and $E_{a,\mathrm{app}}(\beta) = \bar{E}(\beta)$.
+  \item (\Leanname{dynamic_ensemble_non_arrhenius_convexity}) Under fixed positive weights,
+  \begin{equation}\label{eq:ensemble-var}
+    \frac{\dd E_{a,\mathrm{app}}}{\dd\beta} \;=\; -\operatorname{Var}_p(E) \;\le\; 0,
+    \qquad
+    \frac{\dd^2 \ln R}{\dd\beta^2} \;=\; \operatorname{Var}_p(E) \;\ge\; 0.
+  \end{equation}
+  Moreover, $\ln R(\beta)$ is convex on $\R$, and the following four conditions are equivalent: (a)~$\dd E_{a,\mathrm{app}}/\dd\beta < 0$; (b)~$(\ln R)''(\beta) > 0$; (c)~$\ln R$ is strictly convex on $\R$; (d)~for any $c>0$, $T\mapsto E_{a,\mathrm{app}}(c/T)$ is strictly increasing on $(0,\infty)$; and (e)~$\exists i,j\in I,\; E_i\neq E_j$.
+  \item (\Leanname{dynamic_ensemble_temp_dependent_weight_shift}) When site weights $w_i(\beta)>0$ vary differentiably with $\beta$ (capturing, e.g., Bonati et al.'s high-temperature $\chi_7$ active-site depletion on premelting Fe(111)~\cite{bonati2023role}), $R_{\mathrm{var}}(\beta)>0$ and
+  \begin{equation}\label{eq:bonati-shift}
+    E_{a,\mathrm{app}}(\beta) \;=\; \sum_{i\in I} p_i(\beta) E_i \;-\; \sum_{i\in I} p_i(\beta)\,\frac{w_i'(\beta)}{w_i(\beta)}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig2.pdf}
+  \caption{Subsurface transient isotope dilution and multi-mode Wigner tunneling curvature (Groups~C and~D).
+  \textbf{(a)}~Surface $^{15}\mathrm{N}$ labeling $x_s(t)$ for $J/r\in\{0.25,0.50,1.00\}$ versus no-subsurface baseline $x_0(t)$ (Theorem~\ref{thm:groupC}(iii)): all curves share the exact tangent $x'(0)=r/C_s$ at $t=0$ yet separate strictly for every $t>0$ toward distinct fixed-reservoir ceilings $r/(r+J)<1$.
+  \textbf{(b)}~Semi-log $\ln\KIE(\beta)$ versus $1000/T$ for the 5-T synthetic Wigner curve ($B=-350\text{ K}$, $c_{\mathrm{H}}=60{,}000\text{ K}^2$, $c_{\mathrm{D}}=30{,}000\text{ K}^2$, blue solid; 5-T OED design points at $473\text{--}673$~K, circles) against the semiclassical line (gray dashed) and dimensionless $\mathrm{wignerMargin}(\beta)$ (right axis, red dash-dot). All five OED temperatures lie strictly inside the sufficient positive-curvature zone $c_{\mathrm{H}}\beta^2<\tfrac{1}{3}$ ($1000/T<2.357$, teal shading), while exact curvature vanishes only at $\mathrm{wignerMargin}=0$ ($1000/T=2.761$, orange boundary). The Waluyo et al.~\cite{waluyo2013observation} Ru(0001) multi-T benchmark ($320\text{--}390$~K, $\Delta E_a=14.9\pm 2.6\text{ kJ mol}^{-1}$) is noted for comparison.}
+  \label{fig:2}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+\subsection{Group D: Multi-mode isotope effects and Wigner tunneling curvature}\label{sec:groupD}
+
+Group~D generalizes \texttt{M4-A6}'s single-mode KIE unidentifiability to arbitrary finite harmonic mode counts $M\in\N$, anharmonic shifts, and Wigner tunneling factors $Q_W(\beta) := (1+c_{\mathrm{H}}\beta^2)/(1+c_{\mathrm{D}}\beta^2)$ ($0<c_{\mathrm{D}}<c_{\mathrm{H}}$). Define the exact curvature sign polynomial
+\begin{equation}\label{eq:wigner-margin}
+  \mathrm{wignerMargin}(c_{\mathrm{H}},c_{\mathrm{D}},\beta) \;:=\; 1 - (c_{\mathrm{H}}+c_{\mathrm{D}})\beta^2 - 3 c_{\mathrm{H}} c_{\mathrm{D}} \beta^4,
+\end{equation}
+and the semiclassical line $\mathrm{semiLogKIE}(\log A,\Delta E,\beta) := \log A + \Delta E\,\beta$.
+
+\begin{theorem}[Multi-mode ZPE factorization, single-$T$ unidentifiability, and Wigner curvature; Group~D]\label{thm:groupD}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+  \item (\Leanname{multimode_zpe_product_factorization}) For any $M\in\N$, signed mode shifts $\Delta E:\mathrm{Fin}\,M\to\R$, and $\beta\in\R$, $\prod_{i=1}^M e^{\beta\Delta E_i} = \exp\!\bigl(\beta\sum_{i=1}^M\Delta E_i\bigr)$, collapsing to the single factor when $M=1$.
+  \item (\Leanname{multimode_single_temp_unidentifiable}) Given arbitrary spectator modes $\Delta E$, total anharmonic shift $\mathrm{anh}$, tunneling ratio $Q_t>0$, single inverse temperature $\beta_0>0$, pressure $p>0$, adsorption constant $K>0$, target rate $r_0>0$, and inverse ratio $\rho\in(0,1)$, there exist retained-mode shifts $(\delta_{\mathrm{eq}},\delta_{\mathrm{ts}})$ and positive scales $(k_d,k_a)$ such that \emph{both} the pure dissociative channel (via reciprocal adsorption shifts $K_{\mathrm{H}}/K_{\mathrm{D}}=R(\delta_{\mathrm{eq}})$, with $K_{\mathrm{D}}<K_{\mathrm{H}}$ whenever $Q_t\ge 1$) and the H-assisted channel (via transition-state scaling $k_{a,\mathrm{H}}/k_a=\rho$) exactly reproduce $r_0$ and $\rho$. Thus single-temperature inverse KIE data on Fe~\cite{ozaki1960kinetics,aika1969iron}, $\mathrm{Mo}_2\mathrm{N}$~\cite{aika1969molybdenum}, or Ru~\cite{aika1970ruthenium,bai2025hydrogen} remain strictly unidentifiable regardless of $M$.
+  \item (\Leanname{wigner_tunneling_strict_gt_one_and_limit}) For $0<c_{\mathrm{D}}<c_{\mathrm{H}}$, $Q_W(\beta)>1$ for every $\beta>0$ and $\lim_{\beta\to 0^+} Q_W(\beta) = 1$.
+  \item (\Leanname{wigner_log_second_deriv_exact_and_domain}) For $0<c_{\mathrm{D}}<c_{\mathrm{H}}$ and every $\beta\in\R$,
+  \begin{equation}\label{eq:wigner-d2}
+    \frac{\dd^2}{\dd\beta^2}\ln Q_W(\beta) \;=\; \frac{2(c_{\mathrm{H}}-c_{\mathrm{D}})\,\mathrm{wignerMargin}(c_{\mathrm{H}},c_{\mathrm{D}},\beta)}{(1+c_{\mathrm{H}}\beta^2)^2(1+c_{\mathrm{D}}\beta^2)^2}.
+  \end{equation}
+  Hence $(\ln Q_W)''(\beta)>0 \iff \mathrm{wignerMargin}(c_{\mathrm{H}},c_{\mathrm{D}},\beta)>0$, and $c_{\mathrm{H}}\beta^2 < \tfrac{1}{3}$ is a strict sufficient (non-necessary) condition for positive curvature (Fig.~\ref{fig:2}(b)).
+  \item (\Leanname{two_temperature_kie_linear_inversion}) For any two distinct inverse temperatures $\beta_1\neq\beta_2$ and log-KIE observations $(y_1,y_2)$, there is a unique semiclassical pair $(\log A,\Delta E)$ fitting both points, proving that two temperatures never test curvature.
+  \item (\Leanname{three_temperature_wigner_secant_separation}) For $0<c_{\mathrm{D}}<c_{\mathrm{H}}$, $\mathrm{wignerMargin}(c_{\mathrm{H}},c_{\mathrm{D}},\beta_{\max})>0$, and ordered inverse temperatures $0<\beta_1<\beta_2<\beta_3\le\beta_{\max}$, the function $f = \mathrm{semiLogKIE}+\ln Q_W$ obeys strict adjacent secant separation $(f(\beta_2)-f(\beta_1))/(\beta_2-\beta_1) < (f(\beta_3)-f(\beta_2))/(\beta_3-\beta_2)$, whereas the semiclassical line has identically equal adjacent secants.
+\end{enumerate}
+\end{theorem}
+
+% ----------------------------------------------------------------------------
+\subsection{Group E: In-kernel rational interval arithmetic, Krawczyk roots, and \texorpdfstring{\texttt{CertTree}}{CertTree} falsification}\label{sec:groupE}
+
+To move certificate soundness inside the Lean~4.36.0 kernel without \texttt{native\_decide}, \path{Common.lean} defines exact rational intervals \texttt{RatInterval} ($\mathrm{lo}\le\mathrm{hi}$ in $\Q$), $n$-dimensional boxes \texttt{RatBox n}, positive integer-cross-multiplication ordering \texttt{ratLT} (reducible via \texttt{decide +kernel}), and an untrusted recursive binary-split tree \texttt{CertTree n k} whose leaves carry $(j:\mathrm{Fin}\,k, I:\mathrm{RatInterval})$ and whose internal nodes carry $(\mathrm{axis}:\mathrm{Fin}\,n, c:\Q, l, r)$. Because \texttt{CertTree.Valid} computes child boxes directly from the root box and cuts via \texttt{lower}/\texttt{upper}, a certificate tree can never omit any portion of a parameter axis.
+
+\begin{theorem}[In-kernel rational enclosures, 1D/2D Krawczyk roots, and joint \texttt{CertTree} exclusion; Group~E]\label{thm:groupE}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+  \item (\Leanname{ratInterval_add_sound}, \Leanname{ratInterval_sub_sound}, \Leanname{ratInterval_mul_sound}, \Leanname{ratInterval_inv_sound}, \Leanname{ratInterval_pow_sound}) All five rational interval operations ($+,-,\times,\cdot^{-1}$ away from $0$, and $\cdot^n$ for all $n\in\N$, including $n=0$ via distance-to-zero for even $n$) soundly enclose their real counterparts.
+  \item (\Leanname{rat_exp_taylor_enclosure_sound}) For any $x\in\Q$, $N>0$, and dyadic reduction depth $k\in\N$ satisfying $|x/2^k|\le 1$, the $2^k$-th interval power of the degree-$N$ rational Taylor interval from Mathlib's \texttt{Real.exp\_bound} soundly encloses $\exp(x)$:
+  \begin{equation}\label{eq:exp-enclosure}
+    \exp(x) \;\in\; \bigl(\mathrm{RatInterval.taylor}(x/2^k,\,N)\bigr)^{2^k}.
+  \end{equation}
+  \item (\Leanname{krawczyk_1d_root_exists_unique}) If $f$ has derivative $f'$ on $[a,b]$ ($a<b$), $Y\neq 0$, $q\in[0,1)$, $x\mapsto x-Yf(x)$ maps $[a,b]$ into itself, and $|1-Yf'(x)|\le q$ on $[a,b]$, then $f$ has a unique zero in $[a,b]$.
+  \item (\Leanname{krawczyk_2d_normalized_contraction_sound}) On a physical 2D box $\mathrm{box2}(m,D)=\{x\in\R^2 : |x_i-m_i|\le D_i\}$ ($D_i>0$), if $f$ has Fr{\'e}chet derivative $J(x)$, $Y$ is injective, $x\mapsto x-Y(f(x))$ maps $\mathrm{box2}(m,D)$ into itself, and the diagonal-weighted row-sum norm
+  \begin{equation}\label{eq:rhoD}
+    \rho_D(M,D) \;:=\; \max_{i\in\{0,1\}} \sum_{j\in\{0,1\}} |M_{ij}|\,\frac{D_j}{D_i} \;\le\; q \;<\; 1
+  \end{equation}
+  holds for $M=\mathrm{id}-Y\circ J(x)$ across $\mathrm{box2}(m,D)$, then $f$ has a unique zero in $\mathrm{box2}(m,D)$. Internally, the proof conjugates by $\mathrm{diag}(D)$ to the unit sup-norm ball and applies \Leanname{ContractingWith.exists_fixedPoint'}.
+  \item (\Leanname{certTree_binary_split_cover_sound}) If \texttt{tree.Valid check B} holds and every valid leaf excludes all points in its leaf box, then every $x\in\mathrm{InBox}\,B$ is excluded.
+  \item (\Leanname{joint_multi_observable_certTree_falsification}) Given rational observation bands $\mathrm{obs}_j$, tolerances $\delta_j\ge 0$, expanded bands $B_j = [\mathrm{obs}_j.\mathrm{lo}-\delta_j, \mathrm{obs}_j.\mathrm{hi}+\delta_j]$, and a tree valid on $B$ under \texttt{leafExcludes} (each leaf encloses $\mathrm{model}(x)_j\in I$ on its sub-box and proves decidable \texttt{separated I B\_j = true}), there exists \emph{no} $x\in\mathrm{InBox}\,B$ simultaneously matching all $k$ expanded observation bands.
+\end{enumerate}
+\end{theorem}

@@ -12,7 +12,7 @@
 <!-- generated:totals:end -->
 
 <!-- generated:paper-facts:begin -->
-- **13 篇伴随论文**已发布 PDF，合计 **918 条已验证定理**。
+- **14 篇伴随论文**已发布 PDF，合计 **954 条已验证定理**。
 - **13 份 `DERIVATION.md` 推导指南**，覆盖全部前沿猜想套件。
 - `Papers/` 下 **8 套**已形式化论文，共 **151 条已验证定理**。
 <!-- generated:paper-facts:end -->

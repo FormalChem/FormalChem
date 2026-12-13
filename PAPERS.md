@@ -12,7 +12,7 @@ This page indexes all companion papers, native derivation guides, conjecture-tra
 <!-- generated:totals:end -->
 
 <!-- generated:paper-facts:begin -->
-- **13 companion papers** with released PDFs, together carrying **918 verified theorems**.
+- **14 companion papers** with released PDFs, together carrying **954 verified theorems**.
 - **13 `DERIVATION.md` guides**, one per frontier conjecture suite.
 - **8 formalized paper suites** under `Papers/`, holding **151 verified theorems**.
 <!-- generated:paper-facts:end -->
