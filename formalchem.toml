@@ -1,0 +1,67 @@
+# FormalChem repository-level public governance and review configuration.
+# Credential-free TOML 1.0 manifest intended for local review tooling and upcoming v0.5 CI integration.
+
+schema_version = 1
+rubrics_dir = "review/rubrics"
+schema_file = "review/schema.yaml"
+stage1_blocking_angles = [
+  "correctness",
+  "physical-faithfulness",
+  "reuse",
+  "scope",
+  "attribution",
+]
+stage2_advisory_angles = [
+  "api-design",
+  "documentation",
+  "proof-quality",
+  "quality-pass",
+]
+short_circuit_on_block = true
+protected_paths = [
+  "GOVERNANCE.md",
+  "DECISION_MAKING.md",
+  "formalchem.toml",
+  "roadmap/**",
+  "review/**",
+  ".github/**",
+  "scripts/**",
+  "ChemPaperLib/Megatheorems/registry.yaml",
+  # Effective upon the v0.5 core split (when Chemlib/ and migration maps are introduced):
+  "Chemlib/Megatheorems/registry.yaml",
+  "catalog/v05_module_map.json",
+  "catalog/v05_fqn_map.json",
+  "lakefile.toml",
+  "lake-manifest.json",
+  "lean-toolchain",
+  "Conjectures/*.lean",
+  "Conjectures/*/Statement.lean",
+  "ComparatorChallenges/*.lean",
+  "Papers/*/Statement.lean",
+]
+dual_blind_required_for = ["Chemlib", "Papers", "Conjectures"]
+
+[repository]
+name = "FormalChem"
+license = "Apache-2.0"
+rubric_version = "v0.5"
+catalog_file = "formalization.yaml"
+audit_registry = "docs/SEMANTIC_AUDIT.md"
+roadmap_dir = "roadmap"
+lean_toolchain_file = "lean-toolchain"
+
+[layers]
+# During the v0.4 -> v0.5 transition, ChemPaperLib holds the unified core library.
+# In v0.5, audited downwardly closed modules move to Chemlib and incubation modules to ChemlibAlpha.
+transitional_core = "ChemPaperLib"
+stable_core = "Chemlib"
+incubation_core = "ChemlibAlpha"
+frontier_tracks = ["Papers", "Conjectures", "ComparatorChallenges"]
+allowed_standard_axioms = ["propext", "Classical.choice", "Quot.sound"]
+
+[quality]
+recommended_max_file_lines = 1000
+hard_max_file_lines = 1500
+require_five_point_model_assumptions_for_core = true
+require_nonempty_premise_witness = true
+require_zero_bare_mathlib_import = true

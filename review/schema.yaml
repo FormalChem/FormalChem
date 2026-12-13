@@ -1,0 +1,181 @@
+# FormalChem Adversarial Review Output Schema
+# Standardized YAML specification for single-angle review reports and
+# mapping into docs/SEMANTIC_AUDIT.md SA-<entry_id>-v<n> records.
+
+schema_version: 1
+rubric_version: "v0.5"
+
+stages:
+  stage1:
+    blocking: true
+    short_circuit_on_block: true
+    angles:
+      - correctness
+      - physical-faithfulness
+      - reuse
+      - scope
+      - attribution
+  stage2:
+    blocking: false
+    short_circuit_on_block: false
+    angles:
+      - api-design
+      - documentation
+      - proof-quality
+      - quality-pass
+
+verdicts:
+  allowed_values:
+    - pass
+    - pass_with_caveats
+    - block
+    - advisory
+  stage1_allowed:
+    - pass
+    - pass_with_caveats
+    - block
+  stage2_allowed:
+    - advisory
+    - pass
+    - pass_with_caveats
+
+severities:
+  allowed_values:
+    - critical
+    - major
+    - minor
+    - suggestion
+
+report_schema:
+  required_fields:
+    rubric_version:
+      type: string
+      const: "v0.5"
+    stage:
+      type: integer
+      enum: [1, 2]
+    angle:
+      type: string
+      enum:
+        - correctness
+        - physical-faithfulness
+        - reuse
+        - scope
+        - attribution
+        - api-design
+        - documentation
+        - proof-quality
+        - quality-pass
+    blocking:
+      type: boolean
+      description: "Must be true when stage == 1 and false when stage == 2."
+    verdict:
+      type: string
+      enum: [pass, pass_with_caveats, block, advisory]
+      description: "Stage 1 uses pass | pass_with_caveats | block; Stage 2 uses advisory (or pass | pass_with_caveats)."
+    target_commit:
+      type: string
+      description: "Full 40-character Git commit SHA under review."
+    target_paths:
+      type: list
+      items: string
+      description: "Repository-relative POSIX paths inspected in this review."
+    independent_clean_room:
+      type: boolean
+      description: "True iff reviewer had zero prior author history and did not read peer reviews."
+    summary:
+      type: string
+      description: "Concise synthesis of what was checked and the basis for the verdict."
+    findings:
+      type: list
+      description: "List of structured findings (empty list [] when no issues are found)."
+      item_schema:
+        required_fields:
+          severity:
+            type: string
+            enum: [critical, major, minor, suggestion]
+          file:
+            type: string
+            description: "Repository-relative POSIX file path."
+          line:
+            type: integer
+            description: "1-based line number (use 1 for file-level findings)."
+          evidence:
+            type: string
+            description: "Exact quoted code, theorem signature, counterexample, or literature discrepancy."
+          required_fix:
+            type: string
+            description: "Concrete, actionable remediation required (or recommended for advisory items)."
+        optional_fields:
+          declaration:
+            type: string
+            description: "Fully qualified Lean declaration name, when applicable."
+          check_item:
+            type: string
+            description: "Rubric checklist item identifier referenced by this finding."
+  optional_fields:
+    reviewer_role:
+      type: string
+      description: "Neutral role label such as independent_reviewer_a, independent_reviewer_b, or domain_expert."
+    entry_id:
+      type: string
+      description: "Matching formalization.yaml entry id, when reviewing a catalog entry."
+    references_checked:
+      type: list
+      items: string
+      description: "Primary scientific references consulted during review."
+
+semantic_audit_mapping:
+  target_registry: "docs/SEMANTIC_AUDIT.md"
+  record_id_pattern: "SA-<entry_id>-v<n>"
+  infrastructure_record_pattern: "SA-INFRA-<Module>-v<n>"
+  rubric_version_field: "rubric_version"
+  rubric_version_value: "v0.5"
+  angles_field: "angles"
+  angle_keys:
+    correctness:
+      source_angle: "correctness"
+      allowed_values: [pass, pass_with_caveats, block]
+    physical_faithfulness:
+      source_angle: "physical-faithfulness"
+      allowed_values: [pass, pass_with_caveats, block]
+    reuse:
+      source_angle: "reuse"
+      allowed_values: [pass, pass_with_caveats, block]
+    scope:
+      source_angle: "scope"
+      allowed_values: [pass, pass_with_caveats, block]
+    attribution:
+      source_angle: "attribution"
+      allowed_values: [pass, pass_with_caveats, block]
+  single_reviewer_reduction:
+    any_block: "needs_revision"
+    else_any_pass_with_caveats: "verified_with_caveats"
+    else_all_pass: "verified_faithful"
+  dual_blind_reconciliation:
+    rule: "strictest_of_independent_reviewers"
+    precedence_order:
+      - needs_revision
+      - verified_with_caveats
+      - verified_faithful
+
+example_report:
+  rubric_version: "v0.5"
+  stage: 1
+  angle: "physical-faithfulness"
+  blocking: true
+  verdict: "pass_with_caveats"
+  target_commit: "0000000000000000000000000000000000000000"
+  target_paths:
+    - "ChemPaperLib/Thermodynamics/ClapeyronEquation.lean"
+  independent_clean_room: true
+  reviewer_role: "independent_reviewer_a"
+  entry_id: "M5-W34-ClapeyronEquation"
+  summary: "Slope formula and non-vacuous premise witness match classical phase coexistence; ideal-gas Clausius specialization clearly states its incompressible-liquid and constant-enthalpy window."
+  findings:
+    - severity: "minor"
+      file: "ChemPaperLib/Thermodynamics/ClapeyronEquation.lean"
+      line: 17
+      check_item: "PF-3"
+      evidence: "Module-header ## ModelAssumptions docstring states constant latent heat DeltaH without noting the dimensionless temperature range |DeltaT / T0| << 1 where DeltaC_p corrections remain negligible."
+      required_fix: "Add the explicit dimensionless validity window to the ## ModelAssumptions docstring before Chemlib promotion."
