@@ -12,36 +12,39 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - `infrastructure_module`：审计未登记为目录条目的基础依赖模块（`entry_id: null`，如 `ChemPaperLib/Foundations/Premises.lean`）；此类记录在文末单独成节，**绝不计入** `proved` 覆盖率的分子或分母。
 2. **只追加版本编号（`record_id`）**：
    - 目录条目使用 `SA-<entry_id>-v<n>`，基础设施模块使用 `SA-INFRA-<Module>-v<n>`；**既有记录永不原地修改**。
-   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。下方的 `derived_status` 列与覆盖率摘要是在提交 **`620b4b4ba67f82766f1aef1448e9a852e3248c7c`** 处计算的**静态 Markdown 快照**（现有 `scripts/check_repo.py` 尚未读取本文件或在 CI 中自动重算）；凡 PR 修改了任意 `watched_files` 路径、改动了已审条目在 `formalization.yaml` 中的 `verified_declarations`，或追加了新版本 `v<n>` 记录，均须同步重算并更新快照。
+   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。下方的 `derived_status` 列与覆盖率摘要是在提交 **`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`** 处计算的**静态 Markdown 快照**（现有 `scripts/check_repo.py` 尚未读取本文件或在 CI 中自动重算）；凡 PR 修改了任意 `watched_files` 路径、改动了已审条目在 `formalization.yaml` 中的 `verified_declarations`，或追加了新版本 `v<n>` 记录，均须同步重算并更新快照。
 3. **双条件失效规则**：
    - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空；**或**
      2. **声明集合漂移**（`catalog_entry` 强制）：该条目在目标 `HEAD` 的 `formalization.yaml` 中完整 `verified_declarations` 全名（FQN）集合与记录冻结的 `audited_declarations` 存在任意增、删或改名。
-   - **当前快照非失效核验（`620b4b4b`）**：对全部 21 条既有最新目录记录（16 条锚定于 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da` 的 `v1` 记录与 5 条锚定于 `77c4469cf3285981e6071408a87be529886de6ec` 的 `v2` 记录）以及 `SA-INFRA-Premises-v1`（锚定于 `9708f572`），`git diff --name-only <audited_commit>..620b4b4ba67f82766f1aef1448e9a852e3248c7c -- <watched_files>` 均为空，且其在 `620b4b4b` 的 `formalization.yaml` 中 `verified_declarations` 集合与 `audited_declarations` 完全一致。此前全部 18 条待审 Tier-0 目录条目（847 条已登记声明）均已在 `620b4b4ba67f82766f1aef1448e9a852e3248c7c` 上追加独立双盲 `v1` 记录（监听文件零变动、声明集合零漂移）。因此全部 39 条最新 Tier-0 目录记录（34 条 `v1` + 5 条 `v2`）与 `SA-INFRA-Premises-v1` 在 `620b4b4b` 处的 `derived_status` 均为 `current`，5 条保留的历史 `v1` 记录派生为 `superseded`。
+   - **当前快照非失效核验（`d3ab7113`）**：对全部 29 条未变动的最新目录记录（12 条锚定于 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da` 的 `v1` 记录、5 条锚定于 `77c4469cf3285981e6071408a87be529886de6ec` 的 `v2` 记录以及 12 条锚定于 `620b4b4ba67f82766f1aef1448e9a852e3248c7c` 的 `v1` 记录）与 `SA-INFRA-Premises-v1`（锚定于 `9708f572`），`git diff --name-only <audited_commit>..d3ab711339b6e37f6b96b70b94b4a8cf55a583b0 -- <watched_files>` 均为空，且其在 `d3ab7113` 的 `formalization.yaml` 中 `verified_declarations` 集合与 `audited_declarations` 完全一致。其余 10 条 Tier-0 目录条目（5 条在 PR #70 与 PR #72 修正后完成 `v1` 伴随论文措辞复审、4 条在剔除全局 `PAPERS.md` 后刷新未变动的 `9708f572` 伴随论文套件、1 条在 PR #69 保持行为不变的 `CollisionTheory.ModelAssumptions` 重构后刷新 `M4-W16-TransitionStateTheory`）均已在 `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0` 上追加独立双盲 `v2` 记录（监听文件零变动、声明集合零漂移）。因此全部 39 条最新 Tier-0 目录记录（24 条 `v1` + 15 条 `v2`）与 `SA-INFRA-Premises-v1` 在 `d3ab7113` 处的 `derived_status` 均为 `current`（**0 条 `stale`**），15 条保留的历史 `v1` 记录派生为 `superseded`。
 4. **双盲汇总口径与只读审计边界**：
-   - 每个被审对象均在其记录的 `audited_commit` 上（首批 `v1` 记录为 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`，复审/刷新 `v2` 记录为 `77c4469cf3285981e6071408a87be529886de6ec`，本批补全的 18 条 Tier-0 `v1` 记录为 `620b4b4ba67f82766f1aef1448e9a852e3248c7c`）由两个异构模型（**Claude Opus 5.5** 与 **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
+   - 每个被审对象均在其记录的 `audited_commit` 上（首批 `v1` 记录为 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`，首批 5 条 `v2` 复审/刷新记录为 `77c4469cf3285981e6071408a87be529886de6ec`，18 条 Tier-0 补全 `v1` 记录为 `620b4b4ba67f82766f1aef1448e9a852e3248c7c`，本批 10 条 `v2` 复审/刷新记录为 `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）由两个异构模型（**Claude Opus 5.5** 与 **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
    - 每条记录原样保留双方独立结论（`auditors.claude_opus_5_5`、`auditors.gpt_6_2_astra`），联合结论 `verdict` 按保守原则取较严者（`needs_revision` > `verified_with_caveats` > `verified_faithful`）。
    - 对全部 39 条已登记的 `catalog_entry` 记录，其 `standard_only` 公理档位来自仓库 CI 在 `audited_commit` 上的校验结果（`scripts/check_repo.py` → `scripts/verify_axioms.sh`）。各双盲语义审稿会话均未触发项目重构建，也未重跑 `scripts/verify_axioms.sh`；此外，在首批试点（5 条目录条目 + `Foundations/Premises.lean`）中，GPT-6.2-Astra 会话额外执行了只读 `lean --stdin` `#print axioms` 查询以及针对 `ChemPaperLib.Foundations.Premises` 命名空间全部 108 个常量的 `Lean.collectAxioms` 扫描（6 次调用均退出 `0`，观测公理并集均为 `{propext, Classical.choice, Quot.sound}`）。
+5. **常设 `watched_files` 与新套件准入政策**：
+   - **套件局部 `watched_files` 边界**：`watched_files` 仅跟踪模块或套件自身的 Lean 源码、直接内部 Lean 依赖、套件本地文档与手稿（`.md`、`.tex`、本地清单/脚本）以及锁定工具链清单（`lake-manifest.json`、`lean-toolchain`），明确排除全仓生成的聚合索引文件（`PAPERS.md`、`PAPERS.zh-CN.md`、`README.md`、`docs/domains.md`），避免无关目录新增触发误报失效；声明集合漂移仍通过比对 `formalization.yaml`（`verified_declarations`）强制约束。
+   - **新套件与重点条目准入预期**：后续新合入的前沿套件与重点目录条目在准入时应附带独立双盲语义审计记录，防止语义审计覆盖率随目录增长而回退。
 
 ## 覆盖率摘要
 
-Tier-0 核心审计名单共包含 **39 条去重 `proved` 目录条目**：**14** 条 A 组高引用枢纽、**12** 条 B 组伴随论文猜想套件（与 [`PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) 一一对应）以及 **13** 条 C 组代表性物理定律模块。仅 `scope: full_registered_decls`、`verdict ∈ {verified_faithful, verified_with_caveats}` 且 `derived_status: current` 的最新记录计入通过分子。
+Tier-0 核心审计名单共包含 **39 条去重 `proved` 目录条目**：**14** 条 A 组高引用枢纽、**12** 条 B 组伴随论文猜想套件（对应 [`PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) 第一节）以及 **13** 条 C 组代表性物理定律模块。仅 `scope: full_registered_decls`、`verdict ∈ {verified_faithful, verified_with_caveats}` 且 `derived_status: current` 的最新记录计入通过分子。
 
 | 指标 | 数量 | 占 Tier-0（39）比例 | 说明 |
 |---|---:|---:|---|
 | Tier-0 去重 `proved` 分母 | **39** | 100.0% | A 组 14 + B 组 12 + C 组 13 |
-| Tier-0 已审（`full_registered_decls`，`620b4b4b` 未失效） | **39** | **100.0%** | **34** 条通过 + **5** 条 `needs_revision`（**0** 条 `pending`、**0** 条 `stale`） |
-| `current` 通过（`full_registered_decls`，`620b4b4b` 未失效） | **34** | **87.2%** | **11** 条 `verified_faithful` + **23** 条 `verified_with_caveats` |
-| `needs_revision`（当前有效，不计入通过分子） | **5** | **12.8%** | 全部 5 项均为伴随论文文档/目录措辞精确度问题（零 Lean 证明缺陷）；见下方待修正队列 |
-| `pending`（Tier-0 待审余额） | **0** | 0.0% | Tier-0 名单 100% 审完（其余 486 条非 Tier-0 `proved` 条目待核定） |
+| Tier-0 已审（`full_registered_decls`，`d3ab7113` 未失效） | **39** | **100.0%** | **39** 条通过 + **0** 条 `needs_revision`（**0** 条 `pending`、**0** 条 `stale`） |
+| `current` 通过（`full_registered_decls`，`d3ab7113` 未失效） | **39** | **100.0%** | **11** 条 `verified_faithful` + **28** 条 `verified_with_caveats` |
+| `needs_revision`（当前有效，不计入通过分子） | **0** | **0.0%** | 历史上全部 6 项 `v1` `needs_revision`（`M4-W1-SpinHalf` + 5 项伴随论文措辞问题）均已修正并通过 `v2` 复审 |
+| `pending`（Tier-0 待审余额） | **0** | 0.0% | Tier-0 名单 100% 审完并通过（其余 486 条非 Tier-0 `proved` 条目待核定） |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 在 `620b4b4b` 处全部 40 条当前记录（39 条目录 + 1 条基础设施）零文件漂移、零声明漂移 |
-| `superseded`（历史替代） | **5** | — | 保留的历史 `v1` 记录（`M4-W1-SpinHalf`、`M2-GibbsPhaseRule`、`M4-W2-HammettEquation`、`M3-Chromatography`、`M4-W5-HenryLaw`） |
-| 已审目录条目覆盖已登记声明总数（39 个不同条目） | **1,314** | — | 既有 467 + 新增 847；与 `620b4b4b` 的 `formalization.yaml` 100% FQN 精确一致 |
+| `stale`（已失效） | **0** | 0.0% | 在 `d3ab7113` 处全部 40 条当前记录（39 条目录 + 1 条基础设施）零文件漂移、零声明漂移 |
+| `superseded`（历史替代） | **15** | — | 保留的历史 `v1` 记录（`77c4469c` 替代 5 条 + `d3ab7113` 替代 10 条） |
+| 已审目录条目覆盖已登记声明总数（39 个不同条目） | **1,314** | — | 与 `d3ab7113` 的 `formalization.yaml` 100% FQN 精确一致 |
 | 基础设施模块记录（不计入 `proved` 比例） | **1** | — | `SA-INFRA-Premises-v1`（`verified_faithful`、`current`，12 条顶层声明） |
-| 登记簿累计追加记录总数 | **45** | — | 21 条首批 `v1` + 5 条 `v2` + 18 条补全 `v1` + 1 条基础设施 `v1` |
+| 登记簿累计追加记录总数 | **55** | — | 21 条首批 `v1` + 5 条 `v2`（`77c4469c`）+ 18 条补全 `v1`（`620b4b4b`）+ 10 条 `v2`（`d3ab7113`）+ 1 条基础设施 `v1` |
 
-> **已解决项（`SA-M4-W1-SpinHalf-v1` → [`SA-M4-W1-SpinHalf-v2`](#sa-m4-w1-spinhalf-v2)）**：此前唯一 `v1` `needs_revision` 项 `M4-W1-SpinHalf` 已由 PR #66 修正并在 `77c4469c` 复审为 `verified_faithful`。随着其余 18 条 Tier-0 条目在 `620b4b4b` 全部完成双盲审计，Tier-0 已审覆盖率达到 **39 / 39（100.0%）**（**34 / 39 = 87.2%** 通过，**5 / 39 = 12.8%** `needs_revision`，5 项均为伴随论文文档/目录措辞问题、零 Lean 证明缺陷）。
+> **里程碑（`d3ab7113`）**：全部 **39 / 39（100.0%）** 条 Tier-0 `proved` 目录条目（共 1,314 条已登记声明）现已持有当前有效且通过的独立双模型盲审记录（**11** 条 `verified_faithful` + **28** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。此前全部历史 `v1` `needs_revision` 项均已解决并通过复核（`M4-W1-SpinHalf` 已在 `77c4469c` 完成语义复审并在 `d3ab7113` 确认非失效；PR #70 与 PR #72 修正的 5 项伴随论文措辞、复现与内核归属问题均已在 `d3ab7113` 完成语义复审）。
 
 ## 已审 Tier-0 目录条目总表（39 条）
 
@@ -61,18 +64,18 @@ Tier-0 核心审计名单共包含 **39 条去重 `proved` 目录条目**：**14
 | [`SA-M2-GibbsDuhem-v1`](#sa-m2-gibbsduhem-v1) | `M2-GibbsDuhem` | A 组（枢纽） | `ChemPaperLib/Thermodynamics/GibbsDuhem.lean` | 7 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
 | [`SA-M2-Stoichiometry-v1`](#sa-m2-stoichiometry-v1) | `M2-Stoichiometry` | A 组（枢纽） | `ChemPaperLib/Foundations/Stoichiometry.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
 | [`SA-M4-W5-MicrocanonicalEnsemble-v1`](#sa-m4-w5-microcanonicalensemble-v1) | `M4-W5-MicrocanonicalEnsemble` | A 组（枢纽） | `ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-UniversalIonization-v1`](#sa-conjecture-universalionization-v1) | `Conjecture-UniversalIonization` | B 组（伴随论文） | `Conjectures/UniversalIonization` | 62 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-ElectrocatalysisGlobalLimits-v1`](#sa-conjecture-electrocatalysisgloballimits-v1) | `Conjecture-ElectrocatalysisGlobalLimits` | B 组（伴随论文） | `Conjectures/ElectrocatalysisGlobalLimits` | 51 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-LowerEndotacticPersistence-v1`](#sa-conjecture-lowerendotacticpersistence-v1) | `Conjecture-LowerEndotacticPersistence` | B 组（伴随论文） | `Conjectures/LowerEndotacticPersistence` | 14 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-Conjecture-PerdewSun-ExactExchangeBound-v1`](#sa-conjecture-perdewsun-exactexchangebound-v1) | `Conjecture-PerdewSun-ExactExchangeBound` | B 组（伴随论文） | `Conjectures/PerdewSunFx` | 61 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-Conjecture-UniversalIonization-v2`](#sa-conjecture-universalionization-v2) | `Conjecture-UniversalIonization` | B 组（伴随论文） | `Conjectures/UniversalIonization` | 62 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-Conjecture-ElectrocatalysisGlobalLimits-v2`](#sa-conjecture-electrocatalysisgloballimits-v2) | `Conjecture-ElectrocatalysisGlobalLimits` | B 组（伴随论文） | `Conjectures/ElectrocatalysisGlobalLimits` | 51 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-Conjecture-LowerEndotacticPersistence-v2`](#sa-conjecture-lowerendotacticpersistence-v2) | `Conjecture-LowerEndotacticPersistence` | B 组（伴随论文） | `Conjectures/LowerEndotacticPersistence` | 14 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
+| [`SA-Conjecture-PerdewSun-ExactExchangeBound-v2`](#sa-conjecture-perdewsun-exactexchangebound-v2) | `Conjecture-PerdewSun-ExactExchangeBound` | B 组（伴随论文） | `Conjectures/PerdewSunFx` | 61 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-Conjecture-LJ8-GlobalOptimality-v1`](#sa-conjecture-lj8-globaloptimality-v1) | `Conjecture-LJ8-GlobalOptimality` | B 组（伴随论文） | `Conjectures/LJ8GlobalMin` | 78 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-Conjecture-Be-IonizationBound-v1`](#sa-conjecture-be-ionizationbound-v1) | `Conjecture-Be-IonizationBound` | B 组（伴随论文） | `Conjectures/BeIonization` | 23 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v1`](#sa-conjecture-muller-atomicq2-powerthreshold-v1) | `Conjecture-Muller-AtomicQ2-PowerThreshold` | B 组（伴随论文） | `Conjectures/MullerQ2Atomic` | 149 | `verified_with_caveats` | `needs_revision` | **`needs_revision`** | `current` |
-| [`SA-Conjecture-2DLJ5to7-GlobalOptimality-v1`](#sa-conjecture-2dlj5to7-globaloptimality-v1) | `Conjecture-2DLJ5to7-GlobalOptimality` | B 组（伴随论文） | `Conjectures/MorseAnd2DLJ` | 106 | `verified_with_caveats` | `needs_revision` | **`needs_revision`** | `current` |
-| [`SA-Conjecture-CatalysisHopf-ERK-v1`](#sa-conjecture-catalysishopf-erk-v1) | `Conjecture-CatalysisHopf-ERK` | B 组（伴随论文） | `Conjectures/CatalysisHopfERK` | 102 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `current` |
+| [`SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v2`](#sa-conjecture-muller-atomicq2-powerthreshold-v2) | `Conjecture-Muller-AtomicQ2-PowerThreshold` | B 组（伴随论文） | `Conjectures/MullerQ2Atomic` | 149 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-Conjecture-2DLJ5to7-GlobalOptimality-v2`](#sa-conjecture-2dlj5to7-globaloptimality-v2) | `Conjecture-2DLJ5to7-GlobalOptimality` | B 组（伴随论文） | `Conjectures/MorseAnd2DLJ` | 106 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-Conjecture-CatalysisHopf-ERK-v2`](#sa-conjecture-catalysishopf-erk-v2) | `Conjecture-CatalysisHopf-ERK` | B 组（伴随论文） | `Conjectures/CatalysisHopfERK` | 102 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-Conjecture-PhaseEq-NRTL-Wilson-v1`](#sa-conjecture-phaseeq-nrtl-wilson-v1) | `Conjecture-PhaseEq-NRTL-Wilson` | B 组（伴随论文） | `Conjectures/PhaseEqThermo` | 106 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-FancherHorowitz-TUR-v1`](#sa-conjecture-fancherhorowitz-tur-v1) | `Conjecture-FancherHorowitz-TUR` | B 组（伴随论文） | `Conjectures/FancherHorowitz` | 63 | `verified_with_caveats` | `needs_revision` | **`needs_revision`** | `current` |
-| [`SA-Conjecture-Mohar-MedianEigenvalues-v1`](#sa-conjecture-mohar-medianeigenvalues-v1) | `Conjecture-Mohar-MedianEigenvalues` | B 组（伴随论文） | `Conjectures/Mohar` | 64 | `verified_with_caveats` | `needs_revision` | **`needs_revision`** | `current` |
+| [`SA-Conjecture-FancherHorowitz-TUR-v2`](#sa-conjecture-fancherhorowitz-tur-v2) | `Conjecture-FancherHorowitz-TUR` | B 组（伴随论文） | `Conjectures/FancherHorowitz` | 63 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-Conjecture-Mohar-MedianEigenvalues-v2`](#sa-conjecture-mohar-medianeigenvalues-v2) | `Conjecture-Mohar-MedianEigenvalues` | B 组（伴随论文） | `Conjectures/Mohar` | 64 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M4-W1-NernstEquation-v1`](#sa-m4-w1-nernstequation-v1) | `M4-W1-NernstEquation` | C 组（物理定律） | `ChemPaperLib/Electrochemistry/NernstEquation.lean` | 23 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M5-W25-ThermalDesorption-v1`](#sa-m5-w25-thermaldesorption-v1) | `M5-W25-ThermalDesorption` | C 组（物理定律） | `ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean` | 40 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M2-GibbsPhaseRule-v2`](#sa-m2-gibbsphaserule-v2) | `M2-GibbsPhaseRule` | C 组（物理定律） | `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean` | 17 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
@@ -84,12 +87,12 @@ Tier-0 核心审计名单共包含 **39 条去重 `proved` 目录条目**：**14
 | [`SA-M4-W5-DulongPetit-v1`](#sa-m4-w5-dulongpetit-v1) | `M4-W5-DulongPetit` | C 组（物理定律） | `ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean` | 16 | `verified_with_caveats` | `verified_faithful` | **`verified_with_caveats`** | `current` |
 | [`SA-M4-W10-OsmoticVirial-v1`](#sa-m4-w10-osmoticvirial-v1) | `M4-W10-OsmoticVirial` | C 组（物理定律） | `ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M3-FloryHuggins-v1`](#sa-m3-floryhuggins-v1) | `M3-FloryHuggins` | C 组（物理定律） | `ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean` | 24 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M4-W16-TransitionStateTheory-v1`](#sa-m4-w16-transitionstatetheory-v1) | `M4-W16-TransitionStateTheory` | C 组（物理定律） | `ChemPaperLib/Kinetics/TransitionStateTheory.lean` | 15 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-M4-W16-TransitionStateTheory-v2`](#sa-m4-w16-transitionstatetheory-v2) | `M4-W16-TransitionStateTheory` | C 组（物理定律） | `ChemPaperLib/Kinetics/TransitionStateTheory.lean` | 15 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M5-W33-DetailedBalance-v1`](#sa-m5-w33-detailedbalance-v1) | `M5-W33-DetailedBalance` | C 组（物理定律） | `ChemPaperLib/Kinetics/DetailedBalance.lean` | 19 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
 
-### 保留的历史 `superseded` 记录（5 条）
+### 保留的历史 `superseded` 记录（15 条）
 
-遵循只追加不改写原则，以下 5 条 `v1` 记录在日志中逐字节保留（保留其原始 `9708f572` 快照 YAML），在 `620b4b4b` 处的派生状态为 `superseded`：
+遵循只追加不改写原则，以下 15 条 `v1` 记录在日志中逐字节保留（保留其原始 `9708f572` 或 `620b4b4b` 快照 YAML），在 `d3ab7113` 处的派生状态为 `superseded`：
 
 | 历史记录 | 条目 ID | `v1` 结论 | 替代记录 | 原因 |
 |---|---|---|---|---|
@@ -98,22 +101,24 @@ Tier-0 核心审计名单共包含 **39 条去重 `proved` 目录条目**：**14
 | [`SA-M4-W2-HammettEquation-v1`](#sa-m4-w2-hammettequation-v1) | `M4-W2-HammettEquation` | `verified_with_caveats` | [`SA-M4-W2-HammettEquation-v2`](#sa-m4-w2-hammettequation-v2) | `v1` 监听全局 `docs/domains.md`；在 `77c4469c` 刷新 |
 | [`SA-M3-Chromatography-v1`](#sa-m3-chromatography-v1) | `M3-Chromatography` | `verified_faithful` | [`SA-M3-Chromatography-v2`](#sa-m3-chromatography-v2) | `v1` 监听全局 `docs/domains.md`；在 `77c4469c` 刷新 |
 | [`SA-M4-W5-HenryLaw-v1`](#sa-m4-w5-henrylaw-v1) | `M4-W5-HenryLaw` | `verified_with_caveats` | [`SA-M4-W5-HenryLaw-v2`](#sa-m4-w5-henrylaw-v2) | `v1` 监听全局 `docs/domains.md`；在 `77c4469c` 刷新 |
+| [`SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v1`](#sa-conjecture-muller-atomicq2-powerthreshold-v1) | `Conjecture-Muller-AtomicQ2-PowerThreshold` | `needs_revision` | [`SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v2`](#sa-conjecture-muller-atomicq2-powerthreshold-v2) | PR #70 与 PR #72 修正伴随论文措辞与复现口径后在 `d3ab7113` 复审 |
+| [`SA-Conjecture-2DLJ5to7-GlobalOptimality-v1`](#sa-conjecture-2dlj5to7-globaloptimality-v1) | `Conjecture-2DLJ5to7-GlobalOptimality` | `needs_revision` | [`SA-Conjecture-2DLJ5to7-GlobalOptimality-v2`](#sa-conjecture-2dlj5to7-globaloptimality-v2) | PR #70 与 PR #72 修正伴随论文措辞与证书分布说明后在 `d3ab7113` 复审 |
+| [`SA-Conjecture-CatalysisHopf-ERK-v1`](#sa-conjecture-catalysishopf-erk-v1) | `Conjecture-CatalysisHopf-ERK` | `needs_revision` | [`SA-Conjecture-CatalysisHopf-ERK-v2`](#sa-conjecture-catalysishopf-erk-v2) | PR #70 与 PR #72 修正根数、复现命令与内核归属口径后在 `d3ab7113` 复审 |
+| [`SA-Conjecture-FancherHorowitz-TUR-v1`](#sa-conjecture-fancherhorowitz-tur-v1) | `Conjecture-FancherHorowitz-TUR` | `needs_revision` | [`SA-Conjecture-FancherHorowitz-TUR-v2`](#sa-conjecture-fancherhorowitz-tur-v2) | PR #70 与 PR #72 修正逼近措辞、外部枚举分层与清单统计后在 `d3ab7113` 复审 |
+| [`SA-Conjecture-Mohar-MedianEigenvalues-v1`](#sa-conjecture-mohar-medianeigenvalues-v1) | `Conjecture-Mohar-MedianEigenvalues` | `needs_revision` | [`SA-Conjecture-Mohar-MedianEigenvalues-v2`](#sa-conjecture-mohar-medianeigenvalues-v2) | PR #70 与 PR #72 修正证据归属、命名空间/脚本名与尾测度口径后在 `d3ab7113` 复审 |
+| [`SA-Conjecture-UniversalIonization-v1`](#sa-conjecture-universalionization-v1) | `Conjecture-UniversalIonization` | `verified_with_caveats` | [`SA-Conjecture-UniversalIonization-v2`](#sa-conjecture-universalionization-v2) | `v1` 监听全局 `PAPERS.md`；套件源码未改动，在 `d3ab7113` 刷新 |
+| [`SA-Conjecture-ElectrocatalysisGlobalLimits-v1`](#sa-conjecture-electrocatalysisgloballimits-v1) | `Conjecture-ElectrocatalysisGlobalLimits` | `verified_with_caveats` | [`SA-Conjecture-ElectrocatalysisGlobalLimits-v2`](#sa-conjecture-electrocatalysisgloballimits-v2) | `v1` 监听全局 `PAPERS.md`；套件源码未改动，在 `d3ab7113` 刷新 |
+| [`SA-Conjecture-LowerEndotacticPersistence-v1`](#sa-conjecture-lowerendotacticpersistence-v1) | `Conjecture-LowerEndotacticPersistence` | `verified_faithful` | [`SA-Conjecture-LowerEndotacticPersistence-v2`](#sa-conjecture-lowerendotacticpersistence-v2) | `v1` 监听全局 `PAPERS.md`；套件源码未改动，在 `d3ab7113` 刷新 |
+| [`SA-Conjecture-PerdewSun-ExactExchangeBound-v1`](#sa-conjecture-perdewsun-exactexchangebound-v1) | `Conjecture-PerdewSun-ExactExchangeBound` | `verified_with_caveats` | [`SA-Conjecture-PerdewSun-ExactExchangeBound-v2`](#sa-conjecture-perdewsun-exactexchangebound-v2) | `v1` 监听全局 `PAPERS.md`；套件源码未改动，在 `d3ab7113` 刷新 |
+| [`SA-M4-W16-TransitionStateTheory-v1`](#sa-m4-w16-transitionstatetheory-v1) | `M4-W16-TransitionStateTheory` | `verified_with_caveats` | [`SA-M4-W16-TransitionStateTheory-v2`](#sa-m4-w16-transitionstatetheory-v2) | 监听依赖 `CollisionTheory.lean` 在 PR #69 完成保持行为不变的重构；在 `d3ab7113` 刷新 |
 
 ## 待审 Tier-0 目录条目（0 条）
 
-全部 **39 / 39（100.0%）** 条 Tier-0 `proved` 目录条目均已在 `620b4b4b` 完成独立双模型盲审（Tier-0 `pending` 为 **0**）。[`formalization.yaml`](../../formalization.yaml) 中其余 **486** 条非 Tier-0 `proved` 条目（`525 - 39`）仍处于 `pending`（待核定），留待 Tier-1 审计扩展。
+全部 **39 / 39（100.0%）** 条 Tier-0 `proved` 目录条目均已在 `d3ab7113` 通过独立双模型盲审（Tier-0 `pending` 为 **0**）。[`formalization.yaml`](../../formalization.yaml) 中其余 **486** 条非 Tier-0 `proved` 条目（`525 - 39`，涵盖全部 7 套 `Papers/` 套件、其余未审猜想/comparator 条目及 `core_library` 核心库模块）仍处于 `pending`（待核定），留待 Tier-1 审计扩展。
 
-## 可执行的 `needs_revision` 修正队列（5 条）
+## 可执行的 `needs_revision` 修正队列（0 条）
 
-当前全部 5 项 `needs_revision` 结论均为伴随论文的文档、复现命令或目录标题措辞精确度问题（**0 条损坏的 Lean 证明**，**0** `sorry`/`axiom`/`native_decide`）。修正下表所列文本并追加双盲 `v2` 复审记录，即可将 Tier-0 通过率推进至 **39 / 39（100.0%）**：
-
-| # | 记录 / 条目 ID | 套件路径 | 文档 / 目录措辞问题 | `v2` 复审最小修正方向 |
-|---:|---|---|---|---|
-| 1 | [`SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v1`](#sa-conjecture-muller-atomicq2-powerthreshold-v1) | `Conjectures/MullerQ2Atomic` | `formalization.yaml` 与 `PAPERS.md:34` 遗漏双侧 CHF 与幂泛函结论的模型接口条件限定及外部 FLSS (2007) Prop. 12 `α = 1/2` 端点；`paper/sections/05_chf.tex:58–60` 误称“无空间重叠”（实为相反自旋轨道正交）；残留 `Lean v4.34.1` | 在目录与 `PAPERS.md` 补齐模型前提并标明 FLSS Prop. 12；更正 `05_chf.tex:58–60`；更新 `v4.34.1` → `v4.36.0` |
-| 2 | [`SA-Conjecture-2DLJ5to7-GlobalOptimality-v1`](#sa-conjecture-2dlj5to7-globaloptimality-v1) | `Conjectures/MorseAnd2DLJ` | `paper/main.tex:78` 无限定将 `LJ_5`/`LJ_6` 最优结构标为 `C_s`（正文及 `master_lj2d_4_7_report.json` 中 `point_group` 为 `null`，仅参考几何具 `C_s`）；`main.tex:605` 称三文件*每条*刚性定理均限 `CollisionFree`（`sliced_hessian_strict_minimum` 不含）；残留 `Lean 4.34.1` | 在 `main.tex:78` 将 `C_s` 限定于参考几何；在 `main.tex:605` 收窄至构型级定理；更新 `4.34.1` → `v4.36.0` |
-| 3 | [`SA-Conjecture-CatalysisHopf-ERK-v1`](#sa-conjecture-catalysishopf-erk-v1) | `Conjectures/CatalysisHopfERK` | `DERIVATION.md:252` 将 `P_7` 误写为“五个正根”（实为 6 个正根：5 个物理正根 + `(3.69, 3.70)` 内 1 个非物理正根）；`paper/main.tex:1136` 缺 `--profile standard_only` 与 `Conjectures.` 前缀；残留 `Lean 4.34.1`；`main.tex` 专论 8 条 ERK 定理而 `PAPERS.md:36` 计 102 条 | `DERIVATION.md:252` 改为“五个物理正根”；修正 `main.tex:1136` 命令并更新 `4.34.1` → `v4.36.0`；明示 8/102 子套件对应 |
-| 4 | [`SA-Conjecture-FancherHorowitz-TUR-v1`](#sa-conjecture-fancherhorowitz-tur-v1) | `Conjectures/FancherHorowitz` | `DERIVATION.md:17` 误称 `1/4` 由严格正有限速率“达到”（Lean 证任意逼近 `\|obsResponse - 1/4\| < δ`，该定理未确立有限正速率下的精确达到）；`paper/main.tex:143` 未标明 `N ≤ 5` SI 定理 1 枚举与 `1/4` 下界的外部计算分层；`main.tex:728, 737` 未区分 `224` 条公共定理与 `formalization.yaml` 已登记 `63` 条的口径，且残留 `FancherHorowitz.lean` 与 `v4.34.1` | `DERIVATION.md:17` 改为任意逼近；在 `main.tex:143` 补齐外部枚举与下界分层；在 `main.tex:728, 737` 保留双计数并明示口径（24 个 Lean 文件共 `224` 条公共定理 / `formalization.yaml` 登记 `63` 条），同步 `Main.lean`、`v4.36.0` |
-| 5 | [`SA-Conjecture-Mohar-MedianEigenvalues-v1`](#sa-conjecture-mohar-medianeigenvalues-v1) | `Conjectures/Mohar` | `paper/main.tex:118` 将 `λ_ℓ(G_0) = -2` 整项标为 Lean 核验（Lean 证 `≤ -2`，等号属解析推导）；`main.tex:168, 781–795` 将 78 顶点图迹标为 Lean 核验（`Conjecture62Extensions.lean` 硬编码 9 元组）；`main.tex:64, 823` 命名空间拆为 `7/53/4` 而非 `17/43/4` 并引用不存在的 `verify_mohar.sh`/`verify_extensions.sh` | 在 `main.tex:118` 区分 Lean `≤ -2` 与解析 `= -2`；在 `main.tex:168, 781–795` 标明图→矩为外部计算；在 `main.tex:64, 823` 修正 `17/43/4` 与实际脚本名 |
+在 `d3ab7113` 处当前开放的 `needs_revision` 项为 **0**。此前全部 5 项伴随论文措辞、复现与内核归属问题（`Conjecture-Muller-AtomicQ2-PowerThreshold`、`Conjecture-2DLJ5to7-GlobalOptimality`、`Conjecture-CatalysisHopf-ERK`、`Conjecture-FancherHorowitz-TUR` 与 `Conjecture-Mohar-MedianEigenvalues`）均已在 PR #70 与 PR #72 中修正，并由下方追加的 `v2` 记录复审通过。下一阶段面向未审 `Papers/` 套件与 `core_library` 模块的开放审计任务见 [`GETTING_STARTED_TASKS.md`](GETTING_STARTED_TASKS.md#赛道-1--语义保真审计零-lean-门槛)。
 
 ## 目录条目审计记录（`audit_kind: catalog_entry`）
 
@@ -3753,6 +3758,1814 @@ scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.Extensions.No
   MoharGeneral.mohar_non_pp_upper_gap MoharGeneral.mohar_non_pp_triangle_free_lower_gap MoharGeneral.mohar_d4_connected_nonbipartite_upper_gap \
   MoharGeneral.mohar_d7_upper_gap MoharGeneral.mohar_d7_triangle_free_lower_gap MoharGeneral.mohar_d11_upper_gap \
   MoharGeneral.mohar_d11_triangle_free_lower_gap
+```
+
+## 追加的 v2 复审与刷新记录（d3ab7113）
+
+以下 10 条独立双盲 `v2` 记录均锚定于 `audited_commit: d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`（紧随 PR #69、PR #70、PR #71 之后的 PR #72 提交）。这批记录一并完成此前全部 5 项 `v1` 伴随论文措辞、复现与内核归属问题的复审通过，刷新 4 套源码未变动的 `9708f572` 伴随论文套件并依常设套件局部监听政策从 `watched_files` 移除全局 `PAPERS.md`，并在 PR #69 保持行为不变的 `CollisionTheory.ModelAssumptions` 重构后刷新 `M4-W16-TransitionStateTheory`。全部 10 个条目（共 687 条已登记声明）的每条 FQN 均与 `formalization.yaml` 逐字一致，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`，使 Tier-0 语义审计通过覆盖率达到 **39 / 39（100.0%）**（**0 条 `needs_revision`**、**0 条 `stale`**、**0 条 `pending`**）。
+
+### SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v2
+
+```yaml
+record_id: SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v2
+audit_kind: catalog_entry
+entry_id: Conjecture-Muller-AtomicQ2-PowerThreshold
+module: Conjectures/MullerQ2Atomic
+watched_files:
+  - Conjectures/MullerQ2Atomic/CHFContinuumDisproof.lean
+  - Conjectures/MullerQ2Atomic/Main.lean
+  - Conjectures/MullerQ2Atomic/MullerQ2NeonContinuum.lean
+  - Conjectures/MullerQ2Atomic/MullerQ2ShellMechanism.lean
+  - Conjectures/MullerQ2Atomic/PowerFunctionalSharpThreshold.lean
+  - Conjectures/MullerQ2Atomic/DERIVATION.md
+  - Conjectures/MullerQ2Atomic/README.md
+  - Conjectures/MullerQ2Atomic/paper/main.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/01_introduction.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/02_setting.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/03_mechanism.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/04_main_theorem.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/05_chf.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/06_power.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/07_verification.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/08_exploratory.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/09_discussion.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/10_ai_disclosure.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/11_data_availability.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: d3ab711339b6e37f6b96b70b94b4a8cf55a583b0
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 149
+audited_declarations:
+  - MullerQ2ShellMechanism.mp2Monopole_eq
+  - MullerQ2ShellMechanism.mullerMonopole_square
+  - MullerQ2ShellMechanism.mullerMonopole_lower
+  - MullerQ2ShellMechanism.mullerMonopoleOpt_eq
+  - MullerQ2ShellMechanism.mullerMonopole_minimum
+  - MullerQ2ShellMechanism.monopole_muller_minus_mp2
+  - MullerQ2ShellMechanism.monopole_gap_zero_at_K1
+  - MullerQ2ShellMechanism.monopole_gap_pos_of_two_le
+  - MullerQ2ShellMechanism.monopole_mp2_ratio
+  - MullerQ2ShellMechanism.resolvent_identity
+  - MullerQ2ShellMechanism.resolvent_residual_upper
+  - MullerQ2ShellMechanism.resolvent_muller_lower
+  - MullerQ2ShellMechanism.sylvester_equation
+  - MullerQ2ShellMechanism.sylvester_minimum
+  - MullerQ2ShellMechanism.sylvester_posSemidef
+  - MullerQ2ShellMechanism.centrifugal_comparison
+  - MullerQ2ShellMechanism.high_l_telescoping
+  - MullerQ2ShellMechanism.high_l_sum_bound
+  - MullerQ2ShellMechanism.hydrogenic_slater_condon_table
+  - MullerQ2ShellMechanism.mullerN2Core_eq
+  - MullerQ2ShellMechanism.neon_closed_shell_agrees
+  - MullerQ2ShellMechanism.neon_first_order_energy_exact
+  - MullerQ2ShellMechanism.neon_zeroth_order_energy_exact
+  - MullerQ2ShellMechanism.li_fci_levels_exact
+  - MullerQ2ShellMechanism.li_fci_hamiltonian_diagonal
+  - MullerQ2ShellMechanism.li_fci_energy_exact
+  - MullerQ2ShellMechanism.li_fci_ground_energy
+  - MullerQ2ShellMechanism.li_muller_strictly_below_fci
+  - CHFContinuumDisproof.occupation_split
+  - CHFContinuumDisproof.occupation_polynomial
+  - CHFContinuumDisproof.occupation_le_sqrt
+  - CHFContinuumDisproof.finite_rank_functional_ordering
+  - CHFContinuumDisproof.single_site_self_interaction
+  - CHFContinuumDisproof.single_site_self_interaction_neg
+  - CHFContinuumDisproof.ims_gradient_identity
+  - CHFContinuumDisproof.ims_differentiated_partition
+  - CHFContinuumDisproof.ims_trigonometric_gradient
+  - CHFContinuumDisproof.ims_trigonometric_partition_derivatives
+  - CHFContinuumDisproof.ims_pointwise_quadratic_form
+  - CHFContinuumDisproof.hydrogen_ims_lower
+  - CHFContinuumDisproof.ims_integrated_quadratic_form
+  - CHFContinuumDisproof.hydrogen_radial_moment
+  - CHFContinuumDisproof.hydrogen_1s_direct_radial_integral
+  - CHFContinuumDisproof.hydrogen_transition_radial_integral
+  - CHFContinuumDisproof.sto_spin_trial_expansion
+  - CHFContinuumDisproof.sto_trial_formula
+  - CHFContinuumDisproof.sto_trial_strict_upper
+  - CHFContinuumDisproof.pi_lt_twenty_two_sevenths
+  - CHFContinuumDisproof.ims_rational_lower
+  - CHFContinuumDisproof.sto_ims_gap_20
+  - CHFContinuumDisproof.sto_ims_gap_24
+  - CHFContinuumDisproof.sto_ims_gap_32
+  - CHFContinuumDisproof.sto_ims_gap_48
+  - CHFContinuumDisproof.sto_ims_gap_64
+  - CHFContinuumDisproof.chf_h2plus_continuum_upper_bound_disproof
+  - CHFContinuumDisproof.chf_h2plus_continuum_at_twenty
+  - CHFContinuumDisproof.hydrogen_trial_expansion
+  - CHFContinuumDisproof.neutral_hydrogen_trial_strict_upper
+  - CHFContinuumDisproof.neutral_hydrogen_exact_ground
+  - CHFContinuumDisproof.chf_neutral_hydrogen_upper_bound_disproof
+  - CHFContinuumDisproof.hydrogen_cutoff_1s_radial_integral
+  - CHFContinuumDisproof.hydrogen_cutoff_2p_radial_integral
+  - CHFContinuumDisproof.exp_neg_nat_upper
+  - CHFContinuumDisproof.hydrogen_cutoff_tail_bounds
+  - CHFContinuumDisproof.hydrogen_cutoff_errors
+  - CHFContinuumDisproof.hydrogen_coupling_gt_one_sixty_fourth
+  - CHFContinuumDisproof.hydrogen_cutoff_exchange_lower
+  - CHFContinuumDisproof.cutoff_hydrogen_site_upper
+  - CHFContinuumDisproof.neutral_h2_intersite_kernel
+  - CHFContinuumDisproof.chf_neutral_h2_continuum_upper_bound_disproof
+  - CHFContinuumDisproof.neutral_h2_gap_positive
+  - PowerFunctionalSharpThreshold.power_young_minimum
+  - PowerFunctionalSharpThreshold.power_young_scaled
+  - PowerFunctionalSharpThreshold.chf_rounding_strict
+  - PowerFunctionalSharpThreshold.chf_rounding_nonneg
+  - PowerFunctionalSharpThreshold.low_energy_excess
+  - PowerFunctionalSharpThreshold.tail_power_trace
+  - PowerFunctionalSharpThreshold.leading_two_trace_bound
+  - PowerFunctionalSharpThreshold.chf_correction_trace_weights
+  - PowerFunctionalSharpThreshold.power_natural_orbital_rounding
+  - PowerFunctionalSharpThreshold.chf_natural_orbital_rounding
+  - PowerFunctionalSharpThreshold.pair_coupling_radial_formula
+  - PowerFunctionalSharpThreshold.pair_drop_exact
+  - PowerFunctionalSharpThreshold.rayleigh_quotient_drop
+  - PowerFunctionalSharpThreshold.hf_square_completion
+  - PowerFunctionalSharpThreshold.radial_response_slope_upper
+  - PowerFunctionalSharpThreshold.hf_reference_lower_scaled
+  - PowerFunctionalSharpThreshold.centered_rayleigh_quotient
+  - PowerFunctionalSharpThreshold.two_determinant_reference_upper
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_le_hf
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_inf_mono
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.muller_le_power_and_hf
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.hf_reference_lower
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.exact_reference_upper
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.chf_eq_hf
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_lower_from_rounding
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_one_eq_hf
+  - PowerFunctionalSharpThreshold.heLikeContinuumModel_nonempty
+  - PowerFunctionalSharpThreshold.chf_he_like_lower_bound_disproof
+  - PowerFunctionalSharpThreshold.power_functional_alpha_one
+  - PowerFunctionalSharpThreshold.chf_he_like_gap_positive
+  - PowerFunctionalSharpThreshold.power_functional_sharp_threshold_general
+  - PowerFunctionalSharpThreshold.power_functional_alpha_three_quarters
+  - PowerFunctionalSharpThreshold.power_functional_alpha_two_thirds
+  - PowerFunctionalSharpThreshold.power_functional_alpha_three_fifths
+  - PowerFunctionalSharpThreshold.power_gap_positive
+  - MullerQ2NeonContinuum.loss_constants
+  - MullerQ2NeonContinuum.offset_constants
+  - MullerQ2NeonContinuum.spectral_gap
+  - MullerQ2NeonContinuum.shifted_kinetic_form
+  - MullerQ2NeonContinuum.localization_norms
+  - MullerQ2NeonContinuum.trace_sqrt_bound
+  - MullerQ2NeonContinuum.core_coulomb
+  - MullerQ2NeonContinuum.prelocalization
+  - MullerQ2NeonContinuum.prelocalization_quadratic
+  - MullerQ2NeonContinuum.localized_quadratic_loss
+  - MullerQ2NeonContinuum.localized_spectral_cut
+  - MullerQ2NeonContinuum.rounding
+  - MullerQ2NeonContinuum.rounding_angular_multiplicities
+  - MullerQ2NeonContinuum.rounding_norms
+  - MullerQ2NeonContinuum.exchange_monotonicity
+  - MullerQ2NeonContinuum.virtual_projection_identity
+  - MullerQ2NeonContinuum.virtual_projection
+  - MullerQ2NeonContinuum.virtual_remainder
+  - MullerQ2NeonContinuum.virtual_square_completion
+  - MullerQ2NeonContinuum.singles_projection_identity
+  - MullerQ2NeonContinuum.singles_projection
+  - MullerQ2NeonContinuum.singles_remainder
+  - MullerQ2NeonContinuum.singles_square_completion
+  - MullerQ2NeonContinuum.angular_tail_constant
+  - MullerQ2NeonContinuum.angular_tail_sum
+  - MullerQ2NeonContinuum.muller_sturmian_offsets
+  - MullerQ2NeonContinuum.muller_angular_tail
+  - MullerQ2NeonContinuum.muller_lower_scaled
+  - MullerQ2NeonContinuum.shifted_ten_electron_form
+  - MullerQ2NeonContinuum.exact_trial_interaction_bound
+  - MullerQ2NeonContinuum.ten_electron_pair_bound
+  - MullerQ2NeonContinuum.trial_receipt_constants
+  - MullerQ2NeonContinuum.exact_trial_certificate
+  - MullerQ2NeonContinuum.trial_rayleigh_identity
+  - MullerQ2NeonContinuum.normalized_offset_upper
+  - MullerQ2NeonContinuum.exact_trial_rayleigh_upper
+  - MullerQ2NeonContinuum.NeonContinuumModel.muller_lower
+  - MullerQ2NeonContinuum.NeonContinuumModel.exact_upper
+  - MullerQ2NeonContinuum.finite_charge_cutoff
+  - MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof
+  - MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof_nat
+  - MullerQ2NeonContinuum.muller_q2_neon_continuum_asymptotic
+  - MullerQ2NeonContinuum.neon_continuum_model_nonvacuous
+```
+
+- **`checks.symbol`**：四个证明模块中的全部 149 条已登记 FQN（`MullerQ2ShellMechanism` 28、`CHFContinuumDisproof` 43、`PowerFunctionalSharpThreshold` 35、`MullerQ2NeonContinuum` 43）均唯一解析到公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。套件全部 5 个 Lean 模块、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变，`formalization.yaml` 中的 149 条声明清单无变动。
+- **`checks.premises`**：与 `v1` 一致：类氖反驳消费 `NeonContinuumModel` 与 `Z ≥ 933035176847`（`MullerQ2NeonContinuum.lean:40, 1006, 1086`）；CHF 连续域上界反驳消费 `HydrogenIMSData`、`HydrogenSTOData` 与严格间隙前提（`CHFContinuumDisproof.lean:331–356`）；双电子下界与幂泛函阈值定理消费 `HeLikeContinuumModel`（`PowerFunctionalSharpThreshold.lean:572, 861, 871, 894`），并配有显式非空见证（`neon_continuum_model_nonvacuous`、`heLikeContinuumModel_nonempty`）。
+- **`checks.strength`**：`v1` 提出的全部文档、物理表述与复现问题均已在 `d3ab7113`（PR #70 与 PR #72）妥善修正且未引入新偏差：（1）`formalization.yaml:1725`、`PAPERS.md:44`、`DERIVATION.md:1` 与 `README.md` 均明确限定双侧 CHF 连续域反驳与幂泛函违例阈值（`α ∈ (1/2, 1]`）以连续域模型接口为条件，并标明 `α = 1/2` 端点下界引自 Frank–Lieb–Seiringer–Siedentop (2007) Prop. 12；（2）`paper/sections/05_chf.tex:58–61` 将错误的“无空间重叠”更正为两个 `1s` 空间轨道具有非零空间重叠、而相反自旋使自旋轨道正交从而交叉交换项为零；（3）`07_verification.tex` 与 `11_data_availability.tex` 中全部残留 `Lean v4.34.1` 已更新为 `v4.36.0`（全套件检索 0 命中）；（4）`07_verification.tex` 与 `11_data_availability.tex` 准确描述了 `scripts/verify_axioms.sh` 逐条输出 `[standard_only]` 与 `cmp` 覆盖校验的实际行为（移除虚构的 `PASS` 汇总行），更正四个证明模块直接位于 `Conjectures/MullerQ2Atomic/` 根目录（非 `Lean/` 子目录）且有理端点已内嵌于 `MullerQ2NeonContinuum.lean`，并将仓内可运行的 Lean 验证与未随仓分发的外部 Sturmian/有限 `Z` Python 流程明确分离。
+- **`boundaries`**：已披露的范围边界沿用 `v1`：连续域反驳在抽象模型接口上量化，未在 Lean 中形式化 `N` 电子 Schrödinger 算子；非空见证仅证明代数相容性，不实例化物理库仑原子；`α = 1/2` 端点依赖外部 FLSS (2007) Prop. 12；外部 105 位 Sturmian 与有限 `Z` 证书生成脚本（`sturmian.py`、`finite_z.py`、`verify_finite_z_chain.py`）未随本仓分发。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/MullerQ2Atomic/paper/main.tex` 及 `sections/01–11*.tex`（Zenodo DOI `10.5281/zenodo.25106416`）；Frank, Lieb, Seiringer & Siedentop (2007), Prop. 12。`620b4b4b..d3ab7113` 差异仅涉及 `DERIVATION.md`、`README.md`、`paper/sections/{05_chf,07_verification,11_data_availability}.tex` 与 `formalization.yaml` 条目标题（0 处 `.lean` 改动）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.MullerQ2Atomic.MullerQ2ShellMechanism \
+  MullerQ2ShellMechanism.mp2Monopole_eq MullerQ2ShellMechanism.mullerMonopole_square MullerQ2ShellMechanism.mullerMonopole_lower \
+  MullerQ2ShellMechanism.mullerMonopoleOpt_eq MullerQ2ShellMechanism.mullerMonopole_minimum MullerQ2ShellMechanism.monopole_muller_minus_mp2 \
+  MullerQ2ShellMechanism.monopole_gap_zero_at_K1 MullerQ2ShellMechanism.monopole_gap_pos_of_two_le MullerQ2ShellMechanism.monopole_mp2_ratio \
+  MullerQ2ShellMechanism.resolvent_identity MullerQ2ShellMechanism.resolvent_residual_upper MullerQ2ShellMechanism.resolvent_muller_lower \
+  MullerQ2ShellMechanism.sylvester_equation MullerQ2ShellMechanism.sylvester_minimum MullerQ2ShellMechanism.sylvester_posSemidef \
+  MullerQ2ShellMechanism.centrifugal_comparison MullerQ2ShellMechanism.high_l_telescoping MullerQ2ShellMechanism.high_l_sum_bound \
+  MullerQ2ShellMechanism.hydrogenic_slater_condon_table MullerQ2ShellMechanism.mullerN2Core_eq MullerQ2ShellMechanism.neon_closed_shell_agrees \
+  MullerQ2ShellMechanism.neon_first_order_energy_exact MullerQ2ShellMechanism.neon_zeroth_order_energy_exact MullerQ2ShellMechanism.li_fci_levels_exact \
+  MullerQ2ShellMechanism.li_fci_hamiltonian_diagonal MullerQ2ShellMechanism.li_fci_energy_exact MullerQ2ShellMechanism.li_fci_ground_energy \
+  MullerQ2ShellMechanism.li_muller_strictly_below_fci
+scripts/verify_axioms.sh --profile standard_only Conjectures.MullerQ2Atomic.CHFContinuumDisproof \
+  CHFContinuumDisproof.occupation_split CHFContinuumDisproof.occupation_polynomial CHFContinuumDisproof.occupation_le_sqrt \
+  CHFContinuumDisproof.finite_rank_functional_ordering CHFContinuumDisproof.single_site_self_interaction CHFContinuumDisproof.single_site_self_interaction_neg \
+  CHFContinuumDisproof.ims_gradient_identity CHFContinuumDisproof.ims_differentiated_partition CHFContinuumDisproof.ims_trigonometric_gradient \
+  CHFContinuumDisproof.ims_trigonometric_partition_derivatives CHFContinuumDisproof.ims_pointwise_quadratic_form CHFContinuumDisproof.hydrogen_ims_lower \
+  CHFContinuumDisproof.ims_integrated_quadratic_form CHFContinuumDisproof.hydrogen_radial_moment CHFContinuumDisproof.hydrogen_1s_direct_radial_integral \
+  CHFContinuumDisproof.hydrogen_transition_radial_integral CHFContinuumDisproof.sto_spin_trial_expansion CHFContinuumDisproof.sto_trial_formula \
+  CHFContinuumDisproof.sto_trial_strict_upper CHFContinuumDisproof.pi_lt_twenty_two_sevenths CHFContinuumDisproof.ims_rational_lower \
+  CHFContinuumDisproof.sto_ims_gap_20 CHFContinuumDisproof.sto_ims_gap_24 CHFContinuumDisproof.sto_ims_gap_32 \
+  CHFContinuumDisproof.sto_ims_gap_48 CHFContinuumDisproof.sto_ims_gap_64 CHFContinuumDisproof.chf_h2plus_continuum_upper_bound_disproof \
+  CHFContinuumDisproof.chf_h2plus_continuum_at_twenty CHFContinuumDisproof.hydrogen_trial_expansion CHFContinuumDisproof.neutral_hydrogen_trial_strict_upper \
+  CHFContinuumDisproof.neutral_hydrogen_exact_ground CHFContinuumDisproof.chf_neutral_hydrogen_upper_bound_disproof CHFContinuumDisproof.hydrogen_cutoff_1s_radial_integral \
+  CHFContinuumDisproof.hydrogen_cutoff_2p_radial_integral CHFContinuumDisproof.exp_neg_nat_upper CHFContinuumDisproof.hydrogen_cutoff_tail_bounds \
+  CHFContinuumDisproof.hydrogen_cutoff_errors CHFContinuumDisproof.hydrogen_coupling_gt_one_sixty_fourth CHFContinuumDisproof.hydrogen_cutoff_exchange_lower \
+  CHFContinuumDisproof.cutoff_hydrogen_site_upper CHFContinuumDisproof.neutral_h2_intersite_kernel CHFContinuumDisproof.chf_neutral_h2_continuum_upper_bound_disproof \
+  CHFContinuumDisproof.neutral_h2_gap_positive
+scripts/verify_axioms.sh --profile standard_only Conjectures.MullerQ2Atomic.PowerFunctionalSharpThreshold \
+  PowerFunctionalSharpThreshold.power_young_minimum PowerFunctionalSharpThreshold.power_young_scaled PowerFunctionalSharpThreshold.chf_rounding_strict \
+  PowerFunctionalSharpThreshold.chf_rounding_nonneg PowerFunctionalSharpThreshold.low_energy_excess PowerFunctionalSharpThreshold.tail_power_trace \
+  PowerFunctionalSharpThreshold.leading_two_trace_bound PowerFunctionalSharpThreshold.chf_correction_trace_weights PowerFunctionalSharpThreshold.power_natural_orbital_rounding \
+  PowerFunctionalSharpThreshold.chf_natural_orbital_rounding PowerFunctionalSharpThreshold.pair_coupling_radial_formula PowerFunctionalSharpThreshold.pair_drop_exact \
+  PowerFunctionalSharpThreshold.rayleigh_quotient_drop PowerFunctionalSharpThreshold.hf_square_completion PowerFunctionalSharpThreshold.radial_response_slope_upper \
+  PowerFunctionalSharpThreshold.hf_reference_lower_scaled PowerFunctionalSharpThreshold.centered_rayleigh_quotient PowerFunctionalSharpThreshold.two_determinant_reference_upper \
+  PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_le_hf PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_inf_mono PowerFunctionalSharpThreshold.HeLikeContinuumModel.muller_le_power_and_hf \
+  PowerFunctionalSharpThreshold.HeLikeContinuumModel.hf_reference_lower PowerFunctionalSharpThreshold.HeLikeContinuumModel.exact_reference_upper PowerFunctionalSharpThreshold.HeLikeContinuumModel.chf_eq_hf \
+  PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_lower_from_rounding PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_one_eq_hf PowerFunctionalSharpThreshold.heLikeContinuumModel_nonempty \
+  PowerFunctionalSharpThreshold.chf_he_like_lower_bound_disproof PowerFunctionalSharpThreshold.power_functional_alpha_one PowerFunctionalSharpThreshold.chf_he_like_gap_positive \
+  PowerFunctionalSharpThreshold.power_functional_sharp_threshold_general PowerFunctionalSharpThreshold.power_functional_alpha_three_quarters PowerFunctionalSharpThreshold.power_functional_alpha_two_thirds \
+  PowerFunctionalSharpThreshold.power_functional_alpha_three_fifths PowerFunctionalSharpThreshold.power_gap_positive
+scripts/verify_axioms.sh --profile standard_only Conjectures.MullerQ2Atomic.MullerQ2NeonContinuum \
+  MullerQ2NeonContinuum.loss_constants MullerQ2NeonContinuum.offset_constants MullerQ2NeonContinuum.spectral_gap \
+  MullerQ2NeonContinuum.shifted_kinetic_form MullerQ2NeonContinuum.localization_norms MullerQ2NeonContinuum.trace_sqrt_bound \
+  MullerQ2NeonContinuum.core_coulomb MullerQ2NeonContinuum.prelocalization MullerQ2NeonContinuum.prelocalization_quadratic \
+  MullerQ2NeonContinuum.localized_quadratic_loss MullerQ2NeonContinuum.localized_spectral_cut MullerQ2NeonContinuum.rounding \
+  MullerQ2NeonContinuum.rounding_angular_multiplicities MullerQ2NeonContinuum.rounding_norms MullerQ2NeonContinuum.exchange_monotonicity \
+  MullerQ2NeonContinuum.virtual_projection_identity MullerQ2NeonContinuum.virtual_projection MullerQ2NeonContinuum.virtual_remainder \
+  MullerQ2NeonContinuum.virtual_square_completion MullerQ2NeonContinuum.singles_projection_identity MullerQ2NeonContinuum.singles_projection \
+  MullerQ2NeonContinuum.singles_remainder MullerQ2NeonContinuum.singles_square_completion MullerQ2NeonContinuum.angular_tail_constant \
+  MullerQ2NeonContinuum.angular_tail_sum MullerQ2NeonContinuum.muller_sturmian_offsets MullerQ2NeonContinuum.muller_angular_tail \
+  MullerQ2NeonContinuum.muller_lower_scaled MullerQ2NeonContinuum.shifted_ten_electron_form MullerQ2NeonContinuum.exact_trial_interaction_bound \
+  MullerQ2NeonContinuum.ten_electron_pair_bound MullerQ2NeonContinuum.trial_receipt_constants MullerQ2NeonContinuum.exact_trial_certificate \
+  MullerQ2NeonContinuum.trial_rayleigh_identity MullerQ2NeonContinuum.normalized_offset_upper MullerQ2NeonContinuum.exact_trial_rayleigh_upper \
+  MullerQ2NeonContinuum.NeonContinuumModel.muller_lower MullerQ2NeonContinuum.NeonContinuumModel.exact_upper MullerQ2NeonContinuum.finite_charge_cutoff \
+  MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof_nat MullerQ2NeonContinuum.muller_q2_neon_continuum_asymptotic \
+  MullerQ2NeonContinuum.neon_continuum_model_nonvacuous
+```
+
+### SA-Conjecture-2DLJ5to7-GlobalOptimality-v2
+
+```yaml
+record_id: SA-Conjecture-2DLJ5to7-GlobalOptimality-v2
+audit_kind: catalog_entry
+entry_id: Conjecture-2DLJ5to7-GlobalOptimality
+module: Conjectures/MorseAnd2DLJ
+watched_files:
+  - Conjectures/MorseAnd2DLJ/GeneralRigidityUniqueness.lean
+  - Conjectures/MorseAnd2DLJ/GeneralSoundnessKernel.lean
+  - Conjectures/MorseAnd2DLJ/LJ2DSeparationAndWitness.lean
+  - Conjectures/MorseAnd2DLJ/Main.lean
+  - Conjectures/MorseAnd2DLJ/MorseSeparationAndTransition.lean
+  - Conjectures/MorseAnd2DLJ/DERIVATION.md
+  - Conjectures/MorseAnd2DLJ/README.md
+  - Conjectures/MorseAnd2DLJ/certificates/manifest.json
+  - Conjectures/MorseAnd2DLJ/certificates/master_lj2d_4_7_report.json
+  - Conjectures/MorseAnd2DLJ/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: d3ab711339b6e37f6b96b70b94b4a8cf55a583b0
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-Conjecture-2DLJ5to7-GlobalOptimality-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 106
+audited_declarations:
+  - GeneralSoundnessKernel.edge_inner_eq_sqDist
+  - GeneralSoundnessKernel.traceless_tensor_gram_sum_squares
+  - GeneralSoundnessKernel.traceless_tensor_gram_psd
+  - GeneralSoundnessKernel.traceless_tensor_gram_psd_dim2
+  - GeneralSoundnessKernel.traceless_tensor_gram_psd_dim3
+  - GeneralSoundnessKernel.lifted_tensor_entry_eq
+  - GeneralSoundnessKernel.traceless_tensor_lifted_cut_nonneg
+  - GeneralSoundnessKernel.centered_gram_psd
+  - GeneralSoundnessKernel.centered_gram_sqDist
+  - GeneralSoundnessKernel.centered_gram_eq_double_centered
+  - GeneralSoundnessKernel.double_centered_distance_psd
+  - GeneralSoundnessKernel.centered_gram_trace_sq_le
+  - GeneralSoundnessKernel.sum_sqDist
+  - GeneralSoundnessKernel.sum_sqDist_sq
+  - GeneralSoundnessKernel.rank_d_distance_moment_ineq
+  - GeneralSoundnessKernel.rank_d_distance_moment_ineq_dim2
+  - GeneralSoundnessKernel.rank_d_distance_moment_ineq_dim3
+  - GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq
+  - GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq_dim2
+  - GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq_dim3
+  - GeneralSoundnessKernel.shor_lift_psd
+  - GeneralSoundnessKernel.lp_sdp_dual_certificate_sound
+  - GeneralSoundnessKernel.farkas_infeasibility_sound
+  - GeneralSoundnessKernel.lp_sdp_dual_certificate_sound_of_zero_residual
+  - GeneralSoundnessKernel.farkas_infeasibility_sound_of_zero_residual
+  - GeneralSoundnessKernel.unordered_pairs_card
+  - GeneralSoundnessKernel.energy_ge_weak_edge_count
+  - GeneralSoundnessKernel.weak_edge_count_le
+  - GeneralSoundnessKernel.retained_pairs_card
+  - GeneralSoundnessKernel.incident_pairs_card
+  - GeneralSoundnessKernel.vertex_deletion_energy_lower_bound
+  - GeneralRigidityUniqueness.projector_frobenius_contraction
+  - GeneralRigidityUniqueness.gram_from_squared_distances
+  - GeneralRigidityUniqueness.gram_frob_le_half_dist_sq
+  - GeneralRigidityUniqueness.gram_diff_eq_sym_product
+  - GeneralRigidityUniqueness.sym_product_frobenius_lower
+  - GeneralRigidityUniqueness.procrustes_configuration_gram_lower
+  - GeneralRigidityUniqueness.procrustes_cross_gram_square_lower
+  - GeneralRigidityUniqueness.procrustes_cross_gram_lower
+  - GeneralRigidityUniqueness.procrustes_midpoint_gram_lower
+  - GeneralRigidityUniqueness.procrustes_displacement_bound
+  - GeneralRigidityUniqueness.orthogonal_group_isCompact
+  - GeneralRigidityUniqueness.exists_orthogonal_procrustes
+  - GeneralRigidityUniqueness.procrustes_cross_posSemidef
+  - GeneralRigidityUniqueness.procrustes_orthogonal_to_rigid_motions
+  - GeneralRigidityUniqueness.procrustes_gram_bound
+  - GeneralRigidityUniqueness.procrustes_displacement_le_gram_error
+  - GeneralRigidityUniqueness.centered_center
+  - GeneralRigidityUniqueness.gram_center
+  - GeneralRigidityUniqueness.procrustes_glue_of_gram_bound
+  - GeneralRigidityUniqueness.congruent_collisionFree
+  - GeneralRigidityUniqueness.procrustes_glue_of_distance_bound
+  - GeneralRigidityUniqueness.pairEnergy_symmetryInvariant
+  - GeneralRigidityUniqueness.taylor_second_order_integral_remainder
+  - GeneralRigidityUniqueness.taylor_second_order_integral_coercivity
+  - GeneralRigidityUniqueness.gershgorin_lower_bound
+  - GeneralRigidityUniqueness.gershgorin_posDef
+  - GeneralRigidityUniqueness.sliced_hessian_integral_coercivity
+  - GeneralRigidityUniqueness.sliced_hessian_strict_minimum
+  - GeneralRigidityUniqueness.isOpen_collisionFree
+  - GeneralRigidityUniqueness.congruent_globalMinimizer
+  - GeneralRigidityUniqueness.global_minimizer_stationary
+  - GeneralRigidityUniqueness.global_optimality_and_uniqueness_assembly
+  - GeneralRigidityUniqueness.global_optimality_and_uniqueness_of_stationary_gluing
+  - LJ2DSeparationAndWitness.ljPair_ge_neg_one
+  - LJ2DSeparationAndWitness.ljPair_strictAntiOn
+  - LJ2DSeparationAndWitness.ljPair_strictMonoOn
+  - LJ2DSeparationAndWitness.ljPair_eq_neg_one_iff
+  - LJ2DSeparationAndWitness.ljPair_ge_neg_tau_iff_branches
+  - LJ2DSeparationAndWitness.ljPair_eliminates_short_weak
+  - LJ2DSeparationAndWitness.lj2d_3_global_min_and_unique
+  - LJ2DSeparationAndWitness.lj2d_3_equilateral_witness
+  - LJ2DSeparationAndWitness.lj2d_4_witness_upper_bound
+  - LJ2DSeparationAndWitness.lj2d_5_witness_upper_bound
+  - LJ2DSeparationAndWitness.lj2d_6_witness_upper_bound
+  - LJ2DSeparationAndWitness.lj2d_7_witness_upper_bound
+  - LJ2DSeparationAndWitness.lj2d_8_witness_upper_bound
+  - LJ2DSeparationAndWitness.lj2d_7_centered_hexagon_upper_bound
+  - LJ2DSeparationAndWitness.lj2d_sublevel_star_budget_rmin
+  - LJ2DSeparationAndWitness.ljEnergy_hasDerivAt_translateParticle_zero
+  - LJ2DSeparationAndWitness.lj2d_stationary_axial_force_balance
+  - LJ2DSeparationAndWitness.lj2d_stationary_virial_zero
+  - LJ2DSeparationAndWitness.plane_four_points_max_sqDist_ge_two_rmin_sq
+  - MorseSeparationAndTransition.morsePair_ge_neg_one
+  - MorseSeparationAndTransition.morsePair_eq_neg_one_iff
+  - MorseSeparationAndTransition.morsePair_strictAntiOn
+  - MorseSeparationAndTransition.morsePair_strictMonoOn
+  - MorseSeparationAndTransition.morseU_sq_hasDerivAt
+  - MorseSeparationAndTransition.morseU_sq_second_deriv
+  - MorseSeparationAndTransition.morseU_sq_second_deriv_pos
+  - MorseSeparationAndTransition.morseU_sq_strictConvexOn
+  - MorseSeparationAndTransition.exp_taylor_lower_bound
+  - MorseSeparationAndTransition.exp_taylor_upper_bound
+  - MorseSeparationAndTransition.morse4_global_min_and_unique
+  - MorseSeparationAndTransition.morse4_tetrahedron_attains
+  - MorseSeparationAndTransition.morse_sublevel_star_budget_rmin
+  - MorseSeparationAndTransition.morse_stationary_virial_zero
+  - MorseSeparationAndTransition.morse_stationary_axial_force_balance
+  - MorseSeparationAndTransition.morse8_witnesses_collisionFree
+  - MorseSeparationAndTransition.morse8_rho3_D2d_upper_bound
+  - MorseSeparationAndTransition.morse8_rho6_Cs_upper_bound
+  - MorseSeparationAndTransition.morse8_rho3_D2d_lt_Cs
+  - MorseSeparationAndTransition.morse8_rho6_Cs_lt_D2d
+  - MorseSeparationAndTransition.exists_morse8_energy_crossover
+  - MorseSeparationAndTransition.morse8_D2d_not_equiv_Cs
+  - MorseSeparationAndTransition.morse8_structural_phase_transition
+```
+
+- **`checks.symbol`**：四个模块中的全部 106 条已登记 FQN（`GeneralSoundnessKernel` 31、`GeneralRigidityUniqueness` 33、`LJ2DSeparationAndWitness` 19、`MorseSeparationAndTransition` 23，即 83 条平面 + 23 条 Morse）均唯一解析到公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。全部 5 个 Lean 文件、2 份证书元数据 JSON、本条目在 `formalization.yaml` 中的登记块、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变。
+- **`checks.premises`**：与 `v1` 一致：`sliced_hessian_strict_minimum`（`GeneralRigidityUniqueness.lean:1074`）在抽象 `{E}`、`{Y}`、`SlicedHessianCertificate`、`Stationary` 与 `rigidSlice` 上陈述，不含 `CollisionFree` 前提；`GlobalMinimizer` 与两条全局唯一性拼装定理（`GeneralRigidityUniqueness.lean:1104, 1135, 1158`）在 `CollisionFree` 域上量化并要求排除/局域化前提；`lj2d_sublevel_star_budget_rmin`（`LJ2DSeparationAndWitness.lean:374`）同样不含 `CollisionFree`。
+- **`checks.strength`**：`v1` 提出的全部手稿精确度与复现问题均已在 `d3ab7113`（PR #70 与 PR #72）修正并通过源码核验：（1）`paper/main.tex:78` 与结论段（`main.tex:653`）将 `LJ_5`/`LJ_6` 的 `C_s` 明确限定于参考几何，并说明 Layer B 仅对 `N = 7`（`C_6v`）执行了精确点群认证，与 `certificates/master_lj2d_4_7_report.json`（4–6 级 `point_group: null`、7 级 `"C6v"`）完全一致；（2）`paper/main.tex:605–607` 将 `CollisionFree` 准确收窄至构型级全局最小性、见证、唯一性拼装及碰撞敏感能量/分离定理，同时明示抽象刚性、切片 Hessian 强制性与 `lj2d_sublevel_star_budget_rmin` 不带该前提；（3）全部残留 `Lean 4.34.1` 已更新为 `v4.36.0`（全套件检索 0 命中）；（4）`paper/main.tex:613–646` 清晰区分仓内跟踪的两份元数据文件（`certificates/manifest.json`、`certificates/master_lj2d_4_7_report.json`）与尚待外部 Zenodo 寄存的 198 份证书本体（194 份压缩文件 + 4 份层级文件）及 `lj2d/verify_lj2d_4_7.py`，并给出精确的 Lake 目标与逐模块 `verify_axioms.sh` 参数。
+- **`boundaries`**：已披露的范围边界沿用 `v1`：`N = 5, 6, 7` 的全局最优性（以及专属于 `N = 7` 的精确 `E_7^*` 与 `C_6v` 点群认证）由 Layer A 有条件 Lean 拼装定理与外部 198 证书无求解器 Python 回放共同构成（`master_lj2d_4_7_report.json` 记录作者侧 `total_failures: 0`，仅靠本仓检出无法运行完整 Layer B 回放）；论文所述“83 条公开定理”指三个平面模块（`31 + 33 + 19`），不含 23 条已登记 Morse 声明。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/MorseAnd2DLJ/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106421`；`DERIVATION.md`；`certificates/master_lj2d_4_7_report.json`）。`620b4b4b..d3ab7113` 套件差异仅涉及 `paper/main.tex`（0 处 `.lean`/`.json`/`formalization.yaml` 改动）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.MorseAnd2DLJ.GeneralSoundnessKernel \
+  GeneralSoundnessKernel.edge_inner_eq_sqDist GeneralSoundnessKernel.traceless_tensor_gram_sum_squares GeneralSoundnessKernel.traceless_tensor_gram_psd \
+  GeneralSoundnessKernel.traceless_tensor_gram_psd_dim2 GeneralSoundnessKernel.traceless_tensor_gram_psd_dim3 GeneralSoundnessKernel.lifted_tensor_entry_eq \
+  GeneralSoundnessKernel.traceless_tensor_lifted_cut_nonneg GeneralSoundnessKernel.centered_gram_psd GeneralSoundnessKernel.centered_gram_sqDist \
+  GeneralSoundnessKernel.centered_gram_eq_double_centered GeneralSoundnessKernel.double_centered_distance_psd GeneralSoundnessKernel.centered_gram_trace_sq_le \
+  GeneralSoundnessKernel.sum_sqDist GeneralSoundnessKernel.sum_sqDist_sq GeneralSoundnessKernel.rank_d_distance_moment_ineq \
+  GeneralSoundnessKernel.rank_d_distance_moment_ineq_dim2 GeneralSoundnessKernel.rank_d_distance_moment_ineq_dim3 GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq \
+  GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq_dim2 GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq_dim3 GeneralSoundnessKernel.shor_lift_psd \
+  GeneralSoundnessKernel.lp_sdp_dual_certificate_sound GeneralSoundnessKernel.farkas_infeasibility_sound GeneralSoundnessKernel.lp_sdp_dual_certificate_sound_of_zero_residual \
+  GeneralSoundnessKernel.farkas_infeasibility_sound_of_zero_residual GeneralSoundnessKernel.unordered_pairs_card GeneralSoundnessKernel.energy_ge_weak_edge_count \
+  GeneralSoundnessKernel.weak_edge_count_le GeneralSoundnessKernel.retained_pairs_card GeneralSoundnessKernel.incident_pairs_card \
+  GeneralSoundnessKernel.vertex_deletion_energy_lower_bound
+scripts/verify_axioms.sh --profile standard_only Conjectures.MorseAnd2DLJ.GeneralRigidityUniqueness \
+  GeneralRigidityUniqueness.projector_frobenius_contraction GeneralRigidityUniqueness.gram_from_squared_distances GeneralRigidityUniqueness.gram_frob_le_half_dist_sq \
+  GeneralRigidityUniqueness.gram_diff_eq_sym_product GeneralRigidityUniqueness.sym_product_frobenius_lower GeneralRigidityUniqueness.procrustes_configuration_gram_lower \
+  GeneralRigidityUniqueness.procrustes_cross_gram_square_lower GeneralRigidityUniqueness.procrustes_cross_gram_lower GeneralRigidityUniqueness.procrustes_midpoint_gram_lower \
+  GeneralRigidityUniqueness.procrustes_displacement_bound GeneralRigidityUniqueness.orthogonal_group_isCompact GeneralRigidityUniqueness.exists_orthogonal_procrustes \
+  GeneralRigidityUniqueness.procrustes_cross_posSemidef GeneralRigidityUniqueness.procrustes_orthogonal_to_rigid_motions GeneralRigidityUniqueness.procrustes_gram_bound \
+  GeneralRigidityUniqueness.procrustes_displacement_le_gram_error GeneralRigidityUniqueness.centered_center GeneralRigidityUniqueness.gram_center \
+  GeneralRigidityUniqueness.procrustes_glue_of_gram_bound GeneralRigidityUniqueness.congruent_collisionFree GeneralRigidityUniqueness.procrustes_glue_of_distance_bound \
+  GeneralRigidityUniqueness.pairEnergy_symmetryInvariant GeneralRigidityUniqueness.taylor_second_order_integral_remainder GeneralRigidityUniqueness.taylor_second_order_integral_coercivity \
+  GeneralRigidityUniqueness.gershgorin_lower_bound GeneralRigidityUniqueness.gershgorin_posDef GeneralRigidityUniqueness.sliced_hessian_integral_coercivity \
+  GeneralRigidityUniqueness.sliced_hessian_strict_minimum GeneralRigidityUniqueness.isOpen_collisionFree GeneralRigidityUniqueness.congruent_globalMinimizer \
+  GeneralRigidityUniqueness.global_minimizer_stationary GeneralRigidityUniqueness.global_optimality_and_uniqueness_assembly GeneralRigidityUniqueness.global_optimality_and_uniqueness_of_stationary_gluing
+scripts/verify_axioms.sh --profile standard_only Conjectures.MorseAnd2DLJ.LJ2DSeparationAndWitness \
+  LJ2DSeparationAndWitness.ljPair_ge_neg_one LJ2DSeparationAndWitness.ljPair_strictAntiOn LJ2DSeparationAndWitness.ljPair_strictMonoOn \
+  LJ2DSeparationAndWitness.ljPair_eq_neg_one_iff LJ2DSeparationAndWitness.ljPair_ge_neg_tau_iff_branches LJ2DSeparationAndWitness.ljPair_eliminates_short_weak \
+  LJ2DSeparationAndWitness.lj2d_3_global_min_and_unique LJ2DSeparationAndWitness.lj2d_3_equilateral_witness LJ2DSeparationAndWitness.lj2d_4_witness_upper_bound \
+  LJ2DSeparationAndWitness.lj2d_5_witness_upper_bound LJ2DSeparationAndWitness.lj2d_6_witness_upper_bound LJ2DSeparationAndWitness.lj2d_7_witness_upper_bound \
+  LJ2DSeparationAndWitness.lj2d_8_witness_upper_bound LJ2DSeparationAndWitness.lj2d_7_centered_hexagon_upper_bound LJ2DSeparationAndWitness.lj2d_sublevel_star_budget_rmin \
+  LJ2DSeparationAndWitness.ljEnergy_hasDerivAt_translateParticle_zero LJ2DSeparationAndWitness.lj2d_stationary_axial_force_balance LJ2DSeparationAndWitness.lj2d_stationary_virial_zero \
+  LJ2DSeparationAndWitness.plane_four_points_max_sqDist_ge_two_rmin_sq
+scripts/verify_axioms.sh --profile standard_only Conjectures.MorseAnd2DLJ.MorseSeparationAndTransition \
+  MorseSeparationAndTransition.morsePair_ge_neg_one MorseSeparationAndTransition.morsePair_eq_neg_one_iff MorseSeparationAndTransition.morsePair_strictAntiOn \
+  MorseSeparationAndTransition.morsePair_strictMonoOn MorseSeparationAndTransition.morseU_sq_hasDerivAt MorseSeparationAndTransition.morseU_sq_second_deriv \
+  MorseSeparationAndTransition.morseU_sq_second_deriv_pos MorseSeparationAndTransition.morseU_sq_strictConvexOn MorseSeparationAndTransition.exp_taylor_lower_bound \
+  MorseSeparationAndTransition.exp_taylor_upper_bound MorseSeparationAndTransition.morse4_global_min_and_unique MorseSeparationAndTransition.morse4_tetrahedron_attains \
+  MorseSeparationAndTransition.morse_sublevel_star_budget_rmin MorseSeparationAndTransition.morse_stationary_virial_zero MorseSeparationAndTransition.morse_stationary_axial_force_balance \
+  MorseSeparationAndTransition.morse8_witnesses_collisionFree MorseSeparationAndTransition.morse8_rho3_D2d_upper_bound MorseSeparationAndTransition.morse8_rho6_Cs_upper_bound \
+  MorseSeparationAndTransition.morse8_rho3_D2d_lt_Cs MorseSeparationAndTransition.morse8_rho6_Cs_lt_D2d MorseSeparationAndTransition.exists_morse8_energy_crossover \
+  MorseSeparationAndTransition.morse8_D2d_not_equiv_Cs MorseSeparationAndTransition.morse8_structural_phase_transition
+```
+
+### SA-Conjecture-CatalysisHopf-ERK-v2
+
+```yaml
+record_id: SA-Conjecture-CatalysisHopf-ERK-v2
+audit_kind: catalog_entry
+entry_id: Conjecture-CatalysisHopf-ERK
+module: Conjectures/CatalysisHopfERK
+watched_files:
+  - Conjectures/CatalysisHopfERK/ERK/CurveDifferentiation.lean
+  - Conjectures/CatalysisHopfERK/ERK/Defs.lean
+  - Conjectures/CatalysisHopfERK/ERK/Degree.lean
+  - Conjectures/CatalysisHopfERK/ERK/Elimination.lean
+  - Conjectures/CatalysisHopfERK/ERK/Frames.lean
+  - Conjectures/CatalysisHopfERK/ERK/FullPolynomialMatrix.lean
+  - Conjectures/CatalysisHopfERK/ERK/FullStability.lean
+  - Conjectures/CatalysisHopfERK/ERK/Gershgorin.lean
+  - Conjectures/CatalysisHopfERK/ERK/IntervalMatrix.lean
+  - Conjectures/CatalysisHopfERK/ERK/Jacobian.lean
+  - Conjectures/CatalysisHopfERK/ERK/JacobianEntries.lean
+  - Conjectures/CatalysisHopfERK/ERK/KineticMinor.lean
+  - Conjectures/CatalysisHopfERK/ERK/KonZeroPolynomialMatrix.lean
+  - Conjectures/CatalysisHopfERK/ERK/KonZeroStability.lean
+  - Conjectures/CatalysisHopfERK/ERK/NegativeBranch.lean
+  - Conjectures/CatalysisHopfERK/ERK/Nonphysical.lean
+  - Conjectures/CatalysisHopfERK/ERK/ODE.lean
+  - Conjectures/CatalysisHopfERK/ERK/PhysicalBranch.lean
+  - Conjectures/CatalysisHopfERK/ERK/Quadratic.lean
+  - Conjectures/CatalysisHopfERK/ERK/Reduction.lean
+  - Conjectures/CatalysisHopfERK/ERK/RootIntervals.lean
+  - Conjectures/CatalysisHopfERK/ERK/Sharpness.lean
+  - Conjectures/CatalysisHopfERK/ERK/Slope.lean
+  - Conjectures/CatalysisHopfERK/ERK/StabilitySign.lean
+  - Conjectures/CatalysisHopfERK/ERK/StableCount.lean
+  - Conjectures/CatalysisHopfERK/ERK/StableWitnesses.lean
+  - Conjectures/CatalysisHopfERK/ERK/Statement.lean
+  - Conjectures/CatalysisHopfERK/ERK/Stoichiometry.lean
+  - Conjectures/CatalysisHopfERK/ERK/Tangents.lean
+  - Conjectures/CatalysisHopfERK/ERK/UpperBound.lean
+  - Conjectures/CatalysisHopfERK/ERK/WitnessFull.lean
+  - Conjectures/CatalysisHopfERK/ERK/WitnessKonZero.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Certificates.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Counterexamples.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Crossing.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Defs.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Exclusions.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Hurwitz.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Lyapunov.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Minimality.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net4Hopf.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net4Lyapunov.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net4MinimalRank2.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net5Hopf.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net5Lyapunov.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net5Simultaneous.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/NetLVReverseBimolecular.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/PlanarNetworks.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Spectral.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Statement.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/TwoSpeciesBoundary.lean
+  - Conjectures/CatalysisHopfERK/Main.lean
+  - Conjectures/CatalysisHopfERK/scripts/feliu_kaihnsa/Exclusions.lean
+  - ChemPaperLib/Kinetics/MassAction.lean
+  - ChemPaperLib/Kinetics/Network.lean
+  - Conjectures/CatalysisHopfERK/DERIVATION.md
+  - Conjectures/CatalysisHopfERK/README.md
+  - Conjectures/CatalysisHopfERK/paper/fig_kinase_curve.tex
+  - Conjectures/CatalysisHopfERK/paper/fig_network.tex
+  - Conjectures/CatalysisHopfERK/paper/main.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_eigen_left.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_eigen_right.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_konzero.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_konzero_eigen.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_steady.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_summary.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: d3ab711339b6e37f6b96b70b94b4a8cf55a583b0
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-Conjecture-CatalysisHopf-ERK-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 102
+audited_declarations:
+  - CatalysisHopfERK.ERK.erkFull_five_posEquilibria
+  - CatalysisHopfERK.ERK.erkKonZero_three_posEquilibria
+  - CatalysisHopfERK.ERK.erkFull_atMost_five_posEquilibria
+  - CatalysisHopfERK.ERK.erkKonZero_atMost_three_posEquilibria
+  - CatalysisHopfERK.ERK.erkFull_atMost_three_stable_posEquilibria
+  - CatalysisHopfERK.ERK.erkKonZero_atMost_two_stable_posEquilibria
+  - CatalysisHopfERK.ERK.erkFull_disproves_conjecture_5_10
+  - CatalysisHopfERK.ERK.erkKonZero_attains_three_posEquilibria_two_stable
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.massActionJac_apply
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.jac_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.root_isStoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.eigen_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_motif
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_channels
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_molecularity
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_positive
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_equilibrium
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_jacobian
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_witness_on_branch
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_third_eigenvalue
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_eq
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_eigenvalue_data
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.translated5_real
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_jac
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_distinct
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_motif
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_channels
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_conservation
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_positive
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_equilibrium
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_jacobian
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_witness_rate
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_jacobian
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.onLeaf_apply
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_zero_not_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_branch
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_eigenvalue_data
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.translated4_real
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_jac
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_distinct
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced_distinct
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_motif
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_channels
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_positive
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_equilibrium
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_positive
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_equilibrium
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_jacobian
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_jac
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_jac
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_distinct
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_discriminants
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.hasFDerivAt_massActionVF
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.four_channels_needed
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.removal_preserves_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.five_reaction_counterexamples
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing_family
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_lyapunov
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_hurwitz
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.four_reaction_counterexamples
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_rank
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing_family
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_lyapunov
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_trace_zero
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.bimolecular_counterexamples
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_bimolecular
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_hurwitz
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_hurwitz
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_full
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_deleted
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_charpoly_containment
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_containment
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment
+```
+
+- **`checks.symbol`**：全部 102 条已登记 FQN（`ERK/Statement.lean` 中 8 条 ERK 定理 + `FeliuKaihnsa/Certificates.lean` 与 `FeliuKaihnsa/Statement.lean` 中 94 条沿本地导入图解析至公开定义的 Feliu–Kaihnsa 定理别名）均唯一解析，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。全部 55 个监听 Lean 文件（含 `ChemPaperLib/Kinetics/{MassAction,Network}.lean`）、本条目在 `formalization.yaml` 中的登记块、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变。
+- **`checks.premises`**：与 `v1` 一致：`ERK/Statement.lean:11–86` 固定 18 反应全 ERK 网络与 17 反应 `k_on = 0` 子网络，在正速率与正化学计量相容类上量化上界，并通过内核求值有理区间矩阵（`decide`，非 `native_decide`）认证指定平衡态的 Hurwitz 稳定性；Feliu–Kaihnsa 分支独立证明谱穿越与逆步删除反例。
+- **`checks.strength`**：`v1` 提出的全部文档、复现命令与内核归属问题均已在 `d3ab7113`（PR #70 与 PR #72）修正并独立核验：（1）`DERIVATION.md:252` 明确区分 `P_7` 的 6 个正根（5 个对应正平衡态的物理正根 + `(3.69, 3.70)` 内 1 个非物理正根，另加 1 个负根；已对 `ERK/WitnessFull.lean:10–11` 经精确有理代入验证），并将旧符号 `WitnessFull.roots` 更正为 `FullWitness.roots`（匹配 `ERK/WitnessFull.lean:5` 的 `CatalysisHopfERK.ERK.FullWitness`）；（2）`paper/main.tex:1117–1146` 将构建目标修正为 `lake build Conjectures.CatalysisHopfERK.Main`（已核实存在），修正 `bash scripts/verify_axioms.sh --profile standard_only Conjectures.CatalysisHopfERK.ERK.Statement ...`，全部 `Lean 4.34.1` 更新为 `v4.36.0`（0 命中残留），并在 `PAPERS.md:46`、`README.md` 与 `DERIVATION.md` 协调 8 条 ERK 与 94 条 Feliu–Kaihnsa（`70 + 24` 别名）合计 102 条的对应口径；（3）`paper/main.tex` 将 Lean 内核验证归属准确收窄至所证个数上界及指定 Hurwitz 稳定平衡态（全网络 3 个、`k_on = 0` 2 个），明确将两鞍点各具 1 个右半平面特征值的计数归于外部外向舍入区间 Routh 计算，并如实披露 `scripts/erk_steady_states` 外部数值脚本未随本仓打包分发。
+- **`boundaries`**：已披露的范围边界沿用 `v1`：`HasSimpleHopfCrossing` 仅认证局部谱横截性（极限环存在性需援引经典 Hopf 分岔定理）；`netLV` 仅认证纯虚特征值对；两 ERK 鞍点的不稳定特征值个数与数值搜索流程不在 8 条已登记 ERK Lean 定理范围内。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/CatalysisHopfERK/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106429`；`DERIVATION.md`；`README.md`）。`620b4b4b..d3ab7113` 套件差异仅涉及 `DERIVATION.md` 与 `paper/main.tex`（0 处 `.lean`/`formalization.yaml` 改动）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.CatalysisHopfERK.ERK.Statement \
+  CatalysisHopfERK.ERK.erkFull_five_posEquilibria CatalysisHopfERK.ERK.erkKonZero_three_posEquilibria CatalysisHopfERK.ERK.erkFull_atMost_five_posEquilibria \
+  CatalysisHopfERK.ERK.erkKonZero_atMost_three_posEquilibria CatalysisHopfERK.ERK.erkFull_atMost_three_stable_posEquilibria CatalysisHopfERK.ERK.erkKonZero_atMost_two_stable_posEquilibria \
+  CatalysisHopfERK.ERK.erkFull_disproves_conjecture_5_10 CatalysisHopfERK.ERK.erkKonZero_attains_three_posEquilibria_two_stable
+scripts/verify_axioms.sh --profile standard_only Conjectures.CatalysisHopfERK.FeliuKaihnsa.Certificates \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.massActionJac_apply CatalysisHopfERK.FeliuKaihnsa.Statement.jac_flux CatalysisHopfERK.FeliuKaihnsa.Statement.root_isStoich \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.eigen_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net5_motif CatalysisHopfERK.FeliuKaihnsa.Statement.net5_channels \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_molecularity CatalysisHopfERK.FeliuKaihnsa.Statement.net5_stoich CatalysisHopfERK.FeliuKaihnsa.Statement.net5_positive \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_equilibrium CatalysisHopfERK.FeliuKaihnsa.Statement.net5_jacobian CatalysisHopfERK.FeliuKaihnsa.Statement.net5_witness_on_branch \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net5_pair CatalysisHopfERK.FeliuKaihnsa.Statement.net5_third_eigenvalue \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_eq CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net5_eigenvalue_data \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing CatalysisHopfERK.FeliuKaihnsa.Statement.translated5_real CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_flux \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_jac CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_crossing \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_pair CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_distinct CatalysisHopfERK.FeliuKaihnsa.Statement.net4_motif \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_channels CatalysisHopfERK.FeliuKaihnsa.Statement.net4_conservation CatalysisHopfERK.FeliuKaihnsa.Statement.net4_positive \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_equilibrium CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_jacobian CatalysisHopfERK.FeliuKaihnsa.Statement.net4_witness_rate \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_jacobian CatalysisHopfERK.FeliuKaihnsa.Statement.net4_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.onLeaf_apply \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_pair CatalysisHopfERK.FeliuKaihnsa.Statement.net4_zero_not_stoich CatalysisHopfERK.FeliuKaihnsa.Statement.net4_branch \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_eigenvalue_data CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing CatalysisHopfERK.FeliuKaihnsa.Statement.translated4_real \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_flux CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_jac CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_charpoly \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_distinct CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_crossing CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_pair CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced_distinct CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_motif \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_channels CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_stoich CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_positive \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_equilibrium CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_pair CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_positive \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_equilibrium CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_jacobian \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_flux CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_jac CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_crossing \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_pair CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_flux \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_jac CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_distinct \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.planar_discriminants
+scripts/verify_axioms.sh --profile standard_only Conjectures.CatalysisHopfERK.FeliuKaihnsa.Statement \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.hasFDerivAt_massActionVF CatalysisHopfERK.FeliuKaihnsa.Statement.four_channels_needed CatalysisHopfERK.FeliuKaihnsa.Statement.removal_preserves_stoich \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.five_reaction_counterexamples CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing_family CatalysisHopfERK.FeliuKaihnsa.Statement.net5_lyapunov \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_hurwitz CatalysisHopfERK.FeliuKaihnsa.Statement.four_reaction_counterexamples CatalysisHopfERK.FeliuKaihnsa.Statement.net4_stoich \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_rank CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing_family \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_lyapunov CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_trace_zero CatalysisHopfERK.FeliuKaihnsa.Statement.bimolecular_counterexamples \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_bimolecular CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_hurwitz \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_hurwitz CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_full CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_deleted \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.planar_charpoly_containment CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_containment CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment
+```
+
+### SA-Conjecture-FancherHorowitz-TUR-v2
+
+```yaml
+record_id: SA-Conjecture-FancherHorowitz-TUR-v2
+audit_kind: catalog_entry
+entry_id: Conjecture-FancherHorowitz-TUR
+module: Conjectures/FancherHorowitz
+watched_files:
+  - Conjectures/FancherHorowitz/AdjointDualityC.lean
+  - Conjectures/FancherHorowitz/BidirectedCycles.lean
+  - Conjectures/FancherHorowitz/BinaryCutConjectureC.lean
+  - Conjectures/FancherHorowitz/BipartiteCutC.lean
+  - Conjectures/FancherHorowitz/CactusClosure.lean
+  - Conjectures/FancherHorowitz/Defs.lean
+  - Conjectures/FancherHorowitz/DetailedBalance.lean
+  - Conjectures/FancherHorowitz/GeneralTheorems.lean
+  - Conjectures/FancherHorowitz/GeneralizedTheta.lean
+  - Conjectures/FancherHorowitz/Main.lean
+  - Conjectures/FancherHorowitz/MultigraphLifting.lean
+  - Conjectures/FancherHorowitz/N3Complete.lean
+  - Conjectures/FancherHorowitz/N4Complete.lean
+  - Conjectures/FancherHorowitz/OneSidedBinaryCutC.lean
+  - Conjectures/FancherHorowitz/Q3Erratum.lean
+  - Conjectures/FancherHorowitz/Q3ErratumLimit.lean
+  - Conjectures/FancherHorowitz/RefutationAB.lean
+  - Conjectures/FancherHorowitz/RefutationAB_N5.lean
+  - Conjectures/FancherHorowitz/RefutationCompleteGraphs.lean
+  - Conjectures/FancherHorowitz/SingleBranching.lean
+  - Conjectures/FancherHorowitz/StrictSeparationN5.lean
+  - Conjectures/FancherHorowitz/SubgraphClosure.lean
+  - Conjectures/FancherHorowitz/ThetaK23Complete.lean
+  - Conjectures/FancherHorowitz/TreewidthTwoComplete.lean
+  - Conjectures/FancherHorowitz/DERIVATION.md
+  - Conjectures/FancherHorowitz/README.md
+  - Conjectures/FancherHorowitz/paper/figures/fig_binary_cut_k22.tex
+  - Conjectures/FancherHorowitz/paper/figures/fig_gn5_counterexample.tex
+  - Conjectures/FancherHorowitz/paper/figures/fig_hierarchy.tex
+  - Conjectures/FancherHorowitz/paper/figures/fig_q3_erratum.tex
+  - Conjectures/FancherHorowitz/paper/figures/fig_tw2_induction.tex
+  - Conjectures/FancherHorowitz/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: d3ab711339b6e37f6b96b70b94b4a8cf55a583b0
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-Conjecture-FancherHorowitz-TUR-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 63
+audited_declarations:
+  - FancherHorowitz.adjObs_surjective_zeroSum
+  - FancherHorowitz.balLaplacian_strictly_accretive
+  - FancherHorowitz.conjectureC_iff_forall_adjObs_bound
+  - FancherHorowitz.conjectureC_iff_forall_eq8
+  - FancherHorowitz.globalW_potential_implies_adjObs_bound
+  - FancherHorowitz.oneSidedBinaryCut_eq8_all_N
+  - FancherHorowitz.conjectureA_bidirCycle
+  - FancherHorowitz.isUniquelyConstructable_bidirCycle_iff
+  - FancherHorowitz.adjoint_edge_identity_all_N
+  - FancherHorowitz.adjoint_trilinear_identity_all_N
+  - FancherHorowitz.binaryCut_conjectureC_all_N
+  - FancherHorowitz.kirchhoff_stationary_all_N
+  - FancherHorowitz.bidirected_allCuts_N_le_five
+  - FancherHorowitz.bidirected_twoComponent_binaryCut_all_N
+  - FancherHorowitz.bipartite_minSideTwo_conjectureC_all_N
+  - FancherHorowitz.bipartite_minSideTwo_eq8_all_N
+  - FancherHorowitz.bipartite_voronoiSC_conjectureC_all_N
+  - FancherHorowitz.multi_bipartite_minSideTwo_conjectureC_all_N
+  - FancherHorowitz.conjectureADom_bidirCycle
+  - FancherHorowitz.conjectureADom_wedge
+  - FancherHorowitz.conjectures_cactus_spanning_subgraph
+  - FancherHorowitz.conjectureADom_detailedBalance
+  - FancherHorowitz.conjectureA_iff_conjectureB
+  - FancherHorowitz.conjectureADom_generalizedTheta
+  - FancherHorowitz.conjectures_K2k
+  - FancherHorowitz.multiConjectures_K2k_all_multigraphs
+  - FancherHorowitz.multiConjectureA_iff_multiConjectureB
+  - FancherHorowitz.multiConjectures_at_most_four_states
+  - FancherHorowitz.multiConjectures_bidirCycle_all_multigraphs
+  - FancherHorowitz.conjectureADom_K4
+  - FancherHorowitz.conjectures_four_state_of_strongly_connected
+  - FancherHorowitz.sharp_dimension_threshold_AB
+  - FancherHorowitz.multi_adjoint_trilinear_gap_all_N
+  - FancherHorowitz.multi_oneSidedBinaryCut_conjectureC_all_N
+  - FancherHorowitz.not_gcs_K22_all_families
+  - FancherHorowitz.oneSidedBinaryCut_conjectureC_all_N
+  - FancherHorowitz.singletonCut_conjectureC_all_N
+  - FancherHorowitz.q3_erratum_refutation
+  - FancherHorowitz.q3_finite_rate_refutes_three_quarters
+  - FancherHorowitz.q3_finite_rate_sensitivity_approx_quarter
+  - FancherHorowitz.L_n5_separation_gap
+  - FancherHorowitz.not_conjectureA_G_n5
+  - FancherHorowitz.not_conjectureB_G_n5
+  - FancherHorowitz.not_conjectureB_completeGraph_all_ge_five
+  - FancherHorowitz.conjectureADom_singleBranching
+  - FancherHorowitz.multiConjectures_bicyclic
+  - FancherHorowitz.multiConjectures_singleBranching_all_multigraphs
+  - FancherHorowitz.pl_first_hit_prob
+  - FancherHorowitz.conjectureC_G_n5
+  - FancherHorowitz.conjectureC_prime_G_n5
+  - FancherHorowitz.strict_separation_AB_vs_C
+  - FancherHorowitz.conjectureA_of_spanning_supergraph
+  - FancherHorowitz.conjectureADom_K23
+  - FancherHorowitz.conjectureADom_Theta123
+  - FancherHorowitz.G_n5_hasK4Minor
+  - FancherHorowitz.P_mat_balFlux
+  - FancherHorowitz.balancedFlux_conjectureADom_noK4Minor
+  - FancherHorowitz.conjectureADom_noK4Minor
+  - FancherHorowitz.multiConjectures_noK4Minor
+  - FancherHorowitz.noK4Minor_exists_deg_le_two
+  - FancherHorowitz.noK4Minor_of_contract
+  - FancherHorowitz.noK4Minor_of_subgraph
+  - FancherHorowitz.sharp_minor_threshold_AB
+```
+
+- **`checks.symbol`**：全部 24 个 `Conjectures/FancherHorowitz/*.lean` 模块（共 20,052 行、224 条公开定理与 775 条私有定理，其中 63 条核心主定理入库登记）中的 63 条已登记 FQN 均唯一解析，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。全部 24 个 Lean 文件、本条目在 `formalization.yaml` 中的登记块、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变。
+- **`checks.premises`**：与 `v1` 一致：在无自环有向（多重）图的有限生成树和上陈述；`q3_finite_rate_sensitivity_approx_quarter`（`Q3ErratumLimit.lean:309–313`）对任意正容差 `δ, ε₀` 构造 `Q_3` 上的严格正有限速率使响应落入 `1/4` 的 `δ`-邻域（并配合第 345 行 `q3_finite_rate_refutes_three_quarters` 在正有限速率下严格反驳 `3/4` 下界）。
+- **`checks.strength`**：`v1` 提出的全部文档、外部计算分层与清单统计问题均已在 `d3ab7113`（PR #70 与 PR #72）修正并独立核验：（1）`DERIVATION.md:17, 282`、`README.md:55–56` 与 `paper/main.tex:143, 666` 统一区分精确极限协方差与正有限速率下的任意逼近（`|obsResponse - 1/4| < δ`），同时引用 `q3_finite_rate_sensitivity_approx_quarter` 与 `q3_finite_rate_refutes_three_quarters`；（2）`paper/main.tex` 摘要与正文将 `N ≤ 5` SI 定理 1 普查与 `384²` 端点枚举明确标为外部精确算术计算（非 Lean 4 内核核验），与 Lean 证明的 `3/4` 反驳清晰分层；（3）`paper/main.tex:728, 737` 协调 24 文件共 `224` 条公开 Lean 定理与 `formalization.yaml` 登记 `63` 条的口径，将旧文件名 `FancherHorowitz.lean` 更正为 `Main.lean`（已核实存在），并将 `Lean v4.34.1`/`Mathlib v4.34.1` 更新为 `v4.36.0`；（4）`paper/main.tex` 将全套件行数对齐至实测 `20,052` 行（`N4Complete` 1,099、`BidirectedCycles` 1,428、`ThetaK23Complete` 1,414、`BipartiteCutC` 1,855、`Q3ErratumLimit` 356），并在 Code Availability 中将随仓分发的 Lean 套件与未随仓分发的外部回放脚本 `verify_fraction.py` / `tensor_census.py` 明确分开。
+- **`boundaries`**：已披露的范围边界沿用 `v1`：Lean 形式化有限生成树响应比（将其等同于 `∂_λ ln π_r` 属未形式化的物理建模步）；`N ≤ 5` SI 定理 1 普查与 `384²` 下界枚举属外部精确算术结果，独立复现需外部脚本；一般固定 `(W, d)` 下 `N ≥ 5` 的猜想 C 与 `N ≥ 6` 的 SI 定理 1 仍开放。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/FancherHorowitz/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106436`；`DERIVATION.md`；`README.md`）。`620b4b4b..d3ab7113` 套件差异仅涉及 `DERIVATION.md`、`README.md` 与 `paper/main.tex`（0 处 `.lean`/`formalization.yaml` 改动）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.AdjointDualityC \
+  FancherHorowitz.adjObs_surjective_zeroSum FancherHorowitz.balLaplacian_strictly_accretive FancherHorowitz.conjectureC_iff_forall_adjObs_bound \
+  FancherHorowitz.conjectureC_iff_forall_eq8 FancherHorowitz.globalW_potential_implies_adjObs_bound FancherHorowitz.oneSidedBinaryCut_eq8_all_N
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.BidirectedCycles FancherHorowitz.conjectureA_bidirCycle FancherHorowitz.isUniquelyConstructable_bidirCycle_iff
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.BinaryCutConjectureC FancherHorowitz.adjoint_edge_identity_all_N FancherHorowitz.adjoint_trilinear_identity_all_N FancherHorowitz.binaryCut_conjectureC_all_N FancherHorowitz.kirchhoff_stationary_all_N
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.BipartiteCutC \
+  FancherHorowitz.bidirected_allCuts_N_le_five FancherHorowitz.bidirected_twoComponent_binaryCut_all_N FancherHorowitz.bipartite_minSideTwo_conjectureC_all_N \
+  FancherHorowitz.bipartite_minSideTwo_eq8_all_N FancherHorowitz.bipartite_voronoiSC_conjectureC_all_N FancherHorowitz.multi_bipartite_minSideTwo_conjectureC_all_N
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.CactusClosure FancherHorowitz.conjectureADom_bidirCycle FancherHorowitz.conjectureADom_wedge FancherHorowitz.conjectures_cactus_spanning_subgraph
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.DetailedBalance FancherHorowitz.conjectureADom_detailedBalance
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.GeneralTheorems FancherHorowitz.conjectureA_iff_conjectureB
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.GeneralizedTheta FancherHorowitz.conjectureADom_generalizedTheta FancherHorowitz.conjectures_K2k FancherHorowitz.multiConjectures_K2k_all_multigraphs
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.MultigraphLifting FancherHorowitz.multiConjectureA_iff_multiConjectureB FancherHorowitz.multiConjectures_at_most_four_states FancherHorowitz.multiConjectures_bidirCycle_all_multigraphs
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.N4Complete FancherHorowitz.conjectureADom_K4 FancherHorowitz.conjectures_four_state_of_strongly_connected FancherHorowitz.sharp_dimension_threshold_AB
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.OneSidedBinaryCutC \
+  FancherHorowitz.multi_adjoint_trilinear_gap_all_N FancherHorowitz.multi_oneSidedBinaryCut_conjectureC_all_N FancherHorowitz.not_gcs_K22_all_families \
+  FancherHorowitz.oneSidedBinaryCut_conjectureC_all_N FancherHorowitz.singletonCut_conjectureC_all_N
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.Q3Erratum FancherHorowitz.q3_erratum_refutation
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.Q3ErratumLimit FancherHorowitz.q3_finite_rate_refutes_three_quarters FancherHorowitz.q3_finite_rate_sensitivity_approx_quarter
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.RefutationAB_N5 FancherHorowitz.L_n5_separation_gap FancherHorowitz.not_conjectureA_G_n5 FancherHorowitz.not_conjectureB_G_n5
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.RefutationCompleteGraphs FancherHorowitz.not_conjectureB_completeGraph_all_ge_five
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.SingleBranching FancherHorowitz.conjectureADom_singleBranching FancherHorowitz.multiConjectures_bicyclic FancherHorowitz.multiConjectures_singleBranching_all_multigraphs FancherHorowitz.pl_first_hit_prob
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.StrictSeparationN5 FancherHorowitz.conjectureC_G_n5 FancherHorowitz.conjectureC_prime_G_n5 FancherHorowitz.strict_separation_AB_vs_C
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.SubgraphClosure FancherHorowitz.conjectureA_of_spanning_supergraph
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.ThetaK23Complete FancherHorowitz.conjectureADom_K23 FancherHorowitz.conjectureADom_Theta123
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.TreewidthTwoComplete \
+  FancherHorowitz.G_n5_hasK4Minor FancherHorowitz.P_mat_balFlux FancherHorowitz.balancedFlux_conjectureADom_noK4Minor \
+  FancherHorowitz.conjectureADom_noK4Minor FancherHorowitz.multiConjectures_noK4Minor FancherHorowitz.noK4Minor_exists_deg_le_two \
+  FancherHorowitz.noK4Minor_of_contract FancherHorowitz.noK4Minor_of_subgraph FancherHorowitz.sharp_minor_threshold_AB
+```
+
+### SA-Conjecture-Mohar-MedianEigenvalues-v2
+
+```yaml
+record_id: SA-Conjecture-Mohar-MedianEigenvalues-v2
+audit_kind: catalog_entry
+entry_id: Conjecture-Mohar-MedianEigenvalues
+module: Conjectures/Mohar
+watched_files:
+  - Conjectures/Mohar/D4/CertificateBounds.lean
+  - Conjectures/Mohar/D4/GraphMoments.lean
+  - Conjectures/Mohar/D4/Integrality.lean
+  - Conjectures/Mohar/D4/IntervalBounds.lean
+  - Conjectures/Mohar/D4/Main.lean
+  - Conjectures/Mohar/D4/Polynomials.lean
+  - Conjectures/Mohar/Extensions/Conjecture62Extensions.lean
+  - Conjectures/Mohar/Extensions/Conjecture62Girth.lean
+  - Conjectures/Mohar/Extensions/Conjecture64Connected.lean
+  - Conjectures/Mohar/Extensions/Conjecture64Disproof.lean
+  - Conjectures/Mohar/Extensions/NonProjectivePlaneGaps.lean
+  - Conjectures/Mohar/General/GraphMoments.lean
+  - Conjectures/Mohar/General/Integrality.lean
+  - Conjectures/Mohar/General/LargeD.lean
+  - Conjectures/Mohar/General/MoharAllD.lean
+  - Conjectures/Mohar/General/MoharTheorem.lean
+  - Conjectures/Mohar/General/Pilot6.lean
+  - Conjectures/Mohar/General/Pilot7.lean
+  - Conjectures/Mohar/General/ReflectiveArithmetic.lean
+  - Conjectures/Mohar/General/ReflectiveChecker.lean
+  - Conjectures/Mohar/General/ReflectivePolynomials.lean
+  - Conjectures/Mohar/General/SmallDegrees/D11.lean
+  - Conjectures/Mohar/General/SmallDegrees/D12.lean
+  - Conjectures/Mohar/General/SmallDegrees/D13.lean
+  - Conjectures/Mohar/General/SmallDegrees/D14.lean
+  - Conjectures/Mohar/General/SmallDegrees/D15.lean
+  - Conjectures/Mohar/General/SmallDegrees/D16.lean
+  - Conjectures/Mohar/General/SmallDegrees/D18.lean
+  - Conjectures/Mohar/General/SmallDegrees/D19.lean
+  - Conjectures/Mohar/General/SmallDegrees/D20.lean
+  - Conjectures/Mohar/General/SmallDegrees/D21.lean
+  - Conjectures/Mohar/General/SmallDegrees/D22.lean
+  - Conjectures/Mohar/General/SmallDegrees/D23.lean
+  - Conjectures/Mohar/General/SmallDegrees/D24.lean
+  - Conjectures/Mohar/General/SmallDegrees/D25.lean
+  - Conjectures/Mohar/General/SmallDegrees/D27.lean
+  - Conjectures/Mohar/General/SmallDegrees/D28.lean
+  - Conjectures/Mohar/General/SmallDegrees/D29.lean
+  - Conjectures/Mohar/General/SmallDegrees/D3.lean
+  - Conjectures/Mohar/General/SmallDegrees/D30.lean
+  - Conjectures/Mohar/General/SmallDegrees/D31.lean
+  - Conjectures/Mohar/General/SmallDegrees/D32.lean
+  - Conjectures/Mohar/General/SmallDegrees/D33.lean
+  - Conjectures/Mohar/General/SmallDegrees/D34.lean
+  - Conjectures/Mohar/General/SmallDegrees/D35.lean
+  - Conjectures/Mohar/General/SmallDegrees/D36.lean
+  - Conjectures/Mohar/General/SmallDegrees/D38.lean
+  - Conjectures/Mohar/General/SmallDegrees/D39.lean
+  - Conjectures/Mohar/General/SmallDegrees/D8.lean
+  - Conjectures/Mohar/General/SmallDegrees/D9.lean
+  - Conjectures/Mohar/General/SmallDegreesAll.lean
+  - Conjectures/Mohar/General/UpperAndSquare.lean
+  - Conjectures/Mohar/DERIVATION.md
+  - Conjectures/Mohar/README.md
+  - Conjectures/Mohar/README.zh-CN.md
+  - Conjectures/Mohar/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: d3ab711339b6e37f6b96b70b94b4a8cf55a583b0
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-Conjecture-Mohar-MedianEigenvalues-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 64
+audited_declarations:
+  - MoharD4.mohar_d4_neg_tail_lt_general
+  - MoharD4.mohar_d4_neg_tail_lt
+  - MoharD4.mohar_d4_lower_median_ge_neg_sqrt_three_general
+  - MoharD4.mohar_d4_lower_median_ge_neg_sqrt_three
+  - MoharGeneral.mohar_neg_tail_lt
+  - MoharGeneral.mohar_lower_bound
+  - MoharGeneral.mohar_median_bounds
+  - MoharGeneral.mohar_median_abs_bounds
+  - MoharGeneral.mohar_median_abs_bounds_fin
+  - MoharGeneral.mohar_median_abs_bounds_ge_two
+  - MoharGeneral.mohar_median_abs_bounds_ge_two_fin
+  - MoharExtensions.petersenRook_degree_sum
+  - MoharExtensions.petersenRook_average_degree
+  - MoharExtensions.petersenRook_average_degree_range
+  - MoharExtensions.petersenRookVector_eigen
+  - MoharExtensions.petersenRookVector_independent
+  - MoharExtensions.petersenRook_card_eigenvalues_le_neg_two
+  - MoharExtensions.petersenRook_lower_median_le_neg_two
+  - MoharExtensions.conjecture64_disproved
+  - MoharExtensions.not_conjecture64
+  - MoharExtensions.connectedWitness_connected
+  - MoharExtensions.connectedWitness_degree_sum
+  - MoharExtensions.connectedWitness_average_degree
+  - MoharExtensions.connectedWitness_card_eigenvalues_le_neg_two
+  - MoharExtensions.connectedWitness_lower_median_le_neg_two
+  - MoharExtensions.connectedWitness_lower_median_eq_neg_two
+  - MoharExtensions.conjecture64_connected_disproved
+  - MoharExtensions.not_conjecture64_connected
+  - MoharExtensions.mohar_d4_median_abs_le_five_fourths_of_traces
+  - MoharExtensions.girth7_adjacency_moments
+  - MoharExtensions.mohar_d4_girth7_median_abs_le_five_fourths
+  - MoharExtensions.mohar_d4_girth7_median_abs_le_sqrt_two
+  - MoharExtensions.mohar_d4_tf_sparse_cycles_le_seven_fifths
+  - MoharExtensions.card_eigenvalue_tail_add_finrank_le
+  - MoharExtensions.card_eigenvalue_tail_le_compl
+  - MoharExtensions.median_abs_le_of_principal_form
+  - MoharExtensions.lower_median_of_principal_form
+  - MoharExtensions.lower_median_ge_neg_one_of_induced_cliques
+  - MoharExtensions.median_abs_le_of_weighted_adjacency
+  - MoharExtensions.median_abs_le_sqrt_two_of_induced_paths
+  - MoharExtensions.block_tail_le_of_one_vector
+  - MoharExtensions.median_abs_le_of_independent_part_vector
+  - MoharExtensions.median_abs_le_sqrt_two_of_cross_neighbor_difference
+  - MoharExtensions.cubic_adjacency_tail_counts
+  - MoharExtensions.edgeIncidence_mul_transpose
+  - MoharExtensions.edgeIncidence_transpose_mul
+  - MoharExtensions.lineGraph_median_abs_le_seven_fifths
+  - MoharExtensions.squareFree_regular_fourth_diag
+  - MoharExtensions.cubic_squareFree_fourth_trace
+  - MoharExtensions.lineGraph_squareFree_cubic_median_abs_le_seven_fifths
+  - MoharExtensions.projectivePlanePolynomial_diagonal_zero
+  - MoharExtensions.projectivePlanePolynomial_indefinite
+  - MoharExtensions.degreeEight_moment_matching_tail_obstruction
+  - MoharExtensions.no_degreeEight_tail_majorant
+  - MoharGeneral.bruck_ryser_order_six
+  - MoharGeneral.not_hasProjectivePlane_six
+  - MoharGeneral.projectivePlane_spectral_defect
+  - MoharGeneral.mohar_non_pp_upper_gap
+  - MoharGeneral.mohar_non_pp_triangle_free_lower_gap
+  - MoharGeneral.mohar_d4_connected_nonbipartite_upper_gap
+  - MoharGeneral.mohar_d7_upper_gap
+  - MoharGeneral.mohar_d7_triangle_free_lower_gap
+  - MoharGeneral.mohar_d11_upper_gap
+  - MoharGeneral.mohar_d11_triangle_free_lower_gap
+```
+
+- **`checks.symbol`**：8 个已登记模块中的全部 64 条已登记 FQN（按目录拆分为 `General` 7、`Extensions` 53、`D4` 4；按 FQN 命名空间拆分为 `MoharGeneral` 17——因 `Extensions/NonProjectivePlaneGaps.lean` 在 `namespace MoharGeneral` 下声明 10 条——`MoharExtensions` 43、`MoharD4` 4）均唯一解析到公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`（有限度数反射证书采用内核求值 `decide +kernel`）。全部 52 个监听 Lean 文件、本条目在 `formalization.yaml` 中的登记块、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变。
+- **`checks.premises`**：与 `v1` 一致：有限非空无向简单图、可判定邻接与逐点 `degree v ≤ d`；非连通猜想 6.4 反例（`Extensions/Conjecture64Disproof.lean:147, 181`）证明 `≤ -2`，连通见证（`Extensions/Conjecture64Connected.lean:268, 276`）证明 `= -2`；8 次矩不可行定理以存储的归一化有理迹元组 `degreeEightMoment`（`Extensions/Conjecture62Extensions.lean:941–942`）为输入。
+- **`checks.strength`**：`v1` 提出的全部证据归属、脚本引用与尾测度口径问题均已在 `d3ab7113`（PR #70 与 PR #72）修正并独立核验：（1）`paper/main.tex:118` 与 `DERIVATION.md` 明确区分 Lean 证明的 `λ_ℓ(G_0) ≤ -2`（`petersenRook_lower_median_le_neg_two`，已足以反驳）与解析等号 `λ_ℓ(G_0) = -2`；（2）`paper/main.tex:168, 781–795` 明确标示 78 顶点围长 6 四正则图到邻接迹的计算为外部步骤并存储为 `Conjecture62Extensions.lean` 中的 `degreeEightMoment`，同时将 Lean 内核核验结论准确收窄至两端尾测度严格大于 `1/2`（与第 986 行经 `decide +kernel` 证明的 `degreeEight_moment_matching_tail_obstruction` 一致），而将更紧的 `≈ 50.96%` / `≈ 51.01%`（独立精确有理求和得 `W_+ ≈ 0.509637`、`W_- ≈ 0.510084`）归于见证权重的外部精确有理求值；（3）`paper/main.tex:64, 823` 协调 `7 / 53 / 4` 目录拆分与 `17 / 43 / 4` 命名空间拆分（已核实 `NonProjectivePlaneGaps.lean:12` 位于 `MoharGeneral`），并将不存在的 `verify_mohar.sh`/`verify_extensions.sh` 替换为 `lake build Conjectures`、`bash scripts/verify_axioms.sh --profile standard_only ...` 与 `python3 -B scripts/check_repo.py`；`main.tex:808` 唯一一处 `v4.34.1` 仅为历史迁移溯源说明，当前工具链准确标为 `v4.36.0`。
+- **`boundaries`**：已披露的范围边界沿用 `v1`：8 次矩不可行结论针对给定矩元组上的多项式优函数，不解决一般猜想 6.2（`√2`）；猜想 6.4 正向区制、六阶加权缺陷与 `n ≤ 12` 枚举不在 64 条已登记 Lean 声明范围内。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/Mohar/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106438`；`DERIVATION.md`；`README.md`）。`620b4b4b..d3ab7113` 套件差异仅涉及 `DERIVATION.md` 与 `paper/main.tex`（0 处 `.lean`/`formalization.yaml` 改动）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.D4.Main MoharD4.mohar_d4_neg_tail_lt_general MoharD4.mohar_d4_neg_tail_lt MoharD4.mohar_d4_lower_median_ge_neg_sqrt_three_general MoharD4.mohar_d4_lower_median_ge_neg_sqrt_three
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.General.MoharTheorem \
+  MoharGeneral.mohar_neg_tail_lt MoharGeneral.mohar_lower_bound MoharGeneral.mohar_median_bounds \
+  MoharGeneral.mohar_median_abs_bounds MoharGeneral.mohar_median_abs_bounds_fin
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.General.MoharAllD MoharGeneral.mohar_median_abs_bounds_ge_two MoharGeneral.mohar_median_abs_bounds_ge_two_fin
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.Extensions.Conjecture64Disproof \
+  MoharExtensions.petersenRook_degree_sum MoharExtensions.petersenRook_average_degree MoharExtensions.petersenRook_average_degree_range \
+  MoharExtensions.petersenRookVector_eigen MoharExtensions.petersenRookVector_independent MoharExtensions.petersenRook_card_eigenvalues_le_neg_two \
+  MoharExtensions.petersenRook_lower_median_le_neg_two MoharExtensions.conjecture64_disproved MoharExtensions.not_conjecture64
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.Extensions.Conjecture64Connected \
+  MoharExtensions.connectedWitness_connected MoharExtensions.connectedWitness_degree_sum MoharExtensions.connectedWitness_average_degree \
+  MoharExtensions.connectedWitness_card_eigenvalues_le_neg_two MoharExtensions.connectedWitness_lower_median_le_neg_two MoharExtensions.connectedWitness_lower_median_eq_neg_two \
+  MoharExtensions.conjecture64_connected_disproved MoharExtensions.not_conjecture64_connected
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.Extensions.Conjecture62Girth \
+  MoharExtensions.mohar_d4_median_abs_le_five_fourths_of_traces MoharExtensions.girth7_adjacency_moments MoharExtensions.mohar_d4_girth7_median_abs_le_five_fourths \
+  MoharExtensions.mohar_d4_girth7_median_abs_le_sqrt_two MoharExtensions.mohar_d4_tf_sparse_cycles_le_seven_fifths
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.Extensions.Conjecture62Extensions \
+  MoharExtensions.card_eigenvalue_tail_add_finrank_le MoharExtensions.card_eigenvalue_tail_le_compl MoharExtensions.median_abs_le_of_principal_form \
+  MoharExtensions.lower_median_of_principal_form MoharExtensions.lower_median_ge_neg_one_of_induced_cliques MoharExtensions.median_abs_le_of_weighted_adjacency \
+  MoharExtensions.median_abs_le_sqrt_two_of_induced_paths MoharExtensions.block_tail_le_of_one_vector MoharExtensions.median_abs_le_of_independent_part_vector \
+  MoharExtensions.median_abs_le_sqrt_two_of_cross_neighbor_difference MoharExtensions.cubic_adjacency_tail_counts MoharExtensions.edgeIncidence_mul_transpose \
+  MoharExtensions.edgeIncidence_transpose_mul MoharExtensions.lineGraph_median_abs_le_seven_fifths MoharExtensions.squareFree_regular_fourth_diag \
+  MoharExtensions.cubic_squareFree_fourth_trace MoharExtensions.lineGraph_squareFree_cubic_median_abs_le_seven_fifths MoharExtensions.projectivePlanePolynomial_diagonal_zero \
+  MoharExtensions.projectivePlanePolynomial_indefinite MoharExtensions.degreeEight_moment_matching_tail_obstruction MoharExtensions.no_degreeEight_tail_majorant
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.Extensions.NonProjectivePlaneGaps \
+  MoharGeneral.bruck_ryser_order_six MoharGeneral.not_hasProjectivePlane_six MoharGeneral.projectivePlane_spectral_defect \
+  MoharGeneral.mohar_non_pp_upper_gap MoharGeneral.mohar_non_pp_triangle_free_lower_gap MoharGeneral.mohar_d4_connected_nonbipartite_upper_gap \
+  MoharGeneral.mohar_d7_upper_gap MoharGeneral.mohar_d7_triangle_free_lower_gap MoharGeneral.mohar_d11_upper_gap \
+  MoharGeneral.mohar_d11_triangle_free_lower_gap
+```
+
+### SA-Conjecture-UniversalIonization-v2
+
+```yaml
+record_id: SA-Conjecture-UniversalIonization-v2
+audit_kind: catalog_entry
+entry_id: Conjecture-UniversalIonization
+module: Conjectures/UniversalIonization
+watched_files:
+  - Conjectures/UniversalIonization/IntervalArith.lean
+  - Conjectures/UniversalIonization/SecantConcavity.lean
+  - Conjectures/UniversalIonization/CosineSOSCore.lean
+  - Conjectures/UniversalIonization/CertC1.lean
+  - Conjectures/UniversalIonization/CertC2.lean
+  - Conjectures/UniversalIonization/CertC3.lean
+  - Conjectures/UniversalIonization/HPSAlgebraS3.lean
+  - Conjectures/UniversalIonization/HPSAlgebraOther.lean
+  - Conjectures/UniversalIonization/MainTheorems.lean
+  - Conjectures/UniversalIonization/DERIVATION.md
+  - Conjectures/UniversalIonization/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: d3ab711339b6e37f6b96b70b94b4a8cf55a583b0
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-Conjecture-UniversalIonization-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 62
+audited_declarations:
+  - Conjectures.UniversalIonization.IntervalArith.fdiv_sound
+  - Conjectures.UniversalIonization.IntervalArith.cdiv_sound
+  - Conjectures.UniversalIonization.IntervalArith.expFixed_sound
+  - Conjectures.UniversalIonization.IntervalArith.cosFixed_sound
+  - Conjectures.UniversalIonization.IntervalArith.exp_three_gt_twenty
+  - Conjectures.UniversalIonization.IntervalArith.exp_three_lt_twentyone
+  - Conjectures.UniversalIonization.SecantConcavity.secant_concavity_lower_bound
+  - Conjectures.UniversalIonization.SecantConcavity.checkLeaves_sound
+  - Conjectures.UniversalIonization.SecantConcavity.certH_nonneg_of_checkLeaves
+  - Conjectures.UniversalIonization.CosineSOSCore.pointwise_cosine_sos_s3
+  - Conjectures.UniversalIonization.CosineSOSCore.pointwise_cosine_sos_s2
+  - Conjectures.UniversalIonization.CosineSOSCore.discrete_sum_full_s3
+  - Conjectures.UniversalIonization.CosineSOSCore.discrete_sum_offdiag_s3
+  - Conjectures.UniversalIonization.CosineSOSCore.discrete_sum_full_s2
+  - Conjectures.UniversalIonization.CosineSOSCore.discrete_sum_offdiag_s2
+  - Conjectures.UniversalIonization.CosineSOSCore.betaRad_le_one
+  - Conjectures.UniversalIonization.CosineSOSCore.betaRad_ge_of_cert_s3
+  - Conjectures.UniversalIonization.CosineSOSCore.betaRad_ge_of_cert_s2
+  - Conjectures.UniversalIonization.CertC1.check_C1_s3_m1
+  - Conjectures.UniversalIonization.CertC1.cert_c1_nonneg
+  - Conjectures.UniversalIonization.CertC1.betaRad_s3_ge_c1
+  - Conjectures.UniversalIonization.CertC2.check_C2_s3_m6
+  - Conjectures.UniversalIonization.CertC2.cert_c2_nonneg
+  - Conjectures.UniversalIonization.CertC2.betaRad_s3_ge_c2
+  - Conjectures.UniversalIonization.CertC3.check_C3_s2_m4
+  - Conjectures.UniversalIonization.CertC3.cert_c3_nonneg
+  - Conjectures.UniversalIonization.CertC3.betaRad_s2_ge_c3
+  - Conjectures.UniversalIonization.HPSAlgebraS3.c_kin_s3_lt
+  - Conjectures.UniversalIonization.HPSAlgebraS3.HPSAtomInputS3.nonempty_witness
+  - Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_bound_of_beta_ge
+  - Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_endpoint_bound
+  - Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_compact_Z4
+  - Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_compact_Z2
+  - Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_compact_Z1
+  - Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_compact_m1_Z4
+  - Conjectures.UniversalIonization.HPSAlgebraOther.c_kin_s2_lt
+  - Conjectures.UniversalIonization.HPSAlgebraOther.s2_discrete_lower_bound
+  - Conjectures.UniversalIonization.HPSAlgebraOther.hartree_s2_bound_of_beta_ge
+  - Conjectures.UniversalIonization.HPSAlgebraOther.hps_s2_fermion_bound_of_beta_ge
+  - Conjectures.UniversalIonization.HPSAlgebraOther.HPSAtomInputS2.nonempty_witness
+  - Conjectures.UniversalIonization.HPSAlgebraOther.BGBBosonInputS2.nonempty_witness
+  - Conjectures.UniversalIonization.HPSAlgebraOther.bgb_s2_boson_general_bound
+  - Conjectures.UniversalIonization.HPSAlgebraOther.bgb_s2_boson_conditional_Z10
+  - Conjectures.UniversalIonization.HPSAlgebraOther.bgb_s2_boson_conditional_Z12
+  - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m1_Z4
+  - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z4
+  - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z2
+  - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z1
+  - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s2_m4_Z2
+  - Conjectures.UniversalIonization.MainTheorems.boson_ionization_s2_m4_conditional_Z10
+  - Conjectures.UniversalIonization.MainTheorems.boson_ionization_s2_m4_conditional_Z12
+  - Conjectures.UniversalIonization.MainTheorems.hartree_ionization_s2_m4
+  - Conjectures.UniversalIonization.MainTheorems.fermion_s3_interface_nonempty
+  - Conjectures.UniversalIonization.MainTheorems.fermion_s2_interface_nonempty
+  - Conjectures.UniversalIonization.MainTheorems.boson_s2_interface_nonempty
+  - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m1_Z4_allN
+  - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z4_allN
+  - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z2_allN
+  - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z1_allN
+  - Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s2_m4_Z2_allN
+  - Conjectures.UniversalIonization.MainTheorems.boson_ionization_s2_m4_conditional_Z10_allN
+  - Conjectures.UniversalIonization.MainTheorems.boson_ionization_s2_m4_conditional_Z12_allN
+```
+
+- **`checks.symbol`**：套件 9 个模块（`IntervalArith`、`SecantConcavity`、`CosineSOSCore`、`CertC1`、`CertC2`、`CertC3`、`HPSAlgebraS3`、`HPSAlgebraOther`、`MainTheorems`）中的全部 62 条已登记 FQN 均唯一解析到公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。套件全部本地 Lean、TeX、Markdown 文件、`formalization.yaml` 条目块、`lake-manifest.json` 与 `lean-toolchain` 在 `9708f572..d3ab7113` 间逐字节不变。
+- **`checks.premises`**：与 `v1` 一致：`checkLeaves_sound` 在 `[0, 3]` 之外要求显式尾项预算；原子电离界消费具名接口记录（`HPSAtomInputS3`、`HPSAtomInputS2`、`BGBBosonInputS2`、`HartreeInputS2`），含 `β_rad ≤ β`、平均场/动能/BGB/Lieb 假设与显式 `Z` 截断，并附非空见证（`fermion_s3_interface_nonempty`、`fermion_s2_interface_nonempty`、`boson_s2_interface_nonempty`）。
+- **`checks.strength`**：与 `v1` 一致：无条件内核核验余弦平方和径向证书（`C1`、`C2`、`C3`，经 `decide +kernel`）配合有条件非渐近电离界（`*_allN` 直接处理 `N ≤ 1` 并在 `N ≥ 2` 保留接口前提）。`SA-Conjecture-UniversalIonization-v1` 在 `d3ab7113` 派生 `stale` 的唯一原因是无关目录条目触发全局 `PAPERS.md` 重生成；本套件对应行（`PAPERS.md:38`：62 条声明、`QuantumChemistry`、有条件非渐近电离界）经独立核实准确未变，现依常设套件局部监听政策从 `watched_files` 移除全局 `PAPERS.md` 并纳入 `DERIVATION.md`。
+- **`boundaries`**：已披露的有条件约化边界沿用 `v1`：电离定理在满足 HPS/BGB/Hartree 接口的抽象实数元组上量化，未直接形式化 `N` 电子 Schrödinger 算子或物理 `N_c(Z)`；接口见证仅证代数可满足性；`β_rad` 的无理性及与全部文献常数的严格比较不在已登记 Lean 声明范围内。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/UniversalIonization/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106392`，`tab:modules`、`def:radialdomain`、`rem:assumptions`；`DERIVATION.md`）。`9708f572..d3ab7113` 间全部 13 个 `v2` 监听文件与 `formalization.yaml` 条目块差异为空。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.UniversalIonization.IntervalArith \
+  Conjectures.UniversalIonization.IntervalArith.fdiv_sound Conjectures.UniversalIonization.IntervalArith.cdiv_sound Conjectures.UniversalIonization.IntervalArith.expFixed_sound \
+  Conjectures.UniversalIonization.IntervalArith.cosFixed_sound Conjectures.UniversalIonization.IntervalArith.exp_three_gt_twenty Conjectures.UniversalIonization.IntervalArith.exp_three_lt_twentyone
+scripts/verify_axioms.sh --profile standard_only Conjectures.UniversalIonization.SecantConcavity Conjectures.UniversalIonization.SecantConcavity.secant_concavity_lower_bound Conjectures.UniversalIonization.SecantConcavity.checkLeaves_sound Conjectures.UniversalIonization.SecantConcavity.certH_nonneg_of_checkLeaves
+scripts/verify_axioms.sh --profile standard_only Conjectures.UniversalIonization.CosineSOSCore \
+  Conjectures.UniversalIonization.CosineSOSCore.pointwise_cosine_sos_s3 Conjectures.UniversalIonization.CosineSOSCore.pointwise_cosine_sos_s2 Conjectures.UniversalIonization.CosineSOSCore.discrete_sum_full_s3 \
+  Conjectures.UniversalIonization.CosineSOSCore.discrete_sum_offdiag_s3 Conjectures.UniversalIonization.CosineSOSCore.discrete_sum_full_s2 Conjectures.UniversalIonization.CosineSOSCore.discrete_sum_offdiag_s2 \
+  Conjectures.UniversalIonization.CosineSOSCore.betaRad_le_one Conjectures.UniversalIonization.CosineSOSCore.betaRad_ge_of_cert_s3 Conjectures.UniversalIonization.CosineSOSCore.betaRad_ge_of_cert_s2
+scripts/verify_axioms.sh --profile standard_only Conjectures.UniversalIonization.CertC1 Conjectures.UniversalIonization.CertC1.check_C1_s3_m1 Conjectures.UniversalIonization.CertC1.cert_c1_nonneg Conjectures.UniversalIonization.CertC1.betaRad_s3_ge_c1
+scripts/verify_axioms.sh --profile standard_only Conjectures.UniversalIonization.CertC2 Conjectures.UniversalIonization.CertC2.check_C2_s3_m6 Conjectures.UniversalIonization.CertC2.cert_c2_nonneg Conjectures.UniversalIonization.CertC2.betaRad_s3_ge_c2
+scripts/verify_axioms.sh --profile standard_only Conjectures.UniversalIonization.CertC3 Conjectures.UniversalIonization.CertC3.check_C3_s2_m4 Conjectures.UniversalIonization.CertC3.cert_c3_nonneg Conjectures.UniversalIonization.CertC3.betaRad_s2_ge_c3
+scripts/verify_axioms.sh --profile standard_only Conjectures.UniversalIonization.HPSAlgebraS3 \
+  Conjectures.UniversalIonization.HPSAlgebraS3.c_kin_s3_lt Conjectures.UniversalIonization.HPSAlgebraS3.HPSAtomInputS3.nonempty_witness Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_bound_of_beta_ge \
+  Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_endpoint_bound Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_compact_Z4 Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_compact_Z2 \
+  Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_compact_Z1 Conjectures.UniversalIonization.HPSAlgebraS3.hps_s3_compact_m1_Z4
+scripts/verify_axioms.sh --profile standard_only Conjectures.UniversalIonization.HPSAlgebraOther \
+  Conjectures.UniversalIonization.HPSAlgebraOther.c_kin_s2_lt Conjectures.UniversalIonization.HPSAlgebraOther.s2_discrete_lower_bound Conjectures.UniversalIonization.HPSAlgebraOther.hartree_s2_bound_of_beta_ge \
+  Conjectures.UniversalIonization.HPSAlgebraOther.hps_s2_fermion_bound_of_beta_ge Conjectures.UniversalIonization.HPSAlgebraOther.HPSAtomInputS2.nonempty_witness Conjectures.UniversalIonization.HPSAlgebraOther.BGBBosonInputS2.nonempty_witness \
+  Conjectures.UniversalIonization.HPSAlgebraOther.bgb_s2_boson_general_bound Conjectures.UniversalIonization.HPSAlgebraOther.bgb_s2_boson_conditional_Z10 Conjectures.UniversalIonization.HPSAlgebraOther.bgb_s2_boson_conditional_Z12
+scripts/verify_axioms.sh --profile standard_only Conjectures.UniversalIonization.MainTheorems \
+  Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m1_Z4 Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z4 Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z2 \
+  Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z1 Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s2_m4_Z2 Conjectures.UniversalIonization.MainTheorems.boson_ionization_s2_m4_conditional_Z10 \
+  Conjectures.UniversalIonization.MainTheorems.boson_ionization_s2_m4_conditional_Z12 Conjectures.UniversalIonization.MainTheorems.hartree_ionization_s2_m4 Conjectures.UniversalIonization.MainTheorems.fermion_s3_interface_nonempty \
+  Conjectures.UniversalIonization.MainTheorems.fermion_s2_interface_nonempty Conjectures.UniversalIonization.MainTheorems.boson_s2_interface_nonempty Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m1_Z4_allN \
+  Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z4_allN Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z2_allN Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s3_m6_Z1_allN \
+  Conjectures.UniversalIonization.MainTheorems.fermion_ionization_s2_m4_Z2_allN Conjectures.UniversalIonization.MainTheorems.boson_ionization_s2_m4_conditional_Z10_allN Conjectures.UniversalIonization.MainTheorems.boson_ionization_s2_m4_conditional_Z12_allN
+```
+
+### SA-Conjecture-ElectrocatalysisGlobalLimits-v2
+
+```yaml
+record_id: SA-Conjecture-ElectrocatalysisGlobalLimits-v2
+audit_kind: catalog_entry
+entry_id: Conjecture-ElectrocatalysisGlobalLimits
+module: Conjectures/ElectrocatalysisGlobalLimits
+watched_files:
+  - Conjectures/ElectrocatalysisGlobalLimits/Statement.lean
+  - Conjectures/ElectrocatalysisGlobalLimits/Core.lean
+  - Conjectures/ElectrocatalysisGlobalLimits/CompatOER.lean
+  - Conjectures/ElectrocatalysisGlobalLimits/SabatierLSR.lean
+  - Conjectures/ElectrocatalysisGlobalLimits/TafelNoGo.lean
+  - Conjectures/ElectrocatalysisGlobalLimits/NonlinearCO2RR.lean
+  - Papers/ElectrocatalysisHER_OER/Defs.lean
+  - ChemPaperLib/Electrochemistry/ButlerVolmer.lean
+  - Conjectures/ElectrocatalysisGlobalLimits/DERIVATION.md
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/main.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/appendix.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_intro.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_framework.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite1.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite2.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite3.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_implications.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_conclusion.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/figs/fig1.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/figs/fig2.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/figs/fig3.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: d3ab711339b6e37f6b96b70b94b4a8cf55a583b0
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-Conjecture-ElectrocatalysisGlobalLimits-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 51
+audited_declarations:
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c0_exp_weighted_jensen
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c0_exp_weighted_jensen_eq_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c1_unicyclic_steady_exists_unique
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c2_christiansenTerm_eq_exp
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c2_flux_eq_exp_ratio
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_denom
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_netFlux
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_flux
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_global_ceiling
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_ceiling_eq_m1
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_ceiling_eq_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_single_term_ratio
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_single_term_ratio_bounds
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_denom_lower
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_global_ceiling
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_fwd_ceiling_strict
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_high_ceiling
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_low_ceiling
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_crossover_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_crossover_half_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling_ratio
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling_ratio_tendsto
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_three_term_doubling
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_single_term_gt_two_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_centered_single_term_gt_two
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_hasDerivAt_neg_log_denom
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_hasDerivAt_log_flux
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_alphaTilde_mem_Icc_of_bounds
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_alphaTilde_envelope_unit_n
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_log_flux_deriv_pos_of_nonneg
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_hasDerivAt_alphaTilde
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_slopeVar_eq_zero_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_slopeVar_pos_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_log_flux_second_deriv_eq
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_log_flux_second_deriv_neg
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_tafelSlope_lt_of_alphaApp_pos
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_tafelSlope_strictMonoOn
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_alphaTilde_deriv_popoviciu_bounds
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_alphaTilde_deriv_popoviciu_unit_n
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2c_parallel_log_sum_second_deriv_identity
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2c_parallel_two_cycle_positive_curvature_witness
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3a_co2rrVF_sum_eq_zero
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3a_co2rr_unique_positive_steady_state
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_selectivity_upper_bound
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_carbon_selectivity_bound
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_selectivity_eps_tight
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_gammaNL_mem
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_her_log_deriv_bounds
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_elasticity_identity
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_selectivity_sensitivity_envelope
+```
+
+- **`checks.symbol`**：`Statement.lean` 中的全部 51 条已登记封装 FQN（与 `appendix.tex` #1–#51 及 `Core`、`CompatOER`、`SabatierLSR`、`TafelNoGo`、`NonlinearCO2RR` 证明逐条对应）均唯一解析到公开定理，零可执行 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`（唯一原始词 `axiom` 仅出现于 `Statement.lean:13` 的模块文档注释中）。全部 23 个 `v2` 监听文件（套件 Lean/TeX/Markdown 源码、`Papers/ElectrocatalysisHER_OER/Defs.lean`、`ChemPaperLib/Electrochemistry/ButlerVolmer.lean`、`lake-manifest.json`、`lean-toolchain`）及 `formalization.yaml` 条目块在 `9708f572..d3ab7113` 间逐字节不变。
+- **`checks.premises`**：与 `v1` 一致：`UnicyclicECatParams` 与 `CO2RRHERRates` 正性前提、四步单循环 OER LSR 参数（`Statement.lean:132–186`）、严格对数凹性与单调 Tafel 斜率所需的过电势/循环/符号前提（`Statement.lean:258–279`）以及 CO₂RR/HER 速率数据（`Statement.lean:325–352`）。
+- **`checks.strength`**：与 `v1` 一致：精确 Sabatier 上限、OER LSR 交叉与 `α = 1/2` 通量比上界的极限 `2 exp(-βδ/4)`、单循环对数通量严格凹性与单调 Tafel 斜率、双循环正曲率见证，以及 CO₂RR/HER 唯一正稳态、严格选择性上界与 `ε`-紧族。`SA-Conjecture-ElectrocatalysisGlobalLimits-v1` 在 `d3ab7113` 派生 `stale` 的唯一原因是全局 `PAPERS.md` 因无关目录新增而重生成；本套件行（`PAPERS.md:39`：51 条定理、`Electrochemistry`，及第 52 行 `appendix.tex` 链接）经独立核实准确，现从 `watched_files` 移除全局 `PAPERS.md`，并将监听扩展至 `DERIVATION.md` 与套件全部 `.tex` 源文件。
+- **`boundaries`**：已披露的范围边界沿用 `v1`：基于冻结的质量作用与 Butler–Volmer 动力学模型，不含传质与双电层效应；`thm3a_co2rr_unique_positive_steady_state` 仅证稳态唯一性，未证动力学全局收敛；`thm3b_co2rr_selectivity_eps_tight` 证明 `ε`-紧性而非有限参数达到。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/ElectrocatalysisGlobalLimits/paper/`（`main.tex`、`appendix.tex`、`sec_intro.tex`、`sec_framework.tex`、`sec_suite1–3.tex`、`sec_implications.tex`、`sec_conclusion.tex`、`figs/fig1–3.tex`；`DERIVATION.md`；Zenodo DOI `10.5281/zenodo.25106397`）。`9708f572..d3ab7113` 间全部 23 个 `v2` 监听文件与 `formalization.yaml` 条目块差异为空。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.ElectrocatalysisGlobalLimits.Statement \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.c0_exp_weighted_jensen Conjectures.ElectrocatalysisGlobalLimits.Statement.c0_exp_weighted_jensen_eq_iff Conjectures.ElectrocatalysisGlobalLimits.Statement.c1_unicyclic_steady_exists_unique \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.c2_christiansenTerm_eq_exp Conjectures.ElectrocatalysisGlobalLimits.Statement.c2_flux_eq_exp_ratio Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_denom \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_netFlux Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_flux Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_global_ceiling \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_ceiling_eq_m1 Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_ceiling_eq_iff Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_single_term_ratio \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_single_term_ratio_bounds Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_denom_lower Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_global_ceiling \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_fwd_ceiling_strict Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_high_ceiling Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_low_ceiling \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_crossover_iff Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_crossover_half_iff Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling_ratio Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling_ratio_tendsto Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_three_term_doubling \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_single_term_gt_two_iff Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_centered_single_term_gt_two Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_hasDerivAt_neg_log_denom \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_hasDerivAt_log_flux Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_alphaTilde_mem_Icc_of_bounds Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_alphaTilde_envelope_unit_n \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_log_flux_deriv_pos_of_nonneg Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_hasDerivAt_alphaTilde Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_slopeVar_eq_zero_iff \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_slopeVar_pos_iff Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_log_flux_second_deriv_eq Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_log_flux_second_deriv_neg \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_tafelSlope_lt_of_alphaApp_pos Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_tafelSlope_strictMonoOn Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_alphaTilde_deriv_popoviciu_bounds \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_alphaTilde_deriv_popoviciu_unit_n Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2c_parallel_log_sum_second_deriv_identity Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2c_parallel_two_cycle_positive_curvature_witness \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3a_co2rrVF_sum_eq_zero Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3a_co2rr_unique_positive_steady_state Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_selectivity_upper_bound \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_carbon_selectivity_bound Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_selectivity_eps_tight Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_gammaNL_mem \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_her_log_deriv_bounds Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_elasticity_identity Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_selectivity_sensitivity_envelope
+```
+
+### SA-Conjecture-LowerEndotacticPersistence-v2
+
+```yaml
+record_id: SA-Conjecture-LowerEndotacticPersistence-v2
+audit_kind: catalog_entry
+entry_id: Conjecture-LowerEndotacticPersistence
+module: Conjectures/LowerEndotacticPersistence
+watched_files:
+  - Conjectures/LowerEndotacticPersistence/Defs.lean
+  - Conjectures/LowerEndotacticPersistence/LowerEndotactic.lean
+  - Conjectures/LowerEndotacticPersistence/CaratheodoryMono.lean
+  - Conjectures/LowerEndotacticPersistence/Main.lean
+  - Conjectures/LowerEndotacticPersistence/OneSidedBarrier.lean
+  - Conjectures/LowerEndotacticPersistence/GMASRegime2A.lean
+  - Conjectures/LowerEndotacticPersistence/Examples/BlowUp3D.lean
+  - vendor/openai-math-persistence/lean/GAC/Persistence/Model/Network.lean
+  - Conjectures/LowerEndotacticPersistence/DERIVATION.md
+  - Conjectures/LowerEndotacticPersistence/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: d3ab711339b6e37f6b96b70b94b4a8cf55a583b0
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-Conjecture-LowerEndotacticPersistence-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 14
+audited_declarations:
+  - LowerEndotacticPersistence.isLowerEndotactic_iff_witness
+  - LowerEndotacticPersistence.exists_single_strict_witness_of_lowerEndotactic
+  - LowerEndotacticPersistence.caratheodory_affineMinimum_monotoneOn
+  - LowerEndotacticPersistence.uniform_persistence_of_lowerEndotactic_caratheodory
+  - LowerEndotacticPersistence.liminf_pos_of_lowerEndotactic_caratheodory
+  - LowerEndotacticPersistence.bounded_persistent_of_lowerEndotactic
+  - LowerEndotacticPersistence.blowup3D_isLowerEndotactic
+  - LowerEndotacticPersistence.blowup3D_not_ordinaryEndotactic
+  - LowerEndotacticPersistence.blowup3D_not_weaklyReversible
+  - LowerEndotacticPersistence.blowup3D_no_global_positive_solution_from_blowup_seed
+  - LowerEndotacticPersistence.blowup3D_has_bounded_solution_and_persistent
+  - LowerEndotacticPersistence.gmas_regime2A_linkage_persistence
+  - LowerEndotacticPersistence.gmas_regime2A_global_persistence
+  - LowerEndotacticPersistence.gmas_regime2A_3D_example
+```
+
+- **`checks.symbol`**：`LowerEndotactic`、`CaratheodoryMono`、`Main`、`Examples/BlowUp3D` 与 `GMASRegime2A` 中的全部 14 条已登记 FQN 均唯一解析到公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。全部 12 个 `v2` 监听文件（7 个套件 Lean 文件、vendored `vendor/openai-math-persistence/lean/GAC/Persistence/Model/Network.lean`、`DERIVATION.md`、`paper/main.tex`、`lake-manifest.json`、`lean-toolchain`）及 `formalization.yaml` 条目块在 `9708f572..d3ab7113` 间逐字节不变。
+- **`checks.premises`**：与 `v1` 一致：`Main.lean:7–23` 在任意正维度 `d > 0`、下内向实复合物网络、有界正速率区间、一致上界 `M` 与初值下界 `δ₀` 上量化，且一致持久性常数 `ε` 严格先于 `(κ, x₀, x)` 选定；`Main.lean:58–66` 在整数复合物网络特化中显式写出全局前向存在性、正性与一致有界性。
+- **`checks.strength`**：与 `v1` 一致（双方独立审稿人均维持 `verified_faithful`）：量词顺序、三维爆破二分（`Examples/BlowUp3D.lean` 5 条定理）与 GMAS Regime 2A 持久性（`GMASRegime2A.lean` 3 条定理）与 `paper/main.tex` 及 `PAPERS.md:40`（14 条 `Kinetics` 声明、有界正轨线）完全忠实一致。`SA-Conjecture-LowerEndotacticPersistence-v1` 在 `d3ab7113` 派生 `stale` 的唯一原因是全局 `PAPERS.md` 因无关目录新增而重生成；现依常设套件局部监听政策从 `watched_files` 移除全局 `PAPERS.md` 并纳入 `DERIVATION.md`。
+- **`boundaries`**：正性、全局前向存在性与先验轨线上界 `M` 为显式输入前提（由 `Examples/BlowUp3D.lean:138` 的三维爆破反例 `blowup3D_no_global_positive_solution_from_blowup_seed` 与第 195 行有界持久见证共同印证）；GMAS Regime 2A（`GMASRegime2A.lean:266, 294`）是显式限定的连通类与动力学阶子类。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/LowerEndotacticPersistence/paper/main.tex`（`tab:correspondence`、`thm:main`、`rem:quantifiers`、`thm:3dblowup`、`thm:gmas`；`DERIVATION.md`；Zenodo DOI `10.5281/zenodo.25106402`）。`9708f572..d3ab7113` 间全部 12 个 `v2` 监听文件与 `formalization.yaml` 条目块差异为空。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.LowerEndotacticPersistence.LowerEndotactic LowerEndotacticPersistence.isLowerEndotactic_iff_witness LowerEndotacticPersistence.exists_single_strict_witness_of_lowerEndotactic
+scripts/verify_axioms.sh --profile standard_only Conjectures.LowerEndotacticPersistence.CaratheodoryMono LowerEndotacticPersistence.caratheodory_affineMinimum_monotoneOn
+scripts/verify_axioms.sh --profile standard_only Conjectures.LowerEndotacticPersistence.Main LowerEndotacticPersistence.uniform_persistence_of_lowerEndotactic_caratheodory LowerEndotacticPersistence.liminf_pos_of_lowerEndotactic_caratheodory LowerEndotacticPersistence.bounded_persistent_of_lowerEndotactic
+scripts/verify_axioms.sh --profile standard_only Conjectures.LowerEndotacticPersistence.Examples.BlowUp3D \
+  LowerEndotacticPersistence.blowup3D_isLowerEndotactic LowerEndotacticPersistence.blowup3D_not_ordinaryEndotactic LowerEndotacticPersistence.blowup3D_not_weaklyReversible \
+  LowerEndotacticPersistence.blowup3D_no_global_positive_solution_from_blowup_seed LowerEndotacticPersistence.blowup3D_has_bounded_solution_and_persistent
+scripts/verify_axioms.sh --profile standard_only Conjectures.LowerEndotacticPersistence.GMASRegime2A LowerEndotacticPersistence.gmas_regime2A_linkage_persistence LowerEndotacticPersistence.gmas_regime2A_global_persistence LowerEndotacticPersistence.gmas_regime2A_3D_example
+```
+
+### SA-Conjecture-PerdewSun-ExactExchangeBound-v2
+
+```yaml
+record_id: SA-Conjecture-PerdewSun-ExactExchangeBound-v2
+audit_kind: catalog_entry
+entry_id: Conjecture-PerdewSun-ExactExchangeBound
+module: Conjectures/PerdewSunFx
+watched_files:
+  - Conjectures/PerdewSunFx/Core/BallFourier.lean
+  - Conjectures/PerdewSunFx/Core/BoxWindows.lean
+  - Conjectures/PerdewSunFx/Core/CertChecks0.lean
+  - Conjectures/PerdewSunFx/Core/CertChecks1.lean
+  - Conjectures/PerdewSunFx/Core/CertChecks2.lean
+  - Conjectures/PerdewSunFx/Core/CertChecks3.lean
+  - Conjectures/PerdewSunFx/Core/CertData.lean
+  - Conjectures/PerdewSunFx/Core/CertReflect.lean
+  - Conjectures/PerdewSunFx/Core/Certificate.lean
+  - Conjectures/PerdewSunFx/Core/Cover.lean
+  - Conjectures/PerdewSunFx/Core/CoverRadial.lean
+  - Conjectures/PerdewSunFx/Core/ExchangeEnvelope.lean
+  - Conjectures/PerdewSunFx/Core/RadialKnots.lean
+  - Conjectures/PerdewSunFx/Core/RaySoundness.lean
+  - Conjectures/PerdewSunFx/Core/ScaleLocalizedBochner.lean
+  - Conjectures/PerdewSunFx/Core/SincSlater.lean
+  - Conjectures/PerdewSunFx/Core/SincTaylor.lean
+  - Conjectures/PerdewSunFx/Core/SinePolynomial.lean
+  - Conjectures/PerdewSunFx/Core/SineSoundness.lean
+  - Conjectures/PerdewSunFx/Core/SlaterExchange.lean
+  - Conjectures/PerdewSunFx/Core/SlaterSpectral.lean
+  - Conjectures/PerdewSunFx/Core/StepWindows.lean
+  - Conjectures/PerdewSunFx/Main.lean
+  - Conjectures/PerdewSunFx/N2/AngularConstants.lean
+  - Conjectures/PerdewSunFx/N2/BallRadialPartition.lean
+  - Conjectures/PerdewSunFx/N2/BinaryShell.lean
+  - Conjectures/PerdewSunFx/N2/ConvexSlack.lean
+  - Conjectures/PerdewSunFx/N2/DipoleEstimate.lean
+  - Conjectures/PerdewSunFx/N2/LogKernel.lean
+  - Conjectures/PerdewSunFx/N2/LogKernelLp.lean
+  - Conjectures/PerdewSunFx/N2/LogMoments.lean
+  - Conjectures/PerdewSunFx/N2/Median.lean
+  - Conjectures/PerdewSunFx/N2/MonopoleTransfer.lean
+  - Conjectures/PerdewSunFx/N2/Multipoles.lean
+  - Conjectures/PerdewSunFx/N2/Newton.lean
+  - Conjectures/PerdewSunFx/N2/RadialN2Bound.lean
+  - Conjectures/PerdewSunFx/N2/ShellKernels.lean
+  - Conjectures/PerdewSunFx/N2/SlackCurvature.lean
+  - Conjectures/PerdewSunFx/N2Bridge/AffineResidual.lean
+  - Conjectures/PerdewSunFx/N2Bridge/AngularMoments.lean
+  - Conjectures/PerdewSunFx/N2Bridge/DipoleOperator.lean
+  - Conjectures/PerdewSunFx/N2Bridge/DipoleProjection.lean
+  - Conjectures/PerdewSunFx/N2Bridge/LogRadius.lean
+  - Conjectures/PerdewSunFx/N2Bridge/NewtonShell.lean
+  - Conjectures/PerdewSunFx/N2Bridge/PairCoordinates.lean
+  - Conjectures/PerdewSunFx/N2Bridge/PolarTransport.lean
+  - Conjectures/PerdewSunFx/N2Bridge/RadialCoulomb.lean
+  - Conjectures/PerdewSunFx/N2Bridge/RadialSlaterN2.lean
+  - Conjectures/PerdewSunFx/N2Bridge/RadialVolume.lean
+  - Conjectures/PerdewSunFx/N2Bridge/ShellForm.lean
+  - Conjectures/PerdewSunFx/N2Bridge/ShellL2.lean
+  - Conjectures/PerdewSunFx/N2Bridge/SlaterShellData.lean
+  - Conjectures/PerdewSunFx/N2Bridge/SlaterShellEnergy.lean
+  - Conjectures/PerdewSunFx/N2Bridge/SphereMeasure.lean
+  - Conjectures/PerdewSunFx/N2Bridge/SphereProjection.lean
+  - Conjectures/PerdewSunFx/N2Bridge/VectorShell.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Axis.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Collect.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Cover.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChecks.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk0.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk1.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk10.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk100.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk101.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk102.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk103.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk104.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk105.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk106.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk107.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk108.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk109.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk11.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk110.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk111.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk112.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk113.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk114.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk115.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk116.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk117.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk118.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk119.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk12.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk120.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk121.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk122.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk123.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk124.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk125.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk126.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk127.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk128.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk129.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk13.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk130.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk131.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk132.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk133.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk134.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk135.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk136.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk137.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk138.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk139.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk14.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk140.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk141.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk142.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk143.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk144.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk145.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk146.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk147.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk148.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk149.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk15.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk150.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk151.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk152.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk153.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk154.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk155.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk156.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk157.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk158.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk159.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk16.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk17.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk18.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk19.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk2.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk20.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk21.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk22.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk23.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk24.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk25.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk26.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk27.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk28.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk29.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk3.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk30.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk31.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk32.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk33.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk34.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk35.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk36.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk37.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk38.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk39.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk4.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk40.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk41.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk42.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk43.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk44.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk45.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk46.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk47.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk48.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk49.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk5.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk50.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk51.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk52.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk53.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk54.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk55.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk56.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk57.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk58.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk59.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk6.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk60.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk61.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk62.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk63.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk64.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk65.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk66.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk67.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk68.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk69.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk7.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk70.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk71.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk72.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk73.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk74.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk75.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk76.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk77.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk78.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk79.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk8.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk80.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk81.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk82.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk83.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk84.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk85.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk86.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk87.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk88.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk89.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk9.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk90.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk91.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk92.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk93.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk94.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk95.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk96.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk97.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk98.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk99.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData0.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData1.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData10.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData11.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData12.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData13.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData14.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData15.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData2.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData3.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData4.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData5.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData6.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData7.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData8.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData9.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin0.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin1.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin10.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin11.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin12.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin13.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin14.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin15.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin2.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin3.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin4.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin5.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin6.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin7.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin8.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin9.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Curvature.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Envelope.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Exchange.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Inputs.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Joins.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Literals.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120MainBound.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Model.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Packing.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Poly190.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Poly300.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Poly94.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Profiles.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Radial.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk0.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk1.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk10.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk11.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk12.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk13.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk14.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk15.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk16.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk17.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk2.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk3.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk4.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk5.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk6.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk7.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk8.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk9.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleData.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleProof.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Samples.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Sectors.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Tail.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Taylor.lean
+  - Conjectures/PerdewSunFx/DERIVATION.md
+  - Conjectures/PerdewSunFx/README.md
+  - Conjectures/PerdewSunFx/certificates/lean_sub120_cert.json
+  - Conjectures/PerdewSunFx/certificates/record_cert.json
+  - Conjectures/PerdewSunFx/paper/data/README.md
+  - Conjectures/PerdewSunFx/paper/data/search_gaussian_states.json
+  - Conjectures/PerdewSunFx/paper/data/search_spectral_droplets.json
+  - Conjectures/PerdewSunFx/paper/main.bbl
+  - Conjectures/PerdewSunFx/paper/main.tex
+  - Conjectures/PerdewSunFx/paper/make_figures.py
+  - Conjectures/PerdewSunFx/paper/refs.bib
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: d3ab711339b6e37f6b96b70b94b4a8cf55a583b0
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-Conjecture-PerdewSun-ExactExchangeBound-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 61
+audited_declarations:
+  - PerdewSunFx.Sub120.slater_exchange_bound_polarized_11159
+  - PerdewSunFx.Sub120.slater_exchange_bound_unpolarized_08857
+  - PerdewSunFx.Sub120.slater_exchange_enhancement_factor_11992
+  - PerdewSunFx.Sub120.sub120_enhancement_factor_lt_six_fifths
+  - PerdewSunFx.Sub120.slater_exchange_enhancement_factor_lt_120
+  - PerdewSunFx.Sub120.sub120_bound_lt_prev_signed_bound
+  - PerdewSunFx.Sub120.sub120_bound_lt_classical_neg_corr_barrier
+  - PerdewSunFx.N2.sphereArea_real_univ
+  - PerdewSunFx.N2.polar_preserves
+  - PerdewSunFx.N2.integral_spherical_coordinates
+  - PerdewSunFx.N2.integral_ball_hasDerivAt_sphere
+  - PerdewSunFx.N2.measurePreserving_sphereRadius
+  - PerdewSunFx.N2.measurePreserving_radius
+  - PerdewSunFx.N2.radialVolume_ae_pos
+  - PerdewSunFx.N2.integral_radialVolume
+  - PerdewSunFx.N2.integral_norm_eq_radialVolume
+  - PerdewSunFx.N2.integrable_norm_iff_radialVolume
+  - PerdewSunFx.N2.integral_sphereProbability
+  - PerdewSunFx.N2.integral_radialVolume_sphereProbability
+  - PerdewSunFx.N2.sphereArea_integral_inner
+  - PerdewSunFx.N2.sphereArea_map_inner
+  - PerdewSunFx.N2.sphereProbability_integral_zonal
+  - PerdewSunFx.N2.sphereLinear_mean
+  - PerdewSunFx.N2.sphereLinear_second_moment
+  - PerdewSunFx.N2.shellLinear_memLp_top
+  - PerdewSunFx.N2.dipoleProjection_orthogonal
+  - PerdewSunFx.N2.sphere_zonal_linear_moment
+  - PerdewSunFx.N2.measurePreserving_shellPairPoint
+  - PerdewSunFx.N2.integral_shellPairPoint
+  - PerdewSunFx.N2.sphere_shell_distance
+  - PerdewSunFx.N2.sphereArea_newton_shell
+  - PerdewSunFx.N2.sphereArea_dipole_shell
+  - PerdewSunFx.N2.sphereProbability_newton_shell
+  - PerdewSunFx.N2.lintegral_radial_coulomb
+  - PerdewSunFx.N2.coulombSelf_radial_eq_newtonSelf
+  - PerdewSunFx.N2.finiteCoulomb_radial_iff
+  - PerdewSunFx.N2.shellForm_integrable
+  - PerdewSunFx.N2.shellForm_symmetric
+  - PerdewSunFx.N2.shellForm_schur_add
+  - PerdewSunFx.N2.unitShellKernel_L2_bound
+  - PerdewSunFx.N2.sphereArea_coulomb_L2_dipole
+  - PerdewSunFx.N2.unitShellKernel_continuous
+  - PerdewSunFx.N2.shellForm_mean_zero_dipole_add
+  - PerdewSunFx.N2.shellForm_mean_zero_dipole
+  - PerdewSunFx.N2.shellForm_covariance_dipole
+  - PerdewSunFx.N2.shell_affine_residual_bound
+  - PerdewSunFx.N2.shellSpinIntegral_le_monopole_dipole
+  - PerdewSunFx.N2.radialDipoleTerm_aestronglyMeasurable
+  - PerdewSunFx.N2.radialDipoleTerm_ae_nonneg
+  - PerdewSunFx.N2.radial_dipole_mass_two
+  - PerdewSunFx.N2.norm_blochPoint_le_one
+  - PerdewSunFx.N2.blochPoint_aestronglyMeasurable
+  - PerdewSunFx.N2.norm_shellMeanBloch_le_one
+  - PerdewSunFx.N2.shellMeanBloch_aestronglyMeasurable
+  - PerdewSunFx.N2.radialNonradialDeficit_nonneg
+  - PerdewSunFx.N2.radial_spin_balance
+  - PerdewSunFx.N2.spin_radial_bound
+  - PerdewSunFx.N2.oneElectronRadialCoulombBound_iff_newton
+  - PerdewSunFx.N2.n2_radial_exchange_monopole_split
+  - PerdewSunFx.N2.radialSlaterN2_deficit
+  - PerdewSunFx.N2.radialSlaterN2_bound
+```
+
+- **`checks.symbol`**：19 个已登记模块中的全部 61 条已登记 FQN（`Sub120/Sub120MainBound` 7 条 + 18 个 `N2Bridge/*` 模块 54 条）均唯一解析到公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。整个 `Conjectures/PerdewSunFx/` 目录树（全部 290 个 Lean 文件含生成的 `Sub120` 覆盖/采样分块及全部套件 Markdown/TeX 文件）、`formalization.yaml` 条目块、`lake-manifest.json` 与 `lean-toolchain` 在 `9708f572..d3ab7113` 间逐字节不变。
+- **`checks.premises`**：与 `v1` 一致：`Sub120/Sub120MainBound.lean:44–63` 以有理系数乘密度积分界定精确交换能（比值形式要求有限正分母）；`N2Bridge/RadialSlaterN2.lean:106–126` 要求径向对称总密度、有限库仑能、可积性、`C ≥ 27/25` 以及给定常数 `C` 下的单电子径向界。
+- **`checks.strength`**：与 `v1` 一致：内核核验的 `Sub120` Slater 界（极化 `1.1158556`、非极化 `0.8856552`、增强因子 `2997917/2500000 = 1.1991668 < 6/5`）及经球面测度、Newton 壳层与 Bloch 向量链建立的精确双电子径向转移定理（`1/1000` 亏缺）与 `paper/main.tex` 及 `PAPERS.md:41`（61 条 `QuantumChemistry` 声明）一致。`SA-Conjecture-PerdewSun-ExactExchangeBound-v1` 在 `d3ab7113` 派生 `stale` 的唯一原因是全局 `PAPERS.md` 因无关目录新增而重生成；现从 `watched_files` 移除全局 `PAPERS.md`，并将监听扩展至 `Conjectures/PerdewSunFx/` 下全部 301 个 Git 跟踪文件（全部 290 个套件 `.lean` 文件含生成的 `Sub120` 覆盖/采样证明依赖，以及全部 11 个套件文档、论文、文献、脚本与证书/数据文件）并连同 `lake-manifest.json` 与 `lean-toolchain`（共 303 个监听文件）。
+- **`boundaries`**：已披露的范围边界沿用 `v1`：未证明完整最优常数 Perdew–Sun 猜想（`C_pol = C_1`）；论文中更紧的非内核常数（`1.1094715`）与更大亏缺值（`0.01260856` 对比 Lean 的 `1/1000`）不在 61 条已登记声明范围内；`N = 2` 转移定理严格适用于满足 `C ≥ 27/25` 的径向对称总密度。另注：全部生成的 `Sub120` 覆盖/采样分块 `.lean` 文件亦已核验在 `9708f572..d3ab7113` 间逐字节不变。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/PerdewSunFx/paper/main.tex`（`eq:exdef`、`eq:fxdef`、`eq:ltonefive`、`eq:n2monopole`、`eq:n2transfer`、`sec:tier3`；`DERIVATION.md`；`README.md`；Zenodo DOI `10.5281/zenodo.25106406`）。`9708f572..d3ab7113` 间 `Conjectures/PerdewSunFx/` 全部 301 个跟踪文件连同 `lake-manifest.json`、`lean-toolchain`（全部 303 个 `v2` 监听文件）与 `formalization.yaml` 条目块差异为空。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.Sub120.Sub120MainBound \
+  PerdewSunFx.Sub120.slater_exchange_bound_polarized_11159 PerdewSunFx.Sub120.slater_exchange_bound_unpolarized_08857 PerdewSunFx.Sub120.slater_exchange_enhancement_factor_11992 \
+  PerdewSunFx.Sub120.sub120_enhancement_factor_lt_six_fifths PerdewSunFx.Sub120.slater_exchange_enhancement_factor_lt_120 PerdewSunFx.Sub120.sub120_bound_lt_prev_signed_bound \
+  PerdewSunFx.Sub120.sub120_bound_lt_classical_neg_corr_barrier
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.SphereMeasure PerdewSunFx.N2.sphereArea_real_univ PerdewSunFx.N2.polar_preserves PerdewSunFx.N2.integral_spherical_coordinates PerdewSunFx.N2.integral_ball_hasDerivAt_sphere
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.PolarTransport PerdewSunFx.N2.measurePreserving_sphereRadius PerdewSunFx.N2.measurePreserving_radius
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.RadialVolume \
+  PerdewSunFx.N2.radialVolume_ae_pos PerdewSunFx.N2.integral_radialVolume PerdewSunFx.N2.integral_norm_eq_radialVolume \
+  PerdewSunFx.N2.integrable_norm_iff_radialVolume PerdewSunFx.N2.integral_sphereProbability PerdewSunFx.N2.integral_radialVolume_sphereProbability
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.SphereProjection PerdewSunFx.N2.sphereArea_integral_inner PerdewSunFx.N2.sphereArea_map_inner
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.DipoleProjection \
+  PerdewSunFx.N2.sphereProbability_integral_zonal PerdewSunFx.N2.sphereLinear_mean PerdewSunFx.N2.sphereLinear_second_moment \
+  PerdewSunFx.N2.shellLinear_memLp_top PerdewSunFx.N2.dipoleProjection_orthogonal
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.AngularMoments PerdewSunFx.N2.sphere_zonal_linear_moment
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.PairCoordinates PerdewSunFx.N2.measurePreserving_shellPairPoint PerdewSunFx.N2.integral_shellPairPoint
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.NewtonShell PerdewSunFx.N2.sphere_shell_distance PerdewSunFx.N2.sphereArea_newton_shell PerdewSunFx.N2.sphereArea_dipole_shell
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.RadialCoulomb PerdewSunFx.N2.sphereProbability_newton_shell PerdewSunFx.N2.lintegral_radial_coulomb PerdewSunFx.N2.coulombSelf_radial_eq_newtonSelf PerdewSunFx.N2.finiteCoulomb_radial_iff
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.ShellForm PerdewSunFx.N2.shellForm_integrable PerdewSunFx.N2.shellForm_symmetric PerdewSunFx.N2.shellForm_schur_add
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.ShellL2 PerdewSunFx.N2.unitShellKernel_L2_bound PerdewSunFx.N2.sphereArea_coulomb_L2_dipole
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.DipoleOperator PerdewSunFx.N2.unitShellKernel_continuous PerdewSunFx.N2.shellForm_mean_zero_dipole_add PerdewSunFx.N2.shellForm_mean_zero_dipole PerdewSunFx.N2.shellForm_covariance_dipole
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.AffineResidual PerdewSunFx.N2.shell_affine_residual_bound
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.VectorShell PerdewSunFx.N2.shellSpinIntegral_le_monopole_dipole
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.LogRadius PerdewSunFx.N2.radialDipoleTerm_aestronglyMeasurable PerdewSunFx.N2.radialDipoleTerm_ae_nonneg PerdewSunFx.N2.radial_dipole_mass_two
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.SlaterShellData \
+  PerdewSunFx.N2.norm_blochPoint_le_one PerdewSunFx.N2.blochPoint_aestronglyMeasurable PerdewSunFx.N2.norm_shellMeanBloch_le_one \
+  PerdewSunFx.N2.shellMeanBloch_aestronglyMeasurable PerdewSunFx.N2.radialNonradialDeficit_nonneg PerdewSunFx.N2.radial_spin_balance
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.SlaterShellEnergy PerdewSunFx.N2.spin_radial_bound
+scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.N2Bridge.RadialSlaterN2 PerdewSunFx.N2.oneElectronRadialCoulombBound_iff_newton PerdewSunFx.N2.n2_radial_exchange_monopole_split PerdewSunFx.N2.radialSlaterN2_deficit PerdewSunFx.N2.radialSlaterN2_bound
+```
+
+### SA-M4-W16-TransitionStateTheory-v2
+
+```yaml
+record_id: SA-M4-W16-TransitionStateTheory-v2
+audit_kind: catalog_entry
+entry_id: M4-W16-TransitionStateTheory
+module: ChemPaperLib/Kinetics/TransitionStateTheory.lean
+watched_files:
+  - ChemPaperLib/Kinetics/TransitionStateTheory.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Kinetics/CollisionTheory.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: d3ab711339b6e37f6b96b70b94b4a8cf55a583b0
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W16-TransitionStateTheory-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.Kinetics.TransitionStateTheory.normalFlux_eq
+  - ChemPaperLib.Kinetics.TransitionStateTheory.surfaceRate_eq_partition
+  - ChemPaperLib.Kinetics.TransitionStateTheory.partitionRate_unit_condition
+  - ChemPaperLib.Kinetics.TransitionStateTheory.surfaceRate_eq_eyring
+  - ChemPaperLib.Kinetics.TransitionStateTheory.activationGibbs_decomposition
+  - ChemPaperLib.Kinetics.TransitionStateTheory.eyringPlot_affine_iff
+  - ChemPaperLib.Kinetics.TransitionStateTheory.eyringPlot_hasDerivAt
+  - ChemPaperLib.Kinetics.TransitionStateTheory.activationEntropy_from_intercept
+  - ChemPaperLib.Kinetics.TransitionStateTheory.transmission_entropy_counterexample
+  - ChemPaperLib.Kinetics.TransitionStateTheory.variableBarrier_nonaffine
+  - ChemPaperLib.Kinetics.TransitionStateTheory.apparentActivationEnergy_eq
+  - ChemPaperLib.Kinetics.TransitionStateTheory.collisionRate_eq_iff
+  - ChemPaperLib.Kinetics.TransitionStateTheory.microscopicReversibility
+  - ChemPaperLib.Kinetics.TransitionStateTheory.detailedBalance_iff
+  - ChemPaperLib.Kinetics.TransitionStateTheory.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：`ChemPaperLib.Kinetics.TransitionStateTheory` 中的全部 15 条已登记 FQN（`normalFlux_eq` 至 `modelAssumptions_nonempty`）均唯一解析到公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。在 `620b4b4b..d3ab7113` 间，`TransitionStateTheory.lean`、`Foundations/Premises.lean`、`lake-manifest.json`、`lean-toolchain` 及 `formalization.yaml` 中的 `M4-W16-TransitionStateTheory` 条目均逐字节不变。
+- **`checks.premises`**：与 `v1` 一致：`TransitionStateTheory.ModelAssumptions`（第 58 行，`extends ThermalState, BoltzmannConstant`）封装热学/配分函数正性与显式 `quasiEquilibrium`；`activationGibbs_decomposition` 以配分函数指数分解为显式前提；Eyring 切线与截距定理需 `HasDerivAt G (-S) x⁻¹`；`detailedBalance_iff` 需共享正前因子、`0 < T` 与 `0 < a`；`modelAssumptions_nonempty` 见证 `κ = 1/2`。
+- **`checks.strength`**：复审确认维持 `v1` 结论（`verified_with_caveats`），唯一发生变动的监听依赖文件（`ChemPaperLib/Kinetics/CollisionTheory.lean`，PR #69 中 +13/-5 行）对本条目零语义影响：`CollisionTheory.lean` 新增 `import ChemPaperLib.Foundations.Premises` 与结构化 `## ModelAssumptions` 文档小节，将 `structure CollisionTheory.ModelAssumptions` 重构为 `extends Foundations.Premises.PositiveTemperature`（从 `Premises.lean:15` 继承 `T : ℝ` 与 `T_pos : 0 < T` 替代本地声明），并将 `CollisionTheory.modelAssumptions_nonempty` 更新为具名字段构造。该改动属于未登记依赖结构体的保持行为不变的共享前提重构；`TransitionStateTheory.lean` 保持自身独立的 `ModelAssumptions` 未变，且 `collisionRate_eq_iff`（`TransitionStateTheory.lean:238–249`）仅调用未受改动的标量函数与标量引理（`thresholdRateCoefficient`、`rateCoefficient`、`meanRelativeSpeed_eq_closedForm`、`reactionProbability_eq`）。`v1` 的全部科学结论与限制说明（`modelAssumptions_bridge` 公开但未登记、精确配分速率等式仅在 `κ = 1` 成立、`activationGibbs_decomposition` 预设指数分解）完整沿用。
+- **`boundaries`**：已披露的范围边界沿用 `v1`：经典可分离反应坐标配标量透射系数 `κ ∈ [0, 1]`（不含量子隧穿、超越标量 `κ` 的动力学回穿及 `E_a = ΔH‡ + R T` 中的标准态体积修正）；`κ = 0` 不在对数 Eyring 图解释范围内；`modelAssumptions_bridge`（第 293 行）在源码公开但未登记；`CollisionTheory.ModelAssumptions` 构造子布局变化仅影响其自身调用方，不影响 `TransitionStateTheory` 中的标量 `CollisionTheory` 调用。
+- **`evidence`**：一手文献：Eyring, *J. Chem. Phys.* 3 (1935) 107–115；Laidler & King, *J. Phys. Chem.* 87 (1983) 2657–2664。`620b4b4b..d3ab7113` 间五个监听文件的差异仅涉及 `ChemPaperLib/Kinetics/CollisionTheory.lean`（PR #69 保持行为不变的 `extends PositiveTemperature` 重构与文档串）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.TransitionStateTheory \
+  ChemPaperLib.Kinetics.TransitionStateTheory.normalFlux_eq ChemPaperLib.Kinetics.TransitionStateTheory.surfaceRate_eq_partition ChemPaperLib.Kinetics.TransitionStateTheory.partitionRate_unit_condition \
+  ChemPaperLib.Kinetics.TransitionStateTheory.surfaceRate_eq_eyring ChemPaperLib.Kinetics.TransitionStateTheory.activationGibbs_decomposition ChemPaperLib.Kinetics.TransitionStateTheory.eyringPlot_affine_iff \
+  ChemPaperLib.Kinetics.TransitionStateTheory.eyringPlot_hasDerivAt ChemPaperLib.Kinetics.TransitionStateTheory.activationEntropy_from_intercept ChemPaperLib.Kinetics.TransitionStateTheory.transmission_entropy_counterexample \
+  ChemPaperLib.Kinetics.TransitionStateTheory.variableBarrier_nonaffine ChemPaperLib.Kinetics.TransitionStateTheory.apparentActivationEnergy_eq ChemPaperLib.Kinetics.TransitionStateTheory.collisionRate_eq_iff \
+  ChemPaperLib.Kinetics.TransitionStateTheory.microscopicReversibility ChemPaperLib.Kinetics.TransitionStateTheory.detailedBalance_iff ChemPaperLib.Kinetics.TransitionStateTheory.modelAssumptions_nonempty
 ```
 
 ## 基础设施模块审计记录（`audit_kind: infrastructure_module`）
