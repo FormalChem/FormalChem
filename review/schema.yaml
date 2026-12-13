@@ -175,8 +175,7 @@ example_report:
   findings:
     - severity: "minor"
       file: "ChemPaperLib/Thermodynamics/ClapeyronEquation.lean"
-      line: 18
-      declaration: "ChemPaperLib.Thermodynamics.ClapeyronEquation.ModelAssumptions"
+      line: 17
       check_item: "PF-3"
-      evidence: "Docstring states constant latent heat DeltaH without noting the dimensionless temperature range |DeltaT / T0| << 1 where DeltaC_p corrections remain negligible."
+      evidence: "Module-header ## ModelAssumptions docstring states constant latent heat DeltaH without noting the dimensionless temperature range |DeltaT / T0| << 1 where DeltaC_p corrections remain negligible."
       required_fix: "Add the explicit dimensionless validity window to the ## ModelAssumptions docstring before Chemlib promotion."

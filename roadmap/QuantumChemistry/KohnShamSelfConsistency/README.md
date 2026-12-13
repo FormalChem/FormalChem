@@ -23,7 +23,7 @@ In computational chemistry, however, the workhorse method is **Kohn–Sham densi
 ### Concrete Mathematical Objectives
 
 1. **Ensemble Density-Matrix Domain & Energy Functional**: Formalize the compact convex set $\mathcal{K}_{n,N} = \{\Gamma \in \mathbb{R}^{n\times n} \mid \Gamma^\top = \Gamma,\, 0 \preceq \Gamma \preceq I,\, \mathrm{Tr}(\Gamma) = N\}$ of finite-basis spin-restricted ensemble density matrices and the site/basis density map $\rho(\Gamma)_i = \Gamma_{ii}$.
-2. **Existence & First-Order Necessary Conditions (Aufbau / Euler–Lagrange)**: Prove existence of a global minimizer of $E_{\mathrm{KS}}$ on $\mathcal{K}_{n,N}$ for continuous $E_{\mathrm{Hxc}}$, and prove that any minimizer $\Gamma^*$ commutes with its effective Kohn–Sham Hamiltonian $F(\rho(\Gamma^*))$ and satisfies the Aufbau ordering on eigenvalues (every occupied eigenvalue $\le$ every unoccupied eigenvalue, with strict gap forcing idempotency $\Gamma^{*2} = \Gamma^*$).
+2. **Existence & First-Order Necessary Conditions (Aufbau / Euler–Lagrange)**: Prove existence of a global minimizer of $E_{\mathrm{KS}}$ on $\mathcal{K}_{n,N}$ for continuous $E_{\mathrm{Hxc}}$, and prove that any minimizer $\Gamma^*$ commutes with its effective Kohn–Sham Hamiltonian $F(\rho(\Gamma^*))$ and satisfies the Aufbau ordering on eigenvalues (ordering the real eigenvalues of $F(\rho(\Gamma^*))$ nondecreasingly with multiplicity as $\varepsilon_1 \le \dots \le \varepsilon_n$, every occupied eigenvalue $\le$ every unoccupied eigenvalue, and a strict HOMO–LUMO spectral gap $\varepsilon_N < \varepsilon_{N+1}$ forces idempotency $\Gamma^{*2} = \Gamma^*$).
 3. **Damped-Iteration Monotonic Descent & Contraction Regime**:
    - For convex differentiable $E_{\mathrm{Hxc}}$ with $L$-Lipschitz gradient, prove that the optimal damping algorithm (ODA) step $\Gamma_{k+1} = (1 - \alpha_k)\Gamma_k + \alpha_k \tilde{\Gamma}_k$ achieves strict energy descent whenever $\Gamma_k$ is not a self-consistent stationary point.
    - Under a uniform positive spectral gap $\Delta_{\mathrm{gap}} > 0$ and small Lipschitz constant $L < c\,\Delta_{\mathrm{gap}}$, prove uniqueness of the Kohn–Sham fixed point via Banach contraction.
@@ -108,15 +108,26 @@ def MinimizerEulerLagrangeTarget {n : ℕ} (M : KSModel n) (N : ℕ) : Prop :=
       (ksHamiltonian M (diagDensity Γstar) * Γstar).trace ≤
         (ksHamiltonian M (diagDensity Γstar) * Γ).trace
 
-/-- Target 2: Strictly positive HOMO–LUMO gap forces idempotency `Γ* * Γ* = Γ*`
+/-- Strict HOMO–LUMO spectral gap between the `N`-th and `(N + 1)`-th eigenvalues
+(0-indexed `ε ⟨N - 1, _⟩ < ε ⟨N, _⟩`) of a symmetric matrix `F`, ordered
+nondecreasingly with multiplicity in an orthogonal eigenbasis `Q`. -/
+def HasStrictHOMOLUMOGap {n : ℕ} (N : ℕ) (hN : 0 < N) (hNn : N < n) (F : RealMat n) : Prop :=
+  ∃ (Q : RealMat n) (ε : Fin n → ℝ),
+    Qᵀ * Q = 1 ∧
+    F = Q * Matrix.diagonal ε * Qᵀ ∧
+    Monotone ε ∧
+    ε ⟨N - 1, Nat.lt_trans (Nat.sub_lt hN Nat.zero_lt_one) hNn⟩ < ε ⟨N, hNn⟩
+
+/-- Target 2: Strictly positive HOMO–LUMO gap (`ε_{N-1} < ε_N` in 0-based
+nondecreasing spectrum with multiplicity) forces idempotency `Γ* * Γ* = Γ*`
 (pure-state single-determinant Aufbau minimizer). -/
-def GapImpliesIdempotentTarget {n : ℕ} (M : KSModel n) (N : ℕ) : Prop :=
+def GapImpliesIdempotentTarget {n : ℕ} (M : KSModel n) (N : ℕ) (hN : 0 < N) (hNn : N < n) : Prop :=
   ∀ Γstar : RealMat n,
     IsEnsembleDensityMatrix N Γstar →
     (∀ Γ, IsEnsembleDensityMatrix N Γ →
       (ksHamiltonian M (diagDensity Γstar) * Γstar).trace ≤
         (ksHamiltonian M (diagDensity Γstar) * Γ).trace) →
-    (∃ μ : ℝ, ∀ i, (ksHamiltonian M (diagDensity Γstar) - μ • (1 : RealMat n)).det ≠ 0) →
+    HasStrictHOMOLUMOGap N hN hNn (ksHamiltonian M (diagDensity Γstar)) →
     Γstar * Γstar = Γstar
 
 end Roadmap.QuantumChemistry.KohnShamSelfConsistency

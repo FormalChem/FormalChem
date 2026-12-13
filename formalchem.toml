@@ -1,5 +1,5 @@
 # FormalChem repository-level public governance and review configuration.
-# Credential-free TOML 1.0 manifest consumed by local review tooling and CI.
+# Credential-free TOML 1.0 manifest intended for local review tooling and upcoming v0.5 CI integration.
 
 schema_version = 1
 rubrics_dir = "review/rubrics"
@@ -25,9 +25,12 @@ protected_paths = [
   "roadmap/**",
   "review/**",
   ".github/**",
-  "scripts/statement_hashes.json",
-  "scripts/check_repo.py",
-  "scripts/verify_axioms.sh",
+  "scripts/**",
+  "ChemPaperLib/Megatheorems/registry.yaml",
+  # Effective upon the v0.5 core split (when Chemlib/ and migration maps are introduced):
+  "Chemlib/Megatheorems/registry.yaml",
+  "catalog/v05_module_map.json",
+  "catalog/v05_fqn_map.json",
   "lakefile.toml",
   "lake-manifest.json",
   "lean-toolchain",

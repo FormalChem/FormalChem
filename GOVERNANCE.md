@@ -78,7 +78,7 @@ FormalChem governs all research, incubation, and stable library code within a si
 No module may enter or remain in `Chemlib/` unless it satisfies **all seven hard requirements** simultaneously. Partial compliance keeps the module in `ChemlibAlpha/`.
 
 1. **Independent Dual-Blind Semantic Audit (Zero `needs_revision`, Zero `stale`)**
-   - The module has a current, append-only audit record in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) produced by **two independent heterogeneous reviewers or model families** operating without cross-reading and without author history.
+   - The module has a current, append-only audit record in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) produced by **two independent heterogeneous model families** operating in clean-room sessions without cross-reading and without author history (additional human domain-expert review is encouraged and may supplement, but does not waive, the two-model-family dual-blind audit requirement for `Chemlib/` promotion).
    - The conservative joint verdict is `verified_faithful` or `verified_with_caveats`, with **zero** unresolved `needs_revision` findings and **zero** `stale` watched-file or declaration-set drift.
 
 2. **Zero Forbidden Constructs and Standard Axioms Only**
