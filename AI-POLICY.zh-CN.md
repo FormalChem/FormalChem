@@ -14,7 +14,7 @@ FormalChem 面向 AI 辅助工作设计，并要求它与人类工作遵守同�
 1. **零 `sorry`。** 任何列在 [`PROOFS.md`](PROOFS.md) 或 `formalization.yaml` 中标记 `status: proved` 的条目，必须无 `sorry`、无 `admit` 地编译。源码扫描与内核审计各自独立检查这一点。
 2. **公理依赖落在声明档位内。** 对 `proved` 条目，其传递公理依赖必须落在 `axioms` 档位允许的集合内——`standard_only` 只允许 `propext`、`Classical.choice`、`Quot.sound`，`megatheorems` 另允许注册表中的活跃条目。`sorryAx`、`Lean.ofReduceBool`、`Lean.trustCompiler` 在任何档位下都被拒绝。
 3. **自有定义。** `verified_declarations` 中的每个声明必须作为 `theorem` 存在、定义于目录具名的模块，并位于条目自身的 `path` 内（陈述与证明分开时位于 `proof_path` 内）。引用上游定理不构成贡献。
-4. **陈述不可被悄悄改动。** `scripts/statement_hashes.json` 固定匹配 `STATEMENT_GLOBS` 四条非递归模式的文件——`Conjectures/*.lean`、`Conjectures/*/Statement.lean`、`ComparatorChallenges/*.lean`、`Papers/*/Statement.lean`——并由 `scripts/check_repo.py` 逐个校验摘要。不含顶层 `Statement.lean` 的套件（例如 `Conjectures/Mohar/`）不在锁内。自动化证明修复只能改证明体。改动被锁陈述是允许的，但必须在同一提交内更新锁，并作为"陈述变更"而非"证明变更"接受审查。
+4. **陈述不可被悄悄改动。** `scripts/statement_hashes.json` 固定匹配 `STATEMENT_GLOBS` 三条非递归模式的文件——`Conjectures/*.lean`、`ComparatorChallenges/*.lean`、`Papers/*/Statement.lean`——并由 `scripts/check_repo.py` 逐个校验摘要。嵌在这些目录之下的陈述（例如 `Conjectures/Mohar/` 下的文件）不在锁内。自动化证明修复只能改证明体。改动被锁陈述是允许的，但必须在同一提交内更新锁，并作为"陈述变更"而非"证明变更"接受审查。
 5. **显式假设。** 经验与范围内容属于作为假设传入的类型化结构，不得进入定义，也不得作为未声明前提。
 6. **语义忠实。** 陈述必须表达化学想说的事。这是内核无法检查的要求。
 
@@ -26,7 +26,7 @@ FormalChem 面向 AI 辅助工作设计，并要求它与人类工作遵守同�
 
 对 AI 辅助工作，这有一条直接后果：**生成证明的模型不是该证明陈述的审查者。** 生成与审查必须分离，且不能因为证明编译通过或结果看起来合理就免除审查。
 
-`formalization.yaml` 用 `semantic_audit_record` 记录该审查，`scripts/check_repo.py` 要求 `statement_audited` 条目提供该字段。对 `proved` 条目，检查器不要求该字段；Tier-0 `proved` 条目的公开双模型独立语义审计记录保存在 [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md)（当前 39 条 Tier-0 条目中 20 条通过、1 条标记 `needs_revision`），其余未审计 `proved` 条目仍为**待核定**。全部八条 `statement_audited` 条目（七条 comparator 挑战与 `CONJ-SquareLatticeSAW`）均带有 `semantic_audit_record` 字段。
+`formalization.yaml` 用 `semantic_audit_record` 记录该审查，`scripts/check_repo.py` 要求 `statement_audited` 条目提供该字段。对已经标记 `proved` 的条目，检查器不要求该字段，本仓库中也没有保存这些审查的公共记录；其记录为**待核定**，本文件不作断言。七条 `statement_audited` comparator 挑战则带有该字段。
 
 ## 关于外部工作的主张
 
@@ -60,4 +60,4 @@ agent 不得：
 
 ## 审查记录
 
-检查器要求每条 `statement_audited` 条目提供非空的 `semantic_audit_record`。当前八份记录写明审查范围与结论，并标明为独立、跨模型审查；审查者身份与日期为待核定，记录中并未保存。对 `proved` 条目，目录不要求 `semantic_audit_record`；Tier-0 `proved` 条目的公开双模型独立语义审计记录保存在 [`docs/zh-CN/SEMANTIC_AUDIT.md`](docs/zh-CN/SEMANTIC_AUDIT.md)（当前 39 条中 20 条通过、1 条标记 `needs_revision`），其余未审计 `proved` 条目仍为**待核定**。
+检查器要求每条 `statement_audited` 条目提供非空的 `semantic_audit_record`。当前当前记录写明审查范围与结论，并标明为独立、跨模型审查；审查者身份与日期为待核定，记录中并未保存。对已经处于 `proved` 的条目，目录不要求该字段，本仓库中也没有保存此类记录；其公共审计记录为**待核定**，本文件不断言它存在。

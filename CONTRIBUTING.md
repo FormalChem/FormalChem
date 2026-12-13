@@ -37,7 +37,7 @@ Two boundaries follow from this, and both are enforced by review rather than by 
 - **A known theorem is not a conjecture.** Send results with a published proof to the foundation path. `kind: conjecture` identifies the conjecture track; `status` describes the registered formalization, so a conjecture-track entry may itself be `proved`.
 - **An open problem is not a "theorem to be formalized".** If no proof exists, do not describe it as awaiting formalization, and never axiomatize it to make a build pass.
 
-The registry in [`formalization.yaml`](formalization.yaml) records which proved entries exist and in what status, and it is the only source of those counts; this page states none, because a forecast here would drift. Foundation work that is not yet in the registry is tracked separately in the [foundation catalog](catalog/README.md), whose Version 1 scope is now closed (**455** of the original **458** modules graduated into `ChemPaperLib/`, **3** marked out of scope, **0** active targets remaining across the 20 catalog domains). When new catalog targets are added, each specifies a target path, prerequisites, three target statements, one primary reference and the assumptions under which the statements hold.
+The registry in [`formalization.yaml`](formalization.yaml) records which proved entries exist and in what status, and it is the only source of those counts; this page states none, because a forecast here would drift. Foundation work that is not yet in the registry is enumerated separately in the [foundation catalog](catalog/README.md), which lists targets rather than results. Version 1 is closed—every in-scope module graduated into `ChemPaperLib/` and the rest are marked out of scope—so a new entry is a proposal, carrying a target path, prerequisites, three target statements, one primary reference and the assumptions under which the statements hold.
 
 To claim one, pick an entry, open or comment on an issue so the claim is visible, check that every named `ChemPaperLib.*` prerequisite is already proved, and read the `scope_notes` before starting: they state the physical regime, and they are part of the contract rather than commentary. Registration rules are in the catalog's [claim and graduate section](catalog/README.md#how-to-claim-and-graduate-a-foundation-module); the graduation step deletes the catalog entry in the same pull request that registers the proved module, so no module is ever listed in both places.
 
@@ -69,13 +69,7 @@ Never mark partial work `proved`. A wrong status is worse than no entry, because
 
 **Assumptions are data.** Encode empirical content in a structure—`ModelAssumptions`, or a domain-specific equivalent—with fields for the regime restrictions and their proof obligations. A physical approximation baked into a definition is invisible to a reader and unauditable.
 
-**Document the assumptions twice.** Once in the structure, once in a `## ModelAssumptions` docstring section stating the same restrictions in words. For any new premise-bearing structure, cover five points in `## ModelAssumptions`: (1) the premise structure name and field summary, (2) the physical idealizations encoded, (3) the validity regime and dimensionless window where applicable, (4) what fails when each key premise is violated, and (5) which algebraic or structural statements in the module remain valid outside that regime. Pair every new premise structure with a same-file public zero-binder satisfiability witness (for example `theorem modelAssumptions_nonempty : Nonempty ModelAssumptions`).
-
-**Reuse shared premises and units bridges.** Do not redeclare positive temperature or defining physical constants (`T`, `R`, `kB`, `F`, `h`) when `ChemPaperLib/Foundations/Premises.lean` already provides them; extend `PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, or `ThermalState` instead. When connecting symbolic premise records to exact 2019 SI dimensioned constants in `Foundations/Units.lean`, reuse `ChemPaperLib/Foundations/UnitsBridge.lean`.
-
-**Keep Mathlib imports targeted.** Never write bare `import Mathlib` in `ChemPaperLib/` (all 521 submodules and 21 domain entries maintain zero bare `import Mathlib` statements); import only the specific `Mathlib.*` modules required by the file.
-
-**Maintain domain aggregate entries one way.** When adding a new submodule under `ChemPaperLib/<Domain>/`, add its import to both the domain aggregate entry `ChemPaperLib/<Domain>.lean` and the root `ChemPaperLib.lean`. Never import a domain aggregate entry (`ChemPaperLib.<Domain>`) from inside `ChemPaperLib/` submodules or from `ChemPaperLib.lean`—domain entries exist strictly for downstream consumers.
+**Document the assumptions twice.** Once in the structure, once in a `## ModelAssumptions` docstring section stating the same restrictions in words. The prose is what a reviewing chemist reads; the structure is what Lean enforces.
 
 **Name for reading.** `gibbs_phase_rule_add`, not `thm_3_2_b`. Entry IDs follow the milestone prefix: `CORE-` for foundations, `M1-`, `M2-`, `M3-` for milestones.
 
@@ -104,8 +98,7 @@ The last item matters most. A suite that quietly covers three of its five theore
 - [ ] Zero `sorry`, zero `admit`, no unauthorized axiom, no `unsafe`, `implemented_by`, `native_decide`, `import all`, `@[csimp]` or `@[extern]`.
 - [ ] `formalization.yaml` updated, with `verified_declarations` naming declarations that live in the entry's own `path`—or in its `proof_path` when the statement and proof are separate files.
 - [ ] `PROOFS.md` or `STATEMENTS.md` updated by regenerating the row from the catalog, not by hand-editing the theorem list.
-- [ ] `ModelAssumptions` explicit, inherits from `Foundations/Premises.lean` where applicable, carries a same-file public zero-binder satisfiability witness, and is documented with the five-point `## ModelAssumptions` docstring section.
-- [ ] Targeted `import Mathlib.*` imports only (no bare `import Mathlib` in `ChemPaperLib/`), and any new library submodule is added to both `ChemPaperLib/<Domain>.lean` and `ChemPaperLib.lean` without importing any domain aggregate entry internally.
+- [ ] `ModelAssumptions` explicit, and documented in the module docstring.
 - [ ] New statements received independent semantic review; the record is registered.
 - [ ] If a hash-locked statement changed, `scripts/statement_hashes.json` is updated in the same commit and the change is described as a statement change.
 - [ ] No private paths, credentials, internal references or personal data anywhere in the tree.

@@ -4,7 +4,7 @@ Formalization of the thermodynamic bound that a linear scaling relation imposes 
 
 **Source.** This suite formalizes a standard model rather than transcribing one publication: the four-electron OER/ORR cycle with a linear relation between two adsorbed-intermediate formation energies. The cycle, the step family and the scaling hypothesis are fixed in `Defs.lean`.
 
-**Catalog entry.** `M4-A4` — `proved`, `standard_only`, 21 theorems.
+**Catalog entry.** `M4-A4` — `proved`, `standard_only`; the theorem count is the registry's, listed in [`PROOFS.md`](../../PROOFS.md).
 
 ## Theorem mapping
 

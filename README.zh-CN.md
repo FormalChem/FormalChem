@@ -4,21 +4,21 @@
 
 **化学的理论与数学基础，在 Lean 4 中逐条机器校验。**
 
+<!-- generated:badges:begin -->
 <p>
   <a href="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml"><img alt="Lean CI" src="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Lean 4.36.0" src="https://img.shields.io/badge/Lean-4.36.0-2f4f4f?style=flat-square">
   <img alt="Mathlib v4.36.0" src="https://img.shields.io/badge/Mathlib-v4.36.0-1f6feb?style=flat-square">
-  <a href="PROOFS.md"><img alt="11,026 条核验定理" src="https://img.shields.io/badge/verified%20theorems-11%2C026-success?style=flat-square"></a>
-  <a href="formalization.yaml"><img alt="525 个已证条目" src="https://img.shields.io/badge/proved%20entries-525-informational?style=flat-square"></a>
-  <a href="PAPERS.zh-CN.md"><img alt="12 篇伴随论文（314 页，Zenodo DOI）" src="https://img.shields.io/badge/companion%20papers-12%20(314%20pp.%2C%20Zenodo%20DOIs)-0969da?style=flat-square"></a>
-  <a href="#伴随论文与前沿猜想推导总览"><img alt="13 份原生推导导读" src="https://img.shields.io/badge/derivation%20guides-13%20DERIVATION.md-8250df?style=flat-square"></a>
-  <a href="https://formalchem.github.io/website/"><img alt="门户网站" src="https://img.shields.io/badge/portal-formalchem.github.io-0a7ea4?style=flat-square"></a>
+  <img alt="内核验证定理" src="https://img.shields.io/badge/kernel--verified%20theorems-11%2C026-success?style=flat-square">
+  <img alt="已证条目" src="https://img.shields.io/badge/proved%20entries-525-informational?style=flat-square">
   <img alt="许可" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square">
+  <img alt="欢迎 PR" src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square">
 </p>
+<!-- generated:badges:end -->
 
-**[门户网站](https://formalchem.github.io/website/)** &nbsp;·&nbsp; **[伴随论文与 DOI 总表（`PAPERS.zh-CN.md`）](PAPERS.zh-CN.md)** &nbsp;·&nbsp; **[`papers-v0.3` Release PDF](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3)** &nbsp;·&nbsp; **[13 份推导导读](#伴随论文与前沿猜想推导总览)** &nbsp;·&nbsp; **[定理索引（`PROOFS.md`）](PROOFS.md)**
+**[门户网站](https://formalchem.github.io/website/)** &nbsp;·&nbsp; **[伴随论文与 DOI 总表（`PAPERS.zh-CN.md`）](PAPERS.zh-CN.md)** &nbsp;·&nbsp; **[`papers-v0.3` Release PDF](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3)** &nbsp;·&nbsp; **[定理索引（`PROOFS.md`）](PROOFS.md)** &nbsp;·&nbsp; **[文档（`docs/README.md`）](docs/README.md)**
 
-[概览](#概览) &nbsp;·&nbsp; [数字一览](#数字一览) &nbsp;·&nbsp; [论文与推导](#伴随论文与前沿猜想推导总览) &nbsp;·&nbsp; [设计约定](#设计约定) &nbsp;·&nbsp; [覆盖](#覆盖) &nbsp;·&nbsp; [快速开始](#快速开始) &nbsp;·&nbsp; [参与方式](#两条参与路径) &nbsp;·&nbsp; [文档](#文档入口)
+[概览](#概览) &nbsp;·&nbsp; [数字一览](#数字一览) &nbsp;·&nbsp; [覆盖](#覆盖) &nbsp;·&nbsp; [论文与推导](#论文与推导) &nbsp;·&nbsp; [快速开始](#快速开始) &nbsp;·&nbsp; [文档](#文档) &nbsp;·&nbsp; [贡献](#贡献) &nbsp;·&nbsp; [相关项目](#相关项目) &nbsp;·&nbsp; [许可](#许可) &nbsp;·&nbsp; [引用](#引用)
 
 <sub>English：[`README.md`](README.md) · 英文页为准，两页在同一次提交内维护。</sub>
 
@@ -30,84 +30,74 @@
 
 化学有成熟的数学传统——热力学恒等式、反应网络理论、微动力学模型、光谱选择定则——但几乎没有被机器校验过。**FormalChem** 提供一套共享、可复用的 Lean 4 基础，使化学结论可以被精确陈述、一次证明、跨子学科复用，而不是各自孤立重推。
 
-它的范围覆盖化学的全部广度：物理、有机、无机、分析、高分子与软物质、放射与核、计算、环境与地球化学，以及化学工程。**当前实际验证的范围比这个范畴更窄，且以下述数字精确给出**——不多说一分。
+它的范围覆盖化学的全部广度：物理、有机、无机、分析、高分子与软物质、放射与核、计算、环境与地球化学，以及化学工程。**当前实际验证的范围比这个范畴更窄，并以下述数字精确给出**——不多说一分。
 
-可复用的核心库为 **`ChemPaperLib`**。可前往 **[formalchem.github.io/website](https://formalchem.github.io/website/)** 按化学学科浏览门户站点，或查阅 **[`PAPERS.zh-CN.md`](PAPERS.zh-CN.md)** 获取 12 篇伴随论文、12 个永久 Zenodo DOI 与 13 份原生推导导读的完整索引。
+可复用的核心库为 **`ChemPaperLib`**。可前往 **[formalchem.github.io/website](https://formalchem.github.io/website/)** 按化学学科浏览门户站点，或在 **[`PAPERS.zh-CN.md`](PAPERS.zh-CN.md)** 查阅伴随论文与 Zenodo DOI 的完整索引。
 
 ## 数字一览
 
-- **11,026 条内核验证定理**——全部声明均处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。
-- **525 个已证条目**，覆盖**全部 19 个科学域**、`Composition` 接口域与 `Meta` 基础设施命名空间（[`formalization.yaml`](formalization.yaml) 共登记 **533** 个条目，含 **8** 个 `statement_audited` 条目、18 个哈希锁定的已审声明：7 个 `ComparatorChallenges` 与 `Conjectures/SquareLatticeSAW.lean`）。
-- **按条目类型分布：** `core_library` **9,944** 条（503 个已证条目；`ChemPaperLib/` 包含 **521** 个子模块，按 **21** 个域聚合入口模块 `ChemPaperLib/<Domain>.lean` 组织，且零处裸 `import Mathlib`）、`conjecture` **966** 条（14 条已证 + 1 条 `statement_audited`）、`paper` **115** 条（7 套已证论文模块）、`comparator` **1** 条（1 条已证 + 7 条 `statement_audited`）。
-- **共享前提：** 为这些定理设定条件的 320 个模块中的 337 个承载前提的结构体记录在 [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md)。`ChemPaperLib/Foundations/Premises.lean` 提供六个共享底座记录（正温度、气体常数、玻尔兹曼常数、法拉第常数、普朗克常数及组合记录 `ThermalState`），各自附带无条件的非空见证，并由 `ChemPaperLib/Foundations/UnitsBridge.lean` 与 `Foundations/Units.lean` 中的 2019 SI 精确量纲常数桥接；**37** 个模型结构体已继承自 `Foundations/Premises.lean`（本地 2,320 + 继承 150 = 2,470 个字段）。全部 **337 / 337（100%）** 个前提结构体、全部 **320 / 320（100%）** 个含前提模块均具备同文件公开零参数可满足性见证；**100 / 320（31.3%）** 个含前提模块（全库 521 个子模块中共 156 个）带有结构化的 `## ModelAssumptions` 文档串小节。
-- **12 篇伴随论文（共 314 页，12 个永久 Zenodo DOI）** 已在 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) Release 公开提供 PDF 下载，并配套 **13 份 GitHub 原生 `DERIVATION.md` 推导导读**覆盖全部 13 套前沿猜想。
-- **地基目录（Foundation Catalog）：** 第一版地基目录已经**结项**。初始 **458** 个模块中已有 **455** 个毕业进入 `ChemPaperLib/`；未毕业的 3 个模块——中子扩散与临界、含缓发中子的点堆动力学、同位素级联浓缩——已标记为 **out of scope（超出范围）**，20 个目录域的活跃模块目标均为 **0**。
-- **Lean 4.36.0 / Mathlib `v4.36.0`**，分别由 [`lean-toolchain`](lean-toolchain) 与 [`lake-manifest.json`](lake-manifest.json) 固定。
+<!-- generated:stats:begin -->
+- **11,026** 条内核验证定理
+- **525** 个已证条目，共 **533** 条登记
+- **8** 个已审陈述条目 (**18** 条哈希锁定的已审声明)
+- **22** 个登记命名空间（其中 20 个非基础设施域）
+<!-- generated:stats:end -->
 
-上述全部已证统计取自 [`formalization.yaml`](formalization.yaml)，地基目录待认领数取自 [`catalog/domains/`](catalog/README.md)。两个定理级索引 [`STATEMENTS.md`](STATEMENTS.md)、[`PROOFS.md`](PROOFS.md) 由 [`scripts/check_repo.py`](scripts/check_repo.py) 在条目 ID、域、路径、状态、公理配置与定理集合上与 [`formalization.yaml`](formalization.yaml) 逐项核对。
+本页全部数字均为生成结果。各数据块的正文由文档构建从 [`formalization.yaml`](formalization.yaml) 与逐域目录文件计算得到，不手工编辑，因此数字不会与它所描述的登记簿脱节；正文本身不重复任何数字。
 
-## 伴随论文与前沿猜想推导总览
+每个已证条目都在 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`）下零 `sorry` 编译，除此之外的公理必须连同文献出处、理由、消解状态与审查记录登记在大定理登记表中才会被接受。状态为 `statement_audited` 的条目则携带已编译的 Lean 陈述、语义审查记录与哈希锁定的声明，不对证明作任何主张。
 
-12 套前沿猜想配有独立伴随论文（**共 314 页**，12 份 PDF 全部在 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) Release 生效并分配永久 Zenodo DOI，LaTeX 源码均在仓内），且全部 **13** 套前沿猜想均配有 GitHub 原生可读的 **`DERIVATION.md`** 推导导读。各套件的登记结果描述、条件假设、`ComplexBalancedGAC.lean`、`SquareLatticeSAW.lean` 及 `Papers/` 下 7 套已证论文模块（115 条定理）详见 **[`PAPERS.zh-CN.md`](PAPERS.zh-CN.md)**（英文原版 [`PAPERS.md`](PAPERS.md)）与 **[`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)**。
-
-| # | 套件 | 域 | 定理数 | 页数 | PDF（`papers-v0.3`） | Zenodo DOI | LaTeX 源码 | 原生推导导读 |
-|---:|---|---|---:|---:|---|---|---|---|
-| 1 | [`UniversalIonization`](Conjectures/UniversalIonization/) | `QuantumChemistry` | 62 | 22 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/UniversalIonization.pdf) | [10.5281/zenodo.25106392](https://doi.org/10.5281/zenodo.25106392) | [`main.tex`](Conjectures/UniversalIonization/paper/main.tex) | [`DERIVATION.md`](Conjectures/UniversalIonization/DERIVATION.md) |
-| 2 | [`ElectrocatalysisGlobalLimits`](Conjectures/ElectrocatalysisGlobalLimits/) | `Electrochemistry` | 51 | 31 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/ElectrocatalysisGlobalLimits.pdf) | [10.5281/zenodo.25106397](https://doi.org/10.5281/zenodo.25106397) | [`main.tex`](Conjectures/ElectrocatalysisGlobalLimits/paper/main.tex) | [`DERIVATION.md`](Conjectures/ElectrocatalysisGlobalLimits/DERIVATION.md) |
-| 3 | [`LowerEndotacticPersistence`](Conjectures/LowerEndotacticPersistence/) | `Kinetics` | 14 | 37 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/LowerEndotacticPersistence.pdf) | [10.5281/zenodo.25106402](https://doi.org/10.5281/zenodo.25106402) | [`main.tex`](Conjectures/LowerEndotacticPersistence/paper/main.tex) | [`DERIVATION.md`](Conjectures/LowerEndotacticPersistence/DERIVATION.md) |
-| 4 | [`PerdewSunFx`](Conjectures/PerdewSunFx/) | `QuantumChemistry` | 61 | 15 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/PerdewSunFx.pdf) | [10.5281/zenodo.25106406](https://doi.org/10.5281/zenodo.25106406) | [`main.tex`](Conjectures/PerdewSunFx/paper/main.tex) | [`DERIVATION.md`](Conjectures/PerdewSunFx/DERIVATION.md) |
-| 5 | [`LJ8GlobalMin`](Conjectures/LJ8GlobalMin/) | `Structure` | 78 | 30 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/LJ8GlobalMin.pdf) | [10.5281/zenodo.25106408](https://doi.org/10.5281/zenodo.25106408) | [`main.tex`](Conjectures/LJ8GlobalMin/paper/main.tex) | [`DERIVATION.md`](Conjectures/LJ8GlobalMin/DERIVATION.md) |
-| 6 | [`BeIonization`](Conjectures/BeIonization/) | `QuantumChemistry` | 23 | 38 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/BeIonization.pdf) | [10.5281/zenodo.25106414](https://doi.org/10.5281/zenodo.25106414) | [`main.tex`](Conjectures/BeIonization/paper/main.tex) | [`DERIVATION.md`](Conjectures/BeIonization/DERIVATION.md) |
-| 7 | [`MullerQ2Atomic`](Conjectures/MullerQ2Atomic/) | `QuantumChemistry` | 149 | 35 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/MullerQ2Atomic.pdf) | [10.5281/zenodo.25106416](https://doi.org/10.5281/zenodo.25106416) | [`main.tex`](Conjectures/MullerQ2Atomic/paper/main.tex) | [`DERIVATION.md`](Conjectures/MullerQ2Atomic/DERIVATION.md) |
-| 8 | [`MorseAnd2DLJ`](Conjectures/MorseAnd2DLJ/) | `Structure` | 106 | 13 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/MorseAnd2DLJ.pdf) | [10.5281/zenodo.25106421](https://doi.org/10.5281/zenodo.25106421) | [`main.tex`](Conjectures/MorseAnd2DLJ/paper/main.tex) | [`DERIVATION.md`](Conjectures/MorseAnd2DLJ/DERIVATION.md) |
-| 9 | [`CatalysisHopfERK`](Conjectures/CatalysisHopfERK/) | `Kinetics` | 102 | 22 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/CatalysisHopfERK.pdf) | [10.5281/zenodo.25106429](https://doi.org/10.5281/zenodo.25106429) | [`main.tex`](Conjectures/CatalysisHopfERK/paper/main.tex) | [`DERIVATION.md`](Conjectures/CatalysisHopfERK/DERIVATION.md) |
-| 10 | [`PhaseEqThermo`](Conjectures/PhaseEqThermo/) | `Thermodynamics` | 106 | 23 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/PhaseEqThermo.pdf) | [10.5281/zenodo.25106434](https://doi.org/10.5281/zenodo.25106434) | [`main.tex`](Conjectures/PhaseEqThermo/paper/main.tex) | [`DERIVATION.md`](Conjectures/PhaseEqThermo/DERIVATION.md) |
-| 11 | [`FancherHorowitz`](Conjectures/FancherHorowitz/) | `StatisticalMechanics` | 63 | 23 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/FancherHorowitz_TUR.pdf) | [10.5281/zenodo.25106436](https://doi.org/10.5281/zenodo.25106436) | [`main.tex`](Conjectures/FancherHorowitz/paper/main.tex) | [`DERIVATION.md`](Conjectures/FancherHorowitz/DERIVATION.md) |
-| 12 | [`Mohar`](Conjectures/Mohar/) | `Structure` | 64 | 25 | [PDF](https://github.com/FormalChem/FormalChem/releases/download/papers-v0.3/Mohar_MedianEigenvalues.pdf) | [10.5281/zenodo.25106438](https://doi.org/10.5281/zenodo.25106438) | [`main.tex`](Conjectures/Mohar/paper/main.tex) | [`DERIVATION.md`](Conjectures/Mohar/DERIVATION.md) |
-| 13 | [`ZZUnimodality`](Conjectures/ZZUnimodality/) | `OrganicAndInorganic` | 86 | — | — | — | [`README.md`](Conjectures/ZZUnimodality/README.md) | [`DERIVATION.md`](Conjectures/ZZUnimodality/DERIVATION.md) |
-
-> **完整论文与猜想目录：** [`PAPERS.zh-CN.md`](PAPERS.zh-CN.md)（英文：[`PAPERS.md`](PAPERS.md)）· **Release 归档：** [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) · 猜想路线另含 [`Conjectures/ComplexBalancedGAC.lean`](Conjectures/ComplexBalancedGAC.lean)（`proved`，1 条定理，使 `kind: conjecture` 合计 **966** 条核验定理）及 [`Conjectures/SquareLatticeSAW.lean`](Conjectures/SquareLatticeSAW.lean)（`statement_audited`，4 个已审声明）。`Papers/` 下另有 7 套已证论文模块（共 **115** 条定理）。登记为 `proved` 的猜想条目表示其 Lean 登记陈述在显式假设下已有经内核验证的证明或反驳，并不断言该问题在登记时仍属开放。
-
-## 设计约定
-
-- **统一分类，全学科覆盖。** 19 个科学域对齐 IUPAC 分部与 ACS 技术分类，加 `Composition` 接口域与 `Megatheorems`、`Meta` 两个基础设施命名空间，共 22 域，登记于 [`formalization.yaml`](formalization.yaml)，并在 [`ChemPaperLib/Meta/Status.lean`](ChemPaperLib/Meta/Status.lean) 中有对应的 Lean 枚举定义。域、条目类型、状态与公理配置都是*类型化的*，不是自由文本标签。
-- **假设显式化。** 经验内容——理想溶液、准稳态近似、平均场侧向相互作用、Born–Oppenheimer 近似、恒定相对挥发度——一律作为数据传入：或为类型化的 `ModelAssumptions` 等结构作为前提，或为承载适用范围约束的参数记录。模块文档字符串与 `## ModelAssumptions` 小节以文字复述；[`docs/zh-CN/domains.md`](docs/zh-CN/domains.md) 按域汇总。
-- **公理受控。** 只允许 Lean/Mathlib 的三条基础公理。任何额外公理必须在 [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.zh-CN.md) 登记、审计并追踪消解；CI 在 `ChemPaperLib/Megatheorems/` 下的文件中，拦截施加于扫描器所识别公理的名单内全局自动化属性。
-- **陈述与证明分离。** 论文套件与自包含验证目标（[`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)）设有专门的陈述文件，与证明实现分开，外部审稿人可以直接读到“究竟断言了什么”，并用同一类型签名重新证明；挑战文件也可以在其一般命题之外带一个已证见证。猜想路线（[`Conjectures/`](Conjectures/README.zh-CN.md)）收录陈述与形式化结果，部分套件在同一模块中陈述并证明定理。
+两个定理级索引 [`STATEMENTS.md`](STATEMENTS.md) 与 [`PROOFS.md`](PROOFS.md) 是登记簿的视图而非来源；[`scripts/check_repo.py`](scripts/check_repo.py) 会在条目 ID、域、路径、状态、公理配置与定理集合上把它们与 [`formalization.yaml`](formalization.yaml) 逐项比对，因此两者都不会静默漂移。
 
 ## 覆盖
 
-22 个登记命名空间按四层呈现，分类本身不变。`Dynamics` 归入系统底座：它提供的是前向轨迹词汇、不变性与 Lyapunov 工具，被多个域复用，而不属于某个化学分支。
+已登记的命名空间按四层组织：数学与系统基础；核心物理与理论化学；化学分支与计算；材料、界面与应用化学。分类对齐 IUPAC 分部与 ACS 技术分类，`Composition` 为接口域，`Megatheorems` 与 `Meta` 为基础设施命名空间。`Dynamics` 归入系统基础层，因为它提供的前向轨迹词汇、不变性与 Lyapunov 工具被多个域复用，而不属于其中任何一个化学分支。
 
-| 学科域 | 层 | 已证条目 | 已审条目 | 已证定理 | 已审声明 | 地基目录剩余 |
-|---|:---:|---:|---:|---:|---:|---:|
-| `Foundations` | 1 | 25 | 0 | 376 | 0 | 0 |
-| `Dynamics` | 1 | 22 | 0 | 440 | 0 | 0 |
-| `Composition` | 1 | 18 | 0 | 445 | 0 | 0 |
-| `Meta` | 1 | 1 | 0 | 2 | 0 | — |
-| `Megatheorems` | 1 | 0 | 0 | 0 | 0 | — |
-| `QuantumChemistry` | 2 | 33 | 1 | 981 | 2 | 0 |
-| `Structure` | 2 | 30 | 1 | 798 | 2 | 0 |
-| `Thermodynamics` | 2 | 34 | 1 | 720 | 2 | 0 |
-| `Kinetics` | 2 | 36 | 1 | 748 | 2 | 0 |
-| `StatisticalMechanics` | 2 | 30 | 1 | 746 | 2 | 0 |
-| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 625 | 0 | 0 |
-| `OrganicAndInorganic` | 3 | 27 | 0 | 482 | 0 | 0 |
-| `ComputationalChemistry` | 3 | 27 | 0 | 406 | 0 | 0 |
-| `Biochemistry` | 3 | 26 | 0 | 417 | 0 | 0 |
-| `AnalyticalChemistry` | 3 | 25 | 0 | 422 | 0 | 0 |
-| `NuclearAndRadiochemistry` | 3 | 21 | 0 | 340 | 0 | 0 |
-| `Electrochemistry` | 4 | 27 | 1 | 772 | 2 | 0 |
-| `SurfaceAndCatalysis` | 4 | 24 | 0 | 428 | 0 | 0 |
-| `ChemicalEngineering` | 4 | 24 | 0 | 471 | 0 | 0 |
-| `MaterialsAndSolidState` | 4 | 23 | 0 | 423 | 0 | 0 |
-| `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 454 | 0 | 0 |
-| `PolymerAndSoftMatter` | 4 | 23 | 2 | 530 | 6 | 0 |
-| **合计** | | **525** | **8** | **11,026** | **18** | **0** |
+<!-- generated:matrix:begin -->
+| 学科域 | 层 | 已证条目 | 已审条目 | 已验证定理 | 已审声明 |
+|---|:---:|---:|---:|---:|---:|
+| `Foundations` | 1 | 25 | 0 | 376 | 0 |
+| `Dynamics` | 1 | 22 | 0 | 440 | 0 |
+| `Composition` | 1 | 18 | 0 | 445 | 0 |
+| `Megatheorems` | 1 | 0 | 0 | 0 | 0 |
+| `Meta` | 1 | 1 | 0 | 2 | 0 |
+| `Structure` | 2 | 30 | 1 | 798 | 2 |
+| `QuantumChemistry` | 2 | 33 | 1 | 981 | 2 |
+| `Thermodynamics` | 2 | 34 | 1 | 720 | 2 |
+| `StatisticalMechanics` | 2 | 30 | 1 | 746 | 2 |
+| `Kinetics` | 2 | 36 | 1 | 748 | 2 |
+| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 625 | 0 |
+| `OrganicAndInorganic` | 3 | 27 | 0 | 482 | 0 |
+| `Biochemistry` | 3 | 26 | 0 | 417 | 0 |
+| `AnalyticalChemistry` | 3 | 25 | 0 | 422 | 0 |
+| `NuclearAndRadiochemistry` | 3 | 21 | 0 | 340 | 0 |
+| `ComputationalChemistry` | 3 | 27 | 0 | 406 | 0 |
+| `SurfaceAndCatalysis` | 4 | 24 | 0 | 428 | 0 |
+| `Electrochemistry` | 4 | 27 | 1 | 772 | 2 |
+| `MaterialsAndSolidState` | 4 | 23 | 0 | 423 | 0 |
+| `PolymerAndSoftMatter` | 4 | 23 | 2 | 530 | 6 |
+| `ChemicalEngineering` | 4 | 24 | 0 | 471 | 0 |
+| `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 454 | 0 |
+| **合计** | | **525** | **8** | **11,026** | **18** |
+<!-- generated:matrix:end -->
 
-**按层：** 1 —— 66 条已证 / 1,263 定理；2 —— 189 条已证 + 5 条已审 / 4,618 定理 / 10 个已审声明；3 —— 126 条已证 / 2,067 定理；4 —— 144 条已证 + 3 条已审 / 3,078 定理 / 8 个已审声明。第 1 层计入 `Meta`，各层合计与登记簿总数完全一致。
+<!-- generated:bykind:begin -->
+按条目类型（已验证定理）： `core_library` **9,944** (503 条已证)；`paper` **115** (7 条已证)；`conjecture` **966** (14 条已证 + 1 条已审陈述)；`comparator` **1** (1 条已证 + 7 条已审陈述).
+<!-- generated:bykind:end -->
 
-**按条目类型：** core `ChemPaperLib` 条目 503 条（9,944 定理；含 521 个子模块及 21 个域聚合入口）、论文套件 7 条（115 定理）、猜想路线 15 条（966 定理，分布于 14 个已证条目与 1 个 `statement_audited`）、comparator 挑战 8 条（1 条已证 + 7 条 `statement_audited`）。逐域范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
+<!-- generated:bylayer:begin -->
+按层： 第 1 层 —— 66 条已证条目 / 1,263 条定理；第 2 层 —— 189 条已证 + 5 条已审条目 / 4,618 条定理 / 10 条已审声明；第 3 层 —— 126 条已证条目 / 2,067 条定理；第 4 层 —— 144 条已证 + 3 条已审条目 / 3,078 条定理 / 8 条已审声明.
+<!-- generated:bylayer:end -->
+
+[`docs/domains/`](docs/domains/README.md) 下的逐域页面记录每个域验证了哪些模块、结论依赖哪些前提，以及前提账目对其前提的记载。定理级清单的权威出处仍是 [`PROOFS.md`](PROOFS.md)。
+
+## 论文与推导
+
+每套前沿猜想配有一篇独立伴随论文：完整叙述命题、证明结构与定理映射，以 PDF 形式发布并分配永久 Zenodo DOI，LaTeX 源码留在仓内。`ZZUnimodality` 一套没有伴随论文，改由其仓库 README 承载说明。每套猜想另配一份 `DERIVATION.md` 推导导读，逐条走通形式化证明，并把源文本中的每一处主张对应到确立它的声明。
+
+`Papers/` 目录收录单篇已发表论文与标准模型的形式化；每套都含一个陈述文件，以及把源文本定理或模型假设映射到 Lean 声明的对齐说明。
+
+论文、DOI、页数、逐套定理数、推导导读与 `Papers/` 各套的完整索引见 **[`PAPERS.zh-CN.md`](PAPERS.zh-CN.md)**（English：[`PAPERS.md`](PAPERS.md)）。猜想路线另有自身没有论文的套件级条目 [`Conjectures/ComplexBalancedGAC.lean`](Conjectures/ComplexBalancedGAC.lean) 与 [`Conjectures/SquareLatticeSAW.lean`](Conjectures/SquareLatticeSAW.lean)，两者一并列入该索引。
 
 ## 快速开始
 
@@ -115,7 +105,7 @@
 # 1. 安装 elan（自动读取 lean-toolchain 中的固定工具链）
 #    https://github.com/leanprover/elan
 
-# 2. 获取预编译的 Mathlib v4.36.0 oleans
+# 2. 获取预编译的 Mathlib oleans
 lake exe cache get
 
 # 3. 构建全部库目标
@@ -125,55 +115,17 @@ bash scripts/build_all.sh
 python3 -B scripts/check_repo.py
 ```
 
-`check_repo.py` 需要 Python 3 与 `PyYAML`。它会逐条在内核中复查登记声明，耗时数分钟；迭代期间可用 `--skip-axioms` 只跑静态检查，但提交前必须跑全量。完整说明见 [`docs/zh-CN/verification.md`](docs/zh-CN/verification.md)。
+`check_repo.py` 需要 Python 3 与 `PyYAML`。它会逐条在内核中复查登记声明，因此耗时较长；迭代期间可用 `--skip-axioms` 只跑静态检查，提交前必须跑全量。各道检查分别拦下什么、失败时如何定位，见 [`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) 的完整说明。
 
-**按域导入。** 下游 Lean 项目无需整库 `import ChemPaperLib`；全部 21 个非空命名空间均提供独立的域聚合入口模块（例如 `import ChemPaperLib.Foundations`、`import ChemPaperLib.Kinetics` 或 `import ChemPaperLib.ChemicalEngineering`），使构建仅拉取所需的传递闭包。实测闭包规模与单向导入边界见 [`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md)。
+## 文档
 
-## 两条参与路径
+文档分三层组织。
 
-工作分为**地基**与**问题**，目录里明确区分：
+- **首页**——本页：项目定位、生成数字与上手方式。
+- **任务文档**——每页回答一类问题：[`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md) 讲层次与各层的保证，[`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) 讲如何复现、以及各道检查证明什么、不证明什么，另有 [`docs/zh-CN/faq.md`](docs/zh-CN/faq.md)、[`docs/zh-CN/glossary.md`](docs/zh-CN/glossary.md)、[`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)、[`AI-POLICY.zh-CN.md`](AI-POLICY.zh-CN.md)、[`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md) 与 [`catalog/README.md`](catalog/README.md)。
+- **参考层**——穷举“有什么”：[`docs/domains/`](docs/domains/README.md) 下的逐域页面、前提账目 [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md)、陈述与证明索引 [`STATEMENTS.md`](STATEMENTS.md) 与 [`PROOFS.md`](PROOFS.md)，以及论文索引 [`PAPERS.zh-CN.md`](PAPERS.zh-CN.md)。
 
-- **地基**——已知但尚未在本仓形式化的定理。包括待建的核心模块（`kind: core_library`，列于 `catalog/domains/<Domain>.yaml`），以及以最小形式陈述、供外部重新证明的经典定理（`ComparatorChallenges/`，`kind: comparator`，`statement_audited`）。
-- **问题**——文献中确实未解决、且在入库前经一手文献核验的问题（`Conjectures/`，`kind: conjecture`，`statement_audited`）。
-
-已知定理绝不标为猜想，开放问题绝不写成“等待形式化”，也不会为了构建通过而被公理化。细节与流程见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md#两条参与路径地基与问题)。
-
-## 路线与生态
-
-域级覆盖在分类层面已完整，接下来的工作是深度而非广度。[地基目录](catalog/README.md) 最初发布 **458 个模块**（**1,374** 条 `key_theorems`），横跨 20 个域；目前已有 **455** 个模块毕业进入 `ChemPaperLib/`，未毕业的 3 个模块——中子扩散与临界、含缓发中子的点堆动力学、同位素级联浓缩——已标记为超出范围，因此第一版地基目录已经结项，活跃模块目标为 **0**。下面三档是长期目标，不是对现状的陈述：
-
-| 档 | 模块数 | 核心定理目标 | 预计内核验证声明数 |
-|---|---:|---:|---:|
-| **第一档 —— 经典教材主干** | 600–800 | 1,800–2,400 | 8,000–12,000 |
-| **第二档 —— 研究级可形式化化学** | 1,500–2,500 | 4,500–7,500 | 20,000–40,000 |
-| **第三档 —— 真正未决问题** | 50–150 条经审查的猜想 | 每条一个陈述 | 由 `Conjectures/` 跟踪 |
-
-两个定理数测的不是同一件事：`key_theorems` 是目录自身的枚举，每模块固定三条目标陈述；较大的那个数估计的是完成后的库在 `verified_declarations` 中登记的规模，因为每个模块还会带支撑引理与辅助构造。
-
-目录与登记簿分开存放是刻意的。[`formalization.yaml`](formalization.yaml) 是登记簿——当前 533 个条目中 525 条为 `proved`、8 条为 `statement_audited`——因此保持精小而可机器校验；政策把成批的地基路线图放在 `catalog/` 而非这里。[`catalog/domains/<Domain>.yaml`](catalog/domains/) 每域一个文件；第一版结项后，各文件已无活跃条目，格式本身仍是承载意图而非证据的位置。同一个模块不得同时出现在两处。二者都与 [`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md) 和 [`Conjectures/`](Conjectures/README.zh-CN.md) 严格区分。
-
-与同生态 Lean 4 项目的互操作是欢迎的，但从不预设：见 [`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md#上游评估与独立复现政策)。当前依赖为固定版本的 Mathlib 与作为 `GACPersistence` 编译的 vendored 持久性模块（[`vendor/openai-math-persistence/`](vendor/openai-math-persistence/ATTRIBUTION.md)）；路线图中提到的其他项目均为待评估对象，**不**构成 FormalChem 的验证背书。
-
-## 文档入口
-
-| 文档 | 内容 |
-|---|---|
-| [`PAPERS.zh-CN.md`](PAPERS.zh-CN.md) | 12 篇伴随论文（314 页、Zenodo DOI、`papers-v0.3` PDF）、13 份 `DERIVATION.md` 推导与 `Papers/` 模块（共 7 套，完整清单见 `docs/zh-CN/domains.md`） |
-| [`docs/zh-CN/README.md`](docs/zh-CN/README.md) | 文档索引与按角色的阅读路径 |
-| [`docs/zh-CN/GETTING_STARTED_TASKS.md`](docs/zh-CN/GETTING_STARTED_TASKS.md) | 分层贡献任务指南（6 条赛道：语义审计、假设文档、Lean 模块、Mathlib 上游贡献、前沿套件、构建与工具维护） |
-| [`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md) | 层次边界、目录结构、状态词汇、CI 校验链 |
-| [`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) | 本地复现与全部内核校验 |
-| [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md) | 22 域矩阵：已验证模块、假设、地基目录结项状态 |
-| [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md) | 逐结构体前提账目：每个承载前提的结构体假设了什么、属于哪一层、其所属模块登记了哪些声明、前提被违反时哪些结论失效 |
-| [`catalog/README.md`](catalog/README.md) | 地基目录：第一版已结项（458 个中已毕业 455 个，3 个超出范围，活跃目标 0 个） |
-| [`docs/zh-CN/glossary.md`](docs/zh-CN/glossary.md) | 化学与 Lean 术语 |
-| [`docs/zh-CN/faq.md`](docs/zh-CN/faq.md) | 范围、严谨性与贡献常见问题 |
-| [`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md) | 阶段计划、上游政策、生态与远期方向 |
-| [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) | 贡献流程与 PR 检查清单 |
-| [`AI-POLICY.zh-CN.md`](AI-POLICY.zh-CN.md) | AI 辅助形式化的强制要求 |
-| [`STATEMENTS.md`](STATEMENTS.md)、[`PROOFS.md`](PROOFS.md) | 陈述与证明索引（11,026 条定理 / 525 个已证条目，按登记簿核对，保持英文） |
-
-英文原文：[README.md](README.md) 与 [`docs/`](docs/README.md)。
+**[`docs/zh-CN/README.md`](docs/zh-CN/README.md)** 是这三层的索引：按角色的阅读路径、标明每页回答什么问题的页面索引，以及逐项给出权威出处的对照表。英文原版页面为准，中文页与英文页同提交维护。
 
 ## 仓库结构
 
@@ -181,8 +133,7 @@ python3 -B scripts/check_repo.py
 FormalChem/
 ├── README.md                  # 英文首页（为准）
 ├── README.zh-CN.md            # 本页
-├── PAPERS.md                  # 12 篇伴随论文、Zenodo DOI、13 份推导与 Papers/ 索引（英文）
-├── PAPERS.zh-CN.md            # 已形式化论文与前沿猜想总表（中文）
+├── PAPERS.md                  # 伴随论文、Zenodo DOI、推导导读与 Papers/ 各套
 ├── ROADMAP.md                 # 阶段、上游政策、生态
 ├── CONTRIBUTING.md            # 如何贡献
 ├── AI-POLICY.md               # AI 辅助形式化政策
@@ -191,14 +142,20 @@ FormalChem/
 ├── formalization.yaml         # 条目与声明的权威目录
 ├── lean-toolchain             # 固定 Lean 4 工具链
 ├── lakefile.toml              # Lake 构建配置
-├── catalog/                   # 地基目录：剩余模块目标，每域一个文件
-├── docs/                      # 架构、验证、域目录、术语、FAQ
-│   └── zh-CN/                 # 上述五页与索引的中文译本
+├── catalog/                   # 地基目录，每域一个文件
+├── docs/
+│   ├── README.md              # 文档索引：层次、阅读路径、权威出处
+│   ├── architecture.md        # 任务文档：层次与保证
+│   ├── verification.md        # 任务文档：构建、审计、故障定位
+│   ├── faq.md                 # 任务文档：范围、严谨性、许可
+│   ├── glossary.md            # 任务文档：术语
+│   ├── domains/               # 参考层：逐域页面及其索引
+│   ├── ASSUMPTION_LEDGER.md   # 参考层：前提账目
+│   └── zh-CN/                 # 首页与核心页面的中文译本
 ├── ChemPaperLib/              # 核心可复用库，每域一个目录
-│   ├── <Domain>.lean          # 21 个域聚合入口模块，供下游按域导入
 │   ├── Meta/                  # 类型化的域、条目类型、状态与公理配置
 │   ├── Megatheorems/          # 已登记上游公理及其审计注册表
-│   └── <Domain>/              # 按域分组的已验证模块（521 个子模块）
+│   └── <Domain>/              # 按域分组的已验证模块
 ├── Papers/                    # 逐套件零 sorry 形式化与对齐说明
 ├── Conjectures/               # 前沿猜想套件、LaTeX 伴随论文与 DERIVATION.md 推导导读
 ├── ComparatorChallenges/      # 最小导入的自包含验证目标
@@ -208,24 +165,24 @@ FormalChem/
 
 ## 贡献
 
-欢迎按上述两条路径参与。流程与 PR 检查清单见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)；若形式化借助 AI，另读 [`AI-POLICY.zh-CN.md`](AI-POLICY.zh-CN.md)。两条规则处处适用：每个已证条目必须在 `standard_only` 公理配置下零 `sorry` 编译通过，且任何结论在 `scripts/check_repo.py` 通过之前不得称为已验证。
+工作沿两条明确的路径划分。**地基**指已知但尚未在本仓形式化的定理：或为一个核心库模块，或以最小形式陈述、供外部读者独立重证的经典定理（[`ComparatorChallenges/`](ComparatorChallenges/README.zh-CN.md)）。**问题**指文献中确实未解决、且在入库前经一手文献核验的问题（[`Conjectures/`](Conjectures/README.zh-CN.md)）。已知定理绝不标为猜想，开放问题绝不写成“等待形式化”，也不会为了构建通过而被公理化。
+
+第一版地基目录已经结项：其余目标或已毕业进入 `ChemPaperLib/`，或被标记为超出范围，因此这类贡献从登记一个新的目录条目开始，而不是认领已有条目。流程与 PR 检查清单见 [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md)；若形式化借助 AI，另需遵守 [`AI-POLICY.zh-CN.md`](AI-POLICY.zh-CN.md)。两条规则处处适用：每个已证条目必须在 `standard_only` 公理配置下零 `sorry` 编译通过，且任何结论在 `scripts/check_repo.py` 通过之前不得称为已验证。
 
 ## 相关项目
 
-- [`FormalChemGen`](https://github.com/FormalChem/FormalChemGen)：同组织下的配套仓库（Apache-2.0，v0.0 骨架），承载下游机理枚举、变异与数值仿真工具以消费 `ChemPaperLib`；FormalChem 证明基座本身不依赖它。
-- [`FormalControl`](https://github.com/FormalControl/FormalControl)（核心库 `ControlPaperLib`）与 [`FormalControlGen`](https://github.com/FormalControl/FormalControlGen)：控制理论姐妹仓，Apache-2.0，对齐 Lean v4.36.0 与同套 CI 及审计规范。属相关工作，FormalChem 不对其做验证或背书。
-
-## 署名与学术责任说明
-
-FormalChem 的伴随论文与推导文档采用双版本署名约定：
-
-- **GitHub 归档与仓库记录：** `Gemini, Claude, GPT, Keqin Hu` —— 如实记录 AI 辅助形式化工作流及人工统筹与审查。
-- **学术署名与责任主体：** `Keqin Hu`（Oasis Era，`hkq@lvzhou.tech`）在 Zenodo 归档及外部学术投稿中承担全部学术责任与通信联络。
+- [`FormalChemGen`](https://github.com/FormalChem/FormalChemGen)：同组织下的配套仓库（Apache-2.0，v0.0 骨架），承载下游机理枚举、变异与数值仿真工具以消费 `ChemPaperLib`；FormalChem 本身不依赖它。
+- [`FormalControl`](https://github.com/FormalControl/FormalControl)（核心库 `ControlPaperLib`）与 [`FormalControlGen`](https://github.com/FormalControl/FormalControlGen)：控制理论姐妹仓，Apache-2.0，对齐同一 Lean 工具链与同套 CI 及审计规范。属相关工作，FormalChem 不对其做验证或背书。
 
 ## 许可
 
-采用 **Apache-2.0**（见 [LICENSE](LICENSE)），与 Mathlib 及 Lean 4 科学形式化生态兼容。
+采用 **Apache License 2.0**（见 [LICENSE](LICENSE)），与 Mathlib 及 Lean 4 科学形式化生态兼容。
 
 ## 引用
 
 若基于 FormalChem 开展工作，请按 [`CITATION.cff`](CITATION.cff) 引用，或使用 [`PAPERS.zh-CN.md`](PAPERS.zh-CN.md) 中各篇伴随论文的永久 Zenodo DOI。
+
+伴随论文与推导文档采用双版本署名约定：
+
+- **GitHub 归档与仓库记录：** `Gemini, Claude, GPT, Keqin Hu` —— 如实记录 AI 辅助形式化工作流及人工统筹与审查。
+- **学术署名与责任主体：** `Keqin Hu`（Oasis Era，`hkq@lvzhou.tech`）在 Zenodo 归档及外部学术投稿中承担全部学术责任、内容把关与通信联络。

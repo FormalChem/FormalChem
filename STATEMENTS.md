@@ -2,7 +2,7 @@
 
 中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
-> **Current Totals:** 30 tracked entries (22 proved: 7 paper suites, 14 conjectures and 1 comparator; 8 statement-audited: 7 comparator challenges and 1 open conjecture).
+> This index covers every paper, conjecture and comparator entry. Which of them is proved and which is only `statement_audited` is recorded per row; the registry is authoritative for the totals, and the front page reports them.
 
 This index covers every `paper`, `conjecture` and `comparator` entry, plus every entry whose status is `statement_audited`: paper formalizations (`Papers/`), conjecture-track entries (`Conjectures/`) and self-contained comparator challenges (`ComparatorChallenges/`). It is a view of [`formalization.yaml`](formalization.yaml) and is checked against it by `scripts/check_repo.py`; the catalog, not this page, is authoritative.
 

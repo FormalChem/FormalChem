@@ -6,7 +6,7 @@ Formalization of the non-equilibrium steady states of two standard electrocataly
 
 **Source.** This suite formalizes the standard microkinetic models named in the title rather than transcribing one publication. The model definitions, species and reaction ordering are fixed in `Defs.lean`.
 
-**Catalog entry.** `M1-A1` — `proved`, `standard_only`, 8 theorems.
+**Catalog entry.** `M1-A1` — `proved`, `standard_only`; the theorem count is the registry's, listed in [`PROOFS.md`](../../PROOFS.md).
 
 ## Theorem mapping
 
@@ -60,4 +60,4 @@ scripts/verify_axioms.sh --profile standard_only Papers.ElectrocatalysisHER_OER.
 
 ## Not formalized
 
-Potential-dependent coverage–current relations beyond the polarization monotonicity statement, multi-intermediate scaling-relation bounds, and Tafel asymptotics are outside this suite. See the `Electrochemistry` open items in [`docs/domains.md`](../../docs/domains.md).
+Potential-dependent coverage–current relations beyond the polarization monotonicity statement, multi-intermediate scaling-relation bounds, and Tafel asymptotics are outside this suite. See the [`Electrochemistry` domain page](../../docs/domains/Electrochemistry.md), which records what the domain covers and where the catalog left off.

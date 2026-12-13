@@ -4,7 +4,7 @@ Formalization of complex balance and a generalized Horn–Jackson free energy fo
 
 **Source.** This suite formalizes a standard model rather than transcribing one publication. Activities are ideal monomials multiplied by $\exp\!\big(\sum_i y_{ci}(Gx)_i\big)$ for an interaction matrix $G$; at $G = 0$ the model reduces to mass action. The construction reuses the free-energy interface of [`Papers/ComplexBalancedGAC`](../ComplexBalancedGAC/README.md) and the monostability predicate of [`Papers/FrumkinMultistationarity`](../FrumkinMultistationarity/README.md).
 
-**Catalog entry.** `M4-A5` — `proved`, `standard_only`, 24 theorems.
+**Catalog entry.** `M4-A5` — `proved`, `standard_only`; the theorem count is the registry's, listed in [`PROOFS.md`](../../PROOFS.md).
 
 ## Theorem mapping
 
