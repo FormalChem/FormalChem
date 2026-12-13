@@ -1,16 +1,16 @@
 # AI-Assisted Formalization and Verification Policy
 
-> 中文版： [`AI-POLICY.zh-CN.md`](AI-POLICY.zh-CN.md)。英文页为准；两页在同一次提交内维护。
+> 中文版： [`docs/zh-CN/AI-POLICY.md`](zh-CN/AI-POLICY.md)。英文页为准；两页在同一次提交内维护。
 
 FormalChem is designed for AI-assisted work and holds it to the same standard as human work. This document states what any contributor—human or model—must satisfy, and is written to be executed rather than interpreted.
 
 ## Permitted axioms
 
-Only `propext`, `Classical.choice` and `Quot.sound`. Any other axiom must be registered in [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.md) with a reference, a justification, a discharge status and a review record. Novel lemmas of a target paper may never be axiomatized, and no physical approximation may be encoded as an axiom. The registry is currently empty.
+Only `propext`, `Classical.choice` and `Quot.sound`. Any other axiom must be registered in [`Chemlib/Megatheorems/`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.md) with a reference, a justification, a discharge status and a review record. Novel lemmas of a target paper may never be axiomatized, and no physical approximation may be encoded as an axiom. The registry is currently empty.
 
 ## Required properties of a claimed result
 
-1. **Zero `sorry`.** Any entry listed in [`PROOFS.md`](PROOFS.md) or marked `status: proved` in [`formalization.yaml`](formalization.yaml) must compile with no `sorry` and no `admit`. The source scan and the kernel audit both check this, independently.
+1. **Zero `sorry`.** Any entry listed in [`PROOFS.md`](PROOFS.md) or marked `status: proved` in [`formalization.yaml`](../formalization.yaml) must compile with no `sorry` and no `admit`. The source scan and the kernel audit both check this, independently.
 2. **Axiom dependencies inside the declared profile.** For a `proved` entry, the transitive axiom dependencies must lie within the allowed set of its `axioms` profile—`standard_only` permits only `propext`, `Classical.choice` and `Quot.sound`, `megatheorems` additionally permits active registry entries. `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler` are rejected under every profile.
 3. **Own definition.** Every declaration in `verified_declarations` must exist as a `theorem` and be defined in the module the registry names. That module must live inside the entry's `proof_path` when one is supplied, and inside its `path` otherwise. Naming an upstream theorem is not a contribution.
 4. **Statement immutability.** `scripts/statement_hashes.json` pins files matching the four non-recursive patterns in `STATEMENT_GLOBS`—`Conjectures/*.lean`, `Conjectures/*/Statement.lean`, `ComparatorChallenges/*.lean`, `Papers/*/Statement.lean`—and `scripts/check_repo.py` checks each digest. A suite without a top-level `Statement.lean`, such as `Conjectures/Mohar/`, is outside the lock. An automated proof-repair pass may change proof bodies only. Changing a locked statement is permitted, but it must update the lock in the same commit and be reviewed as a statement change, not as a proof change.
@@ -29,7 +29,7 @@ For AI-assisted work this has a direct consequence: **a model that generated a p
 
 ## Claims about external work
 
-The [upstream policy](ROADMAP.md#upstream-evaluation-and-independent-reproduction-policy) is authoritative: it states the conditions under which an external Lean library, proof or preprint may be described as verified by FormalChem, or used to promote an entry to `proved`. Until those conditions are met, such work may be cited as reported upstream, with no implication of verification.
+The [upstream policy](../roadmap/ROADMAP.md#upstream-evaluation-and-independent-reproduction-policy) is authoritative: it states the conditions under which an external Lean library, proof or preprint may be described as verified by FormalChem, or used to promote an entry to `proved`. Until those conditions are met, such work may be cited as reported upstream, with no implication of verification.
 
 Never state or imply that an unverified external result has been reproduced here. Never present a planned or configured check as a performed one.
 
@@ -55,7 +55,7 @@ An agent must not:
 
 ## Attribution and licensing
 
-Contributions are accepted under Apache-2.0. Vendored code retains its upstream license and attribution, with pinned commit SHAs and a file-by-file source map, as in [`vendor/openai-math-persistence/ATTRIBUTION.md`](vendor/openai-math-persistence/ATTRIBUTION.md). AI assistance does not change authorship or licensing requirements.
+Contributions are accepted under Apache-2.0. Vendored code retains its upstream license and attribution, with pinned commit SHAs and a file-by-file source map, as in [`vendor/openai-math-persistence/ATTRIBUTION.md`](../vendor/openai-math-persistence/ATTRIBUTION.md). AI assistance does not change authorship or licensing requirements.
 
 ## Review record
 

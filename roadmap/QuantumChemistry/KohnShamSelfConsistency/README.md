@@ -9,7 +9,7 @@
 
 ## 1. Scientific Motivation and Problem Definition
 
-FormalChem already verifies discrete Hohenberg–Kohn uniqueness and Levy–Lieb constrained search on finite lattices ([`ChemPaperLib/QuantumChemistry/HohenbergKohnAndHuckel.lean`](../../../ChemPaperLib/QuantumChemistry/HohenbergKohnAndHuckel.lean)) alongside closed-shell Hartree–Fock / Roothaan–Hall equations ([`ChemPaperLib/QuantumChemistry/RoothaanHall.lean`](../../../ChemPaperLib/QuantumChemistry/RoothaanHall.lean)) and Rayleigh–Ritz / Brillouin stationarity ([`ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean`](../../../ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean), [`ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean`](../../../ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean)).
+FormalChem already verifies discrete Hohenberg–Kohn uniqueness and Levy–Lieb constrained search on finite lattices ([`FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean`](../../../FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean)) alongside closed-shell Hartree–Fock / Roothaan–Hall equations ([`FormalChem/QuantumChemistry/RoothaanHall.lean`](../../../FormalChem/QuantumChemistry/RoothaanHall.lean)) and Rayleigh–Ritz / Brillouin stationarity ([`Chemlib/QuantumChemistry/VariationalPrinciple.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/QuantumChemistry/VariationalPrinciple.lean), [`Chemlib/QuantumChemistry/BrillouinTheorem.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/QuantumChemistry/BrillouinTheorem.lean)).
 
 In computational chemistry, however, the workhorse method is **Kohn–Sham density functional theory (KS-DFT)**, whose central mathematical subtleties are:
 
@@ -35,7 +35,7 @@ In computational chemistry, however, the workhorse method is **Kohn–Sham densi
 
 The module's `ModelAssumptions` structure (with a same-file public satisfiability witness) must state cleanly:
 
-1. **Finite Orthonormal Basis**: Finite spatial basis `Fin n` ($1 \le N < n$) after Löwdin orthonormalization (reusing [`ChemPaperLib/QuantumChemistry/LowdinOrthogonalization.lean`](../../../ChemPaperLib/QuantumChemistry/LowdinOrthogonalization.lean) where non-orthogonal overlap $S \succ 0$ is reduced to $I$).
+1. **Finite Orthonormal Basis**: Finite spatial basis `Fin n` ($1 \le N < n$) after Löwdin orthonormalization (reusing [`FormalChem/QuantumChemistry/LowdinOrthogonalization.lean`](../../../FormalChem/QuantumChemistry/LowdinOrthogonalization.lean) where non-orthogonal overlap $S \succ 0$ is reduced to $I$).
 2. **Core Hamiltonian**: Real symmetric one-electron core matrix $h = T + \mathrm{diag}(v_{\mathrm{ext}})$ ($h^\top = h$).
 3. **Regularity of $E_{\mathrm{Hxc}}$**: Explicit separation between (i) general $C^1$ functionals (first-order stationarity), (ii) convex $L$-smooth functionals (ODA descent and global optimality), and (iii) strongly gapped small-coupling regimes (unique fixed point and contraction).
 4. **Unit Conventions**: Atomic units ($\hbar = m_e = e = 4\pi\varepsilon_0 = 1$) stated explicitly in both code comments and the five-point `## ModelAssumptions` docstring.
@@ -47,11 +47,11 @@ The module's `ModelAssumptions` structure (with a same-file public satisfiabilit
 
 | Existing File | Reusable Definitions / Results |
 |---|---|
-| [`ChemPaperLib/QuantumChemistry/HohenbergKohnAndHuckel.lean`](../../../ChemPaperLib/QuantumChemistry/HohenbergKohnAndHuckel.lean) | Finite-lattice `hamiltonian`, `density`, `energy`, `levyLieb`, `twoSiteH` |
-| [`ChemPaperLib/QuantumChemistry/RoothaanHall.lean`](../../../ChemPaperLib/QuantumChemistry/RoothaanHall.lean) | Symmetric matrix `Model`, `fock_symmetric`, SCF subspace conventions |
-| [`ChemPaperLib/QuantumChemistry/LowdinOrthogonalization.lean`](../../../ChemPaperLib/QuantumChemistry/LowdinOrthogonalization.lean) | Symmetric overlap orthogonalization $S^{-1/2}$ |
-| [`ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean`](../../../ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean) | Finite-dimensional Rayleigh–Ritz variational bounds |
-| [`ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean`](../../../ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean) | First-order orbital-rotation stationarity |
+| [`FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean`](../../../FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean) | Finite-lattice `hamiltonian`, `density`, `energy`, `levyLieb`, `twoSiteH` |
+| [`FormalChem/QuantumChemistry/RoothaanHall.lean`](../../../FormalChem/QuantumChemistry/RoothaanHall.lean) | Symmetric matrix `Model`, `fock_symmetric`, SCF subspace conventions |
+| [`FormalChem/QuantumChemistry/LowdinOrthogonalization.lean`](../../../FormalChem/QuantumChemistry/LowdinOrthogonalization.lean) | Symmetric overlap orthogonalization $S^{-1/2}$ |
+| [`Chemlib/QuantumChemistry/VariationalPrinciple.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/QuantumChemistry/VariationalPrinciple.lean) | Finite-dimensional Rayleigh–Ritz variational bounds |
+| [`Chemlib/QuantumChemistry/BrillouinTheorem.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/QuantumChemistry/BrillouinTheorem.lean) | First-order orbital-rotation stationarity |
 
 ---
 

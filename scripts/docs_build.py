@@ -27,6 +27,7 @@ Markdown files that carry a block, and it does not touch `formalization.yaml`.
 from __future__ import annotations
 
 import argparse
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -60,10 +61,10 @@ PAGES = [
     "docs/zh-CN/architecture.md",
     "docs/ASSUMPTION_LEDGER.md",
     "docs/zh-CN/ASSUMPTION_LEDGER.md",
-    "PROOFS.md",
-    "STATEMENTS.md",
-    "PAPERS.md",
-    "PAPERS.zh-CN.md",
+    "docs/PROOFS.md",
+    "docs/STATEMENTS.md",
+    "docs/PAPERS.md",
+    "docs/zh-CN/PAPERS.md",
 ]
 PAGE_GLOB = ["docs/domains/*.md", "docs/zh-CN/domains/*.md"]
 
@@ -170,10 +171,6 @@ def render_badges(reg: Registry, lang: str) -> str:
         'workflows/ci.yml/badge.svg"></a>',
         link(f"Lean-{lean}", "2f4f4f", f"Lean {lean}"),
         link(f"Mathlib-v{lean}", "1f6feb", f"Mathlib v{lean}"),
-        link(f"kernel--verified theorems-{number(reg.total_verified)}", "success",
-             label(lang, "Kernel-verified theorems", "内核验证定理")),
-        link(f"proved entries-{number(reg.count(status='proved'))}", "informational",
-             label(lang, "Proved entries", "已证条目")),
         link(f"license-{reg.license.replace('-', '--')}", "blue",
              label(lang, "License", "许可")),
         link("PRs-welcome", "brightgreen", label(lang, "PRs welcome", "欢迎 PR")),
@@ -238,6 +235,7 @@ def render_papers_table(reg: Registry, section: str, lang: str, previous: str,
     `Papers/` suites appear automatically, while preserving any hand-edited
     title cell.
     """
+    directory = "docs/zh-CN" if lang == "zh" else "docs"
     previous = previous.strip("\n")
     if section == "3":
         kept: dict[str, str] = {}
@@ -257,9 +255,10 @@ def render_papers_table(reg: Registry, section: str, lang: str, previous: str,
             if entry.get("kind") != "paper":
                 continue
             path = entry["path"].rstrip("/") + "/"
+            link = posixpath.relpath(path, directory) + "/"
             title = kept.get(entry["id"]) or entry.get("title", "").strip()
             lines.append(
-                f"| `{entry['id']}` | [`{path}`]({path}) | {escape_cell(title)} | "
+                f"| `{entry['id']}` | [`{path}`]({link}) | {escape_cell(title)} | "
                 f"`{entry['domain']}` | {number(reg.verified(entry))} |"
             )
         return "\n".join(lines)
@@ -283,7 +282,7 @@ def render_papers_table(reg: Registry, section: str, lang: str, previous: str,
         entry = None
         for cell in cells:
             for target in re.findall(r"\]\(([^)]+)\)", cell):
-                entry = by_path.get(target.rstrip("/"))
+                entry = by_path.get(posixpath.normpath(posixpath.join(directory, target)))
                 if entry:
                     break
             if entry:
@@ -826,11 +825,11 @@ def allowed(reg: Registry) -> set[str]:
 
 def required_blocks(reg: Registry) -> dict[str, list[str]]:
     """Every page that must carry a block, and the blocks it must carry."""
-    expected = {page: ["badges", "stats", "matrix", "bykind", "bylayer"]
+    expected = {page: ["badges"]
                 for page in ("README.md", "README.zh-CN.md")}
-    expected["PROOFS.md"] = ["totals"]
-    expected["PAPERS.md"] = ["totals"]
-    expected["PAPERS.zh-CN.md"] = ["totals"]
+    expected["docs/PROOFS.md"] = ["totals"]
+    for page in ("docs/PAPERS.md", "docs/zh-CN/PAPERS.md"):
+        expected[page] = ["totals", "paper-facts", "papers-table:1", "papers-table:2", "papers-table:3"]
     expected["docs/domains/README.md"] = ["stats", "bykind", "bylayer", "matrix"]
     expected["docs/zh-CN/domains/README.md"] = ["stats", "bykind", "bylayer", "matrix"]
     for domain in reg.domains:

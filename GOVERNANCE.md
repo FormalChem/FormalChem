@@ -10,7 +10,7 @@ For concrete decision tiers, lazy-consensus windows, and merge authority, see [`
 
 1. **Kernel soundness and semantic fidelity are both mandatory.** Lean's kernel certifies that a proof inhabits a type; independent domain and mathematical review certifies that the type accurately captures the intended chemistry. Neither substitutes for the other.
 2. **Assumptions are data, never hidden prose.** Physical idealizations, regime boundaries, and unit conventions must be explicit typed hypotheses (`ModelAssumptions` or domain-specific premise structures) accompanied by satisfiability witnesses and documentation.
-3. **Equal bar for all contributors.** Human researchers, Lean formalizers, and AI-assisted contributors are held to the exact same verification, review, and attribution standards documented in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AI-POLICY.md`](AI-POLICY.md). There are no privileged shortcuts around CI or independent review.
+3. **Equal bar for all contributors.** Human researchers, Lean formalizers, and AI-assisted contributors are held to the exact same verification, review, and attribution standards documented in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AI-POLICY.md`](docs/AI-POLICY.md). There are no privileged shortcuts around CI or independent review.
 4. **Honest status reporting.** Proved theorems, statement-audited open problems, and unproved specifications are strictly separated. Unverified upstream work is never presented as locally reproduced.
 5. **Openness and permissive licensing.** All FormalChem original contributions are accepted under the Apache-2.0 license ([`LICENSE`](LICENSE)).
 
@@ -113,6 +113,6 @@ If a subsequent change introduces an unresolved `needs_revision` audit finding, 
 ## 5. Open Contribution Principles and Conflict Resolution
 
 - **Transparent public workflow**: All technical discussions, topic claims, semantic audits, and code reviews take place on public GitHub issues, discussions, and pull requests.
-- **Attribution and upstream hygiene**: Contributions that adapt or vendor external Apache-2.0 or MIT libraries must follow the upstream evaluation and independent reproduction policy in [`ROADMAP.md`](ROADMAP.md) and [`AI-POLICY.md`](AI-POLICY.md), including pinned commit SHAs and attribution records.
+- **Attribution and upstream hygiene**: Contributions that adapt or vendor external Apache-2.0 or MIT libraries must follow the upstream evaluation and independent reproduction policy in [`ROADMAP.md`](roadmap/ROADMAP.md) and [`AI-POLICY.md`](docs/AI-POLICY.md), including pinned commit SHAs and attribution records.
 - **Constructive scientific disagreement**: Disagreements over mathematical definitions, physical approximations, or API design are resolved on technical evidence—preferring concrete counterexamples, literature citations, and Lean kernel checks over authority. When consensus cannot be reached within a Working Group, the issue escalates to the Maintainers under [`DECISION_MAKING.md`](DECISION_MAKING.md).
 - **Amendments**: Changes to this charter follow the Tier 3 governance process in [`DECISION_MAKING.md`](DECISION_MAKING.md).

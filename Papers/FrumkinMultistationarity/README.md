@@ -6,7 +6,7 @@ Formalization of non-mass-action surface kinetics with mean-field lateral adsorb
 
 **Source.** This suite formalizes the classical Frumkin/Temkin mean-field model—coverage-dependent activation energies linear in the surrounding coverage—rather than transcribing one publication. The interaction structure and the two-intermediate network are fixed in `Defs.lean`.
 
-**Catalog entry.** `M1-A2` — `proved`, `standard_only`; the theorem count is the registry's, listed in [`PROOFS.md`](../../PROOFS.md).
+**Catalog entry.** `M1-A2` — `proved`, `standard_only`; the theorem count is the registry's, listed in [`PROOFS.md`](../../docs/PROOFS.md).
 
 ## Theorem mapping
 

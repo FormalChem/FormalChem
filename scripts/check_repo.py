@@ -589,9 +589,9 @@ def main():
         good = False
     for filename in ("STATEMENTS.md", "PROOFS.md"):
         try:
-            check_table(ROOT / filename, entries, filename == "PROOFS.md")
+            check_table(ROOT / "docs" / filename, entries, filename == "PROOFS.md")
         except (OSError, ValueError) as exc:
-            print(f"[sync] {filename}: {exc}", flush=True)
+            print(f"[sync] docs/{filename}: {exc}", flush=True)
             good = False
     if good:
         from audit import check_audit

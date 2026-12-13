@@ -23,7 +23,7 @@ $$
 k_i^+ \theta_i - k_i^- \theta_{i+1} = J \qquad (i \in \mathbb{Z}/m\mathbb{Z}), \qquad \sum_{j=0}^{m-1} \theta_j = 1.
 $$
 
-Electrochemical driving is introduced through the shared Butler–Volmer primitives in [ChemPaperLib/Electrochemistry/ButlerVolmer.lean](../../ChemPaperLib/Electrochemistry/ButlerVolmer.lean#L11-L13):
+Electrochemical driving is introduced through the shared Butler–Volmer primitives in [ChemPaperLib/Electrochemistry/ButlerVolmer.lean](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Electrochemistry/ButlerVolmer.lean#L11-L13):
 
 $$
 \mathrm{bvF}(k_0, \alpha, g, \eta) = k_0 \exp(\alpha g \eta), \qquad \mathrm{bvR}(k_0, \alpha, g, \eta) = k_0 \exp\bigl(-(1-\alpha) g \eta\bigr).

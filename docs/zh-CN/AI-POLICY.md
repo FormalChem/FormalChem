@@ -1,17 +1,17 @@
 # AI 辅助形式化与验证政策
 
-> 中文译本，对应英文 [`AI-POLICY.md`](AI-POLICY.md)，以英文版为准。
+> 中文译本，对应英文 [`AI-POLICY.md`](../AI-POLICY.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
 FormalChem 面向 AI 辅助工作设计，并要求它与人类工作遵守同一标准。本文件说明任何贡献者——人或模型——必须满足什么，写法以可执行而非可解释为准。
 
 ## 允许的公理
 
-只有 `propext`、`Classical.choice`、`Quot.sound`。其他任何公理必须登记在 [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.zh-CN.md)，附出处、理由、消解状态与审查记录。目标论文的新引理永不可公理化，任何物理近似都不得编码为公理。注册表当前为空。
+只有 `propext`、`Classical.choice`、`Quot.sound`。其他任何公理必须登记在 [`Chemlib/Megatheorems/`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.zh-CN.md)，附出处、理由、消解状态与审查记录。目标论文的新引理永不可公理化，任何物理近似都不得编码为公理。注册表当前为空。
 
 ## 被主张结论的必要性质
 
-1. **零 `sorry`。** 任何列在 [`PROOFS.md`](PROOFS.md) 或 `formalization.yaml` 中标记 `status: proved` 的条目，必须无 `sorry`、无 `admit` 地编译。源码扫描与内核审计各自独立检查这一点。
+1. **零 `sorry`。** 任何列在 [`PROOFS.md`](../PROOFS.md) 或 `formalization.yaml` 中标记 `status: proved` 的条目，必须无 `sorry`、无 `admit` 地编译。源码扫描与内核审计各自独立检查这一点。
 2. **公理依赖落在声明档位内。** 对 `proved` 条目，其传递公理依赖必须落在 `axioms` 档位允许的集合内——`standard_only` 只允许 `propext`、`Classical.choice`、`Quot.sound`，`megatheorems` 另允许注册表中的活跃条目。`sorryAx`、`Lean.ofReduceBool`、`Lean.trustCompiler` 在任何档位下都被拒绝。
 3. **自有定义。** `verified_declarations` 中的每个声明必须作为 `theorem` 存在、定义于目录具名的模块，并位于条目自身的 `path` 内（陈述与证明分开时位于 `proof_path` 内）。引用上游定理不构成贡献。
 4. **陈述不可被悄悄改动。** `scripts/statement_hashes.json` 固定匹配 `STATEMENT_GLOBS` 三条非递归模式的文件——`Conjectures/*.lean`、`ComparatorChallenges/*.lean`、`Papers/*/Statement.lean`——并由 `scripts/check_repo.py` 逐个校验摘要。嵌在这些目录之下的陈述（例如 `Conjectures/Mohar/` 下的文件）不在锁内。自动化证明修复只能改证明体。改动被锁陈述是允许的，但必须在同一提交内更新锁，并作为"陈述变更"而非"证明变更"接受审查。
@@ -30,7 +30,7 @@ FormalChem 面向 AI 辅助工作设计，并要求它与人类工作遵守同�
 
 ## 关于外部工作的主张
 
-[上游政策](ROADMAP.zh-CN.md) 是权威表述：它规定外部 Lean 库、证明或预印本在什么条件下可以被描述为经 FormalChem 验证、或用于把条目提升为 `proved`。在条件满足之前，只能作为"上游报告"引用，不得暗示已验证。
+[上游政策](ROADMAP.md) 是权威表述：它规定外部 Lean 库、证明或预印本在什么条件下可以被描述为经 FormalChem 验证、或用于把条目提升为 `proved`。在条件满足之前，只能作为"上游报告"引用，不得暗示已验证。
 
 永远不得声称或暗示未验证的外部结论已在本仓复现。永远不得把计划中或仅配置好的检查说成已执行。
 
@@ -56,7 +56,7 @@ agent 不得：
 
 ## 署名与许可
 
-贡献以 Apache-2.0 接受。vendored 代码保留其上游许可与署名，附固定 commit SHA 与逐文件源码映射，如 [`vendor/openai-math-persistence/ATTRIBUTION.md`](vendor/openai-math-persistence/ATTRIBUTION.md)。AI 辅助不改变作者身份或许可要求。
+贡献以 Apache-2.0 接受。vendored 代码保留其上游许可与署名，附固定 commit SHA 与逐文件源码映射，如 [`vendor/openai-math-persistence/ATTRIBUTION.md`](../../vendor/openai-math-persistence/ATTRIBUTION.md)。AI 辅助不改变作者身份或许可要求。
 
 ## 审查记录
 

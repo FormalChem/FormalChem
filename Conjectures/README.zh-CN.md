@@ -5,7 +5,7 @@
 
 `Conjectures/` 收录跨化学各分支的猜想路线 Lean 4 陈述与形式化结果；进入 `statement_audited` 前须通过独立语义审查；已证猜想条目的公开语义审查记录待核定。形态参考 `google-deepmind/formal-conjectures`。
 
-> **当前状态（`Lean 4.36.0` / `Mathlib v4.36.0`）：** **15 个猜想路线条目：14 条带对登记陈述的内核验证证明或反驳（合计 966 条 `standard_only` 零 `sorry` 声明），1 条经审查的开放陈述（`CONJ-SquareLatticeSAW`）。** 其中 **12** 套前沿猜想配有伴随论文（**共 314 页**，分配永久 Zenodo DOI，PDF 见 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3)），且全部 **13** 套前沿猜想均配有 GitHub 原生 `DERIVATION.md` 推导导读。完整注释总表见 [`PAPERS.zh-CN.md`](../PAPERS.zh-CN.md)（英文 [`PAPERS.md`](../PAPERS.md)）。
+> **当前状态（`Lean 4.36.0` / `Mathlib v4.36.0`）：** **15 个猜想路线条目：14 条带对登记陈述的内核验证证明或反驳（合计 966 条 `standard_only` 零 `sorry` 声明），1 条经审查的开放陈述（`CONJ-SquareLatticeSAW`）。** 其中 **12** 套前沿猜想配有伴随论文（**共 314 页**，分配永久 Zenodo DOI，PDF 见 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3)），且全部 **13** 套前沿猜想均配有 GitHub 原生 `DERIVATION.md` 推导导读。完整注释总表见 [`docs/zh-CN/PAPERS.md`](../docs/zh-CN/PAPERS.md)（英文 [`PAPERS.md`](../docs/PAPERS.md)）。
 
 ## 已登记的猜想路线条目
 
@@ -34,7 +34,7 @@
 
 下面的候选清单是尚未形式化的 `candidate` 材料，有待起草与语义审查；相关审查记录为待核定。
 
-开放陈述的通用政策见 [`AI-POLICY.md`](../AI-POLICY.zh-CN.md)，生命周期词汇见 [`docs/zh-CN/architecture.md`](../docs/zh-CN/architecture.md)。
+开放陈述的通用政策见 [`AI-POLICY.md`](../docs/zh-CN/AI-POLICY.md)，生命周期词汇见 [`docs/zh-CN/architecture.md`](../docs/zh-CN/architecture.md)。
 
 **什么不该放在这里。** 已有发表证明的定理属于**地基**而非开放问题，即使它还没被形式化。这类条目应放入 `ChemPaperLib/<Domain>/`（`kind: core_library`）；若重点是给外部一个可重新证明的最小陈述，则放入 [`ComparatorChallenges/`](../ComparatorChallenges/README.zh-CN.md)（`kind: comparator`）。`kind: conjecture` 标识猜想路线，`status` 记录形式化状态；已证明或反驳的条目可登记为 `proved`。
 
@@ -57,10 +57,10 @@
 1. **显式假设。** 每个物理近似与正则性条件——质量作用动力学、有界性、光滑性、非退化性——都作为类型化假设出现。
 2. **非空泛。** 条件允许时给出合理性检查：某个标准化学系统满足假设，或已知低维特例一致。
 3. **独立语义审查。** 审查者确认 Lean 陈述与文献中的规范问题一致。
-4. **目录登记。** 在 [`formalization.yaml`](../formalization.yaml) 中加入条目，`kind: conjecture`、`status: statement_audited`、`audited_declarations` 与 `semantic_audit_record`，并在 [`STATEMENTS.md`](../STATEMENTS.md) 中索引。
-5. **外部主张。** 适用[上游政策](../ROADMAP.zh-CN.md#上游评估与独立复现政策)，该页是权威表述，说明外部库、证明或预印本在什么条件下可被视为已验证、或可用于把条目提升为 `proved`。
+4. **目录登记。** 在 [`formalization.yaml`](../formalization.yaml) 中加入条目，`kind: conjecture`、`status: statement_audited`、`audited_declarations` 与 `semantic_audit_record`，并在 [`STATEMENTS.md`](../docs/STATEMENTS.md) 中索引。
+5. **外部主张。** 适用[上游政策](../docs/zh-CN/ROADMAP.md#上游评估与独立复现政策)，该页是权威表述，说明外部库、证明或预印本在什么条件下可被视为已验证、或可用于把条目提升为 `proved`。
 
-完整的零 `sorry` 证明或反证会把条目提升为 `proved`，并列入 [`PROOFS.md`](../PROOFS.md)。
+完整的零 `sorry` 证明或反证会把条目提升为 `proved`，并列入 [`PROOFS.md`](../docs/PROOFS.md)。
 
 ---
 

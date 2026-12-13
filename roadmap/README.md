@@ -30,7 +30,7 @@ FormalChem separates **verified facts**, **onboarding tasks**, and **unproved re
 | [`formalization.yaml`](../formalization.yaml) | Machine-checked registry verified by `scripts/check_repo.py` and the Lean kernel | All `proved` theorems and `statement_audited` targets (the sole source of verified counts) |
 | [`docs/GETTING_STARTED_TASKS.md`](../docs/GETTING_STARTED_TASKS.md) | Six-track contributor onboarding guide | Immediate, self-contained starter and intermediate tasks (semantic audits, `## ModelAssumptions` docstrings, shared-premise migrations, Mathlib upstreaming, build profiling) |
 | [`catalog/README.md`](../catalog/README.md) | Closed Version 1 textbook foundation catalog | Historical record of the Version 1 module graduation set (0 active targets remaining) |
-| [`ROADMAP.md`](../ROADMAP.md) | Repository-level overview and upstream evaluation policy | External library evaluation, licensing policy, and high-level ecosystem positioning |
+| [`ROADMAP.md`](ROADMAP.md) | Repository-level overview and upstream evaluation policy | External library evaluation, licensing policy, and high-level ecosystem positioning |
 | **`roadmap/`** (this directory) | Maintainer-curated deep research specifications | Open multi-step formalization topics, explicit assumption boundaries, and non-compiled specification sketches |
 
 ---

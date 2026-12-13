@@ -7,7 +7,7 @@
 
 **来源。** 本套件形式化的是标题所指的标准微动力学模型，而非转写某一篇文献。物种与反应序在 `Defs.lean` 中固定。
 
-**目录条目。** `M1-A1` —— `proved`、`standard_only`；定理数取自登记簿，见 [`PROOFS.md`](../../PROOFS.md)。
+**目录条目。** `M1-A1` —— `proved`、`standard_only`；定理数取自登记簿，见 [`PROOFS.md`](../../docs/PROOFS.md)。
 
 ## 定理映射
 

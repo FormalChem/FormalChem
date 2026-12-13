@@ -10,7 +10,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 **Kind.** What an entry is: `core_library` (reusable `ChemPaperLib` module), `paper` (formalization of one publication or of one standard model), `conjecture` (conjecture-track statement), `comparator` (self-contained minimal-import target).
 
-**Status.** Lifecycle position: `planned` (scoped, not drafted), `in_progress` (drafting or review underway), `statement_audited` (compiles and passed semantic review), `proved` (zero-`sorry` proof merged and kernel-verified). Only `proved` entries appear in [`PROOFS.md`](../PROOFS.md).
+**Status.** Lifecycle position: `planned` (scoped, not drafted), `in_progress` (drafting or review underway), `statement_audited` (compiles and passed semantic review), `proved` (zero-`sorry` proof merged and kernel-verified). Only `proved` entries appear in [`PROOFS.md`](PROOFS.md).
 
 **Registry.** [`formalization.yaml`](../formalization.yaml). The single source of truth for proved entries, their statuses and their declared theorems. Prose documents are views of it.
 
@@ -38,7 +38,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 **Compiler-trust axioms.** `Lean.ofReduceBool` and `Lean.trustCompiler`. These would let native evaluation stand in for proof; both are rejected under every profile, alongside `sorryAx`.
 
-**Megatheorem.** A registered upstream axiom in `ChemPaperLib/Megatheorems/`, admitted only under the criteria in [its README](../ChemPaperLib/Megatheorems/README.md). The registry is empty.
+**Megatheorem.** A registered upstream axiom in `ChemPaperLib/Megatheorems/`, admitted only under the criteria in [its README](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.md). The registry is empty.
 
 **Contagion firewall.** The CI rule forbidding global automation attributes (`simp`, `grind`, `aesop`, `instance`, `default_instance`) on axioms, so a registered axiom cannot be discharged implicitly inside unrelated proofs.
 
@@ -48,7 +48,7 @@ Terms used precisely across FormalChem. Where a word has both a chemical and a L
 
 ## Assumptions and models
 
-**`ModelAssumptions`.** A typed structure carrying the empirical content of a result—ideal solution, dilute limit, mean-field interaction, and so on—passed as a hypothesis so that no physical approximation is hidden inside a definition. Several domains use this name; others use a parameter record whose fields carry the same restrictions. Where a module has a docstring or a `## ModelAssumptions` section it restates them in words, and [`domains.md`](domains/README.md) collects them per domain.
+**`ModelAssumptions`.** A typed structure carrying the empirical content of a result—ideal solution, dilute limit, mean-field interaction, and so on—passed as a hypothesis so that no physical approximation is hidden inside a definition. Several domains use this name; others use a parameter record whose fields carry the same restrictions. Where a module has a docstring or a `## ModelAssumptions` section it restates them in words, and [`domains/README.md`](domains/README.md) collects them per domain.
 
 **Ideal solution.** A model in which activity coefficients are one, so concentrations may stand for activities. Used in `M3-AcidBase` and `M3-BeerLambert`.
 

@@ -11,7 +11,7 @@
 
 > 英文版：[`../ASSUMPTION_LEDGER.md`](../ASSUMPTION_LEDGER.md)；本页为全中文镜像，与英文版逐节、逐域、逐条目一致。
 
-配套阅读：域目录 [`domains.md`](domains/README.md) 回答“每个域证明了什么”；本页回答“这些结论在何种前提下成立、前提有多强”。定理索引见 [`../../PROOFS.md`](../../PROOFS.md)，机器可读登记见 [`../../formalization.yaml`](../../formalization.yaml)。
+配套阅读：域目录 [`domains/README.md`](domains/README.md) 回答“每个域证明了什么”；本页回答“这些结论在何种前提下成立、前提有多强”。定理索引见 [`../PROOFS.md`](../PROOFS.md)，机器可读登记见 [`../../formalization.yaml`](../../formalization.yaml)。
 
 ## 1. 总览与方法
 

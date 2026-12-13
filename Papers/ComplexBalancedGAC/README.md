@@ -74,4 +74,4 @@ scripts/verify_axioms.sh --profile standard_only Papers.ComplexBalancedGAC.State
 
 ## Scope
 
-`general_complex_balanced_gac` proves the registered conjecture for finite mass-action networks under the hypotheses recorded above. Regimes outside those hypotheses are separate generalization problems, not unproved cases of the same statement; [`ROADMAP.md`](../../ROADMAP.md) lists them as candidates.
+`general_complex_balanced_gac` proves the registered conjecture for finite mass-action networks under the hypotheses recorded above. Regimes outside those hypotheses are separate generalization problems, not unproved cases of the same statement; [`ROADMAP.md`](../../roadmap/ROADMAP.md) lists them as candidates.

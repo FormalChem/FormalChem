@@ -7,7 +7,7 @@
 
 **来源。** 本套件形式化一个标准模型，而非转写某一篇文献。活度为理想单项式乘以 $\exp\!\big(\sum_i y_{ci}(Gx)_i\big)$，$G$ 为相互作用矩阵；当 $G = 0$ 时退化为质量作用。构造复用 [`Papers/ComplexBalancedGAC`](../ComplexBalancedGAC/README.zh-CN.md) 的自由能接口与 [`Papers/FrumkinMultistationarity`](../FrumkinMultistationarity/README.zh-CN.md) 的单稳判据。
 
-**目录条目。** `M4-A5` —— `proved`、`standard_only`；定理数取自登记簿，见 [`PROOFS.md`](../../PROOFS.md)。
+**目录条目。** `M4-A5` —— `proved`、`standard_only`；定理数取自登记簿，见 [`PROOFS.md`](../../docs/PROOFS.md)。
 
 ## 定理映射
 
