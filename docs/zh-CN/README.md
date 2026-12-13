@@ -13,7 +13,7 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 
 **审稿人或质疑者。** [`verification.md`](verification.md) 说明内核审计究竟证明了什么、不证明什么；[`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 公开 Tier-0 `proved` 条目的独立双模型语义审计记录；[`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md) 说明在类型检查之外还要求的语义审查。[`ComparatorChallenges/`](../../ComparatorChallenges/README.zh-CN.md) 的存在是为了让头条结论能从最小陈述被重新证明。
 
-**贡献者。** [`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md) 讲流程，[`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md) 讲完整性规则，[`domains.md`](domains.md) 告诉你题目归哪个域，[地基目录](../../catalog/README.md) 讲如何新增目录条目或提出新模块：第一版已无活跃目标，需要认领的工作即由你自己先登记的工作。
+**贡献者。** 先看 [`GETTING_STARTED_TASKS.md`](GETTING_STARTED_TASKS.md) 从 6 条赛道中选一条立即可认领的任务（语义审计、`## ModelAssumptions` 文档、Lean 模块、Mathlib 上游贡献、前沿套件或构建优化），再读 [`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md) 了解流程，[`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md) 了解完整性规则，[`domains.md`](domains.md) 确认题目归属，[地基目录](../../catalog/README.md) 了解如何新增目录条目或提出新模块：第一版已无活跃目标，需要认领的工作即由你自己先登记的工作。
 
 **AI Agent。** 动手前先读 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md) 与 [`verification.md`](verification.md)。`formalization.yaml` 是机器可读的权威来源，散文文档由它派生。从[地基目录](../../catalog/README.md)认领的工作与其他贡献适用同一套规则：目录条目描述的是意图，只有条目毕业之后才构成关于本仓的主张。
 
@@ -21,7 +21,8 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 
 | 页面 | 回答什么问题 |
 |---|---|
-| [`../../PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) | 12 篇伴随论文（Zenodo DOI、`papers-v0.3` PDF）、13 份 `DERIVATION.md` 推导导读与 6 套 `Papers/` 模块索引 |
+| [`../../PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) | 12 篇伴随论文（Zenodo DOI、`papers-v0.3` PDF）、13 份 `DERIVATION.md` 推导导读与 `Papers/` 模块索引（共 7 套，完整清单见 [`domains.md`](domains.md)） |
+| [`GETTING_STARTED_TASKS.md`](GETTING_STARTED_TASKS.md) | 当前有哪些可立即认领的 6 类分层任务（语义审计、文档、Lean 证明、Mathlib 上游贡献、前沿套件与工具维护）？ |
 | [`architecture.md`](architecture.md) | 仓库如何分层，每层保证什么 |
 | [`verification.md`](verification.md) | 如何在本地复现全部结论，检查会拦下什么 |
 | [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) | 哪些 Tier-0 `proved` 条目已通过独立双模型语义审计、发现了哪些边界或需修订项、哪些仍待审 |
