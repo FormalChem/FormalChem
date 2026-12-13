@@ -58,6 +58,8 @@ PAGES = [
     "docs/zh-CN/domains/README.md",
     "docs/architecture.md",
     "docs/zh-CN/architecture.md",
+    "docs/ASSUMPTION_LEDGER.md",
+    "docs/zh-CN/ASSUMPTION_LEDGER.md",
     "PROOFS.md",
     "STATEMENTS.md",
     "PAPERS.md",
@@ -377,6 +379,301 @@ def render_domain_summary(reg: Registry, domain: str, lang: str) -> str:
                           f"（命名空间 `{domain}`）。")
 
 
+LEDGER_SUFFIXES = ("Assumptions", "Hypotheses", "Premise", "Regularity")
+LEDGER_BASE = "ChemPaperLib/Foundations/Premises.lean"
+
+_STRUCTURE = re.compile(r"^(\s*)structure\s+([A-Za-z_][\w'.]*)")
+_NAMESPACE = re.compile(r"^namespace\s+([\w.]+)\s*$")
+_SECTION = re.compile(r"^section(?:\s+[\w.]+)?\s*$")
+_END = re.compile(r"^end(?:\s+[\w.]+)?\s*$")
+_FIELD = re.compile(
+    r"^\s*([\w'?]+)"
+    r"(?:\s+(?:\{[^{}]*\}|\([^()]*\)|\[[^\[\]]*\]))*"
+    r"\s*:\s*(.*)$")
+
+
+def strip_comments(source: str) -> str:
+    """Remove nested block comments and line comments, keeping line numbers."""
+    out, depth, i = [], 0, 0
+    while i < len(source):
+        if source.startswith("/-", i):
+            depth += 1
+            i += 2
+            continue
+        if source.startswith("-/", i) and depth:
+            depth -= 1
+            i += 2
+            continue
+        if depth:
+            if source[i] == "\n":
+                out.append("\n")
+            i += 1
+            continue
+        if source.startswith("--", i):
+            end = source.find("\n", i)
+            i = len(source) if end < 0 else end
+            continue
+        out.append(source[i])
+        i += 1
+    return "".join(out)
+
+
+class Structures:
+    """The premise-bearing structures of `ChemPaperLib`.
+
+    Extraction follows the protocol recorded in the ledger itself: a structure
+    counts when its name ends in one of `LEDGER_SUFFIXES`; its `where` block is
+    the run of lines indented more deeply than the `structure` keyword; an
+    explicit field is a line at that block's minimal indentation whose
+    top-level colon separates a name from a type; fields inherited through
+    `extends` are counted at the parent.
+    """
+
+    def __init__(self) -> None:
+        self.rows: list[dict] = []
+        for path in sorted((ROOT / "ChemPaperLib").rglob("*.lean")):
+            self.rows.extend(self._scan(path))
+        # The shared premise base is not suffix-matched, because it usually
+        # carries the parent structures themselves; its field counts are what a
+        # child inherits, so they are scanned without the suffix filter.
+        base = ROOT / LEDGER_BASE
+        base_rows = self._scan(base, suffix_only=False)
+        for row in base_rows:
+            row["from_base"] = True
+        self.base = {row["fqn"]: row["nfields"] for row in base_rows}
+        # `extends` names a parent by its short name, and many domains declare
+        # a structure called `ModelAssumptions`, so candidates are indexed by
+        # name and resolved per domain first.
+        self._by_short: dict[str, list[dict]] = {}
+        for row in base_rows + self.rows:
+            self._by_short.setdefault(row["name"], []).append(row)
+
+    def _resolve(self, parent: str, domain: str) -> dict | None:
+        short = parent.rsplit(".", 1)[-1]
+        candidates = self._by_short.get(short, [])
+        for row in candidates:
+            if row["domain"] == domain and row.get("from_base"):
+                return row
+        for row in candidates:
+            if row["domain"] == domain:
+                return row
+        return candidates[0] if len(candidates) == 1 else None
+
+    @staticmethod
+    def _scan(path: Path, suffix_only: bool = True) -> list[dict]:
+        relative = path.relative_to(ROOT).as_posix()
+        domain = path.relative_to(ROOT / "ChemPaperLib").parts[0]
+        lines = strip_comments(path.read_text(encoding="utf-8")).splitlines()
+        found: list[dict] = []
+        # `section ... end` blocks and `namespace ... end` blocks nest, so a
+        # plain counter mislabels structures: the stack records each opener and
+        # only namespace entries contribute to a qualified name.
+        stack: list[tuple[str, ...]] = []
+        index = 0
+        while index < len(lines):
+            line = lines[index]
+            match = _NAMESPACE.match(line)
+            if match:
+                stack.append(tuple(match.group(1).split(".")))
+                index += 1
+                continue
+            if _SECTION.match(line):
+                stack.append(())
+                index += 1
+                continue
+            if _END.match(line):
+                if stack:
+                    stack.pop()
+                index += 1
+                continue
+            match = _STRUCTURE.match(line)
+            if match:
+                indent, name = len(match.group(1)), match.group(2)
+                if name.endswith(LEDGER_SUFFIXES) or not suffix_only:
+                    namespaces = [part for entry in stack for part in entry]
+                    found.append(Structures._record(
+                        line[match.end():], indent, name, lines, index,
+                        namespaces, domain, relative))
+            index += 1
+        return found
+
+    @staticmethod
+    def _record(header: str, indent: int, name: str, lines: list[str],
+                start: int, namespaces: list[str], domain: str,
+                relative: str) -> dict:
+        block, index = [], start + 1
+        while index < len(lines):
+            line = lines[index]
+            if not line.strip():
+                index += 1
+                continue
+            if len(line) - len(line.lstrip()) <= indent:
+                break
+            block.append(line)
+            index += 1
+        fields: list[tuple[str, str]] = []
+        if block:
+            least = min(len(line) - len(line.lstrip()) for line in block)
+            for line in block:
+                if len(line) - len(line.lstrip()) != least:
+                    continue
+                match = _FIELD.match(line)
+                if match:
+                    fields.append((match.group(1), match.group(2).strip()))
+        propositional = [t == "Prop" or t.endswith(" Prop") for _n, t in fields]
+        kind = "prop" if fields and all(propositional) else "data"
+        # `extends` may continue onto following lines before `where`.
+        clause = header
+        cursor = start + 1
+        while "where" not in clause and cursor < len(lines):
+            clause += " " + lines[cursor]
+            cursor += 1
+        extends = re.search(r"\bextends\b(.*?)(?:\s+where\b|$)", clause)
+        parents = [parent.strip() for parent in extends.group(1).split(",")] if extends else []
+        return {
+            "fqn": ".".join(namespaces + [name]),
+            "name": name,
+            "domain": domain,
+            "file": relative,
+            "line": start + 1,
+            "nfields": len(fields),
+            "field_names": [field for field, _type in fields],
+            "kind": kind,
+            "extends": [parent for parent in parents if parent],
+        }
+
+    def inherited(self, row: dict, seen: frozenset[str] = frozenset()) -> int:
+        """Fields contributed by the shared premise base along the ancestry.
+
+        Only the base file's own structures contribute: when a structure
+        extends a local parent that itself extends the base, the parent is
+        traversed but its own fields are not counted, because they are already
+        part of the parent's local baseline.
+        """
+        total = 0
+        for parent in row["extends"]:
+            short = parent.rsplit(".", 1)[-1]
+            if short in seen:
+                continue
+            parent_row = self._resolve(parent, row["domain"])
+            if parent_row is None:
+                total += self.base.get(short, 0)
+                continue
+            if parent_row.get("from_base"):
+                total += parent_row["nfields"]
+            total += self.inherited(parent_row, seen | {short})
+        return total
+
+    def in_domain(self, domain: str) -> list[dict]:
+        return [row for row in self.rows if row["domain"] == domain]
+
+    @property
+    def domains(self) -> list[str]:
+        return sorted({row["domain"] for row in self.rows})
+
+
+def structure_key(cell: str) -> str:
+    """The qualified name inside a ledger cell, ignoring any annotation."""
+    match = re.search(r"`([A-Za-z][\w.]*)`", cell)
+    return match.group(1) if match else cell.strip().strip("*").strip()
+
+
+def ledger_counts(structures: Structures) -> dict[str, tuple[int, int, int]]:
+    """(structures, modules, local fields) per domain, straight from the sources."""
+    counts = {}
+    for domain in structures.domains:
+        rows = structures.in_domain(domain)
+        counts[domain] = (len(rows), len({row["file"] for row in rows}),
+                          sum(row["nfields"] for row in rows))
+    return counts
+
+
+def render_ledger_summary(structures: Structures, lang: str, previous: str,
+                          problems: list[str]) -> str:
+    """Refresh the columns the extraction reproduces; keep the judged ones.
+
+    Structures, modules and local fields are recomputed from `ChemPaperLib`.
+    The propositional split, the inherited fields, the shared-base migrations
+    and the witnessed counts need elaboration or per-declaration judgement, so
+    they are carried over from the previous body, keyed by domain.
+    """
+    kept: dict[str, list[str]] = {}
+    total_kept: list[str] = []
+    for line in previous.splitlines():
+        cells = split_row(line)
+        if len(cells) < 9:
+            continue
+        if cells[0].startswith("**"):
+            total_kept = cells[4:]
+        else:
+            kept[cells[0].strip("`")] = cells[4:]
+    headers = (label(lang, "Domain", "域"), label(lang, "Structures", "结构体"),
+               label(lang, "Modules", "模块"), label(lang, "Local fields", "本地字段"),
+               label(lang, "Inherited fields", "继承字段"), "data", "prop",
+               label(lang, "Shared-base migrations", "共享底座迁移"),
+               label(lang, "Witnessed structures", "有见证的结构体"))
+    lines = ["| " + " | ".join(headers) + " |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    counts = ledger_counts(structures)
+    totals = [0, 0, 0]
+    for domain in sorted(counts):
+        rows, modules, fields = counts[domain]
+        totals[0] += rows
+        totals[1] += modules
+        totals[2] += fields
+        rest = kept.get(domain)
+        if rest is None:
+            problems.append(f"ledger summary: no judged columns for `{domain}`; "
+                            f"add the row by hand")
+            rest = ["—", "—", "—", "—", "—"]
+        lines.append(f"| `{domain}` | {number(rows)} | {number(modules)} | "
+                     f"{number(fields)} | " + " | ".join(rest) + " |")
+    total = label(lang, "**Total**", "**合计**")
+    rest = total_kept or ["—", "—", "—", "—", "—"]
+    lines.append(f"| {total} | **{number(totals[0])}** | **{number(totals[1])}** | "
+                 f"**{number(totals[2])}** | " + " | ".join(rest) + " |")
+    return "\n".join(lines)
+
+
+def render_ledger_table(structures: Structures, domain: str, lang: str,
+                        previous: str, problems: list[str]) -> str:
+    """Refresh a domain's per-structure rows, keeping the judged columns.
+
+    The row key is the qualified structure name. Line, `extends` and the local
+    field count are recomputed; the kind, tier, applicability, registered
+    declarations, falsification and validity window are carried over, and a
+    structure with no carried row is reported rather than invented.
+    """
+    kept: dict[str, list[str]] = {}
+    for line in previous.splitlines():
+        cells = split_row(line)
+        if len(cells) >= 11 and cells[1].startswith("`"):
+            kept[structure_key(cells[1])] = cells[2:3] + cells[6:11]
+    headers = (label(lang, "#", "#"),
+               label(lang, "Structure (FQN)", "结构体（全名）"),
+               label(lang, "Kind", "类型"), label(lang, "Line", "行号"),
+               label(lang, "Extends", "继承"), label(lang, "Fields", "字段"),
+               label(lang, "Tier", "档位"), label(lang, "Applicability", "适用范围"),
+               label(lang, "Registered module declarations", "登记模块声明"),
+               label(lang, "Falsification", "被违反时"),
+               label(lang, "Validity window", "适用范围窗口"))
+    rows = sorted(structures.in_domain(domain), key=lambda row: (row["file"], row["line"]))
+    lines = ["| " + " | ".join(headers) + " |"]
+    lines.append("|---:|---|---|---:|---|---|---|---|---|---|---|")
+    for index, row in enumerate(rows, start=1):
+        names = row["field_names"]
+        fields = f"{row['nfields']} · " + ", ".join(f"`{name}`" for name in names[:3])
+        extends = ", ".join(f"`{parent}`" for parent in row["extends"]) or "—"
+        rest = kept.get(row["fqn"])
+        if rest is None:
+            problems.append(f"ledger {domain}: no judged columns for `{row['fqn']}`; "
+                            f"add the row by hand")
+            rest = ["—", "—", "—", "—", "—", "—"]
+        lines.append(f"| {index} | `{row['fqn']}` | " + " | ".join(rest[:1]) +
+                     f" | {row['line']} | {extends} | {fields} | " +
+                     " | ".join(rest[1:]) + " |")
+    return "\n".join(lines)
+
+
 def split_row(line: str) -> list[str]:
     if not line.startswith("|"):
         return []
@@ -432,8 +729,24 @@ def render_domain_table(reg: Registry, domain: str, lang: str, previous: str,
     return "\n".join(lines)
 
 
+_STRUCTURES: "Structures | None" = None
+
+
+def structures() -> "Structures":
+    """The premise-structure scan, computed once per run."""
+    global _STRUCTURES
+    if _STRUCTURES is None:
+        _STRUCTURES = Structures()
+    return _STRUCTURES
+
+
 def render(name: str, reg: Registry, lang: str, previous: str,
            problems: list[str]) -> str:
+    if name == "ledger-summary":
+        return render_ledger_summary(structures(), lang, previous, problems)
+    if name.startswith("ledger-table:"):
+        return render_ledger_table(structures(), name.split(":", 1)[1], lang,
+                                   previous, problems)
     if name == "badges":
         return render_badges(reg, lang)
     if name == "stats":
@@ -460,10 +773,12 @@ def render(name: str, reg: Registry, lang: str, previous: str,
 def allowed(reg: Registry) -> set[str]:
     """The exact block names the build knows how to render."""
     names = {"badges", "stats", "bykind", "bylayer", "matrix", "totals", "paper-facts",
-             "papers-table:1", "papers-table:2", "papers-table:3"}
+             "papers-table:1", "papers-table:2", "papers-table:3", "ledger-summary"}
     for domain in reg.domains:
         names.add(f"domain-summary:{domain}")
         names.add(f"domain-table:{domain}")
+    for domain in structures().domains:
+        names.add(f"ledger-table:{domain}")
     return names
 
 
@@ -481,6 +796,10 @@ def required_blocks(reg: Registry) -> dict[str, list[str]]:
             [f"domain-summary:{domain}"]
             + ([f"domain-table:{domain}"] if reg.in_domain(domain) else []))
     expected["docs/zh-CN/domains/README.md"] = ["stats", "bykind", "bylayer", "matrix"]
+    ledger = ["ledger-summary"] + [f"ledger-table:{domain}"
+                                   for domain in structures().domains]
+    expected["docs/ASSUMPTION_LEDGER.md"] = ledger
+    expected["docs/zh-CN/ASSUMPTION_LEDGER.md"] = ledger
     return expected
 
 
