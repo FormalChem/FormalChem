@@ -15,9 +15,9 @@ modules.
 \begin{table}[t]
 \centering
 \small
-\caption{Tier A: the Lean~4.36.0 formalisation. ``Thms'' counts the declarations
-exposed to the axiom audit; the audit covers every row and reports \texttt{PASS} for all
-of them.}
+\caption{Tier A: the Lean~4.36.0 formalisation. ``Thms'' counts the public theorem
+declarations audited across the four modules; \texttt{scripts/verify\_axioms.sh} succeeds
+(exit status~$0$) for all of them.}
 \label{tab:lean}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}rr>{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
 \toprule
@@ -47,8 +47,13 @@ Module & Lines & Thms & Content \\
 \texttt{\#eval}, or \texttt{set\_option}. There is no proof-by-reflection escape hatch and
 no evaluation of compiled code inside a proof.
 
-\paragraph{Axiom audit.} The audit script prints the axiom set of every public theorem and
-ends with \texttt{PASS: 149 declaration(s)} split as $43+43+28+35$. Every entry reports
+\paragraph{Axiom audit.} Under \texttt{--profile standard\_only},
+\texttt{scripts/verify\_axioms.sh} builds the target module, verifies that each requested
+declaration is a theorem defined in that module whose transitive axiom set stays inside Lean's
+standard three, prints one per-declaration line of the form
+\texttt{[standard\_only] <decl> <axioms>}, checks that every listed declaration was audited,
+and exits with status~$0$ (without a separate final summary count line). Across all $149$
+public theorems ($43+43+28+35$ across the four modules), every entry reports
 \texttt{[propext, Classical.choice, Quot.sound]}, with two exceptions that are \emph{weaker}
 rather than stronger: the purely algebraic identities \texttt{virtual\_projection\_identity}
 and \texttt{singles\_projection\_identity} use only \texttt{[propext]}. No theorem depends
@@ -149,16 +154,18 @@ B & All interval endpoints: $l\le14$ Galerkin with non-Galerkin residual, $l=15\
 exact rational Hardy sums, $l>100$ tail $10201/224450000$; $d=112/6561$,
 $g=1568/129140163$, $392/43046721$, $784/129140163$; all $\mathrm{H}_2$/H$_2^+$ rationals &
 105-digit directed interval arithmetic, zero quadrature &
-Rerun \texttt{sturmian.py} and compare bytes; check the rational endpoints by hand \\
+Check the rational endpoints embedded in \texttt{MullerQ2NeonContinuum.lean} (external
+\texttt{sturmian.py} not distributed in this repo; Section~\ref{sec:data}) \\
 C & Continuum PDE/operator inputs: translated Hardy, Ky Fan principle, M\"uller convexity
 \cite{FLSS2007}, natural-orbital pair Coulomb positivity, spherical averaging; plus the
 277-RDM $\times$ 79-check replay (binary64) &
 Standard theorems, cited; replay is numerical &
-Read the hypothesis lists; rerun \texttt{verify\_finite\_z\_chain.py} (expected: 277
-matrices, 79 checks, 0 violations) \\
+Read the hypothesis lists and literature references (external
+\texttt{verify\_finite\_z\_chain.py} replay not distributed in this repo;
+Section~\ref{sec:data}) \\
 D & Phase diagrams: $Z^{0}$-order partial waves, finite-$Z$ diagnostics, molecular scans,
 CHF/power scans & float64 / binary &
-Rerun the scripts; treat as illustration only \\
+Treat as illustration only (external scan scripts not distributed in this repo) \\
 \bottomrule
 \end{tabular}
 \end{table}
