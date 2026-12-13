@@ -10,7 +10,7 @@ This guide organizes concrete, ready-to-claim tasks into **six tracks** by backg
 
 | Track | Best suited for | Lean required? | Typical first PR | Where to start |
 |---|---|---|---|---|
-| **[1. Semantic Fidelity Audits](#track-1--semantic-fidelity-audits)** | Chemists, physicists, reviewers | **None** | Append `SA-<entry_id>-v1` to [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) | Pick one of the 18 pending Tier-0 entries below |
+| **[1. Semantic Fidelity Audits](#track-1--semantic-fidelity-audits)** | Chemists, physicists, reviewers | **None** | Fix one of the 5 Tier-0 `needs_revision` wording catches + append `v2`, or append `SA-<entry_id>-v1` to [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) | Resolve a Tier-0 `needs_revision` item or claim one of the 486 Tier-1 `proved` entries below |
 | **[2. `## ModelAssumptions` Docstrings & Blueprints](#track-2---modelassumptions-module-docstrings--blueprint-proposals)** | Chemists, students, Lean newcomers | Minimal (docstring / Markdown) | Add 5-point `## ModelAssumptions` to 1–3 modules or open a blueprint issue | Browse [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 |
 | **[3. Lean 4 Modules & Cross-Layer Bridges](#track-3--starter-to-advanced-lean-4-modules--cross-layer-bridges)** | Lean 4 / Mathlib users | Starter to advanced | Migrate a premise record onto `Foundations/Premises.lean`, add a falsification window, or prove a deeper reduction | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §3.4 & §6 |
 | **[4. Upstreaming Math Lemmas to Mathlib](#track-4--upstreaming-general-math-lemmas-to-mathlib)** | Mathlib contributors | Intermediate | Extract 1 of the 5 pure-math gaps into a Mathlib PR (or evaluate 2 dimensional-analysis wrappers on Zulip) | [`ChemPaperLib/Foundations/`](../ChemPaperLib/Foundations/) |
@@ -38,30 +38,17 @@ Every contribution—whether from core maintainers, external domain scientists, 
 
 ### What to audit
 
-- **Tier-0 queue (18 never-audited `pending` entries).** In the `77c4469c` snapshot recorded in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), **21 of 39 (53.8%)** Tier-0 entries are `current` passing (**6** `verified_faithful` + **15** `verified_with_caveats`), with **0** `stale`, **0** `needs_revision` (`M4-W1-SpinHalf` resolved and refreshed at `v2`), **5** preserved historical `superseded` `v1` records, and the **18 `pending`** Tier-0 entries below ready to claim:
+- **Tier-0 actionable `needs_revision` queue (5 entries — 0 Tier-0 `pending` remaining).** In the `620b4b4b` snapshot recorded in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), all **39 of 39 (100.0%)** Tier-0 entries have completed independent dual-model blind semantic audit: **34 of 39 (87.2%)** are `current` passing (**11** `verified_faithful` + **23** `verified_with_caveats`), with **0** `pending`, **0** `stale`, **5** preserved historical `superseded` `v1` records, and **5 (12.8%)** `needs_revision`. All 5 `needs_revision` items are companion-paper documentary, reproducibility-command, or catalog wording precision catches (**0 broken Lean proofs**) ready for focused fixes and `v2` re-audit:
 
-| # | Entry ID | Group | Domain | Path | Decls |
-|---:|---|---|---|---|---:|
-| 1 | `M2-GibbsDuhem` | Group A (Hub) | `Thermodynamics` | [`ChemPaperLib/Thermodynamics/GibbsDuhem.lean`](../ChemPaperLib/Thermodynamics/GibbsDuhem.lean) | 7 |
-| 2 | `M2-Stoichiometry` | Group A (Hub) | `Foundations` | [`ChemPaperLib/Foundations/Stoichiometry.lean`](../ChemPaperLib/Foundations/Stoichiometry.lean) | 15 |
-| 3 | `M4-W5-MicrocanonicalEnsemble` | Group A (Hub) | `StatisticalMechanics` | [`ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean`](../ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean) | 16 |
-| 4 | `Conjecture-LJ8-GlobalOptimality` | Group B (Companion Paper) | `Structure` | [`Conjectures/LJ8GlobalMin`](../Conjectures/LJ8GlobalMin/) | 78 |
-| 5 | `Conjecture-Be-IonizationBound` | Group B (Companion Paper) | `QuantumChemistry` | [`Conjectures/BeIonization`](../Conjectures/BeIonization/) | 23 |
-| 6 | `Conjecture-Muller-AtomicQ2-PowerThreshold` | Group B (Companion Paper) | `QuantumChemistry` | [`Conjectures/MullerQ2Atomic`](../Conjectures/MullerQ2Atomic/) | 149 |
-| 7 | `Conjecture-2DLJ5to7-GlobalOptimality` | Group B (Companion Paper) | `Structure` | [`Conjectures/MorseAnd2DLJ`](../Conjectures/MorseAnd2DLJ/) | 106 |
-| 8 | `Conjecture-CatalysisHopf-ERK` | Group B (Companion Paper) | `Kinetics` | [`Conjectures/CatalysisHopfERK`](../Conjectures/CatalysisHopfERK/) | 102 |
-| 9 | `Conjecture-PhaseEq-NRTL-Wilson` | Group B (Companion Paper) | `Thermodynamics` | [`Conjectures/PhaseEqThermo`](../Conjectures/PhaseEqThermo/) | 106 |
-| 10 | `Conjecture-FancherHorowitz-TUR` | Group B (Companion Paper) | `StatisticalMechanics` | [`Conjectures/FancherHorowitz`](../Conjectures/FancherHorowitz/) | 63 |
-| 11 | `Conjecture-Mohar-MedianEigenvalues` | Group B (Companion Paper) | `Structure` | [`Conjectures/Mohar`](../Conjectures/Mohar/) | 64 |
-| 12 | `M5-W34-ClapeyronEquation` | Group C (Physical Law) | `Thermodynamics` | [`ChemPaperLib/Thermodynamics/ClapeyronEquation.lean`](../ChemPaperLib/Thermodynamics/ClapeyronEquation.lean) | 15 |
-| 13 | `M5-W34-VanTHoffEquation` | Group C (Physical Law) | `Thermodynamics` | [`ChemPaperLib/Thermodynamics/VanTHoffEquation.lean`](../ChemPaperLib/Thermodynamics/VanTHoffEquation.lean) | 13 |
-| 14 | `M4-W5-DulongPetit` | Group C (Physical Law) | `MaterialsAndSolidState` | [`ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean`](../ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean) | 16 |
-| 15 | `M4-W10-OsmoticVirial` | Group C (Physical Law) | `PolymerAndSoftMatter` | [`ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean`](../ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean) | 16 |
-| 16 | `M3-FloryHuggins` | Group C (Physical Law) | `PolymerAndSoftMatter` | [`ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean`](../ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean) | 24 |
-| 17 | `M4-W16-TransitionStateTheory` | Group C (Physical Law) | `Kinetics` | [`ChemPaperLib/Kinetics/TransitionStateTheory.lean`](../ChemPaperLib/Kinetics/TransitionStateTheory.lean) | 15 |
-| 18 | `M5-W33-DetailedBalance` | Group C (Physical Law) | `Kinetics` | [`ChemPaperLib/Kinetics/DetailedBalance.lean`](../ChemPaperLib/Kinetics/DetailedBalance.lean) | 19 |
+| # | Entry ID | Suite Path | Decls | Wording Catch & Minimal Fix for `v2` Re-Audit |
+|---:|---|---|---:|---|
+| 1 | `Conjecture-Muller-AtomicQ2-PowerThreshold` | [`Conjectures/MullerQ2Atomic`](../Conjectures/MullerQ2Atomic/) | 149 | Qualify two-sided CHF & power-functional claims in `formalization.yaml`/`PAPERS.md` as conditional on continuum interfaces and cite FLSS (2007) Prop. 12 for `α = 1/2`; fix "no spatial overlap" in `paper/sections/05_chf.tex:58–60` to opposite-spin orthogonality; update `v4.34.1` → `v4.36.0` |
+| 2 | `Conjecture-2DLJ5to7-GlobalOptimality` | [`Conjectures/MorseAnd2DLJ`](../Conjectures/MorseAnd2DLJ/) | 106 | Restrict `C_s` for `LJ_5`/`LJ_6` in `paper/main.tex:78` to reference geometry (matching `master_lj2d_4_7_report.json`); narrow `paper/main.tex:605` `CollisionFree` claim to configuration-level theorems; update `4.34.1` → `v4.36.0` |
+| 3 | `Conjecture-CatalysisHopf-ERK` | [`Conjectures/CatalysisHopfERK`](../Conjectures/CatalysisHopfERK/) | 102 | Fix `DERIVATION.md:252` ("five positive roots" → "five physical positive roots", noting the 6th non-physical root in `(3.69, 3.70)`); fix `paper/main.tex:1136` `verify_axioms.sh` command (`--profile standard_only` + `Conjectures.` prefix) and `4.34.1` → `v4.36.0`; note 8-vs-102 sub-suite scope |
+| 4 | `Conjecture-FancherHorowitz-TUR` | [`Conjectures/FancherHorowitz`](../Conjectures/FancherHorowitz/) | 63 | Fix `DERIVATION.md:17` (`q3_finite_rate_sensitivity_approx_quarter` proves arbitrary approximation `\|obsResponse - 1/4\| < δ` by strictly positive finite rates, so exact attainment at finite positive rates is not established by this theorem); add external-computation qualifiers in `paper/main.tex:143` for the `N ≤ 5` SI Thm 1 census and `1/4` lower bound; in `main.tex:728, 737` keep both counts with explicit scopes (`224` public Lean theorems in suite / `63` registered in `formalization.yaml`) and sync `Main.lean`, `v4.36.0` |
+| 5 | `Conjecture-Mohar-MedianEigenvalues` | [`Conjectures/Mohar`](../Conjectures/Mohar/) | 64 | Separate Lean-verified `λ_ℓ(G_0) ≤ -2` from analytic `= -2` in `paper/main.tex:118`; mark the 78-vertex graph→moment computation as external in `main.tex:168, 781–795`; fix `17/43/4` namespace attribution and replace absent `verify_mohar.sh`/`verify_extensions.sh` in `main.tex:64, 823` |
 
-- **Tier-1 queue.** All **7 `Papers/` suites** (`DeficiencyTheory`, `ComplexBalancedGAC`, `ElectrocatalysisHER_OER`, `FrumkinMultistationarity`, `ElectrocatalysisScalingWall`, `NonIdealCRNT`, and `NH3SynthesisMechanisms`) plus any unaudited core library module in [`domains.md`](domains.md).
+- **Tier-1 queue (486 remaining `proved` catalog entries).** Expand dual-blind semantic audits across all **7 `Papers/` suites** (`DeficiencyTheory`, `ComplexBalancedGAC`, `ElectrocatalysisHER_OER`, `FrumkinMultistationarity`, `ElectrocatalysisScalingWall`, `NonIdealCRNT`, and `NH3SynthesisMechanisms`) plus the remaining unaudited core library and conjecture entries in [`domains.md`](domains.md) (`525 - 39 = 486` entries).
 
 ### The 4-item semantic audit checklist
 

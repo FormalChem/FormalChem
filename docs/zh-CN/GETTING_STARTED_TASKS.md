@@ -11,7 +11,7 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
 
 | 赛道 | 最适合谁 | 是否需要 Lean？ | 典型首个 PR | 入口 |
 |---|---|---|---|---|
-| **[1. 语义保真审计](#赛道-1--语义保真审计零-lean-门槛)** | 化学/物理研究者、审稿人 | **不需要** | 向 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 追加 `SA-<entry_id>-v1` | 从下方 18 个待审 Tier-0 条目中任选一条 |
+| **[1. 语义保真审计](#赛道-1--语义保真审计零-lean-门槛)** | 化学/物理研究者、审稿人 | **不需要** | 修正 5 项 Tier-0 `needs_revision` 措辞问题并追加 `v2`，或向 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 追加 `SA-<entry_id>-v1` | 从下方 5 项 Tier-0 待修正项或 486 条 Tier-1 `proved` 条目中任选一条 |
 | **[2. `## ModelAssumptions` 文档与蓝图提案](#赛道-2---modelassumptions-模块文档与蓝图提案)** | 化学研究者、学生、Lean 新手 | 极低（文档串 / Markdown） | 为 1–3 个模块补齐五点式 `## ModelAssumptions` 或提交蓝图 issue | 浏览 [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 |
 | **[3. Lean 4 模块与跨层桥接](#赛道-3--入门至进阶-lean-4-模块与跨层桥接)** | Lean 4 / Mathlib 使用者 | 入门至进阶 | 迁移前提记录至 `Foundations/Premises.lean`、新增证伪区间或证明更深层物理约化 | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §3.4 与 §6 |
 | **[4. 向 Mathlib 上游贡献通用数学引理](#赛道-4--向-mathlib-上游贡献通用数学引理)** | Mathlib 贡献者 | 中等 | 从 5 项纯数学缺口中抽取 1 项提 Mathlib PR（或先在 Zulip 评估 2 项量纲分析封装） | [`ChemPaperLib/Foundations/`](../../ChemPaperLib/Foundations/) |
@@ -39,30 +39,17 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
 
 ### 待审目标
 
-- **Tier-0 队列（18 个从未审计的 `pending` 条目）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 在 `77c4469c` 快照中记录了 **21 / 39（53.8%）** 条 Tier-0 条目处于 `current` 通过状态（**6** 条 `verified_faithful` + **15** 条 `verified_with_caveats`），**0** 条 `stale`、**0** 条 `needs_revision`（`M4-W1-SpinHalf` 已修正并通过 `v2` 复审）、**5** 条保留的历史 `superseded` `v1` 记录；下方 **18 个 `pending`（待核定）** Tier-0 条目尚未审计，均可直接认领：
+- **Tier-0 可执行 `needs_revision` 修正队列（5 条 —— Tier-0 `pending` 已清零）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 在 `620b4b4b` 快照中记录了全部 **39 / 39（100.0%）** 条 Tier-0 条目的双模型独立盲审结果：**34 / 39（87.2%）** 处于 `current` 通过状态（**11** 条 `verified_faithful` + **23** 条 `verified_with_caveats`），**0** 条 `pending`、**0** 条 `stale`、**5** 条保留的历史 `superseded` `v1` 记录以及 **5 条（12.8%）** `needs_revision`。这 5 项均为伴随论文的文档、复现命令或目录措辞精确度问题（**0 条损坏的 Lean 证明**），适合认领修正并提交 `v2` 复审：
 
-| # | 条目 ID | 分组 | 学科域 | 路径 | 声明数 |
-|---:|---|---|---|---|---:|
-| 1 | `M2-GibbsDuhem` | Group A（高复用枢纽） | `Thermodynamics` | [`ChemPaperLib/Thermodynamics/GibbsDuhem.lean`](../../ChemPaperLib/Thermodynamics/GibbsDuhem.lean) | 7 |
-| 2 | `M2-Stoichiometry` | Group A（高复用枢纽） | `Foundations` | [`ChemPaperLib/Foundations/Stoichiometry.lean`](../../ChemPaperLib/Foundations/Stoichiometry.lean) | 15 |
-| 3 | `M4-W5-MicrocanonicalEnsemble` | Group A（高复用枢纽） | `StatisticalMechanics` | [`ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean`](../../ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean) | 16 |
-| 4 | `Conjecture-LJ8-GlobalOptimality` | Group B（伴随论文） | `Structure` | [`Conjectures/LJ8GlobalMin`](../../Conjectures/LJ8GlobalMin/) | 78 |
-| 5 | `Conjecture-Be-IonizationBound` | Group B（伴随论文） | `QuantumChemistry` | [`Conjectures/BeIonization`](../../Conjectures/BeIonization/) | 23 |
-| 6 | `Conjecture-Muller-AtomicQ2-PowerThreshold` | Group B（伴随论文） | `QuantumChemistry` | [`Conjectures/MullerQ2Atomic`](../../Conjectures/MullerQ2Atomic/) | 149 |
-| 7 | `Conjecture-2DLJ5to7-GlobalOptimality` | Group B（伴随论文） | `Structure` | [`Conjectures/MorseAnd2DLJ`](../../Conjectures/MorseAnd2DLJ/) | 106 |
-| 8 | `Conjecture-CatalysisHopf-ERK` | Group B（伴随论文） | `Kinetics` | [`Conjectures/CatalysisHopfERK`](../../Conjectures/CatalysisHopfERK/) | 102 |
-| 9 | `Conjecture-PhaseEq-NRTL-Wilson` | Group B（伴随论文） | `Thermodynamics` | [`Conjectures/PhaseEqThermo`](../../Conjectures/PhaseEqThermo/) | 106 |
-| 10 | `Conjecture-FancherHorowitz-TUR` | Group B（伴随论文） | `StatisticalMechanics` | [`Conjectures/FancherHorowitz`](../../Conjectures/FancherHorowitz/) | 63 |
-| 11 | `Conjecture-Mohar-MedianEigenvalues` | Group B（伴随论文） | `Structure` | [`Conjectures/Mohar`](../../Conjectures/Mohar/) | 64 |
-| 12 | `M5-W34-ClapeyronEquation` | Group C（代表物理定律） | `Thermodynamics` | [`ChemPaperLib/Thermodynamics/ClapeyronEquation.lean`](../../ChemPaperLib/Thermodynamics/ClapeyronEquation.lean) | 15 |
-| 13 | `M5-W34-VanTHoffEquation` | Group C（代表物理定律） | `Thermodynamics` | [`ChemPaperLib/Thermodynamics/VanTHoffEquation.lean`](../../ChemPaperLib/Thermodynamics/VanTHoffEquation.lean) | 13 |
-| 14 | `M4-W5-DulongPetit` | Group C（代表物理定律） | `MaterialsAndSolidState` | [`ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean`](../../ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean) | 16 |
-| 15 | `M4-W10-OsmoticVirial` | Group C（代表物理定律） | `PolymerAndSoftMatter` | [`ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean`](../../ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean) | 16 |
-| 16 | `M3-FloryHuggins` | Group C（代表物理定律） | `PolymerAndSoftMatter` | [`ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean`](../../ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean) | 24 |
-| 17 | `M4-W16-TransitionStateTheory` | Group C（代表物理定律） | `Kinetics` | [`ChemPaperLib/Kinetics/TransitionStateTheory.lean`](../../ChemPaperLib/Kinetics/TransitionStateTheory.lean) | 15 |
-| 18 | `M5-W33-DetailedBalance` | Group C（代表物理定律） | `Kinetics` | [`ChemPaperLib/Kinetics/DetailedBalance.lean`](../../ChemPaperLib/Kinetics/DetailedBalance.lean) | 19 |
+| # | 条目 ID | 套件路径 | 声明数 | 措辞问题与 `v2` 复审最小修正方向 |
+|---:|---|---|---:|---|
+| 1 | `Conjecture-Muller-AtomicQ2-PowerThreshold` | [`Conjectures/MullerQ2Atomic`](../../Conjectures/MullerQ2Atomic/) | 149 | 在 `formalization.yaml`/`PAPERS.md` 补齐双侧 CHF 与幂泛函结论的连续域模型前提，并标明 `α = 1/2` 端点来自外部 FLSS (2007) Prop. 12；将 `paper/sections/05_chf.tex:58–60` 的“无空间重叠”更正为相反自旋轨道正交；更新 `v4.34.1` → `v4.36.0` |
+| 2 | `Conjecture-2DLJ5to7-GlobalOptimality` | [`Conjectures/MorseAnd2DLJ`](../../Conjectures/MorseAnd2DLJ/) | 106 | 在 `paper/main.tex:78` 将 `LJ_5`/`LJ_6` 的 `C_s` 限定于参考几何（与 `master_lj2d_4_7_report.json` 一致）；将 `paper/main.tex:605` 的 `CollisionFree` 范围收窄至构型级定理；更新 `4.34.1` → `v4.36.0` |
+| 3 | `Conjecture-CatalysisHopf-ERK` | [`Conjectures/CatalysisHopfERK`](../../Conjectures/CatalysisHopfERK/) | 102 | 将 `DERIVATION.md:252`“五个正根”更正为“五个物理正根”（注明 `(3.69, 3.70)` 内第 6 个非物理正根）；修正 `paper/main.tex:1136` 的 `verify_axioms.sh` 命令（补齐 `--profile standard_only` 与 `Conjectures.` 前缀）及 `4.34.1` → `v4.36.0`；明示 8/102 子套件对应 |
+| 4 | `Conjecture-FancherHorowitz-TUR` | [`Conjectures/FancherHorowitz`](../../Conjectures/FancherHorowitz/) | 63 | 更正 `DERIVATION.md:17`（`q3_finite_rate_sensitivity_approx_quarter` 证明严格正有限速率可任意逼近 `1/4`［`\|obsResponse - 1/4\| < δ`］，该定理并未确立有限正速率下的精确达到）；在 `paper/main.tex:143` 补齐 `N ≤ 5` SI 定理 1 枚举与 `1/4` 下界的外部计算分层标注；在 `main.tex:728, 737` 保留双计数并明示口径（套件共 `224` 条公共 Lean 定理 / `formalization.yaml` 登记 `63` 条），同步 `Main.lean`、`v4.36.0` |
+| 5 | `Conjecture-Mohar-MedianEigenvalues` | [`Conjectures/Mohar`](../../Conjectures/Mohar/) | 64 | 在 `paper/main.tex:118` 区分 Lean 核验 `λ_ℓ(G_0) ≤ -2` 与解析等号 `= -2`；在 `main.tex:168, 781–795` 标明 78 顶点图→矩计算为外部步骤；在 `main.tex:64, 823` 修正 `17/43/4` 命名空间归属并替换不存在的 `verify_mohar.sh`/`verify_extensions.sh` |
 
-- **Tier-1 队列。** 全部 **7 套 `Papers/` 套件**（`DeficiencyTheory`、`ComplexBalancedGAC`、`ElectrocatalysisHER_OER`、`FrumkinMultistationarity`、`ElectrocatalysisScalingWall`、`NonIdealCRNT`、`NH3SynthesisMechanisms`），以及 [`domains.md`](domains.md) 中其余尚未审计的核心库模块。
+- **Tier-1 队列（剩余 486 条 `proved` 目录条目）。** 将双盲语义审计扩展至全部 **7 套 `Papers/` 套件**（`DeficiencyTheory`、`ComplexBalancedGAC`、`ElectrocatalysisHER_OER`、`FrumkinMultistationarity`、`ElectrocatalysisScalingWall`、`NonIdealCRNT`、`NH3SynthesisMechanisms`），以及 [`domains.md`](domains.md) 中其余尚未审计的核心库与猜想条目（`525 - 39 = 486` 条）。
 
 ### 四项语义审计清单
 
