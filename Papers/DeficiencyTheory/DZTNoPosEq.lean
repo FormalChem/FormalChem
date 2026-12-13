@@ -4,7 +4,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 namespace Papers.DeficiencyTheory.DZTNoPosEq
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics Set MeasureTheory
+open Chemlib.Kinetics Chemlib.Dynamics Set MeasureTheory
 open scoped BigOperators
 noncomputable section
 

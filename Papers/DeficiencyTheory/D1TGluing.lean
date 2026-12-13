@@ -1,7 +1,7 @@
 import Papers.DeficiencyTheory.Defs
 import Papers.DeficiencyTheory.D1TSignCompatibility
 
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 open scoped BigOperators
 
 noncomputable section

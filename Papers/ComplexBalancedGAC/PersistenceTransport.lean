@@ -4,7 +4,7 @@ import GAC.Persistence.BoundedPersistence
 
 namespace Papers.ComplexBalancedGAC.Core
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics Set
+open Chemlib.Kinetics Chemlib.Dynamics Set
 open scoped BigOperators
 noncomputable section
 

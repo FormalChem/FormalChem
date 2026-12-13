@@ -1,9 +1,9 @@
 import Mathlib
-import ChemPaperLib.Dynamics.Flow
+import Chemlib.Dynamics.Flow
 
 namespace Papers.ComplexBalancedGAC.Core
 
-open ChemPaperLib.Dynamics Set Filter
+open Chemlib.Dynamics Set Filter
 open scoped Topology
 noncomputable section
 

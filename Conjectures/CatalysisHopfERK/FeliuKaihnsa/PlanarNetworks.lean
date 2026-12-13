@@ -2,7 +2,7 @@ import Conjectures.CatalysisHopfERK.FeliuKaihnsa.Spectral
 import Conjectures.CatalysisHopfERK.FeliuKaihnsa.TwoSpeciesBoundary
 
 namespace CatalysisHopfERK.FeliuKaihnsa
-open ChemPaperLib.Kinetics Matrix Polynomial
+open Chemlib.Kinetics Matrix Polynomial
 noncomputable section
 
 variable {C R E : Type*} [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R] [Fintype E]
@@ -126,8 +126,8 @@ theorem planar_network_containment {k : Rates R} {x : Fin 2 → ℝ} (hk : PosRa
   let y : Fin 2 → ℝ := ![u⁻¹,w⁻¹]
   have hy : IsPos y := by intro i; fin_cases i <;> simp [y, hu, hw]
   let M := cut N e
-  let k' := fun r : {r // r ≠ back e} => G r.val / ChemPaperLib.Kinetics.monomial (M.complexVec (M.source r)) y
-  have hm (r) : 0 < ChemPaperLib.Kinetics.monomial (M.complexVec (M.source r)) y :=
+  let k' := fun r : {r // r ≠ back e} => G r.val / Chemlib.Kinetics.monomial (M.complexVec (M.source r)) y
+  have hm (r) : 0 < Chemlib.Kinetics.monomial (M.complexVec (M.source r)) y :=
     Finset.prod_pos (fun i _ => pow_pos (hy i) _)
   have hz : G (back e) = 0 := by simp [G,back,profile]
   have hg : flux M k' y = fun r => G r.val := by

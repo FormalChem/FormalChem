@@ -3,7 +3,7 @@ import Conjectures.CatalysisHopfERK.FeliuKaihnsa.Lyapunov
 
 namespace CatalysisHopfERK.FeliuKaihnsa
 
-open ChemPaperLib.Kinetics Matrix Polynomial
+open Chemlib.Kinetics Matrix Polynomial
 noncomputable section
 
 def translated5 (u : CV 3) (i : Fin 3) : ℂ :=

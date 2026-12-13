@@ -20,10 +20,16 @@ CHECK = [sys.executable, "-B", "scripts/check_repo.py", "--skip-axioms"]
 
 def prepare(root, env):
     for name in ("scripts/check_repo.py", "scripts/verify_axioms.sh", "lean-toolchain",
-                 "ChemPaperLib/Megatheorems/registry.yaml"):
+                 ".lake/packages/chemlib/Chemlib/Megatheorems/registry.yaml"):
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, target)
+
+    # This miniature repository has no historical ledger or migration commits.
+    (root / "scripts/audit.py").write_text("def check_audit(*args, **kwargs): pass\n")
+    local = root / "FormalChem/Example/Probe.lean"
+    local.parent.mkdir(parents=True)
+    local.write_text("import Mathlib.Data.Real.Basic\n")
 
     # Keep the release pin and project metadata used by the production validator.
     header, marker, _ = (ROOT / "formalization.yaml").read_text().partition("\nentries:\n")
@@ -47,7 +53,7 @@ def prepare(root, env):
     (root / "PROOFS.md").write_text(
         "| ID | Domain | Path | Verified Theorems | Axioms |\n|---|---|---|---|---|\n"
         f"| example | Foundations | {PROOF} | `exampleProof` | standard_only |\n")
-    (root / "ChemPaperLib.lean").touch()
+    (root / "FormalChem.lean").touch()
     (root / STATEMENT).parent.mkdir(parents=True)
     (root / STATEMENT).write_text("def ExampleClaim : Prop := True\n")
     (root / PROOF).write_text(
@@ -77,7 +83,15 @@ def check_static(root, env, digest):
     proof = (root / PROOF).read_text()
     index = Path("STATEMENTS.md")
     private_path = "/".join(("", "Users", "someone", "secret"))
+    local = Path("FormalChem/Example/Probe.lean")
+    collision = root / ".lake/packages/chemlib/Chemlib/Example/Probe.lean"
+    collision.parent.mkdir()
+    collision.write_bytes((root / local).read_bytes())
+    expect(root, env, CHECK, "two-repo collision",
+           "[audit] duplicate module: Example/Probe.lean", reject=True)
+    collision.unlink()
     cases = [
+        (local, "import Papers.Example.Proof\n", "cross-layer import", f"[core import] {local}:1"),
         (STATEMENT, changed, "changed conclusion",
          f"[statement-hash] {STATEMENT}: expected {digest}, actual {actual}"),
         (PROOF, proof.replace("True.intro", "by sorry"), "incomplete proof", f"[sorry] {PROOF}:2"),

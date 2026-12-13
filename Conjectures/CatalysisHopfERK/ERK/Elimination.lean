@@ -3,7 +3,7 @@ import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.Polynomial.Order
 
 namespace CatalysisHopfERK.ERK.Parameters
-open ChemPaperLib.Kinetics Polynomial Matrix
+open Chemlib.Kinetics Polynomial Matrix
 noncomputable section
 
 variable {a : Parameters}

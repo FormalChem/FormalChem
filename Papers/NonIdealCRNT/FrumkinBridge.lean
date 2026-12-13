@@ -25,7 +25,7 @@ theorem frumkinMonostableMatrix_of_psd (G : Matrix (Fin n) (Fin n) ℝ)
   have h2 : 0 ≤ (frumkinL1 v) ^ 2 := sq_nonneg _
   linarith
 
-open ChemPaperLib.SurfaceAndCatalysis
+open Chemlib.SurfaceAndCatalysis
 
 theorem curvature_twoInterm_dir (a : ℝ) :
     curvature (twoIntermG a) ![1/2, 1/4] ![2, -1] = 16 - 4 * a := by

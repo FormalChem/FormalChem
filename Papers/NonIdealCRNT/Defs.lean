@@ -1,12 +1,12 @@
-import ChemPaperLib.Kinetics.MassAction
-import ChemPaperLib.Dynamics.Flow
+import Chemlib.Kinetics.MassAction
+import Chemlib.Dynamics.Flow
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 namespace Papers.NonIdealCRNT
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 
 open scoped BigOperators Matrix
 

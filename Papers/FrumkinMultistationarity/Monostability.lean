@@ -3,7 +3,7 @@ import Papers.FrumkinMultistationarity.Defs
 
 namespace Papers.FrumkinMultistationarity.Monostability
 
-open Set Filter Matrix ChemPaperLib.SurfaceAndCatalysis ChemPaperLib.Dynamics
+open Set Filter Matrix Chemlib.SurfaceAndCatalysis Chemlib.Dynamics
 open scoped BigOperators Topology Matrix
 
 noncomputable section

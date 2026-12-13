@@ -1,7 +1,7 @@
 import Conjectures.CatalysisHopfERK.ERK.Defs
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics Matrix
+open Chemlib.Kinetics Matrix
 noncomputable section
 
 private theorem monomial_species (x : State) (i : Fin 12) : monomial (species i) x = x i := by

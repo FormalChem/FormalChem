@@ -1,9 +1,9 @@
 import Mathlib
-import ChemPaperLib.Kinetics.MassAction
+import Chemlib.Kinetics.MassAction
 
 namespace Papers.ComplexBalancedGAC.Core
 
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 open scoped BigOperators
 noncomputable section
 

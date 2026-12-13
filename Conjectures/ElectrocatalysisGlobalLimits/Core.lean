@@ -1,4 +1,4 @@
-import ChemPaperLib.Electrochemistry.ButlerVolmer
+import Chemlib.Electrochemistry.ButlerVolmer
 import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
@@ -7,7 +7,7 @@ import Mathlib.Tactic.Linarith
 
 namespace Conjectures.ElectrocatalysisGlobalLimits
 
-open ChemPaperLib.Electrochemistry
+open Chemlib.Electrochemistry
 open scoped BigOperators Fin.NatCast
 
 noncomputable section

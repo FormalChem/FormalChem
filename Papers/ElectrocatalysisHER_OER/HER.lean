@@ -2,8 +2,8 @@ import Papers.ElectrocatalysisHER_OER.Defs
 
 namespace Papers.ElectrocatalysisHER_OER.HER
 
-open ChemPaperLib.Dynamics ChemPaperLib.SurfaceAndCatalysis ChemPaperLib.Electrochemistry
-  ChemPaperLib.Thermodynamics Set
+open Chemlib.Dynamics Chemlib.SurfaceAndCatalysis Chemlib.Electrochemistry
+  Chemlib.Thermodynamics Set
 
 open scoped Topology
 open Filter

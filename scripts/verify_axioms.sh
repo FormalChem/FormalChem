@@ -2,7 +2,7 @@
 set -euo pipefail
 export PATH="$HOME/.elan/bin:$PATH"
 root=$(cd "$(dirname "$0")/.." && pwd)
-registry="$root/ChemPaperLib/Megatheorems/registry.yaml"
+registry="$root/.lake/packages/chemlib/Chemlib/Megatheorems/registry.yaml"
 usage() {
   echo "usage: $0 (--profile standard_only|megatheorems | --check-statement) [--registry path] module decl [decl ...]" >&2
   exit 2

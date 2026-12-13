@@ -11,7 +11,7 @@ control the surviving-coordinate perturbation with a non-sharp finite constant.
 
 namespace Papers.ComplexBalancedGAC.WiufClassCoercivity
 
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 open Papers.ComplexBalancedGAC.WiufChetaevInequalities
 open Filter
 open scoped BigOperators Topology

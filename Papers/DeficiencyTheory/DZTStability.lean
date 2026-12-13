@@ -6,7 +6,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 namespace Papers.DeficiencyTheory.DZTStability
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics DZTNoPosEq
+open Chemlib.Kinetics Chemlib.Dynamics DZTNoPosEq
 open Set Filter Metric
 open scoped BigOperators Topology
 noncomputable section

@@ -1,4 +1,4 @@
-import ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim
+import Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
@@ -15,7 +15,7 @@ The other mechanisms impose their own conditions locally.
 
 namespace Papers.NH3SynthesisMechanisms
 
-open ChemPaperLib.SurfaceAndCatalysis
+open Chemlib.SurfaceAndCatalysis
 
 noncomputable section
 

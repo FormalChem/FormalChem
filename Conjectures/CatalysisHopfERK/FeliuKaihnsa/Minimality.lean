@@ -1,7 +1,7 @@
 import Conjectures.CatalysisHopfERK.FeliuKaihnsa.Defs
 
 namespace CatalysisHopfERK.FeliuKaihnsa
-open ChemPaperLib.Kinetics Submodule
+open Chemlib.Kinetics Submodule
 noncomputable section
 
 theorem four_channels_needed {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]

@@ -8,7 +8,7 @@ This page indexes all companion papers, native derivation guides, conjecture-tra
 
 - **Toolchain:** Lean 4.36.0 and Mathlib `v4.36.0` — Lean pinned by [`lean-toolchain`](lean-toolchain), Mathlib by [`lake-manifest.json`](lake-manifest.json).
 <!-- generated:totals:begin -->
-> **Current verified totals:** 11,062 kernel-verified theorems across 526 proved entries (9,944 core library, 151 paper, 966 conjecture and 1 comparator), plus 18 audited declarations across 8 statement-audited entries.
+> **Current verified totals:** 8,762 kernel-verified theorems across 400 proved entries (7,644 core library, 151 paper, 966 conjecture and 1 comparator), plus 18 audited declarations across 8 statement-audited entries.
 <!-- generated:totals:end -->
 
 <!-- generated:paper-facts:begin -->

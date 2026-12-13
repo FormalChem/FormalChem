@@ -2,7 +2,7 @@ import Conjectures.CatalysisHopfERK.FeliuKaihnsa.Spectral
 
 namespace CatalysisHopfERK.FeliuKaihnsa
 
-open ChemPaperLib.Kinetics Matrix Polynomial
+open Chemlib.Kinetics Matrix Polynomial
 noncomputable section
 
 def net5 : ReactionNetwork (Fin 3) (Fin 7) (Fin 5) where
@@ -32,13 +32,13 @@ theorem net5_equilibrium : net5.IsPosEquilibrium net5Rates net5State := by
     fin_cases i <;> norm_num [net5State]
   · funext i
     rw [ReactionNetwork.massActionVF_apply]
-    fin_cases i <;> norm_num [net5, ReactionNetwork.rxnVec, Fin.sum_univ_succ, Fin.prod_univ_succ, ChemPaperLib.Kinetics.monomial, net5Rates, net5State]
+    fin_cases i <;> norm_num [net5, ReactionNetwork.rxnVec, Fin.sum_univ_succ, Fin.prod_univ_succ, Chemlib.Kinetics.monomial, net5Rates, net5State]
 
 theorem net5_jacobian : massActionJac net5 net5Rates net5State =
     !![-2, -1, 10/3; -5, -3, 5; 3, 3, -5] := by
   ext i j
   rw [jac_flux _ net5_equilibrium.1]
-  fin_cases i <;> fin_cases j <;> norm_num [flux, net5, ReactionNetwork.rxnVec, Fin.sum_univ_succ, Fin.prod_univ_succ, ChemPaperLib.Kinetics.monomial, net5Rates, net5State]
+  fin_cases i <;> fin_cases j <;> norm_num [flux, net5, ReactionNetwork.rxnVec, Fin.sum_univ_succ, Fin.prod_univ_succ, Chemlib.Kinetics.monomial, net5Rates, net5State]
 
 theorem net5_charpoly : (massActionJac net5 net5Rates net5State).charpoly =
     (X+10)*(X^2+1) := by

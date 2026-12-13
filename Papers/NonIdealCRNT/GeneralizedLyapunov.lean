@@ -4,7 +4,7 @@ import Papers.ComplexBalancedGAC.EntropyDissipation
 
 namespace Papers.NonIdealCRNT.GeneralizedLyapunov
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 open Papers.ComplexBalancedGAC.Core
 
 open scoped BigOperators Matrix Topology
@@ -116,7 +116,7 @@ theorem nonIdeal_reduces_to_ideal_gac (N : ReactionNetwork S C R) (k : Rates R)
         IsGlobalForwardSolution (nonIdealVF N 0 k) x₀ y → Set.EqOn x y (Set.Ici 0)) := by
   have vf : nonIdealVF N 0 k = N.massActionVF k := funext (nonIdealVF_zero N k)
   simpa only [vf, isNonIdealComplexBalanced_zero_iff, ComplexBalancedGAC.ComplexBalancedGACAt,
-    ChemPaperLib.Dynamics.ComplexBalancedGACAt] using ComplexBalancedGAC.general_complex_balanced_gac
+    Chemlib.Dynamics.ComplexBalancedGACAt] using ComplexBalancedGAC.general_complex_balanced_gac
       N k x₀ hk (by simpa only [isNonIdealComplexBalanced_zero_iff] using hcb) hx₀
 
 variable (N : ReactionNetwork S C R) (G : Matrix S S ℝ)

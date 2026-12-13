@@ -4,7 +4,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Analysis.Complex.Basic
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics Matrix
+open Chemlib.Kinetics Matrix
 noncomputable section
 
 variable {R : Type} [Fintype R] [DecidableEq R]

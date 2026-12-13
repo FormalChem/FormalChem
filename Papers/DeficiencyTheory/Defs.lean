@@ -1,9 +1,9 @@
-import ChemPaperLib.Kinetics.MassAction
-import ChemPaperLib.Dynamics.Flow
+import Chemlib.Kinetics.MassAction
+import Chemlib.Dynamics.Flow
 
 namespace Papers.DeficiencyTheory
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 
 open scoped BigOperators
 

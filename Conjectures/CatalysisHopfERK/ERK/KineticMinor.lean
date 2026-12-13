@@ -2,7 +2,7 @@ import Conjectures.CatalysisHopfERK.ERK.Frames
 import Conjectures.CatalysisHopfERK.ERK.Reduction
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics Matrix
+open Chemlib.Kinetics Matrix
 noncomputable section
 
 private def minor146_146 (k : Rates (Fin 18)) (x : State) : Matrix (Fin 3) (Fin 3) ℝ :=

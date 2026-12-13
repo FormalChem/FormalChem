@@ -3,7 +3,7 @@ import Conjectures.CatalysisHopfERK.ERK.IntervalMatrix
 import Conjectures.CatalysisHopfERK.ERK.WitnessKonZero
 
 namespace CatalysisHopfERK.ERK.KonZeroWitness
-open ChemPaperLib.Kinetics Matrix
+open Chemlib.Kinetics Matrix
 noncomputable section
 
 def scale (u : ℝ) := 200*u*num u*den u

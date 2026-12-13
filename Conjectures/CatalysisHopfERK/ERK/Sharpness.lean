@@ -1,7 +1,7 @@
 import Conjectures.CatalysisHopfERK.ERK.StableWitnesses
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 noncomputable section
 
 theorem full_witness_in_class : ∃ (x₀ : State) (x : Fin 5 → State),

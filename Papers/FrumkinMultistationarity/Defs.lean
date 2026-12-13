@@ -1,6 +1,6 @@
-import ChemPaperLib.SurfaceAndCatalysis.Simplex
-import ChemPaperLib.Thermodynamics.OpenThermodynamics
-import ChemPaperLib.Dynamics.Flow
+import Chemlib.SurfaceAndCatalysis.Simplex
+import Chemlib.Thermodynamics.OpenThermodynamics
+import Chemlib.Dynamics.Flow
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -8,7 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 namespace Papers.FrumkinMultistationarity
 
-open ChemPaperLib.Dynamics ChemPaperLib.SurfaceAndCatalysis
+open Chemlib.Dynamics Chemlib.SurfaceAndCatalysis
 
 open Set Filter Matrix
 open scoped BigOperators Topology Matrix

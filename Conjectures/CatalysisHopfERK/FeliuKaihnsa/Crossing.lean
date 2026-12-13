@@ -2,7 +2,7 @@ import Conjectures.CatalysisHopfERK.FeliuKaihnsa.Spectral
 
 namespace CatalysisHopfERK.FeliuKaihnsa
 
-open ChemPaperLib.Kinetics Filter Matrix Polynomial
+open Chemlib.Kinetics Filter Matrix Polynomial
 open scoped Topology
 noncomputable section
 

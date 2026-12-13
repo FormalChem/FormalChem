@@ -26,9 +26,8 @@ protected_paths = [
   "review/**",
   ".github/**",
   "scripts/**",
-  "ChemPaperLib/Megatheorems/registry.yaml",
-  # Effective upon the v0.5 core split (when Chemlib/ and migration maps are introduced):
-  "Chemlib/Megatheorems/registry.yaml",
+  "start.md",
+  "scripts/statement_hashes.json",
   "catalog/v05_module_map.json",
   "catalog/v05_fqn_map.json",
   "lakefile.toml",
@@ -51,11 +50,9 @@ roadmap_dir = "roadmap"
 lean_toolchain_file = "lean-toolchain"
 
 [layers]
-# During the v0.4 -> v0.5 transition, ChemPaperLib holds the unified core library.
-# In v0.5, audited downwardly closed modules move to Chemlib and incubation modules to ChemlibAlpha.
-transitional_core = "ChemPaperLib"
+upstream_core_repo = "FormalChem/chemlib"
 stable_core = "Chemlib"
-incubation_core = "ChemlibAlpha"
+incubation_core = "FormalChem"
 frontier_tracks = ["Papers", "Conjectures", "ComparatorChallenges"]
 allowed_standard_axioms = ["propext", "Classical.choice", "Quot.sound"]
 

@@ -3,7 +3,7 @@ import Conjectures.CatalysisHopfERK.ERK.KineticMinor
 import Conjectures.CatalysisHopfERK.ERK.StabilitySign
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics Matrix
+open Chemlib.Kinetics Matrix
 noncomputable section
 
 -- Keep the nine-dimensional determinant unexpanded during elaboration.

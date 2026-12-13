@@ -1,7 +1,7 @@
 import Conjectures.CatalysisHopfERK.ERK.JacobianEntries
 
 namespace CatalysisHopfERK.ERK
-open Matrix ChemPaperLib.Kinetics
+open Matrix Chemlib.Kinetics
 noncomputable section
 
 abbrev Frame := Fin 3 ⊕ Fin 9

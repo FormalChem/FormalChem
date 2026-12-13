@@ -2,7 +2,7 @@ import Conjectures.CatalysisHopfERK.FeliuKaihnsa.Defs
 
 namespace CatalysisHopfERK.FeliuKaihnsa
 
-open ChemPaperLib.Kinetics Matrix Polynomial
+open Chemlib.Kinetics Matrix Polynomial
 noncomputable section
 
 variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
@@ -13,7 +13,7 @@ def complexVF (k : Rates R) (x : S → ℂ) (i : S) : ℂ :=
 
 theorem complexVF_real (k : Rates R) (x : S → ℝ) (i : S) :
     complexVF N k (fun j => (x j : ℂ)) i = (N.massActionVF k x i : ℂ) := by
-  simp [complexVF,ReactionNetwork.massActionVF_apply,ChemPaperLib.Kinetics.monomial]
+  simp [complexVF,ReactionNetwork.massActionVF_apply,Chemlib.Kinetics.monomial]
 
 abbrev CV (n : ℕ) := Fin n → ℂ
 

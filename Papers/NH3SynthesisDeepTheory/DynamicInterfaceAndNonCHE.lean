@@ -1,6 +1,6 @@
 import Papers.NH3SynthesisDeepTheory.Common
 import Papers.NH3SynthesisMechanisms.VolcanoDecoupling
-import ChemPaperLib.Foundations.Stoichiometry
+import Chemlib.Foundations.Stoichiometry
 
 /-!
 # Dynamic SEI transport, non-CHE barriers and chemical looping
@@ -18,7 +18,7 @@ namespace Papers.NH3SynthesisDeepTheory.DynamicInterfaceAndNonCHE
 
 open Set
 open Papers.NH3SynthesisMechanisms.VolcanoDecoupling
-open ChemPaperLib.Foundations.Stoichiometry
+open Chemlib.Foundations.Stoichiometry
 
 noncomputable section
 
@@ -342,7 +342,7 @@ def loopChange : LoopStage → LoopSpecies → ℤ :=
 /-- Each stage conserves all three elements. Summing the signed species vectors
 eliminates the carrier and all intermediates in both cycles. -/
 theorem hydride_imide_amide_stoichiometric_closure :
-    ChemPaperLib.Foundations.Stoichiometry.ElementBalanced loopAtoms
+    Chemlib.Foundations.Stoichiometry.ElementBalanced loopAtoms
       (Matrix.of fun s r => loopChange r s) ∧
     loopChange .nitridation + loopChange .imideHydrogenation = loopChange .net ∧
     (1 : ℤ) • loopChange .nitridation + (2 : ℤ) • loopChange .amideFormation +

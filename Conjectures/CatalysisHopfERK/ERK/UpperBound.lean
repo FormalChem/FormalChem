@@ -2,7 +2,7 @@ import Conjectures.CatalysisHopfERK.ERK.Nonphysical
 import Conjectures.CatalysisHopfERK.ERK.Stoichiometry
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics Polynomial
+open Chemlib.Kinetics Polynomial
 noncomputable section
 
 private theorem Parameters.double_factor (a : Parameters) (s r c : ℝ) (hd : a.d.eval r = 0) :

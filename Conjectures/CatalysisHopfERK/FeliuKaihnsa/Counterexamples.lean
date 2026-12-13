@@ -6,7 +6,7 @@ import Conjectures.CatalysisHopfERK.FeliuKaihnsa.PlanarNetworks
 
 namespace CatalysisHopfERK.FeliuKaihnsa
 
-open ChemPaperLib.Kinetics Matrix Polynomial
+open Chemlib.Kinetics Matrix Polynomial
 noncomputable section
 
 variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]

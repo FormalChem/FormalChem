@@ -6,7 +6,7 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Add
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics Matrix
+open Chemlib.Kinetics Matrix
 noncomputable section
 
 private theorem quadratic_expansion (k : Rates (Fin 18)) (x v : State) (i : Fin 12) (t : ℝ) :

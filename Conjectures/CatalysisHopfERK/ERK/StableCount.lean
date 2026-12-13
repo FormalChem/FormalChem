@@ -1,7 +1,7 @@
 import Conjectures.CatalysisHopfERK.ERK.Slope
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 noncomputable section
 
 attribute [local irreducible] Matrix.det in

@@ -4,7 +4,7 @@ import Papers.ComplexBalancedGAC.WiufClassCoercivity
 
 namespace Papers.ComplexBalancedGAC.WiufFrozenBalance
 
-open ChemPaperLib.Kinetics Set
+open Chemlib.Kinetics Set
 open scoped BigOperators
 noncomputable section
 

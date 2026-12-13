@@ -1,12 +1,12 @@
-import ChemPaperLib.Electrochemistry.ButlerVolmer
-import ChemPaperLib.SurfaceAndCatalysis.Simplex
-import ChemPaperLib.Thermodynamics.OpenThermodynamics
-import ChemPaperLib.Dynamics.Flow
+import Chemlib.Electrochemistry.ButlerVolmer
+import Chemlib.SurfaceAndCatalysis.Simplex
+import Chemlib.Thermodynamics.OpenThermodynamics
+import Chemlib.Dynamics.Flow
 import Mathlib.Data.Fin.VecNotation
 
 namespace Papers.ElectrocatalysisHER_OER
 
-open ChemPaperLib.Dynamics ChemPaperLib.SurfaceAndCatalysis ChemPaperLib.Electrochemistry ChemPaperLib.Thermodynamics
+open Chemlib.Dynamics Chemlib.SurfaceAndCatalysis Chemlib.Electrochemistry Chemlib.Thermodynamics
 
 open Set
 open scoped BigOperators

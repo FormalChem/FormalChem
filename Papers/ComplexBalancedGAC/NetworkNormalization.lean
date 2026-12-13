@@ -1,9 +1,9 @@
-import ChemPaperLib.Kinetics.MassAction
+import Chemlib.Kinetics.MassAction
 import GAC.Persistence.Model.Network
 
 namespace Papers.ComplexBalancedGAC.Normalization
 
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 open scoped BigOperators
 noncomputable section
 

@@ -1,9 +1,9 @@
 import Papers.ComplexBalancedGAC.BalancedFlux
-import ChemPaperLib.Dynamics.Flow
+import Chemlib.Dynamics.Flow
 
 namespace Papers.ComplexBalancedGAC.Core
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 open scoped BigOperators
 noncomputable section
 

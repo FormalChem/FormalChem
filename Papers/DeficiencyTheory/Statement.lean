@@ -15,7 +15,7 @@ and complex maps. Parallel reaction channels may have independent positive rates
 
 namespace Papers.DeficiencyTheory
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 
 open scoped BigOperators
 

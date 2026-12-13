@@ -3,7 +3,7 @@ import Mathlib
 
 namespace Papers.NonIdealCRNT.Counterexample
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics Filter
+open Chemlib.Kinetics Chemlib.Dynamics Filter
 open scoped Topology
 
 noncomputable section

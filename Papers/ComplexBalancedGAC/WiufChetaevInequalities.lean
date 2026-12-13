@@ -10,7 +10,7 @@ class coercivity directly and does not require the paper's sharp constant 8/9.
 
 namespace Papers.ComplexBalancedGAC.WiufChetaevInequalities
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 open scoped BigOperators Topology
 noncomputable section
 

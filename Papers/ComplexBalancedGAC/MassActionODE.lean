@@ -3,7 +3,7 @@ import Papers.ComplexBalancedGAC.Defs
 
 namespace Papers.ComplexBalancedGAC.MassActionODE
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 open Set Filter Metric
 open scoped BigOperators Topology NNReal
 
