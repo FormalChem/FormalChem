@@ -99,7 +99,7 @@
 \begin{axis}[
   paperaxis,
   at={(axa.east)}, anchor=west, xshift=1.25cm,
-  xmin=215, xmax=425, ymin=150, ymax=1420,
+  xmin=215, xmax=425, ymin=110, ymax=1420,
   scaled x ticks=false,
   scaled y ticks=false,
   xlabel={hydrogen pressure $P_{\mathrm{H}_2}$ (kPa)},
@@ -155,8 +155,8 @@
   at (axis cs:268,1040) {$\max Q/K_p=0.0513<0.10$};
 \draw[->, cborange, line width=0.55pt] (axis cs:270,1085) -- (axis cs:252,1188);
 
-\node[font=\tiny, cbblue, anchor=south west] at (axis cs:220,165)
-  {$P_{\mathrm{N}_2}=100\text{ kPa}$, Shomate $K_p=1.797\times 10^{-4}\text{ bar}^{-2}$};
+\node[font=\tiny, cbblue, anchor=south west, inner sep=1pt] at (axis cs:220,122)
+  {$P_{\mathrm{N}_2}=100\text{ kPa}$, Shomate $K_p\approx 1.7968\times 10^{-4}\text{ bar}^{-2}$};
 \end{axis}
 \end{tikzpicture}
 \end{document}
