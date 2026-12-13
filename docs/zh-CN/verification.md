@@ -38,9 +38,9 @@ python3 -B scripts/check_repo.py
 
 **6. 索引同步。** `STATEMENTS.md` 与 `PROOFS.md` 按表格解析：各自必须恰好包含一张固定表头的表；每行 ID 必须存在于目录且只出现一次；域、路径、状态、公理配置必须与目录一致；`PROOFS.md` 的定理集合必须与 `verified_declarations` 完全一致——同名、不重复、不遗漏。
 
-**7. 陈述哈希锁。** 该检查在敏感信息扫描之前运行，因此即使另有文件违反卫生规则，被篡改的陈述也会被报出。`scripts/statement_hashes.json` 把十七个文件映射到整文件 SHA-256，`scripts/check_repo.py` 逐个重算。范围由四条路径模式界定——`Conjectures/*.lean`、`Conjectures/*/Statement.lean`、`ComparatorChallenges/*.lean` 与 `Papers/*/Statement.lean`——今天匹配六份论文 `Statement.lean`、一份猜想 `Statement.lean`（`Conjectures/ElectrocatalysisGlobalLimits/Statement.lean`）、两份顶层猜想文件与八份 comparator 挑战文件。这些模式不递归，因此不含顶层 `Statement.lean` 的子目录（例如 `Conjectures/Mohar/` 下的文件）不在锁内。摘要不符、被锁文件缺失、以及匹配到规则却未登记的文件，都会报错。
+**7. 陈述哈希锁。** 该检查在敏感信息扫描之前运行，因此即使另有文件违反卫生规则，被篡改的陈述也会被报出。`scripts/statement_hashes.json` 把十八个文件映射到整文件 SHA-256，`scripts/check_repo.py` 逐个重算。范围由四条路径模式界定——`Conjectures/*.lean`、`Conjectures/*/Statement.lean`、`ComparatorChallenges/*.lean` 与 `Papers/*/Statement.lean`——今天匹配七份论文 `Statement.lean`、一份猜想 `Statement.lean`（`Conjectures/ElectrocatalysisGlobalLimits/Statement.lean`）、两份顶层猜想文件与八份 comparator 挑战文件。这些模式不递归，因此不含顶层 `Statement.lean` 的子目录（例如 `Conjectures/Mohar/` 下的文件）不在锁内。摘要不符、被锁文件缺失、以及匹配到规则却未登记的文件，都会报错。
 
-锁覆盖的范围比看上去窄。它按整文件计算，因此在被锁陈述文件**内部**改动证明体同样会改变摘要；而被锁陈述导入的文件（例如 `Defs.lean`）完全不在锁内。"只改证明体"因此是一条由审查执行的贡献规则，检查器只回答这十七个文件是否与登记时逐字节一致。
+锁覆盖的范围比看上去窄。它按整文件计算，因此在被锁陈述文件**内部**改动证明体同样会改变摘要；而被锁陈述导入的文件（例如 `Defs.lean`）完全不在锁内。"只改证明体"因此是一条由审查执行的贡献规则，检查器只回答这十八个文件是否与登记时逐字节一致。
 
 **8. 内核审计。** 对每个 `proved` 与 `statement_audited` 条目，按声明组调用 `scripts/verify_axioms.sh`，分两种模式：
 
@@ -67,7 +67,7 @@ python3 -B scripts/check_repo.py
 
 内核验证确认一个证明栖居某个类型，但对类型是否是"想要的那个化学"一无所知：空定义、没有任何物理系统满足的过强假设、符号写反的陈述，都能顺利通过内核。
 
-这个缺口本应由语义审查而非工具补上：每个陈述、每个假设结构、每次与文献的对照都要独立审查，且记录是 `statement_audited` 条目的必需字段。对 `proved` 条目，Tier-0 条目的公开独立双模型语义审计记录保存在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（当前 39 条中 20 条通过、1 条 `M4-W1-SpinHalf` 标记为 `needs_revision`）；其余未审计 `proved` 条目仍视为**待核定**，而不是由本页确立。详见 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)。阅读结论时，请把假设结构当作定理的一部分：`M3-Marcus` 中的定理是关于透热（diabatic）零耦合模型的定理，不是关于电子转移的一般结论。
+这个缺口本应由语义审查而非工具补上：每个陈述、每个假设结构、每次与文献的对照都要独立审查，且记录是 `statement_audited` 条目的必需字段。对 `proved` 条目，Tier-0 条目的公开独立双模型语义审计记录保存在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（在 `cd20baed` 快照中 39 条有 20 条通过、1 条 `M4-W1-SpinHalf` 标为 `needs_revision`；在更新 `docs/domains.md` 后的当前 `HEAD` 按失效规则重算，39 条中 16 条保持 `current` 通过、4 条仅因受监视的 `docs/domains.md` 变更转为 `stale` 且零声明漂移、1 条待 `v2` 复审、18 条仍为 `pending`）；其余未审计 `proved` 条目仍视为**待核定**，而不是由本页确立。详见 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)。阅读结论时，请把假设结构当作定理的一部分：`M3-Marcus` 中的定理是关于透热（diabatic）零耦合模型的定理，不是关于电子转移的一般结论。
 
 ## 失败定位
 

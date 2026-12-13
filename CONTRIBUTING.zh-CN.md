@@ -5,7 +5,7 @@
 
 FormalChem 欢迎化学研究者、Lean 使用者与工具作者参与。门槛是完整性而不是履历：一个精确陈述加上诚实的假设，即使证明尚不存在，也是贡献。
 
-开工前请读：[`AI-POLICY.md`](AI-POLICY.zh-CN.md) 讲完整性规则，[`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md) 讲东西放哪里，[`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) 讲命令。
+开工前请读：[`docs/zh-CN/GETTING_STARTED_TASKS.md`](docs/zh-CN/GETTING_STARTED_TASKS.md) 选一条立即可认领的任务（涵盖零 Lean 语义审计、假设文档、Lean 模块、Mathlib 上游贡献、前沿套件与构建优化共 6 条赛道），[`AI-POLICY.md`](AI-POLICY.zh-CN.md) 讲完整性规则，[`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md) 讲东西放哪里，[`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) 讲命令。
 
 ## 可以贡献什么
 

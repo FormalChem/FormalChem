@@ -9,13 +9,13 @@
 
 ## 状态总览
 
-- **20 个目录域全部拥有内核验证模块**——19 个科学域加 `Composition` 接口域——另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿（[`formalization.yaml`](../../formalization.yaml)）共登记 **532 个条目**：**524 条 `proved` 条目**共 **10,987 条 `standard_only` 零 `sorry` 定理**，另有 **8 个 `statement_audited` 条目**含 **18 个已审声明**（7 个 `ComparatorChallenges` + `CONJ-SquareLatticeSAW`）。22 个登记命名空间中 21 个已有内容，`Megatheorems` 未登记任何公理。
-- **按条目类型：** `core_library` **9,944** 条（503 个已证条目；`ChemPaperLib/` 包含 **521 个子模块**——支撑这 503 个条目的 512 个文件加上 9 个共享前提、单位桥接、底层推导与跨层桥接模块——按 **21 个域聚合入口模块** `ChemPaperLib/<Domain>.lean` 组织）、`conjecture` **966** 条（14 条已证 + 1 条 `statement_audited`）、`paper` **76** 条（6 套已证论文模块）、`comparator` **1** 条（1 条已证 + 7 条 `statement_audited`）。
+- **20 个目录域全部拥有内核验证模块**——19 个科学域加 `Composition` 接口域——另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿（[`formalization.yaml`](../../formalization.yaml)）共登记 **533 个条目**：**525 条 `proved` 条目**共 **11,026 条 `standard_only` 零 `sorry` 定理**，另有 **8 个 `statement_audited` 条目**含 **18 个已审声明**（7 个 `ComparatorChallenges` + `CONJ-SquareLatticeSAW`）。22 个登记命名空间中 21 个已有内容，`Megatheorems` 未登记任何公理。
+- **按条目类型：** `core_library` **9,944** 条（503 个已证条目；`ChemPaperLib/` 包含 **521 个子模块**——支撑这 503 个条目的 512 个文件加上 9 个共享前提、单位桥接、底层推导与跨层桥接模块——按 **21 个域聚合入口模块** `ChemPaperLib/<Domain>.lean` 组织）、`conjecture` **966** 条（14 条已证 + 1 条 `statement_audited`）、`paper` **115** 条（7 套已证论文模块）、`comparator` **1** 条（1 条已证 + 7 条 `statement_audited`）。
 - **按层：** 第 1 层计入 `Meta`，各层合计与登记簿总数完全一致。
   - 第 1 层（数学与系统底座）：**66 条已证 / 1,263 定理**；
   - 第 2 层（核心物理与理论化学）：**189 条已证 + 5 条已审 / 4,618 定理 / 10 个已审声明**；
   - 第 3 层（化学分支与计算）：**126 条已证 / 2,067 定理**；
-  - 第 4 层（材料、界面与应用化学）：**143 条已证 + 3 条已审 / 3,039 定理 / 8 个已审声明**。
+  - 第 4 层（材料、界面与应用化学）：**144 条已证 + 3 条已审 / 3,078 定理 / 8 个已审声明**。
 - **地基目录：** 第一版地基目录已经**结项**。初始 **458** 个模块中有 **455** 个毕业进入 `ChemPaperLib/`；未毕业的 3 个模块——单群中子扩散与临界、含缓发中子的点堆动力学与 inhour 方程、同位素分离因子与级联浓缩——已标记为**超出本开源基础化学目录范围**。20 个目录域中已无活跃模块目标，详见 [`catalog/README.md`](../../catalog/README.md)。
 - **`Megatheorems`** 当前为空，因此全部已证定理均处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`）。
 
@@ -39,13 +39,13 @@
 | `Biochemistry` | 3 | 26 | 0 | 417 | 0 | 0 | 0 |
 | `NuclearAndRadiochemistry` | 3 | 21 | 0 | 340 | 0 | 0 | 0 |
 | `ComputationalChemistry` | 3 | 27 | 0 | 406 | 0 | 0 | 0 |
-| `SurfaceAndCatalysis` | 4 | 23 | 0 | 389 | 0 | 0 | 0 |
+| `SurfaceAndCatalysis` | 4 | 24 | 0 | 428 | 0 | 0 | 0 |
 | `Electrochemistry` | 4 | 27 | 1 | 772 | 2 | 0 | 0 |
 | `MaterialsAndSolidState` | 4 | 23 | 0 | 423 | 0 | 0 | 0 |
 | `PolymerAndSoftMatter` | 4 | 23 | 2 | 530 | 6 | 0 | 0 |
 | `ChemicalEngineering` | 4 | 24 | 0 | 471 | 0 | 0 | 0 |
 | `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 454 | 0 | 0 | 0 |
-| **合计** | | **524** | **8** | **10,987** | **18** | **0** | **0** |
+| **合计** | | **525** | **8** | **11,026** | **18** | **0** | **0** |
 
 ---
 
@@ -216,7 +216,7 @@
 | `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 | Rayleigh–Ritz 变分原理、激发态 Rayleigh 商的下界、归一化复系数下的二态久期方程结果，以及仿射参数族的 Hellmann–Feynman 定理 |
 | `M3-HohenbergKohnAndHuckel` | `QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | 有限格点上的离散 Hohenberg–Kohn 定理，以及环状与开链的 Hückel 谱 |
 | `CMP-BrillouinStationarity` | `ComparatorChallenges/BrillouinStationarity.lean` | — | `statement_audited`。对对称的 $F$ 与正交占据投影 $P$，在任意反对称旋转生成元下的驻值性推出 Fock 矩阵的 $(1-P)FP$ 块为零；2 条已审陈述 |
-| `M4-W1-SpinHalf` | `QuantumChemistry/SpinHalf.lean` | 16 | Pauli 自旋半代数、方向谱与 Bloch 球双射 |
+| `M4-W1-SpinHalf` | `QuantumChemistry/SpinHalf.lean` | 16 | Pauli 自旋半代数、坐标轴谱与 Bloch 球面满射 |
 | `M4-W3-DeterminantExpansion` | `QuantumChemistry/DeterminantExpansion.lean` | 16 | Slater 行列式按 Laplace 展开的置换表达式及其反对称性、换位变号、重复或线性相关轨道时为零，以及按行与余子式展开 |
 | `Conjecture-PerdewSun-ExactExchangeBound` | `Conjectures/PerdewSunFx` | 61 | Perdew–Sun 精确交换猜想：经内核核验的 $F_x < 1.20$ 界与两电子径向转移精确定理 |
 | `Conjecture-Muller-AtomicQ2-PowerThreshold` | `Conjectures/MullerQ2Atomic` | 149 | 物理自旋 $q=2$（类氖原子）下 Müller 下界的条件化反例（显式连续模型与区间端点假设）、双侧 CHF 反驳，以及两电子类氦原子的锐幂泛函指数 $\alpha_c = 1/2$ |
@@ -603,13 +603,14 @@
 
 ## 材料、界面与应用化学
 
-### `SurfaceAndCatalysis` —— 23 个已证条目，389 条定理，地基目录剩余 0 个模块
+### `SurfaceAndCatalysis` —— 24 个已证条目，428 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
 | `M1-Simplex` | `SurfaceAndCatalysis/Simplex.lean` | 5 | 正卦限与闭/开单纯形坐标等价；位点守恒恒等式 $\sum_i \theta_i + \theta_* = 1$ |
 | `M1-A2` | `Papers/FrumkinMultistationarity` | 11 | 非质量作用 Frumkin/Temkin 侧向相互作用网络：单稳刻画、全局收敛、两中间体 Jacobian 推导、循环亲和 $\log 9 + \eta$、单稳阈值 $a \le 4$、$a > 4$ 时存在恰好三个稳态的窗口（两个稳定结点夹一个鞍点，窗口两端为非退化鞍结分岔）、以及 $a = 6, \eta = 0$ 的显式见证 |
+| `M4-A6` | `Papers/NH3SynthesisMechanisms` | 39 | 氨合成五类标准机理模型套件：Frumkin/Temkin 吸附平衡与氢反应级数、单位点与双功能火山标度及 CHE 过电位下限与 TOF 界、Mars–van Krevelen 晶格空位级数与同位素交换可分性、电化学 Li/SEI 法拉第效率上限与欠电位合金可分性，以及箱覆盖证伪与单模谐振子同位素不可辨识性 |
 | `M4-W1-LangmuirIsotherm` | `SurfaceAndCatalysis/LangmuirIsotherm.lean` | 25 | Langmuir 等温线及其凹性、Lineweaver–Burk 线性化与容量回收 |
 | `M4-W3-CompetitiveLangmuir` | `SurfaceAndCatalysis/CompetitiveLangmuir.lean` | 16 | 双组分竞争 Langmuir 吸附：由位点平衡给出覆盖度，各组分覆盖度随自身压力单调增、随竞争物递减，分离选择性以 Henry 比值表示 |
 | `M4-W5-ArrheniusLaw` | `SurfaceAndCatalysis/ArrheniusLaw.lean` | 16 | 表观催化活化能与温度敏感度比值 |

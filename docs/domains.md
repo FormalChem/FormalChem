@@ -8,13 +8,13 @@ For how statuses and axiom profiles are defined, see [`architecture.md`](archite
 
 ## Status summary
 
-- **All 20 catalog domains carry kernel-verified modules**—all 19 scientific domains plus the `Composition` interface domain—alongside `Meta` and `Megatheorems`. The registry ([`formalization.yaml`](../formalization.yaml)) holds **532 entries**: **524 `proved` entries** with **10,987 `standard_only` zero-`sorry` theorems**, plus **8 `statement_audited` entries** carrying **18 audited declarations** (7 `ComparatorChallenges` + `CONJ-SquareLatticeSAW`). Twenty-one of the 22 registered namespaces have entries; `Megatheorems` holds no registered axiom.
-- **By entry kind:** `core_library` **9,944** theorems (503 proved entries; `ChemPaperLib/` comprises **521 submodules**—512 files backing those 503 entries plus 9 shared-premise, units-bridge, derivation, and cross-layer bridge modules—organized under **21 domain aggregate entry modules** `ChemPaperLib/<Domain>.lean`), `conjecture` **966** theorems (14 proved + 1 `statement_audited`), `paper` **76** theorems (6 proved suites), `comparator` **1** theorem (1 proved + 7 `statement_audited`).
+- **All 20 catalog domains carry kernel-verified modules**—all 19 scientific domains plus the `Composition` interface domain—alongside `Meta` and `Megatheorems`. The registry ([`formalization.yaml`](../formalization.yaml)) holds **533 entries**: **525 `proved` entries** with **11,026 `standard_only` zero-`sorry` theorems**, plus **8 `statement_audited` entries** carrying **18 audited declarations** (7 `ComparatorChallenges` + `CONJ-SquareLatticeSAW`). Twenty-one of the 22 registered namespaces have entries; `Megatheorems` holds no registered axiom.
+- **By entry kind:** `core_library` **9,944** theorems (503 proved entries; `ChemPaperLib/` comprises **521 submodules**—512 files backing those 503 entries plus 9 shared-premise, units-bridge, derivation, and cross-layer bridge modules—organized under **21 domain aggregate entry modules** `ChemPaperLib/<Domain>.lean`), `conjecture` **966** theorems (14 proved + 1 `statement_audited`), `paper` **115** theorems (7 proved suites), `comparator` **1** theorem (1 proved + 7 `statement_audited`).
 - **By layer:** layer totals include `Meta` in Layer 1 and add to the registry total exactly.
   - Layer 1 (Mathematical & Systems Foundations): **66 proved entries / 1,263 theorems**;
   - Layer 2 (Core Physical & Theoretical Chemistry): **189 proved + 5 audited entries / 4,618 theorems / 10 audited decls**;
   - Layer 3 (Chemical Subdisciplines & Computation): **126 proved entries / 2,067 theorems**;
-  - Layer 4 (Materials, Interfaces & Applied Chemistry): **143 proved + 3 audited entries / 3,039 theorems / 8 audited decls**.
+  - Layer 4 (Materials, Interfaces & Applied Chemistry): **144 proved + 3 audited entries / 3,078 theorems / 8 audited decls**.
 - **Foundation Catalog:** the Version 1 catalog is **closed**. **455** of the original **458** modules have graduated into `ChemPaperLib/`, and the three that did not—one-group neutron diffusion and criticality, point kinetics with delayed neutrons and the inhour equation, and isotope separation factors and cascade enrichment—are marked **out of scope** for an open chemistry foundation catalog. No active module targets remain in any of the 20 catalog domains; see [`catalog/README.md`](../catalog/README.md).
 - **`Megatheorems`** is empty, so every registered proved theorem uses the `standard_only` profile (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -38,13 +38,13 @@ For how statuses and axiom profiles are defined, see [`architecture.md`](archite
 | `Biochemistry` | 3 | 26 | 0 | 417 | 0 | 0 | 0 |
 | `NuclearAndRadiochemistry` | 3 | 21 | 0 | 340 | 0 | 0 | 0 |
 | `ComputationalChemistry` | 3 | 27 | 0 | 406 | 0 | 0 | 0 |
-| `SurfaceAndCatalysis` | 4 | 23 | 0 | 389 | 0 | 0 | 0 |
+| `SurfaceAndCatalysis` | 4 | 24 | 0 | 428 | 0 | 0 | 0 |
 | `Electrochemistry` | 4 | 27 | 1 | 772 | 2 | 0 | 0 |
 | `MaterialsAndSolidState` | 4 | 23 | 0 | 423 | 0 | 0 | 0 |
 | `PolymerAndSoftMatter` | 4 | 23 | 2 | 530 | 6 | 0 | 0 |
 | `ChemicalEngineering` | 4 | 24 | 0 | 471 | 0 | 0 | 0 |
 | `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 454 | 0 | 0 | 0 |
-| **Total** | | **524** | **8** | **10,987** | **18** | **0** | **0** |
+| **Total** | | **525** | **8** | **11,026** | **18** | **0** | **0** |
 
 ---
 
@@ -212,7 +212,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M3-VariationalPrinciple` | `QuantumChemistry/VariationalPrinciple.lean` | 8 | Rayleigh–Ritz variational principle, a lower bound on the excited-state Rayleigh quotient, the two-state secular equation with normalized complex coefficients, and the Hellmann–Feynman theorem for an affine perturbation family |
 | `M3-HohenbergKohnAndHuckel` | `QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | Discrete Hohenberg–Kohn theorems on a finite lattice, and Hückel spectra for cyclic and open chains |
 | `CMP-BrillouinStationarity` | `ComparatorChallenges/BrillouinStationarity.lean` | — | `statement_audited`. For symmetric $F$ and an orthogonal occupied projector $P$, stationarity under every skew-symmetric rotation generator implies the block $(1-P)FP$ of the Fock matrix vanishes; 2 audited statements |
-| `M4-W1-SpinHalf` | `QuantumChemistry/SpinHalf.lean` | 16 | Pauli spin-half algebra, directional spectra and the Bloch-sphere bijection |
+| `M4-W1-SpinHalf` | `QuantumChemistry/SpinHalf.lean` | 16 | Pauli spin-half algebra, coordinate-axis spectra, and Bloch-sphere surjection |
 | `M4-W3-DeterminantExpansion` | `QuantumChemistry/DeterminantExpansion.lean` | 16 | Slater determinants as Laplace permutation expansions with antisymmetry, sign flips under transposition, vanishing on duplicate or linearly dependent orbitals, and row and cofactor expansion |
 | `Conjecture-PerdewSun-ExactExchangeBound` | `Conjectures/PerdewSunFx` | 61 | Perdew–Sun exact-exchange conjecture: a kernel-checked $F_x < 1.20$ bound and an exact two-electron radial transfer theorem |
 | `Conjecture-Muller-AtomicQ2-PowerThreshold` | `Conjectures/MullerQ2Atomic` | 149 | Conditional Müller lower-bound counterexample at physical spin $q=2$ (neon-like atom) under explicit continuum-model and interval-endpoint hypotheses, the two-sided CHF disproof, and the sharp power-functional exponent $\alpha_c = 1/2$ for two-electron helium-like atoms |
@@ -601,13 +601,14 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ## 4. Materials, Interfaces & Applied Chemistry
 
-### `SurfaceAndCatalysis` — 23 proved entries, 389 theorems, 0 remaining catalog
+### `SurfaceAndCatalysis` — 24 proved entries, 428 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M1-Simplex` | `SurfaceAndCatalysis/Simplex.lean` | 5 | Positive-orthant and closed/open simplex coordinate equivalences; site-conservation identities $\sum_i \theta_i + \theta_* = 1$ |
 | `M1-A2` | `Papers/FrumkinMultistationarity` | 11 | Non-mass-action Frumkin/Temkin lateral-interaction networks: monostability characterization, global convergence, two-intermediate Jacobian derivation, cycle affinity $\log 9 + \eta$, monostability threshold $a \le 4$, a certified window of $\eta$ with exactly three steady states for $a > 4$ (two stable nodes around a saddle, with nondegenerate saddle-node bifurcations at the window ends), and an explicit $a = 6, \eta = 0$ witness |
+| `M4-A6` | `Papers/NH3SynthesisMechanisms` | 39 | Ammonia synthesis mechanisms across five standard model families: Frumkin/Temkin equilibria and hydrogen reaction orders, single-site and bifunctional volcano scaling with CHE overpotential floor and TOF bounds, Mars–van Krevelen lattice-vacancy orders and isotope-exchange separation, electrochemical Li/SEI Faradaic-efficiency ceilings and underpotential alloy separation, and box-cover falsification with single-mode harmonic isotope ambiguity |
 | `M4-W1-LangmuirIsotherm` | `SurfaceAndCatalysis/LangmuirIsotherm.lean` | 25 | Langmuir isotherm, its concavity, the Lineweaver–Burk linearization and capacity recovery |
 | `M4-W3-CompetitiveLangmuir` | `SurfaceAndCatalysis/CompetitiveLangmuir.lean` | 16 | Competitive Langmuir adsorption of two species from the site balance, coverages monotone in a species' own pressure and decreasing in its competitor, and separation selectivity expressed through the Henry ratio |
 | `M4-W5-ArrheniusLaw` | `SurfaceAndCatalysis/ArrheniusLaw.lean` | 16 | Apparent catalytic activation energy and temperature sensitivity ratios |

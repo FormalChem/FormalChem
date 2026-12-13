@@ -4,7 +4,7 @@
 
 FormalChem welcomes contributions from chemists, Lean users and tooling authors. The bar is integrity, not credentials: a precise statement with honest assumptions is a contribution even before its proof exists.
 
-Before you start: [`AI-POLICY.md`](AI-POLICY.md) for the integrity rules, [`docs/architecture.md`](docs/architecture.md) for where things go, [`docs/verification.md`](docs/verification.md) for the commands.
+Before you start: [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) for concrete, ready-to-claim tasks across six tracks (from zero-Lean semantic audits to Mathlib upstreaming and build optimization), [`AI-POLICY.md`](AI-POLICY.md) for the integrity rules, [`docs/architecture.md`](docs/architecture.md) for where things go, and [`docs/verification.md`](docs/verification.md) for the commands.
 
 ## What you can contribute
 

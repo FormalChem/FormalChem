@@ -12,7 +12,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 
 **Reviewer or sceptic.** [`verification.md`](verification.md) explains what the kernel audit actually proves and what it does not; [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) publishes the dual-model independent semantic audit records for Tier-0 `proved` entries; [`AI-POLICY.md`](../AI-POLICY.md) states the semantic review required in addition to type-checking. [`ComparatorChallenges/`](../ComparatorChallenges/README.md) exists so a headline result can be re-proved from a minimal statement.
 
-**Contributor.** [`CONTRIBUTING.md`](../CONTRIBUTING.md) for the workflow, [`AI-POLICY.md`](../AI-POLICY.md) for the integrity rules, [`domains.md`](domains.md) for where your topic belongs, and the [foundation catalog](../catalog/README.md) for how to add a new catalog entry or propose a new module: Version 1 carries no active targets, so the work to claim is the work you record first.
+**Contributor.** Start with [`GETTING_STARTED_TASKS.md`](GETTING_STARTED_TASKS.md) to pick a ready-to-claim task across six tracks (semantic audits, `## ModelAssumptions` docstrings, Lean modules, Mathlib upstreaming, frontier suites, or build optimization), then read [`CONTRIBUTING.md`](../CONTRIBUTING.md) for the workflow, [`AI-POLICY.md`](../AI-POLICY.md) for the integrity rules, [`domains.md`](domains.md) for where your topic belongs, and the [foundation catalog](../catalog/README.md) for how to add a new catalog entry or propose a new module: Version 1 carries no active targets, so the work to claim is the work you record first.
 
 **AI agent.** Read [`AI-POLICY.md`](../AI-POLICY.md) and [`verification.md`](verification.md) before touching anything. The registry in `formalization.yaml` is machine-readable and authoritative; prose documents are derived from it. Work claimed from the [foundation catalog](../catalog/README.md) is subject to the same rules as any other contribution—catalog entries describe intent, and an entry becomes a claim about the repository only when it graduates.
 
@@ -20,7 +20,8 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 
 | Page | Question it answers |
 |---|---|
-| [`../PAPERS.md`](../PAPERS.md) | Which 12 companion papers (Zenodo DOIs, `papers-v0.3` PDFs), 13 `DERIVATION.md` guides and 6 `Papers/` suites exist? |
+| [`../PAPERS.md`](../PAPERS.md) | Which 12 companion papers (Zenodo DOIs, `papers-v0.3` PDFs), 13 `DERIVATION.md` guides and `Papers/` suites (7 suites total; see [`domains.md`](domains.md)) exist? |
+| [`GETTING_STARTED_TASKS.md`](GETTING_STARTED_TASKS.md) | Which concrete tasks can I claim right now across semantic audits, docstrings, Lean proofs, Mathlib upstreaming, frontier suites, and tooling? |
 | [`architecture.md`](architecture.md) | How is the repository structured, and what does each layer guarantee? |
 | [`verification.md`](verification.md) | How do I reproduce every claim locally, and what do the checks reject? |
 | [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) | Which Tier-0 `proved` entries have passed independent dual-model semantic audit, what caveats or revisions were found, and which remain pending? |
