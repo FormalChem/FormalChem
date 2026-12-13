@@ -232,8 +232,37 @@ def render_paper_facts(reg: Registry, lang: str) -> str:
 
 def render_papers_table(reg: Registry, section: str, lang: str, previous: str,
                         problems: list[str]) -> str:
-    """Refresh the theorem column of a papers table, keeping every hand column."""
+    """Refresh a papers table from the registry, keeping hand-written columns.
+
+    Section 3 lists every `kind: paper` entry in registry order so newly added
+    `Papers/` suites appear automatically, while preserving any hand-edited
+    title cell.
+    """
     previous = previous.strip("\n")
+    if section == "3":
+        kept: dict[str, str] = {}
+        for line in previous.splitlines():
+            cells = split_row(line)
+            if len(cells) >= 3 and cells[0].startswith("`"):
+                kept[cells[0].strip("`")] = cells[2]
+        headers = (
+            "ID",
+            label(lang, "Suite", "套件"),
+            label(lang, "Title", "标题"),
+            label(lang, "Domain", "域"),
+            label(lang, "Theorems", "定理数"),
+        )
+        lines = ["| " + " | ".join(headers) + " |", "|---|---|---|---|---:|"]
+        for entry in reg.entries:
+            if entry.get("kind") != "paper":
+                continue
+            path = entry["path"].rstrip("/") + "/"
+            title = kept.get(entry["id"]) or entry.get("title", "").strip()
+            lines.append(
+                f"| `{entry['id']}` | [`{path}`]({path}) | {title} | "
+                f"`{entry['domain']}` | {number(reg.verified(entry))} |"
+            )
+        return "\n".join(lines)
     by_path = {entry["path"].rstrip("/"): entry for entry in reg.entries}
     lines = []
     number_col = None

@@ -53,7 +53,7 @@ All of these are explicit finite sums over `Fintype` instances, so every stateme
 
 8. **Erratum on the \(Q_3\) minimal sensitivity: \(1/4\), not \(3/4\)** (`Q3Erratum.lean`, `Q3ErratumLimit.lean`)
    - For the bidirected \(3\)-cube \(Q_3\) in the two-state limit \(\pi_{000} = \pi_{111} = 1/2\), the Gray-code \(8\)-cycle family is dominant and uniquely constructable, with \(G_{000} = 3\), \(G_{111} = 4\), and observable covariance at most \(1/4\): `FancherHorowitz.q3_erratum_refutation` disproves the source paper's claim that no uniquely constructable family pushes the minimum below \(3/4\).
-   - The bound is attained in the physical limit of finite positive rates (`FancherHorowitz.q3_finite_rate_sensitivity_approx_quarter`, `FancherHorowitz.q3_finite_rate_refutes_three_quarters`).
+   - Strictly positive finite rates arbitrarily approximate \(1/4\) (`|obsResponse - 1/4| < δ`) in the physical two-state limit, refuting the original \(3/4\) lower bound (`FancherHorowitz.q3_finite_rate_sensitivity_approx_quarter`, `FancherHorowitz.q3_finite_rate_refutes_three_quarters`).
 
 ---
 

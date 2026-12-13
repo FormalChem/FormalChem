@@ -27,7 +27,7 @@ Artefact & Content \\
 \texttt{ne\_continuum\_cert/} \newline \texttt{verify\_finite\_z\_chain.py}
   & replay script \\
 \texttt{Lean/*.lean}
-  & four Lean~4.34.1 modules, 3{,}607 lines, 149 theorems \\
+  & four Lean~4.36.0 modules, 3{,}607 lines, 149 theorems \\
 \texttt{Lean/.olean/*.build.log}, \newline \texttt{*.verify-axioms.log}
   & compilation and axiom-audit logs \\
 \texttt{chf\_power/*.json}
@@ -64,7 +64,7 @@ python3 -B verify_finite_z_chain.py   # expect 277 / 79 checks, 0 violations
 \end{verbatim}
 }
 
-The Lean toolchain is \texttt{leanprover/lean4:v4.34.1}; the exploratory Python requires
+The Lean toolchain is \texttt{leanprover/lean4:v4.36.0}; the exploratory Python requires
 PySCF~2.11, NumPy~2.5 and SciPy~1.18 as recorded in the scan receipts. Regeneration of the
 two certificates was performed independently several times with byte-identical results. This
 manuscript uses only \texttt{pdflatex}-compatible packages and compiles cleanly (no errors,

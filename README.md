@@ -97,6 +97,18 @@ A frontier conjecture suite is published as a companion paper: a self-contained 
 
 The `Papers/` directory holds formalizations of individual published papers and standard models; each carries a statement file and alignment notes that map the source theorems, or the model assumptions, to the Lean declarations.
 
+### Formalized Paper Suites (`Papers/`, 7 suites · 115 theorems)
+
+| ID | Suite | Domain | Thms | Guide |
+|---|---|---|---:|---|
+| `M1-B1` | [`Papers/DeficiencyTheory/`](Papers/DeficiencyTheory/) | `Kinetics` | 8 | [`README.md`](Papers/DeficiencyTheory/README.md) |
+| `M1-B2` | [`Papers/ComplexBalancedGAC/`](Papers/ComplexBalancedGAC/) | `Kinetics` | 4 | [`README.md`](Papers/ComplexBalancedGAC/README.md) |
+| `M1-A1` | [`Papers/ElectrocatalysisHER_OER/`](Papers/ElectrocatalysisHER_OER/) | `Electrochemistry` | 8 | [`README.md`](Papers/ElectrocatalysisHER_OER/README.md) |
+| `M1-A2` | [`Papers/FrumkinMultistationarity/`](Papers/FrumkinMultistationarity/) | `SurfaceAndCatalysis` | 11 | [`README.md`](Papers/FrumkinMultistationarity/README.md) |
+| `M4-A4` | [`Papers/ElectrocatalysisScalingWall/`](Papers/ElectrocatalysisScalingWall/) | `Electrochemistry` | 21 | [`README.md`](Papers/ElectrocatalysisScalingWall/README.md) |
+| `M4-A5` | [`Papers/NonIdealCRNT/`](Papers/NonIdealCRNT/) | `Kinetics` | 24 | [`README.md`](Papers/NonIdealCRNT/README.md) |
+| `M4-A6` | [`Papers/NH3SynthesisMechanisms/`](Papers/NH3SynthesisMechanisms/) | `SurfaceAndCatalysis` | 39 | [`README.md`](Papers/NH3SynthesisMechanisms/README.md) |
+
 The complete index—papers, DOIs, page counts, per-suite theorem counts, derivation guides and the `Papers/` suites—is **[`PAPERS.md`](PAPERS.md)** (中文：[`PAPERS.zh-CN.md`](PAPERS.zh-CN.md)). The conjecture track additionally carries suite-level entries that have no paper of their own, [`Conjectures/ComplexBalancedGAC.lean`](Conjectures/ComplexBalancedGAC.lean) and [`Conjectures/SquareLatticeSAW.lean`](Conjectures/SquareLatticeSAW.lean); both are listed in the same index.
 
 ## Quick start

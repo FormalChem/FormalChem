@@ -8,14 +8,14 @@ work.
 
 \subsection{Tier A: kernel-checked proofs in Lean~4}
 
-The formalisation uses \texttt{leanprover/lean4:v4.34.1} with the repository's compilation
+The formalisation uses \texttt{leanprover/lean4:v4.36.0} with the repository's compilation
 flags (\texttt{-DautoImplicit=false -DrelaxedAutoImplicit=false}) and consists of four
 modules.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Tier A: the Lean~4.34.1 formalisation. ``Thms'' counts the declarations
+\caption{Tier A: the Lean~4.36.0 formalisation. ``Thms'' counts the declarations
 exposed to the axiom audit; the audit covers every row and reports \texttt{PASS} for all
 of them.}
 \label{tab:lean}
@@ -143,7 +143,7 @@ Tier & Carries & Mechanism & Independent check \\
 \midrule
 A & 149 theorems: mechanism $K(2K-1)$; all 18 chain implications; $c_{\mathrm M}$, $c_{\mathrm{exact}}$,
 $Z_{0}$ arithmetic; CHF/IMS/neutral-H/$\mathrm{H}_2$ assembly; power thresholds;
-non-vacuity & Lean~4.34.1 kernel; standard axioms only &
+non-vacuity & Lean~4.36.0 kernel; standard axioms only &
 Recompile with \texttt{lean}; rerun the axiom audit; read each statement \\
 B & All interval endpoints: $l\le14$ Galerkin with non-Galerkin residual, $l=15\dots100$
 exact rational Hardy sums, $l>100$ tail $10201/224450000$; $d=112/6561$,

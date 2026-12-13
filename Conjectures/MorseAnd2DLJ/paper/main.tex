@@ -75,11 +75,11 @@ In particular, we prove that the two-dimensional magic-number cluster $\LJ_7$ at
 \[
   E_7^* = -\frac{149{,}827{,}467}{11{,}952{,}857} \approx -12.53486651768694296267,
 \]
-and we enclose the unique global minimum energies of $\LJ_5$ ($C_s$ two-row trapezoid) and $\LJ_6$ ($C_s$ six-site hexagonal patch) within 160-bit exact rational Krawczyk intervals of widths $5.70\times 10^{-24}$ and $3.65\times 10^{-21}$, respectively.
+and we enclose the unique global minimum energies of $\LJ_5$ (reference $C_s$ two-row trapezoid) and $\LJ_6$ (reference $C_s$ six-site hexagonal patch; formal point-group certification is established for $\LJ_7$ $C_{6v}$) within 160-bit exact rational Krawczyk intervals of widths $5.70\times 10^{-24}$ and $3.65\times 10^{-21}$, respectively.
 Our original priority claim is strictly restricted to $N \in \{5, 6, 7\}$; the four-particle planar problem $\LJ_4$ was previously resolved rigorously by Senping Luo (\texttt{arXiv:2611.16990}), and we re-prove $N = 4$ from the elementary base $L_3 = -3$ solely to maintain a completely self-contained inductive lower-bound chain $L_3 \to L_4 \to L_5 \to L_6 \to L_7$ with zero unverified external constants.
 
 The proof combines six pillars: (i)~160-bit outward-rounded dyadic witness certification and wheel-graph automorphism containment for $E_7^*$; (ii)~Tier-3 stationary axial-force separation ($r_{\min} = 2237/2500 = 0.8948$) eliminating short weak edges at threshold $\tau = 1/10$ together with finite cluster diameters $D_N$; (iii)~bitmask-safe Burnside weak-graph enumeration and $k$-vertex deletion filtering ($438 \to 194$ graphs, $190$ non-candidates); (iv)~two-dimensional rank-2 spectral Gram semidefinite relaxations ($K^{(2)}(W) \succeq 0$ with denominator $M_2 = 4$, centered Gram, Shor lift, rank-2 distance moments, three-dimensional compression spectral cuts, planar distance projection, and 44-bit integer PSD dual factorizations); (v)~single-pass candidate localization with 160-bit Krawczyk contraction and 32-slice Taylor-integral Procrustes Hessian rigidity balls ($R_{\max} = 1/32$, zero open leaves); and (vi)~independent solver-free exact rational replay (\texttt{python3 -B -S}, Clarabel explicitly blocked) across all $198$ SHA-256-locked certificates in $443.15\,\mathrm{s}$ ($150{,}580\,\mathrm{KiB}$ peak RSS, $8{,}718{,}016$ deterministic box/corner checks, zero violations).
-The underlying algebraic, geometric, and assembly principles are additionally formalized in Lean~4.34.1 across $83$ public theorems verified under standard axioms only, with zero \texttt{sorry} and zero \texttt{native\_decide}.
+The underlying algebraic, geometric, and assembly principles are additionally formalized in Lean~4.36.0 across $83$ public theorems verified under standard axioms only, with zero \texttt{sorry} and zero \texttt{native\_decide}.
 \end{abstract}
 
 \noindent{\small\textbf{Keywords:} Lennard--Jones clusters; two-dimensional crystallization; global optimization; semidefinite programming; spectral Gram relaxation; computer-assisted proof; Lean~4.}
@@ -108,7 +108,7 @@ Within our verification pipeline, we re-prove $N = 4$ starting exclusively from 
   L_3 = -3 \longrightarrow L_4 \longrightarrow L_5 \longrightarrow L_6 \longrightarrow L_7
 \]
 with \emph{zero external unverified paper constants}.
-We also delineate the trust boundary with full transparency: per-$N$ global optimality and uniqueness for $N \in \{5, 6, 7\}$ (and the self-contained $N = 4$ re-proof) constitute a \emph{computer-assisted proof} verified by an independent, solver-free exact rational Python replay of $198$ SHA-256-locked certificates, backed by an $83$-theorem Lean~4.34.1 formalization of the underlying algebraic soundness, Procrustes/Hessian rigidity, separation, and abstract global-assembly framework (rather than per-graph instantiation inside the Lean kernel).
+We also delineate the trust boundary with full transparency: per-$N$ global optimality and uniqueness for $N \in \{5, 6, 7\}$ (and the self-contained $N = 4$ re-proof) constitute a \emph{computer-assisted proof} verified by an independent, solver-free exact rational Python replay of $198$ SHA-256-locked certificates, backed by an $83$-theorem Lean~4.36.0 formalization of the underlying algebraic soundness, Procrustes/Hessian rigidity, separation, and abstract global-assembly framework (rather than per-graph instantiation inside the Lean kernel).
 
 % =========================================================================
 \section{Problem Formulation and Main Results}\label{sec:results}
@@ -150,7 +150,7 @@ Specifically:
 \end{theorem}
 
 \begin{proposition}[Self-Contained Inductive Base and Re-Proof of $N = 4$]\label{prop:base}
-For $N = 2$ and $N = 3$, the exact global minima on $\mathcal{C}_N$ are $L_2 = -1$ (unit dimer) and $L_3 = -3$ (attained uniquely by the unit equilateral triangle, formalized in Lean~4.34.1).
+For $N = 2$ and $N = 3$, the exact global minima on $\mathcal{C}_N$ are $L_2 = -1$ (unit dimer) and $L_3 = -3$ (attained uniquely by the unit equilateral triangle, formalized in Lean~4.36.0).
 Starting solely from $L_2 = -1$ and $L_3 = -3$, the same verification pipeline independently reproduces the global optimality and uniqueness of two-dimensional $\LJ_4$ (previously proved by Luo~\cite{Luo2026}), enclosing $E_4^*$ within a 160-bit interval of width $9.87\times 10^{-26}$ around $-5.07342085846279163605$ and establishing the certified lower bound $L_4 = -5{,}073{,}420{,}859 / 1{,}000{,}000{,}000 = -5.073420859$ used as input for $N = 5, 6, 7$.
 \end{proposition}
 
@@ -381,14 +381,14 @@ At each level $N$, the verified lower bounds $\{L_k\}_{2 \le k < N}$ feed into s
 
 % Bottom row: Independent verification & Lean 4 (total width ~149mm)
 \node[verify, below=7mm of P1.south west, anchor=north west, text width=82mm] (V1) {\textbf{Pillar 6: Solver-Free Exact \texttt{Fraction} Replay (\texttt{NoClarabel})}\\$198$ SHA-256 certificates ($40.92\,\mathrm{MB}$): $4$ \texttt{level.json} + $4$ \texttt{localization.\allowbreak json.gz} + $190$ \texttt{exclusion}\\44-bit integer PSD factors $\cdot$ $443.15\,\mathrm{s}$ (4 workers) $\cdot$ $150{,}580\,\mathrm{KiB}$ RSS $\cdot$ $8{,}718{,}016$ box audits $\cdot$ $0$ fail};
-\node[verify, right=3.5mm of V1, text width=61.5mm] (V2) {\textbf{Lean 4.34.1 Formalization Framework}\\$83$ public theorems across 3 modules ($31+33+19$)\\Standard axioms only $\cdot$ $0$ \texttt{sorry} $\cdot$ $0$ \texttt{native\_decide}\\\texttt{CollisionFree} \texttt{GlobalMinimizer} \& \texttt{hexclude}};
+\node[verify, right=3.5mm of V1, text width=61.5mm] (V2) {\textbf{Lean 4.36.0 Formalization Framework}\\$83$ public theorems across 3 modules ($31+33+19$)\\Standard axioms only $\cdot$ $0$ \texttt{sorry} $\cdot$ $0$ \texttt{native\_decide}\\\texttt{CollisionFree} \texttt{GlobalMinimizer} \& \texttt{hexclude}};
 
 \draw[arr] (P4.south) -- ++(0,-3mm) -| ($(V1.north)+(18mm,0)$);
 \draw[arr] (P5.south) -- ++(0,-3mm) -| (V2.north);
 \draw[arr, <->, draw=amberaccent!85] (V1) -- (V2);
 
 \end{tikzpicture}
-\caption{End-to-end inductive verification and exclusion architecture for two-dimensional untruncated $\LJ_4$--$\LJ_7$. Top: self-contained inductive lower-bound chain starting from Lean-verified $L_2=-1, L_3=-3$. Middle: per-level witness, Tier-3 separation, Burnside census, rank-2 spectral Gram exclusion, and single-pass candidate localization. Bottom: independent solver-free exact \texttt{Fraction} replay of all $198$ SHA-256-locked certificates coupled with the $83$-theorem Lean~4.34.1 formalization framework.}
+\caption{End-to-end inductive verification and exclusion architecture for two-dimensional untruncated $\LJ_4$--$\LJ_7$. Top: self-contained inductive lower-bound chain starting from Lean-verified $L_2=-1, L_3=-3$. Middle: per-level witness, Tier-3 separation, Burnside census, rank-2 spectral Gram exclusion, and single-pass candidate localization. Bottom: independent solver-free exact \texttt{Fraction} replay of all $198$ SHA-256-locked certificates coupled with the $83$-theorem Lean~4.36.0 formalization framework.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -576,7 +576,7 @@ Table~\ref{tab:trust} separates our verification architecture into three layers.
 \toprule
 Trust Layer & Scope and Core Artifacts & Verified Evidence & Explicit Boundary \& Limitations \\
 \midrule
-\textbf{Layer A: Lean~4.34.1 Formalization}\newline
+\textbf{Layer A: Lean~4.36.0 Formalization}\newline
 {\tiny\texttt{-DautoImplicit=false},\newline
 \texttt{-DrelaxedAuto\allowbreak Implicit=false}} &
 Three 2D-relevant modules:\newline
@@ -602,15 +602,15 @@ Unlike 3D $\LJ_8$ proofs that import external $L_5, L_6, L_7$ bounds, this 2D se
 
 Two formalization details in Layer~A merit special mention.
 First, in Mathlib's standard real division convention, $0^{-1} = 0$, which would assign a spurious pair energy $V(0) = 0$ to colliding particles if \texttt{GlobalMinimizer} were quantified over all $X \in (\R^2)^N$.
-Every energy, separation, rigidity, and uniqueness theorem in the three Layer~A files---\texttt{GeneralSoundness\allowbreak Kernel.lean}, \texttt{GeneralRigidity\allowbreak Uniqueness.lean}, and \texttt{LJ2D\allowbreak Separation\allowbreak And\allowbreak Witness.lean}---therefore restricts quantification strictly to \texttt{CollisionFree X} ($\forall i \neq j,\ 0 < \mathrm{sqDist}\ X\ i\ j$).
+Every per-configuration Lennard--Jones energy, separation, global-minimality, witness, and uniqueness assembly theorem in the three Layer~A files---\texttt{GeneralSoundness\allowbreak Kernel.lean}, \texttt{GeneralRigidity\allowbreak Uniqueness.lean}, and \texttt{LJ2D\allowbreak Separation\allowbreak And\allowbreak Witness.lean}---therefore restricts quantification strictly to \texttt{CollisionFree X} ($\forall i \neq j,\ 0 < \mathrm{sqDist}\ X\ i\ j$) (whereas abstract matrix-rigidity and sliced-Hessian coercivity lemmas apply to general functionals and slices).
 In particular, \texttt{GeneralRigidity\allowbreak Uniqueness.lean} proves \texttt{isOpen\_\allowbreak collisionFree}, \texttt{congruent\_\allowbreak collisionFree}, \texttt{congruent\_\allowbreak globalMinimizer}, \texttt{global\_\allowbreak minimizer\_\allowbreak stationary}, and both abstract global assembly theorems, namely \texttt{global\_\allowbreak optimality\_\allowbreak and\_\allowbreak uniqueness\_\allowbreak assembly} and \texttt{global\_\allowbreak optimality\_\allowbreak and\_\allowbreak uniqueness\_\allowbreak of\_\allowbreak stationary\_\allowbreak gluing}, with \texttt{GlobalMinimizer} and the exclusion hypothesis \texttt{hexclude} strictly restricted to \texttt{CollisionFree} configurations.
-Second, all $83$ two-dimensional-relevant public theorems ($31 + 33 + 19$) in Lean~4.34.1~\cite{MouraUllrich2021} are verified with \texttt{-DautoImplicit=false} and \texttt{-DrelaxedAutoImplicit=false} and depend exclusively on the three standard Lean/Mathlib axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+Second, all $83$ two-dimensional-relevant public theorems ($31 + 33 + 19$) in Lean~4.36.0~\cite{MouraUllrich2021} are verified with \texttt{-DautoImplicit=false} and \texttt{-DrelaxedAutoImplicit=false} and depend exclusively on the three standard Lean/Mathlib axioms \texttt{[propext, Classical.choice, Quot.sound]}.
 
 % =========================================================================
 \section{Data, Code, and Reproducibility Availability}\label{sec:data}
 % =========================================================================
 
-All $198$ SHA-256-locked proof certificate files, together with the checksum manifest \texttt{manifest.\allowbreak json}, the verification report \texttt{master\_\allowbreak lj2d\_\allowbreak 4\_\allowbreak 7\_\allowbreak report.json}, the standalone solver-free Python replay suite, and the Lean~4.34.1 formalization modules, are provided with the FormalChem release archive at \RepoURL.
+All $198$ SHA-256-locked proof certificate files, together with the checksum manifest \texttt{manifest.\allowbreak json}, the verification report \texttt{master\_\allowbreak lj2d\_\allowbreak 4\_\allowbreak 7\_\allowbreak report.json}, the standalone solver-free Python replay suite, and the Lean~4.36.0 formalization modules, are provided with the FormalChem release archive at \RepoURL.
 Table~\ref{tab:manifest} gives the exact inventory and disk footprint of all $198$ certificate archives ($40{,}919{,}079\,\mathrm{B} = 39.02\,\mathrm{MiB}$) and the two accompanying verification metadata files ($200$ core files totaling $40{,}947{,}367\,\mathrm{B} = 39.05\,\mathrm{MiB}$).
 
 \begin{table}[t]
@@ -663,7 +663,7 @@ These same dimension-generalized $(d, N)$ spectral Gram, planar-projection, and 
 
 In accordance with ChemRxiv editorial policy on transparency in scientific publishing, we disclose that this project was carried out with the assistance of the collaborative large-language-model systems \textbf{Gemini}, \textbf{Claude}, and \textbf{GPT}.
 Their contributions comprised the orchestration of the proof and architectural strategy, the engineering of the Python relaxation and exact replay pipeline, the drafting of the Lean~4 proof scripts, the drafting and editing of the manuscript, and independent cross-model verification review.
-Crucially, no mathematical theorem, numerical bound, or uniqueness claim in this manuscript relies on unverified AI output: every algebraic and geometric foundation lemma in Layer~A is mechanically checked by the independent Lean~4.34.1 kernel under standard axioms only (zero \texttt{sorry}, zero \texttt{native\_decide}), and every per-$N$ optimality, uniqueness, and symmetry certificate in Layer~B is independently verified offline in exact rational \texttt{Fraction} and 160-bit dyadic arithmetic across all $198$ SHA-256-locked certificate files without invoking any external numerical solver.
+Crucially, no mathematical theorem, numerical bound, or uniqueness claim in this manuscript relies on unverified AI output: every algebraic and geometric foundation lemma in Layer~A is mechanically checked by the independent Lean~4.36.0 kernel under standard axioms only (zero \texttt{sorry}, zero \texttt{native\_decide}), and every per-$N$ optimality, uniqueness, and symmetry certificate in Layer~B is independently verified offline in exact rational \texttt{Fraction} and 160-bit dyadic arithmetic across all $198$ SHA-256-locked certificate files without invoking any external numerical solver.
 The human author reviewed all methodology, verification outputs, code, formal statements, and text, and assumes full responsibility for the scientific content and accuracy of this manuscript.
 
 \bibliographystyle{unsrtnat}
