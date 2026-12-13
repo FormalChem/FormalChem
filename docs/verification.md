@@ -2,7 +2,7 @@
 
 > 中文版： [`zh-CN/verification.md`](zh-CN/verification.md)。英文页为准；两页在同一次提交内维护。
 
-The build and every machine check described here are reproducible from a clean checkout with the commands below; the semantic reviews behind the `proved` entries are a separate matter, and their public record is 待核定 (see below). This page explains what the checks establish, what they do not, and how to diagnose a failure.
+The build and every machine check described here are reproducible from a clean checkout with the commands below; the independent semantic reviews behind the `proved` entries are a separate layer tracked in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) (with audited Tier-0 entries recorded there and remaining `proved` entries pending / 待核定; see below). This page explains what the checks establish, what they do not, and how to diagnose a failure.
 
 ## Prerequisites
 
@@ -37,9 +37,9 @@ python3 -B scripts/check_repo.py
 
 **6. Index synchronization.** `STATEMENTS.md` and `PROOFS.md` are parsed as tables. Each must contain exactly one table with its fixed header; every row's ID must exist in the catalog and appear once; domain, path, status and axiom profile must match the catalog; and the theorem set in `PROOFS.md` must equal the declarations recorded in `verified_declarations` exactly—same names, no duplicates, no omissions.
 
-**7. Statement hash lock.** This check runs before the hygiene scan, so a tampered statement is reported even when an unrelated file also violates hygiene. `scripts/statement_hashes.json` maps sixteen files to a whole-file SHA-256, and `scripts/check_repo.py` recomputes each digest. The scope is set by three path patterns—`Conjectures/*.lean`, `ComparatorChallenges/*.lean` and `Papers/*/Statement.lean`—which match the paper `Statement.lean` files, the top-level conjecture files and the comparator challenge files. The patterns are not recursive, so a statement nested below one of those directories, such as anything under `Conjectures/Mohar/`, is outside the lock. It fails on a mismatch, on a locked file that is missing, and on a matching file that is not registered.
+**7. Statement hash lock.** This check runs before the hygiene scan, so a tampered statement is reported even when an unrelated file also violates hygiene. `scripts/statement_hashes.json` maps eighteen files to a whole-file SHA-256, and `scripts/check_repo.py` recomputes each digest. The scope is set by four path patterns—`Conjectures/*.lean`, `Conjectures/*/Statement.lean`, `ComparatorChallenges/*.lean` and `Papers/*/Statement.lean`—which today match seven paper `Statement.lean` files, one conjecture `Statement.lean` file (`Conjectures/ElectrocatalysisGlobalLimits/Statement.lean`), two top-level conjecture files and the eight comparator challenge files. The patterns are not recursive, so a statement nested below one of those directories without a top-level `Statement.lean`, such as anything under `Conjectures/Mohar/`, is outside the lock. It fails on a mismatch, on a locked file that is missing, and on a matching file that is not registered.
 
-What the lock covers is narrower than it may appear. It hashes whole files, so editing a proof *inside* a locked statement file changes the digest, and a file imported by a locked statement (`Defs.lean`, say) is not covered at all. "Change proof bodies only" is therefore a contribution rule enforced by review; the checker only says whether these sixteen files are byte-for-byte what was registered.
+What the lock covers is narrower than it may appear. It hashes whole files, so editing a proof *inside* a locked statement file changes the digest, and a file imported by a locked statement (`Defs.lean`, say) is not covered at all. "Change proof bodies only" is therefore a contribution rule enforced by review; the checker only says whether these eighteen files are byte-for-byte what was registered.
 
 **8. Kernel audit.** For every `proved` and `statement_audited` entry, `scripts/verify_axioms.sh` is invoked per declaration group, in one of two modes.
 
@@ -66,7 +66,7 @@ The self-test writes only to a temporary directory and does not need the reposit
 
 Kernel verification checks that a proof inhabits a type. It says nothing about whether the *type* is the intended chemistry. A vacuous definition, an over-strong hypothesis that no physical system satisfies, or a statement that inverts a sign will all pass the kernel happily.
 
-That gap is meant to be closed by semantic audit, not by tooling: every statement, every assumption structure and every reading of the source literature is to be reviewed independently, and the record is a required catalog field for `statement_audited` entries. For the entries already marked `proved`, the reviews are not recorded in this repository; treat that record as 待核定 rather than as established by this page. See [`AI-POLICY.md`](../AI-POLICY.md). When reading a result, treat the assumption structure as part of the theorem—a theorem in `M3-Marcus` is a theorem about the diabatic zero-coupling model, not about electron transfer in general.
+That gap is meant to be closed by semantic audit, not by tooling: every statement, every assumption structure and every reading of the source literature is to be reviewed independently, and the record is a required catalog field for `statement_audited` entries. For `proved` entries, published dual-model independent semantic audit records for Tier-0 entries live in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) (in its `620b4b4b` snapshot, all 39 of 39 Tier-0 entries are audited—34 `current` passing [11 `verified_faithful` and 23 `verified_with_caveats`], 5 `needs_revision` [companion-paper documentary/catalog wording precision catches with zero broken Lean proofs], 0 `pending`, 0 `stale`, and 5 preserved historical `superseded` `v1` records); the remaining 486 unaudited `proved` entries remain pending (待核定). See [`AI-POLICY.md`](../AI-POLICY.md). When reading a result, treat the assumption structure as part of the theorem—a theorem in `M3-Marcus` is a theorem about the diabatic zero-coupling model, not about electron transfer in general.
 
 ## Diagnosing failures
 
@@ -98,3 +98,45 @@ scripts/verify_axioms.sh --profile standard_only \
 ```
 
 Pass `--profile megatheorems` for an entry that legitimately depends on a registered axiom, and `--check-statement` to audit a statement file whose proof is elsewhere. Module and declaration names must be valid Lean identifiers; the script validates them before interpolating anything into Lean source, so a malformed name is rejected rather than compiled.
+
+## Build Profiling (`ef2fd1a0` Baseline)
+
+At commit `ef2fd1a0` (`ef2fd1a081ac87f3bba7801ac2e31f05aa973238`, the 10,126-job post-PR-#57 zero-bare-import baseline), all **513 / 513** `ChemPaperLib` leaf modules (203,420 lines total) were profiled using a reproducible single-process harness:
+
+- **Methodology**: An isolated source export was compiled sequentially with forced fresh `.olean` elaboration per module, recording single-process wall time and peak resident set size (RSS) for each of the 513 modules. A separate `lean -Dprofiler=true` pass was then run on the 20 slowest modules to collect category-level and event-level elaboration breakdowns.
+- **Profiler accounting note**: All `cumulative.elaboration` values and `-Dprofiler=true` category/event timings below come from the separate `-Dprofiler=true` run (not the untimed single-process wall-time run). Because Lean's cumulative profiler counters include instrumentation overhead and concurrent/nested task accounting, a category total can exceed the single-process wall time. Where Lean's profiler emits an event without a declaration name (such as `type checking` or `simp`), only the exact event category reported by Lean is cited.
+- **Aggregate metrics (513 modules)**:
+  - **Cumulative sequential wall time**: **3,451.50 s** (57.52 min)
+  - **Wall time per module**: min **0.83 s** (`ChemPaperLib.Meta.Status`), median **4.83 s**, p90 **12.15 s**, max **80.58 s** (`ChemPaperLib.QuantumChemistry.JahnTeller`)
+  - **Peak RSS per module**: min **492.6 MiB** (504,372 KB), median **3,536.5 MiB** (3,621,416 KB), p90 **3,893.6 MiB**, max **5,922.7 MiB** (6,064,888 KB, `ChemPaperLib.Structure.StereoisomerCounting`)
+
+### Top-20 Slowest Modules
+
+| Rank | Module | Lines | Direct Imports | Wall Time (s) | Peak RSS (MiB) | Top Profiler Elaboration Category / Attributed Hotspot |
+|---:|---|---:|---:|---:|---:|---|
+| 1 | `ChemPaperLib.QuantumChemistry.JahnTeller` | 2,899 | 8 | 80.58 | 5,425.6 | `tactic execution` (63.3s), `cumulative.elaboration` (5.13s); top event: `tactic execution of Lean.Parser.Tactic.decide` (26.7s) |
+| 2 | `ChemPaperLib.Structure.StereoisomerCounting` | 801 | 5 | 79.03 | 5,922.7 | `blocked (unaccounted)` (110s), `type checking` (57.9s), `cumulative.elaboration` (988ms); top event: `type checking` (24.2s) |
+| 3 | `ChemPaperLib.Dynamics.HopfBifurcation` | 3,404 | 8 | 43.33 | 4,576.3 | `tactic execution` (40.1s), `cumulative.elaboration` (5.34s); top event: `interpretation of Mathlib.Meta.FunProp.funPropTac._boxed` (5.1s) |
+| 4 | `ChemPaperLib.Dynamics.CenterManifold` | 2,025 | 6 | 42.19 | 3,656.2 | `tactic execution` (45.3s), `cumulative.elaboration` (3.29s); top event: `tactic execution of Lean.Parser.Tactic.refine` (11s) |
+| 5 | `ChemPaperLib.Composition.PassiveNetworks` | 2,174 | 5 | 37.42 | 2,948.9 | `tactic execution` (19.4s), `simp` (15.4s), `cumulative.elaboration` (3.7s); top event: `simp` (9.06s) |
+| 6 | `ChemPaperLib.StatisticalMechanics.HardSphereFluid` | 428 | 3 | 37.02 | 3,862.5 | `interpretation` (40.5s), `cumulative.elaboration` (553ms); top event: `interpretation of Mathlib.Meta.FunProp.funPropTac._boxed` (13.9s) |
+| 7 | `ChemPaperLib.Structure.DegreeBoundedTrees` | 885 | 6 | 32.38 | 4,814.5 | `tactic execution` (33.7s), `cumulative.elaboration` (859ms); top event: `tactic execution of Lean.Parser.Tactic.exact` (10.5s) |
+| 8 | `ChemPaperLib.Dynamics.PoincareBendixson` | 1,334 | 5 | 27.30 | 3,946.0 | `tactic execution` (20.9s), `cumulative.elaboration` (1.5s); top event: `tactic execution of Lean.Parser.Tactic.simpa` (15.7s) |
+| 9 | `ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps` | 544 | 4 | 27.29 | 3,854.6 | `tactic execution` (20.5s), `cumulative.elaboration` (396ms); top event: `tactic execution of Lean.Parser.Tactic.exact` (8.87s) |
+| 10 | `ChemPaperLib.Electrochemistry.TafelIdentifiability.Main` | 638 | 9 | 27.06 | 3,813.1 | `interpretation` (30.7s), `cumulative.elaboration` (693ms); top event: `interpretation of Mathlib.Meta.FunProp.funPropTac._boxed` (7.13s) |
+| 11 | `ChemPaperLib.PolymerAndSoftMatter.ReptationDynamics` | 728 | 3 | 24.07 | 3,951.9 | `tactic execution` (25.2s), `cumulative.elaboration` (590ms); top event: `tactic execution of Lean.Parser.Tactic.refine` (20.3s) |
+| 12 | `ChemPaperLib.Foundations.WeylInequalities` | 379 | 3 | 23.59 | 3,254.2 | `tactic execution` (31.2s), `cumulative.elaboration` (807ms); top event: `tactic execution of Lean.Parser.Tactic.rewriteSeq` (27.3s) |
+| 13 | `ChemPaperLib.Dynamics.StableManifold` | 1,351 | 5 | 22.01 | 3,511.3 | `tactic execution` (13.9s), `typeclass inference` (13.9s), `cumulative.elaboration` (1.95s); top event: `tactic execution of Lean.Parser.Tactic.refine` (4.55s) |
+| 14 | `ChemPaperLib.Foundations.CourantFischer` | 382 | 9 | 21.88 | 3,306.6 | `tactic execution` (27.6s), `cumulative.elaboration` (4.29s); top event: `tactic execution of Lean.Parser.Tactic.refine` (23s) |
+| 15 | `ChemPaperLib.OrganicAndInorganic.SN2WaldenInversion` | 281 | 3 | 20.46 | 3,565.4 | `tactic execution` (21.6s), `cumulative.elaboration` (248ms); top event: `tactic execution of Lean.Parser.Tactic.exact` (3.85s) |
+| 16 | `ChemPaperLib.Composition.StochasticPetri` | 362 | 8 | 20.35 | 3,421.3 | `tactic execution` (10.4s), `typeclass inference` (9.04s), `cumulative.elaboration` (471ms); top event: `tactic execution of Lean.Parser.Tactic.change` (9.57s) |
+| 17 | `ChemPaperLib.OrganicAndInorganic.VSEPRGeometryPrediction` | 486 | 7 | 20.28 | 3,688.0 | `interpretation` (15s), `cumulative.elaboration` (559ms); top non-import event: `simp` (610ms) |
+| 18 | `ChemPaperLib.QuantumChemistry.ClebschGordan` | 755 | 7 | 20.19 | 3,972.8 | `interpretation` (12.2s), `cumulative.elaboration` (2.15s); top non-import event: `interpretation of Mathlib.Tactic._aux_Mathlib_Tactic_NormNum_Core___elabRules_Mathlib_Tactic_normNum_1._boxed` (2.35s) |
+| 19 | `ChemPaperLib.Biochemistry.ZeroOrderUltrasensitivity` | 590 | 11 | 19.57 | 2,776.3 | `interpretation` (44.7s), `cumulative.elaboration` (467ms); top event: `interpretation of Mathlib.Meta.FunProp.funPropTac._boxed` (16.6s) |
+| 20 | `ChemPaperLib.ComputationalChemistry.GaussianIntegrals` | 799 | 14 | 19.54 | 3,338.9 | `tactic execution` (23.3s), `cumulative.elaboration` (671ms); top event: `tactic execution of Lean.Parser.Tactic.congr` (17.4s) |
+
+### Key Takeaways
+
+- **Concentrated long tail**: The Top-20 slowest modules account for **645.54 s** (**18.7%**) of the **3,451.50 s** cumulative sequential build time, whereas the median module finishes in **4.83 s** (p90 **12.15 s**). Peak memory remains near **3,536.5 MiB** at the median and reaches **5,922.7 MiB** in `ChemPaperLib.Structure.StereoisomerCounting`.
+- **Tactic and kernel hotspots dominate over imports**: Import loading across the Top-20 stays within **1.76s–3.31s**; dominant costs come from heavy tactic execution (`decide`, `refine`, `rewriteSeq`, `exact`, `simpa`, `congr`, `change`), `Mathlib.Meta.FunProp.funPropTac._boxed` interpretation, `norm_num` interpretation, and kernel `type checking`.
+- **Domain aggregate isolation**: Importing the domain aggregate entries for `Foundations + Kinetics + ChemicalEngineering` (**99 modules / 35,813 lines**) excludes the heaviest build hotspots such as `ChemPaperLib.QuantumChemistry.JahnTeller` (80.58 s), `ChemPaperLib.Structure.StereoisomerCounting` (79.03 s), and `ChemPaperLib.Dynamics.HopfBifurcation` (43.33 s)—only `WeylInequalities` (#12, 23.59 s) and `CourantFischer` (#14, 21.88 s) from the Top-20 fall within that aggregate. By contrast, importing the full `ChemPaperLib.Dynamics` aggregate brings in `HopfBifurcation` (#3, 43.33 s) along with `CenterManifold` (#4, 42.19 s), `PoincareBendixson` (#8, 27.30 s), and `StableManifold` (#13, 22.01 s).

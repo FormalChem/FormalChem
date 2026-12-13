@@ -12,16 +12,16 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - `infrastructure_module`：审计未登记为目录条目的基础依赖模块（`entry_id: null`，如 `ChemPaperLib/Foundations/Premises.lean`）；此类记录在文末单独成节，**绝不计入** `proved` 覆盖率的分子或分母。
 2. **只追加版本编号（`record_id`）**：
    - 目录条目使用 `SA-<entry_id>-v<n>`，基础设施模块使用 `SA-INFRA-<Module>-v<n>`；**既有记录永不原地修改**。
-   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。下方的 `derived_status` 列与覆盖率摘要是在提交 **`77c4469cf3285981e6071408a87be529886de6ec`** 处计算的**静态 Markdown 快照**（现有 `scripts/check_repo.py` 尚未读取本文件或在 CI 中自动重算）；凡 PR 修改了任意 `watched_files` 路径、改动了已审条目在 `formalization.yaml` 中的 `verified_declarations`，或追加了新版本 `v<n>` 记录，均须同步重算并更新快照。
+   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。下方的 `derived_status` 列与覆盖率摘要是在提交 **`620b4b4ba67f82766f1aef1448e9a852e3248c7c`** 处计算的**静态 Markdown 快照**（现有 `scripts/check_repo.py` 尚未读取本文件或在 CI 中自动重算）；凡 PR 修改了任意 `watched_files` 路径、改动了已审条目在 `formalization.yaml` 中的 `verified_declarations`，或追加了新版本 `v<n>` 记录，均须同步重算并更新快照。
 3. **双条件失效规则**：
    - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空；**或**
      2. **声明集合漂移**（`catalog_entry` 强制）：该条目在目标 `HEAD` 的 `formalization.yaml` 中完整 `verified_declarations` 全名（FQN）集合与记录冻结的 `audited_declarations` 存在任意增、删或改名。
-   - **当前快照非失效核验（`77c4469c`）**：对其余 16 条 `v1` 目录记录及 `SA-INFRA-Premises-v1`（均锚定于 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`），`git diff --name-only 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da..77c4469cf3285981e6071408a87be529886de6ec -- <watched_files>` 均为空，且其在 `77c4469c` 的 `formalization.yaml` 中 `verified_declarations` 集合与 `audited_declarations` 完全一致。此前 `v1` 标为 `needs_revision` 的条目（`M4-W1-SpinHalf`，其目录标题与中英文域摘要行已由 PR #66 修正）以及 4 条仅因监听 `docs/domains.md` 而转为 `stale` 的条目（`M2-GibbsPhaseRule`、`M4-W2-HammettEquation`、`M3-Chromatography`、`M4-W5-HenryLaw`），均已在 `77c4469cf3285981e6071408a87be529886de6ec` 上追加独立双盲 `v2` 记录（监听文件零变动、声明集合零漂移）。因此全部 21 条最新目录记录（16 条 `v1` + 5 条 `v2`）与 `SA-INFRA-Premises-v1` 在 `77c4469c` 处的 `derived_status` 均为 `current`，5 条保留的历史 `v1` 记录派生为 `superseded`。
+   - **当前快照非失效核验（`620b4b4b`）**：对全部 21 条既有最新目录记录（16 条锚定于 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da` 的 `v1` 记录与 5 条锚定于 `77c4469cf3285981e6071408a87be529886de6ec` 的 `v2` 记录）以及 `SA-INFRA-Premises-v1`（锚定于 `9708f572`），`git diff --name-only <audited_commit>..620b4b4ba67f82766f1aef1448e9a852e3248c7c -- <watched_files>` 均为空，且其在 `620b4b4b` 的 `formalization.yaml` 中 `verified_declarations` 集合与 `audited_declarations` 完全一致。此前全部 18 条待审 Tier-0 目录条目（847 条已登记声明）均已在 `620b4b4ba67f82766f1aef1448e9a852e3248c7c` 上追加独立双盲 `v1` 记录（监听文件零变动、声明集合零漂移）。因此全部 39 条最新 Tier-0 目录记录（34 条 `v1` + 5 条 `v2`）与 `SA-INFRA-Premises-v1` 在 `620b4b4b` 处的 `derived_status` 均为 `current`，5 条保留的历史 `v1` 记录派生为 `superseded`。
 4. **双盲汇总口径与只读审计边界**：
-   - 每个被审对象均在其记录的 `audited_commit` 上（`v1` 记录为 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`，追加的 `v2` 记录为 `77c4469cf3285981e6071408a87be529886de6ec`）由两个异构模型（**Claude Opus 5.5** 与 **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
+   - 每个被审对象均在其记录的 `audited_commit` 上（首批 `v1` 记录为 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`，复审/刷新 `v2` 记录为 `77c4469cf3285981e6071408a87be529886de6ec`，本批补全的 18 条 Tier-0 `v1` 记录为 `620b4b4ba67f82766f1aef1448e9a852e3248c7c`）由两个异构模型（**Claude Opus 5.5** 与 **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
    - 每条记录原样保留双方独立结论（`auditors.claude_opus_5_5`、`auditors.gpt_6_2_astra`），联合结论 `verdict` 按保守原则取较严者（`needs_revision` > `verified_with_caveats` > `verified_faithful`）。
-   - 对 21 条已登记的 `catalog_entry` 记录，其 `standard_only` 公理档位来自仓库 CI 在 `audited_commit` 上的校验结果（`scripts/check_repo.py` → `scripts/verify_axioms.sh`）。各双盲语义审稿会话均未触发项目重构建，也未重跑 `scripts/verify_axioms.sh`；此外，在首批试点（5 条目录条目 + `Foundations/Premises.lean`）中，GPT-6.2-Astra 会话额外执行了只读 `lean --stdin` `#print axioms` 查询以及针对 `ChemPaperLib.Foundations.Premises` 命名空间全部 108 个常量的 `Lean.collectAxioms` 扫描（6 次调用均退出 `0`，观测公理并集均为 `{propext, Classical.choice, Quot.sound}`）。
+   - 对全部 39 条已登记的 `catalog_entry` 记录，其 `standard_only` 公理档位来自仓库 CI 在 `audited_commit` 上的校验结果（`scripts/check_repo.py` → `scripts/verify_axioms.sh`）。各双盲语义审稿会话均未触发项目重构建，也未重跑 `scripts/verify_axioms.sh`；此外，在首批试点（5 条目录条目 + `Foundations/Premises.lean`）中，GPT-6.2-Astra 会话额外执行了只读 `lean --stdin` `#print axioms` 查询以及针对 `ChemPaperLib.Foundations.Premises` 命名空间全部 108 个常量的 `Lean.collectAxioms` 扫描（6 次调用均退出 `0`，观测公理并集均为 `{propext, Classical.choice, Quot.sound}`）。
 
 ## 覆盖率摘要
 
@@ -30,18 +30,20 @@ Tier-0 核心审计名单共包含 **39 条去重 `proved` 目录条目**：**14
 | 指标 | 数量 | 占 Tier-0（39）比例 | 说明 |
 |---|---:|---:|---|
 | Tier-0 去重 `proved` 分母 | **39** | 100.0% | A 组 14 + B 组 12 + C 组 13 |
-| `current` 通过（`full_registered_decls`，`77c4469c` 未失效） | **21** | **53.8%** | **6** 条 `verified_faithful` + **15** 条 `verified_with_caveats` |
-| `needs_revision`（当前有效，不计入通过分子） | **0** | 0.0% | `SA-M4-W1-SpinHalf-v1` 已由 PR #66 修正并被 `SA-M4-W1-SpinHalf-v2` 替代 |
-| `pending`（Tier-0 待审余额） | **18** | 46.2% | 见下方待审条目表 |
+| Tier-0 已审（`full_registered_decls`，`620b4b4b` 未失效） | **39** | **100.0%** | **34** 条通过 + **5** 条 `needs_revision`（**0** 条 `pending`、**0** 条 `stale`） |
+| `current` 通过（`full_registered_decls`，`620b4b4b` 未失效） | **34** | **87.2%** | **11** 条 `verified_faithful` + **23** 条 `verified_with_caveats` |
+| `needs_revision`（当前有效，不计入通过分子） | **5** | **12.8%** | 全部 5 项均为伴随论文文档/目录措辞精确度问题（零 Lean 证明缺陷）；见下方待修正队列 |
+| `pending`（Tier-0 待审余额） | **0** | 0.0% | Tier-0 名单 100% 审完（其余 486 条非 Tier-0 `proved` 条目待核定） |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 在 `77c4469c` 处全部 22 条当前记录零文件漂移、零声明漂移 |
+| `stale`（已失效） | **0** | 0.0% | 在 `620b4b4b` 处全部 40 条当前记录（39 条目录 + 1 条基础设施）零文件漂移、零声明漂移 |
 | `superseded`（历史替代） | **5** | — | 保留的历史 `v1` 记录（`M4-W1-SpinHalf`、`M2-GibbsPhaseRule`、`M4-W2-HammettEquation`、`M3-Chromatography`、`M4-W5-HenryLaw`） |
-| 已审目录条目覆盖已登记声明总数（21 个不同条目） | **467** | — | 与 `77c4469c` 的 `formalization.yaml` 100% FQN 精确一致 |
+| 已审目录条目覆盖已登记声明总数（39 个不同条目） | **1,314** | — | 既有 467 + 新增 847；与 `620b4b4b` 的 `formalization.yaml` 100% FQN 精确一致 |
 | 基础设施模块记录（不计入 `proved` 比例） | **1** | — | `SA-INFRA-Premises-v1`（`verified_faithful`、`current`，12 条顶层声明） |
+| 登记簿累计追加记录总数 | **45** | — | 21 条首批 `v1` + 5 条 `v2` + 18 条补全 `v1` + 1 条基础设施 `v1` |
 
-> **已解决项（`SA-M4-W1-SpinHalf-v1` → [`SA-M4-W1-SpinHalf-v2`](#sa-m4-w1-spinhalf-v2)）**：此前 `v1` 唯一标为 `needs_revision` 的 `M4-W1-SpinHalf`（`formalization.yaml` 及 `docs/domains.md` 原文将 Bloch 球面映射误写为“双射”并提及“方向谱”）已在 PR #66 中修正，目录标题与中英文域摘要行现与 Lean 实际证明严格一致（三坐标轴 `k : Fin 3` 上的谱与 `bloch_sphere_surjective` 球面满射）。两位独立审计方在 `77c4469c` 复审后均给出 `verified_faithful`，正式替代 [`SA-M4-W1-SpinHalf-v1`](#sa-m4-w1-spinhalf-v1)，使 Tier-0 `current` 通过覆盖率提升至 **21 / 39（53.8%）**，当前有效 `needs_revision` 归零。
+> **已解决项（`SA-M4-W1-SpinHalf-v1` → [`SA-M4-W1-SpinHalf-v2`](#sa-m4-w1-spinhalf-v2)）**：此前唯一 `v1` `needs_revision` 项 `M4-W1-SpinHalf` 已由 PR #66 修正并在 `77c4469c` 复审为 `verified_faithful`。随着其余 18 条 Tier-0 条目在 `620b4b4b` 全部完成双盲审计，Tier-0 已审覆盖率达到 **39 / 39（100.0%）**（**34 / 39 = 87.2%** 通过，**5 / 39 = 12.8%** `needs_revision`，5 项均为伴随论文文档/目录措辞问题、零 Lean 证明缺陷）。
 
-## 已审 Tier-0 目录条目总表（21 条）
+## 已审 Tier-0 目录条目总表（39 条）
 
 | 记录 ID | 条目 ID | 分组 | 模块 / 路径 | 声明数 | Claude Opus 5.5 | GPT-6.2-Astra | 联合结论 | 派生状态 |
 |---|---|---|---|---:|---|---|---|---|
@@ -56,20 +58,38 @@ Tier-0 核心审计名单共包含 **39 条去重 `proved` 目录条目**：**14
 | [`SA-M4-W1-SpinHalf-v2`](#sa-m4-w1-spinhalf-v2) | `M4-W1-SpinHalf` | A 组（枢纽） | `ChemPaperLib/QuantumChemistry/SpinHalf.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
 | [`SA-M4-W1-LangmuirIsotherm-v1`](#sa-m4-w1-langmuirisotherm-v1) | `M4-W1-LangmuirIsotherm` | A 组（枢纽） | `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean` | 25 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M3-MolecularGraph-v1`](#sa-m3-moleculargraph-v1) | `M3-MolecularGraph` | A 组（枢纽） | `ChemPaperLib/Structure/MolecularGraph.lean` | 11 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-M2-GibbsDuhem-v1`](#sa-m2-gibbsduhem-v1) | `M2-GibbsDuhem` | A 组（枢纽） | `ChemPaperLib/Thermodynamics/GibbsDuhem.lean` | 7 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
+| [`SA-M2-Stoichiometry-v1`](#sa-m2-stoichiometry-v1) | `M2-Stoichiometry` | A 组（枢纽） | `ChemPaperLib/Foundations/Stoichiometry.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
+| [`SA-M4-W5-MicrocanonicalEnsemble-v1`](#sa-m4-w5-microcanonicalensemble-v1) | `M4-W5-MicrocanonicalEnsemble` | A 组（枢纽） | `ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-Conjecture-UniversalIonization-v1`](#sa-conjecture-universalionization-v1) | `Conjecture-UniversalIonization` | B 组（伴随论文） | `Conjectures/UniversalIonization` | 62 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-Conjecture-ElectrocatalysisGlobalLimits-v1`](#sa-conjecture-electrocatalysisgloballimits-v1) | `Conjecture-ElectrocatalysisGlobalLimits` | B 组（伴随论文） | `Conjectures/ElectrocatalysisGlobalLimits` | 51 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-Conjecture-LowerEndotacticPersistence-v1`](#sa-conjecture-lowerendotacticpersistence-v1) | `Conjecture-LowerEndotacticPersistence` | B 组（伴随论文） | `Conjectures/LowerEndotacticPersistence` | 14 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
 | [`SA-Conjecture-PerdewSun-ExactExchangeBound-v1`](#sa-conjecture-perdewsun-exactexchangebound-v1) | `Conjecture-PerdewSun-ExactExchangeBound` | B 组（伴随论文） | `Conjectures/PerdewSunFx` | 61 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-Conjecture-LJ8-GlobalOptimality-v1`](#sa-conjecture-lj8-globaloptimality-v1) | `Conjecture-LJ8-GlobalOptimality` | B 组（伴随论文） | `Conjectures/LJ8GlobalMin` | 78 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-Conjecture-Be-IonizationBound-v1`](#sa-conjecture-be-ionizationbound-v1) | `Conjecture-Be-IonizationBound` | B 组（伴随论文） | `Conjectures/BeIonization` | 23 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v1`](#sa-conjecture-muller-atomicq2-powerthreshold-v1) | `Conjecture-Muller-AtomicQ2-PowerThreshold` | B 组（伴随论文） | `Conjectures/MullerQ2Atomic` | 149 | `verified_with_caveats` | `needs_revision` | **`needs_revision`** | `current` |
+| [`SA-Conjecture-2DLJ5to7-GlobalOptimality-v1`](#sa-conjecture-2dlj5to7-globaloptimality-v1) | `Conjecture-2DLJ5to7-GlobalOptimality` | B 组（伴随论文） | `Conjectures/MorseAnd2DLJ` | 106 | `verified_with_caveats` | `needs_revision` | **`needs_revision`** | `current` |
+| [`SA-Conjecture-CatalysisHopf-ERK-v1`](#sa-conjecture-catalysishopf-erk-v1) | `Conjecture-CatalysisHopf-ERK` | B 组（伴随论文） | `Conjectures/CatalysisHopfERK` | 102 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `current` |
+| [`SA-Conjecture-PhaseEq-NRTL-Wilson-v1`](#sa-conjecture-phaseeq-nrtl-wilson-v1) | `Conjecture-PhaseEq-NRTL-Wilson` | B 组（伴随论文） | `Conjectures/PhaseEqThermo` | 106 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-Conjecture-FancherHorowitz-TUR-v1`](#sa-conjecture-fancherhorowitz-tur-v1) | `Conjecture-FancherHorowitz-TUR` | B 组（伴随论文） | `Conjectures/FancherHorowitz` | 63 | `verified_with_caveats` | `needs_revision` | **`needs_revision`** | `current` |
+| [`SA-Conjecture-Mohar-MedianEigenvalues-v1`](#sa-conjecture-mohar-medianeigenvalues-v1) | `Conjecture-Mohar-MedianEigenvalues` | B 组（伴随论文） | `Conjectures/Mohar` | 64 | `verified_with_caveats` | `needs_revision` | **`needs_revision`** | `current` |
 | [`SA-M4-W1-NernstEquation-v1`](#sa-m4-w1-nernstequation-v1) | `M4-W1-NernstEquation` | C 组（物理定律） | `ChemPaperLib/Electrochemistry/NernstEquation.lean` | 23 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M5-W25-ThermalDesorption-v1`](#sa-m5-w25-thermaldesorption-v1) | `M5-W25-ThermalDesorption` | C 组（物理定律） | `ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean` | 40 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M2-GibbsPhaseRule-v2`](#sa-m2-gibbsphaserule-v2) | `M2-GibbsPhaseRule` | C 组（物理定律） | `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean` | 17 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
 | [`SA-M4-W2-HammettEquation-v2`](#sa-m4-w2-hammettequation-v2) | `M4-W2-HammettEquation` | C 组（物理定律） | `ChemPaperLib/OrganicAndInorganic/HammettEquation.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M3-Chromatography-v2`](#sa-m3-chromatography-v2) | `M3-Chromatography` | C 组（物理定律） | `ChemPaperLib/AnalyticalChemistry/Chromatography.lean` | 19 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
 | [`SA-M4-W5-HenryLaw-v2`](#sa-m4-w5-henrylaw-v2) | `M4-W5-HenryLaw` | C 组（物理定律） | `ChemPaperLib/ChemicalEngineering/HenryLaw.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-M5-W34-ClapeyronEquation-v1`](#sa-m5-w34-clapeyronequation-v1) | `M5-W34-ClapeyronEquation` | C 组（物理定律） | `ChemPaperLib/Thermodynamics/ClapeyronEquation.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
+| [`SA-M5-W34-VanTHoffEquation-v1`](#sa-m5-w34-vanthoffequation-v1) | `M5-W34-VanTHoffEquation` | C 组（物理定律） | `ChemPaperLib/Thermodynamics/VanTHoffEquation.lean` | 13 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
+| [`SA-M4-W5-DulongPetit-v1`](#sa-m4-w5-dulongpetit-v1) | `M4-W5-DulongPetit` | C 组（物理定律） | `ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean` | 16 | `verified_with_caveats` | `verified_faithful` | **`verified_with_caveats`** | `current` |
+| [`SA-M4-W10-OsmoticVirial-v1`](#sa-m4-w10-osmoticvirial-v1) | `M4-W10-OsmoticVirial` | C 组（物理定律） | `ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-M3-FloryHuggins-v1`](#sa-m3-floryhuggins-v1) | `M3-FloryHuggins` | C 组（物理定律） | `ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean` | 24 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-M4-W16-TransitionStateTheory-v1`](#sa-m4-w16-transitionstatetheory-v1) | `M4-W16-TransitionStateTheory` | C 组（物理定律） | `ChemPaperLib/Kinetics/TransitionStateTheory.lean` | 15 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-M5-W33-DetailedBalance-v1`](#sa-m5-w33-detailedbalance-v1) | `M5-W33-DetailedBalance` | C 组（物理定律） | `ChemPaperLib/Kinetics/DetailedBalance.lean` | 19 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
 
 ### 保留的历史 `superseded` 记录（5 条）
 
-遵循只追加不改写原则，以下 5 条 `v1` 记录在日志中逐字节保留（保留其原始 `9708f572` 快照 YAML），在 `77c4469c` 处的派生状态为 `superseded`：
+遵循只追加不改写原则，以下 5 条 `v1` 记录在日志中逐字节保留（保留其原始 `9708f572` 快照 YAML），在 `620b4b4b` 处的派生状态为 `superseded`：
 
 | 历史记录 | 条目 ID | `v1` 结论 | 替代记录 | 原因 |
 |---|---|---|---|---|
@@ -79,30 +99,21 @@ Tier-0 核心审计名单共包含 **39 条去重 `proved` 目录条目**：**14
 | [`SA-M3-Chromatography-v1`](#sa-m3-chromatography-v1) | `M3-Chromatography` | `verified_faithful` | [`SA-M3-Chromatography-v2`](#sa-m3-chromatography-v2) | `v1` 监听全局 `docs/domains.md`；在 `77c4469c` 刷新 |
 | [`SA-M4-W5-HenryLaw-v1`](#sa-m4-w5-henrylaw-v1) | `M4-W5-HenryLaw` | `verified_with_caveats` | [`SA-M4-W5-HenryLaw-v2`](#sa-m4-w5-henrylaw-v2) | `v1` 监听全局 `docs/domains.md`；在 `77c4469c` 刷新 |
 
-## 待审 Tier-0 目录条目（18 条）
+## 待审 Tier-0 目录条目（0 条）
 
-以下 18 条 Tier-0 `proved` 条目尚未完成双模型盲审，当前状态为 `pending`（待核定）。
+全部 **39 / 39（100.0%）** 条 Tier-0 `proved` 目录条目均已在 `620b4b4b` 完成独立双模型盲审（Tier-0 `pending` 为 **0**）。[`formalization.yaml`](../../formalization.yaml) 中其余 **486** 条非 Tier-0 `proved` 条目（`525 - 39`）仍处于 `pending`（待核定），留待 Tier-1 审计扩展。
 
-| # | 条目 ID | 分组 | 领域 | 路径 | 声明数 | 状态 |
-|---:|---|---|---|---|---:|---|
-| 1 | `M2-GibbsDuhem` | A 组（枢纽） | `Thermodynamics` | `ChemPaperLib/Thermodynamics/GibbsDuhem.lean` | 7 | `pending` |
-| 2 | `M2-Stoichiometry` | A 组（枢纽） | `Foundations` | `ChemPaperLib/Foundations/Stoichiometry.lean` | 15 | `pending` |
-| 3 | `M4-W5-MicrocanonicalEnsemble` | A 组（枢纽） | `StatisticalMechanics` | `ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean` | 16 | `pending` |
-| 4 | `Conjecture-LJ8-GlobalOptimality` | B 组（伴随论文） | `Structure` | `Conjectures/LJ8GlobalMin` | 78 | `pending` |
-| 5 | `Conjecture-Be-IonizationBound` | B 组（伴随论文） | `QuantumChemistry` | `Conjectures/BeIonization` | 23 | `pending` |
-| 6 | `Conjecture-Muller-AtomicQ2-PowerThreshold` | B 组（伴随论文） | `QuantumChemistry` | `Conjectures/MullerQ2Atomic` | 149 | `pending` |
-| 7 | `Conjecture-2DLJ5to7-GlobalOptimality` | B 组（伴随论文） | `Structure` | `Conjectures/MorseAnd2DLJ` | 106 | `pending` |
-| 8 | `Conjecture-CatalysisHopf-ERK` | B 组（伴随论文） | `Kinetics` | `Conjectures/CatalysisHopfERK` | 102 | `pending` |
-| 9 | `Conjecture-PhaseEq-NRTL-Wilson` | B 组（伴随论文） | `Thermodynamics` | `Conjectures/PhaseEqThermo` | 106 | `pending` |
-| 10 | `Conjecture-FancherHorowitz-TUR` | B 组（伴随论文） | `StatisticalMechanics` | `Conjectures/FancherHorowitz` | 63 | `pending` |
-| 11 | `Conjecture-Mohar-MedianEigenvalues` | B 组（伴随论文） | `Structure` | `Conjectures/Mohar` | 64 | `pending` |
-| 12 | `M5-W34-ClapeyronEquation` | C 组（物理定律） | `Thermodynamics` | `ChemPaperLib/Thermodynamics/ClapeyronEquation.lean` | 15 | `pending` |
-| 13 | `M5-W34-VanTHoffEquation` | C 组（物理定律） | `Thermodynamics` | `ChemPaperLib/Thermodynamics/VanTHoffEquation.lean` | 13 | `pending` |
-| 14 | `M4-W5-DulongPetit` | C 组（物理定律） | `MaterialsAndSolidState` | `ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean` | 16 | `pending` |
-| 15 | `M4-W10-OsmoticVirial` | C 组（物理定律） | `PolymerAndSoftMatter` | `ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean` | 16 | `pending` |
-| 16 | `M3-FloryHuggins` | C 组（物理定律） | `PolymerAndSoftMatter` | `ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean` | 24 | `pending` |
-| 17 | `M4-W16-TransitionStateTheory` | C 组（物理定律） | `Kinetics` | `ChemPaperLib/Kinetics/TransitionStateTheory.lean` | 15 | `pending` |
-| 18 | `M5-W33-DetailedBalance` | C 组（物理定律） | `Kinetics` | `ChemPaperLib/Kinetics/DetailedBalance.lean` | 19 | `pending` |
+## 可执行的 `needs_revision` 修正队列（5 条）
+
+当前全部 5 项 `needs_revision` 结论均为伴随论文的文档、复现命令或目录标题措辞精确度问题（**0 条损坏的 Lean 证明**，**0** `sorry`/`axiom`/`native_decide`）。修正下表所列文本并追加双盲 `v2` 复审记录，即可将 Tier-0 通过率推进至 **39 / 39（100.0%）**：
+
+| # | 记录 / 条目 ID | 套件路径 | 文档 / 目录措辞问题 | `v2` 复审最小修正方向 |
+|---:|---|---|---|---|
+| 1 | [`SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v1`](#sa-conjecture-muller-atomicq2-powerthreshold-v1) | `Conjectures/MullerQ2Atomic` | `formalization.yaml` 与 `PAPERS.md:34` 遗漏双侧 CHF 与幂泛函结论的模型接口条件限定及外部 FLSS (2007) Prop. 12 `α = 1/2` 端点；`paper/sections/05_chf.tex:58–60` 误称“无空间重叠”（实为相反自旋轨道正交）；残留 `Lean v4.34.1` | 在目录与 `PAPERS.md` 补齐模型前提并标明 FLSS Prop. 12；更正 `05_chf.tex:58–60`；更新 `v4.34.1` → `v4.36.0` |
+| 2 | [`SA-Conjecture-2DLJ5to7-GlobalOptimality-v1`](#sa-conjecture-2dlj5to7-globaloptimality-v1) | `Conjectures/MorseAnd2DLJ` | `paper/main.tex:78` 无限定将 `LJ_5`/`LJ_6` 最优结构标为 `C_s`（正文及 `master_lj2d_4_7_report.json` 中 `point_group` 为 `null`，仅参考几何具 `C_s`）；`main.tex:605` 称三文件*每条*刚性定理均限 `CollisionFree`（`sliced_hessian_strict_minimum` 不含）；残留 `Lean 4.34.1` | 在 `main.tex:78` 将 `C_s` 限定于参考几何；在 `main.tex:605` 收窄至构型级定理；更新 `4.34.1` → `v4.36.0` |
+| 3 | [`SA-Conjecture-CatalysisHopf-ERK-v1`](#sa-conjecture-catalysishopf-erk-v1) | `Conjectures/CatalysisHopfERK` | `DERIVATION.md:252` 将 `P_7` 误写为“五个正根”（实为 6 个正根：5 个物理正根 + `(3.69, 3.70)` 内 1 个非物理正根）；`paper/main.tex:1136` 缺 `--profile standard_only` 与 `Conjectures.` 前缀；残留 `Lean 4.34.1`；`main.tex` 专论 8 条 ERK 定理而 `PAPERS.md:36` 计 102 条 | `DERIVATION.md:252` 改为“五个物理正根”；修正 `main.tex:1136` 命令并更新 `4.34.1` → `v4.36.0`；明示 8/102 子套件对应 |
+| 4 | [`SA-Conjecture-FancherHorowitz-TUR-v1`](#sa-conjecture-fancherhorowitz-tur-v1) | `Conjectures/FancherHorowitz` | `DERIVATION.md:17` 误称 `1/4` 由严格正有限速率“达到”（Lean 证任意逼近 `\|obsResponse - 1/4\| < δ`，该定理未确立有限正速率下的精确达到）；`paper/main.tex:143` 未标明 `N ≤ 5` SI 定理 1 枚举与 `1/4` 下界的外部计算分层；`main.tex:728, 737` 未区分 `224` 条公共定理与 `formalization.yaml` 已登记 `63` 条的口径，且残留 `FancherHorowitz.lean` 与 `v4.34.1` | `DERIVATION.md:17` 改为任意逼近；在 `main.tex:143` 补齐外部枚举与下界分层；在 `main.tex:728, 737` 保留双计数并明示口径（24 个 Lean 文件共 `224` 条公共定理 / `formalization.yaml` 登记 `63` 条），同步 `Main.lean`、`v4.36.0` |
+| 5 | [`SA-Conjecture-Mohar-MedianEigenvalues-v1`](#sa-conjecture-mohar-medianeigenvalues-v1) | `Conjectures/Mohar` | `paper/main.tex:118` 将 `λ_ℓ(G_0) = -2` 整项标为 Lean 核验（Lean 证 `≤ -2`，等号属解析推导）；`main.tex:168, 781–795` 将 78 顶点图迹标为 Lean 核验（`Conjecture62Extensions.lean` 硬编码 9 元组）；`main.tex:64, 823` 命名空间拆为 `7/53/4` 而非 `17/43/4` 并引用不存在的 `verify_mohar.sh`/`verify_extensions.sh` | 在 `main.tex:118` 区分 Lean `≤ -2` 与解析 `= -2`；在 `main.tex:168, 781–795` 标明图→矩为外部计算；在 `main.tex:64, 823` 修正 `17/43/4` 与实际脚本名 |
 
 ## 目录条目审计记录（`audit_kind: catalog_entry`）
 
@@ -1768,6 +1779,1980 @@ scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineerin
   ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_hasDerivAt ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_solution_enthalpy ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_henry_ratio \
   ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_independent ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_exp_transfer ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_heat_released \
   ChemPaperLib.ChemicalEngineering.HenryLaw.modelAssumptions_nonempty
+```
+
+## 追加的 v1 Tier-0 补全审计记录（620b4b4b）
+
+以下 18 条独立双盲 `v1` 记录均锚定于 `audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c`，将 39 条 Tier-0 核心名单的双模型语义审计覆盖率补齐至 100%（新增 **847** 条已登记声明，覆盖剩余 3 条 A 组高引用枢纽、7 条 C 组物理定律与 8 套 B 组伴随论文猜想套件；零 `sorry`、`admit`、`axiom`、`native_decide`、`unsafe`、`opaque`、`implemented_by` 或 `@[extern]`）。沿用 `v2` 记录确立的 `watched_files` 策略，全局汇总表（`docs/domains.md`、`docs/zh-CN/domains.md`、`formalization.yaml`、`PAPERS.md`、`PROOFS.md`）不列入 `watched_files`（声明集合漂移仍由规则 2 与 `formalization.yaml` 逐项比对把关），每条记录监听自身 Lean 模块、仓内直接导入依赖、条目专属文档与证书文件以及 `lake-manifest.json` 和 `lean-toolchain`。
+
+### SA-M2-GibbsDuhem-v1
+
+```yaml
+record_id: SA-M2-GibbsDuhem-v1
+audit_kind: catalog_entry
+entry_id: M2-GibbsDuhem
+module: ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+  - ChemPaperLib/Thermodynamics/OpenThermodynamics.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 7
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.euler_homogeneous_one
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.intensiveResidual_apply
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.internalEnergy_fderiv_apply
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.euler_internalEnergy
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.gibbsDuhem_intensiveResidual
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.gibbsDuhem_differential
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.freeEnergy_hasFDerivAt
+```
+
+- **`checks.symbol`**：7 条已登记 FQN 均在 `ChemPaperLib.Thermodynamics.GibbsDuhem` 中唯一对应公开定理（源码无未登记公开定理），零 `sorry`/`axiom`/`native_decide`。`State ι := ℝ × ℝ × (ι → ℝ)` 编码 `(S, V, n)`；`intensiveVariables U x = (∂U/∂S, -∂U/∂V, ∂U/∂n_i)` 遵循力学符号约定 `p = -∂U/∂V`，`intensiveResidual z q = z_S q_T - z_V q_p + ∑ z_{n_i} q_{μ_i}` 还原 Gibbs 配对。`euler_homogeneous_one` 与 `euler_internalEnergy` 证明 `U = TS - pV + ∑ μ_i n_i`；`gibbsDuhem_intensiveResidual` 与 `gibbsDuhem_differential` 沿可微状态与强度路径导出 `S dT - V dp + ∑ n_i dμ_i = 0`；`freeEnergy_hasFDerivAt` 将 `OpenThermodynamics.LocalDetailedBalance` 的化学势适配为全 Fréchet 导数。
+- **`checks.premises`**：`euler_homogeneous_one` 与 `euler_internalEnergy` 要求 `ExtensiveOn U D`（`D` 开、对正缩放封闭且 `U(a • x) = a · U x`）、`DifferentiableOn ℝ U D` 与 `x ∈ D`（可微性与一次齐次性均实质起作用：`U(x, y) = x + |y|` 沿正射线一次齐次，但在 `(1, 0)` 处 Lean `fderiv` 取默认值 `0`；`U(s) = s²` 在 `s = 1` 处 `1 ≠ 2`；注：`ExtensiveOn.smul_mem` 在 `euler_homogeneous_one` 中未被单独调用）。`intensiveResidual_apply` 与 `internalEnergy_fderiv_apply` 无可微前提。`gibbsDuhem_*` 另要求 `HasDerivAt x v t`、`HasDerivAt (intensiveVariables U ∘ x) dq t` 与 `x t ∈ D`（随意指定非真导数 `dq` 会破坏等式）。`freeEnergy_hasFDerivAt` 接受 `LocalDetailedBalance L`、`Φ` 在 `x` 处可微以及显式偏导匹配前提 `hμ : ∂Φ/∂x_i = L.muX x i`（去掉 `hμ`，取 `Φ = 0, muX = 1` 即反例）。线性模型 `U(S, V, n) = S - 2V + ∑ n_i` 见证非空。
+- **`checks.strength`**：任意赋范实向量空间上的无维数一阶分析（不依赖基选取、凸性或维数上界），在广延开锥内每一点（含开域内的 `V = 0, n_i = 0` 点）均精确成立；`internalEnergy_fderiv_apply` 无需广延性即可对 `fderiv ℝ U x` 做坐标展开。
+- **`boundaries`**：仅限一阶微分恒等式，不含二阶热力学稳定性、内能凸性或相律（见 `M2-GibbsPhaseRule`）。`internalEnergy_fderiv_apply` 展开 Lean 全函数化 `fderiv`（不可微点默认 `0`，如 `|S|` 在原点），本身不断言可微性。`freeEnergy_hasFDerivAt` 将 `hμ` 作为显式输入，既未从动力学构造 `Φ`，也未由局部细致平衡证明梯度场可积。
+- **`evidence`**：一手文献：Gibbs, *On the Equilibrium of Heterogeneous Substances* (1876–1878)；Callen, *Thermodynamics and an Introduction to Thermostatistics*, 第 2 版 (1985), 第 1–3 章；Euler 齐次函数定理。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.GibbsDuhem \
+  ChemPaperLib.Thermodynamics.GibbsDuhem.euler_homogeneous_one ChemPaperLib.Thermodynamics.GibbsDuhem.intensiveResidual_apply ChemPaperLib.Thermodynamics.GibbsDuhem.internalEnergy_fderiv_apply \
+  ChemPaperLib.Thermodynamics.GibbsDuhem.euler_internalEnergy ChemPaperLib.Thermodynamics.GibbsDuhem.gibbsDuhem_intensiveResidual ChemPaperLib.Thermodynamics.GibbsDuhem.gibbsDuhem_differential \
+  ChemPaperLib.Thermodynamics.GibbsDuhem.freeEnergy_hasFDerivAt
+```
+
+### SA-M2-Stoichiometry-v1
+
+```yaml
+record_id: SA-M2-Stoichiometry-v1
+audit_kind: catalog_entry
+entry_id: M2-Stoichiometry
+module: ChemPaperLib/Foundations/Stoichiometry.lean
+watched_files:
+  - ChemPaperLib/Foundations/Stoichiometry.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.Foundations.Stoichiometry.castRat_apply
+  - ChemPaperLib.Foundations.Stoichiometry.castReal_apply
+  - ChemPaperLib.Foundations.Stoichiometry.ratCastReal_castRat
+  - ChemPaperLib.Foundations.Stoichiometry.stoichSubspace_eq_span_cols
+  - ChemPaperLib.Foundations.Stoichiometry.mem_conservationSubspace_iff
+  - ChemPaperLib.Foundations.Stoichiometry.dotProduct_eq_zero_of_mem_conservationSubspace
+  - ChemPaperLib.Foundations.Stoichiometry.elementBalanced_iff_mul_eq_zero
+  - ChemPaperLib.Foundations.Stoichiometry.mul_eq_zero_iff_range_le_ker
+  - ChemPaperLib.Foundations.Stoichiometry.elementBalanced_iff_range_le_ker
+  - ChemPaperLib.Foundations.Stoichiometry.finrank_conservationSubspace_add_rank
+  - ChemPaperLib.Foundations.Stoichiometry.conservation_on_compatClass
+  - ChemPaperLib.Foundations.Stoichiometry.element_conservation_on_compatClass
+  - ChemPaperLib.Foundations.Stoichiometry.fullStoichMatrix_internal_flux
+  - ChemPaperLib.Foundations.Stoichiometry.fullStoichMatrix_balance_blocks
+  - ChemPaperLib.Foundations.Stoichiometry.openSystem_full_conservation
+```
+
+- **`checks.symbol`**：15 条已登记 FQN 均在 `ChemPaperLib.Foundations.Stoichiometry` 中唯一对应公开定理（源码无未登记公开定理），零 `sorry`/`axiom`/`native_decide`。`StoichMatrix`、`ElementMatrix` 与 `stoichLinMap` 为公开 `abbrev`。`castRat_apply`、`castReal_apply` 与 `ratCastReal_castRat` 验证 `ℤ → ℚ → ℝ` 嵌入一致；`stoichSubspace S = range S.mulVecLin` 等于列张成空间（`stoichSubspace_eq_span_cols`）；`conservationSubspace S = ker (Sᵀ.mulVecLin)` 刻画左零空间守恒不变量（`mem_conservationSubspace_iff`、`dotProduct_eq_zero_of_mem_conservationSubspace`）；`ElementBalanced E S ↔ E * S = 0`（`elementBalanced_iff_mul_eq_zero`）与像核包含等价（`mul_eq_zero_iff_range_le_ker`、`elementBalanced_iff_range_le_ker`）符合标准计量代数；`finrank_conservationSubspace_add_rank` 给出 `dim(ker Sᵀ) + rank S = |species|`；`conservation_on_compatClass`、`element_conservation_on_compatClass`、`fullStoichMatrix_internal_flux`、`fullStoichMatrix_balance_blocks` 与 `openSystem_full_conservation` 确立封闭与开放系统（内部物种 `X`、外部库 `Y`、电子行 `Unit`）的元素/电荷守恒。
+- **`checks.premises`**：要求有限物种与反应指标类型（`Fintype`；元素指标 `ε` 逐元素量化，不要求 `[Fintype ε]`），秩–零化度定理要求底域 `K`（不要求 `S` 满秩）。整数矩阵向实数嵌入经 `exact_mod_cast` 保持并反映零值。反例：去掉 `ElementBalanced`（`E = [1, 1]`、`S = (2, -1)ᵀ`、`c = 0`、`x = S`）得 `E·x = 1 ≠ 0 = E·c`；去掉 `x - c ∈ stoichSubspace`（`S = 0, E = 1, x - c = 1`）破坏守恒；开放系统中 `fullStoichMatrix_balance_blocks` 表明需整体拼接平衡 `E_X S_X + E_Y S_Y + E_e s_e = 0`，而不要求各分块单独为零。非空见证含 `S = (-1, 1)ᵀ, E = (1, 1)` 及 `E_X = E_Y = 1, E_e = 0, S_X = 1, S_Y = -1`。
+- **`checks.strength`**：精确的线性代数与整数算术守恒律，无需速率律、可逆性、热力学或满秩假设；秩–零化度对任意域 `K` 成立，电荷守恒以带符号电子行（`sElectron`）统一处理。
+- **`boundaries`**：限于有限物种与反应集合（元素指标 `ε` 无需有限）。相容类仅为仿射线性条件，守恒定理不要求浓度非负（`x, c ≥ 0`），也不证明存在动力学轨线连接 `c` 与 `x`。元素/电荷矩阵 `E` 由调用者给定，模块不从化学式自动构造 `E`，电子块亦为通用行向量而非具体电荷表。
+- **`evidence`**：一手文献：Aris, *Prolegomena to the Rational Analysis of Systems of Chemical Reactions* (1965)；Smith & Missen, *Chemical Reaction Equilibrium Analysis* (1982)；Famili & Palsson, *Biophys. J.* 85 (2003) 16–26。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.Stoichiometry \
+  ChemPaperLib.Foundations.Stoichiometry.castRat_apply ChemPaperLib.Foundations.Stoichiometry.castReal_apply ChemPaperLib.Foundations.Stoichiometry.ratCastReal_castRat \
+  ChemPaperLib.Foundations.Stoichiometry.stoichSubspace_eq_span_cols ChemPaperLib.Foundations.Stoichiometry.mem_conservationSubspace_iff ChemPaperLib.Foundations.Stoichiometry.dotProduct_eq_zero_of_mem_conservationSubspace \
+  ChemPaperLib.Foundations.Stoichiometry.elementBalanced_iff_mul_eq_zero ChemPaperLib.Foundations.Stoichiometry.mul_eq_zero_iff_range_le_ker ChemPaperLib.Foundations.Stoichiometry.elementBalanced_iff_range_le_ker \
+  ChemPaperLib.Foundations.Stoichiometry.finrank_conservationSubspace_add_rank ChemPaperLib.Foundations.Stoichiometry.conservation_on_compatClass ChemPaperLib.Foundations.Stoichiometry.element_conservation_on_compatClass \
+  ChemPaperLib.Foundations.Stoichiometry.fullStoichMatrix_internal_flux ChemPaperLib.Foundations.Stoichiometry.fullStoichMatrix_balance_blocks ChemPaperLib.Foundations.Stoichiometry.openSystem_full_conservation
+```
+
+### SA-M4-W5-MicrocanonicalEnsemble-v1
+
+```yaml
+record_id: SA-M4-W5-MicrocanonicalEnsemble-v1
+audit_kind: catalog_entry
+entry_id: M4-W5-MicrocanonicalEnsemble
+module: ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+watched_files:
+  - ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.mem_energyShell
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.singleton_probability
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.probability_outside_shell
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.equal_a_priori
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.shell_probability_normalized
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.boltzmann_entropy
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.independent_probability_mul
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.independent_entropy_add
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.entropyProfile_hasDerivAt
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.temperature_eq_inv_entropy_deriv
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.temperature_pos_of_count_growth
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_spectrum_unbounded
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_shell_card
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_entropy_interpolation
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_temperature
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16 条已登记 FQN 均在 `ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble` 中唯一对应公开定理，零 `sorry`/`axiom`/`native_decide`。`energyShell` 按等能条件筛选有限态集，`shellProbability` 定义归一化计数测度 `|event ∩ shell| / |shell|`，导出 `equal_a_priori`、`shell_probability_normalized`、`boltzmann_entropy`（`-k ∑ p log p = k log |shell|`）及直积能壳的乘积概率与熵可加性（`independent_probability_mul`、`independent_entropy_add`）。`entropyProfile k count E = k log(count E)` 与 `temperature = dU/dS` 满足 `entropyProfile_hasDerivAt`、`temperature_eq_inv_entropy_deriv` 及 `temperature_pos_of_count_growth`，并在双振子反对角能壳上实例化（`oscillator_shell_card` 为 `n + 1`，`oscillator_entropy_interpolation` 与 `oscillator_temperature` 得 `(E + 1)/k`）。源码中另有 1 条已证公开定理 `modelAssumptions_bridge` 未列入 16 条已登记声明。
+- **`checks.premises`**：离散成员与单点概率引理（`mem_energyShell`、`singleton_probability`、`probability_outside_shell`、`equal_a_priori`）仅需成员关系；`shell_probability_normalized`、`boltzmann_entropy` 与 `independent_entropy_add` 要求能壳非空（空壳因 Lean `0 / 0 = 0` 破坏归一化，一空壳配二态壳破坏熵可加性 `0 ≠ log 2`；`boltzmann_entropy` 在空壳处仅因 `Real.log 0 = 0` 偶然成立）。`entropyProfile_hasDerivAt` 需 `HasDerivAt count slope E` 与 `0 < count E`（`count(x) = x` 在 `0` 处不可微）；`temperature_eq_inv_entropy_deriv` 需可微性与局部反函数 `U ∘ S =ᶠ id`（仅单点复合相等对 `S(x) = x, U = 0` 失效）；`temperature_pos_of_count_growth` 另需 `0 < k` 与 `0 < slope`（`count = exp(-E)` 得 `T = -1`）。`modelAssumptions_nonempty` 在双振子 `level = 1, k = 1` 处见证非空。
+- **`checks.strength`**（附注）：**附注**：离散能壳的概率归一化、Boltzmann 熵与直积熵加性在任意有限非空能壳上无条件成立（不依赖热力学极限）；但等先验概率来自计数测度定义而非遍历性/Liouville 动力学推导，温度依赖所选连续插值，且连接壳熵、插值熵与正温度的公开定理 `modelAssumptions_bridge` 未在 `formalization.yaml` 中登记。
+- **`boundaries`**：仅限离散计数测度（非相空间 Liouville 测度，不含系综等价或 `N → ∞` 热力学极限）。负温度区制由 `growth : 0 < slope` 排除。离散态计数本身不能唯一决定温度：例如 `count(E) = E + 1` 与 `E + 1 + sin(2πE)/(4π)` 在所有自然数能级上相等，但在 `E = 1` 处导数分别为 `1` 与 `3/2`（`k = 1` 时对应温度 `2` 与 `4/3`）。`modelAssumptions_bridge` 在源码公开但未登记。
+- **`evidence`**：一手文献：Gibbs, *Elementary Principles in Statistical Mechanics* (1902), 第 X 章；Pathria & Beale, *Statistical Mechanics*, 第 3 版, 第 1–2 章。`standard_only` 公理档位由仓库 CI 在 `audited_commit` （`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble \
+  ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.mem_energyShell ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.singleton_probability ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.probability_outside_shell \
+  ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.equal_a_priori ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.shell_probability_normalized ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.boltzmann_entropy \
+  ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.independent_probability_mul ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.independent_entropy_add ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.entropyProfile_hasDerivAt \
+  ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.temperature_eq_inv_entropy_deriv ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.temperature_pos_of_count_growth ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_spectrum_unbounded \
+  ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_shell_card ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_entropy_interpolation ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_temperature \
+  ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.modelAssumptions_nonempty
+```
+
+### SA-M5-W34-ClapeyronEquation-v1
+
+```yaml
+record_id: SA-M5-W34-ClapeyronEquation-v1
+audit_kind: catalog_entry
+entry_id: M5-W34-ClapeyronEquation
+module: ChemPaperLib/Thermodynamics/ClapeyronEquation.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/ClapeyronEquation.lean
+  - ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean
+  - ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.gibbs_molar_properties
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.clapeyron
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.slope_sign_of_entropy_gain
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.clausiusClapeyron
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.finite_volume_correction
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.exact_pressure_strictMonoOn
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.vapour_pressure_strictMonoOn
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.boiling_temperature_order
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.integrated_log_pressure
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.exponential_vapour_pressure
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.inverse_temperature_line
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.boiling_entropy_plot
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.liquid_vapour_example
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.ice_like_melting_example
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.constant_latent_heat_example
+```
+
+- **`checks.symbol`**：15 条已登记 FQN 均在 `ChemPaperLib.Thermodynamics.ClapeyronEquation` 中唯一对应公开定理（源码无未登记公开定理），零 `sorry`/`axiom`/`native_decide`。`molarEntropy = -∂g/∂T`、`molarVolume = ∂g/∂p`、`molarEnthalpy = g + T s` 及有向相变跃变 `jump q = q(second) - q(first)` 均符合单组分相共存约定。`gibbs_molar_properties` 从 `GibbsAt` 恢复 `(s, v, h)`；`clapeyron` 证明 `Δh = T Δs` 与 `dp/dT = Δs/Δv = Δh/(T Δv)`；`slope_sign_of_entropy_gain` 区分 `Δv` 正负号；`clausiusClapeyron` 导出 `d(ln p)/dT = Δh/(R T²)` 与 `d(ln p)/d(1/T) = -Δh/R`；`finite_volume_correction` 给出精确有限体积校正因子 `1/(1 - v_cond/v_vap)`；单调性（`exact_pressure_strictMonoOn`、`vapour_pressure_strictMonoOn`、`boiling_temperature_order`）、常潜热积分式（`integrated_log_pressure`、`exponential_vapour_pressure`、`inverse_temperature_line`、`boiling_entropy_plot`）及三条可实现算例（`liquid_vapour_example`、`ice_like_melting_example`、`constant_latent_heat_example`）均准确一致。
+- **`checks.premises`**：`clapeyron` 要求 `CoexistenceAt`（`T` 邻域内两相势相等且势函数与 `p` 可微）、`0 < T` 及 `Δv ≠ 0`（临界点 `Δv = 0` 或仅单点相交如 `g_1 = 0, g_2 = p - 1, p(T) = T` 均破坏共存斜率推导）。`clausiusClapeyron` 消费 `IdealVapourAt`（`p, T, R > 0`、`p v_vap = R T`、`v_cond = 0`）；`finite_volume_correction` 放宽为 `0 < v_cond < v_vap`（严格低估另需 `Δh > 0`）。积分式要求凸区间、区间上理想蒸气与常潜热 `L`（变潜热反例：`g_1 = 0, g_2 = -T² + T ln p, p = exp T, R = 1` 有 `Δh = T²`，`[1, 2]` 上真实 `ln(p(2)/p(1)) = 1`，冻结 `L(1) = 1` 仅得 `1/2`）。三条显式算例分别见证 `+1` 斜率、`-1` 冰型熔融斜率（`0 < T < 3`）及 `p = exp(-1/T)`。
+- **`checks.strength`**：精确一阶 Clapeyron 方程不依赖理想蒸气近似；Clausius–Clapeyron、有限体积校正、沸点排序与常潜热积分律均显式携带各自附加物理前提。源码准确忽略凝聚相（而非气相）摩尔体积。
+- **`boundaries`**：仅限单组分非反应体系的一级相变共存线，临界点由 `Δv ≠ 0` 排除。不假设普适 Trouton 沸腾熵数值（`boiling_entropy_plot` 仅代入 `Δh(a) = a Δs(a)`）。双温指数/倒温线性式仅适用于区间常潜热 `L` 情形。
+- **`evidence`**：一手文献：Clausius, *Ann. Phys.* 155 (1850) 368–397 & 500–524；Callen, *Thermodynamics and an Introduction to Thermostatistics*, 第 2 版 (1985), 第 9 章。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.ClapeyronEquation \
+  ChemPaperLib.Thermodynamics.ClapeyronEquation.gibbs_molar_properties ChemPaperLib.Thermodynamics.ClapeyronEquation.clapeyron ChemPaperLib.Thermodynamics.ClapeyronEquation.slope_sign_of_entropy_gain \
+  ChemPaperLib.Thermodynamics.ClapeyronEquation.clausiusClapeyron ChemPaperLib.Thermodynamics.ClapeyronEquation.finite_volume_correction ChemPaperLib.Thermodynamics.ClapeyronEquation.exact_pressure_strictMonoOn \
+  ChemPaperLib.Thermodynamics.ClapeyronEquation.vapour_pressure_strictMonoOn ChemPaperLib.Thermodynamics.ClapeyronEquation.boiling_temperature_order ChemPaperLib.Thermodynamics.ClapeyronEquation.integrated_log_pressure \
+  ChemPaperLib.Thermodynamics.ClapeyronEquation.exponential_vapour_pressure ChemPaperLib.Thermodynamics.ClapeyronEquation.inverse_temperature_line ChemPaperLib.Thermodynamics.ClapeyronEquation.boiling_entropy_plot \
+  ChemPaperLib.Thermodynamics.ClapeyronEquation.liquid_vapour_example ChemPaperLib.Thermodynamics.ClapeyronEquation.ice_like_melting_example ChemPaperLib.Thermodynamics.ClapeyronEquation.constant_latent_heat_example
+```
+
+### SA-M5-W34-VanTHoffEquation-v1
+
+```yaml
+record_id: SA-M5-W34-VanTHoffEquation-v1
+audit_kind: catalog_entry
+entry_id: M5-W34-VanTHoffEquation
+module: ChemPaperLib/Thermodynamics/VanTHoffEquation.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/VanTHoffEquation.lean
+  - ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 13
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.logK_derivatives
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.logK_derivatives_const
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.endothermic_strictMono
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.exothermic_strictAnti
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.kirchhoff_integrated
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.constant_enthalpy_integrated
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.thermoneutral_constant
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.constant_enthalpy_plot
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.extent_quotient_strictMono
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.thermal_equilibrium_extent
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.endothermic_isomerization
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.exothermic_isomerization
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：13 条已登记 FQN 均在 `ChemPaperLib.Thermodynamics.VanTHoffEquation` 中唯一对应公开定理（源码无未登记公开定理），零 `sorry`/`axiom`/`native_decide`。定压标准态路径上的 `K = exp(-(g_p - g_r)/(R T))` 满足 `logK_derivatives`（`d(ln K)/dT = ΔH/(R T²)` 与 `d(ln K)/d(1/T) = -ΔH/R`）、`logK_derivatives_const`、`endothermic_strictMono`、`exothermic_strictAnti`、`kirchhoff_integrated`（仿射焓 `ΔH(t) = ΔH(a) + C(t - a)` 给出附加项 `(C/R) ln(b/a)`）、`constant_enthalpy_integrated`、`thermoneutral_constant`、`constant_enthalpy_plot`（截距 `ΔS(a)/R`）、`extent_quotient_strictMono`、`thermal_equilibrium_extent` 以及解析 `A ⇌ B` 算例 `endothermic_isomerization`、`exothermic_isomerization`（`extent = K/(1 + K)`）与 `modelAssumptions_nonempty`。
+- **`checks.premises`**：`ModelAssumptions` 打包 `0 < R`、正温凸域 `D` 及产物/反应物 `GibbsAt`（经 `ChemicalEquilibrium.vanTHoff` 调用；`R = 0` 破坏除法与 `exp(-ΔG/(RT))`）。严格 Le Chatelier 单调性依赖域上严格 `0 < ΔH` 或 `ΔH < 0`（同标准态下 `ΔH = 0` 且 `K ≡ 1`）。`kirchhoff_integrated` 要求 `uIcc a b ⊆ D` 上 `ΔH` 仿射；变焓反例（`ΔH = T²/2`）中 `[1, 2]` 真实 `ln(K(2)/K(1)) = 1/2` 而冻结 `H(1)` 仅得 `1/4`。`extent_quotient_strictMono` 仅要求正负计量系数兼具（`∃ ν > 0` 且 `∃ ν < 0`）及区间 `(lo, hi)` 上摩尔数为正（不含 `hG`），而 `thermal_equilibrium_extent` 要求正负计量系数兼具、正参考库存 `href` 及域 `D` 上标准化学势匹配 `hG`（单符号计量使可行进度退化）。二次内能与正/负焓异构化算例给出非空见证。
+- **`checks.strength`**：逐点微分 van 't Hoff 定律在定压下适用于任意光滑变焓 `ΔH(T)`；积分公式显式要求仿射（Kirchhoff）或常焓；`thermal_equilibrium_extent` 证明每个温度下内点严格极小值唯一并给出反应进度的单调热响应。
+- **`boundaries`**：固定参考压强，不含 `K` 的压强依赖；反应进度定理假定理想摩尔分数混合物（不含非理想活度系数）。双温积分与 `1/T` 线性图仅在 `uIcc a b` 上 `ΔH` 为常数或仿射时适用。
+- **`evidence`**：一手文献：van 't Hoff, *Études de dynamique chimique* (1884)；Atkins & de Paula, *Physical Chemistry*, 第 10 版 (2014), 第 6 章。`standard_only` 公理档位由仓库 CI 在 `audited_commit` （`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.VanTHoffEquation \
+  ChemPaperLib.Thermodynamics.VanTHoffEquation.logK_derivatives ChemPaperLib.Thermodynamics.VanTHoffEquation.logK_derivatives_const ChemPaperLib.Thermodynamics.VanTHoffEquation.endothermic_strictMono \
+  ChemPaperLib.Thermodynamics.VanTHoffEquation.exothermic_strictAnti ChemPaperLib.Thermodynamics.VanTHoffEquation.kirchhoff_integrated ChemPaperLib.Thermodynamics.VanTHoffEquation.constant_enthalpy_integrated \
+  ChemPaperLib.Thermodynamics.VanTHoffEquation.thermoneutral_constant ChemPaperLib.Thermodynamics.VanTHoffEquation.constant_enthalpy_plot ChemPaperLib.Thermodynamics.VanTHoffEquation.extent_quotient_strictMono \
+  ChemPaperLib.Thermodynamics.VanTHoffEquation.thermal_equilibrium_extent ChemPaperLib.Thermodynamics.VanTHoffEquation.endothermic_isomerization ChemPaperLib.Thermodynamics.VanTHoffEquation.exothermic_isomerization \
+  ChemPaperLib.Thermodynamics.VanTHoffEquation.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-DulongPetit-v1
+
+```yaml
+record_id: SA-M4-W5-DulongPetit-v1
+audit_kind: catalog_entry
+entry_id: M4-W5-DulongPetit
+module: ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean
+watched_files:
+  - ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Foundations/Units.lean
+  - ChemPaperLib/StatisticalMechanics/Equipartition.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.dulongPetit_molar_heat_capacity
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.modePartition_eq_tsum
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.modeMeanEnergy_eq_neg_deriv_log_partition
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.hasDerivAt_modeMeanEnergy
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.einsteinFactor_lt_one
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_lt_dulongPetit
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_tendsto_dulongPetit
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_tendsto_zero
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_lt_dulongPetit
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_tendsto_dulongPetit
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_tendsto_zero
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_lt_dulongPetit
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_dulongPetit
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_zero
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16 条已登记 FQN 均在 `ChemPaperLib.MaterialsAndSolidState.DulongPetit` 中唯一对应公开定理，零 `sorry`/`axiom`/`native_decide`。六自由度经典谐振子均分（`dofSumEnergy kB T 6 = 3 k_B T`）结合 `gasConstant_value_eq`（`R = N_A k_B`）导出 `classicalMolarEnergy_gasConstant`（`3 R T`）与 `dulongPetit_molar_heat_capacity`（`C_V = 3 R`）。量子单模配分和（`modePartition_eq_tsum`）、`modeMeanEnergy_eq_neg_deriv_log_partition`、`hasDerivAt_modeMeanEnergy` 与 `einsteinFactor_lt_one`（`x > 0` 时严格小于 `1`）进一步支撑 Einstein、三支声子及 Debye 态密度（`[0, θ_D]` 上 `9 n θ²/θ_D³`）摩尔热容的有限温严格低于 `3 R`、`T → +∞` 趋于 `3 R` 与 `T → 0⁺` 趋零定理，以及 `modelAssumptions_nonempty`。源码中另有 1 条已证公开定理 `modelAssumptions_bridge` 未列入 16 条已登记声明。
+- **`checks.premises`**：经典定理消费 `0 < T` 与 `Foundations.Units` 的正 SI 常数；`modePartition_eq_tsum` 与 `einsteinFactor_lt_one` 消费 `0 < x`（`x < 0` 时几何级数发散；`x = 0` 处 Lean 点值为 `0` 而右极限为 `1`）；Einstein、声子与 Debye 的界和极限均要求固定正特征温度（`0 < θ`、`0 < θ_i`、`0 < θ_D`；若 `θ = 0` 则实现热容恒 `0`，破坏高温趋于 `3 R`；若令 `θ = T` 则因子恒为 `e/(e - 1)² < 1`）。Debye 极限以 `debyeDensity N_A θ_D θ · k_B` 为支配函数。`modelAssumptions_nonempty` 在 `atoms = kB = θ = T = 1` 处见证非空。
+- **`checks.strength`**（附注）：**附注**：经典 `3 R` 从高斯相空间均分真正推导而非假设，且 Einstein、三支声子与 Debye 三类模型均证得严格亚经典性、高温 `3 R` 极限与低温趋零；但（i）已证公开定理 `modelAssumptions_bridge` 未在 `formalization.yaml` 中登记，（ii）模块头部注释引用的 `oscillatorEnergy_eq` 为 `private` 引理，（iii）Debye 低温仅证趋零，未证明或宣称 `T³` 标度律及系数。
+- **`boundaries`**：仅限独立固定频率谐振子模，不含非谐性、电子热容、热膨胀（`C_p - C_V`）或 Debye 低温 `T³` 渐近系数。`ModelAssumptions.atoms` 为正实标量，摩尔定理另采用 `Foundations.Units` 的 SI 常数。`modelAssumptions_bridge` 在源码公开但未列入 `verified_declarations`。
+- **`evidence`**：一手文献：Petit & Dulong (1819)；Einstein, *Ann. Phys.* 327 (1907) 180–190；Debye, *Ann. Phys.* 344 (1912) 789–839；Kittel & Kroemer, *Thermal Physics*, 第 2 版, 第 2–5 章。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.MaterialsAndSolidState.DulongPetit \
+  ChemPaperLib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant ChemPaperLib.MaterialsAndSolidState.DulongPetit.dulongPetit_molar_heat_capacity ChemPaperLib.MaterialsAndSolidState.DulongPetit.modePartition_eq_tsum \
+  ChemPaperLib.MaterialsAndSolidState.DulongPetit.modeMeanEnergy_eq_neg_deriv_log_partition ChemPaperLib.MaterialsAndSolidState.DulongPetit.hasDerivAt_modeMeanEnergy ChemPaperLib.MaterialsAndSolidState.DulongPetit.einsteinFactor_lt_one \
+  ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_lt_dulongPetit ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_tendsto_dulongPetit ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_tendsto_zero \
+  ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_lt_dulongPetit ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_tendsto_dulongPetit ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_tendsto_zero \
+  ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_lt_dulongPetit ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_dulongPetit ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_zero \
+  ChemPaperLib.MaterialsAndSolidState.DulongPetit.modelAssumptions_nonempty
+```
+
+### SA-M4-W10-OsmoticVirial-v1
+
+```yaml
+record_id: SA-M4-W10-OsmoticVirial-v1
+audit_kind: catalog_entry
+entry_id: M4-W10-OsmoticVirial
+module: ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean
+watched_files:
+  - ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.solventPotential_eq_freeEnergy_sub
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.solventPotential_hasDerivAt_totalFreeEnergy
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_eq_iff_equilibrium
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_zero
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.logTail_abs_le
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial_factored
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_remainder_bound
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_pos_iff
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_zero_iff
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_neg_iff
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.idealPressure_strictMono
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_hasDerivAt_zero
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.reducedPressure_tendsto_inv_molarMass
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_div_ideal_tendsto_one
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16 条已登记 FQN 均在 `ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial` 中唯一对应公开定理，零 `sorry`/`axiom`/`native_decide`。`chainSites = v̄ M_n / V_1`、`solventPotential N χ φ = log(1 - φ) + (1 - 1/N) φ + χ φ²`（经 `solventPotential_eq_freeEnergy_sub` 与 `solventPotential_hasDerivAt_totalFreeEnergy` 与 `FloryHuggins` 的 `f - φ f'` 对齐）、`osmoticPressure = -(R T / V_1) · solventPotential`、`idealPressure = R T c / M_n` 及质量浓度约定下的第二维里系数 `secondVirial = v̄²(1/2 - χ)/V_1` 均符合 Flory 聚合物渗透压标准表述。`osmoticPressure_virial`、`osmoticPressure_virial_factored`、`logTail_abs_le`、`osmoticPressure_remainder_bound`、`secondVirial_{pos,zero,neg}_iff`、`idealPressure_strictMono`、`osmoticPressure_hasDerivAt_zero`、`reducedPressure_tendsto_inv_molarMass`、`osmoticPressure_div_ideal_tendsto_one` 与 `modelAssumptions_nonempty` 均准确成立。源码中另有 1 条已证公开定理 `modelAssumptions_bridge` 未列入 16 条已登记声明。
+- **`checks.premises`**：`solventPotential_*` 要求 `0 < N` 且 `φ ∈ (0, 1)`（区间外 `Real.log` 全函数化破坏导数恒等式）；`osmoticPressure_virial` 利用非零 `v̄, M_n, V_1` 对任意实 `c` 给出精确代数分拆；`osmoticPressure_virial_factored` 另需 `0 < c`；`logTail_abs_le` 需 `|φ| < 1`，`osmoticPressure_remainder_bound` 需 `0 ≤ c` 且 `v̄ c < 1`（`φ = 1` 时 `logTail = -3/2` 而右端全函数化为 `0`；`φ = 3/2` 时右端为负）。`secondVirial_*_iff` 仅需 `v̄, V_1 > 0`（`v̄ = 0` 使任意 `χ` 下 `A_2 = 0`）；稀释右极限要求 `0 < R, T, M_n, V_1, v̄`。`modelAssumptions_nonempty` 在 `R = T = M_n = V_1 = v̄ = 1, χ = 0` 处见证继承自 `ThermalState` 的 `ModelAssumptions` 非空。
+- **`checks.strength`**（附注）：**附注**：维里展开、`0 ≤ φ < 1` 余项界、`χ = 1/2` 处的 `A_2` 符号三分法以及两条 `c → 0⁺` 理想稀释极限均完整证明；但（i）已证公开定理 `modelAssumptions_bridge` 未在 `formalization.yaml` 中登记，（ii）`osmoticPressure_eq_iff_equilibrium` 仅是定义式的线性重排（仅用 `V_1 ≠ 0`），并非独立热力学平衡推导，（iii）严格单调仅登记于 `idealPressure` 而非实际 `osmoticPressure`（单位参数且 `χ = 3` 时 `Π'(1/2) = -1 < 0`）。
+- **`boundaries`**：限于不可压缩二元 Flory–Huggins 晶格、常 `χ` 与固定偏比容 `v̄`（不含三元相互作用、多分散或聚电解质）；`secondVirial` 为质量浓度 `A_2` 而非数浓度 `B_2`。代数分拆对全体实数成立，误差控制限于 `0 ≤ v̄ c < 1`。`modelAssumptions_bridge` 在源码公开但未登记。
+- **`evidence`**：一手文献：Huggins, *Ann. N.Y. Acad. Sci.* 43 (1942) 1–32；Flory, *Principles of Polymer Chemistry* (1953), 第 XII 章。`standard_only` 公理档位由仓库 CI 在 `audited_commit` （`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial \
+  ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.solventPotential_eq_freeEnergy_sub ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.solventPotential_hasDerivAt_totalFreeEnergy ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_eq_iff_equilibrium \
+  ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_zero ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.logTail_abs_le ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial \
+  ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial_factored ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_remainder_bound ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_pos_iff \
+  ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_zero_iff ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_neg_iff ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.idealPressure_strictMono \
+  ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_hasDerivAt_zero ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.reducedPressure_tendsto_inv_molarMass ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_div_ideal_tendsto_one \
+  ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.modelAssumptions_nonempty
+```
+
+### SA-M3-FloryHuggins-v1
+
+```yaml
+record_id: SA-M3-FloryHuggins-v1
+audit_kind: catalog_entry
+entry_id: M3-FloryHuggins
+module: ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean
+watched_files:
+  - ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean
+  - ChemPaperLib/Foundations/JensenConvexity.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 24
+audited_declarations:
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhFreeEnergy
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhDeriv1
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhDeriv2
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_nonneg_iff
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_pos_iff
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_neg_iff
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.phiCrit_mem_Ioo
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiSpinodal_sub_chiCrit
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiCrit_le_chiSpinodal
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiSpinodal_eq_chiCrit_iff
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv3_phiCrit
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.phiCrit_one
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiCrit_one
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.convexOn_fhFreeEnergy_of_le_chiCrit
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.strictConvexOn_fhFreeEnergy_of_lt_chiCrit
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.exists_spinodal_interval_of_chiCrit_lt
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.lattice_contact_enthalpy_per_site
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryMeanField_ratio_eq
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.stirling_log_choose_per_site_tendsto
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryHuggins_combinatorial_entropy_tendsto
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryHuggins_freeEnergy_thermodynamic_limit
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.singlePhase_unique_min_of_lt_chiCrit
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.commonTangent_requires_supercritical_chi
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.firstPrinciples_floryHuggins_witness
+```
+
+- **`checks.symbol`**：24 条已登记 FQN 均在 `ChemPaperLib.PolymerAndSoftMatter.FloryHuggins` 中唯一对应公开定理（源码无未登记公开定理；`fhFreeEnergy`/`fhDeriv1–3` 为 `mixingFreeEnergy*` 的公开 `abbrev`），零 `sorry`/`axiom`/`native_decide`。每格点（`k_B T` 单位）混合自由能 `mixingFreeEnergy N χ φ = (φ/N) log φ + (1 - φ) log(1 - φ) + χ φ(1 - φ)`、一至三阶导数、旋节线 `chiSpinodal = ½(1/(Nφ) + 1/(1 - φ))` 及唯一临界共溶点 `phiCrit = 1/(1 + √N)`、`chiCrit = ½(1 + 1/√N)²`（`fhDeriv3_phiCrit = 0`、`N = 1` 特化 `(1/2, 2)`）均与标准 Flory–Huggins 理论一致，并涵盖凸性（`χ ≤ χ_c`）、严格凸性（`χ < χ_c`）、超临界旋节负曲率区间（`χ > χ_c`）、Stirling 热力学极限熵与自由能收敛、`singlePhase_unique_min_of_lt_chiCrit`、`commonTangent_requires_supercritical_chi` 与 `firstPrinciples_floryHuggins_witness`。
+- **`checks.premises`**：各阶导数定理要求 `0 < N` 与 `φ ∈ (0, 1)`（端点对数奇异）；`fhDeriv2_*_iff` 为无前提代数等价；临界点恒等式要求 `0 < N`（`N = 0` 时 `phiCrit = 1`，`φ = 2` 破坏 `chiCrit_le_chiSpinodal`）；凸性与旋节区间定理取 `N ≥ 1`（用于 `N > 0`）及相应 `χ` 阈值（`N = 1, χ = 3` 在 `1/2` 处曲率 `-2`；`χ = 2` 无负曲率点）。有限格比值 `floryMeanField_ratio_eq` 要求 `0 < N, np, cEff` 且允许 `ns = 0`（`cEff = 0` 破坏等式）；Stirling 热力学极限相关定理则要求正整数 `N, n_s0, n_p0` 及 `cEff > 0`。等斜率前提非空（如 `N = 1, χ = 2 ln 3` 在 `1/4` 与 `3/4` 处均有 `f' = 0`）。
+- **`checks.strength`**（附注）：**附注**：连续 Flory–Huggins 泛函、唯一旋节极小点 `(φ_c, χ_c)`、亚临界凸性、超临界旋节不稳及热力学极限收敛均完整证明；但（i）有限格组合权重（`floryMeanField_ratio_eq`）采用已披露的逐节更新空位率变体，在有限格数 `M` 下与 Flory 原文固定空位计数不同（单二聚体加单溶剂格点为 `2` 对 `3/2`，热力学极限一致），（ii）`commonTangent_requires_supercritical_chi` 仅证两互异内点等斜率必推出 `χ_c < χ`，不含双节线存在或等割线共切构造（等斜率本身不蕴含共切线，如 `x³ - x` 在 `±1`），（iii）`singlePhase_unique_min_of_lt_chiCrit` 仅证至多一个极小点，不构造极小点存在性。
+- **`boundaries`**：不可压缩二元平均场晶格，随机混合接触频率直接写入 `lattice_contact_enthalpy_per_site` 定义；不含自回避链关联、多分散性、多组分体系或双节线两相共存组成构造。
+- **`evidence`**：一手文献：Huggins, *J. Chem. Phys.* 9 (1941) 440；Flory, *J. Chem. Phys.* 10 (1942) 51–61；de Gennes, *Scaling Concepts in Polymer Physics* (1979), 第 III 章。`standard_only` 公理档位由仓库 CI 在 `audited_commit` （`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.PolymerAndSoftMatter.FloryHuggins \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhFreeEnergy ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhDeriv1 ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhDeriv2 \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_nonneg_iff ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_pos_iff ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_neg_iff \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.phiCrit_mem_Ioo ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiSpinodal_sub_chiCrit ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiCrit_le_chiSpinodal \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiSpinodal_eq_chiCrit_iff ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv3_phiCrit ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.phiCrit_one \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiCrit_one ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.convexOn_fhFreeEnergy_of_le_chiCrit ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.strictConvexOn_fhFreeEnergy_of_lt_chiCrit \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.exists_spinodal_interval_of_chiCrit_lt ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.lattice_contact_enthalpy_per_site ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryMeanField_ratio_eq \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.stirling_log_choose_per_site_tendsto ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryHuggins_combinatorial_entropy_tendsto ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryHuggins_freeEnergy_thermodynamic_limit \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.singlePhase_unique_min_of_lt_chiCrit ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.commonTangent_requires_supercritical_chi ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.firstPrinciples_floryHuggins_witness
+```
+
+### SA-M4-W16-TransitionStateTheory-v1
+
+```yaml
+record_id: SA-M4-W16-TransitionStateTheory-v1
+audit_kind: catalog_entry
+entry_id: M4-W16-TransitionStateTheory
+module: ChemPaperLib/Kinetics/TransitionStateTheory.lean
+watched_files:
+  - ChemPaperLib/Kinetics/TransitionStateTheory.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Kinetics/CollisionTheory.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.Kinetics.TransitionStateTheory.normalFlux_eq
+  - ChemPaperLib.Kinetics.TransitionStateTheory.surfaceRate_eq_partition
+  - ChemPaperLib.Kinetics.TransitionStateTheory.partitionRate_unit_condition
+  - ChemPaperLib.Kinetics.TransitionStateTheory.surfaceRate_eq_eyring
+  - ChemPaperLib.Kinetics.TransitionStateTheory.activationGibbs_decomposition
+  - ChemPaperLib.Kinetics.TransitionStateTheory.eyringPlot_affine_iff
+  - ChemPaperLib.Kinetics.TransitionStateTheory.eyringPlot_hasDerivAt
+  - ChemPaperLib.Kinetics.TransitionStateTheory.activationEntropy_from_intercept
+  - ChemPaperLib.Kinetics.TransitionStateTheory.transmission_entropy_counterexample
+  - ChemPaperLib.Kinetics.TransitionStateTheory.variableBarrier_nonaffine
+  - ChemPaperLib.Kinetics.TransitionStateTheory.apparentActivationEnergy_eq
+  - ChemPaperLib.Kinetics.TransitionStateTheory.collisionRate_eq_iff
+  - ChemPaperLib.Kinetics.TransitionStateTheory.microscopicReversibility
+  - ChemPaperLib.Kinetics.TransitionStateTheory.detailedBalance_iff
+  - ChemPaperLib.Kinetics.TransitionStateTheory.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：15 条已登记 FQN 均在 `ChemPaperLib.Kinetics.TransitionStateTheory` 中唯一对应公开定理，零 `sorry`/`axiom`/`native_decide`。单向高斯通量 `normalFlux = ∫₀^∞ (p/m) exp(-p²/(2 m k_B T)) dp = k_B T` （`normalFlux_eq`）、准平衡配分速率 `surfaceRate_eq_partition` 与 `partitionRate_unit_condition`、`activationGibbs = -R T log(q‡/q)` 下的 `surfaceRate_eq_eyring`、`activationGibbs_decomposition`、Eyring 图仿射与局部切线定理（`eyringPlot_affine_iff`、`eyringPlot_hasDerivAt`、`activationEntropy_from_intercept`）、不可辨识与非线性反例（`transmission_entropy_counterexample`、`variableBarrier_nonaffine`）、表观活化能 `apparentActivationEnergy_eq`（`E_a = ΔH‡ + R T`）、`collisionRate_eq_iff`、`microscopicReversibility`、`detailedBalance_iff` 与 `modelAssumptions_nonempty` 均符合 Eyring 过渡态理论。源码中另有 1 条已证公开定理 `modelAssumptions_bridge` 未列入 15 条已登记声明。
+- **`checks.premises`**：`normalFlux_eq` 要求 `0 < k_B, T, m`（`m = 0` 使 Lean 被积函数退化为 `0`）；`surfaceRate_eq_partition` 消费 `ModelAssumptions` 中的准平衡 `surface · q_R = reactant · q‡`（无准平衡则粒子数比与 `q‡/q` 脱钩）；`partitionRate_unit_condition` 证明 `rate = ideal ↔ κ = 1` 与 `rate < ideal ↔ κ < 1`（用到 `0 < qSurface`）；`activationGibbs_decomposition` 将 `q‡/q = exp(ΔS‡/R) exp(-ΔH‡/(RT))` 作为显式输入；`eyringPlot_affine_iff` 仅要求正前因子 `κ k_B / h` 与 `0 < R, x`（无求导假设），而 `eyringPlot_hasDerivAt` 与 `activationEntropy_from_intercept` 另需 `HasDerivAt G (-S) x⁻¹`；`microscopicReversibility` 要求正共用前因子与 `0 < T`（`κ = 0` 使速率比为 `0`，不含活度参数 `a`），而 `detailedBalance_iff` 另需 `0 < a`（`a = b = 0` 破坏比值等价）；`collisionRate_eq_iff` 在 `R = N k_B, H = N E` 与 `0 < k_B, T, N, m`、`0 ≤ E` 下消去 Boltzmann 因子（未要求 `κ, h, σ, n > 0`）。`modelAssumptions_nonempty` 在 `κ = 1/2` 处见证非空（实际速率 `1/2` 对理想值 `1`）。
+- **`checks.strength`**（附注）：**附注**：Eyring 速率从真实半轴高斯通量积分与准平衡导出，且 `transmission_entropy_counterexample`（`(κ, ΔS‡) = (e⁻¹, 1)` 对 `(1, 0)`）给出了仅凭 Eyring 图截距无法分离 `κ` 与 `ΔS‡` 的精确反例；但（i）已证公开定理 `modelAssumptions_bridge`（打包 `0 ≤ rate ≤ ideal`）未在 `formalization.yaml` 中登记，（ii）无校正配分公式仅在单位透射 `κ = 1` 与显式准平衡下精确成立，（iii）`activationGibbs_decomposition` 预设了配分比指数分解。
+- **`boundaries`**：经典可分离反应坐标与标量透射系数 `κ ∈ [0, 1]`；不含量子隧穿、超越标量 `κ` 的重穿越以及 `E_a = ΔH‡ + R T` 中的变温标准态体积修正。`microscopicReversibility` 假定正逆共用同一鞍点与尝试前因子（正逆 `κ` 不同即失效）。`κ = 0` 不适用对数 Eyring 图。`modelAssumptions_bridge` 在源码公开但未登记。
+- **`evidence`**：一手文献：Eyring, *J. Chem. Phys.* 3 (1935) 107–115；Laidler & King, *J. Phys. Chem.* 87 (1983) 2657–2664。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.TransitionStateTheory \
+  ChemPaperLib.Kinetics.TransitionStateTheory.normalFlux_eq ChemPaperLib.Kinetics.TransitionStateTheory.surfaceRate_eq_partition ChemPaperLib.Kinetics.TransitionStateTheory.partitionRate_unit_condition \
+  ChemPaperLib.Kinetics.TransitionStateTheory.surfaceRate_eq_eyring ChemPaperLib.Kinetics.TransitionStateTheory.activationGibbs_decomposition ChemPaperLib.Kinetics.TransitionStateTheory.eyringPlot_affine_iff \
+  ChemPaperLib.Kinetics.TransitionStateTheory.eyringPlot_hasDerivAt ChemPaperLib.Kinetics.TransitionStateTheory.activationEntropy_from_intercept ChemPaperLib.Kinetics.TransitionStateTheory.transmission_entropy_counterexample \
+  ChemPaperLib.Kinetics.TransitionStateTheory.variableBarrier_nonaffine ChemPaperLib.Kinetics.TransitionStateTheory.apparentActivationEnergy_eq ChemPaperLib.Kinetics.TransitionStateTheory.collisionRate_eq_iff \
+  ChemPaperLib.Kinetics.TransitionStateTheory.microscopicReversibility ChemPaperLib.Kinetics.TransitionStateTheory.detailedBalance_iff ChemPaperLib.Kinetics.TransitionStateTheory.modelAssumptions_nonempty
+```
+
+### SA-M5-W33-DetailedBalance-v1
+
+```yaml
+record_id: SA-M5-W33-DetailedBalance-v1
+audit_kind: catalog_entry
+entry_id: M5-W33-DetailedBalance
+module: ChemPaperLib/Kinetics/DetailedBalance.lean
+watched_files:
+  - ChemPaperLib/Kinetics/DetailedBalance.lean
+  - ChemPaperLib/Dynamics/DetailedBalance.lean
+  - ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 19
+audited_declarations:
+  - ChemPaperLib.Kinetics.DetailedBalance.balanced_iff_directedChannels
+  - ChemPaperLib.Kinetics.DetailedBalance.velocity_eq_massActionVF
+  - ChemPaperLib.Kinetics.DetailedBalance.balanced_iff_log
+  - ChemPaperLib.Kinetics.DetailedBalance.logCycle_iff_potential
+  - ChemPaperLib.Kinetics.DetailedBalance.logCycle_iff_productCycle
+  - ChemPaperLib.Kinetics.DetailedBalance.exists_balanced_iff_productCycle
+  - ChemPaperLib.Kinetics.DetailedBalance.productCycle_iff_chemicalPotential
+  - ChemPaperLib.Kinetics.DetailedBalance.freeEnergy_nonneg
+  - ChemPaperLib.Kinetics.DetailedBalance.dissipation_nonneg
+  - ChemPaperLib.Kinetics.DetailedBalance.dissipation_eq_zero_iff
+  - ChemPaperLib.Kinetics.DetailedBalance.freeEnergy_hasDerivAt
+  - ChemPaperLib.Kinetics.DetailedBalance.freeEnergy_deriv_neg
+  - ChemPaperLib.Kinetics.DetailedBalance.steady_iff_balanced
+  - ChemPaperLib.Kinetics.DetailedBalance.balanced_unique
+  - ChemPaperLib.Kinetics.DetailedBalance.steady_unique
+  - ChemPaperLib.Kinetics.DetailedBalance.triangle_product_iff
+  - ChemPaperLib.Kinetics.DetailedBalance.triangle_closed_walks
+  - ChemPaperLib.Kinetics.DetailedBalance.triangle_consistent
+  - ChemPaperLib.Kinetics.DetailedBalance.triangle_inconsistent
+```
+
+- **`checks.symbol`**：19 条已登记 FQN 均在 `ChemPaperLib.Kinetics.DetailedBalance` 中唯一对应公开定理（源码无未登记公开定理；`stoichMap` 为 `ReactionNetwork.columnMap` 的 `abbrev`），零 `sorry`/`axiom`/`native_decide`。`balanced_iff_directedChannels` 与 `velocity_eq_massActionVF` 将成对可逆通道（`R ⊕ R`）对接至 `ReactionNetwork`；`balanced_iff_log`、`logCycle_iff_potential`（Fredholm 对偶）、`logCycle_iff_productCycle`（实核 Wegscheider 乘积条件 `∏ K_r^{v_r} = 1`）、`exists_balanced_iff_productCycle` 与 `productCycle_iff_chemicalPotential` 完整确立循环条件、正细致平衡态存在与标准化学势存在三者等价。Horn–Jackson 自由能与耗散（`freeEnergy_nonneg`、`dissipation_nonneg`、`dissipation_eq_zero_iff`、`freeEnergy_hasDerivAt`、`freeEnergy_deriv_neg`）、`steady_iff_balanced`、相容类唯一性（`balanced_unique`、`steady_unique`）及单分子三角形定理（`triangle_product_iff`、`triangle_closed_walks`、`triangle_consistent`、`triangle_inconsistent`）均与文献严格一致。
+- **`checks.premises`**：要求有限物种/反应集与严格正可逆速率 `RatePair`。`balanced_iff_log` 与耗散引理要求 `IsPos x`（`A ⇌ B` 上 `x = (0, 0)` 满足全函数化对数等式却非正态；正通量零而逆通量正时 `Real.log 0 = 0` 使单项变负）。`productCycle_iff_chemicalPotential` 需 `0 < R, T`（`R T = 0` 破坏 `K = 2`）。`freeEnergy_hasDerivAt`、`freeEnergy_deriv_neg`、`steady_iff_balanced` 与 `steady_unique` 需细致平衡参照态 `hr`（无 `hr` 时顺向 `2`、逆向 `1` 的三角形在 `(1, 1, 1)` 速度为零却通道失衡）；唯一性定理需同一 `PosCompatClass`（单位速率 `A ⇌ B` 有 `(1, 1)` 与 `(2, 2)` 两个不同相容类的平衡）。`triangle_consistent`（`(2, 1), (3, 1), (1, 6)`，平衡态 `(1, 2, 6)`）与 `triangle_inconsistent`（`(2, 1), (3, 1), (1, 5)`）分别见证正反两侧。
+- **`checks.strength`**：在完整实计量核 `ker stoichMap`（强于简单图圈）上建立 Wegscheider 条件、正细致平衡与标准化学势的双向等价，并在参照态下证明自由能沿正 ODE 解非增且在非平衡态（`¬ Balanced`）严格递减（在正细致平衡态处耗散与自由能导数均为零）、正稳态等价于细致平衡及同相容类唯一性。
+- **`boundaries`**：限于严格正浓度与严格正可逆质量作用速率（不含边界定态）。唯一性仅证每类至多一个正平衡/稳态，未证每类存在性或一般渐近收敛。Markov 生成元闭游走联系（`triangle_closed_walks`）仅为单分子三态三角形上的单向蕴涵。
+- **`evidence`**：一手文献：Wegscheider, *Z. phys. Chem.* 39 (1901) 257–303 / *Monatsh. Chem.* 22 (1901) 849–906；Horn & Jackson, *Arch. Rational Mech. Anal.* 47 (1972) 81–116。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.DetailedBalance \
+  ChemPaperLib.Kinetics.DetailedBalance.balanced_iff_directedChannels ChemPaperLib.Kinetics.DetailedBalance.velocity_eq_massActionVF ChemPaperLib.Kinetics.DetailedBalance.balanced_iff_log \
+  ChemPaperLib.Kinetics.DetailedBalance.logCycle_iff_potential ChemPaperLib.Kinetics.DetailedBalance.logCycle_iff_productCycle ChemPaperLib.Kinetics.DetailedBalance.exists_balanced_iff_productCycle \
+  ChemPaperLib.Kinetics.DetailedBalance.productCycle_iff_chemicalPotential ChemPaperLib.Kinetics.DetailedBalance.freeEnergy_nonneg ChemPaperLib.Kinetics.DetailedBalance.dissipation_nonneg \
+  ChemPaperLib.Kinetics.DetailedBalance.dissipation_eq_zero_iff ChemPaperLib.Kinetics.DetailedBalance.freeEnergy_hasDerivAt ChemPaperLib.Kinetics.DetailedBalance.freeEnergy_deriv_neg \
+  ChemPaperLib.Kinetics.DetailedBalance.steady_iff_balanced ChemPaperLib.Kinetics.DetailedBalance.balanced_unique ChemPaperLib.Kinetics.DetailedBalance.steady_unique \
+  ChemPaperLib.Kinetics.DetailedBalance.triangle_product_iff ChemPaperLib.Kinetics.DetailedBalance.triangle_closed_walks ChemPaperLib.Kinetics.DetailedBalance.triangle_consistent \
+  ChemPaperLib.Kinetics.DetailedBalance.triangle_inconsistent
+```
+
+### SA-Conjecture-LJ8-GlobalOptimality-v1
+
+```yaml
+record_id: SA-Conjecture-LJ8-GlobalOptimality-v1
+audit_kind: catalog_entry
+entry_id: Conjecture-LJ8-GlobalOptimality
+module: Conjectures/LJ8GlobalMin
+watched_files:
+  - Conjectures/LJ8GlobalMin/LJ8RigidityUniqueness.lean
+  - Conjectures/LJ8GlobalMin/LJ8SoundnessKernel.lean
+  - Conjectures/LJ8GlobalMin/LJ8SparseGraphExclusion.lean
+  - Conjectures/LJ8GlobalMin/LJ8UpperAndSeparation.lean
+  - Conjectures/LJ8GlobalMin/Main.lean
+  - Conjectures/LJ8GlobalMin/DERIVATION.md
+  - Conjectures/LJ8GlobalMin/README.md
+  - Conjectures/LJ8GlobalMin/manifest/master_cs_localization_receipt.json
+  - Conjectures/LJ8GlobalMin/manifest/master_full_lj8_report.json
+  - Conjectures/LJ8GlobalMin/manifest/master_non_cs_manifest.json
+  - Conjectures/LJ8GlobalMin/paper/main.tex
+  - Conjectures/LJ8GlobalMin/scripts/verify_all_non_cs.py
+  - Conjectures/LJ8GlobalMin/scripts/verify_cs_v5.py
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 78
+audited_declarations:
+  - LJ8SoundnessKernel.ljPair_eq_square
+  - LJ8SoundnessKernel.ljPair_ge_neg_one
+  - LJ8SoundnessKernel.ljEnergy_dilate
+  - LJ8SoundnessKernel.ljEnergy_hasDerivAt_dilate_one
+  - LJ8SoundnessKernel.dilation_stationary_of_isLocalExtr
+  - LJ8SoundnessKernel.stationary_virial_identity
+  - LJ8SoundnessKernel.ljEnergy_virial_shift
+  - LJ8SoundnessKernel.edge_inner_eq_sqDist
+  - LJ8SoundnessKernel.traceless_tensor_gram_sum_squares
+  - LJ8SoundnessKernel.traceless_tensor_gram_psd
+  - LJ8SoundnessKernel.collisionFree_iff_pair_positive
+  - LJ8SoundnessKernel.lifted_tensor_entry_eq
+  - LJ8SoundnessKernel.traceless_tensor_lifted_cut_nonneg
+  - LJ8SoundnessKernel.centered_gram_psd
+  - LJ8SoundnessKernel.centered_gram_sqDist
+  - LJ8SoundnessKernel.centered_gram_trace_sq_le
+  - LJ8SoundnessKernel.sum_sqDist
+  - LJ8SoundnessKernel.sum_sqDist_sq
+  - LJ8SoundnessKernel.rank3_distance_moment_ineq
+  - LJ8SoundnessKernel.rank3_distance_moment_ineq_eight
+  - LJ8SoundnessKernel.rank3_distance_moment_ineq_seven
+  - LJ8SoundnessKernel.lp_dual_certificate_sound
+  - LJ8SoundnessKernel.vertex_deletion_sound
+  - LJ8SoundnessKernel.ljPair_ge_neg_quarter
+  - LJ8SoundnessKernel.vertex_deletion_lower_bound
+  - LJ8SoundnessKernel.lj8_zero_long_pair_lower
+  - LJ8SoundnessKernel.lj8_zero_long_stationary_energy_gt
+  - LJ8SoundnessKernel.lj8_zero_long_stationary_excluded
+  - LJ8UpperAndSeparation.lj8_Cs_witness_upper_bound
+  - LJ8UpperAndSeparation.lj8_D2d_witness_upper_bound
+  - LJ8UpperAndSeparation.ljPair_ge_neg_quarter_iff
+  - LJ8UpperAndSeparation.ljPair_ge_neg_quarter_iff_branches
+  - LJ8UpperAndSeparation.rmin_9013_eliminates_short_weak
+  - LJ8UpperAndSeparation.rmin_9013_weak_sqDist_gt
+  - LJ8UpperAndSeparation.ljPair_lt_neg_quarter_of_lt_weak_root
+  - LJ8UpperAndSeparation.ljPair_lt_neg_quarter_of_le_qlow
+  - LJ8UpperAndSeparation.ljPair_strictMonoOn
+  - LJ8UpperAndSeparation.lj8_sublevel_rmin_83647
+  - LJ8UpperAndSeparation.lj8_sublevel_rmin_8364
+  - LJ8UpperAndSeparation.lj8_sublevel_rmin_5_6
+  - LJ8UpperAndSeparation.ljEnergy_hasDerivAt_translateParticle_zero
+  - LJ8UpperAndSeparation.stationary_axial_force_balance
+  - LJ8SparseGraphExclusion.TracelessCut.sound
+  - LJ8SparseGraphExclusion.GramCut.sound
+  - LJ8SparseGraphExclusion.RLTCut.sound
+  - LJ8SparseGraphExclusion.DualLowerCertificate.sound
+  - LJ8SparseGraphExclusion.FarkasCertificate.sound
+  - LJ8SparseGraphExclusion.lj8_zero_weak_a_minus_energy_gt
+  - LJ8SparseGraphExclusion.lj8_zero_weak_a_minus_excluded
+  - LJ8SparseGraphExclusion.lj8_one_weak_a_minus_excluded
+  - LJ8RigidityUniqueness.lj8_energy_ge_weak_edge_count
+  - LJ8RigidityUniqueness.lj8_at_most_ten_weak_edges
+  - LJ8RigidityUniqueness.projector_frobenius_contraction
+  - LJ8RigidityUniqueness.gram_from_squared_distances
+  - LJ8RigidityUniqueness.gram_frob_le_half_dist_sq
+  - LJ8RigidityUniqueness.gram_diff_eq_sym_product
+  - LJ8RigidityUniqueness.sym_product_frobenius_lower
+  - LJ8RigidityUniqueness.frobNorm_triangle
+  - LJ8RigidityUniqueness.procrustes_configuration_gram_lower
+  - LJ8RigidityUniqueness.procrustes_cross_gram_square_lower
+  - LJ8RigidityUniqueness.procrustes_cross_gram_lower
+  - LJ8RigidityUniqueness.procrustes_midpoint_gram_lower
+  - LJ8RigidityUniqueness.procrustes_displacement_bound
+  - LJ8RigidityUniqueness.procrustes_orthogonal_to_rigid_motions
+  - LJ8RigidityUniqueness.taylor_second_order_integral_remainder
+  - LJ8RigidityUniqueness.taylor_second_order_integral_coercivity
+  - LJ8RigidityUniqueness.gershgorin_posDef
+  - LJ8RigidityUniqueness.sliced_hessian_strict_minimum
+  - LJ8RigidityUniqueness.certificate_procrustes_constants
+  - LJ8RigidityUniqueness.certificate_thirty_two_slice_weights
+  - LJ8RigidityUniqueness.certificate_reference_error_margin
+  - LJ8RigidityUniqueness.certificate_gram_error_margin
+  - LJ8RigidityUniqueness.gram_ref_frob_le
+  - LJ8RigidityUniqueness.frobNorm_of_gram_bounds
+  - LJ8RigidityUniqueness.distance_error_triangle
+  - LJ8RigidityUniqueness.exists_orthogonal_procrustes
+  - LJ8RigidityUniqueness.gramReferenceError_eq_double_centering
+  - LJ8RigidityUniqueness.lj8_global_uniqueness_assembly
+```
+
+- **`checks.symbol`**：78 条已登记 FQN 在 4 个模块中均唯一对应公开 `theorem` 声明（`LJ8SoundnessKernel` 28、`LJ8UpperAndSeparation` 14、`LJ8SparseGraphExclusion` 8［含 5 条独立定理 `TracelessCut.sound`、`GramCut.sound`、`RLTCut.sound`、`DualLowerCertificate.sound`、`FarkasCertificate.sound`］、`LJ8RigidityUniqueness` 28），零 `sorry`/`admit`/`axiom`/`native_decide`，含跨 83 行的 85 处内核求值 `decide +kernel`（`LJ8SparseGraphExclusion.lean:1150, 1534` 两行各含 2 处调用）。涵盖对势代数、virial 与轴向力平衡、强弱边二分、秩-3 距离矩、LP/Farkas/RLT/Gram/无迹张量割可靠性、`C_s`（`E < -396429783843/20000000000`）与 `D_{2d}` 有理上界、弱边至多 10 条、0/1 弱边盒排除、Procrustes 位移界、32 切片 Taylor 积分 Hessian 强制性以及头条组装定理 `lj8_global_uniqueness_assembly`。
+- **`checks.premises`**：`lj8_global_uniqueness_assembly` 假设 `hmin : globalMinimizer X`、无碰撞中心化候选 `Y` 满足能量上界、`gramLower (4262231/5000000) (Yᵀ * Y)` 与参考误差界，以及四项外部证书层级前提：`hsep`（分离 `q_ij > (9013/10000)²`）、`hincident`（关联边过滤 `|S| = 1, 2, 3 → ≤ 4, 7, 9`）、`hexclude`（非 `C_s` 弱图排除）、`hleaves`（`C_s` 局部化叶闭）与 32 切片 `SlicedHessianCertificate`（含刚性切片张成、正裕量与平稳性）。仅有理构型 `csConfig`（`ljEnergy csConfig < -19.82148919215 = energyUpper`，`LJ8UpperAndSeparation.lean:47`）见证 `energyUpper` 无碰撞次水平集非空；`d2dConfig` 仅满足自身独立的无碰撞能量上界（`< -19.76529785`，高于 `energyUpper`），且 Lean 源码未同时实例化精确 Krawczyk 平稳点 `Y`、刚性证书与极小元存在性。
+- **`checks.strength`**（附注）：**附注**：登记标题已准确限定为“条件全局唯一性组装”。`lj8_global_uniqueness_assembly` 推出 `ljEnergy X = ljEnergy Y ∧ congruent X Y`（模 `S_8 × E(3)`，含反射），Lean 内不含极小元存在量词、点群判定或双侧窄能量区间。`lj8_sublevel_rmin_83647` 另需七粒子能量下界，`0.9013` 分离作为假设进入。
+- **`boundaries`**：**已披露的外部信任边界**：无碰撞极小元存在性（论文紧致性论证）、精确平稳点 `Y`、`C_s` 点群、窄能量区间、36 类分离、1,055 张非候选图排除、5,927 节点局部化树及四项外部常数（`L_5, L_6, L_7` 与 `D_8 < 24827/10000`）由论文与精确有理 Python 回放在 Lean 之外完成（有理上界见证 `csConfig` 不同于平稳点 `Y`）。此外，`paper/main.tex` 仍写旧版 `Lean 4.34.1`（当前锁定工具链为 `v4.36.0`）。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/LJ8GlobalMin/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106408`；`DERIVATION.md` §§2、4.2、5；`manifest/master_full_lj8_report.json`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建或外部 Python 回放。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.LJ8GlobalMin.LJ8SoundnessKernel \
+  LJ8SoundnessKernel.ljPair_eq_square LJ8SoundnessKernel.ljPair_ge_neg_one LJ8SoundnessKernel.ljEnergy_dilate \
+  LJ8SoundnessKernel.ljEnergy_hasDerivAt_dilate_one LJ8SoundnessKernel.dilation_stationary_of_isLocalExtr LJ8SoundnessKernel.stationary_virial_identity \
+  LJ8SoundnessKernel.ljEnergy_virial_shift LJ8SoundnessKernel.edge_inner_eq_sqDist LJ8SoundnessKernel.traceless_tensor_gram_sum_squares \
+  LJ8SoundnessKernel.traceless_tensor_gram_psd LJ8SoundnessKernel.collisionFree_iff_pair_positive LJ8SoundnessKernel.lifted_tensor_entry_eq \
+  LJ8SoundnessKernel.traceless_tensor_lifted_cut_nonneg LJ8SoundnessKernel.centered_gram_psd LJ8SoundnessKernel.centered_gram_sqDist \
+  LJ8SoundnessKernel.centered_gram_trace_sq_le LJ8SoundnessKernel.sum_sqDist LJ8SoundnessKernel.sum_sqDist_sq \
+  LJ8SoundnessKernel.rank3_distance_moment_ineq LJ8SoundnessKernel.rank3_distance_moment_ineq_eight LJ8SoundnessKernel.rank3_distance_moment_ineq_seven \
+  LJ8SoundnessKernel.lp_dual_certificate_sound LJ8SoundnessKernel.vertex_deletion_sound LJ8SoundnessKernel.ljPair_ge_neg_quarter \
+  LJ8SoundnessKernel.vertex_deletion_lower_bound LJ8SoundnessKernel.lj8_zero_long_pair_lower LJ8SoundnessKernel.lj8_zero_long_stationary_energy_gt \
+  LJ8SoundnessKernel.lj8_zero_long_stationary_excluded
+scripts/verify_axioms.sh --profile standard_only Conjectures.LJ8GlobalMin.LJ8UpperAndSeparation \
+  LJ8UpperAndSeparation.lj8_Cs_witness_upper_bound LJ8UpperAndSeparation.lj8_D2d_witness_upper_bound LJ8UpperAndSeparation.ljPair_ge_neg_quarter_iff \
+  LJ8UpperAndSeparation.ljPair_ge_neg_quarter_iff_branches LJ8UpperAndSeparation.rmin_9013_eliminates_short_weak LJ8UpperAndSeparation.rmin_9013_weak_sqDist_gt \
+  LJ8UpperAndSeparation.ljPair_lt_neg_quarter_of_lt_weak_root LJ8UpperAndSeparation.ljPair_lt_neg_quarter_of_le_qlow LJ8UpperAndSeparation.ljPair_strictMonoOn \
+  LJ8UpperAndSeparation.lj8_sublevel_rmin_83647 LJ8UpperAndSeparation.lj8_sublevel_rmin_8364 LJ8UpperAndSeparation.lj8_sublevel_rmin_5_6 \
+  LJ8UpperAndSeparation.ljEnergy_hasDerivAt_translateParticle_zero LJ8UpperAndSeparation.stationary_axial_force_balance
+scripts/verify_axioms.sh --profile standard_only Conjectures.LJ8GlobalMin.LJ8SparseGraphExclusion \
+  LJ8SparseGraphExclusion.TracelessCut.sound LJ8SparseGraphExclusion.GramCut.sound LJ8SparseGraphExclusion.RLTCut.sound \
+  LJ8SparseGraphExclusion.DualLowerCertificate.sound LJ8SparseGraphExclusion.FarkasCertificate.sound LJ8SparseGraphExclusion.lj8_zero_weak_a_minus_energy_gt \
+  LJ8SparseGraphExclusion.lj8_zero_weak_a_minus_excluded LJ8SparseGraphExclusion.lj8_one_weak_a_minus_excluded
+scripts/verify_axioms.sh --profile standard_only Conjectures.LJ8GlobalMin.LJ8RigidityUniqueness \
+  LJ8RigidityUniqueness.lj8_energy_ge_weak_edge_count LJ8RigidityUniqueness.lj8_at_most_ten_weak_edges LJ8RigidityUniqueness.projector_frobenius_contraction \
+  LJ8RigidityUniqueness.gram_from_squared_distances LJ8RigidityUniqueness.gram_frob_le_half_dist_sq LJ8RigidityUniqueness.gram_diff_eq_sym_product \
+  LJ8RigidityUniqueness.sym_product_frobenius_lower LJ8RigidityUniqueness.frobNorm_triangle LJ8RigidityUniqueness.procrustes_configuration_gram_lower \
+  LJ8RigidityUniqueness.procrustes_cross_gram_square_lower LJ8RigidityUniqueness.procrustes_cross_gram_lower LJ8RigidityUniqueness.procrustes_midpoint_gram_lower \
+  LJ8RigidityUniqueness.procrustes_displacement_bound LJ8RigidityUniqueness.procrustes_orthogonal_to_rigid_motions LJ8RigidityUniqueness.taylor_second_order_integral_remainder \
+  LJ8RigidityUniqueness.taylor_second_order_integral_coercivity LJ8RigidityUniqueness.gershgorin_posDef LJ8RigidityUniqueness.sliced_hessian_strict_minimum \
+  LJ8RigidityUniqueness.certificate_procrustes_constants LJ8RigidityUniqueness.certificate_thirty_two_slice_weights LJ8RigidityUniqueness.certificate_reference_error_margin \
+  LJ8RigidityUniqueness.certificate_gram_error_margin LJ8RigidityUniqueness.gram_ref_frob_le LJ8RigidityUniqueness.frobNorm_of_gram_bounds \
+  LJ8RigidityUniqueness.distance_error_triangle LJ8RigidityUniqueness.exists_orthogonal_procrustes LJ8RigidityUniqueness.gramReferenceError_eq_double_centering \
+  LJ8RigidityUniqueness.lj8_global_uniqueness_assembly
+```
+
+### SA-Conjecture-Be-IonizationBound-v1
+
+```yaml
+record_id: SA-Conjecture-Be-IonizationBound-v1
+audit_kind: catalog_entry
+entry_id: Conjecture-Be-IonizationBound
+module: Conjectures/BeIonization
+watched_files:
+  - Conjectures/BeIonization/Bernstein.lean
+  - Conjectures/BeIonization/HomogeneousBe7.lean
+  - Conjectures/BeIonization/Main.lean
+  - Conjectures/BeIonization/NeutralBeTrial.lean
+  - Conjectures/BeIonization/RadialRiccati.lean
+  - Conjectures/BeIonization/RiccatiData.lean
+  - Conjectures/BeIonization/SpectralFramework.lean
+  - Conjectures/BeIonization/DERIVATION.md
+  - Conjectures/BeIonization/README.md
+  - Conjectures/BeIonization/cert/homogeneous_leaves.json
+  - Conjectures/BeIonization/cert/riccati_certs.json
+  - Conjectures/BeIonization/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 23
+audited_declarations:
+  - BeIonization.Bernstein.checkBernstein1D_sound
+  - BeIonization.Bernstein.shiftPoly_eval
+  - BeIonization.Bernstein.shiftPoly_nonneg
+  - BeIonization.Bernstein.checkBernstein2D_sound
+  - BeIonization.Bernstein.boxes_sound
+  - BeIonization.Bernstein.checkSubdivided_sound
+  - BeIonization.NeutralBeTrial.orthogonality_moments
+  - BeIonization.NeutralBeTrial.orthogonality_1s_2s
+  - BeIonization.NeutralBeTrial.slater1s22s2Energy_4_1_eq
+  - BeIonization.NeutralBeTrial.neutral_be_upper_bound
+  - BeIonization.HomogeneousBe7.minorant_square_nonneg
+  - BeIonization.HomogeneousBe7.laplace_legendre_pair_bound
+  - BeIonization.HomogeneousBe7.cauchy_pair_bound
+  - BeIonization.HomogeneousBe7.constant_screen_ge_seven
+  - BeIonization.RadialRiccati.riccatiCertValid_of_check
+  - BeIonization.RiccatiData.certS0_valid
+  - BeIonization.RiccatiData.certS1_valid
+  - BeIonization.RiccatiData.certS2_valid
+  - BeIonization.RiccatiData.certP0_valid
+  - BeIonization.be_nonbinding_ge_seven
+  - BeIonization.be_nonbinding_seven
+  - BeIonization.be_nonbinding_eight
+  - BeIonization.be_ionization_bound_le_six
+```
+
+- **`checks.symbol`**：23 条已登记 FQN 在 6 个模块中均唯一对应公开定理（`Bernstein` 6、`NeutralBeTrial` 4、`HomogeneousBe7` 4、`RadialRiccati` 1、`RiccatiData` 4、`Main` 4；`SpectralFramework.lean` 仅定义接口不含登记定理，`RiccatiData.lean` 另有 12 条未登记数值投影辅助定理），零 `sorry`/`admit`/`axiom`/`native_decide`，含 15 处 `decide +kernel`。其中 19 条为无条件定理（一/二维 Bernstein 检验可靠性、`1s²2s²` Slater–Condon 试探能界 `≤ -289/20`、11 叶双体下界与全部 `N ≥ 7` 的 `4N/7` 常数屏蔽、Riccati 检验器及 4 份 Riccati 超解证书 `certS0/S1/S2/P0_valid`）；`Main.lean` 的 4 条头条定理（`be_nonbinding_ge_seven`、`be_nonbinding_seven`、`be_nonbinding_eight`、`be_ionization_bound_le_six`）组装 `N_c(4) ≤ 6` 上界。
+- **`checks.premises`**：`Main.lean` 全部 4 条头条定理均对 `M : AtomicSpectralModel`（`SpectralFramework.lean`，5 个字段：`hvz_mono`、`rayleigh_ritz_1s2_2s2`、承载多体二次移除与 Pauli/Ky Fan 计数的 `quadratic_removal_constant_screen`、`radial_index_mono_ell` 以及将 `RiccatiCertValid c` 映为 `radialNegIndex c.ℓ c.τ ≤ #cuts` 的 `riccati_supersolution`）量化，并代入 `-289/20`、三阈值 `-102/25, -81/100, -2/5` 与裕量 `+49/200`。**`620b4b4b` 源码中不存在 `AtomicSpectralModel` 的 `Nonempty` 见证**。
+- **`checks.strength`**（附注）：**附注**：有限维计算层（19 条定理：Bernstein、试探能算术、11 叶屏蔽与 4 份内核验证 Riccati 证书）均为真实无条件证明；但 4 条头条定理以 `AtomicSpectralModel` 为条件，其关键解析字段（`quadratic_removal_constant_screen`、`riccati_supersolution`）仅在论文中证明且 Lean 内无实例见证。`be_ionization_bound_le_six` 精确形式为严格降能 `E N < E (N - 1) → N ≤ 6`（单向上界，不涉及 `N = 5, 6` 是否束缚）。
+- **`boundaries`**：**已披露的条件谱接口边界**：多电子 Coulomb 算符 `H_{N,4}`、HVZ 单调性、极小极大/Pauli/Ky Fan 移除与 Sturm 比较未在 Lean 中形式化（登记标题、`README.md` 与 `paper/main.tex` 均已明示）。`DERIVATION.md` 第 16–19 行按负指标结果概括四条 `cert*_valid`，实际需再调用 `M.riccati_supersolution` 才得指标界；`E(0) = 0` 仅见于注释。`paper/main.tex` 仍写旧版 `Lean 4.34.1`（当前锁定 `v4.36.0`）。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/BeIonization/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106414`；`DERIVATION.md` §§2、4.5、5；`README.md`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit` （`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.BeIonization.Bernstein \
+  BeIonization.Bernstein.checkBernstein1D_sound BeIonization.Bernstein.shiftPoly_eval BeIonization.Bernstein.shiftPoly_nonneg \
+  BeIonization.Bernstein.checkBernstein2D_sound BeIonization.Bernstein.boxes_sound BeIonization.Bernstein.checkSubdivided_sound
+scripts/verify_axioms.sh --profile standard_only Conjectures.BeIonization.NeutralBeTrial BeIonization.NeutralBeTrial.orthogonality_moments BeIonization.NeutralBeTrial.orthogonality_1s_2s BeIonization.NeutralBeTrial.slater1s22s2Energy_4_1_eq BeIonization.NeutralBeTrial.neutral_be_upper_bound
+scripts/verify_axioms.sh --profile standard_only Conjectures.BeIonization.HomogeneousBe7 BeIonization.HomogeneousBe7.minorant_square_nonneg BeIonization.HomogeneousBe7.laplace_legendre_pair_bound BeIonization.HomogeneousBe7.cauchy_pair_bound BeIonization.HomogeneousBe7.constant_screen_ge_seven
+scripts/verify_axioms.sh --profile standard_only Conjectures.BeIonization.RadialRiccati BeIonization.RadialRiccati.riccatiCertValid_of_check
+scripts/verify_axioms.sh --profile standard_only Conjectures.BeIonization.RiccatiData BeIonization.RiccatiData.certS0_valid BeIonization.RiccatiData.certS1_valid BeIonization.RiccatiData.certS2_valid BeIonization.RiccatiData.certP0_valid
+scripts/verify_axioms.sh --profile standard_only Conjectures.BeIonization.Main BeIonization.be_nonbinding_ge_seven BeIonization.be_nonbinding_seven BeIonization.be_nonbinding_eight BeIonization.be_ionization_bound_le_six
+```
+
+### SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v1
+
+```yaml
+record_id: SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v1
+audit_kind: catalog_entry
+entry_id: Conjecture-Muller-AtomicQ2-PowerThreshold
+module: Conjectures/MullerQ2Atomic
+watched_files:
+  - Conjectures/MullerQ2Atomic/CHFContinuumDisproof.lean
+  - Conjectures/MullerQ2Atomic/Main.lean
+  - Conjectures/MullerQ2Atomic/MullerQ2NeonContinuum.lean
+  - Conjectures/MullerQ2Atomic/MullerQ2ShellMechanism.lean
+  - Conjectures/MullerQ2Atomic/PowerFunctionalSharpThreshold.lean
+  - Conjectures/MullerQ2Atomic/DERIVATION.md
+  - Conjectures/MullerQ2Atomic/README.md
+  - Conjectures/MullerQ2Atomic/paper/main.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/01_introduction.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/02_setting.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/03_mechanism.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/04_main_theorem.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/05_chf.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/06_power.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/07_verification.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/08_exploratory.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/09_discussion.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/10_ai_disclosure.tex
+  - Conjectures/MullerQ2Atomic/paper/sections/11_data_availability.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 149
+audited_declarations:
+  - MullerQ2ShellMechanism.mp2Monopole_eq
+  - MullerQ2ShellMechanism.mullerMonopole_square
+  - MullerQ2ShellMechanism.mullerMonopole_lower
+  - MullerQ2ShellMechanism.mullerMonopoleOpt_eq
+  - MullerQ2ShellMechanism.mullerMonopole_minimum
+  - MullerQ2ShellMechanism.monopole_muller_minus_mp2
+  - MullerQ2ShellMechanism.monopole_gap_zero_at_K1
+  - MullerQ2ShellMechanism.monopole_gap_pos_of_two_le
+  - MullerQ2ShellMechanism.monopole_mp2_ratio
+  - MullerQ2ShellMechanism.resolvent_identity
+  - MullerQ2ShellMechanism.resolvent_residual_upper
+  - MullerQ2ShellMechanism.resolvent_muller_lower
+  - MullerQ2ShellMechanism.sylvester_equation
+  - MullerQ2ShellMechanism.sylvester_minimum
+  - MullerQ2ShellMechanism.sylvester_posSemidef
+  - MullerQ2ShellMechanism.centrifugal_comparison
+  - MullerQ2ShellMechanism.high_l_telescoping
+  - MullerQ2ShellMechanism.high_l_sum_bound
+  - MullerQ2ShellMechanism.hydrogenic_slater_condon_table
+  - MullerQ2ShellMechanism.mullerN2Core_eq
+  - MullerQ2ShellMechanism.neon_closed_shell_agrees
+  - MullerQ2ShellMechanism.neon_first_order_energy_exact
+  - MullerQ2ShellMechanism.neon_zeroth_order_energy_exact
+  - MullerQ2ShellMechanism.li_fci_levels_exact
+  - MullerQ2ShellMechanism.li_fci_hamiltonian_diagonal
+  - MullerQ2ShellMechanism.li_fci_energy_exact
+  - MullerQ2ShellMechanism.li_fci_ground_energy
+  - MullerQ2ShellMechanism.li_muller_strictly_below_fci
+  - CHFContinuumDisproof.occupation_split
+  - CHFContinuumDisproof.occupation_polynomial
+  - CHFContinuumDisproof.occupation_le_sqrt
+  - CHFContinuumDisproof.finite_rank_functional_ordering
+  - CHFContinuumDisproof.single_site_self_interaction
+  - CHFContinuumDisproof.single_site_self_interaction_neg
+  - CHFContinuumDisproof.ims_gradient_identity
+  - CHFContinuumDisproof.ims_differentiated_partition
+  - CHFContinuumDisproof.ims_trigonometric_gradient
+  - CHFContinuumDisproof.ims_trigonometric_partition_derivatives
+  - CHFContinuumDisproof.ims_pointwise_quadratic_form
+  - CHFContinuumDisproof.hydrogen_ims_lower
+  - CHFContinuumDisproof.ims_integrated_quadratic_form
+  - CHFContinuumDisproof.hydrogen_radial_moment
+  - CHFContinuumDisproof.hydrogen_1s_direct_radial_integral
+  - CHFContinuumDisproof.hydrogen_transition_radial_integral
+  - CHFContinuumDisproof.sto_spin_trial_expansion
+  - CHFContinuumDisproof.sto_trial_formula
+  - CHFContinuumDisproof.sto_trial_strict_upper
+  - CHFContinuumDisproof.pi_lt_twenty_two_sevenths
+  - CHFContinuumDisproof.ims_rational_lower
+  - CHFContinuumDisproof.sto_ims_gap_20
+  - CHFContinuumDisproof.sto_ims_gap_24
+  - CHFContinuumDisproof.sto_ims_gap_32
+  - CHFContinuumDisproof.sto_ims_gap_48
+  - CHFContinuumDisproof.sto_ims_gap_64
+  - CHFContinuumDisproof.chf_h2plus_continuum_upper_bound_disproof
+  - CHFContinuumDisproof.chf_h2plus_continuum_at_twenty
+  - CHFContinuumDisproof.hydrogen_trial_expansion
+  - CHFContinuumDisproof.neutral_hydrogen_trial_strict_upper
+  - CHFContinuumDisproof.neutral_hydrogen_exact_ground
+  - CHFContinuumDisproof.chf_neutral_hydrogen_upper_bound_disproof
+  - CHFContinuumDisproof.hydrogen_cutoff_1s_radial_integral
+  - CHFContinuumDisproof.hydrogen_cutoff_2p_radial_integral
+  - CHFContinuumDisproof.exp_neg_nat_upper
+  - CHFContinuumDisproof.hydrogen_cutoff_tail_bounds
+  - CHFContinuumDisproof.hydrogen_cutoff_errors
+  - CHFContinuumDisproof.hydrogen_coupling_gt_one_sixty_fourth
+  - CHFContinuumDisproof.hydrogen_cutoff_exchange_lower
+  - CHFContinuumDisproof.cutoff_hydrogen_site_upper
+  - CHFContinuumDisproof.neutral_h2_intersite_kernel
+  - CHFContinuumDisproof.chf_neutral_h2_continuum_upper_bound_disproof
+  - CHFContinuumDisproof.neutral_h2_gap_positive
+  - PowerFunctionalSharpThreshold.power_young_minimum
+  - PowerFunctionalSharpThreshold.power_young_scaled
+  - PowerFunctionalSharpThreshold.chf_rounding_strict
+  - PowerFunctionalSharpThreshold.chf_rounding_nonneg
+  - PowerFunctionalSharpThreshold.low_energy_excess
+  - PowerFunctionalSharpThreshold.tail_power_trace
+  - PowerFunctionalSharpThreshold.leading_two_trace_bound
+  - PowerFunctionalSharpThreshold.chf_correction_trace_weights
+  - PowerFunctionalSharpThreshold.power_natural_orbital_rounding
+  - PowerFunctionalSharpThreshold.chf_natural_orbital_rounding
+  - PowerFunctionalSharpThreshold.pair_coupling_radial_formula
+  - PowerFunctionalSharpThreshold.pair_drop_exact
+  - PowerFunctionalSharpThreshold.rayleigh_quotient_drop
+  - PowerFunctionalSharpThreshold.hf_square_completion
+  - PowerFunctionalSharpThreshold.radial_response_slope_upper
+  - PowerFunctionalSharpThreshold.hf_reference_lower_scaled
+  - PowerFunctionalSharpThreshold.centered_rayleigh_quotient
+  - PowerFunctionalSharpThreshold.two_determinant_reference_upper
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_le_hf
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_inf_mono
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.muller_le_power_and_hf
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.hf_reference_lower
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.exact_reference_upper
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.chf_eq_hf
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_lower_from_rounding
+  - PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_one_eq_hf
+  - PowerFunctionalSharpThreshold.heLikeContinuumModel_nonempty
+  - PowerFunctionalSharpThreshold.chf_he_like_lower_bound_disproof
+  - PowerFunctionalSharpThreshold.power_functional_alpha_one
+  - PowerFunctionalSharpThreshold.chf_he_like_gap_positive
+  - PowerFunctionalSharpThreshold.power_functional_sharp_threshold_general
+  - PowerFunctionalSharpThreshold.power_functional_alpha_three_quarters
+  - PowerFunctionalSharpThreshold.power_functional_alpha_two_thirds
+  - PowerFunctionalSharpThreshold.power_functional_alpha_three_fifths
+  - PowerFunctionalSharpThreshold.power_gap_positive
+  - MullerQ2NeonContinuum.loss_constants
+  - MullerQ2NeonContinuum.offset_constants
+  - MullerQ2NeonContinuum.spectral_gap
+  - MullerQ2NeonContinuum.shifted_kinetic_form
+  - MullerQ2NeonContinuum.localization_norms
+  - MullerQ2NeonContinuum.trace_sqrt_bound
+  - MullerQ2NeonContinuum.core_coulomb
+  - MullerQ2NeonContinuum.prelocalization
+  - MullerQ2NeonContinuum.prelocalization_quadratic
+  - MullerQ2NeonContinuum.localized_quadratic_loss
+  - MullerQ2NeonContinuum.localized_spectral_cut
+  - MullerQ2NeonContinuum.rounding
+  - MullerQ2NeonContinuum.rounding_angular_multiplicities
+  - MullerQ2NeonContinuum.rounding_norms
+  - MullerQ2NeonContinuum.exchange_monotonicity
+  - MullerQ2NeonContinuum.virtual_projection_identity
+  - MullerQ2NeonContinuum.virtual_projection
+  - MullerQ2NeonContinuum.virtual_remainder
+  - MullerQ2NeonContinuum.virtual_square_completion
+  - MullerQ2NeonContinuum.singles_projection_identity
+  - MullerQ2NeonContinuum.singles_projection
+  - MullerQ2NeonContinuum.singles_remainder
+  - MullerQ2NeonContinuum.singles_square_completion
+  - MullerQ2NeonContinuum.angular_tail_constant
+  - MullerQ2NeonContinuum.angular_tail_sum
+  - MullerQ2NeonContinuum.muller_sturmian_offsets
+  - MullerQ2NeonContinuum.muller_angular_tail
+  - MullerQ2NeonContinuum.muller_lower_scaled
+  - MullerQ2NeonContinuum.shifted_ten_electron_form
+  - MullerQ2NeonContinuum.exact_trial_interaction_bound
+  - MullerQ2NeonContinuum.ten_electron_pair_bound
+  - MullerQ2NeonContinuum.trial_receipt_constants
+  - MullerQ2NeonContinuum.exact_trial_certificate
+  - MullerQ2NeonContinuum.trial_rayleigh_identity
+  - MullerQ2NeonContinuum.normalized_offset_upper
+  - MullerQ2NeonContinuum.exact_trial_rayleigh_upper
+  - MullerQ2NeonContinuum.NeonContinuumModel.muller_lower
+  - MullerQ2NeonContinuum.NeonContinuumModel.exact_upper
+  - MullerQ2NeonContinuum.finite_charge_cutoff
+  - MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof
+  - MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof_nat
+  - MullerQ2NeonContinuum.muller_q2_neon_continuum_asymptotic
+  - MullerQ2NeonContinuum.neon_continuum_model_nonvacuous
+```
+
+- **`checks.symbol`**：149 条已登记 FQN 在 4 个模块中均唯一对应公开定理（`MullerQ2ShellMechanism` 28、`CHFContinuumDisproof` 43、`PowerFunctionalSharpThreshold` 35、`MullerQ2NeonContinuum` 43），零 `sorry`/`admit`/`axiom`/`native_decide`，含 1 处 `decide +kernel`。内容覆盖壳层单极子能隙 `K(K - 1) F_0² / Δ`、分子/原子 CHF 上界反驳（`H_2^+`、中性 `H`、`H_2`，离散 `R ∈ {20, 24, 32, 48, 64}` 及 `R = 200000`）、类氦 CHF 下界反驳（`Z ≥ 57397`，能隙 `392/43046721`）、`1/2 < α < 1` 幂泛函在显式 `chargeThreshold α` 之上的违背（含 `α = 1, 3/4, 2/3, 3/5`），以及类氖 `q = 2` Müller 下界在 `Z ≥ 933,035,176,847` 的条件反例（`gap_cert > 6484/10⁶`）。
+- **`checks.premises`**：各连续域反驳均依赖抽象模型接口：`NeonContinuumModel`（球平均、低能二次型、Coulomb 界、105 位 Sturmian 端点与精确试探态分解）、`HydrogenIMSData`/`HydrogenSTOData`（配 `BddBelow`）及 `HeLikeContinuumModel`（HF/CHF/幂泛函投影、单调性与 Fock/双电子界）。合成见证（`neon_continuum_model_nonvacuous` 在 `Z ≥ 10⁶` 下的 `Unit/Unit/Bool` 模型［`MullerQ2NeonContinuum.lean:1383`］与 `heLikeContinuumModel_nonempty` 在 `Z ≥ 256` 下的 `Unit/Unit/ℝ` 模型［`PowerFunctionalSharpThreshold.lean:727`］）仅证明接口代数相容，不构成物理十电子/双电子 Coulomb 态或分子 IMS/STO 数据的实现。
+- **`checks.strength`**（`needs_revision`）：**`needs_revision`（目录/论文措辞精确度问题，零 Lean 证明缺陷）**：全部 149 条 Lean 定理均准确成立，但有两处公开措辞需修正后方可通过 `v2` 复审：（1）**目录标题与 `PAPERS.md` 遗漏前提与外部端点来源**（`formalization.yaml`、`PAPERS.md:34`）：在限定类氖 Müller 反例的条件性之后，并列写出 “*plus the two-sided CHF disproof and the sharp power-functional exponent `alpha_c = 1/2`*”，未明示后两项同样依赖各自连续域模型接口，且 `α = 1/2` 的“尖锐性”端点（`EPower(1/2) ≤ Eexact`）来自外部文献 Frank–Lieb–Seiringer–Siedentop (2007) Prop. 12 而非 Lean 证明（源码见证 `heLikeContinuumModel_nonempty` 在 `PowerFunctionalSharpThreshold.lean:774–790` 令 `power ≡ ref` 而 `exactEnergy 1 = ref - t · pairCoupling < ref`，直接违反物理端点不等式）；（2）**论文物理表述偏差（`paper/sections/05_chf.tex:58–60`）**：称“*There is no spatial overlap and no off-centre exchange*”，但双中心类氢 `1s` 空间波函数处处为正（空间重叠非零），消除跨中心交换的是**相反自旋**导致的自旋轨道正交。
+- **`boundaries`**：**待修正项**：（i）在 `formalization.yaml` 与 `PAPERS.md` 中补齐双侧 CHF 与幂泛函结论的模型条件限定，并标明 `α = 1/2` 端点来自外部 FLSS (2007) Prop. 12；（ii）将 `Conjectures/MullerQ2Atomic/paper/sections/05_chf.tex:58–60` 的“无空间重叠”更正为相反自旋轨道正交；（iii）将 `07_verification.tex` 与 `11_data_availability.tex` 中的旧版 `Lean v4.34.1` 更新为 `v4.36.0`。其他边界：`Z_0 = 933,035,176,847` 属渐近阈值；`H_2^+` 数值证书覆盖离散 `R ∈ {20, 24, 32, 48, 64}`（非全部 `R ≥ 19`）；105 位 Sturmian 端点与有限浮点抽样为外部输入。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/MullerQ2Atomic/paper/main.tex` 及 `sections/01–11*.tex`（Zenodo DOI `10.5281/zenodo.25106416`）；Frank, Lieb, Seiringer & Siedentop (2007), Prop. 12。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.MullerQ2Atomic.MullerQ2ShellMechanism \
+  MullerQ2ShellMechanism.mp2Monopole_eq MullerQ2ShellMechanism.mullerMonopole_square MullerQ2ShellMechanism.mullerMonopole_lower \
+  MullerQ2ShellMechanism.mullerMonopoleOpt_eq MullerQ2ShellMechanism.mullerMonopole_minimum MullerQ2ShellMechanism.monopole_muller_minus_mp2 \
+  MullerQ2ShellMechanism.monopole_gap_zero_at_K1 MullerQ2ShellMechanism.monopole_gap_pos_of_two_le MullerQ2ShellMechanism.monopole_mp2_ratio \
+  MullerQ2ShellMechanism.resolvent_identity MullerQ2ShellMechanism.resolvent_residual_upper MullerQ2ShellMechanism.resolvent_muller_lower \
+  MullerQ2ShellMechanism.sylvester_equation MullerQ2ShellMechanism.sylvester_minimum MullerQ2ShellMechanism.sylvester_posSemidef \
+  MullerQ2ShellMechanism.centrifugal_comparison MullerQ2ShellMechanism.high_l_telescoping MullerQ2ShellMechanism.high_l_sum_bound \
+  MullerQ2ShellMechanism.hydrogenic_slater_condon_table MullerQ2ShellMechanism.mullerN2Core_eq MullerQ2ShellMechanism.neon_closed_shell_agrees \
+  MullerQ2ShellMechanism.neon_first_order_energy_exact MullerQ2ShellMechanism.neon_zeroth_order_energy_exact MullerQ2ShellMechanism.li_fci_levels_exact \
+  MullerQ2ShellMechanism.li_fci_hamiltonian_diagonal MullerQ2ShellMechanism.li_fci_energy_exact MullerQ2ShellMechanism.li_fci_ground_energy \
+  MullerQ2ShellMechanism.li_muller_strictly_below_fci
+scripts/verify_axioms.sh --profile standard_only Conjectures.MullerQ2Atomic.CHFContinuumDisproof \
+  CHFContinuumDisproof.occupation_split CHFContinuumDisproof.occupation_polynomial CHFContinuumDisproof.occupation_le_sqrt \
+  CHFContinuumDisproof.finite_rank_functional_ordering CHFContinuumDisproof.single_site_self_interaction CHFContinuumDisproof.single_site_self_interaction_neg \
+  CHFContinuumDisproof.ims_gradient_identity CHFContinuumDisproof.ims_differentiated_partition CHFContinuumDisproof.ims_trigonometric_gradient \
+  CHFContinuumDisproof.ims_trigonometric_partition_derivatives CHFContinuumDisproof.ims_pointwise_quadratic_form CHFContinuumDisproof.hydrogen_ims_lower \
+  CHFContinuumDisproof.ims_integrated_quadratic_form CHFContinuumDisproof.hydrogen_radial_moment CHFContinuumDisproof.hydrogen_1s_direct_radial_integral \
+  CHFContinuumDisproof.hydrogen_transition_radial_integral CHFContinuumDisproof.sto_spin_trial_expansion CHFContinuumDisproof.sto_trial_formula \
+  CHFContinuumDisproof.sto_trial_strict_upper CHFContinuumDisproof.pi_lt_twenty_two_sevenths CHFContinuumDisproof.ims_rational_lower \
+  CHFContinuumDisproof.sto_ims_gap_20 CHFContinuumDisproof.sto_ims_gap_24 CHFContinuumDisproof.sto_ims_gap_32 \
+  CHFContinuumDisproof.sto_ims_gap_48 CHFContinuumDisproof.sto_ims_gap_64 CHFContinuumDisproof.chf_h2plus_continuum_upper_bound_disproof \
+  CHFContinuumDisproof.chf_h2plus_continuum_at_twenty CHFContinuumDisproof.hydrogen_trial_expansion CHFContinuumDisproof.neutral_hydrogen_trial_strict_upper \
+  CHFContinuumDisproof.neutral_hydrogen_exact_ground CHFContinuumDisproof.chf_neutral_hydrogen_upper_bound_disproof CHFContinuumDisproof.hydrogen_cutoff_1s_radial_integral \
+  CHFContinuumDisproof.hydrogen_cutoff_2p_radial_integral CHFContinuumDisproof.exp_neg_nat_upper CHFContinuumDisproof.hydrogen_cutoff_tail_bounds \
+  CHFContinuumDisproof.hydrogen_cutoff_errors CHFContinuumDisproof.hydrogen_coupling_gt_one_sixty_fourth CHFContinuumDisproof.hydrogen_cutoff_exchange_lower \
+  CHFContinuumDisproof.cutoff_hydrogen_site_upper CHFContinuumDisproof.neutral_h2_intersite_kernel CHFContinuumDisproof.chf_neutral_h2_continuum_upper_bound_disproof \
+  CHFContinuumDisproof.neutral_h2_gap_positive
+scripts/verify_axioms.sh --profile standard_only Conjectures.MullerQ2Atomic.PowerFunctionalSharpThreshold \
+  PowerFunctionalSharpThreshold.power_young_minimum PowerFunctionalSharpThreshold.power_young_scaled PowerFunctionalSharpThreshold.chf_rounding_strict \
+  PowerFunctionalSharpThreshold.chf_rounding_nonneg PowerFunctionalSharpThreshold.low_energy_excess PowerFunctionalSharpThreshold.tail_power_trace \
+  PowerFunctionalSharpThreshold.leading_two_trace_bound PowerFunctionalSharpThreshold.chf_correction_trace_weights PowerFunctionalSharpThreshold.power_natural_orbital_rounding \
+  PowerFunctionalSharpThreshold.chf_natural_orbital_rounding PowerFunctionalSharpThreshold.pair_coupling_radial_formula PowerFunctionalSharpThreshold.pair_drop_exact \
+  PowerFunctionalSharpThreshold.rayleigh_quotient_drop PowerFunctionalSharpThreshold.hf_square_completion PowerFunctionalSharpThreshold.radial_response_slope_upper \
+  PowerFunctionalSharpThreshold.hf_reference_lower_scaled PowerFunctionalSharpThreshold.centered_rayleigh_quotient PowerFunctionalSharpThreshold.two_determinant_reference_upper \
+  PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_le_hf PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_inf_mono PowerFunctionalSharpThreshold.HeLikeContinuumModel.muller_le_power_and_hf \
+  PowerFunctionalSharpThreshold.HeLikeContinuumModel.hf_reference_lower PowerFunctionalSharpThreshold.HeLikeContinuumModel.exact_reference_upper PowerFunctionalSharpThreshold.HeLikeContinuumModel.chf_eq_hf \
+  PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_lower_from_rounding PowerFunctionalSharpThreshold.HeLikeContinuumModel.power_one_eq_hf PowerFunctionalSharpThreshold.heLikeContinuumModel_nonempty \
+  PowerFunctionalSharpThreshold.chf_he_like_lower_bound_disproof PowerFunctionalSharpThreshold.power_functional_alpha_one PowerFunctionalSharpThreshold.chf_he_like_gap_positive \
+  PowerFunctionalSharpThreshold.power_functional_sharp_threshold_general PowerFunctionalSharpThreshold.power_functional_alpha_three_quarters PowerFunctionalSharpThreshold.power_functional_alpha_two_thirds \
+  PowerFunctionalSharpThreshold.power_functional_alpha_three_fifths PowerFunctionalSharpThreshold.power_gap_positive
+scripts/verify_axioms.sh --profile standard_only Conjectures.MullerQ2Atomic.MullerQ2NeonContinuum \
+  MullerQ2NeonContinuum.loss_constants MullerQ2NeonContinuum.offset_constants MullerQ2NeonContinuum.spectral_gap \
+  MullerQ2NeonContinuum.shifted_kinetic_form MullerQ2NeonContinuum.localization_norms MullerQ2NeonContinuum.trace_sqrt_bound \
+  MullerQ2NeonContinuum.core_coulomb MullerQ2NeonContinuum.prelocalization MullerQ2NeonContinuum.prelocalization_quadratic \
+  MullerQ2NeonContinuum.localized_quadratic_loss MullerQ2NeonContinuum.localized_spectral_cut MullerQ2NeonContinuum.rounding \
+  MullerQ2NeonContinuum.rounding_angular_multiplicities MullerQ2NeonContinuum.rounding_norms MullerQ2NeonContinuum.exchange_monotonicity \
+  MullerQ2NeonContinuum.virtual_projection_identity MullerQ2NeonContinuum.virtual_projection MullerQ2NeonContinuum.virtual_remainder \
+  MullerQ2NeonContinuum.virtual_square_completion MullerQ2NeonContinuum.singles_projection_identity MullerQ2NeonContinuum.singles_projection \
+  MullerQ2NeonContinuum.singles_remainder MullerQ2NeonContinuum.singles_square_completion MullerQ2NeonContinuum.angular_tail_constant \
+  MullerQ2NeonContinuum.angular_tail_sum MullerQ2NeonContinuum.muller_sturmian_offsets MullerQ2NeonContinuum.muller_angular_tail \
+  MullerQ2NeonContinuum.muller_lower_scaled MullerQ2NeonContinuum.shifted_ten_electron_form MullerQ2NeonContinuum.exact_trial_interaction_bound \
+  MullerQ2NeonContinuum.ten_electron_pair_bound MullerQ2NeonContinuum.trial_receipt_constants MullerQ2NeonContinuum.exact_trial_certificate \
+  MullerQ2NeonContinuum.trial_rayleigh_identity MullerQ2NeonContinuum.normalized_offset_upper MullerQ2NeonContinuum.exact_trial_rayleigh_upper \
+  MullerQ2NeonContinuum.NeonContinuumModel.muller_lower MullerQ2NeonContinuum.NeonContinuumModel.exact_upper MullerQ2NeonContinuum.finite_charge_cutoff \
+  MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof_nat MullerQ2NeonContinuum.muller_q2_neon_continuum_asymptotic \
+  MullerQ2NeonContinuum.neon_continuum_model_nonvacuous
+```
+
+### SA-Conjecture-2DLJ5to7-GlobalOptimality-v1
+
+```yaml
+record_id: SA-Conjecture-2DLJ5to7-GlobalOptimality-v1
+audit_kind: catalog_entry
+entry_id: Conjecture-2DLJ5to7-GlobalOptimality
+module: Conjectures/MorseAnd2DLJ
+watched_files:
+  - Conjectures/MorseAnd2DLJ/GeneralRigidityUniqueness.lean
+  - Conjectures/MorseAnd2DLJ/GeneralSoundnessKernel.lean
+  - Conjectures/MorseAnd2DLJ/LJ2DSeparationAndWitness.lean
+  - Conjectures/MorseAnd2DLJ/Main.lean
+  - Conjectures/MorseAnd2DLJ/MorseSeparationAndTransition.lean
+  - Conjectures/MorseAnd2DLJ/DERIVATION.md
+  - Conjectures/MorseAnd2DLJ/README.md
+  - Conjectures/MorseAnd2DLJ/certificates/manifest.json
+  - Conjectures/MorseAnd2DLJ/certificates/master_lj2d_4_7_report.json
+  - Conjectures/MorseAnd2DLJ/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 106
+audited_declarations:
+  - GeneralSoundnessKernel.edge_inner_eq_sqDist
+  - GeneralSoundnessKernel.traceless_tensor_gram_sum_squares
+  - GeneralSoundnessKernel.traceless_tensor_gram_psd
+  - GeneralSoundnessKernel.traceless_tensor_gram_psd_dim2
+  - GeneralSoundnessKernel.traceless_tensor_gram_psd_dim3
+  - GeneralSoundnessKernel.lifted_tensor_entry_eq
+  - GeneralSoundnessKernel.traceless_tensor_lifted_cut_nonneg
+  - GeneralSoundnessKernel.centered_gram_psd
+  - GeneralSoundnessKernel.centered_gram_sqDist
+  - GeneralSoundnessKernel.centered_gram_eq_double_centered
+  - GeneralSoundnessKernel.double_centered_distance_psd
+  - GeneralSoundnessKernel.centered_gram_trace_sq_le
+  - GeneralSoundnessKernel.sum_sqDist
+  - GeneralSoundnessKernel.sum_sqDist_sq
+  - GeneralSoundnessKernel.rank_d_distance_moment_ineq
+  - GeneralSoundnessKernel.rank_d_distance_moment_ineq_dim2
+  - GeneralSoundnessKernel.rank_d_distance_moment_ineq_dim3
+  - GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq
+  - GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq_dim2
+  - GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq_dim3
+  - GeneralSoundnessKernel.shor_lift_psd
+  - GeneralSoundnessKernel.lp_sdp_dual_certificate_sound
+  - GeneralSoundnessKernel.farkas_infeasibility_sound
+  - GeneralSoundnessKernel.lp_sdp_dual_certificate_sound_of_zero_residual
+  - GeneralSoundnessKernel.farkas_infeasibility_sound_of_zero_residual
+  - GeneralSoundnessKernel.unordered_pairs_card
+  - GeneralSoundnessKernel.energy_ge_weak_edge_count
+  - GeneralSoundnessKernel.weak_edge_count_le
+  - GeneralSoundnessKernel.retained_pairs_card
+  - GeneralSoundnessKernel.incident_pairs_card
+  - GeneralSoundnessKernel.vertex_deletion_energy_lower_bound
+  - GeneralRigidityUniqueness.projector_frobenius_contraction
+  - GeneralRigidityUniqueness.gram_from_squared_distances
+  - GeneralRigidityUniqueness.gram_frob_le_half_dist_sq
+  - GeneralRigidityUniqueness.gram_diff_eq_sym_product
+  - GeneralRigidityUniqueness.sym_product_frobenius_lower
+  - GeneralRigidityUniqueness.procrustes_configuration_gram_lower
+  - GeneralRigidityUniqueness.procrustes_cross_gram_square_lower
+  - GeneralRigidityUniqueness.procrustes_cross_gram_lower
+  - GeneralRigidityUniqueness.procrustes_midpoint_gram_lower
+  - GeneralRigidityUniqueness.procrustes_displacement_bound
+  - GeneralRigidityUniqueness.orthogonal_group_isCompact
+  - GeneralRigidityUniqueness.exists_orthogonal_procrustes
+  - GeneralRigidityUniqueness.procrustes_cross_posSemidef
+  - GeneralRigidityUniqueness.procrustes_orthogonal_to_rigid_motions
+  - GeneralRigidityUniqueness.procrustes_gram_bound
+  - GeneralRigidityUniqueness.procrustes_displacement_le_gram_error
+  - GeneralRigidityUniqueness.centered_center
+  - GeneralRigidityUniqueness.gram_center
+  - GeneralRigidityUniqueness.procrustes_glue_of_gram_bound
+  - GeneralRigidityUniqueness.congruent_collisionFree
+  - GeneralRigidityUniqueness.procrustes_glue_of_distance_bound
+  - GeneralRigidityUniqueness.pairEnergy_symmetryInvariant
+  - GeneralRigidityUniqueness.taylor_second_order_integral_remainder
+  - GeneralRigidityUniqueness.taylor_second_order_integral_coercivity
+  - GeneralRigidityUniqueness.gershgorin_lower_bound
+  - GeneralRigidityUniqueness.gershgorin_posDef
+  - GeneralRigidityUniqueness.sliced_hessian_integral_coercivity
+  - GeneralRigidityUniqueness.sliced_hessian_strict_minimum
+  - GeneralRigidityUniqueness.isOpen_collisionFree
+  - GeneralRigidityUniqueness.congruent_globalMinimizer
+  - GeneralRigidityUniqueness.global_minimizer_stationary
+  - GeneralRigidityUniqueness.global_optimality_and_uniqueness_assembly
+  - GeneralRigidityUniqueness.global_optimality_and_uniqueness_of_stationary_gluing
+  - LJ2DSeparationAndWitness.ljPair_ge_neg_one
+  - LJ2DSeparationAndWitness.ljPair_strictAntiOn
+  - LJ2DSeparationAndWitness.ljPair_strictMonoOn
+  - LJ2DSeparationAndWitness.ljPair_eq_neg_one_iff
+  - LJ2DSeparationAndWitness.ljPair_ge_neg_tau_iff_branches
+  - LJ2DSeparationAndWitness.ljPair_eliminates_short_weak
+  - LJ2DSeparationAndWitness.lj2d_3_global_min_and_unique
+  - LJ2DSeparationAndWitness.lj2d_3_equilateral_witness
+  - LJ2DSeparationAndWitness.lj2d_4_witness_upper_bound
+  - LJ2DSeparationAndWitness.lj2d_5_witness_upper_bound
+  - LJ2DSeparationAndWitness.lj2d_6_witness_upper_bound
+  - LJ2DSeparationAndWitness.lj2d_7_witness_upper_bound
+  - LJ2DSeparationAndWitness.lj2d_8_witness_upper_bound
+  - LJ2DSeparationAndWitness.lj2d_7_centered_hexagon_upper_bound
+  - LJ2DSeparationAndWitness.lj2d_sublevel_star_budget_rmin
+  - LJ2DSeparationAndWitness.ljEnergy_hasDerivAt_translateParticle_zero
+  - LJ2DSeparationAndWitness.lj2d_stationary_axial_force_balance
+  - LJ2DSeparationAndWitness.lj2d_stationary_virial_zero
+  - LJ2DSeparationAndWitness.plane_four_points_max_sqDist_ge_two_rmin_sq
+  - MorseSeparationAndTransition.morsePair_ge_neg_one
+  - MorseSeparationAndTransition.morsePair_eq_neg_one_iff
+  - MorseSeparationAndTransition.morsePair_strictAntiOn
+  - MorseSeparationAndTransition.morsePair_strictMonoOn
+  - MorseSeparationAndTransition.morseU_sq_hasDerivAt
+  - MorseSeparationAndTransition.morseU_sq_second_deriv
+  - MorseSeparationAndTransition.morseU_sq_second_deriv_pos
+  - MorseSeparationAndTransition.morseU_sq_strictConvexOn
+  - MorseSeparationAndTransition.exp_taylor_lower_bound
+  - MorseSeparationAndTransition.exp_taylor_upper_bound
+  - MorseSeparationAndTransition.morse4_global_min_and_unique
+  - MorseSeparationAndTransition.morse4_tetrahedron_attains
+  - MorseSeparationAndTransition.morse_sublevel_star_budget_rmin
+  - MorseSeparationAndTransition.morse_stationary_virial_zero
+  - MorseSeparationAndTransition.morse_stationary_axial_force_balance
+  - MorseSeparationAndTransition.morse8_witnesses_collisionFree
+  - MorseSeparationAndTransition.morse8_rho3_D2d_upper_bound
+  - MorseSeparationAndTransition.morse8_rho6_Cs_upper_bound
+  - MorseSeparationAndTransition.morse8_rho3_D2d_lt_Cs
+  - MorseSeparationAndTransition.morse8_rho6_Cs_lt_D2d
+  - MorseSeparationAndTransition.exists_morse8_energy_crossover
+  - MorseSeparationAndTransition.morse8_D2d_not_equiv_Cs
+  - MorseSeparationAndTransition.morse8_structural_phase_transition
+```
+
+- **`checks.symbol`**：106 条已登记 FQN 在 4 个模块中均唯一对应公开定理（`GeneralSoundnessKernel` 31、`GeneralRigidityUniqueness` 33、`LJ2DSeparationAndWitness` 19、`MorseSeparationAndTransition` 23），零 `sorry`/`admit`/`axiom`/`native_decide`，含 10 处 `decide +kernel`。无条件 Lean 结论涵盖二维 `LJ_3` 全局最优与唯一性（`E ≥ -3`）、三维 `Morse_4` 对所有 `ρ > 0` 的全局最优与唯一性（`E ≥ -6`）、二维 `LJ_4..8` 有理试探上界（含中心正六边形 `LJ_7 < -12.5348665`）、秩-`d` 矩/LP-SDP/Farkas 可靠性、Procrustes 与 Taylor 积分强制性及固定构型 `Morse_8` 能量反转与交叉；条件组装定理含 `global_optimality_and_uniqueness_assembly`、`global_optimality_and_uniqueness_of_stationary_gluing` 及 `morse8_structural_phase_transition`。
+- **`checks.premises`**：`global_optimality_and_uniqueness_assembly` 接受无碰撞平稳候选 `Y`、同余不变性、`E Y ≤ U`、切片 Hessian 证书、图划分 `hpartition`、排除 `hexclude` 与局部对齐 `hglue`；平稳点拼接版本另需极值达到与可微性。`N = 5, 6, 7` 的具体逐图证书未在 Lean 内实例化，由外部无求解器精确有理 Python 回放（198 份 SHA-256 锁定证书）完成。`morse8_structural_phase_transition` 假设 `ρ = 3` 与 `6` 处全部全局极小元在置换后均位于对应见证构型 `ε < 1/2` 平方距离邻域内。
+- **`checks.strength`**（`needs_revision`）：**`needs_revision`（论文散文精确度问题，零 Lean 证明缺陷）**：登记标题已准确限定为条件组装且 106 条 Lean 定理均可靠，但论文有两处过宽表述需修正后方可通过 `v2` 复审：（1）**摘要点群表述过强（`paper/main.tex:78`）**：直接将 `LJ_5`、`LJ_6` 的唯一全局最优结构标为 `C_s`，而正文（`main.tex:268, 282, 304`）已将其限定为参考几何的对称性，且 `certificates/master_lj2d_4_7_report.json` 中 `levels.5.point_group` 与 `levels.6.point_group` 均为 `null`（仅 `levels.7.point_group` 为 `"C6v"`）；（2）**`CollisionFree` 范围表述过宽（`paper/main.tex:605`）**：称三个 Layer A 模块中的*每一条*能量、分离、刚性与唯一性定理均显式限定 `CollisionFree X`，但抽象刚性定理如 `GeneralRigidityUniqueness.sliced_hessian_strict_minimum`（`GeneralRigidityUniqueness.lean:1074`）面向抽象 `E` 与切片陈述，并无 `CollisionFree` 参数。
+- **`boundaries`**：**待修正项**：（i）在 `paper/main.tex:78` 中将 `LJ_5`/`LJ_6` 的 `C_s` 限定为参考几何对称性，与正文及 `master_lj2d_4_7_report.json` 对齐；（ii）将 `paper/main.tex:605` 的 `CollisionFree` 声明收窄至构型级全局极值、组装与分离定理；（iii）将 `paper/main.tex` 中旧版 `Lean 4.34.1` 更新为 `v4.36.0`。其他边界：论文所称 “83 条公开定理”指平面相关三模块（`31 + 33 + 19`），不含 23 条 Morse 声明；`N = 5, 6, 7` 全局最优与精确值 `E_7^* = -149827467/11952857` 依赖外部 198 份证书的 Python 回放。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/MorseAnd2DLJ/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106421`；`DERIVATION.md`；`certificates/master_lj2d_4_7_report.json`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建或外部 Python 回放。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.MorseAnd2DLJ.GeneralSoundnessKernel \
+  GeneralSoundnessKernel.edge_inner_eq_sqDist GeneralSoundnessKernel.traceless_tensor_gram_sum_squares GeneralSoundnessKernel.traceless_tensor_gram_psd \
+  GeneralSoundnessKernel.traceless_tensor_gram_psd_dim2 GeneralSoundnessKernel.traceless_tensor_gram_psd_dim3 GeneralSoundnessKernel.lifted_tensor_entry_eq \
+  GeneralSoundnessKernel.traceless_tensor_lifted_cut_nonneg GeneralSoundnessKernel.centered_gram_psd GeneralSoundnessKernel.centered_gram_sqDist \
+  GeneralSoundnessKernel.centered_gram_eq_double_centered GeneralSoundnessKernel.double_centered_distance_psd GeneralSoundnessKernel.centered_gram_trace_sq_le \
+  GeneralSoundnessKernel.sum_sqDist GeneralSoundnessKernel.sum_sqDist_sq GeneralSoundnessKernel.rank_d_distance_moment_ineq \
+  GeneralSoundnessKernel.rank_d_distance_moment_ineq_dim2 GeneralSoundnessKernel.rank_d_distance_moment_ineq_dim3 GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq \
+  GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq_dim2 GeneralSoundnessKernel.rank_d_centered_distance_moment_ineq_dim3 GeneralSoundnessKernel.shor_lift_psd \
+  GeneralSoundnessKernel.lp_sdp_dual_certificate_sound GeneralSoundnessKernel.farkas_infeasibility_sound GeneralSoundnessKernel.lp_sdp_dual_certificate_sound_of_zero_residual \
+  GeneralSoundnessKernel.farkas_infeasibility_sound_of_zero_residual GeneralSoundnessKernel.unordered_pairs_card GeneralSoundnessKernel.energy_ge_weak_edge_count \
+  GeneralSoundnessKernel.weak_edge_count_le GeneralSoundnessKernel.retained_pairs_card GeneralSoundnessKernel.incident_pairs_card \
+  GeneralSoundnessKernel.vertex_deletion_energy_lower_bound
+scripts/verify_axioms.sh --profile standard_only Conjectures.MorseAnd2DLJ.GeneralRigidityUniqueness \
+  GeneralRigidityUniqueness.projector_frobenius_contraction GeneralRigidityUniqueness.gram_from_squared_distances GeneralRigidityUniqueness.gram_frob_le_half_dist_sq \
+  GeneralRigidityUniqueness.gram_diff_eq_sym_product GeneralRigidityUniqueness.sym_product_frobenius_lower GeneralRigidityUniqueness.procrustes_configuration_gram_lower \
+  GeneralRigidityUniqueness.procrustes_cross_gram_square_lower GeneralRigidityUniqueness.procrustes_cross_gram_lower GeneralRigidityUniqueness.procrustes_midpoint_gram_lower \
+  GeneralRigidityUniqueness.procrustes_displacement_bound GeneralRigidityUniqueness.orthogonal_group_isCompact GeneralRigidityUniqueness.exists_orthogonal_procrustes \
+  GeneralRigidityUniqueness.procrustes_cross_posSemidef GeneralRigidityUniqueness.procrustes_orthogonal_to_rigid_motions GeneralRigidityUniqueness.procrustes_gram_bound \
+  GeneralRigidityUniqueness.procrustes_displacement_le_gram_error GeneralRigidityUniqueness.centered_center GeneralRigidityUniqueness.gram_center \
+  GeneralRigidityUniqueness.procrustes_glue_of_gram_bound GeneralRigidityUniqueness.congruent_collisionFree GeneralRigidityUniqueness.procrustes_glue_of_distance_bound \
+  GeneralRigidityUniqueness.pairEnergy_symmetryInvariant GeneralRigidityUniqueness.taylor_second_order_integral_remainder GeneralRigidityUniqueness.taylor_second_order_integral_coercivity \
+  GeneralRigidityUniqueness.gershgorin_lower_bound GeneralRigidityUniqueness.gershgorin_posDef GeneralRigidityUniqueness.sliced_hessian_integral_coercivity \
+  GeneralRigidityUniqueness.sliced_hessian_strict_minimum GeneralRigidityUniqueness.isOpen_collisionFree GeneralRigidityUniqueness.congruent_globalMinimizer \
+  GeneralRigidityUniqueness.global_minimizer_stationary GeneralRigidityUniqueness.global_optimality_and_uniqueness_assembly GeneralRigidityUniqueness.global_optimality_and_uniqueness_of_stationary_gluing
+scripts/verify_axioms.sh --profile standard_only Conjectures.MorseAnd2DLJ.LJ2DSeparationAndWitness \
+  LJ2DSeparationAndWitness.ljPair_ge_neg_one LJ2DSeparationAndWitness.ljPair_strictAntiOn LJ2DSeparationAndWitness.ljPair_strictMonoOn \
+  LJ2DSeparationAndWitness.ljPair_eq_neg_one_iff LJ2DSeparationAndWitness.ljPair_ge_neg_tau_iff_branches LJ2DSeparationAndWitness.ljPair_eliminates_short_weak \
+  LJ2DSeparationAndWitness.lj2d_3_global_min_and_unique LJ2DSeparationAndWitness.lj2d_3_equilateral_witness LJ2DSeparationAndWitness.lj2d_4_witness_upper_bound \
+  LJ2DSeparationAndWitness.lj2d_5_witness_upper_bound LJ2DSeparationAndWitness.lj2d_6_witness_upper_bound LJ2DSeparationAndWitness.lj2d_7_witness_upper_bound \
+  LJ2DSeparationAndWitness.lj2d_8_witness_upper_bound LJ2DSeparationAndWitness.lj2d_7_centered_hexagon_upper_bound LJ2DSeparationAndWitness.lj2d_sublevel_star_budget_rmin \
+  LJ2DSeparationAndWitness.ljEnergy_hasDerivAt_translateParticle_zero LJ2DSeparationAndWitness.lj2d_stationary_axial_force_balance LJ2DSeparationAndWitness.lj2d_stationary_virial_zero \
+  LJ2DSeparationAndWitness.plane_four_points_max_sqDist_ge_two_rmin_sq
+scripts/verify_axioms.sh --profile standard_only Conjectures.MorseAnd2DLJ.MorseSeparationAndTransition \
+  MorseSeparationAndTransition.morsePair_ge_neg_one MorseSeparationAndTransition.morsePair_eq_neg_one_iff MorseSeparationAndTransition.morsePair_strictAntiOn \
+  MorseSeparationAndTransition.morsePair_strictMonoOn MorseSeparationAndTransition.morseU_sq_hasDerivAt MorseSeparationAndTransition.morseU_sq_second_deriv \
+  MorseSeparationAndTransition.morseU_sq_second_deriv_pos MorseSeparationAndTransition.morseU_sq_strictConvexOn MorseSeparationAndTransition.exp_taylor_lower_bound \
+  MorseSeparationAndTransition.exp_taylor_upper_bound MorseSeparationAndTransition.morse4_global_min_and_unique MorseSeparationAndTransition.morse4_tetrahedron_attains \
+  MorseSeparationAndTransition.morse_sublevel_star_budget_rmin MorseSeparationAndTransition.morse_stationary_virial_zero MorseSeparationAndTransition.morse_stationary_axial_force_balance \
+  MorseSeparationAndTransition.morse8_witnesses_collisionFree MorseSeparationAndTransition.morse8_rho3_D2d_upper_bound MorseSeparationAndTransition.morse8_rho6_Cs_upper_bound \
+  MorseSeparationAndTransition.morse8_rho3_D2d_lt_Cs MorseSeparationAndTransition.morse8_rho6_Cs_lt_D2d MorseSeparationAndTransition.exists_morse8_energy_crossover \
+  MorseSeparationAndTransition.morse8_D2d_not_equiv_Cs MorseSeparationAndTransition.morse8_structural_phase_transition
+```
+
+### SA-Conjecture-CatalysisHopf-ERK-v1
+
+```yaml
+record_id: SA-Conjecture-CatalysisHopf-ERK-v1
+audit_kind: catalog_entry
+entry_id: Conjecture-CatalysisHopf-ERK
+module: Conjectures/CatalysisHopfERK
+watched_files:
+  - Conjectures/CatalysisHopfERK/ERK/CurveDifferentiation.lean
+  - Conjectures/CatalysisHopfERK/ERK/Defs.lean
+  - Conjectures/CatalysisHopfERK/ERK/Degree.lean
+  - Conjectures/CatalysisHopfERK/ERK/Elimination.lean
+  - Conjectures/CatalysisHopfERK/ERK/Frames.lean
+  - Conjectures/CatalysisHopfERK/ERK/FullPolynomialMatrix.lean
+  - Conjectures/CatalysisHopfERK/ERK/FullStability.lean
+  - Conjectures/CatalysisHopfERK/ERK/Gershgorin.lean
+  - Conjectures/CatalysisHopfERK/ERK/IntervalMatrix.lean
+  - Conjectures/CatalysisHopfERK/ERK/Jacobian.lean
+  - Conjectures/CatalysisHopfERK/ERK/JacobianEntries.lean
+  - Conjectures/CatalysisHopfERK/ERK/KineticMinor.lean
+  - Conjectures/CatalysisHopfERK/ERK/KonZeroPolynomialMatrix.lean
+  - Conjectures/CatalysisHopfERK/ERK/KonZeroStability.lean
+  - Conjectures/CatalysisHopfERK/ERK/NegativeBranch.lean
+  - Conjectures/CatalysisHopfERK/ERK/Nonphysical.lean
+  - Conjectures/CatalysisHopfERK/ERK/ODE.lean
+  - Conjectures/CatalysisHopfERK/ERK/PhysicalBranch.lean
+  - Conjectures/CatalysisHopfERK/ERK/Quadratic.lean
+  - Conjectures/CatalysisHopfERK/ERK/Reduction.lean
+  - Conjectures/CatalysisHopfERK/ERK/RootIntervals.lean
+  - Conjectures/CatalysisHopfERK/ERK/Sharpness.lean
+  - Conjectures/CatalysisHopfERK/ERK/Slope.lean
+  - Conjectures/CatalysisHopfERK/ERK/StabilitySign.lean
+  - Conjectures/CatalysisHopfERK/ERK/StableCount.lean
+  - Conjectures/CatalysisHopfERK/ERK/StableWitnesses.lean
+  - Conjectures/CatalysisHopfERK/ERK/Statement.lean
+  - Conjectures/CatalysisHopfERK/ERK/Stoichiometry.lean
+  - Conjectures/CatalysisHopfERK/ERK/Tangents.lean
+  - Conjectures/CatalysisHopfERK/ERK/UpperBound.lean
+  - Conjectures/CatalysisHopfERK/ERK/WitnessFull.lean
+  - Conjectures/CatalysisHopfERK/ERK/WitnessKonZero.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Certificates.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Counterexamples.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Crossing.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Defs.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Exclusions.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Hurwitz.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Lyapunov.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Minimality.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net4Hopf.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net4Lyapunov.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net4MinimalRank2.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net5Hopf.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net5Lyapunov.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net5Simultaneous.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/NetLVReverseBimolecular.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/PlanarNetworks.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Spectral.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Statement.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/TwoSpeciesBoundary.lean
+  - Conjectures/CatalysisHopfERK/Main.lean
+  - Conjectures/CatalysisHopfERK/scripts/feliu_kaihnsa/Exclusions.lean
+  - ChemPaperLib/Kinetics/MassAction.lean
+  - ChemPaperLib/Kinetics/Network.lean
+  - Conjectures/CatalysisHopfERK/DERIVATION.md
+  - Conjectures/CatalysisHopfERK/README.md
+  - Conjectures/CatalysisHopfERK/paper/fig_kinase_curve.tex
+  - Conjectures/CatalysisHopfERK/paper/fig_network.tex
+  - Conjectures/CatalysisHopfERK/paper/main.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_eigen_left.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_eigen_right.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_konzero.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_konzero_eigen.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_steady.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_summary.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 102
+audited_declarations:
+  - CatalysisHopfERK.ERK.erkFull_five_posEquilibria
+  - CatalysisHopfERK.ERK.erkKonZero_three_posEquilibria
+  - CatalysisHopfERK.ERK.erkFull_atMost_five_posEquilibria
+  - CatalysisHopfERK.ERK.erkKonZero_atMost_three_posEquilibria
+  - CatalysisHopfERK.ERK.erkFull_atMost_three_stable_posEquilibria
+  - CatalysisHopfERK.ERK.erkKonZero_atMost_two_stable_posEquilibria
+  - CatalysisHopfERK.ERK.erkFull_disproves_conjecture_5_10
+  - CatalysisHopfERK.ERK.erkKonZero_attains_three_posEquilibria_two_stable
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.massActionJac_apply
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.jac_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.root_isStoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.eigen_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_motif
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_channels
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_molecularity
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_positive
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_equilibrium
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_jacobian
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_witness_on_branch
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_third_eigenvalue
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_eq
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_eigenvalue_data
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.translated5_real
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_jac
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_distinct
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_motif
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_channels
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_conservation
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_positive
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_equilibrium
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_jacobian
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_witness_rate
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_jacobian
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.onLeaf_apply
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_zero_not_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_branch
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_eigenvalue_data
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.translated4_real
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_jac
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_distinct
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced_distinct
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_motif
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_channels
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_positive
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_equilibrium
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_positive
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_equilibrium
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_jacobian
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_jac
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_jac
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_distinct
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_discriminants
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.hasFDerivAt_massActionVF
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.four_channels_needed
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.removal_preserves_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.five_reaction_counterexamples
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing_family
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_lyapunov
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_hurwitz
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.four_reaction_counterexamples
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_rank
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing_family
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_lyapunov
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_trace_zero
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.bimolecular_counterexamples
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_bimolecular
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_hurwitz
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_hurwitz
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_full
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_deleted
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_charpoly_containment
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_containment
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment
+```
+
+- **`checks.symbol`**：102 条已登记 FQN 在 3 个模块中均唯一定位（`ERK.Statement` 8 条定理、`FeliuKaihnsa.Certificates` 70 条别名、`FeliuKaihnsa.Statement` 24 条别名，全部 94 条别名均解析至 `FeliuKaihnsa/*` 内已证定理），零 `sorry`/`admit`/`axiom`/`native_decide`。ERK 定理给出完整 12 物种 18 通道模型的锐界与达到见证 `(5, 3)`（反驳猜想 5.10）及 `k_on = 0` 17 通道子网的 `(3, 2)` 精确刻画；Feliu–Kaihnsa 定理验证三类删除反例（`net5`、`net4`、`netLV`）的 Jacobian、特征多项式、横截速度（`5/202`、`-355/294`）、一阶 Lyapunov 系数（`-6985/34138`、`-448865/132006`）、秩-2 极小性与两物种包含关系。
+- **`checks.premises`**：ERK 上界对全部严格正速率向量（18/17 维）及正相容类 `IsPos x_0` 量化；`IsHurwitzStable` 通过内核求值（`decide`，非 `native_decide`）的有理区间矩阵认证 9 维化学计量子空间上 Jacobian 特征值实部严格为负。见证在总量 `(107/25, 37/10, 1)` 与 `(5, 7/5, 1)` 处以变号有理区间构造正平衡。删除反例均显式核验 `IsIsolatedIntermediateMotif`、通道关系、正速率与正平衡（`four_channels_needed` 另要求化学计量秩 `≥ 2`）。
+- **`checks.strength`**（`needs_revision`）：**`needs_revision`（导读与复现文档精确度问题，零 Lean 证明缺陷）**：全部 ERK 锐界与 Feliu–Kaihnsa 删除反例定理均准确成立，但存在两处文档偏差需修正后方可通过 `v2` 复审：（1）**正根数误写（`DERIVATION.md:252`）**：将七次消元多项式 `P_7` 写为“五个正根（*five positive roots*）”，而 `P_7` 实际恰有**六个**正实根与一个负实根（`paper/main.tex:767–786` 列出 `(3.69, 3.70)` 内第 6 个非物理正根，精确代入得 `P_7(369/100) = 279036005467509/12500000 > 0`、`P_7(37/10) = -39308123159/625 < 0`），其中**五个**为物理正根；（2）**复现命令失效与旧版本号（`paper/main.tex:1136` 及版本行）**：所印 `verify_axioms.sh` 命令缺失 `--profile standard_only` 且遗漏模块前缀 `Conjectures.`（误写为 `CatalysisHopfERK.ERK.Statement`），且 `paper/main.tex` 仍写旧版 `Lean 4.34.1`（当前锁定 `v4.36.0`）。
+- **`boundaries`**：**待修正项**：（i）将 `DERIVATION.md:252` 更正为“五个物理正根（five physical positive roots）”（并说明 `(3.69, 3.70)` 处存在第 6 个非物理正根）；（ii）更新 `paper/main.tex:1136` 的公理复查命令以补齐 `--profile standard_only` 与 `Conjectures.` 前缀，并将 `Lean 4.34.1` 更新为 `v4.36.0`；（iii）明示 `PAPERS.md:36` 的 102 条计数涵盖两个子套件而 `paper/main.tex` 专论 8 条 ERK 定理（94 条 Feliu–Kaihnsa 声明对应 `DERIVATION.md` 与 `README.md`）。其他边界：`HasSimpleHopfCrossing` 为局部谱横截条件（周期轨存在与超临界性依赖经典 Hopf 定理）；`netLV` 仅证纯虚对而非横截分岔；`main.tex` 的 Routh 表鞍点计数不在 8 条登记 ERK 定理内。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/CatalysisHopfERK/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106429`；`DERIVATION.md`；`README.md`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit` （`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.CatalysisHopfERK.ERK.Statement \
+  CatalysisHopfERK.ERK.erkFull_five_posEquilibria CatalysisHopfERK.ERK.erkKonZero_three_posEquilibria CatalysisHopfERK.ERK.erkFull_atMost_five_posEquilibria \
+  CatalysisHopfERK.ERK.erkKonZero_atMost_three_posEquilibria CatalysisHopfERK.ERK.erkFull_atMost_three_stable_posEquilibria CatalysisHopfERK.ERK.erkKonZero_atMost_two_stable_posEquilibria \
+  CatalysisHopfERK.ERK.erkFull_disproves_conjecture_5_10 CatalysisHopfERK.ERK.erkKonZero_attains_three_posEquilibria_two_stable
+scripts/verify_axioms.sh --profile standard_only Conjectures.CatalysisHopfERK.FeliuKaihnsa.Certificates \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.massActionJac_apply CatalysisHopfERK.FeliuKaihnsa.Statement.jac_flux CatalysisHopfERK.FeliuKaihnsa.Statement.root_isStoich \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.eigen_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net5_motif CatalysisHopfERK.FeliuKaihnsa.Statement.net5_channels \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_molecularity CatalysisHopfERK.FeliuKaihnsa.Statement.net5_stoich CatalysisHopfERK.FeliuKaihnsa.Statement.net5_positive \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_equilibrium CatalysisHopfERK.FeliuKaihnsa.Statement.net5_jacobian CatalysisHopfERK.FeliuKaihnsa.Statement.net5_witness_on_branch \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net5_pair CatalysisHopfERK.FeliuKaihnsa.Statement.net5_third_eigenvalue \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_eq CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net5_eigenvalue_data \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing CatalysisHopfERK.FeliuKaihnsa.Statement.translated5_real CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_flux \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_jac CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_crossing \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_pair CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_distinct CatalysisHopfERK.FeliuKaihnsa.Statement.net4_motif \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_channels CatalysisHopfERK.FeliuKaihnsa.Statement.net4_conservation CatalysisHopfERK.FeliuKaihnsa.Statement.net4_positive \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_equilibrium CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_jacobian CatalysisHopfERK.FeliuKaihnsa.Statement.net4_witness_rate \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_jacobian CatalysisHopfERK.FeliuKaihnsa.Statement.net4_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.onLeaf_apply \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_pair CatalysisHopfERK.FeliuKaihnsa.Statement.net4_zero_not_stoich CatalysisHopfERK.FeliuKaihnsa.Statement.net4_branch \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_eigenvalue_data CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing CatalysisHopfERK.FeliuKaihnsa.Statement.translated4_real \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_flux CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_jac CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_charpoly \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_distinct CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_crossing CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_pair CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced_distinct CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_motif \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_channels CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_stoich CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_positive \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_equilibrium CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_pair CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_positive \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_equilibrium CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_jacobian \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_flux CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_jac CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_crossing \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_pair CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_flux \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_jac CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_distinct \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.planar_discriminants
+scripts/verify_axioms.sh --profile standard_only Conjectures.CatalysisHopfERK.FeliuKaihnsa.Statement \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.hasFDerivAt_massActionVF CatalysisHopfERK.FeliuKaihnsa.Statement.four_channels_needed CatalysisHopfERK.FeliuKaihnsa.Statement.removal_preserves_stoich \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.five_reaction_counterexamples CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing_family CatalysisHopfERK.FeliuKaihnsa.Statement.net5_lyapunov \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_hurwitz CatalysisHopfERK.FeliuKaihnsa.Statement.four_reaction_counterexamples CatalysisHopfERK.FeliuKaihnsa.Statement.net4_stoich \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_rank CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing_family \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_lyapunov CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_trace_zero CatalysisHopfERK.FeliuKaihnsa.Statement.bimolecular_counterexamples \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_bimolecular CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_hurwitz \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_hurwitz CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_full CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_deleted \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.planar_charpoly_containment CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_containment CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment
+```
+
+### SA-Conjecture-PhaseEq-NRTL-Wilson-v1
+
+```yaml
+record_id: SA-Conjecture-PhaseEq-NRTL-Wilson-v1
+audit_kind: catalog_entry
+entry_id: Conjecture-PhaseEq-NRTL-Wilson
+module: Conjectures/PhaseEqThermo
+watched_files:
+  - Conjectures/PhaseEqThermo/Defs.lean
+  - Conjectures/PhaseEqThermo/Main.lean
+  - Conjectures/PhaseEqThermo/NRTL.lean
+  - Conjectures/PhaseEqThermo/RegularSolution.lean
+  - Conjectures/PhaseEqThermo/TsubokaKatayama.lean
+  - Conjectures/PhaseEqThermo/Wilson.lean
+  - Conjectures/PhaseEqThermo/DERIVATION.md
+  - Conjectures/PhaseEqThermo/README.md
+  - Conjectures/PhaseEqThermo/certificates/nrtl_llle_cert.json
+  - Conjectures/PhaseEqThermo/certificates/regular_llle_analysis.json
+  - Conjectures/PhaseEqThermo/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 106
+audited_declarations:
+  - PhaseEqThermo.convex_posOrthant
+  - PhaseEqThermo.convex_openSimplex
+  - PhaseEqThermo.tpdFromGrad_eq_tpdFromChemPot
+  - PhaseEqThermo.StrictConvexOn_no_phase_split
+  - PhaseEqThermo.wilsonDenom_pos
+  - PhaseEqThermo.wilsonGmix_eq_ideal_add_excess
+  - PhaseEqThermo.perspective_log_convex
+  - PhaseEqThermo.perspective_log_eq_iff
+  - PhaseEqThermo.coordFunctional_apply
+  - PhaseEqThermo.wilsonGmix_convexOn_posOrthant_of_nonneg
+  - PhaseEqThermo.wilsonGmix_convexOn_openSimplex_of_nonneg
+  - PhaseEqThermo.wilsonGmix_convexOn_posOrthant
+  - PhaseEqThermo.wilsonGmix_convexOn_openSimplex
+  - PhaseEqThermo.wilsonGmix_eq_iff_ratios
+  - PhaseEqThermo.wilsonGmix_eq_iff_ray
+  - PhaseEqThermo.wilsonGmix_strictConvexOn_openSimplex
+  - PhaseEqThermo.wilsonGmix_strictConvexOn_standard
+  - PhaseEqThermo.wilsonGmix_identity
+  - PhaseEqThermo.wilson_no_phase_split
+  - PhaseEqThermo.wilson_euler
+  - PhaseEqThermo.wilson_hasFDerivAt
+  - PhaseEqThermo.wilson_tpd_closed
+  - PhaseEqThermo.wilson_tpd_nonneg
+  - PhaseEqThermo.wilson_tpd_zero_iff
+  - PhaseEqThermo.wilson_no_negative_tpd
+  - PhaseEqThermo.wilson_chemPot_injective
+  - PhaseEqThermo.wilson_no_common_tangent
+  - PhaseEqThermo.tkWilsonGmix_simplex
+  - PhaseEqThermo.tkWilsonGmix_eq_ideal_add_excess
+  - PhaseEqThermo.tkWilsonGmix_homogeneous
+  - PhaseEqThermo.tkWilsonGmix_equal_volumes
+  - PhaseEqThermo.tkWilsonGmix_strictConvexOn_equal_volumes
+  - PhaseEqThermo.tkWilson_no_phase_split_equal_volumes
+  - PhaseEqThermo.tkWilsonChemPot_equal_volumes
+  - PhaseEqThermo.tkWilson_no_common_tangent_equal_volumes
+  - PhaseEqThermo.tkWilson_euler
+  - PhaseEqThermo.tkWilson_hasFDerivAt
+  - PhaseEqThermo.tkWilson_binary_midpoint_violation
+  - PhaseEqThermo.tkWilson_binary_not_convex
+  - PhaseEqThermo.tkWilson_binary_negative_tpd
+  - PhaseEqThermo.tkWilson_binary_common_tangent
+  - PhaseEqThermo.regSolGmix_simplex
+  - PhaseEqThermo.regSolGmix_homogeneous
+  - PhaseEqThermo.regSol_euler
+  - PhaseEqThermo.regSol_hasFDerivAt
+  - PhaseEqThermo.regHessDet_spinodal
+  - PhaseEqThermo.regSol_directional_second
+  - PhaseEqThermo.regSecondDeriv_reduced
+  - PhaseEqThermo.regHess_posDef_iff
+  - PhaseEqThermo.regGlobal_posDef_iff
+  - PhaseEqThermo.regQuadFace_discriminant_iff
+  - PhaseEqThermo.regGlobal_posDef_discriminant_iff
+  - PhaseEqThermo.regConvex_curvature_nonneg
+  - PhaseEqThermo.regStrictConvex_of_faces_nonneg
+  - PhaseEqThermo.regNoPhaseSplit_of_faces_nonneg
+  - PhaseEqThermo.regNoCommonTangent_of_faces_nonneg
+  - PhaseEqThermo.regIsland_spinodal
+  - PhaseEqThermo.regIsland_not_convex
+  - PhaseEqThermo.regSym_strictConvex
+  - PhaseEqThermo.regCenter_spinodal
+  - PhaseEqThermo.regCenter_curvature
+  - PhaseEqThermo.regCenter_posDef_iff
+  - PhaseEqThermo.regFourPhase_contacts
+  - PhaseEqThermo.regFourPhase_global
+  - PhaseEqThermo.regFourPhase_minimum_value
+  - PhaseEqThermo.regFourPhase_support
+  - PhaseEqThermo.regFourPhase_LLLE
+  - PhaseEqThermo.regIso_restriction
+  - PhaseEqThermo.regIso_tcp_iff
+  - PhaseEqThermo.regIso_tcp_axis_curvature
+  - PhaseEqThermo.regIso_tcp_symmetric_iff
+  - PhaseEqThermo.regEntropy_lower
+  - PhaseEqThermo.regCentralRegion_positive
+  - PhaseEqThermo.regThreePhase_of_large_pairs
+  - PhaseEqThermo.regTilted_support_below_center
+  - PhaseEqThermo.regIsland_binary_edges
+  - PhaseEqThermo.regStrip_no_LLLE
+  - PhaseEqThermo.regStrip_no_LLLE_cyclic
+  - PhaseEqThermo.regIso_relaxed_path_derivatives
+  - PhaseEqThermo.regIso_effective_quartic
+  - PhaseEqThermo.regTilted_parameter_interval
+  - PhaseEqThermo.nrtlGmix_simplex
+  - PhaseEqThermo.nrtlGmix_homogeneous
+  - PhaseEqThermo.nrtl_euler
+  - PhaseEqThermo.nrtl_hasFDerivAt
+  - PhaseEqThermo.nrtl_ideal_curvature_lower
+  - PhaseEqThermo.nrtl_line_hasDerivAt
+  - PhaseEqThermo.nrtl_ideal_curvature_sharp
+  - PhaseEqThermo.nrtl_line_hasDerivAt_deriv
+  - PhaseEqThermo.nrtl_second_deriv
+  - PhaseEqThermo.nrtl_excess_curvature_bound
+  - PhaseEqThermo.nrtl_curvature_pos_of_bound
+  - PhaseEqThermo.nrtlGmix_strictConvexOn_of_bound
+  - PhaseEqThermo.nrtl_no_phase_split_of_bound
+  - PhaseEqThermo.nrtl_no_common_tangent_of_bound
+  - PhaseEqThermo.nrtl_symmetric_matrix
+  - PhaseEqThermo.nrtl_symmetric_curvature_parameters
+  - PhaseEqThermo.nrtl_ternary_three_quarters_bound
+  - PhaseEqThermo.nrtl_ternary_three_quarters_strictConvex
+  - PhaseEqThermo.nrtl_ternary_three_quarters_no_phase_split
+  - PhaseEqThermo.nrtl_ternary_three_quarters_no_common_tangent
+  - PhaseEqThermo.nrtl_LLLE_matrix
+  - PhaseEqThermo.nrtl_LLLE_simplex_formula
+  - PhaseEqThermo.nrtl_symmetric_strict_LLLE
+  - PhaseEqThermo.nrtl_LLLE_negative_tpd
+  - PhaseEqThermo.nrtl_LLLE_not_convex
+```
+
+- **`checks.symbol`**：106 条已登记 FQN 在 5 个模块中均唯一对应公开定理（`Defs` 4、`Wilson` 23、`TsubokaKatayama` 14、`RegularSolution` 40、`NRTL` 25），零 `sorry`/`admit`/`axiom`/`native_decide`。定义（`OpenSimplex`、`IsPhaseSplit`、`IsCommonTangentEquilibrium`、`wilsonGmix`、`tkWilsonGmix`、`regSolGmix`、`nrtlGmix`、`NRTLConvexityBound`）忠实还原标准活度系数模型。定理证明了全正 `Λ` 下 Wilson 在开单纯形上的严格凸性与无分相/无公切平面、Tsuboka–Katayama 等体积退化与二元非凸/负 TPD/公切反例（`t = 1/4`）、正则溶液 Hessian/面判据与 Meijering 旋节孤岛（`(-4, 19/10, 19/10)` 于 `(1/4, 1/4, 1/2)`）、`ω ≤ 2` 严格凸、`ω = 4 ln 2` 四相接触与 LLLE 存在/条带排除、NRTL 精确二阶导与 `L¹` 曲率界（`2(1 + d)b < 1 ⇒` 严格凸/无分相/无公切）、对称三元实例化（`α = 1/5, t = 3/4`）以及解析证明的 `nrtl_symmetric_strict_LLLE`（`α = 1/5, t = 5 ln 2`）。
+- **`checks.premises`**：Wilson 严格凸要求 `OpenSimplex n` 上逐项 `0 < Λ i j`（非负且每行至少一项正仅给凸性，正象限同一射线可取等）。NRTL 凸性接受 `0 < G i j`、逐项列振幅谓词 `NRTLConvexityBound τ G d b` 及严格不等式 `2(1 + d)b < 1`（仅充分条件：取等 `2(1 + d)b = 1` 如对称二元 `α = 0, t = 1` 时能量仍严格凸，仅中点曲率为零）。显式三元见证确立严格凸与严格 LLLE 两类参数区制均非空。
+- **`checks.strength`**（附注）：**附注**：106 条 Lean 定理均准确且限定得当（开单纯形、严格不等式、充分条件）；附注位于论文与内核的分层边界及旧元数据：（i）一般非对称矩阵由 `O(n²)` 闭式列振幅推出 `NRTLConvexityBound` 属论文推导（Lean 仅实例化对称族）；（ii）`α → 0` 二元紧性（`prop:alpha0`）为解析结论、未形式化（`README.md` 已披露，论文摘要未单标）；（iii）`paper/main.tex`（第 55、82、1552–1578 行）残留 `Lean 4.34.1`、称套件不入主构建并引用不存在的 `scripts/verify_all.sh`（在 `620b4b4b` 实际纳入 `Conjectures.+` 于 `v4.36.0` 构建并由 `scripts/verify_axioms.sh` / `scripts/check_repo.py` 审计）。
+- **`boundaries`**：`OpenSimplex n` 上的充分性判据（不满足 `2(1 + d)b < 1` 不推出分相，失败后全局搜索在论文算法层）。`certificates/` 下两份 JSON 数值证书的生成脚本 `nrtl_llle_certify.py` 不在仓内（`README.md` 已明示，Lean 不消费）。`nrtl_symmetric_strict_LLLE` 解析证明三相共存存在性，不含唯一性或坐标包围盒。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/PhaseEqThermo/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106434`；`DERIVATION.md`；`README.md`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit` （`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.PhaseEqThermo.Defs PhaseEqThermo.convex_posOrthant PhaseEqThermo.convex_openSimplex PhaseEqThermo.tpdFromGrad_eq_tpdFromChemPot PhaseEqThermo.StrictConvexOn_no_phase_split
+scripts/verify_axioms.sh --profile standard_only Conjectures.PhaseEqThermo.Wilson \
+  PhaseEqThermo.wilsonDenom_pos PhaseEqThermo.wilsonGmix_eq_ideal_add_excess PhaseEqThermo.perspective_log_convex \
+  PhaseEqThermo.perspective_log_eq_iff PhaseEqThermo.coordFunctional_apply PhaseEqThermo.wilsonGmix_convexOn_posOrthant_of_nonneg \
+  PhaseEqThermo.wilsonGmix_convexOn_openSimplex_of_nonneg PhaseEqThermo.wilsonGmix_convexOn_posOrthant PhaseEqThermo.wilsonGmix_convexOn_openSimplex \
+  PhaseEqThermo.wilsonGmix_eq_iff_ratios PhaseEqThermo.wilsonGmix_eq_iff_ray PhaseEqThermo.wilsonGmix_strictConvexOn_openSimplex \
+  PhaseEqThermo.wilsonGmix_strictConvexOn_standard PhaseEqThermo.wilsonGmix_identity PhaseEqThermo.wilson_no_phase_split \
+  PhaseEqThermo.wilson_euler PhaseEqThermo.wilson_hasFDerivAt PhaseEqThermo.wilson_tpd_closed \
+  PhaseEqThermo.wilson_tpd_nonneg PhaseEqThermo.wilson_tpd_zero_iff PhaseEqThermo.wilson_no_negative_tpd \
+  PhaseEqThermo.wilson_chemPot_injective PhaseEqThermo.wilson_no_common_tangent
+scripts/verify_axioms.sh --profile standard_only Conjectures.PhaseEqThermo.TsubokaKatayama \
+  PhaseEqThermo.tkWilsonGmix_simplex PhaseEqThermo.tkWilsonGmix_eq_ideal_add_excess PhaseEqThermo.tkWilsonGmix_homogeneous \
+  PhaseEqThermo.tkWilsonGmix_equal_volumes PhaseEqThermo.tkWilsonGmix_strictConvexOn_equal_volumes PhaseEqThermo.tkWilson_no_phase_split_equal_volumes \
+  PhaseEqThermo.tkWilsonChemPot_equal_volumes PhaseEqThermo.tkWilson_no_common_tangent_equal_volumes PhaseEqThermo.tkWilson_euler \
+  PhaseEqThermo.tkWilson_hasFDerivAt PhaseEqThermo.tkWilson_binary_midpoint_violation PhaseEqThermo.tkWilson_binary_not_convex \
+  PhaseEqThermo.tkWilson_binary_negative_tpd PhaseEqThermo.tkWilson_binary_common_tangent
+scripts/verify_axioms.sh --profile standard_only Conjectures.PhaseEqThermo.RegularSolution \
+  PhaseEqThermo.regSolGmix_simplex PhaseEqThermo.regSolGmix_homogeneous PhaseEqThermo.regSol_euler \
+  PhaseEqThermo.regSol_hasFDerivAt PhaseEqThermo.regHessDet_spinodal PhaseEqThermo.regSol_directional_second \
+  PhaseEqThermo.regSecondDeriv_reduced PhaseEqThermo.regHess_posDef_iff PhaseEqThermo.regGlobal_posDef_iff \
+  PhaseEqThermo.regQuadFace_discriminant_iff PhaseEqThermo.regGlobal_posDef_discriminant_iff PhaseEqThermo.regConvex_curvature_nonneg \
+  PhaseEqThermo.regStrictConvex_of_faces_nonneg PhaseEqThermo.regNoPhaseSplit_of_faces_nonneg PhaseEqThermo.regNoCommonTangent_of_faces_nonneg \
+  PhaseEqThermo.regIsland_spinodal PhaseEqThermo.regIsland_not_convex PhaseEqThermo.regSym_strictConvex \
+  PhaseEqThermo.regCenter_spinodal PhaseEqThermo.regCenter_curvature PhaseEqThermo.regCenter_posDef_iff \
+  PhaseEqThermo.regFourPhase_contacts PhaseEqThermo.regFourPhase_global PhaseEqThermo.regFourPhase_minimum_value \
+  PhaseEqThermo.regFourPhase_support PhaseEqThermo.regFourPhase_LLLE PhaseEqThermo.regIso_restriction \
+  PhaseEqThermo.regIso_tcp_iff PhaseEqThermo.regIso_tcp_axis_curvature PhaseEqThermo.regIso_tcp_symmetric_iff \
+  PhaseEqThermo.regEntropy_lower PhaseEqThermo.regCentralRegion_positive PhaseEqThermo.regThreePhase_of_large_pairs \
+  PhaseEqThermo.regTilted_support_below_center PhaseEqThermo.regIsland_binary_edges PhaseEqThermo.regStrip_no_LLLE \
+  PhaseEqThermo.regStrip_no_LLLE_cyclic PhaseEqThermo.regIso_relaxed_path_derivatives PhaseEqThermo.regIso_effective_quartic \
+  PhaseEqThermo.regTilted_parameter_interval
+scripts/verify_axioms.sh --profile standard_only Conjectures.PhaseEqThermo.NRTL \
+  PhaseEqThermo.nrtlGmix_simplex PhaseEqThermo.nrtlGmix_homogeneous PhaseEqThermo.nrtl_euler \
+  PhaseEqThermo.nrtl_hasFDerivAt PhaseEqThermo.nrtl_ideal_curvature_lower PhaseEqThermo.nrtl_line_hasDerivAt \
+  PhaseEqThermo.nrtl_ideal_curvature_sharp PhaseEqThermo.nrtl_line_hasDerivAt_deriv PhaseEqThermo.nrtl_second_deriv \
+  PhaseEqThermo.nrtl_excess_curvature_bound PhaseEqThermo.nrtl_curvature_pos_of_bound PhaseEqThermo.nrtlGmix_strictConvexOn_of_bound \
+  PhaseEqThermo.nrtl_no_phase_split_of_bound PhaseEqThermo.nrtl_no_common_tangent_of_bound PhaseEqThermo.nrtl_symmetric_matrix \
+  PhaseEqThermo.nrtl_symmetric_curvature_parameters PhaseEqThermo.nrtl_ternary_three_quarters_bound PhaseEqThermo.nrtl_ternary_three_quarters_strictConvex \
+  PhaseEqThermo.nrtl_ternary_three_quarters_no_phase_split PhaseEqThermo.nrtl_ternary_three_quarters_no_common_tangent PhaseEqThermo.nrtl_LLLE_matrix \
+  PhaseEqThermo.nrtl_LLLE_simplex_formula PhaseEqThermo.nrtl_symmetric_strict_LLLE PhaseEqThermo.nrtl_LLLE_negative_tpd \
+  PhaseEqThermo.nrtl_LLLE_not_convex
+```
+
+### SA-Conjecture-FancherHorowitz-TUR-v1
+
+```yaml
+record_id: SA-Conjecture-FancherHorowitz-TUR-v1
+audit_kind: catalog_entry
+entry_id: Conjecture-FancherHorowitz-TUR
+module: Conjectures/FancherHorowitz
+watched_files:
+  - Conjectures/FancherHorowitz/AdjointDualityC.lean
+  - Conjectures/FancherHorowitz/BidirectedCycles.lean
+  - Conjectures/FancherHorowitz/BinaryCutConjectureC.lean
+  - Conjectures/FancherHorowitz/BipartiteCutC.lean
+  - Conjectures/FancherHorowitz/CactusClosure.lean
+  - Conjectures/FancherHorowitz/Defs.lean
+  - Conjectures/FancherHorowitz/DetailedBalance.lean
+  - Conjectures/FancherHorowitz/GeneralTheorems.lean
+  - Conjectures/FancherHorowitz/GeneralizedTheta.lean
+  - Conjectures/FancherHorowitz/Main.lean
+  - Conjectures/FancherHorowitz/MultigraphLifting.lean
+  - Conjectures/FancherHorowitz/N3Complete.lean
+  - Conjectures/FancherHorowitz/N4Complete.lean
+  - Conjectures/FancherHorowitz/OneSidedBinaryCutC.lean
+  - Conjectures/FancherHorowitz/Q3Erratum.lean
+  - Conjectures/FancherHorowitz/Q3ErratumLimit.lean
+  - Conjectures/FancherHorowitz/RefutationAB.lean
+  - Conjectures/FancherHorowitz/RefutationAB_N5.lean
+  - Conjectures/FancherHorowitz/RefutationCompleteGraphs.lean
+  - Conjectures/FancherHorowitz/SingleBranching.lean
+  - Conjectures/FancherHorowitz/StrictSeparationN5.lean
+  - Conjectures/FancherHorowitz/SubgraphClosure.lean
+  - Conjectures/FancherHorowitz/ThetaK23Complete.lean
+  - Conjectures/FancherHorowitz/TreewidthTwoComplete.lean
+  - Conjectures/FancherHorowitz/DERIVATION.md
+  - Conjectures/FancherHorowitz/README.md
+  - Conjectures/FancherHorowitz/paper/figures/fig_binary_cut_k22.tex
+  - Conjectures/FancherHorowitz/paper/figures/fig_gn5_counterexample.tex
+  - Conjectures/FancherHorowitz/paper/figures/fig_hierarchy.tex
+  - Conjectures/FancherHorowitz/paper/figures/fig_q3_erratum.tex
+  - Conjectures/FancherHorowitz/paper/figures/fig_tw2_induction.tex
+  - Conjectures/FancherHorowitz/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 63
+audited_declarations:
+  - FancherHorowitz.adjObs_surjective_zeroSum
+  - FancherHorowitz.balLaplacian_strictly_accretive
+  - FancherHorowitz.conjectureC_iff_forall_adjObs_bound
+  - FancherHorowitz.conjectureC_iff_forall_eq8
+  - FancherHorowitz.globalW_potential_implies_adjObs_bound
+  - FancherHorowitz.oneSidedBinaryCut_eq8_all_N
+  - FancherHorowitz.conjectureA_bidirCycle
+  - FancherHorowitz.isUniquelyConstructable_bidirCycle_iff
+  - FancherHorowitz.adjoint_edge_identity_all_N
+  - FancherHorowitz.adjoint_trilinear_identity_all_N
+  - FancherHorowitz.binaryCut_conjectureC_all_N
+  - FancherHorowitz.kirchhoff_stationary_all_N
+  - FancherHorowitz.bidirected_allCuts_N_le_five
+  - FancherHorowitz.bidirected_twoComponent_binaryCut_all_N
+  - FancherHorowitz.bipartite_minSideTwo_conjectureC_all_N
+  - FancherHorowitz.bipartite_minSideTwo_eq8_all_N
+  - FancherHorowitz.bipartite_voronoiSC_conjectureC_all_N
+  - FancherHorowitz.multi_bipartite_minSideTwo_conjectureC_all_N
+  - FancherHorowitz.conjectureADom_bidirCycle
+  - FancherHorowitz.conjectureADom_wedge
+  - FancherHorowitz.conjectures_cactus_spanning_subgraph
+  - FancherHorowitz.conjectureADom_detailedBalance
+  - FancherHorowitz.conjectureA_iff_conjectureB
+  - FancherHorowitz.conjectureADom_generalizedTheta
+  - FancherHorowitz.conjectures_K2k
+  - FancherHorowitz.multiConjectures_K2k_all_multigraphs
+  - FancherHorowitz.multiConjectureA_iff_multiConjectureB
+  - FancherHorowitz.multiConjectures_at_most_four_states
+  - FancherHorowitz.multiConjectures_bidirCycle_all_multigraphs
+  - FancherHorowitz.conjectureADom_K4
+  - FancherHorowitz.conjectures_four_state_of_strongly_connected
+  - FancherHorowitz.sharp_dimension_threshold_AB
+  - FancherHorowitz.multi_adjoint_trilinear_gap_all_N
+  - FancherHorowitz.multi_oneSidedBinaryCut_conjectureC_all_N
+  - FancherHorowitz.not_gcs_K22_all_families
+  - FancherHorowitz.oneSidedBinaryCut_conjectureC_all_N
+  - FancherHorowitz.singletonCut_conjectureC_all_N
+  - FancherHorowitz.q3_erratum_refutation
+  - FancherHorowitz.q3_finite_rate_refutes_three_quarters
+  - FancherHorowitz.q3_finite_rate_sensitivity_approx_quarter
+  - FancherHorowitz.L_n5_separation_gap
+  - FancherHorowitz.not_conjectureA_G_n5
+  - FancherHorowitz.not_conjectureB_G_n5
+  - FancherHorowitz.not_conjectureB_completeGraph_all_ge_five
+  - FancherHorowitz.conjectureADom_singleBranching
+  - FancherHorowitz.multiConjectures_bicyclic
+  - FancherHorowitz.multiConjectures_singleBranching_all_multigraphs
+  - FancherHorowitz.pl_first_hit_prob
+  - FancherHorowitz.conjectureC_G_n5
+  - FancherHorowitz.conjectureC_prime_G_n5
+  - FancherHorowitz.strict_separation_AB_vs_C
+  - FancherHorowitz.conjectureA_of_spanning_supergraph
+  - FancherHorowitz.conjectureADom_K23
+  - FancherHorowitz.conjectureADom_Theta123
+  - FancherHorowitz.G_n5_hasK4Minor
+  - FancherHorowitz.P_mat_balFlux
+  - FancherHorowitz.balancedFlux_conjectureADom_noK4Minor
+  - FancherHorowitz.conjectureADom_noK4Minor
+  - FancherHorowitz.multiConjectures_noK4Minor
+  - FancherHorowitz.noK4Minor_exists_deg_le_two
+  - FancherHorowitz.noK4Minor_of_contract
+  - FancherHorowitz.noK4Minor_of_subgraph
+  - FancherHorowitz.sharp_minor_threshold_AB
+```
+
+- **`checks.symbol`**：63 条已登记 FQN 在 20 个模块中均唯一对应公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`。谓词与对象（`ConjectureA/B/C`、`MultiConjectureA/B`、`TreeFamily`、`IsUniquelyConstructable`、`treeSum`、`steadyState`、`P_mat`、`G_factor`、`logResponse`、`covariance`）对有限无自环有向（多重）图的生成树有限和编码准确。头条定理证明 `conjectureA_iff_conjectureB`、状态数锐阈值 `sharp_dimension_threshold_AB`（`N ≤ 4` 普遍成立、`N ≥ 5` 在 `K_N` 上反驳，最小 5 点 8 弧反例 `G_n5` 归一化分离量 `13/7125`）、图子式锐阈值 `sharp_minor_threshold_AB`（无 `K_4` 子式对 `G_n5`）、`strict_separation_AB_vs_C`、经伴随三线性坍缩与平衡 Laplacian 严格增生性得到的 `conjectureC_iff_forall_eq8`、全 `N` 二元割猜想 C 谱系以及 `Q_3` 勘误（`q3_erratum_refutation`、`q3_finite_rate_refutes_three_quarters`、`q3_finite_rate_sensitivity_approx_quarter`）。
+- **`checks.premises`**：阈值定理要求有限无自环强连通有向（多重）图与严格正边速率（`W > 0`）；`A`/`B` 要求凸权重与扰动 `d` 无关，`C` 允许权重随固定 `(W, d)` 选取。`G_n5`、`K_4`、`K_{2,k}`、双向环、细致平衡图及 `Q_3` Gray 码 Hamilton 圈见证各前提非空。在不可约 `Q_3` 上，严格正有限速率使全部 8 个态的平稳概率严格为正，因此支撑在 `{000, 111}` 上的 `π_two` 仅作为极限出现。
+- **`checks.strength`**（`needs_revision`）：**`needs_revision`（导读与摘要措辞精确度问题，零 Lean 证明缺陷）**：63 条 Lean 定理均准确可靠，确立了双锐阈值、`A ⇔ B ⊊ C' ⇒ C` 严格分离及 `Q_3` 对 `3/4` 的反驳，但以下文档夸大需修正后方可通过 `v2` 复审：（1）**精确达到误述（`DERIVATION.md:17`）**：写作“*the value [1/4] is reached by strictly positive finite rates*”，而 `q3_finite_rate_sensitivity_approx_quarter`（`Q3ErratumLimit.lean:309`）证明对任意 `δ, ε_0 > 0` 存在严格正 `W` 使 `|obsResponse - 1/4| < δ` 且 `|steadyState - π_two| < ε_0`（任意逼近，该定理并未确立有限正速率下的精确达到；精确 `1/4` 仅对极限分布 `π_two` 证于 `cov_Q_bound_alphaGray_eq_quarter`）；（2）**摘要信任边界与极小性过强（`paper/main.tex:143`）**：（i）陈述 `N ≤ 5` SI 定理 1（`U(G) = D(G)`）全枚举（`21,589/21,589` 族）时未标注其属仓外计算且仓内无回放脚本（`README.md` 已披露），（ii）称 `1/4` 为“唯一可构造最小灵敏度真值”，未区分 Lean 仅证上界见证（`≤ 1/4` 并反驳 `3/4`，`README.md` 写作 *at most 1/4*）而全族下界来自外部枚举（`main.tex:671–676`）；（3）**未明示登记口径与旧路径/旧工具链（`paper/main.tex:728, 737`）**：所写 `224` 条公共定理确为 24 个 Lean 文件的总数（与 `README.md:75` 一致），但未注明其中 `63` 条登记于 `formalization.yaml`，且残留旧入口 `FancherHorowitz.lean` 与 `Lean v4.34.1`（`620b4b4b` 为 `Conjectures/FancherHorowitz/Main.lean`、`v4.36.0`）。
+- **`boundaries`**：**待修正项**：（i）将 `DERIVATION.md:17` 改为由严格正有限速率“任意逼近 `1/4`”；（ii）在 `paper/main.tex:143` 补齐 `N ≤ 5` 外部枚举与 `1/4` 外部下界的证据分层标注；（iii）在 `paper/main.tex:728, 737` 保留双计数并明示口径（24 个 Lean 文件共 `224` 条公共定理 / `formalization.yaml` 登记 `63` 条），并将 `FancherHorowitz.lean` 同步为 `Conjectures/FancherHorowitz/Main.lean`、`Lean v4.34.1` 更新为 `v4.36.0`。其他边界：`N ≤ 3` 猜想 C（`N3Complete.lean`）在源码树内但未登记；Lean 形式化对象为生成树有限和（与物理导数 `∂_λ ln π_r` 的对应属建模步骤，不含熵产生率或方差型 TUR）；`N ≥ 5` 一般猜想 C 与 `N ≥ 6` SI 定理 1 仍开放。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/FancherHorowitz/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106436`；`DERIVATION.md`；`README.md`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit` （`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.AdjointDualityC \
+  FancherHorowitz.adjObs_surjective_zeroSum FancherHorowitz.balLaplacian_strictly_accretive FancherHorowitz.conjectureC_iff_forall_adjObs_bound \
+  FancherHorowitz.conjectureC_iff_forall_eq8 FancherHorowitz.globalW_potential_implies_adjObs_bound FancherHorowitz.oneSidedBinaryCut_eq8_all_N
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.BidirectedCycles FancherHorowitz.conjectureA_bidirCycle FancherHorowitz.isUniquelyConstructable_bidirCycle_iff
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.BinaryCutConjectureC FancherHorowitz.adjoint_edge_identity_all_N FancherHorowitz.adjoint_trilinear_identity_all_N FancherHorowitz.binaryCut_conjectureC_all_N FancherHorowitz.kirchhoff_stationary_all_N
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.BipartiteCutC \
+  FancherHorowitz.bidirected_allCuts_N_le_five FancherHorowitz.bidirected_twoComponent_binaryCut_all_N FancherHorowitz.bipartite_minSideTwo_conjectureC_all_N \
+  FancherHorowitz.bipartite_minSideTwo_eq8_all_N FancherHorowitz.bipartite_voronoiSC_conjectureC_all_N FancherHorowitz.multi_bipartite_minSideTwo_conjectureC_all_N
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.CactusClosure FancherHorowitz.conjectureADom_bidirCycle FancherHorowitz.conjectureADom_wedge FancherHorowitz.conjectures_cactus_spanning_subgraph
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.DetailedBalance FancherHorowitz.conjectureADom_detailedBalance
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.GeneralTheorems FancherHorowitz.conjectureA_iff_conjectureB
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.GeneralizedTheta FancherHorowitz.conjectureADom_generalizedTheta FancherHorowitz.conjectures_K2k FancherHorowitz.multiConjectures_K2k_all_multigraphs
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.MultigraphLifting FancherHorowitz.multiConjectureA_iff_multiConjectureB FancherHorowitz.multiConjectures_at_most_four_states FancherHorowitz.multiConjectures_bidirCycle_all_multigraphs
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.N4Complete FancherHorowitz.conjectureADom_K4 FancherHorowitz.conjectures_four_state_of_strongly_connected FancherHorowitz.sharp_dimension_threshold_AB
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.OneSidedBinaryCutC \
+  FancherHorowitz.multi_adjoint_trilinear_gap_all_N FancherHorowitz.multi_oneSidedBinaryCut_conjectureC_all_N FancherHorowitz.not_gcs_K22_all_families \
+  FancherHorowitz.oneSidedBinaryCut_conjectureC_all_N FancherHorowitz.singletonCut_conjectureC_all_N
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.Q3Erratum FancherHorowitz.q3_erratum_refutation
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.Q3ErratumLimit FancherHorowitz.q3_finite_rate_refutes_three_quarters FancherHorowitz.q3_finite_rate_sensitivity_approx_quarter
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.RefutationAB_N5 FancherHorowitz.L_n5_separation_gap FancherHorowitz.not_conjectureA_G_n5 FancherHorowitz.not_conjectureB_G_n5
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.RefutationCompleteGraphs FancherHorowitz.not_conjectureB_completeGraph_all_ge_five
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.SingleBranching FancherHorowitz.conjectureADom_singleBranching FancherHorowitz.multiConjectures_bicyclic FancherHorowitz.multiConjectures_singleBranching_all_multigraphs FancherHorowitz.pl_first_hit_prob
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.StrictSeparationN5 FancherHorowitz.conjectureC_G_n5 FancherHorowitz.conjectureC_prime_G_n5 FancherHorowitz.strict_separation_AB_vs_C
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.SubgraphClosure FancherHorowitz.conjectureA_of_spanning_supergraph
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.ThetaK23Complete FancherHorowitz.conjectureADom_K23 FancherHorowitz.conjectureADom_Theta123
+scripts/verify_axioms.sh --profile standard_only Conjectures.FancherHorowitz.TreewidthTwoComplete \
+  FancherHorowitz.G_n5_hasK4Minor FancherHorowitz.P_mat_balFlux FancherHorowitz.balancedFlux_conjectureADom_noK4Minor \
+  FancherHorowitz.conjectureADom_noK4Minor FancherHorowitz.multiConjectures_noK4Minor FancherHorowitz.noK4Minor_exists_deg_le_two \
+  FancherHorowitz.noK4Minor_of_contract FancherHorowitz.noK4Minor_of_subgraph FancherHorowitz.sharp_minor_threshold_AB
+```
+
+### SA-Conjecture-Mohar-MedianEigenvalues-v1
+
+```yaml
+record_id: SA-Conjecture-Mohar-MedianEigenvalues-v1
+audit_kind: catalog_entry
+entry_id: Conjecture-Mohar-MedianEigenvalues
+module: Conjectures/Mohar
+watched_files:
+  - Conjectures/Mohar/D4/CertificateBounds.lean
+  - Conjectures/Mohar/D4/GraphMoments.lean
+  - Conjectures/Mohar/D4/Integrality.lean
+  - Conjectures/Mohar/D4/IntervalBounds.lean
+  - Conjectures/Mohar/D4/Main.lean
+  - Conjectures/Mohar/D4/Polynomials.lean
+  - Conjectures/Mohar/Extensions/Conjecture62Extensions.lean
+  - Conjectures/Mohar/Extensions/Conjecture62Girth.lean
+  - Conjectures/Mohar/Extensions/Conjecture64Connected.lean
+  - Conjectures/Mohar/Extensions/Conjecture64Disproof.lean
+  - Conjectures/Mohar/Extensions/NonProjectivePlaneGaps.lean
+  - Conjectures/Mohar/General/GraphMoments.lean
+  - Conjectures/Mohar/General/Integrality.lean
+  - Conjectures/Mohar/General/LargeD.lean
+  - Conjectures/Mohar/General/MoharAllD.lean
+  - Conjectures/Mohar/General/MoharTheorem.lean
+  - Conjectures/Mohar/General/Pilot6.lean
+  - Conjectures/Mohar/General/Pilot7.lean
+  - Conjectures/Mohar/General/ReflectiveArithmetic.lean
+  - Conjectures/Mohar/General/ReflectiveChecker.lean
+  - Conjectures/Mohar/General/ReflectivePolynomials.lean
+  - Conjectures/Mohar/General/SmallDegrees/D11.lean
+  - Conjectures/Mohar/General/SmallDegrees/D12.lean
+  - Conjectures/Mohar/General/SmallDegrees/D13.lean
+  - Conjectures/Mohar/General/SmallDegrees/D14.lean
+  - Conjectures/Mohar/General/SmallDegrees/D15.lean
+  - Conjectures/Mohar/General/SmallDegrees/D16.lean
+  - Conjectures/Mohar/General/SmallDegrees/D18.lean
+  - Conjectures/Mohar/General/SmallDegrees/D19.lean
+  - Conjectures/Mohar/General/SmallDegrees/D20.lean
+  - Conjectures/Mohar/General/SmallDegrees/D21.lean
+  - Conjectures/Mohar/General/SmallDegrees/D22.lean
+  - Conjectures/Mohar/General/SmallDegrees/D23.lean
+  - Conjectures/Mohar/General/SmallDegrees/D24.lean
+  - Conjectures/Mohar/General/SmallDegrees/D25.lean
+  - Conjectures/Mohar/General/SmallDegrees/D27.lean
+  - Conjectures/Mohar/General/SmallDegrees/D28.lean
+  - Conjectures/Mohar/General/SmallDegrees/D29.lean
+  - Conjectures/Mohar/General/SmallDegrees/D3.lean
+  - Conjectures/Mohar/General/SmallDegrees/D30.lean
+  - Conjectures/Mohar/General/SmallDegrees/D31.lean
+  - Conjectures/Mohar/General/SmallDegrees/D32.lean
+  - Conjectures/Mohar/General/SmallDegrees/D33.lean
+  - Conjectures/Mohar/General/SmallDegrees/D34.lean
+  - Conjectures/Mohar/General/SmallDegrees/D35.lean
+  - Conjectures/Mohar/General/SmallDegrees/D36.lean
+  - Conjectures/Mohar/General/SmallDegrees/D38.lean
+  - Conjectures/Mohar/General/SmallDegrees/D39.lean
+  - Conjectures/Mohar/General/SmallDegrees/D8.lean
+  - Conjectures/Mohar/General/SmallDegrees/D9.lean
+  - Conjectures/Mohar/General/SmallDegreesAll.lean
+  - Conjectures/Mohar/General/UpperAndSquare.lean
+  - Conjectures/Mohar/DERIVATION.md
+  - Conjectures/Mohar/README.md
+  - Conjectures/Mohar/README.zh-CN.md
+  - Conjectures/Mohar/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 620b4b4ba67f82766f1aef1448e9a852e3248c7c
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 64
+audited_declarations:
+  - MoharD4.mohar_d4_neg_tail_lt_general
+  - MoharD4.mohar_d4_neg_tail_lt
+  - MoharD4.mohar_d4_lower_median_ge_neg_sqrt_three_general
+  - MoharD4.mohar_d4_lower_median_ge_neg_sqrt_three
+  - MoharGeneral.mohar_neg_tail_lt
+  - MoharGeneral.mohar_lower_bound
+  - MoharGeneral.mohar_median_bounds
+  - MoharGeneral.mohar_median_abs_bounds
+  - MoharGeneral.mohar_median_abs_bounds_fin
+  - MoharGeneral.mohar_median_abs_bounds_ge_two
+  - MoharGeneral.mohar_median_abs_bounds_ge_two_fin
+  - MoharExtensions.petersenRook_degree_sum
+  - MoharExtensions.petersenRook_average_degree
+  - MoharExtensions.petersenRook_average_degree_range
+  - MoharExtensions.petersenRookVector_eigen
+  - MoharExtensions.petersenRookVector_independent
+  - MoharExtensions.petersenRook_card_eigenvalues_le_neg_two
+  - MoharExtensions.petersenRook_lower_median_le_neg_two
+  - MoharExtensions.conjecture64_disproved
+  - MoharExtensions.not_conjecture64
+  - MoharExtensions.connectedWitness_connected
+  - MoharExtensions.connectedWitness_degree_sum
+  - MoharExtensions.connectedWitness_average_degree
+  - MoharExtensions.connectedWitness_card_eigenvalues_le_neg_two
+  - MoharExtensions.connectedWitness_lower_median_le_neg_two
+  - MoharExtensions.connectedWitness_lower_median_eq_neg_two
+  - MoharExtensions.conjecture64_connected_disproved
+  - MoharExtensions.not_conjecture64_connected
+  - MoharExtensions.mohar_d4_median_abs_le_five_fourths_of_traces
+  - MoharExtensions.girth7_adjacency_moments
+  - MoharExtensions.mohar_d4_girth7_median_abs_le_five_fourths
+  - MoharExtensions.mohar_d4_girth7_median_abs_le_sqrt_two
+  - MoharExtensions.mohar_d4_tf_sparse_cycles_le_seven_fifths
+  - MoharExtensions.card_eigenvalue_tail_add_finrank_le
+  - MoharExtensions.card_eigenvalue_tail_le_compl
+  - MoharExtensions.median_abs_le_of_principal_form
+  - MoharExtensions.lower_median_of_principal_form
+  - MoharExtensions.lower_median_ge_neg_one_of_induced_cliques
+  - MoharExtensions.median_abs_le_of_weighted_adjacency
+  - MoharExtensions.median_abs_le_sqrt_two_of_induced_paths
+  - MoharExtensions.block_tail_le_of_one_vector
+  - MoharExtensions.median_abs_le_of_independent_part_vector
+  - MoharExtensions.median_abs_le_sqrt_two_of_cross_neighbor_difference
+  - MoharExtensions.cubic_adjacency_tail_counts
+  - MoharExtensions.edgeIncidence_mul_transpose
+  - MoharExtensions.edgeIncidence_transpose_mul
+  - MoharExtensions.lineGraph_median_abs_le_seven_fifths
+  - MoharExtensions.squareFree_regular_fourth_diag
+  - MoharExtensions.cubic_squareFree_fourth_trace
+  - MoharExtensions.lineGraph_squareFree_cubic_median_abs_le_seven_fifths
+  - MoharExtensions.projectivePlanePolynomial_diagonal_zero
+  - MoharExtensions.projectivePlanePolynomial_indefinite
+  - MoharExtensions.degreeEight_moment_matching_tail_obstruction
+  - MoharExtensions.no_degreeEight_tail_majorant
+  - MoharGeneral.bruck_ryser_order_six
+  - MoharGeneral.not_hasProjectivePlane_six
+  - MoharGeneral.projectivePlane_spectral_defect
+  - MoharGeneral.mohar_non_pp_upper_gap
+  - MoharGeneral.mohar_non_pp_triangle_free_lower_gap
+  - MoharGeneral.mohar_d4_connected_nonbipartite_upper_gap
+  - MoharGeneral.mohar_d7_upper_gap
+  - MoharGeneral.mohar_d7_triangle_free_lower_gap
+  - MoharGeneral.mohar_d11_upper_gap
+  - MoharGeneral.mohar_d11_triangle_free_lower_gap
+```
+
+- **`checks.symbol`**：64 条已登记 FQN 在 8 个模块中均唯一对应公开定理（`D4.Main` 4、`General.MoharTheorem` 5、`General.MoharAllD` 2、`Extensions.Conjecture64Disproof` 9、`Extensions.Conjecture64Connected` 8、`Extensions.Conjecture62Girth` 5、`Extensions.Conjecture62Extensions` 21、`Extensions.NonProjectivePlaneGaps` 10），零 `sorry`/`admit`/`axiom`/`native_decide`（有限度数反射证书采用内核求值 `decide +kernel`）。降序 `eigenvalues₀` 上的零基中位索引 `⌊(n - 1)/2⌋` 与 `⌊n/2⌋` 符合 Mohar 约定。定理无条件证明全部 `d ≥ 2` 的 Mohar 猜想（`|λ_h|, |λ_ℓ| ≤ √(d - 1)`）、非连通（`Petersen ⊔ (K_4 □ K_4)`，`d̄ = 63/13`）与连通（16 顶点 `E_8` 根图，`d̄ = 39/8`）的猜想 6.4 反例（分别覆盖 `[63/13, 5)` 与 `[39/8, 5)`）、定量间隙（`d = 4` 连通非二分 `1/166723584`、`d = 7` 经 Bruck–Ryser 6 阶无条件 `1/47752317312`、`d = 11` 以 `¬ HasProjectivePlane 10` 为条件 `1/4572158008704`）及猜想 6.2 结构界（围长 `≥ 7` 得 `5/4`、稀疏无三角形与三次线图得 `7/5` 及 8 次矩不可行定理）。
+- **`checks.premises`**：有限非空无向简单图、可判定邻接与逐点 `degree v ≤ d`。`d = 2` 单独处理，`d ≥ 3` 综合解析大度（`d ≥ 40`）、完全平方 `d = k² + 1` 与有限反射证书。`HasProjectivePlane q` 定义为 `q² + q + 1` 阶 0/1 矩阵满足 `N Nᵀ = q I + J`（`q = 6` 在内核证不存在；`¬ HasProjectivePlane 10` 作为 `d = 11` 显式前提）。无三角形下侧间隙要求 `tr(A³) = 0`；`7/5` 稀疏圈界要求显式迹预算 `tr(A⁵)/10 + max(0, sixthTraceExcess)/12 ≤ (4/3)|V|`。
+- **`checks.strength`**（`needs_revision`）：**`needs_revision`（论文证据归属与脚本引用问题，零 Lean 证明缺陷）**：全 `d ≥ 2` 主定理、两项猜想 6.4 反例、定量间隙及猜想 6.2 结构界均忠实成立，但 `paper/main.tex` 中有三处归属/工具表述需修正后方可通过 `v2` 复审：（1）**等号与不等号归属混淆（`paper/main.tex:118`）**：将含精确等式 `λ_ℓ(G_0) = -2` 的非连通猜想 6.4 整条标为 *Lean 4 verified*，而 `Conjecture64Disproof.lean` 仅登记不等式 `petersenRook_lower_median_le_neg_two`（`≤ -2`，已足以反驳；等号由论文图谱解析补足，不同于连通见证确有 `connectedWitness_lower_median_eq_neg_two`）；（2）**图到矩元组的未形式化桥接（`paper/main.tex:168, 781–795`）**：将 78 顶点围长 6 四正则非二分图的 8 次矩不可行定理整段标为 *Lean 4 verified*，但 `Conjecture62Extensions.lean` 直接硬编码 9 元组 `degreeEightMoment = (78, 0, 312, 0, 2184, 0, 24624, 56, 343880)/78`，未在 Lean 中构造该 78 顶点图或验证其围长、非二分性与邻接迹；（3）**命名空间计数与不存在的脚本名（`paper/main.tex:64, 823`）**：将 64 条记为 `7` 条 `MoharGeneral`、`53` 条 `MoharExtensions`、`4` 条 `MoharD4`（按登记 FQN 命名空间，`Extensions/NonProjectivePlaneGaps.lean` 的 10 条属于 `MoharGeneral`，实际应为 `17 / 43 / 4`，`README.md` 已对此做目录与命名空间区分），并引用了仓内不存在的 `verify_mohar.sh` 与 `verify_extensions.sh`（实际入口为 `scripts/verify_axioms.sh` 与 `scripts/check_repo.py`）。
+- **`boundaries`**：**待修正项**：（i）在 `paper/main.tex:118` 区分 Lean 核验的 `λ_ℓ(G_0) ≤ -2` 与解析等号 `= -2`；（ii）在 `paper/main.tex:168, 781–795` 将 78 顶点图到 9 阶矩元组的计算单独标为外部/精确有理证据，保留十点测度障碍与 LP 对偶不可行定理为 Lean 核验；（iii）在 `paper/main.tex:64, 823` 修正 `17 / 43 / 4` 命名空间口径（或显式注明 `7 / 53 / 4` 为目录拆分）并将不存在的脚本名替换为 `scripts/verify_axioms.sh` 与 `scripts/check_repo.py`。注：`paper/main.tex` 已准确标注 `Lean 4 (v4.36.0)`。一般猜想 6.2（`√2`）仍开放；猜想 6.4 正向区制、六阶加权缺陷与 `n ≤ 12` 枚举不在 64 条 Lean 声明内。
+- **`evidence`**：一手文献：伴随论文 `Conjectures/Mohar/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106438`；`DERIVATION.md`；`README.md`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit` （`620b4b4ba67f82766f1aef1448e9a852e3248c7c`）上认证；双盲语义审稿会话为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.D4.Main MoharD4.mohar_d4_neg_tail_lt_general MoharD4.mohar_d4_neg_tail_lt MoharD4.mohar_d4_lower_median_ge_neg_sqrt_three_general MoharD4.mohar_d4_lower_median_ge_neg_sqrt_three
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.General.MoharTheorem \
+  MoharGeneral.mohar_neg_tail_lt MoharGeneral.mohar_lower_bound MoharGeneral.mohar_median_bounds \
+  MoharGeneral.mohar_median_abs_bounds MoharGeneral.mohar_median_abs_bounds_fin
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.General.MoharAllD MoharGeneral.mohar_median_abs_bounds_ge_two MoharGeneral.mohar_median_abs_bounds_ge_two_fin
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.Extensions.Conjecture64Disproof \
+  MoharExtensions.petersenRook_degree_sum MoharExtensions.petersenRook_average_degree MoharExtensions.petersenRook_average_degree_range \
+  MoharExtensions.petersenRookVector_eigen MoharExtensions.petersenRookVector_independent MoharExtensions.petersenRook_card_eigenvalues_le_neg_two \
+  MoharExtensions.petersenRook_lower_median_le_neg_two MoharExtensions.conjecture64_disproved MoharExtensions.not_conjecture64
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.Extensions.Conjecture64Connected \
+  MoharExtensions.connectedWitness_connected MoharExtensions.connectedWitness_degree_sum MoharExtensions.connectedWitness_average_degree \
+  MoharExtensions.connectedWitness_card_eigenvalues_le_neg_two MoharExtensions.connectedWitness_lower_median_le_neg_two MoharExtensions.connectedWitness_lower_median_eq_neg_two \
+  MoharExtensions.conjecture64_connected_disproved MoharExtensions.not_conjecture64_connected
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.Extensions.Conjecture62Girth \
+  MoharExtensions.mohar_d4_median_abs_le_five_fourths_of_traces MoharExtensions.girth7_adjacency_moments MoharExtensions.mohar_d4_girth7_median_abs_le_five_fourths \
+  MoharExtensions.mohar_d4_girth7_median_abs_le_sqrt_two MoharExtensions.mohar_d4_tf_sparse_cycles_le_seven_fifths
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.Extensions.Conjecture62Extensions \
+  MoharExtensions.card_eigenvalue_tail_add_finrank_le MoharExtensions.card_eigenvalue_tail_le_compl MoharExtensions.median_abs_le_of_principal_form \
+  MoharExtensions.lower_median_of_principal_form MoharExtensions.lower_median_ge_neg_one_of_induced_cliques MoharExtensions.median_abs_le_of_weighted_adjacency \
+  MoharExtensions.median_abs_le_sqrt_two_of_induced_paths MoharExtensions.block_tail_le_of_one_vector MoharExtensions.median_abs_le_of_independent_part_vector \
+  MoharExtensions.median_abs_le_sqrt_two_of_cross_neighbor_difference MoharExtensions.cubic_adjacency_tail_counts MoharExtensions.edgeIncidence_mul_transpose \
+  MoharExtensions.edgeIncidence_transpose_mul MoharExtensions.lineGraph_median_abs_le_seven_fifths MoharExtensions.squareFree_regular_fourth_diag \
+  MoharExtensions.cubic_squareFree_fourth_trace MoharExtensions.lineGraph_squareFree_cubic_median_abs_le_seven_fifths MoharExtensions.projectivePlanePolynomial_diagonal_zero \
+  MoharExtensions.projectivePlanePolynomial_indefinite MoharExtensions.degreeEight_moment_matching_tail_obstruction MoharExtensions.no_degreeEight_tail_majorant
+scripts/verify_axioms.sh --profile standard_only Conjectures.Mohar.Extensions.NonProjectivePlaneGaps \
+  MoharGeneral.bruck_ryser_order_six MoharGeneral.not_hasProjectivePlane_six MoharGeneral.projectivePlane_spectral_defect \
+  MoharGeneral.mohar_non_pp_upper_gap MoharGeneral.mohar_non_pp_triangle_free_lower_gap MoharGeneral.mohar_d4_connected_nonbipartite_upper_gap \
+  MoharGeneral.mohar_d7_upper_gap MoharGeneral.mohar_d7_triangle_free_lower_gap MoharGeneral.mohar_d11_upper_gap \
+  MoharGeneral.mohar_d11_triangle_free_lower_gap
 ```
 
 ## 基础设施模块审计记录（`audit_kind: infrastructure_module`）
