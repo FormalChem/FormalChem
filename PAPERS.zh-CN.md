@@ -8,13 +8,13 @@
 
 - **工具链：** Lean 4.36.0 与 Mathlib `v4.36.0`——Lean 由 [`lean-toolchain`](lean-toolchain) 固定，Mathlib 由 [`lake-manifest.json`](lake-manifest.json) 固定。
 <!-- generated:totals:begin -->
-> **当前已验证总量：** 10,987 条内核验证定理，分布于 524 个已证条目（核心库 9,944、论文 76、猜想 966、comparator 1），另有 18 条已审声明，分布于 8 个已审陈述条目。
+> **当前已验证总量：** 11,026 条内核验证定理，分布于 525 个已证条目（核心库 9,944、论文 115、猜想 966、comparator 1），另有 18 条已审声明，分布于 8 个已审陈述条目。
 <!-- generated:totals:end -->
 
 <!-- generated:paper-facts:begin -->
 - **12 篇伴随论文**已发布 PDF，合计 **879 条已验证定理**。
 - **13 份 `DERIVATION.md` 推导指南**，覆盖全部前沿猜想套件。
-- `Papers/` 下 **6 套**已形式化论文，共 **76 条已验证定理**。
+- `Papers/` 下 **7 套**已形式化论文，共 **115 条已验证定理**。
 <!-- generated:paper-facts:end -->
 
 此处列出的声明全部处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。

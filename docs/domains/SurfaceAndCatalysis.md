@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:SurfaceAndCatalysis:begin -->
-23 proved entries; 389 kernel-verified theorems in the `SurfaceAndCatalysis` namespace.
+24 proved entries; 428 kernel-verified theorems in the `SurfaceAndCatalysis` namespace.
 <!-- generated:domain-summary:SurfaceAndCatalysis:end -->
 
 <!-- generated:domain-table:SurfaceAndCatalysis:begin -->
@@ -11,6 +11,7 @@
 |---|---|---:|---:|---|
 | `M1-A2` | `Papers/FrumkinMultistationarity` | 11 | 0 | Non-mass-action Frumkin/Temkin lateral-interaction networks: monostability characterization, global convergence, two-intermediate Jacobian derivation, cycle affinity $\log 9 + \eta$, monostability threshold $a \le 4$, a certified window of $\eta$ with exactly three steady states for $a > 4$ (two stable nodes around a saddle, with nondegenerate saddle-node bifurcations at the window ends), and an explicit $a = 6, \eta = 0$ witness |
 | `M1-Simplex` | `ChemPaperLib/SurfaceAndCatalysis/Simplex.lean` | 5 | 0 | Positive-orthant and closed/open simplex coordinate equivalences; site-conservation identities $\sum_i \theta_i + \theta_* = 1$ |
+| `M4-A6` | `Papers/NH3SynthesisMechanisms` | 39 | 0 | Ammonia Synthesis Mechanisms |
 | `M4-W1-LangmuirIsotherm` | `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean` | 25 | 0 | Langmuir isotherm, its concavity, the Lineweaver–Burk linearization and capacity recovery |
 | `M4-W3-CompetitiveLangmuir` | `ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean` | 16 | 0 | Competitive Langmuir adsorption of two species from the site balance, coverages monotone in a species' own pressure and decreasing in its competitor, and separation selectivity expressed through the Henry ratio |
 | `M4-W5-ArrheniusLaw` | `ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean` | 16 | 0 | Apparent catalytic activation energy and temperature sensitivity ratios |
