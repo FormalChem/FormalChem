@@ -159,6 +159,8 @@ semantic_audit_mapping:
       - verified_with_caveats
       - verified_faithful
 
+# Illustrative hypothetical example demonstrating the report schema format
+# (not an open defect on the live module).
 example_report:
   rubric_version: "v0.5"
   stage: 1
@@ -167,15 +169,15 @@ example_report:
   verdict: "pass_with_caveats"
   target_commit: "0000000000000000000000000000000000000000"
   target_paths:
-    - "ChemPaperLib/Thermodynamics/ClapeyronEquation.lean"
+    - "FormalChem/Thermodynamics/Thermochemistry.lean"
   independent_clean_room: true
   reviewer_role: "independent_reviewer_a"
-  entry_id: "M5-W34-ClapeyronEquation"
-  summary: "Slope formula and non-vacuous premise witness match classical phase coexistence; ideal-gas Clausius specialization clearly states its incompressible-liquid and constant-enthalpy window."
+  entry_id: "M4-W8-Thermochemistry"
+  summary: "Illustrative example: Hess's law and Kirchhoff's law derivations match classical constant-pressure thermochemistry and import Chemlib.Foundations.Stoichiometry without duplicating core definitions."
   findings:
     - severity: "minor"
-      file: "ChemPaperLib/Thermodynamics/ClapeyronEquation.lean"
+      file: "FormalChem/Thermodynamics/Thermochemistry.lean"
       line: 17
       check_item: "PF-3"
-      evidence: "Module-header ## ModelAssumptions docstring states constant latent heat DeltaH without noting the dimensionless temperature range |DeltaT / T0| << 1 where DeltaC_p corrections remain negligible."
-      required_fix: "Add the explicit dimensionless validity window to the ## ModelAssumptions docstring before Chemlib promotion."
+      evidence: "Illustrative hypothetical finding: a candidate module-header ## ModelAssumptions block omits the dimensionless validity bounds for its empirical correlation."
+      required_fix: "Illustrative hypothetical fix: document the explicit applicability bounds in ## ModelAssumptions before Chemlib promotion."

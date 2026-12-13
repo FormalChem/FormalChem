@@ -11,7 +11,7 @@ Reading conventions: every entry is keyed by the fully qualified name of the str
 
 > Chinese edition: [`zh-CN/ASSUMPTION_LEDGER.md`](zh-CN/ASSUMPTION_LEDGER.md); the English page is authoritative.
 
-Companion pages: the domain catalogue [`domains.md`](domains/README.md) answers *what has been proved in each domain*; this page answers *under which premises those results hold*. The per-theorem index is [`PROOFS.md`](../PROOFS.md) and the machine-readable register is [`formalization.yaml`](../formalization.yaml).
+Companion pages: the domain catalogue [`domains/README.md`](domains/README.md) answers *what has been proved in each domain*; this page answers *under which premises those results hold*. The per-theorem index is [`PROOFS.md`](PROOFS.md) and the machine-readable register is [`formalization.yaml`](../formalization.yaml).
 
 ## 1. Overview and methodology
 

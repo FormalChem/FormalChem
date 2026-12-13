@@ -1,20 +1,20 @@
 # Formal Statements and Conjectures Index
 
-中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
+中文说明见 [`docs/zh-CN/README.md`](zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
 > This index covers every paper, conjecture and comparator entry. Which of them is proved and which is only `statement_audited` is recorded per row; the registry is authoritative for the totals, and the front page reports them.
 
-This index covers every `paper`, `conjecture` and `comparator` entry, plus every entry whose status is `statement_audited`: paper formalizations (`Papers/`), conjecture-track entries (`Conjectures/`) and self-contained comparator challenges (`ComparatorChallenges/`). It is a view of [`formalization.yaml`](formalization.yaml) and is checked against it by `scripts/check_repo.py`; the catalog, not this page, is authoritative.
+This index covers every `paper`, `conjecture` and `comparator` entry, plus every entry whose status is `statement_audited`: paper formalizations (`Papers/`), conjecture-track entries (`Conjectures/`) and self-contained comparator challenges (`ComparatorChallenges/`). It is a view of [`formalization.yaml`](../formalization.yaml) and is checked against it by `scripts/check_repo.py`; the catalog, not this page, is authoritative.
 
-Statuses follow the lifecycle defined in [`docs/architecture.md`](docs/architecture.md):
+Statuses follow the lifecycle defined in [`docs/architecture.md`](architecture.md):
 - `planned`: scoped target, not yet drafted in Lean 4.
 - `in_progress`: statement drafting or semantic review underway.
 - `statement_audited`: compiles and has passed independent semantic review (see [`AI-POLICY.md`](AI-POLICY.md)).
 - `proved`: zero-`sorry` proof, kernel-audited, and also listed in [`PROOFS.md`](PROOFS.md).
 
-A statement target may remain open. An open conjecture is never axiomatized; see [`Conjectures/README.md`](Conjectures/README.md).
+A statement target may remain open. An open conjecture is never axiomatized; see [`Conjectures/README.md`](../Conjectures/README.md).
 
-Each row's status records the state of its formalization. A `comparator` or `paper` row is **foundation**: the result is known, and what the repository holds is the statement or its proof. A `conjecture` row identifies a conjecture-track target. Its status then records what the repository holds for that target: a `proved` row means a verified proof or disproof of the registered statement, not that the question is still open. The registry does not record whether a target was open when it was first registered. The `kind` field in [`formalization.yaml`](formalization.yaml) decides which, and no row may claim a known theorem as a conjecture. The table below carries exactly the entries this index covers. The checker verifies the expected IDs, domains, paths and statuses, and requires nonempty target text; it does not compare the wording of that text.
+Each row's status records the state of its formalization. A `comparator` or `paper` row is **foundation**: the result is known, and what the repository holds is the statement or its proof. A `conjecture` row identifies a conjecture-track target. Its status then records what the repository holds for that target: a `proved` row means a verified proof or disproof of the registered statement, not that the question is still open. The registry does not record whether a target was open when it was first registered. The `kind` field in [`formalization.yaml`](../formalization.yaml) decides which, and no row may claim a known theorem as a conjecture. The table below carries exactly the entries this index covers. The checker verifies the expected IDs, domains, paths and statuses, and requires nonempty target text; it does not compare the wording of that text.
 
 | ID | Domain | Statement / Target | Status | Path |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ Each row's status records the state of its formalization. A `comparator` or `pap
 | `Conjecture-2DLJ5to7-GlobalOptimality` | `Structure` | Conditional global-optimality assembly and rigidity/separation lemmas for planar untruncated Lennard-Jones (N = 5, 6, 7) and Morse clusters (N = 4, 8) | `proved` | `Conjectures/MorseAnd2DLJ` |
 | `Conjecture-Be-IonizationBound` | `QuantumChemistry` | Beryllium ionization bound N_c(4) <= 6, conditional on AtomicSpectralModel, via constant-screen quadratic removal, 11-leaf Bernstein screen certificate and four rational Riccati supersolutions | `proved` | `Conjectures/BeIonization` |
 | `Conjecture-UniversalIonization` | `QuantumChemistry` | Radial bounds β₃ ≥ 2297/2500 and β₂ ≥ 4327/5000, giving N < (2500/2297) Z + 3.91 Z^(1/3) for Z ≥ 4 under the Hundertmark–Pattakos–Schulz hypotheses | `proved` | `Conjectures/UniversalIonization` |
-| `Conjecture-ElectrocatalysisGlobalLimits` | `Electrochemistry` | Strict global kinetic-thermodynamic limits in nonequilibrium multi-step electrocatalysis (51 declarations listed in [Appendix](Conjectures/ElectrocatalysisGlobalLimits/paper/appendix.tex)) | `proved` | `Conjectures/ElectrocatalysisGlobalLimits` |
+| `Conjecture-ElectrocatalysisGlobalLimits` | `Electrochemistry` | Strict global kinetic-thermodynamic limits in nonequilibrium multi-step electrocatalysis (51 declarations listed in [Appendix](../Conjectures/ElectrocatalysisGlobalLimits/paper/appendix.tex)) | `proved` | `Conjectures/ElectrocatalysisGlobalLimits` |
 | `Conjecture-LowerEndotacticPersistence` | `Kinetics` | Uniform persistence of bounded positive trajectories in lower-endotactic reaction networks of arbitrary positive dimension | `proved` | `Conjectures/LowerEndotacticPersistence` |
 | `CMP-CoulsonRushbrooke` | `Structure` | Coulson-Rushbrooke alternant hydrocarbon pairing theorem | `statement_audited` | `ComparatorChallenges/CoulsonRushbrooke.lean` |
 | `CMP-OnsagerReciprocity` | `Thermodynamics` | Onsager reciprocal relations for detailed-balanced mass-action networks | `statement_audited` | `ComparatorChallenges/OnsagerReciprocity.lean` |

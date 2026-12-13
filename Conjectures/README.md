@@ -2,7 +2,7 @@
 
 > 中文版： [`README.zh-CN.md`](README.zh-CN.md)。英文页为准；两页在同一次提交内维护。
 
-> **Current Status (`Lean 4.36.0` / `Mathlib v4.36.0`):** **15 conjecture-track entries: 14 with kernel-verified proofs or disproofs of their registered statements (966 `standard_only` zero-`sorry` declarations in total), and 1 audited open statement (`CONJ-SquareLatticeSAW`).** **12** frontier conjecture suites carry companion papers (**314 pages**, permanent Zenodo DOIs) released as PDFs in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3), and all **13** frontier conjecture suites carry GitHub-native `DERIVATION.md` guides. The full annotated catalog is in [`PAPERS.md`](../PAPERS.md).
+> **Current Status (`Lean 4.36.0` / `Mathlib v4.36.0`):** **15 conjecture-track entries: 14 with kernel-verified proofs or disproofs of their registered statements (966 `standard_only` zero-`sorry` declarations in total), and 1 audited open statement (`CONJ-SquareLatticeSAW`).** **12** frontier conjecture suites carry companion papers (**314 pages**, permanent Zenodo DOIs) released as PDFs in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3), and all **13** frontier conjecture suites carry GitHub-native `DERIVATION.md` guides. The full annotated catalog is in [`PAPERS.md`](../docs/PAPERS.md).
 
 ## Registered conjecture-track entries
 
@@ -50,10 +50,10 @@ The canonical catalog statuses are `planned`, `in_progress`, `statement_audited`
 1. **Explicit hypotheses.** Every physical approximation and regularity condition—mass-action kinetics, boundedness, smoothness, non-degeneracy—appears as a typed hypothesis.
 2. **Non-vacuity.** Where feasible, include a sanity check that a canonical chemical system satisfies the hypotheses, or that known low-dimensional cases are consistent.
 3. **Independent semantic audit.** A reviewer checks that the Lean statement matches the canonical problem in the literature.
-4. **Catalog registration.** Add the entry to [`formalization.yaml`](../formalization.yaml) with `kind: conjecture`, `status: statement_audited`, `audited_declarations` and a `semantic_audit_record`, and index it in [`STATEMENTS.md`](../STATEMENTS.md).
-5. **External claims.** Apply the [upstream policy](../ROADMAP.md#upstream-evaluation-and-independent-reproduction-policy), which is the authoritative statement of the conditions under which an external library, proof or preprint may be treated as verified or used to promote an entry to `proved`.
+4. **Catalog registration.** Add the entry to [`formalization.yaml`](../formalization.yaml) with `kind: conjecture`, `status: statement_audited`, `audited_declarations` and a `semantic_audit_record`, and index it in [`STATEMENTS.md`](../docs/STATEMENTS.md).
+5. **External claims.** Apply the [upstream policy](../roadmap/ROADMAP.md#upstream-evaluation-and-independent-reproduction-policy), which is the authoritative statement of the conditions under which an external library, proof or preprint may be treated as verified or used to promote an entry to `proved`.
 
-A complete zero-`sorry` proof or disproof promotes the entry to `proved` and lists it in [`PROOFS.md`](../PROOFS.md).
+A complete zero-`sorry` proof or disproof promotes the entry to `proved` and lists it in [`PROOFS.md`](../docs/PROOFS.md).
 
 ---
 

@@ -96,7 +96,7 @@ The suite contains **53 Lean 4 modules** (32 under `ERK/`, 19 under `FeliuKaihns
 | [`scripts/feliu_kaihnsa/`](scripts/feliu_kaihnsa/) | Helper module re-exporting the rational exclusion lemmas | 1 | — |
 | **Total** | | **53** | **3 entry modules / 102 verified declarations** |
 
-The Feliu–Kaihnsa declarations are the *public statement surface*: `FeliuKaihnsa/Certificates.lean` and `FeliuKaihnsa/Statement.lean` re-export the audited theorems of the internal modules through the namespace `CatalysisHopfERK.FeliuKaihnsa.Statement`, and those exported names are exactly the ones registered in [`formalization.yaml`](../../formalization.yaml) and listed in [`PROOFS.md`](../../PROOFS.md).
+The Feliu–Kaihnsa declarations are the *public statement surface*: `FeliuKaihnsa/Certificates.lean` and `FeliuKaihnsa/Statement.lean` re-export the audited theorems of the internal modules through the namespace `CatalysisHopfERK.FeliuKaihnsa.Statement`, and those exported names are exactly the ones registered in [`formalization.yaml`](../../formalization.yaml) and listed in [`PROOFS.md`](../../docs/PROOFS.md).
 
 ---
 

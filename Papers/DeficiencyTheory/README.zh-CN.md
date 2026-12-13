@@ -7,7 +7,7 @@ Feinberg 亏零与亏一定理在 Lean 4 / Mathlib 上的形式化，复用 `Che
 
 **出处。** M. Feinberg, *Chemical reaction network structure and the stability of complex isothermal reactors—I. The deficiency zero and the deficiency one theorems*, Chemical Engineering Science **42** (1987), 2229–2268.
 
-**目录条目。** `M1-B1` —— `proved`、`standard_only`；定理数取自登记簿，见 [`PROOFS.md`](../../PROOFS.md)。
+**目录条目。** `M1-B1` —— `proved`、`standard_only`；定理数取自登记簿，见 [`PROOFS.md`](../../docs/PROOFS.md)。
 
 ## 定理映射
 

@@ -434,5 +434,5 @@ The static gate validates the registry, statement hashes, public hygiene and the
 - M. Feinberg, *Foundations of Chemical Reaction Network Theory*, Springer (2019) — stoichiometric subspaces, compatibility classes and the deficiency-zero background.
 - C. Conradi, D. Flockerzi, J. Raisch, and J. Stelling, *Subnetwork analysis reveals dynamic features of complex (bio)chemical networks*, PNAS **104** (2007) — elimination of conserved quantities in phosphorylation cascades.
 
-See also the suite overview in [`README.md`](README.md) and the registered statement surface in [`formalization.yaml`](../../formalization.yaml) and [`PROOFS.md`](../../PROOFS.md).
+See also the suite overview in [`README.md`](README.md) and the registered statement surface in [`formalization.yaml`](../../formalization.yaml) and [`PROOFS.md`](../../docs/PROOFS.md).
 

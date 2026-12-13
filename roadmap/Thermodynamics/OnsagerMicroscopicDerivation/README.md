@@ -11,7 +11,7 @@
 
 FormalChem currently captures two complementary slices of Onsager reciprocity:
 
-1. An abstract finite-dimensional propagator derivation in [`ChemPaperLib/Thermodynamics/OnsagerReciprocity.lean`](../../../ChemPaperLib/Thermodynamics/OnsagerReciprocity.lean), where time-reversal symmetry of an abstract semigroup `T s t` and the regression postulate yield reciprocity for observables with equal parity; and
+1. An abstract finite-dimensional propagator derivation in [`FormalChem/Thermodynamics/OnsagerReciprocity.lean`](../../../FormalChem/Thermodynamics/OnsagerReciprocity.lean), where time-reversal symmetry of an abstract semigroup `T s t` and the regression postulate yield reciprocity for observables with equal parity; and
 2. A self-contained mass-action linearization statement in [`ComparatorChallenges/OnsagerReciprocity.lean`](../../../ComparatorChallenges/OnsagerReciprocity.lean), asserting symmetry of `L = -J * diag(c)` at a detailed-balanced equilibrium.
 
 What remains unformalized is the **microscopic-to-macroscopic bridge** connecting an explicit stochastic microscopic dynamics (continuous-time finite-state Markov master equation or finite-dimensional Fokker–Planck / Ornstein–Uhlenbeck generator) to the full **Onsager–Casimir reciprocal relations**:
@@ -48,10 +48,10 @@ Any formalization targeting this topic must encode the physical regime explicitl
 
 | Existing File | Reusable Definitions / Results |
 |---|---|
-| [`ChemPaperLib/Thermodynamics/OnsagerReciprocity.lean`](../../../ChemPaperLib/Thermodynamics/OnsagerReciprocity.lean) | Abstract equilibrium propagator `Equilibrium`, `Channels`, parity reversal `correlation_reversal` |
-| [`ChemPaperLib/Thermodynamics/EntropyProduction.lean`](../../../ChemPaperLib/Thermodynamics/EntropyProduction.lean) | `Force`, `System`, bilinear entropy production and quadratic positivity |
-| [`ChemPaperLib/Thermodynamics/OpenThermodynamics.lean`](../../../ChemPaperLib/Thermodynamics/OpenThermodynamics.lean) | `OpenStoichiometry`, `PositiveKinetics`, `LocalDetailedBalance`, `entropyProduction_nonneg` |
-| [`ChemPaperLib/Foundations/Premises.lean`](../../../ChemPaperLib/Foundations/Premises.lean) | Shared `PositiveTemperature`, `BoltzmannConstant`, `ThermalState` premise records |
+| [`FormalChem/Thermodynamics/OnsagerReciprocity.lean`](../../../FormalChem/Thermodynamics/OnsagerReciprocity.lean) | Abstract equilibrium propagator `Equilibrium`, `Channels`, parity reversal `correlation_reversal` |
+| [`FormalChem/Thermodynamics/EntropyProduction.lean`](../../../FormalChem/Thermodynamics/EntropyProduction.lean) | `Force`, `System`, bilinear entropy production and quadratic positivity |
+| [`Chemlib/Thermodynamics/OpenThermodynamics.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Thermodynamics/OpenThermodynamics.lean) | `OpenStoichiometry`, `PositiveKinetics`, `LocalDetailedBalance`, `entropyProduction_nonneg` |
+| [`Chemlib/Foundations/Premises.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Foundations/Premises.lean) | Shared `PositiveTemperature`, `BoltzmannConstant`, `ThermalState` premise records |
 | [`ComparatorChallenges/OnsagerReciprocity.lean`](../../../ComparatorChallenges/OnsagerReciprocity.lean) | Hash-locked mass-action `Reciprocity` target statement |
 
 ---

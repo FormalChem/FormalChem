@@ -29,7 +29,7 @@
 
 1. **最小导入。** 只用 Lean core 与 Mathlib，以及（确实必要时的）零公理的、经审计的 `ChemPaperLib` 定义。不得含证明工程辅助、自定义战术或非标准公理。
 2. **显式物理假设。** 每个经验或范围假设（质量作用、Butler–Volmer 动力学、位点守恒、平均场相互作用、理想溶液化学势）都以类型化参数或假设结构出现在挑战签名中。解答必须在完全相同的全称陈述上成立，不得加强假设或特化参数。
-3. **零 `sorry` 解答。** 每个被主张的解答都在挑战陈述下零 `sorry` 编译，并通过 [`AI-POLICY.md`](../AI-POLICY.zh-CN.md) 要求的语义审查。挑战文件可以包含已证见证；一般命题的证明放在独立文件中。
+3. **零 `sorry` 解答。** 每个被主张的解答都在挑战陈述下零 `sorry` 编译，并通过 [`AI-POLICY.md`](../docs/zh-CN/AI-POLICY.md) 要求的语义审查。挑战文件可以包含已证见证；一般命题的证明放在独立文件中。
 
 `autoImplicit = false` 与 `relaxedAutoImplicit = false` 在 `lakefile.toml` 中全项目设置，所以挑战里的未绑定标识符会报错，而不是被悄悄泛化。
 
@@ -53,4 +53,4 @@ scripts/verify_axioms.sh --profile standard_only <ModuleName> <Decl1> [Decl2 ...
 
 挑战是从论文形式化写出的，而不是反过来：`M1-GAC-Comparator` 由论文套件中的 `ComparatorAdapter.lean` 消解，内核审计的正是该适配器。目录检查比较的是元数据与已登记定理集合——条目 ID、域、路径、状态、公理配置与声明——而不是两个 Lean 签名的定义等价性。真正的签名级比较仍在计划中；在此之前，想要最强保证的读者应直接对读两份陈述。
 
-与外部 `comparator` 式检查工具的兼容——在不可信解答环境与可信陈述环境之间做定义性签名等价——是计划中的 CI 增项，见 [`ROADMAP.md`](../ROADMAP.zh-CN.md) 的基础设施部分。启用审计时，`proved` 条目接受定理类型与公理检查；对 `statement_audited` 条目，检查器构建模块并校验每个登记声明的存在性与所属模块。
+与外部 `comparator` 式检查工具的兼容——在不可信解答环境与可信陈述环境之间做定义性签名等价——是计划中的 CI 增项，见 [`ROADMAP.md`](../docs/zh-CN/ROADMAP.md) 的基础设施部分。启用审计时，`proved` 条目接受定理类型与公理检查；对 `statement_audited` 条目，检查器构建模块并校验每个登记声明的存在性与所属模块。

@@ -7,7 +7,7 @@
 
 **来源。** 本套件形式化一个标准模型，而非转写某一篇文献：四电子 OER/ORR 循环，以及两种吸附中间体形成能之间的线性关系。循环、步骤族与标度假设在 `Defs.lean` 中固定。
 
-**目录条目。** `M4-A4` —— `proved`、`standard_only`；定理数取自登记簿，见 [`PROOFS.md`](../../PROOFS.md)。
+**目录条目。** `M4-A4` —— `proved`、`standard_only`；定理数取自登记簿，见 [`PROOFS.md`](../../docs/PROOFS.md)。
 
 ## 定理映射
 

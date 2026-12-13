@@ -6,7 +6,7 @@ Formalization of the non-equilibrium steady states of two standard electrocataly
 
 **Source.** This suite formalizes the standard microkinetic models named in the title rather than transcribing one publication. The model definitions, species and reaction ordering are fixed in `Defs.lean`.
 
-**Catalog entry.** `M1-A1` — `proved`, `standard_only`; the theorem count is the registry's, listed in [`PROOFS.md`](../../PROOFS.md).
+**Catalog entry.** `M1-A1` — `proved`, `standard_only`; the theorem count is the registry's, listed in [`PROOFS.md`](../../docs/PROOFS.md).
 
 ## Theorem mapping
 

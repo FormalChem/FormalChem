@@ -5,7 +5,7 @@
 
 ## 范围与方法
 
-**这是化学计算引擎吗？** 不是。FormalChem 是证明库：它陈述并证明关于化学模型的数学结论，不做光谱计算、不跑模拟、不预测性质。数值与生成式工作在 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md) 中规划为独立配套仓（`FormalChemGen`），不进本仓。
+**这是化学计算引擎吗？** 不是。FormalChem 是证明库：它陈述并证明关于化学模型的数学结论，不做光谱计算、不跑模拟、不预测性质。数值与生成式工作在 [`docs/zh-CN/ROADMAP.md`](ROADMAP.md) 中规划为独立配套仓（`FormalChemGen`），不进本仓。
 
 **为什么是 Lean 4 与 Mathlib？** 内核提供端到端信任：被检查的证明从公理到结论都被检查。Mathlib 提供化学赖以成立的分析、线性代数与凸性，因此精力可以放在建模化学而不是重建实分析。
 
@@ -13,11 +13,11 @@
 
 **已验证定理意味着化学是对的？** 它意味着证明契合陈述。陈述是否契合化学是另一个问题，由语义审查回答——见 [`verification.md`](verification.md)。这正是假设必须成为公开接口一部分的原因：一个以理想溶液行为为条件的定理，不是对真实溶液的断言。
 
-**我在意的方向为什么还是空的？** 在域这一层已经不再为空：每个科学域与 `Composition` 接口域都有内核验证模块。剩下的是深度：每个域在[域目录](domains/README.md)中写明它覆盖了什么，[地基目录](../../catalog/README.md) 记录第一版结项：范围内模块均已毕业进入 `ChemPaperLib/`，未毕业的少数模块标为超出范围，目录中不再有待做目标。查找具体结论时，请查阅 [`PROOFS.md`](../../PROOFS.md) 和对应的 Lean 模块。
+**我在意的方向为什么还是空的？** 在域这一层已经不再为空：每个科学域与 `Composition` 接口域都有内核验证模块。剩下的是深度：每个域在[域目录](domains/README.md)中写明它覆盖了什么，[地基目录](../../catalog/README.md) 记录第一版结项：范围内模块均已毕业进入 `ChemPaperLib/`，未毕业的少数模块标为超出范围，目录中不再有待做目标。查找具体结论时，请查阅 [`PROOFS.md`](../PROOFS.md) 和对应的 Lean 模块。
 
 ## 严谨性
 
-**公理如何受限？** 只允许 `propext`、`Classical.choice`、`Quot.sound`。其他公理须通过 [`ChemPaperLib/Megatheorems/`](../../ChemPaperLib/Megatheorems/README.zh-CN.md) 的准入条件；那一页是政策的权威表述，包括 CI 执行哪些检查。注册表当前为空。
+**公理如何受限？** 只允许 `propext`、`Classical.choice`、`Quot.sound`。其他公理须通过 [`Chemlib/Megatheorems/`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.zh-CN.md) 的准入条件；那一页是政策的权威表述，包括 CI 执行哪些检查。注册表当前为空。
 
 **贡献者能为了过关加一条公理吗？** 不能。目标论文的新引理永不可公理化；可准入的 megatheorem 必须是固定 Mathlib 中缺失的既有上游结果，且不得编码任何物理近似。
 
@@ -29,9 +29,9 @@
 
 ## 使用
 
-**在哪里查看伴随论文与人类可读推导？** [`PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) 汇总伴随论文，均在 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) 提供 PDF、永久 Zenodo DOI 与仓内 LaTeX 源码）以及覆盖前沿猜想的 GitHub 原生 `DERIVATION.md` 推导导读。也可前往[社区门户](https://formalchem.github.io/website/)按学科浏览。
+**在哪里查看伴随论文与人类可读推导？** [`docs/zh-CN/PAPERS.md`](PAPERS.md) 汇总伴随论文，均在 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) 提供 PDF、永久 Zenodo DOI 与仓内 LaTeX 源码）以及覆盖前沿猜想的 GitHub 原生 `DERIVATION.md` 推导导读。也可前往[社区门户](https://formalchem.github.io/website/)按学科浏览。
 
-**引用结论时写哪个文件？** 先写目录条目（`formalization.yaml`），再写 Lean 模块，最后写定理名；涉及带伴随论文的前沿猜想套件时，可同时引用 [`PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) 中的永久 Zenodo DOI。条目 ID 在重构中稳定，定理名是读者可以去核验的东西。
+**引用结论时写哪个文件？** 先写目录条目（`formalization.yaml`），再写 Lean 模块，最后写定理名；涉及带伴随论文的前沿猜想套件时，可同时引用 [`docs/zh-CN/PAPERS.md`](PAPERS.md) 中的永久 Zenodo DOI。条目 ID 在重构中稳定，定理名是读者可以去核验的东西。
 
 **能在我自己的 Lean 项目里用吗？** 可以，Apache-2.0。作为 Lake 依赖引入并导入所需模块。核心库不含论文依赖，正是为了让这件事可行。
 
@@ -43,11 +43,11 @@
 
 ## 贡献
 
-**我是化学背景，不懂 Lean，能贡献吗？** 能。最有价值的贡献往往是一个精确陈述加它的假设，或对既有陈述的语义审查。[`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md) 把陈述工作与证明工作分开。
+**我是化学背景，不懂 Lean，能贡献吗？** 能。最有价值的贡献往往是一个精确陈述加它的假设，或对既有陈述的语义审查。[`docs/zh-CN/CONTRIBUTING.md`](CONTRIBUTING.md) 把陈述工作与证明工作分开。
 
-**可以用 AI 助手吗？** 可以，遵守 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)。生成的证明要通过同样的内核审计，生成的陈述要通过同样的语义审查；AI 辅助不改变任何一条标准。
+**可以用 AI 助手吗？** 可以，遵守 [`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md)。生成的证明要通过同样的内核审计，生成的陈述要通过同样的语义审查；AI 辅助不改变任何一条标准。
 
-**可以引入外部 Lean 库吗？** 只有在满足 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md) 的上游评估与独立复现政策之后。那一页是条件的权威表述；在满足之前，可以把它作为相关工作引用，但不能描述为已在本仓验证。
+**可以引入外部 Lean 库吗？** 只有在满足 [`docs/zh-CN/ROADMAP.md`](ROADMAP.md) 的上游评估与独立复现政策之后。那一页是条件的权威表述；在满足之前，可以把它作为相关工作引用，但不能描述为已在本仓验证。
 
 **新结论放哪里？** 可复用定义与定理放 `ChemPaperLib/<Domain>/`；单篇论文，或作为套件形式化的标准模型，放 `Papers/<Slug>/`；开放问题经语义审查后放 `Conjectures/`；可重新证明的精简陈述放 `ComparatorChallenges/`。并在 `formalization.yaml` 登记、更新索引。
 
@@ -63,4 +63,4 @@
 
 **vendored 代码如何署名？** `vendor/openai-math-persistence/` 记录了两个上游修订、Apache-2.0 许可证、逐文件源码映射，以及为固定工具链所做的本地改动，见 [`ATTRIBUTION.md`](../../vendor/openai-math-persistence/ATTRIBUTION.md)。
 
-**如何引用 FormalChem？** 使用 [`CITATION.cff`](../../CITATION.cff)，或引用 [`PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) 中各篇伴随论文的永久 Zenodo DOI。若某条结论对你的论证关键，请连模块名与定理名一起引用，以便核对。
+**如何引用 FormalChem？** 使用 [`CITATION.cff`](../../CITATION.cff)，或引用 [`docs/zh-CN/PAPERS.md`](PAPERS.md) 中各篇伴随论文的永久 Zenodo DOI。若某条结论对你的论证关键，请连模块名与定理名一起引用，以便核对。

@@ -66,9 +66,9 @@ ChemPaperLib/                     面向域的核心库
 | `status` | `planned`、`in_progress`、`statement_audited`、`proved` |
 | `axioms` | `standard_only`、`megatheorems`、`pending_proof` |
 
-域清单同时出现在 `scripts/check_repo.py` 的固定列表与 [`ChemPaperLib/Meta/Status.lean`](../../ChemPaperLib/Meta/Status.lean) 的 Lean 枚举中，二者必须与目录一致，因此不存在只写在散文里的域。
+域清单同时出现在 `scripts/check_repo.py` 的固定列表与 [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Meta/Status.lean) 的 Lean 枚举中，二者必须与目录一致，因此不存在只写在散文里的域。
 
-[`STATEMENTS.md`](../../STATEMENTS.md) 的 `Statement / Target` 行覆盖 `paper`、`conjecture`、`comparator` 三类条目，以及任何处于 `statement_audited` 的条目（不限类型）。[`PROOFS.md`](../../PROOFS.md) 覆盖全部 `proved` 条目。两个文件各自只允许一张固定表头的表，因为检查器按结构解析它们。
+[`STATEMENTS.md`](../STATEMENTS.md) 的 `Statement / Target` 行覆盖 `paper`、`conjecture`、`comparator` 三类条目，以及任何处于 `statement_audited` 的条目（不限类型）。[`PROOFS.md`](../PROOFS.md) 覆盖全部 `proved` 条目。两个文件各自只允许一张固定表头的表，因为检查器按结构解析它们。
 
 ## 地基目录
 
@@ -87,7 +87,7 @@ ChemPaperLib/                     面向域的核心库
 
 **它不是什么。** 目录不声称其中任何一条已被证明；通用卫生扫描会读到它，但不自动校验它是否符合自己的 schema；它不参与索引同步，也不属于内核验证记录，由审查者按 [`catalog/schema.yaml`](../../catalog/schema.yaml) 把关。其中不得重复 `formalization.yaml` 的任何条目：一个模块的毕业方式是证明、登记，并在**同一次 PR 内从目录文件中删除**，因此两处永不会同时列出同一模块。
 
-**为什么分开。** `formalization.yaml` 保持精小而可机器校验，路线图则可以扩展到数千条，而不至于变成一份无法核验的意图登记。目录服务的三档目标——教材主干 600–800 个模块、研究级基础 1,500–2,500 个模块——见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)，那里把两种不同的定理计数分开写明。
+**为什么分开。** `formalization.yaml` 保持精小而可机器校验，路线图则可以扩展到数千条，而不至于变成一份无法核验的意图登记。目录服务的三档目标——教材主干 600–800 个模块、研究级基础 1,500–2,500 个模块——见 [`docs/zh-CN/ROADMAP.md`](ROADMAP.md)，那里把两种不同的定理计数分开写明。
 
 **`Composition` 在 Wave 3 之前是特例。** 首个 `Composition` 模块（`StoichiometricMonoid`）当时须把 `Composition` 加入 `scripts/check_repo.py` 的 `DOMAINS` 列表与 `formalization.yaml` 的 `domains:` 列表，并建立 `ChemPaperLib/Composition/`。这些步骤已经就位，后续 `Composition` 模块按常规毕业流程处理。权威表述在目录的[毕业一节](../../catalog/README.md#graduating-a-composition-module)。
 
@@ -108,13 +108,13 @@ scripts/verify_axioms.sh  → 对指定声明做 Lean 内核公理审计
 
 物理内容以数据表达，而非散文。依赖近似条件的模块声明一个结构或参数记录——若干域中的 `ModelAssumptions`，以及 `MMParams`、`VHTRates`、`FrumkinAdsorptionNetwork`、`MassAssumptions` 等——其字段承载适用范围约束及其证明义务。定理在该结构上量化，因此结论不会悄悄依赖未声明的物理前提。
 
-`ChemPaperLib/` 的已证核心库模块几乎都带 Lean 模块文档字符串（`/-!`），多数显式声明或记录 `ModelAssumptions`；其余文件的假设体现在定理签名与参数记录里。[`domains.md`](domains/README.md) 按域汇总。
+`ChemPaperLib/` 的已证核心库模块几乎都带 Lean 模块文档字符串（`/-!`），多数显式声明或记录 `ModelAssumptions`；其余文件的假设体现在定理签名与参数记录里。[`domains/README.md`](domains/README.md) 按域汇总。
 
-这一层正是“化学可能错、而 Lean 正确”的地方：一个关于错误模型的、类型正确的定理依然是错的化学。因此陈述、假设结构与文献对照必须在机器检查之外独立审查——见 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)。
+这一层正是“化学可能错、而 Lean 正确”的地方：一个关于错误模型的、类型正确的定理依然是错的化学。因此陈述、假设结构与文献对照必须在机器检查之外独立审查——见 [`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md)。
 
 ## 公理控制
 
-允许的公理恰好是 `propext`、`Classical.choice`、`Quot.sound`。其他任何公理必须登记在 [`ChemPaperLib/Megatheorems/registry.yaml`](../../ChemPaperLib/Megatheorems/registry.yaml)，并附出处、理由、消解状态与审查记录；准入规则见[其 README](../../ChemPaperLib/Megatheorems/README.zh-CN.md)。两道防线：
+允许的公理恰好是 `propext`、`Classical.choice`、`Quot.sound`。其他任何公理必须登记在 [`Chemlib/Megatheorems/registry.yaml`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/registry.yaml)，并附出处、理由、消解状态与审查记录；准入规则见[其 README](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.zh-CN.md)。两道防线：
 
 - `scripts/verify_axioms.sh` 在 Lean 环境中计算每个具名定理的传递公理集，并在任何档位下拒绝 `sorryAx`、`Lean.ofReduceBool`、`Lean.trustCompiler`。
 - `scripts/check_repo.py` 拒绝在 megatheorem 命名空间的公理上施加全局自动化属性（`simp`、`grind`、`aesop`、`instance`、`default_instance`）。该扫描按目录与名称判定，不解析别名，因此它降低而非消除“注册公理被隐式使用”的风险；人工审查仍然必要。

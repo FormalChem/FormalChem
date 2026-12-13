@@ -45,7 +45,7 @@ Includes:
 - Promoting any module from `ChemlibAlpha/` into `Chemlib/` (must satisfy all seven criteria in [`GOVERNANCE.md`](GOVERNANCE.md#4-promotion-criteria-chemlibalpha--chemlib)).
 - Breaking or non-trivial public API changes inside `Chemlib/` (or shared `Foundations/` premises such as `Foundations/Premises.lean` and `Foundations/Units.lean`).
 - Accepting new maintainer-curated research topics under `roadmap/`.
-- Adopting a new upstream Lean library or vendored dependency after completing the upstream evaluation and independent reproduction policy in [`ROADMAP.md`](ROADMAP.md).
+- Adopting a new upstream Lean library or vendored dependency after completing the upstream evaluation and independent reproduction policy in [`ROADMAP.md`](roadmap/ROADMAP.md).
 
 ### Tier 3 — Governance, Security Boundaries, Hash-Locked Statements, and Major Releases
 

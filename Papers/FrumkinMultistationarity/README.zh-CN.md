@@ -7,7 +7,7 @@
 
 **来源。** 本套件形式化经典的 Frumkin/Temkin 平均场模型——活化能随周围覆盖度线性变化——而非转写某一篇文献。相互作用结构与两中间体网络在 `Defs.lean` 中固定。
 
-**目录条目。** `M1-A2` —— `proved`、`standard_only`；定理数取自登记簿，见 [`PROOFS.md`](../../PROOFS.md)。
+**目录条目。** `M1-A2` —— `proved`、`standard_only`；定理数取自登记簿，见 [`PROOFS.md`](../../docs/PROOFS.md)。
 
 ## 定理映射
 

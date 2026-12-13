@@ -20,6 +20,7 @@ CHECK = [sys.executable, "-B", "scripts/check_repo.py", "--skip-axioms"]
 
 def prepare(root, env):
     for name in ("scripts/check_repo.py", "scripts/verify_axioms.sh", "lean-toolchain",
+                 "scripts/run_review.py", "formalchem.toml", "review/schema.yaml", "review/rubrics/scope.md",
                  ".lake/packages/chemlib/Chemlib/Megatheorems/registry.yaml"):
         target = root / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -47,10 +48,11 @@ def prepare(root, env):
       - module: Papers.Example.Proof
         declarations: [exampleProof]
 """)
-    (root / "STATEMENTS.md").write_text(
+    (root / "docs").mkdir()
+    (root / "docs/STATEMENTS.md").write_text(
         "| ID | Domain | Statement / Target | Status | Path |\n|---|---|---|---|---|\n"
         f"| example | Foundations | Example | proved | {STATEMENT} |\n")
-    (root / "PROOFS.md").write_text(
+    (root / "docs/PROOFS.md").write_text(
         "| ID | Domain | Path | Verified Theorems | Axioms |\n|---|---|---|---|---|\n"
         f"| example | Foundations | {PROOF} | `exampleProof` | standard_only |\n")
     (root / "FormalChem.lean").touch()
@@ -60,7 +62,7 @@ def prepare(root, env):
         "import Papers.Example.Statement\ntheorem exampleProof : ExampleClaim := True.intro\n")
     digest = hashlib.sha256((root / STATEMENT).read_bytes()).hexdigest()
     (root / LOCK).write_text(json.dumps({str(STATEMENT): digest}) + "\n")
-    subprocess.run(["git", "init", "-q"], cwd=root, env=env, check=True)
+    subprocess.run(["git", "init", "-q", "-b", "ci-probe"], cwd=root, env=env, check=True)
     subprocess.run(["git", "add", "--force", "."], cwd=root, env=env, check=True)
     return digest
 
@@ -76,12 +78,31 @@ def expect(root, env, command, case, diagnostic, *, reject):
     print(f"PASS {case} (exit {result.returncode}): {diagnostic}", flush=True)
 
 
+def check_review(root, env):
+    commit = ["git", "-c", "user.name=CI", "-c", "user.email=ci@example.org",
+              "-c", "core.hooksPath=/dev/null", "commit", "--no-gpg-sign", "-qm"]
+    subprocess.run([*commit, "baseline"], cwd=root, env=env, check=True)
+    # A rename must still warn about the old, locked path.
+    moved = STATEMENT.with_name("Renamed.lean")
+    subprocess.run(["git", "mv", STATEMENT, moved], cwd=root, env=env, check=True)
+    subprocess.run([*commit, "move statement"], cwd=root, env=env, check=True)
+    command = [sys.executable, "-B", "scripts/run_review.py", "--base", "HEAD~1",
+               "--angle", "scope", "--output-dir", "prompts", "--json"]
+    result = json.loads(subprocess.check_output(command, cwd=root, env=env))
+    warnings = result["protected_path_warnings"]
+    prompt = (root / "prompts/stage1-scope.md").read_text()
+    if ([w["path"] for w in warnings if w["hash_locked"]] != [str(STATEMENT)]
+            or str(moved) not in prompt or (root / "review/rubrics/scope.md").read_text() not in prompt):
+        raise ValueError("review did not flag the locked rename or include the selected rubric")
+    print("PASS review of renamed locked statement", flush=True)
+
+
 def check_static(root, env, digest):
     expect(root, env, CHECK, "static control", "Lean source scan passed.", reject=False)
     changed = "def ExampleClaim : Prop := False\n"
     actual = hashlib.sha256(changed.encode()).hexdigest()
     proof = (root / PROOF).read_text()
-    index = Path("STATEMENTS.md")
+    index = Path("docs/STATEMENTS.md")
     private_path = "/".join(("", "Users", "someone", "secret"))
     local = Path("FormalChem/Example/Probe.lean")
     collision = root / ".lake/packages/chemlib/Chemlib/Example/Probe.lean"
@@ -113,9 +134,11 @@ def check_static(root, env, digest):
     expect(root, env, CHECK, "unregistered statement",
            f"[statement-hash] {new}: expected <unregistered>, actual {digest}", reject=True)
     (root / new).unlink()
+    statement = (root / STATEMENT).read_bytes()
     (root / STATEMENT).unlink()
     expect(root, env, CHECK, "missing statement",
            f"[statement-hash] {STATEMENT}: expected {digest}, actual <missing>", reject=True)
+    (root / STATEMENT).write_bytes(statement)
 
 
 def check_kernel(root, env):
@@ -143,6 +166,7 @@ def main():
         env.update(TMPDIR=str(root), PYTHONDONTWRITEBYTECODE="1")
         digest = prepare(root, env)
         check_static(root, env, digest)
+        check_review(root, env)
         if not args.fast:
             check_kernel(root, env)
 

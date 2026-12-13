@@ -1,25 +1,25 @@
 # 参与 FormalChem
 
-> 中文译本，对应英文 [`CONTRIBUTING.md`](CONTRIBUTING.md)，以英文版为准。
+> 中文译本，对应英文 [`CONTRIBUTING.md`](../../CONTRIBUTING.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
 FormalChem 欢迎化学研究者、Lean 使用者与工具作者参与。门槛是完整性而不是履历：一个精确陈述加上诚实的假设，即使证明尚不存在，也是贡献。
 
-开工前请读：[`docs/zh-CN/GETTING_STARTED_TASKS.md`](docs/zh-CN/GETTING_STARTED_TASKS.md) 选一条立即可认领的任务（涵盖零 Lean 语义审计、假设文档、Lean 模块、Mathlib 上游贡献、前沿套件与构建优化共 6 条赛道），[`AI-POLICY.md`](AI-POLICY.zh-CN.md) 讲完整性规则，[`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md) 讲东西放哪里，[`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) 讲命令。
+开工前请读：[`docs/zh-CN/GETTING_STARTED_TASKS.md`](GETTING_STARTED_TASKS.md) 选一条立即可认领的任务（涵盖零 Lean 语义审计、假设文档、Lean 模块、Mathlib 上游贡献、前沿套件与构建优化共 6 条赛道），[`AI-POLICY.md`](AI-POLICY.md) 讲完整性规则，[`docs/zh-CN/architecture.md`](architecture.md) 讲东西放哪里，[`docs/zh-CN/verification.md`](verification.md) 讲命令。
 
 ## 可以贡献什么
 
 | 类型 | 位置 | 要求 |
 |---|---|---|
-| 核心库模块 | `ChemPaperLib/<Domain>/` | 可复用定义与定理，零 `sorry`，`standard_only` 公理，显式假设 |
+| 孵化核心模块 | `FormalChem/<Domain>/` | 可复用定义与定理，零 `sorry`，`standard_only` 公理，显式假设（成熟后按 `GOVERNANCE.md` 晋升至上游 `FormalChem/chemlib`） |
 | 论文或模型套件 | `Papers/<PaperSlug>/` | 单篇论文**或单个标准模型**的零 `sorry` 形式化，含陈述文件与对齐说明 |
 | 猜想陈述 | `Conjectures/` | 可编译、经语义审查、假设显式；可以保持开放 |
-| Comparator 挑战 | `ComparatorChallenges/` | 最小导入的自包含陈述，外部可脱离 `ChemPaperLib` 重新证明 |
+| Comparator 挑战 | `ComparatorChallenges/` | 最小导入的自包含陈述，外部可脱离 `Chemlib` / `FormalChem` 重新证明 |
 | 语义审查 | 审查 | 独立确认陈述表达了化学想说的事——不需要写 Lean |
 | 文档 | `docs/`、根目录 Markdown | 准确、有出处、与 `formalization.yaml` 一致 |
 | 工具 | `scripts/`、`.github/` | 可复现、失败即报错的检查；动手前先讨论 |
 
-只在论文目录里存在、却被别处需要的结论，应放进核心库。核心库不得导入 `Papers`、`Conjectures`、`ComparatorChallenges`，CI 会强制这个方向。
+只在论文目录里存在、却被别处需要的结论，应放进核心库。`FormalChem/` 不得导入 `Papers`、`Conjectures`、`ComparatorChallenges`，CI 会强制这个方向。
 
 ## 两条参与路径：地基与问题
 
@@ -28,7 +28,7 @@ FormalChem 把两类工作分开，混在一起会让读者误判"究竟什么�
 | | **地基** | **问题** |
 |---|---|---|
 | 是什么 | 已知但尚未在本仓形式化的定理 | 文献中确实未解决的问题 |
-| 放在哪里 | 登记已证模块之前，条目在 [`catalog/domains/<Domain>.yaml`](catalog/README.md)；登记后在 `ChemPaperLib/<Domain>/`；经典定理以最小形式陈述时放 `ComparatorChallenges/` | `Conjectures/` |
+| 放在哪里 | 登记已证模块之前，条目在 [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)；登记后在 `FormalChem/<Domain>/`（成熟后晋升至上游 `FormalChem/chemlib`）；经典定理以最小形式陈述时放 `ComparatorChallenges/` | `Conjectures/` |
 | 目录 `kind` | `core_library` 或 `comparator` | `conjecture` |
 | 典型 `status` | `planned`（待建模块）或 `statement_audited`（陈述已定、证明未完成） | `statement_audited` |
 | 完成意味着 | 出现零 `sorry` 证明，或外部重新证明该 comparator 陈述 | 猜想被证明或反证，条目转为 `proved` |
@@ -38,16 +38,16 @@ FormalChem 把两类工作分开，混在一起会让读者误判"究竟什么�
 - **已知定理不是猜想。** 已有发表证明的结果走地基路径。`kind: conjecture` 标识猜想路线，`status` 说明已登记形式化的状态，因此猜想路线上的条目本身也可以是 `proved`。
 - **开放问题不是"待形式化的定理"。** 没有证明的，不要写成等待形式化，更不能为了构建通过而公理化。
 
-已证条目是否存在、处于什么状态，由 [`formalization.yaml`](formalization.yaml) 记录，它也是这些数量的唯一来源；本页不写，因为在这里预报只会漂移。尚未进入登记簿的地基工作另行登记在[地基目录](catalog/README.md)中，列的是目标而非结果。第一版已关闭——范围内模块均已毕业进入 `ChemPaperLib/`，其余标为超出范围——因此新增条目是一项提议，须给出目标路径、前置、三条目标陈述、一条一手参考文献，以及这些陈述成立的假设。
+已证条目是否存在、处于什么状态，由 [`formalization.yaml`](../../formalization.yaml) 记录，它也是这些数量的唯一来源；本页不写，因为在这里预报只会漂移。尚未进入登记簿的地基工作另行登记在[地基目录](../../catalog/README.md)中，列的是目标而非结果。第一版已关闭——范围内模块均已毕业进入 `FormalChem/` 或上游 `Chemlib/`，其余标为超出范围——因此新增条目是一项提议，须给出目标路径、前置、三条目标陈述、一条一手参考文献，以及这些陈述成立的假设。
 
-认领方式：挑一条条目，开 issue 或在其下留言使认领可见，确认它列出的每个 `ChemPaperLib.*` 前置都已证完，并在动手前读 `scope_notes`——那里写明适用的物理区制，属于约定的一部分，不是附注。登记规则见目录的[认领与毕业一节](catalog/README.md#how-to-claim-and-graduate-a-foundation-module)；毕业是在登记已证模块的同一次 PR 内删除该目录条目，因此同一模块永不会同时出现在两处。
+认领方式：挑一条条目，开 issue 或在其下留言使认领可见，确认它列出的每个 `Chemlib.*` / `FormalChem.*` 前置都已证完，并在动手前读 `scope_notes`——那里写明适用的物理区制，属于约定的一部分，不是附注。登记规则见目录的[认领与毕业一节](../../catalog/README.md#how-to-claim-and-graduate-a-foundation-module)；毕业是在登记已证模块的同一次 PR 内删除该目录条目，因此同一模块永不会同时出现在两处。
 
 ## 流程
 
 1. **先开 issue 或讨论**，说明目标与所属域。新核心模块请在此写明 `ModelAssumptions` 边界——在证明工作之前。先议定陈述，可避免一个需要重新定向的证明。
 2. **起草陈述。** 先定义，再定理签名，再假设结构。注意 `autoImplicit = false`：每个标识符都必须显式绑定。
-3. **写证明。** 零 `sorry`，`ChemPaperLib/Megatheorems/` 之外不得出现 `axiom`，`standard_only` 公理。优先用 Mathlib 引理而不是本地重推。
-4. **登记条目**到 [`formalization.yaml`](formalization.yaml)，填入真正支撑它的声明，并更新相应索引：[`PROOFS.md`](PROOFS.md)（`proved`）或 [`STATEMENTS.md`](STATEMENTS.md)（论文、猜想、comparator 目标）。
+3. **写证明。** 零 `sorry`，`Chemlib/Megatheorems/`（上游受控注册表）之外不得出现 `axiom`，`standard_only` 公理。优先复用上游 `Chemlib.*` 与 Mathlib 引理而不是本地重推。
+4. **登记条目**到 [`formalization.yaml`](../../formalization.yaml)，填入真正支撑它的声明，并更新相应索引：[`PROOFS.md`](../PROOFS.md)（`proved`）或 [`STATEMENTS.md`](../STATEMENTS.md)（论文、猜想、comparator 目标）。
 5. **本地跑检查。**
    ```bash
    bash scripts/build_all.sh
@@ -103,8 +103,8 @@ FormalChem 刻意把二者分开，因为它们失败的方式不同：类型检
 - [ ] 新陈述已获独立语义审查，且审查记录已登记。
 - [ ] 若改动了被哈希锁定的陈述，`scripts/statement_hashes.json` 已在同一提交内更新，且改动按"陈述变更"说明。
 - [ ] 树内没有私有路径、凭据、内部引用或个人数据。
-- [ ] 未引入未经 [`ROADMAP.md`](ROADMAP.zh-CN.md) 上游评估与独立复现政策的外部 Lean 库。
+- [ ] 未引入未经 [`ROADMAP.md`](ROADMAP.md) 上游评估与独立复现政策的外部 Lean 库。
 
 ## 如果你是 AI agent
 
-严格照 [`AI-POLICY.md`](AI-POLICY.zh-CN.md) 执行：它是用来执行而不是用来解读的。最常出错的两点：第一，生成证明不等于审计，陈述仍需独立语义审查；第二，绝不要为了让断言成立去改 `PROOFS.md` 中的定理名——改目录，让索引跟着走。
+严格照 [`AI-POLICY.md`](AI-POLICY.md) 执行：它是用来执行而不是用来解读的。最常出错的两点：第一，生成证明不等于审计，陈述仍需独立语义审查；第二，绝不要为了让断言成立去改 `PROOFS.md` 中的定理名——改目录，让索引跟着走。

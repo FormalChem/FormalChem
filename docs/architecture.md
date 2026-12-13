@@ -65,9 +65,9 @@ Every declaration named in `verified_declarations` must resolve to a `.lean` fil
 | `status` | `planned`, `in_progress`, `statement_audited`, `proved` |
 | `axioms` | `standard_only`, `megatheorems`, `pending_proof` |
 
-The domain list is duplicated as a fixed list in `scripts/check_repo.py` and as a Lean enum in [`ChemPaperLib/Meta/Status.lean`](../ChemPaperLib/Meta/Status.lean). Both must agree with the catalog, so a domain cannot exist in prose alone.
+The domain list is duplicated as a fixed list in `scripts/check_repo.py` and as a Lean enum in [`Chemlib/Meta/Status.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Meta/Status.lean). Both must agree with the catalog, so a domain cannot exist in prose alone.
 
-`Statement / Target` rows in [`STATEMENTS.md`](../STATEMENTS.md) cover the `paper`, `conjecture` and `comparator` kinds, plus any entry at `statement_audited` regardless of kind. [`PROOFS.md`](../PROOFS.md) covers every `proved` entry. Both files hold exactly one table with a fixed header, because the checker parses them structurally.
+`Statement / Target` rows in [`STATEMENTS.md`](STATEMENTS.md) cover the `paper`, `conjecture` and `comparator` kinds, plus any entry at `statement_audited` regardless of kind. [`PROOFS.md`](PROOFS.md) covers every `proved` entry. Both files hold exactly one table with a fixed header, because the checker parses them structurally.
 
 ## The foundation catalog
 
@@ -86,7 +86,7 @@ The domain list is duplicated as a fixed list in `scripts/check_repo.py` and as 
 
 **What it is not.** The catalog makes no claim that anything is proved. The hygiene scan reads it like any other tracked file, but nothing validates it against its own schema automatically, it takes no part in the index synchronization, and it is outside the kernel-verified record; reviewers hold it to [`catalog/schema.yaml`](../catalog/schema.yaml). Nothing in it may duplicate a `formalization.yaml` entry: a module graduates by being proved, registered and **deleted from the catalog file** in the same pull request, so the two stores never list the same module.
 
-**Why the split.** `formalization.yaml` stays small and machine-checkable, while the roadmap can grow to thousands of entries without turning into a registry of unverifiable intentions. The tier targets that the catalog serves—600–800 modules for the textbook core, 1,500–2,500 for research-level foundations—are in [`ROADMAP.md`](../ROADMAP.md), with the two different theorem counts kept explicit there.
+**Why the split.** `formalization.yaml` stays small and machine-checkable, while the roadmap can grow to thousands of entries without turning into a registry of unverifiable intentions. The tier targets that the catalog serves—600–800 modules for the textbook core, 1,500–2,500 for research-level foundations—are in [`ROADMAP.md`](../roadmap/ROADMAP.md), with the two different theorem counts kept explicit there.
 
 **`Composition` was a special case until Wave 3.** The first `Composition` module (`StoichiometricMonoid`) also added `Composition` to the `DOMAINS` list in `scripts/check_repo.py`, to the `domains:` list in `formalization.yaml`, and created `ChemPaperLib/Composition/`. Those steps are in place, so further `Composition` modules follow the standard graduation path. The catalog's [graduation section](../catalog/README.md#graduating-a-composition-module) holds the authoritative wording.
 
@@ -107,11 +107,11 @@ scripts/verify_axioms.sh  → Lean kernel axiom audit of named declarations
 
 Physical content is encoded as data, not as prose. Modules that rely on an approximation declare a structure or a parameter record—`ModelAssumptions` in several domains, `MMParams`, `VHTRates`, `FrumkinAdsorptionNetwork`, `MassAssumptions`, and so on—whose fields carry the regime restrictions and their proof obligations. Theorems then quantify over that structure, so a result is never silently conditioned on an unstated physical premise.
 
-Almost every proved `core_library` module in `ChemPaperLib/` carries a Lean module docstring (`/-!`), and most explicitly reference or document `ModelAssumptions`; in the remaining files the assumptions are those visible in theorem signatures and parameter records. The domain catalogue in [`domains.md`](domains/README.md) collects them per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for the `proved` entries is 待核定—see [`AI-POLICY.md`](../AI-POLICY.md).
+Almost every proved `core_library` module in `ChemPaperLib/` carries a Lean module docstring (`/-!`), and most explicitly reference or document `ModelAssumptions`; in the remaining files the assumptions are those visible in theorem signatures and parameter records. The domain catalogue in [`domains/README.md`](domains/README.md) collects them per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for the `proved` entries is 待核定—see [`AI-POLICY.md`](AI-POLICY.md).
 
 ## Axiom control
 
-Permitted axioms are exactly `propext`, `Classical.choice` and `Quot.sound`. Anything else must be registered in [`ChemPaperLib/Megatheorems/registry.yaml`](../ChemPaperLib/Megatheorems/registry.yaml) with a reference, a justification, a discharge status and a review record; the admission rules are in [its README](../ChemPaperLib/Megatheorems/README.md). Two guards apply:
+Permitted axioms are exactly `propext`, `Classical.choice` and `Quot.sound`. Anything else must be registered in [`Chemlib/Megatheorems/registry.yaml`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/registry.yaml) with a reference, a justification, a discharge status and a review record; the admission rules are in [its README](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.md). Two guards apply:
 
 - `scripts/verify_axioms.sh` computes the transitive axiom set of each named theorem in the Lean environment and rejects `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler` under every profile.
 - `scripts/check_repo.py` rejects global automation attributes (`simp`, `grind`, `aesop`, `instance`, `default_instance`) on axioms in the megatheorem namespace. The scan is directory- and name-based and does not resolve aliases, so it narrows the risk of implicit use of a registered axiom rather than eliminating it; review still matters.

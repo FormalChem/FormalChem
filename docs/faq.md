@@ -4,7 +4,7 @@
 
 ## Scope and approach
 
-**Is this a chemistry engine?** No. FormalChem is a proof library. It states and proves mathematical results about chemical models; it does not compute spectra, run simulations or predict properties. Numerical and generative work belongs to companion tooling (`FormalChemGen`), described in [`ROADMAP.md`](../ROADMAP.md), not to this repository.
+**Is this a chemistry engine?** No. FormalChem is a proof library. It states and proves mathematical results about chemical models; it does not compute spectra, run simulations or predict properties. Numerical and generative work belongs to companion tooling (`FormalChemGen`), described in [`ROADMAP.md`](../roadmap/ROADMAP.md), not to this repository.
 
 **Why Lean 4 and Mathlib?** The kernel provides end-to-end trust: a checked proof is checked from axioms to conclusion. Mathlib supplies the analysis, linear algebra and convexity the chemistry rests on, so effort goes into modelling chemistry rather than rebuilding real analysis.
 
@@ -12,11 +12,11 @@
 
 **Does a verified theorem mean the chemistry is right?** It means the proof fits the statement. Whether the statement fits the chemistry is a separate question answered by semantic audit—see [`verification.md`](verification.md). This is why assumptions are part of the public interface: whether they appear as a typed structure such as `ModelAssumptions`, as fields of a parameter record, or in the module's documented assumptions, a theorem conditioned on ideal-solution behaviour is not a claim about real solutions.
 
-**Why are some fields I care about still empty?** They are no longer empty at the level of domains: every scientific domain and the `Composition` interface domain carry kernel-verified modules. What remains is depth: each domain's page in the [domain catalogue](domains/README.md) states what it covers, and the [foundation catalog](../catalog/README.md) records the Version 1 closure: every in-scope module graduated into `ChemPaperLib/`, the few that did not are marked out of scope, and no active targets remain. For an individual result, search [`PROOFS.md`](../PROOFS.md) and the relevant Lean module.
+**Why are some fields I care about still empty?** They are no longer empty at the level of domains: every scientific domain and the `Composition` interface domain carry kernel-verified modules. What remains is depth: each domain's page in the [domain catalogue](domains/README.md) states what it covers, and the [foundation catalog](../catalog/README.md) records the Version 1 closure: every in-scope module graduated into `ChemPaperLib/`, the few that did not are marked out of scope, and no active targets remain. For an individual result, search [`PROOFS.md`](PROOFS.md) and the relevant Lean module.
 
 ## Rigour
 
-**How are axioms constrained?** Only `propext`, `Classical.choice` and `Quot.sound` are permitted. Any other axiom must pass the admission criteria in [`ChemPaperLib/Megatheorems/`](../ChemPaperLib/Megatheorems/README.md), which is the authoritative statement of the policy, including the checks CI performs. The registry is currently empty.
+**How are axioms constrained?** Only `propext`, `Classical.choice` and `Quot.sound` are permitted. Any other axiom must pass the admission criteria in [`Chemlib/Megatheorems/`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Megatheorems/README.md), which is the authoritative statement of the policy, including the checks CI performs. The registry is currently empty.
 
 **Can a contributor add an axiom to get unstuck?** No. Novel lemmas of a target paper may never be axiomatized; an admissible megatheorem must be an established upstream result missing from the pinned Mathlib, and must not encode a physical approximation.
 
@@ -28,9 +28,9 @@
 
 ## Using the repository
 
-**Where can I read the companion papers and human-readable derivations?** [`PAPERS.md`](../PAPERS.md) indexes the companion papers, released as PDFs in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) with permanent Zenodo DOIs and LaTeX sources (each row carries the page count of the published PDF) and all **GitHub-native `DERIVATION.md` guides** across the frontier conjecture suites. You can also browse chemistry-first on the [community portal](https://formalchem.github.io/website/).
+**Where can I read the companion papers and human-readable derivations?** [`PAPERS.md`](PAPERS.md) indexes the companion papers, released as PDFs in [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) with permanent Zenodo DOIs and LaTeX sources (each row carries the page count of the published PDF) and all **GitHub-native `DERIVATION.md` guides** across the frontier conjecture suites. You can also browse chemistry-first on the [community portal](https://formalchem.github.io/website/).
 
-**Which files do I cite for a result?** Cite the catalog entry (`formalization.yaml`), then the Lean module, then the theorem name—and, for a frontier conjecture suite with a companion paper, its permanent Zenodo DOI from [`PAPERS.md`](../PAPERS.md). The entry ID is stable across refactoring; the theorem name is what a reader can check.
+**Which files do I cite for a result?** Cite the catalog entry (`formalization.yaml`), then the Lean module, then the theorem name—and, for a frontier conjecture suite with a companion paper, its permanent Zenodo DOI from [`PAPERS.md`](PAPERS.md). The entry ID is stable across refactoring; the theorem name is what a reader can check.
 
 **Can I use this in my own Lean project?** Yes, under Apache-2.0. Add it as a Lake dependency and import the module you need. Keeping the core library free of paper dependencies is what makes that practical.
 
@@ -44,9 +44,9 @@
 
 **I am a chemist, not a Lean expert. Can I contribute?** Yes—the most valuable contribution is often a precise statement with its assumptions, plus a semantic audit of an existing one. The workflow in [`CONTRIBUTING.md`](../CONTRIBUTING.md) separates statement work from proof work.
 
-**Can I use an AI assistant?** Yes, under [`AI-POLICY.md`](../AI-POLICY.md). Generated proofs must pass the same kernel audit, and generated statements must pass the same semantic audit. AI assistance changes neither bar.
+**Can I use an AI assistant?** Yes, under [`AI-POLICY.md`](AI-POLICY.md). Generated proofs must pass the same kernel audit, and generated statements must pass the same semantic audit. AI assistance changes neither bar.
 
-**May I bring in an external Lean library?** Only after the upstream evaluation and independent reproduction policy in [`ROADMAP.md`](../ROADMAP.md) is satisfied. That page is the authoritative statement of the conditions; until they are met, a project may be cited as related work but not described as verified here.
+**May I bring in an external Lean library?** Only after the upstream evaluation and independent reproduction policy in [`ROADMAP.md`](../roadmap/ROADMAP.md) is satisfied. That page is the authoritative statement of the conditions; until they are met, a project may be cited as related work but not described as verified here.
 
 **Where do new results go?** Reusable definitions and theorems to `ChemPaperLib/<Domain>/`; a single publication, or a standard model formalized as a suite, to `Papers/<Slug>/`; an open problem to `Conjectures/` after semantic audit; a compact re-provable statement to `ComparatorChallenges/`. Register the entry in `formalization.yaml` and update the index.
 
@@ -62,4 +62,4 @@
 
 **How is vendored code attributed?** `vendor/openai-math-persistence/` records both upstream revisions, the Apache-2.0 license, a file-by-file source map and the local changes made for the pinned toolchain. See [`ATTRIBUTION.md`](../vendor/openai-math-persistence/ATTRIBUTION.md).
 
-**How do I cite FormalChem?** Use [`CITATION.cff`](../CITATION.cff), or cite individual companion papers by their permanent Zenodo DOIs listed in [`PAPERS.md`](../PAPERS.md). If a specific result matters to your argument, cite the module and theorem name so the claim can be checked.
+**How do I cite FormalChem?** Use [`CITATION.cff`](../CITATION.cff), or cite individual companion papers by their permanent Zenodo DOIs listed in [`PAPERS.md`](PAPERS.md). If a specific result matters to your argument, cite the module and theorem name so the claim can be checked.

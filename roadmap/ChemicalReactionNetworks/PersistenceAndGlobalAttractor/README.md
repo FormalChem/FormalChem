@@ -2,7 +2,7 @@
 
 - **Roadmap Layer**: Layer 4 (Open Conjectures & Frontier Theories)
 - **Target Domain**: `Kinetics` & `Dynamics` (`Conjectures/` and core CRNT library)
-- **Topic Kind**: Hybrid — foundational lemmas + genuinely open conjecture boundaries (strictly separated per [`CONTRIBUTING.md`](../../../CONTRIBUTING.md#two-participation-paths-foundation-and-problem))
+- **Topic Kind**: Hybrid — foundational lemmas + genuinely open conjecture boundaries (strictly separated per [`start.md`](../../../start.md#3-choosing-and-claiming-work))
 - **Status**: Open for claim
 
 ---
@@ -18,7 +18,7 @@ FormalChem has already verified several landmark results in chemical reaction ne
 Major mathematical and chemical questions **beyond ideal complex balance** remain open or only partially formalized:
 
 1. **Weakly Reversible Mass-Action Persistence (The Persistence Conjecture)**: Every finite weakly reversible mass-action network with positive rates (without assuming complex balance!) is conjectured to be persistent—no trajectory starting in the positive orthant $\mathbb{R}_{>0}^S$ can have an $\omega$-limit point on the boundary $\partial \mathbb{R}_{\ge 0}^S$. Known proved special cases include 2D networks (Craciun, Nazarov & Pantea 2013), 3D endotactic networks (Pantea 2012), and single-linkage-class / no-critical-siphon regimes (Angeli, De Leenheer & Sontag 2007, 2011), while the general higher-dimensional weakly reversible Persistence Conjecture remains open.
-2. **Endotactic and Strongly Endotactic Permanence**: Generalize mass-action persistence to strongly endotactic networks with bounded time-varying rate parameters ($\kappa$-variable mass-action systems, Craciun, Nazarov & Pantea 2013; Gopalkrishnan, Miller & Shiu 2014), proving existence of a compact absorbing global attractor inside each positive stoichiometric compatibility class (connecting directly to [`ChemPaperLib/Dynamics/GlobalAttractor.lean`](../../../ChemPaperLib/Dynamics/GlobalAttractor.lean)).
+2. **Endotactic and Strongly Endotactic Permanence**: Generalize mass-action persistence to strongly endotactic networks with bounded time-varying rate parameters ($\kappa$-variable mass-action systems, Craciun, Nazarov & Pantea 2013; Gopalkrishnan, Miller & Shiu 2014), proving existence of a compact absorbing global attractor inside each positive stoichiometric compatibility class (connecting directly to [`FormalChem/Dynamics/GlobalAttractor.lean`](../../../FormalChem/Dynamics/GlobalAttractor.lean)).
 3. **Non-Ideal Global Convergence vs Multistationarity Boundary**: For non-ideal complex-balanced networks with activity factors $\exp((Gx)_i)$ ([`Papers/NonIdealCRNT/README.md`](../../../Papers/NonIdealCRNT/README.md)), close the gap between Lyapunov descent + equilibrium uniqueness (already proved for $G \succeq 0$) and full global convergence to the unique positive equilibrium inside each positive compatibility class—specifically establishing trajectory boundedness and boundary exclusion under $G \succeq 0$, while sharply demarcating the indefinite-$G$ multistationarity regime ($a > 4$ in Frumkin catalysis).
 
 ### Strict Separation of Sub-Tracks
@@ -32,7 +32,7 @@ In accordance with [`CONTRIBUTING.md`](../../../CONTRIBUTING.md), work on this t
 
 ## 2. Expected `ModelAssumptions`
 
-1. **Canonical Network & Flow Types**: Reuse `ReactionNetwork S C R`, `Rates R`, `PosRates k`, `massActionVF` from [`ChemPaperLib/Kinetics/Network.lean`](../../../ChemPaperLib/Kinetics/Network.lean) and [`ChemPaperLib/Kinetics/MassAction.lean`](../../../ChemPaperLib/Kinetics/MassAction.lean), and `IsGlobalForwardSolution`, `omegaLimit`, `IsGlobalAttractor` from [`ChemPaperLib/Dynamics/Flow.lean`](../../../ChemPaperLib/Dynamics/Flow.lean) and [`ChemPaperLib/Dynamics/GlobalAttractor.lean`](../../../ChemPaperLib/Dynamics/GlobalAttractor.lean).
+1. **Canonical Network & Flow Types**: Reuse `ReactionNetwork S C R`, `Rates R`, `PosRates k`, `massActionVF` from [`Chemlib/Kinetics/Network.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Kinetics/Network.lean) and [`Chemlib/Kinetics/MassAction.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Kinetics/MassAction.lean), and `IsGlobalForwardSolution`, `omegaLimit`, `IsGlobalAttractor` from [`Chemlib/Dynamics/Flow.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Dynamics/Flow.lean) and [`FormalChem/Dynamics/GlobalAttractor.lean`](../../../FormalChem/Dynamics/GlobalAttractor.lean).
 2. **Explicit Persistence Definition**: Distinguish clearly between:
    - **Trajectory persistence**: $\liminf_{t \to \infty} x_i(t) > 0$ for every species $i \in S$ (equivalently, $\omega(x_0) \cap \partial\mathbb{R}_{\ge 0}^S = \emptyset$ when trajectories are bounded);
    - **Uniform persistence / permanence**: existence of a compact absorbing set $K \subset (x_0 + \mathcal{S}) \cap \mathbb{R}_{>0}^S$ bounded away from both $\partial\mathbb{R}_{\ge 0}^S$ and $\infty$.
@@ -45,10 +45,10 @@ In accordance with [`CONTRIBUTING.md`](../../../CONTRIBUTING.md), work on this t
 
 | Existing File | Reusable Definitions / Results |
 |---|---|
-| [`ChemPaperLib/Kinetics/Network.lean`](../../../ChemPaperLib/Kinetics/Network.lean) | `ReactionNetwork`, stoichiometric subspace, siphons (`isSiphon_iff`, `SblindSubspace_le_S0Subspace`) |
-| [`ChemPaperLib/Kinetics/MassAction.lean`](../../../ChemPaperLib/Kinetics/MassAction.lean) | `Rates`, `PosRates`, `massActionVF`, `IsComplexBalanced` |
-| [`ChemPaperLib/Dynamics/Flow.lean`](../../../ChemPaperLib/Dynamics/Flow.lean) | `IsGlobalForwardSolution`, `hornJacksonEnergy_nonneg`, `ComplexBalancedGACAt` |
-| [`ChemPaperLib/Dynamics/GlobalAttractor.lean`](../../../ChemPaperLib/Dynamics/GlobalAttractor.lean) | `Absorbing`, `AttractsBounded`, `IsGlobalAttractor`, `attractor_nonempty` |
+| [`Chemlib/Kinetics/Network.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Kinetics/Network.lean) | `ReactionNetwork`, stoichiometric subspace, siphons (`isSiphon_iff`, `SblindSubspace_le_S0Subspace`) |
+| [`Chemlib/Kinetics/MassAction.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Kinetics/MassAction.lean) | `Rates`, `PosRates`, `massActionVF`, `IsComplexBalanced` |
+| [`Chemlib/Dynamics/Flow.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Dynamics/Flow.lean) | `IsGlobalForwardSolution`, `hornJacksonEnergy_nonneg`, `ComplexBalancedGACAt` |
+| [`FormalChem/Dynamics/GlobalAttractor.lean`](../../../FormalChem/Dynamics/GlobalAttractor.lean) | `Absorbing`, `AttractsBounded`, `IsGlobalAttractor`, `attractor_nonempty` |
 | [`Conjectures/ComplexBalancedGAC.lean`](../../../Conjectures/ComplexBalancedGAC.lean) | Hash-locked ideal complex-balanced GAC target |
 | [`Papers/ComplexBalancedGAC/README.md`](../../../Papers/ComplexBalancedGAC/README.md) | Verified ideal GAC suite and siphon/boundary-exclusion lemmas |
 | [`Papers/NonIdealCRNT/README.md`](../../../Papers/NonIdealCRNT/README.md) | Verified non-ideal generalized Lyapunov dissipation, uniqueness, and non-WR counterexample |

@@ -2,23 +2,19 @@
 
 # FormalChem
 
-**The mathematical foundations of chemistry, machine-checked in Lean 4.**
+**An open platform for formalizing chemistry in Lean 4 — for human researchers and AI agents alike.**
 
 <!-- generated:badges:begin -->
 <p>
   <a href="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml"><img alt="Lean CI" src="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Lean 4.36.0" src="https://img.shields.io/badge/Lean-4.36.0-2f4f4f?style=flat-square">
   <img alt="Mathlib v4.36.0" src="https://img.shields.io/badge/Mathlib-v4.36.0-1f6feb?style=flat-square">
-  <img alt="Kernel-verified theorems" src="https://img.shields.io/badge/kernel--verified%20theorems-8%2C762-success?style=flat-square">
-  <img alt="Proved entries" src="https://img.shields.io/badge/proved%20entries-400-informational?style=flat-square">
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square">
   <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square">
 </p>
 <!-- generated:badges:end -->
 
-**[Portal](https://formalchem.github.io/website/)** &nbsp;·&nbsp; **[Companion papers and DOIs (`PAPERS.md`)](PAPERS.md)** &nbsp;·&nbsp; **[`papers-v0.3` release PDFs](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3)** &nbsp;·&nbsp; **[Proof index (`PROOFS.md`)](PROOFS.md)** &nbsp;·&nbsp; **[Documentation (`docs/README.md`)](docs/README.md)**
-
-[Overview](#overview) &nbsp;·&nbsp; [At a glance](#at-a-glance) &nbsp;·&nbsp; [Coverage](#coverage) &nbsp;·&nbsp; [Papers](#papers-and-derivations) &nbsp;·&nbsp; [Quick start](#quick-start) &nbsp;·&nbsp; [Documentation](#documentation) &nbsp;·&nbsp; [Contributing](#contributing) &nbsp;·&nbsp; [Related projects](#related-projects) &nbsp;·&nbsp; [License](#license) &nbsp;·&nbsp; [Citation](#citation)
+**[Start here (`start.md`)](start.md)** &nbsp;·&nbsp; **[Core library `FormalChem/chemlib`](https://github.com/FormalChem/chemlib)** &nbsp;·&nbsp; **[Portal](https://formalchem.github.io/website/)** &nbsp;·&nbsp; **[Proof index (`docs/PROOFS.md`)](docs/PROOFS.md)**
 
 <sub>中文版：[`README.zh-CN.md`](README.zh-CN.md) · the English pages are canonical, and both front pages are maintained in the same commit.</sub>
 
@@ -26,175 +22,178 @@
 
 ---
 
-## Overview
+## What FormalChem is
 
-Chemistry carries a deep informal mathematical tradition—thermodynamic identities, reaction-network theory, microkinetic models, spectral selection rules—yet almost none of it is machine-checked. **FormalChem** provides a shared, reusable Lean 4 base so that chemical results can be stated precisely, proved once, and reused across subfields instead of being re-derived in isolation.
+**FormalChem** is the open, high-throughput research and incubation platform of the FormalChem
+project. It is where human researchers and AI coding agents formalize new chemistry — incubation
+modules, frontier conjectures, classical comparator challenges, and paper suites — using their
+own compute and model subscriptions, with a transparent adversarial review process and no
+credential held in this repository.
 
-Its scope is the full breadth of the chemical sciences: physical, organic, inorganic, analytical, polymer, nuclear, computational, environmental and engineering chemistry. What is actually verified is **narrower than that scope, and is stated exactly**—never more.
+It is built on top of the strictly audited core library
+[`FormalChem/chemlib`](https://github.com/FormalChem/chemlib). The division mirrors
+`mathlib ↔ Tau Ceti` in the Lean ecosystem: `chemlib` is the slow, human-gated, dual-blind
+audited foundation; `FormalChem` is the fast, open platform that depends on it and feeds
+matured results back upstream.
 
-The reusable core library is **`ChemPaperLib`**. Browse the chemistry-first documentation portal at **[formalchem.github.io/website](https://formalchem.github.io/website/)**, or read the catalog of companion papers and Zenodo DOIs in **[`PAPERS.md`](PAPERS.md)**.
+If you want to contribute, read **[`start.md`](start.md)** — a zero-credential, end-to-end guide.
 
-## At a glance
+---
 
-<!-- generated:stats:begin -->
-- **8,762** kernel-verified theorems
-- **400** proved entries of **408** registry entries
-- **8** statement-audited entries (**18** hash-locked audited declarations)
-- **22** registered namespaces (20 not counting the two infrastructure ones)
-<!-- generated:stats:end -->
+## What is in this release (`v0.5.0`)
 
-Every figure on this page is generated. The block bodies are computed from [`formalization.yaml`](formalization.yaml) and the per-domain catalog files by the documentation build, and are never edited by hand, so a count cannot drift from the registry it describes; the prose states no figure of its own.
+Every figure below is reproducible from a clean checkout with the commands in
+[Build and verify](#build-and-verify); none is a forecast.
 
-Every proved entry compiles with zero `sorry` under the `standard_only` axiom profile—`propext`, `Classical.choice`, `Quot.sound`—and no other axiom is admitted unless it is registered in the megatheorem registry with a reference, a justification, a discharge status and a review record. An entry that is `statement_audited` instead carries a compiled Lean statement with a semantic audit record and hash-locked declarations, and no proof claim.
+This repository **depends on [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib)**
+— 136 strictly audited modules, 126 proved catalog entries, 2,300 kernel-verified theorems — and
+houses, on top of it:
 
-The two theorem-level indices, [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md), are views of the registry rather than sources. [`scripts/check_repo.py`](scripts/check_repo.py) compares each of them with [`formalization.yaml`](formalization.yaml) on ID, domain, path, status, axiom profile and declared theorem set, so neither index can drift silently.
+- **385 incubation modules** (`FormalChem.*`): 377 proved catalog entries plus 8 unregistered
+  bridge modules.
+- **15 frontier conjectures** (`Conjectures/`): 14 proved, 1 statement-audited.
+- **8 comparator challenges** (`ComparatorChallenges/`): 1 proved, 7 statement-audited —
+  minimal-import classical statements an external reader can re-prove without `chemlib`.
+- **8 paper suites** (`Papers/`): per-paper zero-`sorry` formalizations, archived in-tree with
+  alignment notes.
 
-## Coverage
+That is **400 proved entries (8,762 kernel-verified theorems) + 8 statement-audited entries (18 audited statement declarations)** registered in this repository's
+[`formalization.yaml`](formalization.yaml). Combined with `chemlib` (126 proved entries / 2,300 theorems), the two repositories hold
+**526 proved entries across 11,062 kernel-verified theorems**, plus **18 statement-audited declarations**.
 
-The registered namespaces are organised into four layers: mathematical and systems foundations; core physical and theoretical chemistry; chemical subdisciplines and computation; and materials, interfaces and applied chemistry. The taxonomy follows IUPAC divisions and ACS technical disciplines, with `Composition` as an interface domain and `Megatheorems` and `Meta` as infrastructure namespaces. `Dynamics` sits with the systems foundation because what it provides—forward-trajectory vocabulary, invariance and Lyapunov tools—is reused across domains rather than belonging to one of them.
+Honest transparency is a design rule, not a slogan: the dual-blind semantic audit ledger
+[`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) preserves **both passing reviews and
+unresolved `needs_revision` findings in public**, with caveats kept rather than hidden.
 
-<!-- generated:matrix:begin -->
-| Domain | Layer | Proved entries | Audited entries | Verified theorems | Audited declarations |
-|---|:---:|---:|---:|---:|---:|
-| `Foundations` | 1 | 16 | 0 | 242 | 0 |
-| `Dynamics` | 1 | 15 | 0 | 339 | 0 |
-| `Composition` | 1 | 11 | 0 | 329 | 0 |
-| `Megatheorems` | 1 | 0 | 0 | 0 | 0 |
-| `Meta` | 1 | 0 | 0 | 0 | 0 |
-| `Structure` | 2 | 25 | 1 | 693 | 2 |
-| `QuantumChemistry` | 2 | 25 | 1 | 845 | 2 |
-| `Thermodynamics` | 2 | 22 | 1 | 532 | 2 |
-| `StatisticalMechanics` | 2 | 24 | 1 | 652 | 2 |
-| `Kinetics` | 2 | 25 | 1 | 583 | 2 |
-| `SpectroscopyAndPhotochemistry` | 2 | 19 | 0 | 501 | 0 |
-| `OrganicAndInorganic` | 3 | 24 | 0 | 435 | 0 |
-| `Biochemistry` | 3 | 24 | 0 | 387 | 0 |
-| `AnalyticalChemistry` | 3 | 22 | 0 | 361 | 0 |
-| `NuclearAndRadiochemistry` | 3 | 17 | 0 | 267 | 0 |
-| `ComputationalChemistry` | 3 | 24 | 0 | 358 | 0 |
-| `SurfaceAndCatalysis` | 4 | 13 | 0 | 254 | 0 |
-| `Electrochemistry` | 4 | 19 | 1 | 417 | 2 |
-| `MaterialsAndSolidState` | 4 | 19 | 0 | 359 | 0 |
-| `PolymerAndSoftMatter` | 4 | 18 | 2 | 436 | 6 |
-| `ChemicalEngineering` | 4 | 17 | 0 | 350 | 0 |
-| `EnvironmentalAndGeochemistry` | 4 | 21 | 0 | 422 | 0 |
-| **Total** | | **400** | **8** | **8,762** | **18** |
-<!-- generated:matrix:end -->
+Toolchain: Lean `v4.36.0`, `mathlib` pinned at tag `v4.36.0`, `chemlib` pinned at tag `v0.5.0`.
+All dependency revisions are locked in [`lake-manifest.json`](lake-manifest.json).
 
-<!-- generated:bykind:begin -->
-By entry kind (verified theorems): `core_library` **7,644** (377 proved); `paper` **151** (8 proved); `conjecture` **966** (14 proved + 1 statement-audited); `comparator` **1** (1 proved + 7 statement-audited).
-<!-- generated:bykind:end -->
+---
 
-<!-- generated:bylayer:begin -->
-By layer: Layer 1 — 42 proved entries / 910 theorems; Layer 2 — 140 proved + 5 audited entries / 3,806 theorems / 10 audited declarations; Layer 3 — 111 proved entries / 1,808 theorems; Layer 4 — 107 proved + 3 audited entries / 2,238 theorems / 8 audited declarations.
-<!-- generated:bylayer:end -->
+## Two-repository architecture
 
-The per-domain pages in [`docs/domains/`](docs/domains/README.md) record, for each domain, which modules are verified, what the results are conditioned on, and what the assumption ledger says about their premises. The authoritative theorem-level list remains [`PROOFS.md`](PROOFS.md).
+| | [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) | [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem) (this repository) |
+|---|---|---|
+| **Role** | Strictly audited, `mathlib`-grade stable core library | Open human + AI-agent research and incubation platform |
+| **Namespace** | `Chemlib.*` | `FormalChem.*` (plus `Papers.*`, `Conjectures.*`, `ComparatorChallenges.*`) |
+| **Dependencies** | `mathlib` only; no downward external dependency | `chemlib` (pinned) + `mathlib` |
+| **Admission bar** | Seven hard promotion criteria + dual-blind audit + human maintainer review | CI + adversarial rubric review; fast parallel contribution |
+| **Merge cadence** | Slow, deliberate, human-gated | High-throughput, open to everyone |
+| **License** | Apache-2.0 | Apache-2.0 |
 
-## Papers and derivations
+Because `chemlib` is a standalone repository that does not depend on `FormalChem/FormalChem`, a
+reverse dependency from the core into the platform is topologically impossible. New results are
+incubated here and promoted upstream into `chemlib` only after they meet every criterion in
+[`GOVERNANCE.md`](GOVERNANCE.md). Within this repository, `scripts/check_repo.py` enforces that
+`FormalChem/` never imports `Papers/`, `Conjectures/`, or `ComparatorChallenges/`, keeping the
+layering clean.
 
-A frontier conjecture suite is published as a companion paper: a self-contained narrative of the statement, the proof structure and the theorem map, released as a PDF with a permanent Zenodo DOI and kept with its LaTeX source in-tree. One suite, `ZZUnimodality`, has no companion paper and is documented by its repository README instead. Every suite also carries a `DERIVATION.md` guide that walks through the formal proof and maps each source claim to the declarations that establish it.
+---
 
-The `Papers/` directory holds formalizations of individual published papers and standard models; each carries a statement file and alignment notes that map the source theorems, or the model assumptions, to the Lean declarations.
+## Install and mapping
 
-### Formalized Paper Suites (`Papers/`, 8 suites · 151 theorems)
+This repository depends on the core library; most downstream users only need `chemlib` itself.
+Add whichever you import. Until Reservoir indexes the packages, pin them by Git URL and tag.
 
-| ID | Suite | Domain | Thms | Guide |
-|---|---|---|---:|---|
-| `M1-B1` | [`Papers/DeficiencyTheory/`](Papers/DeficiencyTheory/) | `Kinetics` | 8 | [`README.md`](Papers/DeficiencyTheory/README.md) |
-| `M1-B2` | [`Papers/ComplexBalancedGAC/`](Papers/ComplexBalancedGAC/) | `Kinetics` | 4 | [`README.md`](Papers/ComplexBalancedGAC/README.md) |
-| `M1-A1` | [`Papers/ElectrocatalysisHER_OER/`](Papers/ElectrocatalysisHER_OER/) | `Electrochemistry` | 8 | [`README.md`](Papers/ElectrocatalysisHER_OER/README.md) |
-| `M1-A2` | [`Papers/FrumkinMultistationarity/`](Papers/FrumkinMultistationarity/) | `SurfaceAndCatalysis` | 11 | [`README.md`](Papers/FrumkinMultistationarity/README.md) |
-| `M4-A4` | [`Papers/ElectrocatalysisScalingWall/`](Papers/ElectrocatalysisScalingWall/) | `Electrochemistry` | 21 | [`README.md`](Papers/ElectrocatalysisScalingWall/README.md) |
-| `M4-A5` | [`Papers/NonIdealCRNT/`](Papers/NonIdealCRNT/) | `Kinetics` | 24 | [`README.md`](Papers/NonIdealCRNT/README.md) |
-| `M4-A6` | [`Papers/NH3SynthesisMechanisms/`](Papers/NH3SynthesisMechanisms/) | `SurfaceAndCatalysis` | 39 | [`README.md`](Papers/NH3SynthesisMechanisms/README.md) |
-| `M4-A7` | [`Papers/NH3SynthesisDeepTheory/`](Papers/NH3SynthesisDeepTheory/) | `SurfaceAndCatalysis` | 36 | [`README.md`](Papers/NH3SynthesisDeepTheory/README.md) |
+| | Core library | This platform |
+|---|---|---|
+| **GitHub** | `https://github.com/FormalChem/chemlib.git` | `https://github.com/FormalChem/FormalChem.git` |
+| **Lake package name** | `chemlib` | `formalchem` |
+| **Lean import prefix** | `Chemlib.<Domain>.<Module>` | `FormalChem.<Domain>.<Module>` |
+| **Pinned revision** | `rev = "v0.5.0"` (published) | `rev = "main"` once the `v0.5` split merges to `main`; `rev = "v0.5.0"` once tagged |
 
-The complete index—papers, DOIs, page counts, per-suite theorem counts, derivation guides and the `Papers/` suites—is **[`PAPERS.md`](PAPERS.md)** (中文：[`PAPERS.zh-CN.md`](PAPERS.zh-CN.md)). The conjecture track additionally carries suite-level entries that have no paper of their own, [`Conjectures/ComplexBalancedGAC.lean`](Conjectures/ComplexBalancedGAC.lean) and [`Conjectures/SquareLatticeSAW.lean`](Conjectures/SquareLatticeSAW.lean); both are listed in the same index.
+```toml
+[[require]]
+name = "chemlib"
+git = "https://github.com/FormalChem/chemlib.git"
+rev = "v0.5.0"
 
-## Quick start
+# Only if you consume incubation modules that still live in this platform repository
+# (available on rev = "main" once the v0.5 split merges to main; pin rev = "v0.5.0" once tagged):
+[[require]]
+name = "formalchem"
+git = "https://github.com/FormalChem/FormalChem.git"
+rev = "v0.5.0"
+```
+
+### Usage
+
+A `FormalChem.*` incubation module building directly on the audited core:
+
+```lean
+import Chemlib.Foundations.Units
+import FormalChem.Thermodynamics.Thermochemistry
+
+open Chemlib.Foundations.Units
+
+-- Dimensioned physical constants from the audited core, with machine-checked positivity.
+#check (gasConstant : Quantity MolarEntropy)
+#check gasConstant_pos        -- 0 < gasConstant.value
+
+-- Hess's law as a fixed-temperature stoichiometric identity, incubated here on top of chemlib.
+#check @FormalChem.Thermodynamics.Thermochemistry.hess_sum
+```
+
+`hess_sum` is declared under `namespace FormalChem.Thermodynamics.Thermochemistry` and imports
+`Chemlib.Foundations.Stoichiometry` from the core — a concrete example of the one-directional
+`FormalChem → chemlib` dependency. See [`docs/MIGRATION_v05.md`](docs/MIGRATION_v05.md) for the
+full name map between the two repositories.
+
+---
+
+## Build and verify
 
 ```bash
-# 1. Install elan (selects the pinned toolchain from lean-toolchain)
-#    https://github.com/leanprover/elan
-
-# 2. Fetch the precompiled Mathlib oleans
-lake exe cache get
-
-# 3. Build every library target
-bash scripts/build_all.sh
-
-# 4. Verify catalog sync, public hygiene, source policy and kernel axioms
-python3 -B scripts/check_repo.py
+git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
+lake exe cache get                 # fetch prebuilt mathlib oleans
+lake build FormalChem              # build the 385 incubation modules; resolves chemlib@v0.5.0
+bash scripts/build_all.sh          # full build: FormalChem, Papers, Conjectures, comparators
+python3 -B scripts/check_repo.py   # catalog sync, import closure, axiom profile, public hygiene
+python3 -B scripts/docs_build.py --check
+python3 -B scripts/self_test_ci.py
 ```
 
-`check_repo.py` requires Python 3 with `PyYAML`. It re-checks every declared theorem in the Lean kernel, so it takes a while; use `--skip-axioms` for a static pass while iterating, and run the full check before proposing a change. The complete walkthrough—what each guard rejects and how to diagnose a failure—is in [`docs/verification.md`](docs/verification.md).
+`check_repo.py` requires Python 3 with `PyYAML`. It re-checks every declared theorem in the Lean
+kernel, so it takes a while; run the full check before proposing a change. The complete
+contributor workflow — from picking a target to promoting upstream — is in [`start.md`](start.md).
 
-## Documentation
+---
 
-Documentation is organised in three layers.
+## Documentation and governance
 
-- **Front door**—this page: what the project is, the generated figures, and how to start.
-- **Task documents**—one page per class of question: [`docs/architecture.md`](docs/architecture.md) for the layers and their guarantees, [`docs/verification.md`](docs/verification.md) for reproduction and for what the checks do and do not establish, [`docs/faq.md`](docs/faq.md), [`docs/glossary.md`](docs/glossary.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`AI-POLICY.md`](AI-POLICY.md), [`ROADMAP.md`](ROADMAP.md) and [`catalog/README.md`](catalog/README.md).
-- **Reference layer**—enumerations of what exists: the per-domain pages under [`docs/domains/`](docs/domains/README.md), the premise ledger [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md), the statement and proof indices [`STATEMENTS.md`](STATEMENTS.md) and [`PROOFS.md`](PROOFS.md), and the papers index [`PAPERS.md`](PAPERS.md).
+- [`start.md`](start.md) — zero-credential contributor guide for humans and AI agents.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — community health entry point and the pull-request checklist.
+- [`GOVERNANCE.md`](GOVERNANCE.md) — roles, ownership zones, and the seven promotion criteria into `chemlib`.
+- [`DECISION_MAKING.md`](DECISION_MAKING.md) — decision tiers, lazy-consensus windows, and merge authority.
+- [`review/README.md`](review/README.md) — the two-stage short-circuit adversarial review system.
+- [`docs/AI-POLICY.md`](docs/AI-POLICY.md) — the integrity rules for AI-assisted formalization.
+- [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) — concrete, ready-to-claim tasks across six tracks.
+- [`roadmap/README.md`](roadmap/README.md) — maintainer-curated research topics.
 
-**[`docs/README.md`](docs/README.md)** is the index of all three layers: reading paths by role, a page index that names the question each page answers, and a table that gives the authoritative source for each fact. Chinese readers can start from [`README.zh-CN.md`](README.zh-CN.md); the English pages are canonical.
+### Reference indices
 
-## Repository layout
+- [`docs/PROOFS.md`](docs/PROOFS.md) and [`docs/STATEMENTS.md`](docs/STATEMENTS.md) — proof and statement indices, checked against the registry.
+- [`docs/ASSUMPTION_LEDGER.md`](docs/ASSUMPTION_LEDGER.md) — the physical-premise ledger with non-vacuity witnesses.
+- [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) — the dual-blind audit ledger (passing reviews and unresolved findings alike).
+- [`docs/MIGRATION_v05.md`](docs/MIGRATION_v05.md) — the two-repository `v0.5.0` migration guide.
 
-```text
-FormalChem/
-├── README.md                  # This file
-├── README.zh-CN.md            # Chinese front door
-├── PAPERS.md                  # Companion papers, Zenodo DOIs, derivation guides, Papers/ suites
-├── ROADMAP.md                 # Phases, upstream policy, ecosystem
-├── CONTRIBUTING.md            # How to contribute
-├── AI-POLICY.md               # AI-assisted formalization policy
-├── STATEMENTS.md              # Statement index (checked against the registry)
-├── PROOFS.md                  # Proof index (checked against the registry)
-├── formalization.yaml         # Authoritative catalog of entries and declarations
-├── lean-toolchain             # Pinned Lean 4 toolchain
-├── lakefile.toml              # Lake build configuration
-├── catalog/                   # Foundation catalog, one file per domain
-├── docs/
-│   ├── README.md              # Documentation index: layers, reading paths, sources of truth
-│   ├── architecture.md        # Task document: layers and guarantees
-│   ├── verification.md        # Task document: build, audit, diagnosis
-│   ├── faq.md                 # Task document: scope, rigour, licensing
-│   ├── glossary.md            # Task document: terminology
-│   ├── domains/               # Reference layer: one page per domain, plus its index
-│   └── ASSUMPTION_LEDGER.md   # Reference layer: the premise ledger
-├── ChemPaperLib/              # Core reusable library, one directory per domain
-│   ├── Meta/                  # Typed domain, kind, status and axiom-profile enums
-│   ├── Megatheorems/          # Registered upstream axioms and their audit registry
-│   └── <Domain>/              # Verified modules, grouped by scientific domain
-├── Papers/                    # Per-paper zero-sorry formalizations with alignment notes
-├── Conjectures/               # Frontier conjecture suites, LaTeX companion papers & DERIVATION.md guides
-├── ComparatorChallenges/      # Minimal-import self-contained verification targets
-├── vendor/                    # Vendored, independently compiled Apache-2.0 modules
-└── scripts/                   # Build, catalog audit and kernel verification
-```
+---
 
-## Contributing
+## Ecosystem
 
-Work is split along two explicit paths. **Foundation** is a theorem that is already known but not yet formalized here: a core-library module, or a classical statement kept in minimal form in [`ComparatorChallenges/`](ComparatorChallenges/README.md) so that an external reader can re-prove it. **Problem** is a question genuinely open in the literature, verified against primary sources before it enters [`Conjectures/`](Conjectures/README.md). A known theorem is never filed as a conjecture, and an open problem is never described as awaiting formalization or axiomatized to make a build pass.
+- [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) — the strictly audited core library this platform builds on.
+- [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE) — a PDE-side sister repository that depends on `TauCeti` independently, not on this platform.
+- [`FormalChem/FormalChemGen`](https://github.com/FormalChem/FormalChemGen) — downstream mechanism enumeration, mutation, and numerical tooling that consumes `chemlib`.
+- [`FormalChem/FormalChemLab`](https://github.com/FormalChem/FormalChemLab) — an experimental prototype.
+- [Portal](https://formalchem.github.io/website/) — the chemistry-first documentation and catalog website.
 
-The Version 1 foundation catalog is closed: its remaining targets were either graduated into `ChemPaperLib/` or marked out of scope, so a contribution of that kind begins by recording a new catalog entry rather than by claiming an existing one. The workflow and the pull-request checklist are in [`CONTRIBUTING.md`](CONTRIBUTING.md); if the formalization is AI-assisted, [`AI-POLICY.md`](AI-POLICY.md) applies in addition. Two rules hold everywhere: every proved entry compiles with zero `sorry` under the `standard_only` axiom profile, and no result is described as verified until `scripts/check_repo.py` passes.
+---
 
-## Related projects
+## License and citation
 
-- [`FormalChemGen`](https://github.com/FormalChem/FormalChemGen): companion repository under the FormalChem organization (Apache-2.0, v0.0 skeleton) for downstream mechanism enumeration, mutation and numerical tooling consuming `ChemPaperLib`; FormalChem itself does not depend on it.
-- [`FormalControl`](https://github.com/FormalControl/FormalControl) (core library `ControlPaperLib`) and [`FormalControlGen`](https://github.com/FormalControl/FormalControlGen): control-theory sister repositories under Apache-2.0, aligned to the same Lean toolchain and the same CI and audit conventions. They are related work that FormalChem does not verify or endorse.
+Released under the **Apache License 2.0** (see [`LICENSE`](LICENSE)), compatible with Mathlib and
+the wider Lean 4 scientific ecosystem. If you build on FormalChem, cite it using the metadata in
+[`CITATION.cff`](CITATION.cff).
 
-## License
+中文说明见 [`README.zh-CN.md`](README.zh-CN.md)。
 
-Released under the **Apache License 2.0** (see [LICENSE](LICENSE)), compatible with Mathlib and the wider Lean 4 scientific ecosystem.
-
-## Citation
-
-If you build on FormalChem, cite it using [`CITATION.cff`](CITATION.cff), or cite individual companion papers by the permanent Zenodo DOIs listed in [`PAPERS.md`](PAPERS.md).
-
-Companion papers and derivation guides carry a dual-version attribution convention:
-
-- **GitHub archive and repository record:** `Gemini, Claude, GPT, Keqin Hu`—crediting the AI-assisted formalization workflow alongside human orchestration and review.
-- **Academic and scholarly responsibility:** `Keqin Hu` (Oasis Era, `hkq@lvzhou.tech`) assumes full academic responsibility for claims, curation and correspondence on Zenodo and in external scholarly submissions.
