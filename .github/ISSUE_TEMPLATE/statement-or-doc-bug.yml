@@ -1,0 +1,40 @@
+name: Statement or Documentation Bug
+description: Report a semantic mismatch (e.g., overclaimed catalog title or vacuous premise), mathematical/physical error, or documentation discrepancy.
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to report a semantic mismatch between prose/catalog claims and Lean theorems, a vacuous or unsatisfiable premise, a mathematical/physical error, or a documentation inconsistency.
+
+  - type: input
+    id: affected_target
+    attributes:
+      label: Affected File / Entry ID
+      description: Path(s) to the affected file(s) and/or `formalization.yaml` Entry ID.
+      placeholder: "e.g., M4-W1-SpinHalf / ChemPaperLib/QuantumChemistry/SpinHalf.lean"
+    validations:
+      required: true
+
+  - type: textarea
+    id: mismatch_details
+    attributes:
+      label: What Is Stated vs. What Lean Actually Proves (or Counterexample)
+      description: Quote the catalog description, docstring, or documentation claim, and explain what the Lean declaration actually proves (include a concrete counterexample or vacuity witness if applicable).
+      placeholder: |
+        **Stated:** ...
+
+        **Actual Lean statement / Counterexample:** ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggested_fix
+    attributes:
+      label: Suggested Fix
+      description: Proposed wording correction, statement revision, or documentation update.
+      placeholder: "e.g., Narrow the catalog title/description to match surjectivity, or quotient by global phase U(1) in the Lean statement."
+    validations:
+      required: false

@@ -2,11 +2,15 @@
 
 中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
-> **Current Verified Totals (Core Library + Frontier Papers + Conjectures):** 11,026 distinct kernel-verified theorems across 525 proved entries (9,944 core library, 115 paper, 966 conjecture and 1 comparator theorem) covering all 19/19 scientific chemistry domains plus the `Composition` interface domain. All use the `standard_only` profile. All 455 in-scope Version 1 foundation catalog modules have graduated into `ChemPaperLib/`; the three remaining targets—neutron diffusion and criticality, point kinetics with delayed neutrons, and isotope cascade enrichment—are marked out of scope, so the active catalog carries 0 entries.
+<!-- generated:totals:begin -->
+> **Current verified totals:** 11,026 kernel-verified theorems across 525 proved entries (9,944 core library, 115 paper, 966 conjecture and 1 comparator), plus 18 audited declarations across 8 statement-audited entries.
+<!-- generated:totals:end -->
+
+Every entry listed here uses the `standard_only` profile. Every in-scope Version 1 foundation catalog module has graduated into `ChemPaperLib/`; the three that did not—neutron diffusion and criticality, point kinetics with delayed neutrons, and isotope cascade enrichment—are marked out of scope, so the active catalog carries no target.
 
 Every entry listed here is `status: proved` in [`formalization.yaml`](formalization.yaml): its Lean 4 theorems compile with zero `sorry` and pass declaration-ownership and axiom auditing through `scripts/verify_axioms.sh` and `scripts/check_repo.py`. This page is a view of the catalog, not a source; the checker compares the theorem sets exactly and fails on any difference.
 
-All results use the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`). No entry depends on a registered megatheorem, and the registry in [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.md) is empty. What this index establishes, and what it does not, is set out in [`docs/verification.md`](docs/verification.md): the kernel confirms the proofs, while independent semantic review is required in addition, and its public record for the proved entries listed here is 待核定 (pending confirmation), not asserted here.
+All results use the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`). No entry depends on a registered megatheorem, and the registry in [`ChemPaperLib/Megatheorems/`](ChemPaperLib/Megatheorems/README.md) is empty. What this index establishes, and what it does not, is set out in [`docs/verification.md`](docs/verification.md): the kernel confirms the proofs, while independent dual-model semantic review is tracked in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) (at snapshot `620b4b4b`, all 39 of 39 Tier-0 `proved` entries are audited—34 passing [11 `verified_faithful`, 23 `verified_with_caveats`], 5 `needs_revision`, 0 `pending`, and 0 `stale`—while the remaining 486 `proved` entries are pending).
 
 Per-domain scope and assumptions are in [`docs/domains.md`](docs/domains.md). Paper, conjecture and comparator targets are in [`STATEMENTS.md`](STATEMENTS.md).
 

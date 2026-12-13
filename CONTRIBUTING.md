@@ -4,7 +4,7 @@
 
 FormalChem welcomes contributions from chemists, Lean users and tooling authors. The bar is integrity, not credentials: a precise statement with honest assumptions is a contribution even before its proof exists.
 
-Before you start: [`AI-POLICY.md`](AI-POLICY.md) for the integrity rules, [`docs/architecture.md`](docs/architecture.md) for where things go, [`docs/verification.md`](docs/verification.md) for the commands.
+Before you start: [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) for concrete, ready-to-claim tasks across six tracks (from zero-Lean semantic audits to Mathlib upstreaming and build optimization), [`AI-POLICY.md`](AI-POLICY.md) for the integrity rules, [`docs/architecture.md`](docs/architecture.md) for where things go, and [`docs/verification.md`](docs/verification.md) for the commands.
 
 ## What you can contribute
 
@@ -37,7 +37,7 @@ Two boundaries follow from this, and both are enforced by review rather than by 
 - **A known theorem is not a conjecture.** Send results with a published proof to the foundation path. `kind: conjecture` identifies the conjecture track; `status` describes the registered formalization, so a conjecture-track entry may itself be `proved`.
 - **An open problem is not a "theorem to be formalized".** If no proof exists, do not describe it as awaiting formalization, and never axiomatize it to make a build pass.
 
-The registry in [`formalization.yaml`](formalization.yaml) records which proved entries exist and in what status, and it is the only source of those counts; this page states none, because a forecast here would drift. Foundation work that is not yet in the registry is enumerated separately in the [foundation catalog](catalog/README.md), which lists targets rather than results—213 remaining modules across 20 domains (245 of the original 458 Version 1 modules have graduated into `ChemPaperLib/`), each with a target path, prerequisites, three target statements, one primary reference and the assumptions under which the statements hold.
+The registry in [`formalization.yaml`](formalization.yaml) records which proved entries exist and in what status, and it is the only source of those counts; this page states none, because a forecast here would drift. Foundation work that is not yet in the registry is enumerated separately in the [foundation catalog](catalog/README.md), which lists targets rather than results. Version 1 is closed—every in-scope module graduated into `ChemPaperLib/` and the rest are marked out of scope—so a new entry is a proposal, carrying a target path, prerequisites, three target statements, one primary reference and the assumptions under which the statements hold.
 
 To claim one, pick an entry, open or comment on an issue so the claim is visible, check that every named `ChemPaperLib.*` prerequisite is already proved, and read the `scope_notes` before starting: they state the physical regime, and they are part of the contract rather than commentary. Registration rules are in the catalog's [claim and graduate section](catalog/README.md#how-to-claim-and-graduate-a-foundation-module); the graduation step deletes the catalog entry in the same pull request that registers the proved module, so no module is ever listed in both places.
 

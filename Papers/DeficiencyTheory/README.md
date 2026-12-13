@@ -6,7 +6,7 @@ Formalization of Feinberg's deficiency zero and deficiency one theorems for mass
 
 **Reference.** M. Feinberg, *Chemical reaction network structure and the stability of complex isothermal reactors—I. The deficiency zero and deficiency one theorems*, Chemical Engineering Science **42** (1987), 2229–2268.
 
-**Catalog entry.** `M1-B1` — `proved`, `standard_only`, 8 theorems.
+**Catalog entry.** `M1-B1` — `proved`, `standard_only`; the theorem count is the registry's, listed in [`PROOFS.md`](../../PROOFS.md).
 
 ## Theorem mapping
 

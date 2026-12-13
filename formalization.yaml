@@ -2537,7 +2537,7 @@ entries:
           - ChemPaperLib.Kinetics.ArrheniusLaw.modelAssumptions_nonempty
 
   - id: M4-W1-SpinHalf
-    title: "Pauli spin-half algebra, directional spectra and Bloch sphere bijection"
+    title: "Pauli spin-half algebra, coordinate-axis spectra, and Bloch sphere surjection"
     domain: QuantumChemistry
     kind: core_library
     path: ChemPaperLib/QuantumChemistry/SpinHalf.lean

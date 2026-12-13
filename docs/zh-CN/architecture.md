@@ -61,7 +61,7 @@ ChemPaperLib/                     面向域的核心库
 
 | 字段 | 取值 |
 |---|---|
-| `domain` | 22 个登记域：19 个科学域加 `Composition` 接口域、`Megatheorems` 与 `Meta` |
+| `domain` | 登记域：各科学域加 `Composition` 接口域、`Megatheorems` 与 `Meta` |
 | `kind` | `core_library`、`paper`、`conjecture`、`comparator` |
 | `status` | `planned`、`in_progress`、`statement_audited`、`proved` |
 | `axioms` | `standard_only`、`megatheorems`、`pending_proof` |
@@ -72,7 +72,7 @@ ChemPaperLib/                     面向域的核心库
 
 ## 地基目录
 
-[`catalog/`](../../catalog/README.md) 是与登记簿并列的另一处存储，分开是刻意的。它枚举**拟在所列目标路径上形式化**的经典化学模块：第一版最初覆盖 20 个域共 458 条，目前已有 **245 条毕业**进入 `ChemPaperLib/`，剩余 **213 条待认领**（**639** 条 `key_theorems`），每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及写明适用区制的范围说明。每域一个文件，使不同域的两个认领者不会改到同一文件。格式见 [`catalog/schema.yaml`](../../catalog/schema.yaml)；20 个目录域是 19 个科学域加上 `Composition`——第一层的接口域，其库目录已建立（`ChemPaperLib/Composition/`）。
+[`catalog/`](../../catalog/README.md) 是与登记簿并列的另一处存储，分开是刻意的。它枚举**拟在所列目标路径上形式化**的经典化学模块：第一版最初覆盖 20 个域共 458 条，其中 **455 条已毕业**进入 `ChemPaperLib/`，其余三条标为超出范围，因此目录中**不再有待做目标**；每条原始条目记录目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及写明适用区制的范围说明。每域一个文件，使不同域的两个认领者不会改到同一文件。格式见 [`catalog/schema.yaml`](../../catalog/schema.yaml)；20 个目录域是 19 个科学域加上 `Composition`——第一层的接口域，其库目录已建立（`ChemPaperLib/Composition/`）。
 
 ```yaml
 - id: CAT-THERMO-001
@@ -108,7 +108,7 @@ scripts/verify_axioms.sh  → 对指定声明做 Lean 内核公理审计
 
 物理内容以数据表达，而非散文。依赖近似条件的模块声明一个结构或参数记录——若干域中的 `ModelAssumptions`，以及 `MMParams`、`VHTRates`、`FrumkinAdsorptionNetwork`、`MassAssumptions` 等——其字段承载适用范围约束及其证明义务。定理在该结构上量化，因此结论不会悄悄依赖未声明的物理前提。
 
-`ChemPaperLib/` 现有 **293 个已证核心库模块**，其中 **277 个**带 Lean 模块文档字符串（`/-!`），**268 个**显式声明或记录 `ModelAssumptions`；其余文件的假设体现在定理签名与参数记录里。[`domains.md`](domains.md) 按域汇总。
+`ChemPaperLib/` 的已证核心库模块几乎都带 Lean 模块文档字符串（`/-!`），多数显式声明或记录 `ModelAssumptions`；其余文件的假设体现在定理签名与参数记录里。[`domains.md`](domains/README.md) 按域汇总。
 
 这一层正是“化学可能错、而 Lean 正确”的地方：一个关于错误模型的、类型正确的定理依然是错的化学。因此陈述、假设结构与文献对照必须在机器检查之外独立审查——见 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)。
 

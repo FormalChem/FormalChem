@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic
@@ -12,6 +13,14 @@ standard *association* changes, constant over the transition; H is negative.
 The fraction f counts strands in duplexes, so duplex concentration is C*f/2.
 
 Reference: J. SantaLucia Jr., Proc. Natl. Acad. Sci. USA 95 (1998), 1460-1465.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (`extends GasConstant`; 2 inherited fields `R` [`J·mol⁻¹·K⁻¹`], `R_pos : 0 < R` and 8 local fields: standard association enthalpy `H` [`J·mol⁻¹`, `exothermic : H < 0`], standard association entropy `S` [`J·mol⁻¹·K⁻¹`], dimensionless total strand concentration `C` relative to the standard state `c° = 1 mol·L⁻¹` [`concentration_pos : 0 < C`], dimensionless statistical divisor `a` [`stoichiometry : a = 1 ∨ a = 4`], and `effective_entropy_neg : S + R * Real.log (C / a) < 0`).
+- **Physical idealizations**: Models two-state bimolecular hybridization of perfectly matched duplexes and unstructured single strands (`selfComplementary_mass_action` for `a = 1`, `nonSelfComplementary_mass_action` for equimolar complementary strands `a = 4`) with unit activity coefficients, temperature-independent `H` and `S` (`ΔCp = 0` in `association`, `log_association`), and linear Beer–Lambert UV additivity (`absorbance_linear_melted`), excluding hairpins, mismatches, frayed intermediates, non-equimolar mixtures, and heat-capacity changes; monovalent salt dependence enters solely via `saltEntropy`, and sequence thermodynamics is modeled by additive dinucleotide steps (`nearestNeighbourTotal`).
+- **Validity regime**: Governed by the dimensionless equilibrium drive `q = 2 * (C / a) * association H S R T > 0` (`drive`, `duplexFraction`) on the positive-melting-temperature concentration window `{C | 0 < C ∧ S + R * Real.log (C / a) < 0}` (equivalently `C / a < exp (-S / R)` with `H < 0`, ensuring `0 < meltingTemperature` in `modelAssumptions_bridge` and strict increase with `C` in `meltingTemperature_strictMono_concentration`, and analogously for salt activity `I` in `meltingTemperature_strictMono_salt`); the quartile transition from `f = 3/4` to `f = 1/4` has drive ratio `27` and dimensionless reciprocal-temperature width `(1 / cold - 1 / hot) * (-H / R) = Real.log 27` (`transitionWidth_quartiles`).
+- **Failure modes**: Violating `effective_entropy_neg` (`S + R * Real.log (C / a) ≥ 0`) makes `meltingTemperature ≤ 0` (collapsing to `0` at zero denominator by division-by-zero totalization), breaking `0 < meltingTemperature` and the half-hybridization midpoint in `modelAssumptions_bridge` and leaving the domain of `meltingTemperature_strictMono_concentration`; violating `exothermic` (`H ≥ 0`) breaks `duplexFraction_strictAnti_temperature`, `meltingTemperature_strictMono_concentration`, `meltingTemperature_strictMono_salt`, `transitionWidth_quartiles`, and `modelAssumptions_bridge` (with `H = 0` also breaking `halfHybridised_iff_reciprocal_temperature`); non-positive `R`, `C`, or `a` removes the positivity hypotheses of `duplexFraction_strictAnti_temperature`, `meltingTemperature_strictMono_concentration`, `transitionWidth_quartiles`, and `modelAssumptions_bridge` (whereas `meltingTemperature_strictMono_salt` requires `H < 0`, `0 < coefficient`, and the activity domain `{I | 0 < I ∧ saltEntropy S coefficient I + R * Real.log (C / a) < 0}` without independent positivity hypotheses on `R`, `C`, or `a`; and `a ∉ {1, 4}` breaks the correspondence with the two mass-action laws); and dropping `f ≤ 1` breaks the `↔` in `mass_action_iff_duplexFraction` via the unphysical root `f > 1`.
+- **Regime-independent results**: `nearestNeighbour_gibbs_additive` holds unconditionally for all `H₀`, `S₀`, `T`, and step tables; `selfComplementary_mass_action`, `nonSelfComplementary_mass_action`, and `absorbance_linear_melted` depend only on `0 < C` and algebraic conservation/additivity equalities; `mass_action_iff_duplexFraction` (for `0 < q`, `f ≤ 1`) and `duplexFraction_sigmoid` (for `0 < q`) are purely algebraic properties of the quadratic equilibrium equation; `log_association` holds for any `R ≠ 0`, `T ≠ 0`, and arbitrary real `H`, `S`; and `reciprocalMelting_log_slope` holds for any `0 < a` and arbitrary real `H`, `S`, `R`, `x`.
 -/
 
 namespace ChemPaperLib.Biochemistry.NucleicAcidMelting
@@ -290,17 +299,18 @@ theorem absorbance_linear_melted {C u d melted coilExt duplexExt : ℝ} (hC : 0 
   ring
 
 /-- Bulk duplex parameters at one physically admissible reference concentration. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends Foundations.Premises.GasConstant where
   H : ℝ
   S : ℝ
-  R : ℝ
   C : ℝ
   a : ℝ
   exothermic : H < 0
-  gas_pos : 0 < R
   concentration_pos : 0 < C
   stoichiometry : a = 1 ∨ a = 4
   effective_entropy_neg : S + R * Real.log (C/a) < 0
+
+/-- Compatibility projection for the shared positivity premise. -/
+theorem ModelAssumptions.gas_pos (self : ModelAssumptions) : 0 < self.R := self.R_pos
 
 /-- The predicted midpoint exists on the positive branch, has exactly half
 the strands bound, and increases strictly with total strand concentration. -/
@@ -319,7 +329,9 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
 end
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  refine ⟨⟨-1, -1, 1, 1, 1, by norm_num, zero_lt_one, zero_lt_one, Or.inl rfl, ?_⟩⟩
+  refine ⟨{ H := -1, S := -1, R := 1, C := 1, a := 1, exothermic := by norm_num,
+            R_pos := zero_lt_one, concentration_pos := zero_lt_one,
+            stoichiometry := Or.inl rfl, effective_entropy_neg := ?_ }⟩
   norm_num
 
 end ChemPaperLib.Biochemistry.NucleicAcidMelting

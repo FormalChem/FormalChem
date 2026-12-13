@@ -5,7 +5,7 @@
 
 FormalChem 欢迎化学研究者、Lean 使用者与工具作者参与。门槛是完整性而不是履历：一个精确陈述加上诚实的假设，即使证明尚不存在，也是贡献。
 
-开工前请读：[`AI-POLICY.md`](AI-POLICY.zh-CN.md) 讲完整性规则，[`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md) 讲东西放哪里，[`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) 讲命令。
+开工前请读：[`docs/zh-CN/GETTING_STARTED_TASKS.md`](docs/zh-CN/GETTING_STARTED_TASKS.md) 选一条立即可认领的任务（涵盖零 Lean 语义审计、假设文档、Lean 模块、Mathlib 上游贡献、前沿套件与构建优化共 6 条赛道），[`AI-POLICY.md`](AI-POLICY.zh-CN.md) 讲完整性规则，[`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md) 讲东西放哪里，[`docs/zh-CN/verification.md`](docs/zh-CN/verification.md) 讲命令。
 
 ## 可以贡献什么
 
@@ -38,7 +38,7 @@ FormalChem 把两类工作分开，混在一起会让读者误判"究竟什么�
 - **已知定理不是猜想。** 已有发表证明的结果走地基路径。`kind: conjecture` 标识猜想路线，`status` 说明已登记形式化的状态，因此猜想路线上的条目本身也可以是 `proved`。
 - **开放问题不是"待形式化的定理"。** 没有证明的，不要写成等待形式化，更不能为了构建通过而公理化。
 
-已证条目是否存在、处于什么状态，由 [`formalization.yaml`](formalization.yaml) 记录，它也是这些数量的唯一来源；本页不写，因为在这里预报只会漂移。尚未进入登记簿的地基工作另行登记在[地基目录](catalog/README.md)中，列的是目标而非结果——20 个域尚余 213 个待认领模块（原始 458 个第一版模块中已有 245 个毕业进入 `ChemPaperLib/`），每条给出目标路径、前置、三条目标陈述、一条一手参考文献，以及这些陈述成立的假设。
+已证条目是否存在、处于什么状态，由 [`formalization.yaml`](formalization.yaml) 记录，它也是这些数量的唯一来源；本页不写，因为在这里预报只会漂移。尚未进入登记簿的地基工作另行登记在[地基目录](catalog/README.md)中，列的是目标而非结果。第一版已关闭——范围内模块均已毕业进入 `ChemPaperLib/`，其余标为超出范围——因此新增条目是一项提议，须给出目标路径、前置、三条目标陈述、一条一手参考文献，以及这些陈述成立的假设。
 
 认领方式：挑一条条目，开 issue 或在其下留言使认领可见，确认它列出的每个 `ChemPaperLib.*` 前置都已证完，并在动手前读 `scope_notes`——那里写明适用的物理区制，属于约定的一部分，不是附注。登记规则见目录的[认领与毕业一节](catalog/README.md#how-to-claim-and-graduate-a-foundation-module)；毕业是在登记已证模块的同一次 PR 内删除该目录条目，因此同一模块永不会同时出现在两处。
 

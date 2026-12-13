@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain
 import ChemPaperLib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.MeasureTheory.Integral.Gamma
@@ -12,6 +13,14 @@ the Cartesian density in a fixed reference volume. The force below is the applie
 tension, with positive sign for stretching.
 
 Reference: M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (`extends FreelyJointedChain.ModelAssumptions, BoltzmannConstant`; 6 inherited fields — segment count `segments : ℕ` [dimensionless, `segments_pos : 0 < segments`], bond length `length : ℝ` [`m`, `length_pos : 0 < length`], and Boltzmann constant `kB : ℝ` [`J·K⁻¹`, `kB_pos : 0 < kB`] — plus 1 local field `internalEnergy : ℝ` [`J`]).
+- **Physical idealizations**: Represents an ideal polymer by the 3D isotropic Gaussian endpoint density (`density`, `spherical_density`) matched to the freely jointed chain second moment (`gaussian_mean_square`, `gaussian_matches_chain`), with equal-energy conformation count `multiplicity` (`multiplicity_eq`) and extension-independent `internalEnergy` (`freeEnergy`), yielding purely entropic Hookean elasticity (`force_linear`, `stiffness_eq`) while excluding finite extensibility, excluded volume, and energetic stretching terms.
+- **Validity regime**: Physically valid in the large-`N` Gaussian regime (`segments ≫ 1`) at small dimensionless relative extension `|r| / (segments * length) ≪ 1` and positive temperature `T > 0` (`K`, with end-to-end distance `r` in `m`, `force` in `N`, and `stiffness` in `N·m⁻¹`); no finite-`N` or extension cutoff is encoded in `ModelAssumptions`, so `density` stays strictly positive for all `r : ℝ` (`density_pos`).
+- **Failure modes**: Violating `segments_pos` (`segments = 0`) or taking `length = 0` sends `FreelyJointedChain.radialRate` to `0` by division-by-zero totalization, collapsing `density` and `multiplicity` to `0` and breaking `density_pos` and `density_normalized` (while `Real.log 0 = 0` and division-by-zero totalization make the `gaussian_mean_square`, `entropy_eq`, and `stretching_work` equations hold degenerately as `0 = 0`, even though their proofs require positive density and `stretching_work_pos` fails); violating `T > 0` breaks `stretching_work_pos` and `stiffness_decreases`, violating `kB_pos` (`kB ≤ 0`) breaks `stretching_work_pos`, `stiffness_decreases`, `force_temperature_deriv_pos`, and `force_temperature_strictMono`, and extension-dependent internal energy falls outside `freeEnergy`.
+- **Regime-independent results**: Given `M : ModelAssumptions`, `density_pos`, `spherical_density`, `density_normalized`, `gaussian_mean_square`, `gaussian_matches_chain`, `multiplicity_eq`, and `entropy_eq` hold for all real `r` without small-extension or temperature bounds; `stretching_work`, `freeEnergy_hasDerivAt`, `force_eq`, `stiffness_eq`, `force_linear`, and `force_temperature_hasDerivAt` hold for all real `T` and `r` (including `T ≤ 0`), and `force_temperature_deriv_pos` and `force_temperature_strictMono` hold for all `T : ℝ` whenever `0 < r`.
 -/
 
 namespace ChemPaperLib.PolymerAndSoftMatter.GaussianChainSpring
@@ -22,13 +31,12 @@ open MeasureTheory Real Set
 
 noncomputable section
 
-structure ModelAssumptions extends ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions where
-  kB : ℝ
-  kB_pos : 0 < kB
+structure ModelAssumptions extends ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions,
+    Foundations.Premises.BoltzmannConstant where
   internalEnergy : ℝ
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨unitChain, 1, zero_lt_one, 0⟩⟩
+  ⟨{ unitChain with kB := 1, kB_pos := zero_lt_one, internalEnergy := 0 }⟩
 
 variable (M : ModelAssumptions)
 

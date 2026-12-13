@@ -7,7 +7,7 @@
 
 **来源。** 本套件形式化的是标题所指的标准微动力学模型，而非转写某一篇文献。物种与反应序在 `Defs.lean` 中固定。
 
-**目录条目。** `M1-A1` —— `proved`、`standard_only`、8 条定理。
+**目录条目。** `M1-A1` —— `proved`、`standard_only`；定理数取自登记簿，见 [`PROOFS.md`](../../PROOFS.md)。
 
 ## 定理映射
 
@@ -61,4 +61,4 @@ scripts/verify_axioms.sh --profile standard_only Papers.ElectrocatalysisHER_OER.
 
 ## 未形式化
 
-电位依赖的覆盖度-电流关系（极化单调性之外的）、多中间体标度关系界，以及 Tafel 渐近，均不在本套件内。见 [`docs/zh-CN/domains.md`](../../docs/zh-CN/domains.md) 中 `Electrochemistry` 的开放项。
+电位依赖的覆盖度-电流关系（极化单调性之外的）、多中间体标度关系界，以及 Tafel 渐近，均不在本套件内。见 [`Electrochemistry` 域页](../../docs/domains/Electrochemistry.md)，其中记录该域覆盖的内容与地基目录的收尾状态。
