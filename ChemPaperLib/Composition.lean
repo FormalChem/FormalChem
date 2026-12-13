@@ -6,6 +6,7 @@ import ChemPaperLib.Composition.GraphicalLinearAlgebra
 import ChemPaperLib.Composition.HypergraphCategory
 import ChemPaperLib.Composition.Lumpability
 import ChemPaperLib.Composition.MarkovComposition
+import ChemPaperLib.Composition.MicroMacroBridges
 import ChemPaperLib.Composition.NetworkMorphisms
 import ChemPaperLib.Composition.OpenNetworks
 import ChemPaperLib.Composition.PassiveNetworks
