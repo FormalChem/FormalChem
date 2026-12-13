@@ -19,6 +19,14 @@ nonnegative matrix, including one with zero spectral radius.
 For primitive matrices, subtract a positive multiple of the Perron projection
 from a positive power. The remainder contracts the weighted maximum norm on
 the kernel of the left eigenvector. This yields convergence of all powers.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Real matrix entries `A i j` are dimensionless (or carry any common positive transition-rate scale on a finite nonempty index type `ι`); `ModelAssumptions` imposes entrywise nonnegativity `nonnegative : ∀ i j, 0 ≤ A i j` and strict positivity of some power `positive_power : ∃ m : ℕ, 0 < m ∧ ∀ i j, 0 < (A ^ m) i j`, with no separate scalar `*_pos` fields.
+- **Model choices**: Restricts attention to finite-dimensional entrywise nonnegative primitive matrices (`A.IsPrimitive`), excluding infinite-dimensional operators, signed entries, reducible block decompositions, and periodic cycles in `modelAssumptions_bridge`.
+- **Validity window**: No independent dimensionless numerical parameter exists in this algebraic module; applicability is governed solely by the structural primitivity condition (`nonnegative` and `positive_power`), which implies `Irreducible A` (`primitive_irreducible`) and a strict spectral gap (`primitive_spectral_gap`).
+- **Failure modes**: Dropping `positive_power` breaks the strict spectral gap `primitive_spectral_gap`, power convergence `primitive_powers_tendsto`, and `modelAssumptions_bridge` (periodic irreducible matrices have multiple eigenvalues on the Perron circle, and reducible matrices can lose unique positive eigenvectors). Under entrywise nonnegativity alone, `exists_perron` and `exists_spectral_radius` still guarantee a dominant nonnegative eigenvalue with a normalized nonnegative eigenvector, and under entrywise nonnegativity together with `Irreducible A`, `irreducible_perron` still yields simple multiplicity and strictly positive left and right eigenvectors.
+- **Prerequisite structure**: `ModelAssumptions` (2 local fields; no parent).
 -/
 
 namespace ChemPaperLib.Foundations.PerronFrobenius

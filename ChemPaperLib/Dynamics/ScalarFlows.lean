@@ -15,6 +15,14 @@ when using the forward continuation and stability predicates from Dynamics.Flow.
 
 Reference: Hirsch, M.W., Smale, S. and Devaney, R.L., Differential Equations,
 Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 1.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Purely mathematical scalar ODE interface with no built-in physical constants or positivity fields: state `a` and domain `D ⊆ ℝ` carry an arbitrary state unit `[x]`, time `t` carries `[t]`, `f : ℝ → ℝ` carries `[x]·[t]⁻¹`, and linearization slope `d` carries `[t]⁻¹`, subject to `interiorPoint`, `continuousField`, `equilibrium`, `linearization`, and `simple : d ≠ 0`.
+- **Model choices**: Autonomous one-dimensional ODE `dx/dt = f(x)` on real time intervals (`SolvesOn`), lifted to one-coordinate flows (`scalarField`) to connect with `Dynamics.Flow`. Phase-line uniqueness and monotonicity assume `C¹` regularity (`ContDiffOn ℝ 1 f D`) on a convex domain `D`, while local stability assumes an interior hyperbolic rest point (`ModelAssumptions`), excluding non-autonomous forcing, delays, and multi-dimensional phase spaces.
+- **Validity window**: No independent dimensionless parameter exists in this module because the theorems are qualitative and local; exponential decay and forward continuation (`local_exponential_estimate`, `nearby_forward_existence`, `asymptoticallyStable_of_deriv_neg`) hold within an unspecified positive radius `r > 0` around `a` determined by continuity of `dslope f a`.
+- **Failure modes**: If `simple : d ≠ 0` fails (non-hyperbolic rest point `d = 0`), `simple_zero_isolated`, `asymptoticallyStable_iff_deriv_neg`, and `modelAssumptions_bridge` fail; without `C¹` regularity on a convex domain, uniqueness (`trajectories_eqOn_of_meet`) and `orbit_trichotomy` can fail. Without `C¹` regularity, `local_exponential_estimate` and `lyapunovStable_of_deriv_neg` still hold from `f a = 0`, `HasDerivAt f d a`, and `d < 0`; without `ModelAssumptions`, `forwardSegment_iff` holds unconditionally and `orbit_monotone_or_antitone` / `periodic_trajectory_constant` still hold for any `C¹` field regardless of simple zeros.
+- **Prerequisite structure**: `ModelAssumptions` (5 local fields, `: Prop`; `no parent`).
 -/
 
 namespace ChemPaperLib.Dynamics.ScalarFlows

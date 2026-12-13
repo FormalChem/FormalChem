@@ -9,6 +9,14 @@ The independent bonds choose one of the six signed coordinate directions uniform
 This cubic model has an isotropic second moment; its full rotational symmetry emerges
 in the Gaussian limit. The radial mode refers to that limiting Gaussian approximation.
 Reference: M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Segment count `segments : ℕ` (dimensionless, `segments_pos : 0 < segments`) and bond length `length : ℝ` (`m`, `length_pos : 0 < length`); derived `rms` and `radialMode` have units `m`, Fourier wave vector `k` has units `m⁻¹`, `radialRate` has units `m⁻²`, and `radialDensity` has units `m⁻¹`.
+- **Model choices**: Models an ideal polymer as `N` independent bonds chosen uniformly from the six signed Cartesian directions (`±b e_a`) on a cubic lattice (`bond`, `mean`), neglecting excluded volume, bond-angle correlations, and torsion potentials; `radialDensity` and `radialMode` represent the continuum 3D isotropic Gaussian limit rather than the exact finite-`N` lattice distribution.
+- **Validity window**: Governed by the dimensionless chain length `N` in the large-`N` Gaussian limit (`joint_gaussian_limit`, `component_gaussian_limit`) and small relative extension `r / (N * b) ≪ 1` (since exact discrete chains satisfy `|r| ≤ N * b` whereas `radialDensity` is positive for all `r > 0`); no finite-`N` tolerance threshold is formalized.
+- **Failure modes**: Violating `segments_pos` (`N = 0`) or `length_pos` (`b ≤ 0`) breaks `radialMode_stationary`, `radialMode_unique_max`, `radialMode_lt_rms`, and `modelAssumptions_bridge`, and violating bond independence invalidates `independent_product`, `cross_moment_zero`, and `endpoint_mean_square`. Even when `N = 0` or `b ≤ 0`, the exact discrete lattice identities `endpoint_mean_zero`, `component_second_moment`, `endpoint_mean_square`, and `endpoint_characteristic` still hold unconditionally.
+- **Prerequisite structure**: `ModelAssumptions` (4 local fields; no parent).
 -/
 
 namespace ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain

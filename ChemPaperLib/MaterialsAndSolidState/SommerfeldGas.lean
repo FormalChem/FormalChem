@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
@@ -29,16 +30,16 @@ open scoped Topology
 
 namespace ChemPaperLib.MaterialsAndSolidState.SommerfeldGas
 
-structure ModelAssumptions where
+open ChemPaperLib.Foundations.Premises
+
+structure ModelAssumptions extends BoltzmannConstant where
   volume : ℝ
   mass : ℝ
   hbar : ℝ
-  kB : ℝ
   density : ℝ
   volume_pos : 0 < volume
   mass_pos : 0 < mass
   hbar_pos : 0 < hbar
-  kB_pos : 0 < kB
   density_pos : 0 < density
 
 /-- The kinetic coefficient in the quadratic dispersion relation. -/
@@ -816,8 +817,11 @@ theorem heatCapacity_density (M : ModelAssumptions) :
 theorem model_exists : ∃ M : ModelAssumptions, fermiEnergy M = 1 ∧
     (∫ e in 0..1, dos M e) = 1 := by
   let M : ModelAssumptions :=
-    ⟨3 * π ^ 2, 1 / 2, 1, 1, 1 / (3 * π ^ 2), by positivity, by norm_num, by norm_num, by norm_num,
-      by positivity⟩
+    { volume := 3 * π ^ 2, mass := 1 / 2, hbar := 1, kB := 1, density := 1 / (3 * π ^ 2)
+      volume_pos := by positivity
+      mass_pos := by norm_num
+      hbar_pos := one_pos, kB_pos := one_pos
+      density_pos := by positivity }
   have hn : 3 * π ^ 2 * M.density = 1 := by dsimp [M]; field_simp
   have hf : fermiEnergy M = 1 := by rw [fermiEnergy, hn]; norm_num [kinetic, M]
   refine ⟨M, hf, ?_⟩

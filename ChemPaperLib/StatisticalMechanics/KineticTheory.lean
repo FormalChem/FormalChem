@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.StatisticalMechanics.Equipartition
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
@@ -12,9 +13,19 @@ Radial integration induces the speed law. Molecular chaos gives independent
 incoming velocities, and elastic scattering preserves their total kinetic energy.
 Collision counts below distinguish projectile and target populations.
 Reference: R. D. Present, Kinetic Theory of Gases (1958), Chapters 2-3.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Inherited `T` (`K`, `T_pos : 0 < T`); Boltzmann constant `k` (`J·K⁻¹`, `k_pos : 0 < k`), molecular mass `m` (`kg`, `m_pos : 0 < m`), number density `density` (`m⁻³`, `density_pos : 0 < density`), and hard-sphere collision diameter `diameter` (`m`, `diameter_pos : 0 < diameter`).
+- **Model choices**: Classical three-dimensional monatomic ideal gas in its rest frame with isotropic Maxwell–Boltzmann velocity density (`velocityDensity`), independent incoming pair velocities (molecular chaos in `relativeDensity` and `collisionOperator`), and elastic binary hard-sphere scattering of cross-section `π * diameter^2` (`collisionRate`). Internal modes, multi-body collisions, intermolecular potentials, and quantum statistics are excluded.
+- **Validity window**: Physically valid in the dilute classical hard-sphere regime (`density * diameter^3 ≪ 1`), though no upper cutoff on `density * diameter^3` is enforced in `ModelAssumptions`; the formalized identities hold for all positive `k`, `T`, `m`, `density`, and `diameter`.
+- **Failure modes**: Violating elastic kinetic-energy conservation breaks post-collision invariance in `maxwell_stationary`, violating independent incoming Maxwell pair statistics (molecular chaos) breaks `relativeDensity`, and altering the hard-sphere cross-section (or molecular chaos) breaks `collisionRate`, `collisionFrequency_eq`, `meanFreePath_eq`, and `modelAssumptions_bridge`, while altering the mass or kinetic-energy constraint breaks `entropy_maximal`. Even without elastic collision dynamics, `relativeVelocityDensity_eq` holds for any incoming Maxwell distribution with `0 < b`, and `velocityDensity_normalized`, `speedDensity_normalized`, `radial_reduction`, `meanSpeed_eq`, `rmsSpeed_eq`, `mostProbableSpeed_unique`, `characteristicSpeeds_ordered`, and `entropy_maximal` still hold.
+- **Prerequisite structure**: `ModelAssumptions` (8 local fields; `extends PositiveTemperature`).
 -/
 
 namespace ChemPaperLib.StatisticalMechanics.KineticTheory
+
+open ChemPaperLib.Foundations.Premises
 
 noncomputable section
 open MeasureTheory Real Set
@@ -37,20 +48,20 @@ def speedMoment (b : ℝ) (n : ℕ) : ℝ := ∫ r in Ioi (0 : ℝ), r ^ n * spe
 
 def entropy (f : Velocity → ℝ) : ℝ := -(∫ v, f v * log (f v))
 
-structure ModelAssumptions where
+structure ModelAssumptions extends PositiveTemperature where
   k : ℝ
-  T : ℝ
   m : ℝ
   density : ℝ
   diameter : ℝ
   k_pos : 0 < k
-  T_pos : 0 < T
   m_pos : 0 < m
   density_pos : 0 < density
   diameter_pos : 0 < diameter
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, 1, one_pos, one_pos, one_pos, one_pos, one_pos⟩⟩
+  ⟨{ k := 1, T := 1, m := 1, density := 1, diameter := 1
+     k_pos := one_pos, T_pos := one_pos, m_pos := one_pos
+     density_pos := one_pos, diameter_pos := one_pos }⟩
 
 private theorem amplitude_pos {b : ℝ} (hb : 0 < b) : 0 < amplitude b :=
   inv_pos.mpr (pow_pos (gaussZ_pos hb) _)

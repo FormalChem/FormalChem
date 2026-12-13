@@ -12,6 +12,14 @@ positive in the direction from the left face to the right face.
 For films in series, interface concentrations are shared by adjacent films.
 Each film carries the same flux, and its coefficient relates that flux to its
 own concentration drop. Summing the drops eliminates the internal interfaces.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Diffusivity `D` (`m²·s⁻¹`, `diffusivity_pos : 0 < D`), slab thickness `L` (`m`, `thickness_pos : 0 < L`), face concentrations `a, b` and profile `c` (`mol·m⁻³`), and molar flux `J` (`mol·m⁻²·s⁻¹`); for `FilmsInSeries`, each film mass-transfer coefficient `k i` (`m·s⁻¹`) carries `0 < k i` directly in theorem hypotheses.
+- **Model choices**: Models steady one-dimensional diffusive transport across a planar slab of spatially constant diffusivity with no convection and no homogeneous reaction (`steady` enforces zero flux derivative, `fick` enforces `J x = -D * dc/dx` on `(0, L)`, with continuity on `[0, L]` and Dirichlet face values `left_value`, `right_value`); `FilmsInSeries` assumes continuous interface concentrations and equal flux across `n` films in series.
+- **Validity window**: No independent dimensionless parameter (such as Péclet or Damköhler number) is formalized in this module; validity holds in the dilute, stagnant, nonreacting steady-state slab regime where `D` is independent of concentration.
+- **Failure modes**: Violating `steady` (transient accumulation or interior reaction) or allowing concentration-dependent `D` invalidates the affine profile `concentration_eq_affine`, the slab flux formula `steadyFlux_eq`, and `modelAssumptions_bridge`. Nevertheless, `steadyFlux_constant` still holds from `flux_continuous` and `steady` without `fick`, and the algebraic scaling laws `slabFlux_scale_diffusivity`, `slabFlux_scale_drop` and series-resistance identity `series_reciprocal` remain valid independently of the slab boundary-value problem.
+- **Prerequisite structure**: `ModelAssumptions` (8 local fields; no parent).
 -/
 
 namespace ChemPaperLib.ChemicalEngineering.FickDiffusion

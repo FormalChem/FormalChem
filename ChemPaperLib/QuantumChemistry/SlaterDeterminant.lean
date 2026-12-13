@@ -15,6 +15,14 @@ A repeated orbital forces the state to vanish. The general criterion is linear
 dependence; repetition is an exact criterion for selections from an orthonormal pool.
 Two-electron amplitudes split into the two exchange sectors. At general particle
 number the fermionic sector is the corresponding exterior power.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Dimensionless one-particle basis vectors `basis : OrthonormalBasis (Fin d) 𝕜 E`, occupied spin-orbitals `orbitals : Fin n → E`, and scalar amplitudes over `𝕜` (`ℝ` or `ℂ`, `[RCLike 𝕜]`) in a finite `d`-dimensional inner-product space; there are no scalar `*_pos` fields—metric positivity is supplied by `[InnerProductSpace 𝕜 E]` and unit normalization by `orthonormal : Orthonormal 𝕜 orbitals`.
+- **Model choices**: Represents an `n`-electron fermionic state as a single exterior-power wedge product `slater 𝕜 orbitals` in `⋀[𝕜]^n E` over a finite `d`-dimensional one-particle orthonormal basis (`basis`), restricting `ModelAssumptions` to orthonormal occupied spin-orbitals and excluding infinite-dimensional continuous bases and multi-determinant correlation.
+- **Validity window**: No independent dimensionless parameter exists in this exact finite-dimensional exterior-algebra module; non-vanishing requires `n ≤ d` (as in `spin_shell_overfilled` for a single spatial orbital), and `orthonormal` is sufficient for unit normalization (`orthonormal_normalized`, whereas general unit normalization holds whenever the Gram determinant equals `1` by `self_overlap_eq_gram_det`).
+- **Failure modes**: Dropping `orthonormal` invalidates `orthonormal_normalized`, the first conjunct of `modelAssumptions_bridge`, and the equivalence of vanishing with repeated indices in `pauli_iff_repeated` (general states vanish iff orbitals are linearly dependent). However, `overlap_eq_det`, `self_overlap_eq_gram_det`, `electron_permutation`, `electron_exchange`, `repeated_orbitals`, `zero_iff_dependent`, `orbital_transform`, and `antisymmetric_sector_span` all remain valid for arbitrary non-orthonormal orbital families.
+- **Prerequisite structure**: `ModelAssumptions` (3 local fields; no parent).
 -/
 
 namespace ChemPaperLib.QuantumChemistry.SlaterDeterminant

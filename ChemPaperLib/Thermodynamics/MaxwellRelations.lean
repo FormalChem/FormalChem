@@ -9,6 +9,14 @@ The internal energy is given in entropy-volume coordinates. Temperature and pres
 are its signed first partials. The other three potentials are local Legendre transforms
 on inverse branches of the corresponding equations of state. Each partial below
 holds the other natural coordinate fixed.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Internal energy `U(S, V)` (`J`) on state coordinates `x = (S, V)` (`J·K⁻¹`, `m³`), temperature `T = ∂U/∂S` (`K`), pressure `p = -∂U/∂V` (`Pa`), inverse fields `s(T, V)` (`J·K⁻¹`), `v(S, p)` (`m³`), `q(T, p) = (S, V)`, and Legendre potentials `helmholtz`, `enthalpy`, `gibbs` (`J`); no positivity hypotheses `*_pos` are imposed—only local `C²` smoothness and local invertibility via `ChartAt`.
+- **Model choices**: Models a single-phase simple compressible system at fixed composition with `C²` internal energy at `x` (`energySmooth`) and local `C²` inverse branches of the equations of state in `(T, V)`, `(S, p)`, and `(T, p)` coordinates (`temperatureVolume`, `entropyPressure`, `temperaturePressure`), excluding phase transitions, critical singularities, and variable-composition work.
+- **Validity window**: No independent dimensionless parameter exists in this local differential-geometric module; validity is the open neighborhood of a regular single-phase state `x` where `U` is `C²` and the coordinate maps `tv U`, `sp U`, and `tp U` are locally `C²`-invertible.
+- **Failure modes**: Losing `C²` smoothness (`energySmooth`) at a phase boundary invalidates `hessian_symmetric`, `mixedPartials_commute`, and all four identities in `modelAssumptions_bridge`, while losing a single inverse chart (such as `temperaturePressure` at a mechanical instability) breaks `maxwell_gibbs`. Even when an inverse chart fails, `maxwell_internalEnergy` still holds from `energySmooth` alone, the remaining chart-specific relations (`maxwell_helmholtz`, `maxwell_enthalpy`) remain valid on their own charts, `internalEnergy_differential` holds under `DifferentiableAt` alone, and `helmholtz_differential`, `enthalpy_differential`, and `gibbs_differential` still hold under `DifferentiableAt` together with their coordinate-matching temperature/pressure equalities.
+- **Prerequisite structure**: `ModelAssumptions` (4 local fields; no parent).
 -/
 
 namespace ChemPaperLib.Thermodynamics.MaxwellRelations
