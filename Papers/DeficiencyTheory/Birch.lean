@@ -1,7 +1,7 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import ChemPaperLib.Kinetics.Network
+import Chemlib.Kinetics.Network
 
 noncomputable section
 
@@ -10,7 +10,7 @@ open Set
 
 namespace Papers.DeficiencyTheory.Birch
 
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 

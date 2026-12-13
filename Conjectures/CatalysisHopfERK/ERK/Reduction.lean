@@ -1,7 +1,7 @@
 import Conjectures.CatalysisHopfERK.ERK.ODE
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics Matrix
+open Chemlib.Kinetics Matrix
 noncomputable section
 
 /-- The rebinding rate may vanish. All other rates are strictly positive. -/

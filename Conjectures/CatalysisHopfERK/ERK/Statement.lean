@@ -6,7 +6,7 @@ import Conjectures.CatalysisHopfERK.ERK.WitnessFull
 import Conjectures.CatalysisHopfERK.ERK.WitnessKonZero
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 
 theorem erkFull_five_posEquilibria : ∃ (k : Rates (Fin 18)) (x₀ : State) (x : Fin 5 → State),
     PosRates k ∧ IsPos x₀ ∧ totals x₀ = (107/25,37/10,1) ∧ Function.Injective x ∧

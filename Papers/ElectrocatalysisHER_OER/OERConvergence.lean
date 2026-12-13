@@ -10,7 +10,7 @@ open scoped BigOperators
 namespace Papers.ElectrocatalysisHER_OER.OERConvergence
 
 open OERKingAltman
-open ChemPaperLib.SurfaceAndCatalysis ChemPaperLib.Dynamics
+open Chemlib.SurfaceAndCatalysis Chemlib.Dynamics
 
 
 def mean4 (z : V) : ℝ := (∑ i, z i) / 4

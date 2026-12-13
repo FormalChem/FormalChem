@@ -8,9 +8,9 @@ Frozen 5-species mass-action network with 7 elementary/effective steps on a
 single site type, closed-form unique positive steady state, tight chi-controlled
 C2/C1 selectivity bounds with strictly positive-rate epsilon tightness, and the
 nonlinear dimerization elasticity identity with a convex-hull potential
-sensitivity envelope built on `ChemPaperLib.Electrochemistry.ButlerVolmer`.
+sensitivity envelope built on `Chemlib.Electrochemistry.ButlerVolmer`.
 -/
-import ChemPaperLib.Electrochemistry.ButlerVolmer
+import Chemlib.Electrochemistry.ButlerVolmer
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 
 namespace Conjectures.ElectrocatalysisGlobalLimits
 
-open ChemPaperLib.Electrochemistry
+open Chemlib.Electrochemistry
 
 noncomputable section
 
@@ -369,7 +369,7 @@ end Conjectures.ElectrocatalysisGlobalLimits
 
 namespace Conjectures.ElectrocatalysisGlobalLimits
 
-open ChemPaperLib.Electrochemistry
+open Chemlib.Electrochemistry
 
 noncomputable section
 
@@ -723,7 +723,7 @@ end
 noncomputable section
 
 /-- Butler–Volmer parameter structure of the 5-species CO2RR/HER network, built exactly on
-`ChemPaperLib.Electrochemistry.bvForward` and `bvReverse`. The two-electron CO2 activation step
+`Chemlib.Electrochemistry.bvForward` and `bvReverse`. The two-electron CO2 activation step
 uses effective forward exponent `αA ∈ [0,1]` (`= 2 · (αA/2)`), i.e. single-step symmetry factor
 `αA/2` with total charge `2f`. -/
 structure CO2RRBVParams where

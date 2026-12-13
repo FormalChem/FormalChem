@@ -5,7 +5,7 @@ import Papers.DeficiencyTheory.DZTNoPosEq
 
 namespace Papers.DeficiencyTheory.DZTAssembly
 
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 open scoped BigOperators Classical
 
 noncomputable section

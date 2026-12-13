@@ -2,7 +2,7 @@ import Conjectures.CatalysisHopfERK.ERK.Defs
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics Matrix
+open Chemlib.Kinetics Matrix
 noncomputable section
 
 def conservationMap : State →ₗ[ℝ] ℝ × ℝ × ℝ where

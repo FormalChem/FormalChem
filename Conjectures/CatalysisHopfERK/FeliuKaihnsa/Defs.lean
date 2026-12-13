@@ -1,9 +1,9 @@
-import ChemPaperLib.Kinetics.MassAction
+import Chemlib.Kinetics.MassAction
 import Mathlib
 
 namespace CatalysisHopfERK.FeliuKaihnsa
 
-open ChemPaperLib.Kinetics Filter
+open Chemlib.Kinetics Filter
 open scoped Topology Matrix
 noncomputable section
 

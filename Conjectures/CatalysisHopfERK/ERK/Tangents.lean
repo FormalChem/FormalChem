@@ -3,7 +3,7 @@ import Conjectures.CatalysisHopfERK.ERK.Frames
 import Conjectures.CatalysisHopfERK.ERK.CurveDifferentiation
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics Matrix Filter
+open Chemlib.Kinetics Matrix Filter
 open scoped Topology
 noncomputable section
 

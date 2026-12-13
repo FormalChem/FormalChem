@@ -1,6 +1,6 @@
 import Papers.NH3SynthesisMechanisms.Common
-import ChemPaperLib.Kinetics.ArrheniusLaw
-import ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen
+import Chemlib.Kinetics.ArrheniusLaw
+import Chemlib.SurfaceAndCatalysis.MarsVanKrevelen
 
 /-!
 # Single-site scaling, bifunctional transfer and limiting potentials
@@ -19,8 +19,8 @@ electron. Its affine energy is expressed as ΔG/e in volts (eV per electron).
 
 namespace Papers.NH3SynthesisMechanisms.VolcanoDecoupling
 
-open ChemPaperLib.Kinetics.ArrheniusLaw (arrhenius arrhenius_pos log_arrhenius)
-open ChemPaperLib.SurfaceAndCatalysis
+open Chemlib.Kinetics.ArrheniusLaw (arrhenius arrhenius_pos log_arrhenius)
+open Chemlib.SurfaceAndCatalysis
 
 noncomputable section
 

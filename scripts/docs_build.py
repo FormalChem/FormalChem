@@ -409,7 +409,7 @@ def render_domain_summary(reg: Registry, domain: str, lang: str) -> str:
 
 
 LEDGER_SUFFIXES = ("Assumptions", "Hypotheses", "Premise", "Regularity")
-LEDGER_BASE = "ChemPaperLib/Foundations/Premises.lean"
+LEDGER_BASE = ".lake/packages/chemlib/Chemlib/Foundations/Premises.lean"
 
 _STRUCTURE = re.compile(r"^(\s*)structure\s+([A-Za-z_][\w'.]*)")
 _NAMESPACE = re.compile(r"^namespace\s+([\w.]+)\s*$")
@@ -448,7 +448,7 @@ def strip_comments(source: str) -> str:
 
 
 class Structures:
-    """The premise-bearing structures of `ChemPaperLib`.
+    """The premise-bearing structures of `FormalChem`.
 
     Extraction follows the protocol recorded in the ledger itself: a structure
     counts when its name ends in one of `LEDGER_SUFFIXES`; its `where` block is
@@ -460,7 +460,7 @@ class Structures:
 
     def __init__(self) -> None:
         self.rows: list[dict] = []
-        for path in sorted((ROOT / "ChemPaperLib").rglob("*.lean")):
+        for path in sorted((ROOT / "FormalChem").rglob("*.lean")):
             self.rows.extend(self._scan(path))
         # The shared premise base is not suffix-matched, because it usually
         # carries the parent structures themselves; its field counts are what a
@@ -491,7 +491,7 @@ class Structures:
     @staticmethod
     def _scan(path: Path, suffix_only: bool = True) -> list[dict]:
         relative = path.relative_to(ROOT).as_posix()
-        domain = path.relative_to(ROOT / "ChemPaperLib").parts[0]
+        domain = path.relative_to(ROOT / "FormalChem").parts[0] if suffix_only else "Foundations"
         lines = strip_comments(path.read_text(encoding="utf-8")).splitlines()
         found: list[dict] = []
         # `section ... end` blocks and `namespace ... end` blocks nest, so a
@@ -554,7 +554,8 @@ class Structures:
         # `extends` may continue onto following lines before `where`.
         clause = header
         cursor = start + 1
-        while "where" not in clause and cursor < len(lines):
+        while ("where" not in clause and cursor < len(lines)
+               and lines[cursor].startswith(" ")):
             clause += " " + lines[cursor]
             cursor += 1
         extends = re.search(r"\bextends\b(.*?)(?:\s+where\b|$)", clause)
@@ -621,7 +622,7 @@ def render_ledger_summary(structures: Structures, lang: str, previous: str,
                           problems: list[str]) -> str:
     """Refresh the columns the extraction reproduces; keep the judged ones.
 
-    Structures, modules and local fields are recomputed from `ChemPaperLib`.
+    Structures, modules and local fields are recomputed from `FormalChem`.
     The propositional split, the inherited fields, the shared-base migrations
     and the witnessed counts need elaboration or per-declaration judgement, so
     they are carried over from the previous body, keyed by domain.

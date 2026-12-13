@@ -1,0 +1,362 @@
+"""Replay v0.5 from Git snapshots, then enforce ordinary watched-file staleness."""
+from collections import Counter
+from functools import lru_cache
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+import yaml
+
+from migration import BASE, MAPS, QUALIFIED, Replay
+
+REGISTRY = "docs/SEMANTIC_AUDIT.md"
+MIRROR = "docs/zh-CN/SEMANTIC_AUDIT.md"
+MANIFEST = "lake-manifest.json"
+STAGING = "9fcbfeb1b2c5bc3e70f46914dc1c60ae1f35ab93"
+URL = "https://github.com/FormalChem/chemlib.git"
+INFRA = "SA-INFRA-Premises"
+VERDICTS = ("verified_faithful", "verified_with_caveats", "needs_revision")
+BLOCK = re.compile(rb"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+class Loader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):
+    def construct_mapping(self, node, deep=False):
+        mapping = super().construct_mapping(node, deep)
+        require(len(mapping) == len(node.value), "duplicate YAML key")
+        return mapping
+
+
+def git(repo, *args):
+    return subprocess.check_output(["git", "-C", repo, *args])
+
+
+@lru_cache(None)
+def blob(repo, rev, path):
+    if rev is None:
+        return (repo / path).read_bytes()
+    return git(repo, "cat-file", "blob", f"{rev}:{path}")
+
+
+@lru_cache(None)
+def ancestor(repo, older, newer):
+    for rev in (older, newer):
+        require(re.fullmatch("[0-9a-f]{40}", rev), f"invalid audit commit {rev}")
+    git(repo, "merge-base", "--is-ancestor", older, newer)
+
+
+@lru_cache(None)
+def changed(repo, start, end):
+    if start is None or start == end:
+        return set()
+    return set(git(repo, "diff", "--no-renames", "--name-only", "-z", start, end).decode().split("\0"))
+
+
+def latest(blocks):
+    rows, versions, seen = {}, set(), set()
+    for block in blocks:
+        row = yaml.load(block, Loader=Loader)
+        rid = row["record_id"]
+        match = re.fullmatch(r"(SA-.+)-v([1-9]\d*)", rid)
+        require(match and rid not in seen, f"invalid or duplicate record {rid}")
+        seen.add(rid)
+        key = row["entry_id"] or match[1]
+        version = int(match[2])
+        require((key, version) not in versions, f"ambiguous version: {rid}")
+        versions.add((key, version))
+        previous = rows.get(key)
+        if not previous or version > previous[0]:
+            rows[key] = version, row
+    return {k: row for k, (_, row) in rows.items()}
+
+
+def inventory(data):
+    entries = yaml.load(data, Loader=Loader)["entries"]
+    result = {entry["id"]: entry for entry in entries}
+    require(len(result) == len(entries), "duplicate catalog entry")
+    return result
+
+
+def upstream_rev(data):
+    packages = [p for p in json.loads(data)["packages"] if p["name"] == "chemlib"]
+    require(len(packages) == 1 and packages[0]["url"] == URL, "invalid chemlib dependency")
+    rev = packages[0]["rev"]
+    require(re.fullmatch("[a-f0-9]{40}", rev), "invalid chemlib revision")
+    return rev
+
+
+def release_commit(upstream, pin):
+    tag = "refs/tags/" + pin
+    local = subprocess.run(["git", "-C", upstream, "show-ref", "--verify", "--quiet", tag])
+    if local.returncode == 0:
+        require(git(upstream, "cat-file", "-t", tag).strip() == b"tag", "expected annotated tag")
+        return git(upstream, "rev-parse", tag + "^{commit}").decode().strip()
+    # Lake may materialize only the locked commit, without tag refs.
+    peeled = tag + "^{}"
+    remote = git(upstream, "ls-remote", "--exit-code", "--tags", URL, peeled).decode().split()
+    require(len(remote) == 2 and remote[1] == peeled, f"missing annotated tag {pin}")
+    return remote[0]
+
+
+def check_manifest(before, after, rev, pin):
+    # Lake puts the new direct dependency immediately after mathlib. Rebuild
+    # the only legal byte delta, keeping even the formatting of the nine peers.
+    old = json.loads(before)
+    require(old["name"] == "FormalChem" and len(old["packages"]) == 9,
+            "unexpected pre-migration manifest")
+    package = {"url": URL, "type": "git", "subDir": None, "scope": "", "rev": rev,
+               "name": "chemlib", "manifestFile": MANIFEST, "inputRev": pin,
+               "inherited": False, "configFile": "lakefile.toml"}
+    addition = json.dumps(package, separators=(",\n   ", ": ")).encode() + b",\n  "
+    marker = json.dumps(old["packages"][1], separators=(",\n   ", ": ")).encode()
+    expected = before.replace(b'"name": "FormalChem"', b'"name": "formalchem"')
+    require(marker in expected and expected.replace(marker, addition + marker) == after,
+            "stale: invalid C-2 manifest delta")
+
+
+def declarations(row):
+    names = row["audited_declarations"]
+    require(len(set(names)) == len(names) == row["audited_declarations_count"], row["record_id"])
+    return set(names)
+
+
+def check_entry(entry, module, names):
+    actual = {n for g in entry["verified_declarations"] for n in g["declarations"]}
+    require(entry["status"] == "proved" and module == entry["path"] and actual == names,
+            f"stale catalog: {entry['id']}")
+
+
+def check_audit(root, entries, kernel):
+    upstream = root / ".lake/packages/chemlib"
+    head = git(root, "rev-parse", "HEAD").decode().strip()
+
+    @lru_cache(None)
+    def catalog(rev):
+        return inventory(blob(root, rev, "formalization.yaml"))
+
+    history = BLOCK.findall(blob(root, BASE, REGISTRY))
+    blocks = BLOCK.findall((root / REGISTRY).read_bytes())
+    require(len(history) == 319 and blocks[:len(history)] == history and
+            blocks == BLOCK.findall((root / MIRROR).read_bytes()), "changed bilingual audit history")
+    original = latest(history)
+    # Only the uncommitted migration and its single source commit may lack
+    # SA-MIGRATION-v05. Never infer a historical pin from a later HEAD.
+    if blocks == history:
+        require(head == BASE or git(root, "rev-parse", "HEAD^").decode().strip() == BASE,
+                "missing SA-MIGRATION-v05")
+        first = None if head == BASE else head
+        up_first = STAGING
+        pin = next((p["inputRev"] for p in json.loads(blob(root, first, MANIFEST))["packages"]
+                    if p["name"] == "chemlib"), None)
+        require(pin in {STAGING, "v0.5.0"}, "unapproved staging revision")
+        migration = None
+        rows = original
+    else:
+        migration = yaml.load(blocks[len(history)], Loader=Loader)
+        require(migration["record_id"] == "SA-MIGRATION-v05" and
+                migration["upstream_repo"] == "FormalChem/chemlib" and
+                migration["upstream_rev"] == "v0.5.0", "invalid migration record")
+        first, up_first, pin = migration["migration_commit"], migration["upstream_commit"], "v0.5.0"
+        ancestor(root, BASE, first)
+        ancestor(root, first, head)
+        require(git(root, "rev-parse", first + "^").decode().strip() == BASE, "wrong migration base")
+        require(re.fullmatch("[a-f0-9]{40}", up_first), "invalid migration upstream")
+        rows = latest(history + blocks[len(history) + 1:])
+
+    before = blob(root, BASE, MANIFEST)
+    after = blob(root, first, MANIFEST)
+    if pin == "v0.5.0":
+        tagged = release_commit(upstream, pin)
+        if migration:
+            require(tagged == up_first, "migration record does not match chemlib tag")
+        else:
+            up_first = tagged
+    check_manifest(before, after, up_first, pin)
+    current = upstream_rev((root / MANIFEST).read_bytes())
+    require(git(upstream, "rev-parse", "HEAD").decode().strip() == current,
+            "chemlib checkout does not match manifest")
+    if first:
+        require(current == upstream_rev(blob(root, head, MANIFEST)), "uncommitted dependency drift")
+    maps = []
+    for path in MAPS:
+        raw = blob(root, first, path)
+        require(raw == (root / path).read_bytes() == blob(upstream, up_first, path)
+                and (not first or raw == blob(root, head, path)), f"changed map: {path}")
+        maps.append(raw)
+    if migration:
+        for field, data in zip(("module_map_sha256", "fqn_map_sha256",
+                                "manifest_before_sha256", "manifest_after_sha256"), [*maps, before, after]):
+            require(migration[field] == hashlib.sha256(data).hexdigest(), f"unbound {field}")
+
+    table, fqns = map(json.loads, maps)
+    require(table["schema_version"] == 2 and table["generated_from_commit"] == BASE,
+            "invalid migration map")
+    replay = Replay(table, fqns, lambda p: blob(root, BASE, p))
+    local = catalog(first)
+    core = inventory(blob(upstream, up_first, "formalization.yaml"))
+    require(not local.keys() & core.keys() and len(core) == 126, "overlapping migration catalogs")
+    moved = core.keys() | {INFRA}
+    retained = original.keys() - moved
+    require(moved <= original.keys() and Counter(original[k]["verdict"] for k in retained) ==
+            dict(zip(VERDICTS, (10, 17, 7))), "wrong migration ownership")
+    if migration:
+        require(migration["migrated_to_repo"] == "FormalChem/chemlib" and
+                set(migration["migrated_records"]) == {original[k]["record_id"] for k in moved},
+                "wrong upstream audit transfer")
+
+    @lru_cache(None)
+    def phase_one(rev, path):
+        target = replay.paths.get(path, {})
+        dest = target.get("new_path", path)
+        remote = target.get("repo") == "chemlib"
+        data = blob(root, rev, path)
+        if path == MANIFEST:
+            check_manifest(data, after, up_first, pin)
+        else:
+            expected = replay.rewrite(path, data)
+            actual = blob(upstream, up_first, dest) if remote else blob(root, first, dest)
+            require(actual == expected, f"stale migration: {path}")
+        return remote, dest
+
+    @lru_cache(None)
+    def unchanged(remote, path, rev):
+        repo, end = (upstream, current) if remote else (root, head if first else None)
+        require(path not in changed(repo, rev, end) and
+                blob(repo, end, path) == (repo / path).read_bytes(),
+                f"stale watched file: {path}")
+
+    # A lock change alone must never authorize a different migration.
+    # This includes the previously unaudited NH3SynthesisDeepTheory statement.
+    lock = "scripts/statement_hashes.json"
+    old_locks = json.loads(blob(root, BASE, lock))
+    migrated_locks = json.loads(blob(root, first, lock))
+    require(len(old_locks) == 19 and old_locks.keys() == migrated_locks.keys()
+            and old_locks.keys() <= json.loads((root / lock).read_bytes()).keys(),
+            "missing statement lock")
+    for path in old_locks:
+        phase_one(BASE, path)
+        require(hashlib.sha256(blob(root, first, path)).hexdigest() == migrated_locks[path],
+                f"invalid migration lock: {path}")
+
+    # All five moved suite assets are immutable in the initial snapshot,
+    # including the registry and READMEs outside active watch sets.
+    for path in table["non_lean_files"]:
+        phase_one(BASE, path)
+
+    origins = {row["audited_commit"] for row in original.values()}
+    post = 0
+    for key, row in rows.items():
+        rev = row["audited_commit"]
+        ancestor(root, rev, head)
+        votes = list(row["auditors"].values())
+        require(len(votes) == 2 and max(votes, key=VERDICTS.index) == row["verdict"],
+                f"invalid joint verdict: {key}")
+        names = declarations(row)
+        module = row["module"]
+        paths = row["watched_files"]
+        require(paths and len(set(paths)) == len(paths) and
+                all(not Path(p).is_absolute() and ".." not in Path(p).parts for p in paths),
+                f"invalid watch set: {key}")
+        if rev in origins:
+            # Branch A. The audited blobs predate the split. Phase I always
+            # uses the two migration snapshots, even after dependency updates.
+            require(row == original.get(key), f"unexpected pre-migration audit: {key}")
+            ancestor(root, rev, BASE)
+            names = {fqns[n]["new_fqn"] if n in fqns else n for n in names}
+            module = replay.paths.get(module, {}).get("new_path", module)
+            if key == INFRA:
+                require(row["audit_kind"] == "infrastructure_module" and len(names) == 12,
+                        "invalid Premises audit")
+                if kernel:
+                    premises(blob(root, rev, row["module"]), blob(upstream, up_first, module),
+                             row["audited_declarations"], fqns, root)
+            else:
+                check_entry((core if key in moved else local)[key], module, names)
+            for path in paths:
+                remote, dest = phase_one(rev, path)
+                unchanged(remote, dest, up_first if remote else first)
+        else:
+            # Branch B. A refreshed audit starts at its own commit and reads
+            # the upstream revision from that commit, never the migration pin.
+            require(first and key not in moved, f"invalid post-migration record: {key}")
+            ancestor(root, first, rev)
+            require(row["audit_kind"] == "catalog_entry" and any(
+                p == module or p.startswith(module + "/") for p in paths),
+                f"incomplete watch set: {key}")
+            check_entry(catalog(rev)[key], module, names)
+            up_rev = upstream_rev(blob(root, rev, MANIFEST))
+            for path in paths:
+                remote = path.startswith("Chemlib/")
+                unchanged(remote, path, up_rev if remote else rev)
+            post += 1
+        if key not in moved:
+            if first:
+                check_entry(catalog(head)[key], module, names)
+            check_entry(entries[key], module, names)
+    print(f"Audit: {len(moved)} transferred, {len(rows)-len(moved)} local, "
+          f"{post} post-migration, 0 stale" + ("" if migration else " (pre-audit staging)"))
+
+
+PREMISES = r"""
+import Lean
+open Lean Elab Command in
+set_option pp.all true in
+run_cmd do
+  let env ← getEnv
+  let decls := (← IO.getEnv "PREMISE_NAMES").get!.splitOn "\n"
+  for decl in decls do
+    let n := decl.toName
+    let some info := env.find? n | throwError "missing {n}"
+    let some i := env.getModuleIdxFor? n | throwError "missing owner {n}"
+    unless env.header.moduleNames[i.toNat]! == n.getPrefix do throwError "wrong owner {n}"
+    let ty ← liftTermElabM <| Meta.ppExpr info.type
+    let body ← match info.value? (allowOpaque := true) with
+      | some v => do
+        unless info matches .thmInfo _ do throwError "unexpected value {n}"
+        pure ((← liftTermElabM <| Meta.ppExpr v).pretty 1000000)
+      | none => do
+        unless isStructure env n do throwError "missing value {n}"
+        pure ""
+    IO.println (toJson [decl, ty.pretty 1000000, body]).compress
+"""
+
+
+
+
+def premises(old, new, names, fqn, root):
+    """Compile each snapshot separately so cached oleans cannot substitute for either file."""
+    raw =  subprocess.check_output(["lake", "env", "env", "-0"], cwd=root)
+    env = dict(item.decode().split("=", 1) for item in raw.split(b"\0") if item)
+
+    def inspect(folder, module, source, decls):
+        path = Path(folder) / (module.replace(".", "/") + ".lean")
+        path.parent.mkdir(parents=True)
+        path.write_bytes(source)
+        subprocess.run(["lean", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false",
+                        "--root", folder, "-o", path.with_suffix(".olean"), path],
+                       env=env, check=True)
+        local = dict(env, LEAN_PATH=folder + os.pathsep + env["LEAN_PATH"],
+                     PREMISE_NAMES="\n".join(decls))
+        result = subprocess.run(["lean", "--stdin"], input=f"import {module}\n" + PREMISES,
+                                env=local, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        require(result.returncode == 0, result.stdout)
+        return [json.loads(line) for line in result.stdout.splitlines()]
+
+    with tempfile.TemporaryDirectory() as folder:
+        left = inspect(folder, "ChemPaperLib.Foundations.Premises", old, names)
+        right = inspect(folder, "Chemlib.Foundations.Premises", new,
+                        [fqn[n]["new_fqn"] for n in names])
+    require(len(left) == len(right) == len(set(names)) == 12, "incomplete Premises probe")
+    require(sum(bool(row[2]) for row in left) == 6, "expected six theorem bodies")
+    for before, after in zip(left, right):
+        normalized = [QUALIFIED.sub(lambda m: fqn[m[0]]["new_fqn"], s) for s in before]
+        require(normalized == after, f"Premises mismatch: {before[0]}")
+    print("Premises pp.all: 12/12 types, 6/6 theorem values, 6/6 structures without values")

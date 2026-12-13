@@ -18,8 +18,8 @@ noncomputable section
 section
 
 open FrumkinTemkin
-open ChemPaperLib.SurfaceAndCatalysis (OpenSimplex withVacancy)
-open ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim (logActivity)
+open Chemlib.SurfaceAndCatalysis (OpenSimplex withVacancy)
+open Chemlib.SurfaceAndCatalysis.FowlerGuggenheim (logActivity)
 
 theorem frumkin_equilibrium_exists_unique {K a : ℝ} (hK : 0 < K) (ha : -4 < a) :
     ∃ M : ModelAssumptions, M.K = K ∧ M.a = a ∧
@@ -45,7 +45,7 @@ theorem frumkin_pure_dissoc_order_exact (M : ModelAssumptions) (A b p : ℝ)
     (hA : 0 < A) (hp : 0 < p) :
     reactionOrder (dissRate M A b) p = diss (M.θ p) M.a b ∧
     (M.a = 0 → b = 0 →
-      M.θ p = ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage 1 (√(M.K * p)) ∧
+      M.θ p = Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage 1 (√(M.K * p)) ∧
       reactionOrder (dissRate M A b) p = -M.θ p) :=
   FrumkinTemkin.frumkin_pure_dissoc_order_exact M A b p hA hp
 
@@ -316,7 +316,7 @@ end
 section
 
 open FalsificationKernel
-open ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect (groundRate kie)
+open Chemlib.OrganicAndInorganic.KineticIsotopeEffect (groundRate kie)
 
 theorem rat_disjoint_witness_sound {lo hi yL yH : ℚ}
     (sep : hi < yL ∨ yH < lo) :

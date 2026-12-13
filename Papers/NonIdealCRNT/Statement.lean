@@ -4,7 +4,7 @@ import Papers.NonIdealCRNT.Counterexample
 
 namespace Papers.NonIdealCRNT
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics Filter
+open Chemlib.Kinetics Chemlib.Dynamics Filter
 open Papers.FrumkinMultistationarity Papers.FrumkinMultistationarity.Monostability
 open Papers.ComplexBalancedGAC.Core (phi)
 open scoped BigOperators Matrix Topology

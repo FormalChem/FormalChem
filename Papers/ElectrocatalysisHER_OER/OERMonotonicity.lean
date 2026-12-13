@@ -9,7 +9,7 @@ open scoped BigOperators Topology
 
 namespace Papers.ElectrocatalysisHER_OER
 
-open OERKingAltman ChemPaperLib.Electrochemistry
+open OERKingAltman Chemlib.Electrochemistry
 
 namespace OERBVParams
 

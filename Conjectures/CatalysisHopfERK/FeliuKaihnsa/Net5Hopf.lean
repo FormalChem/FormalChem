@@ -3,7 +3,7 @@ import Conjectures.CatalysisHopfERK.FeliuKaihnsa.Crossing
 
 namespace CatalysisHopfERK.FeliuKaihnsa
 
-open ChemPaperLib.Kinetics Filter Matrix Polynomial
+open Chemlib.Kinetics Filter Matrix Polynomial
 open scoped Topology
 noncomputable section
 
@@ -20,7 +20,7 @@ theorem net5_branch_eq {m : ℝ} (hm : 0 < m) :
   · funext i
     rw [ReactionNetwork.massActionVF_apply]
     fin_cases i <;> norm_num [rates5,state5,net5,ReactionNetwork.rxnVec,
-      ChemPaperLib.Kinetics.monomial,Fin.prod_univ_succ,Fin.sum_univ_succ] <;> field_simp <;> ring
+      Chemlib.Kinetics.monomial,Fin.prod_univ_succ,Fin.sum_univ_succ] <;> field_simp <;> ring
 
 theorem net5_branch_charpoly {m : ℝ} (hm : 0 < m) :
     (massActionJac net5 (rates5 m) (state5 m)).charpoly =
@@ -31,7 +31,7 @@ theorem net5_branch_charpoly {m : ℝ} (hm : 0 < m) :
     rw [jac_flux _ (net5_branch_eq hm).2.1]
     fin_cases i <;> fin_cases j <;>
       norm_num [flux,rates5,state5,net5,ReactionNetwork.rxnVec,
-        ChemPaperLib.Kinetics.monomial, Fin.prod_univ_succ,Fin.sum_univ_succ] <;>
+        Chemlib.Kinetics.monomial, Fin.prod_univ_succ,Fin.sum_univ_succ] <;>
       field_simp <;> ring
   rw [H,Matrix.charpoly,Matrix.det_fin_three]
   apply Polynomial.funext

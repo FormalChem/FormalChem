@@ -2,7 +2,7 @@ import Conjectures.CatalysisHopfERK.FeliuKaihnsa.Net5Simultaneous
 import Conjectures.CatalysisHopfERK.FeliuKaihnsa.NetLVReverseBimolecular
 
 namespace CatalysisHopfERK.FeliuKaihnsa
-open ChemPaperLib.Kinetics Polynomial
+open Chemlib.Kinetics Polynomial
 noncomputable section
 
 def deltaTwo (p : ℝ[X]) := p.coeff 2 * p.coeff 1 - p.coeff 0

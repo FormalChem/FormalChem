@@ -6,7 +6,7 @@ open scoped BigOperators
 
 namespace Papers.ElectrocatalysisHER_OER.OERKingAltman
 
-open ChemPaperLib.SurfaceAndCatalysis
+open Chemlib.SurfaceAndCatalysis
 
 abbrev I := Fin 4
 abbrev V := I → ℝ

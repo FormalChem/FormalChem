@@ -1,5 +1,5 @@
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import ChemPaperLib.Kinetics.MassAction
+import Chemlib.Kinetics.MassAction
 
 noncomputable section
 
@@ -8,7 +8,7 @@ open Finset
 
 namespace Papers.DeficiencyTheory.DirectedLaplacian
 
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 
 variable {V : Type*} [Fintype V]
 
@@ -324,7 +324,7 @@ theorem strongly_connected [Nonempty V] {w : V → V → ℝ}
 
 section ReactionNetwork
 
-open ChemPaperLib.Kinetics.ReactionNetwork
+open Chemlib.Kinetics.ReactionNetwork
 
 variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
   [DecidableEq S] [DecidableEq C] [DecidableEq R] (N : ReactionNetwork S C R)

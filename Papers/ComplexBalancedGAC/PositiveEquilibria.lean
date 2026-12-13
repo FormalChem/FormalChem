@@ -2,7 +2,7 @@ import Papers.ComplexBalancedGAC.EntropyDissipation
 
 namespace Papers.ComplexBalancedGAC.Core
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 open scoped BigOperators
 noncomputable section
 

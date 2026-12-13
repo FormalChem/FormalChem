@@ -5,7 +5,7 @@ import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 namespace Papers.ComplexBalancedGAC.WiufMainTheorem
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics Set Filter Metric
+open Chemlib.Kinetics Chemlib.Dynamics Set Filter Metric
 open WiufBoundaryFiniteness
 open scoped BigOperators Topology NNReal
 noncomputable section

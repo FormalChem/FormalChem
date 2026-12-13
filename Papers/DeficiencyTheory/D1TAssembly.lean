@@ -3,7 +3,7 @@ import Papers.DeficiencyTheory.DZTAssembly
 
 namespace Papers.DeficiencyTheory.D1TAssembly
 
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 open DZTAssembly
 open scoped BigOperators Classical
 

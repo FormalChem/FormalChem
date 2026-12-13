@@ -2,7 +2,7 @@ import Papers.ComplexBalancedGAC.WiufFrozenBalance
 
 namespace Papers.ComplexBalancedGAC.WiufBoundaryFiniteness
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics Set Filter
+open Chemlib.Kinetics Chemlib.Dynamics Set Filter
 open scoped BigOperators Topology NNReal
 noncomputable section
 

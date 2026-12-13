@@ -2,7 +2,7 @@ import Papers.NonIdealCRNT.GeneralizedLyapunov
 
 namespace Papers.NonIdealCRNT.Uniqueness
 
-open ChemPaperLib.Kinetics GeneralizedLyapunov
+open Chemlib.Kinetics GeneralizedLyapunov
 open scoped BigOperators Matrix
 
 noncomputable section

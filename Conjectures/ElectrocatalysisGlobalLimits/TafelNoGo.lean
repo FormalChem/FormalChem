@@ -16,7 +16,7 @@ Christiansen (Gibbs) exponential family of `Core.lean`.
 
 namespace Conjectures.ElectrocatalysisGlobalLimits
 
-open ChemPaperLib.Electrochemistry
+open Chemlib.Electrochemistry
 open scoped BigOperators Fin.NatCast
 
 noncomputable section

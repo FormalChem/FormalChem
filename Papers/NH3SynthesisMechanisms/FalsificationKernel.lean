@@ -1,5 +1,5 @@
 import Papers.NH3SynthesisMechanisms.Common
-import ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect
+import Chemlib.OrganicAndInorganic.KineticIsotopeEffect
 
 /-!
 # Conditional exclusion of a mechanism and single-point ambiguity
@@ -17,7 +17,7 @@ The rates use its ground-state factor at fixed temperature.
 namespace Papers.NH3SynthesisMechanisms.FalsificationKernel
 
 open Set
-open ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect
+open Chemlib.OrganicAndInorganic.KineticIsotopeEffect
 
 noncomputable section
 

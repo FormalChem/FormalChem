@@ -4,7 +4,7 @@ import Papers.ComplexBalancedGAC.GeneralGAC
 
 namespace Papers.ComplexBalancedGAC.ComparatorAdapter
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 open ComparatorChallenges.ComplexBalancedGAC
 open scoped BigOperators
 noncomputable section

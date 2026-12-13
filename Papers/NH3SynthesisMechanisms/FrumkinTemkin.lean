@@ -1,6 +1,6 @@
 import Papers.NH3SynthesisMechanisms.Common
-import ChemPaperLib.SurfaceAndCatalysis.Simplex
-import ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm
+import Chemlib.SurfaceAndCatalysis.Simplex
+import Chemlib.SurfaceAndCatalysis.TemkinIsotherm
 import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
@@ -23,8 +23,8 @@ noncomputable section
 
 open Set Filter MeasureTheory
 open scoped Topology
-open ChemPaperLib.SurfaceAndCatalysis
-open ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim
+open Chemlib.SurfaceAndCatalysis
+open Chemlib.SurfaceAndCatalysis.FowlerGuggenheim
   (logActivity logActivity_hasDerivAt zero_interaction_iff_langmuir)
 
 private theorem slope_mul_variance (a : ℝ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :

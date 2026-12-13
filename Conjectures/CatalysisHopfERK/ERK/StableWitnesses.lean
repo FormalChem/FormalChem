@@ -2,7 +2,7 @@ import Conjectures.CatalysisHopfERK.ERK.FullStability
 import Conjectures.CatalysisHopfERK.ERK.KonZeroStability
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics Matrix
+open Chemlib.Kinetics Matrix
 noncomputable section
 
 namespace FullWitness

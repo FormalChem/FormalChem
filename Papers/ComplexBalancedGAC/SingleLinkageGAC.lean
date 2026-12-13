@@ -5,7 +5,7 @@ import Papers.ComplexBalancedGAC.Defs
 
 namespace Papers.ComplexBalancedGAC.SingleLinkageGAC.Core
 
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 open scoped BigOperators
 noncomputable section
 
@@ -100,7 +100,7 @@ end Papers.ComplexBalancedGAC.SingleLinkageGAC.Core
 
 namespace Papers.ComplexBalancedGAC.SingleLinkageGAC.Core
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 open scoped BigOperators
 noncomputable section
 
@@ -252,7 +252,7 @@ end Papers.ComplexBalancedGAC.SingleLinkageGAC.Core
 
 namespace Papers.ComplexBalancedGAC.SingleLinkageGAC.Core
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 open scoped BigOperators
 noncomputable section
 
@@ -328,7 +328,7 @@ end Papers.ComplexBalancedGAC.SingleLinkageGAC.Core
 
 namespace Papers.ComplexBalancedGAC.SingleLinkageGAC.Core
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 open scoped BigOperators
 noncomputable section
 
@@ -368,7 +368,7 @@ end Papers.ComplexBalancedGAC.SingleLinkageGAC.Core
 
 namespace Papers.ComplexBalancedGAC.SingleLinkageGAC
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 open Filter Set
 open scoped BigOperators Topology NNReal
 noncomputable section

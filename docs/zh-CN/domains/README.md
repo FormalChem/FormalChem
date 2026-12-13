@@ -9,18 +9,18 @@
 ## 状态摘要
 
 <!-- generated:stats:begin -->
-- **11,062** 条内核验证定理
-- **526** 个已证条目，共 **534** 条登记
+- **8,762** 条内核验证定理
+- **400** 个已证条目，共 **408** 条登记
 - **8** 个已审陈述条目 (**18** 条哈希锁定的已审声明)
 - **22** 个登记命名空间（其中 20 个非基础设施域）
 <!-- generated:stats:end -->
 
 <!-- generated:bykind:begin -->
-按条目类型（已验证定理）： `core_library` **9,944** (503 条已证)；`paper` **151** (8 条已证)；`conjecture` **966** (14 条已证 + 1 条已审陈述)；`comparator` **1** (1 条已证 + 7 条已审陈述).
+按条目类型（已验证定理）： `core_library` **7,644** (377 条已证)；`paper` **151** (8 条已证)；`conjecture` **966** (14 条已证 + 1 条已审陈述)；`comparator` **1** (1 条已证 + 7 条已审陈述).
 <!-- generated:bykind:end -->
 
 <!-- generated:bylayer:begin -->
-按层： 第 1 层 —— 66 条已证条目 / 1,263 条定理；第 2 层 —— 189 条已证 + 5 条已审条目 / 4,618 条定理 / 10 条已审声明；第 3 层 —— 126 条已证条目 / 2,067 条定理；第 4 层 —— 145 条已证 + 3 条已审条目 / 3,114 条定理 / 8 条已审声明.
+按层： 第 1 层 —— 42 条已证条目 / 910 条定理；第 2 层 —— 140 条已证 + 5 条已审条目 / 3,806 条定理 / 10 条已审声明；第 3 层 —— 111 条已证条目 / 1,808 条定理；第 4 层 —— 107 条已证 + 3 条已审条目 / 2,238 条定理 / 8 条已审声明.
 <!-- generated:bylayer:end -->
 
 两点数字之外的事实。第一，第一版地基目录已关闭：范围内模块均已并入 `ChemPaperLib/`，未并入的少数模块标为超出范围，目录中不再有待做目标。第二，`Megatheorems` 未登记任何公理，因此全部已证条目都处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`）。
@@ -30,29 +30,29 @@
 <!-- generated:matrix:begin -->
 | 学科域 | 层 | 已证条目 | 已审条目 | 已验证定理 | 已审声明 |
 |---|:---:|---:|---:|---:|---:|
-| `Foundations` | 1 | 25 | 0 | 376 | 0 |
-| `Dynamics` | 1 | 22 | 0 | 440 | 0 |
-| `Composition` | 1 | 18 | 0 | 445 | 0 |
+| `Foundations` | 1 | 16 | 0 | 242 | 0 |
+| `Dynamics` | 1 | 15 | 0 | 339 | 0 |
+| `Composition` | 1 | 11 | 0 | 329 | 0 |
 | `Megatheorems` | 1 | 0 | 0 | 0 | 0 |
-| `Meta` | 1 | 1 | 0 | 2 | 0 |
-| `Structure` | 2 | 30 | 1 | 798 | 2 |
-| `QuantumChemistry` | 2 | 33 | 1 | 981 | 2 |
-| `Thermodynamics` | 2 | 34 | 1 | 720 | 2 |
-| `StatisticalMechanics` | 2 | 30 | 1 | 746 | 2 |
-| `Kinetics` | 2 | 36 | 1 | 748 | 2 |
-| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 625 | 0 |
-| `OrganicAndInorganic` | 3 | 27 | 0 | 482 | 0 |
-| `Biochemistry` | 3 | 26 | 0 | 417 | 0 |
-| `AnalyticalChemistry` | 3 | 25 | 0 | 422 | 0 |
-| `NuclearAndRadiochemistry` | 3 | 21 | 0 | 340 | 0 |
-| `ComputationalChemistry` | 3 | 27 | 0 | 406 | 0 |
-| `SurfaceAndCatalysis` | 4 | 25 | 0 | 464 | 0 |
-| `Electrochemistry` | 4 | 27 | 1 | 772 | 2 |
-| `MaterialsAndSolidState` | 4 | 23 | 0 | 423 | 0 |
-| `PolymerAndSoftMatter` | 4 | 23 | 2 | 530 | 6 |
-| `ChemicalEngineering` | 4 | 24 | 0 | 471 | 0 |
-| `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 454 | 0 |
-| **合计** | | **526** | **8** | **11,062** | **18** |
+| `Meta` | 1 | 0 | 0 | 0 | 0 |
+| `Structure` | 2 | 25 | 1 | 693 | 2 |
+| `QuantumChemistry` | 2 | 25 | 1 | 845 | 2 |
+| `Thermodynamics` | 2 | 22 | 1 | 532 | 2 |
+| `StatisticalMechanics` | 2 | 24 | 1 | 652 | 2 |
+| `Kinetics` | 2 | 25 | 1 | 583 | 2 |
+| `SpectroscopyAndPhotochemistry` | 2 | 19 | 0 | 501 | 0 |
+| `OrganicAndInorganic` | 3 | 24 | 0 | 435 | 0 |
+| `Biochemistry` | 3 | 24 | 0 | 387 | 0 |
+| `AnalyticalChemistry` | 3 | 22 | 0 | 361 | 0 |
+| `NuclearAndRadiochemistry` | 3 | 17 | 0 | 267 | 0 |
+| `ComputationalChemistry` | 3 | 24 | 0 | 358 | 0 |
+| `SurfaceAndCatalysis` | 4 | 13 | 0 | 254 | 0 |
+| `Electrochemistry` | 4 | 19 | 1 | 417 | 2 |
+| `MaterialsAndSolidState` | 4 | 19 | 0 | 359 | 0 |
+| `PolymerAndSoftMatter` | 4 | 18 | 2 | 436 | 6 |
+| `ChemicalEngineering` | 4 | 17 | 0 | 350 | 0 |
+| `EnvironmentalAndGeochemistry` | 4 | 21 | 0 | 422 | 0 |
+| **合计** | | **400** | **8** | **8,762** | **18** |
 <!-- generated:matrix:end -->
 
 ## 逐域页面（英文）

@@ -5,7 +5,7 @@ import Papers.ComplexBalancedGAC.StoichiometricClass
 
 namespace Papers.ComplexBalancedGAC.GeneralGAC
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics Papers.ComplexBalancedGAC.Core Set Filter
+open Chemlib.Kinetics Chemlib.Dynamics Papers.ComplexBalancedGAC.Core Set Filter
 open scoped BigOperators Topology NNReal
 noncomputable section
 

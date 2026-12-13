@@ -3,7 +3,7 @@ import Conjectures.CatalysisHopfERK.FeliuKaihnsa.Crossing
 
 namespace CatalysisHopfERK.FeliuKaihnsa
 
-open ChemPaperLib.Kinetics Filter Matrix Polynomial
+open Chemlib.Kinetics Filter Matrix Polynomial
 open scoped Topology
 noncomputable section
 
@@ -53,7 +53,7 @@ theorem net4_branch {s : ℝ} (hs : 0 < s) (hA : 0 < leafA s) (hn : 29*s^2-2 ≠
     fin_cases i <;> norm_num [rates4,leafRate]; positivity
   · funext i
     rw [ReactionNetwork.massActionVF_apply]
-    fin_cases i <;> norm_num [net4,ReactionNetwork.rxnVec,ChemPaperLib.Kinetics.monomial,
+    fin_cases i <;> norm_num [net4,ReactionNetwork.rxnVec,Chemlib.Kinetics.monomial,
       Fin.sum_univ_succ,Fin.prod_univ_succ,leafState,rates4,leafRate] <;> field_simp <;> ring
   · rw [net4_stoich]
     norm_num [net4State,leafState,leafA]
@@ -65,7 +65,7 @@ theorem net4_branch {s : ℝ} (hs : 0 < s) (hA : 0 < leafA s) (hn : 29*s^2-2 ≠
       ext i j
       rw [jac_flux _ hp]
       fin_cases i <;> fin_cases j <;>
-        norm_num [net4,ReactionNetwork.rxnVec,flux,ChemPaperLib.Kinetics.monomial,
+        norm_num [net4,ReactionNetwork.rxnVec,flux,Chemlib.Kinetics.monomial,
           Fin.sum_univ_succ,Fin.prod_univ_succ,leafState,rates4,leafRate] <;> field_simp <;> ring
     rw [H,Matrix.charpoly,Matrix.det_fin_three]
     apply Polynomial.funext

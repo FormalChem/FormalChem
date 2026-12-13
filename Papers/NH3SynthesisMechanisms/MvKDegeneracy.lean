@@ -18,7 +18,7 @@ The measured exchange rate includes a constant probability of recombinative esca
 
 namespace Papers.NH3SynthesisMechanisms.MvKDegeneracy
 
-open ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
+open Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 open Filter Set
 open scoped Topology
 

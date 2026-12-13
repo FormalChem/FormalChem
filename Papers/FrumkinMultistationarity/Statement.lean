@@ -5,7 +5,7 @@ import Papers.FrumkinMultistationarity.WitnessA6Eta0
 
 namespace Papers.FrumkinMultistationarity
 
-open ChemPaperLib.Dynamics ChemPaperLib.SurfaceAndCatalysis
+open Chemlib.Dynamics Chemlib.SurfaceAndCatalysis
 
 open Set Filter Matrix
 open scoped BigOperators Topology Matrix

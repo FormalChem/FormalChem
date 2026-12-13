@@ -3,7 +3,7 @@ import Conjectures.CatalysisHopfERK.ERK.Stoichiometry
 import Conjectures.CatalysisHopfERK.ERK.RootIntervals
 
 namespace CatalysisHopfERK.ERK.KonZeroWitness
-open ChemPaperLib.Kinetics Matrix
+open Chemlib.Kinetics Matrix
 noncomputable section
 
 def rates : Rates (Fin 17) := ![510,1,50,1,2,11/10,1,10,5,100,20,1,101/2,100,102,1,50]

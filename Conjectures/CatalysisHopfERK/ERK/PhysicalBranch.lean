@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
 namespace CatalysisHopfERK.ERK
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 noncomputable section
 
 theorem ode_of_kineticRelations {k : Rates (Fin 18)} {x : State} (hk : Admissible k)

@@ -2,7 +2,7 @@ import Conjectures.CatalysisHopfERK.ERK.PhysicalBranch
 import Mathlib.Analysis.Calculus.Deriv.Prod
 
 namespace CatalysisHopfERK.ERK.Parameters
-open ChemPaperLib.Kinetics
+open Chemlib.Kinetics
 noncomputable section
 
 variable {a : Parameters}

@@ -2,7 +2,7 @@ import Conjectures.CatalysisHopfERK.FeliuKaihnsa.Spectral
 
 namespace CatalysisHopfERK.FeliuKaihnsa
 
-open ChemPaperLib.Kinetics Matrix Polynomial
+open Chemlib.Kinetics Matrix Polynomial
 noncomputable section
 
 def netLV : ReactionNetwork (Fin 3) (Fin 7) (Fin 5) where
@@ -32,13 +32,13 @@ theorem netLV_equilibrium : netLV.IsPosEquilibrium netLVRates netLVState := by
     fin_cases i <;> norm_num [netLVState]
   · funext i
     rw [ReactionNetwork.massActionVF_apply]
-    fin_cases i <;> norm_num [netLV, ReactionNetwork.rxnVec, Fin.sum_univ_succ, Fin.prod_univ_succ, ChemPaperLib.Kinetics.monomial, netLVRates, netLVState]
+    fin_cases i <;> norm_num [netLV, ReactionNetwork.rxnVec, Fin.sum_univ_succ, Fin.prod_univ_succ, Chemlib.Kinetics.monomial, netLVRates, netLVState]
 
 theorem netLV_jacobian : massActionJac netLV netLVRates netLVState =
     !![0, -1, 0; 1, -1, 1; 0, 2, -2] := by
   ext i j
   rw [jac_flux _ netLV_equilibrium.1]
-  fin_cases i <;> fin_cases j <;> norm_num [flux, netLV, ReactionNetwork.rxnVec, Fin.sum_univ_succ, Fin.prod_univ_succ, ChemPaperLib.Kinetics.monomial, netLVRates, netLVState]
+  fin_cases i <;> fin_cases j <;> norm_num [flux, netLV, ReactionNetwork.rxnVec, Fin.sum_univ_succ, Fin.prod_univ_succ, Chemlib.Kinetics.monomial, netLVRates, netLVState]
 
 theorem netLV_charpoly : (massActionJac netLV netLVRates netLVState).charpoly =
     X^3+3*X^2+X+2 := by
@@ -173,13 +173,13 @@ theorem lvUnit_equilibrium : netLV'.IsPosEquilibrium lvUnitRates netLVState := b
     rw [ReactionNetwork.massActionVF_apply, sum_surviving (n := 4)]
     fin_cases i <;> norm_num [lvUnitRates, netLVState, removeReaction, Fin.sum_univ_succ,
       netLV_survivor_0, netLV_survivor_1, netLV_survivor_2, netLV_survivor_3, netLV,
-      ReactionNetwork.rxnVec, ChemPaperLib.Kinetics.monomial, Fin.prod_univ_succ]
+      ReactionNetwork.rxnVec, Chemlib.Kinetics.monomial, Fin.prod_univ_succ]
 
 theorem lvUnit_charpoly : (massActionJac netLV' lvUnitRates netLVState).charpoly =
     (X+1)*(X^2+1) := by
   rw [netLVDeleted_charpoly lvUnit_equilibrium]
   norm_num [flux, lvUnitRates, netLVState, removeReaction, netLV_survivor_0, netLV,
-    ChemPaperLib.Kinetics.monomial, Fin.prod_univ_succ]
+    Chemlib.Kinetics.monomial, Fin.prod_univ_succ]
 
 theorem lvUnit_pair : HasPurelyImaginaryStoichEigenvalue netLV' lvUnitRates netLVState := by
   refine ⟨1,zero_lt_one,root_isStoich _ lvUnit_equilibrium.1 (by simp) ?_⟩

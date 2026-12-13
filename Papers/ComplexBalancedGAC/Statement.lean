@@ -7,7 +7,7 @@ import Papers.ComplexBalancedGAC.GeneralGAC
 
 namespace Papers.ComplexBalancedGAC
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 
 open scoped BigOperators Topology
 noncomputable section

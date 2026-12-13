@@ -5,7 +5,7 @@ import Papers.ElectrocatalysisHER_OER.OERMonotonicity
 
 namespace Papers.ElectrocatalysisHER_OER
 
-open ChemPaperLib.Dynamics ChemPaperLib.SurfaceAndCatalysis ChemPaperLib.Electrochemistry ChemPaperLib.Thermodynamics
+open Chemlib.Dynamics Chemlib.SurfaceAndCatalysis Chemlib.Electrochemistry Chemlib.Thermodynamics
 
 open Set
 open scoped BigOperators

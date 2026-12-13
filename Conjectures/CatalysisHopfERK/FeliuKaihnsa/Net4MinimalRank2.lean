@@ -2,7 +2,7 @@ import Conjectures.CatalysisHopfERK.FeliuKaihnsa.Spectral
 
 namespace CatalysisHopfERK.FeliuKaihnsa
 
-open ChemPaperLib.Kinetics Matrix Polynomial
+open Chemlib.Kinetics Matrix Polynomial
 noncomputable section
 
 def net4 : ReactionNetwork (Fin 3) (Fin 5) (Fin 4) where
@@ -32,13 +32,13 @@ theorem net4_equilibrium : net4.IsPosEquilibrium net4Rates net4State := by
     fin_cases i <;> norm_num [net4State]
   · funext i
     rw [ReactionNetwork.massActionVF_apply]
-    fin_cases i <;> norm_num [net4, ReactionNetwork.rxnVec, Fin.sum_univ_succ, Fin.prod_univ_succ, ChemPaperLib.Kinetics.monomial, net4Rates, net4State]
+    fin_cases i <;> norm_num [net4, ReactionNetwork.rxnVec, Fin.sum_univ_succ, Fin.prod_univ_succ, Chemlib.Kinetics.monomial, net4Rates, net4State]
 
 theorem net4_jacobian : massActionJac net4 net4Rates net4State =
     !![13/21, 47/21, 16/609; -16/21, -11/21, 74/609; 29/21, 58/21, -2/21] := by
   ext i j
   rw [jac_flux _ net4_equilibrium.1]
-  fin_cases i <;> fin_cases j <;> norm_num [flux, net4, ReactionNetwork.rxnVec, Fin.sum_univ_succ, Fin.prod_univ_succ, ChemPaperLib.Kinetics.monomial, net4Rates, net4State]
+  fin_cases i <;> fin_cases j <;> norm_num [flux, net4, ReactionNetwork.rxnVec, Fin.sum_univ_succ, Fin.prod_univ_succ, Chemlib.Kinetics.monomial, net4Rates, net4State]
 
 theorem net4_charpoly : (massActionJac net4 net4Rates net4State).charpoly =
     X*(X^2+1) := by

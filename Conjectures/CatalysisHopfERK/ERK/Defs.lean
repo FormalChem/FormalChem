@@ -1,10 +1,10 @@
-import ChemPaperLib.Kinetics.MassAction
+import Chemlib.Kinetics.MassAction
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic
 
 namespace CatalysisHopfERK.ERK
 
-open ChemPaperLib.Kinetics Matrix
+open Chemlib.Kinetics Matrix
 open scoped BigOperators
 noncomputable section
 

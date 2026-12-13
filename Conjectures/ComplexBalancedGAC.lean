@@ -1,9 +1,9 @@
-import ChemPaperLib.Kinetics.MassAction
-import ChemPaperLib.Dynamics.Flow
+import Chemlib.Kinetics.MassAction
+import Chemlib.Dynamics.Flow
 
 namespace Conjectures
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 
 /-- The global attractor conjecture for finite complex-balanced mass-action networks. -/
 def ComplexBalancedGAC (S C R : Type*) [Fintype S] [Fintype C] [Fintype R]

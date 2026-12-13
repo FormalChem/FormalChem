@@ -1,9 +1,9 @@
-import ChemPaperLib.Kinetics.MassAction
-import ChemPaperLib.Dynamics.Flow
+import Chemlib.Kinetics.MassAction
+import Chemlib.Dynamics.Flow
 
 namespace Papers.ComplexBalancedGAC
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 
 open scoped BigOperators Topology
 noncomputable section
@@ -12,7 +12,7 @@ variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
   [DecidableEq S] [DecidableEq C] [DecidableEq R]
 
 abbrev ComplexBalancedGACAt (N : ReactionNetwork S C R) (k : Rates R) (x₀ : S → ℝ) : Prop :=
-  ChemPaperLib.Dynamics.ComplexBalancedGACAt N k x₀
+  Chemlib.Dynamics.ComplexBalancedGACAt N k x₀
 
 /-- The stoichiometric space of one merged embedded linkage class (Wiuf Section 3). -/
 def embeddedClassStoich (N : ReactionNetwork S C R) (σ : Finset S)

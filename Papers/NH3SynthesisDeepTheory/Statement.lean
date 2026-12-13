@@ -115,7 +115,7 @@ theorem non_che_bounded_field_breakthrough_iff (P : PCET) (U₀ : ℝ) (eq : Sta
   DynamicInterfaceAndNonCHE.non_che_bounded_field_breakthrough_iff P U₀ eq M ha₁ ha₂ hM
 
 theorem hydride_imide_amide_stoichiometric_closure :
-    ChemPaperLib.Foundations.Stoichiometry.ElementBalanced loopAtoms
+    Chemlib.Foundations.Stoichiometry.ElementBalanced loopAtoms
       (Matrix.of fun s r => loopChange r s) ∧
     loopChange .nitridation + loopChange .imideHydrogenation = loopChange .net ∧
     (1 : ℤ) • loopChange .nitridation + (2 : ℤ) • loopChange .amideFormation +

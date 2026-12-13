@@ -15,7 +15,8 @@ from pathlib import Path, PurePosixPath
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = Path("ChemPaperLib/Megatheorems/registry.yaml")
+UPSTREAM = Path(".lake/packages/chemlib")
+REGISTRY = UPSTREAM / "Chemlib/Megatheorems/registry.yaml"
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 DOMAINS = [
     "Foundations", "Structure", "QuantumChemistry", "Thermodynamics", "StatisticalMechanics",
@@ -115,9 +116,9 @@ def registry_entries(path):
     for entry in entries:
         require(isinstance(entry, dict), "invalid megatheorem entry")
         name, module = entry.get("axiom_name"), entry.get("module")
-        require(identifier(name) and name.startswith("ChemPaperLib.Megatheorems.") and name not in seen,
+        require(identifier(name) and name.startswith("Chemlib.Megatheorems.") and name not in seen,
                 "invalid or duplicate megatheorem axiom name")
-        require(identifier(module) and module.startswith("ChemPaperLib.Megatheorems."),
+        require(identifier(module) and module.startswith("Chemlib.Megatheorems."),
                 "invalid megatheorem module")
         require(all(nonempty(entry.get(k)) for k in ("reference", "justification", "review_record")),
                 "missing megatheorem audit details")
@@ -152,8 +153,9 @@ def validate_entries():
                        (ROOT / "lean-toolchain").read_text())
     require(pin, "expected a pinned Lean release in lean-toolchain")
     for key, expected in {
-        "project": "FormalChem", "core_library": "ChemPaperLib", "license": "Apache-2.0",
-        "lean_version": pin[2], "toolchain": pin[1], "domains": DOMAINS,
+        "project": "FormalChem", "core_library": "FormalChem", "license": "Apache-2.0",
+        "upstream_core_library": "Chemlib", "upstream_repo": "FormalChem/chemlib",
+        "upstream_rev": "v0.5.0", "lean_version": pin[2], "toolchain": pin[1], "domains": DOMAINS,
     }.items():
         require(data.get(key) == expected, f"invalid {key}")
     require(isinstance(data.get("entries"), list), "expected entries list")
@@ -305,6 +307,8 @@ def lean_tokens(source):
             return
         pos = match.end()
         token = match[0]
+        if token.startswith("--"):
+            continue
         if token == "/-":
             depth = 1
             for delimiter in COMMENT.finditer(source, pos):
@@ -424,10 +428,13 @@ def lean_findings(source, core, attribute_scopes, names):
             if tokens[module] == "all":
                 issues.append("import all")
                 module += 1
-            if core and module < len(tokens) and tokens[module].strip("«»") in {
-                "Papers", "Conjectures", "ComparatorChallenges",
-            }:
-                issues.append("core import")
+            if core and module < len(tokens):
+                name = next(lean_names(tokens, module), "")
+                root = name.split(".")[0]
+                if root in {"Papers", "Conjectures", "ComparatorChallenges", "GAC"}:
+                    issues.append("core import")
+                if name == "Mathlib":
+                    issues.append("bare Mathlib import")
         elif word == "@[" or (word == "attribute" and tokens[i + 1:i + 2] == ["["]):
             heads, end = attribute_list(tokens, i + (1 if word == "@[" else 2))
             issues.extend(name for name, _ in heads if name in {"csimp", "extern"})
@@ -446,16 +453,28 @@ def lean_findings(source, core, attribute_scopes, names):
             yield issue, source.count("\n", 0, offset) + 1
 
 
+def check_modules():
+    local = ROOT / "FormalChem"
+    upstream = ROOT / UPSTREAM / "Chemlib"
+    require(upstream.is_dir(), "missing chemlib dependency, run lake resolve-deps")
+    for path in sorted(local.rglob("*.lean")):
+        relative = path.relative_to(local)
+        require(not (upstream / relative).exists(), f"duplicate module: {relative}")
+    require(not list(lean_tokens((ROOT / "FormalChem.lean").read_text())),
+            "FormalChem.lean must be an empty facade")
+
+
 def check_lean_sources(git_files, proved_files, registered):
-    core = ROOT / "ChemPaperLib"
+    core = ROOT / "FormalChem"
     vendor = ROOT / "vendor/openai-math-persistence/lean"
-    sources = {ROOT / p for p in git_files if p.suffix == ".lean"}
-    for name in ("ChemPaperLib", "Papers", "Conjectures", "ComparatorChallenges"):
+    sources = {ROOT / p for p in git_files if p.suffix == ".lean" and p.parts[0] != "roadmap"}
+    for name in ("FormalChem", "Papers", "Conjectures", "ComparatorChallenges"):
         sources.update((ROOT / name).rglob("*.lean"))
     sources.update(vendor.rglob("*.lean"))
     sources.update(proved_files)
-    sources.add(ROOT / "ChemPaperLib.lean")
-    mega = core / "Megatheorems"
+    sources.add(ROOT / "FormalChem.lean")
+    mega = ROOT / UPSTREAM / "Chemlib/Megatheorems"
+    sources.update(mega.rglob("*.lean"))
     axioms = dict.fromkeys(registered, "axiom")
     local_names = {}
     attribute_scopes = {}
@@ -470,8 +489,9 @@ def check_lean_sources(git_files, proved_files, registered):
             print(f"[lean-source] {path.relative_to(ROOT)}:1")
             good = False
             continue
-        core_source = path.is_relative_to(core) or path == ROOT / "ChemPaperLib.lean"
-        proof_source = path in proved_files or core_source or path.is_relative_to(vendor)
+        core_source = path.is_relative_to(core) or path == ROOT / "FormalChem.lean"
+        proof_source = (path in proved_files or core_source or path.is_relative_to(vendor)
+                        or path.is_relative_to(mega))
         for token, line in lean_findings(path.read_text(encoding="utf-8"), core_source,
                                          attribute_scopes.get(path), axioms | local_names.get(path, {})):
             if token in {"sorry", "admit"} and not proof_source:
@@ -553,6 +573,7 @@ def main():
     files = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
                                     cwd=ROOT)
     paths = sorted({Path(os.fsdecode(p)) for p in files.split(b"\0") if p})
+    check_modules()
     hashes_ok = check_statement_hashes()
     if not check_hygiene(paths) or not hashes_ok:
         return 1
@@ -572,6 +593,9 @@ def main():
         except (OSError, ValueError) as exc:
             print(f"[sync] {filename}: {exc}", flush=True)
             good = False
+    if good:
+        from audit import check_audit
+        check_audit(ROOT, entries, kernel=not args.skip_axioms)
     if not args.skip_axioms and not verify_kernel(entries):
         good = False
     return 0 if good else 1
@@ -580,5 +604,5 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, KeyError, yaml.YAMLError, subprocess.CalledProcessError) as error:
         sys.exit(f"[audit] {error}")

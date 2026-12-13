@@ -2,7 +2,7 @@ import Papers.ComplexBalancedGAC.WiufClassCoercivity
 
 namespace Papers.ComplexBalancedGAC.WiufExclusion
 
-open ChemPaperLib.Kinetics ChemPaperLib.Dynamics
+open Chemlib.Kinetics Chemlib.Dynamics
 open Papers.ComplexBalancedGAC.WiufChetaevInequalities
 open Papers.ComplexBalancedGAC.WiufClassCoercivity
 open Set Filter

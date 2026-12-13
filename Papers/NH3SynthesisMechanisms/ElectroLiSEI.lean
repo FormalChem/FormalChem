@@ -1,6 +1,6 @@
 import Papers.NH3SynthesisMechanisms.Common
-import ChemPaperLib.Electrochemistry.ButlerVolmer
-import ChemPaperLib.Electrochemistry.NernstEquation
+import Chemlib.Electrochemistry.ButlerVolmer
+import Chemlib.Electrochemistry.NernstEquation
 
 /-!
 # Electrochemical competition in ammonia synthesis
@@ -20,7 +20,7 @@ forward alloy nitridation.
 
 namespace Papers.NH3SynthesisMechanisms.ElectroLiSEI
 
-open ChemPaperLib.Electrochemistry Filter Set
+open Chemlib.Electrochemistry Filter Set
 open scoped Topology
 
 noncomputable section

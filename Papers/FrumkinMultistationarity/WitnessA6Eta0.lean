@@ -6,7 +6,7 @@ import Mathlib.Tactic
 
 namespace Papers.FrumkinMultistationarity.WitnessA6Eta0
 
-open ChemPaperLib.SurfaceAndCatalysis Set Matrix
+open Chemlib.SurfaceAndCatalysis Set Matrix
 open scoped BigOperators Topology Matrix
 noncomputable section
 
