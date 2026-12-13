@@ -30,7 +30,7 @@ A verification claim covers the Lean statement and its proof, not the surroundin
 
 ## 1. Companion papers with released PDFs and Zenodo DOIs
 
-Each frontier conjecture suite in this section has a self-contained companion paper, with the page count of the published PDF in its row. Every PDF is publicly released on GitHub Release [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3), each with a permanent Zenodo DOI, in-tree LaTeX source (`paper/main.tex`) and a GitHub-native [`DERIVATION.md`](README.md#companion-papers-and-frontier-conjecture-derivations) walkthrough. The theorem column counts the kernel-verified declarations registered in [`formalization.yaml`](formalization.yaml); the description column states each suite's registered result description.
+Each frontier conjecture suite in this section has a self-contained companion paper, with the page count of the published PDF in its row. Every PDF is publicly released on GitHub Release [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3), each with a permanent Zenodo DOI, in-tree LaTeX source (`paper/main.tex`) and a GitHub-native [`DERIVATION.md`](README.md#papers-and-derivations) walkthrough. The theorem column counts the kernel-verified declarations registered in [`formalization.yaml`](formalization.yaml); the description column states each suite's registered result description.
 
 <!-- generated:papers-table:1:begin -->
 | # | Suite | Registered result description | Domain | Thms | Pages | PDF (`papers-v0.3`) | Zenodo DOI | LaTeX | Derivation |

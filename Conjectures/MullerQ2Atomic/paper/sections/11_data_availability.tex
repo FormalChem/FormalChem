@@ -45,13 +45,16 @@ All steps are single-threaded, CPU-only, and use no GPU or cluster resource.
 
 {\footnotesize
 \begin{verbatim}
-# 1) Lean compilation and axiom audit (4 modules)
-mkdir -p /tmp/muller_lean
-lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false \
-  -o /tmp/muller_lean/MullerQ2NeonContinuum.olean \
-  Conjectures/MullerQ2Atomic/Lean/MullerQ2NeonContinuum.lean
-LEAN_PATH=/tmp/muller_lean:$(lake env printenv LEAN_PATH) \
-  ./scripts/verify_axioms.sh MullerQ2NeonContinuum
+# 1) Lean compilation, axiom audit, and full repository check (4 modules)
+lake build Conjectures.MullerQ2Atomic.Main
+bash scripts/verify_axioms.sh --profile standard_only \
+  Conjectures.MullerQ2Atomic.MullerQ2NeonContinuum \
+  MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof \
+  MullerQ2NeonContinuum.NeonContinuumModel.muller_lower \
+  MullerQ2NeonContinuum.NeonContinuumModel.exact_upper \
+  MullerQ2NeonContinuum.finite_charge_cutoff \
+  MullerQ2NeonContinuum.neon_continuum_model_nonvacuous
+python3 -B scripts/check_repo.py
 
 # 2) 105-digit Sturmian interval certificate (~20 min, one core)
 cd Conjectures/MullerQ2Atomic/ne_continuum_cert

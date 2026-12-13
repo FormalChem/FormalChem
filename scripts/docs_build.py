@@ -244,7 +244,7 @@ def render_papers_table(reg: Registry, section: str, lang: str, previous: str,
         for line in previous.splitlines():
             cells = split_row(line)
             if len(cells) >= 3 and cells[0].startswith("`"):
-                kept[cells[0].strip("`")] = cells[2]
+                kept[cells[0].strip("`")] = unescape_cell(cells[2])
         headers = (
             "ID",
             label(lang, "Suite", "套件"),
@@ -259,7 +259,7 @@ def render_papers_table(reg: Registry, section: str, lang: str, previous: str,
             path = entry["path"].rstrip("/") + "/"
             title = kept.get(entry["id"]) or entry.get("title", "").strip()
             lines.append(
-                f"| `{entry['id']}` | [`{path}`]({path}) | {title} | "
+                f"| `{entry['id']}` | [`{path}`]({path}) | {escape_cell(title)} | "
                 f"`{entry['domain']}` | {number(reg.verified(entry))} |"
             )
         return "\n".join(lines)
@@ -703,10 +703,22 @@ def render_ledger_table(structures: Structures, domain: str, lang: str,
     return "\n".join(lines)
 
 
+def escape_cell(text: str) -> str:
+    return re.sub(r"(?<!\\)\|", r"\\|", text)
+
+
+def unescape_cell(text: str) -> str:
+    return text.replace(r"\|", "|")
+
+
 def split_row(line: str) -> list[str]:
-    if not line.startswith("|"):
+    stripped = line.strip()
+    if not stripped.startswith("|"):
         return []
-    cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+    inner = stripped[1:]
+    if inner.endswith("|") and not inner.endswith(r"\|"):
+        inner = inner[:-1]
+    cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", inner)]
     if all(set(cell) <= set("-: ") for cell in cells if cell):
         return []
     return cells

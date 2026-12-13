@@ -30,7 +30,7 @@
 
 ## 1. 已发布 PDF 与永久 Zenodo DOI 的伴随论文
 
-前沿猜想配有独立伴随论文，页数与定理数见下表。全部 PDF 均已在 GitHub Release [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) 公开生效，每篇均配有永久 Zenodo DOI、仓内 LaTeX 源码（`paper/main.tex`）及 GitHub 原生 [`DERIVATION.md`](README.zh-CN.md#伴随论文与前沿猜想推导总览) 推导导读。定理列为 [`formalization.yaml`](formalization.yaml) 中登记的内核验证声明数；描述列给出该套件的登记结果描述。
+前沿猜想配有独立伴随论文，页数与定理数见下表。全部 PDF 均已在 GitHub Release [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) 公开生效，每篇均配有永久 Zenodo DOI、仓内 LaTeX 源码（`paper/main.tex`）及 GitHub 原生 [`DERIVATION.md`](README.zh-CN.md#论文与推导) 推导导读。定理列为 [`formalization.yaml`](formalization.yaml) 中登记的内核验证声明数；描述列给出该套件的登记结果描述。
 
 <!-- generated:papers-table:1:begin -->
 | # | 套件 | 登记结果描述 | 域 | 定理数 | 页数 | PDF（`papers-v0.3`） | Zenodo DOI | LaTeX 源码 | 推导导读 |
