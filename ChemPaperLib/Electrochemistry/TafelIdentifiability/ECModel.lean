@@ -1,4 +1,26 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations
+
+/-!
+# Electrochemical and chemical steps in the EC model
+
+## ModelAssumptions
+
+- **Premise structure**: `ECParams` (13 local fields — `k1p0`, `k1m0`, `kc`, `kcm`, `β1`, `f`,
+  `k1p0_pos`, `k1m0_pos`, `kc_pos`, `kcm_pos`, `β1_pos`, `β1_lt_one`, `f_pos`; no parent).
+- **Physical idealizations**: A reversible electrochemical step and a chemical step exchange one
+  surface intermediate.
+- **Validity regime**: Positive concentration and rates give interior coverage for real
+  dimensionless bias `f * η`.
+- **Failure modes**: Omitting reverse chemistry changes the balance. At zero concentration the
+  irreversible model gives zero current.
+- **Regime-independent results**: The steady coverage formula follows by solving a linear equation
+  with nonzero total rate.
+-/
 
 namespace ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel
 
@@ -7,12 +29,20 @@ open scoped Topology
 
 noncomputable section
 
+/-- Positive reversible electrochemical and chemical rates with a transfer coefficient in the open
+  unit interval. -/
 structure ECParams where
+  /-- Reference forward electrochemical rate coefficient. -/
   k1p0 : ℝ
+  /-- Reference reverse electrochemical rate coefficient. -/
   k1m0 : ℝ
+  /-- Forward chemical rate coefficient. -/
   kc : ℝ
+  /-- Reverse chemical rate coefficient. -/
   kcm : ℝ
+  /-- Electrochemical transfer coefficient. -/
   β1 : ℝ
+  /-- Factor converting overpotential to a dimensionless bias. -/
   f : ℝ
   k1p0_pos : 0 < k1p0
   k1m0_pos : 0 < k1m0
@@ -24,8 +54,10 @@ structure ECParams where
 
 variable (p : ECParams)
 
+/-- Forward electrochemical coefficient at the applied bias. -/
 def ecK1p := bvForward p.k1p0 p.β1 p.f
 
+/-- Reverse electrochemical coefficient at the applied bias. -/
 def ecK1m := bvReverse p.k1m0 p.β1 p.f
 
 theorem ecK1p_pos (η : ℝ) : 0 < ecK1p p η :=
@@ -34,10 +66,13 @@ theorem ecK1p_pos (η : ℝ) : 0 < ecK1p p η :=
 theorem ecK1m_pos (η : ℝ) : 0 < ecK1m p η :=
   bvReverse_pos p.k1m0_pos _ _ _
 
+/-- Net rate of electrochemical adsorption. -/
 def ecRate1 (c η θ : ℝ) := c * ecK1p p η * (1 - θ) - ecK1m p η * θ
 
+/-- Net rate of chemical removal of the intermediate. -/
 def ecRate2 (θ : ℝ) := p.kc * θ - p.kcm * (1 - θ)
 
+/-- Steady coverage balancing both reversible steps. -/
 def ecSteadyTheta (c η : ℝ) :=
   (c * ecK1p p η + p.kcm) / (c * ecK1p p η + ecK1m p η + p.kc + p.kcm)
 
@@ -69,6 +104,7 @@ theorem ecSteadyTheta_unique {c η θ : ℝ} (hc : 0 < c)
   unfold ecRate1 ecRate2 at h
   linarith only [h]
 
+/-- Net electrochemical current at steady coverage. -/
 def ecSteadyCurrent (c η : ℝ) := ecRate1 p c η (ecSteadyTheta p c η)
 
 theorem ecSteadyCurrent_eq_closed_form {c : ℝ} (hc : 0 < c) (η : ℝ) :
@@ -79,6 +115,7 @@ theorem ecSteadyCurrent_eq_closed_form {c : ℝ} (hc : 0 < c) (η : ℝ) :
   field_simp [(steadyDen_pos p hc η).ne']
   ring
 
+/-- Positive equilibrium concentration balancing the products of the rate constants. -/
 def ECParams.ThermodynamicallyConsistent (p : ECParams) (cEq : ℝ) : Prop :=
   0 < cEq ∧ cEq * p.k1p0 * p.kc = p.k1m0 * p.kcm
 
@@ -105,9 +142,11 @@ theorem ecSteadyCurrent_pos_of_eta_pos {cEq η : ℝ} (h : p.ThermodynamicallyCo
   exact mul_pos (div_pos (mul_pos (mul_pos h.1 (ecK1p_pos p η)) p.kc_pos) (steadyDen_pos p h.1 η))
     (sub_pos.mpr (Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos (neg_lt_zero.mpr p.f_pos) hη)))
 
+/-- Steady coverage with the reverse chemical reaction omitted. -/
 def ecIrrev2Theta (c η : ℝ) :=
   c * ecK1p p η / (c * ecK1p p η + ecK1m p η + p.kc)
 
+/-- Steady current with the reverse chemical reaction omitted. -/
 def ecIrrev2Current (c η : ℝ) :=
   c * ecK1p p η * p.kc / (c * ecK1p p η + ecK1m p η + p.kc)
 
@@ -224,7 +263,8 @@ theorem ecIrrev2Current_tendsto_plateau {c : ℝ} (hc : 0 < c) :
 
 theorem apparentAlpha_ecIrrev2Current_tendsto_zero {c : ℝ} (hc : 0 < c) :
     Tendsto (apparentAlpha p.f (ecIrrev2Current p c)) atTop (𝓝 0) := by
-  apply (((reverse_tendsto_zero p).add_const (p.kc * p.β1)).div_atTop (den_tendsto_atTop p hc)).congr
+  apply (((reverse_tendsto_zero p).add_const (p.kc * p.β1)).div_atTop
+      (den_tendsto_atTop p hc)).congr
   exact fun x => (apparentAlpha_ecIrrev2Current p hc x).symm
 
 theorem apparentAlpha_ecSteadyCurrent_of_consistent {cEq η : ℝ}
@@ -240,7 +280,8 @@ theorem apparentAlpha_ecSteadyCurrent_of_consistent {cEq η : ℝ}
   have hd := forwardFlux_deriv p h.1 hs η
   have hfactor (x : ℝ) : ecSteadyCurrent p cEq x = jPlus x * (1 - Real.exp (-1 * p.f * x)) := by
     simpa only [jPlus, s, ← add_assoc, neg_one_mul] using ecSteadyCurrent_factor_backReaction p h x
-  have hcorr := apparentAlpha_reverse_correction (by norm_num : (0 : ℝ) < 1) p.f_pos hη hp hd hfactor
+  have hcorr := apparentAlpha_reverse_correction (by norm_num :
+      (0 : ℝ) < 1) p.f_pos hη hp hd hfactor
   have halpha : apparentAlpha p.f jPlus η = (ecK1m p η + s * p.β1) /
       (cEq * ecK1p p η + ecK1m p η + s) := by
     rw [apparentAlpha_eq_of_hasDerivAt (j := jPlus) hd]

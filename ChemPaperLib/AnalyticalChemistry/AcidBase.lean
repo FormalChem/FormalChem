@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -19,10 +24,30 @@ compared with the analytical concentration.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Acid dissociation constant `Ka` (`ka_pos : 0 < Ka`) and analytical acid concentration `Ca` (`ca_pos : 0 < Ca`) are dimensionless on the fixed standard concentration scale (typically `c° = 1 mol·L⁻¹`); aqueous theorems additionally take `hKw : 0 < Kw` for the dimensionless water ionic product `Kw`, and proton activity `h = hOfPH p` is strictly positive (`hOfPH_pos`).
-- **Model choices**: Treats an ideal dilute aqueous monoprotic acid at constant analytical concentration `Ca` (no titrant dilution) with unit activity coefficients, linking exact aqueous electroneutrality (`cbExactOfH`) to mass-action detailed balance on `acidWaterNetwork`; separately defines the acid-pair approximation (`cbAcidPairOfPH`, `vanSlykeAcidPair`) that neglects free `H⁺` and `OH⁻`.
-- **Validity window**: Exact electroneutrality (`cbExactOfH`, `vanSlykeFull`) applies across all `h > 0` in the ideal-dilute no-dilution regime, whereas the acid-pair approximation (`cbAcidPairOfPH`, `vanSlykeAcidPair`) requires the free-ion buffer contribution `Real.log 10 * (h + Kw / h)` in `vanSlykeFull` to remain negligible relative to `vanSlykeAcidPair` (separately, at `h = Ka`, the derivative `hasDerivAt_vanSlykeFull_at_Ka` carries the free-ion slope factor `1 - Kw / Ka ^ 2`).
-- **Failure modes**: Violating `model : ModelAssumptions Ka Ca` breaks `vanSlykeAcidPair_le_max`, and violating `model` or `hKw : 0 < Kw` breaks `strictMono_cbExactOfPH` and `existsUnique_equilibrium_H_of_cb`, while omitting free ions breaks `cbAcidPairOfPH` at extreme pH where `vanSlykeFull` diverges (`tendsto_vanSlykeFull_atTop`, `tendsto_vanSlykeFull_nhdsGT_zero`). Nevertheless, `pH_hOfPH`, `hOfPH_pH`, `cbExactOfH_iff_chargeBalance`, and `henderson_hasselbalch` (requiring only `0 < Ka` and `0 < h`, independent of `Ca` and `Kw`) still hold.
+- **Dimensions and positivity**: Acid dissociation constant `Ka` (`ka_pos : 0 < Ka`) and analytical
+  acid concentration `Ca` (`ca_pos : 0 < Ca`) are dimensionless on the fixed standard concentration
+  scale (typically `c° = 1 mol·L⁻¹`); aqueous theorems additionally take `hKw : 0 < Kw` for the
+  dimensionless water ionic product `Kw`, and proton activity `h = hOfPH p` is strictly positive
+  (`hOfPH_pos`).
+- **Model choices**: Treats an ideal dilute aqueous monoprotic acid at constant analytical
+  concentration `Ca` (no titrant dilution) with unit activity coefficients, linking exact aqueous
+  electroneutrality (`cbExactOfH`) to mass-action detailed balance on `acidWaterNetwork`;
+  separately defines the acid-pair approximation (`cbAcidPairOfPH`, `vanSlykeAcidPair`) that
+  neglects free `H⁺` and `OH⁻`.
+- **Validity window**: Exact electroneutrality (`cbExactOfH`, `vanSlykeFull`) applies across all
+  `h > 0` in the ideal-dilute no-dilution regime, whereas the acid-pair approximation
+  (`cbAcidPairOfPH`, `vanSlykeAcidPair`) requires the free-ion buffer contribution
+  `Real.log 10 * (h + Kw / h)` in `vanSlykeFull` to remain negligible relative to
+  `vanSlykeAcidPair` (separately, at `h = Ka`, the derivative `hasDerivAt_vanSlykeFull_at_Ka`
+  carries the free-ion slope factor `1 - Kw / Ka ^ 2`).
+- **Failure modes**: Positive `Ka` and `Ca` suffice for `vanSlykeAcidPair_le_max`. Together with
+  positive `Kw` they suffice for `strictMono_cbExactOfPH` and `existsUnique_equilibrium_H_of_cb`.
+  At `Ca = 0` with positive `Ka` and `Kw`, the acid-pair capacity and its bound both vanish, so
+  every positive `h` attains the bound. The exact balance `Cb = Kw / h - h` still increases
+  strictly with pH and has a unique positive `h` for each `Cb`. At extreme pH the acid-pair
+  approximation misses the divergent free-ion contribution (`tendsto_vanSlykeFull_atTop`,
+  `tendsto_vanSlykeFull_nhdsGT_zero`). The pH identities, `cbExactOfH_iff_chargeBalance` and
+  `henderson_hasselbalch` are independent of positivity of `Ca` and `Kw`.
 - **Prerequisite structure**: `ModelAssumptions` (2 local fields; no parent).
 -/
 
@@ -41,25 +66,35 @@ structure ModelAssumptions (Ka Ca : ℝ) : Prop where
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1) :=
   ⟨⟨zero_lt_one, zero_lt_one⟩⟩
 
+/-- Negative base-ten logarithm of proton activity. -/
 def pH (h : ℝ) : ℝ := -Real.logb 10 h
+/-- Negative base-ten logarithm of the acid dissociation constant. -/
 def pKa (Ka : ℝ) : ℝ := -Real.logb 10 Ka
+/-- Proton activity at pH `p`. -/
 def hOfPH (p : ℝ) : ℝ := (10 : ℝ) ^ (-p)
 
+/-- Deprotonated fraction of the acid pair. -/
 def alpha1 (Ka h : ℝ) : ℝ := Ka / (h + Ka)
+/-- Protonated fraction of the acid pair. -/
 def alpha0 (Ka h : ℝ) : ℝ := h / (h + Ka)
 
 /-- Analytical strong-base concentration determined by aqueous electroneutrality. -/
 def cbExactOfH (Ka Kw Ca h : ℝ) : ℝ := Kw / h - h + Ca * alpha1 Ka h
 
+/-- Alias for the full base concentration from charge balance at activity `h`. -/
 abbrev cbExact := cbExactOfH
 
+/-- Full charge balance evaluated at the given pH. -/
 def cbExactOfPH (Ka Kw Ca p : ℝ) : ℝ := cbExactOfH Ka Kw Ca (hOfPH p)
 
+/-- Buffer capacity including the free hydrogen and hydroxide terms. -/
 def vanSlykeFull (Ka Kw Ca h : ℝ) : ℝ :=
   Real.log 10 * (h + Kw / h + Ca * Ka * h / (h + Ka) ^ 2)
 
+/-- Base concentration from acid deprotonation alone at the given pH. -/
 def cbAcidPairOfPH (Ka Ca p : ℝ) : ℝ := Ca * alpha1 Ka (hOfPH p)
 
+/-- Contribution of the acid pair to buffer capacity. -/
 def vanSlykeAcidPair (Ka Ca h : ℝ) : ℝ :=
   Real.log 10 * (Ca * Ka * h / (h + Ka) ^ 2)
 
@@ -223,6 +258,7 @@ def acidWaterNetwork : Kinetics.ReactionNetwork (Fin 4) (Fin 4) (Fin 4) where
   source := id
   target := acidWaterRev
 
+/-- Forward and reverse rate constants for acid dissociation and water ionization, in order. -/
 def acidWaterRates (kaf kar kwf kwr : ℝ) : Kinetics.Rates (Fin 4) :=
   ![kaf, kar, kwf, kwr]
 
@@ -261,7 +297,8 @@ theorem alpha_of_massAction_balance {Ka Ca h ha a : ℝ}
 
 theorem cbExactOfH_of_electroneutrality {kaf kar kwf kwr Ca Cb : ℝ} {x : Fin 4 → ℝ}
     (hkaf : 0 < kaf) (hkar : 0 < kar) (hkwr : 0 < kwr)
-    (hdb : acidWaterNetwork.IsChannelDetailedBalanced acidWaterRev (acidWaterRates kaf kar kwf kwr) x)
+    (hdb : acidWaterNetwork.IsChannelDetailedBalanced acidWaterRev
+        (acidWaterRates kaf kar kwf kwr) x)
     (hmass : x 2 + x 3 = Ca) (hcharge : x 0 + Cb = x 1 + x 3) :
     Cb = cbExactOfH (kaf / kar) (kwf / kwr) Ca (x 0) := by
   obtain ⟨ha, hw⟩ := (acidWaterNetwork_detailedBalance_iff hkar hkwr hdb.1).mp hdb
@@ -364,7 +401,8 @@ theorem existsUnique_equilibrium_H_of_cb {Ka Kw Ca : ℝ}
       (hasDerivAt_cbExactOfPH model.ka_pos Kw Ca p).continuousAt
   obtain ⟨p, hp⟩ := intermediate_value_univ (pH u) (pH (Kw / u)) hc
     (show Cb ∈ Set.Icc _ _ by
-      simpa only [Set.mem_Icc, cbExactOfPH, hOfPH_pH hu, hOfPH_pH hsmall] using And.intro upper lower)
+      simpa only [Set.mem_Icc, cbExactOfPH, hOfPH_pH hu,
+          hOfPH_pH hsmall] using And.intro upper lower)
   refine ⟨hOfPH p, ⟨hOfPH_pos p, hp⟩, ?_⟩
   rintro h ⟨hh, heq⟩
   have hpH : pH h = p := (strictMono_cbExactOfPH model hKw).injective (by
@@ -379,7 +417,8 @@ theorem firstPrinciples_acidBase_witness :
       x 2 + x 3 = 2 ∧ x 0 + 1 = x 1 + x 3 ∧ pH (x 0) = 0 ∧ pKa 1 = 0 := by
   refine ⟨fun _ => 1, ?_, ?_, ?_⟩
   · funext i; fin_cases i <;> rfl
-  · apply (acidWaterNetwork_detailedBalance_iff (by norm_num) (by norm_num) (fun _ => zero_lt_one)).2
+  · apply (acidWaterNetwork_detailedBalance_iff (by norm_num)
+        (by norm_num) (fun _ => zero_lt_one)).2
     norm_num
   · norm_num [pH, pKa]
 

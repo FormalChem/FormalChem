@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.QuantumChemistry.DeterminantExpansion
 import ChemPaperLib.QuantumChemistry.SpinHalf
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
@@ -18,10 +23,26 @@ number the fermionic sector is the corresponding exterior power.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Dimensionless one-particle basis vectors `basis : OrthonormalBasis (Fin d) 𝕜 E`, occupied spin-orbitals `orbitals : Fin n → E`, and scalar amplitudes over `𝕜` (`ℝ` or `ℂ`, `[RCLike 𝕜]`) in a finite `d`-dimensional inner-product space; there are no scalar `*_pos` fields—metric positivity is supplied by `[InnerProductSpace 𝕜 E]` and unit normalization by `orthonormal : Orthonormal 𝕜 orbitals`.
-- **Model choices**: Represents an `n`-electron fermionic state as a single exterior-power wedge product `slater 𝕜 orbitals` in `⋀[𝕜]^n E` over a finite `d`-dimensional one-particle orthonormal basis (`basis`), restricting `ModelAssumptions` to orthonormal occupied spin-orbitals and excluding infinite-dimensional continuous bases and multi-determinant correlation.
-- **Validity window**: No independent dimensionless parameter exists in this exact finite-dimensional exterior-algebra module; non-vanishing requires `n ≤ d` (as in `spin_shell_overfilled` for a single spatial orbital), and `orthonormal` is sufficient for unit normalization (`orthonormal_normalized`, whereas general unit normalization holds whenever the Gram determinant equals `1` by `self_overlap_eq_gram_det`).
-- **Failure modes**: Dropping `orthonormal` invalidates `orthonormal_normalized`, the first conjunct of `modelAssumptions_bridge`, and the equivalence of vanishing with repeated indices in `pauli_iff_repeated` (general states vanish iff orbitals are linearly dependent). However, `overlap_eq_det`, `self_overlap_eq_gram_det`, `electron_permutation`, `electron_exchange`, `repeated_orbitals`, `zero_iff_dependent`, `orbital_transform`, and `antisymmetric_sector_span` all remain valid for arbitrary non-orthonormal orbital families.
+- **Dimensions and positivity**: Dimensionless one-particle basis vectors
+  `basis : OrthonormalBasis (Fin d) 𝕜 E`, occupied spin-orbitals `orbitals : Fin n → E`, and scalar
+  amplitudes over `𝕜` (`ℝ` or `ℂ`, `[RCLike 𝕜]`) in a finite `d`-dimensional inner-product space;
+  there are no scalar `*_pos` fields—metric positivity is supplied by `[InnerProductSpace 𝕜 E]` and
+  unit normalization by `orthonormal : Orthonormal 𝕜 orbitals`.
+- **Model choices**: Represents an `n`-electron fermionic state as a single exterior-power wedge
+  product `slater 𝕜 orbitals` in `⋀[𝕜]^n E` over a finite `d`-dimensional one-particle orthonormal
+  basis (`basis`), restricting `ModelAssumptions` to orthonormal occupied spin-orbitals and
+  excluding infinite-dimensional continuous bases and multi-determinant correlation.
+- **Validity window**: No independent dimensionless parameter exists in this exact
+  finite-dimensional exterior-algebra module; non-vanishing requires `n ≤ d` (as in
+  `spin_shell_overfilled` for a single spatial orbital), and `orthonormal` is sufficient for unit
+  normalization (`orthonormal_normalized`, whereas general unit normalization holds whenever the
+  Gram determinant equals `1` by `self_overlap_eq_gram_det`).
+- **Failure modes**: Dropping `orthonormal` invalidates `orthonormal_normalized`, the first
+  conjunct of `modelAssumptions_bridge`, and the equivalence of vanishing with repeated indices in
+  `pauli_iff_repeated` (general states vanish iff orbitals are linearly dependent). However,
+  `overlap_eq_det`, `self_overlap_eq_gram_det`, `electron_permutation`, `electron_exchange`,
+  `repeated_orbitals`, `zero_iff_dependent`, `orbital_transform`, and `antisymmetric_sector_span`
+  all remain valid for arbitrary non-orthonormal orbital families.
 - **Prerequisite structure**: `ModelAssumptions` (3 local fields; no parent).
 -/
 
@@ -211,7 +232,9 @@ theorem spin_shell_overfilled (v : Fin n → (Fin 2 → ℂ)) (h : 2 < n) : slat
 /-- Finite orthonormal one-particle coordinates and occupied orbitals. -/
 structure ModelAssumptions (𝕜 E : Type*) [RCLike 𝕜] [NormedAddCommGroup E]
     [InnerProductSpace 𝕜 E] (d n : ℕ) where
+  /-- Orthonormal basis of the one-particle space. -/
   basis : OrthonormalBasis (Fin d) 𝕜 E
+  /-- Ordered family of orbitals in the Slater product. -/
   orbitals : Fin n → E
   orthonormal : Orthonormal 𝕜 orbitals
 

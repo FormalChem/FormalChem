@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Kinetics.ArrheniusLaw
 
 /-!
@@ -10,10 +15,26 @@ the differential balance by an integrating factor gives the integrated law.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: First-order rate constant `k` (`s⁻¹`, `rate_pos : 0 < k`), reactant concentration trajectory `c` (`mol·m⁻³` or `mol·L⁻¹`, with `initial_pos : 0 < c 0`), and time `t` (`s`), making `k * t` dimensionless.
-- **Model choices**: Models a closed, constant-volume, isothermal batch reactor governed by a single irreversible first-order differential balance `dc/dt = -k * c(t)` (`balance : IsSolution k c`) over all `t : ℝ`, excluding reverse reactions, side pathways, volume change, and time-varying `k`.
-- **Validity window**: Controlled by the dimensionless elapsed time `k * t` (with halving at `k * t = ln 2` in `half_life_iff`); physically requires a well-mixed isothermal dilute or pseudo-first-order regime where `k` remains constant, with no explicit concentration floor or upper time bound.
-- **Failure modes**: Replacing `balance` with a higher-order or reversible rate law invalidates `integrated_rate_law`, `log_concentration_affine`, `half_life_iff`, and `modelAssumptions_bridge`, and violating `rate_pos` (`k ≤ 0`) breaks `concentration_strictAnti`, `concentration_tendsto_zero`, and `half_life_iff`. However, `integrating_factor_constant`, `integrated_rate_law`, `solution_existsUnique`, and `concentration_after_interval` still hold for any real `k` and any real initial value `c 0`, and `log_concentration_affine` and `rate_eq_neg_log_secant` still hold without `rate_pos` whenever `initial_pos` and `balance` hold.
+- **Dimensions and positivity**: First-order rate constant `k` (`s⁻¹`, `rate_pos : 0 < k`),
+  reactant concentration trajectory `c` (`mol·m⁻³` or `mol·L⁻¹`, with `initial_pos : 0 < c 0`), and
+  time `t` (`s`), making `k * t` dimensionless.
+- **Model choices**: Models a closed, constant-volume, isothermal batch reactor governed by a
+  single irreversible first-order differential balance `dc/dt = -k * c(t)`
+  (`balance : IsSolution k c`) over all `t : ℝ`, excluding reverse reactions, side pathways, volume
+  change, and time-varying `k`.
+- **Validity window**: Controlled by the dimensionless elapsed time `k * t` (with halving at
+  `k * t = ln 2` in `half_life_iff`); physically requires a well-mixed isothermal dilute or
+  pseudo-first-order regime where `k` remains constant, with no explicit concentration floor or
+  upper time bound.
+- **Failure modes**: The exponential solution assumes the first-order balance. For positive initial
+  concentration, `k > 0` gives strict decay to zero and a positive half-life. For `k < 0` the
+  solution grows, yet `c (s + d) = c s / 2` still holds exactly at the negative delay
+  `d = Real.log 2 / k`. For `k = 0` the solution is constant and no delay halves it, even though
+  Lean evaluates `Real.log 2 / 0` to zero. The integrating factor, integrated rate law, uniqueness
+  and interval formula hold for any real rate and initial value. The registered logarithmic and
+  secant theorems assume positive initial concentration (allowing any real rate); in Lean, since
+  `Real.log (-x) = Real.log x`, the algebraic `Real.log (c t)` identities also hold for any
+  nonzero initial value.
 - **Prerequisite structure**: `ModelAssumptions` (5 local fields; no parent).
 -/
 
@@ -27,7 +48,9 @@ def IsSolution (k : ℝ) (c : ℝ → ℝ) : Prop :=
 
 /-- A decaying batch with a positive initial concentration. -/
 structure ModelAssumptions where
+  /-- First-order rate constant. -/
   k : ℝ
+  /-- Concentration trajectory. -/
   c : ℝ → ℝ
   rate_pos : 0 < k
   initial_pos : 0 < c 0
@@ -137,7 +160,8 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) (t : ℝ) :
     M.c t = M.c 0 * Real.exp (-M.k * t) ∧
     (M.c t = M.c 0 / 2 ↔ t = Real.log 2 / M.k) ∧
     HasDerivAt (fun s => Real.log (M.c s)) (-M.k) t := by
-  refine ⟨integrated_rate_law M.balance t, ?_, log_concentration_hasDerivAt M.balance M.initial_pos t⟩
+  refine ⟨integrated_rate_law M.balance t, ?_,
+      log_concentration_hasDerivAt M.balance M.initial_pos t⟩
   simpa using half_life_iff M.balance M.rate_pos M.initial_pos 0 t
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by

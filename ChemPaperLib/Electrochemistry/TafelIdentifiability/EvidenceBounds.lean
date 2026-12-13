@@ -1,8 +1,17 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel
+
+/-!
+# Bounds on observable Tafel slopes and reaction orders
+-/
 
 namespace ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds
 
@@ -43,7 +52,8 @@ private theorem ec_forward_ratio_lt_one {a b s β : ℝ}
   linarith [mul_lt_mul_of_pos_left hβ hs]
 
 theorem ecIrrev2_alpha_strict_bounds (p : ECParams) {c : ℝ} (hc : 0 < c) (η : ℝ) :
-    0 < apparentAlpha p.f (ecIrrev2Current p c) η ∧ apparentAlpha p.f (ecIrrev2Current p c) η < 1 := by
+    0 < apparentAlpha p.f (ecIrrev2Current p c) η ∧
+        apparentAlpha p.f (ecIrrev2Current p c) η < 1 := by
   rw [apparentAlpha_ecIrrev2Current p hc]
   have ha := mul_pos hc (ecK1p_pos p η)
   have hb := ecK1m_pos p η
@@ -93,7 +103,8 @@ theorem falsify_vhIrrev2_of_prior_beta_bound (p : VHParams) {c βMax α : ℝ}
   ((vhIrrev2_alpha_strict_bounds p hc η).2.1.trans_le ((add_le_add_right hβ 1).trans h)).ne'
 
 theorem vtSteady_alpha_strict_bounds (p : VTParams) {c : ℝ} (hc : 0 < c) (η : ℝ) :
-    0 < apparentAlpha p.f (vtSteadyCurrent p c) η ∧ apparentAlpha p.f (vtSteadyCurrent p c) η < 2 := by
+    0 < apparentAlpha p.f (vtSteadyCurrent p c) η ∧
+        apparentAlpha p.f (vtSteadyCurrent p c) η < 2 := by
   let t := vtSteadyTheta p c η
   let a := c * vtK1p p η
   let b := vtK1m p η
@@ -112,7 +123,8 @@ theorem vtSteady_alpha_strict_bounds (p : VTParams) {c : ℝ} (hc : 0 < c) (η :
   have hnum : p.β1 * a * (1 - t) + (1 - p.β1) * b * t = b * t + 2 * p.β1 * p.kT * t ^ 2 := by
     linear_combination p.β1 * bal
   rw [hnum]
-  nlinarith only [mul_pos ha ht, mul_pos (mul_pos (by linarith : 0 < 2 - p.β1) hk) (sq_pos_of_pos ht)]
+  nlinarith only [mul_pos ha ht,
+    mul_pos (mul_pos (by linarith : 0 < 2 - p.β1) hk) (sq_pos_of_pos ht)]
 
 theorem falsify_vtSteady_of_alpha_ge_two {α : ℝ} (h : 2 ≤ α)
     (p : VTParams) {c : ℝ} (hc : 0 < c) (η : ℝ) :
@@ -267,6 +279,7 @@ theorem reactionOrder_separates_temkinEC_from_vh_irrev2 (p : FrumkinParams)
 def ChemicalPlateau (f : ℝ) (j : ℝ → ℝ) (P : ℝ) : Prop :=
   Tendsto (apparentAlpha f j) atTop (𝓝 0) ∧ Tendsto j atTop (𝓝 P) ∧ 0 < P
 
+/-- Unbounded anodic current with a positive limiting apparent transfer coefficient. -/
 def ElectrochemicalGrowth (f : ℝ) (j : ℝ → ℝ) (L : ℝ) : Prop :=
   Tendsto (apparentAlpha f j) atTop (𝓝 L) ∧ Tendsto j atTop atTop ∧ 0 < L
 
@@ -281,7 +294,8 @@ theorem highEta_separates_chemical_from_electrochemical_rds
     ChemicalPlateau p.f (frumkinVTCurrent p kT c) (2 * kT * Real.exp (2 * p.γ * p.g)) ∧
     ElectrochemicalGrowth v.f (vhIrrev2Current v c) (min v.β1 v.β2) ∧
     ElectrochemicalGrowth p.f (frumkinVHCurrent p k2p0 β2 c) β2 := by
-  exact ⟨⟨apparentAlpha_ecIrrev2Current_tendsto_zero e hc, ecIrrev2Current_tendsto_plateau e hc, e.kc_pos⟩,
+  exact ⟨⟨apparentAlpha_ecIrrev2Current_tendsto_zero e hc,
+      ecIrrev2Current_tendsto_plateau e hc, e.kc_pos⟩,
     ⟨apparentAlpha_vtSteadyCurrent_tendsto_zero t hc, vtSteadyCurrent_tendsto_plateau t hc,
       mul_pos (by norm_num) t.kT_pos⟩,
     ⟨apparentAlpha_frumkinECCurrent_tendsto_zero p c hk, frumkinECCurrent_tendsto_plateau p c kc,

@@ -1,9 +1,30 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations
 import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic
+
+/-!
+# Frumkin adsorption and current response
+
+## ModelAssumptions
+
+- **Premise structure**: `FrumkinParams` (8 local fields — `K0`, `g`, `γ`, `f`, `K0_pos`, `g_gt`,
+  `γ_mem`, `f_pos`; no parent).
+- **Physical idealizations**: Uniform lateral interactions add a term linear in coverage to the
+  log odds.
+- **Validity regime**: On the open unit interval, `g > -4` suffices for a strictly increasing
+  adsorption map at positive concentration.
+- **Failure modes**: For `g < -4` its derivative at half coverage is negative, so the monotonicity
+  argument no longer applies.
+- **Regime-independent results**: At zero interaction the adsorption map reduces to the log odds.
+-/
 
 namespace ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel
 
@@ -12,16 +33,23 @@ open scoped Topology NNReal
 
 noncomputable section
 
+/-- Reference adsorption constant, lateral interaction, modulation and voltage scale for the
+  monotone Frumkin model. -/
 structure FrumkinParams where
+  /-- Reference adsorption constant. -/
   K0 : ℝ
+  /-- Dimensionless lateral interaction parameter. -/
   g : ℝ
+  /-- Fraction of lateral interaction entering the activity correction. -/
   γ : ℝ
+  /-- Inverse voltage scale. -/
   f : ℝ
   K0_pos : 0 < K0
   g_gt : -4 < g
   γ_mem : 0 ≤ γ ∧ γ ≤ 1
   f_pos : 0 < f
 
+/-- Log coverage odds plus the linear lateral interaction. -/
 def frumkinPhi (g θ : ℝ) : ℝ := Real.log (θ / (1 - θ)) + g * θ
 
 /-- Quasi-equilibrium adsorption at the specified activity and potential. -/
@@ -108,6 +136,7 @@ theorem frumkinPhi_existsUnique (hg : -4 < g) (y : ℝ) :
   have ht' : t ∈ Ioo (0 : ℝ) 1 := ⟨lt_trans ha ht.1, lt_trans ht.2 hb⟩
   exact ⟨t, ⟨ht', he⟩, fun z hz => (frumkinPhi_strictMonoOn hg).injOn hz.1 ht' (hz.2.trans he.symm)⟩
 
+/-- Unique interior inverse for `g > -4`, with zero as fallback. -/
 def frumkinPhiInv (g y : ℝ) : ℝ :=
   if hg : -4 < g then (frumkinPhi_existsUnique hg y).choose else 0
 
@@ -153,6 +182,7 @@ theorem hasDerivAt_frumkinPhiInv (hg : -4 < g) (y : ℝ) :
   rw [frumkinPhi_deriv_eq g ht, inv_div] at h
   exact h
 
+/-- Equilibrium Frumkin coverage at concentration `c` and overpotential `η`. -/
 def frumkinTheta (p : FrumkinParams) (c η : ℝ) : ℝ :=
   frumkinPhiInv p.g (Real.log (c * p.K0) + p.f * η)
 
@@ -191,9 +221,11 @@ theorem hasDerivAt_frumkinTheta_eta :
 
 theorem hasDerivAt_frumkinTheta_c (hc : 0 < c) :
     let t := frumkinTheta p c η
-    HasDerivAt (fun z => frumkinTheta p z η) ((1 / c) * t * (1 - t) / (1 + p.g * t * (1 - t))) c := by
+    HasDerivAt (fun z =>
+        frumkinTheta p z η) ((1 / c) * t * (1 - t) / (1 + p.g * t * (1 - t))) c := by
   have hl : HasDerivAt (fun z => Real.log (z * p.K0) + p.f * η) (1 / c) c := by
-    apply ((((hasDerivAt_id' c).mul_const p.K0).log (mul_pos hc p.K0_pos).ne').add_const _).congr_deriv
+    apply ((((hasDerivAt_id' c).mul_const p.K0).log
+        (mul_pos hc p.K0_pos).ne').add_const _).congr_deriv
     field_simp [p.K0_pos.ne', hc.ne']
   apply ((hasDerivAt_frumkinPhiInv p.g_gt _).comp c hl).congr_deriv
   dsimp [frumkinTheta]
@@ -222,7 +254,8 @@ theorem frumkinTheta_eq_half_iff :
     rw [h, hhalf] at ht
     exact (eq_div_iff p.f_pos.ne').2 (by linarith)
   · intro h
-    apply (frumkinPhi_strictMonoOn p.g_gt).injOn (frumkinTheta_spec p c η).1 (by constructor <;> norm_num)
+    apply (frumkinPhi_strictMonoOn p.g_gt).injOn (frumkinTheta_spec p c η).1
+        (by constructor <;> norm_num)
     rw [ht, hhalf]
     linarith [(eq_div_iff p.f_pos.ne').mp h]
 
@@ -268,6 +301,7 @@ theorem frumkin_equilibrium_deriv_peak_eq_iff_eta :
       η = (p.g / 2 - Real.log (c * p.K0)) / p.f :=
   (frumkin_equilibrium_deriv_peak p c η).2.trans (frumkinTheta_eq_half_iff p c η)
 
+/-- Coverage multiplied by its exponential lateral correction. -/
 def frumkinActivity (p : FrumkinParams) (c η : ℝ) : ℝ :=
   let t := frumkinTheta p c η
   t * Real.exp (p.γ * p.g * t)
@@ -283,9 +317,11 @@ theorem frumkinActivity_eq_of_assumptions {t : ℝ} {factor : ℝ → ℝ}
 def frumkinResponse (p : FrumkinParams) (t : ℝ) : ℝ :=
   ((1 - t) + p.γ * p.g * t * (1 - t)) / (1 + p.g * t * (1 - t))
 
+/-- Chemical-step current linear in the corrected activity. -/
 def frumkinECCurrent (p : FrumkinParams) (kc c η : ℝ) : ℝ :=
   kc * frumkinActivity p c η
 
+/-- Recombination current quadratic in the corrected activity. -/
 def frumkinVTCurrent (p : FrumkinParams) (kT c η : ℝ) : ℝ :=
   2 * kT * frumkinActivity p c η ^ 2
 
@@ -297,6 +333,7 @@ theorem frumkinVTCurrent_eq (kT : ℝ) :
   push_cast
   ring_nf
 
+/-- Heyrovsky current with the lateral activity correction. -/
 def frumkinVHCurrent (p : FrumkinParams) (k2p0 β2 c η : ℝ) : ℝ :=
   (2 * c * bvForward k2p0 β2 p.f η) * frumkinActivity p c η
 
@@ -331,11 +368,13 @@ private theorem order_activity (hc : 0 < c) :
 
 theorem apparentAlpha_frumkinECCurrent {kc : ℝ} (hk : 0 < kc) :
     apparentAlpha p.f (frumkinECCurrent p kc c) η = frumkinResponse p (frumkinTheta p c η) := by
-  exact (apparentAlpha_const_mul (activity_eta p c η) hk (activity_pos p c η)).trans (alpha_activity p c η)
+  exact (apparentAlpha_const_mul (activity_eta p c η) hk
+      (activity_pos p c η)).trans (alpha_activity p c η)
 
 theorem reactionOrder_frumkinECCurrent {kc : ℝ} (hk : 0 < kc) (hc : 0 < c) :
     reactionOrder (frumkinECCurrent p kc) c η = frumkinResponse p (frumkinTheta p c η) := by
-  exact (reactionOrder_const_mul (u := frumkinActivity p) (activity_c p c η hc) hk (activity_pos p c η)).trans
+  exact (reactionOrder_const_mul (u := frumkinActivity p)
+    (activity_c p c η hc) hk (activity_pos p c η)).trans
     (order_activity p c η hc)
 
 theorem apparentAlpha_frumkinVTCurrent {kT : ℝ} (hk : 0 < kT) :
@@ -344,7 +383,8 @@ theorem apparentAlpha_frumkinVTCurrent {kT : ℝ} (hk : 0 < kT) :
       (2 * (1 - t) + 2 * p.γ * p.g * t * (1 - t)) / (1 + p.g * t * (1 - t)) := by
   dsimp only
   unfold frumkinVTCurrent
-  rw [apparentAlpha_const_mul (j := fun z => frumkinActivity p c z ^ 2) ((activity_eta p c η).pow 2) (by positivity) (pow_pos (activity_pos p c η) 2),
+  rw [apparentAlpha_const_mul (j := fun z => frumkinActivity p c z ^ 2)
+      ((activity_eta p c η).pow 2) (by positivity) (pow_pos (activity_pos p c η) 2),
     apparentAlpha_pow (activity_eta p c η) (activity_pos p c η), alpha_activity]
   unfold frumkinResponse
   push_cast
@@ -358,13 +398,15 @@ theorem reactionOrder_frumkinVTCurrent {kT : ℝ} (hk : 0 < kT) (hc : 0 < c) :
   unfold frumkinVTCurrent
   rw [reactionOrder_const_mul (u := fun x y => frumkinActivity p x y ^ 2)
     ((activity_c p c η hc).pow 2) (by positivity) (pow_pos (activity_pos p c η) 2),
-    reactionOrder_pow (u := frumkinActivity p) (activity_c p c η hc) (activity_pos p c η), order_activity p c η hc]
+    reactionOrder_pow (u := frumkinActivity p) (activity_c p c η hc) (activity_pos p c η),
+        order_activity p c η hc]
   unfold frumkinResponse
   push_cast
   ring
 
 theorem apparentAlpha_frumkinVHCurrent {k2p0 : ℝ} (β2 : ℝ) (hk : 0 < k2p0) (hc : 0 < c) :
-    apparentAlpha p.f (frumkinVHCurrent p k2p0 β2 c) η = β2 + frumkinResponse p (frumkinTheta p c η) := by
+    apparentAlpha p.f (frumkinVHCurrent p k2p0 β2 c) η = β2 +
+        frumkinResponse p (frumkinTheta p c η) := by
   have hb : HasDerivAt (bvForward k2p0 β2 p.f) _ η :=
     (hasDerivAt_const_mul (x := η) (β2 * p.f)).exp.const_mul k2p0
   unfold frumkinVHCurrent
@@ -374,7 +416,8 @@ theorem apparentAlpha_frumkinVHCurrent {k2p0 : ℝ} (β2 : ℝ) (hk : 0 < k2p0) 
     apparentAlpha_bvForward hk p.f_pos, alpha_activity]
 
 theorem reactionOrder_frumkinVHCurrent {k2p0 : ℝ} (β2 : ℝ) (hk : 0 < k2p0) (hc : 0 < c) :
-    reactionOrder (frumkinVHCurrent p k2p0 β2) c η = 1 + frumkinResponse p (frumkinTheta p c η) := by
+    reactionOrder (frumkinVHCurrent p k2p0 β2) c η = 1 + frumkinResponse p
+        (frumkinTheta p c η) := by
   have hb := (hasDerivAt_const_mul (x := c) (2 : ℝ)).mul_const (bvForward k2p0 β2 p.f η)
   have hp := bvForward_pos hk β2 p.f η
   unfold frumkinVHCurrent
@@ -433,7 +476,8 @@ theorem frumkin_temkin_window {kc kT k2p0 δ : ℝ} (β2 : ℝ)
     (hδ : 0 < δ) (hl : δ ≤ frumkinTheta p c η) (hu : frumkinTheta p c η ≤ 1 - δ) :
     |apparentAlpha p.f (frumkinECCurrent p kc c) η - p.γ| ≤ 1 / (1 + p.g * δ * (1 - δ)) ∧
     |apparentAlpha p.f (frumkinVTCurrent p kT c) η - 2 * p.γ| ≤ 2 / (1 + p.g * δ * (1 - δ)) ∧
-    |apparentAlpha p.f (frumkinVHCurrent p k2p0 β2 c) η - (β2 + p.γ)| ≤ 1 / (1 + p.g * δ * (1 - δ)) := by
+    |apparentAlpha p.f (frumkinVHCurrent p k2p0 β2 c) η -
+        (β2 + p.γ)| ≤ 1 / (1 + p.g * δ * (1 - δ)) := by
   let t := frumkinTheta p c η
   change δ ≤ t at hl
   change t ≤ 1 - δ at hu
@@ -459,7 +503,8 @@ theorem frumkin_temkin_window {kc kT k2p0 δ : ℝ} (β2 : ℝ)
   exact ⟨hbound, by simpa only [abs_of_pos (by norm_num : (0 : ℝ) < 2), mul_one_div] using
     mul_le_mul_of_nonneg_left hbound (by norm_num : (0 : ℝ) ≤ 2), hbound⟩
 
-private theorem activity_limit : Tendsto (frumkinActivity p c) atTop (𝓝 (Real.exp (p.γ * p.g))) := by
+private theorem activity_limit :
+    Tendsto (frumkinActivity p c) atTop (𝓝 (Real.exp (p.γ * p.g))) := by
   have ht := frumkinTheta_tendsto_one_atTop p c
   change Tendsto (fun z => frumkinTheta p c z * Real.exp (p.γ * p.g * frumkinTheta p c z)) _ _
   simpa only [mul_one, one_mul] using ht.mul ((ht.const_mul (p.γ * p.g)).rexp)
@@ -469,7 +514,8 @@ private theorem response_limit :
   have hh : ContinuousAt (frumkinResponse p) 1 := by
     unfold frumkinResponse
     fun_prop (disch := norm_num)
-  simpa [frumkinResponse, Function.comp_def] using hh.tendsto.comp (frumkinTheta_tendsto_one_atTop p c)
+  simpa [frumkinResponse, Function.comp_def] using
+      hh.tendsto.comp (frumkinTheta_tendsto_one_atTop p c)
 
 theorem frumkinECCurrent_tendsto_plateau (kc : ℝ) :
     Tendsto (frumkinECCurrent p kc c) atTop (𝓝 (kc * Real.exp (p.γ * p.g))) :=
@@ -484,7 +530,8 @@ theorem frumkinVTCurrent_tendsto_plateau (kT : ℝ) :
 
 theorem frumkinVHCurrent_tendsto_atTop {k2p0 β2 : ℝ} (hk : 0 < k2p0) (hβ : 0 < β2) (hc : 0 < c) :
     Tendsto (frumkinVHCurrent p k2p0 β2 c) atTop atTop := by
-  have he := Real.tendsto_exp_atTop.comp ((tendsto_const_mul_atTop_of_pos (mul_pos hβ p.f_pos)).2 tendsto_id)
+  have he := Real.tendsto_exp_atTop.comp ((tendsto_const_mul_atTop_of_pos
+      (mul_pos hβ p.f_pos)).2 tendsto_id)
   have hb : Tendsto (bvForward k2p0 β2 p.f) atTop atTop := (tendsto_const_mul_atTop_of_pos hk).2 he
   exact ((tendsto_const_mul_atTop_of_pos (r := 2 * c) (by positivity)).2 hb).atTop_mul_pos
     (Real.exp_pos _) (activity_limit p c)
@@ -498,7 +545,8 @@ theorem apparentAlpha_frumkinVTCurrent_tendsto_zero {kT : ℝ} (hk : 0 < kT) :
   exact (mul_zero (2 : ℝ) ▸ (response_limit p c).const_mul 2).congr
     fun η => (vt_alpha_response p c η hk).symm
 
-theorem apparentAlpha_frumkinVHCurrent_tendsto_beta {k2p0 : ℝ} (β2 : ℝ) (hk : 0 < k2p0) (hc : 0 < c) :
+theorem apparentAlpha_frumkinVHCurrent_tendsto_beta {k2p0 :
+    ℝ} (β2 : ℝ) (hk : 0 < k2p0) (hc : 0 < c) :
     Tendsto (apparentAlpha p.f (frumkinVHCurrent p k2p0 β2 c)) atTop (𝓝 β2) := by
   exact (add_zero β2 ▸ (response_limit p c).const_add β2).congr
     fun η => (apparentAlpha_frumkinVHCurrent p c η β2 hk hc).symm
@@ -508,6 +556,7 @@ section Coupled
 /-- Activity required to sustain coverage `t` with lateral coefficient `a`. -/
 def adsorptionTerm (a t : ℝ) : ℝ := t / (1 - t) * Real.exp (a * t)
 
+/-- Adsorption and chemical loss terms in the coupled coverage equation. -/
 def frumkinCoupledECLhs (g γ γ₁ k1m kc t : ℝ) : ℝ :=
   adsorptionTerm g t + (kc / k1m) * adsorptionTerm ((1 + γ - γ₁) * g) t
 
@@ -549,9 +598,11 @@ theorem frumkin_coupled_ec_existsUnique (hg : 0 ≤ g) (hγ : γ ∈ Icc 0 1) (h
     rw [show t / (1 - t) * Real.exp (g * t) + (kc / k1m) * (t / (1 - t) * Real.exp (a * t)) =
       (t * Real.exp (g * t) + (kc / k1m) * t * Real.exp (a * t)) / (1 - t) by ring]
     exact (div_eq_iff hv).2 (sub_eq_zero.mp he)
-  exact ⟨t, ⟨ht, hbal⟩, fun z hz => (coupled_mono hg hγ.1 hγ₁.2 hm hk).injOn hz.1 ht (hz.2.trans hbal.symm)⟩
+  exact ⟨t, ⟨ht, hbal⟩, fun z hz =>
+      (coupled_mono hg hγ.1 hγ₁.2 hm hk).injOn hz.1 ht (hz.2.trans hbal.symm)⟩
 
 open Classical in
+/-- Unique interior solution of the coupled EC balance when it exists. -/
 def frumkinCoupledECTheta (g γ γ₁ k1m c K1 kc : ℝ) : ℝ :=
   if h : ∃! t, t ∈ Ioo 0 1 ∧ frumkinCoupledECLhs g γ γ₁ k1m kc t = c * K1 then h.choose else 0
 
@@ -566,7 +617,8 @@ theorem frumkinCoupledECTheta_spec (hg : 0 ≤ g) (hγ : γ ∈ Icc 0 1) (hγ₁
 the quasi-equilibrium root for the activity `c * K1`. -/
 theorem frumkin_coupled_ec_tendsto_qe (hg : 0 ≤ g) (hγ : γ ∈ Icc 0 1) (hγ₁ : γ₁ ∈ Icc 0 1)
     (hm : 0 < k1m) (hc : 0 < c) (hK : 0 < K1) :
-    Tendsto (frumkinCoupledECTheta g γ γ₁ k1m c K1) (𝓝[>] 0) (𝓝 (frumkinPhiInv g (Real.log (c * K1)))) := by
+    Tendsto (frumkinCoupledECTheta g γ γ₁ k1m c K1) (𝓝[>] 0) (𝓝 (frumkinPhiInv g
+        (Real.log (c * K1)))) := by
   let q := frumkinPhiInv g (Real.log (c * K1))
   have hq : q ∈ Ioo 0 1 ∧ frumkinPhi g q = Real.log (c * K1) := frumkinPhiInv_spec (by linarith) _
   have hbase : adsorptionTerm g q = c * K1 := by
@@ -578,9 +630,11 @@ theorem frumkin_coupled_ec_tendsto_qe (hg : 0 ≤ g) (hγ : γ ∈ Icc 0 1) (hγ
     · have hb' : b ∈ Ioo 0 1 := ⟨hpos, hb.trans hq.1.2⟩
       have hdrive : adsorptionTerm g b < c * K1 := (term_mono hg hb' hq.1 hb).trans_eq hbase
       have hi : Tendsto (fun k : ℝ => k) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
-      have hl : Tendsto (fun k => frumkinCoupledECLhs g γ γ₁ k1m k b) (𝓝[>] 0) (𝓝 (adsorptionTerm g b)) := by
+      have hl : Tendsto (fun k =>
+          frumkinCoupledECLhs g γ γ₁ k1m k b) (𝓝[>] 0) (𝓝 (adsorptionTerm g b)) := by
         simpa only [frumkinCoupledECLhs, zero_div, zero_mul, add_zero] using
-          (((hi.div_const k1m).mul_const (adsorptionTerm ((1 + γ - γ₁) * g) b)).const_add (adsorptionTerm g b))
+          (((hi.div_const k1m).mul_const (adsorptionTerm
+              ((1 + γ - γ₁) * g) b)).const_add (adsorptionTerm g b))
       filter_upwards [self_mem_nhdsWithin, hl.eventually_lt_const hdrive] with k (hk : 0 < k) hlt
       obtain ⟨ht, he⟩ := frumkinCoupledECTheta_spec hg hγ hγ₁ hm hk hc hK
       exact ((coupled_mono hg hγ.1 hγ₁.2 hm hk).lt_iff_lt hb' ht).mp (hlt.trans_eq he.symm)

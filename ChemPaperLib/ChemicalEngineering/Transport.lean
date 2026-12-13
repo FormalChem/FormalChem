@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Calculus.LHopital
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Exp
@@ -115,7 +120,7 @@ private theorem tendsto_tanh_atTop : Tendsto Real.tanh atTop (𝓝 1) := by
   change 1 - 2 * (Real.exp (2 * x) + 1)⁻¹ = Real.tanh x
   rw [Real.tanh_eq, two_mul x, Real.exp_add, Real.exp_neg]
   have hp := Real.exp_pos x
-  field_simp
+  field_simp [hp.ne']
   ring
 
 theorem tendsto_phi_mul_etaSlab_atTop :

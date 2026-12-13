@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Dynamics.Flow
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.Matrix.Normed
@@ -18,10 +23,27 @@ imaginary axis a Jordan chain of length two already gives an unbounded orbit.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Purely mathematical linear-ODE interface with no physical constants or positivity fields: for a finite index type `n`, `initial : n → ℝ` carries state units `[x]`, time `t : ℝ` carries `[t]`, and `generator : Matrix n n ℝ` carries `[t]⁻¹` (under uniform state units) so `t • generator` is dimensionless.
-- **Model choices**: Finite-dimensional autonomous constant-coefficient linear system `dx/dt = A *ᵥ x` on `ℝⁿ` (`trajectory_hasDerivAt`, `solution_eq_exponential`), analyzed spectrally via scalar extension `complexify A` to `ℂⁿ` (`complexify_exponential`). Time-varying generators, nonlinear perturbations, inhomogeneous forcing, and infinite-dimensional operators are excluded.
-- **Validity window**: No independent dimensionless parameter exists in `ModelAssumptions` because the matrix-exponential solution is globally exact on all of `ℝ` (`modelAssumptions_bridge`, `trajectory_globalForward`); long-time behavior is determined solely by the real parts and Jordan structure of complex eigenvalues (`lyapunovStable_iff_spectrum`, `asymptoticallyStable_iff_spectrum`).
-- **Failure modes**: Any complex eigenvalue of `complexify A` with `z.re ≥ 0` breaks asymptotic stability (`asymptoticallyStable_iff_spectrum`), and any eigenvalue with `z.re > 0` or `z.re = 0` lacking `SemisimpleAt (complexify A) z` breaks Lyapunov stability (`unstable_iff_spectrum`). Even for unstable generators, global existence, uniqueness, semigroup identities, and modal formulas (`fundamental_zero`, `fundamental_add`, `exponential_isUnit`, `trajectory_globalForward`, `solution_eq_exponential`, `modelAssumptions_bridge`, `generalizedEigenvector_trajectory`) still hold unconditionally.
+- **Dimensions and positivity**: Purely mathematical linear-ODE interface with no physical
+  constants or positivity fields: for a finite index type `n`, `initial : n → ℝ` carries state
+  units `[x]`, time `t : ℝ` carries `[t]`, and `generator : Matrix n n ℝ` carries `[t]⁻¹` (under
+  uniform state units) so `t • generator` is dimensionless.
+- **Model choices**: Finite-dimensional autonomous constant-coefficient linear system
+  `dx/dt = A *ᵥ x` on `ℝⁿ` (`trajectory_hasDerivAt`, `solution_eq_exponential`), analyzed
+  spectrally via scalar extension `complexify A` to `ℂⁿ` (`complexify_exponential`). Time-varying
+  generators, nonlinear perturbations, inhomogeneous forcing, and infinite-dimensional operators
+  are excluded.
+- **Validity window**: No independent dimensionless parameter exists in `ModelAssumptions` because
+  the matrix-exponential solution is globally exact on all of `ℝ` (`modelAssumptions_bridge`,
+  `trajectory_globalForward`); long-time behavior is determined solely by the real parts and Jordan
+  structure of complex eigenvalues (`lyapunovStable_iff_spectrum`,
+  `asymptoticallyStable_iff_spectrum`).
+- **Failure modes**: Any complex eigenvalue of `complexify A` with `z.re ≥ 0` breaks asymptotic
+  stability (`asymptoticallyStable_iff_spectrum`), and any eigenvalue with `z.re > 0` or `z.re = 0`
+  lacking `SemisimpleAt (complexify A) z` breaks Lyapunov stability (`unstable_iff_spectrum`). Even
+  for unstable generators, global existence, uniqueness, semigroup identities, and modal formulas
+  (`fundamental_zero`, `fundamental_add`, `exponential_isUnit`, `trajectory_globalForward`,
+  `solution_eq_exponential`, `modelAssumptions_bridge`, `generalizedEigenvector_trajectory`) still
+  hold unconditionally.
 - **Prerequisite structure**: `ModelAssumptions` (2 local fields; `no parent`).
 -/
 
@@ -36,7 +58,9 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Data of the autonomous initial-value problem. -/
 structure ModelAssumptions (n : Type*) where
+  /-- Matrix generating the linear flow. -/
   generator : Matrix n n ℝ
+  /-- State at time zero. -/
   initial : n → ℝ
 
 /-- The fundamental matrix starts at the identity. -/
@@ -79,9 +103,11 @@ theorem solution_eq_exponential (A : Matrix n n ℝ) (x : ℝ → n → ℝ)
     (fun t => ⟨hx t, trivial⟩) (fun t => ⟨trajectory_hasDerivAt A (x 0) t, trivial⟩)
     (by simp)
 
+omit [DecidableEq n] in
 /-- The model data determine a unique solution on the entire real time line. -/
 theorem modelAssumptions_bridge (m : ModelAssumptions n) :
     ∃! x : ℝ → n → ℝ, x 0 = m.initial ∧ ∀ t, HasDerivAt x (m.generator *ᵥ x t) t := by
+  classical
   refine ⟨fun t : ℝ => exp (t • m.generator) *ᵥ m.initial,
     ⟨by simp, trajectory_hasDerivAt _ _⟩, ?_⟩
   intro y hy
@@ -262,7 +288,8 @@ private theorem semisimple_of_bounded (B : Matrix n n ℂ) (hb : bounded B = ⊤
     change ‖v + (t : ℂ) • ((shift B z) *ᵥ v)‖ ≤ C at hn
     rw [hw] at hn
     have htri := norm_sub_le (v + (t : ℂ) • N v) v
-    rw [add_sub_cancel_left, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht] at htri
+    rw [add_sub_cancel_left, norm_smul, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_nonneg ht] at htri
     exact (not_lt_of_ge (htri.trans (add_le_add_left hn _))) ht'
   intro v hv
   obtain ⟨k, hk⟩ := (Module.End.mem_maxGenEigenspace ..).mp hv
@@ -402,8 +429,10 @@ theorem unstable_iff_spectrum (A : Matrix n n ℝ) :
     obtain ⟨hne, hs⟩ := h z he
     exact hz.elim hne.not_gt fun ⟨hz, hn⟩ => hn (hs hz)
 
+omit [DecidableEq n] in
 private theorem matrix_decay_iff {𝕂 : Type*} [RCLike 𝕂] (F : ℝ → Matrix n n 𝕂) :
     Tendsto F atTop (𝓝 0) ↔ ∀ v : n → 𝕂, Tendsto (fun t => F t *ᵥ v) atTop (𝓝 0) := by
+  classical
   constructor
   · intro h v
     have hc : Continuous (fun M : Matrix n n 𝕂 => M *ᵥ v) := by fun_prop

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -15,6 +20,19 @@ At an interior image the incoming and outgoing lengths are distances to its
 neighbors. Their signed changes in the longitudinal spring coordinate are +s
 and -s. This is the NEB spacing force, not the Cartesian derivative of a bent
 polygon's total spring energy. Tangents are supplied by the path discretization.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (4 local fields — `differentiable`, `unitTangent`,
+  `positiveLeft`, `positiveRight`; no parent).
+- **Physical idealizations**: Springs act along the path tangent and the physical force is
+  projected transversely.
+- **Validity regime**: The tangent has unit norm. Both stiffnesses are positive and the energy is
+  differentiable at the image.
+- **Failure modes**: A zero tangent removes the longitudinal component and cannot select a
+  climbing direction.
+- **Regime-independent results**: The harmonic spring work follows from differentiating a
+  quadratic independently of the potential.
 -/
 
 namespace ChemPaperLib.ComputationalChemistry.NudgedElasticBand
@@ -181,7 +199,7 @@ def FirstOrderSaddle (V : E → ℝ) (x : E) : Prop :=
       Module.finrank ℝ S ≤ 1
 
 /-- Mixed curvature between the tangent and the normal space may be nonzero. -/
-theorem climbing_image_first_order_saddle [CompleteSpace E] [FiniteDimensional ℝ E]
+theorem climbing_image_first_order_saddle [CompleteSpace E]
     {t x : E} {V : E → ℝ} (ht : ‖t‖ = 1) (hV : ContDiffAt ℝ 2 V x)
     (h : IsClimbingForce t (-gradient V x) 0)
     (hneg : hessian V x t t < 0)
@@ -290,8 +308,10 @@ theorem smooth_single_barrier_degenerate :
     norm_num [flatDoubleWell]
     positivity
   · rintro z ⟨hl, hr⟩ hz
-    have hsq : z ^ 2 ≤ 1 := by nlinarith [mul_nonneg (by linarith : 0 ≤ z + 1) (by linarith : 0 ≤ 1 - z)]
-    have hfour : z ^ 4 ≤ 1 := by nlinarith [sq_nonneg z, mul_nonneg (sq_nonneg z) (sub_nonneg.mpr hsq)]
+    have hsq : z ^ 2 ≤ 1 := by
+      nlinarith [mul_nonneg (by linarith : 0 ≤ z + 1) (by linarith : 0 ≤ 1 - z)]
+    have hfour : z ^ 4 ≤ 1 := by
+      nlinarith [sq_nonneg z, mul_nonneg (sq_nonneg z) (sub_nonneg.mpr hsq)]
     have hstrict : 0 < z ^ 4 := Even.pow_pos (by decide : Even 4) hz
     unfold flatDoubleWell
     nlinarith [mul_nonneg (by linarith : 0 ≤ 1 - z ^ 4) (by linarith : 0 ≤ z ^ 4)]
@@ -338,10 +358,13 @@ theorem band_limit_equilibrium {t f F : ℕ → E} {l r : ℕ → ℝ} {T G : E}
   rw [he]
   exact hn.add (hs.smul htl)
 
+/-- Two-dimensional Euclidean configuration space. -/
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
+/-- Point with Cartesian coordinates `x` and `y`. -/
 def point (x y : ℝ) : Plane := !₂[x, y]
 
+/-- Unit vector along the first coordinate. -/
 def horizontal : Plane := EuclideanSpace.single 0 1
 
 /-- Double well with a curved transverse valley. -/

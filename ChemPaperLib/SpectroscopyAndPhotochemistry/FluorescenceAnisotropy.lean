@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -13,6 +18,18 @@ correlation time, and fluorescence has one lifetime. Energy transfer is excluded
 
 Reference: J. R. Lakowicz, *Principles of Fluorescence Spectroscopy*, 3rd ed.
 (2006), Ch. 10.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (5 local fields — `intensity_pos`, `lifetime_pos`,
+  `correlation_pos`, `intensity_law`, `anisotropy_law`; no parent).
+- **Physical idealizations**: Intensity and orientational anisotropy each undergo
+  single-exponential decay.
+- **Validity regime**: Positive intensity, lifetime and correlation time give a positive
+  lifetime-to-correlation ratio on the forward time domain.
+- **Failure modes**: A zero initial intensity gives no integrated signal for normalization.
+- **Regime-independent results**: The angular projection averages are independent of the two decay
+  times.
 -/
 
 namespace ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
@@ -198,7 +215,8 @@ theorem viscosity_strictMonoOn (hr : 0 < r₀) (hτ : 0 < τ) (hV : 0 < V) (hT :
   rw [rotor_perrin m _ hτ ha hV hT, rotor_perrin m _ hτ hb hV hT]
   have hn := mul_pos (mul_pos hτ m.kB_pos) hT
   apply div_lt_div_of_pos_left hr (add_pos one_pos (div_pos hn (mul_pos hb hV)))
-  exact add_lt_add_right (div_lt_div_of_pos_left hn (mul_pos ha hV) (mul_lt_mul_of_pos_right hab hV)) 1
+  exact add_lt_add_right (div_lt_div_of_pos_left hn
+      (mul_pos ha hV) (mul_lt_mul_of_pos_right hab hV)) 1
 
 theorem volume_strictMonoOn (hr : 0 < r₀) (hτ : 0 < τ) (hη : 0 < η) (hT : 0 < T) :
     StrictMonoOn (fun V => rotorAnisotropy m r₀ τ η V T) (Ioi 0) := by
@@ -207,7 +225,8 @@ theorem volume_strictMonoOn (hr : 0 < r₀) (hτ : 0 < τ) (hη : 0 < η) (hT : 
   rw [rotor_perrin m _ hτ hη ha hT, rotor_perrin m _ hτ hη hb hT]
   have hn := mul_pos (mul_pos hτ m.kB_pos) hT
   apply div_lt_div_of_pos_left hr (add_pos one_pos (div_pos hn (mul_pos hη hb)))
-  exact add_lt_add_right (div_lt_div_of_pos_left hn (mul_pos hη ha) (mul_lt_mul_of_pos_left hab hη)) 1
+  exact add_lt_add_right (div_lt_div_of_pos_left hn
+      (mul_pos hη ha) (mul_lt_mul_of_pos_left hab hη)) 1
 
 theorem temperature_strictAntiOn (hr : 0 < r₀) (hτ : 0 < τ) (hη : 0 < η) (hV : 0 < V) :
     StrictAntiOn (fun T => rotorAnisotropy m r₀ τ η V T) (Ioi 0) := by

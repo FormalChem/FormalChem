@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.QuantumChemistry.SlaterDeterminant
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -13,6 +18,19 @@ entry. Vanishing is derived separately by differentiating the determinant
 energy on a normalized orbital rotation.
 
 Reference: Szabo and Ostlund, *Modern Quantum Chemistry* (1996), Ch. 3.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (7 local fields — `H`, `symmetric`, `h`, `g`, `rule`,
+  `hermitian`, `stationary`; no parent).
+- **Physical idealizations**: Real orthonormal spin orbitals generate antisymmetric states with a
+  symmetric Hamiltonian and the single-substitution rule.
+- **Validity regime**: Use dimensionless occupied–virtual rotations near zero at a stationary
+  reference.
+- **Failure modes**: A nonzero first derivative along a rotation implies nonzero reference–single
+  coupling under the symmetry hypothesis.
+- **Regime-independent results**: Multilinearity expands the rotated determinant independently of
+  stationarity.
 -/
 
 namespace ChemPaperLib.QuantumChemistry.BrillouinTheorem
@@ -23,16 +41,25 @@ open SlaterDeterminant exteriorPower
 open scoped Matrix
 variable {n m : ℕ}
 
+/-- Occupied and virtual spin-orbital labels. -/
 abbrev Orb (n m : ℕ) := Fin n ⊕ Fin m
+/-- Real one-particle space in the chosen orbital basis. -/
 abbrev Space (n m : ℕ) := EuclideanSpace ℝ (Orb n m)
+/-- Exterior power representing antisymmetric many-particle states. -/
 abbrev State (n m : ℕ) := ⋀[ℝ]^n (Space n m)
+/-- Bilinear form on the many-particle state space. -/
 abbrev Hamiltonian (n m : ℕ) := State n m →ₗ[ℝ] State n m →ₗ[ℝ] ℝ
 
+/-- Unit vector for a spin-orbital label. -/
 def orbital (p : Orb n m) : Space n m := EuclideanSpace.basisFun _ ℝ p
+/-- Unit vector for an occupied label. -/
 def occupied (a : Fin n) : Space n m := orbital (.inl a)
+/-- Slater product of the occupied orbitals. -/
 def reference (n m : ℕ) : State n m := slater ℝ occupied
+/-- Single substitution retaining the original occupied slot. -/
 def single (a : Fin n) (r : Fin m) : State n m :=
   slater ℝ (Function.update occupied a (orbital (.inr r)))
+/-- Slater product with one occupied orbital rotated toward a virtual orbital. -/
 def rotation (a : Fin n) (r : Fin m) (t : ℝ) : State n m :=
   slater ℝ (Function.update occupied a
     (Real.cos t • occupied a + Real.sin t • orbital (.inr r)))
@@ -51,9 +78,11 @@ theorem rotation_expansion (a : Fin n) (r : Fin m) (t : ℝ) :
 theorem rotation_zero (a : Fin n) (r : Fin m) : rotation a r 0 = reference n m := by
   simp [rotation_expansion]
 
+/-- Hamiltonian quadratic form on the rotated state. -/
 def energy (H : Hamiltonian n m) (a : Fin n) (r : Fin m) (t : ℝ) :=
   H (rotation a r t) (rotation a r t)
 
+/-- Hamiltonian matrix element between the reference and a single substitution. -/
 def coupling (H : Hamiltonian n m) (a : Fin n) (r : Fin m) :=
   H (reference n m) (single a r)
 
@@ -83,6 +112,7 @@ theorem stationary_iff_coupling_zero (H : Hamiltonian n m) (sym : ∀ x y, H x y
   · intro h
     simpa [h] using d
 
+/-- One-electron matrix plus the occupied contraction of the antisymmetrized integrals. -/
 def fock (h : Matrix (Orb n m) (Orb n m) ℝ)
     (g : Orb n m → Orb n m → Orb n m → Orb n m → ℝ) : Matrix (Orb n m) (Orb n m) ℝ :=
   fun p q => h p q + ∑ b : Fin n, g p (.inl b) q (.inl b)
@@ -90,9 +120,12 @@ def fock (h : Matrix (Orb n m) (Orb n m) ℝ)
 /-- The integrals use the antisymmetrized convention for g. The single-substitution
 rule and real Fock symmetry specify the relation to the many-electron Hamiltonian. -/
 structure ModelAssumptions (n m : ℕ) where
+  /-- Many-electron Hamiltonian form. -/
   H : Hamiltonian n m
   symmetric : ∀ x y, H x y = H y x
+  /-- One-electron integral matrix. -/
   h : Matrix (Orb n m) (Orb n m) ℝ
+  /-- Antisymmetrized two-electron integral tensor. -/
   g : Orb n m → Orb n m → Orb n m → Orb n m → ℝ
   rule : ∀ a r, coupling H a r = fock h g (.inl a) (.inr r)
   hermitian : Matrix.IsHermitian (fock h g)
@@ -157,7 +190,7 @@ theorem model_nonempty (n m : ℕ) : Nonempty (ModelAssumptions n m) := by
     ?_, ?_⟩⟩
   · ext
     simp [Matrix.conjTranspose_apply, fock]
-  · intro a r
+  · intro _ _
     exact hasDerivAt_const 0 0
 
 end

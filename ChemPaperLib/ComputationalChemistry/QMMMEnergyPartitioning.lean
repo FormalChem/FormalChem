@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.Tactic
@@ -19,6 +24,19 @@ the identities also hold without normalization. Non-Coulomb boundary terms
 can be included separately in the classical term table.
 
 Reference: H. M. Senn and W. Thiel, Angew. Chem. Int. Ed. 48 (2009), 1198-1229.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (4 local fields — `low`, `high`, `forceField`,
+  `consistent`; no parent).
+- **Physical idealizations**: Each energy term belongs to the quantum region, environment or
+  boundary exactly once.
+- **Validity regime**: All energies refer to one geometry and scale. The low level agrees with the
+  force field outside the quantum region.
+- **Failure modes**: A discrepancy in the retained terms can leave a residual between additive and
+  subtractive energies.
+- **Regime-independent results**: Splitting a sum over the three index sets needs no agreement of
+  the energy models.
 -/
 
 namespace ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning
@@ -182,8 +200,11 @@ theorem link_atom_residual {L : Type*} [Fintype L] (low : Q ⊕ (M ⊕ B) → �
 /-- Independent force-field evaluations agree termwise on environment and mixed
 supports with the low-level whole-system calculation at the chosen geometry. -/
 structure ModelAssumptions (Q M B : Type*) where
+  /-- Low-level energies on all three groups of terms. -/
   low : Q ⊕ (M ⊕ B) → ℝ
+  /-- High-level energies within the quantum region. -/
   high : Q → ℝ
+  /-- Force-field energies for environment and interface terms. -/
   forceField : M ⊕ B → ℝ
   consistent : ∀ t, low (.inr t) = forceField t
 

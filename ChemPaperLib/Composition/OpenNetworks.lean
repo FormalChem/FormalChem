@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Composition.StoichiometricMonoid
 import Mathlib.Logic.Equiv.Sum
 
@@ -9,6 +14,21 @@ shared boundary. Each transition retains both of its stoichiometric multisets,
 pushed forward to the new places. Parallel composition takes disjoint unions.
 
 Reference: J. C. Baez and J. Master, Open Petri nets, MSCS 30 (2020), 314-341.
+
+## ModelAssumptions
+
+- **Premise structure**: `Network` (7 local fields — `Place`, `Transition`, `finitePlace`,
+  `finiteTransition`, `stoich`, `inlet`, `outlet`; no parent). `Iso` (5 local fields — `place`,
+  `transition`, `map_stoich`, `map_inlet`, `map_outlet`; no parent). `ModelAssumptions` (5 local
+  fields — `first`, `second`, `labelFirst`, `labelSecond`, `compatible`; no parent).
+- **Physical idealizations**: Serial wiring identifies shared places while retaining distinct
+  transitions.
+- **Validity regime**: Finite places and transitions carry discrete multiplicities. No rate or
+  time scale enters.
+- **Failure modes**: Conflicting labels on a common port cannot descend to one label on the
+  quotient.
+- **Regime-independent results**: Boundary identification follows from the quotient relation
+  alone.
 -/
 
 namespace ChemPaperLib.Composition.OpenNetworks
@@ -26,12 +46,17 @@ inductive Side
 
 /-- Boundaries are finite as well, by their embeddings into the finite place set. -/
 structure Network (X Y : Type u) where
+  /-- Type of places in the open network. -/
   Place : Type u
+  /-- Type of transitions in the open network. -/
   Transition : Type u
   [finitePlace : Finite Place]
   [finiteTransition : Finite Transition]
+  /-- Input and output multisets of each transition. -/
   stoich : Side → Transition → Complex Place
+  /-- Embedding of the input boundary into the places. -/
   inlet : X ↪ Place
+  /-- Embedding of the output boundary into the places. -/
   outlet : Y ↪ Place
 
 attribute [local instance] Network.finitePlace Network.finiteTransition
@@ -41,7 +66,9 @@ variable {X Y Z W X' Y' Z' : Type u}
 /-- The boundary equivalences are explicit so that tensor laws can reindex their feet. -/
 structure Iso {A B C D : Type u} (e : A ≃ C) (f : B ≃ D)
     (N : Network A B) (M : Network C D) where
+  /-- Bijection of places. -/
   place : N.Place ≃ M.Place
+  /-- Bijection of transitions. -/
   transition : N.Transition ≃ M.Transition
   map_stoich : ∀ s t, Finsupp.mapDomain place (N.stoich s t) = M.stoich s (transition t)
   map_inlet : ∀ x, place (N.inlet x) = M.inlet (e x)
@@ -58,8 +85,10 @@ inductive Seam : P ⊕ Q → P ⊕ Q → Prop
 /-- The quotient freely imposes the seam identifications. -/
 def Glue := Quot (Seam f g)
 
+/-- Class of a place from the first network in the glued space. -/
 def Glue.left (p : P) : Glue f g := Quot.mk _ (Sum.inl p)
 
+/-- Class of a place from the second network in the glued space. -/
 def Glue.right (q : Q) : Glue f g := Quot.mk _ (Sum.inr q)
 
 theorem glue_boundary (b : B) : Glue.left f g (f b) = Glue.right f g (g b) :=
@@ -105,6 +134,7 @@ private def mergeStoich {P Q R T U : Type u} (l : P → R) (r : Q → R)
     (a : T → Complex P) (b : U → Complex Q) : T ⊕ U → Complex R :=
   Sum.elim (fun t => Finsupp.mapDomain l (a t)) (fun t => Finsupp.mapDomain r (b t))
 
+/-- Serial composite obtained by identifying the common boundary. -/
 abbrev compose (N : Network X Y) (M : Network Y Z) : Network X Z where
   Place := Glue N.outlet M.inlet
   Transition := N.Transition ⊕ M.Transition
@@ -114,6 +144,7 @@ abbrev compose (N : Network X Y) (M : Network Y Z) : Network X Z where
   inlet := N.inlet.trans ⟨_, glue_left_injective N.outlet M.inlet⟩
   outlet := M.outlet.trans ⟨_, glue_right_injective N.outlet M.inlet⟩
 
+/-- Transition-free network with both boundaries equal to its places. -/
 abbrev identity (X : Type u) [Finite X] : Network X X where
   Place := X
   Transition := PEmpty
@@ -121,6 +152,7 @@ abbrev identity (X : Type u) [Finite X] : Network X X where
   inlet := Function.Embedding.refl _
   outlet := Function.Embedding.refl _
 
+/-- Parallel composite on disjoint places and transitions. -/
 abbrev tensor (N : Network X Y) (M : Network X' Y') : Network (X ⊕ X') (Y ⊕ Y') where
   Place := N.Place ⊕ M.Place
   Transition := N.Transition ⊕ M.Transition
@@ -238,7 +270,8 @@ theorem tensor_assoc {A B : Type u} (N : Network X Y) (M : Network X' Y') (K : N
 abbrev emptyNetwork : Network PEmpty.{u+1} PEmpty := identity _
 
 theorem tensor_left_unit (N : Network X Y) :
-    ∃ i : Iso (Equiv.emptySum PEmpty.{u+1} X) (Equiv.emptySum PEmpty.{u+1} Y) (tensor emptyNetwork.{u} N) N,
+    ∃ i : Iso (Equiv.emptySum PEmpty.{u+1} X) (Equiv.emptySum PEmpty.{u+1} Y)
+        (tensor emptyNetwork.{u} N) N,
       i.place = Equiv.emptySum _ _ ∧ i.transition = Equiv.emptySum _ _ := by
   refine ⟨⟨Equiv.emptySum _ _, Equiv.emptySum _ _, ?_, ?_, ?_⟩, rfl, rfl⟩
   · rintro s (t | t)
@@ -254,7 +287,8 @@ theorem tensor_left_unit (N : Network X Y) :
     · rfl
 
 theorem tensor_right_unit (N : Network X Y) :
-    ∃ i : Iso (Equiv.sumEmpty X PEmpty.{u+1}) (Equiv.sumEmpty Y PEmpty.{u+1}) (tensor N emptyNetwork.{u}) N,
+    ∃ i : Iso (Equiv.sumEmpty X PEmpty.{u+1}) (Equiv.sumEmpty Y PEmpty.{u+1})
+        (tensor N emptyNetwork.{u}) N,
       i.place = Equiv.sumEmpty _ _ ∧ i.transition = Equiv.sumEmpty _ _ := by
   refine ⟨⟨Equiv.sumEmpty _ _, Equiv.sumEmpty _ _, ?_, ?_, ?_⟩, rfl, rfl⟩
   · rintro s (t | t)
@@ -335,9 +369,13 @@ end Interchange
 
 /-- Compatible place labels on two networks to be composed. -/
 structure ModelAssumptions (X Y Z R : Type u) where
+  /-- Upstream network. -/
   first : Network X Y
+  /-- Downstream network. -/
   second : Network Y Z
+  /-- Place labels on the upstream network. -/
   labelFirst : first.Place → R
+  /-- Place labels on the downstream network. -/
   labelSecond : second.Place → R
   compatible : ∀ y, labelFirst (first.outlet y) = labelSecond (second.inlet y)
 
@@ -355,7 +393,8 @@ theorem modelAssumptions_bridge {R : Type u} (A : ModelAssumptions X Y Z R) :
   · change Finsupp.mapDomain k (Finsupp.mapDomain _ _) = Finsupp.mapDomain A.labelFirst _
     rw [← Finsupp.mapDomain_comp, show k ∘ leftPlace A.first A.second = A.labelFirst from funext hl]
   · change Finsupp.mapDomain k (Finsupp.mapDomain _ _) = Finsupp.mapDomain A.labelSecond _
-    rw [← Finsupp.mapDomain_comp, show k ∘ rightPlace A.first A.second = A.labelSecond from funext hr]
+    rw [← Finsupp.mapDomain_comp,
+        show k ∘ rightPlace A.first A.second = A.labelSecond from funext hr]
 
 end
 

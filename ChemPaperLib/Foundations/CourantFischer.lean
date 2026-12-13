@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -15,6 +20,18 @@ starting at zero. The interlacing inequalities use increasing spectral order.
 The derivative in a complex vector space is taken along real lines.
 
 Reference: Horn and Johnson, Matrix Analysis, 2nd ed. (2013), Chapter 4.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (4 local fields — `matrix`, `hermitian`, `state`,
+  `nonzero`; no parent).
+- **Physical idealizations**: A Hermitian matrix represents a finite-dimensional observable.
+- **Validity regime**: Use nonzero trial vectors for the Rayleigh quotient. Spectral indices are
+  dimensionless and start at zero.
+- **Failure modes**: The zero vector has no normalized direction and cannot witness an eigenvector
+  extremum.
+- **Regime-independent results**: The Rayleigh quotient of a nonzero eigenvector recovers its
+  eigenvalue without a spectral gap.
 -/
 
 noncomputable section
@@ -77,7 +94,8 @@ private theorem span_dimension (s : Finset (Fin (Fintype.card n))) :
     finrank K (spectralSpan hA s) = s.card := by
   classical
   rw [spectralSpan, Set.image_eq_range]
-  simpa [Function.comp_def] using finrank_span_eq_card ((sortedBasis hA).orthonormal.linearIndependent.comp
+  simpa [Function.comp_def] using
+      finrank_span_eq_card ((sortedBasis hA).orthonormal.linearIndependent.comp
     (fun i : (s : Set _) => i.val) Subtype.val_injective)
 
 private theorem coord_zero {s : Finset (Fin (Fintype.card n))} {x : E n}
@@ -88,7 +106,8 @@ private theorem coord_zero {s : Finset (Fin (Fintype.card n))} {x : E n}
     simpa only [OrthonormalBasis.coe_toBasis, b, spectralSpan] using hx
   have ht := b.toBasis.repr_support_subset_of_mem_span (s : Set _) hb
   by_contra h
-  exact hi (ht (Finsupp.mem_support_iff.mpr (by simpa only [OrthonormalBasis.coe_toBasis_repr_apply] using h)))
+  exact hi (ht (Finsupp.mem_support_iff.mpr (by simpa only
+      [OrthonormalBasis.coe_toBasis_repr_apply] using h)))
 
 private theorem norm_expansion (x : E n) :
     ∑ i, ‖(sortedBasis hA).repr x i‖ ^ 2 = ‖x‖ ^ 2 := by
@@ -106,11 +125,12 @@ theorem spectral_tail_maximum (k : Fin (Fintype.card n)) :
   refine ⟨basis_value_mem hA (Finset.mem_Ici.mpr le_rfl), ?_⟩
   rintro _ ⟨x, hx, hx0, rfl⟩
   change RCLike.re (inner K (A.toEuclideanLin x) x) / ‖x‖ ^ 2 ≤ _
-  rw [div_le_iff₀ (by positivity), spectral_expansion, ← norm_expansion hA, Finset.mul_sum]
+  rw [div_le_iff₀ (by positivity), spectral_expansion hA, ← norm_expansion hA, Finset.mul_sum]
   apply Finset.sum_le_sum
   intro i _
   by_cases hi : i ∈ Finset.Ici k
-  · exact mul_le_mul_of_nonneg_right (hA.eigenvalues₀_antitone (Finset.mem_Ici.mp hi)) (by positivity)
+  · exact mul_le_mul_of_nonneg_right (hA.eigenvalues₀_antitone
+        (Finset.mem_Ici.mp hi)) (by positivity)
   · simp [coord_zero hA hx hi]
 
 /-- The smallest quotient on the spectral head is attained at its last index. -/
@@ -119,11 +139,12 @@ theorem spectral_head_minimum (k : Fin (Fintype.card n)) :
   refine ⟨basis_value_mem hA (Finset.mem_Iic.mpr le_rfl), ?_⟩
   rintro _ ⟨x, hx, hx0, rfl⟩
   change _ ≤ RCLike.re (inner K (A.toEuclideanLin x) x) / ‖x‖ ^ 2
-  rw [le_div_iff₀ (by positivity), spectral_expansion, ← norm_expansion hA, Finset.mul_sum]
+  rw [le_div_iff₀ (by positivity), spectral_expansion hA, ← norm_expansion hA, Finset.mul_sum]
   apply Finset.sum_le_sum
   intro i _
   by_cases hi : i ∈ Finset.Iic k
-  · exact mul_le_mul_of_nonneg_right (hA.eigenvalues₀_antitone (Finset.mem_Iic.mp hi)) (by positivity)
+  · exact mul_le_mul_of_nonneg_right (hA.eigenvalues₀_antitone
+        (Finset.mem_Iic.mp hi)) (by positivity)
   · simp [coord_zero hA hx hi]
 
 omit [DecidableEq n] in
@@ -186,7 +207,8 @@ theorem subspace_extrema (W : Submodule K (E n)) (hW : W ≠ ⊥) :
 theorem courant_fischer_min_max (k : Fin (Fintype.card n)) :
     IsLeast {r | ∃ W : Submodule K (E n), finrank K W = Fintype.card n - k.val ∧
       sSup (values A W) = r} (hA.eigenvalues₀ k) := by
-  refine ⟨⟨_, (span_dimension hA _).trans (Fin.card_Ici k), (spectral_tail_maximum hA k).csSup_eq⟩, ?_⟩
+  refine ⟨⟨_, (span_dimension hA _).trans (Fin.card_Ici k),
+      (spectral_tail_maximum hA k).csSup_eq⟩, ?_⟩
   rintro _ ⟨W, hW, rfl⟩
   obtain ⟨r, hr, hle⟩ := exists_rayleigh_ge hA k W hW.ge
   exact hle.trans ((subspace_extrema W (by rintro rfl; simp_all [values])).1.2 hr)
@@ -195,7 +217,8 @@ theorem courant_fischer_min_max (k : Fin (Fintype.card n)) :
 theorem courant_fischer_max_min (k : Fin (Fintype.card n)) :
     IsGreatest {r | ∃ W : Submodule K (E n), finrank K W = k.val + 1 ∧
       sInf (values A W) = r} (hA.eigenvalues₀ k) := by
-  refine ⟨⟨_, (span_dimension hA _).trans (Fin.card_Iic k), (spectral_head_minimum hA k).csInf_eq⟩, ?_⟩
+  refine ⟨⟨_, (span_dimension hA _).trans (Fin.card_Iic k),
+      (spectral_head_minimum hA k).csInf_eq⟩, ?_⟩
   rintro _ ⟨W, hW, rfl⟩
   obtain ⟨r, hr, hle⟩ := exists_rayleigh_le hA k W hW.ge
   exact ((subspace_extrema W (by rintro rfl; simp_all)).2.2 hr).trans hle
@@ -203,8 +226,10 @@ theorem courant_fischer_max_min (k : Fin (Fintype.card n)) :
 /-- Eigenvalues in increasing order for the compression inequalities. -/
 def ascendingEigenvalue (k : Fin (Fintype.card n)) : ℝ := hA.eigenvalues₀ k.rev
 
+omit [DecidableEq n] in
 private theorem column_isometry (P : Matrix n m K) (hP : Pᴴ * P = 1) :
     ∀ x, ‖P.toEuclideanLin x‖ = ‖x‖ := by
+  classical
   apply (LinearMap.norm_map_iff_inner_map_map P.toEuclideanLin).2
   intro x y
   have h : P.toEuclideanLin.adjoint (P.toEuclideanLin x) = x := by
@@ -309,7 +334,8 @@ theorem rayleigh_directional_derivative {x : E n} (hx : x ≠ 0) (v : E n) :
   convert H using 1
   change 2 * RCLike.re (inner K (T x - (rayleigh A x : K) • x) v) / ‖x‖ ^ 2 =
     ((2 * RCLike.re (inner K (T x) v)) * ‖path 0‖ ^ 2 -
-      RCLike.re (inner K (T (path 0)) (path 0)) * (2 * RCLike.re (inner K x v))) / (‖path 0‖ ^ 2) ^ 2
+      RCLike.re (inner K (T (path 0)) (path 0)) * (2 * RCLike.re
+          (inner K x v))) / (‖path 0‖ ^ 2) ^ 2
   rw [show path 0 = x by simp [path], inner_sub_left, map_sub, inner_smul_real_left, RCLike.smul_re]
   change 2 * (RCLike.re (inner K (T x) v) - (RCLike.re (inner K (T x) x) / ‖x‖ ^ 2) *
     RCLike.re (inner K x v)) / ‖x‖ ^ 2 = _
@@ -360,8 +386,10 @@ theorem stationary_values_eq_spectrum :
 
 /-- Data for a finite Hermitian problem with a specified nonzero state. -/
 structure ModelAssumptions (K n : Type*) [RCLike K] [Fintype n] where
+  /-- Hermitian matrix defining the Rayleigh quotient. -/
   matrix : Matrix n n K
   hermitian : matrix.IsHermitian
+  /-- Nonzero trial vector. -/
   state : EuclideanSpace K n
   nonzero : state ≠ 0
 

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.Data.Matrix.Basic
@@ -16,10 +21,24 @@ and decoherence dynamics are outside the scope of this finite-dimensional model.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Dimensionless two-level quantum formalism (`ℏ = 1` convention) with no positivity fields: `psi : Fin 2 → ℂ` carries dimensionless spinor amplitudes constrained by normalization `pure : IsPureState psi` (`∑ i, Complex.normSq (psi i) = 1`), and `pauli`, `spinOp`, `blochVector`, and `overlap` are dimensionless.
-- **Model choices**: Isolated nonrelativistic spin-1/2 state space `ℂ²` (`spin_state_dimension`) restricted to normalized pure states (`IsPureState`), with spin operators `spinOp k = (1 / 2) • pauli k`. Mixed density matrices (`‖blochVector‖ < 1`), open-system decoherence, orbital degrees of freedom, and relativistic four-component spinors are excluded.
-- **Validity window**: No independent dimensionless parameter exists in this module because the Pauli algebra and Bloch-sphere correspondence are exact for any isolated pure two-level state; physically, the truncation requires couplings to higher states and environmental decoherence to be negligible.
-- **Failure modes**: Dropping `pure : IsPureState psi` (for an unnormalized spinor or mixed state) breaks `blochVector_dot_self`, `modelAssumptions_bridge`, `overlap_normSq_eq_bloch`, and `bloch_orthogonal_iff_antipodal`. Independently of `IsPureState`, all Pauli and spin-operator theorems (`pauli_isHermitian`, `pauli_trace_zero`, `pauli_sq`, `pauli_anticommute`, `pauli_cyclic_commutator`, `spin_half_spectrum`) and `blochVector_third_eq_population_difference` still hold.
+- **Dimensions and positivity**: Dimensionless two-level quantum formalism (`ℏ = 1` convention)
+  with no positivity fields: `psi : Fin 2 → ℂ` carries dimensionless spinor amplitudes constrained
+  by normalization `pure : IsPureState psi` (`∑ i, Complex.normSq (psi i) = 1`), and `pauli`,
+  `spinOp`, `blochVector`, and `overlap` are dimensionless.
+- **Model choices**: Isolated nonrelativistic spin-1/2 state space `ℂ²` (`spin_state_dimension`)
+  restricted to normalized pure states (`IsPureState`), with spin operators
+  `spinOp k = (1 / 2) • pauli k`. Mixed density matrices (`‖blochVector‖ < 1`), open-system
+  decoherence, orbital degrees of freedom, and relativistic four-component spinors are excluded.
+- **Validity window**: No independent dimensionless parameter exists in this module because the
+  Pauli algebra and Bloch-sphere correspondence are exact for any isolated pure two-level state;
+  physically, the truncation requires couplings to higher states and environmental decoherence to
+  be negligible.
+- **Failure modes**: Dropping `pure : IsPureState psi` (for an unnormalized spinor or mixed state)
+  breaks `blochVector_dot_self`, `modelAssumptions_bridge`, `overlap_normSq_eq_bloch`, and
+  `bloch_orthogonal_iff_antipodal`. Independently of `IsPureState`, all Pauli and spin-operator
+  theorems (`pauli_isHermitian`, `pauli_trace_zero`, `pauli_sq`, `pauli_anticommute`,
+  `pauli_cyclic_commutator`, `spin_half_spectrum`) and `blochVector_third_eq_population_difference`
+  still hold.
 - **Prerequisite structure**: `ModelAssumptions` (2 local fields; `no parent`).
 -/
 
@@ -66,7 +85,9 @@ noncomputable def blochVector (psi : Fin 2 → ℂ) : Fin 3 → ℝ :=
 /-- Euclidean dot product on `Fin 3 → ℝ`. -/
 noncomputable def dot (u v : Fin 3 → ℝ) : ℝ := ∑ k, u k * v k
 
+/-- Two-component spinor satisfying the pure-state condition. -/
 structure ModelAssumptions where
+  /-- Complex amplitudes of the spinor. -/
   psi : Fin 2 → ℂ
   pure : IsPureState psi
 
@@ -90,7 +111,8 @@ theorem pauli_sq (k : Fin 3) : pauli k * pauli k = 1 := by
   ext i j : 1
   fin_cases k <;> fin_cases i <;> fin_cases j <;> pauli_entry
 
-theorem pauli_anticommute {k l : Fin 3} (h : k ≠ l) : pauli k * pauli l + pauli l * pauli k = 0 := by
+theorem pauli_anticommute {k l : Fin 3} (h : k ≠ l) :
+    pauli k * pauli l + pauli l * pauli k = 0 := by
   ext i j : 1
   fin_cases k <;> fin_cases l <;> try exact (h rfl).elim
   all_goals fin_cases i <;> fin_cases j <;> pauli_entry
@@ -99,7 +121,8 @@ theorem pauli_cyclic_commutator (k : Fin 3) :
     pauli k * pauli (pauliSucc k) - pauli (pauliSucc k) * pauli k =
       (2 * Complex.I) • pauli (pauliSucc (pauliSucc k)) := by
   ext i j : 1
-  fin_cases k <;> fin_cases i <;> fin_cases j <;> pauli_entry <;> ring_nf <;> norm_num [Complex.I_sq]
+  fin_cases k <;> fin_cases i <;> fin_cases j <;> pauli_entry <;>
+      ring_nf <;> norm_num [Complex.I_sq]
 
 theorem spin_state_dimension : Module.finrank ℂ (Fin 2 → ℂ) = 2 := by
   simp

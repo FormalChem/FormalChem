@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Algebra.BigOperators.Field
 
@@ -85,14 +90,16 @@ private theorem gibbs_gap_pointwise {p q : ℝ} (hp : 0 ≤ p) (hq : 0 < q) :
   · rintro rfl
     simp [hp.ne']
 
-theorem gibbs_inequality {ι : Type*} [Fintype ι] [Nonempty ι] (p q : ι → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 < q i)
+theorem gibbs_inequality {ι : Type*} [Fintype ι] (p q :
+    ι → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 < q i)
     (hp1 : ∑ i, p i = 1) (hq1 : ∑ i, q i = 1) :
     0 ≤ ∑ i, p i * Real.log (p i / q i) := by
   have h := Finset.sum_nonneg (s := Finset.univ)
     (fun i _ => (gibbs_gap_pointwise (hp i) (hq i)).1)
   simpa [Finset.sum_add_distrib, Finset.sum_sub_distrib, hp1, hq1] using h
 
-theorem gibbs_inequality_eq_iff {ι : Type*} [Fintype ι] [Nonempty ι] (p q : ι → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 < q i)
+theorem gibbs_inequality_eq_iff {ι : Type*} [Fintype ι] (p q :
+    ι → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 < q i)
     (hp1 : ∑ i, p i = 1) (hq1 : ∑ i, q i = 1) :
     (∑ i, p i * Real.log (p i / q i) = 0 ↔ p = q) := by
   constructor

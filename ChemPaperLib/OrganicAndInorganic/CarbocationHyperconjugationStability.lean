@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.QuantumChemistry.VariationalPrinciple
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -9,6 +14,18 @@ Reference: Lowry and Richardson, Mechanism and Theory in Organic Chemistry,
 3rd ed. (1987), Ch. 4.
 
 ## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (14 local fields — `sigma`, `p`, `beta`, `induction`,
+  `levels_ordered`, `coupled`, `induction_nonneg`, `hydride`, `neutralOffset`, `background`,
+  `ion`, `alkane`, `ion_balance`, `alkane_balance`; no parent).
+- **Physical idealizations**: Equivalent donors couple to one acceptor and inductive contributions
+  add.
+- **Validity regime**: The level gap is positive. A small coupling-to-gap ratio supports the
+  second-order approximation.
+- **Failure modes**: Zero coupling removes the hyperconjugative shift but may leave an inductive
+  contribution.
+- **Regime-independent results**: A shared skeleton background cancels in the ion–alkane
+  difference.
 
 An occupied sigma orbital lies below an empty p orbital. Each equivalent
 donor has the same nonzero real effective coupling. We use the signed
@@ -158,7 +175,8 @@ theorem hydrideAffinity_series {gap beta induction offset : ℝ} (hydride : ℝ)
   have ha : StrictAnti (fun k => hydrideAffinity (ion k) hydride (alkane k)) := by
     intro i j hij
     dsimp only
-    rw [hydrideAffinity_balance hydride (hc i) (hn i), hydrideAffinity_balance hydride (hc j) (hn j)]
+    rw [hydrideAffinity_balance hydride (hc i) (hn i),
+        hydrideAffinity_balance hydride (hc j) (hn j)]
     exact sub_lt_sub_left (seriesStability_strictMono hg hb hi hij) _
   exact ⟨ha, ha (by decide : (2 : Fin 4) < 3), ha (by decide : (1 : Fin 4) < 2)⟩
 
@@ -186,21 +204,32 @@ theorem hammond_downhill_rearrangement {ref gap beta induction ts distInit distF
       distInit < distFinal := by
   have h := sub_neg.mp ((rearrangement_downhill_iff ref gap beta induction n m i j).2 gain)
   refine ⟨h, hammond ?_⟩
-  rw [abs_of_nonneg (sub_nonneg.mpr aboveInit), abs_of_nonneg (sub_nonneg.mpr (h.le.trans aboveInit))]
+  rw [abs_of_nonneg (sub_nonneg.mpr aboveInit),
+      abs_of_nonneg (sub_nonneg.mpr (h.le.trans aboveInit))]
   exact sub_lt_sub_left h ts
 
+/-- Orbital energies, coupling and enthalpy balances for the four reference skeletons. -/
 structure ModelAssumptions where
+  /-- Energy of the occupied sigma orbital. -/
   sigma : ℝ
+  /-- Energy of the empty acceptor orbital. -/
   p : ℝ
+  /-- Effective donor–acceptor coupling. -/
   beta : ℝ
+  /-- Inductive stabilization per alkyl group. -/
   induction : ℝ
   levels_ordered : sigma < p
   coupled : beta ≠ 0
   induction_nonneg : 0 ≤ induction
+  /-- Hydride reference contribution. -/
   hydride : ℝ
+  /-- Common neutral enthalpy offset. -/
   neutralOffset : ℝ
+  /-- Skeleton-dependent enthalpy common to ion and alkane. -/
   background : Fin 4 → ℝ
+  /-- Ion enthalpy for each reference skeleton. -/
   ion : Fin 4 → ℝ
+  /-- Alkane enthalpy for each reference skeleton. -/
   alkane : Fin 4 → ℝ
   ion_balance : ∀ k, ion k = background k - seriesStability (p - sigma) beta induction k
   alkane_balance : ∀ k, alkane k = background k + neutralOffset

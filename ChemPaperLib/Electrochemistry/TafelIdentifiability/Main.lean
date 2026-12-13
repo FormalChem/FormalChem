@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel
@@ -8,17 +13,43 @@ import ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds
 
+/-!
+# Identifiability of electrocatalytic mechanisms from Tafel data
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (8 local fields — `f`, `c`, `M`, `g`, `f_pos`,
+  `c_pos`, `M_gt_one`, `g_pos`; no parent). `RealObservables` (5 local fields — `nominalAlpha`,
+  `nominalOrder`, `highEtaAlphaLimit`, `nominalCoverage`, `eqDerivPeak`; no parent).
+  `BenchmarkScan` (5 local fields — `current`, `coverage`, `concentration`, `nominal`,
+  `equilibrium`; no parent).
+- **Physical idealizations**: Benchmark mechanisms are compared through limiting current
+  responses, coverage and equilibrium susceptibility.
+- **Validity regime**: Use positive concentration and inverse voltage scale with `M > 1` and
+  `g > 0`. The nominal filter depends on the mechanism.
+- **Failure modes**: Identical current curves can hide different coverages, so a current slope
+  alone need not identify a mechanism.
+- **Regime-independent results**: Equal current functions give equal derivative-based observables
+  at the same point.
+-/
+
 namespace ChemPaperLib.Electrochemistry.TafelIdentifiability
 
-open Foundations VHModel ECModel VTModel FrumkinModel MultistepModel NonUniqueness EvidenceBounds Filter
+open Foundations VHModel ECModel VTModel FrumkinModel
+    MultistepModel NonUniqueness EvidenceBounds Filter
 open scoped Topology
 
 noncomputable section
 
+/-- Shared positive bias scale, concentration and interaction with contrast greater than one. -/
 structure ModelAssumptions where
+  /-- Inverse voltage scale. -/
   f : ℝ
+  /-- Reactant concentration. -/
   c : ℝ
+  /-- Contrast parameter for benchmark mechanisms. -/
   M : ℝ
+  /-- Positive Frumkin interaction parameter. -/
   g : ℝ
   f_pos : 0 < f
   c_pos : 0 < c
@@ -51,8 +82,10 @@ private theorem growth_of_exp_factor {f b : ℝ} (hf : 0 < f) (hb : 0 < b)
       (tendsto_id.const_mul_atTop (mul_pos hb hf))
   refine ⟨?_, (he.atTop_mul_pos hp hRt).congr (fun η => (hj η).symm), hb⟩
   apply Tendsto.congr' _ (by simpa only [add_zero] using hα.const_add b)
-  filter_upwards [ht.eventually (hR.eventually (by simp)), hRt.eventually_const_lt hp] with η hd hpos
-  rw [apparentAlpha_eq_of_eq_fun hj, apparentAlpha_mul (j := bvForward 1 b f) (k := fun z => R (t z))
+  filter_upwards [ht.eventually (hR.eventually (by simp)),
+      hRt.eventually_const_lt hp] with η hd hpos
+  rw [apparentAlpha_eq_of_eq_fun hj,
+    apparentAlpha_mul (j := bvForward 1 b f) (k := fun z => R (t z))
     ((hasDerivAt_const_mul (x := η) (b * f)).exp.const_mul 1)
     ((hd.differentiableAt (by decide)).hasDerivAt.comp η (hasDerivAt_const_mul (-f)).exp)
     (bvForward_pos one_pos _ _ _) hpos, apparentAlpha_bvForward one_pos hf]
@@ -77,7 +110,7 @@ private theorem duality_current_factored {f M c : ℝ} (hf : 0 < f) (hM : 1 < M)
   have hE : 0 < E := Real.exp_pos _
   have ht : 0 < t := Real.exp_pos _
   have hm : 0 < M := by linarith
-  have hs := Real.sqrt_pos.2 hm
+  have _hs := Real.sqrt_pos.2 hm
   rw [show Real.sqrt M * (E * t) * (Real.sqrt M * (E * t)) = M * (E * t) ^ 2 by
     calc
       _ = Real.sqrt M ^ 2 * (E * t) ^ 2 := by ring
@@ -88,7 +121,7 @@ private theorem duality_current_factored {f M c : ℝ} (hf : 0 < f) (hM : 1 < M)
 
 private theorem duality_volmer_growth {f M c : ℝ} (hf : 0 < f) (hM : 1 < M) (hc : 0 < c) :
     ElectrochemicalGrowth f (vhSteadyCurrent (vhDualityVolmer f M hf hM) c) (1/2) := by
-  have hm : 0 < M := by linarith
+  have _hm : 0 < M := by linarith
   have hd : 0 < c * (1 + M) := by positivity
   apply growth_of_exp_factor (R := dualityFactor M c) hf (by norm_num)
   · unfold dualityFactor
@@ -170,7 +203,7 @@ theorem vh_duality_breaks_only_with_coverage (f M : ℝ) (hf : 0 < f) (hM : 1 < 
 approaches this value. Its adsorption scan uses the equilibrium constant of
 its reversible E step, while its reaction order uses the operating current. -/
 theorem sixty_mV_degeneracy_resolution (e : ECParams) (p : FrumkinParams) {c kT k2p0 : ℝ}
-    (hc : 0 < c) (hT : 0 < kT) (hk : 0 < k2p0) (hg : 0 < p.g) (hγ : p.γ = 1/2) :
+    (hc : 0 < c) (hT : 0 < kT) (hk : 0 < k2p0) (hg : 0 < p.g) (hγ : p.γ = 1 / 2) :
     let η := (p.g / 2 - Real.log (c * p.K0)) / p.f
     let vt := frumkinVTCurrent p kT
     let vh := frumkinVHCurrent p k2p0 (1/2)
@@ -197,19 +230,22 @@ theorem sixty_mV_degeneracy_resolution (e : ECParams) (p : FrumkinParams) {c kT 
       frumkinVHCurrent_tendsto_atTop p c hk (by norm_num) hc, by norm_num⟩
   · exact ⟨apparentAlpha_ecIrrev2Current_tendsto_zero e hc, ecIrrev2Current_tendsto_plateau e hc,
       e.kc_pos⟩
-  · exact ⟨apparentAlpha_frumkinVTCurrent_tendsto_zero p c hT, frumkinVTCurrent_tendsto_plateau p c kT,
+  · exact ⟨apparentAlpha_frumkinVTCurrent_tendsto_zero p c hT,
+        frumkinVTCurrent_tendsto_plateau p c kT,
       by positivity⟩
 
 private theorem vtQE_plateau {kT K c f : ℝ} (hT : 0 < kT) (hK : 0 < K) (hc : 0 < c) (hf : 0 < f) :
     ChemicalPlateau f (vtQECurrent kT K c f) (2 * kT) := by
   have he := (Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop hf)).const_mul_atTop hK
   have ht : Tendsto (vtQETheta K c f) atTop (𝓝 1) := by
-    apply ((ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_tendsto_one hc).comp he).congr
+    apply ((ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_tendsto_one
+        hc).comp he).congr
     intro x
     simp [vtQETheta, ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage, mul_comm c]
   refine ⟨?_, ?_, by positivity⟩
   · have ha := ((tendsto_const_nhds (x := (1 : ℝ))).sub ht).const_mul 2
-    simpa only [sub_self, mul_zero] using ha.congr (fun η => (apparentAlpha_vtQECurrent hc η hT hK hf).symm)
+    simpa only [sub_self, mul_zero] using ha.congr (fun η =>
+        (apparentAlpha_vtQECurrent hc η hT hK hf).symm)
   · change Tendsto (fun x => 2 * kT * vtQETheta K c f x ^ 2) atTop (𝓝 (2 * kT))
     simpa only [one_pow, mul_one] using (ht.pow 2).const_mul (2 * kT)
 
@@ -223,7 +259,8 @@ theorem forty_mV_degeneracy_resolution (v : VHParams) (t : VTParams) {c : ℝ} (
         j η < vhIrrev2Current w 1 η) ∧
     ElectrochemicalGrowth v.f (vhIrrev2Current v c) (min v.β1 v.β2) ∧
     ChemicalPlateau t.f (vtSteadyCurrent t c) (2 * t.kT) ∧
-    ∀ᶠ η in atTop, apparentAlpha t.f (vtSteadyCurrent t c) η < apparentAlpha v.f (vhIrrev2Current v c) η ∧
+    ∀ᶠ η in atTop, apparentAlpha t.f (vtSteadyCurrent t c) η
+        < apparentAlpha v.f (vhIrrev2Current v c) η ∧
       vtSteadyCurrent t c η < vhIrrev2Current v c η := by
   have growth (p : VHParams) {z : ℝ} (hz : 0 < z) :
       ElectrochemicalGrowth p.f (vhIrrev2Current p z) (min p.β1 p.β2) :=
@@ -258,7 +295,8 @@ private theorem vh_forward_order_gt_one (p : VHParams) {c η : ℝ} (hc : 0 < c)
     ring
   have hN : 0 < N c := by
     rw [he hc] at hj
-    exact (mul_pos_iff_of_pos_left (by norm_num : (0:ℝ) < 2)).mp ((div_pos_iff_of_pos_right hQ).mp hj)
+    exact (mul_pos_iff_of_pos_left (by norm_num :
+        (0:ℝ) < 2)).mp ((div_pos_iff_of_pos_right hQ).mp hj)
   have hlocal : (fun z => vhSteadyCurrent p z η) =ᶠ[𝓝 c] (fun z => 2 * N z / Q z) :=
     (lt_mem_nhds hc).mono (fun _ hz => he hz)
   have hn : HasDerivAt N (2 * A * c) c := by
@@ -278,7 +316,7 @@ private theorem vh_forward_order_gt_one (p : VHParams) {c η : ℝ} (hc : 0 < c)
 pair by reaction order on the forward branch and by high-potential behavior.
 Operando coverage distinguishes the two VH members at the same potential. -/
 theorem one_twenty_mV_degeneracy_resolution (p : FrumkinParams) {c kc M : ℝ}
-    (hc : 0 < c) (hk : 0 < kc) (hM : 1 < M) (hγ : p.γ = 1/2) :
+    (hc : 0 < c) (hk : 0 < kc) (hM : 1 < M) (hγ : p.γ = 1 / 2) :
     let η := (p.g / 2 - Real.log (c * p.K0)) / p.f
     let ec := frumkinECCurrent p kc
     let v := vhDualityVolmer p.f M p.f_pos hM
@@ -324,7 +362,8 @@ theorem tafel_evidence_summary {f : ℝ} (hf : 0 < f) :
   · intro α η hα
     refine ⟨?_, fun e _ hc => falsify_ecIrrev2_of_alpha_ge_one hα e hc η⟩
     intro k β hk _ hβ
-    exact ((singleStepBVForward_alpha_bounds (η := η) hk hf (le_refl β) (le_refl β) hβ).2.2.trans_le hα).ne'
+    exact ((singleStepBVForward_alpha_bounds (η := η) hk hf
+      (le_refl β) (le_refl β) hβ).2.2.trans_le hα).ne'
   · exact fun _ η _ hα hc => ⟨fun v => falsify_vhIrrev2_of_alpha_ge_two hα v hc η,
       fun t => falsify_vtSteady_of_alpha_ge_two hα t hc η⟩
 
@@ -346,6 +385,7 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   obtain ⟨heq, _, _, _, hl, hu⟩ := (hall M.c M.c_pos).2.2 η
   exact ⟨heq, hl, hu⟩
 
+/-- Finite set of mechanism regimes used in the comparison. -/
 inductive BenchmarkRegime
   | volmerRDSLow | heyrovskySat | vhQELow | ecQELow | vtQELow | temkinEC | temkinVH | temkinVT
 
@@ -358,18 +398,27 @@ local instance decidableEqBenchmarkRegime : DecidableEq BenchmarkRegime := by
     | exact isTrue rfl
     | exact isFalse (fun h => nomatch h)
 
+/-- Enumeration of the benchmark regimes. -/
 local instance fintypeBenchmarkRegime : Fintype BenchmarkRegime where
-  elems := {.volmerRDSLow, .heyrovskySat, .vhQELow, .ecQELow, .vtQELow, .temkinEC, .temkinVH, .temkinVT}
+  elems := {.volmerRDSLow, .heyrovskySat, .vhQELow, .ecQELow,
+      .vtQELow, .temkinEC, .temkinVH, .temkinVT}
   complete r := by cases r <;> decide
 end
 
+/-- Five scalar observables used to compare mechanisms. -/
 structure RealObservables where
+  /-- Apparent transfer coefficient in the nominal regime. -/
   nominalAlpha : ℝ
+  /-- Reaction order in the nominal regime. -/
   nominalOrder : ℝ
+  /-- Limiting transfer coefficient at high overpotential. -/
   highEtaAlphaLimit : ℝ
+  /-- Coverage in the nominal regime. -/
   nominalCoverage : ℝ
+  /-- Peak equilibrium coverage derivative. -/
   eqDerivPeak : ℝ
 
+/-- Observable vector assigned to a benchmark regime. -/
 def benchmarkObservables (M : ModelAssumptions) : BenchmarkRegime → RealObservables
   | .volmerRDSLow => ⟨1/2, 1, 1/2, 1/(M.M + 1), 1/4⟩
   | .heyrovskySat => ⟨1/2, 1, 1/2, M.M/(M.M + 1), 1/4⟩
@@ -383,10 +432,15 @@ def benchmarkObservables (M : ModelAssumptions) : BenchmarkRegime → RealObserv
 /-- A kinetic scan and the separate equilibrium adsorption isotherm for its first step.
 The nominal sample can be a potential limit or a specified finite potential. -/
 structure BenchmarkScan where
+  /-- Current as a function of concentration and overpotential. -/
   current : ℝ → ℝ → ℝ
+  /-- Coverage as a function of concentration and overpotential. -/
   coverage : ℝ → ℝ → ℝ
+  /-- Concentration used for the scan. -/
   concentration : ℝ
+  /-- Filter specifying the nominal limiting regime. -/
   nominal : Filter ℝ
+  /-- Frumkin parameters for the equilibrium response. -/
   equilibrium : FrumkinParams
 
 private def benchmarkIdeal (M : ModelAssumptions) (K : ℝ) (hK : 0 < K) : FrumkinParams :=
@@ -503,7 +557,8 @@ private theorem low_ec_scan (M : ModelAssumptions) :
       M.c * t η / (M.c * t η + (t η)⁻¹ + 1)
     field_simp
   refine ⟨?_, ?_, hz⟩
-  · have hh : ContinuousAt (fun x => (1 + x / 2) / d x) 0 := by unfold d; fun_prop (disch := norm_num)
+  · have hh : ContinuousAt (fun x =>
+        (1 + x / 2) / d x) 0 := by unfold d; fun_prop (disch := norm_num)
     have hlim := hh.tendsto.comp ht
     norm_num [d] at hlim
     apply hlim.congr
@@ -546,7 +601,8 @@ theorem benchmarkObservables_grounded (M : ModelAssumptions) (r : BenchmarkRegim
     Tendsto (reactionOrder s.current s.concentration) s.nominal (𝓝 o.nominalOrder) ∧
     Tendsto (apparentAlpha M.f (s.current s.concentration)) atTop (𝓝 o.highEtaAlphaLimit) ∧
     Tendsto (s.coverage s.concentration) s.nominal (𝓝 o.nominalCoverage) ∧
-    IsGreatest (Set.range (fun η => (1 / M.f) * deriv (frumkinTheta s.equilibrium s.concentration) η))
+    IsGreatest (Set.range (fun η =>
+        (1 / M.f) * deriv (frumkinTheta s.equilibrium s.concentration) η))
       o.eqDerivPeak := by
   let p := benchmarkRepulsive M
   have idealPeak (K c : ℝ) (hK : 0 < K) (hc : 0 < c) :=
@@ -578,17 +634,22 @@ theorem benchmarkObservables_grounded (M : ModelAssumptions) (r : BenchmarkRegim
     exact ⟨ha, hn, hh, ht, idealPeak 1 _ one_pos M.c_pos⟩
   | ecQELow =>
     obtain ⟨ha, hn, ht⟩ := low_ec_scan M
-    exact ⟨ha, hn, apparentAlpha_ecIrrev2Current_tendsto_zero _ M.c_pos, ht, idealPeak 1 _ one_pos M.c_pos⟩
+    exact ⟨ha, hn, apparentAlpha_ecIrrev2Current_tendsto_zero _ M.c_pos,
+        ht, idealPeak 1 _ one_pos M.c_pos⟩
   | vtQELow =>
     obtain ⟨ha, hn, ht⟩ := low_vt_scan M
-    exact ⟨ha, hn, (vtQE_plateau one_pos one_pos M.c_pos M.f_pos).1, ht, idealPeak 1 _ one_pos M.c_pos⟩
+    exact ⟨ha, hn, (vtQE_plateau one_pos one_pos M.c_pos M.f_pos).1,
+        ht, idealPeak 1 _ one_pos M.c_pos⟩
   | temkinEC =>
-    exact ⟨point heα, point heo, apparentAlpha_frumkinECCurrent_tendsto_zero p M.c one_pos, point hθ, hp⟩
+    exact ⟨point heα, point heo,
+        apparentAlpha_frumkinECCurrent_tendsto_zero p M.c one_pos, point hθ, hp⟩
   | temkinVH =>
-    exact ⟨point hhα', point hho, apparentAlpha_frumkinVHCurrent_tendsto_beta p M.c _ one_pos M.c_pos,
+    exact ⟨point hhα', point hho,
+        apparentAlpha_frumkinVHCurrent_tendsto_beta p M.c _ one_pos M.c_pos,
       point hθ, hp⟩
   | temkinVT =>
-    exact ⟨point htα, point hto, apparentAlpha_frumkinVTCurrent_tendsto_zero p M.c one_pos, point hθ, hp⟩
+    exact ⟨point htα, point hto,
+        apparentAlpha_frumkinVTCurrent_tendsto_zero p M.c one_pos, point hθ, hp⟩
 
 /-- The two indistinguishable polarization curves have coverage limits on
 opposite sides of half coverage for every contrast ratio greater than one. -/

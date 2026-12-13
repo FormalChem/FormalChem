@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Kinetics.CollisionTheory
 
@@ -5,6 +10,19 @@ import ChemPaperLib.Kinetics.CollisionTheory
 # Canonical transition state theory
 
 ## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (15 local fields — `mass`, `planck`, `trans`,
+  `surface`, `reactant`, `qSurface`, `qReactant`, `mass_pos`, `planck_pos`, `trans_nonneg`,
+  `trans_le_one`, `reactant_pos`, `qSurface_pos`, `qReactant_pos`, `quasiEquilibrium`; extends
+  `ThermalState`, `BoltzmannConstant` with 6 inherited fields — `T`, `T_pos`, `R`, `R_pos`, `kB`,
+  `kB_pos`).
+- **Physical idealizations**: Canonical motion normal to a dividing surface is separable and
+  surface populations obey quasi-equilibrium.
+- **Validity regime**: Positive mass, thermal scales and partition sums support a transmission
+  coefficient in `[0,1]`.
+- **Failure modes**: Zero transmission gives zero flux rate despite positive population weights.
+- **Regime-independent results**: The population balance converts a population ratio into a
+  partition ratio whenever both denominators are nonzero.
 
 One separable classical reaction coordinate crosses a dividing surface. Integrating
 its positive normal velocity against the canonical momentum weight supplies kB*T.
@@ -56,12 +74,19 @@ def plot (trans kB planck R : ℝ) (G : ℝ → ℝ) (x : ℝ) : ℝ :=
 
 /-- Reduced surface weights and populations in the same standard state. -/
 structure ModelAssumptions extends ThermalState, BoltzmannConstant where
+  /-- Effective mass of the reaction coordinate. -/
   mass : ℝ
+  /-- Planck constant setting the phase-space cell. -/
   planck : ℝ
+  /-- Transmission coefficient. -/
   trans : ℝ
+  /-- Population at the dividing surface. -/
   surface : ℝ
+  /-- Reactant population. -/
   reactant : ℝ
+  /-- Reduced partition sum at the dividing surface. -/
   qSurface : ℝ
+  /-- Reactant partition sum. -/
   qReactant : ℝ
   mass_pos : 0 < mass
   planck_pos : 0 < planck

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Normed.Algebra.Spectrum
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -22,10 +27,26 @@ the kernel of the left eigenvector. This yields convergence of all powers.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Real matrix entries `A i j` are dimensionless (or carry any common positive transition-rate scale on a finite nonempty index type `ι`); `ModelAssumptions` imposes entrywise nonnegativity `nonnegative : ∀ i j, 0 ≤ A i j` and strict positivity of some power `positive_power : ∃ m : ℕ, 0 < m ∧ ∀ i j, 0 < (A ^ m) i j`, with no separate scalar `*_pos` fields.
-- **Model choices**: Restricts attention to finite-dimensional entrywise nonnegative primitive matrices (`A.IsPrimitive`), excluding infinite-dimensional operators, signed entries, reducible block decompositions, and periodic cycles in `modelAssumptions_bridge`.
-- **Validity window**: No independent dimensionless numerical parameter exists in this algebraic module; applicability is governed solely by the structural primitivity condition (`nonnegative` and `positive_power`), which implies `Irreducible A` (`primitive_irreducible`) and a strict spectral gap (`primitive_spectral_gap`).
-- **Failure modes**: Dropping `positive_power` breaks the strict spectral gap `primitive_spectral_gap`, power convergence `primitive_powers_tendsto`, and `modelAssumptions_bridge` (periodic irreducible matrices have multiple eigenvalues on the Perron circle, and reducible matrices can lose unique positive eigenvectors). Under entrywise nonnegativity alone, `exists_perron` and `exists_spectral_radius` still guarantee a dominant nonnegative eigenvalue with a normalized nonnegative eigenvector, and under entrywise nonnegativity together with `Irreducible A`, `irreducible_perron` still yields simple multiplicity and strictly positive left and right eigenvectors.
+- **Dimensions and positivity**: Real matrix entries `A i j` are dimensionless (or carry any common
+  positive transition-rate scale on a finite nonempty index type `ι`); `ModelAssumptions` imposes
+  entrywise nonnegativity `nonnegative : ∀ i j, 0 ≤ A i j` and strict positivity of some power
+  `positive_power : ∃ m : ℕ, 0 < m ∧ ∀ i j, 0 < (A ^ m) i j`, with no separate scalar `*_pos`
+  fields.
+- **Model choices**: Restricts attention to finite-dimensional entrywise nonnegative primitive
+  matrices (`A.IsPrimitive`), excluding infinite-dimensional operators, signed entries, reducible
+  block decompositions, and periodic cycles in `modelAssumptions_bridge`.
+- **Validity window**: No independent dimensionless numerical parameter exists in this algebraic
+  module; applicability is governed solely by the structural primitivity condition (`nonnegative`
+  and `positive_power`), which implies `Irreducible A` (`primitive_irreducible`) and a strict
+  spectral gap (`primitive_spectral_gap`).
+- **Failure modes**: Dropping `positive_power` breaks the strict spectral gap
+  `primitive_spectral_gap`, power convergence `primitive_powers_tendsto`, and
+  `modelAssumptions_bridge` (periodic irreducible matrices have multiple eigenvalues on the Perron
+  circle, and reducible matrices can lose unique positive eigenvectors). Under entrywise
+  nonnegativity alone, `exists_perron` and `exists_spectral_radius` still guarantee a dominant
+  nonnegative eigenvalue with a normalized nonnegative eigenvector, and under entrywise
+  nonnegativity together with `Irreducible A`, `irreducible_perron` still yields simple
+  multiplicity and strictly positive left and right eigenvectors.
 - **Prerequisite structure**: `ModelAssumptions` (2 local fields; no parent).
 -/
 
@@ -62,6 +83,7 @@ private theorem simplex_compact : IsCompact (Simplex ι) := by
   exact (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).of_isClosed_subset hc
     fun x hx => ⟨hx.1, simplex_le_one hx⟩
 
+omit [Fintype ι] in
 private theorem positive_coord {x : ι → ℝ} (hx : 0 ≤ x) (hn : x ≠ 0) : ∃ i, 0 < x i := by
   by_contra! h
   exact hn (funext fun i => le_antisymm (h i) (hx i))
@@ -87,6 +109,7 @@ private theorem growth_bound {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j)
 
 end
 
+omit [DecidableEq ι] in
 private theorem positive_perron {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 < A i j) :
     ∃ r : ℝ, ∃ x ∈ Simplex ι, 0 ≤ r ∧ A *ᵥ x = r • x ∧
       ∀ (t : ℝ) (y : ι → ℝ), 0 ≤ t → 0 ≤ y → y ≠ 0 → t • y ≤ A *ᵥ y → t ≤ r := by
@@ -102,7 +125,8 @@ private theorem positive_perron {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 < A i j)
   have hS : IsCompact S :=
     (isCompact_Icc.prod simplex_compact).inter_right (isClosed_iInter closed)
   let e : ι → ℝ := Pi.single (Classical.arbitrary ι) (1 : ℝ)
-  have he : e ∈ Simplex ι := ⟨fun j => by simp [e, Pi.single_apply]; split <;> norm_num, by simp [e]⟩
+  have he : e ∈ Simplex ι :=
+    ⟨fun j => by simp [e, Pi.single_apply]; split <;> norm_num, by simp [e]⟩
   have hb : 0 ≤ B := sum_nonneg fun i _ => sum_nonneg fun j _ => (hA i j).le
   have hne : (0, e) ∈ S := ⟨⟨⟨le_rfl, hb⟩, he⟩, Set.mem_iInter.mpr fun i => by
     simpa using (positive_image hA he.1 (simplex_ne_zero he) i).le⟩
@@ -151,6 +175,7 @@ private theorem complex_bound_vector {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤
     _ ≤ ∑ j, ‖(A i j : ℂ) * x j‖ := norm_sum_le ..
     _ = _ := by simp [mulVec, dotProduct, Real.norm_eq_abs, Complex.norm_real, abs_of_nonneg, hA]
 
+omit [DecidableEq ι] in
 /-- The Perron root dominates the modulus of every complex eigenvalue. -/
 theorem exists_perron {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) :
     ∃ (r : ℝ) (v : ι → ℝ), 0 ≤ r ∧ 0 ≤ v ∧ ∑ i, v i = 1 ∧ A *ᵥ v = r • v ∧
@@ -259,15 +284,18 @@ theorem complexEigenvalue_iff {A : Matrix ι ι ℝ} {z : ℂ} :
   rw [← Matrix.spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum]
   constructor
   · rintro ⟨x, hn, he⟩
-    exact Module.End.hasEigenvalue_of_hasEigenvector (x := x) ⟨Module.End.mem_eigenspace_iff.mpr he, hn⟩
+    exact Module.End.hasEigenvalue_of_hasEigenvector (x := x)
+      ⟨Module.End.mem_eigenspace_iff.mpr he, hn⟩
   · intro h
     obtain ⟨x, hx⟩ := h.exists_hasEigenvector
     exact ⟨x, hx.2, hx.apply_eq_smul⟩
 
+omit [DecidableEq ι] in
 /-- The nonnegative root is the spectral radius of the complexification. -/
 theorem exists_spectral_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) :
     ∃ (r : ℝ) (v : ι → ℝ), 0 ≤ r ∧ 0 ≤ v ∧ v ≠ 0 ∧ A *ᵥ v = r • v ∧
       spectralRadius ℂ (A.map Complex.ofReal) = ENNReal.ofReal r := by
+  classical
   obtain ⟨r, v, hr, hv, hs, he, hmax⟩ := exists_perron hA
   have hn := simplex_ne_zero (show v ∈ Simplex ι from ⟨hv, hs⟩)
   have hz : ComplexEigenvalue A (r : ℂ) := by
@@ -285,7 +313,8 @@ theorem exists_spectral_radius {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j
     exact ENNReal.ofReal_le_ofReal (hmax z (complexEigenvalue_iff.mpr hz'))
   · have H := le_iSup₂ (f := fun (z : ℂ) (_ : z ∈ spectrum ℂ (A.map Complex.ofReal)) =>
         (‖z‖₊ : ℝ≥0∞)) (r : ℂ) (complexEigenvalue_iff.mp hz)
-    rw [← ENNReal.ofReal_coe_nnreal, coe_nnNorm, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr] at H
+    rw [← ENNReal.ofReal_coe_nnreal, coe_nnNorm, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_nonneg hr] at H
     exact H
 
 omit [DecidableEq ι] in
@@ -338,7 +367,8 @@ theorem irreducible_rootMultiplicity {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤
 /-- An irreducible matrix has a simple Perron root and positive eigenvectors on both sides. -/
 theorem irreducible_perron {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) (hI : Irreducible A) :
     ∃ (r : ℝ) (v u : ι → ℝ), 0 ≤ r ∧ (A ≠ 0 → 0 < r) ∧ (∀ i, 0 < v i) ∧ (∀ i, 0 < u i) ∧
-      A *ᵥ v = r • v ∧ Aᵀ *ᵥ u = r • u ∧ Module.finrank ℝ (Module.End.eigenspace A.mulVecLin r) = 1 ∧
+      A *ᵥ v = r • v ∧ Aᵀ *ᵥ u = r • u ∧
+          Module.finrank ℝ (Module.End.eigenspace A.mulVecLin r) = 1 ∧
       A.charpoly.rootMultiplicity r = 1 ∧ ∀ z, ComplexEigenvalue A z → ‖z‖ ≤ r := by
   obtain ⟨r, v, hr, hv, hs, he, hmax⟩ := exists_perron hA
   have hn := simplex_ne_zero (show v ∈ Simplex ι from ⟨hv, hs⟩)
@@ -379,9 +409,11 @@ theorem projector_idempotent {v u : ι → ℝ} (hd : u ⬝ᵥ v ≠ 0) :
     projector v u * projector v u = projector v u := by
   simp only [projector, vecMulVec_mul_vecMulVec, dual_normalized hd, one_smul]
 
+omit [DecidableEq ι] in
 /-- The normalized outer product has rank one. -/
 theorem projector_rank {v u : ι → ℝ} (hv : ∀ i, 0 < v i) (hu : ∀ i, 0 < u i) :
     (projector v u).rank = 1 := by
+  classical
   have hd := pairing_pos hu hv
   have hn : projector v u ≠ 0 := by
     intro h
@@ -478,7 +510,8 @@ theorem primitive_powers_tendsto {A : Matrix ι ι ℝ} (h : A.IsPrimitive)
   let e : ι → ℝ := Pi.single j 1
   have hw : t ⬝ᵥ (e - t j • v) = 0 := by simp [e, dotProduct_sub, dotProduct_smul, htv]
   have lim := centered_decay hb hv ht hf hf' htv _ hw i
-  have hf'' (k : ℕ) : (B ^ k) *ᵥ v = v := by simpa using pow_eigen (A := B) (v := v) (r := 1) (by simpa using hf) k
+  have hf'' (k : ℕ) : (B ^ k) *ᵥ v = v := by
+    simpa using pow_eigen (A := B) (v := v) (r := 1) (by simpa using hf) k
   have eqn (k : ℕ) : ((B ^ k) *ᵥ (e - t j • v)) i + t j * v i = (B ^ k) i j := by
     simp only [e, mulVec_sub, mulVec_single_one, mulVec_smul, hf'', Pi.sub_apply, Pi.smul_apply,
       smul_eq_mul, sub_add_cancel]
@@ -543,7 +576,8 @@ theorem modelAssumptions_bridge {A : Matrix ι ι ℝ} (h : ModelAssumptions A) 
       ∀ i j, Tendsto (fun k : ℕ => ((r⁻¹ • A) ^ k) i j) atTop (𝓝 (projector v u i j)) := by
   have hp : A.IsPrimitive := ⟨h.nonnegative, h.positive_power⟩
   obtain ⟨r, v, u, hr, hv, hu, he, hl, _⟩ := primitive_perron hp
-  exact ⟨r, v, u, hr, hv, hu, he, hl, irreducible_rootMultiplicity hp.nonneg (primitive_irreducible hp) hv he,
+  exact ⟨r, v, u, hr, hv, hu, he, hl,
+      irreducible_rootMultiplicity hp.nonneg (primitive_irreducible hp) hv he,
     fun _ => primitive_spectral_gap hp hr hv hu he hl, projector_rank hv hu,
     projector_idempotent (pairing_pos hu hv).ne', primitive_powers_tendsto hp hr hv hu he hl⟩
 

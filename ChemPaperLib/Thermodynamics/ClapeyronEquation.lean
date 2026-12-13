@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Thermodynamics.ChemicalEquilibrium
 import ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
 
@@ -15,6 +20,18 @@ Reference: Callen, *Thermodynamics and an Introduction to Thermostatistics*,
 2nd ed. (1985), Ch. 9.
 
 ## ModelAssumptions
+
+- **Premise structure**: `IdealVapourAt` (5 local fields — `temperature_pos`, `pressure_pos`,
+  `gasConstant_pos`, `idealGas`, `condensedVolume`; extends `CoexistenceAt ph p T` with 4
+  inherited fields — `first_diff`, `second_diff`, `pressure_diff`, `equilibrium`).
+- **Physical idealizations**: Coexisting phases have equal chemical potential. The vapor obeys the
+  ideal gas law and condensed volume is set to zero.
+- **Validity regime**: Positive pressure, absolute temperature and gas constant allow the ideal
+  volume substitution.
+- **Failure modes**: Finite condensed volume changes the volume difference and can require a
+  correction to the ideal slope.
+- **Regime-independent results**: The tangent identity uses differentiable coexistence alone,
+  before the vapor approximation.
 
 The two phases contain one nonreacting component. The local coexistence model
 of `PhaseBoundaryClapeyron` requires differentiable molar Gibbs potentials
@@ -259,7 +276,8 @@ theorem ice_like_melting_example (hT : 0 < T) (htop : T < 3) :
   let p := fun t : ℝ => 3 - t
   have hc : CoexistenceAt ph p T := by
     refine ⟨(affine_differential ..).differentiableAt,
-      (affine_differential ..).differentiableAt, ((hasDerivAt_id T).const_sub 3).differentiableAt, ?_⟩
+      (affine_differential ..).differentiableAt,
+          ((hasDerivAt_id T).const_sub 3).differentiableAt, ?_⟩
     exact Eventually.of_forall fun t => by simp [ph, p, affineGibbs, oneForm]; ring
   obtain ⟨hs, hv⟩ := affine_jumps 0 3 0 1 2 1 (T, p T)
   norm_num at hs hv

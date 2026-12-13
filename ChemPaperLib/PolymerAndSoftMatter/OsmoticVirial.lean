@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.PolymerAndSoftMatter.FloryHuggins
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -42,10 +47,15 @@ open scoped Topology
 
 noncomputable section
 
+/-- Positive molar mass and volume scales with a Flory–Huggins interaction parameter. -/
 structure ModelAssumptions extends ThermalState where
+  /-- Number-average polymer molar mass. -/
   Mn : ℝ
+  /-- Solvent molar volume. -/
   V1 : ℝ
+  /-- Polymer specific volume. -/
   vBar : ℝ
+  /-- Polymer–solvent interaction parameter. -/
   χ : ℝ
   Mn_pos : 0 < Mn
   V1_pos : 0 < V1
@@ -62,6 +72,7 @@ def solventPotential (N χ φ : ℝ) : ℝ :=
 def osmoticPressure (m : ModelAssumptions) (c : ℝ) : ℝ :=
   -(m.R * m.T / m.V1) * solventPotential (chainSites m) m.χ (m.vBar * c)
 
+/-- Osmotic second virial coefficient from the lattice interaction parameter. -/
 def secondVirial (m : ModelAssumptions) : ℝ :=
   m.vBar ^ 2 / m.V1 * (1 / 2 - m.χ)
 

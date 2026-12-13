@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.InnerProductSpace.Rayleigh
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Matrix.Spectrum
@@ -67,7 +72,8 @@ private theorem inner_eq_sum_eigenvalues (H : Matrix (Fin n) (Fin n) ℂ) (hH : 
   rw [Complex.conj_ofReal, mul_left_comm, mul_comm ((starRingEnd ℂ) _), Complex.mul_conj]
   simp [Complex.sq_norm]
 
-private theorem variational_lower_bound [Nonempty (Fin n)] (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian)
+private theorem variational_lower_bound [Nonempty (Fin n)]
+    (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian)
     (ψ : EuclideanSpace ℂ (Fin n)) (_hψ : ψ ≠ 0) :
     groundEnergy H hH * ‖ψ‖ ^ 2 ≤ (inner ℂ ψ (hermOp H ψ)).re := by
   rw [inner_eq_sum_eigenvalues H hH, ← hH.eigenvectorBasis.sum_sq_norm_inner_right ψ,
@@ -75,17 +81,20 @@ private theorem variational_lower_bound [Nonempty (Fin n)] (H : Matrix (Fin n) (
   exact Finset.sum_le_sum fun i hi =>
     mul_le_mul_of_nonneg_right (Finset.inf'_le hH.eigenvalues hi) (sq_nonneg _)
 
-theorem rayleigh_ge_groundEnergy [Nonempty (Fin n)] (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian)
+theorem rayleigh_ge_groundEnergy [Nonempty (Fin n)]
+    (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian)
     (ψ : EuclideanSpace ℂ (Fin n)) (hψ : ψ ≠ 0) : groundEnergy H hH ≤ rayleigh H ψ :=
   (le_div_iff₀ (sq_pos_of_pos (norm_pos_iff.mpr hψ))).2 (variational_lower_bound H hH ψ hψ)
 
-theorem localExtremum_is_eigenvector [Nonempty (Fin n)] (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian)
+theorem localExtremum_is_eigenvector
+    (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian)
     (ψ : EuclideanSpace ℂ (Fin n)) (hψ : ψ ≠ 0)
     (hextr : IsLocalExtrOn (hermOp H).toContinuousLinearMap.reApplyInnerSelf
       (Metric.sphere 0 ‖ψ‖) ψ) :
     ∃ (lam : ℝ), hermOp H ψ = (lam : ℂ) • ψ := by
   have hsa : IsSelfAdjoint (hermOp H).toContinuousLinearMap :=
-    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr (Matrix.isSymmetric_toEuclideanLin_iff.mpr hH)
+    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
+        (Matrix.isSymmetric_toEuclideanLin_iff.mpr hH)
   exact ⟨_, Module.End.mem_eigenspace_iff.mp (hsa.hasEigenvector_of_isLocalExtrOn hψ hextr).1⟩
 
 private theorem expectation_of_eigen {H : Matrix (Fin n) (Fin n) ℂ}
@@ -95,7 +104,8 @@ private theorem expectation_of_eigen {H : Matrix (Fin n) (Fin n) ℂ}
   change ((e : ℂ) * (‖ψ‖ : ℂ) ^ 2).re = _
   rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
 
-private theorem variational_eq_iff [Nonempty (Fin n)] (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian)
+private theorem variational_eq_iff [Nonempty (Fin n)]
+    (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian)
     (ψ : EuclideanSpace ℂ (Fin n)) (hψ : ψ ≠ 0) :
     ((inner ℂ ψ (hermOp H ψ)).re = groundEnergy H hH * ‖ψ‖ ^ 2) ↔
       hermOp H ψ = (groundEnergy H hH : ℂ) • ψ := by
@@ -114,19 +124,23 @@ private theorem variational_eq_iff [Nonempty (Fin n)] (H : Matrix (Fin n) (Fin n
   have hval := (expectation_of_eigen he).symm.trans h
   rwa [mul_right_cancel₀ (pow_ne_zero 2 (norm_ne_zero_iff.mpr hψ)) hval] at he
 
-theorem rayleigh_eq_groundEnergy_iff [Nonempty (Fin n)] (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian)
+theorem rayleigh_eq_groundEnergy_iff [Nonempty (Fin n)]
+    (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian)
     (ψ : EuclideanSpace ℂ (Fin n)) (hψ : ψ ≠ 0) :
     rayleigh H ψ = groundEnergy H hH ↔ hermOp H ψ = (groundEnergy H hH : ℂ) • ψ := by
   rw [rayleigh, div_eq_iff (pow_ne_zero 2 (norm_ne_zero_iff.mpr hψ)), variational_eq_iff H hH ψ hψ]
 
-theorem groundEnergy_attained [Nonempty (Fin n)] (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian) :
+theorem groundEnergy_attained [Nonempty (Fin n)]
+    (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian) :
     ∃ ψ : EuclideanSpace ℂ (Fin n), ‖ψ‖ = 1 ∧ rayleigh H ψ = groundEnergy H hH := by
   obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty hH.eigenvalues
   have hn := hH.eigenvectorBasis.orthonormal.1 i
-  refine ⟨_, hn, (rayleigh_eq_groundEnergy_iff H hH _ (norm_ne_zero_iff.mp (hn.trans_ne one_ne_zero))).2 ?_⟩
+  refine ⟨_, hn, (rayleigh_eq_groundEnergy_iff H hH _ (norm_ne_zero_iff.mp
+      (hn.trans_ne one_ne_zero))).2 ?_⟩
   simpa only [groundEnergy, hi] using apply_basis hH i
 
-theorem stationaryPoint_is_eigenvector [Nonempty (Fin n)] (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian)
+theorem stationaryPoint_is_eigenvector
+    (H : Matrix (Fin n) (Fin n) ℂ) (hH : H.IsHermitian)
     (ψ : EuclideanSpace ℂ (Fin n)) (hψ : ψ ≠ 0)
     (hstat : ∀ v : EuclideanSpace ℂ (Fin n), inner ℂ v ψ = 0 →
       2 * (inner ℂ v (hermOp H ψ)).re = 0) :
@@ -226,7 +240,8 @@ theorem secular_two (a c : ℝ) (b : ℂ) :
       dsimp [k]
       ring
     let d := Real.sqrt (‖b‖ ^ 2 + k ^ 2)
-    have hd : 0 < d := Real.sqrt_pos.2 (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hkpos))
+    have hd : 0 < d :=
+        Real.sqrt_pos.2 (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hkpos))
     have hd2 : d ^ 2 = ‖b‖ ^ 2 + k ^ 2 := Real.sq_sqrt (by positivity)
     let s : ℂ := -b / (d : ℂ)
     let t : ℂ := (k : ℂ) / (d : ℂ)
@@ -250,7 +265,7 @@ private theorem affine_action (H0 V : Matrix (Fin n) (Fin n) ℂ) (x : ℝ)
     RCLike.real_smul_eq_coe_smul (K := ℂ)]
   rfl
 
-theorem hellmann_feynman [Nonempty (Fin n)] (H0 V : Matrix (Fin n) (Fin n) ℂ) (hH0 : H0.IsHermitian)
+theorem hellmann_feynman (H0 V : Matrix (Fin n) (Fin n) ℂ) (hH0 : H0.IsHermitian)
     (hV : V.IsHermitian) (γ γ' : ℝ → EuclideanSpace ℂ (Fin n)) (E : ℝ → ℝ)
     (hγ : ∀ lam : ℝ, HasDerivAt γ (γ' lam) lam)
     (hnorm : ∀ lam : ℝ, inner ℂ (γ lam) (γ lam) = 1)

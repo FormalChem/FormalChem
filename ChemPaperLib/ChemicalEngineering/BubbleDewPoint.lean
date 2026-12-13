@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.ChemicalEngineering.HenryLaw
 
 /-!
@@ -7,6 +12,19 @@ liquid uses the pure-component (Raoult) activity convention. Partial pressures
 obey Dalton's law. Temperature comparisons concern existing roots at the same
 total pressure, with the same overall composition for the bubble/dew comparison.
 Reference: Seader, Henley and Roper, Separation Process Principles, Ch. 4.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (13 local fields — `P`, `x`, `y`, `sat`, `partialP`,
+  `pressure_pos`, `sat_pos`, `liquid_nonneg`, `vapor_nonneg`, `liquid_sum`, `vapor_sum`, `raoult`,
+  `dalton`; no parent).
+- **Physical idealizations**: Ideal mixing gives Raoult partial pressures and Dalton vapor
+  fractions.
+- **Validity regime**: Positive pressures give positive saturation-to-total pressure ratios. Both
+  phases use normalized nonnegative fractions.
+- **Failure modes**: At zero total pressure Dalton’s equation alone cannot determine the vapor
+  fractions.
+- **Regime-independent results**: Summing component pressures is linear in the liquid fractions.
 -/
 namespace ChemPaperLib.ChemicalEngineering.BubbleDewPoint
 
@@ -22,11 +40,17 @@ theorem raoult_of_equilibrium {R T ref gas liq p s x : ℝ}
   rw [mul_one] at h
   rw [HenryLaw.pressure_eq_henry_mul_activity hR hT hr hp hx mix_eq, ← h, mul_comm]
 
+/-- Normalized liquid and vapor compositions satisfying Raoult’s and Dalton’s laws. -/
 structure ModelAssumptions (ι : Type*) [Fintype ι] where
+  /-- Total pressure. -/
   P : ℝ
+  /-- Liquid mole fractions. -/
   x : ι → ℝ
+  /-- Vapor mole fractions. -/
   y : ι → ℝ
+  /-- Pure-component saturation pressures. -/
   sat : ι → ℝ
+  /-- Component partial pressures. -/
   partialP : ι → ℝ
   pressure_pos : 0 < P
   sat_pos : ∀ i, 0 < sat i
@@ -134,7 +158,7 @@ theorem bubble_temperature_heavy_strictMonoOn (ha : StrictMono A) (hb : StrictMo
 /-- At the dew root the arithmetic bubble pressure is at least the harmonic
 dew pressure. The difference after clearing denominators is a weighted square. -/
 theorem dew_pressure_le_bubble_pressure {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (hx : x ∈ Set.Icc 0 1) (dew : x*P/a + (1-x)*P/b = 1) :
+    (hx : x ∈ Set.Icc 0 1) (dew : x * P / a + (1 - x) * P / b = 1) :
     P ≤ bubblePressure a b x := by
   field_simp [ha.ne', hb.ne'] at dew
   have hd : 0 < x*b + (1-x)*a := by
@@ -148,7 +172,7 @@ theorem dew_pressure_le_bubble_pressure {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
 theorem bubble_temperature_le_dew_temperature {u v : ℝ} (ha : StrictMono A) (hb : StrictMono B)
     (hAv : 0 < A v) (hBv : 0 < B v) (hx : x ∈ Set.Icc 0 1)
     (bubble : bubblePressure (A u) (B u) x = P)
-    (dew : x*P/A v + (1-x)*P/B v = 1) : u ≤ v := by
+    (dew : x * P / A v + (1 - x) * P / B v = 1) : u ≤ v := by
   apply (bubble_pressure_temperature_strictMono ha hb hx).le_iff_le.mp
   change bubblePressure _ _ x ≤ bubblePressure _ _ x
   rw [bubble]

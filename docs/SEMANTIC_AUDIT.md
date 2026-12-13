@@ -11,14 +11,14 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
    - `infrastructure_module`: audits an unregistered foundational dependency module (`entry_id: null`, e.g., `ChemPaperLib/Foundations/Premises.lean`). Infrastructure records live in their own section at the end of this document and are **never** counted in the `proved` coverage numerator or denominator.
 2. **Append-only versioning (`record_id`)**:
    - Catalog records use `SA-<entry_id>-v<n>` and infrastructure records use `SA-INFRA-<Module>-v<n>`. Existing records are **never edited in place**.
-   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. The `derived_status` column and Coverage Summary below are **static Markdown snapshots evaluated at `0bedb18d6cedbf4528bdcb960b84d7171f237ed8`** (`scripts/check_repo.py` does not parse this file or recompute these fields in CI); they must be recomputed whenever a PR modifies any path in `watched_files`, changes `verified_declarations` in `formalization.yaml` for an audited entry, or appends a new `v<n>` record.
+   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. The `derived_status` column and Coverage Summary below are **static Markdown snapshots evaluated at `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`** (`scripts/check_repo.py` does not parse this file or recompute these fields in CI); they must be recomputed whenever a PR modifies any path in `watched_files`, changes `verified_declarations` in `formalization.yaml` for an audited entry, or appends a new `v<n>` record.
 3. **Dual-condition staleness invalidation rules**:
    - Under these rules, a latest record becomes `stale` (and is removed from the `current` passing numerator upon recomputation) if **either**:
      1. **Watched-file diff**: `git diff --name-only <audited_commit>..HEAD -- <watched_files>` is non-empty; **or**
      2. **Declaration-set drift** (mandatory for `catalog_entry`): the entry's `verified_declarations` fully qualified name (FQN) set in `formalization.yaml` at `HEAD` differs by any addition, deletion, or rename from the record's frozen `audited_declarations` snapshot.
-   - **Snapshot non-staleness check (at `0bedb18d`)**: Across all 160 active latest catalog records (39 prior Priority Baseline latest records anchored at `9708f572`, `77c4469c`, `620b4b4b`, or `d3ab7113`, plus 121 newly appended `v1` records: 102 anchored at `32cb800535f7c9bd7d490d3f010ecb3dfa157940` and 19 anchored at `0bedb18d6cedbf4528bdcb960b84d7171f237ed8`) and `SA-INFRA-Premises-v1` (anchored at `9708f572`), `git diff --name-only <audited_commit>..0bedb18d6cedbf4528bdcb960b84d7171f237ed8 -- <watched_files>` is empty and every `verified_declarations` set in `formalization.yaml` at `0bedb18d` matches `audited_declarations` verbatim. For `M4-A6` (`Papers/NH3SynthesisMechanisms`, anchored at `32cb8005`), `watched_files` tracks only the 18 files present at `32cb8005`; the subsequent `README.zh-CN.md` and `paper/*` manuscript introduced in PR #71 lie outside that `32cb8005` audit scope and await a dedicated `v2` refresh. Therefore all **161** current records (**160** catalog + **1** infrastructure) derive `current` at `0bedb18d` (**0 `stale`**), and the **15** preserved historical `v1` records derive `superseded`.
+   - **Snapshot non-staleness check (at `a6f0e447`)**: Across all 160 active latest catalog records (142 refreshed or re-audited at `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`, plus 18 unaffected records anchored at `620b4b4b`, `d3ab7113`, or `32cb8005`) and `SA-INFRA-Premises-v2` (anchored at `a6f0e447`), `git diff --name-only <audited_commit>..a6f0e4470e54b9083764becb2a1c4a9040cddfb7 -- <watched_files>` is empty and every `verified_declarations` set in `formalization.yaml` at `a6f0e447` matches `audited_declarations` verbatim. For `M4-A6` (`Papers/NH3SynthesisMechanisms`, refreshed to `v2` at `a6f0e447` after upstream `ChemPaperLib` linter updates), `watched_files` continues to track the 18 suite files from `32cb8005`; the subsequent `README.zh-CN.md` and `paper/*` manuscript introduced in PR #71 lie outside that scope and await a dedicated manuscript audit. Therefore all **161** active latest records (**160** catalog + **1** infrastructure) derive `current` at `a6f0e447` (**0 `stale`**), and all **158** preserved historical records (**157** catalog + **1** infrastructure `SA-INFRA-Premises-v1`) derive `superseded`.
 4. **Dual-blind reconciliation and read-only audit boundary**:
-   - Every audited object was reviewed independently without cross-reading by two heterogeneous models (**Claude Opus 5.5** and **GPT-6.2-Astra**) at its recorded `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`, `77c4469cf3285981e6071408a87be529886de6ec`, `620b4b4ba67f82766f1aef1448e9a852e3248c7c`, `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`, `32cb800535f7c9bd7d490d3f010ecb3dfa157940`, or `0bedb18d6cedbf4528bdcb960b84d7171f237ed8`).
+   - Every audited object was reviewed independently without cross-reading by two heterogeneous models (**Claude Opus 5.5** and **GPT-6.2-Astra**) at its recorded `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`, `77c4469cf3285981e6071408a87be529886de6ec`, `620b4b4ba67f82766f1aef1448e9a852e3248c7c`, `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`, `32cb800535f7c9bd7d490d3f010ecb3dfa157940`, `0bedb18d6cedbf4528bdcb960b84d7171f237ed8`, or `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`).
    - Each record prints both individual verdicts verbatim (`auditors.claude_opus_5_5`, `auditors.gpt_6_2_astra`) and computes the conservative joint `verdict` as the stricter of the two (`needs_revision` > `verified_with_caveats` > `verified_faithful`).
    - For all 160 registered `catalog_entry` records, the `standard_only` axiom profile is certified by repository CI on `audited_commit` (`scripts/check_repo.py` → `scripts/verify_axioms.sh`). None of the blind semantic review sessions rebuilt the repository or re-ran `scripts/verify_axioms.sh`; during the initial pilot (5 entries + `Foundations/Premises.lean`), the GPT-6.2-Astra session additionally ran read-only `lean --stdin` `#print axioms` queries and a `Lean.collectAxioms` scan across all 108 constants in `ChemPaperLib.Foundations.Premises` (all 6 invocations exited `0` with axiom union `{propext, Classical.choice, Quot.sound}`).
 5. **Standing `watched_files` and admission policy**:
@@ -27,23 +27,25 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
 
 ## Coverage Summary
 
-Repository-wide semantic audit coverage at **`0bedb18d`** spans **160 / 525 (30.5%)** `proved` catalog entries covering **3,650 / 11,026 (33.1%)** registered declarations across [`formalization.yaml`](../formalization.yaml). Only latest records with `scope: full_registered_decls`, `verdict ∈ {verified_faithful, verified_with_caveats}`, and `derived_status: current` count toward the passing numerator.
+Repository-wide semantic audit coverage at **`a6f0e447`** spans **160 / 525 (30.5%)** `proved` catalog entries covering **3,650 / 11,026 (33.1%)** registered declarations across [`formalization.yaml`](../formalization.yaml). Only latest full-declaration records (`scope ∈ {full_registered_decls, delta_remediation_and_linter_refresh, delta_linter_and_docstring_refresh}` chained to a prior full-declaration audit), with `verdict ∈ {verified_faithful, verified_with_caveats}` and `derived_status: current`, count toward the passing numerator.
 
 | Metric | Count | Share | Notes |
 |---|---:|---:|---|
 | Repository `proved` catalog denominator | **525** | 100.0% | 503 `core_library` + 14 `conjecture` + 7 `paper` + 1 `comparator` (11,026 registered declarations) |
-| Repository `proved` entries audited (`full_registered_decls`, non-stale at `0bedb18d`) | **160** | **30.5%** | **146** passing + **14** `needs_revision` (**0** `stale`) |
-| Registered declarations audited (160 distinct entries) | **3,650** | **33.1%** | 1,314 Priority Baseline + 2,336 expansion; 100% FQN-matched to `formalization.yaml` at `0bedb18d` |
-| `current` passing (`verified_faithful` + `verified_with_caveats`) | **146** | **91.3%** of audited (27.8% of catalog) | **73** `verified_faithful` + **73** `verified_with_caveats` |
-| `needs_revision` (current, excluded from passing numerator) | **14** | **8.8%** of audited | All 14 are documentation, docstring, README, or catalog-wording catches (**0** broken Lean proofs, **0** forbidden tokens); see queue below |
+| Repository `proved` entries audited (full-declaration scope, non-stale at `a6f0e447`) | **160** | **30.5%** | **153** passing + **7** `needs_revision` (**0** `stale`) |
+| Registered declarations audited (160 distinct entries) | **3,650** | **33.1%** | 1,314 Priority Baseline + 2,336 expansion; 100% FQN-matched to `formalization.yaml` at `a6f0e447` |
+| `current` passing (`verified_faithful` + `verified_with_caveats`) | **153** | **95.6%** of audited (29.1% of catalog) | **79** `verified_faithful` + **74** `verified_with_caveats` |
+| `needs_revision` (current, excluded from passing numerator) | **7** | **4.4%** of audited | All 7 are documentation, docstring, README, or catalog-wording catches (**0** broken Lean proofs, **0** forbidden tokens); see queue below |
 | Priority / High-Impact Baseline (historical 39-entry roster) | **39 / 39** | **100.0%** | **39 / 39 (100.0%)** passing (**11** `verified_faithful` + **28** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`) |
+| Top-50 Core Hubs | **50 / 50** | **100.0%** | **50 / 50 (100.0%)** passing (**32** `verified_faithful` + **18** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`; 1,023 decls) |
+| Stable Core Candidate Entries (`Chemlib`, refactored at `a6f0e447`) | **126 / 126** | **100.0%** | **126 / 126 (100.0%)** passing (**69** `verified_faithful` + **57** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`; 2,300 decls) |
 | Stratified 10% unbiased random sample (`seed = 20261213`, `core_library`) | **43** | **88.4%** passing | **38 / 43** passing (**23** `verified_faithful` + **15** `verified_with_caveats`) + **5** `needs_revision` (808 decls; 0 broken proofs, 0 vacuous theorems, 0 forbidden tokens) |
 | `pending` (remaining unaudited `proved` entries) | **365** | **69.5%** | 364 `core_library` + 1 `comparator` (`M1-GAC-Comparator`) |
 | `partial_scope` | **0** | 0.0% | None |
-| `stale` | **0** | 0.0% | Zero watched-file or declaration-set drift across all 161 current records (160 catalog + 1 infrastructure) at `0bedb18d` |
-| `superseded` | **15** | — | Preserved historical `v1` records (5 superseded at `77c4469c` + 10 superseded at `d3ab7113`) |
-| Infrastructure module records (excluded from `proved` ratio) | **1** | — | `SA-INFRA-Premises-v1` (`verified_faithful`, `current`, 12 top-level declarations) |
-| Total appended records in registry | **176** | — | 55 historical records (39 active + 15 superseded + 1 infrastructure) + 121 appended `v1` records |
+| `stale` | **0** | 0.0% | Zero watched-file or declaration-set drift across all 161 active records (160 catalog + 1 infrastructure) at `a6f0e447` |
+| `superseded` | **158** | — | 15 pre-`a6f0e447` `v1` records + 142 catalog records (`v1`/`v2`) + 1 infrastructure record (`SA-INFRA-Premises-v1`) superseded at `a6f0e447` |
+| Infrastructure module records (excluded from `proved` ratio) | **1** | — | `SA-INFRA-Premises-v2` (`verified_faithful`, `current`, 12 top-level declarations; `SA-INFRA-Premises-v1` preserved as `superseded`) |
+| Total appended records in registry | **319** | — | 176 historical records + 143 appended records at `a6f0e447` (142 catalog + 1 infrastructure) |
 
 ### Coverage Breakdown by Catalog Kind (`formalization.yaml`, `status: proved`)
 
@@ -51,187 +53,190 @@ Repository-wide semantic audit coverage at **`0bedb18d`** spans **160 / 525 (30.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `conjecture` | **14 / 14** | **100.0%** | **966 / 966** | **100.0%** | 1 | 12 | 1 | **92.9%** (13/14) |
 | `paper` | **7 / 7** | **100.0%** | **115 / 115** | **100.0%** | 3 | 3 | 1 | **85.7%** (6/7) |
-| `core_library` | **139 / 503** | **27.6%** | **2,569 / 9,944** | **25.8%** | 69 | 58 | 12 | **91.4%** (127/139) |
+| `core_library` | **139 / 503** | **27.6%** | **2,569 / 9,944** | **25.8%** | 75 | 59 | 5 | **96.4%** (134/139) |
 | `comparator` | **0 / 1** | **0.0%** | **0 / 1** | **0.0%** | 0 | 0 | 0 | — |
-| **Total (`proved`)** | **160 / 525** | **30.5%** | **3,650 / 11,026** | **33.1%** | **73** | **73** | **14** | **91.3%** (146/160) |
+| **Total (`proved`)** | **160 / 525** | **30.5%** | **3,650 / 11,026** | **33.1%** | **79** | **74** | **7** | **95.6%** (153/160) |
 
-> **Snapshot Summary (`0bedb18d`)**: Full-repository independent dual-blind semantic audit coverage now stands at **160 / 525 (30.5%)** `proved` entries (**3,650 / 11,026 = 33.1%** registered declarations), with **146 / 160 (91.3%)** passing (**73** `verified_faithful` + **73** `verified_with_caveats`), **14** `needs_revision` (all documentation/catalog/docstring precision catches with zero broken Lean proofs), and **0** `stale`. Coverage reaches **100.0%** of all `proved` `conjecture` suites (**14 / 14**), **100.0%** of all `paper` suites (**7 / 7**), **100.0%** passing across the **39 / 39** Priority / High-Impact Baseline, plus **139 / 503 (27.6%)** of `core_library` (27 Priority Baseline + 50 Top-50 Core Hubs [43/50 passing, 1,023 decls] + 19 Core Dependency-Closure modules [19/19 passing: 10 faithful + 9 with caveats, 303 decls] + 43 Stratified 10% unbiased random sample [38/43 = 88.4% passing, 808 decls]).
+> **Snapshot Summary (`a6f0e447`)**: Full-repository independent dual-blind semantic audit coverage stands at **160 / 525 (30.5%)** `proved` entries (**3,650 / 11,026 = 33.1%** registered declarations), with **153 / 160 (95.6%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **7** remaining `needs_revision` (all documentation/catalog/README wording catches with zero broken Lean proofs), and **0** `stale`. Coverage reaches **100.0%** of all `proved` `conjecture` suites (**14 / 14**), **100.0%** of all `paper` suites (**7 / 7**), **100.0%** passing across the **39 / 39** Priority / High-Impact Baseline, **100.0%** passing across all **50 / 50** Top-50 Core Hubs (**32** `verified_faithful` + **18** `verified_with_caveats`, 1,023 decls), **100.0%** passing across all **126 / 126** stable core candidate entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls), and **139 / 503 (27.6%)** of `core_library` (including 19/19 Core Dependency-Closure modules [303 decls] and 38/43 = 88.4% passing in the Stratified 10% unbiased random sample [808 decls]).
 
 ## Master Index of Audited Catalog Entries (160)
 
 ### Priority Baseline Cohort (39 — 100.0% Passing)
 
-| Record ID | Entry ID | Group | Module / Path | Decls | Claude Opus 5.5 | GPT-6.2-Astra | Joint Verdict | Derived Status |
-|---|---|---|---|---:|---|---|---|---|
-| [`SA-M1-Network-v1`](#sa-m1-network-v1) | `M1-Network` | Group A (Hub) | `ChemPaperLib/Kinetics/Network.lean` | 8 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M1-MassAction-v1`](#sa-m1-massaction-v1) | `M1-MassAction` | Group A (Hub) | `ChemPaperLib/Kinetics/MassAction.lean` | 4 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M1-Flow-v1`](#sa-m1-flow-v1) | `M1-Flow` | Group A (Hub) | `ChemPaperLib/Dynamics/Flow.lean` | 2 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M4-W1-Equipartition-v1`](#sa-m4-w1-equipartition-v1) | `M4-W1-Equipartition` | Group A (Hub) | `ChemPaperLib/StatisticalMechanics/Equipartition.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M3-BoltzmannGibbs-v1`](#sa-m3-boltzmanngibbs-v1) | `M3-BoltzmannGibbs` | Group A (Hub) | `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean` | 18 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M4-W1-ArrheniusLaw-v1`](#sa-m4-w1-arrheniuslaw-v1) | `M4-W1-ArrheniusLaw` | Group A (Hub) | `ChemPaperLib/Kinetics/ArrheniusLaw.lean` | 24 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M1-A3-v1`](#sa-m1-a3-v1) | `M1-A3` | Group A (Hub) | `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean` | 8 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M4-W5-ScalarFlows-v1`](#sa-m4-w5-scalarflows-v1) | `M4-W5-ScalarFlows` | Group A (Hub) | `ChemPaperLib/Dynamics/ScalarFlows.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M4-W1-SpinHalf-v2`](#sa-m4-w1-spinhalf-v2) | `M4-W1-SpinHalf` | Group A (Hub) | `ChemPaperLib/QuantumChemistry/SpinHalf.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M4-W1-LangmuirIsotherm-v1`](#sa-m4-w1-langmuirisotherm-v1) | `M4-W1-LangmuirIsotherm` | Group A (Hub) | `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean` | 25 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M3-MolecularGraph-v1`](#sa-m3-moleculargraph-v1) | `M3-MolecularGraph` | Group A (Hub) | `ChemPaperLib/Structure/MolecularGraph.lean` | 11 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M2-GibbsDuhem-v1`](#sa-m2-gibbsduhem-v1) | `M2-GibbsDuhem` | Group A (Hub) | `ChemPaperLib/Thermodynamics/GibbsDuhem.lean` | 7 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M2-Stoichiometry-v1`](#sa-m2-stoichiometry-v1) | `M2-Stoichiometry` | Group A (Hub) | `ChemPaperLib/Foundations/Stoichiometry.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M4-W5-MicrocanonicalEnsemble-v1`](#sa-m4-w5-microcanonicalensemble-v1) | `M4-W5-MicrocanonicalEnsemble` | Group A (Hub) | `ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-UniversalIonization-v2`](#sa-conjecture-universalionization-v2) | `Conjecture-UniversalIonization` | Group B (Companion Paper) | `Conjectures/UniversalIonization` | 62 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-ElectrocatalysisGlobalLimits-v2`](#sa-conjecture-electrocatalysisgloballimits-v2) | `Conjecture-ElectrocatalysisGlobalLimits` | Group B (Companion Paper) | `Conjectures/ElectrocatalysisGlobalLimits` | 51 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-LowerEndotacticPersistence-v2`](#sa-conjecture-lowerendotacticpersistence-v2) | `Conjecture-LowerEndotacticPersistence` | Group B (Companion Paper) | `Conjectures/LowerEndotacticPersistence` | 14 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-Conjecture-PerdewSun-ExactExchangeBound-v2`](#sa-conjecture-perdewsun-exactexchangebound-v2) | `Conjecture-PerdewSun-ExactExchangeBound` | Group B (Companion Paper) | `Conjectures/PerdewSunFx` | 61 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-LJ8-GlobalOptimality-v1`](#sa-conjecture-lj8-globaloptimality-v1) | `Conjecture-LJ8-GlobalOptimality` | Group B (Companion Paper) | `Conjectures/LJ8GlobalMin` | 78 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-Be-IonizationBound-v1`](#sa-conjecture-be-ionizationbound-v1) | `Conjecture-Be-IonizationBound` | Group B (Companion Paper) | `Conjectures/BeIonization` | 23 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v2`](#sa-conjecture-muller-atomicq2-powerthreshold-v2) | `Conjecture-Muller-AtomicQ2-PowerThreshold` | Group B (Companion Paper) | `Conjectures/MullerQ2Atomic` | 149 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-2DLJ5to7-GlobalOptimality-v2`](#sa-conjecture-2dlj5to7-globaloptimality-v2) | `Conjecture-2DLJ5to7-GlobalOptimality` | Group B (Companion Paper) | `Conjectures/MorseAnd2DLJ` | 106 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-CatalysisHopf-ERK-v2`](#sa-conjecture-catalysishopf-erk-v2) | `Conjecture-CatalysisHopf-ERK` | Group B (Companion Paper) | `Conjectures/CatalysisHopfERK` | 102 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-PhaseEq-NRTL-Wilson-v1`](#sa-conjecture-phaseeq-nrtl-wilson-v1) | `Conjecture-PhaseEq-NRTL-Wilson` | Group B (Companion Paper) | `Conjectures/PhaseEqThermo` | 106 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-FancherHorowitz-TUR-v2`](#sa-conjecture-fancherhorowitz-tur-v2) | `Conjecture-FancherHorowitz-TUR` | Group B (Companion Paper) | `Conjectures/FancherHorowitz` | 63 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-Conjecture-Mohar-MedianEigenvalues-v2`](#sa-conjecture-mohar-medianeigenvalues-v2) | `Conjecture-Mohar-MedianEigenvalues` | Group B (Companion Paper) | `Conjectures/Mohar` | 64 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M4-W1-NernstEquation-v1`](#sa-m4-w1-nernstequation-v1) | `M4-W1-NernstEquation` | Group C (Physical Law) | `ChemPaperLib/Electrochemistry/NernstEquation.lean` | 23 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M5-W25-ThermalDesorption-v1`](#sa-m5-w25-thermaldesorption-v1) | `M5-W25-ThermalDesorption` | Group C (Physical Law) | `ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean` | 40 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M2-GibbsPhaseRule-v2`](#sa-m2-gibbsphaserule-v2) | `M2-GibbsPhaseRule` | Group C (Physical Law) | `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean` | 17 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M4-W2-HammettEquation-v2`](#sa-m4-w2-hammettequation-v2) | `M4-W2-HammettEquation` | Group C (Physical Law) | `ChemPaperLib/OrganicAndInorganic/HammettEquation.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M3-Chromatography-v2`](#sa-m3-chromatography-v2) | `M3-Chromatography` | Group C (Physical Law) | `ChemPaperLib/AnalyticalChemistry/Chromatography.lean` | 19 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M4-W5-HenryLaw-v2`](#sa-m4-w5-henrylaw-v2) | `M4-W5-HenryLaw` | Group C (Physical Law) | `ChemPaperLib/ChemicalEngineering/HenryLaw.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M5-W34-ClapeyronEquation-v1`](#sa-m5-w34-clapeyronequation-v1) | `M5-W34-ClapeyronEquation` | Group C (Physical Law) | `ChemPaperLib/Thermodynamics/ClapeyronEquation.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M5-W34-VanTHoffEquation-v1`](#sa-m5-w34-vanthoffequation-v1) | `M5-W34-VanTHoffEquation` | Group C (Physical Law) | `ChemPaperLib/Thermodynamics/VanTHoffEquation.lean` | 13 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M4-W5-DulongPetit-v1`](#sa-m4-w5-dulongpetit-v1) | `M4-W5-DulongPetit` | Group C (Physical Law) | `ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean` | 16 | `verified_with_caveats` | `verified_faithful` | **`verified_with_caveats`** | `current` |
-| [`SA-M4-W10-OsmoticVirial-v1`](#sa-m4-w10-osmoticvirial-v1) | `M4-W10-OsmoticVirial` | Group C (Physical Law) | `ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M3-FloryHuggins-v1`](#sa-m3-floryhuggins-v1) | `M3-FloryHuggins` | Group C (Physical Law) | `ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean` | 24 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M4-W16-TransitionStateTheory-v2`](#sa-m4-w16-transitionstatetheory-v2) | `M4-W16-TransitionStateTheory` | Group C (Physical Law) | `ChemPaperLib/Kinetics/TransitionStateTheory.lean` | 15 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M5-W33-DetailedBalance-v1`](#sa-m5-w33-detailedbalance-v1) | `M5-W33-DetailedBalance` | Group C (Physical Law) | `ChemPaperLib/Kinetics/DetailedBalance.lean` | 19 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
+| Record ID | Entry ID | Group | Module / Path | Decls | Claude Opus 5.5 | GPT-6.2-Astra | Joint Verdict | Commit | Derived Status |
+|---|---|---|---|---:|---|---|---|---|---|
+| [`SA-M1-Network-v2`](#sa-m1-network-v2) | `M1-Network` | Group A (Hub) | `ChemPaperLib/Kinetics/Network.lean` | 8 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M1-MassAction-v2`](#sa-m1-massaction-v2) | `M1-MassAction` | Group A (Hub) | `ChemPaperLib/Kinetics/MassAction.lean` | 4 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M1-Flow-v2`](#sa-m1-flow-v2) | `M1-Flow` | Group A (Hub) | `ChemPaperLib/Dynamics/Flow.lean` | 2 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W1-Equipartition-v2`](#sa-m4-w1-equipartition-v2) | `M4-W1-Equipartition` | Group A (Hub) | `ChemPaperLib/StatisticalMechanics/Equipartition.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M3-BoltzmannGibbs-v2`](#sa-m3-boltzmanngibbs-v2) | `M3-BoltzmannGibbs` | Group A (Hub) | `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean` | 18 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W1-ArrheniusLaw-v2`](#sa-m4-w1-arrheniuslaw-v2) | `M4-W1-ArrheniusLaw` | Group A (Hub) | `ChemPaperLib/Kinetics/ArrheniusLaw.lean` | 24 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M1-A3-v2`](#sa-m1-a3-v2) | `M1-A3` | Group A (Hub) | `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean` | 8 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-ScalarFlows-v2`](#sa-m4-w5-scalarflows-v2) | `M4-W5-ScalarFlows` | Group A (Hub) | `ChemPaperLib/Dynamics/ScalarFlows.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W1-SpinHalf-v3`](#sa-m4-w1-spinhalf-v3) | `M4-W1-SpinHalf` | Group A (Hub) | `ChemPaperLib/QuantumChemistry/SpinHalf.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W1-LangmuirIsotherm-v2`](#sa-m4-w1-langmuirisotherm-v2) | `M4-W1-LangmuirIsotherm` | Group A (Hub) | `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean` | 25 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M3-MolecularGraph-v2`](#sa-m3-moleculargraph-v2) | `M3-MolecularGraph` | Group A (Hub) | `ChemPaperLib/Structure/MolecularGraph.lean` | 11 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M2-GibbsDuhem-v2`](#sa-m2-gibbsduhem-v2) | `M2-GibbsDuhem` | Group A (Hub) | `ChemPaperLib/Thermodynamics/GibbsDuhem.lean` | 7 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M2-Stoichiometry-v2`](#sa-m2-stoichiometry-v2) | `M2-Stoichiometry` | Group A (Hub) | `ChemPaperLib/Foundations/Stoichiometry.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-MicrocanonicalEnsemble-v2`](#sa-m4-w5-microcanonicalensemble-v2) | `M4-W5-MicrocanonicalEnsemble` | Group A (Hub) | `ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-Conjecture-UniversalIonization-v2`](#sa-conjecture-universalionization-v2) | `Conjecture-UniversalIonization` | Group B (Companion Paper) | `Conjectures/UniversalIonization` | 62 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `d3ab7113` | `current` |
+| [`SA-Conjecture-ElectrocatalysisGlobalLimits-v3`](#sa-conjecture-electrocatalysisgloballimits-v3) | `Conjecture-ElectrocatalysisGlobalLimits` | Group B (Companion Paper) | `Conjectures/ElectrocatalysisGlobalLimits` | 51 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-Conjecture-LowerEndotacticPersistence-v2`](#sa-conjecture-lowerendotacticpersistence-v2) | `Conjecture-LowerEndotacticPersistence` | Group B (Companion Paper) | `Conjectures/LowerEndotacticPersistence` | 14 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `d3ab7113` | `current` |
+| [`SA-Conjecture-PerdewSun-ExactExchangeBound-v2`](#sa-conjecture-perdewsun-exactexchangebound-v2) | `Conjecture-PerdewSun-ExactExchangeBound` | Group B (Companion Paper) | `Conjectures/PerdewSunFx` | 61 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `d3ab7113` | `current` |
+| [`SA-Conjecture-LJ8-GlobalOptimality-v1`](#sa-conjecture-lj8-globaloptimality-v1) | `Conjecture-LJ8-GlobalOptimality` | Group B (Companion Paper) | `Conjectures/LJ8GlobalMin` | 78 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `620b4b4b` | `current` |
+| [`SA-Conjecture-Be-IonizationBound-v1`](#sa-conjecture-be-ionizationbound-v1) | `Conjecture-Be-IonizationBound` | Group B (Companion Paper) | `Conjectures/BeIonization` | 23 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `620b4b4b` | `current` |
+| [`SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v2`](#sa-conjecture-muller-atomicq2-powerthreshold-v2) | `Conjecture-Muller-AtomicQ2-PowerThreshold` | Group B (Companion Paper) | `Conjectures/MullerQ2Atomic` | 149 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `d3ab7113` | `current` |
+| [`SA-Conjecture-2DLJ5to7-GlobalOptimality-v2`](#sa-conjecture-2dlj5to7-globaloptimality-v2) | `Conjecture-2DLJ5to7-GlobalOptimality` | Group B (Companion Paper) | `Conjectures/MorseAnd2DLJ` | 106 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `d3ab7113` | `current` |
+| [`SA-Conjecture-CatalysisHopf-ERK-v3`](#sa-conjecture-catalysishopf-erk-v3) | `Conjecture-CatalysisHopf-ERK` | Group B (Companion Paper) | `Conjectures/CatalysisHopfERK` | 102 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-Conjecture-PhaseEq-NRTL-Wilson-v1`](#sa-conjecture-phaseeq-nrtl-wilson-v1) | `Conjecture-PhaseEq-NRTL-Wilson` | Group B (Companion Paper) | `Conjectures/PhaseEqThermo` | 106 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `620b4b4b` | `current` |
+| [`SA-Conjecture-FancherHorowitz-TUR-v2`](#sa-conjecture-fancherhorowitz-tur-v2) | `Conjecture-FancherHorowitz-TUR` | Group B (Companion Paper) | `Conjectures/FancherHorowitz` | 63 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `d3ab7113` | `current` |
+| [`SA-Conjecture-Mohar-MedianEigenvalues-v2`](#sa-conjecture-mohar-medianeigenvalues-v2) | `Conjecture-Mohar-MedianEigenvalues` | Group B (Companion Paper) | `Conjectures/Mohar` | 64 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `d3ab7113` | `current` |
+| [`SA-M4-W1-NernstEquation-v2`](#sa-m4-w1-nernstequation-v2) | `M4-W1-NernstEquation` | Group C (Physical Law) | `ChemPaperLib/Electrochemistry/NernstEquation.lean` | 23 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M5-W25-ThermalDesorption-v2`](#sa-m5-w25-thermaldesorption-v2) | `M5-W25-ThermalDesorption` | Group C (Physical Law) | `ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean` | 40 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M2-GibbsPhaseRule-v3`](#sa-m2-gibbsphaserule-v3) | `M2-GibbsPhaseRule` | Group C (Physical Law) | `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean` | 17 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W2-HammettEquation-v3`](#sa-m4-w2-hammettequation-v3) | `M4-W2-HammettEquation` | Group C (Physical Law) | `ChemPaperLib/OrganicAndInorganic/HammettEquation.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M3-Chromatography-v3`](#sa-m3-chromatography-v3) | `M3-Chromatography` | Group C (Physical Law) | `ChemPaperLib/AnalyticalChemistry/Chromatography.lean` | 19 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-HenryLaw-v3`](#sa-m4-w5-henrylaw-v3) | `M4-W5-HenryLaw` | Group C (Physical Law) | `ChemPaperLib/ChemicalEngineering/HenryLaw.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M5-W34-ClapeyronEquation-v2`](#sa-m5-w34-clapeyronequation-v2) | `M5-W34-ClapeyronEquation` | Group C (Physical Law) | `ChemPaperLib/Thermodynamics/ClapeyronEquation.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M5-W34-VanTHoffEquation-v2`](#sa-m5-w34-vanthoffequation-v2) | `M5-W34-VanTHoffEquation` | Group C (Physical Law) | `ChemPaperLib/Thermodynamics/VanTHoffEquation.lean` | 13 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-DulongPetit-v2`](#sa-m4-w5-dulongpetit-v2) | `M4-W5-DulongPetit` | Group C (Physical Law) | `ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean` | 16 | `verified_with_caveats` | `verified_faithful` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W10-OsmoticVirial-v2`](#sa-m4-w10-osmoticvirial-v2) | `M4-W10-OsmoticVirial` | Group C (Physical Law) | `ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M3-FloryHuggins-v2`](#sa-m3-floryhuggins-v2) | `M3-FloryHuggins` | Group C (Physical Law) | `ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean` | 24 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W16-TransitionStateTheory-v3`](#sa-m4-w16-transitionstatetheory-v3) | `M4-W16-TransitionStateTheory` | Group C (Physical Law) | `ChemPaperLib/Kinetics/TransitionStateTheory.lean` | 15 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M5-W33-DetailedBalance-v2`](#sa-m5-w33-detailedbalance-v2) | `M5-W33-DetailedBalance` | Group C (Physical Law) | `ChemPaperLib/Kinetics/DetailedBalance.lean` | 19 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
 
-### Expanded Audit Cohort (121 Appended `v1` Records)
+### Expanded Audit Cohort (121 Audited Entries)
 
 | Record ID | Entry ID | Cohort | Module / Path | Decls | Claude Opus 5.5 | GPT-6.2-Astra | Joint Verdict | Commit | Derived Status |
 |---|---|---|---|---:|---|---|---|---|---|
-| [`SA-M1-B1-v1`](#sa-m1-b1-v1) | `M1-B1` | Papers Suite | `Papers/DeficiencyTheory` | 8 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M1-B2-v1`](#sa-m1-b2-v1) | `M1-B2` | Papers Suite | `Papers/ComplexBalancedGAC` | 4 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M1-A1-v1`](#sa-m1-a1-v1) | `M1-A1` | Papers Suite | `Papers/ElectrocatalysisHER_OER` | 8 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M1-A2-v1`](#sa-m1-a2-v1) | `M1-A2` | Papers Suite | `Papers/FrumkinMultistationarity` | 11 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
+| [`SA-M1-B1-v2`](#sa-m1-b1-v2) | `M1-B1` | Papers Suite | `Papers/DeficiencyTheory` | 8 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M1-B2-v2`](#sa-m1-b2-v2) | `M1-B2` | Papers Suite | `Papers/ComplexBalancedGAC` | 4 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M1-A1-v2`](#sa-m1-a1-v2) | `M1-A1` | Papers Suite | `Papers/ElectrocatalysisHER_OER` | 8 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `a6f0e447` | `current` |
+| [`SA-M1-A2-v2`](#sa-m1-a2-v2) | `M1-A2` | Papers Suite | `Papers/FrumkinMultistationarity` | 11 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
 | [`SA-M4-A4-v1`](#sa-m4-a4-v1) | `M4-A4` | Papers Suite | `Papers/ElectrocatalysisScalingWall` | 21 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-A5-v1`](#sa-m4-a5-v1) | `M4-A5` | Papers Suite | `Papers/NonIdealCRNT` | 24 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-A6-v1`](#sa-m4-a6-v1) | `M4-A6` | Papers Suite | `Papers/NH3SynthesisMechanisms` | 39 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
+| [`SA-M4-A5-v2`](#sa-m4-a5-v2) | `M4-A5` | Papers Suite | `Papers/NonIdealCRNT` | 24 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-A6-v2`](#sa-m4-a6-v2) | `M4-A6` | Papers Suite | `Papers/NH3SynthesisMechanisms` | 39 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
 | [`SA-Conjecture-Clar-ZZ-Unimodality-v1`](#sa-conjecture-clar-zz-unimodality-v1) | `Conjecture-Clar-ZZ-Unimodality` | Conjecture Suite | `Conjectures/ZZUnimodality` | 86 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M1-GAC-Conjecture-v1`](#sa-m1-gac-conjecture-v1) | `M1-GAC-Conjecture` | Conjecture Suite | `Conjectures/ComplexBalancedGAC.lean` | 1 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-Electrochemistry-TafelIdentifiability-v1`](#sa-electrochemistry-tafelidentifiability-v1) | `Electrochemistry-TafelIdentifiability` | Top-50 Core Hub | `ChemPaperLib/Electrochemistry/TafelIdentifiability` | 240 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M3-VariationalPrinciple-v1`](#sa-m3-variationalprinciple-v1) | `M3-VariationalPrinciple` | Top-50 Core Hub | `ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean` | 8 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M2-LegendreStability-v1`](#sa-m2-legendrestability-v1) | `M2-LegendreStability` | Top-50 Core Hub | `ChemPaperLib/Thermodynamics/LegendreStability.lean` | 10 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W5-LinearSystems-v1`](#sa-m4-w5-linearsystems-v1) | `M4-W5-LinearSystems` | Top-50 Core Hub | `ChemPaperLib/Dynamics/LinearSystems.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W5-FickDiffusion-v1`](#sa-m4-w5-fickdiffusion-v1) | `M4-W5-FickDiffusion` | Top-50 Core Hub | `ChemPaperLib/ChemicalEngineering/FickDiffusion.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M5-W19-PerturbationSeries-v1`](#sa-m5-w19-perturbationseries-v1) | `M5-W19-PerturbationSeries` | Top-50 Core Hub | `ChemPaperLib/QuantumChemistry/PerturbationSeries.lean` | 21 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W5-FirstOrderRateLaws-v1`](#sa-m4-w5-firstorderratelaws-v1) | `M4-W5-FirstOrderRateLaws` | Top-50 Core Hub | `ChemPaperLib/Kinetics/FirstOrderRateLaws.lean` | 16 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M3-AcidBase-v1`](#sa-m3-acidbase-v1) | `M3-AcidBase` | Top-50 Core Hub | `ChemPaperLib/AnalyticalChemistry/AcidBase.lean` | 26 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M1-ButlerVolmer-v1`](#sa-m1-butlervolmer-v1) | `M1-ButlerVolmer` | Top-50 Core Hub | `ChemPaperLib/Electrochemistry/ButlerVolmer.lean` | 4 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W9-DebyeHuckelActivity-v1`](#sa-m4-w9-debyehuckelactivity-v1) | `M4-W9-DebyeHuckelActivity` | Top-50 Core Hub | `ChemPaperLib/Electrochemistry/DebyeHuckelActivity.lean` | 16 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M4-W9-EinsteinCoefficients-v1`](#sa-m4-w9-einsteincoefficients-v1) | `M4-W9-EinsteinCoefficients` | Top-50 Core Hub | `ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean` | 15 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M5-W19-DetailedBalance-v1`](#sa-m5-w19-detailedbalance-v1) | `M5-W19-DetailedBalance` | Top-50 Core Hub | `ChemPaperLib/Dynamics/DetailedBalance.lean` | 19 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W2-JensenConvexity-v1`](#sa-m4-w2-jensenconvexity-v1) | `M4-W2-JensenConvexity` | Top-50 Core Hub | `ChemPaperLib/Foundations/JensenConvexity.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-CORE-FOUND-01-v1`](#sa-core-found-01-v1) | `CORE-FOUND-01` | Top-50 Core Hub | `ChemPaperLib/Foundations/Units.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W1-StokesEinstein-v1`](#sa-m4-w1-stokeseinstein-v1) | `M4-W1-StokesEinstein` | Top-50 Core Hub | `ChemPaperLib/PolymerAndSoftMatter/StokesEinstein.lean` | 23 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W2-RotationalSpectrum-v1`](#sa-m4-w2-rotationalspectrum-v1) | `M4-W2-RotationalSpectrum` | Top-50 Core Hub | `ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean` | 16 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M4-W3-CompetitiveLangmuir-v1`](#sa-m4-w3-competitivelangmuir-v1) | `M4-W3-CompetitiveLangmuir` | Top-50 Core Hub | `ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M5-W19-BrillouinTheorem-v1`](#sa-m5-w19-brillouintheorem-v1) | `M5-W19-BrillouinTheorem` | Top-50 Core Hub | `ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean` | 17 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W16-EyringTST-v1`](#sa-m4-w16-eyringtst-v1) | `M4-W16-EyringTST` | Top-50 Core Hub | `ChemPaperLib/SurfaceAndCatalysis/EyringTST.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W5-DegreeSequences-v1`](#sa-m4-w5-degreesequences-v1) | `M4-W5-DegreeSequences` | Top-50 Core Hub | `ChemPaperLib/Structure/DegreeSequences.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M5-W19-BubbleDewPoint-v1`](#sa-m5-w19-bubbledewpoint-v1) | `M5-W19-BubbleDewPoint` | Top-50 Core Hub | `ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean` | 17 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W9-PerronFrobenius-v1`](#sa-m4-w9-perronfrobenius-v1) | `M4-W9-PerronFrobenius` | Top-50 Core Hub | `ChemPaperLib/Foundations/PerronFrobenius.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W5-ElectrochemicalPotential-v1`](#sa-m4-w5-electrochemicalpotential-v1) | `M4-W5-ElectrochemicalPotential` | Top-50 Core Hub | `ChemPaperLib/Electrochemistry/ElectrochemicalPotential.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W5-SlaterDeterminant-v1`](#sa-m4-w5-slaterdeterminant-v1) | `M4-W5-SlaterDeterminant` | Top-50 Core Hub | `ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W1-HeatExchangerLMTD-v1`](#sa-m4-w1-heatexchangerlmtd-v1) | `M4-W1-HeatExchangerLMTD` | Top-50 Core Hub | `ChemPaperLib/ChemicalEngineering/HeatExchangerLMTD.lean` | 24 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W2-LogisticGrowth-v1`](#sa-m4-w2-logisticgrowth-v1) | `M4-W2-LogisticGrowth` | Top-50 Core Hub | `ChemPaperLib/Dynamics/LogisticGrowth.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M2-Farkas-v1`](#sa-m2-farkas-v1) | `M2-Farkas` | Top-50 Core Hub | `ChemPaperLib/Foundations/Farkas.lean` | 8 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M1-Simplex-v1`](#sa-m1-simplex-v1) | `M1-Simplex` | Top-50 Core Hub | `ChemPaperLib/SurfaceAndCatalysis/Simplex.lean` | 5 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W5-ArrheniusLaw-v1`](#sa-m4-w5-arrheniuslaw-v1) | `M4-W5-ArrheniusLaw` | Top-50 Core Hub | `ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W5-PetriNet-v1`](#sa-m4-w5-petrinet-v1) | `M4-W5-PetriNet` | Top-50 Core Hub | `ChemPaperLib/Composition/PetriNet.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W2-RadiocarbonDating-v1`](#sa-m4-w2-radiocarbondating-v1) | `M4-W2-RadiocarbonDating` | Top-50 Core Hub | `ChemPaperLib/NuclearAndRadiochemistry/RadiocarbonDating.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W3-TafelKinetics-v1`](#sa-m4-w3-tafelkinetics-v1) | `M4-W3-TafelKinetics` | Top-50 Core Hub | `ChemPaperLib/Electrochemistry/TafelKinetics.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W5-FirstIntegrals-v1`](#sa-m4-w5-firstintegrals-v1) | `M4-W5-FirstIntegrals` | Top-50 Core Hub | `ChemPaperLib/Dynamics/FirstIntegrals.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W9-OpenNetworks-v1`](#sa-m4-w9-opennetworks-v1) | `M4-W9-OpenNetworks` | Top-50 Core Hub | `ChemPaperLib/Composition/OpenNetworks.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W9-VibrationalNormalModes-v1`](#sa-m4-w9-vibrationalnormalmodes-v1) | `M4-W9-VibrationalNormalModes` | Top-50 Core Hub | `ChemPaperLib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M5-W21-FluorescenceAnisotropy-v1`](#sa-m5-w21-fluorescenceanisotropy-v1) | `M5-W21-FluorescenceAnisotropy` | Top-50 Core Hub | `ChemPaperLib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean` | 25 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W6-RandomWalkDiffusion-v1`](#sa-m4-w6-randomwalkdiffusion-v1) | `M4-W6-RandomWalkDiffusion` | Top-50 Core Hub | `ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W9-CourantFischer-v1`](#sa-m4-w9-courantfischer-v1) | `M4-W9-CourantFischer` | Top-50 Core Hub | `ChemPaperLib/Foundations/CourantFischer.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W9-EinsteinHeatCapacity-v1`](#sa-m4-w9-einsteinheatcapacity-v1) | `M4-W9-EinsteinHeatCapacity` | Top-50 Core Hub | `ChemPaperLib/MaterialsAndSolidState/EinsteinHeatCapacity.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W5-AngularMomentum-v1`](#sa-m4-w5-angularmomentum-v1) | `M4-W5-AngularMomentum` | Top-50 Core Hub | `ChemPaperLib/QuantumChemistry/AngularMomentum.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M5-W19-IsingChain-v1`](#sa-m5-w19-isingchain-v1) | `M5-W19-IsingChain` | Top-50 Core Hub | `ChemPaperLib/StatisticalMechanics/IsingChain.lean` | 18 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W5-MaxwellRelations-v1`](#sa-m4-w5-maxwellrelations-v1) | `M4-W5-MaxwellRelations` | Top-50 Core Hub | `ChemPaperLib/Thermodynamics/MaxwellRelations.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W9-FreelyJointedChain-v1`](#sa-m4-w9-freelyjointedchain-v1) | `M4-W9-FreelyJointedChain` | Top-50 Core Hub | `ChemPaperLib/PolymerAndSoftMatter/FreelyJointedChain.lean` | 15 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M4-W2-BurnsideOrbits-v1`](#sa-m4-w2-burnsideorbits-v1) | `M4-W2-BurnsideOrbits` | Top-50 Core Hub | `ChemPaperLib/Structure/BurnsideOrbits.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W9-MatrixTree-v1`](#sa-m4-w9-matrixtree-v1) | `M4-W9-MatrixTree` | Top-50 Core Hub | `ChemPaperLib/Foundations/MatrixTree.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W10-BornLandeLattice-v1`](#sa-m4-w10-bornlandelattice-v1) | `M4-W10-BornLandeLattice` | Top-50 Core Hub | `ChemPaperLib/MaterialsAndSolidState/BornLandeLattice.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W10-CatalyticCycle-v1`](#sa-m4-w10-catalyticcycle-v1) | `M4-W10-CatalyticCycle` | Top-50 Core Hub | `ChemPaperLib/SurfaceAndCatalysis/CatalyticCycle.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W10-EleyRideal-v1`](#sa-m4-w10-eleyrideal-v1) | `M4-W10-EleyRideal` | Top-50 Core Hub | `ChemPaperLib/SurfaceAndCatalysis/EleyRideal.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W10-WettingCapillarity-v1`](#sa-m4-w10-wettingcapillarity-v1) | `M4-W10-WettingCapillarity` | Top-50 Core Hub | `ChemPaperLib/PolymerAndSoftMatter/WettingCapillarity.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W5-KoopmansIonization-v1`](#sa-m4-w5-koopmansionization-v1) | `M4-W5-KoopmansIonization` | Top-50 Core Hub | `ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean` | 16 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
+| [`SA-M1-GAC-Conjecture-v2`](#sa-m1-gac-conjecture-v2) | `M1-GAC-Conjecture` | Conjecture Suite | `Conjectures/ComplexBalancedGAC.lean` | 1 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-Electrochemistry-TafelIdentifiability-v2`](#sa-electrochemistry-tafelidentifiability-v2) | `Electrochemistry-TafelIdentifiability` | Top-50 Core Hub | `ChemPaperLib/Electrochemistry/TafelIdentifiability` | 240 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M3-VariationalPrinciple-v2`](#sa-m3-variationalprinciple-v2) | `M3-VariationalPrinciple` | Top-50 Core Hub | `ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean` | 8 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M2-LegendreStability-v2`](#sa-m2-legendrestability-v2) | `M2-LegendreStability` | Top-50 Core Hub | `ChemPaperLib/Thermodynamics/LegendreStability.lean` | 10 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-LinearSystems-v2`](#sa-m4-w5-linearsystems-v2) | `M4-W5-LinearSystems` | Top-50 Core Hub | `ChemPaperLib/Dynamics/LinearSystems.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-FickDiffusion-v2`](#sa-m4-w5-fickdiffusion-v2) | `M4-W5-FickDiffusion` | Top-50 Core Hub | `ChemPaperLib/ChemicalEngineering/FickDiffusion.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M5-W19-PerturbationSeries-v2`](#sa-m5-w19-perturbationseries-v2) | `M5-W19-PerturbationSeries` | Top-50 Core Hub | `ChemPaperLib/QuantumChemistry/PerturbationSeries.lean` | 21 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-FirstOrderRateLaws-v2`](#sa-m4-w5-firstorderratelaws-v2) | `M4-W5-FirstOrderRateLaws` | Top-50 Core Hub | `ChemPaperLib/Kinetics/FirstOrderRateLaws.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M3-AcidBase-v2`](#sa-m3-acidbase-v2) | `M3-AcidBase` | Top-50 Core Hub | `ChemPaperLib/AnalyticalChemistry/AcidBase.lean` | 26 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M1-ButlerVolmer-v2`](#sa-m1-butlervolmer-v2) | `M1-ButlerVolmer` | Top-50 Core Hub | `ChemPaperLib/Electrochemistry/ButlerVolmer.lean` | 4 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W9-DebyeHuckelActivity-v2`](#sa-m4-w9-debyehuckelactivity-v2) | `M4-W9-DebyeHuckelActivity` | Top-50 Core Hub | `ChemPaperLib/Electrochemistry/DebyeHuckelActivity.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W9-EinsteinCoefficients-v2`](#sa-m4-w9-einsteincoefficients-v2) | `M4-W9-EinsteinCoefficients` | Top-50 Core Hub | `ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M5-W19-DetailedBalance-v2`](#sa-m5-w19-detailedbalance-v2) | `M5-W19-DetailedBalance` | Top-50 Core Hub | `ChemPaperLib/Dynamics/DetailedBalance.lean` | 19 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W2-JensenConvexity-v2`](#sa-m4-w2-jensenconvexity-v2) | `M4-W2-JensenConvexity` | Top-50 Core Hub | `ChemPaperLib/Foundations/JensenConvexity.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-CORE-FOUND-01-v2`](#sa-core-found-01-v2) | `CORE-FOUND-01` | Top-50 Core Hub | `ChemPaperLib/Foundations/Units.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W1-StokesEinstein-v2`](#sa-m4-w1-stokeseinstein-v2) | `M4-W1-StokesEinstein` | Top-50 Core Hub | `ChemPaperLib/PolymerAndSoftMatter/StokesEinstein.lean` | 23 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W2-RotationalSpectrum-v2`](#sa-m4-w2-rotationalspectrum-v2) | `M4-W2-RotationalSpectrum` | Top-50 Core Hub | `ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W3-CompetitiveLangmuir-v2`](#sa-m4-w3-competitivelangmuir-v2) | `M4-W3-CompetitiveLangmuir` | Top-50 Core Hub | `ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M5-W19-BrillouinTheorem-v2`](#sa-m5-w19-brillouintheorem-v2) | `M5-W19-BrillouinTheorem` | Top-50 Core Hub | `ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean` | 17 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W16-EyringTST-v2`](#sa-m4-w16-eyringtst-v2) | `M4-W16-EyringTST` | Top-50 Core Hub | `ChemPaperLib/SurfaceAndCatalysis/EyringTST.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-DegreeSequences-v2`](#sa-m4-w5-degreesequences-v2) | `M4-W5-DegreeSequences` | Top-50 Core Hub | `ChemPaperLib/Structure/DegreeSequences.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M5-W19-BubbleDewPoint-v2`](#sa-m5-w19-bubbledewpoint-v2) | `M5-W19-BubbleDewPoint` | Top-50 Core Hub | `ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean` | 17 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W9-PerronFrobenius-v2`](#sa-m4-w9-perronfrobenius-v2) | `M4-W9-PerronFrobenius` | Top-50 Core Hub | `ChemPaperLib/Foundations/PerronFrobenius.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-ElectrochemicalPotential-v2`](#sa-m4-w5-electrochemicalpotential-v2) | `M4-W5-ElectrochemicalPotential` | Top-50 Core Hub | `ChemPaperLib/Electrochemistry/ElectrochemicalPotential.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-SlaterDeterminant-v2`](#sa-m4-w5-slaterdeterminant-v2) | `M4-W5-SlaterDeterminant` | Top-50 Core Hub | `ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W1-HeatExchangerLMTD-v2`](#sa-m4-w1-heatexchangerlmtd-v2) | `M4-W1-HeatExchangerLMTD` | Top-50 Core Hub | `ChemPaperLib/ChemicalEngineering/HeatExchangerLMTD.lean` | 24 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W2-LogisticGrowth-v2`](#sa-m4-w2-logisticgrowth-v2) | `M4-W2-LogisticGrowth` | Top-50 Core Hub | `ChemPaperLib/Dynamics/LogisticGrowth.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M2-Farkas-v2`](#sa-m2-farkas-v2) | `M2-Farkas` | Top-50 Core Hub | `ChemPaperLib/Foundations/Farkas.lean` | 8 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M1-Simplex-v2`](#sa-m1-simplex-v2) | `M1-Simplex` | Top-50 Core Hub | `ChemPaperLib/SurfaceAndCatalysis/Simplex.lean` | 5 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-ArrheniusLaw-v2`](#sa-m4-w5-arrheniuslaw-v2) | `M4-W5-ArrheniusLaw` | Top-50 Core Hub | `ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-PetriNet-v2`](#sa-m4-w5-petrinet-v2) | `M4-W5-PetriNet` | Top-50 Core Hub | `ChemPaperLib/Composition/PetriNet.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W2-RadiocarbonDating-v2`](#sa-m4-w2-radiocarbondating-v2) | `M4-W2-RadiocarbonDating` | Top-50 Core Hub | `ChemPaperLib/NuclearAndRadiochemistry/RadiocarbonDating.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W3-TafelKinetics-v2`](#sa-m4-w3-tafelkinetics-v2) | `M4-W3-TafelKinetics` | Top-50 Core Hub | `ChemPaperLib/Electrochemistry/TafelKinetics.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-FirstIntegrals-v2`](#sa-m4-w5-firstintegrals-v2) | `M4-W5-FirstIntegrals` | Top-50 Core Hub | `ChemPaperLib/Dynamics/FirstIntegrals.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W9-OpenNetworks-v2`](#sa-m4-w9-opennetworks-v2) | `M4-W9-OpenNetworks` | Top-50 Core Hub | `ChemPaperLib/Composition/OpenNetworks.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W9-VibrationalNormalModes-v2`](#sa-m4-w9-vibrationalnormalmodes-v2) | `M4-W9-VibrationalNormalModes` | Top-50 Core Hub | `ChemPaperLib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M5-W21-FluorescenceAnisotropy-v2`](#sa-m5-w21-fluorescenceanisotropy-v2) | `M5-W21-FluorescenceAnisotropy` | Top-50 Core Hub | `ChemPaperLib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean` | 25 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W6-RandomWalkDiffusion-v2`](#sa-m4-w6-randomwalkdiffusion-v2) | `M4-W6-RandomWalkDiffusion` | Top-50 Core Hub | `ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W9-CourantFischer-v2`](#sa-m4-w9-courantfischer-v2) | `M4-W9-CourantFischer` | Top-50 Core Hub | `ChemPaperLib/Foundations/CourantFischer.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W9-EinsteinHeatCapacity-v2`](#sa-m4-w9-einsteinheatcapacity-v2) | `M4-W9-EinsteinHeatCapacity` | Top-50 Core Hub | `ChemPaperLib/MaterialsAndSolidState/EinsteinHeatCapacity.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-AngularMomentum-v2`](#sa-m4-w5-angularmomentum-v2) | `M4-W5-AngularMomentum` | Top-50 Core Hub | `ChemPaperLib/QuantumChemistry/AngularMomentum.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M5-W19-IsingChain-v2`](#sa-m5-w19-isingchain-v2) | `M5-W19-IsingChain` | Top-50 Core Hub | `ChemPaperLib/StatisticalMechanics/IsingChain.lean` | 18 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-MaxwellRelations-v2`](#sa-m4-w5-maxwellrelations-v2) | `M4-W5-MaxwellRelations` | Top-50 Core Hub | `ChemPaperLib/Thermodynamics/MaxwellRelations.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W9-FreelyJointedChain-v2`](#sa-m4-w9-freelyjointedchain-v2) | `M4-W9-FreelyJointedChain` | Top-50 Core Hub | `ChemPaperLib/PolymerAndSoftMatter/FreelyJointedChain.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W2-BurnsideOrbits-v2`](#sa-m4-w2-burnsideorbits-v2) | `M4-W2-BurnsideOrbits` | Top-50 Core Hub | `ChemPaperLib/Structure/BurnsideOrbits.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W9-MatrixTree-v2`](#sa-m4-w9-matrixtree-v2) | `M4-W9-MatrixTree` | Top-50 Core Hub | `ChemPaperLib/Foundations/MatrixTree.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W10-BornLandeLattice-v2`](#sa-m4-w10-bornlandelattice-v2) | `M4-W10-BornLandeLattice` | Top-50 Core Hub | `ChemPaperLib/MaterialsAndSolidState/BornLandeLattice.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W10-CatalyticCycle-v2`](#sa-m4-w10-catalyticcycle-v2) | `M4-W10-CatalyticCycle` | Top-50 Core Hub | `ChemPaperLib/SurfaceAndCatalysis/CatalyticCycle.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W10-EleyRideal-v2`](#sa-m4-w10-eleyrideal-v2) | `M4-W10-EleyRideal` | Top-50 Core Hub | `ChemPaperLib/SurfaceAndCatalysis/EleyRideal.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W10-WettingCapillarity-v2`](#sa-m4-w10-wettingcapillarity-v2) | `M4-W10-WettingCapillarity` | Top-50 Core Hub | `ChemPaperLib/PolymerAndSoftMatter/WettingCapillarity.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-KoopmansIonization-v2`](#sa-m4-w5-koopmansionization-v2) | `M4-W5-KoopmansIonization` | Top-50 Core Hub | `ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
 | [`SA-M4-W11-IsotopeDilutionMassSpectrometry-v1`](#sa-m4-w11-isotopedilutionmassspectrometry-v1) | `M4-W11-IsotopeDilutionMassSpectrometry` | Stratified 10% Sample | `ChemPaperLib/AnalyticalChemistry/IsotopeDilutionMassSpectrometry.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W11-SolventExtractionDistribution-v1`](#sa-m4-w11-solventextractiondistribution-v1) | `M4-W11-SolventExtractionDistribution` | Stratified 10% Sample | `ChemPaperLib/AnalyticalChemistry/SolventExtractionDistribution.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W11-ProteinLigandBindingAdair-v1`](#sa-m4-w11-proteinligandbindingadair-v1) | `M4-W11-ProteinLigandBindingAdair` | Stratified 10% Sample | `ChemPaperLib/Biochemistry/ProteinLigandBindingAdair.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W15-WymanLinkage-v1`](#sa-m4-w15-wymanlinkage-v1) | `M4-W15-WymanLinkage` | Stratified 10% Sample | `ChemPaperLib/Biochemistry/WymanLinkage.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W15-MetabolicControlAnalysis-v1`](#sa-m4-w15-metaboliccontrolanalysis-v1) | `M4-W15-MetabolicControlAnalysis` | Stratified 10% Sample | `ChemPaperLib/Biochemistry/MetabolicControlAnalysis.lean` | 15 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M5-W27-FlashCalculation-v1`](#sa-m5-w27-flashcalculation-v1) | `M5-W27-FlashCalculation` | Stratified 10% Sample | `ChemPaperLib/ChemicalEngineering/FlashCalculation.lean` | 22 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M5-W24-AdiabaticReactor-v1`](#sa-m5-w24-adiabaticreactor-v1) | `M5-W24-AdiabaticReactor` | Stratified 10% Sample | `ChemPaperLib/ChemicalEngineering/AdiabaticReactor.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M5-W19-SymmetricMonoidalNetworks-v1`](#sa-m5-w19-symmetricmonoidalnetworks-v1) | `M5-W19-SymmetricMonoidalNetworks` | Stratified 10% Sample | `ChemPaperLib/Composition/SymmetricMonoidalNetworks.lean` | 27 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W3-StoichiometricMonoid-v1`](#sa-m4-w3-stoichiometricmonoid-v1) | `M4-W3-StoichiometricMonoid` | Stratified 10% Sample | `ChemPaperLib/Composition/StoichiometricMonoid.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W12-QMMMEnergyPartitioning-v1`](#sa-m4-w12-qmmmenergypartitioning-v1) | `M4-W12-QMMMEnergyPartitioning` | Stratified 10% Sample | `ChemPaperLib/ComputationalChemistry/QMMMEnergyPartitioning.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W12-ImplicitSolvationContinuum-v1`](#sa-m4-w12-implicitsolvationcontinuum-v1) | `M4-W12-ImplicitSolvationContinuum` | Stratified 10% Sample | `ChemPaperLib/ComputationalChemistry/ImplicitSolvationContinuum.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W12-NudgedElasticBand-v1`](#sa-m4-w12-nudgedelasticband-v1) | `M4-W12-NudgedElasticBand` | Stratified 10% Sample | `ChemPaperLib/ComputationalChemistry/NudgedElasticBand.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M5-W20-KamkeComparison-v1`](#sa-m5-w20-kamkecomparison-v1) | `M5-W20-KamkeComparison` | Stratified 10% Sample | `ChemPaperLib/Dynamics/KamkeComparison.lean` | 14 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W12-NagumoTangency-v1`](#sa-m4-w12-nagumotangency-v1) | `M4-W12-NagumoTangency` | Stratified 10% Sample | `ChemPaperLib/Dynamics/NagumoTangency.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M3-Marcus-v1`](#sa-m3-marcus-v1) | `M3-Marcus` | Stratified 10% Sample | `ChemPaperLib/Electrochemistry/Marcus.lean` | 25 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W12-BatteryThermodynamics-v1`](#sa-m4-w12-batterythermodynamics-v1) | `M4-W12-BatteryThermodynamics` | Stratified 10% Sample | `ChemPaperLib/Electrochemistry/BatteryThermodynamics.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W10-RadiativeForcing-v1`](#sa-m4-w10-radiativeforcing-v1) | `M4-W10-RadiativeForcing` | Stratified 10% Sample | `ChemPaperLib/EnvironmentalAndGeochemistry/RadiativeForcing.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
+| [`SA-M4-W11-SolventExtractionDistribution-v2`](#sa-m4-w11-solventextractiondistribution-v2) | `M4-W11-SolventExtractionDistribution` | Stratified 10% Sample | `ChemPaperLib/AnalyticalChemistry/SolventExtractionDistribution.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W11-ProteinLigandBindingAdair-v2`](#sa-m4-w11-proteinligandbindingadair-v2) | `M4-W11-ProteinLigandBindingAdair` | Stratified 10% Sample | `ChemPaperLib/Biochemistry/ProteinLigandBindingAdair.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W15-WymanLinkage-v2`](#sa-m4-w15-wymanlinkage-v2) | `M4-W15-WymanLinkage` | Stratified 10% Sample | `ChemPaperLib/Biochemistry/WymanLinkage.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W15-MetabolicControlAnalysis-v2`](#sa-m4-w15-metaboliccontrolanalysis-v2) | `M4-W15-MetabolicControlAnalysis` | Stratified 10% Sample | `ChemPaperLib/Biochemistry/MetabolicControlAnalysis.lean` | 15 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `a6f0e447` | `current` |
+| [`SA-M5-W27-FlashCalculation-v2`](#sa-m5-w27-flashcalculation-v2) | `M5-W27-FlashCalculation` | Stratified 10% Sample | `ChemPaperLib/ChemicalEngineering/FlashCalculation.lean` | 22 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M5-W24-AdiabaticReactor-v2`](#sa-m5-w24-adiabaticreactor-v2) | `M5-W24-AdiabaticReactor` | Stratified 10% Sample | `ChemPaperLib/ChemicalEngineering/AdiabaticReactor.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M5-W19-SymmetricMonoidalNetworks-v2`](#sa-m5-w19-symmetricmonoidalnetworks-v2) | `M5-W19-SymmetricMonoidalNetworks` | Stratified 10% Sample | `ChemPaperLib/Composition/SymmetricMonoidalNetworks.lean` | 27 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W3-StoichiometricMonoid-v2`](#sa-m4-w3-stoichiometricmonoid-v2) | `M4-W3-StoichiometricMonoid` | Stratified 10% Sample | `ChemPaperLib/Composition/StoichiometricMonoid.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W12-QMMMEnergyPartitioning-v2`](#sa-m4-w12-qmmmenergypartitioning-v2) | `M4-W12-QMMMEnergyPartitioning` | Stratified 10% Sample | `ChemPaperLib/ComputationalChemistry/QMMMEnergyPartitioning.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W12-ImplicitSolvationContinuum-v2`](#sa-m4-w12-implicitsolvationcontinuum-v2) | `M4-W12-ImplicitSolvationContinuum` | Stratified 10% Sample | `ChemPaperLib/ComputationalChemistry/ImplicitSolvationContinuum.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W12-NudgedElasticBand-v2`](#sa-m4-w12-nudgedelasticband-v2) | `M4-W12-NudgedElasticBand` | Stratified 10% Sample | `ChemPaperLib/ComputationalChemistry/NudgedElasticBand.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M5-W20-KamkeComparison-v2`](#sa-m5-w20-kamkecomparison-v2) | `M5-W20-KamkeComparison` | Stratified 10% Sample | `ChemPaperLib/Dynamics/KamkeComparison.lean` | 14 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W12-NagumoTangency-v2`](#sa-m4-w12-nagumotangency-v2) | `M4-W12-NagumoTangency` | Stratified 10% Sample | `ChemPaperLib/Dynamics/NagumoTangency.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M3-Marcus-v2`](#sa-m3-marcus-v2) | `M3-Marcus` | Stratified 10% Sample | `ChemPaperLib/Electrochemistry/Marcus.lean` | 25 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W12-BatteryThermodynamics-v2`](#sa-m4-w12-batterythermodynamics-v2) | `M4-W12-BatteryThermodynamics` | Stratified 10% Sample | `ChemPaperLib/Electrochemistry/BatteryThermodynamics.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W10-RadiativeForcing-v2`](#sa-m4-w10-radiativeforcing-v2) | `M4-W10-RadiativeForcing` | Stratified 10% Sample | `ChemPaperLib/EnvironmentalAndGeochemistry/RadiativeForcing.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
 | [`SA-M5-W31-GaussianPlume-v1`](#sa-m5-w31-gaussianplume-v1) | `M5-W31-GaussianPlume` | Stratified 10% Sample | `ChemPaperLib/EnvironmentalAndGeochemistry/GaussianPlume.lean` | 14 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W15-MotzkinTransposition-v1`](#sa-m4-w15-motzkintransposition-v1) | `M4-W15-MotzkinTransposition` | Stratified 10% Sample | `ChemPaperLib/Foundations/MotzkinTransposition.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W7-LatticeClosureIteration-v1`](#sa-m4-w7-latticeclosureiteration-v1) | `M4-W7-LatticeClosureIteration` | Stratified 10% Sample | `ChemPaperLib/Foundations/LatticeClosureIteration.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M5-W28-RelaxationStability-v1`](#sa-m5-w28-relaxationstability-v1) | `M5-W28-RelaxationStability` | Stratified 10% Sample | `ChemPaperLib/Kinetics/RelaxationStability.lean` | 23 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W10-DiffusionControlled-v1`](#sa-m4-w10-diffusioncontrolled-v1) | `M4-W10-DiffusionControlled` | Stratified 10% Sample | `ChemPaperLib/Kinetics/DiffusionControlled.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W17-WulffConstruction-v1`](#sa-m4-w17-wulffconstruction-v1) | `M4-W17-WulffConstruction` | Stratified 10% Sample | `ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean` | 15 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M4-W10-AvramiKinetics-v1`](#sa-m4-w10-avramikinetics-v1) | `M4-W10-AvramiKinetics` | Stratified 10% Sample | `ChemPaperLib/MaterialsAndSolidState/AvramiKinetics.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-CORE-META-01-v1`](#sa-core-meta-01-v1) | `CORE-META-01` | Stratified 10% Sample | `ChemPaperLib/Meta/Status.lean` | 2 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M3-DecayChains-v1`](#sa-m3-decaychains-v1) | `M3-DecayChains` | Stratified 10% Sample | `ChemPaperLib/NuclearAndRadiochemistry/DecayChains.lean` | 23 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M4-W7-RadiationAttenuation-v1`](#sa-m4-w7-radiationattenuation-v1) | `M4-W7-RadiationAttenuation` | Stratified 10% Sample | `ChemPaperLib/NuclearAndRadiochemistry/RadiationAttenuation.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
+| [`SA-M4-W15-MotzkinTransposition-v2`](#sa-m4-w15-motzkintransposition-v2) | `M4-W15-MotzkinTransposition` | Stratified 10% Sample | `ChemPaperLib/Foundations/MotzkinTransposition.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W7-LatticeClosureIteration-v2`](#sa-m4-w7-latticeclosureiteration-v2) | `M4-W7-LatticeClosureIteration` | Stratified 10% Sample | `ChemPaperLib/Foundations/LatticeClosureIteration.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M5-W28-RelaxationStability-v2`](#sa-m5-w28-relaxationstability-v2) | `M5-W28-RelaxationStability` | Stratified 10% Sample | `ChemPaperLib/Kinetics/RelaxationStability.lean` | 23 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W10-DiffusionControlled-v2`](#sa-m4-w10-diffusioncontrolled-v2) | `M4-W10-DiffusionControlled` | Stratified 10% Sample | `ChemPaperLib/Kinetics/DiffusionControlled.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W17-WulffConstruction-v2`](#sa-m4-w17-wulffconstruction-v2) | `M4-W17-WulffConstruction` | Stratified 10% Sample | `ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean` | 15 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `a6f0e447` | `current` |
+| [`SA-M4-W10-AvramiKinetics-v2`](#sa-m4-w10-avramikinetics-v2) | `M4-W10-AvramiKinetics` | Stratified 10% Sample | `ChemPaperLib/MaterialsAndSolidState/AvramiKinetics.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-CORE-META-01-v2`](#sa-core-meta-01-v2) | `CORE-META-01` | Stratified 10% Sample | `ChemPaperLib/Meta/Status.lean` | 2 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M3-DecayChains-v2`](#sa-m3-decaychains-v2) | `M3-DecayChains` | Stratified 10% Sample | `ChemPaperLib/NuclearAndRadiochemistry/DecayChains.lean` | 23 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W7-RadiationAttenuation-v2`](#sa-m4-w7-radiationattenuation-v2) | `M4-W7-RadiationAttenuation` | Stratified 10% Sample | `ChemPaperLib/NuclearAndRadiochemistry/RadiationAttenuation.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
 | [`SA-M4-W18-CycloadditionSigmatropicRules-v1`](#sa-m4-w18-cycloadditionsigmatropicrules-v1) | `M4-W18-CycloadditionSigmatropicRules` | Stratified 10% Sample | `ChemPaperLib/OrganicAndInorganic/CycloadditionSigmatropicRules.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W8-CarbocationHyperconjugationStability-v1`](#sa-m4-w8-carbocationhyperconjugationstability-v1) | `M4-W8-CarbocationHyperconjugationStability` | Stratified 10% Sample | `ChemPaperLib/OrganicAndInorganic/CarbocationHyperconjugationStability.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
+| [`SA-M4-W8-CarbocationHyperconjugationStability-v2`](#sa-m4-w8-carbocationhyperconjugationstability-v2) | `M4-W8-CarbocationHyperconjugationStability` | Stratified 10% Sample | `ChemPaperLib/OrganicAndInorganic/CarbocationHyperconjugationStability.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
 | [`SA-M5-W28-MarkHouwink-v1`](#sa-m5-w28-markhouwink-v1) | `M5-W28-MarkHouwink` | Stratified 10% Sample | `ChemPaperLib/PolymerAndSoftMatter/MarkHouwink.lean` | 23 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W16-MaierSaupeNematic-v1`](#sa-m4-w16-maiersaupenematic-v1) | `M4-W16-MaierSaupeNematic` | Stratified 10% Sample | `ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean` | 15 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M5-W28-DegeneratePerturbation-v1`](#sa-m5-w28-degenerateperturbation-v1) | `M5-W28-DegeneratePerturbation` | Stratified 10% Sample | `ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean` | 14 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M5-W20-GaussianIntegrals-v1`](#sa-m5-w20-gaussianintegrals-v1) | `M5-W20-GaussianIntegrals` | Stratified 10% Sample | `ChemPaperLib/QuantumChemistry/GaussianIntegrals.lean` | 26 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M5-W21-TermSymbols-v1`](#sa-m5-w21-termsymbols-v1) | `M5-W21-TermSymbols` | Stratified 10% Sample | `ChemPaperLib/SpectroscopyAndPhotochemistry/TermSymbols.lean` | 20 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W14-StarkEffect-v1`](#sa-m4-w14-starkeffect-v1) | `M4-W14-StarkEffect` | Stratified 10% Sample | `ChemPaperLib/SpectroscopyAndPhotochemistry/StarkEffect.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M3-IdealGasAndEnsembles-v1`](#sa-m3-idealgasandensembles-v1) | `M3-IdealGasAndEnsembles` | Stratified 10% Sample | `ChemPaperLib/StatisticalMechanics/IdealGasAndEnsembles.lean` | 10 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M5-W35-NonequilibriumWork-v1`](#sa-m5-w35-nonequilibriumwork-v1) | `M5-W35-NonequilibriumWork` | Stratified 10% Sample | `ChemPaperLib/StatisticalMechanics/NonequilibriumWork.lean` | 47 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M5-W19-AdjacencySpectrum-v1`](#sa-m5-w19-adjacencyspectrum-v1) | `M5-W19-AdjacencySpectrum` | Stratified 10% Sample | `ChemPaperLib/Structure/AdjacencySpectrum.lean` | 21 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `32cb8005` | `current` |
-| [`SA-M5-W26-SachsTheorem-v1`](#sa-m5-w26-sachstheorem-v1) | `M5-W26-SachsTheorem` | Stratified 10% Sample | `ChemPaperLib/Structure/SachsTheorem.lean` | 41 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M4-W15-MetalDispersion-v1`](#sa-m4-w15-metaldispersion-v1) | `M4-W15-MetalDispersion` | Stratified 10% Sample | `ChemPaperLib/SurfaceAndCatalysis/MetalDispersion.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
+| [`SA-M4-W16-MaierSaupeNematic-v2`](#sa-m4-w16-maiersaupenematic-v2) | `M4-W16-MaierSaupeNematic` | Stratified 10% Sample | `ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean` | 15 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `a6f0e447` | `current` |
+| [`SA-M5-W28-DegeneratePerturbation-v2`](#sa-m5-w28-degenerateperturbation-v2) | `M5-W28-DegeneratePerturbation` | Stratified 10% Sample | `ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean` | 14 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `a6f0e447` | `current` |
+| [`SA-M5-W20-GaussianIntegrals-v2`](#sa-m5-w20-gaussianintegrals-v2) | `M5-W20-GaussianIntegrals` | Stratified 10% Sample | `ChemPaperLib/QuantumChemistry/GaussianIntegrals.lean` | 26 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M5-W21-TermSymbols-v2`](#sa-m5-w21-termsymbols-v2) | `M5-W21-TermSymbols` | Stratified 10% Sample | `ChemPaperLib/SpectroscopyAndPhotochemistry/TermSymbols.lean` | 20 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W14-StarkEffect-v2`](#sa-m4-w14-starkeffect-v2) | `M4-W14-StarkEffect` | Stratified 10% Sample | `ChemPaperLib/SpectroscopyAndPhotochemistry/StarkEffect.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M3-IdealGasAndEnsembles-v2`](#sa-m3-idealgasandensembles-v2) | `M3-IdealGasAndEnsembles` | Stratified 10% Sample | `ChemPaperLib/StatisticalMechanics/IdealGasAndEnsembles.lean` | 10 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M5-W35-NonequilibriumWork-v2`](#sa-m5-w35-nonequilibriumwork-v2) | `M5-W35-NonequilibriumWork` | Stratified 10% Sample | `ChemPaperLib/StatisticalMechanics/NonequilibriumWork.lean` | 47 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M5-W19-AdjacencySpectrum-v2`](#sa-m5-w19-adjacencyspectrum-v2) | `M5-W19-AdjacencySpectrum` | Stratified 10% Sample | `ChemPaperLib/Structure/AdjacencySpectrum.lean` | 21 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M5-W26-SachsTheorem-v2`](#sa-m5-w26-sachstheorem-v2) | `M5-W26-SachsTheorem` | Stratified 10% Sample | `ChemPaperLib/Structure/SachsTheorem.lean` | 41 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W15-MetalDispersion-v2`](#sa-m4-w15-metaldispersion-v2) | `M4-W15-MetalDispersion` | Stratified 10% Sample | `ChemPaperLib/SurfaceAndCatalysis/MetalDispersion.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
 | [`SA-M5-W25-CaratheodoryIntegrability-v1`](#sa-m5-w25-caratheodoryintegrability-v1) | `M5-W25-CaratheodoryIntegrability` | Stratified 10% Sample | `ChemPaperLib/Thermodynamics/CaratheodoryIntegrability.lean` | 47 | `verified_faithful` | `needs_revision` | **`needs_revision`** | `32cb8005` | `current` |
-| [`SA-M4-W3-LeverRule-v1`](#sa-m4-w3-leverrule-v1) | `M4-W3-LeverRule` | Stratified 10% Sample | `ChemPaperLib/Thermodynamics/LeverRule.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
+| [`SA-M4-W3-LeverRule-v2`](#sa-m4-w3-leverrule-v2) | `M4-W3-LeverRule` | Stratified 10% Sample | `ChemPaperLib/Thermodynamics/LeverRule.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
 | [`SA-M5-W29-ThirdLawNernst-v1`](#sa-m5-w29-thirdlawnernst-v1) | `M5-W29-ThirdLawNernst` | Stratified 10% Sample | `ChemPaperLib/Thermodynamics/ThirdLawNernst.lean` | 19 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `32cb8005` | `current` |
-| [`SA-M3-Transport-v1`](#sa-m3-transport-v1) | `M3-Transport` | Core Dependency Closure | `ChemPaperLib/ChemicalEngineering/Transport.lean` | 12 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `0bedb18d` | `current` |
-| [`SA-M4-W13-PhaseBoundaryClapeyron-v1`](#sa-m4-w13-phaseboundaryclapeyron-v1) | `M4-W13-PhaseBoundaryClapeyron` | Core Dependency Closure | `ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `0bedb18d` | `current` |
-| [`SA-M4-W3-CollisionTheory-v1`](#sa-m4-w3-collisiontheory-v1) | `M4-W3-CollisionTheory` | Core Dependency Closure | `ChemPaperLib/Kinetics/CollisionTheory.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `0bedb18d` | `current` |
-| [`SA-M5-W27-EquilibriumFromKinetics-v1`](#sa-m5-w27-equilibriumfromkinetics-v1) | `M5-W27-EquilibriumFromKinetics` | Core Dependency Closure | `ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean` | 11 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `0bedb18d` | `current` |
-| [`SA-M5-W19-ReversibleFirstOrder-v1`](#sa-m5-w19-reversiblefirstorder-v1) | `M5-W19-ReversibleFirstOrder` | Core Dependency Closure | `ChemPaperLib/Kinetics/ReversibleFirstOrder.lean` | 13 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `0bedb18d` | `current` |
-| [`SA-M4-W3-DeterminantExpansion-v1`](#sa-m4-w3-determinantexpansion-v1) | `M4-W3-DeterminantExpansion` | Core Dependency Closure | `ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `0bedb18d` | `current` |
-| [`SA-M5-W26-ChemicalEquilibrium-v1`](#sa-m5-w26-chemicalequilibrium-v1) | `M5-W26-ChemicalEquilibrium` | Core Dependency Closure | `ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean` | 32 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `0bedb18d` | `current` |
-| [`SA-M5-W20-GibbsHelmholtz-v1`](#sa-m5-w20-gibbshelmholtz-v1) | `M5-W20-GibbsHelmholtz` | Core Dependency Closure | `ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean` | 12 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `0bedb18d` | `current` |
-| [`SA-M5-W19-PlaceInvariants-v1`](#sa-m5-w19-placeinvariants-v1) | `M5-W19-PlaceInvariants` | Core Dependency Closure | `ChemPaperLib/Composition/PlaceInvariants.lean` | 14 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `0bedb18d` | `current` |
-| [`SA-M5-W20-TInvariants-v1`](#sa-m5-w20-tinvariants-v1) | `M5-W20-TInvariants` | Core Dependency Closure | `ChemPaperLib/Composition/TInvariants.lean` | 11 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `0bedb18d` | `current` |
-| [`SA-M4-W5-WiringDiagrams-v1`](#sa-m4-w5-wiringdiagrams-v1) | `M4-W5-WiringDiagrams` | Core Dependency Closure | `ChemPaperLib/Composition/WiringDiagrams.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `0bedb18d` | `current` |
-| [`SA-M4-W16-FowlerGuggenheim-v1`](#sa-m4-w16-fowlerguggenheim-v1) | `M4-W16-FowlerGuggenheim` | Core Dependency Closure | `ChemPaperLib/SurfaceAndCatalysis/FowlerGuggenheim.lean` | 15 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `0bedb18d` | `current` |
-| [`SA-M4-W15-MarsVanKrevelen-v1`](#sa-m4-w15-marsvankrevelen-v1) | `M4-W15-MarsVanKrevelen` | Core Dependency Closure | `ChemPaperLib/SurfaceAndCatalysis/MarsVanKrevelen.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `0bedb18d` | `current` |
-| [`SA-M3-Reactors-v1`](#sa-m3-reactors-v1) | `M3-Reactors` | Core Dependency Closure | `ChemPaperLib/ChemicalEngineering/Reactors.lean` | 14 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `0bedb18d` | `current` |
-| [`SA-M4-W15-TemkinIsotherm-v1`](#sa-m4-w15-temkinisotherm-v1) | `M4-W15-TemkinIsotherm` | Core Dependency Closure | `ChemPaperLib/SurfaceAndCatalysis/TemkinIsotherm.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `0bedb18d` | `current` |
-| [`SA-M4-W16-KineticIsotopeEffect-v1`](#sa-m4-w16-kineticisotopeeffect-v1) | `M4-W16-KineticIsotopeEffect` | Core Dependency Closure | `ChemPaperLib/OrganicAndInorganic/KineticIsotopeEffect.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `0bedb18d` | `current` |
-| [`SA-M4-W9-ActivityCoefficients-v1`](#sa-m4-w9-activitycoefficients-v1) | `M4-W9-ActivityCoefficients` | Core Dependency Closure | `ChemPaperLib/Thermodynamics/ActivityCoefficients.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `0bedb18d` | `current` |
-| [`SA-M3-IsotopeAndStability-v1`](#sa-m3-isotopeandstability-v1) | `M3-IsotopeAndStability` | Core Dependency Closure | `ChemPaperLib/NuclearAndRadiochemistry/IsotopeAndStability.lean` | 18 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `0bedb18d` | `current` |
-| [`SA-M4-W1-IdealSolutionMixing-v1`](#sa-m4-w1-idealsolutionmixing-v1) | `M4-W1-IdealSolutionMixing` | Core Dependency Closure | `ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean` | 26 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `0bedb18d` | `current` |
+| [`SA-M3-Transport-v2`](#sa-m3-transport-v2) | `M3-Transport` | Core Dependency Closure | `ChemPaperLib/ChemicalEngineering/Transport.lean` | 12 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W13-PhaseBoundaryClapeyron-v2`](#sa-m4-w13-phaseboundaryclapeyron-v2) | `M4-W13-PhaseBoundaryClapeyron` | Core Dependency Closure | `ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W3-CollisionTheory-v2`](#sa-m4-w3-collisiontheory-v2) | `M4-W3-CollisionTheory` | Core Dependency Closure | `ChemPaperLib/Kinetics/CollisionTheory.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M5-W27-EquilibriumFromKinetics-v2`](#sa-m5-w27-equilibriumfromkinetics-v2) | `M5-W27-EquilibriumFromKinetics` | Core Dependency Closure | `ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean` | 11 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M5-W19-ReversibleFirstOrder-v2`](#sa-m5-w19-reversiblefirstorder-v2) | `M5-W19-ReversibleFirstOrder` | Core Dependency Closure | `ChemPaperLib/Kinetics/ReversibleFirstOrder.lean` | 13 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W3-DeterminantExpansion-v2`](#sa-m4-w3-determinantexpansion-v2) | `M4-W3-DeterminantExpansion` | Core Dependency Closure | `ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M5-W26-ChemicalEquilibrium-v2`](#sa-m5-w26-chemicalequilibrium-v2) | `M5-W26-ChemicalEquilibrium` | Core Dependency Closure | `ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean` | 32 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M5-W20-GibbsHelmholtz-v2`](#sa-m5-w20-gibbshelmholtz-v2) | `M5-W20-GibbsHelmholtz` | Core Dependency Closure | `ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean` | 12 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M5-W19-PlaceInvariants-v2`](#sa-m5-w19-placeinvariants-v2) | `M5-W19-PlaceInvariants` | Core Dependency Closure | `ChemPaperLib/Composition/PlaceInvariants.lean` | 14 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M5-W20-TInvariants-v2`](#sa-m5-w20-tinvariants-v2) | `M5-W20-TInvariants` | Core Dependency Closure | `ChemPaperLib/Composition/TInvariants.lean` | 11 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W5-WiringDiagrams-v2`](#sa-m4-w5-wiringdiagrams-v2) | `M4-W5-WiringDiagrams` | Core Dependency Closure | `ChemPaperLib/Composition/WiringDiagrams.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W16-FowlerGuggenheim-v2`](#sa-m4-w16-fowlerguggenheim-v2) | `M4-W16-FowlerGuggenheim` | Core Dependency Closure | `ChemPaperLib/SurfaceAndCatalysis/FowlerGuggenheim.lean` | 15 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W15-MarsVanKrevelen-v2`](#sa-m4-w15-marsvankrevelen-v2) | `M4-W15-MarsVanKrevelen` | Core Dependency Closure | `ChemPaperLib/SurfaceAndCatalysis/MarsVanKrevelen.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M3-Reactors-v2`](#sa-m3-reactors-v2) | `M3-Reactors` | Core Dependency Closure | `ChemPaperLib/ChemicalEngineering/Reactors.lean` | 14 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W15-TemkinIsotherm-v2`](#sa-m4-w15-temkinisotherm-v2) | `M4-W15-TemkinIsotherm` | Core Dependency Closure | `ChemPaperLib/SurfaceAndCatalysis/TemkinIsotherm.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W16-KineticIsotopeEffect-v2`](#sa-m4-w16-kineticisotopeeffect-v2) | `M4-W16-KineticIsotopeEffect` | Core Dependency Closure | `ChemPaperLib/OrganicAndInorganic/KineticIsotopeEffect.lean` | 15 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `a6f0e447` | `current` |
+| [`SA-M4-W9-ActivityCoefficients-v2`](#sa-m4-w9-activitycoefficients-v2) | `M4-W9-ActivityCoefficients` | Core Dependency Closure | `ChemPaperLib/Thermodynamics/ActivityCoefficients.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M3-IsotopeAndStability-v2`](#sa-m3-isotopeandstability-v2) | `M3-IsotopeAndStability` | Core Dependency Closure | `ChemPaperLib/NuclearAndRadiochemistry/IsotopeAndStability.lean` | 18 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
+| [`SA-M4-W1-IdealSolutionMixing-v2`](#sa-m4-w1-idealsolutionmixing-v2) | `M4-W1-IdealSolutionMixing` | Core Dependency Closure | `ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean` | 26 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `a6f0e447` | `current` |
 
-### Preserved Historical `superseded` Records (15)
+### Preserved Historical `superseded` Records (158)
 
-Per the append-only invariant, the 15 `v1` records below remain byte-for-byte intact in the append log (retaining their original `9708f572` or `620b4b4b` snapshot YAML) and derive `superseded` at `0bedb18d`:
+Per the append-only invariant, all **158** superseded historical records remain byte-for-byte intact in the append log and derive `superseded` at `a6f0e447`:
+
+- **15 pre-`a6f0e447` `v1` records** (superseded at `77c4469c` or `d3ab7113`, listed below); and
+- **143 records superseded at `a6f0e447`** by the appended `v2`/`v3` records in [`## Appended v2/v3 Remediation & Linter Refresh Records (a6f0e447)`](#appended-v2v3-remediation--linter-refresh-records-a6f0e447) and [`### SA-INFRA-Premises-v2`](#sa-infra-premises-v2): **7** remediated Top-50 Core Hub `v1` records upgraded to `v2`, **5** unfixed `needs_revision` `v1` records refreshed to `v2` (retaining `needs_revision`), **130** passing catalog records refreshed to `v2`/`v3` (122 `v1 → v2` + 8 `v2 → v3`), and **1** infrastructure record (`SA-INFRA-Premises-v1` refreshed to `SA-INFRA-Premises-v2`).
 
 | Historical Record | Entry ID | `v1` Verdict | Superseded By | Reason |
 |---|---|---|---|---|
@@ -253,28 +258,21 @@ Per the append-only invariant, the 15 `v1` records below remain byte-for-byte in
 
 ## Pending Catalog Entries (365)
 
-All **39 / 39 (100.0%)** Priority Baseline entries, all **14 / 14 (100.0%)** `proved` `conjecture` suites, and all **7 / 7 (100.0%)** `paper` suites have now undergone independent dual-model blind semantic audit (**0** `stale`). The remaining **365** unaudited `proved` entries in [`formalization.yaml`](../formalization.yaml) (`525 - 160` — **364** `core_library` modules and **1** standalone `comparator` entry [`M1-GAC-Comparator`], whose underlying theorem `general_complex_balanced_gac` is audited under `M1-B2` and `M1-GAC-Conjecture`) remain `pending` (`待核定`).
+All **39 / 39 (100.0%)** Priority Baseline entries, all **50 / 50 (100.0%)** Top-50 Core Hubs, all **126 / 126 (100.0%)** stable core candidate entries, all **14 / 14 (100.0%)** `proved` `conjecture` suites, and all **7 / 7 (100.0%)** `paper` suites have now undergone independent dual-model blind semantic audit (**0** `stale`). The remaining **365** unaudited `proved` entries in [`formalization.yaml`](../formalization.yaml) (`525 - 160` — **364** `core_library` modules and **1** standalone `comparator` entry [`M1-GAC-Comparator`], whose underlying theorem `general_complex_balanced_gac` is audited under `M1-B2` and `M1-GAC-Conjecture`) remain `pending` (`待核定`).
 
-## Actionable `needs_revision` Queue (14)
+## Actionable `needs_revision` Queue (7)
 
-All **14** current `needs_revision` verdicts are documentation, docstring, README, or catalog-wording precision catches (**0 broken Lean proofs**, **0** `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`). Resolving each text catch and appending an independent dual-blind `v2` re-audit record will advance the passing rate toward **160 / 160 (100.0%)**:
+All **7** Top-50 Core Hub docstring catches from `0bedb18d` (`M3-AcidBase`, `M4-W5-FirstOrderRateLaws`, `M4-W9-DebyeHuckelActivity`, `M4-W2-RotationalSpectrum`, `M4-W9-EinsteinCoefficients`, `M4-W5-KoopmansIonization`, `M4-W9-FreelyJointedChain`) were remediated at `a6f0e447` and passed independent dual-blind `v2` re-audit (**6** `verified_faithful` + **1** `verified_with_caveats`). All **7** remaining `needs_revision` verdicts below are documentation, docstring, README, or catalog-wording precision catches (**0 broken Lean proofs**, **0** `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`); the 5 entries whose upstream core dependencies changed at `a6f0e447` were refreshed to `v2` while strictly preserving `needs_revision`:
 
-| # | Record / Entry ID | Module / Suite Path | Documentary / Catalog / Docstring Catch | Minimal Fix for `v2` Re-Audit |
+| # | Record / Entry ID | Module / Suite Path | Documentary / Catalog / Docstring Catch | Minimal Fix for Re-Audit |
 |---:|---|---|---|---|
-| 1 | [`SA-M1-A1-v1`](#sa-m1-a1-v1) | `Papers/ElectrocatalysisHER_OER` | `README.md:19,29–33` & `README.zh-CN.md:20,30–34` omit `α_V, α_H ∈ [0, 1]` for HER monotonicity (counterexample at `α = 2`: `J'(-log 4) = -1/8 < 0`); Lean `VHTBVParams` enforces it | Add `α_V, α_H ∈ [0, 1]` and positive base-rate/`f` bounds to the HER theorem row/assumptions in both `README.md` and `README.zh-CN.md`. |
+| 1 | [`SA-M1-A1-v2`](#sa-m1-a1-v2) | `Papers/ElectrocatalysisHER_OER` | `README.md:19,29–33` & `README.zh-CN.md:20,30–34` omit `α_V, α_H ∈ [0, 1]` for HER monotonicity (counterexample at `α = 2`: `J'(-log 4) = -1/8 < 0`); Lean `VHTBVParams` enforces it | Add `α_V, α_H ∈ [0, 1]` and positive base-rate/`f` bounds to the HER theorem row/assumptions in both `README.md` and `README.zh-CN.md`. |
 | 2 | [`SA-Conjecture-Clar-ZZ-Unimodality-v1`](#sa-conjecture-clar-zz-unimodality-v1) | `Conjectures/ZZUnimodality` | `DERIVATION.md:180–184` claims log-concavity forces a unique mode (counterexample `(2+X)^2` has tied modes 0,1); `DERIVATION.md:194–196` & `README.md:49` omit `k+1` shift and variance bounds in prefix ascent (counterexample `1+X`) | Revise `DERIVATION.md:180–184` to allow tied adjacent modes, restore `k + 1 ≤ μ(4/3)/4` and variance premises in `DERIVATION.md:194–196` & `README.md:49`, and scope 'kernel-decided' to finite table checks. |
-| 3 | [`SA-M4-W5-FirstOrderRateLaws-v1`](#sa-m4-w5-firstorderratelaws-v1) | `ChemPaperLib/Kinetics/FirstOrderRateLaws.lean` | `FirstOrderRateLaws.lean:16` conflates `k < 0` and `k = 0` as `half_life_iff` failures; algebraic `d = log 2 / k` still holds for `k = -1` (`d = -log 2`), failing only at `k = 0` | Separate `k > 0` (positive decay half-life), `k < 0` (negative algebraic delay), and `k = 0` (equivalence failure) in `FirstOrderRateLaws.lean:16`. |
-| 4 | [`SA-M3-AcidBase-v1`](#sa-m3-acidbase-v1) | `ChemPaperLib/AnalyticalChemistry/AcidBase.lean` | `AcidBase.lean:25` claims `Ca > 0` is necessary for the capacity bound and electroneutrality uniqueness; at `Ca = 0` both still hold (`Cb = 1/h - h` bijects), only peak-location uniqueness degenerates | Rewrite `AcidBase.lean:25` to state `Ca > 0` as a sufficient premise for the theorems and isolate maximizer-uniqueness degeneracy at `Ca = 0`. |
-| 5 | [`SA-M4-W9-DebyeHuckelActivity-v1`](#sa-m4-w9-debyehuckelactivity-v1) | `ChemPaperLib/Electrochemistry/DebyeHuckelActivity.lean` | `DebyeHuckelActivity.lean:22` describes `neutralComponents_add` as unconditional (requires component neutrality; counterexample `z=c=d=1`) and overstates neutrality necessity at `z=±1` | Qualify `DebyeHuckelActivity.lean:22` to separate unconditional ionic-strength additivity from conditional neutrality preservation and state neutrality as a sufficient condition for general valences. |
-| 6 | [`SA-M4-W9-EinsteinCoefficients-v1`](#sa-m4-w9-einsteincoefficients-v1) | `ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean` | `EinsteinCoefficients.lean:20–21` omits `B12 > 0` in the `B21 = 0` failure prose (at `A21 = B12 = B21 = 0`, balance reduces to `0 = 0` for any density); `noStim_density` requires `B12 > 0` and the two-temperature incompatibility theorems require positive Wien amplitude `C > 0` | Add the active-absorption premise (`B12 > 0`) for `noStim_density` and positive Wien-amplitude scope (`C > 0`) for the two-temperature incompatibility results to `EinsteinCoefficients.lean:20–21`. |
-| 7 | [`SA-M4-W2-RotationalSpectrum-v1`](#sa-m4-w2-rotationalspectrum-v1) | `ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean` | `RotationalSpectrum.lean:251–253` inverts the log-gain vs Boltzmann-loss inequality (`B=kT=1, J=0` counterexample); `282–284` swaps left/right neighbor peak-exclusion roles | Fix the inequality direction at `RotationalSpectrum.lean:251–253` ('at least') and swap left/right neighbor roles at `282–284`. |
-| 8 | [`SA-M4-W9-FreelyJointedChain-v1`](#sa-m4-w9-freelyjointedchain-v1) | `ChemPaperLib/PolymerAndSoftMatter/FreelyJointedChain.lean` | `FreelyJointedChain.lean:18` claims `b = 0` breaks `radialMode_stationary`; under Lean totalized division `radialDensity ≡ 0` still has zero derivative at `0`, while strict maximality and `< rms` fail | Distinguish positive-parameter interface scope of `radialMode_stationary` from failure of strict unique maximality and `radialMode < rms` in `FreelyJointedChain.lean:18`. |
-| 9 | [`SA-M4-W5-KoopmansIonization-v1`](#sa-m4-w5-koopmansionization-v1) | `ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean` | `KoopmansIonization.lean:350–358` calls `virtual` the LUMO without a minimality field (counterexample `m=3, virtual=2`); closed-shell HF and `relaxed` feasibility are external to the struct | Revise `KoopmansIonization.lean` docstrings to call `virtual` any designated unoccupied orbital (or add minimality), qualify closed-shell canonical HF as an external interpretation, and phrase the relaxation bound conditionally. |
-| 10 | [`SA-M4-W15-MetabolicControlAnalysis-v1`](#sa-m4-w15-metaboliccontrolanalysis-v1) | `ChemPaperLib/Biochemistry/MetabolicControlAnalysis.lean` | `formalization.yaml:8552` states activity-proportionality as 'required' for summation laws; nonlinear `g(t) = t[1+(t-1)^2]` satisfies both summation laws at `a=b=1` | Reword `formalization.yaml:8552` to state that the summation theorems are proved under activity-proportional rates, while differentiability and regularity alone are insufficient. |
-| 11 | [`SA-M4-W17-WulffConstruction-v1`](#sa-m4-w17-wulffconstruction-v1) | `ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean` | `formalization.yaml:9445` phrases `absence of inactive orientations`, whereas smooth `γ(n) = 1 + 4 n_1^2` has a strict support gap at `e_1`; Lean proves strict gap excludes contact/facets | Replace 'absence of inactive orientations' in `formalization.yaml:9445` with 'strict support gap excludes contact, and for continuous `γ` excludes flat facets at that orientation'. |
-| 12 | [`SA-M4-W16-MaierSaupeNematic-v1`](#sa-m4-w16-maiersaupenematic-v1) | `ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean` | `formalization.yaml:9121` calls `2/35` the 'cubic coefficient' instead of the third cumulant `κ_3 = (log Z)'''(0)` (Taylor coefficient is `(2/35)/3!`) | Rename `2/35` in `formalization.yaml:9121` to 'third cumulant `κ_3 = (log Z)'''(0)`' and note the `1/3!` factor in the Taylor expansion. |
-| 13 | [`SA-M5-W28-DegeneratePerturbation-v1`](#sa-m5-w28-degenerateperturbation-v1) | `ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean` | `formalization.yaml:14231` & `DegeneratePerturbation.lean:6–8` say 'complex Hilbert space' generically, omitting finite-dimensionality, symmetric operators, and supplied smooth eigenbranches | Qualify `formalization.yaml:14231` and `DegeneratePerturbation.lean:6–8` to finite-dimensional complex inner-product spaces with symmetric operators and supplied smooth eigenbranches. |
-| 14 | [`SA-M5-W25-CaratheodoryIntegrability-v1`](#sa-m5-w25-caratheodoryintegrability-v1) | `ChemPaperLib/Thermodynamics/CaratheodoryIntegrability.lean` | `formalization.yaml:13133, 13139` implies general existence of `(T, S)` from inaccessibility; the 47 Lean theorems prove the 3D `Ω = 0` necessity, special-form constructions, and conditional scale separation | Narrow `formalization.yaml:13133, 13139` to 3D necessary conditions (`Ω = 0`), special-form integrating-factor constructions, and conditional temperature-scale separation (or register a general local existence theorem). |
+| 3 | [`SA-M4-W15-MetabolicControlAnalysis-v2`](#sa-m4-w15-metaboliccontrolanalysis-v2) | `ChemPaperLib/Biochemistry/MetabolicControlAnalysis.lean` | `formalization.yaml:8552` states activity-proportionality as 'required' for summation laws; nonlinear `g(t) = t[1+(t-1)^2]` satisfies both summation laws at `a=b=1` | Reword `formalization.yaml:8552` to state that the summation theorems are proved under activity-proportional rates, while differentiability and regularity alone are insufficient. |
+| 4 | [`SA-M4-W17-WulffConstruction-v2`](#sa-m4-w17-wulffconstruction-v2) | `ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean` | `formalization.yaml:9445` phrases `absence of inactive orientations`, whereas smooth `γ(n) = 1 + 4 n_1^2` has a strict support gap at `e_1`; Lean proves strict gap excludes contact/facets | Replace 'absence of inactive orientations' in `formalization.yaml:9445` with 'strict support gap excludes contact, and for continuous `γ` excludes flat facets at that orientation'. |
+| 5 | [`SA-M4-W16-MaierSaupeNematic-v2`](#sa-m4-w16-maiersaupenematic-v2) | `ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean` | `formalization.yaml:9121` calls `2/35` the 'cubic coefficient' instead of the third cumulant `κ_3 = (log Z)'''(0)` (Taylor coefficient is `(2/35)/3!`) | Rename `2/35` in `formalization.yaml:9121` to 'third cumulant `κ_3 = (log Z)'''(0)`' and note the `1/3!` factor in the Taylor expansion. |
+| 6 | [`SA-M5-W28-DegeneratePerturbation-v2`](#sa-m5-w28-degenerateperturbation-v2) | `ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean` | `formalization.yaml:14231` & `DegeneratePerturbation.lean:6–8` say 'complex Hilbert space' generically, omitting finite-dimensionality, symmetric operators, and supplied smooth eigenbranches | Qualify `formalization.yaml:14231` and `DegeneratePerturbation.lean:6–8` to finite-dimensional complex inner-product spaces with symmetric operators and supplied smooth eigenbranches. |
+| 7 | [`SA-M5-W25-CaratheodoryIntegrability-v1`](#sa-m5-w25-caratheodoryintegrability-v1) | `ChemPaperLib/Thermodynamics/CaratheodoryIntegrability.lean` | `formalization.yaml:13133, 13139` implies general existence of `(T, S)` from inaccessibility; the 47 Lean theorems prove the 3D `Ω = 0` necessity, special-form constructions, and conditional scale separation | Narrow `formalization.yaml:13133, 13139` to 3D necessary conditions (`Ω = 0`), special-form integrating-factor constructions, and conditional temperature-scale separation (or register a general local existence theorem). |
 
 ## Catalog Entry Audit Records (`audit_kind: catalog_entry`)
 
@@ -13116,6 +13114,8694 @@ audited_declarations:
 - **`checks.strength`**: No dimensionless validity window—exact positivity only, keeping downstream theorems scale-free. Does not impose SI numerical values or inter-constant identities (`R = N_A k_B`, `F = N_A e`).
 - **`boundaries`**: Plain real scalars (dimensioned constants live in `ChemPaperLib/Foundations/Units.lean`); unit witnesses establish satisfiability only. In addition to the 12 author-written top-level declarations listed above, Lean elaborates 96 compiler-generated support declarations (constructors, projections, eliminators, injectivity/sizeOf helpers) under `ChemPaperLib.Foundations.Premises`, carrying no independent mathematical content. Excluded from the 39-entry `proved` coverage denominator and numerator.
 - **`evidence`**: Primary references: BIPM, *SI Brochure*, 9e (2019), §2.2 & Table 1; IUPAC Green Book, 3e (2007), ch. 2. Because `ChemPaperLib/Foundations/Premises.lean` is an unregistered infrastructure module, `scripts/check_repo.py` does not invoke a dedicated CI `verify_axioms.sh` group for it (though its declarations are imported by registered modules). Direct axiom evidence on `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`) comes from the read-only `lean --stdin` `#print axioms` queries on the 6 witness theorems and a `Lean.collectAxioms` scan across all 108 constants in the `ChemPaperLib.Foundations.Premises` namespace performed during the GPT-6.2-Astra pilot audit (exited `0`, axiom union `{propext, Classical.choice, Quot.sound}`); `scripts/verify_axioms.sh` itself was not re-run in the read-only checkout. Reproducible check commands:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.Premises \
+  ChemPaperLib.Foundations.Premises.positiveTemperature_nonempty \
+  ChemPaperLib.Foundations.Premises.gasConstant_nonempty \
+  ChemPaperLib.Foundations.Premises.boltzmannConstant_nonempty \
+  ChemPaperLib.Foundations.Premises.faradayConstant_nonempty \
+  ChemPaperLib.Foundations.Premises.planckConstant_nonempty \
+  ChemPaperLib.Foundations.Premises.thermalState_nonempty
+scripts/verify_axioms.sh --check-statement ChemPaperLib.Foundations.Premises \
+  ChemPaperLib.Foundations.Premises.PositiveTemperature \
+  ChemPaperLib.Foundations.Premises.GasConstant \
+  ChemPaperLib.Foundations.Premises.BoltzmannConstant \
+  ChemPaperLib.Foundations.Premises.FaradayConstant \
+  ChemPaperLib.Foundations.Premises.PlanckConstant \
+  ChemPaperLib.Foundations.Premises.ThermalState
+```
+
+## Appended v2/v3 Remediation & Linter Refresh Records (a6f0e447)
+
+### SA-M3-AcidBase-v2
+
+```yaml
+record_id: SA-M3-AcidBase-v2
+audit_kind: catalog_entry
+entry_id: M3-AcidBase
+module: ChemPaperLib/AnalyticalChemistry/AcidBase.lean
+watched_files:
+  - ChemPaperLib/AnalyticalChemistry/AcidBase.lean
+  - ChemPaperLib/Kinetics/MassAction.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_remediation_and_linter_refresh
+derived_status: current
+supersedes: SA-M3-AcidBase-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 26
+audited_declarations:
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.hOfPH_pos
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.pH_hOfPH
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.hOfPH_pH
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.hasDerivAt_hOfPH
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.cbExactOfH_iff_chargeBalance
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.henderson_hasselbalch
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.hendersonHasselbalch
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.hasDerivAt_cbAcidPairOfPH
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.hasDerivAt_cbExactOfPH
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.vanSlykeFull_pos
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.strictMono_cbExactOfPH
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.hasDerivAt_vanSlykeFull_at_Ka
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.deriv_vanSlykeFull_at_Ka_ne_zero
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.tendsto_vanSlykeFull_atTop
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.tendsto_vanSlykeFull_nhdsGT_zero
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.vanSlykeAcidPair_le_max
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.vanSlykeAcidPair_eq_max_iff
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.pH_eq_pKa_iff
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.acidWaterNetwork_detailedBalance_iff
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.alpha_of_massAction_balance
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.cbExactOfH_of_electroneutrality
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.hendersonHasselbalch_of_species_equilibrium
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.ka_of_chemicalPotential_equilibrium
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.existsUnique_equilibrium_H_of_cb
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.firstPrinciples_acidBase_witness
+  - ChemPaperLib.AnalyticalChemistry.AcidBase.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: All 26 registered FQNs in `ChemPaperLib/AnalyticalChemistry/AcidBase.lean` resolve uniquely with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. Between `5909cfa1` and `a6f0e447`, all theorem statements and mathematical conclusions are unchanged; changes are confined to the `## ModelAssumptions` docstring remediation, field docstrings, Apache-2.0 header, and linter cleanup across `AcidBase.lean` and watched dependency `MassAction.lean`.
+- **`checks.premises`**: Positive `Ka` and `Ca` (`ModelAssumptions Ka Ca`) are explicitly stated as sufficient premises for `vanSlykeAcidPair_le_max`, and together with `Kw > 0` suffice for `strictMono_cbExactOfPH` and `existsUnique_equilibrium_H_of_cb`. All hypotheses are non-vacuously satisfiable via `modelAssumptions_nonempty` and the four-species positive state witness.
+- **`checks.strength`**: Independent dual-blind `v2` re-audit (Claude Opus 5.5: `verified_faithful`; GPT-6.2-Astra: `verified_faithful`) confirms that the `v1` docstring catch is fully resolved: `AcidBase.lean` now separates sufficient premises from the `Ca = 0` boundary, where `vanSlykeAcidPair` and its bound both vanish identically and `Cb = Kw / h - h` remains strictly increasing and bijective onto `ℝ`, isolating degeneracy strictly to uniqueness of the maximizer location.
+- **`boundaries`**: Ideal dilute aqueous monoprotic acid at constant analytical concentration `Ca` (no titrant dilution, unit activity coefficients); at `Ca = 0` with `Ka, Kw > 0`, the acid-pair buffer capacity and its bound both vanish while exact electroneutrality `Cb = Kw / h - h` retains a unique positive `h` for every `Cb`, so only peak-location uniqueness degenerates; at extreme pH the acid-pair approximation omits the divergent free-ion contribution (`tendsto_vanSlykeFull_atTop`, `tendsto_vanSlykeFull_nhdsGT_zero`).
+- **`evidence`**: Catalog entry `M3-AcidBase` (`Monoprotic aqueous charge balance, Henderson–Hasselbalch and Van Slyke buffer capacity`, domain `AnalyticalChemistry`, kind `core_library`). Supersedes `SA-M3-AcidBase-v1` (`32cb8005`) via independent dual-blind `v2` re-audit on `a6f0e447` covering changed watched file(s) `ChemPaperLib/AnalyticalChemistry/AcidBase.lean`, `ChemPaperLib/Kinetics/MassAction.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.AnalyticalChemistry.AcidBase \
+  ChemPaperLib.AnalyticalChemistry.AcidBase.hOfPH_pos ChemPaperLib.AnalyticalChemistry.AcidBase.pH_hOfPH ChemPaperLib.AnalyticalChemistry.AcidBase.hOfPH_pH \
+  ChemPaperLib.AnalyticalChemistry.AcidBase.hasDerivAt_hOfPH ChemPaperLib.AnalyticalChemistry.AcidBase.cbExactOfH_iff_chargeBalance ChemPaperLib.AnalyticalChemistry.AcidBase.henderson_hasselbalch \
+  ChemPaperLib.AnalyticalChemistry.AcidBase.hendersonHasselbalch ChemPaperLib.AnalyticalChemistry.AcidBase.hasDerivAt_cbAcidPairOfPH ChemPaperLib.AnalyticalChemistry.AcidBase.hasDerivAt_cbExactOfPH \
+  ChemPaperLib.AnalyticalChemistry.AcidBase.vanSlykeFull_pos ChemPaperLib.AnalyticalChemistry.AcidBase.strictMono_cbExactOfPH ChemPaperLib.AnalyticalChemistry.AcidBase.hasDerivAt_vanSlykeFull_at_Ka \
+  ChemPaperLib.AnalyticalChemistry.AcidBase.deriv_vanSlykeFull_at_Ka_ne_zero ChemPaperLib.AnalyticalChemistry.AcidBase.tendsto_vanSlykeFull_atTop ChemPaperLib.AnalyticalChemistry.AcidBase.tendsto_vanSlykeFull_nhdsGT_zero \
+  ChemPaperLib.AnalyticalChemistry.AcidBase.vanSlykeAcidPair_le_max ChemPaperLib.AnalyticalChemistry.AcidBase.vanSlykeAcidPair_eq_max_iff ChemPaperLib.AnalyticalChemistry.AcidBase.pH_eq_pKa_iff \
+  ChemPaperLib.AnalyticalChemistry.AcidBase.acidWaterNetwork_detailedBalance_iff ChemPaperLib.AnalyticalChemistry.AcidBase.alpha_of_massAction_balance ChemPaperLib.AnalyticalChemistry.AcidBase.cbExactOfH_of_electroneutrality \
+  ChemPaperLib.AnalyticalChemistry.AcidBase.hendersonHasselbalch_of_species_equilibrium ChemPaperLib.AnalyticalChemistry.AcidBase.ka_of_chemicalPotential_equilibrium ChemPaperLib.AnalyticalChemistry.AcidBase.existsUnique_equilibrium_H_of_cb \
+  ChemPaperLib.AnalyticalChemistry.AcidBase.firstPrinciples_acidBase_witness ChemPaperLib.AnalyticalChemistry.AcidBase.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-FirstOrderRateLaws-v2
+
+```yaml
+record_id: SA-M4-W5-FirstOrderRateLaws-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-FirstOrderRateLaws
+module: ChemPaperLib/Kinetics/FirstOrderRateLaws.lean
+watched_files:
+  - ChemPaperLib/Kinetics/FirstOrderRateLaws.lean
+  - ChemPaperLib/Kinetics/ArrheniusLaw.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_remediation_and_linter_refresh
+derived_status: current
+supersedes: SA-M4-W5-FirstOrderRateLaws-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.integrating_factor_constant
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.integrated_rate_law
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.solution_existsUnique
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_after_interval
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_pos
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_strictAnti
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_tendsto_zero
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.log_concentration_affine
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.log_concentration_hasDerivAt
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.rate_eq_neg_log_secant
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_after_half_life
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.half_life_iff
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.half_life_independent_of_initial
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_after_n_half_lives
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.half_life_iff_arrhenius
+  - ChemPaperLib.Kinetics.FirstOrderRateLaws.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: All 16 registered FQNs in `ChemPaperLib/Kinetics/FirstOrderRateLaws.lean` resolve uniquely with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. Between `5909cfa1` and `a6f0e447`, all theorem statements and mathematical conclusions are unchanged; changes are confined to the `## ModelAssumptions` failure-modes remediation, field docstrings, Apache-2.0 header, and linter cleanup across `FirstOrderRateLaws.lean` and watched dependency `ArrheniusLaw.lean`.
+- **`checks.premises`**: `ModelAssumptions` packages `0 < k`, `0 < c 0`, and `IsSolution k c` for a closed, constant-volume, isothermal irreversible first-order differential balance `dc/dt = -k * c(t)`; algebraic identities (`integrating_factor_constant`, `integrated_rate_law`, `solution_existsUnique`, `concentration_after_interval`) require no sign restriction on `k` or `c 0`.
+- **`checks.strength`**: Independent dual-blind `v2` re-audit (Claude Opus 5.5: `verified_faithful`; GPT-6.2-Astra: `verified_faithful`) confirms that the `v1` docstring catch is fully resolved: `FirstOrderRateLaws.lean` now separates `k > 0` (strict decay to zero with positive half-life), `k < 0` (exponential growth where `c (s + d) = c s / 2` still holds algebraically at the negative delay `d = Real.log 2 / k`), and `k = 0` (constant solution where no delay halves `c` despite Lean's totalized `Real.log 2 / 0 = 0`), while also noting the nonzero-initial-value behavior of `Real.log (c t)` under `Real.log (-x) = Real.log x`.
+- **`boundaries`**: Closed constant-volume isothermal irreversible first-order kinetics with constant `k` (excluding reverse steps, side pathways, volume change, and time-varying `k`); for `c 0 > 0`, `k > 0` yields positive half-life decay, `k < 0` retains the algebraic halving equivalence at negative delay `d = Real.log 2 / k`, and `k = 0` breaks halving equivalence despite Lean's totalized division `Real.log 2 / 0 = 0`.
+- **`evidence`**: Catalog entry `M4-W5-FirstOrderRateLaws` (`First-order rate laws, half-life and exponential decay`, domain `Kinetics`, kind `core_library`). Supersedes `SA-M4-W5-FirstOrderRateLaws-v1` (`32cb8005`) via independent dual-blind `v2` re-audit on `a6f0e447` covering changed watched file(s) `ChemPaperLib/Kinetics/ArrheniusLaw.lean`, `ChemPaperLib/Kinetics/FirstOrderRateLaws.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.FirstOrderRateLaws \
+  ChemPaperLib.Kinetics.FirstOrderRateLaws.integrating_factor_constant ChemPaperLib.Kinetics.FirstOrderRateLaws.integrated_rate_law ChemPaperLib.Kinetics.FirstOrderRateLaws.solution_existsUnique \
+  ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_after_interval ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_pos ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_strictAnti \
+  ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_tendsto_zero ChemPaperLib.Kinetics.FirstOrderRateLaws.log_concentration_affine ChemPaperLib.Kinetics.FirstOrderRateLaws.log_concentration_hasDerivAt \
+  ChemPaperLib.Kinetics.FirstOrderRateLaws.rate_eq_neg_log_secant ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_after_half_life ChemPaperLib.Kinetics.FirstOrderRateLaws.half_life_iff \
+  ChemPaperLib.Kinetics.FirstOrderRateLaws.half_life_independent_of_initial ChemPaperLib.Kinetics.FirstOrderRateLaws.concentration_after_n_half_lives ChemPaperLib.Kinetics.FirstOrderRateLaws.half_life_iff_arrhenius \
+  ChemPaperLib.Kinetics.FirstOrderRateLaws.modelAssumptions_nonempty
+```
+
+### SA-M4-W9-DebyeHuckelActivity-v2
+
+```yaml
+record_id: SA-M4-W9-DebyeHuckelActivity-v2
+audit_kind: catalog_entry
+entry_id: M4-W9-DebyeHuckelActivity
+module: ChemPaperLib/Electrochemistry/DebyeHuckelActivity.lean
+watched_files:
+  - ChemPaperLib/Electrochemistry/DebyeHuckelActivity.lean
+  - ChemPaperLib/AnalyticalChemistry/AcidBase.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_remediation_and_linter_refresh
+derived_status: current
+supersedes: SA-M4-W9-DebyeHuckelActivity-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_nonneg
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_linear
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.neutralComponents_add
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_one_one
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_one_two
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_two_two
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.atmospherePotential_tendsto
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.chargingEnergy_eq
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength_eq
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.log_singleIonActivity
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.log_meanActivity
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.log10_meanActivity
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_eq_exp
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_tendsto_one
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_strictAntiOn
+  - ChemPaperLib.Electrochemistry.DebyeHuckelActivity.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: All 16 registered FQNs in `ChemPaperLib/Electrochemistry/DebyeHuckelActivity.lean` resolve uniquely with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. Between `5909cfa1` and `a6f0e447`, all theorem statements and mathematical conclusions are unchanged; changes are confined to the `## ModelAssumptions` failure-modes remediation, Apache-2.0 header, and linter cleanup across `DebyeHuckelActivity.lean` and watched dependency `AcidBase.lean`.
+- **`checks.premises`**: `ModelAssumptions` packages dielectric permittivity, thermal energy, elementary charge, nonnegative ion densities, and binary-salt stoichiometry (`np, nm, zp > 0`, `zm < 0`, `np * zp + nm * zm = 0`) as sufficient hypotheses; unconditional algebraic identities and weaker-premise sub-theorems are itemized separately.
+- **`checks.strength`**: Independent dual-blind `v2` re-audit (Claude Opus 5.5: `verified_faithful`; GPT-6.2-Astra: `verified_faithful`) confirms that the `v1` docstring catch is fully resolved: `DebyeHuckelActivity.lean` now separates unconditional additivity of `ionicStrength` for arbitrary increments from conditional neutrality preservation in `neutralComponents_add` (which requires separate neutrality of both components), and states binary-salt neutrality as a sufficient hypothesis while noting that for opposite unit valences (`z = ±1`) the charge-product identity can still hold with unequal positive multiplicities.
+- **`boundaries`**: Linearized Poisson–Boltzmann point-charge limiting law (`κ * a ≪ 1`, `|z| * e * ψ ≪ kT`, no upper ionic-strength cutoff encoded in `ModelAssumptions`, excluding finite ion size, ion pairing, and dielectric saturation); `ionicStrength` adds unconditionally whereas `neutralComponents_add` requires component neutrality, and binary-salt neutrality is sufficient for general valences while opposite unit valences allow unequal positive multiplicities.
+- **`evidence`**: Catalog entry `M4-W9-DebyeHuckelActivity` (`Debye-Huckel activity coefficients and ionic strength`, domain `Electrochemistry`, kind `core_library`). Supersedes `SA-M4-W9-DebyeHuckelActivity-v1` (`32cb8005`) via independent dual-blind `v2` re-audit on `a6f0e447` covering changed watched file(s) `ChemPaperLib/AnalyticalChemistry/AcidBase.lean`, `ChemPaperLib/Electrochemistry/DebyeHuckelActivity.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.DebyeHuckelActivity \
+  ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_nonneg ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_linear ChemPaperLib.Electrochemistry.DebyeHuckelActivity.neutralComponents_add \
+  ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_one_one ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_one_two ChemPaperLib.Electrochemistry.DebyeHuckelActivity.ionicStrength_two_two \
+  ChemPaperLib.Electrochemistry.DebyeHuckelActivity.atmospherePotential_tendsto ChemPaperLib.Electrochemistry.DebyeHuckelActivity.chargingEnergy_eq ChemPaperLib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength_eq \
+  ChemPaperLib.Electrochemistry.DebyeHuckelActivity.log_singleIonActivity ChemPaperLib.Electrochemistry.DebyeHuckelActivity.log_meanActivity ChemPaperLib.Electrochemistry.DebyeHuckelActivity.log10_meanActivity \
+  ChemPaperLib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_eq_exp ChemPaperLib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_tendsto_one ChemPaperLib.Electrochemistry.DebyeHuckelActivity.meanActivityAt_strictAntiOn \
+  ChemPaperLib.Electrochemistry.DebyeHuckelActivity.modelAssumptions_nonempty
+```
+
+### SA-M4-W2-RotationalSpectrum-v2
+
+```yaml
+record_id: SA-M4-W2-RotationalSpectrum-v2
+audit_kind: catalog_entry
+entry_id: M4-W2-RotationalSpectrum
+module: ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean
+watched_files:
+  - ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_remediation_and_linter_refresh
+derived_status: current
+supersedes: SA-M4-W2-RotationalSpectrum-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.energy_zero
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.energy_strictMonoOn
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.linePosition_eq
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_nat_max_of_local_peak
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lines_equally_spaced
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineSpacing_pos
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_pos
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_hasDerivAt
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.peakQuantum_stationary
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_deriv_pos_of_lt_peak
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_deriv_neg_of_peak_lt
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_strictMonoOn_physical
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_strictAntiOn_physical
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_ratio
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_ratio_ge_one_iff
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: All 16 registered FQNs in `ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean` resolve uniquely with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. Between `5909cfa1` and `a6f0e447`, all theorem statements and mathematical conclusions are unchanged; changes are confined to the docstring fixes in `lineIntensity_ratio_ge_one_iff` and `lineIntensity_nat_max_of_local_peak`, addition of the five-point `## ModelAssumptions` section, field docstrings, Apache-2.0 header, and linter cleanup (`show` to `change`).
+- **`checks.premises`**: `ModelAssumptions` packages `0 < B` and `0 < kT`; discrete spectral transitions live on `J : ℕ`, while the continuous intensity envelope is evaluated on `J ≥ 0` with physical half-line peak `max 0 (peakQuantum B kT)`.
+- **`checks.strength`**: Independent dual-blind `v2` re-audit (Claude Opus 5.5: `verified_faithful`; GPT-6.2-Astra: `verified_faithful`) confirms that both `v1` docstring catches are fully resolved: `lineIntensity_ratio_ge_one_iff` now states the exact inequality direction ('at least' the Boltzmann loss) as the rise test from `J` to `J + 1`, and `lineIntensity_nat_max_of_local_peak` assigns left and right neighbor comparisons to their exact exclusion roles (left rules out a stronger line below `J`, right rules one out above `J`), with equality permitted for adjacent double peaks.
+- **`boundaries`**: Rigid-rotor quadratic energy levels with Boltzmann-weighted adjacent `ΔJ = +1` transitions (no centrifugal distortion, nuclear-spin statistics, or line-shape broadening); continuous envelope evaluated on `J ≥ 0` has physical half-line peak `max 0 J*` (sitting at `0` whenever `J* < 0`, e.g., `B = 8, kT = 1`); adjacent double peaks are allowed when equality holds at a lattice step.
+- **`evidence`**: Catalog entry `M4-W2-RotationalSpectrum` (`Rigid rotor rotational spectrum, line spacing and intensity envelope`, domain `SpectroscopyAndPhotochemistry`, kind `core_library`). Supersedes `SA-M4-W2-RotationalSpectrum-v1` (`32cb8005`) via independent dual-blind `v2` re-audit on `a6f0e447` covering changed watched file(s) `ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.energy_zero ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.energy_strictMonoOn ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.linePosition_eq \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_nat_max_of_local_peak ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lines_equally_spaced ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineSpacing_pos \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_pos ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_hasDerivAt ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.peakQuantum_stationary \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_deriv_pos_of_lt_peak ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_deriv_neg_of_peak_lt ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_strictMonoOn_physical \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_strictAntiOn_physical ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_ratio ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.lineIntensity_ratio_ge_one_iff \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum.modelAssumptions_nonempty
+```
+
+### SA-M4-W9-EinsteinCoefficients-v2
+
+```yaml
+record_id: SA-M4-W9-EinsteinCoefficients-v2
+audit_kind: catalog_entry
+entry_id: M4-W9-EinsteinCoefficients
+module: ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+watched_files:
+  - ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_remediation_and_linter_refresh
+derived_status: current
+supersedes: SA-M4-W9-EinsteinCoefficients-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.modelAssumptions_nonempty
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckPrefactor_pos
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponential_gt_one
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponential_injective
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckDensity_pos
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.reduced_balance
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_density
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planck_match_constraint
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.coefficients_of_two_planck_matches
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.density_eq_planck_of_coefficients
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_density
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_match_iff
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.calibrated_wien_lt_planck
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_cannot_match_two_temperatures
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_cannot_match_all_temperatures
+```
+
+- **`checks.symbol`**: All 15 registered FQNs in `ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean` resolve uniquely with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. Between `5909cfa1` and `a6f0e447`, all theorem statements and mathematical conclusions are unchanged; changes are confined to the `## ModelAssumptions` validity-window and failure-modes remediation, field docstrings, Apache-2.0 header, and linter cleanup across `EinsteinCoefficients.lean` and watched dependency `Premises.lean`.
+- **`checks.premises`**: `ModelAssumptions` extends `PlanckConstant` and `BoltzmannConstant` with positive `nu`, `c`, `g1`, `g2`; active absorption `B12 > 0` is explicitly stated for `noStim_density` and `coefficients_of_two_planck_matches`, and fixed positive Wien amplitude `C > 0` is stated for the two-temperature and all-temperature Wien–Planck incompatibility theorems.
+- **`checks.strength`**: Independent dual-blind `v2` re-audit (Claude Opus 5.5: `verified_faithful`; GPT-6.2-Astra: `verified_faithful`) confirms that the `v1` docstring catch is fully resolved: `EinsteinCoefficients.lean` now states `B12 > 0` explicitly for `noStim_density` and two-temperature coefficient determination, scopes Wien–Planck incompatibility to fixed `C > 0` while noting `noStim_match_iff` permits arbitrary real `C`, and notes that vanishing `A21 = B12 = B21 = 0` renders rate balance `0 = 0` automatic without constraining spectral density.
+- **`boundaries`**: Sharp two-level transition with temperature-independent `nu`, `A21`, `B12`, `B21` in isotropic equilibrium radiation under Boltzmann population ratios and detailed rate balance (no line broadening, optical coherence, or multi-level cascades); `noStim_density` and two-temperature Einstein-relation determination require `B12 > 0`, Wien–Planck incompatibility across multiple temperatures requires fixed positive `C > 0`, and `A21 = B12 = B21 = 0` places no restriction on `u`.
+- **`evidence`**: Catalog entry `M4-W9-EinsteinCoefficients` (`Einstein coefficients, stimulated emission and the Planck law`, domain `SpectroscopyAndPhotochemistry`, kind `core_library`). Supersedes `SA-M4-W9-EinsteinCoefficients-v1` (`32cb8005`) via independent dual-blind `v2` re-audit on `a6f0e447` covering changed watched file(s) `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.modelAssumptions_nonempty ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckPrefactor_pos ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponential_gt_one \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.thermalExponential_injective ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planckDensity_pos ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.reduced_balance \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_density ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.planck_match_constraint ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.coefficients_of_two_planck_matches \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.density_eq_planck_of_coefficients ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_density ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_match_iff \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.calibrated_wien_lt_planck ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_cannot_match_two_temperatures ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.noStim_cannot_match_all_temperatures
+```
+
+### SA-M4-W5-KoopmansIonization-v2
+
+```yaml
+record_id: SA-M4-W5-KoopmansIonization-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-KoopmansIonization
+module: ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean
+watched_files:
+  - ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_remediation_and_linter_refresh
+derived_status: current
+supersedes: SA-M4-W5-KoopmansIonization-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.orbitalEnergy_eq_core_add_coulombSubExchange
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.orbitalEnergy_excluding_self
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.sum_orbitalEnergy_eq_core_add_two_mul_repulsion
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.sum_orbitalEnergy_eq_determinantEnergy_add_repulsion
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_eq_sum_orbitalEnergy_sub_repulsion
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_eq_neg_orbitalEnergy
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.attachmentEnergy_eq_neg_orbitalEnergy
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.repulsionEnergy_insert
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_anti
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_strictAnti
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_homo_le_occupied
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_relaxed_le_koopmans
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_empty
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_singleton
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_pair
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: All 16 registered FQNs in `ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean` resolve uniquely with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. Between `5909cfa1` and `a6f0e447`, all theorem statements and mathematical conclusions are unchanged; changes are confined to docstring precision fixes across the module header, `ModelAssumptions`, and variational relaxation comments, addition of the five-point `## ModelAssumptions` section, Apache-2.0 header, and linter cleanup.
+- **`checks.premises`**: `ModelAssumptions` packages finite spin-orbital index `Fin m`, symmetric Coulomb/exchange matrices `J, K` with `J i i = K i i`, occupied set `S`, maximal occupied label `homo`, and an arbitrary unoccupied label `virtual ∉ S` (no minimality field). Closed-shell pairing and canonical Hartree–Fock Fock-matrix diagonalization are explicitly scoped as external physical interpretations.
+- **`checks.strength`**: Independent dual-blind `v2` re-audit upgrades `M4-W5-KoopmansIonization` from `needs_revision` to `verified_with_caveats` (Claude Opus 5.5: `verified_faithful`; GPT-6.2-Astra: `verified_with_caveats`). The `v1` docstring misstatements (calling unconstrained `virtual` the LUMO, presenting closed-shell canonical Hartree–Fock as formally enforced, and implying `relaxed` belongs to `admissible`) are accurately remediated. **Retained structural caveats (`verified_with_caveats`)**: (1) `virtual` is constrained only by `virtual ∉ S` with no orbital-energy minimality field (so it represents any designated virtual orbital rather than necessarily the LUMO); (2) closed-shell spin pairing and the canonical Hartree–Fock / Fock-eigenvalue equations remain external physical interpretations not formalized in the structure; and (3) the variational relaxation upper bound `hmin` bounds `E relaxed` by all admissible trial energies without formally requiring `relaxed ∈ admissible`.
+- **`boundaries`**: Frozen-orbital single-determinant energy-difference algebra over finite spin-orbital labels `Fin m`; retains three formal scope boundaries: (1) `virtual` enforces only `virtual ∉ S` without a LUMO minimality premise, (2) closed-shell pairing and canonical Hartree–Fock / Fock-matrix structure are external physical interpretations, and (3) the `relaxed` variational upper bound does not include a formal `relaxed ∈ admissible` membership hypothesis.
+- **`evidence`**: Catalog entry `M4-W5-KoopmansIonization` (`Koopmans' theorem and ionization energies from orbital energies`, domain `SpectroscopyAndPhotochemistry`, kind `core_library`). Supersedes `SA-M4-W5-KoopmansIonization-v1` (`32cb8005`) via independent dual-blind `v2` re-audit on `a6f0e447` covering changed watched file(s) `ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.orbitalEnergy_eq_core_add_coulombSubExchange ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.orbitalEnergy_excluding_self ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.sum_orbitalEnergy_eq_core_add_two_mul_repulsion \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.sum_orbitalEnergy_eq_determinantEnergy_add_repulsion ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_eq_sum_orbitalEnergy_sub_repulsion ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_eq_neg_orbitalEnergy \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.attachmentEnergy_eq_neg_orbitalEnergy ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.repulsionEnergy_insert ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_anti \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_strictAnti ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_homo_le_occupied ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.ionizationEnergy_relaxed_le_koopmans \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_empty ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_singleton ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.determinantEnergy_pair \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization.modelAssumptions_nonempty
+```
+
+### SA-M4-W9-FreelyJointedChain-v2
+
+```yaml
+record_id: SA-M4-W9-FreelyJointedChain-v2
+audit_kind: catalog_entry
+entry_id: M4-W9-FreelyJointedChain
+module: ChemPaperLib/PolymerAndSoftMatter/FreelyJointedChain.lean
+watched_files:
+  - ChemPaperLib/PolymerAndSoftMatter/FreelyJointedChain.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_remediation_and_linter_refresh
+derived_status: current
+supersedes: SA-M4-W9-FreelyJointedChain-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.bond_squaredLength
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.independent_product
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.cross_moment_zero
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.endpoint_mean_zero
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.component_second_moment
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.endpoint_mean_square
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.rms_eq
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.endpoint_characteristic
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.joint_gaussian_limit
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.component_gaussian_limit
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.component_characteristic
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.radialDensity_hasDerivAt
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.radialMode_stationary
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.radialMode_unique_max
+  - ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.radialMode_lt_rms
+```
+
+- **`checks.symbol`**: All 15 registered FQNs in `ChemPaperLib/PolymerAndSoftMatter/FreelyJointedChain.lean` resolve uniquely with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. Between `5909cfa1` and `a6f0e447`, all theorem conclusions are unchanged; changes consist of the `## ModelAssumptions` failure-modes remediation, removing redundant `[CharZero K]` typeclass arguments on `mean`, `bondMean`, and `independent_product` (with matching docstring clarification), field docstrings, Apache-2.0 header, and linter cleanup.
+- **`checks.premises`**: `ModelAssumptions` packages `0 < segments` and `0 < length` for the continuum 3D isotropic Gaussian mode theorems, while discrete cubic-lattice bond identities (`endpoint_mean_zero`, `component_second_moment`, `endpoint_mean_square`, `endpoint_characteristic`) hold for arbitrary `N` and `b`. Dropping redundant `[CharZero K]` generalizes `mean` and `independent_product` to any field `K` without weakening any registered conclusion.
+- **`checks.strength`**: Independent dual-blind `v2` re-audit (Claude Opus 5.5: `verified_faithful`; GPT-6.2-Astra: `verified_faithful`) confirms that the `v1` docstring catch is fully resolved: `FreelyJointedChain.lean` now separates the positive-parameter interface (`N > 0, b > 0`) from the `N = 0` or `b = 0` boundary under Lean's totalized division (where `radialDensity ≡ 0` remains stationary, while unique strict maximality and `radialMode < rms` fail), and explicitly documents that `mean` is an algebraic average over an arbitrary field `K` that represents uniform probability expectation over `ℝ` or `ℂ` (characteristic zero).
+- **`boundaries`**: Ideal freely jointed cubic-lattice chain (`N` independent bonds along `±b e_a`, neglecting excluded volume, bond-angle correlations, and torsion potentials) paired with the large-`N`, small-extension `r / (N * b) ≪ 1` continuum 3D isotropic Gaussian limit; at `N = 0` or `b = 0`, Lean's totalized division leaves `radialDensity ≡ 0` stationary while breaking strict unique maximality and `radialMode < rms`; `mean` is defined as an algebraic average over an arbitrary field `K` and carries its uniform probability-expectation interpretation in characteristic zero (`ℝ` or `ℂ`).
+- **`evidence`**: Catalog entry `M4-W9-FreelyJointedChain` (`Freely jointed chain statistics`, domain `PolymerAndSoftMatter`, kind `core_library`). Supersedes `SA-M4-W9-FreelyJointedChain-v1` (`32cb8005`) via independent dual-blind `v2` re-audit on `a6f0e447` covering changed watched file(s) `ChemPaperLib/PolymerAndSoftMatter/FreelyJointedChain.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain \
+  ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.bond_squaredLength ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.independent_product ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.cross_moment_zero \
+  ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.endpoint_mean_zero ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.component_second_moment ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.endpoint_mean_square \
+  ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.rms_eq ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.endpoint_characteristic ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.joint_gaussian_limit \
+  ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.component_gaussian_limit ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.component_characteristic ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.radialDensity_hasDerivAt \
+  ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.radialMode_stationary ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.radialMode_unique_max ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.radialMode_lt_rms
+```
+
+### SA-M1-A1-v2
+
+```yaml
+record_id: SA-M1-A1-v2
+audit_kind: catalog_entry
+entry_id: M1-A1
+module: Papers/ElectrocatalysisHER_OER
+watched_files:
+  - Papers/ElectrocatalysisHER_OER/Defs.lean
+  - Papers/ElectrocatalysisHER_OER/HER.lean
+  - Papers/ElectrocatalysisHER_OER/OERConvergence.lean
+  - Papers/ElectrocatalysisHER_OER/OERKingAltman.lean
+  - Papers/ElectrocatalysisHER_OER/OERMonotonicity.lean
+  - Papers/ElectrocatalysisHER_OER/README.md
+  - Papers/ElectrocatalysisHER_OER/README.zh-CN.md
+  - Papers/ElectrocatalysisHER_OER/Statement.lean
+  - ChemPaperLib/Dynamics/Flow.lean
+  - ChemPaperLib/Electrochemistry/ButlerVolmer.lean
+  - ChemPaperLib/SurfaceAndCatalysis/Simplex.lean
+  - ChemPaperLib/Thermodynamics/OpenThermodynamics.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_upstream_linter_refresh
+derived_status: current
+supersedes: SA-M1-A1-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 8
+audited_declarations:
+  - Papers.ElectrocatalysisHER_OER.vht_2d_equiv_1d
+  - Papers.ElectrocatalysisHER_OER.vht_existsUnique_ness_and_exp_convergence
+  - Papers.ElectrocatalysisHER_OER.vht_ness_nonzero_current_of_overpotential
+  - Papers.ElectrocatalysisHER_OER.vht_no_wegscheider_zero_current_counterexample
+  - Papers.ElectrocatalysisHER_OER.vht_polarization_strictMono
+  - Papers.ElectrocatalysisHER_OER.oer_existsUnique_steady_and_exp_convergence
+  - Papers.ElectrocatalysisHER_OER.oer_polarization_strictMono_of_alpha_mem_Icc
+  - Papers.ElectrocatalysisHER_OER.oer_polarization_ndc_of_alpha_not_mem_Icc
+```
+
+- **`checks.symbol`**: All 8 registered FQNs in `Papers/ElectrocatalysisHER_OER` remain unchanged from `SA-M1-A1-v1` (`32cb8005`), with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. Only upstream watched dependency file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Electrochemistry/ButlerVolmer.lean`, `ChemPaperLib/SurfaceAndCatalysis/Simplex.lean`, `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean`) changed in `5909cfa1..a6f0e447`.
+- **`checks.premises`**: Unchanged from `SA-M1-A1-v1`; this entry's own source, manuscript, and `formalization.yaml` entry were not edited in `5909cfa1..a6f0e447`.
+- **`checks.strength`**: **Unresolved `needs_revision` retained verbatim** (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: needs_revision`, `verdict: needs_revision`). This update refreshes `audited_commit` to `a6f0e447` solely because upstream core dependencies underwent Mathlib/Batteries linter and docstring formatting cleanup; all original `needs_revision` findings from `SA-M1-A1-v1` remain unfixed and are carried forward unchanged in the open revision queue.
+- **`boundaries`**: Mean-field surface coverage simplex dynamics under Butler–Volmer potential coupling; the drive variable is dimensionless `u = −fη`. No transport, double-layer, or coverage-dependent lateral interactions beyond the VHT/4-step network. Current is in single-electron Faraday units. `OERKingAltman.lean` supplies the tree-weight steady-state machinery.
+- **`evidence`**: Catalog entry `M1-A1` (`Non-Equilibrium Global Convergence and Monotonicity of HER/OER Electrocatalytic Microkinetics`, domain `Electrochemistry`, kind `paper`). Supersedes `SA-M1-A1-v1` (`32cb8005`) via upstream-dependency delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Electrochemistry/ButlerVolmer.lean`, `ChemPaperLib/SurfaceAndCatalysis/Simplex.lean`, `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean`). Watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`), while the open `needs_revision` verdict remains excluded from the passing numerator. Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Papers.ElectrocatalysisHER_OER.Statement \
+  Papers.ElectrocatalysisHER_OER.vht_2d_equiv_1d Papers.ElectrocatalysisHER_OER.vht_existsUnique_ness_and_exp_convergence Papers.ElectrocatalysisHER_OER.vht_ness_nonzero_current_of_overpotential \
+  Papers.ElectrocatalysisHER_OER.vht_no_wegscheider_zero_current_counterexample Papers.ElectrocatalysisHER_OER.vht_polarization_strictMono Papers.ElectrocatalysisHER_OER.oer_existsUnique_steady_and_exp_convergence \
+  Papers.ElectrocatalysisHER_OER.oer_polarization_strictMono_of_alpha_mem_Icc Papers.ElectrocatalysisHER_OER.oer_polarization_ndc_of_alpha_not_mem_Icc
+```
+
+### SA-M4-W15-MetabolicControlAnalysis-v2
+
+```yaml
+record_id: SA-M4-W15-MetabolicControlAnalysis-v2
+audit_kind: catalog_entry
+entry_id: M4-W15-MetabolicControlAnalysis
+module: ChemPaperLib/Biochemistry/MetabolicControlAnalysis.lean
+watched_files:
+  - ChemPaperLib/Biochemistry/MetabolicControlAnalysis.lean
+  - ChemPaperLib/Kinetics/MassAction.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_upstream_linter_refresh
+derived_status: current
+supersedes: SA-M4-W15-MetabolicControlAnalysis-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.massAction_balance
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.uniform_activity_balance
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.concentration_homogeneous
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.flux_homogeneous
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.flux_derivative
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.differentiated_balance
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.concentration_euler
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.flux_euler
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.flux_summation
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.concentration_summation
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.flux_connectivity
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.concentration_connectivity
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.response_factorization
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.modelAssumptions_satisfiable
+  - ChemPaperLib.Biochemistry.MetabolicControlAnalysis.quadratic_activity_counterexample
+```
+
+- **`checks.symbol`**: All 15 registered FQNs in `ChemPaperLib/Biochemistry/MetabolicControlAnalysis.lean` remain unchanged from `SA-M4-W15-MetabolicControlAnalysis-v1` (`32cb8005`), with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. Only upstream watched dependency file(s) (`ChemPaperLib/Kinetics/MassAction.lean`) changed in `5909cfa1..a6f0e447`.
+- **`checks.premises`**: Unchanged from `SA-M4-W15-MetabolicControlAnalysis-v1`; this entry's own source, manuscript, and `formalization.yaml` entry were not edited in `5909cfa1..a6f0e447`.
+- **`checks.strength`**: **Unresolved `needs_revision` retained verbatim** (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: needs_revision`, `verdict: needs_revision`). This update refreshes `audited_commit` to `a6f0e447` solely because upstream core dependencies underwent Mathlib/Batteries linter and docstring formatting cleanup; all original `needs_revision` findings from `SA-M4-W15-MetabolicControlAnalysis-v1` remain unfixed and are carried forward unchanged in the open revision queue.
+- **`boundaries`**: conservation laws must be pre-eliminated; only local branch regularity used (stability/global uniqueness not needed) — stated in docstring (13,24) and encoded.
+- **`evidence`**: Catalog entry `M4-W15-MetabolicControlAnalysis` (`Metabolic control analysis: summation and connectivity theorems`, domain `Biochemistry`, kind `core_library`). Supersedes `SA-M4-W15-MetabolicControlAnalysis-v1` (`32cb8005`) via upstream-dependency delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` (`ChemPaperLib/Kinetics/MassAction.lean`). Watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`), while the open `needs_revision` verdict remains excluded from the passing numerator. Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Biochemistry.MetabolicControlAnalysis \
+  ChemPaperLib.Biochemistry.MetabolicControlAnalysis.massAction_balance ChemPaperLib.Biochemistry.MetabolicControlAnalysis.uniform_activity_balance ChemPaperLib.Biochemistry.MetabolicControlAnalysis.concentration_homogeneous \
+  ChemPaperLib.Biochemistry.MetabolicControlAnalysis.flux_homogeneous ChemPaperLib.Biochemistry.MetabolicControlAnalysis.flux_derivative ChemPaperLib.Biochemistry.MetabolicControlAnalysis.differentiated_balance \
+  ChemPaperLib.Biochemistry.MetabolicControlAnalysis.concentration_euler ChemPaperLib.Biochemistry.MetabolicControlAnalysis.flux_euler ChemPaperLib.Biochemistry.MetabolicControlAnalysis.flux_summation \
+  ChemPaperLib.Biochemistry.MetabolicControlAnalysis.concentration_summation ChemPaperLib.Biochemistry.MetabolicControlAnalysis.flux_connectivity ChemPaperLib.Biochemistry.MetabolicControlAnalysis.concentration_connectivity \
+  ChemPaperLib.Biochemistry.MetabolicControlAnalysis.response_factorization ChemPaperLib.Biochemistry.MetabolicControlAnalysis.modelAssumptions_satisfiable ChemPaperLib.Biochemistry.MetabolicControlAnalysis.quadratic_activity_counterexample
+```
+
+### SA-M4-W17-WulffConstruction-v2
+
+```yaml
+record_id: SA-M4-W17-WulffConstruction-v2
+audit_kind: catalog_entry
+entry_id: M4-W17-WulffConstruction
+module: ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean
+watched_files:
+  - ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean
+  - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_upstream_linter_refresh
+derived_status: current
+supersedes: SA-M4-W17-WulffConstruction-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_eq_iInter
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_convex
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_ball_bounds
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_isCompact
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.support_le_energy
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_support_envelope
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.contact_iff_support_eq
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.inactive_orientation_absent
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_scale
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.facet_distance_ratio
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.isotropic_wulff
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_surfaceEnergy
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.fixedVolume_surfaceEnergy_min
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.orthorhombic_fixedVolume_min
+  - ChemPaperLib.MaterialsAndSolidState.WulffConstruction.model_exists
+```
+
+- **`checks.symbol`**: All 15 registered FQNs in `ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean` remain unchanged from `SA-M4-W17-WulffConstruction-v1` (`32cb8005`), with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. Only upstream watched dependency file(s) (`ChemPaperLib/Thermodynamics/GibbsDuhem.lean`) changed in `5909cfa1..a6f0e447`.
+- **`checks.premises`**: Unchanged from `SA-M4-W17-WulffConstruction-v1`; this entry's own source, manuscript, and `formalization.yaml` entry were not edited in `5909cfa1..a6f0e447`.
+- **`checks.strength`**: **Unresolved `needs_revision` retained verbatim** (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: needs_revision`, `verdict: needs_revision`). This update refreshes `audited_commit` to `a6f0e447` solely because upstream core dependencies underwent Mathlib/Batteries linter and docstring formatting cleanup; all original `needs_revision` findings from `SA-M4-W17-WulffConstruction-v1` remain unfixed and are carried forward unchanged in the open revision queue.
+- **`boundaries`**: Documentation/catalog precision issue only (0 broken Lean proofs). Applies within the explicit model hypotheses of `ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean`.
+- **`evidence`**: Catalog entry `M4-W17-WulffConstruction` (`Wulff construction for equilibrium crystal shape`, domain `MaterialsAndSolidState`, kind `core_library`). Supersedes `SA-M4-W17-WulffConstruction-v1` (`32cb8005`) via upstream-dependency delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` (`ChemPaperLib/Thermodynamics/GibbsDuhem.lean`). Watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`), while the open `needs_revision` verdict remains excluded from the passing numerator. Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.MaterialsAndSolidState.WulffConstruction \
+  ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_eq_iInter ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_convex ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_ball_bounds \
+  ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_isCompact ChemPaperLib.MaterialsAndSolidState.WulffConstruction.support_le_energy ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_support_envelope \
+  ChemPaperLib.MaterialsAndSolidState.WulffConstruction.contact_iff_support_eq ChemPaperLib.MaterialsAndSolidState.WulffConstruction.inactive_orientation_absent ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_scale \
+  ChemPaperLib.MaterialsAndSolidState.WulffConstruction.facet_distance_ratio ChemPaperLib.MaterialsAndSolidState.WulffConstruction.isotropic_wulff ChemPaperLib.MaterialsAndSolidState.WulffConstruction.wulff_surfaceEnergy \
+  ChemPaperLib.MaterialsAndSolidState.WulffConstruction.fixedVolume_surfaceEnergy_min ChemPaperLib.MaterialsAndSolidState.WulffConstruction.orthorhombic_fixedVolume_min ChemPaperLib.MaterialsAndSolidState.WulffConstruction.model_exists
+```
+
+### SA-M4-W16-MaierSaupeNematic-v2
+
+```yaml
+record_id: SA-M4-W16-MaierSaupeNematic-v2
+audit_kind: catalog_entry
+entry_id: M4-W16-MaierSaupeNematic
+module: ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean
+watched_files:
+  - ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean
+  - ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_upstream_linter_refresh
+derived_status: current
+supersedes: SA-M4-W16-MaierSaupeNematic-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.modelAssumptions_satisfiable
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.finite_grid_weights
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.exponential_self_consistency
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.isotropic_stationary
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.isotropic_moments
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.spinodal_sign
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.landau_expansion
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.orientational_order
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.prolate_preferred
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.transition_spec
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.coexistence
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.above_transition
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.below_transition
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.equilibrium_jump
+  - ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.zero_coupling_flat
+```
+
+- **`checks.symbol`**: All 15 registered FQNs in `ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean` remain unchanged from `SA-M4-W16-MaierSaupeNematic-v1` (`32cb8005`), with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. Only upstream watched dependency file(s) (`ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`) changed in `5909cfa1..a6f0e447`.
+- **`checks.premises`**: Unchanged from `SA-M4-W16-MaierSaupeNematic-v1`; this entry's own source, manuscript, and `formalization.yaml` entry were not edited in `5909cfa1..a6f0e447`.
+- **`checks.strength`**: **Unresolved `needs_revision` retained verbatim** (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: needs_revision`, `verdict: needs_revision`). This update refreshes `audited_commit` to `a6f0e447` solely because upstream core dependencies underwent Mathlib/Batteries linter and docstring formatting cleanup; all original `needs_revision` findings from `SA-M4-W16-MaierSaupeNematic-v1` remain unfixed and are carried forward unchanged in the open revision queue.
+- **`boundaries`**: Documentation/catalog precision issue only (0 broken Lean proofs). Applies within the explicit model hypotheses of `ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean`.
+- **`evidence`**: Catalog entry `M4-W16-MaierSaupeNematic` (`Maier-Saupe theory of the nematic transition`, domain `PolymerAndSoftMatter`, kind `core_library`). Supersedes `SA-M4-W16-MaierSaupeNematic-v1` (`32cb8005`) via upstream-dependency delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` (`ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`). Watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`), while the open `needs_revision` verdict remains excluded from the passing numerator. Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic \
+  ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.modelAssumptions_satisfiable ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.finite_grid_weights ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.exponential_self_consistency \
+  ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.isotropic_stationary ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.isotropic_moments ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.spinodal_sign \
+  ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.landau_expansion ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.orientational_order ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.prolate_preferred \
+  ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.transition_spec ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.coexistence ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.above_transition \
+  ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.below_transition ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.equilibrium_jump ChemPaperLib.PolymerAndSoftMatter.MaierSaupeNematic.zero_coupling_flat
+```
+
+### SA-M5-W28-DegeneratePerturbation-v2
+
+```yaml
+record_id: SA-M5-W28-DegeneratePerturbation-v2
+audit_kind: catalog_entry
+entry_id: M5-W28-DegeneratePerturbation
+module: ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean
+watched_files:
+  - ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean
+  - ChemPaperLib/QuantumChemistry/PerturbationSeries.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_upstream_linter_refresh
+derived_status: current
+supersedes: SA-M5-W28-DegeneratePerturbation-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 14
+audited_declarations:
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.compression_symmetric
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.differentiated_eigenbranch
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.secular_eigenvector
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.complementary_equation
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.adapted_basis
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.secular_determinant
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.secular_basis_invariance
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.simple_shift_phase
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.complementary_basis
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.second_order
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.split_first_order
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.two_orbital_states
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.two_orbital_determinant
+  - ChemPaperLib.QuantumChemistry.DegeneratePerturbation.two_orbital_splitting
+```
+
+- **`checks.symbol`**: All 14 registered FQNs in `ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean` remain unchanged from `SA-M5-W28-DegeneratePerturbation-v1` (`32cb8005`), with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. Only upstream watched dependency file(s) (`ChemPaperLib/QuantumChemistry/PerturbationSeries.lean`) changed in `5909cfa1..a6f0e447`.
+- **`checks.premises`**: Unchanged from `SA-M5-W28-DegeneratePerturbation-v1`; this entry's own source, manuscript, and `formalization.yaml` entry were not edited in `5909cfa1..a6f0e447`.
+- **`checks.strength`**: **Unresolved `needs_revision` retained verbatim** (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: needs_revision`, `verdict: needs_revision`). This update refreshes `audited_commit` to `a6f0e447` solely because upstream core dependencies underwent Mathlib/Batteries linter and docstring formatting cleanup; all original `needs_revision` findings from `SA-M5-W28-DegeneratePerturbation-v1` remain unfixed and are carried forward unchanged in the open revision queue.
+- **`boundaries`**: Documentation/catalog precision issue only (0 broken Lean proofs). Applies within the explicit model hypotheses of `ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean`.
+- **`evidence`**: Catalog entry `M5-W28-DegeneratePerturbation` (`Degenerate perturbation theory and secular equations`, domain `QuantumChemistry`, kind `core_library`). Supersedes `SA-M5-W28-DegeneratePerturbation-v1` (`32cb8005`) via upstream-dependency delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` (`ChemPaperLib/QuantumChemistry/PerturbationSeries.lean`). Watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`), while the open `needs_revision` verdict remains excluded from the passing numerator. Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.QuantumChemistry.DegeneratePerturbation \
+  ChemPaperLib.QuantumChemistry.DegeneratePerturbation.compression_symmetric ChemPaperLib.QuantumChemistry.DegeneratePerturbation.differentiated_eigenbranch ChemPaperLib.QuantumChemistry.DegeneratePerturbation.secular_eigenvector \
+  ChemPaperLib.QuantumChemistry.DegeneratePerturbation.complementary_equation ChemPaperLib.QuantumChemistry.DegeneratePerturbation.adapted_basis ChemPaperLib.QuantumChemistry.DegeneratePerturbation.secular_determinant \
+  ChemPaperLib.QuantumChemistry.DegeneratePerturbation.secular_basis_invariance ChemPaperLib.QuantumChemistry.DegeneratePerturbation.simple_shift_phase ChemPaperLib.QuantumChemistry.DegeneratePerturbation.complementary_basis \
+  ChemPaperLib.QuantumChemistry.DegeneratePerturbation.second_order ChemPaperLib.QuantumChemistry.DegeneratePerturbation.split_first_order ChemPaperLib.QuantumChemistry.DegeneratePerturbation.two_orbital_states \
+  ChemPaperLib.QuantumChemistry.DegeneratePerturbation.two_orbital_determinant ChemPaperLib.QuantumChemistry.DegeneratePerturbation.two_orbital_splitting
+```
+
+### SA-M1-Network-v2
+
+```yaml
+record_id: SA-M1-Network-v2
+audit_kind: catalog_entry
+entry_id: M1-Network
+module: ChemPaperLib/Kinetics/Network.lean
+watched_files:
+  - ChemPaperLib/Kinetics/Network.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M1-Network-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 8
+audited_declarations:
+  - ChemPaperLib.Kinetics.ReactionNetwork.columnMap_single
+  - ChemPaperLib.Kinetics.ReactionNetwork.incidenceMap_single
+  - ChemPaperLib.Kinetics.ReactionNetwork.complexMap_incidenceColumn
+  - ChemPaperLib.Kinetics.ReactionNetwork.sum_incidenceColumn
+  - ChemPaperLib.Kinetics.ReactionNetwork.sum_incidenceMap
+  - ChemPaperLib.Kinetics.ReactionNetwork.isSiphon_iff
+  - ChemPaperLib.Kinetics.ReactionNetwork.SblindSubspace_le_S0Subspace
+  - ChemPaperLib.Kinetics.ReactionNetwork.embeddedNetwork_hasNoIsolatedComplexes
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 8 registered FQNs in `ChemPaperLib/Kinetics/Network.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M1-Network-v1` (`9708f572`); diffs across changed watched file(s) (`ChemPaperLib/Kinetics/Network.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M1-Network-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Permits parallel reactions, projected self-loops, isolated complexes, and distinct labels carrying identical complex vectors; `S0Subspace` is defined as `stoichSubspace ∩ {x : x|_σ = 0}`; `HasNoIsolatedComplexes` is a bookkeeping incidence predicate rather than graph connectivity or weak reversibility; literature conventions requiring nonempty siphons must add `σ.Nonempty`.
+- **`evidence`**: Catalog entry `M1-Network` (`Finite reaction networks`, domain `Kinetics`, kind `core_library`). Supersedes `SA-M1-Network-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Kinetics/Network.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.Network \
+  ChemPaperLib.Kinetics.ReactionNetwork.columnMap_single ChemPaperLib.Kinetics.ReactionNetwork.incidenceMap_single ChemPaperLib.Kinetics.ReactionNetwork.complexMap_incidenceColumn \
+  ChemPaperLib.Kinetics.ReactionNetwork.sum_incidenceColumn ChemPaperLib.Kinetics.ReactionNetwork.sum_incidenceMap ChemPaperLib.Kinetics.ReactionNetwork.isSiphon_iff \
+  ChemPaperLib.Kinetics.ReactionNetwork.SblindSubspace_le_S0Subspace ChemPaperLib.Kinetics.ReactionNetwork.embeddedNetwork_hasNoIsolatedComplexes
+```
+
+### SA-M1-MassAction-v2
+
+```yaml
+record_id: SA-M1-MassAction-v2
+audit_kind: catalog_entry
+entry_id: M1-MassAction
+module: ChemPaperLib/Kinetics/MassAction.lean
+watched_files:
+  - ChemPaperLib/Kinetics/MassAction.lean
+  - ChemPaperLib/Kinetics/Network.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M1-MassAction-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 4
+audited_declarations:
+  - ChemPaperLib.Kinetics.ReactionNetwork.sum_laplacian
+  - ChemPaperLib.Kinetics.ReactionNetwork.massActionVF_eq_sum
+  - ChemPaperLib.Kinetics.ReactionNetwork.massActionVF_apply
+  - ChemPaperLib.Kinetics.ReactionNetwork.IsComplexBalanced.isPosEquilibrium
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 4 registered FQNs in `ChemPaperLib/Kinetics/MassAction.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M1-MassAction-v1` (`9708f572`); diffs across changed watched file(s) (`ChemPaperLib/Kinetics/MassAction.lean`, `ChemPaperLib/Kinetics/Network.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M1-MassAction-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Complex multiplicities are natural numbers (empty-support monomial equals `1`); complex balance implies positive stationarity in one direction only; detailed balance and embedded rates are definitions only; conservation is over complexes, not species.
+- **`evidence`**: Catalog entry `M1-MassAction` (`Mass-action kinetics`, domain `Kinetics`, kind `core_library`). Supersedes `SA-M1-MassAction-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Kinetics/MassAction.lean`, `ChemPaperLib/Kinetics/Network.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.MassAction ChemPaperLib.Kinetics.ReactionNetwork.sum_laplacian ChemPaperLib.Kinetics.ReactionNetwork.massActionVF_eq_sum ChemPaperLib.Kinetics.ReactionNetwork.massActionVF_apply ChemPaperLib.Kinetics.ReactionNetwork.IsComplexBalanced.isPosEquilibrium
+```
+
+### SA-M1-Flow-v2
+
+```yaml
+record_id: SA-M1-Flow-v2
+audit_kind: catalog_entry
+entry_id: M1-Flow
+module: ChemPaperLib/Dynamics/Flow.lean
+watched_files:
+  - ChemPaperLib/Dynamics/Flow.lean
+  - ChemPaperLib/Kinetics/Network.lean
+  - ChemPaperLib/Kinetics/MassAction.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M1-Flow-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 2
+audited_declarations:
+  - ChemPaperLib.Dynamics.isGlobalForwardSolution_iff_ici
+  - ChemPaperLib.Dynamics.hornJacksonEnergy_nonneg
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 2 registered FQNs in `ChemPaperLib/Dynamics/Flow.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M1-Flow-v1` (`9708f572`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Kinetics/MassAction.lean`, `ChemPaperLib/Kinetics/Network.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M1-Flow-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: `IsGlobalForwardSolution` is a predicate on a supplied trajectory and does not establish global existence; `hornJacksonEnergy_nonneg` provides neither an equality characterization (`x = x*`) nor a descent rate along trajectories, and involves no complex-balance or temperature scale.
+- **`evidence`**: Catalog entry `M1-Flow` (`Forward trajectories and convergence`, domain `Dynamics`, kind `core_library`). Supersedes `SA-M1-Flow-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Kinetics/MassAction.lean`, `ChemPaperLib/Kinetics/Network.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Dynamics.Flow ChemPaperLib.Dynamics.isGlobalForwardSolution_iff_ici ChemPaperLib.Dynamics.hornJacksonEnergy_nonneg
+```
+
+### SA-M4-W1-Equipartition-v2
+
+```yaml
+record_id: SA-M4-W1-Equipartition-v2
+audit_kind: catalog_entry
+entry_id: M4-W1-Equipartition
+module: ChemPaperLib/StatisticalMechanics/Equipartition.lean
+watched_files:
+  - ChemPaperLib/StatisticalMechanics/Equipartition.lean
+  - ChemPaperLib/Foundations/Premises.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W1-Equipartition-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.StatisticalMechanics.Equipartition.gaussZ_eq
+  - ChemPaperLib.StatisticalMechanics.Equipartition.gaussMoment2_eq
+  - ChemPaperLib.StatisticalMechanics.Equipartition.gaussZ_pos
+  - ChemPaperLib.StatisticalMechanics.Equipartition.gaussMoment2_pos
+  - ChemPaperLib.StatisticalMechanics.Equipartition.equipartition_per_degree
+  - ChemPaperLib.StatisticalMechanics.Equipartition.equipartition_dofSum
+  - ChemPaperLib.StatisticalMechanics.Equipartition.equipartition_ratio_independent_of_T
+  - ChemPaperLib.StatisticalMechanics.Equipartition.equipartition_strictMono_in_T
+  - ChemPaperLib.StatisticalMechanics.Equipartition.idealGasMeanEnergy_eq
+  - ChemPaperLib.StatisticalMechanics.Equipartition.idealGasHeatCapacity
+  - ChemPaperLib.StatisticalMechanics.Equipartition.harmonic_kinetic_eq_potential
+  - ChemPaperLib.StatisticalMechanics.Equipartition.harmonicMeanEnergy_eq
+  - ChemPaperLib.StatisticalMechanics.Equipartition.harmonicHeatCapacity
+  - ChemPaperLib.StatisticalMechanics.Equipartition.dulongPetit
+  - ChemPaperLib.StatisticalMechanics.Equipartition.dofSumEnergy_nonneg
+  - ChemPaperLib.StatisticalMechanics.Equipartition.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/StatisticalMechanics/Equipartition.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W1-Equipartition-v1` (`9708f572`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/StatisticalMechanics/Equipartition.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W1-Equipartition-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Independent quadratic degrees of freedom only (no joint interacting Hamiltonian, no general `⟨x ∂H/∂x⟩` form, no quantum freeze-out, anharmonicity, finite spatial cutoff, or temperature-dependent coefficients); monatomic ideal gas with 3 translational modes per particle; `equipartition_ratio_independent_of_T` compares second-moment variances, not energies.
+- **`evidence`**: Catalog entry `M4-W1-Equipartition` (`Classical equipartition theorem, ideal gas and harmonic oscillator heat capacities`, domain `StatisticalMechanics`, kind `core_library`). Supersedes `SA-M4-W1-Equipartition-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/StatisticalMechanics/Equipartition.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.StatisticalMechanics.Equipartition \
+  ChemPaperLib.StatisticalMechanics.Equipartition.gaussZ_eq ChemPaperLib.StatisticalMechanics.Equipartition.gaussMoment2_eq ChemPaperLib.StatisticalMechanics.Equipartition.gaussZ_pos \
+  ChemPaperLib.StatisticalMechanics.Equipartition.gaussMoment2_pos ChemPaperLib.StatisticalMechanics.Equipartition.equipartition_per_degree ChemPaperLib.StatisticalMechanics.Equipartition.equipartition_dofSum \
+  ChemPaperLib.StatisticalMechanics.Equipartition.equipartition_ratio_independent_of_T ChemPaperLib.StatisticalMechanics.Equipartition.equipartition_strictMono_in_T ChemPaperLib.StatisticalMechanics.Equipartition.idealGasMeanEnergy_eq \
+  ChemPaperLib.StatisticalMechanics.Equipartition.idealGasHeatCapacity ChemPaperLib.StatisticalMechanics.Equipartition.harmonic_kinetic_eq_potential ChemPaperLib.StatisticalMechanics.Equipartition.harmonicMeanEnergy_eq \
+  ChemPaperLib.StatisticalMechanics.Equipartition.harmonicHeatCapacity ChemPaperLib.StatisticalMechanics.Equipartition.dulongPetit ChemPaperLib.StatisticalMechanics.Equipartition.dofSumEnergy_nonneg \
+  ChemPaperLib.StatisticalMechanics.Equipartition.modelAssumptions_nonempty
+```
+
+### SA-M3-BoltzmannGibbs-v2
+
+```yaml
+record_id: SA-M3-BoltzmannGibbs-v2
+audit_kind: catalog_entry
+entry_id: M3-BoltzmannGibbs
+module: ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean
+watched_files:
+  - ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M3-BoltzmannGibbs-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 18
+audited_declarations:
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.Z_pos
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.boltz_pos
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.boltz_sum_one
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.boltz_ratio
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.boltz_ratio_strictAnti
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.gibbs_inequality
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.gibbs_inequality_eq_iff
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.entropy_eq_beta_energy_sub_logZ
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.entropy_le_boltz
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.meanE_hasDerivAt
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.varE_nonneg
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.varE_eq_zero_iff
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.heatCapacity_nonneg
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.heatCapacity_eq_zero_iff
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.logZ_hasDerivAt
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.logZ_second_deriv
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.freeEnergy_eq_energy_sub_entropy
+  - ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.heatCapacity_eq_derivT
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 18 registered FQNs in `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M3-BoltzmannGibbs-v1` (`9708f572`); diffs across changed watched file(s) (`ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M3-BoltzmannGibbs-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Units `k_B = 1`, `β = 1/T`, fixed finite spectrum (constant-volume `C_V` only; no continuum limit, thermodynamic limit, or phase transitions); `entropy_le_boltz` requires exact mean-energy equality; **naming caveat**: the identifier `entropy_eq_beta_energy_sub_logZ` says `sub_logZ`, whereas its theorem type and downstream free-energy identity correctly prove `S = β⟨E⟩ + ln Z`.
+- **`evidence`**: Catalog entry `M3-BoltzmannGibbs` (`Finite canonical ensemble, Gibbs inequality and fluctuation-dissipation identities`, domain `StatisticalMechanics`, kind `core_library`). Supersedes `SA-M3-BoltzmannGibbs-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.StatisticalMechanics.BoltzmannGibbs \
+  ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.Z_pos ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.boltz_pos ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.boltz_sum_one \
+  ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.boltz_ratio ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.boltz_ratio_strictAnti ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.gibbs_inequality \
+  ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.gibbs_inequality_eq_iff ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.entropy_eq_beta_energy_sub_logZ ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.entropy_le_boltz \
+  ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.meanE_hasDerivAt ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.varE_nonneg ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.varE_eq_zero_iff \
+  ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.heatCapacity_nonneg ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.heatCapacity_eq_zero_iff ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.logZ_hasDerivAt \
+  ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.logZ_second_deriv ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.freeEnergy_eq_energy_sub_entropy ChemPaperLib.StatisticalMechanics.BoltzmannGibbs.heatCapacity_eq_derivT
+```
+
+### SA-M4-W1-ArrheniusLaw-v2
+
+```yaml
+record_id: SA-M4-W1-ArrheniusLaw-v2
+audit_kind: catalog_entry
+entry_id: M4-W1-ArrheniusLaw
+module: ChemPaperLib/Kinetics/ArrheniusLaw.lean
+watched_files:
+  - ChemPaperLib/Kinetics/ArrheniusLaw.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/StatisticalMechanics/Equipartition.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W1-ArrheniusLaw-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 24
+audited_declarations:
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_pos
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_eq_preExp_mul_exp
+  - ChemPaperLib.Kinetics.ArrheniusLaw.log_arrhenius
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_hasDerivAt
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_deriv_hasDerivAt
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_deriv_pos
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictMonoOn_of_pos
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictAntiOn_of_neg
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_lt_preExp
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_two_temperatures
+  - ChemPaperLib.Kinetics.ArrheniusLaw.activationEnergy_recovered
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictConvexOn_below_inflection
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictConcaveOn_above_inflection
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_tendsto_atTop
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_tendsto_zero
+  - ChemPaperLib.Kinetics.ArrheniusLaw.boltzmannEnergyDensity_normalized
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_of_boltzmann_threshold_integral
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_unique_of_differential_law
+  - ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_of_differential_law_of_tendsto
+  - ChemPaperLib.Kinetics.ArrheniusLaw.kramers_steady_flux_integral
+  - ChemPaperLib.Kinetics.ArrheniusLaw.kramers_harmonic_escape_eq_arrhenius
+  - ChemPaperLib.Kinetics.ArrheniusLaw.kramers_barrier_activation_energy
+  - ChemPaperLib.Kinetics.ArrheniusLaw.firstPrinciples_arrhenius_witness
+  - ChemPaperLib.Kinetics.ArrheniusLaw.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 24 registered FQNs in `ChemPaperLib/Kinetics/ArrheniusLaw.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W1-ArrheniusLaw-v1` (`9708f572`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Kinetics/ArrheniusLaw.lean`, `ChemPaperLib/StatisticalMechanics/Equipartition.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W1-ArrheniusLaw-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Temperature-independent `A` and `E_a` (no tunneling, no `T`-dependent prefactor, no curved Arrhenius plots); molar `R` and `E_a` with fugacity-like `C₀`; the exponential energy density fixes only the Boltzmann factor, not `A` (a general density of states alters the tail); Kramers escape is exact inside the overdamped whole-line harmonic Smoluchowski model (no general-potential approximation bound, no energy-diffusion limit, no Grote–Hynes memory friction); Lean totalization evaluates `k(0) = A` despite right-hand limit `0`; inflection refers to `k(T)`, not `ln k(1/T)`; public theorem `modelAssumptions_bridge` exists in the source file (restating audited results) but is not among the 24 registered declarations.
+- **`evidence`**: Catalog entry `M4-W1-ArrheniusLaw` (`Arrhenius rate law monotonicity, curvature inflection and two-temperature inversion`, domain `Kinetics`, kind `core_library`). Supersedes `SA-M4-W1-ArrheniusLaw-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Kinetics/ArrheniusLaw.lean`, `ChemPaperLib/StatisticalMechanics/Equipartition.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.ArrheniusLaw \
+  ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_pos ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_eq_preExp_mul_exp ChemPaperLib.Kinetics.ArrheniusLaw.log_arrhenius \
+  ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_hasDerivAt ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_deriv_hasDerivAt ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_deriv_pos \
+  ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictMonoOn_of_pos ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictAntiOn_of_neg ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_lt_preExp \
+  ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_two_temperatures ChemPaperLib.Kinetics.ArrheniusLaw.activationEnergy_recovered ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictConvexOn_below_inflection \
+  ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_strictConcaveOn_above_inflection ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_tendsto_atTop ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_tendsto_zero \
+  ChemPaperLib.Kinetics.ArrheniusLaw.boltzmannEnergyDensity_normalized ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_of_boltzmann_threshold_integral ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_unique_of_differential_law \
+  ChemPaperLib.Kinetics.ArrheniusLaw.arrhenius_of_differential_law_of_tendsto ChemPaperLib.Kinetics.ArrheniusLaw.kramers_steady_flux_integral ChemPaperLib.Kinetics.ArrheniusLaw.kramers_harmonic_escape_eq_arrhenius \
+  ChemPaperLib.Kinetics.ArrheniusLaw.kramers_barrier_activation_energy ChemPaperLib.Kinetics.ArrheniusLaw.firstPrinciples_arrhenius_witness ChemPaperLib.Kinetics.ArrheniusLaw.modelAssumptions_nonempty
+```
+
+### SA-M1-A3-v2
+
+```yaml
+record_id: SA-M1-A3-v2
+audit_kind: catalog_entry
+entry_id: M1-A3
+module: ChemPaperLib/Thermodynamics/OpenThermodynamics.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/OpenThermodynamics.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M1-A3-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 8
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.entropyProduction_nonneg
+  - ChemPaperLib.Thermodynamics.entropyProduction_eq_zero_iff
+  - ChemPaperLib.Thermodynamics.cycle_affinity_eq_external
+  - ChemPaperLib.Thermodynamics.wegscheider_closed_loop
+  - ChemPaperLib.Thermodynamics.wegscheider_closed_loop_zpow
+  - ChemPaperLib.Thermodynamics.entropyProduction_balance
+  - ChemPaperLib.Thermodynamics.free_energy_balance
+  - ChemPaperLib.Thermodynamics.free_energy_balance_equilibrium
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 8 registered FQNs in `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M1-A3-v1` (`9708f572`); diffs across changed watched file(s) (`ChemPaperLib/Thermodynamics/OpenThermodynamics.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M1-A3-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Local detailed balance is an explicit assumption (`LocalDetailedBalance`), not derived from microscopic reversibility; integer stoichiometries (`ℤ`) with separate electron block and fixed external reservoir potentials; an abstract chemical-potential field does not admit a free energy unless a `FreeEnergyPotential` gradient witness is supplied; free-energy decay along a given trajectory does not establish trajectory existence, steady-state existence, or convergence to equilibrium.
+- **`evidence`**: Catalog entry `M1-A3` (`Open-system thermodynamics`, domain `Thermodynamics`, kind `core_library`). Supersedes `SA-M1-A3-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.OpenThermodynamics \
+  ChemPaperLib.Thermodynamics.entropyProduction_nonneg ChemPaperLib.Thermodynamics.entropyProduction_eq_zero_iff ChemPaperLib.Thermodynamics.cycle_affinity_eq_external \
+  ChemPaperLib.Thermodynamics.wegscheider_closed_loop ChemPaperLib.Thermodynamics.wegscheider_closed_loop_zpow ChemPaperLib.Thermodynamics.entropyProduction_balance \
+  ChemPaperLib.Thermodynamics.free_energy_balance ChemPaperLib.Thermodynamics.free_energy_balance_equilibrium
+```
+
+### SA-M4-W5-ScalarFlows-v2
+
+```yaml
+record_id: SA-M4-W5-ScalarFlows-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-ScalarFlows
+module: ChemPaperLib/Dynamics/ScalarFlows.lean
+watched_files:
+  - ChemPaperLib/Dynamics/ScalarFlows.lean
+  - ChemPaperLib/Dynamics/Flow.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-ScalarFlows-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Dynamics.ScalarFlows.forwardSegment_iff
+  - ChemPaperLib.Dynamics.ScalarFlows.trajectories_eqOn_of_meet
+  - ChemPaperLib.Dynamics.ScalarFlows.trajectories_preserve_order
+  - ChemPaperLib.Dynamics.ScalarFlows.stationary_of_reaches_zero
+  - ChemPaperLib.Dynamics.ScalarFlows.orbit_trichotomy
+  - ChemPaperLib.Dynamics.ScalarFlows.orbit_monotone_or_antitone
+  - ChemPaperLib.Dynamics.ScalarFlows.stationary_of_return
+  - ChemPaperLib.Dynamics.ScalarFlows.periodic_trajectory_constant
+  - ChemPaperLib.Dynamics.ScalarFlows.simple_zero_isolated
+  - ChemPaperLib.Dynamics.ScalarFlows.local_exponential_estimate
+  - ChemPaperLib.Dynamics.ScalarFlows.lyapunovStable_of_deriv_neg
+  - ChemPaperLib.Dynamics.ScalarFlows.nearby_forward_existence
+  - ChemPaperLib.Dynamics.ScalarFlows.asymptoticallyStable_of_deriv_neg
+  - ChemPaperLib.Dynamics.ScalarFlows.unstable_of_deriv_pos
+  - ChemPaperLib.Dynamics.ScalarFlows.asymptoticallyStable_iff_deriv_neg
+  - ChemPaperLib.Dynamics.ScalarFlows.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Dynamics/ScalarFlows.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-ScalarFlows-v1` (`9708f572`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Dynamics/ScalarFlows.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-ScalarFlows-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Purely mathematical one-dimensional autonomous setting; excludes non-hyperbolic equilibria (`d = 0`), boundary equilibria, non-autonomous forcing, and higher-dimensional phase spaces. `LyapunovStable` is quantified over finite forward segments `[0, T]` rather than maximal solutions; `local_exponential_estimate` does not itself prove existence; on a singleton time set `J`, strict monotonicity in `orbit_trichotomy` is vacuous.
+- **`evidence`**: Catalog entry `M4-W5-ScalarFlows` (`Classification of equilibria in scalar autonomous flows`, domain `Dynamics`, kind `core_library`). Supersedes `SA-M4-W5-ScalarFlows-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Dynamics/ScalarFlows.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Dynamics.ScalarFlows \
+  ChemPaperLib.Dynamics.ScalarFlows.forwardSegment_iff ChemPaperLib.Dynamics.ScalarFlows.trajectories_eqOn_of_meet ChemPaperLib.Dynamics.ScalarFlows.trajectories_preserve_order \
+  ChemPaperLib.Dynamics.ScalarFlows.stationary_of_reaches_zero ChemPaperLib.Dynamics.ScalarFlows.orbit_trichotomy ChemPaperLib.Dynamics.ScalarFlows.orbit_monotone_or_antitone \
+  ChemPaperLib.Dynamics.ScalarFlows.stationary_of_return ChemPaperLib.Dynamics.ScalarFlows.periodic_trajectory_constant ChemPaperLib.Dynamics.ScalarFlows.simple_zero_isolated \
+  ChemPaperLib.Dynamics.ScalarFlows.local_exponential_estimate ChemPaperLib.Dynamics.ScalarFlows.lyapunovStable_of_deriv_neg ChemPaperLib.Dynamics.ScalarFlows.nearby_forward_existence \
+  ChemPaperLib.Dynamics.ScalarFlows.asymptoticallyStable_of_deriv_neg ChemPaperLib.Dynamics.ScalarFlows.unstable_of_deriv_pos ChemPaperLib.Dynamics.ScalarFlows.asymptoticallyStable_iff_deriv_neg \
+  ChemPaperLib.Dynamics.ScalarFlows.modelAssumptions_nonempty
+```
+
+### SA-M4-W1-SpinHalf-v3
+
+```yaml
+record_id: SA-M4-W1-SpinHalf-v3
+audit_kind: catalog_entry
+entry_id: M4-W1-SpinHalf
+module: ChemPaperLib/QuantumChemistry/SpinHalf.lean
+watched_files:
+  - ChemPaperLib/QuantumChemistry/SpinHalf.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W1-SpinHalf-v2
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_isHermitian
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_trace_zero
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_sq
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_anticommute
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_cyclic_commutator
+  - ChemPaperLib.QuantumChemistry.SpinHalf.spin_state_dimension
+  - ChemPaperLib.QuantumChemistry.SpinHalf.sigma1_eigen_pair
+  - ChemPaperLib.QuantumChemistry.SpinHalf.sigma2_eigen_pair
+  - ChemPaperLib.QuantumChemistry.SpinHalf.sigma3_eigen_pair
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_eigenvalue_sq
+  - ChemPaperLib.QuantumChemistry.SpinHalf.spin_half_spectrum
+  - ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_dot_self
+  - ChemPaperLib.QuantumChemistry.SpinHalf.bloch_sphere_surjective
+  - ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_third_eq_population_difference
+  - ChemPaperLib.QuantumChemistry.SpinHalf.bloch_orthogonal_iff_antipodal
+  - ChemPaperLib.QuantumChemistry.SpinHalf.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/QuantumChemistry/SpinHalf.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W1-SpinHalf-v2` (`77c4469c`); diffs across changed watched file(s) (`ChemPaperLib/QuantumChemistry/SpinHalf.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W1-SpinHalf-v2` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Pure normalized two-component spinors only (no mixed states `‖b‖ < 1`, decoherence, orbital, or relativistic degrees of freedom); `ℏ = 1`; quantification is over the three Cartesian coordinate axes `Fin 3` only (not arbitrary directions `n̂ · σ` for `n̂ ∈ S²`); no `U(1)` global-phase quotient is formalized—for example, `(1, 0)` and `(-1, 0)` both map to the north pole `(0, 0, 1)`—and no bijection is claimed; `overlap_normSq_eq_bloch` and `modelAssumptions_bridge` are public in source but unregistered.
+- **`evidence`**: Catalog entry `M4-W1-SpinHalf` (`Pauli spin-half algebra, coordinate-axis spectra, and Bloch sphere surjection`, domain `QuantumChemistry`, kind `core_library`). Supersedes `SA-M4-W1-SpinHalf-v2` (`77c4469c`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/QuantumChemistry/SpinHalf.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.QuantumChemistry.SpinHalf \
+  ChemPaperLib.QuantumChemistry.SpinHalf.pauli_isHermitian ChemPaperLib.QuantumChemistry.SpinHalf.pauli_trace_zero ChemPaperLib.QuantumChemistry.SpinHalf.pauli_sq \
+  ChemPaperLib.QuantumChemistry.SpinHalf.pauli_anticommute ChemPaperLib.QuantumChemistry.SpinHalf.pauli_cyclic_commutator ChemPaperLib.QuantumChemistry.SpinHalf.spin_state_dimension \
+  ChemPaperLib.QuantumChemistry.SpinHalf.sigma1_eigen_pair ChemPaperLib.QuantumChemistry.SpinHalf.sigma2_eigen_pair ChemPaperLib.QuantumChemistry.SpinHalf.sigma3_eigen_pair \
+  ChemPaperLib.QuantumChemistry.SpinHalf.pauli_eigenvalue_sq ChemPaperLib.QuantumChemistry.SpinHalf.spin_half_spectrum ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_dot_self \
+  ChemPaperLib.QuantumChemistry.SpinHalf.bloch_sphere_surjective ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_third_eq_population_difference ChemPaperLib.QuantumChemistry.SpinHalf.bloch_orthogonal_iff_antipodal \
+  ChemPaperLib.QuantumChemistry.SpinHalf.modelAssumptions_nonempty
+```
+
+### SA-M4-W1-LangmuirIsotherm-v2
+
+```yaml
+record_id: SA-M4-W1-LangmuirIsotherm-v2
+audit_kind: catalog_entry
+entry_id: M4-W1-LangmuirIsotherm
+module: ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+watched_files:
+  - ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+  - ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean
+  - ChemPaperLib/Dynamics/ScalarFlows.lean
+  - ChemPaperLib/Dynamics/Flow.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W1-LangmuirIsotherm-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 25
+audited_declarations:
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_eq_of_site_balance
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_pos
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_lt_one
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_half_saturation_unique
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_strictMonoOn
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_tendsto_zero
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_tendsto_one
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_strictConcaveOn
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.inv_coverage_eq
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_over_vacancy
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorbedAmount_lineweaverBurk
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.lineweaverBurk_identifies_capacity
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.competitive_coverage_eq_of_site_balance
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.competitiveCoverage_sum_lt_one
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.tendsto_inv_adsorbedAmount_eq_intercept
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionField_eq_zero_iff
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionODE_solution_formula
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionODE_existsUnique
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionODE_tendsto_coverage
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionODE_asymptoticallyStable
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.singleSite_boltzmann_eq_coverage
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.grandPotential_hasDerivAt_coverage
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.competitiveCoverage_eq_boltzmann_site
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.firstPrinciples_langmuir_witness
+  - ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 25 registered FQNs in `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W1-LangmuirIsotherm-v1` (`9708f572`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Dynamics/ScalarFlows.lean`, `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`, `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W1-LangmuirIsotherm-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Ideal homogeneous independent single-occupancy sites (excludes BET multilayer, dissociative adsorption, heterogeneity, lateral interactions); fixed-pressure isothermal ODE allows arbitrary real initial values and proves stability within `Set.univ`; `grandPotential_hasDerivAt_coverage` differentiates `+(ln Z)/β = -Ω` (opposite sign to conventional `Ω`); `lineweaverBurk_identifies_capacity` identifies `n_max` only (not `K`); module commentary slightly overstates logical failure at nonpositive `n_max` (the reciprocal identity persists algebraically/totalized while losing physical meaning); public `modelAssumptions_bridge` exists in source outside the 25 registered declarations.
+- **`evidence`**: Catalog entry `M4-W1-LangmuirIsotherm` (`Langmuir adsorption isotherm, concavity, Lineweaver-Burk linearization and capacity recovery`, domain `SurfaceAndCatalysis`, kind `core_library`). Supersedes `SA-M4-W1-LangmuirIsotherm-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Dynamics/ScalarFlows.lean`, `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`, `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm \
+  ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_eq_of_site_balance ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_pos ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_lt_one \
+  ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_half_saturation_unique ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_strictMonoOn ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_tendsto_zero \
+  ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_tendsto_one ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_strictConcaveOn ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.inv_coverage_eq \
+  ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_over_vacancy ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorbedAmount_lineweaverBurk ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.lineweaverBurk_identifies_capacity \
+  ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.competitive_coverage_eq_of_site_balance ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.competitiveCoverage_sum_lt_one ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.tendsto_inv_adsorbedAmount_eq_intercept \
+  ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionField_eq_zero_iff ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionODE_solution_formula ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionODE_existsUnique \
+  ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionODE_tendsto_coverage ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.adsorptionODE_asymptoticallyStable ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.singleSite_boltzmann_eq_coverage \
+  ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.grandPotential_hasDerivAt_coverage ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.competitiveCoverage_eq_boltzmann_site ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.firstPrinciples_langmuir_witness \
+  ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm.modelAssumptions_nonempty
+```
+
+### SA-M3-MolecularGraph-v2
+
+```yaml
+record_id: SA-M3-MolecularGraph-v2
+audit_kind: catalog_entry
+entry_id: M3-MolecularGraph
+module: ChemPaperLib/Structure/MolecularGraph.lean
+watched_files:
+  - ChemPaperLib/Structure/MolecularGraph.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M3-MolecularGraph-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 11
+audited_declarations:
+  - ChemPaperLib.Structure.MolecularGraph.cycleRank_nonneg
+  - ChemPaperLib.Structure.MolecularGraph.cycleRank_eq_zero_of_isAcyclic
+  - ChemPaperLib.Structure.MolecularGraph.alkane_hydrogenCount
+  - ChemPaperLib.Structure.MolecularGraph.tree_leaves_bound
+  - ChemPaperLib.Structure.MolecularGraph.nat_truncation_single_vertex
+  - ChemPaperLib.Structure.MolecularGraph.isTree_of_connected_and_card
+  - ChemPaperLib.Structure.MolecularGraph.isTree_of_connected_and_hydrogenCount
+  - ChemPaperLib.Structure.MolecularGraph.walk_parity
+  - ChemPaperLib.Structure.MolecularGraph.even_closed_walk
+  - ChemPaperLib.Structure.MolecularGraph.C5_not_twoColorable
+  - ChemPaperLib.Structure.MolecularGraph.C6_twoColorable
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 11 registered FQNs in `ChemPaperLib/Structure/MolecularGraph.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M3-MolecularGraph-v1` (`9708f572`); diffs across changed watched file(s) (`ChemPaperLib/Structure/MolecularGraph.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M3-MolecularGraph-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Unlabeled simple graphs only (no atom types, bond-order assignments, electronic spectra, or aromaticity criteria); bond-order excess is handled only by the unregistered definition `totalIHD`; `C₅` and `C₆` are specific ring examples rather than a general odd-cycle bipartiteness criterion.
+- **`evidence`**: Catalog entry `M3-MolecularGraph` (`Molecular graph cycle rank, alkane formula and alternating-hydrocarbon parity`, domain `Structure`, kind `core_library`). Supersedes `SA-M3-MolecularGraph-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Structure/MolecularGraph.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Structure.MolecularGraph \
+  ChemPaperLib.Structure.MolecularGraph.cycleRank_nonneg ChemPaperLib.Structure.MolecularGraph.cycleRank_eq_zero_of_isAcyclic ChemPaperLib.Structure.MolecularGraph.alkane_hydrogenCount \
+  ChemPaperLib.Structure.MolecularGraph.tree_leaves_bound ChemPaperLib.Structure.MolecularGraph.nat_truncation_single_vertex ChemPaperLib.Structure.MolecularGraph.isTree_of_connected_and_card \
+  ChemPaperLib.Structure.MolecularGraph.isTree_of_connected_and_hydrogenCount ChemPaperLib.Structure.MolecularGraph.walk_parity ChemPaperLib.Structure.MolecularGraph.even_closed_walk \
+  ChemPaperLib.Structure.MolecularGraph.C5_not_twoColorable ChemPaperLib.Structure.MolecularGraph.C6_twoColorable
+```
+
+### SA-M2-GibbsDuhem-v2
+
+```yaml
+record_id: SA-M2-GibbsDuhem-v2
+audit_kind: catalog_entry
+entry_id: M2-GibbsDuhem
+module: ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+  - ChemPaperLib/Thermodynamics/OpenThermodynamics.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M2-GibbsDuhem-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 7
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.euler_homogeneous_one
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.intensiveResidual_apply
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.internalEnergy_fderiv_apply
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.euler_internalEnergy
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.gibbsDuhem_intensiveResidual
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.gibbsDuhem_differential
+  - ChemPaperLib.Thermodynamics.GibbsDuhem.freeEnergy_hasFDerivAt
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 7 registered FQNs in `ChemPaperLib/Thermodynamics/GibbsDuhem.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M2-GibbsDuhem-v1` (`620b4b4b`); diffs across changed watched file(s) (`ChemPaperLib/Thermodynamics/GibbsDuhem.lean`, `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M2-GibbsDuhem-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: First-order differential identities only: no second-order thermodynamic stability, convexity of `U`, or phase rule (handled by `M2-GibbsPhaseRule`). `internalEnergy_fderiv_apply` evaluates Lean's totalized `fderiv` (defaulting to `0` at non-differentiable points such as `|S|` at `0`), so it does not certify differentiability. `freeEnergy_hasFDerivAt` consumes `hμ` as an explicit assumption and neither constructs `Φ` from kinetics nor proves integrability of `L.muX` from local detailed balance.
+- **`evidence`**: Catalog entry `M2-GibbsDuhem` (`Euler extensivity, Gibbs–Duhem relations and open-system free-energy adapter`, domain `Thermodynamics`, kind `core_library`). Supersedes `SA-M2-GibbsDuhem-v1` (`620b4b4b`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Thermodynamics/GibbsDuhem.lean`, `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.GibbsDuhem \
+  ChemPaperLib.Thermodynamics.GibbsDuhem.euler_homogeneous_one ChemPaperLib.Thermodynamics.GibbsDuhem.intensiveResidual_apply ChemPaperLib.Thermodynamics.GibbsDuhem.internalEnergy_fderiv_apply \
+  ChemPaperLib.Thermodynamics.GibbsDuhem.euler_internalEnergy ChemPaperLib.Thermodynamics.GibbsDuhem.gibbsDuhem_intensiveResidual ChemPaperLib.Thermodynamics.GibbsDuhem.gibbsDuhem_differential \
+  ChemPaperLib.Thermodynamics.GibbsDuhem.freeEnergy_hasFDerivAt
+```
+
+### SA-M2-Stoichiometry-v2
+
+```yaml
+record_id: SA-M2-Stoichiometry-v2
+audit_kind: catalog_entry
+entry_id: M2-Stoichiometry
+module: ChemPaperLib/Foundations/Stoichiometry.lean
+watched_files:
+  - ChemPaperLib/Foundations/Stoichiometry.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M2-Stoichiometry-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.Foundations.Stoichiometry.castRat_apply
+  - ChemPaperLib.Foundations.Stoichiometry.castReal_apply
+  - ChemPaperLib.Foundations.Stoichiometry.ratCastReal_castRat
+  - ChemPaperLib.Foundations.Stoichiometry.stoichSubspace_eq_span_cols
+  - ChemPaperLib.Foundations.Stoichiometry.mem_conservationSubspace_iff
+  - ChemPaperLib.Foundations.Stoichiometry.dotProduct_eq_zero_of_mem_conservationSubspace
+  - ChemPaperLib.Foundations.Stoichiometry.elementBalanced_iff_mul_eq_zero
+  - ChemPaperLib.Foundations.Stoichiometry.mul_eq_zero_iff_range_le_ker
+  - ChemPaperLib.Foundations.Stoichiometry.elementBalanced_iff_range_le_ker
+  - ChemPaperLib.Foundations.Stoichiometry.finrank_conservationSubspace_add_rank
+  - ChemPaperLib.Foundations.Stoichiometry.conservation_on_compatClass
+  - ChemPaperLib.Foundations.Stoichiometry.element_conservation_on_compatClass
+  - ChemPaperLib.Foundations.Stoichiometry.fullStoichMatrix_internal_flux
+  - ChemPaperLib.Foundations.Stoichiometry.fullStoichMatrix_balance_blocks
+  - ChemPaperLib.Foundations.Stoichiometry.openSystem_full_conservation
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/Foundations/Stoichiometry.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M2-Stoichiometry-v1` (`620b4b4b`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Stoichiometry.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M2-Stoichiometry-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Finite species and reaction sets only (element indices `ε` need not be finite). Compatibility classes are affine linear conditions: conservation theorems do not require nonnegative concentrations (`x, c ≥ 0`) and do not prove dynamical trajectory reachability between `c` and `x`. The element/charge matrix `E` is supplied by the caller rather than constructed from molecular formulas; the electron row is generic rather than tied to a physical charge table.
+- **`evidence`**: Catalog entry `M2-Stoichiometry` (`Stoichiometric matrices, element/charge balance and open-system conservation`, domain `Foundations`, kind `core_library`). Supersedes `SA-M2-Stoichiometry-v1` (`620b4b4b`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Stoichiometry.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.Stoichiometry \
+  ChemPaperLib.Foundations.Stoichiometry.castRat_apply ChemPaperLib.Foundations.Stoichiometry.castReal_apply ChemPaperLib.Foundations.Stoichiometry.ratCastReal_castRat \
+  ChemPaperLib.Foundations.Stoichiometry.stoichSubspace_eq_span_cols ChemPaperLib.Foundations.Stoichiometry.mem_conservationSubspace_iff ChemPaperLib.Foundations.Stoichiometry.dotProduct_eq_zero_of_mem_conservationSubspace \
+  ChemPaperLib.Foundations.Stoichiometry.elementBalanced_iff_mul_eq_zero ChemPaperLib.Foundations.Stoichiometry.mul_eq_zero_iff_range_le_ker ChemPaperLib.Foundations.Stoichiometry.elementBalanced_iff_range_le_ker \
+  ChemPaperLib.Foundations.Stoichiometry.finrank_conservationSubspace_add_rank ChemPaperLib.Foundations.Stoichiometry.conservation_on_compatClass ChemPaperLib.Foundations.Stoichiometry.element_conservation_on_compatClass \
+  ChemPaperLib.Foundations.Stoichiometry.fullStoichMatrix_internal_flux ChemPaperLib.Foundations.Stoichiometry.fullStoichMatrix_balance_blocks ChemPaperLib.Foundations.Stoichiometry.openSystem_full_conservation
+```
+
+### SA-M4-W5-MicrocanonicalEnsemble-v2
+
+```yaml
+record_id: SA-M4-W5-MicrocanonicalEnsemble-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-MicrocanonicalEnsemble
+module: ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+watched_files:
+  - ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-MicrocanonicalEnsemble-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.mem_energyShell
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.singleton_probability
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.probability_outside_shell
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.equal_a_priori
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.shell_probability_normalized
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.boltzmann_entropy
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.independent_probability_mul
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.independent_entropy_add
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.entropyProfile_hasDerivAt
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.temperature_eq_inv_entropy_deriv
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.temperature_pos_of_count_growth
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_spectrum_unbounded
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_shell_card
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_entropy_interpolation
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_temperature
+  - ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-MicrocanonicalEnsemble-v1` (`620b4b4b`); diffs across changed watched file(s) (`ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-MicrocanonicalEnsemble-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Discrete counting measure only (not phase-space Liouville measure, no equivalence of ensembles, no thermodynamic limit `N → ∞`). Negative-temperature regimes are excluded by `growth : 0 < slope`. Discrete shell counts do not uniquely determine temperature: for example, `count(E) = E + 1` and `E + 1 + sin(2πE)/(4π)` coincide on every natural energy level yet yield derivatives `1` vs `3/2` at `E = 1` (`T = 2` vs `4/3` at `k = 1`). `modelAssumptions_bridge` is public in source but absent from `verified_declarations`.
+- **`evidence`**: Catalog entry `M4-W5-MicrocanonicalEnsemble` (`Microcanonical ensemble, equal a priori probability and Boltzmann entropy`, domain `StatisticalMechanics`, kind `core_library`). Supersedes `SA-M4-W5-MicrocanonicalEnsemble-v1` (`620b4b4b`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble \
+  ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.mem_energyShell ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.singleton_probability ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.probability_outside_shell \
+  ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.equal_a_priori ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.shell_probability_normalized ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.boltzmann_entropy \
+  ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.independent_probability_mul ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.independent_entropy_add ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.entropyProfile_hasDerivAt \
+  ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.temperature_eq_inv_entropy_deriv ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.temperature_pos_of_count_growth ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_spectrum_unbounded \
+  ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_shell_card ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_entropy_interpolation ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.oscillator_temperature \
+  ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble.modelAssumptions_nonempty
+```
+
+### SA-Conjecture-ElectrocatalysisGlobalLimits-v3
+
+```yaml
+record_id: SA-Conjecture-ElectrocatalysisGlobalLimits-v3
+audit_kind: catalog_entry
+entry_id: Conjecture-ElectrocatalysisGlobalLimits
+module: Conjectures/ElectrocatalysisGlobalLimits
+watched_files:
+  - Conjectures/ElectrocatalysisGlobalLimits/Statement.lean
+  - Conjectures/ElectrocatalysisGlobalLimits/Core.lean
+  - Conjectures/ElectrocatalysisGlobalLimits/CompatOER.lean
+  - Conjectures/ElectrocatalysisGlobalLimits/SabatierLSR.lean
+  - Conjectures/ElectrocatalysisGlobalLimits/TafelNoGo.lean
+  - Conjectures/ElectrocatalysisGlobalLimits/NonlinearCO2RR.lean
+  - Papers/ElectrocatalysisHER_OER/Defs.lean
+  - ChemPaperLib/Electrochemistry/ButlerVolmer.lean
+  - Conjectures/ElectrocatalysisGlobalLimits/DERIVATION.md
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/main.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/appendix.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_intro.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_framework.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite1.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite2.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite3.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_implications.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_conclusion.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/figs/fig1.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/figs/fig2.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/figs/fig3.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-Conjecture-ElectrocatalysisGlobalLimits-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 51
+audited_declarations:
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c0_exp_weighted_jensen
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c0_exp_weighted_jensen_eq_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c1_unicyclic_steady_exists_unique
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c2_christiansenTerm_eq_exp
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c2_flux_eq_exp_ratio
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_denom
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_netFlux
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_flux
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_global_ceiling
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_ceiling_eq_m1
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_ceiling_eq_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_single_term_ratio
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_single_term_ratio_bounds
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_denom_lower
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_global_ceiling
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_fwd_ceiling_strict
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_high_ceiling
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_low_ceiling
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_crossover_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_crossover_half_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling_ratio
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling_ratio_tendsto
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_three_term_doubling
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_single_term_gt_two_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_centered_single_term_gt_two
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_hasDerivAt_neg_log_denom
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_hasDerivAt_log_flux
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_alphaTilde_mem_Icc_of_bounds
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_alphaTilde_envelope_unit_n
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_log_flux_deriv_pos_of_nonneg
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_hasDerivAt_alphaTilde
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_slopeVar_eq_zero_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_slopeVar_pos_iff
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_log_flux_second_deriv_eq
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_log_flux_second_deriv_neg
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_tafelSlope_lt_of_alphaApp_pos
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_tafelSlope_strictMonoOn
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_alphaTilde_deriv_popoviciu_bounds
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_alphaTilde_deriv_popoviciu_unit_n
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2c_parallel_log_sum_second_deriv_identity
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2c_parallel_two_cycle_positive_curvature_witness
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3a_co2rrVF_sum_eq_zero
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3a_co2rr_unique_positive_steady_state
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_selectivity_upper_bound
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_carbon_selectivity_bound
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_selectivity_eps_tight
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_gammaNL_mem
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_her_log_deriv_bounds
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_elasticity_identity
+  - Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_selectivity_sensitivity_envelope
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 51 registered FQNs in `Conjectures/ElectrocatalysisGlobalLimits` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-Conjecture-ElectrocatalysisGlobalLimits-v2` (`d3ab7113`); diffs across changed watched file(s) (`ChemPaperLib/Electrochemistry/ButlerVolmer.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-Conjecture-ElectrocatalysisGlobalLimits-v2` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Disclosed scope boundaries carry forward from `v1`: frozen mass-action and Butler–Volmer kinetic models without transport or double-layer effects; `thm3a_co2rr_unique_positive_steady_state` proves steady-state uniqueness without dynamical global convergence; `thm3b_co2rr_selectivity_eps_tight` proves `ε`-tightness rather than finite-parameter attainment.
+- **`evidence`**: Catalog entry `Conjecture-ElectrocatalysisGlobalLimits` (`Strict global kinetic-thermodynamic limits in nonequilibrium multi-step electrocatalysis`, domain `Electrochemistry`, kind `conjecture`). Supersedes `SA-Conjecture-ElectrocatalysisGlobalLimits-v2` (`d3ab7113`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Electrochemistry/ButlerVolmer.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.ElectrocatalysisGlobalLimits.Statement \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.c0_exp_weighted_jensen Conjectures.ElectrocatalysisGlobalLimits.Statement.c0_exp_weighted_jensen_eq_iff Conjectures.ElectrocatalysisGlobalLimits.Statement.c1_unicyclic_steady_exists_unique \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.c2_christiansenTerm_eq_exp Conjectures.ElectrocatalysisGlobalLimits.Statement.c2_flux_eq_exp_ratio Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_denom \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_netFlux Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_flux Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_global_ceiling \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_ceiling_eq_m1 Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_ceiling_eq_iff Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_single_term_ratio \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_single_term_ratio_bounds Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_denom_lower Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_global_ceiling \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_fwd_ceiling_strict Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_high_ceiling Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_low_ceiling \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_crossover_iff Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_crossover_half_iff Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling_ratio Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling_ratio_tendsto Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_three_term_doubling \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_single_term_gt_two_iff Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_centered_single_term_gt_two Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_hasDerivAt_neg_log_denom \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_hasDerivAt_log_flux Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_alphaTilde_mem_Icc_of_bounds Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_alphaTilde_envelope_unit_n \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_log_flux_deriv_pos_of_nonneg Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_hasDerivAt_alphaTilde Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_slopeVar_eq_zero_iff \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_slopeVar_pos_iff Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_log_flux_second_deriv_eq Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_log_flux_second_deriv_neg \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_tafelSlope_lt_of_alphaApp_pos Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_tafelSlope_strictMonoOn Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_alphaTilde_deriv_popoviciu_bounds \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_alphaTilde_deriv_popoviciu_unit_n Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2c_parallel_log_sum_second_deriv_identity Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2c_parallel_two_cycle_positive_curvature_witness \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3a_co2rrVF_sum_eq_zero Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3a_co2rr_unique_positive_steady_state Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_selectivity_upper_bound \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_carbon_selectivity_bound Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_selectivity_eps_tight Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_gammaNL_mem \
+  Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_her_log_deriv_bounds Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_elasticity_identity Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_selectivity_sensitivity_envelope
+```
+
+### SA-Conjecture-CatalysisHopf-ERK-v3
+
+```yaml
+record_id: SA-Conjecture-CatalysisHopf-ERK-v3
+audit_kind: catalog_entry
+entry_id: Conjecture-CatalysisHopf-ERK
+module: Conjectures/CatalysisHopfERK
+watched_files:
+  - Conjectures/CatalysisHopfERK/ERK/CurveDifferentiation.lean
+  - Conjectures/CatalysisHopfERK/ERK/Defs.lean
+  - Conjectures/CatalysisHopfERK/ERK/Degree.lean
+  - Conjectures/CatalysisHopfERK/ERK/Elimination.lean
+  - Conjectures/CatalysisHopfERK/ERK/Frames.lean
+  - Conjectures/CatalysisHopfERK/ERK/FullPolynomialMatrix.lean
+  - Conjectures/CatalysisHopfERK/ERK/FullStability.lean
+  - Conjectures/CatalysisHopfERK/ERK/Gershgorin.lean
+  - Conjectures/CatalysisHopfERK/ERK/IntervalMatrix.lean
+  - Conjectures/CatalysisHopfERK/ERK/Jacobian.lean
+  - Conjectures/CatalysisHopfERK/ERK/JacobianEntries.lean
+  - Conjectures/CatalysisHopfERK/ERK/KineticMinor.lean
+  - Conjectures/CatalysisHopfERK/ERK/KonZeroPolynomialMatrix.lean
+  - Conjectures/CatalysisHopfERK/ERK/KonZeroStability.lean
+  - Conjectures/CatalysisHopfERK/ERK/NegativeBranch.lean
+  - Conjectures/CatalysisHopfERK/ERK/Nonphysical.lean
+  - Conjectures/CatalysisHopfERK/ERK/ODE.lean
+  - Conjectures/CatalysisHopfERK/ERK/PhysicalBranch.lean
+  - Conjectures/CatalysisHopfERK/ERK/Quadratic.lean
+  - Conjectures/CatalysisHopfERK/ERK/Reduction.lean
+  - Conjectures/CatalysisHopfERK/ERK/RootIntervals.lean
+  - Conjectures/CatalysisHopfERK/ERK/Sharpness.lean
+  - Conjectures/CatalysisHopfERK/ERK/Slope.lean
+  - Conjectures/CatalysisHopfERK/ERK/StabilitySign.lean
+  - Conjectures/CatalysisHopfERK/ERK/StableCount.lean
+  - Conjectures/CatalysisHopfERK/ERK/StableWitnesses.lean
+  - Conjectures/CatalysisHopfERK/ERK/Statement.lean
+  - Conjectures/CatalysisHopfERK/ERK/Stoichiometry.lean
+  - Conjectures/CatalysisHopfERK/ERK/Tangents.lean
+  - Conjectures/CatalysisHopfERK/ERK/UpperBound.lean
+  - Conjectures/CatalysisHopfERK/ERK/WitnessFull.lean
+  - Conjectures/CatalysisHopfERK/ERK/WitnessKonZero.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Certificates.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Counterexamples.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Crossing.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Defs.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Exclusions.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Hurwitz.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Lyapunov.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Minimality.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net4Hopf.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net4Lyapunov.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net4MinimalRank2.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net5Hopf.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net5Lyapunov.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net5Simultaneous.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/NetLVReverseBimolecular.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/PlanarNetworks.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Spectral.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/Statement.lean
+  - Conjectures/CatalysisHopfERK/FeliuKaihnsa/TwoSpeciesBoundary.lean
+  - Conjectures/CatalysisHopfERK/Main.lean
+  - Conjectures/CatalysisHopfERK/scripts/feliu_kaihnsa/Exclusions.lean
+  - ChemPaperLib/Kinetics/MassAction.lean
+  - ChemPaperLib/Kinetics/Network.lean
+  - Conjectures/CatalysisHopfERK/DERIVATION.md
+  - Conjectures/CatalysisHopfERK/README.md
+  - Conjectures/CatalysisHopfERK/paper/fig_kinase_curve.tex
+  - Conjectures/CatalysisHopfERK/paper/fig_network.tex
+  - Conjectures/CatalysisHopfERK/paper/main.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_eigen_left.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_eigen_right.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_konzero.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_konzero_eigen.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_steady.tex
+  - Conjectures/CatalysisHopfERK/paper/tab_summary.tex
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-Conjecture-CatalysisHopf-ERK-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 102
+audited_declarations:
+  - CatalysisHopfERK.ERK.erkFull_five_posEquilibria
+  - CatalysisHopfERK.ERK.erkKonZero_three_posEquilibria
+  - CatalysisHopfERK.ERK.erkFull_atMost_five_posEquilibria
+  - CatalysisHopfERK.ERK.erkKonZero_atMost_three_posEquilibria
+  - CatalysisHopfERK.ERK.erkFull_atMost_three_stable_posEquilibria
+  - CatalysisHopfERK.ERK.erkKonZero_atMost_two_stable_posEquilibria
+  - CatalysisHopfERK.ERK.erkFull_disproves_conjecture_5_10
+  - CatalysisHopfERK.ERK.erkKonZero_attains_three_posEquilibria_two_stable
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.massActionJac_apply
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.jac_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.root_isStoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.eigen_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_motif
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_channels
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_molecularity
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_positive
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_equilibrium
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_jacobian
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_witness_on_branch
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_third_eigenvalue
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_eq
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_eigenvalue_data
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.translated5_real
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_jac
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_distinct
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_motif
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_channels
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_conservation
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_positive
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_equilibrium
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_jacobian
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_witness_rate
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_jacobian
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.onLeaf_apply
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_zero_not_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_branch
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_eigenvalue_data
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.translated4_real
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_jac
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_distinct
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced_distinct
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_motif
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_channels
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_positive
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_equilibrium
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_positive
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_equilibrium
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_jacobian
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_jac
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_crossing
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_pair
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_flux
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_jac
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_distinct
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_discriminants
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.hasFDerivAt_massActionVF
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.four_channels_needed
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.removal_preserves_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.five_reaction_counterexamples
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing_family
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5_lyapunov
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_hurwitz
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.four_reaction_counterexamples
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_stoich
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_rank
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing_family
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4_lyapunov
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_trace_zero
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.bimolecular_counterexamples
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_bimolecular
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_charpoly
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_hurwitz
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_hurwitz
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_full
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_deleted
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_charpoly_containment
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_containment
+  - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 102 registered FQNs in `Conjectures/CatalysisHopfERK` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-Conjecture-CatalysisHopf-ERK-v2` (`d3ab7113`); diffs across changed watched file(s) (`ChemPaperLib/Kinetics/MassAction.lean`, `ChemPaperLib/Kinetics/Network.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-Conjecture-CatalysisHopf-ERK-v2` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Disclosed scope boundaries carry forward from `v1`: `HasSimpleHopfCrossing` certifies local spectral transversality only (limit-cycle existence requires invoking the classical Hopf bifurcation theorem); `netLV` certifies a purely imaginary eigenvalue pair only; the exact unstable-eigenvalue count at the two ERK saddles and numerical search workflows lie outside the 8 registered ERK Lean theorems.
+- **`evidence`**: Catalog entry `Conjecture-CatalysisHopf-ERK` (`Catalytic reverse-step deletion counterexamples to the Feliu-Kaihnsa Hopf conjecture and sharp ERK steady-state bounds`, domain `Kinetics`, kind `conjecture`). Supersedes `SA-Conjecture-CatalysisHopf-ERK-v2` (`d3ab7113`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Kinetics/MassAction.lean`, `ChemPaperLib/Kinetics/Network.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.CatalysisHopfERK.ERK.Statement \
+  CatalysisHopfERK.ERK.erkFull_five_posEquilibria CatalysisHopfERK.ERK.erkKonZero_three_posEquilibria CatalysisHopfERK.ERK.erkFull_atMost_five_posEquilibria \
+  CatalysisHopfERK.ERK.erkKonZero_atMost_three_posEquilibria CatalysisHopfERK.ERK.erkFull_atMost_three_stable_posEquilibria CatalysisHopfERK.ERK.erkKonZero_atMost_two_stable_posEquilibria \
+  CatalysisHopfERK.ERK.erkFull_disproves_conjecture_5_10 CatalysisHopfERK.ERK.erkKonZero_attains_three_posEquilibria_two_stable
+scripts/verify_axioms.sh --profile standard_only Conjectures.CatalysisHopfERK.FeliuKaihnsa.Certificates \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.massActionJac_apply CatalysisHopfERK.FeliuKaihnsa.Statement.jac_flux CatalysisHopfERK.FeliuKaihnsa.Statement.root_isStoich \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.eigen_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net5_motif CatalysisHopfERK.FeliuKaihnsa.Statement.net5_channels \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_molecularity CatalysisHopfERK.FeliuKaihnsa.Statement.net5_stoich CatalysisHopfERK.FeliuKaihnsa.Statement.net5_positive \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_equilibrium CatalysisHopfERK.FeliuKaihnsa.Statement.net5_jacobian CatalysisHopfERK.FeliuKaihnsa.Statement.net5_witness_on_branch \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net5_pair CatalysisHopfERK.FeliuKaihnsa.Statement.net5_third_eigenvalue \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_eq CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net5_eigenvalue_data \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing CatalysisHopfERK.FeliuKaihnsa.Statement.translated5_real CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_flux \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_jac CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_crossing \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_pair CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_distinct CatalysisHopfERK.FeliuKaihnsa.Statement.net4_motif \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_channels CatalysisHopfERK.FeliuKaihnsa.Statement.net4_conservation CatalysisHopfERK.FeliuKaihnsa.Statement.net4_positive \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_equilibrium CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_jacobian CatalysisHopfERK.FeliuKaihnsa.Statement.net4_witness_rate \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_jacobian CatalysisHopfERK.FeliuKaihnsa.Statement.net4_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.onLeaf_apply \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_pair CatalysisHopfERK.FeliuKaihnsa.Statement.net4_zero_not_stoich CatalysisHopfERK.FeliuKaihnsa.Statement.net4_branch \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_eigenvalue_data CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing CatalysisHopfERK.FeliuKaihnsa.Statement.translated4_real \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_flux CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_jac CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_charpoly \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_distinct CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_crossing CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_pair CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced_distinct CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_motif \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_channels CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_stoich CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_positive \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_equilibrium CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_pair CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_positive \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_equilibrium CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_jacobian \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_flux CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_jac CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_crossing \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_pair CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_flux \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_jac CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_distinct \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.planar_discriminants
+scripts/verify_axioms.sh --profile standard_only Conjectures.CatalysisHopfERK.FeliuKaihnsa.Statement \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.hasFDerivAt_massActionVF CatalysisHopfERK.FeliuKaihnsa.Statement.four_channels_needed CatalysisHopfERK.FeliuKaihnsa.Statement.removal_preserves_stoich \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.five_reaction_counterexamples CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing_family CatalysisHopfERK.FeliuKaihnsa.Statement.net5_lyapunov \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_hurwitz CatalysisHopfERK.FeliuKaihnsa.Statement.four_reaction_counterexamples CatalysisHopfERK.FeliuKaihnsa.Statement.net4_stoich \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_rank CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing_family \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.net4_lyapunov CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_trace_zero CatalysisHopfERK.FeliuKaihnsa.Statement.bimolecular_counterexamples \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_bimolecular CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_charpoly CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_hurwitz \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_hurwitz CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_full CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_deleted \
+  CatalysisHopfERK.FeliuKaihnsa.Statement.planar_charpoly_containment CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_containment CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment
+```
+
+### SA-M4-W1-NernstEquation-v2
+
+```yaml
+record_id: SA-M4-W1-NernstEquation-v2
+audit_kind: catalog_entry
+entry_id: M4-W1-NernstEquation
+module: ChemPaperLib/Electrochemistry/NernstEquation.lean
+watched_files:
+  - ChemPaperLib/Electrochemistry/NernstEquation.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Electrochemistry/ElectrochemicalPotential.lean
+  - ChemPaperLib/Thermodynamics/OpenThermodynamics.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W1-NernstEquation-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 23
+audited_declarations:
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_eq_standard_add_log_inv
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_at_unit_quotient
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_strictAntiOn
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_hasDerivAt_log
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_slope_pos
+  - ChemPaperLib.Electrochemistry.NernstEquation.equilibrium_constant_from_E0
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_eq_zero_iff
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_conc_cell
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_temperature_slope
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_eq_gibbs
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_temperatureCoefficient_of_gibbs
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_pressureCoefficient_of_gibbs
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_strictMono_in_E0
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_additive_in_log
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_le_standard_of_quotient_ge_one
+  - ChemPaperLib.Electrochemistry.NernstEquation.cellEMF_of_electrochem_balance
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_of_ideal_electrochem_balance
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_gauge_invariant
+  - ChemPaperLib.Electrochemistry.NernstEquation.nernst_of_openThermodynamics_zeroCurrent
+  - ChemPaperLib.Electrochemistry.NernstEquation.equilibriumConstant_of_zeroPotential
+  - ChemPaperLib.Electrochemistry.NernstEquation.gibbsHelmholtz_enthalpy_of_cellPotential
+  - ChemPaperLib.Electrochemistry.NernstEquation.firstPrinciples_nernst_witness
+  - ChemPaperLib.Electrochemistry.NernstEquation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 23 registered FQNs in `ChemPaperLib/Electrochemistry/NernstEquation.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W1-NernstEquation-v1` (`9708f572`); diffs across changed watched file(s) (`ChemPaperLib/Electrochemistry/ElectrochemicalPotential.lean`, `ChemPaperLib/Electrochemistry/NernstEquation.lean`, `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W1-NernstEquation-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Ideal unit-activity solutions (no Debye–Hückel activity coefficients, ohmic drop, liquid-junction potentials, or electrode kinetics); natural logarithm (`ln`, not `log₁₀`); integer stoichiometry (`ν : ι → ℤ`); single-reaction open-system theorem with no material chemostat (`Empty`). **Naming and docstring caveats**: `nernst_hasDerivAt_log` differentiates with respect to `Q` (not `ln Q`); `nernst_temperature_slope` is the partial derivative at fixed `E⁰, Q` (distinct from fixed-`p` Gibbs coefficient `ΔS/(nF)`); `equilibrium_constant_from_E0` and `nernst_eq_gibbs` carry no positivity hypotheses and remain literally true at degenerate inputs via Lean totalization (`Real.log |x|` and `x/0 = 0`), so the module docstring overstates logical failure at `Q ≤ 0` (physical meaning and differentiability at `Q = 0` fail, whereas `nernst_eq_standard_add_log_inv` persists totalized); public `modelAssumptions_bridge` exists in source outside the 23 registered declarations.
+- **`evidence`**: Catalog entry `M4-W1-NernstEquation` (`Nernst equation, equilibrium constant relation and Gibbs temperature-pressure coefficients`, domain `Electrochemistry`, kind `core_library`). Supersedes `SA-M4-W1-NernstEquation-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Electrochemistry/ElectrochemicalPotential.lean`, `ChemPaperLib/Electrochemistry/NernstEquation.lean`, `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.NernstEquation \
+  ChemPaperLib.Electrochemistry.NernstEquation.nernst_eq_standard_add_log_inv ChemPaperLib.Electrochemistry.NernstEquation.nernst_at_unit_quotient ChemPaperLib.Electrochemistry.NernstEquation.nernst_strictAntiOn \
+  ChemPaperLib.Electrochemistry.NernstEquation.nernst_hasDerivAt_log ChemPaperLib.Electrochemistry.NernstEquation.nernst_slope_pos ChemPaperLib.Electrochemistry.NernstEquation.equilibrium_constant_from_E0 \
+  ChemPaperLib.Electrochemistry.NernstEquation.nernst_eq_zero_iff ChemPaperLib.Electrochemistry.NernstEquation.nernst_conc_cell ChemPaperLib.Electrochemistry.NernstEquation.nernst_temperature_slope \
+  ChemPaperLib.Electrochemistry.NernstEquation.nernst_eq_gibbs ChemPaperLib.Electrochemistry.NernstEquation.nernst_temperatureCoefficient_of_gibbs ChemPaperLib.Electrochemistry.NernstEquation.nernst_pressureCoefficient_of_gibbs \
+  ChemPaperLib.Electrochemistry.NernstEquation.nernst_strictMono_in_E0 ChemPaperLib.Electrochemistry.NernstEquation.nernst_additive_in_log ChemPaperLib.Electrochemistry.NernstEquation.nernst_le_standard_of_quotient_ge_one \
+  ChemPaperLib.Electrochemistry.NernstEquation.cellEMF_of_electrochem_balance ChemPaperLib.Electrochemistry.NernstEquation.nernst_of_ideal_electrochem_balance ChemPaperLib.Electrochemistry.NernstEquation.nernst_gauge_invariant \
+  ChemPaperLib.Electrochemistry.NernstEquation.nernst_of_openThermodynamics_zeroCurrent ChemPaperLib.Electrochemistry.NernstEquation.equilibriumConstant_of_zeroPotential ChemPaperLib.Electrochemistry.NernstEquation.gibbsHelmholtz_enthalpy_of_cellPotential \
+  ChemPaperLib.Electrochemistry.NernstEquation.firstPrinciples_nernst_witness ChemPaperLib.Electrochemistry.NernstEquation.modelAssumptions_nonempty
+```
+
+### SA-M5-W25-ThermalDesorption-v2
+
+```yaml
+record_id: SA-M5-W25-ThermalDesorption-v2
+audit_kind: catalog_entry
+entry_id: M5-W25-ThermalDesorption
+module: ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean
+watched_files:
+  - ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean
+  - ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean
+  - ChemPaperLib/Kinetics/ArrheniusLaw.lean
+  - ChemPaperLib/Dynamics/Flow.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W25-ThermalDesorption-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 40
+audited_declarations:
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.arrhenius_continuousOn_Ioi
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.desorptionIntegral_hasDerivAt
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.coverage_eq_redhead_form
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.coverage_pos
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.coverage_linear_in_initial
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.coverage_initial
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.coverage_hasDerivAt
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.coverage_strictAntiOn
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.tpd_ode
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.tpdTraj_hasDerivAt
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.tpd_isGlobalForwardSolution
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate_pos
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate_proportional
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate_hasDerivAt
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.isPeak_iff_slope_zero
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peak_condition
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peak_condition_independent_of_initialCoverage
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakSlopeFactor_strictAntiOn
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakSlopeFactor_continuousOn
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peak_exists
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peak_exists_unique
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.isPeak_iff_peakFn
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakFn_strictAntiOn
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakFn_strictMonoOn_energy
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakTemp_strictMono_heatingRate
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakTemp_strictMono_energy
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakTemp_strictAnti_preExp
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate_bellShaped
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peak_isStrictMax
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.firstOrder_inflection_iff
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.kissinger_line
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.redhead_error_bound
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.secondCoverage_initial
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_tpd_ode
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_peak_condition
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_peak_strictAnti_initialCoverage
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_peak_strictMax
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_peak_exists_unique
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.modelAssumptions_bridge
+  - ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 40 registered FQNs in `ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W25-ThermalDesorption-v1` (`9708f572`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Kinetics/ArrheniusLaw.lean`, `ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean`, `ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W25-ThermalDesorption-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Uniform surface, no readsorption, no lateral interactions, no surface diffusion, constant `E, ν`, and constant positive linear ramp `T = T₀ + βt` (here `β` denotes heating rate, not inverse thermal energy). Backward continuation to `0 < T < T₀` can give first-order coverage `> 1`, and a positive peak root may lie below `T₀` (so a forward ramp starting above it attains its measured maximum at `T₀`); `θ₀ ≤ 1` is a physical-domain guard only; `tpd_ode`'s docstring indirectly attributes `arrhenius` to the re-export module `SurfaceAndCatalysis.ArrheniusLaw` rather than its defining module `Kinetics.ArrheniusLaw`.
+- **`evidence`**: Catalog entry `M5-W25-ThermalDesorption` (`Thermal desorption peak analysis`, domain `SurfaceAndCatalysis`, kind `core_library`). Supersedes `SA-M5-W25-ThermalDesorption-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Kinetics/ArrheniusLaw.lean`, `ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean`, `ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.arrhenius_continuousOn_Ioi ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.desorptionIntegral_hasDerivAt ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.coverage_eq_redhead_form \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.coverage_pos ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.coverage_linear_in_initial ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.coverage_initial \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.coverage_hasDerivAt ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.coverage_strictAntiOn ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.tpd_ode \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.tpdTraj_hasDerivAt ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.tpd_isGlobalForwardSolution ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate_pos \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate_proportional ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate_hasDerivAt ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.isPeak_iff_slope_zero \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peak_condition ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peak_condition_independent_of_initialCoverage ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakSlopeFactor_strictAntiOn \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakSlopeFactor_continuousOn ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peak_exists ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peak_exists_unique \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.isPeak_iff_peakFn ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakFn_strictAntiOn ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakFn_strictMonoOn_energy \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakTemp_strictMono_heatingRate ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakTemp_strictMono_energy ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peakTemp_strictAnti_preExp \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.desorptionRate_bellShaped ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.peak_isStrictMax ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.firstOrder_inflection_iff \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.kissinger_line ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.redhead_error_bound ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.secondCoverage_initial \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_tpd_ode ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_peak_condition ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_peak_strictAnti_initialCoverage \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_peak_strictMax ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.secondOrder_peak_exists_unique ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.modelAssumptions_bridge \
+  ChemPaperLib.SurfaceAndCatalysis.ThermalDesorption.modelAssumptions_nonempty
+```
+
+### SA-M2-GibbsPhaseRule-v3
+
+```yaml
+record_id: SA-M2-GibbsPhaseRule-v3
+audit_kind: catalog_entry
+entry_id: M2-GibbsPhaseRule
+module: ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean
+  - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+  - ChemPaperLib/Foundations/Stoichiometry.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M2-GibbsPhaseRule-v2
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 17
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_state
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.affinityResidual_apply
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_eq_zero_iff
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbsDuhemPhaseDeriv_apply
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_affinitySpace
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_hasStrictFDerivAt
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_jointResidual_codomain
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.exists_local_coexistence_parametrization
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add_int
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components_int
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive_int
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point_int
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_gibbsDuhem_int
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 17 registered FQNs in `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M2-GibbsPhaseRule-v2` (`77c4469c`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Stoichiometry.lean`, `ChemPaperLib/Thermodynamics/GibbsDuhem.lean`, `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M2-GibbsPhaseRule-v2` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Local regular coexistence points only—no global phase existence, global phase diagram, global uniqueness, or singular/critical-point dimension analysis; triple-point invariance states `F = 0` without asserting existence of a substance's triple point; `Phase` and `R` are abstract finite index types and `S` an abstract matrix; `gibbs_phase_rule_components` uses `ℕ` subtraction (truncates at `0` if `P > C + 2`; cite `gibbs_phase_rule_add` to avoid truncation); Gibbs–Duhem rows encode intensive increments at a fixed extensive phase state `x`, not phase-specific equations of state.
+- **`evidence`**: Catalog entry `M2-GibbsPhaseRule` (`Reacting Gibbs phase rule and local coexistence manifold parametrization`, domain `Thermodynamics`, kind `core_library`). Supersedes `SA-M2-GibbsPhaseRule-v2` (`77c4469c`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Stoichiometry.lean`, `ChemPaperLib/Thermodynamics/GibbsDuhem.lean`, `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.GibbsPhaseRule \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_state ChemPaperLib.Thermodynamics.GibbsPhaseRule.affinityResidual_apply ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_eq_zero_iff \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbsDuhemPhaseDeriv_apply ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_affinitySpace ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_hasStrictFDerivAt \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_jointResidual_codomain ChemPaperLib.Thermodynamics.GibbsPhaseRule.exists_local_coexistence_parametrization ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add_int ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components_int ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive_int \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point_int ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_gibbsDuhem_int
+```
+
+### SA-M4-W2-HammettEquation-v3
+
+```yaml
+record_id: SA-M4-W2-HammettEquation-v3
+audit_kind: catalog_entry
+entry_id: M4-W2-HammettEquation
+module: ChemPaperLib/OrganicAndInorganic/HammettEquation.lean
+watched_files:
+  - ChemPaperLib/OrganicAndInorganic/HammettEquation.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W2-HammettEquation-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.log10_exp
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_pos
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_zero
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_relation
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_relation_of_rates
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_iff_freeEnergy
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.barrier_lowered_iff
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_mul
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_one
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_pos_iff
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_swap
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_neg_iff
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_strictMono
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_strictAnti
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_add
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/OrganicAndInorganic/HammettEquation.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W2-HammettEquation-v2` (`77c4469c`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/OrganicAndInorganic/HammettEquation.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W2-HammettEquation-v2` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Single reaction series in one solvent at one temperature with conserved mechanism; `ρ` and `σ` are free real inputs not derived from electronic structure or benzoic-acid tables; no steric/through-space terms and no `|ρσ|` cutoff; `rateRatio_add` is model-internal exponential multiplicativity rather than empirical meta/para additivity; the barrier interpretation of `deltaG` is a modeling identification, and the `ρ' = -(ln 10) R T ρ` form appears only in prose; `modelAssumptions_bridge` is public but unregistered.
+- **`evidence`**: Catalog entry `M4-W2-HammettEquation` (`Hammett substituent constants and the linear free-energy relation`, domain `OrganicAndInorganic`, kind `core_library`). Supersedes `SA-M4-W2-HammettEquation-v2` (`77c4469c`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/OrganicAndInorganic/HammettEquation.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.OrganicAndInorganic.HammettEquation \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.log10_exp ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_pos ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_zero \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_relation ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_relation_of_rates ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_iff_freeEnergy \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.barrier_lowered_iff ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_mul ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_one \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_pos_iff ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_swap ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_neg_iff \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_strictMono ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_strictAnti ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_add \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.modelAssumptions_nonempty
+```
+
+### SA-M3-Chromatography-v3
+
+```yaml
+record_id: SA-M3-Chromatography-v3
+audit_kind: catalog_entry
+entry_id: M3-Chromatography
+module: ChemPaperLib/AnalyticalChemistry/Chromatography.lean
+watched_files:
+  - ChemPaperLib/AnalyticalChemistry/Chromatography.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M3-Chromatography-v2
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 19
+audited_declarations:
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_sub_hMin
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_le_vanDeemter
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_ge_hMin
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_eq_hMin_iff
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_pos
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_pos
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.deriv_vanDeemter_uOpt
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter_deriv
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.deriv2_vanDeemter_pos
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.strictConvexOn_vanDeemter
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.strictAntiOn_vanDeemter_left
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.strictMonoOn_vanDeemter_right
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_N
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_alpha
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_k
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_le_opt
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_eq_opt_iff
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 19 registered FQNs in `ChemPaperLib/AnalyticalChemistry/Chromatography.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M3-Chromatography-v2` (`77c4469c`); diffs across changed watched file(s) (`ChemPaperLib/AnalyticalChemistry/Chromatography.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M3-Chromatography-v2` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Fixed column length, constant constitutive `A, B, C` coefficients, selectivity `α`, and later-eluting peak retention factor `k` (linear isotherms, Gaussian closely eluting peaks; no transport derivation, velocity-dependent coefficients, or column overloading); `vanDeemter_ge_hMin` is an `alias` of `hMin_le_vanDeemter`, so the 19 registered names correspond to 18 distinct propositions and must not be double-counted as independent theorems.
+- **`evidence`**: Catalog entry `M3-Chromatography` (`van Deemter optimal mobile-phase velocity and Purnell chromatographic resolution`, domain `AnalyticalChemistry`, kind `core_library`). Supersedes `SA-M3-Chromatography-v2` (`77c4469c`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/AnalyticalChemistry/Chromatography.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.AnalyticalChemistry.Chromatography \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_sub_hMin ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_le_vanDeemter ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_ge_hMin \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_eq_hMin_iff ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_pos ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_pos \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter ChemPaperLib.AnalyticalChemistry.Chromatography.deriv_vanDeemter_uOpt ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter_deriv \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.deriv2_vanDeemter_pos ChemPaperLib.AnalyticalChemistry.Chromatography.strictConvexOn_vanDeemter ChemPaperLib.AnalyticalChemistry.Chromatography.strictAntiOn_vanDeemter_left \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.strictMonoOn_vanDeemter_right ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_N ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_alpha \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_k ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_le_opt ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_eq_opt_iff \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-HenryLaw-v3
+
+```yaml
+record_id: SA-M4-W5-HenryLaw-v3
+audit_kind: catalog_entry
+entry_id: M4-W5-HenryLaw
+module: ChemPaperLib/ChemicalEngineering/HenryLaw.lean
+watched_files:
+  - ChemPaperLib/ChemicalEngineering/HenryLaw.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-HenryLaw-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.stationary_iff_equal_potentials
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.henryConstant_pos
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.equilibrium_log_activity_gap
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.henry_ratio_independent
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure_increasing
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.infinite_dilution_limit
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_hasDerivAt
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_solution_enthalpy
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_henry_ratio
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_independent
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_exp_transfer
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_heat_released
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/ChemicalEngineering/HenryLaw.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-HenryLaw-v2` (`77c4469c`); diffs across changed watched file(s) (`ChemPaperLib/ChemicalEngineering/HenryLaw.lean`, `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Thermodynamics/GibbsDuhem.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-HenryLaw-v2` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: One non-reacting solute between an ideal gas and an ideal-dilute liquid; no salting-out, electrolyte, or finite-concentration nonideality beyond the `γ → 1` limit; `pRef` is arbitrary positive so `H` is reference-scale dependent; distribution ratios require a shared gas reference, pressure, and temperature; no physical units or `x ≤ 1` bound are encoded on `x`.
+- **`evidence`**: Catalog entry `M4-W5-HenryLaw` (`Henry's law and phase distribution coefficients`, domain `ChemicalEngineering`, kind `core_library`). Supersedes `SA-M4-W5-HenryLaw-v2` (`77c4469c`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/ChemicalEngineering/HenryLaw.lean`, `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Thermodynamics/GibbsDuhem.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineering.HenryLaw \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.stationary_iff_equal_potentials ChemPaperLib.ChemicalEngineering.HenryLaw.henryConstant_pos ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.equilibrium_log_activity_gap ChemPaperLib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.henry_ratio_independent ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure_increasing ChemPaperLib.ChemicalEngineering.HenryLaw.infinite_dilution_limit \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_hasDerivAt ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_solution_enthalpy ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_henry_ratio \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_independent ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_exp_transfer ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_heat_released \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.modelAssumptions_nonempty
+```
+
+### SA-M5-W34-ClapeyronEquation-v2
+
+```yaml
+record_id: SA-M5-W34-ClapeyronEquation-v2
+audit_kind: catalog_entry
+entry_id: M5-W34-ClapeyronEquation
+module: ChemPaperLib/Thermodynamics/ClapeyronEquation.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/ClapeyronEquation.lean
+  - ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean
+  - ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W34-ClapeyronEquation-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.gibbs_molar_properties
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.clapeyron
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.slope_sign_of_entropy_gain
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.clausiusClapeyron
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.finite_volume_correction
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.exact_pressure_strictMonoOn
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.vapour_pressure_strictMonoOn
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.boiling_temperature_order
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.integrated_log_pressure
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.exponential_vapour_pressure
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.inverse_temperature_line
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.boiling_entropy_plot
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.liquid_vapour_example
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.ice_like_melting_example
+  - ChemPaperLib.Thermodynamics.ClapeyronEquation.constant_latent_heat_example
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/Thermodynamics/ClapeyronEquation.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W34-ClapeyronEquation-v1` (`620b4b4b`); diffs across changed watched file(s) (`ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean`, `ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean`, `ChemPaperLib/Thermodynamics/ClapeyronEquation.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W34-ClapeyronEquation-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Single non-reacting component and first-order coexistence curves only; critical points are excluded by `Δv ≠ 0`. No universal Trouton entropy constant is postulated (`boiling_entropy_plot` substitutes `Δh(a) = a Δs(a)`). Two-temperature exponential/linear `1/T` laws hold only under constant latent heat `L` over the interval.
+- **`evidence`**: Catalog entry `M5-W34-ClapeyronEquation` (`Clapeyron and Clausius-Clapeyron equations for phase coexistence`, domain `Thermodynamics`, kind `core_library`). Supersedes `SA-M5-W34-ClapeyronEquation-v1` (`620b4b4b`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean`, `ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean`, `ChemPaperLib/Thermodynamics/ClapeyronEquation.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.ClapeyronEquation \
+  ChemPaperLib.Thermodynamics.ClapeyronEquation.gibbs_molar_properties ChemPaperLib.Thermodynamics.ClapeyronEquation.clapeyron ChemPaperLib.Thermodynamics.ClapeyronEquation.slope_sign_of_entropy_gain \
+  ChemPaperLib.Thermodynamics.ClapeyronEquation.clausiusClapeyron ChemPaperLib.Thermodynamics.ClapeyronEquation.finite_volume_correction ChemPaperLib.Thermodynamics.ClapeyronEquation.exact_pressure_strictMonoOn \
+  ChemPaperLib.Thermodynamics.ClapeyronEquation.vapour_pressure_strictMonoOn ChemPaperLib.Thermodynamics.ClapeyronEquation.boiling_temperature_order ChemPaperLib.Thermodynamics.ClapeyronEquation.integrated_log_pressure \
+  ChemPaperLib.Thermodynamics.ClapeyronEquation.exponential_vapour_pressure ChemPaperLib.Thermodynamics.ClapeyronEquation.inverse_temperature_line ChemPaperLib.Thermodynamics.ClapeyronEquation.boiling_entropy_plot \
+  ChemPaperLib.Thermodynamics.ClapeyronEquation.liquid_vapour_example ChemPaperLib.Thermodynamics.ClapeyronEquation.ice_like_melting_example ChemPaperLib.Thermodynamics.ClapeyronEquation.constant_latent_heat_example
+```
+
+### SA-M5-W34-VanTHoffEquation-v2
+
+```yaml
+record_id: SA-M5-W34-VanTHoffEquation-v2
+audit_kind: catalog_entry
+entry_id: M5-W34-VanTHoffEquation
+module: ChemPaperLib/Thermodynamics/VanTHoffEquation.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/VanTHoffEquation.lean
+  - ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W34-VanTHoffEquation-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 13
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.logK_derivatives
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.logK_derivatives_const
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.endothermic_strictMono
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.exothermic_strictAnti
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.kirchhoff_integrated
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.constant_enthalpy_integrated
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.thermoneutral_constant
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.constant_enthalpy_plot
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.extent_quotient_strictMono
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.thermal_equilibrium_extent
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.endothermic_isomerization
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.exothermic_isomerization
+  - ChemPaperLib.Thermodynamics.VanTHoffEquation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 13 registered FQNs in `ChemPaperLib/Thermodynamics/VanTHoffEquation.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W34-VanTHoffEquation-v1` (`620b4b4b`); diffs across changed watched file(s) (`ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean`, `ChemPaperLib/Thermodynamics/VanTHoffEquation.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W34-VanTHoffEquation-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Fixed reference pressure with no pressure dependence of `K`; extent-of-reaction theorems assume an ideal mole-fraction mixture (no non-ideal activity coefficients). Integrated two-temperature and linear `1/T` laws apply only under constant or affine `ΔH` over `uIcc a b`.
+- **`evidence`**: Catalog entry `M5-W34-VanTHoffEquation` (`Van 't Hoff equation and the temperature response of equilibrium`, domain `Thermodynamics`, kind `core_library`). Supersedes `SA-M5-W34-VanTHoffEquation-v1` (`620b4b4b`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean`, `ChemPaperLib/Thermodynamics/VanTHoffEquation.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.VanTHoffEquation \
+  ChemPaperLib.Thermodynamics.VanTHoffEquation.logK_derivatives ChemPaperLib.Thermodynamics.VanTHoffEquation.logK_derivatives_const ChemPaperLib.Thermodynamics.VanTHoffEquation.endothermic_strictMono \
+  ChemPaperLib.Thermodynamics.VanTHoffEquation.exothermic_strictAnti ChemPaperLib.Thermodynamics.VanTHoffEquation.kirchhoff_integrated ChemPaperLib.Thermodynamics.VanTHoffEquation.constant_enthalpy_integrated \
+  ChemPaperLib.Thermodynamics.VanTHoffEquation.thermoneutral_constant ChemPaperLib.Thermodynamics.VanTHoffEquation.constant_enthalpy_plot ChemPaperLib.Thermodynamics.VanTHoffEquation.extent_quotient_strictMono \
+  ChemPaperLib.Thermodynamics.VanTHoffEquation.thermal_equilibrium_extent ChemPaperLib.Thermodynamics.VanTHoffEquation.endothermic_isomerization ChemPaperLib.Thermodynamics.VanTHoffEquation.exothermic_isomerization \
+  ChemPaperLib.Thermodynamics.VanTHoffEquation.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-DulongPetit-v2
+
+```yaml
+record_id: SA-M4-W5-DulongPetit-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-DulongPetit
+module: ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean
+watched_files:
+  - ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Foundations/Units.lean
+  - ChemPaperLib/StatisticalMechanics/Equipartition.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-DulongPetit-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.dulongPetit_molar_heat_capacity
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.modePartition_eq_tsum
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.modeMeanEnergy_eq_neg_deriv_log_partition
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.hasDerivAt_modeMeanEnergy
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.einsteinFactor_lt_one
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_lt_dulongPetit
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_tendsto_dulongPetit
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_tendsto_zero
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_lt_dulongPetit
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_tendsto_dulongPetit
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_tendsto_zero
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_lt_dulongPetit
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_dulongPetit
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_zero
+  - ChemPaperLib.MaterialsAndSolidState.DulongPetit.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-DulongPetit-v1` (`620b4b4b`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Foundations/Units.lean`, `ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean`, `ChemPaperLib/StatisticalMechanics/Equipartition.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-DulongPetit-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Independent harmonic fixed-frequency modes only; excludes anharmonicity, electronic heat capacity, lattice expansion (`C_p - C_V`), and Debye `T³` low-temperature asymptotics. `ModelAssumptions.atoms` is a positive real scalar while molar theorems use fixed SI `avogadroConstant` and `boltzmannConstant` from `Foundations.Units`. `modelAssumptions_bridge` is public in source but absent from `verified_declarations`.
+- **`evidence`**: Catalog entry `M4-W5-DulongPetit` (`Dulong-Petit law and its classical limit`, domain `MaterialsAndSolidState`, kind `core_library`). Supersedes `SA-M4-W5-DulongPetit-v1` (`620b4b4b`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Foundations/Units.lean`, `ChemPaperLib/MaterialsAndSolidState/DulongPetit.lean`, `ChemPaperLib/StatisticalMechanics/Equipartition.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.MaterialsAndSolidState.DulongPetit \
+  ChemPaperLib.MaterialsAndSolidState.DulongPetit.classicalMolarEnergy_gasConstant ChemPaperLib.MaterialsAndSolidState.DulongPetit.dulongPetit_molar_heat_capacity ChemPaperLib.MaterialsAndSolidState.DulongPetit.modePartition_eq_tsum \
+  ChemPaperLib.MaterialsAndSolidState.DulongPetit.modeMeanEnergy_eq_neg_deriv_log_partition ChemPaperLib.MaterialsAndSolidState.DulongPetit.hasDerivAt_modeMeanEnergy ChemPaperLib.MaterialsAndSolidState.DulongPetit.einsteinFactor_lt_one \
+  ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_lt_dulongPetit ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_tendsto_dulongPetit ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarEinstein_tendsto_zero \
+  ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_lt_dulongPetit ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_tendsto_dulongPetit ChemPaperLib.MaterialsAndSolidState.DulongPetit.molarPhonon_tendsto_zero \
+  ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_lt_dulongPetit ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_dulongPetit ChemPaperLib.MaterialsAndSolidState.DulongPetit.debyeMolarHeatCapacity_tendsto_zero \
+  ChemPaperLib.MaterialsAndSolidState.DulongPetit.modelAssumptions_nonempty
+```
+
+### SA-M4-W10-OsmoticVirial-v2
+
+```yaml
+record_id: SA-M4-W10-OsmoticVirial-v2
+audit_kind: catalog_entry
+entry_id: M4-W10-OsmoticVirial
+module: ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean
+watched_files:
+  - ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W10-OsmoticVirial-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.solventPotential_eq_freeEnergy_sub
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.solventPotential_hasDerivAt_totalFreeEnergy
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_eq_iff_equilibrium
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_zero
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.logTail_abs_le
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial_factored
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_remainder_bound
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_pos_iff
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_zero_iff
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_neg_iff
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.idealPressure_strictMono
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_hasDerivAt_zero
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.reducedPressure_tendsto_inv_molarMass
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_div_ideal_tendsto_one
+  - ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W10-OsmoticVirial-v1` (`620b4b4b`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean`, `ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W10-OsmoticVirial-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Incompressible binary Flory–Huggins lattice with constant `χ` and constant partial specific volume `v̄` (no ternary interactions, polydispersity, or polyelectrolytes); `secondVirial` is mass-concentration `A_2`, not number-concentration `B_2`. Algebraic decomposition holds over all `ℝ`, but error control is restricted to `0 ≤ v̄ c < 1` (`Real.log` totalizes outside `φ < 1`). `modelAssumptions_bridge` is public but unregistered.
+- **`evidence`**: Catalog entry `M4-W10-OsmoticVirial` (`Osmotic pressure and second virial coefficient of polymer solutions`, domain `PolymerAndSoftMatter`, kind `core_library`). Supersedes `SA-M4-W10-OsmoticVirial-v1` (`620b4b4b`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean`, `ChemPaperLib/PolymerAndSoftMatter/OsmoticVirial.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial \
+  ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.solventPotential_eq_freeEnergy_sub ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.solventPotential_hasDerivAt_totalFreeEnergy ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_eq_iff_equilibrium \
+  ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_zero ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.logTail_abs_le ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial \
+  ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_virial_factored ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_remainder_bound ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_pos_iff \
+  ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_zero_iff ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.secondVirial_neg_iff ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.idealPressure_strictMono \
+  ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_hasDerivAt_zero ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.reducedPressure_tendsto_inv_molarMass ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.osmoticPressure_div_ideal_tendsto_one \
+  ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial.modelAssumptions_nonempty
+```
+
+### SA-M3-FloryHuggins-v2
+
+```yaml
+record_id: SA-M3-FloryHuggins-v2
+audit_kind: catalog_entry
+entry_id: M3-FloryHuggins
+module: ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean
+watched_files:
+  - ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean
+  - ChemPaperLib/Foundations/JensenConvexity.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M3-FloryHuggins-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 24
+audited_declarations:
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhFreeEnergy
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhDeriv1
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhDeriv2
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_nonneg_iff
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_pos_iff
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_neg_iff
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.phiCrit_mem_Ioo
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiSpinodal_sub_chiCrit
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiCrit_le_chiSpinodal
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiSpinodal_eq_chiCrit_iff
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv3_phiCrit
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.phiCrit_one
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiCrit_one
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.convexOn_fhFreeEnergy_of_le_chiCrit
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.strictConvexOn_fhFreeEnergy_of_lt_chiCrit
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.exists_spinodal_interval_of_chiCrit_lt
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.lattice_contact_enthalpy_per_site
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryMeanField_ratio_eq
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.stirling_log_choose_per_site_tendsto
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryHuggins_combinatorial_entropy_tendsto
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryHuggins_freeEnergy_thermodynamic_limit
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.singlePhase_unique_min_of_lt_chiCrit
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.commonTangent_requires_supercritical_chi
+  - ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.firstPrinciples_floryHuggins_witness
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 24 registered FQNs in `ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M3-FloryHuggins-v1` (`620b4b4b`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/JensenConvexity.lean`, `ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M3-FloryHuggins-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Incompressible binary mean-field lattice with random-mixing contact enthalpy (`lattice_contact_enthalpy_per_site` encodes random-mixing contact frequencies by definition); excludes chain correlations/self-avoiding walks, polydispersity, multicomponent mixtures, and binodal phase-coexistence construction.
+- **`evidence`**: Catalog entry `M3-FloryHuggins` (`Flory–Huggins polymer solution mixing free energy, spinodal curve and critical consolute point`, domain `PolymerAndSoftMatter`, kind `core_library`). Supersedes `SA-M3-FloryHuggins-v1` (`620b4b4b`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/JensenConvexity.lean`, `ChemPaperLib/PolymerAndSoftMatter/FloryHuggins.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.PolymerAndSoftMatter.FloryHuggins \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhFreeEnergy ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhDeriv1 ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.hasDerivAt_fhDeriv2 \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_nonneg_iff ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_pos_iff ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv2_neg_iff \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.phiCrit_mem_Ioo ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiSpinodal_sub_chiCrit ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiCrit_le_chiSpinodal \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiSpinodal_eq_chiCrit_iff ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.fhDeriv3_phiCrit ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.phiCrit_one \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.chiCrit_one ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.convexOn_fhFreeEnergy_of_le_chiCrit ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.strictConvexOn_fhFreeEnergy_of_lt_chiCrit \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.exists_spinodal_interval_of_chiCrit_lt ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.lattice_contact_enthalpy_per_site ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryMeanField_ratio_eq \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.stirling_log_choose_per_site_tendsto ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryHuggins_combinatorial_entropy_tendsto ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.floryHuggins_freeEnergy_thermodynamic_limit \
+  ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.singlePhase_unique_min_of_lt_chiCrit ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.commonTangent_requires_supercritical_chi ChemPaperLib.PolymerAndSoftMatter.FloryHuggins.firstPrinciples_floryHuggins_witness
+```
+
+### SA-M4-W16-TransitionStateTheory-v3
+
+```yaml
+record_id: SA-M4-W16-TransitionStateTheory-v3
+audit_kind: catalog_entry
+entry_id: M4-W16-TransitionStateTheory
+module: ChemPaperLib/Kinetics/TransitionStateTheory.lean
+watched_files:
+  - ChemPaperLib/Kinetics/TransitionStateTheory.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Kinetics/CollisionTheory.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W16-TransitionStateTheory-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.Kinetics.TransitionStateTheory.normalFlux_eq
+  - ChemPaperLib.Kinetics.TransitionStateTheory.surfaceRate_eq_partition
+  - ChemPaperLib.Kinetics.TransitionStateTheory.partitionRate_unit_condition
+  - ChemPaperLib.Kinetics.TransitionStateTheory.surfaceRate_eq_eyring
+  - ChemPaperLib.Kinetics.TransitionStateTheory.activationGibbs_decomposition
+  - ChemPaperLib.Kinetics.TransitionStateTheory.eyringPlot_affine_iff
+  - ChemPaperLib.Kinetics.TransitionStateTheory.eyringPlot_hasDerivAt
+  - ChemPaperLib.Kinetics.TransitionStateTheory.activationEntropy_from_intercept
+  - ChemPaperLib.Kinetics.TransitionStateTheory.transmission_entropy_counterexample
+  - ChemPaperLib.Kinetics.TransitionStateTheory.variableBarrier_nonaffine
+  - ChemPaperLib.Kinetics.TransitionStateTheory.apparentActivationEnergy_eq
+  - ChemPaperLib.Kinetics.TransitionStateTheory.collisionRate_eq_iff
+  - ChemPaperLib.Kinetics.TransitionStateTheory.microscopicReversibility
+  - ChemPaperLib.Kinetics.TransitionStateTheory.detailedBalance_iff
+  - ChemPaperLib.Kinetics.TransitionStateTheory.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/Kinetics/TransitionStateTheory.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W16-TransitionStateTheory-v2` (`d3ab7113`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Kinetics/CollisionTheory.lean`, `ChemPaperLib/Kinetics/TransitionStateTheory.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W16-TransitionStateTheory-v2` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Disclosed scope boundaries carry forward from `v1`: classical separable reaction coordinate with scalar transmission `κ ∈ [0, 1]` (excluding quantum tunneling, dynamical recrossing beyond scalar `κ`, and standard-state volume corrections in `E_a = ΔH‡ + R T`); `κ = 0` lies outside logarithmic Eyring-plot interpretation; `modelAssumptions_bridge` (line 293) is public in source but unregistered; the refactored `CollisionTheory.ModelAssumptions` constructor layout affects only callers of `CollisionTheory.ModelAssumptions` itself, not the scalar `CollisionTheory` calls inside `TransitionStateTheory`.
+- **`evidence`**: Catalog entry `M4-W16-TransitionStateTheory` (`Eyring transition state theory and activation parameters`, domain `Kinetics`, kind `core_library`). Supersedes `SA-M4-W16-TransitionStateTheory-v2` (`d3ab7113`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Kinetics/CollisionTheory.lean`, `ChemPaperLib/Kinetics/TransitionStateTheory.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.TransitionStateTheory \
+  ChemPaperLib.Kinetics.TransitionStateTheory.normalFlux_eq ChemPaperLib.Kinetics.TransitionStateTheory.surfaceRate_eq_partition ChemPaperLib.Kinetics.TransitionStateTheory.partitionRate_unit_condition \
+  ChemPaperLib.Kinetics.TransitionStateTheory.surfaceRate_eq_eyring ChemPaperLib.Kinetics.TransitionStateTheory.activationGibbs_decomposition ChemPaperLib.Kinetics.TransitionStateTheory.eyringPlot_affine_iff \
+  ChemPaperLib.Kinetics.TransitionStateTheory.eyringPlot_hasDerivAt ChemPaperLib.Kinetics.TransitionStateTheory.activationEntropy_from_intercept ChemPaperLib.Kinetics.TransitionStateTheory.transmission_entropy_counterexample \
+  ChemPaperLib.Kinetics.TransitionStateTheory.variableBarrier_nonaffine ChemPaperLib.Kinetics.TransitionStateTheory.apparentActivationEnergy_eq ChemPaperLib.Kinetics.TransitionStateTheory.collisionRate_eq_iff \
+  ChemPaperLib.Kinetics.TransitionStateTheory.microscopicReversibility ChemPaperLib.Kinetics.TransitionStateTheory.detailedBalance_iff ChemPaperLib.Kinetics.TransitionStateTheory.modelAssumptions_nonempty
+```
+
+### SA-M5-W33-DetailedBalance-v2
+
+```yaml
+record_id: SA-M5-W33-DetailedBalance-v2
+audit_kind: catalog_entry
+entry_id: M5-W33-DetailedBalance
+module: ChemPaperLib/Kinetics/DetailedBalance.lean
+watched_files:
+  - ChemPaperLib/Kinetics/DetailedBalance.lean
+  - ChemPaperLib/Dynamics/DetailedBalance.lean
+  - ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W33-DetailedBalance-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 19
+audited_declarations:
+  - ChemPaperLib.Kinetics.DetailedBalance.balanced_iff_directedChannels
+  - ChemPaperLib.Kinetics.DetailedBalance.velocity_eq_massActionVF
+  - ChemPaperLib.Kinetics.DetailedBalance.balanced_iff_log
+  - ChemPaperLib.Kinetics.DetailedBalance.logCycle_iff_potential
+  - ChemPaperLib.Kinetics.DetailedBalance.logCycle_iff_productCycle
+  - ChemPaperLib.Kinetics.DetailedBalance.exists_balanced_iff_productCycle
+  - ChemPaperLib.Kinetics.DetailedBalance.productCycle_iff_chemicalPotential
+  - ChemPaperLib.Kinetics.DetailedBalance.freeEnergy_nonneg
+  - ChemPaperLib.Kinetics.DetailedBalance.dissipation_nonneg
+  - ChemPaperLib.Kinetics.DetailedBalance.dissipation_eq_zero_iff
+  - ChemPaperLib.Kinetics.DetailedBalance.freeEnergy_hasDerivAt
+  - ChemPaperLib.Kinetics.DetailedBalance.freeEnergy_deriv_neg
+  - ChemPaperLib.Kinetics.DetailedBalance.steady_iff_balanced
+  - ChemPaperLib.Kinetics.DetailedBalance.balanced_unique
+  - ChemPaperLib.Kinetics.DetailedBalance.steady_unique
+  - ChemPaperLib.Kinetics.DetailedBalance.triangle_product_iff
+  - ChemPaperLib.Kinetics.DetailedBalance.triangle_closed_walks
+  - ChemPaperLib.Kinetics.DetailedBalance.triangle_consistent
+  - ChemPaperLib.Kinetics.DetailedBalance.triangle_inconsistent
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 19 registered FQNs in `ChemPaperLib/Kinetics/DetailedBalance.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W33-DetailedBalance-v1` (`620b4b4b`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/DetailedBalance.lean`, `ChemPaperLib/Kinetics/DetailedBalance.lean`, `ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W33-DetailedBalance-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Strictly positive concentrations and positive reversible mass-action rates only (no boundary equilibria). Uniqueness theorems establish at most one positive steady/balanced state per compatibility class without proving existence in every class or global asymptotic convergence. The Markov-generator closed-walk link (`triangle_closed_walks`) is a one-way implication restricted to the unimolecular 3-state triangle.
+- **`evidence`**: Catalog entry `M5-W33-DetailedBalance` (`Detailed balance, Wegscheider conditions and thermodynamic consistency`, domain `Kinetics`, kind `core_library`). Supersedes `SA-M5-W33-DetailedBalance-v1` (`620b4b4b`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/DetailedBalance.lean`, `ChemPaperLib/Kinetics/DetailedBalance.lean`, `ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.DetailedBalance \
+  ChemPaperLib.Kinetics.DetailedBalance.balanced_iff_directedChannels ChemPaperLib.Kinetics.DetailedBalance.velocity_eq_massActionVF ChemPaperLib.Kinetics.DetailedBalance.balanced_iff_log \
+  ChemPaperLib.Kinetics.DetailedBalance.logCycle_iff_potential ChemPaperLib.Kinetics.DetailedBalance.logCycle_iff_productCycle ChemPaperLib.Kinetics.DetailedBalance.exists_balanced_iff_productCycle \
+  ChemPaperLib.Kinetics.DetailedBalance.productCycle_iff_chemicalPotential ChemPaperLib.Kinetics.DetailedBalance.freeEnergy_nonneg ChemPaperLib.Kinetics.DetailedBalance.dissipation_nonneg \
+  ChemPaperLib.Kinetics.DetailedBalance.dissipation_eq_zero_iff ChemPaperLib.Kinetics.DetailedBalance.freeEnergy_hasDerivAt ChemPaperLib.Kinetics.DetailedBalance.freeEnergy_deriv_neg \
+  ChemPaperLib.Kinetics.DetailedBalance.steady_iff_balanced ChemPaperLib.Kinetics.DetailedBalance.balanced_unique ChemPaperLib.Kinetics.DetailedBalance.steady_unique \
+  ChemPaperLib.Kinetics.DetailedBalance.triangle_product_iff ChemPaperLib.Kinetics.DetailedBalance.triangle_closed_walks ChemPaperLib.Kinetics.DetailedBalance.triangle_consistent \
+  ChemPaperLib.Kinetics.DetailedBalance.triangle_inconsistent
+```
+
+### SA-M1-B1-v2
+
+```yaml
+record_id: SA-M1-B1-v2
+audit_kind: catalog_entry
+entry_id: M1-B1
+module: Papers/DeficiencyTheory
+watched_files:
+  - Papers/DeficiencyTheory/Birch.lean
+  - Papers/DeficiencyTheory/D1TAssembly.lean
+  - Papers/DeficiencyTheory/D1TGluing.lean
+  - Papers/DeficiencyTheory/D1TSignCompatibility.lean
+  - Papers/DeficiencyTheory/D1TSingleLinkage.lean
+  - Papers/DeficiencyTheory/DZTAssembly.lean
+  - Papers/DeficiencyTheory/DZTNoPosEq.lean
+  - Papers/DeficiencyTheory/DZTStability.lean
+  - Papers/DeficiencyTheory/Defs.lean
+  - Papers/DeficiencyTheory/DirectedLaplacian.lean
+  - Papers/DeficiencyTheory/README.md
+  - Papers/DeficiencyTheory/README.zh-CN.md
+  - Papers/DeficiencyTheory/Statement.lean
+  - ChemPaperLib/Dynamics/Flow.lean
+  - ChemPaperLib/Kinetics/MassAction.lean
+  - ChemPaperLib/Kinetics/Network.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M1-B1-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 8
+audited_declarations:
+  - Papers.DeficiencyTheory.dzt_not_weaklyReversible_no_posEquilibrium
+  - Papers.DeficiencyTheory.dzt_not_weaklyReversible_no_posPeriodic
+  - Papers.DeficiencyTheory.dzt_weaklyReversible_existsUnique_complexBalanced
+  - Papers.DeficiencyTheory.dzt_weaklyReversible_locallyAsymptoticallyStable
+  - Papers.DeficiencyTheory.dzt_weaklyReversible_no_nonconstant_posPeriodic
+  - Papers.DeficiencyTheory.d1t_existsUnique_of_exists_posEquilibrium
+  - Papers.DeficiencyTheory.d1t_atMostOne_posEquilibrium
+  - Papers.DeficiencyTheory.d1t_weaklyReversible_existsUnique
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 8 registered FQNs in `Papers/DeficiencyTheory` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M1-B1-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Kinetics/MassAction.lean`, `ChemPaperLib/Kinetics/Network.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M1-B1-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Isothermal mass-action only; non-isothermal reactors are explicitly out of scope (`README.md:65–67`). Results are combinatorial-structure + rate-positivity statements, no thermodynamic premise. Parallel reaction channels may carry independent positive rates. `deficiency` and `DeficiencyOneHypotheses` are computed from the Core library's complex/incidence maps, whose own faithfulness is covered by the `M1-Network`/`M1-MassAction`/`M1-Flow` core records.
+- **`evidence`**: Catalog entry `M1-B1` (`Feinberg Deficiency Zero and Deficiency One Theorems`, domain `Kinetics`, kind `paper`). Supersedes `SA-M1-B1-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Kinetics/MassAction.lean`, `ChemPaperLib/Kinetics/Network.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Papers.DeficiencyTheory.Statement \
+  Papers.DeficiencyTheory.dzt_not_weaklyReversible_no_posEquilibrium Papers.DeficiencyTheory.dzt_not_weaklyReversible_no_posPeriodic Papers.DeficiencyTheory.dzt_weaklyReversible_existsUnique_complexBalanced \
+  Papers.DeficiencyTheory.dzt_weaklyReversible_locallyAsymptoticallyStable Papers.DeficiencyTheory.dzt_weaklyReversible_no_nonconstant_posPeriodic Papers.DeficiencyTheory.d1t_existsUnique_of_exists_posEquilibrium \
+  Papers.DeficiencyTheory.d1t_atMostOne_posEquilibrium Papers.DeficiencyTheory.d1t_weaklyReversible_existsUnique
+```
+
+### SA-M1-B2-v2
+
+```yaml
+record_id: SA-M1-B2-v2
+audit_kind: catalog_entry
+entry_id: M1-B2
+module: Papers/ComplexBalancedGAC
+watched_files:
+  - Papers/ComplexBalancedGAC/AndersonPersistence.lean
+  - Papers/ComplexBalancedGAC/BalancedFlux.lean
+  - Papers/ComplexBalancedGAC/BoundedSpeedDescent.lean
+  - Papers/ComplexBalancedGAC/ComparatorAdapter.lean
+  - Papers/ComplexBalancedGAC/Defs.lean
+  - Papers/ComplexBalancedGAC/EntropyDissipation.lean
+  - Papers/ComplexBalancedGAC/GeneralGAC.lean
+  - Papers/ComplexBalancedGAC/MassActionODE.lean
+  - Papers/ComplexBalancedGAC/NetworkNormalization.lean
+  - Papers/ComplexBalancedGAC/PersistenceTransport.lean
+  - Papers/ComplexBalancedGAC/PositiveEquilibria.lean
+  - Papers/ComplexBalancedGAC/README.md
+  - Papers/ComplexBalancedGAC/README.zh-CN.md
+  - Papers/ComplexBalancedGAC/SingleLinkageGAC.lean
+  - Papers/ComplexBalancedGAC/Statement.lean
+  - Papers/ComplexBalancedGAC/StoichiometricClass.lean
+  - Papers/ComplexBalancedGAC/TopTier.lean
+  - Papers/ComplexBalancedGAC/WiufBoundaryFiniteness.lean
+  - Papers/ComplexBalancedGAC/WiufChetaevInequalities.lean
+  - Papers/ComplexBalancedGAC/WiufClassCoercivity.lean
+  - Papers/ComplexBalancedGAC/WiufExclusion.lean
+  - Papers/ComplexBalancedGAC/WiufFrozenBalance.lean
+  - Papers/ComplexBalancedGAC/WiufMainTheorem.lean
+  - ChemPaperLib/Dynamics/Flow.lean
+  - ChemPaperLib/Kinetics/MassAction.lean
+  - ComparatorChallenges/ComplexBalancedGAC.lean
+  - Conjectures/ComplexBalancedGAC.lean
+  - vendor/openai-math-persistence/lean/GAC/Persistence/BoundedPersistence.lean
+  - vendor/openai-math-persistence/lean/GAC/Persistence/Model/Network.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M1-B2-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 4
+audited_declarations:
+  - Papers.ComplexBalancedGAC.single_linkage_complex_balanced_gac
+  - Papers.ComplexBalancedGAC.wiuf_2026_complex_balanced_gac
+  - Papers.ComplexBalancedGAC.wiuf_2026_local_boundary_exclusion
+  - Papers.ComplexBalancedGAC.general_complex_balanced_gac
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 4 registered FQNs in `Papers/ComplexBalancedGAC` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M1-B2-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Kinetics/MassAction.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M1-B2-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Finite mass-action networks. The three GAC theorems have distinct hypothesis sets and are explicitly **not** a single result at increasing strength (`README.md:33–38`). `marpaia/crnt-lean` is acknowledged as independent prior art and is **not** depended on or audited. Regimes outside the stated hypotheses are separate generalization problems, not unproved cases (`README.md:75–77`).
+- **`evidence`**: Catalog entry `M1-B2` (`Complex-Balanced Global Attractor Conjecture`, domain `Kinetics`, kind `paper`). Supersedes `SA-M1-B2-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Kinetics/MassAction.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Papers.ComplexBalancedGAC.Statement Papers.ComplexBalancedGAC.single_linkage_complex_balanced_gac Papers.ComplexBalancedGAC.wiuf_2026_complex_balanced_gac Papers.ComplexBalancedGAC.wiuf_2026_local_boundary_exclusion Papers.ComplexBalancedGAC.general_complex_balanced_gac
+```
+
+### SA-M1-A2-v2
+
+```yaml
+record_id: SA-M1-A2-v2
+audit_kind: catalog_entry
+entry_id: M1-A2
+module: Papers/FrumkinMultistationarity
+watched_files:
+  - Papers/FrumkinMultistationarity/Bifurcation.lean
+  - Papers/FrumkinMultistationarity/Defs.lean
+  - Papers/FrumkinMultistationarity/Monostability.lean
+  - Papers/FrumkinMultistationarity/README.md
+  - Papers/FrumkinMultistationarity/README.zh-CN.md
+  - Papers/FrumkinMultistationarity/Statement.lean
+  - Papers/FrumkinMultistationarity/WitnessA6Eta0.lean
+  - ChemPaperLib/Dynamics/Flow.lean
+  - ChemPaperLib/SurfaceAndCatalysis/Simplex.lean
+  - ChemPaperLib/Thermodynamics/OpenThermodynamics.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M1-A2-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 11
+audited_declarations:
+  - Papers.FrumkinMultistationarity.frumkin_monostable_iff
+  - Papers.FrumkinMultistationarity.frumkin_network_global_convergence
+  - Papers.FrumkinMultistationarity.twoIntermJac_is_derivative
+  - Papers.FrumkinMultistationarity.twoInterm_cycle_affinity
+  - Papers.FrumkinMultistationarity.twoInterm_network_identification
+  - Papers.FrumkinMultistationarity.twoInterm_matrix_threshold
+  - Papers.FrumkinMultistationarity.twoInterm_steady_state_iff
+  - Papers.FrumkinMultistationarity.twoInterm_monostable_of_le_four
+  - Papers.FrumkinMultistationarity.twoInterm_global_convergence_of_le_four
+  - Papers.FrumkinMultistationarity.twoInterm_tristable_window_of_gt_four
+  - Papers.FrumkinMultistationarity.twoInterm_witness_a6_eta0
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 11 registered FQNs in `Papers/FrumkinMultistationarity` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M1-A2-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/SurfaceAndCatalysis/Simplex.lean`, `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M1-A2-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Mean-field lateral interactions (symmetric `G`); reduced coverage simplex. The monostability predicate is sufficient, not necessary (the companion `M4-A5` notes `twoIntermG 1` is monostable despite a negative diagonal). Hysteresis-free conclusions hold under the matrix condition; multistationarity is demonstrated only for the two-intermediate family.
+- **`evidence`**: Catalog entry `M1-A2` (`Global Stability and Multistationarity Thresholds for Frumkin/Temkin Lateral-Interaction Surface Networks`, domain `SurfaceAndCatalysis`, kind `paper`). Supersedes `SA-M1-A2-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/SurfaceAndCatalysis/Simplex.lean`, `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Papers.FrumkinMultistationarity.Statement \
+  Papers.FrumkinMultistationarity.frumkin_monostable_iff Papers.FrumkinMultistationarity.frumkin_network_global_convergence Papers.FrumkinMultistationarity.twoIntermJac_is_derivative \
+  Papers.FrumkinMultistationarity.twoInterm_cycle_affinity Papers.FrumkinMultistationarity.twoInterm_network_identification Papers.FrumkinMultistationarity.twoInterm_matrix_threshold \
+  Papers.FrumkinMultistationarity.twoInterm_steady_state_iff Papers.FrumkinMultistationarity.twoInterm_monostable_of_le_four Papers.FrumkinMultistationarity.twoInterm_global_convergence_of_le_four \
+  Papers.FrumkinMultistationarity.twoInterm_tristable_window_of_gt_four Papers.FrumkinMultistationarity.twoInterm_witness_a6_eta0
+```
+
+### SA-M4-A5-v2
+
+```yaml
+record_id: SA-M4-A5-v2
+audit_kind: catalog_entry
+entry_id: M4-A5
+module: Papers/NonIdealCRNT
+watched_files:
+  - Papers/NonIdealCRNT/Counterexample.lean
+  - Papers/NonIdealCRNT/Defs.lean
+  - Papers/NonIdealCRNT/FrumkinBridge.lean
+  - Papers/NonIdealCRNT/GeneralizedLyapunov.lean
+  - Papers/NonIdealCRNT/README.md
+  - Papers/NonIdealCRNT/README.zh-CN.md
+  - Papers/NonIdealCRNT/Statement.lean
+  - Papers/NonIdealCRNT/Uniqueness.lean
+  - ChemPaperLib/Dynamics/Flow.lean
+  - ChemPaperLib/Kinetics/MassAction.lean
+  - Papers/ComplexBalancedGAC/EntropyDissipation.lean
+  - Papers/ComplexBalancedGAC/Statement.lean
+  - Papers/FrumkinMultistationarity/Defs.lean
+  - Papers/FrumkinMultistationarity/Monostability.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-A5-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 24
+audited_declarations:
+  - Papers.NonIdealCRNT.nonIdealActivity_zero
+  - Papers.NonIdealCRNT.isNonIdealComplexBalanced_zero_iff
+  - Papers.NonIdealCRNT.nonIdealVF_zero
+  - Papers.NonIdealCRNT.nonIdeal_reduces_to_ideal_gac
+  - Papers.NonIdealCRNT.interQuad_nonneg
+  - Papers.NonIdealCRNT.hornJacksonTerm_nonneg
+  - Papers.NonIdealCRNT.hornJacksonTerm_eq_zero_iff
+  - Papers.NonIdealCRNT.hornJacksonEnergy_eq_zero_iff
+  - Papers.NonIdealCRNT.generalizedFreeEnergy_nonneg
+  - Papers.NonIdealCRNT.generalizedFreeEnergy_eq_zero_iff
+  - Papers.NonIdealCRNT.activityRatio_pos
+  - Papers.NonIdealCRNT.log_activityRatio_eq
+  - Papers.NonIdealCRNT.generalizedFreeEnergy_line
+  - Papers.NonIdealCRNT.laplacian_eq_inflow_sub_outflow
+  - Papers.NonIdealCRNT.dissipation_hasDerivAt
+  - Papers.NonIdealCRNT.dissipation_hasDerivWithinAt_zero
+  - Papers.NonIdealCRNT.dissipation_nonpos
+  - Papers.NonIdealCRNT.dissipation_eq_zero_iff
+  - Papers.NonIdealCRNT.nonIdealComplexBalanced_unique_pos
+  - Papers.NonIdealCRNT.nonIdealBalanced_witness_identity
+  - Papers.NonIdealCRNT.frumkinMonostableMatrix_of_psd
+  - Papers.NonIdealCRNT.curvature_twoInterm_dir
+  - Papers.NonIdealCRNT.curvature_twoInterm_dir_neg_iff
+  - Papers.NonIdealCRNT.nonWR_posEquilibrium_not_persistent
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 24 registered FQNs in `Papers/NonIdealCRNT` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-A5-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Kinetics/MassAction.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-A5-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Mean-field interaction matrix `G` (constant, composition-independent); thermodynamic loop-law filtering and composition-dependent `G` out of scope. Because `nonIdeal_reduces_to_ideal_gac` reuses `Papers.ComplexBalancedGAC` at `G = 0`, that single theorem inherits the vendored-persistence external boundary documented in `SA-M1-B2-v1`; the other 23 declarations are self-contained analytic/algebraic results. Statement file hash-locked in `scripts/statement_hashes.json`.
+- **`evidence`**: Catalog entry `M4-A5` (`Generalized Horn-Jackson dissipation and uniqueness for non-ideal complex-balanced networks`, domain `Kinetics`, kind `paper`). Supersedes `SA-M4-A5-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Kinetics/MassAction.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Papers.NonIdealCRNT.Statement \
+  Papers.NonIdealCRNT.nonIdealActivity_zero Papers.NonIdealCRNT.isNonIdealComplexBalanced_zero_iff Papers.NonIdealCRNT.nonIdealVF_zero \
+  Papers.NonIdealCRNT.nonIdeal_reduces_to_ideal_gac Papers.NonIdealCRNT.interQuad_nonneg Papers.NonIdealCRNT.hornJacksonTerm_nonneg \
+  Papers.NonIdealCRNT.hornJacksonTerm_eq_zero_iff Papers.NonIdealCRNT.hornJacksonEnergy_eq_zero_iff Papers.NonIdealCRNT.generalizedFreeEnergy_nonneg \
+  Papers.NonIdealCRNT.generalizedFreeEnergy_eq_zero_iff Papers.NonIdealCRNT.activityRatio_pos Papers.NonIdealCRNT.log_activityRatio_eq \
+  Papers.NonIdealCRNT.generalizedFreeEnergy_line Papers.NonIdealCRNT.laplacian_eq_inflow_sub_outflow Papers.NonIdealCRNT.dissipation_hasDerivAt \
+  Papers.NonIdealCRNT.dissipation_hasDerivWithinAt_zero Papers.NonIdealCRNT.dissipation_nonpos Papers.NonIdealCRNT.dissipation_eq_zero_iff \
+  Papers.NonIdealCRNT.nonIdealComplexBalanced_unique_pos Papers.NonIdealCRNT.nonIdealBalanced_witness_identity Papers.NonIdealCRNT.frumkinMonostableMatrix_of_psd \
+  Papers.NonIdealCRNT.curvature_twoInterm_dir Papers.NonIdealCRNT.curvature_twoInterm_dir_neg_iff Papers.NonIdealCRNT.nonWR_posEquilibrium_not_persistent
+```
+
+### SA-M4-A6-v2
+
+```yaml
+record_id: SA-M4-A6-v2
+audit_kind: catalog_entry
+entry_id: M4-A6
+module: Papers/NH3SynthesisMechanisms
+watched_files:
+  - Papers/NH3SynthesisMechanisms/Common.lean
+  - Papers/NH3SynthesisMechanisms/ElectroLiSEI.lean
+  - Papers/NH3SynthesisMechanisms/FalsificationKernel.lean
+  - Papers/NH3SynthesisMechanisms/FrumkinTemkin.lean
+  - Papers/NH3SynthesisMechanisms/MvKDegeneracy.lean
+  - Papers/NH3SynthesisMechanisms/README.md
+  - Papers/NH3SynthesisMechanisms/Statement.lean
+  - Papers/NH3SynthesisMechanisms/VolcanoDecoupling.lean
+  - ChemPaperLib/Electrochemistry/ButlerVolmer.lean
+  - ChemPaperLib/Electrochemistry/NernstEquation.lean
+  - ChemPaperLib/Kinetics/ArrheniusLaw.lean
+  - ChemPaperLib/OrganicAndInorganic/KineticIsotopeEffect.lean
+  - ChemPaperLib/SurfaceAndCatalysis/FowlerGuggenheim.lean
+  - ChemPaperLib/SurfaceAndCatalysis/MarsVanKrevelen.lean
+  - ChemPaperLib/SurfaceAndCatalysis/Simplex.lean
+  - ChemPaperLib/SurfaceAndCatalysis/TemkinIsotherm.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-A6-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 39
+audited_declarations:
+  - Papers.NH3SynthesisMechanisms.frumkin_equilibrium_exists_unique
+  - Papers.NH3SynthesisMechanisms.frumkin_coverage_cap_iff
+  - Papers.NH3SynthesisMechanisms.frumkin_strict_slope_and_log_deriv
+  - Papers.NH3SynthesisMechanisms.frumkin_pure_dissoc_order_exact
+  - Papers.NH3SynthesisMechanisms.frumkin_pure_dissoc_order_interval_bounds
+  - Papers.NH3SynthesisMechanisms.frumkin_h_assisted_order_exact_and_ceiling
+  - Papers.NH3SynthesisMechanisms.temkin_heterogeneous_pure_dissoc_order_neg
+  - Papers.NH3SynthesisMechanisms.single_site_volcano_ceiling
+  - Papers.NH3SynthesisMechanisms.electrochemical_che_overpotential_floor
+  - Papers.NH3SynthesisMechanisms.bifunctional_minimax_and_breakthrough_iff
+  - Papers.NH3SynthesisMechanisms.bifunctional_tof_general_comparison
+  - Papers.NH3SynthesisMechanisms.bifunctional_tof_beats_sabatier_peak_symmetric
+  - Papers.NH3SynthesisMechanisms.mvk_vacancy_equilibrium_orders
+  - Papers.NH3SynthesisMechanisms.mvk_order_elimination_invariant
+  - Papers.NH3SynthesisMechanisms.mvk_m0_m1_matched_beta_gamma_gap
+  - Papers.NH3SynthesisMechanisms.mvk_m0_shared_kv_identity
+  - Papers.NH3SynthesisMechanisms.mvk_prereduced_transient_nier_separability
+  - Papers.NH3SynthesisMechanisms.sei_fe_from_fluxes
+  - Papers.NH3SynthesisMechanisms.aqueous_her_suppression_and_sei_threshold
+  - Papers.NH3SynthesisMechanisms.loss_ratio_and_share_from_fluxes
+  - Papers.NH3SynthesisMechanisms.loss_ratio_to_share
+  - Papers.NH3SynthesisMechanisms.loss_share_to_ratio
+  - Papers.NH3SynthesisMechanisms.li_sei_parasitic_fe_supremum
+  - Papers.NH3SynthesisMechanisms.sei_ceiling_requires_vanishing_flux
+  - Papers.NH3SynthesisMechanisms.sei_loss_disjoint_threshold
+  - Papers.NH3SynthesisMechanisms.sei_six_percent_ratio_overlap
+  - Papers.NH3SynthesisMechanisms.sei_critical_ratio_endpoint
+  - Papers.NH3SynthesisMechanisms.sei_eight_percent_ratio_disjoint
+  - Papers.NH3SynthesisMechanisms.lih_competing_branch_fe_ceiling
+  - Papers.NH3SynthesisMechanisms.lih_fe_ceiling_strict_anti
+  - Papers.NH3SynthesisMechanisms.underpotential_window_width
+  - Papers.NH3SynthesisMechanisms.bulk_li0_vs_underpotential_alloy_separability
+  - Papers.NH3SynthesisMechanisms.rat_disjoint_witness_sound
+  - Papers.NH3SynthesisMechanisms.box_cover_contrapositive_falsification_linear
+  - Papers.NH3SynthesisMechanisms.box_cover_contrapositive_falsification_log
+  - Papers.NH3SynthesisMechanisms.robust_low_pressure_order_separation_bound
+  - Papers.NH3SynthesisMechanisms.uniform_low_pressure_gap_iff
+  - Papers.NH3SynthesisMechanisms.harmonic_ratio_realization
+  - Papers.NH3SynthesisMechanisms.single_point_inverse_kie_unidentifiable_zpe
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 39 registered FQNs in `Papers/NH3SynthesisMechanisms` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-A6-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Electrochemistry/ButlerVolmer.lean`, `ChemPaperLib/Electrochemistry/NernstEquation.lean`, `ChemPaperLib/Kinetics/ArrheniusLaw.lean`, `ChemPaperLib/OrganicAndInorganic/KineticIsotopeEffect.lean`, and 4 additional watched file(s)) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-A6-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Mean-field Fowler–Guggenheim lateral interactions; continuous (not discrete) Temkin rank weight; one electron per CHE step; series kinetics with constant Arrhenius prefactors for TOF; fixed Butler–Volmer factors and adsorption constants as proton activity varies; single retained harmonic mode for zero-point isotope effects; algebraic FE at fixed proton activity. Commit-scope boundary: PR #71 additions (`Papers/NH3SynthesisMechanisms/README.zh-CN.md` and `paper/*`) were added after `32cb8005` and lie outside this `32cb8005` audit scope.
+- **`evidence`**: Catalog entry `M4-A6` (`Ammonia Synthesis Mechanisms`, domain `SurfaceAndCatalysis`, kind `paper`). Supersedes `SA-M4-A6-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Electrochemistry/ButlerVolmer.lean`, `ChemPaperLib/Electrochemistry/NernstEquation.lean`, `ChemPaperLib/Kinetics/ArrheniusLaw.lean`, `ChemPaperLib/OrganicAndInorganic/KineticIsotopeEffect.lean`, and 4 additional watched file(s). The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Papers.NH3SynthesisMechanisms.Statement \
+  Papers.NH3SynthesisMechanisms.frumkin_equilibrium_exists_unique Papers.NH3SynthesisMechanisms.frumkin_coverage_cap_iff Papers.NH3SynthesisMechanisms.frumkin_strict_slope_and_log_deriv \
+  Papers.NH3SynthesisMechanisms.frumkin_pure_dissoc_order_exact Papers.NH3SynthesisMechanisms.frumkin_pure_dissoc_order_interval_bounds Papers.NH3SynthesisMechanisms.frumkin_h_assisted_order_exact_and_ceiling \
+  Papers.NH3SynthesisMechanisms.temkin_heterogeneous_pure_dissoc_order_neg Papers.NH3SynthesisMechanisms.single_site_volcano_ceiling Papers.NH3SynthesisMechanisms.electrochemical_che_overpotential_floor \
+  Papers.NH3SynthesisMechanisms.bifunctional_minimax_and_breakthrough_iff Papers.NH3SynthesisMechanisms.bifunctional_tof_general_comparison Papers.NH3SynthesisMechanisms.bifunctional_tof_beats_sabatier_peak_symmetric \
+  Papers.NH3SynthesisMechanisms.mvk_vacancy_equilibrium_orders Papers.NH3SynthesisMechanisms.mvk_order_elimination_invariant Papers.NH3SynthesisMechanisms.mvk_m0_m1_matched_beta_gamma_gap \
+  Papers.NH3SynthesisMechanisms.mvk_m0_shared_kv_identity Papers.NH3SynthesisMechanisms.mvk_prereduced_transient_nier_separability Papers.NH3SynthesisMechanisms.sei_fe_from_fluxes \
+  Papers.NH3SynthesisMechanisms.aqueous_her_suppression_and_sei_threshold Papers.NH3SynthesisMechanisms.loss_ratio_and_share_from_fluxes Papers.NH3SynthesisMechanisms.loss_ratio_to_share \
+  Papers.NH3SynthesisMechanisms.loss_share_to_ratio Papers.NH3SynthesisMechanisms.li_sei_parasitic_fe_supremum Papers.NH3SynthesisMechanisms.sei_ceiling_requires_vanishing_flux \
+  Papers.NH3SynthesisMechanisms.sei_loss_disjoint_threshold Papers.NH3SynthesisMechanisms.sei_six_percent_ratio_overlap Papers.NH3SynthesisMechanisms.sei_critical_ratio_endpoint \
+  Papers.NH3SynthesisMechanisms.sei_eight_percent_ratio_disjoint Papers.NH3SynthesisMechanisms.lih_competing_branch_fe_ceiling Papers.NH3SynthesisMechanisms.lih_fe_ceiling_strict_anti \
+  Papers.NH3SynthesisMechanisms.underpotential_window_width Papers.NH3SynthesisMechanisms.bulk_li0_vs_underpotential_alloy_separability Papers.NH3SynthesisMechanisms.rat_disjoint_witness_sound \
+  Papers.NH3SynthesisMechanisms.box_cover_contrapositive_falsification_linear Papers.NH3SynthesisMechanisms.box_cover_contrapositive_falsification_log Papers.NH3SynthesisMechanisms.robust_low_pressure_order_separation_bound \
+  Papers.NH3SynthesisMechanisms.uniform_low_pressure_gap_iff Papers.NH3SynthesisMechanisms.harmonic_ratio_realization Papers.NH3SynthesisMechanisms.single_point_inverse_kie_unidentifiable_zpe
+```
+
+### SA-M1-GAC-Conjecture-v2
+
+```yaml
+record_id: SA-M1-GAC-Conjecture-v2
+audit_kind: catalog_entry
+entry_id: M1-GAC-Conjecture
+module: Conjectures/ComplexBalancedGAC.lean
+watched_files:
+  - Conjectures/ComplexBalancedGAC.lean
+  - Papers/ComplexBalancedGAC/ComparatorAdapter.lean
+  - ChemPaperLib/Dynamics/Flow.lean
+  - ChemPaperLib/Kinetics/MassAction.lean
+  - ComparatorChallenges/ComplexBalancedGAC.lean
+  - Papers/ComplexBalancedGAC/GeneralGAC.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M1-GAC-Conjecture-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 1
+audited_declarations:
+  - Papers.ComplexBalancedGAC.ComparatorAdapter.conjectures_complexBalancedGAC
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 1 registered FQNs in `Conjectures/ComplexBalancedGAC.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M1-GAC-Conjecture-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Kinetics/MassAction.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M1-GAC-Conjecture-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: the registered proof's hard content lives in a **vendored third-party library** `GACPersistence` (`vendor/openai-math-persistence/lean/GAC/Persistence/`, lakefile `srcDir` remap, module root `GAC.Persistence.BoundedPersistence`). It is kernel-checked Lean (not an axiom), so it is inside the kernel boundary — but it is not re-derived or theorem-by-theorem audited in this repo. The proof is a standard Horn–Jackson/LaSalle bounded-speed-descent argument (`GeneralGAC.lean`) whose single non-trivial input is `persistent_solution` (`PersistenceTransport.lean:34`), which calls the vendored `GAC.Persistence.bounded_persistent_of_weaklyReversible`.
+- **`evidence`**: Catalog entry `M1-GAC-Conjecture` (`Complex-balanced global attractor conjecture`, domain `Kinetics`, kind `conjecture`). Supersedes `SA-M1-GAC-Conjecture-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Kinetics/MassAction.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Papers.ComplexBalancedGAC.ComparatorAdapter Papers.ComplexBalancedGAC.ComparatorAdapter.conjectures_complexBalancedGAC
+```
+
+### SA-Electrochemistry-TafelIdentifiability-v2
+
+```yaml
+record_id: SA-Electrochemistry-TafelIdentifiability-v2
+audit_kind: catalog_entry
+entry_id: Electrochemistry-TafelIdentifiability
+module: ChemPaperLib/Electrochemistry/TafelIdentifiability
+watched_files:
+  - ChemPaperLib/Electrochemistry/TafelIdentifiability/AssumptionLedger.lean
+  - ChemPaperLib/Electrochemistry/TafelIdentifiability/ECModel.lean
+  - ChemPaperLib/Electrochemistry/TafelIdentifiability/EvidenceBounds.lean
+  - ChemPaperLib/Electrochemistry/TafelIdentifiability/Foundations.lean
+  - ChemPaperLib/Electrochemistry/TafelIdentifiability/FrumkinModel.lean
+  - ChemPaperLib/Electrochemistry/TafelIdentifiability/Main.lean
+  - ChemPaperLib/Electrochemistry/TafelIdentifiability/MultistepModel.lean
+  - ChemPaperLib/Electrochemistry/TafelIdentifiability/NonUniqueness.lean
+  - ChemPaperLib/Electrochemistry/TafelIdentifiability/README.md
+  - ChemPaperLib/Electrochemistry/TafelIdentifiability/README.zh-CN.md
+  - ChemPaperLib/Electrochemistry/TafelIdentifiability/VHModel.lean
+  - ChemPaperLib/Electrochemistry/TafelIdentifiability/VTModel.lean
+  - ChemPaperLib/Electrochemistry/ButlerVolmer.lean
+  - ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+  - ChemPaperLib/SurfaceAndCatalysis/Simplex.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-Electrochemistry-TafelIdentifiability-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 240
+audited_declarations:
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.decadeVoltage_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_eq_of_hasDerivAt
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.hasDerivAt_log_of_hasDerivAt
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.hasDerivAt_log10Current_eq_inv_localTafelSlope
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.localTafelSlope_eq_decadeVoltage_div_alpha
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.localTafelSlope_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_120
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_60
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_40
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_30
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.log_ten_bounds
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_decadeVoltage_bounds
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_tafel_120_bounds
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_tafel_40_bounds
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_tafel_30_bounds
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_mul
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_const_mul
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_pow
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_div
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_bvForward
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_bvReverse
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_eq_of_eq_fun
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_eq_of_hasDerivAt
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_mul
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_const_mul
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_pow
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_div
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_eq_of_eq_fun
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_overpotential_shift
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_reverse_correction
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reverse_correction_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reverse_correction_le_of_exp_le
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich_eq_ratio
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich_lt
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich_tendsto_zero
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK1p_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK1m_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK2p_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK2m_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK1p
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK1m
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK2p
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK2m
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_mem_Ioo
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_openSimplex
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_rate_balance
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_unique
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_eq_closed_form
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_factor_backReaction
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_eq_zero_at_eq
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_pos_of_eta_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhIrrev2Current_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhIrrev2Current_eta
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhIrrev2Current_c
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhIrrev2Current
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.reactionOrder_vhIrrev2Current
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhSteadyCurrent_of_consistent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhIrrev2Current_tendsto_atTop
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhIrrev2Current_tendsto_atTop
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhSteadyCurrent_tendsto_atTop
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecK1p_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecK1m_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_mem_Ioo
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_openSimplex
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_rate_balance
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_unique
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_eq_closed_form
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_eq_zero_at_eq
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_factor_backReaction
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_pos_of_eta_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Current_eq_kc_mul_theta
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Current_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Current_eta
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Current_c
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecIrrev2Current
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.reactionOrder_ecIrrev2Current_eq_ratio
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.reactionOrder_ecIrrev2Current
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecIrrev2Current_strictAnti
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Current_tendsto_plateau
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecIrrev2Current_tendsto_zero
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecSteadyCurrent_of_consistent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Theta
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Theta_deriv_peak_lt_quarter
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_solves_balance
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_mem_Ioo
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_openSimplex
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_unique
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyCurrent_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.hasDerivAt_vtSteadyTheta
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.apparentAlpha_vtSteadyCurrent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtQETheta_eq_of_site_balance
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.apparentAlpha_vtQECurrent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.reactionOrder_vtQECurrent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtQETheta_eq_half_at
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtQETheta_eq_quarter_at
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_lt_qe
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_qe_error_bound
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_tendsto_one_atTop
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyCurrent_tendsto_plateau
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.apparentAlpha_vtSteadyCurrent_tendsto_zero
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_qe_tendsto
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyAlpha_qe_tendsto
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinPhi
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_deriv_eq
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_deriv_ge
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_lower_lipschitz
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_strictMonoOn
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_tendsto_atBot_zero
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_tendsto_atTop_one
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_existsUnique
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhiInv_spec
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhiInv_lipschitz
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.continuous_frumkinPhiInv
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinPhiInv
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_spec
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_existsUnique
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_lipschitz_eta
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.continuous_frumkinTheta_eta
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.continuousOn_frumkinTheta_c
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinTheta_eta
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinTheta_c
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_tendsto_one_atTop
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_eq_half_iff
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_eq_half_at
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_eq_langmuir_of_g_zero
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_equilibrium_deriv_peak
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_equilibrium_deriv_peak_eq_iff_eta
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinActivity_eq_of_assumptions
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinVTCurrent_eq
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinECCurrent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.reactionOrder_frumkinECCurrent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVTCurrent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.reactionOrder_frumkinVTCurrent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVHCurrent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.reactionOrder_frumkinVHCurrent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_alpha_half_coverage
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_alpha_half_coverage_symmetric
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_matched_coverage_anchor
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_temkin_window
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinECCurrent_tendsto_plateau
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinVTCurrent_tendsto_plateau
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinVHCurrent_tendsto_atTop
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinECCurrent_tendsto_zero
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVTCurrent_tendsto_zero
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVHCurrent_tendsto_beta
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_coupled_ec_existsUnique
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinCoupledECTheta_spec
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_coupled_ec_tendsto_qe
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_eq_of_site_balance
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_mem_Ioo
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_openSimplex
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStateMultistepCurrent_pos
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.hasDerivAt_twoStatePreTheta_eta
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.hasDerivAt_twoStatePreTheta_c
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_twoStateMultistep
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.reactionOrder_twoStateMultistep
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_twoStateMultistep_lt_stoich
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_tendsto_one_atTop
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_twoStateMultistep_tendsto_atTop
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeStateTheta2_eq
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeStateTheta2_eq_of_site_balance
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_threeStateMultistep
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_vs_twoState_alpha_diff
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_vs_twoState_alpha_le
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_zero_slope_error_with_large_theta1
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_zero_slope_error_example
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_volmer_assumptions
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_heyrovsky_sat_assumptions
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_highCoverage_vh
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_60_from_ec_assumptions
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_60_from_temkin_vt_assumptions
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_60_from_temkin_vh_assumptions
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_40_from_vh_assumptions
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_30_from_vt_assumptions
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_30_from_vt_coupled_assumptions
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.consistent_window_ec_60
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.consistent_window_vh_40
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_symmetricBarrier_shifts_singleStep_and_vh_limit
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_lowCoverage_bends_vt_qe
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_quasiEquilibrium_vh_gap
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_idealLangmuir_matched_coverage_vt
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_irreversibleRDS_inflates_alpha
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_noMassTransport_deflates_alpha
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.idealLangmuir_reduces_frumkin_to_langmuir
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.nonideal_repulsive_vt_matches_ideal_iff
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.backReaction_error_le_of_negligible
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.kouteckyLevich_relative_drop_of_smallMassTransport
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDualityVolmer_consistent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDualityHeyrovskySat_consistent
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_current_eq
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_apparentAlpha_eq
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_reactionOrder_eq
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_theta_sum_one
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_theta_strict_separation
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_highEta_limits
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_120_three_way_collision
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_60_three_way_collision
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_40_three_way_collision
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_collision_coverages
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_30_two_way_collision
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_60_ec_vs_temkinVT
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_40_vh_vs_vt
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_120_vh_duality
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.cardinal_tafel_non_identifiable
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.localTafelSlope_not_unique_within_eps
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.singleStepBVForward_alpha_bounds
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_singleStepBVForward_of_alpha_ge_one
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_singleStepBVForward_of_slope_le_decadeVoltage
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.ecIrrev2_alpha_strict_bounds
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_ecIrrev2_of_alpha_ge_one
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.vhIrrev2_alpha_strict_bounds
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vhIrrev2_of_alpha_ge_two
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vhIrrev2_of_prior_beta_bound
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.vtSteady_alpha_strict_bounds
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vtSteady_of_alpha_ge_two
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vtQE_of_alpha_ge_two
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.frumkinVT_nonneg_g_alpha_bounds
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.twoStateMultistep_stoich_lower_bound
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.reversible_falsification_with_backReaction_budget
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_reversible_of_alpha_ge_adjusted_bound
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.ecSteady_alpha_lt_backReaction_budget
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.vhSteady_alpha_lt_backReaction_budget
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.equal_2d_currents_indistinguishable_by_alpha_and_order
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.reactionOrder_separates_temkinVH_from_ec_and_temkinVT
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.reactionOrder_separates_temkinEC_from_vh_irrev2
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.highEta_separates_chemical_from_electrochemical_rds
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.highEta_eventually_separates_kinetic_currents
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.coverage_separates_complementary_regimes
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.equilibrium_peak_separates_langmuir_from_repulsive_frumkin
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.vh_duality_breaks_only_with_coverage
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.sixty_mV_degeneracy_resolution
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.forty_mV_degeneracy_resolution
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.one_twenty_mV_degeneracy_resolution
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.tafel_evidence_summary
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.modelAssumptions_bridge
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmarkObservables_grounded
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmark_five_observable_separation
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmark_minimal_separating_observable
+  - ChemPaperLib.Electrochemistry.TafelIdentifiability.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 240 registered FQNs in `ChemPaperLib/Electrochemistry/TafelIdentifiability` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-Electrochemistry-TafelIdentifiability-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Electrochemistry/ButlerVolmer.lean`, `ChemPaperLib/Electrochemistry/TafelIdentifiability/AssumptionLedger.lean`, `ChemPaperLib/Electrochemistry/TafelIdentifiability/ECModel.lean`, `ChemPaperLib/Electrochemistry/TafelIdentifiability/EvidenceBounds.lean`, and 9 additional watched file(s)) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-Electrochemistry-TafelIdentifiability-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Disclosed interpretive scope caveats: (1) `apparentAlpha` and `reactionOrder` are formal Lean `deriv` logarithmic-derivative ratios that coincide with physical transfer coefficients / reaction orders only where `current > 0` (`vhDuality_apparentAlpha_eq` and `FrumkinModel:161–165` hold formally even at non-positive points where `Real.log` lacks positive-activity interpretation, explicitly guarded by `current_pos` in physical claims);
+- **`evidence`**: Catalog entry `Electrochemistry-TafelIdentifiability` (`Mechanistic non-uniqueness of Tafel slopes, explicit assumption ledger, and identifiability-breaking observables`, domain `Electrochemistry`, kind `core_library`). Supersedes `SA-Electrochemistry-TafelIdentifiability-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Electrochemistry/ButlerVolmer.lean`, `ChemPaperLib/Electrochemistry/TafelIdentifiability/AssumptionLedger.lean`, `ChemPaperLib/Electrochemistry/TafelIdentifiability/ECModel.lean`, `ChemPaperLib/Electrochemistry/TafelIdentifiability/EvidenceBounds.lean`, and 9 additional watched file(s). The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.decadeVoltage_pos ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_eq_of_hasDerivAt ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.hasDerivAt_log_of_hasDerivAt \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.hasDerivAt_log10Current_eq_inv_localTafelSlope ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.localTafelSlope_eq_decadeVoltage_div_alpha ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.localTafelSlope_pos \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_120 ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_60 ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_40 \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.cardinal_tafel_30 ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.log_ten_bounds ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_decadeVoltage_bounds \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_tafel_120_bounds ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_tafel_40_bounds ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.room_temp_tafel_30_bounds \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_mul ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_const_mul ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_pow \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_div ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_bvForward ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_bvReverse \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_eq_of_eq_fun ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_eq_of_hasDerivAt ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_mul \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_const_mul ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_pow ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_div \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_eq_of_eq_fun ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reactionOrder_overpotential_shift ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_reverse_correction \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reverse_correction_pos ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.reverse_correction_le_of_exp_le ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich_eq_ratio \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich_lt ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations.apparentAlpha_kouteckyLevich_tendsto_zero
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK1p_pos ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK1m_pos ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK2p_pos \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhK2m_pos ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK1p ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK1m \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK2p ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhK2m ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_mem_Ioo \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_openSimplex ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_rate_balance ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyTheta_unique \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_eq_closed_form ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_factor_backReaction ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_eq_zero_at_eq \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhSteadyCurrent_pos_of_eta_pos ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhIrrev2Current_pos ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhIrrev2Current_eta \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.hasDerivAt_vhIrrev2Current_c ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhIrrev2Current ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.reactionOrder_vhIrrev2Current \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhSteadyCurrent_of_consistent ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhIrrev2Current_tendsto_atTop ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.vhIrrev2Current_tendsto_atTop \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel.apparentAlpha_vhSteadyCurrent_tendsto_atTop
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecK1p_pos ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecK1m_pos ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_mem_Ioo \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_openSimplex ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_rate_balance ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyTheta_unique \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_eq_closed_form ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_eq_zero_at_eq ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_factor_backReaction \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecSteadyCurrent_pos_of_eta_pos ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Current_eq_kc_mul_theta ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Current_pos \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Current_eta ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Current_c ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecIrrev2Current \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.reactionOrder_ecIrrev2Current_eq_ratio ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.reactionOrder_ecIrrev2Current ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecIrrev2Current_strictAnti \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Current_tendsto_plateau ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecIrrev2Current_tendsto_zero ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.apparentAlpha_ecSteadyCurrent_of_consistent \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.hasDerivAt_ecIrrev2Theta ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel.ecIrrev2Theta_deriv_peak_lt_quarter
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_solves_balance ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_mem_Ioo ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_openSimplex \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_unique ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyCurrent_pos ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.hasDerivAt_vtSteadyTheta \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.apparentAlpha_vtSteadyCurrent ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtQETheta_eq_of_site_balance ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.apparentAlpha_vtQECurrent \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.reactionOrder_vtQECurrent ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtQETheta_eq_half_at ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtQETheta_eq_quarter_at \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_lt_qe ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_qe_error_bound ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_tendsto_one_atTop \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyCurrent_tendsto_plateau ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.apparentAlpha_vtSteadyCurrent_tendsto_zero ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyTheta_qe_tendsto \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel.vtSteadyAlpha_qe_tendsto
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinPhi ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_deriv_eq ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_deriv_ge \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_lower_lipschitz ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_strictMonoOn ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_tendsto_atBot_zero \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_tendsto_atTop_one ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhi_existsUnique ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhiInv_spec \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinPhiInv_lipschitz ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.continuous_frumkinPhiInv ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinPhiInv \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_spec ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_existsUnique ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_lipschitz_eta \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.continuous_frumkinTheta_eta ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.continuousOn_frumkinTheta_c ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinTheta_eta \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.hasDerivAt_frumkinTheta_c ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_tendsto_one_atTop ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_eq_half_iff \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_eq_half_at ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinTheta_eq_langmuir_of_g_zero ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_equilibrium_deriv_peak \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_equilibrium_deriv_peak_eq_iff_eta ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinActivity_eq_of_assumptions ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinVTCurrent_eq \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinECCurrent ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.reactionOrder_frumkinECCurrent ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVTCurrent \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.reactionOrder_frumkinVTCurrent ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVHCurrent ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.reactionOrder_frumkinVHCurrent \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_alpha_half_coverage ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_alpha_half_coverage_symmetric ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_matched_coverage_anchor \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_temkin_window ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinECCurrent_tendsto_plateau ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinVTCurrent_tendsto_plateau \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinVHCurrent_tendsto_atTop ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinECCurrent_tendsto_zero ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVTCurrent_tendsto_zero \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.apparentAlpha_frumkinVHCurrent_tendsto_beta ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_coupled_ec_existsUnique ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkinCoupledECTheta_spec \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel.frumkin_coupled_ec_tendsto_qe
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_eq_of_site_balance ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_mem_Ioo ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_openSimplex \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStateMultistepCurrent_pos ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.hasDerivAt_twoStatePreTheta_eta ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.hasDerivAt_twoStatePreTheta_c \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_twoStateMultistep ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.reactionOrder_twoStateMultistep ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_twoStateMultistep_lt_stoich \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.twoStatePreTheta_tendsto_one_atTop ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_twoStateMultistep_tendsto_atTop ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeStateTheta2_eq \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeStateTheta2_eq_of_site_balance ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.apparentAlpha_threeStateMultistep ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_vs_twoState_alpha_diff \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_vs_twoState_alpha_le ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_zero_slope_error_with_large_theta1 ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel.threeState_zero_slope_error_example
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_volmer_assumptions ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_heyrovsky_sat_assumptions ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_120_from_highCoverage_vh \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_60_from_ec_assumptions ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_60_from_temkin_vt_assumptions ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_60_from_temkin_vh_assumptions \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_40_from_vh_assumptions ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_30_from_vt_assumptions ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.tafel_30_from_vt_coupled_assumptions \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.consistent_window_ec_60 ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.consistent_window_vh_40 ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_symmetricBarrier_shifts_singleStep_and_vh_limit \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_lowCoverage_bends_vt_qe ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_quasiEquilibrium_vh_gap ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_idealLangmuir_matched_coverage_vt \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_irreversibleRDS_inflates_alpha ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.drop_noMassTransport_deflates_alpha ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.idealLangmuir_reduces_frumkin_to_langmuir \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.nonideal_repulsive_vt_matches_ideal_iff ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.backReaction_error_le_of_negligible ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger.kouteckyLevich_relative_drop_of_smallMassTransport
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDualityVolmer_consistent ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDualityHeyrovskySat_consistent ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_current_eq \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_apparentAlpha_eq ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_reactionOrder_eq ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_theta_sum_one \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_theta_strict_separation ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.vhDuality_highEta_limits ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_120_three_way_collision \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_60_three_way_collision ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_40_three_way_collision ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.exact_collision_coverages \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_30_two_way_collision ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_60_ec_vs_temkinVT ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_40_vh_vs_vt \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.approx_120_vh_duality ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.cardinal_tafel_non_identifiable ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness.localTafelSlope_not_unique_within_eps
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.singleStepBVForward_alpha_bounds ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_singleStepBVForward_of_alpha_ge_one ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_singleStepBVForward_of_slope_le_decadeVoltage \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.ecIrrev2_alpha_strict_bounds ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_ecIrrev2_of_alpha_ge_one ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.vhIrrev2_alpha_strict_bounds \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vhIrrev2_of_alpha_ge_two ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vhIrrev2_of_prior_beta_bound ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.vtSteady_alpha_strict_bounds \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vtSteady_of_alpha_ge_two ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_vtQE_of_alpha_ge_two ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.frumkinVT_nonneg_g_alpha_bounds \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.twoStateMultistep_stoich_lower_bound ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.reversible_falsification_with_backReaction_budget ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.falsify_reversible_of_alpha_ge_adjusted_bound \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.ecSteady_alpha_lt_backReaction_budget ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.vhSteady_alpha_lt_backReaction_budget ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.equal_2d_currents_indistinguishable_by_alpha_and_order \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.reactionOrder_separates_temkinVH_from_ec_and_temkinVT ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.reactionOrder_separates_temkinEC_from_vh_irrev2 ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.highEta_separates_chemical_from_electrochemical_rds \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.highEta_eventually_separates_kinetic_currents ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.coverage_separates_complementary_regimes ChemPaperLib.Electrochemistry.TafelIdentifiability.EvidenceBounds.equilibrium_peak_separates_langmuir_from_repulsive_frumkin
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.TafelIdentifiability.Main \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.vh_duality_breaks_only_with_coverage ChemPaperLib.Electrochemistry.TafelIdentifiability.sixty_mV_degeneracy_resolution ChemPaperLib.Electrochemistry.TafelIdentifiability.forty_mV_degeneracy_resolution \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.one_twenty_mV_degeneracy_resolution ChemPaperLib.Electrochemistry.TafelIdentifiability.tafel_evidence_summary ChemPaperLib.Electrochemistry.TafelIdentifiability.modelAssumptions_bridge \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmarkObservables_grounded ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmark_five_observable_separation ChemPaperLib.Electrochemistry.TafelIdentifiability.benchmark_minimal_separating_observable \
+  ChemPaperLib.Electrochemistry.TafelIdentifiability.modelAssumptions_nonempty
+```
+
+### SA-M3-VariationalPrinciple-v2
+
+```yaml
+record_id: SA-M3-VariationalPrinciple-v2
+audit_kind: catalog_entry
+entry_id: M3-VariationalPrinciple
+module: ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean
+watched_files:
+  - ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M3-VariationalPrinciple-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 8
+audited_declarations:
+  - ChemPaperLib.QuantumChemistry.VariationalPrinciple.rayleigh_ge_groundEnergy
+  - ChemPaperLib.QuantumChemistry.VariationalPrinciple.localExtremum_is_eigenvector
+  - ChemPaperLib.QuantumChemistry.VariationalPrinciple.rayleigh_eq_groundEnergy_iff
+  - ChemPaperLib.QuantumChemistry.VariationalPrinciple.groundEnergy_attained
+  - ChemPaperLib.QuantumChemistry.VariationalPrinciple.stationaryPoint_is_eigenvector
+  - ChemPaperLib.QuantumChemistry.VariationalPrinciple.excited_state_bound
+  - ChemPaperLib.QuantumChemistry.VariationalPrinciple.secular_two
+  - ChemPaperLib.QuantumChemistry.VariationalPrinciple.hellmann_feynman
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 8 registered FQNs in `ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M3-VariationalPrinciple-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M3-VariationalPrinciple-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M3-VariationalPrinciple` (`Rayleigh-Ritz variational principle, secular bounds and Hellmann-Feynman theorem`, domain `QuantumChemistry`, kind `core_library`). Supersedes `SA-M3-VariationalPrinciple-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.QuantumChemistry.VariationalPrinciple \
+  ChemPaperLib.QuantumChemistry.VariationalPrinciple.rayleigh_ge_groundEnergy ChemPaperLib.QuantumChemistry.VariationalPrinciple.localExtremum_is_eigenvector ChemPaperLib.QuantumChemistry.VariationalPrinciple.rayleigh_eq_groundEnergy_iff \
+  ChemPaperLib.QuantumChemistry.VariationalPrinciple.groundEnergy_attained ChemPaperLib.QuantumChemistry.VariationalPrinciple.stationaryPoint_is_eigenvector ChemPaperLib.QuantumChemistry.VariationalPrinciple.excited_state_bound \
+  ChemPaperLib.QuantumChemistry.VariationalPrinciple.secular_two ChemPaperLib.QuantumChemistry.VariationalPrinciple.hellmann_feynman
+```
+
+### SA-M2-LegendreStability-v2
+
+```yaml
+record_id: SA-M2-LegendreStability-v2
+audit_kind: catalog_entry
+entry_id: M2-LegendreStability
+module: ChemPaperLib/Thermodynamics/LegendreStability.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/LegendreStability.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M2-LegendreStability-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 10
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.LegendreStability.legendreStar_add_ge
+  - ChemPaperLib.Thermodynamics.LegendreStability.helmholtzF_eq_neg_legendreStar
+  - ChemPaperLib.Thermodynamics.LegendreStability.helmholtzF_concave_in_T
+  - ChemPaperLib.Thermodynamics.LegendreStability.gibbsG_concave_in_p
+  - ChemPaperLib.Thermodynamics.LegendreStability.helmholtzF_convex_in_Vn
+  - ChemPaperLib.Thermodynamics.LegendreStability.biconjugate_eq_of_convex_lsc
+  - ChemPaperLib.Thermodynamics.LegendreStability.heatCapacity_nonneg
+  - ChemPaperLib.Thermodynamics.LegendreStability.pressure_strictAntiOn
+  - ChemPaperLib.Thermodynamics.LegendreStability.isothermalCompressibility_pos
+  - ChemPaperLib.Thermodynamics.LegendreStability.isothermalCompressibility_localInverse
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 10 registered FQNs in `ChemPaperLib/Thermodynamics/LegendreStability.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M2-LegendreStability-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Thermodynamics/LegendreStability.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M2-LegendreStability-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Thermodynamics/LegendreStability.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M2-LegendreStability` (`Partial Legendre–Fenchel thermodynamic potentials and second-order stability`, domain `Thermodynamics`, kind `core_library`). Supersedes `SA-M2-LegendreStability-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Thermodynamics/LegendreStability.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.LegendreStability \
+  ChemPaperLib.Thermodynamics.LegendreStability.legendreStar_add_ge ChemPaperLib.Thermodynamics.LegendreStability.helmholtzF_eq_neg_legendreStar ChemPaperLib.Thermodynamics.LegendreStability.helmholtzF_concave_in_T \
+  ChemPaperLib.Thermodynamics.LegendreStability.gibbsG_concave_in_p ChemPaperLib.Thermodynamics.LegendreStability.helmholtzF_convex_in_Vn ChemPaperLib.Thermodynamics.LegendreStability.biconjugate_eq_of_convex_lsc \
+  ChemPaperLib.Thermodynamics.LegendreStability.heatCapacity_nonneg ChemPaperLib.Thermodynamics.LegendreStability.pressure_strictAntiOn ChemPaperLib.Thermodynamics.LegendreStability.isothermalCompressibility_pos \
+  ChemPaperLib.Thermodynamics.LegendreStability.isothermalCompressibility_localInverse
+```
+
+### SA-M4-W5-LinearSystems-v2
+
+```yaml
+record_id: SA-M4-W5-LinearSystems-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-LinearSystems
+module: ChemPaperLib/Dynamics/LinearSystems.lean
+watched_files:
+  - ChemPaperLib/Dynamics/LinearSystems.lean
+  - ChemPaperLib/Dynamics/Flow.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-LinearSystems-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Dynamics.LinearSystems.fundamental_zero
+  - ChemPaperLib.Dynamics.LinearSystems.fundamental_add
+  - ChemPaperLib.Dynamics.LinearSystems.exponential_isUnit
+  - ChemPaperLib.Dynamics.LinearSystems.exponential_inverse
+  - ChemPaperLib.Dynamics.LinearSystems.trajectory_hasDerivAt
+  - ChemPaperLib.Dynamics.LinearSystems.trajectory_globalForward
+  - ChemPaperLib.Dynamics.LinearSystems.solution_eq_exponential
+  - ChemPaperLib.Dynamics.LinearSystems.complexify_exponential
+  - ChemPaperLib.Dynamics.LinearSystems.generalizedEigenvector_trajectory
+  - ChemPaperLib.Dynamics.LinearSystems.eigenvector_trajectory
+  - ChemPaperLib.Dynamics.LinearSystems.segment_eq_exponential
+  - ChemPaperLib.Dynamics.LinearSystems.lyapunovStable_iff_bounded
+  - ChemPaperLib.Dynamics.LinearSystems.lyapunovStable_iff_spectrum
+  - ChemPaperLib.Dynamics.LinearSystems.unstable_iff_spectrum
+  - ChemPaperLib.Dynamics.LinearSystems.asymptoticallyStable_iff_spectrum
+  - ChemPaperLib.Dynamics.LinearSystems.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Dynamics/LinearSystems.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-LinearSystems-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Dynamics/LinearSystems.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-LinearSystems-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Dynamics/LinearSystems.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W5-LinearSystems` (`Linear systems, matrix exponential and stability trichotomy`, domain `Dynamics`, kind `core_library`). Supersedes `SA-M4-W5-LinearSystems-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/Dynamics/LinearSystems.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Dynamics.LinearSystems \
+  ChemPaperLib.Dynamics.LinearSystems.fundamental_zero ChemPaperLib.Dynamics.LinearSystems.fundamental_add ChemPaperLib.Dynamics.LinearSystems.exponential_isUnit \
+  ChemPaperLib.Dynamics.LinearSystems.exponential_inverse ChemPaperLib.Dynamics.LinearSystems.trajectory_hasDerivAt ChemPaperLib.Dynamics.LinearSystems.trajectory_globalForward \
+  ChemPaperLib.Dynamics.LinearSystems.solution_eq_exponential ChemPaperLib.Dynamics.LinearSystems.complexify_exponential ChemPaperLib.Dynamics.LinearSystems.generalizedEigenvector_trajectory \
+  ChemPaperLib.Dynamics.LinearSystems.eigenvector_trajectory ChemPaperLib.Dynamics.LinearSystems.segment_eq_exponential ChemPaperLib.Dynamics.LinearSystems.lyapunovStable_iff_bounded \
+  ChemPaperLib.Dynamics.LinearSystems.lyapunovStable_iff_spectrum ChemPaperLib.Dynamics.LinearSystems.unstable_iff_spectrum ChemPaperLib.Dynamics.LinearSystems.asymptoticallyStable_iff_spectrum \
+  ChemPaperLib.Dynamics.LinearSystems.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-FickDiffusion-v2
+
+```yaml
+record_id: SA-M4-W5-FickDiffusion-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-FickDiffusion
+module: ChemPaperLib/ChemicalEngineering/FickDiffusion.lean
+watched_files:
+  - ChemPaperLib/ChemicalEngineering/FickDiffusion.lean
+  - ChemPaperLib/ChemicalEngineering/Transport.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-FickDiffusion-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.steadyFlux_constant
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.steadyFlux_eq
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.concentration_eq_affine
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.affineSolution
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_scale_diffusivity
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_scale_drop
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_strictAntiOn_thickness
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_strictMono_diffusivity
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_strictMono_drop
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.filmLaw_of_slab
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.series_drop
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.series_flux_eq
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.series_reciprocal
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.series_coefficient_le_film
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.slowerFilm_larger_drop
+  - ChemPaperLib.ChemicalEngineering.FickDiffusion.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/ChemicalEngineering/FickDiffusion.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-FickDiffusion-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/ChemicalEngineering/FickDiffusion.lean`, `ChemPaperLib/ChemicalEngineering/Transport.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-FickDiffusion-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/ChemicalEngineering/FickDiffusion.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W5-FickDiffusion` (`Fick's law and steady one-dimensional diffusion`, domain `ChemicalEngineering`, kind `core_library`). Supersedes `SA-M4-W5-FickDiffusion-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/ChemicalEngineering/FickDiffusion.lean`, `ChemPaperLib/ChemicalEngineering/Transport.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineering.FickDiffusion \
+  ChemPaperLib.ChemicalEngineering.FickDiffusion.steadyFlux_constant ChemPaperLib.ChemicalEngineering.FickDiffusion.steadyFlux_eq ChemPaperLib.ChemicalEngineering.FickDiffusion.concentration_eq_affine \
+  ChemPaperLib.ChemicalEngineering.FickDiffusion.affineSolution ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_scale_diffusivity ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_scale_drop \
+  ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_strictAntiOn_thickness ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_strictMono_diffusivity ChemPaperLib.ChemicalEngineering.FickDiffusion.slabFlux_strictMono_drop \
+  ChemPaperLib.ChemicalEngineering.FickDiffusion.filmLaw_of_slab ChemPaperLib.ChemicalEngineering.FickDiffusion.series_drop ChemPaperLib.ChemicalEngineering.FickDiffusion.series_flux_eq \
+  ChemPaperLib.ChemicalEngineering.FickDiffusion.series_reciprocal ChemPaperLib.ChemicalEngineering.FickDiffusion.series_coefficient_le_film ChemPaperLib.ChemicalEngineering.FickDiffusion.slowerFilm_larger_drop \
+  ChemPaperLib.ChemicalEngineering.FickDiffusion.modelAssumptions_nonempty
+```
+
+### SA-M5-W19-PerturbationSeries-v2
+
+```yaml
+record_id: SA-M5-W19-PerturbationSeries-v2
+audit_kind: catalog_entry
+entry_id: M5-W19-PerturbationSeries
+module: ChemPaperLib/QuantumChemistry/PerturbationSeries.lean
+watched_files:
+  - ChemPaperLib/QuantumChemistry/PerturbationSeries.lean
+  - ChemPaperLib/QuantumChemistry/AngularMomentum.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W19-PerturbationSeries-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 21
+audited_declarations:
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.model_nonempty
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.row_zero
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.rows_zero
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.unperturbed
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.gap_ne_zero
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.perturbation_hermitian
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.unperturbed_hermitian
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.matrix_eigenpair_iff
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.eigenpair_iff
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.analytic_eigenpair
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.convergent_series
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.energy_row
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.first_order
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.first_order_expectation
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.complementary_amplitude
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.quadratic_remainder
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.second_order
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.ground_quadratic_nonpositive
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.ground_second_order
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.projection_complement
+  - ChemPaperLib.QuantumChemistry.PerturbationSeries.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 21 registered FQNs in `ChemPaperLib/QuantumChemistry/PerturbationSeries.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W19-PerturbationSeries-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/QuantumChemistry/AngularMomentum.lean`, `ChemPaperLib/QuantumChemistry/PerturbationSeries.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W19-PerturbationSeries-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: The docstring's perturbation-to-spectral-gap ratio (`PerturbationSeries.lean:24`) is qualitative prose only: `175–193` establishes local analyticity and power-series convergence on an existential neighborhood without an explicit norm bound or convergence radius (and when `n = 0` the complementary spectrum is empty); the registered witness (`49–50, 315–316`) uses zero perturbation, while non-trivial second-order shift is independently realizable (e.g., `n = 1, base = 0, level = 1, coupling = 1` gives `-1`).
+- **`evidence`**: Catalog entry `M5-W19-PerturbationSeries` (`Nondegenerate Rayleigh-Schrodinger perturbation series`, domain `QuantumChemistry`, kind `core_library`). Supersedes `SA-M5-W19-PerturbationSeries-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/QuantumChemistry/AngularMomentum.lean`, `ChemPaperLib/QuantumChemistry/PerturbationSeries.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.QuantumChemistry.PerturbationSeries \
+  ChemPaperLib.QuantumChemistry.PerturbationSeries.model_nonempty ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.row_zero ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.rows_zero \
+  ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.unperturbed ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.gap_ne_zero ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.perturbation_hermitian \
+  ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.unperturbed_hermitian ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.matrix_eigenpair_iff ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.eigenpair_iff \
+  ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.analytic_eigenpair ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.convergent_series ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.energy_row \
+  ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.first_order ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.first_order_expectation ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.complementary_amplitude \
+  ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.quadratic_remainder ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.second_order ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.ground_quadratic_nonpositive \
+  ChemPaperLib.QuantumChemistry.PerturbationSeries.ModelAssumptions.ground_second_order ChemPaperLib.QuantumChemistry.PerturbationSeries.projection_complement ChemPaperLib.QuantumChemistry.PerturbationSeries.modelAssumptions_nonempty
+```
+
+### SA-M1-ButlerVolmer-v2
+
+```yaml
+record_id: SA-M1-ButlerVolmer-v2
+audit_kind: catalog_entry
+entry_id: M1-ButlerVolmer
+module: ChemPaperLib/Electrochemistry/ButlerVolmer.lean
+watched_files:
+  - ChemPaperLib/Electrochemistry/ButlerVolmer.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M1-ButlerVolmer-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 4
+audited_declarations:
+  - ChemPaperLib.Electrochemistry.hasDerivAt_real_exp
+  - ChemPaperLib.Electrochemistry.bvForward_pos
+  - ChemPaperLib.Electrochemistry.bvReverse_pos
+  - ChemPaperLib.Electrochemistry.bv_ratio
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 4 registered FQNs in `ChemPaperLib/Electrochemistry/ButlerVolmer.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M1-ButlerVolmer-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Electrochemistry/ButlerVolmer.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M1-ButlerVolmer-v1` verdicts verbatim (`claude_opus_5_5: verified_with_caveats`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: (1) module is deliberately minimal — it defines forward/reverse rates and their ratio but assembles no net BV current i = i₀[exp(αfη)−exp(−(1−α)fη)] and no equilibrium/Nernst derivation; the title promises only "rates," which is delivered. (2) `hasDerivAt_real_exp` (L8) is a generic re-export of `Real.hasDerivAt_exp` with no electrochemistry content, registered among the model's 4 decls.
+- **`evidence`**: Catalog entry `M1-ButlerVolmer` (`Butler–Volmer rates`, domain `Electrochemistry`, kind `core_library`). Supersedes `SA-M1-ButlerVolmer-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Electrochemistry/ButlerVolmer.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.ButlerVolmer ChemPaperLib.Electrochemistry.hasDerivAt_real_exp ChemPaperLib.Electrochemistry.bvForward_pos ChemPaperLib.Electrochemistry.bvReverse_pos ChemPaperLib.Electrochemistry.bv_ratio
+```
+
+### SA-M5-W19-DetailedBalance-v2
+
+```yaml
+record_id: SA-M5-W19-DetailedBalance-v2
+audit_kind: catalog_entry
+entry_id: M5-W19-DetailedBalance
+module: ChemPaperLib/Dynamics/DetailedBalance.lean
+watched_files:
+  - ChemPaperLib/Dynamics/DetailedBalance.lean
+  - ChemPaperLib/Dynamics/LinearSystems.lean
+  - ChemPaperLib/Foundations/PerronFrobenius.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W19-DetailedBalance-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 19
+audited_declarations:
+  - ChemPaperLib.Dynamics.DetailedBalance.density_action
+  - ChemPaperLib.Dynamics.DetailedBalance.detailedBalance_stationary
+  - ChemPaperLib.Dynamics.DetailedBalance.selfAdjoint
+  - ChemPaperLib.Dynamics.DetailedBalance.dirichlet_identity
+  - ChemPaperLib.Dynamics.DetailedBalance.negative_semidefinite
+  - ChemPaperLib.Dynamics.DetailedBalance.kernel_iff_constant
+  - ChemPaperLib.Dynamics.DetailedBalance.stationary_unique
+  - ChemPaperLib.Dynamics.DetailedBalance.path_balance
+  - ChemPaperLib.Dynamics.DetailedBalance.detailedBalance_cycleCriterion
+  - ChemPaperLib.Dynamics.DetailedBalance.path_ratio_independent
+  - ChemPaperLib.Dynamics.DetailedBalance.cycleCriterion_iff_exists
+  - ChemPaperLib.Dynamics.DetailedBalance.stationary_detailedBalance_of_cycleCriterion
+  - ChemPaperLib.Dynamics.DetailedBalance.selfAdjoint_iff
+  - ChemPaperLib.Dynamics.DetailedBalance.transition_rowStochastic
+  - ChemPaperLib.Dynamics.DetailedBalance.spectral_decomposition
+  - ChemPaperLib.Dynamics.DetailedBalance.spectrum_real_nonpositive
+  - ChemPaperLib.Dynamics.DetailedBalance.positive_spectral_gap
+  - ChemPaperLib.Dynamics.DetailedBalance.transition_tendsto
+  - ChemPaperLib.Dynamics.DetailedBalance.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 19 registered FQNs in `ChemPaperLib/Dynamics/DetailedBalance.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W19-DetailedBalance-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/DetailedBalance.lean`, `ChemPaperLib/Dynamics/LinearSystems.lean`, `ChemPaperLib/Foundations/PerronFrobenius.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W19-DetailedBalance-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: finite-state CTMC, bounded rates; non-claims: no convergence rates beyond the spectral-gap discussion, no nonreversible chains.
+- **`evidence`**: Catalog entry `M5-W19-DetailedBalance` (`Detailed balance and convergence of continuous-time Markov chains`, domain `Dynamics`, kind `core_library`). Supersedes `SA-M5-W19-DetailedBalance-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/DetailedBalance.lean`, `ChemPaperLib/Dynamics/LinearSystems.lean`, `ChemPaperLib/Foundations/PerronFrobenius.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Dynamics.DetailedBalance \
+  ChemPaperLib.Dynamics.DetailedBalance.density_action ChemPaperLib.Dynamics.DetailedBalance.detailedBalance_stationary ChemPaperLib.Dynamics.DetailedBalance.selfAdjoint \
+  ChemPaperLib.Dynamics.DetailedBalance.dirichlet_identity ChemPaperLib.Dynamics.DetailedBalance.negative_semidefinite ChemPaperLib.Dynamics.DetailedBalance.kernel_iff_constant \
+  ChemPaperLib.Dynamics.DetailedBalance.stationary_unique ChemPaperLib.Dynamics.DetailedBalance.path_balance ChemPaperLib.Dynamics.DetailedBalance.detailedBalance_cycleCriterion \
+  ChemPaperLib.Dynamics.DetailedBalance.path_ratio_independent ChemPaperLib.Dynamics.DetailedBalance.cycleCriterion_iff_exists ChemPaperLib.Dynamics.DetailedBalance.stationary_detailedBalance_of_cycleCriterion \
+  ChemPaperLib.Dynamics.DetailedBalance.selfAdjoint_iff ChemPaperLib.Dynamics.DetailedBalance.transition_rowStochastic ChemPaperLib.Dynamics.DetailedBalance.spectral_decomposition \
+  ChemPaperLib.Dynamics.DetailedBalance.spectrum_real_nonpositive ChemPaperLib.Dynamics.DetailedBalance.positive_spectral_gap ChemPaperLib.Dynamics.DetailedBalance.transition_tendsto \
+  ChemPaperLib.Dynamics.DetailedBalance.modelAssumptions_nonempty
+```
+
+### SA-M4-W2-JensenConvexity-v2
+
+```yaml
+record_id: SA-M4-W2-JensenConvexity-v2
+audit_kind: catalog_entry
+entry_id: M4-W2-JensenConvexity
+module: ChemPaperLib/Foundations/JensenConvexity.lean
+watched_files:
+  - ChemPaperLib/Foundations/JensenConvexity.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W2-JensenConvexity-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Foundations.JensenConvexity.jensen
+  - ChemPaperLib.Foundations.JensenConvexity.secant_bound
+  - ChemPaperLib.Foundations.JensenConvexity.convex_of_deriv2_nonneg
+  - ChemPaperLib.Foundations.JensenConvexity.deriv2_nonneg_of_convex
+  - ChemPaperLib.Foundations.JensenConvexity.convex_iff_deriv2_nonneg
+  - ChemPaperLib.Foundations.JensenConvexity.local_min_is_global
+  - ChemPaperLib.Foundations.JensenConvexity.strict_unique_min
+  - ChemPaperLib.Foundations.JensenConvexity.jensen_uniform
+  - ChemPaperLib.Foundations.JensenConvexity.convex_zero
+  - ChemPaperLib.Foundations.JensenConvexity.convex_smul_sq
+  - ChemPaperLib.Foundations.JensenConvexity.strict_convex_sq
+  - ChemPaperLib.Foundations.JensenConvexity.convex_add_linear
+  - ChemPaperLib.Foundations.JensenConvexity.convex_sum
+  - ChemPaperLib.Foundations.JensenConvexity.convex_max
+  - ChemPaperLib.Foundations.JensenConvexity.convex_sq
+  - ChemPaperLib.Foundations.JensenConvexity.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Foundations/JensenConvexity.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W2-JensenConvexity-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/JensenConvexity.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W2-JensenConvexity-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Foundations/JensenConvexity.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W2-JensenConvexity` (`Jensen inequality and convexity of thermodynamic potentials`, domain `Foundations`, kind `core_library`). Supersedes `SA-M4-W2-JensenConvexity-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/JensenConvexity.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.JensenConvexity \
+  ChemPaperLib.Foundations.JensenConvexity.jensen ChemPaperLib.Foundations.JensenConvexity.secant_bound ChemPaperLib.Foundations.JensenConvexity.convex_of_deriv2_nonneg \
+  ChemPaperLib.Foundations.JensenConvexity.deriv2_nonneg_of_convex ChemPaperLib.Foundations.JensenConvexity.convex_iff_deriv2_nonneg ChemPaperLib.Foundations.JensenConvexity.local_min_is_global \
+  ChemPaperLib.Foundations.JensenConvexity.strict_unique_min ChemPaperLib.Foundations.JensenConvexity.jensen_uniform ChemPaperLib.Foundations.JensenConvexity.convex_zero \
+  ChemPaperLib.Foundations.JensenConvexity.convex_smul_sq ChemPaperLib.Foundations.JensenConvexity.strict_convex_sq ChemPaperLib.Foundations.JensenConvexity.convex_add_linear \
+  ChemPaperLib.Foundations.JensenConvexity.convex_sum ChemPaperLib.Foundations.JensenConvexity.convex_max ChemPaperLib.Foundations.JensenConvexity.convex_sq \
+  ChemPaperLib.Foundations.JensenConvexity.modelAssumptions_nonempty
+```
+
+### SA-CORE-FOUND-01-v2
+
+```yaml
+record_id: SA-CORE-FOUND-01-v2
+audit_kind: catalog_entry
+entry_id: CORE-FOUND-01
+module: ChemPaperLib/Foundations/Units.lean
+watched_files:
+  - ChemPaperLib/Foundations/Units.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-CORE-FOUND-01-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Foundations.Units.concentration_add_volume
+  - ChemPaperLib.Foundations.Units.reactionRate_add_time
+  - ChemPaperLib.Foundations.Units.electricPotential_add_charge
+  - ChemPaperLib.Foundations.Units.avogadroConstant_pos
+  - ChemPaperLib.Foundations.Units.boltzmannConstant_pos
+  - ChemPaperLib.Foundations.Units.elementaryCharge_pos
+  - ChemPaperLib.Foundations.Units.planckConstant_pos
+  - ChemPaperLib.Foundations.Units.gasConstant_pos
+  - ChemPaperLib.Foundations.Units.faradayConstant_pos
+  - ChemPaperLib.Foundations.Units.gasConstant_value_eq
+  - ChemPaperLib.Foundations.Units.faradayConstant_value_eq
+  - ChemPaperLib.Foundations.Units.Quantity.add_value
+  - ChemPaperLib.Foundations.Units.Quantity.sub_value
+  - ChemPaperLib.Foundations.Units.Quantity.mul_value
+  - ChemPaperLib.Foundations.Units.Quantity.div_value
+  - ChemPaperLib.Foundations.Units.Quantity.add_sub_cancel
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Foundations/Units.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-CORE-FOUND-01-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Units.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-CORE-FOUND-01-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Foundations/Units.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `CORE-FOUND-01` (`SI quantities, dimensions and defining constants`, domain `Foundations`, kind `core_library`). Supersedes `SA-CORE-FOUND-01-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Units.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.Units \
+  ChemPaperLib.Foundations.Units.concentration_add_volume ChemPaperLib.Foundations.Units.reactionRate_add_time ChemPaperLib.Foundations.Units.electricPotential_add_charge \
+  ChemPaperLib.Foundations.Units.avogadroConstant_pos ChemPaperLib.Foundations.Units.boltzmannConstant_pos ChemPaperLib.Foundations.Units.elementaryCharge_pos \
+  ChemPaperLib.Foundations.Units.planckConstant_pos ChemPaperLib.Foundations.Units.gasConstant_pos ChemPaperLib.Foundations.Units.faradayConstant_pos \
+  ChemPaperLib.Foundations.Units.gasConstant_value_eq ChemPaperLib.Foundations.Units.faradayConstant_value_eq ChemPaperLib.Foundations.Units.Quantity.add_value \
+  ChemPaperLib.Foundations.Units.Quantity.sub_value ChemPaperLib.Foundations.Units.Quantity.mul_value ChemPaperLib.Foundations.Units.Quantity.div_value \
+  ChemPaperLib.Foundations.Units.Quantity.add_sub_cancel
+```
+
+### SA-M4-W1-StokesEinstein-v2
+
+```yaml
+record_id: SA-M4-W1-StokesEinstein-v2
+audit_kind: catalog_entry
+entry_id: M4-W1-StokesEinstein
+module: ChemPaperLib/PolymerAndSoftMatter/StokesEinstein.lean
+watched_files:
+  - ChemPaperLib/PolymerAndSoftMatter/StokesEinstein.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/StatisticalMechanics/Equipartition.lean
+  - ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W1-StokesEinstein-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 23
+audited_declarations:
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.stokesDrag_pos
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.terminalVelocity_eq_mobility_mul_force
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.mobility_pos
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusionCoefficient_pos
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einstein_relation
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.stokesEinstein
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.meanSquareDisplacement_eq_six_mul_D_mul
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.meanSquareDisplacement_strictMono_t
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusion_strictMono_T
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusion_strictAnti_radius
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusion_strictAnti_viscosity
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusionTime_pos
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusionTime_strictAnti_D
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einsteinRadius_identifies_radius
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einsteinRadius_strictAnti_D
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.trapVariance_of_equipartition
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.overdampedTrap_solution_formula
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.overdampedTrap_relaxationTime_iff
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einstein_relation_of_driftDiffusion_zeroFlux
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.stokesEinstein_of_zeroFlux_and_stokesDrag
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.perAxisMSD_of_heatKernel_variance
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.firstPrinciples_stokesEinstein_witness
+  - ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 23 registered FQNs in `ChemPaperLib/PolymerAndSoftMatter/StokesEinstein.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W1-StokesEinstein-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/PolymerAndSoftMatter/StokesEinstein.lean`, `ChemPaperLib/StatisticalMechanics/Equipartition.lean`, `ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W1-StokesEinstein-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/PolymerAndSoftMatter/StokesEinstein.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W1-StokesEinstein` (`Einstein relation, Stokes-Einstein diffusivity and 3D mean-square displacement`, domain `PolymerAndSoftMatter`, kind `core_library`). Supersedes `SA-M4-W1-StokesEinstein-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/PolymerAndSoftMatter/StokesEinstein.lean`, `ChemPaperLib/StatisticalMechanics/Equipartition.lean`, `ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.PolymerAndSoftMatter.StokesEinstein \
+  ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.stokesDrag_pos ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.terminalVelocity_eq_mobility_mul_force ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.mobility_pos \
+  ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusionCoefficient_pos ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einstein_relation ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.stokesEinstein \
+  ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.meanSquareDisplacement_eq_six_mul_D_mul ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.meanSquareDisplacement_strictMono_t ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusion_strictMono_T \
+  ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusion_strictAnti_radius ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusion_strictAnti_viscosity ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusionTime_pos \
+  ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.diffusionTime_strictAnti_D ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einsteinRadius_identifies_radius ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einsteinRadius_strictAnti_D \
+  ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.trapVariance_of_equipartition ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.overdampedTrap_solution_formula ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.overdampedTrap_relaxationTime_iff \
+  ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.einstein_relation_of_driftDiffusion_zeroFlux ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.stokesEinstein_of_zeroFlux_and_stokesDrag ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.perAxisMSD_of_heatKernel_variance \
+  ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.firstPrinciples_stokesEinstein_witness ChemPaperLib.PolymerAndSoftMatter.StokesEinstein.modelAssumptions_nonempty
+```
+
+### SA-M4-W3-CompetitiveLangmuir-v2
+
+```yaml
+record_id: SA-M4-W3-CompetitiveLangmuir-v2
+audit_kind: catalog_entry
+entry_id: M4-W3-CompetitiveLangmuir
+module: ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean
+watched_files:
+  - ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean
+  - ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W3-CompetitiveLangmuir-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_eq_competitiveCoverage
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_eq_competitiveCoverage
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_eq_of_siteBalance
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_eq_of_siteBalance
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_pos
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_pos
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage_sum_lt_one
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_div_coverage2_eq_coverageRatio
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.henryConstant_eq
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.normalizedSelectivity_eq_henryRatio
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_strictMono_pressure
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_strictAnti_competitor
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_strictMono_pressure
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_strictAnti_competitor
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_eq_langmuir_of_zero_competitor
+  - ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W3-CompetitiveLangmuir-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean`, `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W3-CompetitiveLangmuir-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W3-CompetitiveLangmuir` (`Competitive Langmuir adsorption and separation selectivity`, domain `SurfaceAndCatalysis`, kind `core_library`). Supersedes `SA-M4-W3-CompetitiveLangmuir-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean`, `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir \
+  ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_eq_competitiveCoverage ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_eq_competitiveCoverage ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_eq_of_siteBalance \
+  ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_eq_of_siteBalance ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_pos ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_pos \
+  ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage_sum_lt_one ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_div_coverage2_eq_coverageRatio ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.henryConstant_eq \
+  ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.normalizedSelectivity_eq_henryRatio ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_strictMono_pressure ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_strictAnti_competitor \
+  ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_strictMono_pressure ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_strictAnti_competitor ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage1_eq_langmuir_of_zero_competitor \
+  ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir.modelAssumptions_nonempty
+```
+
+### SA-M5-W19-BrillouinTheorem-v2
+
+```yaml
+record_id: SA-M5-W19-BrillouinTheorem-v2
+audit_kind: catalog_entry
+entry_id: M5-W19-BrillouinTheorem
+module: ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean
+watched_files:
+  - ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean
+  - ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W19-BrillouinTheorem-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.reference_normalized
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.rotation_expansion
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.rotation_zero
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.energy_expansion
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.energy_derivative
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.stationary_iff_coupling_zero
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.brillouin
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.fock_entry_zero
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.couplings_iff_zero_block
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.reverse_fock_entry_zero
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.fock_block_diagonal
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.canonical_block_basis
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.stationary_energy_change
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.singles_linear_contribution
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.singles_second_order
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.model_nonempty
+  - ChemPaperLib.QuantumChemistry.BrillouinTheorem.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 17 registered FQNs in `ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W19-BrillouinTheorem-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean`, `ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W19-BrillouinTheorem-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: closed-shell HF, canonical orbitals, finite basis; non-claims: no multi-reference, no numerical-accuracy claims; Fock block-diagonal occ/virt with per-block canonical eigenbasis.
+- **`evidence`**: Catalog entry `M5-W19-BrillouinTheorem` (`Brillouin theorem for the Hartree-Fock reference`, domain `QuantumChemistry`, kind `core_library`). Supersedes `SA-M5-W19-BrillouinTheorem-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/QuantumChemistry/BrillouinTheorem.lean`, `ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.QuantumChemistry.BrillouinTheorem \
+  ChemPaperLib.QuantumChemistry.BrillouinTheorem.reference_normalized ChemPaperLib.QuantumChemistry.BrillouinTheorem.rotation_expansion ChemPaperLib.QuantumChemistry.BrillouinTheorem.rotation_zero \
+  ChemPaperLib.QuantumChemistry.BrillouinTheorem.energy_expansion ChemPaperLib.QuantumChemistry.BrillouinTheorem.energy_derivative ChemPaperLib.QuantumChemistry.BrillouinTheorem.stationary_iff_coupling_zero \
+  ChemPaperLib.QuantumChemistry.BrillouinTheorem.brillouin ChemPaperLib.QuantumChemistry.BrillouinTheorem.fock_entry_zero ChemPaperLib.QuantumChemistry.BrillouinTheorem.couplings_iff_zero_block \
+  ChemPaperLib.QuantumChemistry.BrillouinTheorem.reverse_fock_entry_zero ChemPaperLib.QuantumChemistry.BrillouinTheorem.fock_block_diagonal ChemPaperLib.QuantumChemistry.BrillouinTheorem.canonical_block_basis \
+  ChemPaperLib.QuantumChemistry.BrillouinTheorem.stationary_energy_change ChemPaperLib.QuantumChemistry.BrillouinTheorem.singles_linear_contribution ChemPaperLib.QuantumChemistry.BrillouinTheorem.singles_second_order \
+  ChemPaperLib.QuantumChemistry.BrillouinTheorem.model_nonempty ChemPaperLib.QuantumChemistry.BrillouinTheorem.modelAssumptions_nonempty
+```
+
+### SA-M4-W16-EyringTST-v2
+
+```yaml
+record_id: SA-M4-W16-EyringTST-v2
+audit_kind: catalog_entry
+entry_id: M4-W16-EyringTST
+module: ChemPaperLib/SurfaceAndCatalysis/EyringTST.lean
+watched_files:
+  - ChemPaperLib/SurfaceAndCatalysis/EyringTST.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean
+  - ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W16-EyringTST-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.quasiEquilibrium_partitionRatio
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.oscillatorPartition_eq
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.softMode_flux_limit
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.finiteFrequency_flux_gt
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.highFrequency_flux_asymptote
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.eyringPolanyi_limit
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.eyring_gibbs
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.eyring_plot
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.apparentEnergy_partition
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.apparentEnergy_eq_bare_iff
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.twoLevel_apparentEnergy_gt
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.apparentEnergy_enthalpy
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.isotope_rate_ratio
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.detailed_balance
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.variational_rate_bound
+  - ChemPaperLib.SurfaceAndCatalysis.EyringTST.modelAssumptions_nonempty_witness
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/SurfaceAndCatalysis/EyringTST.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W16-EyringTST-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean`, `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`, `ChemPaperLib/SurfaceAndCatalysis/EyringTST.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W16-EyringTST-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: `Ea = ΔH‡ + R·T` for T-independent ΔH‡/ΔS‡; bare-barrier `Ea = E0 + kB·T` holds exactly when the transverse partition ratio's T-derivative vanishes; `twoLevel_apparentEnergy_gt` is a strict counterexample.
+- **`evidence`**: Catalog entry `M4-W16-EyringTST` (`Eyring transition-state theory rate expression`, domain `SurfaceAndCatalysis`, kind `core_library`). Supersedes `SA-M4-W16-EyringTST-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean`, `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`, `ChemPaperLib/SurfaceAndCatalysis/EyringTST.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SurfaceAndCatalysis.EyringTST \
+  ChemPaperLib.SurfaceAndCatalysis.EyringTST.quasiEquilibrium_partitionRatio ChemPaperLib.SurfaceAndCatalysis.EyringTST.oscillatorPartition_eq ChemPaperLib.SurfaceAndCatalysis.EyringTST.softMode_flux_limit \
+  ChemPaperLib.SurfaceAndCatalysis.EyringTST.finiteFrequency_flux_gt ChemPaperLib.SurfaceAndCatalysis.EyringTST.highFrequency_flux_asymptote ChemPaperLib.SurfaceAndCatalysis.EyringTST.eyringPolanyi_limit \
+  ChemPaperLib.SurfaceAndCatalysis.EyringTST.eyring_gibbs ChemPaperLib.SurfaceAndCatalysis.EyringTST.eyring_plot ChemPaperLib.SurfaceAndCatalysis.EyringTST.apparentEnergy_partition \
+  ChemPaperLib.SurfaceAndCatalysis.EyringTST.apparentEnergy_eq_bare_iff ChemPaperLib.SurfaceAndCatalysis.EyringTST.twoLevel_apparentEnergy_gt ChemPaperLib.SurfaceAndCatalysis.EyringTST.apparentEnergy_enthalpy \
+  ChemPaperLib.SurfaceAndCatalysis.EyringTST.isotope_rate_ratio ChemPaperLib.SurfaceAndCatalysis.EyringTST.detailed_balance ChemPaperLib.SurfaceAndCatalysis.EyringTST.variational_rate_bound \
+  ChemPaperLib.SurfaceAndCatalysis.EyringTST.modelAssumptions_nonempty_witness
+```
+
+### SA-M4-W5-DegreeSequences-v2
+
+```yaml
+record_id: SA-M4-W5-DegreeSequences-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-DegreeSequences
+module: ChemPaperLib/Structure/DegreeSequences.lean
+watched_files:
+  - ChemPaperLib/Structure/DegreeSequences.lean
+  - ChemPaperLib/Structure/MolecularGraph.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-DegreeSequences-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Structure.DegreeSequences.degreeSum_eq_twice_edges
+  - ChemPaperLib.Structure.DegreeSequences.even_oddDegree_count
+  - ChemPaperLib.Structure.DegreeSequences.graphical_even_sum
+  - ChemPaperLib.Structure.DegreeSequences.not_graphical_of_odd_sum
+  - ChemPaperLib.Structure.DegreeSequences.subset_degree_bound
+  - ChemPaperLib.Structure.DegreeSequences.graphical_prefix_bounds
+  - ChemPaperLib.Structure.DegreeSequences.graphical_of_prefix_bounds
+  - ChemPaperLib.Structure.DegreeSequences.erdos_gallai
+  - ChemPaperLib.Structure.DegreeSequences.havel_hakimi
+  - ChemPaperLib.Structure.DegreeSequences.havel_hakimi_normal_form
+  - ChemPaperLib.Structure.DegreeSequences.graphical_degree_lt_card
+  - ChemPaperLib.Structure.DegreeSequences.graphical_relabel
+  - ChemPaperLib.Structure.DegreeSequences.molecularGraphical_iff
+  - ChemPaperLib.Structure.DegreeSequences.molecular_erdos_gallai
+  - ChemPaperLib.Structure.DegreeSequences.hydrogenCount_of_realization
+  - ChemPaperLib.Structure.DegreeSequences.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Structure/DegreeSequences.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-DegreeSequences-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Structure/DegreeSequences.lean`, `ChemPaperLib/Structure/MolecularGraph.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-DegreeSequences-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Structure/DegreeSequences.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W5-DegreeSequences` (`Erdos-Gallai degree sequence characterization`, domain `Structure`, kind `core_library`). Supersedes `SA-M4-W5-DegreeSequences-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Structure/DegreeSequences.lean`, `ChemPaperLib/Structure/MolecularGraph.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Structure.DegreeSequences \
+  ChemPaperLib.Structure.DegreeSequences.degreeSum_eq_twice_edges ChemPaperLib.Structure.DegreeSequences.even_oddDegree_count ChemPaperLib.Structure.DegreeSequences.graphical_even_sum \
+  ChemPaperLib.Structure.DegreeSequences.not_graphical_of_odd_sum ChemPaperLib.Structure.DegreeSequences.subset_degree_bound ChemPaperLib.Structure.DegreeSequences.graphical_prefix_bounds \
+  ChemPaperLib.Structure.DegreeSequences.graphical_of_prefix_bounds ChemPaperLib.Structure.DegreeSequences.erdos_gallai ChemPaperLib.Structure.DegreeSequences.havel_hakimi \
+  ChemPaperLib.Structure.DegreeSequences.havel_hakimi_normal_form ChemPaperLib.Structure.DegreeSequences.graphical_degree_lt_card ChemPaperLib.Structure.DegreeSequences.graphical_relabel \
+  ChemPaperLib.Structure.DegreeSequences.molecularGraphical_iff ChemPaperLib.Structure.DegreeSequences.molecular_erdos_gallai ChemPaperLib.Structure.DegreeSequences.hydrogenCount_of_realization \
+  ChemPaperLib.Structure.DegreeSequences.modelAssumptions_nonempty
+```
+
+### SA-M5-W19-BubbleDewPoint-v2
+
+```yaml
+record_id: SA-M5-W19-BubbleDewPoint-v2
+audit_kind: catalog_entry
+entry_id: M5-W19-BubbleDewPoint
+module: ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean
+watched_files:
+  - ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean
+  - ChemPaperLib/ChemicalEngineering/HenryLaw.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W19-BubbleDewPoint-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.raoult_of_equilibrium
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.modelAssumptions_nonempty
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.component_balance
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_equation
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.liquid_fraction
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.dew_equation
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.distribution_ratio
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.relative_volatility
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.binary_bubble_pressure
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_pressure_strictMono
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.light_enrichment
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_pressure_temperature_strictMono
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_unique
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_strictAntiOn
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_heavy_strictMonoOn
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.dew_pressure_le_bubble_pressure
+  - ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_le_dew_temperature
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 17 registered FQNs in `ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W19-BubbleDewPoint-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean`, `ChemPaperLib/ChemicalEngineering/HenryLaw.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W19-BubbleDewPoint-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: the temperature-monotonicity theorems are stated for abstract `StrictMono` saturation curves `A,B` and take the existence of a root function `t` as a hypothesis (`root : ∀ z∈Icc 0 1, …`); this is a faithful generalization of the Antoine-type curve named in notes (Antoine ⇒ strictly increasing), not a weakening, and the conclusions are non-trivial.
+- **`evidence`**: Catalog entry `M5-W19-BubbleDewPoint` (`Bubble and dew points of ideal mixtures`, domain `ChemicalEngineering`, kind `core_library`). Supersedes `SA-M5-W19-BubbleDewPoint-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean`, `ChemPaperLib/ChemicalEngineering/HenryLaw.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineering.BubbleDewPoint \
+  ChemPaperLib.ChemicalEngineering.BubbleDewPoint.raoult_of_equilibrium ChemPaperLib.ChemicalEngineering.BubbleDewPoint.modelAssumptions_nonempty ChemPaperLib.ChemicalEngineering.BubbleDewPoint.component_balance \
+  ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_equation ChemPaperLib.ChemicalEngineering.BubbleDewPoint.liquid_fraction ChemPaperLib.ChemicalEngineering.BubbleDewPoint.dew_equation \
+  ChemPaperLib.ChemicalEngineering.BubbleDewPoint.distribution_ratio ChemPaperLib.ChemicalEngineering.BubbleDewPoint.relative_volatility ChemPaperLib.ChemicalEngineering.BubbleDewPoint.binary_bubble_pressure \
+  ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_pressure_strictMono ChemPaperLib.ChemicalEngineering.BubbleDewPoint.light_enrichment ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_pressure_temperature_strictMono \
+  ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_unique ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_strictAntiOn ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_heavy_strictMonoOn \
+  ChemPaperLib.ChemicalEngineering.BubbleDewPoint.dew_pressure_le_bubble_pressure ChemPaperLib.ChemicalEngineering.BubbleDewPoint.bubble_temperature_le_dew_temperature
+```
+
+### SA-M4-W9-PerronFrobenius-v2
+
+```yaml
+record_id: SA-M4-W9-PerronFrobenius-v2
+audit_kind: catalog_entry
+entry_id: M4-W9-PerronFrobenius
+module: ChemPaperLib/Foundations/PerronFrobenius.lean
+watched_files:
+  - ChemPaperLib/Foundations/PerronFrobenius.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W9-PerronFrobenius-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Foundations.PerronFrobenius.exists_perron
+  - ChemPaperLib.Foundations.PerronFrobenius.irreducible_vector_pos
+  - ChemPaperLib.Foundations.PerronFrobenius.irreducible_root_pos
+  - ChemPaperLib.Foundations.PerronFrobenius.irreducible_eigenspace_finrank
+  - ChemPaperLib.Foundations.PerronFrobenius.complexEigenvalue_iff
+  - ChemPaperLib.Foundations.PerronFrobenius.exists_spectral_radius
+  - ChemPaperLib.Foundations.PerronFrobenius.irreducible_left_vector
+  - ChemPaperLib.Foundations.PerronFrobenius.irreducible_rootMultiplicity
+  - ChemPaperLib.Foundations.PerronFrobenius.irreducible_perron
+  - ChemPaperLib.Foundations.PerronFrobenius.primitive_irreducible
+  - ChemPaperLib.Foundations.PerronFrobenius.primitive_perron
+  - ChemPaperLib.Foundations.PerronFrobenius.projector_idempotent
+  - ChemPaperLib.Foundations.PerronFrobenius.projector_rank
+  - ChemPaperLib.Foundations.PerronFrobenius.primitive_powers_tendsto
+  - ChemPaperLib.Foundations.PerronFrobenius.primitive_spectral_gap
+  - ChemPaperLib.Foundations.PerronFrobenius.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Foundations/PerronFrobenius.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W9-PerronFrobenius-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/PerronFrobenius.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W9-PerronFrobenius-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Foundations/PerronFrobenius.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W9-PerronFrobenius` (`Perron-Frobenius theorem for nonnegative matrices`, domain `Foundations`, kind `core_library`). Supersedes `SA-M4-W9-PerronFrobenius-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/PerronFrobenius.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.PerronFrobenius \
+  ChemPaperLib.Foundations.PerronFrobenius.exists_perron ChemPaperLib.Foundations.PerronFrobenius.irreducible_vector_pos ChemPaperLib.Foundations.PerronFrobenius.irreducible_root_pos \
+  ChemPaperLib.Foundations.PerronFrobenius.irreducible_eigenspace_finrank ChemPaperLib.Foundations.PerronFrobenius.complexEigenvalue_iff ChemPaperLib.Foundations.PerronFrobenius.exists_spectral_radius \
+  ChemPaperLib.Foundations.PerronFrobenius.irreducible_left_vector ChemPaperLib.Foundations.PerronFrobenius.irreducible_rootMultiplicity ChemPaperLib.Foundations.PerronFrobenius.irreducible_perron \
+  ChemPaperLib.Foundations.PerronFrobenius.primitive_irreducible ChemPaperLib.Foundations.PerronFrobenius.primitive_perron ChemPaperLib.Foundations.PerronFrobenius.projector_idempotent \
+  ChemPaperLib.Foundations.PerronFrobenius.projector_rank ChemPaperLib.Foundations.PerronFrobenius.primitive_powers_tendsto ChemPaperLib.Foundations.PerronFrobenius.primitive_spectral_gap \
+  ChemPaperLib.Foundations.PerronFrobenius.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-ElectrochemicalPotential-v2
+
+```yaml
+record_id: SA-M4-W5-ElectrochemicalPotential-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-ElectrochemicalPotential
+module: ChemPaperLib/Electrochemistry/ElectrochemicalPotential.lean
+watched_files:
+  - ChemPaperLib/Electrochemistry/ElectrochemicalPotential.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-ElectrochemicalPotential-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.electrochem_shift_phi
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.electrochem_difference_shift_invariant
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_antisymm
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_add
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_unique
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.equilibrium_galvani
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.electrochem_eq_iff_galvani
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.uniform_of_zero_gradient
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.uniform_iff_chemical_compensation
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.uniform_at_constant_phi
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.electrochemFun_hasDerivAt
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.equilibrium_gradient_balance
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.donnan_log_ratio
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.donnan_equilibrium_composition
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.donnanRatio_shift_invariant
+  - ChemPaperLib.Electrochemistry.ElectrochemicalPotential.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Electrochemistry/ElectrochemicalPotential.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-ElectrochemicalPotential-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Electrochemistry/ElectrochemicalPotential.lean`, `ChemPaperLib/Foundations/Premises.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-ElectrochemicalPotential-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: `ModelAssumptions.phase_eq` (`ElectrochemicalPotential.lean:70–86`) equates ideal-activity electrochemical potentials without constraining the separate `mu1, mu2` fields (changing `mu2` alone preserves `phase_eq` while breaking `129–131`), and the bridge (`239–252`) gives only algebraic identities for `mu1, mu2`; treating chemical potentials and activities as the same physical state requires explicitly linking `μ_i = μ^0 + RT log a_i`.
+- **`evidence`**: Catalog entry `M4-W5-ElectrochemicalPotential` (`Electrochemical potential and phase equilibria`, domain `Electrochemistry`, kind `core_library`). Supersedes `SA-M4-W5-ElectrochemicalPotential-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Electrochemistry/ElectrochemicalPotential.lean`, `ChemPaperLib/Foundations/Premises.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.ElectrochemicalPotential \
+  ChemPaperLib.Electrochemistry.ElectrochemicalPotential.electrochem_shift_phi ChemPaperLib.Electrochemistry.ElectrochemicalPotential.electrochem_difference_shift_invariant ChemPaperLib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_antisymm \
+  ChemPaperLib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_add ChemPaperLib.Electrochemistry.ElectrochemicalPotential.galvaniDrop_unique ChemPaperLib.Electrochemistry.ElectrochemicalPotential.equilibrium_galvani \
+  ChemPaperLib.Electrochemistry.ElectrochemicalPotential.electrochem_eq_iff_galvani ChemPaperLib.Electrochemistry.ElectrochemicalPotential.uniform_of_zero_gradient ChemPaperLib.Electrochemistry.ElectrochemicalPotential.uniform_iff_chemical_compensation \
+  ChemPaperLib.Electrochemistry.ElectrochemicalPotential.uniform_at_constant_phi ChemPaperLib.Electrochemistry.ElectrochemicalPotential.electrochemFun_hasDerivAt ChemPaperLib.Electrochemistry.ElectrochemicalPotential.equilibrium_gradient_balance \
+  ChemPaperLib.Electrochemistry.ElectrochemicalPotential.donnan_log_ratio ChemPaperLib.Electrochemistry.ElectrochemicalPotential.donnan_equilibrium_composition ChemPaperLib.Electrochemistry.ElectrochemicalPotential.donnanRatio_shift_invariant \
+  ChemPaperLib.Electrochemistry.ElectrochemicalPotential.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-SlaterDeterminant-v2
+
+```yaml
+record_id: SA-M4-W5-SlaterDeterminant-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-SlaterDeterminant
+module: ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean
+watched_files:
+  - ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean
+  - ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean
+  - ChemPaperLib/QuantumChemistry/SpinHalf.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-SlaterDeterminant-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.occupation_coefficient_eq_det
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.electron_permutation
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.electron_exchange
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.repeated_orbitals
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.overlap_eq_det
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.self_overlap_eq_gram_det
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.orthonormal_normalized
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.zero_iff_dependent
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.pauli_iff_repeated
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.orbital_transform
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.unitary_phase
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.orthogonal_sign
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.two_electron_exchange_decomposition
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.antisymmetric_sector_span
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.spin_shell_overfilled
+  - ChemPaperLib.QuantumChemistry.SlaterDeterminant.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-SlaterDeterminant-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean`, `ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean`, `ChemPaperLib/QuantumChemistry/SpinHalf.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-SlaterDeterminant-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W5-SlaterDeterminant` (`Slater determinants and antisymmetry of many-electron states`, domain `QuantumChemistry`, kind `core_library`). Supersedes `SA-M4-W5-SlaterDeterminant-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean`, `ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean`, `ChemPaperLib/QuantumChemistry/SpinHalf.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.QuantumChemistry.SlaterDeterminant \
+  ChemPaperLib.QuantumChemistry.SlaterDeterminant.occupation_coefficient_eq_det ChemPaperLib.QuantumChemistry.SlaterDeterminant.electron_permutation ChemPaperLib.QuantumChemistry.SlaterDeterminant.electron_exchange \
+  ChemPaperLib.QuantumChemistry.SlaterDeterminant.repeated_orbitals ChemPaperLib.QuantumChemistry.SlaterDeterminant.overlap_eq_det ChemPaperLib.QuantumChemistry.SlaterDeterminant.self_overlap_eq_gram_det \
+  ChemPaperLib.QuantumChemistry.SlaterDeterminant.orthonormal_normalized ChemPaperLib.QuantumChemistry.SlaterDeterminant.zero_iff_dependent ChemPaperLib.QuantumChemistry.SlaterDeterminant.pauli_iff_repeated \
+  ChemPaperLib.QuantumChemistry.SlaterDeterminant.orbital_transform ChemPaperLib.QuantumChemistry.SlaterDeterminant.unitary_phase ChemPaperLib.QuantumChemistry.SlaterDeterminant.orthogonal_sign \
+  ChemPaperLib.QuantumChemistry.SlaterDeterminant.two_electron_exchange_decomposition ChemPaperLib.QuantumChemistry.SlaterDeterminant.antisymmetric_sector_span ChemPaperLib.QuantumChemistry.SlaterDeterminant.spin_shell_overfilled \
+  ChemPaperLib.QuantumChemistry.SlaterDeterminant.modelAssumptions_nonempty
+```
+
+### SA-M4-W1-HeatExchangerLMTD-v2
+
+```yaml
+record_id: SA-M4-W1-HeatExchangerLMTD-v2
+audit_kind: catalog_entry
+entry_id: M4-W1-HeatExchangerLMTD
+module: ChemPaperLib/ChemicalEngineering/HeatExchangerLMTD.lean
+watched_files:
+  - ChemPaperLib/ChemicalEngineering/HeatExchangerLMTD.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W1-HeatExchangerLMTD-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 24
+audited_declarations:
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_mul_log_sub
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_continuous_extension
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_continuousOn
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_pos
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_symm
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.geom_le_logMean
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_le_arith
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_strict_between
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.geom_eq_logMean_iff
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_eq_arith_iff
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_strictMono_in_y
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_hasDerivAt
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_factors
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_strictAntiOn_U
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_strictAntiOn_logMean
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_overall_energy_balance
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_deltaT_profile
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_UA_logMean
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_area_eq_requiredArea
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.cocurrent_duty_eq_UA_logMean
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.cocurrent_area_eq_requiredArea
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_solution_exists
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.firstPrinciples_lmtd_witness
+  - ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 24 registered FQNs in `ChemPaperLib/ChemicalEngineering/HeatExchangerLMTD.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W1-HeatExchangerLMTD-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/ChemicalEngineering/HeatExchangerLMTD.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W1-HeatExchangerLMTD-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/ChemicalEngineering/HeatExchangerLMTD.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W1-HeatExchangerLMTD` (`Logarithmic mean temperature difference bounds, monotonicity and exchanger area identities`, domain `ChemicalEngineering`, kind `core_library`). Supersedes `SA-M4-W1-HeatExchangerLMTD-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/ChemicalEngineering/HeatExchangerLMTD.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD \
+  ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_mul_log_sub ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_continuous_extension ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_continuousOn \
+  ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_pos ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_symm ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.geom_le_logMean \
+  ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_le_arith ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_strict_between ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.geom_eq_logMean_iff \
+  ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_eq_arith_iff ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_strictMono_in_y ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.logMean_hasDerivAt \
+  ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_factors ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_strictAntiOn_U ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.requiredArea_strictAntiOn_logMean \
+  ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_overall_energy_balance ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_deltaT_profile ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_UA_logMean \
+  ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_area_eq_requiredArea ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.cocurrent_duty_eq_UA_logMean ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.cocurrent_area_eq_requiredArea \
+  ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.countercurrent_solution_exists ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.firstPrinciples_lmtd_witness ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD.modelAssumptions_nonempty
+```
+
+### SA-M4-W2-LogisticGrowth-v2
+
+```yaml
+record_id: SA-M4-W2-LogisticGrowth-v2
+audit_kind: catalog_entry
+entry_id: M4-W2-LogisticGrowth
+module: ChemPaperLib/Dynamics/LogisticGrowth.lean
+watched_files:
+  - ChemPaperLib/Dynamics/LogisticGrowth.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W2-LogisticGrowth-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Dynamics.LogisticGrowth.logisticDenominator_pos
+  - ChemPaperLib.Dynamics.LogisticGrowth.logisticDenominator_ge
+  - ChemPaperLib.Dynamics.LogisticGrowth.logistic_zero
+  - ChemPaperLib.Dynamics.LogisticGrowth.logistic_eq_zero_of_x0_eq_zero
+  - ChemPaperLib.Dynamics.LogisticGrowth.logistic_eq_capacity
+  - ChemPaperLib.Dynamics.LogisticGrowth.logistic_pos
+  - ChemPaperLib.Dynamics.LogisticGrowth.logistic_lt_capacity
+  - ChemPaperLib.Dynamics.LogisticGrowth.logistic_gt_capacity
+  - ChemPaperLib.Dynamics.LogisticGrowth.logistic_hasDerivAt
+  - ChemPaperLib.Dynamics.LogisticGrowth.logistic_strictMono
+  - ChemPaperLib.Dynamics.LogisticGrowth.logistic_strictAnti
+  - ChemPaperLib.Dynamics.LogisticGrowth.logistic_tendsto
+  - ChemPaperLib.Dynamics.LogisticGrowth.equilibrium_zero
+  - ChemPaperLib.Dynamics.LogisticGrowth.equilibrium_capacity
+  - ChemPaperLib.Dynamics.LogisticGrowth.solution_unique
+  - ChemPaperLib.Dynamics.LogisticGrowth.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Dynamics/LogisticGrowth.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W2-LogisticGrowth-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/LogisticGrowth.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W2-LogisticGrowth-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: the module docstring (L16–19) explicitly flags and corrects an overly broad phrase ("monotone increasing for all positive initial conditions"), which is false above the carrying capacity. verification confirmed this phrase does **not** appear in the catalog at this commit (`catalog/domains/Dynamics.yaml` has no LogisticGrowth entry, and no catalog file contains the phrase), and the registered YAML title ("Logistic growth: exact solution, equilibria and stability") carries no `notes` field. Hence no live catalog/formalization mismatch; the formalization is strictly more careful than the retired phrasing.
+- **`evidence`**: Catalog entry `M4-W2-LogisticGrowth` (`Logistic growth: exact solution, equilibria and stability`, domain `Dynamics`, kind `core_library`). Supersedes `SA-M4-W2-LogisticGrowth-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/LogisticGrowth.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Dynamics.LogisticGrowth \
+  ChemPaperLib.Dynamics.LogisticGrowth.logisticDenominator_pos ChemPaperLib.Dynamics.LogisticGrowth.logisticDenominator_ge ChemPaperLib.Dynamics.LogisticGrowth.logistic_zero \
+  ChemPaperLib.Dynamics.LogisticGrowth.logistic_eq_zero_of_x0_eq_zero ChemPaperLib.Dynamics.LogisticGrowth.logistic_eq_capacity ChemPaperLib.Dynamics.LogisticGrowth.logistic_pos \
+  ChemPaperLib.Dynamics.LogisticGrowth.logistic_lt_capacity ChemPaperLib.Dynamics.LogisticGrowth.logistic_gt_capacity ChemPaperLib.Dynamics.LogisticGrowth.logistic_hasDerivAt \
+  ChemPaperLib.Dynamics.LogisticGrowth.logistic_strictMono ChemPaperLib.Dynamics.LogisticGrowth.logistic_strictAnti ChemPaperLib.Dynamics.LogisticGrowth.logistic_tendsto \
+  ChemPaperLib.Dynamics.LogisticGrowth.equilibrium_zero ChemPaperLib.Dynamics.LogisticGrowth.equilibrium_capacity ChemPaperLib.Dynamics.LogisticGrowth.solution_unique \
+  ChemPaperLib.Dynamics.LogisticGrowth.modelAssumptions_nonempty
+```
+
+### SA-M2-Farkas-v2
+
+```yaml
+record_id: SA-M2-Farkas-v2
+audit_kind: catalog_entry
+entry_id: M2-Farkas
+module: ChemPaperLib/Foundations/Farkas.lean
+watched_files:
+  - ChemPaperLib/Foundations/Farkas.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M2-Farkas-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 8
+audited_declarations:
+  - ChemPaperLib.Foundations.Farkas.farkas_eq
+  - ChemPaperLib.Foundations.Farkas.isClosed_nonnegImage
+  - ChemPaperLib.Foundations.Farkas.farkas_le
+  - ChemPaperLib.Foundations.Farkas.exists_rat_kernel_approx
+  - ChemPaperLib.Foundations.Farkas.exists_rat_kernel_pos_of_real
+  - ChemPaperLib.Foundations.Farkas.exists_nat_kernel_pos_of_real
+  - ChemPaperLib.Foundations.Farkas.gordan_int
+  - ChemPaperLib.Foundations.Farkas.stiemke_int
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 8 registered FQNs in `ChemPaperLib/Foundations/Farkas.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M2-Farkas-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Farkas.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M2-Farkas-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Foundations/Farkas.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M2-Farkas` (`Finitely generated cone closure, matrix Farkas, Gordan and Stiemke alternatives`, domain `Foundations`, kind `core_library`). Supersedes `SA-M2-Farkas-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Farkas.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.Farkas \
+  ChemPaperLib.Foundations.Farkas.farkas_eq ChemPaperLib.Foundations.Farkas.isClosed_nonnegImage ChemPaperLib.Foundations.Farkas.farkas_le \
+  ChemPaperLib.Foundations.Farkas.exists_rat_kernel_approx ChemPaperLib.Foundations.Farkas.exists_rat_kernel_pos_of_real ChemPaperLib.Foundations.Farkas.exists_nat_kernel_pos_of_real \
+  ChemPaperLib.Foundations.Farkas.gordan_int ChemPaperLib.Foundations.Farkas.stiemke_int
+```
+
+### SA-M1-Simplex-v2
+
+```yaml
+record_id: SA-M1-Simplex-v2
+audit_kind: catalog_entry
+entry_id: M1-Simplex
+module: ChemPaperLib/SurfaceAndCatalysis/Simplex.lean
+watched_files:
+  - ChemPaperLib/SurfaceAndCatalysis/Simplex.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M1-Simplex-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 5
+audited_declarations:
+  - ChemPaperLib.SurfaceAndCatalysis.dropVacancy_withVacancy
+  - ChemPaperLib.SurfaceAndCatalysis.withVacancy_dropVacancy
+  - ChemPaperLib.SurfaceAndCatalysis.sum_withVacancy
+  - ChemPaperLib.SurfaceAndCatalysis.withVacancy_closed_iff
+  - ChemPaperLib.SurfaceAndCatalysis.withVacancy_open_iff
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 5 registered FQNs in `ChemPaperLib/SurfaceAndCatalysis/Simplex.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M1-Simplex-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/SurfaceAndCatalysis/Simplex.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M1-Simplex-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/SurfaceAndCatalysis/Simplex.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M1-Simplex` (`Surface coverage simplices`, domain `SurfaceAndCatalysis`, kind `core_library`). Supersedes `SA-M1-Simplex-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/SurfaceAndCatalysis/Simplex.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SurfaceAndCatalysis.Simplex \
+  ChemPaperLib.SurfaceAndCatalysis.dropVacancy_withVacancy ChemPaperLib.SurfaceAndCatalysis.withVacancy_dropVacancy ChemPaperLib.SurfaceAndCatalysis.sum_withVacancy \
+  ChemPaperLib.SurfaceAndCatalysis.withVacancy_closed_iff ChemPaperLib.SurfaceAndCatalysis.withVacancy_open_iff
+```
+
+### SA-M4-W5-ArrheniusLaw-v2
+
+```yaml
+record_id: SA-M4-W5-ArrheniusLaw-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-ArrheniusLaw
+module: ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean
+watched_files:
+  - ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Kinetics/ArrheniusLaw.lean
+  - ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-ArrheniusLaw-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logRate_affine_inverseTemperature
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logRate_strictAnti_inverseTemperature
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.energy_from_two_measurements
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.energy_unique_of_two_measurements
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.recoveredEnergy_pos
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.tenDegreeRatio_eq
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.tenDegreeRatio_strictAntiOn
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logElementaryRate_hasDerivAt
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.coverage_hasDerivAt
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logCoverage_hasDerivAt
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logProduct_hasDerivAt
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logSurfaceRate_hasDerivAt
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_eq
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_lowCoverage
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_saturation
+  - ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-ArrheniusLaw-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Kinetics/ArrheniusLaw.lean`, `ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean`, `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-ArrheniusLaw-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W5-ArrheniusLaw` (`Apparent catalytic activation energy and temperature sensitivity ratios`, domain `SurfaceAndCatalysis`, kind `core_library`). Supersedes `SA-M4-W5-ArrheniusLaw-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Kinetics/ArrheniusLaw.lean`, `ChemPaperLib/SurfaceAndCatalysis/ArrheniusLaw.lean`, `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw \
+  ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logRate_affine_inverseTemperature ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logRate_strictAnti_inverseTemperature ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.energy_from_two_measurements \
+  ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.energy_unique_of_two_measurements ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.recoveredEnergy_pos ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.tenDegreeRatio_eq \
+  ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.tenDegreeRatio_strictAntiOn ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logElementaryRate_hasDerivAt ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.coverage_hasDerivAt \
+  ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logCoverage_hasDerivAt ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logProduct_hasDerivAt ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.logSurfaceRate_hasDerivAt \
+  ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_eq ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_lowCoverage ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_saturation \
+  ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-PetriNet-v2
+
+```yaml
+record_id: SA-M4-W5-PetriNet-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-PetriNet
+module: ChemPaperLib/Composition/PetriNet.lean
+watched_files:
+  - ChemPaperLib/Composition/PetriNet.lean
+  - ChemPaperLib/Kinetics/Network.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-PetriNet-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Composition.PetriNet.enabled_iff_input_le
+  - ChemPaperLib.Composition.PetriNet.fire_state
+  - ChemPaperLib.Composition.PetriNet.fire_deterministic
+  - ChemPaperLib.Composition.PetriNet.fire_add
+  - ChemPaperLib.Composition.PetriNet.fires_append
+  - ChemPaperLib.Composition.PetriNet.reachable_trans
+  - ChemPaperLib.Composition.PetriNet.fires_add
+  - ChemPaperLib.Composition.PetriNet.reachable_add
+  - ChemPaperLib.Composition.PetriNet.fires_stateEquation
+  - ChemPaperLib.Composition.PetriNet.reachable_mem_stoichCoset
+  - ChemPaperLib.Composition.PetriNet.pInvariant_conserved
+  - ChemPaperLib.Composition.PetriNet.fires_cycle_iff_tInvariant
+  - ChemPaperLib.Composition.PetriNet.reaction_enabled_iff
+  - ChemPaperLib.Composition.PetriNet.reaction_incidence_column
+  - ChemPaperLib.Composition.PetriNet.reaction_reachable_mem_stoichSubspace
+  - ChemPaperLib.Composition.PetriNet.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Composition/PetriNet.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-PetriNet-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Composition/PetriNet.lean`, `ChemPaperLib/Kinetics/Network.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-PetriNet-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: The marking state equation (`PetriNet.lean:110–111`) is necessary only and does not imply reachability (for a single-place transition `1 → 2` starting at `0`, count `1` satisfies the state equation while enabling `45` fails); the cycle criterion (`132–133`) explicitly requires an executed firing sequence, and the registered `Unit` witness (`205–206`) uses the zero net with empty execution (nonempty firing is separately realizable).
+- **`evidence`**: Catalog entry `M4-W5-PetriNet` (`Petri net semantics for reaction networks: markings and firing`, domain `Composition`, kind `core_library`). Supersedes `SA-M4-W5-PetriNet-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Composition/PetriNet.lean`, `ChemPaperLib/Kinetics/Network.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Composition.PetriNet \
+  ChemPaperLib.Composition.PetriNet.enabled_iff_input_le ChemPaperLib.Composition.PetriNet.fire_state ChemPaperLib.Composition.PetriNet.fire_deterministic \
+  ChemPaperLib.Composition.PetriNet.fire_add ChemPaperLib.Composition.PetriNet.fires_append ChemPaperLib.Composition.PetriNet.reachable_trans \
+  ChemPaperLib.Composition.PetriNet.fires_add ChemPaperLib.Composition.PetriNet.reachable_add ChemPaperLib.Composition.PetriNet.fires_stateEquation \
+  ChemPaperLib.Composition.PetriNet.reachable_mem_stoichCoset ChemPaperLib.Composition.PetriNet.pInvariant_conserved ChemPaperLib.Composition.PetriNet.fires_cycle_iff_tInvariant \
+  ChemPaperLib.Composition.PetriNet.reaction_enabled_iff ChemPaperLib.Composition.PetriNet.reaction_incidence_column ChemPaperLib.Composition.PetriNet.reaction_reachable_mem_stoichSubspace \
+  ChemPaperLib.Composition.PetriNet.modelAssumptions_nonempty
+```
+
+### SA-M4-W2-RadiocarbonDating-v2
+
+```yaml
+record_id: SA-M4-W2-RadiocarbonDating-v2
+audit_kind: catalog_entry
+entry_id: M4-W2-RadiocarbonDating
+module: ChemPaperLib/NuclearAndRadiochemistry/RadiocarbonDating.lean
+watched_files:
+  - ChemPaperLib/NuclearAndRadiochemistry/RadiocarbonDating.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W2-RadiocarbonDating-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.activity_pos
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.activity_zero
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.activity_strictAntiOn
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_activity
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_eq_meanLife_mul_log
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_half_life
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_zero
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_pos
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_strictAntiOn
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.calibration_plateau
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.calibration_left_strictMonoOn
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.calibration_right_strictMonoOn
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.calibration_not_injective
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_hasDerivAt
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_linear_uncertainty
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/NuclearAndRadiochemistry/RadiocarbonDating.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W2-RadiocarbonDating-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/NuclearAndRadiochemistry/RadiocarbonDating.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W2-RadiocarbonDating-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/NuclearAndRadiochemistry/RadiocarbonDating.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W2-RadiocarbonDating` (`Radiocarbon dating: inversion and uncertainty`, domain `NuclearAndRadiochemistry`, kind `core_library`). Supersedes `SA-M4-W2-RadiocarbonDating-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/NuclearAndRadiochemistry/RadiocarbonDating.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating \
+  ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.activity_pos ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.activity_zero ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.activity_strictAntiOn \
+  ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_activity ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_eq_meanLife_mul_log ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_half_life \
+  ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_zero ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_pos ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_strictAntiOn \
+  ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.calibration_plateau ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.calibration_left_strictMonoOn ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.calibration_right_strictMonoOn \
+  ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.calibration_not_injective ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_hasDerivAt ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.age_linear_uncertainty \
+  ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating.modelAssumptions_nonempty
+```
+
+### SA-M4-W3-TafelKinetics-v2
+
+```yaml
+record_id: SA-M4-W3-TafelKinetics-v2
+audit_kind: catalog_entry
+entry_id: M4-W3-TafelKinetics
+module: ChemPaperLib/Electrochemistry/TafelKinetics.lean
+watched_files:
+  - ChemPaperLib/Electrochemistry/TafelKinetics.lean
+  - ChemPaperLib/Electrochemistry/ButlerVolmer.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W3-TafelKinetics-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Electrochemistry.TafelKinetics.netAnodicCurrent_eq_forward_scaled
+  - ChemPaperLib.Electrochemistry.TafelKinetics.netAnodicCurrent_pos
+  - ChemPaperLib.Electrochemistry.TafelKinetics.netAnodicCurrent_ratio_tendsto_one
+  - ChemPaperLib.Electrochemistry.TafelKinetics.reverse_branch_negligible
+  - ChemPaperLib.Electrochemistry.TafelKinetics.reverse_branch_strictAnti_overpotential
+  - ChemPaperLib.Electrochemistry.TafelKinetics.branches_intersect_at_zero
+  - ChemPaperLib.Electrochemistry.TafelKinetics.tafelLog_eq_affine
+  - ChemPaperLib.Electrochemistry.TafelKinetics.tafelSlope_eq
+  - ChemPaperLib.Electrochemistry.TafelKinetics.tafelSlope_pos
+  - ChemPaperLib.Electrochemistry.TafelKinetics.tafelSlope_strictAnti_transfer
+  - ChemPaperLib.Electrochemistry.TafelKinetics.tafelSlope_strictMono_temperature
+  - ChemPaperLib.Electrochemistry.TafelKinetics.tafelLine_decade_shift
+  - ChemPaperLib.Electrochemistry.TafelKinetics.tafelLine_decade_shift_iff
+  - ChemPaperLib.Electrochemistry.TafelKinetics.exchangeCurrentFromIntercept_eq
+  - ChemPaperLib.Electrochemistry.TafelKinetics.tafelRelativeError_le
+  - ChemPaperLib.Electrochemistry.TafelKinetics.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Electrochemistry/TafelKinetics.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W3-TafelKinetics-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Electrochemistry/ButlerVolmer.lean`, `ChemPaperLib/Electrochemistry/TafelKinetics.lean`, `ChemPaperLib/Foundations/Premises.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W3-TafelKinetics-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: The exact affine Tafel law, unique decade shift, intercept recovery, and relative-error denominator (`TafelKinetics.lean:122–201`) all act on the `forward` anodic branch rather than the finite-`η` net current (whose logarithm carries the additional `log(1 - exp(-fη))` back-reaction term, asymptotically vanishing as `η → ∞` per `71–102`).
+- **`evidence`**: Catalog entry `M4-W3-TafelKinetics` (`Tafel asymptotics of electrode kinetics`, domain `Electrochemistry`, kind `core_library`). Supersedes `SA-M4-W3-TafelKinetics-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Electrochemistry/ButlerVolmer.lean`, `ChemPaperLib/Electrochemistry/TafelKinetics.lean`, `ChemPaperLib/Foundations/Premises.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.TafelKinetics \
+  ChemPaperLib.Electrochemistry.TafelKinetics.netAnodicCurrent_eq_forward_scaled ChemPaperLib.Electrochemistry.TafelKinetics.netAnodicCurrent_pos ChemPaperLib.Electrochemistry.TafelKinetics.netAnodicCurrent_ratio_tendsto_one \
+  ChemPaperLib.Electrochemistry.TafelKinetics.reverse_branch_negligible ChemPaperLib.Electrochemistry.TafelKinetics.reverse_branch_strictAnti_overpotential ChemPaperLib.Electrochemistry.TafelKinetics.branches_intersect_at_zero \
+  ChemPaperLib.Electrochemistry.TafelKinetics.tafelLog_eq_affine ChemPaperLib.Electrochemistry.TafelKinetics.tafelSlope_eq ChemPaperLib.Electrochemistry.TafelKinetics.tafelSlope_pos \
+  ChemPaperLib.Electrochemistry.TafelKinetics.tafelSlope_strictAnti_transfer ChemPaperLib.Electrochemistry.TafelKinetics.tafelSlope_strictMono_temperature ChemPaperLib.Electrochemistry.TafelKinetics.tafelLine_decade_shift \
+  ChemPaperLib.Electrochemistry.TafelKinetics.tafelLine_decade_shift_iff ChemPaperLib.Electrochemistry.TafelKinetics.exchangeCurrentFromIntercept_eq ChemPaperLib.Electrochemistry.TafelKinetics.tafelRelativeError_le \
+  ChemPaperLib.Electrochemistry.TafelKinetics.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-FirstIntegrals-v2
+
+```yaml
+record_id: SA-M4-W5-FirstIntegrals-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-FirstIntegrals
+module: ChemPaperLib/Dynamics/FirstIntegrals.lean
+watched_files:
+  - ChemPaperLib/Dynamics/FirstIntegrals.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-FirstIntegrals-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Dynamics.FirstIntegrals.hasDerivAt_along_trajectory
+  - ChemPaperLib.Dynamics.FirstIntegrals.firstIntegral_constant
+  - ChemPaperLib.Dynamics.FirstIntegrals.trajectory_mapsTo_level
+  - ChemPaperLib.Dynamics.FirstIntegrals.hamiltonian_lieDerivative_zero
+  - ChemPaperLib.Dynamics.FirstIntegrals.hamiltonian_energy_conserved
+  - ChemPaperLib.Dynamics.FirstIntegrals.hamiltonian_energy_at_limit
+  - ChemPaperLib.Dynamics.FirstIntegrals.hamiltonian_strict_extremum_no_attraction_or_repulsion
+  - ChemPaperLib.Dynamics.FirstIntegrals.oscillator_energy_conserved
+  - ChemPaperLib.Dynamics.FirstIntegrals.oscillatorCircle_isTrajectory
+  - ChemPaperLib.Dynamics.FirstIntegrals.oscillator_trajectory_unique
+  - ChemPaperLib.Dynamics.FirstIntegrals.oscillator_orbit_eq_level
+  - ChemPaperLib.Dynamics.FirstIntegrals.massSpring_orbit_eq_level_and_periodic
+  - ChemPaperLib.Dynamics.FirstIntegrals.lyapunov_antitone
+  - ChemPaperLib.Dynamics.FirstIntegrals.lyapunov_periodic_stationary
+  - ChemPaperLib.Dynamics.FirstIntegrals.lyapunov_no_nonconstant_periodic
+  - ChemPaperLib.Dynamics.FirstIntegrals.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Dynamics/FirstIntegrals.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-FirstIntegrals-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/FirstIntegrals.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-FirstIntegrals-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Dynamics/FirstIntegrals.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W5-FirstIntegrals` (`First integrals and conservative planar systems`, domain `Dynamics`, kind `core_library`). Supersedes `SA-M4-W5-FirstIntegrals-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/FirstIntegrals.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Dynamics.FirstIntegrals \
+  ChemPaperLib.Dynamics.FirstIntegrals.hasDerivAt_along_trajectory ChemPaperLib.Dynamics.FirstIntegrals.firstIntegral_constant ChemPaperLib.Dynamics.FirstIntegrals.trajectory_mapsTo_level \
+  ChemPaperLib.Dynamics.FirstIntegrals.hamiltonian_lieDerivative_zero ChemPaperLib.Dynamics.FirstIntegrals.hamiltonian_energy_conserved ChemPaperLib.Dynamics.FirstIntegrals.hamiltonian_energy_at_limit \
+  ChemPaperLib.Dynamics.FirstIntegrals.hamiltonian_strict_extremum_no_attraction_or_repulsion ChemPaperLib.Dynamics.FirstIntegrals.oscillator_energy_conserved ChemPaperLib.Dynamics.FirstIntegrals.oscillatorCircle_isTrajectory \
+  ChemPaperLib.Dynamics.FirstIntegrals.oscillator_trajectory_unique ChemPaperLib.Dynamics.FirstIntegrals.oscillator_orbit_eq_level ChemPaperLib.Dynamics.FirstIntegrals.massSpring_orbit_eq_level_and_periodic \
+  ChemPaperLib.Dynamics.FirstIntegrals.lyapunov_antitone ChemPaperLib.Dynamics.FirstIntegrals.lyapunov_periodic_stationary ChemPaperLib.Dynamics.FirstIntegrals.lyapunov_no_nonconstant_periodic \
+  ChemPaperLib.Dynamics.FirstIntegrals.modelAssumptions_nonempty
+```
+
+### SA-M4-W9-OpenNetworks-v2
+
+```yaml
+record_id: SA-M4-W9-OpenNetworks-v2
+audit_kind: catalog_entry
+entry_id: M4-W9-OpenNetworks
+module: ChemPaperLib/Composition/OpenNetworks.lean
+watched_files:
+  - ChemPaperLib/Composition/OpenNetworks.lean
+  - ChemPaperLib/Composition/StoichiometricMonoid.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W9-OpenNetworks-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Composition.OpenNetworks.glue_boundary
+  - ChemPaperLib.Composition.OpenNetworks.glue_universal
+  - ChemPaperLib.Composition.OpenNetworks.glue_left_injective
+  - ChemPaperLib.Composition.OpenNetworks.glue_right_injective
+  - ChemPaperLib.Composition.OpenNetworks.compose_stoich
+  - ChemPaperLib.Composition.OpenNetworks.tensor_stoich
+  - ChemPaperLib.Composition.OpenNetworks.compose_assoc
+  - ChemPaperLib.Composition.OpenNetworks.compose_left_unit
+  - ChemPaperLib.Composition.OpenNetworks.compose_right_unit
+  - ChemPaperLib.Composition.OpenNetworks.tensor_assoc
+  - ChemPaperLib.Composition.OpenNetworks.tensor_left_unit
+  - ChemPaperLib.Composition.OpenNetworks.tensor_right_unit
+  - ChemPaperLib.Composition.OpenNetworks.tensor_braiding
+  - ChemPaperLib.Composition.OpenNetworks.braiding_involutive
+  - ChemPaperLib.Composition.OpenNetworks.interchange
+  - ChemPaperLib.Composition.OpenNetworks.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Composition/OpenNetworks.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W9-OpenNetworks-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Composition/OpenNetworks.lean`, `ChemPaperLib/Composition/StoichiometricMonoid.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W9-OpenNetworks-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: The catalog title says 'cospans of finite sets' (`formalization.yaml:6040`), whereas `Network` (`OpenNetworks.lean:27–48`) requires injective boundary embeddings `X ↪ Place` and `Y ↪ Place` (general non-injective finite-set cospans mapping two same-side ports to one place are excluded); the registered `Unit` witness (`362–363`) composes identity networks with no transitions.
+- **`evidence`**: Catalog entry `M4-W9-OpenNetworks` (`Open reaction networks as cospans of finite sets`, domain `Composition`, kind `core_library`). Supersedes `SA-M4-W9-OpenNetworks-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Composition/OpenNetworks.lean`, `ChemPaperLib/Composition/StoichiometricMonoid.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Composition.OpenNetworks \
+  ChemPaperLib.Composition.OpenNetworks.glue_boundary ChemPaperLib.Composition.OpenNetworks.glue_universal ChemPaperLib.Composition.OpenNetworks.glue_left_injective \
+  ChemPaperLib.Composition.OpenNetworks.glue_right_injective ChemPaperLib.Composition.OpenNetworks.compose_stoich ChemPaperLib.Composition.OpenNetworks.tensor_stoich \
+  ChemPaperLib.Composition.OpenNetworks.compose_assoc ChemPaperLib.Composition.OpenNetworks.compose_left_unit ChemPaperLib.Composition.OpenNetworks.compose_right_unit \
+  ChemPaperLib.Composition.OpenNetworks.tensor_assoc ChemPaperLib.Composition.OpenNetworks.tensor_left_unit ChemPaperLib.Composition.OpenNetworks.tensor_right_unit \
+  ChemPaperLib.Composition.OpenNetworks.tensor_braiding ChemPaperLib.Composition.OpenNetworks.braiding_involutive ChemPaperLib.Composition.OpenNetworks.interchange \
+  ChemPaperLib.Composition.OpenNetworks.modelAssumptions_nonempty
+```
+
+### SA-M4-W9-VibrationalNormalModes-v2
+
+```yaml
+record_id: SA-M4-W9-VibrationalNormalModes-v2
+audit_kind: catalog_entry
+entry_id: M4-W9-VibrationalNormalModes
+module: ChemPaperLib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean
+watched_files:
+  - ChemPaperLib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean
+  - ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W9-VibrationalNormalModes-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.rigid_finrank_nonlinear
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.rigid_finrank_linear
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.mem_vibrationalSubspace
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.vibrational_finrank_nonlinear
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.vibrational_finrank_linear
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.weightedHessian_isHermitian
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.generalized_iff_GF
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.generalized_iff_weighted
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.generalized_eigenvalue_nonneg
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalBasis_generalized
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalBasis_mass_orthogonal
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalBasis_force_orthogonal
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.kinetic_energy_decoupled
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.potential_energy_decoupled
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.harmonic_hamiltonian_decoupled
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W9-VibrationalNormalModes-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean`, `ChemPaperLib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W9-VibrationalNormalModes-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: The GF eigenvalue equivalence (`168–227`) uses diagonal mass-inverse `G = (diag m)^{-1}` (general non-diagonal internal-coordinate Wilson `G` matrices are outside scope); `ModelAssumptions` (`323–329`) does not require the Cartesian Hessian to annihilate rigid-body displacements, so the bridge (`334–341`) yields projected vibrational eigenmodes rather than proving the full Cartesian Hessian has exactly 5 or 6 zero modes; the registered single-nucleus witness (`395–396`) has 0 vibrational modes (a collinear 2-nucleus example realizes 1 vibrational mode).
+- **`evidence`**: Catalog entry `M4-W9-VibrationalNormalModes` (`Normal modes of polyatomic molecules and the GF eigenvalue problem`, domain `SpectroscopyAndPhotochemistry`, kind `core_library`). Supersedes `SA-M4-W9-VibrationalNormalModes-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean`, `ChemPaperLib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.rigid_finrank_nonlinear ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.rigid_finrank_linear ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.mem_vibrationalSubspace \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.vibrational_finrank_nonlinear ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.vibrational_finrank_linear ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.weightedHessian_isHermitian \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.generalized_iff_GF ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.generalized_iff_weighted ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.generalized_eigenvalue_nonneg \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalBasis_generalized ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalBasis_mass_orthogonal ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.normalBasis_force_orthogonal \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.kinetic_energy_decoupled ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.potential_energy_decoupled ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.harmonic_hamiltonian_decoupled \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes.modelAssumptions_nonempty
+```
+
+### SA-M5-W21-FluorescenceAnisotropy-v2
+
+```yaml
+record_id: SA-M5-W21-FluorescenceAnisotropy-v2
+audit_kind: catalog_entry
+entry_id: M5-W21-FluorescenceAnisotropy
+module: ChemPaperLib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean
+watched_files:
+  - ChemPaperLib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean
+  - ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W21-FluorescenceAnisotropy-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 25
+audited_declarations:
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.anisotropy_eq_zero_iff
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.anisotropy_bounds
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.azimuth_cos_sq_mean
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.azimuth_projection_mean
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.parallel_polar_integral
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perpendicular_polar_integral
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.collinear_anisotropy
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.parallelEmission_eq
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.soleillet_perrin
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.limitingAnisotropy_zero_angle
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.limitingAnisotropy_right_angle
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.limitingAnisotropy_magic_angle
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.intensity_integral
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.weighted_integral
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_bridge
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.linear_perrin_plot
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rotor_perrin
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.viscosity_strictMonoOn
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.volume_strictMonoOn
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.temperature_strictAntiOn
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.lifetime_strictAntiOn
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rigid_limit
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.fast_tumbling_limit
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 25 registered FQNs in `ChemPaperLib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W21-FluorescenceAnisotropy-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean`, `ChemPaperLib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W21-FluorescenceAnisotropy-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M5-W21-FluorescenceAnisotropy` (`Steady-state fluorescence anisotropy and the Perrin equation`, domain `SpectroscopyAndPhotochemistry`, kind `core_library`). Supersedes `SA-M5-W21-FluorescenceAnisotropy-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean`, `ChemPaperLib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.anisotropy_eq_zero_iff ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.anisotropy_bounds ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.azimuth_cos_sq_mean \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.azimuth_projection_mean ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.parallel_polar_integral ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perpendicular_polar_integral \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.collinear_anisotropy ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.parallelEmission_eq ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.soleillet_perrin \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.limitingAnisotropy_zero_angle ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.limitingAnisotropy_right_angle ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.limitingAnisotropy_magic_angle \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.intensity_integral ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.weighted_integral ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_bridge ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.linear_perrin_plot ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rotor_perrin \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.viscosity_strictMonoOn ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.volume_strictMonoOn ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.temperature_strictAntiOn \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.lifetime_strictAntiOn ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rigid_limit ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.fast_tumbling_limit \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.modelAssumptions_nonempty
+```
+
+### SA-M4-W6-RandomWalkDiffusion-v2
+
+```yaml
+record_id: SA-M4-W6-RandomWalkDiffusion-v2
+audit_kind: catalog_entry
+entry_id: M4-W6-RandomWalkDiffusion
+module: ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean
+watched_files:
+  - ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W6-RandomWalkDiffusion-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.rightCount_hasLaw
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.displacement_eq_count
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.displacement_probability
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.step_mean
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.step_variance
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.displacement_mean
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.displacement_variance
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.meanSquareDisplacement
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.diffusivity_eq
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.meanSquareDisplacement_time
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.diffusionLimit
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.heatKernel_eq_gaussianPDF
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.heatKernel_integral
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.heatKernel_spaceDerivative
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.heatKernel_diffusionEquation
+  - ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W6-RandomWalkDiffusion-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W6-RandomWalkDiffusion-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W6-RandomWalkDiffusion` (`Random walk, Gaussian diffusion limit and the diffusion equation`, domain `StatisticalMechanics`, kind `core_library`). Supersedes `SA-M4-W6-RandomWalkDiffusion-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/StatisticalMechanics/RandomWalkDiffusion.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion \
+  ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.rightCount_hasLaw ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.displacement_eq_count ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.displacement_probability \
+  ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.step_mean ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.step_variance ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.displacement_mean \
+  ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.displacement_variance ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.meanSquareDisplacement ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.diffusivity_eq \
+  ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.meanSquareDisplacement_time ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.diffusionLimit ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.heatKernel_eq_gaussianPDF \
+  ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.heatKernel_integral ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.heatKernel_spaceDerivative ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.heatKernel_diffusionEquation \
+  ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion.modelAssumptions_nonempty
+```
+
+### SA-M4-W9-CourantFischer-v2
+
+```yaml
+record_id: SA-M4-W9-CourantFischer-v2
+audit_kind: catalog_entry
+entry_id: M4-W9-CourantFischer
+module: ChemPaperLib/Foundations/CourantFischer.lean
+watched_files:
+  - ChemPaperLib/Foundations/CourantFischer.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W9-CourantFischer-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Foundations.CourantFischer.rayleigh_at_eigenvector
+  - ChemPaperLib.Foundations.CourantFischer.spectral_tail_maximum
+  - ChemPaperLib.Foundations.CourantFischer.spectral_head_minimum
+  - ChemPaperLib.Foundations.CourantFischer.exists_rayleigh_ge
+  - ChemPaperLib.Foundations.CourantFischer.exists_rayleigh_le
+  - ChemPaperLib.Foundations.CourantFischer.subspace_extrema
+  - ChemPaperLib.Foundations.CourantFischer.courant_fischer_min_max
+  - ChemPaperLib.Foundations.CourantFischer.courant_fischer_max_min
+  - ChemPaperLib.Foundations.CourantFischer.compression_rayleigh
+  - ChemPaperLib.Foundations.CourantFischer.compression_interlacing
+  - ChemPaperLib.Foundations.CourantFischer.principal_interlacing
+  - ChemPaperLib.Foundations.CourantFischer.principal_interlacing_codim_one
+  - ChemPaperLib.Foundations.CourantFischer.rayleigh_directional_derivative
+  - ChemPaperLib.Foundations.CourantFischer.rayleigh_stationary_iff
+  - ChemPaperLib.Foundations.CourantFischer.stationary_values_eq_spectrum
+  - ChemPaperLib.Foundations.CourantFischer.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Foundations/CourantFischer.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W9-CourantFischer-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/CourantFischer.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W9-CourantFischer-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Foundations/CourantFischer.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W9-CourantFischer` (`Courant-Fischer min-max principle and eigenvalue interlacing`, domain `Foundations`, kind `core_library`). Supersedes `SA-M4-W9-CourantFischer-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/CourantFischer.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.CourantFischer \
+  ChemPaperLib.Foundations.CourantFischer.rayleigh_at_eigenvector ChemPaperLib.Foundations.CourantFischer.spectral_tail_maximum ChemPaperLib.Foundations.CourantFischer.spectral_head_minimum \
+  ChemPaperLib.Foundations.CourantFischer.exists_rayleigh_ge ChemPaperLib.Foundations.CourantFischer.exists_rayleigh_le ChemPaperLib.Foundations.CourantFischer.subspace_extrema \
+  ChemPaperLib.Foundations.CourantFischer.courant_fischer_min_max ChemPaperLib.Foundations.CourantFischer.courant_fischer_max_min ChemPaperLib.Foundations.CourantFischer.compression_rayleigh \
+  ChemPaperLib.Foundations.CourantFischer.compression_interlacing ChemPaperLib.Foundations.CourantFischer.principal_interlacing ChemPaperLib.Foundations.CourantFischer.principal_interlacing_codim_one \
+  ChemPaperLib.Foundations.CourantFischer.rayleigh_directional_derivative ChemPaperLib.Foundations.CourantFischer.rayleigh_stationary_iff ChemPaperLib.Foundations.CourantFischer.stationary_values_eq_spectrum \
+  ChemPaperLib.Foundations.CourantFischer.modelAssumptions_nonempty
+```
+
+### SA-M4-W9-EinsteinHeatCapacity-v2
+
+```yaml
+record_id: SA-M4-W9-EinsteinHeatCapacity-v2
+audit_kind: catalog_entry
+entry_id: M4-W9-EinsteinHeatCapacity
+module: ChemPaperLib/MaterialsAndSolidState/EinsteinHeatCapacity.lean
+watched_files:
+  - ChemPaperLib/MaterialsAndSolidState/EinsteinHeatCapacity.lean
+  - ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W9-EinsteinHeatCapacity-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.oscillator_hasSum
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.partition_eq
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.finitePartition_tendsto
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.logPartition_hasDerivAt
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.oscillatorEnergy_eq
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.internalEnergy_eq
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.internalEnergy_hasDerivAt
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_eq
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_pos
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_strictMonoOn
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_lt_classical
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_tendsto_classical
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_eq_decay
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_decay_ratio
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_tendsto_zero
+  - ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/MaterialsAndSolidState/EinsteinHeatCapacity.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W9-EinsteinHeatCapacity-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/MaterialsAndSolidState/EinsteinHeatCapacity.lean`, `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W9-EinsteinHeatCapacity-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/MaterialsAndSolidState/EinsteinHeatCapacity.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W9-EinsteinHeatCapacity` (`Einstein model of lattice heat capacity`, domain `MaterialsAndSolidState`, kind `core_library`). Supersedes `SA-M4-W9-EinsteinHeatCapacity-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/MaterialsAndSolidState/EinsteinHeatCapacity.lean`, `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity \
+  ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.oscillator_hasSum ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.partition_eq ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.finitePartition_tendsto \
+  ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.logPartition_hasDerivAt ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.oscillatorEnergy_eq ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.internalEnergy_eq \
+  ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.internalEnergy_hasDerivAt ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_eq ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_pos \
+  ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_strictMonoOn ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_lt_classical ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_tendsto_classical \
+  ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_eq_decay ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_decay_ratio ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.heatCapacity_tendsto_zero \
+  ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-AngularMomentum-v2
+
+```yaml
+record_id: SA-M4-W5-AngularMomentum-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-AngularMomentum
+module: ChemPaperLib/QuantumChemistry/AngularMomentum.lean
+watched_files:
+  - ChemPaperLib/QuantumChemistry/AngularMomentum.lean
+  - ChemPaperLib/QuantumChemistry/SpinHalf.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-AngularMomentum-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.spinHalf_cartesian
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.projection_raising
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.projection_lowering
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.ladder_commutator
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_factorization
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_raising
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_lowering
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.exists_highest_weight
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.descendant_weight
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.raising_descendant
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.quantized_ladder
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_descendant
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.irreducible_ladder_basis
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.projection_spectrum
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_scalar
+  - ChemPaperLib.QuantumChemistry.AngularMomentum.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/QuantumChemistry/AngularMomentum.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-AngularMomentum-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/QuantumChemistry/AngularMomentum.lean`, `ChemPaperLib/QuantumChemistry/SpinHalf.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-AngularMomentum-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: The ladder basis is purely algebraic (`ħ = 1`, without claiming Hilbert-space orthonormality); docstring `AngularMomentum.lean:20` attributes `casimir_scalar` failure to dropping irreducibility, whereas irreducibility is actually used to construct a spanning `LadderBasis` (`241–284`) while `casimir_scalar` itself takes `LadderBasis` as input (a direct sum of two identical-`j` irreps also has scalar Casimir); the registered witness (`333–335`) realizes trivial `j = 0`, while spin-1/2 (`48–57`) verifies the Cartesian commutator only.
+- **`evidence`**: Catalog entry `M4-W5-AngularMomentum` (`Angular momentum algebra and ladder operators`, domain `QuantumChemistry`, kind `core_library`). Supersedes `SA-M4-W5-AngularMomentum-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/QuantumChemistry/AngularMomentum.lean`, `ChemPaperLib/QuantumChemistry/SpinHalf.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.QuantumChemistry.AngularMomentum \
+  ChemPaperLib.QuantumChemistry.AngularMomentum.spinHalf_cartesian ChemPaperLib.QuantumChemistry.AngularMomentum.projection_raising ChemPaperLib.QuantumChemistry.AngularMomentum.projection_lowering \
+  ChemPaperLib.QuantumChemistry.AngularMomentum.ladder_commutator ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_factorization ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_raising \
+  ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_lowering ChemPaperLib.QuantumChemistry.AngularMomentum.exists_highest_weight ChemPaperLib.QuantumChemistry.AngularMomentum.descendant_weight \
+  ChemPaperLib.QuantumChemistry.AngularMomentum.raising_descendant ChemPaperLib.QuantumChemistry.AngularMomentum.quantized_ladder ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_descendant \
+  ChemPaperLib.QuantumChemistry.AngularMomentum.irreducible_ladder_basis ChemPaperLib.QuantumChemistry.AngularMomentum.projection_spectrum ChemPaperLib.QuantumChemistry.AngularMomentum.casimir_scalar \
+  ChemPaperLib.QuantumChemistry.AngularMomentum.modelAssumptions_nonempty
+```
+
+### SA-M5-W19-IsingChain-v2
+
+```yaml
+record_id: SA-M5-W19-IsingChain-v2
+audit_kind: catalog_entry
+entry_id: M5-W19-IsingChain
+module: ChemPaperLib/StatisticalMechanics/IsingChain.lean
+watched_files:
+  - ChemPaperLib/StatisticalMechanics/IsingChain.lean
+  - ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W19-IsingChain-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 18
+audited_declarations:
+  - ChemPaperLib.StatisticalMechanics.IsingChain.model_nonempty
+  - ChemPaperLib.StatisticalMechanics.IsingChain.configuration_count
+  - ChemPaperLib.StatisticalMechanics.IsingChain.partition_energy_shells
+  - ChemPaperLib.StatisticalMechanics.IsingChain.pinned_sum
+  - ChemPaperLib.StatisticalMechanics.IsingChain.partition_trace
+  - ChemPaperLib.StatisticalMechanics.IsingChain.spectral_gap
+  - ChemPaperLib.StatisticalMechanics.IsingChain.trace_powers
+  - ChemPaperLib.StatisticalMechanics.IsingChain.partition_eigenvalues
+  - ChemPaperLib.StatisticalMechanics.IsingChain.characteristic_roots
+  - ChemPaperLib.StatisticalMechanics.IsingChain.free_energy_limit
+  - ChemPaperLib.StatisticalMechanics.IsingChain.correlation_configuration_sum
+  - ChemPaperLib.StatisticalMechanics.IsingChain.finite_correlation
+  - ChemPaperLib.StatisticalMechanics.IsingChain.bulk_correlation
+  - ChemPaperLib.StatisticalMechanics.IsingChain.correlation_decay
+  - ChemPaperLib.StatisticalMechanics.IsingChain.correlation_length
+  - ChemPaperLib.StatisticalMechanics.IsingChain.free_energy_analytic
+  - ChemPaperLib.StatisticalMechanics.IsingChain.zero_field_temperature_analytic
+  - ChemPaperLib.StatisticalMechanics.IsingChain.spontaneous_magnetization
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 18 registered FQNs in `ChemPaperLib/StatisticalMechanics/IsingChain.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W19-IsingChain-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/StatisticalMechanics/IsingChain.lean`, `ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W19-IsingChain-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/StatisticalMechanics/IsingChain.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M5-W19-IsingChain` (`One-dimensional Ising model, transfer matrix and absence of a transition`, domain `StatisticalMechanics`, kind `core_library`). Supersedes `SA-M5-W19-IsingChain-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/StatisticalMechanics/IsingChain.lean`, `ChemPaperLib/StatisticalMechanics/MicrocanonicalEnsemble.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.StatisticalMechanics.IsingChain \
+  ChemPaperLib.StatisticalMechanics.IsingChain.model_nonempty ChemPaperLib.StatisticalMechanics.IsingChain.configuration_count ChemPaperLib.StatisticalMechanics.IsingChain.partition_energy_shells \
+  ChemPaperLib.StatisticalMechanics.IsingChain.pinned_sum ChemPaperLib.StatisticalMechanics.IsingChain.partition_trace ChemPaperLib.StatisticalMechanics.IsingChain.spectral_gap \
+  ChemPaperLib.StatisticalMechanics.IsingChain.trace_powers ChemPaperLib.StatisticalMechanics.IsingChain.partition_eigenvalues ChemPaperLib.StatisticalMechanics.IsingChain.characteristic_roots \
+  ChemPaperLib.StatisticalMechanics.IsingChain.free_energy_limit ChemPaperLib.StatisticalMechanics.IsingChain.correlation_configuration_sum ChemPaperLib.StatisticalMechanics.IsingChain.finite_correlation \
+  ChemPaperLib.StatisticalMechanics.IsingChain.bulk_correlation ChemPaperLib.StatisticalMechanics.IsingChain.correlation_decay ChemPaperLib.StatisticalMechanics.IsingChain.correlation_length \
+  ChemPaperLib.StatisticalMechanics.IsingChain.free_energy_analytic ChemPaperLib.StatisticalMechanics.IsingChain.zero_field_temperature_analytic ChemPaperLib.StatisticalMechanics.IsingChain.spontaneous_magnetization
+```
+
+### SA-M4-W5-MaxwellRelations-v2
+
+```yaml
+record_id: SA-M4-W5-MaxwellRelations-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-MaxwellRelations
+module: ChemPaperLib/Thermodynamics/MaxwellRelations.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/MaxwellRelations.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-MaxwellRelations-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.firstPartial_eq_deriv
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.secondPartial_eq_deriv
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.hessian_symmetric
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.hessian_antisymmetricPart_zero
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.mixedPartials_commute
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.stateFunction_iff_symmetric
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.stateFunction_iff_crossPartials
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.internalEnergy_differential
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.helmholtz_differential
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.enthalpy_differential
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.gibbs_differential
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.maxwell_internalEnergy
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.maxwell_helmholtz
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.maxwell_enthalpy
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.maxwell_gibbs
+  - ChemPaperLib.Thermodynamics.MaxwellRelations.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Thermodynamics/MaxwellRelations.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-MaxwellRelations-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Thermodynamics/MaxwellRelations.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-MaxwellRelations-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Thermodynamics/MaxwellRelations.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W5-MaxwellRelations` (`Maxwell relations from exactness of thermodynamic differentials`, domain `Thermodynamics`, kind `core_library`). Supersedes `SA-M4-W5-MaxwellRelations-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Thermodynamics/MaxwellRelations.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.MaxwellRelations \
+  ChemPaperLib.Thermodynamics.MaxwellRelations.firstPartial_eq_deriv ChemPaperLib.Thermodynamics.MaxwellRelations.secondPartial_eq_deriv ChemPaperLib.Thermodynamics.MaxwellRelations.hessian_symmetric \
+  ChemPaperLib.Thermodynamics.MaxwellRelations.hessian_antisymmetricPart_zero ChemPaperLib.Thermodynamics.MaxwellRelations.mixedPartials_commute ChemPaperLib.Thermodynamics.MaxwellRelations.stateFunction_iff_symmetric \
+  ChemPaperLib.Thermodynamics.MaxwellRelations.stateFunction_iff_crossPartials ChemPaperLib.Thermodynamics.MaxwellRelations.internalEnergy_differential ChemPaperLib.Thermodynamics.MaxwellRelations.helmholtz_differential \
+  ChemPaperLib.Thermodynamics.MaxwellRelations.enthalpy_differential ChemPaperLib.Thermodynamics.MaxwellRelations.gibbs_differential ChemPaperLib.Thermodynamics.MaxwellRelations.maxwell_internalEnergy \
+  ChemPaperLib.Thermodynamics.MaxwellRelations.maxwell_helmholtz ChemPaperLib.Thermodynamics.MaxwellRelations.maxwell_enthalpy ChemPaperLib.Thermodynamics.MaxwellRelations.maxwell_gibbs \
+  ChemPaperLib.Thermodynamics.MaxwellRelations.modelAssumptions_nonempty
+```
+
+### SA-M4-W2-BurnsideOrbits-v2
+
+```yaml
+record_id: SA-M4-W2-BurnsideOrbits-v2
+audit_kind: catalog_entry
+entry_id: M4-W2-BurnsideOrbits
+module: ChemPaperLib/Structure/BurnsideOrbits.lean
+watched_files:
+  - ChemPaperLib/Structure/BurnsideOrbits.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W2-BurnsideOrbits-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Structure.BurnsideOrbits.fixedPointCount_one
+  - ChemPaperLib.Structure.BurnsideOrbits.fixedPointCount_le_card
+  - ChemPaperLib.Structure.BurnsideOrbits.orbit_card_eq_card_div_stabilizer
+  - ChemPaperLib.Structure.BurnsideOrbits.stabilizer_card_dvd
+  - ChemPaperLib.Structure.BurnsideOrbits.burnside_average
+  - ChemPaperLib.Structure.BurnsideOrbits.orbitCount_pos
+  - ChemPaperLib.Structure.BurnsideOrbits.fixedBy_prod
+  - ChemPaperLib.Structure.BurnsideOrbits.orbit_prod
+  - ChemPaperLib.Structure.BurnsideOrbits.card_orbit_prod
+  - ChemPaperLib.Structure.BurnsideOrbits.mem_stabilizer_prod
+  - ChemPaperLib.Structure.BurnsideOrbits.fixedPointSum_prod
+  - ChemPaperLib.Structure.BurnsideOrbits.orbitCount_prod
+  - ChemPaperLib.Structure.BurnsideOrbits.twoSitePatterns_card
+  - ChemPaperLib.Structure.BurnsideOrbits.twoSitePatterns_cover
+  - ChemPaperLib.Structure.BurnsideOrbits.twoSitePatterns_antichain
+  - ChemPaperLib.Structure.BurnsideOrbits.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Structure/BurnsideOrbits.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W2-BurnsideOrbits-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Structure/BurnsideOrbits.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W2-BurnsideOrbits-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Structure/BurnsideOrbits.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W2-BurnsideOrbits` (`Burnside lemma and orbit counting for molecular substitution patterns`, domain `Structure`, kind `core_library`). Supersedes `SA-M4-W2-BurnsideOrbits-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Structure/BurnsideOrbits.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Structure.BurnsideOrbits \
+  ChemPaperLib.Structure.BurnsideOrbits.fixedPointCount_one ChemPaperLib.Structure.BurnsideOrbits.fixedPointCount_le_card ChemPaperLib.Structure.BurnsideOrbits.orbit_card_eq_card_div_stabilizer \
+  ChemPaperLib.Structure.BurnsideOrbits.stabilizer_card_dvd ChemPaperLib.Structure.BurnsideOrbits.burnside_average ChemPaperLib.Structure.BurnsideOrbits.orbitCount_pos \
+  ChemPaperLib.Structure.BurnsideOrbits.fixedBy_prod ChemPaperLib.Structure.BurnsideOrbits.orbit_prod ChemPaperLib.Structure.BurnsideOrbits.card_orbit_prod \
+  ChemPaperLib.Structure.BurnsideOrbits.mem_stabilizer_prod ChemPaperLib.Structure.BurnsideOrbits.fixedPointSum_prod ChemPaperLib.Structure.BurnsideOrbits.orbitCount_prod \
+  ChemPaperLib.Structure.BurnsideOrbits.twoSitePatterns_card ChemPaperLib.Structure.BurnsideOrbits.twoSitePatterns_cover ChemPaperLib.Structure.BurnsideOrbits.twoSitePatterns_antichain \
+  ChemPaperLib.Structure.BurnsideOrbits.modelAssumptions_nonempty
+```
+
+### SA-M4-W9-MatrixTree-v2
+
+```yaml
+record_id: SA-M4-W9-MatrixTree-v2
+audit_kind: catalog_entry
+entry_id: M4-W9-MatrixTree
+module: ChemPaperLib/Foundations/MatrixTree.lean
+watched_files:
+  - ChemPaperLib/Foundations/MatrixTree.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W9-MatrixTree-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Foundations.MatrixTree.incidence_transpose_mulVec
+  - ChemPaperLib.Foundations.MatrixTree.laplacian_quadratic_form
+  - ChemPaperLib.Foundations.MatrixTree.laplacian_quadratic_nonneg
+  - ChemPaperLib.Foundations.MatrixTree.laplacian_kernel_iff
+  - ChemPaperLib.Foundations.MatrixTree.kernel_finrank
+  - ChemPaperLib.Foundations.MatrixTree.kernel_eq_span_componentIndicators
+  - ChemPaperLib.Foundations.MatrixTree.incidence_minor_trichotomy
+  - ChemPaperLib.Foundations.MatrixTree.abs_minor_eq_one_iff_spanningTree
+  - ChemPaperLib.Foundations.MatrixTree.cauchy_binet_gram
+  - ChemPaperLib.Foundations.MatrixTree.principal_cofactor_eq_treeCount
+  - ChemPaperLib.Foundations.MatrixTree.cofactor_eq_treeCount
+  - ChemPaperLib.Foundations.MatrixTree.charpoly_linear_coeff_minors
+  - ChemPaperLib.Foundations.MatrixTree.charpoly_linear_coeff_treeCount
+  - ChemPaperLib.Foundations.MatrixTree.laplacian_hermitian
+  - ChemPaperLib.Foundations.MatrixTree.treeCount_eq_eigenvalue_product
+  - ChemPaperLib.Foundations.MatrixTree.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Foundations/MatrixTree.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W9-MatrixTree-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/MatrixTree.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W9-MatrixTree-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Foundations/MatrixTree.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W9-MatrixTree` (`Matrix-tree theorem and spanning-tree enumeration`, domain `Foundations`, kind `core_library`). Supersedes `SA-M4-W9-MatrixTree-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/MatrixTree.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.MatrixTree \
+  ChemPaperLib.Foundations.MatrixTree.incidence_transpose_mulVec ChemPaperLib.Foundations.MatrixTree.laplacian_quadratic_form ChemPaperLib.Foundations.MatrixTree.laplacian_quadratic_nonneg \
+  ChemPaperLib.Foundations.MatrixTree.laplacian_kernel_iff ChemPaperLib.Foundations.MatrixTree.kernel_finrank ChemPaperLib.Foundations.MatrixTree.kernel_eq_span_componentIndicators \
+  ChemPaperLib.Foundations.MatrixTree.incidence_minor_trichotomy ChemPaperLib.Foundations.MatrixTree.abs_minor_eq_one_iff_spanningTree ChemPaperLib.Foundations.MatrixTree.cauchy_binet_gram \
+  ChemPaperLib.Foundations.MatrixTree.principal_cofactor_eq_treeCount ChemPaperLib.Foundations.MatrixTree.cofactor_eq_treeCount ChemPaperLib.Foundations.MatrixTree.charpoly_linear_coeff_minors \
+  ChemPaperLib.Foundations.MatrixTree.charpoly_linear_coeff_treeCount ChemPaperLib.Foundations.MatrixTree.laplacian_hermitian ChemPaperLib.Foundations.MatrixTree.treeCount_eq_eigenvalue_product \
+  ChemPaperLib.Foundations.MatrixTree.modelAssumptions_nonempty
+```
+
+### SA-M4-W10-BornLandeLattice-v2
+
+```yaml
+record_id: SA-M4-W10-BornLandeLattice-v2
+audit_kind: catalog_entry
+entry_id: M4-W10-BornLandeLattice
+module: ChemPaperLib/MaterialsAndSolidState/BornLandeLattice.lean
+watched_files:
+  - ChemPaperLib/MaterialsAndSolidState/BornLandeLattice.lean
+  - ChemPaperLib/Thermodynamics/LegendreStability.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W10-BornLandeLattice-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.potential_hasDerivAt
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibriumSpacing_pos
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibriumSpacing_power
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.stationary_iff_eq_equilibrium
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_repulsion
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_strict_global_min
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_energy
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.bornLande_molar_energy
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_curvature_hasDerivAt
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_curvature_pos
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_bulkModulus
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_bulkModulus_pos
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.rocksalt_bulkModulus
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.cohesiveEnergy_madelung_scale
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.cohesiveEnergy_charge_scale
+  - ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/MaterialsAndSolidState/BornLandeLattice.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W10-BornLandeLattice-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/MaterialsAndSolidState/BornLandeLattice.lean`, `ChemPaperLib/Thermodynamics/LegendreStability.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W10-BornLandeLattice-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Uses a single symmetric ionic valence `z` (`z^2` attraction, covering `|z_+| = |z_-|` crystals only); the Madelung-constant and charge-scaling laws (`216–226`) hold at fixed interionic spacing `r` — re-equilibrating `s` at fixed repulsion `B` after changing `z` alters `s` via `35, 72` and requires recomputation.
+- **`evidence`**: Catalog entry `M4-W10-BornLandeLattice` (`Born-Lande lattice energy and bulk modulus`, domain `MaterialsAndSolidState`, kind `core_library`). Supersedes `SA-M4-W10-BornLandeLattice-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/MaterialsAndSolidState/BornLandeLattice.lean`, `ChemPaperLib/Thermodynamics/LegendreStability.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.MaterialsAndSolidState.BornLandeLattice \
+  ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.potential_hasDerivAt ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibriumSpacing_pos ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibriumSpacing_power \
+  ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.stationary_iff_eq_equilibrium ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_repulsion ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_strict_global_min \
+  ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_energy ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.bornLande_molar_energy ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_curvature_hasDerivAt \
+  ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_curvature_pos ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_bulkModulus ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.equilibrium_bulkModulus_pos \
+  ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.rocksalt_bulkModulus ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.cohesiveEnergy_madelung_scale ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.cohesiveEnergy_charge_scale \
+  ChemPaperLib.MaterialsAndSolidState.BornLandeLattice.modelAssumptions_nonempty
+```
+
+### SA-M4-W10-CatalyticCycle-v2
+
+```yaml
+record_id: SA-M4-W10-CatalyticCycle-v2
+audit_kind: catalog_entry
+entry_id: M4-W10-CatalyticCycle
+module: ChemPaperLib/SurfaceAndCatalysis/CatalyticCycle.lean
+watched_files:
+  - ChemPaperLib/SurfaceAndCatalysis/CatalyticCycle.lean
+  - ChemPaperLib/Kinetics/MassAction.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W10-CatalyticCycle-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.loading_conserved
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.steady_flux_and_loading
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.steady_coverages_iff
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.steady_rate_formula
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.existsUnique_steady_rate
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.turnover_direction
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.zero_iff_detailed_balance
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.equilibrium_constant_product
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.operating_product_ratio
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.cycle_flux_direction
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.campbell_sum_of_homogeneous
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.steady_rate_unique
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.cycle_campbell_sum
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.twoStep_scaling
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.twoStep_campbell_sum
+  - ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/SurfaceAndCatalysis/CatalyticCycle.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W10-CatalyticCycle-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Kinetics/MassAction.lean`, `ChemPaperLib/SurfaceAndCatalysis/CatalyticCycle.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W10-CatalyticCycle-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Explicit steady-state existence, closed-form rate, and Campbell degree-of-rate-control summation (`245–267`) are proved unconditionally for the 2-step reversible cycle; for general `n`-step cycles, `steady_rate_unique` (`168–201`) and general Campbell summation (`232–243`) take steady-state existence, positive coverages, differentiability at unit scaling, and nonzero TOF as explicit hypotheses.
+- **`evidence`**: Catalog entry `M4-W10-CatalyticCycle` (`Steady-state catalytic cycles and detailed balance`, domain `SurfaceAndCatalysis`, kind `core_library`). Supersedes `SA-M4-W10-CatalyticCycle-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Kinetics/MassAction.lean`, `ChemPaperLib/SurfaceAndCatalysis/CatalyticCycle.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle \
+  ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.loading_conserved ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.steady_flux_and_loading ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.steady_coverages_iff \
+  ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.steady_rate_formula ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.existsUnique_steady_rate ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.turnover_direction \
+  ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.zero_iff_detailed_balance ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.equilibrium_constant_product ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.operating_product_ratio \
+  ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.cycle_flux_direction ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.campbell_sum_of_homogeneous ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.steady_rate_unique \
+  ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.cycle_campbell_sum ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.twoStep_scaling ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.twoStep_campbell_sum \
+  ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle.modelAssumptions_nonempty
+```
+
+### SA-M4-W10-EleyRideal-v2
+
+```yaml
+record_id: SA-M4-W10-EleyRideal-v2
+audit_kind: catalog_entry
+entry_id: M4-W10-EleyRideal
+module: ChemPaperLib/SurfaceAndCatalysis/EleyRideal.lean
+watched_files:
+  - ChemPaperLib/SurfaceAndCatalysis/EleyRideal.lean
+  - ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean
+  - ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W10-EleyRideal-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_eq
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.impact_rate_of_site_balance
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_linear_pB
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_strictMono_pB
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_tendsto_atTop_pB
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pB_eq_one
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_strictMonoOn_pA
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_lt_saturation
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_tendsto_saturation
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_hasDerivAt_pA
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pA_eq
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pA_tendsto_one
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pA_tendsto_zero
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.langmuirHinshelwoodRate_tendsto_zero
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.eventually_langmuirHinshelwoodRate_lt_rate
+  - ChemPaperLib.SurfaceAndCatalysis.EleyRideal.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/SurfaceAndCatalysis/EleyRideal.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W10-EleyRideal-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean`, `ChemPaperLib/SurfaceAndCatalysis/EleyRideal.lean`, `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W10-EleyRideal-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/SurfaceAndCatalysis/EleyRideal.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W10-EleyRideal` (`Eley-Rideal kinetics between adsorbed and gas-phase species`, domain `SurfaceAndCatalysis`, kind `core_library`). Supersedes `SA-M4-W10-EleyRideal-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/SurfaceAndCatalysis/CompetitiveLangmuir.lean`, `ChemPaperLib/SurfaceAndCatalysis/EleyRideal.lean`, `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SurfaceAndCatalysis.EleyRideal \
+  ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_eq ChemPaperLib.SurfaceAndCatalysis.EleyRideal.impact_rate_of_site_balance ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_linear_pB \
+  ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_strictMono_pB ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_tendsto_atTop_pB ChemPaperLib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pB_eq_one \
+  ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_strictMonoOn_pA ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_lt_saturation ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_tendsto_saturation \
+  ChemPaperLib.SurfaceAndCatalysis.EleyRideal.rate_hasDerivAt_pA ChemPaperLib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pA_eq ChemPaperLib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pA_tendsto_one \
+  ChemPaperLib.SurfaceAndCatalysis.EleyRideal.apparentOrder_pA_tendsto_zero ChemPaperLib.SurfaceAndCatalysis.EleyRideal.langmuirHinshelwoodRate_tendsto_zero ChemPaperLib.SurfaceAndCatalysis.EleyRideal.eventually_langmuirHinshelwoodRate_lt_rate \
+  ChemPaperLib.SurfaceAndCatalysis.EleyRideal.modelAssumptions_nonempty
+```
+
+### SA-M4-W10-WettingCapillarity-v2
+
+```yaml
+record_id: SA-M4-W10-WettingCapillarity-v2
+audit_kind: catalog_entry
+entry_id: M4-W10-WettingCapillarity
+module: ChemPaperLib/PolymerAndSoftMatter/WettingCapillarity.lean
+watched_files:
+  - ChemPaperLib/PolymerAndSoftMatter/WettingCapillarity.lean
+  - ChemPaperLib/Thermodynamics/LegendreStability.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W10-WettingCapillarity-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.contactEnergy_firstVariation
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngEquation_of_localMin
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.contactAngle_of_localMin
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.filmEnergyChange_eq
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.completeWetting_iff
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.completeWetting_iff_angle_zero
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.partialWetting_iff
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngEquation_of_partialWetting
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.parallelArea_firstVariation
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.sweptVolume_hasDerivAt
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.normalEnergy_firstVariation
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_iff_stationary
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_principalRadii
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_sphere
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.jurin_height
+  - ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/PolymerAndSoftMatter/WettingCapillarity.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W10-WettingCapillarity-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/PolymerAndSoftMatter/WettingCapillarity.lean`, `ChemPaperLib/Thermodynamics/LegendreStability.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W10-WettingCapillarity-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Young's equation, Young–Laplace pressure jump, and Jurin capillary height are derived variationally under supplied geometric inputs (`a'(0) = cos θ`, `rκ = cos θ`, `Δp = ρgh` at `32, 160–161`) without constructing a 3D volume-constrained sessile drop or meniscus surface; the registered static-tube witness (`199–216`) is the flat `θ = π/2, h = 0` case (nonzero-height instances are separately satisfiable).
+- **`evidence`**: Catalog entry `M4-W10-WettingCapillarity` (`Young equation and capillary pressure`, domain `PolymerAndSoftMatter`, kind `core_library`). Supersedes `SA-M4-W10-WettingCapillarity-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/PolymerAndSoftMatter/WettingCapillarity.lean`, `ChemPaperLib/Thermodynamics/LegendreStability.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity \
+  ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.contactEnergy_firstVariation ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngEquation_of_localMin ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.contactAngle_of_localMin \
+  ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.filmEnergyChange_eq ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.completeWetting_iff ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.completeWetting_iff_angle_zero \
+  ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.partialWetting_iff ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngEquation_of_partialWetting ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.parallelArea_firstVariation \
+  ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.sweptVolume_hasDerivAt ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.normalEnergy_firstVariation ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_iff_stationary \
+  ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_principalRadii ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.youngLaplace_sphere ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.jurin_height \
+  ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity.modelAssumptions_nonempty
+```
+
+### SA-M4-W11-SolventExtractionDistribution-v2
+
+```yaml
+record_id: SA-M4-W11-SolventExtractionDistribution-v2
+audit_kind: catalog_entry
+entry_id: M4-W11-SolventExtractionDistribution
+module: ChemPaperLib/AnalyticalChemistry/SolventExtractionDistribution.lean
+watched_files:
+  - ChemPaperLib/AnalyticalChemistry/SolventExtractionDistribution.lean
+  - ChemPaperLib/AnalyticalChemistry/AcidBase.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W11-SolventExtractionDistribution-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.aqueous_concentration
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.distribution_ratio_independent_of_loading
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.single_extracted_fraction
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.single_remaining_fraction
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.fractions_sum_to_one
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.extracted_fraction_bounds
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.successive_extractions
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.successive_extractions_strict
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.acid_distribution_from_equilibrium
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.acid_distribution_pH_formula
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.strictAnti_acid_distribution
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.craig_binomial_formula
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.craig_tube_probability
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.craig_mass_conserved
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.craig_gaussian_limit
+  - ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/AnalyticalChemistry/SolventExtractionDistribution.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W11-SolventExtractionDistribution-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/AnalyticalChemistry/AcidBase.lean`, `ChemPaperLib/AnalyticalChemistry/SolventExtractionDistribution.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W11-SolventExtractionDistribution-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: immiscible ideal phases, single partitioning solute, constant K, fixed aqueous volume — all in docstring (8–14); only the neutral acid partitions in the weak-acid extension. All matched by the hypotheses.
+- **`evidence`**: Catalog entry `M4-W11-SolventExtractionDistribution` (`Solvent extraction, distribution ratios and multiple-stage extraction`, domain `AnalyticalChemistry`, kind `core_library`). Supersedes `SA-M4-W11-SolventExtractionDistribution-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/AnalyticalChemistry/AcidBase.lean`, `ChemPaperLib/AnalyticalChemistry/SolventExtractionDistribution.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution \
+  ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.aqueous_concentration ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.distribution_ratio_independent_of_loading ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.single_extracted_fraction \
+  ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.single_remaining_fraction ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.fractions_sum_to_one ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.extracted_fraction_bounds \
+  ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.successive_extractions ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.successive_extractions_strict ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.acid_distribution_from_equilibrium \
+  ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.acid_distribution_pH_formula ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.strictAnti_acid_distribution ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.craig_binomial_formula \
+  ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.craig_tube_probability ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.craig_mass_conserved ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.craig_gaussian_limit \
+  ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution.modelAssumptions_nonempty
+```
+
+### SA-M4-W11-ProteinLigandBindingAdair-v2
+
+```yaml
+record_id: SA-M4-W11-ProteinLigandBindingAdair-v2
+audit_kind: catalog_entry
+entry_id: M4-W11-ProteinLigandBindingAdair
+module: ChemPaperLib/Biochemistry/ProteinLigandBindingAdair.lean
+watched_files:
+  - ChemPaperLib/Biochemistry/ProteinLigandBindingAdair.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W11-ProteinLigandBindingAdair-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.bindingPolynomial_expansion
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_eq_logDerivative
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_mem_Ioo
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_deriv_eq_variance
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_deriv_pos
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_strictMonoOn
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.hillCoefficient_eq_variance
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.halfSaturation_hillCoefficient
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.hillCoefficient_le_sites
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.independent_bindingPolynomial
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.independent_fractionalOccupancy
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.independent_hillCoefficient
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.twoSite_positiveCooperativity_iff
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.fourSite_cooperativity_counterexample
+  - ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.increasingIntrinsicConstants_hillCoefficient_gt_one
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/Biochemistry/ProteinLigandBindingAdair.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W11-ProteinLigandBindingAdair-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Biochemistry/ProteinLigandBindingAdair.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W11-ProteinLigandBindingAdair-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: single ligand, reference unbound state, no linked ligands (docstring 8–11) — matched.
+- **`evidence`**: Catalog entry `M4-W11-ProteinLigandBindingAdair` (`Binding polynomials, Adair equation and the Hill coefficient`, domain `Biochemistry`, kind `core_library`). Supersedes `SA-M4-W11-ProteinLigandBindingAdair-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Biochemistry/ProteinLigandBindingAdair.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Biochemistry.ProteinLigandBindingAdair \
+  ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.bindingPolynomial_expansion ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_eq_logDerivative ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_mem_Ioo \
+  ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_deriv_eq_variance ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_deriv_pos ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_strictMonoOn \
+  ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.hillCoefficient_eq_variance ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.halfSaturation_hillCoefficient ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.hillCoefficient_le_sites \
+  ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.independent_bindingPolynomial ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.independent_fractionalOccupancy ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.independent_hillCoefficient \
+  ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.twoSite_positiveCooperativity_iff ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.fourSite_cooperativity_counterexample ChemPaperLib.Biochemistry.ProteinLigandBindingAdair.increasingIntrinsicConstants_hillCoefficient_gt_one
+```
+
+### SA-M4-W15-WymanLinkage-v2
+
+```yaml
+record_id: SA-M4-W15-WymanLinkage-v2
+audit_kind: catalog_entry
+entry_id: M4-W15-WymanLinkage
+module: ChemPaperLib/Biochemistry/WymanLinkage.lean
+watched_files:
+  - ChemPaperLib/Biochemistry/WymanLinkage.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W15-WymanLinkage-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.Biochemistry.WymanLinkage.modelAssumptions_nonempty
+  - ChemPaperLib.Biochemistry.WymanLinkage.logPartition_hasDerivAt_X
+  - ChemPaperLib.Biochemistry.WymanLinkage.logPartition_hasDerivAt_Y
+  - ChemPaperLib.Biochemistry.WymanLinkage.meanX_hasDerivAt_Y
+  - ChemPaperLib.Biochemistry.WymanLinkage.meanY_hasDerivAt_X
+  - ChemPaperLib.Biochemistry.WymanLinkage.mixedPartials_eq_covariance
+  - ChemPaperLib.Biochemistry.WymanLinkage.selfResponses_eq_variances
+  - ChemPaperLib.Biochemistry.WymanLinkage.responseMatrix_posSemidefinite
+  - ChemPaperLib.Biochemistry.WymanLinkage.logAssociation_hasDerivAt
+  - ChemPaperLib.Biochemistry.WymanLinkage.positiveLinkage_iff
+  - ChemPaperLib.Biochemistry.WymanLinkage.positiveLinkage_stepwise_counterexample
+  - ChemPaperLib.Biochemistry.WymanLinkage.linkageFreeEnergy_integral
+  - ChemPaperLib.Biochemistry.WymanLinkage.bohrSlope
+  - ChemPaperLib.Biochemistry.WymanLinkage.medianActivity_linkageIntegral
+  - ChemPaperLib.Biochemistry.WymanLinkage.medianActivity_equalAreas
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/Biochemistry/WymanLinkage.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W15-WymanLinkage-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Biochemistry/WymanLinkage.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W15-WymanLinkage-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: the `notes` claim ("positive linkage constrains the mean-uptake difference, not every stepwise affinity") is the theorem, not a caveat; saturation results require positive empty/full sectors + finite capacity, encoded as `Occupied`/`hcap` hypotheses.
+- **`evidence`**: Catalog entry `M4-W15-WymanLinkage` (`Wyman linkage relations between ligand and effector binding`, domain `Biochemistry`, kind `core_library`). Supersedes `SA-M4-W15-WymanLinkage-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Biochemistry/WymanLinkage.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Biochemistry.WymanLinkage \
+  ChemPaperLib.Biochemistry.WymanLinkage.modelAssumptions_nonempty ChemPaperLib.Biochemistry.WymanLinkage.logPartition_hasDerivAt_X ChemPaperLib.Biochemistry.WymanLinkage.logPartition_hasDerivAt_Y \
+  ChemPaperLib.Biochemistry.WymanLinkage.meanX_hasDerivAt_Y ChemPaperLib.Biochemistry.WymanLinkage.meanY_hasDerivAt_X ChemPaperLib.Biochemistry.WymanLinkage.mixedPartials_eq_covariance \
+  ChemPaperLib.Biochemistry.WymanLinkage.selfResponses_eq_variances ChemPaperLib.Biochemistry.WymanLinkage.responseMatrix_posSemidefinite ChemPaperLib.Biochemistry.WymanLinkage.logAssociation_hasDerivAt \
+  ChemPaperLib.Biochemistry.WymanLinkage.positiveLinkage_iff ChemPaperLib.Biochemistry.WymanLinkage.positiveLinkage_stepwise_counterexample ChemPaperLib.Biochemistry.WymanLinkage.linkageFreeEnergy_integral \
+  ChemPaperLib.Biochemistry.WymanLinkage.bohrSlope ChemPaperLib.Biochemistry.WymanLinkage.medianActivity_linkageIntegral ChemPaperLib.Biochemistry.WymanLinkage.medianActivity_equalAreas
+```
+
+### SA-M5-W27-FlashCalculation-v2
+
+```yaml
+record_id: SA-M5-W27-FlashCalculation-v2
+audit_kind: catalog_entry
+entry_id: M5-W27-FlashCalculation
+module: ChemPaperLib/ChemicalEngineering/FlashCalculation.lean
+watched_files:
+  - ChemPaperLib/ChemicalEngineering/FlashCalculation.lean
+  - ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W27-FlashCalculation-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 22
+audited_declarations:
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.mem_poleFreeInterval_iff
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.poleFreeInterval_isOpen
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.poleFreeInterval_convex
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.unitInterval_subset_poleFreeInterval
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.component_balance_iff
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.phase_normalization_iff
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.rachfordRice_hasDerivAt
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.rachfordRice_deriv_neg
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.rachfordRice_strictAntiOn
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.rachfordRice_zero
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.rachfordRice_one
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.bubble_dew_endpoint_roots
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.rachfordRice_eq_zero_of_unit_ratios
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.unique_closed_root_iff
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.unique_interior_root_iff
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.binary_root_iff
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.binaryVaporFraction_strictMono
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.transferFeed_model
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.transfer_residual_change
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.transfer_residual_pos_at_root
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.transfer_increases_vapor_fraction
+  - ChemPaperLib.ChemicalEngineering.FlashCalculation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 22 registered FQNs in `ChemPaperLib/ChemicalEngineering/FlashCalculation.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. In particular, `FlashCalculation.poleFreeInterval_isOpen` generalized its finiteness hypothesis from `[Fintype ι]` to `[Finite ι]`, a legitimate hypothesis weakening with unchanged mathematical conclusion.
+- **`checks.premises`**: Preserved from `SA-M5-W27-FlashCalculation-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean`, `ChemPaperLib/ChemicalEngineering/FlashCalculation.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup. In particular, `FlashCalculation.poleFreeInterval_isOpen` generalized its finiteness hypothesis from `[Fintype ι]` to `[Finite ι]`, a legitimate hypothesis weakening with unchanged mathematical conclusion.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W27-FlashCalculation-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: isothermal-isobaric, composition-independent K, no reaction; excludes three-phase, non-ideal K, and the numerical branch outside `[0,1]` — all in `notes`; the formalization quantifies over the pole-free interval and restricts the feasibility theorems to `Icc 0 1`.
+- **`evidence`**: Catalog entry `M5-W27-FlashCalculation` (`Rachford-Rice flash equation`, domain `ChemicalEngineering`, kind `core_library`). Supersedes `SA-M5-W27-FlashCalculation-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/ChemicalEngineering/BubbleDewPoint.lean`, `ChemPaperLib/ChemicalEngineering/FlashCalculation.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineering.FlashCalculation \
+  ChemPaperLib.ChemicalEngineering.FlashCalculation.mem_poleFreeInterval_iff ChemPaperLib.ChemicalEngineering.FlashCalculation.poleFreeInterval_isOpen ChemPaperLib.ChemicalEngineering.FlashCalculation.poleFreeInterval_convex \
+  ChemPaperLib.ChemicalEngineering.FlashCalculation.unitInterval_subset_poleFreeInterval ChemPaperLib.ChemicalEngineering.FlashCalculation.component_balance_iff ChemPaperLib.ChemicalEngineering.FlashCalculation.phase_normalization_iff \
+  ChemPaperLib.ChemicalEngineering.FlashCalculation.rachfordRice_hasDerivAt ChemPaperLib.ChemicalEngineering.FlashCalculation.rachfordRice_deriv_neg ChemPaperLib.ChemicalEngineering.FlashCalculation.rachfordRice_strictAntiOn \
+  ChemPaperLib.ChemicalEngineering.FlashCalculation.rachfordRice_zero ChemPaperLib.ChemicalEngineering.FlashCalculation.rachfordRice_one ChemPaperLib.ChemicalEngineering.FlashCalculation.bubble_dew_endpoint_roots \
+  ChemPaperLib.ChemicalEngineering.FlashCalculation.rachfordRice_eq_zero_of_unit_ratios ChemPaperLib.ChemicalEngineering.FlashCalculation.unique_closed_root_iff ChemPaperLib.ChemicalEngineering.FlashCalculation.unique_interior_root_iff \
+  ChemPaperLib.ChemicalEngineering.FlashCalculation.binary_root_iff ChemPaperLib.ChemicalEngineering.FlashCalculation.binaryVaporFraction_strictMono ChemPaperLib.ChemicalEngineering.FlashCalculation.transferFeed_model \
+  ChemPaperLib.ChemicalEngineering.FlashCalculation.transfer_residual_change ChemPaperLib.ChemicalEngineering.FlashCalculation.transfer_residual_pos_at_root ChemPaperLib.ChemicalEngineering.FlashCalculation.transfer_increases_vapor_fraction \
+  ChemPaperLib.ChemicalEngineering.FlashCalculation.modelAssumptions_nonempty
+```
+
+### SA-M5-W24-AdiabaticReactor-v2
+
+```yaml
+record_id: SA-M5-W24-AdiabaticReactor-v2
+audit_kind: catalog_entry
+entry_id: M5-W24-AdiabaticReactor
+module: ChemPaperLib/ChemicalEngineering/AdiabaticReactor.lean
+watched_files:
+  - ChemPaperLib/ChemicalEngineering/AdiabaticReactor.lean
+  - ChemPaperLib/ChemicalEngineering/ReactionEnthalpy.lean
+  - ChemPaperLib/ChemicalEngineering/Reactors.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W24-AdiabaticReactor-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.enthalpy_balance_iff
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.exothermic_rise
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.endothermic_temperature_strictAnti
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.rise_strictAnti_capacity
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.massConversion_mem
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.residence_time_iff
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.intersection_iff
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.coupled_balances_iff
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.steady_temperature_bounds
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.exists_steady
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.unique_heat_intersection
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.unique_heat_intersection_of_sup_lt
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.consecutive_stability
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.first_steady_stable
+  - ChemPaperLib.ChemicalEngineering.AdiabaticReactor.arrhenius_three_steady
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/ChemicalEngineering/AdiabaticReactor.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W24-AdiabaticReactor-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/ChemicalEngineering/Reactors.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W24-AdiabaticReactor-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: excludes heat exchange, axial gradients, runaway *dynamics*; multiplicity is algebraic (intersection count); stability = slope criterion with positive thermal inertia — all in `notes`, all matched.
+- **`evidence`**: Catalog entry `M5-W24-AdiabaticReactor` (`Adiabatic energy balance and steady-state multiplicity`, domain `ChemicalEngineering`, kind `core_library`). Supersedes `SA-M5-W24-AdiabaticReactor-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/ChemicalEngineering/Reactors.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineering.AdiabaticReactor \
+  ChemPaperLib.ChemicalEngineering.AdiabaticReactor.enthalpy_balance_iff ChemPaperLib.ChemicalEngineering.AdiabaticReactor.exothermic_rise ChemPaperLib.ChemicalEngineering.AdiabaticReactor.endothermic_temperature_strictAnti \
+  ChemPaperLib.ChemicalEngineering.AdiabaticReactor.rise_strictAnti_capacity ChemPaperLib.ChemicalEngineering.AdiabaticReactor.massConversion_mem ChemPaperLib.ChemicalEngineering.AdiabaticReactor.residence_time_iff \
+  ChemPaperLib.ChemicalEngineering.AdiabaticReactor.intersection_iff ChemPaperLib.ChemicalEngineering.AdiabaticReactor.coupled_balances_iff ChemPaperLib.ChemicalEngineering.AdiabaticReactor.steady_temperature_bounds \
+  ChemPaperLib.ChemicalEngineering.AdiabaticReactor.exists_steady ChemPaperLib.ChemicalEngineering.AdiabaticReactor.unique_heat_intersection ChemPaperLib.ChemicalEngineering.AdiabaticReactor.unique_heat_intersection_of_sup_lt \
+  ChemPaperLib.ChemicalEngineering.AdiabaticReactor.consecutive_stability ChemPaperLib.ChemicalEngineering.AdiabaticReactor.first_steady_stable ChemPaperLib.ChemicalEngineering.AdiabaticReactor.arrhenius_three_steady
+```
+
+### SA-M5-W19-SymmetricMonoidalNetworks-v2
+
+```yaml
+record_id: SA-M5-W19-SymmetricMonoidalNetworks-v2
+audit_kind: catalog_entry
+entry_id: M5-W19-SymmetricMonoidalNetworks
+module: ChemPaperLib/Composition/SymmetricMonoidalNetworks.lean
+watched_files:
+  - ChemPaperLib/Composition/SymmetricMonoidalNetworks.lean
+  - ChemPaperLib/Composition/OpenNetworks.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W19-SymmetricMonoidalNetworks-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 27
+audited_declarations:
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.ofNetwork_iso
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_assoc
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_left_unit
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_right_unit
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_comm
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_assoc
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_left_counit
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_right_counit
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_comm
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.special
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.frobenius_left
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.frobenius_right
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.arrow_eq_iff
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.ofNetwork_comp
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.ofNetwork_identity
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.ofNetwork_tensor
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.pentagon
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.triangle
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.hexagon_forward
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.hexagon_reverse
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.symmetry
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_tensor
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_tensor
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.unit_tensor
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.counit_tensor
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.unit_empty
+  - ChemPaperLib.Composition.SymmetricMonoidalNetworks.counit_empty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 27 registered FQNs in `ChemPaperLib/Composition/SymmetricMonoidalNetworks.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W19-SymmetricMonoidalNetworks-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Composition/OpenNetworks.lean`, `ChemPaperLib/Composition/SymmetricMonoidalNetworks.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W19-SymmetricMonoidalNetworks-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: the explicit **non-claims** ("no bicategorical coherence; no semantics for infinite networks") are honest and consistent with the 1-categorical quotient construction and the pervasive finiteness hypotheses.
+- **`evidence`**: Catalog entry `M5-W19-SymmetricMonoidalNetworks` (`Symmetric monoidal category of open reaction networks`, domain `Composition`, kind `core_library`). Supersedes `SA-M5-W19-SymmetricMonoidalNetworks-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Composition/OpenNetworks.lean`, `ChemPaperLib/Composition/SymmetricMonoidalNetworks.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Composition.SymmetricMonoidalNetworks \
+  ChemPaperLib.Composition.SymmetricMonoidalNetworks.ofNetwork_iso ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_assoc ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_left_unit \
+  ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_right_unit ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_comm ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_assoc \
+  ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_left_counit ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_right_counit ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_comm \
+  ChemPaperLib.Composition.SymmetricMonoidalNetworks.special ChemPaperLib.Composition.SymmetricMonoidalNetworks.frobenius_left ChemPaperLib.Composition.SymmetricMonoidalNetworks.frobenius_right \
+  ChemPaperLib.Composition.SymmetricMonoidalNetworks.arrow_eq_iff ChemPaperLib.Composition.SymmetricMonoidalNetworks.ofNetwork_comp ChemPaperLib.Composition.SymmetricMonoidalNetworks.ofNetwork_identity \
+  ChemPaperLib.Composition.SymmetricMonoidalNetworks.ofNetwork_tensor ChemPaperLib.Composition.SymmetricMonoidalNetworks.pentagon ChemPaperLib.Composition.SymmetricMonoidalNetworks.triangle \
+  ChemPaperLib.Composition.SymmetricMonoidalNetworks.hexagon_forward ChemPaperLib.Composition.SymmetricMonoidalNetworks.hexagon_reverse ChemPaperLib.Composition.SymmetricMonoidalNetworks.symmetry \
+  ChemPaperLib.Composition.SymmetricMonoidalNetworks.multiplication_tensor ChemPaperLib.Composition.SymmetricMonoidalNetworks.comultiplication_tensor ChemPaperLib.Composition.SymmetricMonoidalNetworks.unit_tensor \
+  ChemPaperLib.Composition.SymmetricMonoidalNetworks.counit_tensor ChemPaperLib.Composition.SymmetricMonoidalNetworks.unit_empty ChemPaperLib.Composition.SymmetricMonoidalNetworks.counit_empty
+```
+
+### SA-M4-W3-StoichiometricMonoid-v2
+
+```yaml
+record_id: SA-M4-W3-StoichiometricMonoid-v2
+audit_kind: catalog_entry
+entry_id: M4-W3-StoichiometricMonoid
+module: ChemPaperLib/Composition/StoichiometricMonoid.lean
+watched_files:
+  - ChemPaperLib/Composition/StoichiometricMonoid.lean
+  - ChemPaperLib/Foundations/Stoichiometry.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W3-StoichiometricMonoid-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Composition.StoichiometricMonoid.netOfComplex_add
+  - ChemPaperLib.Composition.StoichiometricMonoid.netOfComplex_injective
+  - ChemPaperLib.Composition.StoichiometricMonoid.complexMonomial_mul
+  - ChemPaperLib.Composition.StoichiometricMonoid.complexMonomial_injective
+  - ChemPaperLib.Composition.StoichiometricMonoid.reactionLinearForm_add
+  - ChemPaperLib.Composition.StoichiometricMonoid.reactionLinearForm_zero
+  - ChemPaperLib.Composition.StoichiometricMonoid.compose_assoc
+  - ChemPaperLib.Composition.StoichiometricMonoid.compose_empty_left
+  - ChemPaperLib.Composition.StoichiometricMonoid.compose_empty_right
+  - ChemPaperLib.Composition.StoichiometricMonoid.elementCount_add
+  - ChemPaperLib.Composition.StoichiometricMonoid.elementCount_zero
+  - ChemPaperLib.Composition.StoichiometricMonoid.elementCount_neg
+  - ChemPaperLib.Composition.StoichiometricMonoid.reactionBalanced_iff
+  - ChemPaperLib.Composition.StoichiometricMonoid.reactionBalanced_compose
+  - ChemPaperLib.Composition.StoichiometricMonoid.elementBalanced_iff_column_balanced
+  - ChemPaperLib.Composition.StoichiometricMonoid.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Composition/StoichiometricMonoid.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W3-StoichiometricMonoid-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Composition/StoichiometricMonoid.lean`, `ChemPaperLib/Foundations/Stoichiometry.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W3-StoichiometricMonoid-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: the docstring (16–17) explicitly places topology/measure/uniqueness-of-decompositions out of scope — matched; these are purely algebraic statements. The non-vacuity witness is minimal (the zero reaction is trivially balanced), but the substantive content (`modelAssumptions_bridge` over arbitrary `M`, and the fully general `elementBalanced_iff_column_balanced`) does not rely on it, so faithfulness is unaffected.
+- **`evidence`**: Catalog entry `M4-W3-StoichiometricMonoid` (`Stoichiometry as a monoid homomorphism on free commutative monoids`, domain `Composition`, kind `core_library`). Supersedes `SA-M4-W3-StoichiometricMonoid-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Composition/StoichiometricMonoid.lean`, `ChemPaperLib/Foundations/Stoichiometry.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Composition.StoichiometricMonoid \
+  ChemPaperLib.Composition.StoichiometricMonoid.netOfComplex_add ChemPaperLib.Composition.StoichiometricMonoid.netOfComplex_injective ChemPaperLib.Composition.StoichiometricMonoid.complexMonomial_mul \
+  ChemPaperLib.Composition.StoichiometricMonoid.complexMonomial_injective ChemPaperLib.Composition.StoichiometricMonoid.reactionLinearForm_add ChemPaperLib.Composition.StoichiometricMonoid.reactionLinearForm_zero \
+  ChemPaperLib.Composition.StoichiometricMonoid.compose_assoc ChemPaperLib.Composition.StoichiometricMonoid.compose_empty_left ChemPaperLib.Composition.StoichiometricMonoid.compose_empty_right \
+  ChemPaperLib.Composition.StoichiometricMonoid.elementCount_add ChemPaperLib.Composition.StoichiometricMonoid.elementCount_zero ChemPaperLib.Composition.StoichiometricMonoid.elementCount_neg \
+  ChemPaperLib.Composition.StoichiometricMonoid.reactionBalanced_iff ChemPaperLib.Composition.StoichiometricMonoid.reactionBalanced_compose ChemPaperLib.Composition.StoichiometricMonoid.elementBalanced_iff_column_balanced \
+  ChemPaperLib.Composition.StoichiometricMonoid.modelAssumptions_nonempty
+```
+
+### SA-M4-W12-QMMMEnergyPartitioning-v2
+
+```yaml
+record_id: SA-M4-W12-QMMMEnergyPartitioning-v2
+audit_kind: catalog_entry
+entry_id: M4-W12-QMMMEnergyPartitioning
+module: ChemPaperLib/ComputationalChemistry/QMMMEnergyPartitioning.lean
+watched_files:
+  - ChemPaperLib/ComputationalChemistry/QMMMEnergyPartitioning.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W12-QMMMEnergyPartitioning-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.additive_partition
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.coupling_vanishes
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.additive_energy_of_noninteracting
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.mechanical_embedding_energy
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.mechanical_energy_state_difference
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.external_potential_operator
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.embedded_hamiltonian_action
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.embedded_hamiltonian_hermitian
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.electrostatic_embedding_energy
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.subtractive_replaces_quantum_region
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.scheme_difference
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.schemes_equal_iff
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.schemes_equal_of_matched_terms
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.whole_system_counterexample
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.link_atom_residual
+  - ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/ComputationalChemistry/QMMMEnergyPartitioning.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W12-QMMMEnergyPartitioning-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/ComputationalChemistry/QMMMEnergyPartitioning.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W12-QMMMEnergyPartitioning-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: fixed geometry, finite orthonormal position-diagonal basis, positive sampled separations, atomic units, non-Coulomb boundary terms deferred to the classical table — all in docstring (8–19); energy identities stated as exact algebra (hold with/without normalization).
+- **`evidence`**: Catalog entry `M4-W12-QMMMEnergyPartitioning` (`Quantum-mechanics/molecular-mechanics energy partitioning`, domain `ComputationalChemistry`, kind `core_library`). Supersedes `SA-M4-W12-QMMMEnergyPartitioning-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/ComputationalChemistry/QMMMEnergyPartitioning.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning \
+  ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.additive_partition ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.coupling_vanishes ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.additive_energy_of_noninteracting \
+  ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.mechanical_embedding_energy ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.mechanical_energy_state_difference ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.external_potential_operator \
+  ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.embedded_hamiltonian_action ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.embedded_hamiltonian_hermitian ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.electrostatic_embedding_energy \
+  ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.subtractive_replaces_quantum_region ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.scheme_difference ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.schemes_equal_iff \
+  ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.schemes_equal_of_matched_terms ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.whole_system_counterexample ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.link_atom_residual \
+  ChemPaperLib.ComputationalChemistry.QMMMEnergyPartitioning.modelAssumptions_nonempty
+```
+
+### SA-M4-W12-ImplicitSolvationContinuum-v2
+
+```yaml
+record_id: SA-M4-W12-ImplicitSolvationContinuum-v2
+audit_kind: catalog_entry
+entry_id: M4-W12-ImplicitSolvationContinuum
+module: ChemPaperLib/ComputationalChemistry/ImplicitSolvationContinuum.lean
+watched_files:
+  - ChemPaperLib/ComputationalChemistry/ImplicitSolvationContinuum.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W12-ImplicitSolvationContinuum-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.radialField_flux_iff
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.radialPotential_eq_coulomb
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.spherical_reaction_potential
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.born_charging_work
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.effectiveDistance_self
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.gb_charging_work_pair_sum
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.gb_single_sphere_exact
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.shell_average_coulomb
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.disjoint_shell_charging_work
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.gb_disjoint_shell_exact_iff
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.gb_disjoint_shell_transfer_error
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.ionicCharge_zero
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.ionicCharge_hasDerivAt_zero
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.poissonBoltzmann_linearization
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.debye_length_iff
+  - ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/ComputationalChemistry/ImplicitSolvationContinuum.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W12-ImplicitSolvationContinuum-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/ComputationalChemistry/ImplicitSolvationContinuum.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W12-ImplicitSolvationContinuum-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: PB is explicitly the *linearization* about φ=0 in a homogeneous dielectric; neutrality required; ionic strength carries the squared physical charge — all disclosed in the docstring (6–16) and encoded as hypotheses.
+- **`evidence`**: Catalog entry `M4-W12-ImplicitSolvationContinuum` (`Continuum implicit solvation: Born and generalised Born models`, domain `ComputationalChemistry`, kind `core_library`). Supersedes `SA-M4-W12-ImplicitSolvationContinuum-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/ComputationalChemistry/ImplicitSolvationContinuum.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum \
+  ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.radialField_flux_iff ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.radialPotential_eq_coulomb ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.spherical_reaction_potential \
+  ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.born_charging_work ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.effectiveDistance_self ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.gb_charging_work_pair_sum \
+  ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.gb_single_sphere_exact ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.shell_average_coulomb ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.disjoint_shell_charging_work \
+  ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.gb_disjoint_shell_exact_iff ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.gb_disjoint_shell_transfer_error ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.ionicCharge_zero \
+  ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.ionicCharge_hasDerivAt_zero ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.poissonBoltzmann_linearization ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.debye_length_iff \
+  ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum.modelAssumptions_nonempty
+```
+
+### SA-M4-W12-NudgedElasticBand-v2
+
+```yaml
+record_id: SA-M4-W12-NudgedElasticBand-v2
+audit_kind: catalog_entry
+entry_id: M4-W12-NudgedElasticBand
+module: ChemPaperLib/ComputationalChemistry/NudgedElasticBand.lean
+watched_files:
+  - ChemPaperLib/ComputationalChemistry/NudgedElasticBand.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W12-NudgedElasticBand-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.harmonic_spring_work
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.band_force_iff_projection
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.band_force_components
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.band_equilibrium_iff
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.equilibrium_segment_spacing
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.normal_energy_derivative
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.climbing_force_iff_reflection
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.climbing_equilibrium_iff_stationary
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.climbing_image_first_order_saddle
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.sampled_activation_barrier
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.minimax_activation_barrier
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.smooth_single_barrier_degenerate
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.band_limit_equilibrium
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.discrete_equilibrium_misses_continuous_path
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.unequal_springs_change_discrete_polygon
+  - ChemPaperLib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/ComputationalChemistry/NudgedElasticBand.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W12-NudgedElasticBand-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/ComputationalChemistry/NudgedElasticBand.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W12-NudgedElasticBand-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: scalar zero-rest-length spring model; tangents supplied by the discretization (disclosed).
+- **`evidence`**: Catalog entry `M4-W12-NudgedElasticBand` (`Nudged elastic band and climbing-image transition-state search`, domain `ComputationalChemistry`, kind `core_library`). Supersedes `SA-M4-W12-NudgedElasticBand-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/ComputationalChemistry/NudgedElasticBand.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ComputationalChemistry.NudgedElasticBand \
+  ChemPaperLib.ComputationalChemistry.NudgedElasticBand.harmonic_spring_work ChemPaperLib.ComputationalChemistry.NudgedElasticBand.band_force_iff_projection ChemPaperLib.ComputationalChemistry.NudgedElasticBand.band_force_components \
+  ChemPaperLib.ComputationalChemistry.NudgedElasticBand.band_equilibrium_iff ChemPaperLib.ComputationalChemistry.NudgedElasticBand.equilibrium_segment_spacing ChemPaperLib.ComputationalChemistry.NudgedElasticBand.normal_energy_derivative \
+  ChemPaperLib.ComputationalChemistry.NudgedElasticBand.climbing_force_iff_reflection ChemPaperLib.ComputationalChemistry.NudgedElasticBand.climbing_equilibrium_iff_stationary ChemPaperLib.ComputationalChemistry.NudgedElasticBand.climbing_image_first_order_saddle \
+  ChemPaperLib.ComputationalChemistry.NudgedElasticBand.sampled_activation_barrier ChemPaperLib.ComputationalChemistry.NudgedElasticBand.minimax_activation_barrier ChemPaperLib.ComputationalChemistry.NudgedElasticBand.smooth_single_barrier_degenerate \
+  ChemPaperLib.ComputationalChemistry.NudgedElasticBand.band_limit_equilibrium ChemPaperLib.ComputationalChemistry.NudgedElasticBand.discrete_equilibrium_misses_continuous_path ChemPaperLib.ComputationalChemistry.NudgedElasticBand.unequal_springs_change_discrete_polygon \
+  ChemPaperLib.ComputationalChemistry.NudgedElasticBand.modelAssumptions_nonempty
+```
+
+### SA-M5-W20-KamkeComparison-v2
+
+```yaml
+record_id: SA-M5-W20-KamkeComparison-v2
+audit_kind: catalog_entry
+entry_id: M5-W20-KamkeComparison
+module: ChemPaperLib/Dynamics/KamkeComparison.lean
+watched_files:
+  - ChemPaperLib/Dynamics/KamkeComparison.lean
+  - ChemPaperLib/Dynamics/Gronwall.lean
+  - ChemPaperLib/Dynamics/LinearSystems.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W20-KamkeComparison-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 14
+audited_declarations:
+  - ChemPaperLib.Dynamics.KamkeComparison.quasimonotone_of_offDiagonal
+  - ChemPaperLib.Dynamics.KamkeComparison.offDiagonal_of_quasimonotone
+  - ChemPaperLib.Dynamics.KamkeComparison.quasimonotone_iff_offDiagonal
+  - ChemPaperLib.Dynamics.KamkeComparison.strict_comparison
+  - ChemPaperLib.Dynamics.KamkeComparison.kamke_comparison
+  - ChemPaperLib.Dynamics.KamkeComparison.solutions_ordered
+  - ChemPaperLib.Dynamics.KamkeComparison.solutions_ordered_of_offDiagonal
+  - ChemPaperLib.Dynamics.KamkeComparison.metzler_exp_monotone
+  - ChemPaperLib.Dynamics.KamkeComparison.metzler_exp_nonnegative
+  - ChemPaperLib.Dynamics.KamkeComparison.limits_ordered
+  - ChemPaperLib.Dynamics.KamkeComparison.omega_upper_witness
+  - ChemPaperLib.Dynamics.KamkeComparison.omega_lower_witness
+  - ChemPaperLib.Dynamics.KamkeComparison.omega_coordinate_extrema
+  - ChemPaperLib.Dynamics.KamkeComparison.omega_sup_le_inf_of_convergence
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 14 registered FQNs in `ChemPaperLib/Dynamics/KamkeComparison.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W20-KamkeComparison-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/LinearSystems.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W20-KamkeComparison-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: cooperative (Metzler/quasimonotone) only; convergence results assume bounded forward orbits.
+- **`evidence`**: Catalog entry `M5-W20-KamkeComparison` (`Kamke comparison theorem for cooperative systems`, domain `Dynamics`, kind `core_library`). Supersedes `SA-M5-W20-KamkeComparison-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/LinearSystems.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Dynamics.KamkeComparison \
+  ChemPaperLib.Dynamics.KamkeComparison.quasimonotone_of_offDiagonal ChemPaperLib.Dynamics.KamkeComparison.offDiagonal_of_quasimonotone ChemPaperLib.Dynamics.KamkeComparison.quasimonotone_iff_offDiagonal \
+  ChemPaperLib.Dynamics.KamkeComparison.strict_comparison ChemPaperLib.Dynamics.KamkeComparison.kamke_comparison ChemPaperLib.Dynamics.KamkeComparison.solutions_ordered \
+  ChemPaperLib.Dynamics.KamkeComparison.solutions_ordered_of_offDiagonal ChemPaperLib.Dynamics.KamkeComparison.metzler_exp_monotone ChemPaperLib.Dynamics.KamkeComparison.metzler_exp_nonnegative \
+  ChemPaperLib.Dynamics.KamkeComparison.limits_ordered ChemPaperLib.Dynamics.KamkeComparison.omega_upper_witness ChemPaperLib.Dynamics.KamkeComparison.omega_lower_witness \
+  ChemPaperLib.Dynamics.KamkeComparison.omega_coordinate_extrema ChemPaperLib.Dynamics.KamkeComparison.omega_sup_le_inf_of_convergence
+```
+
+### SA-M4-W12-NagumoTangency-v2
+
+```yaml
+record_id: SA-M4-W12-NagumoTangency-v2
+audit_kind: catalog_entry
+entry_id: M4-W12-NagumoTangency
+module: ChemPaperLib/Dynamics/NagumoTangency.lean
+watched_files:
+  - ChemPaperLib/Dynamics/NagumoTangency.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W12-NagumoTangency-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Dynamics.NagumoTangency.exists_forward_solution
+  - ChemPaperLib.Dynamics.NagumoTangency.solution_velocity_mem_tangent
+  - ChemPaperLib.Dynamics.NagumoTangency.tangent_of_invariant
+  - ChemPaperLib.Dynamics.NagumoTangency.nearest_inner_nonpos
+  - ChemPaperLib.Dynamics.NagumoTangency.invariant_of_nearest_inner
+  - ChemPaperLib.Dynamics.NagumoTangency.invariant_iff_boundary_tangent
+  - ChemPaperLib.Dynamics.NagumoTangency.support_nonpos_of_tangent
+  - ChemPaperLib.Dynamics.NagumoTangency.nearest_supports_convex
+  - ChemPaperLib.Dynamics.NagumoTangency.invariant_iff_support
+  - ChemPaperLib.Dynamics.NagumoTangency.linear_invariant_iff_active_support
+  - ChemPaperLib.Dynamics.NagumoTangency.active_derivative_nonpos
+  - ChemPaperLib.Dynamics.NagumoTangency.feasible_ray_of_strict
+  - ChemPaperLib.Dynamics.NagumoTangency.tangent_iff_active_derivatives
+  - ChemPaperLib.Dynamics.NagumoTangency.invariant_iff_active_derivatives
+  - ChemPaperLib.Dynamics.NagumoTangency.singular_constraint_counterexample
+  - ChemPaperLib.Dynamics.NagumoTangency.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Dynamics/NagumoTangency.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W12-NagumoTangency-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/NagumoTangency.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W12-NagumoTangency-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: finite-dimensional `E`; invariance along forward solution segments on `[0,T]`.
+- **`evidence`**: Catalog entry `M4-W12-NagumoTangency` (`Nagumo tangent condition and positive invariance of regions`, domain `Dynamics`, kind `core_library`). Supersedes `SA-M4-W12-NagumoTangency-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/NagumoTangency.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Dynamics.NagumoTangency \
+  ChemPaperLib.Dynamics.NagumoTangency.exists_forward_solution ChemPaperLib.Dynamics.NagumoTangency.solution_velocity_mem_tangent ChemPaperLib.Dynamics.NagumoTangency.tangent_of_invariant \
+  ChemPaperLib.Dynamics.NagumoTangency.nearest_inner_nonpos ChemPaperLib.Dynamics.NagumoTangency.invariant_of_nearest_inner ChemPaperLib.Dynamics.NagumoTangency.invariant_iff_boundary_tangent \
+  ChemPaperLib.Dynamics.NagumoTangency.support_nonpos_of_tangent ChemPaperLib.Dynamics.NagumoTangency.nearest_supports_convex ChemPaperLib.Dynamics.NagumoTangency.invariant_iff_support \
+  ChemPaperLib.Dynamics.NagumoTangency.linear_invariant_iff_active_support ChemPaperLib.Dynamics.NagumoTangency.active_derivative_nonpos ChemPaperLib.Dynamics.NagumoTangency.feasible_ray_of_strict \
+  ChemPaperLib.Dynamics.NagumoTangency.tangent_iff_active_derivatives ChemPaperLib.Dynamics.NagumoTangency.invariant_iff_active_derivatives ChemPaperLib.Dynamics.NagumoTangency.singular_constraint_counterexample \
+  ChemPaperLib.Dynamics.NagumoTangency.modelAssumptions_nonempty
+```
+
+### SA-M3-Marcus-v2
+
+```yaml
+record_id: SA-M3-Marcus-v2
+audit_kind: catalog_entry
+entry_id: M3-Marcus
+module: ChemPaperLib/Electrochemistry/Marcus.lean
+watched_files:
+  - ChemPaperLib/Electrochemistry/Marcus.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M3-Marcus-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 25
+audited_declarations:
+  - ChemPaperLib.Electrochemistry.Marcus.reorgEnergy_pos
+  - ChemPaperLib.Electrochemistry.Marcus.G_R_at_qP_sub_qR
+  - ChemPaperLib.Electrochemistry.Marcus.G_P_at_qR_sub_qP
+  - ChemPaperLib.Electrochemistry.Marcus.crossing_iff_eq_qTS
+  - ChemPaperLib.Electrochemistry.Marcus.marcusBarrier_from_parabolas
+  - ChemPaperLib.Electrochemistry.Marcus.marcusBarrier_nonneg
+  - ChemPaperLib.Electrochemistry.Marcus.marcusBarrier_eq_zero_iff
+  - ChemPaperLib.Electrochemistry.Marcus.hasDerivAt_marcusBarrier
+  - ChemPaperLib.Electrochemistry.Marcus.transferCoeff_mem_Ioo_iff
+  - ChemPaperLib.Electrochemistry.Marcus.transferCoeff_selfExchange
+  - ChemPaperLib.Electrochemistry.Marcus.transferCoeff_activationless
+  - ChemPaperLib.Electrochemistry.Marcus.transferCoeff_neg_iff
+  - ChemPaperLib.Electrochemistry.Marcus.marcusRate_pos
+  - ChemPaperLib.Electrochemistry.Marcus.marcusRate_le_A
+  - ChemPaperLib.Electrochemistry.Marcus.marcusRate_eq_A_iff
+  - ChemPaperLib.Electrochemistry.Marcus.marcusRate_normal_strictMono
+  - ChemPaperLib.Electrochemistry.Marcus.marcusRate_inverted_strictAnti
+  - ChemPaperLib.Electrochemistry.Marcus.marcus_cross_barrier
+  - ChemPaperLib.Electrochemistry.Marcus.marcus_cross_relation
+  - ChemPaperLib.Electrochemistry.Marcus.log_crossFactor_denominator
+  - ChemPaperLib.Electrochemistry.Marcus.log_crossFactor_eq
+  - ChemPaperLib.Electrochemistry.Marcus.crossFactor_pos_le_one
+  - ChemPaperLib.Electrochemistry.Marcus.crossFactor_eq_one_iff
+  - ChemPaperLib.Electrochemistry.Marcus.marcus_cross_le_sqrt
+  - ChemPaperLib.Electrochemistry.Marcus.marcus_cross_eq_sqrt_iff
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 25 registered FQNs in `ChemPaperLib/Electrochemistry/Marcus.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M3-Marcus-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Electrochemistry/Marcus.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M3-Marcus-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: zero-coupling (diabatic) crossing; equal force constants for the two parabolas (docstring).
+- **`evidence`**: Catalog entry `M3-Marcus` (`Diabatic Marcus electron-transfer barrier, inverted region and cross relation`, domain `Electrochemistry`, kind `core_library`). Supersedes `SA-M3-Marcus-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Electrochemistry/Marcus.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.Marcus \
+  ChemPaperLib.Electrochemistry.Marcus.reorgEnergy_pos ChemPaperLib.Electrochemistry.Marcus.G_R_at_qP_sub_qR ChemPaperLib.Electrochemistry.Marcus.G_P_at_qR_sub_qP \
+  ChemPaperLib.Electrochemistry.Marcus.crossing_iff_eq_qTS ChemPaperLib.Electrochemistry.Marcus.marcusBarrier_from_parabolas ChemPaperLib.Electrochemistry.Marcus.marcusBarrier_nonneg \
+  ChemPaperLib.Electrochemistry.Marcus.marcusBarrier_eq_zero_iff ChemPaperLib.Electrochemistry.Marcus.hasDerivAt_marcusBarrier ChemPaperLib.Electrochemistry.Marcus.transferCoeff_mem_Ioo_iff \
+  ChemPaperLib.Electrochemistry.Marcus.transferCoeff_selfExchange ChemPaperLib.Electrochemistry.Marcus.transferCoeff_activationless ChemPaperLib.Electrochemistry.Marcus.transferCoeff_neg_iff \
+  ChemPaperLib.Electrochemistry.Marcus.marcusRate_pos ChemPaperLib.Electrochemistry.Marcus.marcusRate_le_A ChemPaperLib.Electrochemistry.Marcus.marcusRate_eq_A_iff \
+  ChemPaperLib.Electrochemistry.Marcus.marcusRate_normal_strictMono ChemPaperLib.Electrochemistry.Marcus.marcusRate_inverted_strictAnti ChemPaperLib.Electrochemistry.Marcus.marcus_cross_barrier \
+  ChemPaperLib.Electrochemistry.Marcus.marcus_cross_relation ChemPaperLib.Electrochemistry.Marcus.log_crossFactor_denominator ChemPaperLib.Electrochemistry.Marcus.log_crossFactor_eq \
+  ChemPaperLib.Electrochemistry.Marcus.crossFactor_pos_le_one ChemPaperLib.Electrochemistry.Marcus.crossFactor_eq_one_iff ChemPaperLib.Electrochemistry.Marcus.marcus_cross_le_sqrt \
+  ChemPaperLib.Electrochemistry.Marcus.marcus_cross_eq_sqrt_iff
+```
+
+### SA-M4-W12-BatteryThermodynamics-v2
+
+```yaml
+record_id: SA-M4-W12-BatteryThermodynamics-v2
+audit_kind: catalog_entry
+entry_id: M4-W12-BatteryThermodynamics
+module: ChemPaperLib/Electrochemistry/BatteryThermodynamics.lean
+watched_files:
+  - ChemPaperLib/Electrochemistry/BatteryThermodynamics.lean
+  - ChemPaperLib/Electrochemistry/NernstEquation.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W12-BatteryThermodynamics-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.voltage_of_work_balance
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.gibbs_temperature_derivative
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.voltage_temperature_derivative
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.reversible_molar_heat
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.reversible_heat_rate
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.heat_rate_at_open_circuit
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.entropy_zero_iff_stationary
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.heat_zero_iff_stationary
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.heat_at_voltage_extremum
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.insertion_voltage_per_mole
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.insertion_voltage_per_charge
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.maximum_of_entropy_sign_change
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.minimum_of_entropy_sign_change
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.plateau_counterexample
+  - ChemPaperLib.Electrochemistry.BatteryThermodynamics.model_realizable
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/Electrochemistry/BatteryThermodynamics.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W12-BatteryThermodynamics-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Electrochemistry/BatteryThermodynamics.lean`, `ChemPaperLib/Electrochemistry/NernstEquation.lean`, `ChemPaperLib/Foundations/Premises.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W12-BatteryThermodynamics-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: isobaric, fixed-composition, reversible/quasi-static; no irreversible polarization or composition drift (disclosed).
+- **`evidence`**: Catalog entry `M4-W12-BatteryThermodynamics` (`Open-circuit voltage and entropy of electrochemical cells`, domain `Electrochemistry`, kind `core_library`). Supersedes `SA-M4-W12-BatteryThermodynamics-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Electrochemistry/BatteryThermodynamics.lean`, `ChemPaperLib/Electrochemistry/NernstEquation.lean`, `ChemPaperLib/Foundations/Premises.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Electrochemistry.BatteryThermodynamics \
+  ChemPaperLib.Electrochemistry.BatteryThermodynamics.voltage_of_work_balance ChemPaperLib.Electrochemistry.BatteryThermodynamics.gibbs_temperature_derivative ChemPaperLib.Electrochemistry.BatteryThermodynamics.voltage_temperature_derivative \
+  ChemPaperLib.Electrochemistry.BatteryThermodynamics.reversible_molar_heat ChemPaperLib.Electrochemistry.BatteryThermodynamics.reversible_heat_rate ChemPaperLib.Electrochemistry.BatteryThermodynamics.heat_rate_at_open_circuit \
+  ChemPaperLib.Electrochemistry.BatteryThermodynamics.entropy_zero_iff_stationary ChemPaperLib.Electrochemistry.BatteryThermodynamics.heat_zero_iff_stationary ChemPaperLib.Electrochemistry.BatteryThermodynamics.heat_at_voltage_extremum \
+  ChemPaperLib.Electrochemistry.BatteryThermodynamics.insertion_voltage_per_mole ChemPaperLib.Electrochemistry.BatteryThermodynamics.insertion_voltage_per_charge ChemPaperLib.Electrochemistry.BatteryThermodynamics.maximum_of_entropy_sign_change \
+  ChemPaperLib.Electrochemistry.BatteryThermodynamics.minimum_of_entropy_sign_change ChemPaperLib.Electrochemistry.BatteryThermodynamics.plateau_counterexample ChemPaperLib.Electrochemistry.BatteryThermodynamics.model_realizable
+```
+
+### SA-M4-W10-RadiativeForcing-v2
+
+```yaml
+record_id: SA-M4-W10-RadiativeForcing-v2
+audit_kind: catalog_entry
+entry_id: M4-W10-RadiativeForcing
+module: ChemPaperLib/EnvironmentalAndGeochemistry/RadiativeForcing.lean
+watched_files:
+  - ChemPaperLib/EnvironmentalAndGeochemistry/RadiativeForcing.lean
+  - ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W10-RadiativeForcing-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.opticalDepth_of_boltzmann_ratio
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.existsUnique_unitDepth
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.edge_shift
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_eq_contrast_mul_shift
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_log_ratio
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.co2_forcing
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_add
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_strictMono
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_hasDerivAt
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.marginal_forcing_strictAnti
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.fixed_increment_strictAnti
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_mul_concentration
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.doubling_forcing
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.doubling_baseline_independent
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.co2_doubling_bounds
+  - ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/EnvironmentalAndGeochemistry/RadiativeForcing.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W10-RadiativeForcing-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/EnvironmentalAndGeochemistry/RadiativeForcing.lean`, `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W10-RadiativeForcing-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: single saturated band; global-/annual-mean clear-sky; empirical CO2 coefficient external (disclosed).
+- **`evidence`**: Catalog entry `M4-W10-RadiativeForcing` (`Logarithmic radiative forcing by greenhouse gases`, domain `EnvironmentalAndGeochemistry`, kind `core_library`). Supersedes `SA-M4-W10-RadiativeForcing-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/EnvironmentalAndGeochemistry/RadiativeForcing.lean`, `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing \
+  ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.opticalDepth_of_boltzmann_ratio ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.existsUnique_unitDepth ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.edge_shift \
+  ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_eq_contrast_mul_shift ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_log_ratio ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.co2_forcing \
+  ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_add ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_strictMono ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_hasDerivAt \
+  ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.marginal_forcing_strictAnti ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.fixed_increment_strictAnti ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_mul_concentration \
+  ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.doubling_forcing ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.doubling_baseline_independent ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.co2_doubling_bounds \
+  ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing.modelAssumptions_nonempty
+```
+
+### SA-M4-W15-MotzkinTransposition-v2
+
+```yaml
+record_id: SA-M4-W15-MotzkinTransposition-v2
+audit_kind: catalog_entry
+entry_id: M4-W15-MotzkinTransposition
+module: ChemPaperLib/Foundations/MotzkinTransposition.lean
+watched_files:
+  - ChemPaperLib/Foundations/MotzkinTransposition.lean
+  - ChemPaperLib/Foundations/Farkas.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W15-MotzkinTransposition-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.Foundations.MotzkinTransposition.free_farkas
+  - ChemPaperLib.Foundations.MotzkinTransposition.normalize_strict
+  - ChemPaperLib.Foundations.MotzkinTransposition.motzkin_transposition
+  - ChemPaperLib.Foundations.MotzkinTransposition.gordan
+  - ChemPaperLib.Foundations.MotzkinTransposition.coordinate_alternative
+  - ChemPaperLib.Foundations.MotzkinTransposition.tucker
+  - ChemPaperLib.Foundations.MotzkinTransposition.stiemke
+  - ChemPaperLib.Foundations.MotzkinTransposition.positive_flux_iff
+  - ChemPaperLib.Foundations.MotzkinTransposition.positive_conservation_iff
+  - ChemPaperLib.Foundations.MotzkinTransposition.reversible_coexistence
+  - ChemPaperLib.Foundations.MotzkinTransposition.modelAssumptions_satisfiable
+  - ChemPaperLib.Foundations.MotzkinTransposition.closed_cone_separation
+  - ChemPaperLib.Foundations.MotzkinTransposition.cone_separation
+  - ChemPaperLib.Foundations.MotzkinTransposition.relative_interior_iff
+  - ChemPaperLib.Foundations.MotzkinTransposition.strict_farkas_relative_interior
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/Foundations/MotzkinTransposition.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W15-MotzkinTransposition-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Farkas.lean`, `ChemPaperLib/Foundations/MotzkinTransposition.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W15-MotzkinTransposition-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: finite-dimensional real matrices; `ProperCone` separation via Mathlib's hyperplane separation.
+- **`evidence`**: Catalog entry `M4-W15-MotzkinTransposition` (`Motzkin transposition theorem and strict polyhedral alternatives`, domain `Foundations`, kind `core_library`). Supersedes `SA-M4-W15-MotzkinTransposition-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Farkas.lean`, `ChemPaperLib/Foundations/MotzkinTransposition.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.MotzkinTransposition \
+  ChemPaperLib.Foundations.MotzkinTransposition.free_farkas ChemPaperLib.Foundations.MotzkinTransposition.normalize_strict ChemPaperLib.Foundations.MotzkinTransposition.motzkin_transposition \
+  ChemPaperLib.Foundations.MotzkinTransposition.gordan ChemPaperLib.Foundations.MotzkinTransposition.coordinate_alternative ChemPaperLib.Foundations.MotzkinTransposition.tucker \
+  ChemPaperLib.Foundations.MotzkinTransposition.stiemke ChemPaperLib.Foundations.MotzkinTransposition.positive_flux_iff ChemPaperLib.Foundations.MotzkinTransposition.positive_conservation_iff \
+  ChemPaperLib.Foundations.MotzkinTransposition.reversible_coexistence ChemPaperLib.Foundations.MotzkinTransposition.modelAssumptions_satisfiable ChemPaperLib.Foundations.MotzkinTransposition.closed_cone_separation \
+  ChemPaperLib.Foundations.MotzkinTransposition.cone_separation ChemPaperLib.Foundations.MotzkinTransposition.relative_interior_iff ChemPaperLib.Foundations.MotzkinTransposition.strict_farkas_relative_interior
+```
+
+### SA-M4-W7-LatticeClosureIteration-v2
+
+```yaml
+record_id: SA-M4-W7-LatticeClosureIteration-v2
+audit_kind: catalog_entry
+entry_id: M4-W7-LatticeClosureIteration
+module: ChemPaperLib/Foundations/LatticeClosureIteration.lean
+watched_files:
+  - ChemPaperLib/Foundations/LatticeClosureIteration.lean
+  - ChemPaperLib/Kinetics/Network.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W7-LatticeClosureIteration-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Foundations.LatticeClosureIteration.strict_orbit_length_le
+  - ChemPaperLib.Foundations.LatticeClosureIteration.iterate_fixed_of_height
+  - ChemPaperLib.Foundations.LatticeClosureIteration.iterate_bot_eq_lfp
+  - ChemPaperLib.Foundations.LatticeClosureIteration.iterate_top_eq_gfp
+  - ChemPaperLib.Foundations.LatticeClosureIteration.powerset_height_bound
+  - ChemPaperLib.Foundations.LatticeClosureIteration.reachStep_fixed_iff
+  - ChemPaperLib.Foundations.LatticeClosureIteration.reach_iterate_isLeast
+  - ChemPaperLib.Foundations.LatticeClosureIteration.siphon_sUnion
+  - ChemPaperLib.Foundations.LatticeClosureIteration.siphonStep_fixed_iff
+  - ChemPaperLib.Foundations.LatticeClosureIteration.siphon_gfp_isGreatest
+  - ChemPaperLib.Foundations.LatticeClosureIteration.existsUnique_maximal_siphon
+  - ChemPaperLib.Foundations.LatticeClosureIteration.siphon_iterate_eq_gfp
+  - ChemPaperLib.Foundations.LatticeClosureIteration.species_closure_laws
+  - ChemPaperLib.Foundations.LatticeClosureIteration.reaction_closure_laws
+  - ChemPaperLib.Foundations.LatticeClosureIteration.closed_sets_dual_iso
+  - ChemPaperLib.Foundations.LatticeClosureIteration.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Foundations/LatticeClosureIteration.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W7-LatticeClosureIteration-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/LatticeClosureIteration.lean`, `ChemPaperLib/Kinetics/Network.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W7-LatticeClosureIteration-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: finite species/complex/reaction types; qualitative (support-level) reachability, not quantitative kinetics.
+- **`evidence`**: Catalog entry `M4-W7-LatticeClosureIteration` (`Finite-height lattice fixed-point iteration and chemical closure operators`, domain `Foundations`, kind `core_library`). Supersedes `SA-M4-W7-LatticeClosureIteration-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/LatticeClosureIteration.lean`, `ChemPaperLib/Kinetics/Network.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.LatticeClosureIteration \
+  ChemPaperLib.Foundations.LatticeClosureIteration.strict_orbit_length_le ChemPaperLib.Foundations.LatticeClosureIteration.iterate_fixed_of_height ChemPaperLib.Foundations.LatticeClosureIteration.iterate_bot_eq_lfp \
+  ChemPaperLib.Foundations.LatticeClosureIteration.iterate_top_eq_gfp ChemPaperLib.Foundations.LatticeClosureIteration.powerset_height_bound ChemPaperLib.Foundations.LatticeClosureIteration.reachStep_fixed_iff \
+  ChemPaperLib.Foundations.LatticeClosureIteration.reach_iterate_isLeast ChemPaperLib.Foundations.LatticeClosureIteration.siphon_sUnion ChemPaperLib.Foundations.LatticeClosureIteration.siphonStep_fixed_iff \
+  ChemPaperLib.Foundations.LatticeClosureIteration.siphon_gfp_isGreatest ChemPaperLib.Foundations.LatticeClosureIteration.existsUnique_maximal_siphon ChemPaperLib.Foundations.LatticeClosureIteration.siphon_iterate_eq_gfp \
+  ChemPaperLib.Foundations.LatticeClosureIteration.species_closure_laws ChemPaperLib.Foundations.LatticeClosureIteration.reaction_closure_laws ChemPaperLib.Foundations.LatticeClosureIteration.closed_sets_dual_iso \
+  ChemPaperLib.Foundations.LatticeClosureIteration.modelAssumptions_nonempty
+```
+
+### SA-M5-W28-RelaxationStability-v2
+
+```yaml
+record_id: SA-M5-W28-RelaxationStability-v2
+audit_kind: catalog_entry
+entry_id: M5-W28-RelaxationStability
+module: ChemPaperLib/Kinetics/RelaxationStability.lean
+watched_files:
+  - ChemPaperLib/Kinetics/RelaxationStability.lean
+  - ChemPaperLib/Dynamics/DetailedBalance.lean
+  - ChemPaperLib/Dynamics/LinearSystems.lean
+  - ChemPaperLib/Kinetics/ReversibleFirstOrder.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W28-RelaxationStability-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 23
+audited_declarations:
+  - ChemPaperLib.Kinetics.RelaxationStability.steadyState_linearization
+  - ChemPaperLib.Kinetics.RelaxationStability.linearized_stability_iff
+  - ChemPaperLib.Kinetics.RelaxationStability.hurwitz_exponential_decay
+  - ChemPaperLib.Kinetics.RelaxationStability.positiveEigenvalue_growth
+  - ChemPaperLib.Kinetics.RelaxationStability.spectrum_iff_quadratic
+  - ChemPaperLib.Kinetics.RelaxationStability.routhHurwitz_iff
+  - ChemPaperLib.Kinetics.RelaxationStability.planar_attraction_iff
+  - ChemPaperLib.Kinetics.RelaxationStability.frequency_pos
+  - ChemPaperLib.Kinetics.RelaxationStability.oscillatory_eigenvalues
+  - ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_initial
+  - ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_hasDerivAt
+  - ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_eq_exponential
+  - ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_envelope
+  - ChemPaperLib.Kinetics.RelaxationStability.oscillation_period
+  - ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_halfPeriods
+  - ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_lateZeros
+  - ChemPaperLib.Kinetics.RelaxationStability.pair_production
+  - ChemPaperLib.Kinetics.RelaxationStability.pair_production_hasFDerivAt
+  - ChemPaperLib.Kinetics.RelaxationStability.pair_detailedBalance
+  - ChemPaperLib.Kinetics.RelaxationStability.pair_stoichiometric_relaxation
+  - ChemPaperLib.Kinetics.RelaxationStability.pair_fixedTotal_trajectory
+  - ChemPaperLib.Kinetics.RelaxationStability.detailedBalance_dissipation
+  - ChemPaperLib.Kinetics.RelaxationStability.pair_spectrum_real_nonpositive
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 23 registered FQNs in `ChemPaperLib/Kinetics/RelaxationStability.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W28-RelaxationStability-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/DetailedBalance.lean`, `ChemPaperLib/Dynamics/LinearSystems.lean`, `ChemPaperLib/Kinetics/RelaxationStability.lean`, `ChemPaperLib/Kinetics/ReversibleFirstOrder.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W28-RelaxationStability-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: spectrum taken after complexification; linear (local) stability only.
+- **`evidence`**: Catalog entry `M5-W28-RelaxationStability` (`Linear stability and relaxation of reaction network steady states`, domain `Kinetics`, kind `core_library`). Supersedes `SA-M5-W28-RelaxationStability-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/DetailedBalance.lean`, `ChemPaperLib/Dynamics/LinearSystems.lean`, `ChemPaperLib/Kinetics/RelaxationStability.lean`, `ChemPaperLib/Kinetics/ReversibleFirstOrder.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.RelaxationStability \
+  ChemPaperLib.Kinetics.RelaxationStability.steadyState_linearization ChemPaperLib.Kinetics.RelaxationStability.linearized_stability_iff ChemPaperLib.Kinetics.RelaxationStability.hurwitz_exponential_decay \
+  ChemPaperLib.Kinetics.RelaxationStability.positiveEigenvalue_growth ChemPaperLib.Kinetics.RelaxationStability.spectrum_iff_quadratic ChemPaperLib.Kinetics.RelaxationStability.routhHurwitz_iff \
+  ChemPaperLib.Kinetics.RelaxationStability.planar_attraction_iff ChemPaperLib.Kinetics.RelaxationStability.frequency_pos ChemPaperLib.Kinetics.RelaxationStability.oscillatory_eigenvalues \
+  ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_initial ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_hasDerivAt ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_eq_exponential \
+  ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_envelope ChemPaperLib.Kinetics.RelaxationStability.oscillation_period ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_halfPeriods \
+  ChemPaperLib.Kinetics.RelaxationStability.dampedSolution_lateZeros ChemPaperLib.Kinetics.RelaxationStability.pair_production ChemPaperLib.Kinetics.RelaxationStability.pair_production_hasFDerivAt \
+  ChemPaperLib.Kinetics.RelaxationStability.pair_detailedBalance ChemPaperLib.Kinetics.RelaxationStability.pair_stoichiometric_relaxation ChemPaperLib.Kinetics.RelaxationStability.pair_fixedTotal_trajectory \
+  ChemPaperLib.Kinetics.RelaxationStability.detailedBalance_dissipation ChemPaperLib.Kinetics.RelaxationStability.pair_spectrum_real_nonpositive
+```
+
+### SA-M4-W10-DiffusionControlled-v2
+
+```yaml
+record_id: SA-M4-W10-DiffusionControlled-v2
+audit_kind: catalog_entry
+entry_id: M4-W10-DiffusionControlled
+module: ChemPaperLib/Kinetics/DiffusionControlled.lean
+watched_files:
+  - ChemPaperLib/Kinetics/DiffusionControlled.lean
+  - ChemPaperLib/Kinetics/CollisionTheory.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W10-DiffusionControlled-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Kinetics.DiffusionControlled.radialCurrent_constant
+  - ChemPaperLib.Kinetics.DiffusionControlled.exterior_concentration
+  - ChemPaperLib.Kinetics.DiffusionControlled.exterior_solution_exists
+  - ChemPaperLib.Kinetics.DiffusionControlled.absorbing_concentration
+  - ChemPaperLib.Kinetics.DiffusionControlled.absorbing_flux
+  - ChemPaperLib.Kinetics.DiffusionControlled.smoluchowski_rate
+  - ChemPaperLib.Kinetics.DiffusionControlled.relativeDiffusivity_add
+  - ChemPaperLib.Kinetics.DiffusionControlled.stokesEinstein_relativeDiffusivity
+  - ChemPaperLib.Kinetics.DiffusionControlled.equivalentSphere_encounterRate
+  - ChemPaperLib.Kinetics.DiffusionControlled.radiation_surfaceConcentration
+  - ChemPaperLib.Kinetics.DiffusionControlled.collinsKimball_rate
+  - ChemPaperLib.Kinetics.DiffusionControlled.encounter_captureProbability
+  - ChemPaperLib.Kinetics.DiffusionControlled.observedRate_eq_encounterRate_mul_probability
+  - ChemPaperLib.Kinetics.DiffusionControlled.reactionControlled_limit
+  - ChemPaperLib.Kinetics.DiffusionControlled.diffusionControlled_limit
+  - ChemPaperLib.Kinetics.DiffusionControlled.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Kinetics/DiffusionControlled.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W10-DiffusionControlled-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Kinetics/CollisionTheory.lean`, `ChemPaperLib/Kinetics/DiffusionControlled.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W10-DiffusionControlled-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: steady state, constant isotropic diffusivity, independent-particle increments; no hydrodynamic interaction, transient depletion, or screening (disclosed).
+- **`evidence`**: Catalog entry `M4-W10-DiffusionControlled` (`Diffusion-controlled reaction rates and the Smoluchowski encounter rate`, domain `Kinetics`, kind `core_library`). Supersedes `SA-M4-W10-DiffusionControlled-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Kinetics/CollisionTheory.lean`, `ChemPaperLib/Kinetics/DiffusionControlled.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.DiffusionControlled \
+  ChemPaperLib.Kinetics.DiffusionControlled.radialCurrent_constant ChemPaperLib.Kinetics.DiffusionControlled.exterior_concentration ChemPaperLib.Kinetics.DiffusionControlled.exterior_solution_exists \
+  ChemPaperLib.Kinetics.DiffusionControlled.absorbing_concentration ChemPaperLib.Kinetics.DiffusionControlled.absorbing_flux ChemPaperLib.Kinetics.DiffusionControlled.smoluchowski_rate \
+  ChemPaperLib.Kinetics.DiffusionControlled.relativeDiffusivity_add ChemPaperLib.Kinetics.DiffusionControlled.stokesEinstein_relativeDiffusivity ChemPaperLib.Kinetics.DiffusionControlled.equivalentSphere_encounterRate \
+  ChemPaperLib.Kinetics.DiffusionControlled.radiation_surfaceConcentration ChemPaperLib.Kinetics.DiffusionControlled.collinsKimball_rate ChemPaperLib.Kinetics.DiffusionControlled.encounter_captureProbability \
+  ChemPaperLib.Kinetics.DiffusionControlled.observedRate_eq_encounterRate_mul_probability ChemPaperLib.Kinetics.DiffusionControlled.reactionControlled_limit ChemPaperLib.Kinetics.DiffusionControlled.diffusionControlled_limit \
+  ChemPaperLib.Kinetics.DiffusionControlled.modelAssumptions_nonempty
+```
+
+### SA-M4-W10-AvramiKinetics-v2
+
+```yaml
+record_id: SA-M4-W10-AvramiKinetics-v2
+audit_kind: catalog_entry
+entry_id: M4-W10-AvramiKinetics
+module: ChemPaperLib/MaterialsAndSolidState/AvramiKinetics.lean
+watched_files:
+  - ChemPaperLib/MaterialsAndSolidState/AvramiKinetics.lean
+  - ChemPaperLib/Dynamics/Flow.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W10-AvramiKinetics-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.extendedVolume_eq
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.poissonOverlap_solution
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.continuousNucleation_law
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.sphericalGrowth_law
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_zero
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_strictMonoOn
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_tendsto_one
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_bounds
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_hasDerivAt
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.rate_hasDerivAt
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_inflection
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.rate_unique_maximum
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_eq_half_iff
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_affine
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_slope
+  - ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/MaterialsAndSolidState/AvramiKinetics.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W10-AvramiKinetics-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/MaterialsAndSolidState/AvramiKinetics.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W10-AvramiKinetics-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/MaterialsAndSolidState/AvramiKinetics.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W10-AvramiKinetics` (`Johnson-Mehl-Avrami-Kolmogorov transformation kinetics`, domain `MaterialsAndSolidState`, kind `core_library`). Supersedes `SA-M4-W10-AvramiKinetics-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/MaterialsAndSolidState/AvramiKinetics.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.MaterialsAndSolidState.AvramiKinetics \
+  ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.extendedVolume_eq ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.poissonOverlap_solution ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.continuousNucleation_law \
+  ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.sphericalGrowth_law ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_zero ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_strictMonoOn \
+  ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_tendsto_one ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_bounds ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_hasDerivAt \
+  ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.rate_hasDerivAt ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_inflection ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.rate_unique_maximum \
+  ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.fraction_eq_half_iff ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_affine ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.avramiPlot_slope \
+  ChemPaperLib.MaterialsAndSolidState.AvramiKinetics.modelAssumptions_nonempty
+```
+
+### SA-CORE-META-01-v2
+
+```yaml
+record_id: SA-CORE-META-01-v2
+audit_kind: catalog_entry
+entry_id: CORE-META-01
+module: ChemPaperLib/Meta/Status.lean
+watched_files:
+  - ChemPaperLib/Meta/Status.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-CORE-META-01-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 2
+audited_declarations:
+  - ChemPaperLib.Meta.isKernelVerified_proved_standard
+  - ChemPaperLib.Meta.isKernelVerified_pending_false
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 2 registered FQNs in `ChemPaperLib/Meta/Status.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-CORE-META-01-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Meta/Status.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-CORE-META-01-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/Meta/Status.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `CORE-META-01` (`Formalization metadata and proof status`, domain `Meta`, kind `core_library`). Supersedes `SA-CORE-META-01-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Meta/Status.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Meta.Status ChemPaperLib.Meta.isKernelVerified_proved_standard ChemPaperLib.Meta.isKernelVerified_pending_false
+```
+
+### SA-M3-DecayChains-v2
+
+```yaml
+record_id: SA-M3-DecayChains-v2
+audit_kind: catalog_entry
+entry_id: M3-DecayChains
+module: ChemPaperLib/NuclearAndRadiochemistry/DecayChains.lean
+watched_files:
+  - ChemPaperLib/NuclearAndRadiochemistry/DecayChains.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M3-DecayChains-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 23
+audited_declarations:
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.serialChain_total_conserved
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_batemanN1
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_batemanN2
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.bateman_total_conserved
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_batemanN3
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_resonantN2
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.batemanN3Res_zero
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_batemanN3Res
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.resonant_total_conserved
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.bateman_initial
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.resonantN2_zero
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.bateman_nonneg
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.resonant_nonneg
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.daughterPeakTime_pos
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.daughterPeak_time_iff
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.daughterPeak_mono
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.daughterPeak_antitone
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.resonantPeakTime
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.tendsto_transient_equilibrium
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.tendsto_activity_ratio
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.activityRatio_eq_of_rates
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.activityRatio_tendsto_one
+  - ChemPaperLib.NuclearAndRadiochemistry.DecayChains.activityRatio_diverges_of_gt
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 23 registered FQNs in `ChemPaperLib/NuclearAndRadiochemistry/DecayChains.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M3-DecayChains-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/NuclearAndRadiochemistry/DecayChains.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M3-DecayChains-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: `daughterPeakTime_pos` (`:197`) carries unused hypotheses `_hN : 0 < N10`, `_h0 : N20 = 0`; the positivity depends only on the rates, so the extra hypotheses merely over-specify the applicability. Statement remains true; not a faithfulness defect.
+- **`evidence`**: Catalog entry `M3-DecayChains` (`Serial radioactive decay and the Bateman solutions`, domain `NuclearAndRadiochemistry`, kind `core_library`). Supersedes `SA-M3-DecayChains-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/NuclearAndRadiochemistry/DecayChains.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.NuclearAndRadiochemistry.DecayChains \
+  ChemPaperLib.NuclearAndRadiochemistry.DecayChains.serialChain_total_conserved ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_batemanN1 ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_batemanN2 \
+  ChemPaperLib.NuclearAndRadiochemistry.DecayChains.bateman_total_conserved ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_batemanN3 ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_resonantN2 \
+  ChemPaperLib.NuclearAndRadiochemistry.DecayChains.batemanN3Res_zero ChemPaperLib.NuclearAndRadiochemistry.DecayChains.hasDerivAt_batemanN3Res ChemPaperLib.NuclearAndRadiochemistry.DecayChains.resonant_total_conserved \
+  ChemPaperLib.NuclearAndRadiochemistry.DecayChains.bateman_initial ChemPaperLib.NuclearAndRadiochemistry.DecayChains.resonantN2_zero ChemPaperLib.NuclearAndRadiochemistry.DecayChains.bateman_nonneg \
+  ChemPaperLib.NuclearAndRadiochemistry.DecayChains.resonant_nonneg ChemPaperLib.NuclearAndRadiochemistry.DecayChains.daughterPeakTime_pos ChemPaperLib.NuclearAndRadiochemistry.DecayChains.daughterPeak_time_iff \
+  ChemPaperLib.NuclearAndRadiochemistry.DecayChains.daughterPeak_mono ChemPaperLib.NuclearAndRadiochemistry.DecayChains.daughterPeak_antitone ChemPaperLib.NuclearAndRadiochemistry.DecayChains.resonantPeakTime \
+  ChemPaperLib.NuclearAndRadiochemistry.DecayChains.tendsto_transient_equilibrium ChemPaperLib.NuclearAndRadiochemistry.DecayChains.tendsto_activity_ratio ChemPaperLib.NuclearAndRadiochemistry.DecayChains.activityRatio_eq_of_rates \
+  ChemPaperLib.NuclearAndRadiochemistry.DecayChains.activityRatio_tendsto_one ChemPaperLib.NuclearAndRadiochemistry.DecayChains.activityRatio_diverges_of_gt
+```
+
+### SA-M4-W7-RadiationAttenuation-v2
+
+```yaml
+record_id: SA-M4-W7-RadiationAttenuation-v2
+audit_kind: catalog_entry
+entry_id: M4-W7-RadiationAttenuation
+module: ChemPaperLib/NuclearAndRadiochemistry/RadiationAttenuation.lean
+watched_files:
+  - ChemPaperLib/NuclearAndRadiochemistry/RadiationAttenuation.lean
+  - ChemPaperLib/NuclearAndRadiochemistry/DecayChains.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W7-RadiationAttenuation-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.exponential_solves_balance
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.intensity_eq_exponential
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.intensity_strictAntiOn
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.reduction_depth_iff
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.half_value_layer_iff
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.tenth_value_layer_iff
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.interaction_probability
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.interaction_probability_eq_loss
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.loss_hasDerivAt_density
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.free_path_density_first_moment
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.mean_free_path
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.mixture_coefficient_mass_weighted
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.homogeneous_layers
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.two_layer_intensity
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.multilayer_optical_depth
+  - ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/NuclearAndRadiochemistry/RadiationAttenuation.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W7-RadiationAttenuation-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/NuclearAndRadiochemistry/DecayChains.lean`, `ChemPaperLib/NuclearAndRadiochemistry/RadiationAttenuation.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W7-RadiationAttenuation-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: The standalone derivative lemma `loss_hasDerivAt_density` (`98–103`) does not constrain `μ > 0`: at `μ = -1` and `beam(x) = exp(x)`, it remains a valid real-function identity with negative derivative, whereas the probability-density interpretation requires `μ > 0` (explicitly enforced in the CDF and mean-free-path theorems `87–93, 117–119`).
+- **`evidence`**: Catalog entry `M4-W7-RadiationAttenuation` (`Exponential attenuation, half-value layers and mean free path`, domain `NuclearAndRadiochemistry`, kind `core_library`). Supersedes `SA-M4-W7-RadiationAttenuation-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/NuclearAndRadiochemistry/DecayChains.lean`, `ChemPaperLib/NuclearAndRadiochemistry/RadiationAttenuation.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation \
+  ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.exponential_solves_balance ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.intensity_eq_exponential ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.intensity_strictAntiOn \
+  ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.reduction_depth_iff ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.half_value_layer_iff ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.tenth_value_layer_iff \
+  ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.interaction_probability ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.interaction_probability_eq_loss ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.loss_hasDerivAt_density \
+  ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.free_path_density_first_moment ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.mean_free_path ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.mixture_coefficient_mass_weighted \
+  ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.homogeneous_layers ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.two_layer_intensity ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.multilayer_optical_depth \
+  ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation.modelAssumptions_nonempty
+```
+
+### SA-M4-W8-CarbocationHyperconjugationStability-v2
+
+```yaml
+record_id: SA-M4-W8-CarbocationHyperconjugationStability-v2
+audit_kind: catalog_entry
+entry_id: M4-W8-CarbocationHyperconjugationStability
+module: ChemPaperLib/OrganicAndInorganic/CarbocationHyperconjugationStability.lean
+watched_files:
+  - ChemPaperLib/OrganicAndInorganic/CarbocationHyperconjugationStability.lean
+  - ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W8-CarbocationHyperconjugationStability-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.exactShift_balance
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.secondOrderShift_formula
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.secondOrderShift_error_bound
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.secondOrderShift_neg
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.betaCH_counts
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.betaCH_strictMono
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_eq
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_strictMono
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.stabilization_difference
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.seriesStability_strictMono
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.methyl_primary_secondary_tertiary
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.hydrideAffinity_balance
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.hydrideAffinity_series
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.rearrangement_downhill_iff
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.hammond_downhill_rearrangement
+  - ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/OrganicAndInorganic/CarbocationHyperconjugationStability.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W8-CarbocationHyperconjugationStability-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/OrganicAndInorganic/CarbocationHyperconjugationStability.lean`, `ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W8-CarbocationHyperconjugationStability-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: The hyperconjugation stability ordering (`124–136`) compares the specific `methyl / ethyl / isopropyl / tert-butyl` cations (`0, 3, 6, 9` `β`-C–H donors under equal coupling and additive independent donors) rather than arbitrary cations of the same substitution degree; the rearrangement structural-distance ordering (`170–186`) takes the Hammond implication as an explicit premise rather than deriving it geometrically.
+- **`evidence`**: Catalog entry `M4-W8-CarbocationHyperconjugationStability` (`Carbocation stability, hyperconjugation and substituent ordering`, domain `OrganicAndInorganic`, kind `core_library`). Supersedes `SA-M4-W8-CarbocationHyperconjugationStability-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/OrganicAndInorganic/CarbocationHyperconjugationStability.lean`, `ChemPaperLib/QuantumChemistry/VariationalPrinciple.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability \
+  ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.exactShift_balance ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.secondOrderShift_formula ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.secondOrderShift_error_bound \
+  ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.secondOrderShift_neg ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.betaCH_counts ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.betaCH_strictMono \
+  ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_eq ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.donorStabilization_strictMono ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.stabilization_difference \
+  ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.seriesStability_strictMono ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.methyl_primary_secondary_tertiary ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.hydrideAffinity_balance \
+  ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.hydrideAffinity_series ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.rearrangement_downhill_iff ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.hammond_downhill_rearrangement \
+  ChemPaperLib.OrganicAndInorganic.CarbocationHyperconjugationStability.modelAssumptions_nonempty
+```
+
+### SA-M5-W20-GaussianIntegrals-v2
+
+```yaml
+record_id: SA-M5-W20-GaussianIntegrals-v2
+audit_kind: catalog_entry
+entry_id: M5-W20-GaussianIntegrals
+module: ChemPaperLib/QuantumChemistry/GaussianIntegrals.lean
+watched_files:
+  - ChemPaperLib/QuantumChemistry/GaussianIntegrals.lean
+  - ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W20-GaussianIntegrals-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 26
+audited_declarations:
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.distanceSq_eq_norm_sq
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.gaussian_product_1D
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.gaussian_product_3D
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_cartesian
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_zero
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_odd
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_recurrence
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_even
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.boys_recurrence
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.boys_zero
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.boys_pos
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.boys_le
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_one_center
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_eq_closed
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_closed_1D
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_closed_3D
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_ss_1D
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_sp_1D
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_ps_1D
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_pp_1D
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_ss_3D
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_sp_3D
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_pp_3D
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.g3D_memLp
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.slater_amplitude_closed
+  - ChemPaperLib.QuantumChemistry.GaussianIntegrals.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 26 registered FQNs in `ChemPaperLib/QuantumChemistry/GaussianIntegrals.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W20-GaussianIntegrals-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/QuantumChemistry/GaussianIntegrals.lean`, `ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W20-GaussianIntegrals-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: The catalog title's Boys-function 'evaluation' covers the division-free downward/upward recurrence, exact `F_m(0) = 1/(2m + 1)`, positivity, and `T ≥ 0` bounds (`147–175`); evaluating all orders at `T > 0` still requires `F_0(T)` (error-function / incomplete-gamma seed) as external input, with no closed-form or numerical `F_0(T > 0)` evaluator registered.
+- **`evidence`**: Catalog entry `M5-W20-GaussianIntegrals` (`Gaussian product theorem and Boys integral evaluation`, domain `QuantumChemistry`, kind `core_library`). Supersedes `SA-M5-W20-GaussianIntegrals-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/QuantumChemistry/GaussianIntegrals.lean`, `ChemPaperLib/QuantumChemistry/SlaterDeterminant.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.QuantumChemistry.GaussianIntegrals \
+  ChemPaperLib.QuantumChemistry.GaussianIntegrals.distanceSq_eq_norm_sq ChemPaperLib.QuantumChemistry.GaussianIntegrals.gaussian_product_1D ChemPaperLib.QuantumChemistry.GaussianIntegrals.gaussian_product_3D \
+  ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_cartesian ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_zero ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_odd \
+  ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_recurrence ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_even ChemPaperLib.QuantumChemistry.GaussianIntegrals.boys_recurrence \
+  ChemPaperLib.QuantumChemistry.GaussianIntegrals.boys_zero ChemPaperLib.QuantumChemistry.GaussianIntegrals.boys_pos ChemPaperLib.QuantumChemistry.GaussianIntegrals.boys_le \
+  ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_one_center ChemPaperLib.QuantumChemistry.GaussianIntegrals.moment_eq_closed ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_closed_1D \
+  ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_closed_3D ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_ss_1D ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_sp_1D \
+  ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_ps_1D ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_pp_1D ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_ss_3D \
+  ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_sp_3D ChemPaperLib.QuantumChemistry.GaussianIntegrals.overlap_pp_3D ChemPaperLib.QuantumChemistry.GaussianIntegrals.g3D_memLp \
+  ChemPaperLib.QuantumChemistry.GaussianIntegrals.slater_amplitude_closed ChemPaperLib.QuantumChemistry.GaussianIntegrals.modelAssumptions_nonempty
+```
+
+### SA-M5-W21-TermSymbols-v2
+
+```yaml
+record_id: SA-M5-W21-TermSymbols-v2
+audit_kind: catalog_entry
+entry_id: M5-W21-TermSymbols
+module: ChemPaperLib/SpectroscopyAndPhotochemistry/TermSymbols.lean
+watched_files:
+  - ChemPaperLib/SpectroscopyAndPhotochemistry/TermSymbols.lean
+  - ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W21-TermSymbols-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 20
+audited_declarations:
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.mem_allowedTwoJ
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.card_allowedTwoJ
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.sum_magneticSublevels
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.hund_lt_iff
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.hund_strictTotalOrder
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.hund_lessThanHalf
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.hund_moreThanHalf
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.hund_lowestTwoJ
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.hund_highestTwoJ
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.pTwo_ground
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.pThree_ground
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.dTwo_ground
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.pTwo_microstates
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.pThree_microstates
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.dTwo_microstates
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.totalCasimir_expansion
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.spinOrbitEnergy_eigenstate
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.lande_interval
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.spinOrbit_barycenter
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.ionizationThreshold_centroid
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 20 registered FQNs in `ChemPaperLib/SpectroscopyAndPhotochemistry/TermSymbols.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W21-TermSymbols-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean`, `ChemPaperLib/SpectroscopyAndPhotochemistry/TermSymbols.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W21-TermSymbols-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: title and notes disclose LS-coupling limit only, intermediate/jj excluded, and "Hund's rules are ordering heuristics whose derivation requires explicit exchange integrals." The module encodes Hund's rules precisely as a priority ordering (`levelPreferred`/`hund_lt_iff`), not derived from exchange integrals — exactly matching the disclosed scope. No overclaim.
+- **`evidence`**: Catalog entry `M5-W21-TermSymbols` (`Atomic term symbols, Russell-Saunders coupling and Hund's rules`, domain `SpectroscopyAndPhotochemistry`, kind `core_library`). Supersedes `SA-M5-W21-TermSymbols-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/SpectroscopyAndPhotochemistry/KoopmansIonization.lean`, `ChemPaperLib/SpectroscopyAndPhotochemistry/TermSymbols.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.mem_allowedTwoJ ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.card_allowedTwoJ ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.sum_magneticSublevels \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.hund_lt_iff ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.hund_strictTotalOrder ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.hund_lessThanHalf \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.hund_moreThanHalf ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.hund_lowestTwoJ ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.hund_highestTwoJ \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.pTwo_ground ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.pThree_ground ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.dTwo_ground \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.pTwo_microstates ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.pThree_microstates ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.dTwo_microstates \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.totalCasimir_expansion ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.spinOrbitEnergy_eigenstate ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.lande_interval \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.spinOrbit_barycenter ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols.ionizationThreshold_centroid
+```
+
+### SA-M4-W14-StarkEffect-v2
+
+```yaml
+record_id: SA-M4-W14-StarkEffect-v2
+audit_kind: catalog_entry
+entry_id: M4-W14-StarkEffect
+module: ChemPaperLib/SpectroscopyAndPhotochemistry/StarkEffect.lean
+watched_files:
+  - ChemPaperLib/SpectroscopyAndPhotochemistry/StarkEffect.lean
+  - ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W14-StarkEffect-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.inducedWork_quadratic
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.energyJet_exists
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.firstOrder_diagonal
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.symmetricTop_linear
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.linearRotor_firstOrder
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.firstOrder_noDipole
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.mixingAmplitude
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.secondOrder_spectralSum
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.nonpolar_quadratic
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.nonpolar_response_nonzero_iff
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.rotor_signedGaps
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.linearRotor_secondOrder
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.rotor_cancellation
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.groundRotor_quadratic
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.shrinkingGaps_unbounded
+  - ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/SpectroscopyAndPhotochemistry/StarkEffect.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W14-StarkEffect-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean`, `ChemPaperLib/SpectroscopyAndPhotochemistry/StarkEffect.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W14-StarkEffect-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: docstring (5–12) discloses fixed-symmetry-sector reference isolated from neighbours, real direction-cosine matrix elements, a bookkeeping parameter multiplying the field, intermediate normalization, and explicitly "no convergence of the perturbation series, in particular at a crossing, is asserted." `shrinkingGaps_unbounded` is consistent with this non-claim.
+- **`evidence`**: Catalog entry `M4-W14-StarkEffect` (`Stark effect of rigid rotors and polar molecules`, domain `SpectroscopyAndPhotochemistry`, kind `core_library`). Supersedes `SA-M4-W14-StarkEffect-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean`, `ChemPaperLib/SpectroscopyAndPhotochemistry/StarkEffect.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.inducedWork_quadratic ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.energyJet_exists ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.firstOrder_diagonal \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.symmetricTop_linear ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.linearRotor_firstOrder ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.firstOrder_noDipole \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.mixingAmplitude ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.secondOrder_spectralSum ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.nonpolar_quadratic \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.nonpolar_response_nonzero_iff ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.rotor_signedGaps ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.linearRotor_secondOrder \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.rotor_cancellation ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.groundRotor_quadratic ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.shrinkingGaps_unbounded \
+  ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect.modelAssumptions_nonempty
+```
+
+### SA-M3-IdealGasAndEnsembles-v2
+
+```yaml
+record_id: SA-M3-IdealGasAndEnsembles-v2
+audit_kind: catalog_entry
+entry_id: M3-IdealGasAndEnsembles
+module: ChemPaperLib/StatisticalMechanics/IdealGasAndEnsembles.lean
+watched_files:
+  - ChemPaperLib/StatisticalMechanics/IdealGasAndEnsembles.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M3-IdealGasAndEnsembles-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 10
+audited_declarations:
+  - ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.sackurTetrode_extensive
+  - ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.gibbs_gap
+  - ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.mixing_entropy_corrected
+  - ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.adiabat_pvGamma
+  - ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.adiabaticT_strictAnti
+  - ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.carnot_efficiency_le
+  - ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.carnot_reversible_eq
+  - ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.meanN_hasDerivAt
+  - ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.grandVarN_nonneg
+  - ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.grandVarN_eq_zero_iff
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 10 registered FQNs in `ChemPaperLib/StatisticalMechanics/IdealGasAndEnsembles.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M3-IdealGasAndEnsembles-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/StatisticalMechanics/IdealGasAndEnsembles.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M3-IdealGasAndEnsembles-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: the Carnot bound takes the Clausius inequality as an explicit hypothesis rather than deriving it — honestly disclosed in the docstring (24). The grand ensemble is a finite cutoff, disclosed (26). Faithful.
+- **`evidence`**: Catalog entry `M3-IdealGasAndEnsembles` (`Sackur-Tetrode entropy, Gibbs paradox, adiabats, Carnot bound and grand ensemble`, domain `StatisticalMechanics`, kind `core_library`). Supersedes `SA-M3-IdealGasAndEnsembles-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/StatisticalMechanics/IdealGasAndEnsembles.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles \
+  ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.sackurTetrode_extensive ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.gibbs_gap ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.mixing_entropy_corrected \
+  ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.adiabat_pvGamma ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.adiabaticT_strictAnti ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.carnot_efficiency_le \
+  ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.carnot_reversible_eq ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.meanN_hasDerivAt ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.grandVarN_nonneg \
+  ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles.grandVarN_eq_zero_iff
+```
+
+### SA-M5-W35-NonequilibriumWork-v2
+
+```yaml
+record_id: SA-M5-W35-NonequilibriumWork-v2
+audit_kind: catalog_entry
+entry_id: M5-W35-NonequilibriumWork
+module: ChemPaperLib/StatisticalMechanics/NonequilibriumWork.lean
+watched_files:
+  - ChemPaperLib/StatisticalMechanics/NonequilibriumWork.lean
+  - ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean
+  - ChemPaperLib/StatisticalMechanics/KuboLinearResponse.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W35-NonequilibriumWork-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 47
+audited_declarations:
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.Canonical.measurable_density
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.Canonical.density_pos
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.Canonical.density_integral
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.Canonical.integral_law
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.reverse_liouville
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.measurable_work
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.measurable_reverseWork
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.work_antisymmetry
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.exp_freeEnergy
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.jarzynski_partition
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.jarzynski
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.crooks
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.jarzynski_of_crooks
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.crooks_pushforward
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.crooks_density_ratio
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.crooks_work_density
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.crooks_continuous_density
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.second_law
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.dissipated_work_nonneg
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.second_law_eq_iff
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.violation_tail
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.gaussian_freeEnergy
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.gaussian_dissipation
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.crooks_atom_ratio
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.integral_paths
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.forward_expectation
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.reverse_expectation
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.exponential_work
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.mean_work_bound
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.histogram_ratio
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.trap_partition
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.canonical_law
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.freeEnergy_difference
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.quench_work
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.forward_work_law
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.reflected_work_law
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.mean_work
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.mean_work_pos
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.work_variance
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.exponential_work
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.density_ratio
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.freeFlight_hamilton_equations
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.freeFlight_liouville
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.release_exponential_work
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.modelAssumptions_nonempty
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.modelAssumptions_nonempty
+  - ChemPaperLib.StatisticalMechanics.NonequilibriumWork.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 47 registered FQNs in `ChemPaperLib/StatisticalMechanics/NonequilibriumWork.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W35-NonequilibriumWork-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W35-NonequilibriumWork-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: notes disclose the Jensen route to the second-law bound and the Gaussian cumulant truncation. Reference Jarzynski 1997 / Crooks 1999 is accurate. Faithful.
+- **`evidence`**: Catalog entry `M5-W35-NonequilibriumWork` (`Jarzynski equality, Crooks theorem and nonequilibrium work relations`, domain `StatisticalMechanics`, kind `core_library`). Supersedes `SA-M5-W35-NonequilibriumWork-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.StatisticalMechanics.NonequilibriumWork \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.Canonical.measurable_density ChemPaperLib.StatisticalMechanics.NonequilibriumWork.Canonical.density_pos ChemPaperLib.StatisticalMechanics.NonequilibriumWork.Canonical.density_integral \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.Canonical.integral_law ChemPaperLib.StatisticalMechanics.NonequilibriumWork.reverse_liouville ChemPaperLib.StatisticalMechanics.NonequilibriumWork.measurable_work \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.measurable_reverseWork ChemPaperLib.StatisticalMechanics.NonequilibriumWork.work_antisymmetry ChemPaperLib.StatisticalMechanics.NonequilibriumWork.exp_freeEnergy \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.jarzynski_partition ChemPaperLib.StatisticalMechanics.NonequilibriumWork.jarzynski ChemPaperLib.StatisticalMechanics.NonequilibriumWork.crooks \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.jarzynski_of_crooks ChemPaperLib.StatisticalMechanics.NonequilibriumWork.crooks_pushforward ChemPaperLib.StatisticalMechanics.NonequilibriumWork.crooks_density_ratio \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.crooks_work_density ChemPaperLib.StatisticalMechanics.NonequilibriumWork.crooks_continuous_density ChemPaperLib.StatisticalMechanics.NonequilibriumWork.second_law \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.dissipated_work_nonneg ChemPaperLib.StatisticalMechanics.NonequilibriumWork.second_law_eq_iff ChemPaperLib.StatisticalMechanics.NonequilibriumWork.violation_tail \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.gaussian_freeEnergy ChemPaperLib.StatisticalMechanics.NonequilibriumWork.gaussian_dissipation ChemPaperLib.StatisticalMechanics.NonequilibriumWork.crooks_atom_ratio \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.integral_paths ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.forward_expectation ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.reverse_expectation \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.exponential_work ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.mean_work_bound ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.histogram_ratio \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.trap_partition ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.canonical_law ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.freeEnergy_difference \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.quench_work ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.forward_work_law ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.reflected_work_law \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.mean_work ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.mean_work_pos ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.work_variance \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.exponential_work ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.density_ratio ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.freeFlight_hamilton_equations \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.freeFlight_liouville ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.release_exponential_work ChemPaperLib.StatisticalMechanics.NonequilibriumWork.TranslatingTrap.modelAssumptions_nonempty \
+  ChemPaperLib.StatisticalMechanics.NonequilibriumWork.FiniteProtocol.modelAssumptions_nonempty ChemPaperLib.StatisticalMechanics.NonequilibriumWork.modelAssumptions_nonempty
+```
+
+### SA-M5-W19-AdjacencySpectrum-v2
+
+```yaml
+record_id: SA-M5-W19-AdjacencySpectrum-v2
+audit_kind: catalog_entry
+entry_id: M5-W19-AdjacencySpectrum
+module: ChemPaperLib/Structure/AdjacencySpectrum.lean
+watched_files:
+  - ChemPaperLib/Structure/AdjacencySpectrum.lean
+  - ChemPaperLib/Foundations/PerronFrobenius.lean
+  - ChemPaperLib/Structure/MolecularGraph.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W19-AdjacencySpectrum-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 21
+audited_declarations:
+  - ChemPaperLib.Structure.AdjacencySpectrum.adjacency_hermitian
+  - ChemPaperLib.Structure.AdjacencySpectrum.rayleigh_one
+  - ChemPaperLib.Structure.AdjacencySpectrum.adjacency_irreducible
+  - ChemPaperLib.Structure.AdjacencySpectrum.radius_mem_spectrum
+  - ChemPaperLib.Structure.AdjacencySpectrum.norm_eigenvalue_le_radius
+  - ChemPaperLib.Structure.AdjacencySpectrum.radius_le_maxDegree
+  - ChemPaperLib.Structure.AdjacencySpectrum.norm_eigenvalue_le_maxDegree
+  - ChemPaperLib.Structure.AdjacencySpectrum.radius_eq_maxDegree_iff
+  - ChemPaperLib.Structure.AdjacencySpectrum.maxDegree_mem_spectrum_iff
+  - ChemPaperLib.Structure.AdjacencySpectrum.rayleigh_le_radius
+  - ChemPaperLib.Structure.AdjacencySpectrum.rayleigh_eq_radius_iff
+  - ChemPaperLib.Structure.AdjacencySpectrum.averageDegree_le_radius
+  - ChemPaperLib.Structure.AdjacencySpectrum.averageDegree_lt_radius_of_nonregular
+  - ChemPaperLib.Structure.AdjacencySpectrum.bipartite_of_neg_radius_mem_spectrum
+  - ChemPaperLib.Structure.AdjacencySpectrum.exists_sign_conjugation
+  - ChemPaperLib.Structure.AdjacencySpectrum.roots_symmetric_of_bipartite
+  - ChemPaperLib.Structure.AdjacencySpectrum.bipartite_iff_symmetric_spectrum
+  - ChemPaperLib.Structure.AdjacencySpectrum.even_closed_walk_of_neg_radius_mem_spectrum
+  - ChemPaperLib.Structure.AdjacencySpectrum.sum_eigenvalues_eq_zero
+  - ChemPaperLib.Structure.AdjacencySpectrum.sum_sq_eigenvalues_eq_trace_sq
+  - ChemPaperLib.Structure.AdjacencySpectrum.trace_sq_eq_twice_card_edges
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 21 registered FQNs in `ChemPaperLib/Structure/AdjacencySpectrum.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W19-AdjacencySpectrum-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/PerronFrobenius.lean`, `ChemPaperLib/Structure/AdjacencySpectrum.lean`, `ChemPaperLib/Structure/MolecularGraph.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W19-AdjacencySpectrum-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: the explicit non-claims — no bounds on individual non-leading eigenvalues, no signed/weighted molecular graphs — are honored: only the leading radius and symmetry structure are bounded. Reference Cvetković–Doob–Sachs is accurate. Faithful.
+- **`evidence`**: Catalog entry `M5-W19-AdjacencySpectrum` (`Spectral radius bounds for molecular adjacency matrices`, domain `Structure`, kind `core_library`). Supersedes `SA-M5-W19-AdjacencySpectrum-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/PerronFrobenius.lean`, `ChemPaperLib/Structure/AdjacencySpectrum.lean`, `ChemPaperLib/Structure/MolecularGraph.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Structure.AdjacencySpectrum \
+  ChemPaperLib.Structure.AdjacencySpectrum.adjacency_hermitian ChemPaperLib.Structure.AdjacencySpectrum.rayleigh_one ChemPaperLib.Structure.AdjacencySpectrum.adjacency_irreducible \
+  ChemPaperLib.Structure.AdjacencySpectrum.radius_mem_spectrum ChemPaperLib.Structure.AdjacencySpectrum.norm_eigenvalue_le_radius ChemPaperLib.Structure.AdjacencySpectrum.radius_le_maxDegree \
+  ChemPaperLib.Structure.AdjacencySpectrum.norm_eigenvalue_le_maxDegree ChemPaperLib.Structure.AdjacencySpectrum.radius_eq_maxDegree_iff ChemPaperLib.Structure.AdjacencySpectrum.maxDegree_mem_spectrum_iff \
+  ChemPaperLib.Structure.AdjacencySpectrum.rayleigh_le_radius ChemPaperLib.Structure.AdjacencySpectrum.rayleigh_eq_radius_iff ChemPaperLib.Structure.AdjacencySpectrum.averageDegree_le_radius \
+  ChemPaperLib.Structure.AdjacencySpectrum.averageDegree_lt_radius_of_nonregular ChemPaperLib.Structure.AdjacencySpectrum.bipartite_of_neg_radius_mem_spectrum ChemPaperLib.Structure.AdjacencySpectrum.exists_sign_conjugation \
+  ChemPaperLib.Structure.AdjacencySpectrum.roots_symmetric_of_bipartite ChemPaperLib.Structure.AdjacencySpectrum.bipartite_iff_symmetric_spectrum ChemPaperLib.Structure.AdjacencySpectrum.even_closed_walk_of_neg_radius_mem_spectrum \
+  ChemPaperLib.Structure.AdjacencySpectrum.sum_eigenvalues_eq_zero ChemPaperLib.Structure.AdjacencySpectrum.sum_sq_eigenvalues_eq_trace_sq ChemPaperLib.Structure.AdjacencySpectrum.trace_sq_eq_twice_card_edges
+```
+
+### SA-M5-W26-SachsTheorem-v2
+
+```yaml
+record_id: SA-M5-W26-SachsTheorem-v2
+audit_kind: catalog_entry
+entry_id: M5-W26-SachsTheorem
+module: ChemPaperLib/Structure/SachsTheorem.lean
+watched_files:
+  - ChemPaperLib/Structure/SachsTheorem.lean
+  - ChemPaperLib/Structure/AdjacencySpectrum.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W26-SachsTheorem-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 41
+audited_declarations:
+  - ChemPaperLib.Structure.SachsTheorem.charPoly_monic
+  - ChemPaperLib.Structure.SachsTheorem.charPoly_natDegree
+  - ChemPaperLib.Structure.SachsTheorem.sachs_coeff_eq_sum_principalMinor
+  - ChemPaperLib.Structure.SachsTheorem.principalMinor_eq_leibniz
+  - ChemPaperLib.Structure.SachsTheorem.leibniz_fixedPoint_term_zero
+  - ChemPaperLib.Structure.SachsTheorem.sign_eq_of_fixedPointFree
+  - ChemPaperLib.Structure.SachsTheorem.components_card
+  - ChemPaperLib.Structure.SachsTheorem.mem_sachsFigures_iff
+  - ChemPaperLib.Structure.SachsTheorem.directions_card_of_cycle
+  - ChemPaperLib.Structure.SachsTheorem.orientation_count
+  - ChemPaperLib.Structure.SachsTheorem.orientation_fiber_card
+  - ChemPaperLib.Structure.SachsTheorem.signed_det_eq_oriented
+  - ChemPaperLib.Structure.SachsTheorem.signed_det_eq_figures
+  - ChemPaperLib.Structure.SachsTheorem.sachs_coeff
+  - ChemPaperLib.Structure.SachsTheorem.sachsPolynomial_eq_charPoly
+  - ChemPaperLib.Structure.SachsTheorem.cycleCount_zero_iff_square
+  - ChemPaperLib.Structure.SachsTheorem.perfect_matching_count
+  - ChemPaperLib.Structure.SachsTheorem.acyclic_figure
+  - ChemPaperLib.Structure.SachsTheorem.forest_coeff_even
+  - ChemPaperLib.Structure.SachsTheorem.forest_coeff_odd
+  - ChemPaperLib.Structure.SachsTheorem.constant_coeff_eq_det_neg
+  - ChemPaperLib.Structure.SachsTheorem.det_neg_eq_perfect_matchings_add_cycles
+  - ChemPaperLib.Structure.SachsTheorem.forest_det_neg_eq_perfect_matchings
+  - ChemPaperLib.Structure.SachsTheorem.coeff_leading_eq_one
+  - ChemPaperLib.Structure.SachsTheorem.coeff_sub_one_eq_zero
+  - ChemPaperLib.Structure.SachsTheorem.coeff_sub_two_eq_neg_card_edges
+  - ChemPaperLib.Structure.SachsTheorem.coeff_sub_three_eq_neg_twice_triangles
+  - ChemPaperLib.Structure.SachsTheorem.charpoly_neg_eq
+  - ChemPaperLib.Structure.SachsTheorem.bipartite_coeff_odd_eq_zero
+  - ChemPaperLib.Structure.SachsTheorem.bipartite_roots_symmetric
+  - ChemPaperLib.Structure.SachsTheorem.triangle_charPoly
+  - ChemPaperLib.Structure.SachsTheorem.butadiene_charPoly
+  - ChemPaperLib.Structure.SachsTheorem.cyclobutadiene_charPoly
+  - ChemPaperLib.Structure.SachsTheorem.benzene_charPoly
+  - ChemPaperLib.Structure.SachsTheorem.benzene_perfect_matchings
+  - ChemPaperLib.Structure.SachsTheorem.integral_sq_div_sq_add_sq
+  - ChemPaperLib.Structure.SachsTheorem.integrable_sq_div_sq_add_sq
+  - ChemPaperLib.Structure.SachsTheorem.coulson_integral_identity
+  - ChemPaperLib.Structure.SachsTheorem.coulson_summand_re
+  - ChemPaperLib.Structure.SachsTheorem.coulson_logDeriv_re
+  - ChemPaperLib.Structure.SachsTheorem.coulson_integral_sachsPolynomial
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 41 registered FQNs in `ChemPaperLib/Structure/SachsTheorem.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W26-SachsTheorem-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Structure/AdjacencySpectrum.lean`, `ChemPaperLib/Structure/SachsTheorem.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W26-SachsTheorem-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: non-claims — no MO interpretation beyond the explicit energy formula, no non-symmetric matrices — are honored; the Coulson/π-energy content stays at the explicit formula level. Reference Sachs 1964 accurate. Faithful.
+- **`evidence`**: Catalog entry `M5-W26-SachsTheorem` (`Sachs theorem on the characteristic polynomial of a graph`, domain `Structure`, kind `core_library`). Supersedes `SA-M5-W26-SachsTheorem-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Structure/AdjacencySpectrum.lean`, `ChemPaperLib/Structure/SachsTheorem.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Structure.SachsTheorem \
+  ChemPaperLib.Structure.SachsTheorem.charPoly_monic ChemPaperLib.Structure.SachsTheorem.charPoly_natDegree ChemPaperLib.Structure.SachsTheorem.sachs_coeff_eq_sum_principalMinor \
+  ChemPaperLib.Structure.SachsTheorem.principalMinor_eq_leibniz ChemPaperLib.Structure.SachsTheorem.leibniz_fixedPoint_term_zero ChemPaperLib.Structure.SachsTheorem.sign_eq_of_fixedPointFree \
+  ChemPaperLib.Structure.SachsTheorem.components_card ChemPaperLib.Structure.SachsTheorem.mem_sachsFigures_iff ChemPaperLib.Structure.SachsTheorem.directions_card_of_cycle \
+  ChemPaperLib.Structure.SachsTheorem.orientation_count ChemPaperLib.Structure.SachsTheorem.orientation_fiber_card ChemPaperLib.Structure.SachsTheorem.signed_det_eq_oriented \
+  ChemPaperLib.Structure.SachsTheorem.signed_det_eq_figures ChemPaperLib.Structure.SachsTheorem.sachs_coeff ChemPaperLib.Structure.SachsTheorem.sachsPolynomial_eq_charPoly \
+  ChemPaperLib.Structure.SachsTheorem.cycleCount_zero_iff_square ChemPaperLib.Structure.SachsTheorem.perfect_matching_count ChemPaperLib.Structure.SachsTheorem.acyclic_figure \
+  ChemPaperLib.Structure.SachsTheorem.forest_coeff_even ChemPaperLib.Structure.SachsTheorem.forest_coeff_odd ChemPaperLib.Structure.SachsTheorem.constant_coeff_eq_det_neg \
+  ChemPaperLib.Structure.SachsTheorem.det_neg_eq_perfect_matchings_add_cycles ChemPaperLib.Structure.SachsTheorem.forest_det_neg_eq_perfect_matchings ChemPaperLib.Structure.SachsTheorem.coeff_leading_eq_one \
+  ChemPaperLib.Structure.SachsTheorem.coeff_sub_one_eq_zero ChemPaperLib.Structure.SachsTheorem.coeff_sub_two_eq_neg_card_edges ChemPaperLib.Structure.SachsTheorem.coeff_sub_three_eq_neg_twice_triangles \
+  ChemPaperLib.Structure.SachsTheorem.charpoly_neg_eq ChemPaperLib.Structure.SachsTheorem.bipartite_coeff_odd_eq_zero ChemPaperLib.Structure.SachsTheorem.bipartite_roots_symmetric \
+  ChemPaperLib.Structure.SachsTheorem.triangle_charPoly ChemPaperLib.Structure.SachsTheorem.butadiene_charPoly ChemPaperLib.Structure.SachsTheorem.cyclobutadiene_charPoly \
+  ChemPaperLib.Structure.SachsTheorem.benzene_charPoly ChemPaperLib.Structure.SachsTheorem.benzene_perfect_matchings ChemPaperLib.Structure.SachsTheorem.integral_sq_div_sq_add_sq \
+  ChemPaperLib.Structure.SachsTheorem.integrable_sq_div_sq_add_sq ChemPaperLib.Structure.SachsTheorem.coulson_integral_identity ChemPaperLib.Structure.SachsTheorem.coulson_summand_re \
+  ChemPaperLib.Structure.SachsTheorem.coulson_logDeriv_re ChemPaperLib.Structure.SachsTheorem.coulson_integral_sachsPolynomial
+```
+
+### SA-M4-W15-MetalDispersion-v2
+
+```yaml
+record_id: SA-M4-W15-MetalDispersion-v2
+audit_kind: catalog_entry
+entry_id: M4-W15-MetalDispersion
+module: ChemPaperLib/SurfaceAndCatalysis/MetalDispersion.lean
+watched_files:
+  - ChemPaperLib/SurfaceAndCatalysis/MetalDispersion.lean
+  - ChemPaperLib/Foundations/Units.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W15-MetalDispersion-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.sphereArea_div_volume
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.dispersion_eq
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.dispersion_strictAntiOn
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.dispersion_le_one_iff
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.dispersion_tendsto_one_iff
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.dispersion_tendsto_zero
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.singleAtomVolume_counterexample
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.specificSurfaceArea_eq
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.exposedPerMass_eq
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.avogadro_division_iff
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.dispersion_from_chemisorption
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.structureInsensitive_rate
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.structureSensitive_rate_scaling
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.structureSensitive_powerLaw
+  - ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/SurfaceAndCatalysis/MetalDispersion.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W15-MetalDispersion-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Units.lean`, `ChemPaperLib/SurfaceAndCatalysis/MetalDispersion.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W15-MetalDispersion-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: both notes qualifications are proved as theorems (the counterexample and the N_A-multiplication identity). The structure-sensitivity theorems extend beyond the bare title but are well-formed, non-vacuous, and consistent with the catalysis context — not an overclaim. The continuum laws' physical validity window (exposed ≤ total) is encoded in the ModelAssumptions budget. Faithful.
+- **`evidence`**: Catalog entry `M4-W15-MetalDispersion` (`Metal dispersion and crystallite size`, domain `SurfaceAndCatalysis`, kind `core_library`). Supersedes `SA-M4-W15-MetalDispersion-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Units.lean`, `ChemPaperLib/SurfaceAndCatalysis/MetalDispersion.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SurfaceAndCatalysis.MetalDispersion \
+  ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.sphereArea_div_volume ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.dispersion_eq ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.dispersion_strictAntiOn \
+  ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.dispersion_le_one_iff ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.dispersion_tendsto_one_iff ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.dispersion_tendsto_zero \
+  ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.singleAtomVolume_counterexample ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.specificSurfaceArea_eq ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.exposedPerMass_eq \
+  ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.avogadro_division_iff ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.dispersion_from_chemisorption ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.structureInsensitive_rate \
+  ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.structureSensitive_rate_scaling ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.structureSensitive_powerLaw ChemPaperLib.SurfaceAndCatalysis.MetalDispersion.modelAssumptions_nonempty
+```
+
+### SA-M4-W3-LeverRule-v2
+
+```yaml
+record_id: SA-M4-W3-LeverRule-v2
+audit_kind: catalog_entry
+entry_id: M4-W3-LeverRule
+module: ChemPaperLib/Thermodynamics/LeverRule.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/LeverRule.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W3-LeverRule-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.LeverRule.leverFractions_sum
+  - ChemPaperLib.Thermodynamics.LeverRule.leverFractionV_eq_one_sub
+  - ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_eq_overall
+  - ChemPaperLib.Thermodynamics.LeverRule.leverFractionV_eq_overall
+  - ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_pos
+  - ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_lt_one
+  - ChemPaperLib.Thermodynamics.LeverRule.leverFractionV_pos
+  - ChemPaperLib.Thermodynamics.LeverRule.leverFractionV_lt_one
+  - ChemPaperLib.Thermodynamics.LeverRule.leverFraction_ratio
+  - ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_endpoint_vapour
+  - ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_endpoint_liquid
+  - ChemPaperLib.Thermodynamics.LeverRule.phaseFractions_unique
+  - ChemPaperLib.Thermodynamics.LeverRule.overallComposition_mem_interval
+  - ChemPaperLib.Thermodynamics.LeverRule.overallVector_from_component_balance
+  - ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_eq_amountFraction
+  - ChemPaperLib.Thermodynamics.LeverRule.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Thermodynamics/LeverRule.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W3-LeverRule-v1` (`32cb8005`); diffs across changed watched file(s) (`ChemPaperLib/Thermodynamics/LeverRule.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W3-LeverRule-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: docstring discloses equilibrium two-phase mass balance at fixed T,P with phase-boundary compositions, excluding interfacial excess, finite-volume effects, reactions, and non-equilibrium splitting. The failure modes (critical point/azeotrope xL=xV, out-of-interval x) are spelled out and consistent with the hypotheses. Faithful.
+- **`evidence`**: Catalog entry `M4-W3-LeverRule` (`Two-phase mass balance and the lever rule`, domain `Thermodynamics`, kind `core_library`). Supersedes `SA-M4-W3-LeverRule-v1` (`32cb8005`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Thermodynamics/LeverRule.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.LeverRule \
+  ChemPaperLib.Thermodynamics.LeverRule.leverFractions_sum ChemPaperLib.Thermodynamics.LeverRule.leverFractionV_eq_one_sub ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_eq_overall \
+  ChemPaperLib.Thermodynamics.LeverRule.leverFractionV_eq_overall ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_pos ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_lt_one \
+  ChemPaperLib.Thermodynamics.LeverRule.leverFractionV_pos ChemPaperLib.Thermodynamics.LeverRule.leverFractionV_lt_one ChemPaperLib.Thermodynamics.LeverRule.leverFraction_ratio \
+  ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_endpoint_vapour ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_endpoint_liquid ChemPaperLib.Thermodynamics.LeverRule.phaseFractions_unique \
+  ChemPaperLib.Thermodynamics.LeverRule.overallComposition_mem_interval ChemPaperLib.Thermodynamics.LeverRule.overallVector_from_component_balance ChemPaperLib.Thermodynamics.LeverRule.leverFractionL_eq_amountFraction \
+  ChemPaperLib.Thermodynamics.LeverRule.modelAssumptions_nonempty
+```
+
+### SA-M3-Transport-v2
+
+```yaml
+record_id: SA-M3-Transport-v2
+audit_kind: catalog_entry
+entry_id: M3-Transport
+module: ChemPaperLib/ChemicalEngineering/Transport.lean
+watched_files:
+  - ChemPaperLib/ChemicalEngineering/Transport.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M3-Transport-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 12
+audited_declarations:
+  - ChemPaperLib.ChemicalEngineering.Transport.etaSlab_pos
+  - ChemPaperLib.ChemicalEngineering.Transport.etaSlab_lt_one
+  - ChemPaperLib.ChemicalEngineering.Transport.etaSlab_strictAntiOn
+  - ChemPaperLib.ChemicalEngineering.Transport.tendsto_etaSlab_nhdsGT_zero
+  - ChemPaperLib.ChemicalEngineering.Transport.tendsto_phi_mul_etaSlab_atTop
+  - ChemPaperLib.ChemicalEngineering.Transport.etaSphere_eq_frac
+  - ChemPaperLib.ChemicalEngineering.Transport.etaSphere_pos
+  - ChemPaperLib.ChemicalEngineering.Transport.etaSphere_lt_one
+  - ChemPaperLib.ChemicalEngineering.Transport.etaSphere_strictAntiOn
+  - ChemPaperLib.ChemicalEngineering.Transport.etaSphere_eq_helper_div
+  - ChemPaperLib.ChemicalEngineering.Transport.tendsto_etaSphere_nhdsGT_zero
+  - ChemPaperLib.ChemicalEngineering.Transport.tendsto_phi_mul_etaSphere_atTop
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 12 registered FQNs in `ChemPaperLib/ChemicalEngineering/Transport.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M3-Transport-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/ChemicalEngineering/Transport.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M3-Transport-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: The isothermal slab and sphere effectiveness factors (`etaSlab`, `etaSphere`) are defined directly as closed-form functions of the Thiele modulus `φ` (`23–34`) with documentary assumptions (`8–15`, no `ModelAssumptions` struct); the module does not connect these closed forms to the underlying reaction-diffusion BVP or volume-averaged reaction rate, and at `φ = 0` Lean's totalized division evaluates both expressions to `0` (distinct from the `φ → 0^+` limit `1`).
+- **`evidence`**: Catalog entry `M3-Transport` (`Internal effectiveness factors for porous catalysts`, domain `ChemicalEngineering`, kind `core_library`). Supersedes `SA-M3-Transport-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/ChemicalEngineering/Transport.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineering.Transport \
+  ChemPaperLib.ChemicalEngineering.Transport.etaSlab_pos ChemPaperLib.ChemicalEngineering.Transport.etaSlab_lt_one ChemPaperLib.ChemicalEngineering.Transport.etaSlab_strictAntiOn \
+  ChemPaperLib.ChemicalEngineering.Transport.tendsto_etaSlab_nhdsGT_zero ChemPaperLib.ChemicalEngineering.Transport.tendsto_phi_mul_etaSlab_atTop ChemPaperLib.ChemicalEngineering.Transport.etaSphere_eq_frac \
+  ChemPaperLib.ChemicalEngineering.Transport.etaSphere_pos ChemPaperLib.ChemicalEngineering.Transport.etaSphere_lt_one ChemPaperLib.ChemicalEngineering.Transport.etaSphere_strictAntiOn \
+  ChemPaperLib.ChemicalEngineering.Transport.etaSphere_eq_helper_div ChemPaperLib.ChemicalEngineering.Transport.tendsto_etaSphere_nhdsGT_zero ChemPaperLib.ChemicalEngineering.Transport.tendsto_phi_mul_etaSphere_atTop
+```
+
+### SA-M4-W13-PhaseBoundaryClapeyron-v2
+
+```yaml
+record_id: SA-M4-W13-PhaseBoundaryClapeyron-v2
+audit_kind: catalog_entry
+entry_id: M4-W13-PhaseBoundaryClapeyron
+module: ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean
+watched_files:
+  - ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean
+  - ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W13-PhaseBoundaryClapeyron-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.twoPhase_degreesOfFreedom
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.chemicalPotential_hasDerivAt
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.coexistence_tangent
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.coexistence_enthalpy_jump
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.zero_volume_jump_forces_zero_entropy_jump
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clapeyron_entropy_slope
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clapeyron_enthalpy_slope
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.pressure_slope_pos_iff
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.coexistence_pressure_strictMonoOn
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.idealVapour_volume_jump
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.idealVapour_log_slope_finiteLiquid
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_pressure_hasDerivAt
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_log_hasDerivAt
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_two_temperatures
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.modelAssumptions_realizable
+  - ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W13-PhaseBoundaryClapeyron-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean`, `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W13-PhaseBoundaryClapeyron-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W13-PhaseBoundaryClapeyron` (`Clapeyron equation for phase boundaries`, domain `EnvironmentalAndGeochemistry`, kind `core_library`). Supersedes `SA-M4-W13-PhaseBoundaryClapeyron-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/EnvironmentalAndGeochemistry/PhaseBoundaryClapeyron.lean`, `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron \
+  ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.twoPhase_degreesOfFreedom ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.chemicalPotential_hasDerivAt ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.coexistence_tangent \
+  ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.coexistence_enthalpy_jump ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.zero_volume_jump_forces_zero_entropy_jump ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clapeyron_entropy_slope \
+  ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clapeyron_enthalpy_slope ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.pressure_slope_pos_iff ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.coexistence_pressure_strictMonoOn \
+  ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.idealVapour_volume_jump ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.idealVapour_log_slope_finiteLiquid ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_pressure_hasDerivAt \
+  ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_log_hasDerivAt ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.clausiusClapeyron_two_temperatures ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.modelAssumptions_realizable \
+  ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron.modelAssumptions_nonempty
+```
+
+### SA-M4-W3-CollisionTheory-v2
+
+```yaml
+record_id: SA-M4-W3-CollisionTheory-v2
+audit_kind: catalog_entry
+entry_id: M4-W3-CollisionTheory
+module: ChemPaperLib/Kinetics/CollisionTheory.lean
+watched_files:
+  - ChemPaperLib/Kinetics/CollisionTheory.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Kinetics/ArrheniusLaw.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W3-CollisionTheory-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Kinetics.CollisionTheory.reducedMass_pos
+  - ChemPaperLib.Kinetics.CollisionTheory.reducedMass_symm
+  - ChemPaperLib.Kinetics.CollisionTheory.reducedMass_lt_left
+  - ChemPaperLib.Kinetics.CollisionTheory.meanRelativeSpeed_eq_closedForm
+  - ChemPaperLib.Kinetics.CollisionTheory.meanRelativeSpeed_pos
+  - ChemPaperLib.Kinetics.CollisionTheory.meanRelativeSpeed_scaling
+  - ChemPaperLib.Kinetics.CollisionTheory.collisionFrequency_eq_velocityIntegral
+  - ChemPaperLib.Kinetics.CollisionTheory.collisionFrequency_eq_density_mul_flux
+  - ChemPaperLib.Kinetics.CollisionTheory.collisionFrequency_symm
+  - ChemPaperLib.Kinetics.CollisionTheory.collisionFrequency_linear_in_density
+  - ChemPaperLib.Kinetics.CollisionTheory.rateCoefficient_strictMono_temperature
+  - ChemPaperLib.Kinetics.CollisionTheory.reactionProbability_eq
+  - ChemPaperLib.Kinetics.CollisionTheory.thresholdRateCoefficient_eq
+  - ChemPaperLib.Kinetics.CollisionTheory.stericFactor_le_one_of_crossSection_le
+  - ChemPaperLib.Kinetics.CollisionTheory.stericFactor_of_arrhenius
+  - ChemPaperLib.Kinetics.CollisionTheory.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Kinetics/CollisionTheory.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W3-CollisionTheory-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Kinetics/ArrheniusLaw.lean`, `ChemPaperLib/Kinetics/CollisionTheory.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W3-CollisionTheory-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: `reactionProbability_eq` (`207–211`) properly restricts to `Ea ≥ 0`, whereas `thresholdRateCoefficient` (`213–218`) holds algebraically for arbitrary `Ea : ℝ` and `σ` — at negative `Ea` (e.g., `k = T = 1, Ea = -1`, giving integral `exp(1) > 1`) the exponential factor exceeds `1` and loses probability interpretation; `ModelAssumptions` encodes dilute gas / velocity-independent cross-section without an explicit density ceiling.
+- **`evidence`**: Catalog entry `M4-W3-CollisionTheory` (`Hard-sphere collision theory and the steric factor`, domain `Kinetics`, kind `core_library`). Supersedes `SA-M4-W3-CollisionTheory-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Kinetics/ArrheniusLaw.lean`, `ChemPaperLib/Kinetics/CollisionTheory.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.CollisionTheory \
+  ChemPaperLib.Kinetics.CollisionTheory.reducedMass_pos ChemPaperLib.Kinetics.CollisionTheory.reducedMass_symm ChemPaperLib.Kinetics.CollisionTheory.reducedMass_lt_left \
+  ChemPaperLib.Kinetics.CollisionTheory.meanRelativeSpeed_eq_closedForm ChemPaperLib.Kinetics.CollisionTheory.meanRelativeSpeed_pos ChemPaperLib.Kinetics.CollisionTheory.meanRelativeSpeed_scaling \
+  ChemPaperLib.Kinetics.CollisionTheory.collisionFrequency_eq_velocityIntegral ChemPaperLib.Kinetics.CollisionTheory.collisionFrequency_eq_density_mul_flux ChemPaperLib.Kinetics.CollisionTheory.collisionFrequency_symm \
+  ChemPaperLib.Kinetics.CollisionTheory.collisionFrequency_linear_in_density ChemPaperLib.Kinetics.CollisionTheory.rateCoefficient_strictMono_temperature ChemPaperLib.Kinetics.CollisionTheory.reactionProbability_eq \
+  ChemPaperLib.Kinetics.CollisionTheory.thresholdRateCoefficient_eq ChemPaperLib.Kinetics.CollisionTheory.stericFactor_le_one_of_crossSection_le ChemPaperLib.Kinetics.CollisionTheory.stericFactor_of_arrhenius \
+  ChemPaperLib.Kinetics.CollisionTheory.modelAssumptions_nonempty
+```
+
+### SA-M5-W27-EquilibriumFromKinetics-v2
+
+```yaml
+record_id: SA-M5-W27-EquilibriumFromKinetics-v2
+audit_kind: catalog_entry
+entry_id: M5-W27-EquilibriumFromKinetics
+module: ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean
+watched_files:
+  - ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean
+  - ChemPaperLib/Kinetics/MassAction.lean
+  - ChemPaperLib/Kinetics/ReversibleFirstOrder.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W27-EquilibriumFromKinetics-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 11
+audited_declarations:
+  - ChemPaperLib.Kinetics.EquilibriumFromKinetics.detailed_balance_iff_quotient
+  - ChemPaperLib.Kinetics.EquilibriumFromKinetics.gibbs_at_detailed_balance
+  - ChemPaperLib.Kinetics.EquilibriumFromKinetics.zero_gibbs_iff_detailed_balance
+  - ChemPaperLib.Kinetics.EquilibriumFromKinetics.gibbs_sign_trichotomy
+  - ChemPaperLib.Kinetics.EquilibriumFromKinetics.reversal
+  - ChemPaperLib.Kinetics.EquilibriumFromKinetics.composite_quotient
+  - ChemPaperLib.Kinetics.EquilibriumFromKinetics.composite_equilibrium
+  - ChemPaperLib.Kinetics.EquilibriumFromKinetics.wegscheider_lewis
+  - ChemPaperLib.Kinetics.EquilibriumFromKinetics.triangle_detailed_balance_iff
+  - ChemPaperLib.Kinetics.EquilibriumFromKinetics.first_order_balance_decay
+  - ChemPaperLib.Kinetics.EquilibriumFromKinetics.first_order_ratio_tendsto
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 11 registered FQNs in `ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W27-EquilibriumFromKinetics-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean`, `ChemPaperLib/Kinetics/MassAction.lean`, `ChemPaperLib/Kinetics/ReversibleFirstOrder.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W27-EquilibriumFromKinetics-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: elementary mass-action steps, concentration-based K at fixed T, activity corrections
+- **`evidence`**: Catalog entry `M5-W27-EquilibriumFromKinetics` (`Equilibrium constants from forward and reverse rate constants`, domain `Kinetics`, kind `core_library`). Supersedes `SA-M5-W27-EquilibriumFromKinetics-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Kinetics/EquilibriumFromKinetics.lean`, `ChemPaperLib/Kinetics/MassAction.lean`, `ChemPaperLib/Kinetics/ReversibleFirstOrder.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.EquilibriumFromKinetics \
+  ChemPaperLib.Kinetics.EquilibriumFromKinetics.detailed_balance_iff_quotient ChemPaperLib.Kinetics.EquilibriumFromKinetics.gibbs_at_detailed_balance ChemPaperLib.Kinetics.EquilibriumFromKinetics.zero_gibbs_iff_detailed_balance \
+  ChemPaperLib.Kinetics.EquilibriumFromKinetics.gibbs_sign_trichotomy ChemPaperLib.Kinetics.EquilibriumFromKinetics.reversal ChemPaperLib.Kinetics.EquilibriumFromKinetics.composite_quotient \
+  ChemPaperLib.Kinetics.EquilibriumFromKinetics.composite_equilibrium ChemPaperLib.Kinetics.EquilibriumFromKinetics.wegscheider_lewis ChemPaperLib.Kinetics.EquilibriumFromKinetics.triangle_detailed_balance_iff \
+  ChemPaperLib.Kinetics.EquilibriumFromKinetics.first_order_balance_decay ChemPaperLib.Kinetics.EquilibriumFromKinetics.first_order_ratio_tendsto
+```
+
+### SA-M5-W19-ReversibleFirstOrder-v2
+
+```yaml
+record_id: SA-M5-W19-ReversibleFirstOrder-v2
+audit_kind: catalog_entry
+entry_id: M5-W19-ReversibleFirstOrder
+module: ChemPaperLib/Kinetics/ReversibleFirstOrder.lean
+watched_files:
+  - ChemPaperLib/Kinetics/ReversibleFirstOrder.lean
+  - ChemPaperLib/Kinetics/FirstOrderRateLaws.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W19-ReversibleFirstOrder-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 13
+audited_declarations:
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.total_conserved
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.equilibrium_iff_derivatives_zero
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.equilibrium_iff
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.equilibrium_existsUnique
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.equilibrium_ratio
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.integrating_factor_hasDerivAt
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.deviation_decay
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.solution_existsUnique
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.concentrations_nonneg
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.concentrations_tendsto_equilibrium
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.relaxation_rate_bound
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.relaxation_time_bound
+  - ChemPaperLib.Kinetics.ReversibleFirstOrder.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 13 registered FQNs in `ChemPaperLib/Kinetics/ReversibleFirstOrder.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W19-ReversibleFirstOrder-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/Kinetics/FirstOrderRateLaws.lean`, `ChemPaperLib/Kinetics/ReversibleFirstOrder.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W19-ReversibleFirstOrder-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: two-species first-order interconversion at constant V,T; concentration-based K,
+- **`evidence`**: Catalog entry `M5-W19-ReversibleFirstOrder` (`Reversible first-order reaction and approach to equilibrium`, domain `Kinetics`, kind `core_library`). Supersedes `SA-M5-W19-ReversibleFirstOrder-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Kinetics/FirstOrderRateLaws.lean`, `ChemPaperLib/Kinetics/ReversibleFirstOrder.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Kinetics.ReversibleFirstOrder \
+  ChemPaperLib.Kinetics.ReversibleFirstOrder.total_conserved ChemPaperLib.Kinetics.ReversibleFirstOrder.equilibrium_iff_derivatives_zero ChemPaperLib.Kinetics.ReversibleFirstOrder.equilibrium_iff \
+  ChemPaperLib.Kinetics.ReversibleFirstOrder.equilibrium_existsUnique ChemPaperLib.Kinetics.ReversibleFirstOrder.equilibrium_ratio ChemPaperLib.Kinetics.ReversibleFirstOrder.integrating_factor_hasDerivAt \
+  ChemPaperLib.Kinetics.ReversibleFirstOrder.deviation_decay ChemPaperLib.Kinetics.ReversibleFirstOrder.solution_existsUnique ChemPaperLib.Kinetics.ReversibleFirstOrder.concentrations_nonneg \
+  ChemPaperLib.Kinetics.ReversibleFirstOrder.concentrations_tendsto_equilibrium ChemPaperLib.Kinetics.ReversibleFirstOrder.relaxation_rate_bound ChemPaperLib.Kinetics.ReversibleFirstOrder.relaxation_time_bound \
+  ChemPaperLib.Kinetics.ReversibleFirstOrder.modelAssumptions_nonempty
+```
+
+### SA-M4-W3-DeterminantExpansion-v2
+
+```yaml
+record_id: SA-M4-W3-DeterminantExpansion-v2
+audit_kind: catalog_entry
+entry_id: M4-W3-DeterminantExpansion
+module: ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean
+watched_files:
+  - ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W3-DeterminantExpansion-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_permutation_expansion
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_antisymmetry
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_transposition_flips_sign
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_duplicate_orbitals
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_zero_row
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_transpose
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_identity
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_mul
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_scale_orbital
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_row_expansion
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.cofactor_column_expansion
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_block_triangular
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_spin_blocks
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.overlapMatrix_det_eq
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_linear_dependent_orbitals
+  - ChemPaperLib.QuantumChemistry.DeterminantExpansion.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W3-DeterminantExpansion-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W3-DeterminantExpansion-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: Applies strictly within the explicit hypotheses and idealizations declared in `ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean` (zero undisclosed overclaims).
+- **`evidence`**: Catalog entry `M4-W3-DeterminantExpansion` (`Laplace expansion and cofactor identities for determinants`, domain `QuantumChemistry`, kind `core_library`). Supersedes `SA-M4-W3-DeterminantExpansion-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/QuantumChemistry/DeterminantExpansion.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.QuantumChemistry.DeterminantExpansion \
+  ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_permutation_expansion ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_antisymmetry ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_transposition_flips_sign \
+  ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_duplicate_orbitals ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_zero_row ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_transpose \
+  ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_identity ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_mul ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_scale_orbital \
+  ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_row_expansion ChemPaperLib.QuantumChemistry.DeterminantExpansion.cofactor_column_expansion ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_block_triangular \
+  ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_spin_blocks ChemPaperLib.QuantumChemistry.DeterminantExpansion.overlapMatrix_det_eq ChemPaperLib.QuantumChemistry.DeterminantExpansion.slaterDeterminant_linear_dependent_orbitals \
+  ChemPaperLib.QuantumChemistry.DeterminantExpansion.modelAssumptions_nonempty
+```
+
+### SA-M5-W26-ChemicalEquilibrium-v2
+
+```yaml
+record_id: SA-M5-W26-ChemicalEquilibrium-v2
+audit_kind: catalog_entry
+entry_id: M5-W26-ChemicalEquilibrium
+module: ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean
+  - ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W26-ChemicalEquilibrium-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 32
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.reactionQuotient_pos
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.log_reactionQuotient
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.reactionGibbs_eq
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.equilibriumConstant_pos
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.log_equilibriumConstant
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.standardReactionGibbs_eq_neg_RT_mul_log_K
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.reactionGibbs_eq_RT_mul_log_ratio
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.reactionGibbs_eq_zero_iff
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.reactionGibbs_neg_iff
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.reactionGibbs_pos_iff
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.vanTHoff
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.vanTHoff_pos
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.hasDerivAt_moles
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.hasDerivAt_totalMoles
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.hasDerivAt_gibbsTerm
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_first_deriv
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_duhem
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.deriv_eq_reactionGibbs
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.extent_mass_action
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_second_deriv
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.deriv_deriv_gibbsExtent
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_second_deriv_nonneg
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_second_deriv_pos
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.extent_deriv_strictMonoOn
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_strictConvexOn
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.strict_min_of_deriv_strictMonoOn
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_strict_global_min
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.feasible_extent_interval
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.extent_boundary_limits
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.equilibrium_exists_unique
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.isomerization_equilibrium
+  - ChemPaperLib.Thermodynamics.ChemicalEquilibrium.isomerization_minimum
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 32 registered FQNs in `ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W26-ChemicalEquilibrium-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean`, `ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W26-ChemicalEquilibrium-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: ideal/activity-corrected mixtures at fixed T,P; positive activities; no kinetics/catalysis.
+- **`evidence`**: Catalog entry `M5-W26-ChemicalEquilibrium` (`Chemical equilibrium, reaction quotient and standard Gibbs energy`, domain `Thermodynamics`, kind `core_library`). Supersedes `SA-M5-W26-ChemicalEquilibrium-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Thermodynamics/ChemicalEquilibrium.lean`, `ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.ChemicalEquilibrium \
+  ChemPaperLib.Thermodynamics.ChemicalEquilibrium.reactionQuotient_pos ChemPaperLib.Thermodynamics.ChemicalEquilibrium.log_reactionQuotient ChemPaperLib.Thermodynamics.ChemicalEquilibrium.reactionGibbs_eq \
+  ChemPaperLib.Thermodynamics.ChemicalEquilibrium.equilibriumConstant_pos ChemPaperLib.Thermodynamics.ChemicalEquilibrium.log_equilibriumConstant ChemPaperLib.Thermodynamics.ChemicalEquilibrium.standardReactionGibbs_eq_neg_RT_mul_log_K \
+  ChemPaperLib.Thermodynamics.ChemicalEquilibrium.reactionGibbs_eq_RT_mul_log_ratio ChemPaperLib.Thermodynamics.ChemicalEquilibrium.reactionGibbs_eq_zero_iff ChemPaperLib.Thermodynamics.ChemicalEquilibrium.reactionGibbs_neg_iff \
+  ChemPaperLib.Thermodynamics.ChemicalEquilibrium.reactionGibbs_pos_iff ChemPaperLib.Thermodynamics.ChemicalEquilibrium.vanTHoff ChemPaperLib.Thermodynamics.ChemicalEquilibrium.vanTHoff_pos \
+  ChemPaperLib.Thermodynamics.ChemicalEquilibrium.hasDerivAt_moles ChemPaperLib.Thermodynamics.ChemicalEquilibrium.hasDerivAt_totalMoles ChemPaperLib.Thermodynamics.ChemicalEquilibrium.hasDerivAt_gibbsTerm \
+  ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_first_deriv ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_duhem ChemPaperLib.Thermodynamics.ChemicalEquilibrium.deriv_eq_reactionGibbs \
+  ChemPaperLib.Thermodynamics.ChemicalEquilibrium.extent_mass_action ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_second_deriv ChemPaperLib.Thermodynamics.ChemicalEquilibrium.deriv_deriv_gibbsExtent \
+  ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_second_deriv_nonneg ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_second_deriv_pos ChemPaperLib.Thermodynamics.ChemicalEquilibrium.extent_deriv_strictMonoOn \
+  ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_strictConvexOn ChemPaperLib.Thermodynamics.ChemicalEquilibrium.strict_min_of_deriv_strictMonoOn ChemPaperLib.Thermodynamics.ChemicalEquilibrium.gibbs_strict_global_min \
+  ChemPaperLib.Thermodynamics.ChemicalEquilibrium.feasible_extent_interval ChemPaperLib.Thermodynamics.ChemicalEquilibrium.extent_boundary_limits ChemPaperLib.Thermodynamics.ChemicalEquilibrium.equilibrium_exists_unique \
+  ChemPaperLib.Thermodynamics.ChemicalEquilibrium.isomerization_equilibrium ChemPaperLib.Thermodynamics.ChemicalEquilibrium.isomerization_minimum
+```
+
+### SA-M5-W20-GibbsHelmholtz-v2
+
+```yaml
+record_id: SA-M5-W20-GibbsHelmholtz-v2
+audit_kind: catalog_entry
+entry_id: M5-W20-GibbsHelmholtz
+module: ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean
+  - ChemPaperLib/Thermodynamics/MaxwellRelations.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W20-GibbsHelmholtz-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 12
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.GibbsHelmholtz.legendre_identities
+  - ChemPaperLib.Thermodynamics.GibbsHelmholtz.enthalpyTP_eq_enthalpy
+  - ChemPaperLib.Thermodynamics.GibbsHelmholtz.gibbs_coordinate_derivatives
+  - ChemPaperLib.Thermodynamics.GibbsHelmholtz.helmholtz_temperature_derivative
+  - ChemPaperLib.Thermodynamics.GibbsHelmholtz.gibbs_div_temperature
+  - ChemPaperLib.Thermodynamics.GibbsHelmholtz.helmholtz_div_temperature
+  - ChemPaperLib.Thermodynamics.GibbsHelmholtz.gibbs_inverse_temperature
+  - ChemPaperLib.Thermodynamics.GibbsHelmholtz.helmholtz_inverse_temperature
+  - ChemPaperLib.Thermodynamics.GibbsHelmholtz.reaction_gibbs_div_temperature
+  - ChemPaperLib.Thermodynamics.GibbsHelmholtz.van_t_hoff
+  - ChemPaperLib.Thermodynamics.GibbsHelmholtz.gibbs_integrated
+  - ChemPaperLib.Thermodynamics.GibbsHelmholtz.quadratic_energy_example
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 12 registered FQNs in `ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W20-GibbsHelmholtz-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean`, `ChemPaperLib/Thermodynamics/MaxwellRelations.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W20-GibbsHelmholtz-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: single-component/fixed-composition, differentiable potentials; identities local,
+- **`evidence`**: Catalog entry `M5-W20-GibbsHelmholtz` (`Gibbs-Helmholtz equations for the Helmholtz and Gibbs potentials`, domain `Thermodynamics`, kind `core_library`). Supersedes `SA-M5-W20-GibbsHelmholtz-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Thermodynamics/GibbsHelmholtz.lean`, `ChemPaperLib/Thermodynamics/MaxwellRelations.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.GibbsHelmholtz \
+  ChemPaperLib.Thermodynamics.GibbsHelmholtz.legendre_identities ChemPaperLib.Thermodynamics.GibbsHelmholtz.enthalpyTP_eq_enthalpy ChemPaperLib.Thermodynamics.GibbsHelmholtz.gibbs_coordinate_derivatives \
+  ChemPaperLib.Thermodynamics.GibbsHelmholtz.helmholtz_temperature_derivative ChemPaperLib.Thermodynamics.GibbsHelmholtz.gibbs_div_temperature ChemPaperLib.Thermodynamics.GibbsHelmholtz.helmholtz_div_temperature \
+  ChemPaperLib.Thermodynamics.GibbsHelmholtz.gibbs_inverse_temperature ChemPaperLib.Thermodynamics.GibbsHelmholtz.helmholtz_inverse_temperature ChemPaperLib.Thermodynamics.GibbsHelmholtz.reaction_gibbs_div_temperature \
+  ChemPaperLib.Thermodynamics.GibbsHelmholtz.van_t_hoff ChemPaperLib.Thermodynamics.GibbsHelmholtz.gibbs_integrated ChemPaperLib.Thermodynamics.GibbsHelmholtz.quadratic_energy_example
+```
+
+### SA-M5-W19-PlaceInvariants-v2
+
+```yaml
+record_id: SA-M5-W19-PlaceInvariants-v2
+audit_kind: catalog_entry
+entry_id: M5-W19-PlaceInvariants
+module: ChemPaperLib/Composition/PlaceInvariants.lean
+watched_files:
+  - ChemPaperLib/Composition/PlaceInvariants.lean
+  - ChemPaperLib/Composition/PetriNet.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W19-PlaceInvariants-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 14
+audited_declarations:
+  - ChemPaperLib.Composition.PlaceInvariants.isLeftKernel_intCast_iff
+  - ChemPaperLib.Composition.PlaceInvariants.weightedMass_fire_change
+  - ChemPaperLib.Composition.PlaceInvariants.weightedMass_fire
+  - ChemPaperLib.Composition.PlaceInvariants.weightedMass_fires
+  - ChemPaperLib.Composition.PlaceInvariants.weightedMass_reachable
+  - ChemPaperLib.Composition.PlaceInvariants.IsPSemiflow.conserved
+  - ChemPaperLib.Composition.PlaceInvariants.isLeftKernel_iff_conserved
+  - ChemPaperLib.Composition.PlaceInvariants.conservationSpace_eq_ker
+  - ChemPaperLib.Composition.PlaceInvariants.finrank_conservationSpace_add_rank
+  - ChemPaperLib.Composition.PlaceInvariants.conservative_iff_positive_leftKernel
+  - ChemPaperLib.Composition.PlaceInvariants.reachable_place_le
+  - ChemPaperLib.Composition.PlaceInvariants.IsConservative.structurallyBounded
+  - ChemPaperLib.Composition.PlaceInvariants.modelAssumptions_bridge
+  - ChemPaperLib.Composition.PlaceInvariants.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 14 registered FQNs in `ChemPaperLib/Composition/PlaceInvariants.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W19-PlaceInvariants-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/Composition/PetriNet.lean`, `ChemPaperLib/Composition/PlaceInvariants.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W19-PlaceInvariants-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: finite reaction networks over ℚ with integer stoichiometry; no nonlinear/approximate
+- **`evidence`**: Catalog entry `M5-W19-PlaceInvariants` (`Place invariants and conserved species pools`, domain `Composition`, kind `core_library`). Supersedes `SA-M5-W19-PlaceInvariants-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Composition/PetriNet.lean`, `ChemPaperLib/Composition/PlaceInvariants.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Composition.PlaceInvariants \
+  ChemPaperLib.Composition.PlaceInvariants.isLeftKernel_intCast_iff ChemPaperLib.Composition.PlaceInvariants.weightedMass_fire_change ChemPaperLib.Composition.PlaceInvariants.weightedMass_fire \
+  ChemPaperLib.Composition.PlaceInvariants.weightedMass_fires ChemPaperLib.Composition.PlaceInvariants.weightedMass_reachable ChemPaperLib.Composition.PlaceInvariants.IsPSemiflow.conserved \
+  ChemPaperLib.Composition.PlaceInvariants.isLeftKernel_iff_conserved ChemPaperLib.Composition.PlaceInvariants.conservationSpace_eq_ker ChemPaperLib.Composition.PlaceInvariants.finrank_conservationSpace_add_rank \
+  ChemPaperLib.Composition.PlaceInvariants.conservative_iff_positive_leftKernel ChemPaperLib.Composition.PlaceInvariants.reachable_place_le ChemPaperLib.Composition.PlaceInvariants.IsConservative.structurallyBounded \
+  ChemPaperLib.Composition.PlaceInvariants.modelAssumptions_bridge ChemPaperLib.Composition.PlaceInvariants.modelAssumptions_nonempty
+```
+
+### SA-M5-W20-TInvariants-v2
+
+```yaml
+record_id: SA-M5-W20-TInvariants-v2
+audit_kind: catalog_entry
+entry_id: M5-W20-TInvariants
+module: ChemPaperLib/Composition/TInvariants.lean
+watched_files:
+  - ChemPaperLib/Composition/TInvariants.lean
+  - ChemPaperLib/Composition/PetriNet.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M5-W20-TInvariants-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 11
+audited_declarations:
+  - ChemPaperLib.Composition.TInvariants.mem_integerKernel_iff
+  - ChemPaperLib.Composition.TInvariants.stateEquation
+  - ChemPaperLib.Composition.TInvariants.reachable_stateEquation
+  - ChemPaperLib.Composition.TInvariants.cycle_isTInvariant
+  - ChemPaperLib.Composition.TInvariants.parikh_firingWord
+  - ChemPaperLib.Composition.TInvariants.fires_from_input
+  - ChemPaperLib.Composition.TInvariants.fires_firingWord_of_invariant
+  - ChemPaperLib.Composition.TInvariants.cyclicallyRealizable_iff
+  - ChemPaperLib.Composition.TInvariants.isTSemiflow_iff_nonempty_cycle
+  - ChemPaperLib.Composition.TInvariants.consistent_iff_positive_integer_kernel
+  - ChemPaperLib.Composition.TInvariants.consistent_iff_positive_rational_kernel
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 11 registered FQNs in `ChemPaperLib/Composition/TInvariants.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M5-W20-TInvariants-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/Composition/PetriNet.lean`, `ChemPaperLib/Composition/TInvariants.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M5-W20-TInvariants-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: finite Petri nets with integer incidence; no reachability converse of the state
+- **`evidence`**: Catalog entry `M5-W20-TInvariants` (`State equation and T-invariants of a Petri net`, domain `Composition`, kind `core_library`). Supersedes `SA-M5-W20-TInvariants-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Composition/PetriNet.lean`, `ChemPaperLib/Composition/TInvariants.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Composition.TInvariants \
+  ChemPaperLib.Composition.TInvariants.mem_integerKernel_iff ChemPaperLib.Composition.TInvariants.stateEquation ChemPaperLib.Composition.TInvariants.reachable_stateEquation \
+  ChemPaperLib.Composition.TInvariants.cycle_isTInvariant ChemPaperLib.Composition.TInvariants.parikh_firingWord ChemPaperLib.Composition.TInvariants.fires_from_input \
+  ChemPaperLib.Composition.TInvariants.fires_firingWord_of_invariant ChemPaperLib.Composition.TInvariants.cyclicallyRealizable_iff ChemPaperLib.Composition.TInvariants.isTSemiflow_iff_nonempty_cycle \
+  ChemPaperLib.Composition.TInvariants.consistent_iff_positive_integer_kernel ChemPaperLib.Composition.TInvariants.consistent_iff_positive_rational_kernel
+```
+
+### SA-M4-W5-WiringDiagrams-v2
+
+```yaml
+record_id: SA-M4-W5-WiringDiagrams-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-WiringDiagrams
+module: ChemPaperLib/Composition/WiringDiagrams.lean
+watched_files:
+  - ChemPaperLib/Composition/WiringDiagrams.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W5-WiringDiagrams-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Composition.WiringDiagrams.relabel_id
+  - ChemPaperLib.Composition.WiringDiagrams.relabel_comp
+  - ChemPaperLib.Composition.WiringDiagrams.substitute_assoc
+  - ChemPaperLib.Composition.WiringDiagrams.substitute_unit_left
+  - ChemPaperLib.Composition.WiringDiagrams.substitute_unit_right
+  - ChemPaperLib.Composition.WiringDiagrams.substitute_interchange
+  - ChemPaperLib.Composition.WiringDiagrams.substitute_relabel
+  - ChemPaperLib.Composition.WiringDiagrams.eval_identity
+  - ChemPaperLib.Composition.WiringDiagrams.eval_relabel
+  - ChemPaperLib.Composition.WiringDiagrams.eval_substitute
+  - ChemPaperLib.Composition.WiringDiagrams.shapeFunctor_map_id
+  - ChemPaperLib.Composition.WiringDiagrams.shapeFunctor_map_comp
+  - ChemPaperLib.Composition.WiringDiagrams.shapeFunctor_map_edge
+  - ChemPaperLib.Composition.WiringDiagrams.shapeFunctor_route
+  - ChemPaperLib.Composition.WiringDiagrams.eval_iff_shape_route
+  - ChemPaperLib.Composition.WiringDiagrams.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Composition/WiringDiagrams.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W5-WiringDiagrams-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/Composition/WiringDiagrams.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W5-WiringDiagrams-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: docstring (6–19) scopes to finite parallel branches, Boolean incidence matrices, empty family → empty relation, paths of length ≤ 3 — all matched by the `Fintype`/`RelCat`/`Paths` encoding. No overclaim (no sequential/general-operad composition asserted).
+- **`evidence`**: Catalog entry `M4-W5-WiringDiagrams` (`Wiring diagrams and operadic interconnection`, domain `Composition`, kind `core_library`). Supersedes `SA-M4-W5-WiringDiagrams-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Composition/WiringDiagrams.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Composition.WiringDiagrams \
+  ChemPaperLib.Composition.WiringDiagrams.relabel_id ChemPaperLib.Composition.WiringDiagrams.relabel_comp ChemPaperLib.Composition.WiringDiagrams.substitute_assoc \
+  ChemPaperLib.Composition.WiringDiagrams.substitute_unit_left ChemPaperLib.Composition.WiringDiagrams.substitute_unit_right ChemPaperLib.Composition.WiringDiagrams.substitute_interchange \
+  ChemPaperLib.Composition.WiringDiagrams.substitute_relabel ChemPaperLib.Composition.WiringDiagrams.eval_identity ChemPaperLib.Composition.WiringDiagrams.eval_relabel \
+  ChemPaperLib.Composition.WiringDiagrams.eval_substitute ChemPaperLib.Composition.WiringDiagrams.shapeFunctor_map_id ChemPaperLib.Composition.WiringDiagrams.shapeFunctor_map_comp \
+  ChemPaperLib.Composition.WiringDiagrams.shapeFunctor_map_edge ChemPaperLib.Composition.WiringDiagrams.shapeFunctor_route ChemPaperLib.Composition.WiringDiagrams.eval_iff_shape_route \
+  ChemPaperLib.Composition.WiringDiagrams.modelAssumptions_nonempty
+```
+
+### SA-M4-W16-FowlerGuggenheim-v2
+
+```yaml
+record_id: SA-M4-W16-FowlerGuggenheim-v2
+audit_kind: catalog_entry
+entry_id: M4-W16-FowlerGuggenheim
+module: ChemPaperLib/SurfaceAndCatalysis/FowlerGuggenheim.lean
+watched_files:
+  - ChemPaperLib/SurfaceAndCatalysis/FowlerGuggenheim.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean
+  - ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W16-FowlerGuggenheim-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.modelAssumptions_nonempty
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.freeEnergy_hasDerivAt
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.stationary_iff_isotherm
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.frumkin_iff
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.boltzmann_site_odds
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.zero_interaction_iff_langmuir
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.logActivity_hasDerivAt
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.critical_point_iff
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.subcritical_branches
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.strictMonoOn_iff
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.repulsive_strictMonoOn
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.loop_temperature_iff
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.factor_two_counterexample
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.critical_interaction_iff
+  - ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.subcritical_three_coverages
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/SurfaceAndCatalysis/FowlerGuggenheim.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W16-FowlerGuggenheim-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`, `ChemPaperLib/SurfaceAndCatalysis/FowlerGuggenheim.lean`, `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W16-FowlerGuggenheim-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: notes and the five-part `## ModelAssumptions` docstring disclose mean-field pair approximation `x²`, excluded short-range correlation / multilayer / heterogeneity / Maxwell equal-area, the boundary-singularity failure modes, and which results are regime-independent in `a`. The Lean matches each clause; `factor_two_counterexample` is the exact disclosed correction. No overclaim.
+- **`evidence`**: Catalog entry `M4-W16-FowlerGuggenheim` (`Fowler-Guggenheim mean-field lattice-gas isotherm`, domain `SurfaceAndCatalysis`, kind `core_library`). Supersedes `SA-M4-W16-FowlerGuggenheim-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/StatisticalMechanics/BoltzmannGibbs.lean`, `ChemPaperLib/SurfaceAndCatalysis/FowlerGuggenheim.lean`, `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim \
+  ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.modelAssumptions_nonempty ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.freeEnergy_hasDerivAt ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.stationary_iff_isotherm \
+  ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.frumkin_iff ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.boltzmann_site_odds ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.zero_interaction_iff_langmuir \
+  ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.logActivity_hasDerivAt ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.critical_point_iff ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.subcritical_branches \
+  ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.strictMonoOn_iff ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.repulsive_strictMonoOn ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.loop_temperature_iff \
+  ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.factor_two_counterexample ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.critical_interaction_iff ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim.subcritical_three_coverages
+```
+
+### SA-M4-W15-MarsVanKrevelen-v2
+
+```yaml
+record_id: SA-M4-W15-MarsVanKrevelen-v2
+audit_kind: catalog_entry
+entry_id: M4-W15-MarsVanKrevelen
+module: ChemPaperLib/SurfaceAndCatalysis/MarsVanKrevelen.lean
+watched_files:
+  - ChemPaperLib/SurfaceAndCatalysis/MarsVanKrevelen.lean
+  - ChemPaperLib/Dynamics/Flow.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W15-MarsVanKrevelen-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.modelAssumptions_nonempty
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.equilibrium_unique
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.trajectory_isGlobalForwardSolution
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.forward_exponential_relaxation
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.physicalSites_forward_invariant
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.physicalSites_globally_converges
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.steady_flux_law
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.rate_resistance_and_bounds
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.pressureRate_strictMono
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.apparentOrders_eq
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.apparentOrders_range_sum
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.reduction_limited
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.oxidation_limited
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.low_oxygen_limit
+  - ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.zero_feed_counterexamples
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/SurfaceAndCatalysis/MarsVanKrevelen.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W15-MarsVanKrevelen-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/SurfaceAndCatalysis/MarsVanKrevelen.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W15-MarsVanKrevelen-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: docstring (7–21) discloses the single independent coordinate, the `a+b>0` uniqueness requirement, the one-sided-limit nature of the boundary elasticities, and the zero-feed degeneracies — all matched. No overclaim.
+- **`evidence`**: Catalog entry `M4-W15-MarsVanKrevelen` (`Mars-van Krevelen lattice-oxygen redox kinetics`, domain `SurfaceAndCatalysis`, kind `core_library`). Supersedes `SA-M4-W15-MarsVanKrevelen-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Dynamics/Flow.lean`, `ChemPaperLib/SurfaceAndCatalysis/MarsVanKrevelen.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen \
+  ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.modelAssumptions_nonempty ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.equilibrium_unique ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.trajectory_isGlobalForwardSolution \
+  ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.forward_exponential_relaxation ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.physicalSites_forward_invariant ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.physicalSites_globally_converges \
+  ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.steady_flux_law ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.rate_resistance_and_bounds ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.pressureRate_strictMono \
+  ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.apparentOrders_eq ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.apparentOrders_range_sum ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.reduction_limited \
+  ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.oxidation_limited ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.low_oxygen_limit ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen.zero_feed_counterexamples
+```
+
+### SA-M3-Reactors-v2
+
+```yaml
+record_id: SA-M3-Reactors-v2
+audit_kind: catalog_entry
+entry_id: M3-Reactors
+module: ChemPaperLib/ChemicalEngineering/Reactors.lean
+watched_files:
+  - ChemPaperLib/ChemicalEngineering/Reactors.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M3-Reactors-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 14
+audited_declarations:
+  - ChemPaperLib.ChemicalEngineering.Reactors.tauPFR_lt_tauCSTR
+  - ChemPaperLib.ChemicalEngineering.Reactors.tauPFR_conversion_strictMonoOn
+  - ChemPaperLib.ChemicalEngineering.Reactors.tauCSTR_conversion_strictMonoOn
+  - ChemPaperLib.ChemicalEngineering.Reactors.conversion_PFR_gt_CSTR
+  - ChemPaperLib.ChemicalEngineering.Reactors.tauPFRFirstOrder_eq
+  - ChemPaperLib.ChemicalEngineering.Reactors.tauNCSTRFirstOrder_eq
+  - ChemPaperLib.ChemicalEngineering.Reactors.tauPFRFirstOrder_lt_tauNCSTRFirstOrder
+  - ChemPaperLib.ChemicalEngineering.Reactors.tauNCSTRFirstOrder_strictAnti
+  - ChemPaperLib.ChemicalEngineering.Reactors.tendsto_tauNCSTRFirstOrder_atTop
+  - ChemPaperLib.ChemicalEngineering.Reactors.semenov_mul_exp_le
+  - ChemPaperLib.ChemicalEngineering.Reactors.semenov_eq_iff
+  - ChemPaperLib.ChemicalEngineering.Reactors.semenov_no_steady_of_gt
+  - ChemPaperLib.ChemicalEngineering.Reactors.semenov_unique_steady_of_eq
+  - ChemPaperLib.ChemicalEngineering.Reactors.semenov_two_steady_of_lt
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 14 registered FQNs in `ChemPaperLib/ChemicalEngineering/Reactors.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M3-Reactors-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/ChemicalEngineering/Reactors.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M3-Reactors-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: the Frank–Kamenetskii linearization keeping only the exponential source is disclosed and is exactly what `semenovResidual` encodes. No `ModelAssumptions` structure is registered for this entry, which is consistent (hypotheses are explicit and satisfiable). No overclaim.
+- **`evidence`**: Catalog entry `M3-Reactors` (`Ideal reactor space times and Semenov steady states`, domain `ChemicalEngineering`, kind `core_library`). Supersedes `SA-M3-Reactors-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/ChemicalEngineering/Reactors.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineering.Reactors \
+  ChemPaperLib.ChemicalEngineering.Reactors.tauPFR_lt_tauCSTR ChemPaperLib.ChemicalEngineering.Reactors.tauPFR_conversion_strictMonoOn ChemPaperLib.ChemicalEngineering.Reactors.tauCSTR_conversion_strictMonoOn \
+  ChemPaperLib.ChemicalEngineering.Reactors.conversion_PFR_gt_CSTR ChemPaperLib.ChemicalEngineering.Reactors.tauPFRFirstOrder_eq ChemPaperLib.ChemicalEngineering.Reactors.tauNCSTRFirstOrder_eq \
+  ChemPaperLib.ChemicalEngineering.Reactors.tauPFRFirstOrder_lt_tauNCSTRFirstOrder ChemPaperLib.ChemicalEngineering.Reactors.tauNCSTRFirstOrder_strictAnti ChemPaperLib.ChemicalEngineering.Reactors.tendsto_tauNCSTRFirstOrder_atTop \
+  ChemPaperLib.ChemicalEngineering.Reactors.semenov_mul_exp_le ChemPaperLib.ChemicalEngineering.Reactors.semenov_eq_iff ChemPaperLib.ChemicalEngineering.Reactors.semenov_no_steady_of_gt \
+  ChemPaperLib.ChemicalEngineering.Reactors.semenov_unique_steady_of_eq ChemPaperLib.ChemicalEngineering.Reactors.semenov_two_steady_of_lt
+```
+
+### SA-M4-W15-TemkinIsotherm-v2
+
+```yaml
+record_id: SA-M4-W15-TemkinIsotherm-v2
+audit_kind: catalog_entry
+entry_id: M4-W15-TemkinIsotherm
+module: ChemPaperLib/SurfaceAndCatalysis/TemkinIsotherm.lean
+watched_files:
+  - ChemPaperLib/SurfaceAndCatalysis/TemkinIsotherm.lean
+  - ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W15-TemkinIsotherm-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.modelAssumptions_nonempty
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_eq_logRatio
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_langmuir_bounds
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.lowPressure_error
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.highPressure_error
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_tendsto_zero
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_tendsto_one
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.homogeneous_limit
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.intermediate_error_identity
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.intermediate_error_bound
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.temkin_exact_iff
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.temkin_admissible_iff
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.temkin_interior_counterexample
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.temkin_logPressure_affine
+  - ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.temkin_logPressure_shape
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/SurfaceAndCatalysis/TemkinIsotherm.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W15-TemkinIsotherm-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean`, `ChemPaperLib/SurfaceAndCatalysis/TemkinIsotherm.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W15-TemkinIsotherm-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: notes and docstring disclose the intermediate-pressure approximation, the `Kmax·Kmin·p²=1` exactness, the explicit non-exact interior point, and the affine/concave log-pressure behaviour — each is a proved theorem. No overclaim.
+- **`evidence`**: Catalog entry `M4-W15-TemkinIsotherm` (`Temkin isotherm for energetically heterogeneous surfaces`, domain `SurfaceAndCatalysis`, kind `core_library`). Supersedes `SA-M4-W15-TemkinIsotherm-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean`, `ChemPaperLib/SurfaceAndCatalysis/TemkinIsotherm.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm \
+  ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.modelAssumptions_nonempty ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_eq_logRatio ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_langmuir_bounds \
+  ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.lowPressure_error ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.highPressure_error ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_tendsto_zero \
+  ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.meanCoverage_tendsto_one ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.homogeneous_limit ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.intermediate_error_identity \
+  ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.intermediate_error_bound ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.temkin_exact_iff ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.temkin_admissible_iff \
+  ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.temkin_interior_counterexample ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.temkin_logPressure_affine ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm.temkin_logPressure_shape
+```
+
+### SA-M4-W16-KineticIsotopeEffect-v2
+
+```yaml
+record_id: SA-M4-W16-KineticIsotopeEffect-v2
+audit_kind: catalog_entry
+entry_id: M4-W16-KineticIsotopeEffect
+module: ChemPaperLib/OrganicAndInorganic/KineticIsotopeEffect.lean
+watched_files:
+  - ChemPaperLib/OrganicAndInorganic/KineticIsotopeEffect.lean
+  - ChemPaperLib/NuclearAndRadiochemistry/IsotopeAndStability.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W16-KineticIsotopeEffect-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.harmonic_forceLaw
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.harmonic_partition_sum
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.bigeleisenMayer_rateRatio
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.retained_normal_iff
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.stiffening_inverse
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.kie_zpe_factorization
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.removed_exceeds_zpe
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.lowTemperature_zpe_limit
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.highFrequency_zpe_limit
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.zpe_temperature_law
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.removed_classical_limit
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.retained_classical_limit
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.westheimer_symmetric_max
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.symmetry_alone_counterexample
+  - ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 15 registered FQNs in `ChemPaperLib/OrganicAndInorganic/KineticIsotopeEffect.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W16-KineticIsotopeEffect-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/NuclearAndRadiochemistry/IsotopeAndStability.lean`, `ChemPaperLib/OrganicAndInorganic/KineticIsotopeEffect.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W16-KineticIsotopeEffect-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`, joint `verdict: verified_faithful`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: docstring (4–35) discloses `ħ=k_B=1` units, shared BO surface / force constants, tunneling excluded, removed coordinate as `none` (never a zero-frequency oscillator), and the projected-stretch hypothesis being stronger than reflection symmetry. Faithful.
+- **`evidence`**: Catalog entry `M4-W16-KineticIsotopeEffect` (`Primary kinetic isotope effects from zero-point energy differences`, domain `OrganicAndInorganic`, kind `core_library`). Supersedes `SA-M4-W16-KineticIsotopeEffect-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/NuclearAndRadiochemistry/IsotopeAndStability.lean`, `ChemPaperLib/OrganicAndInorganic/KineticIsotopeEffect.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect \
+  ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.harmonic_forceLaw ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.harmonic_partition_sum ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.bigeleisenMayer_rateRatio \
+  ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.retained_normal_iff ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.stiffening_inverse ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.kie_zpe_factorization \
+  ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.removed_exceeds_zpe ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.lowTemperature_zpe_limit ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.highFrequency_zpe_limit \
+  ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.zpe_temperature_law ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.removed_classical_limit ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.retained_classical_limit \
+  ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.westheimer_symmetric_max ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.symmetry_alone_counterexample ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect.modelAssumptions_nonempty
+```
+
+### SA-M4-W9-ActivityCoefficients-v2
+
+```yaml
+record_id: SA-M4-W9-ActivityCoefficients-v2
+audit_kind: catalog_entry
+entry_id: M4-W9-ActivityCoefficients
+module: ChemPaperLib/Thermodynamics/ActivityCoefficients.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/ActivityCoefficients.lean
+  - ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W9-ActivityCoefficients-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.chemicalPotential_activity
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.activity_factorization
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.excessChemicalPotential_log
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.idealChemicalPotential_limit
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.henry_standardState_conversion
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.excessGibbs_euler
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.logCoefficient_partial
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.molarExcessGibbs
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.idealExcessGibbs_limit
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.gibbsDuhem
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.binary_excess_derivative
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.binary_area_test
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.margules_logCoefficients
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.margules_gibbsDuhem
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.margules_infiniteDilution
+  - ChemPaperLib.Thermodynamics.ActivityCoefficients.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 16 registered FQNs in `ChemPaperLib/Thermodynamics/ActivityCoefficients.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W9-ActivityCoefficients-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/Thermodynamics/ActivityCoefficients.lean`, `ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W9-ActivityCoefficients-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: the five-part docstring discloses the fixed-T,P single-phase scope, exclusion of phase splitting and non-differentiable excess energies, the division-by-zero totalization failure modes, and which results are independent of `ModelAssumptions`/`FitsExcess`. The Lean matches; the trivial `modelAssumptions_nonempty` witness is complemented by the unconditional Margules content, so the module is genuinely non-vacuous. No overclaim.
+- **`evidence`**: Catalog entry `M4-W9-ActivityCoefficients` (`Activities, activity coefficients and Henry's law in non-ideal mixtures`, domain `Thermodynamics`, kind `core_library`). Supersedes `SA-M4-W9-ActivityCoefficients-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Thermodynamics/ActivityCoefficients.lean`, `ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.ActivityCoefficients \
+  ChemPaperLib.Thermodynamics.ActivityCoefficients.chemicalPotential_activity ChemPaperLib.Thermodynamics.ActivityCoefficients.activity_factorization ChemPaperLib.Thermodynamics.ActivityCoefficients.excessChemicalPotential_log \
+  ChemPaperLib.Thermodynamics.ActivityCoefficients.idealChemicalPotential_limit ChemPaperLib.Thermodynamics.ActivityCoefficients.henry_standardState_conversion ChemPaperLib.Thermodynamics.ActivityCoefficients.excessGibbs_euler \
+  ChemPaperLib.Thermodynamics.ActivityCoefficients.logCoefficient_partial ChemPaperLib.Thermodynamics.ActivityCoefficients.molarExcessGibbs ChemPaperLib.Thermodynamics.ActivityCoefficients.idealExcessGibbs_limit \
+  ChemPaperLib.Thermodynamics.ActivityCoefficients.gibbsDuhem ChemPaperLib.Thermodynamics.ActivityCoefficients.binary_excess_derivative ChemPaperLib.Thermodynamics.ActivityCoefficients.binary_area_test \
+  ChemPaperLib.Thermodynamics.ActivityCoefficients.margules_logCoefficients ChemPaperLib.Thermodynamics.ActivityCoefficients.margules_gibbsDuhem ChemPaperLib.Thermodynamics.ActivityCoefficients.margules_infiniteDilution \
+  ChemPaperLib.Thermodynamics.ActivityCoefficients.modelAssumptions_nonempty
+```
+
+### SA-M3-IsotopeAndStability-v2
+
+```yaml
+record_id: SA-M3-IsotopeAndStability-v2
+audit_kind: catalog_entry
+entry_id: M3-IsotopeAndStability
+module: ChemPaperLib/NuclearAndRadiochemistry/IsotopeAndStability.lean
+watched_files:
+  - ChemPaperLib/NuclearAndRadiochemistry/IsotopeAndStability.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M3-IsotopeAndStability-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 18
+audited_declarations:
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_eq_quadratic
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_strictConvex
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_sub_betaStableZ
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_ge
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_eq_iff
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_int_min_le_floor_ceil
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_int_min_at_floor
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_hasDerivAt
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_unique
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_strictMono
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_strictAnti
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_const
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.kieRatio_gt_one
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.kieRatio_strictAnti_T
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.tendsto_kieRatio_atZero
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.tendsto_kieRatio_atTop
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.kieRatio_forceConstant
+  - ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.freq_order_of_mass_order
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 18 registered FQNs in `ChemPaperLib/NuclearAndRadiochemistry/IsotopeAndStability.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M3-IsotopeAndStability-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/NuclearAndRadiochemistry/IsotopeAndStability.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M3-IsotopeAndStability-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: docstring discloses the omitted pairing term (even-mass parity), that adjacent integer charges may tie in the smooth model, the closed-reservoir instantaneous-equilibrium Rayleigh assumption, and the TS loses the reaction-coordinate mode with force constant preserved. All matched; no `ModelAssumptions` structure is registered, consistent with the explicit-hypothesis style. No overclaim.
+- **`evidence`**: Catalog entry `M3-IsotopeAndStability` (`Isotopes, stability, and fractionation`, domain `NuclearAndRadiochemistry`, kind `core_library`). Supersedes `SA-M3-IsotopeAndStability-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/NuclearAndRadiochemistry/IsotopeAndStability.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability \
+  ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_eq_quadratic ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_strictConvex ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_sub_betaStableZ \
+  ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_ge ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_eq_iff ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_int_min_le_floor_ceil \
+  ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.bwMass_int_min_at_floor ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_hasDerivAt ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_unique \
+  ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_strictMono ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_strictAnti ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.rayleighR_const \
+  ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.kieRatio_gt_one ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.kieRatio_strictAnti_T ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.tendsto_kieRatio_atZero \
+  ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.tendsto_kieRatio_atTop ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.kieRatio_forceConstant ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability.freq_order_of_mass_order
+```
+
+### SA-M4-W1-IdealSolutionMixing-v2
+
+```yaml
+record_id: SA-M4-W1-IdealSolutionMixing-v2
+audit_kind: catalog_entry
+entry_id: M4-W1-IdealSolutionMixing
+module: ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean
+  - ChemPaperLib/ChemicalEngineering/HenryLaw.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-M4-W1-IdealSolutionMixing-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 26
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.moleFraction_pos
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.sum_moleFraction_eq_one
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.moleFraction_le_one
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_eq_RT_mul_sum_log
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_nonpos
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_neg_of_two_components
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_eq_zero_iff
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.entropyMixing_eq_neg_gibbs_div_T
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.entropyMixing_pos
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.entropyMixing_extensive
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.raoultPressure_pos
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.raoultPressure_lt_pure
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.totalPressure_eq_sum_mul_div
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.totalPressure_between_extremes
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.moleFraction_strictMono_in_component
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbs_eq_sum_chemicalPotentials_of_extensive
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_of_extensive_chemicalPotentials
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.idealGibbs_unique_of_extensive
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.exists_extensive_idealGibbs
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.idealSolution_gibbsDuhem_isothermal_isobaric
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.entropyMixing_eq_neg_deriv_gibbsMixing_T
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.enthalpyMixing_eq_zero_of_gibbsHelmholtz
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.volumeMixing_eq_zero_of_extensive
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.raoultPressure_of_phaseEquilibrium
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.firstPrinciples_idealSolution_witness
+  - ChemPaperLib.Thermodynamics.IdealSolutionMixing.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms that all 26 registered FQNs in `ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean` and all mathematical conclusions remain unchanged, with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Preserved from `SA-M4-W1-IdealSolutionMixing-v1` (`0bedb18d`); diffs across changed watched file(s) (`ChemPaperLib/ChemicalEngineering/HenryLaw.lean`, `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Thermodynamics/GibbsDuhem.lean`, `ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean`) are confined to Mathlib/Batteries linter zeroing, five-point `## ModelAssumptions` docstring completion/formatting, and non-weakening redundant-typeclass cleanup.
+- **`checks.strength`**: Dual-blind delta refresh maintains the `SA-M4-W1-IdealSolutionMixing-v1` verdicts verbatim (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_with_caveats`, joint `verdict: verified_with_caveats`), with zero semantic regression across `5909cfa1..a6f0e447`.
+- **`boundaries`**: the five-part docstring discloses the single-phase fixed-T,P scope, `μᵢ=μᵢ°+RT log xᵢ`, zero ΔH/ΔV, exclusion of excess Gibbs / activity coefficients / demixing / real-gas fugacity, the open-positive-orthant validity region, and the `n=0`/`N≤0`/`R,T≤0`/`pStar≤0`/`n=1` failure modes. Each is matched by the hypotheses. No overclaim.
+- **`evidence`**: Catalog entry `M4-W1-IdealSolutionMixing` (`Ideal solution mixing Gibbs energy, entropy and Raoult law properties`, domain `Thermodynamics`, kind `core_library`). Supersedes `SA-M4-W1-IdealSolutionMixing-v1` (`0bedb18d`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/ChemicalEngineering/HenryLaw.lean`, `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Thermodynamics/GibbsDuhem.lean`, `ChemPaperLib/Thermodynamics/IdealSolutionMixing.lean`. The `standard_only` axiom profile and `verified_declarations` alignment remain certified on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`; watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.IdealSolutionMixing \
+  ChemPaperLib.Thermodynamics.IdealSolutionMixing.moleFraction_pos ChemPaperLib.Thermodynamics.IdealSolutionMixing.sum_moleFraction_eq_one ChemPaperLib.Thermodynamics.IdealSolutionMixing.moleFraction_le_one \
+  ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_eq_RT_mul_sum_log ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_nonpos ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_neg_of_two_components \
+  ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_eq_zero_iff ChemPaperLib.Thermodynamics.IdealSolutionMixing.entropyMixing_eq_neg_gibbs_div_T ChemPaperLib.Thermodynamics.IdealSolutionMixing.entropyMixing_pos \
+  ChemPaperLib.Thermodynamics.IdealSolutionMixing.entropyMixing_extensive ChemPaperLib.Thermodynamics.IdealSolutionMixing.raoultPressure_pos ChemPaperLib.Thermodynamics.IdealSolutionMixing.raoultPressure_lt_pure \
+  ChemPaperLib.Thermodynamics.IdealSolutionMixing.totalPressure_eq_sum_mul_div ChemPaperLib.Thermodynamics.IdealSolutionMixing.totalPressure_between_extremes ChemPaperLib.Thermodynamics.IdealSolutionMixing.moleFraction_strictMono_in_component \
+  ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbs_eq_sum_chemicalPotentials_of_extensive ChemPaperLib.Thermodynamics.IdealSolutionMixing.gibbsMixing_of_extensive_chemicalPotentials ChemPaperLib.Thermodynamics.IdealSolutionMixing.idealGibbs_unique_of_extensive \
+  ChemPaperLib.Thermodynamics.IdealSolutionMixing.exists_extensive_idealGibbs ChemPaperLib.Thermodynamics.IdealSolutionMixing.idealSolution_gibbsDuhem_isothermal_isobaric ChemPaperLib.Thermodynamics.IdealSolutionMixing.entropyMixing_eq_neg_deriv_gibbsMixing_T \
+  ChemPaperLib.Thermodynamics.IdealSolutionMixing.enthalpyMixing_eq_zero_of_gibbsHelmholtz ChemPaperLib.Thermodynamics.IdealSolutionMixing.volumeMixing_eq_zero_of_extensive ChemPaperLib.Thermodynamics.IdealSolutionMixing.raoultPressure_of_phaseEquilibrium \
+  ChemPaperLib.Thermodynamics.IdealSolutionMixing.firstPrinciples_idealSolution_witness ChemPaperLib.Thermodynamics.IdealSolutionMixing.modelAssumptions_nonempty
+```
+
+### SA-INFRA-Premises-v2
+
+```yaml
+record_id: SA-INFRA-Premises-v2
+audit_kind: infrastructure_module
+entry_id: null
+module: ChemPaperLib/Foundations/Premises.lean
+watched_files:
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Foundations/Units.lean
+audited_commit: a6f0e4470e54b9083764becb2a1c4a9040cddfb7
+scope: delta_linter_and_docstring_refresh
+derived_status: current
+supersedes: SA-INFRA-Premises-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 12
+audited_declarations:
+  - ChemPaperLib.Foundations.Premises.PositiveTemperature
+  - ChemPaperLib.Foundations.Premises.GasConstant
+  - ChemPaperLib.Foundations.Premises.BoltzmannConstant
+  - ChemPaperLib.Foundations.Premises.FaradayConstant
+  - ChemPaperLib.Foundations.Premises.PlanckConstant
+  - ChemPaperLib.Foundations.Premises.ThermalState
+  - ChemPaperLib.Foundations.Premises.positiveTemperature_nonempty
+  - ChemPaperLib.Foundations.Premises.gasConstant_nonempty
+  - ChemPaperLib.Foundations.Premises.boltzmannConstant_nonempty
+  - ChemPaperLib.Foundations.Premises.faradayConstant_nonempty
+  - ChemPaperLib.Foundations.Premises.planckConstant_nonempty
+  - ChemPaperLib.Foundations.Premises.thermalState_nonempty
+```
+
+- **`checks.symbol`**: Independent dual-blind delta verification over `5909cfa1..a6f0e447` confirms all 12 top-level declarations in `ChemPaperLib/Foundations/Premises.lean` (six positivity structures and six unit witnesses) retain identical names, types, and definitions with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`.
+- **`checks.premises`**: Unchanged from `SA-INFRA-Premises-v1`; diffs in `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Foundations/Units.lean` are confined to Apache-2.0 license headers, five-point `## ModelAssumptions` / module docstrings, and field docstrings.
+- **`checks.strength`**: Dual-blind delta refresh maintains `verified_faithful` (`claude_opus_5_5: verified_faithful`, `gpt_6_2_astra: verified_faithful`) with zero semantic impact on downstream modules.
+- **`boundaries`**: Plain real scalars (dimensioned constants live in `ChemPaperLib/Foundations/Units.lean`); unit witnesses establish satisfiability only. In addition to the 12 author-written top-level declarations listed above, Lean elaborates 96 compiler-generated support declarations (constructors, projections, eliminators, injectivity/sizeOf helpers) under `ChemPaperLib.Foundations.Premises`, carrying no independent mathematical content. Excluded from the 525-entry `proved` coverage denominator and numerator.
+- **`evidence`**: Infrastructure module (`entry_id: null`, excluded from the 525-entry `proved` coverage numerator and denominator). Supersedes `SA-INFRA-Premises-v1` (`9708f572`) via independent dual-blind delta refresh on `a6f0e4470e54b9083764becb2a1c4a9040cddfb7` covering `ChemPaperLib/Foundations/Premises.lean`, `ChemPaperLib/Foundations/Units.lean`. Watched-file diff `a6f0e447..a6f0e447` is empty (0 `stale`). Reproducible check commands:
 
 ```bash
 scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.Premises \

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -18,11 +23,34 @@ junction potentials, and non-ideal activity coefficients.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`: molar gas constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`), temperature `T` (`K`, `T_pos : 0 < T`), and Faraday constant `F` (`C·mol⁻¹`, `F_pos : 0 < F`); local fields: standard cell potential `E0` (`V`), stoichiometric electron number `n` (dimensionless, `n_pos : 0 < n`), and reaction quotient `Q` (dimensionless, `Q_pos : 0 < Q`).
-- **Model choices**: Models an isothermal reversible electrochemical cell at zero net current (`nernst`, `nernst_of_openThermodynamics_zeroCurrent`) using ideal-solution chemical potentials (`idealChemicalPotential`) referenced to unit activity (`reactionQuotient`) and reversible electron electrochemical balance (`cellEMF_of_electrochem_balance`), excluding kinetic overpotentials, liquid-junction potentials, ohmic drop, and non-ideal activity coefficients.
-- **Validity window**: Controlled by the dimensionless reaction quotient `Q > 0` (with equilibrium at `Q = equilibriumConstantFromE0 E0 R T n F` via `equilibrium_constant_from_E0` and `modelAssumptions_bridge`, equivalently `Real.log Q = n * F * E0 / (R * T)` in `nernst_eq_zero_iff`) and the zero-current reversible limit (`K.entropyProduction x = 0` in `nernst_of_openThermodynamics_zeroCurrent`); no numerical ionic-strength or current-density threshold is formalized.
-- **Failure modes**: Violating `Q_pos` (`Q ≤ 0`) breaks `nernst_eq_standard_add_log_inv`, `nernst_eq_zero_iff`, `nernst_hasDerivAt_log`, and `modelAssumptions_bridge`; violating `n_pos` (`n = 0`) breaks `nernst_slope_pos`, `nernst_strictAntiOn`, and `cellEMF_of_electrochem_balance`; and nonzero current breaks `E = Eeq` in `nernst_of_openThermodynamics_zeroCurrent`. Nevertheless, `nernst_at_unit_quotient`, `equilibrium_constant_from_E0`, `nernst_eq_gibbs`, and the derivative laws `nernst_temperatureCoefficient_of_gibbs`, `nernst_pressureCoefficient_of_gibbs`, and `gibbsHelmholtz_enthalpy_of_cellPotential` (given `n * F ≠ 0` together with their respective Gibbs–potential relation and derivative hypotheses) still hold, and `nernst_of_openThermodynamics_zeroCurrent` still classifies forward versus reverse net flux away from `Eeq`.
-- **Prerequisite structure**: `ModelAssumptions` (5 local fields; `extends ThermalState, FaradayConstant`).
+- **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`: molar gas
+  constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`), temperature `T` (`K`, `T_pos : 0 < T`), and
+  Faraday constant `F` (`C·mol⁻¹`, `F_pos : 0 < F`); local fields: standard cell potential `E0`
+  (`V`), stoichiometric electron number `n` (dimensionless, `n_pos : 0 < n`), and reaction quotient
+  `Q` (dimensionless, `Q_pos : 0 < Q`).
+- **Model choices**: Models an isothermal reversible electrochemical cell at zero net current
+  (`nernst`, `nernst_of_openThermodynamics_zeroCurrent`) using ideal-solution chemical potentials
+  (`idealChemicalPotential`) referenced to unit activity (`reactionQuotient`) and reversible
+  electron electrochemical balance (`cellEMF_of_electrochem_balance`), excluding kinetic
+  overpotentials, liquid-junction potentials, ohmic drop, and non-ideal activity coefficients.
+- **Validity window**: Controlled by the dimensionless reaction quotient `Q > 0` (with equilibrium
+  at `Q = equilibriumConstantFromE0 E0 R T n F` via `equilibrium_constant_from_E0` and
+  `modelAssumptions_bridge`, equivalently `Real.log Q = n * F * E0 / (R * T)` in
+  `nernst_eq_zero_iff`) and the zero-current reversible limit (`K.entropyProduction x = 0` in
+  `nernst_of_openThermodynamics_zeroCurrent`); no numerical ionic-strength or current-density
+  threshold is formalized.
+- **Failure modes**: Violating `Q_pos` (`Q ≤ 0`) breaks `nernst_eq_standard_add_log_inv`,
+  `nernst_eq_zero_iff`, `nernst_hasDerivAt_log`, and `modelAssumptions_bridge`; violating `n_pos`
+  (`n = 0`) breaks `nernst_slope_pos`, `nernst_strictAntiOn`, and `cellEMF_of_electrochem_balance`;
+  and nonzero current breaks `E = Eeq` in `nernst_of_openThermodynamics_zeroCurrent`. Nevertheless,
+  `nernst_at_unit_quotient`, `equilibrium_constant_from_E0`, `nernst_eq_gibbs`, and the derivative
+  laws `nernst_temperatureCoefficient_of_gibbs`, `nernst_pressureCoefficient_of_gibbs`, and
+  `gibbsHelmholtz_enthalpy_of_cellPotential` (given `n * F ≠ 0` together with their respective
+  Gibbs–potential relation and derivative hypotheses) still hold, and
+  `nernst_of_openThermodynamics_zeroCurrent` still classifies forward versus reverse net flux away
+  from `Eeq`.
+- **Prerequisite structure**: `ModelAssumptions` (5 local fields;
+  `extends ThermalState, FaradayConstant`).
 -/
 
 namespace ChemPaperLib.Electrochemistry.NernstEquation
@@ -33,9 +61,12 @@ noncomputable section
 
 /-- Standard potential and positive parameters of a reversible cell. -/
 structure ModelAssumptions extends ThermalState, FaradayConstant where
+  /-- Standard electrode potential. -/
   E0 : ℝ
+  /-- Number of electrons transferred. -/
   n : ℝ
   n_pos : 0 < n
+  /-- Dimensionless reaction quotient. -/
   Q : ℝ
   Q_pos : 0 < Q
 
@@ -94,7 +125,8 @@ theorem nernst_temperature_slope {E0 R n F Q : ℝ} (hQ : 0 < Q) (T : ℝ) :
     HasDerivAt (fun T => nernst E0 R T n F Q) (-(R / (n * F)) * Real.log Q) T := by
   simp_rw [nernst_eq_standard_add_log_inv hQ]
   simpa [one_div, neg_mul] using
-    (((((hasDerivAt_id T).const_mul R).div_const (n * F)).mul_const (Real.log (1 / Q))).const_add E0)
+    (((((hasDerivAt_id T).const_mul R).div_const (n * F)).mul_const
+        (Real.log (1 / Q))).const_add E0)
 
 theorem nernst_eq_gibbs {dG0 R T n F Q : ℝ} :
     nernst (-(dG0 / (n * F))) R T n F Q = cellPotentialOfGibbs (dG0 + R * T * Real.log Q) n F := by
@@ -167,7 +199,8 @@ noncomputable def reactionGibbs {ι : Type*} [Fintype ι] (ν : ι → ℤ) (mu 
 private theorem idealCellPotential {ι : Type*} [Fintype ι] {ν : ι → ℤ} {mu0 a : ι → ℝ}
     {R T n F : ℝ} (ha : ∀ i, 0 < a i) :
     cellPotentialOfGibbs (reactionGibbs ν (fun i => idealChemicalPotential (mu0 i) R T (a i))) n F =
-      nernst (cellPotentialOfGibbs (standardReactionGibbs ν mu0) n F) R T n F (reactionQuotient ν a) := by
+      nernst (cellPotentialOfGibbs (standardReactionGibbs ν
+          mu0) n F) R T n F (reactionQuotient ν a) := by
   have hG : reactionGibbs ν (fun i => idealChemicalPotential (mu0 i) R T (a i)) =
       standardReactionGibbs ν mu0 + R * T * Real.log (reactionQuotient ν a) := by
     unfold reactionGibbs standardReactionGibbs Thermodynamics.stoichPotential reactionQuotient
@@ -266,7 +299,8 @@ theorem equilibriumConstant_of_zeroPotential {ι : Type*} [Fintype ι]
       n * (ElectrochemicalPotential.electrochem muE (-1) F phi -
         ElectrochemicalPotential.electrochem muE (-1) F phi) = 0) :
     reactionQuotient ν a =
-      equilibriumConstantFromE0 (cellPotentialOfGibbs (standardReactionGibbs ν mu0) n F) R T n F := by
+      equilibriumConstantFromE0 (cellPotentialOfGibbs
+          (standardReactionGibbs ν mu0) n F) R T n F := by
   have hnF := (mul_pos hn hF).ne'
   have hQ : 0 < reactionQuotient ν a := Finset.prod_pos (fun i _ => zpow_pos (ha i) _)
   have hE := nernst_of_ideal_electrochem_balance ha hnF hbal
@@ -303,7 +337,8 @@ theorem firstPrinciples_nernst_witness :
       (1 / 2 : ℝ) - 0 = cellPotentialOfGibbs (reactionGibbs ν mu) 2 1 ∧
       nernst 1 1 1 2 1 (reactionQuotient ν a) = 1 / 2 ∧
       ∃ (N : Thermodynamics.OpenStoichiometry Bool Empty Unit)
-        (K : Thermodynamics.PositiveKinetics Bool Unit) (L : Thermodynamics.LocalDetailedBalance N K),
+        (K : Thermodynamics.PositiveKinetics Bool Unit)
+        (L : Thermodynamics.LocalDetailedBalance N K),
         (∀ i, N.nuX i () = ν i) ∧ N.nuElectron () = 2 ∧ a ∈ K.domain ∧
         L.muX a = mu ∧ L.muElectron = 1 / 2 ∧ K.forward () a = 1 ∧ K.reverse () a = 1 ∧
         K.entropyProduction a = 0 := by
@@ -333,9 +368,10 @@ theorem firstPrinciples_nernst_witness :
       muY := Empty.elim
       muElectron := 1 / 2
       balance := by
-        intro x hx r
+        intro x _ r
         change Real.log (1 / 1) = -reactionGibbs ν mu + N.externalAffinity _ (1 / 2) r
-        norm_num [hG, Thermodynamics.OpenStoichiometry.externalAffinity, Thermodynamics.stoichPotential, N] }
+        norm_num [hG, Thermodynamics.OpenStoichiometry.externalAffinity,
+            Thermodynamics.stoichPotential, N] }
     exact ⟨N, K, L, fun _ => rfl, rfl, Set.mem_univ _, rfl, rfl, rfl, rfl,
       (Thermodynamics.entropyProduction_eq_zero_iff K (Set.mem_univ _)).2 (fun _ => rfl)⟩
 

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Topology.Order.Basic
@@ -18,6 +23,20 @@ The equilibrium Boltzmann density has zero drift–diffusion flux at a point of
 nonzero force precisely when the Einstein relation holds. Stokes friction then
 identifies this diffusivity with the trap result. The free heat kernel realizes
 the per-axis displacement as a second moment.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (8 local fields — `k`, `k_pos`, `eta`, `eta_pos`, `a`,
+  `a_pos`, `kappa`, `kappa_pos`; extends `PositiveTemperature` with 2 inherited fields — `T`,
+  `T_pos`).
+- **Physical idealizations**: A single sphere in a Newtonian fluid experiences linear Stokes drag
+  and harmonic confinement.
+- **Validity regime**: Positive temperature, viscosity, radius and stiffness give finite positive
+  relaxation and variance scales.
+- **Failure modes**: Zero trap stiffness removes the restoring force and the trapped variance
+  cannot be used to infer diffusivity.
+- **Regime-independent results**: Cancelling the common stiffness in the variance-to-time ratio
+  only needs nonzero divisors.
 -/
 
 namespace ChemPaperLib.PolymerAndSoftMatter.StokesEinstein
@@ -28,12 +47,16 @@ noncomputable section
 
 /-- Positive thermal, hydrodynamic, and trap parameters for a Brownian sphere. -/
 structure ModelAssumptions extends PositiveTemperature where
+  /-- Boltzmann constant. -/
   k : ℝ
   k_pos : 0 < k
+  /-- Dynamic viscosity of the fluid. -/
   eta : ℝ
   eta_pos : 0 < eta
+  /-- Hydrodynamic radius of the sphere. -/
   a : ℝ
   a_pos : 0 < a
+  /-- Harmonic trap stiffness. -/
   kappa : ℝ
   kappa_pos : 0 < kappa
 
@@ -119,7 +142,8 @@ theorem diffusion_strictAnti_radius {k T eta a₁ a₂ kappa : ℝ} (hk : 0 < k)
     (heta : 0 < eta) (h₁ : 0 < a₁) (h : a₁ < a₂) (hkappa : 0 < kappa) :
     diffusionCoefficient k T eta a₂ kappa < diffusionCoefficient k T eta a₁ kappa := by
   simp only [stokesEinstein hkappa]
-  exact div_lt_div_of_pos_left (mul_pos hk hT) (by positivity) (mul_lt_mul_of_pos_left h (by positivity))
+  exact div_lt_div_of_pos_left (mul_pos hk hT)
+      (by positivity) (mul_lt_mul_of_pos_left h (by positivity))
 
 theorem diffusion_strictAnti_viscosity {k T eta₁ eta₂ a kappa : ℝ} (hk : 0 < k) (hT : 0 < T)
     (ha : 0 < a) (h₁ : 0 < eta₁) (h : eta₁ < eta₂) (hkappa : 0 < kappa) :
@@ -135,7 +159,8 @@ theorem diffusionTime_pos {D r : ℝ} (hD : 0 < D) (hr : 0 < r) : 0 < diffusionT
 theorem diffusionTime_strictAnti_D {r D₁ D₂ : ℝ} (hr : 0 < r) (h₁ : 0 < D₁) (h : D₁ < D₂) :
     diffusionTime D₂ r < diffusionTime D₁ r := by
   unfold diffusionTime
-  exact div_lt_div_of_pos_left (by positivity) (by positivity) (mul_lt_mul_of_pos_left h (by norm_num))
+  exact div_lt_div_of_pos_left (by positivity)
+      (by positivity) (mul_lt_mul_of_pos_left h (by norm_num))
 
 theorem einsteinRadius_identifies_radius {k T eta a kappa : ℝ} (hk : 0 < k) (hT : 0 < T)
     (heta : 0 < eta) (ha : 0 < a) (hkappa : 0 < kappa) :
@@ -146,7 +171,8 @@ theorem einsteinRadius_identifies_radius {k T eta a kappa : ℝ} (hk : 0 < k) (h
 theorem einsteinRadius_strictAnti_D {k T eta D₁ D₂ : ℝ} (hk : 0 < k) (hT : 0 < T) (heta : 0 < eta)
     (h₁ : 0 < D₁) (h : D₁ < D₂) : einsteinRadius k T eta D₂ < einsteinRadius k T eta D₁ := by
   unfold einsteinRadius
-  exact div_lt_div_of_pos_left (mul_pos hk hT) (by positivity) (mul_lt_mul_of_pos_left h (by positivity))
+  exact div_lt_div_of_pos_left (mul_pos hk hT)
+      (by positivity) (mul_lt_mul_of_pos_left h (by positivity))
 
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     0 < mobility M.eta M.a ∧
@@ -154,7 +180,8 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
       0 < meanSquareDisplacement (diffusionCoefficient M.k M.T M.eta M.a M.kappa) 1 := by
   refine ⟨mobility_pos M.eta_pos M.a_pos, einstein_relation M.kappa_pos, ?_⟩
   rw [meanSquareDisplacement_eq_six_mul_D_mul, mul_one]
-  exact mul_pos (by norm_num) (diffusionCoefficient_pos M.k_pos M.T_pos M.eta_pos M.a_pos M.kappa_pos)
+  exact mul_pos (by norm_num) (diffusionCoefficient_pos
+      M.k_pos M.T_pos M.eta_pos M.a_pos M.kappa_pos)
 
 open StatisticalMechanics MeasureTheory ProbabilityTheory
 
@@ -262,7 +289,8 @@ theorem firstPrinciples_stokesEinstein_witness :
       Equipartition.gaussMoment2 (1 / 2) = 1 ∧
       ∀ t : ℝ, 0 < t → (∫ y : ℝ, y ^ 2 * RandomWalkDiffusion.heatKernel D t y) = 2 * D * t := by
   dsimp only
-  refine ⟨fun x => ?_, ?_, ?_, fun t ht => (perAxisMSD_of_heatKernel_variance (by positivity) ht 0).1⟩
+  refine ⟨fun x => ?_, ?_, ?_, fun t ht =>
+      (perAxisMSD_of_heatKernel_variance (by positivity) ht 0).1⟩
   · apply (einstein_relation_of_driftDiffusion_zeroFlux zero_lt_one zero_lt_one zero_lt_one
       (hasDerivAt_id x) one_ne_zero).mpr
     simp [mobility, dragCoefficient]

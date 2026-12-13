@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.AnalyticalChemistry.AcidBase
 import Mathlib.Probability.CentralLimitTheorem
 import Mathlib.Probability.Distributions.Binomial
@@ -14,6 +19,18 @@ Craig apparatus only the organic phase advances to the next tube at each transfe
 The weak-acid extension allows aqueous dissociation; only neutral acid partitions.
 Reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical Chemistry,
 9th ed. (2014), Ch. 30.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (3 local fields — `partition_pos`,
+  `aqueous_volume_pos`, `organic_volume_pos`; no parent).
+- **Physical idealizations**: A single solute partitions between immiscible phases at constant
+  `K`.
+- **Validity regime**: Positive partition coefficient `K > 0` (`partition_pos`) together with
+  positive phase volumes `aq > 0` and `org > 0` give a positive extraction factor `K * org / aq`.
+- **Failure modes**: With no organic solvent the extracted fraction is zero.
+- **Regime-independent results**: The two fractions sum to one whenever their common denominator
+  is nonzero.
 -/
 
 namespace ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution
@@ -23,6 +40,7 @@ open scoped unitInterval ProbabilityTheory Real
 
 noncomputable section
 
+/-- Positive partition coefficient and phase volumes. -/
 structure ModelAssumptions (K aq org : ℝ) : Prop where
   partition_pos : 0 < K
   aqueous_volume_pos : 0 < aq
@@ -35,8 +53,10 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1) :=
 def AtEquilibrium (K aq org load ca co : ℝ) : Prop :=
   co = K * ca ∧ aq * ca + org * co = load
 
+/-- Fraction of solute transferred to the organic phase at equilibrium. -/
 def extractedFraction (K aq org : ℝ) : ℝ := K * org / (aq + K * org)
 
+/-- Fraction retained in the aqueous phase after one extraction. -/
 def remainingFraction (K aq org : ℝ) : ℝ := aq / (aq + K * org)
 
 theorem modelAssumptions_bridge {K aq org : ℝ} (h : ModelAssumptions K aq org) :
@@ -110,6 +130,7 @@ theorem successive_extractions_strict {K aq org : ℝ} (h : ModelAssumptions K a
   nlinarith [mul_le_mul_of_nonneg_right weak (show 0 ≤ 1 + x by positivity),
     mul_pos (mul_pos hm hx) hx]
 
+/-- Distribution ratio when only the protonated acid partitions. -/
 def acidDistributionRatio (K Ka p : ℝ) : ℝ := K * AcidBase.alpha0 Ka (AcidBase.hOfPH p)
 
 /-- Mass action is h * anion = Ka * neutral; the aqueous analytical concentration
@@ -137,7 +158,8 @@ theorem strictAnti_acid_distribution {K Ka : ℝ} (hK : 0 < K) (hKa : 0 < Ka) :
   intro p q hpq
   rw [acid_distribution_pH_formula hKa, acid_distribution_pH_formula hKa]
   apply div_lt_div_of_pos_left hK (by positivity)
-  exact add_lt_add_right (Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1 : ℝ) < 10) (sub_lt_sub_right hpq _)) _
+  exact add_lt_add_right (Real.rpow_lt_rpow_of_exponent_lt (by norm_num :
+      (1 : ℝ) < 10) (sub_lt_sub_right hpq _)) _
 
 /-- The first tube starts full. Fraction p advances and fraction 1-p stays. -/
 def craigTubeFraction (p : ℝ) : ℕ → ℕ → ℝ

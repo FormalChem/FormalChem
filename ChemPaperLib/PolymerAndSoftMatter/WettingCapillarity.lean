@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Thermodynamics.LegendreStability
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -14,6 +19,20 @@ tube, gravity enters separately through the hydrostatic head of the column.
 
 Reference: de Gennes, Brochard-Wyart and Quere, Capillarity and Wetting
 Phenomena (2004), Ch. 2.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (16 local fields — `sv`, `sl`, `lv`, `density`,
+  `gravity`, `radius`, `height`, `pressureJump`, `curvature`, `tension_pos`, `density_pos`,
+  `gravity_pos`, `radius_pos`, `wall_projection`, `hydrostatic`, `stationary`; no parent).
+- **Physical idealizations**: Constant tensions describe a homogeneous rigid wall and a static
+  liquid interface.
+- **Validity regime**: Use positive liquid–vapor tension, density, gravity and tube radius. A real
+  Young angle requires a normalized tension difference in `[-1,1]`.
+- **Failure modes**: With zero gravity the hydrostatic equation no longer determines height from
+  pressure.
+- **Regime-independent results**: The film energy change is minus area times spreading coefficient
+  independently of the tube geometry.
 -/
 
 namespace ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity
@@ -50,11 +69,13 @@ theorem contactAngle_of_localMin {sv sl lv θ : ℝ} {a : ℝ → ℝ}
     contactAngle sv sl lv = θ := by
   simp [contactAngle, youngEquation_of_localMin ha hm, hlv.ne', Real.arccos_cos hθ.1 hθ.2]
 
+/-- Solid–vapor tension minus the cost of the two film interfaces. -/
 def spreadingCoefficient (sv sl lv : ℝ) : ℝ := sv - (sl + lv)
 
 /-- Energy change on covering area A of dry solid with a flat film. -/
 def filmEnergyChange (sv sl lv A : ℝ) : ℝ := sl * A + lv * A - sv * A
 
+/-- A film of any strictly positive area has nonpositive energy change. -/
 def CompleteWetting (sv sl lv : ℝ) : Prop := ∀ A > 0, filmEnergyChange sv sl lv A ≤ 0
 
 theorem filmEnergyChange_eq (sv sl lv A : ℝ) :
@@ -167,14 +188,23 @@ theorem jurin_height {lv dp k θ ρ g r h : ℝ} (hρ : 0 < ρ) (hg : 0 < g) (hr
 
 /-- Static tube data with the material contact angle and a hydrostatic column. -/
 structure ModelAssumptions where
+  /-- Solid–vapor interfacial tension. -/
   sv : ℝ
+  /-- Solid–liquid interfacial tension. -/
   sl : ℝ
+  /-- Liquid–vapor interfacial tension. -/
   lv : ℝ
+  /-- Liquid density in the hydrostatic balance. -/
   density : ℝ
+  /-- Gravitational acceleration. -/
   gravity : ℝ
+  /-- Inner radius of the capillary. -/
   radius : ℝ
+  /-- Signed capillary rise. -/
   height : ℝ
+  /-- Pressure difference across the interface. -/
   pressureJump : ℝ
+  /-- Signed curvature entering the pressure balance. -/
   curvature : ℝ
   tension_pos : 0 < lv
   density_pos : 0 < density

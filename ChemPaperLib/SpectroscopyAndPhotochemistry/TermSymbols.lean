@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization
 import Mathlib.Data.Nat.Dist
 
@@ -16,6 +21,17 @@ filling the maximum-spin p³ term has only one allowed level.
 
 Reference: P. Atkins and R. Friedman, *Molecular Quantum Mechanics*, 5th ed.
 (2011), Ch. 7.
+
+## ModelAssumptions
+
+- **Premise structure**: `Term` (2 local fields — `L`, `twoS`; no parent).
+- **Physical idealizations**: Orbital and spin angular momenta couple in the LS limit.
+- **Validity regime**: Natural `L` and doubled spin encode dimensionless integer and half-integer
+  labels.
+- **Failure modes**: Strong mixing of distinct terms can invalidate a pure LS assignment without
+  changing the formal count.
+- **Regime-independent results**: Summing the allowed magnetic degeneracies gives the product of
+  orbital and spin dimensions.
 -/
 
 namespace ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols
@@ -24,12 +40,16 @@ open Finset
 
 /-- The orbital and doubled spin labels in the term symbol `⁽²ˢ⁺¹⁾L`. -/
 structure Term where
+  /-- Orbital angular momentum quantum number. -/
   L : ℕ
+  /-- Twice the spin quantum number. -/
   twoS : ℕ
   deriving DecidableEq
 
+/-- Spin multiplicity of the term. -/
 def multiplicity (t : Term) : ℕ := t.twoS + 1
 
+/-- Number of orbital and spin substates before fine splitting. -/
 def dimension (t : Term) : ℕ := (2 * t.L + 1) * multiplicity t
 
 /-- The lowest doubled total angular momentum, |2L − 2S|. -/
@@ -129,8 +149,11 @@ def IsHundGround (l k : ℕ) (terms : Finset Term) (t : Term) (twoJ : ℕ) : Pro
   t ∈ terms ∧ twoJ ∈ allowedTwoJ t ∧ (∀ u ∈ terms, ¬ u < t) ∧
     ∀ j ∈ allowedTwoJ t, ¬ levelPreferred l k j twoJ
 
+/-- Candidate LS terms for two p electrons. -/
 def pTwoTerms : Finset Term := {⟨0, 0⟩, ⟨1, 2⟩, ⟨2, 0⟩}
+/-- Candidate LS terms for three p electrons. -/
 def pThreeTerms : Finset Term := {⟨0, 3⟩, ⟨2, 1⟩, ⟨1, 1⟩}
+/-- Candidate LS terms for two d electrons. -/
 def dTwoTerms : Finset Term := {⟨0, 0⟩, ⟨2, 0⟩, ⟨4, 0⟩, ⟨1, 2⟩, ⟨3, 2⟩}
 
 /-- p² selects ³P₀. -/

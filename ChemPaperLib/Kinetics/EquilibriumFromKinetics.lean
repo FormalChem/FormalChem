@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Kinetics.ReversibleFirstOrder
 import ChemPaperLib.Kinetics.MassAction
 
@@ -25,6 +30,7 @@ open scoped BigOperators
 /-- The upstream first-order model supplies precisely the two positive coefficients. -/
 abbrev RatePair := ReversibleFirstOrder.ModelAssumptions
 
+/-- Forward rate coefficient divided by the reverse rate coefficient. -/
 def equilibriumConstant (k : RatePair) : ℝ := k.kf / k.kr
 
 private theorem constant_pos (k : RatePair) : 0 < equilibriumConstant k :=
@@ -41,7 +47,8 @@ private theorem monomial_pos (α : S → ℕ) {c : S → ℝ} (hc : IsPos c) : 0
 /-- The two opposing elementary fluxes agree exactly at the kinetic equilibrium quotient. -/
 theorem detailed_balance_iff_quotient (k : RatePair) (α β : S → ℕ) {c : S → ℝ} (hc : IsPos c) :
     k.kf * monomial α c = k.kr * monomial β c ↔ reactionQuotient α β c = equilibriumConstant k := by
-  rw [reactionQuotient, equilibriumConstant, div_eq_div_iff (monomial_pos α hc).ne' k.reverse_pos.ne']
+  rw [reactionQuotient, equilibriumConstant,
+      div_eq_div_iff (monomial_pos α hc).ne' k.reverse_pos.ne']
   constructor <;> intro h <;> linarith only [h]
 
 /-- Standard Gibbs energy inferred from a dimensionless equilibrium constant. -/
@@ -93,7 +100,8 @@ def reversed (k : RatePair) : RatePair := ⟨k.kr, k.kf, k.reverse_pos, k.forwar
 
 theorem reversal (k : RatePair) (R T : ℝ) :
     equilibriumConstant (reversed k) = (equilibriumConstant k)⁻¹ ∧
-    standardGibbs R T (equilibriumConstant (reversed k)) = -standardGibbs R T (equilibriumConstant k) := by
+    standardGibbs R T (equilibriumConstant (reversed k)) = -standardGibbs R T
+        (equilibriumConstant k) := by
   have hk : equilibriumConstant (reversed k) = (equilibriumConstant k)⁻¹ := by
     simp [equilibriumConstant, reversed]
   exact ⟨hk, by rw [hk, standardGibbs, standardGibbs, Real.log_inv]; ring⟩

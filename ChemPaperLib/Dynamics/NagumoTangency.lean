@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -8,6 +13,18 @@ import Mathlib.Tactic
 
 Time is restricted to the interval of existence. The positive tangent cone
 uses nonnegative dilations of displacements from the base point.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (3 local fields — `closed`, `convex`, `regular`; no
+  parent).
+- **Physical idealizations**: A locally Lipschitz field evolves on a closed convex constraint set.
+- **Validity regime**: Forward invariance concerns only the solution’s interval of existence. No
+  scale separation is assumed.
+- **Failure modes**: At a boundary point an outward velocity outside the tangent cone precludes
+  invariance for a solution starting there.
+- **Regime-independent results**: The tangent condition for a confined differentiable curve
+  follows from its one-sided difference quotients.
 -/
 
 namespace ChemPaperLib.Dynamics.NagumoTangency
@@ -87,9 +104,10 @@ theorem nearest_inner_nonpos (hnear : infDist x S = dist x y)
 theorem invariant_of_nearest_inner (hc : IsClosed S) (hF : LocallyLipschitz F)
     (hn : ∀ x y, y ∈ S → infDist x S = dist x y → ⟪x - y, F y⟫ ≤ 0) :
     PositivelyInvariant S F := by
-  intro T hT u hu hd
+  intro T _ u hu hd
   have hcont : ContinuousOn u (Icc 0 T) := fun t ht ↦ (hd t ht).continuousWithinAt
-  obtain ⟨R, hR, hball⟩ := (isCompact_Icc.image_of_continuousOn hcont).isBounded.subset_closedBall_lt
+  obtain ⟨R, hR, hball⟩ :=
+      (isCompact_Icc.image_of_continuousOn hcont).isBounded.subset_closedBall_lt
     0 (u 0)
   obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
     (isCompact_closedBall (u 0) (2 * R)) hF.locallyLipschitzOn
@@ -302,7 +320,8 @@ example : ModelAssumptions (Iic (0 : ℝ)) (fun _ ↦ (1 : ℝ)) :=
 theorem modelAssumptions_bridge (h : ModelAssumptions S F) :
     (PositivelyInvariant S F ↔ ∀ x ∈ frontier S, F x ∈ posTangentConeAt S x) ∧
     (PositivelyInvariant S F ↔ ∀ x ∈ S, ∀ l : E →L[ℝ] ℝ, IsMaxOn l S x → l (F x) ≤ 0) :=
-  ⟨invariant_iff_boundary_tangent h.closed h.regular, invariant_iff_support h.closed h.convex h.regular⟩
+  ⟨invariant_iff_boundary_tangent h.closed h.regular,
+      invariant_iff_support h.closed h.convex h.regular⟩
 
 end ChemPaperLib.Dynamics.NagumoTangency
 

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
@@ -21,6 +26,19 @@ vibrational space; a Cartesian Hessian can also have zero frequencies.
 Reference: Wilson, Decius and Cross, Molecular Vibrations: The Theory of
 Infrared and Raman Vibrational Spectra (1955), Ch. 4. The quadratic model
 excludes anharmonicity, Coriolis coupling and higher-order mode mixing.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (5 local fields — `position`, `mass`, `mass_pos`,
+  `force`, `force_psd`; no parent).
+- **Physical idealizations**: Rigid motion separates from harmonic motion using the mass inner
+  product.
+- **Validity regime**: Positive masses and a positive semidefinite force matrix support real
+  normal frequencies. Linear configurations require two distinct sites.
+- **Failure modes**: A zero mass makes the mass metric degenerate. Collinearity removes a
+  rotational direction for distinct sites.
+- **Regime-independent results**: The rigid velocity space is a linear image independent of the
+  force constants.
 -/
 
 namespace ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
@@ -30,7 +48,9 @@ noncomputable section
 open Matrix Module
 open scoped Matrix BigOperators
 
+/-- Three Cartesian components of a spatial vector. -/
 abbrev Vec3 := Fin 3 → ℝ
+/-- Cartesian components indexed by nucleus and coordinate. -/
 abbrev Cartesian (N : ℕ) := Fin N × Fin 3 → ℝ
 
 variable {N : ℕ}
@@ -45,6 +65,7 @@ def rigidVelocity (r : Fin N → Vec3) : Vec3 × Vec3 →ₗ[ℝ] Cartesian N wh
     funext ia
     simp [map_smul, mul_add]
 
+/-- Space of velocities induced by rigid motions. -/
 def rigidSubspace (r : Fin N → Vec3) := LinearMap.range (rigidVelocity r)
 
 /-- Two bonds from the same site span a plane. -/
@@ -136,6 +157,7 @@ theorem rigid_finrank_linear {r : Fin N → Vec3} (hr : LinearGeometry r) :
 def nuclearMass (m : Fin N → ℝ) : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ :=
   diagonal fun ia => m ia.1
 
+/-- Mass-orthogonal complement of the rigid velocities. -/
 def vibrationalSubspace (m : Fin N → ℝ) (r : Fin N → Vec3) :=
   (nuclearMass m).toBilin'.orthogonal (rigidSubspace r)
 
@@ -174,8 +196,10 @@ def massWeight {m : ι → ℝ} (hm : ∀ i, 0 < m i) : (ι → ℝ) ≃ₗ[ℝ]
   map_add' v w := funext fun i => by simp [mul_add]
   map_smul' c v := funext fun i => by simp [mul_left_comm]
 
+/-- Diagonal matrix of reciprocal square roots of masses. -/
 def inverseSqrtMass (m : ι → ℝ) := diagonal fun i => (√(m i))⁻¹
 
+/-- Force matrix scaled by inverse square root masses on both sides. -/
 def weightedHessian (m : ι → ℝ) (F : Matrix ι ι ℝ) :=
   inverseSqrtMass m * F * inverseSqrtMass m
 
@@ -232,6 +256,7 @@ def normalBasis {m : ι → ℝ} (hm : ∀ i, 0 < m i) {F : Matrix ι ι ℝ}
   (weightedHessian_isHermitian m hF).eigenvectorBasis.toBasis.map
     ((WithLp.linearEquiv 2 ℝ (ι → ℝ)).trans (massWeight hm).symm)
 
+/-- Eigenvalues of the Hermitian mass-weighted Hessian. -/
 def normalEigenvalue (m : ι → ℝ) {F : Matrix ι ι ℝ} (hF : F.IsHermitian) :=
   (weightedHessian_isHermitian m hF).eigenvalues
 
@@ -322,9 +347,12 @@ theorem harmonic_hamiltonian_decoupled {m : ι → ℝ} (hm : ∀ i, 0 < m i)
 
 /-- Nuclear geometry, inertial parameters, and the Cartesian Hessian at a minimum. -/
 structure ModelAssumptions (N : ℕ) where
+  /-- Equilibrium position of each nucleus. -/
   position : Fin N → Vec3
+  /-- Mass of each nucleus. -/
   mass : Fin N → ℝ
   mass_pos : ∀ i, 0 < mass i
+  /-- Cartesian force-constant matrix. -/
   force : Matrix (Fin N × Fin 3) (Fin N × Fin 3) ℝ
   force_psd : force.PosSemidef
 

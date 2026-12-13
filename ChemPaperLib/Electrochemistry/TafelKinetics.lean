@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Electrochemistry.ButlerVolmer
 import Mathlib.Tactic
@@ -21,6 +26,20 @@ overpotential above a stated threshold. One-electron single-step kinetics with a
 coefficient and no mass transport is assumed; multistep mechanisms with a shifting
 rate-determining step, porous electrodes and bubble coverage are excluded, and the current is
 written in arbitrary units so that only dimensionless current ratios are used.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (5 local fields — `i0`, `i0_pos`, `alpha`,
+  `alpha_pos`, `alpha_lt_one`; extends `ThermalState`, `FaradayConstant` with 6 inherited fields —
+  `T`, `T_pos`, `R`, `R_pos`, `F`, `F_pos`).
+- **Physical idealizations**: The anodic and reverse Butler–Volmer branches share one exchange
+  current.
+- **Validity regime**: For positive `T` and `i0` with `0 < alpha < 1`, the anodic limit takes
+  `F * η / (R * T)` to positive infinity.
+- **Failure modes**: At zero overpotential the branches cancel and net current has no physical
+  logarithm.
+- **Regime-independent results**: Factoring out the forward exponential gives the exact reverse
+  correction at finite bias.
 -/
 
 namespace ChemPaperLib.Electrochemistry.TafelKinetics
@@ -51,8 +70,10 @@ noncomputable def exchangeCurrentFromIntercept (iRef b : ℝ) : ℝ := iRef * Re
 
 /-- Data for a one-electron single-step electrode reaction. -/
 structure ModelAssumptions extends ThermalState, FaradayConstant where
+  /-- Exchange current. -/
   i0 : ℝ
   i0_pos : 0 < i0
+  /-- Anodic transfer coefficient. -/
   alpha : ℝ
   alpha_pos : 0 < alpha
   alpha_lt_one : alpha < 1
@@ -85,7 +106,8 @@ private theorem net_div_forward {k0 alpha f eta : ℝ} (hk0 : 0 < k0) :
 
 theorem netAnodicCurrent_ratio_tendsto_one {k0 alpha f : ℝ} (hk0 : 0 < k0) (hf : 0 < f) :
     Tendsto
-      (fun eta => netAnodicCurrent k0 alpha f eta / ChemPaperLib.Electrochemistry.bvForward k0 alpha f eta)
+      (fun eta => netAnodicCurrent k0 alpha f eta /
+          ChemPaperLib.Electrochemistry.bvForward k0 alpha f eta)
       atTop (nhds 1) := by
   simp only [net_div_forward hk0]
   simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub (decay_tendsto_zero hf)

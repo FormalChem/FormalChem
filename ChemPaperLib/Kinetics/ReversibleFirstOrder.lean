@@ -1,9 +1,24 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Kinetics.FirstOrderRateLaws
 
 /-!
 # Reversible first-order reaction and approach to equilibrium
 
 ## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (4 local fields — `kf`, `kr`, `forward_pos`,
+  `reverse_pos`; no parent).
+- **Physical idealizations**: A closed batch interconverts two species by first-order reactions at
+  constant volume.
+- **Validity regime**: Positive coefficients give a positive relaxation rate and dimensionless
+  time `(kf + kr) * t`.
+- **Failure modes**: If both rates vanish every composition is stationary, including distinct
+  states at fixed total.
+- **Regime-independent results**: Opposite species derivatives cancel independently of rate signs.
 
 In a closed batch at constant volume and temperature, A and B interconvert with
 constant positive forward and reverse rate coefficients. Each directional flux is
@@ -21,7 +36,9 @@ open Filter Topology
 
 /-- Positive rate coefficients for the forward and reverse steps. -/
 structure ModelAssumptions where
+  /-- Forward first-order coefficient. -/
   kf : ℝ
+  /-- Reverse first-order coefficient. -/
   kr : ℝ
   forward_pos : 0 < kf
   reverse_pos : 0 < kr

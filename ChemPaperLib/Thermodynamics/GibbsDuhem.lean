@@ -1,5 +1,27 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Thermodynamics.OpenThermodynamics
 import Mathlib.Analysis.Calculus.Deriv.Mul
+
+/-!
+# Gibbs–Duhem relation
+
+## ModelAssumptions
+
+- **Premise structure**: `ExtensiveOn` (3 local fields — `isOpen`, `smul_mem`, `map_smul`; no
+  parent).
+- **Physical idealizations**: Internal energy is homogeneous of degree one under joint scaling of
+  extensive variables.
+- **Validity regime**: The open domain is stable under all positive dimensionless scale factors.
+  Derivative identities require the stated regularity.
+- **Failure modes**: A quadratic energy scales with the square of the factor and can violate the
+  degree-one Euler identity.
+- **Regime-independent results**: Differentiation along a ray pairs the differential with its
+  direction without assuming extensivity.
+-/
 
 namespace ChemPaperLib.Thermodynamics.GibbsDuhem
 

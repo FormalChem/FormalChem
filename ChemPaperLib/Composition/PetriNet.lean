@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Kinetics.Network
 import Mathlib.Data.Matrix.Mul
 
@@ -7,6 +12,18 @@ import Mathlib.Data.Matrix.Mul
 A firing consumes its input multiset and produces its output multiset while
 preserving the remaining tokens. The signed state equation is derived from
 this rule along executable lists of transitions.
+
+## ModelAssumptions
+
+- **Premise structure**: `Net` (2 local fields — `input`, `output`; no parent). `ModelAssumptions`
+  (7 local fields — `net`, `initial`, `finalMarking`, `sequence`, `execution`, `weight`,
+  `invariant`; no parent).
+- **Physical idealizations**: A firing consumes and produces exact token multisets.
+- **Validity regime**: Finite places and transitions use natural token counts and integer changes.
+- **Failure modes**: A transition demanding more tokens than available cannot fire, even if a
+  formal state equation has a solution.
+- **Regime-independent results**: The incidence matrix is the signed output minus input
+  independently of reachability.
 -/
 
 namespace ChemPaperLib.Composition.PetriNet
@@ -14,10 +31,14 @@ namespace ChemPaperLib.Composition.PetriNet
 open Matrix
 open ChemPaperLib.Kinetics
 
+/-- Token count at each place. -/
 abbrev Marking (P : Type*) := P → ℕ
 
+/-- Finite net specified by its consumption and production matrices. -/
 structure Net (P T : Type*) [Fintype P] [Fintype T] where
+  /-- Tokens consumed at each place by each transition. -/
   input : Matrix P T ℕ
+  /-- Tokens produced at each place by each transition. -/
   output : Matrix P T ℕ
 
 variable {P T : Type*} [Fintype P] [Fintype T]
@@ -26,18 +47,23 @@ variable {P T : Type*} [Fintype P] [Fintype T]
 def Fire (N : Net P T) (m : Marking P) (t : T) (n : Marking P) : Prop :=
   ∃ rest : Marking P, m = N.input.col t + rest ∧ n = N.output.col t + rest
 
+/-- Existence of a successor marking under one firing. -/
 def Enabled (N : Net P T) (m : Marking P) (t : T) : Prop := ∃ n, Fire N m t n
 
+/-- Signed production minus consumption matrix. -/
 def incidence (N : Net P T) : Matrix P T ℤ :=
   fun p t => (N.output p t : ℤ) - N.input p t
 
+/-- Token counts cast to integers. -/
 def signedMarking (m : Marking P) : P → ℤ := fun p => m p
 
+/-- Execution of a list of transitions between two markings. -/
 inductive Fires (N : Net P T) : Marking P → List T → Marking P → Prop where
   | nil (m : Marking P) : Fires N m [] m
   | cons {m k n : Marking P} {t : T} {ts : List T} :
       Fire N m t k → Fires N k ts n → Fires N m (t :: ts) n
 
+/-- Existence of an executable list connecting two markings. -/
 def Reachable (N : Net P T) (m n : Marking P) : Prop := ∃ ts, Fires N m ts n
 
 variable {N : Net P T} {m k n : Marking P} {t : T} {ts us : List T}
@@ -87,8 +113,10 @@ theorem reachable_add (h : Reachable N m n) (d : Marking P) : Reachable N (m + d
   obtain ⟨xs, hx⟩ := h
   exact ⟨xs, fires_add hx d⟩
 
+/-- Place weights annihilating the incidence matrix on the left. -/
 def IsPInvariant (N : Net P T) (w : P → ℤ) : Prop := vecMul w (incidence N) = 0
 
+/-- Transition vector annihilated by the incidence matrix. -/
 def IsTInvariant (N : Net P T) (v : T → ℤ) : Prop := (incidence N).mulVec v = 0
 
 section Counts
@@ -117,14 +145,18 @@ theorem fires_stateEquation (h : Fires N m ts n) :
     rw [firingCount_cons, Matrix.mulVec_add, Matrix.mulVec_single_one, ih, fire_state step,
       add_assoc]
 
+omit [DecidableEq T] in
 /-- Displacement belongs to the integer image of the stoichiometric matrix. -/
 theorem reachable_mem_stoichCoset (h : Reachable N m n) :
     signedMarking n - signedMarking m ∈ Set.range (incidence N).mulVec := by
+  classical
   obtain ⟨xs, hx⟩ := h
   exact ⟨firingCount xs, by rw [fires_stateEquation hx, add_sub_cancel_left]⟩
 
+omit [DecidableEq T] in
 theorem pInvariant_conserved {w : P → ℤ} (hw : IsPInvariant N w) (h : Reachable N m n) :
     dotProduct w (signedMarking n) = dotProduct w (signedMarking m) := by
+  classical
   obtain ⟨xs, hx⟩ := h
   rw [fires_stateEquation hx, dotProduct_add, Matrix.dotProduct_mulVec, hw, zero_dotProduct,
     add_zero]
@@ -146,6 +178,7 @@ section ReactionNetworks
 
 variable {C : Type*} [Fintype C] [DecidableEq P] [DecidableEq C] [DecidableEq T]
 
+/-- Petri net with the reactant and product multisets of a reaction network. -/
 def ofReactionNetwork (R : ReactionNetwork P C T) : Net P T where
   input p t := R.complexVec (R.source t) p
   output p t := R.complexVec (R.target t) p
@@ -168,7 +201,7 @@ theorem reaction_reachable_mem_stoichSubspace (R : ReactionNetwork P C T)
   | nil =>
     simp only [sub_self]
     exact R.stoichSubspace.zero_mem
-  | @cons a b c u us step _ ih =>
+  | @cons a b c u _ step _ ih =>
     have hstep (p : P) : (b p : ℝ) - a p = R.rxnVec u p := by
       have hInt := congrFun (fire_state step) p
       change (b p : ℤ) = a p + incidence (ofReactionNetwork R) p u at hInt
@@ -182,12 +215,18 @@ theorem reaction_reachable_mem_stoichSubspace (R : ReactionNetwork P C T)
 
 end ReactionNetworks
 
+/-- Executable firing sequence equipped with a conserved place weight. -/
 structure ModelAssumptions (P T : Type*) [Fintype P] [Fintype T] where
+  /-- Net in which the sequence fires. -/
   net : Net P T
+  /-- Starting token counts. -/
   initial : Marking P
+  /-- Token counts after the execution. -/
   finalMarking : Marking P
+  /-- Ordered list of fired transitions. -/
   sequence : List T
   execution : Fires net initial sequence finalMarking
+  /-- Integer weight assigned to each place. -/
   weight : P → ℤ
   invariant : IsPInvariant net weight
 

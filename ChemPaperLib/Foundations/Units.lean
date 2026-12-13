@@ -1,40 +1,67 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Tactic.Ring
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Group.Pi.Basic
+
+/-!
+# Base dimensions and units
+-/
 
 namespace ChemPaperLib.Foundations.Units
 
 noncomputable section
 
+/-- Primitive dimensions indexing the exponent vector. -/
 inductive BaseDimension
   | length | mass | time | current | temperature | amount | luminousIntensity
   deriving DecidableEq
 
+/-- Rational exponent of each base dimension. -/
 abbrev Dimension := BaseDimension → ℚ
 
+/-- Unit exponent vector for one base dimension. -/
 def base (b : BaseDimension) : Dimension := fun i => if i = b then 1 else 0
 
+/-- Dimension of cubed length. -/
 def Volume : Dimension := 3 • base .length
+/-- Amount of substance per volume. -/
 def Concentration : Dimension := base .amount - Volume
+/-- Concentration change per unit time. -/
 def ReactionRate : Dimension := Concentration - base .time
+/-- Energy per electric charge. -/
 def ElectricPotential : Dimension := base .mass + 2 • base .length - 3 • base .time - base .current
+/-- Energy per amount of substance. -/
 def MolarEnergy : Dimension := base .mass + 2 • base .length - 2 • base .time - base .amount
 
+/-- Electric current times duration. -/
 def Charge : Dimension := base .current + base .time
+/-- Mass times squared length divided by squared time. -/
 def Energy : Dimension := base .mass + 2 • base .length - 2 • base .time
+/-- Energy per absolute temperature. -/
 def Entropy : Dimension := Energy - base .temperature
+/-- Entropy per amount of substance. -/
 def MolarEntropy : Dimension := Entropy - base .amount
+/-- Energy times duration. -/
 def Action : Dimension := Energy + base .time
+/-- Charge per amount of substance. -/
 def MolarCharge : Dimension := Charge - base .amount
+/-- Inverse dimension of amount of substance. -/
 def ReciprocalAmount : Dimension := -base .amount
 
+/-- Real magnitude indexed by its physical dimension. -/
 @[ext] structure Quantity (d : Dimension) where
+  /-- Numerical magnitude of the quantity. -/
   value : ℝ
 
 namespace Quantity
 
 variable {d e : Dimension}
 
+/-- Transport a quantity along equality of dimensions without changing its magnitude. -/
 def cast (h : d = e) (q : Quantity d) : Quantity e :=
   have _ := h
   ⟨q.value⟩
@@ -78,12 +105,18 @@ theorem reciprocalAmount_add_entropy : ReciprocalAmount + Entropy = MolarEntropy
 theorem reciprocalAmount_add_charge : ReciprocalAmount + Charge = MolarCharge := by
   rw [ReciprocalAmount, MolarCharge, sub_eq_add_neg, add_comm]
 
+/-- Exact SI Avogadro constant in reciprocal moles. -/
 def avogadroConstant : Quantity ReciprocalAmount := ⟨(602214076 : ℝ) * (10 : ℝ) ^ (15 : ℕ)⟩
+/-- Exact SI Boltzmann constant in joules per kelvin. -/
 def boltzmannConstant : Quantity Entropy := ⟨(1380649 : ℝ) / (10 : ℝ) ^ (29 : ℕ)⟩
+/-- Exact elementary charge in coulombs. -/
 def elementaryCharge : Quantity Charge := ⟨(1602176634 : ℝ) / (10 : ℝ) ^ (28 : ℕ)⟩
+/-- Exact Planck constant in joule seconds. -/
 def planckConstant : Quantity Action := ⟨(662607015 : ℝ) / (10 : ℝ) ^ (42 : ℕ)⟩
+/-- Molar gas constant from the Avogadro and Boltzmann constants. -/
 def gasConstant : Quantity MolarEntropy :=
   Quantity.cast reciprocalAmount_add_entropy (avogadroConstant * boltzmannConstant)
+/-- Faraday constant from the Avogadro constant and elementary charge. -/
 def faradayConstant : Quantity MolarCharge :=
   Quantity.cast reciprocalAmount_add_charge (avogadroConstant * elementaryCharge)
 

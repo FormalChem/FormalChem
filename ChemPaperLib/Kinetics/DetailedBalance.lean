@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Kinetics.EquilibriumFromKinetics
 import ChemPaperLib.Dynamics.DetailedBalance
 import Mathlib.LinearAlgebra.Matrix.Dual
@@ -36,15 +41,19 @@ variable {S C R : Type*} [Fintype S] [Fintype C] [Fintype R]
 /-- The linear map whose columns are the oriented reaction vectors. -/
 abbrev stoichMap := ReactionNetwork.columnMap N.rxnVec
 
+/-- Forward rate coefficient times the source monomial. -/
 def forwardFlux (x : S → ℝ) (r : R) : ℝ :=
   (k r).kf * monomial (N.complexVec (N.source r)) x
 
+/-- Reverse rate coefficient times the target monomial. -/
 def reverseFlux (x : S → ℝ) (r : R) : ℝ :=
   (k r).kr * monomial (N.complexVec (N.target r)) x
 
+/-- Strictly positive state with matched directional fluxes at each reaction. -/
 def Balanced (x : S → ℝ) : Prop :=
   IsPos x ∧ ∀ r, forwardFlux N k x r = reverseFlux N k x r
 
+/-- Species velocity induced by the signed net reaction fluxes. -/
 def velocity (x : S → ℝ) : S → ℝ :=
   stoichMap N (forwardFlux N k x - reverseFlux N k x)
 
@@ -55,10 +64,12 @@ def directedChannels : ReactionNetwork S C (R ⊕ R) where
   source := Sum.elim N.source N.target
   target := Sum.elim N.target N.source
 
+/-- Rate assignment on separate copies of forward and reverse reactions. -/
 def directedRates : Rates (R ⊕ R) := Sum.elim (fun r => (k r).kf) (fun r => (k r).kr)
 
 theorem balanced_iff_directedChannels (x : S → ℝ) :
-    Balanced N k x ↔ (directedChannels N).IsChannelDetailedBalanced Sum.swap (directedRates k) x := by
+    Balanced N k x ↔ (directedChannels N).IsChannelDetailedBalanced Sum.swap
+        (directedRates k) x := by
   constructor
   · rintro ⟨hp, h⟩
     refine ⟨hp, (fun r => by cases r <;> rfl), ?_⟩
@@ -79,11 +90,14 @@ theorem velocity_eq_massActionVF (x : S → ℝ) :
   simp only [hr, smul_neg, Finset.sum_neg_distrib, sub_eq_add_neg]
   rfl
 
+/-- Natural logarithm of a reaction equilibrium constant. -/
 def logConstant (r : R) : ℝ := Real.log (equilibriumConstant (k r))
 
+/-- Log equilibrium constants annihilate every stoichiometric cycle. -/
 def LogCycleCondition : Prop :=
   ∀ v ∈ LinearMap.ker (stoichMap N), dotProduct (logConstant k) v = 0
 
+/-- Equilibrium constants raised to cycle coefficients have product one. -/
 def ProductCycleCondition : Prop :=
   ∀ v ∈ LinearMap.ker (stoichMap N), ∏ r, equilibriumConstant (k r) ^ v r = 1
 
@@ -154,7 +168,8 @@ theorem logCycle_iff_productCycle : LogCycleCondition N k ↔ ProductCycleCondit
   constructor
   · intro h v hv
     exact Real.eq_one_of_pos_of_log_eq_zero
-      (Finset.prod_pos fun r _ => Real.rpow_pos_of_pos (constant_pos k r) _) ((eqn v).trans (h v hv))
+      (Finset.prod_pos fun r _ =>
+          Real.rpow_pos_of_pos (constant_pos k r) _) ((eqn v).trans (h v hv))
   · intro h v hv
     rw [← eqn, h v hv, Real.log_one]
 
@@ -320,7 +335,8 @@ private theorem triangle_balance (rates : Fin 3 → RatePair) (x : Fin 3 → ℝ
       (rates 0).kf * x 0 = (rates 0).kr * x 1 ∧
       (rates 1).kf * x 1 = (rates 1).kr * x 2 ∧
       (rates 2).kf * x 2 = (rates 2).kr * x 0 := by
-  simp only [Balanced, forwardFlux, reverseFlux, triangle_monomial, Fin.forall_fin_succ, IsEmpty.forall_iff, and_true]
+  simp only [Balanced, forwardFlux, reverseFlux, triangle_monomial,
+      Fin.forall_fin_succ, IsEmpty.forall_iff, and_true]
   rfl
 
 /-- On the actual triangle network the full set of real cycle conditions
@@ -347,7 +363,8 @@ def triangleGenerator (rates : Fin 3 → RatePair) : Matrix (Fin 3) (Fin 3) ℝ 
 
 /-- The chemical cycle condition implies equality of the forward and reverse
 walk weights for every closed walk of this unimolecular generator. -/
-theorem triangle_closed_walks (rates : Fin 3 → RatePair) (h : ProductCycleCondition triangle rates) :
+theorem triangle_closed_walks (rates : Fin 3 → RatePair)
+    (h : ProductCycleCondition triangle rates) :
     Dynamics.DetailedBalance.CycleCriterion (triangleGenerator rates) := by
   obtain ⟨x, hx⟩ := (exists_balanced_iff_productCycle triangle rates).mpr h
   obtain ⟨hp, hab, hbc, hca⟩ := (triangle_balance rates x).mp hx

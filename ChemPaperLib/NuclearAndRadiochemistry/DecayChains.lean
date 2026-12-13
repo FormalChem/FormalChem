@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -7,6 +12,17 @@ import Mathlib.Tactic
 # Serial radioactive decay and the Bateman solutions
 
 ## ModelAssumptions
+
+- **Premise structure**: `SerialChain` (5 local fields — `lam`, `lam_pos`, `N`, `S`, `ode`; no
+  parent).
+- **Physical idealizations**: A closed unbranched chain transfers one nucleus per decay to the
+  next member.
+- **Validity regime**: Positive rates define dimensionless times `lam i * t`. Distinct-rate
+  formulas use nonzero rate differences.
+- **Failure modes**: Coincident rates make divided differences singular and require a separate
+  limiting expression.
+- **Regime-independent results**: Summing the balance equations cancels the internal fluxes even
+  at coincident rates.
 
 Every radioactive species undergoes first-order decay at a constant positive rate.
 Each decay produces exactly one nucleus of the next species. The terminal daughter
@@ -38,9 +54,12 @@ def chainRate {n : ℕ} (lam : Fin (n + 1) → ℝ) (N : Fin (n + 1) → ℝ →
 
 /-- A chain with indices zero through n for the radioactive species and a stable sink S. -/
 structure SerialChain (n : ℕ) where
+  /-- Decay constant of each radioactive member. -/
   lam : Fin (n + 1) → ℝ
   lam_pos : ∀ k, 0 < lam k
+  /-- Population trajectory of each radioactive member. -/
   N : Fin (n + 1) → ℝ → ℝ
+  /-- Population of the stable terminal daughter over time. -/
   S : ℝ → ℝ
   ode : ∀ t, (∀ k, HasDerivAt (N k) (chainRate lam N k t) t) ∧
     HasDerivAt S (lam (Fin.last n) * N (Fin.last n) t) t
@@ -351,7 +370,8 @@ theorem activityRatio_diverges_of_gt {a b P : ℝ} (hb : 0 < b) (hba : b < a) (h
     Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop (sub_pos.2 hba))
   have hp : Tendsto (fun t => batemanN2 a b P 0 t / batemanN1 a P t) atTop atTop := by
     simp_rw [population_ratio_eq hP]
-    have hd := (tendsto_atTop_add_const_right _ (-1) he).const_mul_atTop (div_pos ha (sub_pos.mpr hba))
+    have hd := (tendsto_atTop_add_const_right _
+        (-1) he).const_mul_atTop (div_pos ha (sub_pos.mpr hba))
     convert hd using 1
     funext t
     rw [show b - a = -(a - b) by ring, div_neg]

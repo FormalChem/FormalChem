@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
 import ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir
 
@@ -11,6 +16,18 @@ adsorption of B and diffusion of A to the impact site. For comparison, the binar
 Langmuir-Hinshelwood step requires both adsorbates on competing sites.
 
 Reference: G. C. Bond, Catalysis by Metals (1962), Academic Press, Ch. 3.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (14 local fields — `k`, `ka`, `kd`, `pA`, `pB`,
+  `theta`, `vacant`, `k_pos`, `ka_pos`, `kd_pos`, `pA_pos`, `pB_pos`, `site_balance`,
+  `adsorption_balance`; no parent).
+- **Physical idealizations**: An incident B molecule reacts directly with A occupying one
+  equilibrated site.
+- **Validity regime**: Positive rate coefficients and pressures give a positive adsorption ratio
+  `ka * pA / kd`.
+- **Failure modes**: At zero B pressure the collision rate vanishes even on a populated surface.
+- **Regime-independent results**: At fixed A coverage the impact law is linear in B pressure.
 -/
 
 namespace ChemPaperLib.SurfaceAndCatalysis.EleyRideal
@@ -32,12 +49,19 @@ def langmuirHinshelwoodRate (k KA KB pA pB : ℝ) : ℝ :=
 
 /-- Microscopic rate constants, operating pressures and the equilibrium site balance. -/
 structure ModelAssumptions where
+  /-- Collision reaction coefficient for incident B. -/
   k : ℝ
+  /-- Adsorption coefficient of A. -/
   ka : ℝ
+  /-- Desorption coefficient of A. -/
   kd : ℝ
+  /-- Partial pressure of A. -/
   pA : ℝ
+  /-- Partial pressure of B. -/
   pB : ℝ
+  /-- Fraction of sites occupied by A. -/
   theta : ℝ
+  /-- Fraction of unoccupied sites. -/
   vacant : ℝ
   k_pos : 0 < k
   ka_pos : 0 < ka

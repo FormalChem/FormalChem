@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.QuantumChemistry.SlaterDeterminant
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -10,8 +15,19 @@ import Mathlib.Data.Nat.Factorial.DoubleFactorial
 
 ## ModelAssumptions
 
+- **Premise structure**: `ModelAssumptions` (4 local fields — `exponent`, `exponent_pos`,
+  `position`, `angular`; no parent).
+- **Physical idealizations**: Cartesian polynomial factors multiply unnormalized Gaussian
+  primitives.
+- **Validity regime**: Positive exponents ensure decay and the Boys bound uses a nonnegative
+  dimensionless argument.
+- **Failure modes**: A vanishing sum of exponents leaves no unique weighted product center.
+- **Regime-independent results**: Completing the square is an algebraic identity for nonzero total
+  exponent without any integration hypothesis.
+
 Each primitive has a positive real exponent, a real center and three natural angular indices.
-The Boys bound assumes a nonnegative argument. Unnormalized primitives use Lebesgue measure. The Cartesian
+The Boys bound assumes a nonnegative argument. Unnormalized primitives use Lebesgue measure. The
+Cartesian
 coordinates carry product volume; squared distances use the Euclidean norm. Completing the
 square and translating the polynomial to the product center leave only centered moments.
 Integration by parts gives both the whole-line and finite-interval recurrences.
@@ -27,16 +43,21 @@ noncomputable section
 open MeasureTheory Real Finset
 open scoped BigOperators
 
+/-- Real Cartesian triples. -/
 abbrev Cartesian := Fin 3 → ℝ
 
+/-- Unnormalized Gaussian times a power of the displacement from its center. -/
 def g1D (a A : ℝ) (l : ℕ) (x : ℝ) : ℝ :=
   (x - A) ^ l * exp (-a * (x - A) ^ 2)
 
+/-- Product of the three Cartesian Gaussian factors. -/
 def g3D (a : ℝ) (A : Cartesian) (l : Fin 3 → ℕ) (r : Cartesian) : ℝ :=
   ∏ d, g1D a (A d) (l d) (r d)
 
+/-- Exponent-weighted center of the Gaussian product. -/
 def center (a b A B : ℝ) : ℝ := (a * A + b * B) / (a + b)
 
+/-- Product of the two exponents divided by their sum. -/
 def reducedExponent (a b : ℝ) : ℝ := a * b / (a + b)
 
 /-- Squared Euclidean distance in Cartesian coordinates. -/
@@ -66,8 +87,10 @@ theorem gaussian_product_3D {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B r : Carte
   simp only [← exp_add, distanceSq, mul_sum, ← sum_add_distrib]
   exact congrArg exp (sum_congr rfl fun d _ => complete_square ha hb (A d) (B d) (r d))
 
+/-- Integral of two one-dimensional primitives over the real line. -/
 def overlap1D (a b A B : ℝ) (l m : ℕ) : ℝ := ∫ x, g1D a A l x * g1D b B m x
 
+/-- Integral of two three-dimensional primitives over Cartesian space. -/
 def overlap3D (a b : ℝ) (A B : Cartesian) (l m : Fin 3 → ℕ) : ℝ :=
   ∫ r, g3D a A l r * g3D b B m r
 
@@ -78,12 +101,14 @@ theorem overlap_cartesian (a b : ℝ) (A B : Cartesian) (l m : Fin 3 → ℕ) :
 
 private def kernel (p : ℝ) (n : ℕ) (x : ℝ) := x ^ n * exp (-p * x ^ 2)
 
+/-- Integral of the order-`n` Gaussian moment kernel. -/
 def moment (p : ℝ) (n : ℕ) : ℝ := ∫ x, kernel p n x
 
 private theorem integrable_kernel {p : ℝ} (hp : 0 < p) (n : ℕ) : Integrable (kernel p n) := by
   change Integrable (fun x : ℝ => x ^ n * exp (-p * x ^ 2))
   simpa only [Real.rpow_natCast] using
-    (integrable_rpow_mul_exp_neg_mul_sq hp (show -1 < (n : ℝ) by linarith [Nat.cast_nonneg (α := ℝ) n]))
+    (integrable_rpow_mul_exp_neg_mul_sq hp
+      (show -1 < (n : ℝ) by linarith [Nat.cast_nonneg (α := ℝ) n]))
 
 theorem moment_zero (p : ℝ) : moment p 0 = √(π / p) := by
   simpa [moment, kernel] using integral_gaussian p
@@ -152,8 +177,10 @@ theorem boys_recurrence (m : ℕ) (T : ℝ) :
   have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
     (a := 0) (b := 1) (by fun_prop) (by fun_prop)
     (fun x _ => monomial_deriv n x) (fun x _ => gaussian_deriv T x)
-    (Continuous.intervalIntegrable (by fun_prop) ..) (Continuous.intervalIntegrable (by fun_prop) ..)
-  rw [ibp_left, ibp_right, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at h
+    (Continuous.intervalIntegrable
+        (by fun_prop) ..) (Continuous.intervalIntegrable (by fun_prop) ..)
+  rw [ibp_left, ibp_right, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const_mul] at h
   simp only [one_pow, mul_one, one_mul, zero_pow (Nat.succ_ne_zero n), zero_mul, sub_zero] at h
   unfold boys
   rw [show 2 * (m + 1) = n + 2 by dsimp [n]; omega]
@@ -174,7 +201,8 @@ theorem boys_le {T : ℝ} (hT : 0 ≤ T) (m : ℕ) : boys m T ≤ 1 / (2 * m + 1
   rw [← boys_zero]
   unfold boys kernel
   apply intervalIntegral.integral_mono_on zero_le_one
-    (Continuous.intervalIntegrable (by fun_prop) ..) (Continuous.intervalIntegrable (by fun_prop) ..)
+    (Continuous.intervalIntegrable
+        (by fun_prop) ..) (Continuous.intervalIntegrable (by fun_prop) ..)
   intro x hx
   apply mul_le_mul_of_nonneg_left _ (pow_nonneg hx.1 _)
   apply exp_le_exp.mpr
@@ -251,6 +279,7 @@ theorem moment_eq_closed {p : ℝ} (hp : 0 < p) (n : ℕ) : moment p n = closedM
   · have hn : n = 2 * (n / 2) + 1 := by omega
     exact (congrArg (moment p) hn).trans (moment_odd p (n / 2))
 
+/-- Finite moment expansion of the one-dimensional overlap. -/
 def closedOverlap1D (a b A B : ℝ) (l m : ℕ) : ℝ :=
   exp (-reducedExponent a b * (A - B) ^ 2) *
     momentSum l m (center a b A B - A) (center a b A B - B) (closedMoment (a + b))
@@ -346,9 +375,12 @@ theorem g3D_memLp {a : ℝ} (ha : 0 < a) (A : Cartesian) (l : Fin 3 → ℕ) :
 
 /-- Data of one unnormalized positive-exponent Cartesian primitive. -/
 structure ModelAssumptions where
+  /-- Positive Gaussian exponent. -/
   exponent : ℝ
   exponent_pos : 0 < exponent
+  /-- Center of the primitive. -/
   position : Cartesian
+  /-- Polynomial degree along each Cartesian axis. -/
   angular : Fin 3 → ℕ
 
 /-- The square-integrable representative used by the Slater amplitude. -/

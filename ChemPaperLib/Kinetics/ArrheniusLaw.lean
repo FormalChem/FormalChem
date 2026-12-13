@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -22,10 +27,29 @@ the scope of these exact statements.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Inherited `T` (`K`, `T_pos : 0 < T`) and `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`); pre-exponential factor `A` (rate-constant units, e.g. `s⁻¹` for first-order steps, `A_pos : 0 < A`) and molar activation energy `Ea` (`J·mol⁻¹`, `Ea_pos : 0 < Ea`). The Kramers derivation additionally uses friction `γ` (`s⁻¹`), harmonic well/barrier frequencies `ω₀`, `ωb` (`s⁻¹`), inverse thermal energy `β` (`mol·J⁻¹`), diffusivity `D`, and fugacity `C₀`.
-- **Model choices**: Elementary-step rate constant `arrhenius A Ea R T = A * exp (-(Ea / (R * T)))` with temperature-independent `A` and `Ea`. Lower-level derivations assume either an exponential reactive-mode Boltzmann energy tail (`boltzmannEnergyDensity`, `arrhenius_of_boltzmann_threshold_integral`) or 1D overdamped steady Smoluchowski drift–diffusion over a parabolic barrier (`HasSmoluchowskiFlux`, `kramers_harmonic_escape_eq_arrhenius`), excluding tunneling and `T`-dependent prefactors.
-- **Validity window**: Curvature changes sign at dimensionless barrier `Ea / (R * T) = 2` (`inflectionTemperature Ea R = Ea / (2 * R)`), separating strict convexity for `0 < T < Ea / (2 * R)` (`arrhenius_strictConvexOn_below_inflection`) from strict concavity for `T > Ea / (2 * R)` (`arrhenius_strictConcaveOn_above_inflection`); the Arrhenius formula itself holds for all `T > 0`.
-- **Failure modes**: Dropping `Ea_pos` (`Ea ≤ 0`) breaks `arrhenius_strictMonoOn_of_pos`, `arrhenius_lt_preExp`, `arrhenius_tendsto_zero`, the convexity/concavity split, and `modelAssumptions_bridge` (with `Ea < 0` reversing monotonicity via `arrhenius_strictAntiOn_of_neg`), while `T`-dependent `A` or `Ea` breaks `activationEnergy_recovered` and `arrhenius_unique_of_differential_law`. Even for arbitrary real `Ea`, `arrhenius_pos`, `log_arrhenius`, `arrhenius_hasDerivAt`, `arrhenius_two_temperatures`, and `activationEnergy_recovered` (for `T₁ ≠ T₂`) still hold whenever `A > 0`, `R > 0`, and `T > 0`.
+- **Dimensions and positivity**: Inherited `T` (`K`, `T_pos : 0 < T`) and `R` (`J·mol⁻¹·K⁻¹`,
+  `R_pos : 0 < R`); pre-exponential factor `A` (rate-constant units, e.g. `s⁻¹` for first-order
+  steps, `A_pos : 0 < A`) and molar activation energy `Ea` (`J·mol⁻¹`, `Ea_pos : 0 < Ea`). The
+  Kramers derivation additionally uses friction `γ` (`s⁻¹`), harmonic well/barrier frequencies
+  `ω₀`, `ωb` (`s⁻¹`), inverse thermal energy `β` (`mol·J⁻¹`), diffusivity `D`, and fugacity `C₀`.
+- **Model choices**: Elementary-step rate constant `arrhenius A Ea R T = A * exp (-(Ea / (R * T)))`
+  with temperature-independent `A` and `Ea`. Lower-level derivations assume either an exponential
+  reactive-mode Boltzmann energy tail (`boltzmannEnergyDensity`,
+  `arrhenius_of_boltzmann_threshold_integral`) or 1D overdamped steady Smoluchowski drift–diffusion
+  over a parabolic barrier (`HasSmoluchowskiFlux`, `kramers_harmonic_escape_eq_arrhenius`),
+  excluding tunneling and `T`-dependent prefactors.
+- **Validity window**: Curvature changes sign at dimensionless barrier `Ea / (R * T) = 2`
+  (`inflectionTemperature Ea R = Ea / (2 * R)`), separating strict convexity for
+  `0 < T < Ea / (2 * R)` (`arrhenius_strictConvexOn_below_inflection`) from strict concavity for
+  `T > Ea / (2 * R)` (`arrhenius_strictConcaveOn_above_inflection`); the Arrhenius formula itself
+  holds for all `T > 0`.
+- **Failure modes**: Dropping `Ea_pos` (`Ea ≤ 0`) breaks `arrhenius_strictMonoOn_of_pos`,
+  `arrhenius_lt_preExp`, `arrhenius_tendsto_zero`, the convexity/concavity split, and
+  `modelAssumptions_bridge` (with `Ea < 0` reversing monotonicity via
+  `arrhenius_strictAntiOn_of_neg`), while `T`-dependent `A` or `Ea` breaks
+  `activationEnergy_recovered` and `arrhenius_unique_of_differential_law`. Even for arbitrary real
+  `Ea`, `arrhenius_pos`, `log_arrhenius`, `arrhenius_hasDerivAt`, `arrhenius_two_temperatures`, and
+  `activationEnergy_recovered` (for `T₁ ≠ T₂`) still hold whenever `A > 0`, `R > 0`, and `T > 0`.
 - **Prerequisite structure**: `ModelAssumptions` (4 local fields; `extends ThermalState`).
 -/
 
@@ -41,8 +65,10 @@ attribute [local instance 2100] PolynormableSpace.continuousSMul
 
 /-- Parameters for a positive activation energy at a positive absolute temperature. -/
 structure ModelAssumptions extends ThermalState where
+  /-- Arrhenius prefactor. -/
   A : ℝ
   A_pos : 0 < A
+  /-- Molar activation energy. -/
   Ea : ℝ
   Ea_pos : 0 < Ea
 
@@ -146,7 +172,8 @@ private theorem arrhenius_deriv2 {A Ea R T : ℝ} (hA : 0 < A) (hR : 0 < R) (hT 
   field_simp
 
 theorem arrhenius_strictConvexOn_below_inflection {A Ea R : ℝ} (hA : 0 < A) (hEa : 0 < Ea)
-    (hR : 0 < R) : StrictConvexOn ℝ (Set.Ioo 0 (inflectionTemperature Ea R)) (arrhenius A Ea R) := by
+    (hR : 0 < R) : StrictConvexOn ℝ (Set.Ioo 0
+        (inflectionTemperature Ea R)) (arrhenius A Ea R) := by
   apply strictConvexOn_of_deriv2_pos' (convex_Ioo ..)
   · exact fun T hT => (arrhenius_hasDerivAt hA hR hT.1).continuousAt.continuousWithinAt
   · intro T hT
@@ -310,7 +337,8 @@ theorem kramers_steady_flux_integral {D β J x0 x1 Nwell Zwell : ℝ} {U ρ : �
   rw [← Set.uIcc_of_le hx] at hUcont hUderiv hflux
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun x hx => flux_integratingFactor (hUderiv x hx) (hflux x hx))
-    ((continuousOn_const.mul (Real.continuous_exp.comp_continuousOn (continuousOn_const.mul hUcont))).intervalIntegrable)
+    ((continuousOn_const.mul (Real.continuous_exp.comp_continuousOn
+        (continuousOn_const.mul hUcont))).intervalIntegrable)
   rw [intervalIntegral.integral_const_mul] at h
   simp only [hsink, zero_mul, mul_zero, zero_sub,
     neg_mul, neg_inj] at h
@@ -395,11 +423,14 @@ theorem kramers_barrier_activation_energy {R T γ ω₀ ωb Ea C₀ : ℝ}
     (hR : 0 < R) (hT : 0 < T) (hγ : 0 < γ) (hω₀ : 0 < ω₀) (hωb : 0 < ωb) (hC₀ : 0 < C₀)
     (hflux : ∀ t > 0, ∀ x : ℝ, HasSmoluchowskiFlux (R * t / γ) (1 / (R * t)) (J t)
       (fun y => Ea - ωb ^ 2 * y ^ 2 / 2) (ρ t) x)
-    (hwell : ∀ t > 0, Tendsto (fun x => ρ t x * Real.exp ((1 / (R * t)) * (Ea - ωb ^ 2 * x ^ 2 / 2)))
+    (hwell : ∀ t > 0, Tendsto (fun x =>
+        ρ t x * Real.exp ((1 / (R * t)) * (Ea - ωb ^ 2 * x ^ 2 / 2)))
       atBot (nhds C₀))
-    (hsink : ∀ t > 0, Tendsto (fun x => ρ t x * Real.exp ((1 / (R * t)) * (Ea - ωb ^ 2 * x ^ 2 / 2)))
+    (hsink : ∀ t > 0, Tendsto (fun x =>
+        ρ t x * Real.exp ((1 / (R * t)) * (Ea - ωb ^ 2 * x ^ 2 / 2)))
       atTop (nhds 0)) :
-    R * T ^ 2 * deriv (fun t => Real.log (J t / harmonicWellPopulation C₀ (1 / (R * t)) ω₀)) T = Ea := by
+    R * T ^ 2 * deriv (fun t =>
+        Real.log (J t / harmonicWellPopulation C₀ (1 / (R * t)) ω₀)) T = Ea := by
   let A := ω₀ * ωb / (2 * Real.pi * γ)
   have hA : 0 < A := by dsimp [A]; positivity
   have heq : (fun t => Real.log (J t / harmonicWellPopulation C₀ (1 / (R * t)) ω₀))
@@ -410,7 +441,8 @@ theorem kramers_barrier_activation_energy {R T γ ω₀ ωb Ea C₀ : ℝ}
   rw [heq.deriv_eq, ((barrierExponent_hasDerivAt (Ea := Ea) hR hT).const_sub (Real.log A)).deriv]
   field_simp
 
-/-- Moving the lower endpoint of an integrable continuous tail differentiates to minus its density. -/
+/-- Moving the lower endpoint of an integrable continuous tail differentiates to minus its density.
+-/
 private theorem tail_hasDerivAt {f : ℝ → ℝ} (hf : Integrable f) (hc : Continuous f) (x : ℝ) :
     HasDerivAt (fun z => ∫ y in Set.Ioi z, f y) (-f x) x := by
   have hd := intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 0 x)
@@ -470,7 +502,8 @@ theorem firstPrinciples_arrhenius_witness :
       linarith
     have hleft : Tendsto (fun x => ρ x * f x) atBot (𝓝 1) := by
       simp_rw [hweighted, htail]
-      have h := ((tendsto_integral_Iic_zero (f := f) (μ := volume) tendsto_id).const_sub B).const_mul J
+      have h :=
+        ((tendsto_integral_Iic_zero (f := f) (μ := volume) tendsto_id).const_sub B).const_mul J
       simpa [J, hB.ne'] using h
     have hright : Tendsto (fun x => ρ x * f x) atTop (𝓝 0) := by
       simp_rw [hweighted]

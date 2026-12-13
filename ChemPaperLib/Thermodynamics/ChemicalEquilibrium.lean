@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Thermodynamics.GibbsHelmholtz
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -264,7 +269,8 @@ theorem deriv_eq_reactionGibbs (n0 ν μ0 : ι → ℝ) (R T ξ : ℝ)
     deriv (gibbsExtent n0 ν μ0 R T) ξ = reactionGibbs ν μ0 (moleFraction n0 ν ξ) R T := by
   rw [(gibbs_first_deriv n0 ν μ0 R T ξ hm hN).deriv,
     reactionGibbs_eq ν μ0 (moleFraction n0 ν ξ) R T (fun i => div_pos (hm i) hN),
-    log_reactionQuotient (moleFraction n0 ν ξ) ν (fun i => div_pos (hm i) hN), gibbsExtentDeriv, Finset.sum_mul,
+    log_reactionQuotient (moleFraction n0 ν ξ) ν (fun i => div_pos (hm i) hN),
+        gibbsExtentDeriv, Finset.sum_mul,
     ← Finset.sum_sub_distrib]
   congr 2
   apply Finset.sum_congr rfl
@@ -314,7 +320,8 @@ theorem deriv_deriv_gibbsExtent (n0 ν μ0 : ι → ℝ) (R T ξ : ℝ)
   have em : ∀ᶠ x in 𝓝 ξ, ∀ i, 0 < moles n0 ν i x := Filter.eventually_all.mpr
     fun i => (hasDerivAt_moles n0 ν i ξ).continuousAt.tendsto.eventually (Ioi_mem_nhds (hm i))
   have e : deriv (gibbsExtent n0 ν μ0 R T) =ᶠ[𝓝 ξ] gibbsExtentDeriv n0 ν μ0 R T := by
-    filter_upwards [em, (hasDerivAt_totalMoles n0 ν ξ).continuousAt.tendsto.eventually (Ioi_mem_nhds hN)] with x hx ht
+    filter_upwards [em, (hasDerivAt_totalMoles n0 ν ξ).continuousAt.tendsto.eventually
+        (Ioi_mem_nhds hN)] with x hx ht
     exact (gibbs_first_deriv _ _ _ _ _ _ hx ht).deriv
   exact e.deriv_eq.trans (gibbs_second_deriv _ _ _ _ _ _ hm hN).deriv
 
@@ -339,9 +346,11 @@ theorem gibbs_second_deriv_pos (n0 ν : ι → ℝ) (R T ξ : ℝ)
   have hN : 0 < totalMoles n0 ν ξ :=
     Finset.sum_pos' (fun i _ => (hm i).le) ⟨p, Finset.mem_univ _, hm p⟩
   have hlt : (∑ i, ν i) < ∑ i, |ν i| :=
-    Finset.sum_lt_sum (fun i _ => le_abs_self _) ⟨q, Finset.mem_univ _, by rw [abs_of_neg hq]; linarith⟩
+    Finset.sum_lt_sum (fun i _ => le_abs_self _) ⟨q,
+        Finset.mem_univ _, by rw [abs_of_neg hq]; linarith⟩
   have hneg : (∑ i, -ν i) < ∑ i, |ν i| :=
-    Finset.sum_lt_sum (fun i _ => neg_le_abs _) ⟨p, Finset.mem_univ _, by rw [abs_of_pos hp]; linarith⟩
+    Finset.sum_lt_sum (fun i _ => neg_le_abs _) ⟨p,
+        Finset.mem_univ _, by rw [abs_of_pos hp]; linarith⟩
   rw [Finset.sum_neg_distrib] at hneg
   have hs := sq_lt_sq' (neg_lt.mp hneg) hlt
   have hcs := Finset.sq_sum_div_le_sum_sq_div Finset.univ (fun i => |ν i|) (fun i _ => hm i)
@@ -414,14 +423,16 @@ theorem gibbs_strict_global_min (n0 ν μ0 : ι → ℝ) {R T lo hi star : ℝ}
     (Finset.sum_pos' (fun i _ => (hm x hx i).le) ⟨hp.choose, Finset.mem_univ _, hm x hx _⟩))
     (extent_deriv_strictMonoOn _ _ _ hR hT hp hn hm) hstar hstat
 
+omit [Fintype ι] in
 /-- The full feasible set is a bounded open interval. Its endpoints are attained roots
 of a product inventory on the left and a reactant inventory on the right. An arbitrary
 feasible reference extent suffices, including when the initial inventory lies on a boundary. -/
-theorem feasible_extent_interval (n0 ν : ι → ℝ) {ref : ℝ}
+theorem feasible_extent_interval [Finite ι] (n0 ν : ι → ℝ) {ref : ℝ}
     (href : ∀ i, 0 < moles n0 ν i ref) (hp : ∃ i, 0 < ν i) (hn : ∃ i, ν i < 0) :
     ∃ lo hi : ℝ, ref ∈ Set.Ioo lo hi ∧
       (∀ x, x ∈ Set.Ioo lo hi ↔ ∀ i, 0 < moles n0 ν i x) ∧
       (∃ i, moles n0 ν i lo = 0) ∧ (∃ i, moles n0 ν i hi = 0) := by
+  let := Fintype.ofFinite ι
   classical
   let root (i : ι) := -n0 i / ν i
   let pos := Finset.univ.filter (fun i => 0 < ν i)
@@ -475,7 +486,8 @@ private theorem boundary_expansion (n0 ν μ0 : ι → ℝ) (R T b : ℝ)
           (continuousAt_const : ContinuousAt (fun _ : ℝ => ν i * Real.log (ν i)) b)
       · simp only [regular, ite_eq_right h]
         exact continuousAt_const.mul ((hasDerivAt_moles n0 ν i b).continuousAt.log h)
-    exact continuousAt_const.add (continuousAt_const.mul ((tendsto_finsetSum Finset.univ (fun i _ => (hr i).tendsto)).sub
+    exact continuousAt_const.add (continuousAt_const.mul ((tendsto_finsetSum Finset.univ
+        (fun i _ => (hr i).tendsto)).sub
       (continuousAt_const.mul ((hasDerivAt_totalMoles n0 ν b).continuousAt.log hN))))
   · intro x hxb
     have ht (i : ι) : ν i * Real.log (moles n0 ν i x) =
@@ -529,9 +541,11 @@ theorem extent_boundary_limits (n0 ν μ0 : ι → ℝ) {R T lo hi ref : ℝ}
   have hnl (i) : 0 ≤ moles n0 ν i lo := closedFeas i (left_mem_Icc.mpr hab.le)
   have hnu (i) : 0 ≤ moles n0 ν i hi := closedFeas i (right_mem_Icc.mpr hab.le)
   have hNl : 0 < totalMoles n0 ν lo := Finset.sum_pos' (fun i _ => hnl i)
-    ⟨hn.choose, Finset.mem_univ _, (hnl _).lt_of_ne (fun h => (hlpos _ h.symm).not_gt hn.choose_spec)⟩
+    ⟨hn.choose, Finset.mem_univ _, (hnl _).lt_of_ne (fun h =>
+        (hlpos _ h.symm).not_gt hn.choose_spec)⟩
   have hNu : 0 < totalMoles n0 ν hi := Finset.sum_pos' (fun i _ => hnu i)
-    ⟨hp.choose, Finset.mem_univ _, (hnu _).lt_of_ne (fun h => (huneg _ h.symm).not_gt hp.choose_spec)⟩
+    ⟨hp.choose, Finset.mem_univ _, (hnu _).lt_of_ne (fun h =>
+        (huneg _ h.symm).not_gt hp.choose_spec)⟩
   have coeffLeft : 0 < ∑ i, if moles n0 ν i lo = 0 then ν i else 0 := by
     apply Finset.sum_pos'
     · intro i _
@@ -573,7 +587,8 @@ theorem equilibrium_exists_unique (n0 ν μ0 : ι → ℝ) {R T ref : ℝ}
     Finset.sum_pos' (fun i _ => (hm x hx i).le) ⟨hp.choose, Finset.mem_univ _, hm x hx _⟩
   obtain ⟨hleft, hright⟩ := extent_boundary_limits _ _ μ0 hR hT hp hn hr hm hl hu
   have hc : ContinuousOn (gibbsExtentDeriv n0 ν μ0 R T) (Ioo lo hi) :=
-    fun x hx => (gibbs_second_deriv n0 ν μ0 R T x (hm x hx) (hN x hx)).continuousAt.continuousWithinAt
+    fun x hx => (gibbs_second_deriv n0 ν μ0 R T x (hm x hx)
+        (hN x hx)).continuousAt.continuousWithinAt
   have hab := hr.1.trans hr.2
   obtain ⟨star, hstar, hs⟩ := isPreconnected_Ioo.intermediate_value_Iii
     (le_principal_iff.mpr (Ioo_mem_nhdsGT hab)) (le_principal_iff.mpr (Ioo_mem_nhdsLT hab))
@@ -622,7 +637,8 @@ all feasible extents, and the mass-action quotient equals one. -/
 theorem isomerization_minimum (R T : ℝ) (hR : 0 < R) (hT : 0 < T) :
     reactionQuotient (moleFraction ison0 isoStoich (1 / 2)) isoStoich = 1 ∧
     ∀ x ∈ Ioo (0 : ℝ) 1, x ≠ 1 / 2 →
-      gibbsExtent ison0 isoStoich isoStandard R T (1 / 2) < gibbsExtent ison0 isoStoich isoStandard R T x := by
+      gibbsExtent ison0 isoStoich isoStandard R T
+          (1 / 2) < gibbsExtent ison0 isoStoich isoStandard R T x := by
   have hm (x) (hx : x ∈ Ioo (0 : ℝ) 1) (i : Fin 2) : 0 < moles ison0 isoStoich i x := by
     fin_cases i <;> simp [moles, ison0, isoStoich] <;> linarith [hx.1, hx.2]
   have hs : (1 / 2 : ℝ) ∈ Ioo (0 : ℝ) 1 := by constructor <;> norm_num

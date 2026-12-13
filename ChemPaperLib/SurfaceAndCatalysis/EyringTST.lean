@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.StatisticalMechanics.BoltzmannGibbs
 import ChemPaperLib.QuantumChemistry.VariationalPrinciple
@@ -25,6 +30,20 @@ identity Ea = E0 + kB T holds at T exactly when Q'(T) = 0. A single
 reactant level and two activated levels of gap one give a strict
 counterexample even for a unimolecular step. All logarithms use numerical
 values in fixed units.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (4 local fields — `E0`, `reactantA`, `reactantB`,
+  `activated`; extends `PositiveTemperature`, `BoltzmannConstant`, `PlanckConstant` with 6
+  inherited fields — `T`, `T_pos`, `kB`, `kB_pos`, `h`, `h_pos`).
+- **Physical idealizations**: A separable activated complex is in canonical quasi-equilibrium with
+  independent reactants and has unit transmission.
+- **Validity regime**: At positive temperature with populated reactant spectra the classical
+  prefactor is recovered in the limit `h * nu / (kB * T) → 0`.
+- **Failure modes**: An empty reactant spectrum has zero partition sum and cannot normalize the
+  complex population.
+- **Regime-independent results**: The product of independent finite partition sums expands into a
+  sum over pairs of states.
 -/
 
 noncomputable section
@@ -34,7 +53,8 @@ namespace ChemPaperLib.SurfaceAndCatalysis.EyringTST
 open ChemPaperLib.Foundations.Premises
 
 open ChemPaperLib.StatisticalMechanics.BoltzmannGibbs (Z boltz Z_pos)
-open ChemPaperLib.QuantumChemistry.VariationalPrinciple (groundEnergy rayleigh rayleigh_ge_groundEnergy)
+open ChemPaperLib.QuantumChemistry.VariationalPrinciple
+    (groundEnergy rayleigh rayleigh_ge_groundEnergy)
 open Filter
 open scoped Topology
 
@@ -65,7 +85,8 @@ def oscillatorPartition (x : ℝ) : ℝ := ∑' n : ℕ, Real.exp (n * (-x))
 theorem oscillatorPartition_eq {x : ℝ} (hx : 0 < x) :
     oscillatorPartition x = (1 - Real.exp (-x))⁻¹ := by
   simp only [oscillatorPartition, Real.exp_nat_mul]
-  exact (hasSum_geometric_of_lt_one (Real.exp_pos _).le (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx))).tsum_eq
+  exact (hasSum_geometric_of_lt_one (Real.exp_pos _).le
+      (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx))).tsum_eq
 
 /-- Forward passages per unit population, with thermal energy u = kB T. -/
 def modeFlux (u h nu : ℝ) : ℝ := nu * oscillatorPartition (h / u * nu)
@@ -110,7 +131,8 @@ theorem highFrequency_flux_asymptote {u h : ℝ} (hu : 0 < u) (hh : 0 < h) :
 theorem eyringPolanyi_limit [Nonempty S] {kB T h : ℝ} (hk : 0 < kB) (ht : 0 < T)
     (hh : 0 < h) (E0 : ℝ) (a : A → ℝ) (b : B → ℝ) (s : S → ℝ) :
     Tendsto (fun nu => modeFlux (kB * T) h nu * populationRatio (1 / (kB * T)) E0 a b s)
-      (𝓝[>] 0) (𝓝 (kB * T / h * transverseRatio (1 / (kB * T)) a b s * Real.exp (-E0 / (kB * T)))) := by
+      (𝓝[>] 0) (𝓝 (kB * T / h * transverseRatio (1 /
+          (kB * T)) a b s * Real.exp (-E0 / (kB * T)))) := by
   rw [quasiEquilibrium_partitionRatio (one_div_pos.mpr (mul_pos hk ht))]
   rw [mul_assoc (kB * T / h), show -E0 / (kB * T) = -(1 / (kB * T) * E0) by ring]
   exact (softMode_flux_limit (mul_pos hk ht) hh).mul_const _
@@ -184,7 +206,8 @@ theorem twoLevel_apparentEnergy_gt (E0 : ℝ) :
     mul_zero, neg_zero, Real.exp_zero, mul_one, Fintype.sum_unique, div_one]
   simp only [← neg_div]
   have hd : HasDerivAt (fun t : ℝ => 1 + Real.exp (-1 / t)) (Real.exp (-1)) 1 := by
-    simpa using (((hasDerivAt_const (1 : ℝ) (-1 : ℝ)).div (hasDerivAt_id 1) one_ne_zero).exp.const_add 1)
+    simpa using (((hasDerivAt_const (1 : ℝ) (-1 :
+        ℝ)).div (hasDerivAt_id 1) one_ne_zero).exp.const_add 1)
   rw [apparentEnergy_partition one_pos one_pos one_pos (by positivity) hd]
   simp only [one_mul, one_pow]
   exact lt_add_of_pos_right _ (by positivity)
@@ -206,7 +229,8 @@ theorem apparentEnergy_enthalpy {kB h R T : ℝ} (hk : 0 < kB) (hh : 0 < h) (hr 
   rw [show deriv (fun t => Real.log (gibbsRate kB h R t (H - t * Sact))) T = _ from
     (heq.fun_comp Real.log).deriv_eq]
   exact (apparentEnergy_partition (E0 := H) (Q := fun _ => Real.exp (Sact / R))
-    (div_pos hk hh) hr ht (Real.exp_pos _) (hasDerivAt_const T (Real.exp (Sact / R)))).trans (by ring)
+    (div_pos hk hh) hr ht (Real.exp_pos _) (hasDerivAt_const T
+        (Real.exp (Sact / R)))).trans (by ring)
 
 theorem isotope_rate_ratio {kB h T R : ℝ} (hk : 0 < kB) (hh : 0 < h) (ht : 0 < T)
     (hr : 0 < R) (light heavy : ℝ) :
@@ -244,17 +268,23 @@ theorem variational_rate_bound {n : ℕ} [Nonempty (Fin n)] (H : Matrix (Fin n) 
 
 /-- Transverse spectra are relative to their sector origins. Unit transmission
 and independent reactants are encoded in the flux and product state space. -/
-structure ModelAssumptions (A B S : Type*) extends PositiveTemperature, BoltzmannConstant, PlanckConstant where
+structure ModelAssumptions (A B S : Type*) extends PositiveTemperature,
+    BoltzmannConstant, PlanckConstant where
+  /-- Reference energy barrier. -/
   E0 : ℝ
+  /-- Energy levels of reactant A. -/
   reactantA : A → ℝ
+  /-- Energy levels of reactant B. -/
   reactantB : B → ℝ
+  /-- Energy levels of the activated complex. -/
   activated : S → ℝ
 
 private theorem modelAssumptions_nonempty (A B S : Type*) : Nonempty (ModelAssumptions A B S) :=
   ⟨{ T := 1, T_pos := one_pos, kB := 1, kB_pos := one_pos, h := 1, h_pos := one_pos
      E0 := 0, reactantA := fun _ => 0, reactantB := fun _ => 0, activated := fun _ => 0 }⟩
 
-theorem modelAssumptions_bridge [Nonempty A] [Nonempty B] [Nonempty S] (m : ModelAssumptions A B S) :
+theorem modelAssumptions_bridge [Nonempty A] [Nonempty B]
+    [Nonempty S] (m : ModelAssumptions A B S) :
     let u := m.kB * m.T
     let K := populationRatio (1 / u) m.E0 m.reactantA m.reactantB m.activated
     0 < K ∧ Tendsto (fun nu => modeFlux u m.h nu * K) (𝓝[>] 0)

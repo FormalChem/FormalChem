@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability
 import Mathlib.Analysis.SpecificLimits.Basic
 
@@ -32,6 +37,20 @@ At balance the retained stretch has equal frequencies for H and D and
 its partition factors cancel exactly. Away from balance they attenuate
 the KIE. This projected-mode hypothesis is stronger than reflection
 symmetry: an even curvature profile can give the opposite ordering.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (10 local fields — `light`, `heavy`, `reactant`,
+  `transition`, `temperature`, `light_pos`, `mass_order`, `transition_pos`, `softening`,
+  `temperature_pos`; no parent).
+- **Physical idealizations**: Isotopes share electronic surfaces and harmonic force constants.
+  Only masses differ.
+- **Validity regime**: Positive temperature, ordered positive masses and a softer retained
+  transition mode define the normal-effect regime in reduced units.
+- **Failure modes**: Identical masses give equal vibrational factors and remove the isotope
+  contrast.
+- **Regime-independent results**: Subtracting the two state gaps gives the net zero-point gap
+  without any low-temperature limit.
 -/
 
 namespace ChemPaperLib.OrganicAndInorganic.KineticIsotopeEffect
@@ -42,10 +61,13 @@ open Filter Set
 open scoped Topology
 open ChemPaperLib.NuclearAndRadiochemistry.IsotopeAndStability
 
+/-- Harmonic potential with an electronic energy offset. -/
 def potential (offset k x : ℝ) : ℝ := offset + k * x ^ 2 / 2
 
+/-- Angular frequency from force constant and mass. -/
 def frequency (k m : ℝ) : ℝ := Real.sqrt k / Real.sqrt m
 
+/-- Harmonic zero-point energy in reduced units. -/
 def zpe (k m : ℝ) : ℝ := frequency k m / 2
 
 /-- The Hessian of the shared local potential and the oscillator equation. -/
@@ -69,8 +91,10 @@ private theorem energy_order {k H D : ℝ} (hk : 0 < k) (hH : 0 < H) (hm : H < D
   div_lt_div_of_pos_right (div_lt_div_of_pos_left (Real.sqrt_pos.2 hk)
     (Real.sqrt_pos.2 hH) (Real.sqrt_lt_sqrt hH.le hm)) (by norm_num)
 
+/-- Denominator of the oscillator partition sum at reduced zero-point energy `x`. -/
 def excitation (x : ℝ) : ℝ := 1 - Real.exp (-(2 * x))
 
+/-- Quantum oscillator partition function at zero-point energy `e`. -/
 def partition (e T : ℝ) : ℝ := Real.exp (-(e / T)) / excitation (e / T)
 
 /-- Sum of the Boltzmann weights for the levels (2n+1)e, with ground energy e. -/
@@ -86,24 +110,31 @@ theorem harmonic_partition_sum {e T : ℝ} (he : 0 < e) (ht : 0 < T) :
     ring
   · simp [partition, excitation, div_eq_mul_inv]
 
+/-- Partition factor of the retained mode, or one for an absent mode. -/
 def statePartition (s : Option ℝ) (m T : ℝ) : ℝ :=
   s.elim 1 (fun k => partition (zpe k m) T)
 
+/-- Transition-state rate including the vibrational partition ratio. -/
 def rate (prefactor barrier r : ℝ) (s : Option ℝ) (m T : ℝ) : ℝ :=
   prefactor * Real.exp (-(barrier / T)) * statePartition s m T / partition (zpe r m) T
 
 /-- The single-mode vibrational H/D factor at one stationary point. -/
 def modeFactor (k H D T : ℝ) : ℝ := kieRatio 1 (zpe k H) (zpe k D) T
 
+/-- Isotope factor of the retained transition mode, or one if absent. -/
 def stateFactor (s : Option ℝ) (H D T : ℝ) : ℝ := s.elim 1 (fun k => modeFactor k H D T)
 
+/-- Reactant isotope factor divided by the transition-state factor. -/
 def kie (r : ℝ) (s : Option ℝ) (H D T : ℝ) : ℝ := modeFactor r H D T / stateFactor s H D T
 
+/-- Light minus heavy zero-point energy for one mode. -/
 def gap (k H D : ℝ) : ℝ := zpe k H - zpe k D
 
+/-- Reactant zero-point isotope gap minus the transition-state gap. -/
 def netGap (r : ℝ) (s : Option ℝ) (H D : ℝ) : ℝ :=
   gap r H D - s.elim 0 (fun k => gap k H D)
 
+/-- Isotope effect from the net zero-point gap alone. -/
 def zpeKIE (r : ℝ) (s : Option ℝ) (H D T : ℝ) : ℝ := Real.exp (netGap r s H D / T)
 
 /-- Arrhenius rate with the electronic barrier shifted by the difference
@@ -163,9 +194,11 @@ theorem retained_normal_iff {r s H D T : ℝ} (hr : 0 < r) (hs : 0 < s)
 /-- Explicit ordered masses with an inverse isotope effect for every positive temperature. -/
 theorem stiffening_inverse {T : ℝ} (ht : 0 < T) : kie 1 (some 4) 1 4 T < 1 := by
   change modeFactor 1 1 4 T / modeFactor 4 1 4 T < 1
-  apply (div_lt_one (mode_pos (k := 4) (H := 1) (D := 4) (by norm_num) (by norm_num) (by norm_num) ht)).2
+  apply (div_lt_one (mode_pos (k := 4) (H := 1) (D := 4)
+    (by norm_num) (by norm_num) (by norm_num) ht)).2
   exact mode_strictMono (by norm_num) (by norm_num) ht (by norm_num) (by norm_num) (by norm_num)
 
+/-- Ratio of light and heavy excitation denominators. -/
 def thermal (k H D T : ℝ) : ℝ := excitation (zpe k H / T) / excitation (zpe k D / T)
 
 private theorem mode_split (k H D T : ℝ) :
@@ -306,6 +339,7 @@ private theorem kie_strictAnti_curvature {r H D T : ℝ} (hr : 0 < r) (hH : 0 < 
 weights its inverse-mass contribution to the squared angular frequency. -/
 def transferZPE (b c x m : ℝ) : ℝ := Real.sqrt (b + c * x ^ 2 / m) / 2
 
+/-- Isotope effect using the transfer coordinate’s transition-state zero-point energies. -/
 def transferKIE (r b c x H D T : ℝ) : ℝ :=
   modeFactor r H D T / kieRatio 1 (transferZPE b c x H) (transferZPE b c x D) T
 
@@ -317,7 +351,8 @@ theorem westheimer_symmetric_max {r b c H D T : ℝ} (hr : 0 < r) (hb : 0 < b)
     transferKIE r b c x H D T ≤ transferKIE r b c 0 H D T ∧
     (transferKIE r b c x H D T = transferKIE r b c 0 H D T ↔ x = 0) := by
   have zeroFactor : kieRatio 1 (transferZPE b c 0 H) (transferZPE b c 0 D) T = 1 := by
-    have h := (Real.sinh_pos_iff.2 (div_pos (div_pos (Real.sqrt_pos.2 hb) (by norm_num : (0:ℝ)<2)) ht)).ne'
+    have h := (Real.sinh_pos_iff.2 (div_pos (div_pos
+        (Real.sqrt_pos.2 hb) (by norm_num : (0:ℝ)<2)) ht)).ne'
     simp [transferZPE, kieRatio, h]
   simp only [transferKIE, zeroFactor, div_one, kie, stateFactor, Option.elim_none]
   refine ⟨trivial, ?_⟩
@@ -346,11 +381,17 @@ theorem symmetry_alone_counterexample {T : ℝ} (ht : 0 < T) :
     exact ⟨by ring_nf, by positivity⟩
   · apply kie_strictAnti_curvature (by norm_num) (by norm_num) (by norm_num) ht <;> norm_num
 
+/-- Ordered isotope masses and a softened positive mode at positive temperature. -/
 structure ModelAssumptions where
+  /-- Light isotope mass. -/
   light : ℝ
+  /-- Heavy isotope mass. -/
   heavy : ℝ
+  /-- Reactant force constant. -/
   reactant : ℝ
+  /-- Transition-state force constant. -/
   transition : ℝ
+  /-- Temperature in energy units. -/
   temperature : ℝ
   light_pos : 0 < light
   mass_order : light < heavy

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Composition.PetriNet
 import Mathlib.LinearAlgebra.Matrix.ToLin
 
@@ -35,8 +40,10 @@ variable [DecidableEq T]
 /-- The multiplicity of each transition in the word. -/
 def parikh (σ : List T) : T → ℕ := fun t => σ.count t
 
+/-- Transition occurrence counts cast to integers. -/
 abbrev parikhInt (σ : List T) : T → ℤ := fun t => parikh σ t
 
+/-- Transition occurrence counts cast to rationals. -/
 def parikhRat (σ : List T) : T → ℚ := fun t => parikh σ t
 
 omit [Fintype T] in
@@ -95,10 +102,12 @@ theorem fires_from_input (N : Net P T) (σ : List T) :
     refine ⟨N.output.col t + n, .cons ⟨N.input.mulVec (parikh σ), rfl, rfl⟩ ?_⟩
     simpa only [add_comm] using fires_add hn (N.output.col t)
 
+omit [DecidableEq T] in
 /-- Explicit cycle for a nonnegative kernel vector, including the zero vector. -/
 theorem fires_firingWord_of_invariant (x : T → ℕ)
     (hx : IsTInvariant N (fun t => (x t : ℤ))) :
     Fires N (N.input.mulVec x) (firingWord x) (N.input.mulVec x) := by
+  classical
   obtain ⟨n, hn⟩ := fires_from_input N (firingWord x)
   rw [parikh_firingWord] at hn
   have hcount : firingCount (firingWord x) = fun t => (x t : ℤ) :=
@@ -142,8 +151,10 @@ theorem isTSemiflow_iff_nonempty_cycle (x : T → ℤ) :
 def Consistent (N : Net P T) : Prop :=
   ∃ (m : Marking P) (σ : List T), Fires N m σ m ∧ ∀ t, t ∈ σ
 
+omit [DecidableEq T] in
 theorem consistent_iff_positive_integer_kernel :
     Consistent N ↔ ∃ x : T → ℤ, (∀ t, 0 < x t) ∧ IsTInvariant N x := by
+  classical
   constructor
   · rintro ⟨m, σ, h, hall⟩
     refine ⟨parikhInt σ, ?_, cycle_isTInvariant h⟩
@@ -162,11 +173,13 @@ theorem consistent_iff_positive_integer_kernel :
     dsimp [y]
     omega
 
+omit [DecidableEq T] in
 /-- Clearing the finitely many positive denominators preserves both the kernel
 equation and strict coordinatewise positivity. -/
 theorem consistent_iff_positive_rational_kernel :
     Consistent N ↔ ∃ q : T → ℚ, (∀ t, 0 < q t) ∧
       ((incidence N).map (fun z : ℤ => (z : ℚ))).mulVec q = 0 := by
+  classical
   rw [consistent_iff_positive_integer_kernel]
   constructor
   · rintro ⟨x, hpos, hx⟩

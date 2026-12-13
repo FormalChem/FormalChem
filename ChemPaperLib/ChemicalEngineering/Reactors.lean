@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -28,17 +33,23 @@ open scoped Topology Interval
 
 noncomputable section
 
+/-- Plug-flow residence time from the reciprocal rate integral. -/
 def tauPFR (r : ℝ → ℝ) (Cout Cin : ℝ) : ℝ := ∫ c in Cout..Cin, (r c)⁻¹
 
+/-- Stirred-tank residence time at the outlet rate. -/
 def tauCSTR (r : ℝ → ℝ) (Cout Cin : ℝ) : ℝ := (Cin - Cout) / r Cout
 
+/-- First-order plug-flow residence time at conversion `X`. -/
 def tauPFRFirstOrder (k X : ℝ) : ℝ := -(1 / k) * Real.log (1 - X)
 
+/-- Total residence time for `N` equal first-order stirred tanks in series. -/
 def tauNCSTRFirstOrder (k : ℝ) (N : ℕ) (X : ℝ) : ℝ :=
   (N / k) * ((1 - X) ^ (-(1 / (N : ℝ))) - 1)
 
+/-- Critical Semenov parameter at unit dimensionless temperature rise. -/
 def semenovCrit : ℝ := (Real.exp 1)⁻¹
 
+/-- Dimensionless heat production minus linear heat loss. -/
 def semenovResidual (ψ θ : ℝ) : ℝ := ψ * Real.exp θ - θ
 
 theorem tauPFR_lt_tauCSTR {r : ℝ → ℝ} {a b : ℝ} (_ha : 0 ≤ a) (hab : a < b)
@@ -116,7 +127,8 @@ theorem tauNCSTRFirstOrder_eq {k X : ℝ} {N : ℕ} (hk : 0 < k) (hX : X ∈ Ioo
   have hn := stages_pos hN
   have hx := sub_pos.mpr hX.2
   have hpow : 1 < (1 - X) ^ (-(1 / (N : ℝ))) :=
-    Real.one_lt_rpow_of_pos_of_lt_one_of_neg hx (sub_lt_self 1 hX.1) (neg_lt_zero.mpr (one_div_pos.mpr hn))
+    Real.one_lt_rpow_of_pos_of_lt_one_of_neg hx (sub_lt_self 1 hX.1)
+        (neg_lt_zero.mpr (one_div_pos.mpr hn))
   constructor
   · rintro ⟨ht, he⟩
     have hh := congrArg (fun t : ℝ => t ^ (-(1 / (N : ℝ)))) he
@@ -141,7 +153,7 @@ private theorem cascade_secant {k X : ℝ} {N : ℕ} (hk : 0 < k) (hX : X ∈ Io
     let b := -Real.log (1 - X)
     tauNCSTRFirstOrder k N X = (b / k) * ((Real.exp (b / N) - 1) / (b / N)) := by
   dsimp only
-  have hn := stages_pos hN
+  have _hn := stages_pos hN
   have hb := Real.log_neg (sub_pos.mpr hX.2) (sub_lt_self 1 hX.1)
   rw [tauNCSTRFirstOrder, Real.rpow_def_of_pos (sub_pos.mpr hX.2)]
   rw [show Real.log (1 - X) * -(1 / (N : ℝ)) = -Real.log (1 - X) / N by ring]
@@ -274,7 +286,8 @@ theorem semenov_two_steady_of_lt {ψ : ℝ} (hψ : 0 < ψ) (hc : ψ < semenovCri
     curve_continuous.continuousOn (show ψ ∈ Icc (equilibriumCurve 0) (equilibriumCurve 1)
       from ⟨hzero.trans_le hψ.le, hlevel.le⟩)
   have hlow : lo ∈ Ioo (0 : ℝ) 1 :=
-    ⟨hlo.1.lt_of_ne (fun he => hψ.ne' (hfl.symm.trans ((congrArg equilibriumCurve he.symm).trans hzero))),
+    ⟨hlo.1.lt_of_ne (fun he =>
+        hψ.ne' (hfl.symm.trans ((congrArg equilibriumCurve he.symm).trans hzero))),
      hlo.2.lt_of_ne (fun he => hlevel.ne (hfl.symm.trans (congrArg equilibriumCurve he)))⟩
   have hlim : Tendsto equilibriumCurve atTop (𝓝 0) := by
     change Tendsto (fun x : ℝ => x * Real.exp (-x)) atTop (𝓝 0)
@@ -283,7 +296,8 @@ theorem semenov_two_steady_of_lt {ψ : ℝ} (hψ : 0 < ψ) (hc : ψ < semenovCri
     (hlim.eventually (gt_mem_nhds hψ))).exists
   obtain ⟨hi, hhi, hfh⟩ := intermediate_value_Icc' hR.le curve_continuous.continuousOn
     (show ψ ∈ Icc (equilibriumCurve R) (equilibriumCurve 1) from ⟨hsmall.le, hlevel.le⟩)
-  have hhigh : 1 < hi := hhi.1.lt_of_ne fun he => hlevel.ne (hfh.symm.trans (congrArg equilibriumCurve he.symm))
+  have hhigh : 1 < hi := hhi.1.lt_of_ne fun he =>
+      hlevel.ne (hfh.symm.trans (congrArg equilibriumCurve he.symm))
   refine ⟨lo, hlow, hi, hhigh, fun θ => ?_⟩
   rw [residual_factor, mul_eq_zero, mul_pos_iff_of_pos_right (Real.exp_pos θ),
     mul_neg_iff]

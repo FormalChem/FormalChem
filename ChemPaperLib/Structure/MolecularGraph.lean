@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
@@ -59,9 +64,10 @@ theorem cycleRank_eq_zero_of_isAcyclic [Fintype V] [DecidableEq V]
   rw [cycleRank, G.edgeFinset_card, Set.fintypeCard_eq_ncard]
   omega
 
-private theorem hydrogenCount_eq [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Fintype G.edgeSet]
-    [DecidableRel G.Adj] [∀ v, Fintype (G.neighborSet v)] :
+private theorem hydrogenCount_eq [Fintype V] (G : SimpleGraph V) [Fintype G.edgeSet]
+    [∀ v, Fintype (G.neighborSet v)] :
     hydrogenCount G = 4 * (Fintype.card V : ℤ) - 2 * G.edgeFinset.card := by
+  classical
   have h : ∑ v, (G.degree v : ℤ) = 2 * G.edgeFinset.card := by
     have hnat : ∑ v, G.degree v = 2 * G.edgeFinset.card := by
       simpa only [← SimpleGraph.ncard_neighborSet, SimpleGraph.edgeFinset_card,
@@ -69,15 +75,16 @@ private theorem hydrogenCount_eq [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     exact_mod_cast hnat
   simp [hydrogenCount, Finset.sum_sub_distrib, h, mul_comm]
 
-theorem alkane_hydrogenCount [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Fintype G.edgeSet]
-    [DecidableRel G.Adj] [∀ v, Fintype (G.neighborSet v)] (h : G.IsTree) :
+theorem alkane_hydrogenCount [Fintype V] (G : SimpleGraph V)
+    [∀ v, Fintype (G.neighborSet v)] (h : G.IsTree) :
     hydrogenCount G = 2 * (Fintype.card V : ℤ) + 2 := by
+  classical
   rw [hydrogenCount_eq]
   have hcard := h.card_edgeFinset
   omega
 
-theorem tree_leaves_bound [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Fintype G.edgeSet]
-    [DecidableRel G.Adj] [∀ v, Fintype (G.neighborSet v)] (h : G.IsTree)
+theorem tree_leaves_bound [Fintype V] (G : SimpleGraph V)
+    [∀ v, Fintype (G.neighborSet v)] (h : G.IsTree)
     (hcard : 2 ≤ Fintype.card V) :
     2 ≤ (Finset.univ.filter (fun v => G.degree v = 1)).card := by
   let : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp hcard
@@ -88,22 +95,23 @@ theorem tree_leaves_bound [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Finty
 theorem nat_truncation_single_vertex :
     (((0 : ℕ) - 1 + 1) = 1) ∧ (((0 : ℤ) - 1 + 1) = 0) := by decide
 
-theorem isTree_of_connected_and_card [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [Finite V] [DecidableRel G.Adj]
+theorem isTree_of_connected_and_card
+    (G : SimpleGraph V) [Finite V]
     (hconn : G.Connected) (hcard : Nat.card G.edgeSet + 1 = Nat.card V) : G.IsTree :=
   SimpleGraph.isTree_iff_connected_and_card.mpr ⟨hconn, hcard⟩
 
-theorem isTree_of_connected_and_hydrogenCount [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [Fintype G.edgeSet]
-    [DecidableRel G.Adj] [∀ v, Fintype (G.neighborSet v)]
+theorem isTree_of_connected_and_hydrogenCount [Fintype V]
+    (G : SimpleGraph V)
+    [∀ v, Fintype (G.neighborSet v)]
     (hconn : G.Connected) (hH : hydrogenCount G = 2 * (Fintype.card V : ℤ) + 2) :
     G.IsTree := by
+  classical
   apply isTree_of_connected_and_card G hconn
   rw [hydrogenCount_eq, G.edgeFinset_card] at hH
   simp only [Nat.card_eq_fintype_card]
   omega
 
-theorem walk_parity [Fintype V] [DecidableEq V]
+theorem walk_parity
     (G : SimpleGraph V) {c : V → ZMod 2} (hc : IsTwoColoring G c)
     {u v : V} (p : G.Walk u v) : c v = c u + (p.length : ZMod 2) := by
   induction p with
@@ -112,7 +120,7 @@ theorem walk_parity [Fintype V] [DecidableEq V]
     rw [ih, hc _ _ e, SimpleGraph.Walk.length_cons, Nat.cast_add_one]
     ac_rfl
 
-theorem even_closed_walk [Fintype V] [DecidableEq V]
+theorem even_closed_walk
     (G : SimpleGraph V) {c : V → ZMod 2} (hc : IsTwoColoring G c)
     {u : V} (p : G.Walk u u) : Even p.length := by
   apply ZMod.natCast_eq_zero_iff_even.mp

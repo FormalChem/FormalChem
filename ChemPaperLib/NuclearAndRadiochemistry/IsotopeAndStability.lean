@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Convex.Function
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -158,7 +163,8 @@ theorem rayleighR_unique (_hR : 0 < R0) (_hα : 0 < α) {R : ℝ → ℝ}
   have he := (convex_Ioc (0 : ℝ) 1).is_const_of_fderivWithin_eq_zero
     (fun x hx => (hd x hx).differentiableAt.differentiableWithinAt) (fun x hx => by
       apply ContinuousLinearMap.ext_ring
-      rw [fderivWithin_derivWithin, (hd x hx).hasDerivWithinAt.derivWithin (uniqueDiffOn_Ioc 0 1 x hx)]
+      rw [fderivWithin_derivWithin,
+          (hd x hx).hasDerivWithinAt.derivWithin (uniqueDiffOn_Ioc 0 1 x hx)]
       rfl) hf (show (1 : ℝ) ∈ Ioc 0 1 from ⟨zero_lt_one, le_rfl⟩)
   have he' : R f / f ^ (α - 1) = R0 := by simpa [g, h1] using he
   exact (div_eq_iff (Real.rpow_pos_of_pos hf.1 _).ne').mp he'
@@ -204,7 +210,8 @@ private theorem response_deriv {u : ℝ} (hu : 0 < u) :
     linarith only [congrArg (u * ·) (Real.cosh_sq u)]
 
 private theorem response_strictMono : StrictMonoOn response (Ioi 0) := by
-  apply strictMonoOn_of_deriv_pos (convex_Ioi _) (fun x hx => (response_deriv hx).continuousAt.continuousWithinAt)
+  apply strictMonoOn_of_deriv_pos (convex_Ioi _) (fun x hx =>
+      (response_deriv hx).continuousAt.continuousWithinAt)
   intro x hx
   have hx' : 0 < x := interior_subset hx
   rw [(response_deriv hx').deriv]

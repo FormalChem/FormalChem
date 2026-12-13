@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Kinetics.ArrheniusLaw
 import Mathlib.MeasureTheory.Integral.Gamma
@@ -9,7 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 For two distinct species in a dilute gas, the collision frequency per unit volume is the integral
 of the velocity-resolved collision flux divided by the zeroth moment of the Maxwell–Boltzmann
 speed weight. Its first and zeroth moments give the mean relative speed. With a fixed hard-sphere
-cross section, the resulting bimolecular rate coefficient scales with the square root of temperature.
+cross section, the resulting bimolecular rate coefficient scales with the square root of
+temperature.
 
 An independent exponential energy distribution along the reaction coordinate gives the Boltzmann
 tail above a nonnegative threshold. The steric factor compares observed and collision-theory
@@ -18,11 +24,38 @@ section. The model excludes explicit orientational dynamics, long-range forces a
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions` (`extends PositiveTemperature`; 2 inherited fields `T` [`K`], `T_pos : 0 < T` and 10 local fields: Boltzmann constant `k` [`J·K⁻¹`, `k_pos`], reduced mass `mu` [`kg`, `mu_pos`], collision cross section `sigma` [`m²`, `sigma_pos`], and species number densities `nA`, `nB` [`m⁻³`, `nA_pos`, `nB_pos`]).
-- **Physical idealizations**: Models two distinct structureless hard-sphere species in a dilute classical gas with an isotropic Maxwell–Boltzmann relative-speed weight (`relativeSpeedWeight`), a speed-independent cross section (`hardSphereCrossSection`, `rateCoefficient`), and an independent exponential energy distribution along the reaction coordinate above threshold `Ea` (`reactionProbability`, `thresholdRateCoefficient`), excluding orientational dynamics, long-range forces, multi-body collisions, and scattering resonances.
-- **Validity regime**: Physically valid in the dilute hard-sphere gas limit (`n * d^3 ≪ 1` for total number density `n` in `m⁻³` and collision diameter `d` in `m`), with reactive tail probabilities governed by the dimensionless activation ratio `Ea / (k * T)` (`Ea` in `J`, `Ea ≥ 0` in `reactionProbability_eq`); `ModelAssumptions` enforces strict positivity of `k`, `T`, `mu`, `sigma`, `nA`, and `nB` without imposing an upper density cutoff.
-- **Failure modes**: Dropping `k_pos`, `T_pos`, or `mu_pos` removes the positivity hypotheses of `meanRelativeSpeed_eq_closedForm`, `meanRelativeSpeed_pos`, `meanRelativeSpeed_scaling`, `thresholdRateCoefficient_eq`, and `modelAssumptions_bridge`; convergence of the Gaussian speed-moment integrals (`speedMoment0`, `speedMoment1`) depends on the sign of `mu / (2 * k * T)` (e.g., `k = T = -1, mu = 1` gives the same convergent weight as `k = T = mu = 1`, whereas `mu / (2 * k * T) ≤ 0`—including zeroing `k`, `T`, or `mu`—causes both integrals to diverge and collapses `meanRelativeSpeed` to `0 / 0 = 0` under totalized Bochner integration); similarly, `k ≤ 0` or `T ≤ 0` breaks `reactionProbability_eq`, `sigma ≤ 0` removes `rateCoefficient_strictMono_temperature` and positive rates in `modelAssumptions_bridge`, `nA ≤ 0` or `nB ≤ 0` breaks positive `collisionFrequency` in `modelAssumptions_bridge`, and `sigmaReact > sigmaGeom` invalidates `stericFactor_le_one_of_crossSection_le`.
-- **Regime-independent results**: `reducedMass_symm`, `collisionFrequency_eq_velocityIntegral`, `collisionFrequency_eq_density_mul_flux`, `collisionFrequency_symm`, and `collisionFrequency_linear_in_density` hold unconditionally for all real inputs; `reducedMass_pos` and `reducedMass_lt_left` require only `0 < m1` and `0 < m2`; and `stericFactor_of_arrhenius` holds for all real `A1`, `Ea`, `R`, `T` with `A2 ≠ 0`, independently of `ModelAssumptions`.
+- **Premise structure**: `ModelAssumptions` (`extends PositiveTemperature`; 2 inherited fields `T`
+  [`K`], `T_pos : 0 < T` and 10 local fields: Boltzmann constant `k` [`J·K⁻¹`, `k_pos`], reduced
+  mass `mu` [`kg`, `mu_pos`], collision cross section `sigma` [`m²`, `sigma_pos`], and species
+  number densities `nA`, `nB` [`m⁻³`, `nA_pos`, `nB_pos`]).
+- **Physical idealizations**: Models two distinct structureless hard-sphere species in a dilute
+  classical gas with an isotropic Maxwell–Boltzmann relative-speed weight (`relativeSpeedWeight`),
+  a speed-independent cross section (`hardSphereCrossSection`, `rateCoefficient`), and an
+  independent exponential energy distribution along the reaction coordinate above threshold `Ea`
+  (`reactionProbability`, `thresholdRateCoefficient`), excluding orientational dynamics, long-range
+  forces, multi-body collisions, and scattering resonances.
+- **Validity regime**: Physically valid in the dilute hard-sphere gas limit (`n * d^3 ≪ 1` for
+  total number density `n` in `m⁻³` and collision diameter `d` in `m`), with reactive tail
+  probabilities governed by the dimensionless activation ratio `Ea / (k * T)` (`Ea` in `J`,
+  `Ea ≥ 0` in `reactionProbability_eq`); `ModelAssumptions` enforces strict positivity of `k`, `T`,
+  `mu`, `sigma`, `nA`, and `nB` without imposing an upper density cutoff.
+- **Failure modes**: Dropping `k_pos`, `T_pos`, or `mu_pos` removes the positivity hypotheses of
+  `meanRelativeSpeed_eq_closedForm`, `meanRelativeSpeed_pos`, `meanRelativeSpeed_scaling`,
+  `thresholdRateCoefficient_eq`, and `modelAssumptions_bridge`; convergence of the Gaussian
+  speed-moment integrals (`speedMoment0`, `speedMoment1`) depends on the sign of `mu / (2 * k * T)`
+  (e.g., `k = T = -1, mu = 1` gives the same convergent weight as `k = T = mu = 1`, whereas
+  `mu / (2 * k * T) ≤ 0`—including zeroing `k`, `T`, or `mu`—causes both integrals to diverge and
+  collapses `meanRelativeSpeed` to `0 / 0 = 0` under totalized Bochner integration); similarly,
+  `k ≤ 0` or `T ≤ 0` breaks `reactionProbability_eq`, `sigma ≤ 0` removes
+  `rateCoefficient_strictMono_temperature` and positive rates in `modelAssumptions_bridge`,
+  `nA ≤ 0` or `nB ≤ 0` breaks positive `collisionFrequency` in `modelAssumptions_bridge`, and
+  `sigmaReact > sigmaGeom` invalidates `stericFactor_le_one_of_crossSection_le`.
+- **Regime-independent results**: `reducedMass_symm`, `collisionFrequency_eq_velocityIntegral`,
+  `collisionFrequency_eq_density_mul_flux`, `collisionFrequency_symm`, and
+  `collisionFrequency_linear_in_density` hold unconditionally for all real inputs;
+  `reducedMass_pos` and `reducedMass_lt_left` require only `0 < m1` and `0 < m2`; and
+  `stericFactor_of_arrhenius` holds for all real `A1`, `Ea`, `R`, `T` with `A2 ≠ 0`, independently
+  of `ModelAssumptions`.
 -/
 
 namespace ChemPaperLib.Kinetics.CollisionTheory
@@ -87,14 +120,19 @@ def stericFactor (kObs kColl : ℝ) : ℝ := kObs / kColl
 
 /-- Data for a dilute gas of two hard-sphere species. -/
 structure ModelAssumptions extends Foundations.Premises.PositiveTemperature where
+  /-- Boltzmann constant. -/
   k : ℝ
   k_pos : 0 < k
+  /-- Reduced mass of the colliding pair. -/
   mu : ℝ
   mu_pos : 0 < mu
+  /-- Collision cross section. -/
   sigma : ℝ
   sigma_pos : 0 < sigma
+  /-- Number density of species A. -/
   nA : ℝ
   nA_pos : 0 < nA
+  /-- Number density of species B. -/
   nB : ℝ
   nB_pos : 0 < nB
 
@@ -115,7 +153,8 @@ private theorem gaussianSpeedMoment (n : ℕ) {b : ℝ} (hb : 0 < b) :
     (∫ v in Set.Ioi (0 : ℝ), v ^ n * Real.exp (-b * v ^ 2)) =
       b ^ (-((n : ℝ) + 1) / 2) * (1 / 2) * Real.Gamma (((n : ℝ) + 1) / 2) := by
   simpa only [Real.rpow_natCast, Real.rpow_two] using
-    integral_rpow_mul_exp_neg_mul_rpow (p := 2) (q := n) two_pos ((by norm_num : (-1 : ℝ) < 0).trans_le n.cast_nonneg) hb
+    integral_rpow_mul_exp_neg_mul_rpow (p := 2) (q := n) two_pos ((by norm_num :
+        (-1 : ℝ) < 0).trans_le n.cast_nonneg) hb
 
 theorem meanRelativeSpeed_eq_closedForm {k T mu : ℝ} (hk : 0 < k) (hT : 0 < T) (hmu : 0 < mu) :
     meanRelativeSpeed k T mu = Real.sqrt (8 * k * T / (Real.pi * mu)) := by
@@ -130,7 +169,8 @@ theorem meanRelativeSpeed_eq_closedForm {k T mu : ℝ} (hk : 0 < k) (hT : 0 < T)
   have harg : ((2 : ℝ) + 1) / 2 = 1 / 2 + 1 := by norm_num
   have hexp : (-((2 : ℝ) + 1)) / 2 = -(1 / 2 + 1) := by norm_num
   simp only [Nat.cast_ofNat, harg, hexp, Real.Gamma_add_one (by norm_num : (1 / 2 : ℝ) ≠ 0),
-    Real.Gamma_one_half_eq, Real.rpow_neg hb.le, Real.rpow_add_one hb.ne', ← Real.sqrt_eq_rpow] at h0
+    Real.Gamma_one_half_eq, Real.rpow_neg hb.le,
+        Real.rpow_add_one hb.ne', ← Real.sqrt_eq_rpow] at h0
   norm_num [Real.rpow_neg hb.le] at h1
   simp only [← neg_mul] at h1
   have hweight (v : ℝ) : v * relativeSpeedWeight k T mu v = v ^ 3 * Real.exp (-b * v ^ 2) := by
@@ -155,7 +195,8 @@ theorem meanRelativeSpeed_pos {k T mu : ℝ} (hk : 0 < k) (hT : 0 < T) (hmu : 0 
 theorem meanRelativeSpeed_scaling {k T mu c : ℝ} (hk : 0 < k) (hT : 0 < T) (hmu : 0 < mu)
     (hc : 0 < c) :
     meanRelativeSpeed k (c * T) mu = Real.sqrt c * meanRelativeSpeed k T mu := by
-  rw [meanRelativeSpeed_eq_closedForm hk (mul_pos hc hT) hmu, meanRelativeSpeed_eq_closedForm hk hT hmu,
+  rw [meanRelativeSpeed_eq_closedForm hk (mul_pos hc hT) hmu,
+      meanRelativeSpeed_eq_closedForm hk hT hmu,
     ← Real.sqrt_mul hc.le]
   congr 1
   ring
@@ -189,9 +230,11 @@ theorem rateCoefficient_strictMono_temperature {k mu sigma T1 T2 : ℝ} (hk : 0 
     (hsigma : 0 < sigma) (hT1 : 0 < T1) (hT : T1 < T2) :
     rateCoefficient k T1 mu sigma < rateCoefficient k T2 mu sigma := by
   unfold rateCoefficient
-  rw [meanRelativeSpeed_eq_closedForm hk hT1 hmu, meanRelativeSpeed_eq_closedForm hk (hT1.trans hT) hmu]
+  rw [meanRelativeSpeed_eq_closedForm hk hT1 hmu,
+      meanRelativeSpeed_eq_closedForm hk (hT1.trans hT) hmu]
   exact mul_lt_mul_of_pos_left (Real.sqrt_lt_sqrt (by positivity)
-    (div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hT (by positivity)) (mul_pos Real.pi_pos hmu))) hsigma
+    (div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hT
+        (by positivity)) (mul_pos Real.pi_pos hmu))) hsigma
 
 private theorem exponentialTailIntegral {k T : ℝ} (hk : 0 < k) (hT : 0 < T) (Ea : ℝ) :
     reactionProbability k T Ea = Real.exp (-(Ea / (k * T))) := by
@@ -200,7 +243,8 @@ private theorem exponentialTailIntegral {k T : ℝ} (hk : 0 < k) (hT : 0 < T) (E
   have hexp (E : ℝ) : -(E / (k * T)) = -a * E := by
     dsimp [a]
     ring
-  simp only [reactionProbability, one_div, hexp, integral_const_mul, integral_exp_mul_Ioi (neg_neg_of_pos ha)]
+  simp only [reactionProbability, one_div, hexp, integral_const_mul,
+      integral_exp_mul_Ioi (neg_neg_of_pos ha)]
   change a * (-Real.exp (-a * Ea) / -a) = Real.exp (-a * Ea)
   field_simp [ha.ne']
 
@@ -238,7 +282,8 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
       thresholdRateCoefficient M.k M.T M.mu M.sigma 0 =
         M.sigma * Real.sqrt (8 * M.k * M.T / (Real.pi * M.mu)) := by
   have hv := meanRelativeSpeed_pos M.k_pos M.T_pos M.mu_pos
-  refine ⟨hv, mul_pos M.sigma_pos hv, ?_, meanRelativeSpeed_eq_closedForm M.k_pos M.T_pos M.mu_pos, ?_⟩
+  refine ⟨hv, mul_pos M.sigma_pos hv, ?_,
+      meanRelativeSpeed_eq_closedForm M.k_pos M.T_pos M.mu_pos, ?_⟩
   · rw [collisionFrequency_eq_density_mul_flux]
     exact mul_pos (mul_pos (mul_pos M.nA_pos M.nB_pos) M.sigma_pos) hv
   · simp [thresholdRateCoefficient_eq M.k_pos M.T_pos M.mu_pos]

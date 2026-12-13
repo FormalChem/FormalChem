@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -9,6 +14,19 @@ import ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble
 The site number is `n+1` in `partition β J h n`. The distinguished first spin
 closes the path. Each bond contributes the field energy of its left endpoint
 exactly once. Temperatures are in units with Boltzmann's constant equal to one.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (4 local fields — `β`, `J`, `h`, `positive`; no
+  parent).
+- **Physical idealizations**: A periodic chain has binary spins, nearest-neighbor coupling and a
+  uniform field.
+- **Validity regime**: The chain has `n + 1` sites with positive inverse temperature and
+  dimensionless products `β * J` and `β * h`.
+- **Failure modes**: At zero inverse temperature all weights are one and division by inverse
+  temperature loses its physical meaning.
+- **Regime-independent results**: Expanding the transfer trace counts closed paths independently
+  of the signs of field and coupling.
 -/
 
 namespace ChemPaperLib.StatisticalMechanics.IsingChain
@@ -17,14 +35,19 @@ noncomputable section
 open Filter Matrix
 open scoped Topology
 
+/-- Positive inverse temperature, nearest-neighbor coupling and external field. -/
 structure ModelAssumptions where
+  /-- Inverse temperature in units with Boltzmann constant one. -/
   β : ℝ
+  /-- Nearest-neighbor interaction energy scale. -/
   J : ℝ
+  /-- External field coupling. -/
   h : ℝ
   positive : 0 < β
 
 theorem model_nonempty : Nonempty ModelAssumptions := ⟨⟨1, 0, 0, one_pos⟩⟩
 
+/-- Spin value associated with each binary label. -/
 def spin (i : Fin 2) : ℝ := if i = 0 then 1 else -1
 
 /-- Each successive site independently takes either spin value. -/
@@ -41,6 +64,7 @@ theorem configuration_count (n : ℕ) : Fintype.card (Sites n) = 2^n := by
   | zero => rfl
   | succ n ih => change Fintype.card (Fin 2 × Sites n) = _; simp [ih, pow_succ, mul_comm]
 
+/-- Bond energy including the field term of its left spin. -/
 def bond (J h : ℝ) (i j : Fin 2) := -J * spin i * spin j - h * spin i
 
 /-- Energy of a path with specified endpoints and n intervening spins. -/
@@ -48,6 +72,7 @@ def energy (J h : ℝ) : (n : ℕ) → Fin 2 → Sites n → Fin 2 → ℝ
   | 0, i, _, j => bond J h i j
   | n+1, i, s, j => bond J h i s.1 + energy J h n s.1 s.2 j
 
+/-- Canonical sum over closed spin sequences of length `n + 1`. -/
 def partition (β J h : ℝ) (n : ℕ) := ∑ i : Fin 2, ∑ s : Sites n,
   Real.exp (-β * energy J h n i s i)
 
@@ -65,6 +90,7 @@ theorem partition_energy_shells (β J h : ℝ) (n : ℕ) :
     Finset.sum_fiberwise_of_maps_to' (s := Finset.univ) (t := Finset.univ.image H)
       (g := H) (fun i hi => Finset.mem_image_of_mem H hi) (fun E => Real.exp (-β*E))
 
+/-- Transfer matrix of single-bond Boltzmann weights. -/
 def transfer (β J h : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   fun i j => Real.exp (-β * bond J h i j)
 
@@ -86,9 +112,13 @@ theorem partition_trace (β J h : ℝ) (n : ℕ) :
     partition β J h n = (transfer β J h ^ (n+1)).trace := by
   exact Finset.sum_congr rfl fun i _ => pinned_sum β J h n i i
 
+/-- Half the trace of the transfer matrix. -/
 def center (β J h : ℝ) := Real.exp (β*J) * Real.cosh (β*h)
+/-- Half the separation of the two transfer eigenvalues. -/
 def radius (β J h : ℝ) := Real.sqrt (Real.exp (2*β*J) * Real.sinh (β*h)^2 + Real.exp (-2*β*J))
+/-- Larger transfer eigenvalue. -/
 def plus (β J h : ℝ) := center β J h + radius β J h
+/-- Smaller transfer eigenvalue. -/
 def minus (β J h : ℝ) := center β J h - radius β J h
 
 theorem spectral_gap (β J h : ℝ) : |minus β J h| < plus β J h := by
@@ -155,6 +185,7 @@ theorem characteristic_roots (β J h x : ℝ) :
   rw [show x^2 - (plus β J h + minus β J h)*x + plus β J h * minus β J h =
     (x-plus β J h)*(x-minus β J h) by ring, mul_eq_zero, sub_eq_zero, sub_eq_zero]
 
+/-- Free energy per site from the larger transfer eigenvalue. -/
 def freeEnergy (β J h : ℝ) := -β⁻¹ * Real.log (plus β J h)
 
 theorem free_energy_limit (m : ModelAssumptions) :
@@ -247,7 +278,7 @@ theorem correlation_decay (β J : ℝ) :
     Tendsto (fun r : ℕ => Real.tanh (β*J)^r) atTop (𝓝 0) :=
   tendsto_pow_atTop_nhds_zero_of_abs_lt_one (Real.abs_tanh_lt_one _)
 
-theorem correlation_length (β J : ℝ) (ht : Real.tanh (β*J) ≠ 0) :
+theorem correlation_length (β J : ℝ) (ht : Real.tanh (β * J) ≠ 0) :
     ∃ ξ : ℝ, 0 < ξ ∧ ∀ r : ℕ, |Real.tanh (β*J)^r| = Real.exp (-(r:ℝ)/ξ) := by
   let t := |Real.tanh (β*J)|
   have ht' : 0 < t := abs_pos.mpr ht
@@ -293,7 +324,8 @@ theorem spontaneous_magnetization (β J : ℝ) (hb : 0 < β) :
   have hz := deriv_comp_neg (freeEnergy β J) 0
   rw [he, neg_zero] at hz
   have hd : deriv (freeEnergy β J) 0 = 0 := by linarith
-  simpa [Pi.neg_def, hd] using ((ha 0).deriv.continuousAt.neg.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0)))
+  simpa [Pi.neg_def, hd] using
+      ((ha 0).deriv.continuousAt.neg.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0)))
 
 end
 end ChemPaperLib.StatisticalMechanics.IsingChain

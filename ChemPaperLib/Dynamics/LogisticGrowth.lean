@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -20,6 +25,18 @@ initial conditions" is therefore false above the carrying capacity and is correc
 Positive solutions of the initial-value problem are unique: the quotient
 `(K / x - 1) e^{rt}` has zero derivative and is therefore constant. Delay, stochastic and
 spatially extended variants are excluded.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (7 local fields — `K`, `K_pos`, `r`, `r_pos`, `x0`,
+  `x0_pos`, `x0_lt_K`; no parent).
+- **Physical idealizations**: Growth per individual decreases linearly with population.
+- **Validity regime**: Positive rate and capacity with initial fraction strictly between zero and
+  one.
+- **Failure modes**: At zero initial population the solution remains zero, so positive capacity
+  need not attract it.
+- **Regime-independent results**: Both zero and the carrying capacity annul the logistic vector
+  field for positive capacity.
 -/
 
 namespace ChemPaperLib.Dynamics.LogisticGrowth
@@ -30,10 +47,13 @@ open Filter Topology
 
 /-- Parameters of a scalar logistic model with initial datum below the capacity. -/
 structure ModelAssumptions where
+  /-- Carrying capacity. -/
   K : ℝ
   K_pos : 0 < K
+  /-- Intrinsic growth rate. -/
   r : ℝ
   r_pos : 0 < r
+  /-- Population at time zero. -/
   x0 : ℝ
   x0_pos : 0 < x0
   x0_lt_K : x0 < K

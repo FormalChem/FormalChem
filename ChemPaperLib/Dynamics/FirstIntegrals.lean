@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -14,6 +19,19 @@ For the canonical Hamiltonian field the two terms cancel. In the unit harmonic
 oscillator, uniqueness and polar coordinates identify the entire energy level with
 one orbit. For Lyapunov functions, a strict decrease away from stationary points
 rules out nonconstant periodic motions.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (5 local fields — `field`, `energy`, `fieldC1`,
+  `energyC1`, `annihilates`; no parent).
+- **Physical idealizations**: An autonomous planar field transports a scalar observable with zero
+  directional derivative.
+- **Validity regime**: Use continuously differentiable data on the trajectory’s interval of
+  existence.
+- **Failure modes**: A nonzero directional derivative at a visited point rules out constancy near
+  that time.
+- **Regime-independent results**: The two terms in the canonical Hamiltonian derivative cancel by
+  commutativity.
 -/
 
 namespace ChemPaperLib.Dynamics.FirstIntegrals
@@ -21,6 +39,7 @@ namespace ChemPaperLib.Dynamics.FirstIntegrals
 open Set Filter Topology
 noncomputable section
 
+/-- Cartesian phase plane. -/
 abbrev Plane := ℝ × ℝ
 
 /-- The orbital derivative of an observable in the direction of the vector field. -/
@@ -37,7 +56,9 @@ def IsTrajectory (F : Plane → Plane) (x : ℝ → Plane) : Prop :=
 
 /-- A C1 planar field with a C1 global first integral. -/
 structure ModelAssumptions where
+  /-- Autonomous velocity field. -/
   field : Plane → Plane
+  /-- Scalar observable conserved along the flow. -/
   energy : Plane → ℝ
   fieldC1 : ContDiff ℝ 1 field
   energyC1 : ContDiff ℝ 1 energy
@@ -97,7 +118,8 @@ theorem hamiltonian_energy_at_limit (hH : Differentiable ℝ H) (hJ : Convex ℝ
     {l : Filter ℝ} [NeBot l] (ht : J ∈ l) {a : Plane} (ha : Tendsto x l (𝓝 a)) :
     H a = H (x 0) :=
   tendsto_nhds_unique_of_eventuallyEq (hH.continuous.continuousAt.tendsto.comp ha)
-    tendsto_const_nhds (Filter.mem_of_superset ht fun _ hu => hamiltonian_energy_conserved hH hJ hx h0 hu)
+    tendsto_const_nhds (Filter.mem_of_superset ht fun _ hu =>
+        hamiltonian_energy_conserved hH hJ hx h0 hu)
 
 /-- Some trajectory starting from each nearby point converges in the given time direction. -/
 def HasConvergentNeighborhood (F : Plane → Plane) (a : Plane) (J : Set ℝ) (l : Filter ℝ) : Prop :=
@@ -141,7 +163,8 @@ theorem oscillator_energy_conserved (hx : IsTrajectory oscillatorField x) (s t :
 def oscillatorCircle (r a t : ℝ) : Plane := (r * Real.cos (a + t), -(r * Real.sin (a + t)))
 
 /-- Uniform circular motion satisfies the oscillator ODE. -/
-theorem oscillatorCircle_isTrajectory (r a : ℝ) : IsTrajectory oscillatorField (oscillatorCircle r a) := by
+theorem oscillatorCircle_isTrajectory (r a : ℝ) :
+    IsTrajectory oscillatorField (oscillatorCircle r a) := by
   intro t
   unfold oscillatorCircle oscillatorField
   have hd := (hasDerivAt_id t).const_add a
@@ -182,17 +205,21 @@ theorem oscillator_orbit_eq_level (hx : IsTrajectory oscillatorField x) :
   · intro hz
     change oscillatorEnergy z = oscillatorEnergy (x 0) at hz
     have hr : ‖phasePoint z‖ = ‖phasePoint (x 0)‖ := by
-      nlinarith [radius_sq z, radius_sq (x 0), norm_nonneg (phasePoint z), norm_nonneg (phasePoint (x 0))]
+      nlinarith [radius_sq z, radius_sq (x 0), norm_nonneg (phasePoint z),
+          norm_nonneg (phasePoint (x 0))]
     have hsol := oscillator_trajectory_unique hx
-      (oscillatorCircle_isTrajectory ‖phasePoint (x 0)‖ (phasePoint (x 0)).arg) (circle_phasePoint _).symm
+      (oscillatorCircle_isTrajectory ‖phasePoint (x 0)‖
+          (phasePoint (x 0)).arg) (circle_phasePoint _).symm
     refine ⟨(phasePoint z).arg - (phasePoint (x 0)).arg, ?_⟩
     rw [congrFun hsol, ← hr]
     simpa [oscillatorCircle] using circle_phasePoint z
 
 /-- Every complete oscillator solution has period two pi. -/
-private theorem oscillator_periodic (hx : IsTrajectory oscillatorField x) : Function.Periodic x (2 * Real.pi) := by
+private theorem oscillator_periodic (hx : IsTrajectory oscillatorField x) :
+    Function.Periodic x (2 * Real.pi) := by
   have hsol := oscillator_trajectory_unique hx
-    (oscillatorCircle_isTrajectory ‖phasePoint (x 0)‖ (phasePoint (x 0)).arg) (circle_phasePoint _).symm
+    (oscillatorCircle_isTrajectory ‖phasePoint (x 0)‖ (phasePoint
+        (x 0)).arg) (circle_phasePoint _).symm
   refine hsol.symm ▸ ?_
   intro t
   simp [oscillatorCircle, ← add_assoc]
@@ -244,7 +271,8 @@ theorem massSpring_orbit_eq_level_and_periodic {m w : ℝ} (hm : 0 < m) (hw : 0 
       rw [henergy, henergy, ← htime, ← hzero, oscillator_energy_conserved hu 0 (t * w)]
     · intro hz
       change massSpringEnergy m w z = massSpringEnergy m w (x 0) at hz
-      rw [henergy, henergy, mul_right_inj' (mul_ne_zero hm.ne' (pow_ne_zero _ hw.ne')), ← hzero] at hz
+      rw [henergy, henergy, mul_right_inj' (mul_ne_zero hm.ne' (pow_ne_zero _ hw.ne')),
+          ← hzero] at hz
       obtain ⟨s, hs⟩ := (oscillator_orbit_eq_level hu).ge hz
       exact ⟨s / w, hinj hs⟩
   · intro t

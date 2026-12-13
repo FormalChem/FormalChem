@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -23,26 +28,41 @@ namespace ChemPaperLib.Electrochemistry.Marcus
 
 noncomputable section
 
+-- BellEvansPolanyiRelation uses both public surface names in its crossing theorem.
+
+/-- Reactant free-energy parabola with zero minimum at `qR`. -/
+@[nolint defsWithUnderscore]
 def G_R (k qR q : ℝ) : ℝ := (1 / 2) * k * (q - qR) ^ 2
 
+/-- Product free-energy parabola with minimum `dG0` at `qP`. -/
+@[nolint defsWithUnderscore]
 def G_P (k qP dG0 q : ℝ) : ℝ := (1 / 2) * k * (q - qP) ^ 2 + dG0
 
+/-- Energy of displacing either parabola by the distance between the minima. -/
 def reorgEnergy (k qR qP : ℝ) : ℝ := (1 / 2) * k * (qP - qR) ^ 2
 
+/-- Crossing coordinate for equal curvatures and distinct minima at nonzero stiffness. -/
 def qTS (k qR qP dG0 : ℝ) : ℝ := (qR + qP) / 2 + dG0 / (k * (qP - qR))
 
+/-- Marcus activation free energy at reorganization energy `lam`. -/
 def marcusBarrier (lam dG0 : ℝ) : ℝ := (lam + dG0) ^ 2 / (4 * lam)
 
+/-- Slope of the barrier with respect to the standard free-energy change for nonzero `lam`. -/
 def transferCoeff (lam dG0 : ℝ) : ℝ := (1 / 2) * (1 + dG0 / lam)
 
+/-- Activated rate with prefactor `A` and thermal energy `kBT`. -/
 def marcusRate (A lam kBT dG0 : ℝ) : ℝ := A * Real.exp (-marcusBarrier lam dG0 / kBT)
 
+/-- Marcus rate with driving force equal to the negative reaction free energy. -/
 def marcusRateOfDrivingForce (A lam kBT F : ℝ) : ℝ := marcusRate A lam kBT (-F)
 
+/-- Arithmetic mean of the two self-exchange reorganization energies. -/
 def crossReorg (lam11 lam22 : ℝ) : ℝ := (lam11 + lam22) / 2
 
+/-- Equilibrium constant from the cross-reaction free energy. -/
 def eqConst (kBT dG12 : ℝ) : ℝ := Real.exp (-dG12 / kBT)
 
+/-- Exponential correction to the Marcus cross relation. -/
 def crossFactor (lam12 kBT dG12 : ℝ) : ℝ := Real.exp (-dG12 ^ 2 / (2 * lam12 * kBT))
 
 section Parabolas

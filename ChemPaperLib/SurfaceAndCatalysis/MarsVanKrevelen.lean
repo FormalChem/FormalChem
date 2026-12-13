@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Dynamics.Flow
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -18,6 +23,18 @@ increase in one partial pressure on [0,∞) requires the other pressure to be po
 with the other pressure zero even pressures 1 and 2 give the same zero flux.
 The pressure elasticities (p/r) dr/dp represent logarithmic orders for positive
 pressures and rate; their boundary values below are one-sided limits.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (8 local fields — `kRed`, `kOx`, `pR`, `pO`,
+  `kRed_pos`, `kOx_pos`, `pR_pos`, `pO_pos`; no parent).
+- **Physical idealizations**: One conserved site population alternates between oxidized and
+  reduced forms.
+- **Validity regime**: Positive effective rates give an interior steady coverage and dimensionless
+  time `(a + b) * t` for forward relaxation.
+- **Failure modes**: If both effective rates vanish every coverage is stationary and the steady
+  state need not be unique.
+- **Regime-independent results**: The site field is affine with slope `-(a + b)` at any rates.
 -/
 
 namespace ChemPaperLib.SurfaceAndCatalysis.MarsVanKrevelen
@@ -30,28 +47,40 @@ open scoped Topology
 /-- The sole independent coordinate is the oxidized fraction. -/
 abbrev SiteState := Unit → ℝ
 
+/-- Oxidation gain minus reduction loss of oxidized sites. -/
 def siteBalance (a b θ : ℝ) : ℝ := b * (1 - θ) - a * θ
 
+/-- One-coordinate vector field for oxidized coverage. -/
 def siteField (a b : ℝ) (z : SiteState) : SiteState := fun i => siteBalance a b (z i)
 
+/-- Coverage states lying in the closed unit interval. -/
 def physicalSites : Set SiteState := {z | z () ∈ Icc 0 1}
 
+/-- Steady oxidized fraction for positive total rate. -/
 def steadyOx (a b : ℝ) : ℝ := b / (a + b)
 
+/-- Exponential relaxation from the initial oxidized fraction. -/
 def trajectory (a b : ℝ) (z : SiteState) (t : ℝ) : SiteState :=
   fun i => steadyOx a b + (z i - steadyOx a b) * Real.exp (-(a + b) * t)
 
+/-- Steady turnover rate for effective reduction and oxidation coefficients. -/
 def rate (a b : ℝ) : ℝ := a * b / (a + b)
 
+/-- Steady turnover rate with pressure-dependent effective coefficients. -/
 def pressureRate (kRed kOx pR pO : ℝ) : ℝ := rate (kRed * pR) (kOx * pO)
 
 /-- Logarithmic sensitivity to a partial pressure on the positive-rate domain. -/
 def apparentOrder (f : ℝ → ℝ) (p : ℝ) : ℝ := p / f p * deriv f p
 
+/-- Positive rate constants and partial pressures for both halves of the redox cycle. -/
 structure ModelAssumptions where
+  /-- Reduction rate coefficient. -/
   kRed : ℝ
+  /-- Oxidation rate coefficient. -/
   kOx : ℝ
+  /-- Reductant partial pressure. -/
   pR : ℝ
+  /-- Oxidant partial pressure. -/
   pO : ℝ
   kRed_pos : 0 < kRed
   kOx_pos : 0 < kOx
@@ -122,7 +151,7 @@ private theorem solution_eqOn {a b : ℝ} {z : SiteState} {x : ℝ → SiteState
   have bound := hc.norm_image_sub_le_of_norm_hasDerivWithin_le hzero
     (C := 0) (fun _ _ => by simp) h0 ht
   have heq : g t = g 0 := sub_eq_zero.mp (norm_le_zero_iff.mp (by simpa using bound))
-  simp [g, hi] at heq
+  simp only [g, hi, mul_zero, Real.exp_zero, mul_one] at heq
   have hcancel : x t i - steadyOx a b =
       (z i - steadyOx a b) * Real.exp (-(a + b) * t) := by
     rw [← heq, neg_mul, Real.exp_neg, mul_assoc, mul_inv_cancel₀ (Real.exp_pos _).ne', mul_one]

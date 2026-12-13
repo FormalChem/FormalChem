@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Data.Finset.NatAntidiagonal
 import Mathlib.Data.Finset.Prod
@@ -21,10 +26,32 @@ Reference: Pathria and Beale, Statistical Mechanics, 3rd ed., Chapters 1-2.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Boltzmann constant `k` (`J·K⁻¹`, `k_pos : 0 < k`), discrete shell energies `energy` and caloric function `caloric` (`J`), smooth interpolated microstate count `count` (dimensionless) with positive derivative `slope` (`J⁻¹`, `growth : 0 < slope`), discrete shell family `shells : ℕ → Finset State` with `occupied : (shells level).Nonempty`, and dimensionless index `level : ℕ`, giving `shellEntropy` (`J·K⁻¹`) and `temperature` (`K`).
-- **Model choices**: Finite discrete energy shells carry uniform counting measure (`shellProbability`, `equal_a_priori`), yielding Boltzmann entropy `shellEntropy k s = k * log s.card` (`boltzmann_entropy`) and additive entropy for independent product shells (`independent_entropy_add`). Microcanonical temperature (`temperature`) requires a smooth increasing interpolation `count` of discrete shell cardinalities (`interpolates`, `count_deriv`, `growth`) and a differentiable local caloric inverse (`caloric_regular`, `caloric_inverse`), excluding non-equilibrium ensembles and negative-temperature (`slope < 0`) regimes inside `ModelAssumptions`.
-- **Validity window**: No independent dimensionless thermodynamic-limit parameter (such as particle number `N`) is formalized in `ModelAssumptions`; smooth interpolation and positive temperature hold at any level satisfying `occupied`, `growth`, `caloric_regular`, and `caloric_inverse` (as witnessed by the two-oscillator model `oscillator_temperature` for all `E ≥ 0`).
-- **Failure modes**: If `occupied` fails (`shells level = ∅`), `shell_probability_normalized` fails (the uniform shell probability is not normalized, though `boltzmann_entropy` still reduces vacuously to `0 = 0` under Lean's `Real.log 0 = 0` convention); if `growth : 0 < slope` or `caloric_inverse` fails, `temperature_pos_of_count_growth` and `modelAssumptions_bridge` break. Independently of `count` and `caloric`, all discrete shell theorems (`equal_a_priori`, `shell_probability_normalized`, `boltzmann_entropy`, `independent_probability_mul`, `independent_entropy_add`) still hold for any nonempty finite shells, and `temperature_eq_inv_entropy_deriv` holds whenever `U` and `S` are differentiable at `S E` and `E` respectively with `U ∘ S =ᶠ[𝓝 E] id`, regardless of the sign of `slope`.
+- **Dimensions and positivity**: Boltzmann constant `k` (`J·K⁻¹`, `k_pos : 0 < k`), discrete shell
+  energies `energy` and caloric function `caloric` (`J`), smooth interpolated microstate count
+  `count` (dimensionless) with positive derivative `slope` (`J⁻¹`, `growth : 0 < slope`), discrete
+  shell family `shells : ℕ → Finset State` with `occupied : (shells level).Nonempty`, and
+  dimensionless index `level : ℕ`, giving `shellEntropy` (`J·K⁻¹`) and `temperature` (`K`).
+- **Model choices**: Finite discrete energy shells carry uniform counting measure
+  (`shellProbability`, `equal_a_priori`), yielding Boltzmann entropy
+  `shellEntropy k s = k * log s.card` (`boltzmann_entropy`) and additive entropy for independent
+  product shells (`independent_entropy_add`). Microcanonical temperature (`temperature`) requires a
+  smooth increasing interpolation `count` of discrete shell cardinalities (`interpolates`,
+  `count_deriv`, `growth`) and a differentiable local caloric inverse (`caloric_regular`,
+  `caloric_inverse`), excluding non-equilibrium ensembles and negative-temperature (`slope < 0`)
+  regimes inside `ModelAssumptions`.
+- **Validity window**: No independent dimensionless thermodynamic-limit parameter (such as particle
+  number `N`) is formalized in `ModelAssumptions`; smooth interpolation and positive temperature
+  hold at any level satisfying `occupied`, `growth`, `caloric_regular`, and `caloric_inverse` (as
+  witnessed by the two-oscillator model `oscillator_temperature` for all `E ≥ 0`).
+- **Failure modes**: If `occupied` fails (`shells level = ∅`), `shell_probability_normalized` fails
+  (the uniform shell probability is not normalized, though `boltzmann_entropy` still reduces
+  vacuously to `0 = 0` under Lean's `Real.log 0 = 0` convention); if `growth : 0 < slope` or
+  `caloric_inverse` fails, `temperature_pos_of_count_growth` and `modelAssumptions_bridge` break.
+  Independently of `count` and `caloric`, all discrete shell theorems (`equal_a_priori`,
+  `shell_probability_normalized`, `boltzmann_entropy`, `independent_probability_mul`,
+  `independent_entropy_add`) still hold for any nonempty finite shells, and
+  `temperature_eq_inv_entropy_deriv` holds whenever `U` and `S` are differentiable at `S E` and `E`
+  respectively with `U ∘ S =ᶠ[𝓝 E] id`, regardless of the sign of `slope`.
 - **Prerequisite structure**: `ModelAssumptions` (15 local fields; `no parent`).
 -/
 
@@ -172,18 +199,26 @@ theorem oscillator_temperature {k E : ℝ} (hk : 0 < k) (hE : 0 ≤ E) :
 
 /-- A family of discrete shells, its count interpolation, and a local caloric coordinate. -/
 structure ModelAssumptions where
+  /-- Type of microscopic states. -/
   State : Type
+  /-- Finite sets of states at each indexed level. -/
   shells : ℕ → Finset State
+  /-- Energy assigned to each level. -/
   energy : ℕ → ℝ
+  /-- Level selected for the thermodynamic calculation. -/
   level : ℕ
   occupied : (shells level).Nonempty
+  /-- Boltzmann constant. -/
   k : ℝ
   k_pos : 0 < k
+  /-- Real interpolation of shell cardinality as a function of energy. -/
   count : ℝ → ℝ
   interpolates : ∀ n, count (energy n) = (shells n).card
+  /-- Derivative of the interpolated count at the selected energy. -/
   slope : ℝ
   count_deriv : HasDerivAt count slope (energy level)
   growth : 0 < slope
+  /-- Energy as a function of entropy. -/
   caloric : ℝ → ℝ
   caloric_regular : DifferentiableAt ℝ caloric (entropyProfile k count (energy level))
   caloric_inverse : caloric ∘ entropyProfile k count =ᶠ[𝓝 (energy level)] id
@@ -207,12 +242,14 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
     caloric_regular := by unfold oscillatorEnergy; fun_prop
     caloric_inverse := ?_ }⟩
   filter_upwards [lt_mem_nhds (show (0 : ℝ) < (1 : ℕ) by norm_num)] with x hx
-  simp [Function.comp_apply, oscillatorEnergy, entropyProfile, Real.exp_log (by linarith : 0 < x + 1)]
+  simp [Function.comp_apply, oscillatorEnergy, entropyProfile,
+      Real.exp_log (by linarith : 0 < x + 1)]
 
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     shellEntropy M.k (M.shells M.level) = entropyProfile M.k M.count (M.energy M.level) ∧
     0 < temperature M.caloric (shellEntropy M.k (M.shells M.level)) := by
-  have heq : shellEntropy M.k (M.shells M.level) = entropyProfile M.k M.count (M.energy M.level) := by
+  have heq : shellEntropy M.k (M.shells M.level) = entropyProfile M.k M.count
+      (M.energy M.level) := by
     rw [boltzmann_entropy M.occupied, entropyProfile, M.interpolates]
   have hpos : 0 < M.count (M.energy M.level) := by
     rw [M.interpolates]

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.CategoryTheory.Monoidal.Comon_
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 import ChemPaperLib.Composition.OpenNetworks
@@ -13,6 +18,19 @@ network of `OpenNetworks` as decoration and attach arbitrary boundary functions.
 When the legs are embeddings the construction agrees with the original gluing.
 
 ## ModelAssumptions
+
+- **Premise structure**: `OpenNetCat` (2 local fields — `carrier`, `finite`; no parent). `Cospan`
+  (2 local fields — `input`, `output`; extends `Network Empty Empty` with 7 inherited fields —
+  `Place`, `Transition`, `finitePlace`, `finiteTransition`, `stoich`, `inlet`, `outlet`).
+  `Relabel` (5 local fields — `p`, `t`, `st`, `inp`, `out`; no parent).
+- **Physical idealizations**: Ports may coincide at the apex and relabelings identify equivalent
+  networks.
+- **Validity regime**: Finite boundaries and finite networks carry exact multisets with no kinetic
+  parameters.
+- **Failure modes**: A map that merges distinct places is not a relabeling and need not preserve
+  the arrow.
+- **Regime-independent results**: The fold and empty maps define multiplication and unit
+  independently of reaction rates.
 
 `OpenNetCat` requires finite port sets. The decoration in `Cospan` requires finite
 place and transition sets and a natural-number multiset on each side of each
@@ -30,6 +48,7 @@ noncomputable section
 
 /-- An object is a finite type of boundary ports. -/
 structure OpenNetCat where
+  /-- Underlying type of boundary ports. -/
   carrier : Type
   [finite : Finite carrier]
 
@@ -38,7 +57,9 @@ instance : CoeSort OpenNetCat Type := ⟨OpenNetCat.carrier⟩
 
 /-- A finite reaction network with two labeling functions for its ports. -/
 structure Cospan (X Y : Type) extends Network Empty Empty where
+  /-- Assignment of input ports to places. -/
   input : X → Place
+  /-- Assignment of output ports to places. -/
   output : Y → Place
 
 attribute [local instance] Network.finitePlace Network.finiteTransition
@@ -59,7 +80,9 @@ def ofNetwork (N : Network A B) : Cospan A B :=
 
 /-- Isomorphisms relabel places and transitions and commute with both port maps. -/
 structure Relabel (N : Cospan A B) (M : Cospan C D) (i : A → C) (o : B → D) where
+  /-- Bijection of apex places. -/
   p : N.Place ≃ M.Place
+  /-- Bijection of transitions. -/
   t : N.Transition ≃ M.Transition
   st : ∀ s a, Finsupp.mapDomain p (N.stoich s a) = M.stoich s (t a)
   inp : ∀ a, p (N.input a) = M.input (i a)
@@ -86,13 +109,16 @@ private def transIso {N M K : Cospan A B} (e : Fixed N M) (f : Fixed M K) : Fixe
   inp x := (congrArg f.p (e.inp x)).trans (f.inp x)
   out x := (congrArg f.p (e.out x)).trans (f.out x)
 
+/-- Equivalence relation given by relabeling the decorated apex. -/
 def networkSetoid (A B : Type) : Setoid (Cospan A B) where
   r N M := Nonempty (Fixed N M)
   iseqv := ⟨fun N => ⟨reflIso N⟩, fun h => h.map symIso,
     fun ⟨e⟩ ⟨f⟩ => ⟨transIso e f⟩⟩
 
+/-- Decorated cospans modulo relabeling. -/
 abbrev Arrow (A B : Type) := Quotient (networkSetoid A B)
 
+/-- Arrow represented by the given decorated cospan. -/
 def arrow (N : Cospan A B) : Arrow A B := Quotient.mk _ N
 
 private theorem sound {N M : Cospan A B} (e : Fixed N M) : arrow N = arrow M :=
@@ -176,8 +202,14 @@ private def parallelIso {N N' : Cospan A B} {M M' : Cospan C D}
       rw [← e.st]; simp only [← Finsupp.mapDomain_comp]; rfl
     · change Finsupp.mapDomain _ (Finsupp.mapDomain _ _) = Finsupp.mapDomain _ (M'.stoich s (f.t a))
       rw [← f.st]; simp only [← Finsupp.mapDomain_comp]; rfl
-  inp := by rintro (x | x); exact congrArg Sum.inl (e.inp x); exact congrArg Sum.inr (f.inp x)
-  out := by rintro (x | x); exact congrArg Sum.inl (e.out x); exact congrArg Sum.inr (f.out x)
+  inp := by
+    rintro (x | x)
+    · exact congrArg Sum.inl (e.inp x)
+    · exact congrArg Sum.inr (f.inp x)
+  out := by
+    rintro (x | x)
+    · exact congrArg Sum.inl (e.out x)
+    · exact congrArg Sum.inr (f.out x)
 
 private def comp (f : Arrow A B) (g : Arrow B C) : Arrow A C :=
   Quotient.liftOn₂ f g (fun n m => arrow (serial n m))
@@ -190,7 +222,8 @@ private def ten (f : Arrow A B) (g : Arrow C D) : Arrow (A ⊕ C) (B ⊕ D) :=
 
 /-- The class of a serial composite agrees with the embedded-port construction. -/
 private theorem embedded_comp (N : Network A B) (M : Network B C) :
-    comp (arrow (ofNetwork N)) (arrow (ofNetwork M)) = arrow (ofNetwork (OpenNetworks.compose N M)) := by
+    comp (arrow (ofNetwork N)) (arrow (ofNetwork M)) = arrow
+        (ofNetwork (OpenNetworks.compose N M)) := by
   let e : (serial (ofNetwork N) (ofNetwork M)).Place ≃ (OpenNetworks.compose N M).Place := {
     toFun := desc (OpenNetworks.leftPlace N M) (OpenNetworks.rightPlace N M)
       (OpenNetworks.glue_boundary _ _)
@@ -200,7 +233,8 @@ private theorem embedded_comp (N : Network A B) (M : Network B C) :
     right_inv := by rintro ⟨_ | _⟩ <;> rfl }
   apply sound
   refine ⟨e, .refl _, ?_, fun _ => rfl, fun _ => rfl⟩
-  rintro s (t | t) <;> change Finsupp.mapDomain _ (Finsupp.mapDomain _ _) = Finsupp.mapDomain _ _ <;>
+  rintro s (t | t) <;>
+      change Finsupp.mapDomain _ (Finsupp.mapDomain _ _) = Finsupp.mapDomain _ _ <;>
     rw [← Finsupp.mapDomain_comp] <;> rfl
 
 private theorem serial_assoc (N : Cospan A B) (M : Cospan B C) (K : Cospan C D) :
@@ -360,7 +394,8 @@ instance monoidalStruct : MonoidalCategoryStruct OpenNetCat where
   rightUnitor _ := equivIso (Equiv.sumEmpty _ _)
 
 private theorem tensor_id (X Y : OpenNetCat) : ten (𝟙 X) (𝟙 Y) = 𝟙 (X ⊗ Y) := by
-  change ten (forward (X := X) (Y := X) id) (forward (X := Y) (Y := Y) id) = forward (X := sumObj X Y) (Y := sumObj X Y) id
+  change ten (forward (X := X) (Y := X) id) (forward (X := Y) (Y := Y) id)
+    = forward (X := sumObj X Y) (Y := sumObj X Y) id
   rw [ten_forward, Sum.map_id_id]
 
 private theorem assoc_natural {X Y Z U V W : OpenNetCat}
@@ -392,8 +427,12 @@ private theorem left_natural {X Y : OpenNetCat} (f : X ⟶ Y) :
     · exact t.elim
     · change Finsupp.mapDomain _ (Finsupp.mapDomain _ _) = _
       rw [← Finsupp.mapDomain_comp]; exact Finsupp.mapDomain_id
-  · rintro (x | x); exact x.elim; rfl
-  · rintro (x | x); exact x.elim; rfl
+  · rintro (x | x)
+    · exact x.elim
+    · rfl
+  · rintro (x | x)
+    · exact x.elim
+    · rfl
 
 private theorem right_natural {X Y : OpenNetCat} (f : X ⟶ Y) :
     f ▷ unitObj ≫ (ρ_ Y).hom = (ρ_ X).hom ≫ f := by
@@ -406,8 +445,12 @@ private theorem right_natural {X Y : OpenNetCat} (f : X ⟶ Y) :
     · change Finsupp.mapDomain _ (Finsupp.mapDomain _ _) = _
       rw [← Finsupp.mapDomain_comp]; exact Finsupp.mapDomain_id
     · exact t.elim
-  · rintro (x | x); rfl; exact x.elim
-  · rintro (x | x); rfl; exact x.elim
+  · rintro (x | x)
+    · rfl
+    · exact x.elim
+  · rintro (x | x)
+    · rfl
+    · exact x.elim
 
 private theorem swap_natural {X Y U V : OpenNetCat} (a : X ⟶ Y) (b : U ⟶ V) :
     (a ⊗ₘ b) ≫ (equivIso (X := Y ⊗ V) (Y := V ⊗ Y) (Equiv.sumComm _ _)).hom =
@@ -416,7 +459,8 @@ private theorem swap_natural {X Y U V : OpenNetCat} (a : X ⟶ Y) (b : U ⟶ V) 
   induction b using Quotient.inductionOn with | _ m =>
   apply natural (X := X ⊗ U) (Y := Y ⊗ V) (X' := U ⊗ X) (Y' := V ⊗ Y)
     (Equiv.sumComm _ _) (Equiv.sumComm _ _) (N := parallel n m) (M := parallel m n)
-  refine ⟨Equiv.sumComm _ _, Equiv.sumComm _ _, (OpenNetworks.braiding n.toNetwork m.toNetwork).map_stoich,
+  refine ⟨Equiv.sumComm _ _, Equiv.sumComm _ _,
+      (OpenNetworks.braiding n.toNetwork m.toNetwork).map_stoich,
     ?_, ?_⟩ <;> rintro (x | x) <;> rfl
 
 private theorem whisker_fwd_l (X : OpenNetCat) {Y Z : OpenNetCat} (f : Y → Z) :
@@ -459,7 +503,11 @@ instance monoidal : MonoidalCategory OpenNetCat where
   triangle := by
     intro X Y
     simp only [assoc_hom, left_hom, right_hom, whisker_fwd_l, whisker_fwd_r, forward_comp]
-    apply fwd_ext; rintro ((x | x) | x); rfl; exact x.elim; rfl
+    apply fwd_ext
+    rintro ((x | x) | x)
+    · rfl
+    · exact x.elim
+    · rfl
 
 private abbrev swap (X Y : OpenNetCat) : X ⊗ Y ≅ Y ⊗ X := equivIso (Equiv.sumComm _ _)
 
@@ -484,9 +532,13 @@ instance symmetric : SymmetricCategory OpenNetCat where
 
 private abbrev fold (X : Type) : X ⊕ X → X := Sum.elim id id
 
+/-- Fold two copies of a boundary onto one. -/
 def multiplication (X : OpenNetCat) : X ⊗ X ⟶ X := forward (fold X)
+/-- Arrow from the empty boundary induced by the empty map. -/
 def unit (X : OpenNetCat) : 𝟙_ OpenNetCat ⟶ X := forward Empty.elim
+/-- Reverse the fold cospan to duplicate a boundary. -/
 def comultiplication (X : OpenNetCat) : X ⟶ X ⊗ X := backward (fold X)
+/-- Reverse the unit cospan to discard a boundary. -/
 def counit (X : OpenNetCat) : X ⟶ 𝟙_ OpenNetCat := backward Empty.elim
 
 private theorem whisker_back_l (X : OpenNetCat) {Y Z : OpenNetCat} (f : Z → Y) :
@@ -509,12 +561,18 @@ theorem multiplication_assoc (X : OpenNetCat) :
 theorem multiplication_left_unit (X : OpenNetCat) :
     unit X ▷ X ≫ multiplication X = (λ_ X).hom := by
   simp only [unit, multiplication, left_hom, whisker_fwd_r, forward_comp]
-  apply fwd_ext; rintro (x | x); exact x.elim; rfl
+  apply fwd_ext
+  rintro (x | x)
+  · exact x.elim
+  · rfl
 
 theorem multiplication_right_unit (X : OpenNetCat) :
     X ◁ unit X ≫ multiplication X = (ρ_ X).hom := by
   simp only [unit, multiplication, right_hom, whisker_fwd_l, forward_comp]
-  apply fwd_ext; rintro (x | x); rfl; exact x.elim
+  apply fwd_ext
+  rintro (x | x)
+  · rfl
+  · exact x.elim
 
 theorem multiplication_comm (X : OpenNetCat) :
     (β_ X X).hom ≫ multiplication X = multiplication X := by
@@ -545,13 +603,19 @@ theorem comultiplication_left_counit (X : OpenNetCat) :
     comultiplication X ≫ counit X ▷ X = (λ_ X).inv := by
   change _ = forward (X := X) (Y := unitObj ⊗ X) (Equiv.emptySum Empty X).symm
   rw [equiv_backward, comultiplication, counit, whisker_back_r, backward_comp]
-  apply back_ext; rintro (x | x); exact x.elim; rfl
+  apply back_ext
+  rintro (x | x)
+  · exact x.elim
+  · rfl
 
 theorem comultiplication_right_counit (X : OpenNetCat) :
     comultiplication X ≫ X ◁ counit X = (ρ_ X).inv := by
   change _ = forward (X := X) (Y := X ⊗ unitObj) (Equiv.sumEmpty X Empty).symm
   rw [equiv_backward, comultiplication, counit, whisker_back_l, backward_comp]
-  apply back_ext; rintro (x | x); rfl; exact x.elim
+  apply back_ext
+  rintro (x | x)
+  · rfl
+  · exact x.elim
 
 theorem comultiplication_comm (X : OpenNetCat) :
     comultiplication X ≫ (β_ X X).hom = comultiplication X := by
@@ -711,7 +775,8 @@ theorem multiplication_tensor (X Y : OpenNetCat) :
 
 theorem comultiplication_tensor (X Y : OpenNetCat) :
     comultiplication (X ⊗ Y) = (comultiplication X ⊗ₘ comultiplication Y) ≫ tensorδ X Y X Y := by
-  rw [unshuffle, comultiplication, comultiplication, comultiplication, tensor_backward, backward_comp]
+  rw [unshuffle, comultiplication, comultiplication,
+      comultiplication, tensor_backward, backward_comp]
   apply back_ext; rintro ((x | x) | (x | x)) <;> rfl
 
 theorem unit_tensor (X Y : OpenNetCat) :

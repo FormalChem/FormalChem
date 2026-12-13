@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
@@ -38,25 +43,34 @@ attribute [local instance 2100] PolynormableSpace.continuousSMul NormedField.toN
 def mixingFreeEnergy (N χ φ : ℝ) : ℝ :=
   (φ / N) * Real.log φ + (1 - φ) * Real.log (1 - φ) + χ * φ * (1 - φ)
 
+/-- First composition derivative of the reduced mixing free energy. -/
 def mixingFreeEnergyDeriv1 (N χ φ : ℝ) : ℝ :=
   (Real.log φ + 1) / N - (Real.log (1 - φ) + 1) + χ * (1 - 2 * φ)
 
+/-- Curvature of the reduced mixing free energy. -/
 def mixingFreeEnergyDeriv2 (N χ φ : ℝ) : ℝ :=
   1 / (N * φ) + 1 / (1 - φ) - 2 * χ
 
+/-- Third composition derivative of the reduced mixing free energy. -/
 def mixingFreeEnergyDeriv3 (N φ : ℝ) : ℝ :=
   -1 / (N * φ ^ 2) + 1 / (1 - φ) ^ 2
 
+/-- Flory–Huggins mixing free energy. -/
 abbrev fhFreeEnergy := mixingFreeEnergy
+/-- Alias for the first composition derivative. -/
 abbrev fhDeriv1 := mixingFreeEnergyDeriv1
+/-- Alias for the second composition derivative. -/
 abbrev fhDeriv2 := mixingFreeEnergyDeriv2
+/-- Alias for the third composition derivative. -/
 abbrev fhDeriv3 := mixingFreeEnergyDeriv3
 
 /-- Interaction parameter at which the free-energy curvature vanishes. -/
 def chiSpinodal (N φ : ℝ) : ℝ := (1 / 2) * (1 / (N * φ) + 1 / (1 - φ))
 
+/-- Critical polymer fraction as a function of chain length. -/
 def phiCrit (N : ℝ) : ℝ := 1 / (1 + Real.sqrt N)
 
+/-- Critical interaction parameter as a function of chain length. -/
 def chiCrit (N : ℝ) : ℝ := (1 / 2) * (1 + 1 / Real.sqrt N) ^ 2
 
 variable {N χ φ : ℝ}
@@ -138,7 +152,7 @@ theorem chiSpinodal_eq_chiCrit_iff (hN : 0 < N) (hφ : φ ∈ Ioo 0 1) :
   constructor <;> intro h <;> linarith only [h]
 
 theorem fhDeriv3_phiCrit (hN : 0 < N) : fhDeriv3 N (phiCrit N) = 0 := by
-  have hs := Real.sqrt_pos.2 hN
+  have _hs := Real.sqrt_pos.2 hN
   have hcomp : 1 - phiCrit N = Real.sqrt N * phiCrit N := by
     unfold phiCrit
     field_simp
@@ -154,14 +168,16 @@ theorem fhDeriv3_phiCrit (hN : 0 < N) : fhDeriv3 N (phiCrit N) = 0 := by
 private theorem hasDerivAt_deriv_fhFreeEnergy (hN : 0 < N) (hφ : φ ∈ Ioo 0 1) :
     HasDerivAt (deriv (fhFreeEnergy N χ)) (fhDeriv2 N χ φ) φ :=
   (hasDerivAt_fhDeriv1 hN hφ).congr_of_eventuallyEq <|
-    Filter.Eventually.mono (isOpen_Ioo.mem_nhds hφ) fun _ hx => (hasDerivAt_fhFreeEnergy hN hx).deriv
+    Filter.Eventually.mono (isOpen_Ioo.mem_nhds hφ) fun _ hx =>
+        (hasDerivAt_fhFreeEnergy hN hx).deriv
 
 theorem convexOn_fhFreeEnergy_of_le_chiCrit (hN : 1 ≤ N) (hχ : χ ≤ chiCrit N) :
     ConvexOn ℝ (Ioo 0 1) (fhFreeEnergy N χ) := by
   have hpos := lt_of_lt_of_le zero_lt_one hN
   apply convexOn_of_deriv2_nonneg' (convex_Ioo ..)
   · exact fun x hx => (hasDerivAt_fhFreeEnergy hpos hx).differentiableAt.differentiableWithinAt
-  · exact fun x hx => (hasDerivAt_deriv_fhFreeEnergy hpos hx).differentiableAt.differentiableWithinAt
+  · exact fun x hx =>
+        (hasDerivAt_deriv_fhFreeEnergy hpos hx).differentiableAt.differentiableWithinAt
   · intro x hx
     change 0 ≤ deriv (deriv (fhFreeEnergy N χ)) x
     rw [(hasDerivAt_deriv_fhFreeEnergy hpos hx).deriv, fhDeriv2_nonneg_iff]

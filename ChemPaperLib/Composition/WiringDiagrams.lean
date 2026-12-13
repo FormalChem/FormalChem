@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.CategoryTheory.Category.Cat
 import Mathlib.CategoryTheory.Category.RelCat
 import Mathlib.CategoryTheory.PathCategory.Basic
@@ -16,16 +21,30 @@ The shape is the path category of the directed incidence graph. Each actual
 input or output wire is a separate edge, and each box contributes one process
 edge. All paths have length at most three. The interpretation sends wires to
 singleton relations and process edges to the assigned systems.
+
+## ModelAssumptions
+
+- **Premise structure**: `Interface` (2 local fields — `inputs`, `outputs`; no parent). `Branch`
+  (3 local fields — `box`, `incoming`, `outgoing`; no parent). `Route` (5 local fields — `box`,
+  `input`, `output`, `incoming`, `outgoing`; no parent). `ModelAssumptions` (5 local fields —
+  `diagram`, `slot`, `inserted`, `outerSystems`, `innerSystems`; no parent).
+- **Physical idealizations**: Wires and processes are relations and branches transmit in parallel.
+- **Validity regime**: Finite port banks use Boolean incidence. The substitution model indexes
+  both families by finite types.
+- **Failure modes**: An empty family transmits no signal because there is no witnessing branch.
+- **Regime-independent results**: Identity reindexing leaves any diagram unchanged.
 -/
 
 namespace ChemPaperLib.Composition.WiringDiagrams
 
 open CategoryTheory
-open scoped Classical
 attribute [local instance 2000] Classical.propDecidable
 
+/-- Sizes of the two port banks. -/
 structure Interface where
+  /-- Number of input ports. -/
   inputs : Nat
+  /-- Number of output ports. -/
   outputs : Nat
 
 /-- Ports in a bank are labeled by their finite indices. -/
@@ -43,27 +62,36 @@ def systemCategory : Cat.{0, 0} :=
     assoc := fun f g h => Category.assoc f g h }
   Cat.of Nat
 
+/-- Relation from input ports to output ports. -/
 abbrev System (A : Interface) := PortSet A.inputs ⟶ PortSet A.outputs
 
+/-- A box with its input and output wiring to a shell. -/
 structure Branch (O : Interface) where
+  /-- Interface of the enclosed box. -/
   box : Interface
+  /-- Relation from shell inputs to box inputs. -/
   incoming : PortSet O.inputs ⟶ PortSet box.inputs
+  /-- Relation from box outputs to shell outputs. -/
   outgoing : PortSet box.outputs ⟶ PortSet O.outputs
 
-abbrev Diagram (I : Type) [Fintype I] (O : Interface) := I → Branch O
+/-- Family of parallel branches with a common shell. -/
+abbrev Diagram (I : Type) (O : Interface) := I → Branch O
 
-variable {I J K L : Type} [Fintype I] [Fintype J] [Fintype K] [Fintype L]
+variable {I J K L : Type}
 variable {O : Interface}
 
+/-- Compose the two layers of wiring around the inner box. -/
 def Branch.insert (b : Branch O) (c : Branch b.box) : Branch O :=
   ⟨c.box, b.incoming ≫ c.incoming, c.outgoing ≫ b.outgoing⟩
 
+/-- Single branch with identity wiring on both banks. -/
 def identity (O : Interface) : Diagram Unit O :=
   fun _ => ⟨O, 𝟙 _, 𝟙 _⟩
 
 /-- The survivors of an insertion and the entire family of new labels. -/
 abbrev Slots (I : Type) (i : I) (J : Type) := {a : I // a ≠ i} ⊕ J
 
+/-- Replace one branch by the branches of its inner diagram. -/
 def substitute (D : Diagram I O) (i : I) (E : Diagram J (D i).box) :
     Diagram (Slots I i J) O
   | .inl a => D a.val
@@ -102,6 +130,7 @@ theorem substitute_assoc (D : Diagram I O) (i : I) (E : Diagram J (D i).box)
   | .inl ⟨.inl _, _⟩ | .inl ⟨.inr _, _⟩ => rfl
   | .inr k => simp [substitute, relabel, nestedSlots, Branch.insert, Category.assoc]
 
+/-- Identify slots after substitution into the identity diagram. -/
 def leftUnitSlots : Slots Unit () J ≃ J where
   toFun
     | .inr j => j
@@ -119,6 +148,7 @@ theorem substitute_unit_left (D : Diagram I O) :
   | .inl a => exact False.elim (a.property (Subsingleton.elim ..))
   | .inr i => simp [substitute, identity, Branch.insert, relabel, leftUnitSlots]
 
+/-- Identify slots after inserting the identity at one branch. -/
 noncomputable def rightUnitSlots (i : I) : Slots I i Unit ≃ I where
   toFun := Sum.elim Subtype.val (fun _ => i)
   invFun a := if h : a = i then .inr () else .inl ⟨a, h⟩
@@ -143,6 +173,7 @@ private def swapLabel {i b : I} (h : b ≠ i) :
   | .inl ⟨.inr j, _⟩ => .inr j
   | .inr k => .inl ⟨.inr k, by simp⟩
 
+/-- Match slots obtained by inserting at two distinct branches in opposite orders. -/
 def parallelSlots {i b : I} (h : b ≠ i) :
     Slots (Slots I i J) (.inl ⟨b, h⟩) K ≃ Slots (Slots I b K) (.inl ⟨i, h.symm⟩) J where
   toFun := swapLabel h
@@ -160,6 +191,7 @@ theorem substitute_interchange (D : Diagram I O) {i b : I} (h : b ≠ i)
   match x with
   | .inl ⟨.inl _, _⟩ | .inl ⟨.inr _, _⟩ | .inr _ => rfl
 
+/-- Transport surviving and inserted labels under reindexing. -/
 def permutedSlots (e : K ≃ I) (f : L ≃ J) (k : K) : Slots K k L ≃ Slots I (e k) J :=
   Equiv.sumCongr
     { toFun := fun a => ⟨e a.val, fun h => a.property (e.injective h)⟩
@@ -174,8 +206,10 @@ theorem substitute_relabel (D : Diagram I O) (e : K ≃ I) (k : K)
   funext x
   cases x <;> rfl
 
+/-- Choice of a relational system for each box. -/
 abbrev Assignment (D : Diagram I O) := (i : I) → System (D i).box
 
+/-- Shell relation witnessed by transmission along some branch. -/
 def eval (D : Diagram I O) (s : Assignment D) : System O :=
   .ofRel {p | ∃ i, p ∈ ((D i).incoming ≫ s i ≫ (D i).outgoing).rel}
 
@@ -228,6 +262,7 @@ inductive Vertex (D : Diagram I O) where
   | sender (i : I)
   | sink
 
+/-- Port count at a vertex of the incidence graph. -/
 def vertexArity (D : Diagram I O) : Vertex D → systemCategory
   | .source => O.inputs
   | .receiver i => (D i).box.inputs
@@ -242,29 +277,36 @@ inductive Edge (D : Diagram I O) : Vertex D → Vertex D → Type where
   | outgoing (i : I) (v : Fin (D i).box.outputs) (y : Fin O.outputs)
       (wire : (v, y) ∈ (D i).outgoing.rel) : Edge D (.sender i) .sink
 
+/-- Directed graph of wire and process edges. -/
 local instance shapeQuiver (D : Diagram I O) : Quiver (Vertex D) := ⟨Edge D⟩
 
 /-- Paths compose by concatenation and the empty path is the identity. -/
 def shapeCategory (D : Diagram I O) : Cat := Cat.of (Paths (Vertex D))
 
+/-- Path category object corresponding to a graph vertex. -/
 def shapeObject {D : Diagram I O} (a : Vertex D) : shapeCategory D := (Paths.of _).obj a
 
+/-- Length-one path representing a graph edge. -/
 def edgePath {D : Diagram I O} {a b : Vertex D} (w : Edge D a b) :
     shapeObject a ⟶ shapeObject b := (Paths.of _).map w
 
+/-- Singleton relation connecting the specified ports. -/
 def singleWire {m n : Nat} (x : Fin m) (y : Fin n) : PortSet m ⟶ PortSet n :=
   .ofRel {p | p.1 = x ∧ p.2 = y}
 
+/-- Relation assigned to a wire or process edge. -/
 def edgeSystem {D : Diagram I O} (s : Assignment D) {a b : Vertex D} :
     Edge D a b → (vertexArity D a ⟶ vertexArity D b)
   | .incoming _ x u _ => singleWire x u
   | .process i => s i
   | .outgoing _ v y _ => singleWire v y
 
+/-- Graph interpretation sending each edge to its port relation. -/
 def shapeInterpretation (D : Diagram I O) (s : Assignment D) : Vertex D ⥤q systemCategory where
   obj := vertexArity D
   map := edgeSystem s
 
+/-- Extension of the graph interpretation to paths by relational composition. -/
 def shapeFunctor (D : Diagram I O) (s : Assignment D) : shapeCategory D ⥤ systemCategory :=
   Paths.lift (V := Vertex D) (shapeInterpretation D s)
 
@@ -283,12 +325,16 @@ theorem shapeFunctor_map_edge (D : Diagram I O) (s : Assignment D) {a b : Vertex
 
 /-- A route specifies both actual wires and the intervening box. -/
 structure Route (D : Diagram I O) (x : Fin O.inputs) (y : Fin O.outputs) where
+  /-- Branch traversed by the route. -/
   box : I
+  /-- Entry port of the chosen branch. -/
   input : Fin (D box).box.inputs
+  /-- Exit port of the chosen branch. -/
   output : Fin (D box).box.outputs
   incoming : (x, input) ∈ (D box).incoming.rel
   outgoing : (output, y) ∈ (D box).outgoing.rel
 
+/-- Path through the incoming wire, process and outgoing wire. -/
 def Route.path {D : Diagram I O} {x : Fin O.inputs} {y : Fin O.outputs}
     (r : Route D x y) : shapeObject (.source (D := D)) ⟶ shapeObject (.sink (D := D)) :=
   edgePath (.incoming r.box x r.input r.incoming) ≫ edgePath (.process r.box) ≫
@@ -312,16 +358,23 @@ theorem eval_iff_shape_route (D : Diagram I O) (s : Assignment D) (x : Fin O.inp
   · rintro ⟨r, hr⟩
     exact ⟨r.box, r.input, r.incoming, r.output, hr, r.outgoing⟩
 
+/-- Outer and inserted diagrams with compatible interfaces and system assignments. -/
 structure ModelAssumptions (I J : Type) [Fintype I] [Fintype J] (O : Interface) where
+  /-- Outer family of branches. -/
   diagram : Diagram I O
+  /-- Branch to replace. -/
   slot : I
+  /-- Diagram fitting the chosen branch. -/
   inserted : Diagram J (diagram slot).box
+  /-- Systems assigned to the outer boxes. -/
   outerSystems : Assignment diagram
+  /-- Systems assigned to the inserted boxes. -/
   innerSystems : Assignment inserted
 
 /-- A signal in the updated outer system is witnessed by an interpreted route
 in the flattened diagram. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions I J O) (x : Fin O.inputs)
+theorem modelAssumptions_bridge [Fintype I] [Fintype J]
+    (m : ModelAssumptions I J O) (x : Fin O.inputs)
     (y : Fin O.outputs) :
     (x, y) ∈ (eval m.diagram (Function.update m.outerSystems m.slot
       (eval m.inserted m.innerSystems))).rel ↔
