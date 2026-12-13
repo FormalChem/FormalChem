@@ -8,13 +8,13 @@ For how statuses and axiom profiles are defined, see [`architecture.md`](archite
 
 ## Status summary
 
-- **All 20 catalog domains carry kernel-verified modules**—all 19 scientific domains plus the `Composition` interface domain—alongside `Meta` and `Megatheorems`. The registry ([`formalization.yaml`](../formalization.yaml)) holds **532 entries**: **524 `proved` entries** with **10,974 `standard_only` zero-`sorry` theorems**, plus **8 `statement_audited` entries** carrying **18 audited declarations** (7 `ComparatorChallenges` + `CONJ-SquareLatticeSAW`). Twenty-one of the 22 registered namespaces have entries; `Megatheorems` holds no registered axiom.
-- **By entry kind:** `core_library` **9,931** theorems (503 proved modules), `conjecture` **966** theorems (14 proved + 1 `statement_audited`), `paper` **76** theorems (6 proved suites), `comparator` **1** theorem (1 proved + 7 `statement_audited`).
+- **All 20 catalog domains carry kernel-verified modules**—all 19 scientific domains plus the `Composition` interface domain—alongside `Meta` and `Megatheorems`. The registry ([`formalization.yaml`](../formalization.yaml)) holds **532 entries**: **524 `proved` entries** with **10,987 `standard_only` zero-`sorry` theorems**, plus **8 `statement_audited` entries** carrying **18 audited declarations** (7 `ComparatorChallenges` + `CONJ-SquareLatticeSAW`). Twenty-one of the 22 registered namespaces have entries; `Megatheorems` holds no registered axiom.
+- **By entry kind:** `core_library` **9,944** theorems (503 proved entries; `ChemPaperLib/` comprises **521 submodules**—512 files backing those 503 entries plus 9 shared-premise, units-bridge, derivation, and cross-layer bridge modules—organized under **21 domain aggregate entry modules** `ChemPaperLib/<Domain>.lean`), `conjecture` **966** theorems (14 proved + 1 `statement_audited`), `paper` **76** theorems (6 proved suites), `comparator` **1** theorem (1 proved + 7 `statement_audited`).
 - **By layer:** layer totals include `Meta` in Layer 1 and add to the registry total exactly.
-  - Layer 1 (Mathematical & Systems Foundations): **66 proved entries / 1,262 theorems**;
-  - Layer 2 (Core Physical & Theoretical Chemistry): **189 proved + 5 audited entries / 4,609 theorems / 10 audited decls**;
-  - Layer 3 (Chemical Subdisciplines & Computation): **126 proved entries / 2,066 theorems**;
-  - Layer 4 (Materials, Interfaces & Applied Chemistry): **143 proved + 3 audited entries / 3,037 theorems / 8 audited decls**.
+  - Layer 1 (Mathematical & Systems Foundations): **66 proved entries / 1,263 theorems**;
+  - Layer 2 (Core Physical & Theoretical Chemistry): **189 proved + 5 audited entries / 4,618 theorems / 10 audited decls**;
+  - Layer 3 (Chemical Subdisciplines & Computation): **126 proved entries / 2,067 theorems**;
+  - Layer 4 (Materials, Interfaces & Applied Chemistry): **143 proved + 3 audited entries / 3,039 theorems / 8 audited decls**.
 - **Foundation Catalog:** the Version 1 catalog is **closed**. **455** of the original **458** modules have graduated into `ChemPaperLib/`, and the three that did not—one-group neutron diffusion and criticality, point kinetics with delayed neutrons and the inhour equation, and isotope separation factors and cascade enrichment—are marked **out of scope** for an open chemistry foundation catalog. No active module targets remain in any of the 20 catalog domains; see [`catalog/README.md`](../catalog/README.md).
 - **`Megatheorems`** is empty, so every registered proved theorem uses the `standard_only` profile (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -23,28 +23,28 @@ For how statuses and axiom profiles are defined, see [`architecture.md`](archite
 | Domain | Layer | Proved entries | Audited entries | Verified theorems | Audited decls | Catalog remaining | Key theorems |
 |---|:---:|---:|---:|---:|---:|---:|---:|
 | `Foundations` | 1 | 25 | 0 | 376 | 0 | 0 | 0 |
-| `Dynamics` | 1 | 22 | 0 | 439 | 0 | 0 | 0 |
+| `Dynamics` | 1 | 22 | 0 | 440 | 0 | 0 | 0 |
 | `Composition` | 1 | 18 | 0 | 445 | 0 | 0 | 0 |
 | `Megatheorems` | 1 | 0 | 0 | 0 | 0 | — | — |
 | `Meta` | 1 | 1 | 0 | 2 | 0 | — | — |
-| `Structure` | 2 | 30 | 1 | 797 | 2 | 0 | 0 |
-| `QuantumChemistry` | 2 | 33 | 1 | 978 | 2 | 0 | 0 |
+| `Structure` | 2 | 30 | 1 | 798 | 2 | 0 | 0 |
+| `QuantumChemistry` | 2 | 33 | 1 | 981 | 2 | 0 | 0 |
 | `Thermodynamics` | 2 | 34 | 1 | 720 | 2 | 0 | 0 |
 | `StatisticalMechanics` | 2 | 30 | 1 | 746 | 2 | 0 | 0 |
 | `Kinetics` | 2 | 36 | 1 | 748 | 2 | 0 | 0 |
-| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 620 | 0 | 0 | 0 |
+| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 625 | 0 | 0 | 0 |
 | `OrganicAndInorganic` | 3 | 27 | 0 | 482 | 0 | 0 | 0 |
 | `AnalyticalChemistry` | 3 | 25 | 0 | 422 | 0 | 0 | 0 |
 | `Biochemistry` | 3 | 26 | 0 | 417 | 0 | 0 | 0 |
 | `NuclearAndRadiochemistry` | 3 | 21 | 0 | 340 | 0 | 0 | 0 |
-| `ComputationalChemistry` | 3 | 27 | 0 | 405 | 0 | 0 | 0 |
+| `ComputationalChemistry` | 3 | 27 | 0 | 406 | 0 | 0 | 0 |
 | `SurfaceAndCatalysis` | 4 | 23 | 0 | 389 | 0 | 0 | 0 |
 | `Electrochemistry` | 4 | 27 | 1 | 772 | 2 | 0 | 0 |
 | `MaterialsAndSolidState` | 4 | 23 | 0 | 423 | 0 | 0 | 0 |
-| `PolymerAndSoftMatter` | 4 | 23 | 2 | 528 | 6 | 0 | 0 |
+| `PolymerAndSoftMatter` | 4 | 23 | 2 | 530 | 6 | 0 | 0 |
 | `ChemicalEngineering` | 4 | 24 | 0 | 471 | 0 | 0 | 0 |
 | `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 454 | 0 | 0 | 0 |
-| **Total** | | **524** | **8** | **10,974** | **18** | **0** | **0** |
+| **Total** | | **524** | **8** | **10,987** | **18** | **0** | **0** |
 
 ---
 
@@ -85,7 +85,7 @@ For how statuses and axiom profiles are defined, see [`architecture.md`](archite
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Future depth beyond Version 1 is tracked in [`ROADMAP.md`](../ROADMAP.md).
 
-### `Dynamics` — 22 proved entries, 439 theorems, 0 remaining catalog
+### `Dynamics` — 22 proved entries, 440 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -111,7 +111,7 @@ For how statuses and axiom profiles are defined, see [`architecture.md`](archite
 | `M5-W30-GenericConvergence` | `Dynamics/GenericConvergence.lean` | 28 | Hirsch generic convergence for irreducible cooperative systems |
 | `M5-W32-StableManifold` | `Dynamics/StableManifold.lean` | 17 | Stable and unstable manifold theorem |
 | `M5-W36-CenterManifold` | `Dynamics/CenterManifold.lean` | 37 | Center manifold reduction and its approximation |
-| `M5-W38-HopfBifurcation` | `Dynamics/HopfBifurcation.lean` | 38 | Hopf bifurcation theorem for a simple imaginary pair |
+| `M5-W38-HopfBifurcation` | `Dynamics/HopfBifurcation.lean` | 39 | Hopf bifurcation theorem for a simple imaginary pair |
 
 *Assumptions.* The forward-solution predicate is stated for an autonomous vector field with a prescribed initial state; no smoothness is built in, because downstream results supply it as a hypothesis. The Horn–Jackson energy is a finite-dimensional construction on the positive orthant. The logistic results assume a positive intrinsic growth rate and a positive carrying capacity, and hold on that regime.
 
@@ -161,7 +161,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ## 2. Core Physical & Theoretical Chemistry
 
-### `Structure` — 30 proved entries (+ 1 `statement_audited`), 797 theorems, 0 remaining catalog
+### `Structure` — 30 proved entries (+ 1 `statement_audited`), 798 theorems, 0 remaining catalog
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
@@ -182,7 +182,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M5-W19-PointGroupOperations` | `Structure/PointGroupOperations.lean` | 26 | Point-group operations as orthogonal transformations |
 | `M5-W21-CanonicalLabelling` | `Structure/CanonicalLabelling.lean` | 14 | Canonical labelling and the Morgan algorithm |
 | `M5-W21-AlkaneIsomers` | `Structure/AlkaneIsomers.lean` | 18 | Counting alkane constitutional isomers by cycle index |
-| `M5-W22-ValenceConstraints` | `Structure/ValenceConstraints.lean` | 18 | Coordination number, degree bounds and molecular formula constraints |
+| `M5-W22-ValenceConstraints` | `Structure/ValenceConstraints.lean` | 19 | Coordination number, degree bounds and molecular formula constraints |
 | `M5-W23-MolecularSpanningTrees` | `Structure/MolecularSpanningTrees.lean` | 23 | Matrix-tree theorem for molecular skeletons |
 | `M5-W23-ConnectivityIndex` | `Structure/ConnectivityIndex.lean` | 16 | Randic connectivity index and its bounds |
 | `M5-W26-SachsTheorem` | `Structure/SachsTheorem.lean` | 41 | Sachs theorem on the characteristic polynomial of a graph |
@@ -205,7 +205,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ---
 
-### `QuantumChemistry` — 33 proved entries (+ 1 `statement_audited`), 978 theorems, 0 remaining catalog
+### `QuantumChemistry` — 33 proved entries (+ 1 `statement_audited`), 981 theorems, 0 remaining catalog
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
@@ -240,7 +240,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M5-W32-WignerEckart` | `QuantumChemistry/WignerEckart.lean` | 12 | Wigner-Eckart theorem for spherical tensor operators |
 | `M5-W33-CoordinateScaling` | `QuantumChemistry/CoordinateScaling.lean` | 44 | Coordinate scaling and the virial relation for density functionals |
 | `M5-W35-JahnTeller` | `QuantumChemistry/JahnTeller.lean` | 99 | Jahn-Teller theorem for orbitally degenerate states |
-| `M5-W36-CoupledCluster` | `QuantumChemistry/CoupledCluster.lean` | 32 | Coupled-cluster exponential ansatz and correlation energy |
+| `M5-W36-CoupledCluster` | `QuantumChemistry/CoupledCluster.lean` | 35 | Coupled-cluster exponential ansatz and correlation energy |
 | `M5-W37-ThomasFermi` | `QuantumChemistry/ThomasFermi.lean` | 35 | Thomas-Fermi kinetic functional and its virial |
 | `M5-W38-UniformElectronGas` | `QuantumChemistry/UniformElectronGas.lean` | 45 | Uniform electron gas and Dirac exchange energy |
 
@@ -380,7 +380,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into `ChemPaperLib/`; the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)). Persistence beyond weakly reversible mass-action networks and general multistationarity and Hopf thresholds remain open research questions, tracked in [`Conjectures/README.md`](../Conjectures/README.md).
 
-### `SpectroscopyAndPhotochemistry` — 26 proved entries, 620 theorems, 0 remaining catalog
+### `SpectroscopyAndPhotochemistry` — 26 proved entries, 625 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -410,7 +410,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M5-W31-ExcitonCoupling` | `SpectroscopyAndPhotochemistry/ExcitonCoupling.lean` | 21 | Kasha exciton coupling, Davydov splitting and dimer selection rules |
 | `M5-W31-RamanDepolarization` | `SpectroscopyAndPhotochemistry/RamanDepolarization.lean` | 35 | Raman depolarization ratios and vibrational symmetry classification |
 | `M5-W36-HyperfineStructure` | `SpectroscopyAndPhotochemistry/HyperfineStructure.lean` | 27 | Hyperfine structure from nuclear spin coupling |
-| `M5-W36-TwoPhotonAbsorption` | `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean` | 29 | Two-photon absorption and its quadratic intensity dependence |
+| `M5-W36-TwoPhotonAbsorption` | `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean` | 34 | Two-photon absorption and its quadratic intensity dependence |
 
 *Assumptions.* The selection-rule development is representation-theoretic and deliberately abstract: a group with a central involution acting linearly over a field of characteristic $\ne 2$, with a group-invariant bilinear form that may be degenerate or nonsymmetric. A state with mixed parity is explicitly excluded—the docstring gives the counterexample—so the theorem is about inversion eigenstates. The Morse model requires positive harmonic frequency and anharmonicity below one for a bound ground state. Photophysics assumes a stationary excited population, first-order radiative decay, nonnegative nonradiative and quenching rates, no excimer formation, a single homogeneous $T_2$ with no Doppler or instrumental broadening, and the rotating-wave approximation for Bloch.
 
@@ -560,13 +560,13 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 *Remaining catalog targets.* **None.** The three remaining Version 1 targets in this domain—one-group neutron diffusion and criticality, point kinetics with delayed neutrons and the inhour equation, and isotope separation factors and cascade enrichment—concern nuclear reactor criticality and isotope-cascade enrichment. They are marked **out of scope** for the open chemistry foundation catalog, which is why [`catalog/domains/NuclearAndRadiochemistry.yaml`](../catalog/domains/NuclearAndRadiochemistry.yaml) carries no active entries. With that the Version 1 catalog is closed across all 20 domains (see [`catalog/README.md`](../catalog/README.md)).
 
-### `ComputationalChemistry` — 27 proved entries, 405 theorems, 0 remaining catalog
+### `ComputationalChemistry` — 27 proved entries, 406 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
 |---|---|---|---|
 | `M3-Equivariance` | `ComputationalChemistry/Equivariance.lean` | 7 | For a translation- and $O(3)$-invariant potential energy surface, the conservative force field is $O(3)$-equivariant with zero net force $\sum_i F_i = 0$ and zero net torque $\sum_i r_i \times F_i = 0$ |
-| `M3-MolecularDynamics` | `ComputationalChemistry/MolecularDynamics.lean` | 13 | Velocity Verlet kick–drift–kick factorization: exact time reversal, symplecticity $D\Phi^\top J D\Phi = J$, unit Jacobian (Liouville volume preservation), and—for the harmonic oscillator under the step-size condition $h^2 k < 4m$—a conserved shadow energy with an all-time bounded energy error |
+| `M3-MolecularDynamics` | `ComputationalChemistry/MolecularDynamics.lean` | 14 | Velocity Verlet kick–drift–kick factorization: exact time reversal, symplecticity $D\Phi^\top J D\Phi = J$, unit Jacobian (Liouville volume preservation), and—for the harmonic oscillator under the step-size condition $h^2 k < 4m$—a conserved shadow energy with an all-time bounded energy error |
 | `M4-W2-ConformationalAveraging` | `ComputationalChemistry/ConformationalAveraging.lean` | 16 | Boltzmann conformational weights that are positive and normalized, bounds on ensemble averages and the partition function, free-energy bounds and additive behaviour under a uniform energy shift, and decay of high-energy contributions |
 | `M4-W6-MolecularMechanicsForceField` | `ComputationalChemistry/MolecularMechanicsForceField.lean` | 16 | Molecular-mechanics force fields and bonded topology |
 | `M4-W9-PopulationAnalysis` | `ComputationalChemistry/PopulationAnalysis.lean` | 15 | Population analysis and charge partitioning |
@@ -706,7 +706,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 
 ---
 
-### `PolymerAndSoftMatter` — 23 proved entries (+ 2 `statement_audited`), 528 theorems, 0 remaining catalog
+### `PolymerAndSoftMatter` — 23 proved entries (+ 2 `statement_audited`), 530 theorems, 0 remaining catalog
 
 
 | Entry | Module | Theorems | Content |
@@ -735,7 +735,7 @@ Admission criteria, schema and discharge workflow are in [`ChemPaperLib/Megatheo
 | `M5-W29-FloryExponent` | `PolymerAndSoftMatter/FloryExponent.lean` | 18 | Flory exponent from excluded-volume balance |
 | `M5-W33-FloryRehnerSwelling` | `PolymerAndSoftMatter/FloryRehnerSwelling.lean` | 25 | Flory-Rehner swelling equilibrium of polymer networks |
 | `M5-W33-ReptationDynamics` | `PolymerAndSoftMatter/ReptationDynamics.lean` | 37 | Reptation model of entangled polymer melts |
-| `M5-W33-ZimmDynamics` | `PolymerAndSoftMatter/ZimmDynamics.lean` | 43 | Zimm model with hydrodynamic interactions |
+| `M5-W33-ZimmDynamics` | `PolymerAndSoftMatter/ZimmDynamics.lean` | 45 | Zimm model with hydrodynamic interactions |
 
 *Assumptions.* Ideal step-growth with conversion $p$ and initial functional-group ratio $r$; the branching model describes tree-like clusters strictly below the gel point, so post-gel connectivity is outside its scope. Flory–Huggins assumes an incompressible lattice with a site per solvent molecule and $N$ sites per chain, differentiating at fixed $\chi$.
 

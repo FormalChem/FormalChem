@@ -8,7 +8,7 @@
   <a href="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml"><img alt="Lean CI" src="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Lean 4.36.0" src="https://img.shields.io/badge/Lean-4.36.0-2f4f4f?style=flat-square">
   <img alt="Mathlib v4.36.0" src="https://img.shields.io/badge/Mathlib-v4.36.0-1f6feb?style=flat-square">
-  <a href="PROOFS.md"><img alt="10,974 条核验定理" src="https://img.shields.io/badge/verified%20theorems-10%2C974-success?style=flat-square"></a>
+  <a href="PROOFS.md"><img alt="10,987 条核验定理" src="https://img.shields.io/badge/verified%20theorems-10%2C987-success?style=flat-square"></a>
   <a href="formalization.yaml"><img alt="524 个已证条目" src="https://img.shields.io/badge/proved%20entries-524-informational?style=flat-square"></a>
   <a href="PAPERS.zh-CN.md"><img alt="12 篇伴随论文（314 页，Zenodo DOI）" src="https://img.shields.io/badge/companion%20papers-12%20(314%20pp.%2C%20Zenodo%20DOIs)-0969da?style=flat-square"></a>
   <a href="#伴随论文与前沿猜想推导总览"><img alt="13 份原生推导导读" src="https://img.shields.io/badge/derivation%20guides-13%20DERIVATION.md-8250df?style=flat-square"></a>
@@ -36,10 +36,10 @@
 
 ## 数字一览
 
-- **10,974 条内核验证定理**——全部声明均处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。
+- **10,987 条内核验证定理**——全部声明均处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`），零 `sorry`。
 - **524 个已证条目**，覆盖**全部 19 个科学域**、`Composition` 接口域与 `Meta` 基础设施命名空间（[`formalization.yaml`](formalization.yaml) 共登记 **532** 个条目，含 **8** 个 `statement_audited` 条目、18 个哈希锁定的已审声明：7 个 `ComparatorChallenges` 与 `Conjectures/SquareLatticeSAW.lean`）。
-- **按条目类型分布：** `core_library` **9,931** 条（503 个已证模块）、`conjecture` **966** 条（14 条已证 + 1 条 `statement_audited`）、`paper` **76** 条（6 套已证论文模块）、`comparator` **1** 条（1 条已证 + 7 条 `statement_audited`）。
-- **共享前提：** 为这些定理设定条件的 337 个承载前提的结构体记录在 [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md)。`ChemPaperLib/Foundations/Premises.lean` 提供六个共享底座记录（正温度、气体常数、玻尔兹曼常数、法拉第常数、普朗克常数及组合记录 `ThermalState`），各自附带无条件的非空见证；19 个模型结构体已改为继承它们（本地 2,382 + 继承 88 = 2,470 个字段）。321 个 `ModelAssumptions` 结构体全部（100%）具备同文件公开可满足性见证，其中 320 个无前置绑定参数；全部 337 个前提结构体中，324 个（96.1%）具备直接公开见证，327 个可在同文件内公开构造。
+- **按条目类型分布：** `core_library` **9,944** 条（503 个已证条目；`ChemPaperLib/` 包含 **521** 个子模块，按 **21** 个域聚合入口模块 `ChemPaperLib/<Domain>.lean` 组织，且零处裸 `import Mathlib`）、`conjecture` **966** 条（14 条已证 + 1 条 `statement_audited`）、`paper` **76** 条（6 套已证论文模块）、`comparator` **1** 条（1 条已证 + 7 条 `statement_audited`）。
+- **共享前提：** 为这些定理设定条件的 320 个模块中的 337 个承载前提的结构体记录在 [`docs/zh-CN/ASSUMPTION_LEDGER.md`](docs/zh-CN/ASSUMPTION_LEDGER.md)。`ChemPaperLib/Foundations/Premises.lean` 提供六个共享底座记录（正温度、气体常数、玻尔兹曼常数、法拉第常数、普朗克常数及组合记录 `ThermalState`），各自附带无条件的非空见证，并由 `ChemPaperLib/Foundations/UnitsBridge.lean` 与 `Foundations/Units.lean` 中的 2019 SI 精确量纲常数桥接；**37** 个模型结构体已继承自 `Foundations/Premises.lean`（本地 2,320 + 继承 150 = 2,470 个字段）。全部 **337 / 337（100%）** 个前提结构体、全部 **320 / 320（100%）** 个含前提模块均具备同文件公开零参数可满足性见证；**100 / 320（31.3%）** 个含前提模块（全库 521 个子模块中共 156 个）带有结构化的 `## ModelAssumptions` 文档串小节。
 - **12 篇伴随论文（共 314 页，12 个永久 Zenodo DOI）** 已在 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3) Release 公开提供 PDF 下载，并配套 **13 份 GitHub 原生 `DERIVATION.md` 推导导读**覆盖全部 13 套前沿猜想。
 - **地基目录（Foundation Catalog）：** 第一版地基目录已经**结项**。初始 **458** 个模块中已有 **455** 个毕业进入 `ChemPaperLib/`；未毕业的 3 个模块——中子扩散与临界、含缓发中子的点堆动力学、同位素级联浓缩——已标记为 **out of scope（超出范围）**，20 个目录域的活跃模块目标均为 **0**。
 - **Lean 4.36.0 / Mathlib `v4.36.0`**，分别由 [`lean-toolchain`](lean-toolchain) 与 [`lake-manifest.json`](lake-manifest.json) 固定。
@@ -82,18 +82,18 @@
 | 学科域 | 层 | 已证条目 | 已审条目 | 已证定理 | 已审声明 | 地基目录剩余 |
 |---|:---:|---:|---:|---:|---:|---:|
 | `Foundations` | 1 | 25 | 0 | 376 | 0 | 0 |
-| `Dynamics` | 1 | 22 | 0 | 439 | 0 | 0 |
+| `Dynamics` | 1 | 22 | 0 | 440 | 0 | 0 |
 | `Composition` | 1 | 18 | 0 | 445 | 0 | 0 |
 | `Meta` | 1 | 1 | 0 | 2 | 0 | — |
 | `Megatheorems` | 1 | 0 | 0 | 0 | 0 | — |
-| `QuantumChemistry` | 2 | 33 | 1 | 978 | 2 | 0 |
-| `Structure` | 2 | 30 | 1 | 797 | 2 | 0 |
+| `QuantumChemistry` | 2 | 33 | 1 | 981 | 2 | 0 |
+| `Structure` | 2 | 30 | 1 | 798 | 2 | 0 |
 | `Thermodynamics` | 2 | 34 | 1 | 720 | 2 | 0 |
 | `Kinetics` | 2 | 36 | 1 | 748 | 2 | 0 |
 | `StatisticalMechanics` | 2 | 30 | 1 | 746 | 2 | 0 |
-| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 620 | 0 | 0 |
+| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 625 | 0 | 0 |
 | `OrganicAndInorganic` | 3 | 27 | 0 | 482 | 0 | 0 |
-| `ComputationalChemistry` | 3 | 27 | 0 | 405 | 0 | 0 |
+| `ComputationalChemistry` | 3 | 27 | 0 | 406 | 0 | 0 |
 | `Biochemistry` | 3 | 26 | 0 | 417 | 0 | 0 |
 | `AnalyticalChemistry` | 3 | 25 | 0 | 422 | 0 | 0 |
 | `NuclearAndRadiochemistry` | 3 | 21 | 0 | 340 | 0 | 0 |
@@ -102,12 +102,12 @@
 | `ChemicalEngineering` | 4 | 24 | 0 | 471 | 0 | 0 |
 | `MaterialsAndSolidState` | 4 | 23 | 0 | 423 | 0 | 0 |
 | `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 454 | 0 | 0 |
-| `PolymerAndSoftMatter` | 4 | 23 | 2 | 528 | 6 | 0 |
-| **合计** | | **524** | **8** | **10,974** | **18** | **0** |
+| `PolymerAndSoftMatter` | 4 | 23 | 2 | 530 | 6 | 0 |
+| **合计** | | **524** | **8** | **10,987** | **18** | **0** |
 
-**按层：** 1 —— 66 条已证 / 1,262 定理；2 —— 189 条已证 + 5 条已审 / 4,609 定理 / 10 个已审声明；3 —— 126 条已证 / 2,066 定理；4 —— 143 条已证 + 3 条已审 / 3,037 定理 / 8 个已审声明。第 1 层计入 `Meta`，各层合计与登记簿总数完全一致。
+**按层：** 1 —— 66 条已证 / 1,263 定理；2 —— 189 条已证 + 5 条已审 / 4,618 定理 / 10 个已审声明；3 —— 126 条已证 / 2,067 定理；4 —— 143 条已证 + 3 条已审 / 3,039 定理 / 8 个已审声明。第 1 层计入 `Meta`，各层合计与登记簿总数完全一致。
 
-**按条目类型：** core `ChemPaperLib` 模块 503 条（9,931 定理）、论文套件 6 条（76 定理）、猜想路线 15 条（966 定理，分布于 14 个已证条目与 1 个 `statement_audited`）、comparator 挑战 8 条（1 条已证 + 7 条 `statement_audited`）。逐域范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
+**按条目类型：** core `ChemPaperLib` 条目 503 条（9,944 定理；含 521 个子模块及 21 个域聚合入口）、论文套件 6 条（76 定理）、猜想路线 15 条（966 定理，分布于 14 个已证条目与 1 个 `statement_audited`）、comparator 挑战 8 条（1 条已证 + 7 条 `statement_audited`）。逐域范围、假设与剩余缺口见 [`docs/zh-CN/domains.md`](docs/zh-CN/domains.md)；定理级清单见 [`PROOFS.md`](PROOFS.md)。
 
 ## 快速开始
 
@@ -126,6 +126,8 @@ python3 -B scripts/check_repo.py
 ```
 
 `check_repo.py` 需要 Python 3 与 `PyYAML`。它会逐条在内核中复查登记声明，耗时数分钟；迭代期间可用 `--skip-axioms` 只跑静态检查，但提交前必须跑全量。完整说明见 [`docs/zh-CN/verification.md`](docs/zh-CN/verification.md)。
+
+**按域导入。** 下游 Lean 项目无需整库 `import ChemPaperLib`；全部 21 个非空命名空间均提供独立的域聚合入口模块（例如 `import ChemPaperLib.Foundations`、`import ChemPaperLib.Kinetics` 或 `import ChemPaperLib.ChemicalEngineering`），使构建仅拉取所需的传递闭包。实测闭包规模与单向导入边界见 [`docs/zh-CN/architecture.md`](docs/zh-CN/architecture.md)。
 
 ## 两条参与路径
 
@@ -168,7 +170,7 @@ python3 -B scripts/check_repo.py
 | [`ROADMAP.zh-CN.md`](ROADMAP.zh-CN.md) | 阶段计划、上游政策、生态与远期方向 |
 | [`CONTRIBUTING.zh-CN.md`](CONTRIBUTING.zh-CN.md) | 贡献流程与 PR 检查清单 |
 | [`AI-POLICY.zh-CN.md`](AI-POLICY.zh-CN.md) | AI 辅助形式化的强制要求 |
-| [`STATEMENTS.md`](STATEMENTS.md)、[`PROOFS.md`](PROOFS.md) | 陈述与证明索引（10,974 条定理 / 524 个已证条目，按登记簿核对，保持英文） |
+| [`STATEMENTS.md`](STATEMENTS.md)、[`PROOFS.md`](PROOFS.md) | 陈述与证明索引（10,987 条定理 / 524 个已证条目，按登记簿核对，保持英文） |
 
 英文原文：[README.md](README.md) 与 [`docs/`](docs/README.md)。
 
@@ -192,9 +194,10 @@ FormalChem/
 ├── docs/                      # 架构、验证、域目录、术语、FAQ
 │   └── zh-CN/                 # 上述五页与索引的中文译本
 ├── ChemPaperLib/              # 核心可复用库，每域一个目录
+│   ├── <Domain>.lean          # 21 个域聚合入口模块，供下游按域导入
 │   ├── Meta/                  # 类型化的域、条目类型、状态与公理配置
 │   ├── Megatheorems/          # 已登记上游公理及其审计注册表
-│   └── <Domain>/              # 按域分组的已验证模块
+│   └── <Domain>/              # 按域分组的已验证模块（521 个子模块）
 ├── Papers/                    # 逐套件零 sorry 形式化与对齐说明
 ├── Conjectures/               # 前沿猜想套件、LaTeX 伴随论文与 DERIVATION.md 推导导读
 ├── ComparatorChallenges/      # 最小导入的自包含验证目标

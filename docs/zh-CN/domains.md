@@ -9,13 +9,13 @@
 
 ## 状态总览
 
-- **20 个目录域全部拥有内核验证模块**——19 个科学域加 `Composition` 接口域——另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿（[`formalization.yaml`](../../formalization.yaml)）共登记 **532 个条目**：**524 条 `proved` 条目**共 **10,974 条 `standard_only` 零 `sorry` 定理**，另有 **8 个 `statement_audited` 条目**含 **18 个已审声明**（7 个 `ComparatorChallenges` + `CONJ-SquareLatticeSAW`）。22 个登记命名空间中 21 个已有内容，`Megatheorems` 未登记任何公理。
-- **按条目类型：** `core_library` **9,931** 条（503 个已证模块）、`conjecture` **966** 条（14 条已证 + 1 条 `statement_audited`）、`paper` **76** 条（6 套已证论文模块）、`comparator` **1** 条（1 条已证 + 7 条 `statement_audited`）。
+- **20 个目录域全部拥有内核验证模块**——19 个科学域加 `Composition` 接口域——另有 `Meta` 与 `Megatheorems` 两个基础设施命名空间。登记簿（[`formalization.yaml`](../../formalization.yaml)）共登记 **532 个条目**：**524 条 `proved` 条目**共 **10,987 条 `standard_only` 零 `sorry` 定理**，另有 **8 个 `statement_audited` 条目**含 **18 个已审声明**（7 个 `ComparatorChallenges` + `CONJ-SquareLatticeSAW`）。22 个登记命名空间中 21 个已有内容，`Megatheorems` 未登记任何公理。
+- **按条目类型：** `core_library` **9,944** 条（503 个已证条目；`ChemPaperLib/` 包含 **521 个子模块**——支撑这 503 个条目的 512 个文件加上 9 个共享前提、单位桥接、底层推导与跨层桥接模块——按 **21 个域聚合入口模块** `ChemPaperLib/<Domain>.lean` 组织）、`conjecture` **966** 条（14 条已证 + 1 条 `statement_audited`）、`paper` **76** 条（6 套已证论文模块）、`comparator` **1** 条（1 条已证 + 7 条 `statement_audited`）。
 - **按层：** 第 1 层计入 `Meta`，各层合计与登记簿总数完全一致。
-  - 第 1 层（数学与系统底座）：**66 条已证 / 1,262 定理**；
-  - 第 2 层（核心物理与理论化学）：**189 条已证 + 5 条已审 / 4,609 定理 / 10 个已审声明**；
-  - 第 3 层（化学分支与计算）：**126 条已证 / 2,066 定理**；
-  - 第 4 层（材料、界面与应用化学）：**143 条已证 + 3 条已审 / 3,037 定理 / 8 个已审声明**。
+  - 第 1 层（数学与系统底座）：**66 条已证 / 1,263 定理**；
+  - 第 2 层（核心物理与理论化学）：**189 条已证 + 5 条已审 / 4,618 定理 / 10 个已审声明**；
+  - 第 3 层（化学分支与计算）：**126 条已证 / 2,067 定理**；
+  - 第 4 层（材料、界面与应用化学）：**143 条已证 + 3 条已审 / 3,039 定理 / 8 个已审声明**。
 - **地基目录：** 第一版地基目录已经**结项**。初始 **458** 个模块中有 **455** 个毕业进入 `ChemPaperLib/`；未毕业的 3 个模块——单群中子扩散与临界、含缓发中子的点堆动力学与 inhour 方程、同位素分离因子与级联浓缩——已标记为**超出本开源基础化学目录范围**。20 个目录域中已无活跃模块目标，详见 [`catalog/README.md`](../../catalog/README.md)。
 - **`Megatheorems`** 当前为空，因此全部已证定理均处于 `standard_only` 公理配置（`propext`、`Classical.choice`、`Quot.sound`）。
 
@@ -24,28 +24,28 @@
 | 学科域 | 层 | 已证条目 | 已审条目 | 已证定理 | 已审声明 | 地基目录剩余 | 核心定理目标 |
 |---|:---:|---:|---:|---:|---:|---:|---:|
 | `Foundations` | 1 | 25 | 0 | 376 | 0 | 0 | 0 |
-| `Dynamics` | 1 | 22 | 0 | 439 | 0 | 0 | 0 |
+| `Dynamics` | 1 | 22 | 0 | 440 | 0 | 0 | 0 |
 | `Composition` | 1 | 18 | 0 | 445 | 0 | 0 | 0 |
 | `Megatheorems` | 1 | 0 | 0 | 0 | 0 | — | — |
 | `Meta` | 1 | 1 | 0 | 2 | 0 | — | — |
-| `Structure` | 2 | 30 | 1 | 797 | 2 | 0 | 0 |
-| `QuantumChemistry` | 2 | 33 | 1 | 978 | 2 | 0 | 0 |
+| `Structure` | 2 | 30 | 1 | 798 | 2 | 0 | 0 |
+| `QuantumChemistry` | 2 | 33 | 1 | 981 | 2 | 0 | 0 |
 | `Thermodynamics` | 2 | 34 | 1 | 720 | 2 | 0 | 0 |
 | `StatisticalMechanics` | 2 | 30 | 1 | 746 | 2 | 0 | 0 |
 | `Kinetics` | 2 | 36 | 1 | 748 | 2 | 0 | 0 |
-| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 620 | 0 | 0 | 0 |
+| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 625 | 0 | 0 | 0 |
 | `OrganicAndInorganic` | 3 | 27 | 0 | 482 | 0 | 0 | 0 |
 | `AnalyticalChemistry` | 3 | 25 | 0 | 422 | 0 | 0 | 0 |
 | `Biochemistry` | 3 | 26 | 0 | 417 | 0 | 0 | 0 |
 | `NuclearAndRadiochemistry` | 3 | 21 | 0 | 340 | 0 | 0 | 0 |
-| `ComputationalChemistry` | 3 | 27 | 0 | 405 | 0 | 0 | 0 |
+| `ComputationalChemistry` | 3 | 27 | 0 | 406 | 0 | 0 | 0 |
 | `SurfaceAndCatalysis` | 4 | 23 | 0 | 389 | 0 | 0 | 0 |
 | `Electrochemistry` | 4 | 27 | 1 | 772 | 2 | 0 | 0 |
 | `MaterialsAndSolidState` | 4 | 23 | 0 | 423 | 0 | 0 | 0 |
-| `PolymerAndSoftMatter` | 4 | 23 | 2 | 528 | 6 | 0 | 0 |
+| `PolymerAndSoftMatter` | 4 | 23 | 2 | 530 | 6 | 0 | 0 |
 | `ChemicalEngineering` | 4 | 24 | 0 | 471 | 0 | 0 | 0 |
 | `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 454 | 0 | 0 | 0 |
-| **合计** | | **524** | **8** | **10,974** | **18** | **0** | **0** |
+| **合计** | | **524** | **8** | **10,987** | **18** | **0** | **0** |
 
 ---
 
@@ -86,7 +86,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。第一版之后的深度扩展见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)。
 
-### `Dynamics` —— 22 个已证条目，439 条定理，地基目录剩余 0 个模块
+### `Dynamics` —— 22 个已证条目，440 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -112,7 +112,7 @@
 | `M5-W30-GenericConvergence` | `Dynamics/GenericConvergence.lean` | 28 | 不可约合作系统的 Hirsch 通有收敛性（几乎处处准收敛） |
 | `M5-W32-StableManifold` | `Dynamics/StableManifold.lean` | 17 | 稳定流形与不稳定流形定理 |
 | `M5-W36-CenterManifold` | `Dynamics/CenterManifold.lean` | 37 | 中心流形约化及其近似 |
-| `M5-W38-HopfBifurcation` | `Dynamics/HopfBifurcation.lean` | 38 | 一对简单纯虚特征值情形下的 Hopf 分岔定理 |
+| `M5-W38-HopfBifurcation` | `Dynamics/HopfBifurcation.lean` | 39 | 一对简单纯虚特征值情形下的 Hopf 分岔定理 |
 
 *假设。* 前向解谓词针对给定初态的自治向量场；不内建光滑性，因为下游结论会把光滑性作为假设传入。Horn–Jackson 能量是正卦限上的有限维构造。Logistic 相关结论假设内禀增长率为正、承载容量为正，并在该区制下成立。
 
@@ -165,7 +165,7 @@
 
 ## 核心物理与理论化学
 
-### `Structure` —— 30 个已证条目（另含 1 条 `statement_audited`），797 条定理，地基目录剩余 0 个模块
+### `Structure` —— 30 个已证条目（另含 1 条 `statement_audited`），798 条定理，地基目录剩余 0 个模块
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
@@ -186,7 +186,7 @@
 | `M5-W19-PointGroupOperations` | `Structure/PointGroupOperations.lean` | 26 | 作为正交变换的点群操作 |
 | `M5-W21-CanonicalLabelling` | `Structure/CanonicalLabelling.lean` | 14 | 规范标号与 Morgan 算法 |
 | `M5-W21-AlkaneIsomers` | `Structure/AlkaneIsomers.lean` | 18 | 用循环指数计数烷烃构造异构体 |
-| `M5-W22-ValenceConstraints` | `Structure/ValenceConstraints.lean` | 18 | 配位数、度数界与分子式约束 |
+| `M5-W22-ValenceConstraints` | `Structure/ValenceConstraints.lean` | 19 | 配位数、度数界与分子式约束 |
 | `M5-W23-MolecularSpanningTrees` | `Structure/MolecularSpanningTrees.lean` | 23 | 分子骨架的矩阵树定理 |
 | `M5-W23-ConnectivityIndex` | `Structure/ConnectivityIndex.lean` | 16 | Randič 连接性指数及其界 |
 | `M5-W26-SachsTheorem` | `Structure/SachsTheorem.lean` | 41 | 图特征多项式的 Sachs 定理 |
@@ -209,7 +209,7 @@
 
 ---
 
-### `QuantumChemistry` —— 33 个已证条目（另含 1 条 `statement_audited`），978 条定理，地基目录剩余 0 个模块
+### `QuantumChemistry` —— 33 个已证条目（另含 1 条 `statement_audited`），981 条定理，地基目录剩余 0 个模块
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
@@ -244,7 +244,7 @@
 | `M5-W32-WignerEckart` | `QuantumChemistry/WignerEckart.lean` | 12 | 球张量算符的 Wigner-Eckart 定理 |
 | `M5-W33-CoordinateScaling` | `QuantumChemistry/CoordinateScaling.lean` | 44 | 密度泛函的坐标标度与维里关系 |
 | `M5-W35-JahnTeller` | `QuantumChemistry/JahnTeller.lean` | 99 | 轨道简并态的 Jahn-Teller 定理 |
-| `M5-W36-CoupledCluster` | `QuantumChemistry/CoupledCluster.lean` | 32 | 耦合簇指数拟设与相关能 |
+| `M5-W36-CoupledCluster` | `QuantumChemistry/CoupledCluster.lean` | 35 | 耦合簇指数拟设与相关能 |
 | `M5-W37-ThomasFermi` | `QuantumChemistry/ThomasFermi.lean` | 35 | Thomas-Fermi 动能泛函及其维里关系 |
 | `M5-W38-UniformElectronGas` | `QuantumChemistry/UniformElectronGas.lean` | 45 | 均匀电子气与 Dirac 交换能 |
 
@@ -384,7 +384,7 @@
 
 *地基目录剩余目标。* **无。** 本域全部第一版地基模块均已毕业进入 `ChemPaperLib/`；20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。弱可逆质量作用网络之外的持久性，以及一般多稳态与 Hopf 阈值，仍是开放研究问题，见 [`Conjectures/README.zh-CN.md`](../../Conjectures/README.zh-CN.md)。
 
-### `SpectroscopyAndPhotochemistry` —— 26 个已证条目，620 条定理，地基目录剩余 0 个模块
+### `SpectroscopyAndPhotochemistry` —— 26 个已证条目，625 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -414,7 +414,7 @@
 | `M5-W31-ExcitonCoupling` | `SpectroscopyAndPhotochemistry/ExcitonCoupling.lean` | 21 | Kasha 激子耦合、Davydov 分裂与二聚体选择定则 |
 | `M5-W31-RamanDepolarization` | `SpectroscopyAndPhotochemistry/RamanDepolarization.lean` | 35 | Raman 去偏振比与振动对称性分类 |
 | `M5-W36-HyperfineStructure` | `SpectroscopyAndPhotochemistry/HyperfineStructure.lean` | 27 | 核自旋耦合产生的超精细结构 |
-| `M5-W36-TwoPhotonAbsorption` | `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean` | 29 | 双光子吸收及其对光强的二次方依赖 |
+| `M5-W36-TwoPhotonAbsorption` | `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean` | 34 | 双光子吸收及其对光强的二次方依赖 |
 
 *假设。* 选择定则是表示论式的、刻意抽象：特征 $\ne 2$ 的域上带中心对合的群线性作用，配以可能退化或非对称的群不变双线性型。混合宇称态被明确排除——文档字符串给出了反例——因此定理针对反演本征态。Morse 模型要求正谐振频率与小于 1 的非谐性才能保证基态束缚。光物理假设激发态布居稳态、辐射衰减一阶、非辐射与猝灭速率非负、无激基缔合物、单一均匀 $T_2$ 且无多普勒与仪器展宽，Bloch 部分采用旋转波近似。
 
@@ -562,13 +562,13 @@
 
 *地基目录剩余目标。* **无。** 本域最后三个第一版目标——单群中子扩散与临界、含缓发中子的点堆动力学与 inhour 方程、同位素分离因子与级联浓缩——涉及核反应堆临界与同位素级联浓缩，已标记为**超出本开源基础化学目录范围**，因此 [`catalog/domains/NuclearAndRadiochemistry.yaml`](../../catalog/domains/NuclearAndRadiochemistry.yaml) 不再留有活跃条目。至此 20 个目录域的第一版地基目录均已结项（见 [`catalog/README.md`](../../catalog/README.md)）。
 
-### `ComputationalChemistry` —— 27 个已证条目，405 条定理，地基目录剩余 0 个模块
+### `ComputationalChemistry` —— 27 个已证条目，406 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
 |---|---|---|---|
 | `M3-Equivariance` | `ComputationalChemistry/Equivariance.lean` | 7 | 对平移与 $O(3)$ 不变的势能面，保守力场 $O(3)$ 等变，且净力 $\sum_i F_i = 0$、净力矩 $\sum_i r_i \times F_i = 0$ |
-| `M3-MolecularDynamics` | `ComputationalChemistry/MolecularDynamics.lean` | 13 | Velocity Verlet 的 kick–drift–kick 分解：精确时间可逆、辛性 $D\Phi^\top J D\Phi = J$、Jacobian 行列式为 1（Liouville 保体积），以及在谐振子且步长满足 $h^2 k < 4m$ 时的守恒影子能量与全时能量误差界 |
+| `M3-MolecularDynamics` | `ComputationalChemistry/MolecularDynamics.lean` | 14 | Velocity Verlet 的 kick–drift–kick 分解：精确时间可逆、辛性 $D\Phi^\top J D\Phi = J$、Jacobian 行列式为 1（Liouville 保体积），以及在谐振子且步长满足 $h^2 k < 4m$ 时的守恒影子能量与全时能量误差界 |
 | `M4-W2-ConformationalAveraging` | `ComputationalChemistry/ConformationalAveraging.lean` | 16 | 正且归一的 Boltzmann 构象权重、系综平均与配分函数的界、自由能界及均匀能量平移下的加性规律，以及高能构象贡献的衰减 |
 | `M4-W6-MolecularMechanicsForceField` | `ComputationalChemistry/MolecularMechanicsForceField.lean` | 16 | 分子力学力场与键合拓扑 |
 | `M4-W9-PopulationAnalysis` | `ComputationalChemistry/PopulationAnalysis.lean` | 15 | 布居分析与电荷划分 |
@@ -708,7 +708,7 @@
 
 ---
 
-### `PolymerAndSoftMatter` —— 23 个已证条目（另含 2 条 `statement_audited`），528 条定理，地基目录剩余 0 个模块
+### `PolymerAndSoftMatter` —— 23 个已证条目（另含 2 条 `statement_audited`），530 条定理，地基目录剩余 0 个模块
 
 
 | 条目 | 模块 | 定理 | 内容 |
@@ -737,7 +737,7 @@
 | `M5-W29-FloryExponent` | `PolymerAndSoftMatter/FloryExponent.lean` | 18 | 由排除体积平衡得到的 Flory 指数 |
 | `M5-W33-FloryRehnerSwelling` | `PolymerAndSoftMatter/FloryRehnerSwelling.lean` | 25 | 聚合物网络的 Flory-Rehner 溶胀平衡 |
 | `M5-W33-ReptationDynamics` | `PolymerAndSoftMatter/ReptationDynamics.lean` | 37 | 缠结聚合物熔体的蛇行模型 |
-| `M5-W33-ZimmDynamics` | `PolymerAndSoftMatter/ZimmDynamics.lean` | 43 | 含流体力学相互作用的 Zimm 模型 |
+| `M5-W33-ZimmDynamics` | `PolymerAndSoftMatter/ZimmDynamics.lean` | 45 | 含流体力学相互作用的 Zimm 模型 |
 
 *假设。* 理想逐步增长，转化率 $p$，初始官能团比 $r$；支化模型描述凝胶点以下的树状簇，因此凝胶后连通性不在其范围内。Flory–Huggins 假设不可压缩格点，每个溶剂分子占一位、每条链占 $N$ 位，求导时 $\chi$ 固定。
 

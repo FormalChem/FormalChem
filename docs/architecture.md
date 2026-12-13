@@ -11,7 +11,8 @@ Mathlib v4.36.0  (pinned, external)
       │
       ├── GACPersistence          vendor/openai-math-persistence/  (vendored, independently compiled)
       │
-ChemPaperLib/                     Domain-oriented core library
+ChemPaperLib/                     Domain-oriented core library (521 submodules)
+      │   ├── <Domain>.lean        21 domain aggregate entry modules (downstream entry points only)
       │   ├── <Domain>/            Verified modules, one directory per scientific domain
       │   ├── Meta/                Typed domain, entry kind, status, axiom profile
       │   └── Megatheorems/        Registered upstream axioms (registry, empty by default)
@@ -34,6 +35,28 @@ ChemPaperLib/                     Domain-oriented core library
 | `ComparatorChallenges/` | Self-contained statement with minimal imports, intended to be re-proved independently |
 | `ChemPaperLib/Megatheorems/` | The only place an `axiom` may appear, registered and audited |
 | `vendor/` | Third-party code at a pinned commit SHA, compiled and scanned but not re-derived here |
+
+## Domain aggregate entries and import boundaries
+
+Each of the **21** non-empty namespaces in `ChemPaperLib/`—the 19 scientific domains, `Composition`, and `Meta` (`Megatheorems` holds no Lean modules)—provides a top-level aggregate entry file `ChemPaperLib/<Domain>.lean` covering all **521** submodules. Every module under `ChemPaperLib/` that directly imports Mathlib uses targeted `import Mathlib.*` submodule imports (`0` bare `import Mathlib` statements).
+
+**One-way import rule.** Domain aggregate entries exist strictly for downstream consumers (for example `import ChemPaperLib.Foundations` or `import ChemPaperLib.Kinetics`). Internal submodules under `ChemPaperLib/` and the root `ChemPaperLib.lean` never import any `ChemPaperLib/<Domain>.lean` entry, preventing circular fan-in across unrelated domains.
+
+Measured transitive closures within `ChemPaperLib/` illustrate the build-footprint difference:
+
+| Downstream import set | Transitive submodules | Lines (submodules) | Including domain entry files |
+|---|---:|---:|---:|
+| `Foundations` + `Kinetics` + `ChemicalEngineering` | 100 | 35,984 | 103 files / 36,097 lines |
+| `+ Dynamics.Flow` + `Dynamics.ScalarFlows` | 100 | 35,984 | 103 files / 36,097 lines |
+| `+ full Dynamics` | 112 | 47,946 | 116 files / 48,092 lines |
+
+Adding `Dynamics.Flow` and `Dynamics.ScalarFlows` adds zero extra modules because both are already pulled transitively by kinetics and chemical engineering, whereas importing the full `Dynamics` domain pulls 12 additional modules, including `Dynamics/HopfBifurcation.lean` (3,404 lines).
+
+**Shared foundations and cross-layer bridge modules.** Alongside the domain-specific core modules, `ChemPaperLib/` includes reusable infrastructure and cross-layer bridges:
+
+- `ChemPaperLib/Foundations/Premises.lean`: six shared symbolic premise records (`PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, and `ThermalState`), each paired with an unconditional `*_nonempty` witness.
+- `ChemPaperLib/Foundations/UnitsBridge.lean`: bridges the exact 2019 SI dimensioned constants in `Foundations/Units.lean` to the symbolic records in `Foundations/Premises.lean` while preserving theorem signatures.
+- `ChemPaperLib/Composition/` cross-layer bridges: `ControlReactionBridge.lean` (exothermic CSTR reaction balances and inward-pointing box certificates), `ExperimentalFalsification.lean` (monotone and antitone parameter-window deviation envelopes and falsification theorems for Arrhenius, Nernst, Langmuir, and Henry models), and `MicroMacroBridges.lean` (Arrhenius-to-Boltzmann Langmuir occupancy, Eyring-saddle detailed balance for reaction networks, and Flory–Huggins lattice free-energy bridges to osmotic pressure and infinite-dilution Henry constants).
 
 ## The catalog
 
@@ -71,7 +94,7 @@ The domain list is duplicated as a fixed list in `scripts/check_repo.py` and as 
 
 ## The foundation catalog
 
-[`catalog/`](../catalog/README.md) is a second store, separate from the registry and separate on purpose. It enumerates classical chemistry modules **proposed for formalization at the listed target paths**: originally 458 Version 1 entries across 20 domains, of which **245 have graduated** into `ChemPaperLib/`, leaving **213 remaining entries** (**639** `key_theorems`), each with a target path, Lean prerequisites, three target statements, one primary reference and scope notes naming the regime in which the statements hold. One file per domain, so two contributors claiming modules in different domains never edit the same file. The format is [`catalog/schema.yaml`](../catalog/schema.yaml), and the 20 catalog domains are the 19 scientific domains plus `Composition`, a Layer 1 interface domain whose library directory exists (`ChemPaperLib/Composition/`).
+[`catalog/`](../catalog/README.md) is a second store, separate from the registry and separate on purpose. It enumerated classical chemistry modules **proposed for formalization at the listed target paths**: originally 458 Version 1 entries across 20 domains, of which **455 have graduated** into `ChemPaperLib/` and **3** are marked out of scope, leaving **0 active remaining entries** (**0** `key_theorems`). Each catalog entry specifies a target path, Lean prerequisites, three target statements, one primary reference and scope notes naming the regime in which the statements hold. One file per domain, so two contributors claiming modules in different domains never edit the same file. The format is [`catalog/schema.yaml`](../catalog/schema.yaml), and the 20 catalog domains are the 19 scientific domains plus `Composition`, a Layer 1 interface domain whose library directory exists (`ChemPaperLib/Composition/`).
 
 ```yaml
 - id: CAT-THERMO-001
@@ -88,7 +111,7 @@ The domain list is duplicated as a fixed list in `scripts/check_repo.py` and as 
 
 **Why the split.** `formalization.yaml` stays small and machine-checkable, while the roadmap can grow to thousands of entries without turning into a registry of unverifiable intentions. The tier targets that the catalog serves—600–800 modules for the textbook core, 1,500–2,500 for research-level foundations—are in [`ROADMAP.md`](../ROADMAP.md), with the two different theorem counts kept explicit there.
 
-**`Composition` was a special case until Wave 3.** The first `Composition` module (`StoichiometricMonoid`) also added `Composition` to the `DOMAINS` list in `scripts/check_repo.py`, to the `domains:` list in `formalization.yaml`, and created `ChemPaperLib/Composition/`. Those steps are in place, so further `Composition` modules follow the standard graduation path. The catalog's [graduation section](../catalog/README.md#graduating-a-composition-module) holds the authoritative wording.
+**`Composition` is registered as a Layer 1 interface domain.** Its initial graduation (`StoichiometricMonoid`) added `Composition` to the `DOMAINS` list in `scripts/check_repo.py`, to the `domains:` list in `formalization.yaml`, and created `ChemPaperLib/Composition/`. Those registrations are in place, so all `Composition` modules follow the standard path; see [`catalog/README.md`](../catalog/README.md#graduating-a-composition-module).
 
 ## Verification chain
 
@@ -107,7 +130,7 @@ scripts/verify_axioms.sh  → Lean kernel axiom audit of named declarations
 
 Physical content is encoded as data, not as prose. Modules that rely on an approximation declare a structure or a parameter record—`ModelAssumptions` in several domains, `MMParams`, `VHTRates`, `FrumkinAdsorptionNetwork`, `MassAssumptions`, and so on—whose fields carry the regime restrictions and their proof obligations. Theorems then quantify over that structure, so a result is never silently conditioned on an unstated physical premise.
 
-Across the **293 proved `core_library` modules** in `ChemPaperLib/`, **277** carry a Lean module docstring (`/-!`) and **268** explicitly reference or document `ModelAssumptions`; in the remaining files the assumptions are those visible in theorem signatures and parameter records. The domain catalogue in [`domains.md`](domains.md) collects them per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for the `proved` entries is 待核定—see [`AI-POLICY.md`](../AI-POLICY.md).
+Across the **503 proved `core_library` entries** (**521 submodules** in `ChemPaperLib/`), **487** proved entries (**496** submodules) carry a Lean module docstring (`/-!`), **403** proved entries (**404** submodules) reference `ModelAssumptions`, and **156** submodules carry a structured `## ModelAssumptions` docstring section—including **100 / 320 (31.3%)** of premise-bearing modules. Every one of the **337** premise-bearing structures across **320** modules carries a same-file public zero-binder satisfiability witness (**337 / 337 = 100%**), and **37** premise structures inherit shared physical parameters from `Foundations/Premises.lean`. The full structure-by-structure audit is in [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md), and the domain catalogue in [`domains.md`](domains.md) collects scope and assumptions per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for the `proved` entries is 待核定—see [`AI-POLICY.md`](../AI-POLICY.md).
 
 ## Axiom control
 
