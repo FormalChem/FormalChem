@@ -11,14 +11,14 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
    - `infrastructure_module`: audits an unregistered foundational dependency module (`entry_id: null`, e.g., `ChemPaperLib/Foundations/Premises.lean`). Infrastructure records live in their own section at the end of this document and are **never** counted in the `proved` coverage numerator or denominator.
 2. **Append-only versioning (`record_id`)**:
    - Catalog records use `SA-<entry_id>-v<n>` and infrastructure records use `SA-INFRA-<Module>-v<n>`. Existing records are **never edited in place**.
-   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. The `derived_status` column and Coverage Summary below are **static Markdown snapshots evaluated at `cd20baed7df111b38fcdcc6124956aaf9df141da`** (`scripts/check_repo.py` does not parse this file or recompute these fields in CI); they must be recomputed whenever a PR modifies any path in `watched_files`, changes `verified_declarations` in `formalization.yaml` for an audited entry, or appends a new `v<n>` record.
+   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. The `derived_status` column and Coverage Summary below are **static Markdown snapshots evaluated at `77c4469cf3285981e6071408a87be529886de6ec`** (`scripts/check_repo.py` does not parse this file or recompute these fields in CI); they must be recomputed whenever a PR modifies any path in `watched_files`, changes `verified_declarations` in `formalization.yaml` for an audited entry, or appends a new `v<n>` record.
 3. **Dual-condition staleness invalidation rules**:
    - Under these rules, a latest record becomes `stale` (and is removed from the `current` passing numerator upon recomputation) if **either**:
      1. **Watched-file diff**: `git diff --name-only <audited_commit>..HEAD -- <watched_files>` is non-empty; **or**
      2. **Declaration-set drift** (mandatory for `catalog_entry`): the entry's `verified_declarations` fully qualified name (FQN) set in `formalization.yaml` at `HEAD` differs by any addition, deletion, or rename from the record's frozen `audited_declarations` snapshot.
-   - **Snapshot non-staleness check (at `cd20baed`)**: `git diff --name-only 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da..cd20baed7df111b38fcdcc6124956aaf9df141da` modifies only six unrelated files (`ChemPaperLib.lean`, `ChemPaperLib/Composition.lean`, `ChemPaperLib/Composition/MicroMacroBridges.lean`, `ChemPaperLib/OrganicAndInorganic.lean`, `ChemPaperLib/OrganicAndInorganic/GraphGroupAdditivity.lean`, `ChemPaperLib/OrganicAndInorganic/HammettMicroscopic.lean`), which have **zero overlap** with all 22 audited objects' `watched_files` and `formalization.yaml`. Therefore all 21 catalog records and `SA-INFRA-Premises-v1` have `derived_status: current` at `cd20baed`.
+   - **Snapshot non-staleness check (at `77c4469c`)**: Across the 16 remaining `v1` catalog records and `SA-INFRA-Premises-v1` (anchored at `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`), `git diff --name-only 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da..77c4469cf3285981e6071408a87be529886de6ec -- <watched_files>` is empty and every `verified_declarations` set in `formalization.yaml` at `77c4469c` matches `audited_declarations` verbatim. The 5 entries whose `v1` records either flagged `needs_revision` (`M4-W1-SpinHalf`, whose catalog title and bilingual domain summary rows were corrected in PR #66) or became `stale` solely because `docs/domains.md` changed (`M2-GibbsPhaseRule`, `M4-W2-HammettEquation`, `M3-Chromatography`, `M4-W5-HenryLaw`) have appended independent dual-blind `v2` records anchored at `77c4469cf3285981e6071408a87be529886de6ec` (with zero overlap on `watched_files` and zero declaration drift). Therefore all 21 latest catalog records (16 `v1` + 5 `v2`) and `SA-INFRA-Premises-v1` have `derived_status: current` at `77c4469c`, and the 5 preserved historical `v1` records derive `superseded`.
 4. **Dual-blind reconciliation and read-only audit boundary**:
-   - Every audited object was reviewed independently without cross-reading by two heterogeneous models (**Claude Opus 5.5** and **GPT-6.2-Astra**) at `audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`.
+   - Every audited object was reviewed independently without cross-reading by two heterogeneous models (**Claude Opus 5.5** and **GPT-6.2-Astra**) at its recorded `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da` for `v1` records; `77c4469cf3285981e6071408a87be529886de6ec` for the appended `v2` records).
    - Each record prints both individual verdicts verbatim (`auditors.claude_opus_5_5`, `auditors.gpt_6_2_astra`) and computes the conservative joint `verdict` as the stricter of the two (`needs_revision` > `verified_with_caveats` > `verified_faithful`).
    - For the 21 registered `catalog_entry` records, the `standard_only` axiom profile is certified by repository CI on `audited_commit` (`scripts/check_repo.py` → `scripts/verify_axioms.sh`). None of the blind semantic review sessions rebuilt the project or re-ran `scripts/verify_axioms.sh`; in addition, during the pilot batch (5 entries + `Foundations/Premises.lean`), the GPT-6.2-Astra session ran read-only `lean --stdin` `#print axioms` queries over each target and a `Lean.collectAxioms` scan across all 108 constants in the `ChemPaperLib.Foundations.Premises` namespace (all 6 invocations exited `0` with axiom union `{propext, Classical.choice, Quot.sound}`).
 
@@ -29,16 +29,16 @@ The Tier-0 priority roster comprises **39 deduplicated `proved` catalog entries*
 | Metric | Count | Share of Tier-0 (39) | Notes |
 |---|---:|---:|---|
 | Tier-0 deduplicated `proved` denominator | **39** | 100.0% | 14 Group A + 12 Group B + 13 Group C |
-| `current` passing (`full_registered_decls`, non-stale) | **20** | **51.3%** | **5** `verified_faithful` + **15** `verified_with_caveats` |
-| `needs_revision` (excluded from passing numerator) | **1** | 2.6% | `M4-W1-SpinHalf` (Bloch-sphere bijection overclaim) |
+| `current` passing (`full_registered_decls`, non-stale at `77c4469c`) | **21** | **53.8%** | **6** `verified_faithful` + **15** `verified_with_caveats` |
+| `needs_revision` (current, excluded from passing numerator) | **0** | 0.0% | `SA-M4-W1-SpinHalf-v1` resolved by PR #66 & superseded by `SA-M4-W1-SpinHalf-v2` |
 | `pending` (Tier-0 remaining) | **18** | 46.2% | Listed in the pending table below |
 | `partial_scope` | **0** | 0.0% | None |
-| `stale` | **0** | 0.0% | Zero watched-file or declaration-set drift at `cd20baed` |
-| `superseded` | **0** | 0.0% | Initial `v1` records |
-| Total registered declarations audited (21 catalog entries) | **467** | — | 100% FQN-matched to `formalization.yaml` |
+| `stale` | **0** | 0.0% | Zero watched-file or declaration-set drift across all 22 current records at `77c4469c` |
+| `superseded` | **5** | — | Preserved historical `v1` records (`M4-W1-SpinHalf`, `M2-GibbsPhaseRule`, `M4-W2-HammettEquation`, `M3-Chromatography`, `M4-W5-HenryLaw`) |
+| Total registered declarations audited (21 distinct catalog entries) | **467** | — | 100% FQN-matched to `formalization.yaml` at `77c4469c` |
 | Infrastructure module records (excluded from `proved` ratio) | **1** | — | `SA-INFRA-Premises-v1` (`verified_faithful`, `current`, 12 top-level declarations) |
 
-> **Actionable finding (`needs_revision`)**: [`M4-W1-SpinHalf`](#sa-m4-w1-spinhalf-v1) is excluded from the passing numerator because `formalization.yaml` (and `docs/domains.md`) describes the Bloch-sphere map as a *bijection* (and mentions *directional spectra*), whereas Lean proves surjectivity (`bloch_sphere_surjective`) onto the unit sphere without quotienting global phase `U(1)`—for example, `(1, 0)` and `(-1, 0)` both map to `(0, 0, 1)`—and proves spectra on the three coordinate axes `k : Fin 3`. Both independent auditors flagged the identical mismatch; GPT returned `needs_revision`, yielding a joint `needs_revision` verdict.
+> **Resolved finding (`SA-M4-W1-SpinHalf-v1` → [`SA-M4-W1-SpinHalf-v2`](#sa-m4-w1-spinhalf-v2))**: The sole `v1` `needs_revision` finding on `M4-W1-SpinHalf` (where `formalization.yaml` and `docs/domains.md` previously described the Bloch-sphere map as a *bijection* and referenced *directional spectra*) was resolved in PR #66 by aligning the catalog title and bilingual domain summary rows with the proved statements (`coordinate-axis spectra` for `k : Fin 3` and `Bloch-sphere surjection` via `bloch_sphere_surjective`). Both independent auditors re-verified the entry at `77c4469c` as `verified_faithful`, superseding [`SA-M4-W1-SpinHalf-v1`](#sa-m4-w1-spinhalf-v1) and raising `current` Tier-0 passing coverage to **21 / 39 (53.8%)** with **0** current `needs_revision`.
 
 ## Master Index of Audited Tier-0 Catalog Entries (21)
 
@@ -52,7 +52,7 @@ The Tier-0 priority roster comprises **39 deduplicated `proved` catalog entries*
 | [`SA-M4-W1-ArrheniusLaw-v1`](#sa-m4-w1-arrheniuslaw-v1) | `M4-W1-ArrheniusLaw` | Group A (Hub) | `ChemPaperLib/Kinetics/ArrheniusLaw.lean` | 24 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M1-A3-v1`](#sa-m1-a3-v1) | `M1-A3` | Group A (Hub) | `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean` | 8 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
 | [`SA-M4-W5-ScalarFlows-v1`](#sa-m4-w5-scalarflows-v1) | `M4-W5-ScalarFlows` | Group A (Hub) | `ChemPaperLib/Dynamics/ScalarFlows.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M4-W1-SpinHalf-v1`](#sa-m4-w1-spinhalf-v1) | `M4-W1-SpinHalf` | Group A (Hub) | `ChemPaperLib/QuantumChemistry/SpinHalf.lean` | 16 | `verified_with_caveats` | `needs_revision` | **`needs_revision`** | `current` |
+| [`SA-M4-W1-SpinHalf-v2`](#sa-m4-w1-spinhalf-v2) | `M4-W1-SpinHalf` | Group A (Hub) | `ChemPaperLib/QuantumChemistry/SpinHalf.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
 | [`SA-M4-W1-LangmuirIsotherm-v1`](#sa-m4-w1-langmuirisotherm-v1) | `M4-W1-LangmuirIsotherm` | Group A (Hub) | `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean` | 25 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M3-MolecularGraph-v1`](#sa-m3-moleculargraph-v1) | `M3-MolecularGraph` | Group A (Hub) | `ChemPaperLib/Structure/MolecularGraph.lean` | 11 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-Conjecture-UniversalIonization-v1`](#sa-conjecture-universalionization-v1) | `Conjecture-UniversalIonization` | Group B (Companion Paper) | `Conjectures/UniversalIonization` | 62 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
@@ -61,10 +61,22 @@ The Tier-0 priority roster comprises **39 deduplicated `proved` catalog entries*
 | [`SA-Conjecture-PerdewSun-ExactExchangeBound-v1`](#sa-conjecture-perdewsun-exactexchangebound-v1) | `Conjecture-PerdewSun-ExactExchangeBound` | Group B (Companion Paper) | `Conjectures/PerdewSunFx` | 61 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M4-W1-NernstEquation-v1`](#sa-m4-w1-nernstequation-v1) | `M4-W1-NernstEquation` | Group C (Physical Law) | `ChemPaperLib/Electrochemistry/NernstEquation.lean` | 23 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M5-W25-ThermalDesorption-v1`](#sa-m5-w25-thermaldesorption-v1) | `M5-W25-ThermalDesorption` | Group C (Physical Law) | `ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean` | 40 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M2-GibbsPhaseRule-v1`](#sa-m2-gibbsphaserule-v1) | `M2-GibbsPhaseRule` | Group C (Physical Law) | `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean` | 17 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M4-W2-HammettEquation-v1`](#sa-m4-w2-hammettequation-v1) | `M4-W2-HammettEquation` | Group C (Physical Law) | `ChemPaperLib/OrganicAndInorganic/HammettEquation.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M3-Chromatography-v1`](#sa-m3-chromatography-v1) | `M3-Chromatography` | Group C (Physical Law) | `ChemPaperLib/AnalyticalChemistry/Chromatography.lean` | 19 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M4-W5-HenryLaw-v1`](#sa-m4-w5-henrylaw-v1) | `M4-W5-HenryLaw` | Group C (Physical Law) | `ChemPaperLib/ChemicalEngineering/HenryLaw.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-M2-GibbsPhaseRule-v2`](#sa-m2-gibbsphaserule-v2) | `M2-GibbsPhaseRule` | Group C (Physical Law) | `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean` | 17 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
+| [`SA-M4-W2-HammettEquation-v2`](#sa-m4-w2-hammettequation-v2) | `M4-W2-HammettEquation` | Group C (Physical Law) | `ChemPaperLib/OrganicAndInorganic/HammettEquation.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-M3-Chromatography-v2`](#sa-m3-chromatography-v2) | `M3-Chromatography` | Group C (Physical Law) | `ChemPaperLib/AnalyticalChemistry/Chromatography.lean` | 19 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
+| [`SA-M4-W5-HenryLaw-v2`](#sa-m4-w5-henrylaw-v2) | `M4-W5-HenryLaw` | Group C (Physical Law) | `ChemPaperLib/ChemicalEngineering/HenryLaw.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+
+### Preserved Historical `superseded` Records (5)
+
+Per the append-only invariant, the five `v1` records below remain byte-for-byte intact in the append log (retaining their original `9708f572` snapshot YAML) and derive `superseded` at `77c4469c`:
+
+| Historical Record | Entry ID | `v1` Verdict | Superseded By | Reason |
+|---|---|---|---|---|
+| [`SA-M4-W1-SpinHalf-v1`](#sa-m4-w1-spinhalf-v1) | `M4-W1-SpinHalf` | `needs_revision` | [`SA-M4-W1-SpinHalf-v2`](#sa-m4-w1-spinhalf-v2) | Catalog title & domain summary fixed in PR #66; re-audited at `77c4469c` |
+| [`SA-M2-GibbsPhaseRule-v1`](#sa-m2-gibbsphaserule-v1) | `M2-GibbsPhaseRule` | `verified_faithful` | [`SA-M2-GibbsPhaseRule-v2`](#sa-m2-gibbsphaserule-v2) | `v1` watched global `docs/domains.md`; refreshed at `77c4469c` |
+| [`SA-M4-W2-HammettEquation-v1`](#sa-m4-w2-hammettequation-v1) | `M4-W2-HammettEquation` | `verified_with_caveats` | [`SA-M4-W2-HammettEquation-v2`](#sa-m4-w2-hammettequation-v2) | `v1` watched global `docs/domains.md`; refreshed at `77c4469c` |
+| [`SA-M3-Chromatography-v1`](#sa-m3-chromatography-v1) | `M3-Chromatography` | `verified_faithful` | [`SA-M3-Chromatography-v2`](#sa-m3-chromatography-v2) | `v1` watched global `docs/domains.md`; refreshed at `77c4469c` |
+| [`SA-M4-W5-HenryLaw-v1`](#sa-m4-w5-henrylaw-v1) | `M4-W5-HenryLaw` | `verified_with_caveats` | [`SA-M4-W5-HenryLaw-v2`](#sa-m4-w5-henrylaw-v2) | `v1` watched global `docs/domains.md`; refreshed at `77c4469c` |
 
 ## Pending Tier-0 Catalog Entries (18)
 
@@ -1455,6 +1467,297 @@ audited_declarations:
 - **`checks.strength`**: Derives Henry's law from chemical-potential equality rather than postulating it, and explicitly separates opposite-sign temperature conventions (`solution_enthalpy` vs `heat_released`). Outside ideal-dilute solutions (`γ ≠ 1`), `pressure_eq_henry_mul_activity`, `infinite_dilution_limit`, `stationary_iff_equal_potentials`, and `log_henryConstant_hasDerivAt` survive.
 - **`boundaries`**: Single non-reacting solute between one ideal gas and one ideal-dilute liquid (no electrolyte/salting-out or finite-concentration nonideality; no concentration/pressure cutoff encoded); distribution ratios require both liquids to share the same gas reference, pressure, and temperature; `p_ref` is arbitrary positive so `H` is reference-dependent; `stationary_iff_equal_potentials` is a derivative-coordinate equivalence only (full variational bridge from local minimum to `p = H x` lives in source's unregistered `modelAssumptions_bridge`).
 - **`evidence`**: Primary references: Seader, Henley & Roper, *Separation Process Principles*, 3e, ch. 2; IUPAC Gold Book H02783. The `standard_only` axiom profile is certified by repository CI on `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`); the blind semantic review sessions themselves were strictly read-only source inspections without rebuilding. Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineering.HenryLaw \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.stationary_iff_equal_potentials ChemPaperLib.ChemicalEngineering.HenryLaw.henryConstant_pos ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.equilibrium_log_activity_gap ChemPaperLib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.henry_ratio_independent ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure_increasing ChemPaperLib.ChemicalEngineering.HenryLaw.infinite_dilution_limit \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_hasDerivAt ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_solution_enthalpy ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_henry_ratio \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_independent ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_exp_transfer ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_heat_released \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.modelAssumptions_nonempty
+```
+
+## Appended v2 Re-Audit & Refresh Records (77c4469c)
+
+The five independent dual-blind `v2` records below are anchored at `audited_commit: 77c4469cf3285981e6071408a87be529886de6ec` (diff baseline `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`). Across all five entries, the Lean module sources and direct imported definition files are byte-identical between `9708f572` and `77c4469c`, all 84 registered declarations (83 theorems + 1 alias `vanDeemter_ge_hMin`) match `formalization.yaml` with zero `sorry`, `axiom`, `native_decide`, `unsafe`, `opaque`, or `implemented_by`, and the only catalog/domain wording change among the five entries is the PR #66 correction of `M4-W1-SpinHalf`'s title and bilingual domain summary rows.
+
+> **`watched_files` policy note for `v2` records**: Global `docs/domains.md` (which triggered staleness on four `v1` records; `docs/zh-CN/domains.md` was not listed in `v1` `watched_files`) is intentionally excluded from `watched_files` on these `v2` records. Because `docs/domains.md` is a repository-wide summary table, unrelated edits to other entries caused false staleness without changing any audited Lean source or declaration. Declaration-set drift remains enforced by comparing `audited_declarations` against `formalization.yaml` (`verified_declarations`), while prose title, summary, and domain-table count accuracy are verified during PR review—noting explicitly as the remaining tradeoff that edits solely to an entry's prose title, summary, or domain-table count do not trigger either of the two `stale` rules.
+
+### SA-M4-W1-SpinHalf-v2
+
+```yaml
+record_id: SA-M4-W1-SpinHalf-v2
+audit_kind: catalog_entry
+entry_id: M4-W1-SpinHalf
+module: ChemPaperLib/QuantumChemistry/SpinHalf.lean
+watched_files:
+  - ChemPaperLib/QuantumChemistry/SpinHalf.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 77c4469cf3285981e6071408a87be529886de6ec
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W1-SpinHalf-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_isHermitian
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_trace_zero
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_sq
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_anticommute
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_cyclic_commutator
+  - ChemPaperLib.QuantumChemistry.SpinHalf.spin_state_dimension
+  - ChemPaperLib.QuantumChemistry.SpinHalf.sigma1_eigen_pair
+  - ChemPaperLib.QuantumChemistry.SpinHalf.sigma2_eigen_pair
+  - ChemPaperLib.QuantumChemistry.SpinHalf.sigma3_eigen_pair
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_eigenvalue_sq
+  - ChemPaperLib.QuantumChemistry.SpinHalf.spin_half_spectrum
+  - ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_dot_self
+  - ChemPaperLib.QuantumChemistry.SpinHalf.bloch_sphere_surjective
+  - ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_third_eq_population_difference
+  - ChemPaperLib.QuantumChemistry.SpinHalf.bloch_orthogonal_iff_antipodal
+  - ChemPaperLib.QuantumChemistry.SpinHalf.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: All 16 registered FQNs resolve uniquely in `ChemPaperLib.QuantumChemistry.SpinHalf` with zero `sorry`/`axiom`/`native_decide`, and the revised catalog title (`Pauli spin-half algebra, coordinate-axis spectra, and Bloch sphere surjection`) and bilingual `docs/domains.md` / `docs/zh-CN/domains.md` rows now match exactly what Lean proves. `pauli_isHermitian`, `pauli_trace_zero`, `pauli_sq`, `pauli_anticommute`, `pauli_cyclic_commutator` (structure constant `2i`), and `spin_state_dimension` establish the Pauli spin-half algebra; `spin_half_spectrum` (quantified over `k : Fin 3` for `spinOp k = ½ • pauli k`) together with `sigma1/2/3_eigen_pair` and `pauli_eigenvalue_sq` (`μ² = 1`) establish the coordinate-axis spectra with nonzero `±1/2` eigenvectors; `blochVector_dot_self`, `bloch_sphere_surjective` (constructing normalized preimages across `S²`, including both poles), `blochVector_third_eq_population_difference`, and `bloch_orthogonal_iff_antipodal` establish the Bloch-sphere surjection and geometry. Two public helper theorems outside the 16-item registration list exist in source: `overlap_normSq_eq_bloch` (the analytic core supporting `blochVector_dot_self` and `bloch_orthogonal_iff_antipodal`) and `modelAssumptions_bridge`.
+- **`checks.premises`**: Pauli matrices are defined on `ℂ²` over `k : Fin 3` with `S_k = σ_k / 2` (`ℏ = 1`); Pauli algebra and coordinate-axis spectral theorems do not require normalization. Bloch-sphere theorems consume `IsPureState ψ := ∑ |ψ_i|² = 1` on raw normalized spinors (no global-phase equivalence class). `modelAssumptions_nonempty` inhabits `ModelAssumptions` with `ψ = (1, 0)`. Load-bearing hypotheses: `pauli_anticommute` requires `k ≠ l`; `bloch_sphere_surjective` requires `u₀² + u₁² + u₂² = 1` (at `u = 0` no pure-state preimage exists); `bloch_orthogonal_iff_antipodal` requires purity on both states (`(1, 0)` vs `(0, 2)` breaks the equivalence).
+- **`checks.strength`**: Exact finite-dimensional algebraic and geometric identities with no numerical parameter window. Both `v1` wording mismatches are resolved at `77c4469c`: the catalog title and both domain tables now claim coordinate-axis spectra (`Fin 3`) and Bloch-sphere surjection (`bloch_sphere_surjective`), eliminating the `v1` `needs_revision` finding.
+- **`boundaries`**: Pure normalized two-component spinors only (no mixed states `‖b‖ < 1`, decoherence, orbital, or relativistic degrees of freedom); `ℏ = 1`; quantification is over the three Cartesian coordinate axes `Fin 3` only (not arbitrary directions `n̂ · σ` for `n̂ ∈ S²`); no `U(1)` global-phase quotient is formalized—for example, `(1, 0)` and `(-1, 0)` both map to the north pole `(0, 0, 1)`—and no bijection is claimed; `overlap_normSq_eq_bloch` and `modelAssumptions_bridge` are public in source but unregistered.
+- **`evidence`**: Primary references: Pauli (1927); Bloch (1946); Preskill, *Ph219 Lecture Notes*, ch. 2 §§2.2–2.3; Nielsen & Chuang. Lean source is byte-identical between `9708f572` and `77c4469c`; the `standard_only` axiom profile is certified by repository CI on `audited_commit` (`77c4469cf3285981e6071408a87be529886de6ec`), while the dual-blind `v2` reviews were strictly read-only inspections without rebuilding. Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.QuantumChemistry.SpinHalf \
+  ChemPaperLib.QuantumChemistry.SpinHalf.pauli_isHermitian ChemPaperLib.QuantumChemistry.SpinHalf.pauli_trace_zero ChemPaperLib.QuantumChemistry.SpinHalf.pauli_sq \
+  ChemPaperLib.QuantumChemistry.SpinHalf.pauli_anticommute ChemPaperLib.QuantumChemistry.SpinHalf.pauli_cyclic_commutator ChemPaperLib.QuantumChemistry.SpinHalf.spin_state_dimension \
+  ChemPaperLib.QuantumChemistry.SpinHalf.sigma1_eigen_pair ChemPaperLib.QuantumChemistry.SpinHalf.sigma2_eigen_pair ChemPaperLib.QuantumChemistry.SpinHalf.sigma3_eigen_pair \
+  ChemPaperLib.QuantumChemistry.SpinHalf.pauli_eigenvalue_sq ChemPaperLib.QuantumChemistry.SpinHalf.spin_half_spectrum ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_dot_self \
+  ChemPaperLib.QuantumChemistry.SpinHalf.bloch_sphere_surjective ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_third_eq_population_difference ChemPaperLib.QuantumChemistry.SpinHalf.bloch_orthogonal_iff_antipodal \
+  ChemPaperLib.QuantumChemistry.SpinHalf.modelAssumptions_nonempty
+```
+
+### SA-M2-GibbsPhaseRule-v2
+
+```yaml
+record_id: SA-M2-GibbsPhaseRule-v2
+audit_kind: catalog_entry
+entry_id: M2-GibbsPhaseRule
+module: ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean
+  - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+  - ChemPaperLib/Foundations/Stoichiometry.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 77c4469cf3285981e6071408a87be529886de6ec
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M2-GibbsPhaseRule-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 17
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_state
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.affinityResidual_apply
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_eq_zero_iff
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbsDuhemPhaseDeriv_apply
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_affinitySpace
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_hasStrictFDerivAt
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_jointResidual_codomain
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.exists_local_coexistence_parametrization
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add_int
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components_int
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive_int
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point_int
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_gibbsDuhem_int
+```
+
+- **`checks.symbol`**: All 17 registered FQNs resolve uniquely in `ChemPaperLib.Thermodynamics.GibbsPhaseRule` (no public theorem exists outside the registration list) with zero `sorry`/`axiom`/`native_decide`. `finrank_state` gives `dim State ι = |ι| + 2` for `State ι = ℝ × ℝ × (ι → ℝ)`; `AffinitySpace S := range Sᵀ.mulVecLin` gives `finrank_affinitySpace = S.rank` (`r`), and `finrank_jointResidual_codomain = P + rank S`. Rank–nullity yields the untruncated reacting rule `F + P + r = N + 2` (`gibbs_phase_rule_add`), component form `F = (C + 2) - P` with `C = |ι| - rank S` (`gibbs_phase_rule_components`), nonreactive `F = N - P + 2` (`gibbs_phase_rule_nonreactive`), and triple-point `F = 0` for `C = 1, P = 3` (`gibbs_phase_rule_triple_point`). `exists_local_coexistence_parametrization` applies the strict implicit-function theorem (`BijOn` between an open neighborhood in the tangent kernel and the nearby coexistence zero set, with strict derivative equal to the kernel inclusion), supported by `jointResidual_hasStrictFDerivAt`, `jointResidual_eq_zero_iff`, `affinityResidual_apply`, and `gibbsDuhemPhaseDeriv_apply`, plus the 5 integer-stoichiometry `*_int` specializations via `castReal`.
+- **`checks.premises`**: Finite `ι`, `Phase`, `R`; algebraic counting requires surjectivity `hsurj : Surjective (jointDeriv DΦ S)` (regularity of the joint derivative, load-bearing since a zero phase residual with no reactions yields kernel dimension `|ι| + 2` and fails at critical points); local parametrization additionally requires `HasStrictFDerivAt Φ DΦ z₀` and `jointResidual Φ S z₀ = 0`. Consumed imports match intent: `State` and `intensiveResidual` (`S dT - V dp + ∑ n_i dμ_i`) from `GibbsDuhem.lean`, and `StoichMatrix`/`castReal` from `Stoichiometry.lean`.
+- **`checks.strength`**: Derived from rank–nullity and the strict implicit-function theorem (Mathlib `implicitToOpenPartialHomeomorph`), not postulated. Both untruncated additive and `ℕ`-subtraction component forms are registered, and all items in the catalog title and bilingual domain summaries correspond directly to registered theorems.
+- **`boundaries`**: Local regular coexistence points only—no global phase existence, global phase diagram, global uniqueness, or singular/critical-point dimension analysis; triple-point invariance states `F = 0` without asserting existence of a substance's triple point; `Phase` and `R` are abstract finite index types and `S` an abstract matrix; `gibbs_phase_rule_components` uses `ℕ` subtraction (truncates at `0` if `P > C + 2`; cite `gibbs_phase_rule_add` to avoid truncation); Gibbs–Duhem rows encode intensive increments at a fixed extensive phase state `x`, not phase-specific equations of state.
+- **`evidence`**: Primary references: IUPAC Gold Book, *phase rule* (P04533), `F = C - P + 2`; standard rank–nullity and implicit-function theorem. Module and direct imports (`GibbsDuhem.lean`, `Stoichiometry.lean`), catalog entry, and bilingual domain rows are unchanged between `9708f572` and `77c4469c`; `standard_only` axiom profile is certified by repository CI on `audited_commit` (`77c4469cf3285981e6071408a87be529886de6ec`), while the dual-blind `v2` reviews were strictly read-only inspections without rebuilding. Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.GibbsPhaseRule \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_state ChemPaperLib.Thermodynamics.GibbsPhaseRule.affinityResidual_apply ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_eq_zero_iff \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbsDuhemPhaseDeriv_apply ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_affinitySpace ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_hasStrictFDerivAt \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_jointResidual_codomain ChemPaperLib.Thermodynamics.GibbsPhaseRule.exists_local_coexistence_parametrization ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add_int ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components_int ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive_int \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point_int ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_gibbsDuhem_int
+```
+
+### SA-M4-W2-HammettEquation-v2
+
+```yaml
+record_id: SA-M4-W2-HammettEquation-v2
+audit_kind: catalog_entry
+entry_id: M4-W2-HammettEquation
+module: ChemPaperLib/OrganicAndInorganic/HammettEquation.lean
+watched_files:
+  - ChemPaperLib/OrganicAndInorganic/HammettEquation.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 77c4469cf3285981e6071408a87be529886de6ec
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W2-HammettEquation-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.log10_exp
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_pos
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_zero
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_relation
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_relation_of_rates
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_iff_freeEnergy
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.barrier_lowered_iff
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_mul
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_one
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_pos_iff
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_swap
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_neg_iff
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_strictMono
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_strictAnti
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_add
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: All 16 registered FQNs resolve uniquely in `ChemPaperLib.OrganicAndInorganic.HammettEquation` with zero `sorry`/`axiom`/`native_decide`. `rateRatio ρ σ := exp(ln 10 · ρ σ)` encodes the constitutive correlation; `log10_exp` and `hammett_relation` yield `log₁₀(rateRatio ρ σ) = ρ σ`, and `hammett_relation_of_rates` transfers this to positive rates under `k_X = k_H · rateRatio ρ σ`. `hammett_iff_freeEnergy` proves the equivalence between `log₁₀(k_X/k_H) = ρ σ` and `freeEnergyDifference R T k_X k_H = -(ln 10) R T ρ σ` for positive `R, T, k_X, k_H`, and `barrier_lowered_iff` equates `ΔG‡ < 0` with `0 < ρ σ`. The `sigmaFromRatio_*` block (`mul`, `one`, `pos_iff`, `swap`, `neg_iff`) and `rateRatio_strictMono`/`_strictAnti`/`_add` are exact. `modelAssumptions_bridge` is public in source outside the 16 registered declarations.
+- **`checks.premises`**: Positivity `0 < R, T` (via `ThermalState` in `Premises.lean`) and `0 < k_X, k_H, K_X, K_H` are explicit in the theorem signatures (`hammett_iff_freeEnergy` explicitly takes `0 < R, T, k_X, k_H` as domain positivity hypotheses and proves the equivalence algebraically over the shared `Real.log (k_X / k_H)` term); `ModelAssumptions` extends `ThermalState` with `ρ, σ, Kref, Kref_pos` and is inhabited by `modelAssumptions_nonempty` at `(ρ, σ, R, T, Kref) = (1, 0, 1, 1, 1)`. Dropping `hxr` in `hammett_relation_of_rates` admits positive rates violating the correlation.
+- **`checks.strength`** (caveat): Linearity of `log₁₀ k` in `σ` is **constitutive rather than derived** (`rateRatio` is defined as `exp(ln 10 · ρ σ)`), so applying empirical linearity to observed rates requires assuming the model hypothesis `hxr`. The substantive content lies in the free-energy equivalence (which itself does not prove either side for empirical data), the barrier-lowering sign criterion, reference-equilibrium `σ`-algebra, and monotonicity. Both independent auditors agree on `verified_with_caveats`, matching the disclosed `ModelAssumptions` and title.
+- **`boundaries`**: Single reaction series in one solvent at one temperature with conserved mechanism; `ρ` and `σ` are free real inputs not derived from electronic structure or benzoic-acid tables; no steric/through-space terms and no `|ρσ|` cutoff; `rateRatio_add` is model-internal exponential multiplicativity rather than empirical meta/para additivity; the barrier interpretation of `deltaG` is a modeling identification, and the `ρ' = -(ln 10) R T ρ` form appears only in prose; `modelAssumptions_bridge` is public but unregistered.
+- **`evidence`**: Primary references: Hammett, *J. Am. Chem. Soc.* 59 (1937) 96–103; IUPAC Gold Book H02732. Module, `Premises.lean`, catalog entry, and bilingual domain rows are unchanged between `9708f572` and `77c4469c`; `standard_only` axiom profile is certified by repository CI on `audited_commit` (`77c4469cf3285981e6071408a87be529886de6ec`), while the dual-blind `v2` reviews were strictly read-only inspections without rebuilding. Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.OrganicAndInorganic.HammettEquation \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.log10_exp ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_pos ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_zero \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_relation ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_relation_of_rates ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_iff_freeEnergy \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.barrier_lowered_iff ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_mul ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_one \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_pos_iff ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_swap ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_neg_iff \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_strictMono ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_strictAnti ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_add \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.modelAssumptions_nonempty
+```
+
+### SA-M3-Chromatography-v2
+
+```yaml
+record_id: SA-M3-Chromatography-v2
+audit_kind: catalog_entry
+entry_id: M3-Chromatography
+module: ChemPaperLib/AnalyticalChemistry/Chromatography.lean
+watched_files:
+  - ChemPaperLib/AnalyticalChemistry/Chromatography.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 77c4469cf3285981e6071408a87be529886de6ec
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M3-Chromatography-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 19
+audited_declarations:
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_sub_hMin
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_le_vanDeemter
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_ge_hMin
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_eq_hMin_iff
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_pos
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_pos
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.deriv_vanDeemter_uOpt
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter_deriv
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.deriv2_vanDeemter_pos
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.strictConvexOn_vanDeemter
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.strictAntiOn_vanDeemter_left
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.strictMonoOn_vanDeemter_right
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_N
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_alpha
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_k
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_le_opt
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_eq_opt_iff
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: All 19 registered FQNs resolve uniquely in `ChemPaperLib.AnalyticalChemistry.Chromatography` with zero `sorry`/`axiom`/`native_decide`. `vanDeemter A B C u = A + B/u + C u`, `uOpt = √(B/C)`, `hMin = A + 2√(BC)`, `plateNumber L H = L/H`, and `purnellResolution N α k = (√N/4)((α - 1)/α)(k/(1 + k))` match literature conventions. `vanDeemter_sub_hMin` completes the square `(√(B/u) - √(Cu))²`, yielding `hMin_le_vanDeemter`, `vanDeemter_ge_hMin` (an `alias` of `hMin_le_vanDeemter`), `vanDeemter_eq_hMin_iff` (`↔ u = uOpt`), positivity, first/second derivatives (`2B/u³ > 0`), strict convexity, and strict branch monotonicity; `purnellResolution_strictMono_*` and `resolutionOfVelocity_le_opt`/`_eq_opt_iff` transfer the unique plate-height minimum to a unique resolution maximizer at `uOpt`.
+- **`checks.premises`**: Minimum and attainment require `0 < B, C, u` (`A` free); `hMin_pos` and `vanDeemter_pos` add `0 ≤ A`; `strictConvexOn_vanDeemter` needs only `0 < B`; velocity-optimization theorems consume `ModelAssumptions L A B C α k` (`L, B, C, k > 0`, `A ≥ 0`, `α > 1`), inhabited by `modelAssumptions_nonempty`. Load-bearing counterexamples: `C = 0` removes the positive minimizer; `B ≤ 0` breaks strict convexity; `α = 1` zeroes resolution.
+- **`checks.strength`**: Exact real-analysis statements over `u > 0` with no numerical velocity window; for `B > 0` and `u > 0` the second derivative `2B/u³` is strictly positive everywhere (global strict convexity on `u > 0`), while the dimensionless ratio `u / uOpt` separates the strictly decreasing (`0 < u < uOpt`) and strictly increasing (`u > uOpt`) branches of plate height.
+- **`boundaries`**: Fixed column length, constant constitutive `A, B, C` coefficients, selectivity `α`, and later-eluting peak retention factor `k` (linear isotherms, Gaussian closely eluting peaks; no transport derivation, velocity-dependent coefficients, or column overloading); `vanDeemter_ge_hMin` is an `alias` of `hMin_le_vanDeemter`, so the 19 registered names correspond to 18 distinct propositions and must not be double-counted as independent theorems.
+- **`evidence`**: Primary references: van Deemter, Zuiderweg & Klinkenberg, *Chem. Eng. Sci.* 5 (1956) 271–289; Purnell, *J. Chem. Soc.* (1960) 1268. Module, catalog entry, and bilingual domain rows are unchanged between `9708f572` and `77c4469c`; `standard_only` axiom profile is certified by repository CI on `audited_commit` (`77c4469cf3285981e6071408a87be529886de6ec`), while the dual-blind `v2` reviews were strictly read-only inspections without rebuilding. Reproducible axiom-audit command(s):
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.AnalyticalChemistry.Chromatography \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_sub_hMin ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_le_vanDeemter ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_ge_hMin \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_eq_hMin_iff ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_pos ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_pos \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter ChemPaperLib.AnalyticalChemistry.Chromatography.deriv_vanDeemter_uOpt ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter_deriv \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.deriv2_vanDeemter_pos ChemPaperLib.AnalyticalChemistry.Chromatography.strictConvexOn_vanDeemter ChemPaperLib.AnalyticalChemistry.Chromatography.strictAntiOn_vanDeemter_left \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.strictMonoOn_vanDeemter_right ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_N ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_alpha \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_k ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_le_opt ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_eq_opt_iff \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-HenryLaw-v2
+
+```yaml
+record_id: SA-M4-W5-HenryLaw-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-HenryLaw
+module: ChemPaperLib/ChemicalEngineering/HenryLaw.lean
+watched_files:
+  - ChemPaperLib/ChemicalEngineering/HenryLaw.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 77c4469cf3285981e6071408a87be529886de6ec
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W5-HenryLaw-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.stationary_iff_equal_potentials
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.henryConstant_pos
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.equilibrium_log_activity_gap
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.henry_ratio_independent
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure_increasing
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.infinite_dilution_limit
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_hasDerivAt
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_solution_enthalpy
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_henry_ratio
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_independent
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_exp_transfer
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_heat_released
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: All 16 registered FQNs resolve uniquely in `ChemPaperLib.ChemicalEngineering.HenryLaw` with zero `sorry`/`axiom`/`native_decide`. Chemical potentials `μ° + RT ln a` with ideal-gas activity `p/pRef` yield `henryConstant R T pRef μ°_gas μ°_liq = pRef · exp((μ°_liq - μ°_gas)/(RT))`; `pressure_eq_henry_mul_activity` derives `p = H · a`, and `dilute_pressure` specializes `a = x`. `henryConstant_pos`, `log_henryConstant`, `equilibrium_log_activity_gap`, `henry_ratio_independent`, `dilute_pressure_increasing`, `infinite_dilution_limit` (`γ(x) → 1` as `x → 0⁺`, from either side of `1`, ⟹ `p(x)/x → H`), and two-liquid distribution (`distribution_eq_henry_ratio`, `distribution_independent`, `distribution_eq_exp_transfer` with `(μ°_A - μ°_B)/(RT)`) match standard definitions. Temperature derivatives explicitly distinguish opposite sign conventions (`standardEnthalpy μ μ' T = μ - T μ'` yields `-ΔH_sol/(RT²)` in `log_henryConstant_deriv_of_solution_enthalpy` and `+q/(RT²)` in `log_henryConstant_deriv_of_heat_released`). `stationary_iff_equal_potentials` reduces `fderiv U z transferDirection = 0` to `μ_gas = μ_liq`. Public `modelAssumptions_bridge` exists in source outside the 16 registered declarations.
+- **`checks.premises`**: Positivity premises are stated per theorem: `log_henryConstant` and `henryConstant_pos` require only `0 < pRef`; `equilibrium_log_activity_gap` requires `0 < R, T` and `Equilibrium`; `pressure_eq_henry_mul_activity` and its corollaries require `0 < R, T, pRef, p, a` (or `x`) and `Equilibrium`. `GibbsDuhem.lean` supplies state coordinates, chemical-potential partial derivatives, and total energy derivative; temperature laws require `HasDerivAt G g' T`, `HasDerivAt L l' T`, and enthalpy identification; `infinite_dilution_limit` requires `Tendsto γ (𝓝[>] 0) (𝓝 1)` plus eventual positivity and equilibrium. `ModelAssumptions` extends `ThermalState` with 14 local fields (differentiability and local minimality of `U` along `transferDirection`, positive `pRef, p, x`, and constitutive activity identities), inhabited by `modelAssumptions_nonempty` via an explicit quadratic-shifted `U`. Dropping local minimality severs the variational route from `U` to `p = H x`; constant `γ = 2` breaks the infinite-dilution limit.
+- **`checks.strength`** (caveat): The registered declarations genuinely derive Henry's law from chemical-potential equality and separate both enthalpy sign conventions; however, the end-to-end variational bridge from a local minimum of `U` to `p = H x` lives only in the unregistered public theorem `modelAssumptions_bridge`, while registered `stationary_iff_equal_potentials` is a derivative-coordinate equivalence. No finite-concentration activity-coefficient model beyond `γ ≡ 1` is registered in `dilute_pressure`. Both independent auditors agree on `verified_with_caveats`.
+- **`boundaries`**: One non-reacting solute between an ideal gas and an ideal-dilute liquid; no salting-out, electrolyte, or finite-concentration nonideality beyond the `γ → 1` limit; `pRef` is arbitrary positive so `H` is reference-scale dependent; distribution ratios require a shared gas reference, pressure, and temperature; no physical units or `x ≤ 1` bound are encoded on `x`.
+- **`evidence`**: Primary references: Seader, Henley & Roper, *Separation Process Principles*, 3e, ch. 2; IUPAC Gold Book H02783. Module, direct imports (`Premises.lean`, `GibbsDuhem.lean`), catalog entry, and bilingual domain rows are unchanged between `9708f572` and `77c4469c`; `standard_only` axiom profile is certified by repository CI on `audited_commit` (`77c4469cf3285981e6071408a87be529886de6ec`), while the dual-blind `v2` reviews were strictly read-only inspections without rebuilding. Reproducible axiom-audit command(s):
 
 ```bash
 scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineering.HenryLaw \

@@ -12,14 +12,14 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - `infrastructure_module`：审计未登记为目录条目的基础依赖模块（`entry_id: null`，如 `ChemPaperLib/Foundations/Premises.lean`）；此类记录在文末单独成节，**绝不计入** `proved` 覆盖率的分子或分母。
 2. **只追加版本编号（`record_id`）**：
    - 目录条目使用 `SA-<entry_id>-v<n>`，基础设施模块使用 `SA-INFRA-<Module>-v<n>`；**既有记录永不原地修改**。
-   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。下方的 `derived_status` 列与覆盖率摘要是在提交 **`cd20baed7df111b38fcdcc6124956aaf9df141da`** 处计算的**静态 Markdown 快照**（现有 `scripts/check_repo.py` 尚未读取本文件或在 CI 中自动重算）；凡 PR 修改了任意 `watched_files` 路径、改动了已审条目在 `formalization.yaml` 中的 `verified_declarations`，或追加了新版本 `v<n>` 记录，均须同步重算并更新快照。
+   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。下方的 `derived_status` 列与覆盖率摘要是在提交 **`77c4469cf3285981e6071408a87be529886de6ec`** 处计算的**静态 Markdown 快照**（现有 `scripts/check_repo.py` 尚未读取本文件或在 CI 中自动重算）；凡 PR 修改了任意 `watched_files` 路径、改动了已审条目在 `formalization.yaml` 中的 `verified_declarations`，或追加了新版本 `v<n>` 记录，均须同步重算并更新快照。
 3. **双条件失效规则**：
    - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空；**或**
      2. **声明集合漂移**（`catalog_entry` 强制）：该条目在目标 `HEAD` 的 `formalization.yaml` 中完整 `verified_declarations` 全名（FQN）集合与记录冻结的 `audited_declarations` 存在任意增、删或改名。
-   - **当前快照非失效核验（`cd20baed`）**：`git diff --name-only 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da..cd20baed7df111b38fcdcc6124956aaf9df141da` 仅涉及 6 个无关文件（`ChemPaperLib.lean`、`ChemPaperLib/Composition.lean`、`ChemPaperLib/Composition/MicroMacroBridges.lean`、`ChemPaperLib/OrganicAndInorganic.lean`、`ChemPaperLib/OrganicAndInorganic/GraphGroupAdditivity.lean`、`ChemPaperLib/OrganicAndInorganic/HammettMicroscopic.lean`），与全部 22 个被审对象的 `watched_files` 及 `formalization.yaml` **零重叠**。因此全部 21 条目录记录与 `SA-INFRA-Premises-v1` 在 `cd20baed` 处的 `derived_status` 均为 `current`。
+   - **当前快照非失效核验（`77c4469c`）**：对其余 16 条 `v1` 目录记录及 `SA-INFRA-Premises-v1`（均锚定于 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`），`git diff --name-only 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da..77c4469cf3285981e6071408a87be529886de6ec -- <watched_files>` 均为空，且其在 `77c4469c` 的 `formalization.yaml` 中 `verified_declarations` 集合与 `audited_declarations` 完全一致。此前 `v1` 标为 `needs_revision` 的条目（`M4-W1-SpinHalf`，其目录标题与中英文域摘要行已由 PR #66 修正）以及 4 条仅因监听 `docs/domains.md` 而转为 `stale` 的条目（`M2-GibbsPhaseRule`、`M4-W2-HammettEquation`、`M3-Chromatography`、`M4-W5-HenryLaw`），均已在 `77c4469cf3285981e6071408a87be529886de6ec` 上追加独立双盲 `v2` 记录（监听文件零变动、声明集合零漂移）。因此全部 21 条最新目录记录（16 条 `v1` + 5 条 `v2`）与 `SA-INFRA-Premises-v1` 在 `77c4469c` 处的 `derived_status` 均为 `current`，5 条保留的历史 `v1` 记录派生为 `superseded`。
 4. **双盲汇总口径与只读审计边界**：
-   - 每个被审对象均在 `audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da` 上由两个异构模型（**Claude Opus 5.5** 与 **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
+   - 每个被审对象均在其记录的 `audited_commit` 上（`v1` 记录为 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`，追加的 `v2` 记录为 `77c4469cf3285981e6071408a87be529886de6ec`）由两个异构模型（**Claude Opus 5.5** 与 **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
    - 每条记录原样保留双方独立结论（`auditors.claude_opus_5_5`、`auditors.gpt_6_2_astra`），联合结论 `verdict` 按保守原则取较严者（`needs_revision` > `verified_with_caveats` > `verified_faithful`）。
    - 对 21 条已登记的 `catalog_entry` 记录，其 `standard_only` 公理档位来自仓库 CI 在 `audited_commit` 上的校验结果（`scripts/check_repo.py` → `scripts/verify_axioms.sh`）。各双盲语义审稿会话均未触发项目重构建，也未重跑 `scripts/verify_axioms.sh`；此外，在首批试点（5 条目录条目 + `Foundations/Premises.lean`）中，GPT-6.2-Astra 会话额外执行了只读 `lean --stdin` `#print axioms` 查询以及针对 `ChemPaperLib.Foundations.Premises` 命名空间全部 108 个常量的 `Lean.collectAxioms` 扫描（6 次调用均退出 `0`，观测公理并集均为 `{propext, Classical.choice, Quot.sound}`）。
 
@@ -30,16 +30,16 @@ Tier-0 核心审计名单共包含 **39 条去重 `proved` 目录条目**：**14
 | 指标 | 数量 | 占 Tier-0（39）比例 | 说明 |
 |---|---:|---:|---|
 | Tier-0 去重 `proved` 分母 | **39** | 100.0% | A 组 14 + B 组 12 + C 组 13 |
-| `current` 通过（`full_registered_decls`，未失效） | **20** | **51.3%** | **5** 条 `verified_faithful` + **15** 条 `verified_with_caveats` |
-| `needs_revision`（不计入通过分子） | **1** | 2.6% | `M4-W1-SpinHalf`（Bloch 球双射过度宣称） |
+| `current` 通过（`full_registered_decls`，`77c4469c` 未失效） | **21** | **53.8%** | **6** 条 `verified_faithful` + **15** 条 `verified_with_caveats` |
+| `needs_revision`（当前有效，不计入通过分子） | **0** | 0.0% | `SA-M4-W1-SpinHalf-v1` 已由 PR #66 修正并被 `SA-M4-W1-SpinHalf-v2` 替代 |
 | `pending`（Tier-0 待审余额） | **18** | 46.2% | 见下方待审条目表 |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 在 `cd20baed` 处零文件漂移、零声明漂移 |
-| `superseded`（历史替代） | **0** | 0.0% | 首批 `v1` 记录 |
-| 已审目录条目覆盖已登记声明总数（21 条目） | **467** | — | 与 `formalization.yaml` 100% FQN 精确一致 |
+| `stale`（已失效） | **0** | 0.0% | 在 `77c4469c` 处全部 22 条当前记录零文件漂移、零声明漂移 |
+| `superseded`（历史替代） | **5** | — | 保留的历史 `v1` 记录（`M4-W1-SpinHalf`、`M2-GibbsPhaseRule`、`M4-W2-HammettEquation`、`M3-Chromatography`、`M4-W5-HenryLaw`） |
+| 已审目录条目覆盖已登记声明总数（21 个不同条目） | **467** | — | 与 `77c4469c` 的 `formalization.yaml` 100% FQN 精确一致 |
 | 基础设施模块记录（不计入 `proved` 比例） | **1** | — | `SA-INFRA-Premises-v1`（`verified_faithful`、`current`，12 条顶层声明） |
 
-> **需修订项（`needs_revision`）**：[`M4-W1-SpinHalf`](#sa-m4-w1-spinhalf-v1) 未计入通过分子，原因在于 `formalization.yaml`（及 `docs/domains.md`）将 Bloch 球面映射描述为“双射（bijection）”并提及“方向谱”，而 Lean 源码实际证明的是未对全局相位 `U(1)` 作商时的球面满射（`bloch_sphere_surjective`）——例如 `(1, 0)` 与 `(-1, 0)` 均映射到 `(0, 0, 1)`——以及三个笛卡尔坐标轴 `k : Fin 3` 上的谱。两位独立审计方均指出了这一不符，GPT 给出 `needs_revision`，按保守合并规则记为 `needs_revision`。
+> **已解决项（`SA-M4-W1-SpinHalf-v1` → [`SA-M4-W1-SpinHalf-v2`](#sa-m4-w1-spinhalf-v2)）**：此前 `v1` 唯一标为 `needs_revision` 的 `M4-W1-SpinHalf`（`formalization.yaml` 及 `docs/domains.md` 原文将 Bloch 球面映射误写为“双射”并提及“方向谱”）已在 PR #66 中修正，目录标题与中英文域摘要行现与 Lean 实际证明严格一致（三坐标轴 `k : Fin 3` 上的谱与 `bloch_sphere_surjective` 球面满射）。两位独立审计方在 `77c4469c` 复审后均给出 `verified_faithful`，正式替代 [`SA-M4-W1-SpinHalf-v1`](#sa-m4-w1-spinhalf-v1)，使 Tier-0 `current` 通过覆盖率提升至 **21 / 39（53.8%）**，当前有效 `needs_revision` 归零。
 
 ## 已审 Tier-0 目录条目总表（21 条）
 
@@ -53,7 +53,7 @@ Tier-0 核心审计名单共包含 **39 条去重 `proved` 目录条目**：**14
 | [`SA-M4-W1-ArrheniusLaw-v1`](#sa-m4-w1-arrheniuslaw-v1) | `M4-W1-ArrheniusLaw` | A 组（枢纽） | `ChemPaperLib/Kinetics/ArrheniusLaw.lean` | 24 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M1-A3-v1`](#sa-m1-a3-v1) | `M1-A3` | A 组（枢纽） | `ChemPaperLib/Thermodynamics/OpenThermodynamics.lean` | 8 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
 | [`SA-M4-W5-ScalarFlows-v1`](#sa-m4-w5-scalarflows-v1) | `M4-W5-ScalarFlows` | A 组（枢纽） | `ChemPaperLib/Dynamics/ScalarFlows.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M4-W1-SpinHalf-v1`](#sa-m4-w1-spinhalf-v1) | `M4-W1-SpinHalf` | A 组（枢纽） | `ChemPaperLib/QuantumChemistry/SpinHalf.lean` | 16 | `verified_with_caveats` | `needs_revision` | **`needs_revision`** | `current` |
+| [`SA-M4-W1-SpinHalf-v2`](#sa-m4-w1-spinhalf-v2) | `M4-W1-SpinHalf` | A 组（枢纽） | `ChemPaperLib/QuantumChemistry/SpinHalf.lean` | 16 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
 | [`SA-M4-W1-LangmuirIsotherm-v1`](#sa-m4-w1-langmuirisotherm-v1) | `M4-W1-LangmuirIsotherm` | A 组（枢纽） | `ChemPaperLib/SurfaceAndCatalysis/LangmuirIsotherm.lean` | 25 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M3-MolecularGraph-v1`](#sa-m3-moleculargraph-v1) | `M3-MolecularGraph` | A 组（枢纽） | `ChemPaperLib/Structure/MolecularGraph.lean` | 11 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-Conjecture-UniversalIonization-v1`](#sa-conjecture-universalionization-v1) | `Conjecture-UniversalIonization` | B 组（伴随论文） | `Conjectures/UniversalIonization` | 62 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
@@ -62,10 +62,22 @@ Tier-0 核心审计名单共包含 **39 条去重 `proved` 目录条目**：**14
 | [`SA-Conjecture-PerdewSun-ExactExchangeBound-v1`](#sa-conjecture-perdewsun-exactexchangebound-v1) | `Conjecture-PerdewSun-ExactExchangeBound` | B 组（伴随论文） | `Conjectures/PerdewSunFx` | 61 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M4-W1-NernstEquation-v1`](#sa-m4-w1-nernstequation-v1) | `M4-W1-NernstEquation` | C 组（物理定律） | `ChemPaperLib/Electrochemistry/NernstEquation.lean` | 23 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
 | [`SA-M5-W25-ThermalDesorption-v1`](#sa-m5-w25-thermaldesorption-v1) | `M5-W25-ThermalDesorption` | C 组（物理定律） | `ChemPaperLib/SurfaceAndCatalysis/ThermalDesorption.lean` | 40 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M2-GibbsPhaseRule-v1`](#sa-m2-gibbsphaserule-v1) | `M2-GibbsPhaseRule` | C 组（物理定律） | `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean` | 17 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M4-W2-HammettEquation-v1`](#sa-m4-w2-hammettequation-v1) | `M4-W2-HammettEquation` | C 组（物理定律） | `ChemPaperLib/OrganicAndInorganic/HammettEquation.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
-| [`SA-M3-Chromatography-v1`](#sa-m3-chromatography-v1) | `M3-Chromatography` | C 组（物理定律） | `ChemPaperLib/AnalyticalChemistry/Chromatography.lean` | 19 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
-| [`SA-M4-W5-HenryLaw-v1`](#sa-m4-w5-henrylaw-v1) | `M4-W5-HenryLaw` | C 组（物理定律） | `ChemPaperLib/ChemicalEngineering/HenryLaw.lean` | 16 | `verified_faithful` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-M2-GibbsPhaseRule-v2`](#sa-m2-gibbsphaserule-v2) | `M2-GibbsPhaseRule` | C 组（物理定律） | `ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean` | 17 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
+| [`SA-M4-W2-HammettEquation-v2`](#sa-m4-w2-hammettequation-v2) | `M4-W2-HammettEquation` | C 组（物理定律） | `ChemPaperLib/OrganicAndInorganic/HammettEquation.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+| [`SA-M3-Chromatography-v2`](#sa-m3-chromatography-v2) | `M3-Chromatography` | C 组（物理定律） | `ChemPaperLib/AnalyticalChemistry/Chromatography.lean` | 19 | `verified_faithful` | `verified_faithful` | **`verified_faithful`** | `current` |
+| [`SA-M4-W5-HenryLaw-v2`](#sa-m4-w5-henrylaw-v2) | `M4-W5-HenryLaw` | C 组（物理定律） | `ChemPaperLib/ChemicalEngineering/HenryLaw.lean` | 16 | `verified_with_caveats` | `verified_with_caveats` | **`verified_with_caveats`** | `current` |
+
+### 保留的历史 `superseded` 记录（5 条）
+
+遵循只追加不改写原则，以下 5 条 `v1` 记录在日志中逐字节保留（保留其原始 `9708f572` 快照 YAML），在 `77c4469c` 处的派生状态为 `superseded`：
+
+| 历史记录 | 条目 ID | `v1` 结论 | 替代记录 | 原因 |
+|---|---|---|---|---|
+| [`SA-M4-W1-SpinHalf-v1`](#sa-m4-w1-spinhalf-v1) | `M4-W1-SpinHalf` | `needs_revision` | [`SA-M4-W1-SpinHalf-v2`](#sa-m4-w1-spinhalf-v2) | PR #66 修正目录标题与域摘要后在 `77c4469c` 复审 |
+| [`SA-M2-GibbsPhaseRule-v1`](#sa-m2-gibbsphaserule-v1) | `M2-GibbsPhaseRule` | `verified_faithful` | [`SA-M2-GibbsPhaseRule-v2`](#sa-m2-gibbsphaserule-v2) | `v1` 监听全局 `docs/domains.md`；在 `77c4469c` 刷新 |
+| [`SA-M4-W2-HammettEquation-v1`](#sa-m4-w2-hammettequation-v1) | `M4-W2-HammettEquation` | `verified_with_caveats` | [`SA-M4-W2-HammettEquation-v2`](#sa-m4-w2-hammettequation-v2) | `v1` 监听全局 `docs/domains.md`；在 `77c4469c` 刷新 |
+| [`SA-M3-Chromatography-v1`](#sa-m3-chromatography-v1) | `M3-Chromatography` | `verified_faithful` | [`SA-M3-Chromatography-v2`](#sa-m3-chromatography-v2) | `v1` 监听全局 `docs/domains.md`；在 `77c4469c` 刷新 |
+| [`SA-M4-W5-HenryLaw-v1`](#sa-m4-w5-henrylaw-v1) | `M4-W5-HenryLaw` | `verified_with_caveats` | [`SA-M4-W5-HenryLaw-v2`](#sa-m4-w5-henrylaw-v2) | `v1` 监听全局 `docs/domains.md`；在 `77c4469c` 刷新 |
 
 ## 待审 Tier-0 目录条目（18 条）
 
@@ -1456,6 +1468,297 @@ audited_declarations:
 - **`checks.strength`**：由化学势平衡推导 Henry 定律而非直接假设，并显式区分相反符号约定的溶解焓与释放热温度导数。在理想稀溶液（`γ = 1`）之外，`pressure_eq_henry_mul_activity`、`infinite_dilution_limit`、`stationary_iff_equal_potentials` 与 `log_henryConstant_hasDerivAt` 依然成立。
 - **`boundaries`**：限于单一非反应溶质在单一理想气体与理想稀溶液间的分配（不含电解质盐析或有限浓度非理想性，未编码浓度/压强阈值）；分配比须两液相共用气相参考态、压强与温度；`p_ref` 为任意正参考压，故 `H` 依赖参考态；`stationary_iff_equal_potentials` 仅为导数坐标等价（从可微局部极小推导出 `p = H x` 的完整桥梁位于源码中未登记的 `modelAssumptions_bridge`）。
 - **`evidence`**：一手文献：Seader, Henley & Roper, *Separation Process Principles*, 第 3 版, 第 2 章；IUPAC Gold Book H02783。 `standard_only` 公理档位由仓库 CI 在 `audited_commit`（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`）上认证；双盲语义审稿会话本身为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineering.HenryLaw \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.stationary_iff_equal_potentials ChemPaperLib.ChemicalEngineering.HenryLaw.henryConstant_pos ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.equilibrium_log_activity_gap ChemPaperLib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.henry_ratio_independent ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure_increasing ChemPaperLib.ChemicalEngineering.HenryLaw.infinite_dilution_limit \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_hasDerivAt ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_solution_enthalpy ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_henry_ratio \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_independent ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_exp_transfer ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_heat_released \
+  ChemPaperLib.ChemicalEngineering.HenryLaw.modelAssumptions_nonempty
+```
+
+## 追加的 v2 复审与刷新记录（77c4469c）
+
+以下 5 条独立双盲 `v2` 记录均锚定于 `audited_commit: 77c4469cf3285981e6071408a87be529886de6ec`（差异基准 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`）。五条目的 Lean 源码及其仓内直接导入的定义文件在 `9708f572` 与 `77c4469c` 之间逐字节一致；全部 84 条已登记声明（83 条定理 + 1 条别名 `vanDeemter_ge_hMin`）与 `formalization.yaml` 精确一致且零 `sorry`、`axiom`、`native_decide`、`unsafe`、`opaque` 或 `implemented_by`；五条目在目录与域文档中的唯一改动为 PR #66 对 `M4-W1-SpinHalf` 标题与中英文域摘要行的更正。
+
+> **`v2` 记录的 `watched_files` 策略说明**：本批 `v2` 记录刻意不再将全局 `docs/domains.md` 列入 `watched_files`（正是英文 `docs/domains.md` 触发了四条 `v1` 记录失效；`docs/zh-CN/domains.md` 本未列入 `v1` 监听清单）。`docs/domains.md` 作为全仓汇总表，其他无关条目的增改曾导致未改动的 `v1` 记录产生误报失效；声明集合漂移仍由 `audited_declarations` 与 `formalization.yaml`（`verified_declarations`）的逐项比对把关，标题、摘要与域表计数准确性由 PR 审查核验——同时明示剩余取舍：仅修改本条目的标题、摘要或域表计数不会触发当前两条 `stale` 判定规则。
+
+### SA-M4-W1-SpinHalf-v2
+
+```yaml
+record_id: SA-M4-W1-SpinHalf-v2
+audit_kind: catalog_entry
+entry_id: M4-W1-SpinHalf
+module: ChemPaperLib/QuantumChemistry/SpinHalf.lean
+watched_files:
+  - ChemPaperLib/QuantumChemistry/SpinHalf.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 77c4469cf3285981e6071408a87be529886de6ec
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W1-SpinHalf-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_isHermitian
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_trace_zero
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_sq
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_anticommute
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_cyclic_commutator
+  - ChemPaperLib.QuantumChemistry.SpinHalf.spin_state_dimension
+  - ChemPaperLib.QuantumChemistry.SpinHalf.sigma1_eigen_pair
+  - ChemPaperLib.QuantumChemistry.SpinHalf.sigma2_eigen_pair
+  - ChemPaperLib.QuantumChemistry.SpinHalf.sigma3_eigen_pair
+  - ChemPaperLib.QuantumChemistry.SpinHalf.pauli_eigenvalue_sq
+  - ChemPaperLib.QuantumChemistry.SpinHalf.spin_half_spectrum
+  - ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_dot_self
+  - ChemPaperLib.QuantumChemistry.SpinHalf.bloch_sphere_surjective
+  - ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_third_eq_population_difference
+  - ChemPaperLib.QuantumChemistry.SpinHalf.bloch_orthogonal_iff_antipodal
+  - ChemPaperLib.QuantumChemistry.SpinHalf.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16 条已登记 FQN 均在 `ChemPaperLib.QuantumChemistry.SpinHalf` 中唯一定位，零 `sorry`/`axiom`/`native_decide`。修订后的目录标题（`Pauli spin-half algebra, coordinate-axis spectra, and Bloch sphere surjection`）与中英文 `docs/domains.md` / `docs/zh-CN/domains.md` 摘要行现已准确反映 Lean 实际证明内容：`pauli_isHermitian`、`pauli_trace_zero`、`pauli_sq`、`pauli_anticommute`、`pauli_cyclic_commutator`（结构常数 `2i`）与 `spin_state_dimension` 刻画 Pauli 自旋半代数；`spin_half_spectrum`（对 `k : Fin 3` 量化，`spinOp k = ½ • pauli k`）结合 `sigma1/2/3_eigen_pair` 与 `pauli_eigenvalue_sq`（`μ² = 1`）给出三坐标轴上的 `±1/2` 特征谱；`blochVector_dot_self`、`bloch_sphere_surjective`（对单位球面 `S²` 含南北极的任意点构造归一化原像）、`blochVector_third_eq_population_difference` 与 `bloch_orthogonal_iff_antipodal` 给出 Bloch 球面满射与几何关系。源码中另有两条未列入 16 项登记表的公开辅助定理：`overlap_normSq_eq_bloch`（支撑 `blochVector_dot_self` 与 `bloch_orthogonal_iff_antipodal` 的解析核心）与 `modelAssumptions_bridge`。
+- **`checks.premises`**：三组 Pauli 矩阵定义在 `ℂ²` 上，`k : Fin 3`、`S_k = σ_k / 2`（`ℏ = 1`）；Pauli 代数与坐标轴谱结论不要求态归一化。Bloch 球面结论消费原始归一化旋量上的纯态谓词 `IsPureState ψ := ∑ |ψ_i|² = 1`（未按全局相位取商）。`modelAssumptions_nonempty` 以 `ψ = (1, 0)` 见证非空。实质前提：`pauli_anticommute` 依赖 `k ≠ l`；`bloch_sphere_surjective` 依赖 `u₀² + u₁² + u₂² = 1`（`u = 0` 无纯态原像）；`bloch_orthogonal_iff_antipodal` 要求两个参数均为纯态（`(1, 0)` 与 `(0, 2)` 破坏等价性）。
+- **`checks.strength`**：精确的有限维代数与几何恒等式，无数值参数窗口。`v1` 的两处目录措辞问题均已在 `77c4469c` 消除：目录标题与双语域表均止步于三坐标轴谱（`Fin 3`）和 Bloch 球面满射（`bloch_sphere_surjective`），从而解除 `v1` 的 `needs_revision` 标记。
+- **`boundaries`**：仅限二维归一化纯态旋量（不含混态 `‖b‖ < 1`、退相干、轨道或相对论自由度）；采用 `ℏ = 1`；量化范围仅限三个笛卡尔坐标轴 `Fin 3`（不含任意单位方向 `n̂ ∈ S²` 的 `n̂ · σ`）；未对 `U(1)` 全局相位取商——例如 `(1, 0)` 与 `(-1, 0)` 均映至北极 `(0, 0, 1)`——亦不宣称双射；`overlap_normSq_eq_bloch` 与 `modelAssumptions_bridge` 在源码中公开但未登记。
+- **`evidence`**：一手文献：Pauli (1927)；Bloch (1946)；Preskill, *Ph219 Lecture Notes*, 第 2 章 §§2.2–2.3；Nielsen & Chuang。Lean 源码在 `9708f572` 与 `77c4469c` 间逐字节一致；`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`77c4469cf3285981e6071408a87be529886de6ec`）上认证，双盲 `v2` 复审会话为严格只读审查、未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.QuantumChemistry.SpinHalf \
+  ChemPaperLib.QuantumChemistry.SpinHalf.pauli_isHermitian ChemPaperLib.QuantumChemistry.SpinHalf.pauli_trace_zero ChemPaperLib.QuantumChemistry.SpinHalf.pauli_sq \
+  ChemPaperLib.QuantumChemistry.SpinHalf.pauli_anticommute ChemPaperLib.QuantumChemistry.SpinHalf.pauli_cyclic_commutator ChemPaperLib.QuantumChemistry.SpinHalf.spin_state_dimension \
+  ChemPaperLib.QuantumChemistry.SpinHalf.sigma1_eigen_pair ChemPaperLib.QuantumChemistry.SpinHalf.sigma2_eigen_pair ChemPaperLib.QuantumChemistry.SpinHalf.sigma3_eigen_pair \
+  ChemPaperLib.QuantumChemistry.SpinHalf.pauli_eigenvalue_sq ChemPaperLib.QuantumChemistry.SpinHalf.spin_half_spectrum ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_dot_self \
+  ChemPaperLib.QuantumChemistry.SpinHalf.bloch_sphere_surjective ChemPaperLib.QuantumChemistry.SpinHalf.blochVector_third_eq_population_difference ChemPaperLib.QuantumChemistry.SpinHalf.bloch_orthogonal_iff_antipodal \
+  ChemPaperLib.QuantumChemistry.SpinHalf.modelAssumptions_nonempty
+```
+
+### SA-M2-GibbsPhaseRule-v2
+
+```yaml
+record_id: SA-M2-GibbsPhaseRule-v2
+audit_kind: catalog_entry
+entry_id: M2-GibbsPhaseRule
+module: ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean
+watched_files:
+  - ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean
+  - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+  - ChemPaperLib/Foundations/Stoichiometry.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 77c4469cf3285981e6071408a87be529886de6ec
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M2-GibbsPhaseRule-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 17
+audited_declarations:
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_state
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.affinityResidual_apply
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_eq_zero_iff
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbsDuhemPhaseDeriv_apply
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_affinitySpace
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_hasStrictFDerivAt
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_jointResidual_codomain
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.exists_local_coexistence_parametrization
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add_int
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components_int
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive_int
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point_int
+  - ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_gibbsDuhem_int
+```
+
+- **`checks.symbol`**：17 条已登记 FQN 均在 `ChemPaperLib.Thermodynamics.GibbsPhaseRule` 中唯一定位（源码无登记表外的公开定理），零 `sorry`/`axiom`/`native_decide`。`finrank_state` 给出 `State ι = ℝ × ℝ × (ι → ℝ)` 的维数 `|ι| + 2`；`AffinitySpace S := range Sᵀ.mulVecLin` 给出 `finrank_affinitySpace = S.rank`（`r`），`finrank_jointResidual_codomain = P + rank S`。由秩–零化度定理得到无截断反应相律 `F + P + r = N + 2`（`gibbs_phase_rule_add`）、组分形式 `F = (C + 2) - P`（`C = |ι| - rank S`，`gibbs_phase_rule_components`）、无反应形式 `F = N - P + 2`（`gibbs_phase_rule_nonreactive`）及单独立组分三相点 `F = 0`（`gibbs_phase_rule_triple_point`）。`exists_local_coexistence_parametrization` 应用严格隐函数定理，在切核开邻域与附近共存零集间建立 `BijOn` 且零点严格导数为切核包含映射，并配以 `jointResidual_hasStrictFDerivAt`、`jointResidual_eq_zero_iff`、`affinityResidual_apply`、`gibbsDuhemPhaseDeriv_apply` 及 5 条整数化学计量 `*_int` 特化。
+- **`checks.premises`**：有限指标 `ι`、`Phase`、`R`；代数计数依赖联合导数满射 `hsurj : Surjective (jointDeriv DΦ S)`（正则性前提实质起作用：无反应且相残差恒零时核维数为 `|ι| + 2`，临界点处 `F = C - P + 2` 失效）；局部参数化另需 `HasStrictFDerivAt Φ DΦ z₀` 与 `jointResidual Φ S z₀ = 0`。直接导入定义语义匹配：`GibbsDuhem.lean` 提供 `State` 与 `intensiveResidual`（`S dT - V dp + ∑ n_i dμ_i`），`Stoichiometry.lean` 提供 `StoichMatrix` 与 `castReal`。
+- **`checks.strength`**：由秩–零化度定理与严格隐函数定理（Mathlib `implicitToOpenPartialHomeomorph`）推导而非假设。无截断加法形式与 `ℕ` 减法组分形式均已登记，目录标题及中英文域摘要中的各项均有对应已登记定理。
+- **`boundaries`**：仅限于正则局部共存点，不含全局相存在性、全局相图、全局唯一性或奇异/临界点维数分析；三相点不变性指自由度 `F = 0`，不包含具体物质存在三相点的证明；`Phase` 与 `R` 为抽象有限指标类型、`S` 为抽象矩阵；`gibbs_phase_rule_components` 采用自然数减法（若 `P > C + 2` 会截断至 `0`，避免截断应引用 `gibbs_phase_rule_add`）；Gibbs–Duhem 行编码固定广延相态 `x` 处的强度量增量，而非特定物态方程。
+- **`evidence`**：一手文献：IUPAC Gold Book，*phase rule*（P04533），`F = C - P + 2`；标准秩–零化度与隐函数定理。本模块、直接依赖（`GibbsDuhem.lean`、`Stoichiometry.lean`）、目录条目及双语域行在 `9708f572` 与 `77c4469c` 间均无变动；`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`77c4469cf3285981e6071408a87be529886de6ec`）上认证，双盲 `v2` 复审会话为严格只读审查、未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Thermodynamics.GibbsPhaseRule \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_state ChemPaperLib.Thermodynamics.GibbsPhaseRule.affinityResidual_apply ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_eq_zero_iff \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbsDuhemPhaseDeriv_apply ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_affinitySpace ChemPaperLib.Thermodynamics.GibbsPhaseRule.jointResidual_hasStrictFDerivAt \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.finrank_jointResidual_codomain ChemPaperLib.Thermodynamics.GibbsPhaseRule.exists_local_coexistence_parametrization ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add_int ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_components_int ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_nonreactive_int \
+  ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_triple_point_int ChemPaperLib.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_gibbsDuhem_int
+```
+
+### SA-M4-W2-HammettEquation-v2
+
+```yaml
+record_id: SA-M4-W2-HammettEquation-v2
+audit_kind: catalog_entry
+entry_id: M4-W2-HammettEquation
+module: ChemPaperLib/OrganicAndInorganic/HammettEquation.lean
+watched_files:
+  - ChemPaperLib/OrganicAndInorganic/HammettEquation.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 77c4469cf3285981e6071408a87be529886de6ec
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W2-HammettEquation-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.log10_exp
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_pos
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_zero
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_relation
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_relation_of_rates
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_iff_freeEnergy
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.barrier_lowered_iff
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_mul
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_one
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_pos_iff
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_swap
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_neg_iff
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_strictMono
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_strictAnti
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_add
+  - ChemPaperLib.OrganicAndInorganic.HammettEquation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16 条已登记 FQN 均在 `ChemPaperLib.OrganicAndInorganic.HammettEquation` 中唯一定位，零 `sorry`/`axiom`/`native_decide`。`rateRatio ρ σ := exp(ln 10 · ρ σ)` 编码本构关联；`log10_exp` 与 `hammett_relation` 给出 `log₁₀(rateRatio ρ σ) = ρ σ`，`hammett_relation_of_rates` 在显式前提 `k_X = k_H · rateRatio ρ σ` 下将其转移至正速率。`hammett_iff_freeEnergy` 对正 `R, T, k_X, k_H` 证明 `log₁₀(k_X/k_H) = ρ σ` 与 `freeEnergyDifference R T k_X k_H = -(ln 10) R T ρ σ` 的等价性，`barrier_lowered_iff` 给出 `ΔG‡ < 0 ↔ 0 < ρ σ`。`sigmaFromRatio_*`（`mul`、`one`、`pos_iff`、`swap`、`neg_iff`）及 `rateRatio_strictMono`/`_strictAnti`/`_add` 均准确成立。源码中另有公开定理 `modelAssumptions_bridge`，未列入 16 条已登记声明。
+- **`checks.premises`**：定理签名中显式列出正性前提 `0 < R, T`（经由 `Premises.lean` 的 `ThermalState`）与 `0 < k_X, k_H, K_X, K_H`（`hammett_iff_freeEnergy` 将 `0 < R, T, k_X, k_H` 作为定义域正性前提，并直接围绕两侧共用的 `Real.log (k_X / k_H)` 做代数等价变换）；`ModelAssumptions` 继承 `ThermalState` 并补充 `ρ, σ, Kref, Kref_pos`，由 `modelAssumptions_nonempty` 在 `(ρ, σ, R, T, Kref) = (1, 0, 1, 1, 1)` 见证非空。在 `hammett_relation_of_rates` 中去掉 `hxr` 会允许不服从该定律的正速率。
+- **`checks.strength`**（附注）：`log₁₀ k` 对 `σ` 的线性关系是**本构定义而非机理推导**（`rateRatio` 定义为 `exp(ln 10 · ρ σ)`），故将其用于实测速率须显式引入模型假设 `hxr`。实质数学内容在于自由能差等价式（其本身不推出任一侧在实测数据上成立）、能垒降低符号判据、参考平衡 `σ` 代数性质及单调性。两位独立审计方一致给出 `verified_with_caveats`，与已披露的 `ModelAssumptions` 及标题相符。
+- **`boundaries`**：限于同一机理、同一溶剂与同一温度下的单一反应系列；`ρ` 与 `σ` 为输入实数，未从电子结构或苯甲酸电离表推导；不含空间位阻或穿空间效应，亦无 `|ρσ|` 截断；`rateRatio_add` 为模型内指数乘法恒等式而非多取代实测可加性；`deltaG` 作为活化能垒差属建模解释，`ρ' = -(ln 10) R T ρ` 仅见于注释散文；`modelAssumptions_bridge` 公开但未登记。
+- **`evidence`**：一手文献：Hammett, *J. Am. Chem. Soc.* 59 (1937) 96–103；IUPAC Gold Book H02732。本模块、`Premises.lean`、目录条目及双语域行在 `9708f572` 与 `77c4469c` 间均无变动；`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`77c4469cf3285981e6071408a87be529886de6ec`）上认证，双盲 `v2` 复审会话为严格只读审查、未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.OrganicAndInorganic.HammettEquation \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.log10_exp ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_pos ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_zero \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_relation ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_relation_of_rates ChemPaperLib.OrganicAndInorganic.HammettEquation.hammett_iff_freeEnergy \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.barrier_lowered_iff ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_mul ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_one \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_pos_iff ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_swap ChemPaperLib.OrganicAndInorganic.HammettEquation.sigmaFromRatio_neg_iff \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_strictMono ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_strictAnti ChemPaperLib.OrganicAndInorganic.HammettEquation.rateRatio_add \
+  ChemPaperLib.OrganicAndInorganic.HammettEquation.modelAssumptions_nonempty
+```
+
+### SA-M3-Chromatography-v2
+
+```yaml
+record_id: SA-M3-Chromatography-v2
+audit_kind: catalog_entry
+entry_id: M3-Chromatography
+module: ChemPaperLib/AnalyticalChemistry/Chromatography.lean
+watched_files:
+  - ChemPaperLib/AnalyticalChemistry/Chromatography.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 77c4469cf3285981e6071408a87be529886de6ec
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M3-Chromatography-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 19
+audited_declarations:
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_sub_hMin
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_le_vanDeemter
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_ge_hMin
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_eq_hMin_iff
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_pos
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_pos
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.deriv_vanDeemter_uOpt
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter_deriv
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.deriv2_vanDeemter_pos
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.strictConvexOn_vanDeemter
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.strictAntiOn_vanDeemter_left
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.strictMonoOn_vanDeemter_right
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_N
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_alpha
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_k
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_le_opt
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_eq_opt_iff
+  - ChemPaperLib.AnalyticalChemistry.Chromatography.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：19 条已登记 FQN 均在 `ChemPaperLib.AnalyticalChemistry.Chromatography` 中唯一定位，零 `sorry`/`axiom`/`native_decide`。`vanDeemter A B C u = A + B/u + C u`、`uOpt = √(B/C)`、`hMin = A + 2√(BC)`、`plateNumber L H = L/H` 与 `purnellResolution N α k = (√N/4)((α - 1)/α)(k/(1 + k))` 均与文献一致。`vanDeemter_sub_hMin` 配方为 `(√(B/u) - √(Cu))²`，导出 `hMin_le_vanDeemter`、`vanDeemter_ge_hMin`（`hMin_le_vanDeemter` 的 `alias`）、`vanDeemter_eq_hMin_iff`（`↔ u = uOpt`）、正性、一/二阶导数（`2B/u³ > 0`）、严格凸性与左右单调支；`purnellResolution_strictMono_*` 与 `resolutionOfVelocity_le_opt`/`_eq_opt_iff` 将唯一最小塔板高度转化为 `uOpt` 处的唯一最大分离度。
+- **`checks.premises`**：极小值与取等需要 `0 < B, C, u`（`A` 自由）；`hMin_pos` 与 `vanDeemter_pos` 另需 `0 ≤ A`；`strictConvexOn_vanDeemter` 仅需 `0 < B`；流速分离度优化定理消耗 `ModelAssumptions L A B C α k`（`L, B, C, k > 0`、`A ≥ 0`、`α > 1`），由 `modelAssumptions_nonempty` 见证非空。反例：`C = 0` 使正域极小点消失；`B ≤ 0` 破坏严格凸性；`α = 1` 使分离度恒零。
+- **`checks.strength`**：正速度域 `u > 0` 上的精确实分析命题，无数值流速截断；在 `B > 0`、`u > 0` 下二阶导数 `2B/u³` 处处严格为正（全正速度域严格凸），无量纲比值 `u / uOpt` 划分塔板高度的严格递减区间（`0 < u < uOpt`）与严格递增区间（`u > uOpt`）。
+- **`boundaries`**：固定柱长、常量本构系数 `A, B, C`、选择性 `α` 与后出峰保留因子 `k`（线性等温线、紧邻高斯峰形，不含传质推导、系数随速度变化或柱过载）；`vanDeemter_ge_hMin` 为 `hMin_le_vanDeemter` 的 `alias`，因此 19 个已登记名称对应 18 个不同命题，计数时不应将别名视为独立定理。
+- **`evidence`**：一手文献：van Deemter, Zuiderweg & Klinkenberg, *Chem. Eng. Sci.* 5 (1956) 271–289；Purnell, *J. Chem. Soc.* (1960) 1268。本模块、目录条目及双语域行在 `9708f572` 与 `77c4469c` 间均无变动；`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`77c4469cf3285981e6071408a87be529886de6ec`）上认证，双盲 `v2` 复审会话为严格只读审查、未触发重构建。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only ChemPaperLib.AnalyticalChemistry.Chromatography \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_sub_hMin ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_le_vanDeemter ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_ge_hMin \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_eq_hMin_iff ChemPaperLib.AnalyticalChemistry.Chromatography.hMin_pos ChemPaperLib.AnalyticalChemistry.Chromatography.vanDeemter_pos \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter ChemPaperLib.AnalyticalChemistry.Chromatography.deriv_vanDeemter_uOpt ChemPaperLib.AnalyticalChemistry.Chromatography.hasDerivAt_vanDeemter_deriv \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.deriv2_vanDeemter_pos ChemPaperLib.AnalyticalChemistry.Chromatography.strictConvexOn_vanDeemter ChemPaperLib.AnalyticalChemistry.Chromatography.strictAntiOn_vanDeemter_left \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.strictMonoOn_vanDeemter_right ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_N ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_alpha \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.purnellResolution_strictMono_k ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_le_opt ChemPaperLib.AnalyticalChemistry.Chromatography.resolutionOfVelocity_eq_opt_iff \
+  ChemPaperLib.AnalyticalChemistry.Chromatography.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-HenryLaw-v2
+
+```yaml
+record_id: SA-M4-W5-HenryLaw-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-HenryLaw
+module: ChemPaperLib/ChemicalEngineering/HenryLaw.lean
+watched_files:
+  - ChemPaperLib/ChemicalEngineering/HenryLaw.lean
+  - ChemPaperLib/Foundations/Premises.lean
+  - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+  - lake-manifest.json
+  - lean-toolchain
+audited_commit: 77c4469cf3285981e6071408a87be529886de6ec
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W5-HenryLaw-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.stationary_iff_equal_potentials
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.henryConstant_pos
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.equilibrium_log_activity_gap
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.henry_ratio_independent
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.dilute_pressure_increasing
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.infinite_dilution_limit
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_hasDerivAt
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_solution_enthalpy
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_henry_ratio
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_independent
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.distribution_eq_exp_transfer
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.log_henryConstant_deriv_of_heat_released
+  - ChemPaperLib.ChemicalEngineering.HenryLaw.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16 条已登记 FQN 均在 `ChemPaperLib.ChemicalEngineering.HenryLaw` 中唯一定位，零 `sorry`/`axiom`/`native_decide`。化学势 `μ° + RT ln a` 与理想气体活度 `p/pRef` 导出 `henryConstant R T pRef μ°_gas μ°_liq = pRef · exp((μ°_liq - μ°_gas)/(RT))`；`pressure_eq_henry_mul_activity` 推出 `p = H · a`，`dilute_pressure` 特化 `a = x`。`henryConstant_pos`、`log_henryConstant`、`equilibrium_log_activity_gap`、`henry_ratio_independent`、`dilute_pressure_increasing`、`infinite_dilution_limit`（`x → 0⁺` 时 `γ(x) → 1`［允许从 `1` 的任一侧趋近］⟹ `p(x)/x → H`）及两液相分配（`distribution_eq_henry_ratio`、`distribution_independent`、指数 `(μ°_A - μ°_B)/(RT)` 的 `distribution_eq_exp_transfer`）均与标准定义一致。温度导数显式区分相反符号约定（`standardEnthalpy μ μ' T = μ - T μ'` 在 `log_henryConstant_deriv_of_solution_enthalpy` 给出 `-ΔH_sol/(RT²)`，在 `log_henryConstant_deriv_of_heat_released` 给出 `+q/(RT²)`）。`stationary_iff_equal_potentials` 将 `fderiv U z transferDirection = 0` 化归为 `μ_gas = μ_liq`。源码中另有公开定理 `modelAssumptions_bridge`，未列入 16 条已登记声明。
+- **`checks.premises`**：正性前提按定理分别给出：`log_henryConstant` 与 `henryConstant_pos` 仅要求 `0 < pRef`；`equilibrium_log_activity_gap` 要求 `0 < R, T` 与 `Equilibrium`；`pressure_eq_henry_mul_activity` 及其推论要求 `0 < R, T, pRef, p, a`（或 `x`）与 `Equilibrium`。`GibbsDuhem.lean` 提供状态坐标、化学势偏导定义与能量全导数；温度定律要求 `HasDerivAt G g' T`、`HasDerivAt L l' T` 与焓定义；`infinite_dilution_limit` 要求 `Tendsto γ (𝓝[>] 0) (𝓝 1)` 及最终正性与平衡。`ModelAssumptions` 继承 `ThermalState` 并包含 14 个本地字段（`U` 沿 `transferDirection` 的可微性与局部极小性、正 `pRef, p, x` 及两相本构活度恒等式），由 `modelAssumptions_nonempty` 经显式二次平移 `U` 见证非空。去掉局部极小性会切断从 `U` 到 `p = H x` 的变分路径；常活度系数 `γ = 2` 破坏无限稀释极限。
+- **`checks.strength`**（附注）：已登记定理从化学势相等真正推导了 Henry 定律并区分了两种焓符号约定；但从 `U` 的局部极小点直达 `p = H x` 的完整变分衔接定理 `modelAssumptions_bridge` 仅存在于源码公开声明中而未登记，已登记的 `stationary_iff_equal_potentials` 仅为导数坐标等价。在已登记的 `dilute_pressure` 中不含超出 `γ ≡ 1` 的有限浓度活度系数模型。两位独立审计方一致给出 `verified_with_caveats`。
+- **`boundaries`**：限于单一非反应溶质在单一理想气体与理想稀溶液间的分配；除 `γ → 1` 极限外不含盐析、电解质或有限浓度非理想性；`pRef` 为任意正参考压，故 `H` 依赖参考标度；两液相分配比要求共用气相参考态、压强与温度；模型未对 `x` 施加物理单位或 `x ≤ 1` 类型约束。
+- **`evidence`**：一手文献：Seader, Henley & Roper, *Separation Process Principles*, 第 3 版, 第 2 章；IUPAC Gold Book H02783。本模块、直接依赖（`Premises.lean`、`GibbsDuhem.lean`）、目录条目及双语域行在 `9708f572` 与 `77c4469c` 间均无变动；`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`77c4469cf3285981e6071408a87be529886de6ec`）上认证，双盲 `v2` 复审会话为严格只读审查、未触发重构建。可复现公理复查命令：
 
 ```bash
 scripts/verify_axioms.sh --profile standard_only ChemPaperLib.ChemicalEngineering.HenryLaw \

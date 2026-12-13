@@ -67,7 +67,7 @@ python3 -B scripts/check_repo.py
 
 内核验证确认一个证明栖居某个类型，但对类型是否是"想要的那个化学"一无所知：空定义、没有任何物理系统满足的过强假设、符号写反的陈述，都能顺利通过内核。
 
-这个缺口本应由语义审查而非工具补上：每个陈述、每个假设结构、每次与文献的对照都要独立审查，且记录是 `statement_audited` 条目的必需字段。对 `proved` 条目，Tier-0 条目的公开独立双模型语义审计记录保存在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（在 `cd20baed` 快照中 39 条有 20 条通过、1 条 `M4-W1-SpinHalf` 标为 `needs_revision`；在更新 `docs/domains.md` 后的当前 `HEAD` 按失效规则重算，39 条中 16 条保持 `current` 通过、4 条仅因受监视的 `docs/domains.md` 变更转为 `stale` 且零声明漂移、1 条待 `v2` 复审、18 条仍为 `pending`）；其余未审计 `proved` 条目仍视为**待核定**，而不是由本页确立。详见 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)。阅读结论时，请把假设结构当作定理的一部分：`M3-Marcus` 中的定理是关于透热（diabatic）零耦合模型的定理，不是关于电子转移的一般结论。
+这个缺口本应由语义审查而非工具补上：每个陈述、每个假设结构、每次与文献的对照都要独立审查，且记录是 `statement_audited` 条目的必需字段。对 `proved` 条目，Tier-0 条目的公开独立双模型语义审计记录保存在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（在 `77c4469c` 快照中，39 条里有 21 条为 `current` 通过——6 条 `verified_faithful` 与 15 条 `verified_with_caveats`——0 条 `needs_revision`、0 条 `stale`、5 条保留的历史 `superseded` `v1` 记录以及 18 条 `pending`）；其余未审计 `proved` 条目仍视为**待核定**，而不是由本页确立。详见 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)。阅读结论时，请把假设结构当作定理的一部分：`M3-Marcus` 中的定理是关于透热（diabatic）零耦合模型的定理，不是关于电子转移的一般结论。
 
 ## 失败定位
 
