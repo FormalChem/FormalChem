@@ -17,7 +17,7 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空；**或**
      2. **声明集合漂移**（`catalog_entry` 强制）：该条目在目标 `HEAD` 的 `formalization.yaml` 中完整 `verified_declarations` 全名（FQN）集合与记录冻结的 `audited_declarations` 存在任意增、删或改名。
-   - **当前快照非失效核验（`d3ab7113`）**：对全部 29 条未变动的最新目录记录（11 条锚定于 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da` 的 `v1` 记录、5 条锚定于 `77c4469cf3285981e6071408a87be529886de6ec` 的 `v2` 记录以及 13 条锚定于 `620b4b4ba67f82766f1aef1448e9a852e3248c7c` 的 `v1` 记录）与 `SA-INFRA-Premises-v1`（锚定于 `9708f572`），`git diff --name-only <audited_commit>..d3ab711339b6e37f6b96b70b94b4a8cf55a583b0 -- <watched_files>` 均为空，且其在 `d3ab7113` 的 `formalization.yaml` 中 `verified_declarations` 集合与 `audited_declarations` 完全一致。其余 10 条 Tier-0 目录条目（5 条在 PR #70 与 PR #72 修正后完成 `v1` 伴随论文措辞复审、4 条在剔除全局 `PAPERS.md` 后刷新未变动的 `9708f572` 伴随论文套件、1 条在 PR #69 保持行为不变的 `CollisionTheory.ModelAssumptions` 重构后刷新 `M4-W16-TransitionStateTheory`）均已在 `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0` 上追加独立双盲 `v2` 记录（监听文件零变动、声明集合零漂移）。因此全部 39 条最新 Tier-0 目录记录（24 条 `v1` + 15 条 `v2`）与 `SA-INFRA-Premises-v1` 在 `d3ab7113` 处的 `derived_status` 均为 `current`（**0 条 `stale`**），15 条保留的历史 `v1` 记录派生为 `superseded`。
+   - **当前快照非失效核验（`d3ab7113`）**：对全部 29 条未变动的最新目录记录（12 条锚定于 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da` 的 `v1` 记录、5 条锚定于 `77c4469cf3285981e6071408a87be529886de6ec` 的 `v2` 记录以及 12 条锚定于 `620b4b4ba67f82766f1aef1448e9a852e3248c7c` 的 `v1` 记录）与 `SA-INFRA-Premises-v1`（锚定于 `9708f572`），`git diff --name-only <audited_commit>..d3ab711339b6e37f6b96b70b94b4a8cf55a583b0 -- <watched_files>` 均为空，且其在 `d3ab7113` 的 `formalization.yaml` 中 `verified_declarations` 集合与 `audited_declarations` 完全一致。其余 10 条 Tier-0 目录条目（5 条在 PR #70 与 PR #72 修正后完成 `v1` 伴随论文措辞复审、4 条在剔除全局 `PAPERS.md` 后刷新未变动的 `9708f572` 伴随论文套件、1 条在 PR #69 保持行为不变的 `CollisionTheory.ModelAssumptions` 重构后刷新 `M4-W16-TransitionStateTheory`）均已在 `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0` 上追加独立双盲 `v2` 记录（监听文件零变动、声明集合零漂移）。因此全部 39 条最新 Tier-0 目录记录（24 条 `v1` + 15 条 `v2`）与 `SA-INFRA-Premises-v1` 在 `d3ab7113` 处的 `derived_status` 均为 `current`（**0 条 `stale`**），15 条保留的历史 `v1` 记录派生为 `superseded`。
 4. **双盲汇总口径与只读审计边界**：
    - 每个被审对象均在其记录的 `audited_commit` 上（首批 `v1` 记录为 `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`，首批 5 条 `v2` 复审/刷新记录为 `77c4469cf3285981e6071408a87be529886de6ec`，18 条 Tier-0 补全 `v1` 记录为 `620b4b4ba67f82766f1aef1448e9a852e3248c7c`，本批 10 条 `v2` 复审/刷新记录为 `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）由两个异构模型（**Claude Opus 5.5** 与 **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
    - 每条记录原样保留双方独立结论（`auditors.claude_opus_5_5`、`auditors.gpt_6_2_astra`），联合结论 `verdict` 按保守原则取较严者（`needs_revision` > `verified_with_caveats` > `verified_faithful`）。
@@ -44,7 +44,7 @@ Tier-0 核心审计名单共包含 **39 条去重 `proved` 目录条目**：**14
 | 基础设施模块记录（不计入 `proved` 比例） | **1** | — | `SA-INFRA-Premises-v1`（`verified_faithful`、`current`，12 条顶层声明） |
 | 登记簿累计追加记录总数 | **55** | — | 21 条首批 `v1` + 5 条 `v2`（`77c4469c`）+ 18 条补全 `v1`（`620b4b4b`）+ 10 条 `v2`（`d3ab7113`）+ 1 条基础设施 `v1` |
 
-> **里程碑（`d3ab7113`）**：全部 **39 / 39（100.0%）** 条 Tier-0 `proved` 目录条目（共 1,314 条已登记声明）现已持有当前有效且通过的独立双模型盲审记录（**11** 条 `verified_faithful` + **28** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。此前全部历史 `v1` `needs_revision` 项（`77c4469c` 解决的 `M4-W1-SpinHalf` 及 PR #70 与 PR #72 修正的 5 项伴随论文措辞、复现与内核归属问题）均已在 `d3ab7113` 复审通过。
+> **里程碑（`d3ab7113`）**：全部 **39 / 39（100.0%）** 条 Tier-0 `proved` 目录条目（共 1,314 条已登记声明）现已持有当前有效且通过的独立双模型盲审记录（**11** 条 `verified_faithful` + **28** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。此前全部历史 `v1` `needs_revision` 项均已解决并通过复核（`M4-W1-SpinHalf` 已在 `77c4469c` 完成语义复审并在 `d3ab7113` 确认非失效；PR #70 与 PR #72 修正的 5 项伴随论文措辞、复现与内核归属问题均已在 `d3ab7113` 完成语义复审）。
 
 ## 已审 Tier-0 目录条目总表（39 条）
 
@@ -4157,10 +4157,10 @@ audited_declarations:
   - MorseSeparationAndTransition.morse8_structural_phase_transition
 ```
 
-- **`checks.symbol`**：四个模块中的全部 106 条已登记 FQN（`GeneralSoundnessKernel` 31、`GeneralRigidityUniqueness` 33、`LJ2DSeparationAndWitness` 19、`MorseSeparationAndTransition` 23，即 83 条平面 + 23 条 Morse）均唯一解析到公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。全部 5 个 Lean 文件、2 份证书元数据 JSON、`formalization.yaml`、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变。
+- **`checks.symbol`**：四个模块中的全部 106 条已登记 FQN（`GeneralSoundnessKernel` 31、`GeneralRigidityUniqueness` 33、`LJ2DSeparationAndWitness` 19、`MorseSeparationAndTransition` 23，即 83 条平面 + 23 条 Morse）均唯一解析到公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。全部 5 个 Lean 文件、2 份证书元数据 JSON、本条目在 `formalization.yaml` 中的登记块、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变。
 - **`checks.premises`**：与 `v1` 一致：`sliced_hessian_strict_minimum`（`GeneralRigidityUniqueness.lean:1074`）在抽象 `{E}`、`{Y}`、`SlicedHessianCertificate`、`Stationary` 与 `rigidSlice` 上陈述，不含 `CollisionFree` 前提；`GlobalMinimizer` 与两条全局唯一性拼装定理（`GeneralRigidityUniqueness.lean:1104, 1135, 1158`）在 `CollisionFree` 域上量化并要求排除/局域化前提；`lj2d_sublevel_star_budget_rmin`（`LJ2DSeparationAndWitness.lean:374`）同样不含 `CollisionFree`。
 - **`checks.strength`**：`v1` 提出的全部手稿精确度与复现问题均已在 `d3ab7113`（PR #70 与 PR #72）修正并通过源码核验：（1）`paper/main.tex:78` 与结论段（`main.tex:653`）将 `LJ_5`/`LJ_6` 的 `C_s` 明确限定于参考几何，并说明 Layer B 仅对 `N = 7`（`C_6v`）执行了精确点群认证，与 `certificates/master_lj2d_4_7_report.json`（4–6 级 `point_group: null`、7 级 `"C6v"`）完全一致；（2）`paper/main.tex:605–607` 将 `CollisionFree` 准确收窄至构型级全局最小性、见证、唯一性拼装及碰撞敏感能量/分离定理，同时明示抽象刚性、切片 Hessian 强制性与 `lj2d_sublevel_star_budget_rmin` 不带该前提；（3）全部残留 `Lean 4.34.1` 已更新为 `v4.36.0`（全套件检索 0 命中）；（4）`paper/main.tex:613–646` 清晰区分仓内跟踪的两份元数据文件（`certificates/manifest.json`、`certificates/master_lj2d_4_7_report.json`）与尚待外部 Zenodo 寄存的 198 份证书本体（194 份压缩文件 + 4 份层级文件）及 `lj2d/verify_lj2d_4_7.py`，并给出精确的 Lake 目标与逐模块 `verify_axioms.sh` 参数。
-- **`boundaries`**：已披露的范围边界沿用 `v1`：`N = 5, 6, 7` 的全局最优性与 `E_7^*` / `C_6v` 认证由 Layer A 有条件 Lean 拼装定理与外部 198 证书无求解器 Python 回放共同构成（`master_lj2d_4_7_report.json` 记录作者侧 `total_failures: 0`，仅靠本仓检出无法运行完整 Layer B 回放）；论文所述“83 条公开定理”指三个平面模块（`31 + 33 + 19`），不含 23 条已登记 Morse 声明。
+- **`boundaries`**：已披露的范围边界沿用 `v1`：`N = 5, 6, 7` 的全局最优性（以及专属于 `N = 7` 的精确 `E_7^*` 与 `C_6v` 点群认证）由 Layer A 有条件 Lean 拼装定理与外部 198 证书无求解器 Python 回放共同构成（`master_lj2d_4_7_report.json` 记录作者侧 `total_failures: 0`，仅靠本仓检出无法运行完整 Layer B 回放）；论文所述“83 条公开定理”指三个平面模块（`31 + 33 + 19`），不含 23 条已登记 Morse 声明。
 - **`evidence`**：一手文献：伴随论文 `Conjectures/MorseAnd2DLJ/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106421`；`DERIVATION.md`；`certificates/master_lj2d_4_7_report.json`）。`620b4b4b..d3ab7113` 套件差异仅涉及 `paper/main.tex`（0 处 `.lean`/`.json`/`formalization.yaml` 改动）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
 
 ```bash
@@ -4397,7 +4397,7 @@ audited_declarations:
   - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment
 ```
 
-- **`checks.symbol`**：全部 102 条已登记 FQN（`ERK/Statement.lean` 中 8 条 ERK 定理 + `FeliuKaihnsa/Certificates.lean` 与 `FeliuKaihnsa/Statement.lean` 中 94 条沿本地导入图解析至公开定义的 Feliu–Kaihnsa 定理别名）均唯一解析，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。全部 55 个监听 Lean 文件（含 `ChemPaperLib/Kinetics/{MassAction,Network}.lean`）、`formalization.yaml`、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变。
+- **`checks.symbol`**：全部 102 条已登记 FQN（`ERK/Statement.lean` 中 8 条 ERK 定理 + `FeliuKaihnsa/Certificates.lean` 与 `FeliuKaihnsa/Statement.lean` 中 94 条沿本地导入图解析至公开定义的 Feliu–Kaihnsa 定理别名）均唯一解析，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。全部 55 个监听 Lean 文件（含 `ChemPaperLib/Kinetics/{MassAction,Network}.lean`）、本条目在 `formalization.yaml` 中的登记块、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变。
 - **`checks.premises`**：与 `v1` 一致：`ERK/Statement.lean:11–86` 固定 18 反应全 ERK 网络与 17 反应 `k_on = 0` 子网络，在正速率与正化学计量相容类上量化上界，并通过内核求值有理区间矩阵（`decide`，非 `native_decide`）认证指定平衡态的 Hurwitz 稳定性；Feliu–Kaihnsa 分支独立证明谱穿越与逆步删除反例。
 - **`checks.strength`**：`v1` 提出的全部文档、复现命令与内核归属问题均已在 `d3ab7113`（PR #70 与 PR #72）修正并独立核验：（1）`DERIVATION.md:252` 明确区分 `P_7` 的 6 个正根（5 个对应正平衡态的物理正根 + `(3.69, 3.70)` 内 1 个非物理正根，另加 1 个负根；已对 `ERK/WitnessFull.lean:10–11` 经精确有理代入验证），并将旧符号 `WitnessFull.roots` 更正为 `FullWitness.roots`（匹配 `ERK/WitnessFull.lean:5` 的 `CatalysisHopfERK.ERK.FullWitness`）；（2）`paper/main.tex:1117–1146` 将构建目标修正为 `lake build Conjectures.CatalysisHopfERK.Main`（已核实存在），修正 `bash scripts/verify_axioms.sh --profile standard_only Conjectures.CatalysisHopfERK.ERK.Statement ...`，全部 `Lean 4.34.1` 更新为 `v4.36.0`（0 命中残留），并在 `PAPERS.md:46`、`README.md` 与 `DERIVATION.md` 协调 8 条 ERK 与 94 条 Feliu–Kaihnsa（`70 + 24` 别名）合计 102 条的对应口径；（3）`paper/main.tex` 将 Lean 内核验证归属准确收窄至所证个数上界及指定 Hurwitz 稳定平衡态（全网络 3 个、`k_on = 0` 2 个），明确将两鞍点各具 1 个右半平面特征值的计数归于外部外向舍入区间 Routh 计算，并如实披露 `scripts/erk_steady_states` 外部数值脚本未随本仓打包分发。
 - **`boundaries`**：已披露的范围边界沿用 `v1`：`HasSimpleHopfCrossing` 仅认证局部谱横截性（极限环存在性需援引经典 Hopf 分岔定理）；`netLV` 仅认证纯虚特征值对；两 ERK 鞍点的不稳定特征值个数与数值搜索流程不在 8 条已登记 ERK Lean 定理范围内。
@@ -4561,7 +4561,7 @@ audited_declarations:
   - FancherHorowitz.sharp_minor_threshold_AB
 ```
 
-- **`checks.symbol`**：全部 24 个 `Conjectures/FancherHorowitz/*.lean` 模块（共 20,052 行、224 条公开定理与 775 条私有定理，其中 63 条核心主定理入库登记）中的 63 条已登记 FQN 均唯一解析，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。全部 24 个 Lean 文件、`formalization.yaml`、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变。
+- **`checks.symbol`**：全部 24 个 `Conjectures/FancherHorowitz/*.lean` 模块（共 20,052 行、224 条公开定理与 775 条私有定理，其中 63 条核心主定理入库登记）中的 63 条已登记 FQN 均唯一解析，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。全部 24 个 Lean 文件、本条目在 `formalization.yaml` 中的登记块、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变。
 - **`checks.premises`**：与 `v1` 一致：在无自环有向（多重）图的有限生成树和上陈述；`q3_finite_rate_sensitivity_approx_quarter`（`Q3ErratumLimit.lean:309–313`）对任意正容差 `δ, ε₀` 构造 `Q_3` 上的严格正有限速率使响应落入 `1/4` 的 `δ`-邻域（并配合第 345 行 `q3_finite_rate_refutes_three_quarters` 在正有限速率下严格反驳 `3/4` 下界）。
 - **`checks.strength`**：`v1` 提出的全部文档、外部计算分层与清单统计问题均已在 `d3ab7113`（PR #70 与 PR #72）修正并独立核验：（1）`DERIVATION.md:17, 282`、`README.md:55–56` 与 `paper/main.tex:143, 666` 统一区分精确极限协方差与正有限速率下的任意逼近（`|obsResponse - 1/4| < δ`），同时引用 `q3_finite_rate_sensitivity_approx_quarter` 与 `q3_finite_rate_refutes_three_quarters`；（2）`paper/main.tex` 摘要与正文将 `N ≤ 5` SI 定理 1 普查与 `384²` 端点枚举明确标为外部精确算术计算（非 Lean 4 内核核验），与 Lean 证明的 `3/4` 反驳清晰分层；（3）`paper/main.tex:728, 737` 协调 24 文件共 `224` 条公开 Lean 定理与 `formalization.yaml` 登记 `63` 条的口径，将旧文件名 `FancherHorowitz.lean` 更正为 `Main.lean`（已核实存在），并将 `Lean v4.34.1`/`Mathlib v4.34.1` 更新为 `v4.36.0`；（4）`paper/main.tex` 将全套件行数对齐至实测 `20,052` 行（`N4Complete` 1,099、`BidirectedCycles` 1,428、`ThetaK23Complete` 1,414、`BipartiteCutC` 1,855、`Q3ErratumLimit` 356），并在 Code Availability 中将随仓分发的 Lean 套件与未随仓分发的外部回放脚本 `verify_fraction.py` / `tensor_census.py` 明确分开。
 - **`boundaries`**：已披露的范围边界沿用 `v1`：Lean 形式化有限生成树响应比（将其等同于 `∂_λ ln π_r` 属未形式化的物理建模步）；`N ≤ 5` SI 定理 1 普查与 `384²` 下界枚举属外部精确算术结果，独立复现需外部脚本；一般固定 `(W, d)` 下 `N ≥ 5` 的猜想 C 与 `N ≥ 6` 的 SI 定理 1 仍开放。
@@ -4741,7 +4741,7 @@ audited_declarations:
   - MoharGeneral.mohar_d11_triangle_free_lower_gap
 ```
 
-- **`checks.symbol`**：8 个已登记模块中的全部 64 条已登记 FQN（按目录拆分为 `General` 7、`Extensions` 53、`D4` 4；按 FQN 命名空间拆分为 `MoharGeneral` 17——因 `Extensions/NonProjectivePlaneGaps.lean` 在 `namespace MoharGeneral` 下声明 10 条——`MoharExtensions` 43、`MoharD4` 4）均唯一解析到公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`（有限度数反射证书采用内核求值 `decide +kernel`）。全部 52 个监听 Lean 文件、`formalization.yaml`、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变。
+- **`checks.symbol`**：8 个已登记模块中的全部 64 条已登记 FQN（按目录拆分为 `General` 7、`Extensions` 53、`D4` 4；按 FQN 命名空间拆分为 `MoharGeneral` 17——因 `Extensions/NonProjectivePlaneGaps.lean` 在 `namespace MoharGeneral` 下声明 10 条——`MoharExtensions` 43、`MoharD4` 4）均唯一解析到公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`（有限度数反射证书采用内核求值 `decide +kernel`）。全部 52 个监听 Lean 文件、本条目在 `formalization.yaml` 中的登记块、`lake-manifest.json` 与 `lean-toolchain` 在 `620b4b4b..d3ab7113` 间逐字节不变。
 - **`checks.premises`**：与 `v1` 一致：有限非空无向简单图、可判定邻接与逐点 `degree v ≤ d`；非连通猜想 6.4 反例（`Extensions/Conjecture64Disproof.lean:147, 181`）证明 `≤ -2`，连通见证（`Extensions/Conjecture64Connected.lean:268, 276`）证明 `= -2`；8 次矩不可行定理以存储的归一化有理迹元组 `degreeEightMoment`（`Extensions/Conjecture62Extensions.lean:941–942`）为输入。
 - **`checks.strength`**：`v1` 提出的全部证据归属、脚本引用与尾测度口径问题均已在 `d3ab7113`（PR #70 与 PR #72）修正并独立核验：（1）`paper/main.tex:118` 与 `DERIVATION.md` 明确区分 Lean 证明的 `λ_ℓ(G_0) ≤ -2`（`petersenRook_lower_median_le_neg_two`，已足以反驳）与解析等号 `λ_ℓ(G_0) = -2`；（2）`paper/main.tex:168, 781–795` 明确标示 78 顶点围长 6 四正则图到邻接迹的计算为外部步骤并存储为 `Conjecture62Extensions.lean` 中的 `degreeEightMoment`，同时将 Lean 内核核验结论准确收窄至两端尾测度严格大于 `1/2`（与第 986 行经 `decide +kernel` 证明的 `degreeEight_moment_matching_tail_obstruction` 一致），而将更紧的 `≈ 50.96%` / `≈ 51.01%`（独立精确有理求和得 `W_+ ≈ 0.509637`、`W_- ≈ 0.510084`）归于见证权重的外部精确有理求值；（3）`paper/main.tex:64, 823` 协调 `7 / 53 / 4` 目录拆分与 `17 / 43 / 4` 命名空间拆分（已核实 `NonProjectivePlaneGaps.lean:12` 位于 `MoharGeneral`），并将不存在的 `verify_mohar.sh`/`verify_extensions.sh` 替换为 `lake build Conjectures`、`bash scripts/verify_axioms.sh --profile standard_only ...` 与 `python3 -B scripts/check_repo.py`；`main.tex:808` 唯一一处 `v4.34.1` 仅为历史迁移溯源说明，当前工具链准确标为 `v4.36.0`。
 - **`boundaries`**：已披露的范围边界沿用 `v1`：8 次矩不可行结论针对给定矩元组上的多项式优函数，不解决一般猜想 6.2（`√2`）；猜想 6.4 正向区制、六阶加权缺陷与 `n ≤ 12` 枚举不在 64 条已登记 Lean 声明范围内。
@@ -5005,7 +5005,7 @@ audited_declarations:
 
 - **`checks.symbol`**：`Statement.lean` 中的全部 51 条已登记封装 FQN（与 `appendix.tex` #1–#51 及 `Core`、`CompatOER`、`SabatierLSR`、`TafelNoGo`、`NonlinearCO2RR` 证明逐条对应）均唯一解析到公开定理，零可执行 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`（唯一原始词 `axiom` 仅出现于 `Statement.lean:13` 的模块文档注释中）。全部 23 个 `v2` 监听文件（套件 Lean/TeX/Markdown 源码、`Papers/ElectrocatalysisHER_OER/Defs.lean`、`ChemPaperLib/Electrochemistry/ButlerVolmer.lean`、`lake-manifest.json`、`lean-toolchain`）及 `formalization.yaml` 条目块在 `9708f572..d3ab7113` 间逐字节不变。
 - **`checks.premises`**：与 `v1` 一致：`UnicyclicECatParams` 与 `CO2RRHERRates` 正性前提、四步单循环 OER LSR 参数（`Statement.lean:132–186`）、严格对数凹性与单调 Tafel 斜率所需的过电势/循环/符号前提（`Statement.lean:258–279`）以及 CO₂RR/HER 速率数据（`Statement.lean:325–352`）。
-- **`checks.strength`**：与 `v1` 一致：精确 Sabatier 上限、OER LSR 交叉与 `α = 1/2` 比值极限 `2 exp(-βδ/4)`、单循环对数通量严格凹性与单调 Tafel 斜率、双循环正曲率见证，以及 CO₂RR/HER 唯一正稳态、严格选择性上界与 `ε`-紧族。`SA-Conjecture-ElectrocatalysisGlobalLimits-v1` 在 `d3ab7113` 派生 `stale` 的唯一原因是全局 `PAPERS.md` 因无关目录新增而重生成；本套件行（`PAPERS.md:39`：51 条定理、`Electrochemistry`，及第 52 行 `appendix.tex` 链接）经独立核实准确，现从 `watched_files` 移除全局 `PAPERS.md`，并将监听扩展至 `DERIVATION.md` 与套件全部 `.tex` 源文件。
+- **`checks.strength`**：与 `v1` 一致：精确 Sabatier 上限、OER LSR 交叉与 `α = 1/2` 通量比上界的极限 `2 exp(-βδ/4)`、单循环对数通量严格凹性与单调 Tafel 斜率、双循环正曲率见证，以及 CO₂RR/HER 唯一正稳态、严格选择性上界与 `ε`-紧族。`SA-Conjecture-ElectrocatalysisGlobalLimits-v1` 在 `d3ab7113` 派生 `stale` 的唯一原因是全局 `PAPERS.md` 因无关目录新增而重生成；本套件行（`PAPERS.md:39`：51 条定理、`Electrochemistry`，及第 52 行 `appendix.tex` 链接）经独立核实准确，现从 `watched_files` 移除全局 `PAPERS.md`，并将监听扩展至 `DERIVATION.md` 与套件全部 `.tex` 源文件。
 - **`boundaries`**：已披露的范围边界沿用 `v1`：基于冻结的质量作用与 Butler–Volmer 动力学模型，不含传质与双电层效应；`thm3a_co2rr_unique_positive_steady_state` 仅证稳态唯一性，未证动力学全局收敛；`thm3b_co2rr_selectivity_eps_tight` 证明 `ε`-紧性而非有限参数达到。
 - **`evidence`**：一手文献：伴随论文 `Conjectures/ElectrocatalysisGlobalLimits/paper/`（`main.tex`、`appendix.tex`、`sec_intro.tex`、`sec_framework.tex`、`sec_suite1–3.tex`、`sec_implications.tex`、`sec_conclusion.tex`、`figs/fig1–3.tex`；`DERIVATION.md`；Zenodo DOI `10.5281/zenodo.25106397`）。`9708f572..d3ab7113` 间全部 23 个 `v2` 监听文件与 `formalization.yaml` 条目块差异为空。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
 
@@ -5128,10 +5128,271 @@ watched_files:
   - Conjectures/PerdewSunFx/N2Bridge/SlaterShellData.lean
   - Conjectures/PerdewSunFx/N2Bridge/SlaterShellEnergy.lean
   - Conjectures/PerdewSunFx/N2Bridge/RadialSlaterN2.lean
-  - Conjectures/PerdewSunFx/Main.lean
-  - Conjectures/PerdewSunFx/DERIVATION.md
-  - Conjectures/PerdewSunFx/README.md
   - Conjectures/PerdewSunFx/paper/main.tex
+  - Conjectures/PerdewSunFx/Core/BallFourier.lean
+  - Conjectures/PerdewSunFx/Core/BoxWindows.lean
+  - Conjectures/PerdewSunFx/Core/CertChecks0.lean
+  - Conjectures/PerdewSunFx/Core/CertChecks1.lean
+  - Conjectures/PerdewSunFx/Core/CertChecks2.lean
+  - Conjectures/PerdewSunFx/Core/CertChecks3.lean
+  - Conjectures/PerdewSunFx/Core/CertData.lean
+  - Conjectures/PerdewSunFx/Core/CertReflect.lean
+  - Conjectures/PerdewSunFx/Core/Certificate.lean
+  - Conjectures/PerdewSunFx/Core/Cover.lean
+  - Conjectures/PerdewSunFx/Core/CoverRadial.lean
+  - Conjectures/PerdewSunFx/Core/ExchangeEnvelope.lean
+  - Conjectures/PerdewSunFx/Core/RadialKnots.lean
+  - Conjectures/PerdewSunFx/Core/RaySoundness.lean
+  - Conjectures/PerdewSunFx/Core/SincSlater.lean
+  - Conjectures/PerdewSunFx/Core/SincTaylor.lean
+  - Conjectures/PerdewSunFx/Core/SinePolynomial.lean
+  - Conjectures/PerdewSunFx/Core/SineSoundness.lean
+  - Conjectures/PerdewSunFx/Core/SlaterSpectral.lean
+  - Conjectures/PerdewSunFx/Core/StepWindows.lean
+  - Conjectures/PerdewSunFx/DERIVATION.md
+  - Conjectures/PerdewSunFx/Main.lean
+  - Conjectures/PerdewSunFx/N2/BallRadialPartition.lean
+  - Conjectures/PerdewSunFx/N2/BinaryShell.lean
+  - Conjectures/PerdewSunFx/N2/ConvexSlack.lean
+  - Conjectures/PerdewSunFx/N2/DipoleEstimate.lean
+  - Conjectures/PerdewSunFx/N2/LogKernel.lean
+  - Conjectures/PerdewSunFx/N2/LogKernelLp.lean
+  - Conjectures/PerdewSunFx/N2/LogMoments.lean
+  - Conjectures/PerdewSunFx/N2/Median.lean
+  - Conjectures/PerdewSunFx/N2/Multipoles.lean
+  - Conjectures/PerdewSunFx/N2/ShellKernels.lean
+  - Conjectures/PerdewSunFx/N2/SlackCurvature.lean
+  - Conjectures/PerdewSunFx/README.md
+  - Conjectures/PerdewSunFx/Sub120/Sub120Axis.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Collect.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Cover.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChecks.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk0.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk1.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk10.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk100.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk101.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk102.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk103.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk104.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk105.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk106.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk107.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk108.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk109.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk11.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk110.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk111.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk112.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk113.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk114.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk115.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk116.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk117.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk118.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk119.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk12.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk120.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk121.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk122.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk123.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk124.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk125.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk126.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk127.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk128.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk129.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk13.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk130.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk131.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk132.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk133.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk134.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk135.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk136.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk137.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk138.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk139.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk14.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk140.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk141.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk142.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk143.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk144.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk145.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk146.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk147.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk148.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk149.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk15.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk150.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk151.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk152.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk153.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk154.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk155.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk156.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk157.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk158.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk159.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk16.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk17.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk18.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk19.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk2.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk20.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk21.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk22.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk23.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk24.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk25.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk26.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk27.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk28.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk29.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk3.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk30.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk31.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk32.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk33.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk34.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk35.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk36.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk37.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk38.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk39.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk4.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk40.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk41.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk42.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk43.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk44.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk45.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk46.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk47.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk48.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk49.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk5.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk50.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk51.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk52.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk53.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk54.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk55.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk56.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk57.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk58.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk59.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk6.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk60.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk61.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk62.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk63.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk64.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk65.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk66.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk67.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk68.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk69.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk7.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk70.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk71.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk72.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk73.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk74.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk75.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk76.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk77.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk78.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk79.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk8.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk80.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk81.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk82.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk83.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk84.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk85.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk86.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk87.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk88.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk89.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk9.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk90.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk91.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk92.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk93.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk94.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk95.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk96.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk97.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk98.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk99.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData0.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData1.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData10.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData11.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData12.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData13.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData14.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData15.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData2.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData3.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData4.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData5.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData6.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData7.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData8.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData9.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin0.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin1.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin10.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin11.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin12.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin13.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin14.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin15.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin2.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin3.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin4.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin5.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin6.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin7.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin8.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin9.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Curvature.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Inputs.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Joins.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Literals.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Packing.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Poly190.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Poly300.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Poly94.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Profiles.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Radial.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk0.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk1.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk10.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk11.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk12.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk13.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk14.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk15.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk16.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk17.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk2.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk3.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk4.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk5.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk6.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk7.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk8.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk9.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleData.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleProof.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Samples.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Sectors.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Tail.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Taylor.lean
   - Conjectures/PerdewSunFx/paper/data/README.md
   - lake-manifest.json
   - lean-toolchain
@@ -5210,9 +5471,9 @@ audited_declarations:
 
 - **`checks.symbol`**：19 个已登记模块中的全部 61 条已登记 FQN（`Sub120/Sub120MainBound` 7 条 + 18 个 `N2Bridge/*` 模块 54 条）均唯一解析到公开定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`。整个 `Conjectures/PerdewSunFx/` 目录树（全部 290 个 Lean 文件含生成的 `Sub120` 覆盖/采样分块及全部套件 Markdown/TeX 文件）、`formalization.yaml` 条目块、`lake-manifest.json` 与 `lean-toolchain` 在 `9708f572..d3ab7113` 间逐字节不变。
 - **`checks.premises`**：与 `v1` 一致：`Sub120/Sub120MainBound.lean:44–63` 以有理系数乘密度积分界定精确交换能（比值形式要求有限正分母）；`N2Bridge/RadialSlaterN2.lean:106–126` 要求径向对称总密度、有限库仑能、可积性、`C ≥ 27/25` 以及给定常数 `C` 下的单电子径向界。
-- **`checks.strength`**：与 `v1` 一致：内核核验的 `Sub120` Slater 界（极化 `1.1158556`、非极化 `0.8856552`、增强因子 `2997917/2500000 = 1.1991668 < 6/5`）及经球面测度、Newton 壳层与 Bloch 向量链建立的精确双电子径向转移定理（`1/1000` 亏缺）与 `paper/main.tex` 及 `PAPERS.md:41`（61 条 `QuantumChemistry` 声明）一致。`SA-Conjecture-PerdewSun-ExactExchangeBound-v1` 在 `d3ab7113` 派生 `stale` 的唯一原因是全局 `PAPERS.md` 因无关目录新增而重生成；现从 `watched_files` 移除全局 `PAPERS.md`，并在原有 28 个核心 Lean 模块与 `paper/main.tex` 之外纳入 `Main.lean`、`DERIVATION.md`、`README.md` 与 `paper/data/README.md`。
+- **`checks.strength`**：与 `v1` 一致：内核核验的 `Sub120` Slater 界（极化 `1.1158556`、非极化 `0.8856552`、增强因子 `2997917/2500000 = 1.1991668 < 6/5`）及经球面测度、Newton 壳层与 Bloch 向量链建立的精确双电子径向转移定理（`1/1000` 亏缺）与 `paper/main.tex` 及 `PAPERS.md:41`（61 条 `QuantumChemistry` 声明）一致。`SA-Conjecture-PerdewSun-ExactExchangeBound-v1` 在 `d3ab7113` 派生 `stale` 的唯一原因是全局 `PAPERS.md` 因无关目录新增而重生成；现从 `watched_files` 移除全局 `PAPERS.md`，并将监听扩展至套件全部 290 个 `.lean` 文件（含生成的 `Sub120` 覆盖/采样证明依赖）、`DERIVATION.md`、`README.md`、`paper/main.tex`、`paper/data/README.md`、`lake-manifest.json` 与 `lean-toolchain`（共 296 个监听文件）。
 - **`boundaries`**：已披露的范围边界沿用 `v1`：未证明完整最优常数 Perdew–Sun 猜想（`C_pol = C_1`）；论文中更紧的非内核常数（`1.1094715`）与更大亏缺值（`0.01260856` 对比 Lean 的 `1/1000`）不在 61 条已登记声明范围内；`N = 2` 转移定理严格适用于满足 `C ≥ 27/25` 的径向对称总密度。另注：全部生成的 `Sub120` 覆盖/采样分块 `.lean` 文件亦已核验在 `9708f572..d3ab7113` 间逐字节不变。
-- **`evidence`**：一手文献：伴随论文 `Conjectures/PerdewSunFx/paper/main.tex`（`eq:exdef`、`eq:fxdef`、`eq:ltonefive`、`eq:n2monopole`、`eq:n2transfer`、`sec:tier3`；`DERIVATION.md`；`README.md`；Zenodo DOI `10.5281/zenodo.25106406`）。`9708f572..d3ab7113` 间整个 `Conjectures/PerdewSunFx/` 目录树、全部 35 个 `v2` 监听文件与 `formalization.yaml` 条目块差异为空。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
+- **`evidence`**：一手文献：伴随论文 `Conjectures/PerdewSunFx/paper/main.tex`（`eq:exdef`、`eq:fxdef`、`eq:ltonefive`、`eq:n2monopole`、`eq:n2transfer`、`sec:tier3`；`DERIVATION.md`；`README.md`；Zenodo DOI `10.5281/zenodo.25106406`）。`9708f572..d3ab7113` 间整个 `Conjectures/PerdewSunFx/` 目录树（全部 296 个 `v2` 监听文件）与 `formalization.yaml` 条目块差异为空。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`）上认证；两份 `v2` 盲审均为严格只读源码审查，未触发重构建。可复现公理复查命令：
 
 ```bash
 scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.Sub120.Sub120MainBound \

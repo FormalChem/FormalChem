@@ -16,7 +16,7 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
    - Under these rules, a latest record becomes `stale` (and is removed from the `current` passing numerator upon recomputation) if **either**:
      1. **Watched-file diff**: `git diff --name-only <audited_commit>..HEAD -- <watched_files>` is non-empty; **or**
      2. **Declaration-set drift** (mandatory for `catalog_entry`): the entry's `verified_declarations` fully qualified name (FQN) set in `formalization.yaml` at `HEAD` differs by any addition, deletion, or rename from the record's frozen `audited_declarations` snapshot.
-   - **Snapshot non-staleness check (at `d3ab7113`)**: Across all 29 unchanged latest catalog records (11 `v1` records anchored at `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`, 5 `v2` records anchored at `77c4469cf3285981e6071408a87be529886de6ec`, and 13 `v1` records anchored at `620b4b4ba67f82766f1aef1448e9a852e3248c7c`) and `SA-INFRA-Premises-v1` (anchored at `9708f572`), `git diff --name-only <audited_commit>..d3ab711339b6e37f6b96b70b94b4a8cf55a583b0 -- <watched_files>` is empty and every `verified_declarations` set in `formalization.yaml` at `d3ab7113` matches `audited_declarations` verbatim. The remaining 10 Tier-0 catalog entries (5 resolving all prior `v1` companion-paper wording catches after PR #70 and PR #72, 4 refreshing untouched `9708f572` companion-paper suites while dropping global `PAPERS.md` from `watched_files`, and 1 refreshing `M4-W16-TransitionStateTheory` after PR #69's behavior-preserving `CollisionTheory.ModelAssumptions` refactor) have appended independent dual-blind `v2` records anchored at `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0` with zero watched-file diff and zero declaration drift. Therefore all 39 latest Tier-0 catalog records (24 `v1` + 15 `v2`) and `SA-INFRA-Premises-v1` have `derived_status: current` at `d3ab7113` (**0 `stale`**), and the 15 preserved historical `v1` records derive `superseded`.
+   - **Snapshot non-staleness check (at `d3ab7113`)**: Across all 29 unchanged latest catalog records (12 `v1` records anchored at `9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`, 5 `v2` records anchored at `77c4469cf3285981e6071408a87be529886de6ec`, and 12 `v1` records anchored at `620b4b4ba67f82766f1aef1448e9a852e3248c7c`) and `SA-INFRA-Premises-v1` (anchored at `9708f572`), `git diff --name-only <audited_commit>..d3ab711339b6e37f6b96b70b94b4a8cf55a583b0 -- <watched_files>` is empty and every `verified_declarations` set in `formalization.yaml` at `d3ab7113` matches `audited_declarations` verbatim. The remaining 10 Tier-0 catalog entries (5 resolving all prior `v1` companion-paper wording catches after PR #70 and PR #72, 4 refreshing untouched `9708f572` companion-paper suites while dropping global `PAPERS.md` from `watched_files`, and 1 refreshing `M4-W16-TransitionStateTheory` after PR #69's behavior-preserving `CollisionTheory.ModelAssumptions` refactor) have appended independent dual-blind `v2` records anchored at `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0` with zero watched-file diff and zero declaration drift. Therefore all 39 latest Tier-0 catalog records (24 `v1` + 15 `v2`) and `SA-INFRA-Premises-v1` have `derived_status: current` at `d3ab7113` (**0 `stale`**), and the 15 preserved historical `v1` records derive `superseded`.
 4. **Dual-blind reconciliation and read-only audit boundary**:
    - Every audited object was reviewed independently without cross-reading by two heterogeneous models (**Claude Opus 5.5** and **GPT-6.2-Astra**) at its recorded `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da` for the initial `v1` records; `77c4469cf3285981e6071408a87be529886de6ec` for the first 5 refreshed `v2` records; `620b4b4ba67f82766f1aef1448e9a852e3248c7c` for the 18 Tier-0 completion `v1` records; `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0` for the 10 appended `v2` re-audit and refresh records).
    - Each record prints both individual verdicts verbatim (`auditors.claude_opus_5_5`, `auditors.gpt_6_2_astra`) and computes the conservative joint `verdict` as the stricter of the two (`needs_revision` > `verified_with_caveats` > `verified_faithful`).
@@ -43,7 +43,7 @@ The Tier-0 priority roster comprises **39 deduplicated `proved` catalog entries*
 | Infrastructure module records (excluded from `proved` ratio) | **1** | — | `SA-INFRA-Premises-v1` (`verified_faithful`, `current`, 12 top-level declarations) |
 | Total appended records in registry | **55** | — | 21 initial `v1` + 5 `v2` (`77c4469c`) + 18 completion `v1` (`620b4b4b`) + 10 `v2` (`d3ab7113`) + 1 infrastructure `v1` |
 
-> **Milestone (`d3ab7113`)**: All **39 / 39 (100.0%)** Tier-0 `proved` catalog entries (1,314 registered declarations) now hold current, passing independent dual-model blind semantic audits (**11** `verified_faithful` + **28** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Every historical `v1` `needs_revision` item (`M4-W1-SpinHalf` at `77c4469c`, plus the five companion-paper wording, reproducibility, and kernel-attribution catches resolved in PR #70 and PR #72) has been re-verified at `d3ab7113`.
+> **Milestone (`d3ab7113`)**: All **39 / 39 (100.0%)** Tier-0 `proved` catalog entries (1,314 registered declarations) now hold current, passing independent dual-model blind semantic audits (**11** `verified_faithful` + **28** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Every historical `v1` `needs_revision` item has been resolved and re-verified (`M4-W1-SpinHalf` semantically re-audited at `77c4469c` and confirmed non-stale at `d3ab7113`, plus the five companion-paper wording, reproducibility, and kernel-attribution catches resolved in PR #70 and PR #72 and semantically re-audited at `d3ab7113`).
 
 ## Master Index of Audited Tier-0 Catalog Entries (39)
 
@@ -4156,10 +4156,10 @@ audited_declarations:
   - MorseSeparationAndTransition.morse8_structural_phase_transition
 ```
 
-- **`checks.symbol`**: All 106 registered FQNs across the four modules (`GeneralSoundnessKernel` 31, `GeneralRigidityUniqueness` 33, `LJ2DSeparationAndWitness` 19, `MorseSeparationAndTransition` 23 — 83 planar + 23 Morse) resolve uniquely to public theorems with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. All five Lean files, both JSON certificate metadata files, `formalization.yaml`, `lake-manifest.json`, and `lean-toolchain` are byte-identical between `620b4b4b` and `d3ab7113`.
+- **`checks.symbol`**: All 106 registered FQNs across the four modules (`GeneralSoundnessKernel` 31, `GeneralRigidityUniqueness` 33, `LJ2DSeparationAndWitness` 19, `MorseSeparationAndTransition` 23 — 83 planar + 23 Morse) resolve uniquely to public theorems with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. All five Lean files, both JSON certificate metadata files, this entry's block in `formalization.yaml`, `lake-manifest.json`, and `lean-toolchain` are byte-identical between `620b4b4b` and `d3ab7113`.
 - **`checks.premises`**: Unchanged from `v1`: `sliced_hessian_strict_minimum` (`GeneralRigidityUniqueness.lean:1074`) operates on abstract `{E}`, `{Y}`, `SlicedHessianCertificate`, `Stationary`, and `rigidSlice` without a `CollisionFree` hypothesis; `GlobalMinimizer` and the two global-uniqueness assembly theorems (`GeneralRigidityUniqueness.lean:1104, 1135, 1158`) restrict competitors to `CollisionFree` and require exclusion/localization hypotheses; `lj2d_sublevel_star_budget_rmin` (`LJ2DSeparationAndWitness.lean:374`) is likewise collision-insensitive.
 - **`checks.strength`**: All `v1` manuscript precision and reproducibility catches are resolved at `d3ab7113` (PR #70 + PR #72) with independent source verification: (1) `paper/main.tex:78` and conclusion (`main.tex:653`) now restrict `C_s` on `LJ_5`/`LJ_6` to the reference geometries and state explicitly that exact point-group certification in Layer B is performed only for `N = 7` (`C_6v`), matching `certificates/master_lj2d_4_7_report.json` (`point_group: null` for levels 4–6 and `"C6v"` for level 7); (2) `paper/main.tex:605–607` scopes `CollisionFree` accurately to the configuration-level global-minimality, witness, uniqueness-assembly, and collision-sensitive energy/separation theorems while explicitly noting that abstract rigidity, sliced-Hessian coercivity, and `lj2d_sublevel_star_budget_rmin` do not carry `CollisionFree`; (3) all stale `Lean 4.34.1` strings are updated to `v4.36.0` (0 suite-wide hits remaining); and (4) `paper/main.tex:613–646` accurately distinguishes the two metadata files tracked in-tree (`certificates/manifest.json`, `certificates/master_lj2d_4_7_report.json`) from the 198 certificate bodies (194 compressed + 4 level files) and `lj2d/verify_lj2d_4_7.py` awaiting external Zenodo deposit, while specifying the exact Lake target and per-module `verify_axioms.sh` arguments.
-- **`boundaries`**: Disclosed scope boundaries carry forward from `v1`: global optimality and exact `E_7^*` / `C_6v` certification for `N = 5, 6, 7` combine the conditional Layer A Lean assembly theorems with the external 198-certificate solver-free Python replay (author-run `total_failures: 0` recorded in `master_lj2d_4_7_report.json`; full Layer B replay is not runnable from this checkout alone); the paper's "83 public theorems" count refers to the three planar modules (`31 + 33 + 19`), excluding the 23 registered Morse declarations.
+- **`boundaries`**: Disclosed scope boundaries carry forward from `v1`: global optimality for `N = 5, 6, 7`—and exact `E_7^*` / `C_6v` point-group certification specifically for `N = 7`—combine the conditional Layer A Lean assembly theorems with the external 198-certificate solver-free Python replay (author-run `total_failures: 0` recorded in `master_lj2d_4_7_report.json`; full Layer B replay is not runnable from this checkout alone); the paper's "83 public theorems" count refers to the three planar modules (`31 + 33 + 19`), excluding the 23 registered Morse declarations.
 - **`evidence`**: Primary references: Companion paper `Conjectures/MorseAnd2DLJ/paper/main.tex` (Zenodo DOI `10.5281/zenodo.25106421`; `DERIVATION.md`; `certificates/master_lj2d_4_7_report.json`). Diff `620b4b4b..d3ab7113` within the suite touches strictly `paper/main.tex` (0 `.lean`, 0 `.json`, 0 `formalization.yaml` edits). The `standard_only` axiom profile is certified by repository CI on `audited_commit` (`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`); both blind `v2` reviews were strictly read-only source inspections without rebuilding. Reproducible axiom-audit command(s):
 
 ```bash
@@ -4396,7 +4396,7 @@ audited_declarations:
   - CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment
 ```
 
-- **`checks.symbol`**: All 102 registered FQNs (8 ERK theorems in `ERK/Statement.lean` + 94 Feliu–Kaihnsa theorem aliases in `FeliuKaihnsa/Certificates.lean` and `FeliuKaihnsa/Statement.lean` resolving through the local import graph to their public definitions) resolve uniquely with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. All 55 watched Lean files (including `ChemPaperLib/Kinetics/{MassAction,Network}.lean`), `formalization.yaml`, `lake-manifest.json`, and `lean-toolchain` are byte-identical between `620b4b4b` and `d3ab7113`.
+- **`checks.symbol`**: All 102 registered FQNs (8 ERK theorems in `ERK/Statement.lean` + 94 Feliu–Kaihnsa theorem aliases in `FeliuKaihnsa/Certificates.lean` and `FeliuKaihnsa/Statement.lean` resolving through the local import graph to their public definitions) resolve uniquely with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. All 55 watched Lean files (including `ChemPaperLib/Kinetics/{MassAction,Network}.lean`), this entry's block in `formalization.yaml`, `lake-manifest.json`, and `lean-toolchain` are byte-identical between `620b4b4b` and `d3ab7113`.
 - **`checks.premises`**: Unchanged from `v1`: `ERK/Statement.lean:11–86` fixes the 18-reaction full ERK network and 17-reaction `k_on = 0` subnetwork, quantifying upper bounds over positive rates and positive stoichiometric compatibility classes and certifying Hurwitz stability of designated witness states via kernel-checked rational interval matrices (`decide`, not `native_decide`); the Feliu–Kaihnsa branch establishes separate spectral-crossing and reverse-step-deletion counterexamples.
 - **`checks.strength`**: All `v1` documentary, tooling, and kernel-attribution catches are resolved at `d3ab7113` (PR #70 + PR #72) with independent verification: (1) `DERIVATION.md:252` now distinguishes the six positive roots of `P_7` (five corresponding to positive equilibria plus one non-physical positive root in `(3.69, 3.70)`, alongside one negative root, verified by exact-rational sign changes on `ERK/WitnessFull.lean:10–11`) and corrects the stale symbol `WitnessFull.roots` to `FullWitness.roots` (matching namespace `CatalysisHopfERK.ERK.FullWitness` at `ERK/WitnessFull.lean:5`); (2) `paper/main.tex:1117–1146` fixes the build target to `lake build Conjectures.CatalysisHopfERK.Main` (verified present), fixes `bash scripts/verify_axioms.sh --profile standard_only Conjectures.CatalysisHopfERK.ERK.Statement ...`, updates all `Lean 4.34.1` strings to `v4.36.0` (0 hits remaining), and reconciles the 8 ERK vs 94 Feliu–Kaihnsa (`70 + 24` aliases) = 102 total mapping across `PAPERS.md:46`, `README.md`, and `DERIVATION.md`; and (3) `paper/main.tex` narrows the Lean-kernel attribution to the proved count bounds and designated Hurwitz-stable equilibria (three full-network and two `k_on = 0` stable states in `ERK/Statement.lean`), explicitly attributing the one-right-half-plane-eigenvalue count at each saddle to an external outward-rounded interval Routh computation and disclosing that external numerical scripts under `scripts/erk_steady_states` are not bundled in this repository.
 - **`boundaries`**: Disclosed scope boundaries carry forward from `v1`: `HasSimpleHopfCrossing` certifies local spectral transversality only (limit-cycle existence requires invoking the classical Hopf bifurcation theorem); `netLV` certifies a purely imaginary eigenvalue pair only; the exact unstable-eigenvalue count at the two ERK saddles and numerical search workflows lie outside the 8 registered ERK Lean theorems.
@@ -4560,7 +4560,7 @@ audited_declarations:
   - FancherHorowitz.sharp_minor_threshold_AB
 ```
 
-- **`checks.symbol`**: All 63 registered FQNs across the 24 `Conjectures/FancherHorowitz/*.lean` modules (224 public theorems + 775 private theorems in total across 20,052 lines, of which 63 core headline declarations are registered) resolve uniquely with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. All 24 Lean files, `formalization.yaml`, `lake-manifest.json`, and `lean-toolchain` are byte-identical between `620b4b4b` and `d3ab7113`.
+- **`checks.symbol`**: All 63 registered FQNs across the 24 `Conjectures/FancherHorowitz/*.lean` modules (224 public theorems + 775 private theorems in total across 20,052 lines, of which 63 core headline declarations are registered) resolve uniquely with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. All 24 Lean files, this entry's block in `formalization.yaml`, `lake-manifest.json`, and `lean-toolchain` are byte-identical between `620b4b4b` and `d3ab7113`.
 - **`checks.premises`**: Unchanged from `v1`: finite spanning-tree sums over loopless directed (multi)graphs; `q3_finite_rate_sensitivity_approx_quarter` (`Q3ErratumLimit.lean:309–313`) takes arbitrary positive tolerances `δ, ε₀` and exhibits strictly positive finite rates on `Q_3` within `δ` of `1/4` (alongside `q3_finite_rate_refutes_three_quarters` at line 345 strictly refuting the `3/4` lower bound at positive finite rates).
 - **`checks.strength`**: All `v1` documentary, external-computation, and inventory catches are resolved at `d3ab7113` (PR #70 + PR #72) with independent verification: (1) `DERIVATION.md:17, 282`, `README.md:55–56`, and `paper/main.tex:143, 666` now distinguish exact limit covariance from arbitrary finite-rate approximation (`|obsResponse - 1/4| < δ`), citing `q3_finite_rate_sensitivity_approx_quarter` alongside `q3_finite_rate_refutes_three_quarters`; (2) the abstract and body of `paper/main.tex` stratify the `N ≤ 5` SI Theorem 1 census and the `384²` endpoint enumeration explicitly as external exact-arithmetic computations (not checked in the Lean 4 kernel), separating them from the Lean-proved refutation of `3/4`; (3) `paper/main.tex:728, 737` reconciles the `224` public Lean theorems across 24 files with the `63` registered headline declarations in `formalization.yaml`, renames stale `FancherHorowitz.lean` to `Main.lean` (verified present), and updates `Lean v4.34.1`/`Mathlib v4.34.1` to `v4.36.0`; and (4) `paper/main.tex` aligns all suite line counts to the measured `20,052` lines across 24 files (`N4Complete` 1,099, `BidirectedCycles` 1,428, `ThetaK23Complete` 1,414, `BipartiteCutC` 1,855, `Q3ErratumLimit` 356) and updates Code Availability to separate the distributed Lean suite from the external, non-distributed `verify_fraction.py` / `tensor_census.py` replay scripts.
 - **`boundaries`**: Disclosed scope boundaries carry forward from `v1`: Lean formalizes the finite spanning-tree response ratio (identifying it with `∂_λ ln π_r` is an unformalized modeling bridge); the `N ≤ 5` SI Theorem 1 census and the `384²` lower-bound enumeration are external exact-arithmetic results requiring external scripts for independent replay; general fixed-`(W, d)` Conjecture C for `N ≥ 5` and SI Theorem 1 for `N ≥ 6` remain open.
@@ -4740,7 +4740,7 @@ audited_declarations:
   - MoharGeneral.mohar_d11_triangle_free_lower_gap
 ```
 
-- **`checks.symbol`**: All 64 registered FQNs across the 8 registered modules (by directory: `General` 7, `Extensions` 53, `D4` 4; by FQN namespace: `MoharGeneral` 17 because `Extensions/NonProjectivePlaneGaps.lean` opens `namespace MoharGeneral` for its 10 declarations, `MoharExtensions` 43, `MoharD4` 4) resolve uniquely to public theorems with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe` (reflective finite-degree certificates use kernel-checked `decide +kernel`). All 52 watched Lean files, `formalization.yaml`, `lake-manifest.json`, and `lean-toolchain` are byte-identical between `620b4b4b` and `d3ab7113`.
+- **`checks.symbol`**: All 64 registered FQNs across the 8 registered modules (by directory: `General` 7, `Extensions` 53, `D4` 4; by FQN namespace: `MoharGeneral` 17 because `Extensions/NonProjectivePlaneGaps.lean` opens `namespace MoharGeneral` for its 10 declarations, `MoharExtensions` 43, `MoharD4` 4) resolve uniquely to public theorems with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe` (reflective finite-degree certificates use kernel-checked `decide +kernel`). All 52 watched Lean files, this entry's block in `formalization.yaml`, `lake-manifest.json`, and `lean-toolchain` are byte-identical between `620b4b4b` and `d3ab7113`.
 - **`checks.premises`**: Unchanged from `v1`: finite nonempty simple undirected graphs with decidable adjacency and pointwise `degree v ≤ d`; disconnected Conjecture 6.4 disproof (`Extensions/Conjecture64Disproof.lean:147, 181`) proves `≤ -2`, whereas the connected witness (`Extensions/Conjecture64Connected.lean:268, 276`) proves `= -2`; the degree-`≤ 8` no-go consumes the stored normalized rational trace tuple `degreeEightMoment` (`Extensions/Conjecture62Extensions.lean:941–942`).
 - **`checks.strength`**: All `v1` attribution, tooling, and tail-mass scope catches are resolved at `d3ab7113` (PR #70 + PR #72) with independent source verification: (1) `paper/main.tex:118` and `DERIVATION.md` now separate the Lean-proved inequality `λ_ℓ(G_0) ≤ -2` (`petersenRook_lower_median_le_neg_two`, which suffices for the disproof) from the analytic equality `λ_ℓ(G_0) = -2`; (2) `paper/main.tex:168, 781–795` explicitly marks the 78-vertex girth-6 4-regular graph-to-traces calculation as external and recorded as the stored tuple `degreeEightMoment` in `Conjecture62Extensions.lean`, while narrowing the Lean-verified claim to strict tail masses exceeding `1/2` (matching `degreeEight_moment_matching_tail_obstruction` at line 986 via `decide +kernel`) and attributing the sharper `≈ 50.96%` / `≈ 51.01%` percentages (`W_+ ≈ 0.509637`, `W_- ≈ 0.510084`, independently checked by exact-rational summation) to external rational evaluation of the witness weights; and (3) `paper/main.tex:64, 823` reconciles the `7 / 53 / 4` directory split with the `17 / 43 / 4` namespace split (`NonProjectivePlaneGaps.lean:12` confirmed in `MoharGeneral`) and replaces absent `verify_mohar.sh`/`verify_extensions.sh` with `lake build Conjectures`, `bash scripts/verify_axioms.sh --profile standard_only ...`, and `python3 -B scripts/check_repo.py`. The lone historical provenance mention of `v4.34.1` (`main.tex:808`) explicitly notes porting to current `v4.36.0` with zero statement changes.
 - **`boundaries`**: Disclosed scope boundaries carry forward from `v1`: the degree-`≤ 8` no-go applies to polynomial majorants on the specified moment tuple and does not settle general Conjecture 6.2 (`√2`); positive Conjecture 6.4 regimes, sixth-moment weighted defect, and the `n ≤ 12` census lie outside the 64 registered Lean declarations.
@@ -5004,7 +5004,7 @@ audited_declarations:
 
 - **`checks.symbol`**: All 51 registered wrapper FQNs in `Statement.lean` (matching `appendix.tex` #1–#51 and their underlying proofs across `Core`, `CompatOER`, `SabatierLSR`, `TafelNoGo`, and `NonlinearCO2RR`) resolve uniquely to public theorems with zero executable `sorry`/`admit`/`axiom`/`native_decide`/`unsafe` (the single raw word `axiom` occurs inside a module doc comment at `Statement.lean:13`). All 23 `v2` watched files (suite Lean/TeX/Markdown sources, `Papers/ElectrocatalysisHER_OER/Defs.lean`, `ChemPaperLib/Electrochemistry/ButlerVolmer.lean`, `lake-manifest.json`, `lean-toolchain`) and the `formalization.yaml` entry block are byte-identical between `9708f572` and `d3ab7113`.
 - **`checks.premises`**: Unchanged from `v1`: `UnicyclicECatParams` and `CO2RRHERRates` positivity premises, four-step unicyclic OER LSR parameters (`Statement.lean:132–186`), overpotential/cycle/sign hypotheses for strict log-concavity and monotone Tafel slope (`Statement.lean:258–279`), and fixed CO₂RR/HER rate data (`Statement.lean:325–352`).
-- **`checks.strength`**: Unchanged from `v1`: exact Sabatier ceilings, OER LSR crossover and `α = 1/2` ratio limit `2 exp(-βδ/4)`, strict log-flux concavity and monotone Tafel slope for unicyclic mechanisms, parallel two-cycle positive-curvature witness, and unique positive CO₂RR/HER steady state with strict selectivity upper bounds and an `ε`-tight family. `SA-Conjecture-ElectrocatalysisGlobalLimits-v1` derived `stale` at `d3ab7113` solely because global `PAPERS.md` was regenerated by unrelated catalog additions; the suite's row (`PAPERS.md:39`: 51 theorems, `Electrochemistry`, plus explicit `appendix.tex` link at line 52) was independently verified accurate, and global `PAPERS.md` is dropped from `watched_files` while expanding local coverage to `DERIVATION.md` and all suite `.tex` files.
+- **`checks.strength`**: Unchanged from `v1`: exact Sabatier ceilings, OER LSR crossover and `α = 1/2` flux-ratio upper-bound limit `2 exp(-βδ/4)`, strict log-flux concavity and monotone Tafel slope for unicyclic mechanisms, parallel two-cycle positive-curvature witness, and unique positive CO₂RR/HER steady state with strict selectivity upper bounds and an `ε`-tight family. `SA-Conjecture-ElectrocatalysisGlobalLimits-v1` derived `stale` at `d3ab7113` solely because global `PAPERS.md` was regenerated by unrelated catalog additions; the suite's row (`PAPERS.md:39`: 51 theorems, `Electrochemistry`, plus explicit `appendix.tex` link at line 52) was independently verified accurate, and global `PAPERS.md` is dropped from `watched_files` while expanding local coverage to `DERIVATION.md` and all suite `.tex` files.
 - **`boundaries`**: Disclosed scope boundaries carry forward from `v1`: frozen mass-action and Butler–Volmer kinetic models without transport or double-layer effects; `thm3a_co2rr_unique_positive_steady_state` proves steady-state uniqueness without dynamical global convergence; `thm3b_co2rr_selectivity_eps_tight` proves `ε`-tightness rather than finite-parameter attainment.
 - **`evidence`**: Primary references: Companion paper `Conjectures/ElectrocatalysisGlobalLimits/paper/` (`main.tex`, `appendix.tex`, `sec_intro.tex`, `sec_framework.tex`, `sec_suite1–3.tex`, `sec_implications.tex`, `sec_conclusion.tex`, `figs/fig1–3.tex`; `DERIVATION.md`; Zenodo DOI `10.5281/zenodo.25106397`). Diff `9708f572..d3ab7113` across all 23 `v2` watched files and the `formalization.yaml` entry block is empty. The `standard_only` axiom profile is certified by repository CI on `audited_commit` (`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`); both blind `v2` reviews were strictly read-only source inspections without rebuilding. Reproducible axiom-audit command(s):
 
@@ -5127,10 +5127,271 @@ watched_files:
   - Conjectures/PerdewSunFx/N2Bridge/SlaterShellData.lean
   - Conjectures/PerdewSunFx/N2Bridge/SlaterShellEnergy.lean
   - Conjectures/PerdewSunFx/N2Bridge/RadialSlaterN2.lean
-  - Conjectures/PerdewSunFx/Main.lean
-  - Conjectures/PerdewSunFx/DERIVATION.md
-  - Conjectures/PerdewSunFx/README.md
   - Conjectures/PerdewSunFx/paper/main.tex
+  - Conjectures/PerdewSunFx/Core/BallFourier.lean
+  - Conjectures/PerdewSunFx/Core/BoxWindows.lean
+  - Conjectures/PerdewSunFx/Core/CertChecks0.lean
+  - Conjectures/PerdewSunFx/Core/CertChecks1.lean
+  - Conjectures/PerdewSunFx/Core/CertChecks2.lean
+  - Conjectures/PerdewSunFx/Core/CertChecks3.lean
+  - Conjectures/PerdewSunFx/Core/CertData.lean
+  - Conjectures/PerdewSunFx/Core/CertReflect.lean
+  - Conjectures/PerdewSunFx/Core/Certificate.lean
+  - Conjectures/PerdewSunFx/Core/Cover.lean
+  - Conjectures/PerdewSunFx/Core/CoverRadial.lean
+  - Conjectures/PerdewSunFx/Core/ExchangeEnvelope.lean
+  - Conjectures/PerdewSunFx/Core/RadialKnots.lean
+  - Conjectures/PerdewSunFx/Core/RaySoundness.lean
+  - Conjectures/PerdewSunFx/Core/SincSlater.lean
+  - Conjectures/PerdewSunFx/Core/SincTaylor.lean
+  - Conjectures/PerdewSunFx/Core/SinePolynomial.lean
+  - Conjectures/PerdewSunFx/Core/SineSoundness.lean
+  - Conjectures/PerdewSunFx/Core/SlaterSpectral.lean
+  - Conjectures/PerdewSunFx/Core/StepWindows.lean
+  - Conjectures/PerdewSunFx/DERIVATION.md
+  - Conjectures/PerdewSunFx/Main.lean
+  - Conjectures/PerdewSunFx/N2/BallRadialPartition.lean
+  - Conjectures/PerdewSunFx/N2/BinaryShell.lean
+  - Conjectures/PerdewSunFx/N2/ConvexSlack.lean
+  - Conjectures/PerdewSunFx/N2/DipoleEstimate.lean
+  - Conjectures/PerdewSunFx/N2/LogKernel.lean
+  - Conjectures/PerdewSunFx/N2/LogKernelLp.lean
+  - Conjectures/PerdewSunFx/N2/LogMoments.lean
+  - Conjectures/PerdewSunFx/N2/Median.lean
+  - Conjectures/PerdewSunFx/N2/Multipoles.lean
+  - Conjectures/PerdewSunFx/N2/ShellKernels.lean
+  - Conjectures/PerdewSunFx/N2/SlackCurvature.lean
+  - Conjectures/PerdewSunFx/README.md
+  - Conjectures/PerdewSunFx/Sub120/Sub120Axis.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Collect.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Cover.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChecks.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk0.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk1.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk10.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk100.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk101.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk102.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk103.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk104.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk105.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk106.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk107.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk108.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk109.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk11.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk110.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk111.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk112.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk113.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk114.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk115.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk116.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk117.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk118.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk119.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk12.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk120.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk121.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk122.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk123.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk124.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk125.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk126.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk127.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk128.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk129.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk13.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk130.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk131.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk132.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk133.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk134.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk135.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk136.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk137.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk138.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk139.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk14.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk140.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk141.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk142.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk143.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk144.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk145.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk146.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk147.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk148.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk149.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk15.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk150.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk151.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk152.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk153.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk154.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk155.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk156.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk157.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk158.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk159.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk16.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk17.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk18.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk19.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk2.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk20.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk21.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk22.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk23.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk24.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk25.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk26.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk27.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk28.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk29.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk3.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk30.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk31.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk32.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk33.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk34.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk35.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk36.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk37.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk38.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk39.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk4.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk40.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk41.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk42.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk43.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk44.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk45.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk46.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk47.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk48.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk49.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk5.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk50.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk51.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk52.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk53.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk54.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk55.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk56.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk57.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk58.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk59.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk6.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk60.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk61.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk62.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk63.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk64.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk65.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk66.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk67.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk68.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk69.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk7.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk70.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk71.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk72.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk73.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk74.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk75.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk76.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk77.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk78.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk79.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk8.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk80.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk81.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk82.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk83.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk84.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk85.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk86.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk87.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk88.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk89.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk9.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk90.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk91.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk92.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk93.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk94.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk95.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk96.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk97.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk98.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverChunk99.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData0.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData1.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData10.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData11.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData12.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData13.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData14.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData15.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData2.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData3.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData4.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData5.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData6.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData7.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData8.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverData9.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin0.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin1.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin10.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin11.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin12.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin13.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin14.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin15.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin2.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin3.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin4.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin5.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin6.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin7.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin8.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin9.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Curvature.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Inputs.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Joins.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Literals.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Packing.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Poly190.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Poly300.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Poly94.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Profiles.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Radial.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk0.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk1.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk10.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk11.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk12.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk13.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk14.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk15.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk16.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk17.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk2.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk3.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk4.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk5.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk6.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk7.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk8.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleChunk9.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleData.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120SampleProof.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Samples.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Sectors.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Tail.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Taylor.lean
   - Conjectures/PerdewSunFx/paper/data/README.md
   - lake-manifest.json
   - lean-toolchain
@@ -5209,9 +5470,9 @@ audited_declarations:
 
 - **`checks.symbol`**: All 61 registered FQNs across the 19 registered modules (`Sub120/Sub120MainBound` 7 + 18 `N2Bridge/*` modules 54) resolve uniquely to public theorems with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. The entire `Conjectures/PerdewSunFx/` directory tree (all 290 Lean files including generated `Sub120` cover/sample chunks, plus all suite Markdown/TeX files), the `formalization.yaml` entry block, `lake-manifest.json`, and `lean-toolchain` are byte-identical between `9708f572` and `d3ab7113`.
 - **`checks.premises`**: Unchanged from `v1`: `Sub120/Sub120MainBound.lean:44–63` bounds exact exchange by a rational coefficient times the density integral (requiring a positive finite denominator for ratio forms); `N2Bridge/RadialSlaterN2.lean:106–126` requires radially symmetric total density, finite Coulomb energy, integrability, `C ≥ 27/25`, and a supplied one-electron radial bound at `C`.
-- **`checks.strength`**: Unchanged from `v1`: kernel-checked `Sub120` Slater bounds (`1.1158556` polarized, `0.8856552` unpolarized, enhancement factor `2997917/2500000 = 1.1991668 < 6/5`) and the exact two-electron radial transfer theorem (`1/1000` deficit) through spherical-measure, Newton-shell, and Bloch-vector modules match `paper/main.tex` and `PAPERS.md:41` (61 `QuantumChemistry` declarations). `SA-Conjecture-PerdewSun-ExactExchangeBound-v1` derived `stale` at `d3ab7113` solely because global `PAPERS.md` was regenerated by unrelated catalog additions; global `PAPERS.md` is dropped from `watched_files` while adding `Main.lean`, `DERIVATION.md`, `README.md`, and `paper/data/README.md` alongside the 28 core Lean modules and `paper/main.tex`.
+- **`checks.strength`**: Unchanged from `v1`: kernel-checked `Sub120` Slater bounds (`1.1158556` polarized, `0.8856552` unpolarized, enhancement factor `2997917/2500000 = 1.1991668 < 6/5`) and the exact two-electron radial transfer theorem (`1/1000` deficit) through spherical-measure, Newton-shell, and Bloch-vector modules match `paper/main.tex` and `PAPERS.md:41` (61 `QuantumChemistry` declarations). `SA-Conjecture-PerdewSun-ExactExchangeBound-v1` derived `stale` at `d3ab7113` solely because global `PAPERS.md` was regenerated by unrelated catalog additions; global `PAPERS.md` is dropped from `watched_files` while expanding local coverage to all 290 suite `.lean` files (including the generated `Sub120` cover/sample proof dependencies), `DERIVATION.md`, `README.md`, `paper/main.tex`, `paper/data/README.md`, `lake-manifest.json`, and `lean-toolchain` (296 watched files total).
 - **`boundaries`**: Disclosed scope boundaries carry forward from `v1`: does not prove the full optimal-constant Perdew–Sun conjecture (`C_pol = C_1`); the manuscript's sharper non-kernel constant (`1.1094715`) and larger paper-level deficit (`0.01260856` vs Lean's `1/1000`) lie outside the 61 registered declarations; the `N = 2` transfer applies strictly to radially symmetric total densities with `C ≥ 27/25`. Note that all generated `Sub120` cover/sample chunk `.lean` files were also verified byte-identical `9708f572..d3ab7113`.
-- **`evidence`**: Primary references: Companion paper `Conjectures/PerdewSunFx/paper/main.tex` (`eq:exdef`, `eq:fxdef`, `eq:ltonefive`, `eq:n2monopole`, `eq:n2transfer`, `sec:tier3`; `DERIVATION.md`; `README.md`; Zenodo DOI `10.5281/zenodo.25106406`). Diff `9708f572..d3ab7113` across the entire `Conjectures/PerdewSunFx/` tree, all 35 `v2` watched files, and the `formalization.yaml` entry block is empty. The `standard_only` axiom profile is certified by repository CI on `audited_commit` (`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`); both blind `v2` reviews were strictly read-only source inspections without rebuilding. Reproducible axiom-audit command(s):
+- **`evidence`**: Primary references: Companion paper `Conjectures/PerdewSunFx/paper/main.tex` (`eq:exdef`, `eq:fxdef`, `eq:ltonefive`, `eq:n2monopole`, `eq:n2transfer`, `sec:tier3`; `DERIVATION.md`; `README.md`; Zenodo DOI `10.5281/zenodo.25106406`). Diff `9708f572..d3ab7113` across the entire `Conjectures/PerdewSunFx/` tree (all 296 `v2` watched files) and the `formalization.yaml` entry block is empty. The `standard_only` axiom profile is certified by repository CI on `audited_commit` (`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`); both blind `v2` reviews were strictly read-only source inspections without rebuilding. Reproducible axiom-audit command(s):
 
 ```bash
 scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.Sub120.Sub120MainBound \
