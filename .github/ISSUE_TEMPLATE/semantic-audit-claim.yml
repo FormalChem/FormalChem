@@ -1,0 +1,72 @@
+name: Semantic Audit Claim (No Lean Required)
+description: Claim a Tier-0 pending entry or Tier-1 entry for an independent semantic audit.
+title: "[Semantic Audit] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to claim an independent semantic audit of a registered FormalChem entry. No Lean proof work is required—your role is to check whether the formalized definitions, `ModelAssumptions`, and theorem statements faithfully match the intended chemistry or physics.
+
+        Please review [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/SEMANTIC_AUDIT.md) and [`AI-POLICY.md`](https://github.com/FormalChem/FormalChem/blob/main/AI-POLICY.md) before claiming.
+
+  - type: input
+    id: entry_id
+    attributes:
+      label: Entry ID (`formalization.yaml`)
+      description: Exact entry ID from `formalization.yaml` (e.g., `M2-GibbsDuhem`, `M5-W34-ClapeyronEquation`, `Conjecture-LJ8-GlobalOptimality`).
+      placeholder: M2-GibbsDuhem
+    validations:
+      required: true
+
+  - type: textarea
+    id: target_files_and_commit
+    attributes:
+      label: Target File(s) & Commit SHA
+      description: List the Lean file path(s) to be audited and the target commit SHA (or `main` HEAD at claim time).
+      placeholder: |
+        - Path(s): `ChemPaperLib/Thermodynamics/GibbsDuhem.lean`
+        - Commit SHA: `<40-char SHA>`
+    validations:
+      required: true
+
+  - type: dropdown
+    id: auditor_background
+    attributes:
+      label: Auditor Background
+      description: Select the background that best describes your perspective for this audit.
+      options:
+        - Chemist
+        - Physicist
+        - Lean user
+        - Reviewer
+    validations:
+      required: true
+
+  - type: dropdown
+    id: planned_scope
+    attributes:
+      label: Planned Audit Scope
+      description: State whether you plan to audit all registered `verified_declarations` for this entry or a partial subset.
+      options:
+        - full_registered_decls (all verified_declarations for this entry)
+        - partial_scope (specify subset of declarations below)
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Primary Textbook / Paper References (and Scope Notes)
+      description: Cite the primary textbook, monograph, or paper you will audit against. If auditing a partial scope, list the specific declarations here.
+      placeholder: "e.g., Atkins & de Paula, Physical Chemistry (11th ed.), Ch. 5; Callen, Thermodynamics and an Introduction to Thermostatistics (2nd ed.), §2.7."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: policy_confirmation
+    attributes:
+      label: Independence & Integrity Confirmation
+      description: Semantic audit must be independent of statement/proof generation.
+      options:
+        - label: I confirm that I did not author or generate the target statements or proofs, and I acknowledge the independence, honesty, and reporting rules in `AI-POLICY.md`.
+          required: true
