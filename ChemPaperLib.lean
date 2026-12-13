@@ -502,3 +502,8 @@ import ChemPaperLib.Dynamics.HopfBifurcation
 import ChemPaperLib.Kinetics.OscillatoryInstability
 import ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion
 import ChemPaperLib.QuantumChemistry.UniformElectronGas
+import ChemPaperLib.AnalyticalChemistry.VanDeemterDerivation
+import ChemPaperLib.Composition.ControlReactionBridge
+import ChemPaperLib.Composition.ExperimentalFalsification
+import ChemPaperLib.Foundations.UnitsBridge
+import ChemPaperLib.SurfaceAndCatalysis.PolanyiWigner
