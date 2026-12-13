@@ -39,7 +39,7 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
 
 ### 待审目标
 
-- **Tier-0 队列（18 个从未审计的 `pending` 条目 + 4 个 `stale` 复核条目）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 在 `cd20baed` 快照中记录了 **20 / 39** 条通过双模型独立语义审计（另 1 条 `M4-W1-SpinHalf` 标为 `needs_revision`）。按登记簿的 `watched_files` 规则在当前 `HEAD` 重算：**16 / 39** 保持 `current` 通过、**4** 条（`M2-GibbsPhaseRule`、`M4-W2-HammettEquation`、`M3-Chromatography`、`M4-W5-HenryLaw`）仅因受监视的 `docs/domains.md` 发生更新而转为 `stale`（四者 `verified_declarations` 零漂移，可直接快速追加 `v2` 复核）、**1** 条（`M4-W1-SpinHalf`）在修正目录标题后等待 `v2` 复审；下方 **18 个 `pending`（待核定）** Tier-0 条目尚未审计，均可直接认领：
+- **Tier-0 队列（18 个从未审计的 `pending` 条目）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 在 `77c4469c` 快照中记录了 **21 / 39（53.8%）** 条 Tier-0 条目处于 `current` 通过状态（**6** 条 `verified_faithful` + **15** 条 `verified_with_caveats`），**0** 条 `stale`、**0** 条 `needs_revision`（`M4-W1-SpinHalf` 已修正并通过 `v2` 复审）、**5** 条保留的历史 `superseded` `v1` 记录；下方 **18 个 `pending`（待核定）** Tier-0 条目尚未审计，均可直接认领：
 
 | # | 条目 ID | 分组 | 学科域 | 路径 | 声明数 |
 |---:|---|---|---|---|---:|

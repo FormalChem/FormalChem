@@ -38,7 +38,7 @@ Every contribution—whether from core maintainers, external domain scientists, 
 
 ### What to audit
 
-- **Tier-0 queue (18 never-audited `pending` + 4 `stale` refresh candidates).** In the `cd20baed` snapshot recorded in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), **20 of 39** Tier-0 entries passed dual-model audit (with 1 flagged `needs_revision` on `M4-W1-SpinHalf`). Evaluated against current `HEAD` under the registry's `watched_files` rule, **16 of 39** remain `current` passing, **4** (`M2-GibbsPhaseRule`, `M4-W2-HammettEquation`, `M3-Chromatography`, `M4-W5-HenryLaw`) are `stale` solely because `docs/domains.md` changed (all four have zero `verified_declarations` drift and are ready for quick `v2` refresh), **1** (`M4-W1-SpinHalf`) awaits a `v2` re-audit after its catalog-title fix, and the **18 `pending`** Tier-0 entries below have never been audited and are ready to claim:
+- **Tier-0 queue (18 never-audited `pending` entries).** In the `77c4469c` snapshot recorded in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), **21 of 39 (53.8%)** Tier-0 entries are `current` passing (**6** `verified_faithful` + **15** `verified_with_caveats`), with **0** `stale`, **0** `needs_revision` (`M4-W1-SpinHalf` resolved and refreshed at `v2`), **5** preserved historical `superseded` `v1` records, and the **18 `pending`** Tier-0 entries below ready to claim:
 
 | # | Entry ID | Group | Domain | Path | Decls |
 |---:|---|---|---|---|---:|
