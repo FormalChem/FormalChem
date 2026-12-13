@@ -2,7 +2,7 @@
 
 > 中文版： [`zh-CN/SEMANTIC_AUDIT.md`](zh-CN/SEMANTIC_AUDIT.md)。英文页为准；两页在同一次提交内维护。
 
-Lean's kernel verifies that a proof inhabits a type; it cannot verify that the type faithfully represents the intended chemistry or physics. This registry is FormalChem's public, append-only record of independent dual-model semantic audits for `proved` entries in [`formalization.yaml`](../formalization.yaml), complementing the kernel audit described in [`verification.md`](verification.md) and the integrity policy in [`AI-POLICY.md`](../AI-POLICY.md).
+Lean's kernel verifies that a proof inhabits a type; it cannot verify that the type faithfully represents the intended chemistry or physics. This registry is FormalChem's public, append-only record of independent dual-model semantic audits for `proved` entries in [`formalization.yaml`](../formalization.yaml), complementing the kernel audit described in [`verification.md`](verification.md) and the integrity policy in [`AI-POLICY.md`](AI-POLICY.md).
 
 ## Architecture, Versioning, and Staleness Rules
 
@@ -11,12 +11,12 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
    - `infrastructure_module`: audits an unregistered foundational dependency module (`entry_id: null`, e.g., `ChemPaperLib/Foundations/Premises.lean`). Infrastructure records live in their own section at the end of this document and are **never** counted in the `proved` coverage numerator or denominator.
 2. **Append-only versioning (`record_id`)**:
    - Catalog records use `SA-<entry_id>-v<n>` and infrastructure records use `SA-INFRA-<Module>-v<n>`. Existing records are **never edited in place**.
-   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. Starting at `v0.5.0` (PR 4 Commit 1 `59f2109f4c61c52f5e3d5be3102707cbade25d00`), **`scripts/check_repo.py` (`scripts/audit.py`) machine-verifies this ledger in CI** (checking `SA-MIGRATION-v05`, byte-identical preservation of all 319 prior YAML blocks, EN/zh-CN YAML parity, Category C-2 manifest delta, and zero-stale watched-file replay across both repositories). The Coverage Summary below is evaluated at **`59f2109f4c61c52f5e3d5be3102707cbade25d00`** (with the pre-split `a6f0e447` totals preserved clearly as a historical snapshot).
+   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. Starting at `v0.5.0` (migration commit `59f2109f4c61c52f5e3d5be3102707cbade25d00`), **`scripts/check_repo.py` (`scripts/audit.py`) machine-verifies this ledger in CI** (checking `SA-MIGRATION-v05`, byte-identical preservation of all 319 prior YAML blocks, EN/zh-CN YAML parity, Category C-2 manifest delta, and zero-stale watched-file replay across both repositories). The Coverage Summary below is evaluated at **`51a94198b640658185770b8952a129af34107c2b`** (with the pre-split `a6f0e447` totals preserved clearly as a historical snapshot).
 3. **Dual-condition staleness invalidation rules**:
    - Under these rules, a latest record becomes `stale` (and is removed from the `current` passing numerator upon recomputation) if **either**:
      1. **Watched-file diff**: `git diff --name-only <audited_commit>..HEAD -- <watched_files>` is non-empty (modulo the bounded deterministic `v0.5.0` migration replay anchored by `SA-MIGRATION-v05` for pre-split records); **or**
      2. **Declaration-set drift** (mandatory for `catalog_entry`): the entry's `verified_declarations` fully qualified name (FQN) set in `formalization.yaml` at `HEAD` differs by any addition, deletion, or rename from the record's frozen `audited_declarations` snapshot (mapped via `catalog/v05_fqn_map.json` for pre-split records).
-   - **Snapshot non-staleness check (`59f2109f` / `SA-MIGRATION-v05`)**: Across all **34** retained active catalog records in `FormalChem/FormalChem` and all **127** transferred records (`126` catalog + `SA-INFRA-Premises-v2`) now maintained in [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0) (`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`), `scripts/check_repo.py` verifies **0 `stale`** (`Audit: 127 transferred, 34 local, 0 post-migration, 0 stale`). All **158** prior superseded records remain preserved verbatim as `superseded`. (Historical pre-split note at `a6f0e447`: for `M4-A6` [`Papers/NH3SynthesisMechanisms`], `watched_files` tracks the 18 suite files from `32cb8005`; the subsequent `README.zh-CN.md` and `paper/*` manuscript introduced in PR #71 await a dedicated manuscript audit.)
+   - **Snapshot non-staleness check (`51a94198` / `SA-MIGRATION-v05`)**: Across all **34** retained active catalog records in `FormalChem/FormalChem` (25 pre-split + 9 post-migration link-relocation refreshes at `51a94198`) and all **127** transferred records (`126` catalog + `SA-INFRA-Premises-v2`) now maintained in [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0) (`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`), `scripts/check_repo.py` verifies **0 `stale`** (`Audit: 127 transferred, 34 local, 9 post-migration, 0 stale`). All **167** prior superseded records remain preserved verbatim as `superseded`. (Historical pre-split note at `a6f0e447`: for `M4-A6` [`Papers/NH3SynthesisMechanisms`], `watched_files` tracks the 18 suite files from `32cb8005`; the subsequent `README.zh-CN.md` and `paper/*` manuscript introduced in PR #71 await a dedicated manuscript audit.)
 4. **Dual-blind reconciliation and read-only audit boundary**:
    - Every audited object was reviewed independently without cross-reading by two heterogeneous models (**Claude Opus 5.5** and **GPT-6.2-Astra**) at its recorded `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`, `77c4469cf3285981e6071408a87be529886de6ec`, `620b4b4ba67f82766f1aef1448e9a852e3248c7c`, `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`, `32cb800535f7c9bd7d490d3f010ecb3dfa157940`, `0bedb18d6cedbf4528bdcb960b84d7171f237ed8`, or `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`).
    - Each record prints both individual verdicts verbatim (`auditors.claude_opus_5_5`, `auditors.gpt_6_2_astra`) and computes the conservative joint `verdict` as the stricter of the two (`needs_revision` > `verified_with_caveats` > `verified_faithful`).
@@ -27,24 +27,24 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
 
 ## Coverage Summary
 
-At **`v0.5.0`** (anchored to PR 4 Commit 1 **`59f2109f`** and [`SA-MIGRATION-v05`](#sa-migration-v05)), the 136 audited core modules (**126** catalog entries / **2,300** theorems, **100.0% passing**, plus `SA-INFRA-Premises-v2`) moved upstream to [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/SEMANTIC_AUDIT.md) (`bfd1d9fc`). Within **`FormalChem/FormalChem`** (`formalization.yaml`, **400** `proved` entries / **8,762** registered declarations), retained semantic audit coverage stands at **34 / 400 (8.5%)** `proved` entries covering **1,350 / 8,762 (15.4%)** registered declarations (**27** passing, **7** unresolved `needs_revision` preserved strictly without clearing, **0** `stale`, **366** `pending`; newly added paper suite `M4-A7` [`Papers/NH3SynthesisDeepTheory/`, 36 decls] remains explicitly unaudited pending an independent dual-blind `v1` review).
+At **`v0.5.0`** (evaluated at **`51a94198`**, following the two-repository split at `59f2109f` and [`SA-MIGRATION-v05`](#sa-migration-v05)), the 136 audited core modules (**126** catalog entries / **2,300** theorems, **100.0% passing**, plus `SA-INFRA-Premises-v2`) moved upstream to [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/SEMANTIC_AUDIT.md) (`bfd1d9fc`). Within **`FormalChem/FormalChem`** (`formalization.yaml`, **400** `proved` entries / **8,762** registered declarations), retained semantic audit coverage stands at **34 / 400 (8.5%)** `proved` entries covering **1,350 / 8,762 (15.4%)** registered declarations (**27** passing, **7** unresolved `needs_revision` preserved strictly without clearing, **0** `stale`, **366** `pending`; newly added paper suite `M4-A7` [`Papers/NH3SynthesisDeepTheory/`, 36 decls] remains explicitly unaudited pending an independent dual-blind `v1` review).
 
-| Metric (`FormalChem/FormalChem`, post-split at `59f2109f`) | Count | Share | Notes |
+| Metric (`FormalChem/FormalChem`, post-split at `51a94198`) | Count | Share | Notes |
 |---|---:|---:|---|
 | Platform `proved` catalog denominator | **400** | 100.0% | 377 `core_library` (`FormalChem/*`) + 14 `conjecture` + 8 `paper` (incl. `M4-A7`) + 1 `comparator` (8,762 registered declarations) |
-| Platform `proved` entries audited (retained, non-stale at `59f2109f`) | **34** | **8.5%** | **27** passing + **7** `needs_revision` (**0** `stale`) |
+| Platform `proved` entries audited (retained, non-stale at `51a94198`) | **34** | **8.5%** | **27** passing + **7** `needs_revision` (**0** `stale`) |
 | Registered declarations audited (34 retained entries) | **1,350** | **15.4%** | 966 `conjecture` + 115 `paper` + 269 `core_library`; 100% FQN-matched to `formalization.yaml` |
 | `current` passing (`verified_faithful` + `verified_with_caveats`) | **27** | **79.4%** of audited (6.8% of platform) | **10** `verified_faithful` + **17** `verified_with_caveats` |
 | `needs_revision` (current, excluded from passing numerator) | **7** | **20.6%** of audited | 5 incubation `core_library` + 1 `paper` (`M1-A1`) + 1 `conjecture` (`Conjecture-Clar-ZZ-Unimodality`); preserved untouched |
 | `pending` (remaining unaudited platform `proved` entries) | **366** | **91.5%** | 364 incubation `core_library` + 1 `paper` (`M4-A7`, awaiting independent `v1` audit) + 1 `comparator` (`M1-GAC-Comparator`) |
 | `partial_scope` | **0** | 0.0% | None |
-| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (`Audit: 127 transferred, 34 local, 0 post-migration, 0 stale`) |
+| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (`Audit: 127 transferred, 34 local, 9 post-migration, 0 stale`) |
 | Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls), excluded from platform numerator/denominator |
 | Combined two-repo ecosystem (`chemlib` + `FormalChem`) | **160 / 526** | **30.4%** | **153 / 160 (95.6%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **7** `needs_revision`, **0** `stale` (3,650 / 11,062 decls = 33.0%) |
-| `superseded` historical records preserved verbatim | **158** | — | 157 historical catalog records + `SA-INFRA-Premises-v1` (all 319 pre-split YAML blocks preserved byte-for-byte) |
-| Total appended YAML blocks in registry | **320** | — | 319 pre-split historical blocks + `SA-MIGRATION-v05` (block #320) |
+| `superseded` historical records preserved verbatim | **167** | — | 157 historical catalog records + `SA-INFRA-Premises-v1` + 9 post-migration link-relocation records (all 319 pre-split YAML blocks preserved byte-for-byte) |
+| Total appended YAML blocks in registry | **329** | — | 319 pre-split historical blocks + `SA-MIGRATION-v05` (#320) + 9 link-relocation refreshes (#321–#329) |
 
-### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `59f2109f`)
+### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `51a94198`)
 
 | Catalog Kind | Audited / Total Entries | Entry Coverage | Audited / Total Decls | Decl Coverage | `verified_faithful` | `verified_with_caveats` | `needs_revision` | Passing Rate (of Audited) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -21976,4 +21976,730 @@ retained_records_summary:
   needs_revision: 7
   unaudited_new_suites:
   - M4-A7
+```
+
+---
+
+## v0.5 PR 5 Link-Relocation Delta Refreshes (9 Suite Records)
+
+Anchored to PR 5 Commit 1 `51a94198b640658185770b8952a129af34107c2b` (`delta_doc_link_relocation_refresh`). Only relative Markdown links inside suite `README*.md` / `DERIVATION.md` files were updated after relocating root indices into `docs/` and `roadmap/` (zero `.lean` edits, zero statement changes, all prior dual-blind verdicts including `M1-A1` `needs_revision` preserved strictly unchanged).
+
+### SA-Conjecture-CatalysisHopf-ERK-v4
+
+```yaml
+record_id: SA-Conjecture-CatalysisHopf-ERK-v4
+audit_kind: catalog_entry
+entry_id: Conjecture-CatalysisHopf-ERK
+module: Conjectures/CatalysisHopfERK
+watched_files:
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Conjectures/CatalysisHopfERK/DERIVATION.md
+- Conjectures/CatalysisHopfERK/ERK/CurveDifferentiation.lean
+- Conjectures/CatalysisHopfERK/ERK/Defs.lean
+- Conjectures/CatalysisHopfERK/ERK/Degree.lean
+- Conjectures/CatalysisHopfERK/ERK/Elimination.lean
+- Conjectures/CatalysisHopfERK/ERK/Frames.lean
+- Conjectures/CatalysisHopfERK/ERK/FullPolynomialMatrix.lean
+- Conjectures/CatalysisHopfERK/ERK/FullStability.lean
+- Conjectures/CatalysisHopfERK/ERK/Gershgorin.lean
+- Conjectures/CatalysisHopfERK/ERK/IntervalMatrix.lean
+- Conjectures/CatalysisHopfERK/ERK/Jacobian.lean
+- Conjectures/CatalysisHopfERK/ERK/JacobianEntries.lean
+- Conjectures/CatalysisHopfERK/ERK/KineticMinor.lean
+- Conjectures/CatalysisHopfERK/ERK/KonZeroPolynomialMatrix.lean
+- Conjectures/CatalysisHopfERK/ERK/KonZeroStability.lean
+- Conjectures/CatalysisHopfERK/ERK/NegativeBranch.lean
+- Conjectures/CatalysisHopfERK/ERK/Nonphysical.lean
+- Conjectures/CatalysisHopfERK/ERK/ODE.lean
+- Conjectures/CatalysisHopfERK/ERK/PhysicalBranch.lean
+- Conjectures/CatalysisHopfERK/ERK/Quadratic.lean
+- Conjectures/CatalysisHopfERK/ERK/Reduction.lean
+- Conjectures/CatalysisHopfERK/ERK/RootIntervals.lean
+- Conjectures/CatalysisHopfERK/ERK/Sharpness.lean
+- Conjectures/CatalysisHopfERK/ERK/Slope.lean
+- Conjectures/CatalysisHopfERK/ERK/StabilitySign.lean
+- Conjectures/CatalysisHopfERK/ERK/StableCount.lean
+- Conjectures/CatalysisHopfERK/ERK/StableWitnesses.lean
+- Conjectures/CatalysisHopfERK/ERK/Statement.lean
+- Conjectures/CatalysisHopfERK/ERK/Stoichiometry.lean
+- Conjectures/CatalysisHopfERK/ERK/Tangents.lean
+- Conjectures/CatalysisHopfERK/ERK/UpperBound.lean
+- Conjectures/CatalysisHopfERK/ERK/WitnessFull.lean
+- Conjectures/CatalysisHopfERK/ERK/WitnessKonZero.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Certificates.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Counterexamples.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Crossing.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Defs.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Exclusions.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Hurwitz.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Lyapunov.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Minimality.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net4Hopf.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net4Lyapunov.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net4MinimalRank2.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net5Hopf.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net5Lyapunov.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Net5Simultaneous.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/NetLVReverseBimolecular.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/PlanarNetworks.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Spectral.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/Statement.lean
+- Conjectures/CatalysisHopfERK/FeliuKaihnsa/TwoSpeciesBoundary.lean
+- Conjectures/CatalysisHopfERK/Main.lean
+- Conjectures/CatalysisHopfERK/README.md
+- Conjectures/CatalysisHopfERK/paper/fig_kinase_curve.tex
+- Conjectures/CatalysisHopfERK/paper/fig_network.tex
+- Conjectures/CatalysisHopfERK/paper/main.tex
+- Conjectures/CatalysisHopfERK/paper/tab_eigen_left.tex
+- Conjectures/CatalysisHopfERK/paper/tab_eigen_right.tex
+- Conjectures/CatalysisHopfERK/paper/tab_konzero.tex
+- Conjectures/CatalysisHopfERK/paper/tab_konzero_eigen.tex
+- Conjectures/CatalysisHopfERK/paper/tab_steady.tex
+- Conjectures/CatalysisHopfERK/paper/tab_summary.tex
+- Conjectures/CatalysisHopfERK/scripts/feliu_kaihnsa/Exclusions.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 51a94198b640658185770b8952a129af34107c2b
+scope: delta_doc_link_relocation_refresh
+derived_status: current
+supersedes: SA-Conjecture-CatalysisHopf-ERK-v3
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 102
+audited_declarations:
+- CatalysisHopfERK.ERK.erkFull_five_posEquilibria
+- CatalysisHopfERK.ERK.erkKonZero_three_posEquilibria
+- CatalysisHopfERK.ERK.erkFull_atMost_five_posEquilibria
+- CatalysisHopfERK.ERK.erkKonZero_atMost_three_posEquilibria
+- CatalysisHopfERK.ERK.erkFull_atMost_three_stable_posEquilibria
+- CatalysisHopfERK.ERK.erkKonZero_atMost_two_stable_posEquilibria
+- CatalysisHopfERK.ERK.erkFull_disproves_conjecture_5_10
+- CatalysisHopfERK.ERK.erkKonZero_attains_three_posEquilibria_two_stable
+- CatalysisHopfERK.FeliuKaihnsa.Statement.massActionJac_apply
+- CatalysisHopfERK.FeliuKaihnsa.Statement.jac_flux
+- CatalysisHopfERK.FeliuKaihnsa.Statement.root_isStoich
+- CatalysisHopfERK.FeliuKaihnsa.Statement.eigen_charpoly
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_motif
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_channels
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_molecularity
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_stoich
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_positive
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_equilibrium
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_jacobian
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_witness_on_branch
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_charpoly
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_pair
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_third_eigenvalue
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_eq
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_branch_charpoly
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_eigenvalue_data
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing
+- CatalysisHopfERK.FeliuKaihnsa.Statement.translated5_real
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_flux
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_charpoly
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_jac
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_crossing
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_no_pair
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_distinct
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_motif
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_channels
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_conservation
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_positive
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_equilibrium
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_jacobian
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_witness_rate
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_jacobian
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_charpoly
+- CatalysisHopfERK.FeliuKaihnsa.Statement.onLeaf_apply
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_pair
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_zero_not_stoich
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_branch
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_eigenvalue_data
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing
+- CatalysisHopfERK.FeliuKaihnsa.Statement.translated4_real
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_flux
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_jac
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_charpoly
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_distinct
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_crossing
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_no_pair
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_reduced_distinct
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_motif
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_channels
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_stoich
+- CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_positive
+- CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_equilibrium
+- CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_pair
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_positive
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_equilibrium
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_charpoly
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_jacobian
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_flux
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_jac
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_crossing
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_charpoly
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_no_pair
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_flux
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_jac
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_charpoly
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_distinct
+- CatalysisHopfERK.FeliuKaihnsa.Statement.planar_discriminants
+- CatalysisHopfERK.FeliuKaihnsa.Statement.hasFDerivAt_massActionVF
+- CatalysisHopfERK.FeliuKaihnsa.Statement.four_channels_needed
+- CatalysisHopfERK.FeliuKaihnsa.Statement.removal_preserves_stoich
+- CatalysisHopfERK.FeliuKaihnsa.Statement.five_reaction_counterexamples
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_crossing_family
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5_lyapunov
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net5Deleted_hurwitz
+- CatalysisHopfERK.FeliuKaihnsa.Statement.four_reaction_counterexamples
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_stoich
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_rank
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_reduced_charpoly
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_crossing_family
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4_lyapunov
+- CatalysisHopfERK.FeliuKaihnsa.Statement.net4Deleted_trace_zero
+- CatalysisHopfERK.FeliuKaihnsa.Statement.bimolecular_counterexamples
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLV_bimolecular
+- CatalysisHopfERK.FeliuKaihnsa.Statement.lvUnit_charpoly
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLVFull_hurwitz
+- CatalysisHopfERK.FeliuKaihnsa.Statement.netLVDeleted_hurwitz
+- CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_full
+- CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_deleted
+- CatalysisHopfERK.FeliuKaihnsa.Statement.planar_charpoly_containment
+- CatalysisHopfERK.FeliuKaihnsa.Statement.two_species_containment
+- CatalysisHopfERK.FeliuKaihnsa.Statement.planar_reduced_containment
+```
+
+### SA-Conjecture-ElectrocatalysisGlobalLimits-v4
+
+```yaml
+record_id: SA-Conjecture-ElectrocatalysisGlobalLimits-v4
+audit_kind: catalog_entry
+entry_id: Conjecture-ElectrocatalysisGlobalLimits
+module: Conjectures/ElectrocatalysisGlobalLimits
+watched_files:
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Conjectures/ElectrocatalysisGlobalLimits/CompatOER.lean
+- Conjectures/ElectrocatalysisGlobalLimits/Core.lean
+- Conjectures/ElectrocatalysisGlobalLimits/DERIVATION.md
+- Conjectures/ElectrocatalysisGlobalLimits/NonlinearCO2RR.lean
+- Conjectures/ElectrocatalysisGlobalLimits/SabatierLSR.lean
+- Conjectures/ElectrocatalysisGlobalLimits/Statement.lean
+- Conjectures/ElectrocatalysisGlobalLimits/TafelNoGo.lean
+- Conjectures/ElectrocatalysisGlobalLimits/paper/appendix.tex
+- Conjectures/ElectrocatalysisGlobalLimits/paper/figs/fig1.tex
+- Conjectures/ElectrocatalysisGlobalLimits/paper/figs/fig2.tex
+- Conjectures/ElectrocatalysisGlobalLimits/paper/figs/fig3.tex
+- Conjectures/ElectrocatalysisGlobalLimits/paper/main.tex
+- Conjectures/ElectrocatalysisGlobalLimits/paper/sec_conclusion.tex
+- Conjectures/ElectrocatalysisGlobalLimits/paper/sec_framework.tex
+- Conjectures/ElectrocatalysisGlobalLimits/paper/sec_implications.tex
+- Conjectures/ElectrocatalysisGlobalLimits/paper/sec_intro.tex
+- Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite1.tex
+- Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite2.tex
+- Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite3.tex
+- Papers/ElectrocatalysisHER_OER/Defs.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 51a94198b640658185770b8952a129af34107c2b
+scope: delta_doc_link_relocation_refresh
+derived_status: current
+supersedes: SA-Conjecture-ElectrocatalysisGlobalLimits-v3
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 51
+audited_declarations:
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.c0_exp_weighted_jensen
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.c0_exp_weighted_jensen_eq_iff
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.c1_unicyclic_steady_exists_unique
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.c2_christiansenTerm_eq_exp
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.c2_flux_eq_exp_ratio
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_denom
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_netFlux
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.c3_compat_oer_flux
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_global_ceiling
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_ceiling_eq_m1
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_ceiling_eq_iff
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_single_term_ratio
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_sabatier_single_term_ratio_bounds
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_denom_lower
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_global_ceiling
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1a_het_fwd_ceiling_strict
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_high_ceiling
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_low_ceiling
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_crossover_iff
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_crossover_half_iff
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling_ratio
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_half_ceiling_ratio_tendsto
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_three_term_doubling
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_single_term_gt_two_iff
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm1b_oer_lsr_centered_single_term_gt_two
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_hasDerivAt_neg_log_denom
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_hasDerivAt_log_flux
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_alphaTilde_mem_Icc_of_bounds
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_alphaTilde_envelope_unit_n
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2a_log_flux_deriv_pos_of_nonneg
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_hasDerivAt_alphaTilde
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_slopeVar_eq_zero_iff
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_slopeVar_pos_iff
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_log_flux_second_deriv_eq
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_log_flux_second_deriv_neg
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_tafelSlope_lt_of_alphaApp_pos
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_tafelSlope_strictMonoOn
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_alphaTilde_deriv_popoviciu_bounds
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2b_alphaTilde_deriv_popoviciu_unit_n
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2c_parallel_log_sum_second_deriv_identity
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm2c_parallel_two_cycle_positive_curvature_witness
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3a_co2rrVF_sum_eq_zero
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3a_co2rr_unique_positive_steady_state
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_selectivity_upper_bound
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_carbon_selectivity_bound
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3b_co2rr_selectivity_eps_tight
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_gammaNL_mem
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_her_log_deriv_bounds
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_elasticity_identity
+- Conjectures.ElectrocatalysisGlobalLimits.Statement.thm3c_co2rr_selectivity_sensitivity_envelope
+```
+
+### SA-Conjecture-Mohar-MedianEigenvalues-v3
+
+```yaml
+record_id: SA-Conjecture-Mohar-MedianEigenvalues-v3
+audit_kind: catalog_entry
+entry_id: Conjecture-Mohar-MedianEigenvalues
+module: Conjectures/Mohar
+watched_files:
+- Conjectures/Mohar/D4/CertificateBounds.lean
+- Conjectures/Mohar/D4/GraphMoments.lean
+- Conjectures/Mohar/D4/Integrality.lean
+- Conjectures/Mohar/D4/IntervalBounds.lean
+- Conjectures/Mohar/D4/Main.lean
+- Conjectures/Mohar/D4/Polynomials.lean
+- Conjectures/Mohar/DERIVATION.md
+- Conjectures/Mohar/Extensions/Conjecture62Extensions.lean
+- Conjectures/Mohar/Extensions/Conjecture62Girth.lean
+- Conjectures/Mohar/Extensions/Conjecture64Connected.lean
+- Conjectures/Mohar/Extensions/Conjecture64Disproof.lean
+- Conjectures/Mohar/Extensions/NonProjectivePlaneGaps.lean
+- Conjectures/Mohar/General/GraphMoments.lean
+- Conjectures/Mohar/General/Integrality.lean
+- Conjectures/Mohar/General/LargeD.lean
+- Conjectures/Mohar/General/MoharAllD.lean
+- Conjectures/Mohar/General/MoharTheorem.lean
+- Conjectures/Mohar/General/Pilot6.lean
+- Conjectures/Mohar/General/Pilot7.lean
+- Conjectures/Mohar/General/ReflectiveArithmetic.lean
+- Conjectures/Mohar/General/ReflectiveChecker.lean
+- Conjectures/Mohar/General/ReflectivePolynomials.lean
+- Conjectures/Mohar/General/SmallDegrees/D11.lean
+- Conjectures/Mohar/General/SmallDegrees/D12.lean
+- Conjectures/Mohar/General/SmallDegrees/D13.lean
+- Conjectures/Mohar/General/SmallDegrees/D14.lean
+- Conjectures/Mohar/General/SmallDegrees/D15.lean
+- Conjectures/Mohar/General/SmallDegrees/D16.lean
+- Conjectures/Mohar/General/SmallDegrees/D18.lean
+- Conjectures/Mohar/General/SmallDegrees/D19.lean
+- Conjectures/Mohar/General/SmallDegrees/D20.lean
+- Conjectures/Mohar/General/SmallDegrees/D21.lean
+- Conjectures/Mohar/General/SmallDegrees/D22.lean
+- Conjectures/Mohar/General/SmallDegrees/D23.lean
+- Conjectures/Mohar/General/SmallDegrees/D24.lean
+- Conjectures/Mohar/General/SmallDegrees/D25.lean
+- Conjectures/Mohar/General/SmallDegrees/D27.lean
+- Conjectures/Mohar/General/SmallDegrees/D28.lean
+- Conjectures/Mohar/General/SmallDegrees/D29.lean
+- Conjectures/Mohar/General/SmallDegrees/D3.lean
+- Conjectures/Mohar/General/SmallDegrees/D30.lean
+- Conjectures/Mohar/General/SmallDegrees/D31.lean
+- Conjectures/Mohar/General/SmallDegrees/D32.lean
+- Conjectures/Mohar/General/SmallDegrees/D33.lean
+- Conjectures/Mohar/General/SmallDegrees/D34.lean
+- Conjectures/Mohar/General/SmallDegrees/D35.lean
+- Conjectures/Mohar/General/SmallDegrees/D36.lean
+- Conjectures/Mohar/General/SmallDegrees/D38.lean
+- Conjectures/Mohar/General/SmallDegrees/D39.lean
+- Conjectures/Mohar/General/SmallDegrees/D8.lean
+- Conjectures/Mohar/General/SmallDegrees/D9.lean
+- Conjectures/Mohar/General/SmallDegreesAll.lean
+- Conjectures/Mohar/General/UpperAndSquare.lean
+- Conjectures/Mohar/README.md
+- Conjectures/Mohar/README.zh-CN.md
+- Conjectures/Mohar/paper/main.tex
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 51a94198b640658185770b8952a129af34107c2b
+scope: delta_doc_link_relocation_refresh
+derived_status: current
+supersedes: SA-Conjecture-Mohar-MedianEigenvalues-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 64
+audited_declarations:
+- MoharD4.mohar_d4_neg_tail_lt_general
+- MoharD4.mohar_d4_neg_tail_lt
+- MoharD4.mohar_d4_lower_median_ge_neg_sqrt_three_general
+- MoharD4.mohar_d4_lower_median_ge_neg_sqrt_three
+- MoharGeneral.mohar_neg_tail_lt
+- MoharGeneral.mohar_lower_bound
+- MoharGeneral.mohar_median_bounds
+- MoharGeneral.mohar_median_abs_bounds
+- MoharGeneral.mohar_median_abs_bounds_fin
+- MoharGeneral.mohar_median_abs_bounds_ge_two
+- MoharGeneral.mohar_median_abs_bounds_ge_two_fin
+- MoharExtensions.petersenRook_degree_sum
+- MoharExtensions.petersenRook_average_degree
+- MoharExtensions.petersenRook_average_degree_range
+- MoharExtensions.petersenRookVector_eigen
+- MoharExtensions.petersenRookVector_independent
+- MoharExtensions.petersenRook_card_eigenvalues_le_neg_two
+- MoharExtensions.petersenRook_lower_median_le_neg_two
+- MoharExtensions.conjecture64_disproved
+- MoharExtensions.not_conjecture64
+- MoharExtensions.connectedWitness_connected
+- MoharExtensions.connectedWitness_degree_sum
+- MoharExtensions.connectedWitness_average_degree
+- MoharExtensions.connectedWitness_card_eigenvalues_le_neg_two
+- MoharExtensions.connectedWitness_lower_median_le_neg_two
+- MoharExtensions.connectedWitness_lower_median_eq_neg_two
+- MoharExtensions.conjecture64_connected_disproved
+- MoharExtensions.not_conjecture64_connected
+- MoharExtensions.mohar_d4_median_abs_le_five_fourths_of_traces
+- MoharExtensions.girth7_adjacency_moments
+- MoharExtensions.mohar_d4_girth7_median_abs_le_five_fourths
+- MoharExtensions.mohar_d4_girth7_median_abs_le_sqrt_two
+- MoharExtensions.mohar_d4_tf_sparse_cycles_le_seven_fifths
+- MoharExtensions.card_eigenvalue_tail_add_finrank_le
+- MoharExtensions.card_eigenvalue_tail_le_compl
+- MoharExtensions.median_abs_le_of_principal_form
+- MoharExtensions.lower_median_of_principal_form
+- MoharExtensions.lower_median_ge_neg_one_of_induced_cliques
+- MoharExtensions.median_abs_le_of_weighted_adjacency
+- MoharExtensions.median_abs_le_sqrt_two_of_induced_paths
+- MoharExtensions.block_tail_le_of_one_vector
+- MoharExtensions.median_abs_le_of_independent_part_vector
+- MoharExtensions.median_abs_le_sqrt_two_of_cross_neighbor_difference
+- MoharExtensions.cubic_adjacency_tail_counts
+- MoharExtensions.edgeIncidence_mul_transpose
+- MoharExtensions.edgeIncidence_transpose_mul
+- MoharExtensions.lineGraph_median_abs_le_seven_fifths
+- MoharExtensions.squareFree_regular_fourth_diag
+- MoharExtensions.cubic_squareFree_fourth_trace
+- MoharExtensions.lineGraph_squareFree_cubic_median_abs_le_seven_fifths
+- MoharExtensions.projectivePlanePolynomial_diagonal_zero
+- MoharExtensions.projectivePlanePolynomial_indefinite
+- MoharExtensions.degreeEight_moment_matching_tail_obstruction
+- MoharExtensions.no_degreeEight_tail_majorant
+- MoharGeneral.bruck_ryser_order_six
+- MoharGeneral.not_hasProjectivePlane_six
+- MoharGeneral.projectivePlane_spectral_defect
+- MoharGeneral.mohar_non_pp_upper_gap
+- MoharGeneral.mohar_non_pp_triangle_free_lower_gap
+- MoharGeneral.mohar_d4_connected_nonbipartite_upper_gap
+- MoharGeneral.mohar_d7_upper_gap
+- MoharGeneral.mohar_d7_triangle_free_lower_gap
+- MoharGeneral.mohar_d11_upper_gap
+- MoharGeneral.mohar_d11_triangle_free_lower_gap
+```
+
+### SA-M1-A1-v3
+
+```yaml
+record_id: SA-M1-A1-v3
+audit_kind: catalog_entry
+entry_id: M1-A1
+module: Papers/ElectrocatalysisHER_OER
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/SurfaceAndCatalysis/Simplex.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Papers/ElectrocatalysisHER_OER/Defs.lean
+- Papers/ElectrocatalysisHER_OER/HER.lean
+- Papers/ElectrocatalysisHER_OER/OERConvergence.lean
+- Papers/ElectrocatalysisHER_OER/OERKingAltman.lean
+- Papers/ElectrocatalysisHER_OER/OERMonotonicity.lean
+- Papers/ElectrocatalysisHER_OER/README.md
+- Papers/ElectrocatalysisHER_OER/README.zh-CN.md
+- Papers/ElectrocatalysisHER_OER/Statement.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 51a94198b640658185770b8952a129af34107c2b
+scope: delta_doc_link_relocation_refresh
+derived_status: current
+supersedes: SA-M1-A1-v2
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 8
+audited_declarations:
+- Papers.ElectrocatalysisHER_OER.vht_2d_equiv_1d
+- Papers.ElectrocatalysisHER_OER.vht_existsUnique_ness_and_exp_convergence
+- Papers.ElectrocatalysisHER_OER.vht_ness_nonzero_current_of_overpotential
+- Papers.ElectrocatalysisHER_OER.vht_no_wegscheider_zero_current_counterexample
+- Papers.ElectrocatalysisHER_OER.vht_polarization_strictMono
+- Papers.ElectrocatalysisHER_OER.oer_existsUnique_steady_and_exp_convergence
+- Papers.ElectrocatalysisHER_OER.oer_polarization_strictMono_of_alpha_mem_Icc
+- Papers.ElectrocatalysisHER_OER.oer_polarization_ndc_of_alpha_not_mem_Icc
+```
+
+### SA-M1-A2-v3
+
+```yaml
+record_id: SA-M1-A2-v3
+audit_kind: catalog_entry
+entry_id: M1-A2
+module: Papers/FrumkinMultistationarity
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/SurfaceAndCatalysis/Simplex.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Papers/FrumkinMultistationarity/Bifurcation.lean
+- Papers/FrumkinMultistationarity/Defs.lean
+- Papers/FrumkinMultistationarity/Monostability.lean
+- Papers/FrumkinMultistationarity/README.md
+- Papers/FrumkinMultistationarity/README.zh-CN.md
+- Papers/FrumkinMultistationarity/Statement.lean
+- Papers/FrumkinMultistationarity/WitnessA6Eta0.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 51a94198b640658185770b8952a129af34107c2b
+scope: delta_doc_link_relocation_refresh
+derived_status: current
+supersedes: SA-M1-A2-v2
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 11
+audited_declarations:
+- Papers.FrumkinMultistationarity.frumkin_monostable_iff
+- Papers.FrumkinMultistationarity.frumkin_network_global_convergence
+- Papers.FrumkinMultistationarity.twoIntermJac_is_derivative
+- Papers.FrumkinMultistationarity.twoInterm_cycle_affinity
+- Papers.FrumkinMultistationarity.twoInterm_network_identification
+- Papers.FrumkinMultistationarity.twoInterm_matrix_threshold
+- Papers.FrumkinMultistationarity.twoInterm_steady_state_iff
+- Papers.FrumkinMultistationarity.twoInterm_monostable_of_le_four
+- Papers.FrumkinMultistationarity.twoInterm_global_convergence_of_le_four
+- Papers.FrumkinMultistationarity.twoInterm_tristable_window_of_gt_four
+- Papers.FrumkinMultistationarity.twoInterm_witness_a6_eta0
+```
+
+### SA-M1-B1-v3
+
+```yaml
+record_id: SA-M1-B1-v3
+audit_kind: catalog_entry
+entry_id: M1-B1
+module: Papers/DeficiencyTheory
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Papers/DeficiencyTheory/Birch.lean
+- Papers/DeficiencyTheory/D1TAssembly.lean
+- Papers/DeficiencyTheory/D1TGluing.lean
+- Papers/DeficiencyTheory/D1TSignCompatibility.lean
+- Papers/DeficiencyTheory/D1TSingleLinkage.lean
+- Papers/DeficiencyTheory/DZTAssembly.lean
+- Papers/DeficiencyTheory/DZTNoPosEq.lean
+- Papers/DeficiencyTheory/DZTStability.lean
+- Papers/DeficiencyTheory/Defs.lean
+- Papers/DeficiencyTheory/DirectedLaplacian.lean
+- Papers/DeficiencyTheory/README.md
+- Papers/DeficiencyTheory/README.zh-CN.md
+- Papers/DeficiencyTheory/Statement.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 51a94198b640658185770b8952a129af34107c2b
+scope: delta_doc_link_relocation_refresh
+derived_status: current
+supersedes: SA-M1-B1-v2
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 8
+audited_declarations:
+- Papers.DeficiencyTheory.dzt_not_weaklyReversible_no_posEquilibrium
+- Papers.DeficiencyTheory.dzt_not_weaklyReversible_no_posPeriodic
+- Papers.DeficiencyTheory.dzt_weaklyReversible_existsUnique_complexBalanced
+- Papers.DeficiencyTheory.dzt_weaklyReversible_locallyAsymptoticallyStable
+- Papers.DeficiencyTheory.dzt_weaklyReversible_no_nonconstant_posPeriodic
+- Papers.DeficiencyTheory.d1t_existsUnique_of_exists_posEquilibrium
+- Papers.DeficiencyTheory.d1t_atMostOne_posEquilibrium
+- Papers.DeficiencyTheory.d1t_weaklyReversible_existsUnique
+```
+
+### SA-M1-B2-v3
+
+```yaml
+record_id: SA-M1-B2-v3
+audit_kind: catalog_entry
+entry_id: M1-B2
+module: Papers/ComplexBalancedGAC
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Kinetics/MassAction.lean
+- ComparatorChallenges/ComplexBalancedGAC.lean
+- Conjectures/ComplexBalancedGAC.lean
+- Papers/ComplexBalancedGAC/AndersonPersistence.lean
+- Papers/ComplexBalancedGAC/BalancedFlux.lean
+- Papers/ComplexBalancedGAC/BoundedSpeedDescent.lean
+- Papers/ComplexBalancedGAC/ComparatorAdapter.lean
+- Papers/ComplexBalancedGAC/Defs.lean
+- Papers/ComplexBalancedGAC/EntropyDissipation.lean
+- Papers/ComplexBalancedGAC/GeneralGAC.lean
+- Papers/ComplexBalancedGAC/MassActionODE.lean
+- Papers/ComplexBalancedGAC/NetworkNormalization.lean
+- Papers/ComplexBalancedGAC/PersistenceTransport.lean
+- Papers/ComplexBalancedGAC/PositiveEquilibria.lean
+- Papers/ComplexBalancedGAC/README.md
+- Papers/ComplexBalancedGAC/README.zh-CN.md
+- Papers/ComplexBalancedGAC/SingleLinkageGAC.lean
+- Papers/ComplexBalancedGAC/Statement.lean
+- Papers/ComplexBalancedGAC/StoichiometricClass.lean
+- Papers/ComplexBalancedGAC/TopTier.lean
+- Papers/ComplexBalancedGAC/WiufBoundaryFiniteness.lean
+- Papers/ComplexBalancedGAC/WiufChetaevInequalities.lean
+- Papers/ComplexBalancedGAC/WiufClassCoercivity.lean
+- Papers/ComplexBalancedGAC/WiufExclusion.lean
+- Papers/ComplexBalancedGAC/WiufFrozenBalance.lean
+- Papers/ComplexBalancedGAC/WiufMainTheorem.lean
+- lake-manifest.json
+- lean-toolchain
+- vendor/openai-math-persistence/lean/GAC/Persistence/BoundedPersistence.lean
+- vendor/openai-math-persistence/lean/GAC/Persistence/Model/Network.lean
+audited_commit: 51a94198b640658185770b8952a129af34107c2b
+scope: delta_doc_link_relocation_refresh
+derived_status: current
+supersedes: SA-M1-B2-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 4
+audited_declarations:
+- Papers.ComplexBalancedGAC.single_linkage_complex_balanced_gac
+- Papers.ComplexBalancedGAC.wiuf_2026_complex_balanced_gac
+- Papers.ComplexBalancedGAC.wiuf_2026_local_boundary_exclusion
+- Papers.ComplexBalancedGAC.general_complex_balanced_gac
+```
+
+### SA-M4-A4-v2
+
+```yaml
+record_id: SA-M4-A4-v2
+audit_kind: catalog_entry
+entry_id: M4-A4
+module: Papers/ElectrocatalysisScalingWall
+watched_files:
+- Papers/ElectrocatalysisScalingWall/Defs.lean
+- Papers/ElectrocatalysisScalingWall/README.md
+- Papers/ElectrocatalysisScalingWall/README.zh-CN.md
+- Papers/ElectrocatalysisScalingWall/ScalingWall.lean
+- Papers/ElectrocatalysisScalingWall/Statement.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 51a94198b640658185770b8952a129af34107c2b
+scope: delta_doc_link_relocation_refresh
+derived_status: current
+supersedes: SA-M4-A4-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 21
+audited_declarations:
+- Papers.ElectrocatalysisScalingWall.oerSteps_sum
+- Papers.ElectrocatalysisScalingWall.oerScalingFamily_eq_oerSteps
+- Papers.ElectrocatalysisScalingWall.oerScalingFamily_pairSum
+- Papers.ElectrocatalysisScalingWall.oerScalingFamily_complementSum
+- Papers.ElectrocatalysisScalingWall.pair_le_sup
+- Papers.ElectrocatalysisScalingWall.inf_le_pair
+- Papers.ElectrocatalysisScalingWall.oer_scaling_wall_lower
+- Papers.ElectrocatalysisScalingWall.oer_overpotential_lower
+- Papers.ElectrocatalysisScalingWall.orr_overpotential_lower
+- Papers.ElectrocatalysisScalingWall.oer_sharp
+- Papers.ElectrocatalysisScalingWall.orr_sharp
+- Papers.ElectrocatalysisScalingWall.oer_wall_eq_iff
+- Papers.ElectrocatalysisScalingWall.oer_wall_eq_iff_lower
+- Papers.ElectrocatalysisScalingWall.oer_wall_value_3_2
+- Papers.ElectrocatalysisScalingWall.oer_wall_zero_at_c_eq_two_U
+- Papers.ElectrocatalysisScalingWall.wall_breaking_witness
+- Papers.ElectrocatalysisScalingWall.flat_face_sup_iff
+- Papers.ElectrocatalysisScalingWall.flat_face_overpotential_iff
+- Papers.ElectrocatalysisScalingWall.chain_wall
+- Papers.ElectrocatalysisScalingWall.chain_sharp
+- Papers.ElectrocatalysisScalingWall.chain_card
+```
+
+### SA-M4-A5-v3
+
+```yaml
+record_id: SA-M4-A5-v3
+audit_kind: catalog_entry
+entry_id: M4-A5
+module: Papers/NonIdealCRNT
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Kinetics/MassAction.lean
+- Papers/ComplexBalancedGAC/EntropyDissipation.lean
+- Papers/ComplexBalancedGAC/Statement.lean
+- Papers/FrumkinMultistationarity/Defs.lean
+- Papers/FrumkinMultistationarity/Monostability.lean
+- Papers/NonIdealCRNT/Counterexample.lean
+- Papers/NonIdealCRNT/Defs.lean
+- Papers/NonIdealCRNT/FrumkinBridge.lean
+- Papers/NonIdealCRNT/GeneralizedLyapunov.lean
+- Papers/NonIdealCRNT/README.md
+- Papers/NonIdealCRNT/README.zh-CN.md
+- Papers/NonIdealCRNT/Statement.lean
+- Papers/NonIdealCRNT/Uniqueness.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 51a94198b640658185770b8952a129af34107c2b
+scope: delta_doc_link_relocation_refresh
+derived_status: current
+supersedes: SA-M4-A5-v2
+auditors:
+  claude_opus_5_5: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 24
+audited_declarations:
+- Papers.NonIdealCRNT.nonIdealActivity_zero
+- Papers.NonIdealCRNT.isNonIdealComplexBalanced_zero_iff
+- Papers.NonIdealCRNT.nonIdealVF_zero
+- Papers.NonIdealCRNT.nonIdeal_reduces_to_ideal_gac
+- Papers.NonIdealCRNT.interQuad_nonneg
+- Papers.NonIdealCRNT.hornJacksonTerm_nonneg
+- Papers.NonIdealCRNT.hornJacksonTerm_eq_zero_iff
+- Papers.NonIdealCRNT.hornJacksonEnergy_eq_zero_iff
+- Papers.NonIdealCRNT.generalizedFreeEnergy_nonneg
+- Papers.NonIdealCRNT.generalizedFreeEnergy_eq_zero_iff
+- Papers.NonIdealCRNT.activityRatio_pos
+- Papers.NonIdealCRNT.log_activityRatio_eq
+- Papers.NonIdealCRNT.generalizedFreeEnergy_line
+- Papers.NonIdealCRNT.laplacian_eq_inflow_sub_outflow
+- Papers.NonIdealCRNT.dissipation_hasDerivAt
+- Papers.NonIdealCRNT.dissipation_hasDerivWithinAt_zero
+- Papers.NonIdealCRNT.dissipation_nonpos
+- Papers.NonIdealCRNT.dissipation_eq_zero_iff
+- Papers.NonIdealCRNT.nonIdealComplexBalanced_unique_pos
+- Papers.NonIdealCRNT.nonIdealBalanced_witness_identity
+- Papers.NonIdealCRNT.frumkinMonostableMatrix_of_psd
+- Papers.NonIdealCRNT.curvature_twoInterm_dir
+- Papers.NonIdealCRNT.curvature_twoInterm_dir_neg_iff
+- Papers.NonIdealCRNT.nonWR_posEquilibrium_not_persistent
 ```
