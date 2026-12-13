@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Inverse
@@ -21,9 +22,19 @@ Trans. Faraday Soc. 32 (1936), 1152–1161. DOI 10.1039/TF9363201152.
 stage2_catalog_fix: KT1: ln S = A/r - B/r³; the Raoult term lowers saturation.
 KT2: r_c = √(3B/A), s_c = √(4A³/(27B)). At fixed A and composition these
 scale as the square root and inverse square root of dry solute volume, respectively.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Inherited `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`) and `T` (`K`, `T_pos : 0 < T`); surface tension `γ` (`J·m⁻²`, `γ_pos`), water molar mass `M` (`kg·mol⁻¹`, `M_pos`), water density `ρ` (`kg·m⁻³`, `ρ_pos`), van 't Hoff factor `i` (dimensionless, `i_pos`), solute moles `n` (`mol`, `n_pos`), droplet radius `r` (`m`, `r_pos`), pressure jump `dp` (`Pa`), `waterMoles` (`mol`), and dimensionless `kelvinFactor`, `waterActivity`, `saturationRatio`. Five constitutive propositions (`stationary`, `water_content`, `kelvin_law`, `dilute_raoult`, `equilibrium`) couple these quantities.
+- **Model choices**: The droplet is a pure-water-volume sphere (`water_content`) in Young–Laplace mechanical equilibrium (`stationary`) with constant `γ` and `ρ`, combining the exponential Kelvin law (`kelvin_law`) with the dilute exponential Raoult activity `exp(-(i * n / waterMoles))` (`dilute_raoult`, `equilibrium`). Growth dynamics (`growthRate`) take a constant positive kinetic prefactor `G` (`m·s⁻¹`).
+- **Validity window**: Dilute solute mole ratio `i * n / waterMoles ≪ 1` (`raoultLog_firstOrder`) and small supersaturation `|log S| ≪ 1` (`excessSaturation_firstOrder`); droplet activation is controlled by ambient log-supersaturation relative to `criticalSupersaturation A B`, separating `subcriticalEquilibria` (`0 < ambient < s_c`) from `supercriticalGrowth` (`ambient > s_c`).
+- **Failure modes**: Violating `dilute_raoult`, `water_content`, or `stationary` (such as concentrated solutions or variable surface tension) invalidates `kohlerCurve`, and taking `ambient ≤ criticalSupersaturation A B` breaks `supercriticalGap` and `supercriticalGrowth`. For any positive `A` and `B` independently of `ModelAssumptions`, the analytical Köhler curve properties (`logSupersaturation_deriv`, `stationary_iff`, `strictBranches`, `criticalValue`, `strictGlobalMaximum`, `soluteScaling`, `dryRadiusScaling`) and `raoultLog_firstOrder` still hold.
+- **Prerequisite structure**: `ModelAssumptions` (22 local fields; `extends ThermalState`).
 -/
 
 namespace ChemPaperLib.EnvironmentalAndGeochemistry.KohlerActivation
+
+open ChemPaperLib.Foundations.Premises
 
 open ChemPaperLib.PolymerAndSoftMatter.WettingCapillarity
 open Set Filter
@@ -46,12 +57,10 @@ theorem raoultLog_firstOrder :
   simpa using (((hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_div h (by norm_num)).log (by norm_num))
 
 /-- Local equilibrium and dilute composition at one wet radius. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends ThermalState where
   γ : ℝ
   M : ℝ
   ρ : ℝ
-  R : ℝ
-  T : ℝ
   i : ℝ
   n : ℝ
   r : ℝ
@@ -60,8 +69,6 @@ structure ModelAssumptions where
   γ_pos : 0 < γ
   M_pos : 0 < M
   ρ_pos : 0 < ρ
-  R_pos : 0 < R
-  T_pos : 0 < T
   i_pos : 0 < i
   n_pos : 0 < n
   r_pos : 0 < r

@@ -19,6 +19,14 @@ activation energy determines monotonicity, and positive activation energy gives 
 change in curvature at `Ea / (2 * R)`. Curved Arrhenius plots arising from
 temperature-dependent pre-exponential factors or quantum tunneling lie outside
 the scope of these exact statements.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Inherited `T` (`K`, `T_pos : 0 < T`) and `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`); pre-exponential factor `A` (rate-constant units, e.g. `s⁻¹` for first-order steps, `A_pos : 0 < A`) and molar activation energy `Ea` (`J·mol⁻¹`, `Ea_pos : 0 < Ea`). The Kramers derivation additionally uses friction `γ` (`s⁻¹`), harmonic well/barrier frequencies `ω₀`, `ωb` (`s⁻¹`), inverse thermal energy `β` (`mol·J⁻¹`), diffusivity `D`, and fugacity `C₀`.
+- **Model choices**: Elementary-step rate constant `arrhenius A Ea R T = A * exp (-(Ea / (R * T)))` with temperature-independent `A` and `Ea`. Lower-level derivations assume either an exponential reactive-mode Boltzmann energy tail (`boltzmannEnergyDensity`, `arrhenius_of_boltzmann_threshold_integral`) or 1D overdamped steady Smoluchowski drift–diffusion over a parabolic barrier (`HasSmoluchowskiFlux`, `kramers_harmonic_escape_eq_arrhenius`), excluding tunneling and `T`-dependent prefactors.
+- **Validity window**: Curvature changes sign at dimensionless barrier `Ea / (R * T) = 2` (`inflectionTemperature Ea R = Ea / (2 * R)`), separating strict convexity for `0 < T < Ea / (2 * R)` (`arrhenius_strictConvexOn_below_inflection`) from strict concavity for `T > Ea / (2 * R)` (`arrhenius_strictConcaveOn_above_inflection`); the Arrhenius formula itself holds for all `T > 0`.
+- **Failure modes**: Dropping `Ea_pos` (`Ea ≤ 0`) breaks `arrhenius_strictMonoOn_of_pos`, `arrhenius_lt_preExp`, `arrhenius_tendsto_zero`, the convexity/concavity split, and `modelAssumptions_bridge` (with `Ea < 0` reversing monotonicity via `arrhenius_strictAntiOn_of_neg`), while `T`-dependent `A` or `Ea` breaks `activationEnergy_recovered` and `arrhenius_unique_of_differential_law`. Even for arbitrary real `Ea`, `arrhenius_pos`, `log_arrhenius`, `arrhenius_hasDerivAt`, `arrhenius_two_temperatures`, and `activationEnergy_recovered` (for `T₁ ≠ T₂`) still hold whenever `A > 0`, `R > 0`, and `T > 0`.
+- **Prerequisite structure**: `ModelAssumptions` (4 local fields; `extends ThermalState`).
 -/
 
 namespace ChemPaperLib.Kinetics.ArrheniusLaw

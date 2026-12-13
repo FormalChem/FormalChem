@@ -11,6 +11,14 @@ import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 In units with hbar = 1 the three Cartesian commutators determine the ladder
 algebra. Finiteness of the projection spectrum forces both ends of a ladder.
 Irreducibility then makes the descendants of one highest vector a basis.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Operators `x, y, z : End ℂ V` represent dimensionless angular-momentum components in natural units `ħ = 1` (physical dimension `J·s` divided by `ħ`); the structure carries no scalar `*_pos` fields, and finite nonzero dimension enters via `[FiniteDimensional ℂ V] [Nontrivial V]` on `irreducible_ladder_basis` and `modelAssumptions_bridge`.
+- **Model choices**: Postulates exact cyclic `su(2)` Cartesian commutation relations (`relations : Cartesian x y z`) acting irreducibly (`irreducible : Irreducible x y z`) on a finite-dimensional nonzero complex space `V`, excluding infinite-dimensional representations, reducible multi-multiplet spaces, and symmetry-breaking perturbations.
+- **Validity window**: No independent dimensionless parameter exists in this exact representation-theory module; validity is determined by exact `su(2)` commutation relations and finite-dimensional irreducibility, fixing `finrank ℂ V = n + 1` with half-integer spin `j = n / 2` in `modelAssumptions_bridge`.
+- **Failure modes**: Dropping `irreducible` breaks `irreducible_ladder_basis`, `casimir_scalar`, and `modelAssumptions_bridge` (a reducible space splits into multiple `j` sectors), and dropping `[FiniteDimensional ℂ V]` breaks `exists_highest_weight` and `quantized_ladder`. Still, the algebraic commutator and Casimir identities `projection_raising`, `projection_lowering`, `ladder_commutator`, `casimir_factorization`, `casimir_raising`, and `casimir_lowering` hold in any associative `ℂ`-algebra satisfying `Cartesian`, and `quantized_ladder` still holds for any highest-weight vector in a finite-dimensional reducible space.
+- **Prerequisite structure**: `ModelAssumptions` (5 local fields; no parent).
 -/
 
 namespace ChemPaperLib.QuantumChemistry.AngularMomentum

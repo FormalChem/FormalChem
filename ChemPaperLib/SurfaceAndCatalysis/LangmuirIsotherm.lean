@@ -15,6 +15,14 @@ each site holds at most one molecule. The model gives a strictly increasing, str
 isotherm and identifies the monolayer capacity from the reciprocal amount. The conserved quantity
 here is the number of surface sites. The steady-state enzyme model conserves total enzyme.
 Lateral interactions, multilayer adsorption and surface restructuring are outside the model.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Adsorption rate constant `ka` (`Pa⁻¹·s⁻¹`, `ka_pos : 0 < ka`), desorption rate constant `kd` (`s⁻¹`, `kd_pos : 0 < kd`), monolayer capacity `nMax` (`mol` or `mol·m⁻²`, `nMax_pos : 0 < nMax`), and gas partial pressure `p` (`Pa`, `p_pos : 0 < p`), giving `langmuirK = ka / kd` (`Pa⁻¹`) and dimensionless `coverage`.
+- **Model choices**: Homogeneous, non-interacting surface sites holding at most one adsorbate molecule each (`theta + thetaV = 1`) in first-order mass-action adsorption/desorption balance (`adsorptionField`, `coverage_eq_of_site_balance`), matched in the grand-canonical derivation to an ideal-gas chemical potential `μ = μ0 + (1 / β) * log (p / p0)` (`singleSite_boltzmann_eq_coverage`). Lateral interactions, multilayer adsorption, surface heterogeneity, and dissociative adsorption are excluded.
+- **Validity window**: Controlled by the dimensionless loading `K * p = (ka / kd) * p > 0`: `K * p ≪ 1` approaches zero coverage (`coverage_tendsto_zero`), `K * p = 1` is the unique half-saturation point (`coverage_half_saturation_unique`), and `K * p ≫ 1` approaches monolayer saturation (`coverage_tendsto_one`, `tendsto_inv_adsorbedAmount_eq_intercept`).
+- **Failure modes**: Taking `kd = 0` makes `langmuirK` singular and breaks `coverage_eq_of_site_balance`; dropping `K > 0` or `p > 0` removes the hypotheses of `coverage_pos` and `coverage_lt_one` (at `p = 0`, `coverage K 0 = 0` violates strict positivity while staying `< 1`, and the upper bound `< 1` fails precisely when `K * p < -1`, since at `K * p = -1` Lean's `x / 0 = 0` convention gives `0 < 1`); non-positive `nMax` additionally breaks `adsorbedAmount_lineweaverBurk` and `modelAssumptions_bridge`, and lateral interactions or multilayer uptake violate `coverage_strictConcaveOn`. Even without `nMax > 0`, `coverage_pos`, `coverage_lt_one`, and `adsorptionODE_existsUnique` / `adsorptionODE_tendsto_coverage` still hold (while `coverage_eq_of_site_balance` holds for any `kd ≠ 0` given site conservation and rate balance, and `competitive_coverage_eq_of_site_balance` holds for `∀ i, kd i ≠ 0` given multi-species site conservation and per-species rate balance).
+- **Prerequisite structure**: `ModelAssumptions` (8 local fields; `no parent`).
 -/
 
 namespace ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm

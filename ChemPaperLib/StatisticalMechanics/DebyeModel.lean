@@ -103,7 +103,8 @@ theorem einstein_mode (E : EinsteinSolid.ModelAssumptions) {T : ℝ} (hT : 0 < T
   ring
 
 private def einsteinAt {ω : ℝ} (hω : 0 < ω) : EinsteinSolid.ModelAssumptions :=
-  ⟨M.N, M.hbar, ω, M.kB, M.sites_pos, M.hbar_pos, hω, M.kB_pos⟩
+  { N := M.N, hbar := M.hbar, omega := ω, kB := M.kB
+    sites_pos := M.sites_pos, hbar_pos := M.hbar_pos, omega_pos := hω, kB_pos := M.kB_pos }
 
 /-- Per-mode canonical heat capacity, obtained by dividing the Einstein solid's
 temperature derivative by its number of independent modes. At zero frequency

@@ -7,6 +7,14 @@ In a closed, constant-volume batch at fixed temperature, a single irreversible
 first-order step consumes reactant at rate k times its concentration. Time is
 extended to the real line, with the initial measurement at zero. Multiplying
 the differential balance by an integrating factor gives the integrated law.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: First-order rate constant `k` (`s⁻¹`, `rate_pos : 0 < k`), reactant concentration trajectory `c` (`mol·m⁻³` or `mol·L⁻¹`, with `initial_pos : 0 < c 0`), and time `t` (`s`), making `k * t` dimensionless.
+- **Model choices**: Models a closed, constant-volume, isothermal batch reactor governed by a single irreversible first-order differential balance `dc/dt = -k * c(t)` (`balance : IsSolution k c`) over all `t : ℝ`, excluding reverse reactions, side pathways, volume change, and time-varying `k`.
+- **Validity window**: Controlled by the dimensionless elapsed time `k * t` (with halving at `k * t = ln 2` in `half_life_iff`); physically requires a well-mixed isothermal dilute or pseudo-first-order regime where `k` remains constant, with no explicit concentration floor or upper time bound.
+- **Failure modes**: Replacing `balance` with a higher-order or reversible rate law invalidates `integrated_rate_law`, `log_concentration_affine`, `half_life_iff`, and `modelAssumptions_bridge`, and violating `rate_pos` (`k ≤ 0`) breaks `concentration_strictAnti`, `concentration_tendsto_zero`, and `half_life_iff`. However, `integrating_factor_constant`, `integrated_rate_law`, `solution_existsUnique`, and `concentration_after_interval` still hold for any real `k` and any real initial value `c 0`, and `log_concentration_affine` and `rate_eq_neg_log_secant` still hold without `rate_pos` whenever `initial_pos` and `balance` hold.
+- **Prerequisite structure**: `ModelAssumptions` (5 local fields; no parent).
 -/
 
 namespace ChemPaperLib.Kinetics.FirstOrderRateLaws

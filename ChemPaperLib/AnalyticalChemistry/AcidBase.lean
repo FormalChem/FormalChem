@@ -16,6 +16,14 @@ concentration scale. The analytical acid concentration is held constant as pH va
 ions at positive water ion product. The acid-pair model isolates proton binding by
 the acid and its conjugate base, as used when both free-ion concentrations are small
 compared with the analytical concentration.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Acid dissociation constant `Ka` (`ka_pos : 0 < Ka`) and analytical acid concentration `Ca` (`ca_pos : 0 < Ca`) are dimensionless on the fixed standard concentration scale (typically `c° = 1 mol·L⁻¹`); aqueous theorems additionally take `hKw : 0 < Kw` for the dimensionless water ionic product `Kw`, and proton activity `h = hOfPH p` is strictly positive (`hOfPH_pos`).
+- **Model choices**: Treats an ideal dilute aqueous monoprotic acid at constant analytical concentration `Ca` (no titrant dilution) with unit activity coefficients, linking exact aqueous electroneutrality (`cbExactOfH`) to mass-action detailed balance on `acidWaterNetwork`; separately defines the acid-pair approximation (`cbAcidPairOfPH`, `vanSlykeAcidPair`) that neglects free `H⁺` and `OH⁻`.
+- **Validity window**: Exact electroneutrality (`cbExactOfH`, `vanSlykeFull`) applies across all `h > 0` in the ideal-dilute no-dilution regime, whereas the acid-pair approximation (`cbAcidPairOfPH`, `vanSlykeAcidPair`) requires the free-ion buffer contribution `Real.log 10 * (h + Kw / h)` in `vanSlykeFull` to remain negligible relative to `vanSlykeAcidPair` (separately, at `h = Ka`, the derivative `hasDerivAt_vanSlykeFull_at_Ka` carries the free-ion slope factor `1 - Kw / Ka ^ 2`).
+- **Failure modes**: Violating `model : ModelAssumptions Ka Ca` breaks `vanSlykeAcidPair_le_max`, and violating `model` or `hKw : 0 < Kw` breaks `strictMono_cbExactOfPH` and `existsUnique_equilibrium_H_of_cb`, while omitting free ions breaks `cbAcidPairOfPH` at extreme pH where `vanSlykeFull` diverges (`tendsto_vanSlykeFull_atTop`, `tendsto_vanSlykeFull_nhdsGT_zero`). Nevertheless, `pH_hOfPH`, `hOfPH_pH`, `cbExactOfH_iff_chargeBalance`, and `henderson_hasselbalch` (requiring only `0 < Ka` and `0 < h`, independent of `Ca` and `Kw`) still hold.
+- **Prerequisite structure**: `ModelAssumptions` (2 local fields; no parent).
 -/
 
 namespace ChemPaperLib.AnalyticalChemistry.AcidBase
