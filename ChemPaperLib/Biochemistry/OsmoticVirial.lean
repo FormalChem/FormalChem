@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Foundations.Units
 import ChemPaperLib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -18,6 +19,14 @@ also permits a hard core. Pair dominance describes the sign of the dilute
 pressure correction for an unaggregated neutral solute. The separate ideal
 Donnan calculation uses a positive monovalent salt reservoir concentration.
 Reference: Cantor and Schimmel, Biophysical Chemistry Part III (1980), Ch. 16.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (`extends PositiveTemperature`; 2 inherited fields `T` [`K`], `T_pos : 0 < T` and 20 local fields: solute molar mass `M` [`kg·mol⁻¹`, `mass_pos`], solvent partial molar volume `v` [`m³·mol⁻¹`, `volume_pos`], dimensionless radial pair weight `weight : ℝ → ℝ` with `integrable : IntegrableOn (shellDeficit weight) (Ioi 0)`, concentration-indexed functions `activity` [`m⁻³`], `mu` [`J·mol⁻¹`], `pressure` [`Pa`], `pressureTail`, and `countTail` [`m³`], and an activity-indexed cluster remainder `tail` [`m⁻³`, evaluated as `tail (activity c)`], obeying eight dilute-limit hypotheses `activity_zero`, `pressureTail_zero`, `countTail_zero`, `tail_value`, `tail_deriv`, `solvent_balance`, `solvent_cluster`, and `particle_count` on `𝓝[>] 0`); physical constants `boltzmannConstant.value`, `avogadroConstant.value`, and `gasConstant.value` come from `ChemPaperLib.Foundations.Units` (giving `secondVirial` in `m³` per particle and `massVirial` in `mol·m³·kg⁻²` for mass concentration `c` in `kg·m⁻³`).
+- **Physical idealizations**: Encodes the McMillan–Mayer grand-canonical cluster expansion at fixed solvent chemical potential up to connected pair interactions (`logGrand`, `pairCluster`, `secondVirial`) for an unaggregated neutral solute in an incompressible solvent of constant partial molar volume `v`, with spherically symmetric integrable pair deficit (`shellDeficit`, `integrable`) and `o(activity^2)` higher-cluster tails; separately formalizes ideal monovalent Donnan equilibrium (`donnan_ion_excess`, `donnan_mass_coefficient`) assuming unit ion activity coefficients and positive reservoir salt molarity `s`.
+- **Validity regime**: Asymptotically valid in the dilute limit `c → 0⁺` (`𝓝[>] 0`, where the dimensionless virial correction `|M * massVirial M weight * c| ≪ 1`), yielding `osmoticPressure_from_solvent`, `osmoticPressure_expansion`, `reducedPressure_slope`, `reducedPressure_dilute`, and `modelAssumptions_bridge`, plus `repulsive_pressure_excess` (under `attraction m.weight < repulsion m.weight`) and `attractive_pressure_deficit` (under `repulsion m.weight < attraction m.weight`); for the truncated quadratic osmotic pressure with `A = massVirial M weight < 0`, positive osmotic stiffness `0 < deriv P c` holds if and only if `c < (1 / M) / (-(2 * A))` (dimensionless `-2 * M * A * c < 1`, proved in `quadratic_osmotic_stability`, without locating a phase transition of the full solution).
+- **Failure modes**: Dropping `T_pos`, `mass_pos`, or `volume_pos` removes the hypotheses of `osmoticPressure_from_solvent`, `reducedPressure_slope`, `reducedPressure_dilute`, `repulsive_pressure_excess`, `attractive_pressure_deficit`, `quadratic_osmotic_stability`, and `modelAssumptions_bridge` (e.g., `T ≤ 0` reverses or zeroes the pressure-excess and stiffness signs, while `v = 0` prevents cancelling `m.v` in `osmoticPressure_from_solvent`); violating `integrable` (such as unscreened `1/r` potentials) breaks `secondVirial_split`, `secondVirial_pos_iff`, `secondVirial_neg_iff`, `theta_iff`, and `modelAssumptions_bridge`; violating the `o(activity^2)` tail or activity limits breaks `osmoticPressure_expansion` and `reducedPressure_slope`; and taking `s ≤ 0` or `M ≤ 0` breaks `donnan_mass_coefficient` (at `s = 0` the totalized limit expression `0` disagrees with the diverging `O(1/c)` excess for `z ≠ 0`).
+- **Regime-independent results**: `secondVirial_of_meanForce` holds for any finite state space, `0 < β`, and arbitrary radial energies `E` without integrability or `ModelAssumptions`; `secondVirial_split`, `secondVirial_pos_iff`, `secondVirial_neg_iff`, and `theta_iff` require only `IntegrableOn (shellDeficit g) (Ioi 0)`; `hardSphere_secondVirial` requires only `0 ≤ d`; `donnan_ion_excess` and `donnan_mass_coefficient` are independent of `ModelAssumptions`; and `quadratic_osmotic_stability` holds for all `c ≥ 0` using only `m.mass_pos` and `m.T_pos` (though `ModelAssumptions` bundles the dilute-limit fields).
 -/
 
 namespace ChemPaperLib.Biochemistry.OsmoticVirial
@@ -128,12 +137,10 @@ def logGrand (g : ℝ → ℝ) (tail : ℝ → ℝ) (a : ℝ) : ℝ := a + pairC
 /-- Dilute grand-canonical inputs along positive mass concentrations. The two tails
 are normalized by activity squared. mu is the solvent chemical potential change
 at reservoir pressure, and v is the constant solvent partial molar volume. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends Foundations.Premises.PositiveTemperature where
   M : ℝ
-  T : ℝ
   v : ℝ
   mass_pos : 0 < M
-  temp_pos : 0 < T
   volume_pos : 0 < v
   weight : ℝ → ℝ
   integrable : IntegrableOn (shellDeficit weight) (Ioi 0)
@@ -153,6 +160,9 @@ structure ModelAssumptions where
     -(v * (boltzmannConstant.value * T)) * logGrand weight tail (activity c)
   particle_count : ∀ᶠ c in 𝓝[>] 0, avogadroConstant.value / M * c =
     activity c * deriv (logGrand weight tail) (activity c)
+
+/-- Compatibility projection for the shared positivity premise. -/
+theorem ModelAssumptions.temp_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
 
 /-- Experimental second virial coefficient on the mass concentration scale. -/
 def massVirial (M : ℝ) (g : ℝ → ℝ) : ℝ := avogadroConstant.value * secondVirial g / M ^ 2
@@ -310,7 +320,7 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
     T := 1
     v := 1
     mass_pos := avogadroConstant_pos
-    temp_pos := zero_lt_one
+    T_pos := zero_lt_one
     volume_pos := zero_lt_one
     weight := fun _ => 1
     integrable := shell ▸ integrableOn_zero
