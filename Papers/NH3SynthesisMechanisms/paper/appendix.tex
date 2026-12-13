@@ -1,0 +1,97 @@
+% ============================================================================
+\appendix
+\section{Numerical parameters and computational reproducibility}\label{app:params}
+
+All curves and summary values in Figs.~\ref{fig:1}--\ref{fig:4} and Tables~\ref{tab:pr-trend}--\ref{tab:oed2} are generated directly from exact closed forms and \texttt{FormalChemGen v0.4.1} rational interval arithmetic outputs (\Leanname{falsification_scorecard.json}, \Leanname{high_pressure_trend_check.json}, \Leanname{tier_b.json}, and \Leanname{oed/index.json}); no figure curve is hand-approximated or fitted outside the explicitly stated model calibration anchors. The fixed physical constants and exact rational design parameters are summarized below.
+
+\begin{center}
+\small
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{6.8cm} l@{}}
+\toprule
+Quantity & Exact value / rational enclosure & Used in \\
+\midrule
+$R$ (CODATA) & $8.314462618\text{ J mol}^{-1}\text{K}^{-1}$ & all \\
+$F$ (CODATA) & $96485.33212\text{ C mol}^{-1}$ & Fig.~\ref{fig:3} \\
+$RT/F$ ($298.15$~K) & $25.6926\text{ mV}$; $\ln(10)RT/F = 59.1593\text{ mV dec}^{-1}$ & Fig.~\ref{fig:3}(b) \\
+PR critical $(T_c, P_c, \omega)$: $\mathrm{N}_2$ & $(126.19\text{ K},\; 33.958\text{ bar},\; 0.0372)$ & Table~\ref{tab:pr-trend} \\
+PR critical $(T_c, P_c, \omega)$: $\mathrm{H}_2$ & $(33.145\text{ K},\; 12.964\text{ bar},\; -0.219)$ & Table~\ref{tab:pr-trend} \\
+PR critical $(T_c, P_c, \omega)$: $\mathrm{NH}_3$ & $(405.40\text{ K},\; 113.33\text{ bar},\; 0.25601)$ & Table~\ref{tab:pr-trend} \\
+NIST Shomate $K_p(673.15\text{ K})$ & $[1.79680\times 10^{-4},\; 1.79681\times 10^{-4}]\text{ bar}^{-2}$ & Fig.~\ref{fig:2}, Table~\ref{tab:oed2} \\
+OED-1 $t_{\mathrm{crit}}$ ($B=4$) & $(3-\sqrt{5})/4 \approx 0.190983$ & Fig.~\ref{fig:1}(a) \\
+OED-1 ($0.1$~bar, $673$~K) & gap $0.140705$ ($a_{\mathrm{TS}}\in[0,4]$) $\to 0.108293$ ($[-1,4]$); $P_{\mathrm{NH}_3,\mathrm{eq}}=67.16$~Pa & Fig.~\ref{fig:1}(b) \\
+OED-1 full-N counterexample & $A=0.015\text{ s}^{-1}$, $a_{\mathrm{TS}}=0$: $\beta_{\mathrm{H}_2}\in[0.0780, 0.2480]$ & Fig.~\ref{fig:1}(b) \\
+OED-2 anchor ($673.15$~K) & $P_{\mathrm{H}_2}=306.25$~kPa, $P_{\mathrm{NH}_3}=600$~Pa, $K_V\in\{\tfrac{48}{60025},\tfrac{48}{30625}\}$ & Fig.~\ref{fig:2}, Table~\ref{tab:oed2} \\
+OED-2 certification & $\max Q/K_p = 288/5615 = 0.051291 < 0.10$; $\sigma_\gamma < 0.0595$ & Fig.~\ref{fig:2} \\
+Li-SEI exact thresholds & $\eta=\tfrac{6}{100}$ ($\tfrac{50}{53}$), $\eta=\tfrac{3}{47}$ ($94\%$), $\eta=\tfrac{8}{100}$ ($\tfrac{25}{27}$) & Fig.~\ref{fig:3}(a) \\
+OED-3 design scenario & $E_a=58\text{ kJ mol}^{-1}$, $A=4200\text{ s}^{-1}$, $\nu=2$, $t=600$~s, $P_{\mathrm{H}_2}\in[0,10]$~Pa & Fig.~\ref{fig:4}(b) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+\section{One-to-one Lean~4 declaration map}\label{app:lean}
+
+Every formal theorem stated in Sec.~\ref{sec:formal} is verified in Lean~4.36.0 on Mathlib under \texttt{-DautoImplicit=false} and \texttt{-DrelaxedAutoImplicit=false}. The public entry point \Leanname{Papers/NH3SynthesisMechanisms/Statement.lean} (catalog entry \texttt{M4-A6}, SHA-256 locked in \Leanname{scripts/statement_hashes.json}) exports all 39 declarations below inside the namespace \Leanname{Papers.NH3SynthesisMechanisms}, each forwarding its same-named theorem from the corresponding submodule (\path{FrumkinTemkin}, \path{VolcanoDecoupling}, \path{MvKDegeneracy}, \path{ElectroLiSEI}, or \path{FalsificationKernel}). All 39 declarations depend solely on the three standard Lean axioms \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}, with zero \texttt{sorry} and zero custom axioms.
+
+{\small\raggedright
+\begin{longtable}{@{}r l >{\raggedright\arraybackslash}p{7.1cm} l@{}}
+\toprule
+\# & Sec. & Lean~4 public declaration (\path{Papers.NH3SynthesisMechanisms.<name>}) & Core result \\
+\midrule
+\endfirsthead
+\toprule
+\# & Sec. & Lean~4 public declaration (\path{Papers.NH3SynthesisMechanisms.<name>}) & Core result \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{@{}l}{\emph{Group A: Frumkin equilibria and heterogeneous hydrogen orders (7 declarations)}}\\*
+ 1 & \ref{sec:groupA} & \Leanname{frumkin_equilibrium_exists_unique} & Unique branch for $K>0$, $a>-4$ \\
+ 2 & \ref{sec:groupA} & \Leanname{frumkin_coverage_cap_iff} & Coverage cap $\theta(p)\le t$ iff \\
+ 3 & \ref{sec:groupA} & \Leanname{frumkin_strict_slope_and_log_deriv} & Monotonicity $a\ge -4$, $p\theta'(p)>0$ \\
+ 4 & \ref{sec:groupA} & \Leanname{frumkin_pure_dissoc_order_exact} & Exact $\mathrm{diss}(\theta,a,b)$ \& Langmuir $-\theta$ \\
+ 5 & \ref{sec:groupA} & \Leanname{frumkin_pure_dissoc_order_interval_bounds} & Repulsive, $b\ge -2$, attractive bounds \\
+ 6 & \ref{sec:groupA} & \Leanname{frumkin_h_assisted_order_exact_and_ceiling} & Exact $\mathrm{assisted}(\theta,a,b) < \tfrac{1}{2}$ \\
+ 7 & \ref{sec:groupA} & \Leanname{temkin_heterogeneous_pure_dissoc_order_neg} & Continuous Temkin order $<0$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Group B: Single-site and bifunctional scaling (5 declarations)}}\\*
+ 8 & \ref{sec:groupB} & \Leanname{single_site_volcano_ceiling} & Unique volcano minimizer $x^\star$ \\
+ 9 & \ref{sec:groupB} & \Leanname{electrochemical_che_overpotential_floor} & One-electron CHE overpotential floor \\
+10 & \ref{sec:groupB} & \Leanname{bifunctional_minimax_and_breakthrough_iff} & Dual minimum \& $\delta_0,\delta_1 < V$ iff \\
+11 & \ref{sec:groupB} & \Leanname{bifunctional_tof_general_comparison} & Exact 2-step $\mathrm{TOF}_{\mathrm{opt}}$ vs 3-step wait \\
+12 & \ref{sec:groupB} & \Leanname{bifunctional_tof_beats_sabatier_peak_symmetric} & Symmetric $RT\ln(3/2)$ saving criterion \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Group C: Lattice vacancies and isotope exchange (5 declarations)}}\\*
+13 & \ref{sec:groupC} & \Leanname{mvk_vacancy_equilibrium_orders} & Exact $(\alpha=1,\beta,\gamma)$ \& windows \\
+14 & \ref{sec:groupC} & \Leanname{mvk_order_elimination_invariant} & Invariant $\beta+\tfrac{3}{2}\gamma$ cancels $\phi_V$ \\
+15 & \ref{sec:groupC} & \Leanname{mvk_m0_m1_matched_beta_gamma_gap} & Matched $\beta\implies\gamma_1-\gamma_0=\tfrac{1}{3}$, $\delta<\tfrac{1}{6}$ \\
+16 & \ref{sec:groupC} & \Leanname{mvk_m0_shared_kv_identity} & Equal direct orders iff $K_1=K_2$ \\
+17 & \ref{sec:groupC} & \Leanname{mvk_prereduced_transient_nier_separability} & Pinned-vacancy $p\to 0^+$ NIER gap \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Group D: Faradaic efficiency and lithium phases (15 declarations)}}\\*
+18 & \ref{sec:groupD} & \Leanname{sei_fe_from_fluxes} & Site-balance cancellation in $\mathrm{seiFE}$ \\
+19 & \ref{sec:groupD} & \Leanname{aqueous_her_suppression_and_sei_threshold} & Sharp high/low $c$ cutoffs ($\eta=0$) \\
+20 & \ref{sec:groupD} & \Leanname{loss_ratio_and_share_from_fluxes} & $3F$-normalized ratio and loss share \\
+21 & \ref{sec:groupD} & \Leanname{loss_ratio_to_share} & Bijection $\eta \mapsto f(\eta)$, $1/(1+\eta)=1-f$ \\
+22 & \ref{sec:groupD} & \Leanname{loss_share_to_ratio} & Inverse bijection $f \mapsto \eta(f)$ \\
+23 & \ref{sec:groupD} & \Leanname{li_sei_parasitic_fe_supremum} & Supremum $1/(1+\eta)$ as $c\to 0^+$ \\
+24 & \ref{sec:groupD} & \Leanname{sei_ceiling_requires_vanishing_flux} & Approaching ceiling $\implies r_{\mathrm{NH}_3}\to 0$ \\
+25 & \ref{sec:groupD} & \Leanname{sei_loss_disjoint_threshold} & Disjoint from $[94\%,1]$ iff $\eta>\tfrac{3}{47}$ \\
+26 & \ref{sec:groupD} & \Leanname{sei_six_percent_ratio_overlap} & $\eta=6\%$: supremum $\tfrac{50}{53}>94\%$ (overlap) \\
+27 & \ref{sec:groupD} & \Leanname{sei_critical_ratio_endpoint} & $\eta=\tfrac{3}{47}$: endpoint $\{94\%\}$, image disjoint \\
+28 & \ref{sec:groupD} & \Leanname{sei_eight_percent_ratio_disjoint} & $\eta=8\%$: supremum $\tfrac{25}{27}<94\%$ (disjoint) \\
+29 & \ref{sec:groupD} & \Leanname{lih_competing_branch_fe_ceiling} & $2e^-$ LiH competing branch FE bound \\
+30 & \ref{sec:groupD} & \Leanname{lih_fe_ceiling_strict_anti} & Strict antitonicity in $v_{\mathrm{LiH}}/v_{\mathrm{N}}$ \\
+31 & \ref{sec:groupD} & \Leanname{underpotential_window_width} & Positive Nernst window $\tfrac{RT}{F}\ln(1/a)$ \\
+32 & \ref{sec:groupD} & \Leanname{bulk_li0_vs_underpotential_alloy_separability} & Conditional bulk vs alloy FE separation \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Group E: Exclusion, order separation, and isotope ambiguity (7 declarations)}}\\*
+33 & \ref{sec:groupE} & \Leanname{rat_disjoint_witness_sound} & Rational strict separation $\implies$ disjoint \\
+34 & \ref{sec:groupE} & \Leanname{box_cover_contrapositive_falsification_linear} & Linear additive box-cover exclusion \\
+35 & \ref{sec:groupE} & \Leanname{box_cover_contrapositive_falsification_log} & Log multiplicative box-cover exclusion \\
+36 & \ref{sec:groupE} & \Leanname{robust_low_pressure_order_separation_bound} & Positive $\mathrm{orderGapBound}(t,A,B)$ \\
+37 & \ref{sec:groupE} & \Leanname{uniform_low_pressure_gap_iff} & Uniform low-$P$ gap iff $1-2t-Bt(1-t)>0$ \\
+38 & \ref{sec:groupE} & \Leanname{harmonic_ratio_realization} & Single-mode ZPE realization ($\kappa\gtrless 1$) \\
+39 & \ref{sec:groupE} & \Leanname{single_point_inverse_kie_unidentifiable_zpe} & Single-point inverse KIE ambiguity \\
+\end{longtable}
+}
