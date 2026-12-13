@@ -12,7 +12,8 @@ Mathlib v4.36.0（固定版本，外部）
       │
       ├── GACPersistence          vendor/openai-math-persistence/（vendored，独立编译）
       │
-ChemPaperLib/                     面向域的核心库
+ChemPaperLib/                     面向域的核心库（521 个子模块）
+      │   ├── <Domain>.lean        21 个域聚合入口模块（仅面向下游导入）
       │   ├── <Domain>/            已验证模块，每个科学域一个目录
       │   ├── Meta/                类型化的域、条目类型、状态、公理配置
       │   └── Megatheorems/        已登记上游公理（注册表默认空）
@@ -35,6 +36,28 @@ ChemPaperLib/                     面向域的核心库
 | `ComparatorChallenges/` | 最小导入的自包含陈述，供独立重新证明 |
 | `ChemPaperLib/Megatheorems/` | 唯一允许出现 `axiom` 的位置，须登记并审计 |
 | `vendor/` | 按 commit SHA 固定的第三方代码，参与编译与扫描，但不在本仓重新推导 |
+
+## 域聚合入口与导入边界
+
+`ChemPaperLib/` 中全部 **21** 个非空命名空间——19 个科学域、`Composition` 与 `Meta`（`Megatheorems` 不含 Lean 模块）——各自提供顶层聚合入口文件 `ChemPaperLib/<Domain>.lean`，覆盖全部 **521** 个子模块。`ChemPaperLib/` 内每个模块均使用精确的 `import Mathlib.*` 语句（零处裸 `import Mathlib`）。
+
+**单向导入规则。** 域聚合入口严格面向下游消费者（例如 `import ChemPaperLib.Foundations` 或 `import ChemPaperLib.Kinetics`）。`ChemPaperLib/` 内部子模块与根入口 `ChemPaperLib.lean` 绝不导入任何 `ChemPaperLib/<Domain>.lean` 聚合入口，避免跨无关域产生环状扇入。
+
+`ChemPaperLib/` 内的实测传递闭包规模对比如下：
+
+| 下游导入集合 | 传递子模块数 | 行数（子模块） | 含域聚合入口文件 |
+|---|---:|---:|---:|
+| `Foundations` + `Kinetics` + `ChemicalEngineering` | 100 | 35,984 | 103 个文件 / 36,097 行 |
+| `+ Dynamics.Flow` + `Dynamics.ScalarFlows` | 100 | 35,984 | 103 个文件 / 36,097 行 |
+| `+ 完整 Dynamics` | 112 | 47,946 | 116 个文件 / 48,092 行 |
+
+追加 `Dynamics.Flow` 与 `Dynamics.ScalarFlows` 不增加任何额外模块（二者已被动力学与化工模块传递拉取）；而导入完整 `Dynamics` 域则会多拉入 12 个模块，其中包括 `Dynamics/HopfBifurcation.lean`（3,404 行）。
+
+**共享底座与跨层桥接模块。** 除各学科核心模块外，`ChemPaperLib/` 还提供可复用基础设施与跨层桥接模块：
+
+- `ChemPaperLib/Foundations/Premises.lean`：六个共享符号前提记录（`PositiveTemperature`、`GasConstant`、`BoltzmannConstant`、`FaradayConstant`、`PlanckConstant` 与组合记录 `ThermalState`），各自附带无条件的 `*_nonempty` 非空见证。
+- `ChemPaperLib/Foundations/UnitsBridge.lean`：把 `Foundations/Units.lean` 中的 2019 SI 精确量纲常数桥接到 `Foundations/Premises.lean` 的符号前提记录，同时保持既有定理签名不变。
+- `ChemPaperLib/Composition/` 跨层桥接模块：`ControlReactionBridge.lean`（放热连续搅拌釜反应器的反应平衡与箱体边界内向证书）、`ExperimentalFalsification.lean`（面向 Arrhenius、Nernst、Langmuir 与 Henry 模型的单调/反单调参数区间偏差包络与证伪定理），以及 `MicroMacroBridges.lean`（由 Arrhenius 速率到单点 Boltzmann 占据的 Langmuir 桥接、基于 Eyring 鞍点的反应网络细致平衡，以及由 Flory–Huggins 格点自由能到渗透压与无限稀释 Henry 常数的桥接）。
 
 ## 目录（catalog）
 
@@ -72,7 +95,7 @@ ChemPaperLib/                     面向域的核心库
 
 ## 地基目录
 
-[`catalog/`](../../catalog/README.md) 是与登记簿并列的另一处存储，分开是刻意的。它枚举**拟在所列目标路径上形式化**的经典化学模块：第一版最初覆盖 20 个域共 458 条，目前已有 **245 条毕业**进入 `ChemPaperLib/`，剩余 **213 条待认领**（**639** 条 `key_theorems`），每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及写明适用区制的范围说明。每域一个文件，使不同域的两个认领者不会改到同一文件。格式见 [`catalog/schema.yaml`](../../catalog/schema.yaml)；20 个目录域是 19 个科学域加上 `Composition`——第一层的接口域，其库目录已建立（`ChemPaperLib/Composition/`）。
+[`catalog/`](../../catalog/README.md) 是与登记簿并列的另一处存储，分开是刻意的。它曾枚举**拟在所列目标路径上形式化**的经典化学模块：第一版最初覆盖 20 个域共 458 条，现已有 **455 条毕业**进入 `ChemPaperLib/`、**3 条**标记为超出范围，活跃待认领目标剩余 **0 条**（**0** 条 `key_theorems`）。目录条目给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及写明适用区制的范围说明。每域一个文件，使不同域的两个认领者不会改到同一文件。格式见 [`catalog/schema.yaml`](../../catalog/schema.yaml)；20 个目录域是 19 个科学域加上 `Composition`——第一层的接口域，其库目录已建立（`ChemPaperLib/Composition/`）。
 
 ```yaml
 - id: CAT-THERMO-001
@@ -89,7 +112,7 @@ ChemPaperLib/                     面向域的核心库
 
 **为什么分开。** `formalization.yaml` 保持精小而可机器校验，路线图则可以扩展到数千条，而不至于变成一份无法核验的意图登记。目录服务的三档目标——教材主干 600–800 个模块、研究级基础 1,500–2,500 个模块——见 [`ROADMAP.zh-CN.md`](../../ROADMAP.zh-CN.md)，那里把两种不同的定理计数分开写明。
 
-**`Composition` 在 Wave 3 之前是特例。** 首个 `Composition` 模块（`StoichiometricMonoid`）当时须把 `Composition` 加入 `scripts/check_repo.py` 的 `DOMAINS` 列表与 `formalization.yaml` 的 `domains:` 列表，并建立 `ChemPaperLib/Composition/`。这些步骤已经就位，后续 `Composition` 模块按常规毕业流程处理。权威表述在目录的[毕业一节](../../catalog/README.md#graduating-a-composition-module)。
+**`Composition` 已作为第一层接口域完成登记。** 首个 `Composition` 模块（`StoichiometricMonoid`）已将 `Composition` 加入 `scripts/check_repo.py` 的 `DOMAINS` 列表与 `formalization.yaml` 的 `domains:` 列表，并建立 `ChemPaperLib/Composition/`。相关登记现已就位，所有 `Composition` 模块均按常规路径管理；详见目录的[毕业一节](../../catalog/README.md#graduating-a-composition-module)。
 
 ## 校验链
 
@@ -108,7 +131,7 @@ scripts/verify_axioms.sh  → 对指定声明做 Lean 内核公理审计
 
 物理内容以数据表达，而非散文。依赖近似条件的模块声明一个结构或参数记录——若干域中的 `ModelAssumptions`，以及 `MMParams`、`VHTRates`、`FrumkinAdsorptionNetwork`、`MassAssumptions` 等——其字段承载适用范围约束及其证明义务。定理在该结构上量化，因此结论不会悄悄依赖未声明的物理前提。
 
-`ChemPaperLib/` 现有 **293 个已证核心库模块**，其中 **277 个**带 Lean 模块文档字符串（`/-!`），**268 个**显式声明或记录 `ModelAssumptions`；其余文件的假设体现在定理签名与参数记录里。[`domains.md`](domains.md) 按域汇总。
+`ChemPaperLib/` 现有 **503 个已证核心库条目**（**521 个子模块**），其中 **487 个**已证条目（**496 个**子模块）带 Lean 模块文档字符串（`/-!`），**403 个**已证条目（**404 个**子模块）引用 `ModelAssumptions`，**156 个**子模块带有结构化的 `## ModelAssumptions` 文档串小节（含 320 个含前提模块中的 **100 个，占 31.3%**）。320 个模块中的全部 **337 个**承载前提的结构体均具备同文件公开零参数可满足性见证（**337 / 337 = 100%**），其中 **37 个**继承自 `Foundations/Premises.lean` 共享前提底座。逐结构体的前提审计见 [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md)，逐域汇总见 [`domains.md`](domains.md)。
 
 这一层正是“化学可能错、而 Lean 正确”的地方：一个关于错误模型的、类型正确的定理依然是错的化学。因此陈述、假设结构与文献对照必须在机器检查之外独立审查——见 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)。
 
