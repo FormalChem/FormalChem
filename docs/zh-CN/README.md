@@ -11,7 +11,7 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 
 **Lean / Mathlib 使用者。** [`architecture.md`](architecture.md) 说明层次边界与目录结构；[`verification.md`](verification.md) 给出确切的构建与审计命令；[`PROOFS.md`](../../PROOFS.md) 按全名列出 `proved` 条目的已验证声明。
 
-**审稿人或质疑者。** [`verification.md`](verification.md) 说明内核审计究竟证明了什么、不证明什么；[`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md) 说明在类型检查之外还要求的语义审查。[`ComparatorChallenges/`](../../ComparatorChallenges/README.zh-CN.md) 的存在是为了让头条结论能从最小陈述被重新证明。
+**审稿人或质疑者。** [`verification.md`](verification.md) 说明内核审计究竟证明了什么、不证明什么；[`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 公开 Tier-0 `proved` 条目的独立双模型语义审计记录；[`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md) 说明在类型检查之外还要求的语义审查。[`ComparatorChallenges/`](../../ComparatorChallenges/README.zh-CN.md) 的存在是为了让头条结论能从最小陈述被重新证明。
 
 **贡献者。** [`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md) 讲流程，[`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md) 讲完整性规则，[`domains.md`](domains.md) 告诉你题目归哪个域，[地基目录](../../catalog/README.md) 讲如何新增目录条目或提出新模块：第一版已无活跃目标，需要认领的工作即由你自己先登记的工作。
 
@@ -24,6 +24,7 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 | [`../../PAPERS.zh-CN.md`](../../PAPERS.zh-CN.md) | 12 篇伴随论文（Zenodo DOI、`papers-v0.3` PDF）、13 份 `DERIVATION.md` 推导导读与 6 套 `Papers/` 模块索引 |
 | [`architecture.md`](architecture.md) | 仓库如何分层，每层保证什么 |
 | [`verification.md`](verification.md) | 如何在本地复现全部结论，检查会拦下什么 |
+| [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) | 哪些 Tier-0 `proved` 条目已通过独立双模型语义审计、发现了哪些边界或需修订项、哪些仍待审 |
 | [`domains.md`](domains.md) | 22 个域各自真正证明了什么 |
 | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) | 每条结论依赖哪些前提、前提有多强、前提被违反时哪些结论失效 |
 | [`glossary.md`](glossary.md) | 这里的化学与 Lean 术语是什么含义 |
@@ -39,6 +40,7 @@ FormalChem 的文档按职责拆分：每页只回答一类问题，不重复其
 | 条目、状态、公理配置、已声明定理 | [`formalization.yaml`](../../formalization.yaml) |
 | 地基模块目标、其文献与难度 | [`catalog/domains/<Domain>.yaml`](../../catalog/README.md)，格式见 [`catalog/schema.yaml`](../../catalog/schema.yaml) |
 | 定理级证明索引（按登记簿核对） | [`PROOFS.md`](../../PROOFS.md) |
+| Tier-0 `proved` 条目公开语义审计记录（只追加、双条件自动失效） | [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) |
 | 前提面：逐结构体的假设、层级与见证 | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md)，由 `ChemPaperLib/**/*.lean` 抽取并与 [`formalization.yaml`](../../formalization.yaml) 交叉核对 |
 | 论文、猜想与 comparator 的陈述目标 | [`STATEMENTS.md`](../../STATEMENTS.md) |
 | 已登记公理 | [`ChemPaperLib/Megatheorems/registry.yaml`](../../ChemPaperLib/Megatheorems/registry.yaml) |
