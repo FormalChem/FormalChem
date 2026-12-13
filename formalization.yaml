@@ -1379,6 +1379,58 @@ entries:
           - Papers.NonIdealCRNT.curvature_twoInterm_dir
           - Papers.NonIdealCRNT.curvature_twoInterm_dir_neg_iff
           - Papers.NonIdealCRNT.nonWR_posEquilibrium_not_persistent
+
+  - id: M4-A6
+    title: "Ammonia Synthesis Mechanisms"
+    domain: SurfaceAndCatalysis
+    kind: paper
+    path: Papers/NH3SynthesisMechanisms
+    status: proved
+    axioms: standard_only
+    notes: "In Group A, the b ≥ -2 branch of frumkin_pure_dissoc_order_interval_bounds requires only a > -4 for the interaction parameter, with no upper bound on a. This strictly generalizes the piecewise physical domain in the design specification. The other two branches retain their interval hypotheses. The MvKDegeneracy results hold for every positive natural number ν. Physical applications use ν ∈ {1, 2} for single- and double-vacancy refill. In robust_low_pressure_order_separation_bound the caller supplies the upper bound A on a. The physical model uses A = W_HH. Independent cross-model semantic review passed (0 P0 / 0 P1). The README.zh-CN.md mirror is not yet included."
+    verified_declarations:
+      - module: Papers.NH3SynthesisMechanisms.Statement
+        declarations:
+          - Papers.NH3SynthesisMechanisms.frumkin_equilibrium_exists_unique
+          - Papers.NH3SynthesisMechanisms.frumkin_coverage_cap_iff
+          - Papers.NH3SynthesisMechanisms.frumkin_strict_slope_and_log_deriv
+          - Papers.NH3SynthesisMechanisms.frumkin_pure_dissoc_order_exact
+          - Papers.NH3SynthesisMechanisms.frumkin_pure_dissoc_order_interval_bounds
+          - Papers.NH3SynthesisMechanisms.frumkin_h_assisted_order_exact_and_ceiling
+          - Papers.NH3SynthesisMechanisms.temkin_heterogeneous_pure_dissoc_order_neg
+          - Papers.NH3SynthesisMechanisms.single_site_volcano_ceiling
+          - Papers.NH3SynthesisMechanisms.electrochemical_che_overpotential_floor
+          - Papers.NH3SynthesisMechanisms.bifunctional_minimax_and_breakthrough_iff
+          - Papers.NH3SynthesisMechanisms.bifunctional_tof_general_comparison
+          - Papers.NH3SynthesisMechanisms.bifunctional_tof_beats_sabatier_peak_symmetric
+          - Papers.NH3SynthesisMechanisms.mvk_vacancy_equilibrium_orders
+          - Papers.NH3SynthesisMechanisms.mvk_order_elimination_invariant
+          - Papers.NH3SynthesisMechanisms.mvk_m0_m1_matched_beta_gamma_gap
+          - Papers.NH3SynthesisMechanisms.mvk_m0_shared_kv_identity
+          - Papers.NH3SynthesisMechanisms.mvk_prereduced_transient_nier_separability
+          - Papers.NH3SynthesisMechanisms.sei_fe_from_fluxes
+          - Papers.NH3SynthesisMechanisms.aqueous_her_suppression_and_sei_threshold
+          - Papers.NH3SynthesisMechanisms.loss_ratio_and_share_from_fluxes
+          - Papers.NH3SynthesisMechanisms.loss_ratio_to_share
+          - Papers.NH3SynthesisMechanisms.loss_share_to_ratio
+          - Papers.NH3SynthesisMechanisms.li_sei_parasitic_fe_supremum
+          - Papers.NH3SynthesisMechanisms.sei_ceiling_requires_vanishing_flux
+          - Papers.NH3SynthesisMechanisms.sei_loss_disjoint_threshold
+          - Papers.NH3SynthesisMechanisms.sei_six_percent_ratio_overlap
+          - Papers.NH3SynthesisMechanisms.sei_critical_ratio_endpoint
+          - Papers.NH3SynthesisMechanisms.sei_eight_percent_ratio_disjoint
+          - Papers.NH3SynthesisMechanisms.lih_competing_branch_fe_ceiling
+          - Papers.NH3SynthesisMechanisms.lih_fe_ceiling_strict_anti
+          - Papers.NH3SynthesisMechanisms.underpotential_window_width
+          - Papers.NH3SynthesisMechanisms.bulk_li0_vs_underpotential_alloy_separability
+          - Papers.NH3SynthesisMechanisms.rat_disjoint_witness_sound
+          - Papers.NH3SynthesisMechanisms.box_cover_contrapositive_falsification_linear
+          - Papers.NH3SynthesisMechanisms.box_cover_contrapositive_falsification_log
+          - Papers.NH3SynthesisMechanisms.robust_low_pressure_order_separation_bound
+          - Papers.NH3SynthesisMechanisms.uniform_low_pressure_gap_iff
+          - Papers.NH3SynthesisMechanisms.harmonic_ratio_realization
+          - Papers.NH3SynthesisMechanisms.single_point_inverse_kie_unidentifiable_zpe
+
   - id: Conjecture-Mohar-MedianEigenvalues
     title: "Mohar median eigenvalue conjecture (all d >= 2), connected average-degree disproof, non-projective-plane gaps, and quartic structural bounds"
     domain: Structure
