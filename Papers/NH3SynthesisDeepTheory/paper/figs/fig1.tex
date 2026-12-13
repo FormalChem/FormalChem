@@ -1,0 +1,169 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz,pgfplots}
+\usepgfplotslibrary{fillbetween}
+\pgfplotsset{compat=1.18}
+
+\definecolor{cbblue}{RGB}{32,92,168}
+\definecolor{cbred}{RGB}{180,40,45}
+\definecolor{cbteal}{RGB}{20,130,120}
+\definecolor{cborange}{RGB}{210,120,20}
+\definecolor{cbgray}{RGB}{110,110,110}
+
+\pgfplotsset{
+  paperaxis/.style={
+    width=4.85cm, height=4.65cm,
+    tick label style={font=\scriptsize},
+    label style={font=\footnotesize},
+    title style={font=\footnotesize, yshift=-1pt},
+    legend style={font=\tiny, draw=none, fill=white, fill opacity=0.92, text opacity=1, inner sep=1pt},
+    axis line style={line width=0.45pt},
+    tick style={line width=0.45pt},
+    major tick length=2pt,
+    every axis plot/.append style={line width=0.95pt},
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}
+% ---------------------------------------------------------------- panel (a)
+\begin{axis}[
+  paperaxis,
+  name=axa,
+  xmin=0, xmax=3.0, ymin=38, ymax=84,
+  axis y line*=left,
+  xlabel={excess $\mathrm{H}_2$ equiv.\ $f$ per $\mathrm{N}_2$},
+  ylabel={$\mathrm{FE}_{\mathrm{bio}}$ (\%)},
+  ylabel style={cbblue, yshift=-1pt},
+  yticklabel style={cbblue},
+  title={(a) Nitrogenase $\mathrm{FE}_{\mathrm{bio}}(f)$ \& ATP floor},
+  xtick={0,1,2,3},
+  ytick={40,50,60,70,75,80},
+  clip mode=individual,
+]
+% Simpson & Burris 1984 k=1 (+/-2.4%) and k=2 (+/-4.8%) NH3 FE bands (72.7 +/- 2.4%)
+\fill[cbred!12] (axis cs:0,67.9) rectangle (axis cs:3.0,77.5);
+\fill[cbred!22] (axis cs:0,70.3) rectangle (axis cs:3.0,75.1);
+
+% Hard ceiling 75%
+\addplot[cbblue!70, dotted, line width=0.75pt, forget plot]
+  coordinates {(0,75) (3.0,75)};
+
+% bioFE(f)
+\addplot[cbblue, line width=1.1pt]
+  table[x index=0, y index=1] {../data/fig1a_nitrogenase.dat};
+
+% Simpson & Burris 1984 point at f=0.251 (27.3% H2 -> 72.7% NH3)
+\addplot[cbred, only marks, mark=*, mark size=1.8pt,
+  error bars/.cd, y dir=both, y explicit, error bar style={line width=0.8pt}]
+  coordinates {(0.251,72.7) +- (0,2.4)};
+
+\node[font=\tiny, cbblue, anchor=south west] at (axis cs:0.95,77.6) {ceiling $\mathrm{FE}\le 75\%$};
+\node[font=\tiny, cbred, anchor=north west, align=left, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.8pt]
+  at (axis cs:0.06,62.5) {Simpson \& Burris\\[-1pt]$72.7\pm 2.4\%$ ($k=1,2$)};
+\draw[->, cbred, line width=0.45pt] (axis cs:0.42,62.5) -- (axis cs:0.27,71.2);
+\end{axis}
+
+% Panel (a) right y-axis: ATP floor
+\begin{axis}[
+  paperaxis,
+  at={(axa.south west)}, anchor=south west,
+  xmin=0, xmax=3.0, ymin=14, ymax=30,
+  axis y line*=right,
+  axis x line=none,
+  ylabel={min.\ $\mathrm{ATP}/\mathrm{N}_2$},
+  ylabel style={cborange!85!black, yshift=2pt},
+  yticklabel style={cborange!85!black},
+  ytick={16,20,24,28},
+]
+\addplot[cborange, dashed, line width=1.05pt]
+  table[x index=0, y index=3] {../data/fig1a_nitrogenase.dat};
+\filldraw[cborange] (axis cs:0,16) circle (1.5pt);
+\node[font=\tiny, cborange!85!black, anchor=west] at (axis cs:0.12,15.3) {$\ge 16$ ATP};
+\end{axis}
+
+% ---------------------------------------------------------------- panel (b)
+\begin{axis}[
+  paperaxis,
+  name=axb,
+  at={(axa.east)}, anchor=west, xshift=2.15cm,
+  xmin=-1.0, xmax=1.0, ymin=-0.92, ymax=0.92,
+  xlabel={scaled field $E/M$},
+  ylabel={floor shift $f(E)-f(0)$},
+  ylabel style={yshift=-2pt},
+  title={(b) Non-CHE field trichotomy},
+  xtick={-1,-0.5,0,0.5,1},
+  ytick={-0.8,-0.4,0,0.4,0.8},
+  legend style={at={(0.03,0.03)}, anchor=south west, font=\tiny, draw=none, fill=white, fill opacity=0.92, text opacity=1, inner sep=1pt},
+  legend cell align=left,
+  clip mode=individual,
+]
+\addplot[cbgray, dotted, line width=0.55pt, forget plot] coordinates {(-1,0) (1,0)};
+\addplot[cbgray, dotted, line width=0.55pt, forget plot] coordinates {(0,-0.92) (0,0.92)};
+
+\addplot[cbteal, dashed, line width=1.05pt]
+  table[x index=0, y index=1] {../data/fig1b_nonche.dat};
+\addlegendentry{$\Delta\alpha=0$}
+
+\addplot[cbblue, line width=1.05pt]
+  table[x index=0, y index=2] {../data/fig1b_nonche.dat};
+\addlegendentry{$\Delta\alpha<0$}
+
+\addplot[cbred, line width=1.05pt]
+  table[x index=0, y index=3] {../data/fig1b_nonche.dat};
+\addlegendentry{$\Delta\alpha>0$}
+
+\filldraw[cbblue] (axis cs:0.5,-0.10) circle (1.6pt);
+\filldraw[cbteal] (axis cs:1.0,-0.40) circle (1.6pt);
+\filldraw[cbred]  (axis cs:1.0,-0.80) circle (1.6pt);
+
+\node[font=\tiny, cbblue, anchor=south west] at (axis cs:0.06,0.22) {clipped $c=\mu/|\alpha|$};
+\draw[->, cbblue, line width=0.45pt] (axis cs:0.46,0.20) -- (axis cs:0.50,-0.05);
+\node[font=\tiny, cbred, anchor=east] at (axis cs:0.86,-0.78) {endpoint min.};
+\draw[->, cbred, line width=0.45pt] (axis cs:0.86,-0.78) -- (axis cs:0.96,-0.80);
+\end{axis}
+
+% ---------------------------------------------------------------- panel (c)
+\begin{axis}[
+  paperaxis,
+  name=axc,
+  at={(axb.east)}, anchor=west, xshift=1.55cm,
+  xmin=0, xmax=10.0, ymin=60, ymax=100,
+  axis y line*=left,
+  xlabel={dimensionless time $t$},
+  ylabel={instantaneous $\mathrm{FE}(t)$ (\%)},
+  ylabel style={cbblue, yshift=-1pt},
+  yticklabel style={cbblue},
+  title={(c) Parabolic SEI $\mathrm{FE}(t)$ vs.\ $j_{\mathrm{NH}_3}(t)$},
+  xtick={0,2,4,6,8,10},
+  ytick={60,70,80,90,94.34,100},
+  yticklabels={60,70,80,90,94.3,100},
+  clip mode=individual,
+]
+\addplot[cbblue!70, dotted, line width=0.75pt, forget plot]
+  coordinates {(0,94.3396) (10,94.3396)};
+\addplot[cbblue, line width=1.1pt]
+  table[x index=0, y index=3] {../data/fig1c_dynamic_sei.dat};
+\node[font=\tiny, cbblue, anchor=south east] at (axis cs:9.8,94.7) {strict ceiling $\frac{1}{1+\eta}$};
+\node[font=\tiny, cbblue, anchor=south west] at (axis cs:4.2,82.5) {$\mathrm{FE}(t)\uparrow$};
+\end{axis}
+
+% Panel (c) right y-axis: normalized j_NH3(t)
+\begin{axis}[
+  paperaxis,
+  at={(axc.south west)}, anchor=south west,
+  xmin=0, xmax=10.0, ymin=0.25, ymax=1.08,
+  axis y line*=right,
+  axis x line=none,
+  ylabel={norm.\ current $j_{\mathrm{NH}_3}(t)/j_0$},
+  ylabel style={cbred, yshift=2pt},
+  yticklabel style={cbred},
+  ytick={0.3,0.5,0.7,0.9,1.0},
+]
+\addplot[cbred, dashed, line width=1.05pt]
+  table[x index=0, y index=4] {../data/fig1c_dynamic_sei.dat};
+\node[font=\tiny, cbred, anchor=south east] at (axis cs:9.5,0.44) {$j_{\mathrm{NH}_3}(t)\downarrow$};
+\end{axis}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,118 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{cbblue}{RGB}{32,92,168}
+\definecolor{cbred}{RGB}{180,40,45}
+\definecolor{cbteal}{RGB}{20,130,120}
+\definecolor{cborange}{RGB}{210,120,20}
+\definecolor{cbgray}{RGB}{110,110,110}
+
+\pgfplotsset{
+  paperaxis/.style={
+    width=7.0cm, height=5.55cm,
+    tick label style={font=\scriptsize},
+    label style={font=\small},
+    title style={font=\small},
+    legend style={font=\tiny, draw=none, fill=white, fill opacity=0.93, text opacity=1, inner sep=1pt, row sep=-0.5pt},
+    axis line style={line width=0.45pt},
+    tick style={line width=0.45pt},
+    major tick length=2pt,
+    every axis plot/.append style={line width=0.95pt},
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}
+% ---------------------------------------------------------------- panel (a)
+\begin{axis}[
+  paperaxis,
+  name=axa,
+  xmin=240, xmax=410, ymin=0, ymax=1400,
+  xlabel={hydrogen pressure $P_{\mathrm{H}_2}$ (kPa)},
+  ylabel={co-fed ammonia $P_{\mathrm{NH}_3}$ (Pa)},
+  title={(a) OED-2 v3 iso-vacancy trajectory \& 3$\times$3 grid},
+  xtick={250,300,350,400},
+  ytick={0,300,600,900,1200},
+  legend style={at={(0.50,0.02)}, anchor=south, legend columns=2, column sep=3pt, font=\tiny, draw=cbgray!30, fill=white, fill opacity=0.95, text opacity=1, inner sep=1pt, row sep=-0.5pt},
+  legend cell align=left,
+  clip mode=individual,
+]
+% Iso-Q/Kp contours: 0.05 (red dotted) and 0.02 (gray dashed)
+\addplot[cbred, dotted, line width=0.9pt]
+  table[x index=0, y index=3] {../data/fig4a_oed2_curves.dat};
+\addlegendentry{$Q/K_p = 0.05$}
+
+\addplot[cbgray, dashed, line width=0.8pt]
+  table[x index=0, y index=2] {../data/fig4a_oed2_curves.dat};
+\addlegendentry{$Q/K_p = 0.02$}
+
+% Iso-vacancy matched trajectory
+\addplot[cbblue, line width=1.25pt]
+  table[x index=0, y index=1] {../data/fig4a_oed2_curves.dat};
+\addlegendentry{matched ($0.006975$)}
+
+% Trimmed 3x3 grid points
+\addplot[cbteal, only marks, mark=square*, mark size=1.8pt]
+  table[x index=0, y index=1] {../data/fig4a_oed2_grid.dat};
+\addlegendentry{trimmed $3\times 3$ grid}
+
+% 3 matched trajectory anchor points
+\addplot[cbblue, only marks, mark=*, mark size=2.3pt]
+  table[x index=0, y index=1] {../data/fig4a_oed2_matched_pts.dat};
+
+% Highlight trimmed corner (250 kPa, 1150 Pa, Q/Kp = 0.0471)
+\draw[cbred, line width=0.8pt] (axis cs:250,1150) circle (3.5pt);
+\node[font=\tiny, cbred, anchor=south west, align=left, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.8pt]
+  at (axis cs:268,1245) {trimmed corner ($1150$~Pa), $\max Q/K_p = 0.0471$};
+\draw[->, cbred, line width=0.45pt] (axis cs:269,1248) -- (axis cs:253.5,1155);
+
+\node[font=\tiny, cbblue, anchor=west, align=left, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.8pt]
+  at (axis cs:314,1025) {iso-vacancy $\Delta I_{\mathrm{MvK}}=0.50$\\[-1pt]$P_{\mathrm{NH}_3}=600(P_{\mathrm{H}_2}/306.25)^{3/2}$};
+\draw[->, cbblue, line width=0.45pt] (axis cs:348,965) -- (axis cs:336,705);
+\end{axis}
+
+% ---------------------------------------------------------------- panel (b)
+\begin{axis}[
+  paperaxis,
+  name=axb,
+  at={(axa.east)}, anchor=west, xshift=1.45cm,
+  xmin=2, xmax=38, ymin=0.52, ymax=5.55,
+  xlabel={cumulative simulated readings},
+  ylabel={max precision ratio ($\sigma / \sigma_{\mathrm{target}}$)},
+  title={(b) Dry-lab sequential OED (\texttt{in\_silico\_simulation})},
+  xtick={4,12,20,28,36},
+  ytick={1,2,3,4,5},
+  legend style={at={(0.98,0.97)}, anchor=north east, font=\scriptsize, draw=none, fill=white, fill opacity=0.94, text opacity=1, inner sep=1.2pt},
+  legend cell align=left,
+  clip mode=individual,
+]
+% Convergence threshold ratio = 1.0
+\addplot[black, densely dotted, line width=0.85pt, forget plot]
+  coordinates {(2,1.0) (38,1.0)};
+\node[font=\tiny, black, anchor=north west] at (axis cs:3.2,0.93) {stopping threshold ($\le 1.0$)};
+
+\addplot[cbblue, line width=1.1pt, mark=*, mark size=1.3pt]
+  table[x index=1, y index=2] {../data/fig4b_seq_oed1.dat};
+\addlegendentry{OED-1 Ru $\beta_{\mathrm{H}_2}$ (23 rdgs, $-33\%$)}
+
+\addplot[cbteal, line width=1.1pt, mark=square*, mark size=1.3pt]
+  table[x index=1, y index=2] {../data/fig4b_seq_oed2.dat};
+\addlegendentry{OED-2 MvK $I_{\mathrm{MvK}}$ (36 rdgs, $-37\%$)}
+
+\addplot[cbred, line width=1.1pt, mark=triangle*, mark size=1.5pt]
+  table[x index=1, y index=2] {../data/fig4b_seq_oed3.dat};
+\addlegendentry{OED-3 exchange $J$ (20 rdgs, $-83\%$)}
+
+\addplot[cborange, dashed, line width=1.05pt, mark=diamond*, mark size=1.4pt]
+  table[x index=1, y index=2] {../data/fig4b_seq_multiT_kie.dat};
+\addlegendentry{5-T KIE curv.\ (32 rdgs, $-41\%$)}
+
+\node[font=\scriptsize, cbgray!90!black, anchor=north east, align=right,
+      draw=cbgray!40, rounded corners=1.5pt, fill=white, fill opacity=0.94, text opacity=1, inner sep=2pt]
+  at (axis cs:37.2,3.40) {synthetic Gaussian noise\\[-1pt]154/160 multi-seed conv.\\[-1pt](seeds $1\text{--}40$; not wet-lab)};
+\end{axis}
+\end{tikzpicture}
+\end{document}
