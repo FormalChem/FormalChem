@@ -39,7 +39,7 @@ ChemPaperLib/                     面向域的核心库（521 个子模块）
 
 ## 域聚合入口与导入边界
 
-`ChemPaperLib/` 中全部 **21** 个非空命名空间——19 个科学域、`Composition` 与 `Meta`（`Megatheorems` 不含 Lean 模块）——各自提供顶层聚合入口文件 `ChemPaperLib/<Domain>.lean`，覆盖全部 **521** 个子模块。`ChemPaperLib/` 内每个模块均使用精确的 `import Mathlib.*` 语句（零处裸 `import Mathlib`）。
+`ChemPaperLib/` 中全部 **21** 个非空命名空间——19 个科学域、`Composition` 与 `Meta`（`Megatheorems` 不含 Lean 模块）——各自提供顶层聚合入口文件 `ChemPaperLib/<Domain>.lean`，覆盖全部 **521** 个子模块。`ChemPaperLib/` 内凡直接导入 Mathlib 的模块均使用精确的 `import Mathlib.*` 子模块导入语句（零处裸 `import Mathlib`）。
 
 **单向导入规则。** 域聚合入口严格面向下游消费者（例如 `import ChemPaperLib.Foundations` 或 `import ChemPaperLib.Kinetics`）。`ChemPaperLib/` 内部子模块与根入口 `ChemPaperLib.lean` 绝不导入任何 `ChemPaperLib/<Domain>.lean` 聚合入口，避免跨无关域产生环状扇入。
 

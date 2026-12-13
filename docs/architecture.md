@@ -38,7 +38,7 @@ ChemPaperLib/                     Domain-oriented core library (521 submodules)
 
 ## Domain aggregate entries and import boundaries
 
-Each of the **21** non-empty namespaces in `ChemPaperLib/`—the 19 scientific domains, `Composition`, and `Meta` (`Megatheorems` holds no Lean modules)—provides a top-level aggregate entry file `ChemPaperLib/<Domain>.lean` covering all **521** submodules. Every module under `ChemPaperLib/` uses targeted `import Mathlib.*` statements (`0` bare `import Mathlib` statements).
+Each of the **21** non-empty namespaces in `ChemPaperLib/`—the 19 scientific domains, `Composition`, and `Meta` (`Megatheorems` holds no Lean modules)—provides a top-level aggregate entry file `ChemPaperLib/<Domain>.lean` covering all **521** submodules. Every module under `ChemPaperLib/` that directly imports Mathlib uses targeted `import Mathlib.*` submodule imports (`0` bare `import Mathlib` statements).
 
 **One-way import rule.** Domain aggregate entries exist strictly for downstream consumers (for example `import ChemPaperLib.Foundations` or `import ChemPaperLib.Kinetics`). Internal submodules under `ChemPaperLib/` and the root `ChemPaperLib.lean` never import any `ChemPaperLib/<Domain>.lean` entry, preventing circular fan-in across unrelated domains.
 
