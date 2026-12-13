@@ -1,0 +1,78 @@
+name: Module, Bridge, Paper, or Conjecture Proposal
+description: Propose a new core library module, companion derivation, cross-layer bridge, paper suite, conjecture statement, or comparator challenge.
+title: "[Proposal] "
+labels:
+  - proposal
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Agreeing on the statement and `ModelAssumptions` boundary before proof work avoids re-targeting proofs later. See [`CONTRIBUTING.md`](https://github.com/FormalChem/FormalChem/blob/main/CONTRIBUTING.md) and [`docs/ASSUMPTION_LEDGER.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/ASSUMPTION_LEDGER.md) for repository conventions.
+
+  - type: dropdown
+    id: contribution_track
+    attributes:
+      label: Contribution Track
+      description: Select the contribution track that best fits this proposal.
+      options:
+        - Core library module
+        - Companion derivation / cross-layer bridge
+        - Paper formalization
+        - Conjecture statement
+        - Comparator challenge
+        - Mathlib upstream / maintenance
+    validations:
+      required: true
+
+  - type: input
+    id: target_domain_and_path
+    attributes:
+      label: Target Domain & Path
+      description: Proposed domain and file/directory path (e.g., `ChemPaperLib/<Domain>/<Module>.lean`, `Papers/<PaperSlug>/`, `Conjectures/<Name>/`).
+      placeholder: ChemPaperLib/Thermodynamics/ExampleModule.lean
+    validations:
+      required: true
+
+  - type: textarea
+    id: target_statements
+    attributes:
+      label: Target Theorem Statements
+      description: List the main definitions and theorem statements to be formalized (informal mathematical statements or draft Lean signatures).
+      placeholder: |
+        1. `theorem_one`: ...
+        2. `theorem_two`: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: model_assumptions
+    attributes:
+      label: Explicit `ModelAssumptions` Boundary
+      description: Specify the physical idealizations encoded, the dimensionless validity window (where applicable), what fails when key premises are violated, and which algebraic/structural results remain valid outside that regime.
+      placeholder: |
+        - Physical idealizations: ...
+        - Dimensionless validity window: ...
+        - Failure modes when violated: ...
+        - Regime-independent structural results: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: primary_references
+    attributes:
+      label: Primary Reference(s)
+      description: Cite the authoritative publication(s), textbook section(s), or standard model specification.
+      placeholder: "Author(s), Title, Journal/Publisher, Year, Section/Theorem numbers, DOI/URL."
+    validations:
+      required: true
+
+  - type: textarea
+    id: prerequisites
+    attributes:
+      label: Prerequisites & Shared Premises Check
+      description: List existing `ChemPaperLib.*` modules you will import and any shared premise records from `ChemPaperLib/Foundations/Premises.lean` (`PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, `ThermalState`) or `Foundations/UnitsBridge.lean` you will extend.
+      placeholder: |
+        - `ChemPaperLib.Foundations.Premises` (`ThermalState`)
+        - `ChemPaperLib.<Domain>.<ExistingModule>`
+    validations:
+      required: false

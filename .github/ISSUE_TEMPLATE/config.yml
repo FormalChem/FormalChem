@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Contributing Guide
+    url: https://github.com/FormalChem/FormalChem/blob/main/CONTRIBUTING.md
+    about: Contribution tracks, conventions, and verification workflow for FormalChem.
+  - name: Semantic Audit Registry
+    url: https://github.com/FormalChem/FormalChem/blob/main/docs/SEMANTIC_AUDIT.md
+    about: Public record of independent semantic audits, coverage status, and pending Tier-0 entries.
+  - name: Assumption Ledger
+    url: https://github.com/FormalChem/FormalChem/blob/main/docs/ASSUMPTION_LEDGER.md
+    about: Inventory of ModelAssumptions structures, validity windows, and shared premises.
