@@ -11,55 +11,52 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
    - `infrastructure_module`: audits an unregistered foundational dependency module (`entry_id: null`, e.g., `ChemPaperLib/Foundations/Premises.lean`). Infrastructure records live in their own section at the end of this document and are **never** counted in the `proved` coverage numerator or denominator.
 2. **Append-only versioning (`record_id`)**:
    - Catalog records use `SA-<entry_id>-v<n>` and infrastructure records use `SA-INFRA-<Module>-v<n>`. Existing records are **never edited in place**.
-   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. The `derived_status` column and Coverage Summary below are **static Markdown snapshots evaluated at `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`** (`scripts/check_repo.py` does not parse this file or recompute these fields in CI); they must be recomputed whenever a PR modifies any path in `watched_files`, changes `verified_declarations` in `formalization.yaml` for an audited entry, or appends a new `v<n>` record.
+   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. Starting at `v0.5.0` (PR 4 Commit 1 `59f2109f4c61c52f5e3d5be3102707cbade25d00`), **`scripts/check_repo.py` (`scripts/audit.py`) machine-verifies this ledger in CI** (checking `SA-MIGRATION-v05`, byte-identical preservation of all 319 prior YAML blocks, EN/zh-CN YAML parity, Category C-2 manifest delta, and zero-stale watched-file replay across both repositories). The Coverage Summary below is evaluated at **`59f2109f4c61c52f5e3d5be3102707cbade25d00`** (with the pre-split `a6f0e447` totals preserved clearly as a historical snapshot).
 3. **Dual-condition staleness invalidation rules**:
    - Under these rules, a latest record becomes `stale` (and is removed from the `current` passing numerator upon recomputation) if **either**:
-     1. **Watched-file diff**: `git diff --name-only <audited_commit>..HEAD -- <watched_files>` is non-empty; **or**
-     2. **Declaration-set drift** (mandatory for `catalog_entry`): the entry's `verified_declarations` fully qualified name (FQN) set in `formalization.yaml` at `HEAD` differs by any addition, deletion, or rename from the record's frozen `audited_declarations` snapshot.
-   - **Snapshot non-staleness check (at `a6f0e447`)**: Across all 160 active latest catalog records (142 refreshed or re-audited at `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`, plus 18 unaffected records anchored at `620b4b4b`, `d3ab7113`, or `32cb8005`) and `SA-INFRA-Premises-v2` (anchored at `a6f0e447`), `git diff --name-only <audited_commit>..a6f0e4470e54b9083764becb2a1c4a9040cddfb7 -- <watched_files>` is empty and every `verified_declarations` set in `formalization.yaml` at `a6f0e447` matches `audited_declarations` verbatim. For `M4-A6` (`Papers/NH3SynthesisMechanisms`, refreshed to `v2` at `a6f0e447` after upstream `ChemPaperLib` linter updates), `watched_files` continues to track the 18 suite files from `32cb8005`; the subsequent `README.zh-CN.md` and `paper/*` manuscript introduced in PR #71 lie outside that scope and await a dedicated manuscript audit. Therefore all **161** active latest records (**160** catalog + **1** infrastructure) derive `current` at `a6f0e447` (**0 `stale`**), and all **158** preserved historical records (**157** catalog + **1** infrastructure `SA-INFRA-Premises-v1`) derive `superseded`.
+     1. **Watched-file diff**: `git diff --name-only <audited_commit>..HEAD -- <watched_files>` is non-empty (modulo the bounded deterministic `v0.5.0` migration replay anchored by `SA-MIGRATION-v05` for pre-split records); **or**
+     2. **Declaration-set drift** (mandatory for `catalog_entry`): the entry's `verified_declarations` fully qualified name (FQN) set in `formalization.yaml` at `HEAD` differs by any addition, deletion, or rename from the record's frozen `audited_declarations` snapshot (mapped via `catalog/v05_fqn_map.json` for pre-split records).
+   - **Snapshot non-staleness check (`59f2109f` / `SA-MIGRATION-v05`)**: Across all **34** retained active catalog records in `FormalChem/FormalChem` and all **127** transferred records (`126` catalog + `SA-INFRA-Premises-v2`) now maintained in [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0) (`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`), `scripts/check_repo.py` verifies **0 `stale`** (`Audit: 127 transferred, 34 local, 0 post-migration, 0 stale`). All **158** prior superseded records remain preserved verbatim as `superseded`. (Historical pre-split note at `a6f0e447`: for `M4-A6` [`Papers/NH3SynthesisMechanisms`], `watched_files` tracks the 18 suite files from `32cb8005`; the subsequent `README.zh-CN.md` and `paper/*` manuscript introduced in PR #71 await a dedicated manuscript audit.)
 4. **Dual-blind reconciliation and read-only audit boundary**:
    - Every audited object was reviewed independently without cross-reading by two heterogeneous models (**Claude Opus 5.5** and **GPT-6.2-Astra**) at its recorded `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`, `77c4469cf3285981e6071408a87be529886de6ec`, `620b4b4ba67f82766f1aef1448e9a852e3248c7c`, `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`, `32cb800535f7c9bd7d490d3f010ecb3dfa157940`, `0bedb18d6cedbf4528bdcb960b84d7171f237ed8`, or `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`).
    - Each record prints both individual verdicts verbatim (`auditors.claude_opus_5_5`, `auditors.gpt_6_2_astra`) and computes the conservative joint `verdict` as the stricter of the two (`needs_revision` > `verified_with_caveats` > `verified_faithful`).
-   - For all 160 registered `catalog_entry` records, the `standard_only` axiom profile is certified by repository CI on `audited_commit` (`scripts/check_repo.py` → `scripts/verify_axioms.sh`). None of the blind semantic review sessions rebuilt the repository or re-ran `scripts/verify_axioms.sh`; during the initial pilot (5 entries + `Foundations/Premises.lean`), the GPT-6.2-Astra session additionally ran read-only `lean --stdin` `#print axioms` queries and a `Lean.collectAxioms` scan across all 108 constants in `ChemPaperLib.Foundations.Premises` (all 6 invocations exited `0` with axiom union `{propext, Classical.choice, Quot.sound}`).
+   - For all registered `catalog_entry` records, the `standard_only` axiom profile is certified by repository CI on `audited_commit` (`scripts/check_repo.py` → `scripts/verify_axioms.sh`). None of the blind semantic review sessions rebuilt the repository or re-ran `scripts/verify_axioms.sh`; during the initial pilot (5 entries + `Foundations/Premises.lean`), the GPT-6.2-Astra session additionally ran read-only `lean --stdin` `#print axioms` queries and a `Lean.collectAxioms` scan across all 108 constants in `ChemPaperLib.Foundations.Premises` (all 6 invocations exited `0` with axiom union `{propext, Classical.choice, Quot.sound}`).
 5. **Standing `watched_files` and admission policy**:
    - **Suite-local `watched_files` scope**: `watched_files` tracks only module- or suite-local Lean sources, direct internal Lean dependencies, suite-local documentation and manuscripts (`.md`, `.tex`, local manifests/scripts), and pinned toolchain manifests (`lake-manifest.json`, `lean-toolchain`). Repository-wide generated or aggregate indexes (`PAPERS.md`, `PAPERS.zh-CN.md`, `README.md`, `README.zh-CN.md`, `PROOFS.md`, `STATEMENTS.md`, `docs/domains.md`) are excluded so unrelated catalog edits do not trigger false staleness; declaration-set drift remains enforced against `formalization.yaml` (`verified_declarations`).
    - **Admission expectation for new suites**: Newly ingested frontier suites and flagship catalog entries are expected to carry independent dual-blind semantic audit records upon admission so repository semantic-audit coverage does not regress as the catalog grows.
 
 ## Coverage Summary
 
-Repository-wide semantic audit coverage at **`a6f0e447`** spans **160 / 525 (30.5%)** `proved` catalog entries covering **3,650 / 11,026 (33.1%)** registered declarations across [`formalization.yaml`](../formalization.yaml). Only latest full-declaration records (`scope ∈ {full_registered_decls, delta_remediation_and_linter_refresh, delta_linter_and_docstring_refresh}` chained to a prior full-declaration audit), with `verdict ∈ {verified_faithful, verified_with_caveats}` and `derived_status: current`, count toward the passing numerator.
+At **`v0.5.0`** (anchored to PR 4 Commit 1 **`59f2109f`** and [`SA-MIGRATION-v05`](#sa-migration-v05)), the 136 audited core modules (**126** catalog entries / **2,300** theorems, **100.0% passing**, plus `SA-INFRA-Premises-v2`) moved upstream to [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/SEMANTIC_AUDIT.md) (`bfd1d9fc`). Within **`FormalChem/FormalChem`** (`formalization.yaml`, **400** `proved` entries / **8,762** registered declarations), retained semantic audit coverage stands at **34 / 400 (8.5%)** `proved` entries covering **1,350 / 8,762 (15.4%)** registered declarations (**27** passing, **7** unresolved `needs_revision` preserved strictly without clearing, **0** `stale`, **366** `pending`; newly added paper suite `M4-A7` [`Papers/NH3SynthesisDeepTheory/`, 36 decls] remains explicitly unaudited pending an independent dual-blind `v1` review).
 
-| Metric | Count | Share | Notes |
+| Metric (`FormalChem/FormalChem`, post-split at `59f2109f`) | Count | Share | Notes |
 |---|---:|---:|---|
-| Repository `proved` catalog denominator | **525** | 100.0% | 503 `core_library` + 14 `conjecture` + 7 `paper` + 1 `comparator` (11,026 registered declarations) |
-| Repository `proved` entries audited (full-declaration scope, non-stale at `a6f0e447`) | **160** | **30.5%** | **153** passing + **7** `needs_revision` (**0** `stale`) |
-| Registered declarations audited (160 distinct entries) | **3,650** | **33.1%** | 1,314 Priority Baseline + 2,336 expansion; 100% FQN-matched to `formalization.yaml` at `a6f0e447` |
-| `current` passing (`verified_faithful` + `verified_with_caveats`) | **153** | **95.6%** of audited (29.1% of catalog) | **79** `verified_faithful` + **74** `verified_with_caveats` |
-| `needs_revision` (current, excluded from passing numerator) | **7** | **4.4%** of audited | All 7 are documentation, docstring, README, or catalog-wording catches (**0** broken Lean proofs, **0** forbidden tokens); see queue below |
-| Priority / High-Impact Baseline (historical 39-entry roster) | **39 / 39** | **100.0%** | **39 / 39 (100.0%)** passing (**11** `verified_faithful` + **28** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`) |
-| Top-50 Core Hubs | **50 / 50** | **100.0%** | **50 / 50 (100.0%)** passing (**32** `verified_faithful` + **18** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`; 1,023 decls) |
-| Stable Core Candidate Entries (`Chemlib`, refactored at `a6f0e447`) | **126 / 126** | **100.0%** | **126 / 126 (100.0%)** passing (**69** `verified_faithful` + **57** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`; 2,300 decls) |
-| Stratified 10% unbiased random sample (`seed = 20261213`, `core_library`) | **43** | **88.4%** passing | **38 / 43** passing (**23** `verified_faithful` + **15** `verified_with_caveats`) + **5** `needs_revision` (808 decls; 0 broken proofs, 0 vacuous theorems, 0 forbidden tokens) |
-| `pending` (remaining unaudited `proved` entries) | **365** | **69.5%** | 364 `core_library` + 1 `comparator` (`M1-GAC-Comparator`) |
+| Platform `proved` catalog denominator | **400** | 100.0% | 377 `core_library` (`FormalChem/*`) + 14 `conjecture` + 8 `paper` (incl. `M4-A7`) + 1 `comparator` (8,762 registered declarations) |
+| Platform `proved` entries audited (retained, non-stale at `59f2109f`) | **34** | **8.5%** | **27** passing + **7** `needs_revision` (**0** `stale`) |
+| Registered declarations audited (34 retained entries) | **1,350** | **15.4%** | 966 `conjecture` + 115 `paper` + 269 `core_library`; 100% FQN-matched to `formalization.yaml` |
+| `current` passing (`verified_faithful` + `verified_with_caveats`) | **27** | **79.4%** of audited (6.8% of platform) | **10** `verified_faithful` + **17** `verified_with_caveats` |
+| `needs_revision` (current, excluded from passing numerator) | **7** | **20.6%** of audited | 5 incubation `core_library` + 1 `paper` (`M1-A1`) + 1 `conjecture` (`Conjecture-Clar-ZZ-Unimodality`); preserved untouched |
+| `pending` (remaining unaudited platform `proved` entries) | **366** | **91.5%** | 364 incubation `core_library` + 1 `paper` (`M4-A7`, awaiting independent `v1` audit) + 1 `comparator` (`M1-GAC-Comparator`) |
 | `partial_scope` | **0** | 0.0% | None |
-| `stale` | **0** | 0.0% | Zero watched-file or declaration-set drift across all 161 active records (160 catalog + 1 infrastructure) at `a6f0e447` |
-| `superseded` | **158** | — | 15 pre-`a6f0e447` `v1` records + 142 catalog records (`v1`/`v2`) + 1 infrastructure record (`SA-INFRA-Premises-v1`) superseded at `a6f0e447` |
-| Infrastructure module records (excluded from `proved` ratio) | **1** | — | `SA-INFRA-Premises-v2` (`verified_faithful`, `current`, 12 top-level declarations; `SA-INFRA-Premises-v1` preserved as `superseded`) |
-| Total appended records in registry | **319** | — | 176 historical records + 143 appended records at `a6f0e447` (142 catalog + 1 infrastructure) |
+| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (`Audit: 127 transferred, 34 local, 0 post-migration, 0 stale`) |
+| Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls), excluded from platform numerator/denominator |
+| Combined two-repo ecosystem (`chemlib` + `FormalChem`) | **160 / 526** | **30.4%** | **153 / 160 (95.6%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **7** `needs_revision`, **0** `stale` (3,650 / 11,062 decls = 33.0%) |
+| `superseded` historical records preserved verbatim | **158** | — | 157 historical catalog records + `SA-INFRA-Premises-v1` (all 319 pre-split YAML blocks preserved byte-for-byte) |
+| Total appended YAML blocks in registry | **320** | — | 319 pre-split historical blocks + `SA-MIGRATION-v05` (block #320) |
 
-### Coverage Breakdown by Catalog Kind (`formalization.yaml`, `status: proved`)
+### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `59f2109f`)
 
 | Catalog Kind | Audited / Total Entries | Entry Coverage | Audited / Total Decls | Decl Coverage | `verified_faithful` | `verified_with_caveats` | `needs_revision` | Passing Rate (of Audited) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `conjecture` | **14 / 14** | **100.0%** | **966 / 966** | **100.0%** | 1 | 12 | 1 | **92.9%** (13/14) |
-| `paper` | **7 / 7** | **100.0%** | **115 / 115** | **100.0%** | 3 | 3 | 1 | **85.7%** (6/7) |
-| `core_library` | **139 / 503** | **27.6%** | **2,569 / 9,944** | **25.8%** | 75 | 59 | 5 | **96.4%** (134/139) |
+| `paper` | **7 / 8** | **87.5%** | **115 / 151** | **76.2%** | 3 | 3 | 1 | **85.7%** (6/7) |
+| `core_library` (`FormalChem/*`) | **13 / 377** | **3.4%** | **269 / 7,644** | **3.5%** | 6 | 2 | 5 | **61.5%** (8/13) |
 | `comparator` | **0 / 1** | **0.0%** | **0 / 1** | **0.0%** | 0 | 0 | 0 | — |
-| **Total (`proved`)** | **160 / 525** | **30.5%** | **3,650 / 11,026** | **33.1%** | **79** | **74** | **7** | **95.6%** (153/160) |
+| **Total (`FormalChem/FormalChem` `proved`)** | **34 / 400** | **8.5%** | **1,350 / 8,762** | **15.4%** | **10** | **17** | **7** | **79.4%** (27/34) |
 
-> **Snapshot Summary (`a6f0e447`)**: Full-repository independent dual-blind semantic audit coverage stands at **160 / 525 (30.5%)** `proved` entries (**3,650 / 11,026 = 33.1%** registered declarations), with **153 / 160 (95.6%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **7** remaining `needs_revision` (all documentation/catalog/README wording catches with zero broken Lean proofs), and **0** `stale`. Coverage reaches **100.0%** of all `proved` `conjecture` suites (**14 / 14**), **100.0%** of all `paper` suites (**7 / 7**), **100.0%** passing across the **39 / 39** Priority / High-Impact Baseline, **100.0%** passing across all **50 / 50** Top-50 Core Hubs (**32** `verified_faithful` + **18** `verified_with_caveats`, 1,023 decls), **100.0%** passing across all **126 / 126** stable core candidate entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls), and **139 / 503 (27.6%)** of `core_library` (including 19/19 Core Dependency-Closure modules [303 decls] and 38/43 = 88.4% passing in the Stratified 10% unbiased random sample [808 decls]).
+> **Historical Pre-Split Snapshot (`a6f0e447`, single-repo `ChemPaperLib` before PR #76 `M4-A7` and the `v0.5.0` split)**: Pre-split coverage stood at **160 / 525 (30.5%)** `proved` entries (**3,650 / 11,026 = 33.1%** registered declarations), with **153 / 160 (95.6%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **7** `needs_revision`, and **0** `stale` (including 39/39 Priority Baseline, 50/50 Top-50 Core Hubs, 126/126 `Chemlib` core entries now transferred to `FormalChem/chemlib@v0.5.0`, and 38/43 = 88.4% in the Stratified 10% random sample).
 
-## Master Index of Audited Catalog Entries (160)
+## Master Index of Audited Catalog Entries (Historical Pre-Split Roster: 160 = 126 Transferred to `chemlib` + 34 Retained)
 
 ### Priority Baseline Cohort (39 — 100.0% Passing)
 
@@ -21818,4 +21815,165 @@ scripts/verify_axioms.sh --check-statement ChemPaperLib.Foundations.Premises \
   ChemPaperLib.Foundations.Premises.FaradayConstant \
   ChemPaperLib.Foundations.Premises.PlanckConstant \
   ChemPaperLib.Foundations.Premises.ThermalState
+```
+
+---
+
+## v0.5 Two-Repository Migration Anchor (`SA-MIGRATION-v05`)
+
+At `v0.5.0`, the 136 audited core modules (126 catalog entries plus `Chemlib.Foundations.Premises`) moved to the standalone upstream repository [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0) (commit `bfd1d9fcc46d67267227fca396dc75a4eaf81e15`, annotated tag `88d0faff026cc334b23c5bd804cbddceb53a351d`), while the remaining 385 incubation modules, 8 paper suites, 15 conjectures, and 8 comparator challenges stay in `FormalChem/FormalChem` under `FormalChem.*`.
+
+- **Historical records preserved verbatim**: all **319** prior YAML blocks above remain byte-for-byte unchanged.
+- **Transferred to `FormalChem/chemlib@v0.5.0`**: **126** catalog entries (69 `verified_faithful`, 57 `verified_with_caveats`, 0 `needs_revision`) + `SA-INFRA-Premises-v2` = **127** records, now maintained in `FormalChem/chemlib/docs/SEMANTIC_AUDIT.md`.
+- **Retained in `FormalChem/FormalChem`**: **34** latest catalog records (**10** `verified_faithful`, **17** `verified_with_caveats`, **7** unresolved `needs_revision` preserved strictly without clearing), **0** `stale`. Newly added paper suite `M4-A7` (`Papers/NH3SynthesisDeepTheory/`) remains explicitly unaudited pending an independent dual-blind `v1` review.
+
+### SA-MIGRATION-v05
+
+```yaml
+record_id: SA-MIGRATION-v05
+migration_commit: 59f2109f4c61c52f5e3d5be3102707cbade25d00
+upstream_repo: FormalChem/chemlib
+upstream_rev: v0.5.0
+upstream_tag_sha: 88d0faff026cc334b23c5bd804cbddceb53a351d
+upstream_commit: bfd1d9fcc46d67267227fca396dc75a4eaf81e15
+module_map_sha256: 878ed4527b74c74d336d4837044251aaff71a59458f5a686bc03dc9105facbf7
+fqn_map_sha256: 693ab3014c3c960c6269b4a223763d61ddac879a92829fc5d744308b3abe96ce
+manifest_before_sha256: 1b0916bda8adaaee16a4ba20a93f1892c3551fc1397a26fe4db54078d77e58e1
+manifest_after_sha256: 4fef9531c109caa7b77094b385707ede2e6ed2efcc3751cda9765e8f5224df9e
+migrated_to_repo: FormalChem/chemlib
+migrated_records:
+- SA-CORE-FOUND-01-v2
+- SA-CORE-META-01-v2
+- SA-Electrochemistry-TafelIdentifiability-v2
+- SA-INFRA-Premises-v2
+- SA-M1-A3-v2
+- SA-M1-ButlerVolmer-v2
+- SA-M1-Flow-v2
+- SA-M1-MassAction-v2
+- SA-M1-Network-v2
+- SA-M1-Simplex-v2
+- SA-M2-Farkas-v2
+- SA-M2-GibbsDuhem-v2
+- SA-M2-GibbsPhaseRule-v3
+- SA-M2-LegendreStability-v2
+- SA-M2-Stoichiometry-v2
+- SA-M3-AcidBase-v2
+- SA-M3-BoltzmannGibbs-v2
+- SA-M3-Chromatography-v3
+- SA-M3-DecayChains-v2
+- SA-M3-FloryHuggins-v2
+- SA-M3-IdealGasAndEnsembles-v2
+- SA-M3-IsotopeAndStability-v2
+- SA-M3-Marcus-v2
+- SA-M3-MolecularGraph-v2
+- SA-M3-Reactors-v2
+- SA-M3-Transport-v2
+- SA-M3-VariationalPrinciple-v2
+- SA-M4-W1-ArrheniusLaw-v2
+- SA-M4-W1-Equipartition-v2
+- SA-M4-W1-HeatExchangerLMTD-v2
+- SA-M4-W1-IdealSolutionMixing-v2
+- SA-M4-W1-LangmuirIsotherm-v2
+- SA-M4-W1-NernstEquation-v2
+- SA-M4-W1-SpinHalf-v3
+- SA-M4-W1-StokesEinstein-v2
+- SA-M4-W10-AvramiKinetics-v2
+- SA-M4-W10-BornLandeLattice-v2
+- SA-M4-W10-CatalyticCycle-v2
+- SA-M4-W10-DiffusionControlled-v2
+- SA-M4-W10-EleyRideal-v2
+- SA-M4-W10-OsmoticVirial-v2
+- SA-M4-W10-RadiativeForcing-v2
+- SA-M4-W10-WettingCapillarity-v2
+- SA-M4-W11-ProteinLigandBindingAdair-v2
+- SA-M4-W11-SolventExtractionDistribution-v2
+- SA-M4-W12-BatteryThermodynamics-v2
+- SA-M4-W12-ImplicitSolvationContinuum-v2
+- SA-M4-W12-NagumoTangency-v2
+- SA-M4-W12-NudgedElasticBand-v2
+- SA-M4-W12-QMMMEnergyPartitioning-v2
+- SA-M4-W13-PhaseBoundaryClapeyron-v2
+- SA-M4-W14-StarkEffect-v2
+- SA-M4-W15-MarsVanKrevelen-v2
+- SA-M4-W15-MetalDispersion-v2
+- SA-M4-W15-MotzkinTransposition-v2
+- SA-M4-W15-TemkinIsotherm-v2
+- SA-M4-W15-WymanLinkage-v2
+- SA-M4-W16-EyringTST-v2
+- SA-M4-W16-FowlerGuggenheim-v2
+- SA-M4-W16-KineticIsotopeEffect-v2
+- SA-M4-W16-TransitionStateTheory-v3
+- SA-M4-W2-BurnsideOrbits-v2
+- SA-M4-W2-HammettEquation-v3
+- SA-M4-W2-JensenConvexity-v2
+- SA-M4-W2-LogisticGrowth-v2
+- SA-M4-W2-RadiocarbonDating-v2
+- SA-M4-W2-RotationalSpectrum-v2
+- SA-M4-W3-CollisionTheory-v2
+- SA-M4-W3-CompetitiveLangmuir-v2
+- SA-M4-W3-DeterminantExpansion-v2
+- SA-M4-W3-LeverRule-v2
+- SA-M4-W3-StoichiometricMonoid-v2
+- SA-M4-W3-TafelKinetics-v2
+- SA-M4-W5-AngularMomentum-v2
+- SA-M4-W5-ArrheniusLaw-v2
+- SA-M4-W5-DegreeSequences-v2
+- SA-M4-W5-DulongPetit-v2
+- SA-M4-W5-ElectrochemicalPotential-v2
+- SA-M4-W5-FickDiffusion-v2
+- SA-M4-W5-FirstIntegrals-v2
+- SA-M4-W5-FirstOrderRateLaws-v2
+- SA-M4-W5-HenryLaw-v3
+- SA-M4-W5-KoopmansIonization-v2
+- SA-M4-W5-LinearSystems-v2
+- SA-M4-W5-MaxwellRelations-v2
+- SA-M4-W5-MicrocanonicalEnsemble-v2
+- SA-M4-W5-PetriNet-v2
+- SA-M4-W5-ScalarFlows-v2
+- SA-M4-W5-SlaterDeterminant-v2
+- SA-M4-W5-WiringDiagrams-v2
+- SA-M4-W6-RandomWalkDiffusion-v2
+- SA-M4-W7-LatticeClosureIteration-v2
+- SA-M4-W7-RadiationAttenuation-v2
+- SA-M4-W8-CarbocationHyperconjugationStability-v2
+- SA-M4-W9-ActivityCoefficients-v2
+- SA-M4-W9-CourantFischer-v2
+- SA-M4-W9-DebyeHuckelActivity-v2
+- SA-M4-W9-EinsteinCoefficients-v2
+- SA-M4-W9-EinsteinHeatCapacity-v2
+- SA-M4-W9-FreelyJointedChain-v2
+- SA-M4-W9-MatrixTree-v2
+- SA-M4-W9-OpenNetworks-v2
+- SA-M4-W9-PerronFrobenius-v2
+- SA-M4-W9-VibrationalNormalModes-v2
+- SA-M5-W19-AdjacencySpectrum-v2
+- SA-M5-W19-BrillouinTheorem-v2
+- SA-M5-W19-BubbleDewPoint-v2
+- SA-M5-W19-DetailedBalance-v2
+- SA-M5-W19-IsingChain-v2
+- SA-M5-W19-PerturbationSeries-v2
+- SA-M5-W19-PlaceInvariants-v2
+- SA-M5-W19-ReversibleFirstOrder-v2
+- SA-M5-W19-SymmetricMonoidalNetworks-v2
+- SA-M5-W20-GaussianIntegrals-v2
+- SA-M5-W20-GibbsHelmholtz-v2
+- SA-M5-W20-TInvariants-v2
+- SA-M5-W21-FluorescenceAnisotropy-v2
+- SA-M5-W21-TermSymbols-v2
+- SA-M5-W25-ThermalDesorption-v2
+- SA-M5-W26-ChemicalEquilibrium-v2
+- SA-M5-W26-SachsTheorem-v2
+- SA-M5-W27-EquilibriumFromKinetics-v2
+- SA-M5-W27-FlashCalculation-v2
+- SA-M5-W28-RelaxationStability-v2
+- SA-M5-W33-DetailedBalance-v2
+- SA-M5-W34-ClapeyronEquation-v2
+- SA-M5-W34-VanTHoffEquation-v2
+retained_records_summary:
+  total: 34
+  verified_faithful: 10
+  verified_with_caveats: 17
+  needs_revision: 7
+  unaudited_new_suites:
+  - M4-A7
 ```
