@@ -27,7 +27,7 @@ Artefact & Content \\
 \texttt{ne\_continuum\_cert/} \newline \texttt{verify\_finite\_z\_chain.py}
   & replay script \\
 \texttt{Lean/*.lean}
-  & four Lean~4.34.1 modules, 3{,}607 lines, 149 theorems \\
+  & four Lean~4.36.0 modules, 3{,}607 lines, 149 theorems \\
 \texttt{Lean/.olean/*.build.log}, \newline \texttt{*.verify-axioms.log}
   & compilation and axiom-audit logs \\
 \texttt{chf\_power/*.json}
@@ -45,13 +45,16 @@ All steps are single-threaded, CPU-only, and use no GPU or cluster resource.
 
 {\footnotesize
 \begin{verbatim}
-# 1) Lean compilation and axiom audit (4 modules)
-mkdir -p /tmp/muller_lean
-lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false \
-  -o /tmp/muller_lean/MullerQ2NeonContinuum.olean \
-  Conjectures/MullerQ2Atomic/Lean/MullerQ2NeonContinuum.lean
-LEAN_PATH=/tmp/muller_lean:$(lake env printenv LEAN_PATH) \
-  ./scripts/verify_axioms.sh MullerQ2NeonContinuum
+# 1) Lean compilation, axiom audit, and full repository check (4 modules)
+lake build Conjectures.MullerQ2Atomic.Main
+bash scripts/verify_axioms.sh --profile standard_only \
+  Conjectures.MullerQ2Atomic.MullerQ2NeonContinuum \
+  MullerQ2NeonContinuum.muller_q2_neon_continuum_disproof \
+  MullerQ2NeonContinuum.NeonContinuumModel.muller_lower \
+  MullerQ2NeonContinuum.NeonContinuumModel.exact_upper \
+  MullerQ2NeonContinuum.finite_charge_cutoff \
+  MullerQ2NeonContinuum.neon_continuum_model_nonvacuous
+python3 -B scripts/check_repo.py
 
 # 2) 105-digit Sturmian interval certificate (~20 min, one core)
 cd Conjectures/MullerQ2Atomic/ne_continuum_cert
@@ -64,7 +67,7 @@ python3 -B verify_finite_z_chain.py   # expect 277 / 79 checks, 0 violations
 \end{verbatim}
 }
 
-The Lean toolchain is \texttt{leanprover/lean4:v4.34.1}; the exploratory Python requires
+The Lean toolchain is \texttt{leanprover/lean4:v4.36.0}; the exploratory Python requires
 PySCF~2.11, NumPy~2.5 and SciPy~1.18 as recorded in the scan receipts. Regeneration of the
 two certificates was performed independently several times with byte-identical results. This
 manuscript uses only \texttt{pdflatex}-compatible packages and compiles cleanly (no errors,

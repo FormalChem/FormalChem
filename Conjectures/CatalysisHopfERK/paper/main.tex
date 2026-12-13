@@ -184,7 +184,7 @@ and a $32$-module Lean~4 formalization that covers all of these conclusions.
       with three positive steady states, exactly two of them stable, plus the
       matching upper bounds, confirm Conjecture~5.10 for the
       $17$-reaction subnetwork.
-\item \textbf{Complete formalization.} All of the above is proved in Lean~4.34.1
+\item \textbf{Complete formalization.} All of the above is proved in Lean~4.36.0
       with Mathlib, in $32$ modules and eight main theorems, with no
       \texttt{sorry} and no axioms beyond \texttt{propext},
       \texttt{Classical.choice} and \texttt{Quot.sound}. The stability of each
@@ -1009,7 +1009,7 @@ exhaust the stable set, so that the characterization is a biconditional.
 
 \subsection{Scope and architecture}
 
-Every theorem stated above is proved in Lean~4.34.1 with Mathlib. The
+Every theorem stated above is proved in Lean~4.36.0 with Mathlib. The
 development consists of $32$ modules in six layers (Table~\ref{tab:modules}),
 living under \path{Conjectures/CatalysisHopfERK/ERK}; the sources are
 archived with this submission and made available via the FormalChem repository
@@ -1114,27 +1114,15 @@ exhausts the class and its stable subset\\
 \subsection{Reproduction and axiom audit}
 
 With the archived sources in place and the library dependency
-\texttt{ChemPaperLib} built, the $32$ modules are compiled in topological order
-by the project's serialized build queue (\texttt{build\_queue.sh}, which uses
-\texttt{flock} to serialize the Lean invocations):
+\texttt{ChemPaperLib} built, the $32$ ERK modules (together with the companion
+\texttt{FeliuKaihnsa} suite) are compiled via Lake:
 \begin{verbatim}
-for m in Defs ODE Reduction Elimination Quadratic PhysicalBranch \
-         CurveDifferentiation Degree Stoichiometry Jacobian JacobianEntries \
-         Frames Gershgorin IntervalMatrix RootIntervals WitnessFull \
-         FullPolynomialMatrix FullStability KineticMinor WitnessKonZero \
-         KonZeroPolynomialMatrix KonZeroStability NegativeBranch Nonphysical \
-         StableWitnesses Sharpness StabilitySign Tangents Slope StableCount \
-         UpperBound Statement; do
-  CRNT_LAKE_JOBS=2 CRNT_LEAN_THREADS=1 ./scripts/build_queue.sh lake env lean \
-    -R Conjectures \
-    -o .lake/build/lib/lean/CatalysisHopfERK/ERK/$m.olean \
-    Conjectures/CatalysisHopfERK/ERK/$m.lean
-done
+lake build Conjectures.CatalysisHopfERK.Main
 \end{verbatim}
-The eight main statements are then audited by \texttt{verify\_axioms.sh}:
+The eight main ERK statements are then audited by \texttt{scripts/verify\_axioms.sh}:
 \begin{verbatim}
-CRNT_LAKE_JOBS=2 CRNT_LEAN_THREADS=1 ./scripts/verify_axioms.sh \
-  CatalysisHopfERK.ERK.Statement \
+bash scripts/verify_axioms.sh --profile standard_only \
+  Conjectures.CatalysisHopfERK.ERK.Statement \
   CatalysisHopfERK.ERK.erkFull_five_posEquilibria \
   CatalysisHopfERK.ERK.erkFull_atMost_five_posEquilibria \
   CatalysisHopfERK.ERK.erkFull_atMost_three_stable_posEquilibria \
@@ -1144,16 +1132,16 @@ CRNT_LAKE_JOBS=2 CRNT_LEAN_THREADS=1 ./scripts/verify_axioms.sh \
   CatalysisHopfERK.ERK.erkKonZero_atMost_two_stable_posEquilibria \
   CatalysisHopfERK.ERK.erkKonZero_attains_three_posEquilibria_two_stable
 \end{verbatim}
-The first argument names the target module; for each subsequent name the
-script checks that the declaration is a theorem originating in that module and
-then prints and audits its transitive axiom set against the whitelist
-\texttt{\{propext, Classical.choice, Quot.sound\}} (when the optional
-\texttt{--statement-module} flag is also supplied, it additionally verifies
-definitional equality against the frozen specification module). The recorded run
-reports eight times \texttt{[propext,
-Classical.choice, Quot.sound]} and ends with \texttt{PASS: 8 declaration(s)}. A
-search of the directory finds no \texttt{sorry}, \texttt{admit},
-\texttt{native\_decide} or \texttt{axiom} declaration.
+Under \texttt{--profile standard\_only}, the first positional argument names the
+target module; for each subsequent declaration name the script builds the module,
+checks that the declaration is a theorem defined in that module, prints
+\texttt{[standard\_only]} together with its transitive axiom set, and fails if
+any axiom lies outside the whitelist
+\texttt{\{propext, Classical.choice, Quot.sound\}}, exiting with status~$0$ once
+every requested declaration has been checked. The recorded run prints
+\texttt{[propext, Classical.choice, Quot.sound]} for all eight declarations and
+exits with status~$0$. A search of the directory finds no \texttt{sorry},
+\texttt{admit}, \texttt{native\_decide} or \texttt{axiom} declaration.
 
 \subsection{What is and is not verified}
 
@@ -1269,11 +1257,11 @@ This work was developed within the FormalChem project
 (\url{https://github.com/FormalChem/FormalChem}) with substantial collaborative
 assistance from the AI models \textbf{Gemini, Claude, and GPT}: Gemini
 coordinated task decomposition and verification workflows, GPT carried out
-symbolic elimination, numerical witness discovery, and Lean~4.34.1 proof
+symbolic elimination, numerical witness discovery, and Lean~4.36.0 proof
 engineering as well as independent manuscript auditing, and Claude performed
 independent cross-model Lean~4 semantic auditing and manuscript drafting. All
 mathematical theorems and stability certificates are independently machine
-checked by the Lean~4.34.1 kernel with standard axioms only
+checked by the Lean~4.36.0 kernel with standard axioms only
 (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). In
 accordance with bioRxiv policy, the human author (Keqin Hu, Oasis Era) bears
 full academic responsibility for the correctness, integrity, and presentation
@@ -1379,21 +1367,23 @@ is positive because $z,y,A,B,H>0$.
 
 \section{Reproducibility}\label{app:repro}
 
-The Lean sources and accompanying Python scripts are archived in the FormalChem
-repository at \url{https://github.com/FormalChem/FormalChem}. All modules are
-compiled with the project toolchain (\path{leanprover/lean4:v4.34.1} and
-Mathlib~\texttt{v4.34.1}) via \path{scripts/build_queue.sh} and audited with
-\path{scripts/verify_axioms.sh}.
+The Lean sources are archived in the FormalChem repository at
+\url{https://github.com/FormalChem/FormalChem} under
+\path{Conjectures/CatalysisHopfERK/}. All modules are compiled with the project
+toolchain (\path{leanprover/lean4:v4.36.0} and Mathlib~\texttt{v4.36.0}) via
+\texttt{lake build Conjectures.CatalysisHopfERK.Main} and audited with the
+in-tree verification scripts \path{scripts/verify_axioms.sh} and
+\path{scripts/check_repo.py}.
 
-\begin{itemize}
-\item \textbf{Numerical tables:} generated by \path{make_tables.py}
-(\texttt{python3 -B make\_tables.py}; NumPy and SymPy) from
-\path{scripts/erk_steady_states/certificates.json} and \path{geometry.json}.
-\item \textbf{Branch figure:} generated by \path{make_figures.py}
-(\texttt{python3 -B make\_figures.py}; Python standard library only).
-\item \textbf{Witness search:} implemented in
-\path{scripts/erk_steady_states/search.py}.
-\end{itemize}
+The auxiliary Python scripts used during manuscript preparation to search for
+numerical witnesses and generate the display tables and branch figure
+(\path{make_tables.py}, \path{make_figures.py}, and
+\path{scripts/erk_steady_states/search.py}) are not bundled in the
+\path{Conjectures/CatalysisHopfERK/} Lean suite directory; only the
+self-contained Lean proof modules (which encode all rational witnesses and
+interval certificates directly) together with the repository-level audit scripts
+\path{scripts/verify_axioms.sh} and \path{scripts/check_repo.py} are distributed
+in-tree.
 
 \bibliographystyle{abbrvnat}
 {\footnotesize

@@ -97,6 +97,18 @@
 
 `Papers/` 目录收录单篇已发表论文与标准模型的形式化；每套都含一个陈述文件，以及把源文本定理或模型假设映射到 Lean 声明的对齐说明。
 
+### 已形式化论文套件（`Papers/`，7 套 · 115 条定理）
+
+| ID | 套件 | 域 | 定理数 | 说明文档 |
+|---|---|---|---:|---|
+| `M1-B1` | [`Papers/DeficiencyTheory/`](Papers/DeficiencyTheory/) | `Kinetics` | 8 | [`README.md`](Papers/DeficiencyTheory/README.md) |
+| `M1-B2` | [`Papers/ComplexBalancedGAC/`](Papers/ComplexBalancedGAC/) | `Kinetics` | 4 | [`README.md`](Papers/ComplexBalancedGAC/README.md) |
+| `M1-A1` | [`Papers/ElectrocatalysisHER_OER/`](Papers/ElectrocatalysisHER_OER/) | `Electrochemistry` | 8 | [`README.md`](Papers/ElectrocatalysisHER_OER/README.md) |
+| `M1-A2` | [`Papers/FrumkinMultistationarity/`](Papers/FrumkinMultistationarity/) | `SurfaceAndCatalysis` | 11 | [`README.md`](Papers/FrumkinMultistationarity/README.md) |
+| `M4-A4` | [`Papers/ElectrocatalysisScalingWall/`](Papers/ElectrocatalysisScalingWall/) | `Electrochemistry` | 21 | [`README.md`](Papers/ElectrocatalysisScalingWall/README.md) |
+| `M4-A5` | [`Papers/NonIdealCRNT/`](Papers/NonIdealCRNT/) | `Kinetics` | 24 | [`README.md`](Papers/NonIdealCRNT/README.md) |
+| `M4-A6` | [`Papers/NH3SynthesisMechanisms/`](Papers/NH3SynthesisMechanisms/) | `SurfaceAndCatalysis` | 39 | [`README.md`](Papers/NH3SynthesisMechanisms/README.md) |
+
 论文、DOI、页数、逐套定理数、推导导读与 `Papers/` 各套的完整索引见 **[`PAPERS.zh-CN.md`](PAPERS.zh-CN.md)**（English：[`PAPERS.md`](PAPERS.md)）。猜想路线另有自身没有论文的套件级条目 [`Conjectures/ComplexBalancedGAC.lean`](Conjectures/ComplexBalancedGAC.lean) 与 [`Conjectures/SquareLatticeSAW.lean`](Conjectures/SquareLatticeSAW.lean)，两者一并列入该索引。
 
 ## 快速开始

@@ -1722,7 +1722,7 @@ entries:
           - LJ8RigidityUniqueness.gramReferenceError_eq_double_centering
           - LJ8RigidityUniqueness.lj8_global_uniqueness_assembly
   - id: Conjecture-Muller-AtomicQ2-PowerThreshold
-    title: "Conditional Müller lower-bound counterexample at physical spin q=2 (Neon-like atom) under explicit continuum-model interfaces and interval-endpoint hypotheses, plus the two-sided CHF disproof and the sharp power-functional exponent alpha_c = 1/2 for two-electron He-like atoms"
+    title: "Conditional Müller lower-bound counterexample at physical spin q=2 (Neon-like atom) under explicit continuum-model interfaces and interval-endpoint hypotheses, plus conditional two-sided CHF continuum disproofs and conditional power-functional violation thresholds for alpha in (1/2, 1] on two-electron He-like atoms (alpha = 1/2 endpoint lower bound cited from Frank–Lieb–Seiringer–Siedentop 2007)"
     domain: QuantumChemistry
     kind: conjecture
     path: Conjectures/MullerQ2Atomic

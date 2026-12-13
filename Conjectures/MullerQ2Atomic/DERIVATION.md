@@ -1,4 +1,4 @@
-# Complete Mathematical Derivation and Formalization Map: Disproof of Müller's Lower-Bound Conjecture at Physical Spin $q = 2$, Two-Sided CHF Continuum Failure, and Sharp Power-Functional Exponent $\alpha_c = 1/2$
+# Complete Mathematical Derivation and Formalization Map: Conditional Disproof of Müller's Lower-Bound Conjecture at Physical Spin $q = 2$, Conditional Two-Sided CHF Continuum Failure, and Conditional Power-Functional Thresholds ($\alpha_c = 1/2$ with External Endpoint)
 
 > **Registry ID:** `Conjecture-Muller-AtomicQ2-PowerThreshold` | **Domain:** `QuantumChemistry` | **Status:** `proved` | **Axiom Profile:** `standard_only` (`propext`, `Classical.choice`, `Quot.sound`)
 >
