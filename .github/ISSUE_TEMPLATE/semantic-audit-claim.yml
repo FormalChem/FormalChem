@@ -1,8 +1,6 @@
 name: Semantic Audit Claim (No Lean Required)
 description: Claim a Tier-0 pending entry or Tier-1 entry for an independent semantic audit.
 title: "[Semantic Audit] "
-labels:
-  - semantic-audit
 body:
   - type: markdown
     attributes:
@@ -51,7 +49,7 @@ body:
       description: State whether you plan to audit all registered `verified_declarations` for this entry or a partial subset.
       options:
         - full_registered_decls (all verified_declarations for this entry)
-        - partial (specify subset of declarations below)
+        - partial_scope (specify subset of declarations below)
     validations:
       required: true
 

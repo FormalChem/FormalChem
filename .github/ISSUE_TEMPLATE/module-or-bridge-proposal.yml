@@ -2,7 +2,7 @@ name: Module, Bridge, Paper, or Conjecture Proposal
 description: Propose a new core library module, companion derivation, cross-layer bridge, paper suite, conjecture statement, or comparator challenge.
 title: "[Proposal] "
 labels:
-  - proposal
+  - enhancement
 body:
   - type: markdown
     attributes:
@@ -48,12 +48,13 @@ body:
     id: model_assumptions
     attributes:
       label: Explicit `ModelAssumptions` Boundary
-      description: Specify the physical idealizations encoded, the dimensionless validity window (where applicable), what fails when key premises are violated, and which algebraic/structural results remain valid outside that regime.
+      description: "Cover all five points from `CONTRIBUTING.md`: (1) premise structure name and field summary, (2) physical idealizations encoded, (3) validity regime and dimensionless window where applicable, (4) what fails when each key premise is violated, and (5) which algebraic or structural results remain valid outside that regime."
       placeholder: |
+        - Premise structure name and field summary: ...
         - Physical idealizations: ...
-        - Dimensionless validity window: ...
+        - Validity regime & dimensionless window: ...
         - Failure modes when violated: ...
-        - Regime-independent structural results: ...
+        - Regime-independent algebraic/structural results: ...
     validations:
       required: true
 
