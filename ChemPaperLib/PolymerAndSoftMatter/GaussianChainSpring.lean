@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain
 import ChemPaperLib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.MeasureTheory.Integral.Gamma
@@ -22,13 +23,12 @@ open MeasureTheory Real Set
 
 noncomputable section
 
-structure ModelAssumptions extends ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions where
-  kB : ℝ
-  kB_pos : 0 < kB
+structure ModelAssumptions extends ChemPaperLib.PolymerAndSoftMatter.FreelyJointedChain.ModelAssumptions,
+    Foundations.Premises.BoltzmannConstant where
   internalEnergy : ℝ
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨unitChain, 1, zero_lt_one, 0⟩⟩
+  ⟨{ unitChain with kB := 1, kB_pos := zero_lt_one, internalEnergy := 0 }⟩
 
 variable (M : ModelAssumptions)
 

@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.PolymerAndSoftMatter.StokesEinstein
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.ODE.Gronwall
@@ -317,15 +318,13 @@ theorem meanSize_linear {K N₀ t : ℝ} (hK : 0 ≤ K) (hN : 0 < N₀) (ht : 0 
   have hd : 0 < 1 + K * N₀ / 2 * t := by positivity
   field_simp
 
-structure ModelAssumptions where
-  kB : ℝ
+structure ModelAssumptions extends Foundations.Premises.BoltzmannConstant where
   temperature : ℝ
   viscosity : ℝ
   radius : ℝ
   trap : ℝ
   initialNumber : ℝ
   sticking : ℝ
-  kB_pos : 0 < kB
   temperature_pos : 0 < temperature
   viscosity_pos : 0 < viscosity
   radius_pos : 0 < radius

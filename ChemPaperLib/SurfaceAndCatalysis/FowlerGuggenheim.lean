@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
 import ChemPaperLib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Order.Monotone.Union
@@ -27,16 +28,14 @@ open Set Real
 open ChemPaperLib.StatisticalMechanics.BoltzmannGibbs (boltz boltz_ratio)
 open ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm (coverage coverage_over_vacancy)
 
-structure ModelAssumptions where
+structure ModelAssumptions extends Foundations.Premises.PositiveTemperature where
   k : ℝ
-  T : ℝ
   z : ℕ
   w : ℝ
   p : ℝ
   p0 : ℝ
   x : ℝ
   k_pos : 0 < k
-  T_pos : 0 < T
   z_pos : 0 < z
   p_pos : 0 < p
   p0_pos : 0 < p0
@@ -50,8 +49,9 @@ def logActivity (a x : ℝ) : ℝ := log x - log (1 - x) + a * x
 def slope (a x : ℝ) : ℝ := 1 / (x * (1 - x)) + a
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 4, -1, 1, 1, 1 / 2, by norm_num, by norm_num, by decide,
-    by norm_num, by norm_num, by constructor <;> norm_num⟩⟩
+  ⟨{ k := 1, T := 1, z := 4, w := -1, p := 1, p0 := 1, x := 1 / 2,
+     k_pos := one_pos, T_pos := one_pos, z_pos := by decide, p_pos := one_pos,
+     p0_pos := one_pos, interior_coverage := by constructor <;> norm_num }⟩
 
 theorem freeEnergy_hasDerivAt (t W : ℝ) {x : ℝ} (hx : x ∈ Ioo 0 1) :
     HasDerivAt (freeEnergy t W) (t * log (x / (1 - x)) + W * x) x := by

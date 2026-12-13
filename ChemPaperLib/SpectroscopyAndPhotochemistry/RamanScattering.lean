@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.SpecificLimits.Normed
 import ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
@@ -173,13 +174,14 @@ theorem centrosymmetric_mutual_exclusion (α μ : ℝ → ℝ → ℝ)
   simp [hzero, hu, hd, hm]
 
 /-- Thermal parameters of a positive-frequency harmonic normal mode. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends Foundations.Premises.BoltzmannConstant where
   ℏ : ℝ
   ω : ℝ
-  kB : ℝ
   hbar_pos : 0 < ℏ
   frequency_pos : 0 < ω
-  boltzmann_pos : 0 < kB
+
+/-- Compatibility projection for the shared positivity premise. -/
+theorem ModelAssumptions.boltzmann_pos (self : ModelAssumptions) : 0 < self.kB := self.kB_pos
 
 variable (M : ModelAssumptions)
 
@@ -323,6 +325,6 @@ theorem intensity_ratio_tendsto_one :
 end
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, one_pos, one_pos, one_pos⟩⟩
+  ⟨{ ℏ := 1, ω := 1, kB := 1, hbar_pos := one_pos, frequency_pos := one_pos, kB_pos := one_pos }⟩
 
 end ChemPaperLib.SpectroscopyAndPhotochemistry.RamanScattering

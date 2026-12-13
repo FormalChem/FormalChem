@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.PolymerAndSoftMatter.RouseDynamics
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -461,13 +462,15 @@ theorem discrete_diffusion_scaling {a nu : ℝ} (ha : 0 < a) (h0 : 0 ≤ nu) (h1
   exact (div_pos (mul_pos (by linarith) (by linarith)) (by positivity)).ne'
 
 /-- Solvent parameters and the dimensionless constant in the subchain drag. -/
-structure ModelAssumptions extends chain : GaussianChainSpring.ModelAssumptions where
-  T : ℝ
-  temperature_pos : 0 < T
+structure ModelAssumptions extends chain : GaussianChainSpring.ModelAssumptions,
+    Foundations.Premises.PositiveTemperature where
   eta : ℝ
   viscosity_pos : 0 < eta
   dragFactor : ℝ
   dragFactor_pos : 0 < dragFactor
+
+/-- Compatibility projection for the shared positivity premise. -/
+theorem ModelAssumptions.temperature_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
 
 namespace ModelAssumptions
 
@@ -874,7 +877,7 @@ theta chain has lifetime 8/3. For two beads at unit separation the finite
 Kirkwood radius is 2 and the self and pair diffusion terms both survive. -/
 theorem worked_example :
     let M : ModelAssumptions :=
-      ⟨⟨FreelyJointedChain.unitChain, 1, zero_lt_one, 0⟩, 1, zero_lt_one,
+      ⟨⟨FreelyJointedChain.unitChain, ⟨1, zero_lt_one⟩, 0⟩, ⟨1, zero_lt_one⟩,
         1, zero_lt_one, 1, zero_lt_one⟩
     let q : Fin 2 → Fin 2 → ℝ := fun _ _ => 1
     M.modeTime (1/2) 4 1 = 8/3 ∧ hydrodynamicRadius q = 2 ∧
@@ -894,8 +897,8 @@ end
 
 /-- Unconditional realizability witness for `ModelAssumptions` using unit chain and solvent parameters. -/
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨⟨FreelyJointedChain.unitChain, 1, zero_lt_one, 0⟩, 1, zero_lt_one,
-    1, zero_lt_one, 1, zero_lt_one⟩⟩
+  ⟨⟨⟨FreelyJointedChain.unitChain, ⟨1, zero_lt_one⟩, 0⟩, ⟨1, zero_lt_one⟩,
+     1, zero_lt_one, 1, zero_lt_one⟩⟩
 
 theorem zimmModeAssumptions_nonempty : Nonempty (ZimmModeAssumptions (1 / 2)) := by
   obtain ⟨M⟩ := modelAssumptions_nonempty

@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Kinetics.ArrheniusLaw
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -77,11 +78,9 @@ noncomputable def thresholdRateCoefficient (k T mu sigma Ea : ℝ) : ℝ :=
 def stericFactor (kObs kColl : ℝ) : ℝ := kObs / kColl
 
 /-- Data for a dilute gas of two hard-sphere species. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends Foundations.Premises.PositiveTemperature where
   k : ℝ
   k_pos : 0 < k
-  T : ℝ
-  T_pos : 0 < T
   mu : ℝ
   mu_pos : 0 < mu
   sigma : ℝ
@@ -237,8 +236,9 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   · simp [thresholdRateCoefficient_eq M.k_pos M.T_pos M.mu_pos]
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, zero_lt_one, 1, zero_lt_one, 1, zero_lt_one,
-    1, zero_lt_one, 1, zero_lt_one, 1, zero_lt_one⟩⟩
+  ⟨{ k := 1, k_pos := zero_lt_one, T := 1, T_pos := zero_lt_one,
+     mu := 1, mu_pos := zero_lt_one, sigma := 1, sigma_pos := zero_lt_one,
+     nA := 1, nA_pos := zero_lt_one, nB := 1, nB_pos := zero_lt_one }⟩
 
 end
 end ChemPaperLib.Kinetics.CollisionTheory

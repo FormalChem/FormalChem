@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Thermodynamics.LegendreStability
 import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -20,14 +21,15 @@ noncomputable section
 open LangmuirIsotherm
 open ChemPaperLib.Thermodynamics.LegendreStability (legendreStar)
 
-structure ModelAssumptions where
+structure ModelAssumptions extends Foundations.Premises.GasConstant where
   H : ℝ
   S : ℝ
-  R : ℝ
   p : ℝ
   exothermic : H < 0
-  gasConstant_pos : 0 < R
   pressure_pos : 0 < p
+
+/-- Compatibility projection for the shared positivity premise. -/
+theorem ModelAssumptions.gasConstant_pos (self : ModelAssumptions) : 0 < self.R := self.R_pos
 
 def standardFreeEnergy (H S T : ℝ) : ℝ := H - T * S
 
@@ -191,7 +193,8 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
     fun _ ht _ hT => isostericHeat_eq_neg_enthalpy M.gasConstant_pos ht.1 ht.2 hT⟩
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨-1, -1, 1, 1, by norm_num, one_pos, one_pos⟩⟩
+  ⟨{ H := -1, S := -1, R := 1, p := 1, exothermic := by norm_num,
+     R_pos := one_pos, pressure_pos := one_pos }⟩
 
 end
 end ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff

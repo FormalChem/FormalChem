@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic
@@ -290,17 +291,18 @@ theorem absorbance_linear_melted {C u d melted coilExt duplexExt : ℝ} (hC : 0 
   ring
 
 /-- Bulk duplex parameters at one physically admissible reference concentration. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends Foundations.Premises.GasConstant where
   H : ℝ
   S : ℝ
-  R : ℝ
   C : ℝ
   a : ℝ
   exothermic : H < 0
-  gas_pos : 0 < R
   concentration_pos : 0 < C
   stoichiometry : a = 1 ∨ a = 4
   effective_entropy_neg : S + R * Real.log (C/a) < 0
+
+/-- Compatibility projection for the shared positivity premise. -/
+theorem ModelAssumptions.gas_pos (self : ModelAssumptions) : 0 < self.R := self.R_pos
 
 /-- The predicted midpoint exists on the positive branch, has exactly half
 the strands bound, and increases strictly with total strand concentration. -/
@@ -319,7 +321,9 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
 end
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  refine ⟨⟨-1, -1, 1, 1, 1, by norm_num, zero_lt_one, zero_lt_one, Or.inl rfl, ?_⟩⟩
+  refine ⟨{ H := -1, S := -1, R := 1, C := 1, a := 1, exothermic := by norm_num,
+            R_pos := zero_lt_one, concentration_pos := zero_lt_one,
+            stoichiometry := Or.inl rfl, effective_entropy_neg := ?_ }⟩
   norm_num
 
 end ChemPaperLib.Biochemistry.NucleicAcidMelting

@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Foundations.Units
 import ChemPaperLib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -128,12 +129,10 @@ def logGrand (g : ℝ → ℝ) (tail : ℝ → ℝ) (a : ℝ) : ℝ := a + pairC
 /-- Dilute grand-canonical inputs along positive mass concentrations. The two tails
 are normalized by activity squared. mu is the solvent chemical potential change
 at reservoir pressure, and v is the constant solvent partial molar volume. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends Foundations.Premises.PositiveTemperature where
   M : ℝ
-  T : ℝ
   v : ℝ
   mass_pos : 0 < M
-  temp_pos : 0 < T
   volume_pos : 0 < v
   weight : ℝ → ℝ
   integrable : IntegrableOn (shellDeficit weight) (Ioi 0)
@@ -153,6 +152,9 @@ structure ModelAssumptions where
     -(v * (boltzmannConstant.value * T)) * logGrand weight tail (activity c)
   particle_count : ∀ᶠ c in 𝓝[>] 0, avogadroConstant.value / M * c =
     activity c * deriv (logGrand weight tail) (activity c)
+
+/-- Compatibility projection for the shared positivity premise. -/
+theorem ModelAssumptions.temp_pos (self : ModelAssumptions) : 0 < self.T := self.T_pos
 
 /-- Experimental second virial coefficient on the mass concentration scale. -/
 def massVirial (M : ℝ) (g : ℝ → ℝ) : ℝ := avogadroConstant.value * secondVirial g / M ^ 2
@@ -310,7 +312,7 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
     T := 1
     v := 1
     mass_pos := avogadroConstant_pos
-    temp_pos := zero_lt_one
+    T_pos := zero_lt_one
     volume_pos := zero_lt_one
     weight := fun _ => 1
     integrable := shell ▸ integrableOn_zero
