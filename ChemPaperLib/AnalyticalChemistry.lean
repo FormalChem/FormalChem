@@ -1,0 +1,37 @@
+import ChemPaperLib.AnalyticalChemistry.AcidBase
+import ChemPaperLib.AnalyticalChemistry.ActivityCoefficientsDebyeHuckel
+import ChemPaperLib.AnalyticalChemistry.BeerLambert
+import ChemPaperLib.AnalyticalChemistry.Chromatography
+import ChemPaperLib.AnalyticalChemistry.ComplexometricAndRedoxTitration
+import ChemPaperLib.AnalyticalChemistry.ConductometricTitration
+import ChemPaperLib.AnalyticalChemistry.CoulometricAnalysis
+import ChemPaperLib.AnalyticalChemistry.DetectionLimitsFiguresOfMerit
+import ChemPaperLib.AnalyticalChemistry.FourierTransformInstrumentation
+import ChemPaperLib.AnalyticalChemistry.IonSelectiveElectrodeSelectivity
+import ChemPaperLib.AnalyticalChemistry.IsotopeDilutionMassSpectrometry
+import ChemPaperLib.AnalyticalChemistry.IsotopePatternMassSpectrometry
+import ChemPaperLib.AnalyticalChemistry.KineticMethodsOfAnalysis
+import ChemPaperLib.AnalyticalChemistry.MethodValidationStatistics
+import ChemPaperLib.AnalyticalChemistry.PhotometricErrorPropagation
+import ChemPaperLib.AnalyticalChemistry.PolyproticSpeciationAndTitration
+import ChemPaperLib.AnalyticalChemistry.PrincipalComponentCalibration
+import ChemPaperLib.AnalyticalChemistry.QualityControlCharts
+import ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition
+import ChemPaperLib.AnalyticalChemistry.SignalAveragingAndFiltering
+import ChemPaperLib.AnalyticalChemistry.SolubilityProductPrecipitation
+import ChemPaperLib.AnalyticalChemistry.SolventExtractionDistribution
+import ChemPaperLib.AnalyticalChemistry.StandardAdditionAndInternalStandard
+import ChemPaperLib.AnalyticalChemistry.UncertaintyPropagation
+import ChemPaperLib.AnalyticalChemistry.VanDeemterDerivation
+import ChemPaperLib.AnalyticalChemistry.WeightedCalibrationRegression
+
+/-!
+# AnalyticalChemistry domain entry point
+
+Aggregate import for the `AnalyticalChemistry` domain of `ChemPaperLib`. Importing this module
+brings exactly the domain's modules and their transitive `ChemPaperLib` dependencies;
+it does not import any other domain's modules directly.
+
+Library modules must never import an aggregate: aggregates are import sinks for downstream
+consumers only. `import ChemPaperLib` remains the whole-library entry point and is unchanged.
+-/

@@ -1,4 +1,12 @@
-import Mathlib
+import Mathlib.Algebra.Group.Action.Option
+import Mathlib.Analysis.Calculus.FDeriv.Norm
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Data.FinEnum
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+import Mathlib.MeasureTheory.Order.Group.Lattice
+import Mathlib.RingTheory.Flat.Basic
+import Mathlib.RingTheory.SimpleModule.Rank
 import ChemPaperLib.QuantumChemistry.AngularMomentum
 
 /-!

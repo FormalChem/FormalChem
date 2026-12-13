@@ -199,4 +199,8 @@ theorem modelAssumptions_nonempty :
     Nonempty (ModelAssumptions (⊥ : SimpleGraph (Fin 1)) (fun _ => 4)) :=
   ⟨⟨fun v => by simp [degreeSequence]⟩⟩
 
+theorem organicModelAssumptions_nonempty :
+    Nonempty (OrganicModelAssumptions (⊥ : SimpleGraph (Fin 1)) (fun _ => .carbon) (fun _ => 0)) :=
+  ⟨⟨fun v => by simp [degreeSequence, incidentExcess]⟩⟩
+
 end ChemPaperLib.Structure.ValenceConstraints

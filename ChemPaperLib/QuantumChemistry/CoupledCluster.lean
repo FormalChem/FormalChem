@@ -887,4 +887,21 @@ end
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 2) :=
   ⟨⟨{0}, 0, 0, Matrix.isHermitian_zero, Cluster.zero⟩⟩
 
+theorem perturbationModelAssumptions_nonempty : Nonempty (PerturbationModelAssumptions 2 2) := by
+  classical
+  let _ : Semiring (Matrix (MollerPlesset.Det 2 2) (MollerPlesset.Det 2 2) ℝ) := Matrix.semiring
+  obtain ⟨M, gap, _⟩ := MollerPlesset.minimal_basis_witness
+  refine ⟨⟨M, gap, 1, 1, map_one _, map_one _, one_mul _, ?_, ?_⟩⟩ <;>
+    simp [PowerSeries.coeff_one]
+
+open ChemPaperLib.ComputationalChemistry.CoupledClusterExponential in
+theorem fragmentSolutionAssumptions_nonempty :
+    ∃ M : ModelAssumptions 2, FragmentSolutionAssumptions M 1 := by
+  refine ⟨⟨{0}, 0, 0, Matrix.isHermitian_zero, Cluster.zero⟩, ?_, ?_⟩
+  · simp [truncated]
+  · simp [solves, similarity]
+
+theorem pairModelAssumptions_nonempty : Nonempty PairModelAssumptions :=
+  ⟨⟨1, 1, zero_lt_one, one_ne_zero⟩⟩
+
 end ChemPaperLib.QuantumChemistry.CoupledCluster

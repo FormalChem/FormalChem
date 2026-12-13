@@ -310,4 +310,7 @@ theorem harmonicEnergy_error_bound_all_time (m k h : ℝ) (hm : 0 < m) (hk : 0 <
 
 end
 
+theorem massAssumptions_nonempty : Nonempty (MassAssumptions (fun _ : Fin 1 => (1 : ℝ))) :=
+  ⟨⟨fun _ => zero_lt_one⟩⟩
+
 end ChemPaperLib.ComputationalChemistry.MolecularDynamics

@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import ChemPaperLib.SurfaceAndCatalysis.LangmuirHinshelwood
 import ChemPaperLib.SurfaceAndCatalysis.EleyRideal
 

@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Electrochemistry.NernstEquation
 import Mathlib.Topology.Order.IntermediateValue
 
@@ -13,26 +14,39 @@ indicator consumption, and perceptual variation are outside this model.
 
 Reference: Skoog, West, Holler and Crouch, Fundamentals of Analytical
 Chemistry, 9th ed. (2014), Ch. 20.
+
+## ModelAssumptions
+
+- **Dimensions and positivity:** `R` (J·mol⁻¹·K⁻¹), `T` (K), and `F` (C·mol⁻¹) are positive
+  inherited constants. `formalPotential` (V) is real-valued, `n : ℕ+` is dimensionless, and
+  RT/(nF) carries units of electric potential (V).
+- **Model choices:** Ideal reversible Nernstian indicator equilibrium at positive
+  oxidized-to-reduced activity ratio, using the modeled empirical visual transition band [1/10,
+  10] around ratio 1.
+- **Validity window:** The logarithmic potential law applies at every positive activity ratio.
+  The two empirical colour thresholds define the transition window.
+- **Failure modes:** When a positive activity ratio lies outside `[1/10, 10]`,
+  `potential_in_band_iff` places the indicator potential outside the transition band, while
+  `potential_eq_log_ratio` (and `potential_at_equal_activities` at unit ratio) still holds.
+- **Premise structure:** `ModelAssumptions` has one local field, `formalPotential`, plus six
+  inherited fields from `ThermalState` and `FaradayConstant`.
 -/
 
 namespace ChemPaperLib.AnalyticalChemistry.RedoxIndicatorTransition
+
+open ChemPaperLib.Foundations.Premises (ThermalState FaradayConstant)
 
 open Set ChemPaperLib.Electrochemistry.NernstEquation
 
 noncomputable section
 
 /-- Formal reduction potential and positive thermodynamic parameters. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends ThermalState, FaradayConstant where
   formalPotential : ℝ
-  R : ℝ
-  T : ℝ
-  F : ℝ
-  R_pos : 0 < R
-  T_pos : 0 < T
-  F_pos : 0 < F
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
+  ⟨{ T := 1, T_pos := zero_lt_one, R := 1, R_pos := zero_lt_one,
+     F := 1, F_pos := zero_lt_one, formalPotential := 1 }⟩
 
 variable (M : ModelAssumptions) (n : ℕ+)
 

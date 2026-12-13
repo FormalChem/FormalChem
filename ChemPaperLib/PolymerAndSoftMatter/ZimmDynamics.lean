@@ -897,4 +897,13 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨⟨⟨FreelyJointedChain.unitChain, 1, zero_lt_one, 0⟩, 1, zero_lt_one,
     1, zero_lt_one, 1, zero_lt_one⟩⟩
 
+theorem zimmModeAssumptions_nonempty : Nonempty (ZimmModeAssumptions (1 / 2)) := by
+  obtain ⟨M⟩ := modelAssumptions_nonempty
+  exact ⟨canonicalZimmModeModel M (1 / 2)⟩
+
+theorem zimmViscoelasticAssumptions_nonempty :
+    ∃ Z : ZimmModeAssumptions (1 / 2), Nonempty (ZimmViscoelasticAssumptions Z 1 1 1) := by
+  obtain ⟨Z⟩ := zimmModeAssumptions_nonempty
+  exact ⟨Z, ⟨canonicalViscoelasticModel Z 1 1 1⟩⟩
+
 end ChemPaperLib.PolymerAndSoftMatter.ZimmDynamics

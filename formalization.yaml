@@ -557,6 +557,7 @@ entries:
           - ChemPaperLib.ComputationalChemistry.MolecularDynamics.harmonicShadowEnergy_conserved
           - ChemPaperLib.ComputationalChemistry.MolecularDynamics.harmonicShadowEnergy_pos_def
           - ChemPaperLib.ComputationalChemistry.MolecularDynamics.harmonicEnergy_error_bound_all_time
+          - ChemPaperLib.ComputationalChemistry.MolecularDynamics.massAssumptions_nonempty
 
   - id: M3-AcidBase
     title: "Monoprotic aqueous charge balance, Henderson–Hasselbalch and Van Slyke buffer capacity"
@@ -11305,6 +11306,7 @@ entries:
           - ChemPaperLib.Structure.ValenceConstraints.twice_dbe_eq
           - ChemPaperLib.Structure.ValenceConstraints.nitrogen_rule
           - ChemPaperLib.Structure.ValenceConstraints.modelAssumptions_nonempty
+          - ChemPaperLib.Structure.ValenceConstraints.organicModelAssumptions_nonempty
   - id: M5-W22-ParallelReactions
     title: "Parallel competing reactions and product branching selectivity"
     domain: Kinetics
@@ -15909,6 +15911,8 @@ entries:
           - ChemPaperLib.PolymerAndSoftMatter.ZimmDynamics.solvent_exponents
           - ChemPaperLib.PolymerAndSoftMatter.ZimmDynamics.worked_example
           - ChemPaperLib.PolymerAndSoftMatter.ZimmDynamics.modelAssumptions_nonempty
+          - ChemPaperLib.PolymerAndSoftMatter.ZimmDynamics.zimmModeAssumptions_nonempty
+          - ChemPaperLib.PolymerAndSoftMatter.ZimmDynamics.zimmViscoelasticAssumptions_nonempty
   - id: M5-W33-CoordinateScaling
     title: "Coordinate scaling and the virial relation for density functionals"
     domain: QuantumChemistry
@@ -16752,6 +16756,9 @@ entries:
           - ChemPaperLib.QuantumChemistry.CoupledCluster.cisd_retained_space
           - ChemPaperLib.QuantumChemistry.CoupledCluster.cisd_size_failure
           - ChemPaperLib.QuantumChemistry.CoupledCluster.modelAssumptions_nonempty
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.perturbationModelAssumptions_nonempty
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.fragmentSolutionAssumptions_nonempty
+          - ChemPaperLib.QuantumChemistry.CoupledCluster.pairModelAssumptions_nonempty
   - id: M5-W36-HyperfineStructure
     title: "Hyperfine structure from nuclear spin coupling"
     domain: SpectroscopyAndPhotochemistry
@@ -16830,6 +16837,11 @@ entries:
           - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ThreeLevelAssumptions.allowed_transition
           - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ThreeLevelAssumptions.three_level_witness
           - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.modelAssumptions_nonempty
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.bandAssumptions_nonempty
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.secondColorAssumptions_nonempty
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.twoColorBandAssumptions_nonempty
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.beamAssumptions_nonempty
+          - ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parityAssumptions_nonempty
   - id: M5-W36-TreeIsomorphism
     title: "Linear-time tree isomorphism and canonical forms"
     domain: Structure
@@ -17122,6 +17134,7 @@ entries:
           - ChemPaperLib.Dynamics.HopfBifurcation.center_manifold_hopf_stability
           - ChemPaperLib.Dynamics.HopfBifurcation.spatial_suspension_data
           - ChemPaperLib.Dynamics.HopfBifurcation.spatial_suspension_attracting
+          - ChemPaperLib.Dynamics.HopfBifurcation.flowAssumptions_nonempty
   - id: M5-W38-UniformElectronGas
     title: "Uniform electron gas and Dirac exchange energy"
     domain: QuantumChemistry

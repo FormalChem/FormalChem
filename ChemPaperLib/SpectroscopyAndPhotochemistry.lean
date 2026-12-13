@@ -1,0 +1,37 @@
+import ChemPaperLib.SpectroscopyAndPhotochemistry.ChemicalShift
+import ChemPaperLib.SpectroscopyAndPhotochemistry.CircularDichroism
+import ChemPaperLib.SpectroscopyAndPhotochemistry.DopplerBroadening
+import ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
+import ChemPaperLib.SpectroscopyAndPhotochemistry.ExcitonCoupling
+import ChemPaperLib.SpectroscopyAndPhotochemistry.FermiGoldenRule
+import ChemPaperLib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
+import ChemPaperLib.SpectroscopyAndPhotochemistry.FranckCondon
+import ChemPaperLib.SpectroscopyAndPhotochemistry.HyperfineStructure
+import ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization
+import ChemPaperLib.SpectroscopyAndPhotochemistry.LaserGain
+import ChemPaperLib.SpectroscopyAndPhotochemistry.LineShapeTheory
+import ChemPaperLib.SpectroscopyAndPhotochemistry.MoessbauerEffect
+import ChemPaperLib.SpectroscopyAndPhotochemistry.Photophysics
+import ChemPaperLib.SpectroscopyAndPhotochemistry.RamanDepolarization
+import ChemPaperLib.SpectroscopyAndPhotochemistry.RamanScattering
+import ChemPaperLib.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer
+import ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum
+import ChemPaperLib.SpectroscopyAndPhotochemistry.SelectionRules
+import ChemPaperLib.SpectroscopyAndPhotochemistry.SpinEcho
+import ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect
+import ChemPaperLib.SpectroscopyAndPhotochemistry.TermSymbols
+import ChemPaperLib.SpectroscopyAndPhotochemistry.TwoLevelRabi
+import ChemPaperLib.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption
+import ChemPaperLib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
+import ChemPaperLib.SpectroscopyAndPhotochemistry.ZeemanEffect
+
+/-!
+# SpectroscopyAndPhotochemistry domain entry point
+
+Aggregate import for the `SpectroscopyAndPhotochemistry` domain of `ChemPaperLib`. Importing this module
+brings exactly the domain's modules and their transitive `ChemPaperLib` dependencies;
+it does not import any other domain's modules directly.
+
+Library modules must never import an aggregate: aggregates are import sinks for downstream
+consumers only. `import ChemPaperLib` remains the whole-library entry point and is unchanged.
+-/

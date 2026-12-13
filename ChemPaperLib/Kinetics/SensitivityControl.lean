@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
 import ChemPaperLib.Kinetics.RelaxationStability
 
 /-!

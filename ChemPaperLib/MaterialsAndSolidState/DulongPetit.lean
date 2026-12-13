@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Foundations.Units
 import ChemPaperLib.StatisticalMechanics.Equipartition
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -68,9 +69,30 @@ electronic contributions and the detailed quantum freezing of individual modes,
 which enters only through the limiting behaviour proved above. The bridge theorem
 `modelAssumptions_bridge` relates the fields of `ModelAssumptions` to the
 classical energy, its derivative and the quantum upper bound.
+
+## ModelAssumptions
+
+- **Dimensions and positivity:** `T` (K) and `kB` (J·K⁻¹) are positive inherited constants.
+  `atoms` (dimensionless count) and characteristic Einstein temperature `theta` (K) are strictly
+  positive.
+- **Model choices:** Three-dimensional harmonic crystal modeled by classical equipartition and
+  by the quantum Einstein oscillator model with a single characteristic temperature `theta`.
+- **Validity window:** The classical Dulong–Petit limit is approached as the dimensionless ratio
+  T/theta → ∞ at fixed positive theta (`molarEinstein_tendsto_dulongPetit`), while
+  `molarEinstein_lt_dulongPetit` holds for all positive T and theta.
+- **Failure modes:** At low T/theta, classical equipartition overpredicts the heat capacity
+  (`molarEinstein_tendsto_zero`). At `theta = 0`, `molarEinsteinHeatCapacity` vanishes identically
+  so the high-temperature limit `molarEinstein_tendsto_dulongPetit` fails (and `theta > 0` is a
+  hypothesis of `molarEinstein_lt_dulongPetit`), whereas `dulongPetit_molar_heat_capacity` still
+  holds for any T > 0.
+- **Premise structure:** `ModelAssumptions` has four local fields (`atoms`, `atoms_pos`,
+  `theta`, `theta_pos`), plus four inherited fields from `PositiveTemperature` and
+  `BoltzmannConstant`.
 -/
 
 namespace ChemPaperLib.MaterialsAndSolidState.DulongPetit
+
+open ChemPaperLib.Foundations.Premises (PositiveTemperature BoltzmannConstant)
 
 noncomputable section
 
@@ -144,19 +166,13 @@ def debyeMolarHeatCapacity (kB thetaD T : ℝ) : ℝ :=
 /-- A crystal of `atoms` independent three-dimensional harmonic oscillators with
 Boltzmann constant `kB`, a characteristic temperature `theta` for the quantum
 correction, and a working temperature `T`. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends PositiveTemperature, BoltzmannConstant where
   /-- Number of atoms in the sample. -/
   atoms : ℝ
   atoms_pos : 0 < atoms
-  /-- Boltzmann constant. -/
-  kB : ℝ
-  kB_pos : 0 < kB
   /-- Characteristic (Einstein) temperature of the vibrational modes. -/
   theta : ℝ
   theta_pos : 0 < theta
-  /-- Absolute temperature. -/
-  T : ℝ
-  T_pos : 0 < T
 
 /-! ## The classical value from the phase-space integral -/
 

@@ -3396,4 +3396,9 @@ theorem spatial_suspension_attracting :
 
 end SpatialSuspension
 
+theorem flowAssumptions_nonempty : ∃ F, Nonempty (FlowAssumptions F) := by
+  obtain ⟨F, N, _⟩ := cutoff_model
+    (radialFamily_model 1 (-1) 1 1 0 one_ne_zero (by norm_num) zero_lt_one)
+  exact ⟨F, ⟨N⟩⟩
+
 end ChemPaperLib.Dynamics.HopfBifurcation

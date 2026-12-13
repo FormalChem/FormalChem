@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.PolymerAndSoftMatter.FloryHuggins
 import Mathlib.Analysis.Calculus.Deriv.Slope
 
@@ -15,24 +16,37 @@ molar mass Mn. The model has one constant binary interaction parameter and
 excludes ternary interactions and polyelectrolyte effects.
 
 Reference: P. J. Flory, Principles of Polymer Chemistry (1953), Ch. XII.
+
+## ModelAssumptions
+
+- **Dimensions and positivity:** `R` (J·mol⁻¹·K⁻¹) and `T` (K) are positive inherited constants.
+  `Mn` (kg·mol⁻¹), solvent molar volume `V1` (m³·mol⁻¹), and partial specific volume `vBar`
+  (m³·kg⁻¹) are strictly positive, while `χ` is dimensionless.
+- **Model choices:** Incompressible binary Flory–Huggins lattice with φ = vBar · c, constant
+  vBar, and constant χ, excluding ternary and polyelectrolyte effects.
+- **Validity window:** For dimensionless volume fraction 0 ≤ φ < 1,
+  `osmoticPressure_remainder_bound` controls the cubic tail. χ > 1/2 corresponds to a negative
+  second virial coefficient (`secondVirial_neg_iff`).
+- **Failure modes:** Outside 0 ≤ φ < 1, `osmoticPressure_remainder_bound` does not apply. The
+  exact expansion identity `osmoticPressure_virial` still holds for all real c.
+- **Premise structure:** `ModelAssumptions` has seven local fields (`Mn`, `V1`, `vBar`, `χ`,
+  `Mn_pos`, `V1_pos`, `vBar_pos`), plus four inherited fields from `ThermalState`.
 -/
 
 namespace ChemPaperLib.PolymerAndSoftMatter.OsmoticVirial
+
+open ChemPaperLib.Foundations.Premises (ThermalState)
 
 open Filter Set
 open scoped Topology
 
 noncomputable section
 
-structure ModelAssumptions where
-  R : ℝ
-  T : ℝ
+structure ModelAssumptions extends ThermalState where
   Mn : ℝ
   V1 : ℝ
   vBar : ℝ
   χ : ℝ
-  R_pos : 0 < R
-  T_pos : 0 < T
   Mn_pos : 0 < Mn
   V1_pos : 0 < V1
   vBar_pos : 0 < vBar
