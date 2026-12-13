@@ -10,7 +10,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 
 **Lean or Mathlib user.** [`architecture.md`](architecture.md) describes the layer boundaries and catalog schema. [`verification.md`](verification.md) gives the exact build and audit commands. [`PROOFS.md`](../PROOFS.md) lists the verified declarations of `proved` entries by fully qualified name; helper lemmas that no entry registers are not indexed.
 
-**Reviewer or sceptic.** [`verification.md`](verification.md) explains what the kernel audit actually proves and what it does not; [`AI-POLICY.md`](../AI-POLICY.md) states the semantic review required in addition to type-checking. [`ComparatorChallenges/`](../ComparatorChallenges/README.md) exists so a headline result can be re-proved from a minimal statement.
+**Reviewer or sceptic.** [`verification.md`](verification.md) explains what the kernel audit actually proves and what it does not; [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) publishes the dual-model independent semantic audit records for Tier-0 `proved` entries; [`AI-POLICY.md`](../AI-POLICY.md) states the semantic review required in addition to type-checking. [`ComparatorChallenges/`](../ComparatorChallenges/README.md) exists so a headline result can be re-proved from a minimal statement.
 
 **Contributor.** [`CONTRIBUTING.md`](../CONTRIBUTING.md) for the workflow, [`AI-POLICY.md`](../AI-POLICY.md) for the integrity rules, [`domains.md`](domains.md) for where your topic belongs, and the [foundation catalog](../catalog/README.md) for how to add a new catalog entry or propose a new module: Version 1 carries no active targets, so the work to claim is the work you record first.
 
@@ -23,6 +23,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 | [`../PAPERS.md`](../PAPERS.md) | Which 12 companion papers (Zenodo DOIs, `papers-v0.3` PDFs), 13 `DERIVATION.md` guides and 6 `Papers/` suites exist? |
 | [`architecture.md`](architecture.md) | How is the repository structured, and what does each layer guarantee? |
 | [`verification.md`](verification.md) | How do I reproduce every claim locally, and what do the checks reject? |
+| [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) | Which Tier-0 `proved` entries have passed independent dual-model semantic audit, what caveats or revisions were found, and which remain pending? |
 | [`domains.md`](domains.md) | What is actually proved in each of the 22 domains? |
 | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) | Which premises does each result rest on, how strong are they, and what fails when they are violated? |
 | [`glossary.md`](glossary.md) | What do these chemistry and Lean terms mean here? |
@@ -36,6 +37,7 @@ FormalChem's documentation is split by responsibility. Each page answers one kin
 | Entries, statuses, axiom profiles, declared theorems | [`formalization.yaml`](../formalization.yaml) |
 | Foundation module targets, their references and difficulty | [`catalog/domains/<Domain>.yaml`](../catalog/README.md), format in [`catalog/schema.yaml`](../catalog/schema.yaml) |
 | Theorem-level proof index (registry-checked view) | [`PROOFS.md`](../PROOFS.md) |
+| Public semantic audit records for Tier-0 `proved` entries (append-only, staleness-checked) | [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) |
 | Premise surface: per-structure assumptions, tiers and witnesses | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md), extracted from `ChemPaperLib/**/*.lean` and cross-referenced to [`formalization.yaml`](../formalization.yaml) |
 | Statement targets for papers, conjectures, comparators | [`STATEMENTS.md`](../STATEMENTS.md) |
 | Registered axioms | [`ChemPaperLib/Megatheorems/registry.yaml`](../ChemPaperLib/Megatheorems/registry.yaml) |
