@@ -1,10 +1,16 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Tactic
 
 /-!
 # Koopmans' theorem: ionization energies from Hartree-Fock orbital energies
 
-A closed-shell single-determinant Hartree-Fock wavefunction over the orbital labels `Fin m` with
-occupied set `S` has the total electronic energy
+The model uses spin-orbital labels `Fin m` and an arbitrary occupied set `S`. A closed shell
+and a canonical Hartree–Fock basis are physical interpretations. The formal data impose
+neither spin pairing nor a Fock eigenvalue equation. The determinant energy is
 
   `E(S) = sum_{i in S} h i + (1/2) sum_{i in S} sum_{j in S} (J i j - K i j)`,
 
@@ -29,18 +35,31 @@ is minus its orbital energy, comparing orbital energies reverses the order of io
 and the highest occupied orbital energy carries the smallest ionization energy within the
 approximation.
 
-The variational statement is internal to the frozen-orbital model. Over a set of admissible cation
-trial states equipped with an energy functional, the relaxed cation state is taken to be a
-variational minimizer, and the frozen determinant of the ion is one admissible trial state whose
-energy equals the frozen-orbital cation energy. The relaxed cation energy therefore lies below the
-frozen one, and the relaxed-cation ionization energy, measured against the same neutral
-Hartree-Fock reference energy `E(S)`, is at most the Koopmans value `-eps k`. This is a bound on the
+The variational bound compares a frozen cation trial state with a state `relaxed` whose
+energy is no greater than that of any admissible trial state. Only the frozen state must
+belong to the admissible set. Interpreting `relaxed` as a minimizer additionally requires
+its membership in that set. The assumed frozen energy gives the upper bound on the
+relaxed-cation ionization energy, measured against the same neutral
+Hartree-Fock reference energy `E(S)`, of `-eps k`. This is a bound on the
 ionization energy of the relaxed cation relative to one fixed neutral reference energy only. It is
 not a bound on the exact many-body ionization energy: the difference between the correlation
 energies of the neutral and of the cation enters with indefinite sign, and relaxation of the
 neutral is discarded, so the exact ionization energy may lie on either side of the frozen-orbital
 value. Electron correlation and orbital relaxation are outside the model of this file; the
 identities below concern the frozen-orbital approximate energies only.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (12 local fields — `h`, `J`, `K`, `J_symm`, `K_symm`,
+  `JK_self`, `S`, `homo`, `homo_mem`, `homo_max`, `virtual`, `virtual_not_mem`; no parent).
+- **Physical idealizations**: Removing an electron leaves the other orbitals frozen and pair terms
+  symmetric with self-interaction cancellation.
+- **Validity regime**: Use a finite occupied set with a maximal occupied orbital and a virtual
+  label outside it. No temperature or gap cutoff is imposed.
+- **Failure modes**: Allowing orbital relaxation can introduce an additional energy difference
+  outside the frozen comparison.
+- **Regime-independent results**: Summing orbital energies counts each pair twice without using
+  the highest-orbital ordering.
 -/
 
 namespace ChemPaperLib.SpectroscopyAndPhotochemistry.KoopmansIonization
@@ -60,7 +79,7 @@ matrix `K` are indexed by orbital labels; the one-half prefactor and the vanishi
 def repulsionEnergy (J K : Fin m → Fin m → ℝ) (S : Finset (Fin m)) : ℝ :=
   (1 / 2) * ∑ i ∈ S, ∑ j ∈ S, (J i j - K i j)
 
-/-- Energy of the closed-shell Hartree-Fock determinant whose occupied set is `S`. -/
+/-- Single-determinant energy for occupied spin-orbitals `S`. -/
 def determinantEnergy (h : Fin m → ℝ) (J K : Fin m → Fin m → ℝ) (S : Finset (Fin m)) : ℝ :=
   coreEnergy h S + repulsionEnergy J K S
 
@@ -271,10 +290,9 @@ theorem ionizationEnergy_homo_le_occupied (h : Fin m → ℝ) (J K : Fin m → F
     ionizationEnergy_eq_neg_orbitalEnergy h J K hJ hK hself S hk]
   linarith [hmax k hk]
 
-/-- Variational direction of orbital relaxation, derived from a variational principle rather than
-assumed. The admissible set collects the cation trial states of the model and `E` is their energy
-functional. The frozen determinant of the cation is admissible and its energy is the
-frozen-orbital cation energy, and the relaxed cation state minimizes `E` over the admissible set.
+/-- The frozen cation is admissible and has the specified frozen-orbital energy.
+The hypothesis `hmin` bounds `E relaxed` by every admissible trial energy. It does not
+require `relaxed ∈ admissible`, which would be needed to identify an admissible minimizer.
 Hence the relaxed cation energy is at most the frozen one, and the relaxed-cation ionization
 energy, measured against the same neutral energy `E(S)`, is at most the Koopmans value `-eps k`. -/
 theorem ionizationEnergy_relaxed_le_koopmans {α : Type*} (h : Fin m → ℝ)
@@ -317,13 +335,9 @@ theorem determinantEnergy_pair (h : Fin m → ℝ) (J K : Fin m → Fin m → �
   rw [hself i, hself j, ← hJ i j, ← hK i j]
   ring
 
-/-- The closed-shell single-determinant model as a data structure, specialized to the canonical
-molecular orbital basis, in which the Fock matrix is diagonal and its diagonal entries are the
-orbital energies used below, and to a closed-shell determinant. The Coulomb and exchange matrices
-are symmetric and agree on the diagonal, so the diagonal of their difference cancels and no
-spin-orbital interacts with itself, while the diagonal entries `J i i = K i i` themselves may be
-positive. The occupied set is distinguished from the virtual labels by the highest occupied label
-`homo` and the lowest virtual label `virtual`. -/
+/-- Frozen-orbital data with symmetric Coulomb and exchange matrices agreeing on the
+diagonal. Their difference cancels self-interaction. The occupied set has a highest-energy
+label `homo`. The chosen unoccupied label `virtual` has no energy ordering constraint. -/
 structure ModelAssumptions (m : ℕ) where
   /-- One-electron core integrals of the orbital labels. -/
   h : Fin m → ℝ
@@ -338,7 +352,7 @@ structure ModelAssumptions (m : ℕ) where
   /-- The Coulomb and exchange matrices agree on the diagonal, so the self-interaction of an
   electron vanishes although `J i i = K i i` need not be zero. -/
   JK_self : ∀ i, J i i = K i i
-  /-- The occupied orbital set of the closed-shell determinant. -/
+  /-- Occupied spin-orbital labels. -/
   S : Finset (Fin m)
   /-- The highest occupied orbital label. -/
   homo : Fin m
@@ -347,13 +361,13 @@ structure ModelAssumptions (m : ℕ) where
   /-- The highest occupied label carries the largest occupied orbital energy. -/
   homo_max : ∀ k ∈ S,
     orbitalEnergy h J K S k ≤ orbitalEnergy h J K S homo
-  /-- The lowest unoccupied (virtual) orbital label. -/
+  /-- A chosen unoccupied orbital label. -/
   virtual : Fin m
-  /-- The lowest virtual label is not occupied. -/
+  /-- The chosen virtual orbital lies outside the occupied set. -/
   virtual_not_mem : virtual ∉ S
 
 /-- The model data reproduce the Koopmans identities: the ionization energy of the highest
-occupied orbital and the attachment energy of the lowest unoccupied orbital are the negated
+occupied orbital and the attachment energy of the chosen unoccupied orbital are the negated
 orbital energies, the total energy is the orbital-energy sum minus the repulsion, and the highest
 occupied orbital carries the smallest ionization energy. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions m) :

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.QuantumChemistry.SpinHalf
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -14,10 +19,26 @@ Irreducibility then makes the descendants of one highest vector a basis.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Operators `x, y, z : End ℂ V` represent dimensionless angular-momentum components in natural units `ħ = 1` (physical dimension `J·s` divided by `ħ`); the structure carries no scalar `*_pos` fields, and finite nonzero dimension enters via `[FiniteDimensional ℂ V] [Nontrivial V]` on `irreducible_ladder_basis` and `modelAssumptions_bridge`.
-- **Model choices**: Postulates exact cyclic `su(2)` Cartesian commutation relations (`relations : Cartesian x y z`) acting irreducibly (`irreducible : Irreducible x y z`) on a finite-dimensional nonzero complex space `V`, excluding infinite-dimensional representations, reducible multi-multiplet spaces, and symmetry-breaking perturbations.
-- **Validity window**: No independent dimensionless parameter exists in this exact representation-theory module; validity is determined by exact `su(2)` commutation relations and finite-dimensional irreducibility, fixing `finrank ℂ V = n + 1` with half-integer spin `j = n / 2` in `modelAssumptions_bridge`.
-- **Failure modes**: Dropping `irreducible` breaks `irreducible_ladder_basis`, `casimir_scalar`, and `modelAssumptions_bridge` (a reducible space splits into multiple `j` sectors), and dropping `[FiniteDimensional ℂ V]` breaks `exists_highest_weight` and `quantized_ladder`. Still, the algebraic commutator and Casimir identities `projection_raising`, `projection_lowering`, `ladder_commutator`, `casimir_factorization`, `casimir_raising`, and `casimir_lowering` hold in any associative `ℂ`-algebra satisfying `Cartesian`, and `quantized_ladder` still holds for any highest-weight vector in a finite-dimensional reducible space.
+- **Dimensions and positivity**: Operators `x, y, z : End ℂ V` represent dimensionless
+  angular-momentum components in natural units `ħ = 1` (physical dimension `J·s` divided by `ħ`);
+  the structure carries no scalar `*_pos` fields, and finite nonzero dimension enters via
+  `[FiniteDimensional ℂ V] [Nontrivial V]` on `irreducible_ladder_basis` and
+  `modelAssumptions_bridge`.
+- **Model choices**: Postulates exact cyclic `su(2)` Cartesian commutation relations
+  (`relations : Cartesian x y z`) acting irreducibly (`irreducible : Irreducible x y z`) on a
+  finite-dimensional nonzero complex space `V`, excluding infinite-dimensional representations,
+  reducible multi-multiplet spaces, and symmetry-breaking perturbations.
+- **Validity window**: No independent dimensionless parameter exists in this exact
+  representation-theory module; validity is determined by exact `su(2)` commutation relations and
+  finite-dimensional irreducibility, fixing `finrank ℂ V = n + 1` with half-integer spin
+  `j = n / 2` in `modelAssumptions_bridge`.
+- **Failure modes**: Dropping `irreducible` breaks `irreducible_ladder_basis`, `casimir_scalar`,
+  and `modelAssumptions_bridge` (a reducible space splits into multiple `j` sectors), and dropping
+  `[FiniteDimensional ℂ V]` breaks `exists_highest_weight` and `quantized_ladder`. Still, the
+  algebraic commutator and Casimir identities `projection_raising`, `projection_lowering`,
+  `ladder_commutator`, `casimir_factorization`, `casimir_raising`, and `casimir_lowering` hold in
+  any associative `ℂ`-algebra satisfying `Cartesian`, and `quantized_ladder` still holds for any
+  highest-weight vector in a finite-dimensional reducible space.
 - **Prerequisite structure**: `ModelAssumptions` (5 local fields; no parent).
 -/
 
@@ -38,10 +59,13 @@ structure Cartesian (x y z : A) : Prop where
   yz : ⁅y, z⁆ = I • x
   zx : ⁅z, x⁆ = I • y
 
+/-- Raising operator formed as the x component plus `i` times the y component. -/
 def raising (x y : A) : A := x + I • y
 
+/-- Lowering operator formed as the x component minus `i` times the y component. -/
 def lowering (x y : A) : A := x - I • y
 
+/-- Sum of the squares of the three angular momentum operators. -/
 def casimir (x y z : A) : A := x ^ 2 + y ^ 2 + z ^ 2
 
 /-- The Pauli representation realizes the same normalization. -/
@@ -209,10 +233,12 @@ def Irreducible (X Y Z : End ℂ V) : Prop :=
 
 /-- A basis obtained by repeatedly lowering its highest vector. -/
 structure LadderBasis (X Y Z : End ℂ V) (n : ℕ) where
+  /-- Highest-weight vector. -/
   highest : V
   weight : Z highest = ((n : ℂ) / 2) • highest
   top_killed : raising X Y highest = 0
   bottom_killed : rung (lowering X Y) highest (n + 1) = 0
+  /-- Basis indexed by the weight ladder. -/
   basis : Basis (Fin (n + 1)) ℂ V
   basis_eq : ∀ i, basis i = rung (lowering X Y) highest i.val
 
@@ -305,8 +331,11 @@ theorem casimir_scalar {n : ℕ} (b : LadderBasis X Y Z n) :
 
 /-- Primitive inputs for a finite, nonzero, irreducible complex representation. -/
 structure ModelAssumptions (V : Type*) [AddCommGroup V] [Module ℂ V] where
+  /-- First angular momentum component. -/
   x : End ℂ V
+  /-- Second angular momentum component. -/
   y : End ℂ V
+  /-- Third angular momentum component. -/
   z : End ℂ V
   relations : Cartesian x y z
   irreducible : Irreducible x y z

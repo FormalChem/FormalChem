@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
 import Mathlib.Tactic.Ring
@@ -12,10 +17,29 @@ holds the other natural coordinate fixed.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Internal energy `U(S, V)` (`J`) on state coordinates `x = (S, V)` (`J·K⁻¹`, `m³`), temperature `T = ∂U/∂S` (`K`), pressure `p = -∂U/∂V` (`Pa`), inverse fields `s(T, V)` (`J·K⁻¹`), `v(S, p)` (`m³`), `q(T, p) = (S, V)`, and Legendre potentials `helmholtz`, `enthalpy`, `gibbs` (`J`); no positivity hypotheses `*_pos` are imposed—only local `C²` smoothness and local invertibility via `ChartAt`.
-- **Model choices**: Models a single-phase simple compressible system at fixed composition with `C²` internal energy at `x` (`energySmooth`) and local `C²` inverse branches of the equations of state in `(T, V)`, `(S, p)`, and `(T, p)` coordinates (`temperatureVolume`, `entropyPressure`, `temperaturePressure`), excluding phase transitions, critical singularities, and variable-composition work.
-- **Validity window**: No independent dimensionless parameter exists in this local differential-geometric module; validity is the open neighborhood of a regular single-phase state `x` where `U` is `C²` and the coordinate maps `tv U`, `sp U`, and `tp U` are locally `C²`-invertible.
-- **Failure modes**: Losing `C²` smoothness (`energySmooth`) at a phase boundary invalidates `hessian_symmetric`, `mixedPartials_commute`, and all four identities in `modelAssumptions_bridge`, while losing a single inverse chart (such as `temperaturePressure` at a mechanical instability) breaks `maxwell_gibbs`. Even when an inverse chart fails, `maxwell_internalEnergy` still holds from `energySmooth` alone, the remaining chart-specific relations (`maxwell_helmholtz`, `maxwell_enthalpy`) remain valid on their own charts, `internalEnergy_differential` holds under `DifferentiableAt` alone, and `helmholtz_differential`, `enthalpy_differential`, and `gibbs_differential` still hold under `DifferentiableAt` together with their coordinate-matching temperature/pressure equalities.
+- **Dimensions and positivity**: Internal energy `U(S, V)` (`J`) on state coordinates `x = (S, V)`
+  (`J·K⁻¹`, `m³`), temperature `T = ∂U/∂S` (`K`), pressure `p = -∂U/∂V` (`Pa`), inverse fields
+  `s(T, V)` (`J·K⁻¹`), `v(S, p)` (`m³`), `q(T, p) = (S, V)`, and Legendre potentials `helmholtz`,
+  `enthalpy`, `gibbs` (`J`); no positivity hypotheses `*_pos` are imposed—only local `C²`
+  smoothness and local invertibility via `ChartAt`.
+- **Model choices**: Models a single-phase simple compressible system at fixed composition with
+  `C²` internal energy at `x` (`energySmooth`) and local `C²` inverse branches of the equations of
+  state in `(T, V)`, `(S, p)`, and `(T, p)` coordinates (`temperatureVolume`, `entropyPressure`,
+  `temperaturePressure`), excluding phase transitions, critical singularities, and
+  variable-composition work.
+- **Validity window**: No independent dimensionless parameter exists in this local
+  differential-geometric module; validity is the open neighborhood of a regular single-phase state
+  `x` where `U` is `C²` and the coordinate maps `tv U`, `sp U`, and `tp U` are locally
+  `C²`-invertible.
+- **Failure modes**: Losing `C²` smoothness (`energySmooth`) at a phase boundary invalidates
+  `hessian_symmetric`, `mixedPartials_commute`, and all four identities in
+  `modelAssumptions_bridge`, while losing a single inverse chart (such as `temperaturePressure` at
+  a mechanical instability) breaks `maxwell_gibbs`. Even when an inverse chart fails,
+  `maxwell_internalEnergy` still holds from `energySmooth` alone, the remaining chart-specific
+  relations (`maxwell_helmholtz`, `maxwell_enthalpy`) remain valid on their own charts,
+  `internalEnergy_differential` holds under `DifferentiableAt` alone, and `helmholtz_differential`,
+  `enthalpy_differential`, and `gibbs_differential` still hold under `DifferentiableAt` together
+  with their coordinate-matching temperature/pressure equalities.
 - **Prerequisite structure**: `ModelAssumptions` (4 local fields; no parent).
 -/
 
@@ -26,11 +50,16 @@ open scoped Topology
 
 noncomputable section
 
+/-- Pair of real thermodynamic coordinates. -/
 abbrev State := ℝ × ℝ
+/-- Scalar function of the two state coordinates. -/
 abbrev Field := State → ℝ
+/-- Continuous linear functional on state increments. -/
 abbrev Covector := State →L[ℝ] ℝ
 
+/-- Derivative along the first coordinate. -/
 def firstPartial (f : Field) (x : State) : ℝ := fderiv ℝ f x (1, 0)
+/-- Derivative along the second coordinate. -/
 def secondPartial (f : Field) (x : State) : ℝ := fderiv ℝ f x (0, 1)
 
 /-- The coordinate one-form with coefficients a and b. -/
@@ -120,14 +149,21 @@ theorem stateFunction_iff_crossPartials {D : Set State} (ho : IsOpen D) (hc : Co
     rw [expand_bilinear _ v w, expand_bilinear _ w v, he]
     ring
 
+/-- Entropy derivative of internal energy at fixed volume. -/
 abbrev temperature (U : Field) := firstPartial U
+/-- Negative volume derivative of internal energy at fixed entropy. -/
 def pressure (U : Field) : Field := -secondPartial U
 
+/-- Temperature and volume coordinates of a state. -/
 def tv (U : Field) (x : State) : State := (temperature U x, x.2)
+/-- Entropy and pressure coordinates of a state. -/
 def sp (U : Field) (x : State) : State := (x.1, pressure U x)
+/-- Temperature and pressure coordinates of a state. -/
 def tp (U : Field) (x : State) : State := (temperature U x, pressure U x)
 
+/-- Recover entropy and volume from a temperature–volume chart. -/
 def fromTV (s : Field) (z : State) : State := (s z, z.2)
+/-- Recover entropy and volume from an entropy–pressure chart. -/
 def fromSP (v : Field) (z : State) : State := (z.1, v z)
 
 /-- The local inverse branch through a specified physical state. -/
@@ -136,8 +172,11 @@ structure ChartAt (forward inverse : State → State) (x : State) : Prop where
   smooth : ContDiffAt ℝ 2 inverse (forward x)
   solves : (forward ∘ inverse) =ᶠ[𝓝 (forward x)] id
 
+/-- Internal energy minus temperature times entropy in the temperature–volume chart. -/
 def helmholtz (U s : Field) (z : State) : ℝ := U (fromTV s z) - z.1 * s z
+/-- Internal energy plus pressure times volume in the entropy–pressure chart. -/
 def enthalpy (U v : Field) (z : State) : ℝ := U (fromSP v z) + z.2 * v z
+/-- Gibbs potential obtained from the state map in temperature–pressure coordinates. -/
 def gibbs (U : Field) (q : State → State) (z : State) : ℝ :=
   U (q z) - z.1 * (q z).1 + z.2 * (q z).2
 

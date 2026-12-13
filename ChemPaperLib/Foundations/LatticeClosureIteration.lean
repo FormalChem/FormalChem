@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Kinetics.Network
 import Mathlib.Data.Set.Card
 import Mathlib.Order.FixedPoints
@@ -10,6 +15,18 @@ import Mathlib.Order.RelSeries
 Height counts strict inequalities, so a singleton lattice has height zero.
 Qualitative reachability enables a reaction when every reactant is available.
 Siphon contraction checks each reaction producing a retained species.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (2 local fields — `monotone`, `heightBound`; no
+  parent).
+- **Physical idealizations**: Availability is Boolean and support iteration ignores amounts and
+  reaction times.
+- **Validity regime**: Monotonicity and a finite bound on strict chain length control iteration
+  from an extremal element.
+- **Failure modes**: An order-reversing map on two elements can alternate indefinitely.
+- **Regime-independent results**: Counting strict steps bounds any increasing chain independently
+  of the reaction interpretation.
 -/
 
 namespace ChemPaperLib.Foundations.LatticeClosureIteration

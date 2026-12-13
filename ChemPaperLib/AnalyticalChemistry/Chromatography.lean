@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Convex.Deriv
@@ -13,10 +18,30 @@ The Purnell equation uses the resulting plate number, selectivity and retention 
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Column length `L` (`m`, `length_pos : 0 < L`), eddy-diffusion term `A` (`m`, `eddy_nonneg : 0 ≤ A`), longitudinal-diffusion coefficient `B` (`m²·s⁻¹`, `diffusion_pos : 0 < B`), mass-transfer resistance coefficient `C` (`s`, `massTransfer_pos : 0 < C`), selectivity `α` (dimensionless, `selectivity_gt_one : 1 < α`), retention factor `k` (dimensionless, `retention_pos : 0 < k`), and mobile-phase linear velocity `u` (`m·s⁻¹`, `0 < u` in theorem hypotheses).
-- **Model choices**: Takes the empirical three-term van Deemter plate-height correlation `H(u) = A + B / u + C * u` (`vanDeemter`) with velocity-independent coefficients and the Purnell resolution equation (`purnellResolution`, assuming linear isotherms, constant column efficiency `N = L / H`, and closely eluting Gaussian peaks) directly as constitutive formulas.
-- **Validity window**: Governed by the dimensionless velocity ratio `u / uOpt` (with `uOpt = √(B / C)` separating diffusion-controlled flow `0 < u ≤ uOpt` in `strictAntiOn_vanDeemter_left` from mass-transfer-controlled flow `u ≥ uOpt` in `strictMonoOn_vanDeemter_right`) together with `α > 1` and `k > 0` in the linear-isotherm regime; no numerical overloading or flow-regime cutoff is encoded.
-- **Failure modes**: Dropping `massTransfer_pos` (`C ≤ 0`) removes the finite positive optimum `uOpt` (at `C = 0`, `hMin` is never attained on `u > 0` and `resolutionOfVelocity_le_opt` / `resolutionOfVelocity_eq_opt_iff` lose their positive-velocity maximizer); dropping `diffusion_pos` (`B ≤ 0`) breaks `strictConvexOn_vanDeemter`; and dropping `selectivity_gt_one` or `retention_pos` breaks `purnellResolution_strictMono_N`. Still, `hasDerivAt_vanDeemter` and `hasDerivAt_vanDeemter_deriv` hold for all real `A, B, C` at any `u > 0`, `strictConvexOn_vanDeemter` holds for any real `A, C` when `0 < B`, and independently of the van Deemter parameters, `purnellResolution_strictMono_alpha` holds whenever `0 < N` and `0 < k` while `purnellResolution_strictMono_k` holds whenever `0 < N` and `1 < α`.
+- **Dimensions and positivity**: Column length `L` (`m`, `length_pos : 0 < L`), eddy-diffusion term
+  `A` (`m`, `eddy_nonneg : 0 ≤ A`), longitudinal-diffusion coefficient `B` (`m²·s⁻¹`,
+  `diffusion_pos : 0 < B`), mass-transfer resistance coefficient `C` (`s`,
+  `massTransfer_pos : 0 < C`), selectivity `α` (dimensionless, `selectivity_gt_one : 1 < α`),
+  retention factor `k` (dimensionless, `retention_pos : 0 < k`), and mobile-phase linear velocity
+  `u` (`m·s⁻¹`, `0 < u` in theorem hypotheses).
+- **Model choices**: Takes the empirical three-term van Deemter plate-height correlation
+  `H(u) = A + B / u + C * u` (`vanDeemter`) with velocity-independent coefficients and the Purnell
+  resolution equation (`purnellResolution`, assuming linear isotherms, constant column efficiency
+  `N = L / H`, and closely eluting Gaussian peaks) directly as constitutive formulas.
+- **Validity window**: Governed by the dimensionless velocity ratio `u / uOpt` (with
+  `uOpt = √(B / C)` separating diffusion-controlled flow `0 < u ≤ uOpt` in
+  `strictAntiOn_vanDeemter_left` from mass-transfer-controlled flow `u ≥ uOpt` in
+  `strictMonoOn_vanDeemter_right`) together with `α > 1` and `k > 0` in the linear-isotherm regime;
+  no numerical overloading or flow-regime cutoff is encoded.
+- **Failure modes**: Dropping `massTransfer_pos` (`C ≤ 0`) removes the finite positive optimum
+  `uOpt` (at `C = 0`, `hMin` is never attained on `u > 0` and `resolutionOfVelocity_le_opt` /
+  `resolutionOfVelocity_eq_opt_iff` lose their positive-velocity maximizer); dropping
+  `diffusion_pos` (`B ≤ 0`) breaks `strictConvexOn_vanDeemter`; and dropping `selectivity_gt_one`
+  or `retention_pos` breaks `purnellResolution_strictMono_N`. Still, `hasDerivAt_vanDeemter` and
+  `hasDerivAt_vanDeemter_deriv` hold for all real `A, B, C` at any `u > 0`,
+  `strictConvexOn_vanDeemter` holds for any real `A, C` when `0 < B`, and independently of the van
+  Deemter parameters, `purnellResolution_strictMono_alpha` holds whenever `0 < N` and `0 < k` while
+  `purnellResolution_strictMono_k` holds whenever `0 < N` and `1 < α`.
 - **Prerequisite structure**: `ModelAssumptions` (6 local fields; no parent).
 -/
 
@@ -26,17 +51,23 @@ noncomputable section
 
 open Set
 
+/-- Van Deemter plate height at linear velocity `u`. -/
 def vanDeemter (A B C u : ℝ) : ℝ := A + B / u + C * u
 
+/-- Velocity balancing longitudinal diffusion and mass transfer. -/
 def uOpt (B C : ℝ) : ℝ := Real.sqrt (B / C)
 
+/-- Plate height at the positive optimum for positive `B` and `C`. -/
 def hMin (A B C : ℝ) : ℝ := A + 2 * Real.sqrt (B * C)
 
+/-- Column length divided by plate height. -/
 def plateNumber (L H : ℝ) : ℝ := L / H
 
+/-- Purnell resolution from plate count, selectivity and retention factor. -/
 def purnellResolution (N α k : ℝ) : ℝ :=
   (Real.sqrt N / 4) * ((α - 1) / α) * (k / (1 + k))
 
+/-- Purnell resolution with the velocity-dependent Van Deemter plate height. -/
 def resolutionOfVelocity (L A B C α k u : ℝ) : ℝ :=
   purnellResolution (plateNumber L (vanDeemter A B C u)) α k
 
@@ -142,10 +173,12 @@ theorem strictMonoOn_vanDeemter_right (A : ℝ) (hB : 0 < B) (hC : 0 < C) :
     StrictMonoOn (vanDeemter A B C) (Ici (uOpt B C)) := by
   have hopt := uOpt_pos hB hC
   apply strictMonoOn_of_deriv_pos (convex_Ici _)
-  · exact fun x hx => (hasDerivAt_vanDeemter A B C (hopt.trans_le hx)).continuousAt.continuousWithinAt
+  · exact fun x hx => (hasDerivAt_vanDeemter A B C
+        (hopt.trans_le hx)).continuousAt.continuousWithinAt
   · intro x hx
     rw [interior_Ici] at hx
-    rw [(hasDerivAt_vanDeemter A B C (hopt.trans hx)).deriv, neg_div, add_comm, ← sub_eq_add_neg, sub_pos,
+    rw [(hasDerivAt_vanDeemter A B C (hopt.trans hx)).deriv,
+        neg_div, add_comm, ← sub_eq_add_neg, sub_pos,
       div_lt_iff₀ (sq_pos_of_pos (hopt.trans hx)), ← uOpt_sq_mul hB hC, mul_comm C]
     exact mul_lt_mul_of_pos_right (pow_lt_pow_left₀ hx hopt.le (by decide)) hC
 
@@ -177,8 +210,10 @@ private theorem resolutionOfVelocity_strict_of_ne (h : ModelAssumptions L A B C 
     (hu : 0 < u) (hne : u ≠ uOpt B C) :
     resolutionOfVelocity L A B C α k u < resolutionOfVelocity L A B C α k (uOpt B C) := by
   have hopt := uOpt_pos h.diffusion_pos h.massTransfer_pos
-  have hheight {v : ℝ} (hv : 0 < v) := vanDeemter_pos h.eddy_nonneg h.diffusion_pos h.massTransfer_pos hv
-  have heq {v : ℝ} (hv : 0 < v) := vanDeemter_eq_hMin_iff (A := A) h.diffusion_pos h.massTransfer_pos hv
+  have hheight {v : ℝ} (hv : 0 < v) :=
+      vanDeemter_pos h.eddy_nonneg h.diffusion_pos h.massTransfer_pos hv
+  have heq {v : ℝ} (hv : 0 < v) :=
+    vanDeemter_eq_hMin_iff (A := A) h.diffusion_pos h.massTransfer_pos hv
   have hlt : vanDeemter A B C (uOpt B C) < vanDeemter A B C u := by
     rw [(heq hopt).2 rfl]
     exact lt_of_le_of_ne (hMin_le_vanDeemter h.diffusion_pos h.massTransfer_pos hu)

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw
 import ChemPaperLib.Dynamics.Flow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -19,6 +24,18 @@ temperature at fixed starting temperature. A ramp starting above a stationary
 peak can attain its largest measured rate at its initial endpoint.
 
 ## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (12 local fields — `energy`, `prefactor`,
+  `heatingRate`, `gasConstant`, `initialTemp`, `initialCoverage`, `energy_pos`, `prefactor_pos`,
+  `heatingRate_pos`, `gasConstant_pos`, `initialTemp_pos`, `initialCoverage_mem`; no parent).
+- **Physical idealizations**: A linear heating ramp drives desorption with fixed prefactor and
+  activation energy.
+- **Validity regime**: Use positive temperatures, heating rate and reduced barrier with initial
+  coverage in `(0,1]`.
+- **Failure modes**: Zero heating rate prevents conversion from time to temperature by division by
+  the ramp rate.
+- **Regime-independent results**: The first-order profile is proportional to initial coverage
+  independently of any peak approximation.
 
 A uniform surface desorbs without readsorption or lateral interactions. The ramp
 starts at positive temperature with positive heating rate and initial site fraction
@@ -47,11 +64,17 @@ noncomputable section
 
 /-- Physical parameters of a uniform-surface desorption run. -/
 structure ModelAssumptions where
+  /-- Desorption activation energy. -/
   energy : ℝ
+  /-- Temperature-independent desorption prefactor. -/
   prefactor : ℝ
+  /-- Constant rate of temperature increase. -/
   heatingRate : ℝ
+  /-- Molar gas constant. -/
   gasConstant : ℝ
+  /-- Temperature at the start of the ramp. -/
   initialTemp : ℝ
+  /-- Fraction of occupied sites at the start of heating. -/
   initialCoverage : ℝ
   energy_pos : 0 < energy
   prefactor_pos : 0 < prefactor
@@ -137,7 +160,8 @@ theorem coverage_hasDerivAt {θ₀ E ν β R T₀ T : ℝ} (hν : 0 < ν) (hR : 
     (hT₀ : 0 < T₀) (hT : 0 < T) :
     HasDerivAt (coverage θ₀ E ν β R T₀)
       (-(arrhenius ν E R T) / β * coverage θ₀ E ν β R T₀ T) T := by
-  have h := ((((desorptionIntegral_hasDerivAt (E := E) hν hR hT₀ hT).neg).div_const β).exp).const_mul θ₀
+  have h :=
+    ((((desorptionIntegral_hasDerivAt (E := E) hν hR hT₀ hT).neg).div_const β).exp).const_mul θ₀
   rw [show -(arrhenius ν E R T) / β * coverage θ₀ E ν β R T₀ T
         = θ₀ * (Real.exp (-(desorptionIntegral E ν R T₀ T) / β) * (-(arrhenius ν E R T) / β))
       from by unfold coverage; ring]
@@ -293,7 +317,7 @@ theorem peak_exists {E ν β R : ℝ} (hE : 0 < E) (hν : 0 < ν) (hβ : 0 < β)
   have hTa0 : 0 < Ta := Real.sqrt_pos.mpr hc
   have hs2 : 0 < Real.sqrt (2 * c) := Real.sqrt_pos.mpr (by linarith)
   have hE0 : (0 : ℝ) ≤ 2 * E / R := by positivity
-  have hTb0 : 0 < Tb := by rw [hTbdef]; positivity
+  have _hTb0 : 0 < Tb := by rw [hTbdef]; positivity
   have hTaTb : Ta ≤ Tb := by
     rw [hTadef, hTbdef]
     have hmono : Real.sqrt c ≤ Real.sqrt (2 * c) := Real.sqrt_le_sqrt (by linarith)
@@ -368,7 +392,7 @@ theorem isPeak_iff_peakFn {E ν β R T : ℝ} :
 /-- `peakFn` is strictly decreasing in temperature. -/
 theorem peakFn_strictAntiOn {E R : ℝ} (hE : 0 < E) (hR : 0 < R) :
     StrictAntiOn (peakFn E R) (Ioi 0) := by
-  intro a ha b hb hab
+  intro a ha b _ hab
   have ha0 : 0 < a := ha
   simp only [peakFn]
   have h1 : E / (R * b ^ 2) ≤ E / (R * a ^ 2) :=
@@ -485,7 +509,8 @@ theorem firstOrder_inflection_iff {c E ν β R T₀ t : ℝ} (hc : 0 < c) (hν :
   have hd := ((desorptionRate_hasDerivAt (θ₀ := c) (E := E) (β := β)
     hν hR hT₀ hT).comp t hlin).neg
   rw [heq.deriv_eq]
-  rw [show deriv (fun s => -desorptionRate c E ν β R T₀ (T₀ + β*s)) t = _ from hd.deriv, neg_eq_zero, mul_eq_zero, mul_eq_zero,
+  rw [show deriv (fun s => -desorptionRate c E ν β R T₀ (T₀ + β*s)) t = _ from
+      hd.deriv, neg_eq_zero, mul_eq_zero, mul_eq_zero,
     isPeak_iff_slope_zero]
   simp [(desorptionRate_pos (E := E) (β := β) (R := R) (T₀ := T₀) (T := T₀ + β*t)
     hc hν).ne', hβ.ne']
@@ -509,7 +534,7 @@ theorem kissinger_line {E ν β R T : ℝ} (hE : 0 < E) (hν : 0 < ν) (hβ : 0 
 /-- On the dimensionless window [25,40] the 3.64 inversion errs by at most 2% in energy. -/
 theorem redhead_error_bound {E ν β R T : ℝ} (hE : 0 < E)
     (hR : 0 < R) (hT : 0 < T) (hp : IsPeak E ν β R T)
-    (hlo : 25 ≤ E / (R*T)) (hhi : E / (R*T) ≤ 40) :
+    (hlo : 25 ≤ E / (R * T)) (hhi : E / (R * T) ≤ 40) :
     |R*T * (Real.log (ν*T/β) - 3.64) - E| / E ≤ 0.02 := by
   set x := E / (R*T) with hx
   have hxpos : 0 < x := by linarith
@@ -670,19 +695,22 @@ theorem secondOrder_peak_strictMax {c E ν β R T₀ P : ℝ} (hc : 0 < c) (hE :
   have hm := balance_increasing hE hν hR hT₀
   have hd := fun T (h : T₀ ≤ T) => secondRate_derivative (E := E) hc hν hβ hR hT₀ h
   have up : StrictMonoOn (secondRate c E ν β R T₀) (Icc T₀ P) := by
-    apply strictMonoOn_of_deriv_pos (convex_Icc ..) (fun T h => (hd T h.1).continuousAt.continuousWithinAt)
+    apply strictMonoOn_of_deriv_pos (convex_Icc ..) (fun T h =>
+        (hd T h.1).continuousAt.continuousWithinAt)
     rw [interior_Icc]
     intro T hT
     obtain ⟨a, ha, h⟩ := secondRate_slope hc hE hν hβ hR hT₀ hT.1.le
     rw [h, ← hp]
     exact mul_pos ha (sub_pos.mpr (hm (hT₀.trans hT.1) (hT₀.trans_le hP) hT.2))
   have down : StrictAntiOn (secondRate c E ν β R T₀) (Ici P) := by
-    apply strictAntiOn_of_deriv_neg (convex_Ici _) (fun T h => (hd T (hP.trans h)).continuousAt.continuousWithinAt)
+    apply strictAntiOn_of_deriv_neg (convex_Ici _) (fun T h =>
+        (hd T (hP.trans h)).continuousAt.continuousWithinAt)
     rw [interior_Ici]
     intro T (hT : P < T)
     obtain ⟨a, ha, h⟩ := secondRate_slope hc hE hν hβ hR hT₀ (hP.trans hT.le)
     rw [h, ← hp]
-    exact mul_neg_of_pos_of_neg ha (sub_neg.mpr (hm (hT₀.trans_le hP) ((hT₀.trans_le hP).trans hT) hT))
+    exact mul_neg_of_pos_of_neg ha (sub_neg.mpr (hm
+        (hT₀.trans_le hP) ((hT₀.trans_le hP).trans hT) hT))
   intro T hT hne
   rcases lt_or_gt_of_ne hne with h | h
   · exact up ⟨hT, h.le⟩ ⟨hP, le_rfl⟩ h

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Units
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Topology.Algebra.Order.Field
@@ -21,6 +26,19 @@ mass gives moles per catalyst mass; converting this to atoms requires multiplica
 by Avogadro's constant. Division gives a different result whenever exposed loading
 is nonzero. The continuum laws apply physically only when the exposed count does
 not exceed the total count.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (7 local fields — `atomicVolume`, `footprint`,
+  `diameter`, `volume_pos`, `footprint_pos`, `diameter_pos`, `sites_le_atoms`; no parent).
+- **Physical idealizations**: Identical spherical crystallites have continuous volume and surface
+  atom counts.
+- **Validity regime**: Positive geometric scales and a surface count at most the total keep
+  dispersion in `(0,1]`.
+- **Failure modes**: Below the critical diameter the continuous formula predicts more exposed
+  atoms than total atoms.
+- **Regime-independent results**: The area-to-volume ratio is six divided by positive diameter
+  independently of atomic packing.
 -/
 
 namespace ChemPaperLib.SurfaceAndCatalysis.MetalDispersion
@@ -33,11 +51,16 @@ open scoped Topology
 
 /-- Surface area and volume use the sphere diameter as length coordinate. -/
 def sphereArea (d : ℝ) : ℝ := Real.pi * d ^ 2
+/-- Volume of a sphere of diameter `d`. -/
 def sphereVolume (d : ℝ) : ℝ := Real.pi * d ^ 3 / 6
 
+/-- Surface area divided by the footprint of one exposed atom. -/
 def surfaceAtoms (a d : ℝ) : ℝ := sphereArea d / a
+/-- Particle volume divided by the volume per atom. -/
 def totalAtoms (v d : ℝ) : ℝ := sphereVolume d / v
+/-- Ratio of exposed to total atom counts. -/
 def dispersion (v a d : ℝ) : ℝ := surfaceAtoms a d / totalAtoms v d
+/-- Diameter at which the continuous model gives unit dispersion. -/
 def criticalDiameter (v a : ℝ) : ℝ := 6 * v / a
 
 /-- Surface area per unit metal mass at metal mass density ρ. -/
@@ -58,8 +81,11 @@ def massRate (tof : ℝ → ℝ) (v a d loading molarMass : ℝ) : ℝ :=
 
 /-- Positive material and particle parameters with an available-atom budget. -/
 structure ModelAssumptions where
+  /-- Volume per metal atom. -/
   atomicVolume : ℝ
+  /-- Surface area occupied by one exposed atom. -/
   footprint : ℝ
+  /-- Crystallite diameter. -/
   diameter : ℝ
   volume_pos : 0 < atomicVolume
   footprint_pos : 0 < footprint

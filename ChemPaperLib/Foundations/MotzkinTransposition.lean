@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Farkas
 import Mathlib.Analysis.Convex.Intrinsic
 import Mathlib.Analysis.Convex.Cone.Dual
@@ -7,7 +12,20 @@ import Mathlib.Analysis.Convex.Cone.Dual
 The obstruction to a strictly positive steady flux for a stoichiometric matrix
 `S` is a nonzero nonnegative reaction vector `Sᵀ y`. A positive conservation
 law satisfies `Sᵀ y = 0` and can coexist with a positive steady flux, as in
-the reversible two-species example below. -/
+the reversible two-species example below.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (2 local fields — `nonnegative`, `strict`; no parent).
+- **Physical idealizations**: A finite real stoichiometric matrix describes homogeneous flux
+  balance.
+- **Validity regime**: The certificate has nonnegative components in `Sᵀ y` with at least one
+  strictly positive entry. Flux scale is arbitrary.
+- **Failure modes**: If all entries vanish, the certificate is compatible with strictly positive
+  steady flux.
+- **Regime-independent results**: The transpose pairing identity holds for arbitrary real matrices
+  and vectors.
+-/
 
 namespace ChemPaperLib.Foundations.MotzkinTransposition
 
@@ -63,12 +81,13 @@ def Certificate (A : Matrix I J ℝ) (B : Matrix K J ℝ) (C : Matrix L J ℝ) :
   ∃ u v w, (∀ i, 0 ≤ u i) ∧ (∀ k, 0 ≤ v k) ∧ (∃ i, 0 < u i) ∧
     Aᵀ *ᵥ u + Bᵀ *ᵥ v + Cᵀ *ᵥ w = 0
 
-omit [Fintype K] [Fintype L] in
+omit [Fintype I] [Fintype K] [Fintype L] in
 /-- Homogeneity lets one normalize every strict row to a lower bound of one,
 including the case of an empty family of strict rows. -/
-theorem normalize_strict (A : Matrix I J ℝ) (B : Matrix K J ℝ) (C : Matrix L J ℝ) :
+theorem normalize_strict [Finite I] (A : Matrix I J ℝ) (B : Matrix K J ℝ) (C : Matrix L J ℝ) :
     (∃ x, (∀ i, 0 < (A *ᵥ x) i) ∧ (∀ k, 0 ≤ (B *ᵥ x) k) ∧ C *ᵥ x = 0) ↔
     ∃ x, (∀ i, 1 ≤ (A *ᵥ x) i) ∧ (∀ k, 0 ≤ (B *ᵥ x) k) ∧ C *ᵥ x = 0 := by
+  let := Fintype.ofFinite I
   classical
   constructor
   · rintro ⟨x, ha, hb, hc⟩
@@ -259,6 +278,7 @@ theorem modelAssumptions_satisfiable :
     ∃ (S : Matrix Unit Unit ℝ) (y : Unit → ℝ), ModelAssumptions S y :=
   ⟨1,1,by constructor <;> simp⟩
 
+omit [Fintype I] in
 /-- A closed convex cone separates each exterior point by a continuous
 linear functional strictly negative at that point. -/
 theorem closed_cone_separation (C : ProperCone ℝ (I → ℝ)) (b : I → ℝ) :
@@ -346,7 +366,7 @@ theorem strict_farkas_relative_interior (A : Matrix I J ℝ) (b : I → ℝ) :
     constructor
     · rintro ⟨x,hx,he⟩
       refine ⟨Sum.elim x 1, ?_, ?_⟩
-      · rintro (j|j); exacts [hx j,zero_lt_one]
+      · rintro (j|_); exacts [hx j,zero_lt_one]
       · simp [M, nb, he]
     · rintro ⟨z,hz,he⟩
       let t := z (.inr ())

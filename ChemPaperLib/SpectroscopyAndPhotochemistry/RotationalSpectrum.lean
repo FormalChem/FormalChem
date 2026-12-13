@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Convex.Deriv
@@ -22,6 +27,21 @@ lines at `J = 0` and `J = 1` are equally intense, giving an adjacent double peak
 global lattice criterion is `lineIntensity_nat_max_of_local_peak`, which upgrades a
 discrete local maximum over `ℕ`, endpoints and ties included, to the maximum over all `J`.
 The model excludes centrifugal distortion, asymmetric tops and internal rotation.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (4 local fields — `B`, `B_pos`, `kT`, `kT_pos`; no
+  parent).
+- **Physical idealizations**: A rigid rotor has quadratic rotational energies and adjacent
+  transitions weighted by Boltzmann populations.
+- **Validity regime**: Positive `B` and `kT` give positive dimensionless ratio `B / kT`.
+  Discrete transition lines are indexed on the physical lattice `J : ℕ`, while the continuous
+  intensity envelope is evaluated on the separate nonnegative domain `J ≥ 0`; its physical
+  half-line peak sits at `max 0 J*` (so when `J* < 0`, e.g. `B = 8, kT = 1`, the peak is `0`).
+- **Failure modes**: At zero rotational constant distinct rotational lines collapse to the same
+  position.
+- **Regime-independent results**: Adjacent energy differences form an arithmetic progression
+  independently of thermal weights.
 -/
 
 namespace ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum
@@ -32,8 +52,10 @@ open Real
 
 /-- Spectroscopic parameters of one rigid rotor at fixed temperature. -/
 structure ModelAssumptions where
+  /-- Rotational energy constant. -/
   B : ℝ
   B_pos : 0 < B
+  /-- Thermal energy scale. -/
   kT : ℝ
   kT_pos : 0 < kT
 
@@ -248,10 +270,10 @@ theorem lineIntensity_ratio {B kT J : ℝ} (hkT : 0 < kT) (hJ : 2 * J + 1 ≠ 0)
   rw [hfac, hexp]
   field_simp
 
-/-- Adjacent-line test: the neighbour at `J+1` is at least as intense as the line at `J`
-exactly when the logarithmic degeneracy gain is at most the Boltzmann loss. This is a
-necessary condition only, not a peak criterion: it constrains the upward slope at `J` but
-does not locate the maximum on the lattice (see the counterexamples in the module
+/-- The neighbour at `J+1` is at least as intense as the line at `J`
+exactly when the logarithmic degeneracy gain is at least the Boltzmann loss.
+This tests the rise from `J` to `J+1`. A peak at `J` requires the opposite weak comparison
+`I (J+1) ≤ I J`, which alone does not locate the maximum (see the examples in the module
 docstring and the sufficient condition `lineIntensity_nat_max_of_local_peak`). -/
 theorem lineIntensity_ratio_ge_one_iff {B kT J : ℝ} (hkT : 0 < kT) (hJ : 0 ≤ J) :
     1 ≤ lineIntensity B kT (J + 1) / lineIntensity B kT J ↔
@@ -279,9 +301,9 @@ theorem lineIntensity_ratio_ge_one_iff {B kT J : ℝ} (hkT : 0 < kT) (hJ : 0 ≤
 
 /-- Global lattice criterion: if the line at `J : ℕ` is a discrete local maximum, that is
 `J = 0` with `I 1 ≤ I 0`, or `J = k+1` with `I k ≤ I (k+1)` and `I (k+2) ≤ I (k+1)`, then it
-is at least as intense as every line of the lattice. Both hypotheses are needed: the first
-rules out a maximum above `J`, the second a maximum below it. Equality is allowed at both
-ends, so adjacent double peaks are covered. -/
+is at least as intense as every line of the lattice. At an interior point the left comparison
+rules out a more intense line below `J`, and the right comparison rules one out above `J`.
+Equality is allowed on both sides, so adjacent double peaks are covered. -/
 theorem lineIntensity_nat_max_of_local_peak {B kT : ℝ} (hB : 0 < B) (hkT : 0 < kT) {J : ℕ}
     (hpeak : (J = 0 ∧ lineIntensity B kT 1 ≤ lineIntensity B kT 0) ∨
       ∃ k : ℕ, J = k + 1 ∧ lineIntensity B kT k ≤ lineIntensity B kT (k + 1) ∧
@@ -307,7 +329,7 @@ theorem lineIntensity_nat_max_of_local_peak {B kT : ℝ} (hB : 0 < B) (hkT : 0 <
         linarith
       have hmem1 : (1 : ℝ) ∈ Set.Ici (max 0 (peakQuantum B kT)) := hlt1.le
       have hmem2 : ((n : ℝ) + 1) ∈ Set.Ici (max 0 (peakQuantum B kT)) := by
-        show max 0 (peakQuantum B kT) ≤ (n : ℝ) + 1
+        change max 0 (peakQuantum B kT) ≤ (n : ℝ) + 1
         linarith
       linarith [hanti.antitoneOn hmem1 hmem2 hle1]
   · have hkk1' : lineIntensity B kT (k : ℝ) ≤ lineIntensity B kT ((k : ℝ) + 1) := by
@@ -319,7 +341,7 @@ theorem lineIntensity_nat_max_of_local_peak {B kT : ℝ} (hB : 0 < B) (hkT : 0 <
       have hle' : max 0 (peakQuantum B kT) ≤ (k : ℝ) := not_lt.mp hle
       have hmem1 : (k : ℝ) ∈ Set.Ici (max 0 (peakQuantum B kT)) := hle'
       have hmem2 : ((k : ℝ) + 1) ∈ Set.Ici (max 0 (peakQuantum B kT)) := by
-        show max 0 (peakQuantum B kT) ≤ (k : ℝ) + 1
+        change max 0 (peakQuantum B kT) ≤ (k : ℝ) + 1
         linarith
       exact absurd hkk1' (not_le.mpr (hanti hmem1 hmem2 (by linarith)))
     have hPlt : max 0 (peakQuantum B kT) < (k : ℝ) + 2 := by
@@ -342,10 +364,10 @@ theorem lineIntensity_nat_max_of_local_peak {B kT : ℝ} (hB : 0 < B) (hkT : 0 <
       · push_cast
         have hm2' : (k : ℝ) + 2 ≤ (m : ℝ) := by exact_mod_cast hm2
         have hmem1 : ((k : ℝ) + 2) ∈ Set.Ici (max 0 (peakQuantum B kT)) := by
-          show max 0 (peakQuantum B kT) ≤ (k : ℝ) + 2
+          change max 0 (peakQuantum B kT) ≤ (k : ℝ) + 2
           linarith
         have hmem2 : (m : ℝ) ∈ Set.Ici (max 0 (peakQuantum B kT)) := by
-          show max 0 (peakQuantum B kT) ≤ (m : ℝ)
+          change max 0 (peakQuantum B kT) ≤ (m : ℝ)
           linarith
         linarith [hanti.antitoneOn hmem1 hmem2 hm2']
       · have hmk : m = k + 1 := by omega

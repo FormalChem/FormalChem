@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.InnerProductSpace.Laplacian
@@ -14,6 +19,20 @@ check for which the electrostatic interaction can be integrated exactly.
 The electrolyte uses number densities and physical ionic charges, so the
 ionic strength here includes the square of the elementary charge. The
 Poisson-Boltzmann linearization is pointwise in a homogeneous dielectric.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (15 local fields — `charge`, `perm`, `dielectric`,
+  `radius`, `beta`, `density`, `ionCharge`, `charge_ne`, `perm_pos`, `dielectric_gt_one`,
+  `radius_pos`, `beta_pos`, `density_nonneg`, `carrier`, `neutral`; no parent).
+- **Physical idealizations**: A spherical charge polarizes a continuum. Mobile ions supply a
+  linear screening response.
+- **Validity regime**: Use positive radius and permittivity and relative dielectric above one.
+  Screening is a first variation about zero potential in a neutral bath as `beta * q * φ → 0`.
+- **Failure modes**: Without charged carriers the sum of density times squared charge vanishes, so
+  it gives no positive screening scale.
+- **Regime-independent results**: The effective distance on a coincident pair reduces to the
+  radius for equal positive radii independently of ionic densities.
 -/
 
 namespace ChemPaperLib.ComputationalChemistry.ImplicitSolvationContinuum
@@ -204,6 +223,7 @@ theorem disjoint_shell_charging_work (perm : ℝ) (q : Bool → ℝ) {a d : ℝ}
 /-- Opposite unit charges indexed by the two Boolean values. -/
 def shellCharge (i : Bool) : ℝ := if i then -1 else 1
 
+/-- Pair distance for two shells with center separation `d`. -/
 def shellSeparation (d : ℝ) (i j : Bool) : ℝ := if i = j then 0 else d
 
 private theorem effectiveDistance_gt {a d : ℝ} (ha : 0 < a) :
@@ -399,12 +419,19 @@ theorem debye_length_iff (n z : ι → ℝ) {beta perm L : ℝ} (hb : 0 < beta) 
 /-- Spherical charged solute and neutral bulk electrolyte at positive
 temperature, with at least one populated charged species. -/
 structure ModelAssumptions (ι : Type*) [Fintype ι] where
+  /-- Charge of the solute. -/
   charge : ℝ
+  /-- Reference permittivity. -/
   perm : ℝ
+  /-- Relative dielectric constant. -/
   dielectric : ℝ
+  /-- Radius of the charged sphere. -/
   radius : ℝ
+  /-- Inverse thermal energy. -/
   beta : ℝ
+  /-- Number density of each ionic species. -/
   density : ι → ℝ
+  /-- Charge of each ionic species. -/
   ionCharge : ι → ℝ
   charge_ne : charge ≠ 0
   perm_pos : 0 < perm

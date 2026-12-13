@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.Tactic
@@ -12,10 +17,26 @@ Reference: M. Rubinstein and R. H. Colby, Polymer Physics (2003), Ch. 2.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Segment count `segments : ℕ` (dimensionless, `segments_pos : 0 < segments`) and bond length `length : ℝ` (`m`, `length_pos : 0 < length`); derived `rms` and `radialMode` have units `m`, Fourier wave vector `k` has units `m⁻¹`, `radialRate` has units `m⁻²`, and `radialDensity` has units `m⁻¹`.
-- **Model choices**: Models an ideal polymer as `N` independent bonds chosen uniformly from the six signed Cartesian directions (`±b e_a`) on a cubic lattice (`bond`, `mean`), neglecting excluded volume, bond-angle correlations, and torsion potentials; `radialDensity` and `radialMode` represent the continuum 3D isotropic Gaussian limit rather than the exact finite-`N` lattice distribution.
-- **Validity window**: Governed by the dimensionless chain length `N` in the large-`N` Gaussian limit (`joint_gaussian_limit`, `component_gaussian_limit`) and small relative extension `r / (N * b) ≪ 1` (since exact discrete chains satisfy `|r| ≤ N * b` whereas `radialDensity` is positive for all `r > 0`); no finite-`N` tolerance threshold is formalized.
-- **Failure modes**: Violating `segments_pos` (`N = 0`) or `length_pos` (`b ≤ 0`) breaks `radialMode_stationary`, `radialMode_unique_max`, `radialMode_lt_rms`, and `modelAssumptions_bridge`, and violating bond independence invalidates `independent_product`, `cross_moment_zero`, and `endpoint_mean_square`. Even when `N = 0` or `b ≤ 0`, the exact discrete lattice identities `endpoint_mean_zero`, `component_second_moment`, `endpoint_mean_square`, and `endpoint_characteristic` still hold unconditionally.
+- **Dimensions and positivity**: Segment count `segments : ℕ` (dimensionless,
+  `segments_pos : 0 < segments`) and bond length `length : ℝ` (`m`, `length_pos : 0 < length`);
+  derived `rms` and `radialMode` have units `m`, Fourier wave vector `k` has units `m⁻¹`,
+  `radialRate` has units `m⁻²`, and `radialDensity` has units `m⁻¹`.
+- **Model choices**: Models an ideal polymer as `N` independent bonds chosen uniformly from the six
+  signed Cartesian directions (`±b e_a`) on a cubic lattice (`bond`, `mean`), neglecting excluded
+  volume, bond-angle correlations, and torsion potentials; `radialDensity` and `radialMode`
+  represent the continuum 3D isotropic Gaussian limit rather than the exact finite-`N` lattice
+  distribution.
+- **Validity window**: Governed by the dimensionless chain length `N` in the large-`N` Gaussian
+  limit (`joint_gaussian_limit`, `component_gaussian_limit`) and small relative extension
+  `r / (N * b) ≪ 1` (since exact discrete chains satisfy `|r| ≤ N * b` whereas `radialDensity` is
+  positive for all `r > 0`); no finite-`N` tolerance threshold is formalized.
+- **Failure modes**: The Gaussian mode theorems assume `N > 0` and `b > 0`. At `N = 0` or `b = 0`,
+  Lean's division by zero gives zero radial rate, prefactor and density. The mode is still
+  stationary, but every radius maximizes the density and the mode equals the zero RMS distance.
+  Negative lengths lie outside the physical model. For the independent lattice bonds,
+  `endpoint_mean_zero`, `component_second_moment`, `endpoint_mean_square` and
+  `endpoint_characteristic` hold for any `N` and `b`. Correlated bonds need a separate argument for
+  factorization and vanishing cross moments.
 - **Prerequisite structure**: `ModelAssumptions` (4 local fields; no parent).
 -/
 
@@ -26,22 +47,30 @@ open scoped Topology BigOperators
 
 noncomputable section
 
+/-- Coordinate axis and sign of one lattice step. -/
 abbrev Direction := Fin 3 × Fin 2
+/-- Sequence of `N` signed lattice directions. -/
 abbrev Path (N : ℕ) := Fin N → Direction
 
+/-- Cartesian component of a bond in direction `d`. -/
 def bond (b : ℝ) (d : Direction) (a : Fin 3) : ℝ :=
   if a = d.1 then (if d.2 = 0 then b else -b) else 0
 
+/-- End-to-end displacement obtained by summing bond vectors. -/
 def endpoint {N : ℕ} (b : ℝ) (p : Path N) (a : Fin 3) : ℝ :=
   ∑ i, bond b (p i) a
 
-/-- Uniform probability on all ordered paths, including the unique empty path. -/
-def mean {K : Type*} [Field K] [CharZero K] (N : ℕ) (f : Path N → K) : K :=
+/-- Algebraic average `(∑ p, f p) / 6 ^ N` over all ordered paths (including the unique empty
+path) in a field `K`. Over `ℝ` or `ℂ` (characteristic zero), this is the uniform probability
+expectation on the `6 ^ N` ordered paths. -/
+def mean {K : Type*} [Field K] (N : ℕ) (f : Path N → K) : K :=
   (∑ p, f p) / 6 ^ N
 
-def bondMean {K : Type*} [Field K] [CharZero K] (f : Direction → K) : K :=
+/-- Sum of the observable over the six bond directions divided by six. -/
+def bondMean {K : Type*} [Field K] (f : Direction → K) : K :=
   (∑ d, f d) / 6
 
+/-- Sum of the squares of three Cartesian components. -/
 def squaredLength (v : Fin 3 → ℝ) : ℝ := ∑ a, v a ^ 2
 
 theorem bond_squaredLength (b : ℝ) (d : Direction) : squaredLength (bond b d) = b ^ 2 := by
@@ -49,7 +78,7 @@ theorem bond_squaredLength (b : ℝ) (d : Direction) : squaredLength (bond b d) 
   simp [squaredLength, bond, apply_ite (fun x : ℝ => x ^ 2)]
 
 /-- Factorization of the finite product law for arbitrary single-bond observables. -/
-theorem independent_product {K : Type*} [Field K] [CharZero K] (N : ℕ) (f : Fin N → Direction → K) :
+theorem independent_product {K : Type*} [Field K] (N : ℕ) (f : Fin N → Direction → K) :
     mean N (fun p => ∏ i, f i (p i)) = ∏ i, bondMean (f i) := by
   classical
   simp [mean, bondMean, ← Fintype.prod_sum, prod_div_distrib]
@@ -114,6 +143,7 @@ theorem endpoint_mean_square (N : ℕ) (b : ℝ) :
   simp [squaredLength, mean_sum, component_second_moment]
   ring
 
+/-- Root mean square end-to-end distance. -/
 def rms (N : ℕ) (b : ℝ) : ℝ := √(mean N (fun p => squaredLength (endpoint b p)))
 
 theorem rms_eq (N : ℕ) {b : ℝ} (hb : 0 ≤ b) : rms N b = √N * b := by
@@ -122,9 +152,11 @@ theorem rms_eq (N : ℕ) {b : ℝ} (hb : 0 ≤ b) : rms N b = √N * b := by
 /-- Scalar product with the Fourier variable, in Cartesian coordinates. -/
 def projection (k v : Fin 3 → ℝ) : ℝ := ∑ a, k a * v a
 
+/-- Single-step characteristic factor for the three-dimensional displacement. -/
 def jointFactor (b : ℝ) (k : Fin 3 → ℝ) : ℝ :=
   (∑ a, Real.cos (k a * b)) / 3
 
+/-- Single-step characteristic factor for one Cartesian component. -/
 def componentFactor (b t : ℝ) : ℝ := (2 + Real.cos (t * b)) / 3
 
 private def phase (t : ℝ) : ℂ := Complex.exp (t * Complex.I)
@@ -208,12 +240,13 @@ theorem component_characteristic (N : ℕ) (b t : ℝ) (a : Fin 3) :
     mean N (fun p => Complex.exp (((t * endpoint b p a : ℝ) : ℂ) * Complex.I)) =
       (componentFactor b t : ℂ) ^ N := by
   have h := endpoint_characteristic N b (fun j => if j = a then t else 0)
-  fin_cases a <;> simp [projection, jointFactor, componentFactor, Fin.sum_univ_succ,
-    add_comm, add_left_comm] at h ⊢ <;> norm_num at h <;> exact h
+  fin_cases a <;> simpa [projection, jointFactor, componentFactor, Fin.sum_univ_succ,
+    add_comm, add_left_comm, one_add_one_eq_two] using h
 
 /-- The coefficient of the squared radius in the Gaussian exponent. -/
 def radialRate (N : ℕ) (b : ℝ) : ℝ := 3 / (2 * N * b ^ 2)
 
+/-- Normalization prefactor of the Gaussian radial density. -/
 def radialPrefactor (N : ℕ) (b : ℝ) : ℝ :=
   4 * Real.pi * (radialRate N b / Real.pi) ^ (3 / 2 : ℝ)
 
@@ -221,6 +254,7 @@ def radialPrefactor (N : ℕ) (b : ℝ) : ℝ :=
 def radialDensity (N : ℕ) (b r : ℝ) : ℝ :=
   radialPrefactor N b * r ^ 2 * Real.exp (-(radialRate N b) * r ^ 2)
 
+/-- Most probable radius in the Gaussian chain model. -/
 def radialMode (N : ℕ) (b : ℝ) : ℝ := √(2 * N / 3 : ℝ) * b
 
 theorem radialDensity_hasDerivAt (N : ℕ) (b r : ℝ) :
@@ -236,7 +270,7 @@ theorem radialDensity_hasDerivAt (N : ℕ) (b r : ℝ) :
 
 private lemma mode_scale {N : ℕ} {b : ℝ} (hN : 0 < N) (hb : 0 < b) :
     0 < radialMode N b ∧ radialRate N b * (radialMode N b) ^ 2 = 1 := by
-  have h : (0 : ℝ) < N := by exact_mod_cast hN
+  have _h : (0 : ℝ) < N := by exact_mod_cast hN
   unfold radialMode radialRate
   constructor
   · positivity
@@ -283,12 +317,16 @@ theorem radialMode_lt_rms {N : ℕ} {b : ℝ} (hN : 0 < N) (hb : 0 < b) :
   rw [rms_eq N hb.le, radialMode]
   exact mul_lt_mul_of_pos_right (Real.sqrt_lt_sqrt (by positivity) (by linarith)) hb
 
+/-- Positive number of segments and positive bond length. -/
 structure ModelAssumptions where
+  /-- Number of chain segments. -/
   segments : ℕ
   segments_pos : 0 < segments
+  /-- Length of each segment. -/
   length : ℝ
   length_pos : 0 < length
 
+/-- Single segment of unit length. -/
 def unitChain : ModelAssumptions := ⟨1, by decide, 1, zero_lt_one⟩
 
 theorem modelAssumptions_bridge (M : ModelAssumptions) :

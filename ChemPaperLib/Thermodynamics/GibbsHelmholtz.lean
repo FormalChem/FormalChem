@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Thermodynamics.MaxwellRelations
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -12,6 +17,19 @@ coordinate lines: constant pressure for Gibbs and constant volume for Helmholtz.
 All energies refer to the same internal-energy representation in entropy and volume.
 
 Reference: Denbigh, *The Principles of Chemical Equilibrium*, 4th ed. (1981), Ch. 5.
+
+## ModelAssumptions
+
+- **Premise structure**: `GibbsAt` (4 local fields — `energy`, `state`, `temp_eq`, `pressure_eq`;
+  no parent). `HelmholtzAt` (3 local fields — `energy`, `entropy`, `temp_eq`; no parent).
+- **Physical idealizations**: The same internal energy supplies Gibbs and Helmholtz potentials in
+  locally consistent charts.
+- **Validity regime**: Temperature differentiation holds pressure or volume fixed in the
+  corresponding chart. Quotient identities use nonzero temperature.
+- **Failure modes**: At zero temperature the energy-to-temperature ratios no longer admit the
+  usual quotient argument.
+- **Regime-independent results**: The Legendre identities follow from substitution without
+  differentiating either chart.
 -/
 
 namespace ChemPaperLib.Thermodynamics.GibbsHelmholtz

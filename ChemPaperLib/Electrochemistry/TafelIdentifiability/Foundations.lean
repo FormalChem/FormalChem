@@ -1,9 +1,18 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Electrochemistry.ButlerVolmer
 import ChemPaperLib.SurfaceAndCatalysis.Simplex
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic
+
+/-!
+# Current, apparent transfer coefficients and reaction orders
+-/
 
 namespace ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations
 
@@ -12,19 +21,25 @@ open scoped Topology
 
 noncomputable section
 
+/-- Voltage interval for one decade at unit transfer coefficient. -/
 def decadeVoltage (f : ℝ) : ℝ := Real.log 10 / f
 
+/-- Current derivative divided by current and the voltage scale factor `f`. -/
 def apparentAlpha (f : ℝ) (j : ℝ → ℝ) (η : ℝ) : ℝ :=
   (1 / f) * (deriv j η / j η)
 
+/-- Local voltage change per decade of current. -/
 def localTafelSlope (f : ℝ) (j : ℝ → ℝ) (η : ℝ) : ℝ :=
   Real.log 10 / (f * apparentAlpha f j η)
 
+/-- Concentration elasticity of current at fixed overpotential. -/
 def reactionOrder (j : ℝ → ℝ → ℝ) (c η : ℝ) : ℝ :=
   c * deriv (fun c' => j c' η) c / j c η
 
+/-- Base-ten logarithm of the current. -/
 def log10Current (j : ℝ → ℝ) (η : ℝ) : ℝ := Real.log (j η) / Real.log 10
 
+/-- Combined kinetic and transport current from the Koutecký–Levich relation. -/
 def kouteckyLevichCurrent (jk : ℝ → ℝ) (jL η : ℝ) : ℝ := jk η * jL / (jk η + jL)
 
 variable {f η j' : ℝ} {j : ℝ → ℝ}
@@ -53,7 +68,7 @@ theorem hasDerivAt_log10Current_eq_inv_localTafelSlope (hj : HasDerivAt j j' η)
   apply (eq_div_iff hpos.ne').2
   rw [localTafelSlope, apparentAlpha_eq_of_hasDerivAt hj]
   have hlog : 0 < Real.log 10 := Real.log_pos (by norm_num)
-  field_simp
+  field_simp [hlog.ne']
 
 theorem localTafelSlope_eq_decadeVoltage_div_alpha :
     localTafelSlope f j η = decadeVoltage f / apparentAlpha f j η := by
@@ -125,7 +140,8 @@ variable {k : ℝ → ℝ} {k' a : ℝ}
 theorem apparentAlpha_mul (hj : HasDerivAt j j' η) (hk : HasDerivAt k k' η)
     (hjp : 0 < j η) (hkp : 0 < k η) :
     apparentAlpha f (fun x => j x * k x) η = apparentAlpha f j η + apparentAlpha f k η := by
-  rw [apparentAlpha_eq_of_hasDerivAt (j := fun x => j x * k x) (hj.mul hk), apparentAlpha_eq_of_hasDerivAt hj,
+  rw [apparentAlpha_eq_of_hasDerivAt (j := fun x => j x * k x) (hj.mul hk),
+      apparentAlpha_eq_of_hasDerivAt hj,
     apparentAlpha_eq_of_hasDerivAt hk]
   field_simp
 
@@ -136,7 +152,8 @@ theorem apparentAlpha_const_mul (hj : HasDerivAt j j' η) (ha : 0 < a) (hp : 0 <
 
 theorem apparentAlpha_pow (hj : HasDerivAt j j' η) (hp : 0 < j η) (n : ℕ) :
     apparentAlpha f (fun x => j x ^ n) η = n * apparentAlpha f j η := by
-  rw [apparentAlpha_eq_of_hasDerivAt (j := fun x => j x ^ n) (hj.pow n), apparentAlpha_eq_of_hasDerivAt hj]
+  rw [apparentAlpha_eq_of_hasDerivAt (j := fun x => j x ^ n) (hj.pow n),
+      apparentAlpha_eq_of_hasDerivAt hj]
   cases n with
   | zero => simp
   | succ n =>
@@ -294,7 +311,7 @@ theorem apparentAlpha_kouteckyLevich (hd : HasDerivAt jk jk' η) (hk : 0 < jk η
   rw [apparentAlpha_kouteckyLevich_eq_ratio hd hk hL, kouteckyLevichCurrent]
   congr 1
   have hsum := add_pos hk hL
-  field_simp
+  field_simp [hsum.ne']
   ring
 
 theorem apparentAlpha_kouteckyLevich_lt (hd : HasDerivAt jk jk' η) (hk : 0 < jk η) (hL : 0 < jL)

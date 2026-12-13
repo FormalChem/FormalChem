@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Probability.CentralLimitTheorem
 import Mathlib.Probability.Distributions.Binomial
 import Mathlib.Probability.Independence.InfinitePi
@@ -12,6 +17,19 @@ steps gives the exact binomial law, while independence gives additive variance.
 At fixed observation time, diffusive rescaling yields a Gaussian law by the
 central limit theorem. Its density solves the one-dimensional heat equation.
 Reference: S. Chandrasekhar, Rev. Mod. Phys. 15 (1943), 1-89.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (4 local fields — `stepLength`, `stepTime`,
+  `length_pos`, `time_pos`; no parent).
+- **Physical idealizations**: An unbiased walker makes independent equal-length steps at fixed
+  intervals.
+- **Validity regime**: Positive length and duration define a diffusive scale. The Gaussian
+  statement uses rescaling at fixed observation time.
+- **Failure modes**: Perfectly correlated steps can give quadratic variance growth in place of
+  additive variance.
+- **Regime-independent results**: Displacement is determined by the positive-step count for each
+  path, independently of its probability law.
 -/
 
 namespace ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion
@@ -20,20 +38,26 @@ noncomputable section
 open MeasureTheory ProbabilityTheory Filter
 open scoped ProbabilityTheory unitInterval
 
+/-- Infinite sequence of binary step choices. -/
 abbrev Path := ℕ → Prop
 
+/-- Probability one half as a unit-interval element. -/
 def half : unitInterval := ⟨1 / 2, by constructor <;> norm_num⟩
 
+/-- Product measure of independent fair binary choices. -/
 abbrev pathMeasure : Measure Path :=
   Measure.infinitePi (fun _ : ℕ => bernoulliMeasure True False half)
 
 open Classical in
+/-- Signed step of magnitude `a` at index `i`. -/
 def step (a : ℝ) (i : ℕ) (w : Path) : ℝ := if w i then a else -a
 
+/-- Sum of the first `n` signed steps. -/
 def displacement (a : ℝ) (n : ℕ) (w : Path) : ℝ :=
   ∑ i ∈ Finset.range n, step a i w
 
 open Classical in
+/-- Number of positive choices in the first `n` trials. -/
 def rightCount (n : ℕ) (w : Path) : ℕ := ((Finset.range n).filter w).card
 
 /-- Restricting the product measure to the first n tosses gives a binomial count. -/
@@ -72,7 +96,8 @@ theorem displacement_eq_count (a : ℝ) (n : ℕ) (w : Path) :
   | succ n ih =>
     simp only [displacement, Finset.sum_range_succ] at ih ⊢
     rw [ih]
-    by_cases h : w n <;> simp [rightCount, Finset.range_add_one, Finset.filter_insert, h, step] <;> ring
+    by_cases h : w n <;> simp [rightCount, Finset.range_add_one,
+        Finset.filter_insert, h, step] <;> ring
 
 /-- Exact endpoint mass, including zero mass for unattainable counts above n. -/
 theorem displacement_probability {a : ℝ} (ha : a ≠ 0) (n k : ℕ) :
@@ -96,7 +121,8 @@ private theorem step_law (a : ℝ) (i : ℕ) :
   let f (p : Prop) : ℝ := if p then a else -a
   have hf : HasLaw f (bernoulliMeasure a (-a) half) (bernoulliMeasure True False half) :=
     ⟨Measurable.of_discrete.aemeasurable, by simp [map_bernoulliMeasure, f]⟩
-  exact hf.fun_comp (measurePreserving_eval_infinitePi (fun _ : ℕ => bernoulliMeasure True False half) i).hasLaw
+  exact hf.fun_comp (measurePreserving_eval_infinitePi (fun _ :
+      ℕ => bernoulliMeasure True False half) i).hasLaw
 
 private theorem step_independent (a : ℝ) : iIndepFun (step a) pathMeasure := by
   classical
@@ -213,7 +239,9 @@ theorem heatKernel_diffusionEquation {D t : ℝ} (hD : 0 < D) (ht : 0 < t) (x : 
 
 /-- Physical length and duration of one microscopic step. -/
 structure ModelAssumptions where
+  /-- Distance of a single lattice step. -/
   stepLength : ℝ
+  /-- Duration of one step. -/
   stepTime : ℝ
   length_pos : 0 < stepLength
   time_pos : 0 < stepTime

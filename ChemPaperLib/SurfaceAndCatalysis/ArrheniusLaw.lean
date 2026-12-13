@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Kinetics.ArrheniusLaw
 import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
@@ -36,14 +41,20 @@ open Filter Topology
 open ChemPaperLib.Kinetics.ArrheniusLaw (arrhenius arrhenius_pos arrhenius_hasDerivAt)
 open LangmuirIsotherm (coverage coverage_pos)
 
+/-- Positive thermal and kinetic scales with adsorption enthalpy and gas pressure. -/
 structure ModelAssumptions extends ThermalState where
+  /-- Arrhenius rate prefactor. -/
   A : ℝ
   A_pos : 0 < A
+  /-- Activation energy of the elementary reaction. -/
   Ea : ℝ
   Ea_pos : 0 < Ea
+  /-- Prefactor of the adsorption equilibrium constant. -/
   B : ℝ
   B_pos : 0 < B
+  /-- Adsorption enthalpy. -/
   Hads : ℝ
+  /-- Gas pressure. -/
   p : ℝ
   p_pos : 0 < p
 

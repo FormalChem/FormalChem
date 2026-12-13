@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.PerronFrobenius
 import ChemPaperLib.Structure.MolecularGraph
 import Mathlib.Algebra.Order.Star.Real
@@ -49,7 +54,8 @@ omit [Fintype V] [DecidableEq V] in
 private theorem adjacency_nonneg (i j : V) : 0 ≤ G.adjMatrix ℝ i j := by
   simp only [adjMatrix_apply]; split <;> norm_num
 
-theorem adjacency_irreducible (hc : G.Connected) : Foundations.PerronFrobenius.Irreducible (G.adjMatrix ℝ) := by
+theorem adjacency_irreducible (hc : G.Connected) :
+    Foundations.PerronFrobenius.Irreducible (G.adjMatrix ℝ) := by
   intro i j
   obtain ⟨p⟩ := hc.preconnected i j
   refine ⟨p.length, ?_⟩
@@ -58,9 +64,11 @@ theorem adjacency_irreducible (hc : G.Connected) : Foundations.PerronFrobenius.I
 
 variable [Nonempty V]
 
+omit [DecidableEq V] in
 private theorem perron_data :
     0 ≤ radius G ∧ ∃ v : V → ℝ, 0 ≤ v ∧ v ≠ 0 ∧ G.adjMatrix ℝ *ᵥ v = radius G • v ∧
       spectralRadius ℂ ((G.adjMatrix ℝ).map Complex.ofReal) = ENNReal.ofReal (radius G) := by
+  classical
   obtain ⟨r, v, hr, hv, hn, he, hs⟩ := exists_spectral_radius (adjacency_nonneg G)
   have h : radius G = r := by simp [radius, hs, hr]
   exact h.symm ▸ ⟨hr, v, hv, hn, he, hs⟩
@@ -69,10 +77,13 @@ private theorem perron_data :
 theorem radius_mem_spectrum : radius G ∈ spectrum ℝ (G.adjMatrix ℝ) := by
   obtain ⟨_, v, _, hn, he, _⟩ := perron_data G
   rw [← Matrix.spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum]
-  exact Module.End.hasEigenvalue_of_hasEigenvector (x := v) ⟨Module.End.mem_eigenspace_iff.mpr he, hn⟩
+  exact Module.End.hasEigenvalue_of_hasEigenvector (x := v)
+    ⟨Module.End.mem_eigenspace_iff.mpr he, hn⟩
 
+omit [DecidableEq V] in
 theorem norm_eigenvalue_le_radius {z : ℂ} (hz : ComplexEigenvalue (G.adjMatrix ℝ) z) :
     ‖z‖ ≤ radius G := by
+  classical
   obtain ⟨hr, _, _, _, _, hs⟩ := perron_data G
   rw [spectralRadius_eq_of_unital] at hs
   have h := le_iSup₂ (f := fun (w : ℂ) (_ : w ∈ spectrum ℂ ((G.adjMatrix ℝ).map Complex.ofReal)) =>
@@ -80,7 +91,8 @@ theorem norm_eigenvalue_le_radius {z : ℂ} (hz : ComplexEigenvalue (G.adjMatrix
   rw [hs, ← ENNReal.ofReal_coe_nnreal, coe_nnNorm] at h
   exact (ENNReal.ofReal_le_ofReal_iff hr).mp h
 
-private theorem real_eigenvalue_le {t : ℝ} (ht : t ∈ spectrum ℝ (G.adjMatrix ℝ)) : t ≤ radius G := by
+private theorem real_eigenvalue_le {t : ℝ}
+    (ht : t ∈ spectrum ℝ (G.adjMatrix ℝ)) : t ≤ radius G := by
   rw [← Matrix.spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum] at ht
   obtain ⟨x, hx⟩ := ht.exists_hasEigenvector
   have he : G.adjMatrix ℝ *ᵥ x = t • x := hx.apply_eq_smul
@@ -103,21 +115,27 @@ private theorem weighted_degrees {v : V → ℝ} (he : G.adjMatrix ℝ *ᵥ v = 
     ∑ i, v i * (G.degree i : ℝ) = ∑ i, v i * radius G := by
   simpa [dotProduct] using perron_pairing G he 1
 
+omit [DecidableEq V] in
 theorem radius_le_maxDegree : radius G ≤ G.maxDegree := by
+  classical
   obtain ⟨_, v, hv, hn, he, _⟩ := perron_data G
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hn
   have hs : 0 < ∑ j, v j := sum_pos' (fun j _ => hv j)
     ⟨i, mem_univ _, lt_of_le_of_ne (hv i) (Ne.symm hi)⟩
   apply le_of_mul_le_mul_left _ hs
   simpa only [sum_mul] using (weighted_degrees G he).symm.le.trans
-    (sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (G.degree_le_maxDegree j)) (hv j))
+    (sum_le_sum fun j _ =>
+        mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (G.degree_le_maxDegree j)) (hv j))
 
+omit [DecidableEq V] in
 theorem norm_eigenvalue_le_maxDegree {z : ℂ} (hz : ComplexEigenvalue (G.adjMatrix ℝ) z) :
     ‖z‖ ≤ G.maxDegree := (norm_eigenvalue_le_radius G hz).trans (radius_le_maxDegree G)
 
+omit [DecidableEq V] in
 /-- For a connected graph the positive Perron weights detect every deficient degree. -/
 theorem radius_eq_maxDegree_iff (hc : G.Connected) :
     radius G = G.maxDegree ↔ G.IsRegularOfDegree G.maxDegree := by
+  classical
   obtain ⟨_, v, hv, hn, he, _⟩ := perron_data G
   have hp := irreducible_vector_pos (adjacency_nonneg G) (adjacency_irreducible G hc) hv hn he
   have h := weighted_degrees G he
@@ -142,11 +160,13 @@ theorem maxDegree_mem_spectrum_iff (hc : G.Connected) :
 private theorem shifted_posSemidef :
     ((algebraMap ℝ (Matrix V V ℝ) (radius G)) - G.adjMatrix ℝ).PosSemidef := by
   let B := algebraMap ℝ (Matrix V V ℝ) (radius G) - G.adjMatrix ℝ
-  have hB : B.IsHermitian := by simp [B, Algebra.algebraMap_eq_smul_one, isHermitian_iff_isSymm, Matrix.IsSymm]
+  have hB : B.IsHermitian := by
+    simp [B, Algebra.algebraMap_eq_smul_one, isHermitian_iff_isSymm, Matrix.IsSymm]
   apply hB.posSemidef_iff_eigenvalues_nonneg.mpr
   intro i
   have hi := hB.eigenvalues_mem_spectrum_real i
-  change hB.eigenvalues i ∈ spectrum ℝ (algebraMap ℝ (Matrix V V ℝ) (radius G) - G.adjMatrix ℝ) at hi
+  change hB.eigenvalues i ∈ spectrum ℝ (algebraMap ℝ
+      (Matrix V V ℝ) (radius G) - G.adjMatrix ℝ) at hi
   rw [← spectrum.singleton_sub_eq] at hi
   obtain ⟨r, hr, t, ht, he⟩ := hi
   obtain rfl : r = radius G := hr
@@ -162,25 +182,32 @@ omit [DecidableEq V] [Nonempty V] in
 private theorem denominator_pos {x : V → ℝ} (hx : x ≠ 0) : 0 < x ⬝ᵥ x := by
   simpa using (dotProduct_self_star_pos_iff.mpr hx)
 
+omit [DecidableEq V] in
 theorem rayleigh_le_radius {x : V → ℝ} (hx : x ≠ 0) : rayleigh G x ≤ radius G := by
+  classical
   apply (div_le_iff₀ (denominator_pos hx)).mpr
   have h := (shifted_posSemidef G).dotProduct_mulVec_nonneg x
   simpa [shifted_mulVec, dotProduct_sub, dotProduct_smul] using h
 
+omit [DecidableEq V] in
 theorem rayleigh_eq_radius_iff {x : V → ℝ} (hx : x ≠ 0) :
     rayleigh G x = radius G ↔ G.adjMatrix ℝ *ᵥ x = radius G • x := by
+  classical
   rw [rayleigh, div_eq_iff (denominator_pos hx).ne']
   have h := (shifted_posSemidef G).dotProduct_mulVec_zero_iff (x := x)
   simp only [star_trivial, shifted_mulVec, dotProduct_sub, dotProduct_smul, sub_eq_zero,
     smul_eq_mul] at h
   exact eq_comm.trans (h.trans eq_comm)
 
+omit [DecidableEq V] in
 theorem averageDegree_le_radius : averageDegree G ≤ radius G := by
   rw [← rayleigh_one]
   exact rayleigh_le_radius G one_ne_zero
 
+omit [DecidableEq V] in
 theorem averageDegree_lt_radius_of_nonregular (hn : ¬ G.IsRegularOfDegree G.maxDegree) :
     averageDegree G < radius G := by
+  classical
   refine lt_of_le_of_ne (averageDegree_le_radius G) fun he => hn ?_
   rw [← rayleigh_one] at he
   have h := (rayleigh_eq_radius_iff G one_ne_zero).mp he
@@ -190,9 +217,11 @@ theorem averageDegree_lt_radius_of_nonregular (hn : ¬ G.IsRegularOfDegree G.max
   rw [hm]
   exact_mod_cast (hd i).trans (hd m).symm
 
+omit [DecidableEq V] in
 private theorem abs_eigenvector (hc : G.Connected) {x : V → ℝ}
     (hx : G.adjMatrix ℝ *ᵥ x = -(radius G) • x) :
     G.adjMatrix ℝ *ᵥ (fun i => |x i|) = radius G • (fun i => |x i|) := by
+  classical
   obtain ⟨hr, v, hv, hn, he, _⟩ := perron_data G
   have hp := irreducible_vector_pos (adjacency_nonneg G) (adjacency_irreducible G hc) hv hn he
   let y := fun i => |x i|
@@ -289,10 +318,12 @@ theorem roots_symmetric_of_bipartite (hb : G.IsBipartite) :
 end Bipartition
 
 theorem bipartite_iff_symmetric_spectrum (hc : G.Connected) :
-    G.IsBipartite ↔ (G.adjMatrix ℝ).charpoly.roots.map Neg.neg = (G.adjMatrix ℝ).charpoly.roots := by
+    G.IsBipartite ↔ (G.adjMatrix ℝ).charpoly.roots.map Neg.neg =
+        (G.adjMatrix ℝ).charpoly.roots := by
   refine ⟨roots_symmetric_of_bipartite G, fun h => bipartite_of_neg_radius_mem_spectrum G hc ?_⟩
   have hmem (t : ℝ) : t ∈ spectrum ℝ (G.adjMatrix ℝ) ↔ t ∈ (G.adjMatrix ℝ).charpoly.roots := by
-    rw [Matrix.mem_spectrum_iff_isRoot_charpoly, Polynomial.mem_roots (G.adjMatrix ℝ).charpoly_monic.ne_zero]
+    rw [Matrix.mem_spectrum_iff_isRoot_charpoly,
+        Polynomial.mem_roots (G.adjMatrix ℝ).charpoly_monic.ne_zero]
   exact (hmem _).mpr (h ▸ Multiset.mem_map_of_mem Neg.neg ((hmem _).mp (radius_mem_spectrum G)))
 
 theorem even_closed_walk_of_neg_radius_mem_spectrum (hc : G.Connected)

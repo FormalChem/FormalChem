@@ -1,6 +1,15 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.LinearAlgebra.Matrix.Rank
+
+/-!
+# Stoichiometric matrices and conservation laws
+-/
 
 namespace ChemPaperLib.Foundations.Stoichiometry
 
@@ -9,13 +18,18 @@ open scoped BigOperators
 
 noncomputable section
 
+/-- Integer matrix of net species changes by reaction. -/
 abbrev StoichMatrix (S R : Type*) := Matrix S R ℤ
+/-- Integer matrix of element counts by species. -/
 abbrev ElementMatrix (E S : Type*) := Matrix E S ℤ
 
 variable {ι κ ε : Type*}
 
+/-- Cast each integer entry to a rational number. -/
 def castRat (A : Matrix ι κ ℤ) : Matrix ι κ ℚ := A.map (↑)
+/-- Cast each integer entry to a real number. -/
 def castReal (A : Matrix ι κ ℤ) : Matrix ι κ ℝ := A.map (↑)
+/-- Cast each rational entry to a real number. -/
 def ratCastReal (A : Matrix ι κ ℚ) : Matrix ι κ ℝ := A.map (↑)
 
 @[simp] theorem castRat_apply (A : Matrix ι κ ℤ) (i : ι) (j : κ) :
@@ -30,10 +44,13 @@ def ratCastReal (A : Matrix ι κ ℚ) : Matrix ι κ ℝ := A.map (↑)
 
 variable {K : Type*} [Field K]
 
+/-- Linear map sending reaction extents to species changes. -/
 abbrev stoichLinMap [Fintype κ] (S : Matrix ι κ K) := S.mulVecLin
 
+/-- Range of the stoichiometric linear map. -/
 def stoichSubspace [Fintype κ] (S : Matrix ι κ K) := LinearMap.range (stoichLinMap S)
 
+/-- Left null space of the stoichiometric matrix. -/
 def conservationSubspace [Fintype ι] (S : Matrix ι κ K) := LinearMap.ker Sᵀ.mulVecLin
 
 theorem stoichSubspace_eq_span_cols [Fintype κ] (S : Matrix ι κ K) :

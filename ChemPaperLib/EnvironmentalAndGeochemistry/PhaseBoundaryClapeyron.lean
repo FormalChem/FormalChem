@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Thermodynamics.GibbsPhaseRule
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -11,6 +16,22 @@ partials give minus the molar entropy and the molar volume. A transition is
 oriented from the first phase to the second. For vaporization these are liquid
 and vapour, respectively. Neglecting the liquid volume means setting that volume
 to zero in the reduced model. The finite-volume correction is also given below.
+
+## ModelAssumptions
+
+- **Premise structure**: `Phases` (2 local fields — `first`, `second`; no parent). `CoexistenceAt`
+  (4 local fields — `first_diff`, `second_diff`, `pressure_diff`, `equilibrium`; no parent).
+  `ModelAssumptions` (2 local fields — `temperature_pos`, `volume_jump_ne`; extends
+  `CoexistenceAt ph P T` with 4 inherited fields — `first_diff`, `second_diff`, `pressure_diff`,
+  `equilibrium`).
+- **Physical idealizations**: Two pure phases have equal molar Gibbs potentials along a
+  differentiable pressure curve.
+- **Validity regime**: Positive absolute temperature and nonzero volume jump permit division in
+  the slope formula. No dilute limit enters.
+- **Failure modes**: At zero volume jump the tangent identity forces zero entropy jump but need
+  not determine the slope.
+- **Regime-independent results**: The enthalpy jump equals temperature times the entropy jump at
+  equal Gibbs potentials.
 -/
 
 namespace ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
@@ -21,18 +42,26 @@ open ChemPaperLib.Thermodynamics
 
 noncomputable section
 
+/-- Molar Gibbs potential as a function of temperature and pressure. -/
 abbrev Potential := ℝ × ℝ → ℝ
 
+/-- Ordered phases defining the direction of the transition. -/
 structure Phases where
+  /-- Gibbs potential of the initial phase. -/
   first : Potential
+  /-- Gibbs potential of the final phase. -/
   second : Potential
 
+/-- Negative temperature derivative of the Gibbs potential. -/
 def molarEntropy (g : Potential) (z : ℝ × ℝ) : ℝ := -(fderiv ℝ g z (1, 0))
 
+/-- Pressure derivative of the Gibbs potential. -/
 def molarVolume (g : Potential) (z : ℝ × ℝ) : ℝ := fderiv ℝ g z (0, 1)
 
+/-- Molar Gibbs potential plus temperature times molar entropy. -/
 def molarEnthalpy (g : Potential) (z : ℝ × ℝ) : ℝ := g z + z.1 * molarEntropy g z
 
+/-- Final minus initial value at a common thermodynamic state. -/
 def jump (q : Potential → ℝ × ℝ → ℝ) (ph : Phases) (z : ℝ × ℝ) : ℝ :=
   q ph.second z - q ph.first z
 
@@ -43,6 +72,7 @@ structure CoexistenceAt (ph : Phases) (P : ℝ → ℝ) (T : ℝ) : Prop where
   pressure_diff : DifferentiableAt ℝ P T
   equilibrium : (fun t => ph.first (t, P t)) =ᶠ[𝓝 T] (fun t => ph.second (t, P t))
 
+/-- Differentiable coexistence with positive temperature and a nonzero molar volume jump. -/
 structure ModelAssumptions (ph : Phases) (P : ℝ → ℝ) (T : ℝ) : Prop
     extends CoexistenceAt ph P T where
   temperature_pos : 0 < T

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.ChemicalEngineering.BubbleDewPoint
 
 /-!
@@ -10,6 +15,17 @@ unbounded ends when all nonunit ratios lie on the same side of one.
 
 Reference: Seader, Henley and Roper, *Separation Process Principles*, 3rd ed.
 (2011), Ch. 4, §4.4.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (3 local fields — `feed_pos`, `feed_sum`, `ratio_pos`;
+  no parent).
+- **Physical idealizations**: The feed splits at fixed temperature, pressure and distribution
+  ratios.
+- **Validity regime**: The physical vapor fraction lies in `[0,1]`, inside the
+  positive-denominator interval.
+- **Failure modes**: If all ratios equal one, the residual vanishes for every vapor fraction.
+- **Regime-independent results**: The pole-free set is convex by affinity of each denominator.
 -/
 
 namespace ChemPaperLib.ChemicalEngineering.FlashCalculation
@@ -20,19 +36,25 @@ noncomputable section
 
 variable {ι : Type*} [Fintype ι]
 
+/-- Positive normalized feed and positive distribution ratios. -/
 structure ModelAssumptions (z K : ι → ℝ) : Prop where
   feed_pos : ∀ i, 0 < z i
   feed_sum : ∑ i, z i = 1
   ratio_pos : ∀ i, 0 < K i
 
+/-- Component material-balance denominator at vapor fraction `β`. -/
 def denominator (k β : ℝ) : ℝ := 1 + β * (k - 1)
 
+/-- Vapor fractions giving strictly positive denominators for every component. -/
 def poleFreeInterval (K : ι → ℝ) : Set ℝ := {β | ∀ i, 0 < denominator (K i) β}
 
+/-- Liquid mole fraction recovered from the feed balance. -/
 def liquid (z K : ι → ℝ) (β : ℝ) (i : ι) : ℝ := z i / denominator (K i) β
 
+/-- Vapor mole fraction from the equilibrium distribution ratio. -/
 def vapor (z K : ι → ℝ) (β : ℝ) (i : ι) : ℝ := K i * z i / denominator (K i) β
 
+/-- Rachford–Rice residual for the vapor fraction. -/
 def rachfordRice (z K : ι → ℝ) (β : ℝ) : ℝ :=
   ∑ i, z i * (K i - 1) / denominator (K i) β
 
@@ -62,11 +84,13 @@ theorem mem_poleFreeInterval_iff :
     · simp [h]
     · linarith [(div_lt_iff₀ (sub_pos.mpr h)).1 (lo i h)]
 
-theorem poleFreeInterval_isOpen : IsOpen (poleFreeInterval K) := by
+omit [Fintype ι] in
+theorem poleFreeInterval_isOpen [Finite ι] : IsOpen (poleFreeInterval K) := by
   change IsOpen {b : ℝ | ∀ i, 0 < denominator (K i) b}
   rw [show {b : ℝ | ∀ i, 0 < denominator (K i) b} =
     ⋂ i, {b : ℝ | 0 < denominator (K i) b} by ext; simp]
-  exact isOpen_iInter_of_finite fun i => isOpen_lt continuous_const (by unfold denominator; fun_prop)
+  exact isOpen_iInter_of_finite fun i =>
+      isOpen_lt continuous_const (by unfold denominator; fun_prop)
 
 omit [Fintype ι] in
 theorem poleFreeInterval_convex : Convex ℝ (poleFreeInterval K) := by
@@ -226,6 +250,7 @@ theorem unique_interior_root_iff (m : ModelAssumptions z K) (hn : ∃ i, K i ≠
     exact ⟨b, ⟨hb, root⟩, fun _ h => anti.injOn (Ioo_subset_Icc_self h.1)
       (Ioo_subset_Icc_self hb) (h.2.trans root.symm)⟩
 
+/-- Binary flash root expressed in terms of the light feed fraction and the two ratios. -/
 def binaryVaporFraction (light heavy u : ℝ) : ℝ :=
   (u * (light - heavy) + heavy - 1) / ((light - 1) * (1 - heavy))
 

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -173,7 +178,8 @@ theorem grandVarN_eq_zero_iff (β μ : ℝ) (n : ℕ) (E : Fin (n + 1) → ℝ) 
       (fun (i : Fin (n + 1)) _ => mul_nonneg (grandW_pos β μ n E i).le
         (sq_nonneg ((i.val : ℝ) - grandMeanN β μ n E)))).mp hv
     have hcount (i : Fin (n + 1)) : (i.val : ℝ) = grandMeanN β μ n E := by
-      have hs := (mul_eq_zero.mp (hall i (Finset.mem_univ _))).resolve_left (grandW_pos β μ n E i).ne'
+      have hs := (mul_eq_zero.mp
+          (hall i (Finset.mem_univ _))).resolve_left (grandW_pos β μ n E i).ne'
       exact sub_eq_zero.mp (sq_eq_zero_iff.mp hs)
     have heq := (hcount (Fin.last n)).trans (hcount 0).symm
     simpa using heq

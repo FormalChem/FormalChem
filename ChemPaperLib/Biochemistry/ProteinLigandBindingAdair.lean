@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Data.Nat.Choose.Sum
@@ -14,6 +19,19 @@ The Hill slope is a local response of the occupancy odds to activity. Its site
 count bound uses only the support of the occupancy distribution. For two sites
 a slope above one detects increasing intrinsic step constants. With more sites
 the converse fails, even at half saturation, as the four-site example shows.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (4 local fields — `sites_pos`, `unbound`,
+  `nonnegative`, `fully_bound_pos`; no parent).
+- **Physical idealizations**: A single ligand binds at up to `n` sites with fixed Adair
+  coefficients.
+- **Validity regime**: Use positive activity for the log slope and a positive site count for
+  normalization.
+- **Failure modes**: With only the unbound state populated, occupancy is constant and its variance
+  vanishes.
+- **Regime-independent results**: The binding polynomial is the zeroth weighted sum even at zero
+  activity.
 -/
 
 namespace ChemPaperLib.Biochemistry.ProteinLigandBindingAdair
@@ -25,15 +43,20 @@ open Finset Set
 def weightedSum (n : ℕ) (β f : ℕ → ℝ) (x : ℝ) : ℝ :=
   ∑ i ∈ range (n + 1), f i * (β i * x ^ i)
 
+/-- Total statistical weight of all occupancy classes. -/
 def bindingPolynomial (n : ℕ) (β : ℕ → ℝ) : ℝ → ℝ := weightedSum n β (fun _ => 1)
 
+/-- Binding sum weighted by the number of bound ligands. -/
 def firstMomentSum (n : ℕ) (β : ℕ → ℝ) : ℝ → ℝ := weightedSum n β (fun i => i)
 
+/-- Binding sum weighted by the squared number of bound ligands. -/
 def secondMomentSum (n : ℕ) (β : ℕ → ℝ) : ℝ → ℝ := weightedSum n β (fun i => (i : ℝ)^2)
 
+/-- Mean number of bound ligands per protein. -/
 def meanOccupancy (n : ℕ) (β : ℕ → ℝ) (x : ℝ) : ℝ :=
   firstMomentSum n β x / bindingPolynomial n β x
 
+/-- Mean fraction of occupied sites. -/
 def fractionalOccupancy (n : ℕ) (β : ℕ → ℝ) (x : ℝ) : ℝ := meanOccupancy n β x / n
 
 /-- Population average of the squared deviation from the mean number bound. -/
@@ -44,12 +67,15 @@ def occupancyVariance (n : ℕ) (β : ℕ → ℝ) (x : ℝ) : ℝ :=
 def hillCoefficient (n : ℕ) (β : ℕ → ℝ) (x : ℝ) : ℝ :=
   x * deriv (fun t => Real.log (fractionalOccupancy n β t / (1 - fractionalOccupancy n β t))) x
 
+/-- Adair coefficients for identical independent sites of affinity `K`. -/
 def independentCoefficients (n : ℕ) (K : ℝ) (i : ℕ) : ℝ := n.choose i * K ^ i
 
 /-- Intrinsic constant for the transition from i to i+1, corrected for multiplicity. -/
 def intrinsicConstant (n : ℕ) (β : ℕ → ℝ) (i : ℕ) : ℝ :=
   ((i : ℝ) + 1) * β (i + 1) / (((n : ℝ) - i) * β i)
 
+/-- Positive site count, unit unbound weight and nonnegative coefficients with positive full
+  occupancy weight. -/
 structure ModelAssumptions (n : ℕ) (β : ℕ → ℝ) : Prop where
   sites_pos : 0 < n
   unbound : β 0 = 1
@@ -248,7 +274,7 @@ theorem independent_hillCoefficient (hn : 0 < n) {K : ℝ} (hK : 0 < K) (hx : 0 
     rw [independent_fractionalOccupancy hn hK ht]
     congr 1
     have hp : 0 < 1 + K * t := by positivity
-    field_simp
+    field_simp [hp.ne']
     ring
   have hd := (((hasDerivAt_id x).const_mul K).log (mul_pos hK hx).ne').deriv
   simp only [id_eq, mul_one] at hd

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Stoichiometry
 import Mathlib.Algebra.MvPolynomial.CommRing
 
@@ -15,6 +20,18 @@ For finitely many species, element counting is additive. Its kernel consists of 
 reactions, and balance of every matrix column is equivalent to element balance of the matrix.
 Topology, measure theory, and uniqueness of element decompositions are outside the scope
 of these algebraic statements.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (5 local fields — `elem`, `r`, `s`, `balanced_r`,
+  `balanced_s`; no parent).
+- **Physical idealizations**: Integer vectors record net changes without rates or ordering.
+- **Validity regime**: Element sums use finite species sets and integer multiplicities with no
+  concentration scale.
+- **Failure modes**: Unbalanced summands may cancel, so balance of the composite alone does not
+  certify either one.
+- **Regime-independent results**: Adding complexes multiplies their monomials regardless of
+  element balance.
 -/
 
 namespace ChemPaperLib.Composition.StoichiometricMonoid
@@ -31,7 +48,7 @@ abbrev NetReaction (S : Type*) := S →₀ ℤ
 abbrev SpeciesAlgebra (S : Type*) := MvPolynomial S ℤ
 
 /-- Canonical map from complexes to signed net reaction vectors. -/
-def netOfComplex {S : Type*} [DecidableEq S] (c : Complex S) : NetReaction S :=
+def netOfComplex {S : Type*} (c : Complex S) : NetReaction S :=
   Finsupp.mapRange (fun n : ℕ => (n : ℤ)) (by simp) c
 
 /-- The monomial attached to a species complex. -/
@@ -68,17 +85,20 @@ def ReactionBalanced {E S : Type*} [Fintype S] (elem : E → S → ℤ) (r : Net
 
 /-- Data for a pair of balanced reactions over a finite species set. -/
 structure ModelAssumptions (E S : Type*) [Fintype S] where
+  /-- Element multiplicity of each species. -/
   elem : E → S → ℤ
+  /-- First balanced reaction vector. -/
   r : NetReaction S
+  /-- Second balanced reaction vector. -/
   s : NetReaction S
   balanced_r : ReactionBalanced elem r
   balanced_s : ReactionBalanced elem s
 
-theorem netOfComplex_add {S : Type*} [DecidableEq S] (c d : Complex S) :
+theorem netOfComplex_add {S : Type*} (c d : Complex S) :
     netOfComplex (c + d) = netOfComplex c + netOfComplex d := by
   exact Finsupp.mapRange_add Nat.cast_add c d
 
-theorem netOfComplex_injective {S : Type*} [DecidableEq S] :
+theorem netOfComplex_injective {S : Type*} :
     Function.Injective (netOfComplex (S := S)) := by
   exact Finsupp.mapRange_injective (fun n : ℕ => (n : ℤ)) (by simp) Nat.cast_injective
 

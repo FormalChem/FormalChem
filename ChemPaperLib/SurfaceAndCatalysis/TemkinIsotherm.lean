@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -16,6 +21,19 @@ For CAT-SURF-006, the logarithmic Temkin law approximates this integral when
 are inside the admissible interval but give different coverages. The admissible
 interval specifies where the logarithmic approximation takes values between zero
 and one. As a function of log pressure it is affine and hence weakly concave.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (6 local fields — `K`, `a`, `p`, `K_pos`, `a_pos`,
+  `p_pos`; no parent).
+- **Physical idealizations**: Site strengths are uniformly ranked and each site obeys a local
+  Langmuir isotherm.
+- **Validity regime**: For positive spread and pressure the intermediate approximation has
+  small error when both `1 / (K * p)` and `K * p * exp (-a)` are small.
+- **Failure modes**: At zero spread every site has the same strength and the divided log
+  expression requires a limit.
+- **Regime-independent results**: The endpoint log difference equals the log of the endpoint ratio
+  for positive arguments.
 -/
 
 namespace ChemPaperLib.SurfaceAndCatalysis.TemkinIsotherm
@@ -34,9 +52,13 @@ def meanCoverage (K a p : ℝ) : ℝ := ∫ s in (0 : ℝ)..1, coverage (K * exp
 /-- Middle-pressure logarithmic approximation. -/
 def temkinCoverage (K a p : ℝ) : ℝ := log (K * p) / a
 
+/-- Positive strongest-site equilibrium constant, reduced energy range and pressure. -/
 structure ModelAssumptions where
+  /-- Equilibrium constant at the strongest site. -/
   K : ℝ
+  /-- Spread of adsorption energies in thermal units. -/
   a : ℝ
+  /-- Gas pressure. -/
   p : ℝ
   K_pos : 0 < K
   a_pos : 0 < a
@@ -131,7 +153,7 @@ private lemma vacancy_formula {K a p : ℝ} (hK : 0 < K) (ha : 0 < a) (hp : 0 < 
     1 - meanCoverage K a p =
       log ((1 + (minAffinity K a * p)⁻¹) / (1 + (K * p)⁻¹)) / a := by
   have hb := (endpoints hK ha hp).1
-  have hx : 0 < K * p := mul_pos hK hp
+  have _hx : 0 < K * p := mul_pos hK hp
   have ratio : ((1 + (minAffinity K a * p)⁻¹) / (1 + (K * p)⁻¹)) *
       ((1 + K * p) / (1 + minAffinity K a * p)) = exp a := by
     unfold minAffinity
@@ -160,7 +182,8 @@ theorem highPressure_error {K a p : ℝ} (hK : 0 < K) (ha : 0 < a) (hp : 0 < p) 
 theorem meanCoverage_tendsto_zero {K a : ℝ} (hK : 0 < K) (ha : 0 ≤ a) :
     Tendsto (meanCoverage K a) (𝓝[>] 0) (𝓝 0) := by
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    (LangmuirIsotherm.coverage_tendsto_zero (min_pos hK)) (LangmuirIsotherm.coverage_tendsto_zero hK)
+    (LangmuirIsotherm.coverage_tendsto_zero (min_pos hK))
+        (LangmuirIsotherm.coverage_tendsto_zero hK)
   · filter_upwards [self_mem_nhdsWithin] with p hp using (meanCoverage_langmuir_bounds hK ha hp).1
   · filter_upwards [self_mem_nhdsWithin] with p hp using (meanCoverage_langmuir_bounds hK ha hp).2
 
@@ -168,8 +191,10 @@ theorem meanCoverage_tendsto_one {K a : ℝ} (hK : 0 < K) (ha : 0 ≤ a) :
     Tendsto (meanCoverage K a) atTop (𝓝 1) := by
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
     (LangmuirIsotherm.coverage_tendsto_one (min_pos hK)) (LangmuirIsotherm.coverage_tendsto_one hK)
-  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with p hp using (meanCoverage_langmuir_bounds hK ha hp).1
-  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with p hp using (meanCoverage_langmuir_bounds hK ha hp).2
+  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with p hp using
+        (meanCoverage_langmuir_bounds hK ha hp).1
+  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with p hp using
+        (meanCoverage_langmuir_bounds hK ha hp).2
 
 /-- Shrinking the heat width at fixed strongest-site affinity recovers homogeneous Langmuir. -/
 theorem homogeneous_limit {K p : ℝ} (hK : 0 < K) (hp : 0 < p) :
@@ -183,8 +208,10 @@ theorem homogeneous_limit {K p : ℝ} (hK : 0 < K) (hp : 0 < p) :
     have hl : Tendsto (fun a => coverage (minAffinity K a) p) (𝓝[>] 0) (𝓝 (coverage K p)) := by
       simpa [minAffinity] using hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hl tendsto_const_nhds
-    · filter_upwards [self_mem_nhdsWithin] with a (ha : 0 < a) using (meanCoverage_langmuir_bounds hK ha.le hp).1
-    · filter_upwards [self_mem_nhdsWithin] with a (ha : 0 < a) using (meanCoverage_langmuir_bounds hK ha.le hp).2
+    · filter_upwards [self_mem_nhdsWithin] with a (ha : 0 < a) using
+          (meanCoverage_langmuir_bounds hK ha.le hp).1
+    · filter_upwards [self_mem_nhdsWithin] with a (ha : 0 < a) using
+          (meanCoverage_langmuir_bounds hK ha.le hp).2
 
 /-- Signed correction from incomplete saturation at the strong end and finite occupancy
 at the weak end. -/
@@ -223,7 +250,8 @@ theorem temkin_exact_iff {K a p : ℝ} (hK : 0 < K) (ha : 0 < a) (hp : 0 < p) :
     or_iff_left ha.ne', sub_eq_zero]
   constructor
   · intro h
-    have e : 1 + (K * p)⁻¹ = 1 + minAffinity K a * p := log_injOn_pos (show 0 < 1 + (K * p)⁻¹ by positivity)
+    have e : 1 + (K * p)⁻¹ = 1 + minAffinity K a * p :=
+        log_injOn_pos (show 0 < 1 + (K * p)⁻¹ by positivity)
       (show 0 < 1 + minAffinity K a * p by positivity) h
     have i : (K * p)⁻¹ = minAffinity K a * p := by linarith
     rw [← i, mul_inv_cancel₀ hx.ne']
@@ -264,7 +292,7 @@ theorem temkin_logPressure_shape {K a : ℝ} (hK : 0 < K) (ha : 0 < a) :
   · intro x y h
     exact div_lt_div_of_pos_right (by linarith : log K + x < log K + y) ha
   · refine ⟨convex_univ, ?_⟩
-    intro x _ y _ u v hu hv huv
+    intro x _ y _ u v _ _ huv
     simp only [smul_eq_mul]
     apply le_of_eq
     linear_combination (log K / a) * huv

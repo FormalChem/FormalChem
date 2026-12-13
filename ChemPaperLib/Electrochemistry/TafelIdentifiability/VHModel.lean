@@ -1,4 +1,26 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations
+
+/-!
+# Volmer–Heyrovsky kinetics
+
+## ModelAssumptions
+
+- **Premise structure**: `VHParams` (16 local fields — `k1p0`, `k1m0`, `k2p0`, `k2m0`, `β1`, `β2`,
+  `f`, `k1p0_pos`, `k1m0_pos`, `k2p0_pos`, `k2m0_pos`, `β1_pos`, `β1_lt_one`, `β2_pos`,
+  `β2_lt_one`, `f_pos`; no parent).
+- **Physical idealizations**: Reversible Volmer and Heyrovsky steps balance at a single coverage.
+- **Validity regime**: Use positive rates and concentration, both transfer coefficients in
+  `(0,1)`, and real `f * η`.
+- **Failure modes**: At thermodynamic balance net current can vanish, so log current cannot serve
+  as a local observable there.
+- **Regime-independent results**: Solving the affine rate balance only requires a nonzero combined
+  coefficient.
+-/
 
 namespace ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel
 
@@ -7,13 +29,22 @@ open scoped Topology
 
 noncomputable section
 
+/-- Positive reference rates, transfer coefficients and voltage scale for Volmer–Heyrovsky
+  kinetics. -/
 structure VHParams where
+  /-- Reference forward Volmer coefficient. -/
   k1p0 : ℝ
+  /-- Reference reverse Volmer coefficient. -/
   k1m0 : ℝ
+  /-- Reference forward Heyrovsky coefficient. -/
   k2p0 : ℝ
+  /-- Reference reverse Heyrovsky coefficient. -/
   k2m0 : ℝ
+  /-- Volmer transfer coefficient. -/
   β1 : ℝ
+  /-- Heyrovsky transfer coefficient. -/
   β2 : ℝ
+  /-- Inverse voltage scale. -/
   f : ℝ
   k1p0_pos : 0 < k1p0
   k1m0_pos : 0 < k1m0
@@ -27,12 +58,16 @@ structure VHParams where
 
 variable (p : VHParams)
 
+/-- Forward Volmer coefficient at bias. -/
 def vhK1p := bvForward p.k1p0 p.β1 p.f
 
+/-- Reverse Volmer coefficient at bias. -/
 def vhK1m := bvReverse p.k1m0 p.β1 p.f
 
+/-- Forward Heyrovsky coefficient at bias. -/
 def vhK2p := bvForward p.k2p0 p.β2 p.f
 
+/-- Reverse Heyrovsky coefficient at bias. -/
 def vhK2m := bvReverse p.k2m0 p.β2 p.f
 
 theorem vhK1p_pos (η : ℝ) : 0 < vhK1p p η := bvForward_pos p.k1p0_pos _ _ _
@@ -54,8 +89,10 @@ theorem hasDerivAt_vhK2p (η : ℝ) :
 theorem hasDerivAt_vhK2m (η : ℝ) :
     HasDerivAt (vhK2m p) (-(1 - p.β2) * p.f * vhK2m p η) η := rate_deriv _ _ _
 
+/-- Net Volmer adsorption rate. -/
 def vhRate1 (c η θ : ℝ) := c * vhK1p p η * (1 - θ) - vhK1m p η * θ
 
+/-- Net Heyrovsky consumption rate. -/
 def vhRate2 (c η θ : ℝ) := c * vhK2p p η * θ - vhK2m p η * (1 - θ)
 
 local notation "Dirr" => fun (p : VHParams) (c η : ℝ) =>
@@ -72,6 +109,7 @@ private theorem forward_numerator_pos {c : ℝ} (hc : 0 < c) (η : ℝ) :
     0 < 2 * c ^ 2 * vhK1p p η * vhK2p p η :=
   mul_pos (mul_pos (mul_pos (by norm_num) (sq_pos_of_pos hc)) (vhK1p_pos p η)) (vhK2p_pos p η)
 
+/-- Steady coverage for the two reversible steps. -/
 def vhSteadyTheta (c η : ℝ) := (c * vhK1p p η + vhK2m p η) / Drev p c η
 
 theorem vhSteadyTheta_mem_Ioo {c : ℝ} (hc : 0 < c) (η : ℝ) :
@@ -100,6 +138,7 @@ theorem vhSteadyTheta_unique {c : ℝ} (hc : 0 < c) (η θ : ℝ)
     (h : vhRate1 p c η θ = vhRate2 p c η θ) : θ = vhSteadyTheta p c η :=
   (eq_div_iff (drev_pos p hc η).ne').2 ((balance_iff p ..).1 h)
 
+/-- Twice the steady net Volmer rate. -/
 def vhSteadyCurrent (c η : ℝ) := 2 * vhRate1 p c η (vhSteadyTheta p c η)
 
 theorem vhSteadyCurrent_eq_closed_form {c : ℝ} (hc : 0 < c) (η : ℝ) :
@@ -109,6 +148,7 @@ theorem vhSteadyCurrent_eq_closed_form {c : ℝ} (hc : 0 < c) (η : ℝ) :
   field_simp [(drev_pos p hc η).ne']
   ring
 
+/-- Equilibrium concentration condition for the reversible two-step cycle. -/
 def VHParams.ThermodynamicallyConsistent (p : VHParams) (cEq : ℝ) : Prop :=
   0 < cEq ∧ cEq ^ 2 * p.k1p0 * p.k2p0 = p.k1m0 * p.k2m0
 
@@ -148,8 +188,10 @@ theorem vhSteadyCurrent_pos_of_eta_pos {cEq η : ℝ} (h : p.ThermodynamicallyCo
   rw [sub_pos, Real.exp_lt_one_iff]
   exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by norm_num) p.f_pos) hη
 
+/-- Current with irreversible Heyrovsky discharge. -/
 def vhIrrev2Current (c η : ℝ) := 2 * c ^ 2 * vhK1p p η * vhK2p p η / Dirr p c η
 
+/-- Coverage with irreversible Heyrovsky discharge. -/
 def vhIrrev2Theta (c η : ℝ) := c * vhK1p p η / Dirr p c η
 
 theorem vhIrrev2Current_pos {c : ℝ} (hc : 0 < c) (η : ℝ) : 0 < vhIrrev2Current p c η :=

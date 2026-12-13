@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Convex.Deriv
@@ -14,6 +19,21 @@ the logarithmic mean of the positive terminal temperature differences gives the 
 driving force. Its geometric and arithmetic bounds determine the continuous extension
 at equal terminals. The required area decreases with coefficient and mean driving force.
 The coupled stream balances give the duty and area equations for both flow directions.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (8 local fields — `dT1`, `dT1_pos`, `dT2`, `dT2_pos`,
+  `Q`, `Q_pos`, `U`, `U_pos`; no parent). `CountercurrentBalance` (7 local fields — `U_pos`,
+  `Ch_pos`, `Cc_pos`, `A_pos`, `hot_ode`, `cold_ode`, `driving_pos`; no parent).
+  `CocurrentBalance` (7 local fields — `U_pos`, `Ch_pos`, `Cc_pos`, `A_pos`, `hot_ode`,
+  `cold_ode`, `driving_pos`; no parent).
+- **Physical idealizations**: Constant heat capacities and transfer coefficient describe steady
+  exchange.
+- **Validity regime**: Both end differences are positive, so their ratio has a real logarithm.
+- **Failure modes**: Equal end differences yield the common difference by the diagonal branch. A
+  sign change lies outside this model.
+- **Regime-independent results**: Exchanging the terminal differences preserves the logarithmic
+  mean.
 -/
 
 namespace ChemPaperLib.ChemicalEngineering.HeatExchangerLMTD
@@ -24,13 +44,18 @@ open Filter Topology
 section
 attribute [local instance 2100] PolynormableSpace.continuousSMul
 
+/-- Positive terminal temperature differences, heat duty and overall transfer coefficient. -/
 structure ModelAssumptions where
+  /-- First terminal temperature difference. -/
   dT1 : ℝ
   dT1_pos : 0 < dT1
+  /-- Second terminal temperature difference. -/
   dT2 : ℝ
   dT2_pos : 0 < dT2
+  /-- Heat duty. -/
   Q : ℝ
   Q_pos : 0 < Q
+  /-- Overall heat-transfer coefficient. -/
   U : ℝ
   U_pos : 0 < U
 
@@ -60,7 +85,8 @@ private theorem value_at_one_lt {f d : ℝ → ℝ}
     (hd : ∀ t, 1 ≤ t → HasDerivAt f (d t) t) (hp : ∀ t, 1 < t → 0 < d t)
     {t : ℝ} (ht : 1 < t) : f 1 < f t := by
   apply strictMonoOn_of_deriv_pos (convex_Ici (1 : ℝ))
-    (fun u hu => (hd u hu).continuousAt.continuousWithinAt) _ (show (1 : ℝ) ≤ 1 from le_rfl) ht.le ht
+    (fun u hu => (hd u hu).continuousAt.continuousWithinAt) _
+      (show (1 : ℝ) ≤ 1 from le_rfl) ht.le ht
   intro u hu
   have hu' : 1 < u := by simpa using hu
   rw [(hd u hu'.le).deriv]

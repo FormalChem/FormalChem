@@ -1,8 +1,30 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel
+
+/-!
+# Nonuniqueness of mechanisms inferred from Tafel observables
+
+## ModelAssumptions
+
+- **Premise structure**: `MechanismWitness` (7 local fields — `kind`, `current`, `η`,
+  `current_pos`, `α`, `alpha_eq`, `realizes`; no parent).
+- **Physical idealizations**: A witness assigns one current curve and observation point to a
+  mechanism class.
+- **Validity regime**: Compare apparent coefficients at positive current with a positive absolute
+  tolerance.
+- **Failure modes**: A zero tolerance makes the strict collision inequalities impossible even for
+  equal coefficients.
+- **Regime-independent results**: The paired Volmer and Heyrovsky parameter choices yield equal
+  currents without measuring coverage.
+-/
 
 namespace ChemPaperLib.Electrochemistry.TafelIdentifiability.NonUniqueness
 
@@ -12,6 +34,7 @@ open scoped Topology
 
 noncomputable section
 
+/-- Classes of candidate electrocatalytic mechanisms. -/
 inductive MechanismClass
   | singleStepBVForward
   | volmerRDSLowCoverage
@@ -39,11 +62,13 @@ section Duality
 
 variable (f M : ℝ) (hf : 0 < f) (hM : 1 < M)
 
+/-- Volmer-side parameter choice for the duality construction. -/
 def vhDualityVolmer : VHParams :=
   ⟨1, Real.sqrt M, M, Real.sqrt M, 1/2, 1/2, f, one_pos,
     Real.sqrt_pos.2 (by linarith), by linarith, Real.sqrt_pos.2 (by linarith),
     by norm_num, by norm_num, by norm_num, by norm_num, hf⟩
 
+/-- Saturated Heyrovsky parameter choice paired with the Volmer case. -/
 def vhDualityHeyrovskySat : VHParams :=
   { vhDualityVolmer f M hf hM with
     k1p0 := M, k2p0 := 1, k1p0_pos := by linarith, k2p0_pos := one_pos }
@@ -51,6 +76,7 @@ def vhDualityHeyrovskySat : VHParams :=
 local notation "V" => vhDualityVolmer f M hf hM
 local notation "H" => vhDualityHeyrovskySat f M hf hM
 
+/-- Pair of mechanisms realizing the Volmer–Heyrovsky duality. -/
 def vhDualityPair : VHParams × VHParams := (V, H)
 
 theorem vhDualityVolmer_consistent : VHParams.ThermodynamicallyConsistent V 1 := by
@@ -94,7 +120,7 @@ private theorem dualCoverage (c : ℝ) (hc : 0 < c) (η : ℝ) :
   have hm : 0 < M := by linarith
   have hr : 0 < r := mul_pos (Real.sqrt_pos.2 hm) (Real.exp_pos _)
   have hd : 0 < c * (M + 1) + 2 * r := by positivity
-  have he : 0 < e := Real.exp_pos _
+  have _he : 0 < e := Real.exp_pos _
   have hrev : vhK1m V η = r * e := by
     dsimp [vhK1m, vhDualityVolmer, bvReverse, r, reverseWeight, e]
     rw [mul_assoc (Real.sqrt M), ← Real.exp_add]
@@ -162,6 +188,7 @@ section FinitePoints
 
 variable {f : ℝ} (hf : 0 < f)
 
+/-- Frumkin parameters used for the Temkin example. -/
 def temkinParams : FrumkinParams :=
   ⟨1, 10, 1/2, f, one_pos, by norm_num, by constructor <;> norm_num, hf⟩
 
@@ -170,6 +197,7 @@ are 1, s and 1, respectively. -/
 def ecCollisionParams (s : ℝ) (hs : 0 < s) : ECParams :=
   ⟨1, s, 1, 1, 1/2, f, one_pos, hs, one_pos, one_pos, by norm_num, by norm_num, hf⟩
 
+/-- Volmer–Heyrovsky coefficients used in the slope collision. -/
 def vhCollisionParams : VHParams :=
   ⟨1, 6, 1, 1, 3/4, 3/4, f, one_pos, by norm_num, one_pos, one_pos,
     by norm_num, by norm_num, by norm_num, by norm_num, hf⟩
@@ -198,6 +226,7 @@ private theorem ecTransportRates :
   · change 4 * Real.exp (5/2) * Real.exp (-(1 - 1/2) * f * (5/f)) = 4
     rw [hr, mul_assoc, ← Real.exp_add]; norm_num
 
+/-- Transport-limited current built from the irreversible EC model. -/
 def ecLimitingCurrent : ℝ :=
   let jk := ecIrrev2Current (ecTransportParams hf) 1
   jk (5/f) / (2 * apparentAlpha f jk (5/f) - 1)
@@ -276,7 +305,8 @@ theorem exact_120_three_way_collision :
     (temkinPoints hf).1, hα, hp, ?_, ?_⟩
   · exact div_pos (mul_pos hj hp) (add_pos hj hp)
   · change apparentAlpha f (kouteckyLevichCurrent jk _) (5/f) = _
-    rw [apparentAlpha_kouteckyLevich_eq_ratio (hasDerivAt_ecIrrev2Current_eta p one_pos (5/f)) hj hp,
+    rw [apparentAlpha_kouteckyLevich_eq_ratio
+        (hasDerivAt_ecIrrev2Current_eta p one_pos (5/f)) hj hp,
       hα, show ecIrrev2Current p 1 (5/f) = 1/6 from hk, hL]
     norm_num
 
@@ -311,7 +341,8 @@ theorem exact_collision_coverages :
   refine ⟨?_, ?_, ?_, ?_⟩
   · convert frumkinTheta_eq_half_at (temkinParams hf) 1 using 2
     norm_num [temkinParams]
-  all_goals norm_num [vtQETheta, twoStatePreTheta, twoStateCollisionParams, LangmuirIsotherm.coverage]
+  all_goals norm_num [vtQETheta, twoStatePreTheta,
+      twoStateCollisionParams, LangmuirIsotherm.coverage]
 
 end FinitePoints
 
@@ -353,11 +384,16 @@ inductive MechanismRealization (f : ℝ) :
         (kouteckyLevichCurrent (ecIrrev2Current (ecTransportParams hf) 1)
           (ecLimitingCurrent hf)) (5/f)
 
+/-- Realized mechanism at a point of positive current with its apparent coefficient. -/
 structure MechanismWitness (f : ℝ) where
+  /-- Mechanism class of the witness. -/
   kind : MechanismClass
+  /-- Current curve realizing the mechanism. -/
   current : ℝ → ℝ
+  /-- Overpotential at the observation. -/
   η : ℝ
   current_pos : 0 < current η
+  /-- Observed apparent transfer coefficient. -/
   α : ℝ
   alpha_eq : apparentAlpha f current η = α
   realizes : MechanismRealization f kind current η
@@ -366,6 +402,7 @@ private def pointWitness {f η α : ℝ} {j : ℝ → ℝ} {k : MechanismClass}
     (h : MechanismRealization f k j η) (hp : AtAlpha f j η α) : MechanismWitness f :=
   ⟨k, j, η, hp.1, α, hp.2, h⟩
 
+/-- Two mechanism classes can each approach the same target coefficient within tolerance. -/
 def CollisionWithin (f target ε : ℝ) (k₁ k₂ : MechanismClass) : Prop :=
   ∃ w₁ w₂ : MechanismWitness f, w₁.kind = k₁ ∧ w₂.kind = k₂ ∧
     |apparentAlpha f w₁.current w₁.η - target| < ε ∧

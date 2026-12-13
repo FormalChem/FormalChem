@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Thermodynamics.ChemicalEquilibrium
 
 /-!
@@ -6,6 +11,17 @@ import ChemPaperLib.Thermodynamics.ChemicalEquilibrium
 CAT-THERMO-010. Reference: Atkins and de Paula, *Physical Chemistry*, 10th ed., Ch. 6.
 
 ## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (5 local fields — `gas_pos`, `interval`, `temp_pos`,
+  `products`, `reactants`; no parent).
+- **Physical idealizations**: Reactant and product Gibbs charts describe equilibrium at fixed
+  pressure.
+- **Validity regime**: Positive absolute temperatures on a convex interval and positive gas
+  constant support reciprocal temperature and dimensionless log equilibrium constants.
+- **Failure modes**: A changing reaction enthalpy can invalidate the constant-enthalpy integral
+  without invalidating the local derivative.
+- **Regime-independent results**: Differentiation of the Gibbs difference is linear independently
+  of the sign of reaction enthalpy.
 
 The gas constant and absolute temperatures are positive. Along a temperature interval
 at fixed pressure, product and reactant standard states satisfy the local Gibbs
@@ -69,7 +85,8 @@ private theorem deriv_K {t : ℝ} (ht : t ∈ D) :
 
 /-- On an endothermic interval the equilibrium constant strictly increases. -/
 theorem endothermic_strictMono (h : ∀ t ∈ D, 0 < H t) : StrictMonoOn K D := by
-  apply strictMonoOn_of_deriv_pos m.interval (fun t ht => (deriv_K m ht).continuousAt.continuousWithinAt)
+  apply strictMonoOn_of_deriv_pos m.interval (fun t ht =>
+      (deriv_K m ht).continuousAt.continuousWithinAt)
   intro t ht
   have ht' := interior_subset ht
   rw [(deriv_K m ht').deriv]
@@ -78,7 +95,8 @@ theorem endothermic_strictMono (h : ∀ t ∈ D, 0 < H t) : StrictMonoOn K D := 
 
 /-- On an exothermic interval the equilibrium constant strictly decreases. -/
 theorem exothermic_strictAnti (h : ∀ t ∈ D, H t < 0) : StrictAntiOn K D := by
-  apply strictAntiOn_of_deriv_neg m.interval (fun t ht => (deriv_K m ht).continuousAt.continuousWithinAt)
+  apply strictAntiOn_of_deriv_neg m.interval (fun t ht =>
+      (deriv_K m ht).continuousAt.continuousWithinAt)
   intro t ht
   have ht' := interior_subset ht
   rw [(deriv_K m ht').deriv]
@@ -178,7 +196,8 @@ theorem extent_quotient_strictMono (n0 ν : ι → ℝ) {lo hi : ℝ}
   intro hle
   have hN : 0 < totalMoles n0 ν y := Finset.sum_pos' (fun i _ => (hm y hy i).le)
     ⟨hp.choose, Finset.mem_univ _, hm y hy _⟩
-  exact hlt.not_ge (Real.log_le_log (reactionQuotient_pos _ ν (fun i => div_pos (hm y hy i) hN)) hle)
+  exact hlt.not_ge (Real.log_le_log (reactionQuotient_pos _ ν (fun i =>
+      div_pos (hm y hy i) hN)) hle)
 
 /-- Thermal Le Chatelier principle for a fixed ideal mixture. At every temperature
 the selected extent is stationary, obeys mass action, and strictly minimizes Gibbs
@@ -269,7 +288,8 @@ private theorem isomerization_response (h : ℝ) :
     have quotient : reactionQuotient (moleFraction ison0 isoStoich (star t)) isoStoich =
         star t / (1 - star t) := by
       simp only [reactionQuotient, Fin.prod_univ_two, moleFraction, total, div_one]
-      norm_num [moles, ison0, isoStoich, Real.rpow_neg_one, sub_eq_add_neg, div_eq_mul_inv, mul_comm]
+      norm_num [moles, ison0, isoStoich, Real.rpow_neg_one,
+          sub_eq_add_neg, div_eq_mul_inv, mul_comm]
     rw [quotient, vanTHoffConstant, g] at mass
     have eqn := (div_eq_iff hA.ne').mp mass
     apply (eq_div_iff (show 1 + equilibriumConstant h 1 t ≠ 0 by
@@ -279,7 +299,8 @@ private theorem isomerization_response (h : ℝ) :
   refine ⟨fun t => closed t ▸ (eqm t).2.1, ?_, ?_⟩
   · intro hp a ha b hb hab
     rw [← closed ⟨a, ha⟩, ← closed ⟨b, hb⟩]
-    exact endo (fun t _ => hp.trans_eq (ent t).symm) (show (⟨a, ha⟩ : Ioi (0 : ℝ)) < ⟨b, hb⟩ from hab)
+    exact endo (fun t _ => hp.trans_eq (ent t).symm) (show (⟨a,
+        ha⟩ : Ioi (0 : ℝ)) < ⟨b, hb⟩ from hab)
   · intro hn a ha b hb hab
     rw [← closed ⟨a, ha⟩, ← closed ⟨b, hb⟩]
     exact exo (fun t _ => (ent t).trans_lt hn) (show (⟨a, ha⟩ : Ioi (0 : ℝ)) < ⟨b, hb⟩ from hab)

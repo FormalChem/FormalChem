@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Dynamics.Flow
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -16,6 +21,19 @@ anisotropic growth, and diffusion-controlled growth with a varying exponent.
 
 Reference: M. Avrami, Kinetics of Phase Change. I General Theory,
 J. Chem. Phys. 7 (1939), 1103-1112, doi:10.1063/1.1750380.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (5 local fields — `nucleation_pos`, `shape_pos`,
+  `speed_pos`, `initial`, `impingement`; no parent).
+- **Physical idealizations**: Uniform continuous nucleation and isotropic growth use random
+  overlap.
+- **Validity regime**: For nonnegative time the dimensionless extended volume is `k * t ^ n` with
+  positive coefficient and exponent.
+- **Failure modes**: Zero nucleation gives zero extended volume and no finite half-transformation
+  time in the resulting law.
+- **Regime-independent results**: At zero extended volume the exponential overlap formula gives
+  zero transformed fraction.
 -/
 
 namespace ChemPaperLib.MaterialsAndSolidState.AvramiKinetics
@@ -29,14 +47,19 @@ noncomputable section
 def extendedVolume (d : ℕ) (I c v t : ℝ) : ℝ :=
   ∫ s in 0..t, I * c * (v * (t - s)) ^ d
 
+/-- Extended-volume coefficient for constant nucleation and growth in dimension `d`. -/
 def rateConstant (d : ℕ) (I c v : ℝ) : ℝ := I * c * v ^ d / (d + 1)
 
+/-- Transformed fraction in the Avrami law. -/
 def fraction (k n t : ℝ) : ℝ := 1 - Real.exp (-(k * t ^ n))
 
+/-- Time derivative of the transformed fraction at positive time. -/
 def rate (k n t : ℝ) : ℝ := k * n * t ^ (n - 1) * Real.exp (-(k * t ^ n))
 
+/-- Time of maximum rate for positive coefficient and exponent above one. -/
 def peakTime (k n : ℝ) : ℝ := ((n - 1) / (k * n)) ^ n⁻¹
 
+/-- Time at which the transformed fraction reaches one half for positive parameters. -/
 def halfTime (k n : ℝ) : ℝ := (Real.log 2 / k) ^ n⁻¹
 
 /-- Forward-time initial condition and Poisson correction for constant-rate growth. -/
@@ -73,7 +96,7 @@ theorem poissonOverlap_solution {E X : ℝ → ℝ} (hE : DifferentiableOn ℝ E
     (fun s hs => by
       simpa using (hF s hs).hasFDerivWithinAt.fderivWithin (uniqueDiffOn_Ici _ s hs))
     ht (show (0 : ℝ) ≤ 0 from le_rfl)
-  simp [F, hX0, hE0] at heq
+  simp only [F, hX0, hE0, sub_zero, Real.exp_zero, mul_one] at heq
   rw [Real.exp_neg]
   have := (eq_div_iff (Real.exp_pos (E t)).ne').2 heq
   rw [one_div] at this

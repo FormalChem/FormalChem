@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -17,10 +22,25 @@ oscillator, and a classical harmonic crystal. Quantum freeze-out is outside this
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Inherited `T` (`K`, `T_pos : 0 < T`); Boltzmann constant `k` (`J·K⁻¹`, `k_pos : 0 < k`) and quadratic energy coefficient `c` (`J·[x]⁻²` for generalized coordinate `x`, `c_pos : 0 < c`). Composite energy definitions also take dimensionless counts `n, N : ℕ` and positive quadratic coefficients `m`, `kappa` (`J·[x]⁻²`).
-- **Model choices**: Independent classical degrees of freedom with purely quadratic energy terms integrated over `ℝ` under the canonical Boltzmann weight `boltzWeight b x = exp (-(b * x^2))` (`dofEnergy`, `dofSumEnergy`). Quantum energy quantization (low-temperature freeze-out), anharmonic couplings, and bounded coordinate domains are excluded.
-- **Validity window**: Physically valid in the classical high-temperature limit (`k * T ≫ ℏ * ω` for harmonic modes), but no quantum frequency scale is parameterized in this module; all formalized equipartition and heat-capacity results hold algebraically for all `k > 0`, `T > 0`, and `c > 0`.
-- **Failure modes**: Taking `c ≤ 0` makes the Gaussian weight non-integrable and breaks `equipartition_per_degree`, `equipartition_dofSum`, and `modelAssumptions_bridge`; anharmonic or quantized spectra likewise break constant heat capacities (`idealGasHeatCapacity`, `harmonicHeatCapacity`, `dulongPetit`). Independently of temperature interpretation, the Gaussian integral identities `gaussZ_eq`, `gaussZ_pos`, `gaussMoment2_eq`, and `gaussMoment2_pos` still hold for any `b > 0`, and `equipartition_per_degree` remains valid individually for each mode with `c i > 0`.
+- **Dimensions and positivity**: Inherited `T` (`K`, `T_pos : 0 < T`); Boltzmann constant `k`
+  (`J·K⁻¹`, `k_pos : 0 < k`) and quadratic energy coefficient `c` (`J·[x]⁻²` for generalized
+  coordinate `x`, `c_pos : 0 < c`). Composite energy definitions also take dimensionless counts
+  `n, N : ℕ` and positive quadratic coefficients `m`, `kappa` (`J·[x]⁻²`).
+- **Model choices**: Independent classical degrees of freedom with purely quadratic energy terms
+  integrated over `ℝ` under the canonical Boltzmann weight `boltzWeight b x = exp (-(b * x^2))`
+  (`dofEnergy`, `dofSumEnergy`). Quantum energy quantization (low-temperature freeze-out),
+  anharmonic couplings, and bounded coordinate domains are excluded.
+- **Validity window**: Physically valid in the classical high-temperature limit (`k * T ≫ ℏ * ω`
+  for harmonic modes), but no quantum frequency scale is parameterized in this module; all
+  formalized equipartition and heat-capacity results hold algebraically for all `k > 0`, `T > 0`,
+  and `c > 0`.
+- **Failure modes**: Taking `c ≤ 0` makes the Gaussian weight non-integrable and breaks
+  `equipartition_per_degree`, `equipartition_dofSum`, and `modelAssumptions_bridge`; anharmonic or
+  quantized spectra likewise break constant heat capacities (`idealGasHeatCapacity`,
+  `harmonicHeatCapacity`, `dulongPetit`). Independently of temperature interpretation, the Gaussian
+  integral identities `gaussZ_eq`, `gaussZ_pos`, `gaussMoment2_eq`, and `gaussMoment2_pos` still
+  hold for any `b > 0`, and `equipartition_per_degree` remains valid individually for each mode
+  with `c i > 0`.
 - **Prerequisite structure**: `ModelAssumptions` (4 local fields; `extends PositiveTemperature`).
 -/
 
@@ -59,8 +79,10 @@ def crystalMeanEnergy (N : ℕ) (k T : ℝ) : ℝ :=
 
 /-- Positive Boltzmann constant, absolute temperature, and quadratic coefficient. -/
 structure ModelAssumptions extends PositiveTemperature where
+  /-- Boltzmann constant. -/
   k : ℝ
   k_pos : 0 < k
+  /-- Positive coefficient of the quadratic energy. -/
   c : ℝ
   c_pos : 0 < c
 

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecificLimits.Basic
 import ChemPaperLib.StatisticalMechanics.BoltzmannGibbs
@@ -12,6 +17,19 @@ Heat capacity is its temperature derivative at fixed mode frequency.
 
 Reference: A. Einstein, Die Plancksche Theorie der Strahlung und die Theorie
 der spezifischen Warme, Ann. Phys. 327 (1907), 180-190.
+
+## ModelAssumptions
+
+- **Premise structure**: `Solid` (4 local fields — `atoms`, `planck`, `frequency`, `boltzmann`; no
+  parent). `ModelAssumptions` (4 local fields — `atoms_pos`, `planck_pos`, `frequency_pos`,
+  `boltzmann_pos`; no parent).
+- **Physical idealizations**: Three independent harmonic modes per atom share one frequency.
+- **Validity regime**: Positive temperature and level spacing give positive reduced temperature
+  ratio `theta / T`.
+- **Failure modes**: Zero frequency gives equal unit weights and the single-mode partition series
+  does not converge.
+- **Regime-independent results**: The level spacing is Planck’s constant times frequency
+  regardless of temperature.
 -/
 
 namespace ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity
@@ -21,30 +39,41 @@ noncomputable section
 open Filter Set Real
 open scoped Topology
 
+/-- Atom count and common oscillator scales of the Einstein solid. -/
 structure Solid where
+  /-- Number of atoms in the solid. -/
   atoms : ℕ
+  /-- Planck constant. -/
   planck : ℝ
+  /-- Common oscillator frequency. -/
   frequency : ℝ
+  /-- Boltzmann constant. -/
   boltzmann : ℝ
 
+/-- Positive atom count and positive oscillator scales. -/
 structure ModelAssumptions (s : Solid) : Prop where
   atoms_pos : 0 < s.atoms
   planck_pos : 0 < s.planck
   frequency_pos : 0 < s.frequency
   boltzmann_pos : 0 < s.boltzmann
 
+/-- Spacing between oscillator energy levels. -/
 def Solid.quantum (s : Solid) : ℝ := s.planck * s.frequency
 
+/-- Einstein temperature associated with the level spacing. -/
 def Solid.theta (s : Solid) : ℝ := s.quantum / s.boltzmann
 
+/-- Single-oscillator canonical sum including the zero-point energy. -/
 def partition (e b : ℝ) : ℝ := ∑' n : ℕ, exp (-(b * e) * (n + 1 / 2))
 
+/-- Negative derivative of log partition with respect to inverse temperature. -/
 def oscillatorEnergy (e b : ℝ) : ℝ := -deriv (fun u => log (partition e u)) b
 
 /-- Independence gives the product of the single-mode partition functions. -/
 def internalEnergy (s : Solid) (T : ℝ) : ℝ :=
   -deriv (fun b => log (partition s.quantum b ^ (3 * s.atoms))) (1 / (s.boltzmann * T))
 
+/-- Temperature derivative of the solid’s internal energy. -/
 def heatCapacity (s : Solid) : ℝ → ℝ := deriv (internalEnergy s)
 
 private theorem ratio_lt_one {e b : ℝ} (he : 0 < e) (hb : 0 < b) :
@@ -90,9 +119,9 @@ theorem logPartition_hasDerivAt {e b : ℝ} (he : 0 < e) (hb : 0 < b) :
     simp [partition_eq he hu', log_div (exp_pos _).ne' (sub_pos.mpr (ratio_lt_one he hu')).ne']
   · dsimp
     rw [exp_neg]
-    have hpos := exp_pos (b * e)
+    have _hpos := exp_pos (b * e)
     have hgt : 1 < exp (b * e) := one_lt_exp_iff.mpr (mul_pos hb he)
-    field_simp
+    field_simp [hgt.ne']
     nlinarith
 
 theorem oscillatorEnergy_eq {e b : ℝ} (he : 0 < e) (hb : 0 < b) :
@@ -212,7 +241,8 @@ theorem heatCapacity_tendsto_classical (a : ModelAssumptions s) :
   have hx : Tendsto (fun T : ℝ => s.theta / T / 2) atTop (𝓝[>] 0) := by
     apply tendsto_nhdsWithin_iff.mpr
     refine ⟨?_, ?_⟩
-    · simpa using ((tendsto_id : Tendsto id atTop (atTop : Filter ℝ)).const_div_atTop s.theta).div_const 2
+    · simpa using
+        ((tendsto_id : Tendsto id atTop (atTop : Filter ℝ)).const_div_atTop s.theta).div_const 2
     · filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
       exact half_pos (div_pos (theta_pos a) hT)
   have hg : Tendsto (fun y : ℝ => sinh y / y) (𝓝[>] 0) (𝓝 1) := by
@@ -227,7 +257,7 @@ theorem heatCapacity_eq_decay (a : ModelAssumptions s) {T : ℝ} (hT : 0 < T) :
     heatCapacity s T = 3 * s.atoms * s.boltzmann * (s.theta / T)^2 * exp (-(s.theta / T)) /
       (1 - exp (-(s.theta / T)))^2 := by
   rw [heatCapacity_eq a hT, exp_neg]
-  have he := exp_pos (s.theta / T)
+  have _he := exp_pos (s.theta / T)
   have hd := sub_pos.mpr (one_lt_exp_iff.mpr (div_pos (theta_pos a) hT))
   have h : 1 - (exp (s.theta / T))⁻¹ = (exp (s.theta / T) - 1) / exp (s.theta / T) := by
     field_simp

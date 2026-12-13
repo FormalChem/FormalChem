@@ -1,6 +1,15 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Stoichiometry
 import ChemPaperLib.Thermodynamics.GibbsDuhem
 import Mathlib.Analysis.Calculus.Implicit
+
+/-!
+# Gibbs phase rule and local coexistence
+-/
 
 namespace ChemPaperLib.Thermodynamics.GibbsPhaseRule
 
@@ -28,6 +37,7 @@ def affinityResidual (S : Matrix ι R ℝ) : State ι →L[ℝ] AffinitySpace S 
 @[simp] theorem affinityResidual_apply (S : Matrix ι R ℝ) (z : State ι) :
     (affinityResidual S z : R → ℝ) = Sᵀ *ᵥ z.2.2 := rfl
 
+/-- Combined phase and reaction-affinity residual. -/
 def jointResidual (Φ : State ι → (Phase → ℝ)) (S : Matrix ι R ℝ)
     (z : State ι) : (Phase → ℝ) × AffinitySpace S :=
   (Φ z, affinityResidual S z)
@@ -51,29 +61,37 @@ theorem finrank_affinitySpace (S : Matrix ι R ℝ) :
     Module.finrank ℝ (AffinitySpace S) = S.rank :=
   S.rank_transpose
 
+/-- Linearization of phase constraints paired with the affinity map. -/
 def jointDeriv (DΦ : State ι →L[ℝ] (Phase → ℝ)) (S : Matrix ι R ℝ) :
     State ι →L[ℝ] (Phase → ℝ) × AffinitySpace S :=
   DΦ.prod (affinityResidual S)
 
 variable {Φ : State ι → (Phase → ℝ)} {DΦ : State ι →L[ℝ] (Phase → ℝ)} {z₀ : State ι}
 
-theorem jointResidual_hasStrictFDerivAt (S : Matrix ι R ℝ) (hΦ : HasStrictFDerivAt Φ DΦ z₀) :
-    HasStrictFDerivAt (jointResidual Φ S) (jointDeriv DΦ S) z₀ :=
-  hΦ.prodMk (affinityResidual S).hasStrictFDerivAt
+omit [Fintype Phase] [Fintype R] in
+theorem jointResidual_hasStrictFDerivAt [Finite Phase] [Finite R]
+    (S : Matrix ι R ℝ) (hΦ : HasStrictFDerivAt Φ DΦ z₀) :
+    HasStrictFDerivAt (jointResidual Φ S) (jointDeriv DΦ S) z₀ := by
+  let := Fintype.ofFinite Phase
+  let := Fintype.ofFinite R
+  exact hΦ.prodMk (affinityResidual S).hasStrictFDerivAt
 
 theorem finrank_jointResidual_codomain (Phase : Type*) [Fintype Phase] (S : Matrix ι R ℝ) :
     Module.finrank ℝ ((Phase → ℝ) × AffinitySpace S) = Fintype.card Phase + S.rank := by
   rw [Module.finrank_prod, Module.finrank_pi, finrank_affinitySpace]
 
+omit [Fintype Phase] [Fintype R] in
 /-- At a regular coexistence point, the implicit function parametrizes the whole nearby
 zero set bijectively. Its derivative at zero is the inclusion of the tangent kernel. -/
-theorem exists_local_coexistence_parametrization (S : Matrix ι R ℝ)
+theorem exists_local_coexistence_parametrization [Finite Phase] [Finite R] (S : Matrix ι R ℝ)
     (hΦ : HasStrictFDerivAt Φ DΦ z₀) (hzero : jointResidual Φ S z₀ = 0)
     (hsurj : Function.Surjective (jointDeriv DΦ S)) :
     ∃ (g : (jointDeriv DΦ S).ker → State ι) (U : Set (jointDeriv DΦ S).ker) (V : Set (State ι)),
       IsOpen U ∧ (0 : (jointDeriv DΦ S).ker) ∈ U ∧ IsOpen V ∧ z₀ ∈ V ∧ g 0 = z₀ ∧
       HasStrictFDerivAt g (jointDeriv DΦ S).ker.subtypeL 0 ∧
       BijOn g U (V ∩ {z | jointResidual Φ S z = 0}) := by
+  let := Fintype.ofFinite Phase
+  let := Fintype.ofFinite R
   let f := jointResidual Φ S
   let A := jointDeriv DΦ S
   have hf := jointResidual_hasStrictFDerivAt S hΦ
@@ -102,9 +120,11 @@ theorem exists_local_coexistence_parametrization (S : Matrix ι R ℝ)
       · change e.symm (0, (e z).2) = z
         rw [← he, e.left_inv hz]
 
+/-- Dimension of the kernel of the joint linearization. -/
 def degreesOfFreedom (DΦ : State ι →L[ℝ] (Phase → ℝ)) (S : Matrix ι R ℝ) : ℕ :=
   Module.finrank ℝ (jointDeriv DΦ S).ker
 
+/-- Species count less the stoichiometric rank. -/
 def independentComponents (S : Matrix ι R ℝ) : ℕ :=
   Fintype.card ι - S.rank
 
@@ -147,7 +167,8 @@ theorem gibbs_phase_rule_add_int (hsurj : Function.Surjective (jointDeriv DΦ (c
   gibbs_phase_rule_add DΦ (castReal S) hsurj
 
 theorem gibbs_phase_rule_components_int (hsurj : Function.Surjective (jointDeriv DΦ (castReal S))) :
-    degreesOfFreedom DΦ (castReal S) = (independentComponents (castReal S) + 2) - Fintype.card Phase :=
+    degreesOfFreedom DΦ (castReal S) = (independentComponents
+        (castReal S) + 2) - Fintype.card Phase :=
   gibbs_phase_rule_components DΦ (castReal S) hsurj
 
 theorem gibbs_phase_rule_nonreactive_int (hsurj : Function.Surjective (jointDeriv DΦ (castReal S)))

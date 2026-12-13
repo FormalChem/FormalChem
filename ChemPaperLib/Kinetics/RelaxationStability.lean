@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Dynamics.DetailedBalance
 import ChemPaperLib.Dynamics.LinearSystems
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
@@ -92,7 +97,8 @@ theorem hurwitz_exponential_decay (J : Matrix n n ℝ)
     (hurwitz_attraction B hb v)).congr fun t => ?_⟩
   have hsplit : t • B = (r * t) • 1 + t • J := by simp [B, smul_add, smul_smul, mul_comm, add_comm]
   erw [hsplit, Matrix.exp_add_of_commute _ _ ((Commute.one_left _).smul_left _),
-    ← Algebra.algebraMap_eq_smul_one, ← algebraMap_exp_comm (𝔸 := Matrix n n ℝ) (r * t), ← Real.exp_eq_exp_ℝ,
+    ← Algebra.algebraMap_eq_smul_one,
+      ← algebraMap_exp_comm (𝔸 := Matrix n n ℝ) (r * t), ← Real.exp_eq_exp_ℝ,
     Algebra.algebraMap_eq_smul_one, ← Matrix.mulVec_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
     norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
 
@@ -132,7 +138,9 @@ theorem positiveEigenvalue_growth (J : Matrix n n ℝ) {z : ℂ}
 
 end Propagator
 
+/-- Real two-by-two matrix. -/
 abbrev PlaneMatrix := Matrix (Fin 2) (Fin 2) ℝ
+/-- Real state vector with two components. -/
 abbrev Plane := Fin 2 → ℝ
 
 /-- The complex spectrum tests both roots, including the conjugate pair. -/
@@ -172,7 +180,8 @@ theorem routhHurwitz_iff (J : PlaneMatrix) :
     have ha := h z hz
     have hb := h _ hz'
     simp only [Complex.sub_re, Complex.ofReal_re] at hb
-    exact ⟨by linarith, by nlinarith [(root_parts hz).1, mul_pos_of_neg_of_neg ha hb, sq_nonneg z.im]⟩
+    exact ⟨by linarith, by nlinarith [(root_parts hz).1,
+        mul_pos_of_neg_of_neg ha hb, sq_nonneg z.im]⟩
 
 /-- Trace and determinant decide attraction of the real concentration perturbations. -/
 theorem planar_attraction_iff (J : PlaneMatrix) :
@@ -211,6 +220,7 @@ def quadrature (J : PlaneMatrix) (v : Plane) : Plane :=
 def oscillation (J : PlaneMatrix) (v : Plane) (t : ℝ) : Plane :=
   Real.cos (frequency J * t) • v + Real.sin (frequency J * t) • quadrature J v
 
+/-- Oscillatory solution scaled by the exponential of half the trace times time. -/
 def dampedSolution (J : PlaneMatrix) (v : Plane) (t : ℝ) : Plane :=
   Real.exp (J.trace / 2 * t) • oscillation J v t
 
@@ -324,8 +334,10 @@ def reversiblePair : ReactionNetwork (Fin 2) (Fin 2) (Fin 2) where
   source := id
   target := ![1, 0]
 
+/-- Forward and reverse rates for the two-species pair. -/
 def pairRates (M : ModelAssumptions) : Rates (Fin 2) := ![M.kf, M.kr]
 
+/-- Jacobian of the reversible first-order pair. -/
 def pairJacobian (M : ModelAssumptions) : PlaneMatrix := !![-M.kf, M.kr; M.kf, -M.kr]
 
 /-- For unimolecular interconversion the production field is exactly its linear part. -/

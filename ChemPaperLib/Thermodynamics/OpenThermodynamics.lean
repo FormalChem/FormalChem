@@ -1,8 +1,35 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
+
+/-!
+# Thermodynamics of open systems
+
+## ModelAssumptions
+
+- **Premise structure**: `OpenStoichiometry` (3 local fields — `nuX`, `nuY`, `nuElectron`; no
+  parent). `PositiveKinetics` (5 local fields — `domain`, `forward`, `reverse`, `forward_pos`,
+  `reverse_pos`; no parent). `LocalDetailedBalance` (4 local fields — `muX`, `muY`, `muElectron`,
+  `balance`; no parent). `ActivityKinetics` (7 local fields — `kForward`, `kReverse`,
+  `kForward_pos`, `kReverse_pos`, `activity`, `activity_pos`, `ratio`; no parent).
+  `FreeEnergyPotential` (2 local fields — `energy`, `gradient`; no parent).
+  `EquilibriumReservoirs` (2 local fields — `referencePotential`, `exactAffinity`; no parent).
+- **Physical idealizations**: Internal species evolve by net flux while reservoirs and electrons
+  supply fixed external potentials.
+- **Validity regime**: Positive directional rates on the chosen domain define dimensionless log
+  flux ratios. Energy balance additionally uses the potential differential.
+- **Failure modes**: A zero reverse flux removes the finite log-ratio interpretation. External
+  driving can persist without a reference potential.
+- **Regime-independent results**: Rearranging the finite stoichiometric pairing does not require
+  detailed balance.
+-/
 
 namespace ChemPaperLib.Thermodynamics
 
@@ -10,25 +37,36 @@ open Set
 open scoped BigOperators
 noncomputable section
 
+/-- Integer reaction coefficients for internal species, reservoirs and electrons. -/
 structure OpenStoichiometry (X Y R : Type*) [Fintype X] [Fintype Y] [Fintype R] where
+  /-- Net internal species changes per reaction. -/
   nuX : X → R → ℤ
+  /-- Net reservoir species changes per reaction. -/
   nuY : Y → R → ℤ
+  /-- Net electron change per reaction. -/
   nuElectron : R → ℤ
 
+/-- Forward and reverse reaction rates positive throughout the chosen state domain. -/
 structure PositiveKinetics (X R : Type*) where
+  /-- Admissible internal states. -/
   domain : Set (X → ℝ)
+  /-- Forward reaction flux as a function of state. -/
   forward : R → (X → ℝ) → ℝ
+  /-- Reverse reaction flux as a function of state. -/
   reverse : R → (X → ℝ) → ℝ
   forward_pos : ∀ x ∈ domain, ∀ r, 0 < forward r x
   reverse_pos : ∀ x ∈ domain, ∀ r, 0 < reverse r x
 
 variable {X Y R : Type*} [Fintype X] [Fintype Y] [Fintype R]
 
+/-- Forward flux minus reverse flux. -/
 def PositiveKinetics.netFlux (K : PositiveKinetics X R) (x : X → ℝ) (r : R) :=
   K.forward r x - K.reverse r x
 
+/-- Species change induced by the reaction fluxes in one stoichiometric block. -/
 def blockFlux {I : Type*} (ν : I → R → ℤ) (c : R → ℝ) (i : I) : ℝ := ∑ r, (ν i r : ℝ) * c r
 
+/-- Potential change associated with a reaction column. -/
 def stoichPotential {I : Type*} [Fintype I] (ν : I → R → ℤ) (μ : I → ℝ) (r : R) : ℝ :=
   ∑ i, (ν i r : ℝ) * μ i
 
@@ -38,9 +76,11 @@ theorem sum_stoichPotential {I : Type*} [Fintype I] (ν : I → R → ℤ) (μ :
   rw [Finset.sum_comm]
   simp only [mul_left_comm, mul_comm]
 
+/-- Internal species velocity obtained from the net reaction fluxes. -/
 def OpenStoichiometry.vectorField (N : OpenStoichiometry X Y R) (K : PositiveKinetics X R)
     (x : X → ℝ) := blockFlux N.nuX (K.netFlux x)
 
+/-- Sum of net fluxes weighted by log forward-to-reverse ratios. -/
 def PositiveKinetics.entropyProduction (K : PositiveKinetics X R) (x : X → ℝ) :=
   ∑ r, K.netFlux x r * Real.log (K.forward r x / K.reverse r x)
 
@@ -71,12 +111,17 @@ theorem entropyProduction_eq_zero_iff (K : PositiveKinetics X R) {x} (hx : x ∈
   · intro h
     simp [PositiveKinetics.entropyProduction, PositiveKinetics.netFlux, h]
 
+/-- Affinity contribution of reservoir species and electrons. -/
 def OpenStoichiometry.externalAffinity (N : OpenStoichiometry X Y R) (muY : Y → ℝ)
     (muElectron : ℝ) (r : R) := -stoichPotential N.nuY muY r - (N.nuElectron r : ℝ) * muElectron
 
+/-- Potential representation of the log flux ratios on the kinetic domain. -/
 structure LocalDetailedBalance (N : OpenStoichiometry X Y R) (K : PositiveKinetics X R) where
+  /-- Internal species potentials at each state. -/
   muX : (X → ℝ) → X → ℝ
+  /-- Fixed reservoir species potentials. -/
   muY : Y → ℝ
+  /-- Electron potential. -/
   muElectron : ℝ
   balance : ∀ x ∈ K.domain, ∀ r, Real.log (K.forward r x / K.reverse r x) =
     -stoichPotential N.nuX (muX x) r + N.externalAffinity muY muElectron r
@@ -93,10 +138,13 @@ theorem cycle_affinity_eq_external (L : LocalDetailedBalance N K) {x} (hx : x �
 /-- At fixed reservoirs, the effective rate constants include the fixed external activities.
 The internal activities may be arbitrary positive functions of the state. -/
 structure ActivityKinetics (N : OpenStoichiometry X Y R) (K : PositiveKinetics X R) where
+  /-- Forward rate constant of each reaction. -/
   kForward : R → ℝ
+  /-- Reverse rate constant of each reaction. -/
   kReverse : R → ℝ
   kForward_pos : ∀ r, 0 < kForward r
   kReverse_pos : ∀ r, 0 < kReverse r
+  /-- Activity of each internal species at a state. -/
   activity : (X → ℝ) → X → ℝ
   activity_pos : ∀ x ∈ K.domain, ∀ i, 0 < activity x i
   ratio : ∀ x ∈ K.domain, ∀ r, K.forward r x / K.reverse r x =
@@ -138,21 +186,27 @@ theorem wegscheider_closed_loop_zpow (L : LocalDetailedBalance N K) (A : Activit
   rw [Real.log_prod (fun r _ => (hp r).ne'), Real.log_one]
   simpa only [Real.log_zpow] using h
 
+/-- Linear functional pairing potentials with state increments. -/
 def potentialDifferential (μ : X → ℝ) : (X → ℝ) →L[ℝ] ℝ :=
   ∑ i, μ i • ContinuousLinearMap.proj i
 
 @[simp] theorem potentialDifferential_apply (μ v : X → ℝ) :
     potentialDifferential μ v = ∑ i, μ i * v i := by simp [potentialDifferential]
 
+/-- Free energy whose differential is given by the internal potentials. -/
 structure FreeEnergyPotential (L : LocalDetailedBalance N K) where
+  /-- Free energy of the internal state. -/
   energy : (X → ℝ) → ℝ
   gradient : ∀ x ∈ K.domain, HasFDerivWithinAt energy (potentialDifferential (L.muX x)) K.domain x
 
+/-- Reference potentials representing the external affinities exactly. -/
 structure EquilibriumReservoirs (L : LocalDetailedBalance N K) where
+  /-- Internal reference potential for each species. -/
   referencePotential : X → ℝ
   exactAffinity : ∀ r, N.externalAffinity L.muY L.muElectron r =
     stoichPotential N.nuX referencePotential r
 
+/-- Net reaction flux paired with external affinity. -/
 def externalPower (L : LocalDetailedBalance N K) (x : X → ℝ) :=
   ∑ r, K.netFlux x r * N.externalAffinity L.muY L.muElectron r
 
@@ -160,7 +214,8 @@ theorem entropyProduction_balance (L : LocalDetailedBalance N K) {x} (hx : x ∈
     K.entropyProduction x = -potentialDifferential (L.muX x) (N.vectorField K x) +
       externalPower L x := by
   simp only [PositiveKinetics.entropyProduction, L.balance x hx, mul_add, mul_neg,
-    Finset.sum_add_distrib, Finset.sum_neg_distrib, sum_stoichPotential, potentialDifferential_apply,
+    Finset.sum_add_distrib, Finset.sum_neg_distrib,
+        sum_stoichPotential, potentialDifferential_apply,
     OpenStoichiometry.vectorField, externalPower]
   simp only [mul_comm]
 
@@ -175,8 +230,10 @@ theorem free_energy_balance (L : LocalDetailedBalance N K) (F : FreeEnergyPotent
   rw [entropyProduction_balance L (hu ht)]
   ring
 
+/-- Free energy minus the linear contribution of the reference potentials. -/
 def shiftedFreeEnergy {L : LocalDetailedBalance N K} (F : FreeEnergyPotential L)
-    (E : EquilibriumReservoirs L) (x : X → ℝ) := F.energy x - potentialDifferential E.referencePotential x
+    (E : EquilibriumReservoirs L) (x : X → ℝ) :=
+        F.energy x - potentialDifferential E.referencePotential x
 
 theorem free_energy_balance_equilibrium (L : LocalDetailedBalance N K) (F : FreeEnergyPotential L)
     (E : EquilibriumReservoirs L) {s : Set ℝ} {u : ℝ → X → ℝ} {t : ℝ} (ht : t ∈ s)

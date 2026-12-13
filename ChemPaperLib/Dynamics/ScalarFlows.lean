@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Dynamics.Flow
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.DSlope
@@ -18,10 +23,28 @@ Dynamical Systems, and an Introduction to Chaos (3rd ed., 2013), Ch. 1.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Purely mathematical scalar ODE interface with no built-in physical constants or positivity fields: state `a` and domain `D ⊆ ℝ` carry an arbitrary state unit `[x]`, time `t` carries `[t]`, `f : ℝ → ℝ` carries `[x]·[t]⁻¹`, and linearization slope `d` carries `[t]⁻¹`, subject to `interiorPoint`, `continuousField`, `equilibrium`, `linearization`, and `simple : d ≠ 0`.
-- **Model choices**: Autonomous one-dimensional ODE `dx/dt = f(x)` on real time intervals (`SolvesOn`), lifted to one-coordinate flows (`scalarField`) to connect with `Dynamics.Flow`. Phase-line uniqueness and monotonicity assume `C¹` regularity (`ContDiffOn ℝ 1 f D`) on a convex domain `D`, while local stability assumes an interior hyperbolic rest point (`ModelAssumptions`), excluding non-autonomous forcing, delays, and multi-dimensional phase spaces.
-- **Validity window**: No independent dimensionless parameter exists in this module because the theorems are qualitative and local; exponential decay and forward continuation (`local_exponential_estimate`, `nearby_forward_existence`, `asymptoticallyStable_of_deriv_neg`) hold within an unspecified positive radius `r > 0` around `a` determined by continuity of `dslope f a`.
-- **Failure modes**: If `simple : d ≠ 0` fails (non-hyperbolic rest point `d = 0`), `simple_zero_isolated`, `asymptoticallyStable_iff_deriv_neg`, and `modelAssumptions_bridge` fail; without `C¹` regularity on a convex domain, uniqueness (`trajectories_eqOn_of_meet`) and `orbit_trichotomy` can fail. Without `C¹` regularity, `local_exponential_estimate` and `lyapunovStable_of_deriv_neg` still hold from `f a = 0`, `HasDerivAt f d a`, and `d < 0`; without `ModelAssumptions`, `forwardSegment_iff` holds unconditionally and `orbit_monotone_or_antitone` / `periodic_trajectory_constant` still hold for any `C¹` field regardless of simple zeros.
+- **Dimensions and positivity**: Purely mathematical scalar ODE interface with no built-in physical
+  constants or positivity fields: state `a` and domain `D ⊆ ℝ` carry an arbitrary state unit `[x]`,
+  time `t` carries `[t]`, `f : ℝ → ℝ` carries `[x]·[t]⁻¹`, and linearization slope `d` carries
+  `[t]⁻¹`, subject to `interiorPoint`, `continuousField`, `equilibrium`, `linearization`, and
+  `simple : d ≠ 0`.
+- **Model choices**: Autonomous one-dimensional ODE `dx/dt = f(x)` on real time intervals
+  (`SolvesOn`), lifted to one-coordinate flows (`scalarField`) to connect with `Dynamics.Flow`.
+  Phase-line uniqueness and monotonicity assume `C¹` regularity (`ContDiffOn ℝ 1 f D`) on a convex
+  domain `D`, while local stability assumes an interior hyperbolic rest point (`ModelAssumptions`),
+  excluding non-autonomous forcing, delays, and multi-dimensional phase spaces.
+- **Validity window**: No independent dimensionless parameter exists in this module because the
+  theorems are qualitative and local; exponential decay and forward continuation
+  (`local_exponential_estimate`, `nearby_forward_existence`, `asymptoticallyStable_of_deriv_neg`)
+  hold within an unspecified positive radius `r > 0` around `a` determined by continuity of
+  `dslope f a`.
+- **Failure modes**: If `simple : d ≠ 0` fails (non-hyperbolic rest point `d = 0`),
+  `simple_zero_isolated`, `asymptoticallyStable_iff_deriv_neg`, and `modelAssumptions_bridge` fail;
+  without `C¹` regularity on a convex domain, uniqueness (`trajectories_eqOn_of_meet`) and
+  `orbit_trichotomy` can fail. Without `C¹` regularity, `local_exponential_estimate` and
+  `lyapunovStable_of_deriv_neg` still hold from `f a = 0`, `HasDerivAt f d a`, and `d < 0`; without
+  `ModelAssumptions`, `forwardSegment_iff` holds unconditionally and `orbit_monotone_or_antitone` /
+  `periodic_trajectory_constant` still hold for any `C¹` field regardless of simple zeros.
 - **Prerequisite structure**: `ModelAssumptions` (5 local fields, `: Prop`; `no parent`).
 -/
 
@@ -207,7 +230,8 @@ theorem local_exponential_estimate {f : ℝ → ℝ} {a d : ℝ} (ha : f a = 0)
         _ ≤ B 0 := by simpa [B] using hi
     · intro u hu heq
       have hpos : 0 < B u := mul_pos hb.1 (Real.exp_pos _)
-      have hab : |x u - a| = B u := by simpa [w, abs_mul, hs, abs_of_pos hpos] using congrArg abs heq
+      have hab : |x u - a| = B u := by
+        simpa [w, abs_mul, hs, abs_of_pos hpos] using congrArg abs heq
       have hbr : B u ≤ b := by
         simpa [B] using mul_le_mul_of_nonneg_left
           (exp_weight_le_one (by linarith : d / 2 ≤ 0) hu.1) hb.1.le
@@ -248,7 +272,8 @@ private theorem inverse_clock {g : ℝ → ℝ} (hg : Continuous g) (hl : ∀ t,
     have h₁ := lower (min_le_left 0 y)
     have h₂ := lower (le_max_left 0 y)
     rw [h0] at h₁ h₂
-    exact intermediate_value_univ (min 0 y) (max 0 y) (continuous_iff_continuousAt.mpr fun t => (hH t).continuousAt)
+    exact intermediate_value_univ (min 0 y) (max 0 y) (continuous_iff_continuousAt.mpr fun t =>
+        (hH t).continuousAt)
       (show y ∈ Icc _ _ from ⟨by linarith [min_le_right 0 y], by linarith [le_max_right 0 y]⟩)
   let e := hm.orderIsoOfSurjective H sur
   have he (t : ℝ) : H (e.symm t) = t := e.apply_symm_apply t
@@ -268,7 +293,8 @@ theorem nearby_forward_existence {D : Set ℝ} {f : ℝ → ℝ} {a d : ℝ} (hD
   have hqc : ContinuousAt q a := continuousAt_dslope_same.mpr hd.differentiableAt
   have hqa : q a = d := (dslope_same f a).trans hd.deriv
   have ev : ∀ᶠ w in 𝓝 a, w ∈ D ∧ 2 * d < q w ∧ q w < 0 :=
-    (show ∀ᶠ w in 𝓝 a, w ∈ D from hD).and ((continuousAt_const.eventually_lt hqc (by rw [hqa]; linarith)).and
+    (show ∀ᶠ w in 𝓝 a, w ∈ D from
+        hD).and ((continuousAt_const.eventually_lt hqc (by rw [hqa]; linarith)).and
       (hqc.eventually_lt continuousAt_const (by rwa [hqa])))
   obtain ⟨r, hr, h⟩ := Metric.eventually_nhds_iff_ball.mp ev
   refine ⟨r, hr, ?_⟩
@@ -288,7 +314,8 @@ theorem nearby_forward_existence {D : Set ℝ} {f : ℝ → ℝ} {a d : ℝ} (hD
   have hv (s : ℝ) := h _ (hy _ (le_max_left 0 s))
   have cv : Continuous v := (continuous_iff_continuousAt.mpr fun s => (dy s).continuousAt).comp
     (continuous_const.max continuous_id)
-  have cq : Continuous (q ∘ v) := ((continuousOn_dslope hD).mpr ⟨hf, hd.differentiableAt⟩).comp_continuous
+  have cq : Continuous (q ∘ v) := ((continuousOn_dslope hD).mpr ⟨hf,
+      hd.differentiableAt⟩).comp_continuous
     cv (fun s => (hv s).1)
   let g := fun s => k / q (v s)
   have cg : Continuous g := continuous_const.div cq fun s => (hv s).2.2.ne

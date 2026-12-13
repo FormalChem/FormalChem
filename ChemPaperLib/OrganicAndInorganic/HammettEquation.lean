@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -50,8 +55,11 @@ noncomputable def log10 (x : ℝ) : ℝ := Real.log x / Real.log 10
 
 /-- Sensitivity parameters of one reaction series at fixed temperature. -/
 structure ModelAssumptions extends ThermalState where
+  /-- Reaction sensitivity to substitution. -/
   rho : ℝ
+  /-- Substituent constant. -/
   sigma : ℝ
+  /-- Reference equilibrium constant. -/
   Kref : ℝ
   Kref_pos : 0 < Kref
 

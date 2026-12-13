@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Composition.PetriNet
 import Mathlib.LinearAlgebra.Matrix.Rank
 
@@ -11,6 +16,17 @@ every initial marking detects the whole left kernel.
 
 Reference: T. Murata, *Petri nets: properties, analysis and applications*,
 Proceedings of the IEEE 77 (1989), 541–580.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (7 local fields — `net`, `initial`, `observed`,
+  `reachable`, `weight`, `positive`, `balance`; no parent).
+- **Physical idealizations**: A linear combination of token counts represents a conserved pool.
+- **Validity regime**: Rational weights in the left kernel give conservation. Positive weights
+  also control individual counts.
+- **Failure modes**: A zero weight gives no bound on that place from the pool value alone.
+- **Regime-independent results**: The change in mass of one firing is its weighted incidence
+  column even for unbalanced weights.
 -/
 
 namespace ChemPaperLib.Composition.PlaceInvariants
@@ -145,10 +161,14 @@ theorem IsConservative.structurallyBounded (hN : IsConservative N) : IsStructura
 
 /-- Data for a conserved pool measured between two reachable markings. -/
 structure ModelAssumptions (P T : Type*) [Fintype P] [Fintype T] where
+  /-- Net carrying the conserved pool. -/
   net : Net P T
+  /-- Initial token counts. -/
   initial : Marking P
+  /-- Reachable token counts at observation. -/
   observed : Marking P
   reachable : Reachable net initial observed
+  /-- Rational mass assigned to each place. -/
   weight : P → ℚ
   positive : ∀ p, 0 < weight p
   balance : IsLeftKernel net weight
@@ -156,7 +176,8 @@ structure ModelAssumptions (P T : Type*) [Fintype P] [Fintype T] where
 theorem modelAssumptions_bridge (A : ModelAssumptions P T) :
     weightedMass A.weight A.observed = weightedMass A.weight A.initial ∧
       ∀ p, (A.observed p : ℚ) ≤ weightedMass A.weight A.initial / A.weight p :=
-  ⟨weightedMass_reachable A.balance A.reachable, reachable_place_le A.positive A.balance A.reachable⟩
+  ⟨weightedMass_reachable A.balance A.reachable,
+      reachable_place_le A.positive A.balance A.reachable⟩
 
 end ChemPaperLib.Composition.PlaceInvariants
 

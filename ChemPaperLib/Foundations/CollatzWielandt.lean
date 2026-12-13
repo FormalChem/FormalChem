@@ -35,6 +35,7 @@ noncomputable def maxQuotient (A : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ :=
 noncomputable def supportMinQuotient (A : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ :=
   ⨅ i : {i // 0 < x i}, (A *ᵥ x) i / x i
 
+omit [DecidableEq ι] in
 private theorem perronVector {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) :
     ∃ v : ι → ℝ, 0 ≤ v ∧ v ≠ 0 ∧ A *ᵥ v = radius A • v := by
   obtain ⟨r, v, hr, hv, hn, he, hs⟩ := exists_spectral_radius hA
@@ -87,6 +88,7 @@ private theorem max_super (A : Matrix ι ι ℝ) {x : ι → ℝ} (hx : ∀ i, 0
     A *ᵥ x ≤ maxQuotient A x • x := fun i =>
   (div_le_iff₀ (hx i)).mp (le_ciSup (Set.finite_range (fun j => (A *ᵥ x) j / x j)).bddAbove i)
 
+omit [DecidableEq ι] in
 private theorem radius_le_max {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j)
     {x : ι → ℝ} (hx : ∀ i, 0 < x i) : radius A ≤ maxQuotient A x := by
   obtain ⟨v, hv, hn, he⟩ := perronVector hA

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
@@ -7,6 +12,15 @@ import Mathlib.Tactic.Ring
 # Wyman linkage for two ligands
 
 ## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (5 local fields — `countX`, `countY`, `coeff`,
+  `nonneg`, `supported`; no parent).
+- **Physical idealizations**: Two ligands exchange with a finite ensemble at fixed state
+  coefficients.
+- **Validity regime**: Log activities are real. Conditional averages use sectors of positive
+  weight.
+- **Failure modes**: An unsupported sector has zero weight and cannot define a conditional law.
+- **Regime-independent results**: The partition sum is the moment of the constant observable one.
 
 A finite equilibrium ensemble in one phase exchanges two nonreacting ligands. Each state
 has natural occupancies and an activity-independent nonnegative coefficient. At least one
@@ -37,29 +51,41 @@ noncomputable section
 
 variable {ι : Type*} [Fintype ι]
 
+/-- State occupancies and nonnegative coefficients with nonempty positive support. -/
 structure ModelAssumptions (ι : Type*) where
+  /-- Number of X ligands in each state. -/
   countX : ι → ℕ
+  /-- Number of Y ligands in each state. -/
   countY : ι → ℕ
+  /-- Activity-independent statistical coefficient of each state. -/
   coeff : ι → ℝ
   nonneg : ∀ s, 0 ≤ coeff s
   supported : ∃ s, 0 < coeff s
 
 variable (M : ModelAssumptions ι)
 
+/-- Real-valued X occupancy. -/
 def X (s : ι) : ℝ := M.countX s
+/-- Real-valued Y occupancy. -/
 def Y (s : ι) : ℝ := M.countY s
 
+/-- State weight at log activities `u` and `v`. -/
 def weight (u v : ℝ) (s : ι) : ℝ :=
   M.coeff s * Real.exp (X M s * u + Y M s * v)
 
+/-- Unnormalized weighted sum of an observable. -/
 def moment (f : ι → ℝ) (u v : ℝ) : ℝ := ∑ s, weight M u v s * f s
 
+/-- Sum of all state weights. -/
 def partition (u v : ℝ) : ℝ := moment M (fun _ => 1) u v
 
+/-- Natural logarithm of the partition function. -/
 def logPartition (u v : ℝ) : ℝ := Real.log (partition M u v)
 
+/-- Normalized ensemble average. -/
 def mean (f : ι → ℝ) (u v : ℝ) : ℝ := moment M f u v / partition M u v
 
+/-- Mean product of two centered observables. -/
 def covariance (f g : ι → ℝ) (u v : ℝ) : ℝ :=
   mean M (fun s => (f s - mean M f u v) * (g s - mean M g u v)) u v
 
@@ -220,16 +246,20 @@ theorem responseMatrix_posSemidefinite (u v a b : ℝ) :
 /-- Selection of states with a specified number of X ligands. -/
 def indicator (k : ℕ) (s : ι) : ℝ := if M.countX s = k then 1 else 0
 
+/-- Positive support in the sector with exactly `k` X ligands. -/
 def Occupied (k : ℕ) : Prop := ∃ s, M.countX s = k ∧ 0 < M.coeff s
 
 /-- Coefficient of the X activity to power k, after summing over Y binding. -/
 def sectorSum (k : ℕ) (v : ℝ) : ℝ := moment M (indicator M k) 0 v
 
+/-- Conditional mean Y occupancy in X sector `k`. -/
 def sectorMeanY (k : ℕ) (v : ℝ) : ℝ :=
   moment M (fun s => indicator M k s * Y M s) 0 v / sectorSum M k v
 
+/-- Ratio of sector weights for the transition from `k` to `l`. -/
 def association (k l : ℕ) (v : ℝ) : ℝ := sectorSum M l v / sectorSum M k v
 
+/-- Change in mean Y occupancy from sector `k` to sector `l`. -/
 def uptakeDifference (k l : ℕ) (v : ℝ) : ℝ := sectorMeanY M l v - sectorMeanY M k v
 
 private theorem sector_pos {k : ℕ} (hk : Occupied M k) (v : ℝ) : 0 < sectorSum M k v := by
@@ -371,7 +401,8 @@ theorem medianActivity_equalAreas {n : ℕ} (hn : 0 < n)
         unfold X
         exact_mod_cast Nat.pos_of_ne_zero hs
       simpa using h)
-  have hhigh : Tendsto (fun r => logPartition M r v - n*r) atTop (𝓝 (Real.log (sectorSum M n v))) := by
+  have hhigh : Tendsto (fun r => logPartition M r v - n*r) atTop (𝓝
+      (Real.log (sectorSum M n v))) := by
     simpa using endpoint_limit M hN v 1 (by
       intro s hz hs
       have h : X M s < (n : ℝ) := by

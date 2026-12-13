@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -19,11 +24,46 @@ lie outside the model.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions (n : ℕ)` (`extends ThermalState`; 4 inherited fields from `PositiveTemperature` and `GasConstant` — `T` [`K`, `T_pos`], `R` [`J·mol⁻¹·K⁻¹`, `R_pos`] — and 5 local fields: component count `n_pos : 0 < n`, pure-component vapor pressures `pStar : Fin n → ℝ` [`Pa`, `pStar_pos`], and component amounts `N : Fin n → ℝ` [`mol`, `N_pos`], giving dimensionless `moleFraction`, `gibbsMixing` [`J`], `entropyMixing` [`J·K⁻¹`], and `raoultPressure` / `totalPressure` [`Pa`]).
-- **Physical idealizations**: Models a single-phase multicomponent ideal solution at fixed `T` and `p` with chemical potentials `μᵢ = μᵢ° + R * T * log xᵢ` (`idealChemicalPotential`), zero mixing enthalpy (`enthalpyMixing_eq_zero_of_gibbsHelmholtz`), zero mixing volume (`volumeMixing_eq_zero_of_extensive`), purely combinatorial entropy (`entropyMixing`), and Raoult's-law vapor pressures (`raoultPressure`, `raoultPressure_of_phaseEquilibrium`) against an ideal vapor phase, excluding excess Gibbs energy, non-unit activity coefficients, demixing, and real-gas fugacity corrections.
-- **Validity regime**: Applies on the open positive orthant `posOrthant n = {N | ∀ i, 0 < N i}` with `0 < n`, `0 < R`, `0 < T`, and `0 < pStar i`, covering the relative interior of the composition simplex (`0 < moleFraction N i ≤ 1`, `∑ xᵢ = 1`, excluding zero-component boundary faces; `moleFraction_le_one` separately allows zero components under `∀ i, 0 ≤ N i` and `∃ i, 0 < N i`); strict mixing spontaneity (`gibbsMixing < 0`, `entropyMixing > 0`) and strict vapor-pressure lowering (`raoultPressure < pStar i`) require at least two distinct components (`∃ i j, i ≠ j`, characterized by `gibbsMixing_eq_zero_iff`).
-- **Failure modes**: Taking `n = 0` breaks `sum_moleFraction_eq_one` (`0 ≠ 1`) and `0 < totalAmount M.N` in `modelAssumptions_bridge`; taking `N i ≤ 0` removes the hypotheses of `moleFraction_pos`, `gibbsMixing_eq_RT_mul_sum_log`, `gibbsMixing_nonpos`, `entropyMixing_pos`, `raoultPressure_pos`, and `idealSolution_gibbsDuhem_isothermal_isobaric` (and `∑ j, N j = 0` collapses `moleFraction` to `0` via division-by-zero totalization); taking `R ≤ 0` or `T ≤ 0` invalidates `gibbsMixing_nonpos`, `gibbsMixing_neg_of_two_components`, `gibbsMixing_eq_zero_iff`, `raoultPressure_of_phaseEquilibrium`, and `modelAssumptions_bridge` (with `T = 0` also breaking `entropyMixing_eq_neg_gibbs_div_T` via `-0 / 0 = 0`); taking `pStar i ≤ 0` breaks `raoultPressure_pos`, `raoultPressure_lt_pure`, and `totalPressure_between_extremes`; and `n = 1` (`Subsingleton (Fin n)`) makes `gibbsMixing = 0`, removing strict mixing inequalities.
-- **Regime-independent results**: `totalPressure_eq_sum_mul_div`, `entropyMixing_eq_neg_deriv_gibbsMixing_T`, and `enthalpyMixing_eq_zero_of_gibbsHelmholtz` hold unconditionally for all `n`, `R`, `T`, `pStar`, and `N`; `entropyMixing_eq_neg_gibbs_div_T` requires only `T ≠ 0`; `entropyMixing_extensive` requires only `∀ i, 0 < N i` and `0 < c`; `moleFraction_le_one` allows zero-amount components (`∀ i, 0 ≤ N i` with `∃ i, 0 < N i`); `gibbs_eq_sum_chemicalPotentials_of_extensive`, `gibbsMixing_of_extensive_chemicalPotentials`, `idealGibbs_unique_of_extensive`, `exists_extensive_idealGibbs`, `idealSolution_gibbsDuhem_isothermal_isobaric`, and `volumeMixing_eq_zero_of_extensive` hold for arbitrary real `R`, `T`, and `mu0`; and `firstPrinciples_idealSolution_witness` is an unconditional binary witness.
+- **Premise structure**: `ModelAssumptions (n : ℕ)` (`extends ThermalState`; 4 inherited fields
+  from `PositiveTemperature` and `GasConstant` — `T` [`K`, `T_pos`], `R` [`J·mol⁻¹·K⁻¹`, `R_pos`] —
+  and 5 local fields: component count `n_pos : 0 < n`, pure-component vapor pressures
+  `pStar : Fin n → ℝ` [`Pa`, `pStar_pos`], and component amounts `N : Fin n → ℝ` [`mol`, `N_pos`],
+  giving dimensionless `moleFraction`, `gibbsMixing` [`J`], `entropyMixing` [`J·K⁻¹`], and
+  `raoultPressure` / `totalPressure` [`Pa`]).
+- **Physical idealizations**: Models a single-phase multicomponent ideal solution at fixed `T` and
+  `p` with chemical potentials `μᵢ = μᵢ° + R * T * log xᵢ` (`idealChemicalPotential`), zero mixing
+  enthalpy (`enthalpyMixing_eq_zero_of_gibbsHelmholtz`), zero mixing volume
+  (`volumeMixing_eq_zero_of_extensive`), purely combinatorial entropy (`entropyMixing`), and
+  Raoult's-law vapor pressures (`raoultPressure`, `raoultPressure_of_phaseEquilibrium`) against an
+  ideal vapor phase, excluding excess Gibbs energy, non-unit activity coefficients, demixing, and
+  real-gas fugacity corrections.
+- **Validity regime**: Applies on the open positive orthant `posOrthant n = {N | ∀ i, 0 < N i}`
+  with `0 < n`, `0 < R`, `0 < T`, and `0 < pStar i`, covering the relative interior of the
+  composition simplex (`0 < moleFraction N i ≤ 1`, `∑ xᵢ = 1`, excluding zero-component boundary
+  faces; `moleFraction_le_one` separately allows zero components under `∀ i, 0 ≤ N i` and
+  `∃ i, 0 < N i`); strict mixing spontaneity (`gibbsMixing < 0`, `entropyMixing > 0`) and strict
+  vapor-pressure lowering (`raoultPressure < pStar i`) require at least two distinct components
+  (`∃ i j, i ≠ j`, characterized by `gibbsMixing_eq_zero_iff`).
+- **Failure modes**: Taking `n = 0` breaks `sum_moleFraction_eq_one` (`0 ≠ 1`) and
+  `0 < totalAmount M.N` in `modelAssumptions_bridge`; taking `N i ≤ 0` removes the hypotheses of
+  `moleFraction_pos`, `gibbsMixing_eq_RT_mul_sum_log`, `gibbsMixing_nonpos`, `entropyMixing_pos`,
+  `raoultPressure_pos`, and `idealSolution_gibbsDuhem_isothermal_isobaric` (and `∑ j, N j = 0`
+  collapses `moleFraction` to `0` via division-by-zero totalization); taking `R ≤ 0` or `T ≤ 0`
+  invalidates `gibbsMixing_nonpos`, `gibbsMixing_neg_of_two_components`, `gibbsMixing_eq_zero_iff`,
+  `raoultPressure_of_phaseEquilibrium`, and `modelAssumptions_bridge` (with `T = 0` also breaking
+  `entropyMixing_eq_neg_gibbs_div_T` via `-0 / 0 = 0`); taking `pStar i ≤ 0` breaks
+  `raoultPressure_pos`, `raoultPressure_lt_pure`, and `totalPressure_between_extremes`; and `n = 1`
+  (`Subsingleton (Fin n)`) makes `gibbsMixing = 0`, removing strict mixing inequalities.
+- **Regime-independent results**: `totalPressure_eq_sum_mul_div`,
+  `entropyMixing_eq_neg_deriv_gibbsMixing_T`, and `enthalpyMixing_eq_zero_of_gibbsHelmholtz` hold
+  unconditionally for all `n`, `R`, `T`, `pStar`, and `N`; `entropyMixing_eq_neg_gibbs_div_T`
+  requires only `T ≠ 0`; `entropyMixing_extensive` requires only `∀ i, 0 < N i` and `0 < c`;
+  `moleFraction_le_one` allows zero-amount components (`∀ i, 0 ≤ N i` with `∃ i, 0 < N i`);
+  `gibbs_eq_sum_chemicalPotentials_of_extensive`, `gibbsMixing_of_extensive_chemicalPotentials`,
+  `idealGibbs_unique_of_extensive`, `exists_extensive_idealGibbs`,
+  `idealSolution_gibbsDuhem_isothermal_isobaric`, and `volumeMixing_eq_zero_of_extensive` hold for
+  arbitrary real `R`, `T`, and `mu0`; and `firstPrinciples_idealSolution_witness` is an
+  unconditional binary witness.
 -/
 
 namespace ChemPaperLib.Thermodynamics.IdealSolutionMixing
@@ -32,10 +72,13 @@ open ChemPaperLib.Foundations.Premises
 
 noncomputable section
 
+/-- Thermal state, saturation pressures and component amounts for ideal mixing. -/
 structure ModelAssumptions (n : ℕ) extends ThermalState where
   n_pos : 0 < n
+  /-- Pure-component saturation pressures. -/
   pStar : Fin n → ℝ
   pStar_pos : ∀ i, 0 < pStar i
+  /-- Amounts of the mixture components. -/
   N : Fin n → ℝ
   N_pos : ∀ i, 0 < N i
 
@@ -44,18 +87,23 @@ theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 2) :=
      pStar := fun _ => 1, pStar_pos := fun _ => one_pos
      N := fun _ => 1, N_pos := fun _ => one_pos }⟩
 
+/-- Component amount divided by the total amount. -/
 noncomputable def moleFraction {n : ℕ} (N : Fin n → ℝ) (i : Fin n) : ℝ :=
   N i / ∑ j, N j
 
+/-- Ideal Gibbs energy of mixing. -/
 noncomputable def gibbsMixing {n : ℕ} (R T : ℝ) (N : Fin n → ℝ) : ℝ :=
   R * T * ∑ i, N i * Real.log (moleFraction N i)
 
+/-- Ideal entropy of mixing. -/
 noncomputable def entropyMixing {n : ℕ} (R : ℝ) (N : Fin n → ℝ) : ℝ :=
   -R * ∑ i, N i * Real.log (moleFraction N i)
 
+/-- Partial pressure given by Raoult’s law. -/
 noncomputable def raoultPressure {n : ℕ} (pStar N : Fin n → ℝ) (i : Fin n) : ℝ :=
   moleFraction N i * pStar i
 
+/-- Sum of the ideal partial pressures. -/
 noncomputable def totalPressure {n : ℕ} (pStar N : Fin n → ℝ) : ℝ :=
   ∑ i, raoultPressure pStar N i
 
@@ -214,6 +262,7 @@ def idealChemicalPotential {n : ℕ} (R T : ℝ) (mu0 N : Fin n → ℝ) (i : Fi
 /-- Gibbs energy of the same amounts in separate pure phases. -/
 def gibbsPure {n : ℕ} (mu0 N : Fin n → ℝ) : ℝ := ∑ i, N i * mu0 i
 
+/-- Amount vectors with all components strictly positive. -/
 def posOrthant (n : ℕ) : Set (Fin n → ℝ) := {N | ∀ i, 0 < N i}
 
 private theorem isOpen_posOrthant (n : ℕ) : IsOpen (posOrthant n) := by
@@ -252,10 +301,14 @@ theorem gibbsMixing_of_extensive_chemicalPotentials
   exact Finset.sum_congr rfl fun _ _ => by ring
 
 theorem idealGibbs_unique_of_extensive {G₁ G₂ : (Fin n → ℝ) → ℝ}
-    (hext₁ : GibbsDuhem.ExtensiveOn G₁ (posOrthant n)) (hdiff₁ : DifferentiableOn ℝ G₁ (posOrthant n))
-    (hpart₁ : ∀ x ∈ posOrthant n, ∀ i, fderiv ℝ G₁ x (Pi.single i 1) = idealChemicalPotential R T mu0 x i)
-    (hext₂ : GibbsDuhem.ExtensiveOn G₂ (posOrthant n)) (hdiff₂ : DifferentiableOn ℝ G₂ (posOrthant n))
-    (hpart₂ : ∀ x ∈ posOrthant n, ∀ i, fderiv ℝ G₂ x (Pi.single i 1) = idealChemicalPotential R T mu0 x i)
+    (hext₁ : GibbsDuhem.ExtensiveOn G₁ (posOrthant n))
+    (hdiff₁ : DifferentiableOn ℝ G₁ (posOrthant n))
+    (hpart₁ : ∀ x ∈ posOrthant n, ∀ i,
+        fderiv ℝ G₁ x (Pi.single i 1) = idealChemicalPotential R T mu0 x i)
+    (hext₂ : GibbsDuhem.ExtensiveOn G₂ (posOrthant n))
+    (hdiff₂ : DifferentiableOn ℝ G₂ (posOrthant n))
+    (hpart₂ : ∀ x ∈ posOrthant n, ∀ i,
+        fderiv ℝ G₂ x (Pi.single i 1) = idealChemicalPotential R T mu0 x i)
     (hN : N ∈ posOrthant n) : G₁ N = G₂ N :=
   (gibbs_eq_sum_chemicalPotentials_of_extensive hext₁ hdiff₁ hN (hpart₁ N hN)).trans
     (gibbs_eq_sum_chemicalPotentials_of_extensive hext₂ hdiff₂ hN (hpart₂ N hN)).symm
@@ -271,14 +324,16 @@ private theorem idealGibbs_hasFDerivAt (hn : 0 < n) (hN : N ∈ posOrthant n) :
   have hs := (amount_sum_pos hN ⟨0, hn⟩).ne'
   have hterms := HasFDerivAt.fun_sum (u := Finset.univ) fun i _ =>
     (Real.hasDerivAt_mul_log (hN i).ne').comp_hasFDerivAt N (hi i)
-  have hmix := (hterms.sub ((Real.hasDerivAt_mul_log hs).comp_hasFDerivAt N htotal)).const_smul (R * T)
+  have hmix := (hterms.sub ((Real.hasDerivAt_mul_log
+      hs).comp_hasFDerivAt N htotal)).const_smul (R * T)
   have hpure := (potentialDifferential mu0).hasFDerivAt (x := N)
   apply ((hpure.add hmix).congr_of_eventuallyEq _).congr_fderiv
   · ext v
     simp only [potentialDifferential_apply, add_apply,
       smul_apply, sub_apply, sum_apply,
       proj, ContinuousLinearMap.proj_apply, smul_eq_mul, idealChemicalPotential, moleFraction,
-      Real.log_div (hN _).ne' hs, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+      Real.log_div (hN _).ne' hs, Finset.mul_sum,
+          ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ => by ring
   · filter_upwards [(isOpen_posOrthant n).mem_nhds hN] with x hx
     simp only [gibbsMixing_eq_RT_mul_sum_log hn hx, gibbsPure, potentialDifferential_apply,
@@ -290,15 +345,17 @@ positive composition, for arbitrary standard chemical potentials. -/
 theorem exists_extensive_idealGibbs (hn : 0 < n) (R T : ℝ) (mu0 : Fin n → ℝ) :
     ∃ G : (Fin n → ℝ) → ℝ, GibbsDuhem.ExtensiveOn G (posOrthant n) ∧
       DifferentiableOn ℝ G (posOrthant n) ∧
-      (∀ N ∈ posOrthant n, HasFDerivAt G (potentialDifferential (idealChemicalPotential R T mu0 N)) N) ∧
-      (∀ N ∈ posOrthant n, ∀ i, fderiv ℝ G N (Pi.single i 1) = idealChemicalPotential R T mu0 N i) := by
+      (∀ N ∈ posOrthant n,
+          HasFDerivAt G (potentialDifferential (idealChemicalPotential R T mu0 N)) N) ∧
+      (∀ N ∈ posOrthant n, ∀ i,
+          fderiv ℝ G N (Pi.single i 1) = idealChemicalPotential R T mu0 N i) := by
   let G (x : Fin n → ℝ) := gibbsPure mu0 x + gibbsMixing R T x
   have hd (x : Fin n → ℝ) (hx : x ∈ posOrthant n) :
       HasFDerivAt G (potentialDifferential (idealChemicalPotential R T mu0 x)) x :=
     idealGibbs_hasFDerivAt hn hx
   refine ⟨G, ⟨isOpen_posOrthant n, fun x hx a ha i => mul_pos ha (hx i), ?_⟩,
     fun x hx => (hd x hx).differentiableAt.differentiableWithinAt, hd, ?_⟩
-  · intro x hx a ha
+  · intro x _ a ha
     have hfrac (i : Fin n) : moleFraction (a • x) i = moleFraction x i := by
       simp [moleFraction, ← Finset.mul_sum, mul_div_mul_left _ _ ha.ne']
     simp only [G, gibbsPure, gibbsMixing, hfrac, Pi.smul_apply, smul_eq_mul, mul_assoc,
@@ -386,7 +443,8 @@ theorem firstPrinciples_idealSolution_witness :
   have hx (i : Fin 2) : moleFraction N i = 1 / 2 := by
     fin_cases i <;> norm_num [moleFraction, N, Fin.sum_univ_two]
   have hp (i : Fin 2) : Equilibrium 1 1 (pStar i) (mu0 i) (mu0 i) (p i) (moleFraction N i) := by
-    fin_cases i <;> norm_num [Equilibrium, ChemicalEngineering.HenryLaw.chemicalPotential, hx, pStar, p]
+    fin_cases i <;> norm_num [Equilibrium,
+        ChemicalEngineering.HenryLaw.chemicalPotential, hx, pStar, p]
   refine ⟨G, hext, hdiff, hN, hpart, hp, ?_,
     gibbsMixing_of_extensive_chemicalPotentials hext hdiff hN (hpart N hN), ?_,
     gibbsMixing_neg_of_two_components zero_lt_one zero_lt_one hN ⟨0, 1, by decide⟩, ?_⟩

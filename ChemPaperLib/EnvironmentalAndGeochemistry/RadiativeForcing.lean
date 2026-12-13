@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -20,6 +25,18 @@ describes the idealized equations; application requires the edge to stay in
 the exponential wing, with breakdown possible at high concentrations.
 Myhre et al., Geophys. Res. Lett. 25 (1998), 2715-2718,
 doi:10.1029/98GL01908, supply the empirical CO2 coefficient in W/m^2.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (6 local fields — `decay`, `decay_pos`, `contrast`,
+  `contrast_pos`, `edge`, `unitDepth`; no parent).
+- **Physical idealizations**: A sharp unit-depth edge separates an opaque core from exponentially
+  decaying wings.
+- **Validity regime**: Positive loading ratios, decay and contrast describe shifts within the same
+  wing.
+- **Failure modes**: Zero decay makes optical depth independent of edge position and cannot select
+  a unique edge.
+- **Regime-independent results**: Differences of edge positions telescope for any three loadings.
 -/
 
 namespace ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing
@@ -56,10 +73,13 @@ theorem existsUnique_unitDepth {s c : ℝ} (hs : 0 < s) (hc : 0 < c) :
 /-- Fixed spectral decay rate, flux contrast per unit spectral width and
 the optical-depth condition that locates the moving edge. -/
 structure ModelAssumptions where
+  /-- Decay coefficient of the band wing. -/
   decay : ℝ
   decay_pos : 0 < decay
+  /-- Radiative contrast across the band edge. -/
   contrast : ℝ
   contrast_pos : 0 < contrast
+  /-- Position of the unit-optical-depth edge as a function of loading. -/
   edge : ℝ → ℝ
   unitDepth : ∀ c, 0 < c → opticalDepth decay c (edge c) = 1
 

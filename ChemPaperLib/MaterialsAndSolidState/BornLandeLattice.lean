@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Thermodynamics.LegendreStability
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
@@ -17,6 +22,21 @@ of the rocksalt bulk modulus is 18 * s^4 in Gaussian units and
 
 cohesiveEnergy gives the molar potential energy relative to separated ions.
 Its value is negative for the bound lattice at equilibrium.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (16 local fields — `madelung`, `valence`,
+  `chargeUnit`, `permittivity`, `avogadro`, `repulsion`, `exponent`, `volumeFactor`,
+  `madelung_pos`, `valence_ne_zero`, `chargeUnit_pos`, `permittivity_pos`, `avogadro_pos`,
+  `repulsion_pos`, `exponent_gt_one`, `volumeFactor_pos`; no parent).
+- **Physical idealizations**: Point charges attract through a fixed Madelung sum and repel by a
+  single inverse power.
+- **Validity regime**: Positive spacing, attractive and repulsive scales and exponent above one
+  give a finite equilibrium length.
+- **Failure modes**: At exponent one both terms scale as inverse distance and cannot select an
+  isolated minimum.
+- **Regime-independent results**: The pair volume scales cubically with spacing independently of
+  the force law.
 -/
 
 namespace ChemPaperLib.MaterialsAndSolidState.BornLandeLattice
@@ -32,12 +52,14 @@ def coulombCoefficient (M z e eps : ℝ) : ℝ := M * z ^ 2 * e ^ 2 / (4 * Real.
 /-- Potential energy of one ion pair at separation r. -/
 def potential (A B n r : ℝ) : ℝ := -A / r + B / r ^ n
 
+/-- Stationary spacing for the attractive and repulsive inverse powers. -/
 def equilibriumSpacing (A B n : ℝ) : ℝ := (n * B / A) ^ (n - 1)⁻¹
 
 /-- Equilibrium molar energy expressed in terms of the measured spacing. -/
 def cohesiveEnergy (NA M z e eps n r : ℝ) : ℝ :=
   -(NA * M * z ^ 2 * e ^ 2) / (4 * Real.pi * eps * r) * (1 - 1 / n)
 
+/-- Volume per ion pair at nearest-neighbor spacing `r`. -/
 def pairVolume (c r : ℝ) : ℝ := c * r ^ 3
 
 /-- Pressure along a uniform dilation, computed as -dU/dV. -/
@@ -98,7 +120,8 @@ theorem equilibrium_strict_global_min (hr : 0 < r) (hne : r ≠ equilibriumSpaci
   rcases lt_or_gt_of_ne hne with h | h
   · have dec : StrictAntiOn (potential A B n) (Icc r s) := by
       apply strictAntiOn_of_deriv_neg (convex_Icc ..)
-      · exact fun x hx => (potential_hasDerivAt A B n (hr.trans_le hx.1)).continuousAt.continuousWithinAt
+      · exact fun x hx => (potential_hasDerivAt A B n
+            (hr.trans_le hx.1)).continuousAt.continuousWithinAt
       intro x hx
       rw [interior_Icc] at hx
       have hxpos := hr.trans hx.1
@@ -108,7 +131,8 @@ theorem equilibrium_strict_global_min (hr : 0 < r) (hne : r ≠ equilibriumSpaci
     exact dec (left_mem_Icc.mpr h.le) (right_mem_Icc.mpr h.le) h
   · have inc : StrictMonoOn (potential A B n) (Icc s r) := by
       apply strictMonoOn_of_deriv_pos (convex_Icc ..)
-      · exact fun x hx => (potential_hasDerivAt A B n (hs.trans_le hx.1)).continuousAt.continuousWithinAt
+      · exact fun x hx => (potential_hasDerivAt A B n
+            (hs.trans_le hx.1)).continuousAt.continuousWithinAt
       intro x hx
       rw [interior_Icc] at hx
       have hxpos := hs.trans hx.1
@@ -227,13 +251,21 @@ theorem cohesiveEnergy_charge_scale (k NA M z e eps n r : ℝ) :
 
 /-- Physical inputs for an occupied ionic lattice at fixed shape. -/
 structure ModelAssumptions where
+  /-- Madelung factor of the lattice. -/
   madelung : ℝ
+  /-- Ionic valence parameter. -/
   valence : ℝ
+  /-- Elementary charge scale. -/
   chargeUnit : ℝ
+  /-- Electric permittivity. -/
   permittivity : ℝ
+  /-- Number of ion pairs per mole. -/
   avogadro : ℝ
+  /-- Coefficient of inverse-power repulsion. -/
   repulsion : ℝ
+  /-- Exponent of the repulsive term. -/
   exponent : ℝ
+  /-- Geometric factor converting cubed spacing to pair volume. -/
   volumeFactor : ℝ
   madelung_pos : 0 < madelung
   valence_ne_zero : valence ≠ 0
@@ -271,7 +303,8 @@ theorem modelAssumptions_bridge (m : ModelAssumptions) :
     equilibrium_bulkModulus_pos hA hB hn m.volumeFactor_pos⟩
   rw [equilibrium_energy hA hB hn]
   exact mul_neg_of_pos_of_neg m.avogadro_pos (mul_neg_of_neg_of_pos
-    (div_neg_of_neg_of_pos (neg_neg_of_pos hA) hs) (sub_pos.mpr ((div_lt_one (zero_lt_one.trans hn)).mpr hn)))
+    (div_neg_of_neg_of_pos (neg_neg_of_pos hA) hs) (sub_pos.mpr
+        ((div_lt_one (zero_lt_one.trans hn)).mpr hn)))
 
 end
 

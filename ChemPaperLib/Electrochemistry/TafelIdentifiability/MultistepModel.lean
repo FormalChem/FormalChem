@@ -1,5 +1,32 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations
 import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
+
+/-!
+# Multistep current models
+
+## ModelAssumptions
+
+- **Premise structure**: `TwoStateMultistepQEParams` (17 local fields — `Kpre0`, `kr`, `β`, `f`,
+  `np`, `mp`, `mr`, `nr`, `q`, `Kpre0_pos`, `kr_pos`, `β_pos`, `β_lt_one`, `f_pos`, `nr_le_one`,
+  `q_pos`, `stoich_pos`; no parent). `EffectiveTwoStatePreEquilibrium` (2 local fields —
+  `site_balance`, `terminal_balance`; no parent). `ThreeStateMultistepQEParams` (16 local fields —
+  `K10`, `K20`, `kr`, `β`, `f`, `mr`, `nr`, `q`, `K10_pos`, `K20_pos`, `kr_pos`, `β_pos`,
+  `β_lt_one`, `f_pos`, `nr_le_one`, `q_pos`; no parent). `ThreeStateCompetitivePreEquilibrium` (3
+  local fields — `site_balance`, `first_balance`, `second_balance`; no parent).
+- **Physical idealizations**: A rate step samples terminal occupancy after either one effective
+  equilibrium or two competing occupied states.
+- **Validity regime**: Positive concentration and equilibrium constants give positive weights at
+  finite `f * η`. The terminal coverage power is positive.
+- **Failure modes**: At zero terminal weight the rate vanishes for a positive coverage power and a
+  logarithmic slope loses its interpretation.
+- **Regime-independent results**: The two successive equilibrium ratios multiply to the terminal
+  weight.
+-/
 
 namespace ChemPaperLib.Electrochemistry.TafelIdentifiability.MultistepModel
 
@@ -33,15 +60,25 @@ private theorem alpha_of_coverage_rate {θ : ℝ → ℝ} {k r f η s : ℝ} (q 
   field_simp
   exact add_comm _ _
 
+/-- Parameters of a two-state pre-equilibrium followed by a rate step. -/
 structure TwoStateMultistepQEParams where
+  /-- Reference equilibrium constant for the preliminary reaction. -/
   Kpre0 : ℝ
+  /-- Rate-step prefactor. -/
   kr : ℝ
+  /-- Rate-step transfer coefficient. -/
   β : ℝ
+  /-- Inverse voltage scale. -/
   f : ℝ
+  /-- Electron count in the preliminary reaction. -/
   np : ℕ
+  /-- Concentration exponent in the preliminary reaction. -/
   mp : ℕ
+  /-- Concentration exponent in the rate step. -/
   mr : ℕ
+  /-- Electron count in the rate step. -/
   nr : ℕ
+  /-- Power of terminal coverage in the current. -/
   q : ℕ
   Kpre0_pos : 0 < Kpre0
   kr_pos : 0 < kr
@@ -57,10 +94,12 @@ section TwoState
 variable (p : TwoStateMultistepQEParams) {c η : ℝ}
 
 /-- Only the vacancy and the terminal pre-RDS intermediate enter the site balance. -/
-structure EffectiveTwoStatePreEquilibrium (p : TwoStateMultistepQEParams) (c η θ θV : ℝ) : Prop where
+structure EffectiveTwoStatePreEquilibrium (p : TwoStateMultistepQEParams)
+    (c η θ θV : ℝ) : Prop where
   site_balance : θ + θV = 1
   terminal_balance : p.Kpre0 * Real.exp (p.np * p.f * η) * c ^ p.mp * θV = θ
 
+/-- Terminal coverage from the two-state Langmuir balance. -/
 def twoStatePreTheta (c η : ℝ) : ℝ :=
   LangmuirIsotherm.coverage (p.Kpre0 * Real.exp (p.np * p.f * η)) (c ^ p.mp)
 
@@ -81,6 +120,7 @@ theorem twoStatePreTheta_openSimplex (hc : 0 < c) :
   apply (withVacancy_open_iff _).2
   exact ⟨fun _ => hp, by simpa [vacancy] using sub_pos.mpr hl⟩
 
+/-- Rate-step current evaluated at two-state equilibrium coverage. -/
 def twoStateMultistepCurrent (c η : ℝ) : ℝ :=
   p.kr * c ^ p.mr * twoStatePreTheta p c η ^ p.q * Real.exp (p.nr * p.β * p.f * η)
 
@@ -172,14 +212,23 @@ theorem apparentAlpha_twoStateMultistep_tendsto_atTop (hc : 0 < c) (hn : 1 ≤ p
 
 end TwoState
 
+/-- Parameters for two successive equilibria and a terminal rate step. -/
 structure ThreeStateMultistepQEParams where
+  /-- First reference equilibrium constant. -/
   K10 : ℝ
+  /-- Second reference equilibrium constant. -/
   K20 : ℝ
+  /-- Terminal rate-step prefactor. -/
   kr : ℝ
+  /-- Transfer coefficient of the terminal step. -/
   β : ℝ
+  /-- Inverse voltage scale. -/
   f : ℝ
+  /-- Concentration power in the terminal step. -/
   mr : ℕ
+  /-- Electron count of the terminal step. -/
   nr : ℕ
+  /-- Power of the second intermediate’s coverage. -/
   q : ℕ
   K10_pos : 0 < K10
   K20_pos : 0 < K20
@@ -194,8 +243,10 @@ section ThreeState
 
 variable (p : ThreeStateMultistepQEParams) {c η : ℝ}
 
+/-- Activity ratio for the first equilibrium. -/
 def stepA (c η : ℝ) : ℝ := c * p.K10 * Real.exp (p.f * η)
 
+/-- Activity ratio for the second equilibrium. -/
 def stepB (c η : ℝ) : ℝ := c * p.K20 * Real.exp (p.f * η)
 
 /-- Successive equilibria for * ⇌ X₁ ⇌ X₂ and conservation of all three site populations. -/
@@ -205,6 +256,7 @@ structure ThreeStateCompetitivePreEquilibrium (p : ThreeStateMultistepQEParams)
   first_balance : stepA p c η * θV = θ₁
   second_balance : stepB p c η * θ₁ = θ₂
 
+/-- Fraction of sites in the second occupied state. -/
 def threeStateTheta2 (c η : ℝ) : ℝ :=
   LangmuirIsotherm.competitiveCoverage
     ![p.K10 * Real.exp (p.f * η), p.K10 * p.K20 * Real.exp (2 * p.f * η)] ![c, c ^ 2] 1
@@ -238,6 +290,7 @@ theorem threeStateTheta2_eq_of_site_balance {θ₁ θ₂ θV : ℝ}
     LangmuirIsotherm.competitive_coverage_eq_of_site_balance K (fun _ => 1) conc θ θV
       (fun _ => one_ne_zero) hs hb 1
 
+/-- Current evaluated at the competitive three-state coverage. -/
 def threeStateMultistepCurrent (c η : ℝ) : ℝ :=
   p.kr * c ^ p.mr * threeStateTheta2 p c η ^ p.q * Real.exp (p.nr * p.β * p.f * η)
 

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Thermodynamics.GibbsDuhem
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -19,10 +24,31 @@ Reference: Seader, Henley and Roper, Separation Process Principles, 3rd ed., Ch.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Inherited from `ThermalState`: molar gas constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`) and absolute temperature `T` (`K`, `T_pos : 0 < T`); local fields: internal energy `U` (`J`) at two-phase state `z`, pressures `pRef, p` (`Pa`, `pRef_pos : 0 < pRef`, `p_pos : 0 < p`), liquid mole fraction `x` (dimensionless, `x_pos : 0 < x`), and standard chemical potentials `gas, liq` (`J·mol⁻¹`). Separately, `pressure_eq_henry_mul_activity` accepts direct positivity hypotheses `hR, hT, hpRef, hp, ha` (for dimensionless liquid activity `a`) together with an explicit `Equilibrium` predicate rather than `ModelAssumptions`.
-- **Model choices**: Assumes a single nonreacting solute at a differentiable local minimum of `U` along `transferDirection` (`differentiable`, `minimum`) equilibrating between an ideal gas (`gas_model`, activity `p / pRef`) and an ideal-dilute liquid (`liquid_model`, unit activity coefficient so `a = x`) with composition-independent standard potentials and reference pressure; `modelAssumptions_bridge` derives `Equilibrium` via `stationary_iff_equal_potentials` and then applies `pressure_eq_henry_mul_activity` at `a = x`.
-- **Validity window**: Controlled by the dimensionless liquid mole fraction `x` in the infinite-dilution limit `x → 0⁺` where the liquid activity coefficient `gamma(x) → 1` (`infinite_dilution_limit`), together with ideal-gas vapour behaviour; no numerical upper cutoff on `x` or `p` is encoded in the Lean statements.
-- **Failure modes**: When finite-concentration liquid nonideality (`gamma ≠ 1`) violates `liquid_model`, the linear ideal-dilute laws `modelAssumptions_bridge` and `dilute_pressure` fail, and dropping `minimum` removes the link from `U` to phase equilibrium. However, `pressure_eq_henry_mul_activity` still holds for any positive liquid activity `a`, `infinite_dilution_limit` still recovers `henryConstant` as `x → 0⁺` whenever `gamma → 1`, and `stationary_iff_equal_potentials` and `log_henryConstant_hasDerivAt` remain valid independently of the ideal-dilute liquid assumption.
+- **Dimensions and positivity**: Inherited from `ThermalState`: molar gas constant `R`
+  (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`) and absolute temperature `T` (`K`, `T_pos : 0 < T`); local
+  fields: internal energy `U` (`J`) at two-phase state `z`, pressures `pRef, p` (`Pa`,
+  `pRef_pos : 0 < pRef`, `p_pos : 0 < p`), liquid mole fraction `x` (dimensionless,
+  `x_pos : 0 < x`), and standard chemical potentials `gas, liq` (`J·mol⁻¹`). Separately,
+  `pressure_eq_henry_mul_activity` accepts direct positivity hypotheses `hR, hT, hpRef, hp, ha`
+  (for dimensionless liquid activity `a`) together with an explicit `Equilibrium` predicate rather
+  than `ModelAssumptions`.
+- **Model choices**: Assumes a single nonreacting solute at a differentiable local minimum of `U`
+  along `transferDirection` (`differentiable`, `minimum`) equilibrating between an ideal gas
+  (`gas_model`, activity `p / pRef`) and an ideal-dilute liquid (`liquid_model`, unit activity
+  coefficient so `a = x`) with composition-independent standard potentials and reference pressure;
+  `modelAssumptions_bridge` derives `Equilibrium` via `stationary_iff_equal_potentials` and then
+  applies `pressure_eq_henry_mul_activity` at `a = x`.
+- **Validity window**: Controlled by the dimensionless liquid mole fraction `x` in the
+  infinite-dilution limit `x → 0⁺` where the liquid activity coefficient `gamma(x) → 1`
+  (`infinite_dilution_limit`), together with ideal-gas vapour behaviour; no numerical upper cutoff
+  on `x` or `p` is encoded in the Lean statements.
+- **Failure modes**: When finite-concentration liquid nonideality (`gamma ≠ 1`) violates
+  `liquid_model`, the linear ideal-dilute laws `modelAssumptions_bridge` and `dilute_pressure`
+  fail, and dropping `minimum` removes the link from `U` to phase equilibrium. However,
+  `pressure_eq_henry_mul_activity` still holds for any positive liquid activity `a`,
+  `infinite_dilution_limit` still recovers `henryConstant` as `x → 0⁺` whenever `gamma → 1`, and
+  `stationary_iff_equal_potentials` and `log_henryConstant_hasDerivAt` remain valid independently
+  of the ideal-dilute liquid assumption.
 - **Prerequisite structure**: `ModelAssumptions` (14 local fields; `extends ThermalState`).
 -/
 
@@ -177,14 +203,21 @@ theorem log_henryConstant_deriv_of_heat_released {heat : ℝ}
 
 /-- An ideal-dilute pair at a differentiable local energy minimum for solute exchange. -/
 structure ModelAssumptions extends ThermalState where
+  /-- Internal energy as a function of thermodynamic state. -/
   U : State Bool → ℝ
+  /-- Reference state for the transfer variation. -/
   z : State Bool
   differentiable : DifferentiableAt ℝ U z
   minimum : IsLocalMin (fun e : ℝ => U (z + e • transferDirection)) 0
+  /-- Gas standard pressure. -/
   pRef : ℝ
+  /-- Gas partial pressure. -/
   p : ℝ
+  /-- Liquid solute mole fraction. -/
   x : ℝ
+  /-- Standard gas chemical potential. -/
   gas : ℝ
+  /-- Standard liquid chemical potential. -/
   liq : ℝ
   pRef_pos : 0 < pRef
   p_pos : 0 < p

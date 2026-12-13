@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.LinearCombination
 import ChemPaperLib.AnalyticalChemistry.AcidBase
@@ -16,11 +21,48 @@ Phys. Z. 24 (1923), 185-206.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: `ModelAssumptions eps thermal e np nm zp zm c` constrains absolute dielectric permittivity `eps` (`F·m⁻¹`, `permittivity_pos : 0 < eps`), thermal energy per particle `thermal` (`J`, `thermal_pos : 0 < thermal`), elementary charge `e` (`C`, `chargeUnit_pos : 0 < e`), background ion number densities `c : ι → ℝ` (`m⁻³`, `concentration_nonneg : ∀ i, 0 ≤ c i`), and dimensionless binary-salt stoichiometric multiplicities and signed valences `np`, `nm`, `zp`, `zm` (`cationMultiplicity_pos : 0 < np`, `anionMultiplicity_pos : 0 < nm`, `cationValence_pos : 0 < zp`, `anionValence_neg : zm < 0`, `neutral : np * zp + nm * zm = 0`).
-- **Model choices**: Linearized Poisson–Boltzmann electrostatic screening of point charges in a uniform continuum dielectric with one inverse Debye length (`inverseDebyeLength`, `screenedPotential`) held fixed during the reversible charging integral (`chargingEnergy`, `singleIonActivity`), neglecting finite ion-size exclusion, ion pairing, dielectric saturation, and short-range specific ion interactions.
-- **Validity window**: Physically valid only in the extreme dilute limiting-law window (`κ * a ≪ 1` and `|z| * e * ψ ≪ thermal`, typically ionic strength `I ≲ 10⁻³ mol·L⁻¹` for 1:1 aqueous salts), though no upper cutoff on `ionicStrength z c` is encoded in `ModelAssumptions`; mathematically, `modelAssumptions_bridge`, `meanActivityAt_eq_exp`, `meanActivityAt_tendsto_one`, and `meanActivityAt_strictAntiOn` hold across all `I ≥ 0`, recovering unit ideal activity as `I → 0⁺`.
-- **Failure modes**: Violating `permittivity_pos` or `thermal_pos` removes the hypotheses of `inverseDebyeLength_eq` and `modelAssumptions_bridge` (at `eps = 0` or `thermal = 0`, Lean's `x / 0 = 0` collapses `inverseDebyeLength` and `limitingCoefficient` to `0`, breaking `0 < limitingCoefficient` and `meanActivityAt_strictAntiOn`); setting `e = 0` similarly collapses `limitingCoefficient` to `0`; violating `concentration_nonneg` allows `ionicStrength < 0` (where `Real.sqrt` saturates to `0`); and violating `neutral`, `cationMultiplicity_pos`, `anionMultiplicity_pos`, `cationValence_pos`, or `anionValence_neg` breaks the charge-product identity in `log_meanActivity`, `log10_meanActivity`, and `meanActivityAt_eq_exp`. Outside `ModelAssumptions`, `ionicStrength_linear`, `neutralComponents_add`, `ionicStrength_one_one`, `ionicStrength_one_two`, `ionicStrength_two_two`, `atmospherePotential_tendsto`, `chargingEnergy_eq`, and `log_singleIonActivity` hold unconditionally for arbitrary real parameters (even signed concentration increments); `ionicStrength_nonneg` requires only `∀ i, 0 ≤ c i`; `inverseDebyeLength_eq` requires only `0 < eps` and `0 < thermal`; `log_meanActivity` and `log10_meanActivity` hold for any real `A`, `I` given binary-salt stoichiometry, `0 < gp`, `0 < gm`, and the two single-ion log-activity laws (`hlp : Real.log gp = -A * zp ^ 2 * Real.sqrt I` and `hlm : Real.log gm = -A * zm ^ 2 * Real.sqrt I`); and `meanActivityAt_eq_exp` / `meanActivityAt_tendsto_one` require only the five binary-salt stoichiometry conditions.
-- **Prerequisite structure**: `ModelAssumptions` (9 local fields, `Prop`-valued predicate indexed by `eps thermal e np nm zp zm : ℝ` and `c : ι → ℝ`; no parent).
+- **Dimensions and positivity**: `ModelAssumptions eps thermal e np nm zp zm c` constrains absolute
+  dielectric permittivity `eps` (`F·m⁻¹`, `permittivity_pos : 0 < eps`), thermal energy per
+  particle `thermal` (`J`, `thermal_pos : 0 < thermal`), elementary charge `e` (`C`,
+  `chargeUnit_pos : 0 < e`), background ion number densities `c : ι → ℝ` (`m⁻³`,
+  `concentration_nonneg : ∀ i, 0 ≤ c i`), and dimensionless binary-salt stoichiometric
+  multiplicities and signed valences `np`, `nm`, `zp`, `zm` (`cationMultiplicity_pos : 0 < np`,
+  `anionMultiplicity_pos : 0 < nm`, `cationValence_pos : 0 < zp`, `anionValence_neg : zm < 0`,
+  `neutral : np * zp + nm * zm = 0`).
+- **Model choices**: Linearized Poisson–Boltzmann electrostatic screening of point charges in a
+  uniform continuum dielectric with one inverse Debye length (`inverseDebyeLength`,
+  `screenedPotential`) held fixed during the reversible charging integral (`chargingEnergy`,
+  `singleIonActivity`), neglecting finite ion-size exclusion, ion pairing, dielectric saturation,
+  and short-range specific ion interactions.
+- **Validity window**: Physically valid only in the extreme dilute limiting-law window (`κ * a ≪ 1`
+  and `|z| * e * ψ ≪ thermal`, typically ionic strength `I ≲ 10⁻³ mol·L⁻¹` for 1:1 aqueous salts),
+  though no upper cutoff on `ionicStrength z c` is encoded in `ModelAssumptions`; mathematically,
+  `modelAssumptions_bridge`, `meanActivityAt_eq_exp`, `meanActivityAt_tendsto_one`, and
+  `meanActivityAt_strictAntiOn` hold across all `I ≥ 0`, recovering unit ideal activity as
+  `I → 0⁺`.
+- **Failure modes**: Violating `permittivity_pos` or `thermal_pos` removes the hypotheses of
+  `inverseDebyeLength_eq` and `modelAssumptions_bridge` (at `eps = 0` or `thermal = 0`, Lean's
+  `x / 0 = 0` collapses `inverseDebyeLength` and `limitingCoefficient` to `0`, breaking
+  `0 < limitingCoefficient` and `meanActivityAt_strictAntiOn`); setting `e = 0` similarly collapses
+  `limitingCoefficient` to `0`; violating `concentration_nonneg` allows `ionicStrength < 0` (where
+  `Real.sqrt` saturates to `0`); and violating `neutral`, `cationMultiplicity_pos`,
+  `anionMultiplicity_pos`, `cationValence_pos`, or `anionValence_neg` removes a sufficient
+  hypothesis for the charge-product identity in `log_meanActivity`, `log10_meanActivity`, and
+  `meanActivityAt_eq_exp`. For opposite unit valences the identity can still hold with unequal
+  positive multiplicities. In `neutralComponents_add`, neutrality of the sum follows from separate
+  neutrality of both components. Ionic strength adds for arbitrary increments. Outside
+  `ModelAssumptions`, `ionicStrength_linear`, `ionicStrength_one_one`, `ionicStrength_one_two`,
+  `ionicStrength_two_two`, `atmospherePotential_tendsto`, `chargingEnergy_eq`, and
+  `log_singleIonActivity` hold unconditionally for arbitrary real parameters (even signed
+  concentration increments); `ionicStrength_nonneg` requires only `∀ i, 0 ≤ c i`;
+  `inverseDebyeLength_eq` requires only `0 < eps` and `0 < thermal`; `log_meanActivity` and
+  `log10_meanActivity` hold for any real `A`, `I` given binary-salt stoichiometry, `0 < gp`,
+  `0 < gm`, and the two single-ion log-activity laws
+  (`hlp : Real.log gp = -A * zp ^ 2 * Real.sqrt I` and
+  `hlm : Real.log gm = -A * zm ^ 2 * Real.sqrt I`); and `meanActivityAt_eq_exp` /
+  `meanActivityAt_tendsto_one` require only the five binary-salt stoichiometry conditions.
+- **Prerequisite structure**: `ModelAssumptions` (9 local fields, `Prop`-valued predicate indexed
+  by `eps thermal e np nm zp zm : ℝ` and `c : ι → ℝ`; no parent).
 -/
 
 namespace ChemPaperLib.Electrochemistry.DebyeHuckelActivity
@@ -32,6 +74,7 @@ open scoped Topology
 
 variable {ι : Type*} [Fintype ι]
 
+/-- Half the sum of concentrations weighted by squared valences. -/
 def ionicStrength (z c : ι → ℝ) : ℝ := (∑ i, c i * z i ^ 2) / 2
 
 theorem ionicStrength_nonneg (z : ι → ℝ) {c : ι → ℝ} (hc : ∀ i, 0 ≤ c i) :
@@ -67,8 +110,10 @@ theorem ionicStrength_two_two (c : ℝ) : ionicStrength ![2, -2] ![c, c] = 4 * c
   simp [ionicStrength, Fin.sum_univ_two]
   ring
 
+/-- Potential of a point charge in a uniform dielectric. -/
 def coulombPotential (eps q r : ℝ) : ℝ := q / (4 * Real.pi * eps * r)
 
+/-- Coulomb potential attenuated by exponential screening. -/
 def screenedPotential (eps k q r : ℝ) : ℝ :=
   coulombPotential eps q r * Real.exp (-k * r)
 
@@ -108,6 +153,7 @@ theorem chargingEnergy_eq (eps k q : ℝ) :
 def inverseDebyeLength (eps thermal e : ℝ) (z c : ι → ℝ) : ℝ :=
   Real.sqrt ((e ^ 2 / (eps * thermal)) * ∑ i, c i * z i ^ 2)
 
+/-- Coefficient of the square root of ionic strength in the inverse screening length. -/
 def screeningScale (eps thermal e : ℝ) : ℝ := Real.sqrt (2 * e ^ 2 / (eps * thermal))
 
 theorem inverseDebyeLength_eq (eps thermal e : ℝ) (z c : ι → ℝ)
@@ -122,6 +168,7 @@ theorem inverseDebyeLength_eq (eps thermal e : ℝ) (z c : ι → ℝ)
 /-- Thermodynamic relation between excess chemical potential and activity. -/
 def singleIonActivity (eps thermal k q : ℝ) : ℝ := Real.exp (chargingEnergy eps k q / thermal)
 
+/-- Debye–Hückel limiting coefficient on the natural logarithm scale. -/
 def limitingCoefficient (eps thermal e : ℝ) : ℝ :=
   e ^ 2 * screeningScale eps thermal e / (8 * Real.pi * eps * thermal)
 
@@ -185,7 +232,8 @@ theorem meanActivityAt_tendsto_one (eps thermal e : ℝ) :
     (-limitingCoefficient eps thermal e * |zp * zm|)
   simpa using h.rexp.mono_left nhdsWithin_le_nhds
 
-theorem meanActivityAt_strictAntiOn (eps thermal e : ℝ) (hA : 0 < limitingCoefficient eps thermal e) :
+theorem meanActivityAt_strictAntiOn (eps thermal e : ℝ)
+    (hA : 0 < limitingCoefficient eps thermal e) :
     StrictAntiOn (meanActivityAt eps thermal e np nm zp zm) (Set.Ici 0) := by
   intro x hx y _ hxy
   rw [meanActivityAt_eq_exp hp hm hzp hzm hn, meanActivityAt_eq_exp hp hm hzp hzm hn,
@@ -195,6 +243,7 @@ theorem meanActivityAt_strictAntiOn (eps thermal e : ℝ) (hA : 0 < limitingCoef
 
 end Dilution
 
+/-- Positive reference scales, nonnegative concentrations and charge-neutral binary salt. -/
 structure ModelAssumptions (eps thermal e np nm zp zm : ℝ) (c : ι → ℝ) : Prop where
   permittivity_pos : 0 < eps
   thermal_pos : 0 < thermal

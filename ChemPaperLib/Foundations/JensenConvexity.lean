@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.Convex.Function
 import Mathlib.Analysis.Convex.Deriv
@@ -19,6 +24,19 @@ locally is a global minimiser, and a strictly convex potential has at most one m
 The statements cover finite probability vectors and normed real vector spaces of any finite
 or infinite dimension; measure-theoretic versions and non-convex potentials are outside the
 model.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (4 local fields — `w`, `x`, `w_nonneg`, `w_sum`; no
+  parent).
+- **Physical idealizations**: A convex scalar potential is evaluated on a mixture of finitely many
+  states.
+- **Validity regime**: Nonnegative dimensionless weights sum to one and Jensen’s bound uses
+  convexity on the relevant domain.
+- **Failure modes**: Negative weights can reverse the bound, as extrapolation of a strictly convex
+  quadratic shows.
+- **Regime-independent results**: The two-point secant bound applies to any convex function
+  without differentiability.
 -/
 
 namespace ChemPaperLib.Foundations.JensenConvexity
@@ -31,7 +49,9 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Finite probability weights over `ι`. -/
 structure ModelAssumptions (ι : Type*) [Fintype ι] where
+  /-- Probability weight of each composition state. -/
   w : ι → ℝ
+  /-- Composition state assigned to each index. -/
   x : ι → ℝ
   w_nonneg : ∀ i, 0 ≤ w i
   w_sum : ∑ i, w i = 1

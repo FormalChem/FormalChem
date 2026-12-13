@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -28,11 +33,28 @@ measurable differences only.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`: molar gas constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`), temperature `T` (`K`, `T_pos : 0 < T`), and Faraday constant `F` (`C·mol⁻¹`, `F_pos : 0 < F`); local fields: chemical potentials `mu1, mu2` (`J·mol⁻¹`), ionic charge number `z` (dimensionless, `z_ne : z ≠ 0`), electrostatic potentials `phi1, phi2` and common gauge shift `gauge` (`V`), and activities `a1, a2` (dimensionless, `a1_pos : 0 < a1`, `a2_pos : 0 < a2`).
-- **Model choices**: Assumes local interphase equilibrium of a single charged species across two bulk phases with well-defined electrostatic potentials (`electrochem`) and ideal-solution chemical potentials sharing a common standard chemical potential (`phase_eq`), excluding interfacial space charge and electrical double-layer structure.
-- **Validity window**: Governed by the dimensionless electrostatic-to-thermal energy ratio `z * F * (phi1 - phi2) / (R * T)` in `donnanRatio` and by local bulk equilibrium with a shared standard state; no explicit ionic-strength or potential-drop cutoff is formalized.
-- **Failure modes**: Violating `phase_eq` (nonzero interphase current or distinct standard potentials) invalidates `donnan_log_ratio`, `donnan_equilibrium_composition`, and the composition equality in `modelAssumptions_bridge`, while `z = 0` breaks `equilibrium_galvani` and `electrochem_eq_iff_galvani`. Even so, the gauge-invariance identities `electrochem_shift_phi`, `electrochem_difference_shift_invariant`, and `donnanRatio_shift_invariant`, as well as `galvaniDrop_antisymm` and `galvaniDrop_add`, still hold unconditionally, and `equilibrium_gradient_balance` holds for any differentiable single-phase equilibrium profile.
-- **Prerequisite structure**: `ModelAssumptions` (12 local fields; `extends ThermalState, FaradayConstant`).
+- **Dimensions and positivity**: Inherited from `ThermalState` and `FaradayConstant`: molar gas
+  constant `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`), temperature `T` (`K`, `T_pos : 0 < T`), and
+  Faraday constant `F` (`C·mol⁻¹`, `F_pos : 0 < F`); local fields: chemical potentials `mu1, mu2`
+  (`J·mol⁻¹`), ionic charge number `z` (dimensionless, `z_ne : z ≠ 0`), electrostatic potentials
+  `phi1, phi2` and common gauge shift `gauge` (`V`), and activities `a1, a2` (dimensionless,
+  `a1_pos : 0 < a1`, `a2_pos : 0 < a2`).
+- **Model choices**: Assumes local interphase equilibrium of a single charged species across two
+  bulk phases with well-defined electrostatic potentials (`electrochem`) and ideal-solution
+  chemical potentials sharing a common standard chemical potential (`phase_eq`), excluding
+  interfacial space charge and electrical double-layer structure.
+- **Validity window**: Governed by the dimensionless electrostatic-to-thermal energy ratio
+  `z * F * (phi1 - phi2) / (R * T)` in `donnanRatio` and by local bulk equilibrium with a shared
+  standard state; no explicit ionic-strength or potential-drop cutoff is formalized.
+- **Failure modes**: Violating `phase_eq` (nonzero interphase current or distinct standard
+  potentials) invalidates `donnan_log_ratio`, `donnan_equilibrium_composition`, and the composition
+  equality in `modelAssumptions_bridge`, while `z = 0` breaks `equilibrium_galvani` and
+  `electrochem_eq_iff_galvani`. Even so, the gauge-invariance identities `electrochem_shift_phi`,
+  `electrochem_difference_shift_invariant`, and `donnanRatio_shift_invariant`, as well as
+  `galvaniDrop_antisymm` and `galvaniDrop_add`, still hold unconditionally, and
+  `equilibrium_gradient_balance` holds for any differentiable single-phase equilibrium profile.
+- **Prerequisite structure**: `ModelAssumptions` (12 local fields;
+  `extends ThermalState, FaradayConstant`).
 -/
 
 namespace ChemPaperLib.Electrochemistry.ElectrochemicalPotential
@@ -68,16 +90,24 @@ potentials, the thermal parameters `R T`, the two activities, a common gauge shi
 electrostatic potential, and the interphase equilibrium condition at the common standard
 chemical potential. -/
 structure ModelAssumptions extends ThermalState, FaradayConstant where
+  /-- Chemical potential in phase one. -/
   mu1 : ℝ
+  /-- Chemical potential in phase two. -/
   mu2 : ℝ
+  /-- Signed charge number of the species. -/
   z : ℝ
   z_ne : z ≠ 0
+  /-- Electric potential in phase one. -/
   phi1 : ℝ
+  /-- Electric potential in phase two. -/
   phi2 : ℝ
+  /-- Species activity in phase one. -/
   a1 : ℝ
   a1_pos : 0 < a1
+  /-- Species activity in phase two. -/
   a2 : ℝ
   a2_pos : 0 < a2
+  /-- Common shift of the electric potential reference. -/
   gauge : ℝ
   /-- Equilibrium of the species across the interface at a common standard chemical
   potential `mu0`: the ideal-solution electrochemical potentials `mu0 + R T log a + z F phi`

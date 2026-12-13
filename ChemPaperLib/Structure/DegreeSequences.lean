@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Structure.MolecularGraph
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Combinatorics.SimpleGraph.Operations
@@ -12,17 +17,29 @@ The sufficiency proof follows A. Tripathi, S. Venugopalan and D. B. West,
 lists", Discrete Mathematics 310 (2010), 843-844. At each index we maximize
 the degree among graphs respecting every cap and realizing all earlier degrees.
 The edge changes below rule out a deficit at that maximum.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (2 local fields — `nonincreasing`, `valence_bound`; no
+  parent).
+- **Physical idealizations**: Labeled simple graphs encode skeletal connectivity with a
+  tetravalent cap.
+- **Validity regime**: Degrees are nonincreasing natural counts bounded by four. Graphicality also
+  requires parity and the degree inequalities.
+- **Failure modes**: An odd degree sum excludes a realization even when every entry meets the cap.
+- **Regime-independent results**: The degree sum counts each edge twice regardless of order or
+  valence limit.
 -/
 
 namespace ChemPaperLib.Structure.DegreeSequences
 
 open Finset
-open scoped Classical
 
 noncomputable section
 
 variable {V : Type*} [Fintype V]
 
+open scoped Classical in
 /-- Vertex degrees in the supplied labelling. -/
 def degreeSequence (G : SimpleGraph V) (v : V) : ℕ := G.degree v
 
@@ -42,10 +59,12 @@ def PrefixBounds {n : ℕ} (d : Fin n → ℕ) : Prop :=
     let s := firstIndices n k
     ∑ i ∈ s, d i ≤ k * (k - 1) + ∑ i ∈ sᶜ, min k (d i)
 
+open scoped Classical in
 theorem degreeSum_eq_twice_edges (G : SimpleGraph V) :
     ∑ v, degreeSequence G v = 2 * G.edgeFinset.card :=
   G.sum_degrees_eq_twice_card_edges
 
+open scoped Classical in
 theorem even_oddDegree_count (G : SimpleGraph V) :
     Even (univ.filter fun v => Odd (degreeSequence G v)).card :=
   G.even_card_odd_degree_vertices
@@ -57,6 +76,7 @@ theorem graphical_even_sum {d : V → ℕ} (h : Graphical d) : Even (∑ v, d v)
 theorem not_graphical_of_odd_sum {d : V → ℕ} (h : Odd (∑ v, d v)) : ¬ Graphical d :=
   fun hg => (Nat.not_even_iff_odd.mpr h) (graphical_even_sum hg)
 
+open scoped Classical in
 private def entry (G : SimpleGraph V) (x y : V) : ℕ := if G.Adj x y then 1 else 0
 
 private theorem degree_row (G : SimpleGraph V) (x : V) :
@@ -66,18 +86,23 @@ private theorem degree_row (G : SimpleGraph V) (x : V) :
 
 omit [Fintype V] in
 private theorem entry_symm (G : SimpleGraph V) (x y : V) : entry G x y = entry G y x := by
+  classical
   simp [entry, G.adj_comm]
 
 private theorem row_bound (G : SimpleGraph V) (s : Finset V) (x : V) :
     ∑ y ∈ s, entry G x y ≤ min s.card (degreeSequence G x) := by
   apply le_min
-  · exact (sum_le_sum fun y (_ : y ∈ s) => (show entry G x y ≤ 1 by unfold entry; split <;> omega)).trans
+  · exact (sum_le_sum fun y (_ : y ∈ s) =>
+        (show entry G x y ≤ 1 by unfold entry; split <;> omega)).trans
       (by simp)
   · rw [degree_row]
     exact sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
 
-private theorem row_internal (G : SimpleGraph V) {s : Finset V} {x : V} (hx : x ∈ s) :
+omit [Fintype V] in
+private theorem row_internal [Finite V] (G : SimpleGraph V) {s : Finset V} {x : V} (hx : x ∈ s) :
     ∑ y ∈ s, entry G x y ≤ s.card - 1 := by
+  classical
+  let := Fintype.ofFinite V
   have h := row_bound G (s.erase x) x
   rw [← sum_erase_add _ _ hx]
   simpa [entry, card_erase_of_mem hx] using (show
@@ -115,6 +140,7 @@ theorem graphical_prefix_bounds {n : ℕ} {d : Fin n → ℕ} (h : Graphical d) 
   intro k hk
   simpa only [first_card hk] using subset_degree_bound G (firstIndices n k)
 
+open scoped Classical in
 private def mark (a x : V) : ℕ := if x = a then 1 else 0
 
 private def joinEdge (G : SimpleGraph V) (a b : V) := G ⊔ SimpleGraph.edge a b
@@ -135,6 +161,7 @@ private theorem cut_adj {G : SimpleGraph V} {a b x y : V} :
 
 private theorem join_degree (G : SimpleGraph V) {a b : V} (hab : a ≠ b) (hn : ¬ G.Adj a b)
     (x : V) : degreeSequence (joinEdge G a b) x = degreeSequence G x + mark a x + mark b x := by
+  classical
   have he (y : V) : entry (joinEdge G a b) x y = entry G x y +
       (if y = b then mark a x else 0) + (if y = a then mark b x else 0) := by
     unfold entry mark
@@ -157,6 +184,7 @@ private theorem cut_degree (G : SimpleGraph V) {a b : V} (ha : G.Adj a b) (x : V
 private theorem neighbor_surplus (G : SimpleGraph V) {a b : V}
     (h : degreeSequence G b < degreeSequence G a) :
     ∃ u, G.Adj a u ∧ ¬ G.Adj b u ∧ u ≠ b := by
+  classical
   by_contra! hn
   have hf (x : V) : entry G a x ≤ entry G b ((Equiv.swap a b) x) := by
     by_cases hxa : x = a
@@ -213,6 +241,7 @@ private def trim {n : ℕ} (G : SimpleGraph (Fin n)) (r : Fin n) : SimpleGraph (
 
 private theorem trim_same {n : ℕ} (G : SimpleGraph (Fin n)) {r x : Fin n} (hx : x ≤ r) :
     degreeSequence (trim G r) x = degreeSequence G x := by
+  classical
   simp [degree_row, entry, trim, hx]
 
 private theorem trim_le {n : ℕ} (G : SimpleGraph (Fin n)) (r x : Fin n) :
@@ -412,6 +441,7 @@ private theorem maximal_saturates {n : ℕ} {d : Fin n → ℕ} (hd : Antitone d
 private theorem realize_prefix {n : ℕ} {d : Fin n → ℕ} (hd : Antitone d)
     (he : Even (∑ i, d i)) (hp : PrefixBounds d) (k : ℕ) (hk : k ≤ n) :
     ∃ G, Feasible d k G := by
+  classical
   induction k with
   | zero =>
     exact ⟨⊥, (fun i => by simp [degreeSequence]), fun i hi => by omega⟩
@@ -449,6 +479,7 @@ theorem erdos_gallai {n : ℕ} {d : Fin n → ℕ} (hd : Antitone d) :
   ⟨fun h => ⟨graphical_even_sum h, graphical_prefix_bounds h⟩,
     fun ⟨he, hp⟩ => graphical_of_prefix_bounds hd he hp⟩
 
+open scoped Classical in
 private def membership (s : Finset V) (x : V) : ℕ := if x ∈ s then 1 else 0
 
 /-- Remove the first vertex and subtract one at each of the next m positions. -/
@@ -485,6 +516,7 @@ private theorem extend_succ {n : ℕ} (s : Finset (Fin n)) (R : SimpleGraph (Fin
 private theorem graphical_cons {n m : ℕ} {d : Fin n → ℕ} :
     Graphical (Fin.cons m d) ↔ ∃ (s : Finset (Fin n)) (R : SimpleGraph (Fin n)),
       s.card = m ∧ ∀ i, degreeSequence R i + membership s i = d i := by
+  classical
   constructor
   · rintro ⟨G, hg⟩
     let s := univ.filter fun i : Fin n => G.Adj 0 i.succ
@@ -597,6 +629,7 @@ theorem havel_hakimi_normal_form {n m : ℕ} {d : Fin n → ℕ} (hd : Antitone 
 
 theorem graphical_degree_lt_card {d : V → ℕ} (hg : Graphical d) (v : V) :
     d v < Fintype.card V := by
+  classical
   obtain ⟨G, rfl⟩ := hg
   exact G.degree_lt_card_verts v
 
@@ -625,6 +658,7 @@ theorem molecular_erdos_gallai {n : ℕ} {d : Fin n → ℕ} (hd : Antitone d) :
     MolecularGraphical d ↔ (∀ i, d i ≤ 4) ∧ Even (∑ i, d i) ∧ PrefixBounds d := by
   rw [molecularGraphical_iff, erdos_gallai hd]
 
+open scoped Classical in
 theorem hydrogenCount_of_realization (G : SimpleGraph V) {d : V → ℕ}
     (h : degreeSequence G = d) :
     MolecularGraph.hydrogenCount G = 4 * (Fintype.card V : ℤ) - ∑ i, (d i : ℤ) := by
@@ -636,6 +670,7 @@ structure ModelAssumptions {n : ℕ} (d : Fin n → ℕ) : Prop where
   nonincreasing : Antitone d
   valence_bound : ∀ i, d i ≤ 4
 
+open scoped Classical in
 theorem modelAssumptions_bridge {n : ℕ} {d : Fin n → ℕ} (h : ModelAssumptions d) :
     (Even (∑ i, d i) ∧ PrefixBounds d) ↔
       ∃ G : SimpleGraph (Fin n), degreeSequence G = d ∧ (∀ i, degreeSequence G i ≤ 4) ∧

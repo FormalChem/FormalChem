@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -19,6 +24,19 @@ respect to activity is `-1/(λ A)`, and a constant relative activity uncertainty
 constant absolute age uncertainty to first order, with the exact difference
 `log((A + dA)/A)/λ` as the nonlinear correction. Reservoir variation, contamination and
 three-parameter reservoir models are excluded.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (6 local fields — `lam`, `lam_pos`, `A0`, `A0_pos`,
+  `A`, `A_pos`; no parent).
+- **Physical idealizations**: A closed reservoir decays exponentially from a known initial
+  activity.
+- **Validity regime**: A measured-to-initial ratio in `(0,1]` gives nonnegative age at positive
+  decay constant.
+- **Failure modes**: A zero activity cannot be reached in finite time from positive initial
+  activity.
+- **Regime-independent results**: The logarithm of a positive activity ratio is the difference of
+  the two logarithms.
 -/
 
 namespace ChemPaperLib.NuclearAndRadiochemistry.RadiocarbonDating
@@ -27,10 +45,13 @@ noncomputable section
 
 /-- Decay data of one closed radiocarbon reservoir. -/
 structure ModelAssumptions where
+  /-- Radioactive decay constant. -/
   lam : ℝ
   lam_pos : 0 < lam
+  /-- Initial specific activity. -/
   A0 : ℝ
   A0_pos : 0 < A0
+  /-- Measured specific activity. -/
   A : ℝ
   A_pos : 0 < A
 
@@ -170,8 +191,9 @@ theorem age_hasDerivAt {lam A0 A : ℝ} (hA0 : 0 < A0) (hlam : 0 < lam) (hA : 0 
       simpa using (hasDerivAt_inv hA.ne')
     have := h1.const_mul A0
     convert this using 1
-    field_simp
-    ring
+    · funext x
+      exact div_eq_mul_inv _ _
+    · rw [div_eq_mul_inv, mul_neg]
   have hlog : HasDerivAt (fun x : ℝ => Real.log (A0 / x)) (-(1 / A)) A := by
     have h := hinv.log (by positivity : A0 / A ≠ 0)
     convert h using 1

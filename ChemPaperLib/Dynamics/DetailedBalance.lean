@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.PerronFrobenius
 import ChemPaperLib.Dynamics.LinearSystems
 import Mathlib.LinearAlgebra.Matrix.Stochastic
@@ -15,6 +20,20 @@ stationary masses gives the spectral decomposition of the transition semigroup.
 Closed walks characterize when edge-rate ratios integrate to a potential.
 
 Reference: Anderson and Kurtz, *Stochastic Analysis of Biochemical Systems* (2015), Ch. 2.
+
+## ModelAssumptions
+
+- **Premise structure**: `IsGenerator` (2 local fields — `row_sum`, `offDiag`; no parent).
+  `ModelAssumptions` (5 local fields — `generator`, `irreducible`, `positive`, `normalized`,
+  `balance`; no parent).
+- **Physical idealizations**: A finite continuous-time chain exchanges probability by pairwise
+  balanced rates.
+- **Validity regime**: Use a positive normalized stationary law and irreducible generator for
+  relaxation.
+- **Failure modes**: Disconnected closed classes can retain separate masses and prevent
+  convergence to a common law.
+- **Regime-independent results**: Pairwise balance and zero row sums imply stationarity without
+  irreducibility.
 -/
 
 namespace ChemPaperLib.Dynamics.DetailedBalance
@@ -77,9 +96,11 @@ end Walk
 def Irreducible (Q : Matrix α α ℝ) : Prop :=
   ∀ i j, ∃ p : Walk α i j, p.Positive Q
 
+/-- Pairwise equality of the forward and reverse stationary fluxes. -/
 def IsDetailedBalanced (Q : Matrix α α ℝ) (π : α → ℝ) : Prop :=
   ∀ i j, π i * Q i j = π j * Q j i
 
+/-- Every positive transition rate has a positive reverse rate. -/
 def SymmetricSupport (Q : Matrix α α ℝ) : Prop :=
   ∀ i j, 0 < Q i j ↔ 0 < Q j i
 
@@ -94,6 +115,7 @@ structure IsGenerator (Q : Matrix α α ℝ) : Prop where
   row_sum (i : α) : ∑ j, Q i j = 0
   offDiag {i j : α} : i ≠ j → 0 ≤ Q i j
 
+/-- Positive normalized left null vector of the generator. -/
 def StationaryDistribution (Q : Matrix α α ℝ) (π : α → ℝ) : Prop :=
   (∀ i, 0 < π i) ∧ ∑ i, π i = 1 ∧ π ᵥ* Q = 0
 
@@ -105,6 +127,7 @@ structure ModelAssumptions (Q : Matrix α α ℝ) (π : α → ℝ) : Prop where
   normalized : ∑ i, π i = 1
   balance : IsDetailedBalanced Q π
 
+/-- Inner product weighted by the stationary masses. -/
 def weightedInner (π f g : α → ℝ) : ℝ := ∑ i, π i * f i * g i
 
 /-- Detailed balance identifies the forward action on densities relative to π. -/
@@ -235,7 +258,8 @@ theorem path_ratio_independent (hi : Irreducible Q) (hs : SymmetricSupport Q)
   simp only [Walk.weight_append] at close
   have ratio (s : Walk α i j) (h : s.Positive Q) :
       s.weight Q / s.weight Qᵀ = r.weight Qᵀ / r.weight Q := by
-    apply (div_eq_div_iff (Walk.weight_pos (reverse_positive hs h)).ne' (Walk.weight_pos hr).ne').mpr
+    apply (div_eq_div_iff (Walk.weight_pos (reverse_positive hs h)).ne'
+        (Walk.weight_pos hr).ne').mpr
     simpa [mul_comm] using close s h
   exact (ratio p hp).trans (ratio q hq).symm
 
@@ -248,7 +272,8 @@ theorem cycleCriterion_iff_exists [Nonempty α] (q : IsGenerator Q) (hi : Irredu
   let root := Classical.arbitrary α
   choose path hp using hi root
   let w i := (path i).weight Q / (path i).weight Qᵀ
-  have hw i : 0 < w i := div_pos (Walk.weight_pos (hp i)) (Walk.weight_pos (reverse_positive hs (hp i)))
+  have hw i : 0 < w i := div_pos (Walk.weight_pos
+      (hp i)) (Walk.weight_pos (reverse_positive hs (hp i)))
   have balance : IsDetailedBalanced Q w := by
     intro i j
     by_cases hij : i = j
@@ -280,9 +305,11 @@ theorem stationary_detailedBalance_of_cycleCriterion [Nonempty α] (q : IsGenera
 
 variable [DecidableEq α]
 
+omit [DecidableEq α] in
 /-- Testing weighted self-adjointness on two point indicators recovers edge balance. -/
 theorem selfAdjoint_iff : (∀ f g, weightedInner π f (Q *ᵥ g) =
     weightedInner π (Q *ᵥ f) g) ↔ IsDetailedBalanced Q π := by
+  classical
   refine ⟨fun h i j => ?_, fun h => selfAdjoint h⟩
   simpa [weightedInner, Pi.single_apply, mul_ite, ite_mul] using h (Pi.single i 1) (Pi.single j 1)
 
@@ -302,7 +329,8 @@ theorem transition_rowStochastic (q : IsGenerator Q) {t : ℝ} (ht : 0 ≤ t) :
         have h := single_le_sum (s := univ) (f := fun j => |(t • Q) j j|)
           (fun j _ => abs_nonneg _) (mem_univ i)
         have bound := (neg_le_abs _).trans h
-        simp only [B, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one]
+        simp only [B, Matrix.add_apply, Matrix.smul_apply,
+            Matrix.one_apply_eq, smul_eq_mul, mul_one]
         change 0 ≤ t * Q i i + ∑ j, |(t • Q) j j|
         change -(t * Q i i) ≤ _ at bound
         linarith
@@ -409,6 +437,7 @@ theorem spectrum_real_nonpositive (q : IsGenerator Q) (hp : ∀ i, 0 < π i)
   obtain ⟨i, rfl⟩ := hz
   exact ⟨rfl, hd i⟩
 
+omit [DecidableEq α] in
 /-- With at least two states the smallest nonzero eigenvalue of −Q is attained
 and strictly positive. The bound ranges over every complex eigenvalue of Q. -/
 theorem positive_spectral_gap (m : ModelAssumptions Q π) (hcard : 1 < Fintype.card α) :
@@ -479,7 +508,8 @@ theorem transition_tendsto (m : ModelAssumptions Q π) (hn : ∑ i, μ i = 1) :
   apply tendsto_pi_nhds.mpr
   intro j
   have lim := tendsto_finsetSum univ fun i _ => (coeff i).mul_const ((↑(U⁻¹) : Matrix α α ℝ) i j)
-  have cancel : (π ᵥ* U) ᵥ* (↑(U⁻¹) : Matrix α α ℝ) = π := by rw [vecMul_vecMul, Units.mul_inv, vecMul_one]
+  have cancel : (π ᵥ* U) ᵥ* (↑(U⁻¹) : Matrix α α ℝ) = π := by
+    rw [vecMul_vecMul, Units.mul_inv, vecMul_one]
   have value (t : ℝ) : (μ ᵥ* exp (t • Q)) j =
       ∑ i, ((μ ᵥ* U) i * Real.exp (t * d i)) * (↑(U⁻¹) : Matrix α α ℝ) i j := by
     rw [exp_diagonalized hh, ← vecMul_vecMul, ← vecMul_vecMul]

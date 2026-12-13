@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.NuclearAndRadiochemistry.DecayChains
 import Mathlib.Probability.Distributions.Exponential
 
@@ -10,6 +15,18 @@ the beam. The initial-value problem is imposed only at nonnegative depths.
 For mixtures the component interaction areas add and the density is shared.
 
 Reference: Knoll, Radiation Detection and Measurement, 4th ed., Ch. 2.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (5 local fields — `mu`, `beam`, `mu_pos`,
+  `incident_pos`, `balance`; no parent).
+- **Physical idealizations**: A homogeneous medium removes photons from a narrow beam with no
+  return by scattering.
+- **Validity regime**: Use nonnegative depth, positive incident intensity and positive attenuation
+  for nonnegative optical depth.
+- **Failure modes**: With zero attenuation the beam can stay constant and has no half-value depth.
+- **Regime-independent results**: Successive exponential transmission factors multiply by the
+  exponential addition law.
 -/
 
 namespace ChemPaperLib.NuclearAndRadiochemistry.RadiationAttenuation
@@ -25,7 +42,9 @@ def Attenuates (mu : ℝ) (beam : ℝ → ℝ) : Prop :=
 
 /-- A homogeneous absorber with positive attenuation and incident intensity. -/
 structure ModelAssumptions where
+  /-- Linear attenuation coefficient. -/
   mu : ℝ
+  /-- Uncollided beam intensity as a function of depth. -/
   beam : ℝ → ℝ
   mu_pos : 0 < mu
   incident_pos : 0 < beam 0
@@ -63,7 +82,8 @@ theorem intensity_strictAntiOn {mu : ℝ} {beam : ℝ → ℝ} (h : Attenuates m
     (hmu : 0 < mu) (h0 : 0 < beam 0) : StrictAntiOn beam (Ici 0) := by
   intro x hx y hy hxy
   rw [intensity_eq_exponential h hy, intensity_eq_exponential h hx]
-  exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (neg_lt_neg (mul_lt_mul_of_pos_left hxy hmu))) h0
+  exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (neg_lt_neg
+      (mul_lt_mul_of_pos_left hxy hmu))) h0
 
 /-- Inverting a measured reduction factor determines its unique depth. -/
 theorem reduction_depth_iff {mu factor x : ℝ} {beam : ℝ → ℝ} (h : Attenuates mu beam)

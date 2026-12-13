@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Thermodynamics.IdealSolutionMixing
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -11,11 +16,45 @@ the product R * T. Fugacities and their reference values use the same units.
 
 ## ModelAssumptions
 
-- **Premise structure**: `ModelAssumptions {k : ℕ} (G : Amounts k → ℝ) (D : Set (Amounts k)) (rt : ℝ) : Prop` (no parent; 4 local fields: `open_domain : IsOpen D`, first-order positive homogeneity `homogeneous : ∀ n ∈ D, ∀ c : ℝ, 0 < c → G (c • n) = c * G n`, Fréchet differentiability `differentiable : DifferentiableOn ℝ G D`, and `thermal_pos : 0 < rt`, where `rt = R * T` in `J·mol⁻¹`, amounts `n : Fin k → ℝ` are in `mol`, `G` is extensive excess Gibbs energy in `J`, and `activity` and `activityCoefficient` are dimensionless).
-- **Physical idealizations**: Treats a single-phase multicomponent mixture at fixed temperature and pressure (`rt` constant) whose component fugacities `f`, `fRef` share common pressure units (`Pa`) and obey `dμ/df = rt / f` (`chemicalPotential_activity`), linking partial molar excess Gibbs energy `partialExcess G n i` to `rt * Real.log (gamma n i)` via `FitsExcess`; excludes phase splitting, temperature/pressure variation inside `gibbsDuhem` and `binary_area_test`, and non-differentiable excess energies, with `margulesEnergy` specializing to the symmetric one-parameter Margules excess model.
-- **Validity regime**: Holds on any open composition domain `D ⊆ Amounts k` where `G` is differentiable and positively homogeneous of degree 1 with `rt > 0`, paired with positive fugacities and mole fractions (`FitsExcess`); standard-state conversion between Lewis–Randall (`fRef`) and Henry (`H`) conventions (`henry_standardState_conversion`) applies in the dilute limit `x → 0⁺` (`𝓝[>] 0`) provided `0 < fRef` and `0 < gammaInf`.
-- **Failure modes**: Violating `open_domain`, `homogeneous`, or `differentiable` breaks Euler's identity `excessGibbs_euler` and therefore `molarExcessGibbs`, `idealExcessGibbs_limit`, `gibbsDuhem`, and `modelAssumptions_bridge`; violating `thermal_pos` (`rt ≤ 0`) removes the hypotheses of `logCoefficient_partial`, `molarExcessGibbs`, `gibbsDuhem`, and `modelAssumptions_bridge` (with `rt = 0` collapsing `partialExcess / rt` to `0` by division-by-zero totalization); non-positive `f`, `fRef`, or `x` removes the hypotheses of `chemicalPotential_activity`, `activity_factorization`, `excessChemicalPotential_log`, and `idealChemicalPotential_limit` (at `x = 0`, `activityCoefficient f fRef 0 * 0 = 0 ≠ f / fRef` for `f ≠ 0`); `gammaInf ≤ 0` breaks the dilute limit `activityCoefficient (f x) H x → 1` in `henry_standardState_conversion`; and violating Gibbs–Duhem or pure-state vanishing (`g 0 = 0`, `g 1 = 0`) breaks `binary_excess_derivative` and `binary_area_test`.
-- **Regime-independent results**: `activity_factorization` holds for any real `f`, `fRef` and `0 < x`; for any real `rt`, `chemicalPotential_activity` requires the fugacity differential together with `0 < f` and `0 < fRef`, `excessChemicalPotential_log` additionally requires `0 < x`, and `idealChemicalPotential_limit` requires the fugacity differential together with `0 < fRef`, `0 < x`, eventually positive fugacity (`∀ᶠ t in l, 0 < f t`), and `activityCoefficient (f t) fRef x → 1`; `henry_standardState_conversion`, `binary_excess_derivative`, and `binary_area_test` are independent of `ModelAssumptions` and `FitsExcess`; and `margules_logCoefficients`, `margules_gibbsDuhem`, and `margules_infiniteDilution` hold unconditionally for all real `A` and `x`.
+- **Premise structure**:
+  `ModelAssumptions {k : ℕ} (G : Amounts k → ℝ) (D : Set (Amounts k)) (rt : ℝ) : Prop` (no parent;
+  4 local fields: `open_domain : IsOpen D`, first-order positive homogeneity
+  `homogeneous : ∀ n ∈ D, ∀ c : ℝ, 0 < c → G (c • n) = c * G n`, Fréchet differentiability
+  `differentiable : DifferentiableOn ℝ G D`, and `thermal_pos : 0 < rt`, where `rt = R * T` in
+  `J·mol⁻¹`, amounts `n : Fin k → ℝ` are in `mol`, `G` is extensive excess Gibbs energy in `J`, and
+  `activity` and `activityCoefficient` are dimensionless).
+- **Physical idealizations**: Treats a single-phase multicomponent mixture at fixed temperature and
+  pressure (`rt` constant) whose component fugacities `f`, `fRef` share common pressure units
+  (`Pa`) and obey `dμ/df = rt / f` (`chemicalPotential_activity`), linking partial molar excess
+  Gibbs energy `partialExcess G n i` to `rt * Real.log (gamma n i)` via `FitsExcess`; excludes
+  phase splitting, temperature/pressure variation inside `gibbsDuhem` and `binary_area_test`, and
+  non-differentiable excess energies, with `margulesEnergy` specializing to the symmetric
+  one-parameter Margules excess model.
+- **Validity regime**: Holds on any open composition domain `D ⊆ Amounts k` where `G` is
+  differentiable and positively homogeneous of degree 1 with `rt > 0`, paired with positive
+  fugacities and mole fractions (`FitsExcess`); standard-state conversion between Lewis–Randall
+  (`fRef`) and Henry (`H`) conventions (`henry_standardState_conversion`) applies in the dilute
+  limit `x → 0⁺` (`𝓝[>] 0`) provided `0 < fRef` and `0 < gammaInf`.
+- **Failure modes**: Violating `open_domain`, `homogeneous`, or `differentiable` breaks Euler's
+  identity `excessGibbs_euler` and therefore `molarExcessGibbs`, `idealExcessGibbs_limit`,
+  `gibbsDuhem`, and `modelAssumptions_bridge`; violating `thermal_pos` (`rt ≤ 0`) removes the
+  hypotheses of `logCoefficient_partial`, `molarExcessGibbs`, `gibbsDuhem`, and
+  `modelAssumptions_bridge` (with `rt = 0` collapsing `partialExcess / rt` to `0` by
+  division-by-zero totalization); non-positive `f`, `fRef`, or `x` removes the hypotheses of
+  `chemicalPotential_activity`, `activity_factorization`, `excessChemicalPotential_log`, and
+  `idealChemicalPotential_limit` (at `x = 0`, `activityCoefficient f fRef 0 * 0 = 0 ≠ f / fRef` for
+  `f ≠ 0`); `gammaInf ≤ 0` breaks the dilute limit `activityCoefficient (f x) H x → 1` in
+  `henry_standardState_conversion`; and violating Gibbs–Duhem or pure-state vanishing (`g 0 = 0`,
+  `g 1 = 0`) breaks `binary_excess_derivative` and `binary_area_test`.
+- **Regime-independent results**: `activity_factorization` holds for any real `f`, `fRef` and
+  `0 < x`; for any real `rt`, `chemicalPotential_activity` requires the fugacity differential
+  together with `0 < f` and `0 < fRef`, `excessChemicalPotential_log` additionally requires
+  `0 < x`, and `idealChemicalPotential_limit` requires the fugacity differential together with
+  `0 < fRef`, `0 < x`, eventually positive fugacity (`∀ᶠ t in l, 0 < f t`), and
+  `activityCoefficient (f t) fRef x → 1`; `henry_standardState_conversion`,
+  `binary_excess_derivative`, and `binary_area_test` are independent of `ModelAssumptions` and
+  `FitsExcess`; and `margules_logCoefficients`, `margules_gibbsDuhem`, and
+  `margules_infiniteDilution` hold unconditionally for all real `A` and `x`.
 -/
 
 namespace ChemPaperLib.Thermodynamics.ActivityCoefficients
@@ -26,8 +65,10 @@ open ChemPaperLib.Thermodynamics.IdealSolutionMixing (moleFraction)
 
 noncomputable section
 
+/-- Fugacity relative to its standard value. -/
 def activity (f fRef : ℝ) : ℝ := f / fRef
 
+/-- Activity divided by the composition fraction. -/
 def activityCoefficient (f fRef x : ℝ) : ℝ := f / (fRef * x)
 
 /-- Integrate the isothermal fugacity differential from the standard state. -/
@@ -54,7 +95,8 @@ theorem excessChemicalPotential_log {mu : ℝ → ℝ} {rt f fRef x : ℝ}
     (hf : 0 < f) (hr : 0 < fRef) (hx : 0 < x) :
     mu f - (mu fRef + rt * Real.log x) = rt * Real.log (activityCoefficient f fRef x) := by
   rw [chemicalPotential_activity hd hf hr, activity_factorization hx,
-    Real.log_mul (show activityCoefficient f fRef x ≠ 0 from (div_pos hf (mul_pos hr hx)).ne') hx.ne']
+    Real.log_mul (show activityCoefficient f fRef x ≠ 0 from
+        (div_pos hf (mul_pos hr hx)).ne') hx.ne']
   ring
 
 theorem idealChemicalPotential_limit {α : Type*} {l : Filter α} {mu : ℝ → ℝ}
@@ -92,6 +134,7 @@ theorem henry_standardState_conversion {f : ℝ → ℝ} {fRef H gammaInf : ℝ}
   refine ⟨heq, hconvert, ?_⟩
   simpa only [hconvert, div_self hinf.ne'] using hgamma.div_const gammaInf
 
+/-- Vector of component amounts. -/
 abbrev Amounts (k : ℕ) := Fin k → ℝ
 
 /-- The excess partial molar potential is the amount derivative with all other
@@ -99,6 +142,7 @@ amounts fixed. -/
 def partialExcess {k : ℕ} (G : Amounts k → ℝ) (n : Amounts k) (i : Fin k) : ℝ :=
   fderiv ℝ G n (Pi.single i 1)
 
+/-- Differentiable extensive energy on an open domain with a positive thermal scale. -/
 structure ModelAssumptions {k : ℕ} (G : Amounts k → ℝ) (D : Set (Amounts k)) (rt : ℝ) : Prop where
   open_domain : IsOpen D
   homogeneous : ∀ n ∈ D, ∀ c : ℝ, 0 < c → G (c • n) = c * G n
@@ -184,9 +228,11 @@ theorem idealExcessGibbs_limit {α : Type*} {l : Filter α} {energies : α → A
     Tendsto (fun t => energies t n) l (𝓝 0) := by
   have hi (i : Fin k) : Tendsto (fun t => n i * (rt * Real.log (gamma t n i))) l (𝓝 0) := by
     simpa [Function.comp_def] using (tendsto_const_nhds (x := n i)).mul
-      ((tendsto_const_nhds (x := rt)).mul ((Real.continuousAt_log one_ne_zero).tendsto.comp (hlim i)))
+      ((tendsto_const_nhds (x := rt)).mul
+        ((Real.continuousAt_log one_ne_zero).tendsto.comp (hlim i)))
   have hs := tendsto_finsetSum Finset.univ fun i _ => hi i
-  apply (by simpa using hs : Tendsto (fun t => ∑ i, n i * (rt * Real.log (gamma t n i))) l (𝓝 0)).congr
+  apply (by simpa using hs : Tendsto (fun t => ∑ i,
+      n i * (rt * Real.log (gamma t n i))) l (𝓝 0)).congr
   intro t
   rw [excessGibbs_euler (hM t) hn]
   apply Finset.sum_congr rfl
@@ -245,7 +291,8 @@ theorem binary_area_test {g c₁ c₂ : ℝ → ℝ}
     (by rw [h₁, h₀, sub_zero])
   intro x hx
   obtain ⟨d₁, d₂, hd₁, hd₂, hGD⟩ := hd x hx
-  exact binary_excess_derivative (Filter.mem_of_superset (isOpen_Ioo.mem_nhds hx) fun y hy => he y hy)
+  exact binary_excess_derivative (Filter.mem_of_superset (isOpen_Ioo.mem_nhds hx) fun y hy =>
+      he y hy)
     hd₁ hd₂ hGD (hp x hx).1 (hp x hx).2
 
 /-- Extensive G^E/(RT), obtained by multiplying A*x1*x2 by total amount. -/
@@ -255,6 +302,7 @@ def margulesEnergy (A u v : ℝ) : ℝ := (u + v) * (A * (u / (u + v)) * (v / (u
 def margulesGammaOne (A x : ℝ) : ℝ :=
   Real.exp (deriv (fun u => margulesEnergy A u (1 - x)) x)
 
+/-- Second Margules activity coefficient from the partial derivative in the second amount. -/
 def margulesGammaTwo (A x : ℝ) : ℝ :=
   Real.exp (deriv (fun v => margulesEnergy A x v) (1 - x))
 
@@ -293,7 +341,8 @@ theorem margules_gibbsDuhem (A x : ℝ) :
 theorem margules_infiniteDilution (A : ℝ) :
     Tendsto (margulesGammaOne A) (𝓝[>] 0) (𝓝 (Real.exp A)) := by
   have he (x : ℝ) : margulesGammaOne A x = Real.exp (A * (1 - x)^2) := by
-    rw [← (margules_logCoefficients A x).2.1, Real.exp_log (show 0 < margulesGammaOne A x from Real.exp_pos _)]
+    rw [← (margules_logCoefficients A x).2.1,
+        Real.exp_log (show 0 < margulesGammaOne A x from Real.exp_pos _)]
   have hc : Continuous (fun x : ℝ => Real.exp (A * (1 - x)^2)) := by fun_prop
   rw [funext he]
   simpa using (hc.continuousAt (x := 0)).continuousWithinAt.tendsto (s := Ioi (0 : ℝ))

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Algebra.Group.Action.Option
 import Mathlib.Analysis.Calculus.FDeriv.Norm
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -19,10 +24,30 @@ Reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Chapter 6.
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Unperturbed reference energy `base`, complementary eigenvalues `level i`, and Hermitian perturbation blocks `diagonal`, `coupling i`, and `block i j` all carry energy units (`J` or Hartree `E_h`), while the complex coupling parameter `t` and amplitudes `w i` are dimensionless; there are no `*_pos` fields—spectral isolation is encoded by `simple : ∀ i, level i ≠ base` (with `hg : ∀ i, M.base < M.level i` added for `ground_second_order`).
-- **Model choices**: Assumes finite-dimensional (`n + 1`-state) Hermitian operators `unperturbedMatrix` and `perturbation` (`unperturbed_hermitian`, `perturbation_hermitian`, making `unperturbedMatrix + t • perturbation` Hermitian for real `t`) in an orthonormal eigenbasis of the unperturbed operator, a nondegenerate reference state (`simple`), intermediate normalization `state w = (1, w)`, and analytic continuation in a small complex neighborhood of `t = 0` (`analytic_eigenpair`, `convergent_series`).
-- **Validity window**: Controlled locally by the dimensionless perturbation-to-gap ratios `|t| * ‖M.perturbation‖ / min_i |M.level i - M.base|` within the open convergence neighborhood `𝓝 0` established by `analytic_eigenpair` and `convergent_series`; the module proves local analyticity at `t = 0` without asserting an explicit numerical convergence radius.
-- **Failure modes**: If `simple` fails (`level i = base`, degenerate spectrum), `gap_ne_zero` fails and `eigenpair_iff`, `analytic_eigenpair`, `complementary_amplitude`, and `second_order` all break down, while violating `hg` removes the nonpositivity guarantee in `ground_second_order`. For any `M : ModelAssumptions n`, the algebraic identities `unperturbed`, `perturbation_hermitian`, `unperturbed_hermitian`, and `matrix_eigenpair_iff` hold for all complex `t` without small-`t` restrictions (their proofs do not invoke `M.simple`, though `ModelAssumptions` bundles `simple` as a field), and `first_order` and `second_order` still hold for non-ground simple levels without `hg`.
+- **Dimensions and positivity**: Unperturbed reference energy `base`, complementary eigenvalues
+  `level i`, and Hermitian perturbation blocks `diagonal`, `coupling i`, and `block i j` all carry
+  energy units (`J` or Hartree `E_h`), while the complex coupling parameter `t` and amplitudes
+  `w i` are dimensionless; there are no `*_pos` fields—spectral isolation is encoded by
+  `simple : ∀ i, level i ≠ base` (with `hg : ∀ i, M.base < M.level i` added for
+  `ground_second_order`).
+- **Model choices**: Assumes finite-dimensional (`n + 1`-state) Hermitian operators
+  `unperturbedMatrix` and `perturbation` (`unperturbed_hermitian`, `perturbation_hermitian`, making
+  `unperturbedMatrix + t • perturbation` Hermitian for real `t`) in an orthonormal eigenbasis of
+  the unperturbed operator, a nondegenerate reference state (`simple`), intermediate normalization
+  `state w = (1, w)`, and analytic continuation in a small complex neighborhood of `t = 0`
+  (`analytic_eigenpair`, `convergent_series`).
+- **Validity window**: Controlled locally by the dimensionless perturbation-to-gap ratios
+  `|t| * ‖M.perturbation‖ / min_i |M.level i - M.base|` within the open convergence neighborhood
+  `𝓝 0` established by `analytic_eigenpair` and `convergent_series`; the module proves local
+  analyticity at `t = 0` without asserting an explicit numerical convergence radius.
+- **Failure modes**: If `simple` fails (`level i = base`, degenerate spectrum), `gap_ne_zero` fails
+  and `eigenpair_iff`, `analytic_eigenpair`, `complementary_amplitude`, and `second_order` all
+  break down, while violating `hg` removes the nonpositivity guarantee in `ground_second_order`.
+  For any `M : ModelAssumptions n`, the algebraic identities `unperturbed`,
+  `perturbation_hermitian`, `unperturbed_hermitian`, and `matrix_eigenpair_iff` hold for all
+  complex `t` without small-`t` restrictions (their proofs do not invoke `M.simple`, though
+  `ModelAssumptions` bundles `simple` as a field), and `first_order` and `second_order` still hold
+  for non-ground simple levels without `hg`.
 - **Prerequisite structure**: `ModelAssumptions` (7 local fields; no parent).
 -/
 
@@ -36,11 +61,16 @@ open scoped Topology BigOperators
 /-- Spectral coordinates of the unperturbed Hamiltonian and the four blocks
 of the Hermitian perturbation. The row coupling is the adjoint of the column. -/
 structure ModelAssumptions (n : ℕ) where
+  /-- Unperturbed reference energy. -/
   base : ℝ
+  /-- Unperturbed energies outside the reference state. -/
   level : Fin n → ℝ
   simple : ∀ i, level i ≠ base
+  /-- Diagonal perturbation of the reference level. -/
   diagonal : ℝ
+  /-- Perturbation matrix elements from the reference to the other levels. -/
   coupling : Fin n → ℂ
+  /-- Perturbation restricted to the complementary states. -/
   block : Matrix (Fin n) (Fin n) ℂ
   hermitian : block.IsHermitian
 
@@ -73,12 +103,14 @@ theorem gap_ne_zero (i : Fin n) : (M.level i : ℂ) - M.base ≠ 0 := by
 def unperturbedMatrix : Matrix (Option (Fin n)) (Option (Fin n)) ℂ :=
   Matrix.diagonal (fun i => ((i.elim M.base M.level : ℝ) : ℂ))
 
+/-- Full perturbation matrix with the reference indexed by `none`. -/
 def perturbation : Matrix (Option (Fin n)) (Option (Fin n)) ℂ
   | none, none => M.diagonal
   | none, some j => star (M.coupling j)
   | some i, none => M.coupling i
   | some i, some j => M.block i j
 
+/-- State with reference coefficient one and remaining amplitudes `w`. -/
 def state (w : Fin n → ℂ) (i : Option (Fin n)) : ℂ := i.elim 1 w
 
 theorem perturbation_hermitian : M.perturbation.IsHermitian := by
@@ -145,7 +177,8 @@ private theorem analytic_fixed {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   let g (t : ℂ) : ℂ × E := (t, t • f 0)
   have hg : AnalyticAt ℂ g 0 := analyticAt_id.prod (analyticAt_id.smul analyticAt_const)
   have hg0 : g 0 = 0 := by simp [g]
-  refine ⟨fun t => (R.symm (g t)).2, analyticAt_snd.comp ((hg0.symm ▸ ha : AnalyticAt ℂ R.symm (g 0)).comp hg), ?_, ?_⟩
+  refine ⟨fun t => (R.symm (g t)).2,
+    analyticAt_snd.comp ((hg0.symm ▸ ha : AnalyticAt ℂ R.symm (g 0)).comp hg), ?_, ?_⟩
   · change (R.symm (g 0)).2 = 0
     rw [hg0, ← h0]; exact congrArg Prod.snd (R.left_inv hx)
   · have ht : Tendsto g (𝓝 0) (𝓝 (F 0)) := by simpa [h0, hg0] using hg.continuousAt.tendsto
@@ -205,7 +238,8 @@ include hw h0 h
 theorem first_order : HasDerivAt e (M.diagonal : ℂ) 0 := by
   have hr : AnalyticAt ℂ (fun t => M.row (w t)) 0 := analyticAt_const.add
     (Finset.analyticAt_fun_sum _ fun j _ => analyticAt_const.mul (analyticAt_pi_iff.mp hw j))
-  simpa [h0, M.row_zero] using (((hasDerivAt_id (0 : ℂ)).mul hr.differentiableAt.hasDerivAt).const_add
+  simpa [h0, M.row_zero] using
+    (((hasDerivAt_id (0 : ℂ)).mul hr.differentiableAt.hasDerivAt).const_add
     (M.base : ℂ)).congr_of_eventuallyEq (M.energy_row h)
 
 /-- Hellmann–Feynman in the original matrix coordinates at zero coupling. -/

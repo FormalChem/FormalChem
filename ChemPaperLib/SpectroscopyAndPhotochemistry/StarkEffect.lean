@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.SpectroscopyAndPhotochemistry.RotationalSpectrum
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
@@ -10,6 +15,21 @@ Use real direction-cosine matrix elements. A bookkeeping parameter multiplies
 the prescribed field. The equations below match the first two powers in the
 eigenvalue equation, in intermediate normalization. No convergence of the
 perturbation series, in particular at a crossing, is asserted.
+
+## ModelAssumptions
+
+- **Premise structure**: `Sector` (4 local fields — `gap`, `diagonal`, `coupling`, `block`; no
+  parent). `EnergyJet` (6 local fields — `u`, `v`, `firstCentre`, `firstSide`, `secondCentre`,
+  `secondSide`; no parent). `ModelAssumptions` (6 local fields — `B`, `B_pos`, `mu`, `polar`,
+  `field`, `applied`; no parent).
+- **Physical idealizations**: A fixed symmetry sector has real dipole couplings and a formal
+  expansion through second order.
+- **Validity regime**: Nonzero gaps allow the coefficient equations to be solved. The weak-field
+  interpretation compares dipole energy to gaps without a numerical cutoff.
+- **Failure modes**: At a zero gap the first-order side equation may be inconsistent for a nonzero
+  coupling.
+- **Regime-independent results**: Integrating a linear induced dipole gives quadratic work
+  independently of sector isolation.
 -/
 
 namespace ChemPaperLib.SpectroscopyAndPhotochemistry.StarkEffect
@@ -23,9 +43,13 @@ open RotationalSpectrum
 reference). The remaining block of the direction-cosine operator does not
 affect the energy through second order. -/
 structure Sector (n : ℕ) where
+  /-- Unperturbed energy differences from the reference level. -/
   gap : Fin n → ℝ
+  /-- Reference diagonal direction cosine. -/
   diagonal : ℝ
+  /-- Direction-cosine couplings to neighboring states. -/
   coupling : Fin n → ℝ
+  /-- Direction-cosine matrix on the neighboring states. -/
   block : Fin n → Fin n → ℝ
 
 /-- Work against the induced dipole during quasistatic charging. -/
@@ -42,6 +66,7 @@ with centre amplitude a and complementary amplitudes v. -/
 def centre {n : ℕ} (s : Sector n) (mu field a : ℝ) (v : Fin n → ℝ) : ℝ :=
   -(mu * field) * (s.diagonal * a + ∑ i, s.coupling i * v i)
 
+/-- Off-reference component of the permanent-dipole interaction. -/
 def side {n : ℕ} (s : Sector n) (mu field a : ℝ) (v : Fin n → ℝ) (i : Fin n) : ℝ :=
   -(mu * field) * (s.coupling i * a + ∑ k, s.block i k * v k)
 
@@ -49,7 +74,9 @@ def side {n : ℕ} (s : Sector n) (mu field a : ℝ) (v : Fin n → ℝ) (i : Fi
 t*u + t^2*v, and energy relative to the reference t*l + t^2*q.
 The scalar induced work acts as the identity at order two. -/
 structure EnergyJet {n : ℕ} (s : Sector n) (mu field alpha l q : ℝ) where
+  /-- First-order amplitudes away from the reference state. -/
   u : Fin n → ℝ
+  /-- Second-order amplitudes away from the reference state. -/
   v : Fin n → ℝ
   firstCentre : centre s mu field 1 0 = l
   firstSide : ∀ i, s.gap i * u i + side s mu field 1 0 i = 0
@@ -164,6 +191,7 @@ private theorem upwardWeight_eq (J M : ℝ) :
   congr 1
   ring
 
+/-- Two neighboring rotational levels coupled to a linear rotor state. -/
 def linearSector (B : ℝ) (J : ℕ) (M : ℤ) : Sector 2 where
   gap := ![energy B (J - (1 : ℝ)) - energy B J, linePosition B J]
   diagonal := 0
@@ -228,7 +256,7 @@ theorem groundRotor_quadratic {B : ℝ} (hB : 0 < B)
     (j : EnergyJet (groundSector B) mu F 0 l q) :
     q = -(mu ^ 2 * F ^ 2) / (6 * B) := by
   have h : ∀ i, (groundSector B).gap i ≠ 0 := by
-    intro i
+    intro _
     exact (linePosition_pos hB le_rfl).ne'
   rw [secondOrder_spectralSum j h]
   simp [groundSector, linePosition_eq, upwardWeight_eq]
@@ -263,11 +291,15 @@ theorem shrinkingGaps_unbounded (s : Sector n) (mu F : ℝ)
   have hh := (lt_div_iff₀ (by positivity)).1 hδ
   nlinarith [mul_nonneg (sub_nonneg.mpr (le_abs_self R)) hb.le]
 
+/-- Positive rotational constant with nonzero dipole and applied field. -/
 structure ModelAssumptions where
+  /-- Rotational constant. -/
   B : ℝ
   B_pos : 0 < B
+  /-- Permanent dipole moment. -/
   mu : ℝ
   polar : mu ≠ 0
+  /-- Applied static field. -/
   field : ℝ
   applied : field ≠ 0
 

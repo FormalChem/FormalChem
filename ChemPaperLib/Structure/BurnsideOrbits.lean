@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic
@@ -13,6 +18,17 @@ divided by the order of the stabiliser. Independent actions on two fragments com
 multiplicatively, so pattern counts of a product of skeletons multiply.
 The statements concern finite group actions on finite sets only; weighted enumeration,
 infinite groups and continuous symmetry are outside the model.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (1 local field `nonempty_sites`; no parent).
+- **Physical idealizations**: Site colorings are identified along the action of the chosen
+  symmetry group.
+- **Validity regime**: Finite groups and finite site sets give dimensionless cardinalities. The
+  packaged example assumes a nonempty set.
+- **Failure modes**: A smaller symmetry group can split one orbit into several distinguishable
+  patterns.
+- **Regime-independent results**: The identity fixes the entire set, including the empty case.
 -/
 
 namespace ChemPaperLib.Structure.BurnsideOrbits
@@ -33,13 +49,13 @@ local instance instMulActionProd {G H X Y : Type*} [Monoid G] [Monoid H]
   smul p q := (p.1 • q.1, p.2 • q.2)
   one_smul q := by
     obtain ⟨a, b⟩ := q
-    show ((1 : G) • a, (1 : H) • b) = (a, b)
+    change ((1 : G) • a, (1 : H) • b) = (a, b)
     rw [one_smul, one_smul]
   mul_smul p q r := by
     obtain ⟨g₁, g₂⟩ := p
     obtain ⟨h₁, h₂⟩ := q
     obtain ⟨a, b⟩ := r
-    show ((g₁ * h₁) • a, (g₂ * h₂) • b) = (g₁ • (h₁ • a), g₂ • (h₂ • b))
+    change ((g₁ * h₁) • a, (g₂ * h₂) • b) = (g₁ • (h₁ • a), g₂ • (h₂ • b))
     rw [mul_smul, mul_smul]
 
 /-- Number of colourings of the site set `X` fixed by a group element `g`. -/
@@ -87,9 +103,10 @@ theorem orbit_card_eq_card_div_stabilizer {G X : Type*} [Group G] [MulAction G X
   · rw [mul_comm]
     exact h
 
-theorem stabilizer_card_dvd {G X : Type*} [Group G] [MulAction G X] [Fintype G] [Fintype X]
-    (x : X) : Fintype.card (stabilizer G x) ∣ Fintype.card G :=
-  ⟨Fintype.card (orbit G x), by
+theorem stabilizer_card_dvd {G X : Type*} [Group G] [MulAction G X] [Fintype G] [Finite X]
+    (x : X) : Fintype.card (stabilizer G x) ∣ Fintype.card G := by
+  let := Fintype.ofFinite X
+  exact ⟨Fintype.card (orbit G x), by
     rw [mul_comm]
     exact (MulAction.card_orbit_mul_card_stabilizer_eq_card_group G x).symm⟩
 
@@ -109,7 +126,7 @@ theorem burnside_average {G X : Type*} [Group G] [MulAction G X] [Fintype G] [Fi
   have hG' : (Fintype.card G : ℚ) ≠ 0 := by exact_mod_cast hG.ne'
   rw [orbitCount_mul_card_eq_fixedPointSum, Nat.cast_mul, mul_div_cancel_right₀ _ hG']
 
-theorem orbitCount_pos {G X : Type*} [Group G] [MulAction G X] [Fintype G] [Fintype X]
+theorem orbitCount_pos {G X : Type*} [Group G] [MulAction G X] [Fintype X]
     (hX : Nonempty X) : 0 < orbitCount G X := by
   unfold orbitCount
   exact Fintype.card_pos_iff.mpr ⟨Quotient.mk'' hX.some⟩
@@ -119,7 +136,7 @@ theorem fixedBy_prod {G H X Y : Type*} [Group G] [Group H] [MulAction G X] [MulA
     fixedBy (X × Y) (g, h) = fixedBy X g ×ˢ fixedBy Y h := by
   ext p
   obtain ⟨a, b⟩ := p
-  show ((g, h) • (a, b) = (a, b)) ↔ (g • a = a ∧ h • b = b)
+  change ((g, h) • (a, b) = (a, b)) ↔ (g • a = a ∧ h • b = b)
   rw [show ((g, h) • (a, b) : X × Y) = (g • a, h • b) from rfl, Prod.mk.injEq]
 
 theorem orbit_prod {G H X Y : Type*} [Group G] [Group H] [MulAction G X] [MulAction H Y]
@@ -131,11 +148,11 @@ theorem orbit_prod {G H X Y : Type*} [Group G] [Group H] [MulAction G X] [MulAct
     exact ⟨⟨g, rfl⟩, ⟨h, rfl⟩⟩
   · rintro ⟨⟨g, hg⟩, ⟨h, hh⟩⟩
     refine ⟨g, h, ?_⟩
-    show (g • x, h • y) = p
+    change (g • x, h • y) = p
     rw [hg, hh]
 
 theorem card_orbit_prod {G H X Y : Type*} [Group G] [Group H] [MulAction G X] [MulAction H Y]
-    [Fintype G] [Fintype H] [Fintype X] [Fintype Y] (x : X) (y : Y) :
+    [Fintype X] [Fintype Y] (x : X) (y : Y) :
     Fintype.card (orbit (G × H) (x, y)) =
       Fintype.card (orbit G x) * Fintype.card (orbit H y) := by
   rw [Set.fintypeCard_eq_ncard, orbit_prod, Set.ncard_prod, ← Set.fintypeCard_eq_ncard,
@@ -145,7 +162,7 @@ theorem mem_stabilizer_prod {G H X Y : Type*} [Group G] [Group H] [MulAction G X
     [MulAction H Y] (g : G) (h : H) (x : X) (y : Y) :
     ((g, h) ∈ stabilizer (G × H) (x, y)) ↔
       (g ∈ stabilizer G x ∧ h ∈ stabilizer H y) := by
-  show ((g, h) • (x, y) = (x, y)) ↔ (g • x = x ∧ h • y = y)
+  change ((g, h) • (x, y) = (x, y)) ↔ (g • x = x ∧ h • y = y)
   rw [show ((g, h) • (x, y) : X × Y) = (g • x, h • y) from rfl, Prod.mk.injEq]
 
 theorem fixedPointSum_prod {G H X Y : Type*} [Group G] [Group H] [MulAction G X]
@@ -158,8 +175,10 @@ theorem fixedPointSum_prod {G H X Y : Type*} [Group G] [Group H] [MulAction G X]
   simp only [fixedPointCount, fixedBy_prod, Set.fintypeCard_eq_ncard, Set.ncard_prod]
 
 theorem orbitCount_prod {G H X Y : Type*} [Group G] [Group H] [MulAction G X] [MulAction H Y]
-    [Fintype G] [Fintype H] [Fintype X] [Fintype Y] :
+    [Finite G] [Finite H] [Fintype X] [Fintype Y] :
     orbitCount (G × H) (X × Y) = orbitCount G X * orbitCount H Y := by
+  let := Fintype.ofFinite G
+  let := Fintype.ofFinite H
   have hGH : fixedPointSum (G × H) (X × Y) =
       orbitCount (G × H) (X × Y) * (Fintype.card G * Fintype.card H) := by
     rw [orbitCount_mul_card_eq_fixedPointSum, Fintype.card_prod]

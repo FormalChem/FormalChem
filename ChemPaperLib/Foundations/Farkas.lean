@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.LinearAlgebra.Matrix.Integer
 import Mathlib.Topology.Instances.RealVectorSpace
@@ -139,9 +144,11 @@ theorem farkas_eq (A : Matrix ι κ ℝ) (b : ι → ℝ) :
       ∀ y : ι → ℝ, (∀ j, 0 ≤ (Aᵀ *ᵥ y) j) → 0 ≤ dotProduct y b :=
   orderedFarkas A b
 
+omit [Fintype ι] in
 /-- Every finitely generated cone in real coordinate space is closed. -/
-theorem isClosed_nonnegImage (A : Matrix ι κ ℝ) :
+theorem isClosed_nonnegImage [Finite ι] (A : Matrix ι κ ℝ) :
     IsClosed {b | ∃ x : κ → ℝ, (∀ j, 0 ≤ x j) ∧ A *ᵥ x = b} := by
+  let := Fintype.ofFinite ι
   simp_rw [farkas_eq]
   simp_rw [Set.ofPred_forall]
   apply isClosed_iInter
@@ -175,11 +182,13 @@ theorem farkas_le (A : Matrix ι κ ℝ) (b : ι → ℝ) :
   simp [B, transpose_fromCols, fromRows_mulVec, Sum.forall]
   grind
 
+omit [Fintype ι] in
 /-- Rational data with a feasible real nonnegative solution have a feasible
 rational solution: a rational separating normal would also separate over ℝ. -/
-private theorem rationalFeasible (A : Matrix ι κ ℚ) (b : ι → ℚ)
+private theorem rationalFeasible [Finite ι] (A : Matrix ι κ ℚ) (b : ι → ℚ)
     (h : ∃ x : κ → ℝ, (∀ j, 0 ≤ x j) ∧ A.map Rat.cast *ᵥ x = fun i => (b i : ℝ)) :
     ∃ q : κ → ℚ, (∀ j, 0 ≤ q j) ∧ A *ᵥ q = b := by
+  let := Fintype.ofFinite ι
   apply (orderedFarkas A b).2
   intro y hy
   have hr := (farkas_eq _ _).1 h (fun i => (y i : ℝ)) (by
@@ -190,12 +199,14 @@ private theorem rationalFeasible (A : Matrix ι κ ℚ) (b : ι → ℚ)
   change 0 ≤ ∑ i, y i * b i
   exact_mod_cast hr
 
+omit [Fintype ι] in
 /-- Transfer feasibility inside a rational box. The two blocks of unknowns
 are the distances from the lower and upper faces of the box. -/
-private theorem rationalKernelInBox (A : Matrix ι κ ℚ) (l u : κ → ℚ) (x : κ → ℝ)
+private theorem rationalKernelInBox [Finite ι] (A : Matrix ι κ ℚ) (l u : κ → ℚ) (x : κ → ℝ)
     (hl : ∀ j, (l j : ℝ) ≤ x j) (hu : ∀ j, x j ≤ (u j : ℝ))
     (hAx : A.map Rat.cast *ᵥ x = 0) :
     ∃ q : κ → ℚ, (∀ j, l j ≤ q j ∧ q j ≤ u j) ∧ A *ᵥ q = 0 := by
+  let := Fintype.ofFinite ι
   classical
   let B : Matrix (ι ⊕ κ) (κ ⊕ κ) ℚ := fromBlocks A 0 1 1
   let b : ι ⊕ κ → ℚ := Sum.elim (-(A *ᵥ l)) (u - l)
@@ -227,10 +238,11 @@ private theorem rationalKernelInBox (A : Matrix ι κ ℚ) (l u : κ → ℚ) (x
   change l j ≤ z (.inl j) + l j ∧ z (.inl j) + l j ≤ u j
   exact ⟨le_add_of_nonneg_left (hz _), by linarith [hz (.inr j), hzB j]⟩
 
+omit [Fintype ι] in
 /-- Rational points approximate a nonnegative real kernel vector on its
 exact support. The rational box fixes every coordinate outside that support
 to zero and has a strictly positive lower bound on each supported coordinate. -/
-theorem exists_rat_kernel_approx (A : Matrix ι κ ℤ) (x : κ → ℝ)
+theorem exists_rat_kernel_approx [Finite ι] (A : Matrix ι κ ℤ) (x : κ → ℝ)
     (hx : ∀ j, 0 ≤ x j) (hAx : A.map Int.cast *ᵥ x = 0) (ε : ℝ) (hε : 0 < ε) :
     ∃ q : κ → ℚ, (∀ j, 0 ≤ q j) ∧ (∀ j, 0 < q j ↔ 0 < x j) ∧
       (A.map Int.cast) *ᵥ q = 0 ∧ ∀ j, |(q j : ℝ) - x j| < ε := by
@@ -260,18 +272,20 @@ theorem exists_rat_kernel_approx (A : Matrix ι κ ℤ) (x : κ → ℝ)
     have hhi : (q j : ℝ) ≤ u j := by exact_mod_cast (hbox j).2
     exact abs_lt.mpr ⟨by linarith [hlow j], by linarith [hupp j]⟩
 
+omit [Fintype ι] in
 /-- A rational kernel witness with precisely the positive coordinates of the
 given real witness. -/
-theorem exists_rat_kernel_pos_of_real (A : Matrix ι κ ℤ) (x : κ → ℝ)
+theorem exists_rat_kernel_pos_of_real [Finite ι] (A : Matrix ι κ ℤ) (x : κ → ℝ)
     (hx : ∀ j, 0 ≤ x j) (hAx : A.map Int.cast *ᵥ x = 0) :
     ∃ q : κ → ℚ, (∀ j, 0 ≤ q j) ∧ (∀ j, 0 < q j ↔ 0 < x j) ∧
       (A.map Int.cast) *ᵥ q = 0 := by
   obtain ⟨q, hq, hs, hker, _⟩ := exists_rat_kernel_approx A x hx hAx 1 one_pos
   exact ⟨q, hq, hs, hker⟩
 
+omit [Fintype ι] in
 /-- Clearing a single positive common denominator preserves the support and
 gives the row identities in ℤ. -/
-theorem exists_nat_kernel_pos_of_real (A : Matrix ι κ ℤ) (x : κ → ℝ)
+theorem exists_nat_kernel_pos_of_real [Finite ι] (A : Matrix ι κ ℤ) (x : κ → ℝ)
     (hx : ∀ j, 0 ≤ x j) (hAx : A.map Int.cast *ᵥ x = 0) :
     ∃ k : κ → ℕ, (∀ j, 0 < k j ↔ 0 < x j) ∧
       ∀ i, ∑ j, A i j * (k j : ℤ) = 0 := by

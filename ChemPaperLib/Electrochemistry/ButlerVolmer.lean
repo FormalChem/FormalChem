@@ -1,5 +1,14 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.Ring
+
+/-!
+# Butler–Volmer reaction rates
+-/
 
 namespace ChemPaperLib.Electrochemistry
 
@@ -8,8 +17,10 @@ noncomputable section
 theorem hasDerivAt_real_exp (x : ℝ) : HasDerivAt Real.exp (Real.exp x) x :=
   Real.hasDerivAt_exp x
 
+/-- Forward Butler–Volmer rate coefficient at overpotential `eta`. -/
 def bvForward (k0 alpha f eta : ℝ) := k0 * Real.exp (alpha * f * eta)
 
+/-- Reverse Butler–Volmer rate coefficient at overpotential `eta`. -/
 def bvReverse (k0 alpha f eta : ℝ) := k0 * Real.exp (-(1 - alpha) * f * eta)
 
 theorem bvForward_pos {k0 : ℝ} (hk : 0 < k0) (alpha f eta : ℝ) :

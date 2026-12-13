@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Tactic
@@ -18,6 +23,19 @@ constants, since each affinity is the slope of the single-component isotherm at 
 
 The model treats surface coverages for an ideal gas mixture with independent adsorption on
 identical sites. It excludes lateral interactions, adsorbate ordering and multisite adsorption.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (8 local fields — `K1`, `K1_pos`, `K2`, `K2_pos`,
+  `p1`, `p1_pos`, `p2`, `p2_pos`; no parent).
+- **Physical idealizations**: Two species adsorb reversibly on the same homogeneous sites without
+  lateral interactions.
+- **Validity regime**: Positive dimensionless products `K1 * p1` and `K2 * p2` give interior
+  coverages.
+- **Failure modes**: Zero pressure of one species removes its coverage and may make a selectivity
+  ratio undefined.
+- **Regime-independent results**: For nonzero common denominator and `K2 * p2 ≠ 0`, the ratio
+  of coverages is `K1 * p1 / (K2 * p2)` independently of the vacancy fraction.
 -/
 
 namespace ChemPaperLib.SurfaceAndCatalysis.CompetitiveLangmuir
@@ -55,12 +73,16 @@ def pressureVector (p1 p2 : ℝ) : Fin 2 → ℝ := ![p1, p2]
 
 /-- Data for two species competing on one homogeneous site type. -/
 structure ModelAssumptions where
+  /-- Adsorption equilibrium constant of the first species. -/
   K1 : ℝ
   K1_pos : 0 < K1
+  /-- Adsorption equilibrium constant of the second species. -/
   K2 : ℝ
   K2_pos : 0 < K2
+  /-- Partial pressure of the first species. -/
   p1 : ℝ
   p1_pos : 0 < p1
+  /-- Partial pressure of the second species. -/
   p2 : ℝ
   p2_pos : 0 < p2
 

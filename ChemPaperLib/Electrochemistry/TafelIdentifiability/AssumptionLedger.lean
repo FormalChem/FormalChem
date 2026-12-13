@@ -1,7 +1,16 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.VHModel
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.ECModel
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.FrumkinModel
+
+/-!
+# Assumptions for Tafel identifiability
+-/
 
 namespace ChemPaperLib.Electrochemistry.TafelIdentifiability.AssumptionLedger
 
@@ -10,31 +19,44 @@ open scoped Topology
 
 noncomputable section
 
+/-- Transfer coefficient equal to one half. -/
 def SymmetricBarrier (β : ℝ) : Prop := β = 1 / 2
+/-- Vanishing lateral interaction parameter. -/
 def IdealLangmuir (g : ℝ) : Prop := g = 0
+/-- Upper bound on the occupied fraction. -/
 def LowCoverageBound (θ ε : ℝ) : Prop := θ ≤ ε
+/-- Upper bound on the vacant fraction. -/
 def HighCoverageBound (θ ε : ℝ) : Prop := 1 - θ ≤ ε
+/-- Interior coverage window with positive interaction and margin. -/
 def TemkinWindow (g θ δ : ℝ) : Prop := 0 < g ∧ 0 < δ ∧ δ ≤ θ ∧ θ ≤ 1 - δ
 
 private abbrev vhDen (p : VHParams) (c η : ℝ) :=
   c * vhK1p p η + vhK1m p η + c * vhK2p p η
 
+/-- Upper bound on the normalized forward Volmer contribution. -/
 def VHLowCoverageWeight (p : VHParams) (c η ε : ℝ) : Prop :=
   c * vhK1p p η / vhDen p c η ≤ ε
 
+/-- Upper bound on the normalized forward Heyrovsky contribution. -/
 def VHFastPreExchangeWeight (p : VHParams) (c η ε : ℝ) : Prop :=
   c * vhK2p p η / vhDen p c η ≤ ε
 
+/-- Small combined weight of both Volmer terms. -/
 def VHVolmerDominance (p : VHParams) (c η ε : ℝ) : Prop :=
   (c * vhK1p p η + vhK1m p η) / vhDen p c η ≤ ε
 
+/-- Small combined weight of reverse Volmer and forward Heyrovsky terms. -/
 def VHHexSatDominance (p : VHParams) (c η ε : ℝ) : Prop :=
   (vhK1m p η + c * vhK2p p η) / vhDen p c η ≤ ε
 
+/-- Small forward adsorption and chemical loss relative to the total irreversible EC
+  denominator. -/
 def ECQuasiEquilibriumLowCov (p : ECParams) (c η ε : ℝ) : Prop :=
   (c * ecK1p p η + p.kc) / (c * ecK1p p η + ecK1m p η + p.kc) ≤ ε
 
+/-- Exponential bound on the reverse branch in terms of transfer count and tolerance. -/
 def NegligibleBackReaction (n f η ε : ℝ) : Prop := Real.exp (-n * f * η) ≤ ε / (n + ε)
+/-- Bound on the kinetic current as a fraction of the sum of kinetic and limiting currents. -/
 def SmallMassTransportFraction (jk jL ε : ℝ) : Prop := jk / (jk + jL) ≤ ε
 
 private theorem vhDen_pos (p : VHParams) {c η : ℝ} (hc : 0 < c) : 0 < vhDen p c η :=
@@ -207,9 +229,9 @@ private theorem exists_window_scale {f η₁ η₂ ε : ℝ} (hf : 0 < f) (hη�
       2 * (t * Real.exp (1 / 2 * f * η)) + t < ε * Real.exp (-(1 / 2) * f * η) := by
   let E := Real.exp (1 / 2 * f * η₂)
   let B := Real.exp (-(1 / 2) * f * η₂)
-  have hE : 0 < E := Real.exp_pos _
+  have _hE : 0 < E := Real.exp_pos _
   have hB : 0 < B := Real.exp_pos _
-  have hd : 0 < 2 * E + 1 := by positivity
+  have _hd : 0 < 2 * E + 1 := by positivity
   let t := min 1 (ε * B / (2 * (2 * E + 1)))
   have ht : 0 < t := lt_min zero_lt_one (by positivity)
   refine ⟨t, ht, min_le_left .., fun η hη => ?_⟩
@@ -255,8 +277,8 @@ theorem consistent_window_ec_60 {f cEq η₁ η₂ εr εk : ℝ} (hf : 0 < f) (
   let a := t * Real.exp (1 / 2 * f * η)
   let b := Real.exp (-(1 / 2) * f * η)
   have ha : 0 < a := mul_pos ht (Real.exp_pos _)
-  have hb : 0 < b := Real.exp_pos _
-  have hat : t ≤ a := le_mul_of_one_le_right ht.le hE
+  have _hb : 0 < b := Real.exp_pos _
+  have _hat : t ≤ a := le_mul_of_one_le_right ht.le hE
   have hatt : t * t ≤ t := mul_le_of_le_one_right ht.le ht₁
   have hA : cEq * ecK1p p η = a := by
     change cEq * (t / cEq * Real.exp (1 / 2 * f * η)) = _
@@ -292,7 +314,8 @@ theorem consistent_window_vh_40 {f cEq η₁ η₂ εr εk : ℝ} (hf : 0 < f) (
         |apparentAlpha f (vhSteadyCurrent p cEq) η - 3 / 2| < εr + εk := by
   obtain ⟨t, ht, ht₁, hwindow⟩ := exists_window_scale (η₂ := η₂) hf hη₁ hk
   let p : VHParams := ⟨t / cEq, 1, t / cEq, t * t, 1 / 2, 1 / 2, f, div_pos ht hc,
-    zero_lt_one, div_pos ht hc, mul_pos ht ht, by norm_num, by norm_num, by norm_num, by norm_num, hf⟩
+    zero_lt_one, div_pos ht hc,
+        mul_pos ht ht, by norm_num, by norm_num, by norm_num, by norm_num, hf⟩
   have hbal : p.ThermodynamicallyConsistent cEq := ⟨hc, by
     change cEq ^ 2 * (t / cEq) * (t / cEq) = 1 * (t * t)
     field_simp⟩

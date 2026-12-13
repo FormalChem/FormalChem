@@ -1,6 +1,28 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Electrochemistry.TafelIdentifiability.Foundations
 import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+/-!
+# Volmer–Tafel kinetics
+
+## ModelAssumptions
+
+- **Premise structure**: `VTParams` (11 local fields — `k1p0`, `k1m0`, `kT`, `β1`, `f`,
+  `k1p0_pos`, `k1m0_pos`, `kT_pos`, `β1_pos`, `β1_lt_one`, `f_pos`; no parent).
+- **Physical idealizations**: Reversible Volmer adsorption supplies a quadratic irreversible
+  recombination step.
+- **Validity regime**: Positive concentration and rates with transfer coefficient in `(0,1)`
+  select an interior root.
+- **Failure modes**: With no recombination the quadratic term disappears and the recombination
+  current vanishes.
+- **Regime-independent results**: The two-site consumption factor relates current to the squared
+  coverage independently of quasi-equilibrium.
+-/
 
 namespace ChemPaperLib.Electrochemistry.TafelIdentifiability.VTModel
 
@@ -9,11 +31,17 @@ open scoped Topology
 
 noncomputable section
 
+/-- Volmer reference coefficients, recombination rate and bias parameters. -/
 structure VTParams where
+  /-- Reference forward Volmer coefficient. -/
   k1p0 : ℝ
+  /-- Reference reverse Volmer coefficient. -/
   k1m0 : ℝ
+  /-- Tafel recombination coefficient. -/
   kT : ℝ
+  /-- Volmer transfer coefficient. -/
   β1 : ℝ
+  /-- Inverse voltage scale. -/
   f : ℝ
   k1p0_pos : 0 < k1p0
   k1m0_pos : 0 < k1m0
@@ -22,18 +50,23 @@ structure VTParams where
   β1_lt_one : β1 < 1
   f_pos : 0 < f
 
+/-- Forward Volmer rate coefficient. -/
 def vtK1p (p : VTParams) := bvForward p.k1p0 p.β1 p.f
 
+/-- Reverse Volmer rate coefficient. -/
 def vtK1m (p : VTParams) := bvReverse p.k1m0 p.β1 p.f
 
+/-- Net adsorption minus consumption of two adsorbates per recombination. -/
 def vtBalanceResidual (p : VTParams) (c η θ : ℝ) : ℝ :=
   c * vtK1p p η * (1 - θ) - vtK1m p η * θ - 2 * p.kT * θ ^ 2
 
+/-- Physical quadratic root of the steady coverage balance. -/
 def vtSteadyTheta (p : VTParams) (c η : ℝ) : ℝ :=
   let a := c * vtK1p p η
   let b := vtK1m p η
   2 * a / ((a + b) + Real.sqrt ((a + b) ^ 2 + 8 * p.kT * a))
 
+/-- Twice the recombination rate at steady coverage. -/
 def vtSteadyCurrent (p : VTParams) (c η : ℝ) : ℝ :=
   2 * p.kT * (vtSteadyTheta p c η) ^ 2
 
@@ -74,7 +107,8 @@ theorem vtSteadyTheta_mem_Ioo : vtSteadyTheta p c η ∈ Set.Ioo 0 1 := by
   refine ⟨ht, ?_⟩
   by_contra! h
   linarith [mul_nonpos_of_nonneg_of_nonpos ha.le (sub_nonpos.mpr h),
-    mul_pos hb ht, mul_nonneg (by linarith [p.kT_pos] : 0 ≤ 2 * p.kT) (sq_nonneg (vtSteadyTheta p c η))]
+    mul_pos hb ht, mul_nonneg (by linarith [p.kT_pos] :
+        0 ≤ 2 * p.kT) (sq_nonneg (vtSteadyTheta p c η))]
 
 theorem vtSteadyTheta_openSimplex :
     OpenSimplex (Option (Fin 1)) (withVacancy (fun _ : Fin 1 => vtSteadyTheta p c η)) := by
@@ -102,7 +136,8 @@ omit hc
 
 private theorem hasDerivAt_forward :
     HasDerivAt (fun x => c * vtK1p p x) (p.β1 * p.f * (c * vtK1p p η)) η := by
-  apply (((hasDerivAt_const_mul (x := η) (p.β1 * p.f)).exp.const_mul p.k1p0).const_mul c).congr_deriv
+  apply (((hasDerivAt_const_mul (x := η)
+    (p.β1 * p.f)).exp.const_mul p.k1p0).const_mul c).congr_deriv
   unfold vtK1p bvForward
   ring
 
@@ -170,9 +205,11 @@ theorem apparentAlpha_vtSteadyCurrent :
 
 omit hc
 
+/-- Langmuir coverage under Volmer quasi-equilibrium. -/
 def vtQETheta (K0 c f η : ℝ) : ℝ :=
   LangmuirIsotherm.coverage (K0 * Real.exp (f * η)) c
 
+/-- Recombination current under Volmer quasi-equilibrium. -/
 def vtQECurrent (kT K0 c f η : ℝ) : ℝ :=
   2 * kT * (vtQETheta K0 c f η) ^ 2
 
@@ -275,7 +312,8 @@ theorem vtSteadyTheta_lt_qe :
     vtSteadyTheta p c η < vtQETheta (p.k1p0 / p.k1m0) c p.f η := by
   apply sub_pos.mp
   rw [qe_difference p hc η]
-  exact div_pos (vtSteadyCurrent_pos p hc η) (add_pos (mul_pos hc (forward_pos p η)) (reverse_pos p η))
+  exact div_pos (vtSteadyCurrent_pos p hc η) (add_pos
+      (mul_pos hc (forward_pos p η)) (reverse_pos p η))
 
 theorem vtSteadyTheta_qe_error_bound :
     vtQETheta (p.k1p0 / p.k1m0) c p.f η - vtSteadyTheta p c η ≤

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Structure.AdjacencySpectrum
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -192,13 +197,15 @@ private def readDirections (p : Perm V) {F : Finset (Finset (Perm V))}
     (h : components p = F) : Orientations F :=
   fun t => ⟨factorAt p t.val (h ▸ t.prop), by
     have hh := (factorAt_spec p t.val (h ▸ t.prop)).2
-    exact (congrArg (fun D => factorAt p t.val (h ▸ t.prop) ∈ D) hh).mp (Finset.mem_insert_self _ _)⟩
+    exact (congrArg (fun D =>
+        factorAt p t.val (h ▸ t.prop) ∈ D) hh).mp (Finset.mem_insert_self _ _)⟩
 
 private theorem chosen_directions {F : Finset (Finset (Perm V))} {p : Perm V}
     (h : components p = F) (o : Orientations F) (t : F) :
     directions (o t).val = t.val := by
   obtain ⟨c, _, hct⟩ := Finset.mem_image.mp (show t.val ∈ components p from h ▸ t.prop)
-  exact (directions_eq_of_mem (show (o t).val ∈ directions c from (congrArg (fun D => (o t).val ∈ D) hct).mpr (o t).prop)).trans hct
+  exact (directions_eq_of_mem (show (o t).val ∈ directions c from (congrArg (fun D =>
+      (o t).val ∈ D) hct).mpr (o t).prop)).trans hct
 
 private theorem reconstruct {p : Perm V} (o : Orientations (components p)) :
     ∃ q : Perm V, q.cycleFactorsFinset = univ.image (fun t => (o t).val) := by
@@ -238,7 +245,8 @@ def orientationEquiv (F : ↥(sachsFigures G)) :
     apply Subtype.ext
     apply cycleFactorsFinset_injective
     have covered (p : {p : ↥(orientedFigures G) // components p.val = F.val}) :
-        p.val.val.cycleFactorsFinset = univ.image (fun t => (readDirections p.val.val p.prop t).val) := by
+        p.val.val.cycleFactorsFinset = univ.image (fun t =>
+            (readDirections p.val.val p.prop t).val) := by
       ext c
       constructor
       · intro hc
@@ -258,7 +266,8 @@ def orientationEquiv (F : ↥(sachsFigures G)) :
     have hf : components q = components p := by
       rw [components, hq', image_image]
       ext t
-      simp only [mem_image, mem_univ, true_and, Function.comp_apply, chosen_directions (p := p) rfl o]
+      simp only [mem_image, mem_univ, true_and, Function.comp_apply,
+          chosen_directions (p := p) rfl o]
       exact ⟨fun ⟨u, hu⟩ => hu ▸ u.prop, fun ht => ⟨⟨t, ht⟩, rfl⟩⟩
     refine ⟨⟨⟨q, supported_of_components_eq G hf hp⟩, hf⟩, ?_⟩
     funext t
@@ -478,7 +487,8 @@ private def matesEquivFigures : MatePerm G ≃
       simp [F, hz]
     apply Subtype.ext
     apply Subtype.ext
-    exact card_le_one.mp hcard.le _ (mem_filter.mpr ⟨p.val.prop, h⟩) _ (mem_filter.mpr ⟨q.val.prop, rfl⟩)
+    exact card_le_one.mp hcard.le _ (mem_filter.mpr ⟨p.val.prop,
+        h⟩) _ (mem_filter.mpr ⟨q.val.prop, rfl⟩)
   · rintro ⟨F, hF⟩
     obtain ⟨hs, hz⟩ := mem_filter.mp hF
     obtain ⟨p, hp, rfl⟩ := mem_image.mp hs
@@ -529,7 +539,8 @@ theorem acyclic_figure {F : Finset (Finset (Perm V))} (ha : G.IsAcyclic)
   have he := (mem_filter.mp hp).2
   have htwo (c : Perm V) (hc : c ∈ p.cycleFactorsFinset) : c.support.card = 2 := by
     have hle := (mem_cycleFactorsFinset_iff.mp hc).1.two_le_card_support
-    have hcopy := cycleGraph_isContained_of_isCycleOn (isCycleOn_support_of_mem_cycleFactorsFinset hc)
+    have hcopy := cycleGraph_isContained_of_isCycleOn
+        (isCycleOn_support_of_mem_cycleFactorsFinset hc)
       (fun x => (he x).symm)
     by_contra! h
     exact isAcyclic_iff_free_cycleGraph.mp ha _ (by omega) hcopy
@@ -666,14 +677,15 @@ omit [Fintype V] in
 private theorem small_minor_3 (s : Finset V) (hs : s.card = 3) :
     ((G.induce (s : Set V)).adjMatrix ℝ).det = if G.IsNClique 3 s then 2 else 0 := by
   let e := (Fintype.equivFinOfCardEq ((Fintype.card_coe s).trans hs)).symm
-  have he : G.IsNClique 3 s ↔ G.Adj (e 0).val (e 1).val ∧ G.Adj (e 0).val (e 2).val ∧ G.Adj (e 1).val (e 2).val := by
+  have he : G.IsNClique 3 s ↔ G.Adj (e 0).val (e 1).val ∧
+      G.Adj (e 0).val (e 2).val ∧ G.Adj (e 1).val (e 2).val := by
     rw [clique_on_indices G s hs e]
     constructor
     · intro h
       exact ⟨h 0 1 (by decide), h 0 2 (by decide), h 1 2 (by decide)⟩
     · intro h i j hij
       obtain ⟨h01, h02, h12⟩ := h
-      fin_cases i <;> fin_cases j <;> simp_all [adj_comm] <;> exact h01.symm
+      fin_cases i <;> fin_cases j <;> simp_all [h01.symm, adj_comm]
   rw [← det_submatrix_equiv_self e, det_fin_three, if_congr he rfl rfl]
   simp only [submatrix_apply, adjMatrix_apply, induce_adj, SimpleGraph.irrefl, ite_false]
   by_cases h01 : G.Adj (e 0).val (e 1).val <;>
@@ -718,7 +730,8 @@ theorem coeff_sub_two_eq_neg_card_edges (hn : 2 ≤ Fintype.card V) :
     _ = ∑ s ∈ (univ : Finset V).powersetCard 2, if G.IsNClique 2 s then -1 else (0 : ℝ) := by
       refine sum_congr rfl fun s hs => ?_
       have hc := (mem_powersetCard.mp hs).2
-      rw [← signed_det_eq_figures, show Fintype.card ↥(s : Set V) = 2 from (Fintype.card_coe _).trans hc,
+      rw [← signed_det_eq_figures,
+          show Fintype.card ↥(s : Set V) = 2 from (Fintype.card_coe _).trans hc,
         small_minor_2 G s hc]
       split <;> norm_num
     _ = _ := by rw [clique_indicator_sum, card_two_cliques]; ring
@@ -730,7 +743,8 @@ theorem coeff_sub_three_eq_neg_twice_triangles (hn : 3 ≤ Fintype.card V) :
     _ = ∑ s ∈ (univ : Finset V).powersetCard 3, if G.IsNClique 3 s then -2 else (0 : ℝ) := by
       refine sum_congr rfl fun s hs => ?_
       have hc := (mem_powersetCard.mp hs).2
-      rw [← signed_det_eq_figures, show Fintype.card ↥(s : Set V) = 3 from (Fintype.card_coe _).trans hc,
+      rw [← signed_det_eq_figures,
+          show Fintype.card ↥(s : Set V) = 3 from (Fintype.card_coe _).trans hc,
         small_minor_3 G s hc]
       split <;> norm_num
     _ = _ := by rw [clique_indicator_sum]; ring
@@ -818,16 +832,19 @@ theorem benzene_charPoly : charPoly (cycleGraph 6) = X ^ 6 - 6 * X ^ 4 + 9 * X ^
   simp only [Matrix.det_succ_row_zero (n := 4), Fin.sum_univ_succ, submatrix_apply]
   simp (config := {decide := true}) only [charmatrix_apply, diagonal_apply, adjMatrix_apply,
     ite_true, ite_false, map_zero, map_one, sub_zero, zero_sub, zero_mul, mul_zero, zero_add]
-  simp only [Matrix.det_succ_row_zero (n := 3), Fin.sum_univ_succ, submatrix_apply, Matrix.det_fin_three]
+  simp only [Matrix.det_succ_row_zero (n := 3), Fin.sum_univ_succ,
+      submatrix_apply, Matrix.det_fin_three]
   norm_num (config := {decide := true})
     [charmatrix_apply, diagonal_apply, adjMatrix_apply, Fin.succAbove, submatrix_apply]
   ring
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 900000 in
+-- Enumerating all partner involutions on six vertices by reduction needs extra resources.
 /-- The two alternating sets of three benzene bonds are its two Kekulé structures.
 The kernel enumerates the partner involutions on the six carbon atoms. -/
-theorem benzene_perfect_matchings : Nat.card {M : (cycleGraph 6).Subgraph // M.IsPerfectMatching} = 2 := by
+theorem benzene_perfect_matchings : Nat.card {M :
+    (cycleGraph 6).Subgraph // M.IsPerfectMatching} = 2 := by
   rw [perfect_matching_count]
   decide
 
@@ -889,7 +906,8 @@ theorem coulson_integral_identity :
   simp_rw [integral_sq_div_sq_add_sq]
   rw [← Finset.mul_sum, piEnergy, one_div, ← mul_assoc, inv_mul_cancel₀ Real.pi_ne_zero, one_mul]
 
-/-- Real-part / logarithmic-derivative form of a single Coulson summand. Writing `χ'/χ = ∑ⱼ 1/(z−λⱼ)`
+/-- Real-part / logarithmic-derivative form of a single Coulson summand. Writing
+`χ'/χ = ∑ⱼ 1/(z−λⱼ)`
 for the characteristic polynomial, the term `1 − (iy)/(iy − λ)` has real part `λ²/(y² + λ²)`, so
 the Coulson integrand `∑ⱼ λⱼ²/(y² + λⱼ²)` equals `Re(n − iy·χ'(iy)/χ(iy))`. -/
 theorem coulson_summand_re {a y : ℝ} (hy : y ≠ 0) :
@@ -902,7 +920,7 @@ theorem coulson_summand_re {a y : ℝ} (hy : y ≠ 0) :
   rw [Complex.sub_re, Complex.one_re, Complex.div_re, hsq]
   simp only [Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im, Complex.I_re,
     Complex.I_im, Complex.ofReal_re, Complex.ofReal_im]
-  field_simp
+  field_simp [hne.ne']
   ring
 
 /-- **Resolvent (logarithmic-derivative) form of the Coulson integrand.** For `y ≠ 0` the Coulson
@@ -911,7 +929,8 @@ theorem coulson_logDeriv_re {y : ℝ} (hy : y ≠ 0) :
     ((Fintype.card V : ℂ) -
         ∑ i, Complex.I * (y : ℂ) / (Complex.I * y - (eigenvalue G i))).re
       = ∑ i, (eigenvalue G i) ^ 2 / (y ^ 2 + (eigenvalue G i) ^ 2) := by
-  rw [Complex.sub_re, Complex.natCast_re, Complex.re_sum, show (Fintype.card V : ℝ) = ∑ _ : V, (1 : ℝ) by simp, ← Finset.sum_sub_distrib]
+  rw [Complex.sub_re, Complex.natCast_re, Complex.re_sum,
+    show (Fintype.card V : ℝ) = ∑ _ : V, (1 : ℝ) by simp, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h := coulson_summand_re (a := eigenvalue G i) hy
   rw [Complex.sub_re, Complex.one_re] at h

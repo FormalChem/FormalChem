@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Foundations.Units
 import ChemPaperLib.StatisticalMechanics.Equipartition
@@ -347,7 +352,7 @@ private theorem modeHeatCapacity_eq_einsteinFactor (kB theta T : ℝ) :
 
 private theorem einsteinFactor_pos {x : ℝ} (hx : 0 < x) : 0 < einsteinFactor x := by
   have hexp : 1 < Real.exp x := Real.one_lt_exp_iff.2 hx
-  have hden : 0 < Real.exp x - 1 := by linarith
+  have _hden : 0 < Real.exp x - 1 := by linarith
   unfold einsteinFactor
   exact div_pos (mul_pos (by positivity) (Real.exp_pos x)) (by positivity)
 
@@ -628,8 +633,6 @@ private theorem continuousAt_modeHeatCapacity {kB T : ℝ} (hT : 0 < T) {theta0 
     Real.continuous_exp.continuousAt.comp hratio
   have hdencont : ContinuousAt (fun theta : ℝ => Real.exp (theta / T) - 1) theta0 :=
     hexp.sub continuousAt_const
-  have hinv : ContinuousAt (fun theta : ℝ => (Real.exp (theta / T) - 1)⁻¹) theta0 :=
-    hdencont.inv₀ hden
   have hpow : ContinuousAt (fun theta : ℝ => (theta / T) ^ 2) theta0 := hratio.pow 2
   have hden2 : ContinuousAt (fun theta : ℝ => (Real.exp (theta / T) - 1) ^ 2) theta0 :=
     hdencont.pow 2

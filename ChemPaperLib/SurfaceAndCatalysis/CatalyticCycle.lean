@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 FormalChem Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: FormalChem Contributors
+-/
 import ChemPaperLib.Kinetics.MassAction
 import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -19,6 +24,20 @@ detailed balance. Its magnitude is positive on both sides.
 
 Reference: I. Chorkendorff and J. W. Niemantsverdriet, Concepts of Modern
 Catalysis and Kinetics (2003), Wiley-VCH, Ch. 5.
+
+## ModelAssumptions
+
+- **Premise structure**: `ModelAssumptions` (14 local fields — `a`, `b`, `c`, `d`, `loading`, `x`,
+  `y`, `forwardOne_pos`, `reverseOne_pos`, `forwardTwo_pos`, `reverseTwo_pos`, `loading_pos`,
+  `siteBalance`, `fluxBalance`; no parent).
+- **Physical idealizations**: Fixed reservoirs give first-order steps around a closed catalyst
+  cycle.
+- **Validity regime**: Positive rate coefficients and loading give a well-defined steady
+  distribution. Rate control uses nonzero turnover.
+- **Failure modes**: At `a * c = b * d` the steady current vanishes and normalization by it is
+  singular.
+- **Regime-independent results**: Summing the site balances cancels internal transfers at any
+  loading.
 -/
 
 namespace ChemPaperLib.SurfaceAndCatalysis.CatalyticCycle
@@ -30,6 +49,7 @@ noncomputable section
 
 variable {n : Nat}
 
+/-- Cyclic index set with `n + 1` catalyst states. -/
 abbrev Sites (n : Nat) := Fin (n + 1)
 
 /-- Net mass-action flux along one cyclic edge. -/
@@ -173,7 +193,7 @@ def RealizesTOF (f b scale : Rates (Sites n)) (r : ℝ) : Prop :=
 
 /-- At unit multipliers this normalized partial derivative is the logarithmic
 sensitivity of the absolute rate to the multiplier of one reversible step. -/
-def rateControl {ι : Type*} [Fintype ι] [DecidableEq ι] (F : (ι → ℝ) → ℝ) (i : ι) : ℝ :=
+def rateControl {ι : Type*} [DecidableEq ι] (F : (ι → ℝ) → ℝ) (i : ι) : ℝ :=
   fderiv ℝ F 1 (Pi.single i 1) / F 1
 
 /-- Euler's identity, obtained by differentiating simultaneous scaling at one. -/
@@ -216,7 +236,8 @@ theorem steady_rate_unique {f b scale : Rates (Sites n)} {r q : ℝ}
     have := Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun k _ => h k)
     linarith only [this, hX, hY]
   let j := rot i
-  have along (m : Nat) : x ((rot : Sites n → Sites n)^[m] j) < y ((rot : Sites n → Sites n)^[m] j) := by
+  have along (m : Nat) : x ((rot : Sites n → Sites n)^[m] j)
+    < y ((rot : Sites n → Sites n)^[m] j) := by
     induction m with
     | zero => exact propagate i hi
     | succ m ih =>
@@ -266,13 +287,22 @@ theorem twoStep_campbell_sum {a b c d : ℝ} (h : rateSum a b c d ≠ 0)
   · intro t _
     rw [hbase, twoStep_scaling]
 
+/-- Two-state reversible cycle with positive rates, conserved loading and equal net step
+  fluxes. -/
 structure ModelAssumptions where
+  /-- Forward rate coefficient of step one. -/
   a : ℝ
+  /-- Reverse rate coefficient of step one. -/
   b : ℝ
+  /-- Forward rate coefficient of step two. -/
   c : ℝ
+  /-- Reverse rate coefficient of step two. -/
   d : ℝ
+  /-- Total catalyst site loading. -/
   loading : ℝ
+  /-- Amount in the first catalyst state. -/
   x : ℝ
+  /-- Amount in the second catalyst state. -/
   y : ℝ
   forwardOne_pos : 0 < a
   reverseOne_pos : 0 < b
