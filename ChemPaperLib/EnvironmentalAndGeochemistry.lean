@@ -1,0 +1,34 @@
+import ChemPaperLib.EnvironmentalAndGeochemistry.AquaticAndPourbaix
+import ChemPaperLib.EnvironmentalAndGeochemistry.AtmosphericAndBoxModels
+import ChemPaperLib.EnvironmentalAndGeochemistry.Bioaccumulation
+import ChemPaperLib.EnvironmentalAndGeochemistry.ContaminantTransport
+import ChemPaperLib.EnvironmentalAndGeochemistry.DarcyFlow
+import ChemPaperLib.EnvironmentalAndGeochemistry.DepositionVelocity
+import ChemPaperLib.EnvironmentalAndGeochemistry.FugacityModel
+import ChemPaperLib.EnvironmentalAndGeochemistry.GasParticlePartitioning
+import ChemPaperLib.EnvironmentalAndGeochemistry.GaussianPlume
+import ChemPaperLib.EnvironmentalAndGeochemistry.GeothermalConduction
+import ChemPaperLib.EnvironmentalAndGeochemistry.IsotopeMixing
+import ChemPaperLib.EnvironmentalAndGeochemistry.KohlerActivation
+import ChemPaperLib.EnvironmentalAndGeochemistry.LiebigMinimum
+import ChemPaperLib.EnvironmentalAndGeochemistry.MetalSpeciation
+import ChemPaperLib.EnvironmentalAndGeochemistry.MineralDissolution
+import ChemPaperLib.EnvironmentalAndGeochemistry.PhaseBoundaryClapeyron
+import ChemPaperLib.EnvironmentalAndGeochemistry.PhotolysisRate
+import ChemPaperLib.EnvironmentalAndGeochemistry.RadiativeForcing
+import ChemPaperLib.EnvironmentalAndGeochemistry.SilicateWeathering
+import ChemPaperLib.EnvironmentalAndGeochemistry.SolubilityProduct
+import ChemPaperLib.EnvironmentalAndGeochemistry.StreeterPhelps
+import ChemPaperLib.EnvironmentalAndGeochemistry.SurfaceComplexation
+import ChemPaperLib.EnvironmentalAndGeochemistry.TransientDiffusion
+
+/-!
+# EnvironmentalAndGeochemistry domain entry point
+
+Aggregate import for the `EnvironmentalAndGeochemistry` domain of `ChemPaperLib`. Importing this module
+brings exactly the domain's modules and their transitive `ChemPaperLib` dependencies;
+it does not import any other domain's modules directly.
+
+Library modules must never import an aggregate: aggregates are import sinks for downstream
+consumers only. `import ChemPaperLib` remains the whole-library entry point and is unchanged.
+-/

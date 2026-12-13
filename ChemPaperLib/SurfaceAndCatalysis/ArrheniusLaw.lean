@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Kinetics.ArrheniusLaw
 import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
 
@@ -8,16 +9,34 @@ At fixed pressure the rate is the elementary rate constant times the occupied
 site fraction. Differentiating the Langmuir isotherm gives a vacancy factor in
 its logarithmic sensitivity. The adsorption constant follows the integrated
 van 't Hoff law with signed adsorption enthalpy and constant prefactor.
+
+## ModelAssumptions
+
+- **Dimensions and positivity:** `R` (J·mol⁻¹·K⁻¹) and `T` (K) are positive inherited constants.
+  `A` (s⁻¹), `Ea` (J·mol⁻¹), `B` (Pa⁻¹), and `p` (Pa) are strictly positive, while adsorption
+  enthalpy `Hads` (J·mol⁻¹) is signed.
+- **Model choices:** Unimolecular surface rate given by `arrhenius A Ea R T` times Langmuir
+  coverage, with integrated van 't Hoff adsorption constant `arrhenius B Hads R T` and constant
+  Ea and Hads.
+- **Validity window:** Ideal single-site Langmuir adsorption at positive pressure and
+  temperature. The dimensionless loading K p interpolates between bare (K p ≪ 1) and saturated
+  (K p ≫ 1) limits.
+- **Failure modes:** Dropping Ea > 0 removes a hypothesis of `tenDegreeRatio_strictAntiOn`. The
+  identity `logRate_affine_inverseTemperature` still holds under A > 0 alone.
+- **Premise structure:** `ModelAssumptions` has nine local fields (`A`, `A_pos`, `Ea`, `Ea_pos`,
+  `B`, `B_pos`, `Hads`, `p`, `p_pos`), plus four inherited fields from `ThermalState`.
 -/
 
 namespace ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw
+
+open ChemPaperLib.Foundations.Premises (ThermalState)
 
 noncomputable section
 open Filter Topology
 open ChemPaperLib.Kinetics.ArrheniusLaw (arrhenius arrhenius_pos arrhenius_hasDerivAt)
 open LangmuirIsotherm (coverage coverage_pos)
 
-structure ModelAssumptions where
+structure ModelAssumptions extends ThermalState where
   A : ℝ
   A_pos : 0 < A
   Ea : ℝ
@@ -25,10 +44,6 @@ structure ModelAssumptions where
   B : ℝ
   B_pos : 0 < B
   Hads : ℝ
-  R : ℝ
-  R_pos : 0 < R
-  T : ℝ
-  T_pos : 0 < T
   p : ℝ
   p_pos : 0 < p
 

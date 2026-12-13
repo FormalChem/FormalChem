@@ -1,0 +1,40 @@
+import ChemPaperLib.StatisticalMechanics.BlockSpinRG
+import ChemPaperLib.StatisticalMechanics.BoltzmannGibbs
+import ChemPaperLib.StatisticalMechanics.BoseEinsteinCondensation
+import ChemPaperLib.StatisticalMechanics.BrownianLangevin
+import ChemPaperLib.StatisticalMechanics.ChemicalEquilibriumStatMech
+import ChemPaperLib.StatisticalMechanics.DebyeModel
+import ChemPaperLib.StatisticalMechanics.DensityOfStates
+import ChemPaperLib.StatisticalMechanics.EinsteinSolid
+import ChemPaperLib.StatisticalMechanics.EnsembleEquivalence
+import ChemPaperLib.StatisticalMechanics.Equipartition
+import ChemPaperLib.StatisticalMechanics.FermiGas
+import ChemPaperLib.StatisticalMechanics.FokkerPlanck
+import ChemPaperLib.StatisticalMechanics.FreeEnergyPerturbation
+import ChemPaperLib.StatisticalMechanics.HardSphereFluid
+import ChemPaperLib.StatisticalMechanics.IdealGasAndEnsembles
+import ChemPaperLib.StatisticalMechanics.IsingChain
+import ChemPaperLib.StatisticalMechanics.KineticTheory
+import ChemPaperLib.StatisticalMechanics.KuboLinearResponse
+import ChemPaperLib.StatisticalMechanics.LandauTheory
+import ChemPaperLib.StatisticalMechanics.LatticeGas
+import ChemPaperLib.StatisticalMechanics.MeanFieldMagnetization
+import ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble
+import ChemPaperLib.StatisticalMechanics.NonequilibriumWork
+import ChemPaperLib.StatisticalMechanics.PlanckRadiation
+import ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion
+import ChemPaperLib.StatisticalMechanics.RigidRotor
+import ChemPaperLib.StatisticalMechanics.StructureFactor
+import ChemPaperLib.StatisticalMechanics.TransferMatrix
+import ChemPaperLib.StatisticalMechanics.TwoLevelSystem
+
+/-!
+# StatisticalMechanics domain entry point
+
+Aggregate import for the `StatisticalMechanics` domain of `ChemPaperLib`. Importing this module
+brings exactly the domain's modules and their transitive `ChemPaperLib` dependencies;
+it does not import any other domain's modules directly.
+
+Library modules must never import an aggregate: aggregates are import sinks for downstream
+consumers only. `import ChemPaperLib` remains the whole-library entry point and is unchanged.
+-/

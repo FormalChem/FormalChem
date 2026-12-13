@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.SurfaceAndCatalysis.ArrheniusLaw
 import ChemPaperLib.SurfaceAndCatalysis.AdsorptionVanHoff
 
@@ -17,6 +18,8 @@ reactions*, Trans. Faraday Soc. 34 (1938), 11–24.
 -/
 
 namespace ChemPaperLib.SurfaceAndCatalysis.BellEvansPolanyi
+
+open ChemPaperLib.Foundations.Premises (ThermalState)
 
 noncomputable section
 
@@ -49,14 +52,10 @@ theorem barriers_pos_iff {α : ℝ} (hα : 0 < α) (hα' : α < 1) (β H : ℝ) 
   unfold forwardBarrier
   constructor <;> rintro ⟨hf, hr⟩ <;> constructor <;> linarith only [hf, hr]
 
-structure ModelAssumptions where
-  R : ℝ
-  T : ℝ
+structure ModelAssumptions extends ThermalState where
   ΔS : ℝ
   Af : ℝ
   Ar : ℝ
-  R_pos : 0 < R
-  T_pos : 0 < T
   Af_pos : 0 < Af
   Ar_pos : 0 < Ar
   prefactor_ratio : Af / Ar = Real.exp (ΔS / R)
@@ -168,7 +167,9 @@ theorem logForwardRate_hasDerivAt_logReverseRate {α : ℝ} (hα : α ≠ 1) (β
   field_simp [sub_ne_zero.mpr hα.symm, M.R_pos.ne', M.T_pos.ne']
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, Real.exp 1, 1, one_pos, one_pos, Real.exp_pos _, one_pos, by simp⟩⟩
+  ⟨{ R := 1, R_pos := one_pos, T := 1, T_pos := one_pos, ΔS := 1,
+     Af := Real.exp 1, Af_pos := Real.exp_pos _, Ar := 1, Ar_pos := one_pos,
+     prefactor_ratio := by simp }⟩
 
 end
 end ChemPaperLib.SurfaceAndCatalysis.BellEvansPolanyi

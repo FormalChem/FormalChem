@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic
@@ -18,9 +19,29 @@ catalogue form `ΔG‡_X - ΔG‡_H = ρ' σ` is the same statement; a positive 
 the barrier (`ΔG‡_X < ΔG‡_H`) and a negative product raises it. The model covers one series
 in one solvent: meta/para additivity holds only to first order, and steric and through-space
 effects are excluded.
+
+## ModelAssumptions
+
+- **Dimensions and positivity:** `R` (J·mol⁻¹·K⁻¹) and `T` (K) are positive inherited constants.
+  `Kref` is the strictly positive reference rate or equilibrium constant (carrying the units of
+  the measured rate or equilibrium constant), while `rho` and `sigma` are dimensionless real
+  parameters.
+- **Model choices:** Empirical linear free-energy correlation
+  `rateRatio rho sigma = Real.exp (Real.log 10 * rho * sigma)` linking substituent sensitivity
+  to −RT ln(k_X/k_H).
+- **Validity window:** Constant-mechanism aromatic reaction series without steric disruption.
+  The formalized theorems impose no small-magnitude cutoff on |rho · sigma|.
+- **Failure modes:** A change in the rate-determining step can break linearity of the measured
+  log rate ratio in sigma. The algebraic identities `rateRatio_pos` and `hammett_relation` still
+  hold for all real `rho` and `sigma`, and `rateRatio_zero` gives ratio `1` at `sigma = 0` for
+  all real `rho`.
+- **Premise structure:** `ModelAssumptions` has four local fields (`rho`, `sigma`, `Kref`,
+  `Kref_pos`), plus four inherited fields from `ThermalState`.
 -/
 
 namespace ChemPaperLib.OrganicAndInorganic.HammettEquation
+
+open ChemPaperLib.Foundations.Premises (ThermalState)
 
 noncomputable section
 
@@ -28,13 +49,9 @@ noncomputable section
 noncomputable def log10 (x : ℝ) : ℝ := Real.log x / Real.log 10
 
 /-- Sensitivity parameters of one reaction series at fixed temperature. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends ThermalState where
   rho : ℝ
   sigma : ℝ
-  R : ℝ
-  R_pos : 0 < R
-  T : ℝ
-  T_pos : 0 < T
   Kref : ℝ
   Kref_pos : 0 < Kref
 

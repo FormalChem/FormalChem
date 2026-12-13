@@ -1,0 +1,34 @@
+import ChemPaperLib.MaterialsAndSolidState.AvramiKinetics
+import ChemPaperLib.MaterialsAndSolidState.BandTheory
+import ChemPaperLib.MaterialsAndSolidState.BlochTheorem
+import ChemPaperLib.MaterialsAndSolidState.BornLandeLattice
+import ChemPaperLib.MaterialsAndSolidState.ClassicalNucleation
+import ChemPaperLib.MaterialsAndSolidState.CrystalPacking
+import ChemPaperLib.MaterialsAndSolidState.Crystallography
+import ChemPaperLib.MaterialsAndSolidState.CurieWeiss
+import ChemPaperLib.MaterialsAndSolidState.DebyeHeatCapacity
+import ChemPaperLib.MaterialsAndSolidState.DrudeConductivity
+import ChemPaperLib.MaterialsAndSolidState.DulongPetit
+import ChemPaperLib.MaterialsAndSolidState.EinsteinHeatCapacity
+import ChemPaperLib.MaterialsAndSolidState.GriffithFracture
+import ChemPaperLib.MaterialsAndSolidState.GruneisenExpansion
+import ChemPaperLib.MaterialsAndSolidState.LeverRule
+import ChemPaperLib.MaterialsAndSolidState.MadelungLattice
+import ChemPaperLib.MaterialsAndSolidState.PointDefects
+import ChemPaperLib.MaterialsAndSolidState.ScheilSolidification
+import ChemPaperLib.MaterialsAndSolidState.SemiconductorCarriers
+import ChemPaperLib.MaterialsAndSolidState.SolidStateDiffusion
+import ChemPaperLib.MaterialsAndSolidState.SommerfeldGas
+import ChemPaperLib.MaterialsAndSolidState.VoigtReussBounds
+import ChemPaperLib.MaterialsAndSolidState.WulffConstruction
+
+/-!
+# MaterialsAndSolidState domain entry point
+
+Aggregate import for the `MaterialsAndSolidState` domain of `ChemPaperLib`. Importing this module
+brings exactly the domain's modules and their transitive `ChemPaperLib` dependencies;
+it does not import any other domain's modules directly.
+
+Library modules must never import an aggregate: aggregates are import sinks for downstream
+consumers only. `import ChemPaperLib` remains the whole-library entry point and is unchanged.
+-/
