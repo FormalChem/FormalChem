@@ -11,16 +11,16 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
    - `infrastructure_module`: audits an unregistered foundational dependency module (`entry_id: null`, e.g., `ChemPaperLib/Foundations/Premises.lean`). Infrastructure records live in their own section at the end of this document and are **never** counted in the `proved` coverage numerator or denominator.
 2. **Append-only versioning (`record_id`)**:
    - Catalog records use `SA-<entry_id>-v<n>` and infrastructure records use `SA-INFRA-<Module>-v<n>`. Existing records are **never edited in place**.
-   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is computed against the current `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise.
-3. **Dual-condition automatic staleness invalidation**:
-   - A latest record immediately transitions to `stale` (and is removed from the `current` passing numerator) if **either**:
+   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. The `derived_status` column and Coverage Summary below are **static Markdown snapshots evaluated at `cd20baed7df111b38fcdcc6124956aaf9df141da`** (`scripts/check_repo.py` does not parse this file or recompute these fields in CI); they must be recomputed whenever a PR modifies any path in `watched_files`, changes `verified_declarations` in `formalization.yaml` for an audited entry, or appends a new `v<n>` record.
+3. **Dual-condition staleness invalidation rules**:
+   - Under these rules, a latest record becomes `stale` (and is removed from the `current` passing numerator upon recomputation) if **either**:
      1. **Watched-file diff**: `git diff --name-only <audited_commit>..HEAD -- <watched_files>` is non-empty; **or**
      2. **Declaration-set drift** (mandatory for `catalog_entry`): the entry's `verified_declarations` fully qualified name (FQN) set in `formalization.yaml` at `HEAD` differs by any addition, deletion, or rename from the record's frozen `audited_declarations` snapshot.
-   - **Current `HEAD` non-staleness check**: `git diff --name-only 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da..cd20baed7df111b38fcdcc6124956aaf9df141da` modifies only six unrelated files (`ChemPaperLib.lean`, `ChemPaperLib/Composition.lean`, `ChemPaperLib/Composition/MicroMacroBridges.lean`, `ChemPaperLib/OrganicAndInorganic.lean`, `ChemPaperLib/OrganicAndInorganic/GraphGroupAdditivity.lean`, `ChemPaperLib/OrganicAndInorganic/HammettMicroscopic.lean`), which have **zero overlap** with all 22 audited objects' `watched_files` and `formalization.yaml`. Therefore all 21 catalog records and `SA-INFRA-Premises-v1` have `derived_status: current` at `cd20baed`.
+   - **Snapshot non-staleness check (at `cd20baed`)**: `git diff --name-only 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da..cd20baed7df111b38fcdcc6124956aaf9df141da` modifies only six unrelated files (`ChemPaperLib.lean`, `ChemPaperLib/Composition.lean`, `ChemPaperLib/Composition/MicroMacroBridges.lean`, `ChemPaperLib/OrganicAndInorganic.lean`, `ChemPaperLib/OrganicAndInorganic/GraphGroupAdditivity.lean`, `ChemPaperLib/OrganicAndInorganic/HammettMicroscopic.lean`), which have **zero overlap** with all 22 audited objects' `watched_files` and `formalization.yaml`. Therefore all 21 catalog records and `SA-INFRA-Premises-v1` have `derived_status: current` at `cd20baed`.
 4. **Dual-blind reconciliation and read-only audit boundary**:
    - Every audited object was reviewed independently without cross-reading by two heterogeneous models (**Claude Opus 5.5** and **GPT-6.2-Astra**) at `audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`.
    - Each record prints both individual verdicts verbatim (`auditors.claude_opus_5_5`, `auditors.gpt_6_2_astra`) and computes the conservative joint `verdict` as the stricter of the two (`needs_revision` > `verified_with_caveats` > `verified_faithful`).
-   - The `standard_only` axiom profile cited in each record comes from repository CI on `audited_commit` (`formalization.yaml` / `scripts/verify_axioms.sh`). The blind semantic review sessions themselves were strictly read-only source inspections without rebuilding the project.
+   - For the 21 registered `catalog_entry` records, the `standard_only` axiom profile is certified by repository CI on `audited_commit` (`scripts/check_repo.py` → `scripts/verify_axioms.sh`). None of the blind semantic review sessions rebuilt the project or re-ran `scripts/verify_axioms.sh`; in addition, during the pilot batch (5 entries + `Foundations/Premises.lean`), the GPT-6.2-Astra session ran read-only `lean --stdin` `#print axioms` queries over each target and a `Lean.collectAxioms` scan across all 108 constants in the `ChemPaperLib.Foundations.Premises` namespace (all 6 invocations exited `0` with axiom union `{propext, Classical.choice, Quot.sound}`).
 
 ## Coverage Summary
 
@@ -358,7 +358,7 @@ audited_declarations:
 
 - **`checks.symbol`**: Exact match to the Arrhenius rate law `k(T) = A exp(-E_a/(RT))`, its log/derivative/two-temperature inversion forms, inflection of `k(T)` at `T = E_a/(2R)`, ODE uniqueness (`arrhenius_unique_of_differential_law`, `arrhenius_of_differential_law_of_tendsto`), exponential Boltzmann threshold-exceedance tail (`boltzmannEnergyDensity_normalized`, `arrhenius_of_boltzmann_threshold_integral`), and overdamped Kramers escape `k = (ω₀ ω_b / (2πγ)) exp(-E_a/(RT))` (`kramers_steady_flux_integral`, `kramers_harmonic_escape_eq_arrhenius`, `kramers_barrier_activation_energy`), plus witnesses.
 - **`checks.premises`**: Consumes `0 < A`, `0 < R`, `0 < T`, and `0 < E_a` (where positive-barrier properties apply); the Kramers theorems additionally assume `0 < γ, ω₀, ω_b, C₀`, `HasSmoluchowskiFlux`, and boundary asymptotics of `ρ exp(βU)` (conditional on steady-density existence). Witnesses: `modelAssumptions_nonempty` (`(T, R, A, E_a) = (1, 1, 1, 3)`) and `firstPrinciples_arrhenius_witness` (constructs a nonzero Gaussian-tail Smoluchowski flux yielding `exp(-3)`). Counterexamples: `E_a = 0` or `E_a = -1` breaks `arrhenius_strictMonoOn_of_pos`, `arrhenius_lt_preExp`, and `arrhenius_tendsto_zero`; `A = 0` breaks `arrhenius_pos`; `T = 0` is non-differentiable; `T₁ = T₂` zeroes the inversion denominator.
-- **`checks.strength`**: Exact for all `T > 0`. Curvature split is governed by the dimensionless ratio `x = E_a/(RT)`: strictly convex for `x > 2` and strictly concave for `0 < x < 2`. The one-mode threshold tail requires `x ≥ 0` (for `E_a < 0`, true tail probability is `1` while `exp(-x) > 1`). Outside `E_a > 0`, positivity, log form, derivative, two-temperature inversion, and ODE uniqueness survive, and monotonicity reverses.
+- **`checks.strength`**: Exact for all `T > 0`. Curvature split is governed by the dimensionless ratio `x = E_a/(RT)`: strictly convex for `x > 2` and strictly concave for `0 < x < 2`. The one-mode threshold tail requires `x ≥ 0` (for `E_a < 0`, true tail probability is `1` while `exp(-x) > 1`). Outside `E_a > 0`, positivity, log form, derivative, two-temperature inversion, and ODE uniqueness survive; at `E_a = 0`, `k(T) = A` is constant for all `T > 0`, and strict monotonicity reverses only for `E_a < 0` (`arrhenius_strictAntiOn_of_neg`).
 - **`boundaries`**: Temperature-independent `A` and `E_a` (no tunneling, no `T`-dependent prefactor, no curved Arrhenius plots); molar `R` and `E_a` with fugacity-like `C₀`; the exponential energy density fixes only the Boltzmann factor, not `A` (a general density of states alters the tail); Kramers escape is exact inside the overdamped whole-line harmonic Smoluchowski model (no general-potential approximation bound, no energy-diffusion limit, no Grote–Hynes memory friction); Lean totalization evaluates `k(0) = A` despite right-hand limit `0`; inflection refers to `k(T)`, not `ln k(1/T)`; public theorem `modelAssumptions_bridge` exists in the source file (restating audited results) but is not among the 24 registered declarations.
 - **`evidence`**: Primary references: Arrhenius, *Z. Phys. Chem.* 4 (1889) 226–248; IUPAC Gold Book A00446; Kramers, *Physica* 7 (1940) 284–304; Hänggi, Talkner & Borkovec, *Rev. Mod. Phys.* 62 (1990) 251–341, §IV; Risken, 2e (1996), ch. 5; Atkins & de Paula, 11e, ch. 18. The `standard_only` axiom profile is certified by repository CI on `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`); the blind semantic review sessions themselves were strictly read-only source inspections without rebuilding. Reproducible axiom-audit command(s):
 
@@ -649,6 +649,10 @@ watched_files:
   - Conjectures/UniversalIonization/HPSAlgebraS3.lean
   - Conjectures/UniversalIonization/HPSAlgebraOther.lean
   - Conjectures/UniversalIonization/MainTheorems.lean
+  - PAPERS.md
+  - Conjectures/UniversalIonization/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -723,7 +727,7 @@ audited_declarations:
 ```
 
 - **`checks.symbol`**: All 62 registered declarations across 9 modules match the companion manuscript layer by layer: fixed-point interval arithmetic (`fdiv_sound`, `cdiv_sound`, `expFixed_sound`, `cosFixed_sound`, `20 < e³ < 21`), secant-concavity leaf checker (`secant_concavity_lower_bound`, `checkLeaves_sound`, `certH_nonneg_of_checkLeaves`), cosine sum-of-squares core and radial infimum `β_s^rad` (`pointwise_cosine_sos_s3/s2`, discrete full/off-diagonal sums, `betaRad_le_one`, `betaRad_ge_of_cert_s3/s2`), three kernel-checked rational certificates `C1` (`β_3^rad ≥ 91/100`), `C2` (`β_3^rad ≥ 2297/2500`), `C3` (`β_2^rad ≥ 4327/5000`), and all HPS/BGB/Hartree ionization bounds (fermions `s = 3` for `Z ≥ 4, 2, 1` with `c = 3.91, 3.96, 4.11`; `s = 2` for `Z ≥ 2` with `c = 2.87`; Hartree `N_h ≤ (6250/4327) Z`; bosons for `Z ≥ 10, 12`; plus the 7 `*_allN` universal-`N` forms).
-- **`checks.premises`**: `checkLeaves_sound` covers `[0, 3]` and requires the explicit tail budget to extend to `u ≥ 0`. Atomic bounds consume named input records (`HPSAtomInputS3`, `HPSAtomInputS2`, `BGBBosonInputS2`, `HartreeInputS2`) carrying `2 ≤ N`, `0 ≤ α`, `β_rad ≤ β`, mean-field and kinetic/BGB inequalities, Lieb's `N < 2Z + 1`, and for bosons `C_IE ≤ 1242/10000`, `D ≤ 4433118/10000000`. All interfaces carry kernel-checked nonemptiness witnesses (`nonempty_witness`, `*_interface_nonempty`, e.g. `(Z, N) = (10, 10)` for `s = 3` and `(12, 2)` for `s = 2`). Dropping `β_rad ≤ β` severs transfer of the certified radial constant to the mean-field bound; dropping `hlieb` or `hkinetic` removes the `Z`-cutoffs and `N`-vs-`Z` linkage; fixing `Z` and taking arbitrarily large `N` refutes any bound without the input record.
+- **`checks.premises`**: `checkLeaves_sound` covers `[0, 3]` and requires the explicit tail budget to extend to `u ≥ 0`. Atomic bounds consume named input records (`HPSAtomInputS3`, `HPSAtomInputS2`, `BGBBosonInputS2`, `HartreeInputS2`): the HPS and BGB interfaces carry `2 ≤ N`, `0 ≤ α`, `β_rad ≤ β`, mean-field and kinetic/BGB inequalities, Lieb's `N < 2Z + 1`, and for bosons `C_IE ≤ 1242/10000`, `D ≤ 4433118/10000000`; `HartreeInputS2` directly assumes the Benguria–Tomás inequality `hbt : N_h ≤ 5 * Z / (4 * β)` (together with `0 < Z`, `0 < β`, `β_rad ≤ β`), which Lean combines with the certified `s = 2` radial constant `C3` to deduce `N_h ≤ (6250/4327) Z`. The three HPS and BGB interfaces (`HPSAtomInputS3`, `HPSAtomInputS2`, `BGBBosonInputS2`) carry kernel-checked nonemptiness witnesses (`nonempty_witness`, `fermion_s3_interface_nonempty`, `fermion_s2_interface_nonempty`, `boson_s2_interface_nonempty`, e.g. `(Z, N) = (10, 10)` for `s = 3` and `(12, 2)` for `s = 2`); no separate registered nonemptiness witness is listed for `HartreeInputS2`. Dropping `β_rad ≤ β` severs transfer of the certified radial constant to the mean-field or Hartree bound; dropping `hlieb`, `hkinetic`, or `hbt` removes the `Z`-cutoffs and `N`-vs-`Z` linkage; fixing `Z` and taking arbitrarily large `N` refutes any bound without the input record.
 - **`checks.strength`**: Unconditional kernel-checked radial constant lower bounds (`decide +kernel`) paired with conditional non-asymptotic ionization bounds matching all rational constants and `Z`-cutoffs in the companion paper. `*_allN` closes `N ≤ 1` automatically while still requiring the input hypothesis for `N ≥ 2`.
 - **`boundaries`**: **Disclosed conditional reduction**: the ionization theorems quantify over abstract real tuples satisfying the HPS/BGB/Hartree inequalities and do not formalize the `N`-electron Schrödinger operator or `N_c(Z)` directly (interface witnesses certify algebraic satisfiability only). No proof of irrationality of `β_rad` is registered (any remark on irrationality in the companion manuscript lies outside registered Lean scope); strict numerical improvement over literature `m_3 = 0.8941` / `m_2 = 0.8284` is not separately registered.
 - **`evidence`**: Primary references: Companion paper `Conjectures/UniversalIonization/paper/main.tex` (Zenodo DOI `10.5281/zenodo.25106392`, `tab:modules`, `def:radialdomain`, `rem:assumptions`). The `standard_only` axiom profile is certified by repository CI on `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`); the blind semantic review sessions themselves were strictly read-only source inspections without rebuilding. Reproducible axiom-audit command(s):
@@ -773,6 +777,15 @@ watched_files:
   - Conjectures/ElectrocatalysisGlobalLimits/NonlinearCO2RR.lean
   - Papers/ElectrocatalysisHER_OER/Defs.lean
   - ChemPaperLib/Electrochemistry/ButlerVolmer.lean
+  - PAPERS.md
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/main.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/appendix.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_framework.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite1.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite2.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite3.tex
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -878,6 +891,10 @@ watched_files:
   - Conjectures/LowerEndotacticPersistence/GMASRegime2A.lean
   - Conjectures/LowerEndotacticPersistence/Examples/BlowUp3D.lean
   - vendor/openai-math-persistence/lean/GAC/Persistence/Model/Network.lean
+  - PAPERS.md
+  - Conjectures/LowerEndotacticPersistence/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -955,6 +972,10 @@ watched_files:
   - Conjectures/PerdewSunFx/N2Bridge/SlaterShellData.lean
   - Conjectures/PerdewSunFx/N2Bridge/SlaterShellEnergy.lean
   - Conjectures/PerdewSunFx/N2Bridge/RadialSlaterN2.lean
+  - PAPERS.md
+  - Conjectures/PerdewSunFx/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -1226,6 +1247,9 @@ watched_files:
   - ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean
   - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
   - ChemPaperLib/Foundations/Stoichiometry.lean
+  - docs/domains.md
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -1280,6 +1304,9 @@ module: ChemPaperLib/OrganicAndInorganic/HammettEquation.lean
 watched_files:
   - ChemPaperLib/OrganicAndInorganic/HammettEquation.lean
   - ChemPaperLib/Foundations/Premises.lean
+  - docs/domains.md
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -1332,6 +1359,9 @@ entry_id: M3-Chromatography
 module: ChemPaperLib/AnalyticalChemistry/Chromatography.lean
 watched_files:
   - ChemPaperLib/AnalyticalChemistry/Chromatography.lean
+  - docs/domains.md
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -1390,6 +1420,9 @@ watched_files:
   - ChemPaperLib/ChemicalEngineering/HenryLaw.lean
   - ChemPaperLib/Foundations/Premises.lean
   - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+  - docs/domains.md
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -1474,7 +1507,7 @@ audited_declarations:
 - **`checks.premises`**: Introduces zero `axiom`, zero typeclass, and zero `@[simp]` lemmas; every primitive record pairs a real scalar with strict positivity and is explicitly inhabited. Dropping positivity (e.g., `T_pos` or `R_pos`) admits `T = 0` or `R = 0`, breaking downstream reciprocal-temperature and `RT > 0` obligations.
 - **`checks.strength`**: No dimensionless validity window—exact positivity only, keeping downstream theorems scale-free. Does not impose SI numerical values or inter-constant identities (`R = N_A k_B`, `F = N_A e`).
 - **`boundaries`**: Plain real scalars (dimensioned constants live in `ChemPaperLib/Foundations/Units.lean`); unit witnesses establish satisfiability only. In addition to the 12 author-written top-level declarations listed above, Lean elaborates 96 compiler-generated support declarations (constructors, projections, eliminators, injectivity/sizeOf helpers) under `ChemPaperLib.Foundations.Premises`, carrying no independent mathematical content. Excluded from the 39-entry `proved` coverage denominator and numerator.
-- **`evidence`**: Primary references: BIPM, *SI Brochure*, 9e (2019), §2.2 & Table 1; IUPAC Green Book, 3e (2007), ch. 2. Repository CI certifies `standard_only` on `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`); the blind semantic review sessions themselves were strictly read-only without rebuilding. Reproducible check commands:
+- **`evidence`**: Primary references: BIPM, *SI Brochure*, 9e (2019), §2.2 & Table 1; IUPAC Green Book, 3e (2007), ch. 2. Because `ChemPaperLib/Foundations/Premises.lean` is an unregistered infrastructure module, `scripts/check_repo.py` does not invoke a dedicated CI `verify_axioms.sh` group for it (though its declarations are imported by registered modules). Direct axiom evidence on `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`) comes from the read-only `lean --stdin` `#print axioms` queries on the 6 witness theorems and a `Lean.collectAxioms` scan across all 108 constants in the `ChemPaperLib.Foundations.Premises` namespace performed during the GPT-6.2-Astra pilot audit (exited `0`, axiom union `{propext, Classical.choice, Quot.sound}`); `scripts/verify_axioms.sh` itself was not re-run in the read-only checkout. Reproducible check commands:
 
 ```bash
 scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.Premises \

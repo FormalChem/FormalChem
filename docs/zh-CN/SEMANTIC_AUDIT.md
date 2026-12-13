@@ -12,16 +12,16 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - `infrastructure_module`：审计未登记为目录条目的基础依赖模块（`entry_id: null`，如 `ChemPaperLib/Foundations/Premises.lean`）；此类记录在文末单独成节，**绝不计入** `proved` 覆盖率的分子或分母。
 2. **只追加版本编号（`record_id`）**：
    - 目录条目使用 `SA-<entry_id>-v<n>`，基础设施模块使用 `SA-INFRA-<Module>-v<n>`；**既有记录永不原地修改**。
-   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）按当前 `HEAD` 与追加日志自动派生：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）自动派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即自动派生为 `stale`，否则为 `current`。
-3. **双条件自动失效规则**：
-   - 只要满足以下**任一**条件，最新记录即自动失效为 `stale` 并立即移出 `current` 通过分子：
+   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。下方的 `derived_status` 列与覆盖率摘要是在提交 **`cd20baed7df111b38fcdcc6124956aaf9df141da`** 处计算的**静态 Markdown 快照**（现有 `scripts/check_repo.py` 尚未读取本文件或在 CI 中自动重算）；凡 PR 修改了任意 `watched_files` 路径、改动了已审条目在 `formalization.yaml` 中的 `verified_declarations`，或追加了新版本 `v<n>` 记录，均须同步重算并更新快照。
+3. **双条件失效规则**：
+   - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空；**或**
-     2. **声明集合漂移**（`catalog_entry` 强制）：该条目在当前 `HEAD` 的 `formalization.yaml` 中完整 `verified_declarations` 全名（FQN）集合与记录冻结的 `audited_declarations` 存在任意增、删或改名。
-   - **当前 `HEAD` 非失效核验**：`git diff --name-only 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da..cd20baed7df111b38fcdcc6124956aaf9df141da` 仅涉及 6 个无关文件（`ChemPaperLib.lean`、`ChemPaperLib/Composition.lean`、`ChemPaperLib/Composition/MicroMacroBridges.lean`、`ChemPaperLib/OrganicAndInorganic.lean`、`ChemPaperLib/OrganicAndInorganic/GraphGroupAdditivity.lean`、`ChemPaperLib/OrganicAndInorganic/HammettMicroscopic.lean`），与全部 22 个被审对象的 `watched_files` 及 `formalization.yaml` **零重叠**。因此全部 21 条目录记录与 `SA-INFRA-Premises-v1` 在 `cd20baed` 处的 `derived_status` 均为 `current`。
+     2. **声明集合漂移**（`catalog_entry` 强制）：该条目在目标 `HEAD` 的 `formalization.yaml` 中完整 `verified_declarations` 全名（FQN）集合与记录冻结的 `audited_declarations` 存在任意增、删或改名。
+   - **当前快照非失效核验（`cd20baed`）**：`git diff --name-only 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da..cd20baed7df111b38fcdcc6124956aaf9df141da` 仅涉及 6 个无关文件（`ChemPaperLib.lean`、`ChemPaperLib/Composition.lean`、`ChemPaperLib/Composition/MicroMacroBridges.lean`、`ChemPaperLib/OrganicAndInorganic.lean`、`ChemPaperLib/OrganicAndInorganic/GraphGroupAdditivity.lean`、`ChemPaperLib/OrganicAndInorganic/HammettMicroscopic.lean`），与全部 22 个被审对象的 `watched_files` 及 `formalization.yaml` **零重叠**。因此全部 21 条目录记录与 `SA-INFRA-Premises-v1` 在 `cd20baed` 处的 `derived_status` 均为 `current`。
 4. **双盲汇总口径与只读审计边界**：
    - 每个被审对象均在 `audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da` 上由两个异构模型（**Claude Opus 5.5** 与 **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
    - 每条记录原样保留双方独立结论（`auditors.claude_opus_5_5`、`auditors.gpt_6_2_astra`），联合结论 `verdict` 按保守原则取较严者（`needs_revision` > `verified_with_caveats` > `verified_faithful`）。
-   - 各记录所引用的 `standard_only` 公理档位来自仓库 CI 在 `audited_commit` 上的校验结果（`formalization.yaml` / `scripts/verify_axioms.sh`）；双盲语义审稿会话本身为严格只读源码审查，未触发项目重构建。
+   - 对 21 条已登记的 `catalog_entry` 记录，其 `standard_only` 公理档位来自仓库 CI 在 `audited_commit` 上的校验结果（`scripts/check_repo.py` → `scripts/verify_axioms.sh`）。各双盲语义审稿会话均未触发项目重构建，也未重跑 `scripts/verify_axioms.sh`；此外，在首批试点（5 条目录条目 + `Foundations/Premises.lean`）中，GPT-6.2-Astra 会话额外执行了只读 `lean --stdin` `#print axioms` 查询以及针对 `ChemPaperLib.Foundations.Premises` 命名空间全部 108 个常量的 `Lean.collectAxioms` 扫描（6 次调用均退出 `0`，观测公理并集均为 `{propext, Classical.choice, Quot.sound}`）。
 
 ## 覆盖率摘要
 
@@ -359,7 +359,7 @@ audited_declarations:
 
 - **`checks.symbol`**：与 Arrhenius 速率定律 `k(T) = A exp(-E_a/(RT))`、对数/导数/双温反演形式、`k(T)` 在 `T = E_a/(2R)` 处的拐点、微分方程唯一性（`arrhenius_unique_of_differential_law`、`arrhenius_of_differential_law_of_tendsto`）、指数能量尾概率（`boltzmannEnergyDensity_normalized`、`arrhenius_of_boltzmann_threshold_integral`）以及过阻尼 Kramers 逃逸公式 `k = (ω₀ ω_b / (2πγ)) exp(-E_a/(RT))`（`kramers_steady_flux_integral`、`kramers_harmonic_escape_eq_arrhenius`、`kramers_barrier_activation_energy`）及见证精确吻合。
 - **`checks.premises`**：消耗 `0 < A`、`0 < R`、`0 < T` 及正活化能条件 `0 < E_a`；Kramers 系列定理额外以 `0 < γ, ω₀, ω_b, C₀`、`HasSmoluchowskiFlux` 与 `ρ exp(βU)` 的边界渐近为显式前提（以稳态密度存在为条件）。见证：`modelAssumptions_nonempty` 给出 `(T, R, A, E_a) = (1, 1, 1, 3)`，`firstPrinciples_arrhenius_witness` 构造真实非零高斯尾 Smoluchowski 通量并验证 `exp(-3)`。反例：`E_a = 0` 或 `-1` 破坏严格递增、`k < A` 与零温极限；`A = 0` 破坏 `arrhenius_pos`；`T = 0` 不可微；`T₁ = T₂` 使双温反演分母为零。
-- **`checks.strength`**：对所有 `T > 0` 精确成立。曲率分界由无量纲数 `x = E_a/(RT)` 决定：`x > 2` 严格凸，`0 < x < 2` 严格凹。单模阈值尾概率需要 `x ≥ 0`（`E_a < 0` 时真实尾概率为 `1` 而 `exp(-x) > 1`）。在 `E_a > 0` 之外，正性、对数式、导数、双温反演与微分方程唯一性依然成立，单调性反转。
+- **`checks.strength`**：对所有 `T > 0` 精确成立。曲率分界由无量纲数 `x = E_a/(RT)` 决定：`x > 2` 严格凸，`0 < x < 2` 严格凹。单模阈值尾概率需要 `x ≥ 0`（`E_a < 0` 时真实尾概率为 `1` 而 `exp(-x) > 1`）。在 `E_a > 0` 之外，正性、对数式、导数、双温反演与微分方程唯一性对任意实数 `E_a` 依然成立；在 `E_a = 0` 处对所有 `T > 0` 恒有 `k(T) = A`，严格单调递减仅在 `E_a < 0` 时成立（`arrhenius_strictAntiOn_of_neg`）。
 - **`boundaries`**：假设前因子 `A` 与活化能 `E_a` 与温度无关（不含隧穿效应、温变前因子或弯曲 Arrhenius 图）；采用摩尔口径 `R`、`E_a` 与逸度型 `C₀`；指数能量密度仅确定指数因子而不推导 `A`（一般态密度会改变尾部形式）；Kramers 逃逸公式在全实轴过阻尼谐振 Smoluchowski 模型内精确成立（不含一般势能误差界、能量扩散极限或 Grote–Hynes 记忆摩擦）；Lean 全域化在 `T = 0` 给出 `k(0) = A` 而非右极限 `0`；“拐点”指 `k(T)` 而非 `ln k(1/T)`；源码中另有公开定理 `modelAssumptions_bridge`（复述已审结论），未列入 24 条已登记声明。
 - **`evidence`**：一手文献：Arrhenius, *Z. Phys. Chem.* 4 (1889) 226–248；IUPAC Gold Book A00446；Kramers, *Physica* 7 (1940) 284–304；Hänggi, Talkner & Borkovec, *Rev. Mod. Phys.* 62 (1990) 251–341, §IV；Risken, 第 2 版 (1996), 第 5 章；Atkins & de Paula, 第 11 版, 第 18 章。 `standard_only` 公理档位由仓库 CI 在 `audited_commit`（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`）上认证；双盲语义审稿会话本身为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
 
@@ -650,6 +650,10 @@ watched_files:
   - Conjectures/UniversalIonization/HPSAlgebraS3.lean
   - Conjectures/UniversalIonization/HPSAlgebraOther.lean
   - Conjectures/UniversalIonization/MainTheorems.lean
+  - PAPERS.md
+  - Conjectures/UniversalIonization/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -724,7 +728,7 @@ audited_declarations:
 ```
 
 - **`checks.symbol`**：跨 9 个模块的 62 条已登记声明与伴随论文逐层对应：定点区间算术（`fdiv_sound`、`cdiv_sound`、`expFixed_sound`、`cosFixed_sound`、`20 < e³ < 21`）、弦凹叶节点检验器（`secant_concavity_lower_bound`、`checkLeaves_sound`、`certH_nonneg_of_checkLeaves`）、余弦平方和核心与径向核商下确界 `β_s^rad`（`pointwise_cosine_sos_s3/s2`、离散全和与去对角和、`betaRad_le_one`、`betaRad_ge_of_cert_s3/s2`）、三组内核检验有理证书 `C1`（`β_3^rad ≥ 91/100`）、`C2`（`β_3^rad ≥ 2297/2500`）、`C3`（`β_2^rad ≥ 4327/5000`），以及全部 HPS/BGB/Hartree 电离界（费米子 `s = 3` 在 `Z ≥ 4, 2, 1` 下 `c = 3.91, 3.96, 4.11`；`s = 2` 在 `Z ≥ 2` 下 `c = 2.87`；Hartree `N_h ≤ (6250/4327) Z`；玻色子 `Z ≥ 10, 12` 及 7 条 `*_allN` 全 `N` 形式）。
-- **`checks.premises`**：`checkLeaves_sound` 仅覆盖 `[0, 3]`，延拓至全部 `u ≥ 0` 须满足尾部预算条件。原子电离界消耗具名输入结构体（`HPSAtomInputS3`、`HPSAtomInputS2`、`BGBBosonInputS2`、`HartreeInputS2`），包含 `2 ≤ N`、`0 ≤ α`、`β_rad ≤ β`、平均场与动能/BGB 能量不等式、Lieb 界 `N < 2Z + 1`，以及玻色子情形的 `C_IE ≤ 1242/10000`、`D ≤ 4433118/10000000`。全部主接口均附内核验证的非空见证（`nonempty_witness`、`*_interface_nonempty`，如 `s = 3` 取 `(Z, N) = (10, 10)`，`s = 2` 取 `(12, 2)`）。去掉 `β_rad ≤ β` 将切断径向证书向平均场不等式的传递；去掉 `hlieb` 或 `hkinetic` 会失去 `Z` 阈值与 `N`–`Z` 约束；固定 `Z` 而取任意大 `N` 表明无输入接口时不存在一般上界。
+- **`checks.premises`**：`checkLeaves_sound` 仅覆盖 `[0, 3]`，延拓至全部 `u ≥ 0` 须满足尾部预算条件。原子电离界消耗具名输入结构体（`HPSAtomInputS3`、`HPSAtomInputS2`、`BGBBosonInputS2`、`HartreeInputS2`）：其中 HPS 与 BGB 接口包含 `2 ≤ N`、`0 ≤ α`、`β_rad ≤ β`、平均场与动能/BGB 能量不等式、Lieb 界 `N < 2Z + 1`，以及玻色子情形的 `C_IE ≤ 1242/10000`、`D ≤ 4433118/10000000`；`HartreeInputS2` 则直接假设 Benguria–Tomás 不等式 `hbt : N_h ≤ 5 * Z / (4 * β)`（连同 `0 < Z`、`0 < β`、`β_rad ≤ β`），Lean 将该输入与 `s = 2` 径向常数证书 `C3` 结合推得 `N_h ≤ (6250/4327) Z`。两个 HPS 接口与一个 BGB 接口（`HPSAtomInputS3`、`HPSAtomInputS2`、`BGBBosonInputS2`）附有内核验证的非空见证（`nonempty_witness`、`fermion_s3_interface_nonempty`、`fermion_s2_interface_nonempty`、`boson_s2_interface_nonempty`，如 `s = 3` 取 `(Z, N) = (10, 10)`，`s = 2` 取 `(12, 2)`）；`HartreeInputS2` 无单独登记的非空见证。去掉 `β_rad ≤ β` 将切断径向证书向平均场或 Hartree 不等式的传递；去掉 `hlieb`、`hkinetic` 或 `hbt` 会失去 `Z` 阈值与 `N`–`Z` 约束；固定 `Z` 而取任意大 `N` 表明无输入接口时不存在一般上界。
 - **`checks.strength`**：径向常数下界为无条件内核验证证书（`decide +kernel`），配以与伴随论文有理常数和 `Z` 阈值完全一致的条件非渐近电离上界。`*_allN` 自动处理 `N ≤ 1` 分支，而 `N ≥ 2` 仍需输入前提。
 - **`boundaries`**：**已明示的条件归约**：电离定理量化满足 HPS/BGB/Hartree 输入不等式的抽象实数组，未在 Lean 中直接形式化 `N` 电子 Schrödinger 算符或 `N_c(Z)`（非空见证仅证明接口代数可满足）。已登记声明不包含 `β_rad` 无理性证明（伴随文稿相关评述超出 Lean 登记范围），亦未单独登记对文献 `m_3 = 0.8941` / `m_2 = 0.8284` 的严格改进不等式。
 - **`evidence`**：一手文献：伴随论文 `Conjectures/UniversalIonization/paper/main.tex`（Zenodo DOI `10.5281/zenodo.25106392`，`tab:modules`、`def:radialdomain`、`rem:assumptions`）。 `standard_only` 公理档位由仓库 CI 在 `audited_commit`（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`）上认证；双盲语义审稿会话本身为严格只读源码审查，未触发项目重构建。可复现公理复查命令：
@@ -774,6 +778,15 @@ watched_files:
   - Conjectures/ElectrocatalysisGlobalLimits/NonlinearCO2RR.lean
   - Papers/ElectrocatalysisHER_OER/Defs.lean
   - ChemPaperLib/Electrochemistry/ButlerVolmer.lean
+  - PAPERS.md
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/main.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/appendix.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_framework.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite1.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite2.tex
+  - Conjectures/ElectrocatalysisGlobalLimits/paper/sec_suite3.tex
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -879,6 +892,10 @@ watched_files:
   - Conjectures/LowerEndotacticPersistence/GMASRegime2A.lean
   - Conjectures/LowerEndotacticPersistence/Examples/BlowUp3D.lean
   - vendor/openai-math-persistence/lean/GAC/Persistence/Model/Network.lean
+  - PAPERS.md
+  - Conjectures/LowerEndotacticPersistence/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -956,6 +973,10 @@ watched_files:
   - Conjectures/PerdewSunFx/N2Bridge/SlaterShellData.lean
   - Conjectures/PerdewSunFx/N2Bridge/SlaterShellEnergy.lean
   - Conjectures/PerdewSunFx/N2Bridge/RadialSlaterN2.lean
+  - PAPERS.md
+  - Conjectures/PerdewSunFx/paper/main.tex
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -1227,6 +1248,9 @@ watched_files:
   - ChemPaperLib/Thermodynamics/GibbsPhaseRule.lean
   - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
   - ChemPaperLib/Foundations/Stoichiometry.lean
+  - docs/domains.md
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -1281,6 +1305,9 @@ module: ChemPaperLib/OrganicAndInorganic/HammettEquation.lean
 watched_files:
   - ChemPaperLib/OrganicAndInorganic/HammettEquation.lean
   - ChemPaperLib/Foundations/Premises.lean
+  - docs/domains.md
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -1333,6 +1360,9 @@ entry_id: M3-Chromatography
 module: ChemPaperLib/AnalyticalChemistry/Chromatography.lean
 watched_files:
   - ChemPaperLib/AnalyticalChemistry/Chromatography.lean
+  - docs/domains.md
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -1391,6 +1421,9 @@ watched_files:
   - ChemPaperLib/ChemicalEngineering/HenryLaw.lean
   - ChemPaperLib/Foundations/Premises.lean
   - ChemPaperLib/Thermodynamics/GibbsDuhem.lean
+  - docs/domains.md
+  - lake-manifest.json
+  - lean-toolchain
 audited_commit: 9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da
 scope: full_registered_decls
 derived_status: current
@@ -1475,7 +1508,7 @@ audited_declarations:
 - **`checks.premises`**：不引入任何 `axiom`、类型类或 `@[simp]` 引理；每个基础记录仅将实数标量与严格正性绑定，并显式见证非空。去掉正性（如 `T_pos` 或 `R_pos`）即允许 `T = 0` 或 `R = 0`，破坏下游逆温与 `RT > 0` 前提。
 - **`checks.strength`**：无无量纲有效窗口，仅施加精确正性，使下游定理保持标度无关。不施加 SI 数值或常数间恒等式（`R = N_A k_B`、`F = N_A e`）。
 - **`boundaries`**：字段为无量纲实数标量（带量纲常数位于 `ChemPaperLib/Foundations/Units.lean`）；单位值见证仅证可满足性。除上述 12 条源码顶层声明外，Lean 在 `ChemPaperLib.Foundations.Premises` 命名空间下另生成 96 条编译器支持声明（构造子、投影、消去子、单射性与 `sizeOf` 辅助项），不含独立数学内容。本记录严格排除在 39 条 `proved` 覆盖率分子与分母之外。
-- **`evidence`**：一手文献：BIPM, *SI Brochure*, 第 9 版 (2019), §2.2 与表 1；IUPAC Green Book, 第 3 版 (2007), 第 2 章。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`）上认证；双盲语义审稿会话本身为严格只读源码审查，未触发项目重构建。可复现检查命令：
+- **`evidence`**：一手文献：BIPM, *SI Brochure*, 第 9 版 (2019), §2.2 与表 1；IUPAC Green Book, 第 3 版 (2007), 第 2 章。由于 `ChemPaperLib/Foundations/Premises.lean` 为未登记的基础设施模块，`scripts/check_repo.py` 在 CI 中未对其调用独立的 `verify_axioms.sh` 核验组（尽管其声明被多个已登记模块导入）。`audited_commit`（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`）上的直接公理证据来自首批 GPT-6.2-Astra 审计期间执行的只读 `lean --stdin` `#print axioms` 查询（覆盖 6 条见证定理）与 `Lean.collectAxioms` 扫描（覆盖 `ChemPaperLib.Foundations.Premises` 命名空间全部 108 个常量，退出码 `0`，公理并集为 `{propext, Classical.choice, Quot.sound}`）；官方 `scripts/verify_axioms.sh` 未在只读检出中重跑。可复现检查命令：
 
 ```bash
 scripts/verify_axioms.sh --profile standard_only ChemPaperLib.Foundations.Premises \
