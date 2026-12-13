@@ -8,13 +8,13 @@ This page indexes all companion papers, native derivation guides, conjecture-tra
 
 - **Toolchain:** Lean 4.36.0 and Mathlib `v4.36.0` — Lean pinned by [`lean-toolchain`](lean-toolchain), Mathlib by [`lake-manifest.json`](lake-manifest.json).
 <!-- generated:totals:begin -->
-> **Current verified totals:** 11,026 kernel-verified theorems across 525 proved entries (9,944 core library, 115 paper, 966 conjecture and 1 comparator), plus 18 audited declarations across 8 statement-audited entries.
+> **Current verified totals:** 11,062 kernel-verified theorems across 526 proved entries (9,944 core library, 151 paper, 966 conjecture and 1 comparator), plus 18 audited declarations across 8 statement-audited entries.
 <!-- generated:totals:end -->
 
 <!-- generated:paper-facts:begin -->
 - **13 companion papers** with released PDFs, together carrying **918 verified theorems**.
 - **13 `DERIVATION.md` guides**, one per frontier conjecture suite.
-- **7 formalized paper suites** under `Papers/`, holding **115 verified theorems**.
+- **8 formalized paper suites** under `Papers/`, holding **151 verified theorems**.
 <!-- generated:paper-facts:end -->
 
 Every declaration listed here is in the `standard_only` axiom profile (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
@@ -79,6 +79,7 @@ The entries with `kind: paper` formalize published results and standard kinetic 
 | `M4-A4` | [`Papers/ElectrocatalysisScalingWall/`](Papers/ElectrocatalysisScalingWall/) | Universal scaling wall for four-electron OER/ORR and its exact breaking criterion | `Electrochemistry` | 21 |
 | `M4-A5` | [`Papers/NonIdealCRNT/`](Papers/NonIdealCRNT/) | Generalized Horn–Jackson dissipation and uniqueness for non-ideal complex-balanced networks | `Kinetics` | 24 |
 | `M4-A6` | [`Papers/NH3SynthesisMechanisms/`](Papers/NH3SynthesisMechanisms/) | Ammonia Synthesis Mechanisms | `SurfaceAndCatalysis` | 39 |
+| `M4-A7` | [`Papers/NH3SynthesisDeepTheory/`](Papers/NH3SynthesisDeepTheory/) | Ammonia Synthesis Deep Theory | `SurfaceAndCatalysis` | 36 |
 <!-- generated:papers-table:3:end -->
 
 ## 4. Authorship, attribution and related projects

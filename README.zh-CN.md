@@ -9,8 +9,8 @@
   <a href="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml"><img alt="Lean CI" src="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Lean 4.36.0" src="https://img.shields.io/badge/Lean-4.36.0-2f4f4f?style=flat-square">
   <img alt="Mathlib v4.36.0" src="https://img.shields.io/badge/Mathlib-v4.36.0-1f6feb?style=flat-square">
-  <img alt="内核验证定理" src="https://img.shields.io/badge/kernel--verified%20theorems-11%2C026-success?style=flat-square">
-  <img alt="已证条目" src="https://img.shields.io/badge/proved%20entries-525-informational?style=flat-square">
+  <img alt="内核验证定理" src="https://img.shields.io/badge/kernel--verified%20theorems-11%2C062-success?style=flat-square">
+  <img alt="已证条目" src="https://img.shields.io/badge/proved%20entries-526-informational?style=flat-square">
   <img alt="许可" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square">
   <img alt="欢迎 PR" src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square">
 </p>
@@ -37,8 +37,8 @@
 ## 数字一览
 
 <!-- generated:stats:begin -->
-- **11,026** 条内核验证定理
-- **525** 个已证条目，共 **533** 条登记
+- **11,062** 条内核验证定理
+- **526** 个已证条目，共 **534** 条登记
 - **8** 个已审陈述条目 (**18** 条哈希锁定的已审声明)
 - **22** 个登记命名空间（其中 20 个非基础设施域）
 <!-- generated:stats:end -->
@@ -72,21 +72,21 @@
 | `AnalyticalChemistry` | 3 | 25 | 0 | 422 | 0 |
 | `NuclearAndRadiochemistry` | 3 | 21 | 0 | 340 | 0 |
 | `ComputationalChemistry` | 3 | 27 | 0 | 406 | 0 |
-| `SurfaceAndCatalysis` | 4 | 24 | 0 | 428 | 0 |
+| `SurfaceAndCatalysis` | 4 | 25 | 0 | 464 | 0 |
 | `Electrochemistry` | 4 | 27 | 1 | 772 | 2 |
 | `MaterialsAndSolidState` | 4 | 23 | 0 | 423 | 0 |
 | `PolymerAndSoftMatter` | 4 | 23 | 2 | 530 | 6 |
 | `ChemicalEngineering` | 4 | 24 | 0 | 471 | 0 |
 | `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 454 | 0 |
-| **合计** | | **525** | **8** | **11,026** | **18** |
+| **合计** | | **526** | **8** | **11,062** | **18** |
 <!-- generated:matrix:end -->
 
 <!-- generated:bykind:begin -->
-按条目类型（已验证定理）： `core_library` **9,944** (503 条已证)；`paper` **115** (7 条已证)；`conjecture` **966** (14 条已证 + 1 条已审陈述)；`comparator` **1** (1 条已证 + 7 条已审陈述).
+按条目类型（已验证定理）： `core_library` **9,944** (503 条已证)；`paper` **151** (8 条已证)；`conjecture` **966** (14 条已证 + 1 条已审陈述)；`comparator` **1** (1 条已证 + 7 条已审陈述).
 <!-- generated:bykind:end -->
 
 <!-- generated:bylayer:begin -->
-按层： 第 1 层 —— 66 条已证条目 / 1,263 条定理；第 2 层 —— 189 条已证 + 5 条已审条目 / 4,618 条定理 / 10 条已审声明；第 3 层 —— 126 条已证条目 / 2,067 条定理；第 4 层 —— 144 条已证 + 3 条已审条目 / 3,078 条定理 / 8 条已审声明.
+按层： 第 1 层 —— 66 条已证条目 / 1,263 条定理；第 2 层 —— 189 条已证 + 5 条已审条目 / 4,618 条定理 / 10 条已审声明；第 3 层 —— 126 条已证条目 / 2,067 条定理；第 4 层 —— 145 条已证 + 3 条已审条目 / 3,114 条定理 / 8 条已审声明.
 <!-- generated:bylayer:end -->
 
 [`docs/domains/`](docs/domains/README.md) 下的逐域页面记录每个域验证了哪些模块、结论依赖哪些前提，以及前提账目对其前提的记载。定理级清单的权威出处仍是 [`PROOFS.md`](PROOFS.md)。
@@ -97,7 +97,7 @@
 
 `Papers/` 目录收录单篇已发表论文与标准模型的形式化；每套都含一个陈述文件，以及把源文本定理或模型假设映射到 Lean 声明的对齐说明。
 
-### 已形式化论文套件（`Papers/`，7 套 · 115 条定理）
+### 已形式化论文套件（`Papers/`，8 套 · 151 条定理）
 
 | ID | 套件 | 域 | 定理数 | 说明文档 |
 |---|---|---|---:|---|
@@ -108,6 +108,7 @@
 | `M4-A4` | [`Papers/ElectrocatalysisScalingWall/`](Papers/ElectrocatalysisScalingWall/) | `Electrochemistry` | 21 | [`README.md`](Papers/ElectrocatalysisScalingWall/README.md) |
 | `M4-A5` | [`Papers/NonIdealCRNT/`](Papers/NonIdealCRNT/) | `Kinetics` | 24 | [`README.md`](Papers/NonIdealCRNT/README.md) |
 | `M4-A6` | [`Papers/NH3SynthesisMechanisms/`](Papers/NH3SynthesisMechanisms/) | `SurfaceAndCatalysis` | 39 | [`README.md`](Papers/NH3SynthesisMechanisms/README.md) |
+| `M4-A7` | [`Papers/NH3SynthesisDeepTheory/`](Papers/NH3SynthesisDeepTheory/) | `SurfaceAndCatalysis` | 36 | [`README.md`](Papers/NH3SynthesisDeepTheory/README.md) |
 
 论文、DOI、页数、逐套定理数、推导导读与 `Papers/` 各套的完整索引见 **[`PAPERS.zh-CN.md`](PAPERS.zh-CN.md)**（English：[`PAPERS.md`](PAPERS.md)）。猜想路线另有自身没有论文的套件级条目 [`Conjectures/ComplexBalancedGAC.lean`](Conjectures/ComplexBalancedGAC.lean) 与 [`Conjectures/SquareLatticeSAW.lean`](Conjectures/SquareLatticeSAW.lean)，两者一并列入该索引。
 

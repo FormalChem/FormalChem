@@ -9,18 +9,18 @@ Every figure on this page and on the domain pages is generated from [`formalizat
 ## Status summary
 
 <!-- generated:stats:begin -->
-- **11,026** kernel-verified theorems
-- **525** proved entries of **533** registry entries
+- **11,062** kernel-verified theorems
+- **526** proved entries of **534** registry entries
 - **8** statement-audited entries (**18** hash-locked audited declarations)
 - **22** registered namespaces (20 not counting the two infrastructure ones)
 <!-- generated:stats:end -->
 
 <!-- generated:bykind:begin -->
-By entry kind (verified theorems): `core_library` **9,944** (503 proved); `paper` **115** (7 proved); `conjecture` **966** (14 proved + 1 statement-audited); `comparator` **1** (1 proved + 7 statement-audited).
+By entry kind (verified theorems): `core_library` **9,944** (503 proved); `paper` **151** (8 proved); `conjecture` **966** (14 proved + 1 statement-audited); `comparator` **1** (1 proved + 7 statement-audited).
 <!-- generated:bykind:end -->
 
 <!-- generated:bylayer:begin -->
-By layer: Layer 1 — 66 proved entries / 1,263 theorems; Layer 2 — 189 proved + 5 audited entries / 4,618 theorems / 10 audited declarations; Layer 3 — 126 proved entries / 2,067 theorems; Layer 4 — 144 proved + 3 audited entries / 3,078 theorems / 8 audited declarations.
+By layer: Layer 1 — 66 proved entries / 1,263 theorems; Layer 2 — 189 proved + 5 audited entries / 4,618 theorems / 10 audited declarations; Layer 3 — 126 proved entries / 2,067 theorems; Layer 4 — 145 proved + 3 audited entries / 3,114 theorems / 8 audited declarations.
 <!-- generated:bylayer:end -->
 
 Two facts the counts do not carry. First, the Version 1 foundation catalog is closed: every in-scope module has graduated into `ChemPaperLib/`, and the few that did not are marked out of scope, leaving no active module targets. Second, `Megatheorems` holds no registered axiom, so every registered proved theorem uses the `standard_only` profile (`propext`, `Classical.choice`, `Quot.sound`).
@@ -46,13 +46,13 @@ Two facts the counts do not carry. First, the Version 1 foundation catalog is cl
 | `AnalyticalChemistry` | 3 | 25 | 0 | 422 | 0 |
 | `NuclearAndRadiochemistry` | 3 | 21 | 0 | 340 | 0 |
 | `ComputationalChemistry` | 3 | 27 | 0 | 406 | 0 |
-| `SurfaceAndCatalysis` | 4 | 24 | 0 | 428 | 0 |
+| `SurfaceAndCatalysis` | 4 | 25 | 0 | 464 | 0 |
 | `Electrochemistry` | 4 | 27 | 1 | 772 | 2 |
 | `MaterialsAndSolidState` | 4 | 23 | 0 | 423 | 0 |
 | `PolymerAndSoftMatter` | 4 | 23 | 2 | 530 | 6 |
 | `ChemicalEngineering` | 4 | 24 | 0 | 471 | 0 |
 | `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 454 | 0 |
-| **Total** | | **525** | **8** | **11,026** | **18** |
+| **Total** | | **526** | **8** | **11,062** | **18** |
 <!-- generated:matrix:end -->
 
 ## Domain pages

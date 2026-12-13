@@ -1431,6 +1431,53 @@ entries:
           - Papers.NH3SynthesisMechanisms.harmonic_ratio_realization
           - Papers.NH3SynthesisMechanisms.single_point_inverse_kie_unidentifiable_zpe
 
+  - id: M4-A7
+    title: "Ammonia Synthesis Deep Theory"
+    domain: SurfaceAndCatalysis
+    kind: paper
+    path: Papers/NH3SynthesisDeepTheory
+    status: proved
+    axioms: standard_only
+    verified_declarations:
+      - module: Papers.NH3SynthesisDeepTheory.Statement
+        declarations:
+          - Papers.NH3SynthesisDeepTheory.lt_mandatory_eight_electron_stoichiometry
+          - Papers.NH3SynthesisDeepTheory.lt_atp_coupling_floor
+          - Papers.NH3SynthesisDeepTheory.re_oa_thermodynamic_rescue
+          - Papers.NH3SynthesisDeepTheory.re_oa_h2_inhibition_monotone
+          - Papers.NH3SynthesisDeepTheory.re_oa_d2_hd_stoichiometry_bound
+          - Papers.NH3SynthesisDeepTheory.atp_conformational_ratchet_window
+          - Papers.NH3SynthesisDeepTheory.dynamic_sei_parabolic_flux_and_fe
+          - Papers.NH3SynthesisDeepTheory.finite_li_inventory_cumulative_fe_bound
+          - Papers.NH3SynthesisDeepTheory.non_che_stark_ph_weighted_shift
+          - Papers.NH3SynthesisDeepTheory.non_che_overpotential_common_mode_invariance
+          - Papers.NH3SynthesisDeepTheory.non_che_bounded_field_breakthrough_iff
+          - Papers.NH3SynthesisDeepTheory.hydride_imide_amide_stoichiometric_closure
+          - Papers.NH3SynthesisDeepTheory.chemical_looping_decoupling_window
+          - Papers.NH3SynthesisDeepTheory.alkali_promoter_work_function_barrier_shift
+          - Papers.NH3SynthesisDeepTheory.subsurface_steady_state_equilibrium_ratio
+          - Papers.NH3SynthesisDeepTheory.subsurface_steady_state_scale_invariance
+          - Papers.NH3SynthesisDeepTheory.subsurface_transient_initial_slope_and_dilution
+          - Papers.NH3SynthesisDeepTheory.dynamic_ensemble_apparent_ea_mean
+          - Papers.NH3SynthesisDeepTheory.dynamic_ensemble_non_arrhenius_convexity
+          - Papers.NH3SynthesisDeepTheory.dynamic_ensemble_temp_dependent_weight_shift
+          - Papers.NH3SynthesisDeepTheory.multimode_zpe_product_factorization
+          - Papers.NH3SynthesisDeepTheory.multimode_single_temp_unidentifiable
+          - Papers.NH3SynthesisDeepTheory.wigner_tunneling_strict_gt_one_and_limit
+          - Papers.NH3SynthesisDeepTheory.wigner_log_second_deriv_exact_and_domain
+          - Papers.NH3SynthesisDeepTheory.two_temperature_kie_linear_inversion
+          - Papers.NH3SynthesisDeepTheory.three_temperature_wigner_secant_separation
+          - Papers.NH3SynthesisDeepTheory.ratInterval_add_sound
+          - Papers.NH3SynthesisDeepTheory.ratInterval_sub_sound
+          - Papers.NH3SynthesisDeepTheory.ratInterval_mul_sound
+          - Papers.NH3SynthesisDeepTheory.ratInterval_inv_sound
+          - Papers.NH3SynthesisDeepTheory.ratInterval_pow_sound
+          - Papers.NH3SynthesisDeepTheory.rat_exp_taylor_enclosure_sound
+          - Papers.NH3SynthesisDeepTheory.krawczyk_1d_root_exists_unique
+          - Papers.NH3SynthesisDeepTheory.krawczyk_2d_normalized_contraction_sound
+          - Papers.NH3SynthesisDeepTheory.certTree_binary_split_cover_sound
+          - Papers.NH3SynthesisDeepTheory.joint_multi_observable_certTree_falsification
+
   - id: Conjecture-Mohar-MedianEigenvalues
     title: "Mohar median eigenvalue conjecture (all d >= 2), connected average-degree disproof, non-projective-plane gaps, and quartic structural bounds"
     domain: Structure
