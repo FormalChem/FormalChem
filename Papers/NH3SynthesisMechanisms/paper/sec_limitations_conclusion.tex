@@ -1,0 +1,87 @@
+% ============================================================================
+\section{Limitations, Omitted Physics, and Conclusions}\label{sec:limitations}
+
+% ----------------------------------------------------------------------------
+\subsection{Limitations and omitted physics}\label{sec:omitted}
+
+Every theorem in Sec.~\ref{sec:formal} and every rational interval certificate in Secs.~\ref{sec:comp}--\ref{sec:oed} holds strictly within its stated model class. Seven physically important effects lie outside the current formalization and computational kernel and represent essential boundaries against overinterpretation:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Subsurface nitrogen diffusion and bulk-nitride restructuring.} Both thermal single-site models and the MvK vacancy equilibrium assume a two-dimensional surface/near-surface site balance without coupled Fickian diffusion into subsurface layers. In lithium metal~\cite{ludwig2020}, iron under transient $\mathrm{N}_2$ exposure~\cite{goodwin2024}, and $\mathrm{Co_3Mo_3N}$ undergoing phase transitions toward $\mathrm{Co_6Mo_6N}$~\cite{hunter2013}, subsurface N exchange can act as an unmodeled sink or buffer.
+  \item \textbf{Hydride, imide, and amide transfer pathways.} Group~B abstracts dual-site catalysis through an affine transfer barrier $E_{\mathrm{tr}}(x_1,x_2)$, without explicitly modeling stoichiometric solid-state transformations such as $\mathrm{LiH}\leftrightarrow\mathrm{Li}_2\mathrm{NH}\leftrightarrow\mathrm{LiNH}_2$~\cite{wang2017,gao2018} or ternary complex hydride species where proton/hydride stoichiometry varies with phase composition.
+  \item \textbf{Alkali promoter work-function and electrostatic effects.} Industrial Fe and Ru catalysts rely heavily on K, Cs, or Ba promoters whose local dipole fields lower the surface work function and shift $\mathrm{N}_2$ dissociation barriers nonlinearly with coverage and coadsorbates~\cite{ertl1982a}. The present mean-field Fowler--Guggenheim parameter $(a,b)$ captures uniform linear energy shifts only and does not resolve short-range promoter--adsorbate electrostatic coupling.
+  \item \textbf{Iron spin-crossover and dynamic high-temperature surface restructuring.} Machine-learning interatomic potential molecular dynamics predicts that Fe(111) undergoes premelting-like atomic diffusion at $500\text{--}700$~K, continuously creating and annihilating $C_7$ active sites~\cite{bonati2023}. Together with spin-state changes during $\mathrm{N}_2$ chemisorption, such dynamic ensemble fluctuations violate the static-site and constant-prefactor assumptions of Groups~A and~B.
+  \item \textbf{Non-CHE electric-field, cation, and local pH-gradient PCET effects.} Group~B's overpotential floor (\Leanname{electrochemical_che_overpotential_floor}) assumes the standard one-electron CHE model with field-independent binding energies. Explicit interfacial electric fields, alkali cation stabilization of dipolar intermediates, and transport-driven local pH gradients in aqueous electrolytes can shift barriers away from affine CHE scaling lines~\cite{westhead2023}.
+  \item \textbf{Dynamic SEI growth, lithium inventory evolution, and $\mathrm{Li}_3\mathrm{N}$ hydrolysis.} Group~D analyzes algebraic Faradaic efficiency ceilings at fixed interfacial proton activity $c$ and fixed Butler--Volmer factors. Real Li-NRR interfaces exhibit time-dependent SEI thickening, ethanol-driven SEI permeability remodeling~\cite{steinberg2023,westhead2025}, catalytic SEI conduction~\cite{chang2024}, finite bulk lithium inventory dynamics, and $\mathrm{Li}_3\mathrm{N}$/$\mathrm{LiH}$ chemical hydrolysis coupled to mass transport across porous electrodes.
+  \item \textbf{Single-observable boxes versus joint multi-observable parameter consistency.} In Table~\ref{tab:scorecard}, each observation is audited individually against scenario boxes; a mechanism family whose individual observables each admit a consistent parameter set could still fail \emph{joint} multi-observable fitting across $(\alpha_{\mathrm{N}_2},\beta_{\mathrm{H}_2},\gamma_{\mathrm{NH}_3},\theta_{\mathrm{N}},\mathrm{KIE},\mathrm{FE})$ simultaneously. Conversely, as shown by \Leanname{mechanism_family_unconditional}~$= 0$, single-observable inconsistency at finite coverage ($k=1,2$) never by itself proves unconditional refutation of a physical catalyst class.
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\subsection{Conclusions and methodological outlook}\label{sec:conclusion}
+
+We have established a machine-checked mathematical and computational foundation for mechanistic discrimination in ammonia synthesis. On the formal side, 39 Lean~4.36.0 theorems (\texttt{M4-A6}, zero \texttt{sorry}, standard axioms only) pin down the exact conditional scope of Frumkin--Temkin hydrogen orders, bifunctional volcano and TOF decoupling, MvK vacancy-order invariants, Li-SEI Faradaic efficiency suprema and underpotential alloy windows, rational box-cover falsification, and single-point inverse-KIE non-identifiability. On the computational side, the exact rational interval kernel \texttt{FormalChemGen v0.4.1} integrates certified Peng--Robinson real-gas fugacities, NIST Shomate thermodynamics, multiplicative reversibility $(1-Q/K_p)$, and 2D Krawczyk surface solvers to audit 16 primary literature observations (40 comparisons across 9 verified DOIs) and bridge rational interval disjointness to a verified Lean Tier~B witness.
+
+The overarching methodological finding is the value of epistemic precision. Explicitly separating formal conditional bounds from empirical uncertainty models exposes why \texttt{mechanism\_family\_unconditional = 0} across existing literature benchmarks, why a full nitrogen site balance can flip pure dissociation to positive $\beta_{\mathrm{H}_2}\in[0.078,0.248]$ at $0.1$~bar, why $\eta=6\%$ versus $\eta=8\%$ falls on opposite sides of the critical Li-SEI threshold $\eta=\tfrac{3}{47}$, and why existing MvK $\gamma_{\mathrm{NH}_3}$ uncertainties ($\pm 0.25$) fail the $\delta<\tfrac{1}{6}$ resolution criterion. Table~\ref{tab:criteria} consolidates the sharp operational boundary between hypotheses that are mutually exclusively discriminable under controlled perturbations and hypotheses that remain strictly unidentifiable under single-point or steady-state measurements alone. By turning these certified boundaries directly into thermodynamically valid experimental designs (OED-1, OED-2, OED-3), the combined formal--computational workflow provides an auditable bridge between mechanistic theory and quantitative catalytic experimentation.
+
+\begin{table}[t]
+\centering
+\caption{Summary of machine-checked and interval-certified experimental discriminability versus strict unidentifiability criteria established in Secs.~\ref{sec:formal}--\ref{sec:oed}.}
+\label{tab:criteria}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{6.5cm} >{\raggedright\arraybackslash}p{4.3cm} @{}}
+\toprule
+Competing hypotheses & Required experimental conditions / observability boundary & Formal / OED basis \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{(A) Mutually exclusively discriminable under targeted kinetic, isotope-transient, or nitrogen-budget protocols}} \\
+Pure dissociation vs.\ H-assisted $\mathrm{N}_2\mathrm{H}^*$ cleavage &
+  $P_{\mathrm{H}_2}=0.1$~bar ($T=673$~K, $\theta_{\mathrm{H}}<0.191$); independently verified low $\theta_{\mathrm{N}}$ (weak-N scope); repulsive $a_{\mathrm{TS}}\ge 0$ or bounded $a_{\mathrm{TS}}\in[-1,4]$ &
+  OED-1 (Sec.~\ref{sec:oed1}); Theorem~\ref{thm:kernel}(ii) \\
+\addlinespace[2pt]
+MvK direct splitting ($m=0$) vs.\ H-assisted distal refill ($m=1$) via $\gamma_{\mathrm{NH}_3}$ &
+  Independent 2D $(P_{\mathrm{H}_2},P_{\mathrm{NH}_3})$ synthesis grid with $Q/K_p \le 0.0513 < 0.10$, anchor error budget $\sigma_\gamma < 0.0595$, $^{15}\mathrm{NH}_3$/SSITKA + anhydrous nitride control &
+  OED-2 (Sec.~\ref{sec:oed2}); Theorem~\ref{thm:mvk}(iii) \\
+\addlinespace[2pt]
+MvK $m=0$ vs.\ $m=1$ via pre-reduced transient $^{15}\mathrm{N}_2$ exchange &
+  Pinned-vacancy surface purged to $P_{\mathrm{H}_2}\le 10$~Pa, $t=600$~s pulse, HR-MS ($R>7200$) tracking $m/z=28,29,30$ ($>23\%$~pts gap in design-parameterized scenario) &
+  OED-3 (Sec.~\ref{sec:oed3}); Theorem~\ref{thm:mvk}(v) \\
+\addlinespace[2pt]
+Li-SEI high loss ($\eta\ge 8\%$) vs.\ $[94\%,100\%]$ FE; bulk $\mathrm{Li}^0$ vs.\ underpotential $\mathrm{Li}_x\mathrm{M}$ alloy &
+  Closed $^{15}\mathrm{N}$ and parasitic Li-loss mass balance; for alloy separation, zero initial bulk Li inventory and $iR$-corrected $U_{\mathrm{eff}}(t)\in(E(1),E(a))$ throughout $[0,\tau]$ &
+  Theorem~\ref{thm:sei}(iv); Sec.~\ref{sec:groupD} (\Leanname{bulk_li0_vs_underpotential_alloy_separability}) \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{(B) Strictly unidentifiable under specified steady-state / single-point observations}} \\
+Pure dissociation vs.\ H-assisted cleavage from single-point inverse KIE &
+  Any single feed $(n,p)$ and inverse ratio $r_{\mathrm{H}}/r_{\mathrm{D}}\in(0,1)$ within the single-retained-mode harmonic ZPE class &
+  \Leanname{single_point_inverse_kie_unidentifiable_zpe} (Theorem~\ref{thm:kernel}(iii)) \\
+\addlinespace[2pt]
+MvK $m=0$ vs.\ $m=1$ from $(\alpha_{\mathrm{N}_2},\beta_{\mathrm{H}_2})$ alone or coarse $\gamma_{\mathrm{NH}_3}$ &
+  Matched-$\beta_{\mathrm{H}_2}$ branches have identical $(\alpha_{\mathrm{N}_2},\beta_{\mathrm{H}_2})$, and any $\gamma_{\mathrm{NH}_3}$ band with half-width $\delta \ge \tfrac{1}{6}$ spans $\Delta\gamma=\tfrac{1}{3}$ &
+  \Leanname{mvk_m0_m1_matched_beta_gamma_gap} (Theorem~\ref{thm:mvk}(iii)) \\
+\addlinespace[2pt]
+Li-SEI parasitic loss $\eta\le 6\%$ vs.\ $[94\%,100\%]$ FE without loss metering &
+  Supremum $\tfrac{50}{53}\approx 94.34\% > 94\%$ overlaps $[94\%,100\%]$; FE alone cannot exclude $\eta\le 6\%$ without independent parasitic-loss metering &
+  \Leanname{sei_six_percent_ratio_overlap} (Theorem~\ref{thm:sei}(iv)) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{AI assistance and disclosure}\label{sec:ai}
+
+The human author, Keqin Hu, is the sole author of this manuscript and takes full responsibility for all mathematical claims, formal proofs, numerical verification, physical interpretation, and the decision to submit.
+
+Collaborative large language models --- \textbf{Gemini}, \textbf{Claude}, and \textbf{GPT} --- were used as working tools in the following, clearly bounded roles:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item \emph{Conjecture exploration and counterexample search.} The models assisted in formulating candidate kinetic bounds, probing parameter boundaries (such as attractive-$a_{\mathrm{TS}}$ sensitivity, full-N-balance sign reversal, and the $\eta=\tfrac{3}{47}$ Li-SEI threshold), and checking where informal mechanistic claims fail. Every mathematical claim retained here was proved analytically and verified by the Lean~4 kernel.
+  \item \emph{Lean~4 formalization.} The models assisted in drafting Lean~4 proof scripts, locating Mathlib lemmas, and resolving elaboration issues. Because the final proofs are mechanically checked by Lean~4.36.0 under \texttt{-DautoImplicit=false -DrelaxedAutoImplicit=false} with standard axioms only, correctness is guaranteed by the proof assistant rather than trusted.
+  \item \emph{Computational auditing and cross-model adversarial review.} Independent model instances audited the \texttt{FormalChemGen v0.4.1} rational interval code, verified literature DOIs and numerical excerpts against primary sources, and reviewed formal statements for hidden physical assumptions or scope overclaiming.
+  \item \emph{Manuscript preparation.} The models assisted with LaTeX drafting, PGFPlots figure layout, and bibliographic formatting. The author reviewed and edited all text and verified every numerical value, figure curve, and bibliographic reference.
+\end{itemize}
+No large language model is credited as an author, in line with current publisher policy. The division of responsibility is therefore: models generated candidate material and draft text; the author selected, verified, corrected, and is accountable for everything that appears here.
+
+\section*{Acknowledgments}
+
+The author thanks the developers of Lean~4 and Mathlib for the proof-checking infrastructure, and the experimental catalysis groups whose primary datasets enabled the audited literature benchmark. The author gratefully acknowledges the collaborative assistance of the AI models \textbf{Gemini}, \textbf{Claude}, and \textbf{GPT} in conjecture exploration, Lean~4 formalization, cross-model verification, and manuscript preparation, as detailed in Sec.~\ref{sec:ai}; responsibility for all claims remains with the author.
+
+\section*{Data and code availability}
+
+The Lean~4.36.0 formalization resides in \path{Papers/NH3SynthesisMechanisms/} (catalog entry \texttt{M4-A6}, statement file \path{Statement.lean} SHA-256 locked in \path{scripts/statement_hashes.json}). The accompanying \path{Papers/NH3SynthesisMechanisms/paper/} directory contains all LaTeX sources, vector figure sources (\path{figs/fig1.tex}--\path{fig4.tex}), build script (\path{build.sh}), and exact tabulated data (\path{data/*.dat}) generated directly from \texttt{FormalChemGen v0.4.1}.

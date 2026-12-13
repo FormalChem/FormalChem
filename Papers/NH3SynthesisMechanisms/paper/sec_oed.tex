@@ -1,0 +1,63 @@
+% ============================================================================
+\section{Thermodynamically Certified Optimal Experimental Designs}\label{sec:oed}
+
+Because stock literature observations cannot unconditionally resolve the two deepest thermal mechanistic degeneracies---single-site pure dissociation versus H-assisted cleavage on Ru~\cite{bai2025}, and direct vacancy splitting ($m=0$) versus H-assisted distal refill ($m=1$) on MvK nitrides~\cite{ye2020}---we use the formal separation thresholds of Sec.~\ref{sec:formal} and the rational interval kernel of Sec.~\ref{sec:comp} to synthesize three quantitative optimal experimental designs (\texttt{oed/index.json}). Every design certifies net synthesis ($Q/K_p<0.10$ where steady synthesis is required) and explicitly documents sensitivity bounds and failure modes.
+
+% ----------------------------------------------------------------------------
+\subsection{OED-1: Low-pressure hydrogen order separation on Ru}\label{sec:oed1}
+
+Theorem~\ref{thm:kernel}(ii) proves that under weak nitrogen coverage and repulsive interactions ($a_{\mathrm{HH}}\in[0,A]$, $a_{\mathrm{TS}}\in[0,B]$), a uniform positive gap between H-assisted and pure dissociative $\beta_{\mathrm{H}_2}$ exists if and only if $1-2t-Bt(1-t)>0$, requiring $\theta_{\mathrm{H}}<0.191$ for $B=4$. In \texttt{ru\_frumkin\_vs\_h\_assisted}, we scan $P_{\mathrm{H}_2}\in\{0.1, 0.2, 0.5, 1.0\}$~bar (extended to the limiting candidate $0.05$~bar) at $T=673$~K, $P_{\mathrm{N}_2}=2.5$~bar, $P_{\mathrm{NH}_3}=0$, $K_{\mathrm{H}}=0.25$, $a_{\mathrm{HH}}=4$, and additive model allowance $\delta=0.05$.
+
+As shown in Fig.~\ref{fig:1}(b), the certified separation under repulsive $a_{\mathrm{TS}}\in[0,4]$ increases monotonically as $P_{\mathrm{H}_2}$ decreases: from $0.0192$ at $1.0$~bar to $0.0525$ at $0.5$~bar, $0.1014$ at $0.2$~bar, and \textbf{0.140705} at the practical anchor $P_{\mathrm{H}_2}=0.10$~bar ($10$~kPa), where NIST Shomate thermodynamics gives an equilibrium ammonia ceiling $P_{\mathrm{NH}_3,\mathrm{eq}} = 67.16$~Pa ($\approx 258.3$~ppm). Pushing lower to $P_{\mathrm{H}_2}=0.05$~bar ($5$~kPa) widens the repulsive gap to $0.180367$, but drops the equilibrium ceiling to $P_{\mathrm{NH}_3,\mathrm{eq}}=23.75$~Pa ($93.1$~ppm), requiring ppb-level cavity ring-down spectroscopy (CRDS) and feed purification below $1$~ppb $\mathrm{NH}_3$ to stay in differential net synthesis.
+
+Two computed sensitivity checks establish strict operational boundaries for OED-1:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Attractive transition-state sensitivity.} Allowing moderate transition-state attraction $a_{\mathrm{TS}}\in[-1,4]$ contracts the certified separation across the scan: at $0.10$~bar the gap narrows from $0.140705$ to \textbf{0.108293}, shrinks to $0.0641$ at $0.20$~bar and $0.0091$ at $0.50$~bar, and vanishes completely ($\mathrm{gap}=0$) for $P_{\mathrm{H}_2}\ge 0.65$~bar (Fig.~\ref{fig:1}(b)).
+  \item \emph{Full-nitrogen-balance counterexample.} Solving the 2D Krawczyk full-N site balance ($\theta_{\mathrm{N}}>0$) for \emph{pure dissociation} at the same $P_{\mathrm{H}_2}=0.10$~bar anchor ($a_{\mathrm{TS}}=0$) shows that while a low-cleavage-rate regime ($A=7.5\times 10^{-6}\text{ s}^{-1}$, $\theta_{\mathrm{N}}\approx 2.62\times 10^{-4}$, $\theta_{\mathrm{H}}\approx 0.0969$) preserves $\beta_{\mathrm{H}_2}\in[-0.0718,-0.0714]<0$, increasing $A$ to $0.015\text{ s}^{-1}$ drives significant surface nitrogen accumulation ($\theta_{\mathrm{N}}\in[0.3067,0.3105]$, $\theta_{\mathrm{H}}\in[0.0728,0.0733]$) and flips pure dissociation to a \emph{strictly positive} hydrogen order $\beta_{\mathrm{H}_2}\in[0.0780, 0.2480]$ (red bar in Fig.~\ref{fig:1}(b)) because $\mathrm{H}_2$ accelerates nitrogen clearance. Consequently, OED-1 discriminates pure versus H-assisted cleavage \emph{only} within the weak-N cleavage-limited scope, and experimental execution must independently verify low $\theta_{\mathrm{N}}$ and $\theta_{\mathrm{H}}$ (e.g., via operando AP-XPS~\cite{goodwin2024} or $\mathrm{H}_2$-TPD).
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\subsection{OED-2: High-precision 2D synthesis-regime $\gamma_{\mathrm{NH}_3}$ protocol for MvK nitrides}\label{sec:oed2}
+
+To resolve the MvK vacancy-refill degeneracy left consistent in Table~\ref{tab:scorecard} (Ye~2020~\cite{ye2020}), we calibrate a dual-vacancy ($\nu=2$) pair of direct ($m=0$, $K_V=48/60025$) and distal ($m=1$, $K_V=48/30625$) models sharing metal inhibition $\psi(p,a)=(1-\theta_{\mathrm{H}})/(1+K_{\mathrm{NH}_3}f_{\mathrm{NH}_3})$ ($b_\psi=-1/4$, $g_\psi=-9/10$ at anchor) so that both yield identical net $\beta_{\mathrm{H}_2} = 1.52107$ at the center of a $3\times 3$ operating grid: $P_{\mathrm{H}_2}\in\{250, 306.25, 400\}$~kPa and $P_{\mathrm{NH}_3}\in\{300, 600, 1200\}$~Pa at $T=673.15$~K, $P_{\mathrm{N}_2}=100$~kPa.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Certified 2D synthesis-regime $3\times 3$ grid for OED-2 (\texttt{mvk\_high\_precision\_gamma}, $T=673.15$~K, $P_{\mathrm{N}_2}=100$~kPa, $\nu=2$, $\delta=0.05$). Across the entire continuous rectangle $[250,400]\text{ kPa}\times[300,1200]\text{ Pa}$, $\max Q/K_p = 288/5615 = 0.051291 < 0.10$. The matched anchor (row~5, bold) achieves exact $\Delta\gamma = \tfrac{1}{3}$ and maximum net separation $0.233333$.}
+  \label{tab:oed2}
+  \begin{tabular}{@{}rrrrrrrr@{}}
+    \toprule
+    Grid \# & $P_{\mathrm{H}_2}$ (kPa) & $P_{\mathrm{NH}_3}$ (Pa) & $Q/K_p$ & $\gamma_{\mathrm{NH}_3}^{(m=0)}$ & $\gamma_{\mathrm{NH}_3}^{(m=1)}$ & $\Delta\gamma$ & Net sep.\ ($\delta=0.05$) \\
+    \midrule
+    1 & 250.00 &  300 & 0.003206 & $-1.7985$ & $-1.4771$ & 0.3214 & 0.2214 \\
+    2 & 250.00 &  600 & 0.012823 & $-2.2359$ & $-1.9100$ & 0.3259 & 0.2259 \\
+    3 & 250.00 & 1200 & 0.051291 & $-2.6385$ & $-2.3745$ & 0.2640 & 0.1640 \\
+    4 & 306.25 &  300 & 0.001744 & $-1.6452$ & $-1.3480$ & 0.2972 & 0.1972 \\
+    \textbf{5} & \textbf{306.25} & \textbf{600} & \textbf{0.006975} & $\mathbf{-2.0807}$ & $\mathbf{-1.7474}$ & $\mathbf{0.3333}$ & $\mathbf{0.2333}$ \\
+    6 & 306.25 & 1200 & 0.027902 & $-2.4785$ & $-2.1812$ & 0.2972 & 0.1972 \\
+    7 & 400.00 &  300 & 0.000783 & $-1.4582$ & $-1.2059$ & 0.2523 & 0.1523 \\
+    8 & 400.00 &  600 & 0.003131 & $-1.8742$ & $-1.5536$ & 0.3207 & 0.2207 \\
+    9 & 400.00 & 1200 & 0.012522 & $-2.2773$ & $-1.9508$ & 0.3265 & 0.2265 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Evaluating the baseline observable $\beta_{\mathrm{H}_2}$ with uncalibrated $K_V\in[10^{-4},10^{-2}]$ and $\delta=0.15$ (\Leanname{beta_baseline}) yields \emph{zero} separation at every grid point (\Leanname{degenerate_separation = true}), confirming Theorem~\ref{thm:mvk}(iii) computationally. By contrast, targeting $\gamma_{\mathrm{NH}_3}$ with $\delta=0.05$ achieves strictly positive separation across all nine grid points (Table~\ref{tab:oed2} and Fig.~\ref{fig:2}):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Thermodynamic net-synthesis certification.} Evaluating the entire continuous rectangle $P_{\mathrm{H}_2}\in[250,400]$~kPa, $P_{\mathrm{NH}_3}\in[300,1200]$~Pa against NIST Shomate $K_p(673.15\text{ K})$ certifies $\max Q/K_p = 288/5615 \approx 0.051291 < 0.10$ (attained at the low-$P_{\mathrm{H}_2}$, high-$P_{\mathrm{NH}_3}$ corner $250$~kPa / $1200$~Pa; Fig.~\ref{fig:2}(b)), keeping every operating point well inside net synthesis ($1-Q/K_p > 0.948$).
+  \item \textbf{Optimal anchor and statistical error budget.} At grid point~5 ($P_{\mathrm{H}_2}=306.25$~kPa, $P_{\mathrm{NH}_3}=600$~Pa, $Q/K_p=0.006975$), the two branches achieve exact $\Delta\gamma = \gamma_1-\gamma_0 = \tfrac{1}{3}$ (matching Theorem~\ref{thm:mvk}(iii)) and maximum net separation $0.233333$ after subtracting both $\delta=0.05$ model allowances. Separating two pointwise $95\%$ normal confidence intervals ($z=1.96$) after model allowances requires a local regression standard error $\sigma_\gamma < 0.233333/(2\times 1.96) \approx \mathbf{0.0595}$ at the anchor (and $\sigma_\gamma < 0.0389$ uniformly across all 9 grid points, with no simultaneous multiple-testing coverage claim).
+  \item \textbf{Practical experimental requirements.} Measuring local log-rate slopes at $300\text{--}1200$~Pa inlet $\mathrm{NH}_3$ requires $^{15}\mathrm{NH}_3$ feed calibration and steady-state isotopic transient kinetic analysis (SSITKA) to resolve small net ammonia production over the co-fed ammonia background, together with rigorously anhydrous gas lines to prevent rare-earth nitride (LaN) hydrolysis.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\subsection{OED-3: Pre-reduced transient NIER discrimination}\label{sec:oed3}
+
+Because OED-2's $\Delta\gamma=\tfrac{1}{3}$ criterion relies on the six structural assumptions of Remark~\ref{rem:mvk-scope}, we pair it with an orthogonal transient protocol (\texttt{mvk\_prereduced\_transient\_nier}) grounded in Theorem~\ref{thm:mvk}(v). On a pre-reduced nitride surface purged of gas-phase $\mathrm{H}_2$, a pulse of $50\%$ $^{15}\mathrm{N}_2$ ($P_{\mathrm{N}_2}=100$~kPa, $T=673.15$~K) exchanges directly with pinned vacancies under $m=0$ but shuts down as $\sqrt{P_{\mathrm{H}_2}}\to 0$ under $m=1$.
+
+We emphasize explicitly that OED-3 is a \textbf{design-parameterized scenario} rather than a fitted kinetic model of $\mathrm{Ni/LaN}$: we adopt the reference activation energy $E_a = 58\text{ kJ mol}^{-1}$ from Kitano et al.~\cite{kitano2015} (Tables~1--2, Ru electride NIER) and choose an illustrative prefactor $A = 4200\text{ s}^{-1}$, dual-vacancy order $\nu=2$, exposure time $t=600$~s, and nuisance uncertainty boxes $\phi_{V0}\in[0.10,0.11]$ and $\eta_{\mathrm{esc}}\in[0.80,0.90]$ so that the integrated exchange magnitude lies in the observable $6\text{--}28\%$ range reported on $\mathrm{Co_3Mo_3N}$ by Hunter et al.~\cite{hunter2013}. Evaluating a residual $\mathrm{H}_2$ contamination box $P_{\mathrm{H}_2}\in[0,10]$~Pa yields (Fig.~\ref{fig:4}(b)):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Direct vacancy splitting ($m=0$):} exchange rate $r_{\mathrm{exch}}\in[1.061\times 10^{-3},\; 1.445\times 10^{-3}]\text{ s}^{-1}$, producing a lattice $^{15}\mathrm{N}$ labeling fraction of \textbf{23.55\%--28.98\%} after $600$~s.
+  \item \textbf{Distal H-assisted refill ($m=1$):} exchange rate $r_{\mathrm{exch}}\in[0,\; 1.445\times 10^{-5}]\text{ s}^{-1}$, yielding \textbf{0--0.4315\%} labeling at $600$~s---a certified design separation exceeding $23$ percentage points (rate separation $1.047\times 10^{-3}\text{ s}^{-1}$). Raising background $\mathrm{H}_2$ to $100$~Pa, $1000$~Pa, or $10\text{ kPa}$ lifts the distal band to $1.00\text{--}1.42\%$, $3.08\text{--}4.17\%$, and $9.12\text{--}11.99\%$, quantifying the benefit of purging residual $\mathrm{H}_2$ below $10$~Pa.
+  \item \textbf{Required analytical controls.} Executing OED-3 requires high-resolution mass spectrometry ($R > 7200$) to resolve $^{14}\mathrm{N}_2$ from $\mathrm{CO}$ at $m/z=28$ and $^{14}\mathrm{N}^{15}\mathrm{N}$ from $^{13}\mathrm{C}^{16}\mathrm{O}$ at $m/z=29$, simultaneous tracking of $m/z=28,29,30$ to separate homogeneous gas scrambling from hetero-exchange with lattice nitrogen, $\mathrm{H}_2/\mathrm{D}_2$ background controls to bound residual $P_{\mathrm{H}_2}$, and verification that $\phi_{V0}$ remains pinned over the $600$~s pulse.
+\end{itemize}

@@ -1,0 +1,99 @@
+% ============================================================================
+\section{Exact Rational Interval Certification and Audited Literature Falsification}\label{sec:comp}
+
+Theorem~\ref{thm:kernel}(i) establishes that finite rational box enclosures disjoint from an observation interval imply rigorous model exclusion on the covered parameter domain, while leaving the construction of those enclosures outside the Lean kernel. Here we pair the 39 Lean theorems with the exact rational interval arithmetic engine \texttt{FormalChemGen v0.4.1} (\texttt{checker\_backend = python\_interval}) and audit 16 primary literature observations spanning 9 verified DOIs.
+
+% ----------------------------------------------------------------------------
+\subsection{Tier A rational interval kernel and Tier B Lean witness bridge}\label{sec:kernel-arch}
+
+To eliminate floating-point rounding drift in nonlinear equilibria, gas non-ideality, and partial-pressure derivatives, \texttt{FormalChemGen v0.4.1} represents every parameter, state variable, and observable as an exact rational interval $I = [\underline{x}, \overline{x}] \subset \Q$ with bit-length budgets ($\le 4096$~bits) and outward-rounded Taylor/continued-fraction enclosures for $\exp$, $\ln$, and $\sqrt{\cdot}$ on a $10^{22}$ rational grid. Four computational components are integrated:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Certified Peng--Robinson real-gas thermodynamics.} Given partial pressures $(P_{\mathrm{N}_2},P_{\mathrm{H}_2},P_{\mathrm{NH}_3})$ and temperature $T$, the engine solves the shifted Peng--Robinson cubic in $z = Z - B > 0$ using derivative sign certification and interval bisection, certifying a unique physical compressibility factor $Z$, component fugacity coefficients $\phi_i$, and the full $3\times 3$ cross-elasticity matrix $\partial\ln\phi_i/\partial\ln P_q$ at fixed remaining partial pressures. Any box admitting multiple roots or a singular bracket returns \texttt{inconclusive\_multiphase} rather than an uncertified branch.
+  \item \textbf{NIST Shomate equilibrium constant and net-synthesis reversibility.} For $T\in[298,6000]$~K, $K_p(T)$ (1~bar standard state) is enclosed directly from piecewise NIST Chemistry WebBook SRD~69 Shomate polynomials for $\mathrm{N}_2$, $\mathrm{H}_2$, and $\mathrm{NH}_3$, splitting at polynomial joints and certifying monotonicity via van~'t~Hoff enthalpy signs. At $T = 673.15$~K, this yields $K_p \in [1.79680\times 10^{-4},\; 1.79681\times 10^{-4}]\text{ bar}^{-2}$. Whenever the certified reaction-quotient approach $\beta_{\mathrm{eq}} = Q/K_p = f_{\mathrm{NH}_3}^2/(f_{\mathrm{N}_2}f_{\mathrm{H}_2}^3 K_p)$ reaches or exceeds unity ($\overline{\beta}_{\mathrm{eq}}\ge 1$), the solver halts and emits \texttt{decomposition\_or\_equilibrium}; strictly inside net synthesis ($\overline{\beta}_{\mathrm{eq}}<1$), the forward turnover rate is multiplied by $(1-Q/K_p)$ and all apparent orders receive the exact fugacity-propagated reversibility shift $\frac{\partial\ln(1-Q/K_p)}{\partial\ln P_q}$.
+  \item \textbf{2D Krawczyk surface-balance certification.} For full nitrogen-balance models (where $\theta_{\mathrm{H}}$ and $\theta_{\mathrm{N}}$ are coupled on the surface simplex $\theta_{\mathrm{H}}+\theta_{\mathrm{N}}<1$), the 2D residual $F(\theta_{\mathrm{H}},\theta_{\mathrm{N}})=0$ is solved over $[0,1]^2$ via branch-and-bound pruning paired with an interval Krawczyk contraction test ($\rho < 1$, $K(X)\subset\mathrm{int}(X)$), guaranteeing existence and uniqueness of a single root per parameter cell. Logarithmic pressure elasticities are enclosed via a certified Neumann-series remainder bound on the inverse Jacobian $J^{-1}$.
+  \item \textbf{Conditional Tier B Lean witness bridge.} For any rational box enclosure disjoint from an observation interval, \texttt{verify\_disjointness\_lean\_witness} emits a standalone Lean~4 theorem proving set disjointness via \texttt{norm\_num} and checks its axiom footprint automatically. As a concrete verification, the Du et al.~\cite{du2022} comparison \texttt{obs\_du2022\_linrr\_highfe\_\_bulk\_loss\_8\_percent} (model enclosure $[\tfrac{4500}{4861}, \tfrac{4500}{4861}] \approx 0.925735$, observation $[\tfrac{47}{50}, 1]$) compiles cleanly as a Tier~B witness (\texttt{tier\_b.json}, status \texttt{verified}, 1~box, axioms \texttt{Classical.choice}, \texttt{Quot.sound}, \texttt{propext}), while explicitly tagging the external Tier~A premises (\texttt{cover}, \texttt{enclose}) as verified by \texttt{python\_interval} rather than re-proved inside Lean.
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\subsection{High-pressure Peng--Robinson real-gas trend check}\label{sec:pr-trend}
+
+Before auditing differential kinetic datasets, we verify the real-gas thermodynamic module across the classical $1\text{--}300$~atm pressure span of industrial promoted-Fe synthesis ($T = 720$~K, $\mathrm{H}_2:\mathrm{N}_2=3:1$, $y_{\mathrm{NH}_3}\in\{0.05, 0.10\}$, benchmarked qualitatively against Stoltze and N{\o}rskov~\cite{stoltze1985,stoltze1988}). Table~\ref{tab:pr-trend} reports the certified Peng--Robinson compressibility $Z$, fugacity coefficients $(\phi_{\mathrm{N}_2}, \phi_{\mathrm{H}_2}, \phi_{\mathrm{NH}_3})$, and ideal versus real-gas reaction quotients $Q_{\mathrm{ideal}}$ and $Q_{\mathrm{fug}}$.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Certified Peng--Robinson real-gas trend check at $T=720$~K and $\mathrm{H}_2:\mathrm{N}_2=3:1$ (\texttt{high\_pressure\_trend\_check.json}, \texttt{scope = qualitative\_only}). Midpoints of certified rational enclosures (width $<10^{-15}$) are shown. At $300$~atm, real-gas fugacities depress $Q_{\mathrm{fug}}$ by $24.4\text{--}25.9\%$ relative to $Q_{\mathrm{ideal}}$, certifying that ideal-gas thermodynamics fails quantitatively at industrial pressures.}
+  \label{tab:pr-trend}
+  \begin{tabular}{@{}rrrrrrrr@{}}
+    \toprule
+    $P$ (atm) & $y_{\mathrm{NH}_3}$ & $Z$ & $\phi_{\mathrm{N}_2}$ & $\phi_{\mathrm{H}_2}$ & $\phi_{\mathrm{NH}_3}$ & $Q_{\mathrm{ideal}}$ ($\mathrm{bar}^{-2}$) & $Q_{\mathrm{fug}}/Q_{\mathrm{ideal}}$ \\
+    \midrule
+      1 & 0.05 & 1.00024 & 1.0003 & 1.0002 & 1.0000 & $2.835\times 10^{-2}$ & 0.9990 \\
+      1 & 0.10 & 1.00022 & 1.0003 & 1.0002 & 1.0000 & $1.408\times 10^{-1}$ & 0.9989 \\
+    107 & 0.05 & 1.02618 & 1.0377 & 1.0239 & 1.0013 & $2.476\times 10^{-6}$ & 0.9000 \\
+    107 & 0.10 & 1.02491 & 1.0379 & 1.0242 & 0.9979 & $1.229\times 10^{-5}$ & 0.8930 \\
+    150 & 0.05 & 1.03719 & 1.0535 & 1.0339 & 1.0032 & $1.260\times 10^{-6}$ & 0.8643 \\
+    150 & 0.10 & 1.03552 & 1.0539 & 1.0343 & 0.9986 & $6.256\times 10^{-6}$ & 0.8551 \\
+    300 & 0.05 & 1.07726 & 1.1118 & 1.0702 & 1.0148 & $3.150\times 10^{-7}$ & 0.7558 \\
+    300 & 0.10 & 1.07459 & 1.1127 & 1.0709 & 1.0062 & $1.564\times 10^{-6}$ & 0.7409 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All three qualitative invariants pass: increasing total pressure monotonically lowers $Q_{\mathrm{fug}}$, increasing product mole fraction $y_{\mathrm{NH}_3}$ raises the reverse driving term, and at $300$~atm $Q_{\mathrm{ideal}}$ lies strictly outside the certified $Q_{\mathrm{fug}}$ interval ($Q_{\mathrm{fug}}/Q_{\mathrm{ideal}} = 0.741\text{--}0.756$). Because the original Stoltze--N{\o}rskov / Nielsen datasets are integral-bed outlet compositions without tabulated point uncertainties, this check is explicitly restricted to \texttt{qualitative\_only} and excluded from the quantitative falsification scorecard below.
+
+% ----------------------------------------------------------------------------
+\subsection{Audited falsification scorecard across 16 primary observations}\label{sec:scorecard}
+
+We construct 16 schema-validated observation contracts (\texttt{observable\_observation@1}) drawn verbatim from 9 verified DOIs~\cite{andersen2019,kitano2015,du2022,fu2023,goodwin2024,hodgetts2026,hunter2013,li2024,ye2020}, paired with 40 model--observation comparisons (16 primary target hypotheses plus 24 explicit controls) in \texttt{falsification\_scorecard.json}. Crucially, only instrument detection limits receive \texttt{bound\_interpretation = hard\_bound} (allowing the verdict \texttt{falsified\_hard\_bound}); all replicate spreads ($2\sigma$ expanded uncertainties) and assumed calibration/regression allowances carry \texttt{expanded\_uncertainty} ($k=2$) or \texttt{standard\_uncertainty} ($k=1$), whose disjointness yields the strictly weaker verdict \texttt{inconsistent\_at\_coverage}.
+
+\begin{table}[t]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{Complete audited falsification scorecard across all 16 primary literature observations (9 verified DOIs, 40 total model--observation comparisons including controls; \texttt{falsification\_scorecard.json}). Target-hypothesis verdicts (first comparison per observation) total 2 \texttt{falsified\_hard\_bound}, 12 \texttt{inconsistent\_at\_coverage}, 2 \texttt{consistent}, and 0 \texttt{inconclusive}. Across all 40 comparisons: 2 \texttt{falsified\_hard\_bound}, 17 \texttt{inconsistent\_at\_coverage}, 21 \texttt{consistent}, 0 \texttt{inconclusive}; \texttt{mechanism\_family\_unconditional = 0}.}
+  \label{tab:scorecard}
+  \begin{tabular}{@{}p{2.35cm} l l p{1.95cm} p{2.35cm} p{2.25cm} l@{}}
+    \toprule
+    Source (DOI ref.) & Quantity & Obs.\ interval & Bound type & Primary hypothesis & Exclusion scope & Verdict \\
+    \midrule
+    Andersen~2019~\cite{andersen2019} & $c_{\mathrm{NH}_3}$ (ppb) & $[0, 10]$ & hard bound & high-sel.\ aq.\ CHE & point-param.\ scen. & falsified \\
+    Andersen~2019~\cite{andersen2019} & FE & $[0, 0.001]$ & hard bound & high-sel.\ aq.\ CHE & point-param.\ scen. & falsified \\
+    Kitano~2015~\cite{kitano2015}\textsuperscript{\emph{a}} & $\beta_{\mathrm{H}_2}$ (Ru ctrl) & $[-0.72, -0.38]$ & std.\ ($k=1$) & negligible H comp. & point-param.\ scen. & incons.\ at cov. \\
+    Du~2022~\cite{du2022} & FE & $[0.94, 1.00]$ & exp.\ ($k=2$) & bulk loss $8\%$ & loss-thresh.\ cond. & incons.\ at cov. \\
+    Fu~2023~\cite{fu2023} & FE & $[0.59, 0.63]$ & exp.\ ($k=2$) & sacrif.\ anode req. & necessity cond. & incons.\ at cov. \\
+    Goodwin~2024~\cite{goodwin2024} & $\theta_{\mathrm{NH}_x}$ Fe(210) & $[0.15, 1.00]$ & std.\ ($k=1$) & zero $\mathrm{NH}_x$ & zero-signal null & incons.\ at cov. \\
+    Goodwin~2024~\cite{goodwin2024} & $\theta_{\mathrm{N}}$ Ru($10\bar{1}3$) & $[0, 0.03]$ & std.\ ($k=1$) & N-saturated & point-param.\ scen. & incons.\ at cov. \\
+    Hodgetts~2026~\cite{hodgetts2026} & FE (Ga--Li) & $[0.84, 1.00]$ & exp.\ ($k=2$) & bulk dep.\ req.\textsuperscript{\emph{b}} & necessity cond. & incons.\ at cov. \\
+    Hunter~2013~\cite{hunter2013} & $f_{^{15}\mathrm{N}}$ ($\mathrm{Co_3Mo_3N}$) & $[0.06, 0.28]$ & std.\ ($k=1$) & zero exchange & zero-signal null & incons.\ at cov. \\
+    Kitano~2015~\cite{kitano2015} & $\alpha_{\mathrm{N}_2}$ electride & $[0.38, 0.54]$ & std.\ ($k=1$) & weak-N dissoc. & point-param.\ scen. & incons.\ at cov. \\
+    Kitano~2015~\cite{kitano2015} & $\beta_{\mathrm{H}_2}$ electride & $[0.87, 1.07]$ & std.\ ($k=1$) & weak-N dissoc.\textsuperscript{\emph{c}} & restricted rate law & incons.\ at cov. \\
+    Li~2024~\cite{li2024} & FE (diglyme) & $[0.62, 0.66]$ & exp.\ ($k=2$) & THF polymer req. & necessity cond. & incons.\ at cov. \\
+    Ye~2020~\cite{ye2020} & $\beta_{\mathrm{H}_2}$ bulk Ni/LaN & $1.4\pm 0.15$\textsuperscript{\emph{d}} & std.\ ($k=1$) & single-metal diss. & point-param.\ scen. & incons.\ at cov. \\
+    Ye~2020~\cite{ye2020} & $\gamma_{\mathrm{NH}_3}$ bulk Ni/LaN & $-1.8\pm 0.25$\textsuperscript{\emph{d}} & std.\ ($k=1$) & matched direct & point-param.\ scen. & consistent \\
+    Ye~2020~\cite{ye2020} & $\beta_{\mathrm{H}_2}$ NP Ni/LaN & $1.2\pm 0.15$\textsuperscript{\emph{d}} & std.\ ($k=1$) & single-metal diss. & point-param.\ scen. & incons.\ at cov. \\
+    Ye~2020~\cite{ye2020} & $\gamma_{\mathrm{NH}_3}$ NP Ni/LaN & $-1.7\pm 0.25$\textsuperscript{\emph{d}} & std.\ ($k=1$) & matched direct & point-param.\ scen. & consistent \\
+    \bottomrule
+  \end{tabular}
+  \vspace{2pt}
+  \parbox{0.98\textwidth}{\scriptsize
+  \textsuperscript{\emph{a}}~Proxy source: Kitano~2015 Table~3 supplies the Ru powder ($-0.72$) and Ru/MgO ($-0.38$) control envelope; Dahl~1999/2000 supports the negative sign only.
+  \textsuperscript{\emph{b}}~Conditional on zero preexisting bulk Li and $iR$-corrected $U_{\mathrm{eff}}(t)>E(1)$ throughout (full potential history unavailable in source).
+  \textsuperscript{\emph{c}}~Both weak-N dissociation and weak-N H-assisted control carry scope \texttt{restricted\_rate\_law} and verdict \texttt{inconsistent\_at\_coverage}; the electride \texttt{cage\_buffer} control ($\beta_{\mathrm{H}_2}=25/26\approx 0.962$) is \texttt{consistent}.
+  \textsuperscript{\emph{d}}~Assumed model tolerance $\delta_{\beta}=0.15$, $\delta_{\gamma}=0.25$ applied once around single-morphology literature values at assumed feed $(43.7\text{ kPa }\mathrm{N}_2, 56.25\text{ kPa }\mathrm{H}_2, 50\text{ Pa }\mathrm{NH}_3)$. Both matched MvK branches ($m=0,1$) are \texttt{consistent} on $\gamma_{\mathrm{NH}_3}$.}
+\end{table}
+
+Table~\ref{tab:scorecard} and Fig.~\ref{fig:4}(a) reveal the central empirical lesson of this audit:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Verdict distribution.} Across the 16 primary observations, 2 yield \texttt{falsified\_hard\_bound} (Andersen~2019 aqueous Ru/Re/Rh detection limits $<10$~ppb and $\mathrm{FE}<0.001$ under assumed charge $\ge 1.275$~C, excluding a high-selectivity aqueous CHE point scenario while remaining consistent with HER-dominated aqueous CHE), 12 yield \texttt{inconsistent\_at\_coverage}, 2 yield \texttt{consistent} (Ye~2020 $\gamma_{\mathrm{NH}_3}$ for both bulk and nanoparticle $\mathrm{Ni/LaN}$, where the assumed $\pm 0.25$ tolerance exceeds the $\tfrac{1}{6}$ separation threshold so both direct and distal MvK branches survive), and 0 are \texttt{inconclusive}. Including all 24 control hypotheses gives 40 total comparisons: 2 \texttt{falsified\_hard\_bound}, 17 \texttt{inconsistent\_at\_coverage}, 21 \texttt{consistent}, and 0 \texttt{inconclusive}.
+  \item \textbf{Exclusion scope discipline (\texttt{mechanism\_family\_unconditional = 0}).} Every single comparison is annotated with what a disjoint interval can logically exclude: 32 are \texttt{point\_parameter\_scenario} (a specific nominal parameter assignment or narrow scenario), 3 are \texttt{necessity\_conditional} (testing the zero-supply consequence of a claimed necessary condition: sacrificial anode in Fu~2023~\cite{fu2023}, THF polymerization in Li~2024~\cite{li2024}, and bulk $\mathrm{Li}^0$ deposition under the unverified potential-history premise in Hodgetts~2026~\cite{hodgetts2026}), 2 are \texttt{restricted\_rate\_law} (weak-N cleavage-limited laws versus Kitano~2015 $\beta_{\mathrm{H}_2}=+0.97$~\cite{kitano2015}), 2 are \texttt{zero\_signal\_null} (zero $\mathrm{NH}_x$ on 523~K Fe(210) in Goodwin~2024~\cite{goodwin2024} and zero lattice exchange in Hunter~2013~\cite{hunter2013}), and 1 is \texttt{loss\_threshold\_conditional} ($\eta=8\%$ bulk loss versus Du~2022~\cite{du2022}). Exactly \textbf{zero} comparisons carry \texttt{mechanism\_family\_unconditional}. Distinguishing coverage-box incompatibility (\texttt{inconsistent\_at\_coverage}) from unconditional refutation prevents overclaiming when experimental error bars are finite-coverage intervals ($k=1,2$), auxiliary conditions (such as $U_{\mathrm{eff}}(t)$ or local partial pressures) are unrecorded, or relaxed kinetic physics (such as full nitrogen site balance or attractive interactions) can re-enter the observed band.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig4.pdf}
+  \caption{Audited falsification scorecard and OED-3 pre-reduced transient NIER discrimination.
+  \textbf{(a)}~Exact distribution of verdicts across the 16 primary literature observations (dark bars) and all 40 model--observation comparisons including controls (light bars) across 9 verified DOIs, together with the \texttt{exclusion\_scope} classification across all 40 comparisons (\texttt{falsification\_scorecard.json}). Exactly zero comparisons achieve \texttt{mechanism\_family\_unconditional}.
+  \textbf{(b)}~OED-3 design-parameterized transient $^{15}\mathrm{N}_2$ lattice labeling fraction $f_{^{15}\mathrm{N}}(t)$ over $t\in[0,600]$~s ($T=673.15$~K, $P_{\mathrm{N}_2}=100$~kPa, $\nu=2$, $E_a=58\text{ kJ mol}^{-1}$, $A=4200\text{ s}^{-1}$, $\phi_{V0}\in[0.10,0.11]$, $\eta_{\mathrm{esc}}\in[0.80,0.90]$, $50\%$ $^{15}\mathrm{N}$ feed). Under $0\text{--}10$~Pa residual $\mathrm{H}_2$, direct cleavage ($m=0$, blue band: $23.55\text{--}28.98\%$ at $600$~s) separates from distal H-assisted refill ($m=1$, red band: $0\text{--}0.4315\%$) by $>23$ percentage points; dashed orange and dotted grey curves show how incomplete $\mathrm{H}_2$ purging ($100$~Pa, $1000$~Pa) raises the distal upper bound.}
+  \label{fig:4}
+\end{figure}
