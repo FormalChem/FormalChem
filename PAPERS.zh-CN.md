@@ -8,7 +8,7 @@
 
 - **工具链：** Lean 4.36.0 与 Mathlib `v4.36.0`——Lean 由 [`lean-toolchain`](lean-toolchain) 固定，Mathlib 由 [`lake-manifest.json`](lake-manifest.json) 固定。
 <!-- generated:totals:begin -->
-> **当前已验证总量：** 10,974 条内核验证定理，分布于 524 个已证条目（核心库 9,931、论文 76、猜想 966、comparator 1），另有 18 条已审声明，分布于 8 个已审陈述条目。
+> **当前已验证总量：** 10,987 条内核验证定理，分布于 524 个已证条目（核心库 9,944、论文 76、猜想 966、comparator 1），另有 18 条已审声明，分布于 8 个已审陈述条目。
 <!-- generated:totals:end -->
 
 <!-- generated:paper-facts:begin -->

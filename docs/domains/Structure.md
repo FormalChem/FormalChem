@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Structure:begin -->
-30 proved entries; 797 kernel-verified theorems; 1 statement-audited entries carrying 2 audited declarations in the `Structure` namespace.
+30 proved entries; 798 kernel-verified theorems; 1 statement-audited entries carrying 2 audited declarations in the `Structure` namespace.
 <!-- generated:domain-summary:Structure:end -->
 
 <!-- generated:domain-table:Structure:begin -->
@@ -26,7 +26,7 @@
 | `M5-W19-PointGroupOperations` | `ChemPaperLib/Structure/PointGroupOperations.lean` | 26 | 0 | Point-group operations as orthogonal transformations |
 | `M5-W21-CanonicalLabelling` | `ChemPaperLib/Structure/CanonicalLabelling.lean` | 14 | 0 | Canonical labelling and the Morgan algorithm |
 | `M5-W21-AlkaneIsomers` | `ChemPaperLib/Structure/AlkaneIsomers.lean` | 18 | 0 | Counting alkane constitutional isomers by cycle index |
-| `M5-W22-ValenceConstraints` | `ChemPaperLib/Structure/ValenceConstraints.lean` | 18 | 0 | Coordination number, degree bounds and molecular formula constraints |
+| `M5-W22-ValenceConstraints` | `ChemPaperLib/Structure/ValenceConstraints.lean` | 19 | 0 | Coordination number, degree bounds and molecular formula constraints |
 | `M5-W23-MolecularSpanningTrees` | `ChemPaperLib/Structure/MolecularSpanningTrees.lean` | 23 | 0 | Matrix-tree theorem for molecular skeletons |
 | `M5-W23-ConnectivityIndex` | `ChemPaperLib/Structure/ConnectivityIndex.lean` | 16 | 0 | Randic connectivity index and its bounds |
 | `M5-W26-SachsTheorem` | `ChemPaperLib/Structure/SachsTheorem.lean` | 41 | 0 | Sachs theorem on the characteristic polynomial of a graph |

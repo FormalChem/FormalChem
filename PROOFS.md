@@ -3,7 +3,7 @@
 中文说明见 [`docs/zh-CN/README.md`](docs/zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
 <!-- generated:totals:begin -->
-> **Current verified totals:** 10,974 kernel-verified theorems across 524 proved entries (9,931 core library, 76 paper, 966 conjecture and 1 comparator), plus 18 audited declarations across 8 statement-audited entries.
+> **Current verified totals:** 10,987 kernel-verified theorems across 524 proved entries (9,944 core library, 76 paper, 966 conjecture and 1 comparator), plus 18 audited declarations across 8 statement-audited entries.
 <!-- generated:totals:end -->
 
 Every entry listed here uses the `standard_only` profile. Every in-scope Version 1 foundation catalog module has graduated into `ChemPaperLib/`; the three that did not—neutron diffusion and criticality, point kinetics with delayed neutrons, and isotope cascade enrichment—are marked out of scope, so the active catalog carries no target.

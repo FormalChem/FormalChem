@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:SpectroscopyAndPhotochemistry:begin -->
-26 proved entries; 620 kernel-verified theorems in the `SpectroscopyAndPhotochemistry` namespace.
+26 proved entries; 625 kernel-verified theorems in the `SpectroscopyAndPhotochemistry` namespace.
 <!-- generated:domain-summary:SpectroscopyAndPhotochemistry:end -->
 
 <!-- generated:domain-table:SpectroscopyAndPhotochemistry:begin -->
@@ -34,7 +34,7 @@
 | `M5-W31-ExcitonCoupling` | `ChemPaperLib/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean` | 21 | 0 | Kasha exciton coupling, Davydov splitting and dimer selection rules |
 | `M5-W31-RamanDepolarization` | `ChemPaperLib/SpectroscopyAndPhotochemistry/RamanDepolarization.lean` | 35 | 0 | Raman depolarization ratios and vibrational symmetry classification |
 | `M5-W36-HyperfineStructure` | `ChemPaperLib/SpectroscopyAndPhotochemistry/HyperfineStructure.lean` | 27 | 0 | Hyperfine structure from nuclear spin coupling |
-| `M5-W36-TwoPhotonAbsorption` | `ChemPaperLib/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean` | 29 | 0 | Two-photon absorption and its quadratic intensity dependence |
+| `M5-W36-TwoPhotonAbsorption` | `ChemPaperLib/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean` | 34 | 0 | Two-photon absorption and its quadratic intensity dependence |
 <!-- generated:domain-table:SpectroscopyAndPhotochemistry:end -->
 
 *Assumptions.* The selection-rule development is representation-theoretic and deliberately abstract: a group with a central involution acting linearly over a field of characteristic $\ne 2$, with a group-invariant bilinear form that may be degenerate or nonsymmetric. A state with mixed parity is explicitly excluded—the docstring gives the counterexample—so the theorem is about inversion eigenstates. The Morse model requires positive harmonic frequency and anharmonicity below one for a bound ground state. Photophysics assumes a stationary excited population, first-order radiative decay, nonnegative nonradiative and quenching rates, no excimer formation, a single homogeneous $T_2$ with no Doppler or instrumental broadening, and the rotating-wave approximation for Bloch.

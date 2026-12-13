@@ -9,7 +9,7 @@
   <a href="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml"><img alt="Lean CI" src="https://github.com/FormalChem/FormalChem/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Lean 4.36.0" src="https://img.shields.io/badge/Lean-4.36.0-2f4f4f?style=flat-square">
   <img alt="Mathlib v4.36.0" src="https://img.shields.io/badge/Mathlib-v4.36.0-1f6feb?style=flat-square">
-  <img alt="Kernel-verified theorems" src="https://img.shields.io/badge/kernel--verified%20theorems-10%2C974-success?style=flat-square">
+  <img alt="Kernel-verified theorems" src="https://img.shields.io/badge/kernel--verified%20theorems-10%2C987-success?style=flat-square">
   <img alt="Proved entries" src="https://img.shields.io/badge/proved%20entries-524-informational?style=flat-square">
   <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square">
   <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square">
@@ -37,7 +37,7 @@ The reusable core library is **`ChemPaperLib`**. Browse the chemistry-first docu
 ## At a glance
 
 <!-- generated:stats:begin -->
-- **10,974** kernel-verified theorems
+- **10,987** kernel-verified theorems
 - **524** proved entries of **532** registry entries
 - **8** statement-audited entries (**18** hash-locked audited declarations)
 - **22** registered namespaces (20 not counting the two infrastructure ones)
@@ -57,36 +57,36 @@ The registered namespaces are organised into four layers: mathematical and syste
 | Domain | Layer | Proved entries | Audited entries | Verified theorems | Audited declarations |
 |---|:---:|---:|---:|---:|---:|
 | `Foundations` | 1 | 25 | 0 | 376 | 0 |
-| `Dynamics` | 1 | 22 | 0 | 439 | 0 |
+| `Dynamics` | 1 | 22 | 0 | 440 | 0 |
 | `Composition` | 1 | 18 | 0 | 445 | 0 |
 | `Megatheorems` | 1 | 0 | 0 | 0 | 0 |
 | `Meta` | 1 | 1 | 0 | 2 | 0 |
-| `Structure` | 2 | 30 | 1 | 797 | 2 |
-| `QuantumChemistry` | 2 | 33 | 1 | 978 | 2 |
+| `Structure` | 2 | 30 | 1 | 798 | 2 |
+| `QuantumChemistry` | 2 | 33 | 1 | 981 | 2 |
 | `Thermodynamics` | 2 | 34 | 1 | 720 | 2 |
 | `StatisticalMechanics` | 2 | 30 | 1 | 746 | 2 |
 | `Kinetics` | 2 | 36 | 1 | 748 | 2 |
-| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 620 | 0 |
+| `SpectroscopyAndPhotochemistry` | 2 | 26 | 0 | 625 | 0 |
 | `OrganicAndInorganic` | 3 | 27 | 0 | 482 | 0 |
 | `Biochemistry` | 3 | 26 | 0 | 417 | 0 |
 | `AnalyticalChemistry` | 3 | 25 | 0 | 422 | 0 |
 | `NuclearAndRadiochemistry` | 3 | 21 | 0 | 340 | 0 |
-| `ComputationalChemistry` | 3 | 27 | 0 | 405 | 0 |
+| `ComputationalChemistry` | 3 | 27 | 0 | 406 | 0 |
 | `SurfaceAndCatalysis` | 4 | 23 | 0 | 389 | 0 |
 | `Electrochemistry` | 4 | 27 | 1 | 772 | 2 |
 | `MaterialsAndSolidState` | 4 | 23 | 0 | 423 | 0 |
-| `PolymerAndSoftMatter` | 4 | 23 | 2 | 528 | 6 |
+| `PolymerAndSoftMatter` | 4 | 23 | 2 | 530 | 6 |
 | `ChemicalEngineering` | 4 | 24 | 0 | 471 | 0 |
 | `EnvironmentalAndGeochemistry` | 4 | 23 | 0 | 454 | 0 |
-| **Total** | | **524** | **8** | **10,974** | **18** |
+| **Total** | | **524** | **8** | **10,987** | **18** |
 <!-- generated:matrix:end -->
 
 <!-- generated:bykind:begin -->
-By entry kind (verified theorems): `core_library` **9,931** (503 proved); `paper` **76** (6 proved); `conjecture` **966** (14 proved + 1 statement-audited); `comparator` **1** (1 proved + 7 statement-audited).
+By entry kind (verified theorems): `core_library` **9,944** (503 proved); `paper` **76** (6 proved); `conjecture` **966** (14 proved + 1 statement-audited); `comparator` **1** (1 proved + 7 statement-audited).
 <!-- generated:bykind:end -->
 
 <!-- generated:bylayer:begin -->
-By layer: Layer 1 — 66 proved entries / 1,262 theorems; Layer 2 — 189 proved + 5 audited entries / 4,609 theorems / 10 audited declarations; Layer 3 — 126 proved entries / 2,066 theorems; Layer 4 — 143 proved + 3 audited entries / 3,037 theorems / 8 audited declarations.
+By layer: Layer 1 — 66 proved entries / 1,263 theorems; Layer 2 — 189 proved + 5 audited entries / 4,618 theorems / 10 audited declarations; Layer 3 — 126 proved entries / 2,067 theorems; Layer 4 — 143 proved + 3 audited entries / 3,039 theorems / 8 audited declarations.
 <!-- generated:bylayer:end -->
 
 The per-domain pages in [`docs/domains/`](docs/domains/README.md) record, for each domain, which modules are verified, what the results are conditioned on, and what the assumption ledger says about their premises. The authoritative theorem-level list remains [`PROOFS.md`](PROOFS.md).

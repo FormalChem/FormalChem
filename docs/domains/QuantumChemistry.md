@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:QuantumChemistry:begin -->
-33 proved entries; 978 kernel-verified theorems; 1 statement-audited entries carrying 2 audited declarations in the `QuantumChemistry` namespace.
+33 proved entries; 981 kernel-verified theorems; 1 statement-audited entries carrying 2 audited declarations in the `QuantumChemistry` namespace.
 <!-- generated:domain-summary:QuantumChemistry:end -->
 
 <!-- generated:domain-table:QuantumChemistry:begin -->
@@ -40,7 +40,7 @@
 | `M5-W32-WignerEckart` | `ChemPaperLib/QuantumChemistry/WignerEckart.lean` | 12 | 0 | Wigner-Eckart theorem for spherical tensor operators |
 | `M5-W33-CoordinateScaling` | `ChemPaperLib/QuantumChemistry/CoordinateScaling.lean` | 44 | 0 | Coordinate scaling and the virial relation for density functionals |
 | `M5-W35-JahnTeller` | `ChemPaperLib/QuantumChemistry/JahnTeller.lean` | 99 | 0 | Jahn-Teller theorem for orbitally degenerate states |
-| `M5-W36-CoupledCluster` | `ChemPaperLib/QuantumChemistry/CoupledCluster.lean` | 32 | 0 | Coupled-cluster exponential ansatz and correlation energy |
+| `M5-W36-CoupledCluster` | `ChemPaperLib/QuantumChemistry/CoupledCluster.lean` | 35 | 0 | Coupled-cluster exponential ansatz and correlation energy |
 | `M5-W37-ThomasFermi` | `ChemPaperLib/QuantumChemistry/ThomasFermi.lean` | 35 | 0 | Thomas-Fermi kinetic functional and its virial |
 | `M5-W38-UniformElectronGas` | `ChemPaperLib/QuantumChemistry/UniformElectronGas.lean` | 45 | 0 | Uniform electron gas and Dirac exchange energy |
 <!-- generated:domain-table:QuantumChemistry:end -->
