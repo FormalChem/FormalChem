@@ -505,5 +505,8 @@ import ChemPaperLib.QuantumChemistry.UniformElectronGas
 import ChemPaperLib.AnalyticalChemistry.VanDeemterDerivation
 import ChemPaperLib.Composition.ControlReactionBridge
 import ChemPaperLib.Composition.ExperimentalFalsification
+import ChemPaperLib.Composition.MicroMacroBridges
 import ChemPaperLib.Foundations.UnitsBridge
+import ChemPaperLib.OrganicAndInorganic.GraphGroupAdditivity
+import ChemPaperLib.OrganicAndInorganic.HammettMicroscopic
 import ChemPaperLib.SurfaceAndCatalysis.PolanyiWigner
