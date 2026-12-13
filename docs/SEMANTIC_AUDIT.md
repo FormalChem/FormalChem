@@ -5099,35 +5099,6 @@ audit_kind: catalog_entry
 entry_id: Conjecture-PerdewSun-ExactExchangeBound
 module: Conjectures/PerdewSunFx
 watched_files:
-  - Conjectures/PerdewSunFx/Sub120/Sub120MainBound.lean
-  - Conjectures/PerdewSunFx/Sub120/Sub120Envelope.lean
-  - Conjectures/PerdewSunFx/Sub120/Sub120Exchange.lean
-  - Conjectures/PerdewSunFx/Sub120/Sub120Model.lean
-  - Conjectures/PerdewSunFx/Core/SlaterExchange.lean
-  - Conjectures/PerdewSunFx/Core/ScaleLocalizedBochner.lean
-  - Conjectures/PerdewSunFx/N2/RadialN2Bound.lean
-  - Conjectures/PerdewSunFx/N2/MonopoleTransfer.lean
-  - Conjectures/PerdewSunFx/N2/Newton.lean
-  - Conjectures/PerdewSunFx/N2/AngularConstants.lean
-  - Conjectures/PerdewSunFx/N2Bridge/SphereMeasure.lean
-  - Conjectures/PerdewSunFx/N2Bridge/PolarTransport.lean
-  - Conjectures/PerdewSunFx/N2Bridge/RadialVolume.lean
-  - Conjectures/PerdewSunFx/N2Bridge/SphereProjection.lean
-  - Conjectures/PerdewSunFx/N2Bridge/DipoleProjection.lean
-  - Conjectures/PerdewSunFx/N2Bridge/AngularMoments.lean
-  - Conjectures/PerdewSunFx/N2Bridge/PairCoordinates.lean
-  - Conjectures/PerdewSunFx/N2Bridge/NewtonShell.lean
-  - Conjectures/PerdewSunFx/N2Bridge/RadialCoulomb.lean
-  - Conjectures/PerdewSunFx/N2Bridge/ShellForm.lean
-  - Conjectures/PerdewSunFx/N2Bridge/ShellL2.lean
-  - Conjectures/PerdewSunFx/N2Bridge/DipoleOperator.lean
-  - Conjectures/PerdewSunFx/N2Bridge/AffineResidual.lean
-  - Conjectures/PerdewSunFx/N2Bridge/VectorShell.lean
-  - Conjectures/PerdewSunFx/N2Bridge/LogRadius.lean
-  - Conjectures/PerdewSunFx/N2Bridge/SlaterShellData.lean
-  - Conjectures/PerdewSunFx/N2Bridge/SlaterShellEnergy.lean
-  - Conjectures/PerdewSunFx/N2Bridge/RadialSlaterN2.lean
-  - Conjectures/PerdewSunFx/paper/main.tex
   - Conjectures/PerdewSunFx/Core/BallFourier.lean
   - Conjectures/PerdewSunFx/Core/BoxWindows.lean
   - Conjectures/PerdewSunFx/Core/CertChecks0.lean
@@ -5142,14 +5113,16 @@ watched_files:
   - Conjectures/PerdewSunFx/Core/ExchangeEnvelope.lean
   - Conjectures/PerdewSunFx/Core/RadialKnots.lean
   - Conjectures/PerdewSunFx/Core/RaySoundness.lean
+  - Conjectures/PerdewSunFx/Core/ScaleLocalizedBochner.lean
   - Conjectures/PerdewSunFx/Core/SincSlater.lean
   - Conjectures/PerdewSunFx/Core/SincTaylor.lean
   - Conjectures/PerdewSunFx/Core/SinePolynomial.lean
   - Conjectures/PerdewSunFx/Core/SineSoundness.lean
+  - Conjectures/PerdewSunFx/Core/SlaterExchange.lean
   - Conjectures/PerdewSunFx/Core/SlaterSpectral.lean
   - Conjectures/PerdewSunFx/Core/StepWindows.lean
-  - Conjectures/PerdewSunFx/DERIVATION.md
   - Conjectures/PerdewSunFx/Main.lean
+  - Conjectures/PerdewSunFx/N2/AngularConstants.lean
   - Conjectures/PerdewSunFx/N2/BallRadialPartition.lean
   - Conjectures/PerdewSunFx/N2/BinaryShell.lean
   - Conjectures/PerdewSunFx/N2/ConvexSlack.lean
@@ -5158,10 +5131,30 @@ watched_files:
   - Conjectures/PerdewSunFx/N2/LogKernelLp.lean
   - Conjectures/PerdewSunFx/N2/LogMoments.lean
   - Conjectures/PerdewSunFx/N2/Median.lean
+  - Conjectures/PerdewSunFx/N2/MonopoleTransfer.lean
   - Conjectures/PerdewSunFx/N2/Multipoles.lean
+  - Conjectures/PerdewSunFx/N2/Newton.lean
+  - Conjectures/PerdewSunFx/N2/RadialN2Bound.lean
   - Conjectures/PerdewSunFx/N2/ShellKernels.lean
   - Conjectures/PerdewSunFx/N2/SlackCurvature.lean
-  - Conjectures/PerdewSunFx/README.md
+  - Conjectures/PerdewSunFx/N2Bridge/AffineResidual.lean
+  - Conjectures/PerdewSunFx/N2Bridge/AngularMoments.lean
+  - Conjectures/PerdewSunFx/N2Bridge/DipoleOperator.lean
+  - Conjectures/PerdewSunFx/N2Bridge/DipoleProjection.lean
+  - Conjectures/PerdewSunFx/N2Bridge/LogRadius.lean
+  - Conjectures/PerdewSunFx/N2Bridge/NewtonShell.lean
+  - Conjectures/PerdewSunFx/N2Bridge/PairCoordinates.lean
+  - Conjectures/PerdewSunFx/N2Bridge/PolarTransport.lean
+  - Conjectures/PerdewSunFx/N2Bridge/RadialCoulomb.lean
+  - Conjectures/PerdewSunFx/N2Bridge/RadialSlaterN2.lean
+  - Conjectures/PerdewSunFx/N2Bridge/RadialVolume.lean
+  - Conjectures/PerdewSunFx/N2Bridge/ShellForm.lean
+  - Conjectures/PerdewSunFx/N2Bridge/ShellL2.lean
+  - Conjectures/PerdewSunFx/N2Bridge/SlaterShellData.lean
+  - Conjectures/PerdewSunFx/N2Bridge/SlaterShellEnergy.lean
+  - Conjectures/PerdewSunFx/N2Bridge/SphereMeasure.lean
+  - Conjectures/PerdewSunFx/N2Bridge/SphereProjection.lean
+  - Conjectures/PerdewSunFx/N2Bridge/VectorShell.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120Axis.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120Collect.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120Cover.lean
@@ -5359,9 +5352,13 @@ watched_files:
   - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin8.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120CoverJoin9.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120Curvature.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Envelope.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Exchange.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120Inputs.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120Joins.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120Literals.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120MainBound.lean
+  - Conjectures/PerdewSunFx/Sub120/Sub120Model.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120Packing.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120Poly190.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120Poly300.lean
@@ -5392,7 +5389,17 @@ watched_files:
   - Conjectures/PerdewSunFx/Sub120/Sub120Sectors.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120Tail.lean
   - Conjectures/PerdewSunFx/Sub120/Sub120Taylor.lean
+  - Conjectures/PerdewSunFx/DERIVATION.md
+  - Conjectures/PerdewSunFx/README.md
+  - Conjectures/PerdewSunFx/certificates/lean_sub120_cert.json
+  - Conjectures/PerdewSunFx/certificates/record_cert.json
   - Conjectures/PerdewSunFx/paper/data/README.md
+  - Conjectures/PerdewSunFx/paper/data/search_gaussian_states.json
+  - Conjectures/PerdewSunFx/paper/data/search_spectral_droplets.json
+  - Conjectures/PerdewSunFx/paper/main.bbl
+  - Conjectures/PerdewSunFx/paper/main.tex
+  - Conjectures/PerdewSunFx/paper/make_figures.py
+  - Conjectures/PerdewSunFx/paper/refs.bib
   - lake-manifest.json
   - lean-toolchain
 audited_commit: d3ab711339b6e37f6b96b70b94b4a8cf55a583b0
@@ -5470,9 +5477,9 @@ audited_declarations:
 
 - **`checks.symbol`**: All 61 registered FQNs across the 19 registered modules (`Sub120/Sub120MainBound` 7 + 18 `N2Bridge/*` modules 54) resolve uniquely to public theorems with zero `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`. The entire `Conjectures/PerdewSunFx/` directory tree (all 290 Lean files including generated `Sub120` cover/sample chunks, plus all suite Markdown/TeX files), the `formalization.yaml` entry block, `lake-manifest.json`, and `lean-toolchain` are byte-identical between `9708f572` and `d3ab7113`.
 - **`checks.premises`**: Unchanged from `v1`: `Sub120/Sub120MainBound.lean:44–63` bounds exact exchange by a rational coefficient times the density integral (requiring a positive finite denominator for ratio forms); `N2Bridge/RadialSlaterN2.lean:106–126` requires radially symmetric total density, finite Coulomb energy, integrability, `C ≥ 27/25`, and a supplied one-electron radial bound at `C`.
-- **`checks.strength`**: Unchanged from `v1`: kernel-checked `Sub120` Slater bounds (`1.1158556` polarized, `0.8856552` unpolarized, enhancement factor `2997917/2500000 = 1.1991668 < 6/5`) and the exact two-electron radial transfer theorem (`1/1000` deficit) through spherical-measure, Newton-shell, and Bloch-vector modules match `paper/main.tex` and `PAPERS.md:41` (61 `QuantumChemistry` declarations). `SA-Conjecture-PerdewSun-ExactExchangeBound-v1` derived `stale` at `d3ab7113` solely because global `PAPERS.md` was regenerated by unrelated catalog additions; global `PAPERS.md` is dropped from `watched_files` while expanding local coverage to all 290 suite `.lean` files (including the generated `Sub120` cover/sample proof dependencies), `DERIVATION.md`, `README.md`, `paper/main.tex`, `paper/data/README.md`, `lake-manifest.json`, and `lean-toolchain` (296 watched files total).
+- **`checks.strength`**: Unchanged from `v1`: kernel-checked `Sub120` Slater bounds (`1.1158556` polarized, `0.8856552` unpolarized, enhancement factor `2997917/2500000 = 1.1991668 < 6/5`) and the exact two-electron radial transfer theorem (`1/1000` deficit) through spherical-measure, Newton-shell, and Bloch-vector modules match `paper/main.tex` and `PAPERS.md:41` (61 `QuantumChemistry` declarations). `SA-Conjecture-PerdewSun-ExactExchangeBound-v1` derived `stale` at `d3ab7113` solely because global `PAPERS.md` was regenerated by unrelated catalog additions; global `PAPERS.md` is dropped from `watched_files` while expanding local coverage to all 301 git-tracked files under `Conjectures/PerdewSunFx/` (all 290 suite `.lean` files including the generated `Sub120` cover/sample proof dependencies plus all 11 suite documentation, manuscript, bibliography, script, and certificate/data files) together with `lake-manifest.json` and `lean-toolchain` (303 watched files total).
 - **`boundaries`**: Disclosed scope boundaries carry forward from `v1`: does not prove the full optimal-constant Perdew–Sun conjecture (`C_pol = C_1`); the manuscript's sharper non-kernel constant (`1.1094715`) and larger paper-level deficit (`0.01260856` vs Lean's `1/1000`) lie outside the 61 registered declarations; the `N = 2` transfer applies strictly to radially symmetric total densities with `C ≥ 27/25`. Note that all generated `Sub120` cover/sample chunk `.lean` files were also verified byte-identical `9708f572..d3ab7113`.
-- **`evidence`**: Primary references: Companion paper `Conjectures/PerdewSunFx/paper/main.tex` (`eq:exdef`, `eq:fxdef`, `eq:ltonefive`, `eq:n2monopole`, `eq:n2transfer`, `sec:tier3`; `DERIVATION.md`; `README.md`; Zenodo DOI `10.5281/zenodo.25106406`). Diff `9708f572..d3ab7113` across the entire `Conjectures/PerdewSunFx/` tree (all 296 `v2` watched files) and the `formalization.yaml` entry block is empty. The `standard_only` axiom profile is certified by repository CI on `audited_commit` (`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`); both blind `v2` reviews were strictly read-only source inspections without rebuilding. Reproducible axiom-audit command(s):
+- **`evidence`**: Primary references: Companion paper `Conjectures/PerdewSunFx/paper/main.tex` (`eq:exdef`, `eq:fxdef`, `eq:ltonefive`, `eq:n2monopole`, `eq:n2transfer`, `sec:tier3`; `DERIVATION.md`; `README.md`; Zenodo DOI `10.5281/zenodo.25106406`). Diff `9708f572..d3ab7113` across all 301 tracked files in `Conjectures/PerdewSunFx/` plus `lake-manifest.json` and `lean-toolchain` (all 303 `v2` watched files) and the `formalization.yaml` entry block is empty. The `standard_only` axiom profile is certified by repository CI on `audited_commit` (`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`); both blind `v2` reviews were strictly read-only source inspections without rebuilding. Reproducible axiom-audit command(s):
 
 ```bash
 scripts/verify_axioms.sh --profile standard_only Conjectures.PerdewSunFx.Sub120.Sub120MainBound \
