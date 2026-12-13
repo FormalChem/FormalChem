@@ -3,7 +3,7 @@
 > 中文译本，对应英文 [`docs/GETTING_STARTED_TASKS.md`](../GETTING_STARTED_TASKS.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
-FormalChem 第一版地基目录已全部毕业入库，当前共有 **525 个已证条目**（**11,026** 条处于 `standard_only` 公理配置且零 `sorry` 的内核验证定理，[`formalization.yaml`](../../formalization.yaml) 总计登记 **533** 个条目）。下一阶段杠杆最高的工作转向**语义审查、假设文档补齐、物理深度推导、Mathlib 上游贡献、前沿套件以及构建性能优化**。
+FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455** 个已毕业入库 `ChemPaperLib/`、**3** 个标为范围之外，剩余 **0** 个活跃目标），当前共有 **525 个已证条目**（**11,026** 条处于 `standard_only` 公理配置且零 `sorry` 的内核验证定理，[`formalization.yaml`](../../formalization.yaml) 总计登记 **533** 个条目）。下一阶段杠杆最高的工作转向**语义审查、假设文档补齐、物理深度推导、Mathlib 上游贡献、前沿套件以及构建性能优化**。
 
 本指南按背景与 Lean 熟练度将当前可立即认领的工作分为 **6 条清晰赛道**，方便化学研究者、Lean 用户与工具维护者在 5 分钟内选定一项具体任务并开始贡献。
 
@@ -22,7 +22,7 @@ FormalChem 第一版地基目录已全部毕业入库，当前共有 **525 个�
 
 无论贡献者是核心维护者、外部学科专家、社区 Lean 开发者，还是自动化或 AI 辅助贡献者，**所有人都严格遵循同一套公开的 issue、PR、独立审查与 CI 校验流程**（见 [`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md) 与 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)）。公开仓库规则之外不存在任何特权捷径：
 
-1. **先开 issue 认领或界定范围**，避免重复劳动，并在投入重证明前先对齐假设边界。
+1. **先开 issue 或 discussion 认领或界定范围**（与 [`CONTRIBUTING.zh-CN.md`](../../CONTRIBUTING.zh-CN.md#流程) 一致），避免重复劳动，并在投入重证明前先对齐假设边界。
 2. **保持改动聚焦且可复现校验**——零 `sorry`、零未授权 `axiom`、`ChemPaperLib/` 内仅使用精确的 `import Mathlib.*`，并同步维护对应双语文档。
 3. **提 PR 前在本地运行完整检查**：
    ```bash
@@ -39,7 +39,7 @@ FormalChem 第一版地基目录已全部毕业入库，当前共有 **525 个�
 
 ### 待审目标
 
-- **Tier-0 待审队列（剩余 18 个 `proved` 条目）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中目前 **39 个 Tier-0 条目已有 20 个通过**独立双模型语义审计（另 1 个 `M4-W1-SpinHalf` 标为 `needs_revision`）。其余 **18 个 `pending`（待核定）** Tier-0 条目均可直接认领：
+- **Tier-0 队列（18 个从未审计的 `pending` 条目 + 4 个 `stale` 复核条目）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 在 `cd20baed` 快照中记录了 **20 / 39** 条通过双模型独立语义审计（另 1 条 `M4-W1-SpinHalf` 标为 `needs_revision`）。按登记簿的 `watched_files` 规则在当前 `HEAD` 重算：**16 / 39** 保持 `current` 通过、**4** 条（`M2-GibbsPhaseRule`、`M4-W2-HammettEquation`、`M3-Chromatography`、`M4-W5-HenryLaw`）仅因受监视的 `docs/domains.md` 发生更新而转为 `stale`（四者 `verified_declarations` 零漂移，可直接快速追加 `v2` 复核）、**1** 条（`M4-W1-SpinHalf`）在修正目录标题后等待 `v2` 复审；下方 **18 个 `pending`（待核定）** Tier-0 条目尚未审计，均可直接认领：
 
 | # | 条目 ID | 分组 | 学科域 | 路径 | 声明数 |
 |---:|---|---|---|---|---:|
@@ -75,8 +75,8 @@ FormalChem 第一版地基目录已全部毕业入库，当前共有 **525 个�
 
 ### 如何提交审计记录
 
-1. 先开 issue 说明准备审计的条目 ID（单项审计也可直接提 PR）。
-2. 严格按照 [`docs/SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md) 的记录格式在末尾**追加**新节 `### SA-<entry_id>-v1`（审计日志严格只追加，禁止原地修改已有记录），写齐 `watched_files`、`audited_commit`、与 `formalization.yaml` 完全一致的 `audited_declarations` 列表、四项检查段落、一手参考文献及可复现的 `scripts/verify_axioms.sh` 命令。
+1. 先开 issue 或 discussion 说明准备审计的条目 ID（与上方统一贡献流程一致）。
+2. 严格按照 [`docs/SEMANTIC_AUDIT.md`](../SEMANTIC_AUDIT.md) 的记录格式在末尾**追加**新节 `### SA-<entry_id>-v1`（复核/复审则追加 `v2`；审计日志严格只追加，禁止原地修改已有记录）。要计入 Tier-0 `current` 通过分子，必须具备**两份独立盲审评阅**（原样记录双方独立结论，并按较严者取联合 `verdict`）、`scope: full_registered_decls`、`watched_files`、`audited_commit`、与 `formalization.yaml` 完全一致的 `audited_declarations` 列表、四项检查段落、一手参考文献、可复现的 `scripts/verify_axioms.sh` 命令，并在同一次 PR 中同步更新页首覆盖率摘要快照。（单人独立审稿人也可先开 issue 或草稿 PR，由第二位独立审稿人接力补全。）
 3. 在同一次提交中同步更新 [`docs/zh-CN/SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（若需翻译协助可在 PR 中注明）。
 4. 若发现陈述或摘要不准确，请开 issue 附上具体偏差，并在审计记录中将结论标为 `needs_revision`。
 
@@ -120,7 +120,7 @@ FormalChem 第一版地基目录已全部毕业入库，当前共有 **525 个�
    - 可从 [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §6 中尚未激活迁移的条目（例如当前标为 `registered` 的 `Electrochemistry/DonnanEquilibrium`）以及 §4 中仍在本地声明 `T`、`R`、`kB`、`F`、`h` 及其正性的 `ModelAssumptions` 结构体入手。
    - **约束：** 保持全部公开定理的类型与名称完全不变（若既有代码使用 `temperature_pos`、`gas_pos` 等字段名，则保留兼容投影别名），同步更新 [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) 的本地/继承字段统计，并确保 `standard_only` 下零 `sorry`。
 2. **具体反例与区制边界见证。**
-   - 形式化具体的有限反例，展示当某条 Tier-2 前提（正性、凸性、细致平衡或定义域内点条件等）被移除时，对应模块主结论确实不成立。
+   - 形式化具体的有限反例，展示当某条 Tier-2 模型前提（例如理想溶液活度假设、稀薄气体极限、平均场近似或细致平衡条件等）被移除时，对应模块主结论确实不成立。
 3. **扩展 [`ChemPaperLib/Composition/ExperimentalFalsification.lean`](../../ChemPaperLib/Composition/ExperimentalFalsification.lean)。**
    - 该模块提供通用的 `DeviationBound`、`MonotoneWindow` 与 `AntitoneWindow` 及其前向包络、证伪与连续可实现性定理，目前已实例化到 **Arrhenius、Nernst、Langmuir 与 Henry** 四类定律。
    - 可在不硬编码外部实验数据的前提下，为 `ChemPaperLib/` 中更多单调或反单调定律（如 van 't Hoff、Clausius–Clapeyron、Michaelis–Menten 饱和曲线、Debye–Hückel 极限斜率或 BET 低压区间）补充前向包络与证伪实例化定理。
@@ -142,17 +142,17 @@ FormalChem 第一版地基目录已全部毕业入库，当前共有 **525 个�
 
 **Lean 要求：中等（熟悉 Mathlib 规范）。**
 
-[`ChemPaperLib/Foundations/`](../../ChemPaperLib/Foundations/) 中有多条零化学依赖的纯数学定理在当前锁定的 Mathlib `v4.36.0`（`fc4f59e5`）中缺失。以下 **7 项经源码核验的候选**大致按抽取规模与合入摩擦由低到高排列：
+[`ChemPaperLib/Foundations/`](../../ChemPaperLib/Foundations/) 中有多条零化学依赖的纯数学定理。下方候选 #1–#5 填补当前锁定 Mathlib `v4.36.0`（`fc4f59e5`）中的明确空白；候选 #6–#7 则是建立在 Mathlib 秩–零度定理与张成空间接口之上的量纲分析封装，建议在提 PR 前先在 Zulip 评估上游 API 需求：
 
 | # | FormalChem 文件 | 已核验声明 | 范围与上游化建议 |
 |---:|---|---|---|
 | 1 | [`ChemPaperLib/Foundations/CauchyBinet.lean`](../../ChemPaperLib/Foundations/CauchyBinet.lean) | `CauchyBinet.cauchyBinet` | 矩形矩阵 Cauchy–Binet 行列式公式（核心约 35 行，含 Gram 行列式推论约 65 行）；零库内依赖。 |
 | 2 | [`ChemPaperLib/Foundations/HoffmanWielandt.lean`](../../ChemPaperLib/Foundations/HoffmanWielandt.lean) | `HoffmanWielandt.doublyStochastic_maximum`（及 `doublyStochastic_rearrangement`） | 精简增量（约 35 行）：结合 Mathlib 既有的 Birkhoff–von Neumann 定理与置换重排不等式推广至双随机矩阵凸组合；该切片不依赖 `WeylInequalities`。 |
-| 3 | [`ChemPaperLib/Foundations/Gershgorin.lean`](../../ChemPaperLib/Foundations/Gershgorin.lean) | `Gershgorin.separated_row_discs_count`、`Gershgorin.separated_col_discs_count`、`Gershgorin.real_symm_posDef_of_strict_dominant` | 基于非对角线同伦的第二 Gershgorin 特征值计数定理，以及严格对角占优实对称矩阵正定性（适合拆为 2 个 PR；抽取时剥离隔室动力学段落）。 |
+| 3 | [`ChemPaperLib/Foundations/Gershgorin.lean`](../../ChemPaperLib/Foundations/Gershgorin.lean) | `Gershgorin.separated_row_discs_count`、`Gershgorin.separated_col_discs_count`、`Gershgorin.real_symm_posDef_of_strict_dominant` | 基于非对角线同伦的第二 Gershgorin 特征值计数定理，以及**对角元为正**的严格对角占优实对称矩阵正定性（条件为 `∑_{j≠i} |Aᵢⱼ| < Aᵢᵢ`，因 `[-1]` 严格对角占优但不正定；适合拆为 2 个 PR；抽取时剥离隔室动力学段落）。 |
 | 4 | [`ChemPaperLib/Foundations/Majorization.lean`](../../ChemPaperLib/Foundations/Majorization.lean) | `Majorization.reachable_of_majorizes` | Hardy–Littlewood–Pólya T-变换可达性、Schur 凸性与 Karamata 不等式（约 280 行）；可直接推进 Mathlib `Analysis/Convex/Birkhoff.lean` 中的 `## TODO`。 |
 | 5 | [`ChemPaperLib/Foundations/MotzkinTransposition.lean`](../../ChemPaperLib/Foundations/MotzkinTransposition.lean) | `MotzkinTransposition.motzkin_transposition` | 矩阵形式 Motzkin 转置定理（配套 `Farkas.farkas_le` 及 Gordan/Tucker/Stiemke 推论，约 250–350 行；Mathlib 目前仅有几何锥分离版本）。 |
-| 6 | [`ChemPaperLib/Foundations/DimensionalAnalysis.lean`](../../ChemPaperLib/Foundations/DimensionalAnalysis.lean) | `DimensionalAnalysis.piGroupCount_eq` | Buckingham $\pi$ 群个数 `n - D.rank`（约 15 行）；泛化 `ℚ` 为 `[Field K]`，并与候选 #7 及核重参数化引理打包。 |
-| 7 | [`ChemPaperLib/Foundations/DimensionalAnalysis.lean`](../../ChemPaperLib/Foundations/DimensionalAnalysis.lean) | `DimensionalAnalysis.isDimensionless_iff_mem_span` | 无量纲子空间张成刻画；与候选 #6 合并为精简的矩阵核空间重参数化模块（约 150–200 行）提交。 |
+| 6 | [`ChemPaperLib/Foundations/DimensionalAnalysis.lean`](../../ChemPaperLib/Foundations/DimensionalAnalysis.lean) | `DimensionalAnalysis.piGroupCount_eq` | *待评估上游 API 需求*：Buckingham $\pi$ 群个数 `n - D.rank`（直接由 Mathlib 的 `LinearMap.finrank_range_add_finrank_ker` 推出）；可泛化 `ℚ` 为 `[Field K]`，视上游对通用量纲核空间 API 的需求决定是否与候选 #7 打包提交。 |
+| 7 | [`ChemPaperLib/Foundations/DimensionalAnalysis.lean`](../../ChemPaperLib/Foundations/DimensionalAnalysis.lean) | `DimensionalAnalysis.isDimensionless_iff_mem_span` | *待评估上游 API 需求*：无量纲子空间张成刻画（直接调用 `Submodule.mem_span_range_iff_exists_fun`）；与候选 #6 一并评估作为精简的矩阵核空间重参数化接口（约 150–200 行）。 |
 
 > **Mathlib `v4.36.0` 中已存在（已剔除）：** `SchurComplement.block_ldu`（与 Mathlib `LinearAlgebra/Matrix/SchurComplement.lean` 中的 `Matrix.fromBlocks_eq_of_invertible₁₁` / `fromBlocks_eq_of_invertible₂₂` 重叠）与 `Gershgorin.eigenvalue_mem_col_disc`（仅为 Mathlib `LinearAlgebra/Matrix/Gershgorin.lean` 中 `eigenvalue_mem_ball` 对转置的一行推论）。
 

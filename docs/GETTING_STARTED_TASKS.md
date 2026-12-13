@@ -2,7 +2,7 @@
 
 > 中文版： [`zh-CN/GETTING_STARTED_TASKS.md`](zh-CN/GETTING_STARTED_TASKS.md)。英文页为准；两页在同一次提交内维护。
 
-FormalChem has graduated its initial foundation catalog into **525 proved entries** (**11,026** kernel-verified theorems under `standard_only` axioms with zero `sorry`, across **533** total registry entries in [`formalization.yaml`](../formalization.yaml)). That makes the next highest-leverage work **semantic review, assumption clarity, physical depth, Mathlib upstreaming, frontier suites, and build optimization**.
+FormalChem has closed its Version 1 foundation catalog (**455** of the original **458** modules graduated into `ChemPaperLib/`, **3** marked out of scope, **0** active targets remaining) and now holds **525 proved entries** (**11,026** kernel-verified theorems under `standard_only` axioms with zero `sorry`, across **533** total registry entries in [`formalization.yaml`](../formalization.yaml)). That makes the next highest-leverage work **semantic review, assumption clarity, physical depth, Mathlib upstreaming, frontier suites, and build optimization**.
 
 This guide organizes concrete, ready-to-claim tasks into **six tracks** by background and Lean experience so you can pick up a self-contained contribution in five minutes.
 
@@ -21,7 +21,7 @@ This guide organizes concrete, ready-to-claim tasks into **six tracks** by backg
 
 Every contribution—whether from core maintainers, external domain scientists, Lean users, or automated and AI-assisted contributors—follows the **exact same public issue, pull request, independent review, and CI workflow** documented in [`CONTRIBUTING.md`](../CONTRIBUTING.md) and [`AI-POLICY.md`](../AI-POLICY.md). There are no privileged shortcuts outside the public repository rules:
 
-1. **Claim or scope in an issue first** so two contributors do not duplicate work and assumptions are agreed before heavy proof writing.
+1. **Claim or scope in an issue or discussion first** (matching [`CONTRIBUTING.md`](../CONTRIBUTING.md#workflow)) so two contributors do not duplicate work and assumptions are agreed before heavy proof writing.
 2. **Keep changes focused and verifiable**—zero `sorry`, zero unauthorized `axiom`, targeted `import Mathlib.*` imports inside `ChemPaperLib/`, and updated bilingual documentation where applicable.
 3. **Run the full local check before opening a PR**:
    ```bash
@@ -38,7 +38,7 @@ Every contribution—whether from core maintainers, external domain scientists, 
 
 ### What to audit
 
-- **Tier-0 pending queue (18 remaining `proved` entries).** Currently **20 of 39** Tier-0 entries pass independent dual-model semantic audit in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) (with 1 flagged `needs_revision` on `M4-W1-SpinHalf`). The remaining **18 `pending`** Tier-0 entries are ready for claim:
+- **Tier-0 queue (18 never-audited `pending` + 4 `stale` refresh candidates).** In the `cd20baed` snapshot recorded in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), **20 of 39** Tier-0 entries passed dual-model audit (with 1 flagged `needs_revision` on `M4-W1-SpinHalf`). Evaluated against current `HEAD` under the registry's `watched_files` rule, **16 of 39** remain `current` passing, **4** (`M2-GibbsPhaseRule`, `M4-W2-HammettEquation`, `M3-Chromatography`, `M4-W5-HenryLaw`) are `stale` solely because `docs/domains.md` changed (all four have zero `verified_declarations` drift and are ready for quick `v2` refresh), **1** (`M4-W1-SpinHalf`) awaits a `v2` re-audit after its catalog-title fix, and the **18 `pending`** Tier-0 entries below have never been audited and are ready to claim:
 
 | # | Entry ID | Group | Domain | Path | Decls |
 |---:|---|---|---|---|---:|
@@ -74,8 +74,8 @@ For every registered declaration in the target entry (`verified_declarations` in
 
 ### How to submit an audit
 
-1. Open an issue naming the entry ID you are auditing (or submit a PR directly for a single entry).
-2. Follow the exact record schema in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) and **append** a new section `### SA-<entry_id>-v1` (records are strictly append-only; never edit existing records in place). Include `watched_files`, `audited_commit`, the full `audited_declarations` list copied verbatim from `formalization.yaml`, your 4 checklist paragraphs, primary references, and the reproducible `scripts/verify_axioms.sh` command.
+1. Open an issue or discussion naming the entry ID you are claiming (consistent with the unified contributor workflow above).
+2. Follow the exact record schema in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) and **append** a new section `### SA-<entry_id>-v1` (or `v2` for a refresh/re-audit; records are strictly append-only and existing records are never edited in place). To count toward the Tier-0 `current` passing numerator, an entry requires **two independent blind reviews** (each independent verdict recorded verbatim, with the conservative stricter joint `verdict`), `scope: full_registered_decls`, `watched_files`, `audited_commit`, the full `audited_declarations` list copied verbatim from `formalization.yaml`, your 4 checklist paragraphs, primary references, the reproducible `scripts/verify_axioms.sh` command, and an updated top-of-file coverage summary snapshot. (A single independent reviewer may still open an issue or draft PR for a second independent reviewer to complete.)
 3. Mirror the update in [`docs/zh-CN/SEMANTIC_AUDIT.md`](zh-CN/SEMANTIC_AUDIT.md) in the same commit (or note in the PR if you need translation help).
 4. If you discover a statement or wording defect, open an issue with the concrete mismatch and mark the audit verdict `needs_revision`.
 
@@ -119,7 +119,7 @@ Because the Version 1 foundation catalog is closed (**0** active targets), new f
    - For the next batch of shared-premise migrations, inspect [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §6 (starting with `Electrochemistry/DonnanEquilibrium`, currently marked `registered`) and §4 for remaining `ModelAssumptions` records that redeclare local `T`, `R`, `kB`, `F`, or `h` alongside positivity proofs.
    - **Contract:** preserve all public theorem types and names identically (add compatibility projection aliases if existing code expects names such as `temperature_pos` or `gas_pos`), update the local/inherited field accounting in [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md), and verify zero `sorry` under `standard_only`.
 2. **Concrete counterexample and regime-boundary witnesses.**
-   - Formalize explicit finite counterexamples showing that dropping a Tier-2 premise (such as positivity, convexity, detailed balance, or domain interiority) falsifies a module's main conclusion.
+   - Formalize explicit finite counterexamples showing that dropping a Tier-2 model premise (such as an ideal-solution activity assumption, a dilute-gas limit, a mean-field closure, or detailed balance) falsifies a module's main conclusion.
 3. **Extend [`ChemPaperLib/Composition/ExperimentalFalsification.lean`](../ChemPaperLib/Composition/ExperimentalFalsification.lean).**
    - This module defines `DeviationBound`, `MonotoneWindow`, and `AntitoneWindow` with generic forward-envelope, falsification, and continuous-realizability theorems, currently instantiated for **Arrhenius, Nernst, Langmuir, and Henry** laws.
    - Add forward-envelope and falsification instantiations for additional monotone or antitone laws across `ChemPaperLib/` (for instance, van 't Hoff, Clausius–Clapeyron, Michaelis–Menten saturation, Debye–Hückel limiting slopes, or BET low-pressure windows) without hardcoding external datasets.
@@ -141,17 +141,17 @@ Because the Version 1 foundation catalog is closed (**0** active targets), new f
 
 **Lean required: Intermediate (Mathlib conventions).**
 
-Several foundational theorems in [`ChemPaperLib/Foundations/`](../ChemPaperLib/Foundations/) are pure mathematics with zero chemistry dependencies and are absent from pinned Mathlib `v4.36.0` (`fc4f59e5`). The **7 verified upstream candidates** below are ordered roughly from smallest/lowest-friction to largest:
+Several foundational theorems in [`ChemPaperLib/Foundations/`](../ChemPaperLib/Foundations/) are pure mathematics with zero chemistry dependencies. Candidates #1–#5 below fill genuine gaps absent from pinned Mathlib `v4.36.0` (`fc4f59e5`), while #6–#7 are domain-packaged dimensional-analysis wrappers built over Mathlib's rank–nullity and span APIs that should first be evaluated for upstream API demand on Zulip before opening a PR:
 
 | # | FormalChem file | Verified declaration(s) | Scope & upstreaming notes |
 |---:|---|---|---|
 | 1 | [`ChemPaperLib/Foundations/CauchyBinet.lean`](../ChemPaperLib/Foundations/CauchyBinet.lean) | `CauchyBinet.cauchyBinet` | Rectangular Cauchy–Binet determinant identity (~35 lines core, ~65 lines with Gram determinant corollaries); zero internal library dependencies. |
 | 2 | [`ChemPaperLib/Foundations/HoffmanWielandt.lean`](../ChemPaperLib/Foundations/HoffmanWielandt.lean) | `HoffmanWielandt.doublyStochastic_maximum` (with `doublyStochastic_rearrangement`) | Compact (~35 lines) doubly-stochastic convex-combination extension combining Mathlib's Birkhoff–von Neumann theorem and permutation rearrangement inequality; slice does not depend on `WeylInequalities`. |
-| 3 | [`ChemPaperLib/Foundations/Gershgorin.lean`](../ChemPaperLib/Foundations/Gershgorin.lean) | `Gershgorin.separated_row_discs_count`, `Gershgorin.separated_col_discs_count`, `Gershgorin.real_symm_posDef_of_strict_dominant` | Second Gershgorin eigenvalue-counting theorem via off-diagonal homotopy and positive definiteness of strictly diagonally dominant real symmetric matrices (splits cleanly into 2 PRs; strip compartmental kinetics section). |
+| 3 | [`ChemPaperLib/Foundations/Gershgorin.lean`](../ChemPaperLib/Foundations/Gershgorin.lean) | `Gershgorin.separated_row_discs_count`, `Gershgorin.separated_col_discs_count`, `Gershgorin.real_symm_posDef_of_strict_dominant` | Second Gershgorin eigenvalue-counting theorem via off-diagonal homotopy and positive definiteness of strictly diagonally dominant real symmetric matrices **with positive diagonal entries** (`∑_{j≠i} |Aᵢⱼ| < Aᵢᵢ`, since `[-1]` is strictly diagonally dominant without being positive definite; splits cleanly into 2 PRs; strip compartmental kinetics section). |
 | 4 | [`ChemPaperLib/Foundations/Majorization.lean`](../ChemPaperLib/Foundations/Majorization.lean) | `Majorization.reachable_of_majorizes` | Hardy–Littlewood–Pólya T-transform reachability, Schur convexity, and Karamata's inequality (~280 lines); directly advances the `## TODO` in Mathlib's `Analysis/Convex/Birkhoff.lean`. |
 | 5 | [`ChemPaperLib/Foundations/MotzkinTransposition.lean`](../ChemPaperLib/Foundations/MotzkinTransposition.lean) | `MotzkinTransposition.motzkin_transposition` | Matrix Motzkin transposition theorem (paired with `Farkas.farkas_le` and Gordan/Tucker/Stiemke corollaries; ~250–350 lines; Mathlib currently has only geometric cone separation). |
-| 6 | [`ChemPaperLib/Foundations/DimensionalAnalysis.lean`](../ChemPaperLib/Foundations/DimensionalAnalysis.lean) | `DimensionalAnalysis.piGroupCount_eq` | Buckingham $\pi$ group count `n - D.rank` (~15 lines); generalize `ℚ` to `[Field K]` and bundle with candidate #7 and kernel reparameterization lemmas. |
-| 7 | [`ChemPaperLib/Foundations/DimensionalAnalysis.lean`](../ChemPaperLib/Foundations/DimensionalAnalysis.lean) | `DimensionalAnalysis.isDimensionless_iff_mem_span` | Dimensionless-subspace span characterization; submit together with candidate #6 as a compact matrix-kernel reparameterization module (~150–200 lines). |
+| 6 | [`ChemPaperLib/Foundations/DimensionalAnalysis.lean`](../ChemPaperLib/Foundations/DimensionalAnalysis.lean) | `DimensionalAnalysis.piGroupCount_eq` | *To evaluate for upstream API demand:* Buckingham $\pi$ group count `n - D.rank` (derived directly from Mathlib's `LinearMap.finrank_range_add_finrank_ker`); generalize `ℚ` to `[Field K]` and assess bundling with candidate #7 if a general dimensional-kernel API is desired upstream. |
+| 7 | [`ChemPaperLib/Foundations/DimensionalAnalysis.lean`](../ChemPaperLib/Foundations/DimensionalAnalysis.lean) | `DimensionalAnalysis.isDimensionless_iff_mem_span` | *To evaluate for upstream API demand:* dimensionless-subspace span characterization (derived via `Submodule.mem_span_range_iff_exists_fun`); assess together with candidate #6 as a compact matrix-kernel reparameterization API (~150–200 lines). |
 
 > **Already in Mathlib `v4.36.0` (excluded from upstreaming):** `SchurComplement.block_ldu` (already covered by `Matrix.fromBlocks_eq_of_invertible₁₁` / `fromBlocks_eq_of_invertible₂₂` in Mathlib's `LinearAlgebra/Matrix/SchurComplement.lean`) and `Gershgorin.eigenvalue_mem_col_disc` (one-line transpose corollary of Mathlib's `eigenvalue_mem_ball` in `LinearAlgebra/Matrix/Gershgorin.lean`).
 
