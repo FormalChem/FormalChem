@@ -18,6 +18,14 @@ modes in units of one energy quantum give an exact growing example; energies
 are measured above the ground state.
 
 Reference: Pathria and Beale, Statistical Mechanics, 3rd ed., Chapters 1-2.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Boltzmann constant `k` (`J·K⁻¹`, `k_pos : 0 < k`), discrete shell energies `energy` and caloric function `caloric` (`J`), smooth interpolated microstate count `count` (dimensionless) with positive derivative `slope` (`J⁻¹`, `growth : 0 < slope`), discrete shell family `shells : ℕ → Finset State` with `occupied : (shells level).Nonempty`, and dimensionless index `level : ℕ`, giving `shellEntropy` (`J·K⁻¹`) and `temperature` (`K`).
+- **Model choices**: Finite discrete energy shells carry uniform counting measure (`shellProbability`, `equal_a_priori`), yielding Boltzmann entropy `shellEntropy k s = k * log s.card` (`boltzmann_entropy`) and additive entropy for independent product shells (`independent_entropy_add`). Microcanonical temperature (`temperature`) requires a smooth increasing interpolation `count` of discrete shell cardinalities (`interpolates`, `count_deriv`, `growth`) and a differentiable local caloric inverse (`caloric_regular`, `caloric_inverse`), excluding non-equilibrium ensembles and negative-temperature (`slope < 0`) regimes inside `ModelAssumptions`.
+- **Validity window**: No independent dimensionless thermodynamic-limit parameter (such as particle number `N`) is formalized in `ModelAssumptions`; smooth interpolation and positive temperature hold at any level satisfying `occupied`, `growth`, `caloric_regular`, and `caloric_inverse` (as witnessed by the two-oscillator model `oscillator_temperature` for all `E ≥ 0`).
+- **Failure modes**: If `occupied` fails (`shells level = ∅`), `shell_probability_normalized` and `boltzmann_entropy` fail; if `growth : 0 < slope` or `caloric_inverse` fails, `temperature_pos_of_count_growth` and `modelAssumptions_bridge` break. Independently of `count` and `caloric`, all discrete shell theorems (`equal_a_priori`, `shell_probability_normalized`, `boltzmann_entropy`, `independent_probability_mul`, `independent_entropy_add`) still hold for any nonempty finite shells, and `temperature_eq_inv_entropy_deriv` holds whenever `U ∘ S =ᶠ[𝓝 E] id` regardless of the sign of `slope`.
+- **Prerequisite structure**: `ModelAssumptions` (15 local fields; `no parent`).
 -/
 
 namespace ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble

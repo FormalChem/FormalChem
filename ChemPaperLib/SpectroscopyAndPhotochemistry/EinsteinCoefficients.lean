@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Tactic
 
@@ -11,29 +12,37 @@ Line broadening and coherence are outside the model.
 
 Reference: A. Einstein, Zur Quantentheorie der Strahlung, Physikalische
 Zeitschrift 18 (1917), 121-128.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Inherited `h` (`J·s`, `h_pos : 0 < h`) and `kB` (`J·K⁻¹`, `kB_pos : 0 < kB`); transition frequency `nu` (`s⁻¹`, `nu_pos : 0 < nu`), speed of light `c` (`m·s⁻¹`, `c_pos : 0 < c`), and level statistical weights `g1`, `g2` (dimensionless, `g1_pos : 0 < g1`, `g2_pos : 0 < g2`). The auxiliary `Equilibrium` predicate adds temperature `T` (`K`), populations `N1`, `N2` (`m⁻³` or dimensionless, `lower_pos : 0 < N1`), rates `A21` (`s⁻¹`), `B12`, `B21` (`m³·J⁻¹·s⁻²`), and spectral energy density `u` (`J·m⁻³·s`).
+- **Model choices**: A sharp two-level transition with temperature-independent `nu`, `A21`, `B12`, and `B21` exchanges energy with an isotropic equilibrium radiation field under a Boltzmann population ratio and detailed rate balance (`Equilibrium`). Line broadening, optical coherence, and multi-level cascades are excluded, and `planckDensity` fixes the reference blackbody spectrum.
+- **Validity window**: Governed by the dimensionless photon energy `thermalExponent m T = h * nu / (kB * T) > 0` for all `T > 0` (`thermalExponential_gt_one`, `planckDensity_pos`); determining both Einstein relations requires matching `planckDensity` at two distinct positive temperatures (`coefficients_of_two_planck_matches`), with Wien–Planck separation proved at all `T > 0` (`calibrated_wien_lt_planck`).
+- **Failure modes**: Omitting stimulated emission (`B21 = 0`) prevents matching `planckDensity` at two or more positive temperatures (`noStim_cannot_match_two_temperatures`, `noStim_cannot_match_all_temperatures`), and matching only a single temperature does not fix the Einstein relations in `coefficients_of_two_planck_matches` or `modelAssumptions_bridge`. Under `B21 = 0`, `reduced_balance`, the Wien expression `noStim_density`, and the single-temperature calibration `noStim_match_iff` still hold.
+- **Prerequisite structure**: `ModelAssumptions` (8 local fields; `extends PlanckConstant, BoltzmannConstant`).
 -/
 
 namespace ChemPaperLib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 
+open ChemPaperLib.Foundations.Premises
+
 noncomputable section
 
 /-- Physical constants, transition frequency, and statistical weights of the two levels. -/
-structure ModelAssumptions where
-  h : ℝ
+structure ModelAssumptions extends PlanckConstant, BoltzmannConstant where
   nu : ℝ
-  kB : ℝ
   c : ℝ
   g1 : ℝ
   g2 : ℝ
-  h_pos : 0 < h
   nu_pos : 0 < nu
-  kB_pos : 0 < kB
   c_pos : 0 < c
   g1_pos : 0 < g1
   g2_pos : 0 < g2
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, 1, 1, one_pos, one_pos, one_pos, one_pos, one_pos, one_pos⟩⟩
+  ⟨{ h := 1, nu := 1, kB := 1, c := 1, g1 := 1, g2 := 1
+     h_pos := one_pos, nu_pos := one_pos, kB_pos := one_pos
+     c_pos := one_pos, g1_pos := one_pos, g2_pos := one_pos }⟩
 
 variable (m : ModelAssumptions)
 

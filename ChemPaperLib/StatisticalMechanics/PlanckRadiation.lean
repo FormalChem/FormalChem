@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -21,6 +22,8 @@ Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 7.
 -/
 
 namespace ChemPaperLib.StatisticalMechanics.PlanckRadiation
+
+open ChemPaperLib.Foundations.Premises
 
 noncomputable section
 open Real Set Filter MeasureTheory
@@ -377,20 +380,18 @@ theorem stefan_boltzmann_flux {h k c T : ℝ} (hh : 0 < h) (hk : 0 < k) (hc : 0 
 
 /-- An equilibrium cavity with positive constants and a continuum mode count
 that agrees with the two-polarization density at every positive frequency. -/
-structure ModelAssumptions where
-  h : ℝ
+structure ModelAssumptions extends PositiveTemperature, PlanckConstant where
   k : ℝ
   c : ℝ
-  T : ℝ
-  h_pos : 0 < h
   k_pos : 0 < k
   c_pos : 0 < c
-  T_pos : 0 < T
   modes : ℝ → ℝ
   continuum : ∀ ν > 0, modes ν = modeDensity c ν
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, one_pos, one_pos, one_pos, one_pos, modeDensity 1, fun _ _ => rfl⟩⟩
+  ⟨{ h := 1, k := 1, c := 1, T := 1
+     h_pos := one_pos, k_pos := one_pos, c_pos := one_pos, T_pos := one_pos
+     modes := modeDensity 1, continuum := fun _ _ => rfl }⟩
 
 /-- Integrating the supplied cavity mode count against the canonical mean mode
 energy gives the Stefan-Boltzmann density. -/

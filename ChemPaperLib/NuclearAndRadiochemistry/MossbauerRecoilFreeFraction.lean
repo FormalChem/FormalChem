@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.FieldSimp
@@ -20,9 +21,19 @@ Their squared magnitudes give the level variance ħ(2n+1)/(2Mω). The directiona
 Debye density is 3x² dx on 0 < x = ω/ω_D ≤ 1, with ħω_D = k_B Θ_D.
 Only the positive-frequency modes contribute to the integral. Temperature is
 absolute; zero occupation at T = 0 leaves the ground-state variance.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Inherited `kB` (`J·K⁻¹`, `kB_pos : 0 < kB`); nuclear mass `mass` (`kg`, `mass_pos : 0 < mass`), speed of light `c` (`m·s⁻¹`, `c_pos : 0 < c`), reduced Planck constant `hbar` (`J·s`, `hbar_pos : 0 < hbar`), Debye temperature `theta` (`K`, `theta_pos : 0 < theta`), photon wavenumber `k` (`m⁻¹`, `k_pos : 0 < k`), and photon energy `photon` (`J`) linked by `dispersion : photon = hbar * k * c`.
+- **Model choices**: Lattice vibrations follow an isotropic harmonic Debye spectrum `3 * x^2 dx` on `0 < x ≤ 1` with cutoff `ℏ * ω_D = kB * theta` (`cutoffVariance`, `debyeVariance`), Bose–Einstein mode occupation (`gibbsOccupation`, `oscillator_mean_occupation`), and a centered Gaussian nuclear displacement distribution (`gaussian_elastic_fraction`). Anharmonicity, localized defect modes, crystal anisotropy, and finite line-tail overlaps are excluded.
+- **Validity window**: Free-nucleus nonrelativistic recoil is controlled by the dimensionless ratio `E / (mass * c^2) ≪ 1` with explicit error bound `(recoil R E)^2 / (2 * R)` (`nonrelativistic_recoil_error`), while lattice thermal suppression is controlled by reduced temperature `T / theta ≥ 0` (`thermalKernel`, `debye_spectral_decomposition`) with cold limit `T → 0⁺` (`debye_variance_cold_limit`, `debye_fraction_cold_limit`).
+- **Failure modes**: Departing from the harmonic Debye spectrum or Gaussian displacement law invalidates `debye_fraction_zero` and `modelAssumptions_bridge`, and negative `T` breaks `debye_spectral_decomposition` and `debye_fraction_strictAntiOn`. Independently of the Debye lattice assumptions, the free-nucleus conservation theorems (`relativistic_recoil_of_conservation`, `nonrelativistic_recoil_error`, `free_line_centers_of_conservation`) and the general Gaussian elastic identity `gaussian_elastic_fraction` still hold.
+- **Prerequisite structure**: `ModelAssumptions` (12 local fields; `extends BoltzmannConstant`).
 -/
 
 namespace ChemPaperLib.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction
+
+open ChemPaperLib.Foundations.Premises
 
 noncomputable section
 
@@ -292,18 +303,16 @@ theorem debye_fraction_strictAntiOn {k A θ : ℝ} (hk : 0 < k) (hA : 0 < A) (h�
   exact mul_lt_mul_of_pos_left (by linarith) (by positivity)
 
 /-- Physical parameters and photon dispersion in a harmonic Debye solid. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends BoltzmannConstant where
   mass : ℝ
   c : ℝ
   hbar : ℝ
-  kB : ℝ
   theta : ℝ
   k : ℝ
   photon : ℝ
   mass_pos : 0 < mass
   c_pos : 0 < c
   hbar_pos : 0 < hbar
-  kB_pos : 0 < kB
   theta_pos : 0 < theta
   k_pos : 0 < k
   dispersion : photon = hbar * k * c
@@ -342,8 +351,13 @@ theorem model_exists : ∃ m : ModelAssumptions,
     recoilFreeFraction m.k (debyeVariance (cutoffVariance m.hbar m.mass m.kB m.theta) m.theta 0)
       ∈ Ioo 0 1 := by
   let m : ModelAssumptions :=
-    ⟨2, 3, 1, 1, 4, 2, 6, by norm_num, by norm_num, by norm_num, by norm_num,
-      by norm_num, by norm_num, by norm_num⟩
+    { mass := 2, c := 3, hbar := 1, kB := 1, theta := 4, k := 2, photon := 6
+      mass_pos := by norm_num
+      c_pos := by norm_num
+      hbar_pos := one_pos, kB_pos := one_pos
+      theta_pos := by norm_num
+      k_pos := by norm_num
+      dispersion := by norm_num }
   exact ⟨m, by norm_num [m, recoil], (modelAssumptions_bridge m).2.1⟩
 
 end

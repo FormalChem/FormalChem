@@ -10,6 +10,14 @@ expansions use signed minors, and triangular spin blocks factor over any commuta
 The overlap matrix uses the bilinear pairing of coefficient rows. Complex conjugation,
 wave-function normalisation, infinite bases, Pfaffians and numerical evaluation lie outside
 this algebraic model.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Dimensionless orbital-expansion coefficients `psi i j : R` over an arbitrary commutative ring `R` and discrete row index `occupied : Fin n`; no physical dimensions and no positivity hypotheses `*_pos` appear in this algebraic module.
+- **Model choices**: Represents an unnormalized `n`-electron Slater determinant as `(Matrix.of psi).det` for a finite `n × n` basis expansion and defines `overlapMatrix` via the bilinear (unconjugated) row pairing `∑ k, psi i k * phi j k`, excluding complex conjugation, `1 / √(n!)` wavefunction normalization, infinite bases, and numerical evaluation.
+- **Validity window**: No independent dimensionless parameter exists in this module; every statement is an exact algebraic identity over any commutative ring `R` and any finite `n : ℕ`.
+- **Failure modes**: Because `overlapMatrix` uses an unconjugated bilinear pairing, `overlapMatrix_det_eq` does not express Hermitian inner products of complex orbitals, and linearly dependent or duplicated rows cause the state to vanish (`slaterDeterminant_linear_dependent_orbitals`, `slaterDeterminant_duplicate_orbitals`). Even for singular or non-orthonormal coefficient matrices, the Leibniz expansion `slaterDeterminant_permutation_expansion`, row antisymmetry `slaterDeterminant_antisymmetry`, Laplace expansions `slaterDeterminant_row_expansion` and `cofactor_column_expansion`, block factorization `slaterDeterminant_block_triangular`, and `modelAssumptions_bridge` still hold identically.
+- **Prerequisite structure**: `ModelAssumptions` (2 local fields; no parent).
 -/
 
 namespace ChemPaperLib.QuantumChemistry.DeterminantExpansion

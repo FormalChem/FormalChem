@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.ChemicalEngineering.HenryLaw
 
 /-!
@@ -21,13 +22,13 @@ compounds in the atmosphere*, Atmospheric Environment 28 (1994), 185–188.
 
 namespace ChemPaperLib.EnvironmentalAndGeochemistry.GasParticlePartitioning
 
+open ChemPaperLib.Foundations.Premises
+
 open ChemPaperLib.ChemicalEngineering.HenryLaw Filter Set Topology
 noncomputable section
 
 /-- Observations and phase balances for one equilibrium state. -/
-structure ModelAssumptions where
-  R : ℝ
-  T : ℝ
+structure ModelAssumptions extends ThermalState where
   pRef : ℝ
   gas : ℝ
   liq : ℝ
@@ -40,8 +41,6 @@ structure ModelAssumptions where
   M : ℝ
   cg : ℝ
   cp : ℝ
-  R_pos : 0 < R
-  T_pos : 0 < T
   pRef_pos : 0 < pRef
   p_pos : 0 < p
   pL_pos : 0 < pL

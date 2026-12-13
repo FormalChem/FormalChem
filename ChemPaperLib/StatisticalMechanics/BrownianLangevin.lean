@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.Calculus.LHopital
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion
@@ -6,21 +7,30 @@ import ChemPaperLib.StatisticalMechanics.RandomWalkDiffusion
 
 The moment equation and equipartition specify a stationary OU velocity.
 Integrating its covariance over the full observation square gives the
-displacement variance, including the inertial transient. -/
+displacement variance, including the inertial transient.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Inherited `T` (`K`, `T_pos : 0 < T`); Boltzmann constant `k` (`J·K⁻¹`, `k_pos : 0 < k`), particle mass `m` (`kg`, `m_pos : 0 < m`), velocity damping rate `γ` (`s⁻¹`, `γ_pos : 0 < γ`), velocity-space noise intensity `Γ` (`m²·s⁻³`), and velocity second moment `moment : ℝ → ℝ` (`m²·s⁻²`) satisfying `moment_ode` and `equilibrium`.
+- **Model choices**: One-dimensional stationary Ornstein–Uhlenbeck velocity dynamics with memoryless linear damping `γ`, white-noise moment evolution (`moment_ode`), constant equipartition variance (`equilibrium`), and exponential velocity autocorrelation `covariance p t = variance p * exp (-γ * |t|)`. Hydrodynamic memory kernels, external potentials, and non-equilibrium transients are excluded; `stokes_einstein` additionally assumes Stokes drag `m * γ = 6 * π * η * a`.
+- **Validity window**: Controlled by the dimensionless elapsed time `γ * t`: `γ * t ≪ 1` recovers the ballistic limit `msd p t / t^2 → variance p` (`ballistic_limit`), while `γ * t ≫ 1` recovers the diffusive limit `msd p t / t → 2 * diffusivity p` (`diffusive_limit`, `asymptotic_slope`), both derived from `msd_exact`.
+- **Failure modes**: Dropping `equilibrium` or `moment_ode` breaks `fluctuation_dissipation`, and violating Stokes drag `m * γ = 6 * π * η * a` breaks `stokes_einstein`. Independently of `stokes_einstein`, `green_kubo`, `einstein_relation`, `diffusivity_pos`, `msd_exact`, `ballistic_limit`, `diffusive_limit`, and `random_walk_diffusivity` still hold, and `covariance_even` / `covariance_zero` require neither positivity nor `moment_ode`.
+- **Prerequisite structure**: `ModelAssumptions` (10 local fields; `extends PositiveTemperature`).
+ -/
 
 namespace ChemPaperLib.StatisticalMechanics.BrownianLangevin
+
+open ChemPaperLib.Foundations.Premises
 open Real Filter MeasureTheory Set
 open scoped Topology
 noncomputable section
 
-structure ModelAssumptions where
+structure ModelAssumptions extends PositiveTemperature where
   k : ℝ
-  T : ℝ
   m : ℝ
   γ : ℝ
   Γ : ℝ
   k_pos : 0 < k
-  T_pos : 0 < T
   m_pos : 0 < m
   γ_pos : 0 < γ
   moment : ℝ → ℝ
@@ -28,8 +38,11 @@ structure ModelAssumptions where
   equilibrium : ∀ t, moment t = k * T / m
 
 theorem model_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, 1, by norm_num, by norm_num, by norm_num, by norm_num,
-    fun _ => 1, fun t => by simpa using hasDerivAt_const t (1 : ℝ), by simp⟩⟩
+  ⟨{ k := 1, T := 1, m := 1, γ := 1, Γ := 1
+     k_pos := one_pos, T_pos := one_pos, m_pos := one_pos, γ_pos := one_pos
+     moment := fun _ => 1
+     moment_ode := fun t => by simpa using hasDerivAt_const t (1 : ℝ)
+     equilibrium := by simp }⟩
 
 variable (p : ModelAssumptions)
 

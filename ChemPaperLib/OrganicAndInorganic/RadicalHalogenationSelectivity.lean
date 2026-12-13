@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.Kinetics.ArrheniusLaw
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -16,9 +17,19 @@ the same integrated carrier exposure give the two product amounts. This
 model omits termination, steric, polar and diffusion effects. Chlorination
 and bromination can have different prefactors and intercepts. Their ordering
 in Hammond sensitivity and the ordering of the three BDEs are physical inputs.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Inherited `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`) and `T` (`K`, `T_pos : 0 < T`); `chlorine` and `bromine` carry positive Arrhenius prefactors (`chlorine_pos`, `bromine_pos`, rate-constant units such as `m³·mol⁻¹·s⁻¹` or `s⁻¹`) and molar intercepts (`J·mol⁻¹`). Dimensionless Hammond sensitivities `alphaCl`, `alphaBr` satisfy `alphaCl_pos : 0 < alphaCl`, `alpha_lt : alphaCl < alphaBr`, and `alphaBr_lt_one : alphaBr < 1`, and molar C–H bond dissociation energies `primary`, `secondary`, `tertiary` (`J·mol⁻¹`) satisfy `tertiary_lt` and `secondary_lt`.
+- **Model choices**: Within each halogen series, competing C–H sites share one Arrhenius prefactor and early-barrier intercept (`Halogen`, `siteRate`), while `barrier` interpolates linearly with bond dissociation energy. Bulk product yields (`amount`) assume mass action under a common integrated radical exposure and omit steric, polar, diffusion, and chain-termination effects.
+- **Validity window**: Interior transition-state sensitivity `0 < alpha < 1` with positive thermal scale `R * T` and ordered bond energies `tertiary < secondary < primary`; the endpoint limits are `selectivity_limit_zero` (`alpha → 0`) and `selectivity_limit_one` (`alpha → 1`), with strict interior bracketing in `selectivity_bounds`.
+- **Failure modes**: Dropping `alpha_lt` or the bond-energy ordering breaks `bromination_more_selective` and `modelAssumptions_bridge`, and violating `0 < alpha < 1` breaks `partial_barrier_shift` and `selectivity_bounds`. Even without sensitivity or bond-energy ordering, `selectivity_eq_exp`, `hammond_log`, `hammond_log10`, and `product_ratio_with_sites` still hold whenever the prefactor and exposure are positive.
+- **Prerequisite structure**: `ModelAssumptions` (14 local fields; `extends ThermalState`).
 -/
 
 namespace ChemPaperLib.OrganicAndInorganic.RadicalHalogenationSelectivity
+
+open ChemPaperLib.Foundations.Premises
 
 noncomputable section
 
@@ -193,15 +204,11 @@ theorem bromination_more_selective {cl br : Halogen} (hc : 0 < cl.prefactor)
    compare_halogens hc hb hab hRT (hts.trans hsp)⟩
 
 /-- Physical inputs for comparing the halogens on the same substrate. -/
-structure ModelAssumptions where
+structure ModelAssumptions extends ThermalState where
   chlorine : Halogen
   bromine : Halogen
   chlorine_pos : 0 < chlorine.prefactor
   bromine_pos : 0 < bromine.prefactor
-  R : ℝ
-  T : ℝ
-  R_pos : 0 < R
-  T_pos : 0 < T
   alphaCl : ℝ
   alphaBr : ℝ
   alphaCl_pos : 0 < alphaCl
@@ -214,8 +221,17 @@ structure ModelAssumptions where
   secondary_lt : secondary < primary
 
 private theorem assumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨⟨1, 1⟩, ⟨2, 3⟩, by norm_num, by norm_num, 1, 1, by norm_num, by norm_num,
-    1/10, 9/10, by norm_num, by norm_num, by norm_num, 3, 2, 1, by norm_num, by norm_num⟩⟩
+  ⟨{ chlorine := ⟨1, 1⟩, bromine := ⟨2, 3⟩
+     chlorine_pos := by norm_num
+     bromine_pos := by norm_num
+     R := 1, T := 1, R_pos := one_pos, T_pos := one_pos
+     alphaCl := 1 / 10, alphaBr := 9 / 10
+     alphaCl_pos := by norm_num
+     alpha_lt := by norm_num
+     alphaBr_lt_one := by norm_num
+     primary := 3, secondary := 2, tertiary := 1
+     tertiary_lt := by norm_num
+     secondary_lt := by norm_num }⟩
 
 /-- Each favored pair has chlorine and bromine selectivities strictly ordered
 between no discrimination and the full energy-discrimination factor. -/

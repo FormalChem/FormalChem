@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
@@ -16,9 +17,19 @@ The two chairs have the same torsional contribution. A single substituent has
 one site on a fixed face at a fixed carbon, with an additive interaction for
 each same-face 1,3-diaxial contact. Concentrations are canonical equilibrium
 weights for two states with the same multiplicity and a positive total amount.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: Inherited `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`) and `T` (`K`, `T_pos : 0 < T`); `total` is total conformer concentration (`mol·m⁻³` or amount in `mol`, `total_pos : 0 < total`), `common` and `perContact` are molar free energies (`J·mol⁻¹`), and `chair : Bool` and `carbon : Carbon` (`Fin 6`) are dimensionless discrete selectors.
+- **Model choices**: Ring geometry uses exact ideal tetrahedral integer coordinates (`skeleton`, `skeleton_tetrahedral`) with equal torsional baselines in both chairs and two eclipsed C–C bonds in the ideal boat (`boat_has_two_eclipsed_bonds`). Substituent free energy (`chairEnergy`) is strictly additive in same-face 1,3-diaxial contacts (`contacts`), and equilibrium populations (`concentration`) follow a two-state canonical Boltzmann law (`weight`) with equal state multiplicities.
+- **Validity window**: No independent dimensionless validity threshold is modeled in `ModelAssumptions`; thermodynamic identities hold for all `R > 0`, `T > 0`, `total > 0`, and real `perContact`, with Boltzmann population ratios governed by the dimensionless exponent `-(G - H) / (R * T)` in `equilibrium_ratio`.
+- **Failure modes**: Non-additive substituent energies break the factor-of-two contact gap in `diaxial_energy_gap` and `modelAssumptions_bridge`, while `total ≤ 0` or `R * T ≤ 0` breaks `equilibrium_concentrations` or `aValue_eq_energyDifference`. Independently of additive `chairEnergy`, the geometric theorems (`chair_torsion`, `boat_torsion`, `ringFlip_exchanges_sites`, `ringFlip_bijective`, `chair_site_counts`) and the generic two-state identity `aValue_eq_energyDifference` still hold.
+- **Prerequisite structure**: `ModelAssumptions` (6 local fields; `extends ThermalState`).
 -/
 
 namespace ChemPaperLib.OrganicAndInorganic.CyclohexaneConformersAndAValues
+
+open ChemPaperLib.Foundations.Premises
 
 abbrev Carbon := Fin 6
 abbrev Vector3 := ℤ × ℤ × ℤ
@@ -302,21 +313,18 @@ theorem diaxial_energy_gap (common perContact : ℝ) (c : Bool) (i : Carbon) :
   obtain ⟨ha, he⟩ := counts c i
   exact ⟨ha, he, by simp [chairEnergy, ha, he]⟩
 
-structure ModelAssumptions where
-  R : ℝ
-  T : ℝ
+structure ModelAssumptions extends ThermalState where
   total : ℝ
   common : ℝ
   perContact : ℝ
   chair : Bool
   carbon : Carbon
-  R_pos : 0 < R
-  T_pos : 0 < T
   total_pos : 0 < total
 
 /-- A concrete positive-temperature, positive-concentration model. -/
 def exampleModel : ModelAssumptions :=
-  ⟨1, 1, 1, 0, 1, false, 0, by norm_num, by norm_num, by norm_num⟩
+  { R := 1, T := 1, total := 1, common := 0, perContact := 1, chair := false, carbon := 0
+    R_pos := one_pos, T_pos := one_pos, total_pos := one_pos }
 
 theorem modelAssumptions_bridge (m : ModelAssumptions) :
     let axial := chairEnergy m.common m.perContact m.chair (m.carbon, true)

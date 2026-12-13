@@ -1,3 +1,4 @@
+import ChemPaperLib.Foundations.Premises
 import ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble
 import ChemPaperLib.MaterialsAndSolidState.DulongPetit
 import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
@@ -17,23 +18,24 @@ Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 3.
 
 namespace ChemPaperLib.StatisticalMechanics.EinsteinSolid
 
+open ChemPaperLib.Foundations.Premises
+
 noncomputable section
 open Filter Topology Real
 open ChemPaperLib.MaterialsAndSolidState.DulongPetit
 open ChemPaperLib.StatisticalMechanics.MicrocanonicalEnsemble (shellEntropy boltzmann_entropy)
 
-structure ModelAssumptions where
+structure ModelAssumptions extends BoltzmannConstant where
   N : ℕ
   hbar : ℝ
   omega : ℝ
-  kB : ℝ
   sites_pos : 0 < N
   hbar_pos : 0 < hbar
   omega_pos : 0 < omega
-  kB_pos : 0 < kB
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, one_pos, one_pos, one_pos, one_pos⟩⟩
+  ⟨{ N := 1, hbar := 1, omega := 1, kB := 1
+     sites_pos := one_pos, hbar_pos := one_pos, omega_pos := one_pos, kB_pos := one_pos }⟩
 
 variable (M : ModelAssumptions)
 
