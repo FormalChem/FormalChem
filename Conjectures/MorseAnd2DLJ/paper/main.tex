@@ -610,12 +610,13 @@ Second, all $83$ two-dimensional-relevant public theorems ($31 + 33 + 19$) in Le
 \section{Data, Code, and Reproducibility Availability}\label{sec:data}
 % =========================================================================
 
-All $198$ SHA-256-locked proof certificate files, together with the checksum manifest \texttt{manifest.\allowbreak json}, the verification report \texttt{master\_\allowbreak lj2d\_\allowbreak 4\_\allowbreak 7\_\allowbreak report.json}, the standalone solver-free Python replay suite, and the Lean~4.36.0 formalization modules, are provided with the FormalChem release archive at \RepoURL.
-Table~\ref{tab:manifest} gives the exact inventory and disk footprint of all $198$ certificate archives ($40{,}919{,}079\,\mathrm{B} = 39.02\,\mathrm{MiB}$) and the two accompanying verification metadata files ($200$ core files totaling $40{,}947{,}367\,\mathrm{B} = 39.05\,\mathrm{MiB}$).
+The FormalChem git repository at \RepoURL\ distributes the Lean~4.36.0 formalization modules under \texttt{Conjectures/MorseAnd2DLJ/} together with the two verification metadata files \texttt{Conjectures/MorseAnd2DLJ/certificates/manifest.json} (recording the $198$ SHA-256 digests) and \texttt{Conjectures/MorseAnd2DLJ/certificates/master\_\allowbreak lj2d\_\allowbreak 4\_\allowbreak 7\_\allowbreak report.json} (recording the author-run replay summary).
+By contrast, the $198$ certificate bodies ($194$ compressed \texttt{.json.gz} files and $4$ \texttt{level.json} files, totaling $40{,}919{,}079\,\mathrm{B} = 39.02\,\mathrm{MiB}$) and the standalone solver-free Python replay script (\texttt{lj2d/verify\_\allowbreak lj2d\_\allowbreak 4\_\allowbreak 7.py}) are \emph{not} distributed in this git repository and await external archival deposit (scheduled for Zenodo); until that external archive is public, independent end-to-end replay of Layer~B cannot be executed from this repository checkout alone.
+Table~\ref{tab:manifest} gives the exact inventory and disk footprint of all $198$ certificate archives and the two accompanying verification metadata files ($200$ core files totaling $40{,}947{,}367\,\mathrm{B} = 39.05\,\mathrm{MiB}$).
 
 \begin{table}[t]
 \centering
-\caption{Exact inventory and byte sizes of the $198$ SHA-256-locked certificate files in \texttt{manifest.json} and accompanying verification metadata (totaling $200$ core files in the FormalChem release archive).}
+\caption{Exact inventory and byte sizes of the $198$ SHA-256-locked certificate files indexed in \texttt{manifest.json} and accompanying verification metadata (only the two metadata files are tracked in this git repository; the $198$ certificate bodies await external archival deposit).}
 \label{tab:manifest}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -637,13 +638,8 @@ Metadata & \multicolumn{3}{l}{\texttt{manifest.json} ($21{,}073\,\mathrm{B}$) + 
 \end{tabularx}
 \end{table}
 
-Any third party with a standard Python~3 installation (requiring \emph{zero} third-party packages and \emph{no} numerical optimization solver) can independently reproduce the entire SHA-256 manifest audit, soundness checks, and exact rational replay of $N = 4 \to 5 \to 6 \to 7$ from the repository root via the single offline command:
-\begin{quote}\footnotesize\ttfamily
-OMP\_NUM\_THREADS=1 OPENBLAS\_NUM\_THREADS=1 \textbackslash\\
-MKL\_NUM\_THREADS=1 RAYON\_NUM\_THREADS=1 PYTHONPATH=. \textbackslash\\
-python3 -B -S -m Conjectures.MorseAnd2DLJ.lj2d.verify\_lj2d\_4\_7 --workers 4
-\end{quote}
-Setting \texttt{--workers 1} performs a strictly single-process deterministic replay with identical exact rational results.
+From a checkout of this repository, the Lean~4.36.0 formalization modules in Layer~A can be compiled and axiom-audited directly with \texttt{lake build Conjectures.\allowbreak MorseAnd2DLJ.\allowbreak Main} and per-module \texttt{bash scripts/verify\_\allowbreak axioms.sh --profile standard\_\allowbreak only \textless Module\textgreater{} \textless Decl\textgreater...} (as listed in \texttt{Conjectures/\allowbreak MorseAnd2DLJ/\allowbreak README.md}, or repository-wide via \texttt{python3 -B scripts/check\_\allowbreak repo.py}), and the committed digests and author-run replay summary can be inspected in \texttt{Conjectures/MorseAnd2DLJ/certificates/manifest.json} and \texttt{master\_\allowbreak lj2d\_\allowbreak 4\_\allowbreak 7\_\allowbreak report.json}.
+Because neither the $198$ certificate bodies nor \texttt{lj2d/verify\_\allowbreak lj2d\_\allowbreak 4\_\allowbreak 7.py} are included in this repository checkout, the Layer~B Python replay is not directly runnable from the repository alone; once the pending external archive is deposited and unpacked alongside the metadata files, any third party with standard Python~3 (requiring \emph{zero} third-party packages and \emph{no} numerical optimization solver) can independently replay the SHA-256 manifest audit, soundness checks, and exact rational verification of $N = 4 \to 5 \to 6 \to 7$ offline under \texttt{python3 -B -S} (with 4 worker processes matching the recorded run, or 1 worker for strictly single-process deterministic execution).
 
 % =========================================================================
 \section{Discussion and Outlook}\label{sec:discussion}

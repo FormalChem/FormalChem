@@ -1149,11 +1149,15 @@ The formal proofs are self-contained: they do not assume the numerical
 computations of the accompanying scripts. The witness rates and the rational
 brackets are part of the Lean source, and the existence of a root in each bracket
 is proved from the sign change of $P$ at the two endpoints together with the
-intermediate value theorem. What the scripts provide, and what the tables of this
-paper report as approximate display values, is the \emph{search} that produced
-the witness together with the eigenvalue and residual data; those numbers are
-reproducible from \texttt{scripts/erk\_steady\_states} but are not premises of
-the proofs.
+intermediate value theorem. What the auxiliary scripts provide, and what the tables of this
+paper report as approximate display values, is the exploratory numerical \emph{search} that produced
+the witness together with the eigenvalue and residual data; those exploratory search scripts
+(\texttt{scripts/erk\_steady\_states}) are not bundled in this repository (see
+Appendix~\ref{app:repro}), and the numerical display data are not premises of the proofs.
+By contrast, the Lean~4 modules encoding all rational witnesses and interval stability
+certificates, together with the repository-level verification commands
+(\texttt{lake build Conjectures.CatalysisHopfERK.Main}, \path{scripts/verify_axioms.sh}, and
+\path{scripts/check_repo.py}), are runnable directly from this repository.
 
 \section{Discussion}\label{sec:discussion}
 
@@ -1259,10 +1263,15 @@ assistance from the AI models \textbf{Gemini, Claude, and GPT}: Gemini
 coordinated task decomposition and verification workflows, GPT carried out
 symbolic elimination, numerical witness discovery, and Lean~4.36.0 proof
 engineering as well as independent manuscript auditing, and Claude performed
-independent cross-model Lean~4 semantic auditing and manuscript drafting. All
-mathematical theorems and stability certificates are independently machine
+independent cross-model Lean~4 semantic auditing and manuscript drafting. The proved steady-state and stability count bounds together with the
+Hurwitz-stability certificates for the designated stable states (the three
+Hurwitz-stable states of the full network and the two Hurwitz-stable states of
+the $\kon=0$ subnetwork in \path{ERK/Statement.lean}) are independently machine
 checked by the Lean~4.36.0 kernel with standard axioms only
-(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). In
+(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), whereas
+the exact one-right-half-plane-eigenvalue count at the two saddle points is
+established outside the Lean kernel by an external outward-rounded interval
+Routh computation (Section~\ref{sec:witness}). In
 accordance with bioRxiv policy, the human author (Keqin Hu, Oasis Era) bears
 full academic responsibility for the correctness, integrity, and presentation
 of this work.

@@ -3,7 +3,7 @@
 > 中文译本，对应英文 [`docs/verification.md`](../verification.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
-本页描述的构建与全部机器检查都能从干净检出复现；已证条目背后的独立语义审查是另一层证据，记录于 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（已审 Tier-0 条目逐条入账，其余 `proved` 条目仍为**待核定**；见下）。本页说明检查证明了什么、不证明什么，以及失败时如何定位。
+本页描述的构建与全部机器检查都能从干净检出复现；已证条目背后的独立语义审查是另一层证据，记录于 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（已有 160 / 525 条 `proved` 条目逐条入账，其余 365 条 `proved` 条目仍为**待核定**；见下）。本页说明检查证明了什么、不证明什么，以及失败时如何定位。
 
 ## 前置条件
 
@@ -67,7 +67,7 @@ python3 -B scripts/check_repo.py
 
 内核验证确认一个证明栖居某个类型，但对类型是否是"想要的那个化学"一无所知：空定义、没有任何物理系统满足的过强假设、符号写反的陈述，都能顺利通过内核。
 
-这个缺口本应由语义审查而非工具补上：每个陈述、每个假设结构、每次与文献的对照都要独立审查，且记录是 `statement_audited` 条目的必需字段。对 `proved` 条目，Tier-0 条目的公开独立双模型语义审计记录保存在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（在 `620b4b4b` 快照中，全部 39 / 39 条 Tier-0 条目均已完成审计——34 条 `current` 通过［11 条 `verified_faithful` 与 23 条 `verified_with_caveats`］、5 条 `needs_revision`［均为伴随论文文档/目录措辞精确度问题，零 Lean 证明缺陷］、0 条 `pending`、0 条 `stale` 以及 5 条保留的历史 `superseded` `v1` 记录）；其余 486 条未审计 `proved` 条目仍视为**待核定**，而不是由本页确立。详见 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)。阅读结论时，请把假设结构当作定理的一部分：`M3-Marcus` 中的定理是关于透热（diabatic）零耦合模型的定理，不是关于电子转移的一般结论。
+这个缺口本应由语义审查而非工具补上：每个陈述、每个假设结构、每次与文献的对照都要独立审查，且记录是 `statement_audited` 条目的必需字段。对 `proved` 条目，公开独立双模型语义审计记录保存在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（在 `0bedb18d` 快照中，全仓已完成 **160 / 525（30.5%）** 条 `proved` 条目审计，覆盖 **3,650 / 11,026（33.1%）** 条已登记声明且 **0 条 `stale`**：**146 / 160（91.3%）** 处于 `current` 通过状态［**73** 条 `verified_faithful` 与 **73** 条 `verified_with_caveats`］、**14** 条 `needs_revision` 文档/目录/注释措辞修订项［0 条损坏 Lean 证明］，以及 **15** 条保留的历史 `superseded` `v1` 记录；核心优先基线保持 **39 / 39（100.0%）** 通过，全部已证 `conjecture` 套件 **14 / 14（100.0%）** 与全部 `paper` 套件 **7 / 7（100.0%）** 均已完成审计）；其余 **365** 条未审计 `proved` 条目（364 条 `core_library` + 1 条 `comparator`）仍视为**待核定**，而不是由本页确立。详见 [`AI-POLICY.zh-CN.md`](../../AI-POLICY.zh-CN.md)。阅读结论时，请把假设结构当作定理的一部分：`M3-Marcus` 中的定理是关于透热（diabatic）零耦合模型的定理，不是关于电子转移的一般结论。
 
 ## 失败定位
 
