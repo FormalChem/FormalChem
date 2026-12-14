@@ -12,14 +12,14 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - `infrastructure_module`：审计未登记为目录条目的基础依赖模块（`entry_id: null`，如 `ChemPaperLib/Foundations/Premises.lean`）；此类记录在文末单独成节，**绝不计入** `proved` 覆盖率的分子或分母。
 2. **只追加版本编号（`record_id`）**：
    - 目录条目使用 `SA-<entry_id>-v<n>`，基础设施模块使用 `SA-INFRA-<Module>-v<n>`；**既有记录永不原地修改**。
-   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`14f1c6b90795e066556b10f9e1c593685c7464dc`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
+   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
 3. **双条件失效规则**：
    - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空（对拆分前历史记录按 `SA-MIGRATION-v05` 锚定的有界确定性迁移回放判定）；**或**
      2. **声明集合漂移**（`catalog_entry` 强制）：该条目在目标 `HEAD` 的 `formalization.yaml` 中完整 `verified_declarations` 全名（FQN）集合与记录冻结的 `audited_declarations`（拆分前记录经 `catalog/v05_fqn_map.json` 映射）存在任意增、删或改名。
-   - **当前快照非失效核验（`14f1c6b9` / `SA-MIGRATION-v05`）**：对本仓 `FormalChem/FormalChem` 保留的全部 **35** 条活跃目录记录（19 条拆分前留仓 + 8 条 `51a94198` 迁移后链接刷新 + 1 条 `v0.5.0` 后全量 `v2` 复审 `SA-M4-A7-v2` 于 `672c6ae9` + 7 条 `v0.5.0` 后独立双盲复审于 `14f1c6b9`），以及迁入 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0)（`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`）维护的全部 **127** 条记录（`126` 条目录 + `SA-INFRA-Premises-v2`），`scripts/check_repo.py` 实测均为 **0 `stale`**（`Audit: 127 transferred, 35 local, 16 post-migration, 0 stale`）。全部 **175** 条历史替代记录原样保留为 `superseded`。（拆分前 `a6f0e447` 历史备注：`M4-A6`［`Papers/NH3SynthesisMechanisms`］监听 `32cb8005` 的 18 个套件文件，PR #71 新增的 `README.zh-CN.md` 与 `paper/*` 留待后续专门手稿审计。）
+   - **当前快照非失效核验（`086c7b7d` / `SA-MIGRATION-v05`）**：对本仓 `FormalChem/FormalChem` 保留的全部 **224** 条活跃目录记录（19 条拆分前留仓 + 8 条 `51a94198` 迁移后链接刷新 + 1 条 `v0.5.0` 后全量 `v2` 复审 `SA-M4-A7-v2` 于 `672c6ae9` + 7 条 `v0.5.0` 后独立双盲复审于 `14f1c6b9` + 189 条 `v0.5.0` 后独立双盲 `v1` 审计于 `086c7b7d`，覆盖 11 个 `core_library` 领域与 `M1-GAC-Comparator`），以及迁入 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0)（`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`）维护的全部 **127** 条记录（`126` 条目录 + `SA-INFRA-Premises-v2`），`scripts/check_repo.py` 实测均为 **0 `stale`**（`Audit: 127 transferred, 224 local, 205 post-migration, 0 stale`）。全部 **175** 条历史替代记录原样保留为 `superseded`。（拆分前 `a6f0e447` 历史备注：`M4-A6`［`Papers/NH3SynthesisMechanisms`］监听 `32cb8005` 的 18 个套件文件，PR #71 新增的 `README.zh-CN.md` 与 `paper/*` 留待后续专门手稿审计。）
 4. **双盲汇总口径与只读审计边界**：
-   - 每个被审对象均在其记录的 `audited_commit` 上（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`、`77c4469cf3285981e6071408a87be529886de6ec`、`620b4b4ba67f82766f1aef1448e9a852e3248c7c`、`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`、`32cb800535f7c9bd7d490d3f010ecb3dfa157940`、`0bedb18d6cedbf4528bdcb960b84d7171f237ed8`、`a6f0e4470e54b9083764becb2a1c4a9040cddfb7`、`51a94198b640658185770b8952a129af34107c2b`、`e026ef25f9dd85b5f789b6a0e67d4844372c9755`、`672c6ae915b760fd28c4d01bfcbe316356f39d4a` 或 `14f1c6b90795e066556b10f9e1c593685c7464dc`）由两个不同模型家族的异构模型（例如 `v0.5.0` 之前及链接刷新记录使用 **Claude Opus 5.5** + **GPT-6.2-Astra**，`v0.5.0` 之后的新增审计与复审如 `SA-M4-A7-v1`、`SA-M4-A7-v2` 及 `14f1c6b9` 复审记录使用 **Gemini 4 Neon** + **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
+   - 每个被审对象均在其记录的 `audited_commit` 上（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`、`77c4469cf3285981e6071408a87be529886de6ec`、`620b4b4ba67f82766f1aef1448e9a852e3248c7c`、`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`、`32cb800535f7c9bd7d490d3f010ecb3dfa157940`、`0bedb18d6cedbf4528bdcb960b84d7171f237ed8`、`a6f0e4470e54b9083764becb2a1c4a9040cddfb7`、`51a94198b640658185770b8952a129af34107c2b`、`e026ef25f9dd85b5f789b6a0e67d4844372c9755`、`672c6ae915b760fd28c4d01bfcbe316356f39d4a`、`14f1c6b90795e066556b10f9e1c593685c7464dc` 或 `086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）由两个不同模型家族的异构模型（例如 `v0.5.0` 之前及链接刷新记录使用 **Claude Opus 5.5** + **GPT-6.2-Astra**，`v0.5.0` 之后的新增审计与复审如 `SA-M4-A7-v1`、`SA-M4-A7-v2`、`14f1c6b9` 复审及 `086c7b7d` 扩展 `v1` 审计使用 **Gemini 4 Neon** + **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
    - 每条记录原样保留双方独立结论（如 `auditors.claude_opus_5_5` 或 `auditors.gemini_4_neon` 配对 `auditors.gpt_6_2_astra`），联合结论 `verdict` 按保守原则取较严者（`needs_revision` > `verified_with_caveats` > `verified_faithful`）。
    - 对全部已登记的 `catalog_entry` 记录，其 `standard_only` 公理档位来自仓库 CI 在 `audited_commit` 上的校验结果（`scripts/check_repo.py` → `scripts/verify_axioms.sh`）。各双盲语义审稿会话均未触发项目重构建，也未重跑 `scripts/verify_axioms.sh`；此外，在首批试点（5 条目录条目 + `Foundations/Premises.lean`）中，GPT-6.2-Astra 会话额外执行了只读 `lean --stdin` `#print axioms` 查询以及针对 `ChemPaperLib.Foundations.Premises` 命名空间全部 108 个常量的 `Lean.collectAxioms` 扫描（6 次调用均退出 `0`，观测公理并集均为 `{propext, Classical.choice, Quot.sound}`）。
 5. **常设 `watched_files` 与新套件准入政策**：
@@ -28,32 +28,32 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 ## 覆盖率摘要
 
-在 **`v0.5.0`**（评估锚点 **`14f1c6b9`**，承接 `59f2109f` 两仓拆分与 [`SA-MIGRATION-v05`](#sa-migration-v05)）处，136 个严审核心模块（**126** 条目录条目 / **2,300** 条定理，**100.0% 通过**，另含 `SA-INFRA-Premises-v2`）已迁至独立上游核心库 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/zh-CN/SEMANTIC_AUDIT.md)（`bfd1d9fc`）。在本仓 **`FormalChem/FormalChem`**（`formalization.yaml` 共 **400** 条 `proved` 条目 / **8,762** 条已登记声明）内，留仓独立双盲语义审计覆盖 **35 / 400（8.8%）** 条 `proved` 条目，覆盖 **1,386 / 8,762（15.8%）** 条已登记声明（**35 / 35［100.0%］** 通过——**17** 条 `verified_faithful` + **18** 条 `verified_with_caveats`，含 [`SA-M4-A7-v2`](#sa-m4-a7-v2) 及 [`14f1c6b9`](#v050-后独立双盲语义复审记录14f1c6b9) 全部 7 条独立双盲复审记录——**0** 条未解 `needs_revision`、**0** 条 `stale`、**365** 条 `pending`，`paper` 套件 **8 / 8（100.0%）** 与 `conjecture` 套件 **14 / 14（100.0%）** 均全部通过）。
+在 **`v0.5.0`**（评估锚点 **`086c7b7d`**，承接 `59f2109f` 两仓拆分与 [`SA-MIGRATION-v05`](#sa-migration-v05)）处，136 个严审核心模块（**126** 条目录条目 / **2,300** 条定理，**100.0% 通过**，另含 `SA-INFRA-Premises-v2`）已迁至独立上游核心库 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/zh-CN/SEMANTIC_AUDIT.md)（`bfd1d9fc`）。在本仓 **`FormalChem/FormalChem`**（`formalization.yaml` 共 **400** 条 `proved` 条目 / **8,762** 条已登记声明）内，留仓独立双盲语义审计覆盖 **224 / 400（56.0%）** 条 `proved` 条目，覆盖 **5,506 / 8,762（62.8%）** 条已登记声明（**177 / 224［79.0%］** 通过——**80** 条 `verified_faithful` + **97** 条 `verified_with_caveats`——**47** 条 `needs_revision`、**0** 条 `stale`、**176** 条 `pending`，其中 `paper` 套件 **8 / 8（100.0%）**、`conjecture` 套件 **14 / 14（100.0%）** 与 `comparator` 条目 **1 / 1（100.0%）** 均全部通过）。
 
-| 指标（`FormalChem/FormalChem` 留仓口径，`14f1c6b9`） | 数量 | 占比 | 说明 |
+| 指标（`FormalChem/FormalChem` 留仓口径，`086c7b7d`） | 数量 | 占比 | 说明 |
 |---|---:|---:|---|
 | 本仓 `proved` 目录分母 | **400** | 100.0% | 377 条 `core_library`（`FormalChem/*`）+ 14 条 `conjecture` + 8 条 `paper`（含 `M4-A7`）+ 1 条 `comparator`（共 8,762 条已登记声明） |
-| 本仓 `proved` 已审条目（留仓活跃，`14f1c6b9` 未失效） | **35** | **8.8%** | **35** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
-| 已审留仓条目覆盖已登记声明总数（35 个不同条目） | **1,386** | **15.8%** | 966 条 `conjecture` + 151 条 `paper` + 269 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
-| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **35** | 占已审 **100.0%**（占本仓 8.8%） | **17** 条 `verified_faithful` + **18** 条 `verified_with_caveats` |
-| `needs_revision`（当前有效，不计入通过分子） | **0** | 占已审 **0.0%** | `FormalChem/FormalChem` 与 `FormalChem/chemlib@v0.5.0` 两仓均已清零（全部 7 条既有 `needs_revision` 条目已于 `14f1c6b9` 修订并通过独立双盲复审） |
-| `pending`（剩余未审计本仓 `proved` 条目） | **365** | **91.2%** | 364 条孵化 `core_library` + 1 条 `comparator`（`M1-GAC-Comparator`）；**0 套 `paper` 与 0 条 `conjecture` 待审** |
+| 本仓 `proved` 已审条目（留仓活跃，`086c7b7d` 未失效） | **224** | **56.0%** | **177** 条通过 + **47** 条 `needs_revision`（**0** 条 `stale`） |
+| 已审留仓条目覆盖已登记声明总数（224 个不同条目） | **5,506** | **62.8%** | 966 条 `conjecture` + 151 条 `paper` + 4,388 条 `core_library` + 1 条 `comparator`；与 `formalization.yaml` 100% FQN 精确一致 |
+| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **177** | 占已审 **79.0%**（占本仓 44.2%） | **80** 条 `verified_faithful` + **97** 条 `verified_with_caveats` |
+| `needs_revision`（当前有效，不计入通过分子） | **47** | 占已审 **21.0%** | 本仓 `FormalChem/FormalChem` 共 **47** 条（均来自 `086c7b7d` 189 条 `v1` 扩展审计；`FormalChem/chemlib@v0.5.0` 为 **0** 条）；见下方待修订队列 |
+| `pending`（剩余未审计本仓 `proved` 条目） | **176** | **44.0%** | 176 条孵化 `core_library` + 0 条 `comparator`；**0 套 `paper`、0 条 `conjecture`、0 条 `comparator` 待审** |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（`Audit: 127 transferred, 35 local, 16 post-migration, 0 stale`） |
+| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（`Audit: 127 transferred, 224 local, 205 post-migration, 0 stale`） |
 | 迁出至上游 `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** 通过 | **126** 条目录条目（**69** 条 `verified_faithful` + **57** 条 `verified_with_caveats`，2,300 条声明）+ `SA-INFRA-Premises-v2`（12 条声明），不重复计入本仓分子分母 |
-| 两仓生态合计（`chemlib` + `FormalChem`） | **161 / 526** | **30.6%** | **161 / 161（100.0%）** 通过（**86** 条 `verified_faithful` + **75** 条 `verified_with_caveats`），**0** 条 `needs_revision`，**0** 条 `stale`（3,686 / 11,062 声明 = 33.3%） |
+| 两仓生态合计（`chemlib` + `FormalChem`） | **350 / 526** | **66.5%** | **303 / 350（86.6%）** 通过（**149** 条 `verified_faithful` + **154** 条 `verified_with_caveats`），**47** 条 `needs_revision`，**0** 条 `stale`（7,806 / 11,062 声明 = 70.6%） |
 | `superseded`（原样保留历史替代记录） | **175** | — | 157 条历史目录记录 + `SA-INFRA-Premises-v1` + 9 条迁移后链接刷新替代记录 + `SA-M4-A7-v1` + 7 条于 `14f1c6b9` 被替代的历史 `needs_revision` 记录（拆分前全部 319 块 YAML 逐字节保留） |
-| 登记簿累计追加 YAML 块总数 | **338** | — | 319 块拆分前历史记录 + `SA-MIGRATION-v05`（第 320 块）+ 9 块链接迁移刷新（第 321–329 块）+ `SA-M4-A7-v1`（第 330 块）+ `SA-M4-A7-v2`（第 331 块）+ 7 块 `14f1c6b9` 独立双盲复审（第 332–338 块；含 127 条迁出 `chemlib` 活跃记录与 211 条本仓活跃/替代/迁移记录） |
+| 登记簿累计追加 YAML 块总数 | **527** | — | 319 块拆分前历史记录 + `SA-MIGRATION-v05`（第 320 块）+ 9 块链接迁移刷新（第 321–329 块）+ `SA-M4-A7-v1`（第 330 块）+ `SA-M4-A7-v2`（第 331 块）+ 7 块 `14f1c6b9` 独立双盲复审（第 332–338 块）+ 189 块 `086c7b7d` 独立双盲 `v1` 审计（第 339–527 块；含 127 条迁出 `chemlib` 活跃记录与 400 条本仓活跃/替代/迁移记录） |
 
-### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`14f1c6b9`）
+### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`086c7b7d`）
 
 | 目录类别 | 已审 / 总条目 | 条目覆盖率 | 已审 / 总声明数 | 声明覆盖率 | `verified_faithful` | `verified_with_caveats` | `needs_revision` | 已审通过率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `conjecture` | **14 / 14** | **100.0%** | **966 / 966** | **100.0%** | 2 | 12 | 0 | **100.0%**（14/14） |
 | `paper` | **8 / 8** | **100.0%** | **151 / 151** | **100.0%** | 4 | 4 | 0 | **100.0%**（8/8） |
-| `core_library`（`FormalChem/*`） | **13 / 377** | **3.4%** | **269 / 7,644** | **3.5%** | 11 | 2 | 0 | **100.0%**（13/13） |
-| `comparator` | **0 / 1** | **0.0%** | **0 / 1** | **0.0%** | 0 | 0 | 0 | — |
-| **合计（`FormalChem/FormalChem` `proved`）** | **35 / 400** | **8.8%** | **1,386 / 8,762** | **15.8%** | **17** | **18** | **0** | **100.0%**（35/35） |
+| `core_library`（`FormalChem/*`） | **201 / 377** | **53.3%** | **4,388 / 7,644** | **57.4%** | 73 | 81 | 47 | **76.6%**（154/201） |
+| `comparator` | **1 / 1** | **100.0%** | **1 / 1** | **100.0%** | 1 | 0 | 0 | **100.0%**（1/1） |
+| **合计（`FormalChem/FormalChem` `proved`）** | **224 / 400** | **56.0%** | **5,506 / 8,762** | **62.8%** | **80** | **97** | **47** | **79.0%**（177/224） |
 
 > **拆分前历史快照（`a6f0e447`，PR #76 `M4-A7` 与 `v0.5.0` 两仓拆分前的单仓 `ChemPaperLib` 口径）**：全仓独立双盲语义审计覆盖 **160 / 525（30.5%）** 条 `proved` 目录条目（**3,650 / 11,026 = 33.1%** 已登记声明），活跃通过率 **153 / 160（95.6%）**（**79** 条 `verified_faithful` + **74** 条 `verified_with_caveats`），**7** 条 `needs_revision`，**0** 条 `stale`（含 39/39 核心优先基线、50/50 Top-50 核心枢纽、126/126 已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目，以及分层 10% 随机抽检 38/43 = 88.4% 通过）。
 
@@ -254,13 +254,63 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 | [`SA-Conjecture-PerdewSun-ExactExchangeBound-v1`](#sa-conjecture-perdewsun-exactexchangebound-v1) | `Conjecture-PerdewSun-ExactExchangeBound` | `verified_with_caveats` | [`SA-Conjecture-PerdewSun-ExactExchangeBound-v2`](#sa-conjecture-perdewsun-exactexchangebound-v2) | `v1` 监听全局 `PAPERS.md`；套件源码未改动，在 `d3ab7113` 刷新 |
 | [`SA-M4-W16-TransitionStateTheory-v1`](#sa-m4-w16-transitionstatetheory-v1) | `M4-W16-TransitionStateTheory` | `verified_with_caveats` | [`SA-M4-W16-TransitionStateTheory-v2`](#sa-m4-w16-transitionstatetheory-v2) | 监听依赖 `CollisionTheory.lean` 在 PR #69 完成保持行为不变的重构；在 `d3ab7113` 刷新 |
 
-## 待审目录条目（365 条）
+## 待审目录条目（176 条）
 
-全部 **39 / 39（100.0%）** 条核心优先基线条目、全部 **50 / 50（100.0%）** 条 Top-50 核心枢纽、全部 **126 / 126（100.0%）** 条已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目、全部 **14 / 14（100.0%）** 条已证 `conjecture` 套件与全部 **8 / 8（100.0%）** 条 `paper` 套件（含 `M4-A7`）现均已完成独立双模型盲审（**0** 条 `stale`）。[`formalization.yaml`](../../formalization.yaml) 中其余 **365** 条尚未审计的 `proved` 条目（本仓 `400 - 35`，两仓生态 `526 - 161`：包含 **364** 个 `core_library` 模块及 **1** 个独立 `comparator` 条目 `M1-GAC-Comparator`——其底层定理 `general_complex_balanced_gac` 已在 `M1-B2` 与 `M1-GAC-Conjecture` 中审计）仍处于 `pending`。
+全部 **39 / 39（100.0%）** 条核心优先基线条目、全部 **50 / 50（100.0%）** 条 Top-50 核心枢纽、全部 **126 / 126（100.0%）** 条已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目、全部 **14 / 14（100.0%）** 条已证 `conjecture` 套件、全部 **8 / 8（100.0%）** 条 `paper` 套件（含 `M4-A7`）以及 **1 / 1（100.0%）** 条 `comparator` 条目（`M1-GAC-Comparator`）现均已完成独立双模型盲审，并覆盖 **201 / 377（53.3%）** 条 `FormalChem/*` `core_library` 条目（**0** 条 `stale`）。[`formalization.yaml`](../../formalization.yaml) 中其余 **176** 条尚未审计的 `proved` 条目（本仓 `400 - 224`，两仓生态 `526 - 350`：均为 `core_library` 模块，**0** 条 `comparator`、`paper` 或 `conjecture` 待审）仍处于 `pending`。
 
-## 可执行的 `needs_revision` 修订队列（0 条）
+## 可执行的 `needs_revision` 修订队列（47 条）
 
-`FormalChem/FormalChem` 与 `FormalChem/chemlib@v0.5.0` 两仓现均剩余 **0 条未解 `needs_revision` 条目**（两仓生态合计 **161 / 161［100.0%］** 已审条目全部通过，本仓留仓 **35 / 35［100.0%］** 全部通过）。`0bedb18d` 的全部 **7** 项 Top-50 核心枢纽文档注释问题已于 `a6f0e447` 复审通过（**6** 条 `verified_faithful` + **1** 条 `verified_with_caveats`），`M4-A7`（[`SA-M4-A7-v1`](#sa-m4-a7-v1)）已于 `672c6ae9` 复审通过（[`SA-M4-A7-v2`](#sa-m4-a7-v2)，`verified_with_caveats`），其余全部 **7** 项文档、目录与注释精确度问题亦已于 `14f1c6b9` 在不改动任何 Lean 定理签名与证明体的前提下完成修订，并通过独立双盲复审获评 `verified_faithful`：[`SA-M1-A1-v4`](#sa-m1-a1-v4)、[`SA-Conjecture-Clar-ZZ-Unimodality-v2`](#sa-conjecture-clar-zz-unimodality-v2)、[`SA-M4-W15-MetabolicControlAnalysis-v3`](#sa-m4-w15-metaboliccontrolanalysis-v3)、[`SA-M4-W16-MaierSaupeNematic-v3`](#sa-m4-w16-maiersaupenematic-v3)、[`SA-M4-W17-WulffConstruction-v3`](#sa-m4-w17-wulffconstruction-v3)、[`SA-M5-W25-CaratheodoryIntegrability-v2`](#sa-m5-w25-caratheodoryintegrability-v2) 与 [`SA-M5-W28-DegeneratePerturbation-v3`](#sa-m5-w28-degenerateperturbation-v3)。所有历史 `needs_revision` 记录均按只追加原则原样保留于下方日志中，派生状态为 `superseded`。
+`FormalChem/FormalChem` 当前共有 **47 条待修订 `needs_revision` 条目**（均由 `086c7b7d` 的 189 条独立双盲 `v1` 扩展审计检出；`FormalChem/chemlib@v0.5.0` 仍保持 **0** 条未解 `needs_revision`，且全部 **14 / 14** `conjecture`、**8 / 8** `paper` 与 **1 / 1** `comparator` 条目均通过）。以下每项均待针对性修订并经独立双盲 `v2` 复审：
+
+| 记录 ID | 条目 ID | 领域 | 模块 / 路径 | 声明数 | Gemini 4 Neon | GPT-6.2-Astra | 最小修订摘要 |
+|---|---|---|---|---:|---|---|---|
+| [`SA-M2-ReactionBalancing-v1`](#sa-m2-reactionbalancing-v1) | `M2-ReactionBalancing` | `Foundations` | `FormalChem/Foundations/ReactionBalancing.lean` | 10 | `verified_faithful` | `needs_revision` | 将 `ReactionBalancing.lean:87` 的“one imbalanced ... row suffices”改为精确符号条件（`ER` 该行逐项 ≥ 0、`EP` 该行逐项 ≤ 0 且至少一项严格）。 |
+| [`SA-M3-HohenbergKohnAndHuckel-v1`](#sa-m3-hohenbergkohnandhuckel-v1) | `M3-HohenbergKohnAndHuckel` | `QuantumChemistry` | `FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | `verified_with_caveats` | `needs_revision` | 在 `formalization.yaml` 与 `HohenbergKohnAndHuckel.lean` 说明环余弦模式在 `k` 与 `N-k` 处重合（候选能量求和恒等式不导出简并重数），且开链定理仅证明矩阵作用而非完整本征基或谱完备性。 |
+| [`SA-M3-BandTheory-v1`](#sa-m3-bandtheory-v1) | `M3-BandTheory` | `MaterialsAndSolidState` | `FormalChem/MaterialsAndSolidState/BandTheory.lean` | 16 | `verified_with_caveats` | `needs_revision` | 对齐 `formalization.yaml` 标题与说明与 16 条已登记声明（仅形式化能带导数、零曲率条件与直接带隙，有效质量 `ħ²/E″` 仅见于注释而未定义或证明）。 |
+| [`SA-M4-W3-RigidRotor-v1`](#sa-m4-w3-rigidrotor-v1) | `M4-W3-RigidRotor` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/RigidRotor.lean` | 16 | `needs_revision` | `needs_revision` | 收窄 `RigidRotor.lean:17–19` 注释：移除未证明的低温指数衰减、在 `θ` 附近超过经典值 `R` 及高温从上方趋近宣称（实际仅证 `C/R → 0`、`C/R → 1` 与 `C > 0`）。 |
+| [`SA-M4-W5-ReactionEnthalpy-v1`](#sa-m4-w5-reactionenthalpy-v1) | `M4-W5-ReactionEnthalpy` | `ChemicalEngineering` | `FormalChem/ChemicalEngineering/ReactionEnthalpy.lean` | 16 | `verified_with_caveats` | `needs_revision` | 澄清 `ReactionEnthalpy.lean:25,70` 对 `heatPerConversion_strictAnti` 的说明：`-ΔᵣH` 随反应式倍乘而缩放，不含进料量或基准物种归一化因子 `n_{A,0}/(-ν_A)`。 |
+| [`SA-M4-W5-Gershgorin-v1`](#sa-m4-w5-gershgorin-v1) | `M4-W5-Gershgorin` | `Foundations` | `FormalChem/Foundations/Gershgorin.lean` | 16 | `verified_faithful` | `needs_revision` | 将 `Gershgorin.lean:514` 注释中的“below zero”改为“nonpositive”（`:516–519` 仅给出 `Aⱼⱼ ≤ 0` 且 `:527` 允许全零）。 |
+| [`SA-M4-W5-LeverRule-v1`](#sa-m4-w5-leverrule-v1) | `M4-W5-LeverRule` | `MaterialsAndSolidState` | `FormalChem/MaterialsAndSolidState/LeverRule.lean` | 16 | `needs_revision` | `needs_revision` | 修正 `LeverRule.lean:107` 注释：`primaryAlphaFraction_nonneg`（`:109`）实际要求 `c₀ ≤ c_E`（共晶点左侧），而非处于 α 溶解度右侧（`c_α ≤ c₀` 仅用于 `:117` 上界）。 |
+| [`SA-M4-W8-AdsorptionRelaxation-v1`](#sa-m4-w8-adsorptionrelaxation-v1) | `M4-W8-AdsorptionRelaxation` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean` | 16 | `verified_faithful` | `needs_revision` | 将模块中已证明并被注释引用的 `modelAssumptions_bridge` 补入 `formalization.yaml` 登记清单（或同步对齐模块注释）。 |
+| [`SA-M4-W8-AdsorptionVanHoff-v1`](#sa-m4-w8-adsorptionvanhoff-v1) | `M4-W8-AdsorptionVanHoff` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean` | 16 | `verified_faithful` | `needs_revision` | 修订 `AdsorptionVanHoff.lean:21` 注释，区分物理解释区间 `θ ∈ (0, 1)` 与 Lean 实对数 `log(-x) = log(x)` 下的代数表达式成立。 |
+| [`SA-M4-W8-Deactivation-v1`](#sa-m4-w8-deactivation-v1) | `M4-W8-Deactivation` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/Deactivation.lean` | 16 | `verified_with_caveats` | `needs_revision` | 将模块中已证明并被注释引用的 `modelAssumptions_bridge` 补入 `formalization.yaml` 登记清单（或同步对齐模块注释）。 |
+| [`SA-M4-W10-LangmuirHinshelwood-v1`](#sa-m4-w10-langmuirhinshelwood-v1) | `M4-W10-LangmuirHinshelwood` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean` | 16 | `verified_faithful` | `needs_revision` | 将模块中已证明并被注释引用的 `modelAssumptions_bridge` 补入 `formalization.yaml` 登记清单（或同步对齐模块注释）。 |
+| [`SA-M4-W8-SiteBlocking-v1`](#sa-m4-w8-siteblocking-v1) | `M4-W8-SiteBlocking` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/SiteBlocking.lean` | 16 | `verified_faithful` | `needs_revision` | 将模块中已证明并被注释引用的 `modelAssumptions_bridge` 补入 `formalization.yaml` 登记清单（或同步对齐模块注释）。 |
+| [`SA-M4-W13-KKTDuality-v1`](#sa-m4-w13-kktduality-v1) | `M4-W13-KKTDuality` | `Foundations` | `FormalChem/Foundations/KKTDuality.lean` | 15 | `verified_with_caveats` | `needs_revision` | 在 `KKTDuality.lean:13–17,239,248` 明确写出全域实值凸目标前提（`ConvexOn ℝ univ P.objective`），避免将可行性单独表述为强对偶充分条件。 |
+| [`SA-M4-W4-Gronwall-v1`](#sa-m4-w4-gronwall-v1) | `M4-W4-Gronwall` | `Dynamics` | `FormalChem/Dynamics/Gronwall.lean` | 16 | `verified_with_caveats` | `needs_revision` | 移除 `Gronwall.lean:28` 中未经存在性或最大延拓定理支持的“maximal”措辞（比较定理均以给定解为前提）。 |
+| [`SA-M4-W4-DimensionalAnalysis-v1`](#sa-m4-w4-dimensionalanalysis-v1) | `M4-W4-DimensionalAnalysis` | `Foundations` | `FormalChem/Foundations/DimensionalAnalysis.lean` | 16 | `verified_with_caveats` | `needs_revision` | 将 `DimensionalAnalysis.lean:17–20` 中的“恰好”限定于 `B` 的纤维（而非任意不变量 `Φ` 的全部平移对称），并在 `:56–61` 区分数量对数坐标 `x` 与单项式指数 `w`。 |
+| [`SA-M4-W14-ChemicalEquilibriumStatMech-v1`](#sa-m4-w14-chemicalequilibriumstatmech-v1) | `M4-W14-ChemicalEquilibriumStatMech` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/ChemicalEquilibriumStatMech.lean` | 16 | `verified_with_caveats` | `needs_revision` | 修订 `formalization.yaml:5568` 的“only when”措辞：在固定温度下，内模因子与基态能差因子可相互抵消使总修正为 1 而不必各自为 1。 |
+| [`SA-M4-W15-DissociativeAdsorption-v1`](#sa-m4-w15-dissociativeadsorption-v1) | `M4-W15-DissociativeAdsorption` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean` | 15 | `verified_faithful` | `needs_revision` | 将模块中已证明并被注释引用的 `modelAssumptions_bridge` 补入 `formalization.yaml` 登记清单（或同步对齐模块注释）。 |
+| [`SA-M4-W16-BETIsotherm-v1`](#sa-m4-w16-betisotherm-v1) | `M4-W16-BETIsotherm` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/BETIsotherm.lean` | 15 | `verified_faithful` | `needs_revision` | 将模块中已证明并被注释引用的 `modelAssumptions_bridge` 补入 `formalization.yaml` 登记清单（或同步对齐模块注释）。 |
+| [`SA-M4-W17-BlochTheorem-v1`](#sa-m4-w17-blochtheorem-v1) | `M4-W17-BlochTheorem` | `MaterialsAndSolidState` | `FormalChem/MaterialsAndSolidState/BlochTheorem.lean` | 15 | `verified_with_caveats` | `needs_revision` | 对齐 `formalization.yaml:6569` 备注与公开声明：完整离散 Fourier 纤维作用（`fourier_action`，`:136`）与重构（`synthesis`，`:131`）为 `private`，未作为公开定理登记。 |
+| [`SA-M5-W19-NernstPlanck-v1`](#sa-m5-w19-nernstplanck-v1) | `M5-W19-NernstPlanck` | `Electrochemistry` | `FormalChem/Electrochemistry/NernstPlanck.lean` | 24 | `verified_with_caveats` | `needs_revision` | 修改 `formalization.yaml:6861`，说明一般通量包含给定流速平流项 `c v`，静止子模型取 `v = 0`，电中性仅消去总对流电流而非单物种平流通量。 |
+| [`SA-M5-W19-BrownianLangevin-v1`](#sa-m5-w19-brownianlangevin-v1) | `M5-W19-BrownianLangevin` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/BrownianLangevin.lean` | 17 | `verified_faithful` | `needs_revision` | 修订 `BrownianLangevin.lean:8` 注释：仅凭二阶矩与均分条件无法唯一确定平稳 OU 速度协方差（指数协方差为显式给定模型）。 |
+| [`SA-M5-W20-LaSalle-v1`](#sa-m5-w20-lasalle-v1) | `M5-W20-LaSalle` | `Dynamics` | `FormalChem/Dynamics/LaSalle.lean` | 18 | `needs_revision` | `verified_with_caveats` | 修订 `formalization.yaml:7158`：移除暗示已证线性逆 Lyapunov 定理的措辞（线性二次稳定定理以正定 Lyapunov 对 `P, Q` 为输入）。 |
+| [`SA-M5-W20-SolidStateDiffusion-v1`](#sa-m5-w20-solidstatediffusion-v1) | `M5-W20-SolidStateDiffusion` | `MaterialsAndSolidState` | `FormalChem/MaterialsAndSolidState/SolidStateDiffusion.lean` | 18 | `verified_with_caveats` | `needs_revision` | 为独立一维扩散方程（`SolidStateDiffusion.lean:44,55`）补充空间浓度在 `x` 邻域可微（或局部 `C²`）前提，避免处处不可微浓度因 Lean 全定义 `deriv = 0` 退化满足。 |
+| [`SA-M5-W21-FranckCondon-v1`](#sa-m5-w21-franckcondon-v1) | `M5-W21-FranckCondon` | `SpectroscopyAndPhotochemistry` | `FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean` | 23 | `verified_faithful` | `needs_revision` | 收窄 `FranckCondon.lean:7` 与 `formalization.yaml:7545` 中关于 reflection principle 的表述：已证定理给出转向半径误差界，未建立初态位置概率密度到能谱包络的映射。 |
+| [`SA-M5-W21-ColligativeProperties-v1`](#sa-m5-w21-colligativeproperties-v1) | `M5-W21-ColligativeProperties` | `Thermodynamics` | `FormalChem/Thermodynamics/ColligativeProperties.lean` | 25 | `verified_with_caveats` | `needs_revision` | 在 `ColligativeProperties.lean:167–177` 排除零溶剂活度边界 `x = 1`（Lean 中 `log 0 = 0` 会使 `t = 1` 成为退化解），并同步对齐 `formalization.yaml:7696`。 |
+| [`SA-M5-W21-TwoLevelRabi-v1`](#sa-m5-w21-twolevelrabi-v1) | `M5-W21-TwoLevelRabi` | `SpectroscopyAndPhotochemistry` | `FormalChem/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean` | 21 | `needs_revision` | `needs_revision` | 修正 `TwoLevelRabi.lean:12,26,33` 的失谐符号不一致：在 `(g, e)` 基序与 `iċ = Hc` 下，`Δ = ω_L - ω₀` 对应 `Hₑₑ - Hgg = -Δ` 而非 `+Δ`。 |
+| [`SA-M5-W21-StochasticSimulation-v1`](#sa-m5-w21-stochasticsimulation-v1) | `M5-W21-StochasticSimulation` | `Kinetics` | `FormalChem/Kinetics/StochasticSimulation.lean` | 41 | `verified_with_caveats` | `needs_revision` | 在 `formalization.yaml:7860` 明确标注有限状态空间前提（`StochasticSimulation.lean:475`），排除如 `∅ → A` 等可达计数无限的反应网络。 |
+| [`SA-M5-W21-HartmanGrobman-v1`](#sa-m5-w21-hartmangrobman-v1) | `M5-W21-HartmanGrobman` | `Dynamics` | `FormalChem/Dynamics/HartmanGrobman.lean` | 19 | `verified_with_caveats` | `needs_revision` | 在 `formalization.yaml` 备注中显式说明范数收缩/二分常数前提（`HartmanGrobman.lean:111`），其强于任意范数下的单纯谱双曲性。 |
+| [`SA-M5-W22-CollatzWielandt-v1`](#sa-m5-w22-collatzwielandt-v1) | `M5-W22-CollatzWielandt` | `Foundations` | `FormalChem/Foundations/CollatzWielandt.lean` | 9 | `verified_faithful` | `needs_revision` | 在 `formalization.yaml:8201` 与 `CollatzWielandt.lean:3–8` 补齐“正阶有限非负方阵”前提（空指标矩阵不存在非负非零测试向量）。 |
+| [`SA-M5-W23-EnsembleEquivalence-v1`](#sa-m5-w23-ensembleequivalence-v1) | `M5-W23-EnsembleEquivalence` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/EnsembleEquivalence.lean` | 32 | `verified_faithful` | `needs_revision` | 在 `formalization.yaml:8755` 补入显式谱计数正则性前提（`EnsembleEquivalence.lean:430–437`），仅靠短程作用与热力学极限无法排除单态能壳零微正则熵反例。 |
+| [`SA-M5-W24-VirialExpansion-v1`](#sa-m5-w24-virialexpansion-v1) | `M5-W24-VirialExpansion` | `Thermodynamics` | `FormalChem/Thermodynamics/VirialExpansion.lean` | 24 | `verified_with_caveats` | `needs_revision` | 为 `VirialExpansion.lean:150–158` 补充 Mayer 函数可积性前提（防止不可积势下 Bochner 积分全定义取 0），并对齐 `formalization.yaml:8953` 关于 vdW 几何级数收敛的说明。 |
+| [`SA-M5-W24-TikhonovReduction-v1`](#sa-m5-w24-tikhonovreduction-v1) | `M5-W24-TikhonovReduction` | `Dynamics` | `FormalChem/Dynamics/TikhonovReduction.lean` | 20 | `verified_with_caveats` | `needs_revision` | 在目录与模块说明中显式标注一致正耗散常数 `α > 0`（`TikhonovReduction.lean:50`），孤立渐近稳定根如 `g(y) = -y³` 不满足该一致界。 |
+| [`SA-M5-W24-KohlrauschConductivity-v1`](#sa-m5-w24-kohlrauschconductivity-v1) | `M5-W24-KohlrauschConductivity` | `Electrochemistry` | `FormalChem/Electrochemistry/KohlrauschConductivity.lean` | 18 | `needs_revision` | `needs_revision` | 更新 `formalization.yaml:9179` 备注以匹配 `KohlrauschConductivity.lean:7–12`：Onsager 系数 `A, B` 由输入的响应系数 `aᵢ, b` 与 Debye–Hückel 因子 `K` 构造，未显式引入溶剂介电常数与黏度公式。 |
+| [`SA-M5-W24-LogarithmicNorm-v1`](#sa-m5-w24-logarithmicnorm-v1) | `M5-W24-LogarithmicNorm` | `Foundations` | `FormalChem/Foundations/LogarithmicNorm.lean` | 17 | `verified_with_caveats` | `needs_revision` | 在 `LogarithmicNorm.lean:158` 注释中补入“nontrivial”（`:160` 明确要求 `Nontrivial E`，零空间上恒等算子范数为 0）。 |
+| [`SA-M5-W24-KramersEscape-v1`](#sa-m5-w24-kramersescape-v1) | `M5-W24-KramersEscape` | `Kinetics` | `FormalChem/Kinetics/KramersEscape.lean` | 27 | `verified_with_caveats` | `needs_revision` | 将 `formalization.yaml:9298` 与 `KramersEscape.lean:490–493` 对齐至 `:11,20`：明确串联调和插值率属于预设插值模型，而非由 Langevin 动力学导出的“exact escape rate”。 |
+| [`SA-M5-W25-LaserGain-v1`](#sa-m5-w25-lasergain-v1) | `M5-W25-LaserGain` | `SpectroscopyAndPhotochemistry` | `FormalChem/SpectroscopyAndPhotochemistry/LaserGain.lean` | 33 | `verified_with_caveats` | `needs_revision` | 修订 `LaserGain.lean:34,424,460` 的“全局吸引”表述：正平衡点仅在 `I > 0` 上唯一（`:352` 保留零平衡点 `I = 0`，且 `:448,463` 仅证通量符号）。 |
+| [`SA-M5-W25-FermiGas-v1`](#sa-m5-w25-fermigas-v1) | `M5-W25-FermiGas` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/FermiGas.lean` | 31 | `verified_with_caveats` | `needs_revision` | 收窄 `FermiGas.lean:13–29,494,524` 低温比热表述：已证定理对预设线性式 `C_lin = (π²/3)k²g(E_F)T` 求导并证系数恒等式，未由有限温固定 `N` 的 `U(T)` 推出 `C_V(T)/T` 极限。 |
+| [`SA-M5-W25-GibbsAdsorption-v1`](#sa-m5-w25-gibbsadsorption-v1) | `M5-W25-GibbsAdsorption` | `Thermodynamics` | `FormalChem/Thermodynamics/GibbsAdsorption.lean` | 18 | `verified_with_caveats` | `needs_revision` | 修订 `GibbsAdsorption.lean:19–32` 说明：`:152–156` 以 `gμ = -Γ` 为输入假设并做导数与符号改写，而非从表面热力学第一性推导 Gibbs 吸附等温式。 |
+| [`SA-M5-W27-VirialTheorem-v1`](#sa-m5-w27-virialtheorem-v1) | `M5-W27-VirialTheorem` | `QuantumChemistry` | `FormalChem/QuantumChemistry/VirialTheorem.lean` | 23 | `verified_with_caveats` | `needs_revision` | 对齐 `formalization.yaml` 备注与 `VirialTheorem.lean:42,80`：抽象对易子位力定理作用于同一内积空间上的线性自映射，未将无界 Coulomb Schrödinger 算子及其定义域接入这些假设。 |
+| [`SA-M5-W29-HoffmanWielandt-v1`](#sa-m5-w29-hoffmanwielandt-v1) | `M5-W29-HoffmanWielandt` | `Foundations` | `FormalChem/Foundations/HoffmanWielandt.lean` | 11 | `verified_with_caveats` | `needs_revision` | 在 `formalization.yaml:10718,10724` 标明 Hermitian 矩阵版本，并在目录说明与 `HoffmanWielandt.lean:8–11` 导言中明确正交归一特征基与实谱排序。 |
+| [`SA-M5-W30-FokkerPlanck-v1`](#sa-m5-w30-fokkerplanck-v1) | `M5-W30-FokkerPlanck` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/FokkerPlanck.lean` | 29 | `verified_faithful` | `needs_revision` | 为 `FokkerPlanck.lean:251–254,287–293` 补充二阶可导前提（或限定注释），防止如 `U(x) = abs(x)^(3/2)` 等在 0 处一阶导不可微的函数借 Lean 全定义 `deriv = 0` 退化满足点态二阶方程。 |
+| [`SA-M5-W31-HardSphereFluid-v1`](#sa-m5-w31-hardspherefluid-v1) | `M5-W31-HardSphereFluid` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/HardSphereFluid.lean` | 22 | `verified_faithful` | `needs_revision` | 将 `formalization.yaml:11619` 与 `HardSphereFluid.lean:12` 中的“determine”改为验证固定的 1/3、2/3 Carnahan–Starling 加权恒等式（任意和为 1 的权重均保持共同低阶系数 4、10）。 |
+| [`SA-M5-W31-SabatierOptimum-v1`](#sa-m5-w31-sabatieroptimum-v1) | `M5-W31-SabatierOptimum` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean` | 22 | `verified_faithful` | `needs_revision` | 将 `SabatierOptimum.lean:15` 中等斜率等前因子的“必要”改为“充分”（`:305` 仅证充分性，最优仅需 `A₁/A₂ = a/b`），并注明 `:20` 在 `S_int = 0` 时温度斜率可相等。 |
+| [`SA-M5-W32-MeanFieldLimit-v1`](#sa-m5-w32-meanfieldlimit-v1) | `M5-W32-MeanFieldLimit` | `Kinetics` | `FormalChem/Kinetics/MeanFieldLimit.lean` | 38 | `verified_with_caveats` | `needs_revision` | 为辅助 `sSup` 尾界引理（`MeanFieldLimit.lean:398–405,534–539`）补充有界性/càdlàg 正则前提（与主定理 `:901–937` 一致），并为 `:836–850` 区间积分补入被积函数可积性前提。 |
+| [`SA-M5-W34-LatticeGas-v1`](#sa-m5-w34-latticegas-v1) | `M5-W34-LatticeGas` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/LatticeGas.lean` | 27 | `verified_faithful` | `needs_revision` | 在 `formalization.yaml:12407` 补入 Weiss 平均场限定：压力跳跃相变仅针对 Weiss 自由能极小值证明（`LatticeGas.lean:425,510–521,579`），有限图 Boltzmann 覆盖率在正温正压下光滑无跳跃。 |
+| [`SA-M5-W38-HopfBifurcation-v1`](#sa-m5-w38-hopfbifurcation-v1) | `M5-W38-HopfBifurcation` | `Dynamics` | `FormalChem/Dynamics/HopfBifurcation.lean` | 39 | `verified_with_caveats` | `needs_revision` | 在 `formalization.yaml` 明确说明一般分支与轨道稳定性证明（`:1847,1888,2806`）为二维局部平面/正规形结果，高维提升（`:2030,3023`）以给定中心流形与约化族为输入（`:3360` 给出一个空间悬挂实例）。 |
+| [`SA-M5-W38-UniformElectronGas-v1`](#sa-m5-w38-uniformelectrongas-v1) | `M5-W38-UniformElectronGas` | `QuantumChemistry` | `FormalChem/QuantumChemistry/UniformElectronGas.lean` | 45 | `needs_revision` | `needs_revision` | Gemini 4 Neon 指出两条公开声明中缺失 `abs(k - p)` 因子；两位审稿人共同指出需移除 `UniformElectronGas.lean:17–18` 过时的凹凸方向反号注释。 |
 
 ## 目录条目审计记录（`audit_kind: catalog_entry`）
 
@@ -23460,4 +23510,11857 @@ scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.Deg
   FormalChem.QuantumChemistry.DegeneratePerturbation.secular_basis_invariance FormalChem.QuantumChemistry.DegeneratePerturbation.simple_shift_phase FormalChem.QuantumChemistry.DegeneratePerturbation.complementary_basis \
   FormalChem.QuantumChemistry.DegeneratePerturbation.second_order FormalChem.QuantumChemistry.DegeneratePerturbation.split_first_order FormalChem.QuantumChemistry.DegeneratePerturbation.two_orbital_states \
   FormalChem.QuantumChemistry.DegeneratePerturbation.two_orbital_determinant FormalChem.QuantumChemistry.DegeneratePerturbation.two_orbital_splitting
+```
+
+## v0.5.0 后独立双盲语义审计记录（`086c7b7d`）
+
+### SA-M1-GAC-Comparator-v1
+
+```yaml
+record_id: SA-M1-GAC-Comparator-v1
+audit_kind: catalog_entry
+entry_id: M1-GAC-Comparator
+module: ComparatorChallenges/ComplexBalancedGAC.lean
+watched_files:
+- ComparatorChallenges/ComplexBalancedGAC.lean
+- Conjectures/ComplexBalancedGAC.lean
+- Papers/ComplexBalancedGAC/ComparatorAdapter.lean
+- Papers/ComplexBalancedGAC/GeneralGAC.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 1
+audited_declarations:
+- Papers.ComplexBalancedGAC.ComparatorAdapter.comparator_globalAttractor
+```
+
+- **`checks.symbol`**：1/1 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。共享适配器还证明 `Papers/ComplexBalancedGAC/ComparatorAdapter.lean:12` 的 `conjectures_complexBalancedGAC`，归于相邻条目 `formalization.yaml:131`。
+- **`checks.premises`**：定义把反应标签与复合物分开，质量作用通量与化学计量变化明确（`ComparatorChallenges/ComplexBalancedGAC.lean:13–33`）。取单物种、单位速率的 0 ⇌ X，c=1 平衡，任意 x₀>0 可作初值。这个例子既有非零反应通量，也允许初值偏离平衡。
+- **`checks.strength`**：`ComparatorChallenges/ComplexBalancedGAC.lean:35–42` 在同一化学计量类中选出唯一正复平衡点，构造至少一个前向解，并约束所有前向解的正性、极限和半轴上的一致性。`Papers/ComplexBalancedGAC/ComparatorAdapter.lean:39`、`:60`、`:64`、`:68` 分别核对平衡、向量场、子空间和解谓词；`:74–81` 的结论直接使用独立接口。`Papers/ComplexBalancedGAC/GeneralGAC.lean:26–31` 在给定正速率、平衡见证及正初值后调用持久性结论，`:58–67` 给出存在、收敛及唯一性。另一直接导入 `Conjectures/ComplexBalancedGAC.lean:9–12` 服务于同一文件的另一条定理。
+- **`boundaries`**：有限个物种和反应，整数非负的复合物组成，确定性质量作用 ODE。初始平衡见证可以在别的类中；解只在 t≥0 上要求一致。
+- **`evidence`**：目录条目 `M1-GAC-Comparator`（`Independent complex-balanced global attractor interface`，领域 `Kinetics`，类别 `comparator`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Papers.ComplexBalancedGAC.ComparatorAdapter \
+  Papers.ComplexBalancedGAC.ComparatorAdapter.comparator_globalAttractor
+```
+
+### SA-M2-ReactionBalancing-v1
+
+```yaml
+record_id: SA-M2-ReactionBalancing-v1
+audit_kind: catalog_entry
+entry_id: M2-ReactionBalancing
+module: FormalChem/Foundations/ReactionBalancing.lean
+watched_files:
+- Chemlib/Foundations/Farkas.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- FormalChem/Foundations/ReactionBalancing.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 10
+audited_declarations:
+- FormalChem.Foundations.ReactionBalancing.isBalancedReaction_iff_mulVec_eq_zero
+- FormalChem.Foundations.ReactionBalancing.exists_nontrivial_balancing_iff
+- FormalChem.Foundations.ReactionBalancing.exists_pos_balancing_iff
+- FormalChem.Foundations.ReactionBalancing.not_exists_pos_balancing_of_weight
+- FormalChem.Foundations.ReactionBalancing.not_exists_pos_balancing_of_row
+- FormalChem.Foundations.ReactionBalancing.isSteadyStateFlux_iff_mulVec_eq_zero
+- FormalChem.Foundations.ReactionBalancing.exists_nat_steadyStateFlux_of_real
+- FormalChem.Foundations.ReactionBalancing.exists_nontrivial_steadyStateFlux_iff
+- FormalChem.Foundations.ReactionBalancing.exists_pos_steadyStateFlux_iff
+- FormalChem.Foundations.ReactionBalancing.mem_conservationSubspace_of_pos_steadyStateFlux
+```
+
+- **`checks.symbol`**：10/10 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。模块公开定理集合与登记集合双向相等。 本地对两个直接导入的调用见 `FormalChem/Foundations/ReactionBalancing.lean:15`、`FormalChem/Foundations/ReactionBalancing.lean:62`、`FormalChem/Foundations/ReactionBalancing.lean:75`、`FormalChem/Foundations/ReactionBalancing.lean:122`、`FormalChem/Foundations/ReactionBalancing.lean:127`、`FormalChem/Foundations/ReactionBalancing.lean:133`、`FormalChem/Foundations/ReactionBalancing.lean:140`。 上游源码逐行检查待补。
+- **`checks.premises`**：`FormalChem/Foundations/ReactionBalancing.lean:20–38` 允许整数元素或电荷矩阵，左右系数取自然数。单元素例 ER=[2]、EP=[1]、a=1、b=2 可得正平衡。另取 ER=[1]、EP=[0]，单位行权重满足严格分离条件。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：将 `ReactionBalancing.lean:87` 的“one imbalanced ... row suffices”改为精确符号条件（`ER` 该行逐项 ≥ 0、`EP` 该行逐项 ≤ 0 且至少一项严格）。 `FormalChem/Foundations/ReactionBalancing.lean:47–49` 采用 [ER | −EP]。`FormalChem/Foundations/ReactionBalancing.lean:57–74` 分别给出非零系数与全正系数的双向择一判据。`FormalChem/Foundations/ReactionBalancing.lean:119–133` 的实数到自然数转化保留正支集。`FormalChem/Foundations/ReactionBalancing.lean:87` 的“one imbalanced … row suffices”容易把初始计数不等当成不可能平衡的证据；前述 [2] 与 [1] 是反例。`FormalChem/Foundations/ReactionBalancing.lean:88–92` 实际要求 ER 该行逐项≥0、EP 该行逐项≤0，且至少一项严格。最小修改是用这一符号条件替换 `FormalChem/Foundations/ReactionBalancing.lean:87` 的“imbalanced”。
+- **`boundaries`**：有限化学计量线性约束；稳态指净通量为零。实数通量只保证存在相同支集的自然数解，不保证比例或数值相同。
+- **`evidence`**：目录条目 `M2-ReactionBalancing`（`Single-reaction balancing and network steady-state flux criteria`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.ReactionBalancing \
+  FormalChem.Foundations.ReactionBalancing.isBalancedReaction_iff_mulVec_eq_zero FormalChem.Foundations.ReactionBalancing.exists_nontrivial_balancing_iff FormalChem.Foundations.ReactionBalancing.exists_pos_balancing_iff \
+  FormalChem.Foundations.ReactionBalancing.not_exists_pos_balancing_of_weight FormalChem.Foundations.ReactionBalancing.not_exists_pos_balancing_of_row FormalChem.Foundations.ReactionBalancing.isSteadyStateFlux_iff_mulVec_eq_zero \
+  FormalChem.Foundations.ReactionBalancing.exists_nat_steadyStateFlux_of_real FormalChem.Foundations.ReactionBalancing.exists_nontrivial_steadyStateFlux_iff FormalChem.Foundations.ReactionBalancing.exists_pos_steadyStateFlux_iff \
+  FormalChem.Foundations.ReactionBalancing.mem_conservationSubspace_of_pos_steadyStateFlux
+```
+
+### SA-M2-KineticsBridge-v1
+
+```yaml
+record_id: SA-M2-KineticsBridge-v1
+audit_kind: catalog_entry
+entry_id: M2-KineticsBridge
+module: FormalChem/Kinetics/StoichiometryBridge.lean
+watched_files:
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Kinetics/Network.lean
+- FormalChem/Kinetics/StoichiometryBridge.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 7
+audited_declarations:
+- FormalChem.Kinetics.StoichiometryBridge.castReal_netStoichMatrix_col_eq_rxnVec
+- FormalChem.Kinetics.StoichiometryBridge.stoichSubspace_netStoichMatrix_eq
+- FormalChem.Kinetics.StoichiometryBridge.conservation_on_compatClass
+- FormalChem.Kinetics.StoichiometryBridge.conservation_on_posCompatClass
+- FormalChem.Kinetics.StoichiometryBridge.elementBalanced_conservation_on_compatClass
+- FormalChem.Kinetics.StoichiometryBridge.rank_netStoichMatrix_eq_finrank_stoichSubspace
+- FormalChem.Kinetics.StoichiometryBridge.finrank_conservationSubspace_add_stoichRank
+```
+
+- **`checks.symbol`**：7/7 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:209–225`，逐声明源码行号见索引。
+- **`checks.premises`**：上游 Network.lean:36、:60、:102、:159 用自然数复合物、产物减反应物、列向量张成空间和严格正性定义网络。A→B，c=(1,1)、x=(½,3/2)、y=(1,1) 同时给出非平凡位移和非零守恒向量。
+- **`checks.strength`**：StoichiometryBridge.lean:27、:30、:35 将整数矩阵列强制转换到实数后逐列对应。:40、:46、:51、:57、:62 将左核、元素平衡和秩维数关系传给网络。上游 Stoichiometry.lean:51、:54、:74 分别定义像、转置核和元素平衡。
+- **`boundaries`**：描述有限网络仿射相容类上的线性守恒。净变化会丢失反应两侧共有物种的信息，轨道动力学需要另给速率律。 `yaml
+- **`evidence`**：目录条目 `M2-KineticsBridge`（`Stoichiometric compatibility and conservation bridge for reaction networks`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.StoichiometryBridge \
+  FormalChem.Kinetics.StoichiometryBridge.castReal_netStoichMatrix_col_eq_rxnVec FormalChem.Kinetics.StoichiometryBridge.stoichSubspace_netStoichMatrix_eq FormalChem.Kinetics.StoichiometryBridge.conservation_on_compatClass \
+  FormalChem.Kinetics.StoichiometryBridge.conservation_on_posCompatClass FormalChem.Kinetics.StoichiometryBridge.elementBalanced_conservation_on_compatClass FormalChem.Kinetics.StoichiometryBridge.rank_netStoichMatrix_eq_finrank_stoichSubspace \
+  FormalChem.Kinetics.StoichiometryBridge.finrank_conservationSubspace_add_stoichRank
+```
+
+### SA-M2-ThermoBridge-v1
+
+```yaml
+record_id: SA-M2-ThermoBridge-v1
+audit_kind: catalog_entry
+entry_id: M2-ThermoBridge
+module: FormalChem/Thermodynamics/StoichiometryBridge.lean
+watched_files:
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Thermodynamics/StoichiometryBridge.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 6
+audited_declarations:
+- FormalChem.Thermodynamics.StoichiometryBridge.internal_mulVec_eq_blockFlux
+- FormalChem.Thermodynamics.StoichiometryBridge.fullMatrix_internal_flux_eq_blockFlux
+- FormalChem.Thermodynamics.StoichiometryBridge.fullMatrix_reservoir_flux_eq_blockFlux
+- FormalChem.Thermodynamics.StoichiometryBridge.openSystem_full_element_conservation
+- FormalChem.Thermodynamics.StoichiometryBridge.openSystem_full_element_conservation_on_compatClass
+- FormalChem.Thermodynamics.StoichiometryBridge.internal_conservation_of_closed_reservoir_and_electron
+```
+
+- **`checks.symbol`**：6/6 个注册 FQN 与 `FormalChem/Thermodynamics/StoichiometryBridge.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:227`。
+- **`checks.premises`**：全系统元素矩阵逐反应平衡。可取一个内部物种转入一个储库物种，二者元素计数同为 1，电子变化为 0，通量任意。见 `StoichiometryBridge.lean:29`、Chemlib/Foundations/Stoichiometry.lean:74 及 Chemlib/Thermodynamics/OpenThermodynamics.lean:41。
+- **`checks.strength`**：`StoichiometryBridge.lean:17`、`StoichiometryBridge.lean:20`、`StoichiometryBridge.lean:23` 由定义识别矩阵与分块通量。`StoichiometryBridge.lean:29`、`StoichiometryBridge.lean:34` 将整数列平衡传到实通量与兼容类，`StoichiometryBridge.lean:42` 在两个外部块为零时推出内部平衡。上游的行序和核空间结果见 Chemlib/Foundations/Stoichiometry.lean:90、:123。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：有限反应网络的线性守恒。动力学可达性、反应速率和热力学自发性均在此结果的范围之外。
+- **`evidence`**：目录条目 `M2-ThermoBridge`（`Open thermodynamic stoichiometry and full-system conservation bridge`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.StoichiometryBridge \
+  FormalChem.Thermodynamics.StoichiometryBridge.internal_mulVec_eq_blockFlux FormalChem.Thermodynamics.StoichiometryBridge.fullMatrix_internal_flux_eq_blockFlux FormalChem.Thermodynamics.StoichiometryBridge.fullMatrix_reservoir_flux_eq_blockFlux \
+  FormalChem.Thermodynamics.StoichiometryBridge.openSystem_full_element_conservation FormalChem.Thermodynamics.StoichiometryBridge.openSystem_full_element_conservation_on_compatClass FormalChem.Thermodynamics.StoichiometryBridge.internal_conservation_of_closed_reservoir_and_electron
+```
+
+### SA-M2-LiebYngvason-v1
+
+```yaml
+record_id: SA-M2-LiebYngvason-v1
+audit_kind: catalog_entry
+entry_id: M2-LiebYngvason
+module: FormalChem/Thermodynamics/LiebYngvason.lean
+watched_files:
+- FormalChem/Thermodynamics/LiebYngvason.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.Thermodynamics.LiebYngvason.ScaledProduct.weightedSum_state
+- FormalChem.Thermodynamics.LiebYngvason.ScaledProduct.totalScale_state
+- FormalChem.Thermodynamics.LiebYngvason.ScaledProduct.weightedSum_add
+- FormalChem.Thermodynamics.LiebYngvason.ScaledProduct.weightedSum_smul
+- FormalChem.Thermodynamics.LiebYngvason.ScaledProduct.weightedSum_ofFamily
+- FormalChem.Thermodynamics.LiebYngvason.ScaledProduct.totalScale_ofFamily
+- FormalChem.Thermodynamics.LiebYngvason.cancel
+- FormalChem.Thermodynamics.LiebYngvason.mem_referenceCut_iff
+- FormalChem.Thermodynamics.LiebYngvason.referenceCut_nonempty
+- FormalChem.Thermodynamics.LiebYngvason.referenceCut_bddAbove
+- FormalChem.Thermodynamics.LiebYngvason.referenceCut_band
+- FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_ref_zero
+- FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_ref_one
+- FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_scaledProduct_iff_prec
+- FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_ofFamily_iff_prec
+- FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_iff_prec
+- FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique
+- FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique_scaled
+```
+
+- **`checks.symbol`**：18/18 个注册 FQN 与 `FormalChem/Thermodynamics/LiebYngvason.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:244`。
+- **`checks.premises`**：`LiebYngvason.lean:84–104` 给出 A1–A6 和等总量比较，A5 已体现在有限支撑表示中。`LiebYngvason.lean:109` 要求严格可区分的参考态。可用取值 0、1 的两态体系，按加权和排序，A6 随实数序的极限封闭性成立。
+- **`checks.strength`**：`LiebYngvason.lean:235`、`LiebYngvason.lean:252`、`LiebYngvason.lean:263` 证明割非空、有上界并处理上确界。`LiebYngvason.lean:310–316` 对每个状态保证 sSup 有效，`LiebYngvason.lean:335`、`LiebYngvason.lean:342` 归一化端点，`LiebYngvason.lean:399`、`LiebYngvason.lean:407`、`LiebYngvason.lean:444` 导出表示及正斜率仿射唯一性。
+- **`boundaries`**：单一体系的有限复合，比较双方总尺度相等。仿射唯一性要求候选熵表示全部等尺度复合序，仅保持单态排序不足。
+- **`evidence`**：目录条目 `M2-LiebYngvason`（`Lieb–Yngvason axiomatic adiabatic entropy representation and affine uniqueness`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.LiebYngvason \
+  FormalChem.Thermodynamics.LiebYngvason.ScaledProduct.weightedSum_state FormalChem.Thermodynamics.LiebYngvason.ScaledProduct.totalScale_state FormalChem.Thermodynamics.LiebYngvason.ScaledProduct.weightedSum_add \
+  FormalChem.Thermodynamics.LiebYngvason.ScaledProduct.weightedSum_smul FormalChem.Thermodynamics.LiebYngvason.ScaledProduct.weightedSum_ofFamily FormalChem.Thermodynamics.LiebYngvason.ScaledProduct.totalScale_ofFamily \
+  FormalChem.Thermodynamics.LiebYngvason.cancel FormalChem.Thermodynamics.LiebYngvason.mem_referenceCut_iff FormalChem.Thermodynamics.LiebYngvason.referenceCut_nonempty \
+  FormalChem.Thermodynamics.LiebYngvason.referenceCut_bddAbove FormalChem.Thermodynamics.LiebYngvason.referenceCut_band FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_ref_zero \
+  FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_ref_one FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_scaledProduct_iff_prec FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_ofFamily_iff_prec \
+  FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_iff_prec FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique FormalChem.Thermodynamics.LiebYngvason.canonicalEntropy_affine_unique_scaled
+```
+
+### SA-M3-Separations-v1
+
+```yaml
+record_id: SA-M3-Separations-v1
+audit_kind: catalog_entry
+entry_id: M3-Separations
+module: FormalChem/ChemicalEngineering/Separations.lean
+watched_files:
+- FormalChem/ChemicalEngineering/Separations.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.ChemicalEngineering.Separations.fenskeNmin_pos
+- FormalChem.ChemicalEngineering.Separations.fenskeNmin_spec
+- FormalChem.ChemicalEngineering.Separations.fenskeNmin_strictMono_xD
+- FormalChem.ChemicalEngineering.Separations.fenskeNmin_strictAnti_xB
+- FormalChem.ChemicalEngineering.Separations.fenskeNmin_strictAnti_alpha
+- FormalChem.ChemicalEngineering.Separations.fenskeStages_spec
+- FormalChem.ChemicalEngineering.Separations.kremserRecovery_eq_one_sub_inv_sum
+- FormalChem.ChemicalEngineering.Separations.kremserRecovery_nonneg
+- FormalChem.ChemicalEngineering.Separations.kremserRecovery_lt_one
+- FormalChem.ChemicalEngineering.Separations.kremserRecovery_zero_stages
+- FormalChem.ChemicalEngineering.Separations.kremserRecovery_unit_factor
+- FormalChem.ChemicalEngineering.Separations.kremserRecovery_strictMono_nat
+- FormalChem.ChemicalEngineering.Separations.kremserRecovery_strictMono_A
+- FormalChem.ChemicalEngineering.Separations.tendsto_kremserRecovery_atTop_one
+- FormalChem.ChemicalEngineering.Separations.tendsto_kremserRecovery_atTop_self
+- FormalChem.ChemicalEngineering.Separations.atomEconomy_pos
+- FormalChem.ChemicalEngineering.Separations.atomEconomy_le_one
+- FormalChem.ChemicalEngineering.Separations.eFactor_eq_atomEconomy_inv_sub_one
+- FormalChem.ChemicalEngineering.Separations.eFactorActual_sub_eq
+- FormalChem.ChemicalEngineering.Separations.eFactorActual_ge
+- FormalChem.ChemicalEngineering.Separations.eFactorActual_eq_iff
+```
+
+- **`checks.symbol`**：21/21 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:416` 起。
+- **`checks.premises`**：α=2、xB=1/4、xD=3/4 满足有序组成约束；A=1 与 A≠1 分支分别处理。取理论产物质量 2、废物质量 1、收率 1/2，实际回收质量、分母均为正。`Separations.lean:56` `Separations.lean:60` `Separations.lean:97` `Separations.lean:181` `Separations.lean:195`
+- **`checks.strength`**：Fenske 从给定对数公式证明分离比、严格单调性及向上取整规格。Kremser 从分式化为正几何和，涵盖零级、单位吸收因子及 A<1 时回收率趋于 A 的情形。以产物加废物为反应物质量，实际 E-factor 的下界在完全收率取等。`Separations.lean:35` `Separations.lean:91` `Separations.lean:103` `Separations.lean:131` `Separations.lean:153` `Separations.lean:162` `Separations.lean:202` `Separations.lean:208` **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：全回流理想级与恒定相对挥发度、稀溶质线性吸收以及按产物短收计废的质量核算。该模块以两条分离公式为输入。 `yaml record_id: SA-M3-Separations-v1 audit_kind: catalog_entry entry_id: M3-Separations reviewer_verdict: verified_faithful
+- **`evidence`**：目录条目 `M3-Separations`（`Distillation, absorption and material efficiency`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.Separations \
+  FormalChem.ChemicalEngineering.Separations.fenskeNmin_pos FormalChem.ChemicalEngineering.Separations.fenskeNmin_spec FormalChem.ChemicalEngineering.Separations.fenskeNmin_strictMono_xD \
+  FormalChem.ChemicalEngineering.Separations.fenskeNmin_strictAnti_xB FormalChem.ChemicalEngineering.Separations.fenskeNmin_strictAnti_alpha FormalChem.ChemicalEngineering.Separations.fenskeStages_spec \
+  FormalChem.ChemicalEngineering.Separations.kremserRecovery_eq_one_sub_inv_sum FormalChem.ChemicalEngineering.Separations.kremserRecovery_nonneg FormalChem.ChemicalEngineering.Separations.kremserRecovery_lt_one \
+  FormalChem.ChemicalEngineering.Separations.kremserRecovery_zero_stages FormalChem.ChemicalEngineering.Separations.kremserRecovery_unit_factor FormalChem.ChemicalEngineering.Separations.kremserRecovery_strictMono_nat \
+  FormalChem.ChemicalEngineering.Separations.kremserRecovery_strictMono_A FormalChem.ChemicalEngineering.Separations.tendsto_kremserRecovery_atTop_one FormalChem.ChemicalEngineering.Separations.tendsto_kremserRecovery_atTop_self \
+  FormalChem.ChemicalEngineering.Separations.atomEconomy_pos FormalChem.ChemicalEngineering.Separations.atomEconomy_le_one FormalChem.ChemicalEngineering.Separations.eFactor_eq_atomEconomy_inv_sub_one \
+  FormalChem.ChemicalEngineering.Separations.eFactorActual_sub_eq FormalChem.ChemicalEngineering.Separations.eFactorActual_ge FormalChem.ChemicalEngineering.Separations.eFactorActual_eq_iff
+```
+
+### SA-M3-SelectionRules-v1
+
+```yaml
+record_id: SA-M3-SelectionRules-v1
+audit_kind: catalog_entry
+entry_id: M3-SelectionRules
+module: FormalChem/SpectroscopyAndPhotochemistry/SelectionRules.lean
+watched_files:
+- FormalChem/SpectroscopyAndPhotochemistry/SelectionRules.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 30
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.projG_apply
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.projU_apply
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.projG_add_projU
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.decomp_gerade_ungerade
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.isEvenState_iff_snd_eq_zero
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.isOddState_iff_fst_eq_zero
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.not_even_and_odd
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.projG_idempotent
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.projU_idempotent
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.invariantBilin_even_odd_eq_zero
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.invariantBilin_odd_even_eq_zero
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.evenOp_maps_even
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.evenOp_maps_odd
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.oddOp_flips_parity
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.evenOp_couples_same_parity
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.oddOp_couples_opposite_parity
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion_example
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.example_transition_nonvanishing
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseSpacing_eq
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseSpacing_strictAnti
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseSpacing_pos_iff
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.isBoundLevel_zero_iff
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.isBoundLevel_iff_vertex
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseVMax_lt
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.birgeSponer_telescope
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseEnergy_sub_le_dissoc
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseEnergy_sub_eq_iff
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseDissocBound_attained_iff
+- FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morse_bound_sum_lt_dissoc
+```
+
+- **`checks.symbol`**：30/30 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/SelectionRules.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:449，此条没有 notes 字段。
+- **`checks.premises`**：SelectionRules.lean:37、SelectionRules.lean:44、SelectionRules.lean:59、SelectionRules.lean:83 指定群表示、不变双线性型和 2 可逆。SelectionRules.lean:228、SelectionRules.lean:262、SelectionRules.lean:281 给出平面反射与交换算子的实例，两种允许通道分别有矩阵元 1。取 ωe=1、xe=1/4 满足束缚态假设。
+- **`checks.strength`**：SelectionRules.lean:105 唯一分解与 SelectionRules.lean:211 的互斥命题由投影和奇偶性推出。SelectionRules.lean:298、SelectionRules.lean:332 确定离散上限，SelectionRules.lean:346、SelectionRules.lean:362、SelectionRules.lean:383 给出望远镜和以及最后束缚态与连续上界的严格差。
+- **`boundaries`**：反演本征态、给定奇偶性的 IR/Raman 算子；Morse 能级采用给定二次式，离解能从基态计。
+- **`evidence`**：目录条目 `M3-SelectionRules`（`Inversion selection rules and Morse vibrational levels`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.SelectionRules \
+  FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.projG_apply FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.projU_apply FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.projG_add_projU \
+  FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.decomp_gerade_ungerade FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.isEvenState_iff_snd_eq_zero FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.isOddState_iff_fst_eq_zero \
+  FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.not_even_and_odd FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.projG_idempotent FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.projU_idempotent \
+  FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.invariantBilin_even_odd_eq_zero FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.invariantBilin_odd_even_eq_zero FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.evenOp_maps_even \
+  FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.evenOp_maps_odd FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.oddOp_flips_parity FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.evenOp_couples_same_parity \
+  FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.oddOp_couples_opposite_parity FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.mutualExclusion_example \
+  FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.example_transition_nonvanishing FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseSpacing_eq FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseSpacing_strictAnti \
+  FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseSpacing_pos_iff FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.isBoundLevel_zero_iff FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.isBoundLevel_iff_vertex \
+  FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseVMax_lt FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.birgeSponer_telescope FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseEnergy_sub_le_dissoc \
+  FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseEnergy_sub_eq_iff FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morseDissocBound_attained_iff FormalChem.SpectroscopyAndPhotochemistry.SelectionRules.morse_bound_sum_lt_dissoc
+```
+
+### SA-M3-Photophysics-v1
+
+```yaml
+record_id: SA-M3-Photophysics-v1
+audit_kind: catalog_entry
+entry_id: M3-Photophysics
+module: FormalChem/SpectroscopyAndPhotochemistry/Photophysics.lean
+watched_files:
+- FormalChem/SpectroscopyAndPhotochemistry/Photophysics.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.phi_total
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.phi_mem_Icc
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.phi_radiative_le_one
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.sternVolmer_intensity
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.sternVolmer_lifetime
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.integral_dampedPhase
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_eq_re
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.lorenzDisp_eq_im
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_pos
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_max
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_half_max_iff
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_fwhm
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.blochV_denom_pos
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.blochV_pos
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.blochSteadyState_exists
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.blochSteadyState_v_eq
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.blochSteadyState_unique
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.blochV_saturated_fwhm
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.tendsto_blochV_weak_punctured
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.tendsto_blochV_weak
+- FormalChem.SpectroscopyAndPhotochemistry.Photophysics.tendsto_fwhmSat_weak
+```
+
+- **`checks.symbol`**：21/21 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/Photophysics.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:490，此条没有 notes 字段。
+- **`checks.premises`**：Photophysics.lean:39、Photophysics.lean:58、Photophysics.lean:61 保证总速率为正。取所有速率与浓度为 1 即有非平凡猝灭。Photophysics.lean:127 的正 T₂ 给衰减相位正实部，Photophysics.lean:199、Photophysics.lean:220 给出 Bloch 分母正性与实际稳态。
+- **`checks.strength`**：Photophysics.lean:65、Photophysics.lean:96、Photophysics.lean:105 从分支速率推出归一化、产率比和寿命比。Photophysics.lean:127、Photophysics.lean:165、Photophysics.lean:175 确立单边变换与 FWHM；Photophysics.lean:230、Photophysics.lean:239、Photophysics.lean:254 区分唯一稳态、正驱动半高点和去心弱场极限。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：稳态独立一级通道、同激发率；相干线宽限均匀展宽，饱和线由两能级稳态 Bloch 方程给出。
+- **`evidence`**：目录条目 `M3-Photophysics`（`Fluorescence quenching and homogeneous spectral lines`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.Photophysics \
+  FormalChem.SpectroscopyAndPhotochemistry.Photophysics.phi_total FormalChem.SpectroscopyAndPhotochemistry.Photophysics.phi_mem_Icc FormalChem.SpectroscopyAndPhotochemistry.Photophysics.phi_radiative_le_one \
+  FormalChem.SpectroscopyAndPhotochemistry.Photophysics.sternVolmer_intensity FormalChem.SpectroscopyAndPhotochemistry.Photophysics.sternVolmer_lifetime FormalChem.SpectroscopyAndPhotochemistry.Photophysics.integral_dampedPhase \
+  FormalChem.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_eq_re FormalChem.SpectroscopyAndPhotochemistry.Photophysics.lorenzDisp_eq_im FormalChem.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_pos \
+  FormalChem.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_max FormalChem.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_half_max_iff FormalChem.SpectroscopyAndPhotochemistry.Photophysics.lorenzAbs_fwhm \
+  FormalChem.SpectroscopyAndPhotochemistry.Photophysics.blochV_denom_pos FormalChem.SpectroscopyAndPhotochemistry.Photophysics.blochV_pos FormalChem.SpectroscopyAndPhotochemistry.Photophysics.blochSteadyState_exists \
+  FormalChem.SpectroscopyAndPhotochemistry.Photophysics.blochSteadyState_v_eq FormalChem.SpectroscopyAndPhotochemistry.Photophysics.blochSteadyState_unique FormalChem.SpectroscopyAndPhotochemistry.Photophysics.blochV_saturated_fwhm \
+  FormalChem.SpectroscopyAndPhotochemistry.Photophysics.tendsto_blochV_weak_punctured FormalChem.SpectroscopyAndPhotochemistry.Photophysics.tendsto_blochV_weak FormalChem.SpectroscopyAndPhotochemistry.Photophysics.tendsto_fwhmSat_weak
+```
+
+### SA-M3-HohenbergKohnAndHuckel-v1
+
+```yaml
+record_id: SA-M3-HohenbergKohnAndHuckel-v1
+audit_kind: catalog_entry
+entry_id: M3-HohenbergKohnAndHuckel
+module: FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
+watched_files:
+- FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first_const
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_counterexample
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_strictAnti
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_density_injective
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_degenerate
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_ground_density
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_eigen
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelCoeff_zero
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_pairing
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_cos_sum_zero
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_trace
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelEnergy_not_const
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_totalPiEnergy
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.openChain_eigen
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：对称实矩阵、归一化、变分基态和首个基态空间一维见 `HohenbergKohnAndHuckel.lean:118`。恢复势差还要求共同本征态逐点非零（`HohenbergKohnAndHuckel.lean:149`）。`HohenbergKohnAndHuckel.lean:183` 的密度可表示且质量为一，`HohenbergKohnAndHuckel.lean:192–206` 为约束搜索提供下界与非空元。`HohenbergKohnAndHuckel.lean:240` 给出正跃迁两格点的归一化基态。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：在 `formalization.yaml` 与 `HohenbergKohnAndHuckel.lean` 说明环余弦模式在 `k` 与 `N-k` 处重合（候选能量求和恒等式不导出简并重数），且开链定理仅证明矩阵作用而非完整本征基或谱完备性。 `HohenbergKohnAndHuckel.lean:340` 与 `HohenbergKohnAndHuckel.lean:375` 给出非零环本征模式。但 `HohenbergKohnAndHuckel.lean:304` 的余弦向量在 k 与 N−k 时相同。例 N=3、β≠0 时，k=1、2 给出同一个向量，`HohenbergKohnAndHuckel.lean:399` 的候选能量求和恒等式不能推出简并重数。`HohenbergKohnAndHuckel.lean:440` 对开链证明矩阵作用公式，未陈述本征基或完整谱。catalog 标题中的 “spectra” 超过此处证明。
+- **`boundaries`**：有限实单粒子格点模型，环至少三个格点，开链至少一个。总 π 能量公式 `HohenbergKohnAndHuckel.lean:421` 针对给定双占模式集合。 **最小修订**　将目录标题中的谱表述改为环与开链的 Hückel 本征模式及能量公式。若要保留完整谱的表述，可补充环的独立正弦或复 Fourier 模式，并证明两类链的本征基。
+- **`evidence`**：目录条目 `M3-HohenbergKohnAndHuckel`（`Discrete Hohenberg-Kohn theorems and cyclic/open-chain Huckel spectra`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.HohenbergKohnAndHuckel \
+  FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first_const FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_counterexample \
+  FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_strictAnti FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_density_injective \
+  FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_degenerate FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_ground_density FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_eigen \
+  FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelCoeff_zero FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_pairing FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_cos_sum_zero \
+  FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_trace FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelEnergy_not_const FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_totalPiEnergy \
+  FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.openChain_eigen
+```
+
+### SA-M3-Crystallography-v1
+
+```yaml
+record_id: SA-M3-Crystallography-v1
+audit_kind: catalog_entry
+entry_id: M3-Crystallography
+module: FormalChem/MaterialsAndSolidState/Crystallography.lean
+watched_files:
+- FormalChem/MaterialsAndSolidState/Crystallography.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 9
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.Crystallography.reciprocal_biorthogonal
+- FormalChem.MaterialsAndSolidState.Crystallography.det_reciprocal
+- FormalChem.MaterialsAndSolidState.Crystallography.volume_product
+- FormalChem.MaterialsAndSolidState.Crystallography.dSpacing_pos
+- FormalChem.MaterialsAndSolidState.Crystallography.bragg_iff_laue
+- FormalChem.MaterialsAndSolidState.Crystallography.laue_phase
+- FormalChem.MaterialsAndSolidState.Crystallography.dSpacing_neg
+- FormalChem.MaterialsAndSolidState.Crystallography.dSpacing_scale
+- FormalChem.MaterialsAndSolidState.Crystallography.dSpacing_cubic_110
+```
+
+- **`checks.symbol`**：`formalization.yaml:637`，9/9 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/Crystallography.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。
+- **`checks.premises`**：单位阵和 (110) 指标给出正间距的显式实例（`Crystallography.lean:138`）。在 `Crystallography.lean:88` 可取 d=λ=1、n=1、θ=π/6，使等价式两侧同时成立。体积定理要求行列式非零，间距正性另要求指标非零（`Crystallography.lean:46`、`Crystallography.lean:59`、`Crystallography.lean:77`）。
+- **`checks.strength`**：`Crystallography.lean:34`、`Crystallography.lean:40`、`Crystallography.lean:44` 使用含 2π 的逆转置和 Euclidean 范数。`Crystallography.lean:88` 两侧仅由分母非零与代数变形联系，d 独立于晶格；`Crystallography.lean:96` 对给定整数线性组合证明 G·R 是 2π 的整数倍。两者合起来仍未给出从入射、出射波矢到倒格矢的向量衍射充要条件。
+- **`boundaries`**：几何运动学衍射，晶胞体积有向。强度、结构因子及散射动力学超出范围。 `yaml
+- **`evidence`**：目录条目 `M3-Crystallography`（`Reciprocal lattice biorthogonality, Laue condition and Bragg diffraction`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.Crystallography \
+  FormalChem.MaterialsAndSolidState.Crystallography.reciprocal_biorthogonal FormalChem.MaterialsAndSolidState.Crystallography.det_reciprocal FormalChem.MaterialsAndSolidState.Crystallography.volume_product \
+  FormalChem.MaterialsAndSolidState.Crystallography.dSpacing_pos FormalChem.MaterialsAndSolidState.Crystallography.bragg_iff_laue FormalChem.MaterialsAndSolidState.Crystallography.laue_phase \
+  FormalChem.MaterialsAndSolidState.Crystallography.dSpacing_neg FormalChem.MaterialsAndSolidState.Crystallography.dSpacing_scale FormalChem.MaterialsAndSolidState.Crystallography.dSpacing_cubic_110
+```
+
+### SA-M3-BandTheory-v1
+
+```yaml
+record_id: SA-M3-BandTheory-v1
+audit_kind: catalog_entry
+entry_id: M3-BandTheory
+module: FormalChem/MaterialsAndSolidState/BandTheory.lean
+watched_files:
+- FormalChem/MaterialsAndSolidState/BandTheory.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.BandTheory.disp_periodic
+- FormalChem.MaterialsAndSolidState.BandTheory.disp_even
+- FormalChem.MaterialsAndSolidState.BandTheory.dispDeriv_hasDerivAt
+- FormalChem.MaterialsAndSolidState.BandTheory.dispCurv_hasDerivAt
+- FormalChem.MaterialsAndSolidState.BandTheory.disp_second_deriv
+- FormalChem.MaterialsAndSolidState.BandTheory.groupVel_zero_center
+- FormalChem.MaterialsAndSolidState.BandTheory.groupVel_zero_boundary
+- FormalChem.MaterialsAndSolidState.BandTheory.curv_bottom_pos
+- FormalChem.MaterialsAndSolidState.BandTheory.curv_top_neg
+- FormalChem.MaterialsAndSolidState.BandTheory.curv_eq_zero_iff
+- FormalChem.MaterialsAndSolidState.BandTheory.sshBranchSq_nonneg
+- FormalChem.MaterialsAndSolidState.BandTheory.sshGap_ge
+- FormalChem.MaterialsAndSolidState.BandTheory.ssh_gap_global
+- FormalChem.MaterialsAndSolidState.BandTheory.ssh_gap_opposite_sign
+- FormalChem.MaterialsAndSolidState.BandTheory.peierls_gap
+- FormalChem.MaterialsAndSolidState.BandTheory.sshGap_zero_iff
+```
+
+- **`checks.symbol`**：`formalization.yaml:657`，16/16 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/BandTheory.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。
+- **`checks.premises`**：取 a=t=1，中心与边界曲率符号相反（`BandTheory.lean:84`、`BandTheory.lean:87`）。SSH 取 t₁=1、t₂=2 得正隙，同号等幅时可在边界闭隙（`BandTheory.lean:111`、`BandTheory.lean:135`）。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：对齐 `formalization.yaml` 标题与说明与 16 条已登记声明（仅形式化能带导数、零曲率条件与直接带隙，有效质量 `ħ²/E″` 仅见于注释而未定义或证明）。 `BandTheory.lean:56`、`BandTheory.lean:63`、`BandTheory.lean:70` 求出前两阶导数，`BandTheory.lean:91` 给出零曲率条件，`BandTheory.lean:111`、`BandTheory.lean:122` 依跃迁积分的相对符号定位最小直接隙。有效质量 ħ²/E″ 只出现在 `BandTheory.lean:16` 的解释中。`formalization.yaml:658` 将有效质量列为标题结果，16 项登记均未定义质量或陈述其公式。
+- **`boundaries`**：一维单轨道紧束缚链及预设交替跃迁的 SSH 链。开隙结果以二聚化为输入，未求弹性能竞争导致的自发畸变。 **最小修订**　将标题中的 “effective mass” 改为 “band curvature”，并相应明确 `BandTheory.lean:15` 的物理解读。如保留原覆盖范围，则定义有效质量并登记带 ħ>0、E″≠0 的公式或带边质量定理。 `yaml
+- **`evidence`**：目录条目 `M3-BandTheory`（`One-dimensional tight-binding dispersion, effective mass and SSH Peierls gap`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.BandTheory \
+  FormalChem.MaterialsAndSolidState.BandTheory.disp_periodic FormalChem.MaterialsAndSolidState.BandTheory.disp_even FormalChem.MaterialsAndSolidState.BandTheory.dispDeriv_hasDerivAt \
+  FormalChem.MaterialsAndSolidState.BandTheory.dispCurv_hasDerivAt FormalChem.MaterialsAndSolidState.BandTheory.disp_second_deriv FormalChem.MaterialsAndSolidState.BandTheory.groupVel_zero_center \
+  FormalChem.MaterialsAndSolidState.BandTheory.groupVel_zero_boundary FormalChem.MaterialsAndSolidState.BandTheory.curv_bottom_pos FormalChem.MaterialsAndSolidState.BandTheory.curv_top_neg \
+  FormalChem.MaterialsAndSolidState.BandTheory.curv_eq_zero_iff FormalChem.MaterialsAndSolidState.BandTheory.sshBranchSq_nonneg FormalChem.MaterialsAndSolidState.BandTheory.sshGap_ge \
+  FormalChem.MaterialsAndSolidState.BandTheory.ssh_gap_global FormalChem.MaterialsAndSolidState.BandTheory.ssh_gap_opposite_sign FormalChem.MaterialsAndSolidState.BandTheory.peierls_gap \
+  FormalChem.MaterialsAndSolidState.BandTheory.sshGap_zero_iff
+```
+
+### SA-M4-W2-CrystalPacking-v1
+
+```yaml
+record_id: SA-M4-W2-CrystalPacking-v1
+audit_kind: catalog_entry
+entry_id: M4-W2-CrystalPacking
+module: FormalChem/MaterialsAndSolidState/CrystalPacking.lean
+watched_files:
+- FormalChem/MaterialsAndSolidState/CrystalPacking.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.CrystalPacking.packingFraction_pos
+- FormalChem.MaterialsAndSolidState.CrystalPacking.simpleCubic_contact
+- FormalChem.MaterialsAndSolidState.CrystalPacking.bodyCentred_contact
+- FormalChem.MaterialsAndSolidState.CrystalPacking.faceCentred_contact
+- FormalChem.MaterialsAndSolidState.CrystalPacking.simpleCubic_packing
+- FormalChem.MaterialsAndSolidState.CrystalPacking.bodyCentred_packing
+- FormalChem.MaterialsAndSolidState.CrystalPacking.faceCentred_packing
+- FormalChem.MaterialsAndSolidState.CrystalPacking.simpleCubic_lt_bodyCentred
+- FormalChem.MaterialsAndSolidState.CrystalPacking.bodyCentred_lt_faceCentred
+- FormalChem.MaterialsAndSolidState.CrystalPacking.simpleCubic_lt_faceCentred
+- FormalChem.MaterialsAndSolidState.CrystalPacking.faceCentred_greatest
+- FormalChem.MaterialsAndSolidState.CrystalPacking.simpleCubic_least
+- FormalChem.MaterialsAndSolidState.CrystalPacking.faceCentred_lt_one
+- FormalChem.MaterialsAndSolidState.CrystalPacking.packing_ratio_bodyCentred_simpleCubic
+- FormalChem.MaterialsAndSolidState.CrystalPacking.packing_ratio_faceCentred_simpleCubic
+- FormalChem.MaterialsAndSolidState.CrystalPacking.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：`formalization.yaml:1996`，16/16 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/CrystalPacking.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。另有公开的 `modelAssumptions_bridge` 未登记；它汇总或补充模型推论。
+- **`checks.premises`**：`CrystalPacking.lean:22` 要求 r>0、n>0，`CrystalPacking.lean:147` 给出 r=n=1。`CrystalPacking.lean:33`、`CrystalPacking.lean:36`、`CrystalPacking.lean:39` 的晶胞边长在 r>0 时均为正，三种比较的分母有效。
+- **`checks.strength`**：`CrystalPacking.lean:28`、`CrystalPacking.lean:41`、`CrystalPacking.lean:45`、`CrystalPacking.lean:49` 分别给出体积比和每胞 1、2、4 个球。边接触是定义（`CrystalPacking.lean:58`），但 `CrystalPacking.lean:68`、`CrystalPacking.lean:75`、`CrystalPacking.lean:83` 计算出三个不同常数，`CrystalPacking.lean:91`、`CrystalPacking.lean:97`、`CrystalPacking.lean:119` 证明 SC<BCC<FCC<1。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：等半径硬球与三种预先给定的立方接触配置。比较不涉及任意球堆积的最优性。 `yaml
+- **`evidence`**：目录条目 `M4-W2-CrystalPacking`（`Packing fractions of the cubic crystal structures`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.CrystalPacking \
+  FormalChem.MaterialsAndSolidState.CrystalPacking.packingFraction_pos FormalChem.MaterialsAndSolidState.CrystalPacking.simpleCubic_contact FormalChem.MaterialsAndSolidState.CrystalPacking.bodyCentred_contact \
+  FormalChem.MaterialsAndSolidState.CrystalPacking.faceCentred_contact FormalChem.MaterialsAndSolidState.CrystalPacking.simpleCubic_packing FormalChem.MaterialsAndSolidState.CrystalPacking.bodyCentred_packing \
+  FormalChem.MaterialsAndSolidState.CrystalPacking.faceCentred_packing FormalChem.MaterialsAndSolidState.CrystalPacking.simpleCubic_lt_bodyCentred FormalChem.MaterialsAndSolidState.CrystalPacking.bodyCentred_lt_faceCentred \
+  FormalChem.MaterialsAndSolidState.CrystalPacking.simpleCubic_lt_faceCentred FormalChem.MaterialsAndSolidState.CrystalPacking.faceCentred_greatest FormalChem.MaterialsAndSolidState.CrystalPacking.simpleCubic_least \
+  FormalChem.MaterialsAndSolidState.CrystalPacking.faceCentred_lt_one FormalChem.MaterialsAndSolidState.CrystalPacking.packing_ratio_bodyCentred_simpleCubic FormalChem.MaterialsAndSolidState.CrystalPacking.packing_ratio_faceCentred_simpleCubic \
+  FormalChem.MaterialsAndSolidState.CrystalPacking.modelAssumptions_nonempty
+```
+
+### SA-M4-W3-RigidRotor-v1
+
+```yaml
+record_id: SA-M4-W3-RigidRotor-v1
+audit_kind: catalog_entry
+entry_id: M4-W3-RigidRotor
+module: FormalChem/StatisticalMechanics/RigidRotor.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- FormalChem/StatisticalMechanics/RigidRotor.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: needs_revision
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.StatisticalMechanics.RigidRotor.rotorLevel_zero
+- FormalChem.StatisticalMechanics.RigidRotor.rotorLevel_strictMono
+- FormalChem.StatisticalMechanics.RigidRotor.rotorWeight_pos
+- FormalChem.StatisticalMechanics.RigidRotor.rotorWeight_summable
+- FormalChem.StatisticalMechanics.RigidRotor.rotPartitionQuantum_pos
+- FormalChem.StatisticalMechanics.RigidRotor.rotPartitionQuantum_strictMono_temperature
+- FormalChem.StatisticalMechanics.RigidRotor.rotationalEnergy_eq_equipartition
+- FormalChem.StatisticalMechanics.RigidRotor.rotPartitionQuantum_tendsto_classical
+- FormalChem.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_one_atTop
+- FormalChem.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_zero_lowT
+- FormalChem.StatisticalMechanics.RigidRotor.rotEnergyQuantum_hasDerivAt
+- FormalChem.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_pos
+- FormalChem.StatisticalMechanics.RigidRotor.rotEntropy_symmetry_shift
+- FormalChem.StatisticalMechanics.RigidRotor.rotEntropy_strictAnti_symmetry
+- FormalChem.StatisticalMechanics.RigidRotor.rotClassicalHeatCapacity_eq
+- FormalChem.StatisticalMechanics.RigidRotor.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/RigidRotor.lean`，命名空间 `FormalChem.StatisticalMechanics.RigidRotor`。
+- **`checks.premises`**：正的 θ、T 和正整数 σ 有显式见证（`RigidRotor.lean:92–100`）。各阶原始矩可求和，Z>0（`RigidRotor.lean:183–198`），能量导数由逐项求导和商法则得到（`RigidRotor.lean:423–461`）。对称数只出现在经典 Z 和熵中（`RigidRotor.lean:66–74`）。
+- **`checks.strength`**：**双方共同阻塞项（`needs_revision`）**：收窄 `RigidRotor.lean:17–19` 注释：移除未证明的低温指数衰减、在 `θ` 附近超过经典值 `R` 及高温从上方趋近宣称（实际仅证 `C/R → 0`、`C/R → 1` 与 `C > 0`）。 `RigidRotor.lean:370`、`RigidRotor.lean:381`、`RigidRotor.lean:408` 分别证明 Zθ/T→1、C/R→1、C/R→0；`RigidRotor.lean:451`、`RigidRotor.lean:462` 证明温度导数及严格正性。`RigidRotor.lean:17–19` 还声称指数衰减、在 θ 附近超过 1、高温从上方趋近。三个结论都强于已证极限；C>0 也不给出 C>R。每个经典转动自由度的能量见 `Equipartition.lean:64`、129。
+- **`boundaries`**：线性刚性转子，量子能级取 θJ(J+1)，简并度 2J+1。经典对称数修正不包含核自旋统计。 **最小修订**　把 `RigidRotor.lean:17–20` 的已证内容写为低温 C/R→0、高温 C/R→1 和 Zθ/T→1；若保留速率、超调和方向，应标为物理背景或分别补证。
+- **`evidence`**：目录条目 `M4-W3-RigidRotor`（`Rigid rotor partition function, symmetry number and rotational heat capacity`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.RigidRotor \
+  FormalChem.StatisticalMechanics.RigidRotor.rotorLevel_zero FormalChem.StatisticalMechanics.RigidRotor.rotorLevel_strictMono FormalChem.StatisticalMechanics.RigidRotor.rotorWeight_pos \
+  FormalChem.StatisticalMechanics.RigidRotor.rotorWeight_summable FormalChem.StatisticalMechanics.RigidRotor.rotPartitionQuantum_pos FormalChem.StatisticalMechanics.RigidRotor.rotPartitionQuantum_strictMono_temperature \
+  FormalChem.StatisticalMechanics.RigidRotor.rotationalEnergy_eq_equipartition FormalChem.StatisticalMechanics.RigidRotor.rotPartitionQuantum_tendsto_classical FormalChem.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_one_atTop \
+  FormalChem.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_zero_lowT FormalChem.StatisticalMechanics.RigidRotor.rotEnergyQuantum_hasDerivAt FormalChem.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_pos \
+  FormalChem.StatisticalMechanics.RigidRotor.rotEntropy_symmetry_shift FormalChem.StatisticalMechanics.RigidRotor.rotEntropy_strictAnti_symmetry FormalChem.StatisticalMechanics.RigidRotor.rotClassicalHeatCapacity_eq \
+  FormalChem.StatisticalMechanics.RigidRotor.modelAssumptions_nonempty
+```
+
+### SA-M4-W3-HagenPoiseuille-v1
+
+```yaml
+record_id: SA-M4-W3-HagenPoiseuille-v1
+audit_kind: catalog_entry
+entry_id: M4-W3-HagenPoiseuille
+module: FormalChem/ChemicalEngineering/HagenPoiseuille.lean
+watched_files:
+- FormalChem/ChemicalEngineering/HagenPoiseuille.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_zero_at_wall
+- FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_centreline
+- FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_strictAntiOn
+- FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_pos
+- FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_satisfies_radialODE
+- FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_eq_of_radialODE
+- FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille
+- FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_quartic
+- FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_linear_in_pressure
+- FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_strictMono_radius
+- FormalChem.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_closedForm
+- FormalChem.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_half_centreline
+- FormalChem.ChemicalEngineering.HagenPoiseuille.wallShear_eq
+- FormalChem.ChemicalEngineering.HagenPoiseuille.wallShear_pos
+- FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_le_centreline
+- FormalChem.ChemicalEngineering.HagenPoiseuille.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:2185` 起。额外公开的 `modelAssumptions_bridge` `HagenPoiseuille.lean:251` 汇集模型后果，已检查，未计入登记数。
+- **`checks.premises`**：压降、黏度、长度和半径可全部取 1。给定抛物线满足径向通量方程及无滑移，闭区间连续性排除了轴心的对数奇解。`HagenPoiseuille.lean:49` `HagenPoiseuille.lean:75` `HagenPoiseuille.lean:99` `HagenPoiseuille.lean:119` `HagenPoiseuille.lean:142` `HagenPoiseuille.lean:265`
+- **`checks.strength`**：对任意满足一阶系统和边界条件的速度场证明唯一性，再从环形面积元积分导出 πR⁴Δp/(8μL)、四次半径律、平均速度及壁面剪切。壁面量采用 −μu′(R) 的正值方向。`HagenPoiseuille.lean:35` `HagenPoiseuille.lean:45` `HagenPoiseuille.lean:119` `HagenPoiseuille.lean:180` `HagenPoiseuille.lean:216` `HagenPoiseuille.lean:231`
+- **`boundaries`**：等温、充分发展、轴对称的牛顿流体层流，黏度恒定，压降沿管长均匀。 `yaml record_id: SA-M4-W3-HagenPoiseuille-v1 audit_kind: catalog_entry entry_id: M4-W3-HagenPoiseuille reviewer_verdict: verified_faithful
+- **`evidence`**：目录条目 `M4-W3-HagenPoiseuille`（`Hagen-Poiseuille flow in a circular tube`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.HagenPoiseuille \
+  FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_zero_at_wall FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_centreline FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_strictAntiOn \
+  FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_pos FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_satisfies_radialODE FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_eq_of_radialODE \
+  FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_quartic FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_linear_in_pressure \
+  FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_strictMono_radius FormalChem.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_closedForm FormalChem.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_half_centreline \
+  FormalChem.ChemicalEngineering.HagenPoiseuille.wallShear_eq FormalChem.ChemicalEngineering.HagenPoiseuille.wallShear_pos FormalChem.ChemicalEngineering.HagenPoiseuille.velocityProfile_le_centreline \
+  FormalChem.ChemicalEngineering.HagenPoiseuille.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-ReactionEnthalpy-v1
+
+```yaml
+record_id: SA-M4-W5-ReactionEnthalpy-v1
+audit_kind: catalog_entry
+entry_id: M4-W5-ReactionEnthalpy
+module: FormalChem/ChemicalEngineering/ReactionEnthalpy.lean
+watched_files:
+- Chemlib/Thermodynamics/LegendreStability.lean
+- FormalChem/ChemicalEngineering/ReactionEnthalpy.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.molarEnthalpy_hasDerivAt
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_eq_reference_add_integral
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_hasDerivAt
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.deriv_reactionEnthalpy
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_sub_eq_integral
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_const_deltaCp_affine
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_strictMono
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_strictAnti
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_add
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_smul
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_sum
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_cycle_zero
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_neg
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.exothermic_magnitude_strictAnti
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.heatPerConversion_strictAnti
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:2565` 起。额外公开的 `modelAssumptions_bridge` `ReactionEnthalpy.lean:397` 汇集模型后果，已检查，未计入登记数。
+- **`checks.premises`**：温度窗连续性覆盖参考温度与两端，温度导数、热容差符号和上端放热条件明确。两种物种的实例取 ν=(−1,1)、Cp=(1,2)，在 [1,2] 上 ΔCp=1 且上端仍放热。`ReactionEnthalpy.lean:144` `ReactionEnthalpy.lean:177` `ReactionEnthalpy.lean:339` `ReactionEnthalpy.lean:374` `ReactionEnthalpy.lean:435`
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：澄清 `ReactionEnthalpy.lean:25,70` 对 `heatPerConversion_strictAnti` 的说明：`-ΔᵣH` 随反应式倍乘而缩放，不含进料量或基准物种归一化因子 `n_{A,0}/(-ν_A)`。 由各物种 Cp 积分和系数加权和推出 Kirchhoff 微分、积分关系及 Hess 闭回路。单独的已登记 heatPerConversion_strictAnti 证明 −ΔᵣH 随温度下降。文档把它称为每单位转化率放热，但定义不含进料量或基准物种。按 A 的分数转化率 X，在固定温度的反应热贡献有 dQ释放/dX=−ΔᵣH·nA,0/(−νA)。把同一反应的所有 ν 加倍，现有定义加倍，固定投料的 dQ释放/dX 不变。`ReactionEnthalpy.lean:25` `ReactionEnthalpy.lean:70` `ReactionEnthalpy.lean:73` `ReactionEnthalpy.lean:177` `ReactionEnthalpy.lean:291` `ReactionEnthalpy.lean:323` `ReactionEnthalpy.lean:350` `ReactionEnthalpy.lean:354`
+- **`boundaries`**：有限物种、共同标准态和固定相态下的反应焓。现有热量系数以所写反应式的一摩尔反应进度为基准。 **最小修订**　最小修订是在模块说明、定义和定理注释中明确“每单位反应进度的有符号放热”，并说明现有标识符的计量基准。若保留分数转化率的物理解读，明确 nA,0/(−νA)=1 的归一化或在定义中加入该正因子。 `yaml record_id: SA-M4-W5-ReactionEnthalpy-v1 audit_kind: catalog_entry entry_id: M4-W5-ReactionEnthalpy reviewer_verdict: needs_revision
+- **`evidence`**：目录条目 `M4-W5-ReactionEnthalpy`（`Kirchhoff law and Hess law for reaction enthalpies`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.ReactionEnthalpy \
+  FormalChem.ChemicalEngineering.ReactionEnthalpy.molarEnthalpy_hasDerivAt FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_eq_reference_add_integral FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_hasDerivAt \
+  FormalChem.ChemicalEngineering.ReactionEnthalpy.deriv_reactionEnthalpy FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_sub_eq_integral FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_const_deltaCp_affine \
+  FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_strictMono FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_strictAnti FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_add \
+  FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_smul FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_sum FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_cycle_zero \
+  FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_neg FormalChem.ChemicalEngineering.ReactionEnthalpy.exothermic_magnitude_strictAnti FormalChem.ChemicalEngineering.ReactionEnthalpy.heatPerConversion_strictAnti \
+  FormalChem.ChemicalEngineering.ReactionEnthalpy.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-CauchyBinet-v1
+
+```yaml
+record_id: SA-M4-W5-CauchyBinet-v1
+audit_kind: catalog_entry
+entry_id: M4-W5-CauchyBinet
+module: FormalChem/Foundations/CauchyBinet.lean
+watched_files:
+- FormalChem/Foundations/CauchyBinet.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Foundations.CauchyBinet.cauchyBinet
+- FormalChem.Foundations.CauchyBinet.det_mul_transpose_eq_sum_sq
+- FormalChem.Foundations.CauchyBinet.det_transpose_mul_eq_sum_sq
+- FormalChem.Foundations.CauchyBinet.det_mul_transpose_nonneg
+- FormalChem.Foundations.CauchyBinet.det_mul_transpose_pos_iff_exists_minor
+- FormalChem.Foundations.CauchyBinet.det_mul_transpose_eq_zero_iff_minors
+- FormalChem.Foundations.CauchyBinet.gram_in_basis
+- FormalChem.Foundations.CauchyBinet.gram_det_nonneg
+- FormalChem.Foundations.CauchyBinet.linearIndependent_iff_gram_det_pos
+- FormalChem.Foundations.CauchyBinet.gram_det_zero_iff_dependent
+- FormalChem.Foundations.CauchyBinet.gram_det_in_basis
+- FormalChem.Foundations.CauchyBinet.parallelepiped_volume_sq
+- FormalChem.Foundations.CauchyBinet.parallelepiped_volume_sq_in_basis
+- FormalChem.Foundations.CauchyBinet.parallelepiped_volume_pos_iff
+- FormalChem.Foundations.CauchyBinet.lebesgue_volume_sq_in_basis
+- FormalChem.Foundations.CauchyBinet.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。另有目录未列的公开辅助定理 `modelAssumptions_bridge`（`FormalChem/Foundations/CauchyBinet.lean:174`），因此整文件公开定理集合比本条登记多一项。
+- **`checks.premises`**：`FormalChem/Foundations/CauchyBinet.lean:26–35` 的代数公式无需满秩。`FormalChem/Foundations/CauchyBinet.lean:131–137` 用基自身、单位坐标矩阵给出独立见证，`FormalChem/Foundations/CauchyBinet.lean:185–187` 选二维欧氏空间。重复向量亦合法，Gram 行列式和体积均为零。
+- **`checks.strength`**：`FormalChem/Foundations/CauchyBinet.lean:33–35` 用同一递增枚举配对两侧子式，每个 m 元子集计一次。`FormalChem/Foundations/CauchyBinet.lean:62–85` 推出两类 Gram 平方和及实数域非负、严格正与零的判据。`FormalChem/Foundations/CauchyBinet.lean:98–99`、`FormalChem/Foundations/CauchyBinet.lean:125–126` 均保留非正交基的 Gram 因子。`FormalChem/Foundations/CauchyBinet.lean:142–155` 使用归一化 Hausdorff 测度，`FormalChem/Foundations/CauchyBinet.lean:166–168` 另给满维 Lebesgue 公式。
+- **`boundaries`**：矩形行列式恒等式适用于交换环；体积结论使用实内积空间中的有限向量族。平方体积不含有向体积的符号。
+- **`evidence`**：目录条目 `M4-W5-CauchyBinet`（`Cauchy-Binet formula and Gram determinant volumes`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.CauchyBinet \
+  FormalChem.Foundations.CauchyBinet.cauchyBinet FormalChem.Foundations.CauchyBinet.det_mul_transpose_eq_sum_sq FormalChem.Foundations.CauchyBinet.det_transpose_mul_eq_sum_sq \
+  FormalChem.Foundations.CauchyBinet.det_mul_transpose_nonneg FormalChem.Foundations.CauchyBinet.det_mul_transpose_pos_iff_exists_minor FormalChem.Foundations.CauchyBinet.det_mul_transpose_eq_zero_iff_minors \
+  FormalChem.Foundations.CauchyBinet.gram_in_basis FormalChem.Foundations.CauchyBinet.gram_det_nonneg FormalChem.Foundations.CauchyBinet.linearIndependent_iff_gram_det_pos \
+  FormalChem.Foundations.CauchyBinet.gram_det_zero_iff_dependent FormalChem.Foundations.CauchyBinet.gram_det_in_basis FormalChem.Foundations.CauchyBinet.parallelepiped_volume_sq \
+  FormalChem.Foundations.CauchyBinet.parallelepiped_volume_sq_in_basis FormalChem.Foundations.CauchyBinet.parallelepiped_volume_pos_iff FormalChem.Foundations.CauchyBinet.lebesgue_volume_sq_in_basis \
+  FormalChem.Foundations.CauchyBinet.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-Gershgorin-v1
+
+```yaml
+record_id: SA-M4-W5-Gershgorin-v1
+audit_kind: catalog_entry
+entry_id: M4-W5-Gershgorin
+module: FormalChem/Foundations/Gershgorin.lean
+watched_files:
+- FormalChem/Foundations/Gershgorin.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Foundations.Gershgorin.gershgorin_row
+- FormalChem.Foundations.Gershgorin.root_mem_row_disc
+- FormalChem.Foundations.Gershgorin.root_mem_col_disc
+- FormalChem.Foundations.Gershgorin.eigenvalue_mem_col_disc
+- FormalChem.Foundations.Gershgorin.homotopy_disc_subset
+- FormalChem.Foundations.Gershgorin.separated_row_discs_count
+- FormalChem.Foundations.Gershgorin.separated_col_discs_count
+- FormalChem.Foundations.Gershgorin.strictDominant_det_ne_zero_row
+- FormalChem.Foundations.Gershgorin.strictDominant_det_ne_zero_col
+- FormalChem.Foundations.Gershgorin.strictDominant_isUnit_row
+- FormalChem.Foundations.Gershgorin.strictDominant_isUnit_col
+- FormalChem.Foundations.Gershgorin.real_symm_quadForm_lower_bound
+- FormalChem.Foundations.Gershgorin.real_symm_posDef_of_strict_dominant
+- FormalChem.Foundations.Gershgorin.root_re_nonpos
+- FormalChem.Foundations.Gershgorin.compartment_eigenvalue_re_nonpos
+- FormalChem.Foundations.Gershgorin.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。另有目录未列的公开辅助定理 `modelAssumptions_bridge`（`FormalChem/Foundations/Gershgorin.lean:516`），因此整文件公开定理集合比本条登记多一项。
+- **`checks.premises`**：行列圆盘半径见 `FormalChem/Foundations/Gershgorin.lean:31–37`。正的互异对角元可使指定圆盘分离，重根可在同一组选中圆盘内出现。严格对角占优可取单位阵；`FormalChem/Foundations/Gershgorin.lean:504–512` 的隔室模型另有二维零矩阵见证 `FormalChem/Foundations/Gershgorin.lean:526–527`。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：将 `Gershgorin.lean:514` 注释中的“below zero”改为“nonpositive”（`:516–519` 仅给出 `Aⱼⱼ ≤ 0` 且 `:527` 允许全零）。 `FormalChem/Foundations/Gershgorin.lean:81–118` 给出行、列定位；`FormalChem/Foundations/Gershgorin.lean:217–219`、`FormalChem/Foundations/Gershgorin.lean:263–265` 按代数重数计算分离并集中的根数。`FormalChem/Foundations/Gershgorin.lean:272–298` 证明严格占优时可逆，`FormalChem/Foundations/Gershgorin.lean:408–410` 的实对称正定要求有符号的正对角占优。`FormalChem/Foundations/Gershgorin.lean:478–482` 为隔室矩阵给出 Re μ≤0。`FormalChem/Foundations/Gershgorin.lean:514` 说对角元“below zero”，而 `FormalChem/Foundations/Gershgorin.lean:516–519` 只给出 Aⱼⱼ≤0，`FormalChem/Foundations/Gershgorin.lean:527` 允许全部为零。最小修改是将 `FormalChem/Foundations/Gershgorin.lean:514` 改为 “nonpositive”。
+- **`boundaries`**：复方阵圆盘定位，以及有额外符号条件的实隔室矩阵。分离时控制圆盘并集总重数，单个重叠圆盘未获独立根数。
+- **`evidence`**：目录条目 `M4-W5-Gershgorin`（`Gershgorin circle theorem and eigenvalue localization`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.Gershgorin \
+  FormalChem.Foundations.Gershgorin.gershgorin_row FormalChem.Foundations.Gershgorin.root_mem_row_disc FormalChem.Foundations.Gershgorin.root_mem_col_disc \
+  FormalChem.Foundations.Gershgorin.eigenvalue_mem_col_disc FormalChem.Foundations.Gershgorin.homotopy_disc_subset FormalChem.Foundations.Gershgorin.separated_row_discs_count \
+  FormalChem.Foundations.Gershgorin.separated_col_discs_count FormalChem.Foundations.Gershgorin.strictDominant_det_ne_zero_row FormalChem.Foundations.Gershgorin.strictDominant_det_ne_zero_col \
+  FormalChem.Foundations.Gershgorin.strictDominant_isUnit_row FormalChem.Foundations.Gershgorin.strictDominant_isUnit_col FormalChem.Foundations.Gershgorin.real_symm_quadForm_lower_bound \
+  FormalChem.Foundations.Gershgorin.real_symm_posDef_of_strict_dominant FormalChem.Foundations.Gershgorin.root_re_nonpos FormalChem.Foundations.Gershgorin.compartment_eigenvalue_re_nonpos \
+  FormalChem.Foundations.Gershgorin.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-LeverRule-v1
+
+```yaml
+record_id: SA-M4-W5-LeverRule-v1
+audit_kind: catalog_entry
+entry_id: M4-W5-LeverRule
+module: FormalChem/MaterialsAndSolidState/LeverRule.lean
+watched_files:
+- Chemlib/Thermodynamics/LeverRule.lean
+- FormalChem/MaterialsAndSolidState/LeverRule.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: needs_revision
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.LeverRule.microconstituentFractions_sum
+- FormalChem.MaterialsAndSolidState.LeverRule.microconstituentFractions_unique
+- FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_nonneg
+- FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_le_one
+- FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_nonneg
+- FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_le_one
+- FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_endpoint_solubility
+- FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_endpoint_eutectic
+- FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_slope
+- FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_strictMono
+- FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_strictAnti
+- FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_bounds
+- FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_endpoints
+- FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_decomposition
+- FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_lt_totalAlphaFraction
+- FormalChem.MaterialsAndSolidState.LeverRule.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：`formalization.yaml:2673`，16/16 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/LeverRule.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。另有公开的 `modelAssumptions_bridge` 未登记；它汇总或补充模型推论。
+- **`checks.premises`**：`LeverRule.lean:71` 的条件为 cα<c₀<cE<cβ，`LeverRule.lean:272` 给出 (0, 1/4, 1/2, 1) 的实例。该结构只要求相对次序，物理质量分数还应取 [0,1] 内的值。上游 `Chemlib/Thermodynamics/LeverRule.lean:68`、`:71`、`:150` 给出反侧杠杆分数和质量平衡唯一性。
+- **`checks.strength`**：**双方共同阻塞项（`needs_revision`）**：修正 `LeverRule.lean:107` 注释：`primaryAlphaFraction_nonneg`（`:109`）实际要求 `c₀ ≤ c_E`（共晶点左侧），而非处于 α 溶解度右侧（`c_α ≤ c₀` 仅用于 `:117` 上界）。 `LeverRule.lean:100` 从归一化与溶质守恒得唯一解，`LeverRule.lean:216` 是以共晶内部 α 的独立乘积定义 `LeverRule.lean:65` 为基础的分解。`LeverRule.lean:107` 声称处于 α 溶解度右侧即可保证初生 α 非负；`LeverRule.lean:109` 实际要求 c₀≤cE。取 cα=0、cE=1/2、c₀=3/4，满足注释所说右侧条件，`LeverRule.lean:49` 给出 −1/2。相邻 `LeverRule.lean:117` 才用 cα≤c₀ 证明上界。
+- **`boundaries`**：适用固定共晶等温线两侧的平衡杠杆关系。模型的物理组合取亚共晶区间，分数的代数延拓可超出 [0,1]。 **最小修订**　将 `LeverRule.lean:107` 的条件改为“合金成分处于共晶成分或其左侧，且 cα<cE”。现有 Lean 命题已使用正确条件。 `yaml
+- **`evidence`**：目录条目 `M4-W5-LeverRule`（`Binary alloy eutectic and proeutectic microconstituent fractions`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.LeverRule \
+  FormalChem.MaterialsAndSolidState.LeverRule.microconstituentFractions_sum FormalChem.MaterialsAndSolidState.LeverRule.microconstituentFractions_unique FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_nonneg \
+  FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_le_one FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_nonneg FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_le_one \
+  FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_endpoint_solubility FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_endpoint_eutectic FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_slope \
+  FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_strictMono FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_strictAnti FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_bounds \
+  FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_endpoints FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_decomposition FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_lt_totalAlphaFraction \
+  FormalChem.MaterialsAndSolidState.LeverRule.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-ChemicalShift-v1
+
+```yaml
+record_id: SA-M4-W5-ChemicalShift-v1
+audit_kind: catalog_entry
+entry_id: M4-W5-ChemicalShift
+module: FormalChem/SpectroscopyAndPhotochemistry/ChemicalShift.lean
+watched_files:
+- FormalChem/SpectroscopyAndPhotochemistry/ChemicalShift.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.localField_pos_and_lt
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_affine_in_shielding
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_hasDerivAt_shielding
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_strictAntiOn_shielding
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_gt_iff_shielding_lt
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_ratio_of_localField
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_eq_shielding
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_scale_eq
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_fieldIndependent
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_gyrMagneticIndependent
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_ref
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_pos_iff
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_strictAntiOn_shielding
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.lambDiamagneticShielding_strictResponse
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_change_reference
+- FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/ChemicalShift.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:2701，此条没有 notes 字段。
+- **`checks.premises`**：ChemicalShift.lean:75、ChemicalShift.lean:306 附正场和正旋磁比的实例。ChemicalShift.lean:154 要求参考剩余屏蔽因子及两个公共尺度非零；ChemicalShift.lean:239 要求各半径和权重为正且至少一壳层密度严格增加，一壳层即可满足。
+- **`checks.strength`**：ChemicalShift.lean:104 是 HasDerivAt；ChemicalShift.lean:154、ChemicalShift.lean:174、ChemicalShift.lean:280 分别给出频率表示、跨场不变性和变换参考的公式。ChemicalShift.lean:239 从壳层和导出严格响应。ChemicalShift.lean:292 汇总已有定理，未单列登记不丢失主结论。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：单个自旋和各向同性屏蔽；Lamb 响应采用有限径向求和。
+- **`evidence`**：目录条目 `M4-W5-ChemicalShift`（`Nuclear shielding, chemical shift and field-independent ppm scale`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift \
+  FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.localField_pos_and_lt FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_affine_in_shielding FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_hasDerivAt_shielding \
+  FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_strictAntiOn_shielding FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_gt_iff_shielding_lt FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.larmorFreq_ratio_of_localField \
+  FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_eq_shielding FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_scale_eq FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_fieldIndependent \
+  FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_gyrMagneticIndependent FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_ref FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_pos_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_strictAntiOn_shielding FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.lambDiamagneticShielding_strictResponse FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.shiftPPM_change_reference \
+  FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-ClausiusInequality-v1
+
+```yaml
+record_id: SA-M4-W5-ClausiusInequality-v1
+audit_kind: catalog_entry
+entry_id: M4-W5-ClausiusInequality
+module: FormalChem/Thermodynamics/ClausiusInequality.lean
+watched_files:
+- FormalChem/Thermodynamics/ClausiusInequality.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Thermodynamics.ClausiusInequality.carnot_reference_heat
+- FormalChem.Thermodynamics.ClausiusInequality.reference_compensation
+- FormalChem.Thermodynamics.ClausiusInequality.finite_cycle_clausius
+- FormalChem.Thermodynamics.ClausiusInequality.finite_reversible_cycle_eq_zero
+- FormalChem.Thermodynamics.ClausiusInequality.entropy_difference_reference
+- FormalChem.Thermodynamics.ClausiusInequality.finite_path_clausius
+- FormalChem.Thermodynamics.ClausiusInequality.finite_reversible_iff_entropy_eq
+- FormalChem.Thermodynamics.ClausiusInequality.finite_isolated_entropy_nondecreasing
+- FormalChem.Thermodynamics.ClausiusInequality.finite_isolated_entropy_eq_iff_reversible
+- FormalChem.Thermodynamics.ClausiusInequality.isothermal_path_of_single_exchange
+- FormalChem.Thermodynamics.ClausiusInequality.integral_path_clausius
+- FormalChem.Thermodynamics.ClausiusInequality.integral_cycle_clausius
+- FormalChem.Thermodynamics.ClausiusInequality.integral_reversible_cycle_eq_zero
+- FormalChem.Thermodynamics.ClausiusInequality.isolated_entropy_nondecreasing
+- FormalChem.Thermodynamics.ClausiusInequality.isolated_entropy_eq_iff_reversible
+- FormalChem.Thermodynamics.ClausiusInequality.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 与 `FormalChem/Thermodynamics/ClausiusInequality.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:2727`。
+- **`checks.premises`**：`ClausiusInequality.lean:39`、`ClausiusInequality.lean:52–62` 要求正温、可合成过程、Kelvin–Planck 约束、Carnot 辅助循环及可逆参考浴通达。`ClausiusInequality.lean:246–264` 构造实状态见证。
+- **`checks.strength`**：`ClausiusInequality.lean:104`、`ClausiusInequality.lean:129` 消去各浴接触并推出循环 ΣQ/T≤0。`ClausiusInequality.lean:169`、`ClausiusInequality.lean:177` 证明路径界和可逆等号，`ClausiusInequality.lean:206`、`ClausiusInequality.lean:217`、`ClausiusInequality.lean:283`、`ClausiusInequality.lean:314` 分别区分可达极限、极限可逆及绝热等号。未注册的 `ClausiusInequality.lean:329` 汇集已有结果。
+- **`boundaries`**：同一可逆连通平衡分支，热流入为正。连续历程需在每个连续权函数下由有限接触逼近。
+- **`evidence`**：目录条目 `M4-W5-ClausiusInequality`（`Clausius inequality and entropy increase in isolated systems`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.ClausiusInequality \
+  FormalChem.Thermodynamics.ClausiusInequality.carnot_reference_heat FormalChem.Thermodynamics.ClausiusInequality.reference_compensation FormalChem.Thermodynamics.ClausiusInequality.finite_cycle_clausius \
+  FormalChem.Thermodynamics.ClausiusInequality.finite_reversible_cycle_eq_zero FormalChem.Thermodynamics.ClausiusInequality.entropy_difference_reference FormalChem.Thermodynamics.ClausiusInequality.finite_path_clausius \
+  FormalChem.Thermodynamics.ClausiusInequality.finite_reversible_iff_entropy_eq FormalChem.Thermodynamics.ClausiusInequality.finite_isolated_entropy_nondecreasing FormalChem.Thermodynamics.ClausiusInequality.finite_isolated_entropy_eq_iff_reversible \
+  FormalChem.Thermodynamics.ClausiusInequality.isothermal_path_of_single_exchange FormalChem.Thermodynamics.ClausiusInequality.integral_path_clausius FormalChem.Thermodynamics.ClausiusInequality.integral_cycle_clausius \
+  FormalChem.Thermodynamics.ClausiusInequality.integral_reversible_cycle_eq_zero FormalChem.Thermodynamics.ClausiusInequality.isolated_entropy_nondecreasing FormalChem.Thermodynamics.ClausiusInequality.isolated_entropy_eq_iff_reversible \
+  FormalChem.Thermodynamics.ClausiusInequality.modelAssumptions_nonempty
+```
+
+### SA-M4-W6-ConversionSelectivity-v1
+
+```yaml
+record_id: SA-M4-W6-ConversionSelectivity-v1
+audit_kind: catalog_entry
+entry_id: M4-W6-ConversionSelectivity
+module: FormalChem/ChemicalEngineering/ConversionSelectivity.lean
+watched_files:
+- Chemlib/Foundations/Stoichiometry.lean
+- FormalChem/ChemicalEngineering/ConversionSelectivity.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.ChemicalEngineering.ConversionSelectivity.consumption_eq_product_sum
+- FormalChem.ChemicalEngineering.ConversionSelectivity.yield_eq_conversion_mul_selectivity
+- FormalChem.ChemicalEngineering.ConversionSelectivity.fractions_mem_unitInterval
+- FormalChem.ChemicalEngineering.ConversionSelectivity.yield_le_conversion
+- FormalChem.ChemicalEngineering.ConversionSelectivity.cstr_selectivity_eq_exit
+- FormalChem.ChemicalEngineering.ConversionSelectivity.pfr_selectivity_eq_weightedAverage
+- FormalChem.ChemicalEngineering.ConversionSelectivity.pfr_selectivity_between_endpoints
+- FormalChem.ChemicalEngineering.ConversionSelectivity.parallel_outlet_from_extents
+- FormalChem.ChemicalEngineering.ConversionSelectivity.parallel_selectivity_strictMono
+- FormalChem.ChemicalEngineering.ConversionSelectivity.parallel_optimum_at_upper_endpoint
+- FormalChem.ChemicalEngineering.ConversionSelectivity.series_outlet_from_extents
+- FormalChem.ChemicalEngineering.ConversionSelectivity.series_yield_bound
+- FormalChem.ChemicalEngineering.ConversionSelectivity.series_tank_yield_from_balances
+- FormalChem.ChemicalEngineering.ConversionSelectivity.series_tank_selectivity_from_balances
+- FormalChem.ChemicalEngineering.ConversionSelectivity.series_tank_optimal_residence
+- FormalChem.ChemicalEngineering.ConversionSelectivity.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:2997` 起。额外公开的 `modelAssumptions_bridge` `ConversionSelectivity.lean:65` 汇集模型后果，已检查，未计入登记数。
+- **`checks.premises`**：三池模型由整数计量矩阵、正进料和非负出口得到消耗量平衡；进料 4、并联反应进度 (2,1) 提供实例。零消耗时约束迫使产量为零。PFR 的正消耗率和正体积保证权重积分为正。`ConversionSelectivity.lean:32` `ConversionSelectivity.lean:45` `ConversionSelectivity.lean:51` `ConversionSelectivity.lean:73` `ConversionSelectivity.lean:108` `ConversionSelectivity.lean:297`；`Stoichiometry.lean:74`、`Stoichiometry.lean:110`。
+- **`checks.strength`**：Y=X·S、分数界、并联选择性单调性及串联 CSTR 最优停留时间有独立依据。PFR 证明从两个微分流量衡算得到加权平均和端点界；其单独的结构没有 0≤form≤consume。在 [0,1] 取 a=2−z、p=2z、consume=1、form=2，满足该结构，平均值为 2。三池的单位区间结论有更强前提。`ConversionSelectivity.lean:84` `ConversionSelectivity.lean:108` `ConversionSelectivity.lean:128` `ConversionSelectivity.lean:141` `ConversionSelectivity.lean:189` `ConversionSelectivity.lean:239` `ConversionSelectivity.lean:258`
+- **`boundaries`**：单程稳态，以反应物当量计。要把 PFR 的局部比值解释成被消耗进料中的产品份额，须另有相应当量约束。 `yaml record_id: SA-M4-W6-ConversionSelectivity-v1 audit_kind: catalog_entry entry_id: M4-W6-ConversionSelectivity reviewer_verdict: verified_with_caveats
+- **`evidence`**：目录条目 `M4-W6-ConversionSelectivity`（`Conversion, yield and selectivity relations`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.ConversionSelectivity \
+  FormalChem.ChemicalEngineering.ConversionSelectivity.consumption_eq_product_sum FormalChem.ChemicalEngineering.ConversionSelectivity.yield_eq_conversion_mul_selectivity FormalChem.ChemicalEngineering.ConversionSelectivity.fractions_mem_unitInterval \
+  FormalChem.ChemicalEngineering.ConversionSelectivity.yield_le_conversion FormalChem.ChemicalEngineering.ConversionSelectivity.cstr_selectivity_eq_exit FormalChem.ChemicalEngineering.ConversionSelectivity.pfr_selectivity_eq_weightedAverage \
+  FormalChem.ChemicalEngineering.ConversionSelectivity.pfr_selectivity_between_endpoints FormalChem.ChemicalEngineering.ConversionSelectivity.parallel_outlet_from_extents FormalChem.ChemicalEngineering.ConversionSelectivity.parallel_selectivity_strictMono \
+  FormalChem.ChemicalEngineering.ConversionSelectivity.parallel_optimum_at_upper_endpoint FormalChem.ChemicalEngineering.ConversionSelectivity.series_outlet_from_extents FormalChem.ChemicalEngineering.ConversionSelectivity.series_yield_bound \
+  FormalChem.ChemicalEngineering.ConversionSelectivity.series_tank_yield_from_balances FormalChem.ChemicalEngineering.ConversionSelectivity.series_tank_selectivity_from_balances FormalChem.ChemicalEngineering.ConversionSelectivity.series_tank_optimal_residence \
+  FormalChem.ChemicalEngineering.ConversionSelectivity.modelAssumptions_nonempty
+```
+
+### SA-M4-W6-CellEfficiency-v1
+
+```yaml
+record_id: SA-M4-W6-CellEfficiency-v1
+audit_kind: catalog_entry
+entry_id: M4-W6-CellEfficiency
+module: FormalChem/Electrochemistry/CellEfficiency.lean
+watched_files:
+- Chemlib/Electrochemistry/NernstEquation.lean
+- FormalChem/Electrochemistry/CellEfficiency.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Electrochemistry.CellEfficiency.drivenVoltage_nernst_eq_gibbs_add_loss
+- FormalChem.Electrochemistry.CellEfficiency.faradaicEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.faradaicEfficiency_eq_one_iff
+- FormalChem.Electrochemistry.CellEfficiency.driven_voltageEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_eq_voltage_mul_faradaic
+- FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.polarization_power_balance
+- FormalChem.Electrochemistry.CellEfficiency.input_sub_useful_power
+- FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_eq_one_iff
+- FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_strictAntiOn_overpotential
+- FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_strictMonoOn_reversibleVoltage
+- FormalChem.Electrochemistry.CellEfficiency.discharge_voltageEfficiency_mem_unitInterval
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_peak_gap
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_le_peak
+- FormalChem.Electrochemistry.CellEfficiency.ohmicPower_eq_peak_iff
+- FormalChem.Electrochemistry.CellEfficiency.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:3051`，模块见 `CellEfficiency.lean:74`。
+- **`checks.premises`**：CellEfficiency.lean:29–44给出正可逆电压、非负分流、电流守恒及非负损失；CellEfficiency.lean:212–228取可逆电压4、目标电流2、副电流1、总电流3。CellEfficiency.lean:155–158的严格增性另需正损失，零损失时该效率与可逆电压无关。
+- **`checks.strength`**：CellEfficiency.lean:47–71分别定义端电压、功率密度和效率。CellEfficiency.lean:97、119、127、167、173、186由功率比分解出损失，给出充放电两个符号、单位效率条件和唯一最优负载。CellEfficiency.lean:74接入 NernstEquation.lean:74、84 的带符号 −ΔG/(nF)；用作电压幅值时须选择相应反应方向。CellEfficiency.lean:20把失去非负性写成必然越界。以 E=4、loss=−1、target=1、side=1、current=2 为例，能量效率仍为 2/3。宜将该句限定为“可能违反上界”。
+- **`boundaries`**：稳态、按面积计量，输入为电压幅值及同向电流密度；放电效率区间还要求损失不超过可逆电压。
+- **`evidence`**：目录条目 `M4-W6-CellEfficiency`（`Voltage, faradaic and energy efficiency of electrochemical cells`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.CellEfficiency \
+  FormalChem.Electrochemistry.CellEfficiency.drivenVoltage_nernst_eq_gibbs_add_loss FormalChem.Electrochemistry.CellEfficiency.faradaicEfficiency_mem_unitInterval FormalChem.Electrochemistry.CellEfficiency.faradaicEfficiency_eq_one_iff \
+  FormalChem.Electrochemistry.CellEfficiency.driven_voltageEfficiency_mem_unitInterval FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_eq_voltage_mul_faradaic FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_mem_unitInterval \
+  FormalChem.Electrochemistry.CellEfficiency.polarization_power_balance FormalChem.Electrochemistry.CellEfficiency.input_sub_useful_power FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_eq_one_iff \
+  FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_strictAntiOn_overpotential FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_strictMonoOn_reversibleVoltage FormalChem.Electrochemistry.CellEfficiency.discharge_voltageEfficiency_mem_unitInterval \
+  FormalChem.Electrochemistry.CellEfficiency.ohmicPower_peak_gap FormalChem.Electrochemistry.CellEfficiency.ohmicPower_le_peak FormalChem.Electrochemistry.CellEfficiency.ohmicPower_eq_peak_iff \
+  FormalChem.Electrochemistry.CellEfficiency.modelAssumptions_nonempty
+```
+
+### SA-M4-W6-FaradayLaws-v1
+
+```yaml
+record_id: SA-M4-W6-FaradayLaws-v1
+audit_kind: catalog_entry
+entry_id: M4-W6-FaradayLaws
+module: FormalChem/Electrochemistry/FaradayLaws.lean
+watched_files:
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/Units.lean
+- FormalChem/Electrochemistry/FaradayLaws.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Electrochemistry.FaradayLaws.electronRate_eq_stoich
+- FormalChem.Electrochemistry.FaradayLaws.passedCharge_add_adjacent
+- FormalChem.Electrochemistry.FaradayLaws.passedCharge_constant
+- FormalChem.Electrochemistry.FaradayLaws.current_eq_faraday_mul_rate
+- FormalChem.Electrochemistry.FaradayLaws.charge_eq_faraday_mul_extent
+- FormalChem.Electrochemistry.FaradayLaws.faradayFirstLaw
+- FormalChem.Electrochemistry.FaradayLaws.depositedMass_scales_with_charge
+- FormalChem.Electrochemistry.FaradayLaws.depositedMass_lt_of_charge_lt
+- FormalChem.Electrochemistry.FaradayLaws.equalCharge_mass_cross_mul
+- FormalChem.Electrochemistry.FaradayLaws.faradaySecondLaw
+- FormalChem.Electrochemistry.FaradayLaws.series_charge_eq
+- FormalChem.Electrochemistry.FaradayLaws.series_electron_amount_eq
+- FormalChem.Electrochemistry.FaradayLaws.efficiency_mem_unitInterval
+- FormalChem.Electrochemistry.FaradayLaws.efficiency_eq_one_iff
+- FormalChem.Electrochemistry.FaradayLaws.efficiency_singlePathway
+- FormalChem.Electrochemistry.FaradayLaws.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:3078`，模块见 `FaradayLaws.lean:65`。
+- **`checks.premises`**：FaradayLaws.lean:51–60以整数电子数、正摩尔质量、可积产物速率、计量子空间和电荷平衡为前提。FaradayLaws.lean:196–205取 z=M=1、两种摩尔速率恒为1、I=F，区间 [0,1] 内有严格正电荷。
+- **`checks.strength`**：FaradayLaws.lean:36、65、86、94、106、145从独立的产物速率和电流积分推出质量–电荷关系及等正电荷下的当量质量比。Stoichiometry.lean:51 给出计量线性映射的像；Units.lean:109、113、120 给出 NA、e 和乘积 F。FaradayLaws.lean:137的交叉相乘形式也适用于净电荷为零。FaradayLaws.lean:24把额外支路或电容电流一律描述为降低效率；FaradayLaws.lean:48、170只有在反应电荷介于零与正总电荷之间才给出区间上界。若反应电荷为2、其他净电荷为−1，则效率为2。
+- **`boundaries`**：单沉积反应消耗 z mol 电子生成 1 mol 产物；电流为整个电池的电流，积分是有向净量。副反应和充电过程需另给电荷收支。
+- **`evidence`**：目录条目 `M4-W6-FaradayLaws`（`Faraday's laws of electrolysis`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.FaradayLaws \
+  FormalChem.Electrochemistry.FaradayLaws.electronRate_eq_stoich FormalChem.Electrochemistry.FaradayLaws.passedCharge_add_adjacent FormalChem.Electrochemistry.FaradayLaws.passedCharge_constant \
+  FormalChem.Electrochemistry.FaradayLaws.current_eq_faraday_mul_rate FormalChem.Electrochemistry.FaradayLaws.charge_eq_faraday_mul_extent FormalChem.Electrochemistry.FaradayLaws.faradayFirstLaw \
+  FormalChem.Electrochemistry.FaradayLaws.depositedMass_scales_with_charge FormalChem.Electrochemistry.FaradayLaws.depositedMass_lt_of_charge_lt FormalChem.Electrochemistry.FaradayLaws.equalCharge_mass_cross_mul \
+  FormalChem.Electrochemistry.FaradayLaws.faradaySecondLaw FormalChem.Electrochemistry.FaradayLaws.series_charge_eq FormalChem.Electrochemistry.FaradayLaws.series_electron_amount_eq \
+  FormalChem.Electrochemistry.FaradayLaws.efficiency_mem_unitInterval FormalChem.Electrochemistry.FaradayLaws.efficiency_eq_one_iff FormalChem.Electrochemistry.FaradayLaws.efficiency_singlePathway \
+  FormalChem.Electrochemistry.FaradayLaws.modelAssumptions_nonempty
+```
+
+### SA-M4-W7-BirkhoffVonNeumann-v1
+
+```yaml
+record_id: SA-M4-W7-BirkhoffVonNeumann-v1
+audit_kind: catalog_entry
+entry_id: M4-W7-BirkhoffVonNeumann
+module: FormalChem/Foundations/BirkhoffVonNeumann.lean
+watched_files:
+- FormalChem/Foundations/BirkhoffVonNeumann.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Foundations.BirkhoffVonNeumann.hallCondition
+- FormalChem.Foundations.BirkhoffVonNeumann.existsPositivePermutation
+- FormalChem.Foundations.BirkhoffVonNeumann.existsMatchingSubtraction
+- FormalChem.Foundations.BirkhoffVonNeumann.scaledPermutationDecomposition
+- FormalChem.Foundations.BirkhoffVonNeumann.convexCombination
+- FormalChem.Foundations.BirkhoffVonNeumann.polytope_eq_convexHull
+- FormalChem.Foundations.BirkhoffVonNeumann.entry_mem_unitInterval
+- FormalChem.Foundations.BirkhoffVonNeumann.permutation_extreme
+- FormalChem.Foundations.BirkhoffVonNeumann.extremePoints_eq_permutations
+- FormalChem.Foundations.BirkhoffVonNeumann.weightedPermutations_mem
+- FormalChem.Foundations.BirkhoffVonNeumann.linearValue_eq_average
+- FormalChem.Foundations.BirkhoffVonNeumann.linearUpperBound_iff
+- FormalChem.Foundations.BirkhoffVonNeumann.linearMaximum
+- FormalChem.Foundations.BirkhoffVonNeumann.linearMinimum
+- FormalChem.Foundations.BirkhoffVonNeumann.average_eq_bound_iff
+- FormalChem.Foundations.BirkhoffVonNeumann.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。另有目录未列的公开辅助定理 `modelAssumptions_bridge`（`FormalChem/Foundations/BirkhoffVonNeumann.lean:129`），因此整文件公开定理集合比本条登记多一项。
+- **`checks.premises`**：`FormalChem/Foundations/BirkhoffVonNeumann.lean:25–33` 假设条目非负且行列和给定。`FormalChem/Foundations/BirkhoffVonNeumann.lean:245–246` 提供一维见证；二维全 1/2 方阵给出两个不同置换各占一半的非平凡例子。`FormalChem/Foundations/BirkhoffVonNeumann.lean:104–113` 单独处理空指标、零边际与正边际。
+- **`checks.strength`**：`FormalChem/Foundations/BirkhoffVonNeumann.lean:46–78` 由 Hall 条件得到正匹配，每次扣除最小匹配权后支集严格缩小。`FormalChem/Foundations/BirkhoffVonNeumann.lean:101–125` 递归得到总权重为 s 或 1 的表示。`FormalChem/Foundations/BirkhoffVonNeumann.lean:135–137`、`FormalChem/Foundations/BirkhoffVonNeumann.lean:152–171` 证明凸包等式和极点等式，`FormalChem/Foundations/BirkhoffVonNeumann.lean:179–194` 给出逆向可行性和目标上界等价，`FormalChem/Foundations/BirkhoffVonNeumann.lean:204–222` 给出极值及等号条件。
+- **`boundaries`**：有限实双方阵。结论给出置换分解的存在，通常有多种分解；对线性目标，总能选一个置换达到最优。
+- **`evidence`**：目录条目 `M4-W7-BirkhoffVonNeumann`（`Birkhoff-von Neumann theorem on doubly stochastic matrices`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.BirkhoffVonNeumann \
+  FormalChem.Foundations.BirkhoffVonNeumann.hallCondition FormalChem.Foundations.BirkhoffVonNeumann.existsPositivePermutation FormalChem.Foundations.BirkhoffVonNeumann.existsMatchingSubtraction \
+  FormalChem.Foundations.BirkhoffVonNeumann.scaledPermutationDecomposition FormalChem.Foundations.BirkhoffVonNeumann.convexCombination FormalChem.Foundations.BirkhoffVonNeumann.polytope_eq_convexHull \
+  FormalChem.Foundations.BirkhoffVonNeumann.entry_mem_unitInterval FormalChem.Foundations.BirkhoffVonNeumann.permutation_extreme FormalChem.Foundations.BirkhoffVonNeumann.extremePoints_eq_permutations \
+  FormalChem.Foundations.BirkhoffVonNeumann.weightedPermutations_mem FormalChem.Foundations.BirkhoffVonNeumann.linearValue_eq_average FormalChem.Foundations.BirkhoffVonNeumann.linearUpperBound_iff \
+  FormalChem.Foundations.BirkhoffVonNeumann.linearMaximum FormalChem.Foundations.BirkhoffVonNeumann.linearMinimum FormalChem.Foundations.BirkhoffVonNeumann.average_eq_bound_iff \
+  FormalChem.Foundations.BirkhoffVonNeumann.modelAssumptions_nonempty
+```
+
+### SA-M4-W7-SylvesterInertia-v1
+
+```yaml
+record_id: SA-M4-W7-SylvesterInertia-v1
+audit_kind: catalog_entry
+entry_id: M4-W7-SylvesterInertia
+module: FormalChem/Foundations/SylvesterInertia.lean
+watched_files:
+- FormalChem/Foundations/SylvesterInertia.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Foundations.SylvesterInertia.quadraticForm_congruence
+- FormalChem.Foundations.SylvesterInertia.positiveIndex_isGreatest
+- FormalChem.Foundations.SylvesterInertia.negativeIndex_isGreatest
+- FormalChem.Foundations.SylvesterInertia.inertia_congruence
+- FormalChem.Foundations.SylvesterInertia.inertia_dimension
+- FormalChem.Foundations.SylvesterInertia.inertia_diagonal
+- FormalChem.Foundations.SylvesterInertia.positiveIndex_eq_eigenvalueCount
+- FormalChem.Foundations.SylvesterInertia.negativeIndex_eq_eigenvalueCount
+- FormalChem.Foundations.SylvesterInertia.nullity_eq_zeroEigenvalueCount
+- FormalChem.Foundations.SylvesterInertia.eigenvalueCounts_congruence
+- FormalChem.Foundations.SylvesterInertia.exists_signDiagonal
+- FormalChem.Foundations.SylvesterInertia.posDef_iff_leadingMinors
+- FormalChem.Foundations.SylvesterInertia.morseIndex_congruence
+- FormalChem.Foundations.SylvesterInertia.minimumCurvature_congruence
+- FormalChem.Foundations.SylvesterInertia.stationaryHessian_coordinateChange
+- FormalChem.Foundations.SylvesterInertia.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。另有目录未列的公开辅助定理 `modelAssumptions_bridge`（`FormalChem/Foundations/SylvesterInertia.lean:294`），因此整文件公开定理集合比本条登记多一项。
+- **`checks.premises`**：`FormalChem/Foundations/SylvesterInertia.lean:28–36` 从二次型定义三项惯性与 Morse 指数。取 A=diag(1,−1,0)、P=I 可检验三个指标同时非零。`FormalChem/Foundations/SylvesterInertia.lean:288–291` 只要求 A 对称、P 可逆、B=PᵀAP；`FormalChem/Foundations/SylvesterInertia.lean:303` 给出单位阵见证。V 为二次函数、g 为恒等映射可满足 `FormalChem/Foundations/SylvesterInertia.lean:252–255` 的驻点假设。
+- **`checks.strength`**：`FormalChem/Foundations/SylvesterInertia.lean:50–69` 证明最大正、负子空间及其维数恒等式。`FormalChem/Foundations/SylvesterInertia.lean:79–111` 连接对角和特征值重数。`FormalChem/Foundations/SylvesterInertia.lean:151–155` 构造取值 −1,0,1 的合同标准形并给出符号计数唯一性；要用作任意两矩阵合同 iff 惯性相等，还须按符号排列并复合换基。`FormalChem/Foundations/SylvesterInertia.lean:228–231` 是首要子式判据，`FormalChem/Foundations/SylvesterInertia.lean:252–260` 用二阶可微性和驻点条件导出实际 Hessian 的合同公式。
+- **`boundaries`**：有限实对称矩阵的合同分类；驻点曲率结论给出 Morse 指数及正定性的坐标不变性。
+- **`evidence`**：目录条目 `M4-W7-SylvesterInertia`（`Sylvester law of inertia and quadratic form classification`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.SylvesterInertia \
+  FormalChem.Foundations.SylvesterInertia.quadraticForm_congruence FormalChem.Foundations.SylvesterInertia.positiveIndex_isGreatest FormalChem.Foundations.SylvesterInertia.negativeIndex_isGreatest \
+  FormalChem.Foundations.SylvesterInertia.inertia_congruence FormalChem.Foundations.SylvesterInertia.inertia_dimension FormalChem.Foundations.SylvesterInertia.inertia_diagonal \
+  FormalChem.Foundations.SylvesterInertia.positiveIndex_eq_eigenvalueCount FormalChem.Foundations.SylvesterInertia.negativeIndex_eq_eigenvalueCount FormalChem.Foundations.SylvesterInertia.nullity_eq_zeroEigenvalueCount \
+  FormalChem.Foundations.SylvesterInertia.eigenvalueCounts_congruence FormalChem.Foundations.SylvesterInertia.exists_signDiagonal FormalChem.Foundations.SylvesterInertia.posDef_iff_leadingMinors \
+  FormalChem.Foundations.SylvesterInertia.morseIndex_congruence FormalChem.Foundations.SylvesterInertia.minimumCurvature_congruence FormalChem.Foundations.SylvesterInertia.stationaryHessian_coordinateChange \
+  FormalChem.Foundations.SylvesterInertia.modelAssumptions_nonempty
+```
+
+### SA-M4-W6-FirstLawCycle-v1
+
+```yaml
+record_id: SA-M4-W6-FirstLawCycle-v1
+audit_kind: catalog_entry
+entry_id: M4-W6-FirstLawCycle
+module: FormalChem/Thermodynamics/FirstLawCycle.lean
+watched_files:
+- FormalChem/Thermodynamics/FirstLawCycle.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Thermodynamics.FirstLawCycle.balance_append
+- FormalChem.Thermodynamics.FirstLawCycle.cycle_heat_add_workOn
+- FormalChem.Thermodynamics.FirstLawCycle.balance_return
+- FormalChem.Thermodynamics.FirstLawCycle.balance_path_independent
+- FormalChem.Thermodynamics.FirstLawCycle.internalEnergy_self
+- FormalChem.Thermodynamics.FirstLawCycle.internalEnergy_difference
+- FormalChem.Thermodynamics.FirstLawCycle.internalEnergy_change_reference
+- FormalChem.Thermodynamics.FirstLawCycle.balance_zero_iff_energy_eq
+- FormalChem.Thermodynamics.FirstLawCycle.internalEnergy_unique_up_to_constant
+- FormalChem.Thermodynamics.FirstLawCycle.heat_difference_eq_work_difference
+- FormalChem.Thermodynamics.FirstLawCycle.adiabatic_work_eq_energy_decrease
+- FormalChem.Thermodynamics.FirstLawCycle.adiabatic_work_unique
+- FormalChem.Thermodynamics.FirstLawCycle.adiabatic_cycle_work_zero
+- FormalChem.Thermodynamics.FirstLawCycle.adiabatic_work_from_other_path
+- FormalChem.Thermodynamics.FirstLawCycle.internalEnergy_hasFDerivAt
+- FormalChem.Thermodynamics.FirstLawCycle.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 与 `FormalChem/Thermodynamics/FirstLawCycle.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:3294`。
+- **`checks.premises`**：`FirstLawCycle.lean:29–44` 给出过程、拼接、传递量可加、相互可达和循环能量平衡。`FirstLawCycle.lean:47–53` 的热和功可随路径同时变化，净差等于端点差。
+- **`checks.strength`**：`FirstLawCycle.lean:67`、`FirstLawCycle.lean:70` 的功符号给出 ΔU=Q−W_by。`FirstLawCycle.lean:85`、`FirstLawCycle.lean:90` 用同一返回段证明路径无关，`FirstLawCycle.lean:102`、`FirstLawCycle.lean:119` 证明势差及加常数唯一性，`FirstLawCycle.lean:153` 额外要求端点可微。未注册的 `FirstLawCycle.lean:167` 将存在性、归一化和唯一性合并。
+- **`boundaries`**：闭系统中相互可达的状态。返回过程可以不逆转原过程。
+- **`evidence`**：目录条目 `M4-W6-FirstLawCycle`（`First law, cyclic processes and path independence of internal energy`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.FirstLawCycle \
+  FormalChem.Thermodynamics.FirstLawCycle.balance_append FormalChem.Thermodynamics.FirstLawCycle.cycle_heat_add_workOn FormalChem.Thermodynamics.FirstLawCycle.balance_return \
+  FormalChem.Thermodynamics.FirstLawCycle.balance_path_independent FormalChem.Thermodynamics.FirstLawCycle.internalEnergy_self FormalChem.Thermodynamics.FirstLawCycle.internalEnergy_difference \
+  FormalChem.Thermodynamics.FirstLawCycle.internalEnergy_change_reference FormalChem.Thermodynamics.FirstLawCycle.balance_zero_iff_energy_eq FormalChem.Thermodynamics.FirstLawCycle.internalEnergy_unique_up_to_constant \
+  FormalChem.Thermodynamics.FirstLawCycle.heat_difference_eq_work_difference FormalChem.Thermodynamics.FirstLawCycle.adiabatic_work_eq_energy_decrease FormalChem.Thermodynamics.FirstLawCycle.adiabatic_work_unique \
+  FormalChem.Thermodynamics.FirstLawCycle.adiabatic_cycle_work_zero FormalChem.Thermodynamics.FirstLawCycle.adiabatic_work_from_other_path FormalChem.Thermodynamics.FirstLawCycle.internalEnergy_hasFDerivAt \
+  FormalChem.Thermodynamics.FirstLawCycle.modelAssumptions_nonempty
+```
+
+### SA-M4-W10-DopplerBroadening-v1
+
+```yaml
+record_id: SA-M4-W10-DopplerBroadening-v1
+audit_kind: catalog_entry
+entry_id: M4-W10-DopplerBroadening
+module: FormalChem/SpectroscopyAndPhotochemistry/DopplerBroadening.lean
+watched_files:
+- Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean
+- FormalChem/SpectroscopyAndPhotochemistry/DopplerBroadening.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_eq_velocityDensity
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.doppler_changeOfVariables
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_integral
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_symmetric
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_unique_peak
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_halfMaximum_iff
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_eq
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_temperature_scale
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_mass_scale
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_molar
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_convolution
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_integral
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_symmetric
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_tendsto_gaussian
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_tendsto_lorentzian
+- FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/DopplerBroadening.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:3538，此条没有 notes 字段。
+- **`checks.premises`**：DopplerBroadening.lean:59、DopplerBroadening.lean:274 有全 1 参数实例。DopplerBroadening.lean:102 对任意 q 及任意 k,T,m 成立，若被积函数不可积，Bochner 积分可取默认零；将该式解释为有限期望需可积性。
+- **`checks.strength`**：DopplerBroadening.lean:92 给带 Jacobian 的轴向高斯推前。DopplerBroadening.lean:121、DopplerBroadening.lean:134、DopplerBroadening.lean:145 确立归一化、唯一峰与半高点。DopplerBroadening.lean:189 是卷积定义，独立结果 DopplerBroadening.lean:192、DopplerBroadening.lean:231、DopplerBroadening.lean:247 给出面积与两个单侧零宽极限。DopplerBroadening.lean:262 汇总结果。RotationalSpectrum.lean:54 是直接导入的转子模型，此处未调用其转动线位置公式。
+- **`boundaries`**：一维 Maxwell 速度边缘分布与线性非相对论 Doppler 映射作为模型输入，频率轴取全实线，物理宽度取正。
+- **`evidence`**：目录条目 `M4-W10-DopplerBroadening`（`Doppler broadening, Gaussian line shape and the Voigt profile`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening \
+  FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_eq_velocityDensity FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.doppler_changeOfVariables FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_integral \
+  FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_symmetric FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_unique_peak FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.dopplerLine_halfMaximum_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_eq FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_temperature_scale FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_mass_scale \
+  FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.fwhm_molar FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_convolution FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_integral \
+  FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_symmetric FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_tendsto_gaussian FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.voigt_tendsto_lorentzian \
+  FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening.modelAssumptions_nonempty
+```
+
+### SA-M4-W8-DensityOfStates-v1
+
+```yaml
+record_id: SA-M4-W8-DensityOfStates-v1
+audit_kind: catalog_entry
+entry_id: M4-W8-DensityOfStates
+module: FormalChem/StatisticalMechanics/DensityOfStates.lean
+watched_files:
+- FormalChem/StatisticalMechanics/DensityOfStates.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.StatisticalMechanics.DensityOfStates.kineticSublevel_eq_ball
+- FormalChem.StatisticalMechanics.DensityOfStates.freeParticleCount_eq
+- FormalChem.StatisticalMechanics.DensityOfStates.freeParticleDensity_eq
+- FormalChem.StatisticalMechanics.DensityOfStates.freeParticleDensity_three
+- FormalChem.StatisticalMechanics.DensityOfStates.canonicalPartition_eq_laplace
+- FormalChem.StatisticalMechanics.DensityOfStates.partition_convolution
+- FormalChem.StatisticalMechanics.DensityOfStates.partition_pos
+- FormalChem.StatisticalMechanics.DensityOfStates.partition_hasDerivAt
+- FormalChem.StatisticalMechanics.DensityOfStates.meanEnergy_eq_neg_deriv_logPartition
+- FormalChem.StatisticalMechanics.DensityOfStates.energyVariance_eq_second_deriv_logPartition
+- FormalChem.StatisticalMechanics.DensityOfStates.logPartition_second_deriv_nonneg
+- FormalChem.StatisticalMechanics.DensityOfStates.logPartition_convexOn
+- FormalChem.StatisticalMechanics.DensityOfStates.powerLawPartition_eq
+- FormalChem.StatisticalMechanics.DensityOfStates.powerLawPartition_pos
+- FormalChem.StatisticalMechanics.DensityOfStates.freeParticlePartition_eq
+- FormalChem.StatisticalMechanics.DensityOfStates.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/DensityOfStates.lean`，命名空间 `FormalChem.StatisticalMechanics.DensityOfStates`。
+- **`checks.premises`**：`DensityOfStates.lean:78–88` 取正能量半轴上的加权 Lebesgue 测度，`DensityOfStates.lean:103` 对两个变换明确要求可积，`DensityOfStates.lean:126–135` 在指数可积域内部求导。`DensityOfStates.lean:145–165` 的独立结论允许 g≡0，此时 Z=0、均值 0/0、log 0 都按 Lean 约定取值。物理模型 `DensityOfStates.lean:200–220` 排除零测度，给出 g≡1、β=1 的见证。
+- **`checks.strength`**：`DensityOfStates.lean:31–72` 从动量球体积求连续计数和能量导数，`DensityOfStates.lean:88`、`DensityOfStates.lean:103`、`DensityOfStates.lean:176–189` 给出 Laplace、卷积与 Gamma 计算。`DensityOfStates.lean:222` 的模型组合结论才同时保证归一化和矩的概率解释。
+- **`boundaries`**：单个无自旋粒子的连续相空间计数，能量密度在 E>0 使用。盒中离散本征值计数和边界修正超出本条。
+- **`evidence`**：目录条目 `M4-W8-DensityOfStates`（`Density of states and the Laplace transform relation to the partition function`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.DensityOfStates \
+  FormalChem.StatisticalMechanics.DensityOfStates.kineticSublevel_eq_ball FormalChem.StatisticalMechanics.DensityOfStates.freeParticleCount_eq FormalChem.StatisticalMechanics.DensityOfStates.freeParticleDensity_eq \
+  FormalChem.StatisticalMechanics.DensityOfStates.freeParticleDensity_three FormalChem.StatisticalMechanics.DensityOfStates.canonicalPartition_eq_laplace FormalChem.StatisticalMechanics.DensityOfStates.partition_convolution \
+  FormalChem.StatisticalMechanics.DensityOfStates.partition_pos FormalChem.StatisticalMechanics.DensityOfStates.partition_hasDerivAt FormalChem.StatisticalMechanics.DensityOfStates.meanEnergy_eq_neg_deriv_logPartition \
+  FormalChem.StatisticalMechanics.DensityOfStates.energyVariance_eq_second_deriv_logPartition FormalChem.StatisticalMechanics.DensityOfStates.logPartition_second_deriv_nonneg FormalChem.StatisticalMechanics.DensityOfStates.logPartition_convexOn \
+  FormalChem.StatisticalMechanics.DensityOfStates.powerLawPartition_eq FormalChem.StatisticalMechanics.DensityOfStates.powerLawPartition_pos FormalChem.StatisticalMechanics.DensityOfStates.freeParticlePartition_eq \
+  FormalChem.StatisticalMechanics.DensityOfStates.modelAssumptions_nonempty
+```
+
+### SA-M4-W8-KineticTheory-v1
+
+```yaml
+record_id: SA-M4-W8-KineticTheory-v1
+audit_kind: catalog_entry
+entry_id: M4-W8-KineticTheory
+module: FormalChem/StatisticalMechanics/KineticTheory.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- FormalChem/StatisticalMechanics/KineticTheory.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.StatisticalMechanics.KineticTheory.radial_reduction
+- FormalChem.StatisticalMechanics.KineticTheory.speedDensity_normalized
+- FormalChem.StatisticalMechanics.KineticTheory.velocityDensity_normalized
+- FormalChem.StatisticalMechanics.KineticTheory.maxwell_stationary
+- FormalChem.StatisticalMechanics.KineticTheory.meanSpeed_eq
+- FormalChem.StatisticalMechanics.KineticTheory.meanSquareSpeed_eq
+- FormalChem.StatisticalMechanics.KineticTheory.rmsSpeed_eq
+- FormalChem.StatisticalMechanics.KineticTheory.speedDensity_hasDerivAt
+- FormalChem.StatisticalMechanics.KineticTheory.mostProbableSpeed_unique
+- FormalChem.StatisticalMechanics.KineticTheory.meanToMode_ratio
+- FormalChem.StatisticalMechanics.KineticTheory.characteristicSpeeds_ordered
+- FormalChem.StatisticalMechanics.KineticTheory.entropy_maximal
+- FormalChem.StatisticalMechanics.KineticTheory.relativeVelocityDensity_eq
+- FormalChem.StatisticalMechanics.KineticTheory.collisionFrequency_eq
+- FormalChem.StatisticalMechanics.KineticTheory.meanFreePath_eq
+- FormalChem.StatisticalMechanics.KineticTheory.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/KineticTheory.lean`，命名空间 `FormalChem.StatisticalMechanics.KineticTheory`。
+- **`checks.premises`**：`KineticTheory.lean:51–65` 有单位正参数见证；热系数 b=m/(2kT)>0。`KineticTheory.lean:74` 的一般径向恒等式采用总化积分，归一化和所用矩另经 Gaussian/Gamma 计算（`KineticTheory.lean:89–117`、`KineticTheory.lean:144–177`）。弹性散射逐点抵消增益与损失（`KineticTheory.lean:121–142`）；`KineticTheory.lean:270` 对竞争密度明确列出质量、能量、熵可积性。
+- **`checks.strength`**：`KineticTheory.lean:190` 与 `KineticTheory.lean:235` 确定最概然速率和三种特征速率的次序；`KineticTheory.lean:302` 由独立 Maxwell 速度计算相对速度密度，`KineticTheory.lean:327–353` 用截面 πd² 得到标记分子的 1/(√2 nπd²)。`KineticTheory.lean:325` 的双种群计数约定避免同一无序粒子对的二重计数歧义。Gaussian 归一化见 `Equipartition.lean:58`、105。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：三维经典单原子气体，在静止系采用独立入射速度与弹性硬球碰撞。稀薄条件是模型的物理适用范围，代码的正参数恒等式覆盖更广。
+- **`evidence`**：目录条目 `M4-W8-KineticTheory`（`Kinetic theory, Maxwell velocity distribution and collision frequency`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.KineticTheory \
+  FormalChem.StatisticalMechanics.KineticTheory.radial_reduction FormalChem.StatisticalMechanics.KineticTheory.speedDensity_normalized FormalChem.StatisticalMechanics.KineticTheory.velocityDensity_normalized \
+  FormalChem.StatisticalMechanics.KineticTheory.maxwell_stationary FormalChem.StatisticalMechanics.KineticTheory.meanSpeed_eq FormalChem.StatisticalMechanics.KineticTheory.meanSquareSpeed_eq \
+  FormalChem.StatisticalMechanics.KineticTheory.rmsSpeed_eq FormalChem.StatisticalMechanics.KineticTheory.speedDensity_hasDerivAt FormalChem.StatisticalMechanics.KineticTheory.mostProbableSpeed_unique \
+  FormalChem.StatisticalMechanics.KineticTheory.meanToMode_ratio FormalChem.StatisticalMechanics.KineticTheory.characteristicSpeeds_ordered FormalChem.StatisticalMechanics.KineticTheory.entropy_maximal \
+  FormalChem.StatisticalMechanics.KineticTheory.relativeVelocityDensity_eq FormalChem.StatisticalMechanics.KineticTheory.collisionFrequency_eq FormalChem.StatisticalMechanics.KineticTheory.meanFreePath_eq \
+  FormalChem.StatisticalMechanics.KineticTheory.modelAssumptions_nonempty
+```
+
+### SA-M4-W8-AdsorptionRelaxation-v1
+
+```yaml
+record_id: SA-M4-W8-AdsorptionRelaxation-v1
+audit_kind: catalog_entry
+entry_id: M4-W8-AdsorptionRelaxation
+module: FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.desorption_le_rate
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.rate_strictMono_pressure
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_iff_zero_flux
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_eq_langmuir
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_mem_unitInterval
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.netFlux_eq_centered
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_formula
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.existsUnique_solution
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_isGlobalForwardSolution
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_monotone_from_below
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_antitone_from_above
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_tendsto_equilibrium
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_mem_unitInterval
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_iff
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_strictAntiOn_pressure
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 逐一匹配，7 个禁用词均为 0。反向差集为 `FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.modelAssumptions_bridge`（`FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean:183`）。
+- **`checks.premises`**：`FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean:25`、`FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean:34` 给出覆盖度 ODE、正速率和非负定压。`FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean:188` 用 ka=kd=p=1、初始覆盖度 1/4 构造非平衡解；`FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean:170` 要求初值异于平衡点才有唯一 e 倍松弛时间。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：将模块中已证明并被注释引用的 `modelAssumptions_bridge` 补入 `formalization.yaml` 登记清单（或同步对齐模块注释）。 `FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean:62` 将零通量覆盖度与 Langmuir 等温式关联。`FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean:85`、`FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean:106` 用积分因子得到显式解及唯一性；`FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean:146`、`FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean:153`、`FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean:170` 推出趋近平衡、正向区间不变与松弛时间。
+- **`boundaries`**：等价且独立的位点、恒定压力及恒定速率。物理覆盖度的区间保持是正时间结论。
+- **`evidence`**：目录条目 `M4-W8-AdsorptionRelaxation`（`Adsorption-desorption relaxation kinetics`，领域 `SurfaceAndCatalysis`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation \
+  FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.desorption_le_rate FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.rate_strictMono_pressure FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_iff_zero_flux \
+  FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_eq_langmuir FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_mem_unitInterval FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.netFlux_eq_centered \
+  FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_formula FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.existsUnique_solution FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_isGlobalForwardSolution \
+  FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_monotone_from_below FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_antitone_from_above FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_tendsto_equilibrium \
+  FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_mem_unitInterval FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_iff FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_strictAntiOn_pressure \
+  FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.modelAssumptions_nonempty
+```
+
+### SA-M4-W8-AdsorptionVanHoff-v1
+
+```yaml
+record_id: SA-M4-W8-AdsorptionVanHoff-v1
+audit_kind: catalog_entry
+entry_id: M4-W8-AdsorptionVanHoff
+module: FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- Chemlib/Thermodynamics/LegendreStability.lean
+- FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.fixedState_gibbs_difference
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_of_freeEnergy_balance
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_eq_exp
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.logEquilibriumConstant_hasDerivAt
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_intervalIntegral
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_log_ratio
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_hasDerivAt
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_strictAntiOn
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isobarCoverage_hasDerivAt
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isobarCoverage_strictAntiOn
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isosterePressure_pos
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.coverage_eq_iff_pressure_eq_isostere
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.logIsosterePressure_hasDerivAt
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_eq_neg_enthalpy
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_independent_of_coverage
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 逐一匹配，7 个禁用词均为 0。反向差集为 `FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.ModelAssumptions.gasConstant_pos`（`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:40`）、`FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.modelAssumptions_bridge`（`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:195`）。
+- **`checks.premises`**：`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:32` 明示 H<0、p>0 和继承的 R>0，`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:203` 给出实例。`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:85`、`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:107` 对焓的符号没有限制，`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:121` 的随升温而严格下降的响应要求放热；`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:182` 的热效应结论限于正温及内点覆盖度。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：修订 `AdsorptionVanHoff.lean:21` 注释，区分物理解释区间 `θ ∈ (0, 1)` 与 Lean 实对数 `log(-x) = log(x)` 下的代数表达式成立。 `FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:65` 从自由能平衡求 K，`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:85`、`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:97`、`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:107` 分别给出微分、积分与温度比值形式。`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:21` 将排除区间与公式失效混为一谈。例如 θ=2 时 `FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:50` 的 odds=−2，Lean 的实对数满足 log(−x)=log(x)。在 R,T>0 时 log|−2/K| 的导数仍为 −H/(RT²)，`FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean:53` 定义的热仍等于 −H。这个代数反例不具有物理等量线的解释。
+- **`boundaries`**：恒定标准焓和熵、相对压力与分子型 Langmuir 平衡。物理等量线要求 0<θ<1，超出区间的 Lean 表达式仍可能满足个别恒等式。
+- **`evidence`**：目录条目 `M4-W8-AdsorptionVanHoff`（`van 't Hoff temperature dependence of adsorption equilibrium`，领域 `SurfaceAndCatalysis`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff \
+  FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.fixedState_gibbs_difference FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_of_freeEnergy_balance FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_eq_exp \
+  FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.logEquilibriumConstant_hasDerivAt FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_intervalIntegral FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_log_ratio \
+  FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_hasDerivAt FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_strictAntiOn FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isobarCoverage_hasDerivAt \
+  FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isobarCoverage_strictAntiOn FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isosterePressure_pos FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.coverage_eq_iff_pressure_eq_isostere \
+  FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.logIsosterePressure_hasDerivAt FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_eq_neg_enthalpy FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_independent_of_coverage \
+  FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.modelAssumptions_nonempty
+```
+
+### SA-M4-W8-Deactivation-v1
+
+```yaml
+record_id: SA-M4-W8-Deactivation-v1
+audit_kind: catalog_entry
+entry_id: M4-W8-Deactivation
+module: FormalChem/SurfaceAndCatalysis/Deactivation.lean
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- FormalChem/SurfaceAndCatalysis/Deactivation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_exp_solution
+- FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_unique
+- FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_forwardSolution
+- FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_strictAnti
+- FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_halfLife_iff
+- FormalChem.SurfaceAndCatalysis.Deactivation.secondOrder_solution
+- FormalChem.SurfaceAndCatalysis.Deactivation.secondOrder_unique
+- FormalChem.SurfaceAndCatalysis.Deactivation.conversion_of_balance
+- FormalChem.SurfaceAndCatalysis.Deactivation.exitConversion_strictAnti
+- FormalChem.SurfaceAndCatalysis.Deactivation.cumulativeYield_eq
+- FormalChem.SurfaceAndCatalysis.Deactivation.cumulativeYield_strictAnti
+- FormalChem.SurfaceAndCatalysis.Deactivation.cumulativeYield_tendsto
+- FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_iff_reciprocalTemperature
+- FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_feasible_iff
+- FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_temperature_strictMono
+- FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 逐一匹配，7 个禁用词均为 0。反向差集为 `FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_bridge`（`FormalChem/SurfaceAndCatalysis/Deactivation.lean:205`）。
+- **`checks.premises`**：`FormalChem/SurfaceAndCatalysis/Deactivation.lean:27` 以单位新鲜活性和一阶导数律为输入；`FormalChem/SurfaceAndCatalysis/Deactivation.lean:32` 对任意实 k 构造解，衰减与半衰期使用 k>0（`FormalChem/SurfaceAndCatalysis/Deactivation.lean:61`、`FormalChem/SurfaceAndCatalysis/Deactivation.lean:68`）。`FormalChem/SurfaceAndCatalysis/Deactivation.lean:212` 取 k=1。`FormalChem/SurfaceAndCatalysis/Deactivation.lean:110` 额外使用准稳态反应器衡算。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：将模块中已证明并被注释引用的 `modelAssumptions_bridge` 补入 `formalization.yaml` 登记清单（或同步对齐模块注释）。 `FormalChem/SurfaceAndCatalysis/Deactivation.lean:38`、`FormalChem/SurfaceAndCatalysis/Deactivation.lean:85` 分别给出一阶及二阶衰减的唯一解。`FormalChem/SurfaceAndCatalysis/Deactivation.lean:129`、`FormalChem/SurfaceAndCatalysis/Deactivation.lean:147` 得定浓度累积产量及其极限；`FormalChem/SurfaceAndCatalysis/Deactivation.lean:157`、`FormalChem/SurfaceAndCatalysis/Deactivation.lean:178` 给出 Arrhenius 补温公式及正温解的充要条件。
+- **`boundaries`**：时间从新鲜催化剂开始。出口转化率采用准稳态衡算，单独的累积产量计算固定反应物浓度；补温计算固定失活常数。
+- **`evidence`**：目录条目 `M4-W8-Deactivation`（`First-order catalyst deactivation and time on stream`，领域 `SurfaceAndCatalysis`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.Deactivation \
+  FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_exp_solution FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_unique FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_forwardSolution \
+  FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_strictAnti FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_halfLife_iff FormalChem.SurfaceAndCatalysis.Deactivation.secondOrder_solution \
+  FormalChem.SurfaceAndCatalysis.Deactivation.secondOrder_unique FormalChem.SurfaceAndCatalysis.Deactivation.conversion_of_balance FormalChem.SurfaceAndCatalysis.Deactivation.exitConversion_strictAnti \
+  FormalChem.SurfaceAndCatalysis.Deactivation.cumulativeYield_eq FormalChem.SurfaceAndCatalysis.Deactivation.cumulativeYield_strictAnti FormalChem.SurfaceAndCatalysis.Deactivation.cumulativeYield_tendsto \
+  FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_iff_reciprocalTemperature FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_feasible_iff FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_temperature_strictMono \
+  FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_nonempty
+```
+
+### SA-M4-W10-LangmuirHinshelwood-v1
+
+```yaml
+record_id: SA-M4-W10-LangmuirHinshelwood-v1
+audit_kind: catalog_entry
+entry_id: M4-W10-LangmuirHinshelwood
+module: FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean
+watched_files:
+- Chemlib/SurfaceAndCatalysis/CompetitiveLangmuir.lean
+- FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq_of_siteBalance
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_pos
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_hasDerivAt
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictMonoOn
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictAntiOn
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_at_optimalPressure
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_maximal_iff
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.coverage1_at_optimalPressure
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_at_optimalPressure
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_quarter
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_eq
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_low
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_at_optimalPressure
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_high
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 逐一匹配，7 个禁用词均为 0。反向差集为 `FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.modelAssumptions_bridge`（`FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:203`）。
+- **`checks.premises`**：`FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:24` 明示速率决定步为 kθAθB，`FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:33` 给出正吸附常数与 pB>0。`FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:210` 的参数见证与 `FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:54` 的通量衡算相容，例如令各脱附速率为 1，并用归一化空位确定覆盖度。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：将模块中已证明并被注释引用的 `modelAssumptions_bridge` 补入 `formalization.yaml` 登记清单（或同步对齐模块注释）。 `FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:54` 从两个通量平衡与位点守恒给出双分母速率；`FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:69`、`FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:115` 定位唯一最优压力，`FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:133` 得 θA=1/2，`FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:149` 得严格 k/4 界。`FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:160`、`FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:166`、`FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean:189` 给出压力弹性及两端极限。
+- **`boundaries`**：单一位点类型、两种竞争吸附物与单个表面反应决定步；压力扫描固定另一反应物分压。
+- **`evidence`**：目录条目 `M4-W10-LangmuirHinshelwood`（`Langmuir-Hinshelwood bimolecular surface kinetics`，领域 `SurfaceAndCatalysis`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood \
+  FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq_of_siteBalance FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_pos \
+  FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_hasDerivAt FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictMonoOn FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictAntiOn \
+  FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_at_optimalPressure FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_maximal_iff FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.coverage1_at_optimalPressure \
+  FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_at_optimalPressure FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_quarter FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_eq \
+  FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_low FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_at_optimalPressure FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_high \
+  FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.modelAssumptions_nonempty
+```
+
+### SA-M4-W8-SiteBlocking-v1
+
+```yaml
+record_id: SA-M4-W8-SiteBlocking-v1
+audit_kind: catalog_entry
+entry_id: M4-W8-SiteBlocking
+module: FormalChem/SurfaceAndCatalysis/SiteBlocking.lean
+watched_files:
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/SurfaceAndCatalysis/CompetitiveLangmuir.lean
+- FormalChem/SurfaceAndCatalysis/SiteBlocking.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.accessibleSites_of_conservation
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_eq
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisoningFactor_eq
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_coverage
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_endpoints
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_pos_iff
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_size
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictMono_poisonPressure
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictAnti_reactantPressure
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictMono_reactantPressure
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumPoisoningFactor_eq
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_eq
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_gt
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 逐一匹配，7 个禁用词均为 0。反向差集为 `FormalChem.SurfaceAndCatalysis.SiteBlocking.modelAssumptions_bridge`（`FormalChem/SurfaceAndCatalysis/SiteBlocking.lean:175`）。
+- **`checks.premises`**：`FormalChem/SurfaceAndCatalysis/SiteBlocking.lean:29` 将独立可用性编码为逐位点递推。`FormalChem/SurfaceAndCatalysis/SiteBlocking.lean:34` 给出正吸附、脱附和进料参数、两种物种与空位的衡算；`FormalChem/SurfaceAndCatalysis/SiteBlocking.lean:198` 用各覆盖度及空位均为 1/3、两位点反应作见证。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：将模块中已证明并被注释引用的 `modelAssumptions_bridge` 补入 `formalization.yaml` 登记清单（或同步对齐模块注释）。 `FormalChem/SurfaceAndCatalysis/SiteBlocking.lean:57` 是递推的幂公式；`FormalChem/SurfaceAndCatalysis/SiteBlocking.lean:98` 从通量和位点平衡得毒物覆盖度，`FormalChem/SurfaceAndCatalysis/SiteBlocking.lean:128`、`FormalChem/SurfaceAndCatalysis/SiteBlocking.lean:137` 证明固定清洁速率下的相反压力效应。`FormalChem/SurfaceAndCatalysis/SiteBlocking.lean:158`、`FormalChem/SurfaceAndCatalysis/SiteBlocking.lean:165` 另由 Arrhenius 势垒降低得到定覆盖度提速。
+- **`boundaries`**：几何阻塞采用独立位点。促进计算固定前因子、覆盖度和温度，未把电子促进推导为毒物压力变化的结果。
+- **`evidence`**：目录条目 `M4-W8-SiteBlocking`（`Site blocking by poisons and promoters`，领域 `SurfaceAndCatalysis`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.SiteBlocking \
+  FormalChem.SurfaceAndCatalysis.SiteBlocking.accessibleSites_of_conservation FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_eq FormalChem.SurfaceAndCatalysis.SiteBlocking.poisoningFactor_eq \
+  FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_coverage FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_endpoints FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_pos_iff \
+  FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_size FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictMono_poisonPressure \
+  FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictAnti_reactantPressure FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictMono_reactantPressure \
+  FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumPoisoningFactor_eq FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_eq FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_gt \
+  FormalChem.SurfaceAndCatalysis.SiteBlocking.modelAssumptions_nonempty
+```
+
+### SA-M4-W8-Thermochemistry-v1
+
+```yaml
+record_id: SA-M4-W8-Thermochemistry-v1
+audit_kind: catalog_entry
+entry_id: M4-W8-Thermochemistry
+module: FormalChem/Thermodynamics/Thermochemistry.lean
+watched_files:
+- Chemlib/Foundations/Stoichiometry.lean
+- FormalChem/Thermodynamics/Thermochemistry.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Thermodynamics.Thermochemistry.reactionEnthalpy_eq_state_difference
+- FormalChem.Thermodynamics.Thermochemistry.formationEnthalpy_reference
+- FormalChem.Thermodynamics.Thermochemistry.reactionEnthalpy_eq_formation_difference
+- FormalChem.Thermodynamics.Thermochemistry.formation_difference_of_balanced_network
+- FormalChem.Thermodynamics.Thermochemistry.hess_sum
+- FormalChem.Thermodynamics.Thermochemistry.hess_path_independence
+- FormalChem.Thermodynamics.Thermochemistry.hess_cycle
+- FormalChem.Thermodynamics.Thermochemistry.reactionEnthalpy_reverse
+- FormalChem.Thermodynamics.Thermochemistry.kirchhoff_hasDerivAt
+- FormalChem.Thermodynamics.Thermochemistry.kirchhoff_deriv_products_minus_reactants
+- FormalChem.Thermodynamics.Thermochemistry.kirchhoff_integral
+- FormalChem.Thermodynamics.Thermochemistry.kirchhoff_constant_heat_capacity
+- FormalChem.Thermodynamics.Thermochemistry.kirchhoff_phase_transition
+- FormalChem.Thermodynamics.Thermochemistry.reactionEnthalpy_sub_internalEnergy
+- FormalChem.Thermodynamics.Thermochemistry.idealGas_reactionEnthalpy_sub_internalEnergy
+- FormalChem.Thermodynamics.Thermochemistry.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 与 `FormalChem/Thermodynamics/Thermochemistry.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:3807`。
+- **`checks.premises`**：`Thermochemistry.lean:66`、`Thermochemistry.lean:78` 要求元素平衡，`Thermochemistry.lean:115` 要求分支端点连续、内部焓导数等于热容且热容可积。`Thermochemistry.lean:121` 用 [1,2] 上 Hᵢ=T、Cpᵢ=1 给出见证。
+- **`checks.strength`**：`Thermochemistry.lean:39–43` 将正负计量分量还原为点积，`Thermochemistry.lean:91–108` 推出 Hess 定律，`Thermochemistry.lean:140`、`Thermochemistry.lean:164` 分别给出积分及带潜热跳跃的分段式。`Thermochemistry.lean:191` 将气体及凝聚相体积条件显式化。Chemlib/Foundations/Stoichiometry.lean:110 提供兼容类守恒。未注册的 `Thermochemistry.lean:174` 组合两组已注册结果。
+- **`boundaries`**：定标准压力下各纯物质的可加焓。混合焓需另建模型，跨相变时须给定潜热。
+- **`evidence`**：目录条目 `M4-W8-Thermochemistry`（`Hess's law and Kirchhoff's law for reaction enthalpies`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.Thermochemistry \
+  FormalChem.Thermodynamics.Thermochemistry.reactionEnthalpy_eq_state_difference FormalChem.Thermodynamics.Thermochemistry.formationEnthalpy_reference FormalChem.Thermodynamics.Thermochemistry.reactionEnthalpy_eq_formation_difference \
+  FormalChem.Thermodynamics.Thermochemistry.formation_difference_of_balanced_network FormalChem.Thermodynamics.Thermochemistry.hess_sum FormalChem.Thermodynamics.Thermochemistry.hess_path_independence \
+  FormalChem.Thermodynamics.Thermochemistry.hess_cycle FormalChem.Thermodynamics.Thermochemistry.reactionEnthalpy_reverse FormalChem.Thermodynamics.Thermochemistry.kirchhoff_hasDerivAt \
+  FormalChem.Thermodynamics.Thermochemistry.kirchhoff_deriv_products_minus_reactants FormalChem.Thermodynamics.Thermochemistry.kirchhoff_integral FormalChem.Thermodynamics.Thermochemistry.kirchhoff_constant_heat_capacity \
+  FormalChem.Thermodynamics.Thermochemistry.kirchhoff_phase_transition FormalChem.Thermodynamics.Thermochemistry.reactionEnthalpy_sub_internalEnergy FormalChem.Thermodynamics.Thermochemistry.idealGas_reactionEnthalpy_sub_internalEnergy \
+  FormalChem.Thermodynamics.Thermochemistry.modelAssumptions_nonempty
+```
+
+### SA-M4-W9-ResidenceTimeDistribution-v1
+
+```yaml
+record_id: SA-M4-W9-ResidenceTimeDistribution-v1
+audit_kind: catalog_entry
+entry_id: M4-W9-ResidenceTimeDistribution
+module: FormalChem/ChemicalEngineering/ResidenceTimeDistribution.lean
+watched_files:
+- Chemlib/ChemicalEngineering/Reactors.lean
+- FormalChem/ChemicalEngineering/ResidenceTimeDistribution.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.cstr_from_balance
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.cstr_cumulative
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.pfr_delay
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.pfr_mean
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.pfr_variance
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_erlang
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_one_eq_cstr
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_normalization
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_mean
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_variance
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.cstr_normalization
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.cstr_mean
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.cstr_variance
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_variance_strictAnti
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_variance_tendsto
+- FormalChem.ChemicalEngineering.ResidenceTimeDistribution.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:3834` 起。额外公开的 `modelAssumptions_bridge` `ResidenceTimeDistribution.lean:248` 汇集模型后果，已检查，未计入登记数。
+- **`checks.premises`**：V、流量为正，初始示踪剂存量为 1。V=流量=1、浓度 exp(−t) 给出实例。串联系统的概率性要求 τ>0、n≥1；在正半轴证明密度非负且积分为 1。`ResidenceTimeDistribution.lean:26` `ResidenceTimeDistribution.lean:33` `ResidenceTimeDistribution.lean:172` `ResidenceTimeDistribution.lean:257`
+- **`checks.strength`**：由动态物料衡算解得 CSTR 排出密度；PFR 是确定延迟的 Dirac 测度。对 n 个相同混合釜逐级卷积得到 Erlang 密度，并在构造的概率测度下求得均值 τ、方差 τ²/n 及其极限。`ResidenceTimeDistribution.lean:46` `ResidenceTimeDistribution.lean:81` `ResidenceTimeDistribution.lean:93` `ResidenceTimeDistribution.lean:121` `ResidenceTimeDistribution.lean:194` `ResidenceTimeDistribution.lean:213` `ResidenceTimeDistribution.lean:243` **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：定流量、恒密度、无吸附及反应的示踪剂。数学上的 Dirac 平移允许任意实数，物理延迟取非负值。 `yaml record_id: SA-M4-W9-ResidenceTimeDistribution-v1 audit_kind: catalog_entry entry_id: M4-W9-ResidenceTimeDistribution reviewer_verdict: verified_faithful
+- **`evidence`**：目录条目 `M4-W9-ResidenceTimeDistribution`（`Residence time distributions of ideal reactors`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.ResidenceTimeDistribution \
+  FormalChem.ChemicalEngineering.ResidenceTimeDistribution.cstr_from_balance FormalChem.ChemicalEngineering.ResidenceTimeDistribution.cstr_cumulative FormalChem.ChemicalEngineering.ResidenceTimeDistribution.pfr_delay \
+  FormalChem.ChemicalEngineering.ResidenceTimeDistribution.pfr_mean FormalChem.ChemicalEngineering.ResidenceTimeDistribution.pfr_variance FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_erlang \
+  FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_one_eq_cstr FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_normalization FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_mean \
+  FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_variance FormalChem.ChemicalEngineering.ResidenceTimeDistribution.cstr_normalization FormalChem.ChemicalEngineering.ResidenceTimeDistribution.cstr_mean \
+  FormalChem.ChemicalEngineering.ResidenceTimeDistribution.cstr_variance FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_variance_strictAnti FormalChem.ChemicalEngineering.ResidenceTimeDistribution.series_variance_tendsto \
+  FormalChem.ChemicalEngineering.ResidenceTimeDistribution.modelAssumptions_nonempty
+```
+
+### SA-M4-W13-KKTDuality-v1
+
+```yaml
+record_id: SA-M4-W13-KKTDuality-v1
+audit_kind: catalog_entry
+entry_id: M4-W13-KKTDuality
+module: FormalChem/Foundations/KKTDuality.lean
+watched_files:
+- Chemlib/Foundations/Farkas.lean
+- Chemlib/Foundations/JensenConvexity.lean
+- FormalChem/Foundations/KKTDuality.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.Foundations.KKTDuality.feasible_convex
+- FormalChem.Foundations.KKTDuality.lagrangian_convex
+- FormalChem.Foundations.KKTDuality.lagrangian_le_objective
+- FormalChem.Foundations.KKTDuality.weak_duality
+- FormalChem.Foundations.KKTDuality.weak_duality_values
+- FormalChem.Foundations.KKTDuality.lower_bound_multipliers
+- FormalChem.Foundations.KKTDuality.dual_attainment
+- FormalChem.Foundations.KKTDuality.strong_duality_of_slater
+- FormalChem.Foundations.KKTDuality.complementary_slackness
+- FormalChem.Foundations.KKTDuality.support_subset_active
+- FormalChem.Foundations.KKTDuality.kkt_necessary
+- FormalChem.Foundations.KKTDuality.kkt_sufficient
+- FormalChem.Foundations.KKTDuality.optimal_iff_kkt
+- FormalChem.Foundations.KKTDuality.kkt_iff_zero_gap
+- FormalChem.Foundations.KKTDuality.active_with_zero_multiplier
+```
+
+- **`checks.symbol`**：15/15 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。另有目录未列的公开辅助定理 `modelAssumptions_bridge`（`FormalChem/Foundations/KKTDuality.lean:390`），因此整文件公开定理集合比本条登记多一项。 本地 Farkas 证书及 Jensen 平方函数调用见 `FormalChem/Foundations/KKTDuality.lean:104`、`FormalChem/Foundations/KKTDuality.lean:376`。 上游源码逐行检查待补。
+- **`checks.premises`**：`FormalChem/Foundations/KKTDuality.lean:28–60` 的 Program 允许任意实值目标，约束仿射，不等式乘子非负，等式乘子自由。`FormalChem/Foundations/KKTDuality.lean:365–385` 以 min x²、x≥0 给出 Slater 点、最优点和零乘子，说明活跃不等式不必有正乘子。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：在 `KKTDuality.lean:13–17,239,248` 明确写出全域实值凸目标前提（`ConvexOn ℝ univ P.objective`），避免将可行性单独表述为强对偶充分条件。 `FormalChem/Foundations/KKTDuality.lean:89–97` 的弱对偶不依赖凸性；`FormalChem/Foundations/KKTDuality.lean:241–251` 对乘子证书和对偶达到另要求 ConvexOn ℝ univ P.objective。`FormalChem/Foundations/KKTDuality.lean:312–345` 的 KKT 必要性或等价性明确加了点态可微性。`FormalChem/Foundations/KKTDuality.lean:239–250` 的注释把可行性单独说成充分条件。取约束 x=0、目标 −x²，原问题最优值为 0，任意等式乘子 w 的 Lagrangian 下确界为 −∞。最小修改是在 `FormalChem/Foundations/KKTDuality.lean:13–17`、`FormalChem/Foundations/KKTDuality.lean:239`、`FormalChem/Foundations/KKTDuality.lean:248` 明示全域实值凸目标，保留 `FormalChem/Foundations/KKTDuality.lean:254–265` 对 −∞ 与有限原值的区分。
+- **`boundaries`**：有限维仿射等式和不等式规划。原问题有可行点不意味着原最优点一定存在；定理可在原下确界未达到时构造对偶乘子。
+- **`evidence`**：目录条目 `M4-W13-KKTDuality`（`Karush-Kuhn-Tucker conditions and Lagrangian duality`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.KKTDuality \
+  FormalChem.Foundations.KKTDuality.feasible_convex FormalChem.Foundations.KKTDuality.lagrangian_convex FormalChem.Foundations.KKTDuality.lagrangian_le_objective \
+  FormalChem.Foundations.KKTDuality.weak_duality FormalChem.Foundations.KKTDuality.weak_duality_values FormalChem.Foundations.KKTDuality.lower_bound_multipliers \
+  FormalChem.Foundations.KKTDuality.dual_attainment FormalChem.Foundations.KKTDuality.strong_duality_of_slater FormalChem.Foundations.KKTDuality.complementary_slackness \
+  FormalChem.Foundations.KKTDuality.support_subset_active FormalChem.Foundations.KKTDuality.kkt_necessary FormalChem.Foundations.KKTDuality.kkt_sufficient \
+  FormalChem.Foundations.KKTDuality.optimal_iff_kkt FormalChem.Foundations.KKTDuality.kkt_iff_zero_gap FormalChem.Foundations.KKTDuality.active_with_zero_multiplier
+```
+
+### SA-M4-W13-Majorization-v1
+
+```yaml
+record_id: SA-M4-W13-Majorization-v1
+audit_kind: catalog_entry
+entry_id: M4-W13-Majorization
+module: FormalChem/Foundations/Majorization.lean
+watched_files:
+- FormalChem/Foundations/Majorization.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Foundations.Majorization.majorizes_refl
+- FormalChem.Foundations.Majorization.majorizes_trans
+- FormalChem.Foundations.Majorization.majorizes_perm
+- FormalChem.Foundations.Majorization.transfer_preserves_sum
+- FormalChem.Foundations.Majorization.reachable_perm
+- FormalChem.Foundations.Majorization.reachable_of_majorizes
+- FormalChem.Foundations.Majorization.transfer_convex_le
+- FormalChem.Foundations.Majorization.schur_convex
+- FormalChem.Foundations.Majorization.karamata
+- FormalChem.Foundations.Majorization.majorizes_iff_excess
+- FormalChem.Foundations.Majorization.transfer_majorizes
+- FormalChem.Foundations.Majorization.majorizes_iff_reachable
+- FormalChem.Foundations.Majorization.noncrossing_counterexample
+- FormalChem.Foundations.Majorization.majorizes_constant
+- FormalChem.Foundations.Majorization.majorizes_mean
+- FormalChem.Foundations.Majorization.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。另有目录未列的公开辅助定理 `modelAssumptions_bridge`（`FormalChem/Foundations/Majorization.lean:364`），因此整文件公开定理集合比本条登记多一项。
+- **`checks.premises`**：`FormalChem/Foundations/Majorization.lean:35–48` 定义等总和、降序前缀和及 t∈[0,1] 的混合。取 x=(2,0)、y=(1,1)、t=1/2，平方和严格下降；`FormalChem/Foundations/Majorization.lean:314–330` 则给出禁止交叉时无法实现交换的见证。`FormalChem/Foundations/Majorization.lean:369–375` 给出模型见证。
+- **`checks.strength`**：`FormalChem/Foundations/Majorization.lean:122–128`、`FormalChem/Foundations/Majorization.lean:198–213` 从首个不足坐标与较早盈余坐标构造有限链，`FormalChem/Foundations/Majorization.lean:219–241` 推出对称凸泛函及凸逐项和的不等式。`FormalChem/Foundations/Majorization.lean:291–306` 从正部量和反向传递证明两个 iff。`FormalChem/Foundations/Majorization.lean:333–348`、`FormalChem/Foundations/Majorization.lean:364–367` 证明均值向量被主序，继而可达且降低指定泛函。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：有限实向量、固定总和，函数在全空间凸。混合权重可达 1，允许完整交换坐标。
+- **`evidence`**：目录条目 `M4-W13-Majorization`（`Karamata majorization inequality and Schur convexity`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.Majorization \
+  FormalChem.Foundations.Majorization.majorizes_refl FormalChem.Foundations.Majorization.majorizes_trans FormalChem.Foundations.Majorization.majorizes_perm \
+  FormalChem.Foundations.Majorization.transfer_preserves_sum FormalChem.Foundations.Majorization.reachable_perm FormalChem.Foundations.Majorization.reachable_of_majorizes \
+  FormalChem.Foundations.Majorization.transfer_convex_le FormalChem.Foundations.Majorization.schur_convex FormalChem.Foundations.Majorization.karamata \
+  FormalChem.Foundations.Majorization.majorizes_iff_excess FormalChem.Foundations.Majorization.transfer_majorizes FormalChem.Foundations.Majorization.majorizes_iff_reachable \
+  FormalChem.Foundations.Majorization.noncrossing_counterexample FormalChem.Foundations.Majorization.majorizes_constant FormalChem.Foundations.Majorization.majorizes_mean \
+  FormalChem.Foundations.Majorization.modelAssumptions_nonempty
+```
+
+### SA-M4-W13-MatrixInversionUpdate-v1
+
+```yaml
+record_id: SA-M4-W13-MatrixInversionUpdate-v1
+audit_kind: catalog_entry
+entry_id: M4-W13-MatrixInversionUpdate
+module: FormalChem/Foundations/MatrixInversionUpdate.lean
+watched_files:
+- FormalChem/Foundations/MatrixInversionUpdate.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Foundations.MatrixInversionUpdate.block_ldu
+- FormalChem.Foundations.MatrixInversionUpdate.det_block_top
+- FormalChem.Foundations.MatrixInversionUpdate.det_block_bottom
+- FormalChem.Foundations.MatrixInversionUpdate.block_isUnit_iff
+- FormalChem.Foundations.MatrixInversionUpdate.inv_block_top
+- FormalChem.Foundations.MatrixInversionUpdate.inv_block_bottom
+- FormalChem.Foundations.MatrixInversionUpdate.det_lowRank_update
+- FormalChem.Foundations.MatrixInversionUpdate.woodbury
+- FormalChem.Foundations.MatrixInversionUpdate.rankOne_mulVec
+- FormalChem.Foundations.MatrixInversionUpdate.det_rankOne_update
+- FormalChem.Foundations.MatrixInversionUpdate.det_one_add_rankOne
+- FormalChem.Foundations.MatrixInversionUpdate.rankOne_isUnit_iff
+- FormalChem.Foundations.MatrixInversionUpdate.rankOne_kernel_of_zero
+- FormalChem.Foundations.MatrixInversionUpdate.sherman_morrison
+- FormalChem.Foundations.MatrixInversionUpdate.rankOne_solve
+- FormalChem.Foundations.MatrixInversionUpdate.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。另有目录未列的公开辅助定理 `modelAssumptions_bridge`（`FormalChem/Foundations/MatrixInversionUpdate.lean:183`），因此整文件公开定理集合比本条登记多一项。
+- **`checks.premises`**：`FormalChem/Foundations/MatrixInversionUpdate.lean:16`、`FormalChem/Foundations/MatrixInversionUpdate.lean:23–26` 给出有限指标和域上的可逆主块。`FormalChem/Foundations/MatrixInversionUpdate.lean:174–180`、`FormalChem/Foundations/MatrixInversionUpdate.lean:195–196` 用 ℚ 上标量 A=u=v=1 得分母 2；取 v=−1 则同一基矩阵的更新分母为零，核向量为 1。
+- **`checks.strength`**：`FormalChem/Foundations/MatrixInversionUpdate.lean:23–57`、`FormalChem/Foundations/MatrixInversionUpdate.lean:72–76` 给出两个主元的 LDU、行列式和分块逆。`FormalChem/Foundations/MatrixInversionUpdate.lean:93–101` 的 Woodbury 内部因子是 I+VA⁻¹U；行列式允许该因子奇异。`FormalChem/Foundations/MatrixInversionUpdate.lean:125–149` 的秩一判据涵盖分母为零的分支，`FormalChem/Foundations/MatrixInversionUpdate.lean:156–167` 逆和求解公式有正确的负号、分母及左右因子顺序。
+- **`boundaries`**：有限矩阵对任意交换域成立。秩一写作 uvᵀ，复数时为双线性配对；逆公式要求基与相应更新因子可逆。
+- **`evidence`**：目录条目 `M4-W13-MatrixInversionUpdate`（`Sherman-Morrison-Woodbury rank-one update identities`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.MatrixInversionUpdate \
+  FormalChem.Foundations.MatrixInversionUpdate.block_ldu FormalChem.Foundations.MatrixInversionUpdate.det_block_top FormalChem.Foundations.MatrixInversionUpdate.det_block_bottom \
+  FormalChem.Foundations.MatrixInversionUpdate.block_isUnit_iff FormalChem.Foundations.MatrixInversionUpdate.inv_block_top FormalChem.Foundations.MatrixInversionUpdate.inv_block_bottom \
+  FormalChem.Foundations.MatrixInversionUpdate.det_lowRank_update FormalChem.Foundations.MatrixInversionUpdate.woodbury FormalChem.Foundations.MatrixInversionUpdate.rankOne_mulVec \
+  FormalChem.Foundations.MatrixInversionUpdate.det_rankOne_update FormalChem.Foundations.MatrixInversionUpdate.det_one_add_rankOne FormalChem.Foundations.MatrixInversionUpdate.rankOne_isUnit_iff \
+  FormalChem.Foundations.MatrixInversionUpdate.rankOne_kernel_of_zero FormalChem.Foundations.MatrixInversionUpdate.sherman_morrison FormalChem.Foundations.MatrixInversionUpdate.rankOne_solve \
+  FormalChem.Foundations.MatrixInversionUpdate.modelAssumptions_nonempty
+```
+
+### SA-M4-W13-SchurComplement-v1
+
+```yaml
+record_id: SA-M4-W13-SchurComplement-v1
+audit_kind: catalog_entry
+entry_id: M4-W13-SchurComplement
+module: FormalChem/Foundations/SchurComplement.lean
+watched_files:
+- FormalChem/Foundations/SchurComplement.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Foundations.SchurComplement.block_ldu
+- FormalChem.Foundations.SchurComplement.block_det_factorization
+- FormalChem.Foundations.SchurComplement.block_isUnit_iff
+- FormalChem.Foundations.SchurComplement.block_complete_square
+- FormalChem.Foundations.SchurComplement.block_posSemidef_iff
+- FormalChem.Foundations.SchurComplement.block_posDef_iff
+- FormalChem.Foundations.SchurComplement.offDiagonal_counterexample
+- FormalChem.Foundations.SchurComplement.borderedPivot_isUnit
+- FormalChem.Foundations.SchurComplement.tangentLift_injective
+- FormalChem.Foundations.SchurComplement.constraint_iff_tangentLift
+- FormalChem.Foundations.SchurComplement.borderedSchur_eq_pullback
+- FormalChem.Foundations.SchurComplement.bordered_det_factorization
+- FormalChem.Foundations.SchurComplement.tangent_quadratic_eq
+- FormalChem.Foundations.SchurComplement.constrained_negative_iff
+- FormalChem.Foundations.SchurComplement.constrained_negative_iff_finite
+- FormalChem.Foundations.SchurComplement.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。另有目录未列的公开辅助定理 `modelAssumptions_bridge`（`FormalChem/Foundations/SchurComplement.lean:298`），因此整文件公开定理集合比本条登记多一项。
+- **`checks.premises`**：`FormalChem/Foundations/SchurComplement.lean:61–75` 要求主元可逆，PSD 判据把 C=Bᴴ 写入右侧。`FormalChem/Foundations/SchurComplement.lean:107–109` 的单位上剪切矩阵排除了缺失伴随关系的错误推论。`FormalChem/Foundations/SchurComplement.lean:287–290`、`FormalChem/Foundations/SchurComplement.lean:310–312` 给出实约束图的对称性及可逆子式见证。
+- **`checks.strength`**：`FormalChem/Foundations/SchurComplement.lean:31–47` 的因子分解在交换环上成立。`FormalChem/Foundations/SchurComplement.lean:73–95` 给出正半定和正定的双向判据。`FormalChem/Foundations/SchurComplement.lean:153–155` 从约束重建全部切向量，`FormalChem/Foundations/SchurComplement.lean:174–175` 将 bordered Schur 等同于拉回 Hessian，`FormalChem/Foundations/SchurComplement.lean:214–216`、`FormalChem/Foundations/SchurComplement.lean:279–282` 给出严格负定等价及有限个多项式系数检验。系数判据借助实对称谱，常数项必须严格正。
+- **`boundaries`**：常规 Schur 逆使用可逆主元；奇异主元的广义逆判据超出此条目。受约束部分接收选定的局部坐标分块。
+- **`evidence`**：目录条目 `M4-W13-SchurComplement`（`Schur complement criterion for block positive semidefiniteness`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.SchurComplement \
+  FormalChem.Foundations.SchurComplement.block_ldu FormalChem.Foundations.SchurComplement.block_det_factorization FormalChem.Foundations.SchurComplement.block_isUnit_iff \
+  FormalChem.Foundations.SchurComplement.block_complete_square FormalChem.Foundations.SchurComplement.block_posSemidef_iff FormalChem.Foundations.SchurComplement.block_posDef_iff \
+  FormalChem.Foundations.SchurComplement.offDiagonal_counterexample FormalChem.Foundations.SchurComplement.borderedPivot_isUnit FormalChem.Foundations.SchurComplement.tangentLift_injective \
+  FormalChem.Foundations.SchurComplement.constraint_iff_tangentLift FormalChem.Foundations.SchurComplement.borderedSchur_eq_pullback FormalChem.Foundations.SchurComplement.bordered_det_factorization \
+  FormalChem.Foundations.SchurComplement.tangent_quadratic_eq FormalChem.Foundations.SchurComplement.constrained_negative_iff FormalChem.Foundations.SchurComplement.constrained_negative_iff_finite \
+  FormalChem.Foundations.SchurComplement.modelAssumptions_nonempty
+```
+
+### SA-M4-W13-SeparationAndTangent-v1
+
+```yaml
+record_id: SA-M4-W13-SeparationAndTangent-v1
+audit_kind: catalog_entry
+entry_id: M4-W13-SeparationAndTangent
+module: FormalChem/Foundations/SeparationAndTangent.lean
+watched_files:
+- Chemlib/Foundations/JensenConvexity.lean
+- FormalChem/Foundations/SeparationAndTangent.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Foundations.SeparationAndTangent.exists_projection_normal
+- FormalChem.Foundations.SeparationAndTangent.strict_separation_closed_point
+- FormalChem.Foundations.SeparationAndTangent.mem_iff_all_containing_halfspaces
+- FormalChem.Foundations.SeparationAndTangent.convex_interior_closure
+- FormalChem.Foundations.SeparationAndTangent.supporting_hyperplane_at_frontier
+- FormalChem.Foundations.SeparationAndTangent.supporting_slope_iff_secant_bounds
+- FormalChem.Foundations.SeparationAndTangent.exists_supporting_slope_iff_bounded_secants
+- FormalChem.Foundations.SeparationAndTangent.exists_supporting_slope_at_interior
+- FormalChem.Foundations.SeparationAndTangent.tangent_line_bounds_and_touches
+- FormalChem.Foundations.SeparationAndTangent.supporting_slope_eq_derivative
+- FormalChem.Foundations.SeparationAndTangent.supporting_slopes_bound_chord
+- FormalChem.Foundations.SeparationAndTangent.common_tangent_slope_eq_chord
+- FormalChem.Foundations.SeparationAndTangent.common_tangent_affine_on_mixtures
+- FormalChem.Foundations.SeparationAndTangent.gibbs_two_phase_common_tangent
+- FormalChem.Foundations.SeparationAndTangent.neg_sqrt_endpoint_no_supporting_slope
+- FormalChem.Foundations.SeparationAndTangent.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。另有目录未列的公开辅助定理 `modelAssumptions_bridge`（`FormalChem/Foundations/SeparationAndTangent.lean:317`），因此整文件公开定理集合比本条登记多一项。 Jensen 割线下界和平方函数调用见 `FormalChem/Foundations/SeparationAndTangent.lean:257`、`FormalChem/Foundations/SeparationAndTangent.lean:314`。 上游源码逐行检查待补。
+- **`checks.premises`**：`FormalChem/Foundations/SeparationAndTangent.lean:25–31` 以非空闭凸集求投影，`FormalChem/Foundations/SeparationAndTangent.lean:75–77` 分离一个外点。`FormalChem/Foundations/SeparationAndTangent.lean:303–314` 给出能量 x²、组成 0 和 1 的例子（两处斜率不同）。`FormalChem/Foundations/SeparationAndTangent.lean:267–270` 的共同接触条件亦可实现：取 f(x)=x²、g(x)=(x−1)²，接触点 0、1，共用水平支撑线。
+- **`checks.strength`**：`FormalChem/Foundations/SeparationAndTangent.lean:98–120` 的闭半空间刻画和边界支撑均有分离证明。`FormalChem/Foundations/SeparationAndTangent.lean:152–179` 区分端点有限支撑斜率的条件，`FormalChem/Foundations/SeparationAndTangent.lean:202–226` 给出内点存在、切线下界及唯一斜率。`FormalChem/Foundations/SeparationAndTangent.lean:253–256` 在第二接触成立时推出仿射段，`FormalChem/Foundations/SeparationAndTangent.lean:267–273` 在相同导数及截距下得到全体混合的能量下界和接触态混合等号；`FormalChem/Foundations/SeparationAndTangent.lean:289–292` 给出负平方根端点反例。`FormalChem/Foundations/SeparationAndTangent.lean:317–324` 的一般桥只产生各自的斜率。
+- **`boundaries`**：分离部分为有限维实空间，Gibbs 势取一个标量组成。共同切点及双相区的存在须另行确定。
+- **`evidence`**：目录条目 `M4-W13-SeparationAndTangent`（`Separating hyperplane theorem and Gibbs tangent construction`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.SeparationAndTangent \
+  FormalChem.Foundations.SeparationAndTangent.exists_projection_normal FormalChem.Foundations.SeparationAndTangent.strict_separation_closed_point FormalChem.Foundations.SeparationAndTangent.mem_iff_all_containing_halfspaces \
+  FormalChem.Foundations.SeparationAndTangent.convex_interior_closure FormalChem.Foundations.SeparationAndTangent.supporting_hyperplane_at_frontier FormalChem.Foundations.SeparationAndTangent.supporting_slope_iff_secant_bounds \
+  FormalChem.Foundations.SeparationAndTangent.exists_supporting_slope_iff_bounded_secants FormalChem.Foundations.SeparationAndTangent.exists_supporting_slope_at_interior FormalChem.Foundations.SeparationAndTangent.tangent_line_bounds_and_touches \
+  FormalChem.Foundations.SeparationAndTangent.supporting_slope_eq_derivative FormalChem.Foundations.SeparationAndTangent.supporting_slopes_bound_chord FormalChem.Foundations.SeparationAndTangent.common_tangent_slope_eq_chord \
+  FormalChem.Foundations.SeparationAndTangent.common_tangent_affine_on_mixtures FormalChem.Foundations.SeparationAndTangent.gibbs_two_phase_common_tangent FormalChem.Foundations.SeparationAndTangent.neg_sqrt_endpoint_no_supporting_slope \
+  FormalChem.Foundations.SeparationAndTangent.modelAssumptions_nonempty
+```
+
+### SA-M4-W13-AcidBaseCatalysis-v1
+
+```yaml
+record_id: SA-M4-W13-AcidBaseCatalysis-v1
+audit_kind: catalog_entry
+entry_id: M4-W13-AcidBaseCatalysis
+module: FormalChem/Kinetics/AcidBaseCatalysis.lean
+watched_files:
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- FormalChem/Kinetics/AcidBaseCatalysis.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Kinetics.AcidBaseCatalysis.buffer_partition
+- FormalChem.Kinetics.AcidBaseCatalysis.observedRate_eq_background_add_buffer
+- FormalChem.Kinetics.AcidBaseCatalysis.observedRate_eq_weighted_totals
+- FormalChem.Kinetics.AcidBaseCatalysis.bronsted_slope_mem_Icc
+- FormalChem.Kinetics.AcidBaseCatalysis.bronsted_log_affine
+- FormalChem.Kinetics.AcidBaseCatalysis.intrinsic_log_hasDerivAt
+- FormalChem.Kinetics.AcidBaseCatalysis.intrinsic_slope_tendsto_zero_iff
+- FormalChem.Kinetics.AcidBaseCatalysis.intrinsic_eq_reference_mul_exp
+- FormalChem.Kinetics.AcidBaseCatalysis.leveledRate_of_proton_balance
+- FormalChem.Kinetics.AcidBaseCatalysis.molecularChannel_tendsto_zero
+- FormalChem.Kinetics.AcidBaseCatalysis.solvatedChannel_tendsto_specific
+- FormalChem.Kinetics.AcidBaseCatalysis.leveledRate_tendsto_specific
+- FormalChem.Kinetics.AcidBaseCatalysis.leveled_logSlope_tendsto_zero
+- FormalChem.Kinetics.AcidBaseCatalysis.unitSlope_tendsto_residual
+- FormalChem.Kinetics.AcidBaseCatalysis.unitSlope_not_specific
+- FormalChem.Kinetics.AcidBaseCatalysis.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:4101–4126`，逐声明源码行号见索引。目录外公开声明为 `modelAssumptions_bridge`（AcidBaseCatalysis.lean:273），用于组合已分别审查的物理结果；目录标题未单列此组合声明。
+- **`checks.premises`**：AcidBaseCatalysis.lean:34、:57 给出缓冲物料衡算和解离平衡，:253、:267、:294 给出正温度、正前因子、正共轭碱活度且反应物权重为正的见证。令 h=K=1、酸碱各半即得非零缓冲实例。
+- **`checks.strength`**：由 ArrheniusLaw.lean:76 和插值势垒 (:80) 得出 Brønsted 仿射律 (:101) 和导数 (:118)。:193 的速率极限要求 a<1；:216、:234、:244 证明 a=1 时即使表观斜率趋零仍保留分子通道。模块第 23 行将 RT≠0 一并列入 bronsted_log_affine 的失效说明，但 :101–105 没有该显式前提，RT=0 时总除法使其退化为 K=1 的恒等式。
+- **`boundaries`**：同一标准态、温度与前因子的同系物，势垒对解离能线性插值。表观极限取固定共轭碱活度。 `yaml
+- **`evidence`**：目录条目 `M4-W13-AcidBaseCatalysis`（`General acid-base catalysis and the Bronsted relation`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.AcidBaseCatalysis \
+  FormalChem.Kinetics.AcidBaseCatalysis.buffer_partition FormalChem.Kinetics.AcidBaseCatalysis.observedRate_eq_background_add_buffer FormalChem.Kinetics.AcidBaseCatalysis.observedRate_eq_weighted_totals \
+  FormalChem.Kinetics.AcidBaseCatalysis.bronsted_slope_mem_Icc FormalChem.Kinetics.AcidBaseCatalysis.bronsted_log_affine FormalChem.Kinetics.AcidBaseCatalysis.intrinsic_log_hasDerivAt \
+  FormalChem.Kinetics.AcidBaseCatalysis.intrinsic_slope_tendsto_zero_iff FormalChem.Kinetics.AcidBaseCatalysis.intrinsic_eq_reference_mul_exp FormalChem.Kinetics.AcidBaseCatalysis.leveledRate_of_proton_balance \
+  FormalChem.Kinetics.AcidBaseCatalysis.molecularChannel_tendsto_zero FormalChem.Kinetics.AcidBaseCatalysis.solvatedChannel_tendsto_specific FormalChem.Kinetics.AcidBaseCatalysis.leveledRate_tendsto_specific \
+  FormalChem.Kinetics.AcidBaseCatalysis.leveled_logSlope_tendsto_zero FormalChem.Kinetics.AcidBaseCatalysis.unitSlope_tendsto_residual FormalChem.Kinetics.AcidBaseCatalysis.unitSlope_not_specific \
+  FormalChem.Kinetics.AcidBaseCatalysis.modelAssumptions_nonempty
+```
+
+### SA-M4-W13-RadicalPolymerization-v1
+
+```yaml
+record_id: SA-M4-W13-RadicalPolymerization-v1
+audit_kind: catalog_entry
+entry_id: M4-W13-RadicalPolymerization
+module: FormalChem/Kinetics/RadicalPolymerization.lean
+watched_files:
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- FormalChem/Kinetics/RadicalPolymerization.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Kinetics.RadicalPolymerization.steadyState_iff_flux_balance
+- FormalChem.Kinetics.RadicalPolymerization.steadyState_radical_eq_sqrt
+- FormalChem.Kinetics.RadicalPolymerization.existsUnique_steadyState
+- FormalChem.Kinetics.RadicalPolymerization.steadyState_zero_iff_zero_initiation
+- FormalChem.Kinetics.RadicalPolymerization.zero_termination_steadyState_iff
+- FormalChem.Kinetics.RadicalPolymerization.steadyState_radical_massAction
+- FormalChem.Kinetics.RadicalPolymerization.propagation_rate_law
+- FormalChem.Kinetics.RadicalPolymerization.propagation_scales_with_initiator
+- FormalChem.Kinetics.RadicalPolymerization.chainLength_iff_hazard_balance
+- FormalChem.Kinetics.RadicalPolymerization.existsUnique_chainLength
+- FormalChem.Kinetics.RadicalPolymerization.chainLength_eq_rate_ratio
+- FormalChem.Kinetics.RadicalPolymerization.chainLength_inverse_sqrt_law
+- FormalChem.Kinetics.RadicalPolymerization.chainLength_scales_with_initiator
+- FormalChem.Kinetics.RadicalPolymerization.no_finite_chainLength_at_zero_initiation
+- FormalChem.Kinetics.RadicalPolymerization.propagation_arrhenius_coefficient
+- FormalChem.Kinetics.RadicalPolymerization.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:4128–4153`，逐声明源码行号见索引。目录外公开声明为 `modelAssumptions_bridge`（RadicalPolymerization.lean:192），用于组合已分别审查的物理结果；目录标题未单列此组合声明。
+- **`checks.premises`**：RadicalPolymerization.lean:45、:60 给出可满足的正速率、0<f≤1、非负单体条件。取全一，Ri=2、r=1、平均后续加成数 n=½ 满足 :33、:40 两个独立平衡。
+- **`checks.strength`**：从 Ri=2 f kd I 和损失 2 kt r² (:27–33) 在非负根上得到传播通量 kp M √(f kd I/kt) (:68、:106)。首事件方程给出 Rp/Ri 和随 I 的反平方根标度 (:133、:146)。零引发和零终止分别处理 (:95、:171)。基于 ArrheniusLaw.lean:76 的 :179 给出 Ep+(Ed−Et)/2。
+- **`boundaries`**：固定浓度与链长无关的速率常数下的自由基准稳态。链长计数是活链后续的平均加成数，链转移与非稳态引发在模型外。 `yaml
+- **`evidence`**：目录条目 `M4-W13-RadicalPolymerization`（`Radical polymerization kinetics and kinetic chain length`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.RadicalPolymerization \
+  FormalChem.Kinetics.RadicalPolymerization.steadyState_iff_flux_balance FormalChem.Kinetics.RadicalPolymerization.steadyState_radical_eq_sqrt FormalChem.Kinetics.RadicalPolymerization.existsUnique_steadyState \
+  FormalChem.Kinetics.RadicalPolymerization.steadyState_zero_iff_zero_initiation FormalChem.Kinetics.RadicalPolymerization.zero_termination_steadyState_iff FormalChem.Kinetics.RadicalPolymerization.steadyState_radical_massAction \
+  FormalChem.Kinetics.RadicalPolymerization.propagation_rate_law FormalChem.Kinetics.RadicalPolymerization.propagation_scales_with_initiator FormalChem.Kinetics.RadicalPolymerization.chainLength_iff_hazard_balance \
+  FormalChem.Kinetics.RadicalPolymerization.existsUnique_chainLength FormalChem.Kinetics.RadicalPolymerization.chainLength_eq_rate_ratio FormalChem.Kinetics.RadicalPolymerization.chainLength_inverse_sqrt_law \
+  FormalChem.Kinetics.RadicalPolymerization.chainLength_scales_with_initiator FormalChem.Kinetics.RadicalPolymerization.no_finite_chainLength_at_zero_initiation FormalChem.Kinetics.RadicalPolymerization.propagation_arrhenius_coefficient \
+  FormalChem.Kinetics.RadicalPolymerization.modelAssumptions_nonempty
+```
+
+### SA-M4-W13-CurieWeiss-v1
+
+```yaml
+record_id: SA-M4-W13-CurieWeiss-v1
+audit_kind: catalog_entry
+entry_id: M4-W13-CurieWeiss
+module: FormalChem/MaterialsAndSolidState/CurieWeiss.lean
+watched_files:
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- FormalChem/MaterialsAndSolidState/CurieWeiss.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.CurieWeiss.classical_slope
+- FormalChem.MaterialsAndSolidState.CurieWeiss.curie_law
+- FormalChem.MaterialsAndSolidState.CurieWeiss.molecular_field_response
+- FormalChem.MaterialsAndSolidState.CurieWeiss.curie_weiss_law
+- FormalChem.MaterialsAndSolidState.CurieWeiss.spin_second_moment
+- FormalChem.MaterialsAndSolidState.CurieWeiss.brillouin_canonical
+- FormalChem.MaterialsAndSolidState.CurieWeiss.brillouin_odd
+- FormalChem.MaterialsAndSolidState.CurieWeiss.brillouin_slope
+- FormalChem.MaterialsAndSolidState.CurieWeiss.classical_limit
+- FormalChem.MaterialsAndSolidState.CurieWeiss.brillouin_le_one
+- FormalChem.MaterialsAndSolidState.CurieWeiss.brillouin_lt_tangent
+- FormalChem.MaterialsAndSolidState.CurieWeiss.self_consistency
+- FormalChem.MaterialsAndSolidState.CurieWeiss.nonzero_equilibrium_iff
+- FormalChem.MaterialsAndSolidState.CurieWeiss.classical_transition
+- FormalChem.MaterialsAndSolidState.CurieWeiss.spin_curie_weiss_law
+- FormalChem.MaterialsAndSolidState.CurieWeiss.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：`formalization.yaml:4155`，16/16 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/CurieWeiss.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。另有公开的 `modelAssumptions_bridge` 未登记；它汇总或补充模型推论。
+- **`checks.premises`**：`CurieWeiss.lean:518` 给出 n=2J>0 及正能标，`CurieWeiss.lean:552` 有单位参数实例。`CurieWeiss.lean:98` 用局部逆构造满足自洽方程的分支，`CurieWeiss.lean:128` 在 T>0 排除极点处有限斜率。`Chemlib/StatisticalMechanics/BoltzmannGibbs.lean:30`、`:33` 的有限配分和与归一化权重在非空多重态上有正分母。
+- **`checks.strength`**：`CurieWeiss.lean:36`、`CurieWeiss.lean:72` 给出经典角平均的 1/3 斜率，`CurieWeiss.lean:191`、`CurieWeiss.lean:204`、`CurieWeiss.lean:240` 给出有限自旋平均与斜率。利用严格切线界 `CurieWeiss.lean:331` 和饱和界 `CurieWeiss.lean:276`，`CurieWeiss.lean:410` 与 `CurieWeiss.lean:474` 给出非零解存在的严格温度界；`CurieWeiss.lean:153` 和 `CurieWeiss.lean:500` 则给出零磁化分支的响应。`CurieWeiss.lean:12` 已区分总磁化和归一化磁化所用分子场。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：局域矩的均匀铁磁平均场。临界温度以下的零磁化分支斜率也是数学延拓，未被认作稳定有序相的磁化率。 `yaml
+- **`evidence`**：目录条目 `M4-W13-CurieWeiss`（`Curie-Weiss law and mean-field ferromagnetism`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.CurieWeiss \
+  FormalChem.MaterialsAndSolidState.CurieWeiss.classical_slope FormalChem.MaterialsAndSolidState.CurieWeiss.curie_law FormalChem.MaterialsAndSolidState.CurieWeiss.molecular_field_response \
+  FormalChem.MaterialsAndSolidState.CurieWeiss.curie_weiss_law FormalChem.MaterialsAndSolidState.CurieWeiss.spin_second_moment FormalChem.MaterialsAndSolidState.CurieWeiss.brillouin_canonical \
+  FormalChem.MaterialsAndSolidState.CurieWeiss.brillouin_odd FormalChem.MaterialsAndSolidState.CurieWeiss.brillouin_slope FormalChem.MaterialsAndSolidState.CurieWeiss.classical_limit \
+  FormalChem.MaterialsAndSolidState.CurieWeiss.brillouin_le_one FormalChem.MaterialsAndSolidState.CurieWeiss.brillouin_lt_tangent FormalChem.MaterialsAndSolidState.CurieWeiss.self_consistency \
+  FormalChem.MaterialsAndSolidState.CurieWeiss.nonzero_equilibrium_iff FormalChem.MaterialsAndSolidState.CurieWeiss.classical_transition FormalChem.MaterialsAndSolidState.CurieWeiss.spin_curie_weiss_law \
+  FormalChem.MaterialsAndSolidState.CurieWeiss.modelAssumptions_nonempty
+```
+
+### SA-M4-W13-GriffithFracture-v1
+
+```yaml
+record_id: SA-M4-W13-GriffithFracture-v1
+audit_kind: catalog_entry
+entry_id: M4-W13-GriffithFracture
+module: FormalChem/MaterialsAndSolidState/GriffithFracture.lean
+watched_files:
+- Chemlib/Thermodynamics/LegendreStability.lean
+- FormalChem/MaterialsAndSolidState/GriffithFracture.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.GriffithFracture.openingVolume_eq
+- FormalChem.MaterialsAndSolidState.GriffithFracture.releasedEnergy_eq
+- FormalChem.MaterialsAndSolidState.GriffithFracture.energyReleaseRate_eq
+- FormalChem.MaterialsAndSolidState.GriffithFracture.totalEnergy_hasDerivAt
+- FormalChem.MaterialsAndSolidState.GriffithFracture.favourable_iff_release_exceeds_surfaceCost
+- FormalChem.MaterialsAndSolidState.GriffithFracture.criticalStress_eq
+- FormalChem.MaterialsAndSolidState.GriffithFracture.stationary_iff_criticalStress
+- FormalChem.MaterialsAndSolidState.GriffithFracture.favourable_iff_above_criticalStress
+- FormalChem.MaterialsAndSolidState.GriffithFracture.criticalStress_strictAntiOn_halfLength
+- FormalChem.MaterialsAndSolidState.GriffithFracture.criticalStress_strictMonoOn_surfaceEnergy
+- FormalChem.MaterialsAndSolidState.GriffithFracture.stationary_iff_criticalLength
+- FormalChem.MaterialsAndSolidState.GriffithFracture.energy_increment
+- FormalChem.MaterialsAndSolidState.GriffithFracture.stationary_strictGlobalMaximum
+- FormalChem.MaterialsAndSolidState.GriffithFracture.totalEnergy_strictAntiOn_beyond_criticalLength
+- FormalChem.MaterialsAndSolidState.GriffithFracture.zeroSurfaceEnergy_boundary
+- FormalChem.MaterialsAndSolidState.GriffithFracture.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：`formalization.yaml:4182`，16/16 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/GriffithFracture.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。另有公开的 `modelAssumptions_bridge` 未登记；它汇总或补充模型推论。
+- **`checks.premises`**：`GriffithFracture.lean:205`、`GriffithFracture.lean:228` 有 E、表面能、应力、半裂长均为 1 的实例。`GriffithFracture.lean:103` 将 `GriffithFracture.lean:46` 的临界载荷集合明确识别为闭射线，`GriffithFracture.lean:107` 对该非空有下界的集合取下确界。`GriffithFracture.lean:194` 单独处理零表面能。
+- **`checks.strength`**：从给定的开口位移 `GriffithFracture.lean:26` 积分得到开口体积和释放能 `GriffithFracture.lean:49`、`GriffithFracture.lean:55`。按投影面积 2a 求导得 G=πσ²a/E（`GriffithFracture.lean:38`、`GriffithFracture.lean:68`），两面表面代价导致 G>2γ（`GriffithFracture.lean:87`）。`GriffithFracture.lean:100`、`GriffithFracture.lean:118`、`GriffithFracture.lean:166` 给出根号阈值、严格增长判据和驻点为能量极大。直接导入 LegendreStability，本模块的阈值从本地能量表达式求出。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：固定远场牵引、单位厚度、平面应力的无限板中央 I 型裂纹。裂纹张开解是弹性输入，阈值用于拉伸。 `yaml
+- **`evidence`**：目录条目 `M4-W13-GriffithFracture`（`Griffith criterion for brittle fracture`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.GriffithFracture \
+  FormalChem.MaterialsAndSolidState.GriffithFracture.openingVolume_eq FormalChem.MaterialsAndSolidState.GriffithFracture.releasedEnergy_eq FormalChem.MaterialsAndSolidState.GriffithFracture.energyReleaseRate_eq \
+  FormalChem.MaterialsAndSolidState.GriffithFracture.totalEnergy_hasDerivAt FormalChem.MaterialsAndSolidState.GriffithFracture.favourable_iff_release_exceeds_surfaceCost FormalChem.MaterialsAndSolidState.GriffithFracture.criticalStress_eq \
+  FormalChem.MaterialsAndSolidState.GriffithFracture.stationary_iff_criticalStress FormalChem.MaterialsAndSolidState.GriffithFracture.favourable_iff_above_criticalStress FormalChem.MaterialsAndSolidState.GriffithFracture.criticalStress_strictAntiOn_halfLength \
+  FormalChem.MaterialsAndSolidState.GriffithFracture.criticalStress_strictMonoOn_surfaceEnergy FormalChem.MaterialsAndSolidState.GriffithFracture.stationary_iff_criticalLength FormalChem.MaterialsAndSolidState.GriffithFracture.energy_increment \
+  FormalChem.MaterialsAndSolidState.GriffithFracture.stationary_strictGlobalMaximum FormalChem.MaterialsAndSolidState.GriffithFracture.totalEnergy_strictAntiOn_beyond_criticalLength FormalChem.MaterialsAndSolidState.GriffithFracture.zeroSurfaceEnergy_boundary \
+  FormalChem.MaterialsAndSolidState.GriffithFracture.modelAssumptions_nonempty
+```
+
+### SA-M4-W13-VoigtReussBounds-v1
+
+```yaml
+record_id: SA-M4-W13-VoigtReussBounds-v1
+audit_kind: catalog_entry
+entry_id: M4-W13-VoigtReussBounds
+module: FormalChem/MaterialsAndSolidState/VoigtReussBounds.lean
+watched_files:
+- Chemlib/Thermodynamics/LegendreStability.lean
+- FormalChem/MaterialsAndSolidState/VoigtReussBounds.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.uniform_strain_response
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.uniform_stress_response
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.voigt_eq_arithmetic
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.reuss_eq_harmonic
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.energy_excess
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.reuss_le_effective
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.effective_le_voigt
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.effective_eq_voigt_of_uniform_strain
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.effective_eq_reuss_of_uniform_stress
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.voigt_reuss_gap
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.bounds_coincide_iff
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.bounds_coincide_iff_same_stiffness
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.identical_phases_effective
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.pure_phase_effective
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.distinct_phases_can_attain_either
+- FormalChem.MaterialsAndSolidState.VoigtReussBounds.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：`formalization.yaml:4209`，16/16 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/VoigtReussBounds.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。另有公开的 `modelAssumptions_bridge` 未登记；它汇总或补充模型推论。
+- **`checks.premises`**：`VoigtReussBounds.lean:27`、`VoigtReussBounds.lean:34` 要求正相模量和条件概率测度，允许纯相端点。`VoigtReussBounds.lean:58` 要求场及其平方在两相可积，并固定单位平均应变。`VoigtReussBounds.lean:213` 给出能量像集有下界，`VoigtReussBounds.lean:219–230` 使用均匀场见证非空；`VoigtReussBounds.lean:301` 以体积分数 1/2、模量 1 和 4 实现两个不同界。
+- **`checks.strength`**：`VoigtReussBounds.lean:50`、`VoigtReussBounds.lean:52`、`VoigtReussBounds.lean:66` 分别定义均匀响应及变分有效量。`VoigtReussBounds.lean:171` 完全平方后得到 `VoigtReussBounds.lean:219`、`VoigtReussBounds.lean:227` 两个界，`VoigtReussBounds.lean:256`、`VoigtReussBounds.lean:266` 刻画差值和相等条件。`VoigtReussBounds.lean:234` 的虚功条件与 `VoigtReussBounds.lean:249` 的共同应力场可容性构成具体的取等机制。LegendreStability 为直接导入，本地变分推理不依赖其自由能下确界。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：两种标量线弹性材料；几何由单位载荷下的相容场集合表示。结论不等同于一般各向异性弹性张量界。 `yaml
+- **`evidence`**：目录条目 `M4-W13-VoigtReussBounds`（`Voigt and Reuss bounds for elastic composites`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.VoigtReussBounds \
+  FormalChem.MaterialsAndSolidState.VoigtReussBounds.uniform_strain_response FormalChem.MaterialsAndSolidState.VoigtReussBounds.uniform_stress_response FormalChem.MaterialsAndSolidState.VoigtReussBounds.voigt_eq_arithmetic \
+  FormalChem.MaterialsAndSolidState.VoigtReussBounds.reuss_eq_harmonic FormalChem.MaterialsAndSolidState.VoigtReussBounds.energy_excess FormalChem.MaterialsAndSolidState.VoigtReussBounds.reuss_le_effective \
+  FormalChem.MaterialsAndSolidState.VoigtReussBounds.effective_le_voigt FormalChem.MaterialsAndSolidState.VoigtReussBounds.effective_eq_voigt_of_uniform_strain FormalChem.MaterialsAndSolidState.VoigtReussBounds.effective_eq_reuss_of_uniform_stress \
+  FormalChem.MaterialsAndSolidState.VoigtReussBounds.voigt_reuss_gap FormalChem.MaterialsAndSolidState.VoigtReussBounds.bounds_coincide_iff FormalChem.MaterialsAndSolidState.VoigtReussBounds.bounds_coincide_iff_same_stiffness \
+  FormalChem.MaterialsAndSolidState.VoigtReussBounds.identical_phases_effective FormalChem.MaterialsAndSolidState.VoigtReussBounds.pure_phase_effective FormalChem.MaterialsAndSolidState.VoigtReussBounds.distinct_phases_can_attain_either \
+  FormalChem.MaterialsAndSolidState.VoigtReussBounds.modelAssumptions_nonempty
+```
+
+### SA-M4-W9-VanDerWaals-v1
+
+```yaml
+record_id: SA-M4-W9-VanDerWaals-v1
+audit_kind: catalog_entry
+entry_id: M4-W9-VanDerWaals
+module: FormalChem/Thermodynamics/VanDerWaals.lean
+watched_files:
+- FormalChem/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Thermodynamics.VanDerWaals.pressure_hasDerivAt
+- FormalChem.Thermodynamics.VanDerWaals.pressure_deriv_hasDerivAt
+- FormalChem.Thermodynamics.VanDerWaals.isCritical_iff
+- FormalChem.Thermodynamics.VanDerWaals.existsUnique_criticalPoint
+- FormalChem.Thermodynamics.VanDerWaals.critical_pressure
+- FormalChem.Thermodynamics.VanDerWaals.critical_constants_iff
+- FormalChem.Thermodynamics.VanDerWaals.critical_compressibility
+- FormalChem.Thermodynamics.VanDerWaals.supercritical_deriv_neg
+- FormalChem.Thermodynamics.VanDerWaals.supercritical_strictAntiOn
+- FormalChem.Thermodynamics.VanDerWaals.subcritical_deriv_pos
+- FormalChem.Thermodynamics.VanDerWaals.subcritical_spinodal_interval
+- FormalChem.Thermodynamics.VanDerWaals.reducedVolume_gt_third
+- FormalChem.Thermodynamics.VanDerWaals.corresponding_states_equation
+- FormalChem.Thermodynamics.VanDerWaals.reducedPressure_eq
+- FormalChem.Thermodynamics.VanDerWaals.corresponding_states
+- FormalChem.Thermodynamics.VanDerWaals.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 与 `FormalChem/Thermodynamics/VanDerWaals.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:4371`。
+- **`checks.premises`**：`VanDerWaals.lean:37–49` 要求 a,b,R>0，临界定义含 T>0 和 V>b。`VanDerWaals.lean:42` 的全 1 参数给出非空见证。
+- **`checks.strength`**：`VanDerWaals.lean:53`、`VanDerWaals.lean:65` 给出真实一、二阶导，`VanDerWaals.lean:80`、`VanDerWaals.lean:111`、`VanDerWaals.lean:136` 唯一确定临界点及 3/8。`VanDerWaals.lean:157`、`VanDerWaals.lean:174`、`VanDerWaals.lean:193`、`VanDerWaals.lean:208` 分别给出超临界单调性、亚临界正斜率区间和对应态方程。未注册的 `VanDerWaals.lean:215` 汇集已有临界结果。
+- **`boundaries`**：单组分均匀平均场状态方程。正斜率区间描述旋节区的机械不稳定性，此条目不选择共存压力。
+- **`evidence`**：目录条目 `M4-W9-VanDerWaals`（`Van der Waals equation, critical point and corresponding states`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.VanDerWaals \
+  FormalChem.Thermodynamics.VanDerWaals.pressure_hasDerivAt FormalChem.Thermodynamics.VanDerWaals.pressure_deriv_hasDerivAt FormalChem.Thermodynamics.VanDerWaals.isCritical_iff \
+  FormalChem.Thermodynamics.VanDerWaals.existsUnique_criticalPoint FormalChem.Thermodynamics.VanDerWaals.critical_pressure FormalChem.Thermodynamics.VanDerWaals.critical_constants_iff \
+  FormalChem.Thermodynamics.VanDerWaals.critical_compressibility FormalChem.Thermodynamics.VanDerWaals.supercritical_deriv_neg FormalChem.Thermodynamics.VanDerWaals.supercritical_strictAntiOn \
+  FormalChem.Thermodynamics.VanDerWaals.subcritical_deriv_pos FormalChem.Thermodynamics.VanDerWaals.subcritical_spinodal_interval FormalChem.Thermodynamics.VanDerWaals.reducedVolume_gt_third \
+  FormalChem.Thermodynamics.VanDerWaals.corresponding_states_equation FormalChem.Thermodynamics.VanDerWaals.reducedPressure_eq FormalChem.Thermodynamics.VanDerWaals.corresponding_states \
+  FormalChem.Thermodynamics.VanDerWaals.modelAssumptions_nonempty
+```
+
+### SA-M4-W4-Gronwall-v1
+
+```yaml
+record_id: SA-M4-W4-Gronwall-v1
+audit_kind: catalog_entry
+entry_id: M4-W4-Gronwall
+module: FormalChem/Dynamics/Gronwall.lean
+watched_files:
+- FormalChem/Dynamics/Gronwall.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Dynamics.Gronwall.comparisonSolution_unique
+- FormalChem.Dynamics.Gronwall.nonautonomous_rate_solution
+- FormalChem.Dynamics.Gronwall.damped_trajectory_steadyState_bound
+- FormalChem.Dynamics.Gronwall.perturbed_trajectory_error_bound
+- FormalChem.Dynamics.Gronwall.nonautonomous_comparison
+- FormalChem.Dynamics.Gronwall.integral_gronwall_bound
+- FormalChem.Dynamics.Gronwall.concentration_integral_affine_bound
+- FormalChem.Dynamics.Gronwall.solution_unique
+- FormalChem.Dynamics.Gronwall.subsolution_le_comparison
+- FormalChem.Dynamics.Gronwall.biharyQuadratic_init
+- FormalChem.Dynamics.Gronwall.biharyQuadratic_hasDerivAt
+- FormalChem.Dynamics.Gronwall.biharyQuadratic_pos
+- FormalChem.Dynamics.Gronwall.blowUpTime_pos
+- FormalChem.Dynamics.Gronwall.biharyQuadratic_comparison_bound
+- FormalChem.Dynamics.Gronwall.biharyQuadratic_integral_bound
+- FormalChem.Dynamics.Gronwall.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 逐一匹配，7 个禁用词均为 0。反向差集为 `FormalChem.Dynamics.Gronwall.modelAssumptions_bridge`（`FormalChem/Dynamics/Gronwall.lean:384`）。
+- **`checks.premises`**：`FormalChem/Dynamics/Gronwall.lean:50` 给出非负初值偏差、速率和扰动以及正的二次系数，`FormalChem/Dynamics/Gronwall.lean:399` 取单位参数。取 u≡0、c₀=Cq=1、T=1/2 即有非空的二次比较区间。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：移除 `Gronwall.lean:28` 中未经存在性或最大延拓定理支持的“maximal”措辞（比较定理均以给定解为前提）。 `FormalChem/Dynamics/Gronwall.lean:227` 从积分不等式推出指数界，`FormalChem/Dynamics/Gronwall.lean:261` 给出 Lipschitz 轨迹唯一性，`FormalChem/Dynamics/Gronwall.lean:342` 和 `FormalChem/Dynamics/Gronwall.lean:369` 分别处理微分与积分型二次界。`FormalChem/Dynamics/Gronwall.lean:294` 对给定比较解和非严格导数不等式成立。`FormalChem/Dynamics/Gronwall.lean:28` 的“maximal”未由存在或最大延拓定理支持。
+- **`boundaries`**：线性比较在指定时间区间成立。二次比较仅到显式极点之前，单侧 Lipschitz 比较以解已给定为前提。
+- **`evidence`**：目录条目 `M4-W4-Gronwall`（`Integral Gronwall and Bihari-LaSalle comparison bounds for chemical ODEs`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.Gronwall \
+  FormalChem.Dynamics.Gronwall.comparisonSolution_unique FormalChem.Dynamics.Gronwall.nonautonomous_rate_solution FormalChem.Dynamics.Gronwall.damped_trajectory_steadyState_bound \
+  FormalChem.Dynamics.Gronwall.perturbed_trajectory_error_bound FormalChem.Dynamics.Gronwall.nonautonomous_comparison FormalChem.Dynamics.Gronwall.integral_gronwall_bound \
+  FormalChem.Dynamics.Gronwall.concentration_integral_affine_bound FormalChem.Dynamics.Gronwall.solution_unique FormalChem.Dynamics.Gronwall.subsolution_le_comparison \
+  FormalChem.Dynamics.Gronwall.biharyQuadratic_init FormalChem.Dynamics.Gronwall.biharyQuadratic_hasDerivAt FormalChem.Dynamics.Gronwall.biharyQuadratic_pos \
+  FormalChem.Dynamics.Gronwall.blowUpTime_pos FormalChem.Dynamics.Gronwall.biharyQuadratic_comparison_bound FormalChem.Dynamics.Gronwall.biharyQuadratic_integral_bound \
+  FormalChem.Dynamics.Gronwall.modelAssumptions_nonempty
+```
+
+### SA-M4-W4-DimensionalAnalysis-v1
+
+```yaml
+record_id: SA-M4-W4-DimensionalAnalysis-v1
+audit_kind: catalog_entry
+entry_id: M4-W4-DimensionalAnalysis
+module: FormalChem/Foundations/DimensionalAnalysis.lean
+watched_files:
+- FormalChem/Foundations/DimensionalAnalysis.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Foundations.DimensionalAnalysis.zero_isDimensionless
+- FormalChem.Foundations.DimensionalAnalysis.isDimensionless_iff_mem_span
+- FormalChem.Foundations.DimensionalAnalysis.isDimensionless_add
+- FormalChem.Foundations.DimensionalAnalysis.isDimensionless_smul
+- FormalChem.Foundations.DimensionalAnalysis.rankNullity
+- FormalChem.Foundations.DimensionalAnalysis.piGroupCount_eq
+- FormalChem.Foundations.DimensionalAnalysis.piGroupCount_eq_of_fullRowRank
+- FormalChem.Foundations.DimensionalAnalysis.exists_dimensionlessGroupBasis
+- FormalChem.Foundations.DimensionalAnalysis.dimensionless_factors_of_mem
+- FormalChem.Foundations.DimensionalAnalysis.span_rows_groupMatrix_eq
+- FormalChem.Foundations.DimensionalAnalysis.rank_groupMatrix_eq
+- FormalChem.Foundations.DimensionalAnalysis.dimensionlessSpace_saturated
+- FormalChem.Foundations.DimensionalAnalysis.lawLogResponse_eq_mulVec
+- FormalChem.Foundations.DimensionalAnalysis.law_invariant_iff_dimensionless
+- FormalChem.Foundations.DimensionalAnalysis.homogeneousLaw_factors_through_groups
+- FormalChem.Foundations.DimensionalAnalysis.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。另有目录未列的公开辅助定理 `modelAssumptions_bridge`（`FormalChem/Foundations/DimensionalAnalysis.lean:278`），因此整文件公开定理集合比本条登记多一项。
+- **`checks.premises`**：`FormalChem/Foundations/DimensionalAnalysis.lean:73–77` 的满行秩有 `FormalChem/Foundations/DimensionalAnalysis.lean:290–291` 的单位阵见证。更能区分结论的例是 D=[1 0]、B=[0 1]：维数为一，重标度只平移第一坐标，第二坐标给出非平凡不变量。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：将 `DimensionalAnalysis.lean:17–20` 中的“恰好”限定于 `B` 的纤维（而非任意不变量 `Φ` 的全部平移对称），并在 `:56–61` 区分数量对数坐标 `x` 与单项式指数 `w`。 `FormalChem/Foundations/DimensionalAnalysis.lean:104–127` 给出秩–零度和基的存在，`FormalChem/Foundations/DimensionalAnalysis.lean:136–140` 给出核内指数的唯一展开。`FormalChem/Foundations/DimensionalAnalysis.lean:186–195` 给出固定单项式指数 w 的不变性 iff Dw=0。`FormalChem/Foundations/DimensionalAnalysis.lean:200–203` 证明 ker B=im Dᵀ，`FormalChem/Foundations/DimensionalAnalysis.lean:255–261` 推出 Φ 经 B 分解。`FormalChem/Foundations/DimensionalAnalysis.lean:17–20` 把“恰好”用于 Φ 自身的所有平移对称，结论过强：上例取常数 Φ，第二坐标方向同样保持 Φ。`FormalChem/Foundations/DimensionalAnalysis.lean:56–61` 把 x 称为指数向量亦混淆了变量；固定单项式的指数 w 不随单位改变。最小修改是把“恰好”限于 B 的纤维，将 x 称为数量的有理对数坐标，w 称为单项式指数；任意不变量在每条纤维上取常值。
+- **`boundaries`**：有限有理维数矩阵、指数与对数平移。核基展开的系数与 Bx（各无量纲组合的对数值）是两个不同的量。
+- **`evidence`**：目录条目 `M4-W4-DimensionalAnalysis`（`Dimensional analysis and the Buckingham pi theorem`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.DimensionalAnalysis \
+  FormalChem.Foundations.DimensionalAnalysis.zero_isDimensionless FormalChem.Foundations.DimensionalAnalysis.isDimensionless_iff_mem_span FormalChem.Foundations.DimensionalAnalysis.isDimensionless_add \
+  FormalChem.Foundations.DimensionalAnalysis.isDimensionless_smul FormalChem.Foundations.DimensionalAnalysis.rankNullity FormalChem.Foundations.DimensionalAnalysis.piGroupCount_eq \
+  FormalChem.Foundations.DimensionalAnalysis.piGroupCount_eq_of_fullRowRank FormalChem.Foundations.DimensionalAnalysis.exists_dimensionlessGroupBasis FormalChem.Foundations.DimensionalAnalysis.dimensionless_factors_of_mem \
+  FormalChem.Foundations.DimensionalAnalysis.span_rows_groupMatrix_eq FormalChem.Foundations.DimensionalAnalysis.rank_groupMatrix_eq FormalChem.Foundations.DimensionalAnalysis.dimensionlessSpace_saturated \
+  FormalChem.Foundations.DimensionalAnalysis.lawLogResponse_eq_mulVec FormalChem.Foundations.DimensionalAnalysis.law_invariant_iff_dimensionless FormalChem.Foundations.DimensionalAnalysis.homogeneousLaw_factors_through_groups \
+  FormalChem.Foundations.DimensionalAnalysis.modelAssumptions_nonempty
+```
+
+### SA-M4-W11-EffectivenessNTU-v1
+
+```yaml
+record_id: SA-M4-W11-EffectivenessNTU-v1
+audit_kind: catalog_entry
+entry_id: M4-W11-EffectivenessNTU
+module: FormalChem/ChemicalEngineering/EffectivenessNTU.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean
+- FormalChem/ChemicalEngineering/EffectivenessNTU.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.ChemicalEngineering.EffectivenessNTU.terminal_gap
+- FormalChem.ChemicalEngineering.EffectivenessNTU.parallel_of_balances
+- FormalChem.ChemicalEngineering.EffectivenessNTU.balanced_of_balances
+- FormalChem.ChemicalEngineering.EffectivenessNTU.counter_of_balances
+- FormalChem.ChemicalEngineering.EffectivenessNTU.counter_unbalanced
+- FormalChem.ChemicalEngineering.EffectivenessNTU.counter_balanced
+- FormalChem.ChemicalEngineering.EffectivenessNTU.reservoir_value
+- FormalChem.ChemicalEngineering.EffectivenessNTU.balanced_limit
+- FormalChem.ChemicalEngineering.EffectivenessNTU.reservoir_limit
+- FormalChem.ChemicalEngineering.EffectivenessNTU.effectiveness_bounds
+- FormalChem.ChemicalEngineering.EffectivenessNTU.effectiveness_strictMono
+- FormalChem.ChemicalEngineering.EffectivenessNTU.balanced_strictConcave
+- FormalChem.ChemicalEngineering.EffectivenessNTU.parallel_lt_counter
+- FormalChem.ChemicalEngineering.EffectivenessNTU.counter_tendsto_one
+- FormalChem.ChemicalEngineering.EffectivenessNTU.counter_area_limit_iff
+- FormalChem.ChemicalEngineering.EffectivenessNTU.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:4856` 起。额外公开的 `modelAssumptions_bridge` `EffectivenessNTU.lean:289` 汇集模型后果，已检查，未计入登记数。
+- **`checks.premises`**：正 U、面积和有序正热容流率产生 NTU>0 和 0<r≤1，显式参数取 (1,1,1,2)。两流入口有正温差；例如 n=1、s=−1 时 H=3−x、C=2−x 即满足方程与入口条件。r=0 是等温储库极限。`EffectivenessNTU.lean:8` `EffectivenessNTU.lean:21` `EffectivenessNTU.lean:71` `EffectivenessNTU.lean:80` `EffectivenessNTU.lean:94` `EffectivenessNTU.lean:279` `EffectivenessNTU.lean:300`
+- **`checks.strength`**：积分温差方程与能量守恒，顺流取冷侧 x=0 入口，逆流取 x=n。r=1 的分支单独由衡算推出并证明连续极限；还证明同一 NTU 下的比较、严格单调性及趋于单位有效度与面积无界的等价。`EffectivenessNTU.lean:47` `EffectivenessNTU.lean:58` `EffectivenessNTU.lean:80` `EffectivenessNTU.lean:115` `EffectivenessNTU.lean:198` `EffectivenessNTU.lean:226` `EffectivenessNTU.lean:262`；`HeatExchangerLMTD.lean:297`、`HeatExchangerLMTD.lean:307`。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：绝热单程换热器，U 与热容流率恒定，按热容流率较小的一侧定向。 `yaml record_id: SA-M4-W11-EffectivenessNTU-v1 audit_kind: catalog_entry entry_id: M4-W11-EffectivenessNTU reviewer_verdict: verified_faithful
+- **`evidence`**：目录条目 `M4-W11-EffectivenessNTU`（`Effectiveness-NTU relations for heat exchangers`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.EffectivenessNTU \
+  FormalChem.ChemicalEngineering.EffectivenessNTU.terminal_gap FormalChem.ChemicalEngineering.EffectivenessNTU.parallel_of_balances FormalChem.ChemicalEngineering.EffectivenessNTU.balanced_of_balances \
+  FormalChem.ChemicalEngineering.EffectivenessNTU.counter_of_balances FormalChem.ChemicalEngineering.EffectivenessNTU.counter_unbalanced FormalChem.ChemicalEngineering.EffectivenessNTU.counter_balanced \
+  FormalChem.ChemicalEngineering.EffectivenessNTU.reservoir_value FormalChem.ChemicalEngineering.EffectivenessNTU.balanced_limit FormalChem.ChemicalEngineering.EffectivenessNTU.reservoir_limit \
+  FormalChem.ChemicalEngineering.EffectivenessNTU.effectiveness_bounds FormalChem.ChemicalEngineering.EffectivenessNTU.effectiveness_strictMono FormalChem.ChemicalEngineering.EffectivenessNTU.balanced_strictConcave \
+  FormalChem.ChemicalEngineering.EffectivenessNTU.parallel_lt_counter FormalChem.ChemicalEngineering.EffectivenessNTU.counter_tendsto_one FormalChem.ChemicalEngineering.EffectivenessNTU.counter_area_limit_iff \
+  FormalChem.ChemicalEngineering.EffectivenessNTU.modelAssumptions_nonempty
+```
+
+### SA-M4-W11-ErgunPackedBed-v1
+
+```yaml
+record_id: SA-M4-W11-ErgunPackedBed-v1
+audit_kind: catalog_entry
+entry_id: M4-W11-ErgunPackedBed
+module: FormalChem/ChemicalEngineering/ErgunPackedBed.lean
+watched_files:
+- FormalChem/ChemicalEngineering/ErgunPackedBed.lean
+- FormalChem/ChemicalEngineering/HagenPoiseuille.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.ChemicalEngineering.ErgunPackedBed.hydraulicDiameter_eq
+- FormalChem.ChemicalEngineering.ErgunPackedBed.blakeKozeny
+- FormalChem.ChemicalEngineering.ErgunPackedBed.burkePlummer
+- FormalChem.ChemicalEngineering.ErgunPackedBed.ergunEquation
+- FormalChem.ChemicalEngineering.ErgunPackedBed.frictionFactor_eq
+- FormalChem.ChemicalEngineering.ErgunPackedBed.resistanceRatio
+- FormalChem.ChemicalEngineering.ErgunPackedBed.crossover
+- FormalChem.ChemicalEngineering.ErgunPackedBed.dominance
+- FormalChem.ChemicalEngineering.ErgunPackedBed.lowRe_limit
+- FormalChem.ChemicalEngineering.ErgunPackedBed.highRe_limit
+- FormalChem.ChemicalEngineering.ErgunPackedBed.gradient_pos
+- FormalChem.ChemicalEngineering.ErgunPackedBed.gradient_strictMono_velocity
+- FormalChem.ChemicalEngineering.ErgunPackedBed.gradient_strictAnti_diameter
+- FormalChem.ChemicalEngineering.ErgunPackedBed.gradient_strictAnti_porosity
+- FormalChem.ChemicalEngineering.ErgunPackedBed.gradient_strictConvex_velocity
+- FormalChem.ChemicalEngineering.ErgunPackedBed.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:4883` 起。额外公开的 `modelAssumptions_bridge` `ErgunPackedBed.lean:180` 汇集模型后果，已检查，未计入登记数。
+- **`checks.premises`**：0<ε<1 且粒径、黏度、密度、表观速度为正，保护所有物理分母。ε=1/2，其余均为 1 是显式实例。`ErgunPackedBed.lean:22` `ErgunPackedBed.lean:32` `ErgunPackedBed.lean:39` `ErgunPackedBed.lean:188`
+- **`checks.strength`**：以球形填料湿周面积和孔隙速度代换水力直径，两个经验项化为常用 150 与 7/4 项。由其比值得修正颗粒雷诺数交叉值 600/7，低、高 Re 极限及压降对速度、粒径和孔隙率的趋势均可从该式推出。`ErgunPackedBed.lean:6` `ErgunPackedBed.lean:24` `ErgunPackedBed.lean:68` `ErgunPackedBed.lean:73` `ErgunPackedBed.lean:93` `ErgunPackedBed.lean:111` `ErgunPackedBed.lean:119` `ErgunPackedBed.lean:133` `ErgunPackedBed.lean:155` `ErgunPackedBed.lean:165` **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：固定均匀球形填料、单相正向流动；系数输入自经验关联，正梯度量表示单位床长压降。 `yaml record_id: SA-M4-W11-ErgunPackedBed-v1 audit_kind: catalog_entry entry_id: M4-W11-ErgunPackedBed reviewer_verdict: verified_faithful
+- **`evidence`**：目录条目 `M4-W11-ErgunPackedBed`（`Ergun equation for flow through packed beds`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.ErgunPackedBed \
+  FormalChem.ChemicalEngineering.ErgunPackedBed.hydraulicDiameter_eq FormalChem.ChemicalEngineering.ErgunPackedBed.blakeKozeny FormalChem.ChemicalEngineering.ErgunPackedBed.burkePlummer \
+  FormalChem.ChemicalEngineering.ErgunPackedBed.ergunEquation FormalChem.ChemicalEngineering.ErgunPackedBed.frictionFactor_eq FormalChem.ChemicalEngineering.ErgunPackedBed.resistanceRatio \
+  FormalChem.ChemicalEngineering.ErgunPackedBed.crossover FormalChem.ChemicalEngineering.ErgunPackedBed.dominance FormalChem.ChemicalEngineering.ErgunPackedBed.lowRe_limit \
+  FormalChem.ChemicalEngineering.ErgunPackedBed.highRe_limit FormalChem.ChemicalEngineering.ErgunPackedBed.gradient_pos FormalChem.ChemicalEngineering.ErgunPackedBed.gradient_strictMono_velocity \
+  FormalChem.ChemicalEngineering.ErgunPackedBed.gradient_strictAnti_diameter FormalChem.ChemicalEngineering.ErgunPackedBed.gradient_strictAnti_porosity FormalChem.ChemicalEngineering.ErgunPackedBed.gradient_strictConvex_velocity \
+  FormalChem.ChemicalEngineering.ErgunPackedBed.modelAssumptions_nonempty
+```
+
+### SA-M4-W12-ConsecutiveReactions-v1
+
+```yaml
+record_id: SA-M4-W12-ConsecutiveReactions-v1
+audit_kind: catalog_entry
+entry_id: M4-W12-ConsecutiveReactions
+module: FormalChem/ChemicalEngineering/ConsecutiveReactions.lean
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- FormalChem/ChemicalEngineering/ConsecutiveReactions.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.solution_exists
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.reactant_concentration
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.intermediate_unequal
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.intermediate_equal
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.zero_feed_degeneracy
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.intermediate_coalescing_rates
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.peak_time_unequal
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.peak_concentration_unequal
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.peak_time_equal
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.peak_concentration_equal
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.peakYield_unequal
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.peakYield_equal
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.peakYield_strictAntiOn
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.peakYield_tendsto_one
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.peak_concentration_scaled
+- FormalChem.ChemicalEngineering.ConsecutiveReactions.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:4910` 起。额外公开的 `modelAssumptions_bridge` `ConsecutiveReactions.lean:381` 汇集模型后果，已检查，未计入登记数。
+- **`checks.premises`**：上游正向解含初值及半轴上的 ODE；本地为任意常数构造解，模型显式取正进料和两正速率。零进料时无严格峰。正比率时以同一中间体轨迹和严格峰构造 IsGreatest，排除空集或无界 sSup。`ConsecutiveReactions.lean:25` `ConsecutiveReactions.lean:39` `ConsecutiveReactions.lean:86` `ConsecutiveReactions.lean:143` `ConsecutiveReactions.lean:278` `ConsecutiveReactions.lean:387`；`Flow.lean:39`、`Flow.lean:43`。
+- **`checks.strength`**：从 A→B→C 微分衡算求 B(t)，证明 t*=log(l/k)/(l−k) 与等速时的 1/k。速率合并极限、正比率下峰收率的严格反单调性和进料缩放均有独立陈述。`ConsecutiveReactions.lean:22` `ConsecutiveReactions.lean:133` `ConsecutiveReactions.lean:138` `ConsecutiveReactions.lean:156` `ConsecutiveReactions.lean:214` `ConsecutiveReactions.lean:251` `ConsecutiveReactions.lean:288` `ConsecutiveReactions.lean:324` `ConsecutiveReactions.lean:369`
+- **`boundaries`**：定容间歇反应或理想活塞流停留时间，两步不可逆一级反应，初始只有 A。 `yaml record_id: SA-M4-W12-ConsecutiveReactions-v1 audit_kind: catalog_entry entry_id: M4-W12-ConsecutiveReactions reviewer_verdict: verified_faithful
+- **`evidence`**：目录条目 `M4-W12-ConsecutiveReactions`（`Optimal time in consecutive first-order reactions`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.ConsecutiveReactions \
+  FormalChem.ChemicalEngineering.ConsecutiveReactions.solution_exists FormalChem.ChemicalEngineering.ConsecutiveReactions.reactant_concentration FormalChem.ChemicalEngineering.ConsecutiveReactions.intermediate_unequal \
+  FormalChem.ChemicalEngineering.ConsecutiveReactions.intermediate_equal FormalChem.ChemicalEngineering.ConsecutiveReactions.zero_feed_degeneracy FormalChem.ChemicalEngineering.ConsecutiveReactions.intermediate_coalescing_rates \
+  FormalChem.ChemicalEngineering.ConsecutiveReactions.peak_time_unequal FormalChem.ChemicalEngineering.ConsecutiveReactions.peak_concentration_unequal FormalChem.ChemicalEngineering.ConsecutiveReactions.peak_time_equal \
+  FormalChem.ChemicalEngineering.ConsecutiveReactions.peak_concentration_equal FormalChem.ChemicalEngineering.ConsecutiveReactions.peakYield_unequal FormalChem.ChemicalEngineering.ConsecutiveReactions.peakYield_equal \
+  FormalChem.ChemicalEngineering.ConsecutiveReactions.peakYield_strictAntiOn FormalChem.ChemicalEngineering.ConsecutiveReactions.peakYield_tendsto_one FormalChem.ChemicalEngineering.ConsecutiveReactions.peak_concentration_scaled \
+  FormalChem.ChemicalEngineering.ConsecutiveReactions.modelAssumptions_nonempty
+```
+
+### SA-M4-W12-EquilibriumConversion-v1
+
+```yaml
+record_id: SA-M4-W12-EquilibriumConversion-v1
+audit_kind: catalog_entry
+entry_id: M4-W12-EquilibriumConversion
+module: FormalChem/ChemicalEngineering/EquilibriumConversion.lean
+watched_files:
+- Chemlib/ChemicalEngineering/Reactors.lean
+- Chemlib/Thermodynamics/LegendreStability.lean
+- FormalChem/ChemicalEngineering/EquilibriumConversion.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.ChemicalEngineering.EquilibriumConversion.equilibrium_with_product_iff
+- FormalChem.ChemicalEngineering.EquilibriumConversion.pureFeed_equilibrium_existsUnique
+- FormalChem.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_eq
+- FormalChem.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_mem_Ioo
+- FormalChem.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_strictMonoOn
+- FormalChem.ChemicalEngineering.EquilibriumConversion.reactionGibbs_zero_iff
+- FormalChem.ChemicalEngineering.EquilibriumConversion.equilibriumConstant_hasDerivAt
+- FormalChem.ChemicalEngineering.EquilibriumConversion.exothermic_conversion_strictAntiOn
+- FormalChem.ChemicalEngineering.EquilibriumConversion.netRate_factorization
+- FormalChem.ChemicalEngineering.EquilibriumConversion.netRate_pos_iff
+- FormalChem.ChemicalEngineering.EquilibriumConversion.cstrVolume_eq
+- FormalChem.ChemicalEngineering.EquilibriumConversion.cstrVolume_tendsto
+- FormalChem.ChemicalEngineering.EquilibriumConversion.pfrVolume_eq
+- FormalChem.ChemicalEngineering.EquilibriumConversion.pfrVolume_tendsto
+- FormalChem.ChemicalEngineering.EquilibriumConversion.squareRootRate_finiteVolume
+- FormalChem.ChemicalEngineering.EquilibriumConversion.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:4937` 起。额外公开的 `modelAssumptions_bridge` `EquilibriumConversion.lean:247` 汇集模型后果，已检查，未计入登记数。
+- **`checks.premises`**：a,K>0 时线性活度平衡可解；纯 A 时可行集恰为单点，sSup 取真解。对数化学势另要求两物种浓度为正；动力学发散要求 kr,q>0。G=−1、S=0、R=kr=q=1 满足放热模型。`EquilibriumConversion.lean:28` `EquilibriumConversion.lean:49` `EquilibriumConversion.lean:54` `EquilibriumConversion.lean:77` `EquilibriumConversion.lean:148` `EquilibriumConversion.lean:178` `EquilibriumConversion.lean:239`
+- **`checks.strength`**：从 Gibbs 零点、G′=−S 和指数定义推出温度趋势；由正反速率分解推导 CSTR 与 PFR 在平衡前分别按倒数及对数发散。连续带平方根零点的恢复速率给有限 PFR 体积的反例。`EquilibriumConversion.lean:91` `EquilibriumConversion.lean:101` `EquilibriumConversion.lean:119` `EquilibriumConversion.lean:133` `EquilibriumConversion.lean:161` `EquilibriumConversion.lean:164` `EquilibriumConversion.lean:209`；`Reactors.lean:37`。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：理想定容 1:1 可逆异构化，纯进料时 Xeq∈(0,1)；含产品的进料可发生逆向净反应。热力学温度导数取定压。 `yaml record_id: SA-M4-W12-EquilibriumConversion-v1 audit_kind: catalog_entry entry_id: M4-W12-EquilibriumConversion reviewer_verdict: verified_faithful
+- **`evidence`**：目录条目 `M4-W12-EquilibriumConversion`（`Equilibrium conversion for reversible reactions`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.EquilibriumConversion \
+  FormalChem.ChemicalEngineering.EquilibriumConversion.equilibrium_with_product_iff FormalChem.ChemicalEngineering.EquilibriumConversion.pureFeed_equilibrium_existsUnique FormalChem.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_eq \
+  FormalChem.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_mem_Ioo FormalChem.ChemicalEngineering.EquilibriumConversion.equilibriumConversion_strictMonoOn FormalChem.ChemicalEngineering.EquilibriumConversion.reactionGibbs_zero_iff \
+  FormalChem.ChemicalEngineering.EquilibriumConversion.equilibriumConstant_hasDerivAt FormalChem.ChemicalEngineering.EquilibriumConversion.exothermic_conversion_strictAntiOn FormalChem.ChemicalEngineering.EquilibriumConversion.netRate_factorization \
+  FormalChem.ChemicalEngineering.EquilibriumConversion.netRate_pos_iff FormalChem.ChemicalEngineering.EquilibriumConversion.cstrVolume_eq FormalChem.ChemicalEngineering.EquilibriumConversion.cstrVolume_tendsto \
+  FormalChem.ChemicalEngineering.EquilibriumConversion.pfrVolume_eq FormalChem.ChemicalEngineering.EquilibriumConversion.pfrVolume_tendsto FormalChem.ChemicalEngineering.EquilibriumConversion.squareRootRate_finiteVolume \
+  FormalChem.ChemicalEngineering.EquilibriumConversion.modelAssumptions_nonempty
+```
+
+### SA-M4-W12-OverpotentialDecomposition-v1
+
+```yaml
+record_id: SA-M4-W12-OverpotentialDecomposition-v1
+audit_kind: catalog_entry
+entry_id: M4-W12-OverpotentialDecomposition
+module: FormalChem/Electrochemistry/OverpotentialDecomposition.lean
+watched_files:
+- Chemlib/Electrochemistry/TafelKinetics.lean
+- FormalChem/Electrochemistry/OverpotentialDecomposition.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Electrochemistry.OverpotentialDecomposition.activation_inverse
+- FormalChem.Electrochemistry.OverpotentialDecomposition.activation_nonneg_iff
+- FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_drop_eq_log_ratio
+- FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_linear
+- FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition
+- FormalChem.Electrochemistry.OverpotentialDecomposition.driven_losses_nonneg
+- FormalChem.Electrochemistry.OverpotentialDecomposition.driven_cell_voltage_decomposition
+- FormalChem.Electrochemistry.OverpotentialDecomposition.interior_min_marginal_balance
+- FormalChem.Electrochemistry.OverpotentialDecomposition.constrained_min_counterexample
+- FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_activation_slope
+- FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_activation_dominates
+- FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_ohmic_dominates
+- FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_tafel_limit
+- FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_activation_to_ohmic_ratio
+- FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_ohmic_dominates
+- FormalChem.Electrochemistry.OverpotentialDecomposition.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:5151`，模块见 `OverpotentialDecomposition.lean:85`。
+- **`checks.premises`**：OverpotentialDecomposition.lean:36–52要求 i₀、f、几何参数为正，0<α<1；OverpotentialDecomposition.lean:309–317给出 i₀=f=1、α=1/2、长度2、电导率1 的实例。OverpotentialDecomposition.lean:119–126的通量与动力学等式可通过先给电流、再按 Ohm 定律和逆 Butler–Volmer 选取电位满足；OverpotentialDecomposition.lean:153–170对阳极、阴极分别用 i、−i。
+- **`checks.strength`**：OverpotentialDecomposition.lean:54–87从 TafelKinetics.lean:64 的正向减反向支路构造全局逆。OverpotentialDecomposition.lean:119、153、239、257、275给出电压分解、低电流微分电阻 (i₀f)⁻¹、高电流 log(i/i₀)/(αf) 及与欧姆损失之比。OverpotentialDecomposition.lean:225另给受约束最小点的反例。OverpotentialDecomposition.lean:26将越界与同时丧失严格单调性和满射性相联系；取 i₀=f=1、α=0，电流 1−exp(−η) 仍严格递增，值域仅为 (−∞,1)。
+- **`boundaries`**：均匀一维电解质、带符号的阳极电流和固定动力学参数；高电流结论是没有传质极限的动力学外推。
+- **`evidence`**：目录条目 `M4-W12-OverpotentialDecomposition`（`Decomposition of cell overpotential`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.OverpotentialDecomposition \
+  FormalChem.Electrochemistry.OverpotentialDecomposition.activation_inverse FormalChem.Electrochemistry.OverpotentialDecomposition.activation_nonneg_iff FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_drop_eq_log_ratio \
+  FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_linear FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition FormalChem.Electrochemistry.OverpotentialDecomposition.driven_losses_nonneg \
+  FormalChem.Electrochemistry.OverpotentialDecomposition.driven_cell_voltage_decomposition FormalChem.Electrochemistry.OverpotentialDecomposition.interior_min_marginal_balance FormalChem.Electrochemistry.OverpotentialDecomposition.constrained_min_counterexample \
+  FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_activation_slope FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_activation_dominates FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_ohmic_dominates \
+  FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_tafel_limit FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_activation_to_ohmic_ratio FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_ohmic_dominates \
+  FormalChem.Electrochemistry.OverpotentialDecomposition.modelAssumptions_nonempty
+```
+
+### SA-M4-W12-CorrosionMixedPotential-v1
+
+```yaml
+record_id: SA-M4-W12-CorrosionMixedPotential-v1
+audit_kind: catalog_entry
+entry_id: M4-W12-CorrosionMixedPotential
+module: FormalChem/Electrochemistry/CorrosionMixedPotential.lean
+watched_files:
+- Chemlib/Electrochemistry/TafelKinetics.lean
+- FormalChem/Electrochemistry/CorrosionMixedPotential.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Electrochemistry.CorrosionMixedPotential.partialCurrent_pos
+- FormalChem.Electrochemistry.CorrosionMixedPotential.partialCurrent_log_ratio
+- FormalChem.Electrochemistry.CorrosionMixedPotential.netCurrent_zero_iff
+- FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_eq_common
+- FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_iff
+- FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_existsUnique
+- FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_inverse_slope_formula
+- FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_weightedMean_iff
+- FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_between_iff
+- FormalChem.Electrochemistry.CorrosionMixedPotential.equal_exchange_strictly_between
+- FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_outside_example
+- FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_formula
+- FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_increases_exchange
+- FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_decreases_slope_iff
+- FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_slope_reversal
+- FormalChem.Electrochemistry.CorrosionMixedPotential.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:5178`，模块见 `CorrosionMixedPotential.lean:40`。
+- **`checks.premises`**：CorrosionMixedPotential.lean:177–190的两个交换电流和两个斜率严格为正；(1,1,1,1,0,1) 即为实例。CorrosionMixedPotential.lean:73证明每组允许参数存在唯一零点；CorrosionMixedPotential.lean:126、161分别提供区间外解和改变斜率后溶解电流上升的反例。
+- **`checks.strength`**：CorrosionMixedPotential.lean:25–37将 ButlerVolmer.lean:21 的指数支路用于两个反向驱动，阴极电流幅值从阳极电流中扣除；CorrosionMixedPotential.lean:66、77、93、131、146求出根、电位界限、腐蚀电流及斜率判据。电压除以每自然对数单位的斜率，交换电流比无量纲；交换电流相等时回到加权平均。
+- **`boundaries`**：同一等电位表面的两条不可逆 Tafel 支路；物理解读要求反向分支可忽略。电解质压降、钝化与传质限制均在模型之外。
+- **`evidence`**：目录条目 `M4-W12-CorrosionMixedPotential`（`Mixed-potential theory of corrosion`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.CorrosionMixedPotential \
+  FormalChem.Electrochemistry.CorrosionMixedPotential.partialCurrent_pos FormalChem.Electrochemistry.CorrosionMixedPotential.partialCurrent_log_ratio FormalChem.Electrochemistry.CorrosionMixedPotential.netCurrent_zero_iff \
+  FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_eq_common FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_iff FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_existsUnique \
+  FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_inverse_slope_formula FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_weightedMean_iff FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_between_iff \
+  FormalChem.Electrochemistry.CorrosionMixedPotential.equal_exchange_strictly_between FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_outside_example FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_formula \
+  FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_increases_exchange FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_decreases_slope_iff FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_slope_reversal \
+  FormalChem.Electrochemistry.CorrosionMixedPotential.modelAssumptions_nonempty
+```
+
+### SA-M4-W14-ChemicalEquilibriumStatMech-v1
+
+```yaml
+record_id: SA-M4-W14-ChemicalEquilibriumStatMech-v1
+audit_kind: catalog_entry
+entry_id: M4-W14-ChemicalEquilibriumStatMech
+module: FormalChem/StatisticalMechanics/ChemicalEquilibriumStatMech.lean
+watched_files:
+- FormalChem/StatisticalMechanics/ChemicalEquilibriumStatMech.lean
+- FormalChem/StatisticalMechanics/RigidRotor.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.grandPartition_eq_exp
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.meanOccupation_eq
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.density_eq
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.equilibrium_density_product
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.translation_gaussian
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.translation_wavelength
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.wavelength_ratio_cubed
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.translation_mass_ratio
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.wavelength_exponent_counterexample
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.separable_state_sum
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.exchange_partition_ratio
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.rotorMolecule_factors
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.isotope_mechanical_reduction
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.diatomic_mass_factor
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.ground_energy_cancels
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：16/16 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/ChemicalEquilibriumStatMech.lean`，命名空间 `FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech`。
+- **`checks.premises`**：`ChemicalEquilibriumStatMech.lean:64` 以反应亲和势为零为输入。`ChemicalEquilibriumStatMech.lean:95–120` 要求正质量、β、V、h；`ChemicalEquilibriumStatMech.lean:182–189` 要求正质量及非零且相等的两侧内模乘积。RotorSpecies 本身允许 σ=0 或 I=0（`ChemicalEquilibriumStatMech.lean:159`），物理比值另需正惯量、正对称数及正的内模配分因子。`ChemicalEquilibriumStatMech.lean:237–252` 给出平动模型见证。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：修订 `formalization.yaml:5568` 的“only when”措辞：在固定温度下，内模因子与基态能差因子可相互抵消使总修正为 1 而不必各自为 1。 `ChemicalEquilibriumStatMech.lean:95–120` 正确区分波长比的三次方与质量比的 3/2 次方。目录 `formalization.yaml:5568` 的“only when”在固定温度下有反例：由 `ChemicalEquilibriumStatMech.lean:139` 和 `ChemicalEquilibriumStatMech.lean:182` 的分解，在正参数、相同机械因子和 β=1 下，内模乘积比取 2、基态能差取 log 2，总修正仍为 1。`ChemicalEquilibriumStatMech.lean:223` 的等价仅针对指数因子本身。`ChemicalEquilibriumStatMech.lean:180` 的机械因子还含 1/σ。
+- **`boundaries`**：固定体积单位下的理想气体数密度、独立内模与经典线性转子。简化到质量和惯量时，还需两侧对称数乘积抵消。 **最小修订**　将目录改成分别消去内模与能量修正的一组充分条件，列明 m^(3/2)I/σ；如要声称固定温度下的充要条件，应要求所有非机械修正的乘积为 1。
+- **`evidence`**：目录条目 `M4-W14-ChemicalEquilibriumStatMech`（`Statistical mechanics of chemical equilibrium from molecular partition functions`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech \
+  FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.grandPartition_eq_exp FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.meanOccupation_eq FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.density_eq \
+  FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.equilibrium_density_product FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.translation_gaussian FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.translation_wavelength \
+  FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.wavelength_ratio_cubed FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.translation_mass_ratio FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.wavelength_exponent_counterexample \
+  FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.separable_state_sum FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.exchange_partition_ratio FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.rotorMolecule_factors \
+  FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.isotope_mechanical_reduction FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.diatomic_mass_factor FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.ground_energy_cancels \
+  FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.modelAssumptions_nonempty
+```
+
+### SA-M4-W15-DissociativeAdsorption-v1
+
+```yaml
+record_id: SA-M4-W15-DissociativeAdsorption-v1
+audit_kind: catalog_entry
+entry_id: M4-W15-DissociativeAdsorption
+module: FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean
+watched_files:
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.nSite_balance_iff
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.diatomic_balance_iff
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_strictMonoOn
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_tendsto_one
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.nSite_molecular_comparison
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.molecular_lt_coverage
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_lt_molecular
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_eq_molecular_iff
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.quarter_activity_counterexample
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.sieverts_low_pressure
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_eq
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_half
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：15/15 个注册 FQN 逐一匹配，7 个禁用词均为 0。反向差集为 `FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.modelAssumptions_bridge`（`FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean:197`）。
+- **`checks.premises`**：`FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean:50` 要求 n>0，ka,p≥0，kd>0，覆盖度在 [0,1]；这保证可选择非负根。`FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean:194` 取三参数为 1、θ=1/2，满足原始速率平衡。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：将模块中已证明并被注释引用的 `modelAssumptions_bridge` 补入 `formalization.yaml` 登记清单（或同步对齐模块注释）。 `FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean:70` 得到双位点平衡的充要条件；`FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean:97`、`FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean:124` 正确区分等活度 0<x<1 与 x>1 的比较方向，`FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean:137` 的 x=1/4 给出 1/3 对 1/5。`FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean:143`、`FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean:154` 分别证明低压平方根渐近及覆盖度压力弹性。
+- **`boundaries`**：热力学平衡覆盖度基于独立等价位点与理想速率幂律。表观级数度量覆盖度变化，并非表面反应速率级数。
+- **`evidence`**：目录条目 `M4-W15-DissociativeAdsorption`（`Dissociative Langmuir adsorption of diatomic molecules`，领域 `SurfaceAndCatalysis`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.DissociativeAdsorption \
+  FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.nSite_balance_iff FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.diatomic_balance_iff FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_strictMonoOn \
+  FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_tendsto_zero FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_tendsto_one FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.nSite_molecular_comparison \
+  FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.molecular_lt_coverage FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_lt_molecular FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_eq_molecular_iff \
+  FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.quarter_activity_counterexample FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.sieverts_low_pressure FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_eq \
+  FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_half FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_zero FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.modelAssumptions_nonempty
+```
+
+### SA-M4-W16-BETIsotherm-v1
+
+```yaml
+record_id: SA-M4-W16-BETIsotherm-v1
+audit_kind: catalog_entry
+entry_id: M4-W16-BETIsotherm
+module: FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+watched_files:
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.layerFractions_of_balance
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.parameters_of_affine
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_atTop
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_strictMonoOn
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.monolayer_langmuir_limit
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_eq_one_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.normalized_ordinate_conditions
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_second_derivative
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_inflection_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_convexOn_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample
+```
+
+- **`checks.symbol`**：15/15 个注册 FQN 逐一匹配，7 个禁用词均为 0。反向差集为 `FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge`（`FormalChem/SurfaceAndCatalysis/BETIsotherm.lean:324`）。
+- **`checks.premises`**：`FormalChem/SurfaceAndCatalysis/BETIsotherm.lean:31` 至 `FormalChem/SurfaceAndCatalysis/BETIsotherm.lean:40` 给出 C>0、0<x<1、正容量、首层和后续层的平衡与归一化。`FormalChem/SurfaceAndCatalysis/BETIsotherm.lean:53` 以 C=1、x=1/2 和具体几何分布验证整套条件。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：将模块中已证明并被注释引用的 `modelAssumptions_bridge` 补入 `formalization.yaml` 登记清单（或同步对齐模块注释）。 `FormalChem/SurfaceAndCatalysis/BETIsotherm.lean:88` 对层数的一阶矩求和得到覆盖度。`FormalChem/SurfaceAndCatalysis/BETIsotherm.lean:96`、`FormalChem/SurfaceAndCatalysis/BETIsotherm.lean:102` 从测量量的 BET 直线识别容量与 C；`FormalChem/SurfaceAndCatalysis/BETIsotherm.lean:176` 单独说明归一化行为。`FormalChem/SurfaceAndCatalysis/BETIsotherm.lean:258`、`FormalChem/SurfaceAndCatalysis/BETIsotherm.lean:296` 给出唯一拐点与 C≤2 的凸性判据，`FormalChem/SurfaceAndCatalysis/BETIsotherm.lean:318` 明证 C=4 的反例。
+- **`boundaries`**：无限层、后续各层的共同占据比为 x。容量反演假设精确线性数据；归一化纵坐标消除了容量。
+- **`evidence`**：目录条目 `M4-W16-BETIsotherm`（`BET multilayer adsorption and monolayer capacity`，领域 `SurfaceAndCatalysis`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.BETIsotherm \
+  FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty FormalChem.SurfaceAndCatalysis.BETIsotherm.layerFractions_of_balance FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance \
+  FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine FormalChem.SurfaceAndCatalysis.BETIsotherm.parameters_of_affine FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_zero \
+  FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_atTop FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_strictMonoOn FormalChem.SurfaceAndCatalysis.BETIsotherm.monolayer_langmuir_limit \
+  FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_eq_one_iff FormalChem.SurfaceAndCatalysis.BETIsotherm.normalized_ordinate_conditions FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_second_derivative \
+  FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_inflection_iff FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_convexOn_iff FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample
+```
+
+### SA-M4-W16-PinchAnalysis-v1
+
+```yaml
+record_id: SA-M4-W16-PinchAnalysis-v1
+audit_kind: catalog_entry
+entry_id: M4-W16-PinchAnalysis
+module: FormalChem/ChemicalEngineering/PinchAnalysis.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean
+- FormalChem/ChemicalEngineering/PinchAnalysis.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.ChemicalEngineering.PinchAnalysis.shifted_match_dominance
+- FormalChem.ChemicalEngineering.PinchAnalysis.interval_energy_balance
+- FormalChem.ChemicalEngineering.PinchAnalysis.utility_targets_extrema
+- FormalChem.ChemicalEngineering.PinchAnalysis.feasible_cascade_iff
+- FormalChem.ChemicalEngineering.PinchAnalysis.pinch_iff_zero_residual
+- FormalChem.ChemicalEngineering.PinchAnalysis.pinch_subcascades
+- FormalChem.ChemicalEngineering.PinchAnalysis.pinch_utility_penalty
+- FormalChem.ChemicalEngineering.PinchAnalysis.network_utility_lower_bounds
+- FormalChem.ChemicalEngineering.PinchAnalysis.optimal_iff_pinch_rules
+- FormalChem.ChemicalEngineering.PinchAnalysis.utilities_mono_approach
+- FormalChem.ChemicalEngineering.PinchAnalysis.problem_table_feasible_iff
+- FormalChem.ChemicalEngineering.PinchAnalysis.balanced_pair_targets
+- FormalChem.ChemicalEngineering.PinchAnalysis.area_comparison_iff
+- FormalChem.ChemicalEngineering.PinchAnalysis.network_area_counterexample
+- FormalChem.ChemicalEngineering.PinchAnalysis.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：15/15 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:5968` 起。额外公开的 `modelAssumptions_bridge` `PinchAnalysis.lean:599` 汇集模型后果，已检查，未计入登记数。
+- **`checks.premises`**：切点区间非空紧致，连续热量亏缺达到最大值；模型覆盖全部平移后温区时冷热靶值均非负。普通 Problem 仅要求 bottom≤top，截短温区的靶值可能为负。balancedPair 和构造的 train 给出实际非空网络。`PinchAnalysis.lean:114` `PinchAnalysis.lean:125` `PinchAnalysis.lean:133` `PinchAnalysis.lean:390` `PinchAnalysis.lean:400` `PinchAnalysis.lean:431` `PinchAnalysis.lean:573` `PinchAnalysis.lean:599`
+- **`checks.strength`**：区间热衡算给出可行级联的最小热输入，网络跨夹点传热、上方冷却、下方加热的和恰为额外公用工程负荷。对固定算例，ΔTmin=1/4 有面积 28 的显式网络；1/2 时存在网络，且所有容许网络面积≥100/3。51 是给定列车在 1/2 的面积。两侧界足以严格分离面积下确界，定理未给出全局面积最优网络存在性，也未给出一般问题的靶值网络构造。`PinchAnalysis.lean:155` `PinchAnalysis.lean:165` `PinchAnalysis.lean:249` `PinchAnalysis.lean:265` `PinchAnalysis.lean:340` `PinchAnalysis.lean:415` `PinchAnalysis.lean:424` `PinchAnalysis.lean:545`；`HeatExchangerLMTD.lean:63`、`HeatExchangerLMTD.lean:67`。
+- **`boundaries`**：线性感热段、同温分流合流和端温差约束。面积反例采用过程换热系数 1、公用工程系数 1/100，以及供温 7、2 且热容流率匹配的公用工程。 `yaml record_id: SA-M4-W16-PinchAnalysis-v1 audit_kind: catalog_entry entry_id: M4-W16-PinchAnalysis reviewer_verdict: verified_with_caveats
+- **`evidence`**：目录条目 `M4-W16-PinchAnalysis`（`Pinch analysis targets for heat exchanger networks`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.PinchAnalysis \
+  FormalChem.ChemicalEngineering.PinchAnalysis.shifted_match_dominance FormalChem.ChemicalEngineering.PinchAnalysis.interval_energy_balance FormalChem.ChemicalEngineering.PinchAnalysis.utility_targets_extrema \
+  FormalChem.ChemicalEngineering.PinchAnalysis.feasible_cascade_iff FormalChem.ChemicalEngineering.PinchAnalysis.pinch_iff_zero_residual FormalChem.ChemicalEngineering.PinchAnalysis.pinch_subcascades \
+  FormalChem.ChemicalEngineering.PinchAnalysis.pinch_utility_penalty FormalChem.ChemicalEngineering.PinchAnalysis.network_utility_lower_bounds FormalChem.ChemicalEngineering.PinchAnalysis.optimal_iff_pinch_rules \
+  FormalChem.ChemicalEngineering.PinchAnalysis.utilities_mono_approach FormalChem.ChemicalEngineering.PinchAnalysis.problem_table_feasible_iff FormalChem.ChemicalEngineering.PinchAnalysis.balanced_pair_targets \
+  FormalChem.ChemicalEngineering.PinchAnalysis.area_comparison_iff FormalChem.ChemicalEngineering.PinchAnalysis.network_area_counterexample FormalChem.ChemicalEngineering.PinchAnalysis.modelAssumptions_nonempty
+```
+
+### SA-M4-W16-RandlesSevcik-v1
+
+```yaml
+record_id: SA-M4-W16-RandlesSevcik-v1
+audit_kind: catalog_entry
+entry_id: M4-W16-RandlesSevcik
+module: FormalChem/Electrochemistry/RandlesSevcik.lean
+watched_files:
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- FormalChem/Electrochemistry/RandlesSevcik.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.Electrochemistry.RandlesSevcik.nernst_linear_ramp
+- FormalChem.Electrochemistry.RandlesSevcik.nernst_coverage_bounds
+- FormalChem.Electrochemistry.RandlesSevcik.planar_step_diffusion
+- FormalChem.Electrochemistry.RandlesSevcik.planar_step_limits
+- FormalChem.Electrochemistry.RandlesSevcik.abel_current_similarity
+- FormalChem.Electrochemistry.RandlesSevcik.universal_peak_exists
+- FormalChem.Electrochemistry.RandlesSevcik.truncated_scan_counterexample
+- FormalChem.Electrochemistry.RandlesSevcik.window_attains_peak_iff
+- FormalChem.Electrochemistry.RandlesSevcik.randles_sevcik_peak_current
+- FormalChem.Electrochemistry.RandlesSevcik.peak_current_scan_rate_ratio
+- FormalChem.Electrochemistry.RandlesSevcik.triangular_scan_extrema
+- FormalChem.Electrochemistry.RandlesSevcik.peak_potentials_scan_rate_independent
+- FormalChem.Electrochemistry.RandlesSevcik.adsorption_peak_current
+- FormalChem.Electrochemistry.RandlesSevcik.scan_rate_discrimination
+- FormalChem.Electrochemistry.RandlesSevcik.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：15/15 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:6049`，模块见 `RandlesSevcik.lean:68`。
+- **`checks.premises`**：RandlesSevcik.lean:47–60、602–605给出所有物料及热力学参数为正的实例；可取 v=1，三角窗取 a<s<e。RandlesSevcik.lean:255、261、319分别给出实际加载核的可积性、迹的正性与最大值存在性。
+- **`checks.strength`**：RandlesSevcik.lean:129、158、192、205检验扩散阶跃的方程和边界，再对其表面通量做 Abel 叠加。RandlesSevcik.lean:385、390、416、432给出全局最大电流及扫描速率比；RandlesSevcik.lean:511、527、579处理固定顶点的折返历史和吸附电流的线性标度。formalization.yaml:6056 与RandlesSevcik.lean:20–22描述的小数为数值近似。RandlesSevcik.lean:374出现 0.4463 的不等式只约束 z≤−log(10) 的早期电流，并非峰系数的数值夹逼。RandlesSevcik.lean:400的窗内条件是达到某个全局最大值，无唯一峰位置假设。
+- **`boundaries`**：平面半无限扩散、可逆界面、等扩散系数，从远负约化电位开始扫描。取正还原电流，面积将通量转为总电流；固定约化扫描窗才可跨速率比较折返峰。
+- **`evidence`**：目录条目 `M4-W16-RandlesSevcik`（`Randles-Sevcik peak current for reversible voltammetry`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.RandlesSevcik \
+  FormalChem.Electrochemistry.RandlesSevcik.nernst_linear_ramp FormalChem.Electrochemistry.RandlesSevcik.nernst_coverage_bounds FormalChem.Electrochemistry.RandlesSevcik.planar_step_diffusion \
+  FormalChem.Electrochemistry.RandlesSevcik.planar_step_limits FormalChem.Electrochemistry.RandlesSevcik.abel_current_similarity FormalChem.Electrochemistry.RandlesSevcik.universal_peak_exists \
+  FormalChem.Electrochemistry.RandlesSevcik.truncated_scan_counterexample FormalChem.Electrochemistry.RandlesSevcik.window_attains_peak_iff FormalChem.Electrochemistry.RandlesSevcik.randles_sevcik_peak_current \
+  FormalChem.Electrochemistry.RandlesSevcik.peak_current_scan_rate_ratio FormalChem.Electrochemistry.RandlesSevcik.triangular_scan_extrema FormalChem.Electrochemistry.RandlesSevcik.peak_potentials_scan_rate_independent \
+  FormalChem.Electrochemistry.RandlesSevcik.adsorption_peak_current FormalChem.Electrochemistry.RandlesSevcik.scan_rate_discrimination FormalChem.Electrochemistry.RandlesSevcik.modelAssumptions_nonempty
+```
+
+### SA-M4-W16-KramersDegeneracy-v1
+
+```yaml
+record_id: SA-M4-W16-KramersDegeneracy-v1
+audit_kind: catalog_entry
+entry_id: M4-W16-KramersDegeneracy
+module: FormalChem/QuantumChemistry/KramersDegeneracy.lean
+watched_files:
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- FormalChem/QuantumChemistry/KramersDegeneracy.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.QuantumChemistry.KramersDegeneracy.partner_orthogonal
+- FormalChem.QuantumChemistry.KramersDegeneracy.partner_energy_iff
+- FormalChem.QuantumChemistry.KramersDegeneracy.kramers_partner
+- FormalChem.QuantumChemistry.KramersDegeneracy.eigenspace_finrank_even
+- FormalChem.QuantumChemistry.KramersDegeneracy.kramers_degeneracy
+- FormalChem.QuantumChemistry.KramersDegeneracy.perturbation_preserves_evenness
+- FormalChem.QuantumChemistry.KramersDegeneracy.spinReversal_pauli
+- FormalChem.QuantumChemistry.KramersDegeneracy.spinReversal_square
+- FormalChem.QuantumChemistry.KramersDegeneracy.electron_tensor_square
+- FormalChem.QuantumChemistry.KramersDegeneracy.odd_electron_square
+- FormalChem.QuantumChemistry.KramersDegeneracy.even_electron_square
+- FormalChem.QuantumChemistry.KramersDegeneracy.electron_tensor_antiunitary
+- FormalChem.QuantumChemistry.KramersDegeneracy.two_electron_simple_energy
+- FormalChem.QuantumChemistry.KramersDegeneracy.nonreal_simple_energy
+- FormalChem.QuantumChemistry.KramersDegeneracy.modelAssumptions_satisfiable
+```
+
+- **`checks.symbol`**：15/15 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`KramersDegeneracy.lean:34–65` 明列反线性、反转内积、平方为 −I、对易及非零本征矢。`KramersDegeneracy.lean:335` 给出具体 spinor、恒等 Hamiltonian 和非零态。
+- **`checks.strength`**：`KramersDegeneracy.lean:52` 给出共轭能量，`KramersDegeneracy.lean:113–132` 证明有限维偶重数、下界及扰动后的偶性。`KramersDegeneracy.lean:213`、`KramersDegeneracy.lean:257`、`KramersDegeneracy.lean:297` 分别验证电子数奇偶、偶电子简单能级及非实简单能级；Pauli 矩阵来自 `Chemlib/QuantumChemistry/SpinHalf.lean:54`。
+- **`boundaries`**：正交伙伴结论适用于指定内积空间，重数奇偶针对有限维。多电子例采用自旋张量积。
+- **`evidence`**：目录条目 `M4-W16-KramersDegeneracy`（`Kramers degeneracy from time-reversal symmetry`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.KramersDegeneracy \
+  FormalChem.QuantumChemistry.KramersDegeneracy.partner_orthogonal FormalChem.QuantumChemistry.KramersDegeneracy.partner_energy_iff FormalChem.QuantumChemistry.KramersDegeneracy.kramers_partner \
+  FormalChem.QuantumChemistry.KramersDegeneracy.eigenspace_finrank_even FormalChem.QuantumChemistry.KramersDegeneracy.kramers_degeneracy FormalChem.QuantumChemistry.KramersDegeneracy.perturbation_preserves_evenness \
+  FormalChem.QuantumChemistry.KramersDegeneracy.spinReversal_pauli FormalChem.QuantumChemistry.KramersDegeneracy.spinReversal_square FormalChem.QuantumChemistry.KramersDegeneracy.electron_tensor_square \
+  FormalChem.QuantumChemistry.KramersDegeneracy.odd_electron_square FormalChem.QuantumChemistry.KramersDegeneracy.even_electron_square FormalChem.QuantumChemistry.KramersDegeneracy.electron_tensor_antiunitary \
+  FormalChem.QuantumChemistry.KramersDegeneracy.two_electron_simple_energy FormalChem.QuantumChemistry.KramersDegeneracy.nonreal_simple_energy FormalChem.QuantumChemistry.KramersDegeneracy.modelAssumptions_satisfiable
+```
+
+### SA-M4-W17-SommerfeldGas-v1
+
+```yaml
+record_id: SA-M4-W17-SommerfeldGas-v1
+audit_kind: catalog_entry
+entry_id: M4-W17-SommerfeldGas
+module: FormalChem/MaterialsAndSolidState/SommerfeldGas.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/StatisticalMechanics/IdealGasAndEnsembles.lean
+- FormalChem/MaterialsAndSolidState/SommerfeldGas.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.densityOfStates_from_modes
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.occupation_zeroTemperature
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.particleCount_integral
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.fermiEnergy_from_density
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.energy_integral
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.meanEnergy_zero
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.degeneracyPressure
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.fermiDirac_tailMoment
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.fermiDirac_moments
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.sommerfeldExpansion
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.fixedNumber
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.chemicalPotential_lowTemperature
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.heatCapacity_linear
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.heatCapacity_density
+- FormalChem.MaterialsAndSolidState.SommerfeldGas.model_exists
+```
+
+- **`checks.symbol`**：`formalization.yaml:6535`，15/15 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/SommerfeldGas.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。另有公开的 `modelAssumptions_bridge` 未登记；它汇总或补充模型推论。
+- **`checks.premises`**：`SommerfeldGas.lean:35` 的正体积、质量、ħ、密度及 `Chemlib/Foundations/Premises.lean:49` 的正 kB 排除退化，`SommerfeldGas.lean:817` 构造 EF=1、粒子数为 1 的实例。`SommerfeldGas.lean:243`、`SommerfeldGas.lean:341`、`SommerfeldGas.lean:430`、`SommerfeldGas.lean:441`、`SommerfeldGas.lean:543` 建立积分控制与求导条件，`SommerfeldGas.lean:845` 给出 T→0⁺ 且 dT/dt 最终为正。
+- **`checks.strength`**：`SommerfeldGas.lean:52` 的连续态计数导数为 DOS（`SommerfeldGas.lean:77`）；`SommerfeldGas.lean:108`、`SommerfeldGas.lean:134`、`SommerfeldGas.lean:147` 固定 EF、平均能与简并压。`SommerfeldGas.lean:199`、`SommerfeldGas.lean:572`、`SommerfeldGas.lean:593` 给出尾矩及二阶修正。`SommerfeldGas.lean:609`、`SommerfeldGas.lean:620`、`SommerfeldGas.lean:642` 将 t=kBT/μ 的参数化约束到粒子数和能量积分，`SommerfeldGas.lean:729` 与 `SommerfeldGas.lean:809` 分别给出化学势系数 −π²/12 和热容密度系数 π² n kB/2。`Chemlib/StatisticalMechanics/IdealGasAndEnsembles.lean:57`、`:61` 是 `SommerfeldGas.lean:832` 二态核对中的配分和与权重。
+- **`boundaries`**：三维抛物色散、双自旋、连续态计数和刚性周期盒。低温结论沿正化学势的定密度分支取右极限，未把连续球体积当作有限盒的精确整数计数。 `yaml
+- **`evidence`**：目录条目 `M4-W17-SommerfeldGas`（`Sommerfeld free electron gas`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.SommerfeldGas \
+  FormalChem.MaterialsAndSolidState.SommerfeldGas.densityOfStates_from_modes FormalChem.MaterialsAndSolidState.SommerfeldGas.occupation_zeroTemperature FormalChem.MaterialsAndSolidState.SommerfeldGas.particleCount_integral \
+  FormalChem.MaterialsAndSolidState.SommerfeldGas.fermiEnergy_from_density FormalChem.MaterialsAndSolidState.SommerfeldGas.energy_integral FormalChem.MaterialsAndSolidState.SommerfeldGas.meanEnergy_zero \
+  FormalChem.MaterialsAndSolidState.SommerfeldGas.degeneracyPressure FormalChem.MaterialsAndSolidState.SommerfeldGas.fermiDirac_tailMoment FormalChem.MaterialsAndSolidState.SommerfeldGas.fermiDirac_moments \
+  FormalChem.MaterialsAndSolidState.SommerfeldGas.sommerfeldExpansion FormalChem.MaterialsAndSolidState.SommerfeldGas.fixedNumber FormalChem.MaterialsAndSolidState.SommerfeldGas.chemicalPotential_lowTemperature \
+  FormalChem.MaterialsAndSolidState.SommerfeldGas.heatCapacity_linear FormalChem.MaterialsAndSolidState.SommerfeldGas.heatCapacity_density FormalChem.MaterialsAndSolidState.SommerfeldGas.model_exists
+```
+
+### SA-M4-W17-BlochTheorem-v1
+
+```yaml
+record_id: SA-M4-W17-BlochTheorem-v1
+audit_kind: catalog_entry
+entry_id: M4-W17-BlochTheorem
+module: FormalChem/MaterialsAndSolidState/BlochTheorem.lean
+watched_files:
+- Chemlib/QuantumChemistry/VariationalPrinciple.lean
+- FormalChem/MaterialsAndSolidState/BandTheory.lean
+- FormalChem/MaterialsAndSolidState/BlochTheorem.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.BlochTheorem.translation_group
+- FormalChem.MaterialsAndSolidState.BlochTheorem.translation_unitary
+- FormalChem.MaterialsAndSolidState.BlochTheorem.phase_character
+- FormalChem.MaterialsAndSolidState.BlochTheorem.quantized_phase
+- FormalChem.MaterialsAndSolidState.BlochTheorem.bloch_decomposition
+- FormalChem.MaterialsAndSolidState.BlochTheorem.periodic_hamiltonian_commutes
+- FormalChem.MaterialsAndSolidState.BlochTheorem.hamiltonian_bloch_fiber
+- FormalChem.MaterialsAndSolidState.BlochTheorem.translation_eigencharacter
+- FormalChem.MaterialsAndSolidState.BlochTheorem.spectrum_eq_union
+- FormalChem.MaterialsAndSolidState.BlochTheorem.reciprocal_equivalence
+- FormalChem.MaterialsAndSolidState.BlochTheorem.first_brillouin_reduction
+- FormalChem.MaterialsAndSolidState.BlochTheorem.tight_binding_dispersion
+- FormalChem.MaterialsAndSolidState.BlochTheorem.band_reciprocal_period
+- FormalChem.MaterialsAndSolidState.BlochTheorem.time_reversal_energy
+- FormalChem.MaterialsAndSolidState.BlochTheorem.model_exists
+```
+
+- **`checks.symbol`**：`formalization.yaml:6562`，15/15 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/BlochTheorem.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。另有公开的 `modelAssumptions_bridge` 未登记；它汇总或补充模型推论。
+- **`checks.premises`**：`BlochTheorem.lean:27` 以 `NeZero N` 排除空链，`BlochTheorem.lean:154` 要求平移本征态非零，`BlochTheorem.lean:173` 要求胞内空间有限维。`BlochTheorem.lean:229` 构造四胞链的非零本征态及不同的能量。平移对易性由具体链 `BlochTheorem.lean:106`、`BlochTheorem.lean:112` 得到。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：对齐 `formalization.yaml:6569` 备注与公开声明：完整离散 Fourier 纤维作用（`fourier_action`，`:136`）与重构（`synthesis`，`:131`）为 `private`，未作为公开定理登记。 `BlochTheorem.lean:125` 的公开定理说明 H 如何作用于单个提升态，`BlochTheorem.lean:173` 说明其谱为各纤维本征值并集。`formalization.yaml:6569` 条目的 notes 明列离散 Fourier 纤维分解；对任意 f 的完整 DFT 作用式在 private `fourier_action`（`BlochTheorem.lean:136`），重构在 private `synthesis`（`BlochTheorem.lean:131`）。`bloch_decomposition`（`BlochTheorem.lean:93`）要求 f 已是平移本征态。数学分解已有源码证明，但登记表没有直接陈述目录列出的任意态分解。`BlochTheorem.lean:205`、`BlochTheorem.lean:226` 使用 BandTheory 的实跃迁余弦色散；直接导入的 VariationalPrinciple 不给一般周期算子自动施加自伴性。
+- **`boundaries`**：有限一维 Born–von Karman 晶格，胞内可含多个自由度。E(−k)=E(k) 针对明确的实标量紧束缚链。 **最小修订**　将 `BlochTheorem.lean:136` 用 `BlochTheorem.lean:125` 特化，公开并登记 `DFT (H f) q = fiber H q (DFT f q)` 的定理。另一种最小改法是把 notes 收窄为已登记的纤维不变性和谱并集。 `yaml
+- **`evidence`**：目录条目 `M4-W17-BlochTheorem`（`Bloch theorem for periodic potentials`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.BlochTheorem \
+  FormalChem.MaterialsAndSolidState.BlochTheorem.translation_group FormalChem.MaterialsAndSolidState.BlochTheorem.translation_unitary FormalChem.MaterialsAndSolidState.BlochTheorem.phase_character \
+  FormalChem.MaterialsAndSolidState.BlochTheorem.quantized_phase FormalChem.MaterialsAndSolidState.BlochTheorem.bloch_decomposition FormalChem.MaterialsAndSolidState.BlochTheorem.periodic_hamiltonian_commutes \
+  FormalChem.MaterialsAndSolidState.BlochTheorem.hamiltonian_bloch_fiber FormalChem.MaterialsAndSolidState.BlochTheorem.translation_eigencharacter FormalChem.MaterialsAndSolidState.BlochTheorem.spectrum_eq_union \
+  FormalChem.MaterialsAndSolidState.BlochTheorem.reciprocal_equivalence FormalChem.MaterialsAndSolidState.BlochTheorem.first_brillouin_reduction FormalChem.MaterialsAndSolidState.BlochTheorem.tight_binding_dispersion \
+  FormalChem.MaterialsAndSolidState.BlochTheorem.band_reciprocal_period FormalChem.MaterialsAndSolidState.BlochTheorem.time_reversal_energy FormalChem.MaterialsAndSolidState.BlochTheorem.model_exists
+```
+
+### SA-M5-W19-NernstPlanck-v1
+
+```yaml
+record_id: SA-M5-W19-NernstPlanck-v1
+audit_kind: catalog_entry
+entry_id: M5-W19-NernstPlanck
+module: FormalChem/Electrochemistry/NernstPlanck.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Foundations/Premises.lean
+- FormalChem/Electrochemistry/NernstPlanck.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 24
+audited_declarations:
+- FormalChem.Electrochemistry.NernstPlanck.model_nonempty
+- FormalChem.Electrochemistry.NernstPlanck.idealPotential_gradient
+- FormalChem.Electrochemistry.NernstPlanck.flux_from_potential
+- FormalChem.Electrochemistry.NernstPlanck.stagnant_flux
+- FormalChem.Electrochemistry.NernstPlanck.equilibrium_slope
+- FormalChem.Electrochemistry.NernstPlanck.equilibrium_boltzmann
+- FormalChem.Electrochemistry.NernstPlanck.equilibrium_nernst
+- FormalChem.Electrochemistry.NernstPlanck.ghk_flux
+- FormalChem.Electrochemistry.NernstPlanck.transportNumbers_sum
+- FormalChem.Electrochemistry.NernstPlanck.transportNumber_nonneg
+- FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_eq
+- FormalChem.Electrochemistry.NernstPlanck.totalMigrationCurrent_eq
+- FormalChem.Electrochemistry.NernstPlanck.partialConductivity_eq_transportNumber_mul
+- FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_eq_transportNumber_mul
+- FormalChem.Electrochemistry.NernstPlanck.totalMigrationCurrent_ne_zero_iff
+- FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_fraction
+- FormalChem.Electrochemistry.NernstPlanck.electroneutral_current
+- FormalChem.Electrochemistry.NernstPlanck.uniform_current
+- FormalChem.Electrochemistry.NernstPlanck.uniform_current_fraction
+- FormalChem.Electrochemistry.NernstPlanck.binary_conductivity
+- FormalChem.Electrochemistry.NernstPlanck.binary_salt_flux
+- FormalChem.Electrochemistry.NernstPlanck.binary_salt_flux_of_zero_current
+- FormalChem.Electrochemistry.NernstPlanck.zero_field_slab
+- FormalChem.Electrochemistry.NernstPlanck.limiting_current
+```
+
+- **`checks.symbol`**：24/24 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:6854`，模块见 `NernstPlanck.lean:46`。
+- **`checks.premises`**：NernstPlanck.lean:31–53要求热参数为正、价数非零、迁移率为正，NernstPlanck.lean:46用全1构造实例；c=1、φ=0 可满足零通量静止平衡。NernstPlanck.lean:128–131的常场解另需 L>0、kp≠0 和恒通量。NernstPlanck.lean:162、216分别保护输运数归一化和电流比的分母。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：修改 `formalization.yaml:6861`，说明一般通量包含给定流速平流项 `c v`，静止子模型取 `v = 0`，电中性仅消去总对流电流而非单物种平流通量。 NernstPlanck.lean:55、66–69的一般通量含 c v；取 c=v=1、浓度梯度及电位梯度均为0，通量为1。NernstPlanck.lean:225–229在任意 v 下用电中性消去总对流电流，单个物种的对流通量仍可非零。NernstPlanck.lean:75、106、120、128使用静止特例。NernstPlanck.lean:157、172、259、269、292分别给出 z² 权重、电导率、双离子盐的调和扩散系数及 Fick 薄层衔接；p 为电位梯度，迁移电流为 −κp。formalization.yaml:6861 的“excludes … convection”与登记的一般式相抵触。
+- **`boundaries`**：稀溶液、恒温、常迁移率；给定的一维速度只贡献平流输运。平衡、常场 GHK 公式及所述二元盐扩散关系使用静止流体。 **最小修订**　修改 formalization.yaml:6861，说明一般通量包括给定流速产生的平流项，静止子模型取 v=0，电中性使总对流电流为零。保留现有定理。
+- **`evidence`**：目录条目 `M5-W19-NernstPlanck`（`Nernst-Planck transport and transport numbers`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.NernstPlanck \
+  FormalChem.Electrochemistry.NernstPlanck.model_nonempty FormalChem.Electrochemistry.NernstPlanck.idealPotential_gradient FormalChem.Electrochemistry.NernstPlanck.flux_from_potential \
+  FormalChem.Electrochemistry.NernstPlanck.stagnant_flux FormalChem.Electrochemistry.NernstPlanck.equilibrium_slope FormalChem.Electrochemistry.NernstPlanck.equilibrium_boltzmann \
+  FormalChem.Electrochemistry.NernstPlanck.equilibrium_nernst FormalChem.Electrochemistry.NernstPlanck.ghk_flux FormalChem.Electrochemistry.NernstPlanck.transportNumbers_sum \
+  FormalChem.Electrochemistry.NernstPlanck.transportNumber_nonneg FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_eq FormalChem.Electrochemistry.NernstPlanck.totalMigrationCurrent_eq \
+  FormalChem.Electrochemistry.NernstPlanck.partialConductivity_eq_transportNumber_mul FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_eq_transportNumber_mul FormalChem.Electrochemistry.NernstPlanck.totalMigrationCurrent_ne_zero_iff \
+  FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_fraction FormalChem.Electrochemistry.NernstPlanck.electroneutral_current FormalChem.Electrochemistry.NernstPlanck.uniform_current \
+  FormalChem.Electrochemistry.NernstPlanck.uniform_current_fraction FormalChem.Electrochemistry.NernstPlanck.binary_conductivity FormalChem.Electrochemistry.NernstPlanck.binary_salt_flux \
+  FormalChem.Electrochemistry.NernstPlanck.binary_salt_flux_of_zero_current FormalChem.Electrochemistry.NernstPlanck.zero_field_slab FormalChem.Electrochemistry.NernstPlanck.limiting_current
+```
+
+### SA-M5-W19-BrownianLangevin-v1
+
+```yaml
+record_id: SA-M5-W19-BrownianLangevin-v1
+audit_kind: catalog_entry
+entry_id: M5-W19-BrownianLangevin
+module: FormalChem/StatisticalMechanics/BrownianLangevin.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/StatisticalMechanics/RandomWalkDiffusion.lean
+- FormalChem/StatisticalMechanics/BrownianLangevin.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.StatisticalMechanics.BrownianLangevin.model_nonempty
+- FormalChem.StatisticalMechanics.BrownianLangevin.fluctuation_dissipation
+- FormalChem.StatisticalMechanics.BrownianLangevin.covariance_even
+- FormalChem.StatisticalMechanics.BrownianLangevin.covariance_zero
+- FormalChem.StatisticalMechanics.BrownianLangevin.covariance_of_nonneg
+- FormalChem.StatisticalMechanics.BrownianLangevin.green_kubo
+- FormalChem.StatisticalMechanics.BrownianLangevin.einstein_relation
+- FormalChem.StatisticalMechanics.BrownianLangevin.stokes_einstein
+- FormalChem.StatisticalMechanics.BrownianLangevin.diffusivity_pos
+- FormalChem.StatisticalMechanics.BrownianLangevin.integrated_covariance
+- FormalChem.StatisticalMechanics.BrownianLangevin.covariance_slice
+- FormalChem.StatisticalMechanics.BrownianLangevin.msd_exact
+- FormalChem.StatisticalMechanics.BrownianLangevin.ballistic_limit
+- FormalChem.StatisticalMechanics.BrownianLangevin.diffusive_limit
+- FormalChem.StatisticalMechanics.BrownianLangevin.msd_derivative
+- FormalChem.StatisticalMechanics.BrownianLangevin.asymptotic_slope
+- FormalChem.StatisticalMechanics.BrownianLangevin.random_walk_diffusivity
+```
+
+- **`checks.symbol`**：17/17 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/BrownianLangevin.lean`，命名空间 `FormalChem.StatisticalMechanics.BrownianLangevin`。
+- **`checks.premises`**：`BrownianLangevin.lean:28–45` 给出 moment 的 ODE、常数平衡矩和全 1 见证。`BrownianLangevin.lean:54` 比较导数得到 Γ=γkT/m。`BrownianLangevin.lean:50` 将指数协方差直接定义为模型输入，`BrownianLangevin.lean:67–76` 在 γ>0 时积分收敛，Stokes 关系另有阻力假设。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：修订 `BrownianLangevin.lean:8` 注释：仅凭二阶矩与均分条件无法唯一确定平稳 OU 速度协方差（指数协方差为显式给定模型）。 `BrownianLangevin.lean:8` 声称二阶矩方程与均分条件确定平稳 OU 速度。取全 1 参数，令 V(t) 对所有 t 恒等于同一个等概率 ±1 随机变量，二阶矩满足上述条件，协方差却恒为 1。`BrownianLangevin.lean:126`、`BrownianLangevin.lean:140`、`BrownianLangevin.lean:164` 对所选指数协方差确实给出 MSD、弹道与扩散极限；随机游走扩散率约定见 `RandomWalkDiffusion.lean:166–168`。
+- **`boundaries`**：一维平稳、线性阻尼的指数协方差模型。MSD 是协方差在时间正方形上的双积分，噪声过程的路径律没有在此构造。 **最小修订**　改写 `BrownianLangevin.lean:8`，明确平衡二阶矩方程确定噪声强度，指数两时协方差作为独立的 OU 模型输入；保留已证的积分和极限。
+- **`evidence`**：目录条目 `M5-W19-BrownianLangevin`（`Langevin dynamics, Einstein relation and the Stokes-Einstein diffusivity`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.BrownianLangevin \
+  FormalChem.StatisticalMechanics.BrownianLangevin.model_nonempty FormalChem.StatisticalMechanics.BrownianLangevin.fluctuation_dissipation FormalChem.StatisticalMechanics.BrownianLangevin.covariance_even \
+  FormalChem.StatisticalMechanics.BrownianLangevin.covariance_zero FormalChem.StatisticalMechanics.BrownianLangevin.covariance_of_nonneg FormalChem.StatisticalMechanics.BrownianLangevin.green_kubo \
+  FormalChem.StatisticalMechanics.BrownianLangevin.einstein_relation FormalChem.StatisticalMechanics.BrownianLangevin.stokes_einstein FormalChem.StatisticalMechanics.BrownianLangevin.diffusivity_pos \
+  FormalChem.StatisticalMechanics.BrownianLangevin.integrated_covariance FormalChem.StatisticalMechanics.BrownianLangevin.covariance_slice FormalChem.StatisticalMechanics.BrownianLangevin.msd_exact \
+  FormalChem.StatisticalMechanics.BrownianLangevin.ballistic_limit FormalChem.StatisticalMechanics.BrownianLangevin.diffusive_limit FormalChem.StatisticalMechanics.BrownianLangevin.msd_derivative \
+  FormalChem.StatisticalMechanics.BrownianLangevin.asymptotic_slope FormalChem.StatisticalMechanics.BrownianLangevin.random_walk_diffusivity
+```
+
+### SA-M5-W19-HeatCapacityRelations-v1
+
+```yaml
+record_id: SA-M5-W19-HeatCapacityRelations-v1
+audit_kind: catalog_entry
+entry_id: M5-W19-HeatCapacityRelations
+module: FormalChem/Thermodynamics/HeatCapacityRelations.lean
+watched_files:
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- FormalChem/Thermodynamics/HeatCapacityRelations.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.Thermodynamics.HeatCapacityRelations.entropy_volume_eq_pressure_temperature
+- FormalChem.Thermodynamics.HeatCapacityRelations.entropy_isobar_chainRule
+- FormalChem.Thermodynamics.HeatCapacityRelations.pressure_implicit_partials
+- FormalChem.Thermodynamics.HeatCapacityRelations.isothermalCompressibility_eq_inverse_slope
+- FormalChem.Thermodynamics.HeatCapacityRelations.pressure_temperature_eq_expansion_div_compressibility
+- FormalChem.Thermodynamics.HeatCapacityRelations.mayer_identity
+- FormalChem.Thermodynamics.HeatCapacityRelations.cv_eq_internalEnergy_partial
+- FormalChem.Thermodynamics.HeatCapacityRelations.cv_eq_neg_temperature_mul_curvature
+- FormalChem.Thermodynamics.HeatCapacityRelations.thermal_stability_iff
+- FormalChem.Thermodynamics.HeatCapacityRelations.mechanical_stability_iff
+- FormalChem.Thermodynamics.HeatCapacityRelations.cv_le_cp
+- FormalChem.Thermodynamics.HeatCapacityRelations.one_le_heatCapacityRatio
+- FormalChem.Thermodynamics.HeatCapacityRelations.one_lt_heatCapacityRatio
+- FormalChem.Thermodynamics.HeatCapacityRelations.cp_mul_adiabaticCompressibility
+- FormalChem.Thermodynamics.HeatCapacityRelations.idealGas_pressure
+- FormalChem.Thermodynamics.HeatCapacityRelations.idealGas_volumeBranch
+- FormalChem.Thermodynamics.HeatCapacityRelations.idealGas_cp_sub_cv
+```
+
+- **`checks.symbol`**：17/17 个注册 FQN 与 `FormalChem/Thermodynamics/HeatCapacityRelations.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:6954`。
+- **`checks.premises`**：`HeatCapacityRelations.lean:32` 使用 Chemlib/Thermodynamics/MaxwellRelations.lean:170 的光滑局部逆图。`HeatCapacityRelations.lean:83` 使压强体积斜率非零。`HeatCapacityRelations.lean:229`、`HeatCapacityRelations.lean:261` 的正量理想气体分支给出非平凡见证。
+- **`checks.strength`**：`HeatCapacityRelations.lean:57`、`HeatCapacityRelations.lean:77`、`HeatCapacityRelations.lean:113` 从混合偏导与同一体积分支推出 Mayer 恒等式。`HeatCapacityRelations.lean:149`、`HeatCapacityRelations.lean:156` 明确给出稳定性和比值的正性条件。`HeatCapacityRelations.lean:95`、`HeatCapacityRelations.lean:187` 未排除 V=0，`HeatCapacityRelations.lean:131`、`HeatCapacityRelations.lean:135` 未要求势光滑，孤立使用时允许总化除法或总化导数。
+- **`boundaries`**：物理响应适用于固定组成、正温正体积、光滑且可逆的局部坐标分支。绝热压缩率另需局部等熵曲线。
+- **`evidence`**：目录条目 `M5-W19-HeatCapacityRelations`（`Heat capacity relations and the isothermal compressibility identity`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.HeatCapacityRelations \
+  FormalChem.Thermodynamics.HeatCapacityRelations.entropy_volume_eq_pressure_temperature FormalChem.Thermodynamics.HeatCapacityRelations.entropy_isobar_chainRule FormalChem.Thermodynamics.HeatCapacityRelations.pressure_implicit_partials \
+  FormalChem.Thermodynamics.HeatCapacityRelations.isothermalCompressibility_eq_inverse_slope FormalChem.Thermodynamics.HeatCapacityRelations.pressure_temperature_eq_expansion_div_compressibility FormalChem.Thermodynamics.HeatCapacityRelations.mayer_identity \
+  FormalChem.Thermodynamics.HeatCapacityRelations.cv_eq_internalEnergy_partial FormalChem.Thermodynamics.HeatCapacityRelations.cv_eq_neg_temperature_mul_curvature FormalChem.Thermodynamics.HeatCapacityRelations.thermal_stability_iff \
+  FormalChem.Thermodynamics.HeatCapacityRelations.mechanical_stability_iff FormalChem.Thermodynamics.HeatCapacityRelations.cv_le_cp FormalChem.Thermodynamics.HeatCapacityRelations.one_le_heatCapacityRatio \
+  FormalChem.Thermodynamics.HeatCapacityRelations.one_lt_heatCapacityRatio FormalChem.Thermodynamics.HeatCapacityRelations.cp_mul_adiabaticCompressibility FormalChem.Thermodynamics.HeatCapacityRelations.idealGas_pressure \
+  FormalChem.Thermodynamics.HeatCapacityRelations.idealGas_volumeBranch FormalChem.Thermodynamics.HeatCapacityRelations.idealGas_cp_sub_cv
+```
+
+### SA-M5-W19-GouyChapman-v1
+
+```yaml
+record_id: SA-M5-W19-GouyChapman-v1
+audit_kind: catalog_entry
+entry_id: M5-W19-GouyChapman
+module: FormalChem/Electrochemistry/GouyChapman.lean
+watched_files:
+- Chemlib/Electrochemistry/DebyeHuckelActivity.lean
+- FormalChem/Electrochemistry/GouyChapman.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.Electrochemistry.GouyChapman.kappa_eq
+- FormalChem.Electrochemistry.GouyChapman.kappa_pos
+- FormalChem.Electrochemistry.GouyChapman.potential_closed_form
+- FormalChem.Electrochemistry.GouyChapman.potential_one_one
+- FormalChem.Electrochemistry.GouyChapman.potential_at_wall
+- FormalChem.Electrochemistry.GouyChapman.half_prefactor_at_wall
+- FormalChem.Electrochemistry.GouyChapman.potential_hasDerivAt
+- FormalChem.Electrochemistry.GouyChapman.potential_second_hasDerivAt
+- FormalChem.Electrochemistry.GouyChapman.potential_tendsto
+- FormalChem.Electrochemistry.GouyChapman.potential_deriv_tendsto
+- FormalChem.Electrochemistry.GouyChapman.potential_decay_rate
+- FormalChem.Electrochemistry.GouyChapman.potential_solves_poissonBoltzmann
+- FormalChem.Electrochemistry.GouyChapman.grahame
+- FormalChem.Electrochemistry.GouyChapman.grahame_one_one
+- FormalChem.Electrochemistry.GouyChapman.surfaceCharge_neg
+- FormalChem.Electrochemistry.GouyChapman.surfaceCharge_zero
+- FormalChem.Electrochemistry.GouyChapman.surfaceCharge_eq_zero_iff
+- FormalChem.Electrochemistry.GouyChapman.surfaceCharge_hasDerivAt
+- FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_eq
+- FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_neg
+- FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_zero
+- FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_min
+- FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_eq_min_iff
+```
+
+- **`checks.symbol`**：23/23 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:6982`，模块见 `GouyChapman.lean:53`。
+- **`checks.premises`**：GouyChapman.lean:27–39要求 R、T、F、ε、c、z 均正，均取1即可；壁电位 ψ 可任取。GouyChapman.lean:118在 x≥0 保证 artanh 自变量落在 (−1,1)，GouyChapman.lean:254构造满足壁面及无穷远条件的函数。
+- **`checks.strength`**：GouyChapman.lean:50–53将 DebyeHuckelActivity.lean:153 的屏蔽参数用于 ±z 的等浓度离子；用摩尔浓度、RT 和 F 得到逆长度。GouyChapman.lean:82、97、164、176、198验证 4RT/(zF) 前因子、壁电位、衰减支路及非线性 Poisson–Boltzmann 方程。GouyChapman.lean:261、292、313、341从 −εφ′(0) 推出奇电荷响应及偶电容，在零偏压唯一取最小值。GouyChapman.lean:102的旧措辞提到目录曾用半系数；当前 formalization.yaml:6989 已给出正确的4。
+- **`boundaries`**：均匀平面壁外的对称 z:z 点离子平均场，ε 固定。定理构造并检验一个半空间解，电容仅为扩散层单位面积响应。
+- **`evidence`**：目录条目 `M5-W19-GouyChapman`（`Gouy-Chapman diffuse layer and Grahame equation`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.GouyChapman \
+  FormalChem.Electrochemistry.GouyChapman.kappa_eq FormalChem.Electrochemistry.GouyChapman.kappa_pos FormalChem.Electrochemistry.GouyChapman.potential_closed_form \
+  FormalChem.Electrochemistry.GouyChapman.potential_one_one FormalChem.Electrochemistry.GouyChapman.potential_at_wall FormalChem.Electrochemistry.GouyChapman.half_prefactor_at_wall \
+  FormalChem.Electrochemistry.GouyChapman.potential_hasDerivAt FormalChem.Electrochemistry.GouyChapman.potential_second_hasDerivAt FormalChem.Electrochemistry.GouyChapman.potential_tendsto \
+  FormalChem.Electrochemistry.GouyChapman.potential_deriv_tendsto FormalChem.Electrochemistry.GouyChapman.potential_decay_rate FormalChem.Electrochemistry.GouyChapman.potential_solves_poissonBoltzmann \
+  FormalChem.Electrochemistry.GouyChapman.grahame FormalChem.Electrochemistry.GouyChapman.grahame_one_one FormalChem.Electrochemistry.GouyChapman.surfaceCharge_neg \
+  FormalChem.Electrochemistry.GouyChapman.surfaceCharge_zero FormalChem.Electrochemistry.GouyChapman.surfaceCharge_eq_zero_iff FormalChem.Electrochemistry.GouyChapman.surfaceCharge_hasDerivAt \
+  FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_eq FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_neg FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_zero \
+  FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_min FormalChem.Electrochemistry.GouyChapman.differentialCapacitance_eq_min_iff
+```
+
+### SA-M5-W19-LindemannFalloff-v1
+
+```yaml
+record_id: SA-M5-W19-LindemannFalloff-v1
+audit_kind: catalog_entry
+entry_id: M5-W19-LindemannFalloff
+module: FormalChem/Kinetics/LindemannFalloff.lean
+watched_files:
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- FormalChem/Kinetics/LindemannFalloff.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 25
+audited_declarations:
+- FormalChem.Kinetics.LindemannFalloff.mass_conservation
+- FormalChem.Kinetics.LindemannFalloff.qssa_iff
+- FormalChem.Kinetics.LindemannFalloff.qssa_existsUnique
+- FormalChem.Kinetics.LindemannFalloff.effectiveRate_eq
+- FormalChem.Kinetics.LindemannFalloff.qssa_product_flux
+- FormalChem.Kinetics.LindemannFalloff.qssa_product_rate
+- FormalChem.Kinetics.LindemannFalloff.generator_mulVec
+- FormalChem.Kinetics.LindemannFalloff.generator_spectrum
+- FormalChem.Kinetics.LindemannFalloff.eigenvalue_order
+- FormalChem.Kinetics.LindemannFalloff.slow_relative_bounds
+- FormalChem.Kinetics.LindemannFalloff.slow_rate_bounds
+- FormalChem.Kinetics.LindemannFalloff.slow_rate_asymptotic
+- FormalChem.Kinetics.LindemannFalloff.high_pressure_limit
+- FormalChem.Kinetics.LindemannFalloff.high_pressure_limit_normalized
+- FormalChem.Kinetics.LindemannFalloff.high_pressure_tst
+- FormalChem.Kinetics.LindemannFalloff.low_pressure_limit
+- FormalChem.Kinetics.LindemannFalloff.low_pressure_product_flux
+- FormalChem.Kinetics.LindemannFalloff.inverse_plot
+- FormalChem.Kinetics.LindemannFalloff.secant_slope
+- FormalChem.Kinetics.LindemannFalloff.effectiveRate_strictMono
+- FormalChem.Kinetics.LindemannFalloff.effectiveRate_strictConcave
+- FormalChem.Kinetics.LindemannFalloff.half_pressure_iff
+- FormalChem.Kinetics.LindemannFalloff.effectiveRate_hasDerivAt
+- FormalChem.Kinetics.LindemannFalloff.effectiveRate_second_hasDerivAt
+- FormalChem.Kinetics.LindemannFalloff.effectiveRate_derivative_signs
+```
+
+- **`checks.symbol`**：25/25 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:7016–7051`，逐声明源码行号见索引。
+- **`checks.premises`**：LindemannFalloff.lean:25、:50 指定三个正速率和固定非负浴浓度。全一且自由 A=1 时，A*=½ 满足中间体零净通量。固定参数取 m→0⁺ 可实现 :205 的尺度分离。
+- **`checks.strength`**：由三通量和唯一零流形 (:41–46、:68、:75) 得 keff=k₁ k₂ m/(kr m+k₂)；:95 只在该时刻中间体静止时转为产物生成律。:142、:172、:205 给出二维精确谱及慢速率之比；:218、:227、:241 分别给出高压值 k₁k₂/kr、等碰撞系数特例 k₂ 和低压斜率 k₁。:233 的热力学解释另用共用过渡态及上游 TransitionStateTheory.lean:68。
+- **`boundaries`**：强碰撞、单活化中间体和不可逆产物步骤。压力通过浴浓度进入，QSSA 系数按自由反应物浓度归一。 `yaml
+- **`evidence`**：目录条目 `M5-W19-LindemannFalloff`（`Lindemann-Hinshelwood falloff of unimolecular reactions`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.LindemannFalloff \
+  FormalChem.Kinetics.LindemannFalloff.mass_conservation FormalChem.Kinetics.LindemannFalloff.qssa_iff FormalChem.Kinetics.LindemannFalloff.qssa_existsUnique \
+  FormalChem.Kinetics.LindemannFalloff.effectiveRate_eq FormalChem.Kinetics.LindemannFalloff.qssa_product_flux FormalChem.Kinetics.LindemannFalloff.qssa_product_rate \
+  FormalChem.Kinetics.LindemannFalloff.generator_mulVec FormalChem.Kinetics.LindemannFalloff.generator_spectrum FormalChem.Kinetics.LindemannFalloff.eigenvalue_order \
+  FormalChem.Kinetics.LindemannFalloff.slow_relative_bounds FormalChem.Kinetics.LindemannFalloff.slow_rate_bounds FormalChem.Kinetics.LindemannFalloff.slow_rate_asymptotic \
+  FormalChem.Kinetics.LindemannFalloff.high_pressure_limit FormalChem.Kinetics.LindemannFalloff.high_pressure_limit_normalized FormalChem.Kinetics.LindemannFalloff.high_pressure_tst \
+  FormalChem.Kinetics.LindemannFalloff.low_pressure_limit FormalChem.Kinetics.LindemannFalloff.low_pressure_product_flux FormalChem.Kinetics.LindemannFalloff.inverse_plot \
+  FormalChem.Kinetics.LindemannFalloff.secant_slope FormalChem.Kinetics.LindemannFalloff.effectiveRate_strictMono FormalChem.Kinetics.LindemannFalloff.effectiveRate_strictConcave \
+  FormalChem.Kinetics.LindemannFalloff.half_pressure_iff FormalChem.Kinetics.LindemannFalloff.effectiveRate_hasDerivAt FormalChem.Kinetics.LindemannFalloff.effectiveRate_second_hasDerivAt \
+  FormalChem.Kinetics.LindemannFalloff.effectiveRate_derivative_signs
+```
+
+### SA-M5-W20-EinsteinSolid-v1
+
+```yaml
+record_id: SA-M5-W20-EinsteinSolid-v1
+audit_kind: catalog_entry
+entry_id: M5-W20-EinsteinSolid
+module: FormalChem/StatisticalMechanics/EinsteinSolid.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/MaterialsAndSolidState/DulongPetit.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/StatisticalMechanics/EinsteinSolid.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.StatisticalMechanics.EinsteinSolid.occupationShell_card
+- FormalChem.StatisticalMechanics.EinsteinSolid.occupationShell_entropy
+- FormalChem.StatisticalMechanics.EinsteinSolid.modeSum_shifted
+- FormalChem.StatisticalMechanics.EinsteinSolid.modeSum_absolute
+- FormalChem.StatisticalMechanics.EinsteinSolid.partition_shifted
+- FormalChem.StatisticalMechanics.EinsteinSolid.partition_absolute
+- FormalChem.StatisticalMechanics.EinsteinSolid.meanEnergy_shifted
+- FormalChem.StatisticalMechanics.EinsteinSolid.meanEnergy_absolute
+- FormalChem.StatisticalMechanics.EinsteinSolid.meanEnergy_hasDerivAt_temperature
+- FormalChem.StatisticalMechanics.EinsteinSolid.heatCapacity_eq
+- FormalChem.StatisticalMechanics.EinsteinSolid.heatCapacity_bounds
+- FormalChem.StatisticalMechanics.EinsteinSolid.heatCapacity_tendsto_dulongPetit
+- FormalChem.StatisticalMechanics.EinsteinSolid.heatCapacity_lowTemperature_ratio
+- FormalChem.StatisticalMechanics.EinsteinSolid.heatCapacity_tendsto_zero
+- FormalChem.StatisticalMechanics.EinsteinSolid.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：15/15 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/EinsteinSolid.lean`，命名空间 `FormalChem.StatisticalMechanics.EinsteinSolid`。
+- **`checks.premises`**：`EinsteinSolid.lean:28–39` 给出正的 N、ℏ、ω、k 及见证。`EinsteinSolid.lean:53–60` 定义几何级数、3N 个模的乘积和两级导数；`EinsteinSolid.lean:94–106` 的 β>0 保证公比小于 1、Z>0；`EinsteinSolid.lean:152` 在 T>0 明确给出 HasDerivAt。
+- **`checks.strength`**：`EinsteinSolid.lean:70–74` 的占据数组合计数使用 `MicrocanonicalEnsemble.lean:100` 的壳熵。`EinsteinSolid.lean:136–141` 区分零点能平移，`EinsteinSolid.lean:171–189` 证明容量界和 3Nk 极限，`EinsteinSolid.lean:233–243` 给出低温渐近等价及零极限。单模热容比较见 `DulongPetit.lean:146`、316。
+- **`boundaries`**：固定体积和频率，N 个可区分格点各有三个独立同频量子振子。频散、非谐和热膨胀均在范围外。
+- **`evidence`**：目录条目 `M5-W20-EinsteinSolid`（`Einstein solid, harmonic partition function and Dulong-Petit limit`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.EinsteinSolid \
+  FormalChem.StatisticalMechanics.EinsteinSolid.occupationShell_card FormalChem.StatisticalMechanics.EinsteinSolid.occupationShell_entropy FormalChem.StatisticalMechanics.EinsteinSolid.modeSum_shifted \
+  FormalChem.StatisticalMechanics.EinsteinSolid.modeSum_absolute FormalChem.StatisticalMechanics.EinsteinSolid.partition_shifted FormalChem.StatisticalMechanics.EinsteinSolid.partition_absolute \
+  FormalChem.StatisticalMechanics.EinsteinSolid.meanEnergy_shifted FormalChem.StatisticalMechanics.EinsteinSolid.meanEnergy_absolute FormalChem.StatisticalMechanics.EinsteinSolid.meanEnergy_hasDerivAt_temperature \
+  FormalChem.StatisticalMechanics.EinsteinSolid.heatCapacity_eq FormalChem.StatisticalMechanics.EinsteinSolid.heatCapacity_bounds FormalChem.StatisticalMechanics.EinsteinSolid.heatCapacity_tendsto_dulongPetit \
+  FormalChem.StatisticalMechanics.EinsteinSolid.heatCapacity_lowTemperature_ratio FormalChem.StatisticalMechanics.EinsteinSolid.heatCapacity_tendsto_zero FormalChem.StatisticalMechanics.EinsteinSolid.modelAssumptions_nonempty
+```
+
+### SA-M5-W20-LaSalle-v1
+
+```yaml
+record_id: SA-M5-W20-LaSalle-v1
+audit_kind: catalog_entry
+entry_id: M5-W20-LaSalle
+module: FormalChem/Dynamics/LaSalle.lean
+watched_files:
+- Chemlib/Dynamics/LinearSystems.lean
+- FormalChem/Dynamics/LaSalle.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: needs_revision
+  gpt_6_2_astra: verified_with_caveats
+verdict: needs_revision
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.Dynamics.LaSalle.invariantCore_greatest
+- FormalChem.Dynamics.LaSalle.energy_antitone
+- FormalChem.Dynamics.LaSalle.sublevel_forwardInvariant
+- FormalChem.Dynamics.LaSalle.omega_connected
+- FormalChem.Dynamics.LaSalle.omega_energy_constant
+- FormalChem.Dynamics.LaSalle.laSalle_invariance
+- FormalChem.Dynamics.LaSalle.bounded_orbit_approaches_invariantCore
+- FormalChem.Dynamics.LaSalle.lyapunov_asymptotic_stability
+- FormalChem.Dynamics.LaSalle.orbit_globalForward
+- FormalChem.Dynamics.LaSalle.sublevel_asymptoticallyStable
+- FormalChem.Dynamics.LaSalle.quadratic_positiveDefinite
+- FormalChem.Dynamics.LaSalle.quadratic_orbitalDerivative
+- FormalChem.Dynamics.LaSalle.quadratic_orbitalDerivative_neg
+- FormalChem.Dynamics.LaSalle.quadratic_bounds
+- FormalChem.Dynamics.LaSalle.quadratic_compact_sublevel
+- FormalChem.Dynamics.LaSalle.quadratic_confinement
+- FormalChem.Dynamics.LaSalle.quadratic_exponential_decay
+- FormalChem.Dynamics.LaSalle.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：18/18 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/LaSalle.lean:33` 输入求解自治 ODE 的完整流。`FormalChem/Dynamics/LaSalle.lean:151` 只要求所选正向轨迹留在紧集内，V 可微且沿轨道导数非正。可取实线 x′=−x、V=x²、K=[−1,1]、初值 1，线性实例取 A=−1、P=1、Q=2（`FormalChem/Dynamics/LaSalle.lean:331`、`FormalChem/Dynamics/LaSalle.lean:431`）。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，Gemini 4 Neon）**：修订 `formalization.yaml:7158`：移除暗示已证线性逆 Lyapunov 定理的措辞（线性二次稳定定理以正定 Lyapunov 对 `P, Q` 为输入）。 **GPT-6.2-Astra 独立意见（`verified_with_caveats`）**：`FormalChem/Dynamics/LaSalle.lean:131` 先得极限集上能量恒定，`FormalChem/Dynamics/LaSalle.lean:165` 沿完整轨迹求导得到零导数，再于 `FormalChem/Dynamics/LaSalle.lean:171` 推出包含关系及距离极限。`FormalChem/Dynamics/LaSalle.lean:221` 在严格耗散及紧次水平集上给出全局收敛。`FormalChem/Dynamics/LaSalle.lean:444` 以矩阵方程为前提，目录所提“converse”没有对应的、由稳定性构造矩阵对的注册命题。
+- **`boundaries`**：LaSalle 主定理适用于给定完整流及紧致约束的正半轨道。一般情形所得是趋近不变集合，单点收敛需要加强假设。
+- **`evidence`**：目录条目 `M5-W20-LaSalle`（`Lyapunov functions and the LaSalle invariance principle`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.LaSalle \
+  FormalChem.Dynamics.LaSalle.invariantCore_greatest FormalChem.Dynamics.LaSalle.energy_antitone FormalChem.Dynamics.LaSalle.sublevel_forwardInvariant \
+  FormalChem.Dynamics.LaSalle.omega_connected FormalChem.Dynamics.LaSalle.omega_energy_constant FormalChem.Dynamics.LaSalle.laSalle_invariance \
+  FormalChem.Dynamics.LaSalle.bounded_orbit_approaches_invariantCore FormalChem.Dynamics.LaSalle.lyapunov_asymptotic_stability FormalChem.Dynamics.LaSalle.orbit_globalForward \
+  FormalChem.Dynamics.LaSalle.sublevel_asymptoticallyStable FormalChem.Dynamics.LaSalle.quadratic_positiveDefinite FormalChem.Dynamics.LaSalle.quadratic_orbitalDerivative \
+  FormalChem.Dynamics.LaSalle.quadratic_orbitalDerivative_neg FormalChem.Dynamics.LaSalle.quadratic_bounds FormalChem.Dynamics.LaSalle.quadratic_compact_sublevel \
+  FormalChem.Dynamics.LaSalle.quadratic_confinement FormalChem.Dynamics.LaSalle.quadratic_exponential_decay FormalChem.Dynamics.LaSalle.modelAssumptions_nonempty
+```
+
+### SA-M5-W20-BendixsonDulac-v1
+
+```yaml
+record_id: SA-M5-W20-BendixsonDulac-v1
+audit_kind: catalog_entry
+entry_id: M5-W20-BendixsonDulac
+module: FormalChem/Dynamics/BendixsonDulac.lean
+watched_files:
+- Chemlib/Dynamics/FirstIntegrals.lean
+- FormalChem/Dynamics/BendixsonDulac.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Dynamics.BendixsonDulac.divergence_rescale
+- FormalChem.Dynamics.BendixsonDulac.rescaled_fluxDensity_zero
+- FormalChem.Dynamics.BendixsonDulac.fluxDensity_zero
+- FormalChem.Dynamics.BendixsonDulac.rescaled_boundaryFlux_zero
+- FormalChem.Dynamics.BendixsonDulac.boundaryFlux_zero
+- FormalChem.Dynamics.BendixsonDulac.divergence_continuousOn
+- FormalChem.Dynamics.BendixsonDulac.green_rectangle
+- FormalChem.Dynamics.BendixsonDulac.greenInterior_flux_ne_zero
+- FormalChem.Dynamics.BendixsonDulac.bendixson_flux_obstruction
+- FormalChem.Dynamics.BendixsonDulac.bendixson_no_periodicOrbit
+- FormalChem.Dynamics.BendixsonDulac.dulac_no_periodicOrbit
+- FormalChem.Dynamics.BendixsonDulac.massAction_rescaled_divergence
+- FormalChem.Dynamics.BendixsonDulac.massAction_no_periodicOrbit
+- FormalChem.Dynamics.BendixsonDulac.massAction_no_periodicOrbit_of_descent
+- FormalChem.Dynamics.BendixsonDulac.omegaSet_equilibrium_or_connections
+- FormalChem.Dynamics.BendixsonDulac.omegaSet_singleton_of_no_connections
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/BendixsonDulac.lean:31` 要求完整、非常值的正周期解。`FormalChem/Dynamics/BendixsonDulac.lean:110`、`FormalChem/Dynamics/BendixsonDulac.lean:131` 要求所有相关周期轨道有 Jordan 内域，并对任意 C¹ 测试场满足带同一取向符号的 Green 公式；该输入与散度符号独立。平面单位圆及其圆盘给出单条轨道的数学实例。模块没有构造整个正象限的通用 Green 模型。
+- **`checks.strength`**：`FormalChem/Dynamics/BendixsonDulac.lean:97` 自证矩形公式，`FormalChem/Dynamics/BendixsonDulac.lean:158` 由严格符号推出非零边界通量，与 `FormalChem/Dynamics/BendixsonDulac.lean:82` 的零通量冲突。`FormalChem/Dynamics/BendixsonDulac.lean:225` 算出例子的重标度散度为 −2，`FormalChem/Dynamics/BendixsonDulac.lean:256` 另用严格下降量排除周期解。`FormalChem/Dynamics/BendixsonDulac.lean:298` 以定义表达三分律，`FormalChem/Dynamics/BendixsonDulac.lean:306`、`FormalChem/Dynamics/BendixsonDulac.lean:319` 对其排除选项。目录如实注明这项输入。
+- **`boundaries`**：一般曲边区域的封闭性与 Green 公式是几何输入。极限集结论另需有限平衡点三分律及相应排除条件。
+- **`evidence`**：目录条目 `M5-W20-BendixsonDulac`（`Bendixson-Dulac negative criterion for planar flows`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.BendixsonDulac \
+  FormalChem.Dynamics.BendixsonDulac.divergence_rescale FormalChem.Dynamics.BendixsonDulac.rescaled_fluxDensity_zero FormalChem.Dynamics.BendixsonDulac.fluxDensity_zero \
+  FormalChem.Dynamics.BendixsonDulac.rescaled_boundaryFlux_zero FormalChem.Dynamics.BendixsonDulac.boundaryFlux_zero FormalChem.Dynamics.BendixsonDulac.divergence_continuousOn \
+  FormalChem.Dynamics.BendixsonDulac.green_rectangle FormalChem.Dynamics.BendixsonDulac.greenInterior_flux_ne_zero FormalChem.Dynamics.BendixsonDulac.bendixson_flux_obstruction \
+  FormalChem.Dynamics.BendixsonDulac.bendixson_no_periodicOrbit FormalChem.Dynamics.BendixsonDulac.dulac_no_periodicOrbit FormalChem.Dynamics.BendixsonDulac.massAction_rescaled_divergence \
+  FormalChem.Dynamics.BendixsonDulac.massAction_no_periodicOrbit FormalChem.Dynamics.BendixsonDulac.massAction_no_periodicOrbit_of_descent FormalChem.Dynamics.BendixsonDulac.omegaSet_equilibrium_or_connections \
+  FormalChem.Dynamics.BendixsonDulac.omegaSet_singleton_of_no_connections
+```
+
+### SA-M5-W20-WeylInequalities-v1
+
+```yaml
+record_id: SA-M5-W20-WeylInequalities-v1
+audit_kind: catalog_entry
+entry_id: M5-W20-WeylInequalities
+module: FormalChem/Foundations/WeylInequalities.lean
+watched_files:
+- Chemlib/Foundations/CourantFischer.lean
+- FormalChem/Foundations/WeylInequalities.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 14
+audited_declarations:
+- FormalChem.Foundations.WeylInequalities.weyl_upper
+- FormalChem.Foundations.WeylInequalities.eigenvalue_neg
+- FormalChem.Foundations.WeylInequalities.weyl_lower
+- FormalChem.Foundations.WeylInequalities.weyl_perturbation_bounds
+- FormalChem.Foundations.WeylInequalities.weyl_monotone
+- FormalChem.Foundations.WeylInequalities.weyl_perturbation_norm
+- FormalChem.Foundations.WeylInequalities.operatorNorm_eq_max_abs_eigenvalue
+- FormalChem.Foundations.WeylInequalities.lidskii_trace
+- FormalChem.Foundations.WeylInequalities.ky_fan_maximum
+- FormalChem.Foundations.WeylInequalities.ky_fan_sum_le
+- FormalChem.Foundations.WeylInequalities.lidskii_upper_majorization
+- FormalChem.Foundations.WeylInequalities.wielandt_sum_le
+- FormalChem.Foundations.WeylInequalities.lidskii_lower_majorization
+- FormalChem.Foundations.WeylInequalities.lidskii_lower_prefix
+```
+
+- **`checks.symbol`**：14/14 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。模块公开定理集合与登记集合双向相等。 Courant–Fischer 的极小极大与子空间极值接口见 `FormalChem/Foundations/WeylInequalities.lean:39–45`、`FormalChem/Foundations/WeylInequalities.lean:56–57`。 上游源码逐行检查待补。
+- **`checks.premises`**：`FormalChem/Foundations/WeylInequalities.lean:21–26` 只要求有限指标和 Hermitian 矩阵，含实、复情形。取 A=diag(3,1)、B=diag(2,−1) 可检验同序上界等号；B 改成反序时可检验另一端。空指标时无单特征值查询，迹与空帧公式仍有意义。
+- **`checks.strength`**：`FormalChem/Foundations/WeylInequalities.lean:48–59`、`FormalChem/Foundations/WeylInequalities.lean:78–80` 使用降序零基索引，分别要求 i+j<d 和 i+j≥d−1。`FormalChem/Foundations/WeylInequalities.lean:95–124` 的逐项界、半正定单调性及欧氏算子范数界一致。`FormalChem/Foundations/WeylInequalities.lean:209–212` 给出 Ky Fan 极值及其达到；`FormalChem/Foundations/WeylInequalities.lean:237–240` 是同序上界加总和相等。`FormalChem/Foundations/WeylInequalities.lean:309–311` 和 `FormalChem/Foundations/WeylInequalities.lean:352–355` 对任意所选指标给出反序配对之和的下界意义，故允许重排后再取最大前缀，恰好支撑 `formalization.yaml:7337` 的表述。
+- **`boundaries`**：有限维自伴谱。逐项 Lipschitz 常数使用欧氏算子范数；上下主序的指标方向与总迹条件均为声明的一部分。
+- **`evidence`**：目录条目 `M5-W20-WeylInequalities`（`Weyl inequalities for Hermitian eigenvalue perturbation`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.WeylInequalities \
+  FormalChem.Foundations.WeylInequalities.weyl_upper FormalChem.Foundations.WeylInequalities.eigenvalue_neg FormalChem.Foundations.WeylInequalities.weyl_lower \
+  FormalChem.Foundations.WeylInequalities.weyl_perturbation_bounds FormalChem.Foundations.WeylInequalities.weyl_monotone FormalChem.Foundations.WeylInequalities.weyl_perturbation_norm \
+  FormalChem.Foundations.WeylInequalities.operatorNorm_eq_max_abs_eigenvalue FormalChem.Foundations.WeylInequalities.lidskii_trace FormalChem.Foundations.WeylInequalities.ky_fan_maximum \
+  FormalChem.Foundations.WeylInequalities.ky_fan_sum_le FormalChem.Foundations.WeylInequalities.lidskii_upper_majorization FormalChem.Foundations.WeylInequalities.wielandt_sum_le \
+  FormalChem.Foundations.WeylInequalities.lidskii_lower_majorization FormalChem.Foundations.WeylInequalities.lidskii_lower_prefix
+```
+
+### SA-M5-W20-EnzymeInhibition-v1
+
+```yaml
+record_id: SA-M5-W20-EnzymeInhibition-v1
+audit_kind: catalog_entry
+entry_id: M5-W20-EnzymeInhibition
+module: FormalChem/Kinetics/EnzymeInhibition.lean
+watched_files:
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- FormalChem/Biochemistry/QSSA.lean
+- FormalChem/Kinetics/EnzymeInhibition.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.Kinetics.EnzymeInhibition.single_turnover_flux
+- FormalChem.Kinetics.EnzymeInhibition.mixed_mass_action_iff
+- FormalChem.Kinetics.EnzymeInhibition.active_complex_eq
+- FormalChem.Kinetics.EnzymeInhibition.populations_equilibrium
+- FormalChem.Kinetics.EnzymeInhibition.rate_eq
+- FormalChem.Kinetics.EnzymeInhibition.mixed_rate
+- FormalChem.Kinetics.EnzymeInhibition.competitive_conservation
+- FormalChem.Kinetics.EnzymeInhibition.competitive_rate
+- FormalChem.Kinetics.EnzymeInhibition.noncompetitive_rate
+- FormalChem.Kinetics.EnzymeInhibition.uncompetitive_rate
+- FormalChem.Kinetics.EnzymeInhibition.noncompetitive_half_saturation_iff
+- FormalChem.Kinetics.EnzymeInhibition.competitive_saturation
+- FormalChem.Kinetics.EnzymeInhibition.noncompetitive_saturation
+- FormalChem.Kinetics.EnzymeInhibition.competitive_strictAntiOn
+- FormalChem.Kinetics.EnzymeInhibition.competitive_lineweaver_burk
+- FormalChem.Kinetics.EnzymeInhibition.competitive_slope_and_intercept
+- FormalChem.Kinetics.EnzymeInhibition.noncompetitive_lineweaver_burk
+- FormalChem.Kinetics.EnzymeInhibition.noncompetitive_x_intercept
+- FormalChem.Kinetics.EnzymeInhibition.ic50_spec
+- FormalChem.Kinetics.EnzymeInhibition.mixed_ic50
+- FormalChem.Kinetics.EnzymeInhibition.competitive_ic50
+- FormalChem.Kinetics.EnzymeInhibition.competitive_ic50_gt_ki
+- FormalChem.Kinetics.EnzymeInhibition.noncompetitive_ic50
+```
+
+- **`checks.symbol`**：23/23 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:7355–7388`，逐声明源码行号见索引。
+- **`checks.premises`**：EnzymeInhibition.lean:29 明列四项平衡；QSSA.lean:20、:36、:46 保证 K_M=(k₋₁+k₂)/k₁>0。:74、:79 为任意非负底物与两种非负负载构造平衡种群；取所有基本正参数、S、I、Ki、Ki′ 为 1 即可实例化。
+- **`checks.strength`**：只有 ES 催化 (:39)。消元得到分母 K_M(1+I/Ki)+S(1+I/Ki′) (:66、:102)，三种抑制特例 (:114、:119、:125)、饱和极限与双倒数截距可区分。:217、:245–274 对正 S 证明半响应解存在唯一，竞争式为 Ki(1+S/K_M)。:43 调用 FirstOrderRateLaws.lean:46、:74 描述单周转衰减。
+- **`boundaries`**：单底物，自由底物及抑制剂浓度，酶底物准稳态与抑制剂快速结合平衡。 `yaml
+- **`evidence`**：目录条目 `M5-W20-EnzymeInhibition`（`Competitive and noncompetitive enzyme inhibition`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.EnzymeInhibition \
+  FormalChem.Kinetics.EnzymeInhibition.single_turnover_flux FormalChem.Kinetics.EnzymeInhibition.mixed_mass_action_iff FormalChem.Kinetics.EnzymeInhibition.active_complex_eq \
+  FormalChem.Kinetics.EnzymeInhibition.populations_equilibrium FormalChem.Kinetics.EnzymeInhibition.rate_eq FormalChem.Kinetics.EnzymeInhibition.mixed_rate \
+  FormalChem.Kinetics.EnzymeInhibition.competitive_conservation FormalChem.Kinetics.EnzymeInhibition.competitive_rate FormalChem.Kinetics.EnzymeInhibition.noncompetitive_rate \
+  FormalChem.Kinetics.EnzymeInhibition.uncompetitive_rate FormalChem.Kinetics.EnzymeInhibition.noncompetitive_half_saturation_iff FormalChem.Kinetics.EnzymeInhibition.competitive_saturation \
+  FormalChem.Kinetics.EnzymeInhibition.noncompetitive_saturation FormalChem.Kinetics.EnzymeInhibition.competitive_strictAntiOn FormalChem.Kinetics.EnzymeInhibition.competitive_lineweaver_burk \
+  FormalChem.Kinetics.EnzymeInhibition.competitive_slope_and_intercept FormalChem.Kinetics.EnzymeInhibition.noncompetitive_lineweaver_burk FormalChem.Kinetics.EnzymeInhibition.noncompetitive_x_intercept \
+  FormalChem.Kinetics.EnzymeInhibition.ic50_spec FormalChem.Kinetics.EnzymeInhibition.mixed_ic50 FormalChem.Kinetics.EnzymeInhibition.competitive_ic50 \
+  FormalChem.Kinetics.EnzymeInhibition.competitive_ic50_gt_ki FormalChem.Kinetics.EnzymeInhibition.noncompetitive_ic50
+```
+
+### SA-M5-W20-SolidStateDiffusion-v1
+
+```yaml
+record_id: SA-M5-W20-SolidStateDiffusion-v1
+audit_kind: catalog_entry
+entry_id: M5-W20-SolidStateDiffusion
+module: FormalChem/MaterialsAndSolidState/SolidStateDiffusion.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/MaterialsAndSolidState/DulongPetit.lean
+- FormalChem/MaterialsAndSolidState/SolidStateDiffusion.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law_1D
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.heat_equation_1D
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.divergence_diffusivity_gradient
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.modelAssumptions_bridge
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.heat_equation
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.gaussian_heat_equation
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.gaussian_mass
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.affine_slab_solution
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.steady_slab_unique
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_hasDerivAt
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_deriv_pos
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_strictMonoOn
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.log_diffusivity_affine
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_classical_molar_energy
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.flux_strictMonoOn_temperature
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.slabFlux_strictMonoOn_temperature
+- FormalChem.MaterialsAndSolidState.SolidStateDiffusion.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：`formalization.yaml:7389`，18/18 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/SolidStateDiffusion.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。
+- **`checks.premises`**：`SolidStateDiffusion.lean:44`、`SolidStateDiffusion.lean:55` 要求 `deriv (c t)` 在 x 可微，却未要求 `c t` 在 x 可微。取 D=1、静态浓度 c(t,x)=1+𝟙ℚ(x)。它处处不可微，Lean 的全定义 `deriv` 因而处处为零；该零函数可微，通量与时间导数为零，`SolidStateDiffusion.lean:39` 的守恒假设也成立。另有真实光滑实例 `SolidStateDiffusion.lean:165`、`SolidStateDiffusion.lean:175`、`SolidStateDiffusion.lean:282`。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：为独立一维扩散方程（`SolidStateDiffusion.lean:44,55`）补充空间浓度在 `x` 邻域可微（或局部 `C²`）前提，避免处处不可微浓度因 Lean 全定义 `deriv = 0` 退化满足。 `SolidStateDiffusion.lean:91` 的散度式主要把带符号 Fick 通量代入守恒。`SolidStateDiffusion.lean:83` 的多维结构要求空间浓度可微并给出梯度正则性，`SolidStateDiffusion.lean:98`、`SolidStateDiffusion.lean:111` 推出有实质内容的乘积法则；独立 `SolidStateDiffusion.lean:91` 的签名只需守恒，单独使用时也允许退化。`SolidStateDiffusion.lean:210` 的平板唯一性另有 C² 假设。上游 `Chemlib/ChemicalEngineering/FickDiffusion.lean:63`、`:66` 定义平板，`Chemlib/Kinetics/ArrheniusLaw.lean:76` 定义热激活率，`Chemlib/MaterialsAndSolidState/DulongPetit.lean:198` 支持 3RT 换算。
+- **`boundaries`**：连续介质、各向同性、给定的标量扩散系数。高斯质量与平板解使用正扩散率；一般守恒恒等式也允许非物理的扩散系数。 **最小修订**　保留一般代数引理；公开物理一维方程补上空间浓度在 x 邻域可微并保留已有的梯度可微性，或直接要求邻域 C²。多维散度式的物理表述可直接要求现有 `ModelAssumptions`，并同步引用该前提的下游用法。 `yaml
+- **`evidence`**：目录条目 `M5-W20-SolidStateDiffusion`（`Fick's laws and diffusivity in solids`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.SolidStateDiffusion \
+  FormalChem.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law_1D FormalChem.MaterialsAndSolidState.SolidStateDiffusion.heat_equation_1D FormalChem.MaterialsAndSolidState.SolidStateDiffusion.fick_second_law \
+  FormalChem.MaterialsAndSolidState.SolidStateDiffusion.divergence_diffusivity_gradient FormalChem.MaterialsAndSolidState.SolidStateDiffusion.modelAssumptions_bridge FormalChem.MaterialsAndSolidState.SolidStateDiffusion.heat_equation \
+  FormalChem.MaterialsAndSolidState.SolidStateDiffusion.gaussian_heat_equation FormalChem.MaterialsAndSolidState.SolidStateDiffusion.gaussian_mass FormalChem.MaterialsAndSolidState.SolidStateDiffusion.affine_slab_solution \
+  FormalChem.MaterialsAndSolidState.SolidStateDiffusion.steady_slab_unique FormalChem.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_hasDerivAt FormalChem.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_deriv_pos \
+  FormalChem.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_strictMonoOn FormalChem.MaterialsAndSolidState.SolidStateDiffusion.log_diffusivity_affine FormalChem.MaterialsAndSolidState.SolidStateDiffusion.diffusivity_classical_molar_energy \
+  FormalChem.MaterialsAndSolidState.SolidStateDiffusion.flux_strictMonoOn_temperature FormalChem.MaterialsAndSolidState.SolidStateDiffusion.slabFlux_strictMonoOn_temperature FormalChem.MaterialsAndSolidState.SolidStateDiffusion.modelAssumptions_nonempty
+```
+
+### SA-M5-W20-LowdinOrthogonalization-v1
+
+```yaml
+record_id: SA-M5-W20-LowdinOrthogonalization-v1
+audit_kind: catalog_entry
+entry_id: M5-W20-LowdinOrthogonalization
+module: FormalChem/QuantumChemistry/LowdinOrthogonalization.lean
+watched_files:
+- Chemlib/QuantumChemistry/SlaterDeterminant.lean
+- FormalChem/Foundations/CauchyBinet.lean
+- FormalChem/QuantumChemistry/LowdinOrthogonalization.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 24
+audited_declarations:
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_posDef
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_posDef
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_sq
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_mul_inverseSqrt
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_mul_overlapSqrt
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_sq
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_unique
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_unique
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_isUnit
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_orthogonalizes
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.gram_mixOrbitals
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_orthonormal
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_span
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_of_gram_det_pos
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.unitary_factor_eq
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.orthogonalizes_iff_unique_unitary
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.unitary_between
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.distance_trace_matrix
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.distance_trace
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.trace_overlapSqrt_unitary_lt
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_strict
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_minimal
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.modelAssumptions_bridge
+- FormalChem.QuantumChemistry.LowdinOrthogonalization.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：24/24 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`LowdinOrthogonalization.lean:32–68` 通过正定谱构造平方根与逆，特征值严格为正。`LowdinOrthogonalization.lean:353–375` 将模型的线性无关性接到 Gram 正定，并给出复二维实例。非正交实例可取 e₁、e₁+e₂。
+- **`checks.strength`**：`LowdinOrthogonalization.lean:140`、`LowdinOrthogonalization.lean:149`、`LowdinOrthogonalization.lean:166` 给出混合后的 Gram、正交归一及张成空间。`LowdinOrthogonalization.lean:205` 分类全部方阵正交化解，`LowdinOrthogonalization.lean:264`、`LowdinOrthogonalization.lean:313`、`LowdinOrthogonalization.lean:335` 由带权迹的严格界推出唯一极小。列混合约定见 `Chemlib/QuantumChemistry/SlaterDeterminant.lean:170`。
+- **`boundaries`**：适用有限组实或复线性无关轨道，目标函数 `LowdinOrthogonalization.lean:228` 为同一张成空间内对应轨道的平方距离和。
+- **`evidence`**：目录条目 `M5-W20-LowdinOrthogonalization`（`Lowdin symmetric orthogonalization of nonorthogonal orbitals`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.LowdinOrthogonalization \
+  FormalChem.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_posDef FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_posDef FormalChem.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_sq \
+  FormalChem.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_mul_inverseSqrt FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_mul_overlapSqrt FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_sq \
+  FormalChem.QuantumChemistry.LowdinOrthogonalization.overlapSqrt_unique FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_unique FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_isUnit \
+  FormalChem.QuantumChemistry.LowdinOrthogonalization.inverseSqrt_orthogonalizes FormalChem.QuantumChemistry.LowdinOrthogonalization.gram_mixOrbitals FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_orthonormal \
+  FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_span FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_of_gram_det_pos FormalChem.QuantumChemistry.LowdinOrthogonalization.unitary_factor_eq \
+  FormalChem.QuantumChemistry.LowdinOrthogonalization.orthogonalizes_iff_unique_unitary FormalChem.QuantumChemistry.LowdinOrthogonalization.unitary_between FormalChem.QuantumChemistry.LowdinOrthogonalization.distance_trace_matrix \
+  FormalChem.QuantumChemistry.LowdinOrthogonalization.distance_trace FormalChem.QuantumChemistry.LowdinOrthogonalization.trace_overlapSqrt_unitary_lt FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_strict \
+  FormalChem.QuantumChemistry.LowdinOrthogonalization.lowdin_distance_minimal FormalChem.QuantumChemistry.LowdinOrthogonalization.modelAssumptions_bridge FormalChem.QuantumChemistry.LowdinOrthogonalization.modelAssumptions_nonempty
+```
+
+### SA-M5-W21-BellEvansPolanyi-v1
+
+```yaml
+record_id: SA-M5-W21-BellEvansPolanyi-v1
+audit_kind: catalog_entry
+entry_id: M5-W21-BellEvansPolanyi
+module: FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/SurfaceAndCatalysis/ArrheniusLaw.lean
+- FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
+- FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.reverseBarrier_eq
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.reverseBarrier_pos_iff
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.barriers_under_reversal
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.barriers_pos_iff
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logEquilibrium_eq
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.rateRatio_eq_equilibriumConstant
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_affine_logEquilibrium
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_enthalpy
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_hasDerivAt_enthalpy
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logEquilibrium_hasDerivAt_enthalpy
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logEquilibrium_enthalpyOfLogEquilibrium
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_logEquilibrium
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_hasDerivAt_logEquilibrium
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.bronstedExponent_difference
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_enthalpyOfLogReverseRate
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_logReverseRate
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：17/17 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean:55` 规定 R,T、两个前因子为正，且 Af/Ar=exp(ΔS/R)。`FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean:169` 的两个前因子确实可以不同。`FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean:48` 在 0<α<1 时刻画两个势垒同时为正的焓区间；取 α=1/2、β=1、H=0 即可。
+- **`checks.strength`**：`FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean:33`、`FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean:42` 使用共同过渡态建立反向势垒和交换关系。`FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean:77` 由前因子约束得到速率比，`FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean:129`、`FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean:135` 推出 ln K 斜率 α、−(1−α)，`FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean:159` 在 α≠1 下得到方向间斜率 −α/(1−α)。
+- **`boundaries`**：固定温度、熵及各方向各自的前因子。势垒对焓的仿射依赖是建模输入，代数和导数结论允许一般 α。
+- **`evidence`**：目录条目 `M5-W21-BellEvansPolanyi`（`Bell-Evans-Polanyi linear free-energy relation`，领域 `SurfaceAndCatalysis`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.BellEvansPolanyi \
+  FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.reverseBarrier_eq FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.reverseBarrier_pos_iff FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.barriers_under_reversal \
+  FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.barriers_pos_iff FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logEquilibrium_eq FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.rateRatio_eq_equilibriumConstant \
+  FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_affine_logEquilibrium FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_enthalpy FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_hasDerivAt_enthalpy \
+  FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logEquilibrium_hasDerivAt_enthalpy FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logEquilibrium_enthalpyOfLogEquilibrium FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_logEquilibrium \
+  FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_hasDerivAt_logEquilibrium FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.bronstedExponent_difference FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_enthalpyOfLogReverseRate \
+  FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_logReverseRate FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.modelAssumptions_nonempty
+```
+
+### SA-M5-W21-RamanScattering-v1
+
+```yaml
+record_id: SA-M5-W21-RamanScattering-v1
+audit_kind: catalog_entry
+entry_id: M5-W21-RamanScattering
+module: FormalChem/SpectroscopyAndPhotochemistry/RamanScattering.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean
+- FormalChem/SpectroscopyAndPhotochemistry/RamanScattering.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 27
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.stokes_frequency
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.antiStokes_frequency
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.rayleigh_frequency
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.raman_shift
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.shift_independent_of_laser
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.stokes_wavenumber_shift
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.normal_mode_shift_sq
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.placzek_remainder
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.induced_dipole_sidebands
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.sideband_nonzero_iff
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.adjacent_coordinate_elements
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.adjacent_polarizability_elements
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.raman_active_iff
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.adjacent_line_strength
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.centrosymmetric_mutual_exclusion
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.population_geometric
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.population_normalized
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.adjacent_population_ratio
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.stokes_intensity_pos
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.matrix_element_intensity_ratio
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.antiStokes_lt_stokes
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.radiated_intensity_ratio
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio_strictMonoOn
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio_tendsto_zero
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio_tendsto_one
+- FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：27/27 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/RamanScattering.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:7507，notes 见 formalization.yaml:7513。
+- **`checks.premises`**：Premises.lean:49、RamanScattering.lean:177、RamanScattering.lean:327 提供正 kB、ℏ、ω。RamanScattering.lean:266 要求非零斜率与正温，RamanScattering.lean:282 还要求入射频率大于振动频率。α(Q)=Q 可实现活性。RamanScattering.lean:100、RamanScattering.lean:141、RamanScattering.lean:160 未要求 α 在零点可微，α(Q)=|Q| 会给出总化斜率 0。
+- **`checks.strength`**：RamanScattering.lean:47、RamanScattering.lean:53 由能量守恒求出侧带，RamanScattering.lean:88 用 VibrationalNormalModes.lean:254、:269、:293 联系质量加权模。RamanScattering.lean:103 的一阶余项明确要求可微。RamanScattering.lean:211、RamanScattering.lean:259、RamanScattering.lean:266、RamanScattering.lean:282 分别处理热归一化、归一化线强、实际矩阵元与辐射功率。
+- **`boundaries`**：非共振 Placzek 单坐标、固定偏振分量与光滑响应。导数为零的物理意义限一阶单量子通道。
+- **`evidence`**：目录条目 `M5-W21-RamanScattering`（`Raman scattering, Stokes-anti-Stokes ratio and polarizability selection rule`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.RamanScattering \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.stokes_frequency FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.antiStokes_frequency FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.rayleigh_frequency \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.raman_shift FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.shift_independent_of_laser FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.stokes_wavenumber_shift \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.normal_mode_shift_sq FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.placzek_remainder FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.induced_dipole_sidebands \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.sideband_nonzero_iff FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.adjacent_coordinate_elements FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.adjacent_polarizability_elements \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.raman_active_iff FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.adjacent_line_strength FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.centrosymmetric_mutual_exclusion \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.population_geometric FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.population_normalized FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.adjacent_population_ratio \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.stokes_intensity_pos FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.matrix_element_intensity_ratio \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.antiStokes_lt_stokes FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.radiated_intensity_ratio FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio_strictMonoOn \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio_tendsto_zero FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio_tendsto_one FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.modelAssumptions_nonempty
+```
+
+### SA-M5-W21-FranckCondon-v1
+
+```yaml
+record_id: SA-M5-W21-FranckCondon-v1
+audit_kind: catalog_entry
+entry_id: M5-W21-FranckCondon
+module: FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean
+watched_files:
+- Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean
+- FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.condon_factorization
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.condon_probability
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.factor_sum_rule
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacement_sq
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.huangRhys_nonneg
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.ladderCoeff_eq
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_norm
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_coeff
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_lowering
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.numberState_norm
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.numberState_eigenenergy
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.initialLowering_eq
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.initialLowering_vacuum
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displaced_oscillator_poisson
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_sum
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_mean
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_variance
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.mode_iff
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.floor_is_mode
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.integer_modes
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.vertical_energy
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.vertical_turning_radius
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.modal_turning_radius_bound
+```
+
+- **`checks.symbol`**：23/23 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:7545，notes 见 formalization.yaml:7551。
+- **`checks.premises`**：FranckCondon.lean:33、FranckCondon.lean:38、FranckCondon.lean:41、FranckCondon.lean:50 只把核态置于 L²。取电子空间为实线 Lebesgue 测度且 φf=φi=μ=1，则电子积分不收敛，Lean 总化为 0，不能解释成有限跃迁矩阵元。取有限测度单点、所有函数为 1 可得非零实例。FranckCondon.lean:64 的正参数和 VibrationalNormalModes.lean:191 的质量加权可同时满足。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：收窄 `FranckCondon.lean:7` 与 `formalization.yaml:7545` 中关于 reflection principle 的表述：已证定理给出转向半径误差界，未建立初态位置概率密度到能谱包络的映射。 FranckCondon.lean:135、FranckCondon.lean:220、FranckCondon.lean:237、FranckCondon.lean:247、FranckCondon.lean:286 给出归一化平移真空、Poisson 线强和模态。FranckCondon.lean:318、FranckCondon.lean:326、FranckCondon.lean:334 证明垂直能量、经典半径与最概然能级的转向半径误差界。FranckCondon.lean:7 及 formalization.yaml:7545 的 reflection principle 未对应把初态位置概率密度映射到能量谱包络的命题。
+- **`boundaries`**：等频、位移谐振子与 Condon 分离。已证几何结果只定位离散强度峰附近的转向点。 `minimal_fix`　将两处标题的 reflection principle 改为 harmonic turning-point bounds；在物理解读的因子分解定理上要求电子乘积可积，或另保留总化恒等式为辅助引理。
+- **`evidence`**：目录条目 `M5-W21-FranckCondon`（`Franck-Condon factors, vertical transitions and the reflection principle`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.FranckCondon \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.condon_factorization FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.condon_probability FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.factor_sum_rule \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacement_sq FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.huangRhys_nonneg FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.ladderCoeff_eq \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_norm FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_coeff FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_lowering \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.numberState_norm FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.numberState_eigenenergy FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.initialLowering_eq \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.initialLowering_vacuum FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displaced_oscillator_poisson FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_sum \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_mean FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_variance FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.mode_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.floor_is_mode FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.integer_modes FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.vertical_energy \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.vertical_turning_radius FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.modal_turning_radius_bound
+```
+
+### SA-M5-W21-CarnotTheorems-v1
+
+```yaml
+record_id: SA-M5-W21-CarnotTheorems-v1
+audit_kind: catalog_entry
+entry_id: M5-W21-CarnotTheorems
+module: FormalChem/Thermodynamics/CarnotTheorems.lean
+watched_files:
+- FormalChem/Thermodynamics/CarnotTheorems.lean
+- FormalChem/Thermodynamics/FirstLawCycle.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.Thermodynamics.CarnotTheorems.entropyProduction_nonneg
+- FormalChem.Thermodynamics.CarnotTheorems.entropy_balance
+- FormalChem.Thermodynamics.CarnotTheorems.work_eq_net_heat
+- FormalChem.Thermodynamics.CarnotTheorems.efficiency_decomposition
+- FormalChem.Thermodynamics.CarnotTheorems.efficiency_le_carnot
+- FormalChem.Thermodynamics.CarnotTheorems.work_le_carnot
+- FormalChem.Thermodynamics.CarnotTheorems.rejectedHeat_pos
+- FormalChem.Thermodynamics.CarnotTheorems.efficiency_lt_one
+- FormalChem.Thermodynamics.CarnotTheorems.efficiency_eq_carnot_iff
+- FormalChem.Thermodynamics.CarnotTheorems.efficiency_lt_carnot_iff
+- FormalChem.Thermodynamics.CarnotTheorems.reversible_efficiencies_eq
+- FormalChem.Thermodynamics.CarnotTheorems.refrigerator_work_pos
+- FormalChem.Thermodynamics.CarnotTheorems.refrigeratorCOP_le_carnot
+- FormalChem.Thermodynamics.CarnotTheorems.heatPumpCOP_le_carnot
+- FormalChem.Thermodynamics.CarnotTheorems.carnot_strictMonoOn_hot
+- FormalChem.Thermodynamics.CarnotTheorems.carnot_strictAnti_cold
+- FormalChem.Thermodynamics.CarnotTheorems.carnot_hasDerivAt_hot
+- FormalChem.Thermodynamics.CarnotTheorems.carnot_hasDerivAt_cold
+- FormalChem.Thermodynamics.CarnotTheorems.carnot_deriv_hot_pos
+- FormalChem.Thermodynamics.CarnotTheorems.carnot_deriv_cold_neg
+- FormalChem.Thermodynamics.CarnotTheorems.carnot_tendsto_hot_atTop
+- FormalChem.Thermodynamics.CarnotTheorems.carnot_tendsto_cold_zero_right
+- FormalChem.Thermodynamics.CarnotTheorems.exists_reversible_carnot_cycle
+```
+
+- **`checks.symbol`**：23/23 个注册 FQN 与 `FormalChem/Thermodynamics/CarnotTheorems.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:7578`。
+- **`checks.premises`**：`CarnotTheorems.lean:28–36` 将两浴分热、温序和 Clausius 不等式作为循环数据。`CarnotTheorems.lean:207`、`CarnotTheorems.lean:223` 构造 400/300 两浴、净做功 100、效率 1/4 的等号例。
+- **`checks.strength`**：`CarnotTheorems.lean:60`、`CarnotTheorems.lean:66–98` 给出 η=1−Tc/Th−Tc·σ/Qh，Qh>0。`CarnotTheorems.lean:128–142` 推出制冷所需输入功为正及两个 COP 界。`CarnotTheorems.lean:105` 以 σ=0 指称可逆。该模块没有从逆向可行性推出等价关系。`CarnotTheorems.lean:182` 的零温极限仅在 Th>0 时有热机意义。
+- **`boundaries`**：固定正温两浴，满足循环第一定律与 Clausius 约束。Qh>0 足以给出上界，实际作热机还需正净输出功。
+- **`evidence`**：目录条目 `M5-W21-CarnotTheorems`（`Carnot bound for cyclic heat engines with arbitrary working substance`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.CarnotTheorems \
+  FormalChem.Thermodynamics.CarnotTheorems.entropyProduction_nonneg FormalChem.Thermodynamics.CarnotTheorems.entropy_balance FormalChem.Thermodynamics.CarnotTheorems.work_eq_net_heat \
+  FormalChem.Thermodynamics.CarnotTheorems.efficiency_decomposition FormalChem.Thermodynamics.CarnotTheorems.efficiency_le_carnot FormalChem.Thermodynamics.CarnotTheorems.work_le_carnot \
+  FormalChem.Thermodynamics.CarnotTheorems.rejectedHeat_pos FormalChem.Thermodynamics.CarnotTheorems.efficiency_lt_one FormalChem.Thermodynamics.CarnotTheorems.efficiency_eq_carnot_iff \
+  FormalChem.Thermodynamics.CarnotTheorems.efficiency_lt_carnot_iff FormalChem.Thermodynamics.CarnotTheorems.reversible_efficiencies_eq FormalChem.Thermodynamics.CarnotTheorems.refrigerator_work_pos \
+  FormalChem.Thermodynamics.CarnotTheorems.refrigeratorCOP_le_carnot FormalChem.Thermodynamics.CarnotTheorems.heatPumpCOP_le_carnot FormalChem.Thermodynamics.CarnotTheorems.carnot_strictMonoOn_hot \
+  FormalChem.Thermodynamics.CarnotTheorems.carnot_strictAnti_cold FormalChem.Thermodynamics.CarnotTheorems.carnot_hasDerivAt_hot FormalChem.Thermodynamics.CarnotTheorems.carnot_hasDerivAt_cold \
+  FormalChem.Thermodynamics.CarnotTheorems.carnot_deriv_hot_pos FormalChem.Thermodynamics.CarnotTheorems.carnot_deriv_cold_neg FormalChem.Thermodynamics.CarnotTheorems.carnot_tendsto_hot_atTop \
+  FormalChem.Thermodynamics.CarnotTheorems.carnot_tendsto_cold_zero_right FormalChem.Thermodynamics.CarnotTheorems.exists_reversible_carnot_cycle
+```
+
+### SA-M5-W21-PlanckRadiation-v1
+
+```yaml
+record_id: SA-M5-W21-PlanckRadiation-v1
+audit_kind: catalog_entry
+entry_id: M5-W21-PlanckRadiation
+module: FormalChem/StatisticalMechanics/PlanckRadiation.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/StatisticalMechanics/PlanckRadiation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 30
+audited_declarations:
+- FormalChem.StatisticalMechanics.PlanckRadiation.partition_eq
+- FormalChem.StatisticalMechanics.PlanckRadiation.polarization_pair_partition
+- FormalChem.StatisticalMechanics.PlanckRadiation.occupation_eq
+- FormalChem.StatisticalMechanics.PlanckRadiation.occupation_pos
+- FormalChem.StatisticalMechanics.PlanckRadiation.occupation_eq_log_deriv
+- FormalChem.StatisticalMechanics.PlanckRadiation.rayleigh_jeans_limit
+- FormalChem.StatisticalMechanics.PlanckRadiation.wien_tail
+- FormalChem.StatisticalMechanics.PlanckRadiation.planck_spectrum
+- FormalChem.StatisticalMechanics.PlanckRadiation.spectral_scaling
+- FormalChem.StatisticalMechanics.PlanckRadiation.profile_hasDerivAt
+- FormalChem.StatisticalMechanics.PlanckRadiation.wien_root_bounds
+- FormalChem.StatisticalMechanics.PlanckRadiation.wien_equation
+- FormalChem.StatisticalMechanics.PlanckRadiation.wien_equation_exp_neg
+- FormalChem.StatisticalMechanics.PlanckRadiation.wien_equation_iff
+- FormalChem.StatisticalMechanics.PlanckRadiation.profile_increases
+- FormalChem.StatisticalMechanics.PlanckRadiation.profile_decreases
+- FormalChem.StatisticalMechanics.PlanckRadiation.profile_strict_max
+- FormalChem.StatisticalMechanics.PlanckRadiation.peakFrequency_strictMono
+- FormalChem.StatisticalMechanics.PlanckRadiation.spectrum_strict_max
+- FormalChem.StatisticalMechanics.PlanckRadiation.bose_kernel_series
+- FormalChem.StatisticalMechanics.PlanckRadiation.integral_cubic_exp
+- FormalChem.StatisticalMechanics.PlanckRadiation.profile_integral_series
+- FormalChem.StatisticalMechanics.PlanckRadiation.profile_integral
+- FormalChem.StatisticalMechanics.PlanckRadiation.profile_integral_zeta
+- FormalChem.StatisticalMechanics.PlanckRadiation.totalDensity_scaling
+- FormalChem.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_density
+- FormalChem.StatisticalMechanics.PlanckRadiation.flux_eq_quarter
+- FormalChem.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_flux
+- FormalChem.StatisticalMechanics.PlanckRadiation.modelAssumptions_bridge
+- FormalChem.StatisticalMechanics.PlanckRadiation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：30/30 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/PlanckRadiation.lean`，命名空间 `FormalChem.StatisticalMechanics.PlanckRadiation`。
+- **`checks.premises`**：`PlanckRadiation.lean:45–92` 对 β,h,ν>0 求几何级数及归一化均值；双偏振计数使用 `MicrocanonicalEnsemble.lean:165`、172。`PlanckRadiation.lean:310–330` 显式控制积分范数的可求和性，`PlanckRadiation.lean:383–398` 的正参数与连续模密度有见证。
+- **`checks.strength`**：`PlanckRadiation.lean:138` 采用每单位普通频率的双偏振 8πν²/c³，`PlanckRadiation.lean:147`、`PlanckRadiation.lean:225–268` 分别证明 Planck 谱与唯一正频率峰。`PlanckRadiation.lean:333`、`PlanckRadiation.lean:362`、`PlanckRadiation.lean:369–375` 从 π⁴/15 和半球方向余弦平均得 T⁴ 能量密度及 cu/4 通量。
+- **`boundaries`**：平衡各向同性腔内光子，化学势为零，已扣除真空能。连续模密度是输入，并采用普通频率 ν。
+- **`evidence`**：目录条目 `M5-W21-PlanckRadiation`（`Photon gas, Planck spectrum and the Stefan-Boltzmann law`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.PlanckRadiation \
+  FormalChem.StatisticalMechanics.PlanckRadiation.partition_eq FormalChem.StatisticalMechanics.PlanckRadiation.polarization_pair_partition FormalChem.StatisticalMechanics.PlanckRadiation.occupation_eq \
+  FormalChem.StatisticalMechanics.PlanckRadiation.occupation_pos FormalChem.StatisticalMechanics.PlanckRadiation.occupation_eq_log_deriv FormalChem.StatisticalMechanics.PlanckRadiation.rayleigh_jeans_limit \
+  FormalChem.StatisticalMechanics.PlanckRadiation.wien_tail FormalChem.StatisticalMechanics.PlanckRadiation.planck_spectrum FormalChem.StatisticalMechanics.PlanckRadiation.spectral_scaling \
+  FormalChem.StatisticalMechanics.PlanckRadiation.profile_hasDerivAt FormalChem.StatisticalMechanics.PlanckRadiation.wien_root_bounds FormalChem.StatisticalMechanics.PlanckRadiation.wien_equation \
+  FormalChem.StatisticalMechanics.PlanckRadiation.wien_equation_exp_neg FormalChem.StatisticalMechanics.PlanckRadiation.wien_equation_iff FormalChem.StatisticalMechanics.PlanckRadiation.profile_increases \
+  FormalChem.StatisticalMechanics.PlanckRadiation.profile_decreases FormalChem.StatisticalMechanics.PlanckRadiation.profile_strict_max FormalChem.StatisticalMechanics.PlanckRadiation.peakFrequency_strictMono \
+  FormalChem.StatisticalMechanics.PlanckRadiation.spectrum_strict_max FormalChem.StatisticalMechanics.PlanckRadiation.bose_kernel_series FormalChem.StatisticalMechanics.PlanckRadiation.integral_cubic_exp \
+  FormalChem.StatisticalMechanics.PlanckRadiation.profile_integral_series FormalChem.StatisticalMechanics.PlanckRadiation.profile_integral FormalChem.StatisticalMechanics.PlanckRadiation.profile_integral_zeta \
+  FormalChem.StatisticalMechanics.PlanckRadiation.totalDensity_scaling FormalChem.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_density FormalChem.StatisticalMechanics.PlanckRadiation.flux_eq_quarter \
+  FormalChem.StatisticalMechanics.PlanckRadiation.stefan_boltzmann_flux FormalChem.StatisticalMechanics.PlanckRadiation.modelAssumptions_bridge FormalChem.StatisticalMechanics.PlanckRadiation.modelAssumptions_nonempty
+```
+
+### SA-M5-W21-ColligativeProperties-v1
+
+```yaml
+record_id: SA-M5-W21-ColligativeProperties-v1
+audit_kind: catalog_entry
+entry_id: M5-W21-ColligativeProperties
+module: FormalChem/Thermodynamics/ColligativeProperties.lean
+watched_files:
+- Chemlib/Thermodynamics/ActivityCoefficients.lean
+- FormalChem/Thermodynamics/ColligativeProperties.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 25
+audited_declarations:
+- FormalChem.Thermodynamics.ColligativeProperties.idealSolventPotential
+- FormalChem.Thermodynamics.ColligativeProperties.soluteFraction_molality
+- FormalChem.Thermodynamics.ColligativeProperties.molality_soluteFraction
+- FormalChem.Thermodynamics.ColligativeProperties.membraneEquilibrium_iff
+- FormalChem.Thermodynamics.ColligativeProperties.osmoticPressure_pos
+- FormalChem.Thermodynamics.ColligativeProperties.osmoticPressure_strictMonoOn
+- FormalChem.Thermodynamics.ColligativeProperties.osmoticPressure_strictConvexOn
+- FormalChem.Thermodynamics.ColligativeProperties.osmoticPressure_lowerBound
+- FormalChem.Thermodynamics.ColligativeProperties.vanTHoff_hasDerivAt
+- FormalChem.Thermodynamics.ColligativeProperties.vanTHoff_tendsto
+- FormalChem.Thermodynamics.ColligativeProperties.boilingEquilibrium_iff
+- FormalChem.Thermodynamics.ColligativeProperties.freezingEquilibrium_iff
+- FormalChem.Thermodynamics.ColligativeProperties.boilingPoint_pos_iff
+- FormalChem.Thermodynamics.ColligativeProperties.boilingEquilibrium_existsUnique_iff
+- FormalChem.Thermodynamics.ColligativeProperties.boilingPoint_exact
+- FormalChem.Thermodynamics.ColligativeProperties.freezingPoint_exact
+- FormalChem.Thermodynamics.ColligativeProperties.freezingEquilibrium_existsUnique
+- FormalChem.Thermodynamics.ColligativeProperties.ebullioscopicConstant_pos
+- FormalChem.Thermodynamics.ColligativeProperties.cryoscopicConstant_pos
+- FormalChem.Thermodynamics.ColligativeProperties.boilingElevation_hasDerivAt
+- FormalChem.Thermodynamics.ColligativeProperties.boilingPoint_eventually_pos
+- FormalChem.Thermodynamics.ColligativeProperties.boilingElevation_tendsto
+- FormalChem.Thermodynamics.ColligativeProperties.freezingDepression_hasDerivAt
+- FormalChem.Thermodynamics.ColligativeProperties.freezingDepression_tendsto
+- FormalChem.Thermodynamics.ColligativeProperties.shifts_eq_of_molality_eq
+```
+
+- **`checks.symbol`**：25/25 个注册 FQN 与 `FormalChem/Thermodynamics/ColligativeProperties.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:7689`。
+- **`checks.premises`**：`ColligativeProperties.lean:27` 使用 log(1−x)，`ColligativeProperties.lean:29` 的活动度接口要求 x<1。`ColligativeProperties.lean:60`、`ColligativeProperties.lean:150` 和 `ColligativeProperties.lean:167` 未把此域传到平衡定理。取 R=Hv=T₀=1，液相势恒零、气相势为 1−t，`ColligativeProperties.lean:169` 对所有正 t 成立。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：在 `ColligativeProperties.lean:167–177` 排除零溶剂活度边界 `x = 1`（Lean 中 `log 0 = 0` 会使 `t = 1` 成为退化解），并同步对齐 `formalization.yaml:7696`。 在这组数据下令 x=1，Lean 的 log 0=0，`ColligativeProperties.lean:167–177` 宣告 t=1 为唯一正沸点。此时溶剂活度为零。`ColligativeProperties.lean:180`、`ColligativeProperties.lean:189` 的内部区间结论和 `ColligativeProperties.lean:250`、`ColligativeProperties.lean:263` 的稀释极限均有实质内容。formalization.yaml:7696 还把 `ColligativeProperties.lean:136` 所用的已积分 Gibbs–Helmholtz 关系写成了线性化，源码 `ColligativeProperties.lean:12` 也把积分步骤说成了模块内推导。
+- **`boundaries`**：理想非挥发、非解离溶质。相平衡公式以给定的恒转变焓关系为前提，稀释系数取自其零浓度导数。 `minimal_fix`　给物理平衡入口 `ColligativeProperties.lean:60`、`ColligativeProperties.lean:150`、`ColligativeProperties.lean:156`、`ColligativeProperties.lean:167` 补上 0≤x<1，相变结论明确 T₀>0。保留宽域代数式作辅助。同步说明已积分关系是前提，线性化发生在取稀释极限时。
+- **`evidence`**：目录条目 `M5-W21-ColligativeProperties`（`Colligative properties from equality of solvent chemical potential`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.ColligativeProperties \
+  FormalChem.Thermodynamics.ColligativeProperties.idealSolventPotential FormalChem.Thermodynamics.ColligativeProperties.soluteFraction_molality FormalChem.Thermodynamics.ColligativeProperties.molality_soluteFraction \
+  FormalChem.Thermodynamics.ColligativeProperties.membraneEquilibrium_iff FormalChem.Thermodynamics.ColligativeProperties.osmoticPressure_pos FormalChem.Thermodynamics.ColligativeProperties.osmoticPressure_strictMonoOn \
+  FormalChem.Thermodynamics.ColligativeProperties.osmoticPressure_strictConvexOn FormalChem.Thermodynamics.ColligativeProperties.osmoticPressure_lowerBound FormalChem.Thermodynamics.ColligativeProperties.vanTHoff_hasDerivAt \
+  FormalChem.Thermodynamics.ColligativeProperties.vanTHoff_tendsto FormalChem.Thermodynamics.ColligativeProperties.boilingEquilibrium_iff FormalChem.Thermodynamics.ColligativeProperties.freezingEquilibrium_iff \
+  FormalChem.Thermodynamics.ColligativeProperties.boilingPoint_pos_iff FormalChem.Thermodynamics.ColligativeProperties.boilingEquilibrium_existsUnique_iff FormalChem.Thermodynamics.ColligativeProperties.boilingPoint_exact \
+  FormalChem.Thermodynamics.ColligativeProperties.freezingPoint_exact FormalChem.Thermodynamics.ColligativeProperties.freezingEquilibrium_existsUnique FormalChem.Thermodynamics.ColligativeProperties.ebullioscopicConstant_pos \
+  FormalChem.Thermodynamics.ColligativeProperties.cryoscopicConstant_pos FormalChem.Thermodynamics.ColligativeProperties.boilingElevation_hasDerivAt FormalChem.Thermodynamics.ColligativeProperties.boilingPoint_eventually_pos \
+  FormalChem.Thermodynamics.ColligativeProperties.boilingElevation_tendsto FormalChem.Thermodynamics.ColligativeProperties.freezingDepression_hasDerivAt FormalChem.Thermodynamics.ColligativeProperties.freezingDepression_tendsto \
+  FormalChem.Thermodynamics.ColligativeProperties.shifts_eq_of_molality_eq
+```
+
+### SA-M5-W21-TwoLevelRabi-v1
+
+```yaml
+record_id: SA-M5-W21-TwoLevelRabi-v1
+audit_kind: catalog_entry
+entry_id: M5-W21-TwoLevelRabi
+module: FormalChem/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean
+watched_files:
+- Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+- FormalChem/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: needs_revision
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.hamiltonian_isHermitian
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.totalProbability_hasDerivAt
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.totalProbability_conserved
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.totalProbability_eq_one_of_normalized
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.totalProbability_eq_one
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.solution_unique
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.rabiState_groundIVP
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.groundIVP_iff_eq_rabiState
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.excitedPopulation_eq
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.resonance_frequency
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.resonance_population
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.resonance_pulses
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.resonance_maximum
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.amplitude_eq_ratio_sq
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.frequency_lt_of_abs_detuning_lt
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.amplitude_lt_of_abs_detuning_lt
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.off_resonance_bounds
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.amplitude_at_half_width
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.population_envelope
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.detuned_maximum
+- FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.full_inversion_iff_resonant_laser
+```
+
+- **`checks.symbol`**：21/21 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:7726，notes 见 formalization.yaml:7732。
+- **`checks.premises`**：EinsteinCoefficients.lean:55、:69 提供正的普通跃迁频率。TwoLevelRabi.lean:44、TwoLevelRabi.lean:48 是有初值的真实微分方程；TwoLevelRabi.lean:109、TwoLevelRabi.lean:135、TwoLevelRabi.lean:159 给出所有 Ω、Δ 的解和唯一性，含 Ω=Δ=0。
+- **`checks.strength`**：**双方共同阻塞项（`needs_revision`）**：修正 `TwoLevelRabi.lean:12,26,33` 的失谐符号不一致：在 `(g, e)` 基序与 `iċ = Hc` 下，`Δ = ω_L - ω₀` 对应 `Hₑₑ - Hgg = -Δ` 而非 `+Δ`。 TwoLevelRabi.lean:12、TwoLevelRabi.lean:26 规定 Δ=ωL−ω₀，TwoLevelRabi.lean:33 却给出 Hₑₑ−Hgg=+Δ。对采用 TwoLevelRabi.lean:44 的 iċ=Hc 和 (g,e) 顺序，移除激光载频后，自由激发态相对基态的能隙为 ω₀−ωL=−Δ。该差值对共同能量平移不变。TwoLevelRabi.lean:167、TwoLevelRabi.lean:185、TwoLevelRabi.lean:252 的布居、脉冲和共振条件对 Δ 符号不敏感；TwoLevelRabi.lean:109 的复振幅保留了符号。
+- **`boundaries`**：闭合两能级、常数实耦合与经典单色场；直接采用 RWA，没有近似误差估计。 `minimal_fix`　保留 TwoLevelRabi.lean:33 的矩阵，把 TwoLevelRabi.lean:26 和 TwoLevelRabi.lean:12 同步定义为跃迁角频率减激光角频率，并调整 TwoLevelRabi.lean:252 的非共振分支证明；若接口必须保留现有失谐定义，则对调对角元符号并更新振幅解。
+- **`evidence`**：目录条目 `M5-W21-TwoLevelRabi`（`Two-level Rabi oscillation and the rotating wave approximation`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.hamiltonian_isHermitian FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.totalProbability_hasDerivAt FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.totalProbability_conserved \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.totalProbability_eq_one_of_normalized FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.totalProbability_eq_one FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.solution_unique \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.rabiState_groundIVP FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.groundIVP_iff_eq_rabiState FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.excitedPopulation_eq \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.resonance_frequency FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.resonance_population FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.resonance_pulses \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.resonance_maximum FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.amplitude_eq_ratio_sq FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.frequency_lt_of_abs_detuning_lt \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.amplitude_lt_of_abs_detuning_lt FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.off_resonance_bounds FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.amplitude_at_half_width \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.population_envelope FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.detuned_maximum FormalChem.SpectroscopyAndPhotochemistry.TwoLevelRabi.full_inversion_iff_resonant_laser
+```
+
+### SA-M5-W21-SlaterCondonRules-v1
+
+```yaml
+record_id: SA-M5-W21-SlaterCondonRules-v1
+audit_kind: catalog_entry
+entry_id: M5-W21-SlaterCondonRules
+module: FormalChem/QuantumChemistry/SlaterCondonRules.lean
+watched_files:
+- Chemlib/QuantumChemistry/SlaterDeterminant.lean
+- FormalChem/QuantumChemistry/SlaterCondonRules.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.QuantumChemistry.SlaterCondonRules.overlap_eq_amplitude
+- FormalChem.QuantumChemistry.SlaterCondonRules.overlap_eq_slater_inner
+- FormalChem.QuantumChemistry.SlaterCondonRules.hamiltonian_permutation
+- FormalChem.QuantumChemistry.SlaterCondonRules.overlap_electron_permutation
+- FormalChem.QuantumChemistry.SlaterCondonRules.overlap_double_expansion
+- FormalChem.QuantumChemistry.SlaterCondonRules.diagonal_oneBody
+- FormalChem.QuantumChemistry.SlaterCondonRules.diagonal_twoBody
+- FormalChem.QuantumChemistry.SlaterCondonRules.diagonal_twoBody_distinct
+- FormalChem.QuantumChemistry.SlaterCondonRules.diagonal_hamiltonian
+- FormalChem.QuantumChemistry.SlaterCondonRules.aligned_single
+- FormalChem.QuantumChemistry.SlaterCondonRules.single_oneBody
+- FormalChem.QuantumChemistry.SlaterCondonRules.single_twoBody
+- FormalChem.QuantumChemistry.SlaterCondonRules.single_twoBody_common
+- FormalChem.QuantumChemistry.SlaterCondonRules.single_hamiltonian
+- FormalChem.QuantumChemistry.SlaterCondonRules.double_oneBody
+- FormalChem.QuantumChemistry.SlaterCondonRules.double_twoBody
+- FormalChem.QuantumChemistry.SlaterCondonRules.more_than_two_vanish
+```
+
+- **`checks.symbol`**：17/17 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`SlaterCondonRules.lean:73–84` 定义直接项减交换项、粒子互换对称性及最大重合排序。取不同正交基标签、替换其中一或二个即满足，`SlaterCondonRules.lean:363` 还从单替换条件导出对齐。
+- **`checks.strength`**：`SlaterCondonRules.lean:65` 的 1/2 补偿有序对双计数，`SlaterCondonRules.lean:163` 导出重排相位，`SlaterCondonRules.lean:332`、`SlaterCondonRules.lean:389`、`SlaterCondonRules.lean:445`、`SlaterCondonRules.lean:487` 分别覆盖对角、单、双及更多替换。`SlaterCondonRules.lean:93` 将重叠联到外幂占据向量；独立的算子矩阵元桥接见 `FormalChem/QuantumChemistry/SecondQuantization.lean:657`。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：实正交自旋轨道上的一体与二体积分核。单、双替换的简式采用对齐顺序及相应二体对称性。
+- **`evidence`**：目录条目 `M5-W21-SlaterCondonRules`（`Slater-Condon rules for matrix elements between determinants`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.SlaterCondonRules \
+  FormalChem.QuantumChemistry.SlaterCondonRules.overlap_eq_amplitude FormalChem.QuantumChemistry.SlaterCondonRules.overlap_eq_slater_inner FormalChem.QuantumChemistry.SlaterCondonRules.hamiltonian_permutation \
+  FormalChem.QuantumChemistry.SlaterCondonRules.overlap_electron_permutation FormalChem.QuantumChemistry.SlaterCondonRules.overlap_double_expansion FormalChem.QuantumChemistry.SlaterCondonRules.diagonal_oneBody \
+  FormalChem.QuantumChemistry.SlaterCondonRules.diagonal_twoBody FormalChem.QuantumChemistry.SlaterCondonRules.diagonal_twoBody_distinct FormalChem.QuantumChemistry.SlaterCondonRules.diagonal_hamiltonian \
+  FormalChem.QuantumChemistry.SlaterCondonRules.aligned_single FormalChem.QuantumChemistry.SlaterCondonRules.single_oneBody FormalChem.QuantumChemistry.SlaterCondonRules.single_twoBody \
+  FormalChem.QuantumChemistry.SlaterCondonRules.single_twoBody_common FormalChem.QuantumChemistry.SlaterCondonRules.single_hamiltonian FormalChem.QuantumChemistry.SlaterCondonRules.double_oneBody \
+  FormalChem.QuantumChemistry.SlaterCondonRules.double_twoBody FormalChem.QuantumChemistry.SlaterCondonRules.more_than_two_vanish
+```
+
+### SA-M5-W21-StructureFactor-v1
+
+```yaml
+record_id: SA-M5-W21-StructureFactor-v1
+audit_kind: catalog_entry
+entry_id: M5-W21-StructureFactor
+module: FormalChem/StatisticalMechanics/StructureFactor.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/StatisticalMechanics/StructureFactor.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 28
+audited_declarations:
+- FormalChem.StatisticalMechanics.StructureFactor.structureFactor_eq_integral
+- FormalChem.StatisticalMechanics.StructureFactor.structureFactor_fourier
+- FormalChem.StatisticalMechanics.StructureFactor.structureFactor_even
+- FormalChem.StatisticalMechanics.StructureFactor.structureFactor_real
+- FormalChem.StatisticalMechanics.StructureFactor.structureFactor_idealGas
+- FormalChem.StatisticalMechanics.StructureFactor.structureFactor_zero
+- FormalChem.StatisticalMechanics.StructureFactor.structureFactor_tendsto_zeroWave
+- FormalChem.StatisticalMechanics.StructureFactor.structureFactor_highWave
+- FormalChem.StatisticalMechanics.StructureFactor.structureFactor_of_norm_tendsto_atTop
+- FormalChem.StatisticalMechanics.StructureFactor.pairDistribution_tendsto_one
+- FormalChem.StatisticalMechanics.StructureFactor.pairDistribution_of_cluster
+- FormalChem.StatisticalMechanics.StructureFactor.pairDistribution_of_monotone_tail
+- FormalChem.StatisticalMechanics.StructureFactor.canonical_from_shells
+- FormalChem.StatisticalMechanics.StructureFactor.grandPartition_eq_tsum
+- FormalChem.StatisticalMechanics.StructureFactor.grandPartition_from_shells
+- FormalChem.StatisticalMechanics.StructureFactor.log_grandPartition_hasDerivAt
+- FormalChem.StatisticalMechanics.StructureFactor.meanNumber_hasDerivAt
+- FormalChem.StatisticalMechanics.StructureFactor.log_grandPartition_secondDeriv
+- FormalChem.StatisticalMechanics.StructureFactor.fluctuation_response
+- FormalChem.StatisticalMechanics.StructureFactor.compressibility_sum_rule
+- FormalChem.StatisticalMechanics.StructureFactor.compressibility_limit
+- FormalChem.StatisticalMechanics.StructureFactor.zeroWave_pos
+- FormalChem.StatisticalMechanics.StructureFactor.ideal_compressibility
+- FormalChem.StatisticalMechanics.StructureFactor.radial_integrable_iff
+- FormalChem.StatisticalMechanics.StructureFactor.structureFactor_spherical
+- FormalChem.StatisticalMechanics.StructureFactor.yukawa_decorrelation
+- FormalChem.StatisticalMechanics.StructureFactor.yukawa_structureFactor
+- FormalChem.StatisticalMechanics.StructureFactor.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：28/28 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/StructureFactor.lean`，命名空间 `FormalChem.StatisticalMechanics.StructureFactor`。
+- **`checks.premises`**：`StructureFactor.lean:229`、`StructureFactor.lean:276–299` 用真空系数正和上端化学势的可求和矩保障求导。`StructureFactor.lean:306–323` 假设平均数、Gibbs–Duhem 响应与热力学极限对计数关系；`StructureFactor.lean:332–361` 给出 0/2 粒子扇区、g≡1 的非空实例。`StructureFactor.lean:119`、`StructureFactor.lean:132` 没有 L¹ 前提，非可积 h 的 Fourier 积分可因总化为零；物理模型在 `StructureFactor.lean:320` 指明 L¹。
+- **`checks.strength`**：`StructureFactor.lean:363–381` 的第一等式将 pairCount 除以正的平均数，第二等式还使用独立计算的涨落导数。`StructureFactor.lean:143` 的聚类形式接近重述，`StructureFactor.lean:153` 另给加权可积与单调尾部的充分条件。`StructureFactor.lean:560`、`StructureFactor.lean:609` 则实质计算球对称变换与 Yukawa 例。
+- **`boundaries`**：均匀经典流体的关联函数和巨正则矩；角波数，以三维 Lebesgue 体积取变换。粒子对计数和热力学响应作为独立输入。
+- **`evidence`**：目录条目 `M5-W21-StructureFactor`（`Pair distribution function, structure factor and the compressibility sum rule`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.StructureFactor \
+  FormalChem.StatisticalMechanics.StructureFactor.structureFactor_eq_integral FormalChem.StatisticalMechanics.StructureFactor.structureFactor_fourier FormalChem.StatisticalMechanics.StructureFactor.structureFactor_even \
+  FormalChem.StatisticalMechanics.StructureFactor.structureFactor_real FormalChem.StatisticalMechanics.StructureFactor.structureFactor_idealGas FormalChem.StatisticalMechanics.StructureFactor.structureFactor_zero \
+  FormalChem.StatisticalMechanics.StructureFactor.structureFactor_tendsto_zeroWave FormalChem.StatisticalMechanics.StructureFactor.structureFactor_highWave FormalChem.StatisticalMechanics.StructureFactor.structureFactor_of_norm_tendsto_atTop \
+  FormalChem.StatisticalMechanics.StructureFactor.pairDistribution_tendsto_one FormalChem.StatisticalMechanics.StructureFactor.pairDistribution_of_cluster FormalChem.StatisticalMechanics.StructureFactor.pairDistribution_of_monotone_tail \
+  FormalChem.StatisticalMechanics.StructureFactor.canonical_from_shells FormalChem.StatisticalMechanics.StructureFactor.grandPartition_eq_tsum FormalChem.StatisticalMechanics.StructureFactor.grandPartition_from_shells \
+  FormalChem.StatisticalMechanics.StructureFactor.log_grandPartition_hasDerivAt FormalChem.StatisticalMechanics.StructureFactor.meanNumber_hasDerivAt FormalChem.StatisticalMechanics.StructureFactor.log_grandPartition_secondDeriv \
+  FormalChem.StatisticalMechanics.StructureFactor.fluctuation_response FormalChem.StatisticalMechanics.StructureFactor.compressibility_sum_rule FormalChem.StatisticalMechanics.StructureFactor.compressibility_limit \
+  FormalChem.StatisticalMechanics.StructureFactor.zeroWave_pos FormalChem.StatisticalMechanics.StructureFactor.ideal_compressibility FormalChem.StatisticalMechanics.StructureFactor.radial_integrable_iff \
+  FormalChem.StatisticalMechanics.StructureFactor.structureFactor_spherical FormalChem.StatisticalMechanics.StructureFactor.yukawa_decorrelation FormalChem.StatisticalMechanics.StructureFactor.yukawa_structureFactor \
+  FormalChem.StatisticalMechanics.StructureFactor.modelAssumptions_nonempty
+```
+
+### SA-M5-W21-StochasticSimulation-v1
+
+```yaml
+record_id: SA-M5-W21-StochasticSimulation-v1
+audit_kind: catalog_entry
+entry_id: M5-W21-StochasticSimulation
+module: FormalChem/Kinetics/StochasticSimulation.lean
+watched_files:
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- FormalChem/Kinetics/StochasticSimulation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 41
+audited_declarations:
+- FormalChem.Kinetics.StochasticSimulation.weights_sum
+- FormalChem.Kinetics.StochasticSimulation.inactive_weight
+- FormalChem.Kinetics.StochasticSimulation.product_survival
+- FormalChem.Kinetics.StochasticSimulation.survival_rate_law
+- FormalChem.Kinetics.StochasticSimulation.waiting_density
+- FormalChem.Kinetics.StochasticSimulation.mean_wait
+- FormalChem.Kinetics.StochasticSimulation.noFiring_probability
+- FormalChem.Kinetics.StochasticSimulation.race_joint_law
+- FormalChem.Kinetics.StochasticSimulation.winner_probability
+- FormalChem.Kinetics.StochasticSimulation.race_independent
+- FormalChem.Kinetics.StochasticSimulation.nextTime_law
+- FormalChem.Kinetics.StochasticSimulation.nextTime_is_minimum
+- FormalChem.Kinetics.StochasticSimulation.joint_density_factorization
+- FormalChem.Kinetics.StochasticSimulation.race_joint_density
+- FormalChem.Kinetics.StochasticSimulation.exponential_mean
+- FormalChem.Kinetics.StochasticSimulation.nextTime_mean
+- FormalChem.Kinetics.StochasticSimulation.uniform_channel
+- FormalChem.Kinetics.StochasticSimulation.uniform_wait
+- FormalChem.Kinetics.StochasticSimulation.direct_method_rectangle
+- FormalChem.Kinetics.StochasticSimulation.channelBin_unique
+- FormalChem.Kinetics.StochasticSimulation.inverse_wait_law
+- FormalChem.Kinetics.StochasticSimulation.direct_eq_race
+- FormalChem.Kinetics.StochasticSimulation.generator_off_diagonal
+- FormalChem.Kinetics.StochasticSimulation.generator_row_sum
+- FormalChem.Kinetics.StochasticSimulation.generator_diagonal
+- FormalChem.Kinetics.StochasticSimulation.firstJump_normalized
+- FormalChem.Kinetics.StochasticSimulation.firstJump_iff_transition
+- FormalChem.Kinetics.StochasticSimulation.firstJump_iff_forward
+- FormalChem.Kinetics.StochasticSimulation.cme_derivative
+- FormalChem.Kinetics.StochasticSimulation.cme_unique
+- FormalChem.Kinetics.StochasticSimulation.cme_from_state
+- FormalChem.Kinetics.StochasticSimulation.renewStep_uniform_draws
+- FormalChem.Kinetics.StochasticSimulation.transition_firstJump
+- FormalChem.Kinetics.StochasticSimulation.finiteHistories_converge
+- FormalChem.Kinetics.StochasticSimulation.transition_nonneg
+- FormalChem.Kinetics.StochasticSimulation.transition_row_sum
+- FormalChem.Kinetics.StochasticSimulation.empirical_moments
+- FormalChem.Kinetics.StochasticSimulation.empirical_chebyshev
+- FormalChem.Kinetics.StochasticSimulation.empirical_convergence
+- FormalChem.Kinetics.StochasticSimulation.gillespie_empirical_moments
+- FormalChem.Kinetics.StochasticSimulation.gillespie_empirical_limit
+```
+
+- **`checks.symbol`**：41/41 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:7853–7904`，逐声明源码行号见索引。
+- **`checks.premises`**：StochasticSimulation.lean:27–34 只要求状态转移和非负通道倾向；一步竞争允许任意状态类型，赢者定理要求正总倾向。取两个状态、正向转化倾向 1、终态倾向 0 可同时实现活跃态与吸收态。:75、:81、:111 屏蔽无活性时钟。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：在 `formalization.yaml:7860` 明确标注有限状态空间前提（`StochasticSimulation.lean:475`），排除如 `∅ → A` 等可达计数无限的反应网络。 由独立时钟得到等待时间和赢者的联合律 (:116、:260、:273)，并与两均匀变量的抽样一致 (:454)。有限状态假设见 :475；生成元、更新方程、矩阵指数与前向 CME 的联系见 :479、:634、:650、:671。:855 用全状态总倾向之和控制有限历史余项；:917、:1013、:1029 在端点分布的独立乘积上给出经验极限。formalization.yaml:7860 的化学范围涵盖常体积初等出生反应 ∅→A，此例有无限个可达计数，无法直接应用该 CME 结果。
+- **`boundaries`**：一步 SSA 针对有限个通道。多步历史到 CME 及端点抽样结论针对有限可达状态；物种计数与质量作用倾向由调用者实例化。 **最小修订**　在 formalization.yaml:7860 与 StochasticSimulation.lean:13–17 分别注明一步抽样与有限状态 CME 的范围，并说明输入是给定的非负倾向。保留现有 Lean 定理即可。 `yaml
+- **`evidence`**：目录条目 `M5-W21-StochasticSimulation`（`Gillespie stochastic simulation algorithm and the chemical master equation`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.StochasticSimulation \
+  FormalChem.Kinetics.StochasticSimulation.weights_sum FormalChem.Kinetics.StochasticSimulation.inactive_weight FormalChem.Kinetics.StochasticSimulation.product_survival \
+  FormalChem.Kinetics.StochasticSimulation.survival_rate_law FormalChem.Kinetics.StochasticSimulation.waiting_density FormalChem.Kinetics.StochasticSimulation.mean_wait \
+  FormalChem.Kinetics.StochasticSimulation.noFiring_probability FormalChem.Kinetics.StochasticSimulation.race_joint_law FormalChem.Kinetics.StochasticSimulation.winner_probability \
+  FormalChem.Kinetics.StochasticSimulation.race_independent FormalChem.Kinetics.StochasticSimulation.nextTime_law FormalChem.Kinetics.StochasticSimulation.nextTime_is_minimum \
+  FormalChem.Kinetics.StochasticSimulation.joint_density_factorization FormalChem.Kinetics.StochasticSimulation.race_joint_density FormalChem.Kinetics.StochasticSimulation.exponential_mean \
+  FormalChem.Kinetics.StochasticSimulation.nextTime_mean FormalChem.Kinetics.StochasticSimulation.uniform_channel FormalChem.Kinetics.StochasticSimulation.uniform_wait \
+  FormalChem.Kinetics.StochasticSimulation.direct_method_rectangle FormalChem.Kinetics.StochasticSimulation.channelBin_unique FormalChem.Kinetics.StochasticSimulation.inverse_wait_law \
+  FormalChem.Kinetics.StochasticSimulation.direct_eq_race FormalChem.Kinetics.StochasticSimulation.generator_off_diagonal FormalChem.Kinetics.StochasticSimulation.generator_row_sum \
+  FormalChem.Kinetics.StochasticSimulation.generator_diagonal FormalChem.Kinetics.StochasticSimulation.firstJump_normalized FormalChem.Kinetics.StochasticSimulation.firstJump_iff_transition \
+  FormalChem.Kinetics.StochasticSimulation.firstJump_iff_forward FormalChem.Kinetics.StochasticSimulation.cme_derivative FormalChem.Kinetics.StochasticSimulation.cme_unique \
+  FormalChem.Kinetics.StochasticSimulation.cme_from_state FormalChem.Kinetics.StochasticSimulation.renewStep_uniform_draws FormalChem.Kinetics.StochasticSimulation.transition_firstJump \
+  FormalChem.Kinetics.StochasticSimulation.finiteHistories_converge FormalChem.Kinetics.StochasticSimulation.transition_nonneg FormalChem.Kinetics.StochasticSimulation.transition_row_sum \
+  FormalChem.Kinetics.StochasticSimulation.empirical_moments FormalChem.Kinetics.StochasticSimulation.empirical_chebyshev FormalChem.Kinetics.StochasticSimulation.empirical_convergence \
+  FormalChem.Kinetics.StochasticSimulation.gillespie_empirical_moments FormalChem.Kinetics.StochasticSimulation.gillespie_empirical_limit
+```
+
+### SA-M5-W21-HartmanGrobman-v1
+
+```yaml
+record_id: SA-M5-W21-HartmanGrobman-v1
+audit_kind: catalog_entry
+entry_id: M5-W21-HartmanGrobman
+module: FormalChem/Dynamics/HartmanGrobman.lean
+watched_files:
+- Chemlib/Dynamics/LinearSystems.lean
+- FormalChem/Dynamics/HartmanGrobman.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 19
+audited_declarations:
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.symm
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.trans
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.image_orbit
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.equilibrium_iff
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.returnTime_iff
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.leastPeriod_iff
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.positiveElapsedTime
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.image_limitSet
+- FormalChem.Dynamics.HartmanGrobman.conjugate_scalarDecay
+- FormalChem.Dynamics.HartmanGrobman.conjugate_of_contracts
+- FormalChem.Dynamics.HartmanGrobman.conjugate_of_split_dimensions
+- FormalChem.Dynamics.HartmanGrobman.existsUnique_bounded_semiconjugacy
+- FormalChem.Dynamics.HartmanGrobman.discrete_conjugacy
+- FormalChem.Dynamics.HartmanGrobman.discrete_conjugacy_of_small_lipschitz
+- FormalChem.Dynamics.HartmanGrobman.flow_conjugacy
+- FormalChem.Dynamics.HartmanGrobman.bounded_cutoff
+- FormalChem.Dynamics.HartmanGrobman.noninjective_perturbation
+- FormalChem.Dynamics.HartmanGrobman.local_discrete_conjugacy
+- FormalChem.Dynamics.HartmanGrobman.local_flow_conjugacy
+```
+
+- **`checks.symbol`**：19/19 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/HartmanGrobman.lean:107` 要求正的共同速率，且稳定块正向、非稳定块反向均满足前因子为 1 的指数界。实一维块 A=−1、B=1 即可满足。仅凭给定坐标下谱双曲不足以获得这些范数界。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：在 `formalization.yaml` 备注中显式说明范数收缩/二分常数前提（`HartmanGrobman.lean:111`），其强于任意范数下的单纯谱双曲性。 `FormalChem/Dynamics/HartmanGrobman.lean:392` 的有界修正由压缩得到，`FormalChem/Dynamics/HartmanGrobman.lean:430` 证明可逆共轭，`FormalChem/Dynamics/HartmanGrobman.lean:490` 提升到连续时间，`FormalChem/Dynamics/HartmanGrobman.lean:892` 为局部非线性系统构造双向轨迹对应。目录只说明有限维双曲平衡点与 C¹ 正则性。举例 A=[[-1,−2],[2,−1]] 的谱稳定，但 e^{tA} 的无穷范数在小正 t 等于 e^(−t)(cos(2t)+sin(2t))>1，不能直接满足 `FormalChem/Dynamics/HartmanGrobman.lean:111`。
+- **`boundaries`**：所证为带定量双曲分裂的局部 C¹ 场在所给积坐标下的拓扑线性化。未注册由一般双曲 Jacobian 得到这些坐标和估计的定理。
+- **`evidence`**：目录条目 `M5-W21-HartmanGrobman`（`Hartman-Grobman linearization theorem`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.HartmanGrobman \
+  FormalChem.Dynamics.HartmanGrobman.Conjugates.symm FormalChem.Dynamics.HartmanGrobman.Conjugates.trans FormalChem.Dynamics.HartmanGrobman.Conjugates.image_orbit \
+  FormalChem.Dynamics.HartmanGrobman.Conjugates.equilibrium_iff FormalChem.Dynamics.HartmanGrobman.Conjugates.returnTime_iff FormalChem.Dynamics.HartmanGrobman.Conjugates.leastPeriod_iff \
+  FormalChem.Dynamics.HartmanGrobman.Conjugates.positiveElapsedTime FormalChem.Dynamics.HartmanGrobman.Conjugates.image_limitSet FormalChem.Dynamics.HartmanGrobman.conjugate_scalarDecay \
+  FormalChem.Dynamics.HartmanGrobman.conjugate_of_contracts FormalChem.Dynamics.HartmanGrobman.conjugate_of_split_dimensions FormalChem.Dynamics.HartmanGrobman.existsUnique_bounded_semiconjugacy \
+  FormalChem.Dynamics.HartmanGrobman.discrete_conjugacy FormalChem.Dynamics.HartmanGrobman.discrete_conjugacy_of_small_lipschitz FormalChem.Dynamics.HartmanGrobman.flow_conjugacy \
+  FormalChem.Dynamics.HartmanGrobman.bounded_cutoff FormalChem.Dynamics.HartmanGrobman.noninjective_perturbation FormalChem.Dynamics.HartmanGrobman.local_discrete_conjugacy \
+  FormalChem.Dynamics.HartmanGrobman.local_flow_conjugacy
+```
+
+### SA-M5-W22-ParallelReactions-v1
+
+```yaml
+record_id: SA-M5-W22-ParallelReactions-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-ParallelReactions
+module: FormalChem/Kinetics/ParallelReactions.lean
+watched_files:
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- FormalChem/Kinetics/ParallelReactions.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.Kinetics.ParallelReactions.totalRate_pos
+- FormalChem.Kinetics.ParallelReactions.mass_conservation
+- FormalChem.Kinetics.ParallelReactions.reactant_trajectory
+- FormalChem.Kinetics.ParallelReactions.remainingFraction_eq_exp
+- FormalChem.Kinetics.ParallelReactions.consumedFraction_eq_one_sub_exp
+- FormalChem.Kinetics.ParallelReactions.reactant_tendsto_zero
+- FormalChem.Kinetics.ParallelReactions.product_eq_share_consumed
+- FormalChem.Kinetics.ParallelReactions.product_trajectory
+- FormalChem.Kinetics.ParallelReactions.solution_existsUnique
+- FormalChem.Kinetics.ParallelReactions.branching_ratio
+- FormalChem.Kinetics.ParallelReactions.selectivity_eq_rate_fraction
+- FormalChem.Kinetics.ParallelReactions.selectivity_pos
+- FormalChem.Kinetics.ParallelReactions.selectivity_lt_one
+- FormalChem.Kinetics.ParallelReactions.sum_selectivity_eq_one
+- FormalChem.Kinetics.ParallelReactions.final_product_yield
+```
+
+- **`checks.symbol`**：15/15 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:7965–7990`，逐声明源码行号见索引。
+- **`checks.premises`**：ParallelReactions.lean:26–32 指定共用底物、正初值、正通道速率和零初始产物。:100 构造唯一解。两通道取 k=(1,2)、A₀=1，t>0 时两个产物均正。
+- **`checks.strength`**：FirstOrderRateLaws.lean:46、:74 的总损失律结合各自生成通量给出守恒、剩余量、转化率和分支产量 (:58、:66–75、:84、:93)。:117、:122 只在正时间取产物比，:132 另需至少两个通道才严格小于 1；:144 给出终产量。
+- **`boundaries`**：等温定容、不可逆、每通道一份共同反应物对应一份独有产物。物理解取 t≥0。 `yaml
+- **`evidence`**：目录条目 `M5-W22-ParallelReactions`（`Parallel competing reactions and product branching selectivity`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.ParallelReactions \
+  FormalChem.Kinetics.ParallelReactions.totalRate_pos FormalChem.Kinetics.ParallelReactions.mass_conservation FormalChem.Kinetics.ParallelReactions.reactant_trajectory \
+  FormalChem.Kinetics.ParallelReactions.remainingFraction_eq_exp FormalChem.Kinetics.ParallelReactions.consumedFraction_eq_one_sub_exp FormalChem.Kinetics.ParallelReactions.reactant_tendsto_zero \
+  FormalChem.Kinetics.ParallelReactions.product_eq_share_consumed FormalChem.Kinetics.ParallelReactions.product_trajectory FormalChem.Kinetics.ParallelReactions.solution_existsUnique \
+  FormalChem.Kinetics.ParallelReactions.branching_ratio FormalChem.Kinetics.ParallelReactions.selectivity_eq_rate_fraction FormalChem.Kinetics.ParallelReactions.selectivity_pos \
+  FormalChem.Kinetics.ParallelReactions.selectivity_lt_one FormalChem.Kinetics.ParallelReactions.sum_selectivity_eq_one FormalChem.Kinetics.ParallelReactions.final_product_yield
+```
+
+### SA-M5-W22-SecondOrderRateLaws-v1
+
+```yaml
+record_id: SA-M5-W22-SecondOrderRateLaws-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-SecondOrderRateLaws
+module: FormalChem/Kinetics/SecondOrderRateLaws.lean
+watched_files:
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- FormalChem/Kinetics/SecondOrderRateLaws.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.Kinetics.SecondOrderRateLaws.concentration_pos
+- FormalChem.Kinetics.SecondOrderRateLaws.inverse_concentration_hasDerivAt
+- FormalChem.Kinetics.SecondOrderRateLaws.inverse_concentration_affine
+- FormalChem.Kinetics.SecondOrderRateLaws.integrated_rate_law
+- FormalChem.Kinetics.SecondOrderRateLaws.explicit_isSolution
+- FormalChem.Kinetics.SecondOrderRateLaws.solution_unique
+- FormalChem.Kinetics.SecondOrderRateLaws.concentration_strictAntiOn
+- FormalChem.Kinetics.SecondOrderRateLaws.concentration_tendsto_zero
+- FormalChem.Kinetics.SecondOrderRateLaws.half_life_iff
+- FormalChem.Kinetics.SecondOrderRateLaws.concentration_after_halvings
+- FormalChem.Kinetics.SecondOrderRateLaws.concentration_at_three_half_lives
+- FormalChem.Kinetics.SecondOrderRateLaws.halving_intervals
+- FormalChem.Kinetics.SecondOrderRateLaws.stoichiometric_difference
+- FormalChem.Kinetics.SecondOrderRateLaws.pair_concentrations_pos
+- FormalChem.Kinetics.SecondOrderRateLaws.log_ratio_hasDerivAt
+- FormalChem.Kinetics.SecondOrderRateLaws.log_ratio_affine
+- FormalChem.Kinetics.SecondOrderRateLaws.unequal_integrated_rate_law
+- FormalChem.Kinetics.SecondOrderRateLaws.pair_explicit_solution
+- FormalChem.Kinetics.SecondOrderRateLaws.pair_explicit_isSolution
+- FormalChem.Kinetics.SecondOrderRateLaws.pair_solution_unique
+- FormalChem.Kinetics.SecondOrderRateLaws.limiting_reactant_depletion
+- FormalChem.Kinetics.SecondOrderRateLaws.equal_initial_limit
+- FormalChem.Kinetics.SecondOrderRateLaws.equal_initial_limit_along_solution
+```
+
+- **`checks.symbol`**：23/23 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:7991–8024`，逐声明源码行号见索引。
+- **`checks.premises`**：SecondOrderRateLaws.lean:23、:148 在非负时间规定单一消失律或两个等化学计量消失律。:85、:222 给出实际轨道；k=1，等初值 1 或不等初值 (1,2) 分别适用。:159 在取对数前证明两浓度正。
+- **`checks.strength`**：倒浓度斜率为 k、半衰期为 1/(kc₀)，三倍初始半衰期余量为 ¼ (:73、:116、:132)。:153、:184 证明 log(A₀ B/(B₀ A))/(B₀−A₀)=kt；:277 在固定当前浓度取穿孔极限，:297 再代入轨迹。:137–143 与 FirstOrderRateLaws.lean:145 共用实数 k；按有量纲浓度解释，两级反应的 k 所带单位不同。
+- **`boundaries`**：单组分 k 是消失律系数，2A→P 按反应事件定义的系数需乘 2。跨级数比较半衰间隔形状时可各用本级数的常数或先无量纲化。 `yaml
+- **`evidence`**：目录条目 `M5-W22-SecondOrderRateLaws`（`Second-order rate laws and inverse-concentration linearity`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.SecondOrderRateLaws \
+  FormalChem.Kinetics.SecondOrderRateLaws.concentration_pos FormalChem.Kinetics.SecondOrderRateLaws.inverse_concentration_hasDerivAt FormalChem.Kinetics.SecondOrderRateLaws.inverse_concentration_affine \
+  FormalChem.Kinetics.SecondOrderRateLaws.integrated_rate_law FormalChem.Kinetics.SecondOrderRateLaws.explicit_isSolution FormalChem.Kinetics.SecondOrderRateLaws.solution_unique \
+  FormalChem.Kinetics.SecondOrderRateLaws.concentration_strictAntiOn FormalChem.Kinetics.SecondOrderRateLaws.concentration_tendsto_zero FormalChem.Kinetics.SecondOrderRateLaws.half_life_iff \
+  FormalChem.Kinetics.SecondOrderRateLaws.concentration_after_halvings FormalChem.Kinetics.SecondOrderRateLaws.concentration_at_three_half_lives FormalChem.Kinetics.SecondOrderRateLaws.halving_intervals \
+  FormalChem.Kinetics.SecondOrderRateLaws.stoichiometric_difference FormalChem.Kinetics.SecondOrderRateLaws.pair_concentrations_pos FormalChem.Kinetics.SecondOrderRateLaws.log_ratio_hasDerivAt \
+  FormalChem.Kinetics.SecondOrderRateLaws.log_ratio_affine FormalChem.Kinetics.SecondOrderRateLaws.unequal_integrated_rate_law FormalChem.Kinetics.SecondOrderRateLaws.pair_explicit_solution \
+  FormalChem.Kinetics.SecondOrderRateLaws.pair_explicit_isSolution FormalChem.Kinetics.SecondOrderRateLaws.pair_solution_unique FormalChem.Kinetics.SecondOrderRateLaws.limiting_reactant_depletion \
+  FormalChem.Kinetics.SecondOrderRateLaws.equal_initial_limit FormalChem.Kinetics.SecondOrderRateLaws.equal_initial_limit_along_solution
+```
+
+### SA-M5-W22-FilmTheory-v1
+
+```yaml
+record_id: SA-M5-W22-FilmTheory-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-FilmTheory
+module: FormalChem/ChemicalEngineering/FilmTheory.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- FormalChem/ChemicalEngineering/FilmTheory.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.ChemicalEngineering.FilmTheory.modelAssumptions_bridge
+- FormalChem.ChemicalEngineering.FilmTheory.balanced_iff_coordinates
+- FormalChem.ChemicalEngineering.FilmTheory.tieLine_iff_balance
+- FormalChem.ChemicalEngineering.FilmTheory.unique_tieLine_intersection
+- FormalChem.ChemicalEngineering.FilmTheory.overallLiquid_eq_mul_overallGas
+- FormalChem.ChemicalEngineering.FilmTheory.overall_flux
+- FormalChem.ChemicalEngineering.FilmTheory.resistances_in_series
+- FormalChem.ChemicalEngineering.FilmTheory.overallGas_bounds
+- FormalChem.ChemicalEngineering.FilmTheory.resistance_fractions
+- FormalChem.ChemicalEngineering.FilmTheory.totalResistance_bounds
+- FormalChem.ChemicalEngineering.FilmTheory.gas_controlled_limit
+- FormalChem.ChemicalEngineering.FilmTheory.liquid_controlled_limit
+- FormalChem.ChemicalEngineering.FilmTheory.interfaceC_eq_ratioC
+- FormalChem.ChemicalEngineering.FilmTheory.interfaceC_between
+- FormalChem.ChemicalEngineering.FilmTheory.interface_strictAntiOn_ratio
+- FormalChem.ChemicalEngineering.FilmTheory.interface_strictMonoOn_ratio
+- FormalChem.ChemicalEngineering.FilmTheory.interface_ratio_limit
+- FormalChem.ChemicalEngineering.FilmTheory.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：18/18 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:8025` 起。
+- **`checks.premises`**：两膜扩散系数与厚度为正，Henry 常数为正；同一通量满足两侧薄膜定律。模型实例用正界面活度的一半构造非零传质通量。`FilmTheory.lean:26` `FilmTheory.lean:49` `FilmTheory.lean:54` `FilmTheory.lean:270`；`FickDiffusion.lean:66`、`FickDiffusion.lean:126`、`FickDiffusion.lean:165`，`HenryLaw.lean:205`、`HenryLaw.lean:228`。
+- **`checks.strength`**：由稳态通量相等和平衡直线求唯一界面交点，以单位推动力定义总系数，再推出实际通量、两套串联阻力、阻力份额和单侧控制极限。界面位置随阻力比变化的符号随吸收或解吸方向改变。`FilmTheory.lean:73` `FilmTheory.lean:96` `FilmTheory.lean:108` `FilmTheory.lean:125` `FilmTheory.lean:139` `FilmTheory.lean:161` `FilmTheory.lean:186` `FilmTheory.lean:197` `FilmTheory.lean:239` `FilmTheory.lean:249` **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：两个稳态停滞平膜，气相用压力、液相用理想稀溶液活度，单位换算并入传质参数。 `yaml record_id: SA-M5-W22-FilmTheory-v1 audit_kind: catalog_entry entry_id: M5-W22-FilmTheory reviewer_verdict: verified_faithful
+- **`evidence`**：目录条目 `M5-W22-FilmTheory`（`Two-film theory and overall mass-transfer coefficients`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.FilmTheory \
+  FormalChem.ChemicalEngineering.FilmTheory.modelAssumptions_bridge FormalChem.ChemicalEngineering.FilmTheory.balanced_iff_coordinates FormalChem.ChemicalEngineering.FilmTheory.tieLine_iff_balance \
+  FormalChem.ChemicalEngineering.FilmTheory.unique_tieLine_intersection FormalChem.ChemicalEngineering.FilmTheory.overallLiquid_eq_mul_overallGas FormalChem.ChemicalEngineering.FilmTheory.overall_flux \
+  FormalChem.ChemicalEngineering.FilmTheory.resistances_in_series FormalChem.ChemicalEngineering.FilmTheory.overallGas_bounds FormalChem.ChemicalEngineering.FilmTheory.resistance_fractions \
+  FormalChem.ChemicalEngineering.FilmTheory.totalResistance_bounds FormalChem.ChemicalEngineering.FilmTheory.gas_controlled_limit FormalChem.ChemicalEngineering.FilmTheory.liquid_controlled_limit \
+  FormalChem.ChemicalEngineering.FilmTheory.interfaceC_eq_ratioC FormalChem.ChemicalEngineering.FilmTheory.interfaceC_between FormalChem.ChemicalEngineering.FilmTheory.interface_strictAntiOn_ratio \
+  FormalChem.ChemicalEngineering.FilmTheory.interface_strictMonoOn_ratio FormalChem.ChemicalEngineering.FilmTheory.interface_ratio_limit FormalChem.ChemicalEngineering.FilmTheory.modelAssumptions_nonempty
+```
+
+### SA-M5-W22-DryingKinetics-v1
+
+```yaml
+record_id: SA-M5-W22-DryingKinetics-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-DryingKinetics
+module: FormalChem/ChemicalEngineering/DryingKinetics.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- FormalChem/ChemicalEngineering/DryingKinetics.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 24
+audited_declarations:
+- FormalChem.ChemicalEngineering.DryingKinetics.constantRate_pos
+- FormalChem.ChemicalEngineering.DryingKinetics.constantRate_of_surface_equilibrium
+- FormalChem.ChemicalEngineering.DryingKinetics.rate_of_critical_le
+- FormalChem.ChemicalEngineering.DryingKinetics.rate_of_le_critical
+- FormalChem.ChemicalEngineering.DryingKinetics.rate_continuous
+- FormalChem.ChemicalEngineering.DryingKinetics.rate_critical
+- FormalChem.ChemicalEngineering.DryingKinetics.rate_equilibrium
+- FormalChem.ChemicalEngineering.DryingKinetics.balance_iff_flux
+- FormalChem.ChemicalEngineering.DryingKinetics.linear_balance
+- FormalChem.ChemicalEngineering.DryingKinetics.constant_trajectory
+- FormalChem.ChemicalEngineering.DryingKinetics.exponential_balance
+- FormalChem.ChemicalEngineering.DryingKinetics.falling_trajectory
+- FormalChem.ChemicalEngineering.DryingKinetics.constantTime_eq
+- FormalChem.ChemicalEngineering.DryingKinetics.fallingTime_eq
+- FormalChem.ChemicalEngineering.DryingKinetics.constant_hitting_time
+- FormalChem.ChemicalEngineering.DryingKinetics.falling_hitting_time
+- FormalChem.ChemicalEngineering.DryingKinetics.totalTime_eq
+- FormalChem.ChemicalEngineering.DryingKinetics.totalTime_of_balance
+- FormalChem.ChemicalEngineering.DryingKinetics.totalTime_critical_self
+- FormalChem.ChemicalEngineering.DryingKinetics.totalTime_strictMono_initial
+- FormalChem.ChemicalEngineering.DryingKinetics.totalTime_strictAnti_final
+- FormalChem.ChemicalEngineering.DryingKinetics.totalTime_strictAnti_velocity
+- FormalChem.ChemicalEngineering.DryingKinetics.totalTime_tendsto_at_equilibrium
+- FormalChem.ChemicalEngineering.DryingKinetics.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：24/24 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:8054` 起。
+- **`checks.premises`**：正干质量、面积和表面压力差，临界含湿量严格大于平衡值，传质系数在正风速为正且递增。源码给出 transfer=id 的实例。计时结论使用 xf>xe 和正风速，趋近平衡从右侧取极限。`DryingKinetics.lean:28` `DryingKinetics.lean:186` `DryingKinetics.lean:205` `DryingKinetics.lean:214` `DryingKinetics.lean:298` `DryingKinetics.lean:320`
+- **`checks.strength`**：经验分段速率定义连续，接入水分衡算后得到恒速期线性轨迹与降速期指数轨迹。积分倒通量给出线性时间和对数时间，并与轨迹到达时刻对应；Henry 替换显式要求正压力、正活度及平衡。`DryingKinetics.lean:52` `DryingKinetics.lean:61` `DryingKinetics.lean:83` `DryingKinetics.lean:121` `DryingKinetics.lean:149` `DryingKinetics.lean:166` `DryingKinetics.lean:233` `DryingKinetics.lean:242`；`HenryLaw.lean:76`、`HenryLaw.lean:99`。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：固定空气状态、面积和干质量。平衡点的物理结论是达到它所需时间的单侧发散；正风速和定义中的湿度区间给出物理时长。 `yaml record_id: SA-M5-W22-DryingKinetics-v1 audit_kind: catalog_entry entry_id: M5-W22-DryingKinetics reviewer_verdict: verified_faithful
+- **`evidence`**：目录条目 `M5-W22-DryingKinetics`（`Constant-rate and falling-rate drying periods`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.DryingKinetics \
+  FormalChem.ChemicalEngineering.DryingKinetics.constantRate_pos FormalChem.ChemicalEngineering.DryingKinetics.constantRate_of_surface_equilibrium FormalChem.ChemicalEngineering.DryingKinetics.rate_of_critical_le \
+  FormalChem.ChemicalEngineering.DryingKinetics.rate_of_le_critical FormalChem.ChemicalEngineering.DryingKinetics.rate_continuous FormalChem.ChemicalEngineering.DryingKinetics.rate_critical \
+  FormalChem.ChemicalEngineering.DryingKinetics.rate_equilibrium FormalChem.ChemicalEngineering.DryingKinetics.balance_iff_flux FormalChem.ChemicalEngineering.DryingKinetics.linear_balance \
+  FormalChem.ChemicalEngineering.DryingKinetics.constant_trajectory FormalChem.ChemicalEngineering.DryingKinetics.exponential_balance FormalChem.ChemicalEngineering.DryingKinetics.falling_trajectory \
+  FormalChem.ChemicalEngineering.DryingKinetics.constantTime_eq FormalChem.ChemicalEngineering.DryingKinetics.fallingTime_eq FormalChem.ChemicalEngineering.DryingKinetics.constant_hitting_time \
+  FormalChem.ChemicalEngineering.DryingKinetics.falling_hitting_time FormalChem.ChemicalEngineering.DryingKinetics.totalTime_eq FormalChem.ChemicalEngineering.DryingKinetics.totalTime_of_balance \
+  FormalChem.ChemicalEngineering.DryingKinetics.totalTime_critical_self FormalChem.ChemicalEngineering.DryingKinetics.totalTime_strictMono_initial FormalChem.ChemicalEngineering.DryingKinetics.totalTime_strictAnti_final \
+  FormalChem.ChemicalEngineering.DryingKinetics.totalTime_strictAnti_velocity FormalChem.ChemicalEngineering.DryingKinetics.totalTime_tendsto_at_equilibrium FormalChem.ChemicalEngineering.DryingKinetics.modelAssumptions_nonempty
+```
+
+### SA-M5-W22-EntropyProduction-v1
+
+```yaml
+record_id: SA-M5-W22-EntropyProduction-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-EntropyProduction
+module: FormalChem/Thermodynamics/EntropyProduction.lean
+watched_files:
+- FormalChem/Thermodynamics/ClausiusInequality.lean
+- FormalChem/Thermodynamics/EntropyProduction.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 31
+audited_declarations:
+- FormalChem.Thermodynamics.EntropyProduction.sigma_flux_force
+- FormalChem.Thermodynamics.EntropyProduction.sigma_quadratic
+- FormalChem.Thermodynamics.EntropyProduction.sigma_nonneg
+- FormalChem.Thermodynamics.EntropyProduction.sigma_pos
+- FormalChem.Thermodynamics.EntropyProduction.sigma_zero_iff
+- FormalChem.Thermodynamics.EntropyProduction.flux_zero_iff
+- FormalChem.Thermodynamics.EntropyProduction.clausius_reversible_iff
+- FormalChem.Thermodynamics.EntropyProduction.form_apply
+- FormalChem.Thermodynamics.EntropyProduction.form_symmetric
+- FormalChem.Thermodynamics.EntropyProduction.sigma_add
+- FormalChem.Thermodynamics.EntropyProduction.sigma_strictConvex
+- FormalChem.Thermodynamics.EntropyProduction.sigma_hasFDerivAt
+- FormalChem.Thermodynamics.EntropyProduction.sigma_fderiv_apply
+- FormalChem.Thermodynamics.EntropyProduction.flux_hasDerivAt
+- FormalChem.Thermodynamics.EntropyProduction.force_flux_variation
+- FormalChem.Thermodynamics.EntropyProduction.freeBlock_posDef
+- FormalChem.Thermodynamics.EntropyProduction.stationary_iff_block
+- FormalChem.Thermodynamics.EntropyProduction.stationary_excess
+- FormalChem.Thermodynamics.EntropyProduction.stationary_strict_minimum
+- FormalChem.Thermodynamics.EntropyProduction.existsUnique_stationary
+- FormalChem.Thermodynamics.EntropyProduction.minimum_iff_stationary
+- FormalChem.Thermodynamics.EntropyProduction.existsUnique_minimum
+- FormalChem.Thermodynamics.EntropyProduction.relaxation_decay
+- FormalChem.Thermodynamics.EntropyProduction.freeFlux_zero_iff_stationary_state
+- FormalChem.Thermodynamics.EntropyProduction.steadyField_boundary
+- FormalChem.Thermodynamics.EntropyProduction.steadyField_stationary
+- FormalChem.Thermodynamics.EntropyProduction.stationary_field_unique
+- FormalChem.Thermodynamics.EntropyProduction.field_variation
+- FormalChem.Thermodynamics.EntropyProduction.field_cross_term_zero
+- FormalChem.Thermodynamics.EntropyProduction.field_strict_minimum
+- FormalChem.Thermodynamics.EntropyProduction.field_minimum
+```
+
+- **`checks.symbol`**：31/31 个注册 FQN 与 `FormalChem/Thermodynamics/EntropyProduction.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:8089`。
+- **`checks.premises`**：`EntropyProduction.lean:36` 的实对称正定 L 允许单位矩阵，也允许非零耦合。`EntropyProduction.lean:152` 区分固定与自由通道，`EntropyProduction.lean:246` 要求自由通道迁移率正定。场问题 `EntropyProduction.lean:413` 要求 ℓ,κ>0，仿射场 `EntropyProduction.lean:293` 给出可行解。
+- **`checks.strength`**：`EntropyProduction.lean:55–67` 给出总产熵的正性与零点。`EntropyProduction.lean:188`、`EntropyProduction.lean:207`、`EntropyProduction.lean:223`、`EntropyProduction.lean:236` 导出驻态、严格极小和唯一性。`EntropyProduction.lean:246` 给出特定松弛方程的衰减率，`EntropyProduction.lean:432` 对一维场给出最小值及等号。与 Clausius 可逆性接合时 `EntropyProduction.lean:75` 显式要求宏观熵差等于局部积分。
+- **`boundaries`**：常系数线性输运，部分力固定。一维场取固定端点和常正系数。正定性排除了零耗散方向。
+- **`evidence`**：目录条目 `M5-W22-EntropyProduction`（`Local entropy production and the minimum entropy production principle`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.EntropyProduction \
+  FormalChem.Thermodynamics.EntropyProduction.sigma_flux_force FormalChem.Thermodynamics.EntropyProduction.sigma_quadratic FormalChem.Thermodynamics.EntropyProduction.sigma_nonneg \
+  FormalChem.Thermodynamics.EntropyProduction.sigma_pos FormalChem.Thermodynamics.EntropyProduction.sigma_zero_iff FormalChem.Thermodynamics.EntropyProduction.flux_zero_iff \
+  FormalChem.Thermodynamics.EntropyProduction.clausius_reversible_iff FormalChem.Thermodynamics.EntropyProduction.form_apply FormalChem.Thermodynamics.EntropyProduction.form_symmetric \
+  FormalChem.Thermodynamics.EntropyProduction.sigma_add FormalChem.Thermodynamics.EntropyProduction.sigma_strictConvex FormalChem.Thermodynamics.EntropyProduction.sigma_hasFDerivAt \
+  FormalChem.Thermodynamics.EntropyProduction.sigma_fderiv_apply FormalChem.Thermodynamics.EntropyProduction.flux_hasDerivAt FormalChem.Thermodynamics.EntropyProduction.force_flux_variation \
+  FormalChem.Thermodynamics.EntropyProduction.freeBlock_posDef FormalChem.Thermodynamics.EntropyProduction.stationary_iff_block FormalChem.Thermodynamics.EntropyProduction.stationary_excess \
+  FormalChem.Thermodynamics.EntropyProduction.stationary_strict_minimum FormalChem.Thermodynamics.EntropyProduction.existsUnique_stationary FormalChem.Thermodynamics.EntropyProduction.minimum_iff_stationary \
+  FormalChem.Thermodynamics.EntropyProduction.existsUnique_minimum FormalChem.Thermodynamics.EntropyProduction.relaxation_decay FormalChem.Thermodynamics.EntropyProduction.freeFlux_zero_iff_stationary_state \
+  FormalChem.Thermodynamics.EntropyProduction.steadyField_boundary FormalChem.Thermodynamics.EntropyProduction.steadyField_stationary FormalChem.Thermodynamics.EntropyProduction.stationary_field_unique \
+  FormalChem.Thermodynamics.EntropyProduction.field_variation FormalChem.Thermodynamics.EntropyProduction.field_cross_term_zero FormalChem.Thermodynamics.EntropyProduction.field_strict_minimum \
+  FormalChem.Thermodynamics.EntropyProduction.field_minimum
+```
+
+### SA-M5-W22-CollatzWielandt-v1
+
+```yaml
+record_id: SA-M5-W22-CollatzWielandt-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-CollatzWielandt
+module: FormalChem/Foundations/CollatzWielandt.lean
+watched_files:
+- Chemlib/Foundations/PerronFrobenius.lean
+- FormalChem/Foundations/CollatzWielandt.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 9
+audited_declarations:
+- FormalChem.Foundations.CollatzWielandt.inf_maxQuotient_eq_radius
+- FormalChem.Foundations.CollatzWielandt.quotient_bounds
+- FormalChem.Foundations.CollatzWielandt.isGreatest_supportMinQuotient
+- FormalChem.Foundations.CollatzWielandt.sup_supportMinQuotient_eq_radius
+- FormalChem.Foundations.CollatzWielandt.positive_eigenvector_eq_radius
+- FormalChem.Foundations.CollatzWielandt.positive_eigenvector_extrema
+- FormalChem.Foundations.CollatzWielandt.irreducible_attainment
+- FormalChem.Foundations.CollatzWielandt.irreducible_quotient_formulas
+- FormalChem.Foundations.CollatzWielandt.diagonal_counterexample
+```
+
+- **`checks.symbol`**：9/9 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。模块公开定理集合与登记集合双向相等。 Perron 向量、严格正性和正扰动的本地调用见 `FormalChem/Foundations/CollatzWielandt.lean:39–42`、`FormalChem/Foundations/CollatzWielandt.lean:105–110`、`FormalChem/Foundations/CollatzWielandt.lean:222–225`。 上游源码逐行检查待补。
+- **`checks.premises`**：`FormalChem/Foundations/CollatzWielandt.lean:20` 对指标要求 Nonempty；`FormalChem/Foundations/CollatzWielandt.lean:23–36` 用复化谱半径和向量正支集上的最小商。全正矩阵有严格正测试向量；`FormalChem/Foundations/CollatzWielandt.lean:236–240` 对 diag(1,0) 证明严格正测试向量的下商皆为零，即使谱半径为一。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：在 `formalization.yaml:8201` 与 `CollatzWielandt.lean:3–8` 补齐“正阶有限非负方阵”前提（空指标矩阵不存在非负非零测试向量）。 `FormalChem/Foundations/CollatzWielandt.lean:150–151` 为上商的 inf；`FormalChem/Foundations/CollatzWielandt.lean:171–192` 为非负非零向量上支集下商的 maximum。`FormalChem/Foundations/CollatzWielandt.lean:197–221` 分别区分已给正特征向量与由不可约性导出的正向量。`formalization.yaml:8201` 和 `FormalChem/Foundations/CollatzWielandt.lean:3–8` 写成有限非负矩阵。若指标为空，根本没有非负非零测试向量，因而所列下商集合不能有最大元。最小修改是在两处补“正阶有限非负方阵”。
+- **`boundaries`**：正阶有限实非负方阵。可约时上商一般只保证下确界；下商最大化允许边界向量，并只在其正支集上求商。
+- **`evidence`**：目录条目 `M5-W22-CollatzWielandt`（`Collatz-Wielandt formula and spectral radius bounds`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.CollatzWielandt \
+  FormalChem.Foundations.CollatzWielandt.inf_maxQuotient_eq_radius FormalChem.Foundations.CollatzWielandt.quotient_bounds FormalChem.Foundations.CollatzWielandt.isGreatest_supportMinQuotient \
+  FormalChem.Foundations.CollatzWielandt.sup_supportMinQuotient_eq_radius FormalChem.Foundations.CollatzWielandt.positive_eigenvector_eq_radius FormalChem.Foundations.CollatzWielandt.positive_eigenvector_extrema \
+  FormalChem.Foundations.CollatzWielandt.irreducible_attainment FormalChem.Foundations.CollatzWielandt.irreducible_quotient_formulas FormalChem.Foundations.CollatzWielandt.diagonal_counterexample
+```
+
+### SA-M5-W22-DonnanEquilibrium-v1
+
+```yaml
+record_id: SA-M5-W22-DonnanEquilibrium-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-DonnanEquilibrium
+module: FormalChem/Electrochemistry/DonnanEquilibrium.lean
+watched_files:
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- FormalChem/Electrochemistry/DonnanEquilibrium.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.Electrochemistry.DonnanEquilibrium.ionEquilibrium_iff_potential
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_from_both_ions
+- FormalChem.Electrochemistry.DonnanEquilibrium.valence_power_product
+- FormalChem.Electrochemistry.DonnanEquilibrium.symmetric_product
+- FormalChem.Electrochemistry.DonnanEquilibrium.equilibrium_composition
+- FormalChem.Electrochemistry.DonnanEquilibrium.composition_eq
+- FormalChem.Electrochemistry.DonnanEquilibrium.existsUnique_composition
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_formula
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_neg
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_hasDerivAt
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_strictAnti
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_eq_of_equilibrium
+- FormalChem.Electrochemistry.DonnanEquilibrium.explicit_ion_equilibria
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_eq_zero_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_bridge
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_formula
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_lt_iff_abs_lt
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_pos_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_eq_zero_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_tendsto_one
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_tendsto_zero
+- FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：22/22 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:8242`，模块见 `DonnanEquilibrium.lean:36`。
+- **`checks.premises`**：DonnanEquilibrium.lean:29–31、204–213对同种离子使用两侧共同标准态，外侧两离子浓度相等，内侧 p+q=n；DonnanEquilibrium.lean:96、114、172对任意正 s 和有符号 q 构造正浓度及两个电化学平衡。DonnanEquilibrium.lean:280给出 q=1 的非平凡实例。
+- **`checks.strength`**：ElectrochemicalPotential.lean:67 的 μ+zFφ 给出DonnanEquilibrium.lean:36、46的内减外电位与相反价态符号。DonnanEquilibrium.lean:57、73消去电位推出乘积律；DonnanEquilibrium.lean:104、146、160分别约束唯一浓度、分配比、电位。DonnanEquilibrium.lean:229、231、236、247、261、274给出理想移动离子压差及固定电荷时的高盐极限，q 的单位为单价电荷当量浓度。
+- **`boundaries`**：理想储液与均匀固定电荷室之间，移动离子可透过膜。显式浓度与压差适用于单价对称盐；未计膜弹性、结合与非理想活度。
+- **`evidence`**：目录条目 `M5-W22-DonnanEquilibrium`（`Donnan membrane equilibrium`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.DonnanEquilibrium \
+  FormalChem.Electrochemistry.DonnanEquilibrium.ionEquilibrium_iff_potential FormalChem.Electrochemistry.DonnanEquilibrium.potential_from_both_ions FormalChem.Electrochemistry.DonnanEquilibrium.valence_power_product \
+  FormalChem.Electrochemistry.DonnanEquilibrium.symmetric_product FormalChem.Electrochemistry.DonnanEquilibrium.equilibrium_composition FormalChem.Electrochemistry.DonnanEquilibrium.composition_eq \
+  FormalChem.Electrochemistry.DonnanEquilibrium.existsUnique_composition FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_formula FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_neg \
+  FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_hasDerivAt FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_strictAnti FormalChem.Electrochemistry.DonnanEquilibrium.potential_eq_of_equilibrium \
+  FormalChem.Electrochemistry.DonnanEquilibrium.explicit_ion_equilibria FormalChem.Electrochemistry.DonnanEquilibrium.potential_eq_zero_iff FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_bridge \
+  FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_formula FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_lt_iff_abs_lt FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_pos_iff \
+  FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_eq_zero_iff FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_tendsto_one FormalChem.Electrochemistry.DonnanEquilibrium.potential_tendsto_zero \
+  FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_nonempty
+```
+
+### SA-M5-W22-Brusselator-v1
+
+```yaml
+record_id: SA-M5-W22-Brusselator-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-Brusselator
+module: FormalChem/Dynamics/Brusselator.lean
+watched_files:
+- Chemlib/Dynamics/LinearSystems.lean
+- FormalChem/Dynamics/Brusselator.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.Dynamics.Brusselator.steadyState_iff
+- FormalChem.Dynamics.Brusselator.steadyState_pos
+- FormalChem.Dynamics.Brusselator.field_hasFDerivAt
+- FormalChem.Dynamics.Brusselator.jacobian_trace
+- FormalChem.Dynamics.Brusselator.jacobian_det
+- FormalChem.Dynamics.Brusselator.jacobian_charpoly
+- FormalChem.Dynamics.Brusselator.discriminant_neg_iff
+- FormalChem.Dynamics.Brusselator.hasEigenvalue_iff
+- FormalChem.Dynamics.Brusselator.node_spectrum
+- FormalChem.Dynamics.Brusselator.focus_spectrum
+- FormalChem.Dynamics.Brusselator.onset_spectrum
+- FormalChem.Dynamics.Brusselator.onset_transversality
+- FormalChem.Dynamics.Brusselator.eigenvalue_re_pos
+- FormalChem.Dynamics.Brusselator.linearized_asymptoticallyStable_iff
+- FormalChem.Dynamics.Brusselator.linearized_unstable
+- FormalChem.Dynamics.Brusselator.linearized_stable_at_onset
+- FormalChem.Dynamics.Brusselator.linearized_exponential_decay
+- FormalChem.Dynamics.Brusselator.quadratic_lyapunov
+- FormalChem.Dynamics.Brusselator.modelAssumptions_bridge
+- FormalChem.Dynamics.Brusselator.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：20/20 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/Brusselator.lean:33` 的进料参数为正，`FormalChem/Dynamics/Brusselator.lean:342` 有具体见证。取 A=1，并在 B=2 附近变化，就能实际跨越阈值。
+- **`checks.strength`**：`FormalChem/Dynamics/Brusselator.lean:48` 确定唯一稳态，`FormalChem/Dynamics/Brusselator.lean:77` 将 Jacobian 与 Fréchet 导数联系；`FormalChem/Dynamics/Brusselator.lean:176`、`FormalChem/Dynamics/Brusselator.lean:184` 给出 ±iA 及实部斜率 1/2。`FormalChem/Dynamics/Brusselator.lean:235`、`FormalChem/Dynamics/Brusselator.lean:245`、`FormalChem/Dynamics/Brusselator.lean:251` 区分阈值两侧及阈值点的线性化稳定性，`FormalChem/Dynamics/Brusselator.lean:315` 构造正定矩阵。
+- **`boundaries`**：空间均匀的两变量 Brusselator。Hopf onset 表示线性谱横截，周期轨道的非线性分支不在此条目内。
+- **`evidence`**：目录条目 `M5-W22-Brusselator`（`Brusselator steady-state stability and Hopf onset`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.Brusselator \
+  FormalChem.Dynamics.Brusselator.steadyState_iff FormalChem.Dynamics.Brusselator.steadyState_pos FormalChem.Dynamics.Brusselator.field_hasFDerivAt \
+  FormalChem.Dynamics.Brusselator.jacobian_trace FormalChem.Dynamics.Brusselator.jacobian_det FormalChem.Dynamics.Brusselator.jacobian_charpoly \
+  FormalChem.Dynamics.Brusselator.discriminant_neg_iff FormalChem.Dynamics.Brusselator.hasEigenvalue_iff FormalChem.Dynamics.Brusselator.node_spectrum \
+  FormalChem.Dynamics.Brusselator.focus_spectrum FormalChem.Dynamics.Brusselator.onset_spectrum FormalChem.Dynamics.Brusselator.onset_transversality \
+  FormalChem.Dynamics.Brusselator.eigenvalue_re_pos FormalChem.Dynamics.Brusselator.linearized_asymptoticallyStable_iff FormalChem.Dynamics.Brusselator.linearized_unstable \
+  FormalChem.Dynamics.Brusselator.linearized_stable_at_onset FormalChem.Dynamics.Brusselator.linearized_exponential_decay FormalChem.Dynamics.Brusselator.quadratic_lyapunov \
+  FormalChem.Dynamics.Brusselator.modelAssumptions_bridge FormalChem.Dynamics.Brusselator.modelAssumptions_nonempty
+```
+
+### SA-M5-W22-SaddleNodeBifurcation-v1
+
+```yaml
+record_id: SA-M5-W22-SaddleNodeBifurcation-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-SaddleNodeBifurcation
+module: FormalChem/Dynamics/SaddleNodeBifurcation.lean
+watched_files:
+- Chemlib/Dynamics/ScalarFlows.lean
+- FormalChem/Dynamics/SaddleNodeBifurcation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.Dynamics.SaddleNodeBifurcation.reflected_solution
+- FormalChem.Dynamics.SaddleNodeBifurcation.negative_parameter
+- FormalChem.Dynamics.SaddleNodeBifurcation.critical_equilibrium
+- FormalChem.Dynamics.SaddleNodeBifurcation.positive_parameter
+- FormalChem.Dynamics.SaddleNodeBifurcation.branches_collide
+- FormalChem.Dynamics.SaddleNodeBifurcation.criticalOrbit_initial
+- FormalChem.Dynamics.SaddleNodeBifurcation.criticalOrbit_hasDerivAt
+- FormalChem.Dynamics.SaddleNodeBifurcation.criticalOrbit_unique
+- FormalChem.Dynamics.SaddleNodeBifurcation.critical_attraction
+- FormalChem.Dynamics.SaddleNodeBifurcation.critical_escape
+- FormalChem.Dynamics.SaddleNodeBifurcation.critical_not_lyapunovStable
+- FormalChem.Dynamics.SaddleNodeBifurcation.branchOrbit_hasDerivAt
+- FormalChem.Dynamics.SaddleNodeBifurcation.branchOrbit_attraction
+- FormalChem.Dynamics.SaddleNodeBifurcation.field_modelAssumptions
+- FormalChem.Dynamics.SaddleNodeBifurcation.rescaled_solution
+- FormalChem.Dynamics.SaddleNodeBifurcation.generic_fold_reduction
+- FormalChem.Dynamics.SaddleNodeBifurcation.equilibrium_graph
+```
+
+- **`checks.symbol`**：17/17 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/SaddleNodeBifurcation.lean:252` 明示 f=fₓ=0、fₓₓ=2a、fμ=b 且 ab≠0。`FormalChem/Dynamics/SaddleNodeBifurcation.lean:262` 以 μ−x² 实现 a=−1、b=1，正、零、负三个参数区间均有意义。
+- **`checks.strength`**：`FormalChem/Dynamics/SaddleNodeBifurcation.lean:47`、`FormalChem/Dynamics/SaddleNodeBifurcation.lean:57`、`FormalChem/Dynamics/SaddleNodeBifurcation.lean:65` 对精确正规形分类；`FormalChem/Dynamics/SaddleNodeBifurcation.lean:127`、`FormalChem/Dynamics/SaddleNodeBifurcation.lean:153` 证明临界吸引和有限时间逃逸。`FormalChem/Dynamics/SaddleNodeBifurcation.lean:315` 将一般场仿射缩放至 ν±y² 加 o(|ν|+y²)，`FormalChem/Dynamics/SaddleNodeBifurcation.lean:366` 给出 C² 平衡图 μ=m(x)。这些命题没有给一般场构造到精确正规形的动力学共轭。
+- **`boundaries`**：分支数目及逐支稳定性在显式标量场上给出。一般非退化折叠的结论以局部展开和平衡轨迹集合为界。
+- **`evidence`**：目录条目 `M5-W22-SaddleNodeBifurcation`（`Saddle-node bifurcation normal form`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.SaddleNodeBifurcation \
+  FormalChem.Dynamics.SaddleNodeBifurcation.reflected_solution FormalChem.Dynamics.SaddleNodeBifurcation.negative_parameter FormalChem.Dynamics.SaddleNodeBifurcation.critical_equilibrium \
+  FormalChem.Dynamics.SaddleNodeBifurcation.positive_parameter FormalChem.Dynamics.SaddleNodeBifurcation.branches_collide FormalChem.Dynamics.SaddleNodeBifurcation.criticalOrbit_initial \
+  FormalChem.Dynamics.SaddleNodeBifurcation.criticalOrbit_hasDerivAt FormalChem.Dynamics.SaddleNodeBifurcation.criticalOrbit_unique FormalChem.Dynamics.SaddleNodeBifurcation.critical_attraction \
+  FormalChem.Dynamics.SaddleNodeBifurcation.critical_escape FormalChem.Dynamics.SaddleNodeBifurcation.critical_not_lyapunovStable FormalChem.Dynamics.SaddleNodeBifurcation.branchOrbit_hasDerivAt \
+  FormalChem.Dynamics.SaddleNodeBifurcation.branchOrbit_attraction FormalChem.Dynamics.SaddleNodeBifurcation.field_modelAssumptions FormalChem.Dynamics.SaddleNodeBifurcation.rescaled_solution \
+  FormalChem.Dynamics.SaddleNodeBifurcation.generic_fold_reduction FormalChem.Dynamics.SaddleNodeBifurcation.equilibrium_graph
+```
+
+### SA-M5-W22-ClebschGordan-v1
+
+```yaml
+record_id: SA-M5-W22-ClebschGordan-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-ClebschGordan
+module: FormalChem/QuantumChemistry/ClebschGordan.lean
+watched_files:
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- FormalChem/QuantumChemistry/ClebschGordan.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 28
+audited_declarations:
+- FormalChem.QuantumChemistry.ClebschGordan.admissible_spin
+- FormalChem.QuantumChemistry.ClebschGordan.dimension_identity
+- FormalChem.QuantumChemistry.ClebschGordan.character_series
+- FormalChem.QuantumChemistry.ClebschGordan.spin_cartesian
+- FormalChem.QuantumChemistry.ClebschGordan.total_cartesian
+- FormalChem.QuantumChemistry.ClebschGordan.tensor_sum_matrix
+- FormalChem.QuantumChemistry.ClebschGordan.total_raising
+- FormalChem.QuantumChemistry.ClebschGordan.total_lowering
+- FormalChem.QuantumChemistry.ClebschGordan.total_projection
+- FormalChem.QuantumChemistry.ClebschGordan.projection_casimir_commute
+- FormalChem.QuantumChemistry.ClebschGordan.highest_spec
+- FormalChem.QuantumChemistry.ClebschGordan.coupled_projection
+- FormalChem.QuantumChemistry.ClebschGordan.coupled_casimir
+- FormalChem.QuantumChemistry.ClebschGordan.cg_overlap
+- FormalChem.QuantumChemistry.ClebschGordan.cg_from_ladder
+- FormalChem.QuantumChemistry.ClebschGordan.cg_unitary
+- FormalChem.QuantumChemistry.ClebschGordan.magnetic_selection
+- FormalChem.QuantumChemistry.ClebschGordan.multiplet_casimir
+- FormalChem.QuantumChemistry.ClebschGordan.multiplet_dimension
+- FormalChem.QuantumChemistry.ClebschGordan.multiplets_orthogonal
+- FormalChem.QuantumChemistry.ClebschGordan.multiplet_direct_sum
+- FormalChem.QuantumChemistry.ClebschGordan.tensor_product_decomposition
+- FormalChem.QuantumChemistry.ClebschGordan.multiplet_invariant
+- FormalChem.QuantumChemistry.ClebschGordan.multiplet_projection_spectrum
+- FormalChem.QuantumChemistry.ClebschGordan.multiplet_irreducible
+- FormalChem.QuantumChemistry.ClebschGordan.column_orthogonality
+- FormalChem.QuantumChemistry.ClebschGordan.row_orthogonality
+- FormalChem.QuantumChemistry.ClebschGordan.two_spin_half_coefficients
+```
+
+- **`checks.symbol`**：28/28 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`ClebschGordan.lean:28–37` 的加倍自旋和 channel 包含零自旋。`ClebschGordan.lean:356–372` 构造非零最高权态，`ClebschGordan.lean:473–514` 将下降链归一化并补全为基。`ClebschGordan.lean:736` 的两个自旋 1/2 给出非平凡系数。
+- **`checks.strength`**：`ClebschGordan.lean:253` 连接坐标 Kronecker 和与张量积算子。`ClebschGordan.lean:521–549` 验证投影、Casimir、幺正与磁量子数选择；`ClebschGordan.lean:579–605`、`ClebschGordan.lean:681` 验证维数、张量直和与不可约性。Casimir 约定来自 `Chemlib/QuantumChemistry/AngularMomentum.lean:69`。
+- **`boundaries`**：两个标准有限维自旋表示的耦合，ℏ 取一。系数的相位由所选最高权向量及下降顺序确定。
+- **`evidence`**：目录条目 `M5-W22-ClebschGordan`（`Clebsch-Gordan series and addition of angular momenta`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.ClebschGordan \
+  FormalChem.QuantumChemistry.ClebschGordan.admissible_spin FormalChem.QuantumChemistry.ClebschGordan.dimension_identity FormalChem.QuantumChemistry.ClebschGordan.character_series \
+  FormalChem.QuantumChemistry.ClebschGordan.spin_cartesian FormalChem.QuantumChemistry.ClebschGordan.total_cartesian FormalChem.QuantumChemistry.ClebschGordan.tensor_sum_matrix \
+  FormalChem.QuantumChemistry.ClebschGordan.total_raising FormalChem.QuantumChemistry.ClebschGordan.total_lowering FormalChem.QuantumChemistry.ClebschGordan.total_projection \
+  FormalChem.QuantumChemistry.ClebschGordan.projection_casimir_commute FormalChem.QuantumChemistry.ClebschGordan.highest_spec FormalChem.QuantumChemistry.ClebschGordan.coupled_projection \
+  FormalChem.QuantumChemistry.ClebschGordan.coupled_casimir FormalChem.QuantumChemistry.ClebschGordan.cg_overlap FormalChem.QuantumChemistry.ClebschGordan.cg_from_ladder \
+  FormalChem.QuantumChemistry.ClebschGordan.cg_unitary FormalChem.QuantumChemistry.ClebschGordan.magnetic_selection FormalChem.QuantumChemistry.ClebschGordan.multiplet_casimir \
+  FormalChem.QuantumChemistry.ClebschGordan.multiplet_dimension FormalChem.QuantumChemistry.ClebschGordan.multiplets_orthogonal FormalChem.QuantumChemistry.ClebschGordan.multiplet_direct_sum \
+  FormalChem.QuantumChemistry.ClebschGordan.tensor_product_decomposition FormalChem.QuantumChemistry.ClebschGordan.multiplet_invariant FormalChem.QuantumChemistry.ClebschGordan.multiplet_projection_spectrum \
+  FormalChem.QuantumChemistry.ClebschGordan.multiplet_irreducible FormalChem.QuantumChemistry.ClebschGordan.column_orthogonality FormalChem.QuantumChemistry.ClebschGordan.row_orthogonality \
+  FormalChem.QuantumChemistry.ClebschGordan.two_spin_half_coefficients
+```
+
+### SA-M5-W22-AlgebraicConnectivity-v1
+
+```yaml
+record_id: SA-M5-W22-AlgebraicConnectivity-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-AlgebraicConnectivity
+module: FormalChem/Foundations/AlgebraicConnectivity.lean
+watched_files:
+- Chemlib/Foundations/MatrixTree.lean
+- FormalChem/Foundations/AlgebraicConnectivity.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.Foundations.AlgebraicConnectivity.laplacian_posSemidef
+- FormalChem.Foundations.AlgebraicConnectivity.laplacian_one
+- FormalChem.Foundations.AlgebraicConnectivity.laplacian_energy
+- FormalChem.Foundations.AlgebraicConnectivity.zero_multiplicity
+- FormalChem.Foundations.AlgebraicConnectivity.zero_eigenvalue_count
+- FormalChem.Foundations.AlgebraicConnectivity.zero_is_eigenvalue
+- FormalChem.Foundations.AlgebraicConnectivity.poincare
+- FormalChem.Foundations.AlgebraicConnectivity.exists_fiedler
+- FormalChem.Foundations.AlgebraicConnectivity.rayleigh_fiedler
+- FormalChem.Foundations.AlgebraicConnectivity.rayleigh_eq_iff_fiedler
+- FormalChem.Foundations.AlgebraicConnectivity.rayleigh_minimum
+- FormalChem.Foundations.AlgebraicConnectivity.lambdaTwo_eq_inf
+- FormalChem.Foundations.AlgebraicConnectivity.connected_iff_lambdaTwo_pos
+- FormalChem.Foundations.AlgebraicConnectivity.lambdaTwo_mono
+- FormalChem.Foundations.AlgebraicConnectivity.spectral_cut_bound
+- FormalChem.Foundations.AlgebraicConnectivity.fiedler_signs
+- FormalChem.Foundations.AlgebraicConnectivity.fiedler_nodal_domains
+- FormalChem.Foundations.AlgebraicConnectivity.isFiedler_of_eigen
+- FormalChem.Foundations.AlgebraicConnectivity.pathThree_lambdaTwo
+- FormalChem.Foundations.AlgebraicConnectivity.pathThree_fiedler_zero
+- FormalChem.Foundations.AlgebraicConnectivity.pathThree_middle_zero
+- FormalChem.Foundations.AlgebraicConnectivity.pathThree_cut_gap
+```
+
+- **`checks.symbol`**：22/22 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。模块公开定理集合与登记集合双向相等。 MatrixTree 的关联矩阵、二次型与分量核维数调用见 `FormalChem/Foundations/AlgebraicConnectivity.lean:25–41`。 上游源码逐行检查待补。
+- **`checks.premises`**：`FormalChem/Foundations/AlgebraicConnectivity.lean:22–41` 使用有限带标签边和关联矩阵，`FormalChem/Foundations/AlgebraicConnectivity.lean:104` 引入至少两个顶点。`FormalChem/Foundations/AlgebraicConnectivity.lean:187–190` 定义并构造非零、零和的 Fiedler 向量，覆盖不连通图的重零特征值。`FormalChem/Foundations/AlgebraicConnectivity.lean:487–508` 的三点路径和 (1,0,−1) 实现带零坐标的非平凡例。
+- **`checks.strength`**：`FormalChem/Foundations/AlgebraicConnectivity.lean:32–36` 两个方向各贡献同一平方再除以二，每条边标签计一次。`FormalChem/Foundations/AlgebraicConnectivity.lean:120`、`FormalChem/Foundations/AlgebraicConnectivity.lean:231–242` 给出第二小特征值的 Rayleigh 最小值及连通性判据。`FormalChem/Foundations/AlgebraicConnectivity.lean:280–283` 要求保留各边标签，`FormalChem/Foundations/AlgebraicConnectivity.lean:306–307` 割界系数为 |V|/(|S||Sᶜ|)。`FormalChem/Foundations/AlgebraicConnectivity.lean:340–341` 的两种严格符号无需连通性；`FormalChem/Foundations/AlgebraicConnectivity.lean:472–473` 的两个弱符号域连通则明确假设原图连通。`FormalChem/Foundations/AlgebraicConnectivity.lean:496`、`FormalChem/Foundations/AlgebraicConnectivity.lean:516`、`FormalChem/Foundations/AlgebraicConnectivity.lean:527–530` 验证 `formalization.yaml:8380` 的路径数值和中点重叠。
+- **`boundaries`**：有限无向边标签允许平行边；这里使用未加权关联 Laplacian。割比值给出上界，三个顶点已足以使上界严格。
+- **`evidence`**：目录条目 `M5-W22-AlgebraicConnectivity`（`Algebraic connectivity and Fiedler inequality`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.AlgebraicConnectivity \
+  FormalChem.Foundations.AlgebraicConnectivity.laplacian_posSemidef FormalChem.Foundations.AlgebraicConnectivity.laplacian_one FormalChem.Foundations.AlgebraicConnectivity.laplacian_energy \
+  FormalChem.Foundations.AlgebraicConnectivity.zero_multiplicity FormalChem.Foundations.AlgebraicConnectivity.zero_eigenvalue_count FormalChem.Foundations.AlgebraicConnectivity.zero_is_eigenvalue \
+  FormalChem.Foundations.AlgebraicConnectivity.poincare FormalChem.Foundations.AlgebraicConnectivity.exists_fiedler FormalChem.Foundations.AlgebraicConnectivity.rayleigh_fiedler \
+  FormalChem.Foundations.AlgebraicConnectivity.rayleigh_eq_iff_fiedler FormalChem.Foundations.AlgebraicConnectivity.rayleigh_minimum FormalChem.Foundations.AlgebraicConnectivity.lambdaTwo_eq_inf \
+  FormalChem.Foundations.AlgebraicConnectivity.connected_iff_lambdaTwo_pos FormalChem.Foundations.AlgebraicConnectivity.lambdaTwo_mono FormalChem.Foundations.AlgebraicConnectivity.spectral_cut_bound \
+  FormalChem.Foundations.AlgebraicConnectivity.fiedler_signs FormalChem.Foundations.AlgebraicConnectivity.fiedler_nodal_domains FormalChem.Foundations.AlgebraicConnectivity.isFiedler_of_eigen \
+  FormalChem.Foundations.AlgebraicConnectivity.pathThree_lambdaTwo FormalChem.Foundations.AlgebraicConnectivity.pathThree_fiedler_zero FormalChem.Foundations.AlgebraicConnectivity.pathThree_middle_zero \
+  FormalChem.Foundations.AlgebraicConnectivity.pathThree_cut_gap
+```
+
+### SA-M5-W22-LotkaVolterra-v1
+
+```yaml
+record_id: SA-M5-W22-LotkaVolterra-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-LotkaVolterra
+module: FormalChem/Dynamics/LotkaVolterra.lean
+watched_files:
+- Chemlib/Dynamics/FirstIntegrals.lean
+- FormalChem/Dynamics/LotkaVolterra.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.Dynamics.LotkaVolterra.equilibrium_mem
+- FormalChem.Dynamics.LotkaVolterra.field_equilibrium
+- FormalChem.Dynamics.LotkaVolterra.field_eq_zero_iff
+- FormalChem.Dynamics.LotkaVolterra.lieDerivative_zero
+- FormalChem.Dynamics.LotkaVolterra.energy_hasDerivAt
+- FormalChem.Dynamics.LotkaVolterra.energy_conserved
+- FormalChem.Dynamics.LotkaVolterra.energy_strictConvexOn
+- FormalChem.Dynamics.LotkaVolterra.strict_minimum
+- FormalChem.Dynamics.LotkaVolterra.sublevel_bounds
+- FormalChem.Dynamics.LotkaVolterra.compact_sublevel
+- FormalChem.Dynamics.LotkaVolterra.sublevel_invariant
+- FormalChem.Dynamics.LotkaVolterra.compact_level
+- FormalChem.Dynamics.LotkaVolterra.stable
+- FormalChem.Dynamics.LotkaVolterra.no_convergence
+- FormalChem.Dynamics.LotkaVolterra.time_averages
+- FormalChem.Dynamics.LotkaVolterra.harvesting_shift
+- FormalChem.Dynamics.LotkaVolterra.jacobian_eq
+- FormalChem.Dynamics.LotkaVolterra.jacobian_invariants
+- FormalChem.Dynamics.LotkaVolterra.jacobian_spectrum
+- FormalChem.Dynamics.LotkaVolterra.level_is_periodic_orbit
+- FormalChem.Dynamics.LotkaVolterra.trajectory_periodic
+```
+
+- **`checks.symbol`**：21/21 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/LotkaVolterra.lean:24` 的四个动力学系数均为正，`FormalChem/Dynamics/LotkaVolterra.lean:36` 限定开正象限。均取 1 时平衡点为 (1,1)，(2,1) 给出非平衡初值。
+- **`checks.strength`**：`FormalChem/Dynamics/LotkaVolterra.lean:71` 与 `FormalChem/Dynamics/LotkaVolterra.lean:89` 给出能量守恒，`FormalChem/Dynamics/LotkaVolterra.lean:95`、`FormalChem/Dynamics/LotkaVolterra.lean:173` 分别给出严格凸性与紧次水平集，`FormalChem/Dynamics/LotkaVolterra.lean:223`、`FormalChem/Dynamics/LotkaVolterra.lean:247` 区分稳定和吸引。`FormalChem/Dynamics/LotkaVolterra.lean:573` 用正的角向时钟构造整条周期解，`FormalChem/Dynamics/LotkaVolterra.lean:632` 把结论转移到任意给定的非平衡完整轨迹。
+- **`boundaries`**：正象限内的两物种保守系统；轨道的长期性质来自对数能量和时间参数化，不由线性纯虚谱单独推出。
+- **`evidence`**：目录条目 `M5-W22-LotkaVolterra`（`Lotka-Volterra planar system: first integral and center`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.LotkaVolterra \
+  FormalChem.Dynamics.LotkaVolterra.equilibrium_mem FormalChem.Dynamics.LotkaVolterra.field_equilibrium FormalChem.Dynamics.LotkaVolterra.field_eq_zero_iff \
+  FormalChem.Dynamics.LotkaVolterra.lieDerivative_zero FormalChem.Dynamics.LotkaVolterra.energy_hasDerivAt FormalChem.Dynamics.LotkaVolterra.energy_conserved \
+  FormalChem.Dynamics.LotkaVolterra.energy_strictConvexOn FormalChem.Dynamics.LotkaVolterra.strict_minimum FormalChem.Dynamics.LotkaVolterra.sublevel_bounds \
+  FormalChem.Dynamics.LotkaVolterra.compact_sublevel FormalChem.Dynamics.LotkaVolterra.sublevel_invariant FormalChem.Dynamics.LotkaVolterra.compact_level \
+  FormalChem.Dynamics.LotkaVolterra.stable FormalChem.Dynamics.LotkaVolterra.no_convergence FormalChem.Dynamics.LotkaVolterra.time_averages \
+  FormalChem.Dynamics.LotkaVolterra.harvesting_shift FormalChem.Dynamics.LotkaVolterra.jacobian_eq FormalChem.Dynamics.LotkaVolterra.jacobian_invariants \
+  FormalChem.Dynamics.LotkaVolterra.jacobian_spectrum FormalChem.Dynamics.LotkaVolterra.level_is_periodic_orbit FormalChem.Dynamics.LotkaVolterra.trajectory_periodic
+```
+
+### SA-M5-W23-SurfaceCatalysis-v1
+
+```yaml
+record_id: SA-M5-W23-SurfaceCatalysis-v1
+audit_kind: catalog_entry
+entry_id: M5-W23-SurfaceCatalysis
+module: FormalChem/Kinetics/SurfaceCatalysis.lean
+watched_files:
+- Chemlib/SurfaceAndCatalysis/EleyRideal.lean
+- FormalChem/Kinetics/SurfaceCatalysis.lean
+- FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.Kinetics.SurfaceCatalysis.logStep_reverse
+- FormalChem.Kinetics.SurfaceCatalysis.logStep_ratio
+- FormalChem.Kinetics.SurfaceCatalysis.logRate_hasDerivAt
+- FormalChem.Kinetics.SurfaceCatalysis.degree_fixed_equilibrium
+- FormalChem.Kinetics.SurfaceCatalysis.degree_eq_partial
+- FormalChem.Kinetics.SurfaceCatalysis.euler_rate
+- FormalChem.Kinetics.SurfaceCatalysis.campbell_summation
+- FormalChem.Kinetics.SurfaceCatalysis.single_rds_iff
+- FormalChem.Kinetics.SurfaceCatalysis.seriesRate_homogeneous
+- FormalChem.Kinetics.SurfaceCatalysis.seriesRate_of_steady_flux
+- FormalChem.Kinetics.SurfaceCatalysis.series_degree
+- FormalChem.Kinetics.SurfaceCatalysis.reversible_chain_degree
+- FormalChem.Kinetics.SurfaceCatalysis.series_degree_mem_Icc
+- FormalChem.Kinetics.SurfaceCatalysis.series_summation
+- FormalChem.Kinetics.SurfaceCatalysis.series_slow_step_limit
+- FormalChem.Kinetics.SurfaceCatalysis.langmuirHinshelwood_rds
+- FormalChem.Kinetics.SurfaceCatalysis.eleyRideal_rds
+```
+
+- **`checks.symbol`**：17/17 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:8438–8465`，逐声明源码行号见索引。
+- **`checks.premises`**：SurfaceCatalysis.lean:27、:35、:75 对一个步骤的正反常数同时乘 exp(s)，固定平衡比。:68、:105 分别需要正周转量、可微性以及额外的沿射线齐次性。取两个串联步骤、驱动力和所有权重与常数均为 1，可得每步控制度 ½。
+- **`checks.strength`**：归一化方向导数与 Euler 恒等式 (:88、:98、:105) 给出和为 1。若只要求可微，单坐标 r(k)=k² 在 k=1 的控制度为 2。对可逆串联链，:145、:198 从共同通量推出电阻份额；:239 证明慢步极限。:279、:288 使用 LangmuirHinshelwood.lean:24 和 EleyRideal.lean:41 的特定约化速率。
+- **`boundaries`**：固定平衡比、远离零周转的约化稳态。一般模型须验证时间尺度齐次性；串联链与给定吸附模型有单独证明。 `yaml
+- **`evidence`**：目录条目 `M5-W23-SurfaceCatalysis`（`Campbell degree of rate control and microkinetic sensitivity summation`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.SurfaceCatalysis \
+  FormalChem.Kinetics.SurfaceCatalysis.logStep_reverse FormalChem.Kinetics.SurfaceCatalysis.logStep_ratio FormalChem.Kinetics.SurfaceCatalysis.logRate_hasDerivAt \
+  FormalChem.Kinetics.SurfaceCatalysis.degree_fixed_equilibrium FormalChem.Kinetics.SurfaceCatalysis.degree_eq_partial FormalChem.Kinetics.SurfaceCatalysis.euler_rate \
+  FormalChem.Kinetics.SurfaceCatalysis.campbell_summation FormalChem.Kinetics.SurfaceCatalysis.single_rds_iff FormalChem.Kinetics.SurfaceCatalysis.seriesRate_homogeneous \
+  FormalChem.Kinetics.SurfaceCatalysis.seriesRate_of_steady_flux FormalChem.Kinetics.SurfaceCatalysis.series_degree FormalChem.Kinetics.SurfaceCatalysis.reversible_chain_degree \
+  FormalChem.Kinetics.SurfaceCatalysis.series_degree_mem_Icc FormalChem.Kinetics.SurfaceCatalysis.series_summation FormalChem.Kinetics.SurfaceCatalysis.series_slow_step_limit \
+  FormalChem.Kinetics.SurfaceCatalysis.langmuirHinshelwood_rds FormalChem.Kinetics.SurfaceCatalysis.eleyRideal_rds
+```
+
+### SA-M5-W23-KineticIsotopeEffect-v1
+
+```yaml
+record_id: SA-M5-W23-KineticIsotopeEffect-v1
+audit_kind: catalog_entry
+entry_id: M5-W23-KineticIsotopeEffect
+module: FormalChem/Kinetics/KineticIsotopeEffect.lean
+watched_files:
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- FormalChem/Kinetics/KineticIsotopeEffect.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 19
+audited_declarations:
+- FormalChem.Kinetics.KineticIsotopeEffect.qVib_eq_inv_sinh
+- FormalChem.Kinetics.KineticIsotopeEffect.rateRatio_partition
+- FormalChem.Kinetics.KineticIsotopeEffect.bigeleisen
+- FormalChem.Kinetics.KineticIsotopeEffect.rpfr_eq_prod
+- FormalChem.Kinetics.KineticIsotopeEffect.tellerRedlich_cancellation
+- FormalChem.Kinetics.KineticIsotopeEffect.rateRatio_swap
+- FormalChem.Kinetics.KineticIsotopeEffect.rateRatio_self
+- FormalChem.Kinetics.KineticIsotopeEffect.rateRatio_split
+- FormalChem.Kinetics.KineticIsotopeEffect.reduced_split
+- FormalChem.Kinetics.KineticIsotopeEffect.oscillator_tendsto_one
+- FormalChem.Kinetics.KineticIsotopeEffect.zpe_tendsto_one
+- FormalChem.Kinetics.KineticIsotopeEffect.excitation_tendsto_one
+- FormalChem.Kinetics.KineticIsotopeEffect.rateRatio_highTemperature
+- FormalChem.Kinetics.KineticIsotopeEffect.normal_of_gap
+- FormalChem.Kinetics.KineticIsotopeEffect.normal_at_lowTemperature
+- FormalChem.Kinetics.KineticIsotopeEffect.reducedExcitationRatio_tendsto_one
+- FormalChem.Kinetics.KineticIsotopeEffect.bigeleisen_split
+- FormalChem.Kinetics.KineticIsotopeEffect.normal_of_reactant_shift
+- FormalChem.Kinetics.KineticIsotopeEffect.gap_alone_counterexample
+```
+
+- **`checks.symbol`**：19/19 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:8466–8495`，逐声明源码行号见索引。
+- **`checks.premises`**：KineticIsotopeEffect.lean:52–72 要求实振动模态、外部分配权重、虚频幅值及物理常数为正。:144 提供单独的两几何乘积规则；:446 构造不同频率的同位素对，满足该规则且有正零点能隙。
+- **`checks.strength`**：上游 TransitionStateTheory.lean:64、:68 的同一势垒和前因子在 :133 的比值中消去。:167、:192 给出虚频比乘以反应物/过渡态的重轻约化分配函数比；:321 得到高温极限为虚频比。:351、:416 与 :446 的有限温反例准确区分不同正常同位素效应判据。乘积规则是关于输入频率与外部权重的假设，文献标题容易让人预期其也由质量矩阵推出。
+- **`boundaries`**：谐振、相同电子势垒及传输系数、匹配的模态个数和标准态。外部平动转动因子与频率由调用者给定。 `yaml
+- **`evidence`**：目录条目 `M5-W23-KineticIsotopeEffect`（`Bigeleisen kinetic isotope effect theory from transition-state partition functions`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.KineticIsotopeEffect \
+  FormalChem.Kinetics.KineticIsotopeEffect.qVib_eq_inv_sinh FormalChem.Kinetics.KineticIsotopeEffect.rateRatio_partition FormalChem.Kinetics.KineticIsotopeEffect.bigeleisen \
+  FormalChem.Kinetics.KineticIsotopeEffect.rpfr_eq_prod FormalChem.Kinetics.KineticIsotopeEffect.tellerRedlich_cancellation FormalChem.Kinetics.KineticIsotopeEffect.rateRatio_swap \
+  FormalChem.Kinetics.KineticIsotopeEffect.rateRatio_self FormalChem.Kinetics.KineticIsotopeEffect.rateRatio_split FormalChem.Kinetics.KineticIsotopeEffect.reduced_split \
+  FormalChem.Kinetics.KineticIsotopeEffect.oscillator_tendsto_one FormalChem.Kinetics.KineticIsotopeEffect.zpe_tendsto_one FormalChem.Kinetics.KineticIsotopeEffect.excitation_tendsto_one \
+  FormalChem.Kinetics.KineticIsotopeEffect.rateRatio_highTemperature FormalChem.Kinetics.KineticIsotopeEffect.normal_of_gap FormalChem.Kinetics.KineticIsotopeEffect.normal_at_lowTemperature \
+  FormalChem.Kinetics.KineticIsotopeEffect.reducedExcitationRatio_tendsto_one FormalChem.Kinetics.KineticIsotopeEffect.bigeleisen_split FormalChem.Kinetics.KineticIsotopeEffect.normal_of_reactant_shift \
+  FormalChem.Kinetics.KineticIsotopeEffect.gap_alone_counterexample
+```
+
+### SA-M5-W23-ActivationVolume-v1
+
+```yaml
+record_id: SA-M5-W23-ActivationVolume-v1
+audit_kind: catalog_entry
+entry_id: M5-W23-ActivationVolume
+module: FormalChem/Kinetics/ActivationVolume.lean
+watched_files:
+- Chemlib/Kinetics/TransitionStateTheory.lean
+- FormalChem/Kinetics/ActivationVolume.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 12
+audited_declarations:
+- FormalChem.Kinetics.ActivationVolume.partitionBarrier_hasDerivAt
+- FormalChem.Kinetics.ActivationVolume.rate_hasDerivAt
+- FormalChem.Kinetics.ActivationVolume.logRate_hasDerivAt
+- FormalChem.Kinetics.ActivationVolume.rate_deriv_sign
+- FormalChem.Kinetics.ActivationVolume.rate_strictMonoOn
+- FormalChem.Kinetics.ActivationVolume.rate_strictAntiOn
+- FormalChem.Kinetics.ActivationVolume.rate_eq_of_constant_volume
+- FormalChem.Kinetics.ActivationVolume.rate_eq_of_zero_volume
+- FormalChem.Kinetics.ActivationVolume.logRateRatio_of_affine_volume
+- FormalChem.Kinetics.ActivationVolume.elementaryBarrier_hasDerivAt
+- FormalChem.Kinetics.ActivationVolume.reversible_activationVolumes
+- FormalChem.Kinetics.ActivationVolume.logEquilibrium_hasDerivAt
+```
+
+- **`checks.symbol`**：12/12 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:8496–8518`，逐声明源码行号见索引。
+- **`checks.premises`**：ActivationVolume.lean:27–35 固定正 RT 和正的 Eyring 前因子组合，:39 调用 TransitionStateTheory.lean:68。全一的正常数与仿射势垒 G(p)=G₀+vp 可实现正、零、负三种活化体积。
+- **`checks.strength`**：从上游 activationGibbs（TransitionStateTheory.lean:64）或局部 G′=v 推出分配和的压力导数、d log k/dp=−v/(RT) 和速率符号 (:47、:58、:66、:72)。:121 的有限压差指数式要求整个区间导数恒定，:135 对仿射体积保留二次修正。:152、:161、:169 给出带计量权重的体积差及可逆反应的平衡常数斜率。
+- **`boundaries`**：定温、传输因子与前因子不随压强变化；跨越一段压强的预测以该区间上的势垒导数律为前提。 `yaml
+- **`evidence`**：目录条目 `M5-W23-ActivationVolume`（`Activation volume and the pressure dependence of rate constants`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.ActivationVolume \
+  FormalChem.Kinetics.ActivationVolume.partitionBarrier_hasDerivAt FormalChem.Kinetics.ActivationVolume.rate_hasDerivAt FormalChem.Kinetics.ActivationVolume.logRate_hasDerivAt \
+  FormalChem.Kinetics.ActivationVolume.rate_deriv_sign FormalChem.Kinetics.ActivationVolume.rate_strictMonoOn FormalChem.Kinetics.ActivationVolume.rate_strictAntiOn \
+  FormalChem.Kinetics.ActivationVolume.rate_eq_of_constant_volume FormalChem.Kinetics.ActivationVolume.rate_eq_of_zero_volume FormalChem.Kinetics.ActivationVolume.logRateRatio_of_affine_volume \
+  FormalChem.Kinetics.ActivationVolume.elementaryBarrier_hasDerivAt FormalChem.Kinetics.ActivationVolume.reversible_activationVolumes FormalChem.Kinetics.ActivationVolume.logEquilibrium_hasDerivAt
+```
+
+### SA-M5-W23-PointDefects-v1
+
+```yaml
+record_id: SA-M5-W23-PointDefects-v1
+audit_kind: catalog_entry
+entry_id: M5-W23-PointDefects
+module: FormalChem/MaterialsAndSolidState/PointDefects.lean
+watched_files:
+- Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean
+- FormalChem/MaterialsAndSolidState/PointDefects.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.PointDefects.schottkyFreeEnergy_hasDerivAt
+- FormalChem.MaterialsAndSolidState.PointDefects.frenkelFreeEnergy_hasDerivAt
+- FormalChem.MaterialsAndSolidState.PointDefects.schottkyFreeEnergy_second
+- FormalChem.MaterialsAndSolidState.PointDefects.frenkelFreeEnergy_second
+- FormalChem.MaterialsAndSolidState.PointDefects.schottky_stationary_iff
+- FormalChem.MaterialsAndSolidState.PointDefects.frenkel_stationary_iff
+- FormalChem.MaterialsAndSolidState.PointDefects.schottkyExact_eq
+- FormalChem.MaterialsAndSolidState.PointDefects.schottky_stationary_iff_closed_form
+- FormalChem.MaterialsAndSolidState.PointDefects.schottky_equilibrium
+- FormalChem.MaterialsAndSolidState.PointDefects.frenkel_equilibrium
+- FormalChem.MaterialsAndSolidState.PointDefects.schottky_temperature
+- FormalChem.MaterialsAndSolidState.PointDefects.frenkel_temperature
+- FormalChem.MaterialsAndSolidState.PointDefects.frenkel_capacity
+- FormalChem.MaterialsAndSolidState.PointDefects.frenkelDilute_scale
+- FormalChem.MaterialsAndSolidState.PointDefects.schottky_low_temperature
+- FormalChem.MaterialsAndSolidState.PointDefects.schottky_site_fraction_dilute_limit
+- FormalChem.MaterialsAndSolidState.PointDefects.frenkel_low_temperature
+- FormalChem.MaterialsAndSolidState.PointDefects.dilute_pair_arrhenius
+- FormalChem.MaterialsAndSolidState.PointDefects.schottkyExact_arrhenius
+- FormalChem.MaterialsAndSolidState.PointDefects.frenkelExact_arrhenius
+```
+
+- **`checks.symbol`**：`formalization.yaml:8519`，20/20 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/PointDefects.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。
+- **`checks.premises`**：`PointDefects.lean:27` 中的 n log n 只在内部驻点求导（`PointDefects.lean:55`、`PointDefects.lean:65`），其中 n、N−n、I−n 均正。`PointDefects.lean:165`、`PointDefects.lean:222` 在正容量与热能下构造内部根且给出严格极小性；可取 N=2、I=3、H=k=T=1。低温稀释结论 `PointDefects.lean:363`、`PointDefects.lean:393` 另要求 H>0。
+- **`checks.strength`**：`PointDefects.lean:109`、`PointDefects.lean:117` 从自由能导数得到两类质量作用式，`PointDefects.lean:143`、`PointDefects.lean:189` 区分单一容量和不等容量。m=1 对应单空位，m=2 对应一对缺陷的两个子晶格，Frenkel 稀释前因子为 √(NI)（`PointDefects.lean:194`）。`PointDefects.lean:437`、`PointDefects.lean:452`、`PointDefects.lean:468` 区分稀释和有限占位的 Arrhenius 斜率。直接导入的 `Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean:73` 使用同一逆热能约定；缺陷自由能由本文件独立定义。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：连续位点数和 Stirling 熵，按单空位或每对缺陷计形成焓。严格极小性在物理开区间内比较，稀释公式是 T→0⁺ 的渐近式。 `yaml
+- **`evidence`**：目录条目 `M5-W23-PointDefects`（`Point defect equilibria in crystals`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.PointDefects \
+  FormalChem.MaterialsAndSolidState.PointDefects.schottkyFreeEnergy_hasDerivAt FormalChem.MaterialsAndSolidState.PointDefects.frenkelFreeEnergy_hasDerivAt FormalChem.MaterialsAndSolidState.PointDefects.schottkyFreeEnergy_second \
+  FormalChem.MaterialsAndSolidState.PointDefects.frenkelFreeEnergy_second FormalChem.MaterialsAndSolidState.PointDefects.schottky_stationary_iff FormalChem.MaterialsAndSolidState.PointDefects.frenkel_stationary_iff \
+  FormalChem.MaterialsAndSolidState.PointDefects.schottkyExact_eq FormalChem.MaterialsAndSolidState.PointDefects.schottky_stationary_iff_closed_form FormalChem.MaterialsAndSolidState.PointDefects.schottky_equilibrium \
+  FormalChem.MaterialsAndSolidState.PointDefects.frenkel_equilibrium FormalChem.MaterialsAndSolidState.PointDefects.schottky_temperature FormalChem.MaterialsAndSolidState.PointDefects.frenkel_temperature \
+  FormalChem.MaterialsAndSolidState.PointDefects.frenkel_capacity FormalChem.MaterialsAndSolidState.PointDefects.frenkelDilute_scale FormalChem.MaterialsAndSolidState.PointDefects.schottky_low_temperature \
+  FormalChem.MaterialsAndSolidState.PointDefects.schottky_site_fraction_dilute_limit FormalChem.MaterialsAndSolidState.PointDefects.frenkel_low_temperature FormalChem.MaterialsAndSolidState.PointDefects.dilute_pair_arrhenius \
+  FormalChem.MaterialsAndSolidState.PointDefects.schottkyExact_arrhenius FormalChem.MaterialsAndSolidState.PointDefects.frenkelExact_arrhenius
+```
+
+### SA-M5-W23-ScheilSolidification-v1
+
+```yaml
+record_id: SA-M5-W23-ScheilSolidification-v1
+audit_kind: catalog_entry
+entry_id: M5-W23-ScheilSolidification
+module: FormalChem/MaterialsAndSolidState/ScheilSolidification.lean
+watched_files:
+- FormalChem/MaterialsAndSolidState/LeverRule.lean
+- FormalChem/MaterialsAndSolidState/ScheilSolidification.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.initial_compositions
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.liquid_hasDerivAt
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_hasDerivAt
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_satisfyBalance
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_unique
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.global_conservation
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.derivatives_pos
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_strictMonoOn
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.initial_solid_lt_bulk
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_tendsto_atTop
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_strictAntiOn
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_tendsto_zero
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_partition_one
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutectic_fractions
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutectic_log_law
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutectic_crossing
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.existsUnique_eutectic
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticLiquid_strictAntiOn_partition
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticSolid_strictMonoOn_partition
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticLiquid_strictMonoOn_ratio
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticLiquid_gt_equilibrium
+```
+
+- **`checks.symbol`**：`formalization.yaml:8550`，21/21 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/ScheilSolidification.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。
+- **`checks.premises`**：`ScheilSolidification.lean:34` 的平衡给出分配关系与微分方程，`ScheilSolidification.lean:55` 实现其解，`ScheilSolidification.lean:64` 由初值证唯一。取 c₀=1/4、cE=1/2、k=1/2，`ScheilSolidification.lean:195` 的唯一交点为 f=3/4。`ScheilSolidification.lean:90` 对 f∈[0,1) 的连续沉积剖面作积分。
+- **`checks.strength`**：`ScheilSolidification.lean:109`、`ScheilSolidification.lean:140`、`ScheilSolidification.lean:146`、`ScheilSolidification.lean:153` 区分排溶、富集及端点极限；`ScheilSolidification.lean:243` 用 `FormalChem/MaterialsAndSolidState/LeverRule.lean:54` 比较平衡残液。`ScheilSolidification.lean:171` 与 `ScheilSolidification.lean:187` 未限制 k≠1；k=1 时 1/(1−k)=0，使残液公式成为 1，尽管 `ScheilSolidification.lean:27` 的液相成分恒为 c₀<cE。`ScheilSolidification.lean:195`、`ScheilSolidification.lean:217` 对真正交点明确要求 0<k<1。
+- **`boundaries`**：液体完全混合，已形成的固体不再扩散，分配系数恒定。f→1⁻ 的发散是外推；只有确有交点的参数才能把残液公式解释为共晶分数。 `yaml
+- **`evidence`**：目录条目 `M5-W23-ScheilSolidification`（`Scheil solidification and solute segregation`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.ScheilSolidification \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.initial_compositions FormalChem.MaterialsAndSolidState.ScheilSolidification.liquid_hasDerivAt FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_hasDerivAt \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_satisfyBalance FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_unique FormalChem.MaterialsAndSolidState.ScheilSolidification.global_conservation \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.derivatives_pos FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_strictMonoOn FormalChem.MaterialsAndSolidState.ScheilSolidification.initial_solid_lt_bulk \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_tendsto_atTop FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_strictAntiOn FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_tendsto_zero \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_partition_one FormalChem.MaterialsAndSolidState.ScheilSolidification.eutectic_fractions FormalChem.MaterialsAndSolidState.ScheilSolidification.eutectic_log_law \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.eutectic_crossing FormalChem.MaterialsAndSolidState.ScheilSolidification.existsUnique_eutectic FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticLiquid_strictAntiOn_partition \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticSolid_strictMonoOn_partition FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticLiquid_strictMonoOn_ratio FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticLiquid_gt_equilibrium
+```
+
+### SA-M5-W23-AdditionTheorem-v1
+
+```yaml
+record_id: SA-M5-W23-AdditionTheorem-v1
+audit_kind: catalog_entry
+entry_id: M5-W23-AdditionTheorem
+module: FormalChem/QuantumChemistry/AdditionTheorem.lean
+watched_files:
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- FormalChem/QuantumChemistry/AdditionTheorem.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.QuantumChemistry.AdditionTheorem.addition_theorem
+- FormalChem.QuantumChemistry.AdditionTheorem.legendre_one
+- FormalChem.QuantumChemistry.AdditionTheorem.unsold
+- FormalChem.QuantumChemistry.AdditionTheorem.closed_subshell
+- FormalChem.QuantumChemistry.AdditionTheorem.density_direction_independent
+- FormalChem.QuantumChemistry.AdditionTheorem.s_subshell
+- FormalChem.QuantumChemistry.AdditionTheorem.p_subshell
+- FormalChem.QuantumChemistry.AdditionTheorem.d_subshell
+- FormalChem.QuantumChemistry.AdditionTheorem.kernel_rotation_invariant
+- FormalChem.QuantumChemistry.AdditionTheorem.density_rotation_invariant
+- FormalChem.QuantumChemistry.AdditionTheorem.legendre_rodrigues
+- FormalChem.QuantumChemistry.AdditionTheorem.hopf_surjective
+- FormalChem.QuantumChemistry.AdditionTheorem.surface_area
+- FormalChem.QuantumChemistry.AdditionTheorem.harmonic_orthonormal
+- FormalChem.QuantumChemistry.AdditionTheorem.orbital_cartesian
+- FormalChem.QuantumChemistry.AdditionTheorem.harmonic_multiplet
+- FormalChem.QuantumChemistry.AdditionTheorem.legendre_natDegree
+- FormalChem.QuantumChemistry.AdditionTheorem.solid_homogeneous
+- FormalChem.QuantumChemistry.AdditionTheorem.solid_harmonic
+- FormalChem.QuantumChemistry.AdditionTheorem.harmonic_from_solid
+```
+
+- **`checks.symbol`**：20/20 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`AdditionTheorem.lean:27–29` 用单位方向的 Bloch 原像，`AdditionTheorem.lean:320` 证明 Hopf 满射，`AdditionTheorem.lean:520` 在拉回中消除 spinor 选择。`AdditionTheorem.lean:342` 用 4π 倍归一化 Haar 积分，`AdditionTheorem.lean:345`、`AdditionTheorem.lean:558` 给出非零面积与单位范数。
+- **`checks.strength`**：`AdditionTheorem.lean:171`、`AdditionTheorem.lean:201`、`AdditionTheorem.lean:206` 给出正确的 4π/(2ℓ+1) 归一化及对角和。`AdditionTheorem.lean:218–235` 将双占因子 2 引入密度。`AdditionTheorem.lean:269` 的 Rodrigues 公式和 `AdditionTheorem.lean:718–745` 的齐次调和多项式把两端接到通常的数学对象。
+- **`boundaries`**：三维单位球的固定角动量带。闭亚壳层密度采用相同径向函数和双占据。
+- **`evidence`**：目录条目 `M5-W23-AdditionTheorem`（`Spherical harmonic addition theorem and Unsold theorem`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.AdditionTheorem \
+  FormalChem.QuantumChemistry.AdditionTheorem.addition_theorem FormalChem.QuantumChemistry.AdditionTheorem.legendre_one FormalChem.QuantumChemistry.AdditionTheorem.unsold \
+  FormalChem.QuantumChemistry.AdditionTheorem.closed_subshell FormalChem.QuantumChemistry.AdditionTheorem.density_direction_independent FormalChem.QuantumChemistry.AdditionTheorem.s_subshell \
+  FormalChem.QuantumChemistry.AdditionTheorem.p_subshell FormalChem.QuantumChemistry.AdditionTheorem.d_subshell FormalChem.QuantumChemistry.AdditionTheorem.kernel_rotation_invariant \
+  FormalChem.QuantumChemistry.AdditionTheorem.density_rotation_invariant FormalChem.QuantumChemistry.AdditionTheorem.legendre_rodrigues FormalChem.QuantumChemistry.AdditionTheorem.hopf_surjective \
+  FormalChem.QuantumChemistry.AdditionTheorem.surface_area FormalChem.QuantumChemistry.AdditionTheorem.harmonic_orthonormal FormalChem.QuantumChemistry.AdditionTheorem.orbital_cartesian \
+  FormalChem.QuantumChemistry.AdditionTheorem.harmonic_multiplet FormalChem.QuantumChemistry.AdditionTheorem.legendre_natDegree FormalChem.QuantumChemistry.AdditionTheorem.solid_homogeneous \
+  FormalChem.QuantumChemistry.AdditionTheorem.solid_harmonic FormalChem.QuantumChemistry.AdditionTheorem.harmonic_from_solid
+```
+
+### SA-M5-W23-CircularDichroism-v1
+
+```yaml
+record_id: SA-M5-W23-CircularDichroism-v1
+audit_kind: catalog_entry
+entry_id: M5-W23-CircularDichroism
+module: FormalChem/SpectroscopyAndPhotochemistry/CircularDichroism.lean
+watched_files:
+- Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+- FormalChem/SpectroscopyAndPhotochemistry/CircularDichroism.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rotationalStrength_swap
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rotationalStrength_self
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rotationalStrength_inversion
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rotationalStrength_zero_of_definite_parity
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhnFactor_eq
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.asymmetryRatio_eq_half
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhnFactor_swap
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhnFactor_zero_iff
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhnFactor_abs_le_two
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.asymmetryRatio_mem_Icc
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.firstOrderAbsorption_eq
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rosenfeld_mean_and_difference
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhnFactor_eq_four_rotationalStrength_div_dipoleStrength
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rotationalStrength_abs_le
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhnFactor_abs_le_dipole_norm_ratio
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.einstein_absorption_balance
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.sum_rotationalStrength_eq
+- FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhn_rosenfeld_sum_rule
+```
+
+- **`checks.symbol`**：18/18 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/CircularDichroism.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:8673，notes 见 formalization.yaml:8679。
+- **`checks.premises`**：CircularDichroism.lean:28、CircularDichroism.lean:57 给出对称偶极及极/轴反演律；两维复空间可取实、虚非对角 Hermitian 矩阵产生非零交叉项。CircularDichroism.lean:110 允许 L=R=0，此点 g 由总化除法取 0。CircularDichroism.lean:166 用非零电偶极排除零分母。
+- **`checks.strength`**：CircularDichroism.lean:63、CircularDichroism.lean:75 推出反演变号及定奇偶态的零旋光强度。CircularDichroism.lean:130、CircularDichroism.lean:134、CircularDichroism.lean:158、CircularDichroism.lean:166 由截断强度展开得到 4R/D。CircularDichroism.lean:110 的 |g|≤2 对非负实测通道成立；CircularDichroism.lean:151 的结构只约束尺度和一阶公式。CircularDichroism.lean:203 复用 EinsteinCoefficients.lean:87 的平衡式。
+- **`boundaries`**：各向同性电偶极–磁偶极一阶干涉。可测比值要求总吸收正，截断近似的两通道须另检非负。
+- **`evidence`**：目录条目 `M5-W23-CircularDichroism`（`Circular dichroism, rotational strength and the Kuhn dissymmetry factor`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism \
+  FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rotationalStrength_swap FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rotationalStrength_self FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rotationalStrength_inversion \
+  FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rotationalStrength_zero_of_definite_parity FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhnFactor_eq FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.asymmetryRatio_eq_half \
+  FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhnFactor_swap FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhnFactor_zero_iff FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhnFactor_abs_le_two \
+  FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.asymmetryRatio_mem_Icc FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.firstOrderAbsorption_eq FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rosenfeld_mean_and_difference \
+  FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhnFactor_eq_four_rotationalStrength_div_dipoleStrength FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.rotationalStrength_abs_le FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhnFactor_abs_le_dipole_norm_ratio \
+  FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.einstein_absorption_balance FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.sum_rotationalStrength_eq FormalChem.SpectroscopyAndPhotochemistry.CircularDichroism.kuhn_rosenfeld_sum_rule
+```
+
+### SA-M5-W23-TwoLevelSystem-v1
+
+```yaml
+record_id: SA-M5-W23-TwoLevelSystem-v1
+audit_kind: catalog_entry
+entry_id: M5-W23-TwoLevelSystem
+module: FormalChem/StatisticalMechanics/TwoLevelSystem.lean
+watched_files:
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/StatisticalMechanics/TwoLevelSystem.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 36
+audited_declarations:
+- FormalChem.StatisticalMechanics.TwoLevelSystem.singlePartition_eq
+- FormalChem.StatisticalMechanics.TwoLevelSystem.partition_eq
+- FormalChem.StatisticalMechanics.TwoLevelSystem.level_probabilities
+- FormalChem.StatisticalMechanics.TwoLevelSystem.population_ratio
+- FormalChem.StatisticalMechanics.TwoLevelSystem.meanEnergy_eq_population
+- FormalChem.StatisticalMechanics.TwoLevelSystem.logPartition_hasDerivAt
+- FormalChem.StatisticalMechanics.TwoLevelSystem.canonicalEntropy_eq_gibbs
+- FormalChem.StatisticalMechanics.TwoLevelSystem.meanEnergy_temperature_hasDerivAt
+- FormalChem.StatisticalMechanics.TwoLevelSystem.schottky_cosh
+- FormalChem.StatisticalMechanics.TwoLevelSystem.heatCapacity_pos
+- FormalChem.StatisticalMechanics.TwoLevelSystem.heatCapacity_cold_limit
+- FormalChem.StatisticalMechanics.TwoLevelSystem.heatCapacity_cold_asymptotic
+- FormalChem.StatisticalMechanics.TwoLevelSystem.heatCapacity_hot_limit
+- FormalChem.StatisticalMechanics.TwoLevelSystem.heatCapacity_hot_asymptotic
+- FormalChem.StatisticalMechanics.TwoLevelSystem.schottky_hasDerivAt
+- FormalChem.StatisticalMechanics.TwoLevelSystem.schottky_stationary_iff
+- FormalChem.StatisticalMechanics.TwoLevelSystem.peakEquation_iff_coth
+- FormalChem.StatisticalMechanics.TwoLevelSystem.peakEquation_iff_exp
+- FormalChem.StatisticalMechanics.TwoLevelSystem.schottky_unique_root
+- FormalChem.StatisticalMechanics.TwoLevelSystem.schottky_anomaly
+- FormalChem.StatisticalMechanics.TwoLevelSystem.configuration_energy
+- FormalChem.StatisticalMechanics.TwoLevelSystem.multiplicity
+- FormalChem.StatisticalMechanics.TwoLevelSystem.shellEntropy_eq
+- FormalChem.StatisticalMechanics.TwoLevelSystem.multiplicity_symmetric
+- FormalChem.StatisticalMechanics.TwoLevelSystem.multiplicity_increasing
+- FormalChem.StatisticalMechanics.TwoLevelSystem.multiplicity_central_max
+- FormalChem.StatisticalMechanics.TwoLevelSystem.multiplicity_decreasing
+- FormalChem.StatisticalMechanics.TwoLevelSystem.entropyPerSpin_eq
+- FormalChem.StatisticalMechanics.TwoLevelSystem.entropyPerSpin_hasDerivAt
+- FormalChem.StatisticalMechanics.TwoLevelSystem.entropyAtEnergy_hasDerivAt
+- FormalChem.StatisticalMechanics.TwoLevelSystem.inverseTemperature_eq_entropy_deriv
+- FormalChem.StatisticalMechanics.TwoLevelSystem.temperature_below_half
+- FormalChem.StatisticalMechanics.TwoLevelSystem.entropy_maximum
+- FormalChem.StatisticalMechanics.TwoLevelSystem.temperature_under_inversion
+- FormalChem.StatisticalMechanics.TwoLevelSystem.entropyAtEnergy_monotonicity
+- FormalChem.StatisticalMechanics.TwoLevelSystem.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：36/36 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/TwoLevelSystem.lean`，命名空间 `FormalChem.StatisticalMechanics.TwoLevelSystem`。
+- **`checks.premises`**：`TwoLevelSystem.lean:30–39` 给出正 N、能隙、k 的见证；有限 Boltzmann 权严格为正（`TwoLevelSystem.lean:52–69`）。`TwoLevelSystem.lean:366` 仅在 n≤N 时作占据壳的物理熵解释；`TwoLevelSystem.lean:407–431` 在 0<u<1 内求导和取对数。
+- **`checks.strength`**：`TwoLevelSystem.lean:81`、`TwoLevelSystem.lean:115` 从配分函数和能量求导；`TwoLevelSystem.lean:312–317` 给出峰的位置区间、两侧严格单调及唯一性。`TwoLevelSystem.lean:358`、`TwoLevelSystem.lean:366` 得到两能级壳的二项计数和熵，`TwoLevelSystem.lean:413–447` 得到连续熵对 E 的导数即 1/T（含 k，区别于 β），u>1/2 时为负。
+- **`boundaries`**：N 个可区分、无相互作用的两能级单元。负温结论采用连续 Shannon 熵曲线，有限微正则壳保留精确的二项计数。
+- **`evidence`**：目录条目 `M5-W23-TwoLevelSystem`（`Two-level system, Schottky anomaly and negative temperature`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.TwoLevelSystem \
+  FormalChem.StatisticalMechanics.TwoLevelSystem.singlePartition_eq FormalChem.StatisticalMechanics.TwoLevelSystem.partition_eq FormalChem.StatisticalMechanics.TwoLevelSystem.level_probabilities \
+  FormalChem.StatisticalMechanics.TwoLevelSystem.population_ratio FormalChem.StatisticalMechanics.TwoLevelSystem.meanEnergy_eq_population FormalChem.StatisticalMechanics.TwoLevelSystem.logPartition_hasDerivAt \
+  FormalChem.StatisticalMechanics.TwoLevelSystem.canonicalEntropy_eq_gibbs FormalChem.StatisticalMechanics.TwoLevelSystem.meanEnergy_temperature_hasDerivAt FormalChem.StatisticalMechanics.TwoLevelSystem.schottky_cosh \
+  FormalChem.StatisticalMechanics.TwoLevelSystem.heatCapacity_pos FormalChem.StatisticalMechanics.TwoLevelSystem.heatCapacity_cold_limit FormalChem.StatisticalMechanics.TwoLevelSystem.heatCapacity_cold_asymptotic \
+  FormalChem.StatisticalMechanics.TwoLevelSystem.heatCapacity_hot_limit FormalChem.StatisticalMechanics.TwoLevelSystem.heatCapacity_hot_asymptotic FormalChem.StatisticalMechanics.TwoLevelSystem.schottky_hasDerivAt \
+  FormalChem.StatisticalMechanics.TwoLevelSystem.schottky_stationary_iff FormalChem.StatisticalMechanics.TwoLevelSystem.peakEquation_iff_coth FormalChem.StatisticalMechanics.TwoLevelSystem.peakEquation_iff_exp \
+  FormalChem.StatisticalMechanics.TwoLevelSystem.schottky_unique_root FormalChem.StatisticalMechanics.TwoLevelSystem.schottky_anomaly FormalChem.StatisticalMechanics.TwoLevelSystem.configuration_energy \
+  FormalChem.StatisticalMechanics.TwoLevelSystem.multiplicity FormalChem.StatisticalMechanics.TwoLevelSystem.shellEntropy_eq FormalChem.StatisticalMechanics.TwoLevelSystem.multiplicity_symmetric \
+  FormalChem.StatisticalMechanics.TwoLevelSystem.multiplicity_increasing FormalChem.StatisticalMechanics.TwoLevelSystem.multiplicity_central_max FormalChem.StatisticalMechanics.TwoLevelSystem.multiplicity_decreasing \
+  FormalChem.StatisticalMechanics.TwoLevelSystem.entropyPerSpin_eq FormalChem.StatisticalMechanics.TwoLevelSystem.entropyPerSpin_hasDerivAt FormalChem.StatisticalMechanics.TwoLevelSystem.entropyAtEnergy_hasDerivAt \
+  FormalChem.StatisticalMechanics.TwoLevelSystem.inverseTemperature_eq_entropy_deriv FormalChem.StatisticalMechanics.TwoLevelSystem.temperature_below_half FormalChem.StatisticalMechanics.TwoLevelSystem.entropy_maximum \
+  FormalChem.StatisticalMechanics.TwoLevelSystem.temperature_under_inversion FormalChem.StatisticalMechanics.TwoLevelSystem.entropyAtEnergy_monotonicity FormalChem.StatisticalMechanics.TwoLevelSystem.modelAssumptions_nonempty
+```
+
+### SA-M5-W23-EnsembleEquivalence-v1
+
+```yaml
+record_id: SA-M5-W23-EnsembleEquivalence-v1
+audit_kind: catalog_entry
+entry_id: M5-W23-EnsembleEquivalence
+module: FormalChem/StatisticalMechanics/EnsembleEquivalence.lean
+watched_files:
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/StatisticalMechanics/EnsembleEquivalence.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 32
+audited_declarations:
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.logPartition_hasDerivAt
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.meanEnergy_hasDerivAt
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.logPartition_second_deriv
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.fluctuation_heatCapacity
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.partition_product
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.meanEnergy_product
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.variance_product
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.relative_width
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.relative_width_tendsto
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.chebyshev_density
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.chebyshev_tendsto
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.canonical_entropy_formula
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.canonical_entropy_density
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.free_energy_density
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.heat_capacity_density
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.legendre_bound
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.shellEntropy_legendre_bound
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.exists_dominant_level
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.polynomial_log_density
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.saddle_entropy_tendsto
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.partition_by_shells
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.exists_saddle_entropy_limit
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.entropy_slope_at_contact
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.legendre_heat_capacity
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.single_phase_equivalence
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_entropy_limit
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_shell_entropy
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_legendre_duality
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_canonical_entropy
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_ensemble_equivalence
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_free_energy
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_heat_capacity
+```
+
+- **`checks.symbol`**：32/32 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/EnsembleEquivalence.lean`，命名空间 `FormalChem.StatisticalMechanics.EnsembleEquivalence`。
+- **`checks.premises`**：`EnsembleEquivalence.lean:28–41` 的有限非空态空间保证 Z>0，`EnsembleEquivalence.lean:128` 的相对宽度单独要求均值非零。`EnsembleEquivalence.lean:434–443` 明确需要归一化 log Z 对所有参数收敛、在所审 β 处可微，以及 log(不同能级数)/N→0。等能隙二元格点在 `EnsembleEquivalence.lean:561–613` 提供实际可满足的情形。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：在 `formalization.yaml:8755` 补入显式谱计数正则性前提（`EnsembleEquivalence.lean:430–437`），仅靠短程作用与热力学极限无法排除单态能壳零微正则熵反例。 `formalization.yaml:8755` 只列短程作用和稳定热力学极限，不能保证精确能壳的结论。例：独立二能级格点 j=1,…,N 的能隙 1+2⁻ʲ 有互异的子集和，产生 2ᴺ 个单态能壳；每个壳熵为 0。归一化 log Z 却趋于光滑的 log(1+exp(−β))，有限 β 的正则熵率为正。`EnsembleEquivalence.lean:430–437` 的谱计数条件恰好排除此例。
+- **`boundaries`**：一般结论比较某个占据壳与正则系综的能量密度、熵密度。独立积系统另有 Chebyshev 集中界；这里未证明所有局部可观测量或测度的等价。 **最小修订**　目录明确写出极限压强存在且在目标 β 可微、不同能级数次指数增长，以及结论针对所选精确能壳的能量密度和熵密度。
+- **`evidence`**：目录条目 `M5-W23-EnsembleEquivalence`（`Equivalence of microcanonical and canonical ensembles`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.EnsembleEquivalence \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.logPartition_hasDerivAt FormalChem.StatisticalMechanics.EnsembleEquivalence.meanEnergy_hasDerivAt FormalChem.StatisticalMechanics.EnsembleEquivalence.logPartition_second_deriv \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.fluctuation_heatCapacity FormalChem.StatisticalMechanics.EnsembleEquivalence.partition_product FormalChem.StatisticalMechanics.EnsembleEquivalence.meanEnergy_product \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.variance_product FormalChem.StatisticalMechanics.EnsembleEquivalence.relative_width FormalChem.StatisticalMechanics.EnsembleEquivalence.relative_width_tendsto \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.chebyshev_density FormalChem.StatisticalMechanics.EnsembleEquivalence.chebyshev_tendsto FormalChem.StatisticalMechanics.EnsembleEquivalence.canonical_entropy_formula \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.canonical_entropy_density FormalChem.StatisticalMechanics.EnsembleEquivalence.free_energy_density FormalChem.StatisticalMechanics.EnsembleEquivalence.heat_capacity_density \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.legendre_bound FormalChem.StatisticalMechanics.EnsembleEquivalence.shellEntropy_legendre_bound FormalChem.StatisticalMechanics.EnsembleEquivalence.exists_dominant_level \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.polynomial_log_density FormalChem.StatisticalMechanics.EnsembleEquivalence.saddle_entropy_tendsto FormalChem.StatisticalMechanics.EnsembleEquivalence.partition_by_shells \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.exists_saddle_entropy_limit FormalChem.StatisticalMechanics.EnsembleEquivalence.entropy_slope_at_contact FormalChem.StatisticalMechanics.EnsembleEquivalence.legendre_heat_capacity \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.single_phase_equivalence FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_entropy_limit FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_shell_entropy \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_legendre_duality FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_canonical_entropy FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_ensemble_equivalence \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_free_energy FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_heat_capacity
+```
+
+### SA-M5-W23-FreeEnergyPerturbation-v1
+
+```yaml
+record_id: SA-M5-W23-FreeEnergyPerturbation-v1
+audit_kind: catalog_entry
+entry_id: M5-W23-FreeEnergyPerturbation
+module: FormalChem/StatisticalMechanics/FreeEnergyPerturbation.lean
+watched_files:
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/StatisticalMechanics/FreeEnergyPerturbation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 19
+audited_declarations:
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.partition_pos
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.weight_sum
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.weight_on_shell
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.zwanzig
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.zwanzig_forward_reverse
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.constant_shift
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.zero_shift
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.gibbs_bogoliubov
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.variance_nonneg
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy_path_hasDerivAt
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration_eq_zwanzig
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.coupling_freeEnergy_hasDerivAt
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.coupling_freeEnergy_second
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.cumulants_at_zero
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.coupling_freeEnergy_concave
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.linear_thermodynamic_integration
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.second_order_cumulant
+- FormalChem.StatisticalMechanics.FreeEnergyPerturbation.two_state_truncation_strict
+```
+
+- **`checks.symbol`**：19/19 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/FreeEnergyPerturbation.lean`，命名空间 `FormalChem.StatisticalMechanics.FreeEnergyPerturbation`。
+- **`checks.premises`**：`FreeEnergyPerturbation.lean:27–52` 在同一非空 Finset 上求和，Z>0。`FreeEnergyPerturbation.lean:105` 的 Zwanzig 恒等式容许 β=0，此时因 1/0=0 两边退化；物理 Helmholtz 自由能取 β>0。`FreeEnergyPerturbation.lean:208–227` 明列路径各点导数与区间可积性；`FreeEnergyPerturbation.lean:344` 有非平凡两态例。
+- **`checks.strength`**：`FreeEnergyPerturbation.lean:105–123` 从配分函数比推出双向指数平均，`FreeEnergyPerturbation.lean:167–172` 给出两侧变分界的等号条件，`FreeEnergyPerturbation.lean:268`、`FreeEnergyPerturbation.lean:298`、`FreeEnergyPerturbation.lean:316` 给出曲率、积分与小耦合二阶余项。目录 `formalization.yaml:8798` 描述的有界微扰、指数矩在有限空间自动满足；这里没有对一般连续相空间证明同一结论。
+- **`boundaries`**：相同有限非空态集上的两个经典 Hamiltonian，以精确计数期望计算。没有抽样误差或不同支撑集的重加权估计。
+- **`evidence`**：目录条目 `M5-W23-FreeEnergyPerturbation`（`Free energy perturbation and thermodynamic integration`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.FreeEnergyPerturbation \
+  FormalChem.StatisticalMechanics.FreeEnergyPerturbation.partition_pos FormalChem.StatisticalMechanics.FreeEnergyPerturbation.weight_sum FormalChem.StatisticalMechanics.FreeEnergyPerturbation.weight_on_shell \
+  FormalChem.StatisticalMechanics.FreeEnergyPerturbation.zwanzig FormalChem.StatisticalMechanics.FreeEnergyPerturbation.zwanzig_forward_reverse FormalChem.StatisticalMechanics.FreeEnergyPerturbation.constant_shift \
+  FormalChem.StatisticalMechanics.FreeEnergyPerturbation.zero_shift FormalChem.StatisticalMechanics.FreeEnergyPerturbation.gibbs_bogoliubov FormalChem.StatisticalMechanics.FreeEnergyPerturbation.variance_nonneg \
+  FormalChem.StatisticalMechanics.FreeEnergyPerturbation.freeEnergy_path_hasDerivAt FormalChem.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration FormalChem.StatisticalMechanics.FreeEnergyPerturbation.thermodynamic_integration_eq_zwanzig \
+  FormalChem.StatisticalMechanics.FreeEnergyPerturbation.coupling_freeEnergy_hasDerivAt FormalChem.StatisticalMechanics.FreeEnergyPerturbation.coupling_freeEnergy_second FormalChem.StatisticalMechanics.FreeEnergyPerturbation.cumulants_at_zero \
+  FormalChem.StatisticalMechanics.FreeEnergyPerturbation.coupling_freeEnergy_concave FormalChem.StatisticalMechanics.FreeEnergyPerturbation.linear_thermodynamic_integration FormalChem.StatisticalMechanics.FreeEnergyPerturbation.second_order_cumulant \
+  FormalChem.StatisticalMechanics.FreeEnergyPerturbation.two_state_truncation_strict
+```
+
+### SA-M5-W23-SurfaceDiffusion-v1
+
+```yaml
+record_id: SA-M5-W23-SurfaceDiffusion-v1
+audit_kind: catalog_entry
+entry_id: M5-W23-SurfaceDiffusion
+module: FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean
+watched_files:
+- Chemlib/SurfaceAndCatalysis/ArrheniusLaw.lean
+- FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 19
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.walk_mean_zero
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.walk_coordinate_msd
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.walk_msd
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.poisson_firstMoment_hasSum
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.poissonExpectation_eq_measure_sum
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.poisson_msd
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.poisson_variance_one
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.einstein_limit
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.diffusivity_one
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.diffusivity_two
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.diffusivity_three
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_eq_arrhenius
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_pos
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_hasDerivAt
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_deriv_pos
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_strictMonoOn
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_tendsto_atTop
+- FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.arrheniusPlot_slope
+```
+
+- **`checks.symbol`**：19/19 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean:34` 对 2d 个等权有符号方向递推取期望，`FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean:109` 的混合以独立总跳率计数。`FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean:115` 明确在非负速率和时间下对应概率质量。取 d=2、步长=总跳率=1，`FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean:88`、`FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean:121` 即得非退化随机游走。
+- **`checks.strength`**：`FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean:74`、`FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean:88` 从步进递推得单坐标和全空间二阶矩；`FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean:96`、`FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean:121` 用 Poisson 一阶矩得 MSD=λa²t，`FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean:146` 给出 D=λa²/(2d)。`FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean:187`、`FormalChem/SurfaceAndCatalysis/SurfaceDiffusion.lean:213` 给出活化跳率的导数和 Arrhenius 斜率。
+- **`boundaries`**：给出各向同性超立方晶格上的矩及其极限，λ 为总跳率。对负率或负时间的实数级数恒等式没有概率解释。
+- **`evidence`**：目录条目 `M5-W23-SurfaceDiffusion`（`Surface diffusion as a random walk`，领域 `SurfaceAndCatalysis`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.SurfaceDiffusion \
+  FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.walk_mean_zero FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.walk_coordinate_msd FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.walk_msd \
+  FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.poisson_firstMoment_hasSum FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.poissonExpectation_eq_measure_sum FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.poisson_msd \
+  FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.poisson_variance_one FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.einstein_limit FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.diffusivity_one \
+  FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.diffusivity_two FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.diffusivity_three FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_eq_arrhenius \
+  FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_pos FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_hasDerivAt FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_deriv_pos \
+  FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_strictMonoOn FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_tendsto_zero FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.activated_tendsto_atTop \
+  FormalChem.SurfaceAndCatalysis.SurfaceDiffusion.arrheniusPlot_slope
+```
+
+### SA-M5-W24-MaxwellConstruction-v1
+
+```yaml
+record_id: SA-M5-W24-MaxwellConstruction-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-MaxwellConstruction
+module: FormalChem/Thermodynamics/MaxwellConstruction.lean
+watched_files:
+- FormalChem/Thermodynamics/MaxwellConstruction.lean
+- FormalChem/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.Thermodynamics.MaxwellConstruction.area_eq_gibbs_sub
+- FormalChem.Thermodynamics.MaxwellConstruction.spinodal_pressure_lt
+- FormalChem.Thermodynamics.MaxwellConstruction.branch_roots
+- FormalChem.Thermodynamics.MaxwellConstruction.phi_eq_gibbs_sub
+- FormalChem.Thermodynamics.MaxwellConstruction.phi_strictAntiOn
+- FormalChem.Thermodynamics.MaxwellConstruction.phi_continuousOn
+- FormalChem.Thermodynamics.MaxwellConstruction.roots_strictly_bracket_spinodals
+- FormalChem.Thermodynamics.MaxwellConstruction.equalArea_iff_equalGibbs
+- FormalChem.Thermodynamics.MaxwellConstruction.equalGibbs_iff_supportingTangent
+- FormalChem.Thermodynamics.MaxwellConstruction.equal_lobes_iff
+- FormalChem.Thermodynamics.MaxwellConstruction.lobe_areas_pos
+- FormalChem.Thermodynamics.MaxwellConstruction.phi_endpoint_signs
+- FormalChem.Thermodynamics.MaxwellConstruction.existsUnique_coexistence
+- FormalChem.Thermodynamics.MaxwellConstruction.phi_near_spinodals
+- FormalChem.Thermodynamics.MaxwellConstruction.existsUnique_equal_lobes
+- FormalChem.Thermodynamics.MaxwellConstruction.example_subcritical
+- FormalChem.Thermodynamics.MaxwellConstruction.example_helmholtz_deriv
+- FormalChem.Thermodynamics.MaxwellConstruction.example_spinodal_signs
+- FormalChem.Thermodynamics.MaxwellConstruction.example_compressibility_signs
+- FormalChem.Thermodynamics.MaxwellConstruction.example_stable_unstable_branches
+- FormalChem.Thermodynamics.MaxwellConstruction.example_loop
+- FormalChem.Thermodynamics.MaxwellConstruction.example_unique_coexistence
+- FormalChem.Thermodynamics.MaxwellConstruction.example_global_gibbs_minima
+```
+
+- **`checks.symbol`**：23/23 个注册 FQN 与 `FormalChem/Thermodynamics/MaxwellConstruction.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:8912`。
+- **`checks.premises`**：`MaxwellConstruction.lean:34–44` 给出三段严格单调、区间覆盖及 f′=−p。`MaxwellConstruction.lean:86` 保证逆函数选中的根存在，`MaxwellConstruction.lean:417` 给出实际 vdW 例。
+- **`checks.strength`**：`MaxwellConstruction.lean:70` 的面积为 G(l)−G(g)。`MaxwellConstruction.lean:190`、`MaxwellConstruction.lean:195`、`MaxwellConstruction.lean:234` 联结等 Gibbs 能、支撑切线与两瓣等面积。`MaxwellConstruction.lean:120`、`MaxwellConstruction.lean:253`、`MaxwellConstruction.lean:275` 给出唯一共存压。formalization.yaml:8919 的 global 在一般定理 `MaxwellConstruction.lean:55`、`MaxwellConstruction.lean:195` 中只遍及 [a,b]，`MaxwellConstruction.lean:434` 才在特定算例遍及全部 V>36/19。
+- **`boundaries`**：一般定理适用于有双稳定支且满足端点覆盖条件的指定区间。单个具体等温线另外证明整个物理支上的全局性。
+- **`evidence`**：目录条目 `M5-W24-MaxwellConstruction`（`Maxwell equal-area construction and coexistence of liquid and vapour`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.MaxwellConstruction \
+  FormalChem.Thermodynamics.MaxwellConstruction.area_eq_gibbs_sub FormalChem.Thermodynamics.MaxwellConstruction.spinodal_pressure_lt FormalChem.Thermodynamics.MaxwellConstruction.branch_roots \
+  FormalChem.Thermodynamics.MaxwellConstruction.phi_eq_gibbs_sub FormalChem.Thermodynamics.MaxwellConstruction.phi_strictAntiOn FormalChem.Thermodynamics.MaxwellConstruction.phi_continuousOn \
+  FormalChem.Thermodynamics.MaxwellConstruction.roots_strictly_bracket_spinodals FormalChem.Thermodynamics.MaxwellConstruction.equalArea_iff_equalGibbs FormalChem.Thermodynamics.MaxwellConstruction.equalGibbs_iff_supportingTangent \
+  FormalChem.Thermodynamics.MaxwellConstruction.equal_lobes_iff FormalChem.Thermodynamics.MaxwellConstruction.lobe_areas_pos FormalChem.Thermodynamics.MaxwellConstruction.phi_endpoint_signs \
+  FormalChem.Thermodynamics.MaxwellConstruction.existsUnique_coexistence FormalChem.Thermodynamics.MaxwellConstruction.phi_near_spinodals FormalChem.Thermodynamics.MaxwellConstruction.existsUnique_equal_lobes \
+  FormalChem.Thermodynamics.MaxwellConstruction.example_subcritical FormalChem.Thermodynamics.MaxwellConstruction.example_helmholtz_deriv FormalChem.Thermodynamics.MaxwellConstruction.example_spinodal_signs \
+  FormalChem.Thermodynamics.MaxwellConstruction.example_compressibility_signs FormalChem.Thermodynamics.MaxwellConstruction.example_stable_unstable_branches FormalChem.Thermodynamics.MaxwellConstruction.example_loop \
+  FormalChem.Thermodynamics.MaxwellConstruction.example_unique_coexistence FormalChem.Thermodynamics.MaxwellConstruction.example_global_gibbs_minima
+```
+
+### SA-M5-W24-VirialExpansion-v1
+
+```yaml
+record_id: SA-M5-W24-VirialExpansion-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-VirialExpansion
+module: FormalChem/Thermodynamics/VirialExpansion.lean
+watched_files:
+- FormalChem/Thermodynamics/VanDerWaals.lean
+- FormalChem/Thermodynamics/VirialExpansion.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 24
+audited_declarations:
+- FormalChem.Thermodynamics.VirialExpansion.compressibility_pressure_eq
+- FormalChem.Thermodynamics.VirialExpansion.vdwZ_zero
+- FormalChem.Thermodynamics.VirialExpansion.vdwRemainder_eq
+- FormalChem.Thermodynamics.VirialExpansion.vdwTail_hasSum
+- FormalChem.Thermodynamics.VirialExpansion.vdwExpansion
+- FormalChem.Thermodynamics.VirialExpansion.vdwSecond_at_boyle
+- FormalChem.Thermodynamics.VirialExpansion.vdwSecond_sign
+- FormalChem.Thermodynamics.VirialExpansion.vdwAbsRemainder_eq
+- FormalChem.Thermodynamics.VirialExpansion.vdwAbsRemainder_bound
+- FormalChem.Thermodynamics.VirialExpansion.vdwRemainder_gt_quadratic
+- FormalChem.Thermodynamics.VirialExpansion.vdwFirstOrder_error
+- FormalChem.Thermodynamics.VirialExpansion.vdwCubicRemainder
+- FormalChem.Thermodynamics.VirialExpansion.vdwAbsRemainder_limit
+- FormalChem.Thermodynamics.VirialExpansion.remainder_le_of_nonpositive_tail
+- FormalChem.Thermodynamics.VirialExpansion.mayer_nonpos
+- FormalChem.Thermodynamics.VirialExpansion.pairSecond_nonneg
+- FormalChem.Thermodynamics.VirialExpansion.pairSecond_mono
+- FormalChem.Thermodynamics.VirialExpansion.hardSphere_second
+- FormalChem.Thermodynamics.VirialExpansion.squareWell_second
+- FormalChem.Thermodynamics.VirialExpansion.squareWell_strictMono
+- FormalChem.Thermodynamics.VirialExpansion.squareWell_boyle_unique
+- FormalChem.Thermodynamics.VirialExpansion.density_taylor
+- FormalChem.Thermodynamics.VirialExpansion.density_firstOrder_error
+- FormalChem.Thermodynamics.VirialExpansion.density_absRemainder_limit
+```
+
+- **`checks.symbol`**：24/24 个注册 FQN 与 `FormalChem/Thermodynamics/VirialExpansion.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:8946`。
+- **`checks.premises`**：`VirialExpansion.lean:35` 对物理 EOS 桥接要求 RT≠0、ρ≠0、bρ<1。`VirialExpansion.lean:158` 对一般排斥势仅要求 β≥0 和非负势。取 β=1、u(r)=1，其径向被积函数为 (exp(−1)−1)r²，在正半轴不可积。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：为 `VirialExpansion.lean:150–158` 补充 Mayer 函数可积性前提（防止不可积势下 Bochner 积分全定义取 0），并对齐 `formalization.yaml:8953` 关于 vdW 几何级数收敛的说明。 `VirialExpansion.lean:150`、`VirialExpansion.lean:152` 的总化积分在该例取零，`VirialExpansion.lean:158` 因而“证明”0≤0，而物理第二系数无有限值。`VirialExpansion.lean:165` 对单调性已有可积前提。`VirialExpansion.lean:52`、`VirialExpansion.lean:60` 确实证明 0≤bρ<1 时 vdW 几何尾项收敛，formalization.yaml:8953 的不主张收敛仅适用于一般展开。`VirialExpansion.lean:200`、`VirialExpansion.lean:211` 的有限程算例正常。
+- **`boundaries`**：宏观 vdW 展开使用摩尔密度。径向 Mayer 积分使用粒子数密度。一般 C² 的局部 Taylor 余项不保证完整维里级数收敛。 `minimal_fix`　在物理符号定理 `VirialExpansion.lean:158` 增加与 `VirialExpansion.lean:165` 相同形式的径向 IntegrableOn 前提。目录区分一般展开与已证收敛的 vdW 特例。
+- **`evidence`**：目录条目 `M5-W24-VirialExpansion`（`Virial equation of state and the second virial coefficient`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.VirialExpansion \
+  FormalChem.Thermodynamics.VirialExpansion.compressibility_pressure_eq FormalChem.Thermodynamics.VirialExpansion.vdwZ_zero FormalChem.Thermodynamics.VirialExpansion.vdwRemainder_eq \
+  FormalChem.Thermodynamics.VirialExpansion.vdwTail_hasSum FormalChem.Thermodynamics.VirialExpansion.vdwExpansion FormalChem.Thermodynamics.VirialExpansion.vdwSecond_at_boyle \
+  FormalChem.Thermodynamics.VirialExpansion.vdwSecond_sign FormalChem.Thermodynamics.VirialExpansion.vdwAbsRemainder_eq FormalChem.Thermodynamics.VirialExpansion.vdwAbsRemainder_bound \
+  FormalChem.Thermodynamics.VirialExpansion.vdwRemainder_gt_quadratic FormalChem.Thermodynamics.VirialExpansion.vdwFirstOrder_error FormalChem.Thermodynamics.VirialExpansion.vdwCubicRemainder \
+  FormalChem.Thermodynamics.VirialExpansion.vdwAbsRemainder_limit FormalChem.Thermodynamics.VirialExpansion.remainder_le_of_nonpositive_tail FormalChem.Thermodynamics.VirialExpansion.mayer_nonpos \
+  FormalChem.Thermodynamics.VirialExpansion.pairSecond_nonneg FormalChem.Thermodynamics.VirialExpansion.pairSecond_mono FormalChem.Thermodynamics.VirialExpansion.hardSphere_second \
+  FormalChem.Thermodynamics.VirialExpansion.squareWell_second FormalChem.Thermodynamics.VirialExpansion.squareWell_strictMono FormalChem.Thermodynamics.VirialExpansion.squareWell_boyle_unique \
+  FormalChem.Thermodynamics.VirialExpansion.density_taylor FormalChem.Thermodynamics.VirialExpansion.density_firstOrder_error FormalChem.Thermodynamics.VirialExpansion.density_absRemainder_limit
+```
+
+### SA-M5-W24-JouleThomson-v1
+
+```yaml
+record_id: SA-M5-W24-JouleThomson-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-JouleThomson
+module: FormalChem/Thermodynamics/JouleThomson.lean
+watched_files:
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- FormalChem/Thermodynamics/JouleThomson.lean
+- FormalChem/Thermodynamics/VanDerWaals.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.Thermodynamics.JouleThomson.entropy_pressure_partial
+- FormalChem.Thermodynamics.JouleThomson.enthalpy_pressure_partial
+- FormalChem.Thermodynamics.JouleThomson.gibbsChart_enthalpy_response
+- FormalChem.Thermodynamics.JouleThomson.isenthalpic_slope
+- FormalChem.Thermodynamics.JouleThomson.inversion_iff
+- FormalChem.Thermodynamics.JouleThomson.idealGas_responses
+- FormalChem.Thermodynamics.JouleThomson.idealGas_thermal_expansion
+- FormalChem.Thermodynamics.JouleThomson.pressureDrop_cools
+- FormalChem.Thermodynamics.JouleThomson.pressureDrop_heats
+- FormalChem.Thermodynamics.JouleThomson.idealGas_throttling
+- FormalChem.Thermodynamics.JouleThomson.virial_responses
+- FormalChem.Thermodynamics.JouleThomson.virial_boyle_iff
+- FormalChem.Thermodynamics.JouleThomson.virial_vanDerWaals_inversion
+- FormalChem.Thermodynamics.JouleThomson.inversion_iff_pressure_partials
+- FormalChem.Thermodynamics.JouleThomson.vanDerWaals_inversion
+- FormalChem.Thermodynamics.JouleThomson.inversionPressure_maximum
+- FormalChem.Thermodynamics.JouleThomson.inversionPeak_critical_ratios
+- FormalChem.Thermodynamics.JouleThomson.inversionTemperature_dilute_limit
+- FormalChem.Thermodynamics.JouleThomson.inversionTemperature_lt_dilute_limit
+- FormalChem.Thermodynamics.JouleThomson.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：20/20 个注册 FQN 与 `FormalChem/Thermodynamics/JouleThomson.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:8981`。
+- **`checks.premises`**：`JouleThomson.lean:103`、`JouleThomson.lean:151` 要求局部等焓、足够光滑和 Cp≠0。`JouleThomson.lean:159` 给出非退化区间上的模型，`JouleThomson.lean:195`、`JouleThomson.lean:200` 还要求 lo<hi。
+- **`checks.strength`**：`JouleThomson.lean:61`、`JouleThomson.lean:103` 得 μJT=(T·V_T−V)/Cp。`JouleThomson.lean:302`、`JouleThomson.lean:349`、`JouleThomson.lean:365` 给出完整 vdW 反转条件和峰值。`JouleThomson.lean:225`、`JouleThomson.lean:248` 的截断 EOS 包含 RT/p，但未要求 p≠0，在 p=0 仍可用总化值满足。`JouleThomson.lean:127` 的代数零系数也可在 Cp=0 成立，此时 `JouleThomson.lean:103` 不给出物理斜率。
+- **`boundaries`**：固定组成的单相正则等焓支。截断维里体积方程按精确模型处理，运用该式须另外选取非零物理压力。
+- **`evidence`**：目录条目 `M5-W24-JouleThomson`（`Joule-Thomson expansion and the inversion curve`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.JouleThomson \
+  FormalChem.Thermodynamics.JouleThomson.entropy_pressure_partial FormalChem.Thermodynamics.JouleThomson.enthalpy_pressure_partial FormalChem.Thermodynamics.JouleThomson.gibbsChart_enthalpy_response \
+  FormalChem.Thermodynamics.JouleThomson.isenthalpic_slope FormalChem.Thermodynamics.JouleThomson.inversion_iff FormalChem.Thermodynamics.JouleThomson.idealGas_responses \
+  FormalChem.Thermodynamics.JouleThomson.idealGas_thermal_expansion FormalChem.Thermodynamics.JouleThomson.pressureDrop_cools FormalChem.Thermodynamics.JouleThomson.pressureDrop_heats \
+  FormalChem.Thermodynamics.JouleThomson.idealGas_throttling FormalChem.Thermodynamics.JouleThomson.virial_responses FormalChem.Thermodynamics.JouleThomson.virial_boyle_iff \
+  FormalChem.Thermodynamics.JouleThomson.virial_vanDerWaals_inversion FormalChem.Thermodynamics.JouleThomson.inversion_iff_pressure_partials FormalChem.Thermodynamics.JouleThomson.vanDerWaals_inversion \
+  FormalChem.Thermodynamics.JouleThomson.inversionPressure_maximum FormalChem.Thermodynamics.JouleThomson.inversionPeak_critical_ratios FormalChem.Thermodynamics.JouleThomson.inversionTemperature_dilute_limit \
+  FormalChem.Thermodynamics.JouleThomson.inversionTemperature_lt_dilute_limit FormalChem.Thermodynamics.JouleThomson.modelAssumptions_nonempty
+```
+
+### SA-M5-W24-AxialDispersion-v1
+
+```yaml
+record_id: SA-M5-W24-AxialDispersion-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-AxialDispersion
+module: FormalChem/ChemicalEngineering/AxialDispersion.lean
+watched_files:
+- FormalChem/ChemicalEngineering/AxialDispersion.lean
+- FormalChem/ChemicalEngineering/ResidenceTimeDistribution.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_eq
+- FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_moment
+- FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_from_balances
+- FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_at_zero
+- FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_atTop
+- FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_derivative
+- FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_strictAnti
+- FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_ideal_bounds
+- FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_mem_Ioo
+- FormalChem.ChemicalEngineering.AxialDispersion.openVariance_at_zero
+- FormalChem.ChemicalEngineering.AxialDispersion.conversion_strictMono
+- FormalChem.ChemicalEngineering.AxialDispersion.conversion_at_zero
+- FormalChem.ChemicalEngineering.AxialDispersion.conversion_atTop
+- FormalChem.ChemicalEngineering.AxialDispersion.conversion_ideal_bounds
+- FormalChem.ChemicalEngineering.AxialDispersion.ideal_space_times
+- FormalChem.ChemicalEngineering.AxialDispersion.concentration_derivatives
+- FormalChem.ChemicalEngineering.AxialDispersion.concentration_solves
+- FormalChem.ChemicalEngineering.AxialDispersion.conversion_eq_outlet
+- FormalChem.ChemicalEngineering.AxialDispersion.wehner_wilhelm
+- FormalChem.ChemicalEngineering.AxialDispersion.concentration_unique
+```
+
+- **`checks.symbol`**：20/20 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:9075` 起。
+- **`checks.premises`**：Pe>0 保护矩方程的系数。可取 j=x、m=x+(1−exp(Pe(x−1)))/Pe、k(x)=∫₀ˣ2m(s)ds，再取 n(x)=exp(Pe(x−1))k(1)+Pe·∫ₓ¹exp(Pe(x−s))k(s)ds；微分及两端代入给出两组非空矩衡算。此处是审查者的解析见证。另有 Da,Pe>0 下的稳态浓度显式解及唯一性证明。`AxialDispersion.lean:81` `AxialDispersion.lean:99` `AxialDispersion.lean:111` `AxialDispersion.lean:129` `AxialDispersion.lean:425` `AxialDispersion.lean:470` `AxialDispersion.lean:533`
+- **`checks.strength`**：第一、二矩的通量边界和微分方程推出出口均值 1 与中心矩 2/Pe−2(1−e^(−Pe))/Pe²。这里没有构造弥散示踪剂的时间概率测度；与理想 RTD 的比较只在两端使用实际测度的 variance。开开边界的公式是定义。反应物的 Danckwerts 边值问题则推导出出口转化率、两种理想极限与严格内插界。`AxialDispersion.lean:34` `AxialDispersion.lean:99` `AxialDispersion.lean:150` `AxialDispersion.lean:161` `AxialDispersion.lean:223` `AxialDispersion.lean:238` `AxialDispersion.lean:336` `AxialDispersion.lean:392` `AxialDispersion.lean:398` `AxialDispersion.lean:488` `AxialDispersion.lean:492`；`ResidenceTimeDistribution.lean:88`、`ResidenceTimeDistribution.lean:232`、`Reactors.lean:37`。
+- **`boundaries`**：一维、常系数、无吸附的无量纲模型。闭闭边界用于方差与一级反应转化率；前者从空间矩平衡出发。 `yaml record_id: SA-M5-W24-AxialDispersion-v1 audit_kind: catalog_entry entry_id: M5-W24-AxialDispersion reviewer_verdict: verified_with_caveats
+- **`evidence`**：目录条目 `M5-W24-AxialDispersion`（`Axial dispersion model and its residence time variance`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.AxialDispersion \
+  FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_eq FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_moment FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_from_balances \
+  FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_at_zero FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_atTop FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_derivative \
+  FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_strictAnti FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_ideal_bounds FormalChem.ChemicalEngineering.AxialDispersion.closedVariance_mem_Ioo \
+  FormalChem.ChemicalEngineering.AxialDispersion.openVariance_at_zero FormalChem.ChemicalEngineering.AxialDispersion.conversion_strictMono FormalChem.ChemicalEngineering.AxialDispersion.conversion_at_zero \
+  FormalChem.ChemicalEngineering.AxialDispersion.conversion_atTop FormalChem.ChemicalEngineering.AxialDispersion.conversion_ideal_bounds FormalChem.ChemicalEngineering.AxialDispersion.ideal_space_times \
+  FormalChem.ChemicalEngineering.AxialDispersion.concentration_derivatives FormalChem.ChemicalEngineering.AxialDispersion.concentration_solves FormalChem.ChemicalEngineering.AxialDispersion.conversion_eq_outlet \
+  FormalChem.ChemicalEngineering.AxialDispersion.wehner_wilhelm FormalChem.ChemicalEngineering.AxialDispersion.concentration_unique
+```
+
+### SA-M5-W24-MembraneSeparation-v1
+
+```yaml
+record_id: SA-M5-W24-MembraneSeparation-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-MembraneSeparation
+module: FormalChem/ChemicalEngineering/MembraneSeparation.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- FormalChem/ChemicalEngineering/MembraneSeparation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 24
+audited_declarations:
+- FormalChem.ChemicalEngineering.MembraneSeparation.sorption_eq
+- FormalChem.ChemicalEngineering.MembraneSeparation.modelAssumptions_bridge
+- FormalChem.ChemicalEngineering.MembraneSeparation.idealSelectivity_factorization
+- FormalChem.ChemicalEngineering.MembraneSeparation.permeance_ratio
+- FormalChem.ChemicalEngineering.MembraneSeparation.stageCut_balance
+- FormalChem.ChemicalEngineering.MembraneSeparation.stageCut_enrichment
+- FormalChem.ChemicalEngineering.MembraneSeparation.cumulativeFraction_eq
+- FormalChem.ChemicalEngineering.MembraneSeparation.cumulativeFraction_weighted
+- FormalChem.ChemicalEngineering.MembraneSeparation.cumulativeFraction_bounds
+- FormalChem.ChemicalEngineering.MembraneSeparation.cumulativeFraction_strictBounds
+- FormalChem.ChemicalEngineering.MembraneSeparation.wellerSteiner_of_fluxes
+- FormalChem.ChemicalEngineering.MembraneSeparation.wellerSteiner_iff_quadratic
+- FormalChem.ChemicalEngineering.MembraneSeparation.existsUnique_permeate
+- FormalChem.ChemicalEngineering.MembraneSeparation.permeateFraction_spec
+- FormalChem.ChemicalEngineering.MembraneSeparation.enrichment_lt_pressureRatio
+- FormalChem.ChemicalEngineering.MembraneSeparation.separationFactor_bounds
+- FormalChem.ChemicalEngineering.MembraneSeparation.pressureRatio_counterexample
+- FormalChem.ChemicalEngineering.MembraneSeparation.permeateFraction_strictMonoOn
+- FormalChem.ChemicalEngineering.MembraneSeparation.separationFactor_strictMonoOn
+- FormalChem.ChemicalEngineering.MembraneSeparation.permeateFraction_tendsto_atTop
+- FormalChem.ChemicalEngineering.MembraneSeparation.permeateFraction_tendsto_one
+- FormalChem.ChemicalEngineering.MembraneSeparation.separationFactor_tendsto_atTop
+- FormalChem.ChemicalEngineering.MembraneSeparation.separationFactor_tendsto_one
+- FormalChem.ChemicalEngineering.MembraneSeparation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：24/24 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:9106` 起。
+- **`checks.premises`**：正厚度、扩散率、压力和活度由吸附平衡及 Fick 边值问题连接；有非零压差的实例。混合级在 α,φ>1、0<x<1 下先证唯一再用 Classical.epsilon；面积积分极值在正长度紧区间取得，总通量连续且正。`MembraneSeparation.lean:29` `MembraneSeparation.lean:119` `MembraneSeparation.lean:144` `MembraneSeparation.lean:250` `MembraneSeparation.lean:272` `MembraneSeparation.lean:417`；`FickDiffusion.lean:52`、`FickDiffusion.lean:95`、`HenryLaw.lean:99`。
+- **`checks.strength`**：从膜两侧平衡推出 J=(DS/L)Δp。级物料衡算和两组分通量得到 Weller–Steiner 方程。富集比 y/x<φ，优势比形成的分离因子介于 1 和 α；数值例可大于 φ。沿膜面积的加权界还允许分量通量带符号，例如 jA=2、jB=−1 时总量为正而比值为 2。该界是局部比值的极值界，物理摩尔分率另需正向收集。`MembraneSeparation.lean:48` `MembraneSeparation.lean:70` `MembraneSeparation.lean:103` `MembraneSeparation.lean:119` `MembraneSeparation.lean:183` `MembraneSeparation.lean:287` `MembraneSeparation.lean:300` `MembraneSeparation.lean:315` `MembraneSeparation.lean:369` `MembraneSeparation.lean:411`
+- **`boundaries`**：等温致密均质膜、常渗透系数。混合级高压面取截留液组成；沿面积收集的模型单独处理，不代表完整逆流膜组件。 `yaml record_id: SA-M5-W24-MembraneSeparation-v1 audit_kind: catalog_entry entry_id: M5-W24-MembraneSeparation reviewer_verdict: verified_with_caveats
+- **`evidence`**：目录条目 `M5-W24-MembraneSeparation`（`Solution-diffusion model of membrane gas separation`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.MembraneSeparation \
+  FormalChem.ChemicalEngineering.MembraneSeparation.sorption_eq FormalChem.ChemicalEngineering.MembraneSeparation.modelAssumptions_bridge FormalChem.ChemicalEngineering.MembraneSeparation.idealSelectivity_factorization \
+  FormalChem.ChemicalEngineering.MembraneSeparation.permeance_ratio FormalChem.ChemicalEngineering.MembraneSeparation.stageCut_balance FormalChem.ChemicalEngineering.MembraneSeparation.stageCut_enrichment \
+  FormalChem.ChemicalEngineering.MembraneSeparation.cumulativeFraction_eq FormalChem.ChemicalEngineering.MembraneSeparation.cumulativeFraction_weighted FormalChem.ChemicalEngineering.MembraneSeparation.cumulativeFraction_bounds \
+  FormalChem.ChemicalEngineering.MembraneSeparation.cumulativeFraction_strictBounds FormalChem.ChemicalEngineering.MembraneSeparation.wellerSteiner_of_fluxes FormalChem.ChemicalEngineering.MembraneSeparation.wellerSteiner_iff_quadratic \
+  FormalChem.ChemicalEngineering.MembraneSeparation.existsUnique_permeate FormalChem.ChemicalEngineering.MembraneSeparation.permeateFraction_spec FormalChem.ChemicalEngineering.MembraneSeparation.enrichment_lt_pressureRatio \
+  FormalChem.ChemicalEngineering.MembraneSeparation.separationFactor_bounds FormalChem.ChemicalEngineering.MembraneSeparation.pressureRatio_counterexample FormalChem.ChemicalEngineering.MembraneSeparation.permeateFraction_strictMonoOn \
+  FormalChem.ChemicalEngineering.MembraneSeparation.separationFactor_strictMonoOn FormalChem.ChemicalEngineering.MembraneSeparation.permeateFraction_tendsto_atTop FormalChem.ChemicalEngineering.MembraneSeparation.permeateFraction_tendsto_one \
+  FormalChem.ChemicalEngineering.MembraneSeparation.separationFactor_tendsto_atTop FormalChem.ChemicalEngineering.MembraneSeparation.separationFactor_tendsto_one FormalChem.ChemicalEngineering.MembraneSeparation.modelAssumptions_nonempty
+```
+
+### SA-M5-W24-TikhonovReduction-v1
+
+```yaml
+record_id: SA-M5-W24-TikhonovReduction-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-TikhonovReduction
+module: FormalChem/Dynamics/TikhonovReduction.lean
+watched_files:
+- Chemlib/Dynamics/LinearSystems.lean
+- FormalChem/Dynamics/TikhonovReduction.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.Dynamics.TikhonovReduction.Model.root_iff
+- FormalChem.Dynamics.TikhonovReduction.Model.reduced_iff
+- FormalChem.Dynamics.TikhonovReduction.Model.frozen_exponential
+- FormalChem.Dynamics.TikhonovReduction.Model.fast_energy_bound
+- FormalChem.Dynamics.TikhonovReduction.Model.fast_bound
+- FormalChem.Dynamics.TikhonovReduction.Model.slow_bound
+- FormalChem.Dynamics.TikhonovReduction.Model.slow_sup_bound
+- FormalChem.Dynamics.TikhonovReduction.Model.fast_reduced_bound
+- FormalChem.Dynamics.TikhonovReduction.Model.uniform_convergence
+- FormalChem.Dynamics.TikhonovReduction.Model.sup_convergence
+- FormalChem.Dynamics.TikhonovReduction.Model.logarithmic_layer
+- FormalChem.Dynamics.TikhonovReduction.Model.prepared_bound
+- FormalChem.Dynamics.TikhonovReduction.Model.fixed_tolerance_layer
+- FormalChem.Dynamics.TikhonovReduction.matrix_dissipative
+- FormalChem.Dynamics.TikhonovReduction.generator_action
+- FormalChem.Dynamics.TikhonovReduction.generator_hurwitz
+- FormalChem.Dynamics.TikhonovReduction.generator_lyapunov
+- FormalChem.Dynamics.TikhonovReduction.relaxation_solution
+- FormalChem.Dynamics.TikhonovReduction.relaxation_errors
+- FormalChem.Dynamics.TikhonovReduction.relaxation_convergence
+```
+
+- **`checks.symbol`**：20/20 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/TikhonovReduction.lean:31` 要求可微且 Lipschitz 的已知根分支、强制性线性映射 J、半径为正的管状邻域及共同二次耗散、漂移和耦合界。`FormalChem/Dynamics/TikhonovReduction.lean:92` 输入完整系统的解，`FormalChem/Dynamics/TikhonovReduction.lean:223` 另输入约化解。`FormalChem/Dynamics/TikhonovReduction.lean:472`、`FormalChem/Dynamics/TikhonovReduction.lean:546` 构造标量实例及两类解。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：在目录与模块说明中显式标注一致正耗散常数 `α > 0`（`TikhonovReduction.lean:50`），孤立渐近稳定根如 `g(y) = -y³` 不满足该一致界。 `FormalChem/Dynamics/TikhonovReduction.lean:148` 用首次接触控制误差，`FormalChem/Dynamics/TikhonovReduction.lean:223` 得有限区间慢变量 O(ε)，`FormalChem/Dynamics/TikhonovReduction.lean:321` 证明慢变量在 [0,T]、快变量在 [a,T]（a>0）上一致收敛。`FormalChem/Dynamics/TikhonovReduction.lean:390` 给出 O(ε log(1/ε)) 等待时间。孤立渐近稳定根 g(y)=−y³ 在一维中取 J=1 时不可能在零邻域满足 `FormalChem/Dynamics/TikhonovReduction.lean:50` 的固定正 α 耗散界。
+- **`boundaries`**：这是给定解族在固定慢时间区间上的定量版本。初始快变量须有管内裕量；从 t=0 的 O(ε) 快变量界另用准备好的初值。
+- **`evidence`**：目录条目 `M5-W24-TikhonovReduction`（`Tikhonov singular perturbation and boundary layers`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.TikhonovReduction \
+  FormalChem.Dynamics.TikhonovReduction.Model.root_iff FormalChem.Dynamics.TikhonovReduction.Model.reduced_iff FormalChem.Dynamics.TikhonovReduction.Model.frozen_exponential \
+  FormalChem.Dynamics.TikhonovReduction.Model.fast_energy_bound FormalChem.Dynamics.TikhonovReduction.Model.fast_bound FormalChem.Dynamics.TikhonovReduction.Model.slow_bound \
+  FormalChem.Dynamics.TikhonovReduction.Model.slow_sup_bound FormalChem.Dynamics.TikhonovReduction.Model.fast_reduced_bound FormalChem.Dynamics.TikhonovReduction.Model.uniform_convergence \
+  FormalChem.Dynamics.TikhonovReduction.Model.sup_convergence FormalChem.Dynamics.TikhonovReduction.Model.logarithmic_layer FormalChem.Dynamics.TikhonovReduction.Model.prepared_bound \
+  FormalChem.Dynamics.TikhonovReduction.Model.fixed_tolerance_layer FormalChem.Dynamics.TikhonovReduction.matrix_dissipative FormalChem.Dynamics.TikhonovReduction.generator_action \
+  FormalChem.Dynamics.TikhonovReduction.generator_hurwitz FormalChem.Dynamics.TikhonovReduction.generator_lyapunov FormalChem.Dynamics.TikhonovReduction.relaxation_solution \
+  FormalChem.Dynamics.TikhonovReduction.relaxation_errors FormalChem.Dynamics.TikhonovReduction.relaxation_convergence
+```
+
+### SA-M5-W24-KohlrauschConductivity-v1
+
+```yaml
+record_id: SA-M5-W24-KohlrauschConductivity-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-KohlrauschConductivity
+module: FormalChem/Electrochemistry/KohlrauschConductivity.lean
+watched_files:
+- Chemlib/Electrochemistry/DebyeHuckelActivity.lean
+- FormalChem/Electrochemistry/KohlrauschConductivity.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: needs_revision
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.Electrochemistry.KohlrauschConductivity.conductivity_div_concentration
+- FormalChem.Electrochemistry.KohlrauschConductivity.independent_migration
+- FormalChem.Electrochemistry.KohlrauschConductivity.binary_independent_migration
+- FormalChem.Electrochemistry.KohlrauschConductivity.weak_electrolyte_difference
+- FormalChem.Electrochemistry.KohlrauschConductivity.transport_number_tendsto
+- FormalChem.Electrochemistry.KohlrauschConductivity.limiting_transport_numbers_sum
+- FormalChem.Electrochemistry.KohlrauschConductivity.screening_along_dilution
+- FormalChem.Electrochemistry.KohlrauschConductivity.molarSum_corrected
+- FormalChem.Electrochemistry.KohlrauschConductivity.debye_huckel_onsager
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsagerLine_hasDerivAt
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsagerConductivity_hasDerivAt
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsager_slopes_neg
+- FormalChem.Electrochemistry.KohlrauschConductivity.slope_from_ionic_parameters
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsager_physical_bounds
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsagerLine_strictAntiOn
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsagerConductivity_strictAntiOn
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsager_ratio_tendsto
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsager_normalized_decrement
+```
+
+- **`checks.symbol`**：18/18 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:9172`，模块见 `KohlrauschConductivity.lean:38`。
+- **`checks.premises`**：KohlrauschConductivity.lean:109–114将相对反向场设为 bκ、回流设为 aᵢκ，再由漂移式给出 uᵢ。取 ±1 对称离子，正单位热参数和化学计量，正 aᵢ、b 及足够小的 c>0 即可得到正迁移率。KohlrauschConductivity.lean:169–174列出负斜率的正性条件，KohlrauschConductivity.lean:187–190给出正电导率区间。
+- **`checks.strength`**：**双方共同阻塞项（`needs_revision`）**：更新 `formalization.yaml:9179` 备注以匹配 `KohlrauschConductivity.lean:7–12`：Onsager 系数 `A, B` 由输入的响应系数 `aᵢ, b` 与 Debye–Hückel 因子 `K` 构造，未显式引入溶剂介电常数与黏度公式。 KohlrauschConductivity.lean:28、38、46从各离子迁移率导出无限稀释加和律。KohlrauschConductivity.lean:94、97、133–143由 DebyeHuckelActivity.lean:78、153、157 的离子强度和屏蔽得到 A=K Σνᵢ|zᵢ|Faᵢ、B=bK。K 随价态和计量改变；固定 K 与溶剂参数仍可改变 aᵢ 或 b，分别改变 A 或 B。KohlrauschConductivity.lean:7–12明确响应系数是输入，黏度也没有在定理中作为自变量出现。formalization.yaml:9179 的排他性依赖断言由此不能成立。
+- **`boundaries`**：定组成的稀电解质采用一阶电泳回流和弛豫响应，导出关于 √c 的极限直线；各离子响应系数的水动力学数值是模型输入。 **最小修订**　将 formalization.yaml:9179 的溶剂参数唯一依赖说法改为“在指定电解质组成与溶剂条件下，A、B 来自给定的响应系数和 Debye 屏蔽因子”。保留现有定理。
+- **`evidence`**：目录条目 `M5-W24-KohlrauschConductivity`（`Kohlrausch law and the Debye-Huckel-Onsager limiting law`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.KohlrauschConductivity \
+  FormalChem.Electrochemistry.KohlrauschConductivity.conductivity_div_concentration FormalChem.Electrochemistry.KohlrauschConductivity.independent_migration FormalChem.Electrochemistry.KohlrauschConductivity.binary_independent_migration \
+  FormalChem.Electrochemistry.KohlrauschConductivity.weak_electrolyte_difference FormalChem.Electrochemistry.KohlrauschConductivity.transport_number_tendsto FormalChem.Electrochemistry.KohlrauschConductivity.limiting_transport_numbers_sum \
+  FormalChem.Electrochemistry.KohlrauschConductivity.screening_along_dilution FormalChem.Electrochemistry.KohlrauschConductivity.molarSum_corrected FormalChem.Electrochemistry.KohlrauschConductivity.debye_huckel_onsager \
+  FormalChem.Electrochemistry.KohlrauschConductivity.onsagerLine_hasDerivAt FormalChem.Electrochemistry.KohlrauschConductivity.onsagerConductivity_hasDerivAt FormalChem.Electrochemistry.KohlrauschConductivity.onsager_slopes_neg \
+  FormalChem.Electrochemistry.KohlrauschConductivity.slope_from_ionic_parameters FormalChem.Electrochemistry.KohlrauschConductivity.onsager_physical_bounds FormalChem.Electrochemistry.KohlrauschConductivity.onsagerLine_strictAntiOn \
+  FormalChem.Electrochemistry.KohlrauschConductivity.onsagerConductivity_strictAntiOn FormalChem.Electrochemistry.KohlrauschConductivity.onsager_ratio_tendsto FormalChem.Electrochemistry.KohlrauschConductivity.onsager_normalized_decrement
+```
+
+### SA-M5-W24-WarburgImpedance-v1
+
+```yaml
+record_id: SA-M5-W24-WarburgImpedance-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-WarburgImpedance
+module: FormalChem/Electrochemistry/WarburgImpedance.lean
+watched_files:
+- FormalChem/Electrochemistry/RandlesSevcik.lean
+- FormalChem/Electrochemistry/WarburgImpedance.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.Electrochemistry.WarburgImpedance.waveNumber_sq
+- FormalChem.Electrochemistry.WarburgImpedance.concentration_hasDerivAt
+- FormalChem.Electrochemistry.WarburgImpedance.harmonic_diffusion
+- FormalChem.Electrochemistry.WarburgImpedance.concentration_boundary
+- FormalChem.Electrochemistry.WarburgImpedance.concentration_decay
+- FormalChem.Electrochemistry.WarburgImpedance.concentration_unique
+- FormalChem.Electrochemistry.WarburgImpedance.surfaceFlux_eq
+- FormalChem.Electrochemistry.WarburgImpedance.surfaceFlux_eq_principal_sqrt
+- FormalChem.Electrochemistry.WarburgImpedance.surfaceFlux_bijective
+- FormalChem.Electrochemistry.WarburgImpedance.nernst_linearization
+- FormalChem.Electrochemistry.WarburgImpedance.warburg_impedance
+- FormalChem.Electrochemistry.WarburgImpedance.impedance_components
+- FormalChem.Electrochemistry.WarburgImpedance.impedance_magnitudes
+- FormalChem.Electrochemistry.WarburgImpedance.impedance_arg
+- FormalChem.Electrochemistry.WarburgImpedance.components_strictAntiOn
+- FormalChem.Electrochemistry.WarburgImpedance.components_hasDerivAt
+- FormalChem.Electrochemistry.WarburgImpedance.components_frequency_limits
+- FormalChem.Electrochemistry.WarburgImpedance.nyquist_ray
+- FormalChem.Electrochemistry.WarburgImpedance.nyquist_slope
+- FormalChem.Electrochemistry.WarburgImpedance.randles_series_nyquist
+- FormalChem.Electrochemistry.WarburgImpedance.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：21/21 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:9201`，模块见 `WarburgImpedance.lean:37`。
+- **`checks.premises`**：WarburgImpedance.lean:28–32、342–344在正的氧化态参数基础上增加正 Dred、Cred。WarburgImpedance.lean:113的半空间边值解由WarburgImpedance.lean:45、55、64、70实现；给定 ω>0 和非零电流通量，WarburgImpedance.lean:153的双射保证相反的两个通量条件同时可满足。
+- **`checks.strength`**：WarburgImpedance.lean:35、133–146选取正实部衰减根，从 −D∂xc 得到表面通量；WarburgImpedance.lean:169、191、227以真实 Nernst 微分、相反氧还通量和总电流 nFAj 推出电压电流比。WarburgImpedance.lean:246、257、299、317证明正实部、负虚部、两个频率极限和整条 Nyquist 射线；WarburgImpedance.lean:335只对指定的串联电阻平移成立。
+- **`boundaries`**：正频率、小信号、exp(+iωt)、可逆界面和半无限平面扩散；物种可有不同 D。系数含面积，因此所得为总阻抗。
+- **`evidence`**：目录条目 `M5-W24-WarburgImpedance`（`Warburg impedance of semi-infinite diffusion`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.WarburgImpedance \
+  FormalChem.Electrochemistry.WarburgImpedance.waveNumber_sq FormalChem.Electrochemistry.WarburgImpedance.concentration_hasDerivAt FormalChem.Electrochemistry.WarburgImpedance.harmonic_diffusion \
+  FormalChem.Electrochemistry.WarburgImpedance.concentration_boundary FormalChem.Electrochemistry.WarburgImpedance.concentration_decay FormalChem.Electrochemistry.WarburgImpedance.concentration_unique \
+  FormalChem.Electrochemistry.WarburgImpedance.surfaceFlux_eq FormalChem.Electrochemistry.WarburgImpedance.surfaceFlux_eq_principal_sqrt FormalChem.Electrochemistry.WarburgImpedance.surfaceFlux_bijective \
+  FormalChem.Electrochemistry.WarburgImpedance.nernst_linearization FormalChem.Electrochemistry.WarburgImpedance.warburg_impedance FormalChem.Electrochemistry.WarburgImpedance.impedance_components \
+  FormalChem.Electrochemistry.WarburgImpedance.impedance_magnitudes FormalChem.Electrochemistry.WarburgImpedance.impedance_arg FormalChem.Electrochemistry.WarburgImpedance.components_strictAntiOn \
+  FormalChem.Electrochemistry.WarburgImpedance.components_hasDerivAt FormalChem.Electrochemistry.WarburgImpedance.components_frequency_limits FormalChem.Electrochemistry.WarburgImpedance.nyquist_ray \
+  FormalChem.Electrochemistry.WarburgImpedance.nyquist_slope FormalChem.Electrochemistry.WarburgImpedance.randles_series_nyquist FormalChem.Electrochemistry.WarburgImpedance.modelAssumptions_nonempty
+```
+
+### SA-M5-W24-LogarithmicNorm-v1
+
+```yaml
+record_id: SA-M5-W24-LogarithmicNorm-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-LogarithmicNorm
+module: FormalChem/Foundations/LogarithmicNorm.lean
+watched_files:
+- FormalChem/Foundations/Gershgorin.lean
+- FormalChem/Foundations/LogarithmicNorm.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.Foundations.LogarithmicNorm.tendsto_measure
+- FormalChem.Foundations.LogarithmicNorm.abs_measure_le
+- FormalChem.Foundations.LogarithmicNorm.measure_smul
+- FormalChem.Foundations.LogarithmicNorm.measure_add_le
+- FormalChem.Foundations.LogarithmicNorm.measure_scalar_one
+- FormalChem.Foundations.LogarithmicNorm.measure_add_scalar_one
+- FormalChem.Foundations.LogarithmicNorm.solution_upper
+- FormalChem.Foundations.LogarithmicNorm.solution_lower
+- FormalChem.Foundations.LogarithmicNorm.norm_exp_le
+- FormalChem.Foundations.LogarithmicNorm.strict_contraction
+- FormalChem.Foundations.LogarithmicNorm.solution_tendsto_zero
+- FormalChem.Foundations.LogarithmicNorm.eigenvalue_re_le
+- FormalChem.Foundations.LogarithmicNorm.euler_norm_sq
+- FormalChem.Foundations.LogarithmicNorm.measure_eq_rayleigh
+- FormalChem.Foundations.LogarithmicNorm.measure_isGreatest_symmetricPart
+- FormalChem.Foundations.LogarithmicNorm.measure_linfty
+- FormalChem.Foundations.LogarithmicNorm.measure_l1
+```
+
+- **`checks.symbol`**：17/17 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。模块公开定理集合与登记集合双向相等。
+- **`checks.premises`**：`FormalChem/Foundations/LogarithmicNorm.lean:27–30` 的归一化单位条件 ‖1‖=1 支撑右差商。取 E=ℝ、A=−I 和 x(t)=exp(−t) 可同时实现严格收缩、上界和下界取等。`FormalChem/Foundations/LogarithmicNorm.lean:330` 的矩阵行列极值要求非空指标。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：在 `LogarithmicNorm.lean:158` 注释中补入“nontrivial”（`:160` 明确要求 `Nontrivial E`，零空间上恒等算子范数为 0）。 `FormalChem/Foundations/LogarithmicNorm.lean:46–53` 证明右差商极限和范数界；`FormalChem/Foundations/LogarithmicNorm.lean:60–103` 给出正齐次、次可加及标量平移。`FormalChem/Foundations/LogarithmicNorm.lean:160–168` 的上、下指数分别为 t μ(A) 和 −t μ(−A)，量化给定区间解；`FormalChem/Foundations/LogarithmicNorm.lean:180–195` 另证指数半群估计和衰减。`FormalChem/Foundations/LogarithmicNorm.lean:286–290` 用 (A+Aᵀ)/2；`FormalChem/Foundations/LogarithmicNorm.lean:334–335`、`FormalChem/Foundations/LogarithmicNorm.lean:400–405` 保留对角符号，ℓ¹ 公式是 ℓ∞ 实例下的转置。`FormalChem/Foundations/LogarithmicNorm.lean:158` 声称“any real normed space”，`FormalChem/Foundations/LogarithmicNorm.lean:160` 明确要求 Nontrivial E；零空间的恒等算子范数为 0，(‖I+hA‖−1)/h 的实极限不存在。最小修改是在 `FormalChem/Foundations/LogarithmicNorm.lean:158` 补 “nontrivial”。
+- **`boundaries`**：齐次常系数连续时间演化，给定解在区间上满足单侧导数条件。主结果包括无穷维有界算子的情形，有限实矩阵另有显式模度公式。
+- **`evidence`**：目录条目 `M5-W24-LogarithmicNorm`（`Logarithmic norm bounds for linear evolution`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.LogarithmicNorm \
+  FormalChem.Foundations.LogarithmicNorm.tendsto_measure FormalChem.Foundations.LogarithmicNorm.abs_measure_le FormalChem.Foundations.LogarithmicNorm.measure_smul \
+  FormalChem.Foundations.LogarithmicNorm.measure_add_le FormalChem.Foundations.LogarithmicNorm.measure_scalar_one FormalChem.Foundations.LogarithmicNorm.measure_add_scalar_one \
+  FormalChem.Foundations.LogarithmicNorm.solution_upper FormalChem.Foundations.LogarithmicNorm.solution_lower FormalChem.Foundations.LogarithmicNorm.norm_exp_le \
+  FormalChem.Foundations.LogarithmicNorm.strict_contraction FormalChem.Foundations.LogarithmicNorm.solution_tendsto_zero FormalChem.Foundations.LogarithmicNorm.eigenvalue_re_le \
+  FormalChem.Foundations.LogarithmicNorm.euler_norm_sq FormalChem.Foundations.LogarithmicNorm.measure_eq_rayleigh FormalChem.Foundations.LogarithmicNorm.measure_isGreatest_symmetricPart \
+  FormalChem.Foundations.LogarithmicNorm.measure_linfty FormalChem.Foundations.LogarithmicNorm.measure_l1
+```
+
+### SA-M5-W24-KramersEscape-v1
+
+```yaml
+record_id: SA-M5-W24-KramersEscape-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-KramersEscape
+module: FormalChem/Kinetics/KramersEscape.lean
+watched_files:
+- Chemlib/Kinetics/DiffusionControlled.lean
+- FormalChem/Kinetics/KramersEscape.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 27
+audited_declarations:
+- FormalChem.Kinetics.KramersEscape.langevin_mode_iff
+- FormalChem.Kinetics.KramersEscape.unstableMode_unique
+- FormalChem.Kinetics.KramersEscape.transmission_formula
+- FormalChem.Kinetics.KramersEscape.transmission_strictAnti
+- FormalChem.Kinetics.KramersEscape.transmission_bounds
+- FormalChem.Kinetics.KramersEscape.spatialRate_weak_limit
+- FormalChem.Kinetics.KramersEscape.spatialRate_strong_limit
+- FormalChem.Kinetics.KramersEscape.spatialRate_overdamped_ratio
+- FormalChem.Kinetics.KramersEscape.spatialRate_to_smoluchowski
+- FormalChem.Kinetics.KramersEscape.energyRate_linear
+- FormalChem.Kinetics.KramersEscape.energyRate_hasDerivAt
+- FormalChem.Kinetics.KramersEscape.energyRate_strictMono
+- FormalChem.Kinetics.KramersEscape.energyRate_weak_limit
+- FormalChem.Kinetics.KramersEscape.escapeRate_product
+- FormalChem.Kinetics.KramersEscape.escapeRate_resistances
+- FormalChem.Kinetics.KramersEscape.escapeRate_bounds
+- FormalChem.Kinetics.KramersEscape.escapeRate_weak_limits
+- FormalChem.Kinetics.KramersEscape.escapeRate_strong_limits
+- FormalChem.Kinetics.KramersEscape.overdampedBridge_resistances
+- FormalChem.Kinetics.KramersEscape.overdampedBridge_product_bounds
+- FormalChem.Kinetics.KramersEscape.overdampedBridge_limits
+- FormalChem.Kinetics.KramersEscape.turnoverAt_unique
+- FormalChem.Kinetics.KramersEscape.overdampedBridge_turnover
+- FormalChem.Kinetics.KramersEscape.escapeRate_turnover
+- FormalChem.Kinetics.KramersEscape.overdampedPeak_eq
+- FormalChem.Kinetics.KramersEscape.escapeRate_peak_gt_overdamped
+- FormalChem.Kinetics.KramersEscape.escapeRate_turnover_gt_overdamped
+```
+
+- **`checks.symbol`**：27/27 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:9291–9328`，逐声明源码行号见索引。
+- **`checks.premises`**：KramersEscape.lean:33–42 只约束阱频率、垒频率、热能和作用量为正，ΔU 可为任意实数。取这些正量为 1、ΔU=20 即有高垒实例。:57 的特征方程来自线性化的确定性漂移。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：将 `formalization.yaml:9298` 与 `KramersEscape.lean:490–493` 对齐至 `:11,20`：明确串联调和插值率属于预设插值模型，而非由 Langevin 动力学导出的“exact escape rate”。 空间率的强摩擦极限和能量率的弱摩擦标度成立 (:150、:169、:180、:204–222)，:191 利用 DiffusionControlled.lean:159 比较 Smoluchowski 速率。:230–235 自行定义串联插值，:259、:318、:324、:439、:494 给出其调和形式、两端极限、唯一峰及相对过阻尼峰的严格偏移。模块 :11 与 :20 已标明插值假设，但 formalization.yaml:9298 只列 Langevin 势阱、高垒与抛物线前因子，局部说明 :490–493 更称其为 “exact escape rate”。两端渐近律无法唯一确定中间峰值，例如在峰附近乘一个光滑正扰动可保持两端渐近。:486 是单纯展开定义，峰移的实质证明在 :494。
+- **`boundaries`**：高垒是物理适用背景。全摩擦曲线来自线性能量扩散率与空间扩散率的串联阻力假设，未给出一般随机 Langevin 首达时间律。 **最小修订**　在 formalization.yaml:9298 写明串联阻力插值，并在 KramersEscape.lean:490、:554 将“精确峰值”限定为“使用完整空间因子的插值曲线的峰值”。 `yaml
+- **`evidence`**：目录条目 `M5-W24-KramersEscape`（`Kramers escape rate and the friction turnover`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.KramersEscape \
+  FormalChem.Kinetics.KramersEscape.langevin_mode_iff FormalChem.Kinetics.KramersEscape.unstableMode_unique FormalChem.Kinetics.KramersEscape.transmission_formula \
+  FormalChem.Kinetics.KramersEscape.transmission_strictAnti FormalChem.Kinetics.KramersEscape.transmission_bounds FormalChem.Kinetics.KramersEscape.spatialRate_weak_limit \
+  FormalChem.Kinetics.KramersEscape.spatialRate_strong_limit FormalChem.Kinetics.KramersEscape.spatialRate_overdamped_ratio FormalChem.Kinetics.KramersEscape.spatialRate_to_smoluchowski \
+  FormalChem.Kinetics.KramersEscape.energyRate_linear FormalChem.Kinetics.KramersEscape.energyRate_hasDerivAt FormalChem.Kinetics.KramersEscape.energyRate_strictMono \
+  FormalChem.Kinetics.KramersEscape.energyRate_weak_limit FormalChem.Kinetics.KramersEscape.escapeRate_product FormalChem.Kinetics.KramersEscape.escapeRate_resistances \
+  FormalChem.Kinetics.KramersEscape.escapeRate_bounds FormalChem.Kinetics.KramersEscape.escapeRate_weak_limits FormalChem.Kinetics.KramersEscape.escapeRate_strong_limits \
+  FormalChem.Kinetics.KramersEscape.overdampedBridge_resistances FormalChem.Kinetics.KramersEscape.overdampedBridge_product_bounds FormalChem.Kinetics.KramersEscape.overdampedBridge_limits \
+  FormalChem.Kinetics.KramersEscape.turnoverAt_unique FormalChem.Kinetics.KramersEscape.overdampedBridge_turnover FormalChem.Kinetics.KramersEscape.escapeRate_turnover \
+  FormalChem.Kinetics.KramersEscape.overdampedPeak_eq FormalChem.Kinetics.KramersEscape.escapeRate_peak_gt_overdamped FormalChem.Kinetics.KramersEscape.escapeRate_turnover_gt_overdamped
+```
+
+### SA-M5-W24-MadelungLattice-v1
+
+```yaml
+record_id: SA-M5-W24-MadelungLattice-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-MadelungLattice
+module: FormalChem/MaterialsAndSolidState/MadelungLattice.lean
+watched_files:
+- Chemlib/MaterialsAndSolidState/BornLandeLattice.lean
+- FormalChem/MaterialsAndSolidState/MadelungLattice.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.MadelungLattice.madelung_dilate
+- FormalChem.MaterialsAndSolidState.MadelungLattice.madelung_orient
+- FormalChem.MaterialsAndSolidState.MadelungLattice.madelung_eq_of_coordination
+- FormalChem.MaterialsAndSolidState.MadelungLattice.coulombEnergy_eq
+- FormalChem.MaterialsAndSolidState.MadelungLattice.coulombEnergy_dilate
+- FormalChem.MaterialsAndSolidState.MadelungLattice.latticeEnergy_eq
+- FormalChem.MaterialsAndSolidState.MadelungLattice.bornLande_lattice_analysis
+- FormalChem.MaterialsAndSolidState.MadelungLattice.chainSum_eq_symmetric_interval
+- FormalChem.MaterialsAndSolidState.MadelungLattice.chainSum_tendsto
+- FormalChem.MaterialsAndSolidState.MadelungLattice.chain_limit_bounds
+- FormalChem.MaterialsAndSolidState.MadelungLattice.chain_limit_pos
+- FormalChem.MaterialsAndSolidState.MadelungLattice.chain_absolute_diverges
+- FormalChem.MaterialsAndSolidState.MadelungLattice.unbalancedChain_tendsto
+- FormalChem.MaterialsAndSolidState.MadelungLattice.nacl_absolute_diverges
+- FormalChem.MaterialsAndSolidState.MadelungLattice.product_norm_absolute_diverges
+- FormalChem.MaterialsAndSolidState.MadelungLattice.first_cube_neutral
+- FormalChem.MaterialsAndSolidState.MadelungLattice.second_cube_neutral
+- FormalChem.MaterialsAndSolidState.MadelungLattice.first_cube_value
+- FormalChem.MaterialsAndSolidState.MadelungLattice.first_cube_bounds
+- FormalChem.MaterialsAndSolidState.MadelungLattice.second_cube_bounds
+- FormalChem.MaterialsAndSolidState.MadelungLattice.mem_firstShell
+- FormalChem.MaterialsAndSolidState.MadelungLattice.firstShell_charge
+- FormalChem.MaterialsAndSolidState.MadelungLattice.firstShell_non_neutral
+```
+
+- **`checks.symbol`**：`formalization.yaml:9329`，23/23 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/MadelungLattice.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。
+- **`checks.premises`**：`MadelungLattice.lean:35` 要求正间距、互异邻居、最小距离达到且带中心电荷中性；例如一个位于 (1,0,0)、电荷 −1 的邻居与中心即满足。`MadelungLattice.lean:127` 对 Born–Landé 极小点另要求 M>0、z≠0、正斥力和 n>1；可取 M=z=e=ε=B=1、n=2。`MadelungLattice.lean:159`、`MadelungLattice.lean:321` 明说原点贡献约定为零，物理上对应去除自相互作用。
+- **`checks.strength`**：`MadelungLattice.lean:92` 由 `Chemlib/MaterialsAndSolidState/BornLandeLattice.lean:50`、`:53` 得 SI 库仑符号和 4πε 分母。对称求和趋于 2 log 2（`MadelungLattice.lean:175`、`MadelungLattice.lean:223`），不同重排趋于 log 2（`MadelungLattice.lean:249`、`MadelungLattice.lean:252`）；`MadelungLattice.lean:290` 用 Euclidean 半径而 `MadelungLattice.lean:297` 另述积范数。`MadelungLattice.lean:340`、`MadelungLattice.lean:343`、`MadelungLattice.lean:346`、`MadelungLattice.lean:364` 只对头两个有限立方体给出结论，`MadelungLattice.lean:387` 得第一壳总电荷 −6。`MadelungLattice.lean:15` 将无限三维条件收敛列为背景。
+- **`boundaries`**：中性有限点电荷团簇、指定的一维求和顺序及 NaCl 的特定三维命题。Born–Landé 稳定性以正 Madelung 常数为前提。 `yaml
+- **`evidence`**：目录条目 `M5-W24-MadelungLattice`（`Madelung sums and ionic lattice stability`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.MadelungLattice \
+  FormalChem.MaterialsAndSolidState.MadelungLattice.madelung_dilate FormalChem.MaterialsAndSolidState.MadelungLattice.madelung_orient FormalChem.MaterialsAndSolidState.MadelungLattice.madelung_eq_of_coordination \
+  FormalChem.MaterialsAndSolidState.MadelungLattice.coulombEnergy_eq FormalChem.MaterialsAndSolidState.MadelungLattice.coulombEnergy_dilate FormalChem.MaterialsAndSolidState.MadelungLattice.latticeEnergy_eq \
+  FormalChem.MaterialsAndSolidState.MadelungLattice.bornLande_lattice_analysis FormalChem.MaterialsAndSolidState.MadelungLattice.chainSum_eq_symmetric_interval FormalChem.MaterialsAndSolidState.MadelungLattice.chainSum_tendsto \
+  FormalChem.MaterialsAndSolidState.MadelungLattice.chain_limit_bounds FormalChem.MaterialsAndSolidState.MadelungLattice.chain_limit_pos FormalChem.MaterialsAndSolidState.MadelungLattice.chain_absolute_diverges \
+  FormalChem.MaterialsAndSolidState.MadelungLattice.unbalancedChain_tendsto FormalChem.MaterialsAndSolidState.MadelungLattice.nacl_absolute_diverges FormalChem.MaterialsAndSolidState.MadelungLattice.product_norm_absolute_diverges \
+  FormalChem.MaterialsAndSolidState.MadelungLattice.first_cube_neutral FormalChem.MaterialsAndSolidState.MadelungLattice.second_cube_neutral FormalChem.MaterialsAndSolidState.MadelungLattice.first_cube_value \
+  FormalChem.MaterialsAndSolidState.MadelungLattice.first_cube_bounds FormalChem.MaterialsAndSolidState.MadelungLattice.second_cube_bounds FormalChem.MaterialsAndSolidState.MadelungLattice.mem_firstShell \
+  FormalChem.MaterialsAndSolidState.MadelungLattice.firstShell_charge FormalChem.MaterialsAndSolidState.MadelungLattice.firstShell_non_neutral
+```
+
+### SA-M5-W24-ClassicalNucleation-v1
+
+```yaml
+record_id: SA-M5-W24-ClassicalNucleation-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-ClassicalNucleation
+module: FormalChem/MaterialsAndSolidState/ClassicalNucleation.lean
+watched_files:
+- Chemlib/MaterialsAndSolidState/AvramiKinetics.lean
+- Chemlib/Thermodynamics/LegendreStability.lean
+- FormalChem/MaterialsAndSolidState/ClassicalNucleation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 26
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.formationEnergy_hasDerivAt
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.formationEnergy_deriv
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.formationEnergy_second
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.criticalRadius_pos
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.positive_critical_iff
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.critical_curvature
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.formationEnergy_strictMonoOn
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.formationEnergy_strictAntiOn
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.critical_strict_global_max
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.critical_strict_local_max
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.growth_threshold
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.barrier_at_critical
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.critical_force_instability
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.negative_curvature_force_strictMonoOn
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.criticalRadius_force_hasDerivAt
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.barrier_force_hasDerivAt
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.force_dependence
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.surface_dependence
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.turnbull_scaling
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.steadyRate_strictMonoOn
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.fixedThermal_undercooling_strictMonoOn
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.fixedThermal_superexponential
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.fixedThermal_tendsto_zero
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.undercooledRate_nose
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.undercooledRate_unique_max
+- FormalChem.MaterialsAndSolidState.ClassicalNucleation.avrami_acceleration
+```
+
+- **`checks.symbol`**：`formalization.yaml:9363`，26/26 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/ClassicalNucleation.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。
+- **`checks.premises`**：取 γ=g=1，`ClassicalNucleation.lean:26` 得 r*=2；`ClassicalNucleation.lean:58` 给出非退化负曲率。正动力学参数使 `ClassicalNucleation.lean:205` 的指数率为正。`ClassicalNucleation.lean:320` 的 Avrami 前提是初值和碰撞修正方程（`Chemlib/MaterialsAndSolidState/AvramiKinetics.lean:66`）；例如取 d=0、c=v=1，两条曲线可分别取 1−exp(−I t)，其中 I 是各自正成核率。
+- **`checks.strength`**：`ClassicalNucleation.lean:24` 的正表面项、负体积项给出 `ClassicalNucleation.lean:87` 的严格全局极大和 `ClassicalNucleation.lean:114` 的 16πγ³/(3g²)；`ClassicalNucleation.lean:101` 的 3γ/g 是形成能变负的半径。`ClassicalNucleation.lean:122` 的“力”按 `Chemlib/Thermodynamics/LegendreStability.lean:161` 为沿半径的负导数。`ClassicalNucleation.lean:212` 固定热能考察欠冷，而 `ClassicalNucleation.lean:248`、`ClassicalNucleation.lean:280`、`ClassicalNucleation.lean:305` 将温度取 Tₘ−u 后给出 u=2Tₘ/3 的唯一速率峰值。
+- **`boundaries`**：均匀球形核、尖锐界面、恒定表面能与动力学前因子。峰值属于指定的 Turnbull 线性驱动力和稳态指数率。 `yaml
+- **`evidence`**：目录条目 `M5-W24-ClassicalNucleation`（`Classical nucleation theory and the critical nucleus`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.ClassicalNucleation \
+  FormalChem.MaterialsAndSolidState.ClassicalNucleation.formationEnergy_hasDerivAt FormalChem.MaterialsAndSolidState.ClassicalNucleation.formationEnergy_deriv FormalChem.MaterialsAndSolidState.ClassicalNucleation.formationEnergy_second \
+  FormalChem.MaterialsAndSolidState.ClassicalNucleation.criticalRadius_pos FormalChem.MaterialsAndSolidState.ClassicalNucleation.positive_critical_iff FormalChem.MaterialsAndSolidState.ClassicalNucleation.critical_curvature \
+  FormalChem.MaterialsAndSolidState.ClassicalNucleation.formationEnergy_strictMonoOn FormalChem.MaterialsAndSolidState.ClassicalNucleation.formationEnergy_strictAntiOn FormalChem.MaterialsAndSolidState.ClassicalNucleation.critical_strict_global_max \
+  FormalChem.MaterialsAndSolidState.ClassicalNucleation.critical_strict_local_max FormalChem.MaterialsAndSolidState.ClassicalNucleation.growth_threshold FormalChem.MaterialsAndSolidState.ClassicalNucleation.barrier_at_critical \
+  FormalChem.MaterialsAndSolidState.ClassicalNucleation.critical_force_instability FormalChem.MaterialsAndSolidState.ClassicalNucleation.negative_curvature_force_strictMonoOn FormalChem.MaterialsAndSolidState.ClassicalNucleation.criticalRadius_force_hasDerivAt \
+  FormalChem.MaterialsAndSolidState.ClassicalNucleation.barrier_force_hasDerivAt FormalChem.MaterialsAndSolidState.ClassicalNucleation.force_dependence FormalChem.MaterialsAndSolidState.ClassicalNucleation.surface_dependence \
+  FormalChem.MaterialsAndSolidState.ClassicalNucleation.turnbull_scaling FormalChem.MaterialsAndSolidState.ClassicalNucleation.steadyRate_strictMonoOn FormalChem.MaterialsAndSolidState.ClassicalNucleation.fixedThermal_undercooling_strictMonoOn \
+  FormalChem.MaterialsAndSolidState.ClassicalNucleation.fixedThermal_superexponential FormalChem.MaterialsAndSolidState.ClassicalNucleation.fixedThermal_tendsto_zero FormalChem.MaterialsAndSolidState.ClassicalNucleation.undercooledRate_nose \
+  FormalChem.MaterialsAndSolidState.ClassicalNucleation.undercooledRate_unique_max FormalChem.MaterialsAndSolidState.ClassicalNucleation.avrami_acceleration
+```
+
+### SA-M5-W25-LaserGain-v1
+
+```yaml
+record_id: SA-M5-W25-LaserGain-v1
+audit_kind: catalog_entry
+entry_id: M5-W25-LaserGain
+module: FormalChem/SpectroscopyAndPhotochemistry/LaserGain.lean
+watched_files:
+- Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+- FormalChem/SpectroscopyAndPhotochemistry/LaserGain.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 33
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.GainMedium.crossSection_pos
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.GainMedium.netStimulatedRate_eq
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_hasDerivAt
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_unique
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_gt_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_eq_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_lt_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.amplification_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.transparency_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.absorption_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.thermal_no_inversion
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.thresholdGain_pos
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.roundTripGain_eq_one_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.roundTripGain_gt_one_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.gain_above_threshold_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.ssInversion_eq
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_from_inversion
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_zero
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_half
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_strictAntiOn
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_tendsto_zero
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.photonFlux_zero
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_eq
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_strictMono
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_pos
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.gain_clamping
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_rest
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.below_threshold_sat_lt
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.below_threshold_flux_neg
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.below_threshold_unique_rest
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.above_threshold_unique_rest
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.above_threshold_flux_pos
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.above_threshold_flux_neg
+```
+
+- **`checks.symbol`**：33/33 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/LaserGain.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:9518，notes 见 formalization.yaml:9524。
+- **`checks.premises`**：LaserGain.lean:55、LaserGain.lean:69、LaserGain.lean:86 和 EinsteinCoefficients.lean:55、:87 的正性与详细平衡可取单位权重及单位 B 系数。LaserGain.lean:224、LaserGain.lean:251、LaserGain.lean:279 保证 log 自变量为正。取 g₀=2、gth=Is=ccav=1，则 Iss=1 且 I≡0 也是解。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：修订 `LaserGain.lean:34,424,460` 的“全局吸引”表述：正平衡点仅在 `I > 0` 上唯一（`:352` 保留零平衡点 `I = 0`，且 `:448,463` 仅证通量符号）。 LaserGain.lean:116 是空间传播方程的解唯一性；LaserGain.lean:251、LaserGain.lean:308、LaserGain.lean:379 是阈值、饱和及增益钳制。LaserGain.lean:352 保留零平衡点，LaserGain.lean:428 仅在 I>0 上唯一。LaserGain.lean:448、LaserGain.lean:463 只证明通量符号。LaserGain.lean:34、LaserGain.lean:424、LaserGain.lean:460 把正平衡点称为全局吸引，包含 I(0)=0 时结论为假，也没有正初值轨道的 Tendsto 定理。
+- **`boundaries`**：均匀增益、线性腔体和稳态饱和；腔内光子方程在非负强度域内包含零解。 `minimal_fix`　将模块与局部注释改为“对 0<I<Iss 通量为正，对 I>Iss 通量为负；零强度也是平衡点”。若保留轨道收敛声明，须限定 I(0)>0 并证明相应前向解的极限。
+- **`evidence`**：目录条目 `M5-W25-LaserGain`（`Laser gain, population inversion and the threshold condition`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.LaserGain \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.GainMedium.crossSection_pos FormalChem.SpectroscopyAndPhotochemistry.LaserGain.GainMedium.netStimulatedRate_eq FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_hasDerivAt \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_unique FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_gt_iff FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_eq_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_lt_iff FormalChem.SpectroscopyAndPhotochemistry.LaserGain.amplification_iff FormalChem.SpectroscopyAndPhotochemistry.LaserGain.transparency_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.absorption_iff FormalChem.SpectroscopyAndPhotochemistry.LaserGain.thermal_no_inversion FormalChem.SpectroscopyAndPhotochemistry.LaserGain.thresholdGain_pos \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.roundTripGain_eq_one_iff FormalChem.SpectroscopyAndPhotochemistry.LaserGain.roundTripGain_gt_one_iff FormalChem.SpectroscopyAndPhotochemistry.LaserGain.gain_above_threshold_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.ssInversion_eq FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_from_inversion FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_zero \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_half FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_strictAntiOn FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_tendsto_zero \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.photonFlux_zero FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_eq FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_strictMono \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_pos FormalChem.SpectroscopyAndPhotochemistry.LaserGain.gain_clamping FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_rest \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.below_threshold_sat_lt FormalChem.SpectroscopyAndPhotochemistry.LaserGain.below_threshold_flux_neg FormalChem.SpectroscopyAndPhotochemistry.LaserGain.below_threshold_unique_rest \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.above_threshold_unique_rest FormalChem.SpectroscopyAndPhotochemistry.LaserGain.above_threshold_flux_pos FormalChem.SpectroscopyAndPhotochemistry.LaserGain.above_threshold_flux_neg
+```
+
+### SA-M5-W25-SpinEcho-v1
+
+```yaml
+record_id: SA-M5-W25-SpinEcho-v1
+audit_kind: catalog_entry
+entry_id: M5-W25-SpinEcho
+module: FormalChem/SpectroscopyAndPhotochemistry/SpinEcho.lean
+watched_files:
+- FormalChem/SpectroscopyAndPhotochemistry/ChemicalShift.lean
+- FormalChem/SpectroscopyAndPhotochemistry/SpinEcho.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 34
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.larmorOffset_eq_shielding_gap
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.larmorOffset_self
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.transverseRate_re
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.transverseSol_zero
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.transverseSol_hasDerivAt
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.transverseSol_unique
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.transverseSol_norm
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_eq_transverseSol
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_hasDerivAt
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_at_pulse
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_at_echo
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_offset_independent
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_norm_at_echo
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSolY_at_pulse
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSolY_norm_at_echo
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.fidEnsemble_eq_phasorSum
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.fidEnsemble_norm_le
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.phasorSum_norm_le
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.phasorSum_norm_lt
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.fidEnsemble_norm_lt
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoEnsemble_norm_at_echo
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.diffKernel_eq_left
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.diffKernel_eq_right
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.diffKernel_sq_integral
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.phaseVariance_eq
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.gaussianAttenuation_eq
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoAmplitude_lt
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoAmplitude_strictAnti_D
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoAmplitude_strictAnti_Gsq
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoAmplitude_strictAnti_tau
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.cpmgExponent_closed
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.cpmgExponent_reduction
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.cpmgExponent_strictAnti
+- FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echo_refocuses_chemical_shift
+```
+
+- **`checks.symbol`**：34/34 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/SpinEcho.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:9562，notes 见 formalization.yaml:9568。
+- **`checks.premises`**：SpinEcho.lean:96、SpinEcho.lean:116 给出 Bloch 方程的解与唯一性。取 T₂=τ=1、两等权静态偏移 0 和 π，可在 t=1 严格失相。SpinEcho.lean:367 明确排除相差整周的情况。物理衰减取 T₂>0，SpinEcho.lean:570 明示该条件。
+- **`checks.strength`**：SpinEcho.lean:208、SpinEcho.lean:221、SpinEcho.lean:231、SpinEcho.lean:437 分别证明脉冲匹配、2τ 回波、偏移无关与归一化系综恢复；SpinEcho.lean:54 对接 ChemicalShift.lean:49 的普通频率。SpinEcho.lean:469 对三角核积分；SpinEcho.lean:503、SpinEcho.lean:516 从指定方差和 exp(−Var/2) 算衰减，SpinEcho.lean:586、SpinEcho.lean:600 在各回波指数相加模型下给出 1/n²。
+- **`boundaries`**：非相互作用自旋、共用初始横向磁化与 T₂，瞬时硬脉冲。扩散模型预设相位方差及 Gaussian 平均形式。
+- **`evidence`**：目录条目 `M5-W25-SpinEcho`（`Spin echo, refocusing of static dephasing and transverse relaxation`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.SpinEcho \
+  FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.larmorOffset_eq_shielding_gap FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.larmorOffset_self FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.transverseRate_re \
+  FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.transverseSol_zero FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.transverseSol_hasDerivAt FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.transverseSol_unique \
+  FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.transverseSol_norm FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_eq_transverseSol FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_hasDerivAt \
+  FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_at_pulse FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_at_echo FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_offset_independent \
+  FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSol_norm_at_echo FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSolY_at_pulse FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoSolY_norm_at_echo \
+  FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.fidEnsemble_eq_phasorSum FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.fidEnsemble_norm_le FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.phasorSum_norm_le \
+  FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.phasorSum_norm_lt FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.fidEnsemble_norm_lt FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoEnsemble_norm_at_echo \
+  FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.diffKernel_eq_left FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.diffKernel_eq_right FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.diffKernel_sq_integral \
+  FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.phaseVariance_eq FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.gaussianAttenuation_eq FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoAmplitude_lt \
+  FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoAmplitude_strictAnti_D FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoAmplitude_strictAnti_Gsq FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echoAmplitude_strictAnti_tau \
+  FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.cpmgExponent_closed FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.cpmgExponent_reduction FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.cpmgExponent_strictAnti \
+  FormalChem.SpectroscopyAndPhotochemistry.SpinEcho.echo_refocuses_chemical_shift
+```
+
+### SA-M5-W25-MoessbauerEffect-v1
+
+```yaml
+record_id: SA-M5-W25-MoessbauerEffect-v1
+audit_kind: catalog_entry
+entry_id: M5-W25-MoessbauerEffect
+module: FormalChem/SpectroscopyAndPhotochemistry/MoessbauerEffect.lean
+watched_files:
+- Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+- FormalChem/SpectroscopyAndPhotochemistry/MoessbauerEffect.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 42
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.recoilEnergy_from_momentum
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.recoil_conservation
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lineSeparation
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.recoilEnergy_macroscopic_limit
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_zero
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_of_ne
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_pos
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_le_one
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_continuous
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_strictAntiOn
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_antitoneOn
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_zero
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_intervalIntegrable
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_nonneg
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_pos
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_le
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_eq_scaled
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_hasDerivAt_zero
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_div_tendsto_one
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_mem_Ioo
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_strictAntiOn_temperature
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_strictAntiOn_recoil
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_strictMonoOn_debye
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_zeroTemp_limit
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_highTemp_asymptotics
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_highTemp_tendsto_zero
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_freeNucleus_limit
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.naturalLinewidth_eq
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lorentzian_peak
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lorentzian_halfMax_iff
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lorentzian_fwhm
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.recoilless_overlap_peak
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.freeNucleus_overlap_lt_recoilless
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.freeNucleus_overlap_vanishes
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.isomerRadialIntegral_eq
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.isomerLevelShift_eq
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.isomerShift_eq
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.quadrupoleEnergy_threeHalves_outer
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.quadrupoleEnergy_threeHalves_inner
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.quadrupoleSplitting_eq
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.quadrupoleSplitting_abs
+- FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.moessbauer_bridge
+```
+
+- **`checks.symbol`**：42/42 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/MoessbauerEffect.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:9607，notes 见 formalization.yaml:9613。
+- **`checks.premises`**：MoessbauerEffect.lean:90、MoessbauerEffect.lean:113、MoessbauerEffect.lean:187 对 Debye 核补连续并保证积分存在。MoessbauerEffect.lean:306、MoessbauerEffect.lean:400、MoessbauerEffect.lean:429、MoessbauerEffect.lean:474 的能量及尺度为正，可同取 1。MoessbauerEffect.lean:504 的两个正温平衡约束可用 EinsteinCoefficients.lean:80、:87、:143 对应的 Planck 系数实现。
+- **`checks.strength`**：MoessbauerEffect.lean:60 从能量守恒得发射反冲；MoessbauerEffect.lean:66、MoessbauerEffect.lean:69、MoessbauerEffect.lean:73 给两条线使用同一 ER 的位移。MoessbauerEffect.lean:235 直接给定 Debye–Waller 指数，后续确实推出极限与单调性。MoessbauerEffect.lean:528 半高点非恒等式。MoessbauerEffect.lean:548、MoessbauerEffect.lean:551 的 overlap 仅在另一条线中心求值；MoessbauerEffect.lean:591、MoessbauerEffect.lean:636 对均匀核电荷模型作径向积分，MoessbauerEffect.lean:647、MoessbauerEffect.lean:665 评估轴向四极能量。
+- **`boundaries`**：谐性 Debye 晶格、固定反冲能近似、薄吸收体与轴向四极项。未构造双线型积分重叠或微观声子哈密顿量。
+- **`evidence`**：目录条目 `M5-W25-MoessbauerEffect`（`Moessbauer effect, recoilless fraction and isomer shift`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.recoilEnergy_from_momentum FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.recoil_conservation FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lineSeparation \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.recoilEnergy_macroscopic_limit FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_zero FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_of_ne \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_pos FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_le_one FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_continuous \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_strictAntiOn FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_antitoneOn FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_zero \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeKernel_intervalIntegrable FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_nonneg FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_pos \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_le FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_eq_scaled FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_hasDerivAt_zero \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.debyeD_div_tendsto_one FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_mem_Ioo FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_strictAntiOn_temperature \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_strictAntiOn_recoil FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_strictMonoOn_debye FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_zeroTemp_limit \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_highTemp_asymptotics FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_highTemp_tendsto_zero FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lambMoessbauer_freeNucleus_limit \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.naturalLinewidth_eq FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lorentzian_peak FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lorentzian_halfMax_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.lorentzian_fwhm FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.recoilless_overlap_peak FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.freeNucleus_overlap_lt_recoilless \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.freeNucleus_overlap_vanishes FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.isomerRadialIntegral_eq FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.isomerLevelShift_eq \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.isomerShift_eq FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.quadrupoleEnergy_threeHalves_outer FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.quadrupoleEnergy_threeHalves_inner \
+  FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.quadrupoleSplitting_eq FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.quadrupoleSplitting_abs FormalChem.SpectroscopyAndPhotochemistry.MoessbauerEffect.moessbauer_bridge
+```
+
+### SA-M5-W25-LineShapeTheory-v1
+
+```yaml
+record_id: SA-M5-W25-LineShapeTheory-v1
+audit_kind: catalog_entry
+entry_id: M5-W25-LineShapeTheory
+module: FormalChem/SpectroscopyAndPhotochemistry/LineShapeTheory.lean
+watched_files:
+- FormalChem/SpectroscopyAndPhotochemistry/DopplerBroadening.lean
+- FormalChem/SpectroscopyAndPhotochemistry/LineShapeTheory.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 24
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_zero
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_eq_intervalIntegral
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.hasDerivAt_kuboPhase
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.hasDerivAt_kuboPhase_deriv
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_deriv_pos
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_secondDeriv_pos
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_nonneg
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.dipoleRelax_pos
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.dipoleRelax_even
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_fast_bound
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_slow_bound
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_mono_tau
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.dipoleRelax_integrableOn
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_integrableOn
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_symmetric
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_zero
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_zero_pos
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_abs_le
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShapeGamma_eq
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_tendsto_lorentzian
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lorentzian_half_max_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.motional_narrowing
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_tendsto_gaussian
+- FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.gaussianShape_half_max_iff
+```
+
+- **`checks.symbol`**：24/24 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/LineShapeTheory.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:9660，notes 见 formalization.yaml:9666。
+- **`checks.premises`**：取正 Δ、τc；LineShapeTheory.lean:72 把连续相关函数的积分联系到闭式。LineShapeTheory.lean:108、LineShapeTheory.lean:119 证实际导数，LineShapeTheory.lean:280、LineShapeTheory.lean:290 对单边无限时域给出绝对可积性。LineShapeTheory.lean:318 给中心强度严格正。
+- **`checks.strength`**：LineShapeTheory.lean:217、LineShapeTheory.lean:231 给相位函数两种余项界。LineShapeTheory.lean:355、LineShapeTheory.lean:419 为固定 Γ=Δ²τc 的快极限，LineShapeTheory.lean:555 为固定 Δ 的慢极限，二者都是固定频率的线型收敛。LineShapeTheory.lean:451、LineShapeTheory.lean:596 证明极限线型半高点，后者用 DopplerBroadening.lean:49。
+- **`boundaries`**：单一指数相关时间、Gaussian 累积量模型，Φ=exp(−g) 是输入。所得收敛是逐频率收敛，半高宽公式对应极限线型。
+- **`evidence`**：目录条目 `M5-W25-LineShapeTheory`（`Kubo lineshape theory, correlation functions and motional narrowing`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory \
+  FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_zero FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_eq_intervalIntegral FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.hasDerivAt_kuboPhase \
+  FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.hasDerivAt_kuboPhase_deriv FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_deriv_pos FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_secondDeriv_pos \
+  FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_nonneg FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.dipoleRelax_pos FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.dipoleRelax_even \
+  FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_fast_bound FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_slow_bound FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.kuboPhase_mono_tau \
+  FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.dipoleRelax_integrableOn FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_integrableOn FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_symmetric \
+  FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_zero FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_zero_pos FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_abs_le \
+  FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShapeGamma_eq FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_tendsto_lorentzian FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lorentzian_half_max_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.motional_narrowing FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.lineShape_tendsto_gaussian FormalChem.SpectroscopyAndPhotochemistry.LineShapeTheory.gaussianShape_half_max_iff
+```
+
+### SA-M5-W25-FermiGas-v1
+
+```yaml
+record_id: SA-M5-W25-FermiGas-v1
+audit_kind: catalog_entry
+entry_id: M5-W25-FermiGas
+module: FormalChem/StatisticalMechanics/FermiGas.lean
+watched_files:
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/StatisticalMechanics/FermiGas.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 31
+audited_declarations:
+- FormalChem.StatisticalMechanics.FermiGas.dosCoeff_pos
+- FormalChem.StatisticalMechanics.FermiGas.dos_eq_sqrt
+- FormalChem.StatisticalMechanics.FermiGas.numberBelow_eq
+- FormalChem.StatisticalMechanics.FermiGas.numberBelow_fermiEnergy
+- FormalChem.StatisticalMechanics.FermiGas.fermiEnergy_pos
+- FormalChem.StatisticalMechanics.FermiGas.fermiEnergy_gs_two
+- FormalChem.StatisticalMechanics.FermiGas.fermiEnergy_strictMonoOn
+- FormalChem.StatisticalMechanics.FermiGas.groundState_shellEntropy_zero
+- FormalChem.StatisticalMechanics.FermiGas.groundEnergy_eq
+- FormalChem.StatisticalMechanics.FermiGas.groundEnergy_eq_three_fifths
+- FormalChem.StatisticalMechanics.FermiGas.pressureAmp_pos
+- FormalChem.StatisticalMechanics.FermiGas.groundEnergyOfVol_eq
+- FormalChem.StatisticalMechanics.FermiGas.degeneracyPressure_eq
+- FormalChem.StatisticalMechanics.FermiGas.degeneracyPressure_pos
+- FormalChem.StatisticalMechanics.FermiGas.degeneracyPressure_eq_density
+- FormalChem.StatisticalMechanics.FermiGas.bulkModulus_eq
+- FormalChem.StatisticalMechanics.FermiGas.bulkModulus_pos
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_pos
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_lt_one
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_mem_Ioo
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_apply_mu
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_symm
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_strictAnti
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_tendsto_one_of_lt
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_tendsto_zero_of_gt
+- FormalChem.StatisticalMechanics.FermiGas.sommerfeld_integral
+- FormalChem.StatisticalMechanics.FermiGas.dos_pos
+- FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_hasDerivAt
+- FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_strictMono
+- FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_eq_number_form
+- FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_coeff_eq_sommerfeld
+```
+
+- **`checks.symbol`**：31/31 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/FermiGas.lean`，命名空间 `FormalChem.StatisticalMechanics.FermiGas`。
+- **`checks.premises`**：正物理参数可全取 1；`FermiGas.lean:80`、`FermiGas.lean:161`、`FermiGas.lean:221`、`FermiGas.lean:259` 在正密度或正体积上反演计数并求导。`FermiGas.lean:316`、`FermiGas.lean:342–350` 在 k,T>0 或正侧极限陈述占据；T=0 直接代入总化的 `FermiGas.lean:278` 不给出费米阶跃。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：收窄 `FermiGas.lean:13–29,494,524` 低温比热表述：已证定理对预设线性式 `C_lin = (π²/3)k²g(E_F)T` 求导并证系数恒等式，未由有限温固定 `N` 的 `U(T)` 推出 `C_V(T)/T` 极限。 `FermiGas.lean:13–29`、`FermiGas.lean:494`、`FermiGas.lean:524` 的低温物理解读强于 `FermiGas.lean:491–499`：先定义 C_lin=(π²/3)k²g(EF)T，再求该直线的导数。`FermiGas.lean:466`、`FermiGas.lean:526` 证明数值积分和系数恒等式，但没有定义有限温、固定 N 的 U(T) 或给出 C_V(T)/T 的极限。`FermiGas.lean:123–128` 的单态壳熵定理对任意 x 成立，没有推出费米气体基态唯一；`FermiGas.lean:44–48` 也直接给定 DOS。
+- **`boundaries`**：三维理想自旋简并气体，以连续平方根态密度建模。零温能量、压强和模量有推导，低温热容只处理给定的 Sommerfeld 首项。 **最小修订**　目录与模块明确写作“采用标准 Sommerfeld 首项并验证其系数”，单态熵限于给定单元素壳；若保留物理渐近推导的表述，需从守恒粒子数的有限温能量导出热容极限。
+- **`evidence`**：目录条目 `M5-W25-FermiGas`（`Ideal Fermi gas, Fermi energy and Sommerfeld heat capacity`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.FermiGas \
+  FormalChem.StatisticalMechanics.FermiGas.dosCoeff_pos FormalChem.StatisticalMechanics.FermiGas.dos_eq_sqrt FormalChem.StatisticalMechanics.FermiGas.numberBelow_eq \
+  FormalChem.StatisticalMechanics.FermiGas.numberBelow_fermiEnergy FormalChem.StatisticalMechanics.FermiGas.fermiEnergy_pos FormalChem.StatisticalMechanics.FermiGas.fermiEnergy_gs_two \
+  FormalChem.StatisticalMechanics.FermiGas.fermiEnergy_strictMonoOn FormalChem.StatisticalMechanics.FermiGas.groundState_shellEntropy_zero FormalChem.StatisticalMechanics.FermiGas.groundEnergy_eq \
+  FormalChem.StatisticalMechanics.FermiGas.groundEnergy_eq_three_fifths FormalChem.StatisticalMechanics.FermiGas.pressureAmp_pos FormalChem.StatisticalMechanics.FermiGas.groundEnergyOfVol_eq \
+  FormalChem.StatisticalMechanics.FermiGas.degeneracyPressure_eq FormalChem.StatisticalMechanics.FermiGas.degeneracyPressure_pos FormalChem.StatisticalMechanics.FermiGas.degeneracyPressure_eq_density \
+  FormalChem.StatisticalMechanics.FermiGas.bulkModulus_eq FormalChem.StatisticalMechanics.FermiGas.bulkModulus_pos FormalChem.StatisticalMechanics.FermiGas.fermiDirac_pos \
+  FormalChem.StatisticalMechanics.FermiGas.fermiDirac_lt_one FormalChem.StatisticalMechanics.FermiGas.fermiDirac_mem_Ioo FormalChem.StatisticalMechanics.FermiGas.fermiDirac_apply_mu \
+  FormalChem.StatisticalMechanics.FermiGas.fermiDirac_symm FormalChem.StatisticalMechanics.FermiGas.fermiDirac_strictAnti FormalChem.StatisticalMechanics.FermiGas.fermiDirac_tendsto_one_of_lt \
+  FormalChem.StatisticalMechanics.FermiGas.fermiDirac_tendsto_zero_of_gt FormalChem.StatisticalMechanics.FermiGas.sommerfeld_integral FormalChem.StatisticalMechanics.FermiGas.dos_pos \
+  FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_hasDerivAt FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_strictMono FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_eq_number_form \
+  FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_coeff_eq_sommerfeld
+```
+
+### SA-M5-W25-GibbsAdsorption-v1
+
+```yaml
+record_id: SA-M5-W25-GibbsAdsorption-v1
+audit_kind: catalog_entry
+entry_id: M5-W25-GibbsAdsorption
+module: FormalChem/Thermodynamics/GibbsAdsorption.lean
+watched_files:
+- Chemlib/Thermodynamics/ActivityCoefficients.lean
+- FormalChem/Thermodynamics/GibbsAdsorption.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.Thermodynamics.GibbsAdsorption.surface_gibbsDuhem
+- FormalChem.Thermodynamics.GibbsAdsorption.surface_gibbs_adsorption_isotherm
+- FormalChem.Thermodynamics.GibbsAdsorption.single_solute_isotherm
+- FormalChem.Thermodynamics.GibbsAdsorption.relExcess_shift_invariant
+- FormalChem.Thermodynamics.GibbsAdsorption.relExcess_solvent_free
+- FormalChem.Thermodynamics.GibbsAdsorption.exists_solvent_free_surface
+- FormalChem.Thermodynamics.GibbsAdsorption.activity_chemicalPotential_deriv
+- FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_chemicalPotential
+- FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_activity
+- FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_logActivity
+- FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_concentration
+- FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_sign
+- FormalChem.Thermodynamics.GibbsAdsorption.surface_tension_strictAntiOn_of_pos_excess
+- FormalChem.Thermodynamics.GibbsAdsorption.surface_tension_strictMonoOn_of_neg_excess
+- FormalChem.Thermodynamics.GibbsAdsorption.szyszkowski_gibbs_isotherm
+- FormalChem.Thermodynamics.GibbsAdsorption.langmuirExcess_mem_Ioo
+- FormalChem.Thermodynamics.GibbsAdsorption.langmuirExcess_tendsto_atTop
+- FormalChem.Thermodynamics.GibbsAdsorption.szyszkowski_strictAntiOn
+```
+
+- **`checks.symbol`**：18/18 个注册 FQN 与 `FormalChem/Thermodynamics/GibbsAdsorption.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:9794`。
+- **`checks.premises`**：`GibbsAdsorption.lean:62` 对 Euler 关系和基本微分应用乘积法则，`GibbsAdsorption.lean:84`、`GibbsAdsorption.lean:99` 在 A>0、dT=0 下获得吸附式。`GibbsAdsorption.lean:264`、`GibbsAdsorption.lean:275` 给出非平凡的 Szyszkowski–Langmuir 实例。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：修订 `GibbsAdsorption.lean:19–32` 说明：`:152–156` 以 `gμ = -Γ` 为输入假设并做导数与符号改写，而非从表面热力学第一性推导 Gibbs 吸附等温式。 `GibbsAdsorption.lean:19–32` 将修正后的化学势形式归于 `GibbsAdsorption.lean:152`。但 `GibbsAdsorption.lean:153` 已假设 gμ=−Γ，`GibbsAdsorption.lean:155–156` 仅改写导数与符号。`GibbsAdsorption.lean:231`、`GibbsAdsorption.lean:239` 的所谓正负表面过剩单调性输入只有导数符号。`GibbsAdsorption.lean:160`、`GibbsAdsorption.lean:174` 的活动度换元及 RT 因子正确。
+- **`boundaries`**：平面界面、固定温度及给定 Gibbs 分割面。浓度形式取理想稀溶液的对数化学势关系。 `minimal_fix`　在 `GibbsAdsorption.lean:152` 用 `GibbsAdsorption.lean:99` 给出的单溶质平衡式，以 μ 为路径参数取 dμ=1，令 Γ=n/A，从而求出 gμ。将 `GibbsAdsorption.lean:231`、`GibbsAdsorption.lean:239` 明示为导数符号辅助引理，或接入区间上逐点吸附式和 Γ 的符号。
+- **`evidence`**：目录条目 `M5-W25-GibbsAdsorption`（`Gibbs adsorption isotherm and surface excess`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.GibbsAdsorption \
+  FormalChem.Thermodynamics.GibbsAdsorption.surface_gibbsDuhem FormalChem.Thermodynamics.GibbsAdsorption.surface_gibbs_adsorption_isotherm FormalChem.Thermodynamics.GibbsAdsorption.single_solute_isotherm \
+  FormalChem.Thermodynamics.GibbsAdsorption.relExcess_shift_invariant FormalChem.Thermodynamics.GibbsAdsorption.relExcess_solvent_free FormalChem.Thermodynamics.GibbsAdsorption.exists_solvent_free_surface \
+  FormalChem.Thermodynamics.GibbsAdsorption.activity_chemicalPotential_deriv FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_chemicalPotential FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_activity \
+  FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_logActivity FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_concentration FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_sign \
+  FormalChem.Thermodynamics.GibbsAdsorption.surface_tension_strictAntiOn_of_pos_excess FormalChem.Thermodynamics.GibbsAdsorption.surface_tension_strictMonoOn_of_neg_excess FormalChem.Thermodynamics.GibbsAdsorption.szyszkowski_gibbs_isotherm \
+  FormalChem.Thermodynamics.GibbsAdsorption.langmuirExcess_mem_Ioo FormalChem.Thermodynamics.GibbsAdsorption.langmuirExcess_tendsto_atTop FormalChem.Thermodynamics.GibbsAdsorption.szyszkowski_strictAntiOn
+```
+
+### SA-M5-W26-LimitingCurrent-v1
+
+```yaml
+record_id: SA-M5-W26-LimitingCurrent-v1
+audit_kind: catalog_entry
+entry_id: M5-W26-LimitingCurrent
+module: FormalChem/Electrochemistry/LimitingCurrent.lean
+watched_files:
+- FormalChem/Electrochemistry/LimitingCurrent.lean
+- FormalChem/Electrochemistry/NernstPlanck.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 25
+audited_declarations:
+- FormalChem.Electrochemistry.LimitingCurrent.migration_vanishes
+- FormalChem.Electrochemistry.LimitingCurrent.toFick
+- FormalChem.Electrochemistry.LimitingCurrent.concentration_profile
+- FormalChem.Electrochemistry.LimitingCurrent.flux_eq
+- FormalChem.Electrochemistry.LimitingCurrent.faraday_current
+- FormalChem.Electrochemistry.LimitingCurrent.current_eq_massTransfer
+- FormalChem.Electrochemistry.LimitingCurrent.current_eq
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq_massTransfer
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq_current_zero
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_pos
+- FormalChem.Electrochemistry.LimitingCurrent.le_limiting_iff_surface_nonneg
+- FormalChem.Electrochemistry.LimitingCurrent.eq_limiting_iff_surface_zero
+- FormalChem.Electrochemistry.LimitingCurrent.surface_relation
+- FormalChem.Electrochemistry.LimitingCurrent.isLUB_limitingCurrent
+- FormalChem.Electrochemistry.LimitingCurrent.isGreatest_limitingCurrent
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_scale_bulk
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_strictMono_bulk
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_strictMono_diffusivity
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_strictAntiOn_thickness
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_hasDerivAt_thickness
+- FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_eq_surface
+- FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_nonpos
+- FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_strictAntiOn
+- FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_tendsto_atBot
+```
+
+- **`checks.symbol`**：25/25 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:9823`，模块见 `LimitingCurrent.lean:54`。
+- **`checks.premises`**：LimitingCurrent.lean:61–70要求 D、δ>0，有边值及连续性、内部 Fick 通量和稳态守恒。取 D=δ=cb=1、cs=0、c(x)=x、J(x)=−1 即得非零消耗通量解。LimitingCurrent.lean:137、165、177对浓度比和电流界另外要求正 n、F、cb 等。
+- **`checks.strength`**：LimitingCurrent.lean:54、76、91、98、103把静止无场 Nernst–Planck 薄层归约到 Fick 边值问题，−nFJ 为朝向电极的正电流密度。LimitingCurrent.lean:165、177、207区分 cs∈(0,cb] 的上确界和 cs∈[0,cb] 的最大值。LimitingCurrent.lean:272、287、305只在耗尽前解释有符号的 RT/(nF) log(1−i/i_lim)，并证明左极限为 −∞。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：均匀、定厚、无迁移的一维稳态扩散层。i_lim=nFDcb/δ 是电流密度，cs=0 是电流极限，但只通过侧极限解释该处的过电位。
+- **`evidence`**：目录条目 `M5-W26-LimitingCurrent`（`Diffusion-limited current and the mass-transfer coefficient`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.LimitingCurrent \
+  FormalChem.Electrochemistry.LimitingCurrent.migration_vanishes FormalChem.Electrochemistry.LimitingCurrent.toFick FormalChem.Electrochemistry.LimitingCurrent.concentration_profile \
+  FormalChem.Electrochemistry.LimitingCurrent.flux_eq FormalChem.Electrochemistry.LimitingCurrent.faraday_current FormalChem.Electrochemistry.LimitingCurrent.current_eq_massTransfer \
+  FormalChem.Electrochemistry.LimitingCurrent.current_eq FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq_massTransfer FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq \
+  FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq_current_zero FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_pos FormalChem.Electrochemistry.LimitingCurrent.le_limiting_iff_surface_nonneg \
+  FormalChem.Electrochemistry.LimitingCurrent.eq_limiting_iff_surface_zero FormalChem.Electrochemistry.LimitingCurrent.surface_relation FormalChem.Electrochemistry.LimitingCurrent.isLUB_limitingCurrent \
+  FormalChem.Electrochemistry.LimitingCurrent.isGreatest_limitingCurrent FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_scale_bulk FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_strictMono_bulk \
+  FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_strictMono_diffusivity FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_strictAntiOn_thickness FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_hasDerivAt_thickness \
+  FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_eq_surface FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_nonpos FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_strictAntiOn \
+  FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_tendsto_atBot
+```
+
+### SA-M5-W26-MeanFieldMagnetization-v1
+
+```yaml
+record_id: SA-M5-W26-MeanFieldMagnetization-v1
+audit_kind: catalog_entry
+entry_id: M5-W26-MeanFieldMagnetization
+module: FormalChem/StatisticalMechanics/MeanFieldMagnetization.lean
+watched_files:
+- Chemlib/StatisticalMechanics/IsingChain.lean
+- FormalChem/StatisticalMechanics/MeanFieldMagnetization.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 31
+audited_declarations:
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.hasDerivAt_tanh
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.continuous_tanh
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.tanh_pos
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.tanh_lt_self
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.self_lt_tanh
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.hasDerivAt_artanh
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.mfFreeEnergy_hasDerivAt
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.mfFreeEnergy_deriv_eq_zero_iff
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.bwFreeEnergy_hasDerivAt
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.bwFreeEnergy_deriv_eq_zero_iff
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.selfConsistent_zero_coupling
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.mfFreeEnergy_zero_coupling
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.selfConsistent_iff_spin_average
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.beta_mul_coupling
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.subcritical_unique
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.subcritical_minimizer
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.spontaneous_mem
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.ordered_solutions
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.ordered_monotonicity
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.ordered_extrema
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.spontaneous_critical_limit
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.magnetization_temperature_limit
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.susceptibility_above
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.susceptibility_below
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.susceptibility_amplitude_below
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.susceptibility_amplitude_ratio
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.critical_isotherm_solution
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.critical_isotherm_limit
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.lattice_phase_diagram
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.lattice_critical_isotherm
+- FormalChem.StatisticalMechanics.MeanFieldMagnetization.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：31/31 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/MeanFieldMagnetization.lean`，命名空间 `FormalChem.StatisticalMechanics.MeanFieldMagnetization`。
+- **`checks.premises`**：`MeanFieldMagnetization.lean:113–128` 明确 Weiss 函数和自洽方程；`MeanFieldMagnetization.lean:150` 要求 β、K 非零，`MeanFieldMagnetization.lean:158`、`MeanFieldMagnetization.lean:190` 限定 |m|<1，避免端点对数。`MeanFieldMagnetization.lean:363–372` 在 0<t<1 构造正根；`MeanFieldMagnetization.lean:720`、`MeanFieldMagnetization.lean:777` 给出正参数模型及实例。
+- **`checks.strength`**：`MeanFieldMagnetization.lean:236` 把闭合式与 `IsingChain.lean:51`、68、76 的单自旋平均联系起来。`MeanFieldMagnetization.lean:396`、`MeanFieldMagnetization.lean:460` 识别有序解和极小值，`MeanFieldMagnetization.lean:548`、`MeanFieldMagnetization.lean:579`、`MeanFieldMagnetization.lean:586` 以局部可微场分支定义响应。`MeanFieldMagnetization.lean:605`、`MeanFieldMagnetization.lean:629`、`MeanFieldMagnetization.lean:708`、`MeanFieldMagnetization.lean:731` 给出两侧幅度、比值 2、临界等温线和 Tc=Jq/k。
+- **`boundaries`**：铁磁、均匀、单位自旋的 Weiss/Bragg–Williams 平均场。磁化率相对于耦合到单自旋的场定义。
+- **`evidence`**：目录条目 `M5-W26-MeanFieldMagnetization`（`Mean-field magnetization, critical temperature and susceptibility divergence`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.MeanFieldMagnetization \
+  FormalChem.StatisticalMechanics.MeanFieldMagnetization.hasDerivAt_tanh FormalChem.StatisticalMechanics.MeanFieldMagnetization.continuous_tanh FormalChem.StatisticalMechanics.MeanFieldMagnetization.tanh_pos \
+  FormalChem.StatisticalMechanics.MeanFieldMagnetization.tanh_lt_self FormalChem.StatisticalMechanics.MeanFieldMagnetization.self_lt_tanh FormalChem.StatisticalMechanics.MeanFieldMagnetization.hasDerivAt_artanh \
+  FormalChem.StatisticalMechanics.MeanFieldMagnetization.mfFreeEnergy_hasDerivAt FormalChem.StatisticalMechanics.MeanFieldMagnetization.mfFreeEnergy_deriv_eq_zero_iff FormalChem.StatisticalMechanics.MeanFieldMagnetization.bwFreeEnergy_hasDerivAt \
+  FormalChem.StatisticalMechanics.MeanFieldMagnetization.bwFreeEnergy_deriv_eq_zero_iff FormalChem.StatisticalMechanics.MeanFieldMagnetization.selfConsistent_zero_coupling FormalChem.StatisticalMechanics.MeanFieldMagnetization.mfFreeEnergy_zero_coupling \
+  FormalChem.StatisticalMechanics.MeanFieldMagnetization.selfConsistent_iff_spin_average FormalChem.StatisticalMechanics.MeanFieldMagnetization.beta_mul_coupling FormalChem.StatisticalMechanics.MeanFieldMagnetization.subcritical_unique \
+  FormalChem.StatisticalMechanics.MeanFieldMagnetization.subcritical_minimizer FormalChem.StatisticalMechanics.MeanFieldMagnetization.spontaneous_mem FormalChem.StatisticalMechanics.MeanFieldMagnetization.ordered_solutions \
+  FormalChem.StatisticalMechanics.MeanFieldMagnetization.ordered_monotonicity FormalChem.StatisticalMechanics.MeanFieldMagnetization.ordered_extrema FormalChem.StatisticalMechanics.MeanFieldMagnetization.spontaneous_critical_limit \
+  FormalChem.StatisticalMechanics.MeanFieldMagnetization.magnetization_temperature_limit FormalChem.StatisticalMechanics.MeanFieldMagnetization.susceptibility_above FormalChem.StatisticalMechanics.MeanFieldMagnetization.susceptibility_below \
+  FormalChem.StatisticalMechanics.MeanFieldMagnetization.susceptibility_amplitude_below FormalChem.StatisticalMechanics.MeanFieldMagnetization.susceptibility_amplitude_ratio FormalChem.StatisticalMechanics.MeanFieldMagnetization.critical_isotherm_solution \
+  FormalChem.StatisticalMechanics.MeanFieldMagnetization.critical_isotherm_limit FormalChem.StatisticalMechanics.MeanFieldMagnetization.lattice_phase_diagram FormalChem.StatisticalMechanics.MeanFieldMagnetization.lattice_critical_isotherm \
+  FormalChem.StatisticalMechanics.MeanFieldMagnetization.modelAssumptions_nonempty
+```
+
+### SA-M5-W26-McCabeThiele-v1
+
+```yaml
+record_id: SA-M5-W26-McCabeThiele-v1
+audit_kind: catalog_entry
+entry_id: M5-W26-McCabeThiele
+module: FormalChem/ChemicalEngineering/McCabeThiele.lean
+watched_files:
+- Chemlib/ChemicalEngineering/BubbleDewPoint.lean
+- FormalChem/ChemicalEngineering/McCabeThiele.lean
+- FormalChem/ChemicalEngineering/Separations.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 56
+audited_declarations:
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_denom_pos
+- FormalChem.ChemicalEngineering.McCabeThiele.xStar_denom_pos
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_zero
+- FormalChem.ChemicalEngineering.McCabeThiele.xStar_zero
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_one
+- FormalChem.ChemicalEngineering.McCabeThiele.xStar_one
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_nonneg
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_le_one
+- FormalChem.ChemicalEngineering.McCabeThiele.xStar_nonneg
+- FormalChem.ChemicalEngineering.McCabeThiele.xStar_le_one
+- FormalChem.ChemicalEngineering.McCabeThiele.xStar_yStar
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_xStar
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_strictMonoOn
+- FormalChem.ChemicalEngineering.McCabeThiele.xStar_strictMonoOn
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_gt_self
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_mapsTo
+- FormalChem.ChemicalEngineering.McCabeThiele.xStar_mapsTo
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_bijOn
+- FormalChem.ChemicalEngineering.McCabeThiele.oddsRatio_xStar
+- FormalChem.ChemicalEngineering.McCabeThiele.xStar_sub
+- FormalChem.ChemicalEngineering.McCabeThiele.xStar_sub_ge
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_strict_chord
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_strictConcaveOn
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_concave
+- FormalChem.ChemicalEngineering.McCabeThiele.yStar_eq_relativeVolatility_vapor
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.rect_balance
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.rect_of_flow_balances
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.strip_of_flow_balances
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.rect_slope
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.rect_distillate
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.strip_bottoms
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.feed_intersection
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.feed_intersection_iff
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.operating_rect
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.operating_strip
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.feed_pinch
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.feed_below_iff
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.rect_below_iff
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.feed_pinch_fixed
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.first_contact
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.reaches_iff
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.stageCount_spec
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.stageCount_le_iff
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.traj_strictAnti_R
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.stageCount_antitone
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.operating_total
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.total_step
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.total_odds
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.fenske_equations
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.total_reaches_iff
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.total_strictly_below_iff
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.stageCount_ge_fenske
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.traj_continuousAt_reflux
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.tendsto_traj_total
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.eventually_stageCount_eq_fenske
+- FormalChem.ChemicalEngineering.McCabeThiele.Column.integral_total_reflux_boundary
+```
+
+- **`checks.symbol`**：56/56 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:9943` 起。
+- **`checks.premises`**：α>1 且 0<xB<xF<xD<1，平衡映射与进料阈值分母有正下界或严格为正。R≥0 与 R>minReflux 是 Nat.find 的存在依据。例如 α=2、xB=1/4、xF=1/2、xD=3/5 时 R=0 可行。`McCabeThiele.lean:43` `McCabeThiele.lean:46` `McCabeThiele.lean:208` `McCabeThiele.lean:226` `McCabeThiele.lean:233` `McCabeThiele.lean:480` `McCabeThiele.lean:501`
+- **`checks.strength`**：两段操作线来自总流与组分衡算，按进料组成切换；证明首次接触、有限级可达的充要条件、整数级数随回流比弱减、全回流 Fenske 取整及精确整级边界。导言说最低回流时进料交点是平衡夹点：上述例中 y*=2/3、阈值=−2/5，物理最低回流 R=0 时进料操作线为 3/5。定义处已解释负阈值，应按代数阈值理解导言。`McCabeThiele.lean:15` `McCabeThiele.lean:188` `McCabeThiele.lean:232` `McCabeThiele.lean:255` `McCabeThiele.lean:269` `McCabeThiele.lean:328` `McCabeThiele.lean:435` `McCabeThiele.lean:504` `McCabeThiele.lean:574` `McCabeThiele.lean:619` `McCabeThiele.lean:680` `McCabeThiele.lean:692`；`BubbleDewPoint.lean:88`、`Separations.lean:39`。
+- **`boundaries`**：二元、恒定相对挥发度和摩尔流、全凝器及泡点液体单进料。级数为图解递推中首个达到或低于指定塔底组成的整数。 `yaml record_id: SA-M5-W26-McCabeThiele-v1 audit_kind: catalog_entry entry_id: M5-W26-McCabeThiele reviewer_verdict: verified_with_caveats
+- **`evidence`**：目录条目 `M5-W26-McCabeThiele`（`McCabe-Thiele stage construction`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.McCabeThiele \
+  FormalChem.ChemicalEngineering.McCabeThiele.yStar_denom_pos FormalChem.ChemicalEngineering.McCabeThiele.xStar_denom_pos FormalChem.ChemicalEngineering.McCabeThiele.yStar_zero \
+  FormalChem.ChemicalEngineering.McCabeThiele.xStar_zero FormalChem.ChemicalEngineering.McCabeThiele.yStar_one FormalChem.ChemicalEngineering.McCabeThiele.xStar_one \
+  FormalChem.ChemicalEngineering.McCabeThiele.yStar_nonneg FormalChem.ChemicalEngineering.McCabeThiele.yStar_le_one FormalChem.ChemicalEngineering.McCabeThiele.xStar_nonneg \
+  FormalChem.ChemicalEngineering.McCabeThiele.xStar_le_one FormalChem.ChemicalEngineering.McCabeThiele.xStar_yStar FormalChem.ChemicalEngineering.McCabeThiele.yStar_xStar \
+  FormalChem.ChemicalEngineering.McCabeThiele.yStar_strictMonoOn FormalChem.ChemicalEngineering.McCabeThiele.xStar_strictMonoOn FormalChem.ChemicalEngineering.McCabeThiele.yStar_gt_self \
+  FormalChem.ChemicalEngineering.McCabeThiele.yStar_mapsTo FormalChem.ChemicalEngineering.McCabeThiele.xStar_mapsTo FormalChem.ChemicalEngineering.McCabeThiele.yStar_bijOn \
+  FormalChem.ChemicalEngineering.McCabeThiele.oddsRatio_xStar FormalChem.ChemicalEngineering.McCabeThiele.xStar_sub FormalChem.ChemicalEngineering.McCabeThiele.xStar_sub_ge \
+  FormalChem.ChemicalEngineering.McCabeThiele.yStar_strict_chord FormalChem.ChemicalEngineering.McCabeThiele.yStar_strictConcaveOn FormalChem.ChemicalEngineering.McCabeThiele.yStar_concave \
+  FormalChem.ChemicalEngineering.McCabeThiele.yStar_eq_relativeVolatility_vapor FormalChem.ChemicalEngineering.McCabeThiele.Column.rect_balance FormalChem.ChemicalEngineering.McCabeThiele.Column.rect_of_flow_balances \
+  FormalChem.ChemicalEngineering.McCabeThiele.Column.strip_of_flow_balances FormalChem.ChemicalEngineering.McCabeThiele.Column.rect_slope FormalChem.ChemicalEngineering.McCabeThiele.Column.rect_distillate \
+  FormalChem.ChemicalEngineering.McCabeThiele.Column.strip_bottoms FormalChem.ChemicalEngineering.McCabeThiele.Column.feed_intersection FormalChem.ChemicalEngineering.McCabeThiele.Column.feed_intersection_iff \
+  FormalChem.ChemicalEngineering.McCabeThiele.Column.operating_rect FormalChem.ChemicalEngineering.McCabeThiele.Column.operating_strip FormalChem.ChemicalEngineering.McCabeThiele.Column.feed_pinch \
+  FormalChem.ChemicalEngineering.McCabeThiele.Column.feed_below_iff FormalChem.ChemicalEngineering.McCabeThiele.Column.rect_below_iff FormalChem.ChemicalEngineering.McCabeThiele.Column.feed_pinch_fixed \
+  FormalChem.ChemicalEngineering.McCabeThiele.Column.first_contact FormalChem.ChemicalEngineering.McCabeThiele.Column.reaches_iff FormalChem.ChemicalEngineering.McCabeThiele.Column.stageCount_spec \
+  FormalChem.ChemicalEngineering.McCabeThiele.Column.stageCount_le_iff FormalChem.ChemicalEngineering.McCabeThiele.Column.traj_strictAnti_R FormalChem.ChemicalEngineering.McCabeThiele.Column.stageCount_antitone \
+  FormalChem.ChemicalEngineering.McCabeThiele.Column.operating_total FormalChem.ChemicalEngineering.McCabeThiele.Column.total_step FormalChem.ChemicalEngineering.McCabeThiele.Column.total_odds \
+  FormalChem.ChemicalEngineering.McCabeThiele.Column.fenske_equations FormalChem.ChemicalEngineering.McCabeThiele.Column.total_reaches_iff FormalChem.ChemicalEngineering.McCabeThiele.Column.total_strictly_below_iff \
+  FormalChem.ChemicalEngineering.McCabeThiele.Column.stageCount_ge_fenske FormalChem.ChemicalEngineering.McCabeThiele.Column.traj_continuousAt_reflux FormalChem.ChemicalEngineering.McCabeThiele.Column.tendsto_traj_total \
+  FormalChem.ChemicalEngineering.McCabeThiele.Column.eventually_stageCount_eq_fenske FormalChem.ChemicalEngineering.McCabeThiele.Column.integral_total_reflux_boundary
+```
+
+### SA-M5-W27-DrudeConductivity-v1
+
+```yaml
+record_id: SA-M5-W27-DrudeConductivity-v1
+audit_kind: catalog_entry
+entry_id: M5-W27-DrudeConductivity
+module: FormalChem/MaterialsAndSolidState/DrudeConductivity.lean
+watched_files:
+- FormalChem/MaterialsAndSolidState/DrudeConductivity.lean
+- FormalChem/MaterialsAndSolidState/SolidStateDiffusion.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 29
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.steady_velocity_iff
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.drift_speed
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.steady_current
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.dc_scaling
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.dc_pos
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.velocity_formula
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.velocity_ivp_iff
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.field_off_ivp_iff
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.velocity_tendsto
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.field_off_decay
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.harmonic_ode_iff
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.harmonic_current
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_parts
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_re_pos
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_at_zero
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_tendsto_dc
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_tendsto_atTop
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.plasma_frequency_pos
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.plasma_frequency_sq
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.damped_dielectric_from_conductivity
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.dielectric_neg_iff
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.dielectric_at_plasma
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.dielectric_mem_unit_iff
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.dielectric_tendsto_one
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.refractive_index_below
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.reflectivity_below_plasma
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.reflectivity_above_plasma
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.einstein_relation
+- FormalChem.MaterialsAndSolidState.DrudeConductivity.einstein_heat_equation
+```
+
+- **`checks.symbol`**：`formalization.yaml:10112`，29/29 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/DrudeConductivity.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。
+- **`checks.premises`**：`DrudeConductivity.lean:86` 的双向初值问题提供任意初速的显式解，`DrudeConductivity.lean:135` 的谐响应分母实部为 1。对 `DrudeConductivity.lean:307` 取 q=τ=m=k=T=E=D=1、c(x)=exp x，非零梯度、局部 Boltzmann 平衡和零净流同时成立。`DrudeConductivity.lean:319` 的另一条演化浓度只有其总导数函数的可微性，继承 `FormalChem/MaterialsAndSolidState/SolidStateDiffusion.lean:55` 的退化例。
+- **`checks.strength`**：`DrudeConductivity.lean:26`、`DrudeConductivity.lean:28`、`DrudeConductivity.lean:30` 将带符号漂移、正迁移率与 q² 电导区分；`DrudeConductivity.lean:119`、`DrudeConductivity.lean:121`、`DrudeConductivity.lean:163`、`DrudeConductivity.lean:208` 符合 exp(−iωt) 约定。`DrudeConductivity.lean:255`、`DrudeConductivity.lean:277`、`DrudeConductivity.lean:281` 从无碰撞介电函数和正常入射 Fresnel 公式证明阈值两侧反射率。`DrudeConductivity.lean:307` 的独立平衡条件消去非零梯度得 D=μkT/|q|，并未把系数结论作为前提。
+- **`boundaries`**：单弛豫时间经典载流子。反射率定理针对真空界面、正常入射及无碰撞模型；热方程的物理应用需给演化浓度取光滑空间剖面。 `yaml
+- **`evidence`**：目录条目 `M5-W27-DrudeConductivity`（`Drude model and metallic conduction`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.DrudeConductivity \
+  FormalChem.MaterialsAndSolidState.DrudeConductivity.steady_velocity_iff FormalChem.MaterialsAndSolidState.DrudeConductivity.drift_speed FormalChem.MaterialsAndSolidState.DrudeConductivity.steady_current \
+  FormalChem.MaterialsAndSolidState.DrudeConductivity.dc_scaling FormalChem.MaterialsAndSolidState.DrudeConductivity.dc_pos FormalChem.MaterialsAndSolidState.DrudeConductivity.velocity_formula \
+  FormalChem.MaterialsAndSolidState.DrudeConductivity.velocity_ivp_iff FormalChem.MaterialsAndSolidState.DrudeConductivity.field_off_ivp_iff FormalChem.MaterialsAndSolidState.DrudeConductivity.velocity_tendsto \
+  FormalChem.MaterialsAndSolidState.DrudeConductivity.field_off_decay FormalChem.MaterialsAndSolidState.DrudeConductivity.harmonic_ode_iff FormalChem.MaterialsAndSolidState.DrudeConductivity.harmonic_current \
+  FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_parts FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_re_pos FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_at_zero \
+  FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_tendsto_dc FormalChem.MaterialsAndSolidState.DrudeConductivity.ac_tendsto_atTop FormalChem.MaterialsAndSolidState.DrudeConductivity.plasma_frequency_pos \
+  FormalChem.MaterialsAndSolidState.DrudeConductivity.plasma_frequency_sq FormalChem.MaterialsAndSolidState.DrudeConductivity.damped_dielectric_from_conductivity FormalChem.MaterialsAndSolidState.DrudeConductivity.dielectric_neg_iff \
+  FormalChem.MaterialsAndSolidState.DrudeConductivity.dielectric_at_plasma FormalChem.MaterialsAndSolidState.DrudeConductivity.dielectric_mem_unit_iff FormalChem.MaterialsAndSolidState.DrudeConductivity.dielectric_tendsto_one \
+  FormalChem.MaterialsAndSolidState.DrudeConductivity.refractive_index_below FormalChem.MaterialsAndSolidState.DrudeConductivity.reflectivity_below_plasma FormalChem.MaterialsAndSolidState.DrudeConductivity.reflectivity_above_plasma \
+  FormalChem.MaterialsAndSolidState.DrudeConductivity.einstein_relation FormalChem.MaterialsAndSolidState.DrudeConductivity.einstein_heat_equation
+```
+
+### SA-M5-W27-VirialTheorem-v1
+
+```yaml
+record_id: SA-M5-W27-VirialTheorem-v1
+audit_kind: catalog_entry
+entry_id: M5-W27-VirialTheorem
+module: FormalChem/QuantumChemistry/VirialTheorem.lean
+watched_files:
+- Chemlib/QuantumChemistry/PerturbationSeries.lean
+- FormalChem/QuantumChemistry/VirialTheorem.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.QuantumChemistry.VirialTheorem.scaledEnergy_hasDerivAt
+- FormalChem.QuantumChemistry.VirialTheorem.homogeneous_virial
+- FormalChem.QuantumChemistry.VirialTheorem.eigenstate_commutator
+- FormalChem.QuantumChemistry.VirialTheorem.dilation_energy_derivative
+- FormalChem.QuantumChemistry.VirialTheorem.eigenstate_virial
+- FormalChem.QuantumChemistry.VirialTheorem.normalized_eigenstate_virial
+- FormalChem.QuantumChemistry.VirialTheorem.perturbation_commutator_stationary
+- FormalChem.QuantumChemistry.VirialTheorem.coulomb_identities
+- FormalChem.QuantumChemistry.VirialTheorem.coulomb_bound_state
+- FormalChem.QuantumChemistry.VirialTheorem.harmonic_identities
+- FormalChem.QuantumChemistry.VirialTheorem.coulomb_scaling_minimum
+- FormalChem.QuantumChemistry.VirialTheorem.compress_mass
+- FormalChem.QuantumChemistry.VirialTheorem.compress_kinetic
+- FormalChem.QuantumChemistry.VirialTheorem.compress_potential
+- FormalChem.QuantumChemistry.VirialTheorem.compress_energy
+- FormalChem.QuantumChemistry.VirialTheorem.compression_minimum_virial
+- FormalChem.QuantumChemistry.VirialTheorem.coulomb_trial_optimum
+- FormalChem.QuantumChemistry.VirialTheorem.radial_moment
+- FormalChem.QuantumChemistry.VirialTheorem.orbital_normalized
+- FormalChem.QuantumChemistry.VirialTheorem.orbital_memLp
+- FormalChem.QuantumChemistry.VirialTheorem.orbital_kinetic
+- FormalChem.QuantumChemistry.VirialTheorem.orbital_potential
+- FormalChem.QuantumChemistry.VirialTheorem.hydrogenic_minimum
+```
+
+- **`checks.symbol`**：23/23 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`VirialTheorem.lean:62`、`VirialTheorem.lean:80` 需要伸缩路径 u、反对称生成元、u 和 H∘u 在单位尺度的导数及对每个正尺度的期望值伸缩律。`VirialTheorem.lean:221` 另取压缩方向局部极小；`VirialTheorem.lean:232` 采用归一化与严格能量符号。`VirialTheorem.lean:286`、`VirialTheorem.lean:309`、`VirialTheorem.lean:318` 给出非零的有限能量实例。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：对齐 `formalization.yaml` 备注与 `VirialTheorem.lean:42,80`：抽象对易子位力定理作用于同一内积空间上的线性自映射，未将无界 Coulomb Schrödinger 算子及其定义域接入这些假设。 目录说明只列平方可积 Coulomb 本征函数及生成元定义域。`VirialTheorem.lean:42`、`VirialTheorem.lean:80` 的算子是同一内积空间上的线性自映射，源码没有把具有所述定义域的 Coulomb Schrödinger 算子及其一般本征态接到这些假设。`VirialTheorem.lean:168` 使用经典 fderiv 的总积分；`VirialTheorem.lean:336` 的极小化只遍历指数 ζ。系数 2T+V=0 与氢型数值均正确。
+- **`boundaries`**：抽象本征态的条件性维里恒等式、三维单中心伸缩及氢型试探族。一般 Coulomb 本征态的算子域与正则性仍需另行建立。 **最小修订**　在目录标题和 notes 明列模型的路径导数与能量伸缩假设，注明具体 Coulomb 实例的态族。若保留一般本征态范围，需要补上算子域到这些假设的定理。
+- **`evidence`**：目录条目 `M5-W27-VirialTheorem`（`Virial theorem for Coulombic eigenstates`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.VirialTheorem \
+  FormalChem.QuantumChemistry.VirialTheorem.scaledEnergy_hasDerivAt FormalChem.QuantumChemistry.VirialTheorem.homogeneous_virial FormalChem.QuantumChemistry.VirialTheorem.eigenstate_commutator \
+  FormalChem.QuantumChemistry.VirialTheorem.dilation_energy_derivative FormalChem.QuantumChemistry.VirialTheorem.eigenstate_virial FormalChem.QuantumChemistry.VirialTheorem.normalized_eigenstate_virial \
+  FormalChem.QuantumChemistry.VirialTheorem.perturbation_commutator_stationary FormalChem.QuantumChemistry.VirialTheorem.coulomb_identities FormalChem.QuantumChemistry.VirialTheorem.coulomb_bound_state \
+  FormalChem.QuantumChemistry.VirialTheorem.harmonic_identities FormalChem.QuantumChemistry.VirialTheorem.coulomb_scaling_minimum FormalChem.QuantumChemistry.VirialTheorem.compress_mass \
+  FormalChem.QuantumChemistry.VirialTheorem.compress_kinetic FormalChem.QuantumChemistry.VirialTheorem.compress_potential FormalChem.QuantumChemistry.VirialTheorem.compress_energy \
+  FormalChem.QuantumChemistry.VirialTheorem.compression_minimum_virial FormalChem.QuantumChemistry.VirialTheorem.coulomb_trial_optimum FormalChem.QuantumChemistry.VirialTheorem.radial_moment \
+  FormalChem.QuantumChemistry.VirialTheorem.orbital_normalized FormalChem.QuantumChemistry.VirialTheorem.orbital_memLp FormalChem.QuantumChemistry.VirialTheorem.orbital_kinetic \
+  FormalChem.QuantumChemistry.VirialTheorem.orbital_potential FormalChem.QuantumChemistry.VirialTheorem.hydrogenic_minimum
+```
+
+### SA-M5-W27-MollerPlesset-v1
+
+```yaml
+record_id: SA-M5-W27-MollerPlesset-v1
+audit_kind: catalog_entry
+entry_id: M5-W27-MollerPlesset
+module: FormalChem/QuantumChemistry/MollerPlesset.lean
+watched_files:
+- Chemlib/QuantumChemistry/BrillouinTheorem.lean
+- Chemlib/QuantumChemistry/PerturbationSeries.lean
+- FormalChem/QuantumChemistry/MollerPlesset.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 25
+audited_declarations:
+- FormalChem.QuantumChemistry.MollerPlesset.determinant_normalized
+- FormalChem.QuantumChemistry.MollerPlesset.reference_single_orthogonal
+- FormalChem.QuantumChemistry.MollerPlesset.fock_additive
+- FormalChem.QuantumChemistry.MollerPlesset.determinant_eigenvector
+- FormalChem.QuantumChemistry.MollerPlesset.reference_eigenvalue
+- FormalChem.QuantumChemistry.MollerPlesset.single_eigenvalue
+- FormalChem.QuantumChemistry.MollerPlesset.double_eigenvalue
+- FormalChem.QuantumChemistry.MollerPlesset.reference_ground
+- FormalChem.QuantumChemistry.MollerPlesset.additive_fock_on_slater
+- FormalChem.QuantumChemistry.MollerPlesset.partition
+- FormalChem.QuantumChemistry.MollerPlesset.fock_reference_excited
+- FormalChem.QuantumChemistry.MollerPlesset.fluctuation_reference_excited
+- FormalChem.QuantumChemistry.MollerPlesset.singles_vanish
+- FormalChem.QuantumChemistry.MollerPlesset.doubles_coupling
+- FormalChem.QuantumChemistry.MollerPlesset.higher_vanish
+- FormalChem.QuantumChemistry.MollerPlesset.series_matrices
+- FormalChem.QuantumChemistry.MollerPlesset.zeroth_order
+- FormalChem.QuantumChemistry.MollerPlesset.first_order_hartree_fock
+- FormalChem.QuantumChemistry.MollerPlesset.correlation_integrals
+- FormalChem.QuantumChemistry.MollerPlesset.inactive_second_order
+- FormalChem.QuantumChemistry.MollerPlesset.second_order_mp2
+- FormalChem.QuantumChemistry.MollerPlesset.denominator_negative
+- FormalChem.QuantumChemistry.MollerPlesset.correlation_sign
+- FormalChem.QuantumChemistry.MollerPlesset.mp_expansion
+- FormalChem.QuantumChemistry.MollerPlesset.minimal_basis_witness
+```
+
+- **`checks.symbol`**：25/25 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`MollerPlesset.lean:145–148` 的正隙保证所有激发能高于参考态。`MollerPlesset.lean:170` 继承 Brillouin 的驻定模型并显式加入 canonical、localRow 和 pairEntry；上游单替换规则与驻定性见 `Chemlib/QuantumChemistry/BrillouinTheorem.lean:122`。`MollerPlesset.lean:483` 的四自旋轨道模型给出 −1/2。
+- **`checks.strength`**：`MollerPlesset.lean:215–247` 消去单及高阶激发，`MollerPlesset.lean:312`、`MollerPlesset.lean:339` 使用有序的占据对和虚轨道对，无额外 1/4。`MollerPlesset.lean:368` 与 `MollerPlesset.lean:382` 给出符号和真正局部解析分支的二阶系数。模型接受实自旋轨道及反对称化积分，目录中的限制性闭壳层是适用情形，结构未编码成对空间轨道。
+- **`boundaries`**：有限基、非简并参考态附近的局部扰动展开。分母符号结论依赖正隙，积分与参考行的关系是模型输入。
+- **`evidence`**：目录条目 `M5-W27-MollerPlesset`（`Moller-Plesset second-order correlation energy`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.MollerPlesset \
+  FormalChem.QuantumChemistry.MollerPlesset.determinant_normalized FormalChem.QuantumChemistry.MollerPlesset.reference_single_orthogonal FormalChem.QuantumChemistry.MollerPlesset.fock_additive \
+  FormalChem.QuantumChemistry.MollerPlesset.determinant_eigenvector FormalChem.QuantumChemistry.MollerPlesset.reference_eigenvalue FormalChem.QuantumChemistry.MollerPlesset.single_eigenvalue \
+  FormalChem.QuantumChemistry.MollerPlesset.double_eigenvalue FormalChem.QuantumChemistry.MollerPlesset.reference_ground FormalChem.QuantumChemistry.MollerPlesset.additive_fock_on_slater \
+  FormalChem.QuantumChemistry.MollerPlesset.partition FormalChem.QuantumChemistry.MollerPlesset.fock_reference_excited FormalChem.QuantumChemistry.MollerPlesset.fluctuation_reference_excited \
+  FormalChem.QuantumChemistry.MollerPlesset.singles_vanish FormalChem.QuantumChemistry.MollerPlesset.doubles_coupling FormalChem.QuantumChemistry.MollerPlesset.higher_vanish \
+  FormalChem.QuantumChemistry.MollerPlesset.series_matrices FormalChem.QuantumChemistry.MollerPlesset.zeroth_order FormalChem.QuantumChemistry.MollerPlesset.first_order_hartree_fock \
+  FormalChem.QuantumChemistry.MollerPlesset.correlation_integrals FormalChem.QuantumChemistry.MollerPlesset.inactive_second_order FormalChem.QuantumChemistry.MollerPlesset.second_order_mp2 \
+  FormalChem.QuantumChemistry.MollerPlesset.denominator_negative FormalChem.QuantumChemistry.MollerPlesset.correlation_sign FormalChem.QuantumChemistry.MollerPlesset.mp_expansion \
+  FormalChem.QuantumChemistry.MollerPlesset.minimal_basis_witness
+```
+
+### SA-M5-W27-DebyeModel-v1
+
+```yaml
+record_id: SA-M5-W27-DebyeModel-v1
+audit_kind: catalog_entry
+entry_id: M5-W27-DebyeModel
+module: FormalChem/StatisticalMechanics/DebyeModel.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- FormalChem/StatisticalMechanics/DebyeModel.lean
+- FormalChem/StatisticalMechanics/EinsteinSolid.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 19
+audited_declarations:
+- FormalChem.StatisticalMechanics.DebyeModel.modeCount
+- FormalChem.StatisticalMechanics.DebyeModel.modeCount_eq_iff
+- FormalChem.StatisticalMechanics.DebyeModel.density_normalized
+- FormalChem.StatisticalMechanics.DebyeModel.einstein_mode
+- FormalChem.StatisticalMechanics.DebyeModel.oscillatorCapacity_eq
+- FormalChem.StatisticalMechanics.DebyeModel.kernel_continuous
+- FormalChem.StatisticalMechanics.DebyeModel.kernel_intervalIntegrable
+- FormalChem.StatisticalMechanics.DebyeModel.kernel_quadratic
+- FormalChem.StatisticalMechanics.DebyeModel.heatCapacity_integral
+- FormalChem.StatisticalMechanics.DebyeModel.heatCapacity_bounds
+- FormalChem.StatisticalMechanics.DebyeModel.heatCapacity_strictMono
+- FormalChem.StatisticalMechanics.DebyeModel.kernel_normalized_tendsto
+- FormalChem.StatisticalMechanics.DebyeModel.heatCapacity_tendsto_dulongPetit
+- FormalChem.StatisticalMechanics.DebyeModel.bose_integral
+- FormalChem.StatisticalMechanics.DebyeModel.kernel_integrable
+- FormalChem.StatisticalMechanics.DebyeModel.debye_integral
+- FormalChem.StatisticalMechanics.DebyeModel.heatCapacity_lowTemperature_ratio
+- FormalChem.StatisticalMechanics.DebyeModel.heatCapacity_cubic_law
+- FormalChem.StatisticalMechanics.DebyeModel.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：19/19 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/DebyeModel.lean`，命名空间 `FormalChem.StatisticalMechanics.DebyeModel`。
+- **`checks.premises`**：`DebyeModel.lean:30–41` 对 N,V,声速,ℏ,k 取正、给出实例。`DebyeModel.lean:77` 从 3N 模归一化唯一确定截止角频率。`DebyeModel.lean:99–122` 引用 `EinsteinSolid.lean:171` 的正频单模公式并处理零点，`DebyeModel.lean:159–166` 检查可去奇点，`DebyeModel.lean:443` 证明正半轴可积。
+- **`checks.strength`**：`DebyeModel.lean:212` 从频带积分作无量纲变量代换；`DebyeModel.lean:273`、`DebyeModel.lean:288`、`DebyeModel.lean:324` 证明容量上界、严格单调和高温极限。`DebyeModel.lean:353`、`DebyeModel.lean:452` 实际求得 Bose 积分与 Debye 积分，`DebyeModel.lean:472` 得到 C/(T/ΘD)³→12π⁴Nk/5。
+- **`boundaries`**：三个同声速的各向同性线性声学支，锐截止，正温度。结果依赖连续声子态密度和谐振子模热容。
+- **`evidence`**：目录条目 `M5-W27-DebyeModel`（`Debye model, phonon density of states and the low-temperature T-cubed law`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.DebyeModel \
+  FormalChem.StatisticalMechanics.DebyeModel.modeCount FormalChem.StatisticalMechanics.DebyeModel.modeCount_eq_iff FormalChem.StatisticalMechanics.DebyeModel.density_normalized \
+  FormalChem.StatisticalMechanics.DebyeModel.einstein_mode FormalChem.StatisticalMechanics.DebyeModel.oscillatorCapacity_eq FormalChem.StatisticalMechanics.DebyeModel.kernel_continuous \
+  FormalChem.StatisticalMechanics.DebyeModel.kernel_intervalIntegrable FormalChem.StatisticalMechanics.DebyeModel.kernel_quadratic FormalChem.StatisticalMechanics.DebyeModel.heatCapacity_integral \
+  FormalChem.StatisticalMechanics.DebyeModel.heatCapacity_bounds FormalChem.StatisticalMechanics.DebyeModel.heatCapacity_strictMono FormalChem.StatisticalMechanics.DebyeModel.kernel_normalized_tendsto \
+  FormalChem.StatisticalMechanics.DebyeModel.heatCapacity_tendsto_dulongPetit FormalChem.StatisticalMechanics.DebyeModel.bose_integral FormalChem.StatisticalMechanics.DebyeModel.kernel_integrable \
+  FormalChem.StatisticalMechanics.DebyeModel.debye_integral FormalChem.StatisticalMechanics.DebyeModel.heatCapacity_lowTemperature_ratio FormalChem.StatisticalMechanics.DebyeModel.heatCapacity_cubic_law \
+  FormalChem.StatisticalMechanics.DebyeModel.modelAssumptions_nonempty
+```
+
+### SA-M5-W27-TransferMatrix-v1
+
+```yaml
+record_id: SA-M5-W27-TransferMatrix-v1
+audit_kind: catalog_entry
+entry_id: M5-W27-TransferMatrix
+module: FormalChem/StatisticalMechanics/TransferMatrix.lean
+watched_files:
+- Chemlib/Foundations/PerronFrobenius.lean
+- Chemlib/StatisticalMechanics/IsingChain.lean
+- FormalChem/StatisticalMechanics/TransferMatrix.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.StatisticalMechanics.TransferMatrix.path_sum
+- FormalChem.StatisticalMechanics.TransferMatrix.partition_trace
+- FormalChem.StatisticalMechanics.TransferMatrix.boltzmann_partition_trace
+- FormalChem.StatisticalMechanics.TransferMatrix.ising_partition
+- FormalChem.StatisticalMechanics.TransferMatrix.perron_thermodynamic_limit
+- FormalChem.StatisticalMechanics.TransferMatrix.boltzmann_free_energy
+- FormalChem.StatisticalMechanics.TransferMatrix.twoPoint_trace
+- FormalChem.StatisticalMechanics.TransferMatrix.twoPoint_configuration_sum
+- FormalChem.StatisticalMechanics.TransferMatrix.symmetric_resolution
+- FormalChem.StatisticalMechanics.TransferMatrix.partition_spectral_remainder
+- FormalChem.StatisticalMechanics.TransferMatrix.twoPoint_spectral
+- FormalChem.StatisticalMechanics.TransferMatrix.connected_limit
+- FormalChem.StatisticalMechanics.TransferMatrix.connected_bound
+- FormalChem.StatisticalMechanics.TransferMatrix.connected_parity_amplitude
+- FormalChem.StatisticalMechanics.TransferMatrix.correlation_length_of_parity_amplitudes
+- FormalChem.StatisticalMechanics.TransferMatrix.correlation_length_rate
+- FormalChem.StatisticalMechanics.TransferMatrix.ising_eigenvalues
+- FormalChem.StatisticalMechanics.TransferMatrix.ising_resolution
+- FormalChem.StatisticalMechanics.TransferMatrix.ising_spin_coupling
+- FormalChem.StatisticalMechanics.TransferMatrix.ising_connected
+- FormalChem.StatisticalMechanics.TransferMatrix.ising_correlation_length
+```
+
+- **`checks.symbol`**：21/21 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/TransferMatrix.lean`，命名空间 `FormalChem.StatisticalMechanics.TransferMatrix`。
+- **`checks.premises`**：`TransferMatrix.lean:167–190` 使用 q≠0、逐元严格正，Boltzmann 权自动满足。`PerronFrobenius.lean:566–575` 的正幂条件可取一次幂；该依赖中谱半径的上确界在 `PerronFrobenius.lean:295–316` 有实际谱点和上下界。恒定零键能即非空例。`TransferMatrix.lean:512`、`TransferMatrix.lean:543` 另要求可见次模与无完全相消。
+- **`checks.strength`**：`TransferMatrix.lean:27–69` 从周期自旋构型得到 Tr(T^(n+1))；`TransferMatrix.lean:167`、`TransferMatrix.lean:190` 得到几何误差界和 −log(p)/β。`TransferMatrix.lean:315`、`TransferMatrix.lean:436` 的关联谱分解使用实正交本征基；`TransferMatrix.lean:604–630` 用 `IsingChain.lean:94`、120、122 的零场实例计算 tanh(βJ)^r 及 ξ。
+- **`boundaries`**：有限态一维周期链。自由能定理覆盖非对称的逐元正矩阵，正交谱展开及关联长度定理有各自更强的假设。
+- **`evidence`**：目录条目 `M5-W27-TransferMatrix`（`Transfer matrix method and the Perron-Frobenius free energy density`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.TransferMatrix \
+  FormalChem.StatisticalMechanics.TransferMatrix.path_sum FormalChem.StatisticalMechanics.TransferMatrix.partition_trace FormalChem.StatisticalMechanics.TransferMatrix.boltzmann_partition_trace \
+  FormalChem.StatisticalMechanics.TransferMatrix.ising_partition FormalChem.StatisticalMechanics.TransferMatrix.perron_thermodynamic_limit FormalChem.StatisticalMechanics.TransferMatrix.boltzmann_free_energy \
+  FormalChem.StatisticalMechanics.TransferMatrix.twoPoint_trace FormalChem.StatisticalMechanics.TransferMatrix.twoPoint_configuration_sum FormalChem.StatisticalMechanics.TransferMatrix.symmetric_resolution \
+  FormalChem.StatisticalMechanics.TransferMatrix.partition_spectral_remainder FormalChem.StatisticalMechanics.TransferMatrix.twoPoint_spectral FormalChem.StatisticalMechanics.TransferMatrix.connected_limit \
+  FormalChem.StatisticalMechanics.TransferMatrix.connected_bound FormalChem.StatisticalMechanics.TransferMatrix.connected_parity_amplitude FormalChem.StatisticalMechanics.TransferMatrix.correlation_length_of_parity_amplitudes \
+  FormalChem.StatisticalMechanics.TransferMatrix.correlation_length_rate FormalChem.StatisticalMechanics.TransferMatrix.ising_eigenvalues FormalChem.StatisticalMechanics.TransferMatrix.ising_resolution \
+  FormalChem.StatisticalMechanics.TransferMatrix.ising_spin_coupling FormalChem.StatisticalMechanics.TransferMatrix.ising_connected FormalChem.StatisticalMechanics.TransferMatrix.ising_correlation_length
+```
+
+### SA-M5-W27-LeChatelierBraun-v1
+
+```yaml
+record_id: SA-M5-W27-LeChatelierBraun-v1
+audit_kind: catalog_entry
+entry_id: M5-W27-LeChatelierBraun
+module: FormalChem/Thermodynamics/LeChatelierBraun.lean
+watched_files:
+- FormalChem/Thermodynamics/HeatCapacityRelations.lean
+- FormalChem/Thermodynamics/LeChatelierBraun.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.Thermodynamics.LeChatelierBraun.susceptibility_posDef
+- FormalChem.Thermodynamics.LeChatelierBraun.susceptibility_posSemidef
+- FormalChem.Thermodynamics.LeChatelierBraun.semidefinite_response
+- FormalChem.Thermodynamics.LeChatelierBraun.extensive_response
+- FormalChem.Thermodynamics.LeChatelierBraun.potential_response
+- FormalChem.Thermodynamics.LeChatelierBraun.single_force_response
+- FormalChem.Thermodynamics.LeChatelierBraun.response_work_pos
+- FormalChem.Thermodynamics.LeChatelierBraun.relaxed_force
+- FormalChem.Thermodynamics.LeChatelierBraun.relaxed_stiffness_bounds
+- FormalChem.Thermodynamics.LeChatelierBraun.stiffness_drop_pos_iff
+- FormalChem.Thermodynamics.LeChatelierBraun.relaxed_stiffness_lt
+- FormalChem.Thermodynamics.LeChatelierBraun.stiffness_drop_posDef
+- FormalChem.Thermodynamics.LeChatelierBraun.susceptibility_block
+- FormalChem.Thermodynamics.LeChatelierBraun.relaxed_susceptibility_bounds
+- FormalChem.Thermodynamics.LeChatelierBraun.responseMatrix_posDef_iff
+- FormalChem.Thermodynamics.LeChatelierBraun.two_coordinate_bounds
+- FormalChem.Thermodynamics.LeChatelierBraun.heatCapacity_schur
+- FormalChem.Thermodynamics.LeChatelierBraun.heatCapacity_difference_nonneg
+- FormalChem.Thermodynamics.LeChatelierBraun.compressibility_schur
+- FormalChem.Thermodynamics.LeChatelierBraun.compressibility_difference_nonneg
+```
+
+- **`checks.symbol`**：20/20 个注册 FQN 与 `FormalChem/Thermodynamics/LeChatelierBraun.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:10323`。
+- **`checks.premises`**：`LeChatelierBraun.lean:64` 要求 C² 势及正定能量 Hessian。例如 `LeChatelierBraun.lean:193` 的 a=d=2、b=1 满足正定且有耦合。`LeChatelierBraun.lean:39` 对奇异半正定矩阵只给形式逆的性质，`LeChatelierBraun.lean:21` 已说明总化约定。
+- **`checks.strength`**：`LeChatelierBraun.lean:96`、`LeChatelierBraun.lean:115`、`LeChatelierBraun.lean:124`、`LeChatelierBraun.lean:145`、`LeChatelierBraun.lean:159` 证明松弛刚度的 Schur 差、逐方向严格条件和逆响应序。formalization.yaml:10330 以熵凹描述模型，源码 `LeChatelierBraun.lean:9–12` 实际使用能量曲率正定。单有熵凹不能推出这些可逆性与严格性。
+- **`boundaries`**：稳定平衡附近的有限维正则线性响应。非零耦合保证半正定差非零，每个非零方向都有严格下降还需 Bᵀ 单射。
+- **`evidence`**：目录条目 `M5-W27-LeChatelierBraun`（`Le Chatelier-Braun response of stable equilibria`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.LeChatelierBraun \
+  FormalChem.Thermodynamics.LeChatelierBraun.susceptibility_posDef FormalChem.Thermodynamics.LeChatelierBraun.susceptibility_posSemidef FormalChem.Thermodynamics.LeChatelierBraun.semidefinite_response \
+  FormalChem.Thermodynamics.LeChatelierBraun.extensive_response FormalChem.Thermodynamics.LeChatelierBraun.potential_response FormalChem.Thermodynamics.LeChatelierBraun.single_force_response \
+  FormalChem.Thermodynamics.LeChatelierBraun.response_work_pos FormalChem.Thermodynamics.LeChatelierBraun.relaxed_force FormalChem.Thermodynamics.LeChatelierBraun.relaxed_stiffness_bounds \
+  FormalChem.Thermodynamics.LeChatelierBraun.stiffness_drop_pos_iff FormalChem.Thermodynamics.LeChatelierBraun.relaxed_stiffness_lt FormalChem.Thermodynamics.LeChatelierBraun.stiffness_drop_posDef \
+  FormalChem.Thermodynamics.LeChatelierBraun.susceptibility_block FormalChem.Thermodynamics.LeChatelierBraun.relaxed_susceptibility_bounds FormalChem.Thermodynamics.LeChatelierBraun.responseMatrix_posDef_iff \
+  FormalChem.Thermodynamics.LeChatelierBraun.two_coordinate_bounds FormalChem.Thermodynamics.LeChatelierBraun.heatCapacity_schur FormalChem.Thermodynamics.LeChatelierBraun.heatCapacity_difference_nonneg \
+  FormalChem.Thermodynamics.LeChatelierBraun.compressibility_schur FormalChem.Thermodynamics.LeChatelierBraun.compressibility_difference_nonneg
+```
+
+### SA-M5-W28-KuboLinearResponse-v1
+
+```yaml
+record_id: SA-M5-W28-KuboLinearResponse-v1
+audit_kind: catalog_entry
+entry_id: M5-W28-KuboLinearResponse
+module: FormalChem/StatisticalMechanics/KuboLinearResponse.lean
+watched_files:
+- FormalChem/StatisticalMechanics/BrownianLangevin.lean
+- FormalChem/StatisticalMechanics/KuboLinearResponse.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 33
+audited_declarations:
+- FormalChem.StatisticalMechanics.KuboLinearResponse.retarded_before
+- FormalChem.StatisticalMechanics.KuboLinearResponse.response_history
+- FormalChem.StatisticalMechanics.KuboLinearResponse.response_linear
+- FormalChem.StatisticalMechanics.KuboLinearResponse.response_causal
+- FormalChem.StatisticalMechanics.KuboLinearResponse.response_translate
+- FormalChem.StatisticalMechanics.KuboLinearResponse.response_step
+- FormalChem.StatisticalMechanics.KuboLinearResponse.relaxation_derivative
+- FormalChem.StatisticalMechanics.KuboLinearResponse.relaxation_derivative_at_switch
+- FormalChem.StatisticalMechanics.KuboLinearResponse.inverseTemperature_pos
+- FormalChem.StatisticalMechanics.KuboLinearResponse.classical_fdt
+- FormalChem.StatisticalMechanics.KuboLinearResponse.classical_relaxation
+- FormalChem.StatisticalMechanics.KuboLinearResponse.static_susceptibility
+- FormalChem.StatisticalMechanics.KuboLinearResponse.onsager_regression
+- FormalChem.StatisticalMechanics.KuboLinearResponse.normalized_regression
+- FormalChem.StatisticalMechanics.KuboLinearResponse.stationary_flux_response
+- FormalChem.StatisticalMechanics.KuboLinearResponse.equilibrium_history_response
+- FormalChem.StatisticalMechanics.KuboLinearResponse.gibbs_step_derivative
+- FormalChem.StatisticalMechanics.KuboLinearResponse.gibbs_step_response
+- FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_zero
+- FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_hermitian
+- FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_parity
+- FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_real
+- FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_imag
+- FormalChem.StatisticalMechanics.KuboLinearResponse.even_power_spectrum
+- FormalChem.StatisticalMechanics.KuboLinearResponse.frequency_fdt
+- FormalChem.StatisticalMechanics.KuboLinearResponse.debye_classical_kernel
+- FormalChem.StatisticalMechanics.KuboLinearResponse.debye_relaxation
+- FormalChem.StatisticalMechanics.KuboLinearResponse.debye_susceptibility
+- FormalChem.StatisticalMechanics.KuboLinearResponse.debye_components
+- FormalChem.StatisticalMechanics.KuboLinearResponse.debye_loss_peak
+- FormalChem.StatisticalMechanics.KuboLinearResponse.debye_sum_rule
+- FormalChem.StatisticalMechanics.KuboLinearResponse.ou_mobility
+- FormalChem.StatisticalMechanics.KuboLinearResponse.einstein_kubo
+```
+
+- **`checks.symbol`**：33/33 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/KuboLinearResponse.lean`，命名空间 `FormalChem.StatisticalMechanics.KuboLinearResponse`。
+- **`checks.premises`**：`KuboLinearResponse.lean:102–110` 对相关函数提出正 β、半轴连续、正滞后导数、衰减和斜率可积；`KuboLinearResponse.lean:336` 的 β=γ=v=1 给出非零实例。`KuboLinearResponse.lean:35`、`KuboLinearResponse.lean:174`、`KuboLinearResponse.lean:295` 对线性拆分、交换积分、频域 FDT 分别要求可积性。无可积假设的 `KuboLinearResponse.lean:26`、`KuboLinearResponse.lean:252` 等恒等式应按总化积分解释。
+- **`checks.strength`**：`KuboLinearResponse.lean:112–117` 定义核为 −βC′ 后得到时域式，不能单凭该式从任意动力学导出响应。`KuboLinearResponse.lean:206`、`KuboLinearResponse.lean:227` 对有限概率空间上归一化的 Gibbs 倾斜真正求导，`KuboLinearResponse.lean:155` 用平稳 L² 配对与可微性，`KuboLinearResponse.lean:295` 另假设偶相关。`KuboLinearResponse.lean:392–403` 的 +iωt 给出 g−iω 分母及正频正耗散，`KuboLinearResponse.lean:439–448` 与 `BrownianLangevin.lean:50–73` 的约定一致。
+- **`boundaries`**：经典因果线性响应，正滞后取观测时间减扰动时间。具体联系来自有限态 Gibbs 制备或给定的平稳相关假设，Debye 模使用指数衰减。
+- **`evidence`**：目录条目 `M5-W28-KuboLinearResponse`（`Kubo linear response and equilibrium correlation functions`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.KuboLinearResponse \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.retarded_before FormalChem.StatisticalMechanics.KuboLinearResponse.response_history FormalChem.StatisticalMechanics.KuboLinearResponse.response_linear \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.response_causal FormalChem.StatisticalMechanics.KuboLinearResponse.response_translate FormalChem.StatisticalMechanics.KuboLinearResponse.response_step \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.relaxation_derivative FormalChem.StatisticalMechanics.KuboLinearResponse.relaxation_derivative_at_switch FormalChem.StatisticalMechanics.KuboLinearResponse.inverseTemperature_pos \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.classical_fdt FormalChem.StatisticalMechanics.KuboLinearResponse.classical_relaxation FormalChem.StatisticalMechanics.KuboLinearResponse.static_susceptibility \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.onsager_regression FormalChem.StatisticalMechanics.KuboLinearResponse.normalized_regression FormalChem.StatisticalMechanics.KuboLinearResponse.stationary_flux_response \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.equilibrium_history_response FormalChem.StatisticalMechanics.KuboLinearResponse.gibbs_step_derivative FormalChem.StatisticalMechanics.KuboLinearResponse.gibbs_step_response \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_zero FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_hermitian FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_parity \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_real FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_imag FormalChem.StatisticalMechanics.KuboLinearResponse.even_power_spectrum \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.frequency_fdt FormalChem.StatisticalMechanics.KuboLinearResponse.debye_classical_kernel FormalChem.StatisticalMechanics.KuboLinearResponse.debye_relaxation \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.debye_susceptibility FormalChem.StatisticalMechanics.KuboLinearResponse.debye_components FormalChem.StatisticalMechanics.KuboLinearResponse.debye_loss_peak \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.debye_sum_rule FormalChem.StatisticalMechanics.KuboLinearResponse.ou_mobility FormalChem.StatisticalMechanics.KuboLinearResponse.einstein_kubo
+```
+
+### SA-M5-W28-LiquidJunction-v1
+
+```yaml
+record_id: SA-M5-W28-LiquidJunction-v1
+audit_kind: catalog_entry
+entry_id: M5-W28-LiquidJunction
+module: FormalChem/Electrochemistry/LiquidJunction.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- FormalChem/Electrochemistry/LiquidJunction.lean
+- FormalChem/Electrochemistry/NernstPlanck.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 28
+audited_declarations:
+- FormalChem.Electrochemistry.LiquidJunction.strength_pos
+- FormalChem.Electrochemistry.LiquidJunction.transport_pos_sum
+- FormalChem.Electrochemistry.LiquidJunction.weightedSlope_eq
+- FormalChem.Electrochemistry.LiquidJunction.gradient_of_zero_current
+- FormalChem.Electrochemistry.LiquidJunction.local_log_gradient
+- FormalChem.Electrochemistry.LiquidJunction.potential_difference
+- FormalChem.Electrochemistry.LiquidJunction.junction_uniform
+- FormalChem.Electrochemistry.LiquidJunction.junction_reverse_orientation
+- FormalChem.Electrochemistry.LiquidJunction.junction_reverse_path
+- FormalChem.Electrochemistry.LiquidJunction.mix_electroneutral
+- FormalChem.Electrochemistry.LiquidJunction.integral_affine_reciprocal
+- FormalChem.Electrochemistry.LiquidJunction.logFactor_limit
+- FormalChem.Electrochemistry.LiquidJunction.junction_mix_eq_henderson
+- FormalChem.Electrochemistry.LiquidJunction.henderson_unequal
+- FormalChem.Electrochemistry.LiquidJunction.henderson_equal
+- FormalChem.Electrochemistry.LiquidJunction.henderson_limit
+- FormalChem.Electrochemistry.LiquidJunction.henderson_identical
+- FormalChem.Electrochemistry.LiquidJunction.henderson_swap
+- FormalChem.Electrochemistry.LiquidJunction.junction_constant_transport
+- FormalChem.Electrochemistry.LiquidJunction.junction_identical_of_constant_transport
+- FormalChem.Electrochemistry.LiquidJunction.transport_scaled
+- FormalChem.Electrochemistry.LiquidJunction.junction_fixed_stoichiometry
+- FormalChem.Electrochemistry.LiquidJunction.binary_electroneutral
+- FormalChem.Electrochemistry.LiquidJunction.binary_junction
+- FormalChem.Electrochemistry.LiquidJunction.binary_one_one
+- FormalChem.Electrochemistry.LiquidJunction.binary_one_one_diffusivity
+- FormalChem.Electrochemistry.LiquidJunction.binary_equal_diffusivities
+- FormalChem.Electrochemistry.LiquidJunction.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：28/28 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:10541`，模块见 `LiquidJunction.lean:62`。
+- **`checks.premises`**：LiquidJunction.lean:35–39、62、83要求有限非空离子集、非零带符号价数、正扩散率与正浓度。LiquidJunction.lean:351给出 ±1、D=2 与1的实例；在 x∈[0,1] 取两浓度 1+x，则取 φ(x)=−(RT/3F)log(1+x) 可实现零电流与非零电位差。LiquidJunction.lean:114–121显式要求相应可微性与导数可积性。
+- **`checks.strength`**：LiquidJunction.lean:55–60、83、100、114从 NernstPlanck.lean:55、157 的通量与权重导出右减左的热电压乘带符号对数积分。LiquidJunction.lean:156、188、206、215、237以线性混合路径积分，端点相等时给出对数差商的连续值。固定输运数另有LiquidJunction.lean:264假设。可取三种离子 z=(1,1,−1)、D=(1,1,1)，由 (1,2,3) 线性过渡到 (2,1,3)，总权重恒为6而第一种输运数从1/6变为2/6。
+- **`boundaries`**：一维稀溶液、无流动、零净电流；一般式依赖组成路径。Henderson 封闭式指定线性插值，固定化学计量或相等扩散率的简化另有条件。
+- **`evidence`**：目录条目 `M5-W28-LiquidJunction`（`Liquid junction potential and the Henderson approximation`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.LiquidJunction \
+  FormalChem.Electrochemistry.LiquidJunction.strength_pos FormalChem.Electrochemistry.LiquidJunction.transport_pos_sum FormalChem.Electrochemistry.LiquidJunction.weightedSlope_eq \
+  FormalChem.Electrochemistry.LiquidJunction.gradient_of_zero_current FormalChem.Electrochemistry.LiquidJunction.local_log_gradient FormalChem.Electrochemistry.LiquidJunction.potential_difference \
+  FormalChem.Electrochemistry.LiquidJunction.junction_uniform FormalChem.Electrochemistry.LiquidJunction.junction_reverse_orientation FormalChem.Electrochemistry.LiquidJunction.junction_reverse_path \
+  FormalChem.Electrochemistry.LiquidJunction.mix_electroneutral FormalChem.Electrochemistry.LiquidJunction.integral_affine_reciprocal FormalChem.Electrochemistry.LiquidJunction.logFactor_limit \
+  FormalChem.Electrochemistry.LiquidJunction.junction_mix_eq_henderson FormalChem.Electrochemistry.LiquidJunction.henderson_unequal FormalChem.Electrochemistry.LiquidJunction.henderson_equal \
+  FormalChem.Electrochemistry.LiquidJunction.henderson_limit FormalChem.Electrochemistry.LiquidJunction.henderson_identical FormalChem.Electrochemistry.LiquidJunction.henderson_swap \
+  FormalChem.Electrochemistry.LiquidJunction.junction_constant_transport FormalChem.Electrochemistry.LiquidJunction.junction_identical_of_constant_transport FormalChem.Electrochemistry.LiquidJunction.transport_scaled \
+  FormalChem.Electrochemistry.LiquidJunction.junction_fixed_stoichiometry FormalChem.Electrochemistry.LiquidJunction.binary_electroneutral FormalChem.Electrochemistry.LiquidJunction.binary_junction \
+  FormalChem.Electrochemistry.LiquidJunction.binary_one_one FormalChem.Electrochemistry.LiquidJunction.binary_one_one_diffusivity FormalChem.Electrochemistry.LiquidJunction.binary_equal_diffusivities \
+  FormalChem.Electrochemistry.LiquidJunction.modelAssumptions_nonempty
+```
+
+### SA-M5-W28-HylleraasUndheimMacDonald-v1
+
+```yaml
+record_id: SA-M5-W28-HylleraasUndheimMacDonald-v1
+audit_kind: catalog_entry
+entry_id: M5-W28-HylleraasUndheimMacDonald
+module: FormalChem/QuantumChemistry/HylleraasUndheimMacDonald.lean
+watched_files:
+- Chemlib/Foundations/CourantFischer.lean
+- Chemlib/QuantumChemistry/PerturbationSeries.lean
+- FormalChem/QuantumChemistry/HylleraasUndheimMacDonald.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 13
+audited_declarations:
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.projected_action
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.exact_le_ritz
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.nested_interlacing
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.ritz_monotone
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.hum_interlacing
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.ritz_eq_exact_of_top
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.perturbation_ritz_bound
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.overlap_posDef
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.trial_basis_rayleigh
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.stationary_iff
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.secular_iff_stationary_value
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.chain_hermitian
+- FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.strict_chain_witness
+```
+
+- **`checks.symbol`**：13/13 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`HylleraasUndheimMacDonald.lean:33` 的列满足 PᴴP=I。`HylleraasUndheimMacDonald.lean:146` 从一般列映射单射推出正定重叠，`HylleraasUndheimMacDonald.lean:199` 要求非零系数；`HylleraasUndheimMacDonald.lean:264` 用具体三站点 Hamiltonian 得到严格不等式。
+- **`checks.strength`**：上游 `Chemlib/Foundations/CourantFischer.lean:227` 反转降序索引。`HylleraasUndheimMacDonald.lean:69` 给出真值下界，`HylleraasUndheimMacDonald.lean:91`、`HylleraasUndheimMacDonald.lean:118` 将旧值夹在新值 k 和 k+d 之间，`HylleraasUndheimMacDonald.lean:125` 处理全空间。`HylleraasUndheimMacDonald.lean:226` 将广义世俗方程与驻值等价。
+- **`boundaries`**：真值指同一有限维 Hermitian 矩阵的本征值。试探空间可嵌套，非正交列使用 Gram 度量。
+- **`evidence`**：目录条目 `M5-W28-HylleraasUndheimMacDonald`（`Hylleraas-Undheim-MacDonald interlacing theorem`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.HylleraasUndheimMacDonald \
+  FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.projected_action FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.exact_le_ritz FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.nested_interlacing \
+  FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.ritz_monotone FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.hum_interlacing FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.ritz_eq_exact_of_top \
+  FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.perturbation_ritz_bound FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.overlap_posDef FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.trial_basis_rayleigh \
+  FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.stationary_iff FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.secular_iff_stationary_value FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.chain_hermitian \
+  FormalChem.QuantumChemistry.HylleraasUndheimMacDonald.strict_chain_witness
+```
+
+### SA-M5-W29-HoffmanWielandt-v1
+
+```yaml
+record_id: SA-M5-W29-HoffmanWielandt-v1
+audit_kind: catalog_entry
+entry_id: M5-W29-HoffmanWielandt
+module: FormalChem/Foundations/HoffmanWielandt.lean
+watched_files:
+- FormalChem/Foundations/HoffmanWielandt.lean
+- FormalChem/Foundations/WeylInequalities.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 11
+audited_declarations:
+- FormalChem.Foundations.HoffmanWielandt.overlap_doublyStochastic
+- FormalChem.Foundations.HoffmanWielandt.trace_mul_eq_overlap_sum
+- FormalChem.Foundations.HoffmanWielandt.frobenius_sq_eq_overlap_sum
+- FormalChem.Foundations.HoffmanWielandt.doublyStochastic_rearrangement
+- FormalChem.Foundations.HoffmanWielandt.doublyStochastic_maximum
+- FormalChem.Foundations.HoffmanWielandt.optimal_matching
+- FormalChem.Foundations.HoffmanWielandt.hoffman_wielandt_sq
+- FormalChem.Foundations.HoffmanWielandt.hoffman_wielandt_eq_iff
+- FormalChem.Foundations.HoffmanWielandt.hoffman_wielandt
+- FormalChem.Foundations.HoffmanWielandt.sortedSpectrum_lipschitz
+- FormalChem.Foundations.HoffmanWielandt.weyl_coordinate_bound
+```
+
+- **`checks.symbol`**：11/11 个登记 FQN 的源文件、命名空间与 theorem 名一致。入口及证明模块中七个受限词均为零。模块公开定理集合与登记集合双向相等。
+- **`checks.premises`**：`FormalChem/Foundations/HoffmanWielandt.lean:23–33` 的重叠矩阵取两个酉矩阵；`FormalChem/Foundations/HoffmanWielandt.lean:67` 的谱结论需要 A、B 都自伴。实对角矩阵、重特征值矩阵及不同正交基下的自伴矩阵均可取。一个一维反例已区分普通基和酉基：同一特征空间取基 (1)、(2)，过渡矩阵的模平方为 [4]，不是双随机矩阵。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：在 `formalization.yaml:10718,10724` 标明 Hermitian 矩阵版本，并在目录说明与 `HoffmanWielandt.lean:8–11` 导言中明确正交归一特征基与实谱排序。 `formalization.yaml:10718` 与 `formalization.yaml:10724` 未限定矩阵类，后者直接写“两组特征基”；`FormalChem/Foundations/HoffmanWielandt.lean:6` 限定 Hermitian，但 `FormalChem/Foundations/HoffmanWielandt.lean:8–11` 的叙述也没说明正交归一性。`FormalChem/Foundations/HoffmanWielandt.lean:28–44` 用酉性得双随机性，`FormalChem/Foundations/HoffmanWielandt.lean:108–110` 给出 Frobenius 距离平方恒等式。`FormalChem/Foundations/HoffmanWielandt.lean:197–199`、`FormalChem/Foundations/HoffmanWielandt.lean:215–216` 是实谱排序匹配下界；`FormalChem/Foundations/HoffmanWielandt.lean:229–233` 的等号刻画允许有并列特征值，要求正权置换保序。`FormalChem/Foundations/HoffmanWielandt.lean:273–281` 是有序谱映射的 Lipschitz 界，`FormalChem/Foundations/HoffmanWielandt.lean:288–291` 的逐项界另用算子范数。最小修改是在标题注明 Hermitian 版本，在目录说明和模块导言注明正交归一特征基及实谱排序。
+- **`boundaries`**：有限实对称或复 Hermitian 矩阵。这里的最优排列利用实谱次序；一般复正规矩阵的复谱匹配形式未在此证明。
+- **`evidence`**：目录条目 `M5-W29-HoffmanWielandt`（`Hoffman-Wielandt perturbation bound for eigenvalues`，领域 `Foundations`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.HoffmanWielandt \
+  FormalChem.Foundations.HoffmanWielandt.overlap_doublyStochastic FormalChem.Foundations.HoffmanWielandt.trace_mul_eq_overlap_sum FormalChem.Foundations.HoffmanWielandt.frobenius_sq_eq_overlap_sum \
+  FormalChem.Foundations.HoffmanWielandt.doublyStochastic_rearrangement FormalChem.Foundations.HoffmanWielandt.doublyStochastic_maximum FormalChem.Foundations.HoffmanWielandt.optimal_matching \
+  FormalChem.Foundations.HoffmanWielandt.hoffman_wielandt_sq FormalChem.Foundations.HoffmanWielandt.hoffman_wielandt_eq_iff FormalChem.Foundations.HoffmanWielandt.hoffman_wielandt \
+  FormalChem.Foundations.HoffmanWielandt.sortedSpectrum_lipschitz FormalChem.Foundations.HoffmanWielandt.weyl_coordinate_bound
+```
+
+### SA-M5-W29-Koopmans-v1
+
+```yaml
+record_id: SA-M5-W29-Koopmans-v1
+audit_kind: catalog_entry
+entry_id: M5-W29-Koopmans
+module: FormalChem/QuantumChemistry/Koopmans.lean
+watched_files:
+- Chemlib/QuantumChemistry/BrillouinTheorem.lean
+- FormalChem/QuantumChemistry/Koopmans.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 14
+audited_declarations:
+- FormalChem.QuantumChemistry.Koopmans.double_counting
+- FormalChem.QuantumChemistry.Koopmans.pairSum_insert
+- FormalChem.QuantumChemistry.Koopmans.frozen_energy_insert
+- FormalChem.QuantumChemistry.Koopmans.orbitalEnergy_erase
+- FormalChem.QuantumChemistry.Koopmans.ionization_potential
+- FormalChem.QuantumChemistry.Koopmans.electron_affinity
+- FormalChem.QuantumChemistry.Koopmans.ionization_extrema
+- FormalChem.QuantumChemistry.Koopmans.relaxed_ionization_bound
+- FormalChem.QuantumChemistry.Koopmans.fockMatrix_occupiedSet
+- FormalChem.QuantumChemistry.Koopmans.canonical_ionization_potential
+- FormalChem.QuantumChemistry.Koopmans.fock_occupied_action
+- FormalChem.QuantumChemistry.Koopmans.occupied_rayleigh_bounds
+- FormalChem.QuantumChemistry.Koopmans.single_hole_bracketing
+- FormalChem.QuantumChemistry.Koopmans.two_electron_witness
+```
+
+- **`checks.symbol`**：14/14 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`Koopmans.lean:29` 给出对称对积分和自作用为零。`Koopmans.lean:110` 的试探能属于阳离子能量集，且该集有下界。`Koopmans.lean:206` 的双电子实例给出中性总能 −27/8、电离势 11/8。
+- **`checks.strength`**：`Koopmans.lean:37–45` 给出双计数校正，`Koopmans.lean:76`、`Koopmans.lean:82` 的能量差都取中性占据的 −ε。一般 ε 是 Fock 对角元，`Koopmans.lean:134`、`Koopmans.lean:147` 给出正则占据块和不变子空间，使电离能与轨道本征值对应。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：同一组实轨道及一、二电子积分用于三个占据。弛豫只体现为给定阳离子试探能量集的变分上界。
+- **`evidence`**：目录条目 `M5-W29-Koopmans`（`Koopmans theorem for ionization potentials`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.Koopmans \
+  FormalChem.QuantumChemistry.Koopmans.double_counting FormalChem.QuantumChemistry.Koopmans.pairSum_insert FormalChem.QuantumChemistry.Koopmans.frozen_energy_insert \
+  FormalChem.QuantumChemistry.Koopmans.orbitalEnergy_erase FormalChem.QuantumChemistry.Koopmans.ionization_potential FormalChem.QuantumChemistry.Koopmans.electron_affinity \
+  FormalChem.QuantumChemistry.Koopmans.ionization_extrema FormalChem.QuantumChemistry.Koopmans.relaxed_ionization_bound FormalChem.QuantumChemistry.Koopmans.fockMatrix_occupiedSet \
+  FormalChem.QuantumChemistry.Koopmans.canonical_ionization_potential FormalChem.QuantumChemistry.Koopmans.fock_occupied_action FormalChem.QuantumChemistry.Koopmans.occupied_rayleigh_bounds \
+  FormalChem.QuantumChemistry.Koopmans.single_hole_bracketing FormalChem.QuantumChemistry.Koopmans.two_electron_witness
+```
+
+### SA-M5-W29-PulayForces-v1
+
+```yaml
+record_id: SA-M5-W29-PulayForces-v1
+audit_kind: catalog_entry
+entry_id: M5-W29-PulayForces
+module: FormalChem/QuantumChemistry/PulayForces.lean
+watched_files:
+- Chemlib/QuantumChemistry/GaussianIntegrals.lean
+- FormalChem/QuantumChemistry/PulayForces.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 11
+audited_declarations:
+- FormalChem.QuantumChemistry.PulayForces.gram_deriv
+- FormalChem.QuantumChemistry.PulayForces.orthonormality_deriv
+- FormalChem.QuantumChemistry.PulayForces.gradient_decomposition
+- FormalChem.QuantumChemistry.PulayForces.stationary_response_zero
+- FormalChem.QuantumChemistry.PulayForces.stationary_gradient
+- FormalChem.QuantumChemistry.PulayForces.integral_derivatives
+- FormalChem.QuantumChemistry.PulayForces.fixed_basis_derivatives
+- FormalChem.QuantumChemistry.PulayForces.fixed_basis_hellmann_feynman
+- FormalChem.QuantumChemistry.PulayForces.normalized_rayleigh_deriv
+- FormalChem.QuantumChemistry.PulayForces.moving_overlap_deriv
+- FormalChem.QuantumChemistry.PulayForces.stationary_gaussian_pulay
+```
+
+- **`checks.symbol`**：11/11 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`PulayForces.lean:117–140` 明列可微轨道系数、沿路径的重叠正交性及对称乘子。`PulayForces.lean:259`、`PulayForces.lean:283–289`、`PulayForces.lean:324` 给出固定算子和移动 Gaussian 的非零导数，范数严格正；原始重叠定义见 `Chemlib/QuantumChemistry/GaussianIntegrals.lean:91`。
+- **`checks.strength`**：`PulayForces.lean:117` 的响应项含 2 倍广义本征残差；`PulayForces.lean:140` 给出的重叠导数项带负号。`PulayForces.lean:173` 导出移动基的两个贡献，`PulayForces.lean:201` 给出固定基 Hellmann–Feynman。`PulayForces.lean:324` 对 r>0 得到负能量梯度，力应取相反号。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：一个实核坐标、实有限基及单位占据的迹能量。Gaussian 例为固定秩一算子在一维试探空间中的能量。
+- **`evidence`**：目录条目 `M5-W29-PulayForces`（`Pulay forces and analytic gradients in finite basis sets`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.PulayForces \
+  FormalChem.QuantumChemistry.PulayForces.gram_deriv FormalChem.QuantumChemistry.PulayForces.orthonormality_deriv FormalChem.QuantumChemistry.PulayForces.gradient_decomposition \
+  FormalChem.QuantumChemistry.PulayForces.stationary_response_zero FormalChem.QuantumChemistry.PulayForces.stationary_gradient FormalChem.QuantumChemistry.PulayForces.integral_derivatives \
+  FormalChem.QuantumChemistry.PulayForces.fixed_basis_derivatives FormalChem.QuantumChemistry.PulayForces.fixed_basis_hellmann_feynman FormalChem.QuantumChemistry.PulayForces.normalized_rayleigh_deriv \
+  FormalChem.QuantumChemistry.PulayForces.moving_overlap_deriv FormalChem.QuantumChemistry.PulayForces.stationary_gaussian_pulay
+```
+
+### SA-M5-W29-RoothaanHall-v1
+
+```yaml
+record_id: SA-M5-W29-RoothaanHall-v1
+audit_kind: catalog_entry
+entry_id: M5-W29-RoothaanHall
+module: FormalChem/QuantumChemistry/RoothaanHall.lean
+watched_files:
+- Chemlib/QuantumChemistry/BrillouinTheorem.lean
+- FormalChem/QuantumChemistry/LowdinOrthogonalization.lean
+- FormalChem/QuantumChemistry/RoothaanHall.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.QuantumChemistry.RoothaanHall.fock_symmetric
+- FormalChem.QuantumChemistry.RoothaanHall.density_idempotent
+- FormalChem.QuantumChemistry.RoothaanHall.density_electron_count
+- FormalChem.QuantumChemistry.RoothaanHall.reducedFock_symmetric
+- FormalChem.QuantumChemistry.RoothaanHall.lowdin_equivalence
+- FormalChem.QuantumChemistry.RoothaanHall.lowdin_commutator
+- FormalChem.QuantumChemistry.RoothaanHall.energy_derivative
+- FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_normalized_paths
+- FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_zeroBlock
+- FormalChem.QuantumChemistry.RoothaanHall.density_rotation
+- FormalChem.QuantumChemistry.RoothaanHall.zeroBlock_iff_canonical
+- FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_canonical
+- FormalChem.QuantumChemistry.RoothaanHall.brillouin_stationarity
+- FormalChem.QuantumChemistry.RoothaanHall.density_representation
+- FormalChem.QuantumChemistry.RoothaanHall.scf_fixed_point_iff
+- FormalChem.QuantumChemistry.RoothaanHall.generalized_eigenbasis
+- FormalChem.QuantumChemistry.RoothaanHall.two_orbital_fixed_point
+```
+
+- **`checks.symbol`**：17/17 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`RoothaanHall.lean:29–82` 从实二电子积分对称性构造线性、对称保持且迹互易的响应。Gram 归一化与正定重叠进入 `RoothaanHall.lean:185`、`RoothaanHall.lean:359`。`RoothaanHall.lean:672–682` 的二轨道例给出明确固定点。
+- **`checks.strength`**：`RoothaanHall.lean:133`、`RoothaanHall.lean:152`、`RoothaanHall.lean:160` 验证双占、PSP=2P 及粒子数。`RoothaanHall.lean:246` 的能量导数系数为 4，`RoothaanHall.lean:427`、`RoothaanHall.lean:546` 推出驻定与块消失及正则化的等价。`RoothaanHall.lean:591`、`RoothaanHall.lean:648` 的 SCF 为保粒子数的关系。
+- **`boundaries`**：有限实闭壳层基，允许在简并空间内选择占据。固定点结论既不保证迭代收敛，也不要求占据最低能级。
+- **`evidence`**：目录条目 `M5-W29-RoothaanHall`（`Roothaan-Hall self-consistent field equations`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.RoothaanHall \
+  FormalChem.QuantumChemistry.RoothaanHall.fock_symmetric FormalChem.QuantumChemistry.RoothaanHall.density_idempotent FormalChem.QuantumChemistry.RoothaanHall.density_electron_count \
+  FormalChem.QuantumChemistry.RoothaanHall.reducedFock_symmetric FormalChem.QuantumChemistry.RoothaanHall.lowdin_equivalence FormalChem.QuantumChemistry.RoothaanHall.lowdin_commutator \
+  FormalChem.QuantumChemistry.RoothaanHall.energy_derivative FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_normalized_paths FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_zeroBlock \
+  FormalChem.QuantumChemistry.RoothaanHall.density_rotation FormalChem.QuantumChemistry.RoothaanHall.zeroBlock_iff_canonical FormalChem.QuantumChemistry.RoothaanHall.stationary_iff_canonical \
+  FormalChem.QuantumChemistry.RoothaanHall.brillouin_stationarity FormalChem.QuantumChemistry.RoothaanHall.density_representation FormalChem.QuantumChemistry.RoothaanHall.scf_fixed_point_iff \
+  FormalChem.QuantumChemistry.RoothaanHall.generalized_eigenbasis FormalChem.QuantumChemistry.RoothaanHall.two_orbital_fixed_point
+```
+
+### SA-M5-W29-FermiGoldenRule-v1
+
+```yaml
+record_id: SA-M5-W29-FermiGoldenRule-v1
+audit_kind: catalog_entry
+entry_id: M5-W29-FermiGoldenRule
+module: FormalChem/QuantumChemistry/FermiGoldenRule.lean
+watched_files:
+- Chemlib/QuantumChemistry/PerturbationSeries.lean
+- FormalChem/QuantumChemistry/FermiGoldenRule.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.QuantumChemistry.FermiGoldenRule.amplitude_off_resonance
+- FormalChem.QuantumChemistry.FermiGoldenRule.probability_off_resonance
+- FormalChem.QuantumChemistry.FermiGoldenRule.amplitude_resonance
+- FormalChem.QuantumChemistry.FermiGoldenRule.probability_resonance
+- FormalChem.QuantumChemistry.FermiGoldenRule.probability_sinc
+- FormalChem.QuantumChemistry.FermiGoldenRule.probability_continuous
+- FormalChem.QuantumChemistry.FermiGoldenRule.model_transition_probability
+- FormalChem.QuantumChemistry.FermiGoldenRule.harmonic_amplitude
+- FormalChem.QuantumChemistry.FermiGoldenRule.integral_sinc_sq
+- FormalChem.QuantumChemistry.FermiGoldenRule.kernel_nonneg
+- FormalChem.QuantumChemistry.FermiGoldenRule.kernel_off_resonance
+- FormalChem.QuantumChemistry.FermiGoldenRule.kernel_tail_bound
+- FormalChem.QuantumChemistry.FermiGoldenRule.kernel_unit_mass
+- FormalChem.QuantumChemistry.FermiGoldenRule.kernel_tail_mass_le
+- FormalChem.QuantumChemistry.FermiGoldenRule.kernel_tail_tendsto
+- FormalChem.QuantumChemistry.FermiGoldenRule.kernel_tendsto_delta
+- FormalChem.QuantumChemistry.FermiGoldenRule.golden_rule
+```
+
+- **`checks.symbol`**：17/17 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`FermiGoldenRule.lean:156`、`FermiGoldenRule.lean:208`、`FermiGoldenRule.lean:266` 由非零 sinc² 积分、单位质量与有界谱权证明弱极限。`FermiGoldenRule.lean:300` 明列 ℏ>0、谱权的可测性和有界性、共振处连续性。取 v=1、密度=1、ℏ=1 即得非零速率。
+- **`checks.strength`**：`FermiGoldenRule.lean:24` 从一阶相互作用绘景振幅出发，`FermiGoldenRule.lean:67` 给出有限时间线形，`FermiGoldenRule.lean:300` 的能量换元产生 2π/ℏ。`FermiGoldenRule.lean:295–304` 也接受密度恒为 −1，取 v=1 则极限为负值；此时公式是带符号加权积分，不能赋予概率意义。
+- **`boundaries`**：物理解释采用非负末态密度。一阶系数的长时极限不提供完整含时 Schrödinger 动力学的误差界。
+- **`evidence`**：目录条目 `M5-W29-FermiGoldenRule`（`Fermi golden rule from time-dependent perturbation theory`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.FermiGoldenRule \
+  FormalChem.QuantumChemistry.FermiGoldenRule.amplitude_off_resonance FormalChem.QuantumChemistry.FermiGoldenRule.probability_off_resonance FormalChem.QuantumChemistry.FermiGoldenRule.amplitude_resonance \
+  FormalChem.QuantumChemistry.FermiGoldenRule.probability_resonance FormalChem.QuantumChemistry.FermiGoldenRule.probability_sinc FormalChem.QuantumChemistry.FermiGoldenRule.probability_continuous \
+  FormalChem.QuantumChemistry.FermiGoldenRule.model_transition_probability FormalChem.QuantumChemistry.FermiGoldenRule.harmonic_amplitude FormalChem.QuantumChemistry.FermiGoldenRule.integral_sinc_sq \
+  FormalChem.QuantumChemistry.FermiGoldenRule.kernel_nonneg FormalChem.QuantumChemistry.FermiGoldenRule.kernel_off_resonance FormalChem.QuantumChemistry.FermiGoldenRule.kernel_tail_bound \
+  FormalChem.QuantumChemistry.FermiGoldenRule.kernel_unit_mass FormalChem.QuantumChemistry.FermiGoldenRule.kernel_tail_mass_le FormalChem.QuantumChemistry.FermiGoldenRule.kernel_tail_tendsto \
+  FormalChem.QuantumChemistry.FermiGoldenRule.kernel_tendsto_delta FormalChem.QuantumChemistry.FermiGoldenRule.golden_rule
+```
+
+### SA-M5-W29-RRKMRate-v1
+
+```yaml
+record_id: SA-M5-W29-RRKMRate-v1
+audit_kind: catalog_entry
+entry_id: M5-W29-RRKMRate
+module: FormalChem/Kinetics/RRKMRate.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- FormalChem/Kinetics/LindemannFalloff.lean
+- FormalChem/Kinetics/RRKMRate.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.Kinetics.RRKMRate.microRate_below
+- FormalChem.Kinetics.RRKMRate.microRate_above
+- FormalChem.Kinetics.RRKMRate.microRate_at_threshold
+- FormalChem.Kinetics.RRKMRate.stateSum_pos
+- FormalChem.Kinetics.RRKMRate.microRate_pos
+- FormalChem.Kinetics.RRKMRate.microRate_monotone_of_log_slopes
+- FormalChem.Kinetics.RRKMRate.harmonic_stateSum
+- FormalChem.Kinetics.RRKMRate.harmonic_rate_eq
+- FormalChem.Kinetics.RRKMRate.harmonic_strictMono
+- FormalChem.Kinetics.RRKMRate.harmonic_lt_prefactor
+- FormalChem.Kinetics.RRKMRate.harmonic_high_energy_limit
+- FormalChem.Kinetics.RRKMRate.partition_pos
+- FormalChem.Kinetics.RRKMRate.boltzmann_stateSum
+- FormalChem.Kinetics.RRKMRate.boltzmann_stateSum_at_temperature
+- FormalChem.Kinetics.RRKMRate.thermal_rate_eq_tst
+- FormalChem.Kinetics.RRKMRate.collisionRate_eq_lindemann
+- FormalChem.Kinetics.RRKMRate.collisionRate_limit
+- FormalChem.Kinetics.RRKMRate.unimolecular_le_thermal
+- FormalChem.Kinetics.RRKMRate.unimolecular_high_pressure_limit
+- FormalChem.Kinetics.RRKMRate.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：20/20 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:10901–10931`，逐声明源码行号见索引。目录外公开声明为 `ModelAssumptions.temperature_pos`（RRKMRate.lean:228）、`ModelAssumptions.boltzmann_pos`（RRKMRate.lean:231）、`ModelAssumptions.planck_pos`（RRKMRate.lean:234），用于兼容已有正性字段名。
+- **`checks.premises`**：RRKMRate.lean:215–225 继承 Premises.lean:37、:49、:61 中正温度、Boltzmann 常数与 Planck 常数，要求正垒、高于零能量的正密度与可积的 Boltzmann 权重。:384–394 用常密度与单位参数给出非空见证。
+- **`checks.strength`**：32、:34 输入累计态数除以 hρ 的微正则律；阈值为零源于连续密度累计约定。:89、:104、:119、:137 从两组相差一个模态的经典态数推出 (1−E₀/E)^(s−1) 及高能极限。:164 交换积分，:282 给出含 kBT/h 的热平均。:303 连接归一 LindemannFalloff.lean:80、:227，:373 再把逐能量高压极限提升到平均。
+- **`boundaries`**：紧过渡面、单位传输、连续态密度，谐振特例有至少两个反应物模态。浴模型逐能量取相等碰撞活化和失活系数。 `yaml
+- **`evidence`**：目录条目 `M5-W29-RRKMRate`（`RRKM microcanonical rate and its thermal average`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.RRKMRate \
+  FormalChem.Kinetics.RRKMRate.microRate_below FormalChem.Kinetics.RRKMRate.microRate_above FormalChem.Kinetics.RRKMRate.microRate_at_threshold \
+  FormalChem.Kinetics.RRKMRate.stateSum_pos FormalChem.Kinetics.RRKMRate.microRate_pos FormalChem.Kinetics.RRKMRate.microRate_monotone_of_log_slopes \
+  FormalChem.Kinetics.RRKMRate.harmonic_stateSum FormalChem.Kinetics.RRKMRate.harmonic_rate_eq FormalChem.Kinetics.RRKMRate.harmonic_strictMono \
+  FormalChem.Kinetics.RRKMRate.harmonic_lt_prefactor FormalChem.Kinetics.RRKMRate.harmonic_high_energy_limit FormalChem.Kinetics.RRKMRate.partition_pos \
+  FormalChem.Kinetics.RRKMRate.boltzmann_stateSum FormalChem.Kinetics.RRKMRate.boltzmann_stateSum_at_temperature FormalChem.Kinetics.RRKMRate.thermal_rate_eq_tst \
+  FormalChem.Kinetics.RRKMRate.collisionRate_eq_lindemann FormalChem.Kinetics.RRKMRate.collisionRate_limit FormalChem.Kinetics.RRKMRate.unimolecular_le_thermal \
+  FormalChem.Kinetics.RRKMRate.unimolecular_high_pressure_limit FormalChem.Kinetics.RRKMRate.modelAssumptions_nonempty
+```
+
+### SA-M5-W29-ChainBranching-v1
+
+```yaml
+record_id: SA-M5-W29-ChainBranching-v1
+audit_kind: catalog_entry
+entry_id: M5-W29-ChainBranching
+module: FormalChem/Kinetics/ChainBranching.lean
+watched_files:
+- FormalChem/Kinetics/ChainBranching.lean
+- FormalChem/Kinetics/LindemannFalloff.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 27
+audited_declarations:
+- FormalChem.Kinetics.ChainBranching.netRate_continuous
+- FormalChem.Kinetics.ChainBranching.critical_iff
+- FormalChem.Kinetics.ChainBranching.concentration_isSolution
+- FormalChem.Kinetics.ChainBranching.solution_iff
+- FormalChem.Kinetics.ChainBranching.subcritical_formula
+- FormalChem.Kinetics.ChainBranching.subcritical_steady_state
+- FormalChem.Kinetics.ChainBranching.subcritical_limit
+- FormalChem.Kinetics.ChainBranching.subcritical_monotone
+- FormalChem.Kinetics.ChainBranching.critical_growth
+- FormalChem.Kinetics.ChainBranching.supercritical_growth
+- FormalChem.Kinetics.ChainBranching.runaway_iff
+- FormalChem.Kinetics.ChainBranching.runaway_indicator_discontinuous
+- FormalChem.Kinetics.ChainBranching.steadyState_diverges
+- FormalChem.Kinetics.ChainBranching.induction_hits_iff
+- FormalChem.Kinetics.ChainBranching.inductionTime_pos
+- FormalChem.Kinetics.ChainBranching.subcritical_threshold_domain
+- FormalChem.Kinetics.ChainBranching.inductionTime_continuous_at_zero
+- FormalChem.Kinetics.ChainBranching.homogeneous_hits_iff
+- FormalChem.Kinetics.ChainBranching.homogeneous_induction_diverges
+- FormalChem.Kinetics.ChainBranching.pressure_stabilization
+- FormalChem.Kinetics.ChainBranching.pressureRate_from_generator
+- FormalChem.Kinetics.ChainBranching.two_pressure_limits
+- FormalChem.Kinetics.ChainBranching.below_pressure_tip
+- FormalChem.Kinetics.ChainBranching.at_pressure_tip
+- FormalChem.Kinetics.ChainBranching.jacobian_mulVec
+- FormalChem.Kinetics.ChainBranching.trace_det_criterion
+- FormalChem.Kinetics.ChainBranching.delayed_runaway
+```
+
+- **`checks.symbol`**：27/27 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:10932–10969`，逐声明源码行号见索引。
+- **`checks.premises`**：ChainBranching.lean:28、:39、:53 构造并唯一确定恒定源线性轨迹。w=1、n₀=0、r=−1,0,1 实现三个区间。:293 的严格条件可取 b=2,w=k=1；:432 的耦合实例可取 u=v=−1,b=c=2。
+- **`checks.strength`**：有正引发源时，:102、:111、:124 分别给出临界线性增长、超临界指数增长以及无界的充要条件。:190、:214 区分持续引发与仅有初始种子的诱导时间。:219 先指定 bp−w/p−kp²；:223、:232 识别其中二次项与 LindemannFalloff.lean:42 的双分子通量。:293、:337、:345 为此经验律分类两根、无根及合并。:403、:432 独立处理有正反馈的双变量模型。
+- **`boundaries`**：固定温度与组成，增长是无限时间的无界浓度。压力曲线中的其余项以及将压力表达式作为净增长系数的物理解释需由具体体系给出。 `yaml
+- **`evidence`**：目录条目 `M5-W29-ChainBranching`（`Chain branching, degenerate branching and explosion limits`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.ChainBranching \
+  FormalChem.Kinetics.ChainBranching.netRate_continuous FormalChem.Kinetics.ChainBranching.critical_iff FormalChem.Kinetics.ChainBranching.concentration_isSolution \
+  FormalChem.Kinetics.ChainBranching.solution_iff FormalChem.Kinetics.ChainBranching.subcritical_formula FormalChem.Kinetics.ChainBranching.subcritical_steady_state \
+  FormalChem.Kinetics.ChainBranching.subcritical_limit FormalChem.Kinetics.ChainBranching.subcritical_monotone FormalChem.Kinetics.ChainBranching.critical_growth \
+  FormalChem.Kinetics.ChainBranching.supercritical_growth FormalChem.Kinetics.ChainBranching.runaway_iff FormalChem.Kinetics.ChainBranching.runaway_indicator_discontinuous \
+  FormalChem.Kinetics.ChainBranching.steadyState_diverges FormalChem.Kinetics.ChainBranching.induction_hits_iff FormalChem.Kinetics.ChainBranching.inductionTime_pos \
+  FormalChem.Kinetics.ChainBranching.subcritical_threshold_domain FormalChem.Kinetics.ChainBranching.inductionTime_continuous_at_zero FormalChem.Kinetics.ChainBranching.homogeneous_hits_iff \
+  FormalChem.Kinetics.ChainBranching.homogeneous_induction_diverges FormalChem.Kinetics.ChainBranching.pressure_stabilization FormalChem.Kinetics.ChainBranching.pressureRate_from_generator \
+  FormalChem.Kinetics.ChainBranching.two_pressure_limits FormalChem.Kinetics.ChainBranching.below_pressure_tip FormalChem.Kinetics.ChainBranching.at_pressure_tip \
+  FormalChem.Kinetics.ChainBranching.jacobian_mulVec FormalChem.Kinetics.ChainBranching.trace_det_criterion FormalChem.Kinetics.ChainBranching.delayed_runaway
+```
+
+### SA-M5-W30-PoincareBendixson-v1
+
+```yaml
+record_id: SA-M5-W30-PoincareBendixson-v1
+audit_kind: catalog_entry
+entry_id: M5-W30-PoincareBendixson
+module: FormalChem/Dynamics/PoincareBendixson.lean
+watched_files:
+- FormalChem/Dynamics/BendixsonDulac.lean
+- FormalChem/Dynamics/LaSalle.lean
+- FormalChem/Dynamics/PoincareBendixson.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 41
+audited_declarations:
+- FormalChem.Dynamics.PoincareBendixson.separation_of_return_loops
+- FormalChem.Dynamics.PoincareBendixson.transversal_monotonicity
+- FormalChem.Dynamics.PoincareBendixson.successive_crossings_monotone
+- FormalChem.Dynamics.PoincareBendixson.omega_properties
+- FormalChem.Dynamics.PoincareBendixson.straight_flow_box
+- FormalChem.Dynamics.PoincareBendixson.regular_flow_box
+- FormalChem.Dynamics.PoincareBendixson.transversal_unique
+- FormalChem.Dynamics.PoincareBendixson.recurrent_limit
+- FormalChem.Dynamics.PoincareBendixson.periodic_limit
+- FormalChem.Dynamics.PoincareBendixson.poincare_bendixson
+- FormalChem.Dynamics.PoincareBendixson.trapping_annulus
+- FormalChem.Dynamics.PoincareBendixson.hopf_radial_ode
+- FormalChem.Dynamics.PoincareBendixson.hopf_trajectory
+- FormalChem.Dynamics.PoincareBendixson.hopf_initial
+- FormalChem.Dynamics.PoincareBendixson.hopf_annulus_invariant
+- FormalChem.Dynamics.PoincareBendixson.hopf_annulus_regular
+- FormalChem.Dynamics.PoincareBendixson.hopf_cycle_periodic
+- FormalChem.Dynamics.PoincareBendixson.hopf_omega
+- FormalChem.Dynamics.PoincareBendixson.hopf_jordan_separation
+- FormalChem.Dynamics.PoincareBendixson.hopf_section_separation
+- FormalChem.Dynamics.PoincareBendixson.hopf_crossings
+- FormalChem.Dynamics.PoincareBendixson.hopf_distinct_crossings
+- FormalChem.Dynamics.PoincareBendixson.hopf_transverse
+- FormalChem.Dynamics.PoincareBendixson.hopf_annulus_compact
+- FormalChem.Dynamics.PoincareBendixson.hopf_annulus_limit
+- FormalChem.Dynamics.PoincareBendixson.oscillator_separatedAt
+- FormalChem.Dynamics.PoincareBendixson.oscillator_poincare_bendixson
+- FormalChem.Dynamics.PoincareBendixson.oscillator_trapping_annulus
+- FormalChem.Dynamics.PoincareBendixson.strict_divergence_excludes_cycle
+- FormalChem.Dynamics.PoincareBendixson.spiralField_smooth
+- FormalChem.Dynamics.PoincareBendixson.spiralFlow_smooth
+- FormalChem.Dynamics.PoincareBendixson.spiralScale_closed_form
+- FormalChem.Dynamics.PoincareBendixson.spiral_radial_ode
+- FormalChem.Dynamics.PoincareBendixson.spiral_radius_order
+- FormalChem.Dynamics.PoincareBendixson.spiral_separatedAt
+- FormalChem.Dynamics.PoincareBendixson.spiral_distinct_crossings
+- FormalChem.Dynamics.PoincareBendixson.spiral_radius_limit
+- FormalChem.Dynamics.PoincareBendixson.spiral_annulus_invariant
+- FormalChem.Dynamics.PoincareBendixson.spiral_annulus_omega
+- FormalChem.Dynamics.PoincareBendixson.spiral_poincare_bendixson
+- FormalChem.Dynamics.PoincareBendixson.spiral_trapping_annulus
+```
+
+- **`checks.symbol`**：41/41 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/PoincareBendixson.lean:91` 给出过第二次截面交点的几何分离条件，`FormalChem/Dynamics/PoincareBendixson.lean:240` 将其局部化。`FormalChem/Dynamics/PoincareBendixson.lean:397` 要求完整的联合 C¹ 流、非空紧 ω 极限集且无平衡点。`FormalChem/Dynamics/PoincareBendixson.lean:1172`、`FormalChem/Dynamics/PoincareBendixson.lean:1179` 在同一光滑模型中验证分离及两个不同交点，避免仅靠相同交点令条件空真。
+- **`checks.strength`**：`FormalChem/Dynamics/PoincareBendixson.lean:179` 构造流盒，`FormalChem/Dynamics/PoincareBendixson.lean:262` 证明极限集在截面上的唯一性，`FormalChem/Dynamics/PoincareBendixson.lean:397` 由此识别整条周期轨道。`FormalChem/Dynamics/PoincareBendixson.lean:419` 将结论应用于紧陷获区域；`FormalChem/Dynamics/PoincareBendixson.lean:1300`、`FormalChem/Dynamics/PoincareBendixson.lean:1317` 实例化两条主定理。目录和导言均明说分离假设。
+- **`boundaries`**：适用于具备所述局部分离的完整平面流。多项式 Hopf 环带例子的轨迹只需正向存在，另有完整螺旋实例。
+- **`evidence`**：目录条目 `M5-W30-PoincareBendixson`（`Poincare-Bendixson theorem for planar flows`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.PoincareBendixson \
+  FormalChem.Dynamics.PoincareBendixson.separation_of_return_loops FormalChem.Dynamics.PoincareBendixson.transversal_monotonicity FormalChem.Dynamics.PoincareBendixson.successive_crossings_monotone \
+  FormalChem.Dynamics.PoincareBendixson.omega_properties FormalChem.Dynamics.PoincareBendixson.straight_flow_box FormalChem.Dynamics.PoincareBendixson.regular_flow_box \
+  FormalChem.Dynamics.PoincareBendixson.transversal_unique FormalChem.Dynamics.PoincareBendixson.recurrent_limit FormalChem.Dynamics.PoincareBendixson.periodic_limit \
+  FormalChem.Dynamics.PoincareBendixson.poincare_bendixson FormalChem.Dynamics.PoincareBendixson.trapping_annulus FormalChem.Dynamics.PoincareBendixson.hopf_radial_ode \
+  FormalChem.Dynamics.PoincareBendixson.hopf_trajectory FormalChem.Dynamics.PoincareBendixson.hopf_initial FormalChem.Dynamics.PoincareBendixson.hopf_annulus_invariant \
+  FormalChem.Dynamics.PoincareBendixson.hopf_annulus_regular FormalChem.Dynamics.PoincareBendixson.hopf_cycle_periodic FormalChem.Dynamics.PoincareBendixson.hopf_omega \
+  FormalChem.Dynamics.PoincareBendixson.hopf_jordan_separation FormalChem.Dynamics.PoincareBendixson.hopf_section_separation FormalChem.Dynamics.PoincareBendixson.hopf_crossings \
+  FormalChem.Dynamics.PoincareBendixson.hopf_distinct_crossings FormalChem.Dynamics.PoincareBendixson.hopf_transverse FormalChem.Dynamics.PoincareBendixson.hopf_annulus_compact \
+  FormalChem.Dynamics.PoincareBendixson.hopf_annulus_limit FormalChem.Dynamics.PoincareBendixson.oscillator_separatedAt FormalChem.Dynamics.PoincareBendixson.oscillator_poincare_bendixson \
+  FormalChem.Dynamics.PoincareBendixson.oscillator_trapping_annulus FormalChem.Dynamics.PoincareBendixson.strict_divergence_excludes_cycle FormalChem.Dynamics.PoincareBendixson.spiralField_smooth \
+  FormalChem.Dynamics.PoincareBendixson.spiralFlow_smooth FormalChem.Dynamics.PoincareBendixson.spiralScale_closed_form FormalChem.Dynamics.PoincareBendixson.spiral_radial_ode \
+  FormalChem.Dynamics.PoincareBendixson.spiral_radius_order FormalChem.Dynamics.PoincareBendixson.spiral_separatedAt FormalChem.Dynamics.PoincareBendixson.spiral_distinct_crossings \
+  FormalChem.Dynamics.PoincareBendixson.spiral_radius_limit FormalChem.Dynamics.PoincareBendixson.spiral_annulus_invariant FormalChem.Dynamics.PoincareBendixson.spiral_annulus_omega \
+  FormalChem.Dynamics.PoincareBendixson.spiral_poincare_bendixson FormalChem.Dynamics.PoincareBendixson.spiral_trapping_annulus
+```
+
+### SA-M5-W30-GlobalAttractor-v1
+
+```yaml
+record_id: SA-M5-W30-GlobalAttractor-v1
+audit_kind: catalog_entry
+entry_id: M5-W30-GlobalAttractor
+module: FormalChem/Dynamics/GlobalAttractor.lean
+watched_files:
+- FormalChem/Dynamics/GlobalAttractor.lean
+- FormalChem/Dynamics/LaSalle.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Dynamics.GlobalAttractor.setOmega_eq
+- FormalChem.Dynamics.GlobalAttractor.attractor_nonempty
+- FormalChem.Dynamics.GlobalAttractor.attractor_compact
+- FormalChem.Dynamics.GlobalAttractor.attractor_attracts
+- FormalChem.Dynamics.GlobalAttractor.attractor_invariant
+- FormalChem.Dynamics.GlobalAttractor.globalAttractor
+- FormalChem.Dynamics.GlobalAttractor.globalAttractor_unique
+- FormalChem.Dynamics.GlobalAttractor.setOmega_absorbing_eq
+- FormalChem.Dynamics.GlobalAttractor.exists_completeTrajectory
+- FormalChem.Dynamics.GlobalAttractor.attractor_eq_completeBounded
+- FormalChem.Dynamics.GlobalAttractor.gradient_trajectory_limits
+- FormalChem.Dynamics.GlobalAttractor.gradient_attractor_eq_unstable
+- FormalChem.Dynamics.GlobalAttractor.laSalle_nonincreasing
+- FormalChem.Dynamics.GlobalAttractor.decay_absorbing
+- FormalChem.Dynamics.GlobalAttractor.decay_equilibria
+- FormalChem.Dynamics.GlobalAttractor.decay_globalAttractor
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/GlobalAttractor.lean:25`、`FormalChem/Dynamics/GlobalAttractor.lean:43` 给出非负实时间的连续半流及对每个有界集的一致最终吸收。`FormalChem/Dynamics/GlobalAttractor.lean:72` 的非空性显式要求状态空间非空。`FormalChem/Dynamics/GlobalAttractor.lean:376`、`FormalChem/Dynamics/GlobalAttractor.lean:413` 用标量指数衰减验证闭单位球吸收和单点吸引子。
+- **`checks.strength`**：`FormalChem/Dynamics/GlobalAttractor.lean:95` 证明吸引，`FormalChem/Dynamics/GlobalAttractor.lean:116` 通过延迟状态的紧性证明严格不变，`FormalChem/Dynamics/GlobalAttractor.lean:151` 合成为全局吸引子，`FormalChem/Dynamics/GlobalAttractor.lean:167` 证明唯一性。`FormalChem/Dynamics/GlobalAttractor.lean:243` 给出有界完整轨迹表征，`FormalChem/Dynamics/GlobalAttractor.lean:257`、`FormalChem/Dynamics/GlobalAttractor.lean:316` 在严格 Lyapunov 条件下得到不稳定集描述。
+- **`boundaries`**：紧吸收集是输入，所构造集合为其 ω 极限集。梯度系统的附加结论使用过去有界的完整轨迹及 α 极限集。
+- **`evidence`**：目录条目 `M5-W30-GlobalAttractor`（`Existence of the global attractor for dissipative semiflows`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.GlobalAttractor \
+  FormalChem.Dynamics.GlobalAttractor.setOmega_eq FormalChem.Dynamics.GlobalAttractor.attractor_nonempty FormalChem.Dynamics.GlobalAttractor.attractor_compact \
+  FormalChem.Dynamics.GlobalAttractor.attractor_attracts FormalChem.Dynamics.GlobalAttractor.attractor_invariant FormalChem.Dynamics.GlobalAttractor.globalAttractor \
+  FormalChem.Dynamics.GlobalAttractor.globalAttractor_unique FormalChem.Dynamics.GlobalAttractor.setOmega_absorbing_eq FormalChem.Dynamics.GlobalAttractor.exists_completeTrajectory \
+  FormalChem.Dynamics.GlobalAttractor.attractor_eq_completeBounded FormalChem.Dynamics.GlobalAttractor.gradient_trajectory_limits FormalChem.Dynamics.GlobalAttractor.gradient_attractor_eq_unstable \
+  FormalChem.Dynamics.GlobalAttractor.laSalle_nonincreasing FormalChem.Dynamics.GlobalAttractor.decay_absorbing FormalChem.Dynamics.GlobalAttractor.decay_equilibria \
+  FormalChem.Dynamics.GlobalAttractor.decay_globalAttractor
+```
+
+### SA-M5-W30-GenericConvergence-v1
+
+```yaml
+record_id: SA-M5-W30-GenericConvergence-v1
+audit_kind: catalog_entry
+entry_id: M5-W30-GenericConvergence
+module: FormalChem/Dynamics/GenericConvergence.lean
+watched_files:
+- FormalChem/Dynamics/GenericConvergence.lean
+- FormalChem/Dynamics/KamkeComparison.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 28
+audited_declarations:
+- FormalChem.Dynamics.GenericConvergence.ordered_iff
+- FormalChem.Dynamics.GenericConvergence.cooperative_solution_map_monotone
+- FormalChem.Dynamics.GenericConvergence.StronglyMonotone.monotone
+- FormalChem.Dynamics.GenericConvergence.omega_unordered
+- FormalChem.Dynamics.GenericConvergence.omega_not_strongly_ordered
+- FormalChem.Dynamics.GenericConvergence.periodic_mem_omega
+- FormalChem.Dynamics.GenericConvergence.periodic_orbit_unordered
+- FormalChem.Dynamics.GenericConvergence.converge_of_ordered_samples
+- FormalChem.Dynamics.GenericConvergence.monotone_samples
+- FormalChem.Dynamics.GenericConvergence.antitone_samples
+- FormalChem.Dynamics.GenericConvergence.periodic_or_convergent_of_ordered_return
+- FormalChem.Dynamics.GenericConvergence.common_limit_equilibrium
+- FormalChem.Dynamics.GenericConvergence.limit_set_dichotomy
+- FormalChem.Dynamics.GenericConvergence.countable_exceptional_parameters
+- FormalChem.Dynamics.GenericConvergence.exceptional_parameters_volume_zero
+- FormalChem.Dynamics.GenericConvergence.exceptional_volume_zero
+- FormalChem.Dynamics.GenericConvergence.omega_connected
+- FormalChem.Dynamics.GenericConvergence.converge_of_quasiconvergent
+- FormalChem.Dynamics.GenericConvergence.dense_quasiconvergent
+- FormalChem.Dynamics.GenericConvergence.stronglyMonotone_of_irreducible
+- FormalChem.Dynamics.GenericConvergence.hirsch_generic_convergence
+- FormalChem.Dynamics.GenericConvergence.dense_interior_convergent
+- FormalChem.Dynamics.GenericConvergence.hirsch_approaches_equilibria
+- FormalChem.Dynamics.GenericConvergence.hirsch_dense_open_convergence
+- FormalChem.Dynamics.GenericConvergence.exchange_solution
+- FormalChem.Dynamics.GenericConvergence.exchange_irreducible
+- FormalChem.Dynamics.GenericConvergence.exchange_strongly_monotone
+- FormalChem.Dynamics.GenericConvergence.exchange_converges
+```
+
+- **`checks.symbol`**：28/28 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/GenericConvergence.lean:633`、`FormalChem/Dynamics/GenericConvergence.lean:638`、`FormalChem/Dynamics/GenericConvergence.lean:643` 定义可比较线段凸性、逐点不可约性和合作性。`FormalChem/Dynamics/GenericConvergence.lean:826` 要求给定全局解半流及相对紧的正向轨道。`FormalChem/Dynamics/GenericConvergence.lean:1038`、`FormalChem/Dynamics/GenericConvergence.lean:1064`、`FormalChem/Dynamics/GenericConvergence.lean:1083` 构造两室交换系统。其平衡集为对角线；对额外的全不连通条件，标量 x′=−x 的流是单平衡点的数学实例。
+- **`checks.strength`**：`FormalChem/Dynamics/GenericConvergence.lean:34` 用直接依赖 KamkeComparison 的弱比较（FormalChem/Dynamics/KamkeComparison.lean:215）。`FormalChem/Dynamics/GenericConvergence.lean:791` 从不可约合作 Jacobian 推出强单调性。`FormalChem/Dynamics/GenericConvergence.lean:431`、`FormalChem/Dynamics/GenericConvergence.lean:471`、`FormalChem/Dynamics/GenericConvergence.lean:561` 推出极限集二分及例外集零测；`FormalChem/Dynamics/GenericConvergence.lean:967` 和 `FormalChem/Dynamics/GenericConvergence.lean:981` 精确区分趋近集合与收敛到单点。
+- **`boundaries`**：有限维坐标空间的开区域内，正向轨道闭包在该区域的相对拓扑下紧。两室例子还可显式证明每条轨道收敛。
+- **`evidence`**：目录条目 `M5-W30-GenericConvergence`（`Hirsch generic convergence for irreducible cooperative systems`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.GenericConvergence \
+  FormalChem.Dynamics.GenericConvergence.ordered_iff FormalChem.Dynamics.GenericConvergence.cooperative_solution_map_monotone FormalChem.Dynamics.GenericConvergence.StronglyMonotone.monotone \
+  FormalChem.Dynamics.GenericConvergence.omega_unordered FormalChem.Dynamics.GenericConvergence.omega_not_strongly_ordered FormalChem.Dynamics.GenericConvergence.periodic_mem_omega \
+  FormalChem.Dynamics.GenericConvergence.periodic_orbit_unordered FormalChem.Dynamics.GenericConvergence.converge_of_ordered_samples FormalChem.Dynamics.GenericConvergence.monotone_samples \
+  FormalChem.Dynamics.GenericConvergence.antitone_samples FormalChem.Dynamics.GenericConvergence.periodic_or_convergent_of_ordered_return FormalChem.Dynamics.GenericConvergence.common_limit_equilibrium \
+  FormalChem.Dynamics.GenericConvergence.limit_set_dichotomy FormalChem.Dynamics.GenericConvergence.countable_exceptional_parameters FormalChem.Dynamics.GenericConvergence.exceptional_parameters_volume_zero \
+  FormalChem.Dynamics.GenericConvergence.exceptional_volume_zero FormalChem.Dynamics.GenericConvergence.omega_connected FormalChem.Dynamics.GenericConvergence.converge_of_quasiconvergent \
+  FormalChem.Dynamics.GenericConvergence.dense_quasiconvergent FormalChem.Dynamics.GenericConvergence.stronglyMonotone_of_irreducible FormalChem.Dynamics.GenericConvergence.hirsch_generic_convergence \
+  FormalChem.Dynamics.GenericConvergence.dense_interior_convergent FormalChem.Dynamics.GenericConvergence.hirsch_approaches_equilibria FormalChem.Dynamics.GenericConvergence.hirsch_dense_open_convergence \
+  FormalChem.Dynamics.GenericConvergence.exchange_solution FormalChem.Dynamics.GenericConvergence.exchange_irreducible FormalChem.Dynamics.GenericConvergence.exchange_strongly_monotone \
+  FormalChem.Dynamics.GenericConvergence.exchange_converges
+```
+
+### SA-M5-W30-PorousElectrodeImpedance-v1
+
+```yaml
+record_id: SA-M5-W30-PorousElectrodeImpedance-v1
+audit_kind: catalog_entry
+entry_id: M5-W30-PorousElectrodeImpedance
+module: FormalChem/Electrochemistry/PorousElectrodeImpedance.lean
+watched_files:
+- FormalChem/Electrochemistry/GouyChapman.lean
+- FormalChem/Electrochemistry/PorousElectrodeImpedance.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 29
+audited_declarations:
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.line_product
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.gamma_sq
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.gamma_closed_form
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.characteristic_closed_form
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.impedance_closed_form
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.totalCapacitance_at_bias
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.totalCapacitance_zero_bias
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.transmission_line
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.ode_of_transmission_line
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.potential_solves
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.potential_unique
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.bottom_current
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.mouth_impedance
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.low_frequency_regular
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.low_frequency_real
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.low_frequency_capacitance
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.low_frequency_gouyChapman
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.high_frequency_coth
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.high_frequency_normalized
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.high_frequency_components
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.sqrt_imaginary_unit
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.high_frequency_phase
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.penetration_inverse_sqrt
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.penetration_closed_form
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.penetration_strictAnti
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.penetration_tendsto_zero
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.high_frequency_voltage
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.high_frequency_at_bottom
+- FormalChem.Electrochemistry.PorousElectrodeImpedance.voltage_exponential_depth
+```
+
+- **`checks.symbol`**：29/29 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:11272`，模块见 `PorousElectrodeImpedance.lean:76`。
+- **`checks.premises`**：PorousElectrodeImpedance.lean:32–40的 r、L、ρ、Cdl 取1即可；取 ω=1、入口电压 v=1。PorousElectrodeImpedance.lean:166、240、250保证边值解所需的复双曲分母非零、解存在且在物理区间唯一。
+- **`checks.strength`**：PorousElectrodeImpedance.lean:44–46、76、80、111、118分别使用截面积 πr² 和周长 2πr，得到正确量纲的单位长度电阻、电容及正实部平方根。PorousElectrodeImpedance.lean:205、234、276、279给出传输线方程、阻塞端零流及口部 V/I。PorousElectrodeImpedance.lean:348、376、390扣除总壁面电容极点得到 R′L/3，并可代入 GouyChapman.lean:324 的偏压微分电容。PorousElectrodeImpedance.lean:466、480、521、531分别给出高频相位、穿透长度、固定内部深度和底部的不同反射极限。
+- **`boundaries`**：单一均匀圆柱孔的线性 RC 传输线，假定壁面只有电容支路、底部阻塞、ω>0。壁电容按侧壁面积 2πrL 计算。
+- **`evidence`**：目录条目 `M5-W30-PorousElectrodeImpedance`（`de Levie transmission-line impedance of porous electrodes`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.PorousElectrodeImpedance \
+  FormalChem.Electrochemistry.PorousElectrodeImpedance.line_product FormalChem.Electrochemistry.PorousElectrodeImpedance.gamma_sq FormalChem.Electrochemistry.PorousElectrodeImpedance.gamma_closed_form \
+  FormalChem.Electrochemistry.PorousElectrodeImpedance.characteristic_closed_form FormalChem.Electrochemistry.PorousElectrodeImpedance.impedance_closed_form FormalChem.Electrochemistry.PorousElectrodeImpedance.totalCapacitance_at_bias \
+  FormalChem.Electrochemistry.PorousElectrodeImpedance.totalCapacitance_zero_bias FormalChem.Electrochemistry.PorousElectrodeImpedance.transmission_line FormalChem.Electrochemistry.PorousElectrodeImpedance.ode_of_transmission_line \
+  FormalChem.Electrochemistry.PorousElectrodeImpedance.potential_solves FormalChem.Electrochemistry.PorousElectrodeImpedance.potential_unique FormalChem.Electrochemistry.PorousElectrodeImpedance.bottom_current \
+  FormalChem.Electrochemistry.PorousElectrodeImpedance.mouth_impedance FormalChem.Electrochemistry.PorousElectrodeImpedance.low_frequency_regular FormalChem.Electrochemistry.PorousElectrodeImpedance.low_frequency_real \
+  FormalChem.Electrochemistry.PorousElectrodeImpedance.low_frequency_capacitance FormalChem.Electrochemistry.PorousElectrodeImpedance.low_frequency_gouyChapman FormalChem.Electrochemistry.PorousElectrodeImpedance.high_frequency_coth \
+  FormalChem.Electrochemistry.PorousElectrodeImpedance.high_frequency_normalized FormalChem.Electrochemistry.PorousElectrodeImpedance.high_frequency_components FormalChem.Electrochemistry.PorousElectrodeImpedance.sqrt_imaginary_unit \
+  FormalChem.Electrochemistry.PorousElectrodeImpedance.high_frequency_phase FormalChem.Electrochemistry.PorousElectrodeImpedance.penetration_inverse_sqrt FormalChem.Electrochemistry.PorousElectrodeImpedance.penetration_closed_form \
+  FormalChem.Electrochemistry.PorousElectrodeImpedance.penetration_strictAnti FormalChem.Electrochemistry.PorousElectrodeImpedance.penetration_tendsto_zero FormalChem.Electrochemistry.PorousElectrodeImpedance.high_frequency_voltage \
+  FormalChem.Electrochemistry.PorousElectrodeImpedance.high_frequency_at_bottom FormalChem.Electrochemistry.PorousElectrodeImpedance.voltage_exponential_depth
+```
+
+### SA-M5-W30-FokkerPlanck-v1
+
+```yaml
+record_id: SA-M5-W30-FokkerPlanck-v1
+audit_kind: catalog_entry
+entry_id: M5-W30-FokkerPlanck
+module: FormalChem/StatisticalMechanics/FokkerPlanck.lean
+watched_files:
+- FormalChem/StatisticalMechanics/BrownianLangevin.lean
+- FormalChem/StatisticalMechanics/FokkerPlanck.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 29
+audited_declarations:
+- FormalChem.StatisticalMechanics.FokkerPlanck.current_derivative
+- FormalChem.StatisticalMechanics.FokkerPlanck.forward_eq_neg_deriv_current
+- FormalChem.StatisticalMechanics.FokkerPlanck.forward_backward_adjoint
+- FormalChem.StatisticalMechanics.FokkerPlanck.probability_conservation
+- FormalChem.StatisticalMechanics.FokkerPlanck.kramers_moyal_truncation
+- FormalChem.StatisticalMechanics.FokkerPlanck.kramers_moyal_of_fourth_moment
+- FormalChem.StatisticalMechanics.FokkerPlanck.chapman_kolmogorov_forward
+- FormalChem.StatisticalMechanics.FokkerPlanck.gibbs_zero_current
+- FormalChem.StatisticalMechanics.FokkerPlanck.zero_current_stationary
+- FormalChem.StatisticalMechanics.FokkerPlanck.zero_current_iff_gibbs
+- FormalChem.StatisticalMechanics.FokkerPlanck.normalized_gibbs_unique
+- FormalChem.StatisticalMechanics.FokkerPlanck.normalized_gibbs_stationary
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_stationary
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_gaussian_moments
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_stationary_unique
+- FormalChem.StatisticalMechanics.FokkerPlanck.langevin_stationary_variance
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_variance_pos
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_transition_equation
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_transition_mass
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_transition_initial
+- FormalChem.StatisticalMechanics.FokkerPlanck.stationaryWeight_derivative
+- FormalChem.StatisticalMechanics.FokkerPlanck.stationaryWeight_zero_current
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_derivative
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_absorbing
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_reflecting
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_pos
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_backward_equation
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_unique
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_integral_formula
+```
+
+- **`checks.symbol`**：29/29 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/FokkerPlanck.lean`，命名空间 `FormalChem.StatisticalMechanics.FokkerPlanck`。
+- **`checks.premises`**：`FokkerPlanck.lean:44–52` 的伴随定理明确要求可积性、乘积两阶所需的导数和两端边界；`FokkerPlanck.lean:111`、`FokkerPlanck.lean:161` 在概率核上要求二阶跳矩除以 2h，并控制三阶余项。正 rate、D 的 OU 高斯在 `FokkerPlanck.lean:344`、`FokkerPlanck.lean:365`、`FokkerPlanck.lean:424–443` 给出非零实例。`FokkerPlanck.lean:279`、`FokkerPlanck.lean:287` 的单位质量或正 Z 排除积分未定义。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：为 `FokkerPlanck.lean:251–254,287–293` 补充二阶可导前提（或限定注释），防止如 `U(x) = |x|^(3/2)` 等在 0 处一阶导不可微的函数借 Lean 全定义 `deriv = 0` 退化满足点态二阶方程。 `FokkerPlanck.lean:22–27` 将 forward 定为两个导数项的差。`FokkerPlanck.lean:251–254` 从 A p=deriv(B p) 重写即消去两项，不要求两项在 x 可导；`FokkerPlanck.lean:287–293` 的归一化 Gibbs 点态结果只要求 U 可微。例 D=1、U(x)=|x|^(3/2) 有正有限 Z，p∝exp(−U) 可微，p′ 与 −U′p 相等但在 0 均不可导。Lean 两个外层 deriv 都取 0，不能据此称为经典点态二阶解。光滑 OU、含边界的伴随式和 `FokkerPlanck.lean:512–583` 的首达边值问题不受此影响。
+- **`boundaries`**：一维扩散；OU 给出正时刻、归一化的显式核。首达时间给出反射左端、吸收右端后向边值问题的唯一解，未从样本路径的停时期望构造。 **最小修订**　保留零流的代数引理；对声称经典点态稳态的 Gibbs 结论加入 U 的 C² 条件或所需乘积的可微条件。若保留较弱前提，陈述积分或分布意义下的稳态。
+- **`evidence`**：目录条目 `M5-W30-FokkerPlanck`（`Fokker-Planck equation, Kramers-Moyal truncation and stationary solutions`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.FokkerPlanck \
+  FormalChem.StatisticalMechanics.FokkerPlanck.current_derivative FormalChem.StatisticalMechanics.FokkerPlanck.forward_eq_neg_deriv_current FormalChem.StatisticalMechanics.FokkerPlanck.forward_backward_adjoint \
+  FormalChem.StatisticalMechanics.FokkerPlanck.probability_conservation FormalChem.StatisticalMechanics.FokkerPlanck.kramers_moyal_truncation FormalChem.StatisticalMechanics.FokkerPlanck.kramers_moyal_of_fourth_moment \
+  FormalChem.StatisticalMechanics.FokkerPlanck.chapman_kolmogorov_forward FormalChem.StatisticalMechanics.FokkerPlanck.gibbs_zero_current FormalChem.StatisticalMechanics.FokkerPlanck.zero_current_stationary \
+  FormalChem.StatisticalMechanics.FokkerPlanck.zero_current_iff_gibbs FormalChem.StatisticalMechanics.FokkerPlanck.normalized_gibbs_unique FormalChem.StatisticalMechanics.FokkerPlanck.normalized_gibbs_stationary \
+  FormalChem.StatisticalMechanics.FokkerPlanck.ou_stationary FormalChem.StatisticalMechanics.FokkerPlanck.ou_gaussian_moments FormalChem.StatisticalMechanics.FokkerPlanck.ou_stationary_unique \
+  FormalChem.StatisticalMechanics.FokkerPlanck.langevin_stationary_variance FormalChem.StatisticalMechanics.FokkerPlanck.ou_variance_pos FormalChem.StatisticalMechanics.FokkerPlanck.ou_transition_equation \
+  FormalChem.StatisticalMechanics.FokkerPlanck.ou_transition_mass FormalChem.StatisticalMechanics.FokkerPlanck.ou_transition_initial FormalChem.StatisticalMechanics.FokkerPlanck.stationaryWeight_derivative \
+  FormalChem.StatisticalMechanics.FokkerPlanck.stationaryWeight_zero_current FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_derivative FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_absorbing \
+  FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_reflecting FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_pos FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_backward_equation \
+  FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_unique FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_integral_formula
+```
+
+### SA-M5-W31-FermiGoldenRule-v1
+
+```yaml
+record_id: SA-M5-W31-FermiGoldenRule-v1
+audit_kind: catalog_entry
+entry_id: M5-W31-FermiGoldenRule
+module: FormalChem/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean
+watched_files:
+- FormalChem/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean
+- FormalChem/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_population_sinc
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_weak_coupling_limit
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.first_order_short_time_limit
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_survival_loss_isBigO
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.integrable_sinc_sq
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.integral_sinc_sq
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.continuum_eq_integral
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.continuum_rate_limit
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.golden_rate_limit
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.golden_rate_scaling
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.continuum_short_time_limit
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.exponential_depletion_solution
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.exponential_survival_on
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.exponential_loss_linear
+- FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.lorentzian_witness
+```
+
+- **`checks.symbol`**：15/15 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:11378，notes 见 formalization.yaml:11384。
+- **`checks.premises`**：FermiGoldenRule.lean:227、FermiGoldenRule.lean:258 要求 ℏ>0、谱权重可测有界且在初态能量处连续。FermiGoldenRule.lean:105、FermiGoldenRule.lean:158 给 sinc² 可积性和质量 π；FermiGoldenRule.lean:276 的短时极限另要求权重可积。FermiGoldenRule.lean:341 用 Lorentz 权重同时实现非零速率与短时二次律。
+- **`checks.strength`**：FermiGoldenRule.lean:38、FermiGoldenRule.lean:53 从 TwoLevelRabi.lean:135、:167 的实际布居取得弱耦合核；它只依赖失谐绝对值。FermiGoldenRule.lean:258 得 2πv²ρ/ℏ。FermiGoldenRule.lean:300 构造指数解，FermiGoldenRule.lean:312 的区间解需独立的恒定分数耗减方程，目录明确这一条件。
+- **`boundaries`**：有界连续谱权重的微扰系数；物理态密度非负。长时取极限的对象是微扰系数，指数生存率采用另一个动力学模型。
+- **`evidence`**：目录条目 `M5-W31-FermiGoldenRule`（`Fermi golden rule and the regime of exponential decay`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule \
+  FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_population_sinc FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_weak_coupling_limit FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.first_order_short_time_limit \
+  FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.rabi_survival_loss_isBigO FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.integrable_sinc_sq FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.integral_sinc_sq \
+  FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.continuum_eq_integral FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.continuum_rate_limit FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.golden_rate_limit \
+  FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.golden_rate_scaling FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.continuum_short_time_limit FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.exponential_depletion_solution \
+  FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.exponential_survival_on FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.exponential_loss_linear FormalChem.SpectroscopyAndPhotochemistry.FermiGoldenRule.lorentzian_witness
+```
+
+### SA-M5-W31-ZeemanEffect-v1
+
+```yaml
+record_id: SA-M5-W31-ZeemanEffect-v1
+audit_kind: catalog_entry
+entry_id: M5-W31-ZeemanEffect
+module: FormalChem/SpectroscopyAndPhotochemistry/ZeemanEffect.lean
+watched_files:
+- Chemlib/SpectroscopyAndPhotochemistry/TermSymbols.lean
+- FormalChem/SpectroscopyAndPhotochemistry/ZeemanEffect.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 26
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.projection_eigenstate
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.moment_projection
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.lande_formula
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.singlet_twoJ
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.lande_pure_orbital
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.lande_pure_spin
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.lande_equal_orbital_spin
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_term_factors
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.singlet_p_d_factors
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.mem_magneticTwoM
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.magneticSublevel_count
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.adjacent_spacing
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.field_scaling
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.distinct_energy_count
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.endpoint_span
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.zero_center_shift
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.weak_field_splitting
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.transition_frequency
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.frequency_count
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.equal_factor_shifts
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.normal_triplet
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.singlet_triplet
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_D1_shifts
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_D2_shifts
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_D1_frequencies
+- FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_D2_frequencies
+```
+
+- **`checks.symbol`**：26/26 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/ZeemanEffect.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:11404，notes 见 formalization.yaml:11410。
+- **`checks.premises`**：TermSymbols.lean:42、:63、:185 给 LS 标签、允许 J 和 Casimir。ZeemanEffect.lean:80 要求 J>0，ZeemanEffect.lean:162 要求非零间隔，ZeemanEffect.lean:116 有钠的非零实例。ZeemanEffect.lean:193 通用算式也接受未检查属于该 LS 项的 j。
+- **`checks.strength`**：ZeemanEffect.lean:32、ZeemanEffect.lean:62 从 Casimir 条件得投影，ZeemanEffect.lean:147、ZeemanEffect.lean:162 给出 2J+1 子能级及非简并能量数。ZeemanEffect.lean:206 只筛 Δm=0,±1；ZeemanEffect.lean:308 的单重态三线式可代入 ¹S₀→¹D₂，仍给三个候选频率，尽管 ΔJ=2 禁戒。ZeemanEffect.lean:327、ZeemanEffect.lean:332 的钠 D 线结果和目录所说的磁量子数筛选一致。
+- **`boundaries`**：弱场 LS 耦合，取轨道因子 1 与自旋因子 2。候选频移作谱线解释还需独立验证上下项、E1 三角条件、宇称和非零跃迁矩阵元。
+- **`evidence`**：目录条目 `M5-W31-ZeemanEffect`（`Zeeman effect, Lande g-factor and magnetic sublevel splitting`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect \
+  FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.projection_eigenstate FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.moment_projection FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.lande_formula \
+  FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.singlet_twoJ FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.lande_pure_orbital FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.lande_pure_spin \
+  FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.lande_equal_orbital_spin FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_term_factors FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.singlet_p_d_factors \
+  FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.mem_magneticTwoM FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.magneticSublevel_count FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.adjacent_spacing \
+  FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.field_scaling FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.distinct_energy_count FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.endpoint_span \
+  FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.zero_center_shift FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.weak_field_splitting FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.transition_frequency \
+  FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.frequency_count FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.equal_factor_shifts FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.normal_triplet \
+  FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.singlet_triplet FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_D1_shifts FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_D2_shifts \
+  FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_D1_frequencies FormalChem.SpectroscopyAndPhotochemistry.ZeemanEffect.sodium_D2_frequencies
+```
+
+### SA-M5-W31-ResonanceEnergyTransfer-v1
+
+```yaml
+record_id: SA-M5-W31-ResonanceEnergyTransfer-v1
+audit_kind: catalog_entry
+entry_id: M5-W31-ResonanceEnergyTransfer
+module: FormalChem/SpectroscopyAndPhotochemistry/ResonanceEnergyTransfer.lean
+watched_files:
+- Chemlib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean
+- FormalChem/SpectroscopyAndPhotochemistry/ResonanceEnergyTransfer.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 38
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.kappa_sq_bounds
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.direction_unit
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.kappa_spherical
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.kappa_sq_orthogonal
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.kappa_sq_collinear
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.acceptor_mean
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.acceptor_mean_anisotropy
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.isotropic_kappa_sq_mean
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.goldenRate_coupling
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.goldenRate_eq_transferRate
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.transferRate_scale
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.transferRate_strictAntiOn
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.donorYield_eq
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.overlap_nonneg
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.overlap_pos_iff
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.overlap_zero_of_disjoint
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.radiusSixth_pos
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.radiusSixth_orientation_strictMono
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.radiusSixth_yield_strictMono
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.radiusSixth_overlap_strictMono
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.radiusSixth_index_strictAntiOn
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.foersterRadius_sixth
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.spectralRate_factor
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.spectroscopic_transferRate
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.integrated_transfer_probability
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_from_rates
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_from_lifetime
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_bounds
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_half
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_strictAntiOn
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_zero_limit
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_infinity_limit
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_hasDerivAt
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_second_deriv
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_inflection
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_distance_sensitivity_max
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_log_deriv
+- FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_log_sensitivity_max
+```
+
+- **`checks.symbol`**：38/38 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/ResonanceEnergyTransfer.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:11441，notes 见 formalization.yaml:11447。
+- **`checks.premises`**：ResonanceEnergyTransfer.lean:27 单位矢量的边界由 ResonanceEnergyTransfer.lean:69、ResonanceEnergyTransfer.lean:73 取到。ResonanceEnergyTransfer.lean:158 要求发射谱归一且重叠被积函数可积；发射和吸收谱均取 (1,2) 的指示函数即有正重叠。ResonanceEnergyTransfer.lean:145、ResonanceEnergyTransfer.lean:284、ResonanceEnergyTransfer.lean:299、ResonanceEnergyTransfer.lean:409 保护物理距离、寿命与对数。
+- **`checks.strength`**：ResonanceEnergyTransfer.lean:110 实际作独立固角平均得 2/3；ResonanceEnergyTransfer.lean:121、ResonanceEnergyTransfer.lean:126 从 R⁻³ 耦合平方推出 R⁻⁶，ResonanceEnergyTransfer.lean:134、ResonanceEnergyTransfer.lean:261 明示校准。ResonanceEnergyTransfer.lean:174 刻画谱重叠何时为正。ResonanceEnergyTransfer.lean:278、ResonanceEnergyTransfer.lean:291 由指数通道得到效率与寿命关系，复用 FluorescenceAnisotropy.lean:140、:158。
+- **`boundaries`**：弱耦合、点偶极与独立指数衰变；R、折射率和寿命在物理解读中为正，谱参数间的校准是输入。
+- **`evidence`**：目录条目 `M5-W31-ResonanceEnergyTransfer`（`Foerster resonance energy transfer and the sixth-power distance law`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.kappa_sq_bounds FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.direction_unit FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.kappa_spherical \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.kappa_sq_orthogonal FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.kappa_sq_collinear FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.acceptor_mean \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.acceptor_mean_anisotropy FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.isotropic_kappa_sq_mean FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.goldenRate_coupling \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.goldenRate_eq_transferRate FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.transferRate_scale FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.transferRate_strictAntiOn \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.donorYield_eq FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.overlap_nonneg FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.overlap_pos_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.overlap_zero_of_disjoint FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.radiusSixth_pos FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.radiusSixth_orientation_strictMono \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.radiusSixth_yield_strictMono FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.radiusSixth_overlap_strictMono FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.radiusSixth_index_strictAntiOn \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.foersterRadius_sixth FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.spectralRate_factor FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.spectroscopic_transferRate \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.integrated_transfer_probability FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_from_rates FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_from_lifetime \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_bounds FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_half FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_strictAntiOn \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_zero_limit FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_infinity_limit FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_hasDerivAt \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_second_deriv FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_inflection FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_distance_sensitivity_max \
+  FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_log_deriv FormalChem.SpectroscopyAndPhotochemistry.ResonanceEnergyTransfer.efficiency_log_sensitivity_max
+```
+
+### SA-M5-W31-ExcitonCoupling-v1
+
+```yaml
+record_id: SA-M5-W31-ExcitonCoupling-v1
+audit_kind: catalog_entry
+entry_id: M5-W31-ExcitonCoupling
+module: FormalChem/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean
+watched_files:
+- FormalChem/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean
+- FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.homodimer_eigenstates
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.exciton_orthonormal
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.davydov_splitting
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.heterodimer_spectrum
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.heterodimer_splitting
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.transition_dipoles
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.dipole_strengths
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.dipole_strength_sum
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.parallel_selection
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.slip_coupling
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.magic_angle_cos_sq
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.magic_angle_degrees
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.zero_coupling_iff
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.slip_selection
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.h_aggregate
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.j_aggregate
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_selection
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_selection_sine
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_intensity_ratio
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.condon_transition_strength
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.vibronic_strength_sum
+```
+
+- **`checks.symbol`**：21/21 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:11490，notes 见 formalization.yaml:11496。
+- **`checks.premises`**：ExcitonCoupling.lean:41、ExcitonCoupling.lean:47 的两本征态显式归一正交。ExcitonCoupling.lean:170、ExcitonCoupling.lean:179 规定 R、ε 正、偶极非零且分离轴单位化。取等长平行偶极，改变分离轴可分别实现 ExcitonCoupling.lean:202、ExcitonCoupling.lean:211。ExcitonCoupling.lean:269 显式要求电子矩阵元可积。
+- **`checks.strength`**：ExcitonCoupling.lean:61 从矩阵谱给异二聚体能级；ExcitonCoupling.lean:83、ExcitonCoupling.lean:101、ExcitonCoupling.lean:300 的强度和使用固定 ± 态及等长偶极。ExcitonCoupling.lean:269 允许一般系数，但未对一般异二聚体混合角或一对任意正交本征矢写出总强度定理。formalization.yaml:11496 的强度守恒有此实例范围。FranckCondon.lean:28、:57 提供振动因子与求和规则。
+- **`boundaries`**：单激发、实对称 2×2 哈密顿量。线强是未乘跃迁频率的偶极模方；H/J 与明暗态结果采用平行等偶极。
+- **`evidence`**：目录条目 `M5-W31-ExcitonCoupling`（`Kasha exciton coupling, Davydov splitting and dimer selection rules`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.homodimer_eigenstates FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.exciton_orthonormal FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.davydov_splitting \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.heterodimer_spectrum FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.heterodimer_splitting FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.transition_dipoles \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.dipole_strengths FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.dipole_strength_sum FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.parallel_selection \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.slip_coupling FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.magic_angle_cos_sq FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.magic_angle_degrees \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.zero_coupling_iff FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.slip_selection FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.h_aggregate \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.j_aggregate FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_selection FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_selection_sine \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_intensity_ratio FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.condon_transition_strength FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.vibronic_strength_sum
+```
+
+### SA-M5-W31-RamanDepolarization-v1
+
+```yaml
+record_id: SA-M5-W31-RamanDepolarization-v1
+audit_kind: catalog_entry
+entry_id: M5-W31-RamanDepolarization
+module: FormalChem/SpectroscopyAndPhotochemistry/RamanDepolarization.lean
+watched_files:
+- Chemlib/SpectroscopyAndPhotochemistry/FluorescenceAnisotropy.lean
+- FormalChem/SpectroscopyAndPhotochemistry/RamanDepolarization.lean
+- FormalChem/SpectroscopyAndPhotochemistry/RamanScattering.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 35
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.placzek_tensor
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.component_active_iff
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.mean_rotate
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.anisotropy_nonneg
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.anisotropy_centered_trace
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.anisotropy_rotate
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.anisotropy_zero_iff_isotropic
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.skewAnisotropy_nonneg
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.reflection_average
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.isotropic_fourth_moments
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.parallel_invariants
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.perpendicular_invariants
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.asymmetric_ratio
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.linear_ratio_formula
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.natural_ratio_formula
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.active_iff_nonzero
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.active_iff_component_transition
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.linear_bounds
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.linear_zero_iff
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.linear_depolarized_iff
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.linear_polarized_iff
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.natural_bounds
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.natural_linear_conversion
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.asymmetric_classification
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.inverse_requires_skew
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.traceless_skew_inverse
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.zero_orbit_sum_mean
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.character_depolarized
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.polarized_character_trivial
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.polarized_totallySymmetric
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.polarized_band_count
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.ccl4_breathing
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.ccl4_traceless_components
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.diagonal_fixed
+- FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.water_a1_witnesses
+```
+
+- **`checks.symbol`**：35/35 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/RamanDepolarization.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:11522，notes 见 formalization.yaml:11528。
+- **`checks.premises`**：RamanDepolarization.lean:41、RamanDepolarization.lean:49 从 RamanScattering.lean:100、:141 取各分量斜率；作为真实导数需各分量在零点可微。RamanDepolarization.lean:217、RamanDepolarization.lean:220 保证非零对称张量有正分母；RamanDepolarization.lean:295 要求正平行强度。RamanDepolarization.lean:429、RamanDepolarization.lean:438、RamanDepolarization.lean:459 给出各向同性、无迹和偶然零迹实例。
+- **`checks.strength`**：RamanDepolarization.lean:145、RamanDepolarization.lean:159 用反射平均与 FluorescenceAnisotropy.lean:75、:82 的方向矩算出功率。RamanDepolarization.lean:249、RamanDepolarization.lean:260、RamanDepolarization.lean:275 给线偏振与自然光界及无迹等号；RamanDepolarization.lean:315 用 ENNReal 处理纯反对称极限。RamanDepolarization.lean:373、RamanDepolarization.lean:380、RamanDepolarization.lean:400、RamanDepolarization.lean:421 明示不可约纯模与所有全对称模均可见的计数条件。
+- **`boundaries`**：各向同性样品，实对称 Placzek 张量的小振动一阶散射；实反对称扩展单列。带计数以逐模分辨和可见性为条件。
+- **`evidence`**：目录条目 `M5-W31-RamanDepolarization`（`Raman depolarization ratios and vibrational symmetry classification`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.placzek_tensor FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.component_active_iff FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.mean_rotate \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.anisotropy_nonneg FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.anisotropy_centered_trace FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.anisotropy_rotate \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.anisotropy_zero_iff_isotropic FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.skewAnisotropy_nonneg FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.reflection_average \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.isotropic_fourth_moments FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.parallel_invariants FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.perpendicular_invariants \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.asymmetric_ratio FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.linear_ratio_formula FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.natural_ratio_formula \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.active_iff_nonzero FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.active_iff_component_transition FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.linear_bounds \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.linear_zero_iff FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.linear_depolarized_iff FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.linear_polarized_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.natural_bounds FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.natural_linear_conversion FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.asymmetric_classification \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.inverse_requires_skew FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.traceless_skew_inverse FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.zero_orbit_sum_mean \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.character_depolarized FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.polarized_character_trivial FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.polarized_totallySymmetric \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.polarized_band_count FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.ccl4_breathing FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.ccl4_traceless_components \
+  FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.diagonal_fixed FormalChem.SpectroscopyAndPhotochemistry.RamanDepolarization.water_a1_witnesses
+```
+
+### SA-M5-W31-BoseEinsteinCondensation-v1
+
+```yaml
+record_id: SA-M5-W31-BoseEinsteinCondensation-v1
+audit_kind: catalog_entry
+entry_id: M5-W31-BoseEinsteinCondensation
+module: FormalChem/StatisticalMechanics/BoseEinsteinCondensation.lean
+watched_files:
+- FormalChem/StatisticalMechanics/BoseEinsteinCondensation.lean
+- FormalChem/StatisticalMechanics/PlanckRadiation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 34
+audited_declarations:
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_hasSum
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_continuous
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_strictMono
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_zero
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.saturation_zeta
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_le_saturation
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.kernel_integrable
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_integral
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.zeta_bounds
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.wavelength_formula
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.excited_series
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.saturated_density
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.saturated_density_scaling
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_pos
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_formula
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_characterization
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_existsUnique
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.normal_existsUnique
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.normal_chemicalPotential
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.fugacity_at_critical
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.chemicalPotential_at_critical
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.load_high
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.fugacity_high
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.boltzmann_limit
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_capacity
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.ground_occupation
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_pinning
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.equilibrium_condensate_fraction
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_positive
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_state_exists
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_decreasing
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_at_zero
+- FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_at_critical
+```
+
+- **`checks.symbol`**：34/34 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/BoseEinsteinCondensation.lean`，命名空间 `FormalChem.StatisticalMechanics.BoseEinsteinCondensation`。
+- **`checks.premises`**：`BoseEinsteinCondensation.lean:50–84` 在 0≤z≤1 控制级数，`BoseEinsteinCondensation.lean:135–140` 的积分限于 0<z≤1；`BoseEinsteinCondensation.lean:202` 给出正参数，均可取 1。`BoseEinsteinCondensation.lean:315` 给出正常相 z∈(0,1) 唯一解，保证 `BoseEinsteinCondensation.lean:339` 的对数有物理意义。`BoseEinsteinCondensation.lean:442` 假设两个极限与极限数守恒；`BoseEinsteinCondensation.lean:476–496` 取 zV=1−1/(1+n₀V) 给出非空实例。
+- **`checks.strength`**：`BoseEinsteinCondensation.lean:77`、`BoseEinsteinCondensation.lean:146`、`BoseEinsteinCondensation.lean:249–298` 证明饱和值 ζ(3/2)、界及唯一 Tc，`BoseEinsteinCondensation.lean:433` 接到 `PlanckRadiation.lean:81` 的几何占据。`BoseEinsteinCondensation.lean:442`、`BoseEinsteinCondensation.lean:461` 由极限守恒证明 μ=0 和 n₀/n=1−(T/Tc)^(3/2)。`BoseEinsteinCondensation.lean:457` 的无条件正温公式给的是饱和余量，超临界时它可为负；物理凝聚分数使用 `BoseEinsteinCondensation.lean:461` 的低温前提。见证仅精确重现基态密度，未解每个有限盒的完整数方程。
+- **`boundaries`**：三维均匀无相互作用、单内态气体，基态单计。激发态从开始就使用热力学极限的连续测度。
+- **`evidence`**：目录条目 `M5-W31-BoseEinsteinCondensation`（`Bose-Einstein condensation of the ideal Bose gas`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.BoseEinsteinCondensation \
+  FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_hasSum FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_continuous FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_strictMono \
+  FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_zero FormalChem.StatisticalMechanics.BoseEinsteinCondensation.saturation_zeta FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_le_saturation \
+  FormalChem.StatisticalMechanics.BoseEinsteinCondensation.kernel_integrable FormalChem.StatisticalMechanics.BoseEinsteinCondensation.bose_integral FormalChem.StatisticalMechanics.BoseEinsteinCondensation.zeta_bounds \
+  FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.wavelength_formula FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.excited_series FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.saturated_density \
+  FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.saturated_density_scaling FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_pos FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_formula \
+  FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_characterization FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.critical_existsUnique FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.normal_existsUnique \
+  FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.normal_chemicalPotential FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.fugacity_at_critical FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.chemicalPotential_at_critical \
+  FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.load_high FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.fugacity_high FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.boltzmann_limit \
+  FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_capacity FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.ground_occupation FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_pinning \
+  FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_fraction FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.equilibrium_condensate_fraction FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_positive \
+  FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensed_state_exists FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_decreasing FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_at_zero \
+  FormalChem.StatisticalMechanics.BoseEinsteinCondensation.Gas.condensate_at_critical
+```
+
+### SA-M5-W31-HardSphereFluid-v1
+
+```yaml
+record_id: SA-M5-W31-HardSphereFluid-v1
+audit_kind: catalog_entry
+entry_id: M5-W31-HardSphereFluid
+module: FormalChem/StatisticalMechanics/HardSphereFluid.lean
+watched_files:
+- FormalChem/StatisticalMechanics/HardSphereFluid.lean
+- FormalChem/StatisticalMechanics/StructureFactor.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.StatisticalMechanics.HardSphereFluid.wertheim_thiele_core_solution
+- FormalChem.StatisticalMechanics.HardSphereFluid.core_contact
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_contact_limit
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_radial_integral
+- FormalChem.StatisticalMechanics.HardSphereFluid.spatial_direct_integral
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_compressibility_equation
+- FormalChem.StatisticalMechanics.HardSphereFluid.inverse_structure_factor
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_thermodynamic_compressibility
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_virial_eos
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_pressure_derivative
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_pressure_integral
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_compressibility_eos
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_interpolation
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_strict_bracket
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_virial_series
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_contact_relation
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_contact_from_pressure
+- FormalChem.StatisticalMechanics.HardSphereFluid.hard_sphere_virial_integrals
+- FormalChem.StatisticalMechanics.HardSphereFluid.virial_coefficients
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_excess_free_energy
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_strict_mono
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_mechanical_stability
+```
+
+- **`checks.symbol`**：22/22 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/HardSphereFluid.lean`，命名空间 `FormalChem.StatisticalMechanics.HardSphereFluid`。
+- **`checks.premises`**：`HardSphereFluid.lean:76` 在 η<1 的核心区验证 Baxter 多项式；`HardSphereFluid.lean:113` 的接触值要求硬核和连续腔函数，`HardSphereFluid.lean:198` 的结构因子要求 L¹ 总关联及 OZ 卷积等式。接触前提可由内侧 g=0、外侧 g=pyContact、在接触处连续拼接 y 构造。`HardSphereFluid.lean:218` 是对给定流体模型再加 OZ 的条件推论，未在这里构造完整微观流体。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：将 `formalization.yaml:11619` 与 `HardSphereFluid.lean:12` 中的“determine”改为验证固定的 1/3、2/3 Carnahan–Starling 加权恒等式（任意和为 1 的权重均保持共同低阶系数 4、10）。 `formalization.yaml:11619` 与 `HardSphereFluid.lean:12` 称两条压力路线“determine”插值。`HardSphereFluid.lean:226–230` 已独立定义三个函数，`HardSphereFluid.lean:262–267` 验证固定的 1/3、2/3 加权恒等式。`HardSphereFluid.lean:324`、`HardSphereFluid.lean:347` 给出两路线共同的精确低阶系数 4、10，因此任意和为 1 的权重都保持这两项；`HardSphereFluid.lean:347` 的下一阶分别为 16、19，选择目标 18 才解出该权重。
+- **`boundaries`**：三维单分散硬球的 PY 闭合与 CS 插值，采用粒子体积为维里系数单位。核心式、接触极限和低阶几何积分各有独立证明。 **最小修订**　将 `HardSphereFluid.lean:12` 和目录改成“验证 CS 等于 1/3 维里路线加 2/3 压缩率路线”；若要推出权重，须另给选择标准，不能只用 B₂、B₃。
+- **`evidence`**：目录条目 `M5-W31-HardSphereFluid`（`Hard-sphere fluid, Percus-Yevick contact value and Carnahan-Starling equation`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.HardSphereFluid \
+  FormalChem.StatisticalMechanics.HardSphereFluid.wertheim_thiele_core_solution FormalChem.StatisticalMechanics.HardSphereFluid.core_contact FormalChem.StatisticalMechanics.HardSphereFluid.py_contact_limit \
+  FormalChem.StatisticalMechanics.HardSphereFluid.py_radial_integral FormalChem.StatisticalMechanics.HardSphereFluid.spatial_direct_integral FormalChem.StatisticalMechanics.HardSphereFluid.py_compressibility_equation \
+  FormalChem.StatisticalMechanics.HardSphereFluid.inverse_structure_factor FormalChem.StatisticalMechanics.HardSphereFluid.py_thermodynamic_compressibility FormalChem.StatisticalMechanics.HardSphereFluid.py_virial_eos \
+  FormalChem.StatisticalMechanics.HardSphereFluid.py_pressure_derivative FormalChem.StatisticalMechanics.HardSphereFluid.py_pressure_integral FormalChem.StatisticalMechanics.HardSphereFluid.py_compressibility_eos \
+  FormalChem.StatisticalMechanics.HardSphereFluid.cs_interpolation FormalChem.StatisticalMechanics.HardSphereFluid.cs_strict_bracket FormalChem.StatisticalMechanics.HardSphereFluid.cs_virial_series \
+  FormalChem.StatisticalMechanics.HardSphereFluid.cs_contact_relation FormalChem.StatisticalMechanics.HardSphereFluid.cs_contact_from_pressure FormalChem.StatisticalMechanics.HardSphereFluid.hard_sphere_virial_integrals \
+  FormalChem.StatisticalMechanics.HardSphereFluid.virial_coefficients FormalChem.StatisticalMechanics.HardSphereFluid.cs_excess_free_energy FormalChem.StatisticalMechanics.HardSphereFluid.cs_strict_mono \
+  FormalChem.StatisticalMechanics.HardSphereFluid.cs_mechanical_stability
+```
+
+### SA-M5-W31-SabatierOptimum-v1
+
+```yaml
+record_id: SA-M5-W31-SabatierOptimum-v1
+audit_kind: catalog_entry
+entry_id: M5-W31-SabatierOptimum
+module: FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/SurfaceAndCatalysis/CatalyticCycle.lean
+- FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean
+- FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_eq_series
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_eq_inv_wait
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.balance_iff_optimum
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.rate_ratio_iff_optimum
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.inverse_tof_strictConvex
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.stationary_iff_balance
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.volcano_strictMono
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.volcano_strictAnti
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.strict_global_maximum
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.global_maximum_iff
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_lt_min
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_geometric_bound
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_tof
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_optimum
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_optimum_zero_reference
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_barrier_matching
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_peak
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_enthalpy_at_temperature
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_temperature_shift
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_enthalpy_temperature_deriv
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.concrete_volcano
+```
+
+- **`checks.symbol`**：22/22 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:37`、`FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:53` 规定正斜率、前因子与热能尺度；两势垒沿描述符作相反方向的仿射变化。`FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:358` 和 `FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:376` 有非零峰值实例。`FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:57` 把两条反向速率置零。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：将 `SabatierOptimum.lean:15` 中等斜率等前因子的“必要”改为“充分”（`:305` 仅证充分性，最优仅需 `A₁/A₂ = a/b`），并注明 `:20` 在 `S_int = 0` 时温度斜率可相等。 `FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:93`、`FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:101`、`FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:200` 分别给出等待时间加权平衡、速率比与唯一最大值。`FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:305` 以斜率相等、前因子相等为充分条件；`FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:15` 称其必要。在势垒相等处 k₁/k₂=A₁/A₂，故只需 A₁/A₂=a/b。例如取 a=A₁=2、b=A₂=1、R=T=1、B₁=B₂=1、G=Gref=0，则 x=0 时势垒同为 1 且速率比为 2，依 `FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:101` 即为最优。另 `FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:20` 的温度斜率差为 Sint，Sint=0 时可相同（`FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:338`、`FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean:350`）。
+- **`boundaries`**：两个不可逆串联步骤，单位位点负载，仿射势垒在全实轴上外推。最优时速率比为 a/b，几何均值半界的等号另要求速率相等。
+- **`evidence`**：目录条目 `M5-W31-SabatierOptimum`（`Sabatier optimum for a two-step catalytic cycle`，领域 `SurfaceAndCatalysis`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.SabatierOptimum \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_eq_series FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_eq_inv_wait FormalChem.SurfaceAndCatalysis.SabatierOptimum.balance_iff_optimum \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.rate_ratio_iff_optimum FormalChem.SurfaceAndCatalysis.SabatierOptimum.inverse_tof_strictConvex FormalChem.SurfaceAndCatalysis.SabatierOptimum.stationary_iff_balance \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.volcano_strictMono FormalChem.SurfaceAndCatalysis.SabatierOptimum.volcano_strictAnti FormalChem.SurfaceAndCatalysis.SabatierOptimum.strict_global_maximum \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.global_maximum_iff FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_tendsto_zero FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_lt_min \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_geometric_bound FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_tof FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_optimum \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_optimum_zero_reference FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_barrier_matching FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_peak \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_enthalpy_at_temperature FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_temperature_shift FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_enthalpy_temperature_deriv \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.concrete_volcano
+```
+
+### SA-M5-W31-OsmoticVirial-v1
+
+```yaml
+record_id: SA-M5-W31-OsmoticVirial-v1
+audit_kind: catalog_entry
+entry_id: M5-W31-OsmoticVirial
+module: FormalChem/Thermodynamics/OsmoticVirial.lean
+watched_files:
+- FormalChem/Thermodynamics/ColligativeProperties.lean
+- FormalChem/Thermodynamics/OsmoticVirial.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Thermodynamics.OsmoticVirial.activity_local_inverse
+- FormalChem.Thermodynamics.OsmoticVirial.activity_inversion
+- FormalChem.Thermodynamics.OsmoticVirial.cluster_to_virial
+- FormalChem.Thermodynamics.OsmoticVirial.reduced_expansion
+- FormalChem.Thermodynamics.OsmoticVirial.pressure_zero
+- FormalChem.Thermodynamics.OsmoticVirial.molar_pressure_slope
+- FormalChem.Thermodynamics.OsmoticVirial.vanTHoff_limit
+- FormalChem.Thermodynamics.OsmoticVirial.mcmillan_mayer
+- FormalChem.Thermodynamics.OsmoticVirial.molar_reduced_expansion
+- FormalChem.Thermodynamics.OsmoticVirial.mayer_slope
+- FormalChem.Thermodynamics.OsmoticVirial.repulsive_sign
+- FormalChem.Thermodynamics.OsmoticVirial.attractive_sign
+- FormalChem.Thermodynamics.OsmoticVirial.pressure_deviation
+- FormalChem.Thermodynamics.OsmoticVirial.hardSphere_coefficient
+- FormalChem.Thermodynamics.OsmoticVirial.squareWell_coefficient
+- FormalChem.Thermodynamics.OsmoticVirial.squareWell_theta
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 与 `FormalChem/Thermodynamics/OsmoticVirial.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:11678`。
+- **`checks.premises`**：`OsmoticVirial.lean:41–48` 要求可积 f、C² grand 以及压力与密度的两个单侧三阶余项。可取任一可积 f，令 grand(z)=z+cluster(f)z²，则两余项为零，非零 f 可取球示性函数。
+- **`checks.strength`**：`OsmoticVirial.lean:75`、`OsmoticVirial.lean:84` 构造真实局部逆，`OsmoticVirial.lean:124`、`OsmoticVirial.lean:131` 消去活度，`OsmoticVirial.lean:196` 得到斜率 −∫f/2，`OsmoticVirial.lean:204`、`OsmoticVirial.lean:220` 给出摩尔转换与 Mayer 权。微观输入已含两枚系数，未从配分函数推导簇展开。`OsmoticVirial.lean:291`、`OsmoticVirial.lean:306`、`OsmoticVirial.lean:340` 提供有限程计算。
+- **`boundaries`**：固定溶剂化学势，三维体积，浓度从正侧趋于零。二阶结论依赖给定的簇展开。
+- **`evidence`**：目录条目 `M5-W31-OsmoticVirial`（`Osmotic virial expansion and the McMillan-Mayer second coefficient`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.OsmoticVirial \
+  FormalChem.Thermodynamics.OsmoticVirial.activity_local_inverse FormalChem.Thermodynamics.OsmoticVirial.activity_inversion FormalChem.Thermodynamics.OsmoticVirial.cluster_to_virial \
+  FormalChem.Thermodynamics.OsmoticVirial.reduced_expansion FormalChem.Thermodynamics.OsmoticVirial.pressure_zero FormalChem.Thermodynamics.OsmoticVirial.molar_pressure_slope \
+  FormalChem.Thermodynamics.OsmoticVirial.vanTHoff_limit FormalChem.Thermodynamics.OsmoticVirial.mcmillan_mayer FormalChem.Thermodynamics.OsmoticVirial.molar_reduced_expansion \
+  FormalChem.Thermodynamics.OsmoticVirial.mayer_slope FormalChem.Thermodynamics.OsmoticVirial.repulsive_sign FormalChem.Thermodynamics.OsmoticVirial.attractive_sign \
+  FormalChem.Thermodynamics.OsmoticVirial.pressure_deviation FormalChem.Thermodynamics.OsmoticVirial.hardSphere_coefficient FormalChem.Thermodynamics.OsmoticVirial.squareWell_coefficient \
+  FormalChem.Thermodynamics.OsmoticVirial.squareWell_theta
+```
+
+### SA-M5-W31-OnsagerReciprocity-v1
+
+```yaml
+record_id: SA-M5-W31-OnsagerReciprocity-v1
+audit_kind: catalog_entry
+entry_id: M5-W31-OnsagerReciprocity
+module: FormalChem/Thermodynamics/OnsagerReciprocity.lean
+watched_files:
+- FormalChem/Thermodynamics/EntropyProduction.lean
+- FormalChem/Thermodynamics/OnsagerReciprocity.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.Thermodynamics.OnsagerReciprocity.correlation_reversal
+- FormalChem.Thermodynamics.OnsagerReciprocity.correlation_symmetric
+- FormalChem.Thermodynamics.OnsagerReciprocity.entropy_differential
+- FormalChem.Thermodynamics.OnsagerReciprocity.flux_drift
+- FormalChem.Thermodynamics.OnsagerReciprocity.regression_of_force_law
+- FormalChem.Thermodynamics.OnsagerReciprocity.reciprocal_relations
+- FormalChem.Thermodynamics.OnsagerReciprocity.reciprocal_symmetric
+- FormalChem.Thermodynamics.OnsagerReciprocity.production_upstream
+- FormalChem.Thermodynamics.OnsagerReciprocity.production_symmetric_part
+- FormalChem.Thermodynamics.OnsagerReciprocity.second_law_iff
+- FormalChem.Thermodynamics.OnsagerReciprocity.cross_coupling_bounds
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.covariance_explicit
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.static_covariance
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.covariance_matrix_exp
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.covariance_evolution
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.regression
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.second_law
+- FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.coupled_reciprocity
+```
+
+- **`checks.symbol`**：18/18 个注册 FQN 与 `FormalChem/Thermodynamics/OnsagerReciprocity.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:11705`。
+- **`checks.premises`**：`OnsagerReciprocity.lean:41–58` 的平稳传播子、正交对合和可观测量奇偶性约束关联。`OnsagerReciprocity.lean:105`、`OnsagerReciprocity.lean:120` 再加入右导数回归、正 k 与静态协方差。`OnsagerReciprocity.lean:198`、`OnsagerReciprocity.lean:245`、`OnsagerReciprocity.lean:258`、`OnsagerReciprocity.lean:309` 给出非零交叉系数的双通道实例。
+- **`checks.strength`**：`OnsagerReciprocity.lean:65` 得关联的奇偶交换关系。`OnsagerReciprocity.lean:120–137` 对右侧导数取唯一值并消去可逆曲率，推出 Lij=εiεj Lji。L 本身未预设对称，`OnsagerReciprocity.lean:139` 的普通对称另需相同奇偶性。`OnsagerReciprocity.lean:161`、`OnsagerReciprocity.lean:172` 单独处理耗散与耦合界。
+- **`boundaries`**：有限维平衡可观测量上的回归理论。时间反演是传播子的输入对称性。此结果不从具体粒子 Hamiltonian 推出回归律。
+- **`evidence`**：目录条目 `M5-W31-OnsagerReciprocity`（`Onsager reciprocal relations from microscopic reversibility`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.OnsagerReciprocity \
+  FormalChem.Thermodynamics.OnsagerReciprocity.correlation_reversal FormalChem.Thermodynamics.OnsagerReciprocity.correlation_symmetric FormalChem.Thermodynamics.OnsagerReciprocity.entropy_differential \
+  FormalChem.Thermodynamics.OnsagerReciprocity.flux_drift FormalChem.Thermodynamics.OnsagerReciprocity.regression_of_force_law FormalChem.Thermodynamics.OnsagerReciprocity.reciprocal_relations \
+  FormalChem.Thermodynamics.OnsagerReciprocity.reciprocal_symmetric FormalChem.Thermodynamics.OnsagerReciprocity.production_upstream FormalChem.Thermodynamics.OnsagerReciprocity.production_symmetric_part \
+  FormalChem.Thermodynamics.OnsagerReciprocity.second_law_iff FormalChem.Thermodynamics.OnsagerReciprocity.cross_coupling_bounds FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.covariance_explicit \
+  FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.static_covariance FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.covariance_matrix_exp FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.covariance_evolution \
+  FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.regression FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.second_law FormalChem.Thermodynamics.OnsagerReciprocity.Coupled.coupled_reciprocity
+```
+
+### SA-M5-W31-MaximumWork-v1
+
+```yaml
+record_id: SA-M5-W31-MaximumWork-v1
+audit_kind: catalog_entry
+entry_id: M5-W31-MaximumWork
+module: FormalChem/Thermodynamics/MaximumWork.lean
+watched_files:
+- FormalChem/Thermodynamics/CarnotTheorems.lean
+- FormalChem/Thermodynamics/MaximumWork.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.Thermodynamics.MaximumWork.exergy_eq_differences
+- FormalChem.Thermodynamics.MaximumWork.exergy_at_dead_state
+- FormalChem.Thermodynamics.MaximumWork.exergy_nonneg_of_support
+- FormalChem.Thermodynamics.MaximumWork.entropyGeneration_nonneg
+- FormalChem.Thermodynamics.MaximumWork.gouy_stodola
+- FormalChem.Thermodynamics.MaximumWork.lostWork_eq
+- FormalChem.Thermodynamics.MaximumWork.lostWork_nonneg
+- FormalChem.Thermodynamics.MaximumWork.maximum_useful_work
+- FormalChem.Thermodynamics.MaximumWork.maximum_work_eq_iff
+- FormalChem.Thermodynamics.MaximumWork.work_lt_maximum_iff
+- FormalChem.Thermodynamics.MaximumWork.availability_nonincreasing
+- FormalChem.Thermodynamics.MaximumWork.availability_strictly_decreases
+- FormalChem.Thermodynamics.MaximumWork.restoration_work_bound
+- FormalChem.Thermodynamics.MaximumWork.restoration_work_eq_iff
+- FormalChem.Thermodynamics.MaximumWork.isochoric_isothermal_maximum
+- FormalChem.Thermodynamics.MaximumWork.isobaric_isothermal_maximum
+- FormalChem.Thermodynamics.MaximumWork.heat_availability_decrease
+- FormalChem.Thermodynamics.MaximumWork.maximum_work_from_heat
+- FormalChem.Thermodynamics.MaximumWork.carnot_heat_exergy
+- FormalChem.Thermodynamics.MaximumWork.rigid_ideal_gas_exergy_nonneg
+- FormalChem.Thermodynamics.MaximumWork.ideal_gas_thermal_relaxation
+```
+
+- **`checks.symbol`**：21/21 个注册 FQN 与 `FormalChem/Thermodynamics/MaximumWork.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:11734`。
+- **`checks.premises`**：`MaximumWork.lean:33`、`MaximumWork.lean:64–68` 要求正浴温、第一定律及单浴 Clausius 约束。`MaximumWork.lean:191` 构造等号过程，`MaximumWork.lean:228` 给出正产熵热松弛。
+- **`checks.strength`**：`MaximumWork.lean:89–118` 给出 W_use=−Δ(U−T₀S+p₀V)−T₀S_gen。`MaximumWork.lean:180` 对收支可行过程集合证明最大值可达。`MaximumWork.lean:28` 的状态仅存 U,S,V，`MaximumWork.lean:151`、`MaximumWork.lean:163` 的端点 Helmholtz/Gibbs 解释需由使用者识别端点温压。`MaximumWork.lean:117` 的等号等价于零产熵，未定义逆过程可达性。
+- **`boundaries`**：固定组成、单浴、固定环境压力。普适功界和该收支模型中的最优值不提供指定装置的可逆操作路径。
+- **`evidence`**：目录条目 `M5-W31-MaximumWork`（`Maximum work theorem, availability and exergy`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.MaximumWork \
+  FormalChem.Thermodynamics.MaximumWork.exergy_eq_differences FormalChem.Thermodynamics.MaximumWork.exergy_at_dead_state FormalChem.Thermodynamics.MaximumWork.exergy_nonneg_of_support \
+  FormalChem.Thermodynamics.MaximumWork.entropyGeneration_nonneg FormalChem.Thermodynamics.MaximumWork.gouy_stodola FormalChem.Thermodynamics.MaximumWork.lostWork_eq \
+  FormalChem.Thermodynamics.MaximumWork.lostWork_nonneg FormalChem.Thermodynamics.MaximumWork.maximum_useful_work FormalChem.Thermodynamics.MaximumWork.maximum_work_eq_iff \
+  FormalChem.Thermodynamics.MaximumWork.work_lt_maximum_iff FormalChem.Thermodynamics.MaximumWork.availability_nonincreasing FormalChem.Thermodynamics.MaximumWork.availability_strictly_decreases \
+  FormalChem.Thermodynamics.MaximumWork.restoration_work_bound FormalChem.Thermodynamics.MaximumWork.restoration_work_eq_iff FormalChem.Thermodynamics.MaximumWork.isochoric_isothermal_maximum \
+  FormalChem.Thermodynamics.MaximumWork.isobaric_isothermal_maximum FormalChem.Thermodynamics.MaximumWork.heat_availability_decrease FormalChem.Thermodynamics.MaximumWork.maximum_work_from_heat \
+  FormalChem.Thermodynamics.MaximumWork.carnot_heat_exergy FormalChem.Thermodynamics.MaximumWork.rigid_ideal_gas_exergy_nonneg FormalChem.Thermodynamics.MaximumWork.ideal_gas_thermal_relaxation
+```
+
+### SA-M5-W32-StableManifold-v1
+
+```yaml
+record_id: SA-M5-W32-StableManifold-v1
+audit_kind: catalog_entry
+entry_id: M5-W32-StableManifold
+module: FormalChem/Dynamics/StableManifold.lean
+watched_files:
+- FormalChem/Dynamics/HartmanGrobman.lean
+- FormalChem/Dynamics/StableManifold.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.Dynamics.StableManifold.invariantGraph
+- FormalChem.Dynamics.StableManifold.stableGraph_set
+- FormalChem.Dynamics.StableManifold.invariantGraph_regular
+- FormalChem.Dynamics.StableManifold.localStableManifold
+- FormalChem.Dynamics.StableManifold.stableUnstableManifolds
+- FormalChem.Dynamics.StableManifold.FlowPatch.unique_germ
+- FormalChem.Dynamics.StableManifold.FlowPatch.backward
+- FormalChem.Dynamics.StableManifold.flowStableUnstableManifolds
+- FormalChem.Dynamics.StableManifold.hyperbolicFlowManifolds
+- FormalChem.Dynamics.StableManifold.odeStableUnstableManifolds
+- FormalChem.Dynamics.StableManifold.centerStableUnstableManifolds
+- FormalChem.Dynamics.StableManifold.trichotomy_gap
+- FormalChem.Dynamics.StableManifold.tangentGraph_flow_invariant
+- FormalChem.Dynamics.StableManifold.stableGraph_linearization
+- FormalChem.Dynamics.StableManifold.saddleFlow_solves
+- FormalChem.Dynamics.StableManifold.saddle_exact_manifolds
+- FormalChem.Dynamics.StableManifold.saddle_instantiates
+```
+
+- **`checks.symbol`**：17/17 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/StableManifold.lean:37` 指定图变换的间隙条件，`FormalChem/Dynamics/StableManifold.lean:623` 使用已分块的时间一步导数，`FormalChem/Dynamics/StableManifold.lean:899` 的 ODE 定理输入满足方程的完整 C¹ 流与双曲分裂。`FormalChem/Dynamics/StableManifold.lean:1239`、`FormalChem/Dynamics/StableManifold.lean:1253`、`FormalChem/Dynamics/StableManifold.lean:1304` 在非线性鞍点上同时实现两张局部图。
+- **`checks.strength`**：`FormalChem/Dynamics/StableManifold.lean:139` 由压缩构造唯一有界非扩张图，`FormalChem/Dynamics/StableManifold.lean:244` 以有界迭代刻画图并给出衰减，`FormalChem/Dynamics/StableManifold.lean:490` 给出 C¹ 及切向。`FormalChem/Dynamics/StableManifold.lean:687`、`FormalChem/Dynamics/StableManifold.lean:846` 分别处理离散与连续双向情形；具体鞍点的稳定图是 y=x²/3，不稳定图是 x=0。
+- **`boundaries`**：唯一性指给定图变换类或局部稳定图的芽。ODE 表述使用分裂坐标、适配范数和已给出的流；一般中心稳定基块只有支配性时没有统一的沿图衰减。
+- **`evidence`**：目录条目 `M5-W32-StableManifold`（`Stable and unstable manifold theorem`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.StableManifold \
+  FormalChem.Dynamics.StableManifold.invariantGraph FormalChem.Dynamics.StableManifold.stableGraph_set FormalChem.Dynamics.StableManifold.invariantGraph_regular \
+  FormalChem.Dynamics.StableManifold.localStableManifold FormalChem.Dynamics.StableManifold.stableUnstableManifolds FormalChem.Dynamics.StableManifold.FlowPatch.unique_germ \
+  FormalChem.Dynamics.StableManifold.FlowPatch.backward FormalChem.Dynamics.StableManifold.flowStableUnstableManifolds FormalChem.Dynamics.StableManifold.hyperbolicFlowManifolds \
+  FormalChem.Dynamics.StableManifold.odeStableUnstableManifolds FormalChem.Dynamics.StableManifold.centerStableUnstableManifolds FormalChem.Dynamics.StableManifold.trichotomy_gap \
+  FormalChem.Dynamics.StableManifold.tangentGraph_flow_invariant FormalChem.Dynamics.StableManifold.stableGraph_linearization FormalChem.Dynamics.StableManifold.saddleFlow_solves \
+  FormalChem.Dynamics.StableManifold.saddle_exact_manifolds FormalChem.Dynamics.StableManifold.saddle_instantiates
+```
+
+### SA-M5-W32-MeanFieldLimit-v1
+
+```yaml
+record_id: SA-M5-W32-MeanFieldLimit-v1
+audit_kind: catalog_entry
+entry_id: M5-W32-MeanFieldLimit
+module: FormalChem/Kinetics/MeanFieldLimit.lean
+watched_files:
+- Chemlib/Kinetics/MassAction.lean
+- FormalChem/Kinetics/MeanFieldLimit.lean
+- FormalChem/Kinetics/StochasticSimulation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 38
+audited_declarations:
+- FormalChem.Kinetics.MeanFieldLimit.density_rate_scaling
+- FormalChem.Kinetics.MeanFieldLimit.density_rate_limit
+- FormalChem.Kinetics.MeanFieldLimit.density_generator_drift
+- FormalChem.Kinetics.MeanFieldLimit.mass_action_drift
+- FormalChem.Kinetics.MeanFieldLimit.pair_rate_limit
+- FormalChem.Kinetics.MeanFieldLimit.pair_gillespie_limit
+- FormalChem.Kinetics.MeanFieldLimit.diffusion_psd
+- FormalChem.Kinetics.MeanFieldLimit.diffusion_symmetric
+- FormalChem.Kinetics.MeanFieldLimit.fluctuation_drift_limit
+- FormalChem.Kinetics.MeanFieldLimit.linear_noise_generator_limit
+- FormalChem.Kinetics.MeanFieldLimit.lyapunov_derivative
+- FormalChem.Kinetics.MeanFieldLimit.lyapunov_integral
+- FormalChem.Kinetics.MeanFieldLimit.gaussian_diffusion_covariance
+- FormalChem.Kinetics.MeanFieldLimit.propagated_covariance_psd
+- FormalChem.Kinetics.MeanFieldLimit.initial_density_limit
+- FormalChem.Kinetics.MeanFieldLimit.decay_binomial_law
+- FormalChem.Kinetics.MeanFieldLimit.decay_moments
+- FormalChem.Kinetics.MeanFieldLimit.square_tail
+- FormalChem.Kinetics.MeanFieldLimit.jump_path_bound
+- FormalChem.Kinetics.MeanFieldLimit.uniform_mean_square
+- FormalChem.Kinetics.MeanFieldLimit.uniform_mean_square_initial
+- FormalChem.Kinetics.MeanFieldLimit.kurtz_probability_bound
+- FormalChem.Kinetics.MeanFieldLimit.uniform_rms_rate
+- FormalChem.Kinetics.MeanFieldLimit.kurtz_uniform_lln
+- FormalChem.Kinetics.MeanFieldLimit.doob_path_square
+- FormalChem.Kinetics.MeanFieldLimit.poisson_count_moments
+- FormalChem.Kinetics.MeanFieldLimit.poisson_reaction_covariance
+- FormalChem.Kinetics.MeanFieldLimit.generator_square
+- FormalChem.Kinetics.MeanFieldLimit.compensated_jump_variance
+- FormalChem.Kinetics.MeanFieldLimit.jump_noise_bound
+- FormalChem.Kinetics.MeanFieldLimit.kurtz_jump_estimates
+- FormalChem.Kinetics.MeanFieldLimit.decay_covariance_ode
+- FormalChem.Kinetics.MeanFieldLimit.decay_mean_limit
+- FormalChem.Kinetics.MeanFieldLimit.decay_variance_limit
+- FormalChem.Kinetics.MeanFieldLimit.decay_variance_bound
+- FormalChem.Kinetics.MeanFieldLimit.decay_probability_limit
+- FormalChem.Kinetics.MeanFieldLimit.first_order_decay
+- FormalChem.Kinetics.MeanFieldLimit.decay_gaussian_limit
+```
+
+- **`checks.symbol`**：38/38 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:11794–11842`，逐声明源码行号见索引。
+- **`checks.premises`**：MeanFieldLimit.lean:894–908 对主估计要求全局 Lipschitz 漂移、补偿跳跃鞅问题、平方可积 càdlàg 鞅、càdlàg 状态、共同初值积分平衡和活动量控制。可取正体积、零倾向、M=0、X=c 为常数满足它们。非平凡的独立分子衰减另由 :280、:1017 构造。较一般的公开推论前提更弱，存在下述伪见证。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：为辅助 `sSup` 尾界引理（`MeanFieldLimit.lean:398–405,534–539`）补充有界性/càdlàg 正则前提（与主定理 `:901–937` 一致），并为 `:836–850` 区间积分补入被积函数可积性前提。 (1) :398 定义实数 sSup，:403–405 明用无上界时 sSup=0。令 T=1、c=0，在单点概率空间为所有 V 取相同路径 X(0)=0、X(t)=1/t（0<t≤1）。:534–539 的平方“上确界”是可积常数 0，取 C=0 满足假设；其尾界给出零，而实际路径误差在每个 V 都无界。:522 的 RMS 措辞也受此影响。主定理 :901–902、:928、:931–937 对 càdlàg 路径排除了此例。(2) :836–850 的补偿项采用实数区间积分；只对积分之后的随机变量要求可积。令 V=ν=1，单通道、单点概率空间、M=0、外给速率在 t>0 时为 1/t，其他时间为 0。对固定测试函数，生成元是常数乘这个速率；所有 [0,t] 的 Lean 区间积分都是 0（系数为零，或函数不可积）。于是所写鞅问题成立，:849 的外层条件成立，但正时间的物理累计跳跃活动量发散。:907–908 也采用同一外层写法。该时间依赖例针对 :836、:845，未将它当作 :894 的状态依赖反例。
+- **`boundaries`**：在真正有限的活动量和有界的有限时间路径上，:714、:845、:894 的 Doob、二次生成元与 Grönwall 论证给出 O(1/V) 均方误差和尾界。:66–88 的同种双分子通道极限含 1/2，:1049 的高斯极限针对一阶衰减的固定时刻。 **最小修订**　给 :522、:534 等以 pathSup 表示误差的通用概率推论补充几乎处处路径有界或 càdlàg；通用均方推论 :473、:490 还需确保误差可测，才能将左侧解读为期望。在 CompensatedJumpLaw 中要求测试生成元沿路径局部时间可积，或为物理非负活动量采用扩展非负积分及有限性，再将该条件传给 :845、:894。 `yaml
+- **`evidence`**：目录条目 `M5-W32-MeanFieldLimit`（`Mean-field limit and the law of large numbers for mass-action kinetics`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.MeanFieldLimit \
+  FormalChem.Kinetics.MeanFieldLimit.density_rate_scaling FormalChem.Kinetics.MeanFieldLimit.density_rate_limit FormalChem.Kinetics.MeanFieldLimit.density_generator_drift \
+  FormalChem.Kinetics.MeanFieldLimit.mass_action_drift FormalChem.Kinetics.MeanFieldLimit.pair_rate_limit FormalChem.Kinetics.MeanFieldLimit.pair_gillespie_limit \
+  FormalChem.Kinetics.MeanFieldLimit.diffusion_psd FormalChem.Kinetics.MeanFieldLimit.diffusion_symmetric FormalChem.Kinetics.MeanFieldLimit.fluctuation_drift_limit \
+  FormalChem.Kinetics.MeanFieldLimit.linear_noise_generator_limit FormalChem.Kinetics.MeanFieldLimit.lyapunov_derivative FormalChem.Kinetics.MeanFieldLimit.lyapunov_integral \
+  FormalChem.Kinetics.MeanFieldLimit.gaussian_diffusion_covariance FormalChem.Kinetics.MeanFieldLimit.propagated_covariance_psd FormalChem.Kinetics.MeanFieldLimit.initial_density_limit \
+  FormalChem.Kinetics.MeanFieldLimit.decay_binomial_law FormalChem.Kinetics.MeanFieldLimit.decay_moments FormalChem.Kinetics.MeanFieldLimit.square_tail \
+  FormalChem.Kinetics.MeanFieldLimit.jump_path_bound FormalChem.Kinetics.MeanFieldLimit.uniform_mean_square FormalChem.Kinetics.MeanFieldLimit.uniform_mean_square_initial \
+  FormalChem.Kinetics.MeanFieldLimit.kurtz_probability_bound FormalChem.Kinetics.MeanFieldLimit.uniform_rms_rate FormalChem.Kinetics.MeanFieldLimit.kurtz_uniform_lln \
+  FormalChem.Kinetics.MeanFieldLimit.doob_path_square FormalChem.Kinetics.MeanFieldLimit.poisson_count_moments FormalChem.Kinetics.MeanFieldLimit.poisson_reaction_covariance \
+  FormalChem.Kinetics.MeanFieldLimit.generator_square FormalChem.Kinetics.MeanFieldLimit.compensated_jump_variance FormalChem.Kinetics.MeanFieldLimit.jump_noise_bound \
+  FormalChem.Kinetics.MeanFieldLimit.kurtz_jump_estimates FormalChem.Kinetics.MeanFieldLimit.decay_covariance_ode FormalChem.Kinetics.MeanFieldLimit.decay_mean_limit \
+  FormalChem.Kinetics.MeanFieldLimit.decay_variance_limit FormalChem.Kinetics.MeanFieldLimit.decay_variance_bound FormalChem.Kinetics.MeanFieldLimit.decay_probability_limit \
+  FormalChem.Kinetics.MeanFieldLimit.first_order_decay FormalChem.Kinetics.MeanFieldLimit.decay_gaussian_limit
+```
+
+### SA-M5-W32-SecondQuantization-v1
+
+```yaml
+record_id: SA-M5-W32-SecondQuantization-v1
+audit_kind: catalog_entry
+entry_id: M5-W32-SecondQuantization
+module: FormalChem/QuantumChemistry/SecondQuantization.lean
+watched_files:
+- FormalChem/QuantumChemistry/SecondQuantization.lean
+- FormalChem/QuantumChemistry/SlaterCondonRules.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 26
+audited_declarations:
+- FormalChem.QuantumChemistry.SecondQuantization.ket_orthonormal
+- FormalChem.QuantumChemistry.SecondQuantization.create_ket
+- FormalChem.QuantumChemistry.SecondQuantization.annihilate_ket
+- FormalChem.QuantumChemistry.SecondQuantization.create_adjoint
+- FormalChem.QuantumChemistry.SecondQuantization.car_create
+- FormalChem.QuantumChemistry.SecondQuantization.car_annihilate
+- FormalChem.QuantumChemistry.SecondQuantization.car_mixed
+- FormalChem.QuantumChemistry.SecondQuantization.create_square
+- FormalChem.QuantumChemistry.SecondQuantization.annihilate_square
+- FormalChem.QuantumChemistry.SecondQuantization.number_projection
+- FormalChem.QuantumChemistry.SecondQuantization.number_ket
+- FormalChem.QuantumChemistry.SecondQuantization.number_self_adjoint
+- FormalChem.QuantumChemistry.SecondQuantization.number_eigenvalues
+- FormalChem.QuantumChemistry.SecondQuantization.total_number_ket
+- FormalChem.QuantumChemistry.SecondQuantization.annihilate_vacuum
+- FormalChem.QuantumChemistry.SecondQuantization.vacuum_unique
+- FormalChem.QuantumChemistry.SecondQuantization.wick
+- FormalChem.QuantumChemistry.SecondQuantization.wick_odd
+- FormalChem.QuantumChemistry.SecondQuantization.wick_two
+- FormalChem.QuantumChemistry.SecondQuantization.wick_four
+- FormalChem.QuantumChemistry.SecondQuantization.ordered_determinant
+- FormalChem.QuantumChemistry.SecondQuantization.determinant_overlap
+- FormalChem.QuantumChemistry.SecondQuantization.determinant_exterior_sector
+- FormalChem.QuantumChemistry.SecondQuantization.determinant_permutation
+- FormalChem.QuantumChemistry.SecondQuantization.oneBody_matrix_element
+- FormalChem.QuantumChemistry.SecondQuantization.twoBody_matrix_element
+```
+
+- **`checks.symbol`**：26/26 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`SecondQuantization.lean:18`、`SecondQuantization.lean:23`、`SecondQuantization.lean:27` 给出全部有限占据集的实 Hilbert 空间、标准基和左侧计数相位。`SecondQuantization.lean:69`、`SecondQuantization.lean:88` 可分别在空集及单占上直接检验插入和删除。
+- **`checks.strength`**：`SecondQuantization.lean:107`、`SecondQuantization.lean:124–148` 推出伴随与 CAR。`SecondQuantization.lean:321–343` 递归先选第一个位置的伙伴再匹配余项，符号为跨过位置的奇偶，奇数情形在 `SecondQuantization.lean:373` 消失。`SecondQuantization.lean:464`、`SecondQuantization.lean:642`、`SecondQuantization.lean:657` 将外幂及一、二体算子联到 Slater–Condon 矩阵元。
+- **`boundaries`**：有限个费米自旋轨道的实 Fock 空间，Wick 结论针对真空期望。
+- **`evidence`**：目录条目 `M5-W32-SecondQuantization`（`Second quantization, anticommutation and Wick theorem`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.SecondQuantization \
+  FormalChem.QuantumChemistry.SecondQuantization.ket_orthonormal FormalChem.QuantumChemistry.SecondQuantization.create_ket FormalChem.QuantumChemistry.SecondQuantization.annihilate_ket \
+  FormalChem.QuantumChemistry.SecondQuantization.create_adjoint FormalChem.QuantumChemistry.SecondQuantization.car_create FormalChem.QuantumChemistry.SecondQuantization.car_annihilate \
+  FormalChem.QuantumChemistry.SecondQuantization.car_mixed FormalChem.QuantumChemistry.SecondQuantization.create_square FormalChem.QuantumChemistry.SecondQuantization.annihilate_square \
+  FormalChem.QuantumChemistry.SecondQuantization.number_projection FormalChem.QuantumChemistry.SecondQuantization.number_ket FormalChem.QuantumChemistry.SecondQuantization.number_self_adjoint \
+  FormalChem.QuantumChemistry.SecondQuantization.number_eigenvalues FormalChem.QuantumChemistry.SecondQuantization.total_number_ket FormalChem.QuantumChemistry.SecondQuantization.annihilate_vacuum \
+  FormalChem.QuantumChemistry.SecondQuantization.vacuum_unique FormalChem.QuantumChemistry.SecondQuantization.wick FormalChem.QuantumChemistry.SecondQuantization.wick_odd \
+  FormalChem.QuantumChemistry.SecondQuantization.wick_two FormalChem.QuantumChemistry.SecondQuantization.wick_four FormalChem.QuantumChemistry.SecondQuantization.ordered_determinant \
+  FormalChem.QuantumChemistry.SecondQuantization.determinant_overlap FormalChem.QuantumChemistry.SecondQuantization.determinant_exterior_sector FormalChem.QuantumChemistry.SecondQuantization.determinant_permutation \
+  FormalChem.QuantumChemistry.SecondQuantization.oneBody_matrix_element FormalChem.QuantumChemistry.SecondQuantization.twoBody_matrix_element
+```
+
+### SA-M5-W32-WignerEckart-v1
+
+```yaml
+record_id: SA-M5-W32-WignerEckart-v1
+audit_kind: catalog_entry
+entry_id: M5-W32-WignerEckart
+module: FormalChem/QuantumChemistry/WignerEckart.lean
+watched_files:
+- FormalChem/QuantumChemistry/ClebschGordan.lean
+- FormalChem/QuantumChemistry/WignerEckart.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 12
+audited_declarations:
+- FormalChem.QuantumChemistry.WignerEckart.magnetic_selection_rule
+- FormalChem.QuantumChemistry.WignerEckart.wigner_eckart
+- FormalChem.QuantumChemistry.WignerEckart.forbidden_channel
+- FormalChem.QuantumChemistry.WignerEckart.triangle_selection_rule
+- FormalChem.QuantumChemistry.WignerEckart.orientation_independence
+- FormalChem.QuantumChemistry.WignerEckart.component_ratio
+- FormalChem.QuantumChemistry.WignerEckart.scalar_spin_selection
+- FormalChem.QuantumChemistry.WignerEckart.scalar_operator
+- FormalChem.QuantumChemistry.WignerEckart.dipole_selection_rules
+- FormalChem.QuantumChemistry.WignerEckart.angular_momentum_witness
+- FormalChem.QuantumChemistry.WignerEckart.angular_momentum_reduced
+- FormalChem.QuantumChemistry.WignerEckart.lande_projection
+```
+
+- **`checks.symbol`**：12/12 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`WignerEckart.lean:24` 的假设是投影与升降生成元的交换关系。`WignerEckart.lean:226–241` 用归一化 CG 列的非零性证明唯一；`WignerEckart.lean:352`、`WignerEckart.lean:381` 构造非零角动量张量。
+- **`checks.strength`**：`WignerEckart.lean:226` 给出对全部磁分量共用的 R。`WignerEckart.lean:243`、`WignerEckart.lean:253` 处理禁戒通道及三角规则，`WignerEckart.lean:286` 包含零自旋标量，`WignerEckart.lean:313` 排除偶极 0→0。`WignerEckart.lean:449` 的因子为 √(j(j+1))，与模块约定的直接乘归一化 CG 列一致。
+- **`boundaries`**：标准有限维自旋表示，加倍自旋与张量秩标签。结论采用模块固定的相位和约化元归一化。
+- **`evidence`**：目录条目 `M5-W32-WignerEckart`（`Wigner-Eckart theorem for spherical tensor operators`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.WignerEckart \
+  FormalChem.QuantumChemistry.WignerEckart.magnetic_selection_rule FormalChem.QuantumChemistry.WignerEckart.wigner_eckart FormalChem.QuantumChemistry.WignerEckart.forbidden_channel \
+  FormalChem.QuantumChemistry.WignerEckart.triangle_selection_rule FormalChem.QuantumChemistry.WignerEckart.orientation_independence FormalChem.QuantumChemistry.WignerEckart.component_ratio \
+  FormalChem.QuantumChemistry.WignerEckart.scalar_spin_selection FormalChem.QuantumChemistry.WignerEckart.scalar_operator FormalChem.QuantumChemistry.WignerEckart.dipole_selection_rules \
+  FormalChem.QuantumChemistry.WignerEckart.angular_momentum_witness FormalChem.QuantumChemistry.WignerEckart.angular_momentum_reduced FormalChem.QuantumChemistry.WignerEckart.lande_projection
+```
+
+### SA-M5-W33-UnderwoodReflux-v1
+
+```yaml
+record_id: SA-M5-W33-UnderwoodReflux-v1
+audit_kind: catalog_entry
+entry_id: M5-W33-UnderwoodReflux
+module: FormalChem/ChemicalEngineering/UnderwoodReflux.lean
+watched_files:
+- FormalChem/ChemicalEngineering/McCabeThiele.lean
+- FormalChem/ChemicalEngineering/UnderwoodReflux.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 29
+audited_declarations:
+- FormalChem.ChemicalEngineering.UnderwoodReflux.sum_strictMonoOn
+- FormalChem.ChemicalEngineering.UnderwoodReflux.feed_strictMonoOn
+- FormalChem.ChemicalEngineering.UnderwoodReflux.feed_tendsto_atBot
+- FormalChem.ChemicalEngineering.UnderwoodReflux.feed_tendsto_atTop
+- FormalChem.ChemicalEngineering.UnderwoodReflux.existsUnique_root
+- FormalChem.ChemicalEngineering.UnderwoodReflux.root_spec
+- FormalChem.ChemicalEngineering.UnderwoodReflux.root_strictAnti
+- FormalChem.ChemicalEngineering.UnderwoodReflux.polynomial_eq_zero_iff
+- FormalChem.ChemicalEngineering.UnderwoodReflux.reflux_equation
+- FormalChem.ChemicalEngineering.UnderwoodReflux.root_of_section_balances
+- FormalChem.ChemicalEngineering.UnderwoodReflux.reflux_of_rectifying_mode
+- FormalChem.ChemicalEngineering.UnderwoodReflux.physical_reflux_bound_iff
+- FormalChem.ChemicalEngineering.UnderwoodReflux.active_root_feasible
+- FormalChem.ChemicalEngineering.UnderwoodReflux.stripping_vapor_nonneg_of_liquid_feed
+- FormalChem.ChemicalEngineering.UnderwoodReflux.minReflux_nonneg_iff
+- FormalChem.ChemicalEngineering.UnderwoodReflux.sharp_split_nonneg
+- FormalChem.ChemicalEngineering.UnderwoodReflux.minReflux_strictAnti_quality
+- FormalChem.ChemicalEngineering.UnderwoodReflux.minReflux_enrich
+- FormalChem.ChemicalEngineering.UnderwoodReflux.minReflux_strictMono_purity
+- FormalChem.ChemicalEngineering.UnderwoodReflux.tendsto_minReflux_feed
+- FormalChem.ChemicalEngineering.UnderwoodReflux.tendsto_physicalReflux_zero
+- FormalChem.ChemicalEngineering.UnderwoodReflux.binary_root_liquid
+- FormalChem.ChemicalEngineering.UnderwoodReflux.binary_reflux_liquid
+- FormalChem.ChemicalEngineering.UnderwoodReflux.binary_eq_mccabeThiele
+- FormalChem.ChemicalEngineering.UnderwoodReflux.binary_pure_reflux
+- FormalChem.ChemicalEngineering.UnderwoodReflux.tendsto_binary_pure_reflux
+- FormalChem.ChemicalEngineering.UnderwoodReflux.binary_example
+- FormalChem.ChemicalEngineering.UnderwoodReflux.ternary_example
+- FormalChem.ChemicalEngineering.UnderwoodReflux.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：29/29 个登记 FQN 与对应模块的公开定理精确匹配，禁用构造 0 处。目录自 `formalization.yaml:11955` 起。
+- **`checks.premises`**：正且互异的挥发度、归一化正进料、相邻重轻关键组分排除开区间内各极点。左右极限及严格单调性给出任意实数 q 的唯一根，选择函数有见证。二元及三元实例均具体。截断分母的多项式等价要求避开所有极点。`UnderwoodReflux.lean:53` `UnderwoodReflux.lean:77` `UnderwoodReflux.lean:112` `UnderwoodReflux.lean:129` `UnderwoodReflux.lean:148` `UnderwoodReflux.lean:157` `UnderwoodReflux.lean:178` `UnderwoodReflux.lean:439` `UnderwoodReflux.lean:468`
+- **`checks.strength`**：第二方程按选定根定义，另由归一化有符号特征模态和两段组分衡算推得。每一相邻区间都有唯一候选，n−1 是对相邻区间的计数推论；模块没有把候选根在一般分离任务中自动判为活跃。两段非负蒸气约束及回流非负另行加入；q=0、D/F=1/2 时，仅汽提段就要求 R≥1。二元泡点液体进料与 McCabe–Thiele 代数阈值一致；三元例两支均为 9/7。`UnderwoodReflux.lean:20` `UnderwoodReflux.lean:30` `UnderwoodReflux.lean:192` `UnderwoodReflux.lean:215` `UnderwoodReflux.lean:238` `UnderwoodReflux.lean:247` `UnderwoodReflux.lean:258` `UnderwoodReflux.lean:344` `UnderwoodReflux.lean:410` `UnderwoodReflux.lean:468`；`McCabeThiele.lean:233`。
+- **`boundaries`**：单进料、恒摩尔流和恒相对挥发度。特征模态可带符号，给定活跃根的阈值与非负段流量共同限制回流；一般多组分塔的分离可行性不在定理中。 `yaml record_id: SA-M5-W33-UnderwoodReflux-v1 audit_kind: catalog_entry entry_id: M5-W33-UnderwoodReflux reviewer_verdict: verified_with_caveats
+- **`evidence`**：目录条目 `M5-W33-UnderwoodReflux`（`Underwood equations for minimum reflux`，领域 `ChemicalEngineering`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.UnderwoodReflux \
+  FormalChem.ChemicalEngineering.UnderwoodReflux.sum_strictMonoOn FormalChem.ChemicalEngineering.UnderwoodReflux.feed_strictMonoOn FormalChem.ChemicalEngineering.UnderwoodReflux.feed_tendsto_atBot \
+  FormalChem.ChemicalEngineering.UnderwoodReflux.feed_tendsto_atTop FormalChem.ChemicalEngineering.UnderwoodReflux.existsUnique_root FormalChem.ChemicalEngineering.UnderwoodReflux.root_spec \
+  FormalChem.ChemicalEngineering.UnderwoodReflux.root_strictAnti FormalChem.ChemicalEngineering.UnderwoodReflux.polynomial_eq_zero_iff FormalChem.ChemicalEngineering.UnderwoodReflux.reflux_equation \
+  FormalChem.ChemicalEngineering.UnderwoodReflux.root_of_section_balances FormalChem.ChemicalEngineering.UnderwoodReflux.reflux_of_rectifying_mode FormalChem.ChemicalEngineering.UnderwoodReflux.physical_reflux_bound_iff \
+  FormalChem.ChemicalEngineering.UnderwoodReflux.active_root_feasible FormalChem.ChemicalEngineering.UnderwoodReflux.stripping_vapor_nonneg_of_liquid_feed FormalChem.ChemicalEngineering.UnderwoodReflux.minReflux_nonneg_iff \
+  FormalChem.ChemicalEngineering.UnderwoodReflux.sharp_split_nonneg FormalChem.ChemicalEngineering.UnderwoodReflux.minReflux_strictAnti_quality FormalChem.ChemicalEngineering.UnderwoodReflux.minReflux_enrich \
+  FormalChem.ChemicalEngineering.UnderwoodReflux.minReflux_strictMono_purity FormalChem.ChemicalEngineering.UnderwoodReflux.tendsto_minReflux_feed FormalChem.ChemicalEngineering.UnderwoodReflux.tendsto_physicalReflux_zero \
+  FormalChem.ChemicalEngineering.UnderwoodReflux.binary_root_liquid FormalChem.ChemicalEngineering.UnderwoodReflux.binary_reflux_liquid FormalChem.ChemicalEngineering.UnderwoodReflux.binary_eq_mccabeThiele \
+  FormalChem.ChemicalEngineering.UnderwoodReflux.binary_pure_reflux FormalChem.ChemicalEngineering.UnderwoodReflux.tendsto_binary_pure_reflux FormalChem.ChemicalEngineering.UnderwoodReflux.binary_example \
+  FormalChem.ChemicalEngineering.UnderwoodReflux.ternary_example FormalChem.ChemicalEngineering.UnderwoodReflux.modelAssumptions_nonempty
+```
+
+### SA-M5-W33-CottrellResponse-v1
+
+```yaml
+record_id: SA-M5-W33-CottrellResponse-v1
+audit_kind: catalog_entry
+entry_id: M5-W33-CottrellResponse
+module: FormalChem/Electrochemistry/CottrellResponse.lean
+watched_files:
+- FormalChem/Electrochemistry/CottrellResponse.lean
+- FormalChem/Electrochemistry/LimitingCurrent.lean
+- FormalChem/EnvironmentalAndGeochemistry/ContaminantTransport.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.Electrochemistry.CottrellResponse.erf_eq_integral
+- FormalChem.Electrochemistry.CottrellResponse.depletion_eq_erfc
+- FormalChem.Electrochemistry.CottrellResponse.concentration_surface
+- FormalChem.Electrochemistry.CottrellResponse.concentration_hasDerivAt_space
+- FormalChem.Electrochemistry.CottrellResponse.diffusion_equation
+- FormalChem.Electrochemistry.CottrellResponse.concentration_bulk
+- FormalChem.Electrochemistry.CottrellResponse.concentration_initial
+- FormalChem.Electrochemistry.CottrellResponse.surfaceFlux_eq
+- FormalChem.Electrochemistry.CottrellResponse.cottrell_current
+- FormalChem.Electrochemistry.CottrellResponse.current_scaling
+- FormalChem.Electrochemistry.CottrellResponse.current_strictAntiOn
+- FormalChem.Electrochemistry.CottrellResponse.current_second_deriv_pos
+- FormalChem.Electrochemistry.CottrellResponse.current_strictConvexOn
+- FormalChem.Electrochemistry.CottrellResponse.current_tendsto_zero_time
+- FormalChem.Electrochemistry.CottrellResponse.current_tendsto_infty
+- FormalChem.Electrochemistry.CottrellResponse.current_intervalIntegrable
+- FormalChem.Electrochemistry.CottrellResponse.charge_scaling
+- FormalChem.Electrochemistry.CottrellResponse.integrated_charge
+- FormalChem.Electrochemistry.CottrellResponse.charge_strictMonoOn
+- FormalChem.Electrochemistry.CottrellResponse.charge_strictConcaveOn
+- FormalChem.Electrochemistry.CottrellResponse.current_eq_faraday_flux
+- FormalChem.Electrochemistry.CottrellResponse.current_eq_limitingCurrent
+- FormalChem.Electrochemistry.CottrellResponse.worked_example
+```
+
+- **`checks.symbol`**：23/23 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:11995`，模块见 `CottrellResponse.lean:49`。
+- **`checks.premises`**：CottrellResponse.lean:38–43规定五个正参数；CottrellResponse.lean:297–298以 n=F=A=cb=1、D=π 得到 t=1 时 I=1、Q=2。初始浓度迹只取 x>0，避开阶跃角点（CottrellResponse.lean:117）。
+- **`checks.strength`**：CottrellResponse.lean:46、60、62使用 ContaminantTransport.lean:157 的归一化 erfc，剩余浓度为 cb·erf，耗尽量为 cb·erfc。CottrellResponse.lean:76、82、111、117、130、155检验空间导数、Fick 方程、远场与初值，从内向通量求总电流。CottrellResponse.lean:212、227、238、252区分 t↓0 发散和从0起算的有限积分电荷；CottrellResponse.lean:279、287核对符号与面积换算。
+- **`boundaries`**：瞬时完全耗尽的平面电位阶跃，单物种半无限纯扩散；正时间适用 Cottrell 律。√(πDt) 是按瞬时壁面通量匹配的有效厚度。
+- **`evidence`**：目录条目 `M5-W33-CottrellResponse`（`Cottrell current for a potential step`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.CottrellResponse \
+  FormalChem.Electrochemistry.CottrellResponse.erf_eq_integral FormalChem.Electrochemistry.CottrellResponse.depletion_eq_erfc FormalChem.Electrochemistry.CottrellResponse.concentration_surface \
+  FormalChem.Electrochemistry.CottrellResponse.concentration_hasDerivAt_space FormalChem.Electrochemistry.CottrellResponse.diffusion_equation FormalChem.Electrochemistry.CottrellResponse.concentration_bulk \
+  FormalChem.Electrochemistry.CottrellResponse.concentration_initial FormalChem.Electrochemistry.CottrellResponse.surfaceFlux_eq FormalChem.Electrochemistry.CottrellResponse.cottrell_current \
+  FormalChem.Electrochemistry.CottrellResponse.current_scaling FormalChem.Electrochemistry.CottrellResponse.current_strictAntiOn FormalChem.Electrochemistry.CottrellResponse.current_second_deriv_pos \
+  FormalChem.Electrochemistry.CottrellResponse.current_strictConvexOn FormalChem.Electrochemistry.CottrellResponse.current_tendsto_zero_time FormalChem.Electrochemistry.CottrellResponse.current_tendsto_infty \
+  FormalChem.Electrochemistry.CottrellResponse.current_intervalIntegrable FormalChem.Electrochemistry.CottrellResponse.charge_scaling FormalChem.Electrochemistry.CottrellResponse.integrated_charge \
+  FormalChem.Electrochemistry.CottrellResponse.charge_strictMonoOn FormalChem.Electrochemistry.CottrellResponse.charge_strictConcaveOn FormalChem.Electrochemistry.CottrellResponse.current_eq_faraday_flux \
+  FormalChem.Electrochemistry.CottrellResponse.current_eq_limitingCurrent FormalChem.Electrochemistry.CottrellResponse.worked_example
+```
+
+### SA-M5-W33-BlockSpinRG-v1
+
+```yaml
+record_id: SA-M5-W33-BlockSpinRG-v1
+audit_kind: catalog_entry
+entry_id: M5-W33-BlockSpinRG
+module: FormalChem/StatisticalMechanics/BlockSpinRG.lean
+watched_files:
+- FormalChem/StatisticalMechanics/BlockSpinRG.lean
+- FormalChem/StatisticalMechanics/TransferMatrix.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 26
+audited_declarations:
+- FormalChem.StatisticalMechanics.BlockSpinRG.tanh_blockCoupling
+- FormalChem.StatisticalMechanics.BlockSpinRG.blockCoupling_two
+- FormalChem.StatisticalMechanics.BlockSpinRG.transfer_power
+- FormalChem.StatisticalMechanics.BlockSpinRG.transfer_square
+- FormalChem.StatisticalMechanics.BlockSpinRG.transfer_square_entries
+- FormalChem.StatisticalMechanics.BlockSpinRG.sum_middle_spin
+- FormalChem.StatisticalMechanics.BlockSpinRG.partition_decimation
+- FormalChem.StatisticalMechanics.BlockSpinRG.free_energy_decimation
+- FormalChem.StatisticalMechanics.BlockSpinRG.blockCoupling_lt
+- FormalChem.StatisticalMechanics.BlockSpinRG.finite_fixed_iff
+- FormalChem.StatisticalMechanics.BlockSpinRG.compact_iterate
+- FormalChem.StatisticalMechanics.BlockSpinRG.compact_flow
+- FormalChem.StatisticalMechanics.BlockSpinRG.iterate_coupling
+- FormalChem.StatisticalMechanics.BlockSpinRG.iterate_strictAnti
+- FormalChem.StatisticalMechanics.BlockSpinRG.iterate_tendsto_zero
+- FormalChem.StatisticalMechanics.BlockSpinRG.xi_eq
+- FormalChem.StatisticalMechanics.BlockSpinRG.xi_blockCoupling
+- FormalChem.StatisticalMechanics.BlockSpinRG.thermalVariable_tendsto_zero
+- FormalChem.StatisticalMechanics.BlockSpinRG.tanh_zero_temperature
+- FormalChem.StatisticalMechanics.BlockSpinRG.xi_thermal
+- FormalChem.StatisticalMechanics.BlockSpinRG.thermal_length_amplitude
+- FormalChem.StatisticalMechanics.BlockSpinRG.xi_tendsto_atTop
+- FormalChem.StatisticalMechanics.BlockSpinRG.thermalMap_coupling
+- FormalChem.StatisticalMechanics.BlockSpinRG.thermalMap_linearization
+- FormalChem.StatisticalMechanics.BlockSpinRG.fixed_point_scaling
+- FormalChem.StatisticalMechanics.BlockSpinRG.ising_scaling_exponents
+```
+
+- **`checks.symbol`**：26/26 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/BlockSpinRG.lean`，命名空间 `FormalChem.StatisticalMechanics.BlockSpinRG`。
+- **`checks.premises`**：`BlockSpinRG.lean:29–38` 取正整数 b，有限 K 的 tanh K 位于 (−1,1)；`BlockSpinRG.lean:133–155` 对严格下降要求 b>1、0<t<1。b=2、K=1 是非平凡实例。`BlockSpinRG.lean:193`、`BlockSpinRG.lean:198` 的相关长度取 K>0，`BlockSpinRG.lean:274` 的对数尺度有可微且 l,b>1 的前提。
+- **`checks.strength`**：`BlockSpinRG.lean:70`、`BlockSpinRG.lean:99–115` 从 Ising 传递矩阵幂和周期迹得到精确 decimation；`BlockSpinRG.lean:155` 的命题是 t^b<t 和各次迭代趋于 0。目录 `formalization.yaml:12072` 的“strictly decreases in the interior”应读为沿轨道下降；t↦t^b 在 (0,1) 上严格递增。`BlockSpinRG.lean:198`、`BlockSpinRG.lean:236`、`BlockSpinRG.lean:259–285` 给出长度重标、uξ→1/2 和线性化指数 1。
+- **`boundaries`**：零场一维均匀最近邻 Ising 链。零温是紧化端点，热标度以 e^(−2K) 或其等价小变量度量。
+- **`evidence`**：目录条目 `M5-W33-BlockSpinRG`（`Block-spin renormalization, fixed points and scaling exponents`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.BlockSpinRG \
+  FormalChem.StatisticalMechanics.BlockSpinRG.tanh_blockCoupling FormalChem.StatisticalMechanics.BlockSpinRG.blockCoupling_two FormalChem.StatisticalMechanics.BlockSpinRG.transfer_power \
+  FormalChem.StatisticalMechanics.BlockSpinRG.transfer_square FormalChem.StatisticalMechanics.BlockSpinRG.transfer_square_entries FormalChem.StatisticalMechanics.BlockSpinRG.sum_middle_spin \
+  FormalChem.StatisticalMechanics.BlockSpinRG.partition_decimation FormalChem.StatisticalMechanics.BlockSpinRG.free_energy_decimation FormalChem.StatisticalMechanics.BlockSpinRG.blockCoupling_lt \
+  FormalChem.StatisticalMechanics.BlockSpinRG.finite_fixed_iff FormalChem.StatisticalMechanics.BlockSpinRG.compact_iterate FormalChem.StatisticalMechanics.BlockSpinRG.compact_flow \
+  FormalChem.StatisticalMechanics.BlockSpinRG.iterate_coupling FormalChem.StatisticalMechanics.BlockSpinRG.iterate_strictAnti FormalChem.StatisticalMechanics.BlockSpinRG.iterate_tendsto_zero \
+  FormalChem.StatisticalMechanics.BlockSpinRG.xi_eq FormalChem.StatisticalMechanics.BlockSpinRG.xi_blockCoupling FormalChem.StatisticalMechanics.BlockSpinRG.thermalVariable_tendsto_zero \
+  FormalChem.StatisticalMechanics.BlockSpinRG.tanh_zero_temperature FormalChem.StatisticalMechanics.BlockSpinRG.xi_thermal FormalChem.StatisticalMechanics.BlockSpinRG.thermal_length_amplitude \
+  FormalChem.StatisticalMechanics.BlockSpinRG.xi_tendsto_atTop FormalChem.StatisticalMechanics.BlockSpinRG.thermalMap_coupling FormalChem.StatisticalMechanics.BlockSpinRG.thermalMap_linearization \
+  FormalChem.StatisticalMechanics.BlockSpinRG.fixed_point_scaling FormalChem.StatisticalMechanics.BlockSpinRG.ising_scaling_exponents
+```
+
+### SA-M5-W33-RotatingDisk-v1
+
+```yaml
+record_id: SA-M5-W33-RotatingDisk-v1
+audit_kind: catalog_entry
+entry_id: M5-W33-RotatingDisk
+module: FormalChem/Electrochemistry/RotatingDisk.lean
+watched_files:
+- Chemlib/ChemicalEngineering/Transport.lean
+- FormalChem/Electrochemistry/LimitingCurrent.lean
+- FormalChem/Electrochemistry/RotatingDisk.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.Electrochemistry.RotatingDisk.cubicIntegral_eq_gamma
+- FormalChem.Electrochemistry.RotatingDisk.thickness_pos
+- FormalChem.Electrochemistry.RotatingDisk.concentration_zero
+- FormalChem.Electrochemistry.RotatingDisk.concentration_at_infinity
+- FormalChem.Electrochemistry.RotatingDisk.concentration_hasDerivAt
+- FormalChem.Electrochemistry.RotatingDisk.concentration_ode
+- FormalChem.Electrochemistry.RotatingDisk.thickness_eq_surface_ratio
+- FormalChem.Electrochemistry.RotatingDisk.concentration_unique
+- FormalChem.Electrochemistry.RotatingDisk.thickness_eq
+- FormalChem.Electrochemistry.RotatingDisk.current_eq_surface_gradient
+- FormalChem.Electrochemistry.RotatingDisk.levich_plot
+- FormalChem.Electrochemistry.RotatingDisk.current_div_sqrt
+- FormalChem.Electrochemistry.RotatingDisk.current_strictMono_rotation
+- FormalChem.Electrochemistry.RotatingDisk.current_scale_rotation
+- FormalChem.Electrochemistry.RotatingDisk.thickness_scale_rotation
+- FormalChem.Electrochemistry.RotatingDisk.current_scale_diffusivity
+- FormalChem.Electrochemistry.RotatingDisk.current_scale_viscosity
+- FormalChem.Electrochemistry.RotatingDisk.totalCurrent_scale_radius
+- FormalChem.Electrochemistry.RotatingDisk.density_independent_radius
+- FormalChem.Electrochemistry.RotatingDisk.sherwood_relation
+- FormalChem.Electrochemistry.RotatingDisk.cubicIntegral_bounds
+- FormalChem.Electrochemistry.RotatingDisk.levich_rounding_bounds
+- FormalChem.Electrochemistry.RotatingDisk.levich_factor_bounds
+```
+
+- **`checks.symbol`**：23/23 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:12102`，模块见 `RotatingDisk.lean:57`。
+- **`checks.premises`**：RotatingDisk.lean:28–43给出速度、积分厚度和浓度。a、D、ν、ω、cb、n、F 和半径均取1即满足正性；RotatingDisk.lean:64、66、73、86构造非恒定解并核对边值和微分方程，RotatingDisk.lean:115给出物理半轴上的唯一性。
+- **`checks.strength`**：RotatingDisk.lean:146、161、166、173、176将表面梯度与 LimitingCurrent.lean:43 的消耗电流密度衔接，推出 D^(2/3)ν^(−1/6)√ω 标度；RotatingDisk.lean:236、248、255分别按 πr² 换算总电流，以半径定义 Sh 与 Re。RotatingDisk.lean:332、357、361约束 Gamma(4/3) 与给定 a=0.51023 的厚度及电流系数；后一数值是外部输入，与RotatingDisk.lean:12–17一致。
+- **`boundaries`**：近壁二次轴向速度、稳态层流、完全耗尽与均匀可及的圆盘；流场系数由水动力学提供，边缘效应不在相似解中。
+- **`evidence`**：目录条目 `M5-W33-RotatingDisk`（`Rotating disk electrode and the Levich equation`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.RotatingDisk \
+  FormalChem.Electrochemistry.RotatingDisk.cubicIntegral_eq_gamma FormalChem.Electrochemistry.RotatingDisk.thickness_pos FormalChem.Electrochemistry.RotatingDisk.concentration_zero \
+  FormalChem.Electrochemistry.RotatingDisk.concentration_at_infinity FormalChem.Electrochemistry.RotatingDisk.concentration_hasDerivAt FormalChem.Electrochemistry.RotatingDisk.concentration_ode \
+  FormalChem.Electrochemistry.RotatingDisk.thickness_eq_surface_ratio FormalChem.Electrochemistry.RotatingDisk.concentration_unique FormalChem.Electrochemistry.RotatingDisk.thickness_eq \
+  FormalChem.Electrochemistry.RotatingDisk.current_eq_surface_gradient FormalChem.Electrochemistry.RotatingDisk.levich_plot FormalChem.Electrochemistry.RotatingDisk.current_div_sqrt \
+  FormalChem.Electrochemistry.RotatingDisk.current_strictMono_rotation FormalChem.Electrochemistry.RotatingDisk.current_scale_rotation FormalChem.Electrochemistry.RotatingDisk.thickness_scale_rotation \
+  FormalChem.Electrochemistry.RotatingDisk.current_scale_diffusivity FormalChem.Electrochemistry.RotatingDisk.current_scale_viscosity FormalChem.Electrochemistry.RotatingDisk.totalCurrent_scale_radius \
+  FormalChem.Electrochemistry.RotatingDisk.density_independent_radius FormalChem.Electrochemistry.RotatingDisk.sherwood_relation FormalChem.Electrochemistry.RotatingDisk.cubicIntegral_bounds \
+  FormalChem.Electrochemistry.RotatingDisk.levich_rounding_bounds FormalChem.Electrochemistry.RotatingDisk.levich_factor_bounds
+```
+
+### SA-M5-W33-SemiconductorCarriers-v1
+
+```yaml
+record_id: SA-M5-W33-SemiconductorCarriers-v1
+audit_kind: catalog_entry
+entry_id: M5-W33-SemiconductorCarriers
+module: FormalChem/MaterialsAndSolidState/SemiconductorCarriers.lean
+watched_files:
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- FormalChem/MaterialsAndSolidState/DrudeConductivity.lean
+- FormalChem/MaterialsAndSolidState/SemiconductorCarriers.lean
+- FormalChem/StatisticalMechanics/FermiGas.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 25
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.bandDOS_eq
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.relative_boltzmann_weight
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.sqrt_boltzmann_integral
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.electronDensity_eq
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.holeDensity_eq
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.carrier_integrability
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsicDensity_pos
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsicDensity_sq
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.mass_action
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_iff
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_midgap_iff
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_shifts
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.carriers_at_intrinsic_level
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_strictMonoOn
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_activation_limit
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_zero_temperature
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doped_pos
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doped_pair
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.charge_neutrality_iff
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doping_order
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.extrinsic_error
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.extrinsic_limit
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.conductivity_from_drude
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.conductivity_minimum
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.silicon_like_witness
+```
+
+- **`checks.symbol`**：`formalization.yaml:12136`，25/25 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/SemiconductorCarriers.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。
+- **`checks.premises`**：`SemiconductorCarriers.lean:99`、`SemiconductorCarriers.lean:108`、`SemiconductorCarriers.lean:119` 明确正有效质量、ħ 与热能，得到严格正的闭式积分并证可积性。`SemiconductorCarriers.lean:282` 的正 n、p 排除错误根；`SemiconductorCarriers.lean:267`、`SemiconductorCarriers.lean:274` 在 ni>0 时同时证明解存在且满足约束。`SemiconductorCarriers.lean:383` 给出正带隙的类硅实例。
+- **`checks.strength`**：`FormalChem/StatisticalMechanics/FermiGas.lean:44`、`:48` 给出 DOS，`SemiconductorCarriers.lean:31` 取自旋简并 2、单位体积，`SemiconductorCarriers.lean:48`、`SemiconductorCarriers.lean:51` 的电子与空穴指数符号相反。`SemiconductorCarriers.lean:40` 核对 `Chemlib/StatisticalMechanics/BoltzmannGibbs.lean:33` 的相对权重，`SemiconductorCarriers.lean:153` 从闭式积分消去 F，`SemiconductorCarriers.lean:170` 识别本征能级，`SemiconductorCarriers.lean:313` 给出施主过剩误差界。`SemiconductorCarriers.lean:339` 使用 `FormalChem/MaterialsAndSolidState/DrudeConductivity.lean:28`、`:30` 合并两种载流子的电导。
+- **`boundaries`**：三维抛物带、非简并 Boltzmann 统计及完全电离的掺杂物。大施主密度与低温极限是该模型的外推。 `yaml
+- **`evidence`**：目录条目 `M5-W33-SemiconductorCarriers`（`Carrier statistics and the mass-action law in semiconductors`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.SemiconductorCarriers \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.bandDOS_eq FormalChem.MaterialsAndSolidState.SemiconductorCarriers.relative_boltzmann_weight FormalChem.MaterialsAndSolidState.SemiconductorCarriers.sqrt_boltzmann_integral \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.electronDensity_eq FormalChem.MaterialsAndSolidState.SemiconductorCarriers.holeDensity_eq FormalChem.MaterialsAndSolidState.SemiconductorCarriers.carrier_integrability \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsicDensity_pos FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsicDensity_sq FormalChem.MaterialsAndSolidState.SemiconductorCarriers.mass_action \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_iff FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_midgap_iff FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_shifts \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.carriers_at_intrinsic_level FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_strictMonoOn FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_activation_limit \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_zero_temperature FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doped_pos FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doped_pair \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.charge_neutrality_iff FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doping_order FormalChem.MaterialsAndSolidState.SemiconductorCarriers.extrinsic_error \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.extrinsic_limit FormalChem.MaterialsAndSolidState.SemiconductorCarriers.conductivity_from_drude FormalChem.MaterialsAndSolidState.SemiconductorCarriers.conductivity_minimum \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.silicon_like_witness
+```
+
+### SA-M5-W33-DebyeHeatCapacity-v1
+
+```yaml
+record_id: SA-M5-W33-DebyeHeatCapacity-v1
+audit_kind: catalog_entry
+entry_id: M5-W33-DebyeHeatCapacity
+module: FormalChem/MaterialsAndSolidState/DebyeHeatCapacity.lean
+watched_files:
+- Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean
+- FormalChem/MaterialsAndSolidState/DebyeHeatCapacity.lean
+- FormalChem/StatisticalMechanics/DebyeModel.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 19
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.corresponding_states
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_strictMono
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_bounds
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.heatCapacity_bounds
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_strictAnti_theta
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.heatCapacity_lt_of_theta_lt
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_cubic_law
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_tendsto_zero
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_tendsto_one
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.einstein_to_debye_tendsto_zero
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.waveNumber_count_iff
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_formula
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_spacing
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_inverse_spacing
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_speed_scaling
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_lt_of_speed_lt
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.heatCapacity_lt_of_speed_lt
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.soundSpeed_bounds
+- FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.worked_example
+```
+
+- **`checks.symbol`**：`formalization.yaml:12172`，19/19 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/DebyeHeatCapacity.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。
+- **`checks.premises`**：`FormalChem/StatisticalMechanics/DebyeModel.lean:30` 要求正原子数、体积、声速和物理常数；`DebyeHeatCapacity.lean:35` 验证 ΘD>0。`DebyeHeatCapacity.lean:53` 与 `DebyeHeatCapacity.lean:233` 实现 ΘD=1、2 的严格比较实例。`DebyeHeatCapacity.lean:137` 采用 `Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean:54` 的正振子参数，`DebyeHeatCapacity.lean:148` 使用正的 Debye 低温系数控制商。
+- **`checks.strength`**：`DebyeHeatCapacity.lean:42`、`DebyeHeatCapacity.lean:45` 把由 DOS 积分定义的热容（`FormalChem/StatisticalMechanics/DebyeModel.lean:122`）化为相应态函数。`DebyeHeatCapacity.lean:76`、`DebyeHeatCapacity.lean:100` 证明严格次序；`DebyeHeatCapacity.lean:110` 的归一化低温系数为 4π⁴/5，`DebyeHeatCapacity.lean:137` 使用上游 Einstein 衰减定理（`Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean:276`）。`DebyeHeatCapacity.lean:160`、`DebyeHeatCapacity.lean:198`、`DebyeHeatCapacity.lean:218` 分别给出模计数、固定其他参数的声速缩放及热容上下界。
+- **`boundaries`**：三个等声速线性声学分支、各向同性和尖锐截止。比较的是谐晶格热容，电子及非谐贡献不在内。 `yaml
+- **`evidence`**：目录条目 `M5-W33-DebyeHeatCapacity`（`Debye temperature scaling, monotonicity and sound-velocity bounds in solids`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.DebyeHeatCapacity \
+  FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.corresponding_states FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_strictMono FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_bounds \
+  FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.heatCapacity_bounds FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_strictAnti_theta FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.heatCapacity_lt_of_theta_lt \
+  FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_cubic_law FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_tendsto_zero FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.reducedCapacity_tendsto_one \
+  FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.einstein_to_debye_tendsto_zero FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.waveNumber_count_iff FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_formula \
+  FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_spacing FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_inverse_spacing FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_speed_scaling \
+  FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.debyeTemperature_lt_of_speed_lt FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.heatCapacity_lt_of_speed_lt FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.soundSpeed_bounds \
+  FormalChem.MaterialsAndSolidState.DebyeHeatCapacity.worked_example
+```
+
+### SA-M5-W33-CoordinateScaling-v1
+
+```yaml
+record_id: SA-M5-W33-CoordinateScaling-v1
+audit_kind: catalog_entry
+entry_id: M5-W33-CoordinateScaling
+module: FormalChem/QuantumChemistry/CoordinateScaling.lean
+watched_files:
+- FormalChem/QuantumChemistry/CoordinateScaling.lean
+- FormalChem/QuantumChemistry/VirialTheorem.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 44
+audited_declarations:
+- FormalChem.QuantumChemistry.CoordinateScaling.scale_one
+- FormalChem.QuantumChemistry.CoordinateScaling.scale_mass
+- FormalChem.QuantumChemistry.CoordinateScaling.weizsaecker_scale
+- FormalChem.QuantumChemistry.CoordinateScaling.thomasFermi_scale
+- FormalChem.QuantumChemistry.CoordinateScaling.diracExchange_scale
+- FormalChem.QuantumChemistry.CoordinateScaling.external_pullback
+- FormalChem.QuantumChemistry.CoordinateScaling.external_homogeneous
+- FormalChem.QuantumChemistry.CoordinateScaling.nuclear_scale
+- FormalChem.QuantumChemistry.CoordinateScaling.hartree_scale
+- FormalChem.QuantumChemistry.CoordinateScaling.fockExchange_scale
+- FormalChem.QuantumChemistry.CoordinateScaling.state_mass
+- FormalChem.QuantumChemistry.CoordinateScaling.stateKinetic_scale
+- FormalChem.QuantumChemistry.CoordinateScaling.statePotential_scale
+- FormalChem.QuantumChemistry.CoordinateScaling.electronRepulsion_scale
+- FormalChem.QuantumChemistry.CoordinateScaling.HasDensity.compress
+- FormalChem.QuantumChemistry.CoordinateScaling.scaled_fiber
+- FormalChem.QuantumChemistry.CoordinateScaling.constrainedKinetic_scale
+- FormalChem.QuantumChemistry.CoordinateScaling.levyLieb_scale
+- FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_eq_search
+- FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_ratio_monotone
+- FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_compression
+- FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_expansion
+- FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_ratio_deriv
+- FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_compression_strict
+- FormalChem.QuantumChemistry.CoordinateScaling.Search.strict_of_disjoint_minimizers
+- FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_virial
+- FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_not_linear
+- FormalChem.QuantumChemistry.CoordinateScaling.Search.xc_derivative
+- FormalChem.QuantumChemistry.CoordinateScaling.densitySearch_correlation
+- FormalChem.QuantumChemistry.CoordinateScaling.densitySearch_correlation_ks
+- FormalChem.QuantumChemistry.CoordinateScaling.scaledCorrelation_scaling
+- FormalChem.QuantumChemistry.CoordinateScaling.scaledCorrelation_virial
+- FormalChem.QuantumChemistry.CoordinateScaling.external_derivative
+- FormalChem.QuantumChemistry.CoordinateScaling.density_virial
+- FormalChem.QuantumChemistry.CoordinateScaling.xc_virial
+- FormalChem.QuantumChemistry.CoordinateScaling.atomic_virial
+- FormalChem.QuantumChemistry.CoordinateScaling.levyLieb_stationary_virial
+- FormalChem.QuantumChemistry.CoordinateScaling.levyLieb_atomic_virial
+- FormalChem.QuantumChemistry.CoordinateScaling.kohnSham_stationary_virial
+- FormalChem.QuantumChemistry.CoordinateScaling.hydrogenDensity_formula
+- FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_mass
+- FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_weizsaecker
+- FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_nuclear
+- FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_stationary
+```
+
+- **`checks.symbol`**：44/44 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`CoordinateScaling.lean:243` 通过所有有界连续测试势定义密度，`CoordinateScaling.lean:281` 需要允许正尺度压缩的态集。`CoordinateScaling.lean:341`、`CoordinateScaling.lean:361–372` 的参考态和下界保证物理尺度的搜索非空且有界。抽象非平凡例可取两个态的 (T,U) 分别为 (0,3)、(1,0)，单位尺度附近第二个态严格最小。`CoordinateScaling.lean:758–793` 另验氢型密度。
+- **`checks.strength`**：`CoordinateScaling.lean:400`、`CoordinateScaling.lean:415`、`CoordinateScaling.lean:421` 给出的不等号方向正确。`CoordinateScaling.lean:548–551` 和 `CoordinateScaling.lean:563` 的识别依赖参考态实现 Ts 且其 Coulomb 期望为 J+Ex；`CoordinateScaling.lean:579` 另需相互作用极小态及可微性，导数为 Ec+Tc。`CoordinateScaling.lean:426` 单独使用总化的 deriv，不能据此推断处处可微。
+- **`boundaries`**：允许态集由调用者指定。物理应用还须选归一化、有限能量及适当交换对称性的态；任意函数的总积分恒等式本身不建立这些条件。
+- **`evidence`**：目录条目 `M5-W33-CoordinateScaling`（`Coordinate scaling and the virial relation for density functionals`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.CoordinateScaling \
+  FormalChem.QuantumChemistry.CoordinateScaling.scale_one FormalChem.QuantumChemistry.CoordinateScaling.scale_mass FormalChem.QuantumChemistry.CoordinateScaling.weizsaecker_scale \
+  FormalChem.QuantumChemistry.CoordinateScaling.thomasFermi_scale FormalChem.QuantumChemistry.CoordinateScaling.diracExchange_scale FormalChem.QuantumChemistry.CoordinateScaling.external_pullback \
+  FormalChem.QuantumChemistry.CoordinateScaling.external_homogeneous FormalChem.QuantumChemistry.CoordinateScaling.nuclear_scale FormalChem.QuantumChemistry.CoordinateScaling.hartree_scale \
+  FormalChem.QuantumChemistry.CoordinateScaling.fockExchange_scale FormalChem.QuantumChemistry.CoordinateScaling.state_mass FormalChem.QuantumChemistry.CoordinateScaling.stateKinetic_scale \
+  FormalChem.QuantumChemistry.CoordinateScaling.statePotential_scale FormalChem.QuantumChemistry.CoordinateScaling.electronRepulsion_scale FormalChem.QuantumChemistry.CoordinateScaling.HasDensity.compress \
+  FormalChem.QuantumChemistry.CoordinateScaling.scaled_fiber FormalChem.QuantumChemistry.CoordinateScaling.constrainedKinetic_scale FormalChem.QuantumChemistry.CoordinateScaling.levyLieb_scale \
+  FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_eq_search FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_ratio_monotone FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_compression \
+  FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_expansion FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_ratio_deriv FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_compression_strict \
+  FormalChem.QuantumChemistry.CoordinateScaling.Search.strict_of_disjoint_minimizers FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_virial FormalChem.QuantumChemistry.CoordinateScaling.Search.correlation_not_linear \
+  FormalChem.QuantumChemistry.CoordinateScaling.Search.xc_derivative FormalChem.QuantumChemistry.CoordinateScaling.densitySearch_correlation FormalChem.QuantumChemistry.CoordinateScaling.densitySearch_correlation_ks \
+  FormalChem.QuantumChemistry.CoordinateScaling.scaledCorrelation_scaling FormalChem.QuantumChemistry.CoordinateScaling.scaledCorrelation_virial FormalChem.QuantumChemistry.CoordinateScaling.external_derivative \
+  FormalChem.QuantumChemistry.CoordinateScaling.density_virial FormalChem.QuantumChemistry.CoordinateScaling.xc_virial FormalChem.QuantumChemistry.CoordinateScaling.atomic_virial \
+  FormalChem.QuantumChemistry.CoordinateScaling.levyLieb_stationary_virial FormalChem.QuantumChemistry.CoordinateScaling.levyLieb_atomic_virial FormalChem.QuantumChemistry.CoordinateScaling.kohnSham_stationary_virial \
+  FormalChem.QuantumChemistry.CoordinateScaling.hydrogenDensity_formula FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_mass FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_weizsaecker \
+  FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_nuclear FormalChem.QuantumChemistry.CoordinateScaling.hydrogen_stationary
+```
+
+### SA-M5-W33-LandauTheory-v1
+
+```yaml
+record_id: SA-M5-W33-LandauTheory-v1
+audit_kind: catalog_entry
+entry_id: M5-W33-LandauTheory
+module: FormalChem/StatisticalMechanics/LandauTheory.lean
+watched_files:
+- FormalChem/StatisticalMechanics/LandauTheory.lean
+- FormalChem/StatisticalMechanics/MeanFieldMagnetization.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 28
+audited_declarations:
+- FormalChem.StatisticalMechanics.LandauTheory.freeEnergy_hasDerivAt
+- FormalChem.StatisticalMechanics.LandauTheory.freeEnergy_curvature
+- FormalChem.StatisticalMechanics.LandauTheory.equilibrium_iff
+- FormalChem.StatisticalMechanics.LandauTheory.zero_unique_iff
+- FormalChem.StatisticalMechanics.LandauTheory.nonzero_equilibrium_iff
+- FormalChem.StatisticalMechanics.LandauTheory.origin_unstable
+- FormalChem.StatisticalMechanics.LandauTheory.origin_stable
+- FormalChem.StatisticalMechanics.LandauTheory.ordered_curvature
+- FormalChem.StatisticalMechanics.LandauTheory.minimum_attained
+- FormalChem.StatisticalMechanics.LandauTheory.equilibrium_magnitude
+- FormalChem.StatisticalMechanics.LandauTheory.temperature_phase_iff
+- FormalChem.StatisticalMechanics.LandauTheory.order_parameter_scaling
+- FormalChem.StatisticalMechanics.LandauTheory.continuous_transition
+- FormalChem.StatisticalMechanics.LandauTheory.minimumEnergy_hasDerivAt
+- FormalChem.StatisticalMechanics.LandauTheory.entropy_continuous
+- FormalChem.StatisticalMechanics.LandauTheory.heatCapacity_off_critical
+- FormalChem.StatisticalMechanics.LandauTheory.heatCapacity_jump
+- FormalChem.StatisticalMechanics.LandauTheory.heatCapacity_discontinuous
+- FormalChem.StatisticalMechanics.LandauTheory.susceptibility_above
+- FormalChem.StatisticalMechanics.LandauTheory.susceptibility_below
+- FormalChem.StatisticalMechanics.LandauTheory.susceptibility_ratio
+- FormalChem.StatisticalMechanics.LandauTheory.critical_isotherm
+- FormalChem.StatisticalMechanics.LandauTheory.rushbrooke_scaling
+- FormalChem.StatisticalMechanics.LandauTheory.weiss_quartic_expansion
+- FormalChem.StatisticalMechanics.LandauTheory.weiss_critical_coefficients
+- FormalChem.StatisticalMechanics.LandauTheory.weiss_heatCapacity_jump
+- FormalChem.StatisticalMechanics.LandauTheory.weiss_scaling_amplitudes
+- FormalChem.StatisticalMechanics.LandauTheory.weiss_equilibrium_heatCapacity_jump
+```
+
+- **`checks.symbol`**：28/28 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/LandauTheory.lean`，命名空间 `FormalChem.StatisticalMechanics.LandauTheory`。
+- **`checks.premises`**：`LandauTheory.lean:49`、`LandauTheory.lean:65` 在 b>0 下按全局极小值定义平衡；`LandauTheory.lean:145` 用正 a₀,b 构造达到极小值的分支。`LandauTheory.lean:235` 计算离开临界点的热容，`LandauTheory.lean:253` 取单侧极限，避免在二阶导数不存在的临界点解释其默认值。a₀=b=Tc=k=1 提供常规模型。
+- **`checks.strength`**：`LandauTheory.lean:227` 的有序化熵连续，`LandauTheory.lean:253` 的 Landau 跳跃为 a₀²Tc/(2b)。`LandauTheory.lean:387` 为实际 Weiss 自由能给出四次 Peano 余项，`LandauTheory.lean:404`、`LandauTheory.lean:417` 连接临界系数，`LandauTheory.lean:543`、`LandauTheory.lean:598–600` 对实际平衡分支求左右极限 3k/2、0；所用自发磁化率见 `MeanFieldMagnetization.lean:521`、605。
+- **`boundaries`**：均匀实标量序参量，定常四次系数、线性二次系数、常数参考自由能。热容跳跃是有序化贡献；Weiss 模型比较在零场平衡分支进行。
+- **`evidence`**：目录条目 `M5-W33-LandauTheory`（`Landau free energy expansion and second-order phase transitions`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.LandauTheory \
+  FormalChem.StatisticalMechanics.LandauTheory.freeEnergy_hasDerivAt FormalChem.StatisticalMechanics.LandauTheory.freeEnergy_curvature FormalChem.StatisticalMechanics.LandauTheory.equilibrium_iff \
+  FormalChem.StatisticalMechanics.LandauTheory.zero_unique_iff FormalChem.StatisticalMechanics.LandauTheory.nonzero_equilibrium_iff FormalChem.StatisticalMechanics.LandauTheory.origin_unstable \
+  FormalChem.StatisticalMechanics.LandauTheory.origin_stable FormalChem.StatisticalMechanics.LandauTheory.ordered_curvature FormalChem.StatisticalMechanics.LandauTheory.minimum_attained \
+  FormalChem.StatisticalMechanics.LandauTheory.equilibrium_magnitude FormalChem.StatisticalMechanics.LandauTheory.temperature_phase_iff FormalChem.StatisticalMechanics.LandauTheory.order_parameter_scaling \
+  FormalChem.StatisticalMechanics.LandauTheory.continuous_transition FormalChem.StatisticalMechanics.LandauTheory.minimumEnergy_hasDerivAt FormalChem.StatisticalMechanics.LandauTheory.entropy_continuous \
+  FormalChem.StatisticalMechanics.LandauTheory.heatCapacity_off_critical FormalChem.StatisticalMechanics.LandauTheory.heatCapacity_jump FormalChem.StatisticalMechanics.LandauTheory.heatCapacity_discontinuous \
+  FormalChem.StatisticalMechanics.LandauTheory.susceptibility_above FormalChem.StatisticalMechanics.LandauTheory.susceptibility_below FormalChem.StatisticalMechanics.LandauTheory.susceptibility_ratio \
+  FormalChem.StatisticalMechanics.LandauTheory.critical_isotherm FormalChem.StatisticalMechanics.LandauTheory.rushbrooke_scaling FormalChem.StatisticalMechanics.LandauTheory.weiss_quartic_expansion \
+  FormalChem.StatisticalMechanics.LandauTheory.weiss_critical_coefficients FormalChem.StatisticalMechanics.LandauTheory.weiss_heatCapacity_jump FormalChem.StatisticalMechanics.LandauTheory.weiss_scaling_amplitudes \
+  FormalChem.StatisticalMechanics.LandauTheory.weiss_equilibrium_heatCapacity_jump
+```
+
+### SA-M5-W34-LatticeGas-v1
+
+```yaml
+record_id: SA-M5-W34-LatticeGas-v1
+audit_kind: catalog_entry
+entry_id: M5-W34-LatticeGas
+module: FormalChem/StatisticalMechanics/LatticeGas.lean
+watched_files:
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/StatisticalMechanics/LatticeGas.lean
+- FormalChem/StatisticalMechanics/MeanFieldMagnetization.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 27
+audited_declarations:
+- FormalChem.StatisticalMechanics.LatticeGas.spin_eq
+- FormalChem.StatisticalMechanics.LatticeGas.hamiltonian_correspondence
+- FormalChem.StatisticalMechanics.LatticeGas.regular_hamiltonian
+- FormalChem.StatisticalMechanics.LatticeGas.partition_correspondence
+- FormalChem.StatisticalMechanics.LatticeGas.grandPotential_correspondence
+- FormalChem.StatisticalMechanics.LatticeGas.coverage_correspondence
+- FormalChem.StatisticalMechanics.LatticeGas.independent_partition
+- FormalChem.StatisticalMechanics.LatticeGas.independent_coverage
+- FormalChem.StatisticalMechanics.LatticeGas.mean_coverage_correspondence
+- FormalChem.StatisticalMechanics.LatticeGas.noninteracting_mean
+- FormalChem.StatisticalMechanics.LatticeGas.independent_langmuir
+- FormalChem.StatisticalMechanics.LatticeGas.langmuir_pressure_law
+- FormalChem.StatisticalMechanics.LatticeGas.weiss_iff_frumkin
+- FormalChem.StatisticalMechanics.LatticeGas.frumkin_log_odds
+- FormalChem.StatisticalMechanics.LatticeGas.frumkin_log_iff
+- FormalChem.StatisticalMechanics.LatticeGas.critical_scale
+- FormalChem.StatisticalMechanics.LatticeGas.coexistence_field
+- FormalChem.StatisticalMechanics.LatticeGas.high_temperature_isotherm
+- FormalChem.StatisticalMechanics.LatticeGas.equilibrium_exists
+- FormalChem.StatisticalMechanics.LatticeGas.equilibrium_global
+- FormalChem.StatisticalMechanics.LatticeGas.equilibrium_selfConsistent
+- FormalChem.StatisticalMechanics.LatticeGas.condensation_jump
+- FormalChem.StatisticalMechanics.LatticeGas.discontinuous_equilibrium
+- FormalChem.StatisticalMechanics.LatticeGas.dimer_partition
+- FormalChem.StatisticalMechanics.LatticeGas.dimer_numeric
+- FormalChem.StatisticalMechanics.LatticeGas.unit_pressure_jump
+- FormalChem.StatisticalMechanics.LatticeGas.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：27/27 个登记 FQN 匹配，七个禁用词零命中。源文件 `FormalChem/StatisticalMechanics/LatticeGas.lean`，命名空间 `FormalChem.StatisticalMechanics.LatticeGas`。
+- **`checks.premises`**：`LatticeGas.lean:39–42` 的有序键确保每条无向边计一次；`LatticeGas.lean:217` 对平均覆盖要求非空格点，`LatticeGas.lean:235` 对储库压力及参考压力要求为正。`LatticeGas.lean:260–270` 的平均场参数均为正，`LatticeGas.lean:433` 从紧区间取极小值。`LatticeGas.lean:602–634` 有二聚体和正参数跳跃的具体实例。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：在 `formalization.yaml:12407` 补入 Weiss 平均场限定：压力跳跃相变仅针对 Weiss 自由能极小值证明（`LatticeGas.lean:425,510–521,579`），有限图 Boltzmann 覆盖率在正温正压下光滑无跳跃。 `LatticeGas.lean:85–142` 对有限图证明能量、配分函数和占据对应；`LatticeGas.lean:181–235` 对独立格点得到 Langmuir 公式（`LangmuirIsotherm.lean:78`）。`LatticeGas.lean:425` 明确定义 Weiss 自由能的极小值，`LatticeGas.lean:510–521`、`LatticeGas.lean:579` 才得到该模型的压力跳跃。`formalization.yaml:12407` 略去此限定。有限图在正温和正压力下，覆盖率是有限 Boltzmann 和的比值且分母严格正，随压力连续。
+- **`boundaries`**：有限图的格气–Ising 映射精确。正温共存跳跃只针对均匀吸引 Weiss 平均场及其平衡选择。 **最小修订**　在目录中将第二句限定为“在均匀吸引 Weiss 平均场近似中，T<Tc 时平衡等温线在共存压力处不连续”。
+- **`evidence`**：目录条目 `M5-W34-LatticeGas`（`Lattice gas, Langmuir isotherm and Ising correspondence`，领域 `StatisticalMechanics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.LatticeGas \
+  FormalChem.StatisticalMechanics.LatticeGas.spin_eq FormalChem.StatisticalMechanics.LatticeGas.hamiltonian_correspondence FormalChem.StatisticalMechanics.LatticeGas.regular_hamiltonian \
+  FormalChem.StatisticalMechanics.LatticeGas.partition_correspondence FormalChem.StatisticalMechanics.LatticeGas.grandPotential_correspondence FormalChem.StatisticalMechanics.LatticeGas.coverage_correspondence \
+  FormalChem.StatisticalMechanics.LatticeGas.independent_partition FormalChem.StatisticalMechanics.LatticeGas.independent_coverage FormalChem.StatisticalMechanics.LatticeGas.mean_coverage_correspondence \
+  FormalChem.StatisticalMechanics.LatticeGas.noninteracting_mean FormalChem.StatisticalMechanics.LatticeGas.independent_langmuir FormalChem.StatisticalMechanics.LatticeGas.langmuir_pressure_law \
+  FormalChem.StatisticalMechanics.LatticeGas.weiss_iff_frumkin FormalChem.StatisticalMechanics.LatticeGas.frumkin_log_odds FormalChem.StatisticalMechanics.LatticeGas.frumkin_log_iff \
+  FormalChem.StatisticalMechanics.LatticeGas.critical_scale FormalChem.StatisticalMechanics.LatticeGas.coexistence_field FormalChem.StatisticalMechanics.LatticeGas.high_temperature_isotherm \
+  FormalChem.StatisticalMechanics.LatticeGas.equilibrium_exists FormalChem.StatisticalMechanics.LatticeGas.equilibrium_global FormalChem.StatisticalMechanics.LatticeGas.equilibrium_selfConsistent \
+  FormalChem.StatisticalMechanics.LatticeGas.condensation_jump FormalChem.StatisticalMechanics.LatticeGas.discontinuous_equilibrium FormalChem.StatisticalMechanics.LatticeGas.dimer_partition \
+  FormalChem.StatisticalMechanics.LatticeGas.dimer_numeric FormalChem.StatisticalMechanics.LatticeGas.unit_pressure_jump FormalChem.StatisticalMechanics.LatticeGas.modelAssumptions_nonempty
+```
+
+### SA-M5-W34-DeDonderAffinity-v1
+
+```yaml
+record_id: SA-M5-W34-DeDonderAffinity-v1
+audit_kind: catalog_entry
+entry_id: M5-W34-DeDonderAffinity
+module: FormalChem/Thermodynamics/DeDonderAffinity.lean
+watched_files:
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- FormalChem/Thermodynamics/DeDonderAffinity.lean
+- FormalChem/Thermodynamics/EntropyProduction.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Thermodynamics.DeDonderAffinity.networkAffinity_eq_neg_transpose
+- FormalChem.Thermodynamics.DeDonderAffinity.gibbs_extent_hasDerivAt
+- FormalChem.Thermodynamics.DeDonderAffinity.affinity_mass_action
+- FormalChem.Thermodynamics.DeDonderAffinity.affinity_zero_iff_quotient
+- FormalChem.Thermodynamics.DeDonderAffinity.extent_equilibrium
+- FormalChem.Thermodynamics.DeDonderAffinity.single_entropy_balance
+- FormalChem.Thermodynamics.DeDonderAffinity.network_entropy_balance
+- FormalChem.Thermodynamics.DeDonderAffinity.networkProduction_onsager
+- FormalChem.Thermodynamics.DeDonderAffinity.rate_log_dissipation
+- FormalChem.Thermodynamics.DeDonderAffinity.spontaneous_direction
+- FormalChem.Thermodynamics.DeDonderAffinity.mass_action_production
+- FormalChem.Thermodynamics.DeDonderAffinity.mass_action_network_nonneg
+- FormalChem.Thermodynamics.DeDonderAffinity.gibbs_time_dissipation
+- FormalChem.Thermodynamics.DeDonderAffinity.coupling_criterion
+- FormalChem.Thermodynamics.DeDonderAffinity.reversible_isomerization
+- FormalChem.Thermodynamics.DeDonderAffinity.atp_driven_conversion
+```
+
+- **`checks.symbol`**：16/16 个注册 FQN 与 `FormalChem/Thermodynamics/DeDonderAffinity.lean` 中的声明匹配，禁用构造命中 0。目录起点 `formalization.yaml:12516`。
+- **`checks.premises`**：`DeDonderAffinity.lean:60`、`DeDonderAffinity.lean:75` 明确正活度及 R,T>0。`DeDonderAffinity.lean:133` 要求正的双向速率和局部细致平衡。`DeDonderAffinity.lean:210` 构造 A=log 2、f=2、b=1 的耗散例。
+- **`checks.strength`**：`DeDonderAffinity.lean:35`、`DeDonderAffinity.lean:46` 给出 A=−ν·μ 与 −dG/dξ。`DeDonderAffinity.lean:75`、`DeDonderAffinity.lean:83` 区分一般活度商和理想摩尔分数的程度坐标模型（Chemlib/Thermodynamics/ChemicalEquilibrium.lean:185、:267）。`DeDonderAffinity.lean:115`、`DeDonderAffinity.lean:169`、`DeDonderAffinity.lean:191` 给出总产熵和沿轨道的 −A(f−b)。`DeDonderAffinity.lean:223` 示例中两路化学功分别为 −1、3。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：定温定压，均相闭系统仅做体积功。轨迹导数以给定的程度速率为条件，紧耦合算例只约束总功。
+- **`evidence`**：目录条目 `M5-W34-DeDonderAffinity`（`De Donder affinity and entropy production of chemical reactions`，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.DeDonderAffinity \
+  FormalChem.Thermodynamics.DeDonderAffinity.networkAffinity_eq_neg_transpose FormalChem.Thermodynamics.DeDonderAffinity.gibbs_extent_hasDerivAt FormalChem.Thermodynamics.DeDonderAffinity.affinity_mass_action \
+  FormalChem.Thermodynamics.DeDonderAffinity.affinity_zero_iff_quotient FormalChem.Thermodynamics.DeDonderAffinity.extent_equilibrium FormalChem.Thermodynamics.DeDonderAffinity.single_entropy_balance \
+  FormalChem.Thermodynamics.DeDonderAffinity.network_entropy_balance FormalChem.Thermodynamics.DeDonderAffinity.networkProduction_onsager FormalChem.Thermodynamics.DeDonderAffinity.rate_log_dissipation \
+  FormalChem.Thermodynamics.DeDonderAffinity.spontaneous_direction FormalChem.Thermodynamics.DeDonderAffinity.mass_action_production FormalChem.Thermodynamics.DeDonderAffinity.mass_action_network_nonneg \
+  FormalChem.Thermodynamics.DeDonderAffinity.gibbs_time_dissipation FormalChem.Thermodynamics.DeDonderAffinity.coupling_criterion FormalChem.Thermodynamics.DeDonderAffinity.reversible_isomerization \
+  FormalChem.Thermodynamics.DeDonderAffinity.atp_driven_conversion
+```
+
+### SA-M5-W35-Autocatalysis-v1
+
+```yaml
+record_id: SA-M5-W35-Autocatalysis-v1
+audit_kind: catalog_entry
+entry_id: M5-W35-Autocatalysis
+module: FormalChem/Kinetics/Autocatalysis.lean
+watched_files:
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Kinetics/RelaxationStability.lean
+- FormalChem/Kinetics/Autocatalysis.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 38
+audited_declarations:
+- FormalChem.Kinetics.Autocatalysis.product_hasDerivAt
+- FormalChem.Kinetics.Autocatalysis.product_bounds
+- FormalChem.Kinetics.Autocatalysis.product_initial
+- FormalChem.Kinetics.Autocatalysis.batch_balance
+- FormalChem.Kinetics.Autocatalysis.product_limits
+- FormalChem.Kinetics.Autocatalysis.product_strictMono
+- FormalChem.Kinetics.Autocatalysis.product_inflection
+- FormalChem.Kinetics.Autocatalysis.product_sigmoidal
+- FormalChem.Kinetics.Autocatalysis.fold_order
+- FormalChem.Kinetics.Autocatalysis.field_hasDerivAt
+- FormalChem.Kinetics.Autocatalysis.stationary_slopes
+- FormalChem.Kinetics.Autocatalysis.hysteresis_width
+- FormalChem.Kinetics.Autocatalysis.fold_factorizations
+- FormalChem.Kinetics.Autocatalysis.extinction_pos_iff
+- FormalChem.Kinetics.Autocatalysis.extinction_eq_zero_iff
+- FormalChem.Kinetics.Autocatalysis.extinction_neg_iff
+- FormalChem.Kinetics.Autocatalysis.positive_steady_state
+- FormalChem.Kinetics.Autocatalysis.branch_monotonicity
+- FormalChem.Kinetics.Autocatalysis.branch_separation
+- FormalChem.Kinetics.Autocatalysis.three_steady_states
+- FormalChem.Kinetics.Autocatalysis.unique_steady_state
+- FormalChem.Kinetics.Autocatalysis.steady_state_linearization
+- FormalChem.Kinetics.Autocatalysis.stability_signs
+- FormalChem.Kinetics.Autocatalysis.stability_of_equilibrium
+- FormalChem.Kinetics.Autocatalysis.three_steady_states_stability
+- FormalChem.Kinetics.Autocatalysis.basin_convergence
+- FormalChem.Kinetics.Autocatalysis.sweep_equilibria
+- FormalChem.Kinetics.Autocatalysis.sweep_separation
+- FormalChem.Kinetics.Autocatalysis.branches_continuous
+- FormalChem.Kinetics.Autocatalysis.ignition_jump
+- FormalChem.Kinetics.Autocatalysis.extinction_jump
+- FormalChem.Kinetics.Autocatalysis.positive_feed_hysteresis
+- FormalChem.Kinetics.Autocatalysis.example_folds
+- FormalChem.Kinetics.Autocatalysis.example_steady_states
+- FormalChem.Kinetics.Autocatalysis.positiveFeed_folds
+- FormalChem.Kinetics.Autocatalysis.positiveFeed_steady_states
+- FormalChem.Kinetics.Autocatalysis.positiveFeed_stability
+- FormalChem.Kinetics.Autocatalysis.positiveFeed_jumps
+```
+
+- **`checks.symbol`**：38/38 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:12624–12672`，逐声明源码行号见索引。
+- **`checks.premises`**：Autocatalysis.lean:39–48 要求速率、总浓度、增益、损失均为正且 gain²>3 loss。:651 与 :673 给出零消光阈值及严格正阈值两个实例；后者的阈值为 16、20，μ=18 有三个正根 (:676、:684)。
+- **`checks.strength`**：封闭批次的 logistic 轨迹满足双物种通量和守恒 (:55、:77、:116)。对流动反应器，:197、:227、:348、:435 给出折点间距、正消光附加条件、三个根及外侧局部吸引与中间 Lyapunov 不稳定；此处使用 ScalarFlows.lean:57、:198、:384 的实际轨迹稳定性。:524 描述给定前向解的吸引域。:547、:550 规定准静态支选择，:592、:613 推出其不连续跳跃。
+- **`boundaries`**：批次模型与单变量三次流动模型分别成立。滞后环是准静态平衡支选择；有限扫描速度的延迟和时变进料轨迹另需模型。 `yaml
+- **`evidence`**：目录条目 `M5-W35-Autocatalysis`（`Autocatalysis, bistability and ignition-extinction hysteresis`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.Autocatalysis \
+  FormalChem.Kinetics.Autocatalysis.product_hasDerivAt FormalChem.Kinetics.Autocatalysis.product_bounds FormalChem.Kinetics.Autocatalysis.product_initial \
+  FormalChem.Kinetics.Autocatalysis.batch_balance FormalChem.Kinetics.Autocatalysis.product_limits FormalChem.Kinetics.Autocatalysis.product_strictMono \
+  FormalChem.Kinetics.Autocatalysis.product_inflection FormalChem.Kinetics.Autocatalysis.product_sigmoidal FormalChem.Kinetics.Autocatalysis.fold_order \
+  FormalChem.Kinetics.Autocatalysis.field_hasDerivAt FormalChem.Kinetics.Autocatalysis.stationary_slopes FormalChem.Kinetics.Autocatalysis.hysteresis_width \
+  FormalChem.Kinetics.Autocatalysis.fold_factorizations FormalChem.Kinetics.Autocatalysis.extinction_pos_iff FormalChem.Kinetics.Autocatalysis.extinction_eq_zero_iff \
+  FormalChem.Kinetics.Autocatalysis.extinction_neg_iff FormalChem.Kinetics.Autocatalysis.positive_steady_state FormalChem.Kinetics.Autocatalysis.branch_monotonicity \
+  FormalChem.Kinetics.Autocatalysis.branch_separation FormalChem.Kinetics.Autocatalysis.three_steady_states FormalChem.Kinetics.Autocatalysis.unique_steady_state \
+  FormalChem.Kinetics.Autocatalysis.steady_state_linearization FormalChem.Kinetics.Autocatalysis.stability_signs FormalChem.Kinetics.Autocatalysis.stability_of_equilibrium \
+  FormalChem.Kinetics.Autocatalysis.three_steady_states_stability FormalChem.Kinetics.Autocatalysis.basin_convergence FormalChem.Kinetics.Autocatalysis.sweep_equilibria \
+  FormalChem.Kinetics.Autocatalysis.sweep_separation FormalChem.Kinetics.Autocatalysis.branches_continuous FormalChem.Kinetics.Autocatalysis.ignition_jump \
+  FormalChem.Kinetics.Autocatalysis.extinction_jump FormalChem.Kinetics.Autocatalysis.positive_feed_hysteresis FormalChem.Kinetics.Autocatalysis.example_folds \
+  FormalChem.Kinetics.Autocatalysis.example_steady_states FormalChem.Kinetics.Autocatalysis.positiveFeed_folds FormalChem.Kinetics.Autocatalysis.positiveFeed_steady_states \
+  FormalChem.Kinetics.Autocatalysis.positiveFeed_stability FormalChem.Kinetics.Autocatalysis.positiveFeed_jumps
+```
+
+### SA-M5-W35-SensitivityControl-v1
+
+```yaml
+record_id: SA-M5-W35-SensitivityControl-v1
+audit_kind: catalog_entry
+entry_id: M5-W35-SensitivityControl
+module: FormalChem/Kinetics/SensitivityControl.lean
+watched_files:
+- Chemlib/Kinetics/RelaxationStability.lean
+- FormalChem/Kinetics/SensitivityControl.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 24
+audited_declarations:
+- FormalChem.Kinetics.SensitivityControl.jacobian_det_ne_zero
+- FormalChem.Kinetics.SensitivityControl.rates_strictDeriv
+- FormalChem.Kinetics.SensitivityControl.concentration_reference
+- FormalChem.Kinetics.SensitivityControl.flux_chain_rule
+- FormalChem.Kinetics.SensitivityControl.steady_flux_balance
+- FormalChem.Kinetics.SensitivityControl.concentration_sensitivity_identity
+- FormalChem.Kinetics.SensitivityControl.flux_sensitivity_identity
+- FormalChem.Kinetics.SensitivityControl.fluxControl_normalized_derivative
+- FormalChem.Kinetics.SensitivityControl.concentrationControl_normalized_derivative
+- FormalChem.Kinetics.SensitivityControl.elasticity_normalized_derivative
+- FormalChem.Kinetics.SensitivityControl.branch_scaling
+- FormalChem.Kinetics.SensitivityControl.flux_control_summation
+- FormalChem.Kinetics.SensitivityControl.concentration_control_summation
+- FormalChem.Kinetics.SensitivityControl.unbranched_flux_summation
+- FormalChem.Kinetics.SensitivityControl.flux_control_connectivity
+- FormalChem.Kinetics.SensitivityControl.concentration_control_connectivity
+- FormalChem.Kinetics.SensitivityControl.TwoEnzyme.equilibrium_iff
+- FormalChem.Kinetics.SensitivityControl.TwoEnzyme.stable
+- FormalChem.Kinetics.SensitivityControl.TwoEnzyme.steady_state
+- FormalChem.Kinetics.SensitivityControl.TwoEnzyme.local_closed_forms
+- FormalChem.Kinetics.SensitivityControl.TwoEnzyme.elasticities
+- FormalChem.Kinetics.SensitivityControl.TwoEnzyme.control_identities
+- FormalChem.Kinetics.SensitivityControl.TwoEnzyme.controls
+- FormalChem.Kinetics.SensitivityControl.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：24/24 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:12673–12707`，逐声明源码行号见索引。
+- **`checks.premises`**：SensitivityControl.lean:50–63 要求独立代谢物坐标、正酶量与浓度、非零参考通量、严格可微、稳态平衡及线性化渐近稳定。:74 借助 RelaxationStability.lean:49 排除零特征值。:418、:446、:549 用两酶单中间体系统实现全部前提。
+- **`checks.strength`**：由隐函数构造局部浓度与通量 (:130、:133)，得到灵敏度矩阵 (:193、:203)、归一化导数 (:238–251) 与共同酶量缩放 (:265)。求和分别为 1 和 0 (:296、:301)，连接关系为 0 和 −δ (:339、:349)。两酶闭式系数 (:525) 可直接对照。
+- **`boundaries`**：独立酶乘子逐反应线性进入，结论只涉及参考稳态的局部分支。带符号非零净通量的“对数灵敏度”取相对导数或 log|J| 的意义。 `yaml
+- **`evidence`**：目录条目 `M5-W35-SensitivityControl`（`Metabolic control analysis, control coefficients and summation theorems`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.SensitivityControl \
+  FormalChem.Kinetics.SensitivityControl.jacobian_det_ne_zero FormalChem.Kinetics.SensitivityControl.rates_strictDeriv FormalChem.Kinetics.SensitivityControl.concentration_reference \
+  FormalChem.Kinetics.SensitivityControl.flux_chain_rule FormalChem.Kinetics.SensitivityControl.steady_flux_balance FormalChem.Kinetics.SensitivityControl.concentration_sensitivity_identity \
+  FormalChem.Kinetics.SensitivityControl.flux_sensitivity_identity FormalChem.Kinetics.SensitivityControl.fluxControl_normalized_derivative FormalChem.Kinetics.SensitivityControl.concentrationControl_normalized_derivative \
+  FormalChem.Kinetics.SensitivityControl.elasticity_normalized_derivative FormalChem.Kinetics.SensitivityControl.branch_scaling FormalChem.Kinetics.SensitivityControl.flux_control_summation \
+  FormalChem.Kinetics.SensitivityControl.concentration_control_summation FormalChem.Kinetics.SensitivityControl.unbranched_flux_summation FormalChem.Kinetics.SensitivityControl.flux_control_connectivity \
+  FormalChem.Kinetics.SensitivityControl.concentration_control_connectivity FormalChem.Kinetics.SensitivityControl.TwoEnzyme.equilibrium_iff FormalChem.Kinetics.SensitivityControl.TwoEnzyme.stable \
+  FormalChem.Kinetics.SensitivityControl.TwoEnzyme.steady_state FormalChem.Kinetics.SensitivityControl.TwoEnzyme.local_closed_forms FormalChem.Kinetics.SensitivityControl.TwoEnzyme.elasticities \
+  FormalChem.Kinetics.SensitivityControl.TwoEnzyme.control_identities FormalChem.Kinetics.SensitivityControl.TwoEnzyme.controls FormalChem.Kinetics.SensitivityControl.modelAssumptions_nonempty
+```
+
+### SA-M5-W35-JahnTeller-v1
+
+```yaml
+record_id: SA-M5-W35-JahnTeller-v1
+audit_kind: catalog_entry
+entry_id: M5-W35-JahnTeller
+module: FormalChem/QuantumChemistry/JahnTeller.lean
+watched_files:
+- Chemlib/QuantumChemistry/PerturbationSeries.lean
+- FormalChem/OrganicAndInorganic/JahnTellerTheorem.lean
+- FormalChem/QuantumChemistry/DegeneratePerturbation.lean
+- FormalChem/QuantumChemistry/JahnTeller.lean
+- FormalChem/Structure/CharacterTables.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 99
+audited_declarations:
+- FormalChem.QuantumChemistry.JahnTeller.tensor_character_split
+- FormalChem.QuantumChemistry.JahnTeller.symmetric_square_character
+- FormalChem.QuantumChemistry.JahnTeller.symmetric_square_dimension
+- FormalChem.QuantumChemistry.JahnTeller.coupling_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.symmetric_square_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.symmetry_allowed_iff
+- FormalChem.QuantumChemistry.JahnTeller.nontotal_conjugation_trace
+- FormalChem.QuantumChemistry.JahnTeller.nontotal_trace_zero
+- FormalChem.QuantumChemistry.JahnTeller.nontotal_displacement_lowers_symmetry
+- FormalChem.QuantumChemistry.JahnTeller.invariant_tensor_iff_scalar
+- FormalChem.QuantumChemistry.JahnTeller.totally_symmetric_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.c3v_symmetric_square
+- FormalChem.QuantumChemistry.JahnTeller.c3v_coupling_multiplicities
+- FormalChem.QuantumChemistry.JahnTeller.c3v_planar_coupling
+- FormalChem.QuantumChemistry.JahnTeller.branch_derivative
+- FormalChem.QuantumChemistry.JahnTeller.projected_branches
+- FormalChem.QuantumChemistry.JahnTeller.positive_ray_descent
+- FormalChem.QuantumChemistry.JahnTeller.secular_slope
+- FormalChem.QuantumChemistry.JahnTeller.adapted_row_slope
+- FormalChem.QuantumChemistry.JahnTeller.strict_splitting
+- FormalChem.QuantumChemistry.JahnTeller.harmonic_instability
+- FormalChem.QuantumChemistry.JahnTeller.traceless_dimension
+- FormalChem.QuantumChemistry.JahnTeller.splitting_channel_iff
+- FormalChem.QuantumChemistry.JahnTeller.vibrational_selection
+- FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability
+- FormalChem.QuantumChemistry.JahnTeller.orbital_block_properties
+- FormalChem.QuantumChemistry.JahnTeller.real_displacement_ray
+- FormalChem.QuantumChemistry.JahnTeller.doublet_covariance
+- FormalChem.QuantumChemistry.JahnTeller.doublet_eigenvalues
+- FormalChem.QuantumChemistry.JahnTeller.doublet_cone
+- FormalChem.QuantumChemistry.JahnTeller.doublet_trough
+- FormalChem.QuantumChemistry.JahnTeller.linear_bend_parity
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.noncommuting_of_degenerate
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.rigid_multiplicities
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_site_embedding
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_embedding
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_character
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.cartesian_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_character
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.geometry_selection
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.real_geometry_selection
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.equilateral_nonlinear
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.spatial_permutation
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.cartesian_action
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.rigid_independent
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_dimension
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.shape_equivariant
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_invariant
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_iff_orthogonal
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.rigid_actions
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.displacement_characters
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_character
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.mode_dimensions
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_normal_coordinates
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_radial
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_fixed
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.doublet_invariant
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.active_multiplicities
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.geometry_selection
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.real_internal_iff
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.nonlinear_instability
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.permutation_character
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_induced_character
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_reciprocity
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.single_orbit
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.vibration_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.operator_coordinates
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.split_of_nonzero
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.equivariant_displacement
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_direction
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_splitting
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_order
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_real_irreducible
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.complexification_action
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_complex_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_coupling_covariant
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_internal_splitting
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.orthogonal
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.position_covariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.nonlinear
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.stabilizer_orders
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.no_free_orbit
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.faithful
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.regular_vertices
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.full_vertex_symmetry
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.vibration_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.symmetric_square_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.doublet_irreducible
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.polar_irreducible
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.active_embeddings
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_dimensions
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_injective
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.strain_covariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_equivariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.derivative_covariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internal_splitting
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_vibration_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：99/99 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`JahnTeller.lean:157–169` 计算对称平方与振动间的 intertwiner 重数。`JahnTeller.lean:543–567` 区分实位移、非零实际导数、Hermitian 性和正刚度。`JahnTeller.lean:1954`、`JahnTeller.lean:2389`、`JahnTeller.lean:2790`、`JahnTeller.lean:2894` 给出三角形、实双重态、四面体和可满足模型。
+- **`checks.strength`**：`JahnTeller.lean:393`、`JahnTeller.lean:410`、`JahnTeller.lean:573` 推出迹零耦合有异号斜率及谐近似下能量降低。`JahnTeller.lean:1168` 的选择定理要求自由核轨道，`JahnTeller.lean:2082` 对一般轨道给出重数公式；`JahnTeller.lean:2501`、`JahnTeller.lean:2578`、`JahnTeller.lean:2869` 分别检验四面体无自由轨道及振动分解。`JahnTeller.lean:372` 的解析分支属于适配的行模型。
+- **`boundaries`**：针对无自旋轨道简并的线性振电耦合与正谐刚度。一般分子实际导数非零及完整势能面的高阶行为不由字符重数决定。
+- **`evidence`**：目录条目 `M5-W35-JahnTeller`（`Jahn-Teller theorem for orbitally degenerate states`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。 在前序快照至 `086c7b7d` 之间，`watched_files` 中仅 `FormalChem/QuantumChemistry/DegeneratePerturbation.lean` 顶部文档注释发生修订（可执行 Lean 代码零改动）。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.JahnTeller \
+  FormalChem.QuantumChemistry.JahnTeller.tensor_character_split FormalChem.QuantumChemistry.JahnTeller.symmetric_square_character FormalChem.QuantumChemistry.JahnTeller.symmetric_square_dimension \
+  FormalChem.QuantumChemistry.JahnTeller.coupling_multiplicity FormalChem.QuantumChemistry.JahnTeller.symmetric_square_multiplicity FormalChem.QuantumChemistry.JahnTeller.symmetry_allowed_iff \
+  FormalChem.QuantumChemistry.JahnTeller.nontotal_conjugation_trace FormalChem.QuantumChemistry.JahnTeller.nontotal_trace_zero FormalChem.QuantumChemistry.JahnTeller.nontotal_displacement_lowers_symmetry \
+  FormalChem.QuantumChemistry.JahnTeller.invariant_tensor_iff_scalar FormalChem.QuantumChemistry.JahnTeller.totally_symmetric_multiplicity FormalChem.QuantumChemistry.JahnTeller.c3v_symmetric_square \
+  FormalChem.QuantumChemistry.JahnTeller.c3v_coupling_multiplicities FormalChem.QuantumChemistry.JahnTeller.c3v_planar_coupling FormalChem.QuantumChemistry.JahnTeller.branch_derivative \
+  FormalChem.QuantumChemistry.JahnTeller.projected_branches FormalChem.QuantumChemistry.JahnTeller.positive_ray_descent FormalChem.QuantumChemistry.JahnTeller.secular_slope \
+  FormalChem.QuantumChemistry.JahnTeller.adapted_row_slope FormalChem.QuantumChemistry.JahnTeller.strict_splitting FormalChem.QuantumChemistry.JahnTeller.harmonic_instability \
+  FormalChem.QuantumChemistry.JahnTeller.traceless_dimension FormalChem.QuantumChemistry.JahnTeller.splitting_channel_iff FormalChem.QuantumChemistry.JahnTeller.vibrational_selection \
+  FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability FormalChem.QuantumChemistry.JahnTeller.orbital_block_properties FormalChem.QuantumChemistry.JahnTeller.real_displacement_ray \
+  FormalChem.QuantumChemistry.JahnTeller.doublet_covariance FormalChem.QuantumChemistry.JahnTeller.doublet_eigenvalues FormalChem.QuantumChemistry.JahnTeller.doublet_cone \
+  FormalChem.QuantumChemistry.JahnTeller.doublet_trough FormalChem.QuantumChemistry.JahnTeller.linear_bend_parity FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.noncommuting_of_degenerate \
+  FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.rigid_multiplicities FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_site_embedding FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_embedding \
+  FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_character FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.cartesian_multiplicity FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_character \
+  FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_multiplicity FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.geometry_selection FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.real_geometry_selection \
+  FormalChem.QuantumChemistry.JahnTeller.Triangle.equilateral_nonlinear FormalChem.QuantumChemistry.JahnTeller.Triangle.spatial_permutation FormalChem.QuantumChemistry.JahnTeller.Triangle.cartesian_action \
+  FormalChem.QuantumChemistry.JahnTeller.Triangle.rigid_independent FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_dimension FormalChem.QuantumChemistry.JahnTeller.Triangle.shape_equivariant \
+  FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_invariant FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_iff_orthogonal FormalChem.QuantumChemistry.JahnTeller.Triangle.rigid_actions \
+  FormalChem.QuantumChemistry.JahnTeller.Triangle.displacement_characters FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_character FormalChem.QuantumChemistry.JahnTeller.Triangle.mode_dimensions \
+  FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_normal_coordinates FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_radial FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_fixed \
+  FormalChem.QuantumChemistry.JahnTeller.Triangle.doublet_invariant FormalChem.QuantumChemistry.JahnTeller.Triangle.active_multiplicities FormalChem.QuantumChemistry.JahnTeller.Triangle.geometry_selection \
+  FormalChem.QuantumChemistry.JahnTeller.Triangle.real_internal_iff FormalChem.QuantumChemistry.JahnTeller.Triangle.nonlinear_instability FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.permutation_character \
+  FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_induced_character FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_reciprocity FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.single_orbit \
+  FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.vibration_multiplicity FormalChem.QuantumChemistry.JahnTeller.RealDoublet.operator_coordinates FormalChem.QuantumChemistry.JahnTeller.RealDoublet.split_of_nonzero \
+  FormalChem.QuantumChemistry.JahnTeller.RealDoublet.equivariant_displacement FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_direction FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_splitting \
+  FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_order FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_real_irreducible FormalChem.QuantumChemistry.JahnTeller.RealDoublet.complexification_action \
+  FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_complex_decomposition FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_coupling_covariant FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_internal_splitting \
+  FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.orthogonal FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.position_covariant FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.nonlinear \
+  FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.stabilizer_orders FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.no_free_orbit FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.faithful \
+  FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.regular_vertices FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.full_vertex_symmetry FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.vibration_decomposition \
+  FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.symmetric_square_decomposition FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.doublet_irreducible FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.polar_irreducible \
+  FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.active_embeddings FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_dimensions FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_injective \
+  FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.strain_covariant FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_equivariant FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.derivative_covariant \
+  FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internal_splitting FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_vibration_decomposition FormalChem.QuantumChemistry.JahnTeller.modelAssumptions_nonempty
+```
+
+### SA-M5-W36-CenterManifold-v1
+
+```yaml
+record_id: SA-M5-W36-CenterManifold-v1
+audit_kind: catalog_entry
+entry_id: M5-W36-CenterManifold
+module: FormalChem/Dynamics/CenterManifold.lean
+watched_files:
+- FormalChem/Dynamics/CenterManifold.lean
+- FormalChem/Dynamics/LaSalle.lean
+- FormalChem/Dynamics/StableManifold.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 37
+audited_declarations:
+- FormalChem.Dynamics.CenterManifold.exists_centerGraph
+- FormalChem.Dynamics.CenterManifold.firstOrder_agreement
+- FormalChem.Dynamics.CenterManifold.reducedFlow_solves
+- FormalChem.Dynamics.CenterManifold.exponential_attraction
+- FormalChem.Dynamics.CenterManifold.tracking
+- FormalChem.Dynamics.CenterManifold.reduction
+- FormalChem.Dynamics.CenterManifold.carr_approximation
+- FormalChem.Dynamics.CenterManifold.ode_centerManifold
+- FormalChem.Dynamics.CenterManifold.flatGraph_smooth
+- FormalChem.Dynamics.CenterManifold.flatGraph_equation
+- FormalChem.Dynamics.CenterManifold.planarOrbit_solves
+- FormalChem.Dynamics.CenterManifold.flatGraph_invariant
+- FormalChem.Dynamics.CenterManifold.flatGraph_two_sided_invariant
+- FormalChem.Dynamics.CenterManifold.flatGraph_distinct
+- FormalChem.Dynamics.CenterManifold.reflected_graph_fails
+- FormalChem.Dynamics.CenterManifold.quadratic_residual
+- FormalChem.Dynamics.CenterManifold.quadratic_reduction
+- FormalChem.Dynamics.CenterManifold.triangular_approximation
+- FormalChem.Dynamics.CenterManifold.triangularOrbit_solves
+- FormalChem.Dynamics.CenterManifold.triangular_escape
+- FormalChem.Dynamics.CenterManifold.center_positive_multiplier
+- FormalChem.Dynamics.CenterManifold.asymptoticallyStable_reduction
+- FormalChem.Dynamics.CenterManifold.local_cutoff_pullback
+- FormalChem.Dynamics.CenterManifold.linearExample_centerManifold
+- FormalChem.Dynamics.CenterManifold.flatVelocity_flat
+- FormalChem.Dynamics.CenterManifold.leadingOrder_halfAxis
+- FormalChem.Dynamics.CenterManifold.leadingOrder_stability
+- FormalChem.Dynamics.CenterManifold.carr_finiteDeterminacy
+- FormalChem.Dynamics.CenterManifold.quadratic_solution_escape
+- FormalChem.Dynamics.CenterManifold.quadratic_firstExit
+- FormalChem.Dynamics.CenterManifold.quadratic_instability
+- FormalChem.Dynamics.CenterManifold.quadratic_escape_continuation
+- FormalChem.Dynamics.CenterManifold.flatVelocity_counterexample
+- FormalChem.Dynamics.CenterManifold.threeBlock_linearization
+- FormalChem.Dynamics.CenterManifold.threeBlock_centerManifold
+- FormalChem.Dynamics.CenterManifold.threeBlock_cutoff_pullback
+- FormalChem.Dynamics.CenterManifold.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：37/37 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/CenterManifold.lean:46`、`FormalChem/Dynamics/CenterManifold.lean:81`、`FormalChem/Dynamics/CenterManifold.lean:90` 输入带双向演化与小扰动估计的分块截止系统。`FormalChem/Dynamics/CenterManifold.lean:402` 的跟踪估计额外要求中心能量中性、法向耗散及 4L<α。`FormalChem/Dynamics/CenterManifold.lean:1087`、`FormalChem/Dynamics/CenterManifold.lean:1122` 给出 x′=0、y′=−y 的实例，`FormalChem/Dynamics/CenterManifold.lean:1898` 的三分块版本另需同一流的两种相容坐标表示。
+- **`checks.strength`**：`FormalChem/Dynamics/CenterManifold.lean:315` 直接调用图变换构造图和正则性，`FormalChem/Dynamics/CenterManifold.lean:360` 给出中心图的存在。`FormalChem/Dynamics/CenterManifold.lean:545`、`FormalChem/Dynamics/CenterManifold.lean:602`、`FormalChem/Dynamics/CenterManifold.lean:642` 从速率假设导出跟踪、稳定性约化、残差到图误差的估计。`FormalChem/Dynamics/CenterManifold.lean:826` 展示局部图不唯一；`FormalChem/Dynamics/CenterManifold.lean:1951` 通过两张图的横截交构造三分块中心图。
+- **`boundaries`**：一般图的正则性为 C¹，原始向量场上的移回限于留在一致邻域的解段（`FormalChem/Dynamics/CenterManifold.lean:1057`、`FormalChem/Dynamics/CenterManifold.lean:1981`）。速率结论还有额外的内积与间隙假设。
+- **`evidence`**：目录条目 `M5-W36-CenterManifold`（`Center manifold reduction and its approximation`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.CenterManifold \
+  FormalChem.Dynamics.CenterManifold.exists_centerGraph FormalChem.Dynamics.CenterManifold.firstOrder_agreement FormalChem.Dynamics.CenterManifold.reducedFlow_solves \
+  FormalChem.Dynamics.CenterManifold.exponential_attraction FormalChem.Dynamics.CenterManifold.tracking FormalChem.Dynamics.CenterManifold.reduction \
+  FormalChem.Dynamics.CenterManifold.carr_approximation FormalChem.Dynamics.CenterManifold.ode_centerManifold FormalChem.Dynamics.CenterManifold.flatGraph_smooth \
+  FormalChem.Dynamics.CenterManifold.flatGraph_equation FormalChem.Dynamics.CenterManifold.planarOrbit_solves FormalChem.Dynamics.CenterManifold.flatGraph_invariant \
+  FormalChem.Dynamics.CenterManifold.flatGraph_two_sided_invariant FormalChem.Dynamics.CenterManifold.flatGraph_distinct FormalChem.Dynamics.CenterManifold.reflected_graph_fails \
+  FormalChem.Dynamics.CenterManifold.quadratic_residual FormalChem.Dynamics.CenterManifold.quadratic_reduction FormalChem.Dynamics.CenterManifold.triangular_approximation \
+  FormalChem.Dynamics.CenterManifold.triangularOrbit_solves FormalChem.Dynamics.CenterManifold.triangular_escape FormalChem.Dynamics.CenterManifold.center_positive_multiplier \
+  FormalChem.Dynamics.CenterManifold.asymptoticallyStable_reduction FormalChem.Dynamics.CenterManifold.local_cutoff_pullback FormalChem.Dynamics.CenterManifold.linearExample_centerManifold \
+  FormalChem.Dynamics.CenterManifold.flatVelocity_flat FormalChem.Dynamics.CenterManifold.leadingOrder_halfAxis FormalChem.Dynamics.CenterManifold.leadingOrder_stability \
+  FormalChem.Dynamics.CenterManifold.carr_finiteDeterminacy FormalChem.Dynamics.CenterManifold.quadratic_solution_escape FormalChem.Dynamics.CenterManifold.quadratic_firstExit \
+  FormalChem.Dynamics.CenterManifold.quadratic_instability FormalChem.Dynamics.CenterManifold.quadratic_escape_continuation FormalChem.Dynamics.CenterManifold.flatVelocity_counterexample \
+  FormalChem.Dynamics.CenterManifold.threeBlock_linearization FormalChem.Dynamics.CenterManifold.threeBlock_centerManifold FormalChem.Dynamics.CenterManifold.threeBlock_cutoff_pullback \
+  FormalChem.Dynamics.CenterManifold.modelAssumptions_nonempty
+```
+
+### SA-M5-W36-CoupledCluster-v1
+
+```yaml
+record_id: SA-M5-W36-CoupledCluster-v1
+audit_kind: catalog_entry
+entry_id: M5-W36-CoupledCluster
+module: FormalChem/QuantumChemistry/CoupledCluster.lean
+watched_files:
+- FormalChem/ComputationalChemistry/CoupledClusterExponential.lean
+- FormalChem/QuantumChemistry/CoupledCluster.lean
+- FormalChem/QuantumChemistry/MollerPlesset.lean
+- FormalChem/QuantumChemistry/SecondQuantization.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 35
+audited_declarations:
+- FormalChem.QuantumChemistry.CoupledCluster.nilpotent_cluster
+- FormalChem.QuantumChemistry.CoupledCluster.finite_exponential
+- FormalChem.QuantumChemistry.CoupledCluster.exponential_inverse
+- FormalChem.QuantumChemistry.CoupledCluster.adjoint_reference
+- FormalChem.QuantumChemistry.CoupledCluster.intermediate_normalization
+- FormalChem.QuantumChemistry.CoupledCluster.norm_strict
+- FormalChem.QuantumChemistry.CoupledCluster.exact_bch
+- FormalChem.QuantumChemistry.CoupledCluster.eigenstate_iff_projected
+- FormalChem.QuantumChemistry.CoupledCluster.eigenstate_energy
+- FormalChem.QuantumChemistry.CoupledCluster.two_body_bch
+- FormalChem.QuantumChemistry.CoupledCluster.similarity_linear_coefficient
+- FormalChem.QuantumChemistry.CoupledCluster.first_order_amplitudes
+- FormalChem.QuantumChemistry.CoupledCluster.second_order_correlation
+- FormalChem.QuantumChemistry.CoupledCluster.formal_mp2
+- FormalChem.QuantumChemistry.CoupledCluster.disjoint_commute
+- FormalChem.QuantumChemistry.CoupledCluster.product_exponential
+- FormalChem.QuantumChemistry.CoupledCluster.fragment_separation
+- FormalChem.QuantumChemistry.CoupledCluster.fragment_truncation
+- FormalChem.QuantumChemistry.CoupledCluster.fragment_projected_solution
+- FormalChem.QuantumChemistry.CoupledCluster.additive_correlation
+- FormalChem.QuantumChemistry.CoupledCluster.size_extensivity
+- FormalChem.QuantumChemistry.CoupledCluster.pair_root_properties
+- FormalChem.QuantumChemistry.CoupledCluster.pair_ci_ground
+- FormalChem.QuantumChemistry.CoupledCluster.cid_is_compression
+- FormalChem.QuantumChemistry.CoupledCluster.pair_cluster_restriction
+- FormalChem.QuantumChemistry.CoupledCluster.pair_ccd_dimer
+- FormalChem.QuantumChemistry.CoupledCluster.cid_strictly_above_ccd
+- FormalChem.QuantumChemistry.CoupledCluster.pair_dimer_ground
+- FormalChem.QuantumChemistry.CoupledCluster.pair_ccd_monomer
+- FormalChem.QuantumChemistry.CoupledCluster.cisd_retained_space
+- FormalChem.QuantumChemistry.CoupledCluster.cisd_size_failure
+- FormalChem.QuantumChemistry.CoupledCluster.modelAssumptions_nonempty
+- FormalChem.QuantumChemistry.CoupledCluster.perturbationModelAssumptions_nonempty
+- FormalChem.QuantumChemistry.CoupledCluster.fragmentSolutionAssumptions_nonempty
+- FormalChem.QuantumChemistry.CoupledCluster.pairModelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：35/35 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`CoupledCluster.lean:48` 的生成元只做占据到虚轨道替换，`CoupledCluster.lean:96`、`CoupledCluster.lean:117` 导出幂零。`CoupledCluster.lean:327`、`CoupledCluster.lean:339` 对四因子展开证明五重及以上嵌套交换子消失。`CoupledCluster.lean:569`、`CoupledCluster.lean:675`、`CoupledCluster.lean:696`、`CoupledCluster.lean:904` 的非零转移和正隙例独立于零簇的可满足见证。
+- **`checks.strength`**：`CoupledCluster.lean:146`、`CoupledCluster.lean:175` 区分参考系数 1 与范数，`CoupledCluster.lean:204` 对全部激发投影给出等价。`CoupledCluster.lean:434–452` 的 MP2 桥接以互逆形式级数、两阶参考归一化和一阶残差为条件。`CoupledCluster.lean:549` 组合已有分片解，`CoupledCluster.lean:863` 的严格 CISD 偏差建立在显式模型。相似变换方向见 `FormalChem/ComputationalChemistry/CoupledClusterExponential.lean:53`。
+- **`boundaries`**：有限实单参考 Fock 模型。分片使用无相互作用 Kronecker 和；形式级数的二阶结论不证明一般截断 CC 振幅解的存在与收敛。
+- **`evidence`**：目录条目 `M5-W36-CoupledCluster`（`Coupled-cluster exponential ansatz and correlation energy`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.CoupledCluster \
+  FormalChem.QuantumChemistry.CoupledCluster.nilpotent_cluster FormalChem.QuantumChemistry.CoupledCluster.finite_exponential FormalChem.QuantumChemistry.CoupledCluster.exponential_inverse \
+  FormalChem.QuantumChemistry.CoupledCluster.adjoint_reference FormalChem.QuantumChemistry.CoupledCluster.intermediate_normalization FormalChem.QuantumChemistry.CoupledCluster.norm_strict \
+  FormalChem.QuantumChemistry.CoupledCluster.exact_bch FormalChem.QuantumChemistry.CoupledCluster.eigenstate_iff_projected FormalChem.QuantumChemistry.CoupledCluster.eigenstate_energy \
+  FormalChem.QuantumChemistry.CoupledCluster.two_body_bch FormalChem.QuantumChemistry.CoupledCluster.similarity_linear_coefficient FormalChem.QuantumChemistry.CoupledCluster.first_order_amplitudes \
+  FormalChem.QuantumChemistry.CoupledCluster.second_order_correlation FormalChem.QuantumChemistry.CoupledCluster.formal_mp2 FormalChem.QuantumChemistry.CoupledCluster.disjoint_commute \
+  FormalChem.QuantumChemistry.CoupledCluster.product_exponential FormalChem.QuantumChemistry.CoupledCluster.fragment_separation FormalChem.QuantumChemistry.CoupledCluster.fragment_truncation \
+  FormalChem.QuantumChemistry.CoupledCluster.fragment_projected_solution FormalChem.QuantumChemistry.CoupledCluster.additive_correlation FormalChem.QuantumChemistry.CoupledCluster.size_extensivity \
+  FormalChem.QuantumChemistry.CoupledCluster.pair_root_properties FormalChem.QuantumChemistry.CoupledCluster.pair_ci_ground FormalChem.QuantumChemistry.CoupledCluster.cid_is_compression \
+  FormalChem.QuantumChemistry.CoupledCluster.pair_cluster_restriction FormalChem.QuantumChemistry.CoupledCluster.pair_ccd_dimer FormalChem.QuantumChemistry.CoupledCluster.cid_strictly_above_ccd \
+  FormalChem.QuantumChemistry.CoupledCluster.pair_dimer_ground FormalChem.QuantumChemistry.CoupledCluster.pair_ccd_monomer FormalChem.QuantumChemistry.CoupledCluster.cisd_retained_space \
+  FormalChem.QuantumChemistry.CoupledCluster.cisd_size_failure FormalChem.QuantumChemistry.CoupledCluster.modelAssumptions_nonempty FormalChem.QuantumChemistry.CoupledCluster.perturbationModelAssumptions_nonempty \
+  FormalChem.QuantumChemistry.CoupledCluster.fragmentSolutionAssumptions_nonempty FormalChem.QuantumChemistry.CoupledCluster.pairModelAssumptions_nonempty
+```
+
+### SA-M5-W36-HyperfineStructure-v1
+
+```yaml
+record_id: SA-M5-W36-HyperfineStructure-v1
+audit_kind: catalog_entry
+entry_id: M5-W36-HyperfineStructure
+module: FormalChem/SpectroscopyAndPhotochemistry/HyperfineStructure.lean
+watched_files:
+- FormalChem/QuantumChemistry/WignerEckart.lean
+- FormalChem/SpectroscopyAndPhotochemistry/HyperfineStructure.lean
+- FormalChem/SpectroscopyAndPhotochemistry/ZeemanEffect.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 27
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.mem_allowedTwoF
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.card_allowedTwoF
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.allowed_iff_channel
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.dimension_sum
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.coupled_multiplets
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.lande_interval
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.lande_interval_ratio
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.normalized_interval
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.quadrupole_breaks_interval_rule
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.dipole_center_of_gravity
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.quadrupole_center_of_gravity
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.spins_commute
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.total_casimir_expansion
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.spin_dot_from_casimirs
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.spin_dot_eigenvalue
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.dipole_hamiltonian_eigenvalue
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.hyperfine_lande_projection
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.weak_field_spacing
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.nuclear_intertwining
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.uncoupled_fixed_sector
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.nuclear_selection
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.electric_dipole_selection
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.hydrogen_ground
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_intervals
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_hyperfine_lande
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_quadrupole
+- FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：27/27 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/HyperfineStructure.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:13103，notes 见 formalization.yaml:13109。
+- **`checks.premises`**：HyperfineStructure.lean:45、HyperfineStructure.lean:55、HyperfineStructure.lean:72 使用 ClebschGordan.lean:29、:514 的非空通道和正交基。HyperfineStructure.lean:106 仅在 I,J≥1 定义四极项，HyperfineStructure.lean:356 计算 gF 要求 F>0。HyperfineStructure.lean:617、HyperfineStructure.lean:626、HyperfineStructure.lean:648 给出氢、钠具体例。WignerEckart.lean:24、:313 给 rank-one 交换律及非零矩阵元条件。
+- **`checks.strength`**：HyperfineStructure.lean:193、HyperfineStructure.lean:202 求带简并度的重心；HyperfineStructure.lean:329、HyperfineStructure.lean:338 在耦合基上算出 I·J 及磁偶极能量。HyperfineStructure.lean:380 调用 ZeemanEffect.lean:138、:153 获取相邻间隔。HyperfineStructure.lean:584、HyperfineStructure.lean:596 使电子张量提升到核恒等算子后推导 ΔJ、ΔF 与 ΔmF 的必要条件。
+- **`boundaries`**：单核、一阶有效 A、B 常数；弱场忽略核 Zeeman 磁矩。四极有效能量是输入，选择规则只给非零跃迁的必要条件。
+- **`evidence`**：目录条目 `M5-W36-HyperfineStructure`（`Hyperfine structure from nuclear spin coupling`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure \
+  FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.mem_allowedTwoF FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.card_allowedTwoF FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.allowed_iff_channel \
+  FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.dimension_sum FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.coupled_multiplets FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.lande_interval \
+  FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.lande_interval_ratio FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.normalized_interval FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.quadrupole_breaks_interval_rule \
+  FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.dipole_center_of_gravity FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.quadrupole_center_of_gravity FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.spins_commute \
+  FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.total_casimir_expansion FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.spin_dot_from_casimirs FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.spin_dot_eigenvalue \
+  FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.dipole_hamiltonian_eigenvalue FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.hyperfine_lande_projection FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.weak_field_spacing \
+  FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.nuclear_intertwining FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.uncoupled_fixed_sector FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.nuclear_selection \
+  FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.electric_dipole_selection FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.hydrogen_ground FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_intervals \
+  FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_hyperfine_lande FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.sodium_quadrupole FormalChem.SpectroscopyAndPhotochemistry.HyperfineStructure.modelAssumptions_nonempty
+```
+
+### SA-M5-W36-TwoPhotonAbsorption-v1
+
+```yaml
+record_id: SA-M5-W36-TwoPhotonAbsorption-v1
+audit_kind: catalog_entry
+entry_id: M5-W36-TwoPhotonAbsorption
+module: FormalChem/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean
+watched_files:
+- FormalChem/SpectroscopyAndPhotochemistry/FermiGoldenRule.lean
+- FormalChem/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 34
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.kernel_off_resonance
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.kernel_resonance
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ordered_integral
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.dyson_eq
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.transient_div_time_bound
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.transient_div_time_limit
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.dyson_rate_limit
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.two_color_dyson
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.two_color_rate_limit
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.identical_color_reduction
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.field_rate
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.quadratic_scaling
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.rate_positive
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.rate_strictMono
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.rate_eq_flux_squared
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.one_photon_field_rate
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.linear_scaling
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.ratio_scaling
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.monochromatic_rate_limit
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_eigenvector
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_involution
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_selfadjoint
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_unitary
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.one_photon_forbidden
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.path_selection
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.two_photon_forbidden
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ThreeLevelAssumptions.allowed_transition
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ThreeLevelAssumptions.three_level_witness
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.modelAssumptions_nonempty
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.bandAssumptions_nonempty
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.secondColorAssumptions_nonempty
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.twoColorBandAssumptions_nonempty
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.beamAssumptions_nonempty
+- FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parityAssumptions_nonempty
+```
+
+- **`checks.symbol`**：34/34 个登记 FQN 均在 `FormalChem/SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.lean` 找到唯一同名声明。该模块及直接项目依赖禁用标记为 0。目录标题见 formalization.yaml:13141，notes 见 formalization.yaml:13147。
+- **`checks.premises`**：TwoPhotonAbsorption.lean:81、TwoPhotonAbsorption.lean:141、TwoPhotonAbsorption.lean:373 排除内层共振并要求支撑上外层失谐一致远离零、密度可积有界且中心连续。TwoPhotonAbsorption.lean:658、TwoPhotonAbsorption.lean:673 的形式见证为零密度。TwoPhotonAbsorption.lean:630 的参数使中心为 2，外层极点为 1、1.5、3；取密度 max(0,1−4|E−2|)，中心密度 1，支撑上与各极点相距至少 1/4，正速率与谱带条件可同时满足。
+- **`checks.strength`**：TwoPhotonAbsorption.lean:70、TwoPhotonAbsorption.lean:118 推出有序 Dyson 积分的久期项与瞬态。TwoPhotonAbsorption.lean:331、TwoPhotonAbsorption.lean:382 对积分后速率取极限，TwoPhotonAbsorption.lean:485 与 FermiGoldenRule.lean:258 接通；TwoPhotonAbsorption.lean:430 虽为代数标度，TwoPhotonAbsorption.lean:485 独立把它联系到 Dyson 系数。TwoPhotonAbsorption.lean:554 是必要宇称选择律，TwoPhotonAbsorption.lean:642 的三能级同宇称实例给出非零二光子矩阵元。
+- **`boundaries`**：经典弱场、有限虚中间态、选定正频吸收支与积分后长时极限。光学解释取正光频，单色与两色有序路径分别处理。
+- **`evidence`**：目录条目 `M5-W36-TwoPhotonAbsorption`（`Two-photon absorption and its quadratic intensity dependence`，领域 `SpectroscopyAndPhotochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.kernel_off_resonance FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.kernel_resonance FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ordered_integral \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.dyson_eq FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.transient_div_time_bound FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ModelAssumptions.transient_div_time_limit \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.dyson_rate_limit FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.two_color_dyson FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.two_color_rate_limit \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.identical_color_reduction FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.field_rate FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.quadratic_scaling \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.rate_positive FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.rate_strictMono FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.rate_eq_flux_squared \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.one_photon_field_rate FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.linear_scaling FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.BeamAssumptions.ratio_scaling \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.monochromatic_rate_limit FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_eigenvector FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_involution \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_selfadjoint FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parity_unitary FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.one_photon_forbidden \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.path_selection FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ParityAssumptions.two_photon_forbidden FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ThreeLevelAssumptions.allowed_transition \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.ThreeLevelAssumptions.three_level_witness FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.modelAssumptions_nonempty FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.bandAssumptions_nonempty \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.secondColorAssumptions_nonempty FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.twoColorBandAssumptions_nonempty FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.beamAssumptions_nonempty \
+  FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parityAssumptions_nonempty
+```
+
+### SA-M5-W37-SandEquation-v1
+
+```yaml
+record_id: SA-M5-W37-SandEquation-v1
+audit_kind: catalog_entry
+entry_id: M5-W37-SandEquation
+module: FormalChem/Electrochemistry/SandEquation.lean
+watched_files:
+- FormalChem/Electrochemistry/CottrellResponse.lean
+- FormalChem/Electrochemistry/SandEquation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.Electrochemistry.SandEquation.concentration_eq
+- FormalChem.Electrochemistry.SandEquation.concentration_time_zero
+- FormalChem.Electrochemistry.SandEquation.concentration_bulk
+- FormalChem.Electrochemistry.SandEquation.concentration_initial
+- FormalChem.Electrochemistry.SandEquation.concentration_hasDerivAt_space
+- FormalChem.Electrochemistry.SandEquation.gradient_eq_cottrell_depletion
+- FormalChem.Electrochemistry.SandEquation.surface_flux
+- FormalChem.Electrochemistry.SandEquation.diffusion_equation
+- FormalChem.Electrochemistry.SandEquation.concentration_surface
+- FormalChem.Electrochemistry.SandEquation.transitionTime_pos
+- FormalChem.Electrochemistry.SandEquation.sand_product
+- FormalChem.Electrochemistry.SandEquation.sand_total_current
+- FormalChem.Electrochemistry.SandEquation.sand_product_independent
+- FormalChem.Electrochemistry.SandEquation.identify_concentration_diffusivity
+- FormalChem.Electrochemistry.SandEquation.transitionTime_scaling
+- FormalChem.Electrochemistry.SandEquation.sand_cottrell_ratio
+- FormalChem.Electrochemistry.SandEquation.surface_strictAntiOn
+- FormalChem.Electrochemistry.SandEquation.surface_at_transition
+- FormalChem.Electrochemistry.SandEquation.surface_pos_before
+- FormalChem.Electrochemistry.SandEquation.surface_neg_after
+- FormalChem.Electrochemistry.SandEquation.surface_zero_iff
+- FormalChem.Electrochemistry.SandEquation.worked_example
+```
+
+- **`checks.symbol`**：22/22 个登记命题与源文件匹配；本模块和直接内部导入中的七类禁用词均为 0。目录见 `formalization.yaml:13226`，模块见 `SandEquation.lean:48`。
+- **`checks.premises`**：SandEquation.lean:160–165列出 n、F、cb、D、j 的独立正性条件。SandEquation.lean:269全取1，得到 τ=π/4；在同一体系将 j 加倍得到 τ=π/16。SandEquation.lean:65、87、126明确初始均匀浓度、半轴初始极限与正时间壁面通量。
+- **`checks.strength`**：SandEquation.lean:44、107、119、126、133分别给出浓度场、梯度与 Cottrell 耗尽解的联系、内向通量 D∂xc=j/(nF) 以及 Fick 方程。SandEquation.lean:168、172、186、195、217从实际壁面浓度核对 τ、j√τ、面积换算及与单位面积 Cottrell 乘积的 π/2 比。SandEquation.lean:238、245、253、259证明 τ 为唯一非负零点，此前为正、此后解析延拓为负。 **补充保留说明（`Gemini 4 Neon`：`verified_with_caveats`）**：Gemini 4 Neon 独立审查提示存在适用范围或前提表述细节，联合结论按保守原则定为 `verified_with_caveats`。
+- **`boundaries`**：单物种、平面半无限扩散、恒定正 Faradaic 消耗电流密度；t=τ 为物理模型的耗尽边界。测得的 Sand 乘积确定 cb√D，两因子不能仅凭此量分别辨识。
+- **`evidence`**：目录条目 `M5-W37-SandEquation`（`Sand equation for chronopotentiometry`，领域 `Electrochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.SandEquation \
+  FormalChem.Electrochemistry.SandEquation.concentration_eq FormalChem.Electrochemistry.SandEquation.concentration_time_zero FormalChem.Electrochemistry.SandEquation.concentration_bulk \
+  FormalChem.Electrochemistry.SandEquation.concentration_initial FormalChem.Electrochemistry.SandEquation.concentration_hasDerivAt_space FormalChem.Electrochemistry.SandEquation.gradient_eq_cottrell_depletion \
+  FormalChem.Electrochemistry.SandEquation.surface_flux FormalChem.Electrochemistry.SandEquation.diffusion_equation FormalChem.Electrochemistry.SandEquation.concentration_surface \
+  FormalChem.Electrochemistry.SandEquation.transitionTime_pos FormalChem.Electrochemistry.SandEquation.sand_product FormalChem.Electrochemistry.SandEquation.sand_total_current \
+  FormalChem.Electrochemistry.SandEquation.sand_product_independent FormalChem.Electrochemistry.SandEquation.identify_concentration_diffusivity FormalChem.Electrochemistry.SandEquation.transitionTime_scaling \
+  FormalChem.Electrochemistry.SandEquation.sand_cottrell_ratio FormalChem.Electrochemistry.SandEquation.surface_strictAntiOn FormalChem.Electrochemistry.SandEquation.surface_at_transition \
+  FormalChem.Electrochemistry.SandEquation.surface_pos_before FormalChem.Electrochemistry.SandEquation.surface_neg_after FormalChem.Electrochemistry.SandEquation.surface_zero_iff \
+  FormalChem.Electrochemistry.SandEquation.worked_example
+```
+
+### SA-M5-W37-ThomasFermi-v1
+
+```yaml
+record_id: SA-M5-W37-ThomasFermi-v1
+audit_kind: catalog_entry
+entry_id: M5-W37-ThomasFermi
+module: FormalChem/QuantumChemistry/ThomasFermi.lean
+watched_files:
+- FormalChem/QuantumChemistry/CoordinateScaling.lean
+- FormalChem/QuantumChemistry/ThomasFermi.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 35
+audited_declarations:
+- FormalChem.QuantumChemistry.ThomasFermi.kineticCoefficient_pos
+- FormalChem.QuantumChemistry.ThomasFermi.fermiSphere_density
+- FormalChem.QuantumChemistry.ThomasFermi.fermiSphere_kinetic
+- FormalChem.QuantumChemistry.ThomasFermi.kinetic_nonneg
+- FormalChem.QuantumChemistry.ThomasFermi.kinetic_scale
+- FormalChem.QuantumChemistry.ThomasFermi.potential_scale
+- FormalChem.QuantumChemistry.ThomasFermi.energy_scale
+- FormalChem.QuantumChemistry.ThomasFermi.stationary_virial
+- FormalChem.QuantumChemistry.ThomasFermi.minimizer_stationary
+- FormalChem.QuantumChemistry.ThomasFermi.optimal_scale
+- FormalChem.QuantumChemistry.ThomasFermi.power_strictConvex
+- FormalChem.QuantumChemistry.ThomasFermi.kinetic_strictConvex
+- FormalChem.QuantumChemistry.ThomasFermi.hartree_line
+- FormalChem.QuantumChemistry.ThomasFermi.gaussian_mass
+- FormalChem.QuantumChemistry.ThomasFermi.hartree_nonneg
+- FormalChem.QuantumChemistry.ThomasFermi.energy_strictConvex
+- FormalChem.QuantumChemistry.ThomasFermi.minimizer_unique_on
+- FormalChem.QuantumChemistry.ThomasFermi.atomic_mass
+- FormalChem.QuantumChemistry.ThomasFermi.atomic_energy
+- FormalChem.QuantumChemistry.ThomasFermi.atomic_groundEnergy
+- FormalChem.QuantumChemistry.ThomasFermi.firstVariation
+- FormalChem.QuantumChemistry.ThomasFermi.variational_inequality
+- FormalChem.QuantumChemistry.ThomasFermi.eulerLagrange
+- FormalChem.QuantumChemistry.ThomasFermi.density_formula_iff
+- FormalChem.QuantumChemistry.ThomasFermi.gaussian_kinetic
+- FormalChem.QuantumChemistry.ThomasFermi.gaussian_nuclear
+- FormalChem.QuantumChemistry.ThomasFermi.gaussian_hartree
+- FormalChem.QuantumChemistry.ThomasFermi.gaussian_trial
+- FormalChem.QuantumChemistry.ThomasFermi.atomic_mem_finiteDensities
+- FormalChem.QuantumChemistry.ThomasFermi.gaussian_mem_finiteDensities
+- FormalChem.QuantumChemistry.ThomasFermi.atomic_scaling
+- FormalChem.QuantumChemistry.ThomasFermi.minimizer_equation
+- FormalChem.QuantumChemistry.ThomasFermi.minimizer_unique
+- FormalChem.QuantumChemistry.ThomasFermi.minimizer_virial
+- FormalChem.QuantumChemistry.ThomasFermi.occupied_variation
+```
+
+- **`checks.symbol`**：35/35 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`ThomasFermi.lean:823` 明列质量、5/3 次幂、核势及二体核可积性。`ThomasFermi.lean:899–945` 用统一下界和调整质量的 Gaussian 证明正 Z、N 的搜索有效；`ThomasFermi.lean:790` 给出缩放方向的非平凡极小例。
+- **`checks.strength`**：`ThomasFermi.lean:38–49` 由双自旋 Fermi 球推出 3(3π²)^(2/3)/10，`ThomasFermi.lean:89`、`ThomasFermi.lean:936` 给出 2T+V=0 的驻定条件及 Z^(7/3) 基态能量缩放。`ThomasFermi.lean:1062`、`ThomasFermi.lean:1084`、`ThomasFermi.lean:1098` 的 Euler 方程、几乎处处唯一性和维里关系均以极小态为条件。
+- **`boundaries`**：原子单位、点核、局域 Thomas–Fermi 动能与经典 Hartree 项。Gaussian 是试探态；目录中的变分关系不要求已证明每个粒子数下都有极小态。
+- **`evidence`**：目录条目 `M5-W37-ThomasFermi`（`Thomas-Fermi kinetic functional and its virial`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.ThomasFermi \
+  FormalChem.QuantumChemistry.ThomasFermi.kineticCoefficient_pos FormalChem.QuantumChemistry.ThomasFermi.fermiSphere_density FormalChem.QuantumChemistry.ThomasFermi.fermiSphere_kinetic \
+  FormalChem.QuantumChemistry.ThomasFermi.kinetic_nonneg FormalChem.QuantumChemistry.ThomasFermi.kinetic_scale FormalChem.QuantumChemistry.ThomasFermi.potential_scale \
+  FormalChem.QuantumChemistry.ThomasFermi.energy_scale FormalChem.QuantumChemistry.ThomasFermi.stationary_virial FormalChem.QuantumChemistry.ThomasFermi.minimizer_stationary \
+  FormalChem.QuantumChemistry.ThomasFermi.optimal_scale FormalChem.QuantumChemistry.ThomasFermi.power_strictConvex FormalChem.QuantumChemistry.ThomasFermi.kinetic_strictConvex \
+  FormalChem.QuantumChemistry.ThomasFermi.hartree_line FormalChem.QuantumChemistry.ThomasFermi.gaussian_mass FormalChem.QuantumChemistry.ThomasFermi.hartree_nonneg \
+  FormalChem.QuantumChemistry.ThomasFermi.energy_strictConvex FormalChem.QuantumChemistry.ThomasFermi.minimizer_unique_on FormalChem.QuantumChemistry.ThomasFermi.atomic_mass \
+  FormalChem.QuantumChemistry.ThomasFermi.atomic_energy FormalChem.QuantumChemistry.ThomasFermi.atomic_groundEnergy FormalChem.QuantumChemistry.ThomasFermi.firstVariation \
+  FormalChem.QuantumChemistry.ThomasFermi.variational_inequality FormalChem.QuantumChemistry.ThomasFermi.eulerLagrange FormalChem.QuantumChemistry.ThomasFermi.density_formula_iff \
+  FormalChem.QuantumChemistry.ThomasFermi.gaussian_kinetic FormalChem.QuantumChemistry.ThomasFermi.gaussian_nuclear FormalChem.QuantumChemistry.ThomasFermi.gaussian_hartree \
+  FormalChem.QuantumChemistry.ThomasFermi.gaussian_trial FormalChem.QuantumChemistry.ThomasFermi.atomic_mem_finiteDensities FormalChem.QuantumChemistry.ThomasFermi.gaussian_mem_finiteDensities \
+  FormalChem.QuantumChemistry.ThomasFermi.atomic_scaling FormalChem.QuantumChemistry.ThomasFermi.minimizer_equation FormalChem.QuantumChemistry.ThomasFermi.minimizer_unique \
+  FormalChem.QuantumChemistry.ThomasFermi.minimizer_virial FormalChem.QuantumChemistry.ThomasFermi.occupied_variation
+```
+
+### SA-M5-W37-GruneisenExpansion-v1
+
+```yaml
+record_id: SA-M5-W37-GruneisenExpansion-v1
+audit_kind: catalog_entry
+entry_id: M5-W37-GruneisenExpansion
+module: FormalChem/MaterialsAndSolidState/GruneisenExpansion.lean
+watched_files:
+- FormalChem/MaterialsAndSolidState/DebyeHeatCapacity.lean
+- FormalChem/MaterialsAndSolidState/GruneisenExpansion.lean
+- FormalChem/Thermodynamics/HeatCapacityRelations.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 28
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.gruneisen_log_derivative
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.internalEnergy_eq
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.mie_gruneisen
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.thermalPressure_hasDerivAt
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.isobar_expansion
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.cyclic_derivative_product
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.isotropic_expansion
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.linear_formula
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.isotropic_linear_formula
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.harmonic_zero
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.expansion_ne_zero_iff
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.inverse_volume_example
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.expansion_proportional
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.expansion_strictMono
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.capacity_difference
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.capacity_ratio
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.capacity_example
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_internalEnergy
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_heatCapacity
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_pressure_derivative
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_isotropic_expansion
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_cubic_law
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_dulongPetit
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.helmholtz_volumetric_formula
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.helmholtz_capacity_difference
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.helmholtz_capacity_ratio
+- FormalChem.MaterialsAndSolidState.GruneisenExpansion.quadratic_helmholtz_example
+```
+
+- **`checks.symbol`**：`formalization.yaml:13337`，28/28 个登记 FQN 与 `FormalChem/MaterialsAndSolidState/GruneisenExpansion.lean` 中的声明相符，本模块和直接项目依赖中的禁用构造为 0。
+- **`checks.premises`**：`GruneisenExpansion.lean:90` 的等压条件沿路径成立，等式右侧则固定体积求偏导；`GruneisenExpansion.lean:155` 还要求局部状态方程、正 V、B、θ 和热容导数。`GruneisenExpansion.lean:512` 给出真正的体积坐标分支，展现 αV=1、Cv=1、Cp=2。`FormalChem/Thermodynamics/HeatCapacityRelations.lean:32`、`:36`、`:38` 的分支与热容由局部坐标和导数定义。
+- **`checks.strength`**：`GruneisenExpansion.lean:67` 从 Helmholtz 缩放导出热压；`GruneisenExpansion.lean:136`、`GruneisenExpansion.lean:155`、`GruneisenExpansion.lean:318` 正确区分 αV=γCv/(BV) 与各向同性 αL=αV/3。`GruneisenExpansion.lean:209`、`GruneisenExpansion.lean:215` 是给定 Mayer 关系的代数推论，`GruneisenExpansion.lean:478`、`GruneisenExpansion.lean:490` 则在同一势与正规分支上导出热容差、比。`GruneisenExpansion.lean:236`、`GruneisenExpansion.lean:239` 和 `GruneisenExpansion.lean:252`、`GruneisenExpansion.lean:265` 说明 Debye 积分端点与可积性，使用 `FormalChem/MaterialsAndSolidState/DebyeHeatCapacity.lean:42` 的约化热容。`GruneisenExpansion.lean:14–15` 称 catalog 将带 3 的式子标为体膨胀，但本次 `formalization.yaml:13337` 条目的 title/notes 并未列该式；如指历史材料，应注明版本。
+- **`boundaries`**：单个正频率尺度的准谐模型，线膨胀关系要求各向同性。Debye 温度极限固定 γ、B 与参考体积，所得为晶格贡献。 `yaml
+- **`evidence`**：目录条目 `M5-W37-GruneisenExpansion`（`Gruneisen relation between thermal expansion and heat capacity`，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.GruneisenExpansion \
+  FormalChem.MaterialsAndSolidState.GruneisenExpansion.gruneisen_log_derivative FormalChem.MaterialsAndSolidState.GruneisenExpansion.internalEnergy_eq FormalChem.MaterialsAndSolidState.GruneisenExpansion.mie_gruneisen \
+  FormalChem.MaterialsAndSolidState.GruneisenExpansion.thermalPressure_hasDerivAt FormalChem.MaterialsAndSolidState.GruneisenExpansion.isobar_expansion FormalChem.MaterialsAndSolidState.GruneisenExpansion.cyclic_derivative_product \
+  FormalChem.MaterialsAndSolidState.GruneisenExpansion.isotropic_expansion FormalChem.MaterialsAndSolidState.GruneisenExpansion.linear_formula FormalChem.MaterialsAndSolidState.GruneisenExpansion.volumetric_formula \
+  FormalChem.MaterialsAndSolidState.GruneisenExpansion.isotropic_linear_formula FormalChem.MaterialsAndSolidState.GruneisenExpansion.harmonic_zero FormalChem.MaterialsAndSolidState.GruneisenExpansion.expansion_ne_zero_iff \
+  FormalChem.MaterialsAndSolidState.GruneisenExpansion.inverse_volume_example FormalChem.MaterialsAndSolidState.GruneisenExpansion.expansion_proportional FormalChem.MaterialsAndSolidState.GruneisenExpansion.expansion_strictMono \
+  FormalChem.MaterialsAndSolidState.GruneisenExpansion.capacity_difference FormalChem.MaterialsAndSolidState.GruneisenExpansion.capacity_ratio FormalChem.MaterialsAndSolidState.GruneisenExpansion.capacity_example \
+  FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_internalEnergy FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_heatCapacity FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_pressure_derivative \
+  FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_isotropic_expansion FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_cubic_law FormalChem.MaterialsAndSolidState.GruneisenExpansion.debye_dulongPetit \
+  FormalChem.MaterialsAndSolidState.GruneisenExpansion.helmholtz_volumetric_formula FormalChem.MaterialsAndSolidState.GruneisenExpansion.helmholtz_capacity_difference FormalChem.MaterialsAndSolidState.GruneisenExpansion.helmholtz_capacity_ratio \
+  FormalChem.MaterialsAndSolidState.GruneisenExpansion.quadratic_helmholtz_example
+```
+
+### SA-M5-W37-OscillatoryInstability-v1
+
+```yaml
+record_id: SA-M5-W37-OscillatoryInstability-v1
+audit_kind: catalog_entry
+entry_id: M5-W37-OscillatoryInstability
+module: FormalChem/Kinetics/OscillatoryInstability.lean
+watched_files:
+- Chemlib/Dynamics/LogisticGrowth.lean
+- FormalChem/Dynamics/Brusselator.lean
+- FormalChem/Dynamics/PoincareBendixson.lean
+- FormalChem/Kinetics/Autocatalysis.lean
+- FormalChem/Kinetics/OscillatoryInstability.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 41
+audited_declarations:
+- FormalChem.Kinetics.OscillatoryInstability.positive_equilibrium_jacobian
+- FormalChem.Kinetics.OscillatoryInstability.dimensional_equilibrium
+- FormalChem.Kinetics.OscillatoryInstability.nondimensionalization
+- FormalChem.Kinetics.OscillatoryInstability.dimensional_threshold
+- FormalChem.Kinetics.OscillatoryInstability.autocatalytic_slice
+- FormalChem.Kinetics.OscillatoryInstability.homogeneous_threshold
+- FormalChem.Kinetics.OscillatoryInstability.critical_spectrum
+- FormalChem.Kinetics.OscillatoryInstability.focus_interval
+- FormalChem.Kinetics.OscillatoryInstability.translated_field
+- FormalChem.Kinetics.OscillatoryInstability.rotation_coordinates
+- FormalChem.Kinetics.OscillatoryInstability.firstLyapunov_value
+- FormalChem.Kinetics.OscillatoryInstability.coefficient_normalization
+- FormalChem.Kinetics.OscillatoryInstability.supercritical_crossing
+- FormalChem.Kinetics.OscillatoryInstability.velocity_zero_iff
+- FormalChem.Kinetics.OscillatoryInstability.compact_polygon
+- FormalChem.Kinetics.OscillatoryInstability.steadyState_interior
+- FormalChem.Kinetics.OscillatoryInstability.inward_velocity
+- FormalChem.Kinetics.OscillatoryInstability.polygon_invariant
+- FormalChem.Kinetics.OscillatoryInstability.cycleRadius_scaling
+- FormalChem.Kinetics.OscillatoryInstability.radialSolution_solves
+- FormalChem.Kinetics.OscillatoryInstability.radial_exponential_attraction
+- FormalChem.Kinetics.OscillatoryInstability.periodic_radius_unique
+- FormalChem.Kinetics.OscillatoryInstability.unit_feed_example
+- FormalChem.Kinetics.OscillatoryInstability.energy_zero_iff
+- FormalChem.Kinetics.OscillatoryInstability.displacement_velocity
+- FormalChem.Kinetics.OscillatoryInstability.nonlinear_energy_estimate
+- FormalChem.Kinetics.OscillatoryInstability.nonlinear_sink
+- FormalChem.Kinetics.OscillatoryInstability.source_trapping_annulus
+- FormalChem.Kinetics.OscillatoryInstability.normal_cycle
+- FormalChem.Kinetics.OscillatoryInstability.forward_existence
+- FormalChem.Kinetics.OscillatoryInstability.supercritical_periodic_orbit
+- FormalChem.Kinetics.OscillatoryInstability.local_amplitude_equation
+- FormalChem.Kinetics.OscillatoryInstability.local_cycle_amplitude
+- FormalChem.Kinetics.OscillatoryInstability.normal_cycle_unique
+- FormalChem.Kinetics.OscillatoryInstability.autocatalytic_gain
+- FormalChem.Kinetics.OscillatoryInstability.attracting_hopf_branch
+- FormalChem.Kinetics.OscillatoryInstability.transverse_variation_after_period
+- FormalChem.Kinetics.OscillatoryInstability.nonlinear_asymptotic_stability
+- FormalChem.Kinetics.OscillatoryInstability.nonlinear_source_escape
+- FormalChem.Kinetics.OscillatoryInstability.spectrum_sides
+- FormalChem.Kinetics.OscillatoryInstability.normal_radial_stability
+```
+
+- **`checks.symbol`**：41/41 个登记 FQN 匹配，禁用标记 0。目录 `formalization.yaml:13376–13427`，逐声明源码行号见索引。
+- **`checks.premises`**：OscillatoryInstability.lean:37 引入 Brusselator.lean:33、:42、:75 的正进料、原场与 Jacobian。A=1 时阈值为 2，:456 给出虚特征值、过零速度 ½ 与首 Lyapunov 系数 −3/8。:235 构造捕获多边形，:768 证明前向解存在。
+- **`checks.strength`**：在 B=1+A²，:110、:179、:195 给出 ±iA、横截穿越和负三次系数。:984、:1007、:1019–1026、:1031 通过两次截面返回的不动点构造原场非恒定正周期轨道。PoincareBendixson.lean:31 所述一般 Jordan 分离假设并非该结论的输入。:1367、:1566、:1653 证明原场近阈值振幅夹逼和横向变分收缩；:1706、:1748 分别处理原平衡的非线性稳定与逃离。精确圆轨道、周期 2π/A 及整条周期轨道像的唯一性属于 normalField (:661、:668、:1426)。
+- **`boundaries`**：均匀、定常进料的双物种反应器。原方程的乘子与振幅结论是近阈值的存在命题；全局轨道唯一性、原方程精确周期及扩散驱动失稳超出这些声明。 `yaml
+- **`evidence`**：目录条目 `M5-W37-OscillatoryInstability`（`Oscillatory instability and Hopf bifurcation in the Brusselator`，领域 `Kinetics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.OscillatoryInstability \
+  FormalChem.Kinetics.OscillatoryInstability.positive_equilibrium_jacobian FormalChem.Kinetics.OscillatoryInstability.dimensional_equilibrium FormalChem.Kinetics.OscillatoryInstability.nondimensionalization \
+  FormalChem.Kinetics.OscillatoryInstability.dimensional_threshold FormalChem.Kinetics.OscillatoryInstability.autocatalytic_slice FormalChem.Kinetics.OscillatoryInstability.homogeneous_threshold \
+  FormalChem.Kinetics.OscillatoryInstability.critical_spectrum FormalChem.Kinetics.OscillatoryInstability.focus_interval FormalChem.Kinetics.OscillatoryInstability.translated_field \
+  FormalChem.Kinetics.OscillatoryInstability.rotation_coordinates FormalChem.Kinetics.OscillatoryInstability.firstLyapunov_value FormalChem.Kinetics.OscillatoryInstability.coefficient_normalization \
+  FormalChem.Kinetics.OscillatoryInstability.supercritical_crossing FormalChem.Kinetics.OscillatoryInstability.velocity_zero_iff FormalChem.Kinetics.OscillatoryInstability.compact_polygon \
+  FormalChem.Kinetics.OscillatoryInstability.steadyState_interior FormalChem.Kinetics.OscillatoryInstability.inward_velocity FormalChem.Kinetics.OscillatoryInstability.polygon_invariant \
+  FormalChem.Kinetics.OscillatoryInstability.cycleRadius_scaling FormalChem.Kinetics.OscillatoryInstability.radialSolution_solves FormalChem.Kinetics.OscillatoryInstability.radial_exponential_attraction \
+  FormalChem.Kinetics.OscillatoryInstability.periodic_radius_unique FormalChem.Kinetics.OscillatoryInstability.unit_feed_example FormalChem.Kinetics.OscillatoryInstability.energy_zero_iff \
+  FormalChem.Kinetics.OscillatoryInstability.displacement_velocity FormalChem.Kinetics.OscillatoryInstability.nonlinear_energy_estimate FormalChem.Kinetics.OscillatoryInstability.nonlinear_sink \
+  FormalChem.Kinetics.OscillatoryInstability.source_trapping_annulus FormalChem.Kinetics.OscillatoryInstability.normal_cycle FormalChem.Kinetics.OscillatoryInstability.forward_existence \
+  FormalChem.Kinetics.OscillatoryInstability.supercritical_periodic_orbit FormalChem.Kinetics.OscillatoryInstability.local_amplitude_equation FormalChem.Kinetics.OscillatoryInstability.local_cycle_amplitude \
+  FormalChem.Kinetics.OscillatoryInstability.normal_cycle_unique FormalChem.Kinetics.OscillatoryInstability.autocatalytic_gain FormalChem.Kinetics.OscillatoryInstability.attracting_hopf_branch \
+  FormalChem.Kinetics.OscillatoryInstability.transverse_variation_after_period FormalChem.Kinetics.OscillatoryInstability.nonlinear_asymptotic_stability FormalChem.Kinetics.OscillatoryInstability.nonlinear_source_escape \
+  FormalChem.Kinetics.OscillatoryInstability.spectrum_sides FormalChem.Kinetics.OscillatoryInstability.normal_radial_stability
+```
+
+### SA-M5-W38-HopfBifurcation-v1
+
+```yaml
+record_id: SA-M5-W38-HopfBifurcation-v1
+audit_kind: catalog_entry
+entry_id: M5-W38-HopfBifurcation
+module: FormalChem/Dynamics/HopfBifurcation.lean
+watched_files:
+- FormalChem/Dynamics/BendixsonDulac.lean
+- FormalChem/Dynamics/CenterManifold.lean
+- FormalChem/Dynamics/HopfBifurcation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 39
+audited_declarations:
+- FormalChem.Dynamics.HopfBifurcation.quadratic_homological
+- FormalChem.Dynamics.HopfBifurcation.correctedCubic_eval
+- FormalChem.Dynamics.HopfBifurcation.cubic_homological
+- FormalChem.Dynamics.HopfBifurcation.firstLyapunov_eq_resonant
+- FormalChem.Dynamics.HopfBifurcation.periodic_reduction
+- FormalChem.Dynamics.HopfBifurcation.orbital_stability_reduction
+- FormalChem.Dynamics.HopfBifurcation.fiber_stability_reduction
+- FormalChem.Dynamics.HopfBifurcation.radialFamily_cycle
+- FormalChem.Dynamics.HopfBifurcation.radialFamily_amplitude
+- FormalChem.Dynamics.HopfBifurcation.radialFamily_variation
+- FormalChem.Dynamics.HopfBifurcation.supercritical_example
+- FormalChem.Dynamics.HopfBifurcation.subcritical_example
+- FormalChem.Dynamics.HopfBifurcation.spatialFamily_normal
+- FormalChem.Dynamics.HopfBifurcation.spatialFamily_cycle
+- FormalChem.Dynamics.HopfBifurcation.parameter_quadratic_homological
+- FormalChem.Dynamics.HopfBifurcation.parameter_cubic_homological
+- FormalChem.Dynamics.HopfBifurcation.PlanarJet.coefficient_formula
+- FormalChem.Dynamics.HopfBifurcation.PlanarJet.coordinates_tangent
+- FormalChem.Dynamics.HopfBifurcation.velocity_jet_of_derivatives
+- FormalChem.Dynamics.HopfBifurcation.weighted_normal_form
+- FormalChem.Dynamics.HopfBifurcation.planar_hopf
+- FormalChem.Dynamics.HopfBifurcation.hopf_bifurcation
+- FormalChem.Dynamics.HopfBifurcation.branch_direction
+- FormalChem.Dynamics.HopfBifurcation.branch_return_stability
+- FormalChem.Dynamics.HopfBifurcation.supercritical_quintic
+- FormalChem.Dynamics.HopfBifurcation.subcritical_quintic
+- FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf
+- FormalChem.Dynamics.HopfBifurcation.stableGraphQuadratic_unique
+- FormalChem.Dynamics.HopfBifurcation.centerGraph_quadratic_homological
+- FormalChem.Dynamics.HopfBifurcation.highDim_reduced_firstLyapunov
+- FormalChem.Dynamics.HopfBifurcation.attracting_periodic_section
+- FormalChem.Dynamics.HopfBifurcation.repelling_periodic_section
+- FormalChem.Dynamics.HopfBifurcation.branch_first_section_hit
+- FormalChem.Dynamics.HopfBifurcation.branch_orbital_stability
+- FormalChem.Dynamics.HopfBifurcation.local_branch_orbital_stability
+- FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf_stability
+- FormalChem.Dynamics.HopfBifurcation.spatial_suspension_data
+- FormalChem.Dynamics.HopfBifurcation.spatial_suspension_attracting
+- FormalChem.Dynamics.HopfBifurcation.flowAssumptions_nonempty
+```
+
+- **`checks.symbol`**：39/39 个注册 FQN 逐一匹配，7 个禁用词均为 0。公开定理集合反向差集为空。
+- **`checks.premises`**：`FormalChem/Dynamics/HopfBifurcation.lean:1739` 输入光滑平面族、平衡支、正频率、横截速度与非零第一 Lyapunov 系数、旋转坐标下的加权 jet。`FormalChem/Dynamics/HopfBifurcation.lean:907` 从普通导数得到 jet；`FormalChem/Dynamics/HopfBifurcation.lean:2008`、`FormalChem/Dynamics/HopfBifurcation.lean:2012` 给出超临界与次临界五次多项式实例。高维 `FormalChem/Dynamics/HopfBifurcation.lean:2030` 另需对中心图提供合格的约化平面族。
+- **`checks.strength`**：**阻塞性修订项（`needs_revision`，GPT-6.2-Astra）**：在 `formalization.yaml` 明确说明一般分支与轨道稳定性证明（`:1847,1888,2806`）为二维局部平面/正规形结果，高维提升（`:2030,3023`）以给定中心流形与约化族为输入（`:3360` 给出一个空间悬挂实例）。 `FormalChem/Dynamics/HopfBifurcation.lean:1196` 处理加权正规形，`FormalChem/Dynamics/HopfBifurcation.lean:1413` 由返映射构造周期分支，`FormalChem/Dynamics/HopfBifurcation.lean:1752` 对局部问题构造截止流，`FormalChem/Dynamics/HopfBifurcation.lean:1847` 产出满足原方程的周期解。`FormalChem/Dynamics/HopfBifurcation.lean:1888`、`FormalChem/Dynamics/HopfBifurcation.lean:2806` 给出分支方向及轨道稳定性。`FormalChem/Dynamics/HopfBifurcation.lean:2030`、`FormalChem/Dynamics/HopfBifurcation.lean:3023` 是在中心流及约化族上的提升；`FormalChem/Dynamics/HopfBifurcation.lean:3360` 实现了一个空间悬挂实例。目录没有交代此维数和输入差异。
+- **`boundaries`**：平面存在定理覆盖任意满足给定 jet 条件的光滑平面族。单凭高维原系统具有一对简单纯虚特征值不能调用提升定理。
+- **`evidence`**：目录条目 `M5-W38-HopfBifurcation`（`Hopf bifurcation theorem for a simple imaginary pair`，领域 `Dynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.HopfBifurcation \
+  FormalChem.Dynamics.HopfBifurcation.quadratic_homological FormalChem.Dynamics.HopfBifurcation.correctedCubic_eval FormalChem.Dynamics.HopfBifurcation.cubic_homological \
+  FormalChem.Dynamics.HopfBifurcation.firstLyapunov_eq_resonant FormalChem.Dynamics.HopfBifurcation.periodic_reduction FormalChem.Dynamics.HopfBifurcation.orbital_stability_reduction \
+  FormalChem.Dynamics.HopfBifurcation.fiber_stability_reduction FormalChem.Dynamics.HopfBifurcation.radialFamily_cycle FormalChem.Dynamics.HopfBifurcation.radialFamily_amplitude \
+  FormalChem.Dynamics.HopfBifurcation.radialFamily_variation FormalChem.Dynamics.HopfBifurcation.supercritical_example FormalChem.Dynamics.HopfBifurcation.subcritical_example \
+  FormalChem.Dynamics.HopfBifurcation.spatialFamily_normal FormalChem.Dynamics.HopfBifurcation.spatialFamily_cycle FormalChem.Dynamics.HopfBifurcation.parameter_quadratic_homological \
+  FormalChem.Dynamics.HopfBifurcation.parameter_cubic_homological FormalChem.Dynamics.HopfBifurcation.PlanarJet.coefficient_formula FormalChem.Dynamics.HopfBifurcation.PlanarJet.coordinates_tangent \
+  FormalChem.Dynamics.HopfBifurcation.velocity_jet_of_derivatives FormalChem.Dynamics.HopfBifurcation.weighted_normal_form FormalChem.Dynamics.HopfBifurcation.planar_hopf \
+  FormalChem.Dynamics.HopfBifurcation.hopf_bifurcation FormalChem.Dynamics.HopfBifurcation.branch_direction FormalChem.Dynamics.HopfBifurcation.branch_return_stability \
+  FormalChem.Dynamics.HopfBifurcation.supercritical_quintic FormalChem.Dynamics.HopfBifurcation.subcritical_quintic FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf \
+  FormalChem.Dynamics.HopfBifurcation.stableGraphQuadratic_unique FormalChem.Dynamics.HopfBifurcation.centerGraph_quadratic_homological FormalChem.Dynamics.HopfBifurcation.highDim_reduced_firstLyapunov \
+  FormalChem.Dynamics.HopfBifurcation.attracting_periodic_section FormalChem.Dynamics.HopfBifurcation.repelling_periodic_section FormalChem.Dynamics.HopfBifurcation.branch_first_section_hit \
+  FormalChem.Dynamics.HopfBifurcation.branch_orbital_stability FormalChem.Dynamics.HopfBifurcation.local_branch_orbital_stability FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf_stability \
+  FormalChem.Dynamics.HopfBifurcation.spatial_suspension_data FormalChem.Dynamics.HopfBifurcation.spatial_suspension_attracting FormalChem.Dynamics.HopfBifurcation.flowAssumptions_nonempty
+```
+
+### SA-M5-W38-UniformElectronGas-v1
+
+```yaml
+record_id: SA-M5-W38-UniformElectronGas-v1
+audit_kind: catalog_entry
+entry_id: M5-W38-UniformElectronGas
+module: FormalChem/QuantumChemistry/UniformElectronGas.lean
+watched_files:
+- FormalChem/QuantumChemistry/ThomasFermi.lean
+- FormalChem/QuantumChemistry/UniformElectronGas.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 086c7b7d619e1ad06ccfa0586fdeb0467392b0fa
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: needs_revision
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 45
+audited_declarations:
+- FormalChem.QuantumChemistry.UniformElectronGas.exchangeCoefficient_pos
+- FormalChem.QuantumChemistry.UniformElectronGas.energyDensity_derivative
+- FormalChem.QuantumChemistry.UniformElectronGas.exchangePotential_derivative
+- FormalChem.QuantumChemistry.UniformElectronGas.curvature_neg
+- FormalChem.QuantumChemistry.UniformElectronGas.exchangePotential_neg
+- FormalChem.QuantumChemistry.UniformElectronGas.energyDensity_three_quarters
+- FormalChem.QuantumChemistry.UniformElectronGas.perElectron_three_quarters
+- FormalChem.QuantumChemistry.UniformElectronGas.slaterPotential_eq
+- FormalChem.QuantumChemistry.UniformElectronGas.exchange_integral
+- FormalChem.QuantumChemistry.UniformElectronGas.exchange_three_quarters
+- FormalChem.QuantumChemistry.UniformElectronGas.energyDensity_strictConcave
+- FormalChem.QuantumChemistry.UniformElectronGas.neg_energyDensity_strictConvex
+- FormalChem.QuantumChemistry.UniformElectronGas.exchange_strictJensen
+- FormalChem.QuantumChemistry.UniformElectronGas.exchange_strictConcaveOn
+- FormalChem.QuantumChemistry.UniformElectronGas.secondVariation_neg
+- FormalChem.QuantumChemistry.UniformElectronGas.exchange_scale
+- FormalChem.QuantumChemistry.UniformElectronGas.tfd_scale
+- FormalChem.QuantumChemistry.UniformElectronGas.tfd_virial
+- FormalChem.QuantumChemistry.UniformElectronGas.tfd_minimizer_virial
+- FormalChem.QuantumChemistry.UniformElectronGas.gaussian_exchange
+- FormalChem.QuantumChemistry.UniformElectronGas.gaussian_tfd_minimum
+- FormalChem.QuantumChemistry.UniformElectronGas.fermi_density_kinetic
+- FormalChem.QuantumChemistry.UniformElectronGas.exchangePotential_fermiMomentum
+- FormalChem.QuantumChemistry.UniformElectronGas.exchange_perElectron_fermiMomentum
+- FormalChem.QuantumChemistry.UniformElectronGas.radius_momentum
+- FormalChem.QuantumChemistry.UniformElectronGas.exchange_perElectron_density_radius
+- FormalChem.QuantumChemistry.UniformElectronGas.hfEnergy_of_density
+- FormalChem.QuantumChemistry.UniformElectronGas.hf_equilibrium
+- FormalChem.QuantumChemistry.UniformElectronGas.sphereSelfEnergy_eq
+- FormalChem.QuantumChemistry.UniformElectronGas.sphereSelfEnergy_comparison
+- FormalChem.QuantumChemistry.UniformElectronGas.formFactor_continuous
+- FormalChem.QuantumChemistry.UniformElectronGas.exchangeHole_nonpos
+- FormalChem.QuantumChemistry.UniformElectronGas.exchangeHole_contact
+- FormalChem.QuantumChemistry.UniformElectronGas.hole_coulomb_moment
+- FormalChem.QuantumChemistry.UniformElectronGas.hole_number_moment
+- FormalChem.QuantumChemistry.UniformElectronGas.exchangeHole_sum_rule
+- FormalChem.QuantumChemistry.UniformElectronGas.exchangeHole_coulomb
+- FormalChem.QuantumChemistry.UniformElectronGas.formFactor_fermi_sphere
+- FormalChem.QuantumChemistry.UniformElectronGas.fock_radial_integral
+- FormalChem.QuantumChemistry.UniformElectronGas.angular_coulomb_integral
+- FormalChem.QuantumChemistry.UniformElectronGas.fockEnergyDensity_eq
+- FormalChem.QuantumChemistry.UniformElectronGas.fock_dirac
+- FormalChem.QuantumChemistry.UniformElectronGas.exchange_second_derivative
+- FormalChem.QuantumChemistry.UniformElectronGas.gaussian_secondVariation
+- FormalChem.QuantumChemistry.UniformElectronGas.gaussian_exchange_second_derivative
+```
+
+- **`checks.symbol`**：45/45 个登记 FQN 匹配，禁用标记 0。
+- **`checks.premises`**：`UniformElectronGas.lean:112`、`UniformElectronGas.lean:157` 要求可积的非负密度并按几乎处处相等识别。`UniformElectronGas.lean:181`、`UniformElectronGas.lean:881` 对正密度、非零方向、有限二次变分和受控微分作区分。`UniformElectronGas.lean:922`、`UniformElectronGas.lean:943` 给出 Gaussian 负曲率例。`UniformElectronGas.lean:702`、`UniformElectronGas.lean:746`、`UniformElectronGas.lean:844` 控制对数端点及零测对角线。
+- **`checks.strength`**：**阻塞项（`needs_revision`，两位审稿人均判定需修订）**：Gemini 4 Neon 指出两条公开声明中缺失 `|k - p|` 因子；两位审稿人共同指出需移除 `UniformElectronGas.lean:17–18` 过时的凹凸方向反号注释。 `UniformElectronGas.lean:62`、`UniformElectronGas.lean:101`、`UniformElectronGas.lean:108` 的曲率、凹凸方向正确。`UniformElectronGas.lean:80`、`UniformElectronGas.lean:381` 区分 εx=3vx/4 与均匀带电球自能，`UniformElectronGas.lean:624`、`UniformElectronGas.lean:647`、`UniformElectronGas.lean:871` 给出交换洞积分与 Dirac 系数。`UniformElectronGas.lean:17` 指称目录把凹凸符号写反，但本提交 `formalization.yaml:13499`、`formalization.yaml:13500` 正确登记能量密度严格凹及其负值严格凸。本项问题仅在模块注释对目录的描述。
+- **`boundaries`**：均匀中性背景、双自旋等占据及纯交换局域密度泛函。严格曲率与积分交换洞结论各有正密度及可积性条件。 **最小修订**　删除模块第 17 行对当前目录的错误归因，保留交换能严格凹的陈述。若指历史目录，应另给明确版本及位置。
+- **`evidence`**：目录条目 `M5-W38-UniformElectronGas`（`Uniform electron gas and Dirac exchange energy`，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`）上校验认证；两份独立语义审计会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.UniformElectronGas \
+  FormalChem.QuantumChemistry.UniformElectronGas.exchangeCoefficient_pos FormalChem.QuantumChemistry.UniformElectronGas.energyDensity_derivative FormalChem.QuantumChemistry.UniformElectronGas.exchangePotential_derivative \
+  FormalChem.QuantumChemistry.UniformElectronGas.curvature_neg FormalChem.QuantumChemistry.UniformElectronGas.exchangePotential_neg FormalChem.QuantumChemistry.UniformElectronGas.energyDensity_three_quarters \
+  FormalChem.QuantumChemistry.UniformElectronGas.perElectron_three_quarters FormalChem.QuantumChemistry.UniformElectronGas.slaterPotential_eq FormalChem.QuantumChemistry.UniformElectronGas.exchange_integral \
+  FormalChem.QuantumChemistry.UniformElectronGas.exchange_three_quarters FormalChem.QuantumChemistry.UniformElectronGas.energyDensity_strictConcave FormalChem.QuantumChemistry.UniformElectronGas.neg_energyDensity_strictConvex \
+  FormalChem.QuantumChemistry.UniformElectronGas.exchange_strictJensen FormalChem.QuantumChemistry.UniformElectronGas.exchange_strictConcaveOn FormalChem.QuantumChemistry.UniformElectronGas.secondVariation_neg \
+  FormalChem.QuantumChemistry.UniformElectronGas.exchange_scale FormalChem.QuantumChemistry.UniformElectronGas.tfd_scale FormalChem.QuantumChemistry.UniformElectronGas.tfd_virial \
+  FormalChem.QuantumChemistry.UniformElectronGas.tfd_minimizer_virial FormalChem.QuantumChemistry.UniformElectronGas.gaussian_exchange FormalChem.QuantumChemistry.UniformElectronGas.gaussian_tfd_minimum \
+  FormalChem.QuantumChemistry.UniformElectronGas.fermi_density_kinetic FormalChem.QuantumChemistry.UniformElectronGas.exchangePotential_fermiMomentum FormalChem.QuantumChemistry.UniformElectronGas.exchange_perElectron_fermiMomentum \
+  FormalChem.QuantumChemistry.UniformElectronGas.radius_momentum FormalChem.QuantumChemistry.UniformElectronGas.exchange_perElectron_density_radius FormalChem.QuantumChemistry.UniformElectronGas.hfEnergy_of_density \
+  FormalChem.QuantumChemistry.UniformElectronGas.hf_equilibrium FormalChem.QuantumChemistry.UniformElectronGas.sphereSelfEnergy_eq FormalChem.QuantumChemistry.UniformElectronGas.sphereSelfEnergy_comparison \
+  FormalChem.QuantumChemistry.UniformElectronGas.formFactor_continuous FormalChem.QuantumChemistry.UniformElectronGas.exchangeHole_nonpos FormalChem.QuantumChemistry.UniformElectronGas.exchangeHole_contact \
+  FormalChem.QuantumChemistry.UniformElectronGas.hole_coulomb_moment FormalChem.QuantumChemistry.UniformElectronGas.hole_number_moment FormalChem.QuantumChemistry.UniformElectronGas.exchangeHole_sum_rule \
+  FormalChem.QuantumChemistry.UniformElectronGas.exchangeHole_coulomb FormalChem.QuantumChemistry.UniformElectronGas.formFactor_fermi_sphere FormalChem.QuantumChemistry.UniformElectronGas.fock_radial_integral \
+  FormalChem.QuantumChemistry.UniformElectronGas.angular_coulomb_integral FormalChem.QuantumChemistry.UniformElectronGas.fockEnergyDensity_eq FormalChem.QuantumChemistry.UniformElectronGas.fock_dirac \
+  FormalChem.QuantumChemistry.UniformElectronGas.exchange_second_derivative FormalChem.QuantumChemistry.UniformElectronGas.gaussian_secondVariation FormalChem.QuantumChemistry.UniformElectronGas.gaussian_exchange_second_derivative
 ```
