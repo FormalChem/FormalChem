@@ -122,9 +122,9 @@ theorem hydride_imide_amide_stoichiometric_closure :
       (2 : ℤ) • loopChange .amideHydrogenation = loopChange .net :=
   DynamicInterfaceAndNonCHE.hydride_imide_amide_stoichiometric_closure
 
-/-- The stages can operate at different temperatures and pressures. Their sum
-differs from the single-condition reaction free energy by the inter-stage thermal
-and compression cycle work. The window concerns each stage separately. -/
+/-- Logical equivalence for a two-stage window: `max (ΔG₁ T₁ P₁) (ΔG₂ T₂ P₂) < 0`
+holds iff both stage free energies are separately negative (`max_lt_iff`). No
+inter-stage cycle work or thermodynamic coupling between the two stages is modeled here. -/
 theorem chemical_looping_decoupling_window (ΔG₁ ΔG₂ : ℝ → ℝ → ℝ) (T₁ P₁ T₂ P₂ : ℝ) :
     max (ΔG₁ T₁ P₁) (ΔG₂ T₂ P₂) < 0 ↔ ΔG₁ T₁ P₁ < 0 ∧ ΔG₂ T₂ P₂ < 0 :=
   DynamicInterfaceAndNonCHE.chemical_looping_decoupling_window ΔG₁ ΔG₂ T₁ P₁ T₂ P₂

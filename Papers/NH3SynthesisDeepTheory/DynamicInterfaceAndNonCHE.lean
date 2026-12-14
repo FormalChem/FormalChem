@@ -70,8 +70,10 @@ theorem dynamic_sei_parabolic_flux_and_fe (L₀ D κ c₀ η α A Kₕ Kₙ : �
     rw [div_lt_div_iff₀ (hden t ht) (hden s hs')]
     linarith only [mul_lt_mul_of_pos_left (hs hs' ht hst) (by positivity : 0 < 1 + Kₙ)]
 
-/-- The unrecovered fraction includes uncollected ammonia. Ammonia recovered
-by hydrolysis of Li₃N contributes to the recovered charge equivalent. -/
+/-- `h ∈ [0, 1)` is a lower bound on the unrecovered hydrolysis fraction of the
+integrated nitrogen charge `QN` (`h ≤ 1 - Qrec / QN`, encoded via `Qrec ≤ (1 - h) * QN`),
+including uncollected ammonia. Ammonia recovered by hydrolysis of `Li₃N` contributes to
+the recovered charge equivalent `Qrec`. -/
 theorem finite_li_inventory_cumulative_fe_bound (Qtot QN Qrec η h : ℝ)
     (hη : 0 ≤ η) (hh : h ∈ Ico (0 : ℝ) 1)
     (hN : 0 < (1 + η) * QN) (htot : (1 + η) * QN ≤ Qtot)
@@ -355,9 +357,9 @@ theorem hydride_imide_amide_stoichiometric_closure :
   · funext s
     cases s <;> decide +kernel
 
-/-- The stages can operate at different temperatures and pressures. Their sum
-differs from the single-condition reaction free energy by the inter-stage thermal
-and compression cycle work. The window concerns each stage separately. -/
+/-- Logical equivalence for a two-stage window: `max (ΔG₁ T₁ P₁) (ΔG₂ T₂ P₂) < 0`
+holds iff both stage free energies are separately negative (`max_lt_iff`). No
+inter-stage cycle work or thermodynamic coupling between the two stages is modeled here. -/
 theorem chemical_looping_decoupling_window (ΔG₁ ΔG₂ : ℝ → ℝ → ℝ) (T₁ P₁ T₂ P₂ : ℝ) :
     max (ΔG₁ T₁ P₁) (ΔG₂ T₂ P₂) < 0 ↔ ΔG₁ T₁ P₁ < 0 ∧ ΔG₂ T₂ P₂ < 0 :=
   max_lt_iff
