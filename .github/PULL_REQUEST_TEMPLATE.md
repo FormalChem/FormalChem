@@ -3,30 +3,66 @@
 <!-- Concise summary of what this PR adds or changes, and why. -->
 
 Closes #
+<!-- Optional: related roadmap topic, e.g., roadmap/<Domain>/<Topic>/README.md -->
 
-## Contribution Kind
+## Contribution Kind & Target Track
 
-- [ ] Core library module (`ChemPaperLib/<Domain>/`)
-- [ ] Companion derivation / cross-layer bridge
+This repository (`FormalChem/FormalChem@v0.5.0`) hosts the open incubation library (`FormalChem.*`) and frontier tracks (`Papers/`, `Conjectures/`, `ComparatorChallenges/`), built on the standalone audited core library [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) (`Chemlib.*`, pinned at `chemlib@v0.5.0`). To promote a matured module into the audited core or change `Chemlib.*` directly, open a PR in [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) per [`GOVERNANCE.md`](https://github.com/FormalChem/FormalChem/blob/main/GOVERNANCE.md) and [`start.md`](https://github.com/FormalChem/FormalChem/blob/main/start.md).
+
+Select all that apply:
+
+- [ ] Incubation library module (`FormalChem/<Domain>/`)
+- [ ] Companion derivation / cross-layer bridge (`FormalChem/<Domain>/`)
 - [ ] Paper formalization (`Papers/<PaperSlug>/`)
-- [ ] Conjecture statement (`Conjectures/`)
+- [ ] Conjecture statement or proof (`Conjectures/`)
 - [ ] Comparator challenge (`ComparatorChallenges/`)
+- [ ] Post-promotion `chemlib` rev bump & local duplicate removal (`lakefile.toml`, `lake-manifest.json`, `FormalChem/`)
 - [ ] Semantic audit (`docs/SEMANTIC_AUDIT.md`)
+- [ ] Governance, roadmap, or review rubrics (`GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, `start.md`, `roadmap/`, `review/`)
 - [ ] Documentation (`docs/`, root Markdown)
 - [ ] Tooling / CI (`scripts/`, `.github/`)
 
-## Verification & Integrity Checklist
+## Build, Verification & Integrity Checklist
 
-Aligned with [`CONTRIBUTING.md`](https://github.com/FormalChem/FormalChem/blob/main/CONTRIBUTING.md) and [`AI-POLICY.md`](https://github.com/FormalChem/FormalChem/blob/main/AI-POLICY.md):
+Aligned with [`start.md`](https://github.com/FormalChem/FormalChem/blob/main/start.md), [`CONTRIBUTING.md`](https://github.com/FormalChem/FormalChem/blob/main/CONTRIBUTING.md), [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/SEMANTIC_AUDIT.md), and [`docs/AI-POLICY.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/AI-POLICY.md):
 
 - [ ] `bash scripts/build_all.sh` passes with zero warnings or errors (verified locally or via passing `Lean CI / verify`).
-- [ ] `python3 -B scripts/check_repo.py` passes with axioms enabled (no `--skip-axioms`).
-- [ ] Zero `sorry`, `admit`, unauthorized `axiom`, `unsafe`, `implemented_by`, `native_decide`, `import all`, `@[csimp]`, or `@[extern]`.
-- [ ] `formalization.yaml` is updated where applicable, with `verified_declarations` naming declarations that live in the entry's own `path` (or `proof_path` when statements and proofs are split).
-- [ ] `PROOFS.md` or `STATEMENTS.md` rows are regenerated from `formalization.yaml`, not hand-edited.
-- [ ] `ModelAssumptions` is explicit, extends `Foundations/Premises.lean` where applicable, is paired with a same-file public zero-binder satisfiability witness, and includes the five-point `## ModelAssumptions` docstring section.
-- [ ] Targeted `import Mathlib.*` imports only (`0` bare `import Mathlib` in `ChemPaperLib/`); any new submodule is added to both `ChemPaperLib/<Domain>.lean` and `ChemPaperLib.lean` without importing any domain aggregate entry internally.
-- [ ] New statements have received independent semantic review, and the review record is registered.
-- [ ] If any hash-locked statement file changed, `scripts/statement_hashes.json` is updated in the same commit and the PR explicitly describes the change as a statement change.
-- [ ] No external Lean library is introduced without passing the upstream evaluation and independent reproduction policy in [`ROADMAP.md`](https://github.com/FormalChem/FormalChem/blob/main/ROADMAP.md).
-- [ ] Bilingual docs (`EN` + `ZH-CN`) are synced where applicable; no private paths, credentials, internal references, or personal data anywhere in the tree.
+- [ ] `python3 -B scripts/docs_build.py --check` passes (generated documentation blocks match `formalization.yaml` and are never hand-edited).
+- [ ] `python3 -B scripts/check_repo.py` passes with kernel axiom verification enabled (no `--skip-axioms`).
+- [ ] Clean-room self-review completed using `python3 -B scripts/run_review.py --base <base-ref>` (generates the Stage 1 blocking prompt by default; pass `--stage 2` for Stage 2 advisory angles, and `--base origin/main`, `upstream/main`, or `HEAD^` as appropriate) and actually executing the review against the diff. Self-review is a pre-PR check and does not replace independent repository review.
+- [ ] Zero forbidden constructs and scoped axiom profiles: no `sorry`, `admit`, unauthorized `axiom`, `unsafe`, `implemented_by`, `native_decide`, `import all`, `@[csimp]`, or `@[extern]`. Every registered `proved` declaration inspects as `standard_only` (`propext`, `Classical.choice`, `Quot.sound`); `statement_audited` entries carry `axioms: pending_proof` in `formalization.yaml` and are verified for declaration existence and defining module.
+- [ ] `formalization.yaml` is updated where applicable, with `verified_declarations` (for `proved`) or `audited_declarations` (for `statement_audited`) naming declarations defined in the entry's own `path` (or `proof_path` when statements and proofs are split), and derived index tables (`docs/PROOFS.md`, `docs/STATEMENTS.md`, `docs/ASSUMPTION_LEDGER.md`) are regenerated via `scripts/docs_build.py`.
+- [ ] `## ModelAssumptions` check: empirical and regime assumptions live in an explicit `*Assumptions` / `*Hypotheses` / `*Premise` / `*Regularity` structure (extending `Chemlib.Foundations.Premises` structures and reusing `FormalChem.Foundations.UnitsBridge` conversion helpers where applicable), paired with a same-file public zero-binder satisfiability witness and the five-point `## ModelAssumptions` module docstring section.
+- [ ] Two-repo layer & import discipline: targeted `import Mathlib.*` imports only (zero bare `import Mathlib` in `FormalChem/`); `FormalChem.lean` remains an intentionally empty root facade driven by `lakefile.toml` globs (`FormalChem.*`); `FormalChem/` imports only targeted `Mathlib.*`, upstream `Chemlib.*` (`chemlib@v0.5.0`), and `FormalChem.*` (never `Papers/`, `Conjectures/`, `ComparatorChallenges/`, or `GACPersistence`); no module duplicates a relative path already present in `FormalChem/chemlib`.
+- [ ] Statement hash lock check: if any hash-locked statement file (`Conjectures/*.lean`, `Conjectures/*/Statement.lean`, `ComparatorChallenges/*.lean`, `Papers/*/Statement.lean`) changed, `scripts/statement_hashes.json` is updated in the same commit, independent semantic review confirms the revision, and this PR explicitly describes the change as a statement change.
+- [ ] Upstream & public hygiene: no external Lean library is introduced without satisfying the upstream evaluation and independent reproduction policy (`roadmap/ROADMAP.md`, `DECISION_MAKING.md`); bilingual docs (`EN` + `ZH-CN`) are synced where applicable; no private paths, credentials, internal references, or personal data anywhere in the tree.
+
+## Two-Stage Short-Circuit Review Checklist (`review/rubrics/`)
+
+Configured in [`formalchem.toml`](https://github.com/FormalChem/FormalChem/blob/main/formalchem.toml). Stage 1 blocking angles are evaluated first; any `block` short-circuits review immediately until resolved. Stage 2 advisory angles run only after all five Stage 1 angles pass (or pass with caveats).
+
+### Stage 1 — Blocking
+
+- [ ] `correctness` (`review/rubrics/correctness.md`): proof completeness, statement-to-prose fidelity, boundary/degenerate cases, no hidden postulates or vacuous premises.
+- [ ] `physical-faithfulness` (`review/rubrics/physical-faithfulness.md`): dimensional consistency, non-vacuous `ModelAssumptions` witness, honest separation of first-principles derivations from phenomenological definitions, explicit applicability window and falsifiability.
+- [ ] `reuse` (`review/rubrics/reuse.md`): reuses existing `Chemlib.*`, `FormalChem.*`, `Mathlib.*`, and `Chemlib.Foundations.Premises` abstractions rather than duplicating definitions.
+- [ ] `scope` (`review/rubrics/scope.md`): stays within the claimed `roadmap/` topic or PR scope, respects three-zone `CODEOWNERS` boundaries, unidirectional two-repo layer imports, and statement hash locks.
+- [ ] `attribution` (`review/rubrics/attribution.md`): Apache-2.0 / MIT license compliance, upstream commit SHA and attribution records, no unverified preprint endorsement, clean public hygiene.
+
+### Stage 2 — Advisory (run after Stage 1 passes)
+
+- [ ] `api-design` (`review/rubrics/api-design.md`): Mathlib naming conventions, implicit/explicit argument ergonomics, `simp`/extensionality usability, downstream composability.
+- [ ] `documentation` (`review/rubrics/documentation.md`): module header docstrings, five-point `## ModelAssumptions` section, alignment with `formalization.yaml`, `README.md`, and `DERIVATION.md`.
+- [ ] `proof-quality` (`review/rubrics/proof-quality.md`): maintainable file length (recommended <= 1,000 lines; hard cap 1,500 lines required on promotion to `FormalChem/chemlib`), robust tactics, bounded elaboration cost.
+- [ ] `quality-pass` (`review/rubrics/quality-pass.md`): holistic readiness assessment, `FormalChem/` -> `FormalChem/chemlib` promotion readiness where applicable, and candidate pure-math lemmas for Mathlib upstreaming.
+
+## AI / Automated Tooling Disclosure
+
+Per [`docs/AI-POLICY.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/AI-POLICY.md) and [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/SEMANTIC_AUDIT.md), disclose any AI/LLM assistance and confirm separation between generation and independent semantic audit:
+
+- [ ] No AI/LLM assistance was used in this PR.
+- [ ] AI/LLM assistance was used for drafting statements, proofs, code, or documentation (describe scope below).
+- [ ] Any new or modified statements received independent semantic review from a reviewer/model separate from statement and proof generation (record listed below, or pending review).
+
+- **Assistance scope:** <!-- e.g., none / proof tactic drafting / docstring editing / refactoring -->
+- **Independent semantic audit record (if applicable):** <!-- e.g., SA-... in docs/SEMANTIC_AUDIT.md, or pending -->
