@@ -155,10 +155,14 @@ theorem mayer_nonpos {β v : ℝ} (hβ : 0 ≤ β) (hv : 0 ≤ v) :
     Real.exp (-β * v) - 1 ≤ 0 :=
   sub_nonpos.mpr (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hβ) hv))
 
-theorem pairSecond_nonneg {β : ℝ} {u : ℝ → ℝ} (hβ : 0 ≤ β) (hu : ∀ r ≥ 0, 0 ≤ u r) :
+/-- An integrable radial Mayer function for a repulsive potential gives a finite,
+nonnegative second virial coefficient. -/
+theorem pairSecond_nonneg {β : ℝ} {u : ℝ → ℝ} (hβ : 0 ≤ β) (hu : ∀ r ≥ 0, 0 ≤ u r)
+    (hi : IntegrableOn (fun r => mayer β u r * r ^ 2) (Ici 0)) :
     0 ≤ pairSecond β u := by
   apply mul_nonneg_of_nonpos_of_nonpos (by nlinarith [Real.pi_pos] : -2 * Real.pi ≤ 0)
-  apply integral_nonpos_of_ae
+  apply le_trans _ (integral_zero (μ := volume.restrict (Ici (0 : ℝ))) (G := ℝ)).le
+  apply integral_mono_ae hi (integrable_zero ℝ ℝ _)
   filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ici (a := (0 : ℝ)))] with r hr
   exact mul_nonpos_of_nonpos_of_nonneg (mayer_nonpos hβ (hu r hr)) (sq_nonneg r)
 

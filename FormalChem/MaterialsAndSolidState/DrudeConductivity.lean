@@ -320,10 +320,11 @@ theorem einstein_heat_equation {cEq : ℝ → ℝ} {c : Concentration ℝ}
     {D k T q E τ m y t x : ℝ} (hq : q ≠ 0) (hg : deriv cEq y ≠ 0)
     (hBoltzmann : k * T * deriv cEq y = q * E * cEq y)
     (hflux : cEq y * steadyVelocity q τ m E + flux1D (fun _ => D) cEq y = 0)
+    (hc₁ : ∀ᶠ z in 𝓝 x, DifferentiableAt ℝ (c t) z)
     (hc : DifferentiableAt ℝ (deriv (c t)) x)
     (hcons : Conserves1D c (flux1D (fun _ => D) (c t)) t x) :
     deriv (fun s => c s x) t = mobility q τ m * k * T / |q| * deriv (deriv (c t)) x := by
-  rw [heat_equation_1D hc hcons, einstein_relation hq hg hBoltzmann hflux]
+  rw [heat_equation_1D hc₁ hc hcons, einstein_relation hq hg hBoltzmann hflux]
 
 end
 end FormalChem.MaterialsAndSolidState.DrudeConductivity
