@@ -192,11 +192,11 @@ theorem irreversibleActivity_unique_optimum_iff (hAc : 0 < Ac) (hEa : 0 < Ea)
   have hh : T < T + 1 := by linarith
   exact (hm hT.1 (hT.1.trans hh) hh).asymm (hT.2 _ (hT.1.trans hh) hh.ne')
 
-/-- Fix Ac, Ad, R and t at one. Energies (Ea, Ed) = (2, 1) give no local
-maximum, whereas (1, 2) gives a unique strict global optimum. -/
+/-- With Ac, R and t fixed at one, (Ea, Ed, Ad) = (1, 2, 1/4) gives no local
+maximum, whereas (2, 1, 4) gives a unique strict global optimum. -/
 theorem irreversibleActivity_energy_comparison_counterexamples :
-    (∀ T, 0 < T → ¬ IsLocalMax (irreversibleActivity 1 2 1 1 1 1) T) ∧
-      (∃! T, IsStrictOptimum (irreversibleActivity 1 1 1 2 1 1) T) := by
+    (∀ T, 0 < T → ¬ IsLocalMax (irreversibleActivity 1 1 (1 / 4) 2 1 1) T) ∧
+      (∃! T, IsStrictOptimum (irreversibleActivity 1 2 4 1 1 1) T) := by
   constructor
   · apply (irreversibleActivity_no_peak (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2

@@ -26,7 +26,7 @@ and the condensation threshold is `z ξ = 1` (monovalent `z = 1`: `ξ = 1`).
   with `α = z ξ` converges as `δ → 0⁺` when `α < 1` and diverges to `+∞` when `α ≥ 1`
   (logarithmically at `α = 1`, as a power for `α > 1`). Divergence of the partition
   weight at `δ → 0⁺` is what forces condensation above threshold.
-* Two-state limiting-law condensed fraction `θ*`, effective Manning parameter and
+* Two-state limiting-law condensed counterion count `θ*`, effective Manning parameter and
   effective spacing, with continuity at threshold, strict monotonicity and limits.
 * Manning osmotic coefficient `φ(ξ)`, its continuity, strict decrease and range, and the
   two saturation invariants above threshold.
@@ -41,10 +41,10 @@ which with `ξ = ℓ_B / b` equals `b / (2 z ℓ_B)` and therefore *does* depend
 charge density `1 / b`. What is genuinely independent of `b` is (a) the osmotic coefficient
 read against the effective (renormalized) parameter, `φ_free = φ(ξ_eff) = 1/2` with
 `z ξ_eff = 1` (`freeCounterionOsmotic_eq_half`, `freeCounterionOsmotic_indep_above`), and
-(b) the osmotic pressure per unit rod length `Π ∝ φ / b = 1 / (2 z ℓ_B)`
+(b) the osmotic pressure per unit rod length `Π ∝ φ / (z b) = 1 / (2 z² ℓ_B)`
 (`osmoticPressurePerLength_eq`, `osmoticPressurePerLength_indep_of_b`). Suggested
 clarification: distinguish total `φ = 1/(2 z ξ)` from the uncondensed-counterion value
-`φ_free = 1/2` and from the per-length pressure coefficient `φ / b = 1/(2 z ℓ_B)`.
+`φ_free = 1/2` and from the per-length pressure coefficient `φ / (z b) = 1/(2 z² ℓ_B)`.
 
 Reference: G. S. Manning, Limiting laws and counterion condensation in polyelectrolyte
 solutions I, J. Chem. Phys. 51 (1969), 924-933.
@@ -181,10 +181,10 @@ theorem configIntegral_diverges_of_one_le (α R : ℝ) (hR : 0 < R) (hα : 1 ≤
 /-! ## Condensed fraction and effective charge saturation
 
 The two-state limiting law: counterions condense until the effective Manning parameter is
-pinned at the threshold value `1 / z`. `θ*` is the fraction of the line charge neutralised
-per monomer by condensed counterions. -/
+pinned at the threshold value `1 / z`. `θ*` counts condensed z-valent counterions per bare monomer charge.
+The neutralised charge fraction above threshold is z θ* = 1 - 1/(zξ). -/
 
-/-- Condensed fraction `θ*`: `0` below threshold, `(1/z)(1 - 1/(zξ))` above. For `z = 1`
+/-- Condensed z-valent counterions per bare monomer charge `θ*`: `0` below threshold, `(1/z)(1 - 1/(zξ))` above. For `z = 1`
 this is `1 - 1/ξ = 1 - b/ℓ_B`. -/
 def condensedFraction (z ξ : ℝ) : ℝ := if z * ξ ≤ 1 then 0 else (1 / z) * (1 - 1 / (z * ξ))
 
@@ -342,8 +342,9 @@ relative to their number, from the Manning limiting law. -/
 def osmoticCoefficient (z ξ : ℝ) : ℝ :=
   if z * ξ ≤ 1 then 1 - (1 / 2) * (z * ξ) else 1 / (2 * (z * ξ))
 
-/-- Osmotic pressure per unit rod length, in units where `Π = φ / b` with `ξ = ℓB / b`. -/
-def osmoticPressurePerLength (z ℓB b : ℝ) : ℝ := osmoticCoefficient z (ℓB / b) / b
+/-- Osmotic pressure per unit rod length, in thermal units. Electroneutrality gives
+`1 / (z b)` counterions per unit length, with `ξ = ℓB / b`. -/
+def osmoticPressurePerLength (z ℓB b : ℝ) : ℝ := osmoticCoefficient z (ℓB / b) / (z * b)
 
 theorem osmoticCoefficient_of_le_one (z ξ : ℝ) (h : z * ξ ≤ 1) :
     osmoticCoefficient z ξ = 1 - (1 / 2) * (z * ξ) := by
@@ -447,9 +448,9 @@ theorem freeCounterionOsmotic_indep_above (z ξ₁ ξ₂ : ℝ) (hz : 0 < z)
   rw [freeCounterionOsmotic_eq_half z ξ₁ hz h1, freeCounterionOsmotic_eq_half z ξ₂ hz h2]
 
 /-- Saturation invariant (b): above threshold the osmotic pressure per unit rod length is
-`Π = φ / b = 1 / (2 z ℓ_B)`. -/
+`Π = φ / (z b) = 1 / (2 z² ℓ_B)`. -/
 theorem osmoticPressurePerLength_eq (z ℓB b : ℝ) (hz : 0 < z) (hℓ : 0 < ℓB) (hb : 0 < b)
-    (h : 1 < z * (ℓB / b)) : osmoticPressurePerLength z ℓB b = 1 / (2 * z * ℓB) := by
+    (h : 1 < z * (ℓB / b)) : osmoticPressurePerLength z ℓB b = 1 / (2 * z ^ 2 * ℓB) := by
   unfold osmoticPressurePerLength
   rw [osmoticCoefficient_of_one_lt z (ℓB / b) h]
   field_simp

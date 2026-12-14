@@ -15,7 +15,7 @@ dispersion term and a repulsive screened-Coulomb term,
 with Hamaker constant `A_H > 0`, prefactor `B > 0` and the Debye screening
 parameter `κ > 0`. Writing `a = A_H R / 12 > 0` the reduced potential is
 `potential a B κ h = -a / h + B exp(-κ h)`. The screening parameter is the
-Debye length of the double layer, reused from
+inverse Debye length of the double layer, reused from
 `Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength`. The
 barrier height relative to the thermal energy sets the sticking probability
 that enters the constant-kernel Smoluchowski rate of
@@ -488,14 +488,27 @@ theorem cccConc_valence_ratio (eps thermal qe A_H R C0 γ0 : ℝ) :
 /-- At the CCC the Debye parameter (from upstream `inverseDebyeLength`) equals the
 tangency value `κ_c = B/(e a)`: this is exactly the condition `V(h_c)=V'(h_c)=0`. -/
 theorem cccConc_satisfies_tangency {eps thermal qe A_H R C0 γ0 z : ℝ}
-    (hε : 0 < eps) (ht : 0 < thermal) (hq : 0 < qe) (hR : 0 < R) (hA : 0 < A_H) (hz : 0 < z) :
-    Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength eps thermal qe ![z, -z]
-        ![cccConc eps thermal qe A_H R C0 γ0 z, cccConc eps thermal qe A_H R C0 γ0 z] ^ 2
-      = (C0 * γ0 ^ 2 / z ^ 2 / (Real.exp 1 * (A_H * R / 12))) ^ 2 := by
-  rw [debyeLength_sq_symmetric hε ht (by unfold cccConc; positivity)]
-  unfold cccConc
-  field_simp [Real.exp_ne_zero]
-  ring
+    (hε : 0 < eps) (ht : 0 < thermal) (hq : 0 < qe) (hR : 0 < R) (hA : 0 < A_H)
+    (hz : 0 < z) (hC : 0 < C0) (hγ : γ0 ≠ 0) :
+    let a := A_H * R / 12
+    let B := C0 * γ0 ^ 2 / z ^ 2
+    let c := cccConc eps thermal qe A_H R C0 γ0 z
+    let κ := Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength
+      eps thermal qe ![z, -z] ![c, c]
+    κ = B / (Real.exp 1 * a) ∧ potential a B κ (1 / κ) = 0 ∧
+      deriv (potential a B κ) (1 / κ) = 0 := by
+  dsimp only
+  have hpos : 0 < C0 * γ0 ^ 2 / z ^ 2 / (Real.exp 1 * (A_H * R / 12)) := by positivity
+  have heq : Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength eps thermal qe ![z, -z]
+        ![cccConc eps thermal qe A_H R C0 γ0 z, cccConc eps thermal qe A_H R C0 γ0 z]
+      = C0 * γ0 ^ 2 / z ^ 2 / (Real.exp 1 * (A_H * R / 12)) := by
+    apply (sq_eq_sq₀ (Real.sqrt_nonneg _) hpos.le).mp
+    refine (debyeLength_sq_symmetric (qe := qe) (z := z) (cc := cccConc eps thermal qe A_H R C0 γ0 z) hε ht (by unfold cccConc; positivity)).trans ?_
+    unfold cccConc
+    field_simp [Real.exp_ne_zero]
+    ring
+  rw [heq]
+  exact ⟨rfl, critical_tangency hpos (by field_simp [Real.exp_ne_zero])⟩
 
 /-! ## Barrier height and coagulation rate -/
 
