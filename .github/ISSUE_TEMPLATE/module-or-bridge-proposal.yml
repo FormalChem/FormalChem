@@ -1,5 +1,5 @@
 name: Module, Bridge, Paper, or Conjecture Proposal
-description: Propose a new core library module, companion derivation, cross-layer bridge, paper suite, conjecture statement, or comparator challenge.
+description: Propose a new FormalChem incubation module, bridge, paper suite, conjecture statement, comparator challenge, or promotion candidate for FormalChem/chemlib.
 title: "[Proposal] "
 labels:
   - enhancement
@@ -7,19 +7,26 @@ body:
   - type: markdown
     attributes:
       value: |
-        Agreeing on the statement and `ModelAssumptions` boundary before proof work avoids re-targeting proofs later. See [`CONTRIBUTING.md`](https://github.com/FormalChem/FormalChem/blob/main/CONTRIBUTING.md) and [`docs/ASSUMPTION_LEDGER.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/ASSUMPTION_LEDGER.md) for repository conventions.
+        Agreeing on the statement, target track, and `ModelAssumptions` boundary before proof work avoids re-targeting proofs later.
+
+        - New contributions start in this repository (`FormalChem/FormalChem`). See [`start.md`](https://github.com/FormalChem/FormalChem/blob/main/start.md), [`CONTRIBUTING.md`](https://github.com/FormalChem/FormalChem/blob/main/CONTRIBUTING.md), [`docs/AI-POLICY.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/AI-POLICY.md), [`docs/ASSUMPTION_LEDGER.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/ASSUMPTION_LEDGER.md), [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/SEMANTIC_AUDIT.md), and [`review/rubrics/`](https://github.com/FormalChem/FormalChem/tree/main/review/rubrics).
+        - For bugs or direct PRs against already-promoted stable core modules (`Chemlib.*`), please file an issue or PR in [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib/issues).
 
   - type: dropdown
     id: contribution_track
     attributes:
-      label: Contribution Track
-      description: Select the contribution track that best fits this proposal.
+      label: Contribution Track & Target Area
+      description: Select the track that best fits this proposal.
       options:
-        - Core library module
-        - Companion derivation / cross-layer bridge
-        - Paper formalization
-        - Conjecture statement
-        - Comparator challenge
+        - Incubation module (FormalChem/)
+        - Companion derivation / cross-layer bridge (FormalChem/)
+        - Paper formalization (Papers/)
+        - Conjecture statement (Conjectures/)
+        - Comparator challenge (ComparatorChallenges/)
+        - Promotion candidate for FormalChem/chemlib
+        - Roadmap topic or review rubric (roadmap/ or review/)
+        - Documentation or catalog (docs/, catalog/, formalization.yaml)
+        - Tooling or CI (scripts/, .github/)
         - Mathlib upstream / maintenance
     validations:
       required: true
@@ -28,10 +35,19 @@ body:
     id: target_domain_and_path
     attributes:
       label: Target Domain & Path
-      description: Proposed domain and file/directory path (e.g., `ChemPaperLib/<Domain>/<Module>.lean`, `Papers/<PaperSlug>/`, `Conjectures/<Name>/`).
-      placeholder: ChemPaperLib/Thermodynamics/ExampleModule.lean
+      description: "Proposed domain and file/directory path (e.g., `FormalChem/<Domain>/<Module>.lean`, `Papers/<PaperSlug>/`, `Conjectures/<Name>/`, `ComparatorChallenges/<Name>.lean`, or `roadmap/<Domain>/<Topic>/`)."
+      placeholder: FormalChem/Thermodynamics/LiebYngvason.lean
     validations:
       required: true
+
+  - type: input
+    id: roadmap_topic
+    attributes:
+      label: Related Roadmap Topic or Catalog Entry (Optional)
+      description: If this proposal implements a curated topic under `roadmap/<Domain>/<Topic>/` or an unclaimed target in `catalog/domains/`, provide its path or ID here.
+      placeholder: roadmap/Thermodynamics/OnsagerMicroscopicDerivation/README.md
+    validations:
+      required: false
 
   - type: textarea
     id: target_statements
@@ -48,13 +64,14 @@ body:
     id: model_assumptions
     attributes:
       label: Explicit `ModelAssumptions` Boundary
-      description: "Cover all five points from `CONTRIBUTING.md`: (1) premise structure name and field summary, (2) physical idealizations encoded, (3) validity regime and dimensionless window where applicable, (4) what fails when each key premise is violated, and (5) which algebraic or structural results remain valid outside that regime."
+      description: "Cover all five points from `start.md` and `review/rubrics/physical-faithfulness.md`: (1) premise structure name and field summary, (2) physical idealizations encoded, (3) validity regime and dimensionless window where applicable, (4) what fails when each key premise is violated, and (5) which algebraic or structural results remain valid outside that regime. Also note the planned public zero-binder satisfiability witness."
       placeholder: |
         - Premise structure name and field summary: ...
         - Physical idealizations: ...
         - Validity regime & dimensionless window: ...
         - Failure modes when violated: ...
         - Regime-independent algebraic/structural results: ...
+        - Public zero-binder satisfiability witness: ...
     validations:
       required: true
 
@@ -70,10 +87,11 @@ body:
   - type: textarea
     id: prerequisites
     attributes:
-      label: Prerequisites & Shared Premises Check
-      description: List existing `ChemPaperLib.*` modules you will import and any shared premise records from `ChemPaperLib/Foundations/Premises.lean` (`PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, `ThermalState`) or `Foundations/UnitsBridge.lean` you will extend.
+      label: Prerequisites, Layer Dependencies & Shared Premises Check
+      description: "List existing upstream `Chemlib.*` (`FormalChem/chemlib@v0.5.0`) and local `FormalChem.*` modules you will import, plus any shared premise records from `Chemlib.Foundations.Premises` (`PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, `ThermalState`), `Chemlib.Foundations.Units`, or `FormalChem.Foundations.UnitsBridge` you will extend. Note that `FormalChem/` modules may only import `Chemlib.*`, `FormalChem.*`, and targeted `Mathlib.*` modules (never `Papers/`, `Conjectures/`, `ComparatorChallenges/`, or `GACPersistence`), and modules destined for `FormalChem/chemlib` must be downward-closed in `Chemlib.*`."
       placeholder: |
-        - `ChemPaperLib.Foundations.Premises` (`ThermalState`)
-        - `ChemPaperLib.<Domain>.<ExistingModule>`
+        - `Chemlib.Foundations.Premises` (`ThermalState`)
+        - `Chemlib.<Domain>.<ExistingCoreModule>`
+        - `FormalChem.<Domain>.<ExistingIncubationModule>`
     validations:
       required: false

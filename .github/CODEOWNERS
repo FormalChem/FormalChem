@@ -1,0 +1,58 @@
+# FormalChem Three-Zone Ownership Rules (v0.5.0 Two-Repository Architecture)
+#
+# GitHub evaluates CODEOWNERS using last-match precedence.
+#
+# NOTE ON OWNER HANDLES:
+# GitHub silently ignores team handles that do not exist or lack explicit
+# Write (or higher) permission on this repository. Until dedicated organization
+# teams (e.g., @FormalChem/maintainers, @FormalChem/chemlib-reviewers) are
+# created and granted explicit Write permission on FormalChem/FormalChem, all
+# protected paths use the verified repository maintainer handle @hukq16. Once
+# those teams are provisioned with Write access, replace @hukq16 with
+# @FormalChem/maintainers below.
+#
+# Zone 1: Governance, specifications, tooling, build config, audit registries,
+#         and hash-locked statement files (this repository, maintainer-gated).
+# Zone 2: Audited stable core library (Chemlib.*) — lives in its own standalone
+#         repository https://github.com/FormalChem/chemlib (not owned here).
+# Zone 3: High-throughput incubation (/FormalChem/) and frontier tracks
+#         (/Papers/, /Conjectures/, /ComparatorChallenges/) — left unowned here
+#         and gated by Lean CI, statement hash locks, and review/rubrics/.
+
+# Default catch-all (Zone 1): human maintainer review required unless
+# explicitly opened in Zone 3 below.
+*                                       @hukq16
+
+# Zone 1: Explicit protected governance, specification, tooling, build, map,
+# and semantic audit registry paths (aligned 1-to-1 with formalchem.toml).
+/GOVERNANCE.md                          @hukq16
+/DECISION_MAKING.md                     @hukq16
+/formalchem.toml                        @hukq16
+/start.md                               @hukq16
+/.github/                               @hukq16
+/roadmap/                               @hukq16
+/review/                                @hukq16
+/scripts/                               @hukq16
+/scripts/statement_hashes.json          @hukq16
+/lakefile.toml                          @hukq16
+/lake-manifest.json                     @hukq16
+/lean-toolchain                         @hukq16
+/catalog/v05_module_map.json            @hukq16
+/catalog/v05_fqn_map.json               @hukq16
+/docs/SEMANTIC_AUDIT.md                 @hukq16
+/docs/zh-CN/SEMANTIC_AUDIT.md           @hukq16
+
+# Zone 3: High-throughput incubation and frontier tracks
+# Left unowned intentionally so contributors can iterate under Lean CI,
+# kernel axiom audits, statement hash locks, and review/rubrics/ checks.
+/FormalChem/
+/Papers/
+/Conjectures/
+/ComparatorChallenges/
+
+# Hash-locked statement files re-locked under Zone 1 via last-match precedence
+# (overrides the Zone 3 entries above whenever a locked statement changes).
+/Conjectures/*.lean                     @hukq16
+/Conjectures/*/Statement.lean           @hukq16
+/ComparatorChallenges/*.lean            @hukq16
+/Papers/*/Statement.lean                @hukq16

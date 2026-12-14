@@ -1,11 +1,17 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Start Here (Contributor Quickstart)
+    url: https://github.com/FormalChem/FormalChem/blob/main/start.md
+    about: End-to-end zero-credential walkthrough covering the two-repo layout, local verification, clean-room self-review, and promotion.
   - name: Contributing Guide
     url: https://github.com/FormalChem/FormalChem/blob/main/CONTRIBUTING.md
-    about: Contribution tracks, conventions, and verification workflow for FormalChem.
+    about: Contribution tracks, hard integrity standards, and governance pointers for FormalChem.
   - name: Semantic Audit Registry
     url: https://github.com/FormalChem/FormalChem/blob/main/docs/SEMANTIC_AUDIT.md
-    about: Public record of independent semantic audits, coverage status, and pending Tier-0 entries.
+    about: Append-only public record of independent dual-blind semantic audits and coverage status.
   - name: Assumption Ledger
     url: https://github.com/FormalChem/FormalChem/blob/main/docs/ASSUMPTION_LEDGER.md
-    about: Inventory of ModelAssumptions structures, validity windows, and shared premises.
+    about: Inventory of ModelAssumptions structures, validity windows, and shared premises across core and incubation modules.
+  - name: Audited Core Library Issues (FormalChem/chemlib)
+    url: https://github.com/FormalChem/chemlib/issues
+    about: File bugs, API proposals, or promotion requests targeting the standalone audited stable core library (Chemlib.*).
