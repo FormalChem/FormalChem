@@ -25,8 +25,11 @@ is positive, and the bulk modulus `B₀ = -V ∂P₀/∂V = (5/3) P₀` is posit
 The Fermi–Dirac occupation `f(ε) = (exp((ε-μ)/(k_B T)) + 1)⁻¹` lies in `(0,1)`,
 strictly decreases in `ε`, satisfies `f(μ+x) + f(μ-x) = 1`, and tends to the
 step function as `T → 0⁺`. The Sommerfeld integral `∫₀^∞ x/(eˣ+1) = π²/12`
-follows from the alternating zeta value, and fixes the linear low-temperature
-heat capacity `C_V = (π²/3) k_B² g(ε_F) T = (π²/2) N k_B (k_B T / ε_F)`.
+follows from the alternating zeta value, and matches the coefficient `π²/3`
+in the standard leading-order Sommerfeld linear ansatz
+`heatCapacityLowT = (π²/3) k_B² g(ε_F) T = (π²/2) N k_B (k_B T / ε_F)`
+(adopted directly as a closed-form leading term rather than derived as
+`lim_{T → 0⁺} C_V(T)/T` from a fixed-`N` finite-temperature energy `U(T)`).
 
 Reference: Pathria and Beale, *Statistical Mechanics*, 3rd ed. (2011), Ch. 8.
 -/
@@ -120,9 +123,9 @@ theorem fermiEnergy_strictMonoOn {gs hbar m : ℝ} (hgs : 0 < gs) (hhbar : 0 < h
   refine mul_lt_mul_of_pos_left ?_ (show (0 : ℝ) < hbar ^ 2 / (2 * m) by positivity)
   exact Real.rpow_lt_rpow (by positivity) hbase_lt (by norm_num)
 
-/-- Genuine connection to the microcanonical ensemble: the degenerate ground state of
-the ideal Fermi gas is the single fully occupied Fermi sphere, so its microcanonical
-Gibbs entropy vanishes, consistent with the third law. -/
+/-- Connection to the microcanonical ensemble: any given singleton microcanonical
+shell `{x}` (modeling a non-degenerate Fermi-sphere ground state once uniqueness
+is supplied) has zero Gibbs entropy. -/
 theorem groundState_shellEntropy_zero {α : Type*} (k : ℝ) (x : α) :
     shellEntropy k ({x} : Finset α) = 0 := by
   rw [boltzmann_entropy (Finset.singleton_nonempty x) k, Finset.card_singleton]
@@ -486,13 +489,14 @@ theorem dos_pos {gs V hbar m εF : ℝ} (hgs : 0 < gs) (hV : 0 < V) (hhbar : 0 <
   have := dosCoeff_pos hgs hV hhbar hm
   positivity
 
-/-- Linear low-temperature (Sommerfeld) heat capacity
-`C_V(T) = (π²/3) k_B² g(ε_F) T`. -/
+/-- Standard leading-order Sommerfeld linear heat-capacity ansatz
+`C_lin(T) = (π²/3) k_B² g(ε_F) T` (taken directly as a closed-form definition
+rather than derived from a fixed-`N` finite-temperature energy `U(T)`). -/
 def heatCapacityLowT (gs V hbar m kB εF T : ℝ) : ℝ :=
   π ^ 2 / 3 * kB ^ 2 * dos gs V hbar m εF * T
 
-/-- `C_V` is exactly linear in `T`: its derivative is the constant Sommerfeld coefficient
-`(π²/3) k_B² g(ε_F)`, which is proportional to the density of states at the Fermi level. -/
+/-- The predefined linear ansatz `heatCapacityLowT` has constant temperature derivative
+`(π²/3) k_B² g(ε_F)`, proportional to the density of states at the Fermi level. -/
 theorem heatCapacityLowT_hasDerivAt (gs V hbar m kB εF T : ℝ) :
     HasDerivAt (fun t => heatCapacityLowT gs V hbar m kB εF t)
       (π ^ 2 / 3 * kB ^ 2 * dos gs V hbar m εF) T := by
@@ -521,8 +525,8 @@ theorem heatCapacityLowT_eq_number_form {gs V hbar m kB εF : ℝ} (hεF : 0 < �
   have hεF' : εF ≠ 0 := hεF.ne'
   field_simp
 
-/-- The Sommerfeld coefficient `π²/3` is `4·∫₀^∞ x/(eˣ+1)`: the heat capacity is fixed by the
-exact Sommerfeld integral. -/
+/-- The Sommerfeld coefficient `π²/3` in `heatCapacityLowT` equals
+`4 · ∫₀^∞ x/(eˣ+1) dx`, verified from the exact Sommerfeld integral. -/
 theorem heatCapacityLowT_coeff_eq_sommerfeld :
     (π ^ 2 / 3 : ℝ) = 4 * ∫ x in Ioi (0 : ℝ), x / (Real.exp x + 1) := by
   rw [sommerfeld_integral]; ring

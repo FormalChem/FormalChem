@@ -398,7 +398,10 @@ private lemma compare_series (hle : ∀ k, absCoeff G k ≤ absCoeff H k) (y : �
   have hW : ¬ 2 * k ≤ Fintype.card W := by omega
   simp [absCoeff, hV, hW] at hk
 
-/-- Pointwise ordering of the absolute even coefficient vectors implies energy ordering. -/
+/-- For graphs `G` and `H` both satisfying `HasEvenCoefficients` (vanishing odd-offset
+characteristic-polynomial coefficients and alternating even-offset signs, e.g. forests; fails on
+odd cycles such as `K₃`), pointwise ordering of the absolute even coefficient vectors implies
+energy ordering. -/
 theorem energy_mono (hG : HasEvenCoefficients G (absCoeff G))
     (hH : HasEvenCoefficients H (absCoeff H)) (hle : ∀ k, absCoeff G k ≤ absCoeff H k) :
     piEnergy G ≤ piEnergy H := by
@@ -409,7 +412,11 @@ theorem energy_mono (hG : HasEvenCoefficients G (absCoeff G))
   exact div_le_div_of_nonneg_right (Real.log_le_log (sum_pos G _ y)
     (compare_series G H hle y).1) (sq_nonneg y)
 
-/-- A strict coefficient inequality gives strict inequality of the integrands off zero. -/
+/-- For graphs `G` and `H` both satisfying `HasEvenCoefficients`, if every absolute even
+coefficient satisfies `absCoeff G k ≤ absCoeff H k` termwise and at least one coefficient
+satisfies `absCoeff G k < absCoeff H k`, then the Coulson integrands are strictly ordered off
+zero and `piEnergy G < piEnergy H`. (Termwise weak domination across all `k` is essential; a
+strict inequality at a single `k` alone does not suffice, as seen for `G = 2K₂` vs `H = K₁,₃`.) -/
 theorem energy_strictMono (hG : HasEvenCoefficients G (absCoeff G))
     (hH : HasEvenCoefficients H (absCoeff H)) (hle : ∀ k, absCoeff G k ≤ absCoeff H k)
     (hlt : ∃ k, absCoeff G k < absCoeff H k) : piEnergy G < piEnergy H := by

@@ -12,9 +12,11 @@ import Mathlib.Tactic.Ring
 
 The chain has one orbital per site, real nearest-neighbor hopping, and no
 interactions or spin–orbit coupling. In the monatomic chain the lattice
-constant is positive and the hopping is nonzero. The prescribed dispersion
-gives the group velocity as E′/ħ and the effective mass as ħ²/E″ wherever
-the curvature is nonzero.
+constant is positive and the hopping is nonzero. The theorems below formalize
+the prescribed dispersion `disp` and its first two wave-vector derivatives
+`dispDeriv` (`E′`) and `dispCurv` (`E″`); physically these correspond to `ħ`
+times the group velocity and `ħ²` divided by the effective mass wherever the
+curvature is nonzero (neither `ħ` nor an effective-mass symbol is formalized).
 
 The SSH chain has two sites per unit cell of length `a` and alternating real
 hoppings `t1` and `t2`. The direct gap compares the two energies at the same

@@ -511,8 +511,8 @@ structure ModelAssumptions where
   /-- Column sums are nonpositive, so no compartment produces net mass. -/
   col_sum_nonpos : ∀ j : Fin n, ∑ i : Fin n, A i j ≤ 0
 
-/-- The localization data pins the diagonal entries below zero and confines the spectrum of the
-rate matrix to the closed left half-plane. -/
+/-- The localization data pins the diagonal entries to be nonpositive and confines the spectrum
+of the rate matrix to the closed left half-plane. -/
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     (∀ j, M.A j j ≤ 0) ∧
       ∀ μ : ℂ, (∃ v : Fin M.n → ℂ, v ≠ 0 ∧ (M.A.map Complex.ofReal).mulVec v = μ • v) →

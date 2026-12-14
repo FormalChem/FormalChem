@@ -84,7 +84,8 @@ theorem not_exists_pos_balancing_of_weight (w : ε → ℝ)
       IsBalancedReaction ER EP a b :=
   fun h => (exists_pos_balancing_iff ER EP).mp h ⟨w, ⟨hR, hP⟩, hs⟩
 
-/-- One imbalanced element or charge row suffices as a certificate. -/
+/-- One signed element or charge row with nonnegative reactant entries, nonpositive product
+entries, and at least one strict inequality suffices as a certificate. -/
 theorem not_exists_pos_balancing_of_row
     (h : ∃ e, (∀ r, 0 ≤ ER e r) ∧ (∀ p, EP e p ≤ 0) ∧
       ((∃ r, 0 < ER e r) ∨ (∃ p, EP e p < 0))) :

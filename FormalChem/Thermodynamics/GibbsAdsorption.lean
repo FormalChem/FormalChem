@@ -14,22 +14,17 @@ and surface amounts `n i` evolve along a quasi-static path parametrized by a rea
 variable. `rt` denotes the product `R * T`. Curved interfaces (Laplace pressure) and
 micellar aggregation are out of scope.
 
-## Stage-2 catalog fix (`stage2_catalog_fix`)
+## Chemical-potential vs activity and concentration forms
 
-Catalog `CAT-THERMO-024` key theorem KT2 states *"the surface excess equals minus the
-surface tension derivative with respect to chemical potential divided by `R T`"*. This
-is dimensionally wrong. The surface Gibbs–Duhem equation gives `dγ = -Γ dμ`, hence
-the chemical-potential form carries **no** `1/(R T)` factor:
-`Γ = -(∂γ/∂μ)_T` (`surfaceExcess_wrt_chemicalPotential`).
-The `1/(R T)` factor appears only once the independent variable is changed to the
-(logarithmic) activity or concentration through `μ = μ° + R T log a`:
-`Γ = -(1/(R T))(∂γ/∂ln a)_T = -(a/(R T))(∂γ/∂a)_T` (`surfaceExcess_wrt_logActivity`,
-`surfaceExcess_wrt_activity`), and in the ideal dilute limit
-`Γ = -(c/(R T))(∂γ/∂c)_T` (`surfaceExcess_wrt_concentration`). Both exact identities are
-proved below; the corrected KT2 reads "for a single solute the surface excess equals
-minus the surface tension derivative with respect to chemical potential (no `1/(R T)`),
-equivalently minus `a/(R T)` (resp. `c/(R T)`) times the derivative with respect to
-activity (resp. concentration)."
+The surface Gibbs–Duhem equation (`surface_gibbsDuhem`) yields the isothermal Gibbs
+adsorption isotherm `dγ = -Γ dμ` along a quasi-static path (`surface_gibbs_adsorption_isotherm`,
+`single_solute_isotherm`). In terms of chemical potential, `∂γ/∂μ = -Γ` carries **no**
+`1/(R T)` factor; `surfaceExcess_wrt_chemicalPotential` takes the chemical-potential
+slope `gμ = -Γ` as an explicit hypothesis and rewrites `Γ = -gμ = -deriv γμ μ₀`.
+The `1/(R T)` factor appears when changing variables to activity, log-activity, or
+ideal-dilute concentration through `μ = μ° + R T log a`, proved via the chain rule in
+`surfaceExcess_wrt_activity`, `surfaceExcess_wrt_logActivity`, and
+`surfaceExcess_wrt_concentration`.
 -/
 
 namespace FormalChem.Thermodynamics.GibbsAdsorption
@@ -147,8 +142,9 @@ theorem activity_chemicalPotential_deriv {mu : ℝ → ℝ} {rt a aRef : ℝ}
       mu a = mu aRef + rt * Real.log (activity a aRef) :=
   ⟨hd a ha, chemicalPotential_activity hd ha hr⟩
 
-/-- **Chemical-potential form (stage-2 KT2 fix).** The Gibbs adsorption isotherm
-`dγ = -Γ dμ` means `∂γ/∂μ = -Γ`, hence `Γ = -(∂γ/∂μ)_T` with **no** `1/(R T)` factor. -/
+/-- **Chemical-potential form.** Taking the isothermal chemical-potential slope
+`hiso : gμ = -Γ` as a hypothesis, rewrites `Γ = -gμ = -deriv γμ μ₀` (with **no**
+`1/(R T)` factor). -/
 theorem surfaceExcess_wrt_chemicalPotential {γμ : ℝ → ℝ} {μ₀ Γ gμ : ℝ}
     (hγμ : HasDerivAt γμ gμ μ₀) (hiso : gμ = -Γ) :
     Γ = -gμ ∧ Γ = -deriv γμ μ₀ := by
@@ -226,16 +222,18 @@ theorem surfaceExcess_sign {rt c Γ gμ gc : ℝ} (hrt : 0 < rt) (hc : 0 < c)
   ⟨sign_scale one_pos (by rw [hμ]; ring),
     sign_scale (div_pos hrt hc) (by rw [hcc]; ring)⟩
 
-/-- Over any closed concentration interval, negative surface-tension derivative
-(equivalently positive surface excess) gives strict anti-monotonicity. -/
+/-- Derivative-sign monotonicity helper: over any closed interval, a strictly negative
+derivative gives strict anti-monotonicity (interpreted as positive surface excess when
+combined with `surfaceExcess_sign`). -/
 theorem surface_tension_strictAntiOn_of_pos_excess {γ : ℝ → ℝ} {a b : ℝ}
     (hcont : ContinuousOn γ (Set.Icc a b))
     (hderiv : ∀ x ∈ Set.Ioo a b, deriv γ x < 0) :
     StrictAntiOn γ (Set.Icc a b) :=
   strictAntiOn_of_deriv_neg (convex_Icc a b) hcont (by rw [interior_Icc]; exact hderiv)
 
-/-- Over any closed concentration interval, positive surface-tension derivative
-(equivalently negative surface excess) gives strict monotonicity. -/
+/-- Derivative-sign monotonicity helper: over any closed interval, a strictly positive
+derivative gives strict monotonicity (interpreted as negative surface excess when
+combined with `surfaceExcess_sign`). -/
 theorem surface_tension_strictMonoOn_of_neg_excess {γ : ℝ → ℝ} {a b : ℝ}
     (hcont : ContinuousOn γ (Set.Icc a b))
     (hderiv : ∀ x ∈ Set.Ioo a b, 0 < deriv γ x) :

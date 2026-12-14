@@ -13,7 +13,7 @@ derivative of the partition function divided by the number of sites. The Hill sl
 the logarithmic activity derivative of the saturation odds, evaluated at any positive
 activity. Writing the site count as `k + 1` includes the single-site boundary.
 
-Two qualifications to CAT-BIO-003 matter. At the thermodynamic median activity the
+Two further qualifications matter. At the thermodynamic median activity the
 constant and highest-degree terms of the binding polynomial balance. Half saturation
 instead requires the balance in `half_saturation_iff`. At three sites the median can
 give 187/368 saturation. Also, positive Hill cooperativity does not imply a linear-axis

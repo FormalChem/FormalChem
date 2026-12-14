@@ -11,7 +11,7 @@ the coverage uniquely. An event requiring `n` sites gives the same balance with 
 The diatomic coverage is asymptotic to `√(K*p)` at low pressure (Sieverts' law).
 Its apparent order is the logarithmic pressure derivative of equilibrium coverage.
 
-Stage 2 correction for CAT-SURF-004, K2: at equal activity `x = K*p`, dissociative coverage
+Comparing against molecular Langmuir adsorption at equal activity `x = K*p`, dissociative coverage
 exceeds molecular coverage for `0 < x < 1`, is smaller for `1 < x`, and agrees at `x = 0, 1`.
 At `x = 1/4` the two coverages are `1/3` and `1/5`, respectively.
 -/

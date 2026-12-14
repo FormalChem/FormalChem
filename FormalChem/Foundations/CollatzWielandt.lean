@@ -1,8 +1,9 @@
 import Chemlib.Foundations.PerronFrobenius
 
-/-! # Collatz–Wielandt formulas for finite nonnegative matrices
+/-! # Collatz–Wielandt formulas for positive-order finite nonnegative square matrices
 
-On strictly positive test vectors the upper quotient has infimum equal to the
+For positive-order (`Nonempty` index set) finite nonnegative square matrices,
+on strictly positive test vectors the upper quotient has infimum equal to the
 spectral radius. The dual maximum uses all nonzero nonnegative vectors and
 takes the minimum on their positive support. For an irreducible matrix the
 Perron vector attains both bounds in the interior of the cone.

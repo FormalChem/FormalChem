@@ -155,7 +155,7 @@ private theorem growth (A : R) {x v : ℝ → E} {t : ℝ} (ht : 0 ≤ t)
   simpa [gronwallBound_ε0, mul_comm] using
     h hlim le_rfl (fun _ _ => le_of_eq (add_zero _).symm) t (right_mem_Icc.mpr ht)
 
-/-- Dahlquist's estimate in any real normed space, with one-sided derivatives
+/-- Dahlquist's estimate in any nontrivial real normed space, with one-sided derivatives
 at the endpoints of the solution interval. -/
 theorem solution_upper [Nontrivial E] (A : E →L[ℝ] E) {x : ℝ → E} {t : ℝ} (ht : 0 ≤ t)
     (hd : ∀ s ∈ Icc 0 t, HasDerivWithinAt x (A (x s)) (Icc 0 t) s) :

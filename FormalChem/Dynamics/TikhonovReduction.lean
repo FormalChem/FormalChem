@@ -7,9 +7,15 @@ import Mathlib.Analysis.Matrix.Order
 # Quantitative Tikhonov reduction on a finite time interval
 
 The fast energy is `‖J (y - h x)‖²`. A coercive factor `J` allows a common
-quadratic Lyapunov metric, even when the state norm is different. Dissipation
-and coupling bounds are needed only inside the specified tube. A first-contact
-comparison keeps solutions in that tube for sufficiently small positive ε.
+quadratic Lyapunov metric, even when the state norm is different. Inside the
+specified tube the model assumes a uniform positive quadratic dissipation
+constant `α > 0` (stronger than isolated asymptotic stability alone: for
+degenerate roots such as `g(y) = -y³`, the origin is isolated and
+asymptotically stable, yet no uniform positive quadratic dissipation rate
+`α > 0` holds in any neighborhood of zero), together with uniform drift
+and coupling bounds, given full and reduced solution families, and initial fast
+data with an interior tube margin. A first-contact comparison keeps solutions
+in that tube for sufficiently small positive ε.
 
 Reference: A. N. Tikhonov, *Systems of differential equations containing small
 parameters in the derivatives*, Mat. Sbornik 31 (1952), 575–586.

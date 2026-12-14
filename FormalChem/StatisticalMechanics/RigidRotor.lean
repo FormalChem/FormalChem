@@ -14,10 +14,11 @@ so its exact quantum partition function is the level sum over `J`. The mean rota
 the rotational heat capacity are obtained from that same sum, the heat capacity being the energy
 variance divided by the square of the temperature, and it is exactly the temperature derivative of
 the mean rotational energy: differentiating the level sum reproduces the variance of the level
-distribution. The heat capacity vanishes exponentially at low temperature, overshoots the classical
-value of one gas constant near the rotational temperature and approaches it from above at high
-temperature, while the partition function itself approaches the classical expression temperature
-over rotational temperature. The symmetry number divides the partition function and lowers the
+distribution. The rotational heat capacity is strictly positive, vanishes in the low-temperature
+limit (`C / R → 0` as `T → 0⁺`), and approaches the classical value of one gas constant in the
+high-temperature limit (`C / R → 1` as `T → ∞`), while the partition function approaches the
+classical expression temperature over rotational temperature (`Z * θ / T → 1`). The symmetry
+number divides the partition function and lowers the
 rotational entropy by the logarithm of that number, the classical heat capacity equals one gas
 constant and is positive, and the classical two-degree-of-freedom energy matches the equipartition
 value. Centrifugal distortion, internal rotation and nuclear-spin statistics lie outside these

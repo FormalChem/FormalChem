@@ -31,12 +31,14 @@ Three blocks are developed.
 * **Gain saturation.** The steady-state rate equations give the saturated gain
   `g(I) = g₀/(1 + I/I_s)`, strictly decreasing from `g₀` through `g₀/2` at
   `I = I_s` toward `0`. For the intracavity photon-flux equation
-  `dI/dt = c_cav (g(I) - g_th) I` the sign of the vector field is computed
-  everywhere, which is the complete stability criterion for a one-dimensional
-  autonomous flow. Below threshold the only nonnegative rest point `I = 0` is
-  globally attracting; above threshold `I = 0` is repelling and the unique
-  positive rest point `I_ss = I_s(g₀/g_th - 1)` clamps the gain to `g(I_ss) =
-  g_th`, grows linearly with `g₀`, and is globally attracting.
+  `dI/dt = c_cav (g(I) - g_th) I`, the proved theorems establish rest-point
+  uniqueness and the sign of the vector field everywhere (without proving ODE
+  trajectory convergence). Below threshold `I = 0` is the unique nonnegative
+  rest point and the photon flux is strictly negative for all `I > 0`; above
+  threshold `I = 0` remains a rest point, the unique positive rest point
+  `I_ss = I_s(g₀/g_th - 1)` clamps the gain to `g(I_ss) = g_th` and grows
+  linearly with `g₀`, and the photon flux is strictly positive on `(0, I_ss)`
+  and strictly negative for `I > I_ss`.
 
 Reference: O. Svelto, *Principles of Lasers*, 5th ed. (Springer, 2010), Ch. 2.
 -/
@@ -384,12 +386,12 @@ theorem gain_clamping {g0 Is gth : ℝ} (hg0gt : gth < g0) (hgth : 0 < gth) (hIs
     rw [div_div_eq_mul_div, mul_comm g0 gth, mul_div_assoc, div_self hg0.ne', mul_one]
   rw [saturatedGain, hden, hcancel]
 
-/-- `I = 0` solves the photon-flux equation below threshold (reused above too). -/
+/-- Above threshold `I_ss` solves the photon-flux rest-point equation. -/
 theorem Iss_rest {g0 Is gth : ℝ} (hg0gt : gth < g0) (hgth : 0 < gth) (hIs : 0 < Is)
     (ccav : ℝ) : photonFlux g0 Is gth ccav (Iss g0 Is gth) = 0 := by
   rw [photonFlux, gain_clamping hg0gt hgth hIs]; ring
 
-/-! ### Below threshold: `I = 0` is the unique, globally attracting state -/
+/-! ### Below threshold: `I = 0` is the unique nonnegative rest point, with negative flux for `I > 0` -/
 
 /-- Below (or at) threshold the saturated gain stays strictly under threshold for
 every positive intensity. -/
@@ -401,7 +403,7 @@ theorem below_threshold_sat_lt {g0 Is gth : ℝ} (hg0le : g0 ≤ gth) (hgth : 0 
   nlinarith [mul_pos hgth hd]
 
 /-- Below threshold the photon flux is strictly negative for every positive
-intensity: the beam can only decay, so `I = 0` is globally attracting. -/
+intensity. -/
 theorem below_threshold_flux_neg {g0 Is gth ccav : ℝ} (hg0le : g0 ≤ gth) (hgth : 0 < gth)
     (hIs : 0 < Is) (hccav : 0 < ccav) {I : ℝ} (hI : 0 < I) :
     photonFlux g0 Is gth ccav I < 0 := by
@@ -421,7 +423,7 @@ theorem below_threshold_unique_rest {g0 Is gth ccav : ℝ} (hg0le : g0 ≤ gth) 
     · exact heq.symm
   · intro h; rw [h]; exact photonFlux_zero g0 Is gth ccav
 
-/-! ### Above threshold: `I = 0` repels, `I_ss` attracts globally -/
+/-! ### Above threshold: `I = 0` remains a rest point, and `I_ss` is the unique positive rest point -/
 
 /-- Above threshold `I = 0` is the unique nonnegative rest point apart from
 `I_ss`; the unique positive rest point is `I_ss`. -/
@@ -443,8 +445,8 @@ theorem above_threshold_unique_rest {g0 Is gth ccav : ℝ} (hg0gt : gth < g0) (h
     rw [Iss, hstep]; field_simp; ring
   · intro h; rw [h]; exact Iss_rest hg0gt hgth hIs ccav
 
-/-- Below `I_ss` the flux is strictly positive: `I = 0` is repelling and the
-flow climbs toward `I_ss`. -/
+/-- For `0 < I < I_ss` the photon flux is strictly positive (`I = 0` remains a
+rest point). -/
 theorem above_threshold_flux_pos {g0 Is gth ccav : ℝ} (hg0gt : gth < g0) (hgth : 0 < gth)
     (hIs : 0 < Is) (hccav : 0 < ccav) {I : ℝ} (hI : 0 < I) (hlt : I < Iss g0 Is gth) :
     0 < photonFlux g0 Is gth ccav I := by
@@ -457,9 +459,10 @@ theorem above_threshold_flux_pos {g0 Is gth ccav : ℝ} (hg0gt : gth < g0) (hgth
   rw [photonFlux]
   exact mul_pos (mul_pos hccav (by linarith)) hI
 
-/-- Above `I_ss` the flux is strictly negative: the flow falls back toward
-`I_ss`. Together with the previous lemma this is the complete one-dimensional
-stability criterion, so `I_ss` is globally asymptotically stable. -/
+/-- For `I > I_ss` the photon flux is strictly negative. Together with
+`above_threshold_flux_pos` and `above_threshold_unique_rest`, this establishes the
+vector-field sign around `I_ss` on `I > 0` (`I = 0` remains a rest point, and no
+ODE trajectory convergence theorem is formalized here). -/
 theorem above_threshold_flux_neg {g0 Is gth ccav : ℝ} (hg0gt : gth < g0) (hgth : 0 < gth)
     (hIs : 0 < Is) (hccav : 0 < ccav) {I : ℝ} (hlt : Iss g0 Is gth < I) :
     photonFlux g0 Is gth ccav I < 0 := by

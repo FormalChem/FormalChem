@@ -5,10 +5,11 @@ import Mathlib.Analysis.Matrix.Normed
 
 /-! # The Hermitian Hoffman–Wielandt inequality
 
-The squared moduli of the transition matrix between two eigenbases give a doubly
-stochastic coupling of the spectra. Its quadratic transport cost is exactly the
-squared Frobenius distance. The Birkhoff–von Neumann decomposition and the
-rearrangement inequality identify the optimal coupling, including ties.
+The squared moduli of the unitary transition matrix between two orthonormal
+eigenbases of Hermitian matrices give a doubly stochastic coupling of their real
+spectra. Its quadratic transport cost is exactly the squared Frobenius distance.
+The Birkhoff–von Neumann decomposition and the rearrangement inequality identify
+the ascending real spectral sorting as the optimal coupling, including ties.
 
 Reference: R. Bhatia, *Matrix Analysis* (1997), Chapter 7.
 -/

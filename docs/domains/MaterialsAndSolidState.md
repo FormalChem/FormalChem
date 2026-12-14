@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:MaterialsAndSolidState:begin -->
-19 proved entries; 359 kernel-verified theorems in the `MaterialsAndSolidState` namespace.
+19 proved entries; 361 kernel-verified theorems in the `MaterialsAndSolidState` namespace.
 <!-- generated:domain-summary:MaterialsAndSolidState:end -->
 
 <!-- generated:domain-table:MaterialsAndSolidState:begin -->
@@ -12,13 +12,13 @@
 | `M3-Crystallography` | `FormalChem/MaterialsAndSolidState/Crystallography.lean` | 9 | 0 | Reciprocal lattice biorthogonality, the Laue condition and Bragg diffraction geometry |
 | `M3-BandTheory` | `FormalChem/MaterialsAndSolidState/BandTheory.lean` | 16 | 0 | One-dimensional tight-binding dispersion, group velocity, effective mass and the SSH Peierls gap |
 | `M4-W2-CrystalPacking` | `FormalChem/MaterialsAndSolidState/CrystalPacking.lean` | 16 | 0 | Atomic packing fractions of the simple-cubic, body-centred-cubic and face-centred-cubic structures from their contact conditions, and the strict ordering simple < body-centred < face-centred < 1 |
-| `M4-W5-LeverRule` | `FormalChem/MaterialsAndSolidState/LeverRule.lean` | 16 | 0 | Binary alloy eutectic and proeutectic microconstituent fractions |
+| `M4-W5-LeverRule` | `FormalChem/MaterialsAndSolidState/LeverRule.lean` | 17 | 0 | Binary alloy eutectic and proeutectic microconstituent fractions |
 | `M4-W13-CurieWeiss` | `FormalChem/MaterialsAndSolidState/CurieWeiss.lean` | 16 | 0 | Curie-Weiss law and mean-field ferromagnetism |
 | `M4-W13-GriffithFracture` | `FormalChem/MaterialsAndSolidState/GriffithFracture.lean` | 16 | 0 | Griffith criterion for brittle fracture |
 | `M4-W13-VoigtReussBounds` | `FormalChem/MaterialsAndSolidState/VoigtReussBounds.lean` | 16 | 0 | Voigt and Reuss bounds for elastic composites |
 | `M4-W17-WulffConstruction` | `FormalChem/MaterialsAndSolidState/WulffConstruction.lean` | 15 | 0 | Wulff construction for equilibrium crystal shape |
 | `M4-W17-SommerfeldGas` | `FormalChem/MaterialsAndSolidState/SommerfeldGas.lean` | 15 | 0 | Sommerfeld free electron gas |
-| `M4-W17-BlochTheorem` | `FormalChem/MaterialsAndSolidState/BlochTheorem.lean` | 15 | 0 | Bloch theorem for periodic potentials |
+| `M4-W17-BlochTheorem` | `FormalChem/MaterialsAndSolidState/BlochTheorem.lean` | 16 | 0 | Bloch theorem for periodic potentials |
 | `M5-W20-SolidStateDiffusion` | `FormalChem/MaterialsAndSolidState/SolidStateDiffusion.lean` | 18 | 0 | Fick's laws and diffusivity in solids |
 | `M5-W23-PointDefects` | `FormalChem/MaterialsAndSolidState/PointDefects.lean` | 20 | 0 | Point defect equilibria in crystals |
 | `M5-W23-ScheilSolidification` | `FormalChem/MaterialsAndSolidState/ScheilSolidification.lean` | 21 | 0 | Scheil solidification and solute segregation |

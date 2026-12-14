@@ -4,14 +4,22 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Chemlib.SpectroscopyAndPhotochemistry.VibrationalNormalModes
 
 /-!
-# Franck-Condon factors, vertical transitions and the reflection principle
+# Franck-Condon factors, vertical transitions and harmonic turning-point bounds
 
-We integrate separated Born-Oppenheimer states against an electronic dipole. For
+We integrate separated Born-Oppenheimer states against an electronic dipole;
+`condon_factorization` requires explicit integrability of the electronic
+transition-dipole integrand (together with `L²` nuclear wavefunctions), while
+`condon_probability` records the unconditional totalized Bochner norm-squared
+identity whose physical probability interpretation pairs with that integrability
+hypothesis. For
 two equal-frequency harmonic wells we use the number basis of the final well.
 In this representation the initial vacuum is killed by the translated lowering
 operator. Solving its coefficient recurrence and normalizing in ℓ² determines
 the line strengths. The vertical energy is measured from the final potential
-minimum. The turning point of a discrete eigenlevel includes its zero-point energy.
+minimum. The turning point of a discrete eigenlevel includes its zero-point
+energy; the geometric theorems establish classical turning-radius bounds near
+the discrete intensity mode rather than mapping initial position probability
+density to a continuum spectral envelope.
 
 References: Atkins and Friedman, *Molecular Quantum Mechanics*, 5th ed. (2011),
 Ch. 11; Herzberg, *Molecular Spectra and Molecular Structure I*, 2nd ed., Ch. IV.
@@ -38,19 +46,39 @@ variable {R Q : Type*} [MeasurableSpace R] [MeasurableSpace Q]
 def transitionDipole : ℂ :=
   ∫ z, conj (φf z.1 * χf z.2) * μ z.1 * (φi z.1 * χi z.2) ∂ρ.prod ν
 
-theorem condon_factorization :
+omit [SFinite ρ] [SFinite ν] in
+private theorem transitionDipole_separated :
     transitionDipole ρ ν φf φi μ χf χi =
-      (∫ r, conj (φf r) * μ r * φi r ∂ρ) * inner ℂ χf χi := by
-  rw [transitionDipole, MeasureTheory.L2.inner_def, ← integral_prod_mul]
+      ∫ z, (conj (φf z.1) * μ z.1 * φi z.1) * inner ℂ (χf z.2) (χi z.2) ∂ρ.prod ν := by
   apply integral_congr_ae
   filter_upwards with z
   simp only [map_mul, RCLike.inner_apply']
   ring
 
+/-- Condon factorization of the Born-Oppenheimer transition dipole matrix element:
+given explicit integrability of the electronic transition-dipole integrand
+`fun r => conj (φf r) * μ r * φi r` (together with `L²` nuclear wavefunctions),
+Fubini's theorem separates `transitionDipole` into the electronic matrix element
+times the nuclear overlap `inner ℂ χf χi`. -/
+theorem condon_factorization (hel : Integrable (fun r => conj (φf r) * μ r * φi r) ρ) :
+    transitionDipole ρ ν φf φi μ χf χi =
+      (∫ r, conj (φf r) * μ r * φi r ∂ρ) * inner ℂ χf χi := by
+  rw [transitionDipole_separated, MeasureTheory.L2.inner_def,
+    integral_prod _ (hel.mul_prod (MeasureTheory.L2.integrable_inner (𝕜 := ℂ) χf χi))]
+  simp_rw [integral_const_mul, integral_mul_const]
+
+/-- Unconditional Bochner-integral norm-squared factorization identity for
+`transitionDipole` (valid for arbitrary `φf, φi, μ`, including the totalized `0 = 0`
+case when the electronic integrand is non-integrable). Physical transition-probability
+interpretations combine this identity with the electronic integrability hypothesis
+of `condon_factorization`. -/
 theorem condon_probability :
     ‖transitionDipole ρ ν φf φi μ χf χi‖ ^ 2 =
       ‖∫ r, conj (φf r) * μ r * φi r ∂ρ‖ ^ 2 * factor χf χi := by
-  rw [condon_factorization, norm_mul, mul_pow, factor]
+  have hfac : transitionDipole ρ ν φf φi μ χf χi =
+      (∫ r, conj (φf r) * μ r * φi r ∂ρ) * inner ℂ χf χi := by
+    rw [transitionDipole_separated, MeasureTheory.L2.inner_def, ← integral_prod_mul]
+  rw [hfac, norm_mul, mul_pow, factor]
 
 end Condon
 

@@ -3,7 +3,7 @@ import FormalChem.SurfaceAndCatalysis.BellEvansPolanyi
 import Chemlib.SurfaceAndCatalysis.CatalyticCycle
 
 /-!
-# Sabatier optimum for a two-step catalytic cycle (CAT-SURF-020)
+# Sabatier optimum for a two-step catalytic cycle
 
 At unit site loading the two irreversible forward steps have fixed positive
 Arrhenius prefactors. The descriptor E is the intermediate formation free
@@ -12,13 +12,14 @@ BEP barrier, and lowers the second. The slopes, R, and T are positive.
 The affine barrier model is extrapolated over the whole real descriptor axis
 for the tail limits. Coverage interactions and reverse fluxes are excluded.
 
-Scope note: the model requires equal slopes and equal prefactors for
-barrier matching. In general the optimum balances α₁/k₁ and α₂/k₂. The first
-barrier intercept at descriptor zero is B₁ − α₁ Gref. Setting Gref = 0 gives
-the usual half-reaction-free-energy formula in terms of B₁ and B₂. With
+Scope note: equal slopes and equal prefactors are sufficient for equal barriers at
+the optimum (in general, barrier matching at the optimum requires only
+`A₁ / A₂ = α₁ / α₂`, and in general the optimum balances `α₁ / k₁` and `α₂ / k₂`).
+The first barrier intercept at descriptor zero is `B₁ − α₁ Gref`. Setting `Gref = 0`
+gives the usual half-reaction-free-energy formula in terms of `B₁` and `B₂`. With
 constant entropies, the optimal free-energy and enthalpy descriptors differ by
-T S_int and have different temperature slopes.
-KT3: each turnover requires both waiting times. The TOF is strictly below
+`T S_int`, so their temperature slopes differ by `S_int` (coinciding when `S_int = 0`).
+Each turnover requires both waiting times: the TOF is strictly below
 both step rates and at most half their geometric mean, with equality in the
 latter bound precisely when the rates coincide.
 

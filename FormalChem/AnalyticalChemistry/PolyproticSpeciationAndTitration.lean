@@ -14,13 +14,14 @@ Index `i` counts bound protons, from the bare anion to the neutral acid.
 ion product, and analytical acid concentration is held fixed. The base
 coordinate is net strong-cation equivalents per volume, including salt ions.
 
-For CAT-ANA-007, adjacent fractions cross at the dissociation constant
-for their step. Only intermediate species peak in the interior. Even in
-a diprotic system their peak need not lie close to a dissociation pKa:
-the middle state peaks at mean one, i.e. equal terminal weights, giving
-`h² = Ka₁ Ka₂`. Its peak pH is therefore the midpoint of the two pKas
-and its distance to either can be arbitrarily large. No spacing assumption
-is needed for the strict monotonicity, peak or uniqueness results here.
+Adjacent fractions cross at the dissociation constant for their step
+(`adjacent_crossover`). Only intermediate species peak in the interior, where
+`intermediate_fraction_unimodal` proves the unique peak occurs at `mean = i`.
+As an interpretive algebraic corollary of `mean = 1` in a diprotic system
+(equal terminal weights `h² = Ka₁ Ka₂`), the middle state peaks at the midpoint
+pH `(pKa₁ + pKa₂)/2`, whose distance to either `pKa` can be arbitrarily large.
+No spacing assumption is needed for the strict monotonicity, peak or uniqueness
+results proved here.
 -/
 
 namespace FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration
@@ -434,21 +435,21 @@ private theorem capacity_deriv (m : ModelAssumptions n K Ca Kw) (hh : 0 < h) :
   dsimp
   ring
 
-/-- Exact curvature counterexample to CAT-ANA-007. Take a diprotic acid with
-`Ka₁ = 10⁻³`, `Ka₂ = 10⁻⁷`, `Ca = Ka₂`, and `Kw = (3334/6667) Ka₂²`.
-At `h = Ka₂` the populations are proportional to `(10000,10000,1)` in
-increasing bound-proton order. This is simultaneously pKa₂ and the first
-stoichiometric equivalence (`Cb = Ca`). The derivative of full capacity
-with respect to `h` is strictly positive there. Consequently capacity has
-no local maximum there, and the inverse pH-versus-base curve has nonzero
-curvature there: for `B(p) = Cb`, `B'(p) = β > 0`,
-`B''(p) = -ln(10) h dβ/dh` and `(B⁻¹)'' = -B''/(B')³`.
+/-- Explicit separated-diprotic counterexample with `Ka₁ = 10⁻³`, `Ka₂ = 10⁻⁷`,
+`Ca = Ka₂`, and `Kw = (3334/6667) Ka₂²`. At `h = Ka₂` (where populations are
+proportional to `(10000, 10000, 1)` in increasing bound-proton order), the
+theorem directly proves `ModelAssumptions`, exact charge balance at the first
+stoichiometric equivalence (`Cb = Ca`), and strictly positive buffer-capacity
+derivative `0 < deriv (capacity 2 K a Kw) a` (with its exact rational multiple
+of `Real.log 10`).
 
-More generally the exact stationarity condition is
-`h - Kw/h + Ca E[(i-mean)³] = 0`. An inflection requires a curvature
-sign change; a strict capacity maximum occurs when its slope changes
-from positive to negative in pH. A separation of four pKa units alone
-does not imply either condition. -/
+As interpretive corollaries of this proved `dβ/dh > 0` inequality, the buffer
+capacity has no local maximum at `h = Ka₂`, and the inverse pH-versus-base
+titration curve has nonzero curvature there (`B'(p) = β > 0`,
+`B''(p) = -ln(10) h dβ/dh`, `(B⁻¹)'' = -B''/(B')³`). More generally,
+stationarity requires `h - Kw/h + Ca E[(i - mean)³] = 0`, so a separation of
+four pKa units alone does not place a capacity maximum or titration inflection
+exactly at `pKa₂`. -/
 theorem separated_diprotic_counterexample :
     let a : ℝ := 1/10000000
     let K : ℕ → ℝ := fun i => if i = 0 then a else 1/1000
