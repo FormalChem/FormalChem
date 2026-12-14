@@ -24,7 +24,7 @@
 | `M5-W24-MaxwellConstruction` | `FormalChem/Thermodynamics/MaxwellConstruction.lean` | 23 | 0 | Maxwell equal-area construction and coexistence of liquid and vapour |
 | `M5-W24-VirialExpansion` | `FormalChem/Thermodynamics/VirialExpansion.lean` | 24 | 0 | Virial equation of state and the second virial coefficient |
 | `M5-W24-JouleThomson` | `FormalChem/Thermodynamics/JouleThomson.lean` | 20 | 0 | Joule-Thomson expansion and the inversion curve |
-| `M5-W25-CaratheodoryIntegrability` | `FormalChem/Thermodynamics/CaratheodoryIntegrability.lean` | 47 | 0 | Caratheodory integrability and the existence of entropy and absolute temperature |
+| `M5-W25-CaratheodoryIntegrability` | `FormalChem/Thermodynamics/CaratheodoryIntegrability.lean` | 47 | 0 | Caratheodory integrability: 3D Frobenius necessary condition, special-form integrating factors, and composite-system obstruction/uniqueness |
 | `M5-W25-GibbsAdsorption` | `FormalChem/Thermodynamics/GibbsAdsorption.lean` | 18 | 0 | Gibbs adsorption isotherm and surface excess |
 | `M5-W27-LeChatelierBraun` | `FormalChem/Thermodynamics/LeChatelierBraun.lean` | 20 | 0 | Le Chatelier-Braun response of stable equilibria |
 | `M5-W29-ThirdLawNernst` | `FormalChem/Thermodynamics/ThirdLawNernst.lean` | 19 | 0 | Nernst heat theorem, third law and unattainability of absolute zero |

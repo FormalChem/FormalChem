@@ -81,7 +81,7 @@ entries:
     path: Papers/ElectrocatalysisHER_OER
     status: proved
     axioms: standard_only
-    notes: "Surface-site-conserved simplex dynamics under Butler–Volmer potential coupling (VHT HER and 4-step OER)."
+    notes: "Surface-site-conserved simplex dynamics under Butler–Volmer potential coupling (VHT HER and 4-step OER); strict HER polarization monotonicity holds under positive base rates, f > 0, and transfer coefficients alpha_V, alpha_H in [0, 1] (encoded in VHTBVParams)."
     verified_declarations:
       - module: Papers.ElectrocatalysisHER_OER.Statement
         declarations:
@@ -5781,7 +5781,7 @@ entries:
     path: FormalChem/Biochemistry/MetabolicControlAnalysis.lean
     status: proved
     axioms: standard_only
-    notes: "The summation theorems require each rate to be proportional to its enzyme activity; differentiability and regularity alone do not suffice, and an explicit pathway with quadratic activity dependence, regular at its reference steady state, whose scaled flux coefficients sum to two is proved."
+    notes: "The summation theorems are proved under activity-proportional reaction rates (each rate proportional to its enzyme activity, via uniform_activity_balance); differentiability and regularity alone do not suffice, as witnessed by quadratic_activity_counterexample (an explicit pathway with quadratic activity dependence, regular at its reference steady state, whose scaled flux coefficients sum to two)."
     verified_declarations:
       - module: FormalChem.Biochemistry.MetabolicControlAnalysis
         declarations:
@@ -6188,7 +6188,7 @@ entries:
     path: FormalChem/PolymerAndSoftMatter/MaierSaupeNematic.lean
     status: proved
     axioms: standard_only
-    notes: "The global first-order nematic transition requires positive coupling U > 0; zero_coupling_flat shows that the free energy is flat at U = 0. The module proves the cubic coefficient kappa_3 = 2/35, the preference for prolate order, and a discontinuous jump S_NI > 0 of the order parameter at the transition."
+    notes: "The global first-order nematic transition requires positive coupling U > 0; zero_coupling_flat shows that the free energy is flat at U = 0. The module proves the third cumulant kappa_3 = (log Z)'''(0) = 2/35 (giving the cubic Taylor coefficient +kappa_3 / 3! = +1/105 in log Z, and hence -kappa_3 / 3! = -1/105 in the Landau expansion of potential t x = t x^2 / 2 - log Z(x)), the preference for prolate order, and a discontinuous jump S_NI > 0 of the order parameter at the transition."
     verified_declarations:
       - module: FormalChem.PolymerAndSoftMatter.MaierSaupeNematic
         declarations:
@@ -6512,7 +6512,7 @@ entries:
     path: FormalChem/MaterialsAndSolidState/WulffConstruction.lean
     status: proved
     axioms: standard_only
-    notes: "Anisotropic surface energy at fixed volume and zero temperature. Establishes convexity and compactness of the three-dimensional Wulff shape, its support-function envelope, absence of inactive orientations under a continuous surface-energy density, the facet-distance ratio law, the isotropic ball limit, and unconditional fixed-volume minimization for the orthorhombic (Lebesgue) case. General fixed-volume minimality is conditional on the Brunn-Minkowski inequality and on the right derivative of volume, as the support planes are displaced along gamma, equalling the anisotropic surface energy. Concerns the thermodynamic equilibrium shape only."
+    notes: "Anisotropic surface energy at fixed volume and zero temperature. Establishes convexity and compactness of the three-dimensional Wulff shape, its support-function envelope, that a strict support gap excludes contact and for continuous gamma excludes flat facets at that orientation, the facet-distance ratio law, the isotropic ball limit, and unconditional fixed-volume minimization for the orthorhombic (Lebesgue) case. General fixed-volume minimality is conditional on the Brunn-Minkowski inequality and on the right derivative of volume, as the support planes are displaced along gamma, equalling the anisotropic surface energy. Concerns the thermodynamic equilibrium shape only."
     verified_declarations:
       - module: FormalChem.MaterialsAndSolidState.WulffConstruction
         declarations:
@@ -9734,13 +9734,13 @@ entries:
           - FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_eq_number_form
           - FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_coeff_eq_sommerfeld
   - id: M5-W25-CaratheodoryIntegrability
-    title: "Caratheodory integrability and the existence of entropy and absolute temperature"
+    title: "Caratheodory integrability: 3D Frobenius necessary condition, special-form integrating factors, and composite-system obstruction/uniqueness"
     domain: Thermodynamics
     kind: core_library
     path: FormalChem/Thermodynamics/CaratheodoryIntegrability.lean
     status: proved
     axioms: standard_only
-    notes: "Two independent thermodynamic coordinates and a smooth Pfaffian form; the inaccessibility postulate is taken as an axiom. No claim about systems whose state space is not a smooth manifold. Reference: Caratheodory, Untersuchungen ueber die Grundlagen der Thermodynamik, Mathematische Annalen 67 (1909), 355-386"
+    notes: "Smooth Pfaffian heat forms on R^2/R^3 with Caratheodory inaccessibility stated as an explicit predicate. Proves the forward direction (global HasIntegratingFactor omega T S—requiring T everywhere nonzero, S differentiable, and omega = T dS—together with dS(p) != 0 implies local inaccessibility), the 3D necessary condition that inaccessibility forces vanishing Frobenius obstruction (Omega = 0, contrasted with the non-inaccessible Darboux contact form), special-form integrating-factor constructions (ideal-gas, exact, and supplied separable forms), composite-system obstruction characterization (Omega = 0 iff d_theta(T_1/T_2) = 0 where T_2 != 0; supplied common-scale separable factors T_i = t(theta) f_i(S_i) imply Omega = 0 everywhere, while using the given scale T = t(theta) itself as a nowhere-vanishing integrating factor additionally requires t != 0), conditional affine entropy uniqueness in calibrated additive entropy coordinates (for positive scales t, u and differentiable F, G with u(theta) F'(s) = u(theta) G'(s) = t(theta)), and the Clausius reversible-cycle link. Does not prove general local existence of (T, S) from inaccessibility alone for an arbitrary regular 2D/3D Pfaffian form. Reference: Caratheodory, Untersuchungen ueber die Grundlagen der Thermodynamik, Mathematische Annalen 67 (1909), 355-386."
     verified_declarations:
       - module: FormalChem.Thermodynamics.CaratheodoryIntegrability
         declarations:
@@ -10648,7 +10648,7 @@ entries:
     path: FormalChem/QuantumChemistry/DegeneratePerturbation.lean
     status: proved
     axioms: standard_only
-    notes: "For a real coupling parameter on a complex Hilbert space the first derivative of an eigenbranch solves the secular problem in the unperturbed eigenspace. The quadratic coefficient involves only the orthogonal complement of that space. Reference: Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 6."
+    notes: "For a real coupling parameter on a finite-dimensional complex inner-product space: given a symmetric unperturbed operator H and a supplied eigenbranch whose energy and state are differentiable at 0 with nonzero initial state (secular_eigenvector, without requiring V symmetric or C^1 continuity), the first derivative of the branch energy solves the secular problem in the unperturbed eigenspace; for symmetric H, complementary_basis constructs a finite orthogonal-complement eigenbasis without an eigenbranch premise; and when both H and V are symmetric, the branch energy is differentiable at 0, the state is C^1 (ContDiffAt R 1) at 0, and ||state 0|| = 1, the second-order quadratic coefficient (second_order) involves only the orthogonal complement of that space. Reference: Szabo, A. and Ostlund, N.S., Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory (1996), Ch. 6."
     verified_declarations:
       - module: FormalChem.QuantumChemistry.DegeneratePerturbation
         declarations:

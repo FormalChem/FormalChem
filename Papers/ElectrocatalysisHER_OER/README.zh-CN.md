@@ -17,7 +17,7 @@
 | 内向通量条件下，区间 $[0,1]$ 内有唯一稳态且位于内部。从该区间内任一初值出发，全局前向解唯一，始终留在区间内，在 $t > 0$ 时位于内部，并指数收敛 | `vht_existsUnique_ness_and_exp_convergence` |
 | 非零过电位、且参数组热力学一致（`p.ThermodynamicallyConsistent`）时：无细致平衡、熵产生严格为正、电流非零且符号正确 | `vht_ness_nonzero_current_of_overpotential` |
 | 一组具体速率：违反 Wegscheider 循环条件，存在稳态，分步通量非零，非细致平衡，而净电流为零 | `vht_no_wegscheider_zero_current_counterexample` |
-| VHT 稳态电流作为阴极驱动 $u = -f\eta$ 的函数可微、导数正、严格单调 | `vht_polarization_strictMono` |
+| 在严格为正的基础速率（$k_{V,0}, k_{-V,0}, k_{H,0}, k_{-H,0}, k_T, k_{-T} > 0$）、正电位尺度 $f > 0$ 与转移系数 $\alpha_V, \alpha_H \in [0,1]$（由 `VHTBVParams` 约束）下，VHT 稳态电流作为阴极驱动 $u = -f\eta$ 的函数可微、导数为正且严格单调 | `vht_polarization_strictMono` |
 | OER：正、逆反应速率均严格为正时，闭单纯形内唯一稳态且位于内部；任一闭单纯形初态都有唯一的全局前向解，在 $\chi^2$ 与 $L^1$ 下指数收敛 | `oer_existsUnique_steady_and_exp_convergence` |
 | OER：所有转移系数落在 $[0,1]$ 时极化严格单调 | `oer_polarization_strictMono_of_alpha_mem_Icc` |
 | OER：存在落在此区间外的转移系数时，某个电位处出现负微分电导 | `oer_polarization_ndc_of_alpha_not_mem_Icc` |
@@ -27,11 +27,11 @@
 ## 假设
 
 - **位点守恒。** 催化剂表面是闭合单纯形：覆盖度加空位之和为 1。`M1-Simplex` 提供单纯形恒等式，因此动力学是紧集上的流，而不是正卦限上的流。
-- **正速率。** `VHTRates` 有六个实速率常数；严格正性是独立谓词 `VHTRates.Pos`，在需要处显式假设。
+- **正速率。** `VHTRates` 有六个实速率常数；严格正性是独立谓词 `VHTRates.Pos`，在需要处显式假设。在 Butler–Volmer 电位耦合中，`VHTBVParams` 捆绑了严格为正的基础速率（$k_{V,0}, k_{-V,0}, k_{H,0}, k_{-H,0}, k_T, k_{-T} > 0$）与正电位尺度 $f > 0$（`OERBVParams` 同样捆绑 $a_i, b_i > 0$ 与 $f > 0$）。
 - **内向通量。** `VHTRates.Inward` 是标量归约拥有唯一内部稳态的显式条件。在定理对任意实速率量化时它是假设；对正速率它其实可推出，库中给出为 `VHTRates.Pos.inward`。
 - **热力学一致性。** `VHTBVParams.ThermodynamicallyConsistent` 对速率比施加两个等式：`(kV0/kmV0) * (kT/kmT) = kH0/kmH0` 与 `(kV0/kmV0) * (kH0/kmH0) = 1`。它只约束速率常数，Butler–Volmer 形式的转移系数是另外的参数。
 - **反例说明了什么、不说明什么。** 该速率组满足 `Pos`、违反循环条件 `(kV/kmV) * (kT/kmT) = kH/kmH`，存在分步通量为 `[1, -1, 1]` 的稳态且净电流为零。所以零净电流不蕴含细致平衡或循环一致性。它对反方向不置一词——速率常数一致并不因此强制电流为零——不能那样读。
-- **转移系数。** OER 单调性以二分形式陈述：系数落在 $[0,1]$ 给出严格单调，落在区间外则在某电位产生负微分电导。
+- **转移系数。** 对 HER（`VHTBVParams`），转移系数界 $\alpha_V, \alpha_H \in [0,1]$ 连同严格正的基础速率与 $f > 0$ 是内置于 `VHTBVParams` 中的该 HER 定理（`vht_polarization_strictMono`）参数假设；放宽转移系数范围 $\alpha_V, \alpha_H \in [0,1]$ 后，严格单调性可能失效。对 OER（`OERBVParams`），单调性以二分形式陈述：系数落在 $[0,1]$ 给出严格单调，落在区间外则在某电位产生负微分电导。
 
 ## 文件布局
 
