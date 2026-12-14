@@ -3,9 +3,17 @@ import Chemlib.QuantumChemistry.PerturbationSeries
 /-!
 # Degenerate Rayleigh–Schrödinger perturbation theory
 
-For a real coupling parameter on a complex Hilbert space the first derivative
-of an eigenbranch solves the secular problem in the unperturbed eigenspace.
-The quadratic coefficient involves only the orthogonal complement of that space.
+For a real coupling parameter on a finite-dimensional complex inner-product
+space: given a symmetric unperturbed operator `H` and a supplied eigenbranch
+whose energy and state are differentiable at `0` with nonzero initial state
+(`secular_eigenvector`, without requiring `V` symmetric or `C¹` continuity),
+the first derivative of the branch energy solves the secular problem in the
+unperturbed eigenspace. For symmetric `H`, `complementary_basis` constructs a
+finite orthogonal-complement eigenbasis without an eigenbranch premise. When
+both `H` and `V` are symmetric, the branch energy is differentiable at `0`, the
+state is `C¹` (`ContDiffAt ℝ 1`) at `0`, and `‖state 0‖ = 1`, the second-order
+quadratic coefficient (`second_order`) involves only the orthogonal complement
+of that space.
 Reference: Szabo and Ostlund, Modern Quantum Chemistry (1996), Chapter 6.
 -/
 

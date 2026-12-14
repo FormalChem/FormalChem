@@ -12,14 +12,14 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - `infrastructure_module`：审计未登记为目录条目的基础依赖模块（`entry_id: null`，如 `ChemPaperLib/Foundations/Premises.lean`）；此类记录在文末单独成节，**绝不计入** `proved` 覆盖率的分子或分母。
 2. **只追加版本编号（`record_id`）**：
    - 目录条目使用 `SA-<entry_id>-v<n>`，基础设施模块使用 `SA-INFRA-<Module>-v<n>`；**既有记录永不原地修改**。
-   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`672c6ae915b760fd28c4d01bfcbe316356f39d4a`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
+   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`14f1c6b90795e066556b10f9e1c593685c7464dc`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
 3. **双条件失效规则**：
    - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空（对拆分前历史记录按 `SA-MIGRATION-v05` 锚定的有界确定性迁移回放判定）；**或**
      2. **声明集合漂移**（`catalog_entry` 强制）：该条目在目标 `HEAD` 的 `formalization.yaml` 中完整 `verified_declarations` 全名（FQN）集合与记录冻结的 `audited_declarations`（拆分前记录经 `catalog/v05_fqn_map.json` 映射）存在任意增、删或改名。
-   - **当前快照非失效核验（`672c6ae9` / `SA-MIGRATION-v05`）**：对本仓 `FormalChem/FormalChem` 保留的全部 **35** 条活跃目录记录（25 条拆分前留仓 + 9 条 `51a94198` 迁移后链接刷新 + 1 条 `v0.5.0` 后全量 `v2` 复审 `SA-M4-A7-v2` 于 `672c6ae9`），以及迁入 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0)（`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`）维护的全部 **127** 条记录（`126` 条目录 + `SA-INFRA-Premises-v2`），`scripts/check_repo.py` 实测均为 **0 `stale`**（`Audit: 127 transferred, 35 local, 10 post-migration, 0 stale`）。全部 **168** 条历史替代记录原样保留为 `superseded`。（拆分前 `a6f0e447` 历史备注：`M4-A6`［`Papers/NH3SynthesisMechanisms`］监听 `32cb8005` 的 18 个套件文件，PR #71 新增的 `README.zh-CN.md` 与 `paper/*` 留待后续专门手稿审计。）
+   - **当前快照非失效核验（`14f1c6b9` / `SA-MIGRATION-v05`）**：对本仓 `FormalChem/FormalChem` 保留的全部 **35** 条活跃目录记录（19 条拆分前留仓 + 8 条 `51a94198` 迁移后链接刷新 + 1 条 `v0.5.0` 后全量 `v2` 复审 `SA-M4-A7-v2` 于 `672c6ae9` + 7 条 `v0.5.0` 后独立双盲复审于 `14f1c6b9`），以及迁入 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0)（`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`）维护的全部 **127** 条记录（`126` 条目录 + `SA-INFRA-Premises-v2`），`scripts/check_repo.py` 实测均为 **0 `stale`**（`Audit: 127 transferred, 35 local, 16 post-migration, 0 stale`）。全部 **175** 条历史替代记录原样保留为 `superseded`。（拆分前 `a6f0e447` 历史备注：`M4-A6`［`Papers/NH3SynthesisMechanisms`］监听 `32cb8005` 的 18 个套件文件，PR #71 新增的 `README.zh-CN.md` 与 `paper/*` 留待后续专门手稿审计。）
 4. **双盲汇总口径与只读审计边界**：
-   - 每个被审对象均在其记录的 `audited_commit` 上（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`、`77c4469cf3285981e6071408a87be529886de6ec`、`620b4b4ba67f82766f1aef1448e9a852e3248c7c`、`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`、`32cb800535f7c9bd7d490d3f010ecb3dfa157940`、`0bedb18d6cedbf4528bdcb960b84d7171f237ed8`、`a6f0e4470e54b9083764becb2a1c4a9040cddfb7`、`51a94198b640658185770b8952a129af34107c2b`、`e026ef25f9dd85b5f789b6a0e67d4844372c9755` 或 `672c6ae915b760fd28c4d01bfcbe316356f39d4a`）由两个不同模型家族的异构模型（例如 `v0.5.0` 之前及链接刷新记录使用 **Claude Opus 5.5** + **GPT-6.2-Astra**，`v0.5.0` 之后的新增审计如 `SA-M4-A7-v1` 与 `SA-M4-A7-v2` 使用 **Gemini 4 Neon** + **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
+   - 每个被审对象均在其记录的 `audited_commit` 上（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`、`77c4469cf3285981e6071408a87be529886de6ec`、`620b4b4ba67f82766f1aef1448e9a852e3248c7c`、`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`、`32cb800535f7c9bd7d490d3f010ecb3dfa157940`、`0bedb18d6cedbf4528bdcb960b84d7171f237ed8`、`a6f0e4470e54b9083764becb2a1c4a9040cddfb7`、`51a94198b640658185770b8952a129af34107c2b`、`e026ef25f9dd85b5f789b6a0e67d4844372c9755`、`672c6ae915b760fd28c4d01bfcbe316356f39d4a` 或 `14f1c6b90795e066556b10f9e1c593685c7464dc`）由两个不同模型家族的异构模型（例如 `v0.5.0` 之前及链接刷新记录使用 **Claude Opus 5.5** + **GPT-6.2-Astra**，`v0.5.0` 之后的新增审计与复审如 `SA-M4-A7-v1`、`SA-M4-A7-v2` 及 `14f1c6b9` 复审记录使用 **Gemini 4 Neon** + **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
    - 每条记录原样保留双方独立结论（如 `auditors.claude_opus_5_5` 或 `auditors.gemini_4_neon` 配对 `auditors.gpt_6_2_astra`），联合结论 `verdict` 按保守原则取较严者（`needs_revision` > `verified_with_caveats` > `verified_faithful`）。
    - 对全部已登记的 `catalog_entry` 记录，其 `standard_only` 公理档位来自仓库 CI 在 `audited_commit` 上的校验结果（`scripts/check_repo.py` → `scripts/verify_axioms.sh`）。各双盲语义审稿会话均未触发项目重构建，也未重跑 `scripts/verify_axioms.sh`；此外，在首批试点（5 条目录条目 + `Foundations/Premises.lean`）中，GPT-6.2-Astra 会话额外执行了只读 `lean --stdin` `#print axioms` 查询以及针对 `ChemPaperLib.Foundations.Premises` 命名空间全部 108 个常量的 `Lean.collectAxioms` 扫描（6 次调用均退出 `0`，观测公理并集均为 `{propext, Classical.choice, Quot.sound}`）。
 5. **常设 `watched_files` 与新套件准入政策**：
@@ -28,32 +28,32 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 ## 覆盖率摘要
 
-在 **`v0.5.0`**（评估锚点 **`672c6ae9`**，承接 `59f2109f` 两仓拆分与 [`SA-MIGRATION-v05`](#sa-migration-v05)）处，136 个严审核心模块（**126** 条目录条目 / **2,300** 条定理，**100.0% 通过**，另含 `SA-INFRA-Premises-v2`）已迁至独立上游核心库 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/zh-CN/SEMANTIC_AUDIT.md)（`bfd1d9fc`）。在本仓 **`FormalChem/FormalChem`**（`formalization.yaml` 共 **400** 条 `proved` 条目 / **8,762** 条已登记声明）内，留仓独立双盲语义审计覆盖 **35 / 400（8.8%）** 条 `proved` 条目，覆盖 **1,386 / 8,762（15.8%）** 条已登记声明（**28** 条通过——含论文套件 `M4-A7`［`Papers/NH3SynthesisDeepTheory/`，36 条声明］的 [`SA-M4-A7-v2`](#sa-m4-a7-v2) 经独立双盲复审以 `verified_with_caveats` 通过——**7** 条未修 `needs_revision` 严格保留不清除、**0** 条 `stale`、**365** 条 `pending`，`paper` 套件审计覆盖率达到 **8 / 8（100.0%）**）。
+在 **`v0.5.0`**（评估锚点 **`14f1c6b9`**，承接 `59f2109f` 两仓拆分与 [`SA-MIGRATION-v05`](#sa-migration-v05)）处，136 个严审核心模块（**126** 条目录条目 / **2,300** 条定理，**100.0% 通过**，另含 `SA-INFRA-Premises-v2`）已迁至独立上游核心库 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/zh-CN/SEMANTIC_AUDIT.md)（`bfd1d9fc`）。在本仓 **`FormalChem/FormalChem`**（`formalization.yaml` 共 **400** 条 `proved` 条目 / **8,762** 条已登记声明）内，留仓独立双盲语义审计覆盖 **35 / 400（8.8%）** 条 `proved` 条目，覆盖 **1,386 / 8,762（15.8%）** 条已登记声明（**35 / 35［100.0%］** 通过——**17** 条 `verified_faithful` + **18** 条 `verified_with_caveats`，含 [`SA-M4-A7-v2`](#sa-m4-a7-v2) 及 [`14f1c6b9`](#v050-后独立双盲语义复审记录14f1c6b9) 全部 7 条独立双盲复审记录——**0** 条未解 `needs_revision`、**0** 条 `stale`、**365** 条 `pending`，`paper` 套件 **8 / 8（100.0%）** 与 `conjecture` 套件 **14 / 14（100.0%）** 均全部通过）。
 
-| 指标（`FormalChem/FormalChem` 留仓口径，`672c6ae9`） | 数量 | 占比 | 说明 |
+| 指标（`FormalChem/FormalChem` 留仓口径，`14f1c6b9`） | 数量 | 占比 | 说明 |
 |---|---:|---:|---|
 | 本仓 `proved` 目录分母 | **400** | 100.0% | 377 条 `core_library`（`FormalChem/*`）+ 14 条 `conjecture` + 8 条 `paper`（含 `M4-A7`）+ 1 条 `comparator`（共 8,762 条已登记声明） |
-| 本仓 `proved` 已审条目（留仓活跃，`672c6ae9` 未失效） | **35** | **8.8%** | **28** 条通过 + **7** 条 `needs_revision`（**0** 条 `stale`） |
+| 本仓 `proved` 已审条目（留仓活跃，`14f1c6b9` 未失效） | **35** | **8.8%** | **35** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
 | 已审留仓条目覆盖已登记声明总数（35 个不同条目） | **1,386** | **15.8%** | 966 条 `conjecture` + 151 条 `paper` + 269 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
-| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **28** | 占已审 **80.0%**（占本仓 7.0%） | **10** 条 `verified_faithful` + **18** 条 `verified_with_caveats` |
-| `needs_revision`（当前有效，不计入通过分子） | **7** | 占已审 **20.0%** | 5 条孵化 `core_library` + 1 套 `paper`（`M1-A1`）+ 1 条 `conjecture`（`Conjecture-Clar-ZZ-Unimodality`）；原样保留不清除 |
-| `pending`（剩余未审计本仓 `proved` 条目） | **365** | **91.2%** | 364 条孵化 `core_library` + 1 条 `comparator`（`M1-GAC-Comparator`）；**0 套 `paper` 待审** |
+| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **35** | 占已审 **100.0%**（占本仓 8.8%） | **17** 条 `verified_faithful` + **18** 条 `verified_with_caveats` |
+| `needs_revision`（当前有效，不计入通过分子） | **0** | 占已审 **0.0%** | `FormalChem/FormalChem` 与 `FormalChem/chemlib@v0.5.0` 两仓均已清零（全部 7 条既有 `needs_revision` 条目已于 `14f1c6b9` 修订并通过独立双盲复审） |
+| `pending`（剩余未审计本仓 `proved` 条目） | **365** | **91.2%** | 364 条孵化 `core_library` + 1 条 `comparator`（`M1-GAC-Comparator`）；**0 套 `paper` 与 0 条 `conjecture` 待审** |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（`Audit: 127 transferred, 35 local, 10 post-migration, 0 stale`） |
+| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（`Audit: 127 transferred, 35 local, 16 post-migration, 0 stale`） |
 | 迁出至上游 `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** 通过 | **126** 条目录条目（**69** 条 `verified_faithful` + **57** 条 `verified_with_caveats`，2,300 条声明）+ `SA-INFRA-Premises-v2`（12 条声明），不重复计入本仓分子分母 |
-| 两仓生态合计（`chemlib` + `FormalChem`） | **161 / 526** | **30.6%** | **154 / 161（95.7%）** 通过（**79** 条 `verified_faithful` + **75** 条 `verified_with_caveats`），**7** 条 `needs_revision`，**0** 条 `stale`（3,686 / 11,062 声明 = 33.3%） |
-| `superseded`（原样保留历史替代记录） | **168** | — | 157 条历史目录记录 + `SA-INFRA-Premises-v1` + 9 条迁移后链接刷新替代记录 + `SA-M4-A7-v1`（拆分前全部 319 块 YAML 逐字节保留） |
-| 登记簿累计追加 YAML 块总数 | **331** | — | 319 块拆分前历史记录 + `SA-MIGRATION-v05`（第 320 块）+ 9 块链接迁移刷新（第 321–329 块）+ `SA-M4-A7-v1`（第 330 块）+ `SA-M4-A7-v2`（第 331 块） |
+| 两仓生态合计（`chemlib` + `FormalChem`） | **161 / 526** | **30.6%** | **161 / 161（100.0%）** 通过（**86** 条 `verified_faithful` + **75** 条 `verified_with_caveats`），**0** 条 `needs_revision`，**0** 条 `stale`（3,686 / 11,062 声明 = 33.3%） |
+| `superseded`（原样保留历史替代记录） | **175** | — | 157 条历史目录记录 + `SA-INFRA-Premises-v1` + 9 条迁移后链接刷新替代记录 + `SA-M4-A7-v1` + 7 条于 `14f1c6b9` 被替代的历史 `needs_revision` 记录（拆分前全部 319 块 YAML 逐字节保留） |
+| 登记簿累计追加 YAML 块总数 | **338** | — | 319 块拆分前历史记录 + `SA-MIGRATION-v05`（第 320 块）+ 9 块链接迁移刷新（第 321–329 块）+ `SA-M4-A7-v1`（第 330 块）+ `SA-M4-A7-v2`（第 331 块）+ 7 块 `14f1c6b9` 独立双盲复审（第 332–338 块；含 127 条迁出 `chemlib` 活跃记录与 211 条本仓活跃/替代/迁移记录） |
 
-### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`672c6ae9`）
+### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`14f1c6b9`）
 
 | 目录类别 | 已审 / 总条目 | 条目覆盖率 | 已审 / 总声明数 | 声明覆盖率 | `verified_faithful` | `verified_with_caveats` | `needs_revision` | 已审通过率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `conjecture` | **14 / 14** | **100.0%** | **966 / 966** | **100.0%** | 1 | 12 | 1 | **92.9%**（13/14） |
-| `paper` | **8 / 8** | **100.0%** | **151 / 151** | **100.0%** | 3 | 4 | 1 | **87.5%**（7/8） |
-| `core_library`（`FormalChem/*`） | **13 / 377** | **3.4%** | **269 / 7,644** | **3.5%** | 6 | 2 | 5 | **61.5%**（8/13） |
+| `conjecture` | **14 / 14** | **100.0%** | **966 / 966** | **100.0%** | 2 | 12 | 0 | **100.0%**（14/14） |
+| `paper` | **8 / 8** | **100.0%** | **151 / 151** | **100.0%** | 4 | 4 | 0 | **100.0%**（8/8） |
+| `core_library`（`FormalChem/*`） | **13 / 377** | **3.4%** | **269 / 7,644** | **3.5%** | 11 | 2 | 0 | **100.0%**（13/13） |
 | `comparator` | **0 / 1** | **0.0%** | **0 / 1** | **0.0%** | 0 | 0 | 0 | — |
-| **合计（`FormalChem/FormalChem` `proved`）** | **35 / 400** | **8.8%** | **1,386 / 8,762** | **15.8%** | **10** | **18** | **7** | **80.0%**（28/35） |
+| **合计（`FormalChem/FormalChem` `proved`）** | **35 / 400** | **8.8%** | **1,386 / 8,762** | **15.8%** | **17** | **18** | **0** | **100.0%**（35/35） |
 
 > **拆分前历史快照（`a6f0e447`，PR #76 `M4-A7` 与 `v0.5.0` 两仓拆分前的单仓 `ChemPaperLib` 口径）**：全仓独立双盲语义审计覆盖 **160 / 525（30.5%）** 条 `proved` 目录条目（**3,650 / 11,026 = 33.1%** 已登记声明），活跃通过率 **153 / 160（95.6%）**（**79** 条 `verified_faithful` + **74** 条 `verified_with_caveats`），**7** 条 `needs_revision`，**0** 条 `stale`（含 39/39 核心优先基线、50/50 Top-50 核心枢纽、126/126 已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目，以及分层 10% 随机抽检 38/43 = 88.4% 通过）。
 
@@ -258,19 +258,9 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 全部 **39 / 39（100.0%）** 条核心优先基线条目、全部 **50 / 50（100.0%）** 条 Top-50 核心枢纽、全部 **126 / 126（100.0%）** 条已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目、全部 **14 / 14（100.0%）** 条已证 `conjecture` 套件与全部 **8 / 8（100.0%）** 条 `paper` 套件（含 `M4-A7`）现均已完成独立双模型盲审（**0** 条 `stale`）。[`formalization.yaml`](../../formalization.yaml) 中其余 **365** 条尚未审计的 `proved` 条目（本仓 `400 - 35`，两仓生态 `526 - 161`：包含 **364** 个 `core_library` 模块及 **1** 个独立 `comparator` 条目 `M1-GAC-Comparator`——其底层定理 `general_complex_balanced_gac` 已在 `M1-B2` 与 `M1-GAC-Conjecture` 中审计）仍处于 `pending`。
 
-## 可执行的 `needs_revision` 修订队列（7 条）
+## 可执行的 `needs_revision` 修订队列（0 条）
 
-`0bedb18d` 快照中的全部 **7** 项 Top-50 核心枢纽文档注释问题（`M3-AcidBase`、`M4-W5-FirstOrderRateLaws`、`M4-W9-DebyeHuckelActivity`、`M4-W2-RotationalSpectrum`、`M4-W9-EinsteinCoefficients`、`M4-W5-KoopmansIonization`、`M4-W9-FreelyJointedChain`）已在 `a6f0e447` 完成修订并通过独立双盲 `v2` 复审（**6** 条 `verified_faithful` + **1** 条 `verified_with_caveats`）；`M4-A7`（`Papers/NH3SynthesisDeepTheory`，于 `e026ef25` 在 [`SA-M4-A7-v1`](#sa-m4-a7-v1) 中登记待修）已在 `672c6ae9` 完成修订并通过独立双盲 `v2` 复审（[`SA-M4-A7-v2`](#sa-m4-a7-v2)，`verified_with_caveats`）。下方剩余全部 **7** 项 `needs_revision` 结论均为文档、注释、README 或目录措辞精确度问题（**0 条损坏的 Lean 证明**，**0** `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`）；其中 5 条因上游核心依赖在 `a6f0e447` 变动已刷新至 `v2`（`M1-A1` 于 `51a94198` 刷新至 `v3`）并严格维持 `needs_revision`：
-
-| # | 记录 / 条目 ID | 模块 / 套件路径 | 文档 / 目录 / 注释措辞问题 | 复审最小修订方向 |
-|---:|---|---|---|---|
-| 1 | [`SA-M1-A1-v3`](#sa-m1-a1-v3) | `Papers/ElectrocatalysisHER_OER` | 英中 `README` 概述 HER 电流严格递增时遗漏 `α_V, α_H ∈ [0, 1]` 前提（`α = 2` 反例得 `J'(-log 4) = -1/8 < 0`）；Lean `VHTBVParams` 已强制约束 | 在英中 `README` 的 HER 映射行或假设段补写 `α_V, α_H ∈ [0, 1]` 及正速率/`f > 0` 条件。 |
-| 2 | [`SA-Conjecture-Clar-ZZ-Unimodality-v1`](#sa-conjecture-clar-zz-unimodality-v1) | `Conjectures/ZZUnimodality` | `DERIVATION.md:180–184` 称强对数凹强制唯一众数（`(2+X)^2` 反例并列 0,1）；`DERIVATION.md:194–196` 与 `README.md:49` 遗漏前缀上升的 `k+1` 与方差条件（`1+X` 反例） | 修正 `DERIVATION.md:180–184` 允许相邻并列众数，在 `DERIVATION.md:194–196` 与 `README.md:49` 补全 `k + 1 ≤ μ(4/3)/4` 及方差前提，并将“kernel-decided”限定于有限表格检查。 |
-| 3 | [`SA-M4-W15-MetabolicControlAnalysis-v2`](#sa-m4-w15-metaboliccontrolanalysis-v2) | `ChemPaperLib/Biochemistry/MetabolicControlAnalysis.lean` | `formalization.yaml:8552` 称求和定理“要求”速率与酶活性成比例；非线性反例 `g(t) = t[1+(t-1)^2]` 在基准点仍满足两项求和定理 | 将 `formalization.yaml:8552` 改为：本条在各反应速率与酶活性成比例的假设下证明求和定理，而仅有可微性与正则性不足以保证结论。 |
-| 4 | [`SA-M4-W17-WulffConstruction-v2`](#sa-m4-w17-wulffconstruction-v2) | `ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean` | `formalization.yaml:9445` 误写为“无非活性取向”，实则光滑 `γ(n) = 1 + 4 n_1^2` 在 `e_1` 存在严格间隙；Lean 证的是严格间隙排除接触/晶面 | 将 `formalization.yaml:9445` 改为“严格支撑间隙排除接触；张力连续时该法向亦无平面晶面”。 |
-| 5 | [`SA-M4-W16-MaierSaupeNematic-v2`](#sa-m4-w16-maiersaupenematic-v2) | `ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean` | `formalization.yaml:9121` 将 `2/35` 误称“cubic coefficient”，实为第三累积量 `κ_3 = (log Z)'''(0)`（Taylor 三次系数需除以 `3!`） | 将 `formalization.yaml:9121` 中的 `2/35` 改称第三累积量 `κ_3 = (log Z)'''(0)` 并注明普通 Taylor 展开需除以 `3!`。 |
-| 6 | [`SA-M5-W28-DegeneratePerturbation-v2`](#sa-m5-w28-degenerateperturbation-v2) | `ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean` | `formalization.yaml:14231` 与 `DegeneratePerturbation.lean:6–8` 泛称复 Hilbert 空间，遗漏有限维、对称算子与给定光滑本征分支前提 | 在 `formalization.yaml:14231` 与 `DegeneratePerturbation.lean:6–8` 明示有限维、对称算子及给定光滑非零本征分支（二阶公式需归一化初态）。 |
-| 7 | [`SA-M5-W25-CaratheodoryIntegrability-v1`](#sa-m5-w25-caratheodoryintegrability-v1) | `ChemPaperLib/Thermodynamics/CaratheodoryIntegrability.lean` | `formalization.yaml:13133, 13139` 隐含由不可达公设导出一般 `(T, S)` 存在性；47 条定理实证三维 `Ω = 0` 必要条件、特殊形式构造与条件温标分离 | 将 `formalization.yaml:13133, 13139` 收窄至三维必要条件（`Ω = 0`）、特殊形式积分因子构造与条件温标分离（或另行登记一般局部存在定理）。 |
+`FormalChem/FormalChem` 与 `FormalChem/chemlib@v0.5.0` 两仓现均剩余 **0 条未解 `needs_revision` 条目**（两仓生态合计 **161 / 161［100.0%］** 已审条目全部通过，本仓留仓 **35 / 35［100.0%］** 全部通过）。`0bedb18d` 的全部 **7** 项 Top-50 核心枢纽文档注释问题已于 `a6f0e447` 复审通过（**6** 条 `verified_faithful` + **1** 条 `verified_with_caveats`），`M4-A7`（[`SA-M4-A7-v1`](#sa-m4-a7-v1)）已于 `672c6ae9` 复审通过（[`SA-M4-A7-v2`](#sa-m4-a7-v2)，`verified_with_caveats`），其余全部 **7** 项文档、目录与注释精确度问题亦已于 `14f1c6b9` 在不改动任何 Lean 定理签名与证明体的前提下完成修订，并通过独立双盲复审获评 `verified_faithful`：[`SA-M1-A1-v4`](#sa-m1-a1-v4)、[`SA-Conjecture-Clar-ZZ-Unimodality-v2`](#sa-conjecture-clar-zz-unimodality-v2)、[`SA-M4-W15-MetabolicControlAnalysis-v3`](#sa-m4-w15-metaboliccontrolanalysis-v3)、[`SA-M4-W16-MaierSaupeNematic-v3`](#sa-m4-w16-maiersaupenematic-v3)、[`SA-M4-W17-WulffConstruction-v3`](#sa-m4-w17-wulffconstruction-v3)、[`SA-M5-W25-CaratheodoryIntegrability-v2`](#sa-m5-w25-caratheodoryintegrability-v2) 与 [`SA-M5-W28-DegeneratePerturbation-v3`](#sa-m5-w28-degenerateperturbation-v3)。所有历史 `needs_revision` 记录均按只追加原则原样保留于下方日志中，派生状态为 `superseded`。
 
 ## 目录条目审计记录（`audit_kind: catalog_entry`）
 
@@ -22857,3 +22847,617 @@ audited_declarations:
 - **修订与形式等价性（`e681924a` → `672c6ae9`）**：提交 `672c6ae915b760fd28c4d01bfcbe316356f39d4a` 在不改变任何定理签名与证明体的前提下，全部修正了 `SA-M4-A7-v1` 的三项问题：（1）`DynamicInterfaceAndNonCHE.lean:73–76`、`README.md:88` 与 `README.zh-CN.md:59` 均明确 `h ∈ [0, 1)` 是积分氮电量中未回收水解份额的下界（`h ≤ 1 - Qrec / QN`，由 `Qrec ≤ (1 - h) * QN` 编码）；（2）`DynamicInterfaceAndNonCHE.lean:360–362` 与 `Statement.lean:125–127` 中 `chemical_looping_decoupling_window` 的文档注释（与 `README.md:93`、`README.zh-CN.md:64` 一致）已准确限定为 `max_lt_iff` 逻辑等价，并明示未对阶段间循环功或热力学耦合建模；（3）`README.md:40` 与 `README.zh-CN.md:23` 中过时的 `ChemPaperLib.Foundations.Stoichiometry` 引用已更新为 `Chemlib.Foundations.Stoichiometry`（套件内残留 `ChemPaperLib` 命中数为 0）。`e681924a` 与 `672c6ae9` 之间全部 `36 / 36` 条已登记声明的 `pp.all` 类型与证明值均逐字节一致，`scripts/statement_hashes.json` 中 `Statement.lean` 的 SHA-256 锁值由 `10d8609dfb862de60d91cd0f6eb386e15c3c236331d1492e191633bedcecbcdc` 更新为 `3cabe36af46d34e570a1cbd57222f74f122984d2981e49b7b82bfc6c2d063610`（其余 18 项哈希锁未变动）。
 - **审稿人 A（`Gemini 4 Neon`，`verified_with_caveats`）与审稿人 B（`GPT-6.2-Astra`，`verified_with_caveats`）**：两位独立只读审稿人均确认三项 `v1` 问题已完整修正、`36 / 36` 条声明逐条一致、零禁用构造（`sorry`/`admit`/`axiom`/`unsafe`/`native_decide`/`implemented_by`）、零阻塞性缺陷。如实保留的非阻塞限定说明包括：（1）四条已公开披露边界的薄代数/逻辑命题（`chemical_looping_decoupling_window`、`re_oa_thermodynamic_rescue`、`atp_conformational_ratchet_window`、`re_oa_d2_hd_stoichiometry_bound`）；（2）辅助物理量缺少显式非负前提（`finite_li_inventory_cumulative_fe_bound` 中的 `Qrec`，以及 `re_oa_d2_hd_stoichiometry_bound` 中的 `rD₂` 与 `rHD`）；（3）简化模型与抽象前提范围边界（次表面瞬态采用解析闭式而非由速率常微分方程导出；Krawczyk 与 CertTree 定理为抽象可靠性核；伴随 LaTeX 手稿 `Papers/NH3SynthesisDeepTheory/paper/` 不在 `watched_files` 范围内）；（4）两处沿自父提交的 README 正文措辞精度备注（`README.md:158–159` 与 `README.zh-CN.md:110` 将 `βmax` 称为三个观测点的右端点，而定理允许在 `[0, βmax]` 上取 `β₃ ≤ βmax`；`README.md:167–170` 与 `README.zh-CN.md:113` 将缩减后的自变量界称为唯一限制，而 `rat_exp_taylor_enclosure_sound` 同时要求 `0 < N`；两份定理表均已准确列出全部前提）。
 - **联合裁定与范围边界**：按保守原则记录联合结论 **`verified_with_caveats`**（通过；替代 `SA-M4-A7-v1`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`672c6ae915b760fd28c4d01bfcbe316356f39d4a`）上检验认证。
+
+---
+
+## v0.5.0 后独立双盲语义复审记录（`14f1c6b9`）
+
+### SA-M1-A1-v4
+
+```yaml
+record_id: SA-M1-A1-v4
+audit_kind: catalog_entry
+entry_id: M1-A1
+module: Papers/ElectrocatalysisHER_OER
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/SurfaceAndCatalysis/Simplex.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Papers/ElectrocatalysisHER_OER/Defs.lean
+- Papers/ElectrocatalysisHER_OER/HER.lean
+- Papers/ElectrocatalysisHER_OER/OERConvergence.lean
+- Papers/ElectrocatalysisHER_OER/OERKingAltman.lean
+- Papers/ElectrocatalysisHER_OER/OERMonotonicity.lean
+- Papers/ElectrocatalysisHER_OER/README.md
+- Papers/ElectrocatalysisHER_OER/README.zh-CN.md
+- Papers/ElectrocatalysisHER_OER/Statement.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 14f1c6b90795e066556b10f9e1c593685c7464dc
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M1-A1-v3
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 8
+audited_declarations:
+- Papers.ElectrocatalysisHER_OER.vht_2d_equiv_1d
+- Papers.ElectrocatalysisHER_OER.vht_existsUnique_ness_and_exp_convergence
+- Papers.ElectrocatalysisHER_OER.vht_ness_nonzero_current_of_overpotential
+- Papers.ElectrocatalysisHER_OER.vht_no_wegscheider_zero_current_counterexample
+- Papers.ElectrocatalysisHER_OER.vht_polarization_strictMono
+- Papers.ElectrocatalysisHER_OER.oer_existsUnique_steady_and_exp_convergence
+- Papers.ElectrocatalysisHER_OER.oer_polarization_strictMono_of_alpha_mem_Icc
+- Papers.ElectrocatalysisHER_OER.oer_polarization_ndc_of_alpha_not_mem_Icc
+```
+
+- **`checks.symbol`**：`Papers.ElectrocatalysisHER_OER.Statement` 中全部 8 条已登记声明均唯一对应公开 Lean 定理，零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`，且 `Statement.lean` 哈希锁未变动。Volmer–Heyrovsky–Tafel（HER）二维至一维归约（`vht_2d_equiv_1d`）、唯一内部非平衡稳态与全局指数收敛（`vht_existsUnique_ness_and_exp_convergence`）、热力学一致下的非零电流与正熵产生（`vht_ness_nonzero_current_of_overpotential`）、违反 Wegscheider 循环条件的零电流反例（`vht_no_wegscheider_zero_current_counterexample`）、阴极极化严格单调性（`vht_polarization_strictMono`）以及四步 OER 全局指数收敛与单调性/负微分电导二分定理（`oer_existsUnique_steady_and_exp_convergence`、`oer_polarization_strictMono_of_alpha_mem_Icc`、`oer_polarization_ndc_of_alpha_not_mem_Icc`）均与形式陈述逐项吻合。
+- **`checks.premises`**：`VHTBVParams`（`Papers/ElectrocatalysisHER_OER/Defs.lean:64–83`）显式捆绑了 `vht_polarization_strictMono`（`Statement.lean:52–54`）所需的全部九项前提：六个严格为正的基础速率（`kV0_pos`、`kmV0_pos`、`kH0_pos`、`kmH0_pos`、`kT_pos`、`kmT_pos`）、正电位尺度 `f_pos : 0 < f` 与转移系数闭区间界 `αV_mem, αH_mem ∈ Icc (0 : ℝ) 1`。`OERBVParams`（`Defs.lean:170–177`）捆绑 `a_pos`、`b_pos` 与 `f_pos`，而对 `α : Fin 4 → ℝ` 不加结构约束，使 OER 的 `[0, 1]` 区间内外二分显式成立。上游 Butler–Volmer 依赖（`Chemlib/Electrochemistry/ButlerVolmer.lean`）与 `Defs.lean` 保持一致。
+- **`checks.strength`**：**既有 `needs_revision` 已修订通过（`verified_faithful`）**：提交 `14f1c6b9` 在不改动任何 Lean 源码与 `Statement.lean` 的前提下，已在 `Papers/ElectrocatalysisHER_OER/README.md:19,29,33`、`Papers/ElectrocatalysisHER_OER/README.zh-CN.md:20,30,34`、`docs/domains/Electrochemistry.md:12,34` 与 `formalization.yaml:84` 完整补齐 `VHTBVParams` 约束（正基础速率、`f > 0` 与 `α_V, α_H ∈ [0, 1]`）。两位独立只读审稿人（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均确认双语文档、目录备注与 8 条定理完全一致。
+- **`boundaries`**：本套件建立在 Butler–Volmer 电位耦合下的平均场闭单纯形表面微动力学之上，驱动变量为无量纲阴极驱动 `u = -fη`，不包含传质、双电层结构或吸附物种侧向相互作用。对 HER，`vht_polarization_strictMono` 给出的是 `α_V, α_H ∈ [0, 1]` 内的正向充分条件；形式化的区间外负微分电导存在性见证位于四步 OER 定理（`oer_polarization_ndc_of_alpha_not_mem_Icc`）。
+- **`evidence`**：目录条目 `M1-A1`（`Non-Equilibrium Global Convergence and Monotonicity of HER/OER Electrocatalytic Microkinetics`，领域 `Electrochemistry`，类别 `paper`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`14f1c6b90795e066556b10f9e1c593685c7464dc`）上校验认证；两份独立语义复审会话均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Papers.ElectrocatalysisHER_OER.Statement \
+  Papers.ElectrocatalysisHER_OER.vht_2d_equiv_1d Papers.ElectrocatalysisHER_OER.vht_existsUnique_ness_and_exp_convergence Papers.ElectrocatalysisHER_OER.vht_ness_nonzero_current_of_overpotential \
+  Papers.ElectrocatalysisHER_OER.vht_no_wegscheider_zero_current_counterexample Papers.ElectrocatalysisHER_OER.vht_polarization_strictMono Papers.ElectrocatalysisHER_OER.oer_existsUnique_steady_and_exp_convergence \
+  Papers.ElectrocatalysisHER_OER.oer_polarization_strictMono_of_alpha_mem_Icc Papers.ElectrocatalysisHER_OER.oer_polarization_ndc_of_alpha_not_mem_Icc
+```
+
+### SA-Conjecture-Clar-ZZ-Unimodality-v2
+
+```yaml
+record_id: SA-Conjecture-Clar-ZZ-Unimodality-v2
+audit_kind: catalog_entry
+entry_id: Conjecture-Clar-ZZ-Unimodality
+module: Conjectures/ZZUnimodality
+watched_files:
+- Conjectures/ZZUnimodality/BlockGraph.lean
+- Conjectures/ZZUnimodality/BlockGraph/BlockDecomposition.lean
+- Conjectures/ZZUnimodality/BlockGraph/BlockGraphIdentity.lean
+- Conjectures/ZZUnimodality/BlockGraph/CatacondensedGrammar.lean
+- Conjectures/ZZUnimodality/BlockGraph/WeightedForestCounterexample.lean
+- Conjectures/ZZUnimodality/Catacondensed.lean
+- Conjectures/ZZUnimodality/Catacondensed/Activity.lean
+- Conjectures/ZZUnimodality/Catacondensed/Applications.lean
+- Conjectures/ZZUnimodality/Catacondensed/Box.lean
+- Conjectures/ZZUnimodality/Catacondensed/BoxBands.lean
+- Conjectures/ZZUnimodality/Catacondensed/Boxes1.lean
+- Conjectures/ZZUnimodality/Catacondensed/Boxes2.lean
+- Conjectures/ZZUnimodality/Catacondensed/Boxes3.lean
+- Conjectures/ZZUnimodality/Catacondensed/CliqueExpansion.lean
+- Conjectures/ZZUnimodality/Catacondensed/CliqueTail.lean
+- Conjectures/ZZUnimodality/Catacondensed/Coupling.lean
+- Conjectures/ZZUnimodality/Catacondensed/Coverage.lean
+- Conjectures/ZZUnimodality/Catacondensed/Enclosure.lean
+- Conjectures/ZZUnimodality/Catacondensed/EnclosureData.lean
+- Conjectures/ZZUnimodality/Catacondensed/Exposed.lean
+- Conjectures/ZZUnimodality/Catacondensed/Geometry.lean
+- Conjectures/ZZUnimodality/Catacondensed/LowRanks.lean
+- Conjectures/ZZUnimodality/Catacondensed/Main.lean
+- Conjectures/ZZUnimodality/Catacondensed/Merge.lean
+- Conjectures/ZZUnimodality/Catacondensed/Moments.lean
+- Conjectures/ZZUnimodality/Catacondensed/Pointwise.lean
+- Conjectures/ZZUnimodality/Catacondensed/Prefix.lean
+- Conjectures/ZZUnimodality/Catacondensed/Price.lean
+- Conjectures/ZZUnimodality/Catacondensed/RankOrder.lean
+- Conjectures/ZZUnimodality/Catacondensed/RealLowRanks.lean
+- Conjectures/ZZUnimodality/Catacondensed/Statements.lean
+- Conjectures/ZZUnimodality/Catacondensed/Transfer.lean
+- Conjectures/ZZUnimodality/Catacondensed/Window.lean
+- Conjectures/ZZUnimodality/DERIVATION.md
+- Conjectures/ZZUnimodality/DarrochAndPinned.lean
+- Conjectures/ZZUnimodality/DarrochAndPinned/Consequences.lean
+- Conjectures/ZZUnimodality/DarrochAndPinned/Darroch.lean
+- Conjectures/ZZUnimodality/DarrochAndPinned/Enumeration.lean
+- Conjectures/ZZUnimodality/DarrochAndPinned/Geometry.lean
+- Conjectures/ZZUnimodality/DarrochAndPinned/Pinned.lean
+- Conjectures/ZZUnimodality/DarrochAndPinned/Pools.lean
+- Conjectures/ZZUnimodality/DarrochAndPinned/Statements.lean
+- Conjectures/ZZUnimodality/DarrochAndPinned/Templates.lean
+- Conjectures/ZZUnimodality/DarrochAndPinned/Tile.lean
+- Conjectures/ZZUnimodality/DarrochAndPinned/Translation.lean
+- Conjectures/ZZUnimodality/HexagonalSystems.lean
+- Conjectures/ZZUnimodality/HexagonalSystems/CatacondensedBijection.lean
+- Conjectures/ZZUnimodality/HexagonalSystems/HexSystem.lean
+- Conjectures/ZZUnimodality/HexagonalSystems/RightHalfMonotone.lean
+- Conjectures/ZZUnimodality/HexagonalSystems/UnboundedLogConcavityFailure.lean
+- Conjectures/ZZUnimodality/Main.lean
+- Conjectures/ZZUnimodality/PericondensedPoset.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/Boolean.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/Core.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/Covers.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/Examples.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/Filters.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/Gate.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/Gluing.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/Intervals.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/LogConcavity.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/OrdinalSum.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/Pinned.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/PinnedGeometry.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/PinnedPoset.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/Spine.lean
+- Conjectures/ZZUnimodality/PericondensedPoset/Statements.lean
+- Conjectures/ZZUnimodality/README.md
+- Conjectures/ZZUnimodality/ShiftedUnimodality/CatacondensedUnimodality.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/CenteredReserveReduction.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/CenteredScalar.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/CenteredTails.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/ForestPrefix.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/ForestRepresentation.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/GraphDeletion.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/GraphFibers.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/LVZTable.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/MatchingTail.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/RootedTreeHardCore.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/SellittoGeometry.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/ShiftedWindow.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/ShiftedWindowAndSmallOrders.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/SmallFiberBounds.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/SmallOrderArithmetic.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/Statements.lean
+- Conjectures/ZZUnimodality/ShiftedUnimodality/TiltedMoments.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 14f1c6b90795e066556b10f9e1c593685c7464dc
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-Conjecture-Clar-ZZ-Unimodality-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 86
+audited_declarations:
+- ZZCatacondensedUnimod.Statements.catacondensed_small_unimodal
+- ZZCatacondensedUnimod.Statements.catacondensed_small_no_valley
+- ZZCatacondensedUnimod.Statements.catacondensed_right_half_antitone
+- ZZCatacondensedUnimod.Statements.acene_zzPoly_unimodal
+- ZZCatacondensedUnimod.Statements.general_catacondensed_zzPoly_unimodal
+- ZZCatacondensedUnimod.Statements.shifted_mean_ratio
+- ZZCatacondensedUnimod.Statements.mean_div_antitone
+- ZZCatacondensedUnimod.Statements.marked_prefix_upper
+- ZZCatacondensedUnimod.Statements.marked_prefix_strict
+- ZZCatacondensedUnimod.Statements.product_logConcave
+- ZZCatacondensedUnimod.Statements.clique_mark_inclusion_coupling
+- ZZCatacondensedUnimod.Statements.clique_partition_rank_ratio
+- ZZCatacondensedUnimod.Statements.clique_partition_mode_tail
+- ZZCatacondensedUnimod.Statements.straight_polynomials
+- ZZCatacondensedUnimod.Statements.straight_state
+- ZZCatacondensedUnimod.Statements.angular_state
+- ZZCatacondensedUnimod.Statements.node_costs
+- ZZCatacondensedUnimod.Statements.tail_merge
+- ZZCatacondensedUnimod.Statements.rank_boxes_cover
+- ZZCatacondensedUnimod.Statements.pointwise
+- ZZCatacondensedUnimod.Statements.low_rank_real_unimodal_step
+- ZZCatacondensedUnimod.Statements.certified_variance
+- ZZCatacondensedUnimod.Statements.certified_tail_price
+- ZZCatacondensedUnimod.Statements.activity_row_moments
+- ZZCatacondensedUnimod.Statements.lvz_table_checks
+- ZZDarrochAndPinned.Statements.darrochModeBound_holds
+- ZZDarrochAndPinned.Statements.general_catacondensed_zzPoly_unimodal_two_hypotheses
+- ZZDarrochAndPinned.Statements.pinnedSystem_zzPoly
+- ZZDarrochAndPinned.Statements.pinnedSystem_first_principles
+- ZZDarrochAndPinned.Statements.pinnedSystem_cubePoly
+- ZZDarrochAndPinned.Statements.pinnedSystem_reverse_shift
+- ZZDarrochAndPinned.Statements.pinnedSystem_roots
+- ZZDarrochAndPinned.Statements.pinnedSystem_variance_ratio
+- ZZDarrochAndPinned.Statements.pinnedSystem_ratio_tendsto
+- ZZDarrochAndPinned.Statements.pinnedSystem_ratio_500
+- ZZPericondensedPoset.Statements.cubePoly_eq_antichainPoly_shift
+- ZZPericondensedPoset.Statements.antichainPoly_coeff
+- ZZPericondensedPoset.Statements.antichainPoly_coeff_pos_of_le_width
+- ZZPericondensedPoset.Statements.cubePoly_coeff
+- ZZPericondensedPoset.Statements.cubePoly_right_half_strict_anti
+- ZZPericondensedPoset.Statements.cubePoly_eq_booleanIntervals
+- ZZPericondensedPoset.Statements.antichainEquivOrderIdeal_spec
+- ZZPericondensedPoset.Statements.booleanInterval_classification
+- ZZPericondensedPoset.Statements.principalFilter_orderIso
+- ZZPericondensedPoset.Statements.closedInterval_product_of_chains
+- ZZPericondensedPoset.Statements.upper_cover_degree_le_three
+- ZZPericondensedPoset.Statements.no_order_convex_ordinal_sum_iso
+- ZZPericondensedPoset.Statements.Spine.antichainPoly_spine
+- ZZPericondensedPoset.Statements.antichainPoly_C2305A9
+- ZZPericondensedPoset.Statements.cubePoly_C2305A9_coeffs
+- ZZPericondensedPoset.Statements.not_weaklyUnimodal_cubePoly_C2305A9
+- ZZPericondensedPoset.Statements.cubePoly_combTree3073_coeffs
+- ZZPericondensedPoset.Statements.not_weaklyUnimodal_cubePoly_combTree3073
+- ZZPericondensedPoset.Statements.pinned_shift
+- ZZPericondensedPoset.Statements.pinned_roots
+- ZZPericondensedPoset.Statements.pinned_moments
+- ZZPericondensedPoset.Statements.pinned_ratio_eq
+- ZZPericondensedPoset.Statements.pinned_ratio_tendsto
+- ZZPericondensedPoset.Statements.pinned_ratio_247
+- ZZPericondensedPoset.Statements.pinned_logConcave_unimodal
+- ZZPericondensedPoset.Statements.pinnedZZ_logConcave_unimodal
+- ZZPericondensedPoset.Statements.pinnedSystem_benzenoid
+- ZZPericondensedPoset.Statements.pinnedSystem_card
+- ZZUnimodalityProof.Statements.small_graph_unimodal
+- ZZUnimodalityProof.Statements.centered_reserve_of_box_certificate
+- ZZUnimodalityProof.Statements.forest_shift_unimodal
+- ZZUnimodalityProof.Statements.catacondensed_unimodal
+- ZZUnimodalityProof.Statements.sellitto_C52_unimodal
+- ZZUnimodalityProof.Statements.comb_unimodal
+- ZZUnimodalityProof.Statements.sellitto_C52_counts
+- ZZUnimodality.zz_log_concavity_unbounded_failure
+- ZZUnimodality.zz_log_concavity_false
+- ZZUnimodality.combTransfer_unbounded
+- ZZUnimodality.zzPoly_comb
+- ZZUnimodality.combSystem_card
+- ZZBlockGraph.catacondensed_zzPoly_eq_blockGraph_indepPoly_shift
+- ZZBlockGraph.catacondensed_shape_identity
+- ZZBlockGraph.acene_zzPoly
+- ZZBlockGraph.anthracene_zzPoly
+- ZZUnimodality.zzPoly_eq_indepPoly_shift
+- ZZUnimodality.clarCoverPairEquiv_marks
+- ZZBlockGraph.no_positive_weighted_forest_for_hex6
+- ZZBlockGraph.hex6_zzPoly
+- ZZUnimodality.IsCatacondensedTree.counts
+- ZZUnimodality.catacondensedTree_iff_dual_isTree
+- ZZUnimodality.right_half_antitone
+```
+
+- **`checks.symbol`**：10 个已登记 `Conjectures.ZZUnimodality.*` 声明模块下的全部 86 条声明均唯一解析、零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`，且仅依赖 `Mathlib` 与套件内部模块。弱单峰定义（`ShiftedUnimodality/ShiftedWindow.lean:8`）、链状苯环系统块图恒等式、小阶平移单峰性（`≤ 24` 个六元环）、已在内核证毕的 Darroch 众数界（`Catacondensed/Window.lean:11–13`）、均值比前缀严格上升定理（`Catacondensed/Statements.lean:30–50`）、分支递推（`:84,96,117`）、秩区间盒与 LVZ 活性表检查（`:127–168`）、以极大元素反链刻画序理想（`PericondensedPoset/Statements.lean:56`）、无穷稠环固定族（`pinned_ratio_eq`、`pinned_ratio_strictMono`、`pinnedSystem_ratio_tendsto`）及非单峰反例均与 Lean 定义精确一致。
+- **`checks.premises`**：全部定理前提显式且非空：`marked_prefix_strict`（`Catacondensed/Statements.lean:46–50`）明确要求 `P ≠ 0`、全区间 `[1, 4/3]` 方差界 `∀ t ∈ Icc (1 : ℝ) (4/3), variance t P ≤ mean t P` 及整数阈值 `(k + 1 : ℝ) ≤ mean (4/3) P / 4`；`straight_state`、`angular_state` 与 `tail_merge` 显式要求 `t > 0`（以及相应的 `AngularProfile`/`AngularNode`）；`RankBox.Valid` 与 `lvz_table_checks` 为有限有理表 `decide +kernel` 检查，而 `RankBox.pointwise`、`low_rank_real_unimodal_step` 与 `activity_row_moments` 则在显式非负、校准与方差带前提下完成实区间演绎。
+- **`checks.strength`**：**既有 `needs_revision` 已修订通过（`verified_faithful`）**：提交 `14f1c6b9` 在零改动任何 Lean 文件的前提下修订了 `Conjectures/ZZUnimodality/DERIVATION.md:9,172,184,194–202,214,224` 与 `Conjectures/ZZUnimodality/README.md:47–49`：（1）明确弱单峰允许并列峰值平台，且非严格 `StrongLogConcave` / `DarrochModeBound` 允许首个众数 `h` 右侧存在相邻并列众数（以 `[1, 1]` 对应 `(2 + X)^2 = 4 + 4X + X^2` 见证）；（2）补全前缀严格上升的 `P ≠ 0`、全区间 `[1, 4/3]` 方差界及 `k + 1 ≤ μ_{4/3}(P)/4` 阈值（并给出 `P = 1 + X` 在 `k = 0` 处失效的反例）；（3）清晰区分有限核检表（`SmallFiberBounds`、`RankBox.Valid`、`lvz_table_checks`）与实区间演绎步骤（`ShiftedWindowAndSmallOrders`、`RankBox.pointwise`、`activity_row_moments`），并标明分支递推的正活动度与节点前提；（4）将序理想刻画修正为其极大元素组成的反链（`maxElems`）；（5）准确表述固定族方差均值比严格递增趋于 `1/2`（低于 `18/25` 与 `1`）而不夸大界趋于取等。两位独立审稿人（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均确认文档与 86 条定理完全对齐。
+- **`boundaries`**：一般稠环（pericondensed）苯系烃的 ZZ/Clar 多项式单峰猜想仍为公开问题，本套件未宣称解决该猜想。一般链状（catacondensed）总装定理（`general_catacondensed_zzPoly_unimodal_two_hypotheses`）显式以两条未在库内消除的外部输入（`BlockEnclosureCertificateHolds` 与 `LVZGeneralTheorem56`）为条件，伴随森林路径以 `LVZBridgeHypotheses` 与 `BoxCertificateHolds` 为条件；上述范围边界均在 `README.md` 与 `DERIVATION.md` 中透明披露。
+- **`evidence`**：目录条目 `Conjecture-Clar-ZZ-Unimodality`（苯系烃 Clar / ZZ 多项式单峰性套件，领域 `OrganicAndInorganic`，类别 `conjecture`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`14f1c6b90795e066556b10f9e1c593685c7464dc`）上校验认证；两份独立语义复审会话均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only Conjectures.ZZUnimodality.Catacondensed.Statements \
+  ZZCatacondensedUnimod.Statements.catacondensed_small_unimodal ZZCatacondensedUnimod.Statements.catacondensed_small_no_valley ZZCatacondensedUnimod.Statements.catacondensed_right_half_antitone \
+  ZZCatacondensedUnimod.Statements.acene_zzPoly_unimodal ZZCatacondensedUnimod.Statements.general_catacondensed_zzPoly_unimodal ZZCatacondensedUnimod.Statements.shifted_mean_ratio \
+  ZZCatacondensedUnimod.Statements.mean_div_antitone ZZCatacondensedUnimod.Statements.marked_prefix_upper ZZCatacondensedUnimod.Statements.marked_prefix_strict \
+  ZZCatacondensedUnimod.Statements.product_logConcave ZZCatacondensedUnimod.Statements.clique_mark_inclusion_coupling ZZCatacondensedUnimod.Statements.clique_partition_rank_ratio \
+  ZZCatacondensedUnimod.Statements.clique_partition_mode_tail ZZCatacondensedUnimod.Statements.straight_polynomials ZZCatacondensedUnimod.Statements.straight_state \
+  ZZCatacondensedUnimod.Statements.angular_state ZZCatacondensedUnimod.Statements.node_costs ZZCatacondensedUnimod.Statements.tail_merge \
+  ZZCatacondensedUnimod.Statements.rank_boxes_cover ZZCatacondensedUnimod.Statements.pointwise ZZCatacondensedUnimod.Statements.low_rank_real_unimodal_step \
+  ZZCatacondensedUnimod.Statements.certified_variance ZZCatacondensedUnimod.Statements.certified_tail_price ZZCatacondensedUnimod.Statements.activity_row_moments \
+  ZZCatacondensedUnimod.Statements.lvz_table_checks
+scripts/verify_axioms.sh --profile standard_only Conjectures.ZZUnimodality.DarrochAndPinned.Statements \
+  ZZDarrochAndPinned.Statements.darrochModeBound_holds ZZDarrochAndPinned.Statements.general_catacondensed_zzPoly_unimodal_two_hypotheses ZZDarrochAndPinned.Statements.pinnedSystem_zzPoly \
+  ZZDarrochAndPinned.Statements.pinnedSystem_first_principles ZZDarrochAndPinned.Statements.pinnedSystem_cubePoly ZZDarrochAndPinned.Statements.pinnedSystem_reverse_shift \
+  ZZDarrochAndPinned.Statements.pinnedSystem_roots ZZDarrochAndPinned.Statements.pinnedSystem_variance_ratio ZZDarrochAndPinned.Statements.pinnedSystem_ratio_tendsto \
+  ZZDarrochAndPinned.Statements.pinnedSystem_ratio_500
+scripts/verify_axioms.sh --profile standard_only Conjectures.ZZUnimodality.PericondensedPoset.Statements \
+  ZZPericondensedPoset.Statements.cubePoly_eq_antichainPoly_shift ZZPericondensedPoset.Statements.antichainPoly_coeff ZZPericondensedPoset.Statements.antichainPoly_coeff_pos_of_le_width \
+  ZZPericondensedPoset.Statements.cubePoly_coeff ZZPericondensedPoset.Statements.cubePoly_right_half_strict_anti ZZPericondensedPoset.Statements.cubePoly_eq_booleanIntervals \
+  ZZPericondensedPoset.Statements.antichainEquivOrderIdeal_spec ZZPericondensedPoset.Statements.booleanInterval_classification ZZPericondensedPoset.Statements.principalFilter_orderIso \
+  ZZPericondensedPoset.Statements.closedInterval_product_of_chains ZZPericondensedPoset.Statements.upper_cover_degree_le_three ZZPericondensedPoset.Statements.no_order_convex_ordinal_sum_iso \
+  ZZPericondensedPoset.Statements.Spine.antichainPoly_spine ZZPericondensedPoset.Statements.antichainPoly_C2305A9 ZZPericondensedPoset.Statements.cubePoly_C2305A9_coeffs \
+  ZZPericondensedPoset.Statements.not_weaklyUnimodal_cubePoly_C2305A9 ZZPericondensedPoset.Statements.cubePoly_combTree3073_coeffs ZZPericondensedPoset.Statements.not_weaklyUnimodal_cubePoly_combTree3073 \
+  ZZPericondensedPoset.Statements.pinned_shift ZZPericondensedPoset.Statements.pinned_roots ZZPericondensedPoset.Statements.pinned_moments \
+  ZZPericondensedPoset.Statements.pinned_ratio_eq ZZPericondensedPoset.Statements.pinned_ratio_tendsto ZZPericondensedPoset.Statements.pinned_ratio_247 \
+  ZZPericondensedPoset.Statements.pinned_logConcave_unimodal ZZPericondensedPoset.Statements.pinnedZZ_logConcave_unimodal ZZPericondensedPoset.Statements.pinnedSystem_benzenoid \
+  ZZPericondensedPoset.Statements.pinnedSystem_card
+scripts/verify_axioms.sh --profile standard_only Conjectures.ZZUnimodality.ShiftedUnimodality.Statements \
+  ZZUnimodalityProof.Statements.small_graph_unimodal ZZUnimodalityProof.Statements.centered_reserve_of_box_certificate ZZUnimodalityProof.Statements.forest_shift_unimodal \
+  ZZUnimodalityProof.Statements.catacondensed_unimodal ZZUnimodalityProof.Statements.sellitto_C52_unimodal ZZUnimodalityProof.Statements.comb_unimodal \
+  ZZUnimodalityProof.Statements.sellitto_C52_counts
+scripts/verify_axioms.sh --profile standard_only Conjectures.ZZUnimodality.HexagonalSystems.UnboundedLogConcavityFailure \
+  ZZUnimodality.zz_log_concavity_unbounded_failure ZZUnimodality.zz_log_concavity_false ZZUnimodality.combTransfer_unbounded \
+  ZZUnimodality.zzPoly_comb ZZUnimodality.combSystem_card
+scripts/verify_axioms.sh --profile standard_only Conjectures.ZZUnimodality.BlockGraph.BlockGraphIdentity \
+  ZZBlockGraph.catacondensed_zzPoly_eq_blockGraph_indepPoly_shift ZZBlockGraph.catacondensed_shape_identity ZZBlockGraph.acene_zzPoly \
+  ZZBlockGraph.anthracene_zzPoly
+scripts/verify_axioms.sh --profile standard_only Conjectures.ZZUnimodality.HexagonalSystems.CatacondensedBijection ZZUnimodality.zzPoly_eq_indepPoly_shift ZZUnimodality.clarCoverPairEquiv_marks
+scripts/verify_axioms.sh --profile standard_only Conjectures.ZZUnimodality.BlockGraph.WeightedForestCounterexample ZZBlockGraph.no_positive_weighted_forest_for_hex6 ZZBlockGraph.hex6_zzPoly
+scripts/verify_axioms.sh --profile standard_only Conjectures.ZZUnimodality.HexagonalSystems.HexSystem ZZUnimodality.IsCatacondensedTree.counts ZZUnimodality.catacondensedTree_iff_dual_isTree
+scripts/verify_axioms.sh --profile standard_only Conjectures.ZZUnimodality.HexagonalSystems.RightHalfMonotone ZZUnimodality.right_half_antitone
+```
+
+### SA-M4-W15-MetabolicControlAnalysis-v3
+
+```yaml
+record_id: SA-M4-W15-MetabolicControlAnalysis-v3
+audit_kind: catalog_entry
+entry_id: M4-W15-MetabolicControlAnalysis
+module: FormalChem/Biochemistry/MetabolicControlAnalysis.lean
+watched_files:
+- Chemlib/Kinetics/MassAction.lean
+- FormalChem/Biochemistry/MetabolicControlAnalysis.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 14f1c6b90795e066556b10f9e1c593685c7464dc
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W15-MetabolicControlAnalysis-v2
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.Biochemistry.MetabolicControlAnalysis.massAction_balance
+- FormalChem.Biochemistry.MetabolicControlAnalysis.uniform_activity_balance
+- FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_homogeneous
+- FormalChem.Biochemistry.MetabolicControlAnalysis.flux_homogeneous
+- FormalChem.Biochemistry.MetabolicControlAnalysis.flux_derivative
+- FormalChem.Biochemistry.MetabolicControlAnalysis.differentiated_balance
+- FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_euler
+- FormalChem.Biochemistry.MetabolicControlAnalysis.flux_euler
+- FormalChem.Biochemistry.MetabolicControlAnalysis.flux_summation
+- FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_summation
+- FormalChem.Biochemistry.MetabolicControlAnalysis.flux_connectivity
+- FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_connectivity
+- FormalChem.Biochemistry.MetabolicControlAnalysis.response_factorization
+- FormalChem.Biochemistry.MetabolicControlAnalysis.modelAssumptions_satisfiable
+- FormalChem.Biochemistry.MetabolicControlAnalysis.quadratic_activity_counterexample
+```
+
+- **`checks.symbol`**：`FormalChem/Biochemistry/MetabolicControlAnalysis.lean` 中全部 15 条已登记声明均唯一解析、零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`，覆盖与上游质量作用平衡（`Chemlib/Kinetics/MassAction.lean`）的衔接、均匀活性放缩齐次性（`uniform_activity_balance`、`concentration_homogeneous`、`flux_homogeneous`）、通量与浓度求和及连接定理（`flux_summation`、`concentration_summation`、`flux_connectivity`、`concentration_connectivity`）、参数响应分解（`response_factorization`）、模型非空见证（`modelAssumptions_satisfiable`）及二次活性反例（`quadratic_activity_counterexample`）。
+- **`checks.premises`**：`flux P a := a * P.kinetics (P.state a)`（`MetabolicControlAnalysis.lean:44`）在模型定义中直接采用各反应速率与酶活性成比例的形式，`ModelAssumptions P`（`:56–62`）给出基准点归一化、可微性、局部稳态平衡及约化雅可比单射（`regular`）。`modelAssumptions_satisfiable`（`:249`）提供显式线性通量通路见证，`quadratic_activity_counterexample`（`:287–298`）构造出基准点正则但通量控制系数之和为 `2` 的二次活性入流反例。
+- **`checks.strength`**：**既有 `needs_revision` 已修订通过（`verified_faithful`）**：提交 `14f1c6b9` 在未改动 Lean 源码的前提下修订了 `formalization.yaml:5784`，消除“必要性”措辞偏差，准确表述为“在各反应速率与酶活性成比例的模型假设下证明求和定理，而仅有可微性与正则性不足以保证结论”（并援引 `quadratic_activity_counterexample`）。两位独立审稿人（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均确认完全忠实。
+- **`boundaries`**：本模块刻画归一化非退化基准稳态处的局部一阶灵敏度分析，模型假定反应速率对酶活性成比例；在基准点满足 `g(1) = g'(1) = 1` 的非线性活性律仍可满足求和定理，本模块不宣称线性比例为必要条件。
+- **`evidence`**：目录条目 `M4-W15-MetabolicControlAnalysis`（代谢控制分析：求和与连接定理，领域 `Biochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`14f1c6b90795e066556b10f9e1c593685c7464dc`）上校验认证；两份独立语义复审会话均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Biochemistry.MetabolicControlAnalysis \
+  FormalChem.Biochemistry.MetabolicControlAnalysis.massAction_balance FormalChem.Biochemistry.MetabolicControlAnalysis.uniform_activity_balance FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_homogeneous \
+  FormalChem.Biochemistry.MetabolicControlAnalysis.flux_homogeneous FormalChem.Biochemistry.MetabolicControlAnalysis.flux_derivative FormalChem.Biochemistry.MetabolicControlAnalysis.differentiated_balance \
+  FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_euler FormalChem.Biochemistry.MetabolicControlAnalysis.flux_euler FormalChem.Biochemistry.MetabolicControlAnalysis.flux_summation \
+  FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_summation FormalChem.Biochemistry.MetabolicControlAnalysis.flux_connectivity FormalChem.Biochemistry.MetabolicControlAnalysis.concentration_connectivity \
+  FormalChem.Biochemistry.MetabolicControlAnalysis.response_factorization FormalChem.Biochemistry.MetabolicControlAnalysis.modelAssumptions_satisfiable FormalChem.Biochemistry.MetabolicControlAnalysis.quadratic_activity_counterexample
+```
+
+### SA-M4-W16-MaierSaupeNematic-v3
+
+```yaml
+record_id: SA-M4-W16-MaierSaupeNematic-v3
+audit_kind: catalog_entry
+entry_id: M4-W16-MaierSaupeNematic
+module: FormalChem/PolymerAndSoftMatter/MaierSaupeNematic.lean
+watched_files:
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- FormalChem/PolymerAndSoftMatter/MaierSaupeNematic.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 14f1c6b90795e066556b10f9e1c593685c7464dc
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W16-MaierSaupeNematic-v2
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.modelAssumptions_satisfiable
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.finite_grid_weights
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.exponential_self_consistency
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.isotropic_stationary
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.isotropic_moments
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.spinodal_sign
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.landau_expansion
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.orientational_order
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.prolate_preferred
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.transition_spec
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.coexistence
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.above_transition
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.below_transition
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.equilibrium_jump
+- FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.zero_coupling_flat
+```
+
+- **`checks.symbol`**：`FormalChem/PolymerAndSoftMatter/MaierSaupeNematic.lean` 中全部 15 条已登记声明均唯一解析、零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`，衔接上游 Boltzmann–Gibbs 权重（`Chemlib/StatisticalMechanics/BoltzmannGibbs.lean`），涵盖单轴 Maier–Saupe 配分函数（`partition`、`logPartition`）、Landau 势函数 `potential t x = t * x ^ 2 / 2 - logPartition x`、各向同性矩与展开（`isotropic_moments`、`log_expansion`、`landau_expansion`）、长椭球取向偏好（`prolate_preferred`）、共存与一阶相变序参量跳变（`coexistence`、`equilibrium_jump`）以及零耦合自由能平坦性（`zero_coupling_flat`）。
+- **`checks.premises`**：全部前提显式且具物理含义：无量纲定理 `coexistence` 与 `equilibrium_jump` 基于 `potential t x` 给出，而连接物理自由能的 `modelAssumptions_bridge` 通过 `ModelAssumptions` 显式要求正耦合 `U > 0` 与正热能 `thermal > 0`（与 `U = 0` 处的 `zero_coupling_flat` 形成对照）；取向平均采用 `u = |cos θ|` 上的 `axisMeasure := volume.restrict (Ioc 0 1)`（`MaierSaupeNematic.lean:28`）与偶函数 `P_2(u) = (3 u^2 - 1)/2`，给出精确导数 `(log Z)'(0) = 0`、`(log Z)''(0) = 1/5`、`(log Z)'''(0) = 2/35`（`MaierSaupeNematic.lean:95–103`），从而在 `log Z` 中给出三次 Taylor 项 `+1/105 * x^3`（`:152–159`），在 `potential t x` 中给出 `-1/105 * x^3`（`:161–166`）。
+- **`checks.strength`**：**既有 `needs_revision` 已修订通过（`verified_faithful`）**：提交 `14f1c6b9` 在未改动 Lean 源码的前提下更新了 `formalization.yaml:6191`，明确区分第三累积量 `κ_3 = (log Z)'''(0) = 2/35`、`log Z` 的三次 Taylor 系数 `+κ_3 / 3! = +1/105` 以及 `potential t x = t x^2 / 2 - log Z(x)` 的 Landau 展开三次项系数 `-κ_3 / 3! = -1/105`。两位独立审稿人（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均确认数值与符号完全一致。
+- **`boundaries`**：本模块为球面上仅含 `P_2` 四极耦合的平均场单轴 Maier–Saupe 理论，不包含空间涨落、双轴序参量或更高阶 Legendre 相互作用。
+- **`evidence`**：目录条目 `M4-W16-MaierSaupeNematic`（向列相变的 Maier–Saupe 理论，领域 `PolymerAndSoftMatter`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`14f1c6b90795e066556b10f9e1c593685c7464dc`）上校验认证；两份独立语义复审会话均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.PolymerAndSoftMatter.MaierSaupeNematic \
+  FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.modelAssumptions_satisfiable FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.finite_grid_weights FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.exponential_self_consistency \
+  FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.isotropic_stationary FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.isotropic_moments FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.spinodal_sign \
+  FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.landau_expansion FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.orientational_order FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.prolate_preferred \
+  FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.transition_spec FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.coexistence FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.above_transition \
+  FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.below_transition FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.equilibrium_jump FormalChem.PolymerAndSoftMatter.MaierSaupeNematic.zero_coupling_flat
+```
+
+### SA-M4-W17-WulffConstruction-v3
+
+```yaml
+record_id: SA-M4-W17-WulffConstruction-v3
+audit_kind: catalog_entry
+entry_id: M4-W17-WulffConstruction
+module: FormalChem/MaterialsAndSolidState/WulffConstruction.lean
+watched_files:
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- FormalChem/MaterialsAndSolidState/WulffConstruction.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 14f1c6b90795e066556b10f9e1c593685c7464dc
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W17-WulffConstruction-v2
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_eq_iInter
+- FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_convex
+- FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_ball_bounds
+- FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_isCompact
+- FormalChem.MaterialsAndSolidState.WulffConstruction.support_le_energy
+- FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_support_envelope
+- FormalChem.MaterialsAndSolidState.WulffConstruction.contact_iff_support_eq
+- FormalChem.MaterialsAndSolidState.WulffConstruction.inactive_orientation_absent
+- FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_scale
+- FormalChem.MaterialsAndSolidState.WulffConstruction.facet_distance_ratio
+- FormalChem.MaterialsAndSolidState.WulffConstruction.isotropic_wulff
+- FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_surfaceEnergy
+- FormalChem.MaterialsAndSolidState.WulffConstruction.fixedVolume_surfaceEnergy_min
+- FormalChem.MaterialsAndSolidState.WulffConstruction.orthorhombic_fixedVolume_min
+- FormalChem.MaterialsAndSolidState.WulffConstruction.model_exists
+```
+
+- **`checks.symbol`**：`FormalChem/MaterialsAndSolidState/WulffConstruction.lean` 中全部 15 条已登记声明均唯一解析、零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`，覆盖三维 Wulff 形状的凸性与紧性（`wulff_convex`、`wulff_isCompact`）、支撑函数包络（`wulff_support_envelope`）、严格支撑间隙排除接触与平面晶面（`inactive_orientation_absent`）、晶面距离比定律（`facet_distance_ratio`）、各向同性球极限（`isotropic_wulff`）、正交盒无条件定体积最小化（`orthorhombic_fixedVolume_min`）、一般条件定体积最小化（`fixedVolume_surfaceEnergy_min`）以及模型非空见证（`model_exists`），上游依赖为 `Chemlib/Thermodynamics/GibbsDuhem.lean`。
+- **`checks.premises`**：`ModelAssumptions γ` 要求单位方向上的表面能密度严格为正且有界，由 `model_exists` 构造性见证。`inactive_orientation_absent`（`WulffConstruction.lean:213–217`）在严格支撑间隙 `support (wulff γ) n < γ n` 下证明 `contact γ n = ∅ ∧ (Continuous γ → ¬ HasFacet (wulff γ) n)`。一般定体积极小性（`fixedVolume_surfaceEnergy_min`，`:303–308`）显式以经典凸几何输入 `BrunnMinkowski (wulff f) (wulff γ)` 与 `HasAreaVariation` 为前提。
+- **`checks.strength`**：**既有 `needs_revision` 已修订通过（`verified_faithful`）**：提交 `14f1c6b9` 在未改动 Lean 源码的前提下修订了 `formalization.yaml:6515`，将不准确的“连续表面能密度下不存在非活性取向”替换为 `inactive_orientation_absent` 的精确结论：严格支撑间隙排除接触，且当 `γ` 连续时排除该法向的平面晶面。两位独立审稿人（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均确认全部 15 条声明表述忠实。
+- **`boundaries`**：本模块刻画零温定体积下的热力学平衡晶体形状。一般定体积最小化（`fixedVolume_surfaceEnergy_min`）显式依赖于针对 Wulff 表示体（满足 `ModelAssumptions f` 的 `wulff f`）的外部 `BrunnMinkowski` 与 `HasAreaVariation` 前提，而无条件定体积定理（`orthorhombic_fixedVolume_min`）限于坐标轴对齐的正交盒；上述边界均已在 `formalization.yaml:6515` 与模块注释中公开说明。
+- **`evidence`**：目录条目 `M4-W17-WulffConstruction`（平衡晶体形状的 Wulff 构造，领域 `MaterialsAndSolidState`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`14f1c6b90795e066556b10f9e1c593685c7464dc`）上校验认证；两份独立语义复审会话均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.WulffConstruction \
+  FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_eq_iInter FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_convex FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_ball_bounds \
+  FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_isCompact FormalChem.MaterialsAndSolidState.WulffConstruction.support_le_energy FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_support_envelope \
+  FormalChem.MaterialsAndSolidState.WulffConstruction.contact_iff_support_eq FormalChem.MaterialsAndSolidState.WulffConstruction.inactive_orientation_absent FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_scale \
+  FormalChem.MaterialsAndSolidState.WulffConstruction.facet_distance_ratio FormalChem.MaterialsAndSolidState.WulffConstruction.isotropic_wulff FormalChem.MaterialsAndSolidState.WulffConstruction.wulff_surfaceEnergy \
+  FormalChem.MaterialsAndSolidState.WulffConstruction.fixedVolume_surfaceEnergy_min FormalChem.MaterialsAndSolidState.WulffConstruction.orthorhombic_fixedVolume_min FormalChem.MaterialsAndSolidState.WulffConstruction.model_exists
+```
+
+### SA-M5-W25-CaratheodoryIntegrability-v2
+
+```yaml
+record_id: SA-M5-W25-CaratheodoryIntegrability-v2
+audit_kind: catalog_entry
+entry_id: M5-W25-CaratheodoryIntegrability
+module: FormalChem/Thermodynamics/CaratheodoryIntegrability.lean
+watched_files:
+- FormalChem/Thermodynamics/CaratheodoryIntegrability.lean
+- FormalChem/Thermodynamics/ClausiusInequality.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 14f1c6b90795e066556b10f9e1c593685c7464dc
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W25-CaratheodoryIntegrability-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 47
+audited_declarations:
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.hasIntegratingFactor_univ_iff
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.entropy_const_of_leg
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.entropy_const_of_reachable
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.inaccessible_of_integratingFactor
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.exactForm_inaccessible
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.dX_apply
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.dY_apply
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.dZ_apply
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.darboux_apply
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.reachable_nhds_of_obstruction_ne_zero
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.reachable_open_of_obstruction_ne_zero
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.frobeniusObstruction_eq_zero_of_inaccessible
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.darboux_affineLeg
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.darboux_reachable
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.darboux_not_inaccessible
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.C1_darboux
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.C2_darboux
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.C3_darboux
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.hasFDerivAt_dY
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.fderiv_C1_darboux
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.darboux_obstruction
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.dX2_apply
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.dY2_apply
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.idealGasEntropy_hasFDerivAt
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.idealGasHeat_eq_temperature_smul_fderiv
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.idealGas_integratingFactor
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.exact_integratingFactor
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.separable_integratingFactor
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.exists_integratingFactor_separable
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.integratingFactor_reparam
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.projThetaS1_apply
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.projThetaS2_apply
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.C1_composite
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.C2_composite
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.C3_composite
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.dxf_C2_composite
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.dxf_C3_composite
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.composite_obstruction
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.composite_integrable_iff
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.composite_ratio_deriv_zero_iff
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.composite_obstruction_zero_iff_ratio_deriv_zero
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.sep_partial
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.composite_separated_integrable
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.composite_entropy_affine_unique
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.clausius_cycle_zero_iff_entropy_closed
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.clausius_reversible_cycle_zero
+- FormalChem.Thermodynamics.CaratheodoryIntegrability.clausius_entropy_closed_of_reversible
+```
+
+- **`checks.symbol`**：`FormalChem/Thermodynamics/CaratheodoryIntegrability.lean` 中全部 47 条已登记声明均唯一解析、零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`，且可执行 Lean 代码与父提交 `8f2970f7` 逐字节一致（仅修订 `:872–882, 984–988` 两处文档注释）。全模块涵盖显式谓词 `AdiabaticLeg` / `CaratheodoryInaccessible` / `HasIntegratingFactor`、正向不可达定理（`inaccessible_of_integratingFactor`，`:146–148`）、三维 Frobenius 必要条件（`frobeniusObstruction_eq_zero_of_inaccessible`，`:642`）及其与非不可达 Darboux 接触形式的对比、特殊形式积分因子构造（`idealGas_integratingFactor`、`exact_integratingFactor`、`separable_integratingFactor`、`exists_integratingFactor_separable`，`:805–841`）、复合系统障碍刻画与仿射唯一性（`composite_obstruction_zero_iff_ratio_deriv_zero`、`composite_separated_integrable`、`composite_entropy_affine_unique`，`:965–1015`）以及与 `FormalChem/Thermodynamics/ClausiusInequality.lean` 的 Clausius 可逆循环衔接。
+- **`checks.premises`**：全部前提显式且非空：`HasIntegratingFactor ω T S`（`:96–103`）要求 `T` 处处非零、`S` 可微且 `ω = T • fderiv ℝ S`；`inaccessible_of_integratingFactor` 另需 `fderiv ℝ S p ≠ 0`；`composite_obstruction_zero_iff_ratio_deriv_zero` 在 `T₂ (x.1, x.2.2) ≠ 0` 处成立；`composite_separated_integrable` 对给定可微公有温标分离形式 `Tᵢ = t(θ) fᵢ(Sᵢ)` 证明处处 `Obstruction = 0`（明确仅将 `t ≠ 0` 限定于选取 `T = t(θ)` 本身作处处非零积分因子的情形，不将其夸大为存在任意积分因子的必要条件）；`composite_entropy_affine_unique` 显式给定正温标 `t, u` 与满足 `u θ * deriv F s = t θ ∧ u θ * deriv G s = t θ` 的可微子系统校准函数 `F, G`。
+- **`checks.strength`**：**既有 `needs_revision` 已修订通过（`verified_faithful`）**：提交 `14f1c6b9` 同步收窄了 `formalization.yaml:9737,9743`、`docs/domains/Thermodynamics.md:27` 与 `CaratheodoryIntegrability.lean:872–882, 984–988` 文档注释，去除一般 `(T, S)` 局部存在性宣称，清晰区分 `Ω = 0 ↔ ∂_θ(T₁/T₂) = 0` 与由给定分离形式导出 `Ω = 0` 的方向，将 `t ≠ 0` 精确限定于取 `T = t(θ)` 作非零积分因子，并补全 `composite_entropy_affine_unique` 的可加熵坐标与逐坐标校准等式。两位独立审稿人（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均确认完全准确。
+- **`boundaries`**：局部 Carathéodory 范围边界（已在 `formalization.yaml:9743` 与源码注释中显式披露）：本模块证明正向命题（`HasIntegratingFactor` 与 `dS(p) ≠ 0 ⇒ CaratheodoryInaccessible`）、三维 `C¹` Frobenius 必要条件（`Ω = 0`）、特殊形式积分因子构造、复合系统障碍刻画（`Ω = 0 ↔ ∂_θ(T₁/T₂) = 0`）、反向可分离蕴含零障碍（`Tᵢ = t(θ) fᵢ(Sᵢ) ⇒ Ω = 0`）、校准可加熵坐标下的条件仿射唯一性及 Clausius 循环联系；**不**证明对任意正则二维/三维 Pfaffian 形式仅由不可达性导出局部 `(T, S)` 的存在性，亦未证明正向分离 `Ω = 0 ⇒ Tᵢ = t(θ) fᵢ(Sᵢ)`。
+- **`evidence`**：目录条目 `M5-W25-CaratheodoryIntegrability`（Carathéodory 可积性：三维 Frobenius 必要条件、特殊形式积分因子与复合系统障碍/唯一性，领域 `Thermodynamics`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`14f1c6b90795e066556b10f9e1c593685c7464dc`）上校验认证；两份独立语义复审会话均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.CaratheodoryIntegrability \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.hasIntegratingFactor_univ_iff FormalChem.Thermodynamics.CaratheodoryIntegrability.entropy_const_of_leg FormalChem.Thermodynamics.CaratheodoryIntegrability.entropy_const_of_reachable \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.inaccessible_of_integratingFactor FormalChem.Thermodynamics.CaratheodoryIntegrability.exactForm_inaccessible FormalChem.Thermodynamics.CaratheodoryIntegrability.dX_apply \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.dY_apply FormalChem.Thermodynamics.CaratheodoryIntegrability.dZ_apply FormalChem.Thermodynamics.CaratheodoryIntegrability.darboux_apply \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.reachable_nhds_of_obstruction_ne_zero FormalChem.Thermodynamics.CaratheodoryIntegrability.reachable_open_of_obstruction_ne_zero FormalChem.Thermodynamics.CaratheodoryIntegrability.frobeniusObstruction_eq_zero_of_inaccessible \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.darboux_affineLeg FormalChem.Thermodynamics.CaratheodoryIntegrability.darboux_reachable FormalChem.Thermodynamics.CaratheodoryIntegrability.darboux_not_inaccessible \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.C1_darboux FormalChem.Thermodynamics.CaratheodoryIntegrability.C2_darboux FormalChem.Thermodynamics.CaratheodoryIntegrability.C3_darboux \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.hasFDerivAt_dY FormalChem.Thermodynamics.CaratheodoryIntegrability.fderiv_C1_darboux FormalChem.Thermodynamics.CaratheodoryIntegrability.darboux_obstruction \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.dX2_apply FormalChem.Thermodynamics.CaratheodoryIntegrability.dY2_apply FormalChem.Thermodynamics.CaratheodoryIntegrability.idealGasEntropy_hasFDerivAt \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.idealGasHeat_eq_temperature_smul_fderiv FormalChem.Thermodynamics.CaratheodoryIntegrability.idealGas_integratingFactor FormalChem.Thermodynamics.CaratheodoryIntegrability.exact_integratingFactor \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.separable_integratingFactor FormalChem.Thermodynamics.CaratheodoryIntegrability.exists_integratingFactor_separable FormalChem.Thermodynamics.CaratheodoryIntegrability.integratingFactor_reparam \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.projThetaS1_apply FormalChem.Thermodynamics.CaratheodoryIntegrability.projThetaS2_apply FormalChem.Thermodynamics.CaratheodoryIntegrability.C1_composite \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.C2_composite FormalChem.Thermodynamics.CaratheodoryIntegrability.C3_composite FormalChem.Thermodynamics.CaratheodoryIntegrability.dxf_C2_composite \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.dxf_C3_composite FormalChem.Thermodynamics.CaratheodoryIntegrability.composite_obstruction FormalChem.Thermodynamics.CaratheodoryIntegrability.composite_integrable_iff \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.composite_ratio_deriv_zero_iff FormalChem.Thermodynamics.CaratheodoryIntegrability.composite_obstruction_zero_iff_ratio_deriv_zero FormalChem.Thermodynamics.CaratheodoryIntegrability.sep_partial \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.composite_separated_integrable FormalChem.Thermodynamics.CaratheodoryIntegrability.composite_entropy_affine_unique FormalChem.Thermodynamics.CaratheodoryIntegrability.clausius_cycle_zero_iff_entropy_closed \
+  FormalChem.Thermodynamics.CaratheodoryIntegrability.clausius_reversible_cycle_zero FormalChem.Thermodynamics.CaratheodoryIntegrability.clausius_entropy_closed_of_reversible
+```
+
+### SA-M5-W28-DegeneratePerturbation-v3
+
+```yaml
+record_id: SA-M5-W28-DegeneratePerturbation-v3
+audit_kind: catalog_entry
+entry_id: M5-W28-DegeneratePerturbation
+module: FormalChem/QuantumChemistry/DegeneratePerturbation.lean
+watched_files:
+- Chemlib/QuantumChemistry/PerturbationSeries.lean
+- FormalChem/QuantumChemistry/DegeneratePerturbation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 14f1c6b90795e066556b10f9e1c593685c7464dc
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W28-DegeneratePerturbation-v2
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 14
+audited_declarations:
+- FormalChem.QuantumChemistry.DegeneratePerturbation.compression_symmetric
+- FormalChem.QuantumChemistry.DegeneratePerturbation.differentiated_eigenbranch
+- FormalChem.QuantumChemistry.DegeneratePerturbation.secular_eigenvector
+- FormalChem.QuantumChemistry.DegeneratePerturbation.complementary_equation
+- FormalChem.QuantumChemistry.DegeneratePerturbation.adapted_basis
+- FormalChem.QuantumChemistry.DegeneratePerturbation.secular_determinant
+- FormalChem.QuantumChemistry.DegeneratePerturbation.secular_basis_invariance
+- FormalChem.QuantumChemistry.DegeneratePerturbation.simple_shift_phase
+- FormalChem.QuantumChemistry.DegeneratePerturbation.complementary_basis
+- FormalChem.QuantumChemistry.DegeneratePerturbation.second_order
+- FormalChem.QuantumChemistry.DegeneratePerturbation.split_first_order
+- FormalChem.QuantumChemistry.DegeneratePerturbation.two_orbital_states
+- FormalChem.QuantumChemistry.DegeneratePerturbation.two_orbital_determinant
+- FormalChem.QuantumChemistry.DegeneratePerturbation.two_orbital_splitting
+```
+
+- **`checks.symbol`**：`FormalChem/QuantumChemistry/DegeneratePerturbation.lean` 中全部 14 条已登记声明均唯一解析、零 `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`，且可执行 Lean 代码与父提交 `8f2970f7` 逐字节一致（仅修订文件头 `:6–16` 文档注释）。模块在有限维复内积空间上形式化简并 Rayleigh–Schrödinger 微扰理论（`secular_eigenvector`、`complementary_basis`、`second_order`、`split_first_order` 及投影/压缩引理），上游依赖为 `Chemlib/QuantumChemistry/PerturbationSeries.lean`。
+- **`checks.premises`**：环境空间（`DegeneratePerturbation.lean:27`）明确声明 `[NormedAddCommGroup X] [InnerProductSpace ℂ X] [FiniteDimensional ℂ X]`，三条主定理的前提分工清晰：（1）`secular_eigenvector`（`:82–86`）要求 `H` 对称、给定在 `0` 处可微的能量与态本征分支及 `state 0 ≠ 0`（不要求 `V` 对称或态在 `0` 处 `C¹`）；（2）`complementary_basis`（`:184–188`）仅要求 `H` 对称，不依赖 `Eigenbranch` 或 `V`，构造正交补空间特征基并保证非零分母 `level i ≠ base`；（3）`second_order`（`:294–303`）要求 `H` 与 `V` 均对称、能量在 `0` 处可微、态满足 `ContDiffAt ℝ 1 state 0`、初态归一化 `‖state 0‖ = 1` 及配套正交补特征基。
+- **`checks.strength`**：**既有 `needs_revision` 已修订通过（`verified_faithful`）**：提交 `14f1c6b9` 同步修订了 `FormalChem/QuantumChemistry/DegeneratePerturbation.lean:6–16`（纯注释改动）与 `formalization.yaml:10651`，准确限定为有限维复内积空间，并逐项对齐 `secular_eigenvector`、`complementary_basis` 与 `second_order` 三者的对称性、正则性与归一化前提。两位独立审稿人（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均确认完全一致。
+- **`boundaries`**：本模块工作在有限维复内积空间并假定给定可微/`C¹` 本征分支（`Eigenbranch`）；解析本征分支的存在性（Rellich–Kato 微扰定理）及无穷维 Hilbert 空间上的无界算子不在本模块范围内。
+- **`evidence`**：目录条目 `M5-W28-DegeneratePerturbation`（简并微扰理论与久期方程，领域 `QuantumChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`14f1c6b90795e066556b10f9e1c593685c7464dc`）上校验认证；两份独立语义复审会话均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.DegeneratePerturbation \
+  FormalChem.QuantumChemistry.DegeneratePerturbation.compression_symmetric FormalChem.QuantumChemistry.DegeneratePerturbation.differentiated_eigenbranch FormalChem.QuantumChemistry.DegeneratePerturbation.secular_eigenvector \
+  FormalChem.QuantumChemistry.DegeneratePerturbation.complementary_equation FormalChem.QuantumChemistry.DegeneratePerturbation.adapted_basis FormalChem.QuantumChemistry.DegeneratePerturbation.secular_determinant \
+  FormalChem.QuantumChemistry.DegeneratePerturbation.secular_basis_invariance FormalChem.QuantumChemistry.DegeneratePerturbation.simple_shift_phase FormalChem.QuantumChemistry.DegeneratePerturbation.complementary_basis \
+  FormalChem.QuantumChemistry.DegeneratePerturbation.second_order FormalChem.QuantumChemistry.DegeneratePerturbation.split_first_order FormalChem.QuantumChemistry.DegeneratePerturbation.two_orbital_states \
+  FormalChem.QuantumChemistry.DegeneratePerturbation.two_orbital_determinant FormalChem.QuantumChemistry.DegeneratePerturbation.two_orbital_splitting
+```

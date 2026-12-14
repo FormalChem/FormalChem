@@ -869,10 +869,17 @@ theorem integratingFactor_reparam {ω : OneForm E} {T₁ T₂ S₁ : E → ℝ} 
 
 Two systems sharing an empirical temperature `θ` have joint heat form
 `δQ = T₁(θ,S₁) dS₁ + T₂(θ,S₂) dS₂` on `ℝ³` with coordinates `(θ, S₁, S₂)`.
-Its Frobenius obstruction is `T₂ ∂_θ T₁ - T₁ ∂_θ T₂`, which vanishes exactly when
-`T₁/T₂` is independent of `θ`. Then each factor separates as `Tᵢ = t(θ) fᵢ(Sᵢ)`:
-the empirical temperature enters only through the universal absolute temperature
-`t(θ)`, unique up to a positive multiplicative scale. -/
+Its Frobenius obstruction is `T₂ ∂_θ T₁ - T₁ ∂_θ T₂`, which at points with
+`T₂ ≠ 0` vanishes iff `∂_θ (T₁ / T₂) = 0` (`composite_obstruction_zero_iff_ratio_deriv_zero`).
+Conversely, supplied common-scale separable factors `Tᵢ = t(θ) fᵢ(Sᵢ)` have
+vanishing Frobenius obstruction everywhere (`composite_separated_integrable`;
+using the given scale `T = t(θ)` itself as a nowhere-vanishing integrating
+factor on a domain additionally requires `t ≠ 0` there). In calibrated additive
+entropy coordinates, given two
+positive temperature scales `t, u` and differentiable subsystem calibrations
+`F, G` satisfying `∀ θ s, u θ * deriv F s = t θ ∧ u θ * deriv G s = t θ`,
+the scale ratio is constant and the additive entropies are affine-related
+(`composite_entropy_affine_unique`). -/
 
 /-- Projection `(θ, S₁, S₂) ↦ (θ, S₁)`. -/
 def projThetaS1 : P3 →L[ℝ] P2 := dX.prod dY
@@ -974,9 +981,11 @@ theorem sep_partial (t f : ℝ → ℝ) (ht : Differentiable ℝ t) (hf : Differ
   show t a * (deriv f b * (0 : ℝ)) + f b * (deriv t a * 1) = deriv t a * f b
   ring
 
-/-- **Separability yields a universal absolute temperature.** If both factors
-separate as `Tᵢ(θ, Sᵢ) = t(θ) fᵢ(Sᵢ)` with a common `t`, the composite form is
-integrable everywhere: `t(θ)` is the absolute temperature shared by both systems. -/
+/-- **Separability forces vanishing Frobenius obstruction.** If both factors
+separate as `Tᵢ(θ, Sᵢ) = t(θ) fᵢ(Sᵢ)` with a common differentiable `t`, the
+composite form's Frobenius obstruction vanishes everywhere (using the given
+scale `T = t(θ)` itself as a nowhere-vanishing integrating factor on a domain
+additionally requires `t ≠ 0` on that domain). -/
 theorem composite_separated_integrable (t f₁ f₂ : ℝ → ℝ)
     (ht : Differentiable ℝ t) (hf₁ : Differentiable ℝ f₁) (hf₂ : Differentiable ℝ f₂) (x : P3) :
     Obstruction (compositeForm (fun p => t p.1 * f₁ p.2) (fun p => t p.1 * f₂ p.2)) x = 0 := by
