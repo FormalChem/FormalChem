@@ -11,15 +11,15 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
    - `infrastructure_module`: audits an unregistered foundational dependency module (`entry_id: null`, e.g., `ChemPaperLib/Foundations/Premises.lean`). Infrastructure records live in their own section at the end of this document and are **never** counted in the `proved` coverage numerator or denominator.
 2. **Append-only versioning (`record_id`)**:
    - Catalog records use `SA-<entry_id>-v<n>` and infrastructure records use `SA-INFRA-<Module>-v<n>`. Existing records are **never edited in place**.
-   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. Starting at `v0.5.0` (migration commit `59f2109f4c61c52f5e3d5be3102707cbade25d00`), **`scripts/check_repo.py` (`scripts/audit.py`) machine-verifies this ledger in CI** (checking `SA-MIGRATION-v05`, byte-identical preservation of all 319 prior YAML blocks, EN/zh-CN YAML parity, Category C-2 manifest delta, and zero-stale watched-file replay across both repositories). The Coverage Summary below is evaluated at **`51a94198b640658185770b8952a129af34107c2b`** (with the pre-split `a6f0e447` totals preserved clearly as a historical snapshot).
+   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. Starting at `v0.5.0` (migration commit `59f2109f4c61c52f5e3d5be3102707cbade25d00`), **`scripts/check_repo.py` (`scripts/audit.py`) machine-verifies this ledger in CI** (checking `SA-MIGRATION-v05`, byte-identical preservation of all 319 prior YAML blocks, EN/zh-CN YAML parity, Category C-2 manifest delta, and zero-stale watched-file replay across both repositories). The Coverage Summary below is evaluated at **`e026ef25f9dd85b5f789b6a0e67d4844372c9755`** (with the pre-split `a6f0e447` totals preserved clearly as a historical snapshot).
 3. **Dual-condition staleness invalidation rules**:
    - Under these rules, a latest record becomes `stale` (and is removed from the `current` passing numerator upon recomputation) if **either**:
      1. **Watched-file diff**: `git diff --name-only <audited_commit>..HEAD -- <watched_files>` is non-empty (modulo the bounded deterministic `v0.5.0` migration replay anchored by `SA-MIGRATION-v05` for pre-split records); **or**
      2. **Declaration-set drift** (mandatory for `catalog_entry`): the entry's `verified_declarations` fully qualified name (FQN) set in `formalization.yaml` at `HEAD` differs by any addition, deletion, or rename from the record's frozen `audited_declarations` snapshot (mapped via `catalog/v05_fqn_map.json` for pre-split records).
-   - **Snapshot non-staleness check (`51a94198` / `SA-MIGRATION-v05`)**: Across all **34** retained active catalog records in `FormalChem/FormalChem` (25 pre-split + 9 post-migration link-relocation refreshes at `51a94198`) and all **127** transferred records (`126` catalog + `SA-INFRA-Premises-v2`) now maintained in [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0) (`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`), `scripts/check_repo.py` verifies **0 `stale`** (`Audit: 127 transferred, 34 local, 9 post-migration, 0 stale`). All **167** prior superseded records remain preserved verbatim as `superseded`. (Historical pre-split note at `a6f0e447`: for `M4-A6` [`Papers/NH3SynthesisMechanisms`], `watched_files` tracks the 18 suite files from `32cb8005`; the subsequent `README.zh-CN.md` and `paper/*` manuscript introduced in PR #71 await a dedicated manuscript audit.)
+   - **Snapshot non-staleness check (`e026ef25` / `SA-MIGRATION-v05`)**: Across all **35** retained active catalog records in `FormalChem/FormalChem` (25 pre-split + 9 post-migration link-relocation refreshes at `51a94198` + 1 post-`v0.5.0` full `v1` audit `SA-M4-A7-v1` at `e026ef25`) and all **127** transferred records (`126` catalog + `SA-INFRA-Premises-v2`) now maintained in [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0) (`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`), `scripts/check_repo.py` verifies **0 `stale`** (`Audit: 127 transferred, 35 local, 10 post-migration, 0 stale`). All **167** prior superseded records remain preserved verbatim as `superseded`. (Historical pre-split note at `a6f0e447`: for `M4-A6` [`Papers/NH3SynthesisMechanisms`], `watched_files` tracks the 18 suite files from `32cb8005`; the subsequent `README.zh-CN.md` and `paper/*` manuscript introduced in PR #71 await a dedicated manuscript audit.)
 4. **Dual-blind reconciliation and read-only audit boundary**:
-   - Every audited object was reviewed independently without cross-reading by two heterogeneous models (**Claude Opus 5.5** and **GPT-6.2-Astra**) at its recorded `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`, `77c4469cf3285981e6071408a87be529886de6ec`, `620b4b4ba67f82766f1aef1448e9a852e3248c7c`, `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`, `32cb800535f7c9bd7d490d3f010ecb3dfa157940`, `0bedb18d6cedbf4528bdcb960b84d7171f237ed8`, or `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`).
-   - Each record prints both individual verdicts verbatim (`auditors.claude_opus_5_5`, `auditors.gpt_6_2_astra`) and computes the conservative joint `verdict` as the stricter of the two (`needs_revision` > `verified_with_caveats` > `verified_faithful`).
+   - Every audited object was reviewed independently without cross-reading by two heterogeneous models from distinct model families (e.g., **Claude Opus 5.5** + **GPT-6.2-Astra** for pre-`v0.5.0` and link-relocation records, or **Gemini 4 Neon** + **GPT-6.2-Astra** for post-`v0.5.0` audits such as `SA-M4-A7-v1`) at its recorded `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`, `77c4469cf3285981e6071408a87be529886de6ec`, `620b4b4ba67f82766f1aef1448e9a852e3248c7c`, `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`, `32cb800535f7c9bd7d490d3f010ecb3dfa157940`, `0bedb18d6cedbf4528bdcb960b84d7171f237ed8`, `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`, `51a94198b640658185770b8952a129af34107c2b`, or `e026ef25f9dd85b5f789b6a0e67d4844372c9755`).
+   - Each record prints both individual verdicts verbatim (e.g., `auditors.claude_opus_5_5` or `auditors.gemini_4_neon` paired with `auditors.gpt_6_2_astra`) and computes the conservative joint `verdict` as the stricter of the two (`needs_revision` > `verified_with_caveats` > `verified_faithful`).
    - For all registered `catalog_entry` records, the `standard_only` axiom profile is certified by repository CI on `audited_commit` (`scripts/check_repo.py` → `scripts/verify_axioms.sh`). None of the blind semantic review sessions rebuilt the repository or re-ran `scripts/verify_axioms.sh`; during the initial pilot (5 entries + `Foundations/Premises.lean`), the GPT-6.2-Astra session additionally ran read-only `lean --stdin` `#print axioms` queries and a `Lean.collectAxioms` scan across all 108 constants in `ChemPaperLib.Foundations.Premises` (all 6 invocations exited `0` with axiom union `{propext, Classical.choice, Quot.sound}`).
 5. **Standing `watched_files` and admission policy**:
    - **Suite-local `watched_files` scope**: `watched_files` tracks only module- or suite-local Lean sources, direct internal Lean dependencies, suite-local documentation and manuscripts (`.md`, `.tex`, local manifests/scripts), and pinned toolchain manifests (`lake-manifest.json`, `lean-toolchain`). Repository-wide generated or aggregate indexes (`PAPERS.md`, `PAPERS.zh-CN.md`, `README.md`, `README.zh-CN.md`, `PROOFS.md`, `STATEMENTS.md`, `docs/domains.md`) are excluded so unrelated catalog edits do not trigger false staleness; declaration-set drift remains enforced against `formalization.yaml` (`verified_declarations`).
@@ -27,32 +27,32 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
 
 ## Coverage Summary
 
-At **`v0.5.0`** (evaluated at **`51a94198`**, following the two-repository split at `59f2109f` and [`SA-MIGRATION-v05`](#sa-migration-v05)), the 136 audited core modules (**126** catalog entries / **2,300** theorems, **100.0% passing**, plus `SA-INFRA-Premises-v2`) moved upstream to [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/SEMANTIC_AUDIT.md) (`bfd1d9fc`). Within **`FormalChem/FormalChem`** (`formalization.yaml`, **400** `proved` entries / **8,762** registered declarations), retained semantic audit coverage stands at **34 / 400 (8.5%)** `proved` entries covering **1,350 / 8,762 (15.4%)** registered declarations (**27** passing, **7** unresolved `needs_revision` preserved strictly without clearing, **0** `stale`, **366** `pending`; newly added paper suite `M4-A7` [`Papers/NH3SynthesisDeepTheory/`, 36 decls] remains explicitly unaudited pending an independent dual-blind `v1` review).
+At **`v0.5.0`** (evaluated at **`e026ef25`**, following the two-repository split at `59f2109f` and [`SA-MIGRATION-v05`](#sa-migration-v05)), the 136 audited core modules (**126** catalog entries / **2,300** theorems, **100.0% passing**, plus `SA-INFRA-Premises-v2`) moved upstream to [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/SEMANTIC_AUDIT.md) (`bfd1d9fc`). Within **`FormalChem/FormalChem`** (`formalization.yaml`, **400** `proved` entries / **8,762** registered declarations), retained semantic audit coverage stands at **35 / 400 (8.8%)** `proved` entries covering **1,386 / 8,762 (15.8%)** registered declarations (**27** passing, **8** unresolved `needs_revision` preserved strictly without clearing—including [`SA-M4-A7-v1`](#sa-m4-a7-v1) for `M4-A7` [`Papers/NH3SynthesisDeepTheory/`, 36 decls]—**0** `stale`, **365** `pending`, and **8 / 8 (100.0%)** `paper` suites audited).
 
-| Metric (`FormalChem/FormalChem`, post-split at `51a94198`) | Count | Share | Notes |
+| Metric (`FormalChem/FormalChem`, post-split at `e026ef25`) | Count | Share | Notes |
 |---|---:|---:|---|
 | Platform `proved` catalog denominator | **400** | 100.0% | 377 `core_library` (`FormalChem/*`) + 14 `conjecture` + 8 `paper` (incl. `M4-A7`) + 1 `comparator` (8,762 registered declarations) |
-| Platform `proved` entries audited (retained, non-stale at `51a94198`) | **34** | **8.5%** | **27** passing + **7** `needs_revision` (**0** `stale`) |
-| Registered declarations audited (34 retained entries) | **1,350** | **15.4%** | 966 `conjecture` + 115 `paper` + 269 `core_library`; 100% FQN-matched to `formalization.yaml` |
-| `current` passing (`verified_faithful` + `verified_with_caveats`) | **27** | **79.4%** of audited (6.8% of platform) | **10** `verified_faithful` + **17** `verified_with_caveats` |
-| `needs_revision` (current, excluded from passing numerator) | **7** | **20.6%** of audited | 5 incubation `core_library` + 1 `paper` (`M1-A1`) + 1 `conjecture` (`Conjecture-Clar-ZZ-Unimodality`); preserved untouched |
-| `pending` (remaining unaudited platform `proved` entries) | **366** | **91.5%** | 364 incubation `core_library` + 1 `paper` (`M4-A7`, awaiting independent `v1` audit) + 1 `comparator` (`M1-GAC-Comparator`) |
+| Platform `proved` entries audited (retained, non-stale at `e026ef25`) | **35** | **8.8%** | **27** passing + **8** `needs_revision` (**0** `stale`) |
+| Registered declarations audited (35 retained entries) | **1,386** | **15.8%** | 966 `conjecture` + 151 `paper` + 269 `core_library`; 100% FQN-matched to `formalization.yaml` |
+| `current` passing (`verified_faithful` + `verified_with_caveats`) | **27** | **77.1%** of audited (6.8% of platform) | **10** `verified_faithful` + **17** `verified_with_caveats` |
+| `needs_revision` (current, excluded from passing numerator) | **8** | **22.9%** of audited | 5 incubation `core_library` + 2 `paper` (`M1-A1`, `M4-A7`) + 1 `conjecture` (`Conjecture-Clar-ZZ-Unimodality`); preserved untouched |
+| `pending` (remaining unaudited platform `proved` entries) | **365** | **91.2%** | 364 incubation `core_library` + 1 `comparator` (`M1-GAC-Comparator`); **0 `paper` pending** |
 | `partial_scope` | **0** | 0.0% | None |
-| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (`Audit: 127 transferred, 34 local, 9 post-migration, 0 stale`) |
+| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (`Audit: 127 transferred, 35 local, 10 post-migration, 0 stale`) |
 | Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls), excluded from platform numerator/denominator |
-| Combined two-repo ecosystem (`chemlib` + `FormalChem`) | **160 / 526** | **30.4%** | **153 / 160 (95.6%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **7** `needs_revision`, **0** `stale` (3,650 / 11,062 decls = 33.0%) |
+| Combined two-repo ecosystem (`chemlib` + `FormalChem`) | **161 / 526** | **30.6%** | **153 / 161 (95.0%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **8** `needs_revision`, **0** `stale` (3,686 / 11,062 decls = 33.3%) |
 | `superseded` historical records preserved verbatim | **167** | — | 157 historical catalog records + `SA-INFRA-Premises-v1` + 9 post-migration link-relocation records (all 319 pre-split YAML blocks preserved byte-for-byte) |
-| Total appended YAML blocks in registry | **329** | — | 319 pre-split historical blocks + `SA-MIGRATION-v05` (#320) + 9 link-relocation refreshes (#321–#329) |
+| Total appended YAML blocks in registry | **330** | — | 319 pre-split historical blocks + `SA-MIGRATION-v05` (#320) + 9 link-relocation refreshes (#321–#329) + `SA-M4-A7-v1` (#330) |
 
-### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `51a94198`)
+### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `e026ef25`)
 
 | Catalog Kind | Audited / Total Entries | Entry Coverage | Audited / Total Decls | Decl Coverage | `verified_faithful` | `verified_with_caveats` | `needs_revision` | Passing Rate (of Audited) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `conjecture` | **14 / 14** | **100.0%** | **966 / 966** | **100.0%** | 1 | 12 | 1 | **92.9%** (13/14) |
-| `paper` | **7 / 8** | **87.5%** | **115 / 151** | **76.2%** | 3 | 3 | 1 | **85.7%** (6/7) |
+| `paper` | **8 / 8** | **100.0%** | **151 / 151** | **100.0%** | 3 | 3 | 2 | **75.0%** (6/8) |
 | `core_library` (`FormalChem/*`) | **13 / 377** | **3.4%** | **269 / 7,644** | **3.5%** | 6 | 2 | 5 | **61.5%** (8/13) |
 | `comparator` | **0 / 1** | **0.0%** | **0 / 1** | **0.0%** | 0 | 0 | 0 | — |
-| **Total (`FormalChem/FormalChem` `proved`)** | **34 / 400** | **8.5%** | **1,350 / 8,762** | **15.4%** | **10** | **17** | **7** | **79.4%** (27/34) |
+| **Total (`FormalChem/FormalChem` `proved`)** | **35 / 400** | **8.8%** | **1,386 / 8,762** | **15.8%** | **10** | **17** | **8** | **77.1%** (27/35) |
 
 > **Historical Pre-Split Snapshot (`a6f0e447`, single-repo `ChemPaperLib` before PR #76 `M4-A7` and the `v0.5.0` split)**: Pre-split coverage stood at **160 / 525 (30.5%)** `proved` entries (**3,650 / 11,026 = 33.1%** registered declarations), with **153 / 160 (95.6%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **7** `needs_revision`, and **0** `stale` (including 39/39 Priority Baseline, 50/50 Top-50 Core Hubs, 126/126 `Chemlib` core entries now transferred to `FormalChem/chemlib@v0.5.0`, and 38/43 = 88.4% in the Stratified 10% random sample).
 
@@ -255,21 +255,22 @@ Per the append-only invariant, all **158** superseded historical records remain 
 
 ## Pending Catalog Entries (365)
 
-All **39 / 39 (100.0%)** Priority Baseline entries, all **50 / 50 (100.0%)** Top-50 Core Hubs, all **126 / 126 (100.0%)** stable core candidate entries, all **14 / 14 (100.0%)** `proved` `conjecture` suites, and all **7 / 7 (100.0%)** `paper` suites have now undergone independent dual-model blind semantic audit (**0** `stale`). The remaining **365** unaudited `proved` entries in [`formalization.yaml`](../formalization.yaml) (`525 - 160` — **364** `core_library` modules and **1** standalone `comparator` entry [`M1-GAC-Comparator`], whose underlying theorem `general_complex_balanced_gac` is audited under `M1-B2` and `M1-GAC-Conjecture`) remain `pending` (`待核定`).
+All **39 / 39 (100.0%)** Priority Baseline entries, all **50 / 50 (100.0%)** Top-50 Core Hubs, all **126 / 126 (100.0%)** stable core entries transferred to `FormalChem/chemlib@v0.5.0`, all **14 / 14 (100.0%)** `proved` `conjecture` suites, and all **8 / 8 (100.0%)** `paper` suites (including `M4-A7`) have now undergone independent dual-model blind semantic audit (**0** `stale`). The remaining **365** unaudited `proved` entries in [`formalization.yaml`](../formalization.yaml) (`400 - 35`, or `526 - 161` across the two-repo ecosystem — **364** `core_library` modules and **1** standalone `comparator` entry [`M1-GAC-Comparator`], whose underlying theorem `general_complex_balanced_gac` is audited under `M1-B2` and `M1-GAC-Conjecture`) remain `pending`.
 
-## Actionable `needs_revision` Queue (7)
+## Actionable `needs_revision` Queue (8)
 
-All **7** Top-50 Core Hub docstring catches from `0bedb18d` (`M3-AcidBase`, `M4-W5-FirstOrderRateLaws`, `M4-W9-DebyeHuckelActivity`, `M4-W2-RotationalSpectrum`, `M4-W9-EinsteinCoefficients`, `M4-W5-KoopmansIonization`, `M4-W9-FreelyJointedChain`) were remediated at `a6f0e447` and passed independent dual-blind `v2` re-audit (**6** `verified_faithful` + **1** `verified_with_caveats`). All **7** remaining `needs_revision` verdicts below are documentation, docstring, README, or catalog-wording precision catches (**0 broken Lean proofs**, **0** `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`); the 5 entries whose upstream core dependencies changed at `a6f0e447` were refreshed to `v2` while strictly preserving `needs_revision`:
+All **7** Top-50 Core Hub docstring catches from `0bedb18d` (`M3-AcidBase`, `M4-W5-FirstOrderRateLaws`, `M4-W9-DebyeHuckelActivity`, `M4-W2-RotationalSpectrum`, `M4-W9-EinsteinCoefficients`, `M4-W5-KoopmansIonization`, `M4-W9-FreelyJointedChain`) were remediated at `a6f0e447` and passed independent dual-blind `v2` re-audit (**6** `verified_faithful` + **1** `verified_with_caveats`). All **8** remaining `needs_revision` verdicts below are documentation, docstring, README, or catalog-wording precision catches (**0 broken Lean proofs**, **0** `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`); the 5 entries whose upstream core dependencies changed at `a6f0e447` were refreshed to `v2` (and `M1-A1` to `v3` at `51a94198`) while strictly preserving `needs_revision`, and `M4-A7` was added at `e026ef25`:
 
 | # | Record / Entry ID | Module / Suite Path | Documentary / Catalog / Docstring Catch | Minimal Fix for Re-Audit |
 |---:|---|---|---|---|
-| 1 | [`SA-M1-A1-v2`](#sa-m1-a1-v2) | `Papers/ElectrocatalysisHER_OER` | `README.md:19,29–33` & `README.zh-CN.md:20,30–34` omit `α_V, α_H ∈ [0, 1]` for HER monotonicity (counterexample at `α = 2`: `J'(-log 4) = -1/8 < 0`); Lean `VHTBVParams` enforces it | Add `α_V, α_H ∈ [0, 1]` and positive base-rate/`f` bounds to the HER theorem row/assumptions in both `README.md` and `README.zh-CN.md`. |
+| 1 | [`SA-M1-A1-v3`](#sa-m1-a1-v3) | `Papers/ElectrocatalysisHER_OER` | `README.md:19,29–33` & `README.zh-CN.md:20,30–34` omit `α_V, α_H ∈ [0, 1]` for HER monotonicity (counterexample at `α = 2`: `J'(-log 4) = -1/8 < 0`); Lean `VHTBVParams` enforces it | Add `α_V, α_H ∈ [0, 1]` and positive base-rate/`f` bounds to the HER theorem row/assumptions in both `README.md` and `README.zh-CN.md`. |
 | 2 | [`SA-Conjecture-Clar-ZZ-Unimodality-v1`](#sa-conjecture-clar-zz-unimodality-v1) | `Conjectures/ZZUnimodality` | `DERIVATION.md:180–184` claims log-concavity forces a unique mode (counterexample `(2+X)^2` has tied modes 0,1); `DERIVATION.md:194–196` & `README.md:49` omit `k+1` shift and variance bounds in prefix ascent (counterexample `1+X`) | Revise `DERIVATION.md:180–184` to allow tied adjacent modes, restore `k + 1 ≤ μ(4/3)/4` and variance premises in `DERIVATION.md:194–196` & `README.md:49`, and scope 'kernel-decided' to finite table checks. |
 | 3 | [`SA-M4-W15-MetabolicControlAnalysis-v2`](#sa-m4-w15-metaboliccontrolanalysis-v2) | `ChemPaperLib/Biochemistry/MetabolicControlAnalysis.lean` | `formalization.yaml:8552` states activity-proportionality as 'required' for summation laws; nonlinear `g(t) = t[1+(t-1)^2]` satisfies both summation laws at `a=b=1` | Reword `formalization.yaml:8552` to state that the summation theorems are proved under activity-proportional rates, while differentiability and regularity alone are insufficient. |
 | 4 | [`SA-M4-W17-WulffConstruction-v2`](#sa-m4-w17-wulffconstruction-v2) | `ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean` | `formalization.yaml:9445` phrases `absence of inactive orientations`, whereas smooth `γ(n) = 1 + 4 n_1^2` has a strict support gap at `e_1`; Lean proves strict gap excludes contact/facets | Replace 'absence of inactive orientations' in `formalization.yaml:9445` with 'strict support gap excludes contact, and for continuous `γ` excludes flat facets at that orientation'. |
 | 5 | [`SA-M4-W16-MaierSaupeNematic-v2`](#sa-m4-w16-maiersaupenematic-v2) | `ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean` | `formalization.yaml:9121` calls `2/35` the 'cubic coefficient' instead of the third cumulant `κ_3 = (log Z)'''(0)` (Taylor coefficient is `(2/35)/3!`) | Rename `2/35` in `formalization.yaml:9121` to 'third cumulant `κ_3 = (log Z)'''(0)`' and note the `1/3!` factor in the Taylor expansion. |
 | 6 | [`SA-M5-W28-DegeneratePerturbation-v2`](#sa-m5-w28-degenerateperturbation-v2) | `ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean` | `formalization.yaml:14231` & `DegeneratePerturbation.lean:6–8` say 'complex Hilbert space' generically, omitting finite-dimensionality, symmetric operators, and supplied smooth eigenbranches | Qualify `formalization.yaml:14231` and `DegeneratePerturbation.lean:6–8` to finite-dimensional complex inner-product spaces with symmetric operators and supplied smooth eigenbranches. |
 | 7 | [`SA-M5-W25-CaratheodoryIntegrability-v1`](#sa-m5-w25-caratheodoryintegrability-v1) | `ChemPaperLib/Thermodynamics/CaratheodoryIntegrability.lean` | `formalization.yaml:13133, 13139` implies general existence of `(T, S)` from inaccessibility; the 47 Lean theorems prove the 3D `Ω = 0` necessity, special-form constructions, and conditional scale separation | Narrow `formalization.yaml:13133, 13139` to 3D necessary conditions (`Ω = 0`), special-form integrating-factor constructions, and conditional temperature-scale separation (or register a general local existence theorem). |
+| 8 | [`SA-M4-A7-v1`](#sa-m4-a7-v1) | `Papers/NH3SynthesisDeepTheory` | (1) `README.md:88` & `README.zh-CN.md:59` call `h` the actual unrecovered hydrolysis fraction whereas `DynamicInterfaceAndNonCHE.lean:75` only assumes `Qrec ≤ (1 - h) QN` (`h ≤ 1 - Qrec/QN`, lower bound); (2) `Statement.lean:125` & `DynamicInterfaceAndNonCHE.lean:358` docstrings assert inter-stage thermal/compression work accounting whereas `chemical_looping_decoupling_window` proves `max_lt_iff` | Identify `h` as a lower bound on the unrecovered hydrolysis fraction in both README tables (or tighten the premise to equality), align the chemical-looping docstrings with the bilingual READMEs' sign-criterion description, and update the stale `ChemPaperLib.Foundations.Stoichiometry` reference in both READMEs to `Chemlib.Foundations.Stoichiometry`. |
 
 ## Catalog Entry Audit Records (`audit_kind: catalog_entry`)
 
@@ -22703,3 +22704,79 @@ audited_declarations:
 - Papers.NonIdealCRNT.curvature_twoInterm_dir_neg_iff
 - Papers.NonIdealCRNT.nonWR_posEquilibrium_not_persistent
 ```
+
+---
+
+## Post-v0.5.0 Independent Dual-Blind Audits (`e026ef25`)
+
+### SA-M4-A7-v1
+
+```yaml
+record_id: SA-M4-A7-v1
+audit_kind: catalog_entry
+entry_id: M4-A7
+module: Papers/NH3SynthesisDeepTheory
+watched_files:
+- Chemlib/Foundations/Stoichiometry.lean
+- Papers/NH3SynthesisDeepTheory/CertifiedIntervalKernel.lean
+- Papers/NH3SynthesisDeepTheory/Common.lean
+- Papers/NH3SynthesisDeepTheory/DynamicInterfaceAndNonCHE.lean
+- Papers/NH3SynthesisDeepTheory/MultiModeKIE.lean
+- Papers/NH3SynthesisDeepTheory/NitrogenaseFeMoCo.lean
+- Papers/NH3SynthesisDeepTheory/README.md
+- Papers/NH3SynthesisDeepTheory/README.zh-CN.md
+- Papers/NH3SynthesisDeepTheory/Statement.lean
+- Papers/NH3SynthesisDeepTheory/SubsurfaceAndDynamicEnsemble.lean
+- Papers/NH3SynthesisMechanisms/VolcanoDecoupling.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: e026ef25f9dd85b5f789b6a0e67d4844372c9755
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 36
+audited_declarations:
+- Papers.NH3SynthesisDeepTheory.lt_mandatory_eight_electron_stoichiometry
+- Papers.NH3SynthesisDeepTheory.lt_atp_coupling_floor
+- Papers.NH3SynthesisDeepTheory.re_oa_thermodynamic_rescue
+- Papers.NH3SynthesisDeepTheory.re_oa_h2_inhibition_monotone
+- Papers.NH3SynthesisDeepTheory.re_oa_d2_hd_stoichiometry_bound
+- Papers.NH3SynthesisDeepTheory.atp_conformational_ratchet_window
+- Papers.NH3SynthesisDeepTheory.dynamic_sei_parabolic_flux_and_fe
+- Papers.NH3SynthesisDeepTheory.finite_li_inventory_cumulative_fe_bound
+- Papers.NH3SynthesisDeepTheory.non_che_stark_ph_weighted_shift
+- Papers.NH3SynthesisDeepTheory.non_che_overpotential_common_mode_invariance
+- Papers.NH3SynthesisDeepTheory.non_che_bounded_field_breakthrough_iff
+- Papers.NH3SynthesisDeepTheory.hydride_imide_amide_stoichiometric_closure
+- Papers.NH3SynthesisDeepTheory.chemical_looping_decoupling_window
+- Papers.NH3SynthesisDeepTheory.alkali_promoter_work_function_barrier_shift
+- Papers.NH3SynthesisDeepTheory.subsurface_steady_state_equilibrium_ratio
+- Papers.NH3SynthesisDeepTheory.subsurface_steady_state_scale_invariance
+- Papers.NH3SynthesisDeepTheory.subsurface_transient_initial_slope_and_dilution
+- Papers.NH3SynthesisDeepTheory.dynamic_ensemble_apparent_ea_mean
+- Papers.NH3SynthesisDeepTheory.dynamic_ensemble_non_arrhenius_convexity
+- Papers.NH3SynthesisDeepTheory.dynamic_ensemble_temp_dependent_weight_shift
+- Papers.NH3SynthesisDeepTheory.multimode_zpe_product_factorization
+- Papers.NH3SynthesisDeepTheory.multimode_single_temp_unidentifiable
+- Papers.NH3SynthesisDeepTheory.wigner_tunneling_strict_gt_one_and_limit
+- Papers.NH3SynthesisDeepTheory.wigner_log_second_deriv_exact_and_domain
+- Papers.NH3SynthesisDeepTheory.two_temperature_kie_linear_inversion
+- Papers.NH3SynthesisDeepTheory.three_temperature_wigner_secant_separation
+- Papers.NH3SynthesisDeepTheory.ratInterval_add_sound
+- Papers.NH3SynthesisDeepTheory.ratInterval_sub_sound
+- Papers.NH3SynthesisDeepTheory.ratInterval_mul_sound
+- Papers.NH3SynthesisDeepTheory.ratInterval_inv_sound
+- Papers.NH3SynthesisDeepTheory.ratInterval_pow_sound
+- Papers.NH3SynthesisDeepTheory.rat_exp_taylor_enclosure_sound
+- Papers.NH3SynthesisDeepTheory.krawczyk_1d_root_exists_unique
+- Papers.NH3SynthesisDeepTheory.krawczyk_2d_normalized_contraction_sound
+- Papers.NH3SynthesisDeepTheory.certTree_binary_split_cover_sound
+- Papers.NH3SynthesisDeepTheory.joint_multi_observable_certTree_falsification
+```
+
+- **Reviewer A (`Gemini 4 Neon`, `verified_with_caveats`)**: Verified all 36 / 36 registered declarations in `Papers.NH3SynthesisDeepTheory.Statement` as mathematically sound, non-vacuous, and free of prohibited constructs (`sorry`/`admit`/`axiom`/`unsafe`/`native_decide`/`implemented_by`/`@[extern]`/`@[csimp]`/`import all`), with exact SHA-256 `Statement.lean` hash-lock parity against `scripts/statement_hashes.json`. Non-blocking caveats: stale pre-`v0.5.0` namespace reference `ChemPaperLib.Foundations.Stoichiometry` in `Papers/NH3SynthesisDeepTheory/README.md:40` and `README.zh-CN.md:23` (code imports `Chemlib.Foundations.Stoichiometry`), four disclosed thin algebraic/logical statements (`chemical_looping_decoupling_window`, `re_oa_thermodynamic_rescue`, `atp_conformational_ratchet_window`, `re_oa_d2_hd_stoichiometry_bound`), omitted nonnegativity guards on auxiliary flux/charge variables (`rD₂`, `Qrec`), and reduced-model physical validity boundaries.
+- **Reviewer B (`GPT-6.2-Astra`, `needs_revision`)**: Confirmed 36 / 36 declaration parity, non-vacuous witnesses, zero prohibited constructs, and matching statement hash lock, and raised two blocking physical-interpretation wording catches: (1) in `finite_li_inventory_cumulative_fe_bound`, `DynamicInterfaceAndNonCHE.lean:75` only assumes `Qrec ≤ (1 - h) * QN` (bounding the unrecovered hydrolysis fraction from below: `h ≤ 1 - Qrec/QN`), whereas `README.md:88` and `README.zh-CN.md:59` identify `h` as the actual unrecovered fraction; (2) the docstrings in `Statement.lean:125` and `DynamicInterfaceAndNonCHE.lean:358` assert inter-stage thermal/compression work accounting, whereas `chemical_looping_decoupling_window` proves `max_lt_iff` for two arbitrary functions (the bilingual READMEs already scope this accurately as a sign criterion).
+- **Joint Verdict & Scope Boundary**: Conservative joint verdict **`needs_revision`** (preserved transparently without clearing until both wording catches are remediated and re-audited). The companion LaTeX manuscript under `Papers/NH3SynthesisDeepTheory/paper/` is outside this `v1` watched-file scope. `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`e026ef25f9dd85b5f789b6a0e67d4844372c9755`).

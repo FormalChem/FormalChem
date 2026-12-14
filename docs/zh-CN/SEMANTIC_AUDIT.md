@@ -12,15 +12,15 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - `infrastructure_module`：审计未登记为目录条目的基础依赖模块（`entry_id: null`，如 `ChemPaperLib/Foundations/Premises.lean`）；此类记录在文末单独成节，**绝不计入** `proved` 覆盖率的分子或分母。
 2. **只追加版本编号（`record_id`）**：
    - 目录条目使用 `SA-<entry_id>-v<n>`，基础设施模块使用 `SA-INFRA-<Module>-v<n>`；**既有记录永不原地修改**。
-   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`51a94198b640658185770b8952a129af34107c2b`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
+   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`e026ef25f9dd85b5f789b6a0e67d4844372c9755`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
 3. **双条件失效规则**：
    - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空（对拆分前历史记录按 `SA-MIGRATION-v05` 锚定的有界确定性迁移回放判定）；**或**
      2. **声明集合漂移**（`catalog_entry` 强制）：该条目在目标 `HEAD` 的 `formalization.yaml` 中完整 `verified_declarations` 全名（FQN）集合与记录冻结的 `audited_declarations`（拆分前记录经 `catalog/v05_fqn_map.json` 映射）存在任意增、删或改名。
-   - **当前快照非失效核验（`51a94198` / `SA-MIGRATION-v05`）**：对本仓 `FormalChem/FormalChem` 保留的全部 **34** 条活跃目录记录（25 条拆分前留仓 + 9 条 `51a94198` 迁移后链接刷新），以及迁入 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0)（`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`）维护的全部 **127** 条记录（`126` 条目录 + `SA-INFRA-Premises-v2`），`scripts/check_repo.py` 实测均为 **0 `stale`**（`Audit: 127 transferred, 34 local, 9 post-migration, 0 stale`）。全部 **167** 条历史替代记录原样保留为 `superseded`。（拆分前 `a6f0e447` 历史备注：`M4-A6`［`Papers/NH3SynthesisMechanisms`］监听 `32cb8005` 的 18 个套件文件，PR #71 新增的 `README.zh-CN.md` 与 `paper/*` 留待后续专门手稿审计。）
+   - **当前快照非失效核验（`e026ef25` / `SA-MIGRATION-v05`）**：对本仓 `FormalChem/FormalChem` 保留的全部 **35** 条活跃目录记录（25 条拆分前留仓 + 9 条 `51a94198` 迁移后链接刷新 + 1 条 `v0.5.0` 后全量 `v1` 审计 `SA-M4-A7-v1` 于 `e026ef25`），以及迁入 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0)（`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`）维护的全部 **127** 条记录（`126` 条目录 + `SA-INFRA-Premises-v2`），`scripts/check_repo.py` 实测均为 **0 `stale`**（`Audit: 127 transferred, 35 local, 10 post-migration, 0 stale`）。全部 **167** 条历史替代记录原样保留为 `superseded`。（拆分前 `a6f0e447` 历史备注：`M4-A6`［`Papers/NH3SynthesisMechanisms`］监听 `32cb8005` 的 18 个套件文件，PR #71 新增的 `README.zh-CN.md` 与 `paper/*` 留待后续专门手稿审计。）
 4. **双盲汇总口径与只读审计边界**：
-   - 每个被审对象均在其记录的 `audited_commit` 上（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`、`77c4469cf3285981e6071408a87be529886de6ec`、`620b4b4ba67f82766f1aef1448e9a852e3248c7c`、`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`、`32cb800535f7c9bd7d490d3f010ecb3dfa157940`、`0bedb18d6cedbf4528bdcb960b84d7171f237ed8` 或 `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`）由两个异构模型（**Claude Opus 5.5** 与 **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
-   - 每条记录原样保留双方独立结论（`auditors.claude_opus_5_5`、`auditors.gpt_6_2_astra`），联合结论 `verdict` 按保守原则取较严者（`needs_revision` > `verified_with_caveats` > `verified_faithful`）。
+   - 每个被审对象均在其记录的 `audited_commit` 上（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`、`77c4469cf3285981e6071408a87be529886de6ec`、`620b4b4ba67f82766f1aef1448e9a852e3248c7c`、`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`、`32cb800535f7c9bd7d490d3f010ecb3dfa157940`、`0bedb18d6cedbf4528bdcb960b84d7171f237ed8`、`a6f0e4470e54b9083764becb2a1c4a9040cddfb7`、`51a94198b640658185770b8952a129af34107c2b` 或 `e026ef25f9dd85b5f789b6a0e67d4844372c9755`）由两个不同模型家族的异构模型（例如 `v0.5.0` 之前及链接刷新记录使用 **Claude Opus 5.5** + **GPT-6.2-Astra**，`v0.5.0` 之后的新增审计如 `SA-M4-A7-v1` 使用 **Gemini 4 Neon** + **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
+   - 每条记录原样保留双方独立结论（如 `auditors.claude_opus_5_5` 或 `auditors.gemini_4_neon` 配对 `auditors.gpt_6_2_astra`），联合结论 `verdict` 按保守原则取较严者（`needs_revision` > `verified_with_caveats` > `verified_faithful`）。
    - 对全部已登记的 `catalog_entry` 记录，其 `standard_only` 公理档位来自仓库 CI 在 `audited_commit` 上的校验结果（`scripts/check_repo.py` → `scripts/verify_axioms.sh`）。各双盲语义审稿会话均未触发项目重构建，也未重跑 `scripts/verify_axioms.sh`；此外，在首批试点（5 条目录条目 + `Foundations/Premises.lean`）中，GPT-6.2-Astra 会话额外执行了只读 `lean --stdin` `#print axioms` 查询以及针对 `ChemPaperLib.Foundations.Premises` 命名空间全部 108 个常量的 `Lean.collectAxioms` 扫描（6 次调用均退出 `0`，观测公理并集均为 `{propext, Classical.choice, Quot.sound}`）。
 5. **常设 `watched_files` 与新套件准入政策**：
    - **套件局部 `watched_files` 边界**：`watched_files` 仅跟踪模块或套件自身的 Lean 源码、直接内部 Lean 依赖、套件本地文档与手稿（`.md`、`.tex`、本地清单/脚本）以及锁定工具链清单（`lake-manifest.json`、`lean-toolchain`），明确排除全仓生成的聚合索引文件（`PAPERS.md`、`PAPERS.zh-CN.md`、`README.md`、`README.zh-CN.md`、`PROOFS.md`、`STATEMENTS.md`、`docs/domains.md`），避免无关目录新增触发误报失效；声明集合漂移仍通过比对 `formalization.yaml`（`verified_declarations`）强制约束。
@@ -28,32 +28,32 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 ## 覆盖率摘要
 
-在 **`v0.5.0`**（评估锚点 **`51a94198`**，承接 `59f2109f` 两仓拆分与 [`SA-MIGRATION-v05`](#sa-migration-v05)）处，136 个严审核心模块（**126** 条目录条目 / **2,300** 条定理，**100.0% 通过**，另含 `SA-INFRA-Premises-v2`）已迁至独立上游核心库 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/zh-CN/SEMANTIC_AUDIT.md)（`bfd1d9fc`）。在本仓 **`FormalChem/FormalChem`**（`formalization.yaml` 共 **400** 条 `proved` 条目 / **8,762** 条已登记声明）内，留仓独立双盲语义审计覆盖 **34 / 400（8.5%）** 条 `proved` 条目，覆盖 **1,350 / 8,762（15.4%）** 条已登记声明（**27** 条通过、**7** 条未修 `needs_revision` 严格保留不洗白、**0** 条 `stale`、**366** 条 `pending`；新增论文套件 `M4-A7`［`Papers/NH3SynthesisDeepTheory/`，36 条声明］明确标为待独立双盲 `v1` 审计）。
+在 **`v0.5.0`**（评估锚点 **`e026ef25`**，承接 `59f2109f` 两仓拆分与 [`SA-MIGRATION-v05`](#sa-migration-v05)）处，136 个严审核心模块（**126** 条目录条目 / **2,300** 条定理，**100.0% 通过**，另含 `SA-INFRA-Premises-v2`）已迁至独立上游核心库 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/zh-CN/SEMANTIC_AUDIT.md)（`bfd1d9fc`）。在本仓 **`FormalChem/FormalChem`**（`formalization.yaml` 共 **400** 条 `proved` 条目 / **8,762** 条已登记声明）内，留仓独立双盲语义审计覆盖 **35 / 400（8.8%）** 条 `proved` 条目，覆盖 **1,386 / 8,762（15.8%）** 条已登记声明（**27** 条通过、**8** 条未修 `needs_revision` 严格保留不清除——含论文套件 `M4-A7`［`Papers/NH3SynthesisDeepTheory/`，36 条声明］的 [`SA-M4-A7-v1`](#sa-m4-a7-v1)——**0** 条 `stale`、**365** 条 `pending`，`paper` 套件审计覆盖率达到 **8 / 8（100.0%）**）。
 
-| 指标（`FormalChem/FormalChem` 留仓口径，`51a94198`） | 数量 | 占比 | 说明 |
+| 指标（`FormalChem/FormalChem` 留仓口径，`e026ef25`） | 数量 | 占比 | 说明 |
 |---|---:|---:|---|
 | 本仓 `proved` 目录分母 | **400** | 100.0% | 377 条 `core_library`（`FormalChem/*`）+ 14 条 `conjecture` + 8 条 `paper`（含 `M4-A7`）+ 1 条 `comparator`（共 8,762 条已登记声明） |
-| 本仓 `proved` 已审条目（留仓活跃，`51a94198` 未失效） | **34** | **8.5%** | **27** 条通过 + **7** 条 `needs_revision`（**0** 条 `stale`） |
-| 已审留仓条目覆盖已登记声明总数（34 个不同条目） | **1,350** | **15.4%** | 966 条 `conjecture` + 115 条 `paper` + 269 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
-| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **27** | 占已审 **79.4%**（占本仓 6.8%） | **10** 条 `verified_faithful` + **17** 条 `verified_with_caveats` |
-| `needs_revision`（当前有效，不计入通过分子） | **7** | 占已审 **20.6%** | 5 条孵化 `core_library` + 1 套 `paper`（`M1-A1`）+ 1 条 `conjecture`（`Conjecture-Clar-ZZ-Unimodality`）；原样保留不洗白 |
-| `pending`（剩余未审计本仓 `proved` 条目） | **366** | **91.5%** | 364 条孵化 `core_library` + 1 套 `paper`（`M4-A7`，待独立 `v1` 审计）+ 1 条 `comparator`（`M1-GAC-Comparator`） |
+| 本仓 `proved` 已审条目（留仓活跃，`e026ef25` 未失效） | **35** | **8.8%** | **27** 条通过 + **8** 条 `needs_revision`（**0** 条 `stale`） |
+| 已审留仓条目覆盖已登记声明总数（35 个不同条目） | **1,386** | **15.8%** | 966 条 `conjecture` + 151 条 `paper` + 269 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
+| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **27** | 占已审 **77.1%**（占本仓 6.8%） | **10** 条 `verified_faithful` + **17** 条 `verified_with_caveats` |
+| `needs_revision`（当前有效，不计入通过分子） | **8** | 占已审 **22.9%** | 5 条孵化 `core_library` + 2 套 `paper`（`M1-A1`、`M4-A7`）+ 1 条 `conjecture`（`Conjecture-Clar-ZZ-Unimodality`）；原样保留不清除 |
+| `pending`（剩余未审计本仓 `proved` 条目） | **365** | **91.2%** | 364 条孵化 `core_library` + 1 条 `comparator`（`M1-GAC-Comparator`）；**0 套 `paper` 待审** |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（`Audit: 127 transferred, 34 local, 9 post-migration, 0 stale`） |
+| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（`Audit: 127 transferred, 35 local, 10 post-migration, 0 stale`） |
 | 迁出至上游 `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** 通过 | **126** 条目录条目（**69** 条 `verified_faithful` + **57** 条 `verified_with_caveats`，2,300 条声明）+ `SA-INFRA-Premises-v2`（12 条声明），不重复计入本仓分子分母 |
-| 两仓生态合计（`chemlib` + `FormalChem`） | **160 / 526** | **30.4%** | **153 / 160（95.6%）** 通过（**79** 条 `verified_faithful` + **74** 条 `verified_with_caveats`），**7** 条 `needs_revision`，**0** 条 `stale`（3,650 / 11,062 声明 = 33.0%） |
+| 两仓生态合计（`chemlib` + `FormalChem`） | **161 / 526** | **30.6%** | **153 / 161（95.0%）** 通过（**79** 条 `verified_faithful` + **74** 条 `verified_with_caveats`），**8** 条 `needs_revision`，**0** 条 `stale`（3,686 / 11,062 声明 = 33.3%） |
 | `superseded`（原样保留历史替代记录） | **167** | — | 157 条历史目录记录 + `SA-INFRA-Premises-v1` + 9 条迁移后链接刷新替代记录（拆分前全部 319 块 YAML 逐字节保留） |
-| 登记簿累计追加 YAML 块总数 | **329** | — | 319 块拆分前历史记录 + `SA-MIGRATION-v05`（第 320 块）+ 9 块链接迁移刷新（第 321–329 块） |
+| 登记簿累计追加 YAML 块总数 | **330** | — | 319 块拆分前历史记录 + `SA-MIGRATION-v05`（第 320 块）+ 9 块链接迁移刷新（第 321–329 块）+ `SA-M4-A7-v1`（第 330 块） |
 
-### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`51a94198`）
+### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`e026ef25`）
 
 | 目录类别 | 已审 / 总条目 | 条目覆盖率 | 已审 / 总声明数 | 声明覆盖率 | `verified_faithful` | `verified_with_caveats` | `needs_revision` | 已审通过率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `conjecture` | **14 / 14** | **100.0%** | **966 / 966** | **100.0%** | 1 | 12 | 1 | **92.9%**（13/14） |
-| `paper` | **7 / 8** | **87.5%** | **115 / 151** | **76.2%** | 3 | 3 | 1 | **85.7%**（6/7） |
+| `paper` | **8 / 8** | **100.0%** | **151 / 151** | **100.0%** | 3 | 3 | 2 | **75.0%**（6/8） |
 | `core_library`（`FormalChem/*`） | **13 / 377** | **3.4%** | **269 / 7,644** | **3.5%** | 6 | 2 | 5 | **61.5%**（8/13） |
 | `comparator` | **0 / 1** | **0.0%** | **0 / 1** | **0.0%** | 0 | 0 | 0 | — |
-| **合计（`FormalChem/FormalChem` `proved`）** | **34 / 400** | **8.5%** | **1,350 / 8,762** | **15.4%** | **10** | **17** | **7** | **79.4%**（27/34） |
+| **合计（`FormalChem/FormalChem` `proved`）** | **35 / 400** | **8.8%** | **1,386 / 8,762** | **15.8%** | **10** | **17** | **8** | **77.1%**（27/35） |
 
 > **拆分前历史快照（`a6f0e447`，PR #76 `M4-A7` 与 `v0.5.0` 两仓拆分前的单仓 `ChemPaperLib` 口径）**：全仓独立双盲语义审计覆盖 **160 / 525（30.5%）** 条 `proved` 目录条目（**3,650 / 11,026 = 33.1%** 已登记声明），活跃通过率 **153 / 160（95.6%）**（**79** 条 `verified_faithful` + **74** 条 `verified_with_caveats`），**7** 条 `needs_revision`，**0** 条 `stale`（含 39/39 核心优先基线、50/50 Top-50 核心枢纽、126/126 已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目，以及分层 10% 随机抽检 38/43 = 88.4% 通过）。
 
@@ -256,21 +256,22 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 ## 待审目录条目（365 条）
 
-全部 **39 / 39（100.0%）** 条核心优先基线条目、全部 **50 / 50（100.0%）** 条 Top-50 核心枢纽、全部 **126 / 126（100.0%）** 条稳定核心候选条目、全部 **14 / 14（100.0%）** 条已证 `conjecture` 套件与全部 **7 / 7（100.0%）** 条 `paper` 套件现均已完成独立双模型盲审（**0** 条 `stale`）。[`formalization.yaml`](../../formalization.yaml) 中其余 **365** 条尚未审计的 `proved` 条目（`525 - 160`：包含 **364** 个 `core_library` 模块及 **1** 个独立 `comparator` 条目 `M1-GAC-Comparator`——其底层定理 `general_complex_balanced_gac` 已在 `M1-B2` 与 `M1-GAC-Conjecture` 中审计）仍处于 `pending`（待核定）。
+全部 **39 / 39（100.0%）** 条核心优先基线条目、全部 **50 / 50（100.0%）** 条 Top-50 核心枢纽、全部 **126 / 126（100.0%）** 条已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目、全部 **14 / 14（100.0%）** 条已证 `conjecture` 套件与全部 **8 / 8（100.0%）** 条 `paper` 套件（含 `M4-A7`）现均已完成独立双模型盲审（**0** 条 `stale`）。[`formalization.yaml`](../../formalization.yaml) 中其余 **365** 条尚未审计的 `proved` 条目（本仓 `400 - 35`，两仓生态 `526 - 161`：包含 **364** 个 `core_library` 模块及 **1** 个独立 `comparator` 条目 `M1-GAC-Comparator`——其底层定理 `general_complex_balanced_gac` 已在 `M1-B2` 与 `M1-GAC-Conjecture` 中审计）仍处于 `pending`。
 
-## 可执行的 `needs_revision` 修订队列（7 条）
+## 可执行的 `needs_revision` 修订队列（8 条）
 
-`0bedb18d` 快照中的全部 **7** 项 Top-50 核心枢纽文档注释问题（`M3-AcidBase`、`M4-W5-FirstOrderRateLaws`、`M4-W9-DebyeHuckelActivity`、`M4-W2-RotationalSpectrum`、`M4-W9-EinsteinCoefficients`、`M4-W5-KoopmansIonization`、`M4-W9-FreelyJointedChain`）已在 `a6f0e447` 完成修订并通过独立双盲 `v2` 复审（**6** 条 `verified_faithful` + **1** 条 `verified_with_caveats`）。下方剩余全部 **7** 项 `needs_revision` 结论均为文档、注释、README 或目录措辞精确度问题（**0 条损坏的 Lean 证明**，**0** `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`）；其中 5 条因上游核心依赖在 `a6f0e447` 变动已刷新至 `v2` 并严格维持 `needs_revision`：
+`0bedb18d` 快照中的全部 **7** 项 Top-50 核心枢纽文档注释问题（`M3-AcidBase`、`M4-W5-FirstOrderRateLaws`、`M4-W9-DebyeHuckelActivity`、`M4-W2-RotationalSpectrum`、`M4-W9-EinsteinCoefficients`、`M4-W5-KoopmansIonization`、`M4-W9-FreelyJointedChain`）已在 `a6f0e447` 完成修订并通过独立双盲 `v2` 复审（**6** 条 `verified_faithful` + **1** 条 `verified_with_caveats`）。下方剩余全部 **8** 项 `needs_revision` 结论均为文档、注释、README 或目录措辞精确度问题（**0 条损坏的 Lean 证明**，**0** `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`）；其中 5 条因上游核心依赖在 `a6f0e447` 变动已刷新至 `v2`（`M1-A1` 于 `51a94198` 刷新至 `v3`）并严格维持 `needs_revision`，`M4-A7` 于 `e026ef25` 追加记录：
 
 | # | 记录 / 条目 ID | 模块 / 套件路径 | 文档 / 目录 / 注释措辞问题 | 复审最小修订方向 |
 |---:|---|---|---|---|
-| 1 | [`SA-M1-A1-v2`](#sa-m1-a1-v2) | `Papers/ElectrocatalysisHER_OER` | 英中 `README` 概述 HER 电流严格递增时遗漏 `α_V, α_H ∈ [0, 1]` 前提（`α = 2` 反例得 `J'(-log 4) = -1/8 < 0`）；Lean `VHTBVParams` 已强制约束 | 在英中 `README` 的 HER 映射行或假设段补写 `α_V, α_H ∈ [0, 1]` 及正速率/`f > 0` 条件。 |
+| 1 | [`SA-M1-A1-v3`](#sa-m1-a1-v3) | `Papers/ElectrocatalysisHER_OER` | 英中 `README` 概述 HER 电流严格递增时遗漏 `α_V, α_H ∈ [0, 1]` 前提（`α = 2` 反例得 `J'(-log 4) = -1/8 < 0`）；Lean `VHTBVParams` 已强制约束 | 在英中 `README` 的 HER 映射行或假设段补写 `α_V, α_H ∈ [0, 1]` 及正速率/`f > 0` 条件。 |
 | 2 | [`SA-Conjecture-Clar-ZZ-Unimodality-v1`](#sa-conjecture-clar-zz-unimodality-v1) | `Conjectures/ZZUnimodality` | `DERIVATION.md:180–184` 称强对数凹强制唯一众数（`(2+X)^2` 反例并列 0,1）；`DERIVATION.md:194–196` 与 `README.md:49` 遗漏前缀上升的 `k+1` 与方差条件（`1+X` 反例） | 修正 `DERIVATION.md:180–184` 允许相邻并列众数，在 `DERIVATION.md:194–196` 与 `README.md:49` 补全 `k + 1 ≤ μ(4/3)/4` 及方差前提，并将“kernel-decided”限定于有限表格检查。 |
 | 3 | [`SA-M4-W15-MetabolicControlAnalysis-v2`](#sa-m4-w15-metaboliccontrolanalysis-v2) | `ChemPaperLib/Biochemistry/MetabolicControlAnalysis.lean` | `formalization.yaml:8552` 称求和定理“要求”速率与酶活性成比例；非线性反例 `g(t) = t[1+(t-1)^2]` 在基准点仍满足两项求和定理 | 将 `formalization.yaml:8552` 改为：本条在各反应速率与酶活性成比例的假设下证明求和定理，而仅有可微性与正则性不足以保证结论。 |
 | 4 | [`SA-M4-W17-WulffConstruction-v2`](#sa-m4-w17-wulffconstruction-v2) | `ChemPaperLib/MaterialsAndSolidState/WulffConstruction.lean` | `formalization.yaml:9445` 误写为“无非活性取向”，实则光滑 `γ(n) = 1 + 4 n_1^2` 在 `e_1` 存在严格间隙；Lean 证的是严格间隙排除接触/晶面 | 将 `formalization.yaml:9445` 改为“严格支撑间隙排除接触；张力连续时该法向亦无平面晶面”。 |
 | 5 | [`SA-M4-W16-MaierSaupeNematic-v2`](#sa-m4-w16-maiersaupenematic-v2) | `ChemPaperLib/PolymerAndSoftMatter/MaierSaupeNematic.lean` | `formalization.yaml:9121` 将 `2/35` 误称“cubic coefficient”，实为第三累积量 `κ_3 = (log Z)'''(0)`（Taylor 三次系数需除以 `3!`） | 将 `formalization.yaml:9121` 中的 `2/35` 改称第三累积量 `κ_3 = (log Z)'''(0)` 并注明普通 Taylor 展开需除以 `3!`。 |
 | 6 | [`SA-M5-W28-DegeneratePerturbation-v2`](#sa-m5-w28-degenerateperturbation-v2) | `ChemPaperLib/QuantumChemistry/DegeneratePerturbation.lean` | `formalization.yaml:14231` 与 `DegeneratePerturbation.lean:6–8` 泛称复 Hilbert 空间，遗漏有限维、对称算子与给定光滑本征分支前提 | 在 `formalization.yaml:14231` 与 `DegeneratePerturbation.lean:6–8` 明示有限维、对称算子及给定光滑非零本征分支（二阶公式需归一化初态）。 |
 | 7 | [`SA-M5-W25-CaratheodoryIntegrability-v1`](#sa-m5-w25-caratheodoryintegrability-v1) | `ChemPaperLib/Thermodynamics/CaratheodoryIntegrability.lean` | `formalization.yaml:13133, 13139` 隐含由不可达公设导出一般 `(T, S)` 存在性；47 条定理实证三维 `Ω = 0` 必要条件、特殊形式构造与条件温标分离 | 将 `formalization.yaml:13133, 13139` 收窄至三维必要条件（`Ω = 0`）、特殊形式积分因子构造与条件温标分离（或另行登记一般局部存在定理）。 |
+| 8 | [`SA-M4-A7-v1`](#sa-m4-a7-v1) | `Papers/NH3SynthesisDeepTheory` | （1）`README.md:88` 与 `README.zh-CN.md:59` 将 `h` 称为实际未回收水解比例，而 `DynamicInterfaceAndNonCHE.lean:75` 仅假设 `Qrec ≤ (1 - h) QN`（即下界 `h ≤ 1 - Qrec/QN`）；（2）`Statement.lean:125` 与 `DynamicInterfaceAndNonCHE.lean:358` 注释断言段间热力学/压缩功核算，而 `chemical_looping_decoupling_window` 仅证明 `max_lt_iff` | 在英中 README 表格中将 `h` 明确为未回收水解比例下界（或将前提收紧为等式），将化学链解耦定理注释收窄至与双语 README 一致的符号判据口径，并将双语 README 中过时的 `ChemPaperLib.Foundations.Stoichiometry` 更新为 `Chemlib.Foundations.Stoichiometry`。 |
 
 ## 目录条目审计记录（`audit_kind: catalog_entry`）
 
@@ -22704,3 +22705,79 @@ audited_declarations:
 - Papers.NonIdealCRNT.curvature_twoInterm_dir_neg_iff
 - Papers.NonIdealCRNT.nonWR_posEquilibrium_not_persistent
 ```
+
+---
+
+## v0.5.0 后独立双盲语义审计记录（`e026ef25`）
+
+### SA-M4-A7-v1
+
+```yaml
+record_id: SA-M4-A7-v1
+audit_kind: catalog_entry
+entry_id: M4-A7
+module: Papers/NH3SynthesisDeepTheory
+watched_files:
+- Chemlib/Foundations/Stoichiometry.lean
+- Papers/NH3SynthesisDeepTheory/CertifiedIntervalKernel.lean
+- Papers/NH3SynthesisDeepTheory/Common.lean
+- Papers/NH3SynthesisDeepTheory/DynamicInterfaceAndNonCHE.lean
+- Papers/NH3SynthesisDeepTheory/MultiModeKIE.lean
+- Papers/NH3SynthesisDeepTheory/NitrogenaseFeMoCo.lean
+- Papers/NH3SynthesisDeepTheory/README.md
+- Papers/NH3SynthesisDeepTheory/README.zh-CN.md
+- Papers/NH3SynthesisDeepTheory/Statement.lean
+- Papers/NH3SynthesisDeepTheory/SubsurfaceAndDynamicEnsemble.lean
+- Papers/NH3SynthesisMechanisms/VolcanoDecoupling.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: e026ef25f9dd85b5f789b6a0e67d4844372c9755
+scope: full_registered_decls
+derived_status: current
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: needs_revision
+verdict: needs_revision
+audited_declarations_count: 36
+audited_declarations:
+- Papers.NH3SynthesisDeepTheory.lt_mandatory_eight_electron_stoichiometry
+- Papers.NH3SynthesisDeepTheory.lt_atp_coupling_floor
+- Papers.NH3SynthesisDeepTheory.re_oa_thermodynamic_rescue
+- Papers.NH3SynthesisDeepTheory.re_oa_h2_inhibition_monotone
+- Papers.NH3SynthesisDeepTheory.re_oa_d2_hd_stoichiometry_bound
+- Papers.NH3SynthesisDeepTheory.atp_conformational_ratchet_window
+- Papers.NH3SynthesisDeepTheory.dynamic_sei_parabolic_flux_and_fe
+- Papers.NH3SynthesisDeepTheory.finite_li_inventory_cumulative_fe_bound
+- Papers.NH3SynthesisDeepTheory.non_che_stark_ph_weighted_shift
+- Papers.NH3SynthesisDeepTheory.non_che_overpotential_common_mode_invariance
+- Papers.NH3SynthesisDeepTheory.non_che_bounded_field_breakthrough_iff
+- Papers.NH3SynthesisDeepTheory.hydride_imide_amide_stoichiometric_closure
+- Papers.NH3SynthesisDeepTheory.chemical_looping_decoupling_window
+- Papers.NH3SynthesisDeepTheory.alkali_promoter_work_function_barrier_shift
+- Papers.NH3SynthesisDeepTheory.subsurface_steady_state_equilibrium_ratio
+- Papers.NH3SynthesisDeepTheory.subsurface_steady_state_scale_invariance
+- Papers.NH3SynthesisDeepTheory.subsurface_transient_initial_slope_and_dilution
+- Papers.NH3SynthesisDeepTheory.dynamic_ensemble_apparent_ea_mean
+- Papers.NH3SynthesisDeepTheory.dynamic_ensemble_non_arrhenius_convexity
+- Papers.NH3SynthesisDeepTheory.dynamic_ensemble_temp_dependent_weight_shift
+- Papers.NH3SynthesisDeepTheory.multimode_zpe_product_factorization
+- Papers.NH3SynthesisDeepTheory.multimode_single_temp_unidentifiable
+- Papers.NH3SynthesisDeepTheory.wigner_tunneling_strict_gt_one_and_limit
+- Papers.NH3SynthesisDeepTheory.wigner_log_second_deriv_exact_and_domain
+- Papers.NH3SynthesisDeepTheory.two_temperature_kie_linear_inversion
+- Papers.NH3SynthesisDeepTheory.three_temperature_wigner_secant_separation
+- Papers.NH3SynthesisDeepTheory.ratInterval_add_sound
+- Papers.NH3SynthesisDeepTheory.ratInterval_sub_sound
+- Papers.NH3SynthesisDeepTheory.ratInterval_mul_sound
+- Papers.NH3SynthesisDeepTheory.ratInterval_inv_sound
+- Papers.NH3SynthesisDeepTheory.ratInterval_pow_sound
+- Papers.NH3SynthesisDeepTheory.rat_exp_taylor_enclosure_sound
+- Papers.NH3SynthesisDeepTheory.krawczyk_1d_root_exists_unique
+- Papers.NH3SynthesisDeepTheory.krawczyk_2d_normalized_contraction_sound
+- Papers.NH3SynthesisDeepTheory.certTree_binary_split_cover_sound
+- Papers.NH3SynthesisDeepTheory.joint_multi_observable_certTree_falsification
+```
+
+- **审稿人 A（`Gemini 4 Neon`，`verified_with_caveats`）**：确认 `Papers.NH3SynthesisDeepTheory.Statement` 中全部 36 / 36 条已登记声明数学成立且非空、无禁用构造（`sorry`/`admit`/`axiom`/`unsafe`/`native_decide`/`implemented_by`/`@[extern]`/`@[csimp]`/`import all`），`Statement.lean` 的 SHA-256 与 `scripts/statement_hashes.json` 精确匹配。非阻塞限定说明：双语 README（`Papers/NH3SynthesisDeepTheory/README.md:40`、`README.zh-CN.md:23`）仍保留 `v0.5.0` 前的旧命名空间引用 `ChemPaperLib.Foundations.Stoichiometry`（源码实际导入 `Chemlib.Foundations.Stoichiometry`）；四条已公开披露边界的薄代数/逻辑命题（`chemical_looping_decoupling_window`、`re_oa_thermodynamic_rescue`、`atp_conformational_ratchet_window`、`re_oa_d2_hd_stoichiometry_bound`）；两处辅助通量/电荷变量（`rD₂`、`Qrec`）未显式加非负前提；以及若干简化物理模型的适用窗口边界。
+- **审稿人 B（`GPT-6.2-Astra`，`needs_revision`）**：确认 36 / 36 条声明登记一致、前提均存在非空见证、无禁用构造且陈述哈希锁匹配，同时指出两项阻塞级物理解释措辞偏差：（1）在 `finite_li_inventory_cumulative_fe_bound` 中，`DynamicInterfaceAndNonCHE.lean:75` 仅假设 `Qrec ≤ (1 - h) * QN`（仅从下方界定未回收水解比例 `h ≤ 1 - Qrec/QN`），而 `README.md:88` 与 `README.zh-CN.md:59` 将 `h` 表述为实际未回收比例；（2）`Statement.lean:125` 与 `DynamicInterfaceAndNonCHE.lean:358` 的文档注释声称包含段间热力学/压缩功核算，而 `chemical_looping_decoupling_window` 实际仅对任意两实函数证明 `max_lt_iff`（双语 README 正文已准确限定为符号判据）。
+- **联合裁定与范围边界**：按保守原则记录联合结论 **`needs_revision`**（透明保留不清除，待上述两项措辞问题修订后复审）。伴随 LaTeX 手稿 `Papers/NH3SynthesisDeepTheory/paper/` 不在本次 `v1` 监听范围内。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`e026ef25f9dd85b5f789b6a0e67d4844372c9755`）上检验认证。
