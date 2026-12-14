@@ -7,9 +7,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Principal-component calibration
 
-Rows are observations and columns are spectral channels. We diagonalize the scatter
-operator (transpose times design); sample covariance divides its eigenvalues by
-the number of observations minus one. A sample covariance needs at least two rows:
+Rows are observations and columns are spectral channels. For column-centered data,
+sample covariance is the scatter matrix (transpose times design) divided by the
+number of observations minus one. A sample covariance needs at least two rows:
 a centered one-row zero matrix has a zero denominator. At zero channels the only
 loading has norm zero. A first unit loading exists exactly at positive channel count.
 The squared Frobenius error is the sum of discarded scatter eigenvalues. The
@@ -397,6 +397,7 @@ structure ModelAssumptions where
   hasChannels : 0 < channels
   centered : ∀ j, ∑ a, data a j = 0
 
+/-- Sample covariance of a column-centered data matrix with at least two observations. -/
 def sampleCovariance (A : Matrix (Fin m) (Fin n) ℝ) :=
   ((m : ℝ) - 1)⁻¹ • (Aᵀ * A)
 
@@ -415,15 +416,18 @@ private theorem covariance_quadratic (A : Matrix (Fin m) (Fin n) ℝ) (x : Vecto
   rw [sampleCovariance, map_smul, LinearMap.smul_apply, hgram, comp_apply, real_inner_smul_right,
     adjoint_inner_right, real_inner_self_eq_norm_sq, mul_comm, div_eq_mul_inv]
 
+/-- For column-centered data, the first loading maximises sample variance over unit loadings. -/
 theorem sample_variance_maximised (A : Matrix (Fin m) (Fin (n+1)) ℝ) (hm : 1 < m)
-    (x : VectorSpace (n+1)) (hx : ‖x‖ = 1) :
+    (centered : ∀ j, ∑ a, A a j = 0) (x : VectorSpace (n+1)) (hx : ‖x‖ = 1) :
     let v := loadings A.toEuclideanLin 0
     let C := (sampleCovariance A).toEuclideanLin
-    ⟪x, C x⟫_ℝ ≤ ⟪v, C v⟫_ℝ ∧ ⟪v, C v⟫_ℝ = eigenvalue A.toEuclideanLin 0 / ((m : ℝ) - 1) := by
+    (∑ a, score A.toEuclideanLin 0 a = 0) ∧ ⟪x, C x⟫_ℝ ≤ ⟪v, C v⟫_ℝ ∧
+      ⟪v, C v⟫_ℝ = eigenvalue A.toEuclideanLin 0 / ((m : ℝ) - 1) := by
   obtain ⟨hub, he⟩ := first_component_maximises A.toEuclideanLin x hx
   dsimp only
   simp only [covariance_quadratic]
-  exact ⟨div_le_div_of_nonneg_right hub ((calibration_dimensions m n).1.mpr hm).le,
+  exact ⟨score_centered A centered 0,
+    div_le_div_of_nonneg_right hub ((calibration_dimensions m n).1.mpr hm).le,
     congrArg (fun z => z / ((m : ℝ) - 1)) he⟩
 
 theorem modelAssumptions_satisfiable : Nonempty ModelAssumptions := by

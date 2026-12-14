@@ -12,14 +12,14 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - `infrastructure_module`：审计未登记为目录条目的基础依赖模块（`entry_id: null`，如 `ChemPaperLib/Foundations/Premises.lean`）；此类记录在文末单独成节，**绝不计入** `proved` 覆盖率的分子或分母。
 2. **只追加版本编号（`record_id`）**：
    - 目录条目使用 `SA-<entry_id>-v<n>`，基础设施模块使用 `SA-INFRA-<Module>-v<n>`；**既有记录永不原地修改**。
-   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`58ddca3855e2df463bd864c4e728633019508e4e`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
+   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`596cd270f23e738e45bf0afa1081368dff9f88e4`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
 3. **双条件失效规则**：
    - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空（对拆分前历史记录按 `SA-MIGRATION-v05` 锚定的有界确定性迁移回放判定）；**或**
      2. **声明集合漂移**（`catalog_entry` 强制）：该条目在目标 `HEAD` 的 `formalization.yaml` 中完整 `verified_declarations` 全名（FQN）集合与记录冻结的 `audited_declarations`（拆分前记录经 `catalog/v05_fqn_map.json` 映射）存在任意增、删或改名。
-   - **当前快照非失效核验（`58ddca38` / `SA-MIGRATION-v05`）**：对本仓 `FormalChem/FormalChem` 保留的全部 **400** 条活跃目录记录（19 条拆分前留仓 + 8 条 `51a94198` 迁移后链接刷新 + 1 条 `v0.5.0` 后全量 `v2` 复审 `SA-M4-A7-v2` 于 `672c6ae9` + 7 条 `v0.5.0` 后独立双盲复审于 `14f1c6b9` + 354 条 `v0.5.0` 后活跃独立双盲 `v1` 审计于 `086c7b7d` + 11 条 `v0.5.0` 后独立双盲 `v2` 复审于 `58ddca38`，覆盖全部 20 个 `core_library` 领域与 `M1-GAC-Comparator`），以及迁入 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0)（`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`）维护的全部 **127** 条记录（`126` 条目录 + `SA-INFRA-Premises-v2`），`scripts/check_repo.py` 实测均为 **0 `stale`**（`Audit: 127 transferred, 400 local, 381 post-migration, 0 stale`）。全部 **186** 条历史替代记录原样保留为 `superseded`。（拆分前 `a6f0e447` 历史备注：`M4-A6`［`Papers/NH3SynthesisMechanisms`］监听 `32cb8005` 的 18 个套件文件，PR #71 新增的 `README.zh-CN.md` 与 `paper/*` 留待后续专门手稿审计。）
+   - **当前快照非失效核验（`596cd270` / `SA-MIGRATION-v05`）**：对本仓 `FormalChem/FormalChem` 保留的全部 **400** 条活跃目录记录（19 条拆分前留仓 + 8 条 `51a94198` 迁移后链接刷新 + 1 条 `v0.5.0` 后全量 `v2` 复审 `SA-M4-A7-v2` 于 `672c6ae9` + 7 条 `v0.5.0` 后独立双盲复审于 `14f1c6b9` + 347 条 `v0.5.0` 后活跃独立双盲 `v1` 审计于 `086c7b7d` + 11 条 `v0.5.0` 后独立双盲 `v2` 复审于 `58ddca38` + 7 条 `v0.5.0` 后独立双盲 `v2` 复审于 `596cd270`，覆盖全部 20 个 `core_library` 领域与 `M1-GAC-Comparator`），以及迁入 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0)（`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`）维护的全部 **127** 条记录（`126` 条目录 + `SA-INFRA-Premises-v2`），`scripts/check_repo.py` 实测均为 **0 `stale`**（`Audit: 127 transferred, 400 local, 381 post-migration, 0 stale`）。全部 **193** 条历史替代记录原样保留为 `superseded`。（拆分前 `a6f0e447` 历史备注：`M4-A6`［`Papers/NH3SynthesisMechanisms`］监听 `32cb8005` 的 18 个套件文件，PR #71 新增的 `README.zh-CN.md` 与 `paper/*` 留待后续专门手稿审计。）
 4. **双盲汇总口径与只读审计边界**：
-   - 每个被审对象均在其记录的 `audited_commit` 上（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`、`77c4469cf3285981e6071408a87be529886de6ec`、`620b4b4ba67f82766f1aef1448e9a852e3248c7c`、`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`、`32cb800535f7c9bd7d490d3f010ecb3dfa157940`、`0bedb18d6cedbf4528bdcb960b84d7171f237ed8`、`a6f0e4470e54b9083764becb2a1c4a9040cddfb7`、`51a94198b640658185770b8952a129af34107c2b`、`e026ef25f9dd85b5f789b6a0e67d4844372c9755`、`672c6ae915b760fd28c4d01bfcbe316356f39d4a`、`14f1c6b90795e066556b10f9e1c593685c7464dc`、`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa` 或 `58ddca3855e2df463bd864c4e728633019508e4e`）由两个不同模型家族的异构模型（例如 `v0.5.0` 之前及链接刷新记录使用 **Claude Opus 5.5** + **GPT-6.2-Astra**，`v0.5.0` 之后的新增审计与复审如 `SA-M4-A7-v1`、`SA-M4-A7-v2`、`14f1c6b9` 复审、`086c7b7d` 扩展 `v1` 审计及 `58ddca38` `v2` 复审使用 **Gemini 4 Neon** + **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
+   - 每个被审对象均在其记录的 `audited_commit` 上（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`、`77c4469cf3285981e6071408a87be529886de6ec`、`620b4b4ba67f82766f1aef1448e9a852e3248c7c`、`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`、`32cb800535f7c9bd7d490d3f010ecb3dfa157940`、`0bedb18d6cedbf4528bdcb960b84d7171f237ed8`、`a6f0e4470e54b9083764becb2a1c4a9040cddfb7`、`51a94198b640658185770b8952a129af34107c2b`、`e026ef25f9dd85b5f789b6a0e67d4844372c9755`、`672c6ae915b760fd28c4d01bfcbe316356f39d4a`、`14f1c6b90795e066556b10f9e1c593685c7464dc`、`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`、`58ddca3855e2df463bd864c4e728633019508e4e` 或 `596cd270f23e738e45bf0afa1081368dff9f88e4`；其中锚定于 cherry-pick 提交 `596cd270` 的 7 条 `v2` 记录，两位审稿人实际实审于原提交 `2659b0832b86481765563759ff890c2feb2f4b81`，且所涉全部 15 个 `watched_files` 与 7 条目录条目已在 `596cd270` 上逐字节核验一致）由两个不同模型家族的异构模型（例如 `v0.5.0` 之前及链接刷新记录使用 **Claude Opus 5.5** + **GPT-6.2-Astra**，`v0.5.0` 之后的新增审计与复审如 `SA-M4-A7-v1`、`SA-M4-A7-v2`、`14f1c6b9` 复审、`086c7b7d` 扩展 `v1` 审计、`58ddca38` `v2` 复审及 `596cd270` `v2` 复审使用 **Gemini 4 Neon** + **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
    - 每条记录原样保留双方独立结论（如 `auditors.claude_opus_5_5` 或 `auditors.gemini_4_neon` 配对 `auditors.gpt_6_2_astra`），联合结论 `verdict` 按保守原则取较严者（`needs_revision` > `verified_with_caveats` > `verified_faithful`）。
    - 对全部已登记的 `catalog_entry` 记录，其 `standard_only` 公理档位来自仓库 CI 在 `audited_commit` 上的校验结果（`scripts/check_repo.py` → `scripts/verify_axioms.sh`）。各双盲语义审稿会话均未触发项目重构建，也未重跑 `scripts/verify_axioms.sh`；此外，在首批试点（5 条目录条目 + `Foundations/Premises.lean`）中，GPT-6.2-Astra 会话额外执行了只读 `lean --stdin` `#print axioms` 查询以及针对 `ChemPaperLib.Foundations.Premises` 命名空间全部 108 个常量的 `Lean.collectAxioms` 扫描（6 次调用均退出 `0`，观测公理并集均为 `{propext, Classical.choice, Quot.sound}`）。
 5. **常设 `watched_files` 与新套件准入政策**：
@@ -28,32 +28,32 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 ## 覆盖率摘要
 
-在 **`v0.5.0`**（评估锚点 **`58ddca38`**，承接 `59f2109f` 两仓拆分与 [`SA-MIGRATION-v05`](#sa-migration-v05)）处，136 个严审核心模块（**126** 条目录条目 / **2,300** 条定理，**100.0% 通过**，另含 `SA-INFRA-Premises-v2`）已迁至独立上游核心库 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/zh-CN/SEMANTIC_AUDIT.md)（`bfd1d9fc`）。在本仓 **`FormalChem/FormalChem`**（`formalization.yaml` 共 **400** 条 `proved` 条目 / **8,762** 条已登记声明）内，留仓独立双盲语义审计已达到 **400 / 400（100.0%）** 条 `proved` 条目、覆盖 **8,762 / 8,762（100.0%）** 条已登记声明（**330 / 400［82.5%］** 通过——**142** 条 `verified_faithful` + **188** 条 `verified_with_caveats`——**70** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`，其中 `paper` 套件 **8 / 8（100.0%）**、`conjecture` 套件 **14 / 14（100.0%）** 与 `comparator` 条目 **1 / 1（100.0%）** 均全部通过），两仓 FormalChem 生态合计实现 **526 / 526（100.0%）** 条目与 **11,062 / 11,062（100.0%）** 条已登记声明全覆盖。
+在 **`v0.5.0`**（评估锚点 **`596cd270`**，承接 `59f2109f` 两仓拆分与 [`SA-MIGRATION-v05`](#sa-migration-v05)）处，136 个严审核心模块（**126** 条目录条目 / **2,300** 条定理，**100.0% 通过**，另含 `SA-INFRA-Premises-v2`）已迁至独立上游核心库 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/zh-CN/SEMANTIC_AUDIT.md)（`bfd1d9fc`）。在本仓 **`FormalChem/FormalChem`**（`formalization.yaml` 共 **400** 条 `proved` 条目 / **8,762** 条已登记声明）内，留仓独立双盲语义审计已达到 **400 / 400（100.0%）** 条 `proved` 条目、覆盖 **8,762 / 8,762（100.0%）** 条已登记声明（**337 / 400［84.2%］** 通过——**146** 条 `verified_faithful` + **191** 条 `verified_with_caveats`——**63** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`，其中 `paper` 套件 **8 / 8（100.0%）**、`conjecture` 套件 **14 / 14（100.0%）** 与 `comparator` 条目 **1 / 1（100.0%）** 均全部通过），两仓 FormalChem 生态合计实现 **526 / 526（100.0%）** 条目与 **11,062 / 11,062（100.0%）** 条已登记声明全覆盖。
 
-| 指标（`FormalChem/FormalChem` 留仓口径，`58ddca38`） | 数量 | 占比 | 说明 |
+| 指标（`FormalChem/FormalChem` 留仓口径，`596cd270`） | 数量 | 占比 | 说明 |
 |---|---:|---:|---|
 | 本仓 `proved` 目录分母 | **400** | 100.0% | 377 条 `core_library`（`FormalChem/*`）+ 14 条 `conjecture` + 8 条 `paper`（含 `M4-A7`）+ 1 条 `comparator`（共 8,762 条已登记声明） |
-| 本仓 `proved` 已审条目（留仓活跃，`58ddca38` 未失效） | **400** | **100.0%** | **330** 条通过 + **70** 条 `needs_revision`（**0** 条 `stale`） |
+| 本仓 `proved` 已审条目（留仓活跃，`596cd270` 未失效） | **400** | **100.0%** | **337** 条通过 + **63** 条 `needs_revision`（**0** 条 `stale`） |
 | 已审留仓条目覆盖已登记声明总数（400 个不同条目） | **8,762** | **100.0%** | 966 条 `conjecture` + 151 条 `paper` + 7,644 条 `core_library` + 1 条 `comparator`；与 `formalization.yaml` 100% FQN 精确一致 |
-| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **330** | 占已审 **82.5%**（占本仓 82.5%） | **142** 条 `verified_faithful` + **188** 条 `verified_with_caveats` |
-| `needs_revision`（当前有效，不计入通过分子） | **70** | 占已审 **17.5%** | 本仓 `FormalChem/FormalChem` 共 **70** 条（`086c7b7d` 365 条 `v1` 扩展审计中 7 条 Lean 修订于 `58ddca38` 通过独立双盲 `v2` 复审后的余项；`FormalChem/chemlib@v0.5.0` 为 **0** 条）；见下方待修订队列 |
+| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **337** | 占已审 **84.2%**（占本仓 84.2%） | **146** 条 `verified_faithful` + **191** 条 `verified_with_caveats` |
+| `needs_revision`（当前有效，不计入通过分子） | **63** | 占已审 **15.8%** | 本仓 `FormalChem/FormalChem` 共 **63** 条（`086c7b7d` 365 条 `v1` 扩展审计中 14 条 Lean 修订于 `58ddca38`［7 条］与 `596cd270`［7 条］通过独立双盲 `v2` 复审后的余项；`FormalChem/chemlib@v0.5.0` 为 **0** 条）；见下方待修订队列 |
 | `pending`（剩余未审计本仓 `proved` 条目） | **0** | **0.0%** | **0** 条剩余待审（`core_library`、`conjecture`、`paper`、`comparator` 全类别 100.0% 完成） |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
 | `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（`Audit: 127 transferred, 400 local, 381 post-migration, 0 stale`） |
 | 迁出至上游 `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** 通过 | **126** 条目录条目（**69** 条 `verified_faithful` + **57** 条 `verified_with_caveats`，2,300 条声明）+ `SA-INFRA-Premises-v2`（12 条声明），不重复计入本仓分子分母 |
-| 两仓生态合计（`chemlib` + `FormalChem`） | **526 / 526** | **100.0%** | **456 / 526（86.7%）** 通过（**211** 条 `verified_faithful` + **245** 条 `verified_with_caveats`），**70** 条 `needs_revision`，**0** 条 `stale`（11,062 / 11,062 声明 = 100.0%） |
-| `superseded`（原样保留历史替代记录） | **186** | — | 157 条历史目录记录 + `SA-INFRA-Premises-v1` + 9 条迁移后链接刷新替代记录 + `SA-M4-A7-v1` + 7 条于 `14f1c6b9` 被替代的历史 `needs_revision` 记录 + 11 条于 `58ddca38` 被替代的 `086c7b7d` `v1` 记录（拆分前全部 319 块 YAML 逐字节保留） |
-| 登记簿累计追加 YAML 块总数 | **714** | — | 319 块拆分前历史记录 + `SA-MIGRATION-v05`（第 320 块）+ 9 块链接迁移刷新（第 321–329 块）+ `SA-M4-A7-v1`（第 330 块）+ `SA-M4-A7-v2`（第 331 块）+ 7 块 `14f1c6b9` 独立双盲复审（第 332–338 块）+ 365 块 `086c7b7d` 独立双盲 `v1` 审计（第 339–703 块）+ 11 块 `58ddca38` 独立双盲 `v2` 复审（第 704–714 块；含 127 条迁出 `chemlib` 活跃记录与 587 条本仓活跃/替代/迁移记录） |
+| 两仓生态合计（`chemlib` + `FormalChem`） | **526 / 526** | **100.0%** | **463 / 526（88.0%）** 通过（**215** 条 `verified_faithful` + **248** 条 `verified_with_caveats`），**63** 条 `needs_revision`，**0** 条 `stale`（11,062 / 11,062 声明 = 100.0%） |
+| `superseded`（原样保留历史替代记录） | **193** | — | 157 条历史目录记录 + `SA-INFRA-Premises-v1` + 9 条迁移后链接刷新替代记录 + `SA-M4-A7-v1` + 7 条于 `14f1c6b9` 被替代的历史 `needs_revision` 记录 + 11 条于 `58ddca38` 被替代的 `086c7b7d` `v1` 记录 + 7 条于 `596cd270` 被替代的 `086c7b7d` `v1` 记录（拆分前全部 319 块 YAML 逐字节保留） |
+| 登记簿累计追加 YAML 块总数 | **721** | — | 319 块拆分前历史记录 + `SA-MIGRATION-v05`（第 320 块）+ 9 块链接迁移刷新（第 321–329 块）+ `SA-M4-A7-v1`（第 330 块）+ `SA-M4-A7-v2`（第 331 块）+ 7 块 `14f1c6b9` 独立双盲复审（第 332–338 块）+ 365 块 `086c7b7d` 独立双盲 `v1` 审计（第 339–703 块）+ 11 块 `58ddca38` 独立双盲 `v2` 复审（第 704–714 块）+ 7 块 `596cd270` 独立双盲 `v2` 复审（第 715–721 块；含 127 条迁出 `chemlib` 活跃记录与 594 条本仓活跃/替代/迁移记录） |
 
-### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`58ddca38`）
+### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`596cd270`）
 
 | 目录类别 | 已审 / 总条目 | 条目覆盖率 | 已审 / 总声明数 | 声明覆盖率 | `verified_faithful` | `verified_with_caveats` | `needs_revision` | 已审通过率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `conjecture` | **14 / 14** | **100.0%** | **966 / 966** | **100.0%** | 2 | 12 | 0 | **100.0%**（14/14） |
 | `paper` | **8 / 8** | **100.0%** | **151 / 151** | **100.0%** | 4 | 4 | 0 | **100.0%**（8/8） |
-| `core_library`（`FormalChem/*`） | **377 / 377** | **100.0%** | **7,644 / 7,644** | **100.0%** | 135 | 172 | 70 | **81.4%**（307/377） |
+| `core_library`（`FormalChem/*`） | **377 / 377** | **100.0%** | **7,644 / 7,644** | **100.0%** | 139 | 175 | 63 | **83.3%**（314/377） |
 | `comparator` | **1 / 1** | **100.0%** | **1 / 1** | **100.0%** | 1 | 0 | 0 | **100.0%**（1/1） |
-| **合计（`FormalChem/FormalChem` `proved`）** | **400 / 400** | **100.0%** | **8,762 / 8,762** | **100.0%** | **142** | **188** | **70** | **82.5%**（330/400） |
+| **合计（`FormalChem/FormalChem` `proved`）** | **400 / 400** | **100.0%** | **8,762 / 8,762** | **100.0%** | **146** | **191** | **63** | **84.2%**（337/400） |
 
 > **拆分前历史快照（`a6f0e447`，PR #76 `M4-A7` 与 `v0.5.0` 两仓拆分前的单仓 `ChemPaperLib` 口径）**：全仓独立双盲语义审计覆盖 **160 / 525（30.5%）** 条 `proved` 目录条目（**3,650 / 11,026 = 33.1%** 已登记声明），活跃通过率 **153 / 160（95.6%）**（**79** 条 `verified_faithful` + **74** 条 `verified_with_caveats`），**7** 条 `needs_revision`，**0** 条 `stale`（含 39/39 核心优先基线、50/50 Top-50 核心枢纽、126/126 已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目，以及分层 10% 随机抽检 38/43 = 88.4% 通过）。
 
@@ -258,9 +258,9 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 [`formalization.yaml`](../../formalization.yaml) 中全部 **400 / 400（100.0%）** 条 `proved` 目录条目（**377 / 377** 条 `core_library`、**14 / 14** 条 `conjecture`、**8 / 8** 条 `paper`［含 `M4-A7`］与 **1 / 1** 条 `comparator`，覆盖 **8,762 / 8,762** 条已登记声明），以及迁入 `FormalChem/chemlib@v0.5.0` 的全部 **126 / 126（100.0%）** 条稳定核心条目（**2,300 / 2,300** 条声明），现均已完成独立双模型盲审（两仓生态合计 **526 / 526［100.0%］** 条目与 **11,062 / 11,062［100.0%］** 声明；**0** 条 `pending`，**0** 条 `stale`）。
 
-## 可执行的 `needs_revision` 修订队列（70 条）
+## 可执行的 `needs_revision` 修订队列（63 条）
 
-`FormalChem/FormalChem` 当前共有 **70 条待修订 `needs_revision` 条目**（由 `086c7b7d` 的 365 条独立双盲 `v1` 扩展审计检出，其中 7 条 Lean 修订已在 `58ddca38` 通过独立双盲 `v2` 复审；`FormalChem/chemlib@v0.5.0` 仍保持 **0** 条未解 `needs_revision`，且全部 **14 / 14** `conjecture`、**8 / 8** `paper` 与 **1 / 1** `comparator` 条目均通过）。以下每项均待针对性修订并经独立双盲 `v2` 复审：
+`FormalChem/FormalChem` 当前共有 **63 条待修订 `needs_revision` 条目**（由 `086c7b7d` 的 365 条独立双盲 `v1` 扩展审计检出，其中 14 条 Lean 修订已在 `58ddca38`［7 条］与 `596cd270`［7 条］通过独立双盲 `v2` 复审；`FormalChem/chemlib@v0.5.0` 仍保持 **0** 条未解 `needs_revision`，且全部 **14 / 14** `conjecture`、**8 / 8** `paper` 与 **1 / 1** `comparator` 条目均通过）。以下每项均待针对性修订并经独立双盲 `v2` 复审：
 
 | 记录 ID | 条目 ID | 领域 | 模块 / 路径 | 声明数 | Gemini 4 Neon | GPT-6.2-Astra | 最小修订摘要 |
 |---|---|---|---|---:|---|---|---|
@@ -304,19 +304,15 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 | [`SA-M5-W31-SabatierOptimum-v1`](#sa-m5-w31-sabatieroptimum-v1) | `M5-W31-SabatierOptimum` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean` | 22 | `verified_faithful` | `needs_revision` | 将 `SabatierOptimum.lean:15` 中等斜率等前因子的“必要”改为“充分”（`:305` 仅证充分性，最优仅需 `A₁/A₂ = a/b`），并注明 `:20` 在 `S_int = 0` 时温度斜率可相等。 |
 | [`SA-M5-W34-LatticeGas-v1`](#sa-m5-w34-latticegas-v1) | `M5-W34-LatticeGas` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/LatticeGas.lean` | 27 | `verified_faithful` | `needs_revision` | 在 `formalization.yaml:12407` 补入 Weiss 平均场限定：压力跳跃相变仅针对 Weiss 自由能极小值证明（`LatticeGas.lean:425,510–521,579`），有限图 Boltzmann 覆盖率在正温正压下光滑无跳跃。 |
 | [`SA-M5-W38-HopfBifurcation-v1`](#sa-m5-w38-hopfbifurcation-v1) | `M5-W38-HopfBifurcation` | `Dynamics` | `FormalChem/Dynamics/HopfBifurcation.lean` | 39 | `verified_with_caveats` | `needs_revision` | 在 `formalization.yaml` 明确说明一般分支与轨道稳定性证明（`:1847,1888,2806`）为二维局部平面/正规形结果，高维提升（`:2030,3023`）以给定中心流形与约化族为输入（`:3360` 给出一个空间悬挂实例）。 |
-| [`SA-M4-W7-AlkaneConformationalAnalysis-v1`](#sa-m4-w7-alkaneconformationalanalysis-v1) | `M4-W7-AlkaneConformationalAnalysis` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/AlkaneConformationalAnalysis.lean` | 16 | `needs_revision` | `verified_faithful` | Gemini 4 Neon：将 `AlkaneConformationalAnalysis.lean:97-98` 中的丁烷扭转势调制项 `b - s * cos x` 替换为 `b + s * cos (2 * x)`（或标准三项 Fourier 展开），使 CH3-CH3 顺重叠能垒（0°）高于 CH3-H 重叠能垒（±120°）。 |
 | [`SA-M4-W8-BensonGroupAdditivity-v1`](#sa-m4-w8-bensongroupadditivity-v1) | `M4-W8-BensonGroupAdditivity` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/BensonGroupAdditivity.lean` | 16 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra：修订 `BensonGroupAdditivity.lean:24`，写明逐物种界失效时现有证明不再保证反应界，而非反应界必然失败（逐物种误差可在反应中相消）。 |
 | [`SA-M4-W4-ReactionQValueThreshold-v1`](#sa-m4-w4-reactionqvaluethreshold-v1) | `M4-W4-ReactionQValueThreshold` | `NuclearAndRadiochemistry` | `FormalChem/NuclearAndRadiochemistry/ReactionQValueThreshold.lean` | 16 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra：将 `ReactionQValueThreshold.lean:115` 与模块导言中“达到条件即发生反应”的表述统一改为“满足能量守恒所要求的运动学阈值”。 |
 | [`SA-M4-W4-CurtinHammettPrinciple-v1`](#sa-m4-w4-curtinhammettprinciple-v1) | `M4-W4-CurtinHammettPrinciple` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/CurtinHammettPrinciple.lean` | 16 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra：修订 `CurtinHammettPrinciple.lean:17–18`（改为有限交换时比值可能不同并在快交换极限下趋于快交换结果，而非仅无限交换才相等），并注明正分母与积分平衡前提。 |
-| [`SA-M4-W11-EnzymeTemperatureOptimum-v1`](#sa-m4-w11-enzymetemperatureoptimum-v1) | `M4-W11-EnzymeTemperatureOptimum` | `Biochemistry` | `FormalChem/Biochemistry/EnzymeTemperatureOptimum.lean` | 16 | `needs_revision` | `verified_faithful` | Gemini 4 Neon：修正 `irreversibleActivity_energy_comparison_counterexamples`（`EnzymeTemperatureOptimum.lean:195–204`）的两组参数，使其分别给出 `Ea < Ed` 但无峰（反证充分性）与 `Ea > Ed` 但有唯一最优（反证必要性），而非固定 `t * Ad = 1`。 |
 | [`SA-M4-W14-NeutronActivationAnalysis-v1`](#sa-m4-w14-neutronactivationanalysis-v1) | `M4-W14-NeutronActivationAnalysis` | `NuclearAndRadiochemistry` | `FormalChem/NuclearAndRadiochemistry/NeutronActivationAnalysis.lean` | 16 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra：在 `formalization.yaml:5212` 为冷却后活度严格小于饱和极限 `S exp(-λd)` 补充正源强 `S > 0` 前提（`S = 0` 时两边恒为零）。 |
 | [`SA-M4-W14-GrunwaldWinsteinSolventScale-v1`](#sa-m4-w14-grunwaldwinsteinsolventscale-v1) | `M4-W14-GrunwaldWinsteinSolventScale` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/GrunwaldWinsteinSolventScale.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra：在 `formalization.yaml:5430` 明确标注拟合斜率偏移需同时满足比例系数 `c ≠ 0` 与第二响应非零（`GrunwaldWinsteinSolventScale.lean:195`），且唯一过原点斜率辨识需至少一个非零 `Y`。 |
-| [`SA-M4-W14-RadicalHalogenationSelectivity-v1`](#sa-m4-w14-radicalhalogenationselectivity-v1) | `M4-W14-RadicalHalogenationSelectivity` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/RadicalHalogenationSelectivity.lean` | 16 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra：为 `RadicalHalogenationSelectivity.lean:67,75` 的物理产物分数/比值解读补充非负产量与正总量、正参考产量前提，并明确 `:95` 参考位点数严格为正。 |
 | [`SA-M4-W15-PolyproticSpeciationAndTitration-v1`](#sa-m4-w15-polyproticspeciationandtitration-v1) | `M4-W15-PolyproticSpeciationAndTitration` | `AnalyticalChemistry` | `FormalChem/AnalyticalChemistry/PolyproticSpeciationAndTitration.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra：在 `formalization.yaml:5704` 与 `PolyproticSpeciationAndTitration.lean:17–23,437–451` 中将二元酸中点、无界 pKa 距离及反函数曲率标为由已证定理推得的解释（或补证登记），并注明已证反例直接给出 `dβ/dh > 0`。 |
 | [`SA-M4-W15-IsotopePatternMassSpectrometry-v1`](#sa-m4-w15-isotopepatternmassspectrometry-v1) | `M4-W15-IsotopePatternMassSpectrometry` | `AnalyticalChemistry` | `FormalChem/AnalyticalChemistry/IsotopePatternMassSpectrometry.lean` | 15 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra：将模块中已证明并被 `:20–23` 引用的 `FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.modelAssumptions_bridge`（`:354`）补入 `formalization.yaml` 的 `verified_declarations`。 |
 | [`SA-M4-W15-AllostericMWCModel-v1`](#sa-m4-w15-allostericmwcmodel-v1) | `M4-W15-AllostericMWCModel` | `Biochemistry` | `FormalChem/Biochemistry/AllostericMWCModel.lean` | 15 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra：在 `formalization.yaml:5757` 为 `c < 1, L > 1` 时 Hill 斜率大于 1 的结论补齐多位点前提 `n ≥ 2`（`AllostericMWCModel.lean:196`；单点 `n = 1` 时斜率恒为 1）。 |
 | [`SA-M4-W15-KineticProofreading-v1`](#sa-m4-w15-kineticproofreading-v1) | `M4-W15-KineticProofreading` | `Biochemistry` | `FormalChem/Biochemistry/KineticProofreading.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra：在 `formalization.yaml:5865` 明确严格下界与正确流趋零要求正步数（`n ≥ 1`，即 `KineticProofreading.lean:111,124` 的 `n + 1` 步；`n = 0` 时所有正 `k` 均取到下界）。 |
-| [`SA-M4-W16-PrincipalComponentCalibration-v1`](#sa-m4-w16-principalcomponentcalibration-v1) | `M4-W16-PrincipalComponentCalibration` | `AnalyticalChemistry` | `FormalChem/AnalyticalChemistry/PrincipalComponentCalibration.lean` | 15 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra：为 `sample_variance_maximised`（`PrincipalComponentCalibration.lean:400,418`）补充逐列中心化前提并注明输入为中心化数据（未减均值时 `AᵀA/(m-1)` 为缩放散布而非样本协方差）。 |
 | [`SA-M4-W16-WadeMingosClusterRules-v1`](#sa-m4-w16-wademingosclusterrules-v1) | `M4-W16-WadeMingosClusterRules` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/WadeMingosClusterRules.lean` | 15 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra：将 `formalization.yaml` 标题与备注收窄至已验证的硼烷与金属团簇电子计数（若保留碳硼烷范围，需补证并登记按 B/C/H 与电荷计算的组成计数定理）。 |
 | [`SA-M4-W16-IrvingWilliamsSeries-v1`](#sa-m4-w16-irvingwilliamsseries-v1) | `M4-W16-IrvingWilliamsSeries` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/IrvingWilliamsSeries.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra：在 `formalization.yaml:6158,6164` 区分全 d 壳层 LFSE 双峰（`IrvingWilliamsSeries.lean:62`）与 Mn–Zn 稳定性序列（至 Cu 上升、至 Zn 下降，`:46`），并逐字写出两种残差公式及其仿射性。 |
 | [`SA-M4-W17-MollerPlessetPerturbation-v1`](#sa-m4-w17-mollerplessetperturbation-v1) | `M4-W17-MollerPlessetPerturbation` | `ComputationalChemistry` | `FormalChem/ComputationalChemistry/MollerPlessetPerturbation.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra：将 `formalization.yaml:6272` 改为所构造的二阶能量与波函数使本征方程残差为 `O(t³)`（`MollerPlessetPerturbation.lean:85–99`），而非量化精确孤立本征值分支的误差。 |
@@ -329,9 +325,6 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 | [`SA-M5-W21-AlkaneIsomers-v1`](#sa-m5-w21-alkaneisomers-v1) | `M5-W21-AlkaneIsomers` | `Structure` | `FormalChem/Structure/AlkaneIsomers.lean` | 18 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra：将 `formalization.yaml` 标题与备注限定为烷烃的 Pólya–Otter 生成系数与有根分支计数（`AlkaneIsomers.lean:384,435,617,692`），并注明其与最大度 ≤ 4 无根简单树同构类数的对应待证。 |
 | [`SA-M5-W22-DecoratedCospans-v1`](#sa-m5-w22-decoratedcospans-v1) | `M5-W22-DecoratedCospans` | `Composition` | `FormalChem/Composition/DecoratedCospans.lean` | 17 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra：将 `formalization.yaml:8221` 中的“a lax monoidal functor”改为“a Set-valued lax symmetric monoidal functor for disjoint union”，与 `DecoratedCospans.lean:39` 及模块导言一致。 |
 | [`SA-M5-W24-KohlerActivation-v1`](#sa-m5-w24-kohleractivation-v1) | `M5-W24-KohlerActivation` | `EnvironmentalAndGeochemistry` | `FormalChem/EnvironmentalAndGeochemistry/KohlerActivation.lean` | 19 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra：在 `formalization.yaml:9240` 将 `s_c` 显式写为 `ln S_c` 并将干体积逆平方根律限定于 `ln S_c`（`KohlerActivation.lean:180,212`），注明常规过饱和度 `S_c - 1 = exp(ln S_c) - 1` 及其小过饱和度一阶近似。 |
-| [`SA-M5-W25-DLVOColloids-v1`](#sa-m5-w25-dlvocolloids-v1) | `M5-W25-DLVOColloids` | `PolymerAndSoftMatter` | `FormalChem/PolymerAndSoftMatter/DLVOColloids.lean` | 25 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra：将 `DLVOColloids.lean:18` 的“Debye length”改为“inverse Debye length”，并使 `:488` 与 `:490–494` 对齐（仅证平方恒等式；补充 `C₀ > 0, γ₀ ≠ 0` 可恢复未平方的 `κ = B/(ea)` 零势零斜率相切条件）。 |
-| [`SA-M5-W25-OnsagerNematic-v1`](#sa-m5-w25-onsagernematic-v1) | `M5-W25-OnsagerNematic` | `PolymerAndSoftMatter` | `FormalChem/PolymerAndSoftMatter/OnsagerNematic.lean` | 27 | `needs_revision` | `needs_revision` | 两位审稿人共同指出：`transitionConcentration`（`OnsagerNematic.lean:613–625`）应直接从完整共存存在命题作 `Classical.choose` 而非投影到 `∃ c, 0 < c ∧ c < 4`，使后续尺度定理真正绑定共存浓度；Gemini 4 Neon 另指出需加强 `coexistence`（`:545–550`）与 `order_parameter_jump`（`:605–609`），在完整允许域 `Ioo (-1) 2` 上证明内部/全局极小以排除退化单点窗口与人工右端点。 |
-| [`SA-M5-W25-ManningCondensation-v1`](#sa-m5-w25-manningcondensation-v1) | `M5-W25-ManningCondensation` | `PolymerAndSoftMatter` | `FormalChem/PolymerAndSoftMatter/ManningCondensation.lean` | 32 | `needs_revision` | `needs_revision` | 两位审稿人共同指出：修正 `ManningCondensation.lean:184–188`，将 `condensedFraction`（`θ*`）标明为每个固定电荷对应的凝聚 `z` 价反离子数（中和电荷分数为 `z θ* = 1 - 1/(zξ)`）；Gemini 4 Neon 另指出需为 `osmoticPressurePerLength`（`:44–47,346,451–455`）补入电中性因子 `1/z`，使阈值以上满足 `Π = φ/(zb) = 1/(2 z² ℓ_B)`。 |
 | [`SA-M5-W34-CoulsonFormula-v1`](#sa-m5-w34-coulsonformula-v1) | `M5-W34-CoulsonFormula` | `Structure` | `FormalChem/Structure/CoulsonFormula.lean` | 36 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra：在 `formalization.yaml` 与 `CoulsonFormula.lean:401` 明确标注偶系数绝对值比较定理（`:402,413`）要求两图均满足 `HasEvenCoefficients`（`:240`，奇偏移消失且偶偏移交错变号；奇环如 `K₃` 不满足）。 |
 | [`SA-M5-W36-TreeIsomorphism-v1`](#sa-m5-w36-treeisomorphism-v1) | `M5-W36-TreeIsomorphism` | `Structure` | `FormalChem/Structure/TreeIsomorphism.lean` | 30 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra：将 `formalization.yaml` 标题与备注收窄为有限带标签树的无根规范形式与有根规范词的线性工作量（`TreeIsomorphism.lean:496,651,672` 为 `noncomputable`，线性工作量 `:1778,1802,1813` 针对固定字母表与输入表示下的有根计算）。 |
 
@@ -46334,4 +46327,447 @@ scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidSta
   FormalChem.MaterialsAndSolidState.SemiconductorCarriers.charge_neutrality_iff FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doping_order FormalChem.MaterialsAndSolidState.SemiconductorCarriers.extrinsic_error \
   FormalChem.MaterialsAndSolidState.SemiconductorCarriers.extrinsic_limit FormalChem.MaterialsAndSolidState.SemiconductorCarriers.conductivity_from_drude FormalChem.MaterialsAndSolidState.SemiconductorCarriers.conductivity_minimum \
   FormalChem.MaterialsAndSolidState.SemiconductorCarriers.silicon_like_witness
+```
+
+---
+
+## v0.5.0 后独立双盲语义复审记录（`596cd270`）
+
+### SA-M4-W11-EnzymeTemperatureOptimum-v2
+
+```yaml
+record_id: SA-M4-W11-EnzymeTemperatureOptimum-v2
+audit_kind: catalog_entry
+entry_id: M4-W11-EnzymeTemperatureOptimum
+module: FormalChem/Biochemistry/EnzymeTemperatureOptimum.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- FormalChem/Biochemistry/EnzymeTemperatureOptimum.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 596cd270f23e738e45bf0afa1081368dff9f88e4
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W11-EnzymeTemperatureOptimum-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.survival_initial_and_hasDerivAt
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_hasDerivAt
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_balance
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_bellShaped
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_no_peak
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_unique_optimum_iff
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_energy_comparison_counterexamples
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_strictAnti_time
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_strictAnti_rate
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearActivity_hasDerivAt
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_balance
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearActivity_bellShaped
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearActivity_localMax_iff
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_strictAnti_rate
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_strictAnti_time
+- FormalChem.Biochemistry.EnzymeTemperatureOptimum.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：**通过**。全部 16/16 条已登记 FQN 与公开声明逐字一致并通过 `standard_only` 公理校验；零禁用构造。
+- **`checks.premises`**：**通过**。`ModelAssumptions`（`:65–75`）由 `modelAssumptions_nonempty`（`:309`）非空见证；`irreversibleActivity_energy_comparison_counterexamples`（`:197–203`）两组参数均取 `Ac = R = t = 1` 且其余正性条件齐全，所有正性与 `Real.log` 定义域条件（`Ea < t * Ad * Ed` 推出 `t * Ad * Ed / Ea > 1`）均严密。
+- **`checks.strength`**：**通过**。**既有 `needs_revision` 已修订通过（`verified_faithful`）**：提交 `596cd270` 修复了 `irreversibleActivity_energy_comparison_counterexamples`（`:195–203`），给出两组真正反驳 `Ea < Ed <-> 存在峰` 的见证：`(Ac, Ea, Ad, Ed, R, t) = (1, 1, 1/4, 2, 1, 1)` 满足 `Ea = 1 < 2 = Ed` 但 `t * Ad * Ed = 1/2 <= 1 = Ea`（任意正温度下均无局部极大值，否定充分性）；`(1, 2, 4, 1, 1, 1)` 满足 `Ea = 2 > 1 = Ed` 但 `t * Ad * Ed = 4 > 2 = Ea`（在 `T = 1 / log 2` 处存在唯一严格全局最优，否定必要性）。注释（`:14, :29, :195–196`）现与定理声明逐字一致；两位独立审稿人均确认全部 16 条声明语义忠实。
+- **`boundaries`**：单步 Arrhenius 催化与不可逆一级 Arrhenius（或线性-`T`）热失活在固定等温暴露时长 `t` 结束时的瞬时活性模型；不包含可逆折叠平衡、聚集、平行失活通道与时间平均活性测定。
+- **`evidence`**：目录条目 `M4-W11-EnzymeTemperatureOptimum`（`Enzyme temperature optima from Arrhenius activation and thermal inactivation`，领域 `Biochemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`596cd270f23e738e45bf0afa1081368dff9f88e4`）上校验认证；两份独立语义复审会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Biochemistry.EnzymeTemperatureOptimum \
+  FormalChem.Biochemistry.EnzymeTemperatureOptimum.survival_initial_and_hasDerivAt FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_hasDerivAt FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_balance \
+  FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_bellShaped FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_no_peak FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_unique_optimum_iff \
+  FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleActivity_energy_comparison_counterexamples FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_strictAnti_time FormalChem.Biochemistry.EnzymeTemperatureOptimum.irreversibleOptimum_strictAnti_rate \
+  FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearActivity_hasDerivAt FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_balance FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearActivity_bellShaped \
+  FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearActivity_localMax_iff FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_strictAnti_rate FormalChem.Biochemistry.EnzymeTemperatureOptimum.linearOptimum_strictAnti_time \
+  FormalChem.Biochemistry.EnzymeTemperatureOptimum.modelAssumptions_nonempty
+```
+
+### SA-M4-W7-AlkaneConformationalAnalysis-v2
+
+```yaml
+record_id: SA-M4-W7-AlkaneConformationalAnalysis-v2
+audit_kind: catalog_entry
+entry_id: M4-W7-AlkaneConformationalAnalysis
+module: FormalChem/OrganicAndInorganic/AlkaneConformationalAnalysis.lean
+watched_files:
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- FormalChem/OrganicAndInorganic/AlkaneConformationalAnalysis.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 596cd270f23e738e45bf0afa1081368dff9f88e4
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W7-AlkaneConformationalAnalysis-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_periodic
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_derivatives
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_stationary_curvature
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_global_minima
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_global_maxima
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_periodic
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_derivatives
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_stationary_iff
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_anti_unique_minimum
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_gauche_minima
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_eclipsed_maxima
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.populations_sum_one
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.anti_to_gauche_ratio
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.gauche_populations_equal
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.total_gauche_to_anti_ratio
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：**通过**。全部 16/16 条已登记 FQN 与公开声明逐字一致并通过 `standard_only` 公理校验；零禁用构造。
+- **`checks.premises`**：**通过**。`ModelAssumptions`（`:32–42`）由 `modelAssumptions_nonempty`（`:267–278`）以 `0 < s < b` 与正 `R, T` 非空见证；`torque_factor_pos`（`:135`）保证 `0 < b + s * cos (2 * x)`，使驻点恰为 `k * pi / 3`。（`gauche_populations_equal :234` 由对称性 `butane b s (pi/3) = butane b s (-(pi/3))` 恒成立，热布居比 `:242–252` 则显式要求正 `R, T`。）
+- **`checks.strength`**：**通过**。**既有 `needs_revision` 已修订通过（`verified_faithful`）**：提交 `596cd270` 将原倒置的丁烷力矩调制项替换为 `butane b s x = b / 3 * (1 + cos (3 * x)) + s * ((1 + cos (5 * x)) / 10 + (1 + cos x) / 2)`（`:97–98`），导数为 `-(b + s * cos (2 * x)) * sin (3 * x)`（`:113–133`），对一切 `0 < s < b` 严格给出物理构象能级次序：anti `V(pi) = 0`（`:150–167`）< gauche `V(+-pi/3) = 9s/10`（`:169–191`）< 部分重叠 `V(+-2pi/3) = 2b/3 + 3s/10` < 顺重叠 `V(0) = 2b/3 + 6s/5`（`butane_eclipsed_maxima :195–212`）。离散 Boltzmann 布居公式（`:214–262`）均同步采用新能隙 `9s/10`，源码与目录中无残留旧公式引用。
+- **`boundaries`**：乙烷与正丁烷一维刚性转子扭转势及三个交错构象阱的离散正则 Boltzmann 布居（阱内配分因子相等）；不包含振动-转动耦合、溶剂/色散效应与绝对势垒标定。
+- **`evidence`**：目录条目 `M4-W7-AlkaneConformationalAnalysis`（`Torsional potentials and Boltzmann populations of alkane rotamers`，领域 `OrganicAndInorganic`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`596cd270f23e738e45bf0afa1081368dff9f88e4`）上校验认证；两份独立语义复审会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis \
+  FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_periodic FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_derivatives FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_stationary_curvature \
+  FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_global_minima FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_global_maxima FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_periodic \
+  FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_derivatives FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_stationary_iff FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_anti_unique_minimum \
+  FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_gauche_minima FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_eclipsed_maxima FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.populations_sum_one \
+  FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.anti_to_gauche_ratio FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.gauche_populations_equal FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.total_gauche_to_anti_ratio \
+  FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.modelAssumptions_nonempty
+```
+
+### SA-M4-W14-RadicalHalogenationSelectivity-v2
+
+```yaml
+record_id: SA-M4-W14-RadicalHalogenationSelectivity-v2
+audit_kind: catalog_entry
+entry_id: M4-W14-RadicalHalogenationSelectivity
+module: FormalChem/OrganicAndInorganic/RadicalHalogenationSelectivity.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- FormalChem/OrganicAndInorganic/RadicalHalogenationSelectivity.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 596cd270f23e738e45bf0afa1081368dff9f88e4
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W14-RadicalHalogenationSelectivity-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_fractions
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_ratio_with_sites
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_ratio_eq_rate_ratio_iff
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_eq_exp
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_ratio_eq_weighted_exp
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.hammond_log
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.hammond_log10
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.uncorrected_log10_iff
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.partial_barrier_shift
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.tertiary_secondary_primary_rates
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_strictMono
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_limit_zero
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_limit_one
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_bounds
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.bromination_more_selective
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**：**通过**。全部 16/16 条已登记 FQN 与公开声明逐字一致并通过 `standard_only` 公理校验；零禁用构造。`formalization.yaml` 说明已明确非负产量与正参考产量条件。
+- **`checks.premises`**：**通过（附注）**。原阻塞性产量与分母缺陷已全部关闭：`product_fractions`（`:59–69`）现要求 `0 <= s, 0 <= t, 0 <= k, 0 <= l` 且 `0 < s * k + t * l`（排除 `s = -1, t = 2` 等负分数反例），`product_ratio_with_sites`（`:72–75`）要求 `0 <= amount e s k` 且 `0 < amount e t l`（排除零参考产量），`product_ratio_eq_rate_ratio_iff`（`:78–82`）增补 `0 <= s`（配合 `0 < t, 0 < k, 0 < l`），`product_ratio_eq_weighted_exp`（`:94–100`）要求 `0 <= s` 与 `0 < t`；`ModelAssumptions` 非空见证（`:223–234, :257–258`）。保留的非阻塞附注：指数/对数代数恒等式（`:85, :94, :103, :108, :169, :175`）仍未限定 `R * T != 0`（在 Lean `x / 0 = 0` 约定下成立，而热物理单调性与界定理 `:115, :148, :156, :182, :197` 与 `ModelAssumptions` 均显式要求 `0 < R * T`）；`product_ratio_with_sites` 约束产量乘积而非逐分量符号。
+- **`checks.strength`**：**通过**。**既有 `needs_revision` 已修订通过（`verified_with_caveats`）**：`product_fractions` 现同时证明两个分数均落在 `Set.Icc 0 1` 且和为 `1`，比值定理排除了零参考产量与负第一产量。位点重数加权、Arrhenius/Hammond 势垒线性插值、`log_10` 换算偏差（`:115`）、`alpha` 单调性与 `[0, 1]` 端点极限以及溴化/氯化选择性比较（`:197`）均忠实形式化。
+- **`boundaries`**：同一卤素系列内共享共同暴露、共同 Arrhenius 前因子、线性键解离能势垒插值、固定有效位点数与给定 Hammond/BDE 次序的竞争 C-H 夺氢反应；不包含空间/极性过渡态效应、自由基链终止与扩散极限。
+- **`evidence`**：目录条目 `M4-W14-RadicalHalogenationSelectivity`（`Radical halogenation selectivity and the Hammond postulate`，领域 `OrganicAndInorganic`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`596cd270f23e738e45bf0afa1081368dff9f88e4`）上校验认证；两份独立语义复审会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity \
+  FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_fractions FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_ratio_with_sites FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_ratio_eq_rate_ratio_iff \
+  FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_eq_exp FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_ratio_eq_weighted_exp FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.hammond_log \
+  FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.hammond_log10 FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.uncorrected_log10_iff FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.partial_barrier_shift \
+  FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.tertiary_secondary_primary_rates FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_strictMono FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_limit_zero \
+  FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_limit_one FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_bounds FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.bromination_more_selective \
+  FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.modelAssumptions_nonempty
+```
+
+### SA-M4-W16-PrincipalComponentCalibration-v2
+
+```yaml
+record_id: SA-M4-W16-PrincipalComponentCalibration-v2
+audit_kind: catalog_entry
+entry_id: M4-W16-PrincipalComponentCalibration
+module: FormalChem/AnalyticalChemistry/PrincipalComponentCalibration.lean
+watched_files:
+- FormalChem/AnalyticalChemistry/PrincipalComponentCalibration.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 596cd270f23e738e45bf0afa1081368dff9f88e4
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W16-PrincipalComponentCalibration-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.loadings_orthonormal
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.scores_inner
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.first_component_maximises
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.scatter_trace_eq_sum
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.positive_components_iff_rank
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.truncated_rank_le
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.spectral_best_approximation
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.truncated_frobenius_error
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.frobenius_best_approximation
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.pcr_coefficient_moments
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.pcr_bias_variance
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.pcr_one_component_tradeoff
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.calibration_dimensions
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.sample_variance_maximised
+- FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.modelAssumptions_satisfiable
+```
+
+- **`checks.symbol`**：**通过**。全部 15/15 条已登记 FQN 与公开声明逐字一致并通过 `standard_only` 公理校验；零禁用构造。模块注释（`:10–12, :400, :419`）与 `formalization.yaml` 均已明确逐列中心化数据与至少两条观测前提。
+- **`checks.premises`**：**通过**。`sample_variance_maximised`（`:420–431`）现显式要求逐列求和为零 `(centered : ∀ j, ∑ a, A a j = 0)` 以及 `1 < m`、单位竞争方向 `x` 与 `n + 1` 维特征；`modelAssumptions_satisfiable`（`:433–436`）给出中心化 `2 x 1` 矩阵 `(1, -1)` 的非空见证，排除原未中心化反例 `[(3, 1), (3, -1)]`。全部特征值求逆均受秩界保护。
+- **`checks.strength`**：**通过**。**既有 `needs_revision` 已修订通过（`verified_faithful`）**：提交 `596cd270` 将逐列中心化正式引入 `sample_variance_maximised`（`:420–431`），利用 `score_centered` 证明首主成分得分之和为零，并在中心化样本协方差上给出 Rayleigh 最大样本方差 `⟪x, C x⟫_ℝ <= ⟪v, C v⟫_ℝ = eigenvalue A.toEuclideanLin 0 / (m - 1)`。全部 15 条声明（正交归一载荷、正交得分、中心化首主成分方差最大化、散布迹和、秩刻画、谱范数与 Frobenius 范数 Eckart-Young-Mirsky 最佳低秩逼近、PCR 矩与偏差-方差分解、单分量取舍准则及维度边界反例）均忠实形式化。
+- **`boundaries`**：固定设计矩阵有限维 PCA 与主成分回归，配以有限结果零均值各向同性响应噪声（`NoiseLaw`），研究固定截断秩 `k <= rank(X)` 下的中心化样本方差与系数空间均方误差；不包含随机校准设计矩阵、交叉验证定秩与异方差/相关噪声。
+- **`evidence`**：目录条目 `M4-W16-PrincipalComponentCalibration`（`Principal-component calibration and low-rank approximation`，领域 `AnalyticalChemistry`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`596cd270f23e738e45bf0afa1081368dff9f88e4`）上校验认证；两份独立语义复审会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.AnalyticalChemistry.PrincipalComponentCalibration \
+  FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.loadings_orthonormal FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.scores_inner FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.first_component_maximises \
+  FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.scatter_trace_eq_sum FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.positive_components_iff_rank FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.truncated_rank_le \
+  FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.spectral_best_approximation FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.truncated_frobenius_error FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.frobenius_best_approximation \
+  FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.pcr_coefficient_moments FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.pcr_bias_variance FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.pcr_one_component_tradeoff \
+  FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.calibration_dimensions FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.sample_variance_maximised FormalChem.AnalyticalChemistry.PrincipalComponentCalibration.modelAssumptions_satisfiable
+```
+
+### SA-M5-W25-DLVOColloids-v2
+
+```yaml
+record_id: SA-M5-W25-DLVOColloids-v2
+audit_kind: catalog_entry
+entry_id: M5-W25-DLVOColloids
+module: FormalChem/PolymerAndSoftMatter/DLVOColloids.lean
+watched_files:
+- Chemlib/Electrochemistry/DebyeHuckelActivity.lean
+- FormalChem/PolymerAndSoftMatter/DLVOColloids.lean
+- FormalChem/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 596cd270f23e738e45bf0afa1081368dff9f88e4
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W25-DLVOColloids-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 25
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.vdw_sphere_inv_first_power
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.vdw_planar_inv_second_power
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_hasDerivAt
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.signSlope_hasDerivAt
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_deriv
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_deriv_eq_signSlope
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.signSlope_continuous
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_continuousOn
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_le_bound
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_neg_of_lt_critical
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.critical_tangency
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_tendsto_atBot
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_tendsto_zero_atTop
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_eventually_neg_atTop
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.signSlope_deriv
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.exists_primary_barrier_secondary_min
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.debyeLength_sq_symmetric
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.tanh_tendsto_one_atTop
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.gamma0_tendsto_one
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.cccConc_proportional
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.cccConc_inv_sixth_power
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.cccConc_valence_ratio
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.cccConc_satisfies_tangency
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.stickingProbability_mem_Icc
+- FormalChem.PolymerAndSoftMatter.DLVOColloids.coagulation_bridge
+```
+
+- **`checks.symbol`**：**通过**。全部 25/25 条已登记 FQN 与公开声明逐字一致并通过 `standard_only` 公理校验；零禁用构造。`DLVOColloids.lean:17–19` 现已将 `kappa` 准确表述为逆 Debye 长度，与上游 `Chemlib.Electrochemistry.DebyeHuckelActivity.inverseDebyeLength` 一致。
+- **`checks.premises`**：**通过**。所有 `deriv` 均有显式 `HasDerivAt` 支撑；`cccConc_satisfies_tangency`（`:490–511`）现显式要求 `0 < C0`、`gamma0 != 0` 及 `eps, thermal, qe, R, A_H, z` 均为正，确保 `a > 0, B > 0`，排除了负根与零幅反例。
+- **`checks.strength`**：**通过（附注）**。**既有 `needs_revision` 已修订通过（`verified_with_caveats`）**：提交 `596cd270` 修正了逆 Debye 长度术语（`:17–19`），并加强 `cccConc_satisfies_tangency`（`:490–511`），直接证明未平方的临界相切等式 `kappa = B / (Real.exp 1 * a)` 以及在 `h = 1 / kappa` 处同时满足 `V = 0` 与 `V' = 0`。保留的非阻塞附注：`:137` 注释仍将 `potential_le_bound`（`:140`）称作排斥项下界，而定理实际给出总势 `V(h)` 的上界（展示不等式本身无误）；`cccConc`（`:461`）保留显式前因子 `C0` 并在高表面势 Schulze-Hardy 渐近极限下固定 `gamma0`（已在模块与目录说明中披露）；`coagulation_bridge`（`:528`）采用 Arrhenius 黏附因子而非完整 Fuchs 流体力学稳定比积分。
+- **`boundaries`**：对称 `z:z` 电解质中两个等半径带电球在表面间距 `h > 0` 处的 Derjaguin、恒表面势、成对加和色散近似模型，保留显式前因子 `C0`、高势渐近 Schulze-Hardy 极限与 Arrhenius 黏附因子；不包含延迟效应、水化力、空间位阻稳定、电荷调节与完整 Fuchs 流体力学稳定积分。
+- **`evidence`**：目录条目 `M5-W25-DLVOColloids`（`Derjaguin-Landau-Verwey-Overbeek colloid stability`，领域 `PolymerAndSoftMatter`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`596cd270f23e738e45bf0afa1081368dff9f88e4`）上校验认证；两份独立语义复审会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.PolymerAndSoftMatter.DLVOColloids \
+  FormalChem.PolymerAndSoftMatter.DLVOColloids.vdw_sphere_inv_first_power FormalChem.PolymerAndSoftMatter.DLVOColloids.vdw_planar_inv_second_power FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_hasDerivAt \
+  FormalChem.PolymerAndSoftMatter.DLVOColloids.signSlope_hasDerivAt FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_deriv FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_deriv_eq_signSlope \
+  FormalChem.PolymerAndSoftMatter.DLVOColloids.signSlope_continuous FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_continuousOn FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_le_bound \
+  FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_neg_of_lt_critical FormalChem.PolymerAndSoftMatter.DLVOColloids.critical_tangency FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_tendsto_atBot \
+  FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_tendsto_zero_atTop FormalChem.PolymerAndSoftMatter.DLVOColloids.potential_eventually_neg_atTop FormalChem.PolymerAndSoftMatter.DLVOColloids.signSlope_deriv \
+  FormalChem.PolymerAndSoftMatter.DLVOColloids.exists_primary_barrier_secondary_min FormalChem.PolymerAndSoftMatter.DLVOColloids.debyeLength_sq_symmetric FormalChem.PolymerAndSoftMatter.DLVOColloids.tanh_tendsto_one_atTop \
+  FormalChem.PolymerAndSoftMatter.DLVOColloids.gamma0_tendsto_one FormalChem.PolymerAndSoftMatter.DLVOColloids.cccConc_proportional FormalChem.PolymerAndSoftMatter.DLVOColloids.cccConc_inv_sixth_power \
+  FormalChem.PolymerAndSoftMatter.DLVOColloids.cccConc_valence_ratio FormalChem.PolymerAndSoftMatter.DLVOColloids.cccConc_satisfies_tangency FormalChem.PolymerAndSoftMatter.DLVOColloids.stickingProbability_mem_Icc \
+  FormalChem.PolymerAndSoftMatter.DLVOColloids.coagulation_bridge
+```
+
+### SA-M5-W25-OnsagerNematic-v2
+
+```yaml
+record_id: SA-M5-W25-OnsagerNematic-v2
+audit_kind: catalog_entry
+entry_id: M5-W25-OnsagerNematic
+module: FormalChem/PolymerAndSoftMatter/OnsagerNematic.lean
+watched_files:
+- FormalChem/PolymerAndSoftMatter/MaierSaupeNematic.lean
+- FormalChem/PolymerAndSoftMatter/OnsagerNematic.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 596cd270f23e738e45bf0afa1081368dff9f88e4
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W25-OnsagerNematic-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 27
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.isoSinAverage_eq
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.onsager_second_virial
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.kernel_P2_coefficient
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.cubic_invariant
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.cubic_invariant_pos
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.entropy_zero
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.entropy_nonneg
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.entropy_pos
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.entropy_eq_zero_iff
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.landau_entropy
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.landau_expansion
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.packing_from_kernel
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.spinodal_coefficient_zero_iff
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.spinodal_critical_density
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.isotropic_unstable
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.isotropic_locally_stable
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.coexistence
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.first_order_below_spinodal
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.order_parameter_jump
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.transitionConcentration_pos
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.transitionConcentration_lt_spinodal
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.transition_density_gives_concentration
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.transition_volume_fraction_eq
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.transition_volume_fraction_strictAnti
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.transition_density_scaling
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.transition_density_strictAnti_length
+- FormalChem.PolymerAndSoftMatter.OnsagerNematic.transition_density_strictAnti_diameter
+```
+
+- **`checks.symbol`**：**通过**。全部 27/27 条已登记 FQN 与公开声明逐字一致并通过 `standard_only` 公理校验；零禁用构造。模块范围说明（`:38–40`）已准确限定为完整允许振幅区间 `Ioo (-1) 2`。
+- **`checks.premises`**：**通过**。`entropy` 全域连续性（`:480–483`）、`excess c` 在开区间 `Ioo (-1) 2` 上的 Leibniz 内部可微性（`:485–504`）、负振幅分支下界 `lam^2 / 10 <= entropy lam`（`:507–564`）、右端点精确值 `entropy 2 = log 3 - 2/3`（`:567–585`）给出的 `crossing 2 = 10 * (log 3 - 2/3) > 4`（`:642–645`）及 `crossing 0 = 4` 连续延拓（`:589–607`）严密保证了严格内部极小见证 `lamStar in Ioo (0:R) 2` 与 `0 < cIN < 4`。
+- **`checks.strength`**：**通过**。**既有 `needs_revision` 已修订通过（`verified_faithful`）**：提交 `596cd270` 完整关闭了两项阻塞缺陷：（1）`coexistence`（`:629–669`）现证明 `0 < cIN < 4` 与 `lamStar in Ioo (0:R) 2`，同时满足两处等能零点 `excess cIN 0 = 0`、`excess cIN lamStar = 0`、`IsLocalMin (excess cIN) lamStar`、精确内部驻点 `HasDerivAt (excess cIN) 0 lamStar` 与整个允许域 `Ioo (-1) 2` 上的全域非负性，`order_parameter_jump`（`:691–696`）亦保留内部性与全域非负性；（2）`transitionConcentration`（`:700–708`）现直接由 `Classical.choose coexistence` 定义，将全部 8 条下游转变密度与体积分数标度定理（`:703–772`）在逻辑上绑定至共存见证。
+- **`boundaries`**：固定棒密度、二阶 virial 下限于单模 `P_2` 试探族 `1 + lam * P_2(cos theta)` 完整允许振幅区间 `(-1, 2)` 的 Onsager 硬棒模型；存在性与标度定理不给出数值解或振幅唯一性，不包含更高阶 Legendre 模态、高阶 virial、多分散性、吸引相互作用与两相密度分相公切线。
+- **`evidence`**：目录条目 `M5-W25-OnsagerNematic`（`Onsager theory of the isotropic-nematic transition`，领域 `PolymerAndSoftMatter`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`596cd270f23e738e45bf0afa1081368dff9f88e4`）上校验认证；两份独立语义复审会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.PolymerAndSoftMatter.OnsagerNematic \
+  FormalChem.PolymerAndSoftMatter.OnsagerNematic.isoSinAverage_eq FormalChem.PolymerAndSoftMatter.OnsagerNematic.onsager_second_virial FormalChem.PolymerAndSoftMatter.OnsagerNematic.kernel_P2_coefficient \
+  FormalChem.PolymerAndSoftMatter.OnsagerNematic.cubic_invariant FormalChem.PolymerAndSoftMatter.OnsagerNematic.cubic_invariant_pos FormalChem.PolymerAndSoftMatter.OnsagerNematic.entropy_zero \
+  FormalChem.PolymerAndSoftMatter.OnsagerNematic.entropy_nonneg FormalChem.PolymerAndSoftMatter.OnsagerNematic.entropy_pos FormalChem.PolymerAndSoftMatter.OnsagerNematic.entropy_eq_zero_iff \
+  FormalChem.PolymerAndSoftMatter.OnsagerNematic.landau_entropy FormalChem.PolymerAndSoftMatter.OnsagerNematic.landau_expansion FormalChem.PolymerAndSoftMatter.OnsagerNematic.packing_from_kernel \
+  FormalChem.PolymerAndSoftMatter.OnsagerNematic.spinodal_coefficient_zero_iff FormalChem.PolymerAndSoftMatter.OnsagerNematic.spinodal_critical_density FormalChem.PolymerAndSoftMatter.OnsagerNematic.isotropic_unstable \
+  FormalChem.PolymerAndSoftMatter.OnsagerNematic.isotropic_locally_stable FormalChem.PolymerAndSoftMatter.OnsagerNematic.coexistence FormalChem.PolymerAndSoftMatter.OnsagerNematic.first_order_below_spinodal \
+  FormalChem.PolymerAndSoftMatter.OnsagerNematic.order_parameter_jump FormalChem.PolymerAndSoftMatter.OnsagerNematic.transitionConcentration_pos FormalChem.PolymerAndSoftMatter.OnsagerNematic.transitionConcentration_lt_spinodal \
+  FormalChem.PolymerAndSoftMatter.OnsagerNematic.transition_density_gives_concentration FormalChem.PolymerAndSoftMatter.OnsagerNematic.transition_volume_fraction_eq FormalChem.PolymerAndSoftMatter.OnsagerNematic.transition_volume_fraction_strictAnti \
+  FormalChem.PolymerAndSoftMatter.OnsagerNematic.transition_density_scaling FormalChem.PolymerAndSoftMatter.OnsagerNematic.transition_density_strictAnti_length FormalChem.PolymerAndSoftMatter.OnsagerNematic.transition_density_strictAnti_diameter
+```
+
+### SA-M5-W25-ManningCondensation-v2
+
+```yaml
+record_id: SA-M5-W25-ManningCondensation-v2
+audit_kind: catalog_entry
+entry_id: M5-W25-ManningCondensation
+module: FormalChem/PolymerAndSoftMatter/ManningCondensation.lean
+watched_files:
+- Chemlib/Electrochemistry/DebyeHuckelActivity.lean
+- FormalChem/PolymerAndSoftMatter/ManningCondensation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 596cd270f23e738e45bf0afa1081368dff9f88e4
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W25-ManningCondensation-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 32
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.bjerrumLength_pos
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.coulombPotential_bjerrumLength
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.manningParameter_pos
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.configIntegral_converges_of_lt_one
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.configIntegral_diverges_of_eq_one
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.configIntegral_diverges_of_one_lt
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.configIntegral_diverges_of_one_le
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_of_le_one
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_of_one_lt
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_monovalent
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_monovalent_spacing
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveManning_of_le_one
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveManning_of_one_lt
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveManning_indep_above
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveSpacing_of_le_one
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveSpacing_of_one_lt
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveSpacing_monovalent_eq_bjerrum
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveSpacing_indep_above
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_strictMonoOn
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_tendsto_threshold
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_tendsto_threshold_right
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_tendsto_atTop
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_of_le_one
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_of_one_lt
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_threshold_eq_half
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_tendsto_threshold
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_strictAntiOn
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_mem_Ioo
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.freeCounterionOsmotic_eq_half
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.freeCounterionOsmotic_indep_above
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticPressurePerLength_eq
+- FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticPressurePerLength_indep_of_b
+```
+
+- **`checks.symbol`**：**通过**。全部 32/32 条已登记 FQN 与公开声明逐字一致并通过 `standard_only` 公理校验；零禁用构造。模块注释（`:29, :44–47, :184–188, :345–347, :450–456`）与 `formalization.yaml` 现均统一区分凝聚 `z` 价反离子计数 `theta*` 与中和电荷分数 `z * theta*`，并纳入电中性因子 `1 / z`。
+- **`checks.premises`**：**通过（附注）**。`osmoticPressurePerLength_eq`（`:452–453`）与 `osmoticPressurePerLength_indep_of_b`（`:460–462`）均显式要求正 `z, ell_B, b` 与严格超阈 `1 < z * (ell_B / b)`。沿用自 `v1` 的非阻塞附注：`configIntegral_converges_of_lt_one`（`:102`）未限定 `0 < R`（在 `Real.rpow` 全定义下对 `R <= 0` 形式成立，而发散定理 `:125, :138, :175` 均要求 `0 < R`）。
+- **`checks.strength`**：**通过（附注）**。**既有 `needs_revision` 已修订通过（`verified_with_caveats`）**：提交 `596cd270` 完整关闭了两项多价反离子阻塞缺陷：（1）`osmoticPressurePerLength`（`:345–347`）补入电中性因子 `1 / z`（定义为 `osmoticCoefficient z (ell_B / b) / (z * b)`），`osmoticPressurePerLength_eq`（`:450–456`）证明阈值以上满足 `1 / (2 * z^2 * ell_B)`；（2）全部注释（`:29, :184–188, :212, :217, :265, :282, :313, :318`）与 `formalization.yaml` 准确将 `theta* = (1/z)(1 - 1/(z*xi))` 界定为每个裸单体电荷对应的凝聚 `z` 价反离子数（中和电荷分数为 `z * theta* = 1 - 1/(z*xi)`）。保留的非阻塞附注：极限定律（`:189–344`）采用分段定义而非由两态自由能极小化推导；为保持 FQN 稳定沿用标识符 `condensedFraction`；`:173–176` 一处既有注释将 `alpha >= 1` 处积分发散与有限凝聚份额并提，而实际正凝聚仅发生于严格超阈 `alpha > 1`（在 `alpha = 1` 处 `theta* = 0`）。
+- **`boundaries`**：无限稀释、无加盐连续介电质中轴向间距为 `b` 的无限长线电荷与点状 `z` 价反离子模型，采用 `z * xi = 1` 处的分段 Manning 极限定律定义；不包含有限链长、离子-离子关联、有限离子尺寸与特异性结合。
+- **`evidence`**：目录条目 `M5-W25-ManningCondensation`（`Manning counterion condensation on polyelectrolytes`，领域 `PolymerAndSoftMatter`，类别 `core_library`）。`standard_only` 公理档位由仓库 CI 在 `audited_commit`（`596cd270f23e738e45bf0afa1081368dff9f88e4`）上校验认证；两份独立语义复审会话（`Gemini 4 Neon` 与 `GPT-6.2-Astra`）均为严格只读源码审查。可复现公理复查命令：
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.PolymerAndSoftMatter.ManningCondensation \
+  FormalChem.PolymerAndSoftMatter.ManningCondensation.bjerrumLength_pos FormalChem.PolymerAndSoftMatter.ManningCondensation.coulombPotential_bjerrumLength FormalChem.PolymerAndSoftMatter.ManningCondensation.manningParameter_pos \
+  FormalChem.PolymerAndSoftMatter.ManningCondensation.configIntegral_converges_of_lt_one FormalChem.PolymerAndSoftMatter.ManningCondensation.configIntegral_diverges_of_eq_one FormalChem.PolymerAndSoftMatter.ManningCondensation.configIntegral_diverges_of_one_lt \
+  FormalChem.PolymerAndSoftMatter.ManningCondensation.configIntegral_diverges_of_one_le FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_of_le_one FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_of_one_lt \
+  FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_monovalent FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_monovalent_spacing FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveManning_of_le_one \
+  FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveManning_of_one_lt FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveManning_indep_above FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveSpacing_of_le_one \
+  FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveSpacing_of_one_lt FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveSpacing_monovalent_eq_bjerrum FormalChem.PolymerAndSoftMatter.ManningCondensation.effectiveSpacing_indep_above \
+  FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_strictMonoOn FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_tendsto_threshold FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_tendsto_threshold_right \
+  FormalChem.PolymerAndSoftMatter.ManningCondensation.condensedFraction_tendsto_atTop FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_of_le_one FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_of_one_lt \
+  FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_threshold_eq_half FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_tendsto_threshold FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_strictAntiOn \
+  FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_mem_Ioo FormalChem.PolymerAndSoftMatter.ManningCondensation.freeCounterionOsmotic_eq_half FormalChem.PolymerAndSoftMatter.ManningCondensation.freeCounterionOsmotic_indep_above \
+  FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticPressurePerLength_eq FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticPressurePerLength_indep_of_b
 ```

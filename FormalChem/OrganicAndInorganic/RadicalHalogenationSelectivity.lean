@@ -6,24 +6,17 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 /-!
 # Radical halogenation at competing C-H sites
 
-Within one halogen series the Arrhenius prefactor is common to the sites.
-The activation barrier interpolates between a site-independent early barrier
-and a late barrier shifted by the bond dissociation energy (BDE). The
-intercept absorbs the common energy reference. Bond energies and barriers
-are molar energies in the units of R*T.
+Competing sites share an Arrhenius prefactor within each halogen series. The activation
+barrier interpolates between a common early barrier and a late barrier shifted by the
+bond dissociation energy. The intercept absorbs the reference energy. Both energies use molar R*T units.
 
-Each abstraction gives one product. Constant available site abundances and
-the same integrated carrier exposure give the two product amounts. This
-model omits termination, steric, polar and diffusion effects. Chlorination
-and bromination can have different prefactors and intercepts. Their ordering
-in Hammond sensitivity and the ordering of the three BDEs are physical inputs.
-
+Each abstraction yields one product at fixed site abundance and common integrated radical exposure.
 ## ModelAssumptions
 
 - **Dimensions and positivity**: Inherited `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`) and `T` (`K`, `T_pos : 0 < T`); `chlorine` and `bromine` carry positive Arrhenius prefactors (`chlorine_pos`, `bromine_pos`, rate-constant units such as `m³·mol⁻¹·s⁻¹` or `s⁻¹`) and molar intercepts (`J·mol⁻¹`). Dimensionless Hammond sensitivities `alphaCl`, `alphaBr` satisfy `alphaCl_pos : 0 < alphaCl`, `alpha_lt : alphaCl < alphaBr`, and `alphaBr_lt_one : alphaBr < 1`, and molar C–H bond dissociation energies `primary`, `secondary`, `tertiary` (`J·mol⁻¹`) satisfy `tertiary_lt` and `secondary_lt`.
 - **Model choices**: Within each halogen series, competing C–H sites share one Arrhenius prefactor and early-barrier intercept (`Halogen`, `siteRate`), while `barrier` interpolates linearly with bond dissociation energy. Bulk product yields (`amount`) assume mass action under a common integrated radical exposure and omit steric, polar, diffusion, and chain-termination effects.
 - **Validity window**: Interior transition-state sensitivity `0 < alpha < 1` with positive thermal scale `R * T` and ordered bond energies `tertiary < secondary < primary`; the endpoint limits are `selectivity_limit_zero` (`alpha → 0`) and `selectivity_limit_one` (`alpha → 1`), with strict interior bracketing in `selectivity_bounds`.
-- **Failure modes**: Dropping `alpha_lt` or the bond-energy ordering breaks `bromination_more_selective` and `modelAssumptions_bridge`, and violating `0 < alpha < 1` breaks `partial_barrier_shift` and `selectivity_bounds`. Even without sensitivity or bond-energy ordering, `selectivity_eq_exp`, `hammond_log`, `hammond_log10`, and `product_ratio_with_sites` still hold whenever the prefactor and exposure are positive.
+- **Failure modes**: Dropping `alpha_lt` or the bond-energy ordering breaks `bromination_more_selective` and `modelAssumptions_bridge`, and violating `0 < alpha < 1` breaks `partial_barrier_shift` and `selectivity_bounds`. Even without sensitivity or bond-energy ordering, `selectivity_eq_exp`, `hammond_log`, and `hammond_log10` still hold for positive prefactor. Bulk product odds also require a positive reference yield.
 - **Prerequisite structure**: `ModelAssumptions` (14 local fields; `extends ThermalState`).
 -/
 
@@ -52,7 +45,7 @@ def siteRate (h : Halogen) (alpha R T bond : ℝ) : ℝ :=
 /-- Amount formed by mass action over a common integrated radical exposure. -/
 def amount (exposure sites k : ℝ) : ℝ := exposure * (sites * k)
 
-/-- Fraction of the first product among the two products. -/
+/-- First yield divided by total yield. Product fractions require nonnegative yields and positive total. -/
 def fraction (first second : ℝ) : ℝ := first / (first + second)
 
 /-- Per-site selectivity for the first bond relative to the reference bond. -/
@@ -62,25 +55,31 @@ def selectivity (h : Halogen) (alpha R T bond reference : ℝ) : ℝ :=
 private theorem rate_pos {h : Halogen} (hp : 0 < h.prefactor) (alpha R T bond : ℝ) :
     0 < siteRate h alpha R T bond := arrhenius_pos hp
 
-/-- Given positive total production, the common exposure cancels from both
-fractions and the two yields exhaust the product mixture. -/
-theorem product_fractions {e : ℝ} (he : 0 < e) (s t k l : ℝ) (htotal : 0 < s * k + t * l) :
+/-- Nonnegative channels with positive total yield give two fractions in [0,1] summing to one. -/
+theorem product_fractions {e : ℝ} (he : 0 < e) {s t k l : ℝ}
+    (hs : 0 ≤ s) (ht : 0 ≤ t) (hk : 0 ≤ k) (hl : 0 ≤ l) (htotal : 0 < s * k + t * l) :
     fraction (amount e s k) (amount e t l) = s * k / (s * k + t * l) ∧
     fraction (amount e t l) (amount e s k) = t * l / (s * k + t * l) ∧
-    fraction (amount e s k) (amount e t l) + fraction (amount e t l) (amount e s k) = 1 := by
+    fraction (amount e s k) (amount e t l) + fraction (amount e t l) (amount e s k) = 1 ∧
+    fraction (amount e s k) (amount e t l) ∈ Set.Icc 0 1 ∧
+    fraction (amount e t l) (amount e s k) ∈ Set.Icc 0 1 := by
   simp only [fraction, amount, ← mul_add, mul_div_mul_left _ _ he.ne', add_comm (t * l)]
-  exact ⟨trivial, trivial, by rw [← add_div, div_self htotal.ne']⟩
+  exact ⟨trivial, trivial, by rw [← add_div, div_self htotal.ne'],
+    ⟨div_nonneg (mul_nonneg hs hk) htotal.le, (div_le_one htotal).mpr (by nlinarith [mul_nonneg ht hl])⟩,
+    ⟨div_nonneg (mul_nonneg ht hl) htotal.le, (div_le_one htotal).mpr (by nlinarith [mul_nonneg hs hk])⟩⟩
 
-/-- Product odds include the ratio of available site abundances. -/
-theorem product_ratio_with_sites {e : ℝ} (he : 0 < e) (s t k l : ℝ) :
+/-- With a positive reference yield, product odds include the site-abundance ratio. -/
+theorem product_ratio_with_sites {e : ℝ} (he : 0 < e) {s t k l : ℝ}
+    (_hfirst : 0 ≤ amount e s k) (_hreference : 0 < amount e t l) :
     amount e s k / amount e t l = (s / t) * (k / l) := by
   rw [amount, amount, mul_div_mul_left _ _ he.ne', div_mul_div_comm]
 
 /-- For active channels, per-site rate odds give bulk odds exactly at equal abundance. -/
 theorem product_ratio_eq_rate_ratio_iff {e s t k l : ℝ} (he : 0 < e)
-    (ht : 0 < t) (hk : 0 < k) (hl : 0 < l) :
+    (hs : 0 ≤ s) (ht : 0 < t) (hk : 0 < k) (hl : 0 < l) :
     amount e s k / amount e t l = k / l ↔ s = t := by
-  rw [product_ratio_with_sites he, mul_eq_right₀ (div_pos hk hl).ne', div_eq_one_iff_eq ht.ne']
+  rw [product_ratio_with_sites he (by unfold amount; positivity) (by unfold amount; positivity),
+    mul_eq_right₀ (div_pos hk hl).ne', div_eq_one_iff_eq ht.ne']
 
 /-- Cancellation of the common Arrhenius prefactor and the early barrier. -/
 theorem selectivity_eq_exp {h : Halogen} (hp : 0 < h.prefactor) (alpha R T b d : ℝ) :
@@ -93,10 +92,11 @@ theorem selectivity_eq_exp {h : Halogen} (hp : 0 < h.prefactor) (alpha R T b d :
 
 /-- The bulk distribution combines site multiplicity with barrier discrimination. -/
 theorem product_ratio_eq_weighted_exp {h : Halogen} (hp : 0 < h.prefactor)
-    {e : ℝ} (he : 0 < e) (s t alpha R T b d : ℝ) :
+    {e : ℝ} (he : 0 < e) (s t alpha R T b d : ℝ) (hs : 0 ≤ s) (ht : 0 < t) :
     amount e s (siteRate h alpha R T b) / amount e t (siteRate h alpha R T d) =
       (s / t) * Real.exp (alpha * (d - b) / (R * T)) := by
-  rw [product_ratio_with_sites he]
+  rw [product_ratio_with_sites he (mul_nonneg he.le (mul_nonneg hs (rate_pos hp _ _ _ _).le))
+    (mul_pos he (mul_pos ht (rate_pos hp _ _ _ _)))]
   exact congrArg ((s / t) * ·) (selectivity_eq_exp hp alpha R T b d)
 
 /-- The physical interpolation coefficient is the slope in natural-log units. -/

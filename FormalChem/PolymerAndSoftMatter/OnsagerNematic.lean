@@ -1,4 +1,6 @@
 import FormalChem.PolymerAndSoftMatter.MaierSaupeNematic
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -35,7 +37,7 @@ coexistence amplitude with a strictly positive order-parameter jump exists.
 
 Single-mode `P₂` trial family only. The spinodal `c* = 4` is exact; the numerical
 coexistence concentration and order-parameter jump are those of this trial family
-and a chosen compact amplitude window, not of the full variational problem. Higher
+over its full admissible amplitude interval. Higher
 Legendre modes, higher virial corrections, polydispersity, attractions, biaxial and
 twist-bend phases, and the full two-phase (density-partitioning) common tangent are
 out of scope.
@@ -471,52 +473,138 @@ theorem isotropic_locally_stable {c : ℝ} (hc : c < 4) :
 
 /-! ### First-order transition and coexistence -/
 
-private lemma entropy_integrand_bound {lam u : ℝ} (hlam : lam ∈ Ioo (0:ℝ) 1)
-    (hu : u ∈ Ioc (0:ℝ) 1) : |(1 + lam * p2 u) * Real.log (1 + lam * p2 u)| ≤ 2 := by
-  obtain ⟨hla, hlb⟩ := hlam
-  obtain ⟨hr1, hr2⟩ := p2_range hu
-  set g := 1 + lam * p2 u with hg
-  have hg2 : g < 2 := by
-    rw [hg]; nlinarith [mul_nonneg hla.le (by linarith : (0:ℝ) ≤ 1 - p2 u)]
-  have hg1 : (1:ℝ) / 2 < g := by
-    rw [hg]; nlinarith [mul_nonneg hla.le (by linarith : (0:ℝ) ≤ p2 u + 1/2)]
-  have hgpos : 0 < g := by linarith
-  have hlog2 : Real.log 2 ≤ 1 := by
-    have := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2); linarith
-  have hub : Real.log g ≤ 1 := le_trans (Real.log_le_log hgpos hg2.le) hlog2
-  have hlbnd : -1 ≤ Real.log g := by
-    have h1 : Real.log (1/2) ≤ Real.log g := Real.log_le_log (by norm_num) hg1.le
-    have h2 : Real.log (1/2) = -Real.log 2 := by
-      rw [show (1/2:ℝ) = 2⁻¹ by norm_num, Real.log_inv]
-    linarith
-  have hlogabs : |Real.log g| ≤ 1 := abs_le.mpr ⟨hlbnd, hub⟩
-  rw [abs_mul, abs_of_pos hgpos]
-  calc g * |Real.log g| ≤ 2 * 1 := mul_le_mul hg2.le hlogabs (abs_nonneg _) (by norm_num)
-    _ = 2 := by norm_num
-
 private lemma entropy_eq_interval (lam : ℝ) :
     entropy lam = ∫ u in (0:ℝ)..1, (1 + lam * p2 u) * Real.log (1 + lam * p2 u) := by
   rw [intervalIntegral.integral_of_le (by norm_num : (0:ℝ) ≤ 1)]; rfl
 
-private lemma entropy_continuousOn {a b : ℝ} (ha : 0 < a) (hb : b < 1) :
-    ContinuousOn entropy (Icc a b) := by
-  have heq : entropy = fun lam => ∫ u in (0:ℝ)..1, (1 + lam * p2 u) * Real.log (1 + lam * p2 u) :=
-    funext entropy_eq_interval
-  rw [heq]
-  intro x₀ hx₀
-  apply intervalIntegral.continuousWithinAt_of_dominated_interval (bound := fun _ => 2)
-  · exact Filter.eventually_of_mem self_mem_nhdsWithin
-      (fun lam _ => (entropy_integrand_cont lam).aestronglyMeasurable)
-  · refine Filter.eventually_of_mem self_mem_nhdsWithin (fun lam hlam => ?_)
-    obtain ⟨hla, hlb⟩ := hlam
-    refine ae_of_all _ (fun u hu => ?_)
-    rw [Set.uIoc_of_le (by norm_num : (0:ℝ) ≤ 1)] at hu
-    rw [Real.norm_eq_abs]
-    exact entropy_integrand_bound ⟨by linarith, by linarith⟩ hu
-  · exact intervalIntegrable_const
-  · refine ae_of_all _ (fun u _ => ?_)
-    exact (Real.continuous_mul_log.comp
-      (by fun_prop : Continuous fun lam => 1 + lam * p2 u)).continuousWithinAt
+private lemma entropy_continuous : Continuous entropy := by
+  simp_rw [funext entropy_eq_interval]
+  apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+  exact Real.continuous_mul_log.comp (by unfold p2; fun_prop)
+
+private lemma excess_differentiableAt (c : ℝ) {lam : ℝ} (hl : lam ∈ Ioo (-1:ℝ) 2) :
+    DifferentiableAt ℝ (excess c) lam := by
+  have hd : DifferentiableAt ℝ entropy lam := by
+    rw [funext entropy_eq_interval]
+    apply HasFDerivAt.differentiableAt
+    apply intervalIntegral.hasFDerivAt_integral_of_contDiffOn (isOpen_Ioo.mem_nhds hl)
+    let g (p : ℝ × ℝ) := 1 + p.1 * p2 p.2
+    have hg : ContDiffOn ℝ 1 g (Ioo (-1:ℝ) 2 ×ˢ uIcc (0:ℝ) 1) := by
+      unfold g p2
+      fun_prop
+    apply hg.mul (hg.log ?_)
+    intro p hp
+    obtain ⟨hlam, hu⟩ := hp
+    rw [uIcc_of_le (by norm_num : (0:ℝ) ≤ 1)] at hu
+    rcases hu.1.eq_or_lt with he | hu0
+    · dsimp [g, p2]
+      rw [← he]
+      nlinarith [hlam.2]
+    · exact (g_pos hlam ⟨hu0, hu.2⟩).ne'
+  exact hd.sub (by fun_prop : DifferentiableAt ℝ (fun x : ℝ => c / 40 * x ^ 2) lam)
+
+/-- The cubic Taylor polynomial is a global lower bound for the entropy integrand. -/
+private lemma cubic_lower {y : ℝ} (hy : -1 < y) :
+    y + y ^ 2 / 2 - y ^ 3 / 6 ≤ (1 + y) * Real.log (1 + y) := by
+  let g (x : ℝ) := Real.log (1 + x) - x + x ^ 2 / 2
+  let f (x : ℝ) := (1 + x) * Real.log (1 + x) - (x + x ^ 2 / 2 - x ^ 3 / 6)
+  have dg (x : ℝ) (hx : -1 < x) : HasDerivAt g (x ^ 2 / (1 + x)) x := by
+    have hn : 1 + x ≠ 0 := by linarith
+    apply (((((hasDerivAt_id x).const_add 1).log hn).sub (hasDerivAt_id x)).add
+      (((hasDerivAt_id x).pow 2).div_const 2)).congr_deriv
+    dsimp
+    field_simp
+    ring
+  have gm : MonotoneOn g (Ioi (-1)) := by
+    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioi (-1:ℝ))
+      (fun x hx => (dg x hx).continuousAt.continuousWithinAt)
+      (fun x hx => (dg x (interior_subset hx)).hasDerivWithinAt)
+    intro x hx
+    exact div_nonneg (sq_nonneg x) (by have h : -1 < x := interior_subset hx; linarith)
+  have df (x : ℝ) (hx : -1 < x) : HasDerivAt f (g x) x := by
+    have hn : 1 + x ≠ 0 := by linarith
+    have h := (hasDerivAt_id x).const_add 1
+    apply ((h.mul (h.log hn)).sub (((hasDerivAt_id x).add (((hasDerivAt_id x).pow 2).div_const 2)).sub
+      (((hasDerivAt_id x).pow 3).div_const 6))).congr_deriv
+    dsimp [g]
+    field_simp
+    ring
+  have gz : g 0 = 0 := by norm_num [g]
+  have fz : f 0 = 0 := by norm_num [f]
+  apply sub_nonneg.mp
+  change 0 ≤ f y
+  rcases le_total 0 y with hp | hn
+  · have hm : MonotoneOn f (Ici 0) := by
+      have mem {x : ℝ} (hx : x ∈ Ici 0) : -1 < x := by have : 0 ≤ x := hx; linarith
+      apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici _)
+        (fun x hx => (df x (mem hx)).continuousAt.continuousWithinAt)
+        (fun x hx => (df x (mem (interior_subset hx))).hasDerivWithinAt)
+      intro x hx
+      rw [← gz]
+      exact gm (by norm_num) (mem (interior_subset hx)) (interior_subset hx : x ∈ Ici 0)
+    exact fz ▸ hm (show (0:ℝ) ∈ Ici 0 by norm_num) hp hp
+  · have hm : AntitoneOn f (Icc y 0) := by
+      apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc ..)
+        (fun x hx => (df x (hy.trans_le hx.1)).continuousAt.continuousWithinAt)
+        (fun x hx => (df x (hy.trans_le (interior_subset hx).1)).hasDerivWithinAt)
+      intro x hx
+      have hmem : x ∈ Icc y 0 := interior_subset hx
+      rw [← gz]
+      exact gm (hy.trans_le hmem.1) (by norm_num) hmem.2
+    exact fz ▸ hm (left_mem_Icc.mpr hn) (right_mem_Icc.mpr hn) hn
+
+private lemma entropy_negative_branch {lam : ℝ} (hl : lam ∈ Ioo (-1:ℝ) 0) :
+    lam ^ 2 / 10 ≤ entropy lam := by
+  rw [entropy_poly_rem]
+  have hnn : 0 ≤ ∫ u, ((1 + lam * p2 u) * Real.log (1 + lam * p2 u)
+      - (lam * p2 u + (lam * p2 u) ^ 2 / 2 - (lam * p2 u) ^ 3 / 6)) ∂axisMeasure := by
+    apply integral_nonneg_of_ae
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
+    exact sub_nonneg.mpr (cubic_lower (by linarith [g_pos (lam := lam) ⟨hl.1, hl.2.trans (by norm_num)⟩ hu]))
+  nlinarith [mul_nonpos_of_nonneg_of_nonpos (sq_nonneg lam) hl.2.le]
+
+/-- At the endpoint λ = 2 the density is 3u². Its entropy is log 3 − 2/3. -/
+private lemma entropy_two : entropy 2 = Real.log 3 - 2 / 3 := by
+  let F (u : ℝ) := u ^ 3 * (Real.log 3 - 2 / 3) + 2 * u ^ 2 * (u * Real.log u)
+  have hc : Continuous F := by
+    unfold F
+    exact (by fun_prop : Continuous fun u : ℝ => u ^ 3 * (Real.log 3 - 2 / 3)).add
+      ((by fun_prop : Continuous fun u : ℝ => 2 * u ^ 2).mul Real.continuous_mul_log)
+  rw [entropy_eq_interval, intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le
+    (f := F) (by norm_num) hc.continuousOn _ ((entropy_integrand_cont 2).intervalIntegrable ..)]
+  · norm_num [F]
+  · intro u hu
+    have du := hasDerivAt_id u
+    have hu0 := hu.1.ne'
+    apply (((du.pow 3).mul_const _).add (((du.pow 2).const_mul 2).mul
+      (du.mul (du.log hu0)))).congr_deriv
+    dsimp
+    rw [show 1 + 2 * p2 u = 3 * u ^ 2 by unfold p2; ring,
+      Real.log_mul (by norm_num) (pow_ne_zero 2 hu0), Real.log_pow]
+    field_simp
+    ring
+
+private def crossing (lam : ℝ) : ℝ := if lam = 0 then 4 else 40 * entropy lam / lam ^ 2
+
+private lemma crossing_continuous : Continuous crossing := continuous_iff_continuousAt.mpr fun x => by
+  by_cases hx : x = 0
+  · subst x
+    suffices hs : HasDerivAt crossing (-40/105) 0 from hs.continuousAt
+    rw [hasDerivAt_iff_tendsto_slope, slope_fun_def_field]
+    have h := landau_entropy.tendsto_div_nhds_zero.mono_left
+      (nhdsWithin_le_nhds : 𝓝[≠] (0 : ℝ) ≤ 𝓝 0)
+    have h' := (h.const_mul 40).add_const (-40/105)
+    convert h'.congr' ?_ using 1
+    · norm_num
+    filter_upwards [self_mem_nhdsWithin] with x hx
+    have hn : x ≠ 0 := hx
+    simp [crossing, hn]
+    field_simp
+    ring
+  · apply ContinuousAt.congr_of_eventuallyEq _ (f := fun y : ℝ => 40 * entropy y / y ^ 2)
+    · filter_upwards [eventually_ne_nhds hx] with y hy
+      simp [crossing, hy]
+    · exact (continuousAt_const.mul entropy_continuous.continuousAt).div (by fun_prop) (pow_ne_zero _ hx)
 
 /-- Below the spinodal the entropy dips below its quadratic value: there is an
 arbitrarily small positive amplitude with `σ(λ) < λ²/10`, i.e. `40 σ(λ)/λ² < 4`.
@@ -536,51 +624,49 @@ private lemma exists_dip : ∃ lam : ℝ, 0 < lam ∧ lam < 1/2 ∧ entropy lam 
       nlinarith [pow_pos hpos 3]
   exact hev.exists
 
-/-- First-order coexistence in the `P₂` trial family. There is a concentration
-`c_IN` with `0 < c_IN < 4` (strictly below the spinodal) and a nematic amplitude
-`λ* > 0` such that the nematic state is degenerate with the isotropic state,
-`Δf(λ*) = Δf(0) = 0`, while no trial amplitude in the window lies below. The
-strictly positive `λ*` is a discontinuous order-parameter jump `S* = λ*/5 > 0`,
-so the transition is first order. -/
+/-- Coexistence below the spinodal in the full admissible trial family. Both the
+isotropic state and an interior nematic state minimise the excess free energy. -/
 theorem coexistence :
-    ∃ cIN lamStar lo hi : ℝ,
-      0 < lo ∧ lo ≤ lamStar ∧ lamStar ≤ hi ∧ hi < 1 ∧
-      0 < cIN ∧ cIN < 4 ∧ 0 < lamStar ∧
-      excess cIN 0 = 0 ∧ excess cIN lamStar = 0 ∧
-      ∀ lam ∈ Icc lo hi, 0 ≤ excess cIN lam := by
-  obtain ⟨l0, hl0pos, hl0half, hl0dip⟩ := exists_dip
-  set lo := l0 / 2 with hlo
-  set hi := (l0 + 1) / 2 with hhi
-  have hlopos : 0 < lo := by rw [hlo]; linarith
-  have hhi1 : hi < 1 := by rw [hhi]; linarith
-  have hl0mem : l0 ∈ Icc lo hi := ⟨by rw [hlo]; linarith, by rw [hhi]; linarith⟩
-  have hcont : ContinuousOn (fun lam => 40 * entropy lam / lam ^ 2) (Icc lo hi) := by
-    apply ContinuousOn.div (continuousOn_const.mul (entropy_continuousOn hlopos hhi1))
-      (continuous_pow 2).continuousOn
-    intro lam hlam
-    exact pow_ne_zero 2 (ne_of_gt (lt_of_lt_of_le hlopos hlam.1))
-  obtain ⟨lamStar, hmem, hmin⟩ := isCompact_Icc.exists_isMinOn ⟨l0, hl0mem⟩ hcont
-  have hSpos : 0 < lamStar := lt_of_lt_of_le hlopos hmem.1
-  have hSlt1 : lamStar < 1 := lt_of_le_of_lt hmem.2 hhi1
-  have hSsq : (0:ℝ) < lamStar ^ 2 := by positivity
-  set cIN := 40 * entropy lamStar / lamStar ^ 2 with hcIN
-  have hentS : 0 < entropy lamStar :=
-    entropy_pos ⟨by linarith, by linarith⟩ (ne_of_gt hSpos)
-  have hcINpos : 0 < cIN := by rw [hcIN]; positivity
-  have hcross_l0 : 40 * entropy l0 / l0 ^ 2 < 4 := by
-    rw [div_lt_iff₀ (by positivity : (0:ℝ) < l0 ^ 2)]; nlinarith [hl0dip]
-  have hcIN4 : cIN < 4 := lt_of_le_of_lt (hmin hl0mem) hcross_l0
-  have hexc0 : excess cIN 0 = 0 := by unfold excess; rw [entropy_zero]; ring
-  have hexcS : excess cIN lamStar = 0 := by
-    unfold excess; rw [hcIN]; field_simp; ring
-  have hge : ∀ lam ∈ Icc lo hi, 0 ≤ excess cIN lam := by
-    intro lam hlam
-    have hlampos : 0 < lam := lt_of_lt_of_le hlopos hlam.1
-    have hfge : cIN ≤ 40 * entropy lam / lam ^ 2 := hmin hlam
-    rw [le_div_iff₀ (by positivity : (0:ℝ) < lam ^ 2)] at hfge
-    unfold excess; nlinarith [hfge]
-  exact ⟨cIN, lamStar, lo, hi, hlopos, hmem.1, hmem.2, hhi1, hcINpos, hcIN4, hSpos,
-    hexc0, hexcS, hge⟩
+    ∃ cIN : ℝ, 0 < cIN ∧ cIN < 4 ∧ ∃ lamStar ∈ Ioo (0:ℝ) 2,
+      excess cIN 0 = 0 ∧ excess cIN lamStar = 0 ∧ IsLocalMin (excess cIN) lamStar ∧
+      HasDerivAt (excess cIN) 0 lamStar ∧ ∀ lam ∈ Ioo (-1:ℝ) 2, 0 ≤ excess cIN lam := by
+  obtain ⟨l, hl, hlhalf, hdip⟩ := exists_dip
+  obtain ⟨s, hs, hmin⟩ := isCompact_Icc.exists_isMinOn
+    (s := Icc (0:ℝ) 2) ⟨0, by norm_num⟩ crossing_continuous.continuousOn
+  have hc4 : crossing s < 4 := by
+    apply lt_of_le_of_lt (hmin (show l ∈ Icc (0:ℝ) 2 from ⟨hl.le, by linarith⟩))
+    rw [show crossing l = 40 * entropy l / l ^ 2 by simp [crossing, hl.ne']]
+    rw [div_lt_iff₀ (sq_pos_of_pos hl)]
+    linarith
+  have hs0 : 0 < s := lt_of_le_of_ne hs.1 (by rintro rfl; norm_num [crossing] at hc4)
+  have hs2 : s < 2 := lt_of_le_of_ne hs.2 (by
+    rintro rfl
+    norm_num [crossing, entropy_two] at hc4
+    linarith [Real.log_three_gt_d9])
+  have hratio : crossing s = 40 * entropy s / s ^ 2 := by simp [crossing, hs0.ne']
+  have hc : 0 < crossing s := by
+    rw [hratio]
+    have := entropy_pos (lam := s) ⟨by linarith, hs2⟩ hs0.ne'
+    positivity
+  have hz (c : ℝ) : excess c 0 = 0 := by simp [excess, entropy_zero]
+  have he : excess (crossing s) s = 0 := by rw [excess, hratio]; field_simp; ring
+  have hglobal : ∀ x ∈ Ioo (-1:ℝ) 2, 0 ≤ excess (crossing s) x := by
+    intro x hx
+    rcases lt_trichotomy x 0 with hn | rfl | hp
+    · have h := entropy_negative_branch ⟨hx.1, hn⟩
+      unfold excess
+      nlinarith [mul_nonneg (sub_nonneg.mpr hc4.le) (sq_nonneg x)]
+    · exact (hz _).ge
+    · have h := hmin (show x ∈ Icc (0:ℝ) 2 from ⟨hp.le, hx.2.le⟩)
+      change crossing s ≤ crossing x at h
+      rw [show crossing x = 40 * entropy x / x ^ 2 by simp [crossing, hp.ne'], le_div_iff₀ (sq_pos_of_pos hp)] at h
+      unfold excess
+      linarith
+  have hm : IsMinOn (excess (crossing s)) (Ioo (-1:ℝ) 2) s :=
+    fun x hx => he ▸ hglobal x hx
+  have hlocal := hm.isLocalMin (Ioo_mem_nhds (by linarith) hs2)
+  have hd := (excess_differentiableAt (crossing s) ⟨by linarith, hs2⟩).hasDerivAt
+  exact ⟨crossing s, hc, hc4, s, ⟨hs0, hs2⟩, hz _, he, hlocal, hlocal.deriv_eq_zero ▸ hd, hglobal⟩
 
 /-- Nematic order parameter `S = ⟨P₂⟩ = λ/5` of the `P₂` trial state of amplitude `λ`. -/
 def orderParameter (lam : ℝ) : ℝ := lam / 5
@@ -590,7 +676,7 @@ strictly below the spinodal `c* = 4`. This is incompatible with a continuous
 (second-order) transition, so the transition is first order. -/
 theorem first_order_below_spinodal :
     ∃ c lam : ℝ, c < 4 ∧ 0 < lam ∧ excess c lam < excess c 0 := by
-  obtain ⟨cIN, lamStar, _, _, _, _, _, _, _, hcIN4, hSpos, hexc0, hexcS, _⟩ := coexistence
+  obtain ⟨cIN, _, hcIN4, lamStar, ⟨hSpos, _⟩, hexc0, hexcS, _⟩ := coexistence
   refine ⟨(cIN + 4) / 2, lamStar, by linarith, hSpos, ?_⟩
   have e1 : excess ((cIN + 4) / 2) lamStar
       = excess cIN lamStar - ((cIN + 4) / 2 - cIN) / 40 * lamStar ^ 2 := by unfold excess; ring
@@ -603,26 +689,22 @@ theorem first_order_below_spinodal :
 /-- Discontinuous order-parameter jump at coexistence: the nematic state degenerate
 with the isotropic state has strictly positive order parameter `S* = λ*/5 > 0`. -/
 theorem order_parameter_jump :
-    ∃ cIN lamStar : ℝ, 0 < cIN ∧ cIN < 4 ∧
-      excess cIN 0 = 0 ∧ excess cIN lamStar = 0 ∧ 0 < orderParameter lamStar := by
-  obtain ⟨cIN, lamStar, _, _, _, _, _, _, hcINpos, hcIN4, hSpos, hexc0, hexcS, _⟩ := coexistence
-  exact ⟨cIN, lamStar, hcINpos, hcIN4, hexc0, hexcS, by unfold orderParameter; positivity⟩
+    ∃ cIN lamStar : ℝ, 0 < cIN ∧ cIN < 4 ∧ lamStar ∈ Ioo (0:ℝ) 2 ∧
+      excess cIN 0 = 0 ∧ excess cIN lamStar = 0 ∧ 0 < orderParameter lamStar ∧
+      ∀ lam ∈ Ioo (-1:ℝ) 2, 0 ≤ excess cIN lam := by
+  obtain ⟨c, hc, hc4, s, hs, hz, he, _, _, hglobal⟩ := coexistence
+  exact ⟨c, s, hc, hc4, hs, hz, he, div_pos hs.1 (by norm_num), hglobal⟩
 
 /-! ### Aspect-ratio and rod-dimension scaling of the transition -/
 
-private theorem transition_exists : ∃ c : ℝ, 0 < c ∧ c < 4 := by
-  obtain ⟨cIN, _, _, _, _, _, _, _, hpos, hlt, _, _, _, _⟩ := coexistence
-  exact ⟨cIN, hpos, hlt⟩
-
-/-- A trial-family isotropic-nematic transition concentration: strictly positive and
-strictly below the spinodal `c* = 4`. -/
-def transitionConcentration : ℝ := Classical.choose transition_exists
+/-- The concentration at which the isotropic and ordered states are global minima. -/
+def transitionConcentration : ℝ := Classical.choose coexistence
 
 theorem transitionConcentration_pos : 0 < transitionConcentration :=
-  (Classical.choose_spec transition_exists).1
+  (Classical.choose_spec coexistence).1
 
 theorem transitionConcentration_lt_spinodal : transitionConcentration < 4 :=
-  (Classical.choose_spec transition_exists).2
+  (Classical.choose_spec coexistence).2.1
 
 /-- Transition number density `ρ_IN = 4 c_IN / (π L² D)`. -/
 def transitionDensity (L D : ℝ) : ℝ := 4 * transitionConcentration / (Real.pi * L ^ 2 * D)

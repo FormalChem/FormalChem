@@ -10,7 +10,7 @@ import Mathlib.Tactic
 Ethane uses the staggered origin. Butane uses the methyl dihedral, with anti
 at pi and the two gauche states at pi/3 and -pi/3. A single threefold term alone
 cannot split these wells. For butane we integrate the restoring torque
-sin(3*x)*(b - s*cos(x)), choosing zero energy at anti. The positive
+sin(3*x)*(b + s*cos(2*x)), choosing zero energy at anti. The positive
 modulation (0 < s < b) preserves all six stationary points per revolution.
 
 The rigid-rotor profiles are fitted models. The canonical ensemble samples
@@ -95,7 +95,7 @@ theorem ethane_global_maxima {v : ℝ} (hv : 0 < v) (x : ℝ) :
     ring
 
 def butane (b s x : ℝ) : ℝ :=
-  b / 3 * (1 + cos (3 * x)) + s * ((1 - cos (4 * x)) / 8 + (1 - cos (2 * x)) / 4)
+  b / 3 * (1 + cos (3 * x)) + s * ((1 + cos (5 * x)) / 10 + (1 + cos x) / 2)
 
 private theorem harmonic_period (n : ℕ) (x : ℝ) :
     cos (n * (x + 2 * π)) = cos (n * x) := by
@@ -103,78 +103,73 @@ private theorem harmonic_period (n : ℕ) (x : ℝ) :
 
 theorem butane_periodic (b s : ℝ) : Function.Periodic (butane b s) (2 * π) := by
   intro x
-  have h2 := harmonic_period 2 x
+  have h1 := harmonic_period 1 x
   have h3 := harmonic_period 3 x
-  have h4 := harmonic_period 4 x
-  norm_num only [Nat.cast_ofNat] at h2 h3 h4
+  have h5 := harmonic_period 5 x
+  norm_num only [Nat.cast_ofNat, Nat.cast_one, one_mul] at h1 h3 h5
   unfold butane
-  rw [h2, h3, h4]
+  rw [h1, h3, h5]
 
 private theorem butane_slope (b s x : ℝ) :
-    HasDerivAt (butane b s) (-(b - s * cos x) * sin (3 * x)) x := by
+    HasDerivAt (butane b s) (-(b + s * cos (2 * x)) * sin (3 * x)) x := by
   have base := ((phase_deriv 3 x).cos.const_add 1).const_mul (b / 3)
-  have fourth := ((phase_deriv 4 x).cos.const_sub 1).div_const 8
-  have second := ((phase_deriv 2 x).cos.const_sub 1).div_const 4
-  apply (base.add ((fourth.add second).const_mul s)).congr_deriv
-  have hs := sin_add_sin (4 * x) (2 * x)
-  rw [show (4 * x + 2 * x) / 2 = 3 * x by ring, show (4 * x - 2 * x) / 2 = x by ring] at hs
-  linear_combination (s / 2) * hs
+  have fifth := ((phase_deriv 5 x).cos.const_add 1).div_const 10
+  have first := ((Real.hasDerivAt_cos x).const_add 1).div_const 2
+  apply (base.add ((fifth.add first).const_mul s)).congr_deriv
+  have hs := sin_add_sin (5 * x) x
+  rw [show (5 * x + x) / 2 = 3 * x by ring, show (5 * x - x) / 2 = 2 * x by ring] at hs
+  linear_combination -(s / 2) * hs
 
 theorem butane_derivatives (b s x : ℝ) :
-    deriv (butane b s) x = -(b - s * cos x) * sin (3 * x) ∧
+    deriv (butane b s) x = -(b + s * cos (2 * x)) * sin (3 * x) ∧
     deriv (deriv (butane b s)) x =
-      -s * sin x * sin (3 * x) - 3 * (b - s * cos x) * cos (3 * x) := by
+      2 * s * sin (2 * x) * sin (3 * x) - 3 * (b + s * cos (2 * x)) * cos (3 * x) := by
   refine ⟨(butane_slope b s x).deriv, ?_⟩
   rw [show deriv (butane b s) = _ from funext fun y => (butane_slope b s y).deriv]
   apply HasDerivAt.deriv
-  apply (((((Real.hasDerivAt_cos x).const_mul s).const_sub b).neg).mul
+  apply (((((phase_deriv 2 x).cos.const_mul s).const_add b).neg).mul
     (phase_deriv 3 x).sin).congr_deriv
   simp only [Pi.neg_apply]
   ring
 
 private theorem torque_factor_pos {b s : ℝ} (hs : 0 < s) (hb : s < b) (x : ℝ) :
-    0 < b - s * cos x := by
-  linarith [mul_le_mul_of_nonneg_left (cos_le_one x) hs.le]
+    0 < b + s * cos (2 * x) := by
+  linarith [mul_le_mul_of_nonneg_left (neg_one_le_cos (2 * x)) hs.le]
 
 theorem butane_stationary_iff {b s : ℝ} (hs : 0 < s) (hb : s < b) (x : ℝ) :
     deriv (butane b s) x = 0 ↔ ∃ k : ℤ, k * π = 3 * x := by
   rw [(butane_derivatives b s x).1, mul_eq_zero, or_iff_right
     (neg_ne_zero.mpr (torque_factor_pos hs hb x).ne'), sin_eq_zero_iff]
 
-private theorem harmonics (x : ℝ) :
-    cos (4 * x) = 2 * (2 * cos x ^ 2 - 1) ^ 2 - 1 := by
-  rw [show 4 * x = 2 * (2 * x) by ring, cos_two_mul, cos_two_mul]
+private theorem fifth_at_stationary (x : ℝ) (h : sin (3 * x) = 0) :
+    cos (5 * x) = cos (3 * x) * (2 * cos x ^ 2 - 1) := by
+  rw [show 5 * x = 3 * x + 2 * x by ring, cos_add, cos_two_mul, h]
+  ring
 
 /-- The zero of energy is attained exactly at anti modulo a full turn. -/
 theorem butane_anti_unique_minimum {b s : ℝ} (hs : 0 < s) (hb : s < b) (x : ℝ) :
     0 ≤ butane b s x ∧ (butane b s x = 0 ↔ ∃ k : ℤ, π + k * (2 * π) = x) := by
   unfold butane
   have h3 : 0 ≤ 1 + cos (3 * x) := by linarith [neg_one_le_cos (3 * x)]
-  have h4 := sub_nonneg.mpr (cos_le_one (4 * x))
-  have h2 := sub_nonneg.mpr (cos_le_one (2 * x))
-  have hp : 0 < b / 3 := by linarith
-  have ha := mul_nonneg hp.le h3
-  have hc : 0 ≤ (1 - cos (4 * x)) / 8 + (1 - cos (2 * x)) / 4 := by positivity
-  have hd := mul_nonneg hs.le hc
-  refine ⟨add_nonneg ha hd, ?_⟩
+  have h5 : 0 ≤ 1 + cos (5 * x) := by linarith [neg_one_le_cos (5 * x)]
+  have h1 : 0 ≤ 1 + cos x := by linarith [neg_one_le_cos x]
+  have hbase : 0 ≤ b / 3 * (1 + cos (3 * x)) := by have := hs.trans hb; positivity
+  refine ⟨by positivity, ?_⟩
   rw [← Real.cos_eq_neg_one_iff]
   constructor
   · intro he
-    have hz₁ : b / 3 * (1 + cos (3 * x)) = 0 := by linarith
-    have hz₂ : s * ((1 - cos (4 * x)) / 8 + (1 - cos (2 * x)) / 4) = 0 := by linarith
-    have hc₃ := (mul_eq_zero.mp hz₁).resolve_left hp.ne'
-    have hc₂ : cos (2 * x) = 1 := by linarith [(mul_eq_zero.mp hz₂).resolve_left hs.ne']
-    have hz := (sin_eq_zero_iff_cos_eq.mpr (Or.inl hc₂))
-    calc
-      cos x = cos (3 * x - 2 * x) := by congr 1; ring
-      _ = -1 := by rw [cos_sub, hc₂, hz]; linarith
+    have hz : s * ((1 + cos (5 * x)) / 10 + (1 + cos x) / 2) = 0 :=
+      le_antisymm (by linarith) (by positivity)
+    linarith [(mul_eq_zero.mp hz).resolve_left hs.ne']
   · intro hx
-    rw [cos_three_mul, harmonics, cos_two_mul, hx]
+    have hcos : cos (3 * x) = -1 := by rw [cos_three_mul, hx]; norm_num
+    rw [fifth_at_stationary _ (sin_eq_zero_iff_cos_eq.mpr (Or.inr hcos)), hcos, hx]
     ring
 
 private theorem gauche_energy (b s x : ℝ) (hx : cos x = 1 / 2) :
-    butane b s x = 9 * s / 16 := by
-  rw [butane, cos_three_mul, harmonics, cos_two_mul, hx]
+    butane b s x = 9 * s / 10 := by
+  have hc : cos (3 * x) = -1 := by rw [cos_three_mul, hx]; norm_num
+  rw [butane, fifth_at_stationary _ (sin_eq_zero_iff_cos_eq.mpr (Or.inr hc)), hc, hx]
   ring
 
 private theorem gauche_min {b s : ℝ} (hs : 0 < s) (hb : s < b) (x : ℝ)
@@ -190,15 +185,27 @@ private theorem gauche_min {b s : ℝ} (hs : 0 < s) (hb : s < b) (x : ℝ)
 /-- The two gauche angles are local minima at the same positive energy. -/
 theorem butane_gauche_minima {b s : ℝ} (hs : 0 < s) (hb : s < b) :
     IsLocalMin (butane b s) (π / 3) ∧ IsLocalMin (butane b s) (-(π / 3)) ∧
-    butane b s (π / 3) = 9 * s / 16 ∧ butane b s (-(π / 3)) = 9 * s / 16 := by
+    butane b s (π / 3) = 9 * s / 10 ∧ butane b s (-(π / 3)) = 9 * s / 10 := by
   have hn : cos (-(π / 3)) = 1 / 2 := by rw [cos_neg, cos_pi_div_three]
   exact ⟨gauche_min hs hb _ cos_pi_div_three, gauche_min hs hb _ hn,
     gauche_energy _ _ _ cos_pi_div_three, gauche_energy _ _ _ hn⟩
 
+/-- Each eclipsed angle is a local maximum. Both partially eclipsed energies
+at ±120 degrees lie strictly below the syn-eclipsed energy. -/
 theorem butane_eclipsed_maxima {b s : ℝ} (hs : 0 < s) (hb : s < b)
-    (x : ℝ) (hx : cos (3 * x) = 1) : IsLocalMax (butane b s) x := by
+    (x : ℝ) (hx : cos (3 * x) = 1) : IsLocalMax (butane b s) x ∧
+      butane b s (2 * π / 3) < butane b s 0 ∧ butane b s (-(2 * π / 3)) < butane b s 0 := by
   have hz := sin_eq_zero_iff_cos_eq.mpr (Or.inl hx)
   obtain ⟨h, hh⟩ := butane_derivatives b s x
+  have partial_lt (y : ℝ) (hy : cos y = -(1/2)) : butane b s y < butane b s 0 := by
+    have hc : cos (3 * y) = 1 := by rw [cos_three_mul, hy]; norm_num
+    rw [butane, fifth_at_stationary _ (sin_eq_zero_iff_cos_eq.mpr (Or.inl hc)), hc, hy]
+    simp [butane]
+    linarith
+  have hp : cos (2 * π / 3) = -(1/2) := by
+    rw [show 2 * π / 3 = 2 * (π / 3) by ring, cos_two_mul, cos_pi_div_three]
+    norm_num
+  refine ⟨?_, partial_lt _ hp, partial_lt _ (by rwa [cos_neg])⟩
   apply isLocalMax_of_deriv_deriv_neg _ _ (butane_slope b s x).continuousAt
   · rw [hh, hx, hz]
     linarith [torque_factor_pos hs hb x]
@@ -235,7 +242,7 @@ theorem gauche_populations_equal (b s R T : ℝ) :
 theorem total_gauche_to_anti_ratio {b s R T : ℝ} (hs : 0 < s) (hb : s < b)
     (hR : 0 < R) (hT : 0 < T) :
     (population b s R T 1 + population b s R T 2) / population b s R T 0 =
-      2 * exp (-(9 * s / 16) / (R * T)) := by
+      2 * exp (-(9 * s / 10) / (R * T)) := by
   have ha := (butane_anti_unique_minimum hs hb π).2.mpr ⟨0, by simp⟩
   rw [← gauche_populations_equal, add_div, ← two_mul, population,
     boltz_ratio _ _ (by positivity)]
@@ -249,7 +256,7 @@ theorem modelAssumptions_bridge (m : ModelAssumptions) :
     0 < deriv (deriv (ethane m.ethaneBarrier)) 0 ∧
     IsLocalMin (butane m.torqueScale m.splitting) (π / 3) ∧
     let p := population m.torqueScale m.splitting m.gasConstant m.temperature
-    (p 1 + p 2) / p 0 = 2 * exp (-(9 * m.splitting / 16) / (m.gasConstant * m.temperature)) := by
+    (p 1 + p 2) / p 0 = 2 * exp (-(9 * m.splitting / 10) / (m.gasConstant * m.temperature)) := by
   exact ⟨(ethane_stationary_curvature m.barrier_pos 0).2.1 (by simp),
     (butane_gauche_minima m.splitting_pos m.splitting_lt).1,
     total_gauche_to_anti_ratio m.splitting_pos m.splitting_lt m.gasConstant_pos

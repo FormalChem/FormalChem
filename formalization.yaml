@@ -5481,7 +5481,7 @@ entries:
     path: FormalChem/OrganicAndInorganic/RadicalHalogenationSelectivity.lean
     status: proved
     axioms: standard_only
-    notes: "The product ratio includes the site multiplicities, (s/t)*(k/l), and the base-10 Hammond slope carries the factor 1/ln 10; for positive parameters the slope without this factor is exact only when the two bond dissociation energies are equal."
+    notes: "For nonnegative yields with positive reference yield, the product ratio includes the site multiplicities, (s/t)*(k/l), and the base-10 Hammond slope carries the factor 1/ln 10; for positive parameters the slope without this factor is exact only when the two bond dissociation energies are equal."
     verified_declarations:
       - module: FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity
         declarations:
@@ -6026,7 +6026,7 @@ entries:
     path: FormalChem/AnalyticalChemistry/PrincipalComponentCalibration.lean
     status: proved
     axioms: standard_only
-    notes: "Proves that the exact rank equals the number of positive eigenvalues, the spectral and Frobenius (Mirsky/Weyl, Eckart-Young) best low-rank approximation, and the principal-component regression bias-variance trade-off: dropping component i lowers the mean squared error exactly when beta_i^2 < sigma^2/lambda_i. Counterexamples mark the boundary cases of the calibration dimensions."
+    notes: "Proves that the exact rank equals the number of positive eigenvalues, the spectral and Frobenius (Mirsky/Weyl, Eckart-Young) best low-rank approximation, and the principal-component regression bias-variance trade-off: dropping component i lowers the mean squared error exactly when beta_i^2 < sigma^2/lambda_i. For column-centered data with at least two observations, the first loading maximises sample variance. Counterexamples mark the boundary cases of the calibration dimensions."
     verified_declarations:
       - module: FormalChem.AnalyticalChemistry.PrincipalComponentCalibration
         declarations:
@@ -9478,7 +9478,7 @@ entries:
     path: FormalChem/PolymerAndSoftMatter/ManningCondensation.lean
     status: proved
     axioms: standard_only
-    notes: "Infinitely long line charge with point counterions in a continuum dielectric, at infinite dilution and with no added salt. Excludes finite chain length, ion-ion correlations and specific binding; the condensation threshold and fraction are the limiting-law results. Reference: Manning, G. S., Limiting laws and counterion condensation in polyelectrolyte solutions I, J. Chem. Phys. 51 (1969) 924-933."
+    notes: "Infinitely long line charge with point counterions in a continuum dielectric, at infinite dilution and with no added salt. Excludes finite chain length, ion-ion correlations and specific binding; the limiting law gives the number θ of condensed z-valent counterions per bare monomer charge, with neutralised charge fraction zθ. Reference: Manning, G. S., Limiting laws and counterion condensation in polyelectrolyte solutions I, J. Chem. Phys. 51 (1969) 924-933."
     verified_declarations:
       - module: FormalChem.PolymerAndSoftMatter.ManningCondensation
         declarations:
