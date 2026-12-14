@@ -20,7 +20,7 @@
 - `CertTree n k` 是二叉树。叶节点 `leaf` 携带 `Fin k` 中的可观测量索引与一个有理区间；分裂节点 `split` 携带 `Fin n` 中的坐标轴、有理切点以及左右子树。
 - `CertTree.Valid check` 从根盒出发对树递归定义。叶节点有效当且仅当 `check B j I` 成立；分裂节点有效当且仅当切点落在父盒对应坐标轴的区间内 `(B i).lo ≤ c ≤ (B i).hi`，且左右子树分别在 `CertTree.lower B i c` 与 `CertTree.upper B i c` 上有效。子盒完全由根盒与切点决定，因此证书树不可能遗漏任何坐标轴片段。
 
-`DynamicInterfaceAndNonCHE.lean` 复用了 `Papers/NH3SynthesisMechanisms/VolcanoDecoupling.lean` 中的 `singleBarrier`、`volcanoMinimum` 与 `single_site_volcano_ceiling`，以及 `ChemPaperLib.Foundations.Stoichiometry` 中的 `ElementBalanced`。
+`DynamicInterfaceAndNonCHE.lean` 复用了 `Papers/NH3SynthesisMechanisms/VolcanoDecoupling.lean` 中的 `singleBarrier`、`volcanoMinimum` 与 `single_site_volcano_ceiling`，以及 `Chemlib.Foundations.Stoichiometry` 中的 `ElementBalanced`。
 
 ## 模块布局
 
@@ -56,12 +56,12 @@
 | 声明 | 陈述与假设 | 模型假设 |
 |---|---|---|
 | `dynamic_sei_parabolic_flux_and_fe` | 对 `L₀, D, κ, c₀, α, A > 0`、`η ≥ 0` 与 `Kₕ, Kₙ ≥ 0`：`protonSupply` 在 `[0, ∞)` 上严格递减；沿该供给的 `instantaneousFE` 严格递增且对每一 `t ≥ 0` 严格低于 `1/(1 + η)`；`ammoniaCurrent` 严格递减。 | 厚度 `L(t) = √(L₀² + 2Dt)`、供给 `c(t) = c₀ / (1 + κ L(t))`、`FE(c) = 1/(1 + η + α c)`、产氨电流 `A c / (1 + Kₕ c + Kₙ)`。吸附参数固定且不含额外 LiH 分支。 |
-| `finite_li_inventory_cumulative_fe_bound` | 对 `η ≥ 0`、`h ∈ [0,1)`、`0 < (1+η) QN`、`(1+η) QN ≤ Qtot` 与 `Qrec ≤ (1-h) QN`：有 `Qrec/Qtot ≤ (1-h)/(1+η)`，且 `h > 0` 时严格低于 `1/(1+η)`。 | 积分电量关系。`h` 为积分氮电量 `QN` 中未回收的份额，由 `Qrec ≤ (1-h) QN` 编码；经水解并被回收的氨不计为损失。 |
+| `finite_li_inventory_cumulative_fe_bound` | 对 `η ≥ 0`、`h ∈ [0,1)`、`0 < (1+η) QN`、`(1+η) QN ≤ Qtot` 与 `Qrec ≤ (1-h) QN`：有 `Qrec/Qtot ≤ (1-h)/(1+η)`，且 `h > 0` 时严格低于 `1/(1+η)`。 | 积分电量关系。`h ∈ [0, 1)` 是积分氮电量 `QN` 中未回收份额的下界（`h ≤ 1 - Qrec / QN`，由 `Qrec ≤ (1 - h) * QN` 编码），而不必等于实际的精确未回收份额；经 `Li₃N` 水解并被回收的氨计入 `Qrec`，不计为损失。 |
 | `non_che_stark_ph_weighted_shift` | 对 `a₁, a₂ > 0`，`P.minimum E ΔpH` 是 `P.barrier E ΔpH` 在全部实描述符上的最小值，且等于 `P.minimum 0 0 - μeff E - αeff E²/2 + ceff ΔpH`，其中每一有效系数为 `(a₂ · first + a₁ · second)/(a₁ + a₂)`。 | 两条斜率为 `a₁` 与 `-a₂` 的仿射能垒与无约束实描述符；每一截距在统一单位下平移 `-μE - αE²/2 + cΔpH`。 |
 | `non_che_overpotential_common_mode_invariance` | 对 `a₁, a₂ > 0`，对一切 `E, ΔpH` 有 `P.floor U₀ eq E ΔpH = P.floor U₀ eq 0 0` 当且仅当 `μeff = μeq`、`αeff = αeq` 且 `ceff = ceq`。若两步响应均与平衡响应相同（`P.first = eq` 且 `P.second = eq`），则该不变性成立。 | 过电位下界为平衡电位 `U₀ + μeq E + αeq E²/2 - ceq ΔpH` 与平移后火山图极小值之和。 |
 | `non_che_bounded_field_breakthrough_iff` | 对 `a₁, a₂ > 0` 与 `M > 0`，在 `ΔpH = 0`、`D = [-M, M]` 上令 `μ = μeff - μeq`、`α = αeff - αeq`：`f E - f 0 = -μE - αE²/2`。当 `α = 0` 时，存在严格降低当且仅当 `μ ≠ 0`，最大降幅为 `\|μ\| M`。当 `α < 0` 时，`f` 在 `D` 上严格凸，唯一极小值点为 `max(-M, min(M, μ/\|α\|))`，存在严格降低当且仅当 `μ ≠ 0`。当 `α > 0` 时，`f` 在 `D` 上严格凹，存在端点 `b ∈ {-M, M}` 使 `f` 达最小且 `f b < f 0`、`f 0 - f b = \|μ\| M + α M²/2`。在所有情形下，存在严格降低当且仅当 `μ ≠ 0 ∨ 0 < α`。 | 固定 pH 偏移为零，电场窗口为有限闭区间 `[-M, M]`，下界为上一行给出的二次函数。在 `α > 0` 情形下定理给出端点极小值点的存在性而不指定哪一端点。 |
 | `hydride_imide_amide_stoichiometric_closure` | 每一阶段向量均守恒 Li、N 与 H。满足 `nitridation + imideHydrogenation = net`，且 `1·nitridation + 2·amideFormation + 2·amideHydrogenation = net`，其中 `net` 为 `N₂ + 3H₂ → 2NH₃`。 | 仅含整数原子计量。氮化：`4LiH + N₂ → 2Li₂NH + H₂`；亚胺加氢：`2Li₂NH + 4H₂ → 4LiH + 2NH₃`；氨基生成：`Li₂NH + H₂ → LiH + LiNH₂`；氨基加氢：`LiNH₂ + H₂ → LiH + NH₃`。 |
-| `chemical_looping_decoupling_window` | 对任意 `ΔG₁, ΔG₂ : ℝ → ℝ → ℝ`，`max (ΔG₁ T₁ P₁) (ΔG₂ T₂ P₂) < 0` 当且仅当两者均为负。 | 各阶段可在不同温度与压力下运行。该陈述为逻辑等价，并不将两阶段自由能之和等同于单一条件下的总反应自由能。 |
+| `chemical_looping_decoupling_window` | 对任意 `ΔG₁, ΔG₂ : ℝ → ℝ → ℝ`，`max (ΔG₁ T₁ P₁) (ΔG₂ T₂ P₂) < 0` 当且仅当两者均为负。 | 对分别在 `(T₁, P₁)` 与 `(T₂, P₂)` 处求值的两个任意阶段自由能函数给出的逻辑等价（`max_lt_iff`）。此处不对两阶段之间的循环功或热力学耦合建模，也不将两阶段自由能之和与单一条件下的总反应自由能关联。 |
 | `alkali_promoter_work_function_barrier_shift` | 对 `Φ, k, γ > 0`，`workFunctionShift Φ k` 在 `[0,1]` 上严格递增且严格凹，二阶导数为 `-2kΦ/(1 + kθ)³ < 0`；`promotedBarrier E₀ γ Φ k` 在 `[0,1]` 上严格递减，下界为 `E₀ - γΦ/(1 + k)`，等号成立当且仅当 `θ = 1`。 | 功函数位移为 `Φ θ / (1 + kθ)`（带正的退极化参数 `k`），能垒为 `E₀ - γ · shift`。 |
 
 ### C. 次表面交换与动态系综（6）
