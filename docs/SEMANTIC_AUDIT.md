@@ -11,14 +11,14 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
    - `infrastructure_module`: audits an unregistered foundational dependency module (`entry_id: null`, e.g., `ChemPaperLib/Foundations/Premises.lean`). Infrastructure records live in their own section at the end of this document and are **never** counted in the `proved` coverage numerator or denominator.
 2. **Append-only versioning (`record_id`)**:
    - Catalog records use `SA-<entry_id>-v<n>` and infrastructure records use `SA-INFRA-<Module>-v<n>`. Existing records are **never edited in place**.
-   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. Starting at `v0.5.0` (migration commit `59f2109f4c61c52f5e3d5be3102707cbade25d00`), **`scripts/check_repo.py` (`scripts/audit.py`) machine-verifies this ledger in CI** (checking `SA-MIGRATION-v05`, byte-identical preservation of all 319 prior YAML blocks, EN/zh-CN YAML parity, Category C-2 manifest delta, and zero-stale watched-file replay across both repositories). The Coverage Summary below is evaluated at **`596cd270f23e738e45bf0afa1081368dff9f88e4`** (with the pre-split `a6f0e447` totals preserved clearly as a historical snapshot).
+   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. Starting at `v0.5.0` (migration commit `59f2109f4c61c52f5e3d5be3102707cbade25d00`), **`scripts/check_repo.py` (`scripts/audit.py`) machine-verifies this ledger in CI** (checking `SA-MIGRATION-v05`, byte-identical preservation of all 319 prior YAML blocks, EN/zh-CN YAML parity, Category C-2 manifest delta, and zero-stale watched-file replay across both repositories). The Coverage Summary below is evaluated at **`895d2657a9fece609ddbc9538e61ad7b2027a695`** (with the pre-split `a6f0e447` totals preserved clearly as a historical snapshot).
 3. **Dual-condition staleness invalidation rules**:
    - Under these rules, a latest record becomes `stale` (and is removed from the `current` passing numerator upon recomputation) if **either**:
      1. **Watched-file diff**: `git diff --name-only <audited_commit>..HEAD -- <watched_files>` is non-empty (modulo the bounded deterministic `v0.5.0` migration replay anchored by `SA-MIGRATION-v05` for pre-split records); **or**
      2. **Declaration-set drift** (mandatory for `catalog_entry`): the entry's `verified_declarations` fully qualified name (FQN) set in `formalization.yaml` at `HEAD` differs by any addition, deletion, or rename from the record's frozen `audited_declarations` snapshot (mapped via `catalog/v05_fqn_map.json` for pre-split records).
-   - **Snapshot non-staleness check (`596cd270` / `SA-MIGRATION-v05`)**: Across all **400** retained active catalog records in `FormalChem/FormalChem` (19 pre-split + 8 post-migration link-relocation refreshes at `51a94198` + 1 post-`v0.5.0` full `v2` re-audit `SA-M4-A7-v2` at `672c6ae9` + 7 post-`v0.5.0` full dual-blind re-audits at `14f1c6b9` + 347 active post-`v0.5.0` dual-blind `v1` audits at `086c7b7d` + 11 post-`v0.5.0` dual-blind `v2` re-audits at `58ddca38` + 7 post-`v0.5.0` dual-blind `v2` re-audits at `596cd270` spanning all 20 `core_library` domains and `M1-GAC-Comparator`) and all **127** transferred records (`126` catalog + `SA-INFRA-Premises-v2`) now maintained in [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0) (`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`), `scripts/check_repo.py` verifies **0 `stale`** (`Audit: 127 transferred, 400 local, 381 post-migration, 0 stale`). All **193** prior superseded records remain preserved verbatim as `superseded`. (Historical pre-split note at `a6f0e447`: for `M4-A6` [`Papers/NH3SynthesisMechanisms`], `watched_files` tracks the 18 suite files from `32cb8005`; the subsequent `README.zh-CN.md` and `paper/*` manuscript introduced in PR #71 await a dedicated manuscript audit.)
+   - **Snapshot non-staleness check (`895d2657` / `SA-MIGRATION-v05`)**: Across all **400** retained active catalog records in `FormalChem/FormalChem` (17 pre-split + 8 post-migration link-relocation refreshes in `51a94198` + 1 post-`v0.5.0` full `v2` re-audit `SA-M4-A7-v2` in `672c6ae9` + 7 post-`v0.5.0` full dual-blind re-audits in `14f1c6b9` + 280 active post-`v0.5.0` dual-blind `v1` audits in `086c7b7d` + 8 active post-`v0.5.0` dual-blind `v2` re-audits in `58ddca38` + 7 post-`v0.5.0` dual-blind `v2` re-audits in `596cd270` + 72 post-`v0.5.0` dual-blind `v2`/`v3` re-audits and downstream refreshes in `895d2657` spanning all 20 `core_library` domains and `M1-GAC-Comparator`) and all **127** transferred records (`126` catalog + `SA-INFRA-Premises-v2`) now maintained in [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0) (`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`), `scripts/check_repo.py` verifies **0 `stale`** (`Audit: 127 transferred, 400 local, 383 post-migration, 0 stale`). All **265** prior superseded records remain preserved verbatim as `superseded`. (Historical pre-split note at `a6f0e447`: for `M4-A6` [`Papers/NH3SynthesisMechanisms`], `watched_files` tracks the 18 suite files from `32cb8005`; the subsequent `README.zh-CN.md` and `paper/*` manuscript introduced in PR #71 await a dedicated manuscript audit.)
 4. **Dual-blind reconciliation and read-only audit boundary**:
-   - Every audited object was reviewed independently without cross-reading by two heterogeneous models from distinct model families (e.g., **Claude Opus 5.5** + **GPT-6.2-Astra** for pre-`v0.5.0` and link-relocation records, or **Gemini 4 Neon** + **GPT-6.2-Astra** for post-`v0.5.0` audits such as `SA-M4-A7-v1`, `SA-M4-A7-v2`, the `14f1c6b9` re-audits, the `086c7b7d` `v1` expansion, the `58ddca38` `v2` re-audits, and the `596cd270` `v2` re-audits) at its recorded `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`, `77c4469cf3285981e6071408a87be529886de6ec`, `620b4b4ba67f82766f1aef1448e9a852e3248c7c`, `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`, `32cb800535f7c9bd7d490d3f010ecb3dfa157940`, `0bedb18d6cedbf4528bdcb960b84d7171f237ed8`, `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`, `51a94198b640658185770b8952a129af34107c2b`, `e026ef25f9dd85b5f789b6a0e67d4844372c9755`, `672c6ae915b760fd28c4d01bfcbe316356f39d4a`, `14f1c6b90795e066556b10f9e1c593685c7464dc`, `086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`, `58ddca3855e2df463bd864c4e728633019508e4e`, or `596cd270f23e738e45bf0afa1081368dff9f88e4`; for the 7 `v2` records anchored to cherry-picked commit `596cd270`, the two independent reviews were executed on the original pre-cherry-pick commit `2659b0832b86481765563759ff890c2feb2f4b81`, whose 15 `watched_files` and 7 catalog entries were verified byte-for-byte identical on `596cd270`).
+   - Every audited object was reviewed independently without cross-reading by two heterogeneous models from distinct model families (e.g., **Claude Opus 5.5** + **GPT-6.2-Astra** for pre-`v0.5.0` and link-relocation records, or **Gemini 4 Neon** + **GPT-6.2-Astra** for post-`v0.5.0` audits such as `SA-M4-A7-v1`, `SA-M4-A7-v2`, the `14f1c6b9` re-audits, the `086c7b7d` `v1` expansion, the `58ddca38` `v2` re-audits, the `596cd270` `v2` re-audits, and the `895d2657` `v2`/`v3` re-audits) at its recorded `audited_commit` (`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`, `77c4469cf3285981e6071408a87be529886de6ec`, `620b4b4ba67f82766f1aef1448e9a852e3248c7c`, `d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`, `32cb800535f7c9bd7d490d3f010ecb3dfa157940`, `0bedb18d6cedbf4528bdcb960b84d7171f237ed8`, `a6f0e4470e54b9083764becb2a1c4a9040cddfb7`, `51a94198b640658185770b8952a129af34107c2b`, `e026ef25f9dd85b5f789b6a0e67d4844372c9755`, `672c6ae915b760fd28c4d01bfcbe316356f39d4a`, `14f1c6b90795e066556b10f9e1c593685c7464dc`, `086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`, `58ddca3855e2df463bd864c4e728633019508e4e`, `596cd270f23e738e45bf0afa1081368dff9f88e4`, or `895d2657a9fece609ddbc9538e61ad7b2027a695`; for the 7 `v2` records anchored to cherry-picked commit `596cd270`, the two independent reviews were executed on the original pre-cherry-pick commit `2659b0832b86481765563759ff890c2feb2f4b81`, whose 15 `watched_files` and 7 catalog entries were verified byte-for-byte identical on `596cd270`; for the 72 records anchored to `895d2657`, the 63 remediated and 7 post-split downstream reviews were executed on pre-cherry-pick commits `26910552630ad2dc57e58d3b66e29d478a876e80` / `e93bde0cbc60471aad338d52d9ecc9de1d644561` — and `58ddca38` for `FokkerPlanck`, `MeanFieldLimit`, and `SemiconductorCarriers` — with all watched files and catalog entries verified byte-for-byte identical on `895d2657`, while the 2 pre-split downstream refreshes `AdiabaticReactor` and `KamkeComparison` were verified directly on `895d2657`).
    - Each record prints both individual verdicts verbatim (e.g., `auditors.claude_opus_5_5` or `auditors.gemini_4_neon` paired with `auditors.gpt_6_2_astra`) and computes the conservative joint `verdict` as the stricter of the two (`needs_revision` > `verified_with_caveats` > `verified_faithful`).
    - For all registered `catalog_entry` records, the `standard_only` axiom profile is certified by repository CI on `audited_commit` (`scripts/check_repo.py` → `scripts/verify_axioms.sh`). None of the blind semantic review sessions rebuilt the repository or re-ran `scripts/verify_axioms.sh`; during the initial pilot (5 entries + `Foundations/Premises.lean`), the GPT-6.2-Astra session additionally ran read-only `lean --stdin` `#print axioms` queries and a `Lean.collectAxioms` scan across all 108 constants in `ChemPaperLib.Foundations.Premises` (all 6 invocations exited `0` with axiom union `{propext, Classical.choice, Quot.sound}`).
 5. **Standing `watched_files` and admission policy**:
@@ -27,32 +27,32 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
 
 ## Coverage Summary
 
-At **`v0.5.0`** (evaluated at **`596cd270`**, following the two-repository split at `59f2109f` and [`SA-MIGRATION-v05`](#sa-migration-v05)), the 136 audited core modules (**126** catalog entries / **2,300** theorems, **100.0% passing**, plus `SA-INFRA-Premises-v2`) moved upstream to [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/SEMANTIC_AUDIT.md) (`bfd1d9fc`). Within **`FormalChem/FormalChem`** (`formalization.yaml`, **400** `proved` entries / **8,762** registered declarations), retained semantic audit coverage reaches **400 / 400 (100.0%)** `proved` entries covering **8,762 / 8,762 (100.0%)** registered declarations (**337 / 400 [84.2%]** passing—**146** `verified_faithful` + **191** `verified_with_caveats`—**63** `needs_revision`, **0** `stale`, **0** `pending`, with **8 / 8 [100.0%]** `paper` suites, **14 / 14 [100.0%]** `conjecture` suites, and **1 / 1 [100.0%]** `comparator` entry passing), bringing the combined two-repository FormalChem ecosystem to **526 / 526 (100.0%)** entries and **11,062 / 11,062 (100.0%)** registered declarations audited.
+At **`v0.5.0`** (evaluated at **`895d2657`**, following the two-repository split at `59f2109f` and [`SA-MIGRATION-v05`](#sa-migration-v05)), the 136 audited core modules (**126** catalog entries / **2,300** theorems, **100.0% passing**, plus `SA-INFRA-Premises-v2`) moved upstream to [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/blob/v0.5.0/docs/SEMANTIC_AUDIT.md) (`bfd1d9fc`). Within **`FormalChem/FormalChem`** (`formalization.yaml`, **400** `proved` entries / **8,779** registered declarations), retained semantic audit coverage reaches **400 / 400 (100.0%)** `proved` entries covering **8,779 / 8,779 (100.0%)** registered declarations (**400 / 400 [100.0%]** passing—**180** `verified_faithful` + **220** `verified_with_caveats`—**0** `needs_revision`, **0** `stale`, **0** `pending`, with **8 / 8 [100.0%]** `paper` suites, **14 / 14 [100.0%]** `conjecture` suites, **377 / 377 [100.0%]** `core_library` modules, and **1 / 1 [100.0%]** `comparator` entry passing), bringing the combined two-repository FormalChem ecosystem to **526 / 526 (100.0%)** entries and **11,079 / 11,079 (100.0%)** registered declarations audited and passing (**0** `needs_revision`, **0** `pending`, **0** `stale`).
 
-| Metric (`FormalChem/FormalChem`, post-split at `596cd270`) | Count | Share | Notes |
+| Metric (`FormalChem/FormalChem`, post-split at `895d2657`) | Count | Share | Notes |
 |---|---:|---:|---|
-| Platform `proved` catalog denominator | **400** | 100.0% | 377 `core_library` (`FormalChem/*`) + 14 `conjecture` + 8 `paper` (incl. `M4-A7`) + 1 `comparator` (8,762 registered declarations) |
-| Platform `proved` entries audited (retained, non-stale at `596cd270`) | **400** | **100.0%** | **337** passing + **63** `needs_revision` (**0** `stale`) |
-| Registered declarations audited (400 retained entries) | **8,762** | **100.0%** | 966 `conjecture` + 151 `paper` + 7,644 `core_library` + 1 `comparator`; 100% FQN-matched to `formalization.yaml` |
-| `current` passing (`verified_faithful` + `verified_with_caveats`) | **337** | **84.2%** of audited (84.2% of platform) | **146** `verified_faithful` + **191** `verified_with_caveats` |
-| `needs_revision` (current, excluded from passing numerator) | **63** | **15.8%** of audited | **63** in `FormalChem/FormalChem` (remaining from the `086c7b7d` `v1` expansion after 14 targeted Lean remediations passed dual-blind `v2` re-audit through `596cd270`: 7 in `58ddca38` + 7 in `596cd270`; **0** in `FormalChem/chemlib@v0.5.0`); see queue below |
+| Platform `proved` catalog denominator | **400** | 100.0% | 377 `core_library` (`FormalChem/*`) + 14 `conjecture` + 8 `paper` (incl. `M4-A7`) + 1 `comparator` (8,779 registered declarations) |
+| Platform `proved` entries audited (retained, non-stale at `895d2657`) | **400** | **100.0%** | **400** passing + **0** `needs_revision` (**0** `stale`) |
+| Registered declarations audited (400 retained entries) | **8,779** | **100.0%** | 966 `conjecture` + 151 `paper` + 7,661 `core_library` + 1 `comparator`; 100% FQN-matched to `formalization.yaml` |
+| `current` passing (`verified_faithful` + `verified_with_caveats`) | **400** | **100.0%** of audited (100.0% of platform) | **180** `verified_faithful` + **220** `verified_with_caveats` |
+| `needs_revision` (current, excluded from passing numerator) | **0** | **0.0%** of audited | **0** in `FormalChem/FormalChem` (all 77 `086c7b7d` `v1` findings remediated and passed dual-blind `v2` re-audit: 7 in `58ddca38` + 7 in `596cd270` + 63 in `895d2657`; **0** in `FormalChem/chemlib@v0.5.0`) |
 | `pending` (remaining unaudited platform `proved` entries) | **0** | **0.0%** | **0** remaining unaudited entries across all `core_library`, `conjecture`, `paper`, and `comparator` categories |
 | `partial_scope` | **0** | 0.0% | None |
-| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (`Audit: 127 transferred, 400 local, 381 post-migration, 0 stale`) |
+| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (`Audit: 127 transferred, 400 local, 383 post-migration, 0 stale`) |
 | Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls), excluded from platform numerator/denominator |
-| Combined two-repo ecosystem (`chemlib` + `FormalChem`) | **526 / 526** | **100.0%** | **463 / 526 (88.0%)** passing (**215** `verified_faithful` + **248** `verified_with_caveats`), **63** `needs_revision`, **0** `stale` (11,062 / 11,062 decls = 100.0%) |
-| `superseded` historical records preserved verbatim | **193** | — | 157 historical catalog records + `SA-INFRA-Premises-v1` + 9 post-migration link-relocation records + `SA-M4-A7-v1` + 7 prior `needs_revision` records superseded at `14f1c6b9` + 11 `086c7b7d` `v1` records superseded at `58ddca38` + 7 `086c7b7d` `v1` records superseded at `596cd270` (all 319 pre-split YAML blocks preserved byte-for-byte) |
-| Total appended YAML blocks in registry | **721** | — | 319 pre-split historical blocks + `SA-MIGRATION-v05` (#320) + 9 link-relocation refreshes (#321–#329) + `SA-M4-A7-v1` (#330) + `SA-M4-A7-v2` (#331) + 7 `14f1c6b9` dual-blind re-audits (#332–#338) + 365 `086c7b7d` dual-blind `v1` audits (#339–#703) + 11 `58ddca38` dual-blind `v2` re-audits (#704–#714) + 7 `596cd270` dual-blind `v2` re-audits (#715–#721) (127 transferred `chemlib` active records + 594 local/superseding/migration platform records) |
+| Combined two-repo ecosystem (`chemlib` + `FormalChem`) | **526 / 526** | **100.0%** | **526 / 526 (100.0%)** passing (**249** `verified_faithful` + **277** `verified_with_caveats`), **0** `needs_revision`, **0** `pending`, **0** `stale` (11,079 / 11,079 decls = 100.0%) |
+| `superseded` historical records preserved verbatim | **265** | — | 157 historical catalog records + `SA-INFRA-Premises-v1` + 9 post-migration link-relocation records + `SA-M4-A7-v1` + 7 prior `needs_revision` records superseded in `14f1c6b9` + 11 `086c7b7d` `v1` records superseded in `58ddca38` + 7 `086c7b7d` `v1` records superseded in `596cd270` + 72 records (63 `v1` remediated + 7 post-split downstream + 2 pre-split downstream) superseded in `895d2657` (all 319 pre-split YAML blocks preserved byte-for-byte) |
+| Total appended YAML blocks in registry | **793** | — | 319 pre-split historical blocks + `SA-MIGRATION-v05` (#320) + 9 link-relocation refreshes (#321–#329) + `SA-M4-A7-v1` (#330) + `SA-M4-A7-v2` (#331) + 7 `14f1c6b9` dual-blind re-audits (#332–#338) + 365 `086c7b7d` dual-blind `v1` audits (#339–#703) + 11 `58ddca38` dual-blind `v2` re-audits (#704–#714) + 7 `596cd270` dual-blind `v2` re-audits (#715–#721) + 72 `895d2657` dual-blind `v2`/`v3` re-audits and downstream refreshes (#722–#793) (127 transferred `chemlib` active records + 666 local/superseding/migration platform records) |
 
-### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `596cd270`)
+### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `895d2657`)
 
 | Catalog Kind | Audited / Total Entries | Entry Coverage | Audited / Total Decls | Decl Coverage | `verified_faithful` | `verified_with_caveats` | `needs_revision` | Passing Rate (of Audited) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `conjecture` | **14 / 14** | **100.0%** | **966 / 966** | **100.0%** | 2 | 12 | 0 | **100.0%** (14/14) |
 | `paper` | **8 / 8** | **100.0%** | **151 / 151** | **100.0%** | 4 | 4 | 0 | **100.0%** (8/8) |
-| `core_library` (`FormalChem/*`) | **377 / 377** | **100.0%** | **7,644 / 7,644** | **100.0%** | 139 | 175 | 63 | **83.3%** (314/377) |
+| `core_library` (`FormalChem/*`) | **377 / 377** | **100.0%** | **7,661 / 7,661** | **100.0%** | 173 | 204 | 0 | **100.0%** (377/377) |
 | `comparator` | **1 / 1** | **100.0%** | **1 / 1** | **100.0%** | 1 | 0 | 0 | **100.0%** (1/1) |
-| **Total (`FormalChem/FormalChem` `proved`)** | **400 / 400** | **100.0%** | **8,762 / 8,762** | **100.0%** | **146** | **191** | **63** | **84.2%** (337/400) |
+| **Total (`FormalChem/FormalChem` `proved`)** | **400 / 400** | **100.0%** | **8,779 / 8,779** | **100.0%** | **180** | **220** | **0** | **100.0%** (400/400) |
 
 > **Historical Pre-Split Snapshot (`a6f0e447`, single-repo `ChemPaperLib` before PR #76 `M4-A7` and the `v0.5.0` split)**: Pre-split coverage stood at **160 / 525 (30.5%)** `proved` entries (**3,650 / 11,026 = 33.1%** registered declarations), with **153 / 160 (95.6%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **7** `needs_revision`, and **0** `stale` (including 39/39 Priority Baseline, 50/50 Top-50 Core Hubs, 126/126 `Chemlib` core entries now transferred to `FormalChem/chemlib@v0.5.0`, and 38/43 = 88.4% in the Stratified 10% random sample).
 
@@ -255,77 +255,11 @@ Per the append-only invariant, all **158** superseded historical records remain 
 
 ## Pending Catalog Entries (0)
 
-All **400 / 400 (100.0%)** `proved` catalog entries in [`formalization.yaml`](../formalization.yaml) (**377 / 377** `core_library`, **14 / 14** `conjecture`, **8 / 8** `paper` including `M4-A7`, and **1 / 1** `comparator`, covering **8,762 / 8,762** registered declarations) and all **126 / 126 (100.0%)** stable core entries transferred to `FormalChem/chemlib@v0.5.0` (**2,300 / 2,300** declarations) have now undergone independent dual-model blind semantic audit (**526 / 526 [100.0%]** entries and **11,062 / 11,062 [100.0%]** declarations across the combined two-repository ecosystem; **0** `pending`, **0** `stale`).
+All **400 / 400 (100.0%)** `proved` catalog entries in [`formalization.yaml`](../formalization.yaml) (**377 / 377** `core_library`, **14 / 14** `conjecture`, **8 / 8** `paper` including `M4-A7`, and **1 / 1** `comparator`, covering **8,779 / 8,779** registered declarations) and all **126 / 126 (100.0%)** stable core entries transferred to `FormalChem/chemlib@v0.5.0` (**2,300 / 2,300** declarations) have undergone independent dual-model blind semantic audit (**526 / 526 [100.0%]** entries and **11,079 / 11,079 [100.0%]** declarations across the combined two-repository ecosystem; **0** `pending`, **0** `stale`).
 
-## Actionable `needs_revision` Queue (63)
+## Actionable `needs_revision` Queue (0)
 
-**63 `needs_revision` entries** are currently open in `FormalChem/FormalChem` (remaining from the 365-entry dual-blind `v1` expansion at `086c7b7d` after 14 targeted Lean remediations passed dual-blind `v2` re-audit: 7 at `58ddca38` + 7 at `596cd270`; **0** unresolved `needs_revision` entries remain in `FormalChem/chemlib@v0.5.0`, and all **14 / 14** `conjecture`, **8 / 8** `paper`, and **1 / 1** `comparator` entries pass). Every entry below awaits targeted remediation and independent dual-blind `v2` re-audit:
-
-| Record ID | Entry ID | Domain | Module / Path | Decls | Gemini 4 Neon | GPT-6.2-Astra | Concise Minimal Fix |
-|---|---|---|---|---:|---|---|---|
-| [`SA-M2-ReactionBalancing-v1`](#sa-m2-reactionbalancing-v1) | `M2-ReactionBalancing` | `Foundations` | `FormalChem/Foundations/ReactionBalancing.lean` | 10 | `verified_faithful` | `needs_revision` | Replace 'one imbalanced ... row suffices' in `ReactionBalancing.lean:87` with the exact signed-row condition (`ER` row >= 0, `EP` row <= 0, at least one entry strict). |
-| [`SA-M3-HohenbergKohnAndHuckel-v1`](#sa-m3-hohenbergkohnandhuckel-v1) | `M3-HohenbergKohnAndHuckel` | `QuantumChemistry` | `FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | `verified_with_caveats` | `needs_revision` | Clarify in `formalization.yaml` and `HohenbergKohnAndHuckel.lean` that cosine ring modes coincide for `k` and `N - k` (candidate energy sum does not establish degeneracy multiplicity) and open-chain theorems give matrix action rather than a full eigenbasis. |
-| [`SA-M3-BandTheory-v1`](#sa-m3-bandtheory-v1) | `M3-BandTheory` | `MaterialsAndSolidState` | `FormalChem/MaterialsAndSolidState/BandTheory.lean` | 16 | `verified_with_caveats` | `needs_revision` | Align `formalization.yaml` title/notes with the 16 registered declarations (band derivatives, inflection condition, and direct gap; effective mass `hbar^2 / E''` is only discussed in comments, not formalized). |
-| [`SA-M4-W3-RigidRotor-v1`](#sa-m4-w3-rigidrotor-v1) | `M4-W3-RigidRotor` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/RigidRotor.lean` | 16 | `needs_revision` | `needs_revision` | Narrow `RigidRotor.lean:17-19` docstring: remove unproved claims of exponential low-T decay, heat-capacity overshoot above `R` near `theta`, and approach to `R` from above (only `C/R -> 0`, `C/R -> 1`, and `C > 0` are proved). |
-| [`SA-M4-W5-ReactionEnthalpy-v1`](#sa-m4-w5-reactionenthalpy-v1) | `M4-W5-ReactionEnthalpy` | `ChemicalEngineering` | `FormalChem/ChemicalEngineering/ReactionEnthalpy.lean` | 16 | `verified_with_caveats` | `needs_revision` | Clarify `heatPerConversion_strictAnti` docstring (`ReactionEnthalpy.lean:25,70`): `-Delta_r H` scales with reaction-equation stoichiometric scaling and lacks feed-amount/reference-species normalization (`n_{A,0}/(-nu_A)`). |
-| [`SA-M4-W5-Gershgorin-v1`](#sa-m4-w5-gershgorin-v1) | `M4-W5-Gershgorin` | `Foundations` | `FormalChem/Foundations/Gershgorin.lean` | 16 | `verified_faithful` | `needs_revision` | Change 'below zero' to 'nonpositive' in `Gershgorin.lean:514` (`A_{jj} <= 0`, allowing all-zero diagonal entries as in `:527`). |
-| [`SA-M4-W5-LeverRule-v1`](#sa-m4-w5-leverrule-v1) | `M4-W5-LeverRule` | `MaterialsAndSolidState` | `FormalChem/MaterialsAndSolidState/LeverRule.lean` | 16 | `needs_revision` | `needs_revision` | Fix `LeverRule.lean:107` docstring: `primaryAlphaFraction_nonneg` (`:109`) requires `c_0 <= c_E` (left of eutectic), not `c_alpha <= c_0` (which is used for the upper bound at `:117`). |
-| [`SA-M4-W8-AdsorptionRelaxation-v1`](#sa-m4-w8-adsorptionrelaxation-v1) | `M4-W8-AdsorptionRelaxation` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean` | 16 | `verified_faithful` | `needs_revision` | Register the proved `modelAssumptions_bridge` theorem in `formalization.yaml` (or align the module docstring reference with `verified_declarations`). |
-| [`SA-M4-W8-AdsorptionVanHoff-v1`](#sa-m4-w8-adsorptionvanhoff-v1) | `M4-W8-AdsorptionVanHoff` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean` | 16 | `verified_faithful` | `needs_revision` | Revise `AdsorptionVanHoff.lean:21` to distinguish physical domain exclusion (`theta in (0, 1)`) from Lean real-`log` algebraic validity (`Real.log (-x) = Real.log x`). |
-| [`SA-M4-W8-Deactivation-v1`](#sa-m4-w8-deactivation-v1) | `M4-W8-Deactivation` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/Deactivation.lean` | 16 | `verified_with_caveats` | `needs_revision` | Register the proved `modelAssumptions_bridge` theorem in `formalization.yaml` (or align the module docstring reference with `verified_declarations`). |
-| [`SA-M4-W10-LangmuirHinshelwood-v1`](#sa-m4-w10-langmuirhinshelwood-v1) | `M4-W10-LangmuirHinshelwood` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean` | 16 | `verified_faithful` | `needs_revision` | Register the proved `modelAssumptions_bridge` theorem in `formalization.yaml` (or align the module docstring reference with `verified_declarations`). |
-| [`SA-M4-W8-SiteBlocking-v1`](#sa-m4-w8-siteblocking-v1) | `M4-W8-SiteBlocking` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/SiteBlocking.lean` | 16 | `verified_faithful` | `needs_revision` | Register the proved `modelAssumptions_bridge` theorem in `formalization.yaml` (or align the module docstring reference with `verified_declarations`). |
-| [`SA-M4-W13-KKTDuality-v1`](#sa-m4-w13-kktduality-v1) | `M4-W13-KKTDuality` | `Foundations` | `FormalChem/Foundations/KKTDuality.lean` | 15 | `verified_with_caveats` | `needs_revision` | Explicitly state global convexity (`ConvexOn R univ P.objective`) in `KKTDuality.lean:13-17,239,248` rather than presenting feasibility alone as sufficient for strong duality / dual attainment. |
-| [`SA-M4-W4-Gronwall-v1`](#sa-m4-w4-gronwall-v1) | `M4-W4-Gronwall` | `Dynamics` | `FormalChem/Dynamics/Gronwall.lean` | 16 | `verified_with_caveats` | `needs_revision` | Remove the unproved 'maximal' claim in `Gronwall.lean:28` (no ODE existence or maximal-extension theorem is formalized; comparison theorems take an existing solution). |
-| [`SA-M4-W4-DimensionalAnalysis-v1`](#sa-m4-w4-dimensionalanalysis-v1) | `M4-W4-DimensionalAnalysis` | `Foundations` | `FormalChem/Foundations/DimensionalAnalysis.lean` | 16 | `verified_with_caveats` | `needs_revision` | Scope 'exact' symmetry in `DimensionalAnalysis.lean:17-20` to fibers of `B` (not all translation symmetries of an arbitrary invariant `Phi`), and distinguish log-quantity coordinates `x` from monomial exponents `w` at `:56-61`. |
-| [`SA-M4-W14-ChemicalEquilibriumStatMech-v1`](#sa-m4-w14-chemicalequilibriumstatmech-v1) | `M4-W14-ChemicalEquilibriumStatMech` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/ChemicalEquilibriumStatMech.lean` | 16 | `verified_with_caveats` | `needs_revision` | Qualify 'only when' in `formalization.yaml:5568`: at fixed temperature, internal-mode and ground-state-energy factors can cancel to unity without each equaling 1. |
-| [`SA-M4-W15-DissociativeAdsorption-v1`](#sa-m4-w15-dissociativeadsorption-v1) | `M4-W15-DissociativeAdsorption` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean` | 15 | `verified_faithful` | `needs_revision` | Register the proved `modelAssumptions_bridge` theorem in `formalization.yaml` (or align the module docstring reference with `verified_declarations`). |
-| [`SA-M4-W16-BETIsotherm-v1`](#sa-m4-w16-betisotherm-v1) | `M4-W16-BETIsotherm` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/BETIsotherm.lean` | 15 | `verified_faithful` | `needs_revision` | Register the proved `modelAssumptions_bridge` theorem in `formalization.yaml` (or align the module docstring reference with `verified_declarations`). |
-| [`SA-M4-W17-BlochTheorem-v1`](#sa-m4-w17-blochtheorem-v1) | `M4-W17-BlochTheorem` | `MaterialsAndSolidState` | `FormalChem/MaterialsAndSolidState/BlochTheorem.lean` | 15 | `verified_with_caveats` | `needs_revision` | Align `formalization.yaml:6569` notes with public declarations: full discrete Fourier fiber action (`fourier_action`, `:136`) and reconstruction (`synthesis`, `:131`) are `private` rather than public registered theorems. |
-| [`SA-M5-W19-NernstPlanck-v1`](#sa-m5-w19-nernstplanck-v1) | `M5-W19-NernstPlanck` | `Electrochemistry` | `FormalChem/Electrochemistry/NernstPlanck.lean` | 24 | `verified_with_caveats` | `needs_revision` | Update `formalization.yaml:6861` to state that the general flux includes advection `c * v` (with stagnant submodels setting `v = 0` and electroneutrality canceling total convective current, not per-species advection). |
-| [`SA-M5-W19-BrownianLangevin-v1`](#sa-m5-w19-brownianlangevin-v1) | `M5-W19-BrownianLangevin` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/BrownianLangevin.lean` | 17 | `verified_faithful` | `needs_revision` | Qualify `BrownianLangevin.lean:8`: second-moment and equipartition equations alone do not uniquely determine the stationary OU velocity covariance (the exponential covariance is supplied explicitly). |
-| [`SA-M5-W20-LaSalle-v1`](#sa-m5-w20-lasalle-v1) | `M5-W20-LaSalle` | `Dynamics` | `FormalChem/Dynamics/LaSalle.lean` | 18 | `needs_revision` | `verified_with_caveats` | Revise `formalization.yaml:7158`: remove the implication that a linear converse Lyapunov theorem is proved (linear quadratic theorems take a positive definite Lyapunov pair `P, Q` solving `A^T P + P A = -Q` as input). |
-| [`SA-M5-W21-FranckCondon-v1`](#sa-m5-w21-franckcondon-v1) | `M5-W21-FranckCondon` | `SpectroscopyAndPhotochemistry` | `FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean` | 23 | `verified_faithful` | `needs_revision` | Narrow `FranckCondon.lean:7` and `formalization.yaml:7545`: the proved theorems establish turning-radius error bounds rather than mapping initial position probability density to the spectral envelope (reflection principle). |
-| [`SA-M5-W21-StochasticSimulation-v1`](#sa-m5-w21-stochasticsimulation-v1) | `M5-W21-StochasticSimulation` | `Kinetics` | `FormalChem/Kinetics/StochasticSimulation.lean` | 41 | `verified_with_caveats` | `needs_revision` | State the finite-state-space requirement (`StochasticSimulation.lean:475`) explicitly in `formalization.yaml:7860` (excluding unbounded birth reactions such as `empty -> A`). |
-| [`SA-M5-W21-HartmanGrobman-v1`](#sa-m5-w21-hartmangrobman-v1) | `M5-W21-HartmanGrobman` | `Dynamics` | `FormalChem/Dynamics/HartmanGrobman.lean` | 19 | `verified_with_caveats` | `needs_revision` | Qualify `formalization.yaml` notes to state the explicit norm-contraction / dichotomy-constant hypothesis (`HartmanGrobman.lean:111`), which is stronger than spectral hyperbolicity in an arbitrary norm. |
-| [`SA-M5-W22-CollatzWielandt-v1`](#sa-m5-w22-collatzwielandt-v1) | `M5-W22-CollatzWielandt` | `Foundations` | `FormalChem/Foundations/CollatzWielandt.lean` | 9 | `verified_faithful` | `needs_revision` | Add 'positive-order' (`Nonempty` index set) to `formalization.yaml:8201` and `CollatzWielandt.lean:3-8` (the empty matrix has no nonzero nonnegative test vector). |
-| [`SA-M5-W23-EnsembleEquivalence-v1`](#sa-m5-w23-ensembleequivalence-v1) | `M5-W23-EnsembleEquivalence` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/EnsembleEquivalence.lean` | 32 | `verified_faithful` | `needs_revision` | Add the explicit spectral-counting / density-of-states regularity hypothesis (`EnsembleEquivalence.lean:430-437`) to `formalization.yaml:8755` (short-range interactions alone allow single-state energy shells with zero microcanonical entropy). |
-| [`SA-M5-W24-TikhonovReduction-v1`](#sa-m5-w24-tikhonovreduction-v1) | `M5-W24-TikhonovReduction` | `Dynamics` | `FormalChem/Dynamics/TikhonovReduction.lean` | 20 | `verified_with_caveats` | `needs_revision` | Explicitly state the uniform positive dissipation constant `alpha > 0` (`TikhonovReduction.lean:50`) in catalog/module notes (isolated asymptotically stable roots such as `g(y) = -y^3` do not satisfy a uniform linear dissipation bound). |
-| [`SA-M5-W24-KohlrauschConductivity-v1`](#sa-m5-w24-kohlrauschconductivity-v1) | `M5-W24-KohlrauschConductivity` | `Electrochemistry` | `FormalChem/Electrochemistry/KohlrauschConductivity.lean` | 18 | `needs_revision` | `needs_revision` | Update `formalization.yaml:9179` notes to match `KohlrauschConductivity.lean:7-12`: Onsager slope coefficients `A, B` are built from supplied linear-response inputs `a_i, b` and Debye-Huckel `K`, without explicit solvent dielectric/viscosity formulas. |
-| [`SA-M5-W24-LogarithmicNorm-v1`](#sa-m5-w24-logarithmicnorm-v1) | `M5-W24-LogarithmicNorm` | `Foundations` | `FormalChem/Foundations/LogarithmicNorm.lean` | 17 | `verified_with_caveats` | `needs_revision` | Add 'nontrivial' to `LogarithmicNorm.lean:158` (`Nontrivial E` is required at `:160` because `norm(I) = 0` on the zero space). |
-| [`SA-M5-W24-KramersEscape-v1`](#sa-m5-w24-kramersescape-v1) | `M5-W24-KramersEscape` | `Kinetics` | `FormalChem/Kinetics/KramersEscape.lean` | 27 | `verified_with_caveats` | `needs_revision` | Align `formalization.yaml:9298` and `KramersEscape.lean:490-493` with `:11,20`: the turnover rate is a postulated series interpolation (harmonic combination), not an exact escape rate derived from Langevin dynamics. |
-| [`SA-M5-W25-LaserGain-v1`](#sa-m5-w25-lasergain-v1) | `M5-W25-LaserGain` | `SpectroscopyAndPhotochemistry` | `FormalChem/SpectroscopyAndPhotochemistry/LaserGain.lean` | 33 | `verified_with_caveats` | `needs_revision` | Qualify 'globally attracting' in `LaserGain.lean:34,424,460`: the positive equilibrium is unique and attracting only on `I > 0` (`I = 0` remains a fixed point at `:352`, and `:448,463` establish drift sign only). |
-| [`SA-M5-W25-FermiGas-v1`](#sa-m5-w25-fermigas-v1) | `M5-W25-FermiGas` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/FermiGas.lean` | 31 | `verified_with_caveats` | `needs_revision` | Narrow `FermiGas.lean:13-29,494,524` docstring: the low-T heat-capacity theorem differentiates a predefined linear ansatz `C_lin = (pi^2/3) k^2 g(E_F) T` rather than deriving `lim_{T->0} C_V(T)/T` from fixed-`N` finite-`T` energy `U(T)`. |
-| [`SA-M5-W25-GibbsAdsorption-v1`](#sa-m5-w25-gibbsadsorption-v1) | `M5-W25-GibbsAdsorption` | `Thermodynamics` | `FormalChem/Thermodynamics/GibbsAdsorption.lean` | 18 | `verified_with_caveats` | `needs_revision` | Revise `GibbsAdsorption.lean:19-32` to clarify that `:152-156` takes `g_mu = -Gamma` as a hypothesis and rewrites derivatives/signs rather than deriving the Gibbs adsorption isotherm from surface thermodynamics. |
-| [`SA-M5-W27-VirialTheorem-v1`](#sa-m5-w27-virialtheorem-v1) | `M5-W27-VirialTheorem` | `QuantumChemistry` | `FormalChem/QuantumChemistry/VirialTheorem.lean` | 23 | `verified_with_caveats` | `needs_revision` | Align `formalization.yaml` notes with `VirialTheorem.lean:42,80`: the abstract commutator virial theorems act on linear endomorphisms of a single inner-product space without connecting unbounded Coulomb Schrödinger operators/domains. |
-| [`SA-M5-W29-HoffmanWielandt-v1`](#sa-m5-w29-hoffmanwielandt-v1) | `M5-W29-HoffmanWielandt` | `Foundations` | `FormalChem/Foundations/HoffmanWielandt.lean` | 11 | `verified_with_caveats` | `needs_revision` | Specify the Hermitian version in `formalization.yaml:10718,10724` and explicitly state orthonormal eigenbases and real spectral sorting in `HoffmanWielandt.lean:8-11`. |
-| [`SA-M5-W31-HardSphereFluid-v1`](#sa-m5-w31-hardspherefluid-v1) | `M5-W31-HardSphereFluid` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/HardSphereFluid.lean` | 22 | `verified_faithful` | `needs_revision` | Replace 'determine' in `formalization.yaml:11619` and `HardSphereFluid.lean:12` with 'verify the fixed 1/3–2/3 Carnahan–Starling weighting identity' (any affine combination preserves the shared low-order coefficients 4 and 10). |
-| [`SA-M5-W31-SabatierOptimum-v1`](#sa-m5-w31-sabatieroptimum-v1) | `M5-W31-SabatierOptimum` | `SurfaceAndCatalysis` | `FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean` | 22 | `verified_faithful` | `needs_revision` | Change 'necessary' to 'sufficient' in `SabatierOptimum.lean:15` (equal barriers + equal prefactors is sufficient at `:305`, whereas optimality only requires `A_1/A_2 = a/b`), and note `S_int = 0` in `:20`. |
-| [`SA-M5-W34-LatticeGas-v1`](#sa-m5-w34-latticegas-v1) | `M5-W34-LatticeGas` | `StatisticalMechanics` | `FormalChem/StatisticalMechanics/LatticeGas.lean` | 27 | `verified_faithful` | `needs_revision` | Qualify `formalization.yaml:12407`: the pressure-jump phase transition is proved for the Weiss mean-field free energy (`LatticeGas.lean:425,510-521,579`), not for finite-graph Boltzmann averages. |
-| [`SA-M5-W38-HopfBifurcation-v1`](#sa-m5-w38-hopfbifurcation-v1) | `M5-W38-HopfBifurcation` | `Dynamics` | `FormalChem/Dynamics/HopfBifurcation.lean` | 39 | `verified_with_caveats` | `needs_revision` | Clarify in `formalization.yaml` that the general bifurcation/stability proofs (`:1847,1888,2806`) are 2D normal-form/local-planar results, while higher-dimensional lifts (`:2030,3023`) take a supplied center manifold / reduced family (with one spatial-suspension instance at `:3360`). |
-| [`SA-M4-W8-BensonGroupAdditivity-v1`](#sa-m4-w8-bensongroupadditivity-v1) | `M4-W8-BensonGroupAdditivity` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/BensonGroupAdditivity.lean` | 16 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra: revise `BensonGroupAdditivity.lean:24` so it states that violating per-species bounds removes the proof's guarantee rather than forcing the reaction bound to fail (per-species errors can cancel in a reaction). |
-| [`SA-M4-W4-ReactionQValueThreshold-v1`](#sa-m4-w4-reactionqvaluethreshold-v1) | `M4-W4-ReactionQValueThreshold` | `NuclearAndRadiochemistry` | `FormalChem/NuclearAndRadiochemistry/ReactionQValueThreshold.lean` | 16 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra: reword `ReactionQValueThreshold.lean:115` and module docstring from implying reaction occurrence to stating that the reaction satisfies the kinematic energy-conservation threshold. |
-| [`SA-M4-W4-CurtinHammettPrinciple-v1`](#sa-m4-w4-curtinhammettprinciple-v1) | `M4-W4-CurtinHammettPrinciple` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/CurtinHammettPrinciple.lean` | 16 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: qualify `CurtinHammettPrinciple.lean:17-18` (finite exchange can differ from fast-exchange and converges in the fast-exchange limit, rather than equality holding only at infinite exchange), and note positive-denominator and integrated-balance premises. |
-| [`SA-M4-W14-NeutronActivationAnalysis-v1`](#sa-m4-w14-neutronactivationanalysis-v1) | `M4-W14-NeutronActivationAnalysis` | `NuclearAndRadiochemistry` | `FormalChem/NuclearAndRadiochemistry/NeutronActivationAnalysis.lean` | 16 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra: add positive source rate `S > 0` to `formalization.yaml:5212` for the strict inequality against the infinite-irradiation limit `S * exp(-lambda * d)` (at `S = 0`, both sides are identically zero). |
-| [`SA-M4-W14-GrunwaldWinsteinSolventScale-v1`](#sa-m4-w14-grunwaldwinsteinsolventscale-v1) | `M4-W14-GrunwaldWinsteinSolventScale` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/GrunwaldWinsteinSolventScale.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: state explicitly in `formalization.yaml:5430` that slope bias requires both nonzero proportionality `c != 0` and nonzero second response (`GrunwaldWinsteinSolventScale.lean:195`), and unique slope identification requires a nonzero `Y`. |
-| [`SA-M4-W15-PolyproticSpeciationAndTitration-v1`](#sa-m4-w15-polyproticspeciationandtitration-v1) | `M4-W15-PolyproticSpeciationAndTitration` | `AnalyticalChemistry` | `FormalChem/AnalyticalChemistry/PolyproticSpeciationAndTitration.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: mark diprotic midpoint, arbitrary pKa separation, and inverse-function curvature in `formalization.yaml:5704` and `PolyproticSpeciationAndTitration.lean:17-23,437-451` as interpretive corollaries (or prove and register them explicitly) alongside the proved `d(beta)/dh > 0` counterexample. |
-| [`SA-M4-W15-IsotopePatternMassSpectrometry-v1`](#sa-m4-w15-isotopepatternmassspectrometry-v1) | `M4-W15-IsotopePatternMassSpectrometry` | `AnalyticalChemistry` | `FormalChem/AnalyticalChemistry/IsotopePatternMassSpectrometry.lean` | 15 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra: register the already-proved `FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.modelAssumptions_bridge` (`IsotopePatternMassSpectrometry.lean:354`) in `formalization.yaml` `verified_declarations` (matching docstring `:20-23`). |
-| [`SA-M4-W15-AllostericMWCModel-v1`](#sa-m4-w15-allostericmwcmodel-v1) | `M4-W15-AllostericMWCModel` | `Biochemistry` | `FormalChem/Biochemistry/AllostericMWCModel.lean` | 15 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra: add the multi-site condition `n >= 2` (`AllostericMWCModel.lean:196`) to `formalization.yaml:5757` for Hill slope `> 1` under `c < 1, L > 1` (at `n = 1`, the Hill slope equals 1). |
-| [`SA-M4-W15-KineticProofreading-v1`](#sa-m4-w15-kineticproofreading-v1) | `M4-W15-KineticProofreading` | `Biochemistry` | `FormalChem/Biochemistry/KineticProofreading.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: specify positive step count (`n >= 1`, i.e., `n + 1` steps as in `KineticProofreading.lean:111,124`) in `formalization.yaml:5865` for strict lower bound and vanishing correct flux as `k -> 0+` (at `n = 0`, the bound is attained for all `k > 0`). |
-| [`SA-M4-W16-WadeMingosClusterRules-v1`](#sa-m4-w16-wademingosclusterrules-v1) | `M4-W16-WadeMingosClusterRules` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/WadeMingosClusterRules.lean` | 15 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra: narrow `formalization.yaml` title/notes to the verified borane and transition-metal cluster electron-counting theorems (or add and register an explicit carborane B/C/H composition-count theorem). |
-| [`SA-M4-W16-IrvingWilliamsSeries-v1`](#sa-m4-w16-irvingwilliamsseries-v1) | `M4-W16-IrvingWilliamsSeries` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/IrvingWilliamsSeries.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: clarify in `formalization.yaml:6158,6164` that double-humped peaks belong to full d-shell LFSE (`IrvingWilliamsSeries.lean:62`) while Mn-Zn stability rises to Cu and drops at Zn (`:46`), and write both residual formulas explicitly. |
-| [`SA-M4-W17-MollerPlessetPerturbation-v1`](#sa-m4-w17-mollerplessetperturbation-v1) | `M4-W17-MollerPlessetPerturbation` | `ComputationalChemistry` | `FormalChem/ComputationalChemistry/MollerPlessetPerturbation.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: update `formalization.yaml:6272` to state that the constructed second-order energy and wavefunction yield an `O(t^3)` eigenvalue-equation residual (`MollerPlessetPerturbation.lean:85-99`) rather than bounding the exact isolated eigenvalue branch error. |
-| [`SA-M4-W17-CoupledClusterExponential-v1`](#sa-m4-w17-coupledclusterexponential-v1) | `M4-W17-CoupledClusterExponential` | `ComputationalChemistry` | `FormalChem/ComputationalChemistry/CoupledClusterExponential.lean` | 15 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra: soften 'is non-Hermitian' in `formalization.yaml` to 'need not be Hermitian' (`CoupledClusterExponential.lean:349` proves non-Hermiticity on an explicit finite-dimensional witness rather than for every cluster operator). |
-| [`SA-M4-W17-KohnShamDensityFunctional-v1`](#sa-m4-w17-kohnshamdensityfunctional-v1) | `M4-W17-KohnShamDensityFunctional` | `ComputationalChemistry` | `FormalChem/ComputationalChemistry/KohnShamDensityFunctional.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: scope the HOMO, LUMO, and derivative-discontinuity `Delta_xc` claims (`KohnShamDensityFunctional.lean:333-408`) to explicitly supplied frontier branches and constant KS potential jump (or add spectral ordering and shared Hamiltonian/XC jump hypotheses). |
-| [`SA-M4-W17-VariationalQuantumMonteCarlo-v1`](#sa-m4-w17-variationalquantummontecarlo-v1) | `M4-W17-VariationalQuantumMonteCarlo` | `ComputationalChemistry` | `FormalChem/ComputationalChemistry/VariationalQuantumMonteCarlo.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: revise the final sentence of `formalization.yaml:6461` to note that sample-mean unbiasedness (`VariationalQuantumMonteCarlo.lean:64`) requires only matching single-walker marginals (no independent-walker sample-mean variance/standard-error theorem is proved). |
-| [`SA-M4-W17-TensorNetworkDMRG-v1`](#sa-m4-w17-tensornetworkdmrg-v1) | `M4-W17-TensorNetworkDMRG` | `ComputationalChemistry` | `FormalChem/ComputationalChemistry/TensorNetworkDMRG.lean` | 15 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: update the proof-method attribution in `formalization.yaml:6488` (the actual Eckart-Young proof in `TensorNetworkDMRG.lean:247,274-312` uses competitor kernel dimension via rank-nullity and spectral tail bounds rather than Weyl's inequality). |
-| [`SA-M4-W17-FrontierOrbitalPerturbation-v1`](#sa-m4-w17-frontierorbitalperturbation-v1) | `M4-W17-FrontierOrbitalPerturbation` | `OrganicAndInorganic` | `FormalChem/OrganicAndInorganic/FrontierOrbitalPerturbation.lean` | 15 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra: narrow the final sentence of `formalization.yaml:6596` from predicting kinetic rate preference to orbital stabilization ordering in a homologous series (`FrontierOrbitalPerturbation.lean:187` compares `v^2 / g` without modeling rate constants or barrier monotonicity). |
-| [`SA-M4-W18-MossbauerRecoilFreeFraction-v1`](#sa-m4-w18-mossbauerrecoilfreefraction-v1) | `M4-W18-MossbauerRecoilFreeFraction` | `NuclearAndRadiochemistry` | `FormalChem/NuclearAndRadiochemistry/MossbauerRecoilFreeFraction.lean` | 15 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra: revise `MossbauerRecoilFreeFraction.lean:30` to state that `T < 0` lies outside the physical model and theorem hypotheses rather than breaking the spectral-decomposition identity (the totalized definition extends constantly to `T <= 0`). |
-| [`SA-M5-W21-AlkaneIsomers-v1`](#sa-m5-w21-alkaneisomers-v1) | `M5-W21-AlkaneIsomers` | `Structure` | `FormalChem/Structure/AlkaneIsomers.lean` | 18 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: scope `formalization.yaml` title and notes to the Polya-Otter generating-series coefficients and rooted branch counts (`AlkaneIsomers.lean:384,435,617,692`), noting that the bijection to unrooted simple trees of max degree <= 4 remains unproved. |
-| [`SA-M5-W22-DecoratedCospans-v1`](#sa-m5-w22-decoratedcospans-v1) | `M5-W22-DecoratedCospans` | `Composition` | `FormalChem/Composition/DecoratedCospans.lean` | 17 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: replace 'a lax monoidal functor' in `formalization.yaml:8221` with 'a Set-valued lax symmetric monoidal functor for disjoint union' to match `DecoratedCospans.lean:39` and the module docstring. |
-| [`SA-M5-W24-KohlerActivation-v1`](#sa-m5-w24-kohleractivation-v1) | `M5-W24-KohlerActivation` | `EnvironmentalAndGeochemistry` | `FormalChem/EnvironmentalAndGeochemistry/KohlerActivation.lean` | 19 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: write `ln S_c` explicitly in `formalization.yaml:9240` for both the square-root formula and exact inverse-square-root dry-volume scaling (`KohlerActivation.lean:180,212`), noting `S_c - 1 = exp(ln S_c) - 1` and its small-supersaturation linearization. |
-| [`SA-M5-W34-CoulsonFormula-v1`](#sa-m5-w34-coulsonformula-v1) | `M5-W34-CoulsonFormula` | `Structure` | `FormalChem/Structure/CoulsonFormula.lean` | 36 | `verified_faithful` | `needs_revision` | GPT-6.2-Astra: state explicitly in `formalization.yaml` and `CoulsonFormula.lean:401` that the absolute even-coefficient comparison theorems (`:402,413`) require both graphs to satisfy `HasEvenCoefficients` (`:240`, vanishing odd offsets and alternating even signs; fails on odd cycles like `K_3`). |
-| [`SA-M5-W36-TreeIsomorphism-v1`](#sa-m5-w36-treeisomorphism-v1) | `M5-W36-TreeIsomorphism` | `Structure` | `FormalChem/Structure/TreeIsomorphism.lean` | 30 | `verified_with_caveats` | `needs_revision` | GPT-6.2-Astra: narrow `formalization.yaml` title/notes to unrooted canonical form and linear-work rooted canonical-word computation on finite labeled trees (`TreeIsomorphism.lean:496,651,672` are `noncomputable`, while linear work `:1778,1802,1813` applies to the rooted computation with fixed alphabet/input representation). |
+**0 open `needs_revision` entries** remain across both repositories (`FormalChem/FormalChem`: **400 / 400 [100.0%]** passing — **180** `verified_faithful` + **220** `verified_with_caveats`; `FormalChem/chemlib@v0.5.0`: **126 / 126 [100.0%]** passing — **69** `verified_faithful` + **57** `verified_with_caveats`; combined two-repository ecosystem: **526 / 526 [100.0%]** passing, **0** `needs_revision`, **0** `pending`, **0** `stale`). All 77 `needs_revision` items from the `086c7b7d` `v1` expansion have been remediated and verified through independent dual-blind `v2` re-audits (`7` in `58ddca38`, `7` in `596cd270`, and `63` in `895d2657`).
 
 ## Catalog Entry Audit Records (`audit_kind: catalog_entry`)
 
@@ -46769,4 +46703,4362 @@ scripts/verify_axioms.sh --profile standard_only FormalChem.PolymerAndSoftMatter
   FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_threshold_eq_half FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_tendsto_threshold FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_strictAntiOn \
   FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticCoefficient_mem_Ioo FormalChem.PolymerAndSoftMatter.ManningCondensation.freeCounterionOsmotic_eq_half FormalChem.PolymerAndSoftMatter.ManningCondensation.freeCounterionOsmotic_indep_above \
   FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticPressurePerLength_eq FormalChem.PolymerAndSoftMatter.ManningCondensation.osmoticPressurePerLength_indep_of_b
+```
+
+---
+
+## Post-v0.5.0 Independent Dual-Blind Re-Audits (`895d2657`)
+
+### SA-M2-ReactionBalancing-v2
+
+```yaml
+record_id: SA-M2-ReactionBalancing-v2
+audit_kind: catalog_entry
+entry_id: M2-ReactionBalancing
+module: FormalChem/Foundations/ReactionBalancing.lean
+watched_files:
+- Chemlib/Foundations/Farkas.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- FormalChem/Foundations/ReactionBalancing.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M2-ReactionBalancing-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 10
+audited_declarations:
+- FormalChem.Foundations.ReactionBalancing.isBalancedReaction_iff_mulVec_eq_zero
+- FormalChem.Foundations.ReactionBalancing.exists_nontrivial_balancing_iff
+- FormalChem.Foundations.ReactionBalancing.exists_pos_balancing_iff
+- FormalChem.Foundations.ReactionBalancing.not_exists_pos_balancing_of_weight
+- FormalChem.Foundations.ReactionBalancing.not_exists_pos_balancing_of_row
+- FormalChem.Foundations.ReactionBalancing.isSteadyStateFlux_iff_mulVec_eq_zero
+- FormalChem.Foundations.ReactionBalancing.exists_nat_steadyStateFlux_of_real
+- FormalChem.Foundations.ReactionBalancing.exists_nontrivial_steadyStateFlux_iff
+- FormalChem.Foundations.ReactionBalancing.exists_pos_steadyStateFlux_iff
+- FormalChem.Foundations.ReactionBalancing.mem_conservationSubspace_of_pos_steadyStateFlux
+```
+
+- **`checks.symbol`**: **PASS**. All 10/10 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Replace 'one imbalanced ... row suffices' in `ReactionBalancing.lean:87` with the exact signed-row condition (`ER` row >= 0, `EP` row <= 0, at least one entry strict)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers finite integer element/charge matrices and integer stoichiometric matrices with natural-number balancing coefficients and forward-oriented natural-number steady-state fluxes; irrational stoichiometry and kinetic rate laws are out of scope.
+- **`evidence`**: Catalog entry `M2-ReactionBalancing` (`Single-reaction balancing and network steady-state flux criteria`, domain `Foundations`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.ReactionBalancing \
+  FormalChem.Foundations.ReactionBalancing.isBalancedReaction_iff_mulVec_eq_zero FormalChem.Foundations.ReactionBalancing.exists_nontrivial_balancing_iff FormalChem.Foundations.ReactionBalancing.exists_pos_balancing_iff \
+  FormalChem.Foundations.ReactionBalancing.not_exists_pos_balancing_of_weight FormalChem.Foundations.ReactionBalancing.not_exists_pos_balancing_of_row FormalChem.Foundations.ReactionBalancing.isSteadyStateFlux_iff_mulVec_eq_zero \
+  FormalChem.Foundations.ReactionBalancing.exists_nat_steadyStateFlux_of_real FormalChem.Foundations.ReactionBalancing.exists_nontrivial_steadyStateFlux_iff FormalChem.Foundations.ReactionBalancing.exists_pos_steadyStateFlux_iff \
+  FormalChem.Foundations.ReactionBalancing.mem_conservationSubspace_of_pos_steadyStateFlux
+```
+
+### SA-M3-HohenbergKohnAndHuckel-v2
+
+```yaml
+record_id: SA-M3-HohenbergKohnAndHuckel-v2
+audit_kind: catalog_entry
+entry_id: M3-HohenbergKohnAndHuckel
+module: FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
+watched_files:
+- FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M3-HohenbergKohnAndHuckel-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first_const
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_counterexample
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_strictAnti
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_density_injective
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_degenerate
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_ground_density
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_eigen
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelCoeff_zero
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_pairing
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_cos_sum_zero
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_trace
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelEnergy_not_const
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_totalPiEnergy
+- FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.openChain_eigen
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Clarify in `formalization.yaml` and `HohenbergKohnAndHuckel.lean` that cosine ring modes coincide for `k` and `N - k` (candidate energy sum does not establish degeneracy multiplicity) and open-chain theorems give matrix action rather than a full eigenbasis); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers single-particle, real-amplitude, finite-lattice tight-binding Hohenberg–Kohn theory (without many-body interactions or complex phases) and individual cosine/sine eigenmodes of nearest-neighbor Hückel rings (`N ≥ 3`) and open chains (`N ≥ 1`) without spectral completeness or Aufbau filling proofs.
+- **`evidence`**: Catalog entry `M3-HohenbergKohnAndHuckel` (`Discrete Hohenberg-Kohn theorems and cyclic/open-chain Huckel eigenmodes`, domain `QuantumChemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.HohenbergKohnAndHuckel \
+  FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_first_const FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_counterexample \
+  FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hk_second FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_strictAnti FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_density_injective \
+  FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSite_degenerate FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.twoSiteN1_ground_density FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_eigen \
+  FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelCoeff_zero FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_pairing FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_cos_sum_zero \
+  FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_trace FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckelEnergy_not_const FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.hueckel_totalPiEnergy \
+  FormalChem.QuantumChemistry.HohenbergKohnAndHuckel.openChain_eigen
+```
+
+### SA-M3-BandTheory-v2
+
+```yaml
+record_id: SA-M3-BandTheory-v2
+audit_kind: catalog_entry
+entry_id: M3-BandTheory
+module: FormalChem/MaterialsAndSolidState/BandTheory.lean
+watched_files:
+- FormalChem/MaterialsAndSolidState/BandTheory.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M3-BandTheory-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.BandTheory.disp_periodic
+- FormalChem.MaterialsAndSolidState.BandTheory.disp_even
+- FormalChem.MaterialsAndSolidState.BandTheory.dispDeriv_hasDerivAt
+- FormalChem.MaterialsAndSolidState.BandTheory.dispCurv_hasDerivAt
+- FormalChem.MaterialsAndSolidState.BandTheory.disp_second_deriv
+- FormalChem.MaterialsAndSolidState.BandTheory.groupVel_zero_center
+- FormalChem.MaterialsAndSolidState.BandTheory.groupVel_zero_boundary
+- FormalChem.MaterialsAndSolidState.BandTheory.curv_bottom_pos
+- FormalChem.MaterialsAndSolidState.BandTheory.curv_top_neg
+- FormalChem.MaterialsAndSolidState.BandTheory.curv_eq_zero_iff
+- FormalChem.MaterialsAndSolidState.BandTheory.sshBranchSq_nonneg
+- FormalChem.MaterialsAndSolidState.BandTheory.sshGap_ge
+- FormalChem.MaterialsAndSolidState.BandTheory.ssh_gap_global
+- FormalChem.MaterialsAndSolidState.BandTheory.ssh_gap_opposite_sign
+- FormalChem.MaterialsAndSolidState.BandTheory.peierls_gap
+- FormalChem.MaterialsAndSolidState.BandTheory.sshGap_zero_iff
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Align `formalization.yaml` title/notes with the 16 registered declarations (band derivatives, inflection condition, and direct gap; effective mass `hbar^2 / E''` is only discussed in comments, not formalized)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Models prescribed 1D nearest-neighbor monatomic and dimerized SSH tight-binding dispersions with real hoppings and no spin–orbit or electron–electron interactions; omits Hamiltonian diagonalization, topological winding/edge states, and self-consistent lattice elastic energetics of the Peierls instability.
+- **`evidence`**: Catalog entry `M3-BandTheory` (`One-dimensional tight-binding dispersion, band curvature and SSH Peierls gap`, domain `MaterialsAndSolidState`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.BandTheory \
+  FormalChem.MaterialsAndSolidState.BandTheory.disp_periodic FormalChem.MaterialsAndSolidState.BandTheory.disp_even FormalChem.MaterialsAndSolidState.BandTheory.dispDeriv_hasDerivAt \
+  FormalChem.MaterialsAndSolidState.BandTheory.dispCurv_hasDerivAt FormalChem.MaterialsAndSolidState.BandTheory.disp_second_deriv FormalChem.MaterialsAndSolidState.BandTheory.groupVel_zero_center \
+  FormalChem.MaterialsAndSolidState.BandTheory.groupVel_zero_boundary FormalChem.MaterialsAndSolidState.BandTheory.curv_bottom_pos FormalChem.MaterialsAndSolidState.BandTheory.curv_top_neg \
+  FormalChem.MaterialsAndSolidState.BandTheory.curv_eq_zero_iff FormalChem.MaterialsAndSolidState.BandTheory.sshBranchSq_nonneg FormalChem.MaterialsAndSolidState.BandTheory.sshGap_ge \
+  FormalChem.MaterialsAndSolidState.BandTheory.ssh_gap_global FormalChem.MaterialsAndSolidState.BandTheory.ssh_gap_opposite_sign FormalChem.MaterialsAndSolidState.BandTheory.peierls_gap \
+  FormalChem.MaterialsAndSolidState.BandTheory.sshGap_zero_iff
+```
+
+### SA-M4-W3-RigidRotor-v2
+
+```yaml
+record_id: SA-M4-W3-RigidRotor-v2
+audit_kind: catalog_entry
+entry_id: M4-W3-RigidRotor
+module: FormalChem/StatisticalMechanics/RigidRotor.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- FormalChem/StatisticalMechanics/RigidRotor.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W3-RigidRotor-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.StatisticalMechanics.RigidRotor.rotorLevel_zero
+- FormalChem.StatisticalMechanics.RigidRotor.rotorLevel_strictMono
+- FormalChem.StatisticalMechanics.RigidRotor.rotorWeight_pos
+- FormalChem.StatisticalMechanics.RigidRotor.rotorWeight_summable
+- FormalChem.StatisticalMechanics.RigidRotor.rotPartitionQuantum_pos
+- FormalChem.StatisticalMechanics.RigidRotor.rotPartitionQuantum_strictMono_temperature
+- FormalChem.StatisticalMechanics.RigidRotor.rotationalEnergy_eq_equipartition
+- FormalChem.StatisticalMechanics.RigidRotor.rotPartitionQuantum_tendsto_classical
+- FormalChem.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_one_atTop
+- FormalChem.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_zero_lowT
+- FormalChem.StatisticalMechanics.RigidRotor.rotEnergyQuantum_hasDerivAt
+- FormalChem.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_pos
+- FormalChem.StatisticalMechanics.RigidRotor.rotEntropy_symmetry_shift
+- FormalChem.StatisticalMechanics.RigidRotor.rotEntropy_strictAnti_symmetry
+- FormalChem.StatisticalMechanics.RigidRotor.rotClassicalHeatCapacity_eq
+- FormalChem.StatisticalMechanics.RigidRotor.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Narrow `RigidRotor.lean:17-19` docstring: remove unproved claims of exponential low-T decay, heat-capacity overshoot above `R` near `theta`, and approach to `R` from above (only `C/R -> 0`, `C/R -> 1`, and `C > 0` are proved)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers a non-distorting linear rigid rotor with quantum energy ladder `θ J(J+1)` and degeneracy `2J+1`, together with the high-temperature classical rotor with symmetry number `σ`; excludes centrifugal distortion, internal rotation, nuclear-spin (ortho/para) statistics, and nonlinear asymmetric tops.
+- **`evidence`**: Catalog entry `M4-W3-RigidRotor` (`Rigid rotor partition function, symmetry number and rotational heat capacity`, domain `StatisticalMechanics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.RigidRotor \
+  FormalChem.StatisticalMechanics.RigidRotor.rotorLevel_zero FormalChem.StatisticalMechanics.RigidRotor.rotorLevel_strictMono FormalChem.StatisticalMechanics.RigidRotor.rotorWeight_pos \
+  FormalChem.StatisticalMechanics.RigidRotor.rotorWeight_summable FormalChem.StatisticalMechanics.RigidRotor.rotPartitionQuantum_pos FormalChem.StatisticalMechanics.RigidRotor.rotPartitionQuantum_strictMono_temperature \
+  FormalChem.StatisticalMechanics.RigidRotor.rotationalEnergy_eq_equipartition FormalChem.StatisticalMechanics.RigidRotor.rotPartitionQuantum_tendsto_classical FormalChem.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_one_atTop \
+  FormalChem.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_tendsto_zero_lowT FormalChem.StatisticalMechanics.RigidRotor.rotEnergyQuantum_hasDerivAt FormalChem.StatisticalMechanics.RigidRotor.rotHeatCapacityOverR_pos \
+  FormalChem.StatisticalMechanics.RigidRotor.rotEntropy_symmetry_shift FormalChem.StatisticalMechanics.RigidRotor.rotEntropy_strictAnti_symmetry FormalChem.StatisticalMechanics.RigidRotor.rotClassicalHeatCapacity_eq \
+  FormalChem.StatisticalMechanics.RigidRotor.modelAssumptions_nonempty
+```
+
+### SA-M4-W5-ReactionEnthalpy-v2
+
+```yaml
+record_id: SA-M4-W5-ReactionEnthalpy-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-ReactionEnthalpy
+module: FormalChem/ChemicalEngineering/ReactionEnthalpy.lean
+watched_files:
+- Chemlib/Thermodynamics/LegendreStability.lean
+- FormalChem/ChemicalEngineering/ReactionEnthalpy.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W5-ReactionEnthalpy-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.molarEnthalpy_hasDerivAt
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_eq_reference_add_integral
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_hasDerivAt
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.deriv_reactionEnthalpy
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_sub_eq_integral
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_const_deltaCp_affine
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_strictMono
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_strictAnti
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_add
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_smul
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_sum
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_cycle_zero
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_neg
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.exothermic_magnitude_strictAnti
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.heatPerConversion_strictAnti
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.modelAssumptions_nonempty
+- FormalChem.ChemicalEngineering.ReactionEnthalpy.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Clarify `heatPerConversion_strictAnti` docstring (`ReactionEnthalpy.lean:25,70`): `-Delta_r H` scales with reaction-equation stoichiometric scaling and lacks feed-amount/reference-species normalization (`n_{A,0}/(-nu_A)`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Formalizes single-phase, standard-state reaction enthalpies as temperature integrals of continuous molar heat capacities `Cp_i(T)` with Hess's law evaluated at a common temperature. Excludes phase transitions (latent heats), pressure dependence of enthalpy, and non-ideal mixing enthalpies.
+- **`evidence`**: Catalog entry `M4-W5-ReactionEnthalpy` (`Kirchhoff law and Hess law for reaction enthalpies`, domain `ChemicalEngineering`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.ReactionEnthalpy \
+  FormalChem.ChemicalEngineering.ReactionEnthalpy.molarEnthalpy_hasDerivAt FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_eq_reference_add_integral FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_hasDerivAt \
+  FormalChem.ChemicalEngineering.ReactionEnthalpy.deriv_reactionEnthalpy FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_sub_eq_integral FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_const_deltaCp_affine \
+  FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_strictMono FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_strictAnti FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_add \
+  FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_smul FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_sum FormalChem.ChemicalEngineering.ReactionEnthalpy.hess_cycle_zero \
+  FormalChem.ChemicalEngineering.ReactionEnthalpy.reactionEnthalpy_neg FormalChem.ChemicalEngineering.ReactionEnthalpy.exothermic_magnitude_strictAnti FormalChem.ChemicalEngineering.ReactionEnthalpy.heatPerConversion_strictAnti \
+  FormalChem.ChemicalEngineering.ReactionEnthalpy.modelAssumptions_nonempty FormalChem.ChemicalEngineering.ReactionEnthalpy.modelAssumptions_bridge
+```
+
+### SA-M4-W5-Gershgorin-v2
+
+```yaml
+record_id: SA-M4-W5-Gershgorin-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-Gershgorin
+module: FormalChem/Foundations/Gershgorin.lean
+watched_files:
+- FormalChem/Foundations/Gershgorin.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W5-Gershgorin-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.Foundations.Gershgorin.gershgorin_row
+- FormalChem.Foundations.Gershgorin.root_mem_row_disc
+- FormalChem.Foundations.Gershgorin.root_mem_col_disc
+- FormalChem.Foundations.Gershgorin.eigenvalue_mem_col_disc
+- FormalChem.Foundations.Gershgorin.homotopy_disc_subset
+- FormalChem.Foundations.Gershgorin.separated_row_discs_count
+- FormalChem.Foundations.Gershgorin.separated_col_discs_count
+- FormalChem.Foundations.Gershgorin.strictDominant_det_ne_zero_row
+- FormalChem.Foundations.Gershgorin.strictDominant_det_ne_zero_col
+- FormalChem.Foundations.Gershgorin.strictDominant_isUnit_row
+- FormalChem.Foundations.Gershgorin.strictDominant_isUnit_col
+- FormalChem.Foundations.Gershgorin.real_symm_quadForm_lower_bound
+- FormalChem.Foundations.Gershgorin.real_symm_posDef_of_strict_dominant
+- FormalChem.Foundations.Gershgorin.root_re_nonpos
+- FormalChem.Foundations.Gershgorin.compartment_eigenvalue_re_nonpos
+- FormalChem.Foundations.Gershgorin.modelAssumptions_nonempty
+- FormalChem.Foundations.Gershgorin.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Change 'below zero' to 'nonpositive' in `Gershgorin.lean:514` (`A_{jj} <= 0`, allowing all-zero diagonal entries as in `:527`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers finite-dimensional real and complex square matrices (eigenvalues/characteristic roots, strict diagonal dominance, and compartmental rate matrices); does not include Taussky's irreducible weak-dominance refinement or infinite-dimensional spectral localization.
+- **`evidence`**: Catalog entry `M4-W5-Gershgorin` (`Gershgorin circle theorem and eigenvalue localization`, domain `Foundations`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.Gershgorin \
+  FormalChem.Foundations.Gershgorin.gershgorin_row FormalChem.Foundations.Gershgorin.root_mem_row_disc FormalChem.Foundations.Gershgorin.root_mem_col_disc \
+  FormalChem.Foundations.Gershgorin.eigenvalue_mem_col_disc FormalChem.Foundations.Gershgorin.homotopy_disc_subset FormalChem.Foundations.Gershgorin.separated_row_discs_count \
+  FormalChem.Foundations.Gershgorin.separated_col_discs_count FormalChem.Foundations.Gershgorin.strictDominant_det_ne_zero_row FormalChem.Foundations.Gershgorin.strictDominant_det_ne_zero_col \
+  FormalChem.Foundations.Gershgorin.strictDominant_isUnit_row FormalChem.Foundations.Gershgorin.strictDominant_isUnit_col FormalChem.Foundations.Gershgorin.real_symm_quadForm_lower_bound \
+  FormalChem.Foundations.Gershgorin.real_symm_posDef_of_strict_dominant FormalChem.Foundations.Gershgorin.root_re_nonpos FormalChem.Foundations.Gershgorin.compartment_eigenvalue_re_nonpos \
+  FormalChem.Foundations.Gershgorin.modelAssumptions_nonempty FormalChem.Foundations.Gershgorin.modelAssumptions_bridge
+```
+
+### SA-M4-W5-LeverRule-v2
+
+```yaml
+record_id: SA-M4-W5-LeverRule-v2
+audit_kind: catalog_entry
+entry_id: M4-W5-LeverRule
+module: FormalChem/MaterialsAndSolidState/LeverRule.lean
+watched_files:
+- Chemlib/Thermodynamics/LeverRule.lean
+- FormalChem/MaterialsAndSolidState/LeverRule.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W5-LeverRule-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.LeverRule.microconstituentFractions_sum
+- FormalChem.MaterialsAndSolidState.LeverRule.microconstituentFractions_unique
+- FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_nonneg
+- FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_le_one
+- FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_nonneg
+- FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_le_one
+- FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_endpoint_solubility
+- FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_endpoint_eutectic
+- FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_slope
+- FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_strictMono
+- FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_strictAnti
+- FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_bounds
+- FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_endpoints
+- FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_decomposition
+- FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_lt_totalAlphaFraction
+- FormalChem.MaterialsAndSolidState.LeverRule.modelAssumptions_nonempty
+- FormalChem.MaterialsAndSolidState.LeverRule.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Fix `LeverRule.lean:107` docstring: `primaryAlphaFraction_nonneg` (`:109`) requires `c_0 <= c_E` (left of eutectic), not `c_alpha <= c_0` (which is used for the upper bound at `:117`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Models equilibrium two-phase tie-line mass balance and primary/eutectic microconstituent bookkeeping for hypoeutectic binary alloys at constant terminal compositions across a eutectic isotherm; excludes hypereutectic/peritectic reactions, interfacial energy, coring, temperature-varying solvus lines, and transformation kinetics.
+- **`evidence`**: Catalog entry `M4-W5-LeverRule` (`Binary alloy eutectic and proeutectic microconstituent fractions`, domain `MaterialsAndSolidState`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.LeverRule \
+  FormalChem.MaterialsAndSolidState.LeverRule.microconstituentFractions_sum FormalChem.MaterialsAndSolidState.LeverRule.microconstituentFractions_unique FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_nonneg \
+  FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_le_one FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_nonneg FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_le_one \
+  FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_endpoint_solubility FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_endpoint_eutectic FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_slope \
+  FormalChem.MaterialsAndSolidState.LeverRule.eutecticMicroconstituent_strictMono FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_strictAnti FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_bounds \
+  FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_endpoints FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_decomposition FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_lt_totalAlphaFraction \
+  FormalChem.MaterialsAndSolidState.LeverRule.modelAssumptions_nonempty FormalChem.MaterialsAndSolidState.LeverRule.modelAssumptions_bridge
+```
+
+### SA-M4-W8-AdsorptionRelaxation-v2
+
+```yaml
+record_id: SA-M4-W8-AdsorptionRelaxation-v2
+audit_kind: catalog_entry
+entry_id: M4-W8-AdsorptionRelaxation
+module: FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W8-AdsorptionRelaxation-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.desorption_le_rate
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.rate_strictMono_pressure
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_iff_zero_flux
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_eq_langmuir
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_mem_unitInterval
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.netFlux_eq_centered
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_formula
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.existsUnique_solution
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_isGlobalForwardSolution
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_monotone_from_below
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_antitone_from_above
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_tendsto_equilibrium
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_mem_unitInterval
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_iff
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_strictAntiOn_pressure
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.modelAssumptions_nonempty
+- FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Register the proved `modelAssumptions_bridge` theorem in `formalization.yaml` (or align the module docstring reference with `verified_declarations`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: First-order, coverage-independent molecular adsorption and desorption at constant pressure on equivalent non-interacting sites. Excludes mass-transfer/diffusion limitations, precursor states, and lateral adsorbate interactions.
+- **`evidence`**: Catalog entry `M4-W8-AdsorptionRelaxation` (`Adsorption-desorption relaxation kinetics`, domain `SurfaceAndCatalysis`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation \
+  FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.desorption_le_rate FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.rate_strictMono_pressure FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_iff_zero_flux \
+  FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_eq_langmuir FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.equilibrium_mem_unitInterval FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.netFlux_eq_centered \
+  FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_formula FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.existsUnique_solution FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_isGlobalForwardSolution \
+  FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_monotone_from_below FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_antitone_from_above FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_tendsto_equilibrium \
+  FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.solution_mem_unitInterval FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_iff FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_strictAntiOn_pressure \
+  FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.modelAssumptions_nonempty FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.modelAssumptions_bridge
+```
+
+### SA-M4-W8-AdsorptionVanHoff-v2
+
+```yaml
+record_id: SA-M4-W8-AdsorptionVanHoff-v2
+audit_kind: catalog_entry
+entry_id: M4-W8-AdsorptionVanHoff
+module: FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- Chemlib/Thermodynamics/LegendreStability.lean
+- FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W8-AdsorptionVanHoff-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.fixedState_gibbs_difference
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_of_freeEnergy_balance
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_eq_exp
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.logEquilibriumConstant_hasDerivAt
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_intervalIntegral
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_log_ratio
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_hasDerivAt
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_strictAntiOn
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isobarCoverage_hasDerivAt
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isobarCoverage_strictAntiOn
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isosterePressure_pos
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.coverage_eq_iff_pressure_eq_isostere
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.logIsosterePressure_hasDerivAt
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_eq_neg_enthalpy
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_independent_of_coverage
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.modelAssumptions_nonempty
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.ModelAssumptions.gasConstant_pos
+- FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 18/18 registered FQNs match public declarations verbatim (+2 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Revise `AdsorptionVanHoff.lean:21` to distinguish physical domain exclusion (`theta in (0, 1)`) from Lean real-`log` algebraic validity (`Real.log (-x) = Real.log x`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Ideal-gas molecular Langmuir adsorption on equivalent sites with temperature-independent standard enthalpy `ΔH°` and entropy `ΔS°` (`ΔC_p = 0`), `T > 0`, and `θ ∈ (0, 1)`. Excludes lateral interactions, surface heterogeneity, heat-capacity temperature dependence, and multilayer uptake.
+- **`evidence`**: Catalog entry `M4-W8-AdsorptionVanHoff` (`van 't Hoff temperature dependence of adsorption equilibrium`, domain `SurfaceAndCatalysis`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff \
+  FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.fixedState_gibbs_difference FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_of_freeEnergy_balance FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_eq_exp \
+  FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.logEquilibriumConstant_hasDerivAt FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_intervalIntegral FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.vanTHoff_log_ratio \
+  FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_hasDerivAt FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.equilibriumConstant_strictAntiOn FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isobarCoverage_hasDerivAt \
+  FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isobarCoverage_strictAntiOn FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isosterePressure_pos FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.coverage_eq_iff_pressure_eq_isostere \
+  FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.logIsosterePressure_hasDerivAt FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_eq_neg_enthalpy FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_independent_of_coverage \
+  FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.modelAssumptions_nonempty FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.ModelAssumptions.gasConstant_pos FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.modelAssumptions_bridge
+```
+
+### SA-M4-W8-Deactivation-v2
+
+```yaml
+record_id: SA-M4-W8-Deactivation-v2
+audit_kind: catalog_entry
+entry_id: M4-W8-Deactivation
+module: FormalChem/SurfaceAndCatalysis/Deactivation.lean
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- FormalChem/SurfaceAndCatalysis/Deactivation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W8-Deactivation-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_exp_solution
+- FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_unique
+- FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_forwardSolution
+- FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_strictAnti
+- FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_halfLife_iff
+- FormalChem.SurfaceAndCatalysis.Deactivation.secondOrder_solution
+- FormalChem.SurfaceAndCatalysis.Deactivation.secondOrder_unique
+- FormalChem.SurfaceAndCatalysis.Deactivation.conversion_of_balance
+- FormalChem.SurfaceAndCatalysis.Deactivation.exitConversion_strictAnti
+- FormalChem.SurfaceAndCatalysis.Deactivation.cumulativeYield_eq
+- FormalChem.SurfaceAndCatalysis.Deactivation.cumulativeYield_strictAnti
+- FormalChem.SurfaceAndCatalysis.Deactivation.cumulativeYield_tendsto
+- FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_iff_reciprocalTemperature
+- FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_feasible_iff
+- FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_temperature_strictMono
+- FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_nonempty
+- FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Register the proved `modelAssumptions_bridge` theorem in `formalization.yaml` (or align the module docstring reference with `verified_declarations`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Independent separable first- and second-order catalyst activity loss from unit fresh activity, quasi-steady CSTR balance, constant-concentration cumulative yield, and temperature compensation with temperature-independent deactivation constant `k` (`E_d = 0`). Excludes coupled Arrhenius deactivation `k_d(T)` under rising temperature policies, concentration-dependent poisoning, and pore-diffusion deactivation.
+- **`evidence`**: Catalog entry `M4-W8-Deactivation` (`First-order catalyst deactivation and time on stream`, domain `SurfaceAndCatalysis`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.Deactivation \
+  FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_exp_solution FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_unique FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_forwardSolution \
+  FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_strictAnti FormalChem.SurfaceAndCatalysis.Deactivation.firstOrder_halfLife_iff FormalChem.SurfaceAndCatalysis.Deactivation.secondOrder_solution \
+  FormalChem.SurfaceAndCatalysis.Deactivation.secondOrder_unique FormalChem.SurfaceAndCatalysis.Deactivation.conversion_of_balance FormalChem.SurfaceAndCatalysis.Deactivation.exitConversion_strictAnti \
+  FormalChem.SurfaceAndCatalysis.Deactivation.cumulativeYield_eq FormalChem.SurfaceAndCatalysis.Deactivation.cumulativeYield_strictAnti FormalChem.SurfaceAndCatalysis.Deactivation.cumulativeYield_tendsto \
+  FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_iff_reciprocalTemperature FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_feasible_iff FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_temperature_strictMono \
+  FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_nonempty FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_bridge
+```
+
+### SA-M4-W10-LangmuirHinshelwood-v2
+
+```yaml
+record_id: SA-M4-W10-LangmuirHinshelwood-v2
+audit_kind: catalog_entry
+entry_id: M4-W10-LangmuirHinshelwood
+module: FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean
+watched_files:
+- Chemlib/SurfaceAndCatalysis/CompetitiveLangmuir.lean
+- FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W10-LangmuirHinshelwood-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq_of_siteBalance
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_pos
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_hasDerivAt
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictMonoOn
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictAntiOn
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_at_optimalPressure
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_maximal_iff
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.coverage1_at_optimalPressure
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_at_optimalPressure
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_quarter
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_eq
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_low
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_at_optimalPressure
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_high
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.modelAssumptions_nonempty
+- FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Register the proved `modelAssumptions_bridge` theorem in `formalization.yaml` (or align the module docstring reference with `verified_declarations`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Quasi-equilibrated competitive molecular adsorption of A and B on a single uniform site type with a single irreversible coverage-independent rate-determining surface step `k θ_A θ_B`. Excludes two-site mechanisms, adsorbate ordering, and product inhibition.
+- **`evidence`**: Catalog entry `M4-W10-LangmuirHinshelwood` (`Langmuir-Hinshelwood bimolecular surface kinetics`, domain `SurfaceAndCatalysis`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood \
+  FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq_of_siteBalance FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_pos \
+  FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_hasDerivAt FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictMonoOn FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_strictAntiOn \
+  FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_at_optimalPressure FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_maximal_iff FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.coverage1_at_optimalPressure \
+  FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_at_optimalPressure FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_lt_quarter FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_eq \
+  FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_low FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_at_optimalPressure FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_high \
+  FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.modelAssumptions_nonempty FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.modelAssumptions_bridge
+```
+
+### SA-M4-W8-SiteBlocking-v2
+
+```yaml
+record_id: SA-M4-W8-SiteBlocking-v2
+audit_kind: catalog_entry
+entry_id: M4-W8-SiteBlocking
+module: FormalChem/SurfaceAndCatalysis/SiteBlocking.lean
+watched_files:
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/SurfaceAndCatalysis/CompetitiveLangmuir.lean
+- FormalChem/SurfaceAndCatalysis/SiteBlocking.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W8-SiteBlocking-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.accessibleSites_of_conservation
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_eq
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisoningFactor_eq
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_coverage
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_endpoints
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_pos_iff
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_size
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictMono_poisonPressure
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictAnti_reactantPressure
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictMono_reactantPressure
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumPoisoningFactor_eq
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_eq
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_gt
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.modelAssumptions_nonempty
+- FormalChem.SurfaceAndCatalysis.SiteBlocking.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Register the proved `modelAssumptions_bridge` theorem in `formalization.yaml` (or align the module docstring reference with `verified_declarations`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Geometric inert-poison blocking on independent `m`-site ensembles under competitive Langmuir equilibrium (with residual activity compared at fixed clean reference rate), plus fixed-coverage/fixed-prefactor Arrhenius electronic barrier shifts. Excludes surface reconstruction, bulk diffusion, and coupled electronic-coverage effects.
+- **`evidence`**: Catalog entry `M4-W8-SiteBlocking` (`Site blocking by poisons and promoters`, domain `SurfaceAndCatalysis`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.SiteBlocking \
+  FormalChem.SurfaceAndCatalysis.SiteBlocking.accessibleSites_of_conservation FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_eq FormalChem.SurfaceAndCatalysis.SiteBlocking.poisoningFactor_eq \
+  FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_coverage FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_endpoints FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_pos_iff \
+  FormalChem.SurfaceAndCatalysis.SiteBlocking.ensembleRate_strictAnti_size FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_of_balance FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictMono_poisonPressure \
+  FormalChem.SurfaceAndCatalysis.SiteBlocking.poisonCoverage_strictAnti_reactantPressure FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictAnti_poisonPressure FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumRate_strictMono_reactantPressure \
+  FormalChem.SurfaceAndCatalysis.SiteBlocking.equilibriumPoisoningFactor_eq FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_eq FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_gt \
+  FormalChem.SurfaceAndCatalysis.SiteBlocking.modelAssumptions_nonempty FormalChem.SurfaceAndCatalysis.SiteBlocking.modelAssumptions_bridge
+```
+
+### SA-M4-W13-KKTDuality-v2
+
+```yaml
+record_id: SA-M4-W13-KKTDuality-v2
+audit_kind: catalog_entry
+entry_id: M4-W13-KKTDuality
+module: FormalChem/Foundations/KKTDuality.lean
+watched_files:
+- Chemlib/Foundations/Farkas.lean
+- Chemlib/Foundations/JensenConvexity.lean
+- FormalChem/Foundations/KKTDuality.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W13-KKTDuality-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Foundations.KKTDuality.feasible_convex
+- FormalChem.Foundations.KKTDuality.lagrangian_convex
+- FormalChem.Foundations.KKTDuality.lagrangian_le_objective
+- FormalChem.Foundations.KKTDuality.weak_duality
+- FormalChem.Foundations.KKTDuality.weak_duality_values
+- FormalChem.Foundations.KKTDuality.lower_bound_multipliers
+- FormalChem.Foundations.KKTDuality.dual_attainment
+- FormalChem.Foundations.KKTDuality.strong_duality_of_slater
+- FormalChem.Foundations.KKTDuality.complementary_slackness
+- FormalChem.Foundations.KKTDuality.support_subset_active
+- FormalChem.Foundations.KKTDuality.kkt_necessary
+- FormalChem.Foundations.KKTDuality.kkt_sufficient
+- FormalChem.Foundations.KKTDuality.optimal_iff_kkt
+- FormalChem.Foundations.KKTDuality.kkt_iff_zero_gap
+- FormalChem.Foundations.KKTDuality.active_with_zero_multiplier
+- FormalChem.Foundations.KKTDuality.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Explicitly state global convexity (`ConvexOn R univ P.objective`) in `KKTDuality.lean:13-17,239,248` rather than presenting feasibility alone as sufficient for strong duality / dual attainment); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers finite-dimensional convex objectives globally defined on `ℝⁿ` subject to finitely many affine inequality and equality constraints; nonlinear convex inequality constraints, non-convex problems, and infinite-dimensional optimization are out of scope.
+- **`evidence`**: Catalog entry `M4-W13-KKTDuality` (`Karush-Kuhn-Tucker conditions and Lagrangian duality`, domain `Foundations`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.KKTDuality \
+  FormalChem.Foundations.KKTDuality.feasible_convex FormalChem.Foundations.KKTDuality.lagrangian_convex FormalChem.Foundations.KKTDuality.lagrangian_le_objective \
+  FormalChem.Foundations.KKTDuality.weak_duality FormalChem.Foundations.KKTDuality.weak_duality_values FormalChem.Foundations.KKTDuality.lower_bound_multipliers \
+  FormalChem.Foundations.KKTDuality.dual_attainment FormalChem.Foundations.KKTDuality.strong_duality_of_slater FormalChem.Foundations.KKTDuality.complementary_slackness \
+  FormalChem.Foundations.KKTDuality.support_subset_active FormalChem.Foundations.KKTDuality.kkt_necessary FormalChem.Foundations.KKTDuality.kkt_sufficient \
+  FormalChem.Foundations.KKTDuality.optimal_iff_kkt FormalChem.Foundations.KKTDuality.kkt_iff_zero_gap FormalChem.Foundations.KKTDuality.active_with_zero_multiplier \
+  FormalChem.Foundations.KKTDuality.modelAssumptions_bridge
+```
+
+### SA-M4-W4-Gronwall-v2
+
+```yaml
+record_id: SA-M4-W4-Gronwall-v2
+audit_kind: catalog_entry
+entry_id: M4-W4-Gronwall
+module: FormalChem/Dynamics/Gronwall.lean
+watched_files:
+- FormalChem/Dynamics/Gronwall.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W4-Gronwall-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.Dynamics.Gronwall.comparisonSolution_unique
+- FormalChem.Dynamics.Gronwall.nonautonomous_rate_solution
+- FormalChem.Dynamics.Gronwall.damped_trajectory_steadyState_bound
+- FormalChem.Dynamics.Gronwall.perturbed_trajectory_error_bound
+- FormalChem.Dynamics.Gronwall.nonautonomous_comparison
+- FormalChem.Dynamics.Gronwall.integral_gronwall_bound
+- FormalChem.Dynamics.Gronwall.concentration_integral_affine_bound
+- FormalChem.Dynamics.Gronwall.solution_unique
+- FormalChem.Dynamics.Gronwall.subsolution_le_comparison
+- FormalChem.Dynamics.Gronwall.biharyQuadratic_init
+- FormalChem.Dynamics.Gronwall.biharyQuadratic_hasDerivAt
+- FormalChem.Dynamics.Gronwall.biharyQuadratic_pos
+- FormalChem.Dynamics.Gronwall.blowUpTime_pos
+- FormalChem.Dynamics.Gronwall.biharyQuadratic_comparison_bound
+- FormalChem.Dynamics.Gronwall.biharyQuadratic_integral_bound
+- FormalChem.Dynamics.Gronwall.modelAssumptions_nonempty
+- FormalChem.Dynamics.Gronwall.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Remove the unproved 'maximal' claim in `Gronwall.lean:28` (no ODE existence or maximal-extension theorem is formalized; comparison theorems take an existing solution)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers continuous real-valued or Banach-valued trajectories on compact time intervals `[0, T]` with global Lipschitz (or scalar one-sided Lipschitz) rate laws and the quadratic Bihari comparison case `u' ≤ Cq u²` below `T < 1/(Cq c0)`. Excludes general nonlinear Bihari–LaSalle kernels `ω(u)`, discrete stochastic analogues, and blow-up classification beyond the quadratic upper bound.
+- **`evidence`**: Catalog entry `M4-W4-Gronwall` (`Integral Gronwall and Bihari-LaSalle comparison bounds for chemical ODEs`, domain `Dynamics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.Gronwall \
+  FormalChem.Dynamics.Gronwall.comparisonSolution_unique FormalChem.Dynamics.Gronwall.nonautonomous_rate_solution FormalChem.Dynamics.Gronwall.damped_trajectory_steadyState_bound \
+  FormalChem.Dynamics.Gronwall.perturbed_trajectory_error_bound FormalChem.Dynamics.Gronwall.nonautonomous_comparison FormalChem.Dynamics.Gronwall.integral_gronwall_bound \
+  FormalChem.Dynamics.Gronwall.concentration_integral_affine_bound FormalChem.Dynamics.Gronwall.solution_unique FormalChem.Dynamics.Gronwall.subsolution_le_comparison \
+  FormalChem.Dynamics.Gronwall.biharyQuadratic_init FormalChem.Dynamics.Gronwall.biharyQuadratic_hasDerivAt FormalChem.Dynamics.Gronwall.biharyQuadratic_pos \
+  FormalChem.Dynamics.Gronwall.blowUpTime_pos FormalChem.Dynamics.Gronwall.biharyQuadratic_comparison_bound FormalChem.Dynamics.Gronwall.biharyQuadratic_integral_bound \
+  FormalChem.Dynamics.Gronwall.modelAssumptions_nonempty FormalChem.Dynamics.Gronwall.modelAssumptions_bridge
+```
+
+### SA-M4-W4-DimensionalAnalysis-v2
+
+```yaml
+record_id: SA-M4-W4-DimensionalAnalysis-v2
+audit_kind: catalog_entry
+entry_id: M4-W4-DimensionalAnalysis
+module: FormalChem/Foundations/DimensionalAnalysis.lean
+watched_files:
+- FormalChem/Foundations/DimensionalAnalysis.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W4-DimensionalAnalysis-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.Foundations.DimensionalAnalysis.zero_isDimensionless
+- FormalChem.Foundations.DimensionalAnalysis.isDimensionless_iff_mem_span
+- FormalChem.Foundations.DimensionalAnalysis.isDimensionless_add
+- FormalChem.Foundations.DimensionalAnalysis.isDimensionless_smul
+- FormalChem.Foundations.DimensionalAnalysis.rankNullity
+- FormalChem.Foundations.DimensionalAnalysis.piGroupCount_eq
+- FormalChem.Foundations.DimensionalAnalysis.piGroupCount_eq_of_fullRowRank
+- FormalChem.Foundations.DimensionalAnalysis.exists_dimensionlessGroupBasis
+- FormalChem.Foundations.DimensionalAnalysis.dimensionless_factors_of_mem
+- FormalChem.Foundations.DimensionalAnalysis.span_rows_groupMatrix_eq
+- FormalChem.Foundations.DimensionalAnalysis.rank_groupMatrix_eq
+- FormalChem.Foundations.DimensionalAnalysis.dimensionlessSpace_saturated
+- FormalChem.Foundations.DimensionalAnalysis.lawLogResponse_eq_mulVec
+- FormalChem.Foundations.DimensionalAnalysis.law_invariant_iff_dimensionless
+- FormalChem.Foundations.DimensionalAnalysis.homogeneousLaw_factors_through_groups
+- FormalChem.Foundations.DimensionalAnalysis.modelAssumptions_nonempty
+- FormalChem.Foundations.DimensionalAnalysis.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Scope 'exact' symmetry in `DimensionalAnalysis.lean:17-20` to fibers of `B` (not all translation symmetries of an arbitrary invariant `Phi`), and distinguish log-quantity coordinates `x` from monomial exponents `w` at `:56-61`); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Models finite rational dimension matrices `D ∈ ℚ^{k×n}` and laws over rational logarithmic state coordinates `ℚⁿ` invariant under rational base-unit log-shifts; positive real continuum quantities `(0, ∞)ⁿ`, non-monomial dimensioned arguments, and integer-lattice saturation over `ℤⁿ` are outside the formalization.
+- **`evidence`**: Catalog entry `M4-W4-DimensionalAnalysis` (`Dimensional analysis and the Buckingham pi theorem`, domain `Foundations`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.DimensionalAnalysis \
+  FormalChem.Foundations.DimensionalAnalysis.zero_isDimensionless FormalChem.Foundations.DimensionalAnalysis.isDimensionless_iff_mem_span FormalChem.Foundations.DimensionalAnalysis.isDimensionless_add \
+  FormalChem.Foundations.DimensionalAnalysis.isDimensionless_smul FormalChem.Foundations.DimensionalAnalysis.rankNullity FormalChem.Foundations.DimensionalAnalysis.piGroupCount_eq \
+  FormalChem.Foundations.DimensionalAnalysis.piGroupCount_eq_of_fullRowRank FormalChem.Foundations.DimensionalAnalysis.exists_dimensionlessGroupBasis FormalChem.Foundations.DimensionalAnalysis.dimensionless_factors_of_mem \
+  FormalChem.Foundations.DimensionalAnalysis.span_rows_groupMatrix_eq FormalChem.Foundations.DimensionalAnalysis.rank_groupMatrix_eq FormalChem.Foundations.DimensionalAnalysis.dimensionlessSpace_saturated \
+  FormalChem.Foundations.DimensionalAnalysis.lawLogResponse_eq_mulVec FormalChem.Foundations.DimensionalAnalysis.law_invariant_iff_dimensionless FormalChem.Foundations.DimensionalAnalysis.homogeneousLaw_factors_through_groups \
+  FormalChem.Foundations.DimensionalAnalysis.modelAssumptions_nonempty FormalChem.Foundations.DimensionalAnalysis.modelAssumptions_bridge
+```
+
+### SA-M4-W14-ChemicalEquilibriumStatMech-v2
+
+```yaml
+record_id: SA-M4-W14-ChemicalEquilibriumStatMech-v2
+audit_kind: catalog_entry
+entry_id: M4-W14-ChemicalEquilibriumStatMech
+module: FormalChem/StatisticalMechanics/ChemicalEquilibriumStatMech.lean
+watched_files:
+- FormalChem/StatisticalMechanics/ChemicalEquilibriumStatMech.lean
+- FormalChem/StatisticalMechanics/RigidRotor.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W14-ChemicalEquilibriumStatMech-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.grandPartition_eq_exp
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.meanOccupation_eq
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.density_eq
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.equilibrium_density_product
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.translation_gaussian
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.translation_wavelength
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.wavelength_ratio_cubed
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.translation_mass_ratio
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.wavelength_exponent_counterexample
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.separable_state_sum
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.exchange_partition_ratio
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.rotorMolecule_factors
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.isotope_mechanical_reduction
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.diatomic_mass_factor
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.ground_energy_cancels
+- FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Qualify 'only when' in `formalization.yaml:5568`: at fixed temperature, internal-mode and ground-state-energy factors can cancel to unity without each equaling 1); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers ideal-gas chemical equilibrium of indistinguishable molecules with separable translational and classical linear-rotor internal partition functions in fixed-volume number-density units; excludes non-ideal fugacities, quantum rotational corrections, and explicit anharmonic vibrational coupling.
+- **`evidence`**: Catalog entry `M4-W14-ChemicalEquilibriumStatMech` (`Statistical mechanics of chemical equilibrium from molecular partition functions`, domain `StatisticalMechanics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech \
+  FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.grandPartition_eq_exp FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.meanOccupation_eq FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.density_eq \
+  FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.equilibrium_density_product FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.translation_gaussian FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.translation_wavelength \
+  FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.wavelength_ratio_cubed FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.translation_mass_ratio FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.wavelength_exponent_counterexample \
+  FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.separable_state_sum FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.exchange_partition_ratio FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.rotorMolecule_factors \
+  FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.isotope_mechanical_reduction FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.diatomic_mass_factor FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.ground_energy_cancels \
+  FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech.modelAssumptions_nonempty
+```
+
+### SA-M4-W15-DissociativeAdsorption-v2
+
+```yaml
+record_id: SA-M4-W15-DissociativeAdsorption-v2
+audit_kind: catalog_entry
+entry_id: M4-W15-DissociativeAdsorption
+module: FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean
+watched_files:
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W15-DissociativeAdsorption-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.nSite_balance_iff
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.diatomic_balance_iff
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_strictMonoOn
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_tendsto_one
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.nSite_molecular_comparison
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.molecular_lt_coverage
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_lt_molecular
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_eq_molecular_iff
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.quarter_activity_counterexample
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.sieverts_low_pressure
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_eq
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_half
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.modelAssumptions_nonempty
+- FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Register the proved `modelAssumptions_bridge` theorem in `formalization.yaml` (or align the module docstring reference with `verified_declarations`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Independent equivalent-site dissociative Langmuir equilibrium (`n ≥ 1`, specialized to diatomic `n = 2`) at constant temperature. Excludes nearest-neighbor pair correlations, lateral interactions, and multi-step precursor dissociation.
+- **`evidence`**: Catalog entry `M4-W15-DissociativeAdsorption` (`Dissociative Langmuir adsorption of diatomic molecules`, domain `SurfaceAndCatalysis`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.DissociativeAdsorption \
+  FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.nSite_balance_iff FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.diatomic_balance_iff FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_strictMonoOn \
+  FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_tendsto_zero FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_tendsto_one FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.nSite_molecular_comparison \
+  FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.molecular_lt_coverage FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_lt_molecular FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.coverage_eq_molecular_iff \
+  FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.quarter_activity_counterexample FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.sieverts_low_pressure FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_eq \
+  FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_half FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_zero FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.modelAssumptions_nonempty \
+  FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.modelAssumptions_bridge
+```
+
+### SA-M4-W16-BETIsotherm-v2
+
+```yaml
+record_id: SA-M4-W16-BETIsotherm-v2
+audit_kind: catalog_entry
+entry_id: M4-W16-BETIsotherm
+module: FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+watched_files:
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W16-BETIsotherm-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.layerFractions_of_balance
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.parameters_of_affine
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_atTop
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_strictMonoOn
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.monolayer_langmuir_limit
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_eq_one_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.normalized_ordinate_conditions
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_second_derivative
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_inflection_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_convexOn_iff
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample
+- FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Register the proved `modelAssumptions_bridge` theorem in `formalization.yaml` (or align the module docstring reference with `verified_declarations`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Unrestricted infinite-layer BET stack on homogeneous sites for `C > 0` and relative pressure `x ∈ (0, 1)`, assuming liquid-like condensation from layer 2 onward and no lateral interactions or finite-pore capillary condensation.
+- **`evidence`**: Catalog entry `M4-W16-BETIsotherm` (`BET multilayer adsorption and monolayer capacity`, domain `SurfaceAndCatalysis`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.BETIsotherm \
+  FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_nonempty FormalChem.SurfaceAndCatalysis.BETIsotherm.layerFractions_of_balance FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_of_layer_balance \
+  FormalChem.SurfaceAndCatalysis.BETIsotherm.betOrdinate_affine FormalChem.SurfaceAndCatalysis.BETIsotherm.parameters_of_affine FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_zero \
+  FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_tendsto_atTop FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_strictMonoOn FormalChem.SurfaceAndCatalysis.BETIsotherm.monolayer_langmuir_limit \
+  FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_eq_one_iff FormalChem.SurfaceAndCatalysis.BETIsotherm.normalized_ordinate_conditions FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_second_derivative \
+  FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_inflection_iff FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_convexOn_iff FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample \
+  FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge
+```
+
+### SA-M4-W17-BlochTheorem-v2
+
+```yaml
+record_id: SA-M4-W17-BlochTheorem-v2
+audit_kind: catalog_entry
+entry_id: M4-W17-BlochTheorem
+module: FormalChem/MaterialsAndSolidState/BlochTheorem.lean
+watched_files:
+- Chemlib/QuantumChemistry/VariationalPrinciple.lean
+- FormalChem/MaterialsAndSolidState/BandTheory.lean
+- FormalChem/MaterialsAndSolidState/BlochTheorem.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W17-BlochTheorem-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.BlochTheorem.translation_group
+- FormalChem.MaterialsAndSolidState.BlochTheorem.translation_unitary
+- FormalChem.MaterialsAndSolidState.BlochTheorem.phase_character
+- FormalChem.MaterialsAndSolidState.BlochTheorem.quantized_phase
+- FormalChem.MaterialsAndSolidState.BlochTheorem.bloch_decomposition
+- FormalChem.MaterialsAndSolidState.BlochTheorem.periodic_hamiltonian_commutes
+- FormalChem.MaterialsAndSolidState.BlochTheorem.hamiltonian_bloch_fiber
+- FormalChem.MaterialsAndSolidState.BlochTheorem.translation_eigencharacter
+- FormalChem.MaterialsAndSolidState.BlochTheorem.spectrum_eq_union
+- FormalChem.MaterialsAndSolidState.BlochTheorem.reciprocal_equivalence
+- FormalChem.MaterialsAndSolidState.BlochTheorem.first_brillouin_reduction
+- FormalChem.MaterialsAndSolidState.BlochTheorem.tight_binding_dispersion
+- FormalChem.MaterialsAndSolidState.BlochTheorem.band_reciprocal_period
+- FormalChem.MaterialsAndSolidState.BlochTheorem.time_reversal_energy
+- FormalChem.MaterialsAndSolidState.BlochTheorem.model_exists
+- FormalChem.MaterialsAndSolidState.BlochTheorem.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Align `formalization.yaml:6569` notes with public declarations: full discrete Fourier fiber action (`fourier_action`, `:136`) and reconstruction (`synthesis`, `:131`) are `private` rather than public registered theorems); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Models linear operators commuting with lattice translations on a finite 1D Born–von Karman ring `ZMod N` with finite-dimensional complex intracell space `E` and unit cell spacing; excludes continuous-space Schrödinger PDEs, infinite-crystal continuous spectra, multi-orbital time-reversal symmetry, disorder, surface states, and many-body interactions.
+- **`evidence`**: Catalog entry `M4-W17-BlochTheorem` (`Bloch theorem for periodic potentials`, domain `MaterialsAndSolidState`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.BlochTheorem \
+  FormalChem.MaterialsAndSolidState.BlochTheorem.translation_group FormalChem.MaterialsAndSolidState.BlochTheorem.translation_unitary FormalChem.MaterialsAndSolidState.BlochTheorem.phase_character \
+  FormalChem.MaterialsAndSolidState.BlochTheorem.quantized_phase FormalChem.MaterialsAndSolidState.BlochTheorem.bloch_decomposition FormalChem.MaterialsAndSolidState.BlochTheorem.periodic_hamiltonian_commutes \
+  FormalChem.MaterialsAndSolidState.BlochTheorem.hamiltonian_bloch_fiber FormalChem.MaterialsAndSolidState.BlochTheorem.translation_eigencharacter FormalChem.MaterialsAndSolidState.BlochTheorem.spectrum_eq_union \
+  FormalChem.MaterialsAndSolidState.BlochTheorem.reciprocal_equivalence FormalChem.MaterialsAndSolidState.BlochTheorem.first_brillouin_reduction FormalChem.MaterialsAndSolidState.BlochTheorem.tight_binding_dispersion \
+  FormalChem.MaterialsAndSolidState.BlochTheorem.band_reciprocal_period FormalChem.MaterialsAndSolidState.BlochTheorem.time_reversal_energy FormalChem.MaterialsAndSolidState.BlochTheorem.model_exists \
+  FormalChem.MaterialsAndSolidState.BlochTheorem.modelAssumptions_bridge
+```
+
+### SA-M5-W19-NernstPlanck-v2
+
+```yaml
+record_id: SA-M5-W19-NernstPlanck-v2
+audit_kind: catalog_entry
+entry_id: M5-W19-NernstPlanck
+module: FormalChem/Electrochemistry/NernstPlanck.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Foundations/Premises.lean
+- FormalChem/Electrochemistry/NernstPlanck.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W19-NernstPlanck-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 24
+audited_declarations:
+- FormalChem.Electrochemistry.NernstPlanck.model_nonempty
+- FormalChem.Electrochemistry.NernstPlanck.idealPotential_gradient
+- FormalChem.Electrochemistry.NernstPlanck.flux_from_potential
+- FormalChem.Electrochemistry.NernstPlanck.stagnant_flux
+- FormalChem.Electrochemistry.NernstPlanck.equilibrium_slope
+- FormalChem.Electrochemistry.NernstPlanck.equilibrium_boltzmann
+- FormalChem.Electrochemistry.NernstPlanck.equilibrium_nernst
+- FormalChem.Electrochemistry.NernstPlanck.ghk_flux
+- FormalChem.Electrochemistry.NernstPlanck.transportNumbers_sum
+- FormalChem.Electrochemistry.NernstPlanck.transportNumber_nonneg
+- FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_eq
+- FormalChem.Electrochemistry.NernstPlanck.totalMigrationCurrent_eq
+- FormalChem.Electrochemistry.NernstPlanck.partialConductivity_eq_transportNumber_mul
+- FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_eq_transportNumber_mul
+- FormalChem.Electrochemistry.NernstPlanck.totalMigrationCurrent_ne_zero_iff
+- FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_fraction
+- FormalChem.Electrochemistry.NernstPlanck.electroneutral_current
+- FormalChem.Electrochemistry.NernstPlanck.uniform_current
+- FormalChem.Electrochemistry.NernstPlanck.uniform_current_fraction
+- FormalChem.Electrochemistry.NernstPlanck.binary_conductivity
+- FormalChem.Electrochemistry.NernstPlanck.binary_salt_flux
+- FormalChem.Electrochemistry.NernstPlanck.binary_salt_flux_of_zero_current
+- FormalChem.Electrochemistry.NernstPlanck.zero_field_slab
+- FormalChem.Electrochemistry.NernstPlanck.limiting_current
+```
+
+- **`checks.symbol`**: **PASS**. All 24/24 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Update `formalization.yaml:6861` to state that the general flux includes advection `c * v` (with stagnant submodels setting `v = 0` and electroneutrality canceling total convective current, not per-species advection)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: One-dimensional dilute isothermal ideal-solution ion transport with constant mobility/diffusivity linked by the Nernst–Einstein relation, local electroneutrality in bulk conduction, and stagnant fluid for equilibrium, GHK, and ambipolar-salt results; excludes concentrated Stefan–Maxwell coupling, activity-coefficient gradients, and solvation-sheath effects.
+- **`evidence`**: Catalog entry `M5-W19-NernstPlanck` (`Nernst-Planck transport and transport numbers`, domain `Electrochemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.NernstPlanck \
+  FormalChem.Electrochemistry.NernstPlanck.model_nonempty FormalChem.Electrochemistry.NernstPlanck.idealPotential_gradient FormalChem.Electrochemistry.NernstPlanck.flux_from_potential \
+  FormalChem.Electrochemistry.NernstPlanck.stagnant_flux FormalChem.Electrochemistry.NernstPlanck.equilibrium_slope FormalChem.Electrochemistry.NernstPlanck.equilibrium_boltzmann \
+  FormalChem.Electrochemistry.NernstPlanck.equilibrium_nernst FormalChem.Electrochemistry.NernstPlanck.ghk_flux FormalChem.Electrochemistry.NernstPlanck.transportNumbers_sum \
+  FormalChem.Electrochemistry.NernstPlanck.transportNumber_nonneg FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_eq FormalChem.Electrochemistry.NernstPlanck.totalMigrationCurrent_eq \
+  FormalChem.Electrochemistry.NernstPlanck.partialConductivity_eq_transportNumber_mul FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_eq_transportNumber_mul FormalChem.Electrochemistry.NernstPlanck.totalMigrationCurrent_ne_zero_iff \
+  FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_fraction FormalChem.Electrochemistry.NernstPlanck.electroneutral_current FormalChem.Electrochemistry.NernstPlanck.uniform_current \
+  FormalChem.Electrochemistry.NernstPlanck.uniform_current_fraction FormalChem.Electrochemistry.NernstPlanck.binary_conductivity FormalChem.Electrochemistry.NernstPlanck.binary_salt_flux \
+  FormalChem.Electrochemistry.NernstPlanck.binary_salt_flux_of_zero_current FormalChem.Electrochemistry.NernstPlanck.zero_field_slab FormalChem.Electrochemistry.NernstPlanck.limiting_current
+```
+
+### SA-M5-W19-BrownianLangevin-v2
+
+```yaml
+record_id: SA-M5-W19-BrownianLangevin-v2
+audit_kind: catalog_entry
+entry_id: M5-W19-BrownianLangevin
+module: FormalChem/StatisticalMechanics/BrownianLangevin.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/StatisticalMechanics/RandomWalkDiffusion.lean
+- FormalChem/StatisticalMechanics/BrownianLangevin.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W19-BrownianLangevin-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.StatisticalMechanics.BrownianLangevin.model_nonempty
+- FormalChem.StatisticalMechanics.BrownianLangevin.fluctuation_dissipation
+- FormalChem.StatisticalMechanics.BrownianLangevin.covariance_even
+- FormalChem.StatisticalMechanics.BrownianLangevin.covariance_zero
+- FormalChem.StatisticalMechanics.BrownianLangevin.covariance_of_nonneg
+- FormalChem.StatisticalMechanics.BrownianLangevin.green_kubo
+- FormalChem.StatisticalMechanics.BrownianLangevin.einstein_relation
+- FormalChem.StatisticalMechanics.BrownianLangevin.stokes_einstein
+- FormalChem.StatisticalMechanics.BrownianLangevin.diffusivity_pos
+- FormalChem.StatisticalMechanics.BrownianLangevin.integrated_covariance
+- FormalChem.StatisticalMechanics.BrownianLangevin.covariance_slice
+- FormalChem.StatisticalMechanics.BrownianLangevin.msd_exact
+- FormalChem.StatisticalMechanics.BrownianLangevin.ballistic_limit
+- FormalChem.StatisticalMechanics.BrownianLangevin.diffusive_limit
+- FormalChem.StatisticalMechanics.BrownianLangevin.msd_derivative
+- FormalChem.StatisticalMechanics.BrownianLangevin.asymptotic_slope
+- FormalChem.StatisticalMechanics.BrownianLangevin.random_walk_diffusivity
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Qualify `BrownianLangevin.lean:8`: second-moment and equipartition equations alone do not uniquely determine the stationary OU velocity covariance (the exponential covariance is supplied explicitly)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Models stationary 1D Ornstein–Uhlenbeck Langevin velocity dynamics with memoryless linear friction, white-noise moment evolution, and postulated exponential velocity autocorrelation; excludes stochastic-calculus pathwise SDE construction, hydrodynamic memory kernels, external potentials, and non-equilibrium initial transients.
+- **`evidence`**: Catalog entry `M5-W19-BrownianLangevin` (`Langevin dynamics, Einstein relation and the Stokes-Einstein diffusivity`, domain `StatisticalMechanics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.BrownianLangevin \
+  FormalChem.StatisticalMechanics.BrownianLangevin.model_nonempty FormalChem.StatisticalMechanics.BrownianLangevin.fluctuation_dissipation FormalChem.StatisticalMechanics.BrownianLangevin.covariance_even \
+  FormalChem.StatisticalMechanics.BrownianLangevin.covariance_zero FormalChem.StatisticalMechanics.BrownianLangevin.covariance_of_nonneg FormalChem.StatisticalMechanics.BrownianLangevin.green_kubo \
+  FormalChem.StatisticalMechanics.BrownianLangevin.einstein_relation FormalChem.StatisticalMechanics.BrownianLangevin.stokes_einstein FormalChem.StatisticalMechanics.BrownianLangevin.diffusivity_pos \
+  FormalChem.StatisticalMechanics.BrownianLangevin.integrated_covariance FormalChem.StatisticalMechanics.BrownianLangevin.covariance_slice FormalChem.StatisticalMechanics.BrownianLangevin.msd_exact \
+  FormalChem.StatisticalMechanics.BrownianLangevin.ballistic_limit FormalChem.StatisticalMechanics.BrownianLangevin.diffusive_limit FormalChem.StatisticalMechanics.BrownianLangevin.msd_derivative \
+  FormalChem.StatisticalMechanics.BrownianLangevin.asymptotic_slope FormalChem.StatisticalMechanics.BrownianLangevin.random_walk_diffusivity
+```
+
+### SA-M5-W20-LaSalle-v2
+
+```yaml
+record_id: SA-M5-W20-LaSalle-v2
+audit_kind: catalog_entry
+entry_id: M5-W20-LaSalle
+module: FormalChem/Dynamics/LaSalle.lean
+watched_files:
+- Chemlib/Dynamics/LinearSystems.lean
+- FormalChem/Dynamics/LaSalle.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W20-LaSalle-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.Dynamics.LaSalle.invariantCore_greatest
+- FormalChem.Dynamics.LaSalle.energy_antitone
+- FormalChem.Dynamics.LaSalle.sublevel_forwardInvariant
+- FormalChem.Dynamics.LaSalle.omega_connected
+- FormalChem.Dynamics.LaSalle.omega_energy_constant
+- FormalChem.Dynamics.LaSalle.laSalle_invariance
+- FormalChem.Dynamics.LaSalle.bounded_orbit_approaches_invariantCore
+- FormalChem.Dynamics.LaSalle.lyapunov_asymptotic_stability
+- FormalChem.Dynamics.LaSalle.orbit_globalForward
+- FormalChem.Dynamics.LaSalle.sublevel_asymptoticallyStable
+- FormalChem.Dynamics.LaSalle.quadratic_positiveDefinite
+- FormalChem.Dynamics.LaSalle.quadratic_orbitalDerivative
+- FormalChem.Dynamics.LaSalle.quadratic_orbitalDerivative_neg
+- FormalChem.Dynamics.LaSalle.quadratic_bounds
+- FormalChem.Dynamics.LaSalle.quadratic_compact_sublevel
+- FormalChem.Dynamics.LaSalle.quadratic_confinement
+- FormalChem.Dynamics.LaSalle.quadratic_exponential_decay
+- FormalChem.Dynamics.LaSalle.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 18/18 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Revise `formalization.yaml:7158`: remove the implication that a linear converse Lyapunov theorem is proved (linear quadratic theorems take a positive definite Lyapunov pair `P, Q` solving `A^T P + P A = -Q` as input)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Applies to complete autonomous real-time flows `Flow ℝ E` with differentiable observables `V` and compact forward confinement (or compact sublevels); the linear quadratic theorems take a positive definite solution `(P, Q)` of `Aᵀ P + P A = -Q` as input and do not construct `P` from spectral stability.
+- **`evidence`**: Catalog entry `M5-W20-LaSalle` (`Lyapunov functions and the LaSalle invariance principle`, domain `Dynamics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.LaSalle \
+  FormalChem.Dynamics.LaSalle.invariantCore_greatest FormalChem.Dynamics.LaSalle.energy_antitone FormalChem.Dynamics.LaSalle.sublevel_forwardInvariant \
+  FormalChem.Dynamics.LaSalle.omega_connected FormalChem.Dynamics.LaSalle.omega_energy_constant FormalChem.Dynamics.LaSalle.laSalle_invariance \
+  FormalChem.Dynamics.LaSalle.bounded_orbit_approaches_invariantCore FormalChem.Dynamics.LaSalle.lyapunov_asymptotic_stability FormalChem.Dynamics.LaSalle.orbit_globalForward \
+  FormalChem.Dynamics.LaSalle.sublevel_asymptoticallyStable FormalChem.Dynamics.LaSalle.quadratic_positiveDefinite FormalChem.Dynamics.LaSalle.quadratic_orbitalDerivative \
+  FormalChem.Dynamics.LaSalle.quadratic_orbitalDerivative_neg FormalChem.Dynamics.LaSalle.quadratic_bounds FormalChem.Dynamics.LaSalle.quadratic_compact_sublevel \
+  FormalChem.Dynamics.LaSalle.quadratic_confinement FormalChem.Dynamics.LaSalle.quadratic_exponential_decay FormalChem.Dynamics.LaSalle.modelAssumptions_nonempty
+```
+
+### SA-M5-W21-FranckCondon-v2
+
+```yaml
+record_id: SA-M5-W21-FranckCondon-v2
+audit_kind: catalog_entry
+entry_id: M5-W21-FranckCondon
+module: FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean
+watched_files:
+- Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean
+- FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W21-FranckCondon-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.condon_factorization
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.condon_probability
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.factor_sum_rule
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacement_sq
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.huangRhys_nonneg
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.ladderCoeff_eq
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_norm
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_coeff
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_lowering
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.numberState_norm
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.numberState_eigenenergy
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.initialLowering_eq
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.initialLowering_vacuum
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displaced_oscillator_poisson
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_sum
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_mean
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_variance
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.mode_iff
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.floor_is_mode
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.integer_modes
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.vertical_energy
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.vertical_turning_radius
+- FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.modal_turning_radius_bound
+```
+
+- **`checks.symbol`**: **PASS**. All 23/23 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs.
+- **`checks.premises`**: **PASS**. `condon_factorization` (`FranckCondon.lean:63-68`) now requires explicit electronic integrability `hel : Integrable (fun r => conj (φf r) * μ r * φi r) ρ` and proves Fubini factorization via `MeasureTheory.integral_prod` and `hel.mul_prod`, eliminating vacuous Bochner `0 = 0` totalization; `condon_probability` (`:70-81`) preserves its unconditional norm-squared API while explicitly documenting that physical transition-probability interpretations pair with `hel`.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` strengthened `condon_factorization` with explicit electronic integrability and narrowed `FranckCondon.lean` and `formalization.yaml` to harmonic turning-radius bounds rather than a continuum reflection-principle density map; both independent reviewers (`Gemini 4 Neon` and `GPT-6.2-Astra`) verified `verified_faithful` with zero blocking defects.
+- **`boundaries`**: Covers Born–Oppenheimer Condon transitions from the initial vibrational ground state ($v_i = 0$) between two 1D equal-frequency displaced harmonic potentials, excluding finite-temperature hot bands, frequency mismatch (squeezing), Duschinsky rotation, non-Condon Herzberg–Teller coupling, and continuum dissociative reflection.
+- **`evidence`**: Catalog entry `M5-W21-FranckCondon` (`Franck-Condon factors, vertical transitions and harmonic turning-point bounds`, domain `SpectroscopyAndPhotochemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.FranckCondon \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.condon_factorization FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.condon_probability FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.factor_sum_rule \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacement_sq FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.huangRhys_nonneg FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.ladderCoeff_eq \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_norm FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_coeff FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displacedVacuum_lowering \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.numberState_norm FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.numberState_eigenenergy FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.initialLowering_eq \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.initialLowering_vacuum FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.displaced_oscillator_poisson FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_sum \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_mean FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.groundFactor_variance FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.mode_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.floor_is_mode FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.integer_modes FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.vertical_energy \
+  FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.vertical_turning_radius FormalChem.SpectroscopyAndPhotochemistry.FranckCondon.modal_turning_radius_bound
+```
+
+### SA-M5-W21-StochasticSimulation-v2
+
+```yaml
+record_id: SA-M5-W21-StochasticSimulation-v2
+audit_kind: catalog_entry
+entry_id: M5-W21-StochasticSimulation
+module: FormalChem/Kinetics/StochasticSimulation.lean
+watched_files:
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- FormalChem/Kinetics/StochasticSimulation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W21-StochasticSimulation-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 41
+audited_declarations:
+- FormalChem.Kinetics.StochasticSimulation.weights_sum
+- FormalChem.Kinetics.StochasticSimulation.inactive_weight
+- FormalChem.Kinetics.StochasticSimulation.product_survival
+- FormalChem.Kinetics.StochasticSimulation.survival_rate_law
+- FormalChem.Kinetics.StochasticSimulation.waiting_density
+- FormalChem.Kinetics.StochasticSimulation.mean_wait
+- FormalChem.Kinetics.StochasticSimulation.noFiring_probability
+- FormalChem.Kinetics.StochasticSimulation.race_joint_law
+- FormalChem.Kinetics.StochasticSimulation.winner_probability
+- FormalChem.Kinetics.StochasticSimulation.race_independent
+- FormalChem.Kinetics.StochasticSimulation.nextTime_law
+- FormalChem.Kinetics.StochasticSimulation.nextTime_is_minimum
+- FormalChem.Kinetics.StochasticSimulation.joint_density_factorization
+- FormalChem.Kinetics.StochasticSimulation.race_joint_density
+- FormalChem.Kinetics.StochasticSimulation.exponential_mean
+- FormalChem.Kinetics.StochasticSimulation.nextTime_mean
+- FormalChem.Kinetics.StochasticSimulation.uniform_channel
+- FormalChem.Kinetics.StochasticSimulation.uniform_wait
+- FormalChem.Kinetics.StochasticSimulation.direct_method_rectangle
+- FormalChem.Kinetics.StochasticSimulation.channelBin_unique
+- FormalChem.Kinetics.StochasticSimulation.inverse_wait_law
+- FormalChem.Kinetics.StochasticSimulation.direct_eq_race
+- FormalChem.Kinetics.StochasticSimulation.generator_off_diagonal
+- FormalChem.Kinetics.StochasticSimulation.generator_row_sum
+- FormalChem.Kinetics.StochasticSimulation.generator_diagonal
+- FormalChem.Kinetics.StochasticSimulation.firstJump_normalized
+- FormalChem.Kinetics.StochasticSimulation.firstJump_iff_transition
+- FormalChem.Kinetics.StochasticSimulation.firstJump_iff_forward
+- FormalChem.Kinetics.StochasticSimulation.cme_derivative
+- FormalChem.Kinetics.StochasticSimulation.cme_unique
+- FormalChem.Kinetics.StochasticSimulation.cme_from_state
+- FormalChem.Kinetics.StochasticSimulation.renewStep_uniform_draws
+- FormalChem.Kinetics.StochasticSimulation.transition_firstJump
+- FormalChem.Kinetics.StochasticSimulation.finiteHistories_converge
+- FormalChem.Kinetics.StochasticSimulation.transition_nonneg
+- FormalChem.Kinetics.StochasticSimulation.transition_row_sum
+- FormalChem.Kinetics.StochasticSimulation.empirical_moments
+- FormalChem.Kinetics.StochasticSimulation.empirical_chebyshev
+- FormalChem.Kinetics.StochasticSimulation.empirical_convergence
+- FormalChem.Kinetics.StochasticSimulation.gillespie_empirical_moments
+- FormalChem.Kinetics.StochasticSimulation.gillespie_empirical_limit
+```
+
+- **`checks.symbol`**: **PASS**. All 41/41 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (State the finite-state-space requirement (`StochasticSimulation.lean:475`) explicitly in `formalization.yaml:7860` (excluding unbounded birth reactions such as `empty -> A`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers well-mixed Markov jump processes with finite reaction sets and arbitrary nonnegative propensities, restricted to finite state spaces (`[Fintype S]`) for the matrix-exponential CME and empirical endpoint-law convergence; infinite-state non-explosive count networks, explicit combinatorial mass-action propensity formulas, time-dependent propensities, and delays are excluded.
+- **`evidence`**: Catalog entry `M5-W21-StochasticSimulation` (`Gillespie stochastic simulation algorithm and the chemical master equation`, domain `Kinetics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.StochasticSimulation \
+  FormalChem.Kinetics.StochasticSimulation.weights_sum FormalChem.Kinetics.StochasticSimulation.inactive_weight FormalChem.Kinetics.StochasticSimulation.product_survival \
+  FormalChem.Kinetics.StochasticSimulation.survival_rate_law FormalChem.Kinetics.StochasticSimulation.waiting_density FormalChem.Kinetics.StochasticSimulation.mean_wait \
+  FormalChem.Kinetics.StochasticSimulation.noFiring_probability FormalChem.Kinetics.StochasticSimulation.race_joint_law FormalChem.Kinetics.StochasticSimulation.winner_probability \
+  FormalChem.Kinetics.StochasticSimulation.race_independent FormalChem.Kinetics.StochasticSimulation.nextTime_law FormalChem.Kinetics.StochasticSimulation.nextTime_is_minimum \
+  FormalChem.Kinetics.StochasticSimulation.joint_density_factorization FormalChem.Kinetics.StochasticSimulation.race_joint_density FormalChem.Kinetics.StochasticSimulation.exponential_mean \
+  FormalChem.Kinetics.StochasticSimulation.nextTime_mean FormalChem.Kinetics.StochasticSimulation.uniform_channel FormalChem.Kinetics.StochasticSimulation.uniform_wait \
+  FormalChem.Kinetics.StochasticSimulation.direct_method_rectangle FormalChem.Kinetics.StochasticSimulation.channelBin_unique FormalChem.Kinetics.StochasticSimulation.inverse_wait_law \
+  FormalChem.Kinetics.StochasticSimulation.direct_eq_race FormalChem.Kinetics.StochasticSimulation.generator_off_diagonal FormalChem.Kinetics.StochasticSimulation.generator_row_sum \
+  FormalChem.Kinetics.StochasticSimulation.generator_diagonal FormalChem.Kinetics.StochasticSimulation.firstJump_normalized FormalChem.Kinetics.StochasticSimulation.firstJump_iff_transition \
+  FormalChem.Kinetics.StochasticSimulation.firstJump_iff_forward FormalChem.Kinetics.StochasticSimulation.cme_derivative FormalChem.Kinetics.StochasticSimulation.cme_unique \
+  FormalChem.Kinetics.StochasticSimulation.cme_from_state FormalChem.Kinetics.StochasticSimulation.renewStep_uniform_draws FormalChem.Kinetics.StochasticSimulation.transition_firstJump \
+  FormalChem.Kinetics.StochasticSimulation.finiteHistories_converge FormalChem.Kinetics.StochasticSimulation.transition_nonneg FormalChem.Kinetics.StochasticSimulation.transition_row_sum \
+  FormalChem.Kinetics.StochasticSimulation.empirical_moments FormalChem.Kinetics.StochasticSimulation.empirical_chebyshev FormalChem.Kinetics.StochasticSimulation.empirical_convergence \
+  FormalChem.Kinetics.StochasticSimulation.gillespie_empirical_moments FormalChem.Kinetics.StochasticSimulation.gillespie_empirical_limit
+```
+
+### SA-M5-W21-HartmanGrobman-v2
+
+```yaml
+record_id: SA-M5-W21-HartmanGrobman-v2
+audit_kind: catalog_entry
+entry_id: M5-W21-HartmanGrobman
+module: FormalChem/Dynamics/HartmanGrobman.lean
+watched_files:
+- Chemlib/Dynamics/LinearSystems.lean
+- FormalChem/Dynamics/HartmanGrobman.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W21-HartmanGrobman-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 19
+audited_declarations:
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.symm
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.trans
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.image_orbit
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.equilibrium_iff
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.returnTime_iff
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.leastPeriod_iff
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.positiveElapsedTime
+- FormalChem.Dynamics.HartmanGrobman.Conjugates.image_limitSet
+- FormalChem.Dynamics.HartmanGrobman.conjugate_scalarDecay
+- FormalChem.Dynamics.HartmanGrobman.conjugate_of_contracts
+- FormalChem.Dynamics.HartmanGrobman.conjugate_of_split_dimensions
+- FormalChem.Dynamics.HartmanGrobman.existsUnique_bounded_semiconjugacy
+- FormalChem.Dynamics.HartmanGrobman.discrete_conjugacy
+- FormalChem.Dynamics.HartmanGrobman.discrete_conjugacy_of_small_lipschitz
+- FormalChem.Dynamics.HartmanGrobman.flow_conjugacy
+- FormalChem.Dynamics.HartmanGrobman.bounded_cutoff
+- FormalChem.Dynamics.HartmanGrobman.noninjective_perturbation
+- FormalChem.Dynamics.HartmanGrobman.local_discrete_conjugacy
+- FormalChem.Dynamics.HartmanGrobman.local_flow_conjugacy
+```
+
+- **`checks.symbol`**: **PASS**. All 19/19 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Qualify `formalization.yaml` notes to state the explicit norm-contraction / dichotomy-constant hypothesis (`HartmanGrobman.lean:111`), which is stronger than spectral hyperbolicity in an arbitrary norm); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Proves local `C⁰` (topological, time-preserving) conjugacy for `C¹` finite-dimensional vector fields at the origin whose linearization is given in block-diagonal adapted-norm hyperbolic splitting coordinates. Excludes nonhyperbolic equilibria, conjugacy differentiability, and construction of adapted norms from arbitrary hyperbolic matrices.
+- **`evidence`**: Catalog entry `M5-W21-HartmanGrobman` (`Hartman-Grobman linearization theorem`, domain `Dynamics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.HartmanGrobman \
+  FormalChem.Dynamics.HartmanGrobman.Conjugates.symm FormalChem.Dynamics.HartmanGrobman.Conjugates.trans FormalChem.Dynamics.HartmanGrobman.Conjugates.image_orbit \
+  FormalChem.Dynamics.HartmanGrobman.Conjugates.equilibrium_iff FormalChem.Dynamics.HartmanGrobman.Conjugates.returnTime_iff FormalChem.Dynamics.HartmanGrobman.Conjugates.leastPeriod_iff \
+  FormalChem.Dynamics.HartmanGrobman.Conjugates.positiveElapsedTime FormalChem.Dynamics.HartmanGrobman.Conjugates.image_limitSet FormalChem.Dynamics.HartmanGrobman.conjugate_scalarDecay \
+  FormalChem.Dynamics.HartmanGrobman.conjugate_of_contracts FormalChem.Dynamics.HartmanGrobman.conjugate_of_split_dimensions FormalChem.Dynamics.HartmanGrobman.existsUnique_bounded_semiconjugacy \
+  FormalChem.Dynamics.HartmanGrobman.discrete_conjugacy FormalChem.Dynamics.HartmanGrobman.discrete_conjugacy_of_small_lipschitz FormalChem.Dynamics.HartmanGrobman.flow_conjugacy \
+  FormalChem.Dynamics.HartmanGrobman.bounded_cutoff FormalChem.Dynamics.HartmanGrobman.noninjective_perturbation FormalChem.Dynamics.HartmanGrobman.local_discrete_conjugacy \
+  FormalChem.Dynamics.HartmanGrobman.local_flow_conjugacy
+```
+
+### SA-M5-W22-CollatzWielandt-v2
+
+```yaml
+record_id: SA-M5-W22-CollatzWielandt-v2
+audit_kind: catalog_entry
+entry_id: M5-W22-CollatzWielandt
+module: FormalChem/Foundations/CollatzWielandt.lean
+watched_files:
+- Chemlib/Foundations/PerronFrobenius.lean
+- FormalChem/Foundations/CollatzWielandt.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W22-CollatzWielandt-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 9
+audited_declarations:
+- FormalChem.Foundations.CollatzWielandt.inf_maxQuotient_eq_radius
+- FormalChem.Foundations.CollatzWielandt.quotient_bounds
+- FormalChem.Foundations.CollatzWielandt.isGreatest_supportMinQuotient
+- FormalChem.Foundations.CollatzWielandt.sup_supportMinQuotient_eq_radius
+- FormalChem.Foundations.CollatzWielandt.positive_eigenvector_eq_radius
+- FormalChem.Foundations.CollatzWielandt.positive_eigenvector_extrema
+- FormalChem.Foundations.CollatzWielandt.irreducible_attainment
+- FormalChem.Foundations.CollatzWielandt.irreducible_quotient_formulas
+- FormalChem.Foundations.CollatzWielandt.diagonal_counterexample
+```
+
+- **`checks.symbol`**: **PASS**. All 9/9 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Add 'positive-order' (`Nonempty` index set) to `formalization.yaml:8201` and `CollatzWielandt.lean:3-8` (the empty matrix has no nonzero nonnegative test vector)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers finite nonempty entrywise nonnegative real matrices and their complex spectral radius; infinite-dimensional positive operators (Krein–Rutman theory) and matrices with negative entries are outside scope.
+- **`evidence`**: Catalog entry `M5-W22-CollatzWielandt` (`Collatz-Wielandt formula and spectral radius bounds`, domain `Foundations`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.CollatzWielandt \
+  FormalChem.Foundations.CollatzWielandt.inf_maxQuotient_eq_radius FormalChem.Foundations.CollatzWielandt.quotient_bounds FormalChem.Foundations.CollatzWielandt.isGreatest_supportMinQuotient \
+  FormalChem.Foundations.CollatzWielandt.sup_supportMinQuotient_eq_radius FormalChem.Foundations.CollatzWielandt.positive_eigenvector_eq_radius FormalChem.Foundations.CollatzWielandt.positive_eigenvector_extrema \
+  FormalChem.Foundations.CollatzWielandt.irreducible_attainment FormalChem.Foundations.CollatzWielandt.irreducible_quotient_formulas FormalChem.Foundations.CollatzWielandt.diagonal_counterexample
+```
+
+### SA-M5-W23-EnsembleEquivalence-v2
+
+```yaml
+record_id: SA-M5-W23-EnsembleEquivalence-v2
+audit_kind: catalog_entry
+entry_id: M5-W23-EnsembleEquivalence
+module: FormalChem/StatisticalMechanics/EnsembleEquivalence.lean
+watched_files:
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/StatisticalMechanics/EnsembleEquivalence.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W23-EnsembleEquivalence-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 32
+audited_declarations:
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.logPartition_hasDerivAt
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.meanEnergy_hasDerivAt
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.logPartition_second_deriv
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.fluctuation_heatCapacity
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.partition_product
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.meanEnergy_product
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.variance_product
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.relative_width
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.relative_width_tendsto
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.chebyshev_density
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.chebyshev_tendsto
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.canonical_entropy_formula
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.canonical_entropy_density
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.free_energy_density
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.heat_capacity_density
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.legendre_bound
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.shellEntropy_legendre_bound
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.exists_dominant_level
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.polynomial_log_density
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.saddle_entropy_tendsto
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.partition_by_shells
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.exists_saddle_entropy_limit
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.entropy_slope_at_contact
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.legendre_heat_capacity
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.single_phase_equivalence
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_entropy_limit
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_shell_entropy
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_legendre_duality
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_canonical_entropy
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_ensemble_equivalence
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_free_energy
+- FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_heat_capacity
+```
+
+- **`checks.symbol`**: **PASS**. All 32/32 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Add the explicit spectral-counting / density-of-states regularity hypothesis (`EnsembleEquivalence.lean:430-437`) to `formalization.yaml:8755` (short-range interactions alone allow single-state energy shells with zero microcanonical entropy)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Applies to sequences of finite-state systems whose limiting canonical pressure exists, is differentiable at the target inverse temperature (excluding first-order phase coexistence), and has subexponentially many distinct energy levels; excludes long-range non-additive interactions and phase-coexistence kinks.
+- **`evidence`**: Catalog entry `M5-W23-EnsembleEquivalence` (`Equivalence of microcanonical and canonical ensembles`, domain `StatisticalMechanics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.EnsembleEquivalence \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.logPartition_hasDerivAt FormalChem.StatisticalMechanics.EnsembleEquivalence.meanEnergy_hasDerivAt FormalChem.StatisticalMechanics.EnsembleEquivalence.logPartition_second_deriv \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.fluctuation_heatCapacity FormalChem.StatisticalMechanics.EnsembleEquivalence.partition_product FormalChem.StatisticalMechanics.EnsembleEquivalence.meanEnergy_product \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.variance_product FormalChem.StatisticalMechanics.EnsembleEquivalence.relative_width FormalChem.StatisticalMechanics.EnsembleEquivalence.relative_width_tendsto \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.chebyshev_density FormalChem.StatisticalMechanics.EnsembleEquivalence.chebyshev_tendsto FormalChem.StatisticalMechanics.EnsembleEquivalence.canonical_entropy_formula \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.canonical_entropy_density FormalChem.StatisticalMechanics.EnsembleEquivalence.free_energy_density FormalChem.StatisticalMechanics.EnsembleEquivalence.heat_capacity_density \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.legendre_bound FormalChem.StatisticalMechanics.EnsembleEquivalence.shellEntropy_legendre_bound FormalChem.StatisticalMechanics.EnsembleEquivalence.exists_dominant_level \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.polynomial_log_density FormalChem.StatisticalMechanics.EnsembleEquivalence.saddle_entropy_tendsto FormalChem.StatisticalMechanics.EnsembleEquivalence.partition_by_shells \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.exists_saddle_entropy_limit FormalChem.StatisticalMechanics.EnsembleEquivalence.entropy_slope_at_contact FormalChem.StatisticalMechanics.EnsembleEquivalence.legendre_heat_capacity \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.single_phase_equivalence FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_entropy_limit FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_shell_entropy \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_legendre_duality FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_canonical_entropy FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_ensemble_equivalence \
+  FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_free_energy FormalChem.StatisticalMechanics.EnsembleEquivalence.binary_heat_capacity
+```
+
+### SA-M5-W24-TikhonovReduction-v2
+
+```yaml
+record_id: SA-M5-W24-TikhonovReduction-v2
+audit_kind: catalog_entry
+entry_id: M5-W24-TikhonovReduction
+module: FormalChem/Dynamics/TikhonovReduction.lean
+watched_files:
+- Chemlib/Dynamics/LinearSystems.lean
+- FormalChem/Dynamics/TikhonovReduction.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W24-TikhonovReduction-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.Dynamics.TikhonovReduction.Model.root_iff
+- FormalChem.Dynamics.TikhonovReduction.Model.reduced_iff
+- FormalChem.Dynamics.TikhonovReduction.Model.frozen_exponential
+- FormalChem.Dynamics.TikhonovReduction.Model.fast_energy_bound
+- FormalChem.Dynamics.TikhonovReduction.Model.fast_bound
+- FormalChem.Dynamics.TikhonovReduction.Model.slow_bound
+- FormalChem.Dynamics.TikhonovReduction.Model.slow_sup_bound
+- FormalChem.Dynamics.TikhonovReduction.Model.fast_reduced_bound
+- FormalChem.Dynamics.TikhonovReduction.Model.uniform_convergence
+- FormalChem.Dynamics.TikhonovReduction.Model.sup_convergence
+- FormalChem.Dynamics.TikhonovReduction.Model.logarithmic_layer
+- FormalChem.Dynamics.TikhonovReduction.Model.prepared_bound
+- FormalChem.Dynamics.TikhonovReduction.Model.fixed_tolerance_layer
+- FormalChem.Dynamics.TikhonovReduction.matrix_dissipative
+- FormalChem.Dynamics.TikhonovReduction.generator_action
+- FormalChem.Dynamics.TikhonovReduction.generator_hurwitz
+- FormalChem.Dynamics.TikhonovReduction.generator_lyapunov
+- FormalChem.Dynamics.TikhonovReduction.relaxation_solution
+- FormalChem.Dynamics.TikhonovReduction.relaxation_errors
+- FormalChem.Dynamics.TikhonovReduction.relaxation_convergence
+```
+
+- **`checks.symbol`**: **PASS**. All 20/20 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Explicitly state the uniform positive dissipation constant `alpha > 0` (`TikhonovReduction.lean:50`) in catalog/module notes (isolated asymptotically stable roots such as `g(y) = -y^3` do not satisfy a uniform linear dissipation bound)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Quantitative finite-interval `[0, T]` singular perturbation bounds under a supplied tube-uniform coercive quadratic Lyapunov metric `J`, dissipativity/drift/coupling bounds, and existing full/reduced solutions. Excludes local eigenvalue-to-Lyapunov construction along non-uniform fast basins, infinite-horizon `O(1/ε)` timescales, and nonstandard analysis formulations.
+- **`evidence`**: Catalog entry `M5-W24-TikhonovReduction` (`Tikhonov singular perturbation and boundary layers`, domain `Dynamics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.TikhonovReduction \
+  FormalChem.Dynamics.TikhonovReduction.Model.root_iff FormalChem.Dynamics.TikhonovReduction.Model.reduced_iff FormalChem.Dynamics.TikhonovReduction.Model.frozen_exponential \
+  FormalChem.Dynamics.TikhonovReduction.Model.fast_energy_bound FormalChem.Dynamics.TikhonovReduction.Model.fast_bound FormalChem.Dynamics.TikhonovReduction.Model.slow_bound \
+  FormalChem.Dynamics.TikhonovReduction.Model.slow_sup_bound FormalChem.Dynamics.TikhonovReduction.Model.fast_reduced_bound FormalChem.Dynamics.TikhonovReduction.Model.uniform_convergence \
+  FormalChem.Dynamics.TikhonovReduction.Model.sup_convergence FormalChem.Dynamics.TikhonovReduction.Model.logarithmic_layer FormalChem.Dynamics.TikhonovReduction.Model.prepared_bound \
+  FormalChem.Dynamics.TikhonovReduction.Model.fixed_tolerance_layer FormalChem.Dynamics.TikhonovReduction.matrix_dissipative FormalChem.Dynamics.TikhonovReduction.generator_action \
+  FormalChem.Dynamics.TikhonovReduction.generator_hurwitz FormalChem.Dynamics.TikhonovReduction.generator_lyapunov FormalChem.Dynamics.TikhonovReduction.relaxation_solution \
+  FormalChem.Dynamics.TikhonovReduction.relaxation_errors FormalChem.Dynamics.TikhonovReduction.relaxation_convergence
+```
+
+### SA-M5-W24-KohlrauschConductivity-v2
+
+```yaml
+record_id: SA-M5-W24-KohlrauschConductivity-v2
+audit_kind: catalog_entry
+entry_id: M5-W24-KohlrauschConductivity
+module: FormalChem/Electrochemistry/KohlrauschConductivity.lean
+watched_files:
+- Chemlib/Electrochemistry/DebyeHuckelActivity.lean
+- FormalChem/Electrochemistry/KohlrauschConductivity.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W24-KohlrauschConductivity-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.Electrochemistry.KohlrauschConductivity.conductivity_div_concentration
+- FormalChem.Electrochemistry.KohlrauschConductivity.independent_migration
+- FormalChem.Electrochemistry.KohlrauschConductivity.binary_independent_migration
+- FormalChem.Electrochemistry.KohlrauschConductivity.weak_electrolyte_difference
+- FormalChem.Electrochemistry.KohlrauschConductivity.transport_number_tendsto
+- FormalChem.Electrochemistry.KohlrauschConductivity.limiting_transport_numbers_sum
+- FormalChem.Electrochemistry.KohlrauschConductivity.screening_along_dilution
+- FormalChem.Electrochemistry.KohlrauschConductivity.molarSum_corrected
+- FormalChem.Electrochemistry.KohlrauschConductivity.debye_huckel_onsager
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsagerLine_hasDerivAt
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsagerConductivity_hasDerivAt
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsager_slopes_neg
+- FormalChem.Electrochemistry.KohlrauschConductivity.slope_from_ionic_parameters
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsager_physical_bounds
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsagerLine_strictAntiOn
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsagerConductivity_strictAntiOn
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsager_ratio_tendsto
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsager_normalized_decrement
+```
+
+- **`checks.symbol`**: **PASS**. All 18/18 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Update `formalization.yaml:9179` notes to match `KohlrauschConductivity.lean:7-12`: Onsager slope coefficients `A, B` are built from supplied linear-response inputs `a_i, b` and Debye-Huckel `K`, without explicit solvent dielectric/viscosity formulas); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Dilute strong electrolyte with independent-migration infinite-dilution limit and first-order phenomenological relaxation and electrophoretic responses linear in the inverse Debye length `κ ∝ √c`; excludes ion association, solvation changes, high-field (Wien) effects, and hydrodynamic (Stokes/viscosity) derivation of `A` and `B`.
+- **`evidence`**: Catalog entry `M5-W24-KohlrauschConductivity` (`Kohlrausch law and the Debye-Huckel-Onsager limiting law`, domain `Electrochemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Electrochemistry.KohlrauschConductivity \
+  FormalChem.Electrochemistry.KohlrauschConductivity.conductivity_div_concentration FormalChem.Electrochemistry.KohlrauschConductivity.independent_migration FormalChem.Electrochemistry.KohlrauschConductivity.binary_independent_migration \
+  FormalChem.Electrochemistry.KohlrauschConductivity.weak_electrolyte_difference FormalChem.Electrochemistry.KohlrauschConductivity.transport_number_tendsto FormalChem.Electrochemistry.KohlrauschConductivity.limiting_transport_numbers_sum \
+  FormalChem.Electrochemistry.KohlrauschConductivity.screening_along_dilution FormalChem.Electrochemistry.KohlrauschConductivity.molarSum_corrected FormalChem.Electrochemistry.KohlrauschConductivity.debye_huckel_onsager \
+  FormalChem.Electrochemistry.KohlrauschConductivity.onsagerLine_hasDerivAt FormalChem.Electrochemistry.KohlrauschConductivity.onsagerConductivity_hasDerivAt FormalChem.Electrochemistry.KohlrauschConductivity.onsager_slopes_neg \
+  FormalChem.Electrochemistry.KohlrauschConductivity.slope_from_ionic_parameters FormalChem.Electrochemistry.KohlrauschConductivity.onsager_physical_bounds FormalChem.Electrochemistry.KohlrauschConductivity.onsagerLine_strictAntiOn \
+  FormalChem.Electrochemistry.KohlrauschConductivity.onsagerConductivity_strictAntiOn FormalChem.Electrochemistry.KohlrauschConductivity.onsager_ratio_tendsto FormalChem.Electrochemistry.KohlrauschConductivity.onsager_normalized_decrement
+```
+
+### SA-M5-W24-LogarithmicNorm-v2
+
+```yaml
+record_id: SA-M5-W24-LogarithmicNorm-v2
+audit_kind: catalog_entry
+entry_id: M5-W24-LogarithmicNorm
+module: FormalChem/Foundations/LogarithmicNorm.lean
+watched_files:
+- FormalChem/Foundations/Gershgorin.lean
+- FormalChem/Foundations/LogarithmicNorm.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W24-LogarithmicNorm-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.Foundations.LogarithmicNorm.tendsto_measure
+- FormalChem.Foundations.LogarithmicNorm.abs_measure_le
+- FormalChem.Foundations.LogarithmicNorm.measure_smul
+- FormalChem.Foundations.LogarithmicNorm.measure_add_le
+- FormalChem.Foundations.LogarithmicNorm.measure_scalar_one
+- FormalChem.Foundations.LogarithmicNorm.measure_add_scalar_one
+- FormalChem.Foundations.LogarithmicNorm.solution_upper
+- FormalChem.Foundations.LogarithmicNorm.solution_lower
+- FormalChem.Foundations.LogarithmicNorm.norm_exp_le
+- FormalChem.Foundations.LogarithmicNorm.strict_contraction
+- FormalChem.Foundations.LogarithmicNorm.solution_tendsto_zero
+- FormalChem.Foundations.LogarithmicNorm.eigenvalue_re_le
+- FormalChem.Foundations.LogarithmicNorm.euler_norm_sq
+- FormalChem.Foundations.LogarithmicNorm.measure_eq_rayleigh
+- FormalChem.Foundations.LogarithmicNorm.measure_isGreatest_symmetricPart
+- FormalChem.Foundations.LogarithmicNorm.measure_linfty
+- FormalChem.Foundations.LogarithmicNorm.measure_l1
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Add 'nontrivial' to `LogarithmicNorm.lean:158` (`Nontrivial E` is required at `:160` because `norm(I) = 0` on the zero space)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers continuous-time linear evolution in real normed algebras/Banach spaces, Euclidean/Hilbert Rayleigh formulas, and finite real matrices under the $\ell^\infty$ operator norm (with $\ell^1$ routed via transpose under $\ell^\infty$); nonlinear stability, nonnormal sharpness, and direct $\ell^1 \to \ell^1$ operator-norm duality are outside scope.
+- **`evidence`**: Catalog entry `M5-W24-LogarithmicNorm` (`Logarithmic norm bounds for linear evolution`, domain `Foundations`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.LogarithmicNorm \
+  FormalChem.Foundations.LogarithmicNorm.tendsto_measure FormalChem.Foundations.LogarithmicNorm.abs_measure_le FormalChem.Foundations.LogarithmicNorm.measure_smul \
+  FormalChem.Foundations.LogarithmicNorm.measure_add_le FormalChem.Foundations.LogarithmicNorm.measure_scalar_one FormalChem.Foundations.LogarithmicNorm.measure_add_scalar_one \
+  FormalChem.Foundations.LogarithmicNorm.solution_upper FormalChem.Foundations.LogarithmicNorm.solution_lower FormalChem.Foundations.LogarithmicNorm.norm_exp_le \
+  FormalChem.Foundations.LogarithmicNorm.strict_contraction FormalChem.Foundations.LogarithmicNorm.solution_tendsto_zero FormalChem.Foundations.LogarithmicNorm.eigenvalue_re_le \
+  FormalChem.Foundations.LogarithmicNorm.euler_norm_sq FormalChem.Foundations.LogarithmicNorm.measure_eq_rayleigh FormalChem.Foundations.LogarithmicNorm.measure_isGreatest_symmetricPart \
+  FormalChem.Foundations.LogarithmicNorm.measure_linfty FormalChem.Foundations.LogarithmicNorm.measure_l1
+```
+
+### SA-M5-W24-KramersEscape-v2
+
+```yaml
+record_id: SA-M5-W24-KramersEscape-v2
+audit_kind: catalog_entry
+entry_id: M5-W24-KramersEscape
+module: FormalChem/Kinetics/KramersEscape.lean
+watched_files:
+- Chemlib/Kinetics/DiffusionControlled.lean
+- FormalChem/Kinetics/KramersEscape.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W24-KramersEscape-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 27
+audited_declarations:
+- FormalChem.Kinetics.KramersEscape.langevin_mode_iff
+- FormalChem.Kinetics.KramersEscape.unstableMode_unique
+- FormalChem.Kinetics.KramersEscape.transmission_formula
+- FormalChem.Kinetics.KramersEscape.transmission_strictAnti
+- FormalChem.Kinetics.KramersEscape.transmission_bounds
+- FormalChem.Kinetics.KramersEscape.spatialRate_weak_limit
+- FormalChem.Kinetics.KramersEscape.spatialRate_strong_limit
+- FormalChem.Kinetics.KramersEscape.spatialRate_overdamped_ratio
+- FormalChem.Kinetics.KramersEscape.spatialRate_to_smoluchowski
+- FormalChem.Kinetics.KramersEscape.energyRate_linear
+- FormalChem.Kinetics.KramersEscape.energyRate_hasDerivAt
+- FormalChem.Kinetics.KramersEscape.energyRate_strictMono
+- FormalChem.Kinetics.KramersEscape.energyRate_weak_limit
+- FormalChem.Kinetics.KramersEscape.escapeRate_product
+- FormalChem.Kinetics.KramersEscape.escapeRate_resistances
+- FormalChem.Kinetics.KramersEscape.escapeRate_bounds
+- FormalChem.Kinetics.KramersEscape.escapeRate_weak_limits
+- FormalChem.Kinetics.KramersEscape.escapeRate_strong_limits
+- FormalChem.Kinetics.KramersEscape.overdampedBridge_resistances
+- FormalChem.Kinetics.KramersEscape.overdampedBridge_product_bounds
+- FormalChem.Kinetics.KramersEscape.overdampedBridge_limits
+- FormalChem.Kinetics.KramersEscape.turnoverAt_unique
+- FormalChem.Kinetics.KramersEscape.overdampedBridge_turnover
+- FormalChem.Kinetics.KramersEscape.escapeRate_turnover
+- FormalChem.Kinetics.KramersEscape.overdampedPeak_eq
+- FormalChem.Kinetics.KramersEscape.escapeRate_peak_gt_overdamped
+- FormalChem.Kinetics.KramersEscape.escapeRate_turnover_gt_overdamped
+```
+
+- **`checks.symbol`**: **PASS**. All 27/27 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Align `formalization.yaml:9298` and `KramersEscape.lean:490-493` with `:11,20`: the turnover rate is a postulated series interpolation (harmonic combination), not an exact escape rate derived from Langevin dynamics); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Encodes classical 1D harmonic-well / inverted-parabolic-barrier Kramers formulas with phenomenological harmonic-mean (series-resistance) turnover interpolation; full Fokker–Planck PDE derivation, high-barrier asymptotic error bounds (`ΔU/kT → ∞`), anharmonicity, memory friction (Grote–Hynes), and quantum tunneling are excluded.
+- **`evidence`**: Catalog entry `M5-W24-KramersEscape` (`Kramers escape rate and the friction turnover`, domain `Kinetics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.KramersEscape \
+  FormalChem.Kinetics.KramersEscape.langevin_mode_iff FormalChem.Kinetics.KramersEscape.unstableMode_unique FormalChem.Kinetics.KramersEscape.transmission_formula \
+  FormalChem.Kinetics.KramersEscape.transmission_strictAnti FormalChem.Kinetics.KramersEscape.transmission_bounds FormalChem.Kinetics.KramersEscape.spatialRate_weak_limit \
+  FormalChem.Kinetics.KramersEscape.spatialRate_strong_limit FormalChem.Kinetics.KramersEscape.spatialRate_overdamped_ratio FormalChem.Kinetics.KramersEscape.spatialRate_to_smoluchowski \
+  FormalChem.Kinetics.KramersEscape.energyRate_linear FormalChem.Kinetics.KramersEscape.energyRate_hasDerivAt FormalChem.Kinetics.KramersEscape.energyRate_strictMono \
+  FormalChem.Kinetics.KramersEscape.energyRate_weak_limit FormalChem.Kinetics.KramersEscape.escapeRate_product FormalChem.Kinetics.KramersEscape.escapeRate_resistances \
+  FormalChem.Kinetics.KramersEscape.escapeRate_bounds FormalChem.Kinetics.KramersEscape.escapeRate_weak_limits FormalChem.Kinetics.KramersEscape.escapeRate_strong_limits \
+  FormalChem.Kinetics.KramersEscape.overdampedBridge_resistances FormalChem.Kinetics.KramersEscape.overdampedBridge_product_bounds FormalChem.Kinetics.KramersEscape.overdampedBridge_limits \
+  FormalChem.Kinetics.KramersEscape.turnoverAt_unique FormalChem.Kinetics.KramersEscape.overdampedBridge_turnover FormalChem.Kinetics.KramersEscape.escapeRate_turnover \
+  FormalChem.Kinetics.KramersEscape.overdampedPeak_eq FormalChem.Kinetics.KramersEscape.escapeRate_peak_gt_overdamped FormalChem.Kinetics.KramersEscape.escapeRate_turnover_gt_overdamped
+```
+
+### SA-M5-W25-LaserGain-v2
+
+```yaml
+record_id: SA-M5-W25-LaserGain-v2
+audit_kind: catalog_entry
+entry_id: M5-W25-LaserGain
+module: FormalChem/SpectroscopyAndPhotochemistry/LaserGain.lean
+watched_files:
+- Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean
+- FormalChem/SpectroscopyAndPhotochemistry/LaserGain.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W25-LaserGain-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 33
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.GainMedium.crossSection_pos
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.GainMedium.netStimulatedRate_eq
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_hasDerivAt
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_unique
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_gt_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_eq_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_lt_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.amplification_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.transparency_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.absorption_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.thermal_no_inversion
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.thresholdGain_pos
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.roundTripGain_eq_one_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.roundTripGain_gt_one_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.gain_above_threshold_iff
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.ssInversion_eq
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_from_inversion
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_zero
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_half
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_strictAntiOn
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_tendsto_zero
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.photonFlux_zero
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_eq
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_strictMono
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_pos
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.gain_clamping
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_rest
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.below_threshold_sat_lt
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.below_threshold_flux_neg
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.below_threshold_unique_rest
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.above_threshold_unique_rest
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.above_threshold_flux_pos
+- FormalChem.SpectroscopyAndPhotochemistry.LaserGain.above_threshold_flux_neg
+```
+
+- **`checks.symbol`**: **PASS**. All 33/33 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Qualify 'globally attracting' in `LaserGain.lean:34,424,460`: the positive equilibrium is unique and attracting only on `I > 0` (`I = 0` remains a fixed point at `:352`, and `:448,463` establish drift sign only)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Homogeneously broadened two-level (or effective two-level) gain medium in a 1D linear resonator under steady-state gain saturation and spatially uniform mean-field photon flux, excluding spatial hole burning, mode locking, transverse mode structure, and dynamical relaxation oscillations.
+- **`evidence`**: Catalog entry `M5-W25-LaserGain` (`Laser gain, population inversion and the threshold condition`, domain `SpectroscopyAndPhotochemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.LaserGain \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.GainMedium.crossSection_pos FormalChem.SpectroscopyAndPhotochemistry.LaserGain.GainMedium.netStimulatedRate_eq FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_hasDerivAt \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_unique FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_gt_iff FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_eq_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.intensity_lt_iff FormalChem.SpectroscopyAndPhotochemistry.LaserGain.amplification_iff FormalChem.SpectroscopyAndPhotochemistry.LaserGain.transparency_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.absorption_iff FormalChem.SpectroscopyAndPhotochemistry.LaserGain.thermal_no_inversion FormalChem.SpectroscopyAndPhotochemistry.LaserGain.thresholdGain_pos \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.roundTripGain_eq_one_iff FormalChem.SpectroscopyAndPhotochemistry.LaserGain.roundTripGain_gt_one_iff FormalChem.SpectroscopyAndPhotochemistry.LaserGain.gain_above_threshold_iff \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.ssInversion_eq FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_from_inversion FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_zero \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_half FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_strictAntiOn FormalChem.SpectroscopyAndPhotochemistry.LaserGain.saturatedGain_tendsto_zero \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.photonFlux_zero FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_eq FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_strictMono \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_pos FormalChem.SpectroscopyAndPhotochemistry.LaserGain.gain_clamping FormalChem.SpectroscopyAndPhotochemistry.LaserGain.Iss_rest \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.below_threshold_sat_lt FormalChem.SpectroscopyAndPhotochemistry.LaserGain.below_threshold_flux_neg FormalChem.SpectroscopyAndPhotochemistry.LaserGain.below_threshold_unique_rest \
+  FormalChem.SpectroscopyAndPhotochemistry.LaserGain.above_threshold_unique_rest FormalChem.SpectroscopyAndPhotochemistry.LaserGain.above_threshold_flux_pos FormalChem.SpectroscopyAndPhotochemistry.LaserGain.above_threshold_flux_neg
+```
+
+### SA-M5-W25-FermiGas-v2
+
+```yaml
+record_id: SA-M5-W25-FermiGas-v2
+audit_kind: catalog_entry
+entry_id: M5-W25-FermiGas
+module: FormalChem/StatisticalMechanics/FermiGas.lean
+watched_files:
+- Chemlib/StatisticalMechanics/MicrocanonicalEnsemble.lean
+- FormalChem/StatisticalMechanics/FermiGas.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W25-FermiGas-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 31
+audited_declarations:
+- FormalChem.StatisticalMechanics.FermiGas.dosCoeff_pos
+- FormalChem.StatisticalMechanics.FermiGas.dos_eq_sqrt
+- FormalChem.StatisticalMechanics.FermiGas.numberBelow_eq
+- FormalChem.StatisticalMechanics.FermiGas.numberBelow_fermiEnergy
+- FormalChem.StatisticalMechanics.FermiGas.fermiEnergy_pos
+- FormalChem.StatisticalMechanics.FermiGas.fermiEnergy_gs_two
+- FormalChem.StatisticalMechanics.FermiGas.fermiEnergy_strictMonoOn
+- FormalChem.StatisticalMechanics.FermiGas.groundState_shellEntropy_zero
+- FormalChem.StatisticalMechanics.FermiGas.groundEnergy_eq
+- FormalChem.StatisticalMechanics.FermiGas.groundEnergy_eq_three_fifths
+- FormalChem.StatisticalMechanics.FermiGas.pressureAmp_pos
+- FormalChem.StatisticalMechanics.FermiGas.groundEnergyOfVol_eq
+- FormalChem.StatisticalMechanics.FermiGas.degeneracyPressure_eq
+- FormalChem.StatisticalMechanics.FermiGas.degeneracyPressure_pos
+- FormalChem.StatisticalMechanics.FermiGas.degeneracyPressure_eq_density
+- FormalChem.StatisticalMechanics.FermiGas.bulkModulus_eq
+- FormalChem.StatisticalMechanics.FermiGas.bulkModulus_pos
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_pos
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_lt_one
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_mem_Ioo
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_apply_mu
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_symm
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_strictAnti
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_tendsto_one_of_lt
+- FormalChem.StatisticalMechanics.FermiGas.fermiDirac_tendsto_zero_of_gt
+- FormalChem.StatisticalMechanics.FermiGas.sommerfeld_integral
+- FormalChem.StatisticalMechanics.FermiGas.dos_pos
+- FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_hasDerivAt
+- FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_strictMono
+- FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_eq_number_form
+- FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_coeff_eq_sommerfeld
+```
+
+- **`checks.symbol`**: **PASS**. All 31/31 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Narrow `FermiGas.lean:13-29,494,524` docstring: the low-T heat-capacity theorem differentiates a predefined linear ansatz `C_lin = (pi^2/3) k^2 g(E_F) T` rather than deriving `lim_{T->0} C_V(T)/T` from fixed-`N` finite-`T` energy `U(T)`); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers noninteracting 3D spin-degenerate fermions at `T = 0` (exact DOS, Fermi energy, degeneracy pressure, and bulk modulus) together with the Fermi–Dirac distribution, Sommerfeld integral, and closed-form leading-order linear heat capacity; excludes interacting Fermi liquids, superconductivity, and a formal asymptotic derivation of the Sommerfeld expansion of `U(T)`.
+- **`evidence`**: Catalog entry `M5-W25-FermiGas` (`Ideal Fermi gas, Fermi energy and Sommerfeld heat capacity`, domain `StatisticalMechanics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.FermiGas \
+  FormalChem.StatisticalMechanics.FermiGas.dosCoeff_pos FormalChem.StatisticalMechanics.FermiGas.dos_eq_sqrt FormalChem.StatisticalMechanics.FermiGas.numberBelow_eq \
+  FormalChem.StatisticalMechanics.FermiGas.numberBelow_fermiEnergy FormalChem.StatisticalMechanics.FermiGas.fermiEnergy_pos FormalChem.StatisticalMechanics.FermiGas.fermiEnergy_gs_two \
+  FormalChem.StatisticalMechanics.FermiGas.fermiEnergy_strictMonoOn FormalChem.StatisticalMechanics.FermiGas.groundState_shellEntropy_zero FormalChem.StatisticalMechanics.FermiGas.groundEnergy_eq \
+  FormalChem.StatisticalMechanics.FermiGas.groundEnergy_eq_three_fifths FormalChem.StatisticalMechanics.FermiGas.pressureAmp_pos FormalChem.StatisticalMechanics.FermiGas.groundEnergyOfVol_eq \
+  FormalChem.StatisticalMechanics.FermiGas.degeneracyPressure_eq FormalChem.StatisticalMechanics.FermiGas.degeneracyPressure_pos FormalChem.StatisticalMechanics.FermiGas.degeneracyPressure_eq_density \
+  FormalChem.StatisticalMechanics.FermiGas.bulkModulus_eq FormalChem.StatisticalMechanics.FermiGas.bulkModulus_pos FormalChem.StatisticalMechanics.FermiGas.fermiDirac_pos \
+  FormalChem.StatisticalMechanics.FermiGas.fermiDirac_lt_one FormalChem.StatisticalMechanics.FermiGas.fermiDirac_mem_Ioo FormalChem.StatisticalMechanics.FermiGas.fermiDirac_apply_mu \
+  FormalChem.StatisticalMechanics.FermiGas.fermiDirac_symm FormalChem.StatisticalMechanics.FermiGas.fermiDirac_strictAnti FormalChem.StatisticalMechanics.FermiGas.fermiDirac_tendsto_one_of_lt \
+  FormalChem.StatisticalMechanics.FermiGas.fermiDirac_tendsto_zero_of_gt FormalChem.StatisticalMechanics.FermiGas.sommerfeld_integral FormalChem.StatisticalMechanics.FermiGas.dos_pos \
+  FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_hasDerivAt FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_strictMono FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_eq_number_form \
+  FormalChem.StatisticalMechanics.FermiGas.heatCapacityLowT_coeff_eq_sommerfeld
+```
+
+### SA-M5-W25-GibbsAdsorption-v2
+
+```yaml
+record_id: SA-M5-W25-GibbsAdsorption-v2
+audit_kind: catalog_entry
+entry_id: M5-W25-GibbsAdsorption
+module: FormalChem/Thermodynamics/GibbsAdsorption.lean
+watched_files:
+- Chemlib/Thermodynamics/ActivityCoefficients.lean
+- FormalChem/Thermodynamics/GibbsAdsorption.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W25-GibbsAdsorption-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.Thermodynamics.GibbsAdsorption.surface_gibbsDuhem
+- FormalChem.Thermodynamics.GibbsAdsorption.surface_gibbs_adsorption_isotherm
+- FormalChem.Thermodynamics.GibbsAdsorption.single_solute_isotherm
+- FormalChem.Thermodynamics.GibbsAdsorption.relExcess_shift_invariant
+- FormalChem.Thermodynamics.GibbsAdsorption.relExcess_solvent_free
+- FormalChem.Thermodynamics.GibbsAdsorption.exists_solvent_free_surface
+- FormalChem.Thermodynamics.GibbsAdsorption.activity_chemicalPotential_deriv
+- FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_chemicalPotential
+- FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_activity
+- FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_logActivity
+- FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_concentration
+- FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_sign
+- FormalChem.Thermodynamics.GibbsAdsorption.surface_tension_strictAntiOn_of_pos_excess
+- FormalChem.Thermodynamics.GibbsAdsorption.surface_tension_strictMonoOn_of_neg_excess
+- FormalChem.Thermodynamics.GibbsAdsorption.szyszkowski_gibbs_isotherm
+- FormalChem.Thermodynamics.GibbsAdsorption.langmuirExcess_mem_Ioo
+- FormalChem.Thermodynamics.GibbsAdsorption.langmuirExcess_tendsto_atTop
+- FormalChem.Thermodynamics.GibbsAdsorption.szyszkowski_strictAntiOn
+```
+
+- **`checks.symbol`**: **PASS**. All 18/18 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Revise `GibbsAdsorption.lean:19-32` to clarify that `:152-156` takes `g_mu = -Gamma` as a hypothesis and rewrites derivatives/signs rather than deriving the Gibbs adsorption isotherm from surface thermodynamics); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Applies to a planar interface with a Gibbs dividing surface in local equilibrium with bulk phases along a differentiable isothermal path, with single-solute activity/dilute-concentration and Szyszkowski–Langmuir specializations. Curved interfaces (Laplace pressure), micellar aggregation, and surface-elasticity/dynamic adsorption kinetics are excluded.
+- **`evidence`**: Catalog entry `M5-W25-GibbsAdsorption` (`Gibbs adsorption isotherm and surface excess`, domain `Thermodynamics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Thermodynamics.GibbsAdsorption \
+  FormalChem.Thermodynamics.GibbsAdsorption.surface_gibbsDuhem FormalChem.Thermodynamics.GibbsAdsorption.surface_gibbs_adsorption_isotherm FormalChem.Thermodynamics.GibbsAdsorption.single_solute_isotherm \
+  FormalChem.Thermodynamics.GibbsAdsorption.relExcess_shift_invariant FormalChem.Thermodynamics.GibbsAdsorption.relExcess_solvent_free FormalChem.Thermodynamics.GibbsAdsorption.exists_solvent_free_surface \
+  FormalChem.Thermodynamics.GibbsAdsorption.activity_chemicalPotential_deriv FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_chemicalPotential FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_activity \
+  FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_logActivity FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_wrt_concentration FormalChem.Thermodynamics.GibbsAdsorption.surfaceExcess_sign \
+  FormalChem.Thermodynamics.GibbsAdsorption.surface_tension_strictAntiOn_of_pos_excess FormalChem.Thermodynamics.GibbsAdsorption.surface_tension_strictMonoOn_of_neg_excess FormalChem.Thermodynamics.GibbsAdsorption.szyszkowski_gibbs_isotherm \
+  FormalChem.Thermodynamics.GibbsAdsorption.langmuirExcess_mem_Ioo FormalChem.Thermodynamics.GibbsAdsorption.langmuirExcess_tendsto_atTop FormalChem.Thermodynamics.GibbsAdsorption.szyszkowski_strictAntiOn
+```
+
+### SA-M5-W27-VirialTheorem-v2
+
+```yaml
+record_id: SA-M5-W27-VirialTheorem-v2
+audit_kind: catalog_entry
+entry_id: M5-W27-VirialTheorem
+module: FormalChem/QuantumChemistry/VirialTheorem.lean
+watched_files:
+- Chemlib/QuantumChemistry/PerturbationSeries.lean
+- FormalChem/QuantumChemistry/VirialTheorem.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W27-VirialTheorem-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.QuantumChemistry.VirialTheorem.scaledEnergy_hasDerivAt
+- FormalChem.QuantumChemistry.VirialTheorem.homogeneous_virial
+- FormalChem.QuantumChemistry.VirialTheorem.eigenstate_commutator
+- FormalChem.QuantumChemistry.VirialTheorem.dilation_energy_derivative
+- FormalChem.QuantumChemistry.VirialTheorem.eigenstate_virial
+- FormalChem.QuantumChemistry.VirialTheorem.normalized_eigenstate_virial
+- FormalChem.QuantumChemistry.VirialTheorem.perturbation_commutator_stationary
+- FormalChem.QuantumChemistry.VirialTheorem.coulomb_identities
+- FormalChem.QuantumChemistry.VirialTheorem.coulomb_bound_state
+- FormalChem.QuantumChemistry.VirialTheorem.harmonic_identities
+- FormalChem.QuantumChemistry.VirialTheorem.coulomb_scaling_minimum
+- FormalChem.QuantumChemistry.VirialTheorem.compress_mass
+- FormalChem.QuantumChemistry.VirialTheorem.compress_kinetic
+- FormalChem.QuantumChemistry.VirialTheorem.compress_potential
+- FormalChem.QuantumChemistry.VirialTheorem.compress_energy
+- FormalChem.QuantumChemistry.VirialTheorem.compression_minimum_virial
+- FormalChem.QuantumChemistry.VirialTheorem.coulomb_trial_optimum
+- FormalChem.QuantumChemistry.VirialTheorem.radial_moment
+- FormalChem.QuantumChemistry.VirialTheorem.orbital_normalized
+- FormalChem.QuantumChemistry.VirialTheorem.orbital_memLp
+- FormalChem.QuantumChemistry.VirialTheorem.orbital_kinetic
+- FormalChem.QuantumChemistry.VirialTheorem.orbital_potential
+- FormalChem.QuantumChemistry.VirialTheorem.hydrogenic_minimum
+```
+
+- **`checks.symbol`**: **PASS**. All 23/23 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Align `formalization.yaml` notes with `VirialTheorem.lean:42,80`: the abstract commutator virial theorems act on linear endomorphisms of a single inner-product space without connecting unbounded Coulomb Schrödinger operators/domains); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Abstract operator virial theorems (`eigenstate_virial`, `normalized_eigenstate_virial`) take dilation-scaling and graph-derivative laws as hypotheses on an invariant inner-product domain; concrete 3D spatial integral proofs use the atomic-unit Dirichlet kinetic form and 1-electron homogeneous/Coulomb potentials (clamped nuclei, no concrete `N`-electron operator-domain instantiation).
+- **`evidence`**: Catalog entry `M5-W27-VirialTheorem` (`Virial theorem for scaling paths and single-center Coulombic wavefunctions`, domain `QuantumChemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.QuantumChemistry.VirialTheorem \
+  FormalChem.QuantumChemistry.VirialTheorem.scaledEnergy_hasDerivAt FormalChem.QuantumChemistry.VirialTheorem.homogeneous_virial FormalChem.QuantumChemistry.VirialTheorem.eigenstate_commutator \
+  FormalChem.QuantumChemistry.VirialTheorem.dilation_energy_derivative FormalChem.QuantumChemistry.VirialTheorem.eigenstate_virial FormalChem.QuantumChemistry.VirialTheorem.normalized_eigenstate_virial \
+  FormalChem.QuantumChemistry.VirialTheorem.perturbation_commutator_stationary FormalChem.QuantumChemistry.VirialTheorem.coulomb_identities FormalChem.QuantumChemistry.VirialTheorem.coulomb_bound_state \
+  FormalChem.QuantumChemistry.VirialTheorem.harmonic_identities FormalChem.QuantumChemistry.VirialTheorem.coulomb_scaling_minimum FormalChem.QuantumChemistry.VirialTheorem.compress_mass \
+  FormalChem.QuantumChemistry.VirialTheorem.compress_kinetic FormalChem.QuantumChemistry.VirialTheorem.compress_potential FormalChem.QuantumChemistry.VirialTheorem.compress_energy \
+  FormalChem.QuantumChemistry.VirialTheorem.compression_minimum_virial FormalChem.QuantumChemistry.VirialTheorem.coulomb_trial_optimum FormalChem.QuantumChemistry.VirialTheorem.radial_moment \
+  FormalChem.QuantumChemistry.VirialTheorem.orbital_normalized FormalChem.QuantumChemistry.VirialTheorem.orbital_memLp FormalChem.QuantumChemistry.VirialTheorem.orbital_kinetic \
+  FormalChem.QuantumChemistry.VirialTheorem.orbital_potential FormalChem.QuantumChemistry.VirialTheorem.hydrogenic_minimum
+```
+
+### SA-M5-W29-HoffmanWielandt-v2
+
+```yaml
+record_id: SA-M5-W29-HoffmanWielandt-v2
+audit_kind: catalog_entry
+entry_id: M5-W29-HoffmanWielandt
+module: FormalChem/Foundations/HoffmanWielandt.lean
+watched_files:
+- FormalChem/Foundations/HoffmanWielandt.lean
+- FormalChem/Foundations/WeylInequalities.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W29-HoffmanWielandt-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 11
+audited_declarations:
+- FormalChem.Foundations.HoffmanWielandt.overlap_doublyStochastic
+- FormalChem.Foundations.HoffmanWielandt.trace_mul_eq_overlap_sum
+- FormalChem.Foundations.HoffmanWielandt.frobenius_sq_eq_overlap_sum
+- FormalChem.Foundations.HoffmanWielandt.doublyStochastic_rearrangement
+- FormalChem.Foundations.HoffmanWielandt.doublyStochastic_maximum
+- FormalChem.Foundations.HoffmanWielandt.optimal_matching
+- FormalChem.Foundations.HoffmanWielandt.hoffman_wielandt_sq
+- FormalChem.Foundations.HoffmanWielandt.hoffman_wielandt_eq_iff
+- FormalChem.Foundations.HoffmanWielandt.hoffman_wielandt
+- FormalChem.Foundations.HoffmanWielandt.sortedSpectrum_lipschitz
+- FormalChem.Foundations.HoffmanWielandt.weyl_coordinate_bound
+```
+
+- **`checks.symbol`**: **PASS**. All 11/11 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Specify the Hermitian version in `formalization.yaml:10718,10724` and explicitly state orthonormal eigenbases and real spectral sorting in `HoffmanWielandt.lean:8-11`); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers finite-dimensional real symmetric and complex Hermitian matrices under the Frobenius norm with real eigenvalues ordered ascendingly; normal non-Hermitian matrices with complex spectra and general unitarily invariant norms are outside scope.
+- **`evidence`**: Catalog entry `M5-W29-HoffmanWielandt` (`Hermitian Hoffman-Wielandt perturbation bound for eigenvalues`, domain `Foundations`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Foundations.HoffmanWielandt \
+  FormalChem.Foundations.HoffmanWielandt.overlap_doublyStochastic FormalChem.Foundations.HoffmanWielandt.trace_mul_eq_overlap_sum FormalChem.Foundations.HoffmanWielandt.frobenius_sq_eq_overlap_sum \
+  FormalChem.Foundations.HoffmanWielandt.doublyStochastic_rearrangement FormalChem.Foundations.HoffmanWielandt.doublyStochastic_maximum FormalChem.Foundations.HoffmanWielandt.optimal_matching \
+  FormalChem.Foundations.HoffmanWielandt.hoffman_wielandt_sq FormalChem.Foundations.HoffmanWielandt.hoffman_wielandt_eq_iff FormalChem.Foundations.HoffmanWielandt.hoffman_wielandt \
+  FormalChem.Foundations.HoffmanWielandt.sortedSpectrum_lipschitz FormalChem.Foundations.HoffmanWielandt.weyl_coordinate_bound
+```
+
+### SA-M5-W31-HardSphereFluid-v2
+
+```yaml
+record_id: SA-M5-W31-HardSphereFluid-v2
+audit_kind: catalog_entry
+entry_id: M5-W31-HardSphereFluid
+module: FormalChem/StatisticalMechanics/HardSphereFluid.lean
+watched_files:
+- FormalChem/StatisticalMechanics/HardSphereFluid.lean
+- FormalChem/StatisticalMechanics/StructureFactor.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W31-HardSphereFluid-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.StatisticalMechanics.HardSphereFluid.wertheim_thiele_core_solution
+- FormalChem.StatisticalMechanics.HardSphereFluid.core_contact
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_contact_limit
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_radial_integral
+- FormalChem.StatisticalMechanics.HardSphereFluid.spatial_direct_integral
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_compressibility_equation
+- FormalChem.StatisticalMechanics.HardSphereFluid.inverse_structure_factor
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_thermodynamic_compressibility
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_virial_eos
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_pressure_derivative
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_pressure_integral
+- FormalChem.StatisticalMechanics.HardSphereFluid.py_compressibility_eos
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_interpolation
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_strict_bracket
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_virial_series
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_contact_relation
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_contact_from_pressure
+- FormalChem.StatisticalMechanics.HardSphereFluid.hard_sphere_virial_integrals
+- FormalChem.StatisticalMechanics.HardSphereFluid.virial_coefficients
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_excess_free_energy
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_strict_mono
+- FormalChem.StatisticalMechanics.HardSphereFluid.cs_mechanical_stability
+```
+
+- **`checks.symbol`**: **PASS**. All 22/22 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Replace 'determine' in `formalization.yaml:11619` and `HardSphereFluid.lean:12` with 'verify the fixed 1/3–2/3 Carnahan–Starling weighting identity' (any affine combination preserves the shared low-order coefficients 4 and 10)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers 3D classical monodisperse hard spheres in the fluid branch `η ∈ (0, 1)` under the Percus–Yevick closure and Carnahan–Starling equation of state; excludes the freezing/close-packing limit (`η ≈ 0.494` / `π/(3√2)`), attractive potentials, and constructive existence of the interacting PY pair distribution function `g` in `py_thermodynamic_compressibility`.
+- **`evidence`**: Catalog entry `M5-W31-HardSphereFluid` (`Hard-sphere fluid, Percus-Yevick contact value and Carnahan-Starling equation`, domain `StatisticalMechanics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.HardSphereFluid \
+  FormalChem.StatisticalMechanics.HardSphereFluid.wertheim_thiele_core_solution FormalChem.StatisticalMechanics.HardSphereFluid.core_contact FormalChem.StatisticalMechanics.HardSphereFluid.py_contact_limit \
+  FormalChem.StatisticalMechanics.HardSphereFluid.py_radial_integral FormalChem.StatisticalMechanics.HardSphereFluid.spatial_direct_integral FormalChem.StatisticalMechanics.HardSphereFluid.py_compressibility_equation \
+  FormalChem.StatisticalMechanics.HardSphereFluid.inverse_structure_factor FormalChem.StatisticalMechanics.HardSphereFluid.py_thermodynamic_compressibility FormalChem.StatisticalMechanics.HardSphereFluid.py_virial_eos \
+  FormalChem.StatisticalMechanics.HardSphereFluid.py_pressure_derivative FormalChem.StatisticalMechanics.HardSphereFluid.py_pressure_integral FormalChem.StatisticalMechanics.HardSphereFluid.py_compressibility_eos \
+  FormalChem.StatisticalMechanics.HardSphereFluid.cs_interpolation FormalChem.StatisticalMechanics.HardSphereFluid.cs_strict_bracket FormalChem.StatisticalMechanics.HardSphereFluid.cs_virial_series \
+  FormalChem.StatisticalMechanics.HardSphereFluid.cs_contact_relation FormalChem.StatisticalMechanics.HardSphereFluid.cs_contact_from_pressure FormalChem.StatisticalMechanics.HardSphereFluid.hard_sphere_virial_integrals \
+  FormalChem.StatisticalMechanics.HardSphereFluid.virial_coefficients FormalChem.StatisticalMechanics.HardSphereFluid.cs_excess_free_energy FormalChem.StatisticalMechanics.HardSphereFluid.cs_strict_mono \
+  FormalChem.StatisticalMechanics.HardSphereFluid.cs_mechanical_stability
+```
+
+### SA-M5-W31-SabatierOptimum-v2
+
+```yaml
+record_id: SA-M5-W31-SabatierOptimum-v2
+audit_kind: catalog_entry
+entry_id: M5-W31-SabatierOptimum
+module: FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/SurfaceAndCatalysis/CatalyticCycle.lean
+- FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean
+- FormalChem/SurfaceAndCatalysis/SabatierOptimum.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W31-SabatierOptimum-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_eq_series
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_eq_inv_wait
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.balance_iff_optimum
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.rate_ratio_iff_optimum
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.inverse_tof_strictConvex
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.stationary_iff_balance
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.volcano_strictMono
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.volcano_strictAnti
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.strict_global_maximum
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.global_maximum_iff
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_tendsto_zero
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_lt_min
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_geometric_bound
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_tof
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_optimum
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_optimum_zero_reference
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_barrier_matching
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_peak
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_enthalpy_at_temperature
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_temperature_shift
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_enthalpy_temperature_deriv
+- FormalChem.SurfaceAndCatalysis.SabatierOptimum.concrete_volcano
+```
+
+- **`checks.symbol`**: **PASS**. All 22/22 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Change 'necessary' to 'sufficient' in `SabatierOptimum.lean:15` (equal barriers + equal prefactors is sufficient at `:305`, whereas optimality only requires `A_1/A_2 = a/b`), and note `S_int = 0` in `:20`); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Two-step irreversible (`k₋₁ = k₋₂ = 0`) catalytic cycle at unit site loading with fixed Arrhenius prefactors and affine BEP barriers extrapolated across the full real descriptor axis `ℝ`. Excludes reverse steps, lateral coverage interactions, multi-intermediate networks, and non-linear barrier cutoffs at extreme binding energies.
+- **`evidence`**: Catalog entry `M5-W31-SabatierOptimum` (`Sabatier optimum for a two-step catalytic cycle`, domain `SurfaceAndCatalysis`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.SabatierOptimum \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_eq_series FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_eq_inv_wait FormalChem.SurfaceAndCatalysis.SabatierOptimum.balance_iff_optimum \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.rate_ratio_iff_optimum FormalChem.SurfaceAndCatalysis.SabatierOptimum.inverse_tof_strictConvex FormalChem.SurfaceAndCatalysis.SabatierOptimum.stationary_iff_balance \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.volcano_strictMono FormalChem.SurfaceAndCatalysis.SabatierOptimum.volcano_strictAnti FormalChem.SurfaceAndCatalysis.SabatierOptimum.strict_global_maximum \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.global_maximum_iff FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_tendsto_zero FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_lt_min \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.tof_geometric_bound FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_tof FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_optimum \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_optimum_zero_reference FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_barrier_matching FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_peak \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_enthalpy_at_temperature FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_temperature_shift FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_enthalpy_temperature_deriv \
+  FormalChem.SurfaceAndCatalysis.SabatierOptimum.concrete_volcano
+```
+
+### SA-M5-W34-LatticeGas-v2
+
+```yaml
+record_id: SA-M5-W34-LatticeGas-v2
+audit_kind: catalog_entry
+entry_id: M5-W34-LatticeGas
+module: FormalChem/StatisticalMechanics/LatticeGas.lean
+watched_files:
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/StatisticalMechanics/LatticeGas.lean
+- FormalChem/StatisticalMechanics/MeanFieldMagnetization.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W34-LatticeGas-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 27
+audited_declarations:
+- FormalChem.StatisticalMechanics.LatticeGas.spin_eq
+- FormalChem.StatisticalMechanics.LatticeGas.hamiltonian_correspondence
+- FormalChem.StatisticalMechanics.LatticeGas.regular_hamiltonian
+- FormalChem.StatisticalMechanics.LatticeGas.partition_correspondence
+- FormalChem.StatisticalMechanics.LatticeGas.grandPotential_correspondence
+- FormalChem.StatisticalMechanics.LatticeGas.coverage_correspondence
+- FormalChem.StatisticalMechanics.LatticeGas.independent_partition
+- FormalChem.StatisticalMechanics.LatticeGas.independent_coverage
+- FormalChem.StatisticalMechanics.LatticeGas.mean_coverage_correspondence
+- FormalChem.StatisticalMechanics.LatticeGas.noninteracting_mean
+- FormalChem.StatisticalMechanics.LatticeGas.independent_langmuir
+- FormalChem.StatisticalMechanics.LatticeGas.langmuir_pressure_law
+- FormalChem.StatisticalMechanics.LatticeGas.weiss_iff_frumkin
+- FormalChem.StatisticalMechanics.LatticeGas.frumkin_log_odds
+- FormalChem.StatisticalMechanics.LatticeGas.frumkin_log_iff
+- FormalChem.StatisticalMechanics.LatticeGas.critical_scale
+- FormalChem.StatisticalMechanics.LatticeGas.coexistence_field
+- FormalChem.StatisticalMechanics.LatticeGas.high_temperature_isotherm
+- FormalChem.StatisticalMechanics.LatticeGas.equilibrium_exists
+- FormalChem.StatisticalMechanics.LatticeGas.equilibrium_global
+- FormalChem.StatisticalMechanics.LatticeGas.equilibrium_selfConsistent
+- FormalChem.StatisticalMechanics.LatticeGas.condensation_jump
+- FormalChem.StatisticalMechanics.LatticeGas.discontinuous_equilibrium
+- FormalChem.StatisticalMechanics.LatticeGas.dimer_partition
+- FormalChem.StatisticalMechanics.LatticeGas.dimer_numeric
+- FormalChem.StatisticalMechanics.LatticeGas.unit_pressure_jump
+- FormalChem.StatisticalMechanics.LatticeGas.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 27/27 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Qualify `formalization.yaml:12407`: the pressure-jump phase transition is proved for the Weiss mean-field free energy (`LatticeGas.lean:425,510-521,579`), not for finite-graph Boltzmann averages); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Exact finite-graph Ising correspondence and noninteracting Langmuir limit hold on arbitrary finite simple graphs under grand-canonical statistics, whereas the coexistence condensation jump is proved within the homogeneous Weiss / Frumkin mean-field approximation on a regular attractive lattice; excludes short-range fluctuation corrections, multi-layer adsorption, and repulsive ordering transitions.
+- **`evidence`**: Catalog entry `M5-W34-LatticeGas` (`Lattice gas, Langmuir isotherm and Ising correspondence`, domain `StatisticalMechanics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.LatticeGas \
+  FormalChem.StatisticalMechanics.LatticeGas.spin_eq FormalChem.StatisticalMechanics.LatticeGas.hamiltonian_correspondence FormalChem.StatisticalMechanics.LatticeGas.regular_hamiltonian \
+  FormalChem.StatisticalMechanics.LatticeGas.partition_correspondence FormalChem.StatisticalMechanics.LatticeGas.grandPotential_correspondence FormalChem.StatisticalMechanics.LatticeGas.coverage_correspondence \
+  FormalChem.StatisticalMechanics.LatticeGas.independent_partition FormalChem.StatisticalMechanics.LatticeGas.independent_coverage FormalChem.StatisticalMechanics.LatticeGas.mean_coverage_correspondence \
+  FormalChem.StatisticalMechanics.LatticeGas.noninteracting_mean FormalChem.StatisticalMechanics.LatticeGas.independent_langmuir FormalChem.StatisticalMechanics.LatticeGas.langmuir_pressure_law \
+  FormalChem.StatisticalMechanics.LatticeGas.weiss_iff_frumkin FormalChem.StatisticalMechanics.LatticeGas.frumkin_log_odds FormalChem.StatisticalMechanics.LatticeGas.frumkin_log_iff \
+  FormalChem.StatisticalMechanics.LatticeGas.critical_scale FormalChem.StatisticalMechanics.LatticeGas.coexistence_field FormalChem.StatisticalMechanics.LatticeGas.high_temperature_isotherm \
+  FormalChem.StatisticalMechanics.LatticeGas.equilibrium_exists FormalChem.StatisticalMechanics.LatticeGas.equilibrium_global FormalChem.StatisticalMechanics.LatticeGas.equilibrium_selfConsistent \
+  FormalChem.StatisticalMechanics.LatticeGas.condensation_jump FormalChem.StatisticalMechanics.LatticeGas.discontinuous_equilibrium FormalChem.StatisticalMechanics.LatticeGas.dimer_partition \
+  FormalChem.StatisticalMechanics.LatticeGas.dimer_numeric FormalChem.StatisticalMechanics.LatticeGas.unit_pressure_jump FormalChem.StatisticalMechanics.LatticeGas.modelAssumptions_nonempty
+```
+
+### SA-M5-W38-HopfBifurcation-v2
+
+```yaml
+record_id: SA-M5-W38-HopfBifurcation-v2
+audit_kind: catalog_entry
+entry_id: M5-W38-HopfBifurcation
+module: FormalChem/Dynamics/HopfBifurcation.lean
+watched_files:
+- FormalChem/Dynamics/BendixsonDulac.lean
+- FormalChem/Dynamics/CenterManifold.lean
+- FormalChem/Dynamics/HopfBifurcation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W38-HopfBifurcation-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 39
+audited_declarations:
+- FormalChem.Dynamics.HopfBifurcation.quadratic_homological
+- FormalChem.Dynamics.HopfBifurcation.correctedCubic_eval
+- FormalChem.Dynamics.HopfBifurcation.cubic_homological
+- FormalChem.Dynamics.HopfBifurcation.firstLyapunov_eq_resonant
+- FormalChem.Dynamics.HopfBifurcation.periodic_reduction
+- FormalChem.Dynamics.HopfBifurcation.orbital_stability_reduction
+- FormalChem.Dynamics.HopfBifurcation.fiber_stability_reduction
+- FormalChem.Dynamics.HopfBifurcation.radialFamily_cycle
+- FormalChem.Dynamics.HopfBifurcation.radialFamily_amplitude
+- FormalChem.Dynamics.HopfBifurcation.radialFamily_variation
+- FormalChem.Dynamics.HopfBifurcation.supercritical_example
+- FormalChem.Dynamics.HopfBifurcation.subcritical_example
+- FormalChem.Dynamics.HopfBifurcation.spatialFamily_normal
+- FormalChem.Dynamics.HopfBifurcation.spatialFamily_cycle
+- FormalChem.Dynamics.HopfBifurcation.parameter_quadratic_homological
+- FormalChem.Dynamics.HopfBifurcation.parameter_cubic_homological
+- FormalChem.Dynamics.HopfBifurcation.PlanarJet.coefficient_formula
+- FormalChem.Dynamics.HopfBifurcation.PlanarJet.coordinates_tangent
+- FormalChem.Dynamics.HopfBifurcation.velocity_jet_of_derivatives
+- FormalChem.Dynamics.HopfBifurcation.weighted_normal_form
+- FormalChem.Dynamics.HopfBifurcation.planar_hopf
+- FormalChem.Dynamics.HopfBifurcation.hopf_bifurcation
+- FormalChem.Dynamics.HopfBifurcation.branch_direction
+- FormalChem.Dynamics.HopfBifurcation.branch_return_stability
+- FormalChem.Dynamics.HopfBifurcation.supercritical_quintic
+- FormalChem.Dynamics.HopfBifurcation.subcritical_quintic
+- FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf
+- FormalChem.Dynamics.HopfBifurcation.stableGraphQuadratic_unique
+- FormalChem.Dynamics.HopfBifurcation.centerGraph_quadratic_homological
+- FormalChem.Dynamics.HopfBifurcation.highDim_reduced_firstLyapunov
+- FormalChem.Dynamics.HopfBifurcation.attracting_periodic_section
+- FormalChem.Dynamics.HopfBifurcation.repelling_periodic_section
+- FormalChem.Dynamics.HopfBifurcation.branch_first_section_hit
+- FormalChem.Dynamics.HopfBifurcation.branch_orbital_stability
+- FormalChem.Dynamics.HopfBifurcation.local_branch_orbital_stability
+- FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf_stability
+- FormalChem.Dynamics.HopfBifurcation.spatial_suspension_data
+- FormalChem.Dynamics.HopfBifurcation.spatial_suspension_attracting
+- FormalChem.Dynamics.HopfBifurcation.flowAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 39/39 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (Clarify in `formalization.yaml` that the general bifurcation/stability proofs (`:1847,1888,2806`) are 2D normal-form/local-planar results, while higher-dimensional lifts (`:2030,3023`) take a supplied center manifold / reduced family (with one spatial-suspension instance at `:3360`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Proves nondegenerate (`a ≠ 0`, `d ≠ 0`) planar Hopf bifurcation and continuous-time orbital stability for `C^∞` vector fields in pre-centered rotation coordinates, plus center-manifold lifting assuming smooth (`C^∞`) reduced planar dynamics and `-γ I` stable-block reduction for the `C³` Lyapunov correction. Excludes generalized/degenerate Hopf (`a = 0`), finite `C^4` regularity, and automatic `C^∞` center-manifold regularity.
+- **`evidence`**: Catalog entry `M5-W38-HopfBifurcation` (`Hopf bifurcation theorem for a simple imaginary pair`, domain `Dynamics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.HopfBifurcation \
+  FormalChem.Dynamics.HopfBifurcation.quadratic_homological FormalChem.Dynamics.HopfBifurcation.correctedCubic_eval FormalChem.Dynamics.HopfBifurcation.cubic_homological \
+  FormalChem.Dynamics.HopfBifurcation.firstLyapunov_eq_resonant FormalChem.Dynamics.HopfBifurcation.periodic_reduction FormalChem.Dynamics.HopfBifurcation.orbital_stability_reduction \
+  FormalChem.Dynamics.HopfBifurcation.fiber_stability_reduction FormalChem.Dynamics.HopfBifurcation.radialFamily_cycle FormalChem.Dynamics.HopfBifurcation.radialFamily_amplitude \
+  FormalChem.Dynamics.HopfBifurcation.radialFamily_variation FormalChem.Dynamics.HopfBifurcation.supercritical_example FormalChem.Dynamics.HopfBifurcation.subcritical_example \
+  FormalChem.Dynamics.HopfBifurcation.spatialFamily_normal FormalChem.Dynamics.HopfBifurcation.spatialFamily_cycle FormalChem.Dynamics.HopfBifurcation.parameter_quadratic_homological \
+  FormalChem.Dynamics.HopfBifurcation.parameter_cubic_homological FormalChem.Dynamics.HopfBifurcation.PlanarJet.coefficient_formula FormalChem.Dynamics.HopfBifurcation.PlanarJet.coordinates_tangent \
+  FormalChem.Dynamics.HopfBifurcation.velocity_jet_of_derivatives FormalChem.Dynamics.HopfBifurcation.weighted_normal_form FormalChem.Dynamics.HopfBifurcation.planar_hopf \
+  FormalChem.Dynamics.HopfBifurcation.hopf_bifurcation FormalChem.Dynamics.HopfBifurcation.branch_direction FormalChem.Dynamics.HopfBifurcation.branch_return_stability \
+  FormalChem.Dynamics.HopfBifurcation.supercritical_quintic FormalChem.Dynamics.HopfBifurcation.subcritical_quintic FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf \
+  FormalChem.Dynamics.HopfBifurcation.stableGraphQuadratic_unique FormalChem.Dynamics.HopfBifurcation.centerGraph_quadratic_homological FormalChem.Dynamics.HopfBifurcation.highDim_reduced_firstLyapunov \
+  FormalChem.Dynamics.HopfBifurcation.attracting_periodic_section FormalChem.Dynamics.HopfBifurcation.repelling_periodic_section FormalChem.Dynamics.HopfBifurcation.branch_first_section_hit \
+  FormalChem.Dynamics.HopfBifurcation.branch_orbital_stability FormalChem.Dynamics.HopfBifurcation.local_branch_orbital_stability FormalChem.Dynamics.HopfBifurcation.center_manifold_hopf_stability \
+  FormalChem.Dynamics.HopfBifurcation.spatial_suspension_data FormalChem.Dynamics.HopfBifurcation.spatial_suspension_attracting FormalChem.Dynamics.HopfBifurcation.flowAssumptions_nonempty
+```
+
+### SA-M4-W8-BensonGroupAdditivity-v2
+
+```yaml
+record_id: SA-M4-W8-BensonGroupAdditivity-v2
+audit_kind: catalog_entry
+entry_id: M4-W8-BensonGroupAdditivity
+module: FormalChem/OrganicAndInorganic/BensonGroupAdditivity.lean
+watched_files:
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/OrganicAndInorganic/BensonGroupAdditivity.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W8-BensonGroupAdditivity-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.enthalpy_count_formula
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.enthalpy_append
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.composition_of_perm
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.distinct_chains_same_estimates
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.isomers_prescribed_enthalpy_gap
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.symmetry_entropy_shift
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.reaction_enthalpy
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.reaction_entropy
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.reaction_heatCapacity
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.group_balanced_cancellation
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.isodesmic_cancellation
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.homologous_CH2_increment
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.homologous_exchange
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.entropy_of_permuted_groups
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.reaction_uncertainty
+- FormalChem.OrganicAndInorganic.BensonGroupAdditivity.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (revise `BensonGroupAdditivity.lean:24` so it states that violating per-species bounds removes the proof's guarantee rather than forcing the reaction bound to fail (per-species errors can cancel in a reaction)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Ideal-gas first-shell Benson group additivity at a fixed reference temperature (298 K) with species-specific zero-order offsets and user-supplied empirical uncertainty bounds; isomer theorems model ordered chains between fixed end groups rather than arbitrary molecular graphs.
+- **`evidence`**: Catalog entry `M4-W8-BensonGroupAdditivity` (`Benson group additivity for ideal-gas thermochemistry`, domain `OrganicAndInorganic`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.OrganicAndInorganic.BensonGroupAdditivity \
+  FormalChem.OrganicAndInorganic.BensonGroupAdditivity.enthalpy_count_formula FormalChem.OrganicAndInorganic.BensonGroupAdditivity.enthalpy_append FormalChem.OrganicAndInorganic.BensonGroupAdditivity.composition_of_perm \
+  FormalChem.OrganicAndInorganic.BensonGroupAdditivity.distinct_chains_same_estimates FormalChem.OrganicAndInorganic.BensonGroupAdditivity.isomers_prescribed_enthalpy_gap FormalChem.OrganicAndInorganic.BensonGroupAdditivity.symmetry_entropy_shift \
+  FormalChem.OrganicAndInorganic.BensonGroupAdditivity.reaction_enthalpy FormalChem.OrganicAndInorganic.BensonGroupAdditivity.reaction_entropy FormalChem.OrganicAndInorganic.BensonGroupAdditivity.reaction_heatCapacity \
+  FormalChem.OrganicAndInorganic.BensonGroupAdditivity.group_balanced_cancellation FormalChem.OrganicAndInorganic.BensonGroupAdditivity.isodesmic_cancellation FormalChem.OrganicAndInorganic.BensonGroupAdditivity.homologous_CH2_increment \
+  FormalChem.OrganicAndInorganic.BensonGroupAdditivity.homologous_exchange FormalChem.OrganicAndInorganic.BensonGroupAdditivity.entropy_of_permuted_groups FormalChem.OrganicAndInorganic.BensonGroupAdditivity.reaction_uncertainty \
+  FormalChem.OrganicAndInorganic.BensonGroupAdditivity.modelAssumptions_nonempty
+```
+
+### SA-M4-W4-ReactionQValueThreshold-v2
+
+```yaml
+record_id: SA-M4-W4-ReactionQValueThreshold-v2
+audit_kind: catalog_entry
+entry_id: M4-W4-ReactionQValueThreshold
+module: FormalChem/NuclearAndRadiochemistry/ReactionQValueThreshold.lean
+watched_files:
+- FormalChem/NuclearAndRadiochemistry/ReactionQValueThreshold.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W4-ReactionQValueThreshold-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_eq_massDifference
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_pos_iff_exothermic
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_neg_iff_endothermic
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_strictAnti_finalMass
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.availableEnergy_eq_comKineticEnergy
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.feasible_iff_physicalThreshold_le
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.physicalThreshold_eq_of_endothermic
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.physicalThreshold_eq_zero_of_exothermic
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.physicalThreshold_eq_max
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.physicalThreshold_nonneg
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_at_physicalThreshold
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_le_lab
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_ratio
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_strictMono_lab
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_pos
+- FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (reword `ReactionQValueThreshold.lean:115` and module docstring from implying reaction occurrence to stating that the reaction satisfies the kinematic energy-conservation threshold); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Models non-relativistic Galilean two-body kinematics on a stationary target using ground-state rest masses (`Q = (mInit - mFinal) c²`). Relativistic mass-defect threshold corrections, residual nuclear excitation, and photon recoil momentum are outside the model.
+- **`evidence`**: Catalog entry `M4-W4-ReactionQValueThreshold` (`Reaction Q values, thresholds and centre-of-mass energy`, domain `NuclearAndRadiochemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold \
+  FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_eq_massDifference FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_pos_iff_exothermic FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_neg_iff_endothermic \
+  FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.releasedEnergy_strictAnti_finalMass FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.availableEnergy_eq_comKineticEnergy FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.feasible_iff_physicalThreshold_le \
+  FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.physicalThreshold_eq_of_endothermic FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.physicalThreshold_eq_zero_of_exothermic FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.physicalThreshold_eq_max \
+  FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.physicalThreshold_nonneg FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_at_physicalThreshold FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_le_lab \
+  FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_ratio FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_strictMono_lab FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_pos \
+  FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.modelAssumptions_nonempty
+```
+
+### SA-M4-W4-CurtinHammettPrinciple-v2
+
+```yaml
+record_id: SA-M4-W4-CurtinHammettPrinciple-v2
+audit_kind: catalog_entry
+entry_id: M4-W4-CurtinHammettPrinciple
+module: FormalChem/OrganicAndInorganic/CurtinHammettPrinciple.lean
+watched_files:
+- FormalChem/OrganicAndInorganic/CurtinHammettPrinciple.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W4-CurtinHammettPrinciple-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.rateConstant_pos
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.population_pos
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.partition_pos
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.population_ratio
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.population_normalized
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.productRate_eq
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.curtinHammett_formula
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.productRatio_eq_ts_only
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.detailedBalance_fastExchangeRatio
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.productRatioFromTS_strictAnti
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.lowerTS_dominates
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.twoStateFlux_conserved
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.fluxBalance_terminalRatio
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.fastExchange_tendsto
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.finiteExchange_ne_fastExchange
+- FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (qualify `CurtinHammettPrinciple.lean:17-18` (finite exchange can differ from fast-exchange and converges in the fast-exchange limit, rather than equality holding only at infinite exchange), and note positive-denominator and integrated-balance premises); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Two-conformer, two-irreversible-product system with a shared prefactor and algebraic integrated exposure balances; excludes product interconversion, diffusion-limited association, and improper-integral ODE solution derivations.
+- **`evidence`**: Catalog entry `M4-W4-CurtinHammettPrinciple` (`Curtin-Hammett principle: conformational pre-equilibrium and product ratio`, domain `OrganicAndInorganic`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.OrganicAndInorganic.CurtinHammettPrinciple \
+  FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.rateConstant_pos FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.population_pos FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.partition_pos \
+  FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.population_ratio FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.population_normalized FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.productRate_eq \
+  FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.curtinHammett_formula FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.productRatio_eq_ts_only FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.detailedBalance_fastExchangeRatio \
+  FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.productRatioFromTS_strictAnti FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.lowerTS_dominates FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.twoStateFlux_conserved \
+  FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.fluxBalance_terminalRatio FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.fastExchange_tendsto FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.finiteExchange_ne_fastExchange \
+  FormalChem.OrganicAndInorganic.CurtinHammettPrinciple.modelAssumptions_nonempty
+```
+
+### SA-M4-W14-NeutronActivationAnalysis-v2
+
+```yaml
+record_id: SA-M4-W14-NeutronActivationAnalysis-v2
+audit_kind: catalog_entry
+entry_id: M4-W14-NeutronActivationAnalysis
+module: FormalChem/NuclearAndRadiochemistry/NeutronActivationAnalysis.lean
+watched_files:
+- FormalChem/NuclearAndRadiochemistry/NeutronActivationAnalysis.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W14-NeutronActivationAnalysis-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.activity_of_balance
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.irradiation_activity
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.saturationFactor_eq
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.saturationFactor_bounds
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.saturationFactor_strictMono
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.saturationFactor_at_halfLives
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.saturationFactor_tendsto_one
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.activity_tendsto_source
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.marginal_gain
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.marginal_gain_tendsto_zero
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.cooling_activity
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.delayed_activity
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.delayed_activity_lt_cooled_saturation
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.delayed_activity_tendsto
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.modelAssumptions_exists
+- FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (add positive source rate `S > 0` to `formalization.yaml:5212` for the strict inequality against the infinite-irradiation limit `S * exp(-lambda * d)` (at `S = 0`, both sides are identically zero)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Assumes a thin target with negligible target burnup, constant neutron flux and cross section during irradiation, and single-product first-order decay during both irradiation and cooling. Flux self-shielding, product burnup, and branched decay chains are excluded.
+- **`evidence`**: Catalog entry `M4-W14-NeutronActivationAnalysis` (`Neutron activation analysis and saturation factors`, domain `NuclearAndRadiochemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis \
+  FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.activity_of_balance FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.irradiation_activity FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.saturationFactor_eq \
+  FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.saturationFactor_bounds FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.saturationFactor_strictMono FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.saturationFactor_at_halfLives \
+  FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.saturationFactor_tendsto_one FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.activity_tendsto_source FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.marginal_gain \
+  FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.marginal_gain_tendsto_zero FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.cooling_activity FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.delayed_activity \
+  FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.delayed_activity_lt_cooled_saturation FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.delayed_activity_tendsto FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.modelAssumptions_exists \
+  FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis.modelAssumptions_nonempty
+```
+
+### SA-M4-W14-GrunwaldWinsteinSolventScale-v2
+
+```yaml
+record_id: SA-M4-W14-GrunwaldWinsteinSolventScale-v2
+audit_kind: catalog_entry
+entry_id: M4-W14-GrunwaldWinsteinSolventScale
+module: FormalChem/OrganicAndInorganic/GrunwaldWinsteinSolventScale.lean
+watched_files:
+- FormalChem/OrganicAndInorganic/GrunwaldWinsteinSolventScale.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W14-GrunwaldWinsteinSolventScale-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.rate_pos
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.logRateRatio_of_state_energies
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.ionisingPower_at_standard
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.ionisingPower_of_reference
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.reference_unit_sensitivity
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.two_parameter_relation
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.grunwaldWinstein_relation
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.sensitivity_from_solvent_pair
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.sensitivity_eq_iff_charge_separation_eq
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.equal_sensitivity_rate_ratio
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.common_slope_iff
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.scatter_iff_observable_witness
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.matched_power_scatter
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.proportional_second_coordinate_fit
+- FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.collinear_series_counterexample
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (state explicitly in `formalization.yaml:5430` that slope bias requires both nonzero proportionality `c != 0` and nonzero second response (`GrunwaldWinsteinSolventScale.lean:195`), and unique slope identification requires a nonzero `Y`); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Fixed-temperature transition-state kinetics with solvent-independent prefactor and exact linear free-energy response to ionizing and specific-solvation coordinates; excludes experimental noise, nonlinear solvation effects, and microscopic dielectric-continuum derivations.
+- **`evidence`**: Catalog entry `M4-W14-GrunwaldWinsteinSolventScale` (`Grunwald-Winstein solvolysis correlation and solvent ionising power`, domain `OrganicAndInorganic`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale \
+  FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.rate_pos FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.logRateRatio_of_state_energies FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.ionisingPower_at_standard \
+  FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.ionisingPower_of_reference FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.reference_unit_sensitivity FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.two_parameter_relation \
+  FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.grunwaldWinstein_relation FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.sensitivity_from_solvent_pair FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.sensitivity_eq_iff_charge_separation_eq \
+  FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.equal_sensitivity_rate_ratio FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.common_slope_iff FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.scatter_iff_observable_witness \
+  FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.matched_power_scatter FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.proportional_second_coordinate_fit FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale.collinear_series_counterexample
+```
+
+### SA-M4-W15-PolyproticSpeciationAndTitration-v2
+
+```yaml
+record_id: SA-M4-W15-PolyproticSpeciationAndTitration-v2
+audit_kind: catalog_entry
+entry_id: M4-W15-PolyproticSpeciationAndTitration
+module: FormalChem/AnalyticalChemistry/PolyproticSpeciationAndTitration.lean
+watched_files:
+- FormalChem/AnalyticalChemistry/PolyproticSpeciationAndTitration.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W15-PolyproticSpeciationAndTitration-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.alpha_pos
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.sum_alpha
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.equilibrium_iff
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.adjacent_crossover
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.mean_hasDerivAt
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.variance_pos
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.mean_strictMonoOn
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.terminal_fractions_monotone
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.intermediate_fraction_unimodal
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.mean_log_h_hasDerivAt
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.chargeBalance_existsUnique
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.titrationPH_strictMono
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.bufferCapacity_hasDerivAt_pos
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.modelAssumptions_satisfiable
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.separated_diprotic_counterexample
+- FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (mark diprotic midpoint, arbitrary pKa separation, and inverse-function curvature in `formalization.yaml:5704` and `PolyproticSpeciationAndTitration.lean:17-23,437-451` as interpretive corollaries (or prove and register them explicitly) alongside the proved `d(beta)/dh > 0` counterexample); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Ideal-activity constant-volume aqueous polyprotic acid model with positive stepwise dissociation constants, fixed analytical acid concentration $C_a > 0$, and arbitrary positive $K_w > 0$, excluding dilution during titration, ionic-strength activity corrections, and precipitation/complexation side equilibria.
+- **`evidence`**: Catalog entry `M4-W15-PolyproticSpeciationAndTitration` (`Polyprotic acid speciation, charge balance and titration curves`, domain `AnalyticalChemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration \
+  FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.alpha_pos FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.sum_alpha FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.equilibrium_iff \
+  FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.adjacent_crossover FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.mean_hasDerivAt FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.variance_pos \
+  FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.mean_strictMonoOn FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.terminal_fractions_monotone FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.intermediate_fraction_unimodal \
+  FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.mean_log_h_hasDerivAt FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.chargeBalance_existsUnique FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.titrationPH_strictMono \
+  FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.bufferCapacity_hasDerivAt_pos FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.modelAssumptions_satisfiable FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.separated_diprotic_counterexample \
+  FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.modelAssumptions_bridge
+```
+
+### SA-M4-W15-IsotopePatternMassSpectrometry-v2
+
+```yaml
+record_id: SA-M4-W15-IsotopePatternMassSpectrometry-v2
+audit_kind: catalog_entry
+entry_id: M4-W15-IsotopePatternMassSpectrometry
+module: FormalChem/AnalyticalChemistry/IsotopePatternMassSpectrometry.lean
+watched_files:
+- FormalChem/AnalyticalChemistry/IsotopePatternMassSpectrometry.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W15-IsotopePatternMassSpectrometry-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.convolution_coeff
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.convolution_closed
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.convolution_assoc_comm
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.molecular_envelope_normalized
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.moments_eq_mass_sums
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.molecular_moments_add
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.binary_peak_formula
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.binary_peak_ratio
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.binary_mass_spacing
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.binary_adjacent_peaks
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.binary_mode_iff
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.monoisotopic_base_peak_iff
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.relative_light_peak_exponential_bound
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.relative_light_peak_plateau
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.modelAssumptions_satisfiable
+- FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.modelAssumptions_bridge
+```
+
+- **`checks.symbol`**: **PASS**. All 16/16 registered FQNs match public declarations verbatim (+1 newly registered public declaration matching `formalization.yaml`) and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (register the already-proved `FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.modelAssumptions_bridge` (`IsotopePatternMassSpectrometry.lean:354`) in `formalization.yaml` `verified_declarations` (matching docstring `:20-23`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Models independent isotopic draws on a discrete nominal integer mass lattice via polynomial multiplication; excludes exact nuclidic mass defects, ultra-high-resolution isotopic fine structure, and isotope fractionation/correlation between sites.
+- **`evidence`**: Catalog entry `M4-W15-IsotopePatternMassSpectrometry` (`Isotope patterns in mass spectrometry`, domain `AnalyticalChemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry \
+  FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.convolution_coeff FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.convolution_closed FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.convolution_assoc_comm \
+  FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.molecular_envelope_normalized FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.moments_eq_mass_sums FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.molecular_moments_add \
+  FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.binary_peak_formula FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.binary_peak_ratio FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.binary_mass_spacing \
+  FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.binary_adjacent_peaks FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.binary_mode_iff FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.monoisotopic_base_peak_iff \
+  FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.relative_light_peak_exponential_bound FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.relative_light_peak_plateau FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.modelAssumptions_satisfiable \
+  FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.modelAssumptions_bridge
+```
+
+### SA-M4-W15-AllostericMWCModel-v2
+
+```yaml
+record_id: SA-M4-W15-AllostericMWCModel-v2
+audit_kind: catalog_entry
+entry_id: M4-W15-AllostericMWCModel
+module: FormalChem/Biochemistry/AllostericMWCModel.lean
+watched_files:
+- FormalChem/Biochemistry/AllostericMWCModel.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W15-AllostericMWCModel-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.Biochemistry.AllostericMWCModel.relaxedFraction_formula
+- FormalChem.Biochemistry.AllostericMWCModel.saturation_formula
+- FormalChem.Biochemistry.AllostericMWCModel.saturation_odds
+- FormalChem.Biochemistry.AllostericMWCModel.hillSlope_formula
+- FormalChem.Biochemistry.AllostericMWCModel.saturation_mem_unitInterval
+- FormalChem.Biochemistry.AllostericMWCModel.hillSlope_bounds
+- FormalChem.Biochemistry.AllostericMWCModel.hillSlope_gt_one_iff
+- FormalChem.Biochemistry.AllostericMWCModel.saturation_shift_iff
+- FormalChem.Biochemistry.AllostericMWCModel.effectiveL_bias
+- FormalChem.Biochemistry.AllostericMWCModel.half_saturation_iff
+- FormalChem.Biochemistry.AllostericMWCModel.median_activity_counterexample
+- FormalChem.Biochemistry.AllostericMWCModel.twoSite_curvature
+- FormalChem.Biochemistry.AllostericMWCModel.twoSite_convex_region_iff
+- FormalChem.Biochemistry.AllostericMWCModel.sigmoidal_counterexample
+- FormalChem.Biochemistry.AllostericMWCModel.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (add the multi-site condition `n >= 2` (`AllostericMWCModel.lean:196`) to `formalization.yaml:5757` for Hill slope `> 1` under `c < 1, L > 1` (at `n = 1`, the Hill slope equals 1)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Concerted two-state (`R`/`T`) homotropic MWC oligomer with equivalent independent binding sites within each conformation and single-site independent allosteric effectors; sequential KNF hybrid conformations, negative cooperativity, and ligand-depletion kinetics are excluded.
+- **`evidence`**: Catalog entry `M4-W15-AllostericMWCModel` (`The Monod-Wyman-Changeux two-state allosteric model`, domain `Biochemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Biochemistry.AllostericMWCModel \
+  FormalChem.Biochemistry.AllostericMWCModel.relaxedFraction_formula FormalChem.Biochemistry.AllostericMWCModel.saturation_formula FormalChem.Biochemistry.AllostericMWCModel.saturation_odds \
+  FormalChem.Biochemistry.AllostericMWCModel.hillSlope_formula FormalChem.Biochemistry.AllostericMWCModel.saturation_mem_unitInterval FormalChem.Biochemistry.AllostericMWCModel.hillSlope_bounds \
+  FormalChem.Biochemistry.AllostericMWCModel.hillSlope_gt_one_iff FormalChem.Biochemistry.AllostericMWCModel.saturation_shift_iff FormalChem.Biochemistry.AllostericMWCModel.effectiveL_bias \
+  FormalChem.Biochemistry.AllostericMWCModel.half_saturation_iff FormalChem.Biochemistry.AllostericMWCModel.median_activity_counterexample FormalChem.Biochemistry.AllostericMWCModel.twoSite_curvature \
+  FormalChem.Biochemistry.AllostericMWCModel.twoSite_convex_region_iff FormalChem.Biochemistry.AllostericMWCModel.sigmoidal_counterexample FormalChem.Biochemistry.AllostericMWCModel.modelAssumptions_nonempty
+```
+
+### SA-M4-W15-KineticProofreading-v2
+
+```yaml
+record_id: SA-M4-W15-KineticProofreading-v2
+audit_kind: catalog_entry
+entry_id: M4-W15-KineticProofreading
+module: FormalChem/Biochemistry/KineticProofreading.lean
+watched_files:
+- FormalChem/Biochemistry/KineticProofreading.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W15-KineticProofreading-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.Biochemistry.KineticProofreading.modelAssumptions_nonempty
+- FormalChem.Biochemistry.KineticProofreading.detailedBalance_odds
+- FormalChem.Biochemistry.KineticProofreading.stationary_exit_currents
+- FormalChem.Biochemistry.KineticProofreading.cascade_odds
+- FormalChem.Biochemistry.KineticProofreading.cascade_strict_floor
+- FormalChem.Biochemistry.KineticProofreading.single_trial_bounds
+- FormalChem.Biochemistry.KineticProofreading.sharp_floor_limit
+- FormalChem.Biochemistry.KineticProofreading.finite_rate_counterexample
+- FormalChem.Biochemistry.KineticProofreading.normalized_error_fraction
+- FormalChem.Biochemistry.KineticProofreading.speed_error_bound
+- FormalChem.Biochemistry.KineticProofreading.work_per_correct_product
+- FormalChem.Biochemistry.KineticProofreading.work_error_bound
+- FormalChem.Biochemistry.KineticProofreading.cascade_fuel_lower_bound
+- FormalChem.Biochemistry.KineticProofreading.linear_cost_counterexample
+- FormalChem.Biochemistry.KineticProofreading.successful_path_work
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs.
+- **`checks.premises`**: **PASS WITH CAVEATS**. Positive proofreading step count (`m >= 1`, giving `f^(m+1)` floor in `cascade_strict_floor` and `sharp_floor_limit`, vs `m = 0` giving `odds = f`, `current = 1`) is explicitly distinguished in `formalization.yaml`; non-blocking caveat noted by `GPT-6.2-Astra` on the parenthetical `n` vs `n + 1` indexing phrasing for `sharp_floor_limit` (`:124`).
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking scope issue (specify positive step count (`n >= 1`, i.e., `n + 1` steps as in `KineticProofreading.lean:111,124`) in `formalization.yaml:5865` for strict lower bound and vanishing correct flux as `k -> 0+` (at `n = 0`, the bound is attained for all `k > 0`)); both independent reviewers (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Reduced Hopfield–Ninio irreversible linear proofreading cascade with rapid pre-equilibrated fixed input supply, common forward commitment rate `k`, ligand-specific off-rates (`f` vs `1`), and externally assigned fuel free energy `drive`; finite reverse activation rates, microscopic thermodynamic uncertainty relations, and substrate depletion are excluded.
+- **`evidence`**: Catalog entry `M4-W15-KineticProofreading` (`Kinetic proofreading and the energetic cost of fidelity`, domain `Biochemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Biochemistry.KineticProofreading \
+  FormalChem.Biochemistry.KineticProofreading.modelAssumptions_nonempty FormalChem.Biochemistry.KineticProofreading.detailedBalance_odds FormalChem.Biochemistry.KineticProofreading.stationary_exit_currents \
+  FormalChem.Biochemistry.KineticProofreading.cascade_odds FormalChem.Biochemistry.KineticProofreading.cascade_strict_floor FormalChem.Biochemistry.KineticProofreading.single_trial_bounds \
+  FormalChem.Biochemistry.KineticProofreading.sharp_floor_limit FormalChem.Biochemistry.KineticProofreading.finite_rate_counterexample FormalChem.Biochemistry.KineticProofreading.normalized_error_fraction \
+  FormalChem.Biochemistry.KineticProofreading.speed_error_bound FormalChem.Biochemistry.KineticProofreading.work_per_correct_product FormalChem.Biochemistry.KineticProofreading.work_error_bound \
+  FormalChem.Biochemistry.KineticProofreading.cascade_fuel_lower_bound FormalChem.Biochemistry.KineticProofreading.linear_cost_counterexample FormalChem.Biochemistry.KineticProofreading.successful_path_work
+```
+
+### SA-M4-W16-WadeMingosClusterRules-v2
+
+```yaml
+record_id: SA-M4-W16-WadeMingosClusterRules-v2
+audit_kind: catalog_entry
+entry_id: M4-W16-WadeMingosClusterRules
+module: FormalChem/OrganicAndInorganic/WadeMingosClusterRules.lean
+watched_files:
+- FormalChem/OrganicAndInorganic/WadeMingosClusterRules.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W16-WadeMingosClusterRules-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.modelAssumptions_nonempty
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.closo_rule
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.nido_rule
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.arachno_rule
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.hypho_rule
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.vacancy_class_iff
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.isoelectronic_class
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.borane_formulae
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.skeletal_half_valence_iff
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.hexaborate_counterexample
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.condensation_balance
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.vertex_condensation
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.edge_condensation
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.face_condensation
+- FormalChem.OrganicAndInorganic.WadeMingosClusterRules.capping_principle
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (narrow `formalization.yaml` title/notes to the verified borane and transition-metal cluster electron-counting theorems (or add and register an explicit carborane B/C/H composition-count theorem)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Closed-shell deltahedral surface-orbital counting (`closo`/`nido`/`arachno`/`hypho`), localized 2e exo/metal-slot subtraction, and Mingos inclusion–exclusion condensation/tetrahedral capping; excludes explicit Hückel/TSH secular diagonalization, non-deltahedral/open-shell clusters, and irregular multi-cap frontier crossings.
+- **`evidence`**: Catalog entry `M4-W16-WadeMingosClusterRules` (`Wade-Mingos rules for polyhedral boranes and transition-metal clusters`, domain `OrganicAndInorganic`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.OrganicAndInorganic.WadeMingosClusterRules \
+  FormalChem.OrganicAndInorganic.WadeMingosClusterRules.modelAssumptions_nonempty FormalChem.OrganicAndInorganic.WadeMingosClusterRules.closo_rule FormalChem.OrganicAndInorganic.WadeMingosClusterRules.nido_rule \
+  FormalChem.OrganicAndInorganic.WadeMingosClusterRules.arachno_rule FormalChem.OrganicAndInorganic.WadeMingosClusterRules.hypho_rule FormalChem.OrganicAndInorganic.WadeMingosClusterRules.vacancy_class_iff \
+  FormalChem.OrganicAndInorganic.WadeMingosClusterRules.isoelectronic_class FormalChem.OrganicAndInorganic.WadeMingosClusterRules.borane_formulae FormalChem.OrganicAndInorganic.WadeMingosClusterRules.skeletal_half_valence_iff \
+  FormalChem.OrganicAndInorganic.WadeMingosClusterRules.hexaborate_counterexample FormalChem.OrganicAndInorganic.WadeMingosClusterRules.condensation_balance FormalChem.OrganicAndInorganic.WadeMingosClusterRules.vertex_condensation \
+  FormalChem.OrganicAndInorganic.WadeMingosClusterRules.edge_condensation FormalChem.OrganicAndInorganic.WadeMingosClusterRules.face_condensation FormalChem.OrganicAndInorganic.WadeMingosClusterRules.capping_principle
+```
+
+### SA-M4-W16-IrvingWilliamsSeries-v2
+
+```yaml
+record_id: SA-M4-W16-IrvingWilliamsSeries-v2
+audit_kind: catalog_entry
+entry_id: M4-W16-IrvingWilliamsSeries
+module: FormalChem/OrganicAndInorganic/IrvingWilliamsSeries.lean
+watched_files:
+- FormalChem/OrganicAndInorganic/CoordinationChemistry.lean
+- FormalChem/OrganicAndInorganic/IrvingWilliamsSeries.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W16-IrvingWilliamsSeries-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.lfse_double_hump
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.corrected_residual
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.endpoint_residuals
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.positive_manganese_deviation_impossible
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.ionic_step_pos
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.early_step_identity
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.nickel_copper_iff
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.copper_zinc_iff
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.series_iff
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.weak_field_boundary
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.reversed_field_counterexample
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.enhanced_field_counterexample
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.series_of_assumptions
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.modelAssumptions_satisfiable
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.distortion_obstructs_affine_residual
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (clarify in `formalization.yaml:6158,6164` that double-humped peaks belong to full d-shell LFSE (`IrvingWilliamsSeries.lean:62`) while Mn-Zn stability rises to Cu and drops at Zn (`:46`), and write both residual formulas explicitly); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: High-spin octahedral divalent 3d ($d^5\text{–}d^{10}$) aqua-exchange stability with inverse-radius electrostatic baseline, constant ligand-minus-water splitting gain, and an additive $d^9$ net Jahn–Teller parameter; excludes low-spin states, tetrahedral/square-planar coordination changes, and metal-dependent $\Delta_o$ variation.
+- **`evidence`**: Catalog entry `M4-W16-IrvingWilliamsSeries` (`Irving-Williams series: full-shell 3d LFSE double hump and Mn-Zn stability order`, domain `OrganicAndInorganic`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.OrganicAndInorganic.IrvingWilliamsSeries \
+  FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.lfse_double_hump FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.corrected_residual FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.endpoint_residuals \
+  FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.positive_manganese_deviation_impossible FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.ionic_step_pos FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.early_step_identity \
+  FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.nickel_copper_iff FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.copper_zinc_iff FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.series_iff \
+  FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.weak_field_boundary FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.reversed_field_counterexample FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.enhanced_field_counterexample \
+  FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.series_of_assumptions FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.modelAssumptions_satisfiable FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.distortion_obstructs_affine_residual
+```
+
+### SA-M4-W17-MollerPlessetPerturbation-v2
+
+```yaml
+record_id: SA-M4-W17-MollerPlessetPerturbation-v2
+audit_kind: catalog_entry
+entry_id: M4-W17-MollerPlessetPerturbation
+module: FormalChem/ComputationalChemistry/MollerPlessetPerturbation.lean
+watched_files:
+- Chemlib/QuantumChemistry/VariationalPrinciple.lean
+- FormalChem/ComputationalChemistry/MollerPlessetPerturbation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W17-MollerPlessetPerturbation-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.firstOrder_hartreeFock
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.firstOrder_amplitude_iff
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.secondOrder_energy_formula
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.rayleighSchrodinger_secondOrder
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_orbital_pair_sum
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_term_nonpos
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_energy_nonpos
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_energy_neg_iff
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_size_additive
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.gap_and_coupling_counterexamples
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.dispersionC6_pos_iff
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.dispersion_dipole_energy
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.dispersion_asymptotic
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.model_exists
+- FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_nonvariational
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (update `formalization.yaml:6272` to state that the constructed second-order energy and wavefunction yield an `O(t^3)` eigenvalue-equation residual (`MollerPlessetPerturbation.lean:85-99`) rather than bounding the exact isolated eigenvalue branch error); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers finite real spin-orbital second-order Rayleigh-Schrödinger / MP2 perturbation theory assuming diagonal Fock operator, positive occupied-virtual orbital gaps, and supplied Brillouin/Slater-Condon selection rules; convergence of the Møller-Plesset series at `t = 1`, higher-order MPn, spin-component-scaled variants, and non-dispersion multipole/exchange interactions are outside scope.
+- **`evidence`**: Catalog entry `M4-W17-MollerPlessetPerturbation` (`Second-order Moller-Plesset perturbation theory`, domain `ComputationalChemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ComputationalChemistry.MollerPlessetPerturbation \
+  FormalChem.ComputationalChemistry.MollerPlessetPerturbation.firstOrder_hartreeFock FormalChem.ComputationalChemistry.MollerPlessetPerturbation.firstOrder_amplitude_iff FormalChem.ComputationalChemistry.MollerPlessetPerturbation.secondOrder_energy_formula \
+  FormalChem.ComputationalChemistry.MollerPlessetPerturbation.rayleighSchrodinger_secondOrder FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_orbital_pair_sum FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_term_nonpos \
+  FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_energy_nonpos FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_energy_neg_iff FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_size_additive \
+  FormalChem.ComputationalChemistry.MollerPlessetPerturbation.gap_and_coupling_counterexamples FormalChem.ComputationalChemistry.MollerPlessetPerturbation.dispersionC6_pos_iff FormalChem.ComputationalChemistry.MollerPlessetPerturbation.dispersion_dipole_energy \
+  FormalChem.ComputationalChemistry.MollerPlessetPerturbation.dispersion_asymptotic FormalChem.ComputationalChemistry.MollerPlessetPerturbation.model_exists FormalChem.ComputationalChemistry.MollerPlessetPerturbation.mp2_nonvariational
+```
+
+### SA-M4-W17-CoupledClusterExponential-v2
+
+```yaml
+record_id: SA-M4-W17-CoupledClusterExponential-v2
+audit_kind: catalog_entry
+entry_id: M4-W17-CoupledClusterExponential
+module: FormalChem/ComputationalChemistry/CoupledClusterExponential.lean
+watched_files:
+- Chemlib/QuantumChemistry/VariationalPrinciple.lean
+- FormalChem/ComputationalChemistry/CoupledClusterExponential.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W17-CoupledClusterExponential-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.cluster_nilpotent
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.exponential_terminates
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.reference_energy
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.doubles_energy_polynomial
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.fragment_exponential
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.fragment_wavefunction
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.fragment_similarity
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.fragment_energy_additive
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.fragment_projected_equations
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.bch_tail_zero
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.bch_exact
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.bch_fourth_order
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.projected_singles_below_spectrum
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.similarity_nonhermitian
+- FormalChem.ComputationalChemistry.CoupledClusterExponential.model_exists
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (soften 'is non-Hermitian' in `formalization.yaml` to 'need not be Hermitian' (`CoupledClusterExponential.lean:349` proves non-Hermiticity on an explicit finite-dimensional witness rather than for every cluster operator)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers single-reference coupled-cluster theory on finite real graded determinant spaces with abstract nilpotent excitation operators and four-factor elementary commutator premises; explicit fermionic anticommutation (CAR) derivation of `[[f, T], T] = 0`, CCSD(T)/multi-reference CC, left-eigenstate Λ-equations, and nonlinear amplitude-solver existence/convergence are outside scope.
+- **`evidence`**: Catalog entry `M4-W17-CoupledClusterExponential` (`Coupled-cluster theory and the exponential ansatz`, domain `ComputationalChemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ComputationalChemistry.CoupledClusterExponential \
+  FormalChem.ComputationalChemistry.CoupledClusterExponential.cluster_nilpotent FormalChem.ComputationalChemistry.CoupledClusterExponential.exponential_terminates FormalChem.ComputationalChemistry.CoupledClusterExponential.reference_energy \
+  FormalChem.ComputationalChemistry.CoupledClusterExponential.doubles_energy_polynomial FormalChem.ComputationalChemistry.CoupledClusterExponential.fragment_exponential FormalChem.ComputationalChemistry.CoupledClusterExponential.fragment_wavefunction \
+  FormalChem.ComputationalChemistry.CoupledClusterExponential.fragment_similarity FormalChem.ComputationalChemistry.CoupledClusterExponential.fragment_energy_additive FormalChem.ComputationalChemistry.CoupledClusterExponential.fragment_projected_equations \
+  FormalChem.ComputationalChemistry.CoupledClusterExponential.bch_tail_zero FormalChem.ComputationalChemistry.CoupledClusterExponential.bch_exact FormalChem.ComputationalChemistry.CoupledClusterExponential.bch_fourth_order \
+  FormalChem.ComputationalChemistry.CoupledClusterExponential.projected_singles_below_spectrum FormalChem.ComputationalChemistry.CoupledClusterExponential.similarity_nonhermitian FormalChem.ComputationalChemistry.CoupledClusterExponential.model_exists
+```
+
+### SA-M4-W17-KohnShamDensityFunctional-v2
+
+```yaml
+record_id: SA-M4-W17-KohnShamDensityFunctional-v2
+audit_kind: catalog_entry
+entry_id: M4-W17-KohnShamDensityFunctional
+module: FormalChem/ComputationalChemistry/KohnShamDensityFunctional.lean
+watched_files:
+- Chemlib/QuantumChemistry/VariationalPrinciple.lean
+- FormalChem/ComputationalChemistry/KohnShamDensityFunctional.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W17-KohnShamDensityFunctional-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.levy_ground
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.ks_search_decomposition
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.ks_ground_density
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.hartree_derivative
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.effective_potential
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.orbital_stationarity
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.kohn_sham_equations
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.occupation_variation
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.janak
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.fractional_convex_bounds
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.ensemble_segment
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.homo_ionization
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.potential_jump
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.fundamental_gap
+- FormalChem.ComputationalChemistry.KohnShamDensityFunctional.model_exists
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (scope the HOMO, LUMO, and derivative-discontinuity `Delta_xc` claims (`KohnShamDensityFunctional.lean:333-408`) to explicitly supplied frontier branches and constant KS potential jump (or add spectral ordering and shared Hamiltonian/XC jump hypotheses)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers finite-lattice real one-body density-matrix Kohn-Sham DFT with assumed differentiability of `xc` on fractional-occupation interiors and explicit one-sided frontier limits for the derivative discontinuity; continuum $v$-representability, functional differentiability of `exactXC` in Sobolev spaces, spin-polarized/current DFT, and approximate density functionals (LDA/GGA/hybrid) are outside scope.
+- **`evidence`**: Catalog entry `M4-W17-KohnShamDensityFunctional` (`Kohn-Sham density functional theory and Janak's theorem`, domain `ComputationalChemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ComputationalChemistry.KohnShamDensityFunctional \
+  FormalChem.ComputationalChemistry.KohnShamDensityFunctional.levy_ground FormalChem.ComputationalChemistry.KohnShamDensityFunctional.ks_search_decomposition FormalChem.ComputationalChemistry.KohnShamDensityFunctional.ks_ground_density \
+  FormalChem.ComputationalChemistry.KohnShamDensityFunctional.hartree_derivative FormalChem.ComputationalChemistry.KohnShamDensityFunctional.effective_potential FormalChem.ComputationalChemistry.KohnShamDensityFunctional.orbital_stationarity \
+  FormalChem.ComputationalChemistry.KohnShamDensityFunctional.kohn_sham_equations FormalChem.ComputationalChemistry.KohnShamDensityFunctional.occupation_variation FormalChem.ComputationalChemistry.KohnShamDensityFunctional.janak \
+  FormalChem.ComputationalChemistry.KohnShamDensityFunctional.fractional_convex_bounds FormalChem.ComputationalChemistry.KohnShamDensityFunctional.ensemble_segment FormalChem.ComputationalChemistry.KohnShamDensityFunctional.homo_ionization \
+  FormalChem.ComputationalChemistry.KohnShamDensityFunctional.potential_jump FormalChem.ComputationalChemistry.KohnShamDensityFunctional.fundamental_gap FormalChem.ComputationalChemistry.KohnShamDensityFunctional.model_exists
+```
+
+### SA-M4-W17-VariationalQuantumMonteCarlo-v2
+
+```yaml
+record_id: SA-M4-W17-VariationalQuantumMonteCarlo-v2
+audit_kind: catalog_entry
+entry_id: M4-W17-VariationalQuantumMonteCarlo
+module: FormalChem/ComputationalChemistry/VariationalQuantumMonteCarlo.lean
+watched_files:
+- Chemlib/QuantumChemistry/VariationalPrinciple.lean
+- FormalChem/ComputationalChemistry/VariationalQuantumMonteCarlo.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W17-VariationalQuantumMonteCarlo-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.bornWeight_normalized
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.localEnergy_unbiased
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.sampleMean_unbiased
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_eq_residual
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.zeroVariance_iff_eigenstate
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_tendsto_zero
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.projectedWeight_ratio
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.imaginaryTime_tendsto_ground
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.groundProjection_eigenstate
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_minimum_attained
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNodeEnergy_eq_dirichletGround
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_upper_bound
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_eq_iff
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_strict
+- FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.model_exists
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (revise the final sentence of `formalization.yaml:6461` to note that sample-mean unbiasedness (`VariationalQuantumMonteCarlo.lean:64`) requires only matching single-walker marginals (no independent-walker sample-mean variance/standard-error theorem is proved)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers real symmetric finite-configuration Hamiltonians, exact Born-weighted VMC unbiasedness and local-energy variance, spectral imaginary-time projection, and homogeneous Dirichlet fixed-node variational bounds; continuum nodal-pocket tiling, discrete non-stoquastic sign-flip effective Hamiltonians, multi-walker statistical error bars, time-step bias, and DMC population-control bias are outside scope.
+- **`evidence`**: Catalog entry `M4-W17-VariationalQuantumMonteCarlo` (`Variational and diffusion quantum Monte Carlo`, domain `ComputationalChemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo \
+  FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.bornWeight_normalized FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.localEnergy_unbiased FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.sampleMean_unbiased \
+  FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_eq_residual FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.zeroVariance_iff_eigenstate FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.variance_tendsto_zero \
+  FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.projectedWeight_ratio FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.imaginaryTime_tendsto_ground FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.groundProjection_eigenstate \
+  FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_minimum_attained FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNodeEnergy_eq_dirichletGround FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_upper_bound \
+  FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_eq_iff FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.fixedNode_strict FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo.model_exists
+```
+
+### SA-M4-W17-TensorNetworkDMRG-v2
+
+```yaml
+record_id: SA-M4-W17-TensorNetworkDMRG-v2
+audit_kind: catalog_entry
+entry_id: M4-W17-TensorNetworkDMRG
+module: FormalChem/ComputationalChemistry/TensorNetworkDMRG.lean
+watched_files:
+- FormalChem/ComputationalChemistry/TensorNetworkDMRG.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W17-TensorNetworkDMRG-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.schmidtRank_le_bond
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.exact_bond_factorization
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.canonical_forms_equivalent
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.gauge_invariance
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.entropy_le_log_bond
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.truncation_error_eq_discardedWeight
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.truncation_rank_le
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.eckartYoung
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.exact_recovery_at_schmidtRank
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.chain_cut_rank_le
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.entropy_controls_discardedWeight
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.twoSite_minimizer_exists
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.sweep_rayleigh_antitone
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.ground_state_representable
+- FormalChem.ComputationalChemistry.TensorNetworkDMRG.model_exists
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (update the proof-method attribution in `formalization.yaml:6488` (the actual Eckart-Young proof in `TensorNetworkDMRG.lean:247,274-312` uses competitor kernel dimension via rank-nullity and spectral tail bounds rather than Weyl's inequality)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers finite-dimensional complex open-boundary MPS cuts, singular-value Schmidt truncation in Hilbert-Schmidt norm, and exact fixed-environment two-site local Rayleigh minimization prior to truncation; periodic-boundary MPS, multi-site coupled sweep convergence, post-truncation energy increase bounds, MPO Hamiltonian construction, and area-law proofs for gapped 1D Hamiltonians are outside scope.
+- **`evidence`**: Catalog entry `M4-W17-TensorNetworkDMRG` (`Matrix product states and the density matrix renormalisation group`, domain `ComputationalChemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ComputationalChemistry.TensorNetworkDMRG \
+  FormalChem.ComputationalChemistry.TensorNetworkDMRG.schmidtRank_le_bond FormalChem.ComputationalChemistry.TensorNetworkDMRG.exact_bond_factorization FormalChem.ComputationalChemistry.TensorNetworkDMRG.canonical_forms_equivalent \
+  FormalChem.ComputationalChemistry.TensorNetworkDMRG.gauge_invariance FormalChem.ComputationalChemistry.TensorNetworkDMRG.entropy_le_log_bond FormalChem.ComputationalChemistry.TensorNetworkDMRG.truncation_error_eq_discardedWeight \
+  FormalChem.ComputationalChemistry.TensorNetworkDMRG.truncation_rank_le FormalChem.ComputationalChemistry.TensorNetworkDMRG.eckartYoung FormalChem.ComputationalChemistry.TensorNetworkDMRG.exact_recovery_at_schmidtRank \
+  FormalChem.ComputationalChemistry.TensorNetworkDMRG.chain_cut_rank_le FormalChem.ComputationalChemistry.TensorNetworkDMRG.entropy_controls_discardedWeight FormalChem.ComputationalChemistry.TensorNetworkDMRG.twoSite_minimizer_exists \
+  FormalChem.ComputationalChemistry.TensorNetworkDMRG.sweep_rayleigh_antitone FormalChem.ComputationalChemistry.TensorNetworkDMRG.ground_state_representable FormalChem.ComputationalChemistry.TensorNetworkDMRG.model_exists
+```
+
+### SA-M4-W17-FrontierOrbitalPerturbation-v2
+
+```yaml
+record_id: SA-M4-W17-FrontierOrbitalPerturbation-v2
+audit_kind: catalog_entry
+entry_id: M4-W17-FrontierOrbitalPerturbation
+module: FormalChem/OrganicAndInorganic/FrontierOrbitalPerturbation.lean
+watched_files:
+- FormalChem/OrganicAndInorganic/FrontierOrbitalPerturbation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W17-FrontierOrbitalPerturbation-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.closedShell_nonneg
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.electrostatic_attractive_iff
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.klopmanSalem_decomposition
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.mixing_minimum
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.stabilization_strictAnti_gap
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.orbital_control_iff
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.secular_roots
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.exact_splitting
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.degenerate_splitting
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.perturbation_error
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.fourth_order_bound
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.breakdown_boundary
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.site_factorization
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.site_maximum_iff
+- FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.model_exists
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (narrow the final sentence of `formalization.yaml:6596` from predicting kinetic rate preference to orbital stabilization ordering in a homologous series (`FrontierOrbitalPerturbation.lean:187` compares `v^2 / g` without modeling rate constants or barrier monotonicity)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Fixed-geometry closed-shell two-state HOMO–LUMO interaction on orthonormal fragment orbitals with fixed closed-shell overlap penalty and screened point-charge electrostatics; excludes multi-orbital mixing, non-orthogonal overlap denominators, geometry relaxation, and solvation reorganization.
+- **`evidence`**: Catalog entry `M4-W17-FrontierOrbitalPerturbation` (`Frontier-orbital perturbation theory: gap, charge and electron-transfer control`, domain `OrganicAndInorganic`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation \
+  FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.closedShell_nonneg FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.electrostatic_attractive_iff FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.klopmanSalem_decomposition \
+  FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.mixing_minimum FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.stabilization_strictAnti_gap FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.orbital_control_iff \
+  FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.secular_roots FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.exact_splitting FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.degenerate_splitting \
+  FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.perturbation_error FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.fourth_order_bound FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.breakdown_boundary \
+  FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.site_factorization FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.site_maximum_iff FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation.model_exists
+```
+
+### SA-M4-W18-MossbauerRecoilFreeFraction-v2
+
+```yaml
+record_id: SA-M4-W18-MossbauerRecoilFreeFraction-v2
+audit_kind: catalog_entry
+entry_id: M4-W18-MossbauerRecoilFreeFraction
+module: FormalChem/NuclearAndRadiochemistry/MossbauerRecoilFreeFraction.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- FormalChem/NuclearAndRadiochemistry/MossbauerRecoilFreeFraction.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M4-W18-MossbauerRecoilFreeFraction-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.relativistic_recoil_of_conservation
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.nonrelativistic_recoil_of_conservation
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.nonrelativistic_recoil_error
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.free_line_centers_of_conservation
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.iron57_recoil_and_line_separation
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.oscillator_mean_occupation
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.gaussian_elastic_fraction
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.fraction_tendsto_one_of_variance_tendsto_zero
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_spectral_decomposition
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_zero_point_variance
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_variance_cold_limit
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_fraction_zero
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_fraction_cold_limit
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_fraction_strictAntiOn
+- FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.model_exists
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (revise `MossbauerRecoilFreeFraction.lean:30` to state that `T < 0` lies outside the physical model and theorem hypotheses rather than breaking the spectral-decomposition identity (the totalized definition extends constantly to `T <= 0`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Models free-nucleus relativistic recoil line centers (without tail-overlap integrals) and lattice recoilless fraction in an isotropic harmonic Debye solid with centered Gaussian nuclear displacement and Bose–Einstein mode occupations. Anharmonicity, localized impurity/defect modes, and crystal anisotropy are excluded.
+- **`evidence`**: Catalog entry `M4-W18-MossbauerRecoilFreeFraction` (`Recoil energy and the Mossbauer recoilless fraction`, domain `NuclearAndRadiochemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction \
+  FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.relativistic_recoil_of_conservation FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.nonrelativistic_recoil_of_conservation FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.nonrelativistic_recoil_error \
+  FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.free_line_centers_of_conservation FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.iron57_recoil_and_line_separation FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.oscillator_mean_occupation \
+  FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.gaussian_elastic_fraction FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.fraction_tendsto_one_of_variance_tendsto_zero FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_spectral_decomposition \
+  FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_zero_point_variance FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_variance_cold_limit FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_fraction_zero \
+  FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_fraction_cold_limit FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.debye_fraction_strictAntiOn FormalChem.NuclearAndRadiochemistry.MossbauerRecoilFreeFraction.model_exists
+```
+
+### SA-M5-W21-AlkaneIsomers-v2
+
+```yaml
+record_id: SA-M5-W21-AlkaneIsomers-v2
+audit_kind: catalog_entry
+entry_id: M5-W21-AlkaneIsomers
+module: FormalChem/Structure/AlkaneIsomers.lean
+watched_files:
+- FormalChem/Structure/AlkaneIsomers.lean
+- FormalChem/Structure/PolyaEnumeration.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W21-AlkaneIsomers-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.Structure.AlkaneIsomers.cycle_sum_two
+- FormalChem.Structure.AlkaneIsomers.cycle_sum_three
+- FormalChem.Structure.AlkaneIsomers.cycle_sum_four
+- FormalChem.Structure.AlkaneIsomers.graded_burnside
+- FormalChem.Structure.AlkaneIsomers.cycleCoeff_eq_coeff
+- FormalChem.Structure.AlkaneIsomers.radical_zero
+- FormalChem.Structure.AlkaneIsomers.radical_recurrence
+- FormalChem.Structure.AlkaneIsomers.radical_divisibility
+- FormalChem.Structure.AlkaneIsomers.radical_initial
+- FormalChem.Structure.AlkaneIsomers.card_planted
+- FormalChem.Structure.AlkaneIsomers.vertex_recurrence
+- FormalChem.Structure.AlkaneIsomers.edge_recurrence
+- FormalChem.Structure.AlkaneIsomers.symmetry_recurrence
+- FormalChem.Structure.AlkaneIsomers.alkane_initial
+- FormalChem.Structure.AlkaneIsomers.center_dissimilarity
+- FormalChem.Structure.AlkaneIsomers.height_stabilizes
+- FormalChem.Structure.AlkaneIsomers.alkane_eq_center_coeff
+- FormalChem.Structure.AlkaneIsomers.alkane_nonneg
+```
+
+- **`checks.symbol`**: **PASS**. All 18/18 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (scope `formalization.yaml` title and notes to the Polya-Otter generating-series coefficients and rooted branch counts (`AlkaneIsomers.lean:384,435,617,692`), noting that the bijection to unrooted simple trees of max degree <= 4 remains unproved); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Enumerates constitutional alkane skeletons via Pólya cycle indices and the Pólya–Otter dissimilarity polynomial recurrence (matching planted-tree species `Planted` and center inventories); omits stereoisomers, heteroatoms, conformers, and an explicit bijection to `SimpleGraph` isomorphism classes.
+- **`evidence`**: Catalog entry `M5-W21-AlkaneIsomers` (`Polya-Otter generating coefficients and rooted branch counts for alkane isomers`, domain `Structure`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Structure.AlkaneIsomers \
+  FormalChem.Structure.AlkaneIsomers.cycle_sum_two FormalChem.Structure.AlkaneIsomers.cycle_sum_three FormalChem.Structure.AlkaneIsomers.cycle_sum_four \
+  FormalChem.Structure.AlkaneIsomers.graded_burnside FormalChem.Structure.AlkaneIsomers.cycleCoeff_eq_coeff FormalChem.Structure.AlkaneIsomers.radical_zero \
+  FormalChem.Structure.AlkaneIsomers.radical_recurrence FormalChem.Structure.AlkaneIsomers.radical_divisibility FormalChem.Structure.AlkaneIsomers.radical_initial \
+  FormalChem.Structure.AlkaneIsomers.card_planted FormalChem.Structure.AlkaneIsomers.vertex_recurrence FormalChem.Structure.AlkaneIsomers.edge_recurrence \
+  FormalChem.Structure.AlkaneIsomers.symmetry_recurrence FormalChem.Structure.AlkaneIsomers.alkane_initial FormalChem.Structure.AlkaneIsomers.center_dissimilarity \
+  FormalChem.Structure.AlkaneIsomers.height_stabilizes FormalChem.Structure.AlkaneIsomers.alkane_eq_center_coeff FormalChem.Structure.AlkaneIsomers.alkane_nonneg
+```
+
+### SA-M5-W22-DecoratedCospans-v2
+
+```yaml
+record_id: SA-M5-W22-DecoratedCospans-v2
+audit_kind: catalog_entry
+entry_id: M5-W22-DecoratedCospans
+module: FormalChem/Composition/DecoratedCospans.lean
+watched_files:
+- Chemlib/Composition/OpenNetworks.lean
+- FormalChem/Composition/DecoratedCospans.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W22-DecoratedCospans-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.Composition.DecoratedCospans.Pushout.glue
+- FormalChem.Composition.DecoratedCospans.Pushout.hom_ext
+- FormalChem.Composition.DecoratedCospans.Pushout.universal
+- FormalChem.Composition.DecoratedCospans.Cospan.comp_dec
+- FormalChem.Composition.DecoratedCospans.Hom.comp_assoc
+- FormalChem.Composition.DecoratedCospans.Hom.id_comp
+- FormalChem.Composition.DecoratedCospans.Hom.comp_id
+- FormalChem.Composition.DecoratedCospans.Hom.tensor_comp
+- FormalChem.Composition.DecoratedCospans.Change.onHom_tensor
+- FormalChem.Composition.DecoratedCospans.Change.onHom_id
+- FormalChem.Composition.DecoratedCospans.Change.onHom_comp
+- FormalChem.Composition.DecoratedCospans.decorate_cospan
+- FormalChem.Composition.DecoratedCospans.decorate_strong
+- FormalChem.Composition.DecoratedCospans.graph_comp_edges
+- FormalChem.Composition.DecoratedCospans.ofNetwork_identity
+- FormalChem.Composition.DecoratedCospans.ofNetwork_tensor
+- FormalChem.Composition.DecoratedCospans.ofNetwork_comp
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (replace 'a lax monoidal functor' in `formalization.yaml:8221` with 'a Set-valued lax symmetric monoidal functor for disjoint union' to match `DecoratedCospans.lean:39` and the module docstring); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Formalizes finite cospans decorated by a set-valued lax symmetric monoidal functor (`Decoration`) as a `MonoidalCategory` with strong monoidal change-of-decoration functors and concrete multigraph and Petri-net instances. The symmetric braiding and Frobenius/hypergraph structure on `Boundary F`, double-categorical presentations, and enriched decorations are outside the model.
+- **`evidence`**: Catalog entry `M5-W22-DecoratedCospans` (`Decorated cospans as a syntax for open systems`, domain `Composition`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Composition.DecoratedCospans \
+  FormalChem.Composition.DecoratedCospans.Pushout.glue FormalChem.Composition.DecoratedCospans.Pushout.hom_ext FormalChem.Composition.DecoratedCospans.Pushout.universal \
+  FormalChem.Composition.DecoratedCospans.Cospan.comp_dec FormalChem.Composition.DecoratedCospans.Hom.comp_assoc FormalChem.Composition.DecoratedCospans.Hom.id_comp \
+  FormalChem.Composition.DecoratedCospans.Hom.comp_id FormalChem.Composition.DecoratedCospans.Hom.tensor_comp FormalChem.Composition.DecoratedCospans.Change.onHom_tensor \
+  FormalChem.Composition.DecoratedCospans.Change.onHom_id FormalChem.Composition.DecoratedCospans.Change.onHom_comp FormalChem.Composition.DecoratedCospans.decorate_cospan \
+  FormalChem.Composition.DecoratedCospans.decorate_strong FormalChem.Composition.DecoratedCospans.graph_comp_edges FormalChem.Composition.DecoratedCospans.ofNetwork_identity \
+  FormalChem.Composition.DecoratedCospans.ofNetwork_tensor FormalChem.Composition.DecoratedCospans.ofNetwork_comp
+```
+
+### SA-M5-W24-KohlerActivation-v2
+
+```yaml
+record_id: SA-M5-W24-KohlerActivation-v2
+audit_kind: catalog_entry
+entry_id: M5-W24-KohlerActivation
+module: FormalChem/EnvironmentalAndGeochemistry/KohlerActivation.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/PolymerAndSoftMatter/WettingCapillarity.lean
+- FormalChem/EnvironmentalAndGeochemistry/KohlerActivation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W24-KohlerActivation-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_faithful
+verdict: verified_with_caveats
+audited_declarations_count: 19
+audited_declarations:
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.raoultLog_firstOrder
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.kohlerCurve
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.excessSaturation_firstOrder
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.logSupersaturation_hasDerivAt
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.logSupersaturation_deriv
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.stationary_iff
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.strictBranches
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.criticalValue
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.strictGlobalMaximum
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.soluteCoefficient_volume
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.soluteScaling
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.curvatureScaling
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.dryRadiusScaling
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.criticalSupersaturation_strictAnti
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.subcriticalEquilibria
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.supercriticalGap
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.supercriticalGrowth
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.exists_supercriticalTrajectory
+- FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 19/19 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (write `ln S_c` explicitly in `formalization.yaml:9240` for both the square-root formula and exact inverse-square-root dry-volume scaling (`KohlerActivation.lean:180,212`), noting `S_c - 1 = exp(ln S_c) - 1` and its small-supersaturation linearization); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Covers a spherical dilute ideal aqueous droplet containing a single involatile solute at constant surface tension and water density (`i n / n_w ≪ 1`, `|ln S| ≪ 1`), with constant-prefactor activation dynamics (`dr/dt = G (s_amb - ln S_eq(r))`); excludes surfactants, soluble trace gases, non-ideal osmotic coefficients, and diffusive `1/r` or kinetic mass-accommodation growth limits.
+- **`evidence`**: Catalog entry `M5-W24-KohlerActivation` (`Kohler theory of cloud droplet activation`, domain `EnvironmentalAndGeochemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.EnvironmentalAndGeochemistry.KohlerActivation \
+  FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.raoultLog_firstOrder FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.kohlerCurve FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.excessSaturation_firstOrder \
+  FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.logSupersaturation_hasDerivAt FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.logSupersaturation_deriv FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.stationary_iff \
+  FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.strictBranches FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.criticalValue FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.strictGlobalMaximum \
+  FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.soluteCoefficient_volume FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.soluteScaling FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.curvatureScaling \
+  FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.dryRadiusScaling FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.criticalSupersaturation_strictAnti FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.subcriticalEquilibria \
+  FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.supercriticalGap FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.supercriticalGrowth FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.exists_supercriticalTrajectory \
+  FormalChem.EnvironmentalAndGeochemistry.KohlerActivation.modelAssumptions_nonempty
+```
+
+### SA-M5-W34-CoulsonFormula-v2
+
+```yaml
+record_id: SA-M5-W34-CoulsonFormula-v2
+audit_kind: catalog_entry
+entry_id: M5-W34-CoulsonFormula
+module: FormalChem/Structure/CoulsonFormula.lean
+watched_files:
+- Chemlib/Structure/SachsTheorem.lean
+- FormalChem/Structure/CoulsonFormula.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W34-CoulsonFormula-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 36
+audited_declarations:
+- FormalChem.Structure.CoulsonFormula.scalar_coulson
+- FormalChem.Structure.CoulsonFormula.det_eq_prod
+- FormalChem.Structure.CoulsonFormula.one_le_det
+- FormalChem.Structure.CoulsonFormula.integrable_log_det
+- FormalChem.Structure.CoulsonFormula.matrix_coulson
+- FormalChem.Structure.CoulsonFormula.graph_coulson
+- FormalChem.Structure.CoulsonFormula.occupation_at_half_filling
+- FormalChem.Structure.CoulsonFormula.half_filling_of_symmetric
+- FormalChem.Structure.CoulsonFormula.occupied_energy_coulson
+- FormalChem.Structure.CoulsonFormula.half_filling_of_bipartite
+- FormalChem.Structure.CoulsonFormula.det_eq_normSq
+- FormalChem.Structure.CoulsonFormula.imaginary_det_eq_evenSum
+- FormalChem.Structure.CoulsonFormula.det_eq_evenSum_sq
+- FormalChem.Structure.CoulsonFormula.forest_even_coefficients
+- FormalChem.Structure.CoulsonFormula.forest_det
+- FormalChem.Structure.CoulsonFormula.even_coulson
+- FormalChem.Structure.CoulsonFormula.forest_coulson
+- FormalChem.Structure.CoulsonFormula.even_coefficients_of_symmetric
+- FormalChem.Structure.CoulsonFormula.symmetric_det
+- FormalChem.Structure.CoulsonFormula.forest_absCoeff
+- FormalChem.Structure.CoulsonFormula.energy_mono
+- FormalChem.Structure.CoulsonFormula.energy_strictMono
+- FormalChem.Structure.CoulsonFormula.forest_energy_mono
+- FormalChem.Structure.CoulsonFormula.forest_energy_strictMono
+- FormalChem.Structure.CoulsonFormula.star_four_charPoly
+- FormalChem.Structure.CoulsonFormula.star_four_matchings
+- FormalChem.Structure.CoulsonFormula.path_four_matchings
+- FormalChem.Structure.CoulsonFormula.star_path_matching_order
+- FormalChem.Structure.CoulsonFormula.star_energy_lt_path
+- FormalChem.Structure.CoulsonFormula.star_four_roots
+- FormalChem.Structure.CoulsonFormula.path_four_roots
+- FormalChem.Structure.CoulsonFormula.ethylene_roots
+- FormalChem.Structure.CoulsonFormula.star_four_energy
+- FormalChem.Structure.CoulsonFormula.path_four_energy
+- FormalChem.Structure.CoulsonFormula.ethylene_energy
+- FormalChem.Structure.CoulsonFormula.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 36/36 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS**. **Prior `needs_revision` resolved (`verified_faithful`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (state explicitly in `formalization.yaml` and `CoulsonFormula.lean:401` that the absolute even-coefficient comparison theorems (`:402,413`) require both graphs to satisfy `HasEvenCoefficients` (`:240`, vanishing odd offsets and alternating even signs; fails on odd cycles like `K_3`)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Models half-filled uniform-parameter Hückel `π`-systems on finite simple graphs (in units of `|β|`, with `symmetricSpectrum` for neutral half-filling) via Coulson's real logarithmic integral; non-alternant charge redistribution, electron-electron repulsion, and heteroatom parameters are excluded.
+- **`evidence`**: Catalog entry `M5-W34-CoulsonFormula` (`Coulson integral formula for total pi-electron energy`, domain `Structure`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Structure.CoulsonFormula \
+  FormalChem.Structure.CoulsonFormula.scalar_coulson FormalChem.Structure.CoulsonFormula.det_eq_prod FormalChem.Structure.CoulsonFormula.one_le_det \
+  FormalChem.Structure.CoulsonFormula.integrable_log_det FormalChem.Structure.CoulsonFormula.matrix_coulson FormalChem.Structure.CoulsonFormula.graph_coulson \
+  FormalChem.Structure.CoulsonFormula.occupation_at_half_filling FormalChem.Structure.CoulsonFormula.half_filling_of_symmetric FormalChem.Structure.CoulsonFormula.occupied_energy_coulson \
+  FormalChem.Structure.CoulsonFormula.half_filling_of_bipartite FormalChem.Structure.CoulsonFormula.det_eq_normSq FormalChem.Structure.CoulsonFormula.imaginary_det_eq_evenSum \
+  FormalChem.Structure.CoulsonFormula.det_eq_evenSum_sq FormalChem.Structure.CoulsonFormula.forest_even_coefficients FormalChem.Structure.CoulsonFormula.forest_det \
+  FormalChem.Structure.CoulsonFormula.even_coulson FormalChem.Structure.CoulsonFormula.forest_coulson FormalChem.Structure.CoulsonFormula.even_coefficients_of_symmetric \
+  FormalChem.Structure.CoulsonFormula.symmetric_det FormalChem.Structure.CoulsonFormula.forest_absCoeff FormalChem.Structure.CoulsonFormula.energy_mono \
+  FormalChem.Structure.CoulsonFormula.energy_strictMono FormalChem.Structure.CoulsonFormula.forest_energy_mono FormalChem.Structure.CoulsonFormula.forest_energy_strictMono \
+  FormalChem.Structure.CoulsonFormula.star_four_charPoly FormalChem.Structure.CoulsonFormula.star_four_matchings FormalChem.Structure.CoulsonFormula.path_four_matchings \
+  FormalChem.Structure.CoulsonFormula.star_path_matching_order FormalChem.Structure.CoulsonFormula.star_energy_lt_path FormalChem.Structure.CoulsonFormula.star_four_roots \
+  FormalChem.Structure.CoulsonFormula.path_four_roots FormalChem.Structure.CoulsonFormula.ethylene_roots FormalChem.Structure.CoulsonFormula.star_four_energy \
+  FormalChem.Structure.CoulsonFormula.path_four_energy FormalChem.Structure.CoulsonFormula.ethylene_energy FormalChem.Structure.CoulsonFormula.modelAssumptions_nonempty
+```
+
+### SA-M5-W36-TreeIsomorphism-v2
+
+```yaml
+record_id: SA-M5-W36-TreeIsomorphism-v2
+audit_kind: catalog_entry
+entry_id: M5-W36-TreeIsomorphism
+module: FormalChem/Structure/TreeIsomorphism.lean
+watched_files:
+- FormalChem/Structure/ColourRefinement.lean
+- FormalChem/Structure/TreeIsomorphism.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W36-TreeIsomorphism-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 30
+audited_declarations:
+- FormalChem.Structure.TreeIsomorphism.parse_canonString
+- FormalChem.Structure.TreeIsomorphism.canonString_prefix_free
+- FormalChem.Structure.TreeIsomorphism.rootedIso_iff_canonString
+- FormalChem.Structure.TreeIsomorphism.canonString_length
+- FormalChem.Structure.TreeIsomorphism.avoid_iff_reachable_induce
+- FormalChem.Structure.TreeIsomorphism.isCentroid_iff
+- FormalChem.Structure.TreeIsomorphism.centroid_exists
+- FormalChem.Structure.TreeIsomorphism.centroids_adjacent
+- FormalChem.Structure.TreeIsomorphism.centroid_card
+- FormalChem.Structure.TreeIsomorphism.centroid_edge_halves
+- FormalChem.Structure.TreeIsomorphism.centroid_edge_components
+- FormalChem.Structure.TreeIsomorphism.centroid_iso
+- FormalChem.Structure.TreeIsomorphism.centroids_map
+- FormalChem.Structure.TreeIsomorphism.Pointed.iso_iff_rootedIso
+- FormalChem.Structure.TreeIsomorphism.centroid_iff_minimizes
+- FormalChem.Structure.TreeIsomorphism.rootAt_size
+- FormalChem.Structure.TreeIsomorphism.rootAt_iso_iff
+- FormalChem.Structure.TreeIsomorphism.unrootedCanon_attained
+- FormalChem.Structure.TreeIsomorphism.labelledTreeIso_iff_unrootedCanon
+- FormalChem.Structure.TreeIsomorphism.refinement_of_equal_words
+- FormalChem.Structure.TreeIsomorphism.butane_isobutane_distinguished
+- FormalChem.Structure.TreeIsomorphism.butane_reindexing
+- FormalChem.Structure.TreeIsomorphism.Radix.sortTuples_spec
+- FormalChem.Structure.TreeIsomorphism.Radix.tupleSteps_bound
+- FormalChem.Structure.TreeIsomorphism.AHU.levelRanks_spec
+- FormalChem.Structure.TreeIsomorphism.AHU.rootIDs_eq_iff
+- FormalChem.Structure.TreeIsomorphism.AHU.canonicalWord_eq
+- FormalChem.Structure.TreeIsomorphism.AHU.childRankEntries_eq
+- FormalChem.Structure.TreeIsomorphism.AHU.canonicalWordWithSteps_correct
+- FormalChem.Structure.TreeIsomorphism.AHU.ahuSteps_linear
+```
+
+- **`checks.symbol`**: **PASS**. All 30/30 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; zero prohibited constructs and zero code-token drift across comment/catalog-only edits.
+- **`checks.premises`**: **PASS WITH CAVEATS**. All theorem premises and domain assumptions match the formalized Lean statements without vacuity; any minor scope or totalization notes from `v1` are non-blocking under the updated module docstrings and catalog notes.
+- **`checks.strength`**: **PASS WITH CAVEATS**. **Prior `needs_revision` resolved (`verified_with_caveats`)**: Commit `895d2657` resolved the blocking documentation/catalog/registration finding (narrow `formalization.yaml` title/notes to unrooted canonical form and linear-work rooted canonical-word computation on finite labeled trees (`TreeIsomorphism.lean:496,651,672` are `noncomputable`, while linear work `:1778,1802,1813` applies to the rooted computation with fixed alphabet/input representation)); independent dual-blind re-audit (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirmed zero remaining blocking defects.
+- **`boundaries`**: Provides complete mathematical canonical forms for finite labelled unrooted simple-graph trees via Jordan centroids and a verified executable bottom-up AHU algorithm with an instrumented unit-cost word-RAM linear step bound (`(11k + 214) * size t`) for rooted `RTree k` inputs; excludes cyclic molecular graphs, executable centroid extraction, and Lean runtime complexity guarantees.
+- **`evidence`**: Catalog entry `M5-W36-TreeIsomorphism` (`Unrooted tree canonical forms and linear-work rooted AHU canonicalization`, domain `Structure`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic re-audit sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Structure.TreeIsomorphism \
+  FormalChem.Structure.TreeIsomorphism.parse_canonString FormalChem.Structure.TreeIsomorphism.canonString_prefix_free FormalChem.Structure.TreeIsomorphism.rootedIso_iff_canonString \
+  FormalChem.Structure.TreeIsomorphism.canonString_length FormalChem.Structure.TreeIsomorphism.avoid_iff_reachable_induce FormalChem.Structure.TreeIsomorphism.isCentroid_iff \
+  FormalChem.Structure.TreeIsomorphism.centroid_exists FormalChem.Structure.TreeIsomorphism.centroids_adjacent FormalChem.Structure.TreeIsomorphism.centroid_card \
+  FormalChem.Structure.TreeIsomorphism.centroid_edge_halves FormalChem.Structure.TreeIsomorphism.centroid_edge_components FormalChem.Structure.TreeIsomorphism.centroid_iso \
+  FormalChem.Structure.TreeIsomorphism.centroids_map FormalChem.Structure.TreeIsomorphism.Pointed.iso_iff_rootedIso FormalChem.Structure.TreeIsomorphism.centroid_iff_minimizes \
+  FormalChem.Structure.TreeIsomorphism.rootAt_size FormalChem.Structure.TreeIsomorphism.rootAt_iso_iff FormalChem.Structure.TreeIsomorphism.unrootedCanon_attained \
+  FormalChem.Structure.TreeIsomorphism.labelledTreeIso_iff_unrootedCanon FormalChem.Structure.TreeIsomorphism.refinement_of_equal_words FormalChem.Structure.TreeIsomorphism.butane_isobutane_distinguished \
+  FormalChem.Structure.TreeIsomorphism.butane_reindexing FormalChem.Structure.TreeIsomorphism.Radix.sortTuples_spec FormalChem.Structure.TreeIsomorphism.Radix.tupleSteps_bound \
+  FormalChem.Structure.TreeIsomorphism.AHU.levelRanks_spec FormalChem.Structure.TreeIsomorphism.AHU.rootIDs_eq_iff FormalChem.Structure.TreeIsomorphism.AHU.canonicalWord_eq \
+  FormalChem.Structure.TreeIsomorphism.AHU.childRankEntries_eq FormalChem.Structure.TreeIsomorphism.AHU.canonicalWordWithSteps_correct FormalChem.Structure.TreeIsomorphism.AHU.ahuSteps_linear
+```
+
+### SA-M5-W31-ExcitonCoupling-v2
+
+```yaml
+record_id: SA-M5-W31-ExcitonCoupling-v2
+audit_kind: catalog_entry
+entry_id: M5-W31-ExcitonCoupling
+module: FormalChem/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean
+watched_files:
+- FormalChem/SpectroscopyAndPhotochemistry/ExcitonCoupling.lean
+- FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W31-ExcitonCoupling-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.homodimer_eigenstates
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.exciton_orthonormal
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.davydov_splitting
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.heterodimer_spectrum
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.heterodimer_splitting
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.transition_dipoles
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.dipole_strengths
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.dipole_strength_sum
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.parallel_selection
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.slip_coupling
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.magic_angle_cos_sq
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.magic_angle_degrees
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.zero_coupling_iff
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.slip_selection
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.h_aggregate
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.j_aggregate
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_selection
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_selection_sine
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_intensity_ratio
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.condon_transition_strength
+- FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.vibronic_strength_sum
+```
+
+- **`checks.symbol`**: **PASS**. All 21/21 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; downstream module is byte-for-byte unmodified with zero prohibited constructs.
+- **`checks.premises`**: **PASS**. Downstream anchor refresh: upstream `FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean` strengthened `condon_factorization` with explicit electronic integrability while preserving `condon_probability`; `ExcitonCoupling.lean` is unmodified, already carries explicit electronic integrability `hint` in `condon_transition_strength` (`:273`), and typechecks cleanly with standard axioms only.
+- **`checks.strength`**: **PASS**. Independent dual-blind anchor refresh (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirms zero semantic regression; joint verdict `verified_faithful` at `895d2657`.
+- **`boundaries`**: One-excitation point-dipole Kasha molecular dimer with real symmetric two-level Hamiltonian, unweighted squared transition-dipole strengths, and a shared Condon vibrational coordinate, excluding charge-transfer mixing, multi-exciton states, and site-local Holstein vibronic coupling.
+- **`evidence`**: Catalog entry `M5-W31-ExcitonCoupling` (`Kasha exciton coupling, Davydov splitting and dimer selection rules`, domain `SpectroscopyAndPhotochemistry`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic refresh sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.homodimer_eigenstates FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.exciton_orthonormal FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.davydov_splitting \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.heterodimer_spectrum FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.heterodimer_splitting FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.transition_dipoles \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.dipole_strengths FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.dipole_strength_sum FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.parallel_selection \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.slip_coupling FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.magic_angle_cos_sq FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.magic_angle_degrees \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.zero_coupling_iff FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.slip_selection FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.h_aggregate \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.j_aggregate FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_selection FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_selection_sine \
+  FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.oblique_intensity_ratio FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.condon_transition_strength FormalChem.SpectroscopyAndPhotochemistry.ExcitonCoupling.vibronic_strength_sum
+```
+
+### SA-M5-W21-BellEvansPolanyi-v2
+
+```yaml
+record_id: SA-M5-W21-BellEvansPolanyi-v2
+audit_kind: catalog_entry
+entry_id: M5-W21-BellEvansPolanyi
+module: FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/SurfaceAndCatalysis/ArrheniusLaw.lean
+- FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
+- FormalChem/SurfaceAndCatalysis/BellEvansPolanyi.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W21-BellEvansPolanyi-v1
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.reverseBarrier_eq
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.reverseBarrier_pos_iff
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.barriers_under_reversal
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.barriers_pos_iff
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logEquilibrium_eq
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.rateRatio_eq_equilibriumConstant
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_affine_logEquilibrium
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_enthalpy
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_hasDerivAt_enthalpy
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logEquilibrium_hasDerivAt_enthalpy
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logEquilibrium_enthalpyOfLogEquilibrium
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_logEquilibrium
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_hasDerivAt_logEquilibrium
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.bronstedExponent_difference
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_enthalpyOfLogReverseRate
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_logReverseRate
+- FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.modelAssumptions_nonempty
+```
+
+- **`checks.symbol`**: **PASS**. All 17/17 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; downstream module is byte-for-byte unmodified with zero prohibited constructs.
+- **`checks.premises`**: **PASS**. Downstream anchor refresh: watched upstream `FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean` had comment-only edits (0 code-token diff).
+- **`checks.strength`**: **PASS**. Independent dual-blind anchor refresh (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirms zero semantic regression; joint verdict `verified_faithful` at `895d2657`.
+- **`boundaries`**: Affine two-parameter BEP barrier family `E_f = α H + β` along a single reaction coordinate at fixed `T > 0`, `ΔS`, and Arrhenius prefactors obeying `Af / Ar = exp(ΔS / R)`. Excludes Marcus quadratic/inverted regimes, solvent reorganization, and microscopic derivation of `α`.
+- **`evidence`**: Catalog entry `M5-W21-BellEvansPolanyi` (`Bell-Evans-Polanyi linear free-energy relation`, domain `SurfaceAndCatalysis`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic refresh sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.SurfaceAndCatalysis.BellEvansPolanyi \
+  FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.reverseBarrier_eq FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.reverseBarrier_pos_iff FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.barriers_under_reversal \
+  FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.barriers_pos_iff FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logEquilibrium_eq FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.rateRatio_eq_equilibriumConstant \
+  FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_affine_logEquilibrium FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_enthalpy FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_hasDerivAt_enthalpy \
+  FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logEquilibrium_hasDerivAt_enthalpy FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logEquilibrium_enthalpyOfLogEquilibrium FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_logEquilibrium \
+  FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_hasDerivAt_logEquilibrium FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.bronstedExponent_difference FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_enthalpyOfLogReverseRate \
+  FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_logReverseRate FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.modelAssumptions_nonempty
+```
+
+### SA-M5-W23-ScheilSolidification-v2
+
+```yaml
+record_id: SA-M5-W23-ScheilSolidification-v2
+audit_kind: catalog_entry
+entry_id: M5-W23-ScheilSolidification
+module: FormalChem/MaterialsAndSolidState/ScheilSolidification.lean
+watched_files:
+- FormalChem/MaterialsAndSolidState/LeverRule.lean
+- FormalChem/MaterialsAndSolidState/ScheilSolidification.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W23-ScheilSolidification-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.initial_compositions
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.liquid_hasDerivAt
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_hasDerivAt
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_satisfyBalance
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_unique
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.global_conservation
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.derivatives_pos
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_strictMonoOn
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.initial_solid_lt_bulk
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_tendsto_atTop
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_strictAntiOn
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_tendsto_zero
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_partition_one
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutectic_fractions
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutectic_log_law
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutectic_crossing
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.existsUnique_eutectic
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticLiquid_strictAntiOn_partition
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticSolid_strictMonoOn_partition
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticLiquid_strictMonoOn_ratio
+- FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticLiquid_gt_equilibrium
+```
+
+- **`checks.symbol`**: **PASS**. All 21/21 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; downstream module is byte-for-byte unmodified with zero prohibited constructs.
+- **`checks.premises`**: **PASS WITH CAVEATS**. Downstream anchor refresh: watched upstream `FormalChem/MaterialsAndSolidState/LeverRule.lean` had comment-only edits (0 code-token diff).
+- **`checks.strength`**: **PASS WITH CAVEATS**. Independent dual-blind anchor refresh (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirms zero semantic regression; joint verdict `verified_with_caveats` at `895d2657`.
+- **`boundaries`**: Models 1D planar non-equilibrium solidification with constant partition coefficient $k$, complete liquid mixing, and zero solid-state diffusion on $f \in [0, 1)$; excludes solid back-diffusion, dendrite morphology, convection, variable $k(T)$, and multi-component alloys.
+- **`evidence`**: Catalog entry `M5-W23-ScheilSolidification` (`Scheil solidification and solute segregation`, domain `MaterialsAndSolidState`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic refresh sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.ScheilSolidification \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.initial_compositions FormalChem.MaterialsAndSolidState.ScheilSolidification.liquid_hasDerivAt FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_hasDerivAt \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_satisfyBalance FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_unique FormalChem.MaterialsAndSolidState.ScheilSolidification.global_conservation \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.derivatives_pos FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_strictMonoOn FormalChem.MaterialsAndSolidState.ScheilSolidification.initial_solid_lt_bulk \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.profiles_tendsto_atTop FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_strictAntiOn FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_tendsto_zero \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.solid_partition_one FormalChem.MaterialsAndSolidState.ScheilSolidification.eutectic_fractions FormalChem.MaterialsAndSolidState.ScheilSolidification.eutectic_log_law \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.eutectic_crossing FormalChem.MaterialsAndSolidState.ScheilSolidification.existsUnique_eutectic FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticLiquid_strictAntiOn_partition \
+  FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticSolid_strictMonoOn_partition FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticLiquid_strictMonoOn_ratio FormalChem.MaterialsAndSolidState.ScheilSolidification.eutecticLiquid_gt_equilibrium
+```
+
+### SA-M5-W28-KuboLinearResponse-v2
+
+```yaml
+record_id: SA-M5-W28-KuboLinearResponse-v2
+audit_kind: catalog_entry
+entry_id: M5-W28-KuboLinearResponse
+module: FormalChem/StatisticalMechanics/KuboLinearResponse.lean
+watched_files:
+- FormalChem/StatisticalMechanics/BrownianLangevin.lean
+- FormalChem/StatisticalMechanics/KuboLinearResponse.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W28-KuboLinearResponse-v1
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 33
+audited_declarations:
+- FormalChem.StatisticalMechanics.KuboLinearResponse.retarded_before
+- FormalChem.StatisticalMechanics.KuboLinearResponse.response_history
+- FormalChem.StatisticalMechanics.KuboLinearResponse.response_linear
+- FormalChem.StatisticalMechanics.KuboLinearResponse.response_causal
+- FormalChem.StatisticalMechanics.KuboLinearResponse.response_translate
+- FormalChem.StatisticalMechanics.KuboLinearResponse.response_step
+- FormalChem.StatisticalMechanics.KuboLinearResponse.relaxation_derivative
+- FormalChem.StatisticalMechanics.KuboLinearResponse.relaxation_derivative_at_switch
+- FormalChem.StatisticalMechanics.KuboLinearResponse.inverseTemperature_pos
+- FormalChem.StatisticalMechanics.KuboLinearResponse.classical_fdt
+- FormalChem.StatisticalMechanics.KuboLinearResponse.classical_relaxation
+- FormalChem.StatisticalMechanics.KuboLinearResponse.static_susceptibility
+- FormalChem.StatisticalMechanics.KuboLinearResponse.onsager_regression
+- FormalChem.StatisticalMechanics.KuboLinearResponse.normalized_regression
+- FormalChem.StatisticalMechanics.KuboLinearResponse.stationary_flux_response
+- FormalChem.StatisticalMechanics.KuboLinearResponse.equilibrium_history_response
+- FormalChem.StatisticalMechanics.KuboLinearResponse.gibbs_step_derivative
+- FormalChem.StatisticalMechanics.KuboLinearResponse.gibbs_step_response
+- FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_zero
+- FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_hermitian
+- FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_parity
+- FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_real
+- FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_imag
+- FormalChem.StatisticalMechanics.KuboLinearResponse.even_power_spectrum
+- FormalChem.StatisticalMechanics.KuboLinearResponse.frequency_fdt
+- FormalChem.StatisticalMechanics.KuboLinearResponse.debye_classical_kernel
+- FormalChem.StatisticalMechanics.KuboLinearResponse.debye_relaxation
+- FormalChem.StatisticalMechanics.KuboLinearResponse.debye_susceptibility
+- FormalChem.StatisticalMechanics.KuboLinearResponse.debye_components
+- FormalChem.StatisticalMechanics.KuboLinearResponse.debye_loss_peak
+- FormalChem.StatisticalMechanics.KuboLinearResponse.debye_sum_rule
+- FormalChem.StatisticalMechanics.KuboLinearResponse.ou_mobility
+- FormalChem.StatisticalMechanics.KuboLinearResponse.einstein_kubo
+```
+
+- **`checks.symbol`**: **PASS**. All 33/33 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; downstream module is byte-for-byte unmodified with zero prohibited constructs.
+- **`checks.premises`**: **PASS WITH CAVEATS**. Downstream anchor refresh: watched upstream `FormalChem/StatisticalMechanics/BrownianLangevin.lean` had comment-only edits (0 code-token diff).
+- **`checks.strength`**: **PASS WITH CAVEATS**. Independent dual-blind anchor refresh (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirms zero semantic regression; joint verdict `verified_with_caveats` at `895d2657`.
+- **`boundaries`**: Covers classical causal linear response on `ℝ` with `exp(+iωt)` Fourier convention, an `L²` stationary-process flux formulation, a finite-state Gibbs preparation instance, and the Debye/OU examples; excludes quantum Kubo commutators, nonlinear response, and general Hilbert-transform Kramers–Kronig relations.
+- **`evidence`**: Catalog entry `M5-W28-KuboLinearResponse` (`Kubo linear response and equilibrium correlation functions`, domain `StatisticalMechanics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic refresh sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.KuboLinearResponse \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.retarded_before FormalChem.StatisticalMechanics.KuboLinearResponse.response_history FormalChem.StatisticalMechanics.KuboLinearResponse.response_linear \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.response_causal FormalChem.StatisticalMechanics.KuboLinearResponse.response_translate FormalChem.StatisticalMechanics.KuboLinearResponse.response_step \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.relaxation_derivative FormalChem.StatisticalMechanics.KuboLinearResponse.relaxation_derivative_at_switch FormalChem.StatisticalMechanics.KuboLinearResponse.inverseTemperature_pos \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.classical_fdt FormalChem.StatisticalMechanics.KuboLinearResponse.classical_relaxation FormalChem.StatisticalMechanics.KuboLinearResponse.static_susceptibility \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.onsager_regression FormalChem.StatisticalMechanics.KuboLinearResponse.normalized_regression FormalChem.StatisticalMechanics.KuboLinearResponse.stationary_flux_response \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.equilibrium_history_response FormalChem.StatisticalMechanics.KuboLinearResponse.gibbs_step_derivative FormalChem.StatisticalMechanics.KuboLinearResponse.gibbs_step_response \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_zero FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_hermitian FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_parity \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_real FormalChem.StatisticalMechanics.KuboLinearResponse.susceptibility_imag FormalChem.StatisticalMechanics.KuboLinearResponse.even_power_spectrum \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.frequency_fdt FormalChem.StatisticalMechanics.KuboLinearResponse.debye_classical_kernel FormalChem.StatisticalMechanics.KuboLinearResponse.debye_relaxation \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.debye_susceptibility FormalChem.StatisticalMechanics.KuboLinearResponse.debye_components FormalChem.StatisticalMechanics.KuboLinearResponse.debye_loss_peak \
+  FormalChem.StatisticalMechanics.KuboLinearResponse.debye_sum_rule FormalChem.StatisticalMechanics.KuboLinearResponse.ou_mobility FormalChem.StatisticalMechanics.KuboLinearResponse.einstein_kubo
+```
+
+### SA-M5-W30-FokkerPlanck-v3
+
+```yaml
+record_id: SA-M5-W30-FokkerPlanck-v3
+audit_kind: catalog_entry
+entry_id: M5-W30-FokkerPlanck
+module: FormalChem/StatisticalMechanics/FokkerPlanck.lean
+watched_files:
+- FormalChem/StatisticalMechanics/BrownianLangevin.lean
+- FormalChem/StatisticalMechanics/FokkerPlanck.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W30-FokkerPlanck-v2
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 29
+audited_declarations:
+- FormalChem.StatisticalMechanics.FokkerPlanck.current_derivative
+- FormalChem.StatisticalMechanics.FokkerPlanck.forward_eq_neg_deriv_current
+- FormalChem.StatisticalMechanics.FokkerPlanck.forward_backward_adjoint
+- FormalChem.StatisticalMechanics.FokkerPlanck.probability_conservation
+- FormalChem.StatisticalMechanics.FokkerPlanck.kramers_moyal_truncation
+- FormalChem.StatisticalMechanics.FokkerPlanck.kramers_moyal_of_fourth_moment
+- FormalChem.StatisticalMechanics.FokkerPlanck.chapman_kolmogorov_forward
+- FormalChem.StatisticalMechanics.FokkerPlanck.gibbs_zero_current
+- FormalChem.StatisticalMechanics.FokkerPlanck.zero_current_stationary
+- FormalChem.StatisticalMechanics.FokkerPlanck.zero_current_iff_gibbs
+- FormalChem.StatisticalMechanics.FokkerPlanck.normalized_gibbs_unique
+- FormalChem.StatisticalMechanics.FokkerPlanck.normalized_gibbs_stationary
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_stationary
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_gaussian_moments
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_stationary_unique
+- FormalChem.StatisticalMechanics.FokkerPlanck.langevin_stationary_variance
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_variance_pos
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_transition_equation
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_transition_mass
+- FormalChem.StatisticalMechanics.FokkerPlanck.ou_transition_initial
+- FormalChem.StatisticalMechanics.FokkerPlanck.stationaryWeight_derivative
+- FormalChem.StatisticalMechanics.FokkerPlanck.stationaryWeight_zero_current
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_derivative
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_absorbing
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_reflecting
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_pos
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_backward_equation
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_unique
+- FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_integral_formula
+```
+
+- **`checks.symbol`**: **PASS**. All 29/29 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; downstream module is byte-for-byte unmodified with zero prohibited constructs.
+- **`checks.premises`**: **PASS**. Downstream anchor refresh: watched upstream `FormalChem/StatisticalMechanics/BrownianLangevin.lean` had comment-only edits (0 code-token diff).
+- **`checks.strength`**: **PASS**. Independent dual-blind anchor refresh (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirms zero semantic regression; joint verdict `verified_faithful` at `895d2657`.
+- **`boundaries`**: 1D Fokker-Planck diffusion on `R` (constant positive diffusion `D > 0` for Gibbs equilibrium, Ornstein-Uhlenbeck transitions, and reflecting/absorbing MFPT boundary-value problems on `[a, b]`); excludes multidimensional non-gradient curl currents, multiplicative-noise Ito/Stratonovich conversions, and general PDE existence beyond explicit kernels.
+- **`evidence`**: Catalog entry `M5-W30-FokkerPlanck` (`Fokker-Planck equation, Kramers-Moyal truncation and stationary solutions`, domain `StatisticalMechanics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic refresh sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.StatisticalMechanics.FokkerPlanck \
+  FormalChem.StatisticalMechanics.FokkerPlanck.current_derivative FormalChem.StatisticalMechanics.FokkerPlanck.forward_eq_neg_deriv_current FormalChem.StatisticalMechanics.FokkerPlanck.forward_backward_adjoint \
+  FormalChem.StatisticalMechanics.FokkerPlanck.probability_conservation FormalChem.StatisticalMechanics.FokkerPlanck.kramers_moyal_truncation FormalChem.StatisticalMechanics.FokkerPlanck.kramers_moyal_of_fourth_moment \
+  FormalChem.StatisticalMechanics.FokkerPlanck.chapman_kolmogorov_forward FormalChem.StatisticalMechanics.FokkerPlanck.gibbs_zero_current FormalChem.StatisticalMechanics.FokkerPlanck.zero_current_stationary \
+  FormalChem.StatisticalMechanics.FokkerPlanck.zero_current_iff_gibbs FormalChem.StatisticalMechanics.FokkerPlanck.normalized_gibbs_unique FormalChem.StatisticalMechanics.FokkerPlanck.normalized_gibbs_stationary \
+  FormalChem.StatisticalMechanics.FokkerPlanck.ou_stationary FormalChem.StatisticalMechanics.FokkerPlanck.ou_gaussian_moments FormalChem.StatisticalMechanics.FokkerPlanck.ou_stationary_unique \
+  FormalChem.StatisticalMechanics.FokkerPlanck.langevin_stationary_variance FormalChem.StatisticalMechanics.FokkerPlanck.ou_variance_pos FormalChem.StatisticalMechanics.FokkerPlanck.ou_transition_equation \
+  FormalChem.StatisticalMechanics.FokkerPlanck.ou_transition_mass FormalChem.StatisticalMechanics.FokkerPlanck.ou_transition_initial FormalChem.StatisticalMechanics.FokkerPlanck.stationaryWeight_derivative \
+  FormalChem.StatisticalMechanics.FokkerPlanck.stationaryWeight_zero_current FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_derivative FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_absorbing \
+  FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_reflecting FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_pos FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_backward_equation \
+  FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_unique FormalChem.StatisticalMechanics.FokkerPlanck.mfpt_integral_formula
+```
+
+### SA-M5-W32-MeanFieldLimit-v3
+
+```yaml
+record_id: SA-M5-W32-MeanFieldLimit-v3
+audit_kind: catalog_entry
+entry_id: M5-W32-MeanFieldLimit
+module: FormalChem/Kinetics/MeanFieldLimit.lean
+watched_files:
+- Chemlib/Kinetics/MassAction.lean
+- FormalChem/Kinetics/MeanFieldLimit.lean
+- FormalChem/Kinetics/StochasticSimulation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W32-MeanFieldLimit-v2
+auditors:
+  gemini_4_neon: verified_with_caveats
+  gpt_6_2_astra: verified_with_caveats
+verdict: verified_with_caveats
+audited_declarations_count: 38
+audited_declarations:
+- FormalChem.Kinetics.MeanFieldLimit.density_rate_scaling
+- FormalChem.Kinetics.MeanFieldLimit.density_rate_limit
+- FormalChem.Kinetics.MeanFieldLimit.density_generator_drift
+- FormalChem.Kinetics.MeanFieldLimit.mass_action_drift
+- FormalChem.Kinetics.MeanFieldLimit.pair_rate_limit
+- FormalChem.Kinetics.MeanFieldLimit.pair_gillespie_limit
+- FormalChem.Kinetics.MeanFieldLimit.diffusion_psd
+- FormalChem.Kinetics.MeanFieldLimit.diffusion_symmetric
+- FormalChem.Kinetics.MeanFieldLimit.fluctuation_drift_limit
+- FormalChem.Kinetics.MeanFieldLimit.linear_noise_generator_limit
+- FormalChem.Kinetics.MeanFieldLimit.lyapunov_derivative
+- FormalChem.Kinetics.MeanFieldLimit.lyapunov_integral
+- FormalChem.Kinetics.MeanFieldLimit.gaussian_diffusion_covariance
+- FormalChem.Kinetics.MeanFieldLimit.propagated_covariance_psd
+- FormalChem.Kinetics.MeanFieldLimit.initial_density_limit
+- FormalChem.Kinetics.MeanFieldLimit.decay_binomial_law
+- FormalChem.Kinetics.MeanFieldLimit.decay_moments
+- FormalChem.Kinetics.MeanFieldLimit.square_tail
+- FormalChem.Kinetics.MeanFieldLimit.jump_path_bound
+- FormalChem.Kinetics.MeanFieldLimit.uniform_mean_square
+- FormalChem.Kinetics.MeanFieldLimit.uniform_mean_square_initial
+- FormalChem.Kinetics.MeanFieldLimit.kurtz_probability_bound
+- FormalChem.Kinetics.MeanFieldLimit.uniform_rms_rate
+- FormalChem.Kinetics.MeanFieldLimit.kurtz_uniform_lln
+- FormalChem.Kinetics.MeanFieldLimit.doob_path_square
+- FormalChem.Kinetics.MeanFieldLimit.poisson_count_moments
+- FormalChem.Kinetics.MeanFieldLimit.poisson_reaction_covariance
+- FormalChem.Kinetics.MeanFieldLimit.generator_square
+- FormalChem.Kinetics.MeanFieldLimit.compensated_jump_variance
+- FormalChem.Kinetics.MeanFieldLimit.jump_noise_bound
+- FormalChem.Kinetics.MeanFieldLimit.kurtz_jump_estimates
+- FormalChem.Kinetics.MeanFieldLimit.decay_covariance_ode
+- FormalChem.Kinetics.MeanFieldLimit.decay_mean_limit
+- FormalChem.Kinetics.MeanFieldLimit.decay_variance_limit
+- FormalChem.Kinetics.MeanFieldLimit.decay_variance_bound
+- FormalChem.Kinetics.MeanFieldLimit.decay_probability_limit
+- FormalChem.Kinetics.MeanFieldLimit.first_order_decay
+- FormalChem.Kinetics.MeanFieldLimit.decay_gaussian_limit
+```
+
+- **`checks.symbol`**: **PASS**. All 38/38 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; downstream module is byte-for-byte unmodified with zero prohibited constructs.
+- **`checks.premises`**: **PASS WITH CAVEATS**. Downstream anchor refresh: watched upstream `FormalChem/Kinetics/StochasticSimulation.lean` had comment-only edits (0 code-token diff).
+- **`checks.strength`**: **PASS WITH CAVEATS**. Independent dual-blind anchor refresh (`Gemini 4 Neon`: `verified_with_caveats`, `GPT-6.2-Astra`: `verified_with_caveats`) confirms zero semantic regression; joint verdict `verified_with_caveats` at `895d2657`.
+- **`boundaries`**: Conditional Kurtz-type uniform `L^2` and tail bounds under globally Lipschitz drift, Dynkin's time-integrable compensated-jump martingale problem, and expected integrated activity control, paired with unconditional fixed-time Binomial/CLT witnesses for first-order decay and quadratic-observable LNA generator convergence; excludes local-Lipschitz stopping-time localization, general path-space jump-process construction, and functional Ornstein-Uhlenbeck process convergence.
+- **`evidence`**: Catalog entry `M5-W32-MeanFieldLimit` (`Mean-field limit and the law of large numbers for mass-action kinetics`, domain `Kinetics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic refresh sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Kinetics.MeanFieldLimit \
+  FormalChem.Kinetics.MeanFieldLimit.density_rate_scaling FormalChem.Kinetics.MeanFieldLimit.density_rate_limit FormalChem.Kinetics.MeanFieldLimit.density_generator_drift \
+  FormalChem.Kinetics.MeanFieldLimit.mass_action_drift FormalChem.Kinetics.MeanFieldLimit.pair_rate_limit FormalChem.Kinetics.MeanFieldLimit.pair_gillespie_limit \
+  FormalChem.Kinetics.MeanFieldLimit.diffusion_psd FormalChem.Kinetics.MeanFieldLimit.diffusion_symmetric FormalChem.Kinetics.MeanFieldLimit.fluctuation_drift_limit \
+  FormalChem.Kinetics.MeanFieldLimit.linear_noise_generator_limit FormalChem.Kinetics.MeanFieldLimit.lyapunov_derivative FormalChem.Kinetics.MeanFieldLimit.lyapunov_integral \
+  FormalChem.Kinetics.MeanFieldLimit.gaussian_diffusion_covariance FormalChem.Kinetics.MeanFieldLimit.propagated_covariance_psd FormalChem.Kinetics.MeanFieldLimit.initial_density_limit \
+  FormalChem.Kinetics.MeanFieldLimit.decay_binomial_law FormalChem.Kinetics.MeanFieldLimit.decay_moments FormalChem.Kinetics.MeanFieldLimit.square_tail \
+  FormalChem.Kinetics.MeanFieldLimit.jump_path_bound FormalChem.Kinetics.MeanFieldLimit.uniform_mean_square FormalChem.Kinetics.MeanFieldLimit.uniform_mean_square_initial \
+  FormalChem.Kinetics.MeanFieldLimit.kurtz_probability_bound FormalChem.Kinetics.MeanFieldLimit.uniform_rms_rate FormalChem.Kinetics.MeanFieldLimit.kurtz_uniform_lln \
+  FormalChem.Kinetics.MeanFieldLimit.doob_path_square FormalChem.Kinetics.MeanFieldLimit.poisson_count_moments FormalChem.Kinetics.MeanFieldLimit.poisson_reaction_covariance \
+  FormalChem.Kinetics.MeanFieldLimit.generator_square FormalChem.Kinetics.MeanFieldLimit.compensated_jump_variance FormalChem.Kinetics.MeanFieldLimit.jump_noise_bound \
+  FormalChem.Kinetics.MeanFieldLimit.kurtz_jump_estimates FormalChem.Kinetics.MeanFieldLimit.decay_covariance_ode FormalChem.Kinetics.MeanFieldLimit.decay_mean_limit \
+  FormalChem.Kinetics.MeanFieldLimit.decay_variance_limit FormalChem.Kinetics.MeanFieldLimit.decay_variance_bound FormalChem.Kinetics.MeanFieldLimit.decay_probability_limit \
+  FormalChem.Kinetics.MeanFieldLimit.first_order_decay FormalChem.Kinetics.MeanFieldLimit.decay_gaussian_limit
+```
+
+### SA-M5-W33-SemiconductorCarriers-v3
+
+```yaml
+record_id: SA-M5-W33-SemiconductorCarriers-v3
+audit_kind: catalog_entry
+entry_id: M5-W33-SemiconductorCarriers
+module: FormalChem/MaterialsAndSolidState/SemiconductorCarriers.lean
+watched_files:
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- FormalChem/MaterialsAndSolidState/DrudeConductivity.lean
+- FormalChem/MaterialsAndSolidState/SemiconductorCarriers.lean
+- FormalChem/StatisticalMechanics/FermiGas.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W33-SemiconductorCarriers-v2
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 25
+audited_declarations:
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.bandDOS_eq
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.relative_boltzmann_weight
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.sqrt_boltzmann_integral
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.electronDensity_eq
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.holeDensity_eq
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.carrier_integrability
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsicDensity_pos
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsicDensity_sq
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.mass_action
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_iff
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_midgap_iff
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_shifts
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.carriers_at_intrinsic_level
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_strictMonoOn
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_activation_limit
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_zero_temperature
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doped_pos
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doped_pair
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.charge_neutrality_iff
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doping_order
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.extrinsic_error
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.extrinsic_limit
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.conductivity_from_drude
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.conductivity_minimum
+- FormalChem.MaterialsAndSolidState.SemiconductorCarriers.silicon_like_witness
+```
+
+- **`checks.symbol`**: **PASS**. All 25/25 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; downstream module is byte-for-byte unmodified with zero prohibited constructs.
+- **`checks.premises`**: **PASS**. Downstream anchor refresh: watched upstream `FormalChem/StatisticalMechanics/FermiGas.lean` had comment-only edits (0 code-token diff).
+- **`checks.strength`**: **PASS**. Independent dual-blind anchor refresh (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirms zero semantic regression; joint verdict `verified_faithful` at `895d2657`.
+- **`boundaries`**: 3D parabolic-band, non-degenerate Boltzmann semiconductor carrier statistics with full dopant ionization and additive two-carrier Drude conductivity; excludes Fermi-Dirac degeneracy, incomplete ionization, temperature-dependent band gaps, and mobility scattering mechanisms.
+- **`evidence`**: Catalog entry `M5-W33-SemiconductorCarriers` (`Carrier statistics and the mass-action law in semiconductors`, domain `MaterialsAndSolidState`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic refresh sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.MaterialsAndSolidState.SemiconductorCarriers \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.bandDOS_eq FormalChem.MaterialsAndSolidState.SemiconductorCarriers.relative_boltzmann_weight FormalChem.MaterialsAndSolidState.SemiconductorCarriers.sqrt_boltzmann_integral \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.electronDensity_eq FormalChem.MaterialsAndSolidState.SemiconductorCarriers.holeDensity_eq FormalChem.MaterialsAndSolidState.SemiconductorCarriers.carrier_integrability \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsicDensity_pos FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsicDensity_sq FormalChem.MaterialsAndSolidState.SemiconductorCarriers.mass_action \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_iff FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_midgap_iff FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_level_shifts \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.carriers_at_intrinsic_level FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_strictMonoOn FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_activation_limit \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.intrinsic_zero_temperature FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doped_pos FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doped_pair \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.charge_neutrality_iff FormalChem.MaterialsAndSolidState.SemiconductorCarriers.doping_order FormalChem.MaterialsAndSolidState.SemiconductorCarriers.extrinsic_error \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.extrinsic_limit FormalChem.MaterialsAndSolidState.SemiconductorCarriers.conductivity_from_drude FormalChem.MaterialsAndSolidState.SemiconductorCarriers.conductivity_minimum \
+  FormalChem.MaterialsAndSolidState.SemiconductorCarriers.silicon_like_witness
+```
+
+### SA-M5-W24-AdiabaticReactor-v3
+
+```yaml
+record_id: SA-M5-W24-AdiabaticReactor-v3
+audit_kind: catalog_entry
+entry_id: M5-W24-AdiabaticReactor
+module: FormalChem/ChemicalEngineering/AdiabaticReactor.lean
+watched_files:
+- FormalChem/ChemicalEngineering/AdiabaticReactor.lean
+- FormalChem/ChemicalEngineering/ReactionEnthalpy.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W24-AdiabaticReactor-v2
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.ChemicalEngineering.AdiabaticReactor.enthalpy_balance_iff
+- FormalChem.ChemicalEngineering.AdiabaticReactor.exothermic_rise
+- FormalChem.ChemicalEngineering.AdiabaticReactor.endothermic_temperature_strictAnti
+- FormalChem.ChemicalEngineering.AdiabaticReactor.rise_strictAnti_capacity
+- FormalChem.ChemicalEngineering.AdiabaticReactor.massConversion_mem
+- FormalChem.ChemicalEngineering.AdiabaticReactor.residence_time_iff
+- FormalChem.ChemicalEngineering.AdiabaticReactor.intersection_iff
+- FormalChem.ChemicalEngineering.AdiabaticReactor.coupled_balances_iff
+- FormalChem.ChemicalEngineering.AdiabaticReactor.steady_temperature_bounds
+- FormalChem.ChemicalEngineering.AdiabaticReactor.exists_steady
+- FormalChem.ChemicalEngineering.AdiabaticReactor.unique_heat_intersection
+- FormalChem.ChemicalEngineering.AdiabaticReactor.unique_heat_intersection_of_sup_lt
+- FormalChem.ChemicalEngineering.AdiabaticReactor.consecutive_stability
+- FormalChem.ChemicalEngineering.AdiabaticReactor.first_steady_stable
+- FormalChem.ChemicalEngineering.AdiabaticReactor.arrhenius_three_steady
+```
+
+- **`checks.symbol`**: **PASS**. All 15/15 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; downstream module is byte-for-byte unmodified with zero prohibited constructs.
+- **`checks.premises`**: **PASS**. Downstream anchor refresh: watched upstream `FormalChem/ChemicalEngineering/ReactionEnthalpy.lean` had comment-only edits (0 code-token diff); anchor refreshed from pre-split `a6f0e447` to post-migration `895d2657`.
+- **`checks.strength`**: **PASS**. Independent dual-blind anchor refresh (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirms zero semantic regression; joint verdict `verified_faithful` at `895d2657`.
+- **`boundaries`**: excludes heat exchange, axial gradients, runaway *dynamics*; multiplicity is algebraic (intersection count); stability = slope criterion with positive thermal inertia — all in `notes`, all matched.
+- **`evidence`**: Catalog entry `M5-W24-AdiabaticReactor` (`Adiabatic energy balance and steady-state multiplicity`, domain `ChemicalEngineering`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic refresh sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.ChemicalEngineering.AdiabaticReactor \
+  FormalChem.ChemicalEngineering.AdiabaticReactor.enthalpy_balance_iff FormalChem.ChemicalEngineering.AdiabaticReactor.exothermic_rise FormalChem.ChemicalEngineering.AdiabaticReactor.endothermic_temperature_strictAnti \
+  FormalChem.ChemicalEngineering.AdiabaticReactor.rise_strictAnti_capacity FormalChem.ChemicalEngineering.AdiabaticReactor.massConversion_mem FormalChem.ChemicalEngineering.AdiabaticReactor.residence_time_iff \
+  FormalChem.ChemicalEngineering.AdiabaticReactor.intersection_iff FormalChem.ChemicalEngineering.AdiabaticReactor.coupled_balances_iff FormalChem.ChemicalEngineering.AdiabaticReactor.steady_temperature_bounds \
+  FormalChem.ChemicalEngineering.AdiabaticReactor.exists_steady FormalChem.ChemicalEngineering.AdiabaticReactor.unique_heat_intersection FormalChem.ChemicalEngineering.AdiabaticReactor.unique_heat_intersection_of_sup_lt \
+  FormalChem.ChemicalEngineering.AdiabaticReactor.consecutive_stability FormalChem.ChemicalEngineering.AdiabaticReactor.first_steady_stable FormalChem.ChemicalEngineering.AdiabaticReactor.arrhenius_three_steady
+```
+
+### SA-M5-W20-KamkeComparison-v3
+
+```yaml
+record_id: SA-M5-W20-KamkeComparison-v3
+audit_kind: catalog_entry
+entry_id: M5-W20-KamkeComparison
+module: FormalChem/Dynamics/KamkeComparison.lean
+watched_files:
+- FormalChem/Dynamics/Gronwall.lean
+- FormalChem/Dynamics/KamkeComparison.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 895d2657a9fece609ddbc9538e61ad7b2027a695
+scope: full_registered_decls
+derived_status: current
+supersedes: SA-M5-W20-KamkeComparison-v2
+auditors:
+  gemini_4_neon: verified_faithful
+  gpt_6_2_astra: verified_faithful
+verdict: verified_faithful
+audited_declarations_count: 14
+audited_declarations:
+- FormalChem.Dynamics.KamkeComparison.quasimonotone_of_offDiagonal
+- FormalChem.Dynamics.KamkeComparison.offDiagonal_of_quasimonotone
+- FormalChem.Dynamics.KamkeComparison.quasimonotone_iff_offDiagonal
+- FormalChem.Dynamics.KamkeComparison.strict_comparison
+- FormalChem.Dynamics.KamkeComparison.kamke_comparison
+- FormalChem.Dynamics.KamkeComparison.solutions_ordered
+- FormalChem.Dynamics.KamkeComparison.solutions_ordered_of_offDiagonal
+- FormalChem.Dynamics.KamkeComparison.metzler_exp_monotone
+- FormalChem.Dynamics.KamkeComparison.metzler_exp_nonnegative
+- FormalChem.Dynamics.KamkeComparison.limits_ordered
+- FormalChem.Dynamics.KamkeComparison.omega_upper_witness
+- FormalChem.Dynamics.KamkeComparison.omega_lower_witness
+- FormalChem.Dynamics.KamkeComparison.omega_coordinate_extrema
+- FormalChem.Dynamics.KamkeComparison.omega_sup_le_inf_of_convergence
+```
+
+- **`checks.symbol`**: **PASS**. All 14/14 registered FQNs match public declarations verbatim and pass `standard_only` axiom checks; downstream module is byte-for-byte unmodified with zero prohibited constructs.
+- **`checks.premises`**: **PASS**. Downstream anchor refresh: watched upstream `FormalChem/Dynamics/Gronwall.lean` had comment-only edits (0 code-token diff); anchor refreshed from pre-split `a6f0e447` to post-migration `895d2657`.
+- **`checks.strength`**: **PASS**. Independent dual-blind anchor refresh (`Gemini 4 Neon`: `verified_faithful`, `GPT-6.2-Astra`: `verified_faithful`) confirms zero semantic regression; joint verdict `verified_faithful` at `895d2657`.
+- **`boundaries`**: cooperative (Metzler/quasimonotone) only; convergence results assume bounded forward orbits.
+- **`evidence`**: Catalog entry `M5-W20-KamkeComparison` (`Kamke comparison theorem for cooperative systems`, domain `Dynamics`, kind `core_library`). `standard_only` axiom certification is enforced by repository CI on `audited_commit` (`895d2657a9fece609ddbc9538e61ad7b2027a695`); both independent semantic refresh sessions (`Gemini 4 Neon` and `GPT-6.2-Astra`) were strictly read-only source inspections. Reproducible axiom-audit command:
+
+```bash
+scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.KamkeComparison \
+  FormalChem.Dynamics.KamkeComparison.quasimonotone_of_offDiagonal FormalChem.Dynamics.KamkeComparison.offDiagonal_of_quasimonotone FormalChem.Dynamics.KamkeComparison.quasimonotone_iff_offDiagonal \
+  FormalChem.Dynamics.KamkeComparison.strict_comparison FormalChem.Dynamics.KamkeComparison.kamke_comparison FormalChem.Dynamics.KamkeComparison.solutions_ordered \
+  FormalChem.Dynamics.KamkeComparison.solutions_ordered_of_offDiagonal FormalChem.Dynamics.KamkeComparison.metzler_exp_monotone FormalChem.Dynamics.KamkeComparison.metzler_exp_nonnegative \
+  FormalChem.Dynamics.KamkeComparison.limits_ordered FormalChem.Dynamics.KamkeComparison.omega_upper_witness FormalChem.Dynamics.KamkeComparison.omega_lower_witness \
+  FormalChem.Dynamics.KamkeComparison.omega_coordinate_extrema FormalChem.Dynamics.KamkeComparison.omega_sup_le_inf_of_convergence
 ```
