@@ -10,11 +10,12 @@ energy, and the textbook mass-difference form then follows as a theorem. For a p
 stationary target the total momentum fixes the kinetic energy locked in the motion of the centre of
 mass, and the kinetic energy available for the reaction is the laboratory kinetic energy less that
 translation energy; carrying out the Galilean decomposition shows the available energy equals the
-laboratory kinetic energy times the target-to-total mass ratio. A reaction can proceed exactly when
-the available centre-of-mass energy plus the released energy is nonnegative, which is a genuine
-inequality on the laboratory kinetic energy only once combined with the physical requirement of a
-nonnegative laboratory kinetic energy: the physical threshold is the larger of zero and the
-algebraic root of the centre-of-mass condition. For an endothermic reaction the root is positive and
+laboratory kinetic energy times the target-to-total mass ratio. A reaction satisfies the
+kinematic energy-conservation threshold exactly when the available centre-of-mass energy plus
+the released energy is nonnegative, which is a genuine inequality on the laboratory kinetic
+energy only once combined with the physical requirement of a nonnegative laboratory kinetic
+energy: the physical threshold is the larger of zero and the algebraic root of the
+centre-of-mass condition (no reaction channel, coupling, or cross-section dynamics is modeled). For an endothermic reaction the root is positive and
 the physical threshold equals it, exceeding minus the released energy by the projectile-to-target
 mass ratio, while for an exothermic reaction the root is negative and the physical threshold is
 zero. Ground-state masses and a stationary target are assumed; excitation of the residual nucleus,
@@ -112,9 +113,10 @@ private theorem thresholdTerm_eq_root {Q ma mA : ℝ} (hmA : 0 < mA) :
   field_simp [hmA.ne']
   ring
 
-/-- Feasibility: a reaction proceeds exactly when the available centre-of-mass energy plus the
-released energy is nonnegative, that is, exactly when the laboratory kinetic energy reaches the
-physical threshold. The negative algebraic root of the centre-of-mass condition plays no role. -/
+/-- Kinematic energy-conservation feasibility: a reaction satisfies the energy-conservation
+threshold (`0 ≤ comKineticEnergy Tlab ma mA + Q`) exactly when the nonnegative laboratory kinetic
+energy reaches the physical threshold (no reaction channel, coupling, or cross-section is
+modeled). The negative algebraic root of the centre-of-mass condition plays no role. -/
 theorem feasible_iff_physicalThreshold_le {Q Tlab ma mA : ℝ} (hma : 0 < ma) (hmA : 0 < mA)
     (hT : 0 ≤ Tlab) :
     (0 ≤ comKineticEnergy Tlab ma mA + Q) ↔ physicalThreshold Q ma mA ≤ Tlab := by

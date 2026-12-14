@@ -487,10 +487,10 @@ theorem overdampedPeak_eq :
     overdampedPeak p =
       Real.sqrt (p.ωb * tst p / energySlope p) := rfl
 
-/-- Including the full spatial factor shifts the Kramers turnover to stronger
-friction than the overdamped (Smoluchowski) approximation: every stationary
-maximum of the exact escape rate lies strictly above the overdamped peak, so the
-two peak locations are distinct. -/
+/-- Including the full spatial factor in the series-resistance interpolation shifts the
+Kramers turnover to stronger friction than the overdamped (Smoluchowski) interpolation: every
+stationary maximum of the full-spatial-factor interpolated escape rate lies strictly above the
+overdamped peak, so the two peak locations are distinct. -/
 theorem escapeRate_peak_gt_overdamped {m : ℝ} (hm : TurnoverAt (escapeRate p) m) :
     overdampedPeak p < m := by
   have hb : (0 : ℝ) < 2 * p.ωb := by linarith [p.barrier_pos]
@@ -551,8 +551,9 @@ theorem escapeRate_peak_gt_overdamped {m : ℝ} (hm : TurnoverAt (escapeRate p) 
   have hsm : F (overdampedPeak p) < F m := by rw [hFm]; exact hFs
   exact (hmono.lt_iff_lt (mem_Ici.mpr hs0.le) (mem_Ici.mpr hm0.le)).mp hsm
 
-/-- The unique exact turnover is strictly stronger-friction than the overdamped
-peak: the two characteristic friction scales never coincide. -/
+/-- The unique turnover of the full-spatial-factor series interpolation lies at strictly
+stronger friction than the overdamped interpolation peak: the two characteristic friction scales
+never coincide. -/
 theorem escapeRate_turnover_gt_overdamped :
     ∃! m, TurnoverAt (escapeRate p) m ∧ overdampedPeak p < m := by
   obtain ⟨m, peak, huniq⟩ := escapeRate_turnover p

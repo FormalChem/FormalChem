@@ -104,8 +104,8 @@ theorem microconstituentFractions_unique {c0 cAlpha cEutectic fAlpha fLiquid : �
       fLiquid = eutecticMicroconstituentFraction c0 cAlpha cEutectic :=
   Chemlib.Thermodynamics.LeverRule.phaseFractions_unique hsep.ne' hsum hmass
 
-/-- The proeutectic fraction is nonnegative for an alloy at or to the right of the
-maximum `alpha` solubility. -/
+/-- The proeutectic fraction is nonnegative for an alloy at or to the left of the
+eutectic composition (`c0 ≤ cEutectic`, with `cAlpha < cEutectic`). -/
 theorem proeutecticFraction_nonneg {c0 cAlpha cEutectic : ℝ} (h0E : c0 ≤ cEutectic)
     (hAE : cAlpha < cEutectic) :
     0 ≤ proeutecticFraction c0 cAlpha cEutectic := by

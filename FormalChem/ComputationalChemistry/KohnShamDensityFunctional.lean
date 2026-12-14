@@ -21,10 +21,13 @@ normalized active orbital has a simple occupation and lies in the kernel of the 
 The relaxed energy attains its frozen trial bound at the reference occupation.
 Janak's derivative is taken inside a fractional-occupation branch at a differentiability
 point of the relaxed energy. At integer particle number the adjacent stable sectors
-supply separate affine ensemble branches. Each frontier branch has an orthogonal
-projector for the filled core with the lower integer particle count as its trace.
-The frontier levels use a common potential
-reference, with the right KS potential shifted by the spatially constant XC jump.
+supply separate affine ensemble branches. Each `FrontierBranch` takes an explicitly
+supplied active orbital, core orthogonal projector (trace equal to the lower integer
+particle count), and Hamiltonian/XC data on the fractional segment; `fundamental_gap`
+takes explicitly supplied left and right frontier branches, a limiting target orbital
+`φ` with eigenvalue `LUMO`, and a spatially uniform limiting KS matrix jump
+`diagonal (fun _ => Δ)` (without separately formalizing global spectral ordering of
+occupied/virtual subspaces or enforcing shared Hamiltonian/XC data across branches).
 
 References include Kohn–Sham (1965, DOI 10.1103/PhysRev.140.A1133), Janak
 (1978, DOI 10.1103/PhysRevB.18.7165) and Perdew–Parr–Levy–Balduz
@@ -327,9 +330,11 @@ private theorem segment_derivative (P : SectorPair κ) {t : ℝ} (ht : t ∈ Ioo
   filter_upwards [isOpen_Ioo.mem_nhds ht] with s hs
   exact ensemble_segment P ⟨hs.1.le, hs.2.le⟩
 
-/-- Exact sector energies are attained and bounded by frozen-orbital trials. The
-active orbital is the addition/removal frontier on this branch. Its energy is specified
-spectrally. The background, orbital and XC derivative may all relax with occupation. -/
+/-- Explicitly supplied fractional-occupation frontier branch whose sector energies
+are attained and bounded by frozen-orbital trials. The supplied active orbital `orbital t`
+is an eigenstate of the branch KS matrix orthogonal to the supplied core projector `background t`
+(global spectral ordering of occupied and virtual subspaces is not enforced by this record).
+The background, orbital and XC derivative may all relax with occupation. -/
 structure FrontierBranch (ι κ : Type*) [Fintype ι] [DecidableEq ι] [Fintype κ]
     (P : SectorPair κ) (ε : ℝ → ℝ) where
   kinetic : OneBody ι
@@ -363,8 +368,9 @@ private theorem frontier_derivative {P : SectorPair κ} {ε : ℝ → ℝ}
   exact janak F.kinetic F.interaction _ F.external _ _ F.xc _ t _ ht F.symmetric hx hφ he
     (segment_derivative P ht).differentiableAt ha hb
 
-/-- A Janak frontier branch on the removal segment has integer left limit minus the
-ionization energy in the potential reference used for its orbital energies. -/
+/-- For an explicitly supplied `FrontierBranch` on the removal segment, the integer left
+limit of its supplied active eigenvalue equals minus the ionization energy in the potential
+reference used for that branch's orbital energies. -/
 theorem homo_ionization (P : SectorPair κ) (ε : ℝ → ℝ) (HOMO : ℝ)
     (branch : FrontierBranch ι κ P ε)
     (hend : Tendsto ε (𝓝[<] 1) (𝓝 HOMO)) :
@@ -392,9 +398,12 @@ private theorem eigenvalue_limit {l : Filter ℝ} [l.NeBot] {A : ℝ → OneBody
     (hv.tendsto (H, φ)).comp (hA.prodMk_nhds hu)
   exact tendsto_nhds_unique hm ((he.smul hu).congr' (h.mono fun _ ht => ht.symm))
 
-/-- Left and right frontier limits at the same integer determine the fundamental gap.
-The common limiting LUMO experiences the uniform jump. Strict excess is equivalent
-to a positive jump. -/
+/-- For explicitly supplied left and right `FrontierBranch`es meeting at an integer particle
+number, together with a limiting target eigenpair `(φ, LUMO)` of the left-limit KS matrix `H`
+and a spatially uniform limiting KS matrix jump `diagonal (fun _ => Δ)`, the fundamental gap
+equals `LUMO - HOMO + Δ`, strictly exceeding `LUMO - HOMO` iff `0 < Δ` (global occupied/virtual
+spectral ordering and shared kinetic/interaction/XC data across branches are external to the
+theorem statement). -/
 theorem fundamental_gap (L R : SectorPair κ)
     (hjoin : (L.count L.hi, L.level L.hi) = (R.count R.lo, R.level R.lo))
     (left right : ℝ → ℝ) (HOMO LUMO Δ : ℝ) (H : OneBody ι) (φ : ι → ℝ)

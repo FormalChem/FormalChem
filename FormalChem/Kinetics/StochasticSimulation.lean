@@ -13,8 +13,14 @@ import Chemlib.Kinetics.FirstOrderRateLaws
 # Gillespie stochastic simulation and the chemical master equation
 
 Gillespie, *Exact Stochastic Simulation of Coupled Chemical Reactions*,
-J. Phys. Chem. 81 (1977), 2340–2361. Reaction labels are retained even for
-parallel jumps and self jumps. An inactive clock is omitted from comparisons.
+J. Phys. Chem. 81 (1977), 2340–2361. Propensities are supplied as arbitrary
+nonnegative channel rates `rate : S → R → ℝ` on finitely many reaction channels.
+Single-step clock races and Direct-Method sampling apply to an arbitrary state
+type `S`, while the multi-step renewal, chemical master equation, matrix
+exponential, and empirical-endpoint theorems assume a finite state space
+`[Fintype S]` (excluding unbounded birth reactions such as `∅ → A` without
+state-space truncation). Reaction labels are retained even for parallel jumps
+and self jumps. An inactive clock is omitted from comparisons.
 -/
 
 noncomputable section

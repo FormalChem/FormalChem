@@ -12,10 +12,12 @@ state free energy, the product-forming rate of each branch is proportional to th
 absolute transition-state free energy alone, so the ground-state free energies cancel in the product
 ratio. The product ratio is therefore a function of the difference of transition-state free energies
 only and is unchanged by any ground-state conformational bias. At finite interconversion rates the
-two-conformer populations obey a coupled linear system whose integrated balance determines the
-terminal product amounts exactly, and the terminal product ratio then carries the interconversion
-rates; only in the limit of infinite interconversion at fixed rate quotient does the ratio collapse
-to the transition-state-only value, and at finite rates the two differ. In the rapid-exchange regime detailed
+two-conformer populations obey a coupled linear system; taking the integrated population balance
+equations as algebraic premises (with positive denominator `kB * IB > 0` for the physical terminal
+ratio) determines the terminal product ratio in terms of the finite interconversion rates. At
+finite interconversion rates this ratio can differ from the transition-state-only fast-exchange
+value (though the two can coincide for special parameter choices), and in the rapid-exchange limit
+at fixed rate quotient it converges to the fast-exchange value. In the rapid-exchange regime detailed
 balance ties the interconversion quotient to the Boltzmann population ratio of the ground states and
 to the two transition-state rate constants, so the limit of the finite-rate terminal ratio is exactly
 the transition-state-only product ratio. The model has two conformers, two irreversible products and
@@ -154,9 +156,10 @@ theorem twoStateFlux_conserved {k12 k21 kA kB : ℝ} {A B : ℝ → ℝ} {t : �
   unfold fluxA fluxB
   ring
 
-/-- Integrated balance of the coupled two-conformer system: if the total exposures satisfy the
-integrated population balances for the given initial populations, the terminal product amounts are
-in the exact ratio carried by the finite interconversion rates. -/
+/-- Integrated balance of the coupled two-conformer system: taking the integrated population
+balances (`hA`, `hB`) as algebraic premises for the given initial populations, the terminal
+product ratio equals the finite-rate expression (physical ratio interpretation additionally
+requires positive denominator `kB * IB > 0`). -/
 theorem fluxBalance_terminalRatio {k12 k21 kA kB A0 B0 IA IB : ℝ} (hkB : kB ≠ 0)
     (hdet : k12 * kB + k21 * kA + kA * kB ≠ 0)
     (hA : A0 = (k12 + kA) * IA - k21 * IB) (hB : B0 = -k12 * IA + (k21 + kB) * IB) :

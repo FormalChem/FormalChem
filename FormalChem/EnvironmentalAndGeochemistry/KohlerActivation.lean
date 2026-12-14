@@ -19,9 +19,11 @@ equals the conventional excess saturation ratio to first order at saturation.
 Reference: H. Köhler, *The nucleus in and the growth of hygroscopic droplets*,
 Trans. Faraday Soc. 32 (1936), 1152–1161. DOI 10.1039/TF9363201152.
 
-stage2_catalog_fix: KT1: ln S = A/r - B/r³; the Raoult term lowers saturation.
-KT2: r_c = √(3B/A), s_c = √(4A³/(27B)). At fixed A and composition these
-scale as the square root and inverse square root of dry solute volume, respectively.
+Summary of key relations: `ln S = A/r - B/r³` (the Raoult term lowers saturation),
+with critical radius `r_c = √(3B/A)` and critical log-supersaturation
+`ln S_c = √(4A³/(27B))` (`S_c - 1 = exp(ln S_c) - 1 ≈ ln S_c` for small
+supersaturations). At fixed `A` and solute composition, `r_c` and `ln S_c` scale
+exactly as the square root and inverse square root of dry solute volume, respectively.
 
 ## ModelAssumptions
 

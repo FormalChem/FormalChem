@@ -26,7 +26,11 @@ search uses representable densities of total mass one.
 The two-site model uses a real hopping amplitude, positive for the explicit
 ground-state construction. The Hückel ring (at least three sites) and open chain
 use orthonormal site orbitals, a common site energy and nearest-neighbor hopping
-for independent π electrons.
+for independent π electrons. For the ring, `hueckel_eigen` constructs the real
+cosine modes `cos(2πki/N)`, which coincide for `k` and `N - k`; accordingly the
+candidate energy sum `hueckel_trace` does not establish degeneracy multiplicity
+or full spectral completeness. For the open chain, `openChain_eigen` verifies the
+matrix-vector action on each sine mode without constructing a full eigenbasis.
 -/
 
 noncomputable section

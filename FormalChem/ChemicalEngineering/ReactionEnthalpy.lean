@@ -23,8 +23,9 @@ From that single definition the module derives:
   additive over any sequence of reactions whose coefficients sum to the overall reaction,
   and a closed sequence of reactions has vanishing total enthalpy;
 * the exothermic trend: with positive `Delta Cp` on a window an exothermic reaction becomes
-  less exothermic as temperature rises across it, and the heat released per unit conversion
-  decreases across it.
+  less exothermic as temperature rises across it, and the signed heat released per unit reaction
+  extent `-Delta_r H` (for the written stoichiometric vector `nu`, without feed-amount or
+  reference-species normalization `n_{A,0} / (-nu A)`) decreases across it.
 
 Scope: standard-state enthalpies with temperature-independent phase, so no latent heat and no
 pressure contribution enters; Hess's law is stated at a common temperature. The single-phase
@@ -70,7 +71,10 @@ enthalpies of all species evaluated at the same temperature. -/
 def reactionEnthalpy (Cp : ι → ℝ → ℝ) (T0 : ℝ) (H0 : ι → ℝ) (nu : ι → ℝ) (T : ℝ) : ℝ :=
   ∑ i, nu i * molarEnthalpy (Cp i) T0 (H0 i) T
 
-/-- Heat released per unit conversion, the negative of the reaction enthalpy at `T`. -/
+/-- Signed heat released per unit reaction extent (molar extent of the written stoichiometric
+equation), equal to `-Delta_r H` at temperature `T`. Scaling all stoichiometric coefficients `nu`
+scales this quantity proportionally; converting to fractional conversion of a reference reactant
+`A` requires multiplying by `n_{A,0} / (-nu A)`. -/
 def heatPerConversion (Cp : ι → ℝ → ℝ) (T0 : ℝ) (H0 : ι → ℝ) (nu : ι → ℝ) (T : ℝ) : ℝ :=
   -reactionEnthalpy Cp T0 H0 nu T
 
@@ -347,10 +351,11 @@ theorem exothermic_magnitude_strictAnti (Cp : ι → ℝ → ℝ) (T0 : ℝ) (H0
   rw [abs_of_nonpos hexo, abs_of_neg hneg]
   exact neg_lt_neg_iff.mpr hmono
 
-/-- The signed heat released per unit conversion, `-Delta H_r`, is strictly decreasing in
-temperature across the window `[T1, T2]` when the heat-capacity difference is positive there.
-The conclusion is the inequality for the signed quantity `-Delta H_r`; no claim is made about
-the magnitude of the reaction enthalpy itself. -/
+/-- The signed heat released per unit reaction extent, `-Delta H_r` (for the written
+stoichiometric coefficients `nu`, without feed-amount or reference-species normalization
+`n_{A,0} / (-nu A)`), is strictly decreasing in temperature across the window `[T1, T2]` when
+the heat-capacity difference is positive there. The conclusion is the inequality for the signed
+quantity `-Delta H_r`; no claim is made about the magnitude of the reaction enthalpy itself. -/
 theorem heatPerConversion_strictAnti (Cp : ι → ℝ → ℝ) (T0 : ℝ) (H0 : ι → ℝ) (nu : ι → ℝ)
     (T1 T2 : ℝ) (hcont : ∀ i, ContinuousOn (Cp i) (Set.Icc (min T0 T1) (max T0 T2)))
     (hpos : ∀ T ∈ Set.Icc T1 T2, 0 < deltaCp Cp nu T) :

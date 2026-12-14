@@ -9,7 +9,9 @@ The Wertheim–Thiele core polynomial for the direct correlation of the
 Percus–Yevick fluid is verified against the two core Baxter integral equations.
 The hard-core condition and continuity of the cavity function determine the exterior contact limit. Integration of the spatial
 Ornstein–Zernike equation connects the polynomial to the zero-wave structure
-factor. The two pressure routes determine the Carnahan–Starling interpolation.
+factor. The module verifies the fixed `1/3–2/3` Carnahan–Starling weighting
+identity combining the Percus–Yevick virial and compressibility pressure routes
+(any affine combination preserves the shared exact low-order coefficients 4 and 10).
 
 Packing fraction is number density times the volume of one particle. Virial
 coefficients below use this volume as their unit. The exact second and third

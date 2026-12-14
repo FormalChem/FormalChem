@@ -12,8 +12,9 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 
 The first entry of a homogeneous coordinate vector is the constant coordinate.
 Each constraint specifies a slack, required to be nonnegative or zero.
-Separation of the strict epigraph from a feasible level gives an affine
-minorant. Homogeneous Farkas certificates express this minorant using the
+For a globally convex real-valued objective (`ConvexOn ℝ univ P.objective`),
+separation of the strict epigraph from a feasible level gives an affine
+minorant, and homogeneous Farkas certificates express this minorant using the
 constraint slacks, including when the primal infimum is not attained.
 -/
 
@@ -236,8 +237,9 @@ private theorem affine_minorant (hf : ConvexOn ℝ univ P.objective) {x₀ : Vec
   · rw [eval, sub_le_sub_iff_right, div_le_iff₀ hq]
     linarith [upper x]
 
-/-- Every finite lower bound on a nonempty feasible set has a multiplier
-certificate valid on the entire ambient space. -/
+/-- For a globally convex real-valued objective (`ConvexOn ℝ univ P.objective`), every finite
+lower bound on a nonempty affine feasible set has a multiplier certificate valid on the entire
+ambient space. -/
 theorem lower_bound_multipliers (hf : ConvexOn ℝ univ P.objective) {x₀ : Vec n}
     (hx₀ : Feasible P x₀) (p : ℝ) (hp : ∀ x, Feasible P x → p ≤ P.objective x) :
     ∃ w, DualFeasible P w ∧ ∀ x, p ≤ lagrangian P w x := by
@@ -245,8 +247,10 @@ theorem lower_bound_multipliers (hf : ConvexOn ℝ univ P.objective) {x₀ : Vec
   obtain ⟨w, hw, hrepr⟩ := affine_certificate P v hx₀ hv
   exact ⟨w, hw, fun x => by unfold lagrangian; linarith [hrepr x, hminor x]⟩
 
-/-- For affine constraints feasibility already suffices for zero gap.
-At a finite primal value the displayed multiplier attains the dual maximum. -/
+/-- For a globally convex real-valued objective (`ConvexOn ℝ univ P.objective`) with affine
+constraints, feasibility already suffices for zero duality gap (both when the primal infimum is
+`-∞` and when it is finite). At a finite primal value the displayed multiplier attains the dual
+maximum. -/
 theorem dual_attainment (hf : ConvexOn ℝ univ P.objective) {x₀ : Vec n} (hx₀ : Feasible P x₀) :
     ∃ w, DualFeasible P w ∧ dualFunction P w = primalValue P := by
   have bound (w : Vec m) (hw : DualFeasible P w) : dualFunction P w ≤ primalValue P :=

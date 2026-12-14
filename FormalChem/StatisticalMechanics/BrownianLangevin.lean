@@ -5,9 +5,11 @@ import Chemlib.StatisticalMechanics.RandomWalkDiffusion
 
 /-! # Stationary one-dimensional Langevin motion
 
-The moment equation and equipartition specify a stationary OU velocity.
-Integrating its covariance over the full observation square gives the
-displacement variance, including the inertial transient.
+The equilibrium second-moment equation and equipartition determine the noise
+intensity `Γ = γ k T / m`, while the stationary Ornstein–Uhlenbeck exponential
+two-time velocity covariance `variance * exp (-γ * |t|)` is supplied as an
+explicit model input. Integrating this covariance over the full observation
+square gives the displacement variance, including the inertial transient.
 
 ## ModelAssumptions
 

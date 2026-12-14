@@ -608,12 +608,13 @@ entries:
           - FormalChem.Structure.Stereochemistry.stabilizer_card
 
   - id: M3-HohenbergKohnAndHuckel
-    title: "Discrete Hohenberg-Kohn theorems and cyclic/open-chain Huckel spectra"
+    title: "Discrete Hohenberg-Kohn theorems and cyclic/open-chain Huckel eigenmodes"
     domain: QuantumChemistry
     kind: core_library
     path: FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
     status: proved
     axioms: standard_only
+    notes: "Single-particle real-amplitude finite-lattice Hohenberg-Kohn theory. For cyclic Huckel rings (N >= 3), hueckel_eigen constructs real cosine modes that coincide for k and N - k, so the candidate energy sum hueckel_trace does not establish degeneracy multiplicity or spectral completeness; for open chains (N >= 1), openChain_eigen verifies the matrix-vector action on sine modes without constructing a full eigenbasis."
     verified_declarations:
       - module: FormalChem.QuantumChemistry.HohenbergKohnAndHuckel
         declarations:
@@ -655,12 +656,13 @@ entries:
           - FormalChem.MaterialsAndSolidState.Crystallography.dSpacing_cubic_110
 
   - id: M3-BandTheory
-    title: "One-dimensional tight-binding dispersion, effective mass and SSH Peierls gap"
+    title: "One-dimensional tight-binding dispersion, band curvature and SSH Peierls gap"
     domain: MaterialsAndSolidState
     kind: core_library
     path: FormalChem/MaterialsAndSolidState/BandTheory.lean
     status: proved
     axioms: standard_only
+    notes: "Formalizes prescribed 1D monatomic tight-binding dispersion, first and second wave-vector derivatives (dispDeriv, dispCurv), inflection condition, and SSH direct gap; effective mass hbar^2 / E'' is discussed as physical interpretation in comments only and is not formalized as a Lean definition."
     verified_declarations:
       - module: FormalChem.MaterialsAndSolidState.BandTheory
         declarations:
@@ -2588,6 +2590,7 @@ entries:
           - FormalChem.ChemicalEngineering.ReactionEnthalpy.exothermic_magnitude_strictAnti
           - FormalChem.ChemicalEngineering.ReactionEnthalpy.heatPerConversion_strictAnti
           - FormalChem.ChemicalEngineering.ReactionEnthalpy.modelAssumptions_nonempty
+          - FormalChem.ChemicalEngineering.ReactionEnthalpy.modelAssumptions_bridge
 
   - id: M4-W5-DarcyFlow
     title: "Darcy's law and one-dimensional groundwater flow"
@@ -2669,6 +2672,7 @@ entries:
           - FormalChem.Foundations.Gershgorin.root_re_nonpos
           - FormalChem.Foundations.Gershgorin.compartment_eigenvalue_re_nonpos
           - FormalChem.Foundations.Gershgorin.modelAssumptions_nonempty
+          - FormalChem.Foundations.Gershgorin.modelAssumptions_bridge
 
   - id: M4-W5-LeverRule
     title: "Binary alloy eutectic and proeutectic microconstituent fractions"
@@ -2696,6 +2700,7 @@ entries:
           - FormalChem.MaterialsAndSolidState.LeverRule.totalAlphaFraction_decomposition
           - FormalChem.MaterialsAndSolidState.LeverRule.proeutecticFraction_lt_totalAlphaFraction
           - FormalChem.MaterialsAndSolidState.LeverRule.modelAssumptions_nonempty
+          - FormalChem.MaterialsAndSolidState.LeverRule.modelAssumptions_bridge
 
   - id: M4-W5-ChemicalShift
     title: "Nuclear shielding, chemical shift and field-independent ppm scale"
@@ -3695,6 +3700,7 @@ entries:
           - FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_iff
           - FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.relaxationTime_strictAntiOn_pressure
           - FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.modelAssumptions_nonempty
+          - FormalChem.SurfaceAndCatalysis.AdsorptionRelaxation.modelAssumptions_bridge
 
   - id: M4-W8-AdsorptionVanHoff
     title: "van 't Hoff temperature dependence of adsorption equilibrium"
@@ -3722,6 +3728,8 @@ entries:
           - FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_eq_neg_enthalpy
           - FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.isostericHeat_independent_of_coverage
           - FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.modelAssumptions_nonempty
+          - FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.ModelAssumptions.gasConstant_pos
+          - FormalChem.SurfaceAndCatalysis.AdsorptionVanHoff.modelAssumptions_bridge
 
   - id: M4-W8-Deactivation
     title: "First-order catalyst deactivation and time on stream"
@@ -3730,6 +3738,7 @@ entries:
     path: FormalChem/SurfaceAndCatalysis/Deactivation.lean
     status: proved
     axioms: standard_only
+    notes: "Covers first- and second-order catalyst activity decay from fresh unit activity, quasi-steady CSTR conversion, constant-concentration cumulative yield, and Arrhenius temperature compensation with a fixed (temperature-independent) deactivation constant."
     verified_declarations:
       - module: FormalChem.SurfaceAndCatalysis.Deactivation
         declarations:
@@ -3749,6 +3758,7 @@ entries:
           - FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_feasible_iff
           - FormalChem.SurfaceAndCatalysis.Deactivation.constantRate_temperature_strictMono
           - FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_nonempty
+          - FormalChem.SurfaceAndCatalysis.Deactivation.modelAssumptions_bridge
 
   - id: M4-W10-LangmuirHinshelwood
     title: "Langmuir-Hinshelwood bimolecular surface kinetics"
@@ -3776,6 +3786,7 @@ entries:
           - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_at_optimalPressure
           - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_high
           - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.modelAssumptions_nonempty
+          - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.modelAssumptions_bridge
 
   - id: M4-W8-SiteBlocking
     title: "Site blocking by poisons and promoters"
@@ -3803,6 +3814,7 @@ entries:
           - FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_eq
           - FormalChem.SurfaceAndCatalysis.SiteBlocking.promotedRate_gt
           - FormalChem.SurfaceAndCatalysis.SiteBlocking.modelAssumptions_nonempty
+          - FormalChem.SurfaceAndCatalysis.SiteBlocking.modelAssumptions_bridge
 
   - id: M4-W8-Thermochemistry
     title: "Hess's law and Kirchhoff's law for reaction enthalpies"
@@ -3971,6 +3983,7 @@ entries:
     path: FormalChem/Foundations/KKTDuality.lean
     status: proved
     axioms: standard_only
+    notes: "Finite-dimensional affine inequality and equality constraints with a globally convex real-valued objective (ConvexOn R univ P.objective) for strong duality and dual attainment, plus pointwise differentiability for KKT conditions."
     verified_declarations:
       - module: FormalChem.Foundations.KKTDuality
         declarations:
@@ -3989,6 +4002,7 @@ entries:
           - FormalChem.Foundations.KKTDuality.optimal_iff_kkt
           - FormalChem.Foundations.KKTDuality.kkt_iff_zero_gap
           - FormalChem.Foundations.KKTDuality.active_with_zero_multiplier
+          - FormalChem.Foundations.KKTDuality.modelAssumptions_bridge
 
   - id: M4-W13-Majorization
     title: "Karamata majorization inequality and Schur convexity"
@@ -4421,6 +4435,7 @@ entries:
           - FormalChem.Dynamics.Gronwall.biharyQuadratic_comparison_bound
           - FormalChem.Dynamics.Gronwall.biharyQuadratic_integral_bound
           - FormalChem.Dynamics.Gronwall.modelAssumptions_nonempty
+          - FormalChem.Dynamics.Gronwall.modelAssumptions_bridge
 
   - id: M4-W4-DimensionalAnalysis
     title: "Dimensional analysis and the Buckingham pi theorem"
@@ -4448,6 +4463,7 @@ entries:
           - FormalChem.Foundations.DimensionalAnalysis.law_invariant_iff_dimensionless
           - FormalChem.Foundations.DimensionalAnalysis.homogeneousLaw_factors_through_groups
           - FormalChem.Foundations.DimensionalAnalysis.modelAssumptions_nonempty
+          - FormalChem.Foundations.DimensionalAnalysis.modelAssumptions_bridge
 
   - id: M4-W4-ReactionQValueThreshold
     title: "Reaction Q values, thresholds and centre-of-mass energy"
@@ -5209,7 +5225,7 @@ entries:
     path: FormalChem/NuclearAndRadiochemistry/NeutronActivationAnalysis.lean
     status: proved
     axioms: standard_only
-    notes: "The activity after a decay delay d equals the end-of-irradiation activity, the saturation activity times the saturation factor, multiplied by exp(-lambda*d). For any finite irradiation time it lies strictly below the cooled saturation activity times exp(-lambda*d), which it approaches only in the limit of infinite irradiation."
+    notes: "Starting from zero initial product (irr 0 = 0) with continuous handover into source-free cooling, the activity after a decay delay d >= 0 equals the end-of-irradiation activity, the saturation activity S times the saturation factor, multiplied by exp(-lambda*d). For positive decay rate lambda > 0, nonnegative cooling delay d >= 0, zero initial product (irr 0 = 0), and positive source rate S > 0, the cooled activity for any finite nonnegative irradiation time t >= 0 lies strictly below S * exp(-lambda*d) (at S = 0 with irr 0 = 0, both sides are identically zero); in the long-irradiation limit t -> infinity, cooled activity converges to S * exp(-lambda*d) even without requiring zero initial product."
     verified_declarations:
       - module: FormalChem.NuclearAndRadiochemistry.NeutronActivationAnalysis
         declarations:
@@ -5427,7 +5443,7 @@ entries:
     path: FormalChem/OrganicAndInorganic/GrunwaldWinsteinSolventScale.lean
     status: proved
     axioms: standard_only
-    notes: "If the second solvent coordinate is proportional to the ionising power Y, the data lie exactly on one line without scatter even though the fitted slope differs from the charge sensitivity; an explicit series with observed slope two and sensitivity one is proved."
+    notes: "If the second solvent coordinate is proportional to the ionising power Y (proportion c), the data lie exactly on a line through the origin without scatter; the fitted slope differs from the charge sensitivity by c * specificResponse / (R * T * ln 10), so slope bias requires both c != 0 and nonzero second response, and unique slope identification requires at least one solvent with Y != 0. An explicit series with observed slope two and sensitivity one is proved."
     verified_declarations:
       - module: FormalChem.OrganicAndInorganic.GrunwaldWinsteinSolventScale
         declarations:
@@ -5565,7 +5581,7 @@ entries:
     path: FormalChem/StatisticalMechanics/ChemicalEquilibriumStatMech.lean
     status: proved
     axioms: standard_only
-    notes: "The translational partition-function ratio equals (lambda_b/lambda_a)^3 = (m_a/m_b)^(3/2), and an explicit case shows that the exponent 3/2 on the wavelength ratio is wrong. The isotope-exchange equilibrium constant reduces to mass and moment-of-inertia factors only when the vibrational-times-electronic factors of products and reactants agree and the ground-state energy difference is zero."
+    notes: "The translational partition-function ratio equals (lambda_b/lambda_a)^3 = (m_a/m_b)^(3/2), and an explicit case shows that the exponent 3/2 on the wavelength ratio is wrong. When the vibrational-times-electronic internal-mode products of products and reactants are equal and nonzero (and the ground-state energy difference is zero), the isotope-exchange equilibrium constant reduces to mass, moment-of-inertia, and symmetry-number factors m^(3/2)*I/sigma (these are sufficient conditions; at fixed temperature, internal-mode and ground-state-energy factors can also cancel to unity without each equaling 1)."
     verified_declarations:
       - module: FormalChem.StatisticalMechanics.ChemicalEquilibriumStatMech
         declarations:
@@ -5693,6 +5709,7 @@ entries:
           - FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_half
           - FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.apparentOrder_tendsto_zero
           - FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.modelAssumptions_nonempty
+          - FormalChem.SurfaceAndCatalysis.DissociativeAdsorption.modelAssumptions_bridge
 
   - id: M4-W15-PolyproticSpeciationAndTitration
     title: "Polyprotic acid speciation, charge balance and titration curves"
@@ -5701,7 +5718,7 @@ entries:
     path: FormalChem/AnalyticalChemistry/PolyproticSpeciationAndTitration.lean
     status: proved
     axioms: standard_only
-    notes: "Each intermediate species fraction rises to a unique peak where the mean number of bound protons equals its index; for a diprotic acid the middle species peaks at pH (pKa1+pKa2)/2, which may lie arbitrarily far from either pKa. Wide spacing of the dissociation constants does not place the buffer-capacity maxima or the titration-curve inflections exactly at the pKa values; an explicit diprotic case with Ka1 = 10^-3 and Ka2 = 10^-7 is proved."
+    notes: "Proves that each intermediate species fraction rises to a unique peak where the mean number of bound protons equals its index (mean = i); as an interpretive algebraic corollary for a diprotic acid, the middle species peaks at pH = (pKa1 + pKa2)/2, which may lie arbitrarily far from either pKa. Also proves an explicit separated-diprotic counterexample (Ka1 = 10^-3, Ka2 = 10^-7, Ca = Ka2, Kw = (3334/6667)*Ka2^2) with exact charge balance (Cb = Ca) and strictly positive buffer-capacity derivative d(beta)/dh > 0 at h = Ka2; by interpretive inverse-function differentiation, wide pKa spacing alone does not place buffer-capacity maxima or titration-curve inflections exactly at the pKa values."
     verified_declarations:
       - module: FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration
         declarations:
@@ -5720,6 +5737,7 @@ entries:
           - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.bufferCapacity_hasDerivAt_pos
           - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.modelAssumptions_satisfiable
           - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.separated_diprotic_counterexample
+          - FormalChem.AnalyticalChemistry.PolyproticSpeciationAndTitration.modelAssumptions_bridge
 
   - id: M4-W15-IsotopePatternMassSpectrometry
     title: "Isotope patterns in mass spectrometry"
@@ -5746,6 +5764,7 @@ entries:
           - FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.relative_light_peak_exponential_bound
           - FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.relative_light_peak_plateau
           - FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.modelAssumptions_satisfiable
+          - FormalChem.AnalyticalChemistry.IsotopePatternMassSpectrometry.modelAssumptions_bridge
 
   - id: M4-W15-AllostericMWCModel
     title: "The Monod-Wyman-Changeux two-state allosteric model"
@@ -5754,7 +5773,7 @@ entries:
     path: FormalChem/Biochemistry/AllostericMWCModel.lean
     status: proved
     axioms: standard_only
-    notes: "In general the thermodynamic median activity is not the half-saturation activity, and an explicit three-site case is proved. Allosteric parameters c < 1 and L > 1 give a Hill slope above one, but this does not imply a sigmoidal saturation curve on a linear activity axis; an explicit two-site case with c = 1/2 and L = 2 is strictly concave throughout."
+    notes: "In general the thermodynamic median activity is not the half-saturation activity, and an explicit three-site case is proved. For a multi-site oligomer (n >= 2) with nonnegative affinity ratio 0 <= c < 1, allosteric constant L > 1, and positive activity a > 0, the Hill slope strictly exceeds one (at n = 1, the Hill slope equals 1), but this does not imply a sigmoidal saturation curve on a linear activity axis; an explicit two-site case with c = 1/2 and L = 2 is strictly concave throughout."
     verified_declarations:
       - module: FormalChem.Biochemistry.AllostericMWCModel
         declarations:
@@ -5862,7 +5881,7 @@ entries:
     path: FormalChem/Biochemistry/KineticProofreading.lean
     status: proved
     axioms: standard_only
-    notes: "The Hopfield error floor f^(n+1) for n proofreading steps is the infimum of the wrong-to-right product flux ratio, approached as the forward rate k tends to zero from above while the correct product current vanishes; at any positive k the bound is strict. Explicit cases show that a finite forward rate stays above the floor and that the mean fuel cost per correct product can more than double from one proofreading trial to two."
+    notes: "For 0 < f < 1 and m proofreading steps, the Hopfield error floor f^(m+1) (so m = 1 gives f^2 and m = 2 gives f^3) is the infimum of the wrong-to-right product flux ratio; for any positive step count m >= 1 (written m = j + 1 with j >= 0 in cascade_strict_floor and sharp_floor_limit), the bound is strict at every forward rate k > 0 and is approached as k -> 0+ while the correct product current vanishes (at m = 0, odds = f and correct current = 1 identically for all k > 0). Explicit cases show that a finite forward rate stays above the floor and that the mean fuel cost per correct product can more than double from one proofreading trial to two."
     verified_declarations:
       - module: FormalChem.Biochemistry.KineticProofreading
         declarations:
@@ -5908,6 +5927,7 @@ entries:
           - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_inflection_iff
           - FormalChem.SurfaceAndCatalysis.BETIsotherm.coverage_convexOn_iff
           - FormalChem.SurfaceAndCatalysis.BETIsotherm.catalog_counterexample
+          - FormalChem.SurfaceAndCatalysis.BETIsotherm.modelAssumptions_bridge
 
   - id: M4-W16-BisubstrateKinetics
     title: "Bisubstrate kinetics and mechanism discrimination"
@@ -6128,13 +6148,13 @@ entries:
           - FormalChem.OrganicAndInorganic.HSABHardness.modelAssumptions_nonempty
 
   - id: M4-W16-WadeMingosClusterRules
-    title: "Wade-Mingos rules for polyhedral boranes and carboranes"
+    title: "Wade-Mingos rules for polyhedral boranes and transition-metal clusters"
     domain: OrganicAndInorganic
     kind: core_library
     path: FormalChem/OrganicAndInorganic/WadeMingosClusterRules.lean
     status: proved
     axioms: standard_only
-    notes: "The number of skeletal electron pairs is (total valence electrons - 2n)/2, where n counts the localized exo pairs, rather than half the total valence electron count; hexaborate_counterexample ([B6H6]2-, 26 valence electrons, 7 skeletal pairs) shows the difference. The counting rules follow Wade, J. Chem. Soc. D, Chem. Commun. (1971) 792."
+    notes: "Covers borane (B, H, charge) and transition-metal cluster electron-counting theorems and element-agnostic polyhedral vacancy rules (explicit carborane B/C/H composition counting is not separately formalized). The number of skeletal electron pairs is (total valence electrons - 2n)/2, where n counts the localized exo pairs, rather than half the total valence electron count; hexaborate_counterexample ([B6H6]2-, 26 valence electrons, 7 skeletal pairs) shows the difference. The counting rules follow Wade, J. Chem. Soc. D, Chem. Commun. (1971) 792."
     verified_declarations:
       - module: FormalChem.OrganicAndInorganic.WadeMingosClusterRules
         declarations:
@@ -6155,13 +6175,13 @@ entries:
           - FormalChem.OrganicAndInorganic.WadeMingosClusterRules.capping_principle
 
   - id: M4-W16-IrvingWilliamsSeries
-    title: "Irving-Williams series: the double-humped 3d stability trend"
+    title: "Irving-Williams series: full-shell 3d LFSE double hump and Mn-Zn stability order"
     domain: OrganicAndInorganic
     kind: core_library
     path: FormalChem/OrganicAndInorganic/IrvingWilliamsSeries.lean
     status: proved
     axioms: standard_only
-    notes: "The Cu > Zn step holds exactly under an explicit margin condition on the d9 to d10 increment, and a parameter set with Zn more stable than Cu shows the condition cannot be dropped. With a positive distortion term the corrected residual is not affine across the high-spin d5 to d10 window."
+    notes: "The double-humped peaks (at d3 and d8) belong to the full 3d-shell high-spin LFSE weight, whereas the full Mn < Fe < Co < Ni < Cu > Zn (d5-d10) stability order requires the early Mn-Ni step margins (increment p n > -(2/5) * gain p for n = 5, 6, 7, implied in ModelAssumptions by contracting radii, positive chargeFactor, and enhanced ligand field) in addition to the explicit Ni < Cu and Cu > Zn margin conditions (a parameter set with Zn more stable than Cu shows the Zn margin condition cannot be dropped). With a positive d9 distortion term, the raw residual (logK - ionic) is not affine in unit LFSE across d5-d10, whereas the distortion-corrected residual (logK - ionic - (if n = 9 then distortion else 0) = weight * gain) is linear in unit LFSE."
     verified_declarations:
       - module: FormalChem.OrganicAndInorganic.IrvingWilliamsSeries
         declarations:
@@ -6269,7 +6289,7 @@ entries:
     path: FormalChem/ComputationalChemistry/MollerPlessetPerturbation.lean
     status: proved
     axioms: standard_only
-    notes: "Rayleigh-Schrodinger perturbation theory about a converged closed-shell Hartree-Fock reference. The zeroth- plus first-order energy recovers E_HF, the spin-orbital second-order correction has O(t^3) expansion error, and it is non-positive whenever all orbital-energy gaps are positive, strictly so under nonzero coupling. Includes size additivity and the London C6/R^6 dispersion asymptotics. The method is non-variational: a two-state example gives -4/3, below the exact -1."
+    notes: "Rayleigh-Schrodinger perturbation theory about a converged closed-shell Hartree-Fock reference. The zeroth- plus first-order energy recovers E_HF, the constructed second-order energy and wavefunction yield an O(t^3) eigenvalue-equation residual (without bounding the exact isolated eigenvalue branch error), and the spin-orbital second-order correction is non-positive whenever all orbital-energy gaps are positive, strictly so under nonzero coupling. Includes size additivity and the London C6/R^6 dispersion asymptotics. The method is non-variational: a two-state example gives -4/3, below the exact -1."
     verified_declarations:
       - module: FormalChem.ComputationalChemistry.MollerPlessetPerturbation
         declarations:
@@ -6296,7 +6316,7 @@ entries:
     path: FormalChem/ComputationalChemistry/CoupledClusterExponential.lean
     status: proved
     axioms: standard_only
-    notes: "Occupation-number formulation with a single reference determinant. The cluster operator is nilpotent, T^(N+1) = 0, so the exponential ansatz terminates; the Baker-Campbell-Hausdorff series truncates at the 2N bound, and the fourth-nested-commutator truncation holds when the Hamiltonian admits a product decomposition into four elementary factors each of whose doubly-nested commutator with the cluster operator vanishes. Tensor-product fragments factorize with additive energies. Projected coupled cluster is non-variational, with an example energy -1 below a spectrum bounded below by 0, and the similarity-transformed Hamiltonian is non-Hermitian."
+    notes: "Occupation-number formulation with a single reference determinant. The cluster operator is nilpotent, T^(N+1) = 0, so the exponential ansatz terminates; the Baker-Campbell-Hausdorff series truncates at the 2N bound, and the fourth-nested-commutator truncation holds when the Hamiltonian admits a product decomposition into four elementary factors each of whose doubly-nested commutator with the cluster operator vanishes. Tensor-product fragments factorize with additive energies. Projected coupled cluster is non-variational, with an example energy -1 below a spectrum bounded below by 0, and the similarity-transformed Hamiltonian need not be Hermitian (shown on an explicit finite-dimensional witness, whereas T = 0 preserves Hermiticity)."
     verified_declarations:
       - module: FormalChem.ComputationalChemistry.CoupledClusterExponential
         declarations:
@@ -6323,7 +6343,7 @@ entries:
     path: FormalChem/ComputationalChemistry/KohnShamDensityFunctional.lean
     status: proved
     axioms: standard_only
-    notes: "Non-degenerate ground states with an exact exchange-correlation functional. Establishes the Levy constrained-search functional, the Kohn-Sham decomposition and orbital-rotation equations, Janak's theorem as an envelope/tangent identity, the Perdew-Parr-Levy-Balduz fractional-charge ensemble segment, the HOMO ionization identity, and the fundamental-gap relation Eg = Eg^KS + Delta_xc, strict exactly when Delta_xc > 0. Cf. Janak (1978) and Perdew et al. (1982)."
+    notes: "Finite-lattice Kohn-Sham DFT with representable densities. Establishes the Levy constrained-search functional, the Kohn-Sham decomposition and orbital-rotation equations, Janak's theorem as an envelope/tangent identity, the Perdew-Parr-Levy-Balduz fractional-charge ensemble segment, and—for explicitly supplied fractional-occupation frontier branches and a spatially uniform limiting KS matrix jump Delta (without separately formalizing occupied/virtual spectral ordering or shared-Hamiltonian XC jump derivation)—the HOMO ionization identity and fundamental-gap relation Eg = LUMO - HOMO + Delta, strict exactly when Delta > 0. Cf. Janak (1978) and Perdew et al. (1982)."
     verified_declarations:
       - module: FormalChem.ComputationalChemistry.KohnShamDensityFunctional
         declarations:
@@ -6458,7 +6478,7 @@ entries:
     path: FormalChem/ComputationalChemistry/VariationalQuantumMonteCarlo.lean
     status: proved
     axioms: standard_only
-    notes: "Electronic Hamiltonians with real trial wavefunctions. Establishes unbiasedness of the Born-weighted local-energy average, zero variance exactly for an eigenstate under explicit nodal compatibility, imaginary-time norm convergence to the ground-state space, and the fixed-node Dirichlet variational upper bound with equality characterized exactly. Statistical-error statements assume independent walkers."
+    notes: "Electronic Hamiltonians with real trial wavefunctions. Establishes unbiasedness of the Born-weighted local-energy average, zero variance exactly for an eigenstate under explicit nodal compatibility, imaginary-time norm convergence to the ground-state space, and the fixed-node Dirichlet variational upper bound with equality characterized exactly. Sample-mean unbiasedness requires only matching single-walker Born marginals (no independent-walker sample-mean variance or standard-error theorem is proved)."
     verified_declarations:
       - module: FormalChem.ComputationalChemistry.VariationalQuantumMonteCarlo
         declarations:
@@ -6485,7 +6505,7 @@ entries:
     path: FormalChem/ComputationalChemistry/TensorNetworkDMRG.lean
     status: proved
     axioms: standard_only
-    notes: "Finite one-dimensional orbital chains. Establishes the matrix-product-state Schmidt-rank bound, equivalence and gauge invariance of canonical forms, the entanglement bound S <= log(chi), Eckart-Young optimality of singular-value truncation via the Ky Fan and Weyl inequalities, the single-cut bound log(k+1)*eps_k^2 <= S, and monotonicity of the two-site DMRG local Rayleigh quotient before subsequent truncation. The truncation error is controlled by the discarded weight."
+    notes: "Finite one-dimensional orbital chains. Establishes the matrix-product-state Schmidt-rank bound, equivalence and gauge invariance of canonical forms, the entanglement bound S <= log(chi), Eckart-Young optimality of singular-value truncation proved via competitor kernel dimension (rank-nullity), singular-value ordering, and Bessel/spectral-tail bounds, the single-cut bound log(k+1)*eps_k^2 <= S, and monotonicity of the two-site DMRG local Rayleigh quotient before subsequent truncation. The truncation error is controlled by the discarded weight."
     verified_declarations:
       - module: FormalChem.ComputationalChemistry.TensorNetworkDMRG
         declarations:
@@ -6566,7 +6586,7 @@ entries:
     path: FormalChem/MaterialsAndSolidState/BlochTheorem.lean
     status: proved
     axioms: standard_only
-    notes: "Finite Born-von Karman one-dimensional periodic lattice with an intracell state space. Establishes the discrete-Fourier fiber decomposition, the first Brillouin zone (-pi, pi], the tight-binding cosine band, and the band symmetry E(-k) = E(k). The crystal-momentum quantization is stated for finite crystals with periodic boundary conditions; excludes many-body effects, disorder and surface states."
+    notes: "Finite Born-von Karman one-dimensional periodic lattice with an intracell state space. Public registered theorems establish Bloch fiber invariance (hamiltonian_bloch_fiber), spectral union across fibers (spectrum_eq_union), the first Brillouin zone (-pi, pi], the scalar tight-binding cosine band, and its symmetry E(-k) = E(k) (full arbitrary-state DFT fiber action and synthesis are private internal lemmas). Crystal-momentum quantization is stated for finite crystals with periodic boundary conditions; excludes many-body effects, disorder and surface states."
     verified_declarations:
       - module: FormalChem.MaterialsAndSolidState.BlochTheorem
         declarations:
@@ -6585,6 +6605,7 @@ entries:
           - FormalChem.MaterialsAndSolidState.BlochTheorem.band_reciprocal_period
           - FormalChem.MaterialsAndSolidState.BlochTheorem.time_reversal_energy
           - FormalChem.MaterialsAndSolidState.BlochTheorem.model_exists
+          - FormalChem.MaterialsAndSolidState.BlochTheorem.modelAssumptions_bridge
 
   - id: M4-W17-FrontierOrbitalPerturbation
     title: "Frontier-orbital perturbation theory: gap, charge and electron-transfer control"
@@ -6593,7 +6614,7 @@ entries:
     path: FormalChem/OrganicAndInorganic/FrontierOrbitalPerturbation.lean
     status: proved
     axioms: standard_only
-    notes: "Closed-shell two-state frontier-orbital perturbation theory on a fixed orbital basis. The screened electrostatic term is q_i q_j/(epsilon R), not divided by the orbital-energy gap E_j - E_i. Establishes the exact two-state secular splitting, the fourth-order perturbative error bound v^4/g^3 per electron, and the threshold v^2 >= 2 g^2 at which the second-order perturbative estimate overestimates the exact energy lowering by at least 100 percent. Predicts kinetic preferences within a common reaction series only."
+    notes: "Closed-shell two-state frontier-orbital perturbation theory on a fixed orbital basis. The screened electrostatic term is q_i q_j/(epsilon R), not divided by the orbital-energy gap E_j - E_i. Establishes the exact two-state secular splitting, the fourth-order perturbative error bound v^4/g^3 per electron, and the threshold v^2 >= 2 g^2 at which the second-order perturbative estimate overestimates the exact energy lowering by at least 100 percent. Orders second-order orbital stabilization (comparing v^2 / g) within a homologous reaction series only, without modeling rate constants or non-orbital barrier contributions."
     verified_declarations:
       - module: FormalChem.OrganicAndInorganic.FrontierOrbitalPerturbation
         declarations:
@@ -6858,7 +6879,7 @@ entries:
     path: FormalChem/Electrochemistry/NernstPlanck.lean
     status: proved
     axioms: standard_only
-    notes: "Dilute-solution theory with constant diffusivities, isothermal conditions and local electroneutrality outside thin space-charge layers. Excludes concentrated-solution activity corrections, solvation-sheath effects and convection; transport numbers are defined for this model only. Uses Chemlib.ChemicalEngineering.FickDiffusion and Chemlib.Electrochemistry.ElectrochemicalPotential. Reference: Newman, J. and Thomas-Alyea, K. E., Electrochemical Systems, 3rd ed. (2004), Wiley, Ch. 4."
+    notes: "Dilute-solution theory with constant diffusivities, isothermal conditions and local electroneutrality outside thin space-charge layers. The general flux includes advection c * v for a prescribed velocity v; stagnant submodels (equilibrium, constant-field GHK, ambipolar binary salt) set v = 0, and local electroneutrality cancels total convective current rather than per-species advection. Excludes concentrated-solution activity corrections and solvation-sheath effects; transport numbers are defined for this model only. Uses Chemlib.ChemicalEngineering.FickDiffusion and Chemlib.Electrochemistry.ElectrochemicalPotential. Reference: Newman, J. and Thomas-Alyea, K. E., Electrochemical Systems, 3rd ed. (2004), Wiley, Ch. 4."
     verified_declarations:
       - module: FormalChem.Electrochemistry.NernstPlanck
         declarations:
@@ -7155,7 +7176,7 @@ entries:
     path: FormalChem/Dynamics/LaSalle.lean
     status: proved
     axioms: standard_only
-    notes: "Autonomous ordinary differential equations with continuously differentiable vector fields and compact sublevel sets. Non-claims: no construction algorithm for Lyapunov functions and no converse theorem outside the stated linear case. Reference: LaSalle, J.P., Some extensions of Liapunov's second method, IRE Transactions on Circuit Theory 7 (1960), 520-527."
+    notes: "Autonomous real-time flows (supplied via ModelAssumptions as a complete Flow on E) with differentiable Lyapunov observables and compact forward confinement or compact sublevel sets. Non-claims: no construction algorithm for Lyapunov functions and no converse Lyapunov theorem (the linear quadratic stability and exponential-decay theorems take a positive definite Lyapunov pair P, Q solving A^T P + P A = -Q as input). Reference: LaSalle, J.P., Some extensions of Liapunov's second method, IRE Transactions on Circuit Theory 7 (1960), 520-527."
     verified_declarations:
       - module: FormalChem.Dynamics.LaSalle
         declarations:
@@ -7542,13 +7563,13 @@ entries:
           - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.intensity_ratio_tendsto_one
           - FormalChem.SpectroscopyAndPhotochemistry.RamanScattering.modelAssumptions_nonempty
   - id: M5-W21-FranckCondon
-    title: "Franck-Condon factors, vertical transitions and the reflection principle"
+    title: "Franck-Condon factors, vertical transitions and harmonic turning-point bounds"
     domain: SpectroscopyAndPhotochemistry
     kind: core_library
     path: FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean
     status: proved
     axioms: standard_only
-    notes: "Born-Oppenheimer separation with a vertical electronic transition and harmonic vibrational states; Duschinsky rotation of normal coordinates and non-Condon effects are excluded. Reference: Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. IV"
+    notes: "Born-Oppenheimer separation with a vertical electronic transition and equal-frequency displaced harmonic vibrational states; Duschinsky rotation of normal coordinates and non-Condon effects are excluded. Geometric theorems establish vertical-energy and modal classical turning-radius bounds rather than a continuum reflection-principle mapping from initial position probability density to the spectral envelope. condon_factorization requires explicit Integrable electronic transition-dipole integrands (preventing vacuous Bochner totalization to 0), while condon_probability retains the unconditional totalized Bochner norm-squared identity (whose physical interpretation pairs with the integrability hypothesis of condon_factorization). Reference: Herzberg, Molecular Spectra and Molecular Structure I: Spectra of Diatomic Molecules, 2nd ed. (1950), Ch. IV"
     verified_declarations:
       - module: FormalChem.SpectroscopyAndPhotochemistry.FranckCondon
         declarations:
@@ -7822,13 +7843,13 @@ entries:
           - FormalChem.StatisticalMechanics.StructureFactor.yukawa_structureFactor
           - FormalChem.StatisticalMechanics.StructureFactor.modelAssumptions_nonempty
   - id: M5-W21-AlkaneIsomers
-    title: "Counting alkane constitutional isomers by cycle index"
+    title: "Polya-Otter generating coefficients and rooted branch counts for alkane isomers"
     domain: Structure
     kind: core_library
     path: FormalChem/Structure/AlkaneIsomers.lean
     status: proved
     axioms: standard_only
-    notes: "Unlabelled carbon skeletons with carbon degree at most four and implicit hydrogens. Non-claims: no stereoisomer counting, no heteroatom substitution and no conformer counts. Reference: Polya, G., Kombinatorische Anzahlbestimmungen fur Gruppen, Graphen und chemische Verbindungen, Acta Mathematica 68 (1937), 145-254."
+    notes: "Establishes the Polya-Otter cycle-index recurrences, rooted planted-branch bijection (Planted n), height-cutoff center-inventory stabilization, nonnegativity, and initial C_1..C_10 counts (with conventional constant term alkane 0 = 1) for unlabelled carbon skeletons of degree at most four with implicit hydrogens; the bijection to isomorphism classes of unrooted simple trees of maximum degree <= 4 remains unproved here. Non-claims: no stereoisomer counting, no heteroatom substitution and no conformer counts. Reference: Polya, G., Kombinatorische Anzahlbestimmungen fur Gruppen, Graphen und chemische Verbindungen, Acta Mathematica 68 (1937), 145-254."
     verified_declarations:
       - module: FormalChem.Structure.AlkaneIsomers
         declarations:
@@ -7857,7 +7878,7 @@ entries:
     path: FormalChem/Kinetics/StochasticSimulation.lean
     status: proved
     axioms: standard_only
-    notes: "Well-mixed isothermal system of species counts with mass-action propensities; the derivation assumes elementary reactions, constant volume and no delays. Continuous-state and diffusion-limited reactions are excluded. Reference: Gillespie, Exact Stochastic Simulation of Coupled Chemical Reactions, Journal of Physical Chemistry 81 (1977), 2340-2361"
+    notes: "Well-mixed isothermal jump system with supplied nonnegative channel propensities on finitely many reaction channels, constant volume and no delays. Single-step clock-race and Direct-Method equivalence holds on an arbitrary state type, whereas the multi-step renewal, chemical master equation, matrix-exponential, and empirical-endpoint theorems require a finite state space (Fintype S, excluding unbounded birth reactions such as empty -> A without state-space truncation). Continuous-state and diffusion-limited reactions are excluded. Reference: Gillespie, Exact Stochastic Simulation of Coupled Chemical Reactions, Journal of Physical Chemistry 81 (1977), 2340-2361"
     verified_declarations:
       - module: FormalChem.Kinetics.StochasticSimulation
         declarations:
@@ -7909,7 +7930,7 @@ entries:
     path: FormalChem/Dynamics/HartmanGrobman.lean
     status: proved
     axioms: standard_only
-    notes: "Local flow near a hyperbolic equilibrium in finite dimensions, with continuous differentiability of the vector field. Non-claims: no differentiability of the conjugacy and no nonhyperbolic case. Reference: Perko, L., Differential Equations and Dynamical Systems (3rd ed., 2001), Ch. 2."
+    notes: "Local C^0 flow conjugacy near a hyperbolic equilibrium at the origin for a C^1 vector field in finite dimensions whose linearization is supplied in block-diagonal HyperbolicSplitting coordinates with explicit unit-prefactor adapted-norm exponential contraction/dichotomy bounds (stronger than spectral hyperbolicity in an arbitrary norm). Non-claims: no differentiability of the conjugacy, no nonhyperbolic case, and no construction of adapted-norm splitting coordinates from an arbitrary hyperbolic Jacobian. Reference: Perko, L., Differential Equations and Dynamical Systems (3rd ed., 2001), Ch. 2."
     verified_declarations:
       - module: FormalChem.Dynamics.HartmanGrobman
         declarations:
@@ -8198,7 +8219,7 @@ entries:
     path: FormalChem/Foundations/CollatzWielandt.lean
     status: proved
     axioms: standard_only
-    notes: "Finite nonnegative matrices. The upper quotient has infimum ρ(A) on strictly positive vectors. The lower quotient takes the minimum on the positive support of each nonzero nonnegative vector and has maximum ρ(A). Strictly positive vectors suffice for the lower formula in the irreducible case. The diagonal matrix diag(1,0) exhibits the distinction. Reference: Berman, A. and Plemmons, R.J., Nonnegative Matrices in the Mathematical Sciences (1994), Ch. 2."
+    notes: "Positive-order (Nonempty index set) finite nonnegative square matrices. The upper quotient has infimum rho(A) on strictly positive vectors. The lower quotient takes the minimum on the positive support of each nonzero nonnegative vector and has maximum rho(A). Strictly positive vectors suffice for the lower formula in the irreducible case. The diagonal matrix diag(1,0) exhibits the distinction. Reference: Berman, A. and Plemmons, R.J., Nonnegative Matrices in the Mathematical Sciences (1994), Ch. 2."
     verified_declarations:
       - module: FormalChem.Foundations.CollatzWielandt
         declarations:
@@ -8218,7 +8239,7 @@ entries:
     path: FormalChem/Composition/DecoratedCospans.lean
     status: proved
     axioms: standard_only
-    notes: "Finite cospans of sets decorated by a lax monoidal functor. Non-claims: no treatment of arbitrary double categories and no enriched decoration. Reference: Fong, B., Decorated cospans, Theory and Applications of Categories 30 (2015), 1096-1120."
+    notes: "Finite cospans of sets decorated by a Set-valued lax symmetric monoidal functor for disjoint union, forming a monoidal category (symmetric monoidal and hypergraph/Frobenius structures on decorated cospans are not formalized here). Non-claims: no treatment of arbitrary double categories and no enriched decoration. Reference: Fong, B., Decorated cospans, Theory and Applications of Categories 30 (2015), 1096-1120."
     verified_declarations:
       - module: FormalChem.Composition.DecoratedCospans
         declarations:
@@ -8752,7 +8773,7 @@ entries:
     path: FormalChem/StatisticalMechanics/EnsembleEquivalence.lean
     status: proved
     axioms: standard_only
-    notes: "Systems with short-range interactions and a stable thermodynamic limit; long-range interacting systems, small systems and phase coexistence are excluded from the equivalence statement. Reference: Hill, Statistical Mechanics: Principles and Selected Applications (1956), Ch. 2"
+    notes: "Finite-state thermodynamic sequences assuming that the normalized log partition function (limiting pressure) exists everywhere and is differentiable at the target inverse temperature beta, and that the number of distinct energy levels grows subexponentially (log(distinct levels)/N -> 0; short-range interactions alone allow single-state energy shells with zero microcanonical entropy). Establishes equivalence of energy density and entropy density between the canonical ensemble and a selected occupied exact energy shell. The theorem applies to any sequence of finite-state energy functions meeting these limiting-pressure, differentiability-at-beta, and subexponential level-count hypotheses (excluding finite-size/small systems and sequences that violate existence or differentiability of the limiting pressure, such as first-order phase coexistence or non-additive long-range interactions where those regularity hypotheses fail, rather than excluding all long-range interactions unconditionally). Reference: Hill, Statistical Mechanics: Principles and Selected Applications (1956), Ch. 2"
     verified_declarations:
       - module: FormalChem.StatisticalMechanics.EnsembleEquivalence
         declarations:
@@ -9145,7 +9166,7 @@ entries:
     path: FormalChem/Dynamics/TikhonovReduction.lean
     status: proved
     axioms: standard_only
-    notes: "Finite-dimensional singularly perturbed systems with isolated stable roots of the fast equation. Non-claims: no nonstandard analysis formulation and no convergence on time scales of order one over the parameter. Reference: Tikhonov, A.N., Systems of differential equations containing small parameters in the derivatives, Matematicheskii Sbornik 31 (1952), 575-586."
+    notes: "Quantitative finite-interval singular perturbation bounds for systems with a supplied differentiable Lipschitz root branch, coercive quadratic Lyapunov metric J, uniform positive quadratic dissipation constant alpha > 0 inside a tube (stronger than isolated asymptotic stability alone: for degenerate roots such as g(y) = -y^3, the origin is isolated and asymptotically stable, yet the uniform positive dissipation rate alpha > 0 fails on every neighborhood of zero), uniform drift and coupling bounds, given full and reduced solution families, and initial fast data with an interior tube margin. Non-claims: no nonstandard analysis formulation and no convergence on time scales of order one over the parameter. Reference: Tikhonov, A.N., Systems of differential equations containing small parameters in the derivatives, Matematicheskii Sbornik 31 (1952), 575-586."
     verified_declarations:
       - module: FormalChem.Dynamics.TikhonovReduction
         declarations:
@@ -9176,7 +9197,7 @@ entries:
     path: FormalChem/Electrochemistry/KohlrauschConductivity.lean
     status: proved
     axioms: standard_only
-    notes: "Dilute binary electrolyte with the relaxation and electrophoretic corrections treated to first order in the square root of concentration. Excludes ion association, solvation changes and high-field effects; the coefficient A and B are functions of temperature, viscosity and dielectric constant only. Reference: Bockris, J. O'M. and Reddy, A. K. N., Modern Electrochemistry, Vol. 1 (1970), Plenum Press, Ch. 4."
+    notes: "Dilute strong electrolyte (arbitrary finite ion set, specialized to binary salts) with relaxation and electrophoretic mobility corrections treated to first order in the inverse Debye length (giving sqrt(c) scaling). Excludes ion association, solvation changes, high-field effects, and explicit hydrodynamic/viscosity formulas: at fixed electrolyte composition and solvent conditions, the Onsager slope coefficients A and B are built from supplied linear-response inputs a_i, b and the Debye-Huckel screening factor K. Reference: Bockris, J. O'M. and Reddy, A. K. N., Modern Electrochemistry, Vol. 1 (1970), Plenum Press, Ch. 4."
     verified_declarations:
       - module: FormalChem.Electrochemistry.KohlrauschConductivity
         declarations:
@@ -9237,7 +9258,7 @@ entries:
     path: FormalChem/EnvironmentalAndGeochemistry/KohlerActivation.lean
     status: proved
     axioms: standard_only
-    notes: "Spherical dilute solution droplet with a single involatile solute, ideal solution behaviour and a constant surface tension. Excludes surfactant effects, soluble-gas partitioning and kinetic growth limitations; the critical point is a stationary point of the equilibrium curve. ln S = A/r - B/r³; the Raoult term lowers saturation. r_c = √(3B/A), s_c = √(4A³/(27B)). At fixed A and composition these scale as the square root and inverse square root of dry solute volume, respectively. Reference: Kohler, H., The nucleus in and the growth of hygroscopic droplets, Trans. Faraday Soc. 32 (1936) 1152-1161."
+    notes: "Spherical dilute solution droplet with a single involatile solute, ideal solution behaviour and a constant surface tension. Excludes surfactant effects, soluble-gas partitioning and kinetic growth limitations; the critical point is a stationary point of the equilibrium curve. ln S = A/r - B/r^3; the Raoult term lowers saturation. r_c = sqrt(3B/A) and critical log-supersaturation ln S_c = sqrt(4A^3/(27B)) (with conventional excess supersaturation S_c - 1 = exp(ln S_c) - 1, agreeing with ln S_c to first order at small supersaturation). At fixed A and composition, r_c and ln S_c scale exactly as the square root and inverse square root of dry solute volume, respectively. Reference: Kohler, H., The nucleus in and the growth of hygroscopic droplets, Trans. Faraday Soc. 32 (1936) 1152-1161."
     verified_declarations:
       - module: FormalChem.EnvironmentalAndGeochemistry.KohlerActivation
         declarations:
@@ -9295,7 +9316,7 @@ entries:
     path: FormalChem/Kinetics/KramersEscape.lean
     status: proved
     axioms: standard_only
-    notes: "One-dimensional Langevin dynamics in a smooth double-well potential with a high barrier compared to k T; the prefactors are those of the parabolic barrier and well approximations. Quantum tunneling corrections are excluded. Reference: Kramers, Brownian Motion in a Field of Force and the Diffusion Model of Chemical Reactions, Physica 7 (1940), 284-304"
+    notes: "One-dimensional classical barrier escape with parabolic well and inverted parabolic barrier prefactors (high barrier Delta U >> k T is the physical background; formal results are algebraic in Delta U). The full-friction turnover curve is a postulated series-resistance (harmonic) interpolation combining linear energy-diffusion and Kramers spatial-diffusion rates rather than an exact escape rate derived from stochastic Langevin dynamics; peak-shift theorems compare the full-spatial-factor interpolation against the overdamped interpolation. Quantum tunneling corrections are excluded. Reference: Kramers, Brownian Motion in a Field of Force and the Diffusion Model of Chemical Reactions, Physica 7 (1940), 284-304"
     verified_declarations:
       - module: FormalChem.Kinetics.KramersEscape
         declarations:
@@ -9698,7 +9719,7 @@ entries:
     path: FormalChem/StatisticalMechanics/FermiGas.lean
     status: proved
     axioms: standard_only
-    notes: "Noninteracting spin-degenerate fermions in three dimensions at zero temperature and to leading order in the Sommerfeld expansion. Superconducting or interacting Fermi liquids are excluded. Reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 8"
+    notes: "Noninteracting spin-degenerate fermions in three dimensions modeled with the continuous square-root density of states. Derives zero-temperature Fermi energy, mean energy, degeneracy pressure, bulk modulus, Fermi-Dirac zero-temperature limits, and the Sommerfeld integral pi^2/12; low-temperature heat-capacity theorems adopt the standard leading-order Sommerfeld linear ansatz and verify its coefficient identity from the Sommerfeld integral (without deriving lim_{T->0+} C_V(T)/T from fixed-N finite-T energy U(T)), and the zero-entropy shell lemma applies to any given singleton microcanonical shell. Superconducting or interacting Fermi liquids are excluded. Reference: Pathria and Beale, Statistical Mechanics, 3rd ed. (2011), Ch. 8"
     verified_declarations:
       - module: FormalChem.StatisticalMechanics.FermiGas
         declarations:
@@ -10189,13 +10210,13 @@ entries:
           - FormalChem.PolymerAndSoftMatter.RubberElasticity.uniaxialEntropy_eq
           - FormalChem.PolymerAndSoftMatter.RubberElasticity.adiabatic_extension_heats
   - id: M5-W27-VirialTheorem
-    title: "Virial theorem for Coulombic eigenstates"
+    title: "Virial theorem for scaling paths and single-center Coulombic wavefunctions"
     domain: QuantumChemistry
     kind: core_library
     path: FormalChem/QuantumChemistry/VirialTheorem.lean
     status: proved
     axioms: standard_only
-    notes: "Electronic Hamiltonians with Coulomb interactions and square-integrable eigenfunctions in the domain of the scaling generator. Non-claims: no extension to approximate wavefunctions, for which the identity generically fails, and no nuclei-in-motion terms. Reference: Fock, V., Bemerkung zum Virialsatz, Zeitschrift fur Physik 63 (1930), 855-858."
+    notes: "Abstract commutator virial theorems act on linear endomorphisms of a single inner-product space under explicit scaling-path differentiability and homogeneous expectation-scaling hypotheses (without connecting unbounded Coulomb Schrodinger operators or operator domains). Concrete spatial theorems cover 3D single-center coordinate scaling and optimal scale-factor virial restoration for trial wavefunctions including the hydrogenic 1s orbital family; nuclei-in-motion terms and general approximate wavefunctions without scale optimization are excluded. Reference: Fock, V., Bemerkung zum Virialsatz, Zeitschrift fur Physik 63 (1930), 855-858."
     verified_declarations:
       - module: FormalChem.QuantumChemistry.VirialTheorem
         declarations:
@@ -10715,13 +10736,13 @@ entries:
           - FormalChem.Structure.McClelland.allyl_spectrum
           - FormalChem.Structure.McClelland.allyl_acyclic_strict
   - id: M5-W29-HoffmanWielandt
-    title: "Hoffman-Wielandt perturbation bound for eigenvalues"
+    title: "Hermitian Hoffman-Wielandt perturbation bound for eigenvalues"
     domain: Foundations
     kind: core_library
     path: FormalChem/Foundations/HoffmanWielandt.lean
     status: proved
     axioms: standard_only
-    notes: "The squared moduli of the transition matrix between two eigenbases give a doubly stochastic coupling of the spectra. Its quadratic transport cost is exactly the squared Frobenius distance. The Birkhoff–von Neumann decomposition and the rearrangement inequality identify the optimal coupling, including ties. Reference: Bhatia, R., Matrix Analysis (1997), Ch. 7."
+    notes: "Finite-dimensional real symmetric and complex Hermitian matrices. The squared moduli of the unitary transition matrix between two orthonormal eigenbases give a doubly stochastic coupling of the real spectra. Its quadratic transport cost is exactly the squared Frobenius distance. The Birkhoff-von Neumann decomposition and the rearrangement inequality identify the ascending real spectral sorting as the optimal coupling, including ties. Non-Hermitian normal matrices with complex spectra are outside scope. Reference: Bhatia, R., Matrix Analysis (1997), Ch. 7."
     verified_declarations:
       - module: FormalChem.Foundations.HoffmanWielandt
         declarations:
@@ -11616,7 +11637,7 @@ entries:
     path: FormalChem/StatisticalMechanics/HardSphereFluid.lean
     status: proved
     axioms: standard_only
-    notes: "The two pressure routes determine the Carnahan–Starling interpolation. The exact second and third coefficients are evaluated separately from excluded-volume and overlap integrals. Reference: Carnahan and Starling, Equation of State for Nonattracting Rigid Spheres, Journal of Chemical Physics 51 (1969), 635-636"
+    notes: "Verifies the fixed 1/3-2/3 Carnahan-Starling weighting identity combining the Percus-Yevick virial and compressibility pressure routes (any affine combination preserves the shared exact low-order coefficients 4 and 10). The exact second and third virial coefficients are evaluated separately from excluded-volume and overlap integrals. Reference: Carnahan and Starling, Equation of State for Nonattracting Rigid Spheres, Journal of Chemical Physics 51 (1969), 635-636"
     verified_declarations:
       - module: FormalChem.StatisticalMechanics.HardSphereFluid
         declarations:
@@ -12404,7 +12425,7 @@ entries:
     path: FormalChem/StatisticalMechanics/LatticeGas.lean
     status: proved
     axioms: standard_only
-    notes: "In the noninteracting limit the mean coverage follows the Langmuir isotherm, proportional to pressure over one plus a constant times pressure. An equilibrium isotherm exists and is discontinuous at coexistence for T < Tc. Reference: Chandler, Introduction to Modern Statistical Mechanics (1987), Ch. 3"
+    notes: "Exact finite-graph lattice-gas to Ising correspondence; in the noninteracting limit the mean coverage follows the Langmuir isotherm, proportional to pressure over one plus a constant times pressure. In the uniform attractive Weiss mean-field free-energy approximation, an equilibrium isotherm exists and has a pressure-jump discontinuity at coexistence for T < Tc (finite-graph Boltzmann averages remain continuous). Reference: Chandler, Introduction to Modern Statistical Mechanics (1987), Ch. 3"
     verified_declarations:
       - module: FormalChem.StatisticalMechanics.LatticeGas
         declarations:
@@ -12473,7 +12494,7 @@ entries:
     path: FormalChem/Structure/CoulsonFormula.lean
     status: proved
     axioms: standard_only
-    notes: "Measured in hopping units, the half-filled binding energy is the real Coulson integral. Pointwise ordering of the absolute even coefficient vectors implies energy ordering. Reference: Coulson, C.A., On the calculation of the energy in unsaturated hydrocarbon molecules, Proceedings of the Cambridge Philosophical Society 36 (1940), 201-203."
+    notes: "Measured in hopping units, the half-filled binding energy is the real Coulson integral. For pairs of graphs both satisfying HasEvenCoefficients (vanishing odd-offset characteristic-polynomial coefficients and alternating even-offset signs, which holds for all forests and fails on odd cycles such as K_3), termwise weak ordering (absCoeff G k <= absCoeff H k for all k) of the absolute even coefficient vectors implies weak energy ordering, and termwise weak ordering across all k together with strict inequality at some k implies strict energy ordering. Reference: Coulson, C.A., On the calculation of the energy in unsaturated hydrocarbon molecules, Proceedings of the Cambridge Philosophical Society 36 (1940), 201-203."
     verified_declarations:
       - module: FormalChem.Structure.CoulsonFormula
         declarations:
@@ -13183,13 +13204,13 @@ entries:
           - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.beamAssumptions_nonempty
           - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parityAssumptions_nonempty
   - id: M5-W36-TreeIsomorphism
-    title: "Linear-time tree isomorphism and canonical forms"
+    title: "Unrooted tree canonical forms and linear-work rooted AHU canonicalization"
     domain: Structure
     kind: core_library
     path: FormalChem/Structure/TreeIsomorphism.lean
     status: proved
     axioms: standard_only
-    notes: "Reference: Aho, A.V., Hopcroft, J.E. and Ullman, J.D., The Design and Analysis of Computer Algorithms (1974), Ch. 4."
+    notes: "Unrooted canonicalization of finite labeled trees via Jordan centroids (centroids, rootAt, unrootedCanon) is proved as a noncomputable complete isomorphism invariant. The linear-work bound O((k + 1) * size t) applies to the step-counted bottom-up AHU canonical-word computation on rooted finite trees with fixed label alphabet Fin k and unit-cost child access (not Lean wall-clock runtime or unrooted centroid finding). Reference: Aho, A.V., Hopcroft, J.E. and Ullman, J.D., The Design and Analysis of Computer Algorithms (1974), Ch. 4."
     verified_declarations:
       - module: FormalChem.Structure.TreeIsomorphism
         declarations:
@@ -13432,7 +13453,7 @@ entries:
     path: FormalChem/Dynamics/HopfBifurcation.lean
     status: proved
     axioms: standard_only
-    notes: "Reference: Guckenheimer, J. and Holmes, P., Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields (1983), Ch. 3."
+    notes: "General nondegenerate (a != 0, d != 0) Hopf bifurcation existence, branch direction, and continuous-time orbital stability are proved for smooth (C^infty) 2D planar vector-field families in pre-centered rotation coordinates with weighted normal-form jets. Higher-dimensional lifts (center_manifold_hopf, center_manifold_hopf_stability) construct a 1-Lipschitz center graph from the center-manifold model and rate assumptions (via periodic_reduction), apply the supplied reduction hypothesis (producing a smooth nondegenerate planar reduced family on any qualifying center graph) to that constructed graph, and return the graph together with the lifted periodic branch (with orbital stability and attraction in center_manifold_hopf_stability measured within each fixed parameter fiber), witnessed by a 3D spatial-suspension instance. Reference: Guckenheimer, J. and Holmes, P., Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields (1983), Ch. 3."
     verified_declarations:
       - module: FormalChem.Dynamics.HopfBifurcation
         declarations:

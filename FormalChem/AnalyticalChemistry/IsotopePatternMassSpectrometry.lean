@@ -22,7 +22,7 @@ The index counts heavy substitutions. For carbon the first satellite is M+1; for
 chlorine it is M+2 in nominal mass units. Other elements in a common M+1 bin
 contribute their own first-satellite ratios (see `modelAssumptions_bridge`).
 
-CAT-ANA-015: the absolute all-light probability is exactly `(1-p)^n`. Relative
+The absolute all-light probability is exactly `(1-p)^n`. Relative
 to the base peak it admits an exponential upper bound, but can remain 1 over
 several successive atom counts. For p = 1/4 this happens at n = 1 and 2,
 and the ratio is strictly smaller at n = 4. A mode is any integer in

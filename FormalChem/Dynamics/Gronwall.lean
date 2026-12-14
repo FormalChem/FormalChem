@@ -24,9 +24,9 @@ differentiable: a continuous concentration bounded by a constant plus the integr
 multiple of itself obeys the same exponential bound, and with a constant source term the bound
 carries the source offset. For a superlinear quadratic rate law the Bihari comparison solution gives
 an explicit upper bound valid up to a finite blow-up time, both for the differential inequality and
-for its integrated form. A strict subsolution of a one-sided Lipschitz rate field, whose own
-derivative merely stays below the rate field evaluated along it, stays below the maximal comparison
-solution. Everything is stated for continuous real-valued or Banach-valued trajectories on a compact
+for its integrated form. A subsolution of a one-sided Lipschitz rate field, whose own
+derivative stays below the rate field evaluated along it, stays below any given comparison
+solution of that rate field that starts at or above it. Everything is stated for continuous real-valued or Banach-valued trajectories on a compact
 time interval and builds directly on the Mathlib Gronwall development; discrete stochastic analogues
 and blow-up classification beyond the stated comparison bound are not treated.
 -/
@@ -289,8 +289,8 @@ private theorem nonpos_of_deriv_le_mul {w dw : ℝ → ℝ} {a b L : ℝ}
   simpa [B] using hbound
 
 /-- Scalar comparison principle: a subsolution of a one-sided Lipschitz rate field whose own
-derivative stays below the rate field evaluated along it, and which starts below the maximal
-comparison solution, stays below it at every later time. -/
+derivative stays below the rate field evaluated along it, and which starts at or below a given
+comparison solution `v`, stays below `v` at every later time. -/
 theorem subsolution_le_comparison {u v du : ℝ → ℝ} {g : ℝ → ℝ → ℝ} {L a b : ℝ}
     (hlip : ∀ t y z, z ≤ y → g t y - g t z ≤ L * (y - z)) (ha : a ≤ b)
     (hu : ContinuousOn u (Icc a b)) (hv : ContinuousOn v (Icc a b))
