@@ -9,8 +9,9 @@ Atkins and de Paula, *Physical Chemistry*, 10th ed. (2014), Ch. 5.
 
 The solute is nonvolatile and does not dissociate. The solvent follows the ideal
 activity law. The membrane calculation holds the solvent partial molar volume
-constant. The phase-transition calculations integrate Gibbs–Helmholtz with
-constant transition enthalpy at fixed pressure. For vaporization this model has
+constant. The phase-transition equilibria assume the integrated Gibbs–Helmholtz
+relation with constant transition enthalpy at fixed pressure and a solute mole
+fraction in [0, 1). For vaporization this model has
 a finite positive boiling point only while the predicted reciprocal temperature
 is positive. All three dilute laws are derivatives of the exact equilibria.
 -/
@@ -57,7 +58,8 @@ def osmoticPressure (R T V x : ℝ) : ℝ := -(R * T / V) * Real.log (1 - x)
 def concentration (V x : ℝ) : ℝ := x / V
 
 /-- Equating potentials across the membrane determines the pressure increment uniquely. -/
-theorem membraneEquilibrium_iff {muPure R T V x p : ℝ} (hV : 0 < V) :
+theorem membraneEquilibrium_iff {muPure R T V x p : ℝ} (hV : 0 < V)
+    (_hx : x ∈ Ico 0 1) :
     muPure = solutionPotential (muPure + V * p) R T x ↔ p = osmoticPressure R T V x := by
   unfold solutionPotential osmoticPressure
   constructor <;> intro h <;> field_simp [hV.ne'] at * <;> linarith
@@ -148,13 +150,13 @@ private lemma phaseEquilibrium {muLiquid muPhase R T T₀ H x : ℝ}
   constructor <;> intro h <;> field_simp [hH, hR.ne'] at h ⊢ <;> linarith
 
 theorem boilingEquilibrium_iff {muLiquid muVap R T T₀ Hv x : ℝ}
-    (hR : 0 < R) (hT : 0 < T) (hHv : 0 < Hv)
+    (hR : 0 < R) (hT : 0 < T) (_h₀ : 0 < T₀) (hHv : 0 < Hv) (_hx : x ∈ Ico 0 1)
     (hGH : (muVap - muLiquid) / (R * T) = Hv / R * (T⁻¹ - T₀⁻¹)) :
     solutionPotential muLiquid R T x = muVap ↔ T = boilingPoint R T₀ Hv x :=
   phaseEquilibrium hR hT hHv.ne' hGH
 
 theorem freezingEquilibrium_iff {muLiquid muSolid R T T₀ Hf x : ℝ}
-    (hR : 0 < R) (hT : 0 < T) (hHf : 0 < Hf)
+    (hR : 0 < R) (hT : 0 < T) (_h₀ : 0 < T₀) (hHf : 0 < Hf) (_hx : x ∈ Ico 0 1)
     (hGH : (muSolid - muLiquid) / (R * T) = -(Hf / R) * (T⁻¹ - T₀⁻¹)) :
     solutionPotential muLiquid R T x = muSolid ↔ T = freezingPoint R T₀ Hf x :=
   phaseEquilibrium hR hT (neg_ne_zero.mpr hHf.ne') (by simpa only [neg_div] using hGH)
@@ -165,17 +167,17 @@ theorem boilingPoint_pos_iff (R T₀ Hv x : ℝ) : 0 < boilingPoint R T₀ Hv x 
 /-- For arbitrary pure-phase potentials obeying integrated Gibbs–Helmholtz,
 the positive boiling equilibrium exists uniquely precisely on this domain. -/
 theorem boilingEquilibrium_existsUnique_iff {liquid vapor : ℝ → ℝ} {R T₀ Hv x : ℝ}
-    (hR : 0 < R) (hHv : 0 < Hv)
+    (hR : 0 < R) (h₀ : 0 < T₀) (hHv : 0 < Hv) (hx : x ∈ Ico 0 1)
     (hGH : ∀ t : ℝ, 0 < t → (vapor t - liquid t) / (R * t) = Hv / R * (t⁻¹ - T₀⁻¹)) :
     (∃! t : ℝ, 0 < t ∧ solutionPotential (liquid t) R t x = vapor t) ↔
       0 < T₀⁻¹ + R / Hv * Real.log (1 - x) := by
   rw [← boilingPoint_pos_iff]
   constructor
   · rintro ⟨t, ⟨ht, he⟩, _⟩
-    rwa [← (boilingEquilibrium_iff hR ht hHv (hGH t ht)).mp he]
+    rwa [← (boilingEquilibrium_iff hR ht h₀ hHv hx (hGH t ht)).mp he]
   · intro hp
-    exact ⟨_, ⟨hp, (boilingEquilibrium_iff hR hp hHv (hGH _ hp)).mpr rfl⟩,
-      fun t ht => (boilingEquilibrium_iff hR ht.1 hHv (hGH t ht.1)).mp ht.2⟩
+    exact ⟨_, ⟨hp, (boilingEquilibrium_iff hR hp h₀ hHv hx (hGH _ hp)).mpr rfl⟩,
+      fun t ht => (boilingEquilibrium_iff hR ht.1 h₀ hHv hx (hGH t ht.1)).mp ht.2⟩
 
 theorem boilingPoint_exact {R T₀ Hv x : ℝ} (hR : 0 < R) (h₀ : 0 < T₀) (hHv : 0 < Hv)
     (hx : x ∈ Ioo 0 1) (hd : 0 < T₀⁻¹ + R / Hv * Real.log (1 - x)) :
@@ -204,8 +206,8 @@ theorem freezingEquilibrium_existsUnique {liquid solid : ℝ → ℝ} {R T₀ Hf
     rcases hx.1.eq_or_lt with he | hpos
     · simpa [← he, freezingPoint, transitionPoint] using h₀
     · exact (freezingPoint_exact hR h₀ hHf ⟨hpos, hx.2⟩).2.2.1
-  exact ⟨_, ⟨hp, (freezingEquilibrium_iff hR hp hHf (hGH _ hp)).mpr rfl⟩,
-    fun t ht => (freezingEquilibrium_iff hR ht.1 hHf (hGH t ht.1)).mp ht.2⟩
+  exact ⟨_, ⟨hp, (freezingEquilibrium_iff hR hp h₀ hHf hx (hGH _ hp)).mpr rfl⟩,
+    fun t ht => (freezingEquilibrium_iff hR ht.1 h₀ hHf hx (hGH t ht.1)).mp ht.2⟩
 
 def ebullioscopicConstant (R T₀ M Hv : ℝ) : ℝ := R * T₀ ^ 2 * M / Hv
 

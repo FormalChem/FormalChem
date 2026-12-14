@@ -14,9 +14,8 @@ energy and gradient corrections are outside the model. Density functions are
 identified almost everywhere. Strict curvature concerns positive densities and
 directions of finite second variation that are nonzero on a set of positive measure.
 
-The catalog's convexity conclusion has the reversed sign. Negative exchange
-curvature gives strict concavity. The exact three-quarters identity relates the
-per-particle exchange energy to the local exchange potential. Three quarters of
+Negative exchange curvature gives strict concavity. The exact three-quarters
+identity relates the per-particle exchange energy to the local exchange potential. Three quarters of
 the classical self-energy of a uniformly charged unit sphere gives a different
 coefficient.
 -/
@@ -686,17 +685,18 @@ theorem formFactor_fermi_sphere (u : ℝ) :
   simp [numerator]
   ring
 
-private def radialKernel (k p : ℝ) := k * p * Real.log ((k+p)/(k-p))
+private def radialKernel (k p : ℝ) := k * p * Real.log ((k+p)/|k-p|)
 
 private theorem kernel_symm (k p : ℝ) : radialKernel k p = radialKernel p k := by
   unfold radialKernel
-  rw [add_comm p k, ← neg_sub k p, div_neg, Real.log_neg_eq_log, mul_comm p k]
+  rw [add_comm p k, abs_sub_comm p k, mul_comm p k]
 
 private theorem kernel_nonneg {k p : ℝ} (hk : 0 < k) (hp : 0 < p) (hle : p ≤ k) :
     0 ≤ radialKernel k p := by
   rcases hle.eq_or_lt with h | h
   · simp [radialKernel, h]
   apply mul_nonneg (by positivity) (Real.log_nonneg _)
+  rw [abs_of_pos (sub_pos.mpr h)]
   exact (one_le_div (sub_pos.mpr h)).mpr (by linarith)
 
 /-- The endpoint logarithm is integrable. Its primitive is continuous there
@@ -719,7 +719,7 @@ private theorem kernel_triangle {k : ℝ} (hk : 0 < k) :
         ((((hasDerivAt_id p).const_add k).log hp₁).sub
         (((hasDerivAt_id p).const_sub k).log hp₂))))).const_mul k
     apply h.congr_deriv
-    rw [radialKernel, Real.log_div hp₁ hp₂]
+    rw [radialKernel, abs_of_pos (sub_pos.mpr hp.2), Real.log_div hp₁ hp₂]
     simp only [id_eq, Pi.pow_apply, Pi.sub_apply]
     field_simp
     ring
@@ -732,9 +732,10 @@ private theorem kernel_triangle {k : ℝ} (hk : 0 < k) :
   simp [P]
   ring
 
+/-- Radial exchange integral over the occupied square. The diagonal has measure zero. -/
 theorem fock_radial_integral {K : ℝ} (hK : 0 < K) :
     (∫ k in (0:ℝ)..K, ∫ p in (0:ℝ)..K,
-      k*p*Real.log ((k+p)/(k-p))) = K^4/2 := by
+      k*p*Real.log ((k+p)/|k-p|)) = K^4/2 := by
   let μ : Measure ℝ := volume.restrict (Ioc 0 K)
   let T := fun k : ℝ => (Ioc 0 k).indicator (radialKernel k)
   have mem : ∀ᵐ k ∂μ, k ∈ Ioc 0 K := ae_restrict_mem measurableSet_Ioc
@@ -800,7 +801,7 @@ theorem fock_radial_integral {K : ℝ} (hK : 0 < K) :
 /-- Polar cosine integral. The equal-radius diagonal is excluded and has
 two-dimensional radial measure zero. The normalized angular average divides this by two. -/
 theorem angular_coulomb_integral {k p : ℝ} (hk : 0 < k) (hp : 0 < p) (hne : k ≠ p) :
-    (∫ v in (-1:ℝ)..1, 1 / (k^2+p^2-2*k*p*v)) = Real.log ((k+p)/(k-p)) / (k*p) := by
+    (∫ v in (-1:ℝ)..1, 1 / (k^2+p^2-2*k*p*v)) = Real.log ((k+p)/|k-p|) / (k*p) := by
   let q := fun v : ℝ => k^2+p^2-2*k*p*v
   have hn (v : ℝ) (hv : v ∈ Icc (-1:ℝ) 1) : 0 < q v := by
     dsimp [q]
@@ -819,9 +820,10 @@ theorem angular_coulomb_integral {k p : ℝ} (hk : 0 < k) (hp : 0 < p) (hne : k 
     exact continuousOn_const.div hq.continuousOn (fun v hv => (hn v hv).ne')
   change (∫ v in (-1:ℝ)..1, 1 / q v) = _
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable]
-  have h₁ : q 1 = (k-p)^2 := by dsimp [q]; ring
+  have h₁ : q 1 = |k-p|^2 := by rw [sq_abs]; dsimp [q]; ring
   have h₂ : q (-1) = (k+p)^2 := by dsimp [q]; ring
-  rw [h₁,h₂, Real.log_pow, Real.log_pow, Real.log_div (add_pos hk hp).ne' (sub_ne_zero.mpr hne)]
+  rw [h₁,h₂, Real.log_pow, Real.log_pow,
+    Real.log_div (add_pos hk hp).ne' (abs_ne_zero.mpr (sub_ne_zero.mpr hne))]
   ring
 
 /-- Fock integral per unit volume in spherical momentum coordinates. For the

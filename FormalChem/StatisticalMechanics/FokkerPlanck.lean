@@ -248,10 +248,14 @@ theorem gibbs_zero_current {U : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
   field_simp
   ring
 
-theorem zero_current_stationary {A B p : ℝ → ℝ} (h : ∀ x, current A B p x = 0) (x : ℝ) :
+/-- A zero current solves the classical forward equation where the drift-weighted
+density has a derivative and the diffusion-weighted density has two derivatives. -/
+theorem zero_current_stationary {A B p : ℝ → ℝ} (h : ∀ x, current A B p x = 0) (x : ℝ)
+    (hA : DifferentiableAt ℝ (A * p) x) (_hB : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ (B * p) y)
+    (hB' : DifferentiableAt ℝ (deriv (B * p)) x) :
     forward A B p x = 0 := by
-  have he : A * p = deriv (B * p) := funext fun y => sub_eq_zero.mp (h y)
-  simp [forward, he]
+  rw [forward_eq_neg_deriv_current hA hB', show current A B p = fun _ => 0 from funext h]
+  simp
 
 /-- Dividing by the strictly positive Gibbs weight gives a function with zero derivative. -/
 theorem zero_current_iff_gibbs {U p : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
@@ -284,13 +288,23 @@ theorem normalized_gibbs_unique {U p : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
   rw [funext hc, integral_const_mul] at hm
   rw [hc x, eq_inv_of_mul_eq_one_left hm]
 
+/-- A twice continuously differentiable potential with positive partition function
+yields a normalized classical stationary density. -/
 theorem normalized_gibbs_stationary {U : ℝ → ℝ} {D : ℝ} (hD : 0 < D)
-    (hU : Differentiable ℝ U) (hZ : 0 < ∫ y, gibbs U D y) :
+    (hU : ContDiff ℝ 2 U) (hZ : 0 < ∫ y, gibbs U D y) :
     let p := fun x => (∫ y, gibbs U D y)⁻¹ * gibbs U D x
     (∫ x, p x) = 1 ∧ ∀ x, forward (fun y => -deriv U y) (fun _ => D) p x = 0 := by
   dsimp only
-  exact ⟨by rw [integral_const_mul, inv_mul_cancel₀ hZ.ne'],
-    zero_current_stationary (gibbs_zero_current hD hU _)⟩
+  refine ⟨by rw [integral_const_mul, inv_mul_cancel₀ hZ.ne'], fun x => ?_⟩
+  have hp : ContDiff ℝ 2 (fun y => (∫ z, gibbs U D z)⁻¹ * gibbs U D y) := by
+    unfold gibbs
+    fun_prop
+  have hU' := hU.differentiable (by decide)
+  have hBp := hp.const_smul D
+  apply zero_current_stationary (gibbs_zero_current hD hU' _) x
+  · exact (hU.differentiable_deriv_two x).neg.mul (hp.differentiable (by decide) x)
+  · exact Eventually.of_forall (hBp.differentiable (by decide))
+  · exact hBp.differentiable_deriv_two x
 
 /-- Gaussian density in real-valued mean and variance coordinates, used at positive variance. -/
 def gaussian (m v x : ℝ) := (sqrt (2 * π * v))⁻¹ * exp (-(x-m)^2 / (2*v))

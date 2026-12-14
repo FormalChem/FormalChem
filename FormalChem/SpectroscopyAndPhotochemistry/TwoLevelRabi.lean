@@ -10,7 +10,10 @@ import Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients
 In the rotating frame, a classical monochromatic field drives a closed two-level
 system with constant real coupling. We use angular frequencies and set ℏ = 1.
 The basis is ordered ground, excited. The drive detuning is laser minus transition
-frequency. The rotating wave approximation drops the counter-rotating terms.
+frequency. Removing the laser phase from the excited amplitude shifts its energy
+by −ω_L, giving the rotating-frame splitting ω₀ − ω_L = −Δ. Subtracting the mean
+energy gives diagonal entries Δ/2 and −Δ/2. The rotating wave approximation
+drops the counter-rotating terms.
 
 Reference: M. O. Scully and M. S. Zubairy, *Quantum Optics* (1997), Ch. 5.
 See also L. Allen and J. H. Eberly, *Optical Resonance and Two-Level Atoms* (1975), Ch. 2.
@@ -31,7 +34,7 @@ def effectiveFrequency (Ω Δ : ℝ) : ℝ := Real.sqrt (Ω ^ 2 + Δ ^ 2)
 
 /-- Rotating-frame Hamiltonian in units ℏ = 1. -/
 def hamiltonian (Ω Δ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![↑(-Δ / 2), ↑(Ω / 2); ↑(Ω / 2), ↑(Δ / 2)]
+  !![↑(Δ / 2), ↑(Ω / 2); ↑(Ω / 2), ↑(-Δ / 2)]
 
 theorem hamiltonian_isHermitian (Ω Δ : ℝ) : (hamiltonian Ω Δ).IsHermitian := by
   apply Matrix.IsHermitian.ext
@@ -108,7 +111,7 @@ theorem solution_unique {d : ℝ → State} (hc : IsSolution Ω Δ c) (hd : IsSo
 /-- Ground-initialized amplitudes, including the stationary case Ω = Δ = 0. -/
 def rabiState (Ω Δ t : ℝ) : State :=
   let r := effectiveFrequency Ω Δ
-  ![(Real.cos (r * t / 2) : ℂ) + I * ↑(Δ / r) * ↑(Real.sin (r * t / 2)),
+  ![(Real.cos (r * t / 2) : ℂ) - I * ↑(Δ / r) * ↑(Real.sin (r * t / 2)),
     -I * ↑(Ω / r) * ↑(Real.sin (r * t / 2))]
 
 private theorem effectiveFrequency_sq (Ω Δ : ℝ) :
@@ -117,8 +120,8 @@ private theorem effectiveFrequency_sq (Ω Δ : ℝ) :
 
 private theorem ground_derivative_eq (Ω Δ r C S : ℝ) (hr : r ^ 2 = Ω ^ 2 + Δ ^ 2)
     (hz : r ≠ 0) :
-    ↑(-S * (r / 2)) + I * ↑(Δ / r) * ↑(C * (r / 2)) =
-      -I * (↑(-Δ / 2) * ((C : ℂ) + I * ↑(Δ / r) * ↑S) +
+    ↑(-S * (r / 2)) - I * ↑(Δ / r) * ↑(C * (r / 2)) =
+      -I * (↑(Δ / 2) * ((C : ℂ) - I * ↑(Δ / r) * ↑S) +
         ↑(Ω / 2) * (-I * ↑(Ω / r) * ↑S)) := by
   apply Complex.ext <;>
     simp [mul_re, mul_im] <;> field_simp
@@ -126,8 +129,8 @@ private theorem ground_derivative_eq (Ω Δ r C S : ℝ) (hr : r ^ 2 = Ω ^ 2 + 
 
 private theorem excited_derivative_eq (Ω Δ r C S : ℝ) (hz : r ≠ 0) :
     -I * ↑(Ω / r) * ↑(C * (r / 2)) =
-      -I * (↑(Ω / 2) * ((C : ℂ) + I * ↑(Δ / r) * ↑S) +
-        ↑(Δ / 2) * (-I * ↑(Ω / r) * ↑S)) := by
+      -I * (↑(Ω / 2) * ((C : ℂ) - I * ↑(Δ / r) * ↑S) +
+        ↑(-Δ / 2) * (-I * ↑(Ω / r) * ↑S)) := by
   apply Complex.ext <;> simp [mul_re, mul_im] <;> field_simp
   ring
 
@@ -149,7 +152,7 @@ theorem rabiState_groundIVP (Ω Δ : ℝ) : GroundIVP Ω Δ (rabiState Ω Δ) :=
       have hsin := hp.sin.ofReal_comp
       simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
       fin_cases i
-      · apply (hcos.add (hsin.const_mul (I * ↑(Δ / r)))).congr_deriv
+      · apply (hcos.sub (hsin.const_mul (I * ↑(Δ / r)))).congr_deriv
         exact ground_derivative_eq Ω Δ r _ _ hr hz
       · apply (hsin.const_mul (-I * ↑(Ω / r))).congr_deriv
         exact excited_derivative_eq Ω Δ r _ _ hz

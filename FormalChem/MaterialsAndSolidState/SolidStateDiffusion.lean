@@ -39,24 +39,24 @@ def flux1D (D c : ℝ → ℝ) (x : ℝ) := -(D x * deriv c x)
 def Conserves1D (c : Concentration ℝ) (J : ℝ → ℝ) (t x : ℝ) : Prop :=
   HasDerivAt (fun s => c s x) (-deriv J x) t
 
-/-- In one dimension conservation gives the divergence form of the second law
-and the product rule gives its expanded form. -/
+/-- For a concentration differentiable in space near the point, conservation and the
+product rule give the divergence and expanded forms of Fick's second law. -/
 theorem fick_second_law_1D {D : ℝ → ℝ} {c : Concentration ℝ} {t x : ℝ}
-    (hD : DifferentiableAt ℝ D x) (hg : DifferentiableAt ℝ (deriv (c t)) x)
+    (hD : DifferentiableAt ℝ D x) (_hc : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ (c t) y)
+    (hg : DifferentiableAt ℝ (deriv (c t)) x)
     (h : Conserves1D c (flux1D D (c t)) t x) :
     deriv (fun s => c s x) t = deriv (fun y => D y * deriv (c t) y) x ∧
     deriv (fun s => c s x) t = deriv D x * deriv (c t) x + D x * deriv (deriv (c t)) x := by
-  have ht := h.deriv
-  change deriv (fun s => c s x) t = -deriv (fun y => -(D y * deriv (c t) y)) x at ht
+  have ht : deriv (fun s => c s x) t = -deriv (fun y => -(D y * deriv (c t) y)) x := h.deriv
   rw [deriv.fun_neg, neg_neg] at ht
   exact ⟨ht, ht.trans (hD.hasDerivAt.fun_mul hg.hasDerivAt).deriv⟩
 
 /-- A spatially uniform diffusivity leaves only the second spatial derivative. -/
 theorem heat_equation_1D {D t x : ℝ} {c : Concentration ℝ}
-    (hg : DifferentiableAt ℝ (deriv (c t)) x)
+    (hc : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ (c t) y) (hg : DifferentiableAt ℝ (deriv (c t)) x)
     (h : Conserves1D c (flux1D (fun _ => D) (c t)) t x) :
     deriv (fun s => c s x) t = D * deriv (deriv (c t)) x := by
-  simpa using (fick_second_law_1D (D := fun _ => D) (differentiableAt_const D) hg h).2
+  simpa using (fick_second_law_1D (D := fun _ => D) (differentiableAt_const D) hc hg h).2
 
 abbrev Space (n : ℕ) := Fin n → ℝ
 

@@ -379,30 +379,37 @@ theorem decay_moments {N : Ω → ℝ} {n : ℕ} {p : unitInterval}
     ring
 
 omit [IsProbabilityMeasure μ] in
-/-- A scalar form of Markov's inequality for the square of a nonnegative error. -/
-theorem square_tail {U : Ω → ℝ} (hu : ∀ ω, 0 ≤ U ω)
+private theorem square_tail_ae {U : Ω → ℝ} (hu : ∀ᵐ ω ∂μ, 0 ≤ U ω)
     (hi : Integrable (fun ω => U ω ^ 2) μ) {ε : ℝ} (hε : 0 < ε) :
     μ.real {ω | ε ≤ U ω} ≤ (∫ ω, U ω ^ 2 ∂μ) / ε ^ 2 := by
   have h := mul_meas_ge_le_integral_of_nonneg
     (Eventually.of_forall (fun ω => sq_nonneg (U ω))) hi (ε ^ 2)
-  have he : {ω | ε ^ 2 ≤ U ω ^ 2} = {ω | ε ≤ U ω} := by
-    ext ω
-    exact sq_le_sq₀ hε.le (hu ω)
-  rw [he] at h
+  have he : {ω | ε ^ 2 ≤ U ω ^ 2} =ᵐ[μ] {ω | ε ≤ U ω} := by
+    filter_upwards [hu] with ω hω
+    exact sq_le_sq₀ hε.le hω
+  rw [measureReal_congr he] at h
   exact (le_div_iff₀ (sq_pos_of_pos hε)).2 (by linarith)
+
+omit [IsProbabilityMeasure μ] in
+/-- A scalar form of Markov's inequality for the square of a nonnegative error. -/
+theorem square_tail {U : Ω → ℝ} (hu : ∀ ω, 0 ≤ U ω)
+    (hi : Integrable (fun ω => U ω ^ 2) μ) {ε : ℝ} (hε : 0 < ε) :
+    μ.real {ω | ε ≤ U ω} ≤ (∫ ω, U ω ^ 2 ∂μ) / ε ^ 2 :=
+  square_tail_ae (Eventually.of_forall hu) hi hε
 
 section Paths
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- Supremum of the path norm on the finite time horizon. The path estimates
+require this set of values to be bounded above almost surely. -/
 def pathSup (T : ℝ) (f : ℝ → E) := sSup ((fun s => ‖f s‖) '' Icc 0 T)
 
 omit [NormedSpace ℝ E] in
-private theorem sup_nonneg {T : ℝ} (hT : 0 ≤ T) (f : ℝ → E) :
-    0 ≤ pathSup T f := by
-  by_cases hb : BddAbove ((fun s => ‖f s‖) '' Icc 0 T)
-  · exact (norm_nonneg _).trans (le_csSup hb ⟨0, ⟨le_rfl, hT⟩, rfl⟩)
-  · simp [pathSup, Real.sSup_of_not_bddAbove hb]
+private theorem sup_nonneg {T : ℝ} (hT : 0 ≤ T) {f : ℝ → E}
+    (hb : BddAbove ((fun s => ‖f s‖) '' Icc 0 T)) :
+    0 ≤ pathSup T f :=
+  (norm_nonneg _).trans (le_csSup hb ⟨0, ⟨le_rfl, hT⟩, rfl⟩)
 
 /-- Integral Grönwall for right-continuous paths, including jump discontinuities. -/
 private theorem integral_gronwall {g : ℝ → ℝ} {a L T : ℝ} (ha : 0 ≤ a)
@@ -452,7 +459,7 @@ theorem jump_path_bound {X c M : ℝ → E} {F : E → E} {L T : ℝ}
     pathSup T (fun s => X s-c s) ≤ Real.exp (L*T) * (‖X 0-c 0‖ + pathSup T M) := by
   apply csSup_le ((nonempty_Icc.mpr hT).image _)
   rintro _ ⟨t, ht, rfl⟩
-  apply integral_gronwall (add_nonneg (norm_nonneg _) (sup_nonneg hT M)) hL hT
+  apply integral_gronwall (add_nonneg (norm_nonneg _) (sup_nonneg hT hb)) hL hT
     (fun s => norm_nonneg (X s-c s)) (fun t ht => (hI t ht).2.2) hm hr _ t ht
   intro s hs
   obtain ⟨h₁,h₂,h₃⟩ := hI s hs
@@ -472,6 +479,9 @@ omit [IsProbabilityMeasure μ] [NormedSpace ℝ E] in
 of the pathwise Grönwall estimate. -/
 theorem uniform_mean_square {X : Ω → ℝ → E} {c : ℝ → E} {M : Ω → ℝ → E}
     {L T C V : ℝ} (hT : 0 ≤ T)
+    (hb : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X ω s-c s‖) '' Icc 0 T))
+    (_hM : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖M ω s‖) '' Icc 0 T))
+    (herror : Integrable (fun ω => pathSup T (fun s => X ω s-c s)^2) μ)
     (hpath : ∀ᵐ ω ∂μ, pathSup T (fun s => X ω s-c s) ≤ Real.exp (L*T) * pathSup T (M ω))
     (hi : Integrable (fun ω => pathSup T (M ω) ^ 2) μ)
     (hC : (∫ ω, pathSup T (M ω)^2 ∂μ) ≤ C / V) :
@@ -481,14 +491,17 @@ theorem uniform_mean_square {X : Ω → ℝ → E} {c : ℝ → E} {M : Ω → �
   rw [he, mul_div_assoc]
   apply le_trans _ (mul_le_mul_of_nonneg_left hC (sq_nonneg _))
   rw [← integral_const_mul]
-  apply integral_mono_of_nonneg (Eventually.of_forall (fun _ => sq_nonneg _)) (hi.const_mul _)
-  filter_upwards [hpath] with ω hω
+  apply integral_mono_ae herror (hi.const_mul _)
+  filter_upwards [hpath, hb] with ω hω hbounded
   rw [← mul_pow]
-  exact pow_le_pow_left₀ (sup_nonneg hT _) hω 2
+  exact pow_le_pow_left₀ (sup_nonneg hT hbounded) hω 2
 
 omit [NormedSpace ℝ E] in
 theorem uniform_mean_square_initial {X : Ω → ℝ → E} {c : ℝ → E} {M : Ω → ℝ → E}
     {a L T C V : ℝ} (hT : 0 ≤ T)
+    (hb : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X ω s-c s‖) '' Icc 0 T))
+    (_hM : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖M ω s‖) '' Icc 0 T))
+    (herror : Integrable (fun ω => pathSup T (fun s => X ω s-c s)^2) μ)
     (hpath : ∀ᵐ ω ∂μ, pathSup T (fun s => X ω s-c s) ≤ Real.exp (L*T) * (a + pathSup T (M ω)))
     (hi : Integrable (fun ω => pathSup T (M ω) ^ 2) μ)
     (hC : (∫ ω, pathSup T (M ω)^2 ∂μ) ≤ C / V) :
@@ -500,10 +513,10 @@ theorem uniform_mean_square_initial {X : Ω → ℝ → E} {c : ℝ → E} {M : 
   apply le_trans _ (mul_le_mul_of_nonneg_left (add_le_add_right hC (a^2)) hp)
   have e : (∫ _ : Ω, a^2 ∂μ) = a^2 := by simp
   rw [← e, ← integral_add (integrable_const _) hi, ← integral_const_mul]
-  apply integral_mono_of_nonneg (Eventually.of_forall (fun _ => sq_nonneg _))
+  apply integral_mono_ae herror
     (((integrable_const _).add hi).const_mul _)
-  filter_upwards [hpath] with ω hω
-  have hh := pow_le_pow_left₀ (sup_nonneg hT _) hω 2
+  filter_upwards [hpath, hb] with ω hω hbounded
+  have hh := pow_le_pow_left₀ (sup_nonneg hT hbounded) hω 2
   rw [mul_pow] at hh
   apply hh.trans
   change _ ≤ (2 * _ ^ 2) * (a ^ 2 + pathSup T (M ω)^2)
@@ -512,14 +525,18 @@ theorem uniform_mean_square_initial {X : Ω → ℝ → E} {c : ℝ → E} {M : 
 omit [NormedSpace ℝ E] [IsProbabilityMeasure μ] in
 theorem kurtz_probability_bound {X : Ω → ℝ → E} {c : ℝ → E} {T C V ε : ℝ}
     (hT : 0 ≤ T) (hε : 0 < ε)
+    (hb : ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X ω s-c s‖) '' Icc 0 T))
     (hi : Integrable (fun ω => pathSup T (fun s => X ω s-c s)^2) μ)
     (h : (∫ ω, pathSup T (fun s => X ω s-c s)^2 ∂μ) ≤ C / V) :
     μ.real {ω | ε ≤ pathSup T (fun s => X ω s-c s)} ≤ C / (ε^2 * V) := by
-  apply (square_tail (fun _ => sup_nonneg hT _) hi hε).trans
+  apply (square_tail_ae (hb.mono fun _ hω => sup_nonneg hT hω) hi hε).trans
   exact (div_le_div_of_nonneg_right h (sq_nonneg _)).trans_eq (by ring)
 
 omit [NormedSpace ℝ E] [IsProbabilityMeasure μ] in
-theorem uniform_rms_rate {X : ℕ → Ω → ℝ → E} {c : ℝ → E} {T C : ℝ} (hC : 0 ≤ C)
+theorem uniform_rms_rate {X : ℕ → Ω → ℝ → E} {c : ℝ → E} {T C : ℝ}
+    (_hT : 0 ≤ T) (hC : 0 ≤ C)
+    (_hb : ∀ V : ℕ, 0 < V → ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X V ω s-c s‖) '' Icc 0 T))
+    (_hi : ∀ V : ℕ, 0 < V → Integrable (fun ω => pathSup T (fun s => X V ω s-c s)^2) μ)
     (h : ∀ V : ℕ, 0 < V → (∫ ω, pathSup T (fun t => X V ω t-c t)^2 ∂μ) ≤ C / V) :
     (fun V : ℕ => Real.sqrt (∫ ω, pathSup T (fun t => X V ω t-c t)^2 ∂μ)) =O[atTop]
       (fun V : ℕ => (Real.sqrt V)⁻¹) := by
@@ -533,6 +550,7 @@ theorem uniform_rms_rate {X : ℕ → Ω → ℝ → E} {c : ℝ → E} {T C : �
 omit [NormedSpace ℝ E] [IsProbabilityMeasure μ] in
 theorem kurtz_uniform_lln {X : ℕ → Ω → ℝ → E} {c : ℝ → E} {T C ε : ℝ}
     (hT : 0 ≤ T) (hε : 0 < ε)
+    (hb : ∀ V : ℕ, 0 < V → ∀ᵐ ω ∂μ, BddAbove ((fun s => ‖X V ω s-c s‖) '' Icc 0 T))
     (hi : ∀ V, Integrable (fun ω => pathSup T (fun s => X V ω s-c s)^2) μ)
     (h : ∀ V : ℕ, 0 < V → (∫ ω, pathSup T (fun s => X V ω s-c s)^2 ∂μ) ≤ C / V) :
     Tendsto (fun V : ℕ => μ.real {ω | ε ≤ pathSup T (fun s => X V ω s-c s)})
@@ -543,7 +561,8 @@ theorem kurtz_uniform_lln {X : ℕ → Ω → ℝ → E} {c : ℝ → E} {T C ε
     (by simpa using hh : Tendsto (fun V : ℕ => C / ε^2 * (V : ℝ)⁻¹) atTop (𝓝 0))
     (Eventually.of_forall fun _ => ENNReal.toReal_nonneg)
   filter_upwards [eventually_gt_atTop 0] with V hv
-  exact (kurtz_probability_bound hT hε (hi V) (h V hv)).trans_eq (by simp only [div_eq_mul_inv, mul_inv_rev]; ring)
+  exact (kurtz_probability_bound hT hε (hb V hv) (hi V) (h V hv)).trans_eq
+    (by simp only [div_eq_mul_inv, mul_inv_rev]; ring)
 
 end Paths
 
@@ -674,7 +693,7 @@ private theorem grid_converges (M : ℝ → Ω → E) (hc : ∀ᵐ ω ∂μ, IsC
   filter_upwards [hc] with ω hω
   have hb := (isBounded_image_of_isCadlag_of_isCompact
     (hω.continuous_comp continuous_norm) (s := Icc 0 T) isCompact_Icc).bddAbove
-  have bounds (n : ℕ) := grid_bounds Y (timeGrid T n) ω (S ω) (sup_nonneg hT _)
+  have bounds (n : ℕ) := grid_bounds Y (timeGrid T n) ω (S ω) (sup_nonneg hT hb)
     (fun i hi => le_csSup hb ⟨i, timeGrid_mem hT n i hi, rfl⟩)
   apply tendsto_order.mpr
   constructor
@@ -832,11 +851,14 @@ theorem generator_square {V : ℝ} (hV : 0 < V) (ν : R → E) (rate : R → ℝ
 
 /-- Dynkin's martingale problem for the compensated jump coordinates. The process starts
 at time zero. Test functions and their first derivatives have respectively
-quadratic and linear growth. -/
+quadratic and linear growth. Their compensated generators are time-integrable
+along almost every path on each finite interval. -/
 def CompensatedJumpLaw (V : ℝ) (ν : R → E) (rate : ℝ → Ω → R → ℝ)
     (M : ℝ → Ω → E) (ℱ : Filtration ℝ ‹MeasurableSpace Ω›) (P : Measure Ω) : Prop :=
   ∀ f : E → ℝ, ContDiff ℝ 2 f → (∃ K : ℝ, ∀ x, |f x| ≤ K * (1 + ‖x‖^2) ∧
       ‖fderiv ℝ f x‖ ≤ K * (1 + ‖x‖)) →
+    (∀ t : ℝ, ∀ᵐ ω ∂P, IntervalIntegrable
+      (fun s => compensatedGenerator V ν (rate s ω) f (M s ω)) volume 0 (max t 0)) ∧
     Martingale (fun t ω => f (M t ω) -
       ∫ s in 0..max t 0, compensatedGenerator V ν (rate s ω) f (M s ω)) ℱ P
 
@@ -852,7 +874,7 @@ theorem compensated_jump_variance {V T : ℝ} (hV : 0 < V) (hT : 0 ≤ T)
       ‖fderiv ℝ (fun y : E => ‖y‖^2) x‖ ≤ 2*(1+‖x‖) := by
     rw [abs_of_nonneg (sq_nonneg _), fderiv_norm_sq_apply, two_smul]
     exact ⟨by nlinarith [sq_nonneg ‖x‖], (norm_add_le ..).trans (by rw [innerSL_apply_norm]; linarith)⟩
-  have hm := h (fun x => ‖x‖^2) (contDiff_norm_sq ℝ) ⟨2, growth⟩
+  have hm := (h (fun x => ‖x‖^2) (contDiff_norm_sq ℝ) ⟨2, growth⟩).2
   have he := hm.setIntegral_eq (i := 0) (j := T) hT (s := univ) MeasurableSet.univ
   simp only [setIntegral_univ, max_self, max_eq_left hT, intervalIntegral.integral_same, sub_zero, generator_square hV,
     intervalIntegral.integral_div, integral_sub h₂.norm.integrable_sq (hi.div_const V),
@@ -912,9 +934,13 @@ theorem kurtz_jump_estimates [CompleteSpace E] [SecondCountableTopology E]
   dsimp only
   let F := fun x => ∑ r, (rate x r : ℝ) • ν r
   obtain ⟨mi,mb⟩ := jump_noise_bound hV hT law hm h₀ h₂ hM hi hb
+  have noiseBound : ∀ᵐ ω ∂μ, BddAbove ((fun t => ‖M t ω‖) '' Icc 0 T) :=
+    hM.mono fun _ mw =>
+      (isBounded_image_of_isCadlag_of_isCompact (mw.continuous_comp continuous_norm)
+        (s := Icc 0 T) isCompact_Icc).bddAbove
   have path : ∀ᵐ ω ∂μ, pathSup T (fun t => X t ω - c t) ≤
       Real.exp ((L:ℝ)*T) * pathSup T (fun t => M t ω) := by
-    filter_upwards [hX,hM,h₀,heq] with ω xw mw z eq
+    filter_upwards [hX,noiseBound,h₀,heq] with ω xw bounded z eq
     have ez := eq 0 ⟨le_rfl,hT⟩
     simp only [intervalIntegral.integral_same, add_zero, z] at ez
     have cd := (xw.sub cc.isCadlag).continuous_comp continuous_norm
@@ -925,17 +951,21 @@ theorem kurtz_jump_estimates [CompleteSpace E] [SecondCountableTopology E]
         (hF.continuous.comp cc).intervalIntegrable .., cadlag_integrable cd t⟩)
       cd.isRightContinuous.measurable.aestronglyMeasurable
       (fun s _ => continuousWithinAt_Ioi_iff_Ici.mp (cd.isRightContinuous s))
-      (isBounded_image_of_isCadlag_of_isCompact (mw.continuous_comp continuous_norm) isCompact_Icc).bddAbove
+      bounded
     simpa [ez] using hh
-  have e := uniform_mean_square hT path mi mb
+  have errorBound : ∀ᵐ ω ∂μ, BddAbove ((fun t => ‖X t ω - c t‖) '' Icc 0 T) :=
+    hX.mono fun _ xw =>
+      (isBounded_image_of_isCadlag_of_isCompact ((xw.sub cc.isCadlag).continuous_comp continuous_norm)
+        (s := Icc 0 T) isCompact_Icc).bddAbove
   have ms := pathSup_measurable (fun t ω => X t ω-c t)
     (fun t => (hx t).sub aestronglyMeasurable_const) (hX.mono fun _ h => h.sub cc.isCadlag) hT
   have int : Integrable (fun ω => pathSup T (fun t => X t ω-c t)^2) μ := by
     apply (mi.const_mul (Real.exp ((L:ℝ)*T)^2)).mono' (ms.pow 2)
-    filter_upwards [path] with ω h
+    filter_upwards [path, errorBound] with ω h hbounded
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-    simpa only [Pi.pow_apply, mul_pow] using pow_le_pow_left₀ (sup_nonneg hT _) h 2
-  exact ⟨e, kurtz_probability_bound hT hε int e⟩
+    simpa only [Pi.pow_apply, mul_pow] using pow_le_pow_left₀ (sup_nonneg hT hbounded) h 2
+  have e := uniform_mean_square hT errorBound noiseBound int path mi mb
+  exact ⟨e, kurtz_probability_bound hT hε errorBound int e⟩
 
 end JumpVariance
 
