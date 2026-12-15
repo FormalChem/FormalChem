@@ -65,11 +65,10 @@ FormalChem governs all research, incubation, and stable library code within a si
 
 ### Zone 3 — High-Throughput Incubation and Frontier Research
 
-- **Paths**: `ChemlibAlpha/` (from `v0.5` onward), `Papers/`, `Conjectures/`, and `ComparatorChallenges/`.
-- **Role**: Enables rapid formalization of new chemical domains, paper suites, open conjectures, and minimal-import comparator challenges without bottlenecking on core-API stabilization.
+- **Paths**: the open core library modules (`FormalChem.*`). The accompanying papers, conjectures and comparator challenges now live in the companion repository `FormalChem/FormalChem-Research`.
+- **Role**: Enables rapid formalization of new chemical domains in the core library without bottlenecking on core-API stabilization.
 - **Write and merge authority**: Open to frequent human and AI-assisted contributions, gated by automated CI (`scripts/check_repo.py`, kernel axiom auditing, public hygiene, statement hash locks) and adversarial rubric review ([`review/README.md`](review/README.md)).
-- **Protected statement exception**: Hash-locked statement files (`Conjectures/*.lean`, `Conjectures/*/Statement.lean`, `ComparatorChallenges/*.lean`, `Papers/*/Statement.lean`) remain protected under Zone 1 review rules whenever their content changes; proof-only changes that leave locked statements untouched remain in Zone 3.
-- **Import invariant**: `ChemlibAlpha/` may import `Chemlib/` and `ChemlibAlpha/`, but **must never** import `Papers/`, `Conjectures/`, or `ComparatorChallenges/`.
+- **Import invariant**: core library modules may import `Chemlib/` and other core library modules, but **must never** import the companion research tracks (`Papers/`, `Conjectures/`, `ComparatorChallenges/`), keeping the core library self-contained.
 
 ---
 

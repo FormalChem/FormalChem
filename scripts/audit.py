@@ -147,6 +147,7 @@ def check_audit(root, entries, kernel):
     require(len(history) == 319 and blocks[:len(history)] == history and
             blocks == BLOCK.findall((root / MIRROR).read_bytes()), "changed bilingual audit history")
     original = latest(history)
+    research = None
     # Only the uncommitted migration and its single source commit may lack
     # SA-MIGRATION-v05. Never infer a historical pin from a later HEAD.
     if blocks == history:
@@ -169,7 +170,42 @@ def check_audit(root, entries, kernel):
         ancestor(root, first, head)
         require(git(root, "rev-parse", first + "^").decode().strip() == BASE, "wrong migration base")
         require(re.fullmatch("[a-f0-9]{40}", up_first), "invalid migration upstream")
-        rows = latest(history + blocks[len(history) + 1:])
+        # The research split appends one trailing migration record. It is not an
+        # entry audit, so it is separated before `latest()` to keep the 319+1
+        # structure check and per-record replay unchanged.
+        tail = blocks[len(history) + 1:]
+        if tail and yaml.load(tail[-1], Loader=Loader).get("record_id") == "SA-MIGRATION-RESEARCH-v1":
+            research = yaml.load(tail[-1], Loader=Loader)
+            tail = tail[:-1]
+        rows = latest(history + tail)
+
+    # The companion-repo split transfers a fixed set of accompanying papers,
+    # frontier conjectures and comparator challenges out of the working tree while
+    # retaining their full audit history above. Their records replay against the
+    # frozen pre-split commit; the core library keeps every working-tree guarantee.
+    TRANSFERRED = set()
+    research_source = None
+    if research is not None:
+        require(research["migrated_to_repo"] == "FormalChem/FormalChem-Research",
+                "invalid research migration target")
+        research_source = research["source_commit"]
+        require(re.fullmatch("[0-9a-f]{40}", research_source), "invalid research source commit")
+        ancestor(root, first, research_source)
+        ancestor(root, research_source, head)
+        TRANSFERRED = set(research["transferred_entries"])
+        require(len(TRANSFERRED) == len(research["transferred_entries"]),
+                "duplicate transferred entry")
+        audited = {k for k in TRANSFERRED if k in rows}
+        require(len(research["transferred_records"]) == len(audited) and
+                set(research["transferred_records"]) == {rows[k]["record_id"] for k in audited},
+                "research transferred-record set mismatch")
+        unaudited = TRANSFERRED - audited
+        require(len(research["unaudited_transferred_entries"]) == len(unaudited) and
+                set(research["unaudited_transferred_entries"]) == unaudited,
+                "research unaudited set mismatch")
+        require(hashlib.sha256(blob(root, research_source,
+                "scripts/statement_hashes.json")).hexdigest() ==
+                research["statement_locks_before_sha256"], "research statement-lock drift")
 
     before = blob(root, BASE, MANIFEST)
     after = blob(root, first, MANIFEST)
@@ -227,19 +263,27 @@ def check_audit(root, entries, kernel):
         return remote, dest
 
     @lru_cache(None)
-    def unchanged(remote, path, rev):
-        repo, end = (upstream, current) if remote else (root, head if first else None)
-        require(path not in changed(repo, rev, end) and
-                blob(repo, end, path) == (repo / path).read_bytes(),
-                f"stale watched file: {path}")
+    def unchanged(remote, path, rev, end=None, worktree=True):
+        repo, default_end = (upstream, current) if remote else (root, head if first else None)
+        end = default_end if end is None else end
+        stale = path in changed(repo, rev, end)
+        if worktree:
+            stale = stale or blob(repo, end, path) != (repo / path).read_bytes()
+        require(not stale, f"stale watched file: {path}")
 
     # A lock change alone must never authorize a different migration.
     # This includes the previously unaudited NH3SynthesisDeepTheory statement.
     lock = "scripts/statement_hashes.json"
     old_locks = json.loads(blob(root, BASE, lock))
     migrated_locks = json.loads(blob(root, first, lock))
+    # The 19 frozen statement locks all cover transferred research statements. After
+    # the split they leave the working tree, so their continued presence is bound to
+    # the frozen pre-split commit (and its hash, via the research record) rather than
+    # to the now-empty working-tree lock.
+    frozen_locks = (json.loads(blob(root, research_source, lock)) if research_source
+                    else json.loads((root / lock).read_bytes()))
     require(len(old_locks) == 19 and old_locks.keys() == migrated_locks.keys()
-            and old_locks.keys() <= json.loads((root / lock).read_bytes()).keys(),
+            and old_locks.keys() <= frozen_locks.keys(),
             "missing statement lock")
     for path in old_locks:
         phase_one(BASE, path)
@@ -265,6 +309,7 @@ def check_audit(root, entries, kernel):
         require(paths and len(set(paths)) == len(paths) and
                 all(not Path(p).is_absolute() and ".." not in Path(p).parts for p in paths),
                 f"invalid watch set: {key}")
+        transferred = key in TRANSFERRED
         if rev in origins:
             # Branch A. The audited blobs predate the split. Phase I always
             # uses the two migration snapshots, even after dependency updates.
@@ -282,7 +327,14 @@ def check_audit(root, entries, kernel):
                 check_entry((core if key in moved else local)[key], module, names)
             for path in paths:
                 remote, dest = phase_one(rev, path)
-                unchanged(remote, dest, up_first if remote else first)
+                # A transferred entry's own (local) watched file is frozen through the
+                # pre-split commit and has left the working tree, so no working-tree
+                # comparison is made. Any upstream file it watches still exists and is
+                # checked normally against the chemlib pin.
+                if transferred and not remote:
+                    unchanged(remote, dest, first, research_source, False)
+                else:
+                    unchanged(remote, dest, up_first if remote else first)
         else:
             # Branch B. A refreshed audit starts at its own commit and reads
             # the upstream revision from that commit, never the migration pin.
@@ -295,14 +347,25 @@ def check_audit(root, entries, kernel):
             up_rev = upstream_rev(blob(root, rev, MANIFEST))
             for path in paths:
                 remote = path.startswith("Chemlib/")
-                unchanged(remote, path, up_rev if remote else rev)
+                if transferred and not remote:
+                    unchanged(remote, path, rev, research_source, False)
+                else:
+                    unchanged(remote, path, up_rev if remote else rev)
             post += 1
         if key not in moved:
-            if first:
-                check_entry(catalog(head)[key], module, names)
-            check_entry(entries[key], module, names)
-    print(f"Audit: {len(moved)} transferred, {len(rows)-len(moved)} local, "
-          f"{post} post-migration, 0 stale" + ("" if migration else " (pre-audit staging)"))
+            if transferred:
+                # Verified against the frozen pre-split catalog, never the pruned
+                # working tree the entry has left.
+                check_entry(catalog(research_source)[key], module, names)
+            else:
+                if first:
+                    check_entry(catalog(head)[key], module, names)
+                check_entry(entries[key], module, names)
+    research_count = len(TRANSFERRED & rows.keys())
+    local_count = len(rows) - len(moved) - research_count
+    print(f"Audit: {len(moved)} chemlib-transferred, {research_count} research-transferred, "
+          f"{local_count} local, {post} post-migration, 0 stale"
+          + ("" if migration else " (pre-audit staging)"))
 
 
 PREMISES = r"""

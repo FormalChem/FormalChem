@@ -3,21 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Kinetics:begin -->
-25 proved entries; 583 kernel-verified theorems; 1 statement-audited entries carrying 2 audited declarations in the `Kinetics` namespace.
+18 proved entries; 429 kernel-verified theorems in the `Kinetics` namespace.
 <!-- generated:domain-summary:Kinetics:end -->
 
 <!-- generated:domain-table:Kinetics:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
-| `M1-B1` | `Papers/DeficiencyTheory` | 8 | 0 | Feinberg deficiency zero and deficiency one theorems: absence of positive equilibria and periodic orbits without weak reversibility, existence and uniqueness per compatibility class, local asymptotic stability, at-most-one and weakly reversible uniqueness statements |
-| `M1-B2` | `Papers/ComplexBalancedGAC` | 4 | 0 | Complex-balanced global attractor theorem: single linkage class (Anderson 2011), Wiuf (2026) main theorem and local boundary exclusion, and the general complex-balanced case |
-| `M1-GAC-Conjecture` | `Conjectures/ComplexBalancedGAC.lean` | 1 | 0 | Formal statement of the global attractor conjecture for finite mass-action networks, discharged through the adapter. The independent semantic review record for this proved entry is 待核定; see [`AI-POLICY.md`](../AI-POLICY.md) |
-| `M1-GAC-Comparator` | `ComparatorChallenges/ComplexBalancedGAC.lean` | 1 | 0 | Minimal-import self-contained interface for the same claim, generated without `ChemPaperLib` |
 | `M2-KineticsBridge` | `FormalChem/Kinetics/StoichiometryBridge.lean` | 7 | 0 | Integer net-stoichiometry mapping into `Foundations.Stoichiometry`; stoichiometric-subspace and rank equality, compatibility-class conservation, rank–nullity |
-| `M4-A5` | `Papers/NonIdealCRNT` | 24 | 0 | Non-ideal complex-balanced networks: activities as ideal monomials times a lateral-interaction Boltzmann factor, a generalized Horn–Jackson free energy and dissipation, at most one positive non-ideal complex-balanced state per positive compatibility class for positive rates and symmetric positive semidefinite interactions, a Frumkin-monostability bridge under positive semidefinite interactions, and a non-weakly-reversible network with a positive equilibrium and a positive trajectory in the same class tending to zero |
-| `Conjecture-LowerEndotacticPersistence` | `Conjectures/LowerEndotacticPersistence` | 14 | 0 | Uniform persistence of bounded positive trajectories in lower-endotactic reaction networks of arbitrary positive dimension |
-| `CMP-GaleNikaidoInjectivity` | `ComparatorChallenges/GaleNikaidoInjectivity.lean` | 0 | 2 | `statement_audited`. With strictly positive rate constants, if the Jacobian of a mass-action velocity field is a P-matrix at every point of the positive orthant, the field is injective there |
-| `Conjecture-CatalysisHopf-ERK` | `Conjectures/CatalysisHopfERK` | 102 | 0 | Catalytic reverse-step deletion counterexamples to the Feliu–Kaihnsa Hopf conjecture, and sharp ERK steady-state bounds |
 | `M4-W13-AcidBaseCatalysis` | `FormalChem/Kinetics/AcidBaseCatalysis.lean` | 16 | 0 | General acid-base catalysis and the Bronsted relation |
 | `M4-W13-RadicalPolymerization` | `FormalChem/Kinetics/RadicalPolymerization.lean` | 16 | 0 | Radical polymerization kinetics and kinetic chain length |
 | `M5-W19-LindemannFalloff` | `FormalChem/Kinetics/LindemannFalloff.lean` | 25 | 0 | Lindemann-Hinshelwood falloff of unimolecular reactions |

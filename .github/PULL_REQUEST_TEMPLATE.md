@@ -7,15 +7,12 @@ Closes #
 
 ## Contribution Kind & Target Track
 
-This repository (`FormalChem/FormalChem@v0.5.0`) hosts the open incubation library (`FormalChem.*`) and frontier tracks (`Papers/`, `Conjectures/`, `ComparatorChallenges/`), built on the standalone audited core library [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) (`Chemlib.*`, pinned at `chemlib@v0.5.0`). To promote a matured module into the audited core or change `Chemlib.*` directly, open a PR in [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) per [`GOVERNANCE.md`](https://github.com/FormalChem/FormalChem/blob/main/GOVERNANCE.md) and [`start.md`](https://github.com/FormalChem/FormalChem/blob/main/start.md).
+This repository (`FormalChem/FormalChem@v0.5.0`) hosts the open core chemistry formalization library (`FormalChem.*`), built on the standalone audited core library [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) (`Chemlib.*`, pinned at `chemlib@v0.5.0`). The accompanying papers, frontier conjectures and comparator challenges live in the companion repository [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research). To promote a matured module into the audited core or change `Chemlib.*` directly, open a PR in [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) per [`GOVERNANCE.md`](https://github.com/FormalChem/FormalChem/blob/main/GOVERNANCE.md) and [`start.md`](https://github.com/FormalChem/FormalChem/blob/main/start.md).
 
 Select all that apply:
 
-- [ ] Incubation library module (`FormalChem/<Domain>/`)
+- [ ] Core library module (`FormalChem/<Domain>/`)
 - [ ] Companion derivation / cross-layer bridge (`FormalChem/<Domain>/`)
-- [ ] Paper formalization (`Papers/<PaperSlug>/`)
-- [ ] Conjecture statement or proof (`Conjectures/`)
-- [ ] Comparator challenge (`ComparatorChallenges/`)
 - [ ] Post-promotion `chemlib` rev bump & local duplicate removal (`lakefile.toml`, `lake-manifest.json`, `FormalChem/`)
 - [ ] Semantic audit (`docs/SEMANTIC_AUDIT.md`)
 - [ ] Governance, roadmap, or review rubrics (`GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, `start.md`, `roadmap/`, `review/`)
@@ -33,8 +30,7 @@ Aligned with [`start.md`](https://github.com/FormalChem/FormalChem/blob/main/sta
 - [ ] Zero forbidden constructs and scoped axiom profiles: no `sorry`, `admit`, unauthorized `axiom`, `unsafe`, `implemented_by`, `native_decide`, `import all`, `@[csimp]`, or `@[extern]`. Every registered `proved` declaration inspects as `standard_only` (`propext`, `Classical.choice`, `Quot.sound`); `statement_audited` entries carry `axioms: pending_proof` in `formalization.yaml` and are verified for declaration existence and defining module.
 - [ ] `formalization.yaml` is updated where applicable, with `verified_declarations` (for `proved`) or `audited_declarations` (for `statement_audited`) naming declarations defined in the entry's own `path` (or `proof_path` when statements and proofs are split), and derived index tables (`docs/PROOFS.md`, `docs/STATEMENTS.md`, `docs/ASSUMPTION_LEDGER.md`) are regenerated via `scripts/docs_build.py`.
 - [ ] `## ModelAssumptions` check: empirical and regime assumptions live in an explicit `*Assumptions` / `*Hypotheses` / `*Premise` / `*Regularity` structure (extending `Chemlib.Foundations.Premises` structures and reusing `FormalChem.Foundations.UnitsBridge` conversion helpers where applicable), paired with a same-file public zero-binder satisfiability witness and the five-point `## ModelAssumptions` module docstring section.
-- [ ] Two-repo layer & import discipline: targeted `import Mathlib.*` imports only (zero bare `import Mathlib` in `FormalChem/`); `FormalChem.lean` remains an intentionally empty root facade driven by `lakefile.toml` globs (`FormalChem.*`); `FormalChem/` imports only targeted `Mathlib.*`, upstream `Chemlib.*` (`chemlib@v0.5.0`), and `FormalChem.*` (never `Papers/`, `Conjectures/`, `ComparatorChallenges/`, or `GACPersistence`); no module duplicates a relative path already present in `FormalChem/chemlib`.
-- [ ] Statement hash lock check: if any hash-locked statement file (`Conjectures/*.lean`, `Conjectures/*/Statement.lean`, `ComparatorChallenges/*.lean`, `Papers/*/Statement.lean`) changed, `scripts/statement_hashes.json` is updated in the same commit, independent semantic review confirms the revision, and this PR explicitly describes the change as a statement change.
+- [ ] Two-repo layer & import discipline: targeted `import Mathlib.*` imports only (zero bare `import Mathlib` in `FormalChem/`); `FormalChem.lean` remains an intentionally empty root facade driven by `lakefile.toml` globs (`FormalChem.*`); `FormalChem/` imports only targeted `Mathlib.*`, upstream `Chemlib.*` (`chemlib@v0.5.0`), and `FormalChem.*`; no module duplicates a relative path already present in `FormalChem/chemlib`.
 - [ ] Upstream & public hygiene: no external Lean library is introduced without satisfying the upstream evaluation and independent reproduction policy (`roadmap/ROADMAP.md`, `DECISION_MAKING.md`); bilingual docs (`EN` + `ZH-CN`) are synced where applicable; no private paths, credentials, internal references, or personal data anywhere in the tree.
 
 ## Two-Stage Short-Circuit Review Checklist (`review/rubrics/`)

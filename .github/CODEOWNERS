@@ -15,9 +15,10 @@
 #         and hash-locked statement files (this repository, maintainer-gated).
 # Zone 2: Audited stable core library (Chemlib.*) — lives in its own standalone
 #         repository https://github.com/FormalChem/chemlib (not owned here).
-# Zone 3: High-throughput incubation (/FormalChem/) and frontier tracks
-#         (/Papers/, /Conjectures/, /ComparatorChallenges/) — left unowned here
-#         and gated by Lean CI, statement hash locks, and review/rubrics/.
+# Zone 3: Open core chemistry formalization (/FormalChem/) — left unowned here
+#         and gated by Lean CI, kernel axiom audits, and review/rubrics/. The
+#         accompanying papers, frontier conjectures and comparator challenges now
+#         live in the companion repository FormalChem/FormalChem-Research.
 
 # Default catch-all (Zone 1): human maintainer review required unless
 # explicitly opened in Zone 3 below.
@@ -42,17 +43,7 @@
 /docs/SEMANTIC_AUDIT.md                 @hukq16
 /docs/zh-CN/SEMANTIC_AUDIT.md           @hukq16
 
-# Zone 3: High-throughput incubation and frontier tracks
+# Zone 3: Open core chemistry formalization library.
 # Left unowned intentionally so contributors can iterate under Lean CI,
-# kernel axiom audits, statement hash locks, and review/rubrics/ checks.
+# kernel axiom audits, and review/rubrics/ checks.
 /FormalChem/
-/Papers/
-/Conjectures/
-/ComparatorChallenges/
-
-# Hash-locked statement files re-locked under Zone 1 via last-match precedence
-# (overrides the Zone 3 entries above whenever a locked statement changes).
-/Conjectures/*.lean                     @hukq16
-/Conjectures/*/Statement.lean           @hukq16
-/ComparatorChallenges/*.lean            @hukq16
-/Papers/*/Statement.lean                @hukq16

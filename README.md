@@ -24,17 +24,24 @@
 
 ## What FormalChem is
 
-**FormalChem** is the open, high-throughput research and incubation platform of the FormalChem
-project. It is where human researchers and AI coding agents formalize new chemistry — incubation
-modules, frontier conjectures, classical comparator challenges, and paper suites — using their
-own compute and model subscriptions, with a transparent adversarial review process and no
-credential held in this repository.
+**FormalChem** is the open core chemistry formalization library of the FormalChem project. It is
+where human researchers and AI coding agents formalize foundational chemistry — one registered
+`core_library` module per result — using their own compute and model subscriptions, with a
+transparent adversarial review process and no credential held in this repository.
 
-It is built on top of the strictly audited core library
-[`FormalChem/chemlib`](https://github.com/FormalChem/chemlib). The division mirrors
-`mathlib ↔ Tau Ceti` in the Lean ecosystem: `chemlib` is the slow, human-gated, dual-blind
-audited foundation; `FormalChem` is the fast, open platform that depends on it and feeds
-matured results back upstream.
+It sits in a three-repository structure:
+
+- **[`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)** — the strictly audited,
+  `mathlib`-grade stable upstream core library (`Chemlib.*`).
+- **`FormalChem/FormalChem`** (this repository) — the open core chemistry formalization library
+  (`FormalChem.*`), built on `chemlib` and feeding matured results back upstream.
+- **[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)** — the
+  companion repository of accompanying papers, frontier open-conjecture suites, and comparator
+  hard-theorem challenges. (Independent companion repository; its public URL is published there.)
+
+The division of the first two mirrors `mathlib ↔ Tau Ceti` in the Lean ecosystem: `chemlib` is the
+slow, human-gated, dual-blind audited foundation; `FormalChem` is the faster, open core library
+that depends on it.
 
 If you want to contribute, read **[`start.md`](start.md)** — a zero-credential, end-to-end guide.
 
@@ -49,17 +56,20 @@ This repository **depends on [`FormalChem/chemlib@v0.5.0`](https://github.com/Fo
 — 136 strictly audited modules, 126 proved catalog entries, 2,300 kernel-verified theorems — and
 houses, on top of it:
 
-- **385 incubation modules** (`FormalChem.*`): 377 proved catalog entries plus 8 unregistered
+- **385 core library modules** (`FormalChem.*`): 377 proved catalog entries plus 8 unregistered
   bridge modules.
-- **15 frontier conjectures** (`Conjectures/`): 14 proved, 1 statement-audited.
-- **8 comparator challenges** (`ComparatorChallenges/`): 1 proved, 7 statement-audited —
-  minimal-import classical statements an external reader can re-prove without `chemlib`.
-- **8 paper suites** (`Papers/`): per-paper zero-`sorry` formalizations, archived in-tree with
-  alignment notes.
 
-That is **400 proved entries (8,762 kernel-verified theorems) + 8 statement-audited entries (18 audited statement declarations)** registered in this repository's
-[`formalization.yaml`](formalization.yaml). Combined with `chemlib` (126 proved entries / 2,300 theorems), the two repositories hold
-**526 proved entries across 11,062 kernel-verified theorems**, plus **18 statement-audited declarations**.
+That is **377 proved `core_library` entries across 7,661 kernel-verified theorems** registered in
+this repository's [`formalization.yaml`](formalization.yaml), every one in the `standard_only`
+axiom profile. Combined with `chemlib` (126 proved entries / 2,300 theorems), the audited core
+stack holds **503 proved entries across 9,961 kernel-verified theorems**.
+
+The accompanying papers, frontier open conjectures and comparator challenges — together with their
+own `formalization.yaml` and per-entry audit records — now live in the companion repository
+[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research). The split is
+recorded and frozen by the `SA-MIGRATION-RESEARCH-v1` record in
+[`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md), which retains the full audit history of every
+transferred entry verbatim.
 
 Honest transparency is a design rule, not a slogan: the dual-blind semantic audit ledger
 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) preserves **both passing reviews and
@@ -70,23 +80,23 @@ All dependency revisions are locked in [`lake-manifest.json`](lake-manifest.json
 
 ---
 
-## Two-repository architecture
+## Three-repository architecture
 
-| | [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) | [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem) (this repository) |
-|---|---|---|
-| **Role** | Strictly audited, `mathlib`-grade stable core library | Open human + AI-agent research and incubation platform |
-| **Namespace** | `Chemlib.*` | `FormalChem.*` (plus `Papers.*`, `Conjectures.*`, `ComparatorChallenges.*`) |
-| **Dependencies** | `mathlib` only; no downward external dependency | `chemlib` (pinned) + `mathlib` |
-| **Admission bar** | Seven hard promotion criteria + dual-blind audit + human maintainer review | CI + adversarial rubric review; fast parallel contribution |
-| **Merge cadence** | Slow, deliberate, human-gated | High-throughput, open to everyone |
-| **License** | Apache-2.0 | Apache-2.0 |
+| | [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) | [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem) (this repository) | [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) |
+|---|---|---|---|
+| **Role** | Strictly audited, `mathlib`-grade stable core library | Open human + AI-agent core chemistry formalization library | Accompanying papers, frontier conjectures, comparator challenges |
+| **Namespace** | `Chemlib.*` | `FormalChem.*` | `Papers.*`, `Conjectures.*`, `ComparatorChallenges.*` |
+| **Dependencies** | `mathlib` only; no downward external dependency | `chemlib` (pinned) + `mathlib` | `chemlib` + `FormalChem` + `mathlib` |
+| **Admission bar** | Seven hard promotion criteria + dual-blind audit + human maintainer review | CI + adversarial rubric review; fast parallel contribution | Dual-blind statement/proof review; frontier results |
+| **Merge cadence** | Slow, deliberate, human-gated | High-throughput, open to everyone | Research-paced |
+| **License** | Apache-2.0 | Apache-2.0 | Apache-2.0 |
 
 Because `chemlib` is a standalone repository that does not depend on `FormalChem/FormalChem`, a
-reverse dependency from the core into the platform is topologically impossible. New results are
+reverse dependency from the core into this library is topologically impossible. New results are
 incubated here and promoted upstream into `chemlib` only after they meet every criterion in
-[`GOVERNANCE.md`](GOVERNANCE.md). Within this repository, `scripts/check_repo.py` enforces that
-`FormalChem/` never imports `Papers/`, `Conjectures/`, or `ComparatorChallenges/`, keeping the
-layering clean.
+[`GOVERNANCE.md`](GOVERNANCE.md). The accompanying papers, frontier conjectures and comparator
+challenges depend on this library and live downstream of it in `FormalChem-Research`, keeping the
+core library a pure, self-contained chemistry theorem base.
 
 ---
 
@@ -146,8 +156,8 @@ full name map between the two repositories.
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build FormalChem              # build the 385 incubation modules; resolves chemlib@v0.5.0
-bash scripts/build_all.sh          # full build: FormalChem, Papers, Conjectures, comparators
+lake build FormalChem              # build the 385 core library modules; resolves chemlib@v0.5.0
+bash scripts/build_all.sh          # build the core library (single target)
 python3 -B scripts/check_repo.py   # catalog sync, import closure, axiom profile, public hygiene
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/self_test_ci.py
@@ -181,8 +191,9 @@ contributor workflow — from picking a target to promoting upstream — is in [
 
 ## Ecosystem
 
-- [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) — the strictly audited core library this platform builds on.
-- [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE) — a PDE-side sister repository that depends on `TauCeti` independently, not on this platform.
+- [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) — the strictly audited core library this library builds on.
+- [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) — the companion repository of accompanying papers, frontier conjectures and comparator challenges built on this core library.
+- [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE) — a PDE-side sister repository that depends on `TauCeti` independently, not on this library.
 - [`FormalChem/FormalChemGen`](https://github.com/FormalChem/FormalChemGen) — downstream mechanism enumeration, mutation, and numerical tooling that consumes `chemlib`.
 - [`FormalChem/FormalChemLab`](https://github.com/FormalChem/FormalChemLab) — an experimental prototype.
 - [Portal](https://formalchem.github.io/website/) — the chemistry-first documentation and catalog website.

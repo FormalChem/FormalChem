@@ -22,7 +22,7 @@ English is canonical. The front door and the core pages are mirrored in Simplifi
 
 **Lean or Mathlib user.** [`architecture.md`](architecture.md) describes the layer boundaries, the catalog schema and the import direction the checker enforces. [`verification.md`](verification.md) gives the exact build and audit commands. [`PROOFS.md`](PROOFS.md) lists the verified declarations of `proved` entries; helper lemmas that no entry registers are not indexed.
 
-**Reviewer or sceptic.** [`verification.md`](verification.md) explains what the kernel audit establishes and what it does not. [`AI-POLICY.md`](AI-POLICY.md) states the semantic review required in addition to type-checking, and why a type-correct theorem about the wrong model is still wrong chemistry. [`../ComparatorChallenges/README.md`](../ComparatorChallenges/README.md) exists so that a headline result can be re-proved from a minimal statement.
+**Reviewer or sceptic.** [`verification.md`](verification.md) explains what the kernel audit establishes and what it does not. [`AI-POLICY.md`](AI-POLICY.md) states the semantic review required in addition to type-checking, and why a type-correct theorem about the wrong model is still wrong chemistry. The comparator challenges, which restate a headline result from a minimal statement so it can be re-proved independently, live in the companion repository [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research).
 
 **Contributor.** [`../CONTRIBUTING.md`](../CONTRIBUTING.md) holds the workflow and the pull-request checklist, [`AI-POLICY.md`](AI-POLICY.md) the integrity rules, and [`domains/`](domains/README.md) tells you where a topic belongs. The [foundation catalog](../catalog/README.md) explains how to add a catalog entry or propose a module; the Version 1 catalog is closed, so the work to claim is the work you record first.
 
@@ -56,7 +56,7 @@ English is canonical. The front door and the core pages are mirrored in Simplifi
 | [`domains/README.md`](domains/README.md) | Which domain pages exist, and what does each of them record? |
 | [`domains/<Domain>.md`](domains/README.md) | What is verified in this domain, and under which assumptions? |
 | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) | Which premises does each result rest on, how strong are they, and what fails when they are violated? |
-| [`PAPERS.md`](PAPERS.md) | Which companion papers, derivation guides and `Papers/` suites exist, with which DOIs? |
+| [`PAPERS.md`](PAPERS.md) | Where did the companion papers, conjectures and comparator challenges move (the `FormalChem-Research` repository)? |
 | [`PROOFS.md`](PROOFS.md) | Which declarations are kernel-verified, under which axiom profile? |
 | [`STATEMENTS.md`](STATEMENTS.md) | What exactly is stated for each paper, conjecture and comparator entry? |
 

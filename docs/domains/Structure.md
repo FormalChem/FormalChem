@@ -3,17 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Structure:begin -->
-25 proved entries; 693 kernel-verified theorems; 1 statement-audited entries carrying 2 audited declarations in the `Structure` namespace.
+22 proved entries; 445 kernel-verified theorems in the `Structure` namespace.
 <!-- generated:domain-summary:Structure:end -->
 
 <!-- generated:domain-table:Structure:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-Stereochemistry` | `FormalChem/Structure/Stereochemistry.lean` | 12 | 0 | Handedness from the oriented volume of four ligand positions, permutation parity effects, and orbits of a finite point group acting on the four sites |
-| `Conjecture-Mohar-MedianEigenvalues` | `Conjectures/Mohar` | 64 | 0 | Mohar's median eigenvalue conjecture $\lvert\lambda_h\rvert, \lvert\lambda_\ell\rvert \le \sqrt{d-1}$ for every maximum degree $d \ge 2$; disproofs of the average-degree relaxation, disconnected and connected; strict gaps below $\sqrt{6}$, $\sqrt{10}$ and $\sqrt{3}$; structural bounds and a moment no-go theorem toward the $\pm\sqrt{2}$ threshold |
-| `Conjecture-LJ8-GlobalOptimality` | `Conjectures/LJ8GlobalMin` | 78 | 0 | Conditional global-uniqueness assembly for the 3D untruncated eight-particle Lennard-Jones cluster, with certificate-soundness, separation, sparse-graph exclusion and local-rigidity lemmas |
-| `Conjecture-2DLJ5to7-GlobalOptimality` | `Conjectures/MorseAnd2DLJ` | 106 | 0 | Conditional global-optimality assembly and rigidity/separation lemmas for planar untruncated Lennard-Jones clusters ($N = 5, 6, 7$) and Morse clusters ($N = 4, 8$) |
-| `CMP-CoulsonRushbrooke` | `ComparatorChallenges/CoulsonRushbrooke.lean` | 0 | 2 | `statement_audited`. Coulson–Rushbrooke pairing: for a bipartite Hückel matrix with zero diagonal blocks and nonnegative inter-part bond orders, $P(-\lambda) = (-1)^{p+q}P(\lambda)$, and every eigenvalue $\lambda$ is mirrored by $-\lambda$ |
 | `M4-W8-CayleyPrufer` | `FormalChem/Structure/CayleyPrufer.lean` | 16 | 0 | Cayley formula and Prufer sequences for trees |
 | `M4-W8-WienerIndex` | `FormalChem/Structure/WienerIndex.lean` | 16 | 0 | Wiener index of trees and extremal values |
 | `M4-W9-PolyaEnumeration` | `FormalChem/Structure/PolyaEnumeration.lean` | 16 | 0 | Polya enumeration theorem and cycle index polynomials |

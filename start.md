@@ -15,15 +15,16 @@ If you only want to *use* the library, read the [`README.md`](README.md) and
 
 ## 1. Two repositories, two trust models
 
-FormalChem is split into two repositories. Know which one you are working in before you start.
+FormalChem spans three repositories. Know which one you are working in before you start. This guide
+is for the open core library, `FormalChem/FormalChem`.
 
-| | [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) | [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem) (this repository) |
-|---|---|---|
-| **Role** | Strictly audited, `mathlib`-grade stable core library | Open human + AI-agent research and incubation platform |
-| **Namespace** | `Chemlib.*` | `FormalChem.*`, plus `Papers.*`, `Conjectures.*`, `ComparatorChallenges.*` |
-| **You interact with it by** | Importing it (`import Chemlib.<Domain>.<Module>`) and, when a result is ready, promoting into it | Proposing and merging new work here first |
-| **Merge cadence** | Slow, human-gated, dual-blind audited | High-throughput, open to everyone, rubric-reviewed |
-| **Where to send a new PR** | Only a promotion of an already-incubated, audited result | **Here, by default** |
+| | [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) | [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem) (this repository) | [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) |
+|---|---|---|---|
+| **Role** | Strictly audited, `mathlib`-grade stable core library | Open human + AI-agent core chemistry formalization library | Accompanying papers, frontier conjectures, comparator challenges |
+| **Namespace** | `Chemlib.*` | `FormalChem.*` | `Papers.*`, `Conjectures.*`, `ComparatorChallenges.*` |
+| **You interact with it by** | Importing it (`import Chemlib.<Domain>.<Module>`) and, when a result is ready, promoting into it | Proposing and merging new core modules here | Importing this core library; sending paper/conjecture/comparator work there |
+| **Merge cadence** | Slow, human-gated, dual-blind audited | High-throughput, open to everyone, rubric-reviewed | Research-paced, dual-blind reviewed |
+| **Where to send a new PR** | Only a promotion of an already-incubated, audited result | **Core modules, here by default** | Paper, conjecture or comparator work |
 
 New contributions land in **`FormalChem/FormalChem`** first. The core library `chemlib` only
 accepts results that have already matured here and cleared every promotion criterion in
@@ -40,7 +41,7 @@ Everything below runs on your own machine with a public clone. No credential is 
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build FormalChem              # build the incubation modules; pulls chemlib@v0.5.0 automatically
+lake build FormalChem              # build the core library modules; pulls chemlib@v0.5.0 automatically
 python3 -B scripts/check_repo.py   # catalog sync, import closure, axiom profile, public hygiene
 ```
 
@@ -63,8 +64,8 @@ There are three authoritative task pools. Pick from whichever matches your skill
    stating the target, its primary references, and the acceptance conditions, plus an optional
    `Suggested.lean` signature skeleton. Start from [`roadmap/README.md`](roadmap/README.md).
 2. **Ready-to-claim starter tasks** — [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md),
-   a six-track list spanning zero-Lean semantic audits, incubation modules, paper and conjecture
-   formalizations, build optimization, and Mathlib upstreaming.
+   a list spanning zero-Lean semantic audits, core library modules, build optimization, and Mathlib
+   upstreaming.
 3. **The foundation catalog** — `catalog/domains/*.yaml`, the per-domain map of unclaimed
    foundation targets, each with a target path, prerequisites, target statements, a primary
    reference, and the assumptions under which the statements hold.
@@ -101,10 +102,9 @@ These apply to every contribution, with no exceptions and no privileged shortcut
   linter enforces on promotion into `chemlib`.
 - **Do not touch the protected zone.** The `CODEOWNERS`-governed paths — governance documents,
   `scripts/`, `review/`, `roadmap/`, the `lakefile.toml`/`lake-manifest.json`/`lean-toolchain`,
-  and the **19 hash-locked statement files** tracked by `scripts/statement_hashes.json`
-  (`Conjectures/*.lean`, `Conjectures/*/Statement.lean`, `ComparatorChallenges/*.lean`,
-  `Papers/*/Statement.lean`) — require a human maintainer. A statement edit is reviewed as a
-  statement change with an independent semantic re-audit, never folded into a proof-repair pass.
+  the `lakefile.toml`/`lake-manifest.json`/`lean-toolchain`, and `scripts/statement_hashes.json`
+  — require a human maintainer. (Statement-hash-locked paper, conjecture and comparator files now
+  live in the companion repository `FormalChem/FormalChem-Research`.)
 
 ---
 
@@ -115,7 +115,7 @@ Run both stages locally before you open a PR. Both are zero-credential.
 ### Stage 1 — kernel and metadata checks
 
 ```bash
-lake build <Target>                 # e.g. lake build FormalChem, or a Papers/Conjectures target
+lake build FormalChem               # build the core library
 python3 -B scripts/check_repo.py    # catalog sync, import closure, kernel axiom profile, hygiene
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/self_test_ci.py
@@ -174,12 +174,11 @@ exactly:
 
 - **Tier 1 open-zone modules** (regular `FormalChem.*` incubation work) still require at least
   **one independent reviewer** in addition to green CI and passing Stage 1 rubrics.
-- **New `Papers/` and `Conjectures/` results** still require **two independent heterogeneous
-  model-family reviews** (dual-blind), reconciled conservatively.
+- **Companion-repo paper and conjecture results** (in `FormalChem/FormalChem-Research`) require
+  **two independent heterogeneous model-family reviews** (dual-blind), reconciled conservatively.
 - **Tier 2 and Tier 3 changes** — core-API evolution, promotions, and anything under the
-  `CODEOWNERS`-protected paths, including the **19 hash-locked statement files** and the
-  governance zone — require a **human maintainer** to merge. No bot or automated contributor
-  self-merges a protected path.
+  `CODEOWNERS`-protected paths and the governance zone — require a **human maintainer** to merge.
+  No bot or automated contributor self-merges a protected path.
 
 A contributor cannot approve their own scientific claims, audits, or verification-harness edits:
 generation and verification stay separate for everyone, human or AI-assisted.
@@ -220,8 +219,8 @@ Once the criteria are met, the five-step promotion lifecycle is:
    and refresh `lake-manifest.json`.
 4. **Delete the local duplicate** — remove this repository's now-superseded
    `FormalChem/<Domain>/<Module>.lean` copy in the same PR.
-5. **Switch imports** — repoint the remaining modules, `Papers/`, `Conjectures/`, and
-   `formalization.yaml` to `Chemlib.<Domain>.<Module>`.
+5. **Switch imports** — repoint the remaining modules and `formalization.yaml` to
+   `Chemlib.<Domain>.<Module>`.
 
 A deterministic guard in `scripts/check_repo.py` fails CI if a module with the same relative path
 exists in both repositories at once, so a missed deletion in step 4 cannot slip through.

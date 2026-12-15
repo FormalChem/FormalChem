@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Thermodynamics:begin -->
-22 proved entries; 532 kernel-verified theorems; 1 statement-audited entries carrying 2 audited declarations in the `Thermodynamics` namespace.
+21 proved entries; 426 kernel-verified theorems in the `Thermodynamics` namespace.
 <!-- generated:domain-summary:Thermodynamics:end -->
 
 <!-- generated:domain-table:Thermodynamics:begin -->
@@ -11,8 +11,6 @@
 |---|---|---:|---:|---|
 | `M2-ThermoBridge` | `FormalChem/Thermodynamics/StoichiometryBridge.lean` | 6 | 0 | Internal, reservoir and electron-exchange blocks connected to `Foundations.Stoichiometry`; block-flux identities, full-system element conservation, closed-system reduction |
 | `M2-LiebYngvason` | `FormalChem/Thermodynamics/LiebYngvason.lean` | 18 | 0 | Manifold-free Lieb–Yngvason adiabatic order and scaling for one system and its finite positively scaled products; existence, additivity, extensivity and affine uniqueness of entropy (Lieb–Yngvason §II, Theorem 2.2) |
-| `CMP-OnsagerReciprocity` | `ComparatorChallenges/OnsagerReciprocity.lean` | 0 | 2 | `statement_audited`. At a detailed-balanced equilibrium the linearised mass-action Jacobian is symmetric up to a positive diagonal weighting, so the Onsager matrix $L = -J\,\mathrm{diag}(c)$ is symmetric |
-| `Conjecture-PhaseEq-NRTL-Wilson` | `Conjectures/PhaseEqThermo` | 106 | 0 | A strict convexity criterion for the general $n$-component NRTL Gibbs energy, with Wilson, Tsuboka–Katayama and regular-solution companions |
 | `M4-W5-ClausiusInequality` | `FormalChem/Thermodynamics/ClausiusInequality.lean` | 16 | 0 | Clausius inequality and entropy increase in isolated systems |
 | `M4-W6-FirstLawCycle` | `FormalChem/Thermodynamics/FirstLawCycle.lean` | 16 | 0 | First law, cyclic processes and path independence of internal energy |
 | `M4-W8-Thermochemistry` | `FormalChem/Thermodynamics/Thermochemistry.lean` | 16 | 0 | Hess's law and Kirchhoff's law for reaction enthalpies |

@@ -3,15 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:PolymerAndSoftMatter:begin -->
-18 proved entries; 436 kernel-verified theorems; 2 statement-audited entries carrying 6 audited declarations in the `PolymerAndSoftMatter` namespace.
+18 proved entries; 436 kernel-verified theorems in the `PolymerAndSoftMatter` namespace.
 <!-- generated:domain-summary:PolymerAndSoftMatter:end -->
 
 <!-- generated:domain-table:PolymerAndSoftMatter:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-StepGrowth` | `FormalChem/PolymerAndSoftMatter/StepGrowth.lean` | 31 | 0 | Carothers relation, Schulz–Flory distributions with dispersity $Đ = 1 + p$, Flory–Stockmayer gelation threshold $p_c = 1/(f-1)$ with diverging weight-average degree of polymerization, tree-cluster branching model |
-| `CMP-FloryHugginsSpinodal` | `ComparatorChallenges/FloryHugginsSpinodal.lean` | 0 | 2 | `statement_audited`. Multi-component Flory–Huggins spinodal criterion: stationarity on the simplex plus a positive-definite Hessian on its tangent space is sufficient for a strict local minimum |
-| `CONJ-SquareLatticeSAW` | `Conjectures/SquareLatticeSAW.lean` | 0 | 4 | `statement_audited`. Nienhuis scaling conjecture for self-avoiding walks on the square lattice, stated with real exponents and a strong asymptotic form, plus three sanity lemmas on the walk counts at $n = 0, 1, 2$; 4 audited declarations |
 | `M4-W2-SedimentationEquilibrium` | `FormalChem/PolymerAndSoftMatter/SedimentationEquilibrium.lean` | 16 | 0 | The barometric sedimentation concentration profile and how its scale height depends on buoyant mass and temperature, the vanishing drift–diffusion flux at equilibrium, and the discrete free-energy-minimum characterization |
 | `M4-W10-SmoluchowskiCoagulation` | `FormalChem/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean` | 16 | 0 | Smoluchowski coagulation of Brownian particles |
 | `M4-W16-MaierSaupeNematic` | `FormalChem/PolymerAndSoftMatter/MaierSaupeNematic.lean` | 15 | 0 | Maier-Saupe theory of the nematic transition |

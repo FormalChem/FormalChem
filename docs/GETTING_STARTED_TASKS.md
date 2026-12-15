@@ -14,7 +14,7 @@ This guide organizes concrete, ready-to-claim tasks into **six tracks** by backg
 | **[2. `## ModelAssumptions` Docstrings & Blueprints](#track-2---modelassumptions-module-docstrings--blueprint-proposals)** | Chemists, students, Lean newcomers | Minimal (docstring / Markdown) | Add 5-point `## ModelAssumptions` to 1–3 modules or open a blueprint issue | Browse [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 |
 | **[3. Lean 4 Modules & Cross-Layer Bridges](#track-3--starter-to-advanced-lean-4-modules--cross-layer-bridges)** | Lean 4 / Mathlib users | Starter to advanced | Migrate a premise record onto `Foundations/Premises.lean`, add a falsification window, or prove a deeper reduction | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §3.4 & §6 |
 | **[4. Upstreaming Math Lemmas to Mathlib](#track-4--upstreaming-general-math-lemmas-to-mathlib)** | Mathlib contributors | Intermediate | Extract 1 of the 5 pure-math gaps into a Mathlib PR (or evaluate 2 dimensional-analysis wrappers on Zulip) | [`FormalChem/Foundations/`](../FormalChem/Foundations/) |
-| **[5. Frontier Papers, Conjectures & Comparators](#track-5--frontier-papers-conjectures--comparator-challenges)** | Researchers & advanced Lean users | Intermediate to advanced | Prove a comparator challenge, audit an open conjecture, or graduate a `Papers/<Slug>/` suite | [`ComparatorChallenges/`](../ComparatorChallenges/README.md) & [`Conjectures/`](../Conjectures/README.md) |
+| **[5. Frontier Papers, Conjectures & Comparators](#track-5--frontier-papers-conjectures--comparator-challenges)** | Researchers & advanced Lean users | Intermediate to advanced | Prove a comparator challenge, audit an open conjecture, or graduate a paper suite — in the companion repo | [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) |
 | **[6. Maintenance, Build Performance & Tooling](#track-6--maintenance-build-performance--tooling)** | Lean performance engineers, Python/docs maintainers | Optional (depends on task) | Speed up a Top-20 slow module, tighten a check in `scripts/`, or sync bilingual docs | [`verification.md`](verification.md#build-profiling-ef2fd1a0-baseline) |
 
 ## Unified contributor workflow
@@ -149,20 +149,29 @@ Several foundational theorems in [`FormalChem/Foundations/`](../FormalChem/Found
 
 **Lean required: Intermediate to advanced.**
 
-1. **Formalized paper or standard-model suites (`Papers/<Slug>/`).**
-   - Contribute a self-contained zero-`sorry` formalization of one published paper or one standard chemical model (see [`Papers/NH3SynthesisMechanisms/README.md`](../Papers/NH3SynthesisMechanisms/README.md) as a recent example).
-   - Provide a dedicated `Papers/<Slug>/Statement.lean` (registered and SHA-256 hash-locked in [`scripts/statement_hashes.json`](../scripts/statement_hashes.json)) and a `README.md` mapping every source theorem to its Lean declaration—and stating plainly what is **not** formalized.
-2. **Conjectures (`Conjectures/`).**
-   - Propose a genuinely open chemical/mathematical problem (`status: statement_audited`, backed by primary literature and independent semantic review) or prove/disprove an existing open target such as [`Conjectures/SquareLatticeSAW.lean`](../Conjectures/SquareLatticeSAW.lean) (`CONJ-SquareLatticeSAW`).
-3. **Comparator challenges (`ComparatorChallenges/`).**
-   - Submit an independent, minimal-import re-proof of any of the **7 open `statement_audited` targets** in [`ComparatorChallenges/`](../ComparatorChallenges/README.md) (Brillouin stationarity, Coulson–Rushbrooke pairing, Flory–Huggins spinodal, Gale–Nikaido injectivity, Nernst–Planck equilibrium, 1D Ising correlation, and Onsager reciprocity) without modifying the hash-locked statement file.
+These three tracks now live in the companion repository
+[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research), which builds
+on this core library:
+
+1. **Formalized paper or standard-model suites (`Papers/<Slug>/`).** Contribute a self-contained
+   zero-`sorry` formalization of one published paper or one standard chemical model, with a
+   hash-locked `Statement.lean` and a `README.md` mapping every source theorem to its Lean
+   declaration — and stating plainly what is **not** formalized.
+2. **Conjectures (`Conjectures/`).** Propose a genuinely open chemical/mathematical problem
+   (`status: statement_audited`, backed by primary literature and independent semantic review) or
+   prove/disprove an existing open target.
+3. **Comparator challenges (`ComparatorChallenges/`).** Submit an independent, minimal-import
+   re-proof of one of the open `statement_audited` targets without modifying the hash-locked
+   statement file.
+
+See the companion repository's own contribution guide for the current open targets.
 
 ### Two-stage exploration model
 
 For larger or exploratory research programs, FormalChem follows a **two-stage model**:
 
 1. **Explore downstream first.** Create a downstream Lake project that imports only the needed domain aggregate entry modules (for example `import ChemPaperLib.Kinetics` or `import ChemPaperLib.SurfaceAndCatalysis`; see [`architecture.md`](architecture.md)) so exploratory scripts, conjectures, and numerical/symbolic search iterate freely without coupling to `FormalChem`'s CI.
-2. **Upstream and graduate.** Extract clean, reusable lemmas into `ChemPaperLib/<Domain>/`, and graduate stabilized zero-`sorry`, `standard_only` theorem suites into `Conjectures/` or `Papers/` once their statements pass independent semantic review.
+2. **Upstream and graduate.** Extract clean, reusable lemmas into `ChemPaperLib/<Domain>/`, and graduate stabilized zero-`sorry`, `standard_only` theorem suites into the companion repository `FormalChem/FormalChem-Research` once their statements pass independent semantic review.
 
 ---
 

@@ -16,8 +16,7 @@ The build and every machine check described here are reproducible from a clean c
 
 ```bash
 lake exe cache get          # fetch precompiled Mathlib v4.36.0 oleans
-bash scripts/build_all.sh   # build ChemPaperLib, Papers, Conjectures,
-                            # ComparatorChallenges and GACPersistence
+bash scripts/build_all.sh   # build the core library (single target)
 python3 -B scripts/check_repo.py
 ```
 
@@ -37,9 +36,9 @@ python3 -B scripts/check_repo.py
 
 **6. Index synchronization.** `STATEMENTS.md` and `PROOFS.md` are parsed as tables. Each must contain exactly one table with its fixed header; every row's ID must exist in the catalog and appear once; domain, path, status and axiom profile must match the catalog; and the theorem set in `PROOFS.md` must equal the declarations recorded in `verified_declarations` exactly—same names, no duplicates, no omissions.
 
-**7. Statement hash lock.** This check runs before the hygiene scan, so a tampered statement is reported even when an unrelated file also violates hygiene. `scripts/statement_hashes.json` maps eighteen files to a whole-file SHA-256, and `scripts/check_repo.py` recomputes each digest. The scope is set by four path patterns—`Conjectures/*.lean`, `Conjectures/*/Statement.lean`, `ComparatorChallenges/*.lean` and `Papers/*/Statement.lean`—which today match seven paper `Statement.lean` files, one conjecture `Statement.lean` file (`Conjectures/ElectrocatalysisGlobalLimits/Statement.lean`), two top-level conjecture files and the eight comparator challenge files. The patterns are not recursive, so a statement nested below one of those directories without a top-level `Statement.lean`, such as anything under `Conjectures/Mohar/`, is outside the lock. It fails on a mismatch, on a locked file that is missing, and on a matching file that is not registered.
+**7. Statement hash lock.** This check runs before the hygiene scan, so a tampered statement is reported even when an unrelated file also violates hygiene. `scripts/statement_hashes.json` maps hash-locked statement files to a whole-file SHA-256, and `scripts/check_repo.py` recomputes each digest. In this core library the lock is empty: the statement-frozen paper, conjecture and comparator files moved to the companion repository `FormalChem/FormalChem-Research`, which carries the lock for them (and the frozen pre-split hashes are recorded in the `SA-MIGRATION-RESEARCH-v1` record of [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)). The checker still fails on a mismatch, on a locked file that is missing, and on a matching file that is not registered, so the mechanism remains active if a future locked statement is added.
 
-What the lock covers is narrower than it may appear. It hashes whole files, so editing a proof *inside* a locked statement file changes the digest, and a file imported by a locked statement (`Defs.lean`, say) is not covered at all. "Change proof bodies only" is therefore a contribution rule enforced by review; the checker only says whether these eighteen files are byte-for-byte what was registered.
+What the lock covers is narrower than it may appear. It hashes whole files, so editing a proof *inside* a locked statement file changes the digest, and a file imported by a locked statement (`Defs.lean`, say) is not covered at all. "Change proof bodies only" is therefore a contribution rule enforced by review; the checker only says whether each registered statement file is byte-for-byte what was registered.
 
 **8. Kernel audit.** For every `proved` and `statement_audited` entry, `scripts/verify_axioms.sh` is invoked per declaration group, in one of two modes.
 

@@ -3,18 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:QuantumChemistry:begin -->
-25 proved entries; 845 kernel-verified theorems; 1 statement-audited entries carrying 2 audited declarations in the `QuantumChemistry` namespace.
+21 proved entries; 550 kernel-verified theorems in the `QuantumChemistry` namespace.
 <!-- generated:domain-summary:QuantumChemistry:end -->
 
 <!-- generated:domain-table:QuantumChemistry:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-HohenbergKohnAndHuckel` | `FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean` | 16 | 0 | Discrete Hohenberg–Kohn theorems on a finite lattice, and Hückel spectra for cyclic and open chains |
-| `Conjecture-PerdewSun-ExactExchangeBound` | `Conjectures/PerdewSunFx` | 61 | 0 | Perdew–Sun exact-exchange conjecture: a kernel-checked $F_x < 1.20$ bound and an exact two-electron radial transfer theorem |
-| `Conjecture-Muller-AtomicQ2-PowerThreshold` | `Conjectures/MullerQ2Atomic` | 149 | 0 | Conditional Müller lower-bound counterexample at physical spin $q=2$ (neon-like atom) under explicit continuum-model and interval-endpoint hypotheses, plus conditional two-sided CHF continuum disproofs and conditional power-functional violation thresholds for $\alpha \in (1/2, 1]$ on two-electron helium-like atoms ($\alpha = 1/2$ endpoint lower bound cited from Frank–Lieb–Seiringer–Siedentop 2007) |
-| `Conjecture-Be-IonizationBound` | `Conjectures/BeIonization` | 23 | 0 | Beryllium ionization bound $N_c(4) \le 6$, conditional on `AtomicSpectralModel`, via constant-screen quadratic removal, an 11-leaf Bernstein screen certificate and four rational Riccati supersolutions |
-| `Conjecture-UniversalIonization` | `Conjectures/UniversalIonization` | 62 | 0 | Cosine sum-of-squares certificates for radial excess charge and conditional non-asymptotic ionization bounds |
-| `CMP-BrillouinStationarity` | `ComparatorChallenges/BrillouinStationarity.lean` | 0 | 2 | `statement_audited`. For symmetric $F$ and an orthogonal occupied projector $P$, stationarity under every skew-symmetric rotation generator implies the block $(1-P)FP$ of the Fock matrix vanishes |
 | `M4-W16-KramersDegeneracy` | `FormalChem/QuantumChemistry/KramersDegeneracy.lean` | 15 | 0 | Kramers degeneracy from time-reversal symmetry |
 | `M5-W20-LowdinOrthogonalization` | `FormalChem/QuantumChemistry/LowdinOrthogonalization.lean` | 24 | 0 | Lowdin symmetric orthogonalization of nonorthogonal orbitals |
 | `M5-W21-SlaterCondonRules` | `FormalChem/QuantumChemistry/SlaterCondonRules.lean` | 17 | 0 | Slater-Condon rules for matrix elements between determinants |

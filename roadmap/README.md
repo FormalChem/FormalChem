@@ -42,8 +42,7 @@ FormalChem separates **verified facts**, **onboarding tasks**, and **unproved re
 3. **Agree on `ModelAssumptions` first.** Confirm the exact premise structure, physical applicability window, and target theorem statements before investing in long proofs (see [`CONTRIBUTING.md`](../CONTRIBUTING.md)).
 4. **Implement in the appropriate library layer:**
    - Reusable foundational or model modules target `ChemlibAlpha/<Domain>/` (or `ChemPaperLib/<Domain>/` during the `v0.4` transition) and become eligible for Tier 2 promotion into `Chemlib/` once all seven criteria in [`GOVERNANCE.md`](../GOVERNANCE.md) are met.
-   - Single-paper suites target `Papers/<PaperSlug>/` with a hash-locked `Statement.lean` and alignment README.
-   - Genuinely open problems target `Conjectures/` (`status: statement_audited` until proved or disproved).
+   - Single-paper suites and genuinely open problems target the companion repository `FormalChem/FormalChem-Research` (paper suites with a hash-locked `Statement.lean` and alignment README; open problems at `status: statement_audited` until proved or disproved).
 5. **Pass CI and adversarial review:** Run `bash scripts/build_all.sh` and `python3 -B scripts/check_repo.py` (with axioms enabled), and satisfy the Stage 1 blocking rubrics in [`review/README.md`](../review/README.md).
 
 ---

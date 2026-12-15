@@ -35,7 +35,7 @@ Includes:
 
 Includes:
 - New incubation modules in `ChemlibAlpha/` (and standard non-breaking core modules in `ChemPaperLib/` during the `v0.4` transition).
-- New `Papers/` formalizations, `Conjectures/` proof developments (that do not alter existing hash-locked statement files), and `ComparatorChallenges/` independent re-proofs.
+- Paper formalizations, conjecture proof developments and comparator re-proofs now live in the companion repository `FormalChem/FormalChem-Research` and follow its review process.
 - Adding five-point `## ModelAssumptions` docstrings, non-vacuity witnesses, or shared-premise migrations that preserve all public theorem signatures verbatim.
 - Build-time and tactic-performance optimizations that preserve all registered declaration names, types, and `standard_only` axiom profiles.
 
@@ -71,7 +71,7 @@ Lazy consensus keeps technical progress responsive without sacrificing transpare
 
 ## 4. Mandatory Heterogeneous Dual-Blind Review
 
-All Tier 2 and Tier 3 scientific/structural changes—and all additions or promotions to paths listed in `dual_blind_required_for` in [`formalchem.toml`](formalchem.toml) (`Chemlib`, `Papers`, `Conjectures`)—require **independent heterogeneous dual-blind review**:
+All Tier 2 and Tier 3 scientific/structural changes—and all additions or promotions to paths listed in `dual_blind_required_for` in [`formalchem.toml`](formalchem.toml) (`Chemlib`)—require **independent heterogeneous dual-blind review** (the companion repository `FormalChem/FormalChem-Research` carries the same requirement for its paper and conjecture tracks):
 
 1. **Independence and clean-room isolation.** Reviewers must be distinct from the author (and, for AI-assisted work, distinct from the generating model family) and must start from a clean session with zero access to the author's private scratchpad or to the other reviewer's draft verdict.
 2. **Heterogeneity.** For `Chemlib/` admission or promotion (and for all entries targeting `dual_blind_required_for` paths in `formalchem.toml`), the two independent clean-room reviews must come from **two distinct model families** (optional human domain-expert review may supplement, but does not replace, the two-model-family dual-blind requirement). For non-promotion Tier 2/Tier 3 governance or architectural RFCs, independent review by two distinct human Maintainers or cross-family reviewers applies.

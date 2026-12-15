@@ -9,31 +9,28 @@ FormalChem separates reusable chemistry from per-paper work. The import directio
 ```text
 Mathlib v4.36.0  (pinned, external)
       │
-      ├── GACPersistence          vendor/openai-math-persistence/  (vendored, independently compiled)
+Chemlib/  (FormalChem/chemlib@v0.5.0)   Strictly audited stable upstream core library
       │
-ChemPaperLib/                     Domain-oriented core library
+ChemPaperLib/                     Domain-oriented core library (this repository, FormalChem.*)
       │   ├── <Domain>/            Verified modules, one directory per scientific domain
       │   ├── Meta/                Typed domain, entry kind, status, axiom profile
       │   └── Megatheorems/        Registered upstream axioms (registry, empty by default)
       │
-      ├── Papers/<PaperSlug>/      Formalizations of one paper or one standard model
-      ├── Conjectures/             Conjecture-track suites, companion LaTeX papers & DERIVATION.md guides
-      │                            (review required before statement_audited; proved records 待核定)
-      └── ComparatorChallenges/    Minimal-import statement targets for external re-proving
+      └──▶ FormalChem/FormalChem-Research   (downstream companion repository)
+           ├── Papers/<PaperSlug>/      Formalizations of one paper or one standard model
+           ├── Conjectures/             Conjecture-track suites, companion LaTeX papers & DERIVATION.md guides
+           └── ComparatorChallenges/    Minimal-import statement targets for external re-proving
 ```
 
-**Core must not depend on the leaves.** `scripts/check_repo.py` rejects any `import` of `Papers`, `Conjectures` or `ComparatorChallenges` from `ChemPaperLib/` or `ChemPaperLib.lean`. A result that a paper needs belongs in the core library; a paper may not become load-bearing for the library.
+**The core library is self-contained.** The accompanying papers, conjectures and comparator challenges now live in the downstream companion repository `FormalChem/FormalChem-Research`; they depend on this core library, never the reverse. `scripts/check_repo.py` rejects any `import` of `Papers`, `Conjectures` or `ComparatorChallenges` from the core library, so a result a paper needs belongs in the core library and a paper may not become load-bearing for it.
 
 **Layer guarantees.**
 
 | Layer | Guarantee |
 |---|---|
-| `ChemPaperLib/` | Reusable definitions and theorems, zero `sorry`, `standard_only` axioms, no import of the paper/conjecture/comparator layers |
-| `Papers/<Slug>/` | Zero-`sorry` formalization of one paper or one standard model, with a statement file and alignment notes mapping the source theorems or model assumptions |
-| `Conjectures/` | Statements and suites that compile and may stay open or be proved/disproved; independent semantic review is required before `statement_audited`, and the public record of reviews for proved entries is 待核定 while audited entries carry `semantic_audit_record` |
-| `ComparatorChallenges/` | Self-contained statement with minimal imports, intended to be re-proved independently |
+| `ChemPaperLib/` | Reusable definitions and theorems, zero `sorry`, `standard_only` axioms, no import of the companion research tracks |
 | `ChemPaperLib/Megatheorems/` | The only place an `axiom` may appear, registered and audited |
-| `vendor/` | Third-party code at a pinned commit SHA, compiled and scanned but not re-derived here |
+| `FormalChem-Research` (companion repo) | Accompanying papers, conjecture-track suites and comparator challenges, each with its own statement files, alignment notes and audit records |
 
 ## The catalog
 

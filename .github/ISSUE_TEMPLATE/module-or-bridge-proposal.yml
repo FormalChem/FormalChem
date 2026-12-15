@@ -20,9 +20,6 @@ body:
       options:
         - Incubation module (FormalChem/)
         - Companion derivation / cross-layer bridge (FormalChem/)
-        - Paper formalization (Papers/)
-        - Conjecture statement (Conjectures/)
-        - Comparator challenge (ComparatorChallenges/)
         - Promotion candidate for FormalChem/chemlib
         - Roadmap topic or review rubric (roadmap/ or review/)
         - Documentation or catalog (docs/, catalog/, formalization.yaml)
@@ -35,7 +32,7 @@ body:
     id: target_domain_and_path
     attributes:
       label: Target Domain & Path
-      description: "Proposed domain and file/directory path (e.g., `FormalChem/<Domain>/<Module>.lean`, `Papers/<PaperSlug>/`, `Conjectures/<Name>/`, `ComparatorChallenges/<Name>.lean`, or `roadmap/<Domain>/<Topic>/`)."
+      description: "Proposed domain and file/directory path (e.g., `FormalChem/<Domain>/<Module>.lean` or `roadmap/<Domain>/<Topic>/`)."
       placeholder: FormalChem/Thermodynamics/LiebYngvason.lean
     validations:
       required: true
@@ -88,7 +85,7 @@ body:
     id: prerequisites
     attributes:
       label: Prerequisites, Layer Dependencies & Shared Premises Check
-      description: "List existing upstream `Chemlib.*` (`FormalChem/chemlib@v0.5.0`) and local `FormalChem.*` modules you will import, plus any shared premise records from `Chemlib.Foundations.Premises` (`PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, `ThermalState`), `Chemlib.Foundations.Units`, or `FormalChem.Foundations.UnitsBridge` you will extend. Note that `FormalChem/` modules may only import `Chemlib.*`, `FormalChem.*`, and targeted `Mathlib.*` modules (never `Papers/`, `Conjectures/`, `ComparatorChallenges/`, or `GACPersistence`), and modules destined for `FormalChem/chemlib` must be downward-closed in `Chemlib.*`."
+      description: "List existing upstream `Chemlib.*` (`FormalChem/chemlib@v0.5.0`) and local `FormalChem.*` modules you will import, plus any shared premise records from `Chemlib.Foundations.Premises` (`PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, `ThermalState`), `Chemlib.Foundations.Units`, or `FormalChem.Foundations.UnitsBridge` you will extend. Note that `FormalChem/` modules may only import `Chemlib.*`, `FormalChem.*`, and targeted `Mathlib.*` modules, and modules destined for `FormalChem/chemlib` must be downward-closed in `Chemlib.*`."
       placeholder: |
         - `Chemlib.Foundations.Premises` (`ThermalState`)
         - `Chemlib.<Domain>.<ExistingCoreModule>`
