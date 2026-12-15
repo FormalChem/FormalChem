@@ -11,15 +11,15 @@
 
 FormalChem has already verified several landmark results in chemical reaction network theory (CRNT):
 
-- **Ideal Complex-Balanced Global Attractor Conjecture (GAC)**: [`Papers/ComplexBalancedGAC/README.md`](../../../Papers/ComplexBalancedGAC/README.md) and [`Conjectures/ComplexBalancedGAC.lean`](../../../Conjectures/ComplexBalancedGAC.lean) establish the single-linkage-class theorem (Anderson 2011), the siphon/diamond boundary-exclusion theorem, and the general ideal complex-balanced GAC for finite mass-action networks with positive rates and a positive complex-balanced witness.
-- **Lower-Endotactic Persistence**: [`Conjectures/LowerEndotacticPersistence/DERIVATION.md`](../../../Conjectures/LowerEndotacticPersistence/DERIVATION.md) verifies one-sided barrier and persistence theorems in specific lower-endotactic regimes.
-- **Non-Ideal Complex-Balanced CRNT**: [`Papers/NonIdealCRNT/README.md`](../../../Papers/NonIdealCRNT/README.md) establishes generalized Horn–Jackson free-energy dissipation and uniqueness under symmetric positive semidefinite interaction matrices $G \succeq 0$, alongside an explicit non-weakly-reversible counterexample showing that having a positive equilibrium alone does not imply persistence, and connects to bistability in [`Papers/FrumkinMultistationarity/README.md`](../../../Papers/FrumkinMultistationarity/README.md).
+- **Ideal Complex-Balanced Global Attractor Conjecture (GAC)**: `Papers/ComplexBalancedGAC/README.md` and `Conjectures/ComplexBalancedGAC.lean` establish the single-linkage-class theorem (Anderson 2011), the siphon/diamond boundary-exclusion theorem, and the general ideal complex-balanced GAC for finite mass-action networks with positive rates and a positive complex-balanced witness.
+- **Lower-Endotactic Persistence**: `Conjectures/LowerEndotacticPersistence/DERIVATION.md` verifies one-sided barrier and persistence theorems in specific lower-endotactic regimes.
+- **Non-Ideal Complex-Balanced CRNT**: `Papers/NonIdealCRNT/README.md` establishes generalized Horn–Jackson free-energy dissipation and uniqueness under symmetric positive semidefinite interaction matrices $G \succeq 0$, alongside an explicit non-weakly-reversible counterexample showing that having a positive equilibrium alone does not imply persistence, and connects to bistability in `Papers/FrumkinMultistationarity/README.md`.
 
 Major mathematical and chemical questions **beyond ideal complex balance** remain open or only partially formalized:
 
 1. **Weakly Reversible Mass-Action Persistence (The Persistence Conjecture)**: Every finite weakly reversible mass-action network with positive rates (without assuming complex balance!) is conjectured to be persistent—no trajectory starting in the positive orthant $\mathbb{R}_{>0}^S$ can have an $\omega$-limit point on the boundary $\partial \mathbb{R}_{\ge 0}^S$. Known proved special cases include 2D networks (Craciun, Nazarov & Pantea 2013), 3D endotactic networks (Pantea 2012), and single-linkage-class / no-critical-siphon regimes (Angeli, De Leenheer & Sontag 2007, 2011), while the general higher-dimensional weakly reversible Persistence Conjecture remains open.
 2. **Endotactic and Strongly Endotactic Permanence**: Generalize mass-action persistence to strongly endotactic networks with bounded time-varying rate parameters ($\kappa$-variable mass-action systems, Craciun, Nazarov & Pantea 2013; Gopalkrishnan, Miller & Shiu 2014), proving existence of a compact absorbing global attractor inside each positive stoichiometric compatibility class (connecting directly to [`FormalChem/Dynamics/GlobalAttractor.lean`](../../../FormalChem/Dynamics/GlobalAttractor.lean)).
-3. **Non-Ideal Global Convergence vs Multistationarity Boundary**: For non-ideal complex-balanced networks with activity factors $\exp((Gx)_i)$ ([`Papers/NonIdealCRNT/README.md`](../../../Papers/NonIdealCRNT/README.md)), close the gap between Lyapunov descent + equilibrium uniqueness (already proved for $G \succeq 0$) and full global convergence to the unique positive equilibrium inside each positive compatibility class—specifically establishing trajectory boundedness and boundary exclusion under $G \succeq 0$, while sharply demarcating the indefinite-$G$ multistationarity regime ($a > 4$ in Frumkin catalysis).
+3. **Non-Ideal Global Convergence vs Multistationarity Boundary**: For non-ideal complex-balanced networks with activity factors $\exp((Gx)_i)$ (`Papers/NonIdealCRNT/README.md`), close the gap between Lyapunov descent + equilibrium uniqueness (already proved for $G \succeq 0$) and full global convergence to the unique positive equilibrium inside each positive compatibility class—specifically establishing trajectory boundedness and boundary exclusion under $G \succeq 0$, while sharply demarcating the indefinite-$G$ multistationarity regime ($a > 4$ in Frumkin catalysis).
 
 ### Strict Separation of Sub-Tracks
 
@@ -49,10 +49,10 @@ In accordance with [`CONTRIBUTING.md`](../../../CONTRIBUTING.md), work on this t
 | [`Chemlib/Kinetics/MassAction.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Kinetics/MassAction.lean) | `Rates`, `PosRates`, `massActionVF`, `IsComplexBalanced` |
 | [`Chemlib/Dynamics/Flow.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Dynamics/Flow.lean) | `IsGlobalForwardSolution`, `hornJacksonEnergy_nonneg`, `ComplexBalancedGACAt` |
 | [`FormalChem/Dynamics/GlobalAttractor.lean`](../../../FormalChem/Dynamics/GlobalAttractor.lean) | `Absorbing`, `AttractsBounded`, `IsGlobalAttractor`, `attractor_nonempty` |
-| [`Conjectures/ComplexBalancedGAC.lean`](../../../Conjectures/ComplexBalancedGAC.lean) | Hash-locked ideal complex-balanced GAC target |
-| [`Papers/ComplexBalancedGAC/README.md`](../../../Papers/ComplexBalancedGAC/README.md) | Verified ideal GAC suite and siphon/boundary-exclusion lemmas |
-| [`Papers/NonIdealCRNT/README.md`](../../../Papers/NonIdealCRNT/README.md) | Verified non-ideal generalized Lyapunov dissipation, uniqueness, and non-WR counterexample |
-| [`Conjectures/LowerEndotacticPersistence/DERIVATION.md`](../../../Conjectures/LowerEndotacticPersistence/DERIVATION.md) | One-sided barrier persistence proofs |
+| `Conjectures/ComplexBalancedGAC.lean` | Hash-locked ideal complex-balanced GAC target |
+| `Papers/ComplexBalancedGAC/README.md` | Verified ideal GAC suite and siphon/boundary-exclusion lemmas |
+| `Papers/NonIdealCRNT/README.md` | Verified non-ideal generalized Lyapunov dissipation, uniqueness, and non-WR counterexample |
+| `Conjectures/LowerEndotacticPersistence/DERIVATION.md` | One-sided barrier persistence proofs |
 
 ---
 

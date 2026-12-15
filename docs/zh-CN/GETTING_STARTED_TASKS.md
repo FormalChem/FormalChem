@@ -15,7 +15,7 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
 | **[2. `## ModelAssumptions` 文档与蓝图提案](#赛道-2---modelassumptions-模块文档与蓝图提案)** | 化学研究者、学生、Lean 新手 | 极低（文档串 / Markdown） | 为 1–3 个模块补齐五点式 `## ModelAssumptions` 或提交蓝图 issue | 浏览 [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 |
 | **[3. Lean 4 模块与跨层桥接](#赛道-3--入门至进阶-lean-4-模块与跨层桥接)** | Lean 4 / Mathlib 使用者 | 入门至进阶 | 迁移前提记录至 `Foundations/Premises.lean`、新增证伪区间或证明更深层物理约化 | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §3.4 与 §6 |
 | **[4. 向 Mathlib 上游贡献通用数学引理](#赛道-4--向-mathlib-上游贡献通用数学引理)** | Mathlib 贡献者 | 中等 | 从 5 项纯数学缺口中抽取 1 项提 Mathlib PR（或先在 Zulip 评估 2 项量纲分析封装） | [`FormalChem/Foundations/`](../../FormalChem/Foundations/) |
-| **[5. 前沿论文、猜想与 Comparator 挑战](#赛道-5--前沿论文猜想与-comparator-挑战)** | 研究者与进阶 Lean 用户 | 中等至进阶 | 独立重证 comparator 目标、审计开放猜想或孵化 `Papers/<Slug>/` 套件 | [`ComparatorChallenges/`](../../ComparatorChallenges/README.zh-CN.md) 与 [`Conjectures/`](../../Conjectures/README.zh-CN.md) |
+| **[5. 前沿论文、猜想与 Comparator 挑战](#赛道-5--前沿论文猜想与-comparator-挑战)** | 研究者与进阶 Lean 用户 | 中等至进阶 | 独立重证 comparator 目标、审计开放猜想或孵化 `Papers/<Slug>/` 套件 | `ComparatorChallenges/` 与 `Conjectures/` |
 | **[6. 维护、构建性能与工具链](#赛道-6--维护构建性能与工具链)** | Lean 性能工程师、Python/文档维护者 | 可选（视子任务而定） | 优化 Top-20 慢模块、完善 `scripts/` 检查或维护双语文档同步 | [`verification.md`](verification.md#构建性能画像ef2fd1a0-基线) |
 
 ## 统一贡献流程声明
@@ -151,12 +151,12 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
 **Lean 要求：中等至进阶。**
 
 1. **论文或标准模型套件（`Papers/<Slug>/`）。**
-   - 提交单篇已发表论文或单个标准化学模型的自包含零 `sorry` 形式化（可参考近期合入的 [`Papers/NH3SynthesisMechanisms/README.md`](../../Papers/NH3SynthesisMechanisms/README.md)）。
+   - 提交单篇已发表论文或单个标准化学模型的自包含零 `sorry` 形式化（可参考近期合入的 `Papers/NH3SynthesisMechanisms/README.md`）。
    - 提供独立的 `Papers/<Slug>/Statement.lean`（并在 [`scripts/statement_hashes.json`](../../scripts/statement_hashes.json) 中登记 SHA-256 哈希锁）以及 `README.md`，逐条映射来源定理与 Lean 声明，并直说**未**形式化的部分。
 2. **前沿猜想（`Conjectures/`）。**
-   - 提交文献中确实未解决的开放问题（`status: statement_audited`，附一手文献与独立语义审查记录），或证明/反驳已有开放目标，例如 [`Conjectures/SquareLatticeSAW.lean`](../../Conjectures/SquareLatticeSAW.lean)（`CONJ-SquareLatticeSAW`）。
+   - 提交文献中确实未解决的开放问题（`status: statement_audited`，附一手文献与独立语义审查记录），或证明/反驳已有开放目标，例如 `Conjectures/SquareLatticeSAW.lean`（`CONJ-SquareLatticeSAW`）。
 3. **Comparator 挑战（`ComparatorChallenges/`）。**
-   - 在不改动哈希锁定陈述文件的前提下，为 [`ComparatorChallenges/`](../../ComparatorChallenges/README.zh-CN.md) 中 **7 个开放 `statement_audited` 目标**（Brillouin 驻值性、Coulson–Rushbrooke 配对、Flory–Huggins 旋节线、Gale–Nikaido 单射性、Nernst–Planck 平衡、一维 Ising 关联、Onsager 倒易性）任一目标提供独立的最小导入重新证明。
+   - 在不改动哈希锁定陈述文件的前提下，为 `ComparatorChallenges/` 中 **7 个开放 `statement_audited` 目标**（Brillouin 驻值性、Coulson–Rushbrooke 配对、Flory–Huggins 旋节线、Gale–Nikaido 单射性、Nernst–Planck 平衡、一维 Ising 关联、Onsager 倒易性）任一目标提供独立的最小导入重新证明。
 
 ### 两阶段探索模式
 

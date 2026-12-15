@@ -41,7 +41,7 @@ FormalChem 旨在与 Lean 4 科学生态互操作，而不是把它切碎；同�
 | 上游 | 许可 | 状态 |
 |---|---|---|
 | [`leanprover-community/mathlib4`](https://github.com/leanprover-community/mathlib4) `v4.36.0` | Apache-2.0 | 固定基础；commit SHA 见 `lake-manifest.json`，预编译 oleans 经 `lake exe cache get` 获取 |
-| `openai/math` 与 `BitMiracle-AI/detailed-balance-gac` 的持久性（persistence）模块 | Apache-2.0 | 在 [`vendor/openai-math-persistence/`](../../vendor/openai-math-persistence/ATTRIBUTION.md) 中按固定 commit SHA vendored；作为 `GACPersistence` 独立编译并被 CI 扫描；内核审计经由 `M1-B2` 登记的声明到达它 |
+| `openai/math` 与 `BitMiracle-AI/detailed-balance-gac` 的持久性（persistence）模块 | Apache-2.0 | 在 `vendor/openai-math-persistence/` 中按固定 commit SHA vendored；作为 `GACPersistence` 独立编译并被 CI 扫描；内核审计经由 `M1-B2` 登记的声明到达它 |
 
 除此之外没有依赖。下文提到的其他项目均为**待评估**，描述依据其自身公开仓库。
 
@@ -121,9 +121,9 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 猜想本身是关于有限质量作用网络、正速率、存在复平衡稳态，并对任意正初态量化的；结论中的相容类由该初态决定，用于证明的复平衡见证不必与它同类。该设定之外的问题——非弱可逆或非质量作用速率律、非复平衡网络、其他持久性概念——是**各自独立的推广问题**，不是同一陈述的未证情形；每一个都需要先给出精确命题，才谈得上任何状态断言。
 
-已登记的猜想由 [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../../Papers/ComplexBalancedGAC/ComparatorAdapter.lean) 证明，该适配器消解的是 [`Conjectures/ComplexBalancedGAC.lean`](../../Conjectures/ComplexBalancedGAC.lean) 中的陈述。超出其假设的推广各自属于候选问题：其中没有任何一项是已登记目标，此处也不对它们作任何主张。
+已登记的猜想由 `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` 证明，该适配器消解的是 `Conjectures/ComplexBalancedGAC.lean` 中的陈述。超出其假设的推广各自属于候选问题：其中没有任何一项是已登记目标，此处也不对它们作任何主张。
 
-其他域的候选开放问题见 [`Conjectures/README.zh-CN.md`](../../Conjectures/README.zh-CN.md)，并明确说明：清单条目是构想，不是关于文献的已验证判断。
+其他域的候选开放问题见 `Conjectures/README.zh-CN.md`，并明确说明：清单条目是构想，不是关于文献的已验证判断。
 
 ---
 
@@ -199,5 +199,5 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 1. 先确定你走哪条路：**地基**（已知但尚未在本仓形式化的定理，或待建的核心模块）还是**问题**（经一手文献核验的真正开放问题）。两者对应不同的目录类型与完成标准，见 [`docs/zh-CN/CONTRIBUTING.md`](CONTRIBUTING.md#两条参与路径地基与问题)。
 2. 阅读 [`docs/zh-CN/CONTRIBUTING.md`](CONTRIBUTING.md)、[`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md) 与 [`docs/zh-CN/architecture.md`](architecture.md)。
 3. 在 [`docs/zh-CN/domains/README.md`](domains/README.md) 中确认所属域，以及它已覆盖什么、[`catalog/domains/`](../../catalog/README.md) 中仍有哪些待认领目标。
-4. 对开放问题，先查 [`Conjectures/README.zh-CN.md`](../../Conjectures/README.zh-CN.md)；可能已有经审查的陈述覆盖它。
+4. 对开放问题，先查 `Conjectures/README.zh-CN.md`；可能已有经审查的陈述覆盖它。
 5. 对核心模块，先开提案，写明目标域与 `ModelAssumptions` 边界，再开始证明。先议定陈述，比事后返工一个证明便宜。

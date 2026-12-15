@@ -64,10 +64,14 @@ this repository's [`formalization.yaml`](formalization.yaml), every one in the `
 axiom profile. Combined with `chemlib` (126 proved entries / 2,300 theorems), the audited core
 stack holds **503 proved entries across 9,961 kernel-verified theorems**.
 
-The accompanying papers, frontier open conjectures and comparator challenges — together with their
-own `formalization.yaml` and per-entry audit records — now live in the companion repository
-[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research). The split is
-recorded and frozen by the `SA-MIGRATION-RESEARCH-v1` record in
+The accompanying papers, frontier open conjectures and comparator challenges — the 31 transferred
+`paper`/`conjecture`/`comparator` catalog entries — now live in the companion repository
+[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research), which carries
+their own `formalization.yaml`, their own 19-file statement lock with a dedicated checking script
+(its own `scripts/check_statement_hashes.py`), and a frozen `docs/AUDIT_ARCHIVE.md` archive of the
+53 historical per-entry audit records. This core library's CI (`.github/workflows/ci.yml`,
+`scripts/verify_axioms.sh`) covers only `FormalChem.*`; the companion repository is checked by its
+own tooling. The split is recorded and frozen here by the `SA-MIGRATION-RESEARCH-v1` record in
 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md), which retains the full audit history of every
 transferred entry verbatim.
 

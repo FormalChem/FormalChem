@@ -61,6 +61,6 @@
 
 **为什么是 Apache-2.0？** 与 Mathlib 及更广的 Lean 4 科学生态兼容，对学术与商业复用都不设障碍。
 
-**vendored 代码如何署名？** `vendor/openai-math-persistence/` 记录了两个上游修订、Apache-2.0 许可证、逐文件源码映射，以及为固定工具链所做的本地改动，见 [`ATTRIBUTION.md`](../../vendor/openai-math-persistence/ATTRIBUTION.md)。
+**vendored 代码如何署名？** `vendor/openai-math-persistence/` 记录了两个上游修订、Apache-2.0 许可证、逐文件源码映射，以及为固定工具链所做的本地改动，见 `ATTRIBUTION.md`。
 
 **如何引用 FormalChem？** 使用 [`CITATION.cff`](../../CITATION.cff)，或引用 [`docs/zh-CN/PAPERS.md`](PAPERS.md) 中各篇伴随论文的永久 Zenodo DOI。若某条结论对你的论证关键，请连模块名与定理名一起引用，以便核对。

@@ -54,9 +54,11 @@
 全部为 `standard_only` 公理档位。与 `chemlib`（126 条 proved / 2,300 条定理）合计，审计核心栈共持有
 **503 条 proved 条目、9,961 条内核验证定理**。
 
-伴随论文、前沿公开猜想与经典硬定理挑战——连同其各自的 `formalization.yaml` 与逐条审计记录——现已迁入伴随仓库
-[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)。此次拆分由
-[`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) 中的 `SA-MIGRATION-RESEARCH-v1` 记录登记并冻结，
+伴随论文、前沿公开猜想与经典硬定理挑战——31 条迁出的 `paper`/`conjecture`/`comparator` 目录条目——现已迁入伴随仓库
+[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)，该仓自带独立的 `formalization.yaml`、
+19 项陈述哈希锁及其专用核验脚本（`scripts/check_statement_hashes.py`），并以 `docs/AUDIT_ARCHIVE.md` 冻结 53 条历史逐条审计记录。
+本核心库的 CI（`.github/workflows/ci.yml`、`scripts/verify_axioms.sh`）只覆盖 `FormalChem.*`；伴随仓库由其自身工具链核验。
+此次拆分由 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) 中的 `SA-MIGRATION-RESEARCH-v1` 记录登记并冻结，
 该记录逐字保留全部被迁出条目的审计历史。
 
 诚实透明是设计规则而非口号：双盲语义审计台账 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)
