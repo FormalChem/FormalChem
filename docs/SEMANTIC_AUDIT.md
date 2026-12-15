@@ -2,7 +2,7 @@
 
 > 中文版： [`zh-CN/SEMANTIC_AUDIT.md`](zh-CN/SEMANTIC_AUDIT.md)。英文页为准；两页在同一次提交内维护。
 
-Lean's kernel verifies that a proof inhabits a type; it cannot verify that the type faithfully represents the intended chemistry or physics. This registry is FormalChem's public, append-only record of independent dual-model semantic audits for `proved` entries in [`formalization.yaml`](../formalization.yaml), complementing the kernel audit described in [`verification.md`](verification.md) and the integrity policy in [`AI-POLICY.md`](../AI-POLICY.md).
+Lean's kernel verifies that a proof inhabits a type; it cannot verify that the type faithfully represents the intended chemistry or physics. This registry is FormalChem's public, append-only record of independent dual-model semantic audits for `proved` entries in [`formalization.yaml`](../formalization.yaml), complementing the kernel audit described in [`verification.md`](verification.md) and the integrity policy in [`AI-POLICY.md`](AI-POLICY.md).
 
 ## Architecture, Versioning, and Staleness Rules
 

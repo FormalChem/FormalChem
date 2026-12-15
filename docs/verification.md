@@ -2,7 +2,7 @@
 
 > 中文版： [`zh-CN/verification.md`](zh-CN/verification.md)。英文页为准；两页在同一次提交内维护。
 
-The build and every machine check described here are reproducible from a clean checkout with the commands below; the independent semantic reviews behind the `proved` entries are a separate layer tracked in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) (with 160 of 525 `proved` entries audited there and the remaining 365 `proved` entries pending / 待核定; see below). This page explains what the checks establish, what they do not, and how to diagnose a failure.
+The build and every machine check described here are reproducible from a clean checkout with the commands below; the independent semantic reviews behind the `proved` entries are a separate layer tracked in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) (all **377 / 377 = 100.0%** core `proved` entries in this repository are currently audited: **173** `verified_faithful`, **204** `verified_with_caveats`, **0** `needs_revision`, **0** unaudited, **0** `stale`; see below). This page explains what the checks establish, what they do not, and how to diagnose a failure.
 
 ## Prerequisites
 
@@ -65,7 +65,7 @@ The self-test writes only to a temporary directory and does not need the reposit
 
 Kernel verification checks that a proof inhabits a type. It says nothing about whether the *type* is the intended chemistry. A vacuous definition, an over-strong hypothesis that no physical system satisfies, or a statement that inverts a sign will all pass the kernel happily.
 
-That gap is meant to be closed by semantic audit, not by tooling: every statement, every assumption structure and every reading of the source literature is to be reviewed independently, and the record is a required catalog field for `statement_audited` entries. For `proved` entries, published dual-model independent semantic audit records live in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) (in its `0bedb18d` snapshot, **160 / 525 = 30.5%** `proved` entries covering **3,650 / 11,026 = 33.1%** registered declarations are audited with **0 `stale`**: **146 / 160 = 91.3%** `current` passing [**73** `verified_faithful` and **73** `verified_with_caveats`], **14** `needs_revision` documentation/catalog/docstring catches with 0 broken Lean proofs, and **15** preserved historical `superseded` `v1` records; the Priority / High-Impact Baseline remains **39 / 39 = 100.0%** passing, with **14 / 14 (100.0%)** `proved` `conjecture` suites and **7 / 7 (100.0%)** `paper` suites audited); the remaining **365** unaudited `proved` entries (364 `core_library` + 1 `comparator`) remain pending (待核定). See [`AI-POLICY.md`](AI-POLICY.md). When reading a result, treat the assumption structure as part of the theorem—a theorem in `M3-Marcus` is a theorem about the diabatic zero-coupling model, not about electron transfer in general.
+That gap is meant to be closed by semantic audit, not by tooling: every statement, every assumption structure and every reading of the source literature is to be reviewed independently, and the record is a required catalog field for `statement_audited` entries. For `proved` entries, published dual-model independent semantic audit records live in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md): in the current post-split core catalog, all **377 / 377 (100.0%)** `core_library` `proved` entries (covering all **7,661** registered declarations) carry current independent dual-model semantic audits with **0 `stale`** (**173** `verified_faithful`, **204** `verified_with_caveats`, **0** `needs_revision`, **0** unaudited), alongside **127** `chemlib`-transferred records and **23** frozen research-transferred records archived in the same ledger (for historical context, an earlier pre-split `0bedb18d` snapshot covered 160 / 525 entries before full-catalog auditing and the repository split). See [`AI-POLICY.md`](AI-POLICY.md). When reading a result, treat the assumption structure as part of the theorem—a theorem in `M3-Marcus` is a theorem about the diabatic zero-coupling model, not about electron transfer in general.
 
 ## Diagnosing failures
 
@@ -92,8 +92,8 @@ Because the checks fail closed, a partial state—half-edited catalog, half-edit
 
 ```bash
 scripts/verify_axioms.sh --profile standard_only \
-  FormalChem.Thermodynamics.GibbsPhaseRule \
-  FormalChem.Thermodynamics.GibbsPhaseRule.gibbs_phase_rule_add
+  FormalChem.Thermodynamics.Thermochemistry \
+  FormalChem.Thermodynamics.Thermochemistry.hess_sum
 ```
 
 Pass `--profile megatheorems` for an entry that legitimately depends on a registered axiom, and `--check-statement` to audit a statement file whose proof is elsewhere. Module and declaration names must be valid Lean identifiers; the script validates them before interpolating anything into Lean source, so a malformed name is rejected rather than compiled.
