@@ -18,9 +18,6 @@ body:
       options:
         - Incubation module (FormalChem/)
         - Promotion candidate for FormalChem/chemlib (FormalChem/ -> Chemlib/)
-        - Paper formalization (Papers/)
-        - Conjecture statement (Conjectures/)
-        - Comparator challenge (ComparatorChallenges/)
     validations:
       required: true
 

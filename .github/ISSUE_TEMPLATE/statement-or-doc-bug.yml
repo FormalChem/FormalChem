@@ -19,9 +19,6 @@ body:
       description: Select the repository area or track where the issue occurs.
       options:
         - Incubation module (FormalChem/)
-        - Paper formalization (Papers/)
-        - Conjecture statement (Conjectures/)
-        - Comparator challenge (ComparatorChallenges/)
         - Promotion candidate / sync with FormalChem/chemlib
         - Governance, roadmap, or review rubrics (roadmap/, review/, root configs)
         - Documentation or registry (docs/, catalog/, formalization.yaml)

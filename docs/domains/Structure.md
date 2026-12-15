@@ -3,17 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Structure:begin -->
-25 proved entries; 693 kernel-verified theorems; 1 statement-audited entries carrying 2 audited declarations in the `Structure` namespace.
+22 proved entries; 445 kernel-verified theorems in the `Structure` namespace.
 <!-- generated:domain-summary:Structure:end -->
 
 <!-- generated:domain-table:Structure:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-Stereochemistry` | `FormalChem/Structure/Stereochemistry.lean` | 12 | 0 | Handedness from the oriented volume of four ligand positions, permutation parity effects, and orbits of a finite point group acting on the four sites |
-| `Conjecture-Mohar-MedianEigenvalues` | `Conjectures/Mohar` | 64 | 0 | Mohar's median eigenvalue conjecture $\lvert\lambda_h\rvert, \lvert\lambda_\ell\rvert \le \sqrt{d-1}$ for every maximum degree $d \ge 2$; disproofs of the average-degree relaxation, disconnected and connected; strict gaps below $\sqrt{6}$, $\sqrt{10}$ and $\sqrt{3}$; structural bounds and a moment no-go theorem toward the $\pm\sqrt{2}$ threshold |
-| `Conjecture-LJ8-GlobalOptimality` | `Conjectures/LJ8GlobalMin` | 78 | 0 | Conditional global-uniqueness assembly for the 3D untruncated eight-particle Lennard-Jones cluster, with certificate-soundness, separation, sparse-graph exclusion and local-rigidity lemmas |
-| `Conjecture-2DLJ5to7-GlobalOptimality` | `Conjectures/MorseAnd2DLJ` | 106 | 0 | Conditional global-optimality assembly and rigidity/separation lemmas for planar untruncated Lennard-Jones clusters ($N = 5, 6, 7$) and Morse clusters ($N = 4, 8$) |
-| `CMP-CoulsonRushbrooke` | `ComparatorChallenges/CoulsonRushbrooke.lean` | 0 | 2 | `statement_audited`. Coulson–Rushbrooke pairing: for a bipartite Hückel matrix with zero diagonal blocks and nonnegative inter-part bond orders, $P(-\lambda) = (-1)^{p+q}P(\lambda)$, and every eigenvalue $\lambda$ is mirrored by $-\lambda$ |
 | `M4-W8-CayleyPrufer` | `FormalChem/Structure/CayleyPrufer.lean` | 16 | 0 | Cayley formula and Prufer sequences for trees |
 | `M4-W8-WienerIndex` | `FormalChem/Structure/WienerIndex.lean` | 16 | 0 | Wiener index of trees and extremal values |
 | `M4-W9-PolyaEnumeration` | `FormalChem/Structure/PolyaEnumeration.lean` | 16 | 0 | Polya enumeration theorem and cycle index polynomials |
@@ -41,6 +37,6 @@
 
 *Assumptions (Mohar suite).* Graphs are finite, simple and nonempty; median eigenvalues are taken at the middle indices of the adjacency spectrum, for even order the two median indices differ while the eigenvalues themselves may coincide. The general result is unconditional in the maximum degree $d \ge 2$; the $d = 11$ gap is conditional on `¬ HasProjectivePlane 10`, an explicit hypothesis restating the Lam–Thiel–Swiercz non-existence result rather than an axiom. The moment theorem uses a stored moment tuple that the companion manuscript reports for a $78$-vertex graph of girth six: for each tail $x > \sqrt{2}$ or $x < -\sqrt{2}$ there is a positive rational matching measure supported in $(-4,4]$ with tail mass above $1/2$—ten rational support points, matching normalized moments of orders $0$–$8$, and mass $1/78$ at $4$—and consequently every real polynomial of degree at most eight that majorizes the chosen tail's indicator on those rational points has moment-weighted value above $1/2$. It is not a claim that the $\pm\sqrt{2}$ threshold is false. The suite is `kind: conjecture`, a conjecture-track entry, and its status is `proved`: a verified proof of the registered statement. The registry does not record whether the target was open when it was first registered. Its statement files are **not** covered by `scripts/statement_hashes.json`: the lock's four patterns are `Conjectures/*.lean`, `Conjectures/*/Statement.lean`, `ComparatorChallenges/*.lean` and `Papers/*/Statement.lean`, none of which matches a file under `Conjectures/Mohar/`.
 
-*Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into [`ChemPaperLib/`](https://github.com/FormalChem/FormalChem/tree/v0.4.0/ChemPaperLib); the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../../catalog/README.md)). In the Mohar suite, the Conjecture 6.2 threshold at girth 6 remains open beyond the degree-≤8 obstruction. See also [`Conjectures/README.md`](../../Conjectures/README.md).
+*Remaining catalog targets.* **None.** Every Version 1 catalog module in this domain has graduated into [`ChemPaperLib/`](https://github.com/FormalChem/FormalChem/tree/v0.4.0/ChemPaperLib); the Version 1 foundation catalog is closed across all 20 domains (see [`catalog/README.md`](../../catalog/README.md)). In the Mohar suite, the Conjecture 6.2 threshold at girth 6 remains open beyond the degree-≤8 obstruction. See also `Conjectures/README.md`.
 
 ---

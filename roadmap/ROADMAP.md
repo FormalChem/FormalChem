@@ -40,7 +40,7 @@ The following requirements govern new dependencies and claims of upstream verifi
 | Upstream | License | Status |
 |---|---|---|
 | [`leanprover-community/mathlib4`](https://github.com/leanprover-community/mathlib4) `v4.36.0` | Apache-2.0 | Pinned foundation; commit SHA in `lake-manifest.json`, precompiled oleans via `lake exe cache get` |
-| `openai/math` and `BitMiracle-AI/detailed-balance-gac` persistence modules | Apache-2.0 | Vendored at pinned commit SHAs in [`vendor/openai-math-persistence/`](../vendor/openai-math-persistence/ATTRIBUTION.md); independently compiled as `GACPersistence` and scanned by CI; the kernel audit reaches it through the declarations `M1-B2` registers |
+| `openai/math` and `BitMiracle-AI/detailed-balance-gac` persistence modules | Apache-2.0 | Vendored (as `GACPersistence`) in the companion repository `FormalChem/FormalChem-Research`, where the papers that use it now live; not part of this core library |
 
 Nothing else is a dependency. Every other project named below is **tracked for evaluation** and is described according to what its own public repository reports.
 
@@ -119,9 +119,9 @@ Coverage is now a matter of depth rather than breadth. What each domain still le
 
 The complex-balanced global attractor conjecture is verified here for three stated hypothesis sets: the single-linkage-class case (Anderson 2011), the Wiuf (2026) hypothesis set, and a general complex-balanced statement that assumes only positive rates, a positive complex-balanced witness and a positive initial state. The conjecture itself is about finite mass-action networks with positive rates and a complex-balanced steady state, quantified over any positive initial state; the compatibility class in the conclusion is the one that initial state determines, and the complex-balanced witness used to discharge the hypothesis need not lie in it. Questions outside that setting—non-weakly-reversible or non-mass-action rate laws, non-complex-balanced networks, other persistence notions—are separate generalization problems, not unproved cases of the same statement; each would need its own precise claim before any status could be asserted.
 
-The registered conjecture is proved through [`Papers/ComplexBalancedGAC/ComparatorAdapter.lean`](../Papers/ComplexBalancedGAC/ComparatorAdapter.lean), which discharges the statement in [`Conjectures/ComplexBalancedGAC.lean`](../Conjectures/ComplexBalancedGAC.lean). Extensions beyond its hypotheses are separate candidate problems; none of them is a registered target, and nothing is claimed about them here.
+The registered conjecture is proved in the companion repository `FormalChem/FormalChem-Research` (suite `Papers/ComplexBalancedGAC`, discharging `Conjectures/ComplexBalancedGAC.lean`). Extensions beyond its hypotheses are separate candidate problems; none of them is a registered target, and nothing is claimed about them here.
 
-Candidate open problems across other domains are catalogued in [`Conjectures/README.md`](../Conjectures/README.md), with the explicit caveat that a backlog item is an idea, not a verified claim about the literature.
+Candidate open problems across other domains are catalogued in `FormalChem/FormalChem-Research`, with the explicit caveat that a backlog item is an idea, not a verified claim about the literature.
 
 ---
 
@@ -197,5 +197,5 @@ Beyond the core proof library, ecosystem tooling and documentation are organised
 1. Decide which path you are on: **foundation** (a known theorem not yet formalized here, or a core module still to be built) or **problem** (a genuinely open question verified against primary literature). The two carry different catalog kinds and different completion criteria; see the two-path table in [`start.md`](../start.md#3-choosing-and-claiming-work).
 2. Read [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`AI-POLICY.md`](../docs/AI-POLICY.md) and [`docs/architecture.md`](../docs/architecture.md).
 3. Identify the domain in [`docs/domains/README.md`](../docs/domains/README.md)—including what it already covers and which gaps remain in [`catalog/domains/`](../catalog/README.md).
-4. For an open problem, check [`Conjectures/README.md`](../Conjectures/README.md) before drafting; an existing audited statement may already cover it.
+4. For an open problem, work in the companion repository `FormalChem/FormalChem-Research`; an existing audited statement there may already cover it.
 5. For a core module, open a proposal naming the target domain and stating the `ModelAssumptions` boundary before any proof work begins. A statement agreed first is cheaper than a proof that has to be re-targeted.

@@ -21,6 +21,13 @@ URL = "https://github.com/FormalChem/chemlib.git"
 INFRA = "SA-INFRA-Premises"
 VERDICTS = ("verified_faithful", "verified_with_caveats", "needs_revision")
 BLOCK = re.compile(rb"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
+# Frozen pre-split commit and its exact YAML-block count. These are hard-coded
+# (symmetric with BASE / 319) so the companion-repo split cannot be moved, and the
+# legitimate transferred set is always derived from the frozen catalog, never
+# trusted from the appended migration block itself.
+RESEARCH_BASE = "0839c4c5d7c4f2a8b8de4ff043fd7e34eef76fc5"
+RESEARCH_HISTORY_LEN = 793
+RESEARCH_PREFIXES = ("Papers/", "Conjectures/", "ComparatorChallenges/")
 
 
 def require(ok, message):
@@ -54,6 +61,15 @@ def ancestor(repo, older, newer):
 
 
 @lru_cache(None)
+def is_ancestor(repo, older, newer):
+    """Boolean ancestor test, used where a false answer is a normal state, not a fault."""
+    if older == newer:
+        return True
+    return subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", older, newer],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
+@lru_cache(None)
 def changed(repo, start, end):
     if start is None or start == end:
         return set()
@@ -68,7 +84,16 @@ def latest(blocks):
         match = re.fullmatch(r"(SA-.+)-v([1-9]\d*)", rid)
         require(match and rid not in seen, f"invalid or duplicate record {rid}")
         seen.add(rid)
-        key = row["entry_id"] or match[1]
+        entry_id = row["entry_id"]
+        # A directory record's identity must be internally consistent: its
+        # record_id is `SA-<entry_id>-vN`. Infrastructure records keep an empty
+        # entry_id and their own key. This stops a record for one entry from
+        # masquerading as a later version of another (e.g. `SA-M1-A1-v5` claiming
+        # `entry_id: M5-W20-KamkeComparison`). Every frozen historical block obeys
+        # this, so the rule is enforced for all blocks alike.
+        if entry_id:
+            require(match[1] == "SA-" + entry_id, f"mismatched record identity: {rid}")
+        key = entry_id or match[1]
         version = int(match[2])
         require((key, version) not in versions, f"ambiguous version: {rid}")
         versions.add((key, version))
@@ -147,6 +172,8 @@ def check_audit(root, entries, kernel):
     require(len(history) == 319 and blocks[:len(history)] == history and
             blocks == BLOCK.findall((root / MIRROR).read_bytes()), "changed bilingual audit history")
     original = latest(history)
+    research = None
+    tail = []
     # Only the uncommitted migration and its single source commit may lack
     # SA-MIGRATION-v05. Never infer a historical pin from a later HEAD.
     if blocks == history:
@@ -169,7 +196,83 @@ def check_audit(root, entries, kernel):
         ancestor(root, first, head)
         require(git(root, "rev-parse", first + "^").decode().strip() == BASE, "wrong migration base")
         require(re.fullmatch("[a-f0-9]{40}", up_first), "invalid migration upstream")
-        rows = latest(history + blocks[len(history) + 1:])
+        # The research split inserts exactly one migration record at the pinned
+        # index RESEARCH_HISTORY_LEN (the 794th YAML block). Its position is fixed,
+        # never "last", so later legitimate entry audits can be appended after it
+        # and a movable or duplicated block can never be trusted. Once HEAD is past
+        # the frozen base the record is mandatory: deleting any audit block would
+        # otherwise silently drop the repository back into pre-split mode.
+        pre_research = None
+        split_required = head != RESEARCH_BASE and is_ancestor(root, RESEARCH_BASE, head)
+        require(not split_required or len(blocks) > RESEARCH_HISTORY_LEN,
+                "missing SA-MIGRATION-RESEARCH-v1")
+        if len(blocks) > RESEARCH_HISTORY_LEN:
+            research = yaml.load(blocks[RESEARCH_HISTORY_LEN], Loader=Loader)
+            require(research.get("record_id") == "SA-MIGRATION-RESEARCH-v1",
+                    "expected SA-MIGRATION-RESEARCH-v1 at the pinned position")
+            pre_research = BLOCK.findall(blob(root, RESEARCH_BASE, REGISTRY))
+            require(len(pre_research) == RESEARCH_HISTORY_LEN,
+                    "wrong pre-research audit history length")
+            require(blocks[:RESEARCH_HISTORY_LEN] == pre_research,
+                    "changed pre-research audit history")
+            tail = blocks[RESEARCH_HISTORY_LEN + 1:]
+        else:
+            tail = []
+        rows = latest(history + blocks[len(history) + 1:RESEARCH_HISTORY_LEN] + tail)
+
+    # The companion-repo split transfers a fixed set of accompanying papers,
+    # frontier conjectures and comparator challenges out of the working tree while
+    # retaining their full audit history above. The legitimate set is derived from
+    # the frozen pre-split catalog by path; the appended migration block is only
+    # ever compared against that derivation, never trusted to define it, so a core
+    # `FormalChem/` entry can never be smuggled into the transfer list.
+    TRANSFERRED = set()
+    research_source = None
+    if research is not None:
+        require(research.get("migrated_to_repo") == "FormalChem/FormalChem-Research",
+                "invalid research migration target")
+        require(research.get("source_commit") == RESEARCH_BASE, "wrong research source commit")
+        research_source = RESEARCH_BASE
+        ancestor(root, first, research_source)
+        ancestor(root, research_source, head)
+
+        # Independently derive the legitimate transferred set from the frozen
+        # pre-split catalog by path prefix.
+        pre_catalog = catalog(RESEARCH_BASE)
+        expected_transferred = {eid for eid, entry in pre_catalog.items()
+                                if entry["path"].startswith(RESEARCH_PREFIXES)}
+        require(len(expected_transferred) == 31, "wrong transferred entry count")
+        require(not any(pre_catalog[eid]["path"].startswith("FormalChem/")
+                        for eid in expected_transferred),
+                "transferred set contains a core entry")
+        listed = research.get("transferred_entries")
+        require(isinstance(listed, list) and len(set(listed)) == len(listed),
+                "research transferred-entry list malformed")
+        require(set(listed) == expected_transferred, "research transferred-entry set mismatch")
+        require(not (expected_transferred & catalog(head).keys()),
+                "transferred entry present in the head catalog")
+        require(not (expected_transferred & entries.keys()),
+                "transferred entry present in the working registry")
+
+        # Independently derive the audited / unaudited partition from the frozen
+        # pre-split history, not from the migration block's own claim.
+        pre_rows = latest(pre_research[:len(history)] + pre_research[len(history) + 1:])
+        audited = expected_transferred & pre_rows.keys()
+        transferred_records = research.get("transferred_records", [])
+        require(isinstance(transferred_records, list) and
+                len(transferred_records) == len(audited) and
+                set(transferred_records) == {pre_rows[k]["record_id"] for k in audited},
+                "research transferred-record set mismatch")
+        unaudited = expected_transferred - audited
+        unaudited_listed = research.get("unaudited_transferred_entries", [])
+        require(isinstance(unaudited_listed, list) and
+                len(unaudited_listed) == len(unaudited) and
+                set(unaudited_listed) == unaudited, "research unaudited set mismatch")
+
+        require(hashlib.sha256(blob(root, RESEARCH_BASE,
+                "scripts/statement_hashes.json")).hexdigest() ==
+                research.get("statement_locks_before_sha256"), "research statement-lock drift")
+        TRANSFERRED = expected_transferred
 
     before = blob(root, BASE, MANIFEST)
     after = blob(root, first, MANIFEST)
@@ -212,6 +315,22 @@ def check_audit(root, entries, kernel):
                 set(migration["migrated_records"]) == {original[k]["record_id"] for k in moved},
                 "wrong upstream audit transfer")
 
+    # Records appended after the pinned migration block must never shadow an entry
+    # that has left this repository: neither a transferred research entry nor an
+    # upstream chemlib entry may gain a later local record. Their representative row
+    # is frozen to the pre-split history and is re-checked here for exact equality.
+    for block in tail:
+        record = yaml.load(block, Loader=Loader)
+        record_id = record.get("record_id") or ""
+        entry_id = record.get("entry_id")
+        match = re.fullmatch(r"(SA-.+)-v[1-9]\d*", record_id)
+        key = entry_id if entry_id else (match[1] if match else record_id)
+        require(key not in TRANSFERRED and key not in moved and entry_id not in TRANSFERRED,
+                "appended audit record shadows a transferred or upstream entry")
+    for key in TRANSFERRED:
+        require(rows.get(key) == pre_rows.get(key),
+                "transferred audit row drifted from frozen history")
+
     @lru_cache(None)
     def phase_one(rev, path):
         target = replay.paths.get(path, {})
@@ -227,19 +346,27 @@ def check_audit(root, entries, kernel):
         return remote, dest
 
     @lru_cache(None)
-    def unchanged(remote, path, rev):
-        repo, end = (upstream, current) if remote else (root, head if first else None)
-        require(path not in changed(repo, rev, end) and
-                blob(repo, end, path) == (repo / path).read_bytes(),
-                f"stale watched file: {path}")
+    def unchanged(remote, path, rev, end=None, worktree=True):
+        repo, default_end = (upstream, current) if remote else (root, head if first else None)
+        end = default_end if end is None else end
+        stale = path in changed(repo, rev, end)
+        if worktree:
+            stale = stale or blob(repo, end, path) != (repo / path).read_bytes()
+        require(not stale, f"stale watched file: {path}")
 
     # A lock change alone must never authorize a different migration.
     # This includes the previously unaudited NH3SynthesisDeepTheory statement.
     lock = "scripts/statement_hashes.json"
     old_locks = json.loads(blob(root, BASE, lock))
     migrated_locks = json.loads(blob(root, first, lock))
+    # The 19 frozen statement locks all cover transferred research statements. After
+    # the split they leave the working tree, so their continued presence is bound to
+    # the frozen pre-split commit (and its hash, via the research record) rather than
+    # to the now-empty working-tree lock.
+    frozen_locks = (json.loads(blob(root, research_source, lock)) if research_source
+                    else json.loads((root / lock).read_bytes()))
     require(len(old_locks) == 19 and old_locks.keys() == migrated_locks.keys()
-            and old_locks.keys() <= json.loads((root / lock).read_bytes()).keys(),
+            and old_locks.keys() <= frozen_locks.keys(),
             "missing statement lock")
     for path in old_locks:
         phase_one(BASE, path)
@@ -265,6 +392,7 @@ def check_audit(root, entries, kernel):
         require(paths and len(set(paths)) == len(paths) and
                 all(not Path(p).is_absolute() and ".." not in Path(p).parts for p in paths),
                 f"invalid watch set: {key}")
+        transferred = key in TRANSFERRED
         if rev in origins:
             # Branch A. The audited blobs predate the split. Phase I always
             # uses the two migration snapshots, even after dependency updates.
@@ -282,7 +410,14 @@ def check_audit(root, entries, kernel):
                 check_entry((core if key in moved else local)[key], module, names)
             for path in paths:
                 remote, dest = phase_one(rev, path)
-                unchanged(remote, dest, up_first if remote else first)
+                # A transferred entry's own (local) watched file is frozen through the
+                # pre-split commit and has left the working tree, so no working-tree
+                # comparison is made. Any upstream file it watches still exists and is
+                # checked normally against the chemlib pin.
+                if transferred and not remote:
+                    unchanged(remote, dest, first, research_source, False)
+                else:
+                    unchanged(remote, dest, up_first if remote else first)
         else:
             # Branch B. A refreshed audit starts at its own commit and reads
             # the upstream revision from that commit, never the migration pin.
@@ -295,14 +430,25 @@ def check_audit(root, entries, kernel):
             up_rev = upstream_rev(blob(root, rev, MANIFEST))
             for path in paths:
                 remote = path.startswith("Chemlib/")
-                unchanged(remote, path, up_rev if remote else rev)
+                if transferred and not remote:
+                    unchanged(remote, path, rev, research_source, False)
+                else:
+                    unchanged(remote, path, up_rev if remote else rev)
             post += 1
         if key not in moved:
-            if first:
-                check_entry(catalog(head)[key], module, names)
-            check_entry(entries[key], module, names)
-    print(f"Audit: {len(moved)} transferred, {len(rows)-len(moved)} local, "
-          f"{post} post-migration, 0 stale" + ("" if migration else " (pre-audit staging)"))
+            if transferred:
+                # Verified against the frozen pre-split catalog, never the pruned
+                # working tree the entry has left.
+                check_entry(catalog(research_source)[key], module, names)
+            else:
+                if first:
+                    check_entry(catalog(head)[key], module, names)
+                check_entry(entries[key], module, names)
+    research_count = len(TRANSFERRED & rows.keys())
+    local_count = len(rows) - len(moved) - research_count
+    print(f"Audit: {len(moved)} chemlib-transferred, {research_count} research-transferred, "
+          f"{local_count} local, {post} post-migration, 0 stale"
+          + ("" if migration else " (pre-audit staging)"))
 
 
 PREMISES = r"""

@@ -33,12 +33,11 @@ protected_paths = [
   "lakefile.toml",
   "lake-manifest.json",
   "lean-toolchain",
-  "Conjectures/*.lean",
-  "Conjectures/*/Statement.lean",
-  "ComparatorChallenges/*.lean",
-  "Papers/*/Statement.lean",
 ]
-dual_blind_required_for = ["Chemlib", "Papers", "Conjectures"]
+# Papers/Conjectures/ComparatorChallenges statement freezing is governed in the
+# FormalChem-Research companion repository; this core library protects only its
+# own governance, build, and catalog surface.
+dual_blind_required_for = ["Chemlib"]
 
 [repository]
 name = "FormalChem"
@@ -52,8 +51,11 @@ lean_toolchain_file = "lean-toolchain"
 [layers]
 upstream_core_repo = "FormalChem/chemlib"
 stable_core = "Chemlib"
-incubation_core = "FormalChem"
-frontier_tracks = ["Papers", "Conjectures", "ComparatorChallenges"]
+core_library = "FormalChem"
+# Companion research tracks (accompanying papers, open frontier conjectures, and
+# comparator hard-theorem challenges) now live in the FormalChem-Research repository.
+companion_research_repo = "FormalChem-Research"
+frontier_tracks = []
 allowed_standard_axioms = ["propext", "Classical.choice", "Quot.sound"]
 
 [quality]

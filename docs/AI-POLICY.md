@@ -55,7 +55,7 @@ An agent must not:
 
 ## Attribution and licensing
 
-Contributions are accepted under Apache-2.0. Vendored code retains its upstream license and attribution, with pinned commit SHAs and a file-by-file source map, as in [`vendor/openai-math-persistence/ATTRIBUTION.md`](../vendor/openai-math-persistence/ATTRIBUTION.md). AI assistance does not change authorship or licensing requirements.
+Contributions are accepted under Apache-2.0. This core library vendors no third-party code; the vendored persistence base that some companion papers use retains its upstream license and attribution (pinned commit SHAs and a file-by-file source map) in the companion repository `FormalChem/FormalChem-Research`. AI assistance does not change authorship or licensing requirements.
 
 ## Review record
 

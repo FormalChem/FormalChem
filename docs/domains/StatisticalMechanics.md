@@ -3,15 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:StatisticalMechanics:begin -->
-24 proved entries; 652 kernel-verified theorems; 1 statement-audited entries carrying 2 audited declarations in the `StatisticalMechanics` namespace.
+23 proved entries; 589 kernel-verified theorems in the `StatisticalMechanics` namespace.
 <!-- generated:domain-summary:StatisticalMechanics:end -->
 
 <!-- generated:domain-table:StatisticalMechanics:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
-| `CMP-OneDIsingCorrelation` | `ComparatorChallenges/OneDIsingCorrelation.lean` | 0 | 2 | `statement_audited`. On a finite open Ising chain with at least one bond, uniform nearest-neighbour coupling $J$, zero external field and $\beta > 0$, the two-point correlations equal $\tanh(\beta J)^{j-i}$ for $i \le j$ |
 | `M4-W3-RigidRotor` | `FormalChem/StatisticalMechanics/RigidRotor.lean` | 16 | 0 | The quantum rigid-rotor level ladder and partition function, its classical limit, the equipartition energy, and a rotational heat capacity tending to R at high temperature and to zero at low temperature, with the symmetry-number entropy shift |
-| `Conjecture-FancherHorowitz-TUR` | `Conjectures/FancherHorowitz` | 63 | 0 | Sharp state-count and graph-minor thresholds for the Fancher–Horowitz nonequilibrium response conjectures, minimal positive-rate counterexamples, adjoint duality for the fixed-$(W,d)$ sensitivity bound, and a $Q_3$ minimal-sensitivity erratum |
 | `M4-W8-DensityOfStates` | `FormalChem/StatisticalMechanics/DensityOfStates.lean` | 16 | 0 | Density of states and the Laplace transform relation to the partition function |
 | `M4-W8-KineticTheory` | `FormalChem/StatisticalMechanics/KineticTheory.lean` | 16 | 0 | Kinetic theory, Maxwell velocity distribution and collision frequency |
 | `M4-W14-ChemicalEquilibriumStatMech` | `FormalChem/StatisticalMechanics/ChemicalEquilibriumStatMech.lean` | 16 | 0 | Statistical mechanics of chemical equilibrium from molecular partition functions |

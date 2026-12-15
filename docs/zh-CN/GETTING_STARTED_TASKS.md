@@ -3,7 +3,7 @@
 > 中文译本，对应英文 [`docs/GETTING_STARTED_TASKS.md`](../GETTING_STARTED_TASKS.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
-FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455** 个已毕业入库 `ChemPaperLib/`、**3** 个标为范围之外，剩余 **0** 个活跃目标），当前共有 **525 个已证条目**（**11,026** 条处于 `standard_only` 公理配置且零 `sorry` 的内核验证定理，[`formalization.yaml`](../../formalization.yaml) 总计登记 **533** 个条目）。下一阶段杠杆最高的工作转向**语义审查、假设文档补齐、物理深度推导、Mathlib 上游贡献、前沿套件以及构建性能优化**。
+FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）；在稳定底层拆入 [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)、研究轨道拆入伴随仓库 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) 之后，本核心仓现持有 **377 个已证 `core_library` 条目**（**7,661** 条处于 `standard_only` 公理配置且零 `sorry` 的内核验证定理，覆盖 **385** 个 Lean 模块与 **20** 个活跃化学域（[`formalization.yaml`](../../formalization.yaml) 共登记 **22** 个域命名空间））。全部 **377 / 377（100.0%）** 条目均已完成通过状态的双模型独立语义审计（**173** 条 `verified_faithful`、**204** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`）。下一阶段杠杆最高的工作转向**将 `verified_with_caveats` 升级为 `verified_faithful`、假设文档补齐、物理深度推导、Mathlib 上游贡献、在 `FormalChem-Research` 推进前沿套件以及构建性能优化**。
 
 本指南按背景与 Lean 熟练度将当前可立即认领的工作分为 **6 条清晰赛道**，方便化学研究者、Lean 用户与工具维护者在 5 分钟内选定一项具体任务并开始贡献。
 
@@ -11,11 +11,11 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
 
 | 赛道 | 最适合谁 | 是否需要 Lean？ | 典型首个 PR | 入口 |
 |---|---|---|---|---|
-| **[1. 语义保真审计](#赛道-1--语义保真审计零-lean-门槛)** | 化学/物理研究者、审稿人 | **不需要** | 修正 14 项开放 `needs_revision` 措辞项或为未审 `ChemPaperLib/` 条目向 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 追加 `SA-<entry_id>-v1` | 从下方 14 项待修订条目或 365 条其余未审 `proved` 条目中任选一条 |
+| **[1. 语义保真审计](#赛道-1--语义保真审计零-lean-门槛)** | 化学/物理研究者、审稿人 | **不需要** | 将 **204** 条 `verified_with_caveats` 核心条目之一升级为 `verified_faithful`，或为新增 `FormalChem/` 条目向 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 追加审计记录 | 浏览 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中的 **204** 条 `verified_with_caveats` 条目（当前 **0** 条 `needs_revision`、**0** 条待审） |
 | **[2. `## ModelAssumptions` 文档与蓝图提案](#赛道-2---modelassumptions-模块文档与蓝图提案)** | 化学研究者、学生、Lean 新手 | 极低（文档串 / Markdown） | 为 1–3 个模块补齐五点式 `## ModelAssumptions` 或提交蓝图 issue | 浏览 [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 |
 | **[3. Lean 4 模块与跨层桥接](#赛道-3--入门至进阶-lean-4-模块与跨层桥接)** | Lean 4 / Mathlib 使用者 | 入门至进阶 | 迁移前提记录至 `Foundations/Premises.lean`、新增证伪区间或证明更深层物理约化 | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §3.4 与 §6 |
 | **[4. 向 Mathlib 上游贡献通用数学引理](#赛道-4--向-mathlib-上游贡献通用数学引理)** | Mathlib 贡献者 | 中等 | 从 5 项纯数学缺口中抽取 1 项提 Mathlib PR（或先在 Zulip 评估 2 项量纲分析封装） | [`FormalChem/Foundations/`](../../FormalChem/Foundations/) |
-| **[5. 前沿论文、猜想与 Comparator 挑战](#赛道-5--前沿论文猜想与-comparator-挑战)** | 研究者与进阶 Lean 用户 | 中等至进阶 | 独立重证 comparator 目标、审计开放猜想或孵化 `Papers/<Slug>/` 套件 | [`ComparatorChallenges/`](../../ComparatorChallenges/README.zh-CN.md) 与 [`Conjectures/`](../../Conjectures/README.zh-CN.md) |
+| **[5. 前沿论文、猜想与 Comparator 挑战](#赛道-5--前沿论文猜想与-comparator-挑战)** | 研究者与进阶 Lean 用户 | 中等至进阶 | 在伴随仓库中独立重证 comparator 目标、审计开放猜想或孵化 `Papers/<Slug>/` 套件 | [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) |
 | **[6. 维护、构建性能与工具链](#赛道-6--维护构建性能与工具链)** | Lean 性能工程师、Python/文档维护者 | 可选（视子任务而定） | 优化 Top-20 慢模块、完善 `scripts/` 检查或维护双语文档同步 | [`verification.md`](verification.md#构建性能画像ef2fd1a0-基线) |
 
 ## 统一贡献流程声明
@@ -23,7 +23,7 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
 无论贡献者是核心维护者、外部学科专家、社区 Lean 开发者，还是自动化或 AI 辅助贡献者，**所有人都严格遵循同一套公开的 issue、PR、独立审查与 CI 校验流程**（见 [`docs/zh-CN/CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md)）。公开仓库规则之外不存在任何特权捷径：
 
 1. **先开 issue 或 discussion 认领或界定范围**（与 [`docs/zh-CN/CONTRIBUTING.md`](CONTRIBUTING.md#流程) 一致），避免重复劳动，并在投入重证明前先对齐假设边界。
-2. **保持改动聚焦且可复现校验**——零 `sorry`、零未授权 `axiom`、`ChemPaperLib/` 内仅使用精确的 `import Mathlib.*`，并同步维护对应双语文档。
+2. **保持改动聚焦且可复现校验**——零 `sorry`、零未授权 `axiom`、`FormalChem/` 内仅使用精确的 `import Mathlib.*`，并同步维护对应双语文档。
 3. **提 PR 前在本地运行完整检查**：
    ```bash
    bash scripts/build_all.sh
@@ -39,11 +39,11 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
 
 ### 待审目标
 
-- **全仓语义审计覆盖扩展（160 / 525 = 30.5% 条目；3,650 / 11,026 = 33.1% 声明；0 条 `stale`）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 在 `0bedb18d` 快照中记录了 **160 / 525（30.5%）** 条 `proved` 条目的独立双模型盲审结果：**146 / 160（91.3%）** 通过（**73** 条 `verified_faithful` + **73** 条 `verified_with_caveats`），**14** 条 `needs_revision` 文档/目录/注释措辞修订项（**0** 条损坏 Lean 证明、**0** 禁用词），**0** 条 `stale`，以及 **15** 条保留的历史 `superseded` `v1` 记录。**核心优先基线**保持 **39 / 39（100.0%）通过**（**11** 条 `verified_faithful` + **28** 条 `verified_with_caveats`、**0** 条 `needs_revision`）；全部 **14 / 14（100.0%）** 已证 `conjecture` 套件与全部 **7 / 7（100.0%）** `paper` 套件均已完成审计；`core_library` 分层 10% 无偏随机抽检（种子 `20261213`，43 条目 / 808 声明）实测通过率 **38 / 43（88.4%）**。
-- **下一阶段开放审计目标（14 项 `needs_revision` 修订队列 + 剩余 365 条未审 `proved` 目录条目）。** 后续语义审计 PR 可优先聚焦：
-  1. 解决 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md#可执行的-needs_revision-修订队列7-条) 所列 **14 项可执行的 `needs_revision` 文档/目录/注释措辞修订项**并追加双盲 `v2` 复审记录（以及针对 PR #71 新增 `README.zh-CN.md` 与 `paper/*` 刷新 `M4-A6`）；
-  2. 补审剩余 1 条独立已证 `comparator` 条目（`M1-GAC-Comparator`，其底层定理已在 `M1-B2` 与 `M1-GAC-Conjecture` 中审计）；
-  3. 面向 [`domains/README.md`](domains/README.md) 中 `ChemPaperLib/` 其余 **364 个尚未审计的 `core_library` 核心库模块**继续扩展双盲语义审计（合计 `525 - 160 = 365` 条未审计 `proved` 条目）。
+- **全核心库语义审计覆盖（377 / 377 = 100.0% 条目；7,661 / 7,661 = 100.0% 声明；0 条 `stale`）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中本核心仓全部 **377 / 377（100.0%）** 条 `proved` 条目均持有当前有效的独立双模型盲审通过记录：**173** 条 `verified_faithful`、**204** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`（**127** 条迁入 `chemlib` 的记录与 **23** 条迁入 `FormalChem-Research` 的冻结记录同步归档于同一台账）。
+- **下一阶段开放审计目标（0 项 `needs_revision`、0 条待审）。** 后续语义审计 PR 可优先聚焦：
+  1. 查看 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md#可执行的-needs_revision-修订队列0-条) —— 当前待修订队列为 **0**；若后续出现新项，按同样流程解决并追加双盲复审记录；
+  2. 面向 [`domains/README.md`](domains/README.md) 中 `FormalChem/` 的 **204 条 `verified_with_caveats` 核心条目**补强假设边界、文档或证明并复审升级至 `verified_faithful`；
+  3. 为后续新合入的核心模块在准入时同步附带独立双盲语义审计记录。
 - **新套件准入约定。** 后续新合入的前沿套件与重点条目在准入时应同步附带独立双盲语义审计记录，避免语义审计覆盖率随目录扩展而回退。
 
 ### 四项语义审计清单
@@ -70,7 +70,7 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
 
 ### 补齐剩余的 `## ModelAssumptions` 文档小节（剩余 220 个模块）
 
-`ChemPaperLib/` 全库共有 **320 个含前提模块**（**337 个前提结构体**）。目前 **337 / 337（100%）** 均已具备同文件公开零参数可满足性见证，其中 **100 / 320（31.3%）** 已配备结构化的 `## ModelAssumptions` 文档串小节，仍有 **220 个含前提模块**（遍布全部 20 个域）等待补齐。
+核心库（`FormalChem/` 与上游 `Chemlib/`，按基线台账快照计）共有 **320 个含前提模块**（**337 个前提结构体**）。目前 **337 / 337（100%）** 均已具备同文件公开零参数可满足性见证，其中 **100 / 320（31.3%）** 已配备结构化的 `## ModelAssumptions` 文档串小节，仍有 **220 个含前提模块**（遍布 20 个域）等待补齐。
 
 从 [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 任选一个域，核对模块中的前提结构体与已登记定理，在模块顶部 `/-! ... -/` 文档串中添加 `## ModelAssumptions` 小节，覆盖全部**五点要求**（见 [`docs/zh-CN/CONTRIBUTING.md`](CONTRIBUTING.md#约定)）：
 
@@ -105,7 +105,7 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
    - 形式化具体的有限反例，展示当某条 Tier-2 模型前提（例如理想溶液活度假设、稀薄气体极限、平均场近似或细致平衡条件等）被移除时，对应模块主结论确实不成立。
 3. **扩展 [`FormalChem/Composition/ExperimentalFalsification.lean`](../../FormalChem/Composition/ExperimentalFalsification.lean)。**
    - 该模块提供通用的 `DeviationBound`、`MonotoneWindow` 与 `AntitoneWindow` 及其前向包络、证伪与连续可实现性定理，目前已实例化到 **Arrhenius、Nernst、Langmuir 与 Henry** 四类定律。
-   - 可在不硬编码外部实验数据的前提下，为 `ChemPaperLib/` 中更多单调或反单调定律（如 van 't Hoff、Clausius–Clapeyron、Michaelis–Menten 饱和曲线、Debye–Hückel 极限斜率或 BET 低压区间）补充前向包络与证伪实例化定理。
+   - 可在不硬编码外部实验数据的前提下，为 `FormalChem/` 中更多单调或反单调定律（如 van 't Hoff、Clausius–Clapeyron、Michaelis–Menten 饱和曲线、Debye–Hückel 极限斜率或 BET 低压区间）补充前向包络与证伪实例化定理。
 
 ### 进阶级 Lean 4 任务：更深层的物理约化
 
@@ -142,7 +142,7 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
 
 - 提交 Mathlib PR 前剥离 `ModelAssumptions`、`modelAssumptions_nonempty` 与化学应用示例。
 - 按 Mathlib 惯例泛化具体类型（如将 `Fin m`、`ℚ`、`ℝ` 泛化为 `[Fintype n] [DecidableEq n]`、`[CommRing R]`、`[Field K] [LinearOrder K] [IsStrictOrderedRing K]`）并收敛最小导入集合。
-- 在上游 PR 合入且 FormalChem 显式升级锁定 Mathlib 版本之前，**不要**改动本地 `ChemPaperLib.Foundations.*` 的公开类型签名。
+- 在上游 PR 合入且 FormalChem 显式升级锁定 Mathlib 版本之前，**不要**改动本地 `FormalChem.Foundations.*` 或 `Chemlib.Foundations.*` 的公开类型签名。
 
 ---
 
@@ -150,20 +150,18 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
 
 **Lean 要求：中等至进阶。**
 
-1. **论文或标准模型套件（`Papers/<Slug>/`）。**
-   - 提交单篇已发表论文或单个标准化学模型的自包含零 `sorry` 形式化（可参考近期合入的 [`Papers/NH3SynthesisMechanisms/README.md`](../../Papers/NH3SynthesisMechanisms/README.md)）。
-   - 提供独立的 `Papers/<Slug>/Statement.lean`（并在 [`scripts/statement_hashes.json`](../../scripts/statement_hashes.json) 中登记 SHA-256 哈希锁）以及 `README.md`，逐条映射来源定理与 Lean 声明，并直说**未**形式化的部分。
-2. **前沿猜想（`Conjectures/`）。**
-   - 提交文献中确实未解决的开放问题（`status: statement_audited`，附一手文献与独立语义审查记录），或证明/反驳已有开放目标，例如 [`Conjectures/SquareLatticeSAW.lean`](../../Conjectures/SquareLatticeSAW.lean)（`CONJ-SquareLatticeSAW`）。
-3. **Comparator 挑战（`ComparatorChallenges/`）。**
-   - 在不改动哈希锁定陈述文件的前提下，为 [`ComparatorChallenges/`](../../ComparatorChallenges/README.zh-CN.md) 中 **7 个开放 `statement_audited` 目标**（Brillouin 驻值性、Coulson–Rushbrooke 配对、Flory–Huggins 旋节线、Gale–Nikaido 单射性、Nernst–Planck 平衡、一维 Ising 关联、Onsager 倒易性）任一目标提供独立的最小导入重新证明。
+以下三条轨道现均位于独立伴随仓库 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)（直接依赖 `FormalChem/chemlib@v0.5.0` 与 `mathlib@v4.36.0`）：
+
+1. **论文或标准模型套件（`Papers/<Slug>/`）。** 提交单篇已发表论文或单个标准化学模型的自包含零 `sorry` 形式化，提供哈希锁定的 `Statement.lean` 与 `README.md`，逐条映射来源定理与 Lean 声明并直说**未**形式化的部分。
+2. **前沿猜想（`Conjectures/`）。** 提交文献中确实未解决的开放问题（`status: statement_audited`，附一手文献与独立语义审查记录），或证明/反驳已有开放目标。
+3. **Comparator 挑战（`ComparatorChallenges/`）。** 在不改动哈希锁定陈述文件的前提下，为开放的 `statement_audited` 目标提供独立的最小导入重新证明。
 
 ### 两阶段探索模式
 
 面向较大型或探索性的研究课题，FormalChem 推荐采用**两阶段模式**：
 
-1. **先在下游独立探索。** 将探索性或生成式研究仓库建成下游 Lake 消费者，按需导入领域聚合入口模块（例如 `import ChemPaperLib.Kinetics` 或 `import ChemPaperLib.SurfaceAndCatalysis`，见 [`architecture.md`](architecture.md)），让实验脚本、猜想试探与数值/符号搜索自由迭代，不与主仓 CI 强耦合。
-2. **成熟后再回流与毕业。** 将可复用的通用引理上移至 `ChemPaperLib/<Domain>/`，待陈述通过独立语义审查且证明达到零 `sorry`、`standard_only` 标准后，将整套结果毕业进入 `Conjectures/` 或 `Papers/`。
+1. **先在下游独立探索。** 将探索性或生成式研究仓库建成下游 Lake 消费者，按需导入 `Chemlib` 或 `FormalChem` 中的领域模块（例如 `import Chemlib.Kinetics.MassAction` 或 `import FormalChem.SurfaceAndCatalysis.BETIsotherm`，见 [`architecture.md`](architecture.md)），让实验脚本、猜想试探与数值/符号搜索自由迭代，不与主仓 CI 强耦合。
+2. **成熟后再回流与毕业。** 将可复用的通用引理上移至 `FormalChem/<Domain>/`，待陈述通过独立语义审查且证明达到零 `sorry`、`standard_only` 标准后，将整套结果毕业进入伴随仓库 `FormalChem/FormalChem-Research`。
 
 ---
 

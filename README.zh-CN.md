@@ -24,13 +24,18 @@
 
 ## FormalChem 是什么
 
-**FormalChem** 是 FormalChem 项目开放、高吞吐的研究与孵化平台。人类研究者与 AI 编码 Agent 在这里形式化新的
-化学内容——孵化模块、前沿猜想、经典对照挑战与论文套件——各自自带算力与模型订阅，经过透明的对抗式审查流程，
+**FormalChem** 是 FormalChem 项目开放的核心化学形式化库。人类研究者与 AI 编码 Agent 在这里形式化基础
+化学内容——每条成果一个登记的 `core_library` 模块——各自自带算力与模型订阅，经过透明的对抗式审查流程，
 本仓库不持有任何凭据。
 
-它构建在经严格审计的核心库 [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) 之上。这一分工精准镜像
-Lean 生态中的 `mathlib ↔ Tau Ceti`：`chemlib` 是缓慢、人工把关、双盲审计的稳定基础层；`FormalChem` 是依赖它、
-面向所有人开放的快速平台，并把成熟成果上游反哺回去。
+它处于三仓结构之中：
+
+- **[`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)**——经严格审计、`mathlib` 级的稳定上游核心库（`Chemlib.*`）。
+- **`FormalChem/FormalChem`**（本仓库）——开放的核心化学形式化库（`FormalChem.*`），构建于 `chemlib` 之上并把成熟成果上游反哺。
+- **[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)**——伴随论文、前沿公开猜想套件与经典硬定理挑战的伴随仓库（独立伴随仓库，其公开 URL 在该仓发布）。
+
+前两者的分工精准镜像 Lean 生态中的 `mathlib ↔ Tau Ceti`：`chemlib` 是缓慢、人工把关、双盲审计的稳定基础层；
+`FormalChem` 是依赖它、面向所有人开放的快速核心库。
 
 若你想参与贡献，请阅读 **[`start.md`](start.md)**——一份零凭据、端到端的接入指南。
 
@@ -43,14 +48,18 @@ Lean 生态中的 `mathlib ↔ Tau Ceti`：`chemlib` 是缓慢、人工把关、
 本仓库 **依赖 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib)**——136 个经严格审计的模块、
 126 条 proved 目录条目、2,300 条内核验证定理——并在其上承载：
 
-- **385 个孵化模块**（`FormalChem.*`）：377 条 proved 目录条目，另加 8 个未登记的桥接模块。
-- **15 套前沿猜想**（`Conjectures/`）：14 条 proved，1 条 statement-audited。
-- **8 项对照挑战**（`ComparatorChallenges/`）：1 条 proved，7 条 statement-audited——最小导入的经典陈述，
-  外部读者无需 `chemlib` 即可独立重证。
-- **8 套论文套件**（`Papers/`）：逐篇零 `sorry` 形式化，连同对齐说明归档于仓内。
+- **385 个核心库模块**（`FormalChem.*`）：377 条 proved 目录条目，另加 8 个未登记的桥接模块。
 
-即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **400 条 proved 条目（8,762 条内核验证定理）+ 8 条 statement-audited 条目（18 条仅审陈述声明）**。
-与 `chemlib`（126 条 proved / 2,300 条定理）合计，两仓共持有 **526 条 proved 条目、11,062 条内核验证定理**，另含 **18 条仅审陈述声明**。
+即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **377 条 proved `core_library` 条目、7,661 条内核验证定理**，
+全部为 `standard_only` 公理档位。与 `chemlib`（126 条 proved / 2,300 条定理）合计，审计核心栈共持有
+**503 条 proved 条目、9,961 条内核验证定理**。
+
+伴随论文、前沿公开猜想与经典硬定理挑战——31 条迁出的 `paper`/`conjecture`/`comparator` 目录条目——现已迁入伴随仓库
+[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)，该仓自带独立的 `formalization.yaml`、
+19 项陈述哈希锁及其专用核验脚本（`scripts/check_statement_hashes.py`），并以 `docs/AUDIT_ARCHIVE.md` 冻结 53 条历史逐条审计记录。
+本核心库的 CI（`.github/workflows/ci.yml`、`scripts/verify_axioms.sh`）只覆盖 `FormalChem.*`；伴随仓库由其自身工具链核验。
+此次拆分由 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) 中的 `SA-MIGRATION-RESEARCH-v1` 记录登记并冻结，
+该记录逐字保留全部被迁出条目的审计历史。
 
 诚实透明是设计规则而非口号：双盲语义审计台账 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)
 **在公开场合同时保留通过的审查与未决的 `needs_revision` 发现**，适用边界如实保留、从不隐藏。
@@ -60,21 +69,21 @@ Lean 生态中的 `mathlib ↔ Tau Ceti`：`chemlib` 是缓慢、人工把关、
 
 ---
 
-## 两仓架构
+## 三仓架构
 
-| | [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) | [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem)（本仓库） |
-|---|---|---|
-| **定位** | 经严格审计、`mathlib` 级的稳定核心库 | 开放式人类 + AI Agent 研究与孵化平台 |
-| **命名空间** | `Chemlib.*` | `FormalChem.*`（另含 `Papers.*`、`Conjectures.*`、`ComparatorChallenges.*`） |
-| **依赖** | 仅依赖 `mathlib`，向下无外部依赖 | `chemlib`（锁定版本）+ `mathlib` |
-| **准入门槛** | 七项硬性晋升标准 + 双盲审计 + 人工维护者复核 | CI + 对抗式 rubric 审查；快速并行贡献 |
-| **合并节奏** | 缓慢、审慎、人工把关 | 高吞吐、面向所有人开放 |
-| **许可证** | Apache-2.0 | Apache-2.0 |
+| | [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) | [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem)（本仓库） | [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) |
+|---|---|---|---|
+| **定位** | 经严格审计、`mathlib` 级的稳定核心库 | 开放式人类 + AI Agent 核心化学形式化库 | 伴随论文、前沿猜想、经典硬定理挑战 |
+| **命名空间** | `Chemlib.*` | `FormalChem.*` | `Papers.*`、`Conjectures.*`、`ComparatorChallenges.*` |
+| **依赖** | 仅依赖 `mathlib`，向下无外部依赖 | `chemlib`（锁定版本）+ `mathlib` | `chemlib@v0.5.0` + `mathlib@v4.36.0` |
+| **准入门槛** | 七项硬性晋升标准 + 双盲审计 + 人工维护者复核 | CI + 对抗式 rubric 审查；快速并行贡献 | 双盲陈述/证明审查；前沿成果 |
+| **合并节奏** | 缓慢、审慎、人工把关 | 高吞吐、面向所有人开放 | 研究节奏 |
+| **许可证** | Apache-2.0 | Apache-2.0 | Apache-2.0 |
 
-由于 `chemlib` 是独立仓库且不依赖 `FormalChem/FormalChem`，从核心库反向依赖本平台在拓扑上不可能成立。
+由于 `chemlib` 是独立仓库且不依赖 `FormalChem/FormalChem`，从核心库反向依赖本库在拓扑上不可能成立。
 新成果先在本仓孵化，待满足 [`GOVERNANCE.md`](GOVERNANCE.md) 的全部晋升标准后方可上游反哺进入 `chemlib`。
-在本仓内部，`scripts/check_repo.py` 强制 `FormalChem/` 严禁导入 `Papers/`、`Conjectures/`、`ComparatorChallenges/`，
-保持清晰分层。
+伴随论文、前沿猜想与经典硬定理挑战位于伴随仓库 `FormalChem-Research`，该仓直接依赖 `FormalChem/chemlib@v0.5.0`
+与 `mathlib@v4.36.0`，从而让本核心库保持为纯粹、自洽的化学定理底座。
 
 ---
 
@@ -132,8 +141,8 @@ open Chemlib.Foundations.Units
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build FormalChem              # 构建 385 个孵化模块；自动解析 chemlib@v0.5.0
-bash scripts/build_all.sh          # 全量构建：FormalChem、Papers、Conjectures、对照挑战
+lake build FormalChem              # 构建 385 个核心库模块；自动解析 chemlib@v0.5.0
+bash scripts/build_all.sh          # 构建核心库（单一目标）
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check
 python3 -B scripts/self_test_ci.py
@@ -166,8 +175,9 @@ python3 -B scripts/self_test_ci.py
 
 ## 生态
 
-- [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) —— 本平台所构建于其上的严审核心库。
-- [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE) —— PDE 侧姐妹仓，独立依赖 `TauCeti`，不依赖本平台。
+- [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) —— 本库所构建于其上的严审核心库。
+- [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) —— 伴随论文、前沿猜想与经典硬定理挑战的伴随仓库，直接依赖 `FormalChem/chemlib@v0.5.0` 与 `mathlib@v4.36.0`。
+- [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE) —— PDE 侧姐妹仓，独立依赖 `TauCeti`，不依赖本库。
 - [`FormalChem/FormalChemGen`](https://github.com/FormalChem/FormalChemGen) —— 消费 `chemlib` 的下游机理枚举、变异与数值工具。
 - [`FormalChem/FormalChemLab`](https://github.com/FormalChem/FormalChemLab) —— 实验原型。
 - [门户网站](https://formalchem.github.io/website/) —— 按化学学科组织的文档与目录站点。

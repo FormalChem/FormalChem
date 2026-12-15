@@ -1,2 +1,0 @@
-import Conjectures.PerdewSunFx.N2Bridge.RadialSlaterN2
-import Conjectures.PerdewSunFx.Sub120.Sub120MainBound

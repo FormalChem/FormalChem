@@ -22,7 +22,7 @@ FormalChem 的文档分三层，每页只属于其中一层。每页说明自己
 
 **Lean / Mathlib 使用者。** [`architecture.md`](architecture.md) 说明层次边界、目录结构与检查器强制的导入方向；[`verification.md`](verification.md) 给出确切的构建与审计命令；[`../PROOFS.md`](../PROOFS.md) 列出 `proved` 条目的已验证声明，未被任何条目登记的辅助引理不在索引之内。
 
-**审稿人或质疑者。** [`verification.md`](verification.md) 说明内核审计确立了什么、不确立什么；[`AI-POLICY.md`](AI-POLICY.md) 说明类型检查之外还要求语义审查，以及为什么“类型正确但模型取错”的定理在化学上仍然是错的。[`../../ComparatorChallenges/README.zh-CN.md`](../../ComparatorChallenges/README.zh-CN.md) 的存在是为了让头条结论能从最小陈述被重新证明。
+**审稿人或质疑者。** [`verification.md`](verification.md) 说明内核审计确立了什么、不确立什么；[`AI-POLICY.md`](AI-POLICY.md) 说明类型检查之外还要求语义审查，以及为什么“类型正确但模型取错”的定理在化学上仍然是错的。`../../ComparatorChallenges/README.zh-CN.md` 的存在是为了让头条结论能从最小陈述被重新证明。
 
 **贡献者。** [`CONTRIBUTING.md`](CONTRIBUTING.md) 讲流程与 PR 检查清单，[`AI-POLICY.md`](AI-POLICY.md) 讲完整性规则，[`domains/README.md`](domains/README.md) 告诉你题目归哪个域。[地基目录](../../catalog/README.md) 讲如何新增目录条目或提出新模块；第一版地基目录已经结项，需要认领的工作即由你自己先登记的工作。
 

@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:OrganicAndInorganic:begin -->
-24 proved entries; 435 kernel-verified theorems in the `OrganicAndInorganic` namespace.
+23 proved entries; 349 kernel-verified theorems in the `OrganicAndInorganic` namespace.
 <!-- generated:domain-summary:OrganicAndInorganic:end -->
 
 <!-- generated:domain-table:OrganicAndInorganic:begin -->
@@ -11,7 +11,6 @@
 |---|---|---:|---:|---|
 | `M3-AromaticityAndPericyclic` | `FormalChem/OrganicAndInorganic/AromaticityAndPericyclic.lean` | 10 | 0 | Hückel $4n+2$ aromaticity rule for annulenes and Woodward–Hoffmann electrocyclic selection rules |
 | `M3-CoordinationChemistry` | `FormalChem/OrganicAndInorganic/CoordinationChemistry.lean` | 14 | 0 | Octahedral and tetrahedral crystal-field splitting, high-spin filling, spin crossover and the 18-electron rule |
-| `Conjecture-Clar-ZZ-Unimodality` | `Conjectures/ZZUnimodality` | 86 | 0 | The Clar (ZZ) polynomial of benzenoid systems: a block-graph identity for catacondensed systems, unbounded log-concavity failure, a Darroch mode bound, and infinite pericondensed families |
 | `M4-W7-AlkaneConformationalAnalysis` | `FormalChem/OrganicAndInorganic/AlkaneConformationalAnalysis.lean` | 16 | 0 | Torsional potentials and Boltzmann populations of alkane rotamers |
 | `M4-W8-BensonGroupAdditivity` | `FormalChem/OrganicAndInorganic/BensonGroupAdditivity.lean` | 16 | 0 | Benson group additivity for ideal-gas thermochemistry |
 | `M4-W8-VSEPRGeometryPrediction` | `FormalChem/OrganicAndInorganic/VSEPRGeometryPrediction.lean` | 16 | 0 | Valence-shell electron-pair repulsion: steric-number classification and lone-pair ordering |

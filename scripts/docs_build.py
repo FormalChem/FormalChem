@@ -63,8 +63,6 @@ PAGES = [
     "docs/zh-CN/ASSUMPTION_LEDGER.md",
     "docs/PROOFS.md",
     "docs/STATEMENTS.md",
-    "docs/PAPERS.md",
-    "docs/zh-CN/PAPERS.md",
 ]
 PAGE_GLOB = ["docs/domains/*.md", "docs/zh-CN/domains/*.md"]
 
@@ -300,25 +298,21 @@ def render_papers_table(reg: Registry, section: str, lang: str, previous: str,
 
 
 def render_totals(reg: Registry, lang: str) -> str:
-    """One-line verified totals, used by the proof index."""
-    core = reg.theorems(kind="core_library")
-    paper = reg.theorems(kind="paper")
-    conjecture = reg.theorems(kind="conjecture")
-    comparator = reg.theorems(kind="comparator")
+    """One-line verified totals for the core library, used by the proof index."""
     entries = reg.count(status="proved")
     audited = reg.count(status="statement_audited")
     head = label(lang, "**Current verified totals:**", "**当前已验证总量：**")
     body = label(
         lang,
         f" {number(reg.total_verified)} kernel-verified theorems across {number(entries)} "
-        f"proved entries ({number(core)} core library, {number(paper)} paper, "
-        f"{number(conjecture)} conjecture and {number(comparator)} comparator), plus "
-        f"{number(reg.total_audited)} audited declarations across "
-        f"{number(audited)} statement-audited entries.",
-        f" {number(reg.total_verified)} 条内核验证定理，分布于 {number(entries)} 个已证条目"
-        f"（核心库 {number(core)}、论文 {number(paper)}、猜想 {number(conjecture)}、"
-        f"comparator {number(comparator)}），另有 {number(reg.total_audited)} 条已审声明，"
-        f"分布于 {number(audited)} 个已审陈述条目。")
+        f"proved core-library entries, all in the `standard_only` axiom profile.",
+        f" {number(reg.total_verified)} 条内核验证定理，分布于 {number(entries)} 个已证核心库条目，"
+        f"全部为 `standard_only` 公理档位。")
+    if audited:
+        body += label(lang,
+                      f" Plus {number(reg.total_audited)} audited declarations across "
+                      f"{number(audited)} statement-audited entries.",
+                      f" 另有 {number(reg.total_audited)} 条已审声明，分布于 {number(audited)} 个已审陈述条目。")
     return "> " + head + body
 
 
@@ -326,6 +320,8 @@ def render_bykind(reg: Registry, lang: str) -> str:
     parts = []
     for kind in KIND_ORDER:
         entries = [e for e in reg.entries if e["kind"] == kind]
+        if not entries:
+            continue
         proved = sum(1 for e in entries if e["status"] == "proved")
         audited = len(entries) - proved
         theorems = sum(reg.verified(e) for e in entries)
@@ -828,8 +824,6 @@ def required_blocks(reg: Registry) -> dict[str, list[str]]:
     expected = {page: ["badges"]
                 for page in ("README.md", "README.zh-CN.md")}
     expected["docs/PROOFS.md"] = ["totals"]
-    for page in ("docs/PAPERS.md", "docs/zh-CN/PAPERS.md"):
-        expected[page] = ["totals", "paper-facts", "papers-table:1", "papers-table:2", "papers-table:3"]
     expected["docs/domains/README.md"] = ["stats", "bykind", "bylayer", "matrix"]
     expected["docs/zh-CN/domains/README.md"] = ["stats", "bykind", "bylayer", "matrix"]
     for domain in reg.domains:

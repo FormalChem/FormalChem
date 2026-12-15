@@ -60,6 +60,6 @@
 
 **Why Apache-2.0?** It is compatible with Mathlib and the wider Lean 4 scientific ecosystem, and it imposes no barrier on academic or commercial reuse.
 
-**How is vendored code attributed?** `vendor/openai-math-persistence/` records both upstream revisions, the Apache-2.0 license, a file-by-file source map and the local changes made for the pinned toolchain. See [`ATTRIBUTION.md`](../vendor/openai-math-persistence/ATTRIBUTION.md).
+**How is vendored code attributed?** This core library vendors no third-party code. The vendored persistence base that some companion papers use is attributed (both upstream revisions, the Apache-2.0 license, a file-by-file source map and local changes for the pinned toolchain) in the companion repository `FormalChem/FormalChem-Research`.
 
 **How do I cite FormalChem?** Use [`CITATION.cff`](../CITATION.cff), or cite individual companion papers by their permanent Zenodo DOIs listed in [`PAPERS.md`](PAPERS.md). If a specific result matters to your argument, cite the module and theorem name so the claim can be checked.

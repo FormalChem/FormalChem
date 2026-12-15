@@ -51063,3 +51063,79 @@ scripts/verify_axioms.sh --profile standard_only FormalChem.Dynamics.KamkeCompar
   FormalChem.Dynamics.KamkeComparison.limits_ordered FormalChem.Dynamics.KamkeComparison.omega_upper_witness FormalChem.Dynamics.KamkeComparison.omega_lower_witness \
   FormalChem.Dynamics.KamkeComparison.omega_coordinate_extrema FormalChem.Dynamics.KamkeComparison.omega_sup_le_inf_of_convergence
 ```
+
+### SA-MIGRATION-RESEARCH-v1
+
+```yaml
+record_id: SA-MIGRATION-RESEARCH-v1
+migrated_to_repo: FormalChem/FormalChem-Research
+source_commit: 0839c4c5d7c4f2a8b8de4ff043fd7e34eef76fc5
+statement_locks_before_sha256: 46f64122813381f6c69ff6769580ae3ef1059bbf253dffcdb387eec8068b42f1
+transferred_entries:
+- M1-B1
+- M1-B2
+- M1-A1
+- M1-A2
+- M1-GAC-Conjecture
+- M1-GAC-Comparator
+- M4-A4
+- M4-A5
+- M4-A6
+- M4-A7
+- Conjecture-Mohar-MedianEigenvalues
+- Conjecture-PerdewSun-ExactExchangeBound
+- Conjecture-LJ8-GlobalOptimality
+- Conjecture-Muller-AtomicQ2-PowerThreshold
+- Conjecture-2DLJ5to7-GlobalOptimality
+- Conjecture-Clar-ZZ-Unimodality
+- Conjecture-Be-IonizationBound
+- Conjecture-UniversalIonization
+- Conjecture-ElectrocatalysisGlobalLimits
+- Conjecture-LowerEndotacticPersistence
+- CMP-CoulsonRushbrooke
+- CMP-OnsagerReciprocity
+- CMP-BrillouinStationarity
+- CMP-OneDIsingCorrelation
+- CMP-FloryHugginsSpinodal
+- CMP-NernstPlanckEquilibrium
+- CMP-GaleNikaidoInjectivity
+- CONJ-SquareLatticeSAW
+- Conjecture-PhaseEq-NRTL-Wilson
+- Conjecture-CatalysisHopf-ERK
+- Conjecture-FancherHorowitz-TUR
+transferred_records:
+- SA-M1-B1-v3
+- SA-M1-B2-v3
+- SA-M1-A1-v4
+- SA-M1-A2-v3
+- SA-M1-GAC-Conjecture-v2
+- SA-M1-GAC-Comparator-v1
+- SA-M4-A4-v2
+- SA-M4-A5-v3
+- SA-M4-A6-v2
+- SA-M4-A7-v2
+- SA-Conjecture-Mohar-MedianEigenvalues-v3
+- SA-Conjecture-PerdewSun-ExactExchangeBound-v2
+- SA-Conjecture-LJ8-GlobalOptimality-v1
+- SA-Conjecture-Muller-AtomicQ2-PowerThreshold-v2
+- SA-Conjecture-2DLJ5to7-GlobalOptimality-v2
+- SA-Conjecture-Clar-ZZ-Unimodality-v2
+- SA-Conjecture-Be-IonizationBound-v1
+- SA-Conjecture-UniversalIonization-v2
+- SA-Conjecture-ElectrocatalysisGlobalLimits-v4
+- SA-Conjecture-LowerEndotacticPersistence-v2
+- SA-Conjecture-PhaseEq-NRTL-Wilson-v1
+- SA-Conjecture-CatalysisHopf-ERK-v4
+- SA-Conjecture-FancherHorowitz-TUR-v2
+unaudited_transferred_entries:
+- CMP-CoulsonRushbrooke
+- CMP-OnsagerReciprocity
+- CMP-BrillouinStationarity
+- CMP-OneDIsingCorrelation
+- CMP-FloryHugginsSpinodal
+- CMP-NernstPlanckEquilibrium
+- CMP-GaleNikaidoInjectivity
+- CONJ-SquareLatticeSAW
+```
+
+以上伴随论文、前沿公开猜想与经典硬定理挑战条目已于 `source_commit` 自核心库拆出，迁入独立成果仓库 `FormalChem/FormalChem-Research`。其完整审计历史在上方逐字保留并冻结；核心 `FormalChem/` 库的全部工作树审计保证保持不变。

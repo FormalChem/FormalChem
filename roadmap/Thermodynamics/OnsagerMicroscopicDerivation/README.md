@@ -12,7 +12,7 @@
 FormalChem currently captures two complementary slices of Onsager reciprocity:
 
 1. An abstract finite-dimensional propagator derivation in [`FormalChem/Thermodynamics/OnsagerReciprocity.lean`](../../../FormalChem/Thermodynamics/OnsagerReciprocity.lean), where time-reversal symmetry of an abstract semigroup `T s t` and the regression postulate yield reciprocity for observables with equal parity; and
-2. A self-contained mass-action linearization statement in [`ComparatorChallenges/OnsagerReciprocity.lean`](../../../ComparatorChallenges/OnsagerReciprocity.lean), asserting symmetry of `L = -J * diag(c)` at a detailed-balanced equilibrium.
+2. A self-contained mass-action linearization statement in `ComparatorChallenges/OnsagerReciprocity.lean`, asserting symmetry of `L = -J * diag(c)` at a detailed-balanced equilibrium.
 
 What remains unformalized is the **microscopic-to-macroscopic bridge** connecting an explicit stochastic microscopic dynamics (continuous-time finite-state Markov master equation or finite-dimensional Fokker–Planck / Ornstein–Uhlenbeck generator) to the full **Onsager–Casimir reciprocal relations**:
 
@@ -28,7 +28,7 @@ where $\varepsilon_i \in \{+1, -1\}$ is the time-reversal parity of thermodynami
 3. **Onsager–Casimir Symmetry & Second-Law Positivity**: Prove both:
    - **Reciprocity**: $L(\mathbf{B})^\top = \Sigma\, L(-\mathbf{B})\, \Sigma$, where $\Sigma = \mathrm{diag}(\varepsilon_1, \dots, \varepsilon_n)$; and
    - **Non-negative entropy production**: $\mathbf{X}^\top L(\mathbf{B}) \mathbf{X} \ge 0$ for all thermodynamic forces $\mathbf{X}$ (symmetric part $L_S(\mathbf{B}) := \tfrac{1}{2}(L(\mathbf{B}) + L(\mathbf{B})^\top) \succeq 0$), separating dissipative symmetric transport from non-dissipative Hall/gyrotropic antisymmetric coupling.
-4. **Concrete Mass-Action Instantiation**: Discharge the microscopic-to-macroscopic bridge for reversible detailed-balanced chemical reaction networks, recovering the linearized mass-action Onsager matrix $L = -J\,\mathrm{diag}(c)$ as a specialization (connecting to [`ComparatorChallenges/OnsagerReciprocity.lean`](../../../ComparatorChallenges/OnsagerReciprocity.lean)).
+4. **Concrete Mass-Action Instantiation**: Discharge the microscopic-to-macroscopic bridge for reversible detailed-balanced chemical reaction networks, recovering the linearized mass-action Onsager matrix $L = -J\,\mathrm{diag}(c)$ as a specialization (connecting to `ComparatorChallenges/OnsagerReciprocity.lean`).
 
 ---
 
@@ -52,7 +52,7 @@ Any formalization targeting this topic must encode the physical regime explicitl
 | [`FormalChem/Thermodynamics/EntropyProduction.lean`](../../../FormalChem/Thermodynamics/EntropyProduction.lean) | `Force`, `System`, bilinear entropy production and quadratic positivity |
 | [`Chemlib/Thermodynamics/OpenThermodynamics.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Thermodynamics/OpenThermodynamics.lean) | `OpenStoichiometry`, `PositiveKinetics`, `LocalDetailedBalance`, `entropyProduction_nonneg` |
 | [`Chemlib/Foundations/Premises.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Foundations/Premises.lean) | Shared `PositiveTemperature`, `BoltzmannConstant`, `ThermalState` premise records |
-| [`ComparatorChallenges/OnsagerReciprocity.lean`](../../../ComparatorChallenges/OnsagerReciprocity.lean) | Hash-locked mass-action `Reciprocity` target statement |
+| `ComparatorChallenges/OnsagerReciprocity.lean` | Hash-locked mass-action `Reciprocity` target statement |
 
 ---
 

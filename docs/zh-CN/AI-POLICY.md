@@ -56,7 +56,7 @@ agent 不得：
 
 ## 署名与许可
 
-贡献以 Apache-2.0 接受。vendored 代码保留其上游许可与署名，附固定 commit SHA 与逐文件源码映射，如 [`vendor/openai-math-persistence/ATTRIBUTION.md`](../../vendor/openai-math-persistence/ATTRIBUTION.md)。AI 辅助不改变作者身份或许可要求。
+贡献以 Apache-2.0 接受。vendored 代码保留其上游许可与署名，附固定 commit SHA 与逐文件源码映射，如 `vendor/openai-math-persistence/ATTRIBUTION.md`。AI 辅助不改变作者身份或许可要求。
 
 ## 审查记录
 
