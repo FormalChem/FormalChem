@@ -84,7 +84,16 @@ def latest(blocks):
         match = re.fullmatch(r"(SA-.+)-v([1-9]\d*)", rid)
         require(match and rid not in seen, f"invalid or duplicate record {rid}")
         seen.add(rid)
-        key = row["entry_id"] or match[1]
+        entry_id = row["entry_id"]
+        # A directory record's identity must be internally consistent: its
+        # record_id is `SA-<entry_id>-vN`. Infrastructure records keep an empty
+        # entry_id and their own key. This stops a record for one entry from
+        # masquerading as a later version of another (e.g. `SA-M1-A1-v5` claiming
+        # `entry_id: M5-W20-KamkeComparison`). Every frozen historical block obeys
+        # this, so the rule is enforced for all blocks alike.
+        if entry_id:
+            require(match[1] == "SA-" + entry_id, f"mismatched record identity: {rid}")
+        key = entry_id or match[1]
         version = int(match[2])
         require((key, version) not in versions, f"ambiguous version: {rid}")
         versions.add((key, version))

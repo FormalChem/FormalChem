@@ -99,8 +99,9 @@ Because `chemlib` is a standalone repository that does not depend on `FormalChem
 reverse dependency from the core into this library is topologically impossible. New results are
 incubated here and promoted upstream into `chemlib` only after they meet every criterion in
 [`GOVERNANCE.md`](GOVERNANCE.md). The accompanying papers, frontier conjectures and comparator
-challenges depend on this library and live downstream of it in `FormalChem-Research`, keeping the
-core library a pure, self-contained chemistry theorem base.
+challenges live in the companion repository `FormalChem-Research`, which depends directly on
+`FormalChem/chemlib@v0.5.0` and `mathlib@v4.36.0`; this leaves this core library a pure,
+self-contained chemistry theorem base.
 
 ---
 
@@ -196,7 +197,7 @@ contributor workflow — from picking a target to promoting upstream — is in [
 ## Ecosystem
 
 - [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) — the strictly audited core library this library builds on.
-- [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) — the companion repository of accompanying papers, frontier conjectures and comparator challenges built on this core library.
+- [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) — the companion repository of accompanying papers, frontier conjectures and comparator challenges; it depends on `FormalChem/chemlib@v0.5.0` and `mathlib@v4.36.0`.
 - [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE) — a PDE-side sister repository that depends on `TauCeti` independently, not on this library.
 - [`FormalChem/FormalChemGen`](https://github.com/FormalChem/FormalChemGen) — downstream mechanism enumeration, mutation, and numerical tooling that consumes `chemlib`.
 - [`FormalChem/FormalChemLab`](https://github.com/FormalChem/FormalChemLab) — an experimental prototype.

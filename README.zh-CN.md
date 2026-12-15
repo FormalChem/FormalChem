@@ -82,8 +82,8 @@
 
 由于 `chemlib` 是独立仓库且不依赖 `FormalChem/FormalChem`，从核心库反向依赖本库在拓扑上不可能成立。
 新成果先在本仓孵化，待满足 [`GOVERNANCE.md`](GOVERNANCE.md) 的全部晋升标准后方可上游反哺进入 `chemlib`。
-伴随论文、前沿猜想与经典硬定理挑战依赖本库，位于其下游的 `FormalChem-Research` 仓，
-从而让核心库保持为纯粹、自洽的化学定理底座。
+伴随论文、前沿猜想与经典硬定理挑战位于伴随仓库 `FormalChem-Research`，该仓直接依赖 `FormalChem/chemlib@v0.5.0`
+与 `mathlib@v4.36.0`，从而让本核心库保持为纯粹、自洽的化学定理底座。
 
 ---
 
@@ -176,7 +176,7 @@ python3 -B scripts/self_test_ci.py
 ## 生态
 
 - [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) —— 本库所构建于其上的严审核心库。
-- [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) —— 构建于本核心库之上的伴随仓库，承载伴随论文、前沿猜想与经典硬定理挑战。
+- [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) —— 伴随论文、前沿猜想与经典硬定理挑战的伴随仓库，直接依赖 `FormalChem/chemlib@v0.5.0` 与 `mathlib@v4.36.0`。
 - [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE) —— PDE 侧姐妹仓，独立依赖 `TauCeti`，不依赖本库。
 - [`FormalChem/FormalChemGen`](https://github.com/FormalChem/FormalChemGen) —— 消费 `chemlib` 的下游机理枚举、变异与数值工具。
 - [`FormalChem/FormalChemLab`](https://github.com/FormalChem/FormalChemLab) —— 实验原型。
