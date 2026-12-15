@@ -3,7 +3,7 @@
 > 中文译本，对应英文 [`docs/GETTING_STARTED_TASKS.md`](../GETTING_STARTED_TASKS.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
-FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）；在稳定底层拆入 [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)、研究轨道拆入伴随仓库 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) 之后，本核心仓现持有 **377 个已证 `core_library` 条目**（**7,661** 条处于 `standard_only` 公理配置且零 `sorry` 的内核验证定理，覆盖 **385** 个 Lean 模块与 **22** 个域，见 [`formalization.yaml`](../../formalization.yaml)）。全部 **377 / 377（100.0%）** 条目均已完成通过状态的双模型独立语义审计（**173** 条 `verified_faithful`、**204** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`）。下一阶段杠杆最高的工作转向**将 `verified_with_caveats` 升级为 `verified_faithful`、假设文档补齐、物理深度推导、Mathlib 上游贡献、在 `FormalChem-Research` 推进前沿套件以及构建性能优化**。
+FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）；在稳定底层拆入 [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)、研究轨道拆入伴随仓库 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) 之后，本核心仓现持有 **377 个已证 `core_library` 条目**（**7,661** 条处于 `standard_only` 公理配置且零 `sorry` 的内核验证定理，覆盖 **385** 个 Lean 模块与 **20** 个活跃化学域（[`formalization.yaml`](../../formalization.yaml) 共登记 **22** 个域命名空间））。全部 **377 / 377（100.0%）** 条目均已完成通过状态的双模型独立语义审计（**173** 条 `verified_faithful`、**204** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`）。下一阶段杠杆最高的工作转向**将 `verified_with_caveats` 升级为 `verified_faithful`、假设文档补齐、物理深度推导、Mathlib 上游贡献、在 `FormalChem-Research` 推进前沿套件以及构建性能优化**。
 
 本指南按背景与 Lean 熟练度将当前可立即认领的工作分为 **6 条清晰赛道**，方便化学研究者、Lean 用户与工具维护者在 5 分钟内选定一项具体任务并开始贡献。
 
@@ -160,7 +160,7 @@ FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）�
 
 面向较大型或探索性的研究课题，FormalChem 推荐采用**两阶段模式**：
 
-1. **先在下游独立探索。** 将探索性或生成式研究仓库建成下游 Lake 消费者，按需导入 `Chemlib` 或 `FormalChem` 中的领域模块（例如 `import Chemlib.Kinetics.MassAction` 或 `import FormalChem.SurfaceAndCatalysis.BetIsotherm`，见 [`architecture.md`](architecture.md)），让实验脚本、猜想试探与数值/符号搜索自由迭代，不与主仓 CI 强耦合。
+1. **先在下游独立探索。** 将探索性或生成式研究仓库建成下游 Lake 消费者，按需导入 `Chemlib` 或 `FormalChem` 中的领域模块（例如 `import Chemlib.Kinetics.MassAction` 或 `import FormalChem.SurfaceAndCatalysis.BETIsotherm`，见 [`architecture.md`](architecture.md)），让实验脚本、猜想试探与数值/符号搜索自由迭代，不与主仓 CI 强耦合。
 2. **成熟后再回流与毕业。** 将可复用的通用引理上移至 `FormalChem/<Domain>/`，待陈述通过独立语义审查且证明达到零 `sorry`、`standard_only` 标准后，将整套结果毕业进入伴随仓库 `FormalChem/FormalChem-Research`。
 
 ---

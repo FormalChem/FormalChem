@@ -2,7 +2,7 @@
 
 > 中文版： [`zh-CN/GETTING_STARTED_TASKS.md`](zh-CN/GETTING_STARTED_TASKS.md)。英文页为准；两页在同一次提交内维护。
 
-FormalChem has closed its Version 1 foundation catalog (**0** active targets remaining) and, following the split of the stable core into [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) and the research tracks into [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research), holds **377 proved `core_library` entries** (**7,661** kernel-verified theorems under `standard_only` axioms with zero `sorry` across **385** Lean modules and **22** domains in [`formalization.yaml`](../formalization.yaml)). All **377 / 377 (100.0%)** entries currently carry passing dual-model independent semantic audits (**173** `verified_faithful`, **204** `verified_with_caveats`, **0** `needs_revision`, **0** unaudited, **0** `stale`). That makes the next highest-leverage work **upgrading `verified_with_caveats` entries, assumption clarity, physical depth, Mathlib upstreaming, frontier suites in `FormalChem-Research`, and build optimization**.
+FormalChem has closed its Version 1 foundation catalog (**0** active targets remaining) and, following the split of the stable core into [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) and the research tracks into [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research), holds **377 proved `core_library` entries** (**7,661** kernel-verified theorems under `standard_only` axioms with zero `sorry` across **385** Lean modules and **20** active chemistry domains (**22** registered domain namespaces in [`formalization.yaml`](../formalization.yaml))). All **377 / 377 (100.0%)** entries currently carry passing dual-model independent semantic audits (**173** `verified_faithful`, **204** `verified_with_caveats`, **0** `needs_revision`, **0** unaudited, **0** `stale`). That makes the next highest-leverage work **upgrading `verified_with_caveats` entries, assumption clarity, physical depth, Mathlib upstreaming, frontier suites in `FormalChem-Research`, and build optimization**.
 
 This guide organizes concrete, ready-to-claim tasks into **six tracks** by background and Lean experience so you can pick up a self-contained contribution in five minutes.
 
@@ -169,7 +169,7 @@ See the companion repository's own contribution guide for the current open targe
 
 For larger or exploratory research programs, FormalChem follows a **two-stage model**:
 
-1. **Explore downstream first.** Create a downstream Lake project that imports only the needed domain modules from `Chemlib` or `FormalChem` (for example `import Chemlib.Kinetics.MassAction` or `import FormalChem.SurfaceAndCatalysis.BetIsotherm`; see [`architecture.md`](architecture.md)) so exploratory scripts, conjectures, and numerical/symbolic search iterate freely without coupling to `FormalChem`'s CI.
+1. **Explore downstream first.** Create a downstream Lake project that imports only the needed domain modules from `Chemlib` or `FormalChem` (for example `import Chemlib.Kinetics.MassAction` or `import FormalChem.SurfaceAndCatalysis.BETIsotherm`; see [`architecture.md`](architecture.md)) so exploratory scripts, conjectures, and numerical/symbolic search iterate freely without coupling to `FormalChem`'s CI.
 2. **Upstream and graduate.** Extract clean, reusable lemmas into `FormalChem/<Domain>/`, and graduate stabilized zero-`sorry`, `standard_only` theorem suites into the companion repository `FormalChem/FormalChem-Research` once their statements pass independent semantic review.
 
 ---
