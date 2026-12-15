@@ -90,7 +90,7 @@ All dependency revisions are locked in [`lake-manifest.json`](lake-manifest.json
 |---|---|---|---|
 | **Role** | Strictly audited, `mathlib`-grade stable core library | Open human + AI-agent core chemistry formalization library | Accompanying papers, frontier conjectures, comparator challenges |
 | **Namespace** | `Chemlib.*` | `FormalChem.*` | `Papers.*`, `Conjectures.*`, `ComparatorChallenges.*` |
-| **Dependencies** | `mathlib` only; no downward external dependency | `chemlib` (pinned) + `mathlib` | `chemlib` + `FormalChem` + `mathlib` |
+| **Dependencies** | `mathlib` only; no downward external dependency | `chemlib` (pinned) + `mathlib` | `chemlib@v0.5.0` + `mathlib@v4.36.0` |
 | **Admission bar** | Seven hard promotion criteria + dual-blind audit + human maintainer review | CI + adversarial rubric review; fast parallel contribution | Dual-blind statement/proof review; frontier results |
 | **Merge cadence** | Slow, deliberate, human-gated | High-throughput, open to everyone | Research-paced |
 | **License** | Apache-2.0 | Apache-2.0 | Apache-2.0 |

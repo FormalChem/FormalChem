@@ -75,7 +75,7 @@
 |---|---|---|---|
 | **定位** | 经严格审计、`mathlib` 级的稳定核心库 | 开放式人类 + AI Agent 核心化学形式化库 | 伴随论文、前沿猜想、经典硬定理挑战 |
 | **命名空间** | `Chemlib.*` | `FormalChem.*` | `Papers.*`、`Conjectures.*`、`ComparatorChallenges.*` |
-| **依赖** | 仅依赖 `mathlib`，向下无外部依赖 | `chemlib`（锁定版本）+ `mathlib` | `chemlib` + `FormalChem` + `mathlib` |
+| **依赖** | 仅依赖 `mathlib`，向下无外部依赖 | `chemlib`（锁定版本）+ `mathlib` | `chemlib@v0.5.0` + `mathlib@v4.36.0` |
 | **准入门槛** | 七项硬性晋升标准 + 双盲审计 + 人工维护者复核 | CI + 对抗式 rubric 审查；快速并行贡献 | 双盲陈述/证明审查；前沿成果 |
 | **合并节奏** | 缓慢、审慎、人工把关 | 高吞吐、面向所有人开放 | 研究节奏 |
 | **许可证** | Apache-2.0 | Apache-2.0 | Apache-2.0 |

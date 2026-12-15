@@ -38,7 +38,7 @@ python3 -B scripts/check_repo.py
 
 **6. 索引同步。** `STATEMENTS.md` 与 `PROOFS.md` 按表格解析：各自必须恰好包含一张固定表头的表；每行 ID 必须存在于目录且只出现一次；域、路径、状态、公理配置必须与目录一致；`PROOFS.md` 的定理集合必须与 `verified_declarations` 完全一致——同名、不重复、不遗漏。
 
-**7. 陈述哈希锁。** 该检查在敏感信息扫描之前运行，因此即使另有文件违反卫生规则，被篡改的陈述也会被报出。`scripts/statement_hashes.json` 把十八个文件映射到整文件 SHA-256，`scripts/check_repo.py` 逐个重算。范围由四条路径模式界定——`Conjectures/*.lean`、`Conjectures/*/Statement.lean`、`ComparatorChallenges/*.lean` 与 `Papers/*/Statement.lean`——今天匹配七份论文 `Statement.lean`、一份猜想 `Statement.lean`（`Conjectures/ElectrocatalysisGlobalLimits/Statement.lean`）、两份顶层猜想文件与八份 comparator 挑战文件。这些模式不递归，因此不含顶层 `Statement.lean` 的子目录（例如 `Conjectures/Mohar/` 下的文件）不在锁内。摘要不符、被锁文件缺失、以及匹配到规则却未登记的文件，都会报错。
+**7. 陈述哈希锁。** 该检查在敏感信息扫描之前运行，因此即使另有文件违反卫生规则，被篡改的陈述也会被报出。`scripts/statement_hashes.json` 把被哈希锁定的陈述文件映射到整文件 SHA-256，`scripts/check_repo.py` 逐个重算。本核心库中该锁已随研究内容迁空（`{}`）：原 19 项陈述锁由伴随仓库 `FormalChem/FormalChem-Research` 承接，并由 [`SEMANTIC_AUDIT.md`](../../docs/SEMANTIC_AUDIT.md) 中的 `SA-MIGRATION-RESEARCH-v1` 记录绑定拆仓前的 SHA-256。`scripts/verify_axioms.sh` 与 `.github/workflows/ci.yml` 在此仅覆盖 `FormalChem.*`。摘要不符、被锁文件缺失、以及匹配到规则却未登记的文件，都会报错；因此若将来新增被锁陈述，该机制仍然有效。
 
 锁覆盖的范围比看上去窄。它按整文件计算，因此在被锁陈述文件**内部**改动证明体同样会改变摘要；而被锁陈述导入的文件（例如 `Defs.lean`）完全不在锁内。"只改证明体"因此是一条由审查执行的贡献规则，检查器只回答这十八个文件是否与登记时逐字节一致。
 

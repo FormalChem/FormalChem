@@ -41,7 +41,7 @@ FormalChem 第一版地基目录现已结项（原始 **458** 个模块中 **455
 
 - **全仓语义审计覆盖扩展（160 / 525 = 30.5% 条目；3,650 / 11,026 = 33.1% 声明；0 条 `stale`）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 在 `0bedb18d` 快照中记录了 **160 / 525（30.5%）** 条 `proved` 条目的独立双模型盲审结果：**146 / 160（91.3%）** 通过（**73** 条 `verified_faithful` + **73** 条 `verified_with_caveats`），**14** 条 `needs_revision` 文档/目录/注释措辞修订项（**0** 条损坏 Lean 证明、**0** 禁用词），**0** 条 `stale`，以及 **15** 条保留的历史 `superseded` `v1` 记录。**核心优先基线**保持 **39 / 39（100.0%）通过**（**11** 条 `verified_faithful` + **28** 条 `verified_with_caveats`、**0** 条 `needs_revision`）；全部 **14 / 14（100.0%）** 已证 `conjecture` 套件与全部 **7 / 7（100.0%）** `paper` 套件均已完成审计；`core_library` 分层 10% 无偏随机抽检（种子 `20261213`，43 条目 / 808 声明）实测通过率 **38 / 43（88.4%）**。
 - **下一阶段开放审计目标（14 项 `needs_revision` 修订队列 + 剩余 365 条未审 `proved` 目录条目）。** 后续语义审计 PR 可优先聚焦：
-  1. 解决 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md#可执行的-needs_revision-修订队列7-条) 所列 **14 项可执行的 `needs_revision` 文档/目录/注释措辞修订项**并追加双盲 `v2` 复审记录（以及针对 PR #71 新增 `README.zh-CN.md` 与 `paper/*` 刷新 `M4-A6`）；
+  1. 解决 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md#可执行的-needs_revision-修订队列0-条) 所列 **14 项可执行的 `needs_revision` 文档/目录/注释措辞修订项**并追加双盲 `v2` 复审记录（以及针对 PR #71 新增 `README.zh-CN.md` 与 `paper/*` 刷新 `M4-A6`）；
   2. 补审剩余 1 条独立已证 `comparator` 条目（`M1-GAC-Comparator`，其底层定理已在 `M1-B2` 与 `M1-GAC-Conjecture` 中审计）；
   3. 面向 [`domains/README.md`](domains/README.md) 中 `ChemPaperLib/` 其余 **364 个尚未审计的 `core_library` 核心库模块**继续扩展双盲语义审计（合计 `525 - 160 = 365` 条未审计 `proved` 条目）。
 - **新套件准入约定。** 后续新合入的前沿套件与重点条目在准入时应同步附带独立双盲语义审计记录，避免语义审计覆盖率随目录扩展而回退。

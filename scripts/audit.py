@@ -164,6 +164,7 @@ def check_audit(root, entries, kernel):
             blocks == BLOCK.findall((root / MIRROR).read_bytes()), "changed bilingual audit history")
     original = latest(history)
     research = None
+    tail = []
     # Only the uncommitted migration and its single source commit may lack
     # SA-MIGRATION-v05. Never infer a historical pin from a later HEAD.
     if blocks == history:
@@ -304,6 +305,22 @@ def check_audit(root, entries, kernel):
         require(migration["migrated_to_repo"] == "FormalChem/chemlib" and
                 set(migration["migrated_records"]) == {original[k]["record_id"] for k in moved},
                 "wrong upstream audit transfer")
+
+    # Records appended after the pinned migration block must never shadow an entry
+    # that has left this repository: neither a transferred research entry nor an
+    # upstream chemlib entry may gain a later local record. Their representative row
+    # is frozen to the pre-split history and is re-checked here for exact equality.
+    for block in tail:
+        record = yaml.load(block, Loader=Loader)
+        record_id = record.get("record_id") or ""
+        entry_id = record.get("entry_id")
+        match = re.fullmatch(r"(SA-.+)-v[1-9]\d*", record_id)
+        key = entry_id if entry_id else (match[1] if match else record_id)
+        require(key not in TRANSFERRED and key not in moved and entry_id not in TRANSFERRED,
+                "appended audit record shadows a transferred or upstream entry")
+    for key in TRANSFERRED:
+        require(rows.get(key) == pre_rows.get(key),
+                "transferred audit row drifted from frozen history")
 
     @lru_cache(None)
     def phase_one(rev, path):
