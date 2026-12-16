@@ -1,7 +1,7 @@
 import Chemlib.NuclearAndRadiochemistry.IsotopeAndStability
 
 /-!
-# The Bethe–Weizsäcker liquid-drop mass formula (CAT-NUC-005)
+# The Bethe–Weizsäcker liquid-drop mass formula
 
 We use the spherical, globally parametrised model of Krane, *Introductory Nuclear
 Physics* (1988), Ch. 3, in energy units with light speed one. We choose the

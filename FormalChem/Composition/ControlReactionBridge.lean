@@ -5,9 +5,18 @@ import Mathlib.Tactic.NormNum
 /-!
 # Reaction balances for the exothermic CSTR
 
-The scalar parameters and balances follow `FormalControl@70450ca`. Endpoint bounds
-on the Arrhenius constant certify the direction of the vector field on every face.
-The trajectory and actuator statements belong to FormalControl.
+A two-state exothermic continuous stirred-tank reactor is described by scalar
+parameters: dilution rate, feed concentration and temperature, Arrhenius
+pre-exponential factor, activation energy, gas constant, and the heat-generation and
+cooling coefficients, each carried together with its positivity proof.
+`CSTRRatParams` states them over `ℚ` and `CSTRRatParams.toReal` maps them into the
+real-valued `CSTRReactionInterface`, so a worked reactor can be fixed by exact
+rational data while every balance is stated over `ℝ`. `cstrField` writes the mass and
+energy balances, and endpoint bounds on the Arrhenius constant enclose the rate over
+the whole temperature interval, which certifies the direction of the vector field on
+each face of a rectangular state box (`cstr_box_faces_inward`). The certificate is
+stated for an unconstrained cooling input; actuator saturation, closed-loop control
+and trajectory analysis are outside this module.
 -/
 
 namespace FormalChem.Composition.ControlReactionBridge
@@ -15,8 +24,12 @@ open Chemlib.Kinetics.ArrheniusLaw
   (arrhenius arrhenius_pos arrhenius_lt_preExp arrhenius_strictMonoOn_of_pos)
 noncomputable section
 
-/-- Exact rational scalar mirror of `FormalControl/Papers/CertifiedEngineering/Statement.lean`
-(`CSTRParams` at commit `70450ca`), omitting `jacketSat : InputSaturationSpec`. -/
+/-- Exact rational scalar parameters of the exothermic CSTR: dilution rate, feed
+concentration and feed temperature, Arrhenius pre-exponential factor, activation
+energy, gas constant, and the heat-generation and cooling coefficients. Every field
+carries its positivity proof, so any inhabitant fixes a physically admissible
+parameter set without further side conditions. Actuator saturation is not modelled:
+the cooling coefficient enters the energy balance as an unconstrained linear input. -/
 structure CSTRRatParams where
   dilution : ℚ
   cIn : ℚ
@@ -73,8 +86,9 @@ def CSTRRatParams.toReal (p : CSTRRatParams) : CSTRReactionInterface where
   heatCoeff_pos := by exact_mod_cast p.heatCoeff_pos
   coolCoeff_pos := by exact_mod_cast p.coolCoeff_pos
 
-/-- Exact two-state exothermic CSTR vector field matching `FormalControl@70450ca`:
-the dilution rate multiplies each feed difference. -/
+/-- Exact two-state exothermic CSTR vector field: the dilution rate multiplies each
+feed difference, the Arrhenius rate consumes reactant and releases heat in proportion
+to `heatCoeff`, and the cooling term removes heat toward the jacket temperature `Tc`. -/
 def cstrField (p : CSTRReactionInterface) (Tc : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   let rate := arrhenius p.A p.Ea p.R (x 1) * x 0
   ![p.dilution * (p.cIn - x 0) - rate,
@@ -107,8 +121,10 @@ theorem cstr_rate_enclosure (p : CSTRReactionInterface) {TLo THi kLo kHi T : ℝ
   have hpos : 0 < T := hTLo.trans_le hT.1
   exact ⟨hkLo.trans (mono hTLo hpos hT.1), (mono hpos (hpos.trans_le hT.2) hT.2).trans hkHi⟩
 
-/-- Full four-face inward-pointing box condition matching `FormalControl.cstrBoxSafety`:
-strictly positive on both lower faces, strictly negative on both upper faces. -/
+/-- Full four-face inward-pointing box condition: the field is strictly positive on
+both lower faces (`c = cLo`, `T = TLo`) and strictly negative on both upper faces
+(`c = cHi`, `T = THi`), so the rectangle `[cLo, cHi] × [TLo, THi]` is forward
+invariant for the CSTR flow. -/
 theorem cstr_box_faces_inward (p : CSTRReactionInterface)
     {cLo cHi TLo THi kLo kHi Tc : ℝ}
     (hcLo : 0 ≤ cLo) (hTLo : 0 < TLo)
@@ -151,7 +167,7 @@ theorem cstr_box_faces_inward (p : CSTRReactionInterface)
     exact (sub_le_sub_right
       (add_le_add_right (mul_le_mul_of_nonneg_left hr p.heatCoeff_pos.le) _) _).trans_lt hThermHi
 
-/-- Rational coefficients of the worked reactor in FormalControl's certified example. -/
+/-- Rational coefficients of the worked reactor used by the example certificates. -/
 def cstrExample : CSTRRatParams where
   dilution := 1 / 10
   cIn := 4 / 5
@@ -169,6 +185,9 @@ def cstrExample : CSTRRatParams where
   R_pos := by norm_num
   heatCoeff_pos := by norm_num
   coolCoeff_pos := by norm_num
+
+theorem cstrReactionInterface_nonempty : Nonempty CSTRReactionInterface :=
+  ⟨cstrExample.toReal⟩
 
 /-- The feed concentration and temperature lie strictly inside the example box. -/
 theorem cstr_example_box_nonempty :

@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:NuclearAndRadiochemistry:begin -->
-17 proved entries; 267 kernel-verified theorems in the `NuclearAndRadiochemistry` namespace.
+17 proved entries; 268 kernel-verified theorems in the `NuclearAndRadiochemistry` namespace.
 <!-- generated:domain-summary:NuclearAndRadiochemistry:end -->
 
 <!-- generated:domain-table:NuclearAndRadiochemistry:begin -->
@@ -16,7 +16,7 @@
 | `M4-W13-ComptonScatteringKinematics` | `FormalChem/NuclearAndRadiochemistry/ComptonScatteringKinematics.lean` | 16 | 0 | Compton scattering kinematics and energy transfer |
 | `M4-W13-NuclearFissionEnergetics` | `FormalChem/NuclearAndRadiochemistry/NuclearFissionEnergetics.lean` | 16 | 0 | Fission energetics and the fissility parameter |
 | `M4-W13-RadioactiveCountingStatistics` | `FormalChem/NuclearAndRadiochemistry/RadioactiveCountingStatistics.lean` | 16 | 0 | Counting statistics and dead-time models in radioactivity measurement |
-| `M4-W4-ReactionQValueThreshold` | `FormalChem/NuclearAndRadiochemistry/ReactionQValueThreshold.lean` | 16 | 0 | Reaction Q values, thresholds and centre-of-mass energy |
+| `M4-W4-ReactionQValueThreshold` | `FormalChem/NuclearAndRadiochemistry/ReactionQValueThreshold.lean` | 17 | 0 | Reaction Q values, thresholds and centre-of-mass energy |
 | `M4-W14-NeutronActivationAnalysis` | `FormalChem/NuclearAndRadiochemistry/NeutronActivationAnalysis.lean` | 16 | 0 | Neutron activation analysis and saturation factors |
 | `M4-W14-IsochronDating` | `FormalChem/NuclearAndRadiochemistry/IsochronDating.lean` | 16 | 0 | Isochron dating and age extraction from isotope ratios |
 | `M4-W14-DecayHeat` | `FormalChem/NuclearAndRadiochemistry/DecayHeat.lean` | 16 | 0 | Decay heat after shutdown and the Way-Wigner approximation |

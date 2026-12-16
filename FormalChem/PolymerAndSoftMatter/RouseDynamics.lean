@@ -15,10 +15,9 @@ joins each pair of neighboring beads. Time constants for coordinates and quadrat
 stress differ by a factor of two. The modulus per stress mode at fixed bead
 density carries a factor 1/N.
 
-`stage2_catalog_fix` (CAT-POLY-013, KT3): the finite chain has terminal storage
-and loss exponents 2 and 1. Replacing the mode sum by the continuum integral on
-(0, infinity) gives exponent 1/2 for both, with equal amplitudes. This integral
-represents the intermediate window between the longest and microscopic rates.
+The finite chain has terminal storage and loss exponents 2 and 1. Replacing the mode sum by
+the continuum integral on (0, infinity) gives exponent 1/2 for both, with equal amplitudes.
+This integral represents the intermediate window between the longest and microscopic rates.
 
 References: P. E. Rouse, J. Chem. Phys. 21 (1953), 1272-1280;
 M. Rubinstein and R. H. Colby, Polymer Physics, chapter 8.

@@ -9,18 +9,18 @@ Every figure on this page and on the domain pages is generated from [`formalizat
 ## Status summary
 
 <!-- generated:stats:begin -->
-- **7,661** kernel-verified theorems
-- **377** proved entries of **377** registry entries
+- **7,748** kernel-verified theorems
+- **385** proved entries of **385** registry entries
 - **0** statement-audited entries (**0** hash-locked audited declarations)
 - **22** registered namespaces (20 not counting the two infrastructure ones)
 <!-- generated:stats:end -->
 
 <!-- generated:bykind:begin -->
-By entry kind (verified theorems): `core_library` **7,661** (377 proved).
+By entry kind (verified theorems): `core_library` **7,748** (385 proved).
 <!-- generated:bykind:end -->
 
 <!-- generated:bylayer:begin -->
-By layer: Layer 1 — 42 proved entries / 914 theorems; Layer 2 — 124 proved entries / 2,940 theorems; Layer 3 — 110 proved entries / 1,724 theorems; Layer 4 — 101 proved entries / 2,083 theorems.
+By layer: Layer 1 — 46 proved entries / 965 theorems; Layer 2 — 124 proved entries / 2,943 theorems; Layer 3 — 113 proved entries / 1,749 theorems; Layer 4 — 102 proved entries / 2,091 theorems.
 <!-- generated:bylayer:end -->
 
 Two facts the counts do not carry. First, the Version 1 foundation catalog is closed: every in-scope module has graduated into [`ChemPaperLib/`](https://github.com/FormalChem/FormalChem/tree/v0.4.0/ChemPaperLib), and the few that did not are marked out of scope, leaving no active module targets. Second, `Megatheorems` holds no registered axiom, so every registered proved theorem uses the `standard_only` profile (`propext`, `Classical.choice`, `Quot.sound`).
@@ -30,29 +30,29 @@ Two facts the counts do not carry. First, the Version 1 foundation catalog is cl
 <!-- generated:matrix:begin -->
 | Domain | Layer | Proved entries | Audited entries | Verified theorems | Audited declarations |
 |---|:---:|---:|---:|---:|---:|
-| `Foundations` | 1 | 16 | 0 | 245 | 0 |
-| `Dynamics` | 1 | 15 | 0 | 340 | 0 |
-| `Composition` | 1 | 11 | 0 | 329 | 0 |
+| `Foundations` | 1 | 17 | 0 | 256 | 0 |
+| `Dynamics` | 1 | 15 | 0 | 341 | 0 |
+| `Composition` | 1 | 14 | 0 | 368 | 0 |
 | `Megatheorems` | 1 | 0 | 0 | 0 | 0 |
 | `Meta` | 1 | 0 | 0 | 0 | 0 |
 | `Structure` | 2 | 22 | 0 | 445 | 0 |
 | `QuantumChemistry` | 2 | 21 | 0 | 550 | 0 |
-| `Thermodynamics` | 2 | 21 | 0 | 426 | 0 |
+| `Thermodynamics` | 2 | 21 | 0 | 427 | 0 |
 | `StatisticalMechanics` | 2 | 23 | 0 | 589 | 0 |
 | `Kinetics` | 2 | 18 | 0 | 429 | 0 |
-| `SpectroscopyAndPhotochemistry` | 2 | 19 | 0 | 501 | 0 |
-| `OrganicAndInorganic` | 3 | 23 | 0 | 349 | 0 |
+| `SpectroscopyAndPhotochemistry` | 2 | 19 | 0 | 503 | 0 |
+| `OrganicAndInorganic` | 3 | 25 | 0 | 361 | 0 |
 | `Biochemistry` | 3 | 24 | 0 | 387 | 0 |
-| `AnalyticalChemistry` | 3 | 22 | 0 | 363 | 0 |
-| `NuclearAndRadiochemistry` | 3 | 17 | 0 | 267 | 0 |
-| `ComputationalChemistry` | 3 | 24 | 0 | 358 | 0 |
-| `SurfaceAndCatalysis` | 4 | 10 | 0 | 176 | 0 |
+| `AnalyticalChemistry` | 3 | 23 | 0 | 373 | 0 |
+| `NuclearAndRadiochemistry` | 3 | 17 | 0 | 268 | 0 |
+| `ComputationalChemistry` | 3 | 24 | 0 | 360 | 0 |
+| `SurfaceAndCatalysis` | 4 | 11 | 0 | 183 | 0 |
 | `Electrochemistry` | 4 | 16 | 0 | 337 | 0 |
 | `MaterialsAndSolidState` | 4 | 19 | 0 | 361 | 0 |
-| `PolymerAndSoftMatter` | 4 | 18 | 0 | 436 | 0 |
+| `PolymerAndSoftMatter` | 4 | 18 | 0 | 437 | 0 |
 | `ChemicalEngineering` | 4 | 17 | 0 | 351 | 0 |
 | `EnvironmentalAndGeochemistry` | 4 | 21 | 0 | 422 | 0 |
-| **Total** | | **377** | **0** | **7,661** | **0** |
+| **Total** | | **385** | **0** | **7,748** | **0** |
 <!-- generated:matrix:end -->
 
 ## Domain pages

@@ -207,4 +207,16 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
     v := 1
     v_pos := zero_lt_one }⟩
 
+theorem nonrelativistic_exothermic_witness :
+    ∃ M : ModelAssumptions, M.v < M.c ∧ M.ma ≠ M.mA ∧
+      0 < releasedEnergy M.mInit M.mFinal M.c ∧
+      comKineticEnergy (kineticEnergy M.ma M.v) M.ma M.mA < kineticEnergy M.ma M.v := by
+  let M : ModelAssumptions := {
+    mInit := 3, mFinal := 3 - 1 / 10000
+    c := 100, c_pos := by norm_num
+    ma := 1, ma_pos := zero_lt_one
+    mA := 2, mA_pos := by norm_num
+    v := 1, v_pos := zero_lt_one }
+  exact ⟨M, by norm_num [M, releasedEnergy, restEnergy, comKineticEnergy, kineticEnergy]⟩
+
 end FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold

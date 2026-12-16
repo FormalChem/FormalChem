@@ -17,10 +17,10 @@ the saturated-liquid feed fraction. This intersection is an equilibrium pinch at
 The graphical recursion starts at the distillate and counts the first equilibrium contact as
 stage one. The first passage at or below the specified bottoms gives the whole-stage count.
 
-`stage2_catalog_fix`: the integer count is antitone in reflux. The initial state and first
-contact are independent of reflux. Strict improvement starts at the second contact while the
-compared columns are still operating. At total reflux, Fenske's logarithmic value is a real
-stage requirement; the whole-stage count rounds it up.
+The integer stage count is antitone in reflux. The initial state and first contact are
+independent of reflux. Strict improvement starts at the second contact while the compared
+columns are still operating. At total reflux, Fenske's logarithmic value is a real stage
+requirement; the whole-stage count rounds it up.
 -/
 
 namespace FormalChem.ChemicalEngineering.McCabeThiele

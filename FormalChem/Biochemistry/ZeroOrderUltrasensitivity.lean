@@ -18,8 +18,7 @@ in units of the phosphatase capacity, `r` is the kinase/phosphatase capacity
 ratio and `a,b` are the respective Michaelis constants in units of total substrate.
 The positive steady-state odds give a radical formula regular even at `r=1`.
 
-For CAT-BIO-012 the Hill coefficient is the local logarithmic odds slope at
-half response. Both constants tending to zero force this coefficient to infinity.
+The Hill coefficient is the local logarithmic odds slope at half response. Both constants tending to zero force this coefficient to infinity.
 At fixed sum, equal constants minimize it. At fixed product `k²`, equality
 maximizes it for `k ≤ 1/2`, with a tie for all pairs at `k = 1/2`.
 

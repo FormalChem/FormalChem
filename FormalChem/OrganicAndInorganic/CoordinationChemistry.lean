@@ -8,6 +8,19 @@ import Mathlib.Tactic.IntervalCases
 /-!
 # Crystal-field energies and electron counting
 
+## Scope
+
+Ideal octahedral and tetrahedral crystal fields for the whole `d⁰`–`d¹⁰` range: five
+d orbitals split into a triplet and a doublet, electrons fill them by the Aufbau rule
+within each spin configuration, and the energy is the crystal-field stabilization
+energy plus a constant pairing cost `P` per pair. A single splitting parameter `Δ`
+(tetragonal `Δ` for the octahedral case, `Δt` for the tetrahedral one) enters, so the
+model is a one-parameter-plus-`P` bookkeeping device rather than a spectral
+calculation. `crossover_exists_iff` characterises spin crossover exactly: the high-spin
+and low-spin configurations differ in energy for `d⁴` through `d⁷` precisely when
+`Δ ≠ P`, and are degenerate at `Δ = P`; outside that range the two occupations coincide
+and the two energies agree identically.
+
 ## ModelAssumptions
 
 An ideal crystal field splits the five d orbitals into a triplet and a doublet.
@@ -22,9 +35,12 @@ each ligand donates two electrons and the metal contributes its d electrons.
 
 ## High-spin filling and spin crossover
 
-At d⁶ the sixth high-spin electron pairs in the triplet. Counting pairs in both
-configurations gives a low-spin energy advantage precisely when the splitting
-exceeds the pairing cost for d⁴ through d⁷.
+The high-spin occupations follow the Aufbau rule: the first five electrons occupy all
+five orbitals singly, and further electrons pair in the lower triplet before the upper
+doublet. The low-spin occupations fill the triplet to capacity first. At d⁶ the sixth
+high-spin electron pairs in the triplet. Counting pairs in both configurations gives a
+low-spin energy advantage precisely when the splitting exceeds the pairing cost for d⁴
+through d⁷.
 -/
 
 noncomputable section
@@ -102,6 +118,11 @@ theorem crossover_d7 (Δ P : ℝ) (_hΔ : 0 < Δ) (_hP : 0 < P) :
     energyLS Δ P 7 < energyHS Δ P 7 ↔ P < Δ := by
   norm_num [energyLS, energyHS, cfseO, hsOcc, lsOcc, pairCount]
   constructor <;> intro h <;> linarith only [h]
+
+theorem crossover_exists_iff (Δ P : ℝ) (_hΔ : 0 < Δ) (_hP : 0 < P) (n : ℕ) (hn : n ≤ 10) :
+    energyLS Δ P n ≠ energyHS Δ P n ↔ 4 ≤ n ∧ n ≤ 7 ∧ Δ ≠ P := by
+  interval_cases n <;> norm_num [energyLS, energyHS, cfseO, hsOcc, lsOcc, pairCount]
+  all_goals apply not_congr; constructor <;> intro h <;> linarith only [h]
 
 theorem cfseHS_extremum (Δ : ℝ) (hΔ : 0 < Δ) (n : ℕ) (hn : n ≤ 10) :
     -(6 / 5) * Δ ≤ cfseO Δ (hsOcc n).1 (hsOcc n).2 ∧

@@ -5,7 +5,7 @@ import FormalChem.StatisticalMechanics.FermiGas
 /-!
 # Carrier statistics and the mass-action law in semiconductors
 
-Kittel, *Introduction to Solid State Physics*, 8th ed., Ch. 8 (CAT-MAT-012).
+Reference: C. Kittel, *Introduction to Solid State Physics*, 8th ed., Ch. 8.
 
 ## ModelAssumptions
 

@@ -18,7 +18,7 @@ theorems require positive absolute temperature. The radiated-power ratio also re
 an incident frequency above the vibrational frequency so the Stokes photon has positive energy.
 
 Reference: D. A. Long, *The Raman Effect: A Unified Treatment of the Theory of Raman
-Scattering by Molecules* (2002), Ch. 3–4; catalog entry CAT-SPEC-010.
+Scattering by Molecules* (2002), Ch. 3–4.
 -/
 
 namespace FormalChem.SpectroscopyAndPhotochemistry.RamanScattering
@@ -255,7 +255,7 @@ private theorem antiStokes_eq_factor_mul (T : ℝ) :
   rw [population_succ]
   ring
 
-/-- KT2 for the full thermal sums over all initial levels. -/
+/-- The intensity ratio for the full thermal sums over all initial levels. -/
 theorem intensity_ratio {T : ℝ} (hT : 0 < T) :
     antiStokesIntensity M T / stokesIntensity M T = exp (-(M.ℏ * M.ω) / (M.kB * T)) := by
   rw [antiStokes_eq_factor_mul, mul_div_cancel_right₀ _ (stokes_intensity_pos M hT).ne']

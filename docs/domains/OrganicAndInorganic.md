@@ -3,14 +3,14 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:OrganicAndInorganic:begin -->
-23 proved entries; 349 kernel-verified theorems in the `OrganicAndInorganic` namespace.
+25 proved entries; 361 kernel-verified theorems in the `OrganicAndInorganic` namespace.
 <!-- generated:domain-summary:OrganicAndInorganic:end -->
 
 <!-- generated:domain-table:OrganicAndInorganic:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-AromaticityAndPericyclic` | `FormalChem/OrganicAndInorganic/AromaticityAndPericyclic.lean` | 10 | 0 | Hückel $4n+2$ aromaticity rule for annulenes and Woodward–Hoffmann electrocyclic selection rules |
-| `M3-CoordinationChemistry` | `FormalChem/OrganicAndInorganic/CoordinationChemistry.lean` | 14 | 0 | Octahedral and tetrahedral crystal-field splitting, high-spin filling, spin crossover and the 18-electron rule |
+| `M3-CoordinationChemistry` | `FormalChem/OrganicAndInorganic/CoordinationChemistry.lean` | 15 | 0 | Octahedral and tetrahedral crystal-field splitting, high-spin filling, spin crossover and the 18-electron rule |
 | `M4-W7-AlkaneConformationalAnalysis` | `FormalChem/OrganicAndInorganic/AlkaneConformationalAnalysis.lean` | 16 | 0 | Torsional potentials and Boltzmann populations of alkane rotamers |
 | `M4-W8-BensonGroupAdditivity` | `FormalChem/OrganicAndInorganic/BensonGroupAdditivity.lean` | 16 | 0 | Benson group additivity for ideal-gas thermochemistry |
 | `M4-W8-VSEPRGeometryPrediction` | `FormalChem/OrganicAndInorganic/VSEPRGeometryPrediction.lean` | 16 | 0 | Valence-shell electron-pair repulsion: steric-number classification and lone-pair ordering |
@@ -32,6 +32,8 @@
 | `M4-W17-JahnTellerTheorem` | `FormalChem/OrganicAndInorganic/JahnTellerTheorem.lean` | 15 | 0 | Jahn-Teller theorem: spontaneous symmetry breaking of orbitally degenerate states |
 | `M4-W18-CycloadditionSigmatropicRules` | `FormalChem/OrganicAndInorganic/CycloadditionSigmatropicRules.lean` | 15 | 0 | Woodward-Hoffmann rules for cycloadditions and sigmatropic shifts |
 | `M4-W18-OrganometallicCatalyticCycle` | `FormalChem/OrganicAndInorganic/OrganometallicCatalyticCycle.lean` | 15 | 0 | Catalytic-cycle mass balance, turnover frequency and thermodynamic consistency |
+| `M5-W38-GraphGroupAdditivity` | `FormalChem/OrganicAndInorganic/GraphGroupAdditivity.lean` | 7 | 0 | First-shell molecular-graph derivation of Benson group additivity |
+| `M5-W38-HammettMicroscopic` | `FormalChem/OrganicAndInorganic/HammettMicroscopic.lean` | 4 | 0 | Electrostatic-perturbation derivation of the Hammett relation |
 <!-- generated:domain-table:OrganicAndInorganic:end -->
 
 *Assumptions.* The annulene ring is planar and rigid with independent electrons, uniform nearest-neighbour coupling and no Jahn–Teller distortion; the closed-form Hückel spectrum is model data with the chemical convention $\beta < 0$, two electrons per spatial orbital, and degeneracy alone not selecting a many-electron configuration. The pericyclic analysis assumes parallel terminal $p_z$ axes, a conrotatory $C_2$ axis in the molecular plane and a disrotatory mirror plane perpendicular to it, each bisecting the forming or breaking bond; positive terminal overlap defines bonding, thermal selection uses the HOMO, and the photochemical case promotes one electron to the next orbital. Crystal field: an ideal field splits the five $d$ orbitals into a triply and a doubly degenerate set; the octahedral and tetrahedral splitting parameters are independent; the shell holds at most ten electrons, electrons fill distinct orbitals within a degenerate set before pairing, and each pair costs the same in either spin configuration. The 18-electron count uses a ligand model in which each ligand donates two electrons and the metal contributes its $d$ electrons.

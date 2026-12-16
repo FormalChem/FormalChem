@@ -5,7 +5,7 @@ import Mathlib.Analysis.Complex.RealDeriv
 /-!
 # Drude conduction
 
-Ashcroft and Mermin, *Solid State Physics* (1976), Ch. 1. Catalog CAT-MAT-011.
+Reference: N. W. Ashcroft and N. D. Mermin, *Solid State Physics* (1976), Ch. 1.
 
 ## ModelAssumptions
 

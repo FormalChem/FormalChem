@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:AnalyticalChemistry:begin -->
-22 proved entries; 363 kernel-verified theorems in the `AnalyticalChemistry` namespace.
+23 proved entries; 373 kernel-verified theorems in the `AnalyticalChemistry` namespace.
 <!-- generated:domain-summary:AnalyticalChemistry:end -->
 
 <!-- generated:domain-table:AnalyticalChemistry:begin -->
@@ -25,12 +25,13 @@
 | `M4-W11-IonSelectiveElectrodeSelectivity` | `FormalChem/AnalyticalChemistry/IonSelectiveElectrodeSelectivity.lean` | 16 | 0 | Ion-selective electrode response and Nikolsky-Eisenman selectivity |
 | `M4-W11-IsotopeDilutionMassSpectrometry` | `FormalChem/AnalyticalChemistry/IsotopeDilutionMassSpectrometry.lean` | 16 | 0 | Isotope dilution mass spectrometry and optimum blend isotope ratio |
 | `M4-W11-SignalAveragingAndFiltering` | `FormalChem/AnalyticalChemistry/SignalAveragingAndFiltering.lean` | 16 | 0 | Signal averaging, filtering and the matched filter |
-| `M4-W11-CoulometricAnalysis` | `FormalChem/AnalyticalChemistry/CoulometricAnalysis.lean` | 16 | 0 | Coulometric analysis and Faraday's law |
+| `M4-W11-CoulometricAnalysis` | `FormalChem/AnalyticalChemistry/CoulometricAnalysis.lean` | 17 | 0 | Coulometric analysis and Faraday's law |
 | `M4-W15-PolyproticSpeciationAndTitration` | `FormalChem/AnalyticalChemistry/PolyproticSpeciationAndTitration.lean` | 16 | 0 | Polyprotic acid speciation, charge balance and titration curves |
 | `M4-W15-IsotopePatternMassSpectrometry` | `FormalChem/AnalyticalChemistry/IsotopePatternMassSpectrometry.lean` | 16 | 0 | Isotope patterns in mass spectrometry |
 | `M4-W16-FourierTransformInstrumentation` | `FormalChem/AnalyticalChemistry/FourierTransformInstrumentation.lean` | 15 | 0 | Fourier-transform instrumentation: sampling, resolution and apodization |
 | `M4-W16-PrincipalComponentCalibration` | `FormalChem/AnalyticalChemistry/PrincipalComponentCalibration.lean` | 15 | 0 | Principal-component calibration and low-rank approximation |
 | `M5-W24-ActivityCoefficientsDebyeHuckel` | `FormalChem/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean` | 26 | 0 | Extended Debye-Huckel finite-ion-size activity corrections |
+| `M5-W38-VanDeemterDerivation` | `FormalChem/AnalyticalChemistry/VanDeemterDerivation.lean` | 9 | 0 | Dispersion-mixture derivation of the van Deemter plate-height law |
 <!-- generated:domain-table:AnalyticalChemistry:end -->
 
 *Assumptions.* Concentrations stand for activities in an ideal dilute solution on a fixed standard scale; the analytical acid concentration is held constant as pH varies, so no titrant dilution is modelled, and the charge balance includes free hydrogen. Beer–Lambert assumes no interaction, fluorescence or scattering, with strictly positive path length. Chromatography assumes $A \ge 0$, $B, C > 0$ and $u > 0$.

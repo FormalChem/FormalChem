@@ -2005,6 +2005,9 @@ def radialFamily_model (d a b w c : ℝ) (hd : d ≠ 0) (ha : a ≠ 0) (hw : 0 <
     apply Prod.ext <;> simp [A,rem,J,radialFamily,radiusSq,rotation,PlanarJet.C,PlanarJet.Q,
       PlanarJet.linearVariation,cubicField,quadraticField,Quadratic.eval,Cubic.eval] <;> field_simp <;> ring
 
+theorem modelAssumptions_nonempty : ∃ F, Nonempty (ModelAssumptions F) :=
+  ⟨_, ⟨radialFamily_model 1 (-1) 1 1 0 one_ne_zero (by norm_num) zero_lt_one⟩⟩
+
 theorem supercritical_quintic : Nonempty (HopfBranch (radialFamily 1 (-1) 1 1 0)
     (radialFamily_model 1 (-1) 1 1 0 one_ne_zero (by norm_num) zero_lt_one).toPlanarJet) :=
   hopf_bifurcation _

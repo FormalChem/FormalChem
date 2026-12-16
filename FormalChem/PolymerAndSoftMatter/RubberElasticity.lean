@@ -15,7 +15,7 @@ positive. Volume preservation and positive stretches are explicit hypotheses of
 the minimum theorem. Uniaxial loading uses equal transverse stretches.
 
 Reference: L. R. G. Treloar, *The Physics of Rubber Elasticity*, 3rd ed. (1975),
-Ch. 4, eqs. (4.9), (4.18), and Ch. 5. Catalog entry CAT-POLY-009.
+Ch. 4, eqs. (4.9), (4.18), and Ch. 5.
 -/
 
 namespace FormalChem.PolymerAndSoftMatter.RubberElasticity

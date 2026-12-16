@@ -1,6 +1,25 @@
 import Chemlib.Foundations.Stoichiometry
 import Chemlib.Thermodynamics.OpenThermodynamics
 
+/-!
+# Open-system stoichiometry bridge
+
+This module transports the conservation statements of
+`Chemlib.Thermodynamics.OpenStoichiometry` into the matrix language of
+`Chemlib.Foundations.Stoichiometry`, over the internal species, the reservoir species
+and the electron row. The three-block matrix `openFullMatrix` reproduces the flux
+decomposition of the open system: its internal and reservoir rows are the block fluxes
+of `nuX` and `nuY` (`fullMatrix_internal_flux_eq_blockFlux`,
+`fullMatrix_reservoir_flux_eq_blockFlux`). Element balance of the full matrix annihilates
+every flux, and hence every point of a compatibility class
+(`openSystem_full_element_conservation`,
+`openSystem_full_element_conservation_on_compatClass`). When the reservoir and electron
+blocks both vanish, the open system degenerates to a closed reactor and the internal
+columns inherit element balance
+(`internal_conservation_of_closed_reservoir_and_electron`). A two-species witness shows
+that the non-degenerate case with all three blocks nonzero is inhabited and satisfies the
+same balance (`openStoichiometry_conservation_witness`).
+-/
 namespace FormalChem.Thermodynamics.StoichiometryBridge
 
 open Chemlib.Foundations
@@ -50,5 +69,27 @@ theorem internal_conservation_of_closed_reservoir_and_electron
     ((∑ j, E_full e (.inr (.inl j)) * N.nuY j r) +
       ∑ u : Unit, E_full e (.inr (.inr u)) * N.nuElectron r) = 0 at hb
   simpa [hY, he] using hb
+
+theorem openStoichiometry_conservation_witness :
+    ∃ (N : Chemlib.Thermodynamics.OpenStoichiometry Unit Unit Unit)
+      (E_full : Matrix (Fin 2) (Unit ⊕ (Unit ⊕ Unit)) ℤ),
+      N.nuX ≠ 0 ∧ N.nuY ≠ 0 ∧ N.nuElectron ≠ 0 ∧
+      E_full 0 (.inl ()) = 1 ∧ E_full 1 (.inr (.inr ())) = -1 ∧
+      Stoichiometry.ElementBalanced E_full (openFullMatrix N) ∧
+      ∀ v : Unit → ℝ,
+        Stoichiometry.castReal E_full *ᵥ (Stoichiometry.castReal (openFullMatrix N) *ᵥ v) = 0 := by
+  let N : Chemlib.Thermodynamics.OpenStoichiometry Unit Unit Unit :=
+    ⟨fun _ _ => -1, fun _ _ => 1, fun _ => 1⟩
+  let E_full : Matrix (Fin 2) (Unit ⊕ (Unit ⊕ Unit)) ℤ :=
+    of fun i => Sum.elim (fun _ => ![1, 0] i)
+      (Sum.elim (fun _ => ![1, 1] i) (fun _ => ![0, -1] i))
+  have hb : Stoichiometry.ElementBalanced E_full (openFullMatrix N) := by
+    intro e r
+    simp only [Fintype.sum_sum_type, Fintype.sum_unique]
+    change ![1, 0] e * (-1 : ℤ) + (![1, 1] e * (1 : ℤ) + ![0, -1] e * (1 : ℤ)) = 0
+    revert e
+    decide
+  refine ⟨N, E_full, ?_, ?_, ?_, rfl, rfl, hb, openSystem_full_element_conservation N hb⟩
+  all_goals simp [N, funext_iff]
 
 end FormalChem.Thermodynamics.StoichiometryBridge

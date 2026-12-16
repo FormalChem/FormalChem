@@ -11,15 +11,19 @@ import subprocess
 import sys
 import tempfile
 
+from audit import internal_imports
+from docs_build import result_type, witness_result
+
 ROOT = Path(__file__).resolve().parents[1]
-STATEMENT = Path("Papers/Example/Statement.lean")
-PROOF = Path("Papers/Example/Proof.lean")
+STATEMENT = Path("Conjectures/Locked.lean")
+PROOF = Path("FormalChem/Example/Probe.lean")
+MODULE = "FormalChem.Example.Probe"
 LOCK = Path("scripts/statement_hashes.json")
 CHECK = [sys.executable, "-B", "scripts/check_repo.py", "--skip-axioms"]
 
 
 def prepare(root, env):
-    for name in ("scripts/check_repo.py", "scripts/verify_axioms.sh", "lean-toolchain",
+    for name in ("scripts/check_repo.py", "scripts/verify_axioms.sh", "scripts/docs_build.py", "lean-toolchain",
                  "scripts/run_review.py", "formalchem.toml", "review/schema.yaml", "review/rubrics/scope.md",
                  ".lake/packages/chemlib/Chemlib/Megatheorems/registry.yaml"):
         target = root / name
@@ -28,9 +32,10 @@ def prepare(root, env):
 
     # This miniature repository has no historical ledger or migration commits.
     (root / "scripts/audit.py").write_text("def check_audit(*args, **kwargs): pass\n")
-    local = root / "FormalChem/Example/Probe.lean"
-    local.parent.mkdir(parents=True)
-    local.write_text("import Mathlib.Data.Real.Basic\n")
+    base = root / ".lake/packages/chemlib/Chemlib/Foundations/Premises.lean"
+    base.parent.mkdir()
+    base.touch()
+    (root / PROOF).parent.mkdir(parents=True)
 
     # Keep the release pin and project metadata used by the production validator.
     header, marker, _ = (ROOT / "formalization.yaml").read_text().partition("\nentries:\n")
@@ -39,19 +44,17 @@ def prepare(root, env):
     (root / "formalization.yaml").write_text(header + marker + f"""  - id: example
     title: Example
     domain: Foundations
-    kind: paper
+    kind: core_library
     status: proved
     axioms: standard_only
-    path: {STATEMENT}
-    proof_path: {PROOF}
+    path: {PROOF}
     verified_declarations:
-      - module: Papers.Example.Proof
+      - module: {MODULE}
         declarations: [exampleProof]
 """)
     (root / "docs").mkdir()
     (root / "docs/STATEMENTS.md").write_text(
-        "| ID | Domain | Statement / Target | Status | Path |\n|---|---|---|---|---|\n"
-        f"| example | Foundations | Example | proved | {STATEMENT} |\n")
+        "| ID | Domain | Statement / Target | Status | Path |\n|---|---|---|---|---|\n")
     (root / "docs/PROOFS.md").write_text(
         "| ID | Domain | Path | Verified Theorems | Axioms |\n|---|---|---|---|---|\n"
         f"| example | Foundations | {PROOF} | `exampleProof` | standard_only |\n")
@@ -59,7 +62,7 @@ def prepare(root, env):
     (root / STATEMENT).parent.mkdir(parents=True)
     (root / STATEMENT).write_text("def ExampleClaim : Prop := True\n")
     (root / PROOF).write_text(
-        "import Papers.Example.Statement\ntheorem exampleProof : ExampleClaim := True.intro\n")
+        "import Init\ntheorem exampleProof : True := True.intro\n")
     digest = hashlib.sha256((root / STATEMENT).read_bytes()).hexdigest()
     (root / LOCK).write_text(json.dumps({str(STATEMENT): digest}) + "\n")
     subprocess.run(["git", "init", "-q", "-b", "ci-probe"], cwd=root, env=env, check=True)
@@ -73,20 +76,24 @@ def expect(root, env, command, case, diagnostic, *, reject):
     lines = result.stdout.splitlines()
     # Lean prefixes its diagnostic with the location in the generated audit source.
     matched = any(line == diagnostic or line.endswith(": error: " + diagnostic) for line in lines)
-    if (result.returncode != 0) != reject or not matched:
+    if result.returncode != int(reject) or not matched:
         raise ValueError(f"{case}: exit {result.returncode}, expected {diagnostic!r}\n{result.stdout}")
     print(f"PASS {case} (exit {result.returncode}): {diagnostic}", flush=True)
 
 
 def check_review(root, env):
-    commit = ["git", "-c", "user.name=CI", "-c", "user.email=ci@example.org",
-              "-c", "core.hooksPath=/dev/null", "commit", "--no-gpg-sign", "-qm"]
-    subprocess.run([*commit, "baseline"], cwd=root, env=env, check=True)
-    # A rename must still warn about the old, locked path.
+    # Only the two index snapshots are needed. Exercise the review tool on
+    # real Git trees without creating commits or consulting the caller's HEAD.
+    def snapshot():
+        return subprocess.check_output(["git", "write-tree"], cwd=root, env=env, text=True).strip()
+
+    before = snapshot()
     moved = STATEMENT.with_name("Renamed.lean")
     subprocess.run(["git", "mv", STATEMENT, moved], cwd=root, env=env, check=True)
-    subprocess.run([*commit, "move statement"], cwd=root, env=env, check=True)
-    command = [sys.executable, "-B", "scripts/run_review.py", "--base", "HEAD~1",
+    after = snapshot()
+    run = ("import sys; sys.path.insert(0, 'scripts'); import run_review as review; "
+           f"review.commit = {{'base': {before!r}, 'HEAD': {after!r}}}.__getitem__; review.main()")
+    command = [sys.executable, "-B", "-c", run, "--base", "base",
                "--angle", "scope", "--output-dir", "prompts", "--json"]
     result = json.loads(subprocess.check_output(command, cwd=root, env=env))
     warnings = result["protected_path_warnings"]
@@ -104,7 +111,14 @@ def check_static(root, env, digest):
     proof = (root / PROOF).read_text()
     index = Path("docs/STATEMENTS.md")
     private_path = "/".join(("", "Users", "someone", "secret"))
-    local = Path("FormalChem/Example/Probe.lean")
+    local = PROOF
+    for flag in ("CI", "GITHUB_ACTIONS"):
+        expect(root, {**env, flag: "1"}, [*CHECK, "--pre-audit"], f"reject pre-audit under {flag}",
+               "[audit] --pre-audit is forbidden in CI", reject=True)
+    orphan = PROOF.with_name("Orphan.lean")
+    (root / orphan).write_text("import Init\n")
+    expect(root, env, CHECK, "unregistered module", f"[audit] unregistered module: {orphan}", reject=True)
+    (root / orphan).unlink()
     collision = root / ".lake/packages/chemlib/Chemlib/Example/Probe.lean"
     collision.parent.mkdir()
     collision.write_bytes((root / local).read_bytes())
@@ -112,7 +126,7 @@ def check_static(root, env, digest):
            "[audit] duplicate module: Example/Probe.lean", reject=True)
     collision.unlink()
     cases = [
-        (local, "import Papers.Example.Proof\n", "cross-layer import", f"[core import] {local}:1"),
+        (local, "import Mathlib.Init Papers.Example.Proof\n", "cross-layer import", f"[core import] {local}:1"),
         (STATEMENT, changed, "changed conclusion",
          f"[statement-hash] {STATEMENT}: expected {digest}, actual {actual}"),
         (PROOF, proof.replace("True.intro", "by sorry"), "incomplete proof", f"[sorry] {PROOF}:2"),
@@ -121,6 +135,15 @@ def check_static(root, env, digest):
          f"[native_decide] {PROOF}:3"),
         (index, private_path + "\n\n" + (root / index).read_text(), "private path", f"[local-path] {index}:1"),
     ]
+    cases.append((PROOF, "-- line\n" * 1501, "line limit", f"[audit] line limit: {PROOF}: 1501 > 1500"))
+    for source, issue in [
+        ("sorryAx", "sorryAx"), ("Lean.ofReduceBool", "Lean.ofReduceBool"),
+        ("Lean . trustCompiler", "Lean.trustCompiler"), ("«sorryAx»", "sorryAx"),
+        ("_root_.«Lean».«ofReduceBool»", "Lean.ofReduceBool"), ("decide +native", "decide +native"),
+        ("-- CAT-THERMO-001", "process marker"), ("/- stage2_catalog_fix -/", "process marker"),
+        ("-- KT2", "process marker"),
+    ]:
+        cases.append((PROOF, proof + source + "\n", source, f"[{issue}] {PROOF}:3"))
     for path, contents, case, diagnostic in cases:
         target = root / path
         original = target.read_bytes()
@@ -129,7 +152,6 @@ def check_static(root, env, digest):
         target.write_bytes(original)
 
     new = Path("Conjectures/Example.lean")
-    (root / new).parent.mkdir()
     (root / new).write_bytes((root / STATEMENT).read_bytes())
     expect(root, env, CHECK, "unregistered statement",
            f"[statement-hash] {new}: expected <unregistered>, actual {digest}", reject=True)
@@ -141,20 +163,70 @@ def check_static(root, env, digest):
     (root / STATEMENT).write_bytes(statement)
 
 
+def check_parsers():
+    header = """/- /- import FormalChem.Hidden -/
+import Chemlib.Hidden
+-/
+public import FormalChem.A /- comment -/ Chemlib.B -- import FormalChem.Hidden
+-- import FormalChem.Hidden
+import Chemlib.C
+namespace FormalChem.Phantom
+"""
+    if list(internal_imports(header)) != ["FormalChem/A.lean", "Chemlib/B.lean", "Chemlib/C.lean"]:
+        raise ValueError("incorrect import closure edges")
+    accepted = ("M", "M ⊤ ⊥", "Nonempty (M ℝ)", "∃ (m : M ⊤) (x : Nat), True",
+                "∃ x, Nonempty (M x)", "True ∧ Nonempty M", "∀ x : ℝ, 0 < x → Nonempty (M x)",
+                "∀ (x : Real) (y : Nat), 0 < x → Nonempty (M x y)", "∀ x : ℤ, Nonempty M")
+    rejected = ("False → Nonempty M", "Nonempty M → Nonempty M", "∀ h : False, Nonempty M",
+                "∀ h : Nonempty M, Nonempty M", "Nonempty (Option M)", "∀ x : ℝ, False → Nonempty M")
+    for value in accepted + rejected:
+        if witness_result(result_type(value + " := by trivial", 0), {"M"}) != (value in accepted):
+            raise ValueError(f"incorrect witness result: {value}")
+    print("PASS import and witness parsers", flush=True)
+
+
 def check_kernel(root, env):
     (root / "lakefile.toml").write_text(
-        'name = "ci_probe"\nallowNonModules = true\n[[lean_lib]]\nname = "Probe"\n')
-    source = root / "Probe.lean"
-    source.write_text("theorem clean : True := True.intro\n")
-    audit = ["bash", "scripts/verify_axioms.sh", "--profile", "standard_only", "Probe"]
-    expect(root, env, [*audit, "clean"], "kernel control", "[standard_only] clean #[]", reject=False)
-    source.write_text("axiom cheat : True\ntheorem tainted : True := cheat\n")
-    expect(root, env, [*audit, "tainted"], "kernel custom axiom",
-           "tainted depends on unapproved axiom cheat from Probe", reject=True)
+        'name = "ci_probe"\nallowNonModules = true\n[[lean_lib]]\nname = "FormalChem"\n')
+    lib = root / ".lake/build/lib/lean"
+
+    def compile_module(path, source):
+        target = lib / path.with_suffix(".olean")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(source)
+        subprocess.run(["lake", "env", "lean", "-o", target, path], cwd=root, env=env, check=True)
+
+    audit = ["bash", "scripts/verify_axioms.sh", "--no-build", "--profile", "standard_only", MODULE]
+    batch = [sys.executable, "-B", "-c",
+             "import sys; sys.path.insert(0, 'scripts'); import check_repo as c; "
+             "c.verify_kernel(c.validate_entries()[0])"]
+    clean = "theorem exampleProof : True := True.intro\n"
+    compile_module(PROOF, clean)
+    expect(root, env, [*audit, "exampleProof"], "kernel control",
+           "[standard_only] exampleProof #[]", reject=False)
+    expect(root, env, batch, "batch control",
+           "Kernel: 1 modules, 1 constants, 1 declarations, 0 witnesses", reject=False)
+    compile_module(Path("External.lean"), "axiom cheat : True\n")
+    compile_module(PROOF, "import External\n" + clean + "theorem tainted : True := cheat\n")
+    message = "tainted depends on unapproved axiom cheat from External"
+    expect(root, env, [*audit, "tainted"], "kernel custom axiom", message, reject=True)
+    expect(root, env, batch, "unregistered tainted theorem", message, reject=True)
+    compile_module(PROOF, clean + "axiom unused : True\n")
+    expect(root, env, batch, "local axiom", f"forbidden local axiom unused in {MODULE}", reject=True)
+    compile_module(PROOF, clean + """structure ModelAssumptions where
+  x : Nat
+section
+variable (h : False)
+include h
+theorem fake : Nonempty ModelAssumptions := h.elim
+end
+""")
+    expect(root, env, batch, "hidden section hypothesis",
+           "invalid witness type: fake for ModelAssumptions", reject=True)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--fast", action="store_true", help="run only the static checks")
     args = parser.parse_args()
     if Path(tempfile.gettempdir()).resolve().is_relative_to(ROOT):
@@ -164,6 +236,8 @@ def main():
         # A caller running from a Git hook may have exported paths to its real index.
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         env.update(TMPDIR=str(root), PYTHONDONTWRITEBYTECODE="1")
+        env["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + env["PATH"]
+        check_parsers()
         digest = prepare(root, env)
         check_static(root, env, digest)
         check_review(root, env)

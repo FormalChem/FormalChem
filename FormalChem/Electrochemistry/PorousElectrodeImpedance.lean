@@ -4,7 +4,7 @@ import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Asymptotics.Lemmas
 
 /-!
-# Impedance of a blocking cylindrical pore (CAT-EC-020)
+# Impedance of a blocking cylindrical pore
 
 The uniform electrolyte has axial resistance per length `R = ρ/(πr²)`.
 Linearization at the wall bias gives shunt capacitance per length `C = 2πr Cdl`.

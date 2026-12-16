@@ -4,7 +4,7 @@ import FormalChem.Thermodynamics.EntropyProduction
 /-!
 # De Donder affinity and entropy production of chemical reactions
 
-Catalog entry `CAT-THERMO-025`. Reference: Kondepudi and Prigogine,
+Reference: D. Kondepudi and I. Prigogine,
 *Modern Thermodynamics*, 2nd ed. (2014), Ch. 8.
 
 ## ModelAssumptions

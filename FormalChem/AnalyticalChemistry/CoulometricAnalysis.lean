@@ -124,6 +124,14 @@ theorem amount_bias_eq_background (hz : 0 < z) (hF : 0 < F)
     (faraday_amount_iff hz hF).2 hfar]
   ring
 
+theorem apparentAmount_gt_of_pos_background (hz : 0 < z) (hF : 0 < F)
+    (ha : IntervalIntegrable analyte volume 0 T) (hb : IntervalIntegrable background volume 0 T)
+    (hfar : charge analyte T = faradayCharge z F n) (hpos : 0 < charge background T) :
+    n < apparentAmount z F (charge (fun t => analyte t + background t) T) := by
+  apply sub_pos.mp
+  rw [amount_bias_eq_background hz hF ha hb hfar]
+  exact div_pos hpos (by positivity)
+
 theorem positive_background_bias (hz : 0 < z) (hF : 0 < F) (hT : 0 < T)
     (ha : IntervalIntegrable analyte volume 0 T) (hb : ContinuousOn background (Set.Icc 0 T))
     (hnonneg : ∀ t ∈ Set.Ioc 0 T, 0 ≤ background t)

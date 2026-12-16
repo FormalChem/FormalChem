@@ -3,7 +3,7 @@ import Chemlib.Kinetics.MassAction
 import Mathlib.CategoryTheory.Types.Basic
 
 /-!
-# Network morphisms and steady states (CAT-COMP-017)
+# Network morphisms and steady states
 
 A map sums multiplicities over species fibers, respects both reaction endpoints,
 and can identify parallel channels. Pulling back a concentration makes its

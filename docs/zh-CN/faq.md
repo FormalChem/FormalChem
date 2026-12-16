@@ -13,7 +13,7 @@
 
 **已验证定理意味着化学是对的？** 它意味着证明契合陈述。陈述是否契合化学是另一个问题，由语义审查回答——见 [`verification.md`](verification.md)。这正是假设必须成为公开接口一部分的原因：一个以理想溶液行为为条件的定理，不是对真实溶液的断言。
 
-**我在意的方向为什么还是空的？** 在域这一层已经不再为空：每个科学域与 `Composition` 接口域都有内核验证模块。剩下的是深度：每个域在[域目录](domains/README.md)中写明它覆盖了什么，[地基目录](../../catalog/README.md) 记录第一版结项：范围内模块均已毕业进入 `ChemPaperLib/`，未毕业的少数模块标为超出范围，目录中不再有待做目标。查找具体结论时，请查阅 [`PROOFS.md`](../PROOFS.md) 和对应的 Lean 模块。
+**我在意的方向为什么还是空的？** 在域这一层已经不再为空：每个科学域与 `Composition` 接口域都有内核验证模块。剩下的是深度：每个域在[域目录](domains/README.md)中写明它覆盖了什么，[地基目录](../../catalog/README.md) 记录第一版结项：范围内模块均已毕业，未毕业的少数模块标为超出范围，目录中不再有待做目标。已毕业模块最初写入单一的 `ChemPaperLib/` 树，v0.5 将其拆分为上游 `Chemlib/` 与本仓 `FormalChem/`；论文、猜想、comparator 挑战与 vendored 持久性基座现位于伴随仓库 `FormalChem/FormalChem-Research`。查找具体结论时，请查阅 [`PROOFS.md`](../PROOFS.md) 和对应的 Lean 模块。
 
 ## 严谨性
 
@@ -49,7 +49,7 @@
 
 **可以引入外部 Lean 库吗？** 只有在满足 [`docs/zh-CN/ROADMAP.md`](ROADMAP.md) 的上游评估与独立复现政策之后。那一页是条件的权威表述；在满足之前，可以把它作为相关工作引用，但不能描述为已在本仓验证。
 
-**新结论放哪里？** 可复用定义与定理放 `ChemPaperLib/<Domain>/`；单篇论文，或作为套件形式化的标准模型，放 `Papers/<Slug>/`；开放问题经语义审查后放 `Conjectures/`；可重新证明的精简陈述放 `ComparatorChallenges/`。并在 `formalization.yaml` 登记、更新索引。
+**新结论放哪里？** 工作分处三个仓库。可复用定义与定理放本仓 `FormalChem/<Domain>/`，只依赖以固定版本引用的上游核心 [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)（`Chemlib/`）；单篇论文，或作为套件形式化的标准模型，放 `Papers/<Slug>/`；开放问题经语义审查后放 `Conjectures/`；可重新证明的精简陈述放 `ComparatorChallenges/`——这些均在伴随仓库 `FormalChem/FormalChem-Research` 中。并在承载该条目的仓库的 `formalization.yaml` 中登记、更新对应索引。
 
 **接受半成品吗？** 接受，但要用对状态：`planned` 与 `in_progress` 都是合法状态，`statement_audited` 正是为了在证明之前先贡献一个审慎的陈述。处于该状态的条目均已审查并哈希锁定。每个 comparator 挑战各附一条已证见证；方晶格猜想附有已证的行走计数引理。它们都没有一般命题的证明。不接受的是把半成品标成 `proved`。
 
@@ -61,6 +61,6 @@
 
 **为什么是 Apache-2.0？** 与 Mathlib 及更广的 Lean 4 科学生态兼容，对学术与商业复用都不设障碍。
 
-**vendored 代码如何署名？** `vendor/openai-math-persistence/` 记录了两个上游修订、Apache-2.0 许可证、逐文件源码映射，以及为固定工具链所做的本地改动，见 `ATTRIBUTION.md`。
+**vendored 代码如何署名？** 本核心库不含任何第三方 vendored 代码。部分伴随论文使用的 vendored 持久性基座已迁至伴随仓库 `FormalChem/FormalChem-Research` 的 `vendor/openai-math-persistence/`，那里的 `ATTRIBUTION.md` 记录了两个上游修订、Apache-2.0 许可证、逐文件源码映射，以及为固定工具链所做的本地改动。
 
 **如何引用 FormalChem？** 使用 [`CITATION.cff`](../../CITATION.cff)，或引用 [`docs/zh-CN/PAPERS.md`](PAPERS.md) 中各篇伴随论文的永久 Zenodo DOI。若某条结论对你的论证关键，请连模块名与定理名一起引用，以便核对。

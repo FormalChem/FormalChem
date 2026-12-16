@@ -29,15 +29,13 @@ screened-Coulomb coefficient.
 Reference: W. B. Russel, D. A. Saville and W. R. Schowalter, Colloidal
 Dispersions (1989), Cambridge University Press, Ch. 7.
 
-`stage2_catalog_fix`: catalog `CAT-POLY-017` KT1 states the van der Waals term
-is "proportional to the Hamaker constant divided by the square of the
-separation". That `1/h²` form is the *planar plate-plate* energy per unit area
-`-A_H / (12 π h²)` (`vdwPlanar`). For the *two-sphere* Derjaguin geometry that
-the entry's scope note and primary reference actually describe, the van der
-Waals interaction energy scales as `1/h`, namely `-A_H R / (12 h)`
-(`vdwSphere`); see `vdw_sphere_inv_first_power` versus
-`vdw_planar_inv_second_power`. The sphere-sphere `1/h` form is the one
-formalized as the DLVO `potential` below.
+The van der Waals term is sometimes quoted as "proportional to the Hamaker constant divided
+by the square of the separation". That `1/h²` form is the *planar plate-plate* energy per
+unit area `-A_H / (12 π h²)` (`vdwPlanar`). For the *two-sphere* Derjaguin geometry
+described here and in the primary reference, the van der Waals interaction energy scales as
+`1/h`, namely `-A_H R / (12 h)` (`vdwSphere`); see `vdw_sphere_inv_first_power` versus
+`vdw_planar_inv_second_power`. The sphere-sphere `1/h` form is the one formalized as the
+DLVO `potential` below.
 -/
 
 namespace FormalChem.PolymerAndSoftMatter.DLVOColloids
