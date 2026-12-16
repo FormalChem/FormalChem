@@ -3,7 +3,7 @@
 > 中文译本，对应英文 [`docs/GETTING_STARTED_TASKS.md`](../GETTING_STARTED_TASKS.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
-FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）；在稳定底层拆入 [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)、研究轨道拆入伴随仓库 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) 之后，本核心仓现持有 **385 个已证 `core_library` 条目**（**7,748** 条处于 `standard_only` 公理配置且零 `sorry` 的内核验证定理，覆盖 **385** 个 Lean 模块与 **20** 个活跃化学域（[`formalization.yaml`](../../formalization.yaml) 共登记 **22** 个域命名空间））。全部 **385 / 385（100.0%）** 条目均已完成通过状态的双模型独立语义审计（**173** 条 `verified_faithful`、**204** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`）。下一阶段杠杆最高的工作转向**将 `verified_with_caveats` 升级为 `verified_faithful`、假设文档补齐、物理深度推导、Mathlib 上游贡献、在 `FormalChem-Research` 推进前沿套件以及构建性能优化**。
+FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）；在稳定底层拆入 [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)、研究轨道拆入伴随仓库 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) 之后，本核心仓现持有 **385 个已证 `core_library` 条目**（**7,748** 条处于 `standard_only` 公理配置且零 `sorry` 的内核验证定理，覆盖 **385** 个 Lean 模块与 **20** 个活跃化学域（[`formalization.yaml`](../../formalization.yaml) 共登记 **22** 个域命名空间））。全部 **385 / 385（100.0%）** 条目均已完成通过状态的双模型独立语义审计（**172** 条 `verified_faithful`、**213** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`）。下一阶段杠杆最高的工作转向**将 `verified_with_caveats` 升级为 `verified_faithful`、假设文档补齐、物理深度推导、Mathlib 上游贡献、在 `FormalChem-Research` 推进前沿套件以及构建性能优化**。
 
 本指南按背景与 Lean 熟练度将当前可立即认领的工作分为 **6 条清晰赛道**，方便化学研究者、Lean 用户与工具维护者在 5 分钟内选定一项具体任务并开始贡献。
 
@@ -11,7 +11,7 @@ FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）�
 
 | 赛道 | 最适合谁 | 是否需要 Lean？ | 典型首个 PR | 入口 |
 |---|---|---|---|---|
-| **[1. 语义保真审计](#赛道-1--语义保真审计零-lean-门槛)** | 化学/物理研究者、审稿人 | **不需要** | 将 **204** 条 `verified_with_caveats` 核心条目之一升级为 `verified_faithful`，或为新增 `FormalChem/` 条目向 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 追加审计记录 | 浏览 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中的 **204** 条 `verified_with_caveats` 条目（当前 **0** 条 `needs_revision`、**0** 条待审） |
+| **[1. 语义保真审计](#赛道-1--语义保真审计零-lean-门槛)** | 化学/物理研究者、审稿人 | **不需要** | 将 **213** 条 `verified_with_caveats` 核心条目之一升级为 `verified_faithful`，或为新增 `FormalChem/` 条目向 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 追加审计记录 | 浏览 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中的 **213** 条 `verified_with_caveats` 条目（当前 **0** 条 `needs_revision`、**0** 条待审） |
 | **[2. `## ModelAssumptions` 文档与蓝图提案](#赛道-2---modelassumptions-模块文档与蓝图提案)** | 化学研究者、学生、Lean 新手 | 极低（文档串 / Markdown） | 为 1–3 个模块补齐五点式 `## ModelAssumptions` 或提交蓝图 issue | 浏览 [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 |
 | **[3. Lean 4 模块与跨层桥接](#赛道-3--入门至进阶-lean-4-模块与跨层桥接)** | Lean 4 / Mathlib 使用者 | 入门至进阶 | 迁移前提记录至 `Foundations/Premises.lean`、新增证伪区间或证明更深层物理约化 | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §3.4 与 §6 |
 | **[4. 向 Mathlib 上游贡献通用数学引理](#赛道-4--向-mathlib-上游贡献通用数学引理)** | Mathlib 贡献者 | 中等 | 从 5 项纯数学缺口中抽取 1 项提 Mathlib PR（或先在 Zulip 评估 2 项量纲分析封装） | [`FormalChem/Foundations/`](../../FormalChem/Foundations/) |
@@ -39,10 +39,10 @@ FormalChem 第一版地基目录现已结项（剩余 **0** 个活跃目标）�
 
 ### 待审目标
 
-- **全核心库语义审计覆盖（385 / 385 = 100.0% 条目；7,748 / 7,748 = 100.0% 声明；0 条 `stale`）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中本核心仓全部 **385 / 385（100.0%）** 条 `proved` 条目均持有当前有效的独立双模型盲审通过记录：**173** 条 `verified_faithful`、**204** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`（**127** 条迁入 `chemlib` 的记录与 **23** 条迁入 `FormalChem-Research` 的冻结记录同步归档于同一台账）。
+- **全核心库语义审计覆盖（385 / 385 = 100.0% 条目；7,748 / 7,748 = 100.0% 声明；0 条 `stale`）。** [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中本核心仓全部 **385 / 385（100.0%）** 条 `proved` 条目均持有当前有效的独立双模型盲审通过记录：**172** 条 `verified_faithful`、**213** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`（**127** 条迁入 `chemlib` 的记录与 **23** 条迁入 `FormalChem-Research` 的冻结记录同步归档于同一台账）。
 - **下一阶段开放审计目标（0 项 `needs_revision`、0 条待审）。** 后续语义审计 PR 可优先聚焦：
   1. 查看 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md#可执行的-needs_revision-修订队列0-条) —— 当前待修订队列为 **0**；若后续出现新项，按同样流程解决并追加双盲复审记录；
-  2. 面向 [`domains/README.md`](domains/README.md) 中 `FormalChem/` 的 **204 条 `verified_with_caveats` 核心条目**补强假设边界、文档或证明并复审升级至 `verified_faithful`；
+  2. 面向 [`domains/README.md`](domains/README.md) 中 `FormalChem/` 的 **213 条 `verified_with_caveats` 核心条目**补强假设边界、文档或证明并复审升级至 `verified_faithful`；
   3. 为后续新合入的核心模块在准入时同步附带独立双盲语义审计记录。
 - **新套件准入约定。** 后续新合入的前沿套件与重点条目在准入时应同步附带独立双盲语义审计记录，避免语义审计覆盖率随目录扩展而回退。
 

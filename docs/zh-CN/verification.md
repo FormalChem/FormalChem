@@ -3,7 +3,7 @@
 > 中文译本，对应英文 [`docs/verification.md`](../verification.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
-本页描述的构建与全部机器检查都能从干净检出复现；已证条目背后的独立语义审查是另一层证据，记录于 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（本核心仓全部 **385 / 385（100.0%）** 条 `proved` 条目均已完成独立双模型语义审计：**173** 条 `verified_faithful`、**204** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`；见下）。本页说明检查证明了什么、不证明什么，以及失败时如何定位。
+本页描述的构建与全部机器检查都能从干净检出复现；已证条目背后的独立语义审查是另一层证据，记录于 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（本核心仓全部 **385 / 385（100.0%）** 条 `proved` 条目均已完成独立双模型语义审计：**172** 条 `verified_faithful`、**213** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`；见下）。本页说明检查证明了什么、不证明什么，以及失败时如何定位。
 
 ## 前置条件
 
@@ -67,7 +67,7 @@ python3 -B scripts/check_repo.py
 
 内核验证确认一个证明栖居某个类型，但对类型是否是"想要的那个化学"一无所知：空定义、没有任何物理系统满足的过强假设、符号写反的陈述，都能顺利通过内核。
 
-这个缺口本应由语义审查而非工具补上：每个陈述、每个假设结构、每次与文献的对照都要独立审查，且记录是 `statement_audited` 条目的必需字段。对 `proved` 条目，公开独立双模型语义审计记录保存在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)：拆仓后的当前核心目录中，全部 **385 / 385（100.0%）** 条 `core_library` `proved` 条目（覆盖全部 **7,748** 条已登记声明）均具当前有效的独立双模型语义审计且 **0 条 `stale`**（**173** 条 `verified_faithful`、**204** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审），台账同时保留 **127** 条已迁入 `chemlib` 的记录与 **23** 条已冻结迁入研究仓的记录（作为历史对照，拆仓前的早期 `0bedb18d` 快照覆盖 160 / 525 条，之后已完成全量审计与分仓）。详见 [`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md)。阅读结论时，请把假设结构当作定理的一部分：`M3-Marcus` 中的定理是关于透热（diabatic）零耦合模型的定理，不是关于电子转移的一般结论。
+这个缺口本应由语义审查而非工具补上：每个陈述、每个假设结构、每次与文献的对照都要独立审查，且记录是 `statement_audited` 条目的必需字段。对 `proved` 条目，公开独立双模型语义审计记录保存在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)：拆仓后的当前核心目录中，全部 **385 / 385（100.0%）** 条 `core_library` `proved` 条目（覆盖全部 **7,748** 条已登记声明）均具当前有效的独立双模型语义审计且 **0 条 `stale`**（**172** 条 `verified_faithful`、**213** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审），台账同时保留 **127** 条已迁入 `chemlib` 的记录与 **23** 条已冻结迁入研究仓的记录（作为历史对照，拆仓前的早期 `0bedb18d` 快照覆盖 160 / 525 条，之后已完成全量审计与分仓）。详见 [`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md)。阅读结论时，请把假设结构当作定理的一部分：`M3-Marcus` 中的定理是关于透热（diabatic）零耦合模型的定理，不是关于电子转移的一般结论。
 
 ## 失败定位
 
