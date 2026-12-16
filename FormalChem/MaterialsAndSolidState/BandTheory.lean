@@ -156,6 +156,117 @@ theorem sshGap_zero_iff (t1 t2 a : ℝ) (ha : a ≠ 0) (ht1 : 0 < t1) (ht2 : 0 <
     have hs : sshBranchSq t1 t1 a k = 0 := by rw [sshBranchSq, hc]; ring
     simp [sshGap, hs]
 
+/-! ## Real-space lattice operators and their Bloch states -/
+
+open scoped ComplexConjugate
+
+/-- Nearest-neighbor Hamiltonian on the infinite monatomic chain. -/
+def tbHamiltonian (ε0 t : ℝ) (ψ : ℤ → ℂ) (n : ℤ) : ℂ :=
+  (ε0 : ℂ) * ψ n - (t : ℂ) * (ψ (n + 1) + ψ (n - 1))
+
+/-- Plane wave evaluated at lattice sites of spacing `a`. -/
+def blochWave (a k : ℝ) (n : ℤ) : ℂ :=
+  Complex.exp (Complex.I * ((k * (n : ℝ) * a : ℝ) : ℂ))
+
+private theorem blochWave_next (a k : ℝ) (n : ℤ) :
+    blochWave a k (n + 1) = blochWave a k n * Complex.exp (Complex.I * ↑(k * a)) := by
+  unfold blochWave
+  rw [← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+private theorem blochWave_prev (a k : ℝ) (n : ℤ) :
+    blochWave a k (n - 1) = blochWave a k n * Complex.exp (-Complex.I * ↑(k * a)) := by
+  unfold blochWave
+  rw [← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+theorem tbHamiltonian_bloch_eigenstate (ε0 t a k : ℝ) (n : ℤ) :
+    tbHamiltonian ε0 t (blochWave a k) n = (disp ε0 t a k : ℂ) * blochWave a k n := by
+  rw [tbHamiltonian, blochWave_next, blochWave_prev, disp, mul_comm Complex.I,
+    neg_mul, mul_comm Complex.I, ← neg_mul]
+  push_cast
+  rw [Complex.cos]
+  ring
+
+/-- Intercell hopping connects B in cell `n - 1` to A in cell `n`. -/
+def sshHamiltonian (t1 t2 : ℝ) (ψ : ℤ → ℂ × ℂ) (n : ℤ) : ℂ × ℂ :=
+  ((t1 : ℂ) * (ψ n).2 + (t2 : ℂ) * (ψ (n - 1)).2,
+   (t1 : ℂ) * (ψ n).1 + (t2 : ℂ) * (ψ (n + 1)).1)
+
+/-- Upper off-diagonal entry in the Bloch representation. -/
+def sshCoupling (t1 t2 a k : ℝ) : ℂ :=
+  (t1 : ℂ) + (t2 : ℂ) * Complex.exp (-Complex.I * ((k * a : ℝ) : ℂ))
+
+theorem sshCoupling_normSq_eq (t1 t2 a k : ℝ) :
+    Complex.normSq (sshCoupling t1 t2 a k) = sshBranchSq t1 t2 a k := by
+  rw [sshCoupling, Complex.normSq_add, Complex.normSq_mul, Complex.normSq_ofReal,
+    Complex.normSq_ofReal, Complex.normSq_eq_norm_sq, Complex.norm_exp, sshBranchSq]
+  simp [Complex.mul_re, Complex.exp_re]
+  ring
+
+private theorem sshHamiltonian_bloch (t1 t2 a k : ℝ) (u v : ℂ) :
+    sshHamiltonian t1 t2 (fun n => (u * blochWave a k n, v * blochWave a k n)) =
+      fun n => (sshCoupling t1 t2 a k * v * blochWave a k n,
+        conj (sshCoupling t1 t2 a k) * u * blochWave a k n) := by
+  funext n
+  simp only [sshHamiltonian, blochWave_prev, blochWave_next, sshCoupling, map_add,
+    map_mul, Complex.conj_ofReal, ← Complex.exp_conj, map_neg, Complex.conj_I, neg_neg]
+  exact Prod.ext (by dsimp; ring) (by dsimp; ring)
+
+/-- The squared lattice operator acts by the same scalar on both sublattices. -/
+theorem sshHamiltonian_bloch_sq (t1 t2 a k : ℝ) (u v : ℂ) (n : ℤ) :
+    let ψ := fun j => (u * blochWave a k j, v * blochWave a k j)
+    sshHamiltonian t1 t2 (sshHamiltonian t1 t2 ψ) n =
+      ((sshBranchSq t1 t2 a k : ℂ) * (ψ n).1, (sshBranchSq t1 t2 a k : ℂ) * (ψ n).2) := by
+  dsimp only
+  rw [sshHamiltonian_bloch, sshHamiltonian_bloch, ← sshCoupling_normSq_eq, ← Complex.mul_conj]
+  exact Prod.ext (by dsimp; ring) (by dsimp; ring)
+
+/-- Both signed branches have amplitudes `(d, E)`. At a band touching this
+particular pair vanishes and the Bloch operator is zero on both sublattices. -/
+theorem sshHamiltonian_bloch_eigenstates (t1 t2 a k s : ℝ) (hs : s = -1 ∨ s = 1) (n : ℤ) :
+    let e : ℂ := ↑(s * Real.sqrt (sshBranchSq t1 t2 a k))
+    let ψ := fun j => (sshCoupling t1 t2 a k * blochWave a k j, e * blochWave a k j)
+    sshHamiltonian t1 t2 ψ n = e • ψ n := by
+  intro e ψ
+  have he : e ^ 2 = (sshBranchSq t1 t2 a k : ℂ) := by
+    unfold e
+    rw [← Complex.ofReal_pow, mul_pow, Real.sq_sqrt (sshBranchSq_nonneg _ _ _ _)]
+    rcases hs with rfl | rfl <;> simp
+  unfold ψ
+  rw [sshHamiltonian_bloch]
+  apply Prod.ext
+  · change _ * e * _ = e * (_ * _)
+    ring
+  · change conj _ * _ * _ = e * (e * _)
+    rw [← mul_assoc, ← sq, he, ← sshCoupling_normSq_eq, ← Complex.mul_conj, mul_comm (conj _)]
+
+/-- The direct gap is the difference of two Bloch eigenvalues. Even when they
+coincide, a nonzero state exists by taking a single sublattice. -/
+theorem sshGap_bloch_eigenvalues (t1 t2 a k : ℝ) :
+    let E := Real.sqrt (sshBranchSq t1 t2 a k)
+    let isBranch := fun e : ℝ => ∃ u v : ℂ,
+      let ψ := fun n => (u * blochWave a k n, v * blochWave a k n)
+      ψ 0 ≠ 0 ∧ ∀ n, sshHamiltonian t1 t2 ψ n = (e : ℂ) • ψ n
+    isBranch E ∧ isBranch (-E) ∧ sshGap t1 t2 a k = E - (-E) := by
+  intro E isBranch
+  have branch (s : ℝ) (hs : s = -1 ∨ s = 1) : isBranch (s * E) := by
+    by_cases hd : sshCoupling t1 t2 a k = 0
+    · have hE : E = 0 := by simp [E, ← sshCoupling_normSq_eq, hd]
+      refine ⟨1, 0, ?_, fun n => ?_⟩
+      · simp [blochWave]
+      · rw [sshHamiltonian_bloch]
+        simp [hd, hE]
+    · refine ⟨sshCoupling t1 t2 a k, ↑(s * E), ?_, sshHamiltonian_bloch_eigenstates t1 t2 a k s hs⟩
+      simp [blochWave, hd]
+  exact ⟨by simpa only [one_mul] using branch 1 (.inr rfl),
+    by simpa only [neg_one_mul] using branch (-1) (.inl rfl),
+    by unfold sshGap E; ring⟩
+
 end
 
 end FormalChem.MaterialsAndSolidState.BandTheory

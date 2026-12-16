@@ -3,14 +3,14 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:MaterialsAndSolidState:begin -->
-19 proved entries; 361 kernel-verified theorems in the `MaterialsAndSolidState` namespace.
+19 proved entries; 366 kernel-verified theorems in the `MaterialsAndSolidState` namespace.
 <!-- generated:domain-summary:MaterialsAndSolidState:end -->
 
 <!-- generated:domain-table:MaterialsAndSolidState:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-Crystallography` | `FormalChem/MaterialsAndSolidState/Crystallography.lean` | 9 | 0 | Reciprocal lattice biorthogonality, the Laue condition and Bragg diffraction geometry |
-| `M3-BandTheory` | `FormalChem/MaterialsAndSolidState/BandTheory.lean` | 16 | 0 | One-dimensional tight-binding dispersion, group velocity, effective mass and the SSH Peierls gap |
+| `M3-BandTheory` | `FormalChem/MaterialsAndSolidState/BandTheory.lean` | 21 | 0 | One-dimensional tight-binding dispersion, group velocity, effective mass and the SSH Peierls gap |
 | `M4-W2-CrystalPacking` | `FormalChem/MaterialsAndSolidState/CrystalPacking.lean` | 16 | 0 | Atomic packing fractions of the simple-cubic, body-centred-cubic and face-centred-cubic structures from their contact conditions, and the strict ordering simple < body-centred < face-centred < 1 |
 | `M4-W5-LeverRule` | `FormalChem/MaterialsAndSolidState/LeverRule.lean` | 17 | 0 | Binary alloy eutectic and proeutectic microconstituent fractions |
 | `M4-W13-CurieWeiss` | `FormalChem/MaterialsAndSolidState/CurieWeiss.lean` | 16 | 0 | Curie-Weiss law and mean-field ferromagnetism |

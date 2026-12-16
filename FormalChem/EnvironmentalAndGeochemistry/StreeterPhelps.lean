@@ -534,6 +534,14 @@ theorem downstream_recovery {d a u : ℝ} (hd : 0 < d) (ha : 0 < a) (hu : 0 < u)
   simpa only [travelTime_eq, Function.comp_def, id_eq] using
     (deficit_recovery hd ha l z).comp (tendsto_id.atTop_div_const hu)
 
+theorem modelAssumptions_deficit_tendsto_zero {d a l z u : ℝ} {y : ℝ → Bool → ℝ}
+    (M : ModelAssumptions d a l z u y) :
+    Tendsto (fun x => y (travelTime x u) false) atTop (𝓝 0) := by
+  apply (downstream_recovery M.deoxygenation_pos M.reaeration_pos M.velocity_pos l z).congr'
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with x hx
+  rw [(modelAssumptions_bridge M hx).1, travelTime_eq]
+  rfl
+
 end
 
 theorem modelAssumptions_nonempty :

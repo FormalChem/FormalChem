@@ -1,5 +1,8 @@
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Tactic.TFAE
@@ -17,10 +20,55 @@ open Matrix
 open scoped Matrix
 noncomputable section
 
+/-- Constant attenuation in a homogeneous medium. Only continuity is required at the faces. -/
+structure RadiativeAttenuation (κ : ℝ) (I : ℝ → ℝ) (l : ℝ) : Prop where
+  continuous : ContinuousOn I (Set.Icc 0 l)
+  ode : ∀ x ∈ Set.Ioo 0 l, HasDerivAt I (-κ * I x) x
+
+/-- The integrating factor makes the intensity constant after rescaling. -/
+theorem radiativeAttenuation_unique {κ l : ℝ} {I : ℝ → ℝ} (hl : 0 ≤ l)
+    (h : RadiativeAttenuation κ I l) :
+    ∀ x ∈ Set.Icc 0 l, I x = I 0 * Real.exp (-κ * x) := by
+  let f := fun x => Real.exp (κ * x) * I x
+  have hc : ContinuousOn f (Set.Icc 0 l) :=
+    (continuous_const.mul continuous_id).rexp.continuousOn.mul h.continuous
+  have hd (y : ℝ) (hy : y ∈ Set.Ioo 0 l) : HasDerivAt f 0 y := by
+    apply ((((hasDerivAt_id y).const_mul κ).exp).mul (h.ode y hy)).congr_deriv
+    simp only [id_eq]
+    ring
+  intro x hx
+  rcases hx.1.eq_or_lt with he | hpos
+  · simp [← he]
+  obtain ⟨_, _, hs⟩ := exists_hasDerivAt_eq_slope f (fun _ => 0) hpos
+    (hc.mono (Set.ordConnected_Icc.out (Set.left_mem_Icc.mpr hl) hx))
+    (fun y hy => hd y ⟨hy.1, hy.2.trans_le hx.2⟩)
+  have he := (eq_div_iff (sub_ne_zero.mpr hpos.ne')).mp hs
+  have hf : Real.exp (κ * x) * I x = I 0 := by
+    simpa [f] using sub_eq_zero.mp (show f x - f 0 = 0 by rw [← he, zero_mul])
+  rw [neg_mul, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne', mul_comm, hf]
+
 variable {W S : Type*} [Fintype W] [Fintype S]
 
 def absorbance (l : ℝ) (E : Matrix W S ℝ) (c : S → ℝ) : W → ℝ :=
   (l • E) *ᵥ c
+
+omit [Fintype W] in
+/-- Each channel has positive exit intensity and natural-log optical depth `l * (E *ᵥ c) w`. -/
+theorem radiativeAttenuation_absorbance {l : ℝ} (hl : 0 ≤ l) (E : Matrix W S ℝ)
+    (c : S → ℝ) (I₀ : W → ℝ) (I : W → ℝ → ℝ) (h₀ : ∀ w, 0 < I₀ w)
+    (h : ∀ w, RadiativeAttenuation ((E *ᵥ c) w) (I w) l ∧ I w 0 = I₀ w) :
+    (∀ w, 0 < I w l) ∧ (fun w => Real.log (I₀ w / I w l)) = absorbance l E c := by
+  have exit (w : W) : I w l = I₀ w * Real.exp (-(E *ᵥ c) w * l) := by
+    rw [radiativeAttenuation_unique hl (h w).1 l ⟨hl, le_rfl⟩, (h w).2]
+  constructor
+  · intro w
+    rw [exit]
+    exact mul_pos (h₀ w) (Real.exp_pos _)
+  · funext w
+    rw [exit, Real.log_div (h₀ w).ne' (mul_pos (h₀ w) (Real.exp_pos _)).ne',
+      Real.log_mul (h₀ w).ne' (Real.exp_pos _).ne', Real.log_exp, absorbance,
+      smul_mulVec, Pi.smul_apply, smul_eq_mul]
+    ring
 
 def gramMatrix (E : Matrix W S ℝ) : Matrix S S ℝ := Eᵀ * E
 
@@ -79,6 +127,14 @@ theorem recoverConc_leftInvOLS {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
     (hE : Function.Injective E.mulVec) (c : S → ℝ) :
     recoverConc l (leftInvOLS E) (absorbance l E c) = c :=
   recover_absorbance hl (leftInvOLS_mul_self E hE) c
+
+/-- Invert the optical depths measured at the two faces of the medium. -/
+theorem radiativeAttenuation_recoverConc {l : ℝ} (hl : 0 < l) (E : Matrix W S ℝ)
+    (hE : Function.Injective E.mulVec) (c : S → ℝ) (I₀ : W → ℝ) (I : W → ℝ → ℝ)
+    (h₀ : ∀ w, 0 < I₀ w)
+    (h : ∀ w, RadiativeAttenuation ((E *ᵥ c) w) (I w) l ∧ I w 0 = I₀ w) :
+    recoverConc l (leftInvOLS E) (fun w => Real.log (I₀ w / I w l)) = c := by
+  rw [(radiativeAttenuation_absorbance hl.le E c I₀ I h₀ h).2, recoverConc_leftInvOLS hl E hE]
 
 theorem error_propagation_exact {l : ℝ} (hl : 0 < l) {E : Matrix W S ℝ}
     {L : Matrix S W ℝ} (hL : L * E = 1) (c : S → ℝ) (δA : W → ℝ) :

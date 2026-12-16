@@ -61,6 +61,27 @@ theorem rate_eq_of_siteBalance {ka kd p theta : Fin 2 → ℝ} {vacancy : ℝ}
     Chemlib.SurfaceAndCatalysis.CompetitiveLangmuir.coverage2_eq_of_siteBalance hkd hsite hbal]
   exact rate_eq
 
+/-- Adsorption on vacant sites minus desorption from sites occupied by species `i`. -/
+def adsorptionNetRate (ka kd p θi θv : ℝ) : ℝ := ka * p * θv - kd * θi
+
+/-- Both coverages are stationary at time `t` under competitive adsorption and desorption. -/
+structure SteadyAdsorptionODE (ka kd p : Fin 2 → ℝ) (θ : Fin 2 → ℝ → ℝ) (t : ℝ) : Prop where
+  ode : ∀ i : Fin 2, HasDerivAt (θ i)
+    (adsorptionNetRate (ka i) (kd i) (p i) (θ i t) (1 - θ 0 t - θ 1 t)) t
+  stationary : ∀ i : Fin 2, deriv (θ i) t = 0
+
+/-- Stationarity fixes each adsorption equilibrium constant as the ratio of rate constants. -/
+theorem rate_eq_of_steadyAdsorptionODE {ka kd p : Fin 2 → ℝ} {θ : Fin 2 → ℝ → ℝ} {t : ℝ}
+    (hkd : ∀ i : Fin 2, kd i ≠ 0) (h : SteadyAdsorptionODE ka kd p θ t) :
+    k * θ 0 t * θ 1 t = rate k (ka 0 / kd 0) (ka 1 / kd 1) (p 0) (p 1) := by
+  rw [rate_eq]
+  refine rate_eq_of_siteBalance (theta := fun i => θ i t)
+    (vacancy := 1 - θ 0 t - θ 1 t) hkd ?_ ?_
+  · rw [Fin.sum_univ_two]
+    ring
+  · intro i
+    exact sub_eq_zero.mp ((h.ode i).deriv.symm.trans (h.stationary i))
+
 theorem rate_pos (hk : 0 < k) (ha : 0 < KA) (hb : 0 < KB) (hx : 0 < pA) (hy : 0 < pB) :
     0 < rate k KA KB pA pB := by
   rw [rate_eq]

@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:PolymerAndSoftMatter:begin -->
-18 proved entries; 437 kernel-verified theorems in the `PolymerAndSoftMatter` namespace.
+18 proved entries; 441 kernel-verified theorems in the `PolymerAndSoftMatter` namespace.
 <!-- generated:domain-summary:PolymerAndSoftMatter:end -->
 
 <!-- generated:domain-table:PolymerAndSoftMatter:begin -->
@@ -11,7 +11,7 @@
 |---|---|---:|---:|---|
 | `M3-StepGrowth` | `FormalChem/PolymerAndSoftMatter/StepGrowth.lean` | 31 | 0 | Carothers relation, Schulz–Flory distributions with dispersity $Đ = 1 + p$, Flory–Stockmayer gelation threshold $p_c = 1/(f-1)$ with diverging weight-average degree of polymerization, tree-cluster branching model |
 | `M4-W2-SedimentationEquilibrium` | `FormalChem/PolymerAndSoftMatter/SedimentationEquilibrium.lean` | 17 | 0 | The barometric sedimentation concentration profile and how its scale height depends on buoyant mass and temperature, the vanishing drift–diffusion flux at equilibrium, and the discrete free-energy-minimum characterization |
-| `M4-W10-SmoluchowskiCoagulation` | `FormalChem/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean` | 16 | 0 | Smoluchowski coagulation of Brownian particles |
+| `M4-W10-SmoluchowskiCoagulation` | `FormalChem/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean` | 18 | 0 | Smoluchowski coagulation of Brownian particles |
 | `M4-W16-MaierSaupeNematic` | `FormalChem/PolymerAndSoftMatter/MaierSaupeNematic.lean` | 15 | 0 | Maier-Saupe theory of the nematic transition |
 | `M5-W19-GaussianChainSpring` | `FormalChem/PolymerAndSoftMatter/GaussianChainSpring.lean` | 18 | 0 | Entropic elasticity of a Gaussian chain |
 | `M5-W20-RadiusOfGyration` | `FormalChem/PolymerAndSoftMatter/RadiusOfGyration.lean` | 12 | 0 | Radius of gyration of an ideal chain |
@@ -24,7 +24,7 @@
 | `M5-W27-RubberElasticity` | `FormalChem/PolymerAndSoftMatter/RubberElasticity.lean` | 28 | 0 | Affine network model of rubber elasticity |
 | `M5-W28-MarkHouwink` | `FormalChem/PolymerAndSoftMatter/MarkHouwink.lean` | 23 | 0 | Mark-Houwink intrinsic viscosity scaling |
 | `M5-W29-FloryExponent` | `FormalChem/PolymerAndSoftMatter/FloryExponent.lean` | 18 | 0 | Flory exponent from excluded-volume balance |
-| `M5-W33-FloryRehnerSwelling` | `FormalChem/PolymerAndSoftMatter/FloryRehnerSwelling.lean` | 25 | 0 | Flory-Rehner swelling equilibrium of polymer networks |
+| `M5-W33-FloryRehnerSwelling` | `FormalChem/PolymerAndSoftMatter/FloryRehnerSwelling.lean` | 27 | 0 | Flory-Rehner swelling equilibrium of polymer networks |
 | `M5-W33-ReptationDynamics` | `FormalChem/PolymerAndSoftMatter/ReptationDynamics.lean` | 37 | 0 | Reptation model of entangled polymer melts |
 | `M5-W33-ZimmDynamics` | `FormalChem/PolymerAndSoftMatter/ZimmDynamics.lean` | 45 | 0 | Zimm model with hydrodynamic interactions |
 <!-- generated:domain-table:PolymerAndSoftMatter:end -->

@@ -1,3 +1,4 @@
+import FormalChem.AnalyticalChemistry.BeerLambert
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -53,6 +54,25 @@ theorem beer_lambert (hε : 0 < ε) (hb : 0 < b) :
 theorem concentration_hasDerivAt (h : 0 < T) :
     HasDerivAt (concentration ε b) (-T⁻¹ / log 10 / (ε * b)) T :=
   (absorbance_hasDerivAt h).div_const _
+
+/-- The decadic coefficient ε contributes `log 10 * ε * c` to the attenuation rate
+in natural optical depth. The transmitted fraction determines the concentration. -/
+theorem transmittance_of_radiativeAttenuation {c l : ℝ} {I : ℝ → ℝ}
+    (hε : 0 < ε) (hc : 0 < c) (hl : 0 < l) (h₀ : 0 < I 0)
+    (h : BeerLambert.RadiativeAttenuation (log 10 * ε * c) I l) :
+    let T := I l / I 0
+    0 < T ∧ T < 1 ∧ absorbance T = ε * l * c ∧ concentration ε l T = c := by
+  have hten : 0 < log 10 := log_pos (by norm_num)
+  have hT : I l / I 0 = exp (-(log 10 * ε * c) * l) := by
+    rw [BeerLambert.radiativeAttenuation_unique hl.le h l ⟨hl.le, le_rfl⟩,
+      mul_div_cancel_left₀ _ h₀.ne']
+  have hA : absorbance (I l / I 0) = ε * l * c := by
+    rw [absorbance, hT, log_exp, div_eq_iff hten.ne']
+    ring
+  refine ⟨hT.symm ▸ exp_pos _, ?_, hA, ?_⟩
+  · rw [hT, exp_lt_one_iff]
+    exact mul_neg_of_neg_of_pos (neg_neg_of_pos (mul_pos (mul_pos hten hε) hc)) hl
+  · rw [concentration, hA, mul_div_cancel_left₀ _ (mul_pos hε hl).ne']
 
 theorem differential_relative_error (h : ModelAssumptions ε b T) (dT : ℝ) :
     |deriv (concentration ε b) T * dT / concentration ε b T| = relativeError |dT| T := by
@@ -144,6 +164,24 @@ theorem optimum_absorbances :
     | rw [lt_sub_iff_add_lt, lt_div_iff₀ ht]
   all_goals rw [log_ten_eq]
   all_goals linarith [log_two_gt_d9, log_two_lt_d9, log_five_gt_d9, log_five_lt_d9]
+
+/-- Under additive transmittance noise, equality holds exactly at unit optical depth. -/
+theorem radiativeAttenuation_error_bound {c l : ℝ} {I : ℝ → ℝ}
+    (hε : 0 < ε) (hc : 0 < c) (hl : 0 < l) (h₀ : 0 < I 0)
+    (h : BeerLambert.RadiativeAttenuation (log 10 * ε * c) I l) :
+    let T := I l / I 0
+    errorCurve 1 (exp (-1)) ≤ errorCurve 1 T ∧
+      (errorCurve 1 (exp (-1)) = errorCurve 1 T ↔ ε * l * c = 1 / log 10) := by
+  obtain ⟨ht, h1, hA, _⟩ := transmittance_of_radiativeAttenuation hε hc hl h₀ h
+  have hopt : ε * l * c = 1 / log 10 ↔ I l / I 0 = exp (-1) := by
+    have hten : 0 < log 10 := log_pos (by norm_num)
+    rw [← hA, ← optimum_absorbances.1, absorbance, absorbance, div_left_inj₀ hten.ne', neg_inj]
+    exact log_injOn_pos.eq_iff ht (exp_pos _)
+  rw [hopt]
+  by_cases he : I l / I 0 = exp (-1)
+  · simp [he]
+  · have hlt := additive_unique_min ht h1 he
+    exact ⟨hlt.le, iff_of_false hlt.ne he⟩
 
 theorem errorCurve_at_zero (hp : 0 < p) : Tendsto (errorCurve p) (𝓝[>] 0) atTop := by
   have h := (tendsto_exp_mul_div_rpow_atTop 1 p hp).comp (tendsto_neg_atBot_atTop.comp tendsto_log_nhdsGT_zero)

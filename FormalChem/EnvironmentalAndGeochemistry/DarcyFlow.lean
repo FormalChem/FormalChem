@@ -1,3 +1,4 @@
+import FormalChem.ChemicalEngineering.HagenPoiseuille
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic
@@ -53,6 +54,29 @@ def columnDischarge (K h1 h2 L : ℝ) : ℝ := K * (h1 - h2) / L
 
 /-- Seepage velocity of a conservative tracer, the specific discharge divided by the porosity. -/
 def seepageVelocity (q theta : ℝ) : ℝ := q / theta
+
+/-- Hydraulic conductivity of straight parallel circular pores of common radius `R`. -/
+def capillaryConductivity (θ ρ g R μ : ℝ) : ℝ := θ * ρ * g * R ^ 2 / (8 * μ)
+
+/-- Summing the integrated tube flows over the whole cross section gives Darcy discharge. -/
+theorem darcy_of_hagenPoiseuille {A μ L R θ N dp ρ g h1 h2 : ℝ}
+    (hA : 0 < A) (hμ : 0 < μ) (hL : 0 < L) (_hR : 0 < R)
+    (hθ : θ = N * (Real.pi * R ^ 2) / A) (hdp : dp = ρ * g * (h1 - h2)) :
+    N * FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate dp μ L R / A =
+      columnDischarge (capillaryConductivity θ ρ g R μ) h1 h2 L := by
+  rw [FormalChem.ChemicalEngineering.HagenPoiseuille.flowRate_eq_hagenPoiseuille,
+    columnDischarge, capillaryConductivity, hθ, hdp]
+  field_simp
+
+/-- Dividing the discharge by porosity recovers the mean axial velocity in a pore. -/
+theorem seepageVelocity_eq_hagenPoiseuille_meanVelocity {μ L R θ dp ρ g h1 h2 : ℝ}
+    (hμ : 0 < μ) (hL : 0 < L) (_hR : 0 < R) (hθ : θ ≠ 0)
+    (hdp : dp = ρ * g * (h1 - h2)) :
+    seepageVelocity (columnDischarge (capillaryConductivity θ ρ g R μ) h1 h2 L) θ =
+      FormalChem.ChemicalEngineering.HagenPoiseuille.meanVelocity dp μ L R := by
+  rw [FormalChem.ChemicalEngineering.HagenPoiseuille.meanVelocity_eq_closedForm,
+    seepageVelocity, columnDischarge, capillaryConductivity, hdp]
+  field_simp
 
 /-- Head drop a layer of conductivity `K` and thickness `d` spends while carrying discharge `q`;
 this is Darcy's law inverted for the head. -/

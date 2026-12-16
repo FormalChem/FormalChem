@@ -1,3 +1,4 @@
+import Chemlib.Foundations.Premises
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -421,6 +422,14 @@ structure ModelAssumptions (ι : Type*) where
   outside_eq : ∀ i ∈ species, profile i 1 = (ion i).outside
   steady : ∀ i ∈ species, NernstPlanck (profile i) (affinePotential 0 potential)
     (permeability i) (ion i).z thermal (flux i)
+
+def ModelAssumptions.toFaradayConstant (M : ModelAssumptions ι) :
+    Chemlib.Foundations.Premises.FaradayConstant where
+  F := M.faraday
+  F_pos := M.faraday_pos
+
+theorem ModelAssumptions.toFaradayConstant_F (M : ModelAssumptions ι) :
+    M.toFaradayConstant.F = M.faraday := rfl
 
 /-- A nonempty steady model with two different profiles and nonzero counterfluxes. -/
 theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions Bool) := by

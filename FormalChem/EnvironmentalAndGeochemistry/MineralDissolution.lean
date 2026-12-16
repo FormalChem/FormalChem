@@ -52,6 +52,14 @@ structure ModelAssumptions (kf kr K : ℝ) : Prop where
   equilibrium_pos : 0 < K
   balance : kf = kr * K
 
+theorem reverse_pos_of_balance {kf kr K : ℝ} (hf : 0 < kf) (hK : 0 < K)
+    (hb : kf = kr * K) : 0 < kr :=
+  pos_of_mul_pos_left (hf.trans_eq hb) hK.le
+
+theorem ModelAssumptions.of_forward_equilibrium {kf kr K : ℝ} (hf : 0 < kf)
+    (hK : 0 < K) (hb : kf = kr * K) : ModelAssumptions kf kr K :=
+  ⟨hf, reverse_pos_of_balance hf hK hb, hK, hb⟩
+
 /-- Eyring rates for a common saddle satisfy the equilibrium flux condition. -/
 theorem eyring_balance {kB h R T : ℝ} (hk : 0 < kB) (hh : 0 < h) (hR : 0 < R)
     (hT : 0 < T) (saddle solid aqueous : ℝ) :

@@ -173,6 +173,107 @@ theorem corrosionCurrent_slope_reversal :
   simp only [div_one, Real.log_exp, one_mul, Real.exp_lt_exp]
   norm_num
 
+section ButlerVolmer
+
+open Filter Chemlib.Electrochemistry.TafelKinetics
+
+/-- Both redox couples contribute their signed forward and reverse currents
+at the same surface potential. -/
+def fullNetCurrent (ia αa fa Ea ic αc fc Ec E : ℝ) : ℝ :=
+  netAnodicCurrent ia αa fa (E - Ea) + netAnodicCurrent ic αc fc (E - Ec)
+
+variable {αa fa Ea αc fc Ec : ℝ}
+
+private theorem couple_strictMono {i α f : ℝ} (hi : 0 < i) (hf : 0 < f)
+    (hα : 0 < α) (hα' : α < 1) : StrictMono (netAnodicCurrent i α f) := by
+  intro x y hxy
+  exact sub_lt_sub (mul_lt_mul_of_pos_left
+    (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left hxy (mul_pos hα hf))) hi)
+    (reverse_branch_strictAnti_overpotential hi hα' hf hxy)
+
+theorem fullNetCurrent_strictMono (hia : 0 < ia) (hic : 0 < ic) (hfa : 0 < fa) (hfc : 0 < fc)
+    (hαa : 0 < αa) (hαa' : αa < 1) (hαc : 0 < αc) (hαc' : αc < 1) :
+    StrictMono (fullNetCurrent ia αa fa Ea ic αc fc Ec) := by
+  intro x y hxy
+  exact add_lt_add (couple_strictMono hia hfa hαa hαa' (sub_lt_sub_right hxy Ea))
+    (couple_strictMono hic hfc hαc hαc' (sub_lt_sub_right hxy Ec))
+
+private theorem couple_atTop {i α f : ℝ} (e : ℝ) (hi : 0 < i) (hf : 0 < f)
+    (hα : 0 < α) (hα' : α < 1) :
+    Tendsto (fun x => netAnodicCurrent i α f (x - e)) atTop atTop := by
+  have hd : Tendsto (fun x : ℝ => x - e) atTop atTop :=
+    tendsto_atTop_add_const_right _ (-e) tendsto_id
+  have hn := mul_neg_of_neg_of_pos (neg_lt_zero.mpr (sub_pos.mpr hα')) hf
+  have hp := (Real.tendsto_exp_atTop.comp (hd.const_mul_atTop (mul_pos hα hf))).const_mul_atTop hi
+  have hr := (Real.tendsto_exp_atBot.comp (hd.const_mul_atTop_of_neg hn)).const_mul i
+  exact hp.atTop_add hr.neg
+
+private theorem couple_atBot {i α f : ℝ} (e : ℝ) (hi : 0 < i) (hf : 0 < f)
+    (hα : 0 < α) (hα' : α < 1) :
+    Tendsto (fun x => netAnodicCurrent i α f (x - e)) atBot atBot := by
+  have hd : Tendsto (fun x : ℝ => x - e) atBot atBot :=
+    tendsto_atBot_add_const_right _ (-e) tendsto_id
+  have hn := mul_neg_of_neg_of_pos (neg_lt_zero.mpr (sub_pos.mpr hα')) hf
+  have hp := (Real.tendsto_exp_atBot.comp (hd.const_mul_atBot (mul_pos hα hf))).const_mul i
+  have hr := (Real.tendsto_exp_atTop.comp (hd.const_mul_atBot_of_neg hn)).const_mul_atTop hi
+  exact hp.add_atBot (tendsto_neg_atTop_atBot.comp hr)
+
+/-- Continuity and the two infinite limits give a zero for any ordering of
+the equilibrium potentials. Strict monotonicity makes it unique. -/
+theorem fullNetCurrent_existsUnique_zero (hia : 0 < ia) (hic : 0 < ic)
+    (hfa : 0 < fa) (hfc : 0 < fc) (hαa : 0 < αa) (hαa' : αa < 1)
+    (hαc : 0 < αc) (hαc' : αc < 1) :
+    ∃! E, fullNetCurrent ia αa fa Ea ic αc fc Ec E = 0 := by
+  have hc : Continuous (fullNetCurrent ia αa fa Ea ic αc fc Ec) := by
+    unfold fullNetCurrent netAnodicCurrent Chemlib.Electrochemistry.bvForward
+      Chemlib.Electrochemistry.bvReverse
+    fun_prop
+  have ht := (couple_atTop Ea hia hfa hαa hαa').atTop_add_atTop (couple_atTop Ec hic hfc hαc hαc')
+  have hb := (couple_atBot Ea hia hfa hαa hαa').atBot_add_atBot (couple_atBot Ec hic hfc hαc hαc')
+  obtain ⟨E, hE⟩ := hc.surjective ht hb 0
+  refine ⟨E, hE, fun x hx => ?_⟩
+  exact (fullNetCurrent_strictMono (Ea := Ea) (Ec := Ec) hia hic hfa hfc hαa hαa' hαc hαc').injective
+    (hx.trans hE.symm)
+
+private theorem couple_zero (i α f : ℝ) : netAnodicCurrent i α f 0 = 0 :=
+  sub_eq_zero.mpr branches_intersect_at_zero
+
+theorem fullMixedPotential_between (hia : 0 < ia) (hic : 0 < ic) (hfa : 0 < fa) (hfc : 0 < fc)
+    (hαa : 0 < αa) (hαa' : αa < 1) (hαc : 0 < αc) (hαc' : αc < 1)
+    (he : Ea < Ec) (hE : fullNetCurrent ia αa fa Ea ic αc fc Ec E = 0) :
+    Ea < E ∧ E < Ec := by
+  have hm := fullNetCurrent_strictMono (Ea := Ea) (Ec := Ec) hia hic hfa hfc hαa hαa' hαc hαc'
+  constructor
+  · apply hm.lt_iff_lt.mp
+    rw [hE, fullNetCurrent, sub_self, couple_zero, zero_add, ← couple_zero ic αc fc]
+    exact couple_strictMono hic hfc hαc hαc' (sub_neg.mpr he)
+  · apply hm.lt_iff_lt.mp
+    rw [hE, fullNetCurrent, sub_self, couple_zero, add_zero]
+    exact netAnodicCurrent_pos hia hfa (sub_pos.mpr he)
+
+/-- With the matching natural-log slopes, the Tafel approximation omits exactly
+the cathodic couple's forward branch and the anodic couple's reverse branch.
+Their magnitudes bound the absolute error at every potential. -/
+theorem fullNetCurrent_sub_tafel_bound (hia : 0 ≤ ia) (hic : 0 ≤ ic)
+    (ha : a = (αa * fa)⁻¹) (hb : b = ((1 - αc) * fc)⁻¹) :
+    fullNetCurrent ia αa fa Ea ic αc fc Ec E - netCurrent ia ic a b Ea Ec E =
+        ic * Real.exp (αc * fc * (E - Ec)) - ia * Real.exp (-(1 - αa) * fa * (E - Ea)) ∧
+    |fullNetCurrent ia αa fa Ea ic αc fc Ec E - netCurrent ia ic a b Ea Ec E| ≤
+        ic * Real.exp (αc * fc * (E - Ec)) + ia * Real.exp (-(1 - αa) * fa * (E - Ea)) := by
+  have he : fullNetCurrent ia αa fa Ea ic αc fc Ec E - netCurrent ia ic a b Ea Ec E =
+      ic * Real.exp (αc * fc * (E - Ec)) - ia * Real.exp (-(1 - αa) * fa * (E - Ea)) := by
+    simp only [ha, hb, fullNetCurrent, netAnodicCurrent, netCurrent, partialCurrent,
+      Chemlib.Electrochemistry.bvForward, Chemlib.Electrochemistry.bvReverse, inv_inv, one_mul]
+    rw [show (1 - αc) * fc * (Ec - E) = -(1 - αc) * fc * (E - Ec) by ring]
+    ring
+  refine ⟨he, ?_⟩
+  rw [he]
+  exact (abs_sub _ _).trans_eq (congrArg₂ (· + ·)
+    (abs_of_nonneg (mul_nonneg hic (Real.exp_pos _).le))
+    (abs_of_nonneg (mul_nonneg hia (Real.exp_pos _).le)))
+
+end ButlerVolmer
+
 /-- Parameters of two independent reactions on a single equipotential surface. -/
 structure ModelAssumptions where
   ia : ℝ

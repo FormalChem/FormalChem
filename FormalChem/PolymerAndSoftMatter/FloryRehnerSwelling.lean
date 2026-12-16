@@ -1,3 +1,4 @@
+import Chemlib.Foundations.Premises
 import Chemlib.PolymerAndSoftMatter.FloryHuggins
 import FormalChem.PolymerAndSoftMatter.RubberElasticity
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -42,6 +43,18 @@ structure ModelAssumptions extends toNetwork : RubberElasticity.ModelAssumptions
   dryVolume_pos : 0 < dryVolume
   solventMolarVolume_pos : 0 < solventMolarVolume
   temperature_pos : 0 < temperature
+
+def ModelAssumptions.toPositiveTemperature (M : ModelAssumptions) :
+    Chemlib.Foundations.Premises.PositiveTemperature where
+  T := M.temperature
+  T_pos := M.temperature_pos
+
+theorem ModelAssumptions.toPositiveTemperature_T (M : ModelAssumptions) :
+    M.toPositiveTemperature.T = M.temperature := rfl
+
+theorem ModelAssumptions.kBT_pos (M : ModelAssumptions) :
+    0 < M.kB * M.toPositiveTemperature.T :=
+  mul_pos M.kB_pos M.toPositiveTemperature.T_pos
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
   obtain ⟨M⟩ := RubberElasticity.modelAssumptions_nonempty
