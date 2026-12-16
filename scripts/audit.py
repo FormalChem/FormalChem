@@ -8,10 +8,11 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import tomllib
 
 import yaml
 
-from check_repo import canonical_path, lean_imports
+from check_repo import active_local, canonical_path, lean_imports, nonempty, substantive
 from migration import BASE, MAPS, QUALIFIED, Replay
 
 REGISTRY = "docs/SEMANTIC_AUDIT.md"
@@ -29,6 +30,8 @@ BLOCK = re.compile(rb"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
 RESEARCH_BASE = "0839c4c5d7c4f2a8b8de4ff043fd7e34eef76fc5"
 RESEARCH_HISTORY_LEN = 793
 RESEARCH_PREFIXES = ("Papers/", "Conjectures/", "ComparatorChallenges/")
+V051_BASE = "94e9ea7b45c7aa2481ddd4020a1e8368aaa4a05a"
+V051_HISTORY_LEN = 846
 
 
 def require(ok, message):
@@ -63,11 +66,18 @@ def ancestor(repo, older, newer):
 
 @lru_cache(None)
 def is_ancestor(repo, older, newer):
-    """Boolean ancestor test, used where a false answer is a normal state, not a fault."""
+    """Boolean ancestor test; exit code 1 is false, any other non-zero is an error."""
+    for rev in (older, newer):
+        require(isinstance(rev, str) and re.fullmatch("[0-9a-f]{40}", rev), f"invalid audit commit {rev}")
     if older == newer:
         return True
-    return subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", older, newer],
-                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    result = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", older, newer],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    if result.returncode == 0:
+        return True
+    if result.returncode == 1:
+        return False
+    raise subprocess.CalledProcessError(result.returncode, result.args, stderr=result.stderr)
 
 
 @lru_cache(None)
@@ -111,12 +121,24 @@ def inventory(data):
     return result
 
 
+def upstream_package(data):
+    manifest = json.loads(data)
+    require(manifest.get("packagesDir") == ".lake/packages"
+            and manifest.get("lakeDir") in (None, ".lake"), "invalid manifest package directory")
+    packages = [p for p in manifest["packages"] if p["name"] == "chemlib"]
+    require(len(packages) == 1, "invalid chemlib dependency")
+    pkg = packages[0]
+    rev = pkg.get("rev")
+    require(pkg.get("type") == "git" and pkg.get("url") == URL
+            and pkg.get("subDir") is None and pkg.get("configFile") == "lakefile.toml"
+            and pkg.get("manifestFile") == MANIFEST and pkg.get("inherited") is False
+            and isinstance(rev, str) and re.fullmatch("[a-f0-9]{40}", rev),
+            "invalid chemlib dependency")
+    return pkg
+
+
 def upstream_rev(data):
-    packages = [p for p in json.loads(data)["packages"] if p["name"] == "chemlib"]
-    require(len(packages) == 1 and packages[0]["url"] == URL, "invalid chemlib dependency")
-    rev = packages[0]["rev"]
-    require(re.fullmatch("[a-f0-9]{40}", rev), "invalid chemlib revision")
-    return rev
+    return upstream_package(data)["rev"]
 
 
 def release_commit(upstream, pin):
@@ -130,6 +152,46 @@ def release_commit(upstream, pin):
     remote = git(upstream, "ls-remote", "--exit-code", "--tags", URL, peeled).decode().split()
     require(len(remote) == 2 and remote[1] == peeled, f"missing annotated tag {pin}")
     return remote[0]
+
+
+def current_dependency(root, upstream):
+    require(not os.path.lexists(root / "lakefile.lean"), "competing lakefile.lean shadows lakefile.toml")
+    require((root / "lakefile.toml").is_file(), "missing lakefile.toml")
+    require(not os.path.lexists(upstream / "lakefile.lean"),
+            "competing upstream lakefile.lean shadows lakefile.toml")
+    require((upstream / "lakefile.toml").is_file(), "missing upstream lakefile.toml")
+    for base in (root, upstream):
+        overrides = base / ".lake/package-overrides.json"
+        require(not os.path.lexists(overrides),
+                "package-overrides.json is forbidden during audit")
+    url_map = os.environ.get("LAKE_PKG_URL_MAP", "").strip()
+    if url_map:
+        try:
+            parsed = json.loads(url_map)
+        except ValueError as exc:
+            raise ValueError("LAKE_PKG_URL_MAP override is forbidden during audit") from exc
+        require(parsed == {}, "LAKE_PKG_URL_MAP override is forbidden during audit")
+    config = tomllib.loads((root / "lakefile.toml").read_text())
+    deps = [dep for dep in config["require"] if dep["name"] == "chemlib"]
+    require(len(deps) == 1 and deps[0].get("git") == URL
+            and not any(k in deps[0] for k in ("path", "dir", "subDir", "scope")),
+            "invalid lakefile chemlib dependency")
+    pin = deps[0].get("rev")
+    package = upstream_package((root / MANIFEST).read_bytes())
+    catalog_pin = yaml.load((root / "formalization.yaml").read_bytes(), Loader=Loader)["upstream_rev"]
+    require(nonempty(pin) and pin == catalog_pin == package["inputRev"],
+            "inconsistent chemlib pin in lakefile, catalog or manifest")
+    if re.fullmatch("[a-f0-9]{40}", pin):
+        resolved = pin
+    else:
+        git(upstream, "check-ref-format", "refs/tags/" + pin)
+        resolved = release_commit(upstream, pin)
+    require(resolved == package["rev"], "chemlib pin does not resolve to manifest revision")
+    require(git(upstream, "rev-parse", "HEAD").decode().strip() == resolved,
+            "chemlib checkout does not match manifest")
+    require((upstream / "lakefile.toml").read_bytes() == blob(upstream, resolved, "lakefile.toml"),
+            "modified upstream lakefile.toml")
+    return resolved
 
 
 def check_manifest(before, after, rev, pin):
@@ -224,11 +286,30 @@ def check_entry(entry, module, names):
         raise Stale(f"stale catalog: {entry['id']}")
 
 
+def check_evidence(record):
+    rid = record["record_id"]
+    require("caveats" in record, f"missing caveats field: {rid}")
+    caveats = record["caveats"]
+    require(isinstance(caveats, list) and all(substantive(c) for c in caveats),
+            f"missing or invalid caveats: {rid}")
+    if record["verdict"] == "verified_with_caveats":
+        require(bool(caveats), f"missing or invalid caveats: {rid}")
+    elif record["verdict"] == "verified_faithful":
+        require(caveats == [], f"unexpected caveats: {rid}")
+    provenance = record.get("provenance")
+    rev = record.get("audited_commit")
+    require(isinstance(provenance, dict) and provenance.get("independent_of_author") is True
+            and isinstance(rev, str) and re.fullmatch("[0-9a-f]{40}", rev)
+            and provenance.get("review_commit") == rev, f"invalid provenance: {rid}")
+
+
 def check_tail(blocks, pre_rows, snapshot):
     """Replay every appended version against its own audited snapshot."""
     predecessors = pre_rows.copy()
-    for block in blocks:
+    for block_number, block in enumerate(blocks, start=RESEARCH_HISTORY_LEN + 2):
         record = yaml.load(block, Loader=Loader)
+        if block_number > V051_HISTORY_LEN:
+            check_evidence(record)
         key = record["entry_id"]
         entry, source = snapshot(record)
         names = check_successor(record, predecessors.get(key), source)
@@ -248,6 +329,10 @@ def check_audit(root, entries, kernel, pre_audit=False):
     blocks = BLOCK.findall((root / REGISTRY).read_bytes())
     require(len(history) == 319 and blocks[:len(history)] == history and
             blocks == BLOCK.findall((root / MIRROR).read_bytes()), "changed bilingual audit history")
+    require(is_ancestor(root, V051_BASE, head), "audit history does not descend from v0.5.1")
+    frozen = BLOCK.findall(blob(root, V051_BASE, REGISTRY))
+    require(len(frozen) == V051_HISTORY_LEN and blocks[:V051_HISTORY_LEN] == frozen,
+            "changed v0.5.1 audit history")
     original = latest(history)
     research = None
     tail = []
@@ -305,11 +390,13 @@ def check_audit(root, entries, kernel, pre_audit=False):
     # `FormalChem/` entry can never be smuggled into the transfer list.
     TRANSFERRED = set()
     research_source = None
+    research_up_rev = None
     if research is not None:
         require(research.get("migrated_to_repo") == "FormalChem/FormalChem-Research",
                 "invalid research migration target")
         require(research.get("source_commit") == RESEARCH_BASE, "wrong research source commit")
         research_source = RESEARCH_BASE
+        research_up_rev = upstream_rev(blob(root, research_source, MANIFEST))
         ancestor(root, first, research_source)
         ancestor(root, research_source, head)
 
@@ -360,9 +447,7 @@ def check_audit(root, entries, kernel, pre_audit=False):
         else:
             up_first = tagged
     check_manifest(before, after, up_first, pin)
-    current = upstream_rev((root / MANIFEST).read_bytes())
-    require(git(upstream, "rev-parse", "HEAD").decode().strip() == current,
-            "chemlib checkout does not match manifest")
+    current = current_dependency(root, upstream)
     if first:
         require(current == upstream_rev(blob(root, head, MANIFEST)), "uncommitted dependency drift")
     maps = []
@@ -470,12 +555,12 @@ def check_audit(root, entries, kernel, pre_audit=False):
         phase_one(BASE, path)
 
     graph = import_graph(root, upstream)
-    active = {key for key, entry in entries.items()
-              if entry["status"] == "proved" and entry["path"].startswith("FormalChem/")}
+    active = active_local(entries)
     require(not active & moved, "upstream entry present in local catalog")
     pending = active - rows.keys()
     require(pre_audit or not pending, f"missing local audits: {sorted(pending)}")
-    dependencies = {key: closure(entries[key]["path"], graph) for key in active}
+    dependencies = {key: closure(entries[key].get("proof_path", entries[key]["path"]), graph)
+                    for key in active}
     origins = {row["audited_commit"] for row in original.values()}
     post = 0
     for key, row in rows.items():
@@ -484,7 +569,6 @@ def check_audit(root, entries, kernel, pre_audit=False):
         names = check_record(row)
         module = row["module"]
         paths = row["watched_files"]
-        transferred = key in TRANSFERRED
         if rev in origins:
             # Branch A. The audited blobs predate the split. Phase I always
             # uses the two migration snapshots, even after dependency updates.
@@ -501,6 +585,9 @@ def check_audit(root, entries, kernel, pre_audit=False):
             else:
                 check_entry((core if key in moved else local)[key], module, names)
             watched = {phase_one(rev, path) for path in paths}
+            if key in moved:
+                # Ownership ended at the two migration snapshots, even for local watches.
+                continue
             start, up_start = first, up_first
         else:
             # Branch B. A refreshed audit starts at its own commit and reads
@@ -515,19 +602,17 @@ def check_audit(root, entries, kernel, pre_audit=False):
             watched = {(p.startswith("Chemlib/"), p) for p in paths}
             start, up_start = rev, up_rev
             post += 1
-        if transferred or key in moved:
-            # Frozen research files left the working tree. Only their upstream
-            # watches continue through the current dependency checkout.
+        if key in TRANSFERRED:
             for remote, path in watched:
-                if transferred and not remote:
-                    unchanged(False, path, start, research_source, False)
-                else:
-                    unchanged(remote, path, up_start if remote else start)
-            if transferred:
-                check_entry(catalog(research_source)[key], module, names)
+                unchanged(remote, path, up_start if remote else start,
+                          research_up_rev if remote else research_source, worktree=False)
+            check_entry(catalog(research_source)[key], module, names)
             continue
 
         require(key in entries, f"missing local entry: {key}")
+        if not pre_audit and key in active:
+            require(row["verdict"] in ("verified_faithful", "verified_with_caveats"),
+                    f"active local entry needs revision: {key}")
         watched.update((p.startswith("Chemlib/"), p) for p in dependencies.get(key, ()))
         try:
             for remote, path in sorted(watched):
@@ -539,16 +624,18 @@ def check_audit(root, entries, kernel, pre_audit=False):
             if not pre_audit or key not in active:
                 raise
             pending.add(key)
+    local_rows = {key: rows[key] for key in active if key in rows}
     if pre_audit:
         print(f"Pre-audit: {len(pending)} pending local entries")
         for key in sorted(pending):
             print(f"  {key}")
-        return
+        return local_rows
     research_count = len(TRANSFERRED & rows.keys())
     local_count = len(rows) - len(moved) - research_count
     print(f"Audit: {len(moved)} chemlib-transferred, {research_count} research-transferred, "
           f"{local_count} local, {post} post-migration, 0 stale"
           + ("" if migration else " (pre-audit staging)"))
+    return local_rows
 
 
 PREMISES = r"""

@@ -2,6 +2,7 @@
 """Check FormalChem metadata, public indices, source policy and Lean declarations."""
 
 import argparse
+from collections import Counter
 import hashlib
 import io
 import json
@@ -10,6 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 from pathlib import Path, PurePosixPath
 
@@ -31,6 +33,11 @@ DOMAINS = [
 TRACKS = {"paper", "conjecture", "comparator"}
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
 STATEMENT_LOCK = Path("scripts/statement_hashes.json")
+FINGERPRINT_LOCK = Path("scripts/statement_fingerprints.json")
+FINGERPRINT_FORMAT = "lean_expr_ast_v1"
+DEPTHS = ("L0_mathematical_foundation", "L1_constitutive",
+          "L2_reduced_derivation", "L3_first_principles")
+MIN_TEXT_LEN = 15
 STATEMENT_GLOBS = ("Conjectures/*.lean", "Conjectures/*/Statement.lean", "ComparatorChallenges/*.lean", "Papers/*/Statement.lean")
 
 
@@ -39,12 +46,13 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def check_statement_hashes():
-    def unique_entries(pairs):
-        entries = dict(pairs)
-        require(len(entries) == len(pairs), "duplicate path in lock")
-        return entries
+def unique_entries(pairs):
+    entries = dict(pairs)
+    require(len(entries) == len(pairs), "duplicate key in lock")
+    return entries
 
+
+def check_statement_hashes():
     try:
         locked = json.loads((ROOT / STATEMENT_LOCK).read_text(encoding="utf-8"),
                             object_pairs_hook=unique_entries)
@@ -77,6 +85,38 @@ def check_statement_hashes():
     return good
 
 
+def check_fingerprints(actual, update):
+    path = ROOT / FINGERPRINT_LOCK
+    if update:
+        previous = {}
+        if path.is_file():
+            try:
+                old = json.loads(path.read_bytes(), object_pairs_hook=unique_entries)
+                if isinstance(old, dict) and isinstance(old.get("fingerprints"), dict):
+                    previous = old["fingerprints"]
+            except (OSError, ValueError):
+                pass
+        added = len(actual.keys() - previous.keys())
+        removed = len(previous.keys() - actual.keys())
+        changed = sum(1 for k in actual.keys() & previous.keys() if actual[k] != previous[k])
+        lock = {"schema_version": 1, "format": FINGERPRINT_FORMAT, "fingerprints": actual}
+        path.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print(f"Updated {FINGERPRINT_LOCK} ({len(actual)} fingerprints: "
+              f"+{added} added, ~{changed} changed, -{removed} removed).", flush=True)
+        return
+    try:
+        lock = json.loads(path.read_bytes(), object_pairs_hook=unique_entries)
+        require(isinstance(lock, dict) and type(lock.get("schema_version")) is int
+                and lock["schema_version"] == 1 and lock.get("format") == FINGERPRINT_FORMAT
+                and isinstance(lock.get("fingerprints"), dict), "invalid fingerprint schema")
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"[statement-fingerprint] {FINGERPRINT_LOCK}: {exc}") from exc
+    expected = lock["fingerprints"]
+    for name in sorted(actual.keys() | expected.keys()):
+        require(name in actual and name in expected and actual[name] == expected[name],
+                f"[statement-fingerprint] mismatch: {name}")
+
+
 class UniqueLoader(yaml.SafeLoader):
     def construct_mapping(self, node, deep=False):
         mapping = super().construct_mapping(node, deep)
@@ -98,6 +138,60 @@ def load_yaml(path):
 
 def nonempty(value):
     return isinstance(value, str) and bool(value.strip())
+
+
+def substantive(value):
+    return isinstance(value, str) and len(value.strip()) >= MIN_TEXT_LEN
+
+
+def active_local(entries):
+    return {key for key, entry in entries.items()
+            if entry["status"] == "proved"
+            and (entry["path"].startswith("FormalChem/")
+                 or entry.get("proof_path", "").startswith("FormalChem/")
+                 or entry["path"] == "FormalChem.lean")}
+
+
+def check_semantic_metadata(entries, rows, pre_audit=False):
+    metadata = load_yaml(ROOT / "catalog/semantic_metadata.yaml").get("entries")
+    require(isinstance(metadata, dict) and metadata.keys() == active_local(entries),
+            "semantic metadata must cover exactly the active local entries")
+    depths = Counter()
+    for key, item in metadata.items():
+        require(isinstance(item, dict) and nonempty(item.get("record_id")),
+                f"invalid semantic record_id: {key}")
+        depth = item.get("derivation_depth")
+        require(depth in DEPTHS, f"invalid derivation_depth: {key}")
+        depths[depth] += 1
+        require(any(item.get("primary_theorem") in group["declarations"]
+                    for group in entries[key]["verified_declarations"]), f"invalid primary_theorem: {key}")
+        require(substantive(item.get("rationale")), f"missing or brief rationale: {key}")
+        caveats = item.get("caveats")
+        require(isinstance(caveats, list) and all(substantive(c) for c in caveats), f"invalid caveats: {key}")
+        if pre_audit and key not in rows:
+            print(f"Pending semantic record: {key}")
+            continue
+        row = rows.get(key)
+        require(row and item["record_id"] == row["record_id"], f"semantic record_id mismatch: {key}")
+        if not pre_audit:
+            require(row["verdict"] in ("verified_faithful", "verified_with_caveats"),
+                    f"active entry needs revision: {key}")
+        if row["verdict"] == "verified_with_caveats":
+            require(caveats, f"missing caveats: {key}")
+            # Every v2 caveated record has a validated list. Legacy rows have no such field.
+            require("caveats" not in row or row["caveats"] == caveats, f"caveats mismatch: {key}")
+        elif row["verdict"] == "verified_faithful":
+            require(not caveats, f"unexpected caveats: {key}")
+    print("Derivation depth: " + ", ".join(f"{d[:2]}={depths[d]}" for d in DEPTHS), flush=True)
+
+
+def check_policy():
+    stale = ("待核定", "not stored in this repository", "no such records are stored",
+             "没有保存此类记录", "没有保存这些审查的公共记录", "ChemPaperLib", "vendor/")
+    for name in ("docs/AI-POLICY.md", "docs/zh-CN/AI-POLICY.md"):
+        text = " ".join((ROOT / name).read_text(encoding="utf-8").casefold().split())
+        for phrase in stale:
+            require(phrase.casefold() not in text, f"policy drift in {name}: {phrase}")
 
 
 def identifier(value):
@@ -160,12 +254,14 @@ def validate_entries():
     for key, expected in {
         "project": "FormalChem", "core_library": "FormalChem", "license": "Apache-2.0",
         "upstream_core_library": "Chemlib", "upstream_repo": "FormalChem/chemlib",
-        "upstream_rev": "v0.5.0", "lean_version": pin[2], "toolchain": pin[1], "domains": DOMAINS,
+        "lean_version": pin[2], "toolchain": pin[1], "domains": DOMAINS,
     }.items():
         require(data.get(key) == expected, f"invalid {key}")
     require(isinstance(data.get("entries"), list), "expected entries list")
     entries = {}
     proved_files = set()
+    proved_decls = set()
+    core_paths = set()
     for entry in data["entries"]:
         require(isinstance(entry, dict), "invalid entry")
         fields = ("id", "title", "domain", "kind", "path", "status", "axioms")
@@ -178,6 +274,12 @@ def validate_entries():
         require(status in {"proved", "statement_audited", "in_progress", "planned"}, "invalid status")
         require(entry["axioms"] in {"standard_only", "megatheorems", "pending_proof"}, "invalid profile")
         path = entry_path(entry["path"])
+        require(entry["path"] != "FormalChem.lean", f"FormalChem.lean cannot be an entry path: {key}")
+        if entry["kind"] == "core_library":
+            require(entry["path"].startswith("FormalChem/") and entry["path"].endswith(".lean")
+                    and "proof_path" not in entry, f"invalid core_library path: {key}")
+            require(entry["path"] not in core_paths, f"duplicate core_library path: {entry['path']}")
+            core_paths.add(entry["path"])
         if "proof_path" in entry:
             require(status == "proved" and path.is_file(),
                     "proof_path requires a proved statement file")
@@ -209,6 +311,10 @@ def validate_entries():
                     "invalid declarations list")
             require(len(names) == len(set(names)) and seen.isdisjoint(names), "duplicate declaration")
             seen.update(names)
+            if status == "proved":
+                require(proved_decls.isdisjoint(names),
+                        f"duplicate verified declaration across entries: {key}")
+                proved_decls.update(names)
     return entries, proved_files
 
 
@@ -399,17 +505,17 @@ def attribute_list(tokens, start):
     return heads, len(tokens)
 
 
-def lean_names(tokens, start):
+def lean_names(tokens, start, *, strip_quotes=True):
     """Read consecutive Lean names, including quoted and qualified components."""
     i = start
     while i < len(tokens) and NAME_PART.fullmatch(tokens[i]):
         # These keywords start or terminate commands, and cannot be bare target names.
         if tokens[i] in COMMANDS:
             break
-        parts = [tokens[i].strip("«»")]
+        parts = [tokens[i].strip("«»") if strip_quotes else tokens[i]]
         i += 1
         while i + 1 < len(tokens) and tokens[i] == "." and NAME_PART.fullmatch(tokens[i + 1]):
-            parts.append(tokens[i + 1].strip("«»"))
+            parts.append(tokens[i + 1].strip("«»") if strip_quotes else tokens[i + 1])
             i += 2
         yield ".".join(parts)
 
@@ -611,9 +717,78 @@ def check_hygiene(paths):
     return good
 
 
-KERNEL = r"""
+EXPR_AST = r"""
 import Lean
 open Lean
+
+-- Escape strings so the node separator ';' never appears inside an atom.
+private def astEsc (s : String) : String :=
+  (Json.escape s).replace ";" "\\u003b"
+
+-- A name is a sequence of typed components, including numeric components.
+private def astName : Name → String
+  | .anonymous => "a"
+  | .str p s => astName p ++ ".\"" ++ astEsc s ++ "\""
+  | .num p n => astName p ++ "." ++ toString n
+
+private def astLevel (params : List Name) : Level → Except String String
+  | .zero => pure "zero"
+  | .succ u => do return s!"succ({← astLevel params u})"
+  | .max u v => do return s!"max({← astLevel params u},{← astLevel params v})"
+  | .imax u v => do return s!"imax({← astLevel params u},{← astLevel params v})"
+  | .param n => do
+    let some i := params.idxOf? n | throw "undeclared universe parameter"
+    return s!"param({i})"
+  | .mvar _ => throw "unresolved universe metavariable"
+
+private def astBinder : BinderInfo → String
+  | .default => "default"
+  | .implicit => "implicit"
+  | .strictImplicit => "strictImplicit"
+  | .instImplicit => "instImplicit"
+
+-- Encode a DAG in left-to-right postorder. Only normalized nodes determine IDs;
+-- structural memoization accelerates traversal without exposing kernel sharing.
+private structure AstState where
+  memo : Std.HashMap ExprStructEq Nat := {}
+  ids : Std.HashMap String Nat := {}
+  nodes : Array String := #[]
+
+private partial def astExpr (params : List Name) (e : Expr) :
+    StateT AstState (Except String) Nat := do
+  if let some id := (← get).memo[ExprStructEq.mk e]? then return id
+  let visit := astExpr params
+  let node ← match e with
+    | .bvar i => pure s!"bvar {i}"
+    | .sort l => do pure s!"sort {← astLevel params l}"
+    | .const n ls => do
+      let levels ← (ls.mapM (astLevel params) : Except String (List String))
+      pure s!"const {astName n} [{String.intercalate "," levels}]"
+    | .app f a => do pure s!"app {← visit f} {← visit a}"
+    | .lam _ t b bi => do pure s!"lam _ {astBinder bi} {← visit t} {← visit b}"
+    | .forallE _ t b bi => do pure s!"forallE _ {astBinder bi} {← visit t} {← visit b}"
+    | .letE _ t v b nd => do pure s!"letE _ {nd} {← visit t} {← visit v} {← visit b}"
+    | .lit (.natVal n) => pure s!"lit natVal {n}"
+    | .lit (.strVal s) => pure ("lit strVal \"" ++ astEsc s ++ "\"")
+    | .proj n i a => do pure s!"proj {astName n} {i} {← visit a}"
+    | .fvar _ => throw "free variable in kernel type"
+    | .mvar _ => throw "metavariable in kernel type"
+    | .mdata _ b => return ← visit b
+  let id := (← get).ids.getD node (← get).nodes.size
+  modify fun s =>
+    let s := { s with memo := s.memo.insert ⟨e⟩ id }
+    if id < s.nodes.size then s
+    else { s with ids := s.ids.insert node id, nodes := s.nodes.push node }
+  return id
+
+private def typeAst (params : List Name) (type : Expr) : Elab.Command.CommandElabM String := do
+  match (astExpr params type).run {} with
+  | .error msg => throwError "{msg}"
+  | .ok (root, s) =>
+    return s!"lean_expr_ast_v1 {params.length} {root} " ++ String.intercalate ";" s.nodes.toList
+"""
+
+KERNEL = EXPR_AST + r"""
 
 private def owner (env : Environment) (name : Name) : Option Name := do
   let idx ← env.getModuleIdxFor? name
@@ -673,6 +848,14 @@ run_cmd do
   let expected := (← readLines "modules").map String.toName
   let mega := (← readLines "mega").map String.toName
   let suffixes ← readLines "suffixes"
+  let declarations ← readLines "declarations"
+  let mut registered : NameSet := {}
+  for line in declarations do
+    let [mode, _, decl] := line.splitOn "\t" | throwError "invalid declaration request"
+    if mode != "statement" then registered := registered.insert decl.toName
+  let ast ← IO.FS.Handle.mk (System.FilePath.mk dir / "ast") .write
+  let api ← IO.FS.Handle.mk (System.FilePath.mk dir / "api") .write
+  let mut theorems := 0
   let mut structures : NameSet := {}
   let mut checked := 0
   if !expected.isEmpty then
@@ -692,13 +875,24 @@ run_cmd do
       if isPrivateName name then continue
       discard <| checkProfile env name (mega.contains name) active
       checked := checked + 1
+      if info matches .thmInfo _ then
+        theorems := theorems + 1
+        if registered.contains name then
+          ast.putStrLn (name.toString ++ "\t" ++ (← typeAst info.levelParams info.type))
+        else if !env.isProjectionFn name then
+          if let some ranges ← Lean.findDeclarationRanges? name then
+            let p := ranges.selectionRange.pos
+            api.putStrLn (toJson [origin.toString, name.toString, toString p.line, toString p.column]).compress
     for m in expected do
       unless seen.contains m do throwError "no owned constants in {m}"
     for m in seen do
       unless expected.contains m do throwError "unexpected owned module {m}"
     if checked == 0 then throwError "no public declarations checked"
+    api.putStrLn (toString theorems)
+    api.flush
+    ast.flush
   let mut count := 0
-  for line in ← readLines "declarations" do
+  for line in declarations do
     let [mode, mod, decl] := line.splitOn "\t" | throwError "invalid declaration request"
     let name := decl.toName
     let some info := env.find? name | throwError "unknown declaration {name}"
@@ -730,10 +924,63 @@ run_cmd do
 """
 
 
-def kernel_probe(modules, declarations, witnesses, active):
+def read_fingerprints(stream, declarations):
+    expected = {name for mode, _, name in declarations if mode != "statement"}
+    actual = {}
+    for line in stream:
+        raw, _, ast = line.removesuffix(b"\n").partition(b"\t")
+        name = raw.decode()
+        require(name not in actual and ast.startswith(FINGERPRINT_FORMAT.encode() + b" "),
+                f"[statement-fingerprint] invalid AST output: {name}")
+        actual[name] = hashlib.sha256(ast).hexdigest()
+    require(actual.keys() == expected,
+            f"[statement-fingerprint] kernel declaration mismatch: {sorted(expected ^ actual.keys())}")
+    return actual
+
+
+def report_api(path, registered, stats):
+    # Generated lemmas may inherit a parent declaration's source range. Match
+    # both the selection position and the actual theorem/lemma name at that site.
+    *candidates, total = path.read_bytes().splitlines()
+    by_module = {}
+    for line in candidates:
+        module, name, row, column = json.loads(line)
+        by_module.setdefault(module, []).append((name, int(row), int(column)))
+    public = set()
+    for module, locations in by_module.items():
+        source = ROOT.joinpath(*module.split(".")).with_suffix(".lean").read_text(encoding="utf-8")
+        lines = source.split("\n")
+        offsets = [0]
+        for line in lines:
+            offsets.append(offsets[-1] + len(line) + 1)
+        selected = {}
+        for name, row, column in locations:
+            if 1 <= row <= len(lines):
+                selected.setdefault(offsets[row - 1] + column, []).append(name)
+        tokens = list(lean_tokens(source))
+        words = [word for word, _ in tokens]
+        for i, (_, offset) in enumerate(tokens):
+            if offset in selected and i and words[i - 1] in ("theorem", "lemma"):
+                short = next(lean_names(words, i), "").removeprefix("_root_.")
+                raw_short = next(lean_names(words, i, strip_quotes=False), "").removeprefix("_root_.")
+                forms = {f for f in (short, raw_short) if f}
+                for name in selected[offset]:
+                    if any(name == f or name.endswith("." + f) for f in forms):
+                        public.add(name)
+    internal = int(total) - registered - len(public)
+    require(internal >= 0, f"negative internal theorem count: {internal}")
+    print(f"Public API: {registered} registered, {len(public)} unregistered explicit theorems, "
+          f"{internal} generated/internal theorems", flush=True)
+    if stats:
+        for name in sorted(public):
+            print(f"  {name}")
+
+
+def kernel_probe(modules, declarations, witnesses, active, *, stats=False):
     """Share one Lean invocation between the whole-tree and single-module interfaces."""
     from docs_build import LEDGER_SUFFIXES
 
+    started = time.monotonic()
     imports = sorted(set(modules) | {m for _, m, _ in declarations})
     require(imports and all(identifier(m) for m in imports), "invalid Lean module")
     source = "".join(f"import {m}\n" for m in imports) + KERNEL
@@ -750,13 +997,20 @@ def kernel_probe(modules, declarations, witnesses, active):
         env = dict(os.environ, FORMALCHEM_AUDIT_DIR=folder)
         result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT, env=env,
                                 input=source, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    print(result.stdout, end="", flush=True)
-    summary = (rf"^Kernel: {len(modules)} modules, {'[1-9][0-9]*' if modules else '0'} constants, "
-               rf"{len(declarations)} declarations, {len(witnesses)} witnesses$")
-    require(result.returncode == 0 and re.search(summary, result.stdout, re.M), "incomplete kernel audit")
+        print(result.stdout, end="", flush=True)
+        summary = (rf"^Kernel: {len(modules)} modules, {'[1-9][0-9]*' if modules else '0'} constants, "
+                   rf"{len(declarations)} declarations, {len(witnesses)} witnesses$")
+        require(result.returncode == 0 and re.search(summary, result.stdout, re.M), "incomplete kernel audit")
+        if modules:
+            with (Path(folder) / "ast").open("rb") as stream:
+                fingerprints = read_fingerprints(stream, declarations)
+            if stats:
+                report_api(Path(folder) / "api", len(fingerprints), stats)
+            print(f"Batch probe including fingerprints: {time.monotonic() - started:.2f}s", flush=True)
+            return fingerprints
 
 
-def verify_kernel(entries):
+def verify_kernel(entries, *, update=False, stats=False):
     import docs_build
 
     modules = sorted(".".join(p.relative_to(ROOT).with_suffix("").parts)
@@ -779,7 +1033,9 @@ def verify_kernel(entries):
     require(not missing, f"missing public witnesses: {sorted(missing)}")
     witnesses = [(row["file"].removesuffix(".lean").replace("/", "."), row["fqn"], candidates[row["fqn"]])
                  for row in structures.rows]
-    kernel_probe(modules, declarations, witnesses, registry_entries(ROOT / REGISTRY))
+    fingerprints = kernel_probe(modules, declarations, witnesses, registry_entries(ROOT / REGISTRY),
+                                stats=stats)
+    check_fingerprints(fingerprints, update)
     return True
 
 
@@ -789,9 +1045,17 @@ def main():
         "(--fast for static checks only)."))
     parser.add_argument("--skip-axioms", action="store_true", help="run only static checks")
     parser.add_argument("--pre-audit", action="store_true", help="list pending local audits outside CI")
+    parser.add_argument("--stats", action="store_true", help="list unregistered public theorems")
+    parser.add_argument("--update-fingerprints", action="store_true",
+                        help="regenerate the registered theorem type lock outside CI")
     args = parser.parse_args()
-    if args.pre_audit and (os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS")):
-        raise ValueError("--pre-audit is forbidden in CI")
+    if "CI" in os.environ or "GITHUB_ACTIONS" in os.environ:
+        if args.update_fingerprints:
+            raise ValueError("--update-fingerprints is forbidden in CI")
+        if args.pre_audit:
+            raise ValueError("--pre-audit is forbidden in CI")
+    require(not args.skip_axioms or not (args.update_fingerprints or args.stats),
+            "--update-fingerprints and --stats require kernel checks")
     os.environ["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + os.environ["PATH"]
     files = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
                                     cwd=ROOT)
@@ -817,12 +1081,15 @@ def main():
         except (OSError, ValueError) as exc:
             print(f"[sync] docs/{filename}: {exc}", flush=True)
             good = False
-    if good:
-        from audit import check_audit
-        check_audit(ROOT, entries, kernel=not args.skip_axioms, pre_audit=args.pre_audit)
-    if not args.skip_axioms and not verify_kernel(entries):
-        good = False
-    return 0 if good else 1
+    if not good:
+        return 1
+    from audit import check_audit
+    rows = check_audit(ROOT, entries, kernel=not args.skip_axioms, pre_audit=args.pre_audit)
+    if not args.skip_axioms:
+        verify_kernel(entries, update=args.update_fingerprints, stats=args.stats)
+    check_semantic_metadata(entries, rows, args.pre_audit)
+    check_policy()
+    return 0
 
 
 if __name__ == "__main__":
