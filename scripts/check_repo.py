@@ -85,6 +85,17 @@ def check_statement_hashes():
     return good
 
 
+def load_fingerprint_lock():
+    try:
+        lock = json.loads((ROOT / FINGERPRINT_LOCK).read_bytes(), object_pairs_hook=unique_entries)
+        require(isinstance(lock, dict) and type(lock.get("schema_version")) is int
+                and lock["schema_version"] == 1 and lock.get("format") == FINGERPRINT_FORMAT
+                and isinstance(lock.get("fingerprints"), dict), "invalid fingerprint schema")
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"[statement-fingerprint] {FINGERPRINT_LOCK}: {exc}") from exc
+    return lock["fingerprints"]
+
+
 def check_fingerprints(actual, update):
     path = ROOT / FINGERPRINT_LOCK
     if update:
@@ -104,14 +115,7 @@ def check_fingerprints(actual, update):
         print(f"Updated {FINGERPRINT_LOCK} ({len(actual)} fingerprints: "
               f"+{added} added, ~{changed} changed, -{removed} removed).", flush=True)
         return
-    try:
-        lock = json.loads(path.read_bytes(), object_pairs_hook=unique_entries)
-        require(isinstance(lock, dict) and type(lock.get("schema_version")) is int
-                and lock["schema_version"] == 1 and lock.get("format") == FINGERPRINT_FORMAT
-                and isinstance(lock.get("fingerprints"), dict), "invalid fingerprint schema")
-    except (OSError, ValueError) as exc:
-        raise ValueError(f"[statement-fingerprint] {FINGERPRINT_LOCK}: {exc}") from exc
-    expected = lock["fingerprints"]
+    expected = load_fingerprint_lock()
     for name in sorted(actual.keys() | expected.keys()):
         require(name in actual and name in expected and actual[name] == expected[name],
                 f"[statement-fingerprint] mismatch: {name}")
@@ -183,13 +187,74 @@ def check_semantic_metadata(entries, rows, pre_audit=False):
         elif row["verdict"] == "verified_faithful":
             require(not caveats, f"unexpected caveats: {key}")
     print("Derivation depth: " + ", ".join(f"{d[:2]}={depths[d]}" for d in DEPTHS), flush=True)
+    return metadata
+
+
+def check_expert_review_queue(entries):
+    queue = load_yaml(ROOT / "catalog/expert_review_queue.yaml")
+    upstream_path = ROOT / UPSTREAM / "formalization.yaml"
+    upstream = None
+    if upstream_path.exists():
+        sources = load_yaml(upstream_path).get("entries")
+        require(isinstance(sources, list), "invalid upstream entries")
+        upstream = {}
+        for entry in sources:
+            require(isinstance(entry, dict) and nonempty(entry.get("id")), "invalid upstream entry")
+            require(entry["id"] not in upstream, f"duplicate upstream ID: {entry['id']}")
+            upstream[entry["id"]] = entry
+
+    seen = set()
+    reviewed = 0
+    for field, repo, catalog in (("formalchem_targets", "FormalChem/FormalChem", entries),
+                                 ("upstream_chemlib_targets", "FormalChem/chemlib", upstream)):
+        targets = queue.get(field)
+        require(isinstance(targets, list) and targets, f"expected nonempty {field}")
+        for target in targets:
+            require(isinstance(target, dict) and nonempty(target.get("id")), f"invalid target in {field}")
+            key = target["id"]
+            require(key not in seen, f"duplicate expert review ID: {key}")
+            seen.add(key)
+            require(target.get("repo") == repo and nonempty(target.get("domain")),
+                    f"invalid expert review repo or domain: {key}")
+            if catalog is not None:
+                require(key in catalog, f"unknown expert review ID in {repo}: {key}")
+                require(catalog[key].get("status") == "proved"
+                        and catalog[key].get("domain") == target["domain"],
+                        f"unproved or mismatched expert review target: {key}")
+            require(target.get("priority_tier") in ("P0_flagship", "P1_hub"),
+                    f"invalid expert review priority: {key}")
+            require(substantive(target.get("selection_rationale")), f"invalid selection_rationale: {key}")
+            status = target.get("status")
+            require(status in ("queued", "assigned", "reviewed"), f"invalid expert review status: {key}")
+            require({"reviewer", "reviewed_commit", "verdict"} <= target.keys(),
+                    f"missing expert review fields: {key}")
+            reviewer, commit, verdict = target["reviewer"], target["reviewed_commit"], target["verdict"]
+            require(reviewer is None if status == "queued" else nonempty(reviewer),
+                    f"invalid reviewer for {status} target: {key}")
+            if status == "reviewed":
+                require(nonempty(commit) and re.fullmatch("[0-9a-f]{40}", commit),
+                        f"invalid reviewed_commit: {key}")
+                require(verdict in ("verified_faithful", "verified_with_caveats", "needs_revision"),
+                        f"invalid expert review verdict: {key}")
+                reviewed += 1
+            else:
+                require(commit is None and verdict is None, f"premature expert review result: {key}")
+
+    print(f"Expert review queue: {reviewed}/{len(seen)} reviewed "
+          f"({len(queue['formalchem_targets'])} local, {len(queue['upstream_chemlib_targets'])} upstream)")
+    return queue
 
 
 def check_policy():
     stale = ("待核定", "not stored in this repository", "no such records are stored",
              "没有保存此类记录", "没有保存这些审查的公共记录", "ChemPaperLib", "vendor/")
-    for name in ("docs/AI-POLICY.md", "docs/zh-CN/AI-POLICY.md"):
-        text = " ".join((ROOT / name).read_text(encoding="utf-8").casefold().split())
+    for name in ("docs/AI-POLICY.md", "docs/zh-CN/AI-POLICY.md",
+                 "docs/DEPRECATION_POLICY.md", "docs/zh-CN/DEPRECATION_POLICY.md"):
+        require((ROOT / name).is_file(), f"missing policy: {name}")
+        content = (ROOT / name).read_text(encoding="utf-8").strip()
+        if name.endswith("DEPRECATION_POLICY.md"):
+            require(len(content) >= 200, f"brief policy: {name}")
+        text = " ".join(content.casefold().split())
         for phrase in stale:
             require(phrase.casefold() not in text, f"policy drift in {name}: {phrase}")
 
@@ -1068,6 +1133,7 @@ def main():
     good = True
     registered = registry_entries(ROOT / REGISTRY)
     entries, proved_files = validate_entries()
+    check_expert_review_queue(entries)
     check_modules(entries)
     check_line_limits()
     print("Registry, metadata and toolchain passed.", flush=True)

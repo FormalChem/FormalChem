@@ -25,6 +25,8 @@ PROOF = Path("FormalChem/Example/Probe.lean")
 MODULE = "FormalChem.Example.Probe"
 LOCK = Path("scripts/statement_hashes.json")
 METADATA = Path("catalog/semantic_metadata.yaml")
+QUEUE = Path("catalog/expert_review_queue.yaml")
+POLICY = Path("docs/DEPRECATION_POLICY.md")
 CHECK = [sys.executable, "-B", "scripts/check_repo.py", "--skip-axioms"]
 
 
@@ -63,7 +65,20 @@ def prepare(root, env):
     (root / "docs/zh-CN").mkdir(parents=True)
     for folder in ("docs", "docs/zh-CN"):
         (root / folder / "AI-POLICY.md").write_text("# Policy\n")
+        (root / folder / POLICY.name).write_text("Deprecation policy fixture.\n" * 10)
     (root / METADATA).parent.mkdir()
+    shutil.copy2(ROOT / "catalog/lineage.yaml", root / "catalog/lineage.yaml")
+    upstream = {"id": "upstream_example", "domain": "Foundations", "status": "proved"}
+    (root / ".lake/packages/chemlib/formalization.yaml").write_text(
+        json.dumps({"schema_version": 1, "entries": [upstream]}))
+    target = {"domain": "Foundations", "priority_tier": "P1_hub", "status": "queued",
+              "selection_rationale": "Synthetic review queue fixture.",
+              "reviewer": None, "reviewed_commit": None, "verdict": None}
+    (root / QUEUE).write_text(json.dumps({
+        "schema_version": 1,
+        "formalchem_targets": [dict(target, id="example", repo="FormalChem/FormalChem")],
+        "upstream_chemlib_targets": [dict(target, id=upstream["id"], repo="FormalChem/chemlib")],
+    }))
     item = {"record_id": "SA-example-v1", "derivation_depth": "L0_mathematical_foundation",
             "primary_theorem": "exampleProof",
             "rationale": "Minimal toy theorem verifying standard propositional truth in the test harness.",
@@ -147,7 +162,14 @@ def check_static(root, env, digest):
     expect(root, env, CHECK, "two-repo collision",
            "[audit] duplicate module: Example/Probe.lean", reject=True)
     collision.unlink()
+    # Move the index entry too, so the hygiene scan reaches the policy check.
+    backup = POLICY.with_suffix(".bak")
+    subprocess.run(["git", "mv", POLICY, backup], cwd=root, env=env, check=True)
+    expect(root, env, CHECK, "missing deprecation policy", f"[audit] missing policy: {POLICY}", reject=True)
+    subprocess.run(["git", "mv", backup, POLICY], cwd=root, env=env, check=True)
     cases = [
+        (POLICY, (root / POLICY).read_text() + "ChemPaperLib", "stale deprecation policy",
+         f"[audit] policy drift in {POLICY}: ChemPaperLib"),
         (Path("docs/AI-POLICY.md"), "not stored in this repository", "stale English policy",
          "[audit] policy drift in docs/AI-POLICY.md: not stored in this repository"),
         (Path("docs/AI-POLICY.md"), "See vendor/custom-pkg for details.", "stale vendor path in policy",
@@ -165,6 +187,17 @@ def check_static(root, env, digest):
          f"[native_decide] {PROOF}:3"),
         (index, private_path + "\n\n" + (root / index).read_text(), "private path", f"[local-path] {index}:1"),
     ]
+    for field, changes, issue in (
+        ("formalchem_targets", {"id": "unknown"}, "unknown expert review ID in FormalChem/FormalChem: unknown"),
+        ("upstream_chemlib_targets", {"id": "unknown"}, "unknown expert review ID in FormalChem/chemlib: unknown"),
+        ("formalchem_targets", {"reviewer": "Reviewer"}, "invalid reviewer for queued target: example"),
+        ("formalchem_targets", {"status": "reviewed", "reviewer": "Reviewer",
+                               "reviewed_commit": "a" * 39, "verdict": "verified_faithful"},
+         "invalid reviewed_commit: example"),
+    ):
+        queue = json.loads((root / QUEUE).read_bytes())
+        queue[field][0].update(changes)
+        cases.append((QUEUE, json.dumps(queue), issue, f"[audit] {issue}"))
     for field, value, issue in (("caveats", [], "missing caveats"),
                                 ("caveats", ["short"], "invalid caveats"),
                                 ("rationale", "brief", "missing or brief rationale"),
@@ -401,6 +434,35 @@ def check_superseded_vote():
     print("PASS reject audit history not descending from v0.5.1", flush=True)
 
 
+def check_lineage_and_export(env):
+    lineage = audit.check_lineage(ROOT)
+    print("PASS repository lineage", flush=True)
+    original = Path.read_bytes
+    for field, value in (("v051_frozen_blocks", audit.V051_HISTORY_LEN + 1), ("v05_base_commit", "0" * 40)):
+        changed = dict(lineage, anchors={**lineage["anchors"], field: value})
+
+        def modified(file):
+            if file == ROOT / "catalog/lineage.yaml":
+                return json.dumps(changed).encode()
+            return original(file)
+
+        with patch.object(Path, "read_bytes", modified):
+            try:
+                audit.check_lineage(ROOT)
+            except ValueError as error:
+                if str(error) != f"lineage mismatch: lineage.anchors.{field}":
+                    raise
+            else:
+                raise ValueError(f"accepted changed lineage anchor: {field}")
+        print(f"PASS reject changed lineage anchor: {field}", flush=True)
+
+    command = [sys.executable, "-B", "scripts/export_corpus.py"]
+    expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
+           "[corpus] --out must be outside the repository", reject=True)
+    expect(ROOT, env, [*command, "--check-only"], "offline corpus",
+           "Corpus: 387 entries / 7789 declarations / v2=2", reject=False)
+
+
 def check_upgrade_watches():
     # Exercise production replay on the real frozen commits. Inject only the
     # worktree bytes, leaving the dependency checkout and Git history intact.
@@ -526,6 +588,7 @@ def main():
         env["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + env["PATH"]
         check_parsers()
         check_superseded_vote()
+        check_lineage_and_export(env)
         digest = prepare(root, env)
         check_static(root, env, digest)
         if not args.fast:
