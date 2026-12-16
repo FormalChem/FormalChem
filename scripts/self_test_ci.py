@@ -460,7 +460,7 @@ def check_lineage_and_export(env):
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
     expect(ROOT, env, [*command, "--check-only"], "offline corpus",
-           "Corpus: 387 entries / 7789 declarations / v2=2", reject=False)
+           "Corpus: 387 entries / 7836 declarations / v2=31", reject=False)
 
 
 def check_upgrade_watches():

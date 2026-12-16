@@ -39,8 +39,8 @@ def build_corpus():
     entries, _ = check_repo.validate_entries()
     rows = audit.check_audit(ROOT, entries, kernel=False, offline=True)
     metadata = check_repo.check_semantic_metadata(entries, rows)
-    require(len(entries) == 387 and entries.keys() == rows.keys() == metadata.keys(),
-            "expected complete audit and metadata coverage for 387 entries")
+    require(len(entries) > 0 and entries.keys() == rows.keys() == metadata.keys(),
+            "expected complete audit and metadata coverage for all registered entries")
     queue = check_repo.check_expert_review_queue(entries)
     local_status = {t["id"]: t["status"] for t in queue["formalchem_targets"]}
     statuses = Counter(t["status"] for t in queue["formalchem_targets"] + queue["upstream_chemlib_targets"])
@@ -49,7 +49,7 @@ def build_corpus():
     names = {name for entry in entries.values() for group in entry["verified_declarations"]
              for name in group["declarations"]}
     fingerprints = check_repo.load_fingerprint_lock()
-    require(len(names) == 7789, f"expected 7789 declarations, found {len(names)}")
+    require(len(names) > 0, "expected at least one registered declaration")
     require(names == fingerprints.keys(), "declaration/fingerprint mismatch: "
             f"missing {sorted(names - fingerprints.keys())[:3]}, extra {sorted(fingerprints.keys() - names)[:3]}")
     for name, digest in fingerprints.items():
