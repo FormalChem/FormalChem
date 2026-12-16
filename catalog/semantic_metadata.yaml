@@ -3687,3 +3687,30 @@ entries:
       spreads over the residence time.
     - Longitudinal diffusion and mass-transfer coefficients are constant over the velocity range considered.
     - Stationary-phase heterogeneity enters only through the path-length variance, not through a resolved bed structure.
+  M5-W39-DimensionalChains:
+    record_id: SA-M5-W39-DimensionalChains-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: FormalChem.Foundations.DimensionalChains.arrhenius_ratio_298K_308K_50kJ_bounds
+    rationale: Wraps five flagship scalar chemical laws (Arrhenius, Nernst, Langmuir, Henry, and Ideal Gas) in compile-time
+      SI Quantity d types while keeping underlying Chemlib ℝ kernels intact, and proves six sharp numerical interval brackets
+      directly from exact 2019 SI defining constants without floating-point trust.
+    caveats:
+    - Quantity d enforces SI dimensional homogeneity at compile time but cannot distinguish unit scales of the same dimension
+      (such as J vs kJ or Pa vs bar), which callers must convert to coherent SI inputs.
+    - The five wrapped laws inherit the idealization regimes of their underlying Chemlib models (temperature-independent
+      Arrhenius barrier, zero-current reversible Nernst cell, single-site monolayer Langmuir adsorption, ideal-dilute Henry
+      activity, and ideal gas equation).
+  M5-W39-MultiPointFalsification:
+    record_id: SA-M5-W39-MultiPointFalsification-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.Composition.MultiPointFalsification.affine_three_point_falsification
+    rationale: Proves general closed-interval 1-parameter and box-free 2-parameter affine multi-point falsification theorems
+      and instantiates them across Arrhenius (log and linear bands), Nernst (2-point known-n, 2-point sign, and 3-point curvature),
+      Langmuir (above-one coverage, 2-point coverage, and reversed-order 3-point reciprocal uptake), and Henry laws, with paired
+      kernel-proved consistent witnesses and falsified synthetic benchmarks.
+    caveats:
+    - Observation errors are modeled as deterministic inclusive bounds rather than stochastic confidence intervals, so single
+      outliers outside the stated error bar invalidate a shared fit.
+    - Arrhenius multi-point falsification quantifies over all real activation energies (including nonpositive Ea), which strengthens
+      impossibility results, while the paired concrete examples are synthetic regime benchmarks rather than raw experimental
+      measurements.

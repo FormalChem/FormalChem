@@ -12066,3 +12066,66 @@ entries:
           - FormalChem.SurfaceAndCatalysis.PolanyiWigner.eyring_firstOrder_rate_eq_gibbsRate
           - FormalChem.SurfaceAndCatalysis.PolanyiWigner.recombinative_tpd_ode
           - FormalChem.SurfaceAndCatalysis.PolanyiWigner.desorption_lattice_nonempty
+  - id: M5-W39-DimensionalChains
+    title: "Dimensioned Quantity wrappers and 2019 SI numerical bounds for five flagship chemical laws"
+    domain: Foundations
+    kind: core_library
+    path: FormalChem/Foundations/DimensionalChains.lean
+    status: proved
+    axioms: standard_only
+    notes: "Provides compile-time Quantity d outer wrappers bridging Chemlib Arrhenius, Nernst, Langmuir, Henry, and Ideal Gas laws, plus six kernel-proved 2019 SI numerical interval bounds."
+    verified_declarations:
+      - module: FormalChem.Foundations.DimensionalChains
+        declarations:
+          - FormalChem.Foundations.DimensionalChains.molarActivationRatio_eq_particle
+          - FormalChem.Foundations.DimensionalChains.arrheniusRate_value
+          - FormalChem.Foundations.DimensionalChains.nernstPotential_value
+          - FormalChem.Foundations.DimensionalChains.langmuirCoverage_value
+          - FormalChem.Foundations.DimensionalChains.langmuirAdsorbed_value
+          - FormalChem.Foundations.DimensionalChains.henryConstantQ_value
+          - FormalChem.Foundations.DimensionalChains.henryPressure_of_equilibrium
+          - FormalChem.Foundations.DimensionalChains.idealGasQ_iff
+          - FormalChem.Foundations.DimensionalChains.idealGasQ_iff_molar
+          - FormalChem.Foundations.DimensionalChains.gasConstant_si_bounds
+          - FormalChem.Foundations.DimensionalChains.faradayConstant_si_bounds
+          - FormalChem.Foundations.DimensionalChains.thermalPotential_298_15K_bounds
+          - FormalChem.Foundations.DimensionalChains.nernst_decade_drop_298_15K_bounds
+          - FormalChem.Foundations.DimensionalChains.idealGas_molarVolume_273_15K_101325Pa_bounds
+          - FormalChem.Foundations.DimensionalChains.arrhenius_ratio_298K_308K_50kJ_bounds
+          - FormalChem.Foundations.DimensionalChains.modelAssumptions_nonempty
+          - FormalChem.Foundations.DimensionalChains.modelAssumptions_bridge
+  - id: M5-W39-MultiPointFalsification
+    title: "Box-free shared-parameter multi-point experimental falsification for Arrhenius, Nernst, Langmuir, and Henry laws"
+    domain: Composition
+    kind: core_library
+    path: FormalChem/Composition/MultiPointFalsification.lean
+    status: proved
+    axioms: standard_only
+    notes: "Proves general closed-interval 1-parameter and 2-parameter affine multi-point falsification theorems without prior parameter boxes, instantiating them across Arrhenius, Nernst, Langmuir, and Henry laws with paired kernel-proved consistent and falsified benchmarks."
+    verified_declarations:
+      - module: FormalChem.Composition.MultiPointFalsification
+        declarations:
+          - FormalChem.Composition.MultiPointFalsification.twoPointObservationAssumptions_nonempty
+          - FormalChem.Composition.MultiPointFalsification.falsification_of_disjoint_param_intervals
+          - FormalChem.Composition.MultiPointFalsification.affine_two_point_slope_bounds
+          - FormalChem.Composition.MultiPointFalsification.affine_three_point_falsification
+          - FormalChem.Composition.MultiPointFalsification.affine_three_point_symmetric_falsification
+          - FormalChem.Composition.MultiPointFalsification.arrhenius_two_temp_Ea_bounds
+          - FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_log_falsification
+          - FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_linear_falsification
+          - FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_falsification
+          - FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_sign_falsification
+          - FormalChem.Composition.MultiPointFalsification.nernst_three_quotient_falsification
+          - FormalChem.Composition.MultiPointFalsification.langmuir_coverage_above_one_falsification
+          - FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_coverage_falsification
+          - FormalChem.Composition.MultiPointFalsification.langmuir_three_pressure_adsorbed_falsification
+          - FormalChem.Composition.MultiPointFalsification.henry_two_activity_falsification
+          - FormalChem.Composition.MultiPointFalsification.henry_two_equilibrium_falsification
+          - FormalChem.Composition.MultiPointFalsification.nernst_298K_benchmark_consistent
+          - FormalChem.Composition.MultiPointFalsification.nernst_298K_benchmark_falsified
+          - FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_benchmark_consistent
+          - FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_benchmark_falsified
+          - FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_consistent
+          - FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_falsified
+          - FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_consistent
+          - FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_falsified

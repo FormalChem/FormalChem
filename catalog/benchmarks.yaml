@@ -1,0 +1,252 @@
+# FormalChem Stage 2 physical benchmark registry
+#
+# Benchmark kinds:
+#   - codata_2019_exact: Exact defining constants and direct products from the 2019 SI redefinition.
+#   - derived_si_quantity: Physical quantities derived from exact 2019 SI constants at specified states.
+#   - synthetic_regime_benchmark: Synthetic multi-point observation series testing shared-parameter
+#     consistency (with an explicit witness parameter vector) or box-free falsification.
+#
+# All numerical literals are exact decimal or rational strings (never binary floats).
+schema_version: 1
+benchmarks:
+  - id: SI-2019-R
+    benchmark_kind: codata_2019_exact
+    law: si_constant
+    title: "2019 SI molar gas constant R = N_A * k_B"
+    source: "BIPM SI Brochure, 9th ed. (2019), exact defining constants N_A and k_B"
+    units: "J mol^-1 K^-1"
+    lean_theorem: FormalChem.Foundations.DimensionalChains.gasConstant_si_bounds
+    expected_outcome: bounds_verified
+    bounds:
+      lower: "8.31446"
+      upper: "8.31447"
+    expression: "gas_constant"
+
+  - id: SI-2019-F
+    benchmark_kind: codata_2019_exact
+    law: si_constant
+    title: "2019 SI Faraday constant F = N_A * e"
+    source: "BIPM SI Brochure, 9th ed. (2019), exact defining constants N_A and e"
+    units: "C mol^-1"
+    lean_theorem: FormalChem.Foundations.DimensionalChains.faradayConstant_si_bounds
+    expected_outcome: bounds_verified
+    bounds:
+      lower: "96485.33"
+      upper: "96485.34"
+    expression: "faraday_constant"
+
+  - id: SI-THERMAL-VOLTAGE-298K
+    benchmark_kind: derived_si_quantity
+    law: nernst
+    title: "One-electron thermal potential R*T/F at 298.15 K"
+    source: "Bard & Faulkner, Electrochemical Methods (2nd ed.), Ch. 2; 2019 SI constants"
+    units: "V"
+    lean_theorem: FormalChem.Foundations.DimensionalChains.thermalPotential_298_15K_bounds
+    expected_outcome: bounds_verified
+    state:
+      T: "298.15"
+    bounds:
+      lower: "0.025692"
+      upper: "0.025693"
+    expression: "thermal_potential"
+
+  - id: SI-NERNST-DECADE-298K
+    benchmark_kind: derived_si_quantity
+    law: nernst
+    title: "Magnitude of Nernst potential drop per decade (RT ln 10 / F) at 298.15 K, n = 1"
+    source: "Bard & Faulkner, Electrochemical Methods (2nd ed.), Ch. 2 (signed slope is negative)"
+    units: "V"
+    lean_theorem: FormalChem.Foundations.DimensionalChains.nernst_decade_drop_298_15K_bounds
+    expected_outcome: bounds_verified
+    state:
+      T: "298.15"
+      n: "1"
+    bounds:
+      lower: "0.05915"
+      upper: "0.05917"
+    expression: "nernst_decade_drop"
+
+  - id: SI-IDEAL-GAS-MOLAR-VOL-STP
+    benchmark_kind: derived_si_quantity
+    law: ideal_gas
+    title: "Ideal gas molar volume R*T/P at 273.15 K and 101325 Pa"
+    source: "Atkins & de Paula, Physical Chemistry; 2019 SI constants at 273.15 K, 1 atm (101325 Pa)"
+    units: "m^3 mol^-1"
+    lean_theorem: FormalChem.Foundations.DimensionalChains.idealGas_molarVolume_273_15K_101325Pa_bounds
+    expected_outcome: bounds_verified
+    state:
+      T: "273.15"
+      P: "101325"
+    bounds:
+      lower: "0.022413"
+      upper: "0.022415"
+    expression: "ideal_gas_molar_volume"
+
+  - id: SI-ARRHENIUS-RATIO-50KJ
+    benchmark_kind: derived_si_quantity
+    law: arrhenius
+    title: "Arrhenius rate ratio k(308 K) / k(298 K) for Ea = 50000 J mol^-1"
+    source: "Atkins & de Paula, Physical Chemistry; 2019 SI molar gas constant"
+    units: "dimensionless"
+    lean_theorem: FormalChem.Foundations.DimensionalChains.arrhenius_ratio_298K_308K_50kJ_bounds
+    expected_outcome: bounds_verified
+    state:
+      T1: "298"
+      T2: "308"
+      Ea: "50000"
+    bounds:
+      lower: "1.9255"
+      upper: "1.9256"
+    expression: "arrhenius_ratio"
+
+  - id: SYN-NERNST-298K-CONSISTENT
+    benchmark_kind: synthetic_regime_benchmark
+    law: nernst_two_point
+    title: "Synthetic Nernstian 2-point series at 298.15 K, n = 1 (59 mV/decade within +-1 mV)"
+    source: "Synthetic benchmark generated from the Nernst equation with 2019 SI R and F"
+    units:
+      Q: "dimensionless"
+      E: "V"
+      delta: "V"
+    lean_theorem: FormalChem.Composition.MultiPointFalsification.nernst_298K_benchmark_consistent
+    expected_outcome: consistent
+    fixed_parameters:
+      T: "298.15"
+      n: "1"
+      use_si_RF: true
+    observations:
+      - {x: "1", y: "0", delta: "1/1000"}
+      - {x: "10", y: "-59/1000", delta: "1/1000"}
+    witness_parameters:
+      E0: "0"
+
+  - id: SYN-NERNST-298K-FALSIFIED
+    benchmark_kind: synthetic_regime_benchmark
+    law: nernst_two_point
+    title: "Synthetic sub-Nernstian 2-point series at 298.15 K, n = 1 (45 mV/decade, +-1 mV)"
+    source: "Synthetic non-Nernstian falsification case violating RT ln(10)/F at 298.15 K"
+    units:
+      Q: "dimensionless"
+      E: "V"
+      delta: "V"
+    lean_theorem: FormalChem.Composition.MultiPointFalsification.nernst_298K_benchmark_falsified
+    expected_outcome: falsified
+    fixed_parameters:
+      T: "298.15"
+      n: "1"
+      use_si_RF: true
+    observations:
+      - {x: "1", y: "0", delta: "1/1000"}
+      - {x: "10", y: "-45/1000", delta: "1/1000"}
+
+  - id: SYN-ARRHENIUS-3PT-CONSISTENT
+    benchmark_kind: synthetic_regime_benchmark
+    law: arrhenius_three_point_log
+    title: "Synthetic linear Arrhenius 3-temperature series (log-space error +-0.01)"
+    source: "Synthetic benchmark on normalized R = 1 at T = 250, 300, 375 K"
+    units:
+      T: "K"
+      y: "s^-1"
+      epsilon: "dimensionless (ln scale)"
+    lean_theorem: FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_benchmark_consistent
+    expected_outcome: consistent
+    fixed_parameters:
+      R: "1"
+    observations:
+      - {x: "250", y: "1", delta: "1/100"}
+      - {x: "300", y: "2", delta: "1/100"}
+      - {x: "375", y: "4", delta: "1/100"}
+    witness_parameters:
+      A: "64"
+      Ea: "1040"
+
+  - id: SYN-ARRHENIUS-3PT-FALSIFIED
+    benchmark_kind: synthetic_regime_benchmark
+    law: arrhenius_three_point_log
+    title: "Synthetic curved Arrhenius 3-temperature series falsifying all A > 0, Ea in R"
+    source: "Synthetic concave/curved Arrhenius falsification case on R = 1 at T = 250, 300, 375 K"
+    units:
+      T: "K"
+      y: "s^-1"
+      epsilon: "dimensionless (ln scale)"
+    lean_theorem: FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_benchmark_falsified
+    expected_outcome: falsified
+    fixed_parameters:
+      R: "1"
+    observations:
+      - {x: "250", y: "1", delta: "1/100"}
+      - {x: "300", y: "2", delta: "1/100"}
+      - {x: "375", y: "8", delta: "1/100"}
+
+  - id: SYN-LANGMUIR-2PT-CONSISTENT
+    benchmark_kind: synthetic_regime_benchmark
+    law: langmuir_two_point_coverage
+    title: "Synthetic single-site Langmuir 2-pressure coverage series (K = 1 witness)"
+    source: "Synthetic monolayer isotherm benchmark with coverage strictly in (0, 1)"
+    units:
+      p: "Pa"
+      theta: "dimensionless"
+      delta: "dimensionless"
+    lean_theorem: FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_consistent
+    expected_outcome: consistent
+    observations:
+      - {x: "1", y: "1/2", delta: "1/100"}
+      - {x: "10", y: "10/11", delta: "1/100"}
+    witness_parameters:
+      K: "1"
+
+  - id: SYN-LANGMUIR-2PT-FALSIFIED
+    benchmark_kind: synthetic_regime_benchmark
+    law: langmuir_two_point_coverage
+    title: "Synthetic sub-Langmuir 2-pressure coverage series falsifying all K > 0"
+    source: "Synthetic heterogeneous-surface falsification case with disjoint K intervals"
+    units:
+      p: "Pa"
+      theta: "dimensionless"
+      delta: "dimensionless"
+    lean_theorem: FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_falsified
+    expected_outcome: falsified
+    observations:
+      - {x: "1", y: "1/2", delta: "1/100"}
+      - {x: "10", y: "3/4", delta: "1/100"}
+
+  - id: SYN-HENRY-2PT-CONSISTENT
+    benchmark_kind: synthetic_regime_benchmark
+    law: henry_two_point
+    title: "Synthetic ideal-dilute Henry 2-activity series (gas = liq = 0 witness)"
+    source: "Synthetic linear Henry benchmark with H = pRef = 100"
+    units:
+      x: "dimensionless"
+      p: "Pa"
+      delta: "Pa"
+    lean_theorem: FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_consistent
+    expected_outcome: consistent
+    fixed_parameters:
+      R: "1"
+      T: "300"
+      pRef: "100"
+    observations:
+      - {x: "1/100", y: "1", delta: "1/100"}
+      - {x: "1/10", y: "10", delta: "1/100"}
+    witness_parameters:
+      gas: "0"
+      liq: "0"
+
+  - id: SYN-HENRY-2PT-FALSIFIED
+    benchmark_kind: synthetic_regime_benchmark
+    law: henry_two_point
+    title: "Synthetic non-ideal Henry 2-activity series falsifying all (gas, liq) in R^2"
+    source: "Synthetic positive activity-deviation falsification case with disjoint H intervals"
+    units:
+      x: "dimensionless"
+      p: "Pa"
+      delta: "Pa"
+    lean_theorem: FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_falsified
+    expected_outcome: falsified
+    fixed_parameters:
+      R: "1"
+      T: "300"
+      pRef: "100"
+    observations:
+      - {x: "1/100", y: "1", delta: "1/100"}
+      - {x: "1/10", y: "12", delta: "1/100"}
