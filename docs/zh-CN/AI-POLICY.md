@@ -14,23 +14,23 @@ FormalChem 面向 AI 辅助工作设计，并要求它与人类工作遵守同�
 1. **零 `sorry`。** 任何列在 [`PROOFS.md`](../PROOFS.md) 或 `formalization.yaml` 中标记 `status: proved` 的条目，必须无 `sorry`、无 `admit` 地编译。源码扫描与内核审计各自独立检查这一点。
 2. **公理依赖落在声明档位内。** 对 `proved` 条目，其传递公理依赖必须落在 `axioms` 档位允许的集合内——`standard_only` 只允许 `propext`、`Classical.choice`、`Quot.sound`，`megatheorems` 另允许注册表中的活跃条目。`sorryAx`、`Lean.ofReduceBool`、`Lean.trustCompiler` 在任何档位下都被拒绝。
 3. **自有定义。** `verified_declarations` 中的每个声明必须作为 `theorem` 存在、定义于目录具名的模块，并位于条目自身的 `path` 内（陈述与证明分开时位于 `proof_path` 内）。引用上游定理不构成贡献。
-4. **陈述不可被悄悄改动。** `scripts/statement_hashes.json` 固定匹配 `STATEMENT_GLOBS` 三条非递归模式的文件——`Conjectures/*.lean`、`ComparatorChallenges/*.lean`、`Papers/*/Statement.lean`——并由 `scripts/check_repo.py` 逐个校验摘要。嵌在这些目录之下的陈述（例如 `Conjectures/Mohar/` 下的文件）不在锁内。自动化证明修复只能改证明体。改动被锁陈述是允许的，但必须在同一提交内更新锁，并作为"陈述变更"而非"证明变更"接受审查。
+4. **陈述不可被悄悄改动。** 陈述在两层上加锁：文件层与类型层。文件层上，冻结的论文、猜想与 comparator 套件位于伴随研究仓 `FormalChem/FormalChem-Research`，该仓用自己的 `statement_hashes.json` 以整文件 SHA-256 固定每个陈述文件，并由 `python3 -B scripts/check_statement_hashes.py` 逐个重算摘要；本核心仓中的 `scripts/statement_hashes.json` 因此为空，`scripts/check_repo.py` 仍会在被锁文件缺失、或匹配的文件未登记时报错。类型层上，`scripts/statement_fingerprints.json` 以对内核 `Expr` 类型规范序列化的 SHA-256 固定每一个已登记声明——保留每个构造子、宇宙层级与 binder-info 区分，剥离声明元数据，拒绝元变量与自由变量——`scripts/check_repo.py` 要求它与内核报告的实类型双向完全相等：改动任何系数、符号或 binder 而文件摘要不变，仍然失败；binder 的 alpha 改名则不会。`catalog/semantic_metadata.yaml` 逐条记录该条目证明的 `derivation_depth`，以及其被审陈述成立所依赖的 `caveats`。自动化证明修复只能改证明体。改动被锁陈述是允许的，但必须在同一提交内更新两把锁，并作为“陈述变更”而非“证明变更”接受审查。
 5. **显式假设。** 经验与范围内容属于作为假设传入的类型化结构，不得进入定义，也不得作为未声明前提。
 6. **语义忠实。** 陈述必须表达化学想说的事。这是内核无法检查的要求。
 
 ## 语义审查是强制的，且必须独立
 
-类型检查证明的是"证明栖居某类型"，它无法确立"该类型就是预期模型"：空定义、不可满足的假设集、符号错误都能顺利通过类型检查。
+类型检查证明的是“证明栖居某类型”，它无法确立“该类型就是预期模型”：空定义、不可满足的假设集、符号错误都能顺利通过类型检查。
 
 因此，每个陈述、每个符合约定的假设结构、每次与文献的对照，都必须在条目到达 `statement_audited` 之前、以及在任何条目被描述为已证之前，通过独立语义审查。审查由未参与生成该陈述的人完成。
 
-对 AI 辅助工作，这有一条直接后果：**生成证明的模型不是该证明陈述的审查者。** 生成与审查必须分离，且不能因为证明编译通过或结果看起来合理就免除审查。
+对 `statement_audited` 条目，目录用 `semantic_audit_record` 记录该审查，`scripts/check_repo.py` 要求该字段。对 `proved` 条目，审查记录保存在公开登记册 [`docs/SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 与其中文镜像 [`docs/zh-CN/SEMANTIC_AUDIT.md`](zh-CN/SEMANTIC_AUDIT.md) 中，每条条目一份只增不改、带版本号的记录：审查所执行的提交、两份独立结论逐字保留、联合结论取两者中更严格者、被审声明快照与 watched files。`scripts/audit.py` 经 `scripts/check_repo.py` 在每次 CI 运行中机器校验该登记册——冻结历史逐字节一致且保持不变，每条记录的声明集与当前提交的 `formalization.yaml` 一致，watched files 或传递 Lean 依赖已漂移的记录被判为 `stale` 而非留作 `current`。
 
-`formalization.yaml` 用 `semantic_audit_record` 记录该审查，`scripts/check_repo.py` 要求 `statement_audited` 条目提供该字段。对已经标记 `proved` 的条目，检查器不要求该字段，本仓库中也没有保存这些审查的公共记录；其记录为**待核定**，本文件不作断言。七条 `statement_audited` comparator 挑战则带有该字段。
+对 AI 辅助工作，这有一条直接后果：**生成证明的模型不是该证明陈述的审查者。** 生成与审查必须分离，且不能因为证明编译通过或结果看起来合理就免除审查。
 
 ## 关于外部工作的主张
 
-[上游政策](ROADMAP.md) 是权威表述：它规定外部 Lean 库、证明或预印本在什么条件下可以被描述为经 FormalChem 验证、或用于把条目提升为 `proved`。在条件满足之前，只能作为"上游报告"引用，不得暗示已验证。
+[上游政策](ROADMAP.md) 是权威表述：它规定外部 Lean 库、证明或预印本在什么条件下可以被描述为经 FormalChem 验证、或用于把条目提升为 `proved`。在条件满足之前，只能作为“上游报告”引用，不得暗示已验证。
 
 永远不得声称或暗示未验证的外部结论已在本仓复现。永远不得把计划中或仅配置好的检查说成已执行。
 
@@ -41,7 +41,7 @@ FormalChem 面向 AI 辅助工作设计，并要求它与人类工作遵守同�
 1. **先读后写。** `formalization.yaml` 是权威来源，散文文档是它的视图。不要从散文推断计数、状态或域归属。
 2. **保持索引的机器形态。** `STATEMENTS.md` 与 `PROOFS.md` 各自恰好一张固定表头的表。不要新增第二张表，不要在代码围栏之外放置含 `|` 的行，不要手工编辑定理列表——按 `verified_declarations` 重新生成该行，让检查器确认。
 3. **用真实检查器验证。** `bash scripts/build_all.sh` 与带公理审计的 `python3 -B scripts/check_repo.py`，再加上针对所涉声明的 `scripts/verify_axioms.sh`。`--skip-axioms` 仅用于迭代。
-4. **遵守层次方向。** 核心 `ChemPaperLib` 模块不得导入 `Papers`、`Conjectures`、`ComparatorChallenges`。
+4. **遵守层次方向。** 核心 `FormalChem` 模块不得导入 `Papers`、`Conjectures`、`ComparatorChallenges`。
 5. **保持树内无私有数据。** 不得有个人绝对路径、凭据、令牌、内部治理文件、内部线程标识或个人姓名。CI 用固定模式扫描每个已跟踪文件——私钥块、令牌格式、个人绝对路径、内部线程标识与少量私有文件名。散文中的个人姓名不在这些模式匹配范围内，因此仍属审查责任，不是机器保证。
 6. **如实报告结果。** 某项检查没跑就说明没跑；结论是 `statement_audited` 而非 `proved` 就如实写。不要把部分或计划状态描述为完成。
 7. **不提升自己无法辩护的状态。** 状态是别人会去引用的主张。
@@ -56,8 +56,8 @@ agent 不得：
 
 ## 署名与许可
 
-贡献以 Apache-2.0 接受。vendored 代码保留其上游许可与署名，附固定 commit SHA 与逐文件源码映射，如 `vendor/openai-math-persistence/ATTRIBUTION.md`。AI 辅助不改变作者身份或许可要求。
+贡献以 Apache-2.0 接受。本核心仓不 vendor 第三方代码；部分伴随论文使用的 vendored 持久性底座，其上游许可与署名（固定 commit SHA 与逐文件源码映射）保留在伴随研究仓 `FormalChem/FormalChem-Research`。AI 辅助不改变作者身份或许可要求。
 
 ## 审查记录
 
-检查器要求每条 `statement_audited` 条目提供非空的 `semantic_audit_record`。当前当前记录写明审查范围与结论，并标明为独立、跨模型审查；审查者身份与日期为待核定，记录中并未保存。对已经处于 `proved` 的条目，目录不要求该字段，本仓库中也没有保存此类记录；其公共审计记录为**待核定**，本文件不断言它存在。
+检查器要求每条 `statement_audited` 条目提供非空的 `semantic_audit_record`。`proved` 条目的记录保存在 [`docs/SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)，并在同一提交内镜像到 `docs/zh-CN/SEMANTIC_AUDIT.md`。每条记录写明审查范围与结论，标注两次独立审查所用的模型及审查所执行的提交，并携带联合结论；重新审查追加新版本，先前版本保持原样。`scripts/check_repo.py` 在每次运行中校验该登记册的历史、逐条声明集，以及 `current` 记录中不存在 `stale`。
