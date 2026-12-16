@@ -65,7 +65,9 @@ def prepare(root, env):
         (root / folder / "AI-POLICY.md").write_text("# Policy\n")
     (root / METADATA).parent.mkdir()
     item = {"record_id": "SA-example-v1", "derivation_depth": "L0_mathematical_foundation",
-            "primary_theorem": "exampleProof", "rationale": "Example", "caveats": ["Example"]}
+            "primary_theorem": "exampleProof",
+            "rationale": "Minimal toy theorem verifying standard propositional truth in the test harness.",
+            "caveats": ["Synthetic test fixture entry used solely by CI fault injection."]}
     (root / METADATA).write_text(json.dumps({"schema_version": 1, "entries": {"example": item}}))
     (root / "docs/STATEMENTS.md").write_text(
         "| ID | Domain | Statement / Target | Status | Path |\n|---|---|---|---|---|\n")
@@ -126,12 +128,15 @@ def check_static(root, env, digest):
     index = Path("docs/STATEMENTS.md")
     private_path = "/".join(("", "Users", "someone", "secret"))
     local = PROOF
+    base_env = {k: v for k, v in env.items() if k not in ("CI", "GITHUB_ACTIONS")}
     for flag in ("CI", "GITHUB_ACTIONS"):
-        expect(root, {**env, flag: "1"}, [*CHECK, "--pre-audit"], f"reject pre-audit under {flag}",
-               "[audit] --pre-audit is forbidden in CI", reject=True)
-        ci = {**env, "CI": "", "GITHUB_ACTIONS": "", flag: "1" if flag == "CI" else "true"}
-        expect(root, ci, [*CHECK[:-1], "--update-fingerprints"], f"reject lock update under {flag}",
-               "[audit] --update-fingerprints is forbidden in CI", reject=True)
+        for val in ("1", ""):
+            expect(root, {**base_env, flag: val}, [*CHECK, "--pre-audit"],
+                   f"reject pre-audit under {flag}={val!r}",
+                   "[audit] --pre-audit is forbidden in CI", reject=True)
+            expect(root, {**base_env, flag: val}, [*CHECK[:-1], "--update-fingerprints"],
+                   f"reject lock update under {flag}={val!r}",
+                   "[audit] --update-fingerprints is forbidden in CI", reject=True)
     orphan = PROOF.with_name("Orphan.lean")
     (root / orphan).write_text("import Init\n")
     expect(root, env, CHECK, "unregistered module", f"[audit] unregistered module: {orphan}", reject=True)
@@ -145,6 +150,8 @@ def check_static(root, env, digest):
     cases = [
         (Path("docs/AI-POLICY.md"), "not stored in this repository", "stale English policy",
          "[audit] policy drift in docs/AI-POLICY.md: not stored in this repository"),
+        (Path("docs/AI-POLICY.md"), "See vendor/custom-pkg for details.", "stale vendor path in policy",
+         "[audit] policy drift in docs/AI-POLICY.md: vendor/"),
         (Path("docs/zh-CN/AI-POLICY.md"), "待核定", "stale Chinese policy",
          "[audit] policy drift in docs/zh-CN/AI-POLICY.md: 待核定"),
         (local, "import Mathlib.Init import Papers.Example.Proof\n", "cross-layer import", f"[core import] {local}:1"),
@@ -159,11 +166,56 @@ def check_static(root, env, digest):
         (index, private_path + "\n\n" + (root / index).read_text(), "private path", f"[local-path] {index}:1"),
     ]
     for field, value, issue in (("caveats", [], "missing caveats"),
+                                ("caveats", ["short"], "invalid caveats"),
+                                ("rationale", "brief", "missing or brief rationale"),
                                 ("record_id", "SA-example-v2", "semantic record_id mismatch"),
                                 ("derivation_depth", "invalid", "invalid derivation_depth")):
         data = json.loads((root / METADATA).read_bytes())
         data["entries"]["example"][field] = value
         cases.append((METADATA, json.dumps(data), issue, f"[audit] {issue}: example"))
+    # Reject FormalChem.lean / proof_path bypass and cross-entry duplicate verified declarations.
+    catalog_text = (root / "formalization.yaml").read_text()
+    cases.append((
+        Path("formalization.yaml"),
+        catalog_text + f"""  - id: example_copy
+    title: Example Copy
+    domain: Foundations
+    kind: core_library
+    status: proved
+    axioms: standard_only
+    path: FormalChem.lean
+    proof_path: {PROOF}
+    verified_declarations:
+      - module: {MODULE}
+        declarations: [exampleProof]
+""",
+        "FormalChem.lean entry path bypass",
+        "[audit] FormalChem.lean cannot be an entry path: example_copy",
+    ))
+    cases.append((
+        Path("formalization.yaml"),
+        catalog_text + f"""  - id: paper_dup
+    title: Duplicate Decl Copy
+    domain: Foundations
+    kind: paper
+    status: proved
+    axioms: standard_only
+    path: {STATEMENT}
+    proof_path: {PROOF}
+    verified_declarations:
+      - module: {MODULE}
+        declarations: [exampleProof]
+""",
+        "cross-entry duplicate verified declaration",
+        "[audit] duplicate verified declaration across entries: paper_dup",
+    ))
+    cases.append((
+        Path("scripts/audit.py"),
+        "def check_audit(*args, **kwargs):\n"
+        "    return {'example': {'record_id': 'SA-example-v1', 'verdict': 'needs_revision'}}\n",
+        "active proved entry needs_revision",
+        "[audit] active entry needs revision: example",
+    ))
     cases.append((PROOF, "-- line\n" * 1501, "line limit", f"[audit] line limit: {PROOF}: 1501 > 1500"))
     for source, issue in [
         ("sorryAx", "sorryAx"), ("Lean.ofReduceBool", "Lean.ofReduceBool"),
@@ -239,8 +291,8 @@ def check_superseded_vote():
         raise ValueError("accepted an invalid superseded vote")
     print("PASS invalid superseded audit vote", flush=True)
 
-    # Use the real tail offset. Versions through global index 845 are legacy;
-    # the next two must each carry evidence, even after supersession.
+    # Use the real tail offset (1-based block numbers 795..846 are legacy; 847+
+    # must each carry schema v2 evidence, even after supersession).
     legacy = []
     for version in range(1, audit.V051_HISTORY_LEN - audit.RESEARCH_HISTORY_LEN):
         row = dict(second, record_id=f"SA-example-v{version}",
@@ -249,15 +301,16 @@ def check_superseded_vote():
     current = dict(second, record_id=f"SA-example-v{len(legacy) + 1}",
                    supersedes=legacy[-1]["record_id"], verdict="verified_with_caveats",
                    auditors={"gpt": "verified_faithful", "claude": "verified_with_caveats"},
-                   caveats=["Example"], provenance={"independent_of_author": True,
-                                                   "review_commit": first["audited_commit"]})
+                   caveats=["Synthetic test caveat describing an explicit idealization boundary."],
+                   provenance={"independent_of_author": True,
+                               "review_commit": first["audited_commit"]})
     successor = dict(current, record_id=f"SA-example-v{len(legacy) + 2}", supersedes=current["record_id"])
 
     def replay(tail):
         check_tail(map(json.dumps, legacy + tail), {}, lambda _: (entry, "import Init\n"))
 
     replay([current, successor])
-    for field, issue in (("caveats", "missing or invalid caveats"), ("provenance", "invalid provenance")):
+    for field, issue in (("caveats", "missing caveats field"), ("provenance", "invalid provenance")):
         bad = current.copy()
         del bad[field]
         for suffix in ([], [successor]):
@@ -269,6 +322,62 @@ def check_superseded_vote():
             else:
                 raise ValueError(f"accepted missing {field}")
             print(f"PASS missing {field} ({'superseded' if suffix else 'active'})", flush=True)
+    # Reject verified_faithful missing caveats field, and needs_revision with malformed caveats.
+    faithful_missing = dict(current, verdict="verified_faithful",
+                            auditors={"gpt": "verified_faithful", "claude": "verified_faithful"})
+    del faithful_missing["caveats"]
+    for bad, label, expected_msg in (
+        (faithful_missing, "faithful missing caveats field", f"missing caveats field: {current['record_id']}"),
+        (dict(current, verdict="needs_revision",
+              auditors={"gpt": "verified_faithful", "claude": "needs_revision"},
+              caveats="not-a-list"),
+         "needs_revision non-list caveats", f"missing or invalid caveats: {current['record_id']}"),
+    ):
+        try:
+            replay([bad])
+        except ValueError as error:
+            if str(error) != expected_msg:
+                raise
+        else:
+            raise ValueError(f"accepted {label}")
+        print(f"PASS {label}", flush=True)
+    # Reject invalid manifest fields and competing lakefile.lean.
+    manifest_data = json.loads((ROOT / audit.MANIFEST).read_bytes())
+    bad_subdir = json.loads(json.dumps(manifest_data))
+    for pkg in bad_subdir["packages"]:
+        if pkg["name"] == "chemlib":
+            pkg["subDir"] = "evil"
+    try:
+        audit.upstream_package(json.dumps(bad_subdir).encode())
+    except ValueError as error:
+        if str(error) != "invalid chemlib dependency":
+            raise
+    else:
+        raise ValueError("accepted chemlib manifest subDir override")
+    print("PASS reject chemlib manifest subDir override", flush=True)
+    with tempfile.TemporaryDirectory() as dep_dir:
+        dep_root = Path(dep_dir)
+        (dep_root / "lakefile.lean").write_text("-- shadows lakefile.toml\n")
+        (dep_root / "lakefile.toml").write_text('name = "formalchem"\n')
+        try:
+            audit.current_dependency(dep_root, dep_root)
+        except ValueError as error:
+            if str(error) != "competing lakefile.lean shadows lakefile.toml":
+                raise
+        else:
+            raise ValueError("accepted competing lakefile.lean")
+    print("PASS reject competing lakefile.lean", flush=True)
+    # Reject non-descendant of V051_BASE in check_audit.
+    entries_real = audit.inventory((ROOT / "formalization.yaml").read_bytes())
+    with patch.object(audit, "is_ancestor", return_value=False):
+        try:
+            audit.check_audit(ROOT, entries_real, kernel=False)
+        except ValueError as error:
+            if str(error) != "audit history does not descend from v0.5.1":
+                raise
+        else:
+            raise ValueError("accepted audit history not descending from v0.5.1")
+    print("PASS reject audit history not descending from v0.5.1", flush=True)
 
 
 def check_upgrade_watches():
@@ -341,13 +450,18 @@ def check_kernel(root, env):
     batch = [sys.executable, "-B", "-c", setup + "c.verify_kernel(c.validate_entries()[0])"]
     clean = "theorem exampleProof : True := True.intro\n"
     compile_module(PROOF, clean)
-    local = {**env, "CI": "", "GITHUB_ACTIONS": ""}
+    local = {k: v for k, v in env.items() if k not in ("CI", "GITHUB_ACTIONS")}
     expect(root, local, [*CHECK[:-1], "--update-fingerprints"], "generate miniature lock",
-           f"Updated {FINGERPRINT_LOCK} (1 fingerprints).", reject=False)
+           f"Updated {FINGERPRINT_LOCK} (1 fingerprints: +1 added, ~0 changed, -0 removed).", reject=False)
     expect(root, env, [*audit, "exampleProof"], "kernel control",
            "[standard_only] exampleProof #[]", reject=False)
     expect(root, env, batch, "batch control",
            "Kernel: 1 modules, 1 constants, 1 declarations, 0 witnesses", reject=False)
+    compile_module(PROOF, clean + "theorem «quoted helper» : True := True.intro\n")
+    expect(root, local, [*CHECK[:-1], "--stats"], "stats counts quoted unregistered theorem",
+           "Public API: 1 registered, 1 unregistered explicit theorems, 0 generated/internal theorems",
+           reject=False)
+    compile_module(PROOF, clean)
     compile_module(PROOF, "theorem exampleProof : True ∧ True := ⟨True.intro, True.intro⟩\n")
     expect(root, env, CHECK[:-1], "changed kernel type at same name",
            "[audit] [statement-fingerprint] mismatch: exampleProof", reject=True)

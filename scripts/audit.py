@@ -12,7 +12,7 @@ import tomllib
 
 import yaml
 
-from check_repo import active_local, canonical_path, lean_imports, nonempty
+from check_repo import active_local, canonical_path, lean_imports, nonempty, substantive
 from migration import BASE, MAPS, QUALIFIED, Replay
 
 REGISTRY = "docs/SEMANTIC_AUDIT.md"
@@ -66,11 +66,18 @@ def ancestor(repo, older, newer):
 
 @lru_cache(None)
 def is_ancestor(repo, older, newer):
-    """Boolean ancestor test, used where a false answer is a normal state, not a fault."""
+    """Boolean ancestor test; exit code 1 is false, any other non-zero is an error."""
+    for rev in (older, newer):
+        require(isinstance(rev, str) and re.fullmatch("[0-9a-f]{40}", rev), f"invalid audit commit {rev}")
     if older == newer:
         return True
-    return subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", older, newer],
-                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    result = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", older, newer],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    if result.returncode == 0:
+        return True
+    if result.returncode == 1:
+        return False
+    raise subprocess.CalledProcessError(result.returncode, result.args, stderr=result.stderr)
 
 
 @lru_cache(None)
@@ -115,11 +122,19 @@ def inventory(data):
 
 
 def upstream_package(data):
-    packages = [p for p in json.loads(data)["packages"] if p["name"] == "chemlib"]
-    require(len(packages) == 1 and packages[0]["url"] == URL, "invalid chemlib dependency")
-    rev = packages[0]["rev"]
-    require(isinstance(rev, str) and re.fullmatch("[a-f0-9]{40}", rev), "invalid chemlib revision")
-    return packages[0]
+    manifest = json.loads(data)
+    require(manifest.get("packagesDir") == ".lake/packages"
+            and manifest.get("lakeDir") in (None, ".lake"), "invalid manifest package directory")
+    packages = [p for p in manifest["packages"] if p["name"] == "chemlib"]
+    require(len(packages) == 1, "invalid chemlib dependency")
+    pkg = packages[0]
+    rev = pkg.get("rev")
+    require(pkg.get("type") == "git" and pkg.get("url") == URL
+            and pkg.get("subDir") is None and pkg.get("configFile") == "lakefile.toml"
+            and pkg.get("manifestFile") == MANIFEST and pkg.get("inherited") is False
+            and isinstance(rev, str) and re.fullmatch("[a-f0-9]{40}", rev),
+            "invalid chemlib dependency")
+    return pkg
 
 
 def upstream_rev(data):
@@ -140,13 +155,19 @@ def release_commit(upstream, pin):
 
 
 def current_dependency(root, upstream):
+    require(not (root / "lakefile.lean").exists(), "competing lakefile.lean shadows lakefile.toml")
+    require((root / "lakefile.toml").is_file(), "missing lakefile.toml")
+    require(not (upstream / "lakefile.lean").exists(), "competing upstream lakefile.lean shadows lakefile.toml")
+    require((upstream / "lakefile.toml").is_file(), "missing upstream lakefile.toml")
     config = tomllib.loads((root / "lakefile.toml").read_text())
     deps = [dep for dep in config["require"] if dep["name"] == "chemlib"]
-    require(len(deps) == 1 and deps[0].get("git") == URL, "invalid lakefile chemlib dependency")
+    require(len(deps) == 1 and deps[0].get("git") == URL
+            and not any(k in deps[0] for k in ("path", "dir", "subDir", "scope")),
+            "invalid lakefile chemlib dependency")
     pin = deps[0].get("rev")
     package = upstream_package((root / MANIFEST).read_bytes())
     catalog_pin = yaml.load((root / "formalization.yaml").read_bytes(), Loader=Loader)["upstream_rev"]
-    require(nonempty(pin) and pin == catalog_pin == package["inputRev"] and package["type"] == "git",
+    require(nonempty(pin) and pin == catalog_pin == package["inputRev"],
             "inconsistent chemlib pin in lakefile, catalog or manifest")
     if re.fullmatch("[a-f0-9]{40}", pin):
         resolved = pin
@@ -156,6 +177,8 @@ def current_dependency(root, upstream):
     require(resolved == package["rev"], "chemlib pin does not resolve to manifest revision")
     require(git(upstream, "rev-parse", "HEAD").decode().strip() == resolved,
             "chemlib checkout does not match manifest")
+    require((upstream / "lakefile.toml").read_bytes() == blob(upstream, resolved, "lakefile.toml"),
+            "modified upstream lakefile.toml")
     return resolved
 
 
@@ -253,10 +276,12 @@ def check_entry(entry, module, names):
 
 def check_evidence(record):
     rid = record["record_id"]
-    caveats = record.get("caveats", [])
+    require("caveats" in record, f"missing caveats field: {rid}")
+    caveats = record["caveats"]
+    require(isinstance(caveats, list) and all(substantive(c) for c in caveats),
+            f"missing or invalid caveats: {rid}")
     if record["verdict"] == "verified_with_caveats":
-        require(isinstance(caveats, list) and caveats and all(map(nonempty, caveats)),
-                f"missing or invalid caveats: {rid}")
+        require(bool(caveats), f"missing or invalid caveats: {rid}")
     elif record["verdict"] == "verified_faithful":
         require(caveats == [], f"unexpected caveats: {rid}")
     provenance = record.get("provenance")
@@ -269,9 +294,9 @@ def check_evidence(record):
 def check_tail(blocks, pre_rows, snapshot):
     """Replay every appended version against its own audited snapshot."""
     predecessors = pre_rows.copy()
-    for index, block in enumerate(blocks, start=RESEARCH_HISTORY_LEN + 1):
+    for block_number, block in enumerate(blocks, start=RESEARCH_HISTORY_LEN + 2):
         record = yaml.load(block, Loader=Loader)
-        if index >= V051_HISTORY_LEN:
+        if block_number > V051_HISTORY_LEN:
             check_evidence(record)
         key = record["entry_id"]
         entry, source = snapshot(record)
@@ -292,10 +317,10 @@ def check_audit(root, entries, kernel, pre_audit=False):
     blocks = BLOCK.findall((root / REGISTRY).read_bytes())
     require(len(history) == 319 and blocks[:len(history)] == history and
             blocks == BLOCK.findall((root / MIRROR).read_bytes()), "changed bilingual audit history")
-    if is_ancestor(root, V051_BASE, head):
-        frozen = BLOCK.findall(blob(root, V051_BASE, REGISTRY))
-        require(len(frozen) == V051_HISTORY_LEN and blocks[:V051_HISTORY_LEN] == frozen,
-                "changed v0.5.1 audit history")
+    require(is_ancestor(root, V051_BASE, head), "audit history does not descend from v0.5.1")
+    frozen = BLOCK.findall(blob(root, V051_BASE, REGISTRY))
+    require(len(frozen) == V051_HISTORY_LEN and blocks[:V051_HISTORY_LEN] == frozen,
+            "changed v0.5.1 audit history")
     original = latest(history)
     research = None
     tail = []
@@ -522,7 +547,8 @@ def check_audit(root, entries, kernel, pre_audit=False):
     require(not active & moved, "upstream entry present in local catalog")
     pending = active - rows.keys()
     require(pre_audit or not pending, f"missing local audits: {sorted(pending)}")
-    dependencies = {key: closure(entries[key]["path"], graph) for key in active}
+    dependencies = {key: closure(entries[key].get("proof_path", entries[key]["path"]), graph)
+                    for key in active}
     origins = {row["audited_commit"] for row in original.values()}
     post = 0
     for key, row in rows.items():
@@ -572,6 +598,9 @@ def check_audit(root, entries, kernel, pre_audit=False):
             continue
 
         require(key in entries, f"missing local entry: {key}")
+        if not pre_audit and key in active:
+            require(row["verdict"] in ("verified_faithful", "verified_with_caveats"),
+                    f"active local entry needs revision: {key}")
         watched.update((p.startswith("Chemlib/"), p) for p in dependencies.get(key, ()))
         try:
             for remote, path in sorted(watched):

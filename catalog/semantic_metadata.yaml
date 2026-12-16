@@ -1,4 +1,16 @@
 # FormalChem structured semantic metadata (derivation depth, primary theorem, and structured caveats)
+#
+# derivation_depth classification rubric:
+#   - L0_mathematical_foundation: Pure mathematical, algebraic, geometric, graph-theoretic,
+#     or dynamical foundation used across chemistry without introducing a specific physical law.
+#   - L1_constitutive: Postulates an algebraic or empirical constitutive relation (e.g., a rate
+#     law, isotherm, or correlation) and proves algebraic/calculus properties and bounds from it.
+#   - L2_reduced_derivation: Starts from a reduced/lumped balance, nullcline, superposition
+#     kernel, or idealized phenomenological equation (e.g., constant-rate isothermal ODEs, Duhamel
+#     convolution, or quasi-steady-state reduction) and derives trajectories, scaling, or bounds.
+#   - L3_first_principles: Derives macroscopic or spectroscopic laws from fundamental governing
+#     equations, variational/symmetry principles, microscopic statistical mechanics, or general
+#     PDE/dynamical structure without postulating the target macroscopic law directly.
 schema_version: 1
 entries:
   M2-FBA:
@@ -172,13 +184,15 @@ entries:
     record_id: SA-M3-QSSA-v1
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Biochemistry.QSSA.qssa_error_bound_global
-    rationale: The quasi-steady-state complex nullcline is the reduced model, from which the module derives enzyme conservation,
-      an invariant box, monotone and derivative bounds on the QSSA complex and global error bounds for the reduced trajectory.
+    rationale: Starting from the full mass-action enzyme-kinetics ODEs and the quasi-steady-state complex nullcline cQSS(s),
+      the module proves enzyme conservation, an invariant box, an explicit drift bound along the full trajectory, and exponential-plus-drift
+      bounds on |c(t) - cQSS(s(t))| along the same full trajectory (without constructing an independent reduced-ODE trajectory).
     caveats:
-    - Mass-action enzyme kinetics reduced by the quasi-steady-state nullcline, with no inhibition, cooperativity or product
-      activation.
-    - The error bounds require a substrate floor and bounded drift; the Segel–Slemrod form adds its own parameter condition.
-    - Bounds are for the reduced dynamics against the full mass-action system on a finite time interval.
+    - Mass-action enzyme kinetics with no inhibition, cooperativity or product activation.
+    - The substrate-floor error bound requires a nonnegative substrate floor and the global/Segel–Slemrod forms require their
+      explicit parameter conditions; the drift bound itself is proved from the ODEs.
+    - Controls the nullcline residual |c(t) - cQSS(s(t))| along the full mass-action trajectory on a finite time interval
+      [0, T], not the trajectory error between an independent reduced ODE and the full system.
   M3-SelectionRules:
     record_id: SA-M3-SelectionRules-v1
     derivation_depth: L3_first_principles
@@ -472,10 +486,11 @@ entries:
       limit.
   M4-W12-ConsecutiveReactions:
     record_id: SA-M4-W12-ConsecutiveReactions-v1
-    derivation_depth: L3_first_principles
+    derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.ChemicalEngineering.ConsecutiveReactions.intermediate_unequal
-    rationale: The autonomous first-order balance for A → B → C is solved in closed form, including the equal-rate limit and
-      its coalescence, and the intermediate peak time, peak concentration and peak yield are derived from that solution.
+    rationale: The lumped isothermal first-order ODE balance for A → B → C with constant rate constants is solved in closed
+      form via integrating factors, including the equal-rate coalescence limit, and the intermediate peak time, peak concentration
+      and peak yield are derived from that closed-form solution.
     caveats: []
   M4-W12-CorrosionMixedPotential:
     record_id: SA-M4-W12-CorrosionMixedPotential-v1
@@ -1066,14 +1081,17 @@ entries:
     caveats: []
   M4-W16-RandlesSevcik:
     record_id: SA-M4-W16-RandlesSevcik-v1
-    derivation_depth: L3_first_principles
+    derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.RandlesSevcik.randles_sevcik_peak_current
-    rationale: The half-space diffusion equation with a Nernst surface condition is solved by superposing step responses,
-      the Abel integral is regularized by the substitution t = r², and the exact forward coefficient yields the peak current,
-      its square-root scan-rate scaling and the triangular-sweep extrema.
+    rationale: Proves that the planar unit-step response solves the 1D half-space heat equation and gives the √D / √(π t)
+      Fick flux, then defines the voltammetric current by Duhamel convolution against the Nernst surface loading (rather than
+      solving the time-dependent Nernst-boundary diffusion PDE directly), regularizes the Abel integral via t = r², and derives
+      the exact forward peak scaling and triangular-sweep extrema.
     caveats:
-    - Planar voltammetry with reversible Nernst kinetics, equal diffusivities and constant total concentration.
-    - The forward ramp is prepared at z = -infinity, and a scan ending before the peak cannot reach it.
+    - Voltammetric current is defined directly by Duhamel convolution of the verified unit-step Fick flux against the Nernst
+      surface loading; the module does not solve the full time-dependent Nernst-boundary diffusion PDE.
+    - Planar voltammetry with reversible Nernst kinetics, equal diffusivities and constant total concentration, with the forward
+      ramp prepared at z = -infinity (a scan ending before the peak cannot reach it).
     - The decimal 0.4463 is the usual numerical approximation of the exact maximal Abel coefficient.
   M4-W16-WadeMingosClusterRules:
     record_id: SA-M4-W16-WadeMingosClusterRules-v2

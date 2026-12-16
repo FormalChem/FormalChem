@@ -37,6 +37,7 @@ FINGERPRINT_LOCK = Path("scripts/statement_fingerprints.json")
 FINGERPRINT_FORMAT = "lean_expr_ast_v1"
 DEPTHS = ("L0_mathematical_foundation", "L1_constitutive",
           "L2_reduced_derivation", "L3_first_principles")
+MIN_TEXT_LEN = 15
 STATEMENT_GLOBS = ("Conjectures/*.lean", "Conjectures/*/Statement.lean", "ComparatorChallenges/*.lean", "Papers/*/Statement.lean")
 
 
@@ -87,9 +88,21 @@ def check_statement_hashes():
 def check_fingerprints(actual, update):
     path = ROOT / FINGERPRINT_LOCK
     if update:
+        previous = {}
+        if path.is_file():
+            try:
+                old = json.loads(path.read_bytes(), object_pairs_hook=unique_entries)
+                if isinstance(old, dict) and isinstance(old.get("fingerprints"), dict):
+                    previous = old["fingerprints"]
+            except (OSError, ValueError):
+                pass
+        added = len(actual.keys() - previous.keys())
+        removed = len(previous.keys() - actual.keys())
+        changed = sum(1 for k in actual.keys() & previous.keys() if actual[k] != previous[k])
         lock = {"schema_version": 1, "format": FINGERPRINT_FORMAT, "fingerprints": actual}
         path.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        print(f"Updated {FINGERPRINT_LOCK} ({len(actual)} fingerprints).", flush=True)
+        print(f"Updated {FINGERPRINT_LOCK} ({len(actual)} fingerprints: "
+              f"+{added} added, ~{changed} changed, -{removed} removed).", flush=True)
         return
     try:
         lock = json.loads(path.read_bytes(), object_pairs_hook=unique_entries)
@@ -127,9 +140,16 @@ def nonempty(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def substantive(value):
+    return isinstance(value, str) and len(value.strip()) >= MIN_TEXT_LEN
+
+
 def active_local(entries):
     return {key for key, entry in entries.items()
-            if entry["status"] == "proved" and entry["path"].startswith("FormalChem/")}
+            if entry["status"] == "proved"
+            and (entry["path"].startswith("FormalChem/")
+                 or entry.get("proof_path", "").startswith("FormalChem/")
+                 or entry["path"] == "FormalChem.lean")}
 
 
 def check_semantic_metadata(entries, rows, pre_audit=False):
@@ -145,14 +165,17 @@ def check_semantic_metadata(entries, rows, pre_audit=False):
         depths[depth] += 1
         require(any(item.get("primary_theorem") in group["declarations"]
                     for group in entries[key]["verified_declarations"]), f"invalid primary_theorem: {key}")
-        require(nonempty(item.get("rationale")), f"missing rationale: {key}")
+        require(substantive(item.get("rationale")), f"missing or brief rationale: {key}")
         caveats = item.get("caveats")
-        require(isinstance(caveats, list) and all(map(nonempty, caveats)), f"invalid caveats: {key}")
+        require(isinstance(caveats, list) and all(substantive(c) for c in caveats), f"invalid caveats: {key}")
         if pre_audit and key not in rows:
             print(f"Pending semantic record: {key}")
             continue
         row = rows.get(key)
         require(row and item["record_id"] == row["record_id"], f"semantic record_id mismatch: {key}")
+        if not pre_audit:
+            require(row["verdict"] in ("verified_faithful", "verified_with_caveats"),
+                    f"active entry needs revision: {key}")
         if row["verdict"] == "verified_with_caveats":
             require(caveats, f"missing caveats: {key}")
             # Every v2 caveated record has a validated list. Legacy rows have no such field.
@@ -164,8 +187,7 @@ def check_semantic_metadata(entries, rows, pre_audit=False):
 
 def check_policy():
     stale = ("待核定", "not stored in this repository", "no such records are stored",
-             "没有保存此类记录", "没有保存这些审查的公共记录", "ChemPaperLib",
-             "vendor/openai-math-persistence/")
+             "没有保存此类记录", "没有保存这些审查的公共记录", "ChemPaperLib", "vendor/")
     for name in ("docs/AI-POLICY.md", "docs/zh-CN/AI-POLICY.md"):
         text = " ".join((ROOT / name).read_text(encoding="utf-8").casefold().split())
         for phrase in stale:
@@ -238,6 +260,8 @@ def validate_entries():
     require(isinstance(data.get("entries"), list), "expected entries list")
     entries = {}
     proved_files = set()
+    proved_decls = set()
+    core_paths = set()
     for entry in data["entries"]:
         require(isinstance(entry, dict), "invalid entry")
         fields = ("id", "title", "domain", "kind", "path", "status", "axioms")
@@ -250,6 +274,12 @@ def validate_entries():
         require(status in {"proved", "statement_audited", "in_progress", "planned"}, "invalid status")
         require(entry["axioms"] in {"standard_only", "megatheorems", "pending_proof"}, "invalid profile")
         path = entry_path(entry["path"])
+        require(entry["path"] != "FormalChem.lean", f"FormalChem.lean cannot be an entry path: {key}")
+        if entry["kind"] == "core_library":
+            require(entry["path"].startswith("FormalChem/") and entry["path"].endswith(".lean")
+                    and "proof_path" not in entry, f"invalid core_library path: {key}")
+            require(entry["path"] not in core_paths, f"duplicate core_library path: {entry['path']}")
+            core_paths.add(entry["path"])
         if "proof_path" in entry:
             require(status == "proved" and path.is_file(),
                     "proof_path requires a proved statement file")
@@ -281,6 +311,10 @@ def validate_entries():
                     "invalid declarations list")
             require(len(names) == len(set(names)) and seen.isdisjoint(names), "duplicate declaration")
             seen.update(names)
+            if status == "proved":
+                require(proved_decls.isdisjoint(names),
+                        f"duplicate verified declaration across entries: {key}")
+                proved_decls.update(names)
     return entries, proved_files
 
 
@@ -471,17 +505,17 @@ def attribute_list(tokens, start):
     return heads, len(tokens)
 
 
-def lean_names(tokens, start):
+def lean_names(tokens, start, *, strip_quotes=True):
     """Read consecutive Lean names, including quoted and qualified components."""
     i = start
     while i < len(tokens) and NAME_PART.fullmatch(tokens[i]):
         # These keywords start or terminate commands, and cannot be bare target names.
         if tokens[i] in COMMANDS:
             break
-        parts = [tokens[i].strip("«»")]
+        parts = [tokens[i].strip("«»") if strip_quotes else tokens[i]]
         i += 1
         while i + 1 < len(tokens) and tokens[i] == "." and NAME_PART.fullmatch(tokens[i + 1]):
-            parts.append(tokens[i + 1].strip("«»"))
+            parts.append(tokens[i + 1].strip("«»") if strip_quotes else tokens[i + 1])
             i += 2
         yield ".".join(parts)
 
@@ -687,10 +721,14 @@ EXPR_AST = r"""
 import Lean
 open Lean
 
+-- Escape strings so the node separator ';' never appears inside an atom.
+private def astEsc (s : String) : String :=
+  (Json.escape s).replace ";" "\\u003b"
+
 -- A name is a sequence of typed components, including numeric components.
 private def astName : Name → String
   | .anonymous => "a"
-  | .str p s => astName p ++ ".\"" ++ Json.escape s ++ "\""
+  | .str p s => astName p ++ ".\"" ++ astEsc s ++ "\""
   | .num p n => astName p ++ "." ++ toString n
 
 private def astLevel (params : List Name) : Level → Except String String
@@ -731,7 +769,7 @@ private partial def astExpr (params : List Name) (e : Expr) :
     | .forallE _ t b bi => do pure s!"forallE _ {astBinder bi} {← visit t} {← visit b}"
     | .letE _ t v b nd => do pure s!"letE _ {nd} {← visit t} {← visit v} {← visit b}"
     | .lit (.natVal n) => pure s!"lit natVal {n}"
-    | .lit (.strVal s) => pure ("lit strVal \"" ++ Json.escape s ++ "\"")
+    | .lit (.strVal s) => pure ("lit strVal \"" ++ astEsc s ++ "\"")
     | .proj n i a => do pure s!"proj {astName n} {i} {← visit a}"
     | .fvar _ => throw "free variable in kernel type"
     | .mvar _ => throw "metavariable in kernel type"
@@ -924,10 +962,13 @@ def report_api(path, registered, stats):
         for i, (_, offset) in enumerate(tokens):
             if offset in selected and i and words[i - 1] in ("theorem", "lemma"):
                 short = next(lean_names(words, i), "").removeprefix("_root_.")
+                raw_short = next(lean_names(words, i, strip_quotes=False), "").removeprefix("_root_.")
+                forms = {f for f in (short, raw_short) if f}
                 for name in selected[offset]:
-                    if short and (name == short or name.endswith("." + short)):
+                    if any(name == f or name.endswith("." + f) for f in forms):
                         public.add(name)
     internal = int(total) - registered - len(public)
+    require(internal >= 0, f"negative internal theorem count: {internal}")
     print(f"Public API: {registered} registered, {len(public)} unregistered explicit theorems, "
           f"{internal} generated/internal theorems", flush=True)
     if stats:
@@ -963,7 +1004,8 @@ def kernel_probe(modules, declarations, witnesses, active, *, stats=False):
         if modules:
             with (Path(folder) / "ast").open("rb") as stream:
                 fingerprints = read_fingerprints(stream, declarations)
-            report_api(Path(folder) / "api", len(fingerprints), stats)
+            if stats:
+                report_api(Path(folder) / "api", len(fingerprints), stats)
             print(f"Batch probe including fingerprints: {time.monotonic() - started:.2f}s", flush=True)
             return fingerprints
 
@@ -1007,7 +1049,7 @@ def main():
     parser.add_argument("--update-fingerprints", action="store_true",
                         help="regenerate the registered theorem type lock outside CI")
     args = parser.parse_args()
-    if os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"):
+    if "CI" in os.environ or "GITHUB_ACTIONS" in os.environ:
         if args.update_fingerprints:
             raise ValueError("--update-fingerprints is forbidden in CI")
         if args.pre_audit:
