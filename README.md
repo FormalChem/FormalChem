@@ -47,22 +47,22 @@ If you want to contribute, read **[`start.md`](start.md)** — a zero-credential
 
 ---
 
-## What is in this release (`v0.5.0`)
+## What is in this release (`v0.5.1` upstream core pin)
 
 Every figure below is reproducible from a clean checkout with the commands in
 [Build and verify](#build-and-verify); none is a forecast.
 
-This repository **depends on [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib)**
-— 136 strictly audited modules, 126 proved catalog entries, 2,300 kernel-verified theorems — and
+This repository **depends on [`FormalChem/chemlib@v0.5.1`](https://github.com/FormalChem/chemlib/tree/v0.5.1)**
+— 137 strictly audited modules, 127 proved catalog entries, 2,341 kernel-verified theorems — and
 houses, on top of it:
 
-- **385 core library modules** (`FormalChem.*`): 385 proved catalog entries, one registered
+- **387 core library modules** (`FormalChem.*`): 387 proved catalog entries, one registered
   `core_library` entry per module, so every module is covered by the kernel and witness audits.
 
-That is **385 proved `core_library` entries across 7,748 kernel-verified theorems** registered in
+That is **387 proved `core_library` entries across 7,836 kernel-verified theorems** registered in
 this repository's [`formalization.yaml`](formalization.yaml), every one in the `standard_only`
-axiom profile. Combined with `chemlib` (126 proved entries / 2,300 theorems), the audited core
-stack holds **511 proved entries across 10,048 kernel-verified theorems**.
+axiom profile. Combined with `chemlib@v0.5.1` (127 proved entries / 2,341 theorems), the audited core
+stack holds **514 proved entries across 10,177 kernel-verified theorems**.
 
 The accompanying papers, frontier open conjectures and comparator challenges — the 31 transferred
 `paper`/`conjecture`/`comparator` catalog entries — now live in the companion repository
@@ -79,7 +79,7 @@ Honest transparency is a design rule, not a slogan: the dual-blind semantic audi
 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) preserves **both passing reviews and
 unresolved `needs_revision` findings in public**, with caveats kept rather than hidden.
 
-Toolchain: Lean `v4.36.0`, `mathlib` pinned at tag `v4.36.0`, `chemlib` pinned at tag `v0.5.0`.
+Toolchain: Lean `v4.36.0`, `mathlib` pinned at tag `v4.36.0`, `chemlib` pinned at tag `v0.5.1`.
 All dependency revisions are locked in [`lake-manifest.json`](lake-manifest.json).
 
 ---
@@ -115,13 +115,13 @@ Add whichever you import. Until Reservoir indexes the packages, pin them by Git 
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` | `https://github.com/FormalChem/FormalChem.git` |
 | **Lake package name** | `chemlib` | `formalchem` |
 | **Lean import prefix** | `Chemlib.<Domain>.<Module>` | `FormalChem.<Domain>.<Module>` |
-| **Pinned revision** | `rev = "v0.5.0"` (published) | `rev = "main"` once the `v0.5` split merges to `main`; `rev = "v0.5.0"` once tagged |
+| **Pinned revision** | `rev = "v0.5.1"` (published) | `rev = "main"` (or pinned commit) |
 
 ```toml
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.5.0"
+rev = "v0.5.1"
 
 # Only if you consume incubation modules that still live in this platform repository
 # (available on rev = "main" once the v0.5 split merges to main; pin rev = "v0.5.0" once tagged):
@@ -161,7 +161,7 @@ full name map between the two repositories.
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build FormalChem              # build the 385 core library modules; resolves chemlib@v0.5.0
+lake build FormalChem              # build the 387 core library modules; resolves chemlib@v0.5.1
 bash scripts/build_all.sh          # build the core library (single target)
 python3 -B scripts/check_repo.py   # catalog sync, import closure, axiom profile, public hygiene
 python3 -B scripts/docs_build.py --check

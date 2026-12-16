@@ -14,6 +14,8 @@ import sys
 import tempfile
 from unittest.mock import patch
 
+import yaml
+
 import audit
 from audit import check_tail, internal_imports
 from check_repo import EXPR_AST, FINGERPRINT_LOCK, active_local, read_fingerprints
@@ -463,6 +465,121 @@ def check_lineage_and_export(env):
            "Corpus: 387 entries / 7836 declarations / v2=31", reject=False)
 
 
+def check_chemlib_upgrade():
+    index = audit.CHEMLIB_V051_HISTORY_LEN
+    blocks = audit.BLOCK.findall((ROOT / audit.REGISTRY).read_bytes())
+    record = yaml.load(blocks[index], Loader=audit.Loader)
+    before = audit.blob(ROOT, audit.CHEMLIB_V051_BASE, audit.MANIFEST)
+    after = audit.blob(ROOT, record["migration_commit"], audit.MANIFEST)
+    for field in ("mathlib", "inherited"):
+        manifest = json.loads(after)
+        if field == "mathlib":
+            next(p for p in manifest["packages"] if p["name"] == "mathlib")["rev"] = "0" * 40
+        else:
+            next(p for p in manifest["packages"] if p["name"] == "chemlib")["inherited"] = 0
+        try:
+            audit.check_chemlib_bump_manifest(
+                before, json.dumps(manifest).encode(), audit.upstream_rev(before), "v0.5.0",
+                audit.CHEMLIB_V051_TO_COMMIT, audit.CHEMLIB_V051_TO_REV)
+        except ValueError as error:
+            if str(error) != "invalid chemlib upgrade manifest delta":
+                raise
+        else:
+            raise ValueError(f"accepted changed manifest field: {field}")
+        print(f"PASS reject changed chemlib upgrade manifest: {field}", flush=True)
+
+    entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
+    original = Path.read_bytes
+    first_up_file = next(iter(record["changed_watched_upstream_files"]))
+    first_up_hash = record["changed_watched_upstream_files"][first_up_file]["after_sha256"]
+    dropped_map = dict(record, changed_watched_upstream_files={
+        k: v for k, v in record["changed_watched_upstream_files"].items() if k != first_up_file
+    })
+    for replacement, diagnostic in (
+        (b"", "missing SA-MIGRATION-CHEMLIB-v051"),
+        (blocks[index].replace(record["statement_fingerprints_sha256"].encode(), b"a" * 64),
+         "unbound chemlib upgrade statement_fingerprints_sha256"),
+        (blocks[index].replace(first_up_hash.encode(), b"b" * 64),
+         f"unbound changed upstream file: {first_up_file}"),
+        (yaml.safe_dump(dropped_map, sort_keys=False).encode(),
+         "changed_watched_upstream_files set mismatch"),
+    ):
+        # Change both registries in memory, so bilingual parity still holds.
+        def modified(file):
+            data = original(file)
+            if file not in (ROOT / audit.REGISTRY, ROOT / audit.MIRROR):
+                return data
+            if not replacement:
+                return data[:list(audit.BLOCK.finditer(data))[index].start()]
+            return data.replace(blocks[index], replacement, 1)
+
+        with patch.object(Path, "read_bytes", modified):
+            try:
+                audit.check_audit(ROOT, entries, kernel=False)
+            except ValueError as error:
+                if str(error) != diagnostic:
+                    raise
+            else:
+                raise ValueError(f"accepted tampered upgrade: {diagnostic}")
+        print(f"PASS reject {diagnostic}", flush=True)
+
+    # Reject Lean source or lean-toolchain edits during the chemlib upgrade commit.
+    real_changed = audit.changed
+    for bad_path in ("lean-toolchain", "FormalChem/Thermodynamics/Thermochemistry.lean"):
+        def fake_changed(repo, start, end):
+            if repo == ROOT and start == audit.CHEMLIB_V051_BASE and end == record["migration_commit"]:
+                return real_changed(repo, start, end) | {bad_path}
+            return real_changed(repo, start, end)
+
+        with patch.object(audit, "changed", fake_changed):
+            try:
+                audit.check_chemlib_upgrade(
+                    ROOT, ROOT / ".lake/packages/chemlib",
+                    audit.git(ROOT, "rev-parse", "HEAD").decode().strip(),
+                    blocks, audit.upstream_rev(before), offline=True)
+            except ValueError as error:
+                if str(error) != "changed Lean source or toolchain during chemlib upgrade":
+                    raise
+            else:
+                raise ValueError(f"accepted {bad_path} change during chemlib upgrade")
+        print(f"PASS reject chemlib upgrade edit to {bad_path}", flush=True)
+
+    # Reject duplicate migration block at block #879 with clean ValueError (not KeyError),
+    # and verify post-upgrade block #879 enforces schema v2 provenance.
+    try:
+        check_tail([blocks[index]], {}, lambda _: (None, ""),
+                   first_block=audit.CHEMLIB_V051_HISTORY_LEN + 2)
+    except ValueError as error:
+        if str(error) != f"expected catalog_entry at block {audit.CHEMLIB_V051_HISTORY_LEN + 2}":
+            raise
+    else:
+        raise ValueError("accepted duplicate migration block at #879")
+    print("PASS reject duplicate migration block at #879", flush=True)
+
+    post_entry = {"status": "proved", "path": str(PROOF),
+                  "verified_declarations": [{"module": MODULE, "declarations": ["exampleProof"]}]}
+    post_row = {"record_id": "SA-postExample-v1", "entry_id": "postExample", "module": str(PROOF),
+                "audit_kind": "catalog_entry", "audited_commit": "a" * 40,
+                "audited_declarations": ["exampleProof"], "audited_declarations_count": 1,
+                "watched_files": [str(PROOF), "lake-manifest.json", "lean-toolchain"],
+                "auditors": {"gpt": "verified_faithful", "claude": "verified_faithful"},
+                "verdict": "verified_faithful", "caveats": [],
+                "provenance": {"independent_of_author": True, "review_commit": "a" * 40}}
+    check_tail([json.dumps(post_row)], {}, lambda _: (post_entry, "import Init\n"),
+               first_block=audit.CHEMLIB_V051_HISTORY_LEN + 2)
+    no_prov = dict(post_row)
+    del no_prov["provenance"]
+    try:
+        check_tail([json.dumps(no_prov)], {}, lambda _: (post_entry, "import Init\n"),
+                   first_block=audit.CHEMLIB_V051_HISTORY_LEN + 2)
+    except ValueError as error:
+        if str(error) != "invalid provenance: SA-postExample-v1":
+            raise
+    else:
+        raise ValueError("accepted post-upgrade block #879 without provenance")
+    print("PASS post-upgrade block #879 schema v2 replay", flush=True)
+
+
 def check_upgrade_watches():
     # Exercise production replay on the real frozen commits. Inject only the
     # worktree bytes, leaving the dependency checkout and Git history intact.
@@ -474,7 +591,8 @@ def check_upgrade_watches():
     importers = {key for key in active if path in audit.closure(entries[key]["path"], graph)}
     original = Path.read_bytes
 
-    for target, expected in ((ROOT / audit.MANIFEST, active), (upstream / path, importers)):
+    for target, watched, expected in ((ROOT / audit.MANIFEST, audit.MANIFEST, active),
+                                      (upstream / path, path, importers)):
         def modified(file):
             data = original(file)
             return data + b"\n" if file == target else data
@@ -486,14 +604,13 @@ def check_upgrade_watches():
             pending = {line.strip() for line in output.getvalue().splitlines() if line.startswith("  ")}
             if not expected or not expected <= pending:
                 raise ValueError(f"drift escaped active watches: {target.name}")
-            if target == upstream / path:
-                try:
-                    audit.check_audit(ROOT, entries, kernel=False)
-                except audit.Stale as error:
-                    if str(error) != f"stale watched file: {path}":
-                        raise
-                else:
-                    raise ValueError("accepted upstream drift")
+            try:
+                audit.check_audit(ROOT, entries, kernel=False)
+            except audit.Stale as error:
+                if str(error) != f"stale watched file: {watched}":
+                    raise
+            else:
+                raise ValueError(f"accepted watched file drift: {watched}")
         print(f"PASS {target.name}: transferred watches frozen, {len(pending)} local entries stale", flush=True)
 
 
@@ -588,6 +705,7 @@ def main():
         env["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + env["PATH"]
         check_parsers()
         check_superseded_vote()
+        check_chemlib_upgrade()
         check_lineage_and_export(env)
         digest = prepare(root, env)
         check_static(root, env, digest)

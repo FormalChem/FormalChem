@@ -27,24 +27,24 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
 
 ## Coverage Summary
 
-At **`v0.5.3`** (evaluated at **`03d4faae880f00be659f5ba517e4b69e5282e560`**, following the `v0.5.0` upstream core split [`SA-MIGRATION-v05`](#sa-migration-v05), the companion research split [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), the Stage 1B schema v2 freeze at `94e9ea7b`, and the Stage 4 derivation-depth and premise hardening), **`FormalChem/FormalChem`** holds **387** active `core_library` `proved` entries covering **7,836** registered declarations (**387 / 387 = 100.0%** audited and passing: **166** `verified_faithful` + **221** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`) and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim above.
+At **`v0.5.3`** (evaluated at **`5126e9c57a2fdee0e6f668cb13de0d75926afd74`**, following the `v0.5.0` upstream core split [`SA-MIGRATION-v05`](#sa-migration-v05), the companion research split [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), the Stage 1B schema v2 freeze at `94e9ea7b`, the Stage 4 derivation-depth and premise hardening at `03d4faae`, and the upstream core pin upgrade to `chemlib@v0.5.1` [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051)), **`FormalChem/FormalChem`** holds **387** active `core_library` `proved` entries covering **7,836** registered declarations (**387 / 387 = 100.0%** audited and passing: **166** `verified_faithful` + **221** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`) and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim above.
 
-| Metric (`FormalChem/FormalChem`, post-split at `03d4faae880f00be659f5ba517e4b69e5282e560`) | Count | Share | Notes |
+| Metric (`FormalChem/FormalChem`, post-split at `5126e9c57a2fdee0e6f668cb13de0d75926afd74`) | Count | Share | Notes |
 |---|---:|---:|---|
 | Platform `proved` catalog denominator | **387** | 100.0% | 387 `core_library` (`FormalChem/*`, 7,836 registered declarations) |
-| Platform `proved` entries audited (retained, non-stale at `03d4faae880f00be659f5ba517e4b69e5282e560`) | **387** | **100.0%** | **387** passing + **0** `needs_revision` (**0** `stale`) |
+| Platform `proved` entries audited (retained, non-stale at `5126e9c57a2fdee0e6f668cb13de0d75926afd74`) | **387** | **100.0%** | **387** passing + **0** `needs_revision` (**0** `stale`) |
 | Registered declarations audited (387 retained entries) | **7,836** | **100.0%** | 7,836 `core_library`; 100% FQN-matched to `formalization.yaml` |
 | `current` passing (`verified_faithful` + `verified_with_caveats`) | **387** | **100.0%** of audited (100.0% of platform) | **166** `verified_faithful` + **221** `verified_with_caveats` |
 | `needs_revision` (current, excluded from passing numerator) | **0** | **0.0%** of audited | **0** in `FormalChem/FormalChem` |
 | `pending` (remaining unaudited platform `proved` entries) | **0** | **0.0%** | **0** remaining unaudited entries across all 387 `core_library` modules |
 | `partial_scope` | **0** | 0.0% | None |
-| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (including full transitive import closure, canonical `Expr` AST fingerprints, schema v2 provenance, and batched `map₁` kernel audit) |
-| Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls), excluded from platform numerator/denominator |
+| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (full transitive import closure, 7,836 bit-identical canonical `Expr` AST fingerprints, schema v2 provenance, `SA-MIGRATION-CHEMLIB-v051` pin-upgrade anchor explicitly SHA-256-binding all 43 watched upstream `Chemlib/*.lean` files changed in `v0.5.0→v0.5.1`, and batched `map₁` kernel audit) |
+| Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls) at `v0.5.0` split (expanded to 127 proved entries / 2,341 decls in pinned `chemlib@v0.5.1`), excluded from platform numerator/denominator |
 | Transferred to companion `FormalChem/FormalChem-Research` | **23** | **100.0%** passing | **23** audited research records (out of **31** transferred research entries; **8** `statement_audited` entries unaudited), frozen at `SA-MIGRATION-RESEARCH-v1` |
-| `superseded` historical records preserved verbatim | **338** | — | All 319 pre-`v0.5.0`, 793 pre-research-split, and 846 `v0.5.1` blocks preserved byte-for-byte verbatim |
-| Total appended YAML blocks in registry | **877** | — | 846 frozen `v0.5.1` blocks + 2 `db2cdd37` + 29 `03d4faae` schema v2 dual-blind records (#847–#877) |
+| `superseded` historical records preserved verbatim | **338** | — | All 319 pre-`v0.5.0`, 793 pre-research-split, 846 `v0.5.1`, and 877 pre-`chemlib@v0.5.1` blocks preserved byte-for-byte verbatim |
+| Total appended YAML blocks in registry | **878** | — | 846 frozen `v0.5.1` blocks + 2 `db2cdd37` + 29 `03d4faae` schema v2 dual-blind records (#847–#877) + 1 `SA-MIGRATION-CHEMLIB-v051` upstream pin-upgrade anchor (#878) |
 
-### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `03d4faae880f00be659f5ba517e4b69e5282e560`)
+### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `5126e9c57a2fdee0e6f668cb13de0d75926afd74`)
 
 | Catalog Kind | Audited / Total Entries | Entry Coverage | Audited / Total Decls | Decl Coverage | `verified_faithful` | `verified_with_caveats` | `needs_revision` | Passing Rate (of Audited) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -55192,4 +55192,154 @@ audited_declarations:
 - FormalChem.Electrochemistry.SandEquation.surface_neg_after
 - FormalChem.Electrochemistry.SandEquation.surface_zero_iff
 - FormalChem.Electrochemistry.SandEquation.worked_example
+```
+
+### SA-MIGRATION-CHEMLIB-v051
+
+```yaml
+record_id: SA-MIGRATION-CHEMLIB-v051
+audit_kind: migration
+migration_commit: 5126e9c57a2fdee0e6f668cb13de0d75926afd74
+source_commit: 2d3799bd460563322fc3ae132eb6dec4c5aae14f
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.5.0
+upstream_from_commit: bfd1d9fcc46d67267227fca396dc75a4eaf81e15
+upstream_to_rev: v0.5.1
+upstream_to_tag_sha: a9a3f678836853d66581bca3c4c57796463b78b5
+upstream_to_commit: 5debd7cb6a052fe1ea330214eb09087528eaf6f2
+manifest_before_sha256: 4fef9531c109caa7b77094b385707ede2e6ed2efcc3751cda9765e8f5224df9e
+manifest_after_sha256: 1bd93d146e501845caa14d36740c37dea80b7777a8f3cd3c296b7ba377639668
+statement_fingerprints_sha256: 0643cf7653248da9c0721f81380c5a547d51536a0990619f0affc94054fa8538
+upstream_audit_sha256: ab49ce7b5c417a03cf580441f72ed1fbc1a0d3a377188a6aba645f64baa98a3e
+upstream_catalog_sha256: bfb4c3ce9cd9614ee4e39077f75ef93bd015c550c36dda44fbb5b59cf86ef11b
+changed_watched_upstream_files:
+  Chemlib/AnalyticalChemistry/AcidBase.lean:
+    before_sha256: ccf7c89adf12bc9b5d43af2fc94628869267317048cb4e5c157df3b7916d541b
+    after_sha256: b4c1fdd1ed8e73eebc7cc61ba88bcd54cb856dc8e96036dff31d46ee20aaf6d1
+  Chemlib/ChemicalEngineering/HeatExchangerLMTD.lean:
+    before_sha256: 2d85bf7315357dad53e8469365b9114671710ad0f9c9e4756deaf3e60086e874
+    after_sha256: 4979fee12c311d06ed2ea1e649444171fc313fcaac33cbe82033ccb706c877cb
+  Chemlib/ChemicalEngineering/Reactors.lean:
+    before_sha256: 703e301b9b1d33ccc9944162b8e7ce4763780834622ef5a094a7dfa9c28ebd37
+    after_sha256: df6524422768b9859c2e9f7623f5c57d4b3bb38310fdb3fbd831458df0d8decf
+  Chemlib/ChemicalEngineering/Transport.lean:
+    before_sha256: 3613f06162458afaaf6a1dca4f91b7bdb01f664187d518d8c1328919e77b4ebc
+    after_sha256: b56ad562bdcc56fd81c7e9b07e8039c419313ce1fdb9236acf7ca76cfd6c4981
+  Chemlib/Composition/PetriNet.lean:
+    before_sha256: b4b2893c9a4c3ee599c05e05ae51fc1f778ed68d518387b5a47bc80a9384f194
+    after_sha256: 07aa225c6bc8d9b3c8cb0ab9f957c5cb37ff27732637e30765c75399a25b5bf4
+  Chemlib/Composition/TInvariants.lean:
+    before_sha256: ca6754cdb3b79843a7d2e9c0d522930a1a9eb367371de5ff211bb80de4befd97
+    after_sha256: 3e9d5ca787998e6788608adde6bc79ce549769466ef835b52c48ae6ec356e19e
+  Chemlib/Dynamics/DetailedBalance.lean:
+    before_sha256: 6454272b801dedc580037a850e44cc54d62a8d36339a2fd7821be727b37d27a2
+    after_sha256: 971d9725424766a8dfe3b5298f8316423611d778f3192c1509f2c71f7506092d
+  Chemlib/Dynamics/Flow.lean:
+    before_sha256: f111e65274ca690b7099d93657fe11ff8991dd566153ce7fb24887d5d3ac66df
+    after_sha256: e175bae607cf7dfba5cd9d8708fdcc934acb52cda31e954b1c0ba6bd7ba217ba
+  Chemlib/Electrochemistry/ButlerVolmer.lean:
+    before_sha256: 8ebfb001a355059cb0df127ce2b2b47c52b8e87953a3001b9d66fb7399d2bbc1
+    after_sha256: 5f174d918ca5eb719877e06a544499a47b4cb67062750b2d88c20979adb04485
+  Chemlib/Electrochemistry/Marcus.lean:
+    before_sha256: 4324ec647adf75818274f12e8c8a80bd752e0326b40c9595cd01ca08622571ac
+    after_sha256: 008aff531ad0dc1eb8bfc2c2134169a20d648e62601d22eca43d977cc638952d
+  Chemlib/Electrochemistry/TafelKinetics.lean:
+    before_sha256: ffa8fd071b8200fd817db8b9a871abe7479916cab5d820e8bae60fbd4b08c4a2
+    after_sha256: 4f71ec9d6181ae32d51b73e72adc6e4007a326f61b979cea2d1f7379637144ca
+  Chemlib/Foundations/Farkas.lean:
+    before_sha256: 75bd3ab2fcc4bdb870e624feb23b61fbc3236187ecbee6dfab2299f552c9ee79
+    after_sha256: 95de3f6a040cdfbf40bcb8becf2f29aea2afbf2ead2d00272b96afe7776f2739
+  Chemlib/Foundations/MatrixTree.lean:
+    before_sha256: fba28eb173800b9cb046066e2b4d48093b1dda6161817980ee8bf1e275c15e85
+    after_sha256: 461a1f1c4a3d712bb616392d18d4ace64a1c2cf96f9482cffb0f758a32e80818
+  Chemlib/Foundations/Stoichiometry.lean:
+    before_sha256: d50306fd2d2eb82a705041aa02687d61658084eccc686ee165dd5e0e99c57b3c
+    after_sha256: 920e08df9660a0819ee6861fb754acdc2c396e9183eac6b3bfdb6e1a6961a273
+  Chemlib/Foundations/Units.lean:
+    before_sha256: fb030e818a5fec3c2b703f8d39abc220a51ca5573010041bbe26e403b2ac1ce6
+    after_sha256: 9b931f5193dcc29dcdbda1ee6d123431b42701490f849b09d8387499d60da6a7
+  Chemlib/Kinetics/DiffusionControlled.lean:
+    before_sha256: af1b7fb42bd95a2b2c9fbe27007be3a15ffd794e351e4c7631e280931e9daeeb
+    after_sha256: bcc43e8632d130bca6bbcbbc54e453cf4d1b4696c22922fe872abf9a1b3af453
+  Chemlib/Kinetics/FirstOrderRateLaws.lean:
+    before_sha256: 271a7a1ebbf65e18222861d30715f253b1541adf29fb57da31244d49956b96c9
+    after_sha256: 8809a876ce9dd99d5964ce14bc1cd40ddd0635457bd991f85fcdb4d13d987a54
+  Chemlib/Kinetics/MassAction.lean:
+    before_sha256: 7e0338e9c80c0f9dd536fd3e0100f7499f5c1d0456087af1fa6a302a64e8a3a0
+    after_sha256: eb66f10c4fc645e2cb11e61c4d8e55d46b46bcb1f9c1f1ecedfb272cda7e4d9d
+  Chemlib/Kinetics/RelaxationStability.lean:
+    before_sha256: f089bd22f96b72932a15379835932d88961b658425f020125704419fa778ee10
+    after_sha256: 2e4c81fc22ebefaae766a0a47f18cf0252a46da0f3d6169d074234008cdbda30
+  Chemlib/MaterialsAndSolidState/AvramiKinetics.lean:
+    before_sha256: eb94fbe174fcae0dc303ff357374407c882074282f95aa30bf588ce33520d26a
+    after_sha256: 698688394beb5032b3843c493979d3d20fcef70543f3a8cbf4046d41c02343f5
+  Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean:
+    before_sha256: c533b09770672fd69910dd72b89b986ad3643bea59c2f97ed1a09798acb5d69a
+    after_sha256: cacb7b42565886ef07ef935c39ab241b81805df522a598d8a4768ccf0a7a629d
+  Chemlib/NuclearAndRadiochemistry/IsotopeAndStability.lean:
+    before_sha256: cb0a873ea3f161baf1083556ca48105f99dc463843fc4e277b00c64ca6d869ac
+    after_sha256: fdaec5f997c307a0d297c28c503d0c4110c7fdf3a8e9dc90c83af6bc71024448
+  Chemlib/OrganicAndInorganic/HammettEquation.lean:
+    before_sha256: 2d5e07a54e9fed973e8fead0536b9a276c35771bf6194a60e4b94f9a9d47b1ab
+    after_sha256: 92aed575713c068b454103911e6dadca907ba242720e6610e782a4173b4eeee5
+  Chemlib/PolymerAndSoftMatter/FloryHuggins.lean:
+    before_sha256: 660cdee357f2e13b907bd4ab2f36ff309023eb654a70971aa230775581f81764
+    after_sha256: 89aa0df5906507f0c6e5cd317404ec227d955d5d9193cff47ce0c46ae93b3a09
+  Chemlib/QuantumChemistry/AngularMomentum.lean:
+    before_sha256: d531824e8a9713b078e0d1c3730c8686a6dff468b249c06fba656ac73bb1d87f
+    after_sha256: 944e084fa871a7132b1e8594cf18ce1f839aef177daa16a87f954835ba3500ab
+  Chemlib/QuantumChemistry/BrillouinTheorem.lean:
+    before_sha256: a9eaa48b7893b51aea9eb506e1d89d8f565642332c33c078e59492c889c48ba2
+    after_sha256: bd235cb17a0865ab2a333fdba573e3716e267b6b23f4e1e37bf54f0ecac460a1
+  Chemlib/QuantumChemistry/DeterminantExpansion.lean:
+    before_sha256: c23d6d86561cb296b6d10e80080ef6b62964d1a2e49686919d740cbbcb3f741f
+    after_sha256: a57377c6f618038823e99f48820e533d1c463ef2f7267ae9832cae2ce6dac1b5
+  Chemlib/QuantumChemistry/VariationalPrinciple.lean:
+    before_sha256: dbe5502af74ec03c2428531e62f03bb5215be651fad3a21737384455b0933f43
+    after_sha256: 9ce274f1ceec821d5943d42c5c1830600f347733b176b64b1906814afe9ed7a3
+  Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean:
+    before_sha256: 5933a9df328b8e5d78bcadbf3de6e3bcdf23ec1b4d69d152393d81ea9cb5cccf
+    after_sha256: 36eeb3c903e0d0ea955fcbd773287f072fdd37a376e681c542b698686e820f0e
+  Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean:
+    before_sha256: d4d2bec9d73298cc8796f7943eab476f30380dda68da5b860bb28797421dda49
+    after_sha256: 1efee36fb7b86b4edfcd04d2f32c923a9b87142ffff45384e9bdd1849d776c69
+  Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean:
+    before_sha256: a3d9bb958e037a8c3c643a4eaeb6b6995385133226eb585f40ace97e10ea4ce8
+    after_sha256: f09895780cdca160096051dfd1e4d1d1d05eeb25f0a8818990851c1ded464600
+  Chemlib/StatisticalMechanics/BoltzmannGibbs.lean:
+    before_sha256: 03a0a55d7ddd50708ac696914cf5bacddd3a79d9f07abda08ee8ba6ee09d9000
+    after_sha256: c7b2a9a548cd8ad985c2274adc058392c1daa50e4b8d094ac0650bb98ed4cf8b
+  Chemlib/StatisticalMechanics/IdealGasAndEnsembles.lean:
+    before_sha256: 01d0bf9ead3380bf32d36f9524010c0d90f4c3bdd376e3d730d59cb2bca8a300
+    after_sha256: 116f38546356bb74731abbec2180d53f90be0f11c64e216b521374996dee244d
+  Chemlib/Structure/AdjacencySpectrum.lean:
+    before_sha256: cc9e9a0c6b81da5323d4475e0765ad0d9f27ccb36afa5a885466742cd8e272ad
+    after_sha256: efba4d3731dec725d160e8139b5ee360327c5f78425d3e9a222c9c3a817500c4
+  Chemlib/Structure/MolecularGraph.lean:
+    before_sha256: a92fd5c576afaef75e93a771e4ea461e7f110b8c26b880805b4e3d9172ae97fd
+    after_sha256: 6fecbe40f8b4d7a9182d49d868e5029a0cc41f821f9168426be77cfc96f8f994
+  Chemlib/Structure/SachsTheorem.lean:
+    before_sha256: 15e365a30dc19d89d483479e26068927148389437855751fc8022d41fb88f626
+    after_sha256: f0fe655f1773306de2be718de113ed78fa63266b5d9223b4c378b6e5ea47671c
+  Chemlib/SurfaceAndCatalysis/ThermalDesorption.lean:
+    before_sha256: 990006da3da6d57cca2be754d73b083e0bbf875dc32e061d260837c1cfd7acd0
+    after_sha256: d18041683f953c206d9f6f7a5047138e6faf4982f9832326fbc90b56e7e0ee14
+  Chemlib/Thermodynamics/ChemicalEquilibrium.lean:
+    before_sha256: 79dcb9d3d8fcc238cc6ee3b5a7b7ead6959fc37306b3f8858001c432bcaefcfd
+    after_sha256: 956d6157c5a4f8a7d948130d8be1b8d200902b1ecec400ee24cb9f0733649975
+  Chemlib/Thermodynamics/GibbsDuhem.lean:
+    before_sha256: 0e9c3a84a21f3b2dc9b810e5e3a52a1f2252602b72fbadf2ca49cf9dbb601833
+    after_sha256: 722cc02d63f62abd84ef4a51a6795108fe67b90f67f3bc2b6478df2315e0a27b
+  Chemlib/Thermodynamics/GibbsHelmholtz.lean:
+    before_sha256: 0a248d9b4f8e1fb8661516239ed6d832003b9d4946b7f7e9a890988f9c36dab3
+    after_sha256: cc703184c1802b11f99785bd5a009821a2e817f86f5481df33c565742909a6d7
+  Chemlib/Thermodynamics/LegendreStability.lean:
+    before_sha256: 77414d61dd1bbbbf35f504a23d4e701fbdc8971e11c96f6d4ec1db93e47431db
+    after_sha256: 34b941e3fd4d7c564e52322f7034029b28fb8315ab631a9c375d20d39c343875
+  Chemlib/Thermodynamics/MaxwellRelations.lean:
+    before_sha256: 74cccfabcacfb3777ff56ab9709e52698371aa90262b888ec08291bc706e2eba
+    after_sha256: 8c89543fea6addc66d79e2fa743f07b4f5346ee878e3a9096dc82d92483b719c
+  Chemlib/Thermodynamics/OpenThermodynamics.lean:
+    before_sha256: f8d5b3d5d116a263dc8777b431f2a2104f08007d93607fe97427178a7ad46e89
+    after_sha256: 8852da6fdbbfe888b3db82c543b330321978510843aa1cabe6421c7208719d2e
 ```

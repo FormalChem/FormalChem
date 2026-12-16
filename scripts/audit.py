@@ -12,7 +12,8 @@ import tomllib
 
 import yaml
 
-from check_repo import active_local, canonical_path, lean_imports, nonempty, substantive
+from check_repo import (FINGERPRINT_LOCK, active_local, canonical_path, lean_imports,
+                        nonempty, substantive, unique_entries)
 from migration import BASE, MAPS, QUALIFIED, Replay
 
 REGISTRY = "docs/SEMANTIC_AUDIT.md"
@@ -34,6 +35,11 @@ TRANSFERRED_ENTRY_COUNT = 31
 RESEARCH_PREFIXES = ("Papers/", "Conjectures/", "ComparatorChallenges/")
 V051_BASE = "94e9ea7b45c7aa2481ddd4020a1e8368aaa4a05a"
 V051_HISTORY_LEN = 846
+CHEMLIB_V051_BASE = "2d3799bd460563322fc3ae132eb6dec4c5aae14f"
+CHEMLIB_V051_HISTORY_LEN = 877
+CHEMLIB_V051_TO_REV = "v0.5.1"
+CHEMLIB_V051_TO_TAG_SHA = "a9a3f678836853d66581bca3c4c57796463b78b5"
+CHEMLIB_V051_TO_COMMIT = "5debd7cb6a052fe1ea330214eb09087528eaf6f2"
 
 
 def require(ok, message):
@@ -189,13 +195,19 @@ def release_commit(upstream, pin, *, offline=False):
     local = subprocess.run(["git", "-C", upstream, "show-ref", "--verify", "--quiet", tag])
     if local.returncode == 0:
         require(git(upstream, "cat-file", "-t", tag).strip() == b"tag", "expected annotated tag")
+        if pin == CHEMLIB_V051_TO_REV:
+            require(git(upstream, "rev-parse", tag).decode().strip() == CHEMLIB_V051_TO_TAG_SHA,
+                    "changed chemlib v0.5.1 tag object")
         return git(upstream, "rev-parse", tag + "^{commit}").decode().strip()
     # Lake may materialize only the locked commit, without tag refs.
     require(not offline, f"offline audit requires local chemlib tag {pin}")
     peeled = tag + "^{}"
-    remote = git(upstream, "ls-remote", "--exit-code", "--tags", URL, peeled).decode().split()
-    require(len(remote) == 2 and remote[1] == peeled, f"missing annotated tag {pin}")
-    return remote[0]
+    remote = git(upstream, "ls-remote", "--exit-code", "--tags", URL, tag, peeled)
+    refs = {name: sha for sha, name in (line.split() for line in remote.decode().splitlines())}
+    require(peeled in refs, f"missing annotated tag {pin}")
+    if pin == CHEMLIB_V051_TO_REV:
+        require(refs.get(tag) == CHEMLIB_V051_TO_TAG_SHA, "changed chemlib v0.5.1 tag object")
+    return refs[peeled]
 
 
 def current_dependency(root, upstream, *, offline=False):
@@ -252,6 +264,81 @@ def check_manifest(before, after, rev, pin):
     expected = before.replace(b'"name": "FormalChem"', b'"name": "formalchem"')
     require(marker in expected and expected.replace(marker, addition + marker) == after,
             "stale: invalid C-2 manifest delta")
+
+
+def check_chemlib_bump_manifest(before, after, from_rev, from_pin, to_rev, to_pin):
+    """Only the chemlib commit and its input tag may change."""
+    expected = json.loads(before, object_pairs_hook=unique_entries)
+    actual = json.loads(after, object_pairs_hook=unique_entries)
+    packages = [p for p in expected["packages"] if p["name"] == "chemlib"]
+    require(len(packages) == 1 and packages[0].get("rev") == from_rev
+            and packages[0].get("inputRev") == from_pin, "wrong chemlib upgrade source")
+    packages[0].update(rev=to_rev, inputRev=to_pin)
+    # JSON serialization distinguishes booleans from integers (False == 0 in Python).
+    require(json.dumps(expected, sort_keys=True) == json.dumps(actual, sort_keys=True),
+            "invalid chemlib upgrade manifest delta")
+
+
+def check_chemlib_upgrade(root, upstream, head, blocks, up_first, *, offline):
+    base, target = CHEMLIB_V051_BASE, CHEMLIB_V051_TO_COMMIT
+    index = CHEMLIB_V051_HISTORY_LEN
+    frozen = BLOCK.findall(blob(root, base, REGISTRY))
+    require(len(frozen) == index and blocks[:index] == frozen, "changed pre-chemlib v0.5.1 audit history")
+    require(len(blocks) > index, "missing SA-MIGRATION-CHEMLIB-v051")
+    record = yaml.load(blocks[index], Loader=Loader)
+    require(isinstance(record, dict) and record.get("record_id") == "SA-MIGRATION-CHEMLIB-v051"
+            and record.get("audit_kind") == "migration" and record.get("entry_id") is None
+            and record.get("supersedes") is None and record.get("source_commit") == base,
+            "invalid SA-MIGRATION-CHEMLIB-v051 at the pinned position")
+    commit = record.get("migration_commit")
+    require(isinstance(commit, str) and re.fullmatch("[0-9a-f]{40}", commit),
+            "invalid chemlib upgrade commit")
+    ancestor(root, base, commit)
+    ancestor(root, commit, head)
+    # Require the commit itself (not a tag) and exactly one parent, the frozen base.
+    ancestry = git(root, "rev-parse", commit + "^{commit}", commit + "^@").decode().splitlines()
+    require(ancestry == [commit, base], "wrong chemlib upgrade commit or parent")
+    require(record.get("upstream_repo") == "FormalChem/chemlib"
+            and record.get("upstream_from_rev") == "v0.5.0"
+            and record.get("upstream_from_commit") == up_first
+            and record.get("upstream_to_rev") == CHEMLIB_V051_TO_REV
+            and record.get("upstream_to_tag_sha") == CHEMLIB_V051_TO_TAG_SHA
+            and record.get("upstream_to_commit") == target, "invalid chemlib upgrade pins")
+    require(release_commit(upstream, CHEMLIB_V051_TO_REV, offline=offline) == target
+            and is_ancestor(upstream, up_first, target), "invalid chemlib upgrade release")
+
+    before, after = blob(root, base, MANIFEST), blob(root, commit, MANIFEST)
+    check_chemlib_bump_manifest(before, after, up_first, "v0.5.0", target, CHEMLIB_V051_TO_REV)
+    fingerprints = blob(root, base, FINGERPRINT_LOCK)
+    require(fingerprints == blob(root, commit, FINGERPRINT_LOCK), "changed chemlib upgrade fingerprints")
+    delta = changed(root, base, commit)
+    require("lean-toolchain" not in delta and not any(
+        p.startswith("FormalChem/") and p.endswith(".lean") for p in delta),
+        "changed Lean source or toolchain during chemlib upgrade")
+    for field, data in (
+        ("manifest_before_sha256", before), ("manifest_after_sha256", after),
+        ("statement_fingerprints_sha256", fingerprints),
+        ("upstream_audit_sha256", blob(upstream, target, REGISTRY)),
+        ("upstream_catalog_sha256", blob(upstream, target, "formalization.yaml")),
+    ):
+        require(record.get(field) == hashlib.sha256(data).hexdigest(), f"unbound chemlib upgrade {field}")
+    bound_map = record.get("changed_watched_upstream_files")
+    require(isinstance(bound_map, dict) and bound_map, "missing changed_watched_upstream_files")
+    bound_files = set()
+    for path, digests in bound_map.items():
+        require(isinstance(path, str) and canonical_path(path)
+                and path.startswith("Chemlib/") and path.endswith(".lean"),
+                f"invalid changed_watched_upstream_files path: {path}")
+        require(isinstance(digests, dict) and digests.keys() == {"before_sha256", "after_sha256"},
+                f"invalid changed_watched_upstream_files entry: {path}")
+        expected_before = hashlib.sha256(blob(upstream, up_first, path)).hexdigest()
+        expected_after = hashlib.sha256(blob(upstream, target, path)).hexdigest()
+        require(expected_before != expected_after
+                and digests["before_sha256"] == expected_before
+                and digests["after_sha256"] == expected_after,
+                f"unbound changed upstream file: {path}")
+        bound_files.add(path)
+    return commit, bound_files
 
 
 def check_record(row):
@@ -347,11 +434,14 @@ def check_evidence(record):
             and provenance.get("review_commit") == rev, f"invalid provenance: {rid}")
 
 
-def check_tail(blocks, pre_rows, snapshot):
+def check_tail(blocks, pre_rows, snapshot, *, first_block=RESEARCH_HISTORY_LEN + 2):
     """Replay every appended version against its own audited snapshot."""
     predecessors = pre_rows.copy()
-    for block_number, block in enumerate(blocks, start=RESEARCH_HISTORY_LEN + 2):
+    for block_number, block in enumerate(blocks, start=first_block):
         record = yaml.load(block, Loader=Loader)
+        require(isinstance(record, dict) and record.get("audit_kind") == "catalog_entry"
+                and isinstance(record.get("entry_id"), str) and record["entry_id"],
+                f"expected catalog_entry at block {block_number}")
         if block_number > V051_HISTORY_LEN:
             check_evidence(record)
         key = record["entry_id"]
@@ -359,6 +449,7 @@ def check_tail(blocks, pre_rows, snapshot):
         names = check_successor(record, predecessors.get(key), source)
         check_entry(entry, record["module"], names)
         predecessors[key] = record
+    return predecessors
 
 
 def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
@@ -381,6 +472,9 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
     original = latest(history)
     research = None
     tail = []
+    post_upgrade = []
+    chemlib_upgrade_commit = None
+    bound_changed_upstream = set()
     # Only the uncommitted migration and its single source commit may lack
     # SA-MIGRATION-v05. Never infer a historical pin from a later HEAD.
     if blocks == history:
@@ -422,10 +516,13 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
                     "wrong pre-research audit history length")
             require(blocks[:RESEARCH_HISTORY_LEN] == pre_research,
                     "changed pre-research audit history")
-            tail = blocks[RESEARCH_HISTORY_LEN + 1:]
-        else:
-            tail = []
-        rows = latest(history + blocks[len(history) + 1:RESEARCH_HISTORY_LEN] + tail)
+            tail = blocks[RESEARCH_HISTORY_LEN + 1:CHEMLIB_V051_HISTORY_LEN]
+        if len(blocks) > CHEMLIB_V051_HISTORY_LEN or (
+                head != CHEMLIB_V051_BASE and is_ancestor(root, CHEMLIB_V051_BASE, head)):
+            chemlib_upgrade_commit, bound_changed_upstream = check_chemlib_upgrade(
+                root, upstream, head, blocks, up_first, offline=offline)
+            post_upgrade = blocks[CHEMLIB_V051_HISTORY_LEN + 1:]
+        rows = latest(history + blocks[len(history) + 1:RESEARCH_HISTORY_LEN] + tail + post_upgrade)
 
     # The companion-repo split transfers a fixed set of accompanying papers,
     # frontier conjectures and comparator challenges out of the working tree while
@@ -493,6 +590,7 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
             up_first = tagged
     check_manifest(before, after, up_first, pin)
     current = current_dependency(root, upstream, offline=offline)
+    require(current == up_first or chemlib_upgrade_commit is not None, "missing SA-MIGRATION-CHEMLIB-v051")
     if first:
         require(current == upstream_rev(blob(root, head, MANIFEST)), "uncommitted dependency drift")
     maps = []
@@ -540,7 +638,9 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
         return catalog(rev)[entry_id], blob(root, rev, record["module"]).decode()
 
     if tail:
-        check_tail(tail, pre_rows, snapshot)
+        predecessors = check_tail(tail, pre_rows, snapshot)
+        if post_upgrade:
+            check_tail(post_upgrade, predecessors, snapshot, first_block=CHEMLIB_V051_HISTORY_LEN + 2)
     for key in TRANSFERRED:
         require(rows.get(key) == pre_rows.get(key),
                 "transferred audit row drifted from frozen history")
@@ -607,6 +707,45 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
     dependencies = {key: closure(entries[key].get("proof_path", entries[key]["path"]), graph)
                     for key in active}
     origins = {row["audited_commit"] for row in original.values()}
+    if chemlib_upgrade_commit is not None:
+        # Verify changed_watched_upstream_files matches the exact immutable
+        # pre-upgrade watched upstream intersection at CHEMLIB_V051_BASE.
+        base_blocks = BLOCK.findall(blob(root, CHEMLIB_V051_BASE, REGISTRY))
+        base_rows = latest(
+            base_blocks[:len(history)]
+            + base_blocks[len(history) + 1:RESEARCH_HISTORY_LEN]
+            + base_blocks[RESEARCH_HISTORY_LEN + 1:]
+        )
+        base_entries = catalog(CHEMLIB_V051_BASE)
+        base_active = active_local(base_entries)
+        base_graph = {}
+        for p in git(root, "ls-tree", "-r", "-z", "--name-only", CHEMLIB_V051_BASE, "FormalChem").decode().split("\0"):
+            if p.endswith(".lean"):
+                base_graph[p] = set(internal_imports(blob(root, CHEMLIB_V051_BASE, p).decode()))
+        for p in git(upstream, "ls-tree", "-r", "-z", "--name-only", CHEMLIB_V051_TO_COMMIT, "Chemlib").decode().split("\0"):
+            if p.endswith(".lean"):
+                base_graph[p] = set(internal_imports(blob(upstream, CHEMLIB_V051_TO_COMMIT, p).decode()))
+        base_watched_up = set()
+        for bkey in base_active:
+            brow = base_rows[bkey]
+            if brow["audited_commit"] in origins:
+                for p in brow["watched_files"]:
+                    target_info = replay.paths.get(p, {})
+                    if target_info.get("repo") == "chemlib":
+                        base_watched_up.add(target_info.get("new_path", p))
+            else:
+                for p in brow["watched_files"]:
+                    if p.startswith("Chemlib/"):
+                        base_watched_up.add(p)
+            for p in closure(base_entries[bkey].get("proof_path", base_entries[bkey]["path"]), base_graph):
+                if p.startswith("Chemlib/"):
+                    base_watched_up.add(p)
+        changed_in_upgrade = {p for p in changed(upstream, up_first, CHEMLIB_V051_TO_COMMIT) if p.startswith("Chemlib/")}
+        expected_changed_watched = base_watched_up & changed_in_upgrade
+        require(bound_changed_upstream == expected_changed_watched,
+                "changed_watched_upstream_files set mismatch")
+    else:
+        changed_in_upgrade = set()
     post = 0
     for key, row in rows.items():
         rev = row["audited_commit"]
@@ -659,9 +798,19 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
             require(row["verdict"] in ("verified_faithful", "verified_with_caveats"),
                     f"active local entry needs revision: {key}")
         watched.update((p.startswith("Chemlib/"), p) for p in dependencies.get(key, ()))
+        crosses_upgrade = (chemlib_upgrade_commit is not None and up_start == up_first
+                           and is_ancestor(root, start, CHEMLIB_V051_BASE))
         try:
             for remote, path in sorted(watched):
-                unchanged(remote, path, up_start if remote else start)
+                if crosses_upgrade and not remote and path == MANIFEST:
+                    unchanged(False, path, start, CHEMLIB_V051_BASE, worktree=False)
+                    unchanged(False, path, chemlib_upgrade_commit, head, worktree=True)
+                elif crosses_upgrade and remote and path.startswith("Chemlib/"):
+                    if path in changed_in_upgrade:
+                        require(path in bound_changed_upstream, f"unbound changed upstream file: {path}")
+                    unchanged(True, path, CHEMLIB_V051_TO_COMMIT, current, worktree=True)
+                else:
+                    unchanged(remote, path, up_start if remote else start)
             if first:
                 check_entry(catalog(head)[key], module, names)
             check_entry(entries[key], module, names)
