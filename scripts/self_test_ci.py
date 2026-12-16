@@ -14,6 +14,8 @@ import sys
 import tempfile
 from unittest.mock import patch
 
+import yaml
+
 import audit
 from audit import check_tail, internal_imports
 from check_repo import EXPR_AST, FINGERPRINT_LOCK, active_local, read_fingerprints
@@ -463,6 +465,56 @@ def check_lineage_and_export(env):
            "Corpus: 387 entries / 7836 declarations / v2=31", reject=False)
 
 
+def check_chemlib_upgrade():
+    index = audit.CHEMLIB_V051_HISTORY_LEN
+    blocks = audit.BLOCK.findall((ROOT / audit.REGISTRY).read_bytes())
+    record = yaml.load(blocks[index], Loader=audit.Loader)
+    before = audit.blob(ROOT, audit.CHEMLIB_V051_BASE, audit.MANIFEST)
+    after = audit.blob(ROOT, record["migration_commit"], audit.MANIFEST)
+    for field in ("mathlib", "inherited"):
+        manifest = json.loads(after)
+        if field == "mathlib":
+            next(p for p in manifest["packages"] if p["name"] == "mathlib")["rev"] = "0" * 40
+        else:
+            next(p for p in manifest["packages"] if p["name"] == "chemlib")["inherited"] = 0
+        try:
+            audit.check_chemlib_bump_manifest(
+                before, json.dumps(manifest).encode(), audit.upstream_rev(before), "v0.5.0",
+                audit.CHEMLIB_V051_TO_COMMIT, audit.CHEMLIB_V051_TO_REV)
+        except ValueError as error:
+            if str(error) != "invalid chemlib upgrade manifest delta":
+                raise
+        else:
+            raise ValueError(f"accepted changed manifest field: {field}")
+        print(f"PASS reject changed chemlib upgrade manifest: {field}", flush=True)
+
+    entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
+    original = Path.read_bytes
+    for replacement, diagnostic in (
+        (b"", "missing SA-MIGRATION-CHEMLIB-v051"),
+        (blocks[index].replace(record["statement_fingerprints_sha256"].encode(), b"a" * 64),
+         "unbound chemlib upgrade statement_fingerprints_sha256"),
+    ):
+        # Change both registries in memory, so bilingual parity still holds.
+        def modified(file):
+            data = original(file)
+            if file not in (ROOT / audit.REGISTRY, ROOT / audit.MIRROR):
+                return data
+            if not replacement:
+                return data[:list(audit.BLOCK.finditer(data))[index].start()]
+            return data.replace(blocks[index], replacement, 1)
+
+        with patch.object(Path, "read_bytes", modified):
+            try:
+                audit.check_audit(ROOT, entries, kernel=False)
+            except ValueError as error:
+                if str(error) != diagnostic:
+                    raise
+            else:
+                raise ValueError(f"accepted tampered upgrade: {diagnostic}")
+        print(f"PASS reject {diagnostic}", flush=True)
+
+
 def check_upgrade_watches():
     # Exercise production replay on the real frozen commits. Inject only the
     # worktree bytes, leaving the dependency checkout and Git history intact.
@@ -474,7 +526,8 @@ def check_upgrade_watches():
     importers = {key for key in active if path in audit.closure(entries[key]["path"], graph)}
     original = Path.read_bytes
 
-    for target, expected in ((ROOT / audit.MANIFEST, active), (upstream / path, importers)):
+    for target, watched, expected in ((ROOT / audit.MANIFEST, audit.MANIFEST, active),
+                                      (upstream / path, path, importers)):
         def modified(file):
             data = original(file)
             return data + b"\n" if file == target else data
@@ -486,14 +539,13 @@ def check_upgrade_watches():
             pending = {line.strip() for line in output.getvalue().splitlines() if line.startswith("  ")}
             if not expected or not expected <= pending:
                 raise ValueError(f"drift escaped active watches: {target.name}")
-            if target == upstream / path:
-                try:
-                    audit.check_audit(ROOT, entries, kernel=False)
-                except audit.Stale as error:
-                    if str(error) != f"stale watched file: {path}":
-                        raise
-                else:
-                    raise ValueError("accepted upstream drift")
+            try:
+                audit.check_audit(ROOT, entries, kernel=False)
+            except audit.Stale as error:
+                if str(error) != f"stale watched file: {watched}":
+                    raise
+            else:
+                raise ValueError(f"accepted watched file drift: {watched}")
         print(f"PASS {target.name}: transferred watches frozen, {len(pending)} local entries stale", flush=True)
 
 
@@ -588,6 +640,7 @@ def main():
         env["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + env["PATH"]
         check_parsers()
         check_superseded_vote()
+        check_chemlib_upgrade()
         check_lineage_and_export(env)
         digest = prepare(root, env)
         check_static(root, env, digest)

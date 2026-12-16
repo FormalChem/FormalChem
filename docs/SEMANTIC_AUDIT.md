@@ -27,24 +27,24 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
 
 ## Coverage Summary
 
-At **`v0.5.3`** (evaluated at **`03d4faae880f00be659f5ba517e4b69e5282e560`**, following the `v0.5.0` upstream core split [`SA-MIGRATION-v05`](#sa-migration-v05), the companion research split [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), the Stage 1B schema v2 freeze at `94e9ea7b`, and the Stage 4 derivation-depth and premise hardening), **`FormalChem/FormalChem`** holds **387** active `core_library` `proved` entries covering **7,836** registered declarations (**387 / 387 = 100.0%** audited and passing: **166** `verified_faithful` + **221** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`) and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim above.
+At **`v0.5.3`** (evaluated at **`5126e9c57a2fdee0e6f668cb13de0d75926afd74`**, following the `v0.5.0` upstream core split [`SA-MIGRATION-v05`](#sa-migration-v05), the companion research split [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), the Stage 1B schema v2 freeze at `94e9ea7b`, the Stage 4 derivation-depth and premise hardening at `03d4faae`, and the upstream core pin upgrade to `chemlib@v0.5.1` [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051)), **`FormalChem/FormalChem`** holds **387** active `core_library` `proved` entries covering **7,836** registered declarations (**387 / 387 = 100.0%** audited and passing: **166** `verified_faithful` + **221** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`) and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim above.
 
-| Metric (`FormalChem/FormalChem`, post-split at `03d4faae880f00be659f5ba517e4b69e5282e560`) | Count | Share | Notes |
+| Metric (`FormalChem/FormalChem`, post-split at `5126e9c57a2fdee0e6f668cb13de0d75926afd74`) | Count | Share | Notes |
 |---|---:|---:|---|
 | Platform `proved` catalog denominator | **387** | 100.0% | 387 `core_library` (`FormalChem/*`, 7,836 registered declarations) |
-| Platform `proved` entries audited (retained, non-stale at `03d4faae880f00be659f5ba517e4b69e5282e560`) | **387** | **100.0%** | **387** passing + **0** `needs_revision` (**0** `stale`) |
+| Platform `proved` entries audited (retained, non-stale at `5126e9c57a2fdee0e6f668cb13de0d75926afd74`) | **387** | **100.0%** | **387** passing + **0** `needs_revision` (**0** `stale`) |
 | Registered declarations audited (387 retained entries) | **7,836** | **100.0%** | 7,836 `core_library`; 100% FQN-matched to `formalization.yaml` |
 | `current` passing (`verified_faithful` + `verified_with_caveats`) | **387** | **100.0%** of audited (100.0% of platform) | **166** `verified_faithful` + **221** `verified_with_caveats` |
 | `needs_revision` (current, excluded from passing numerator) | **0** | **0.0%** of audited | **0** in `FormalChem/FormalChem` |
 | `pending` (remaining unaudited platform `proved` entries) | **0** | **0.0%** | **0** remaining unaudited entries across all 387 `core_library` modules |
 | `partial_scope` | **0** | 0.0% | None |
-| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (including full transitive import closure, canonical `Expr` AST fingerprints, schema v2 provenance, and batched `map₁` kernel audit) |
-| Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls), excluded from platform numerator/denominator |
+| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (including full transitive import closure, canonical `Expr` AST fingerprints, schema v2 provenance, `SA-MIGRATION-CHEMLIB-v051` pin-upgrade anchor, and batched `map₁` kernel audit) |
+| Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls) at `v0.5.0` split (expanded to 127 proved entries / 2,341 decls in pinned `chemlib@v0.5.1`), excluded from platform numerator/denominator |
 | Transferred to companion `FormalChem/FormalChem-Research` | **23** | **100.0%** passing | **23** audited research records (out of **31** transferred research entries; **8** `statement_audited` entries unaudited), frozen at `SA-MIGRATION-RESEARCH-v1` |
-| `superseded` historical records preserved verbatim | **338** | — | All 319 pre-`v0.5.0`, 793 pre-research-split, and 846 `v0.5.1` blocks preserved byte-for-byte verbatim |
-| Total appended YAML blocks in registry | **877** | — | 846 frozen `v0.5.1` blocks + 2 `db2cdd37` + 29 `03d4faae` schema v2 dual-blind records (#847–#877) |
+| `superseded` historical records preserved verbatim | **338** | — | All 319 pre-`v0.5.0`, 793 pre-research-split, 846 `v0.5.1`, and 877 pre-`chemlib@v0.5.1` blocks preserved byte-for-byte verbatim |
+| Total appended YAML blocks in registry | **878** | — | 846 frozen `v0.5.1` blocks + 2 `db2cdd37` + 29 `03d4faae` schema v2 dual-blind records (#847–#877) + 1 `SA-MIGRATION-CHEMLIB-v051` upstream pin-upgrade anchor (#878) |
 
-### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `03d4faae880f00be659f5ba517e4b69e5282e560`)
+### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `5126e9c57a2fdee0e6f668cb13de0d75926afd74`)
 
 | Catalog Kind | Audited / Total Entries | Entry Coverage | Audited / Total Decls | Decl Coverage | `verified_faithful` | `verified_with_caveats` | `needs_revision` | Passing Rate (of Audited) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -55192,4 +55192,24 @@ audited_declarations:
 - FormalChem.Electrochemistry.SandEquation.surface_neg_after
 - FormalChem.Electrochemistry.SandEquation.surface_zero_iff
 - FormalChem.Electrochemistry.SandEquation.worked_example
+```
+
+### SA-MIGRATION-CHEMLIB-v051
+
+```yaml
+record_id: SA-MIGRATION-CHEMLIB-v051
+audit_kind: migration
+migration_commit: 5126e9c57a2fdee0e6f668cb13de0d75926afd74
+source_commit: 2d3799bd460563322fc3ae132eb6dec4c5aae14f
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.5.0
+upstream_from_commit: bfd1d9fcc46d67267227fca396dc75a4eaf81e15
+upstream_to_rev: v0.5.1
+upstream_to_tag_sha: a9a3f678836853d66581bca3c4c57796463b78b5
+upstream_to_commit: 5debd7cb6a052fe1ea330214eb09087528eaf6f2
+manifest_before_sha256: 4fef9531c109caa7b77094b385707ede2e6ed2efcc3751cda9765e8f5224df9e
+manifest_after_sha256: 1bd93d146e501845caa14d36740c37dea80b7777a8f3cd3c296b7ba377639668
+statement_fingerprints_sha256: 0643cf7653248da9c0721f81380c5a547d51536a0990619f0affc94054fa8538
+upstream_audit_sha256: ab49ce7b5c417a03cf580441f72ed1fbc1a0d3a377188a6aba645f64baa98a3e
+upstream_catalog_sha256: bfb4c3ce9cd9614ee4e39077f75ef93bd015c550c36dda44fbb5b59cf86ef11b
 ```
