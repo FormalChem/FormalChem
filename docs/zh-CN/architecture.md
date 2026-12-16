@@ -42,19 +42,19 @@ FormalChem/                       面向域的核心库（本仓，FormalChem.*�
 一个条目记录 `id`、`title`、`domain`、`kind`、`path`、`status`、`axioms`，以及支撑其状态的声明：
 
 ```yaml
-- id: M2-GibbsPhaseRule
-  title: "Reacting Gibbs phase rule and coexistence manifolds"
-  domain: Thermodynamics
+- id: M2-ReactionBalancing
+  title: "Single-reaction balancing and network steady-state flux criteria"
+  domain: Foundations
   kind: core_library
-  path: FormalChem/Thermodynamics/GibbsPhaseRule.lean
+  path: FormalChem/Foundations/ReactionBalancing.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-    - module: FormalChem.Thermodynamics.GibbsPhaseRule
+    - module: FormalChem.Foundations.ReactionBalancing
       declarations: [...]
 ```
 
-`verified_declarations` 中每个声明都必须解析到条目自身 `path` 内的 `.lean` 文件——当陈述与证明分处两个文件时（例如两个 GAC adapter 条目）则解析到 `proof_path`——并由 `scripts/verify_axioms.sh` 在内核中复查。冒用其他模块的上游定理会被拒绝，条目无法为自己不拥有的代码记账。
+`verified_declarations` 中每个声明都必须解析到条目自身 `path` 内的 `.lean` 文件——当陈述与证明分处两个文件时（例如两个 GAC adapter 条目）则解析到 `proof_path`。随后由 `scripts/check_repo.py` 以单次批处理在全仓内核中复查：导入全部 385 个核心模块，遍历其拥有的全部公开常量并核对公理足迹，同时把 245 个前提结构逐一绑定到同文件的、类型正确的公开见证。`scripts/verify_axioms.sh` 继续作为单个声明组的单模块命令行入口。冒用其他模块的上游定理会被拒绝，条目无法为自己不拥有的代码记账。
 
 ### 分类取值
 
@@ -109,7 +109,7 @@ scripts/verify_axioms.sh  → 对指定声明做 Lean 内核公理审计
 
 `FormalChem/` 的已证核心库模块几乎都带 Lean 模块文档字符串（`/-!`），多数显式声明或记录 `ModelAssumptions`；其余文件的假设体现在定理签名与参数记录里。[`domains/README.md`](domains/README.md) 按域汇总。
 
-这一层正是“化学可能错、而 Lean 正确”的地方：一个关于错误模型的、类型正确的定理依然是错的化学。因此陈述、假设结构与文献对照必须在机器检查之外独立审查——见 [`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md)。
+这一层正是“化学可能错、而 Lean 正确”的地方：一个关于错误模型的、类型正确的定理依然是错的化学。因此陈述、假设结构与文献对照必须在机器检查之外独立审查；这些审查的公开记录就在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) 中，逐条覆盖全部核心 `proved` 条目——另见 [`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md)。
 
 ## 公理控制
 

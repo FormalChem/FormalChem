@@ -3,7 +3,7 @@
 > 中文译本，对应英文 [`docs/verification.md`](../verification.md)，以英文版为准。
 > 同步标记：与英文页同提交维护。
 
-本页描述的构建与全部机器检查都能从干净检出复现；已证条目背后的独立语义审查是另一层证据，记录于 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（本核心仓全部 **377 / 377（100.0%）** 条 `proved` 条目均已完成独立双模型语义审计：**173** 条 `verified_faithful`、**204** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`；见下）。本页说明检查证明了什么、不证明什么，以及失败时如何定位。
+本页描述的构建与全部机器检查都能从干净检出复现；已证条目背后的独立语义审查是另一层证据，记录于 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)（本核心仓全部 **385 / 385（100.0%）** 条 `proved` 条目均已完成独立双模型语义审计：**173** 条 `verified_faithful`、**204** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审、**0** 条 `stale`；见下）。本页说明检查证明了什么、不证明什么，以及失败时如何定位。
 
 ## 前置条件
 
@@ -27,7 +27,7 @@ python3 -B scripts/check_repo.py
 
 **1. 公开文件敏感信息检查。** 扫描全部已跟踪及未跟踪但未被忽略的文件，匹配私钥块、访问令牌、个人绝对路径与内部线程标识；文件名命中私有治理命名规则时直接失败。这些规则是固定模式，散文里的个人姓名等不在匹配范围内，由人工审查负责。
 
-**2. 工具链与目录。** `lean-toolchain` 必须固定发行版；`formalization.yaml` 必须声明 `schema_version: 1`、项目名、`FormalChem`、Apache-2.0，以及与 `lean-toolchain` 完全一致的 Lean 版本与工具链字符串，并列出完整的 22 域；登记 377 条 `core_library` 条目（全部 `proved`），不含研究轨道条目。每个条目须有非空的 `id`、`title`、`domain`、`kind`、`path`、`status`、`axioms`，ID 唯一，域、类型、状态、公理配置取值合法。YAML 重复键被拒绝。
+**2. 工具链与目录。** `lean-toolchain` 必须固定发行版；`formalization.yaml` 必须声明 `schema_version: 1`、项目名、`FormalChem`、Apache-2.0，以及与 `lean-toolchain` 完全一致的 Lean 版本与工具链字符串，并列出完整的 22 域；登记 385 条 `core_library` 条目（全部 `proved`），不含研究轨道条目。每个条目须有非空的 `id`、`title`、`domain`、`kind`、`path`、`status`、`axioms`，ID 唯一，域、类型、状态、公理配置取值合法。YAML 重复键被拒绝。
 
 **3. 声明归属。** 对 `proved` 条目，`verified_declarations` 中的每个模块必须解析到条目自身 `path` 内的 `.lean` 文件——若声明了 `proof_path` 则解析到该文件。对 `statement_audited` 条目，`audited_declarations` 同理，且必须存在 `semantic_audit_record`。这道检查阻止条目为自己不定义的定理记账。
 
@@ -41,12 +41,13 @@ python3 -B scripts/check_repo.py
 
 锁覆盖的范围比看上去窄。它按整文件计算，因此在被锁陈述文件**内部**改动证明体同样会改变摘要；而被锁陈述导入的文件（例如 `Defs.lean`）完全不在锁内。"只改证明体"因此是一条由审查执行的贡献规则，检查器只回答每个已登记的陈述文件是否与登记时逐字节一致。
 
-**8. 内核审计。** 对每个 `proved` 与 `statement_audited` 条目，按声明组调用 `scripts/verify_axioms.sh`，分两种模式：
+**8. 内核审计。** `scripts/check_repo.py` 对全仓执行一次批量内核审计；`scripts/verify_axioms.sh` 继续作为单模块命令行入口保留，用于单个声明组。
 
-- **证明模式**（`--profile standard_only` 或 `--profile megatheorems`），用于 `proved` 条目：先构建模块，然后在 Lean 环境中确认每个名称是真正的 `theorem`、定义模块与目录一致，且传递公理集中不含 `sorryAx`、`Lean.ofReduceBool`、`Lean.trustCompiler`，也不含该档位允许集合之外的公理。
-- **陈述模式**（`--check-statement`），用于 `statement_audited` 条目：只检查存在性与定义模块归属，不查询定理类型与公理，因为陈述文件不一定包含证明。
+- **全仓批量。** 单次 `lake env lean --stdin` 导入全部 **385** 个 `FormalChem.*` 模块，并遍历 `env.constants.map₁`，逐个检查各模块所拥有的常量。每个公开声明的公理足迹都必须落在允许集合内（不含 `sorryAx`、`Lean.ofReduceBool`、`Lean.trustCompiler`，也不含该档位之外的公理），任一模块中出现本地 `axiom` 声明即判失败。同一次批处理还核对"定义了自有常量的模块集合"与磁盘上的 **385** 个模块完全一致，因此存在但未登记、或已登记但缺失的模块都会被拒绝。
+- **见证语义绑定。** 同一次批处理中，**245** 个前提结构必须各有一个同文件公开声明作为见证，且该声明的类型确实构造、定义或断言了该结构的居留者；检查器把声明的类型与结构名做解析比对，因此"存在见证但证明的是别的事"会被拒绝。
+- **逐条目模式。** 在 `scripts/verify_axioms.sh` 下，**证明模式**（`--profile standard_only` 或 `--profile megatheorems`）用于 `proved` 条目：先构建模块，然后在 Lean 环境中确认每个名称是真正的 `theorem`、定义模块与目录一致，且传递公理集中不含 `sorryAx`、`Lean.ofReduceBool`、`Lean.trustCompiler`，也不含该档位允许集合之外的公理。**陈述模式**（`--check-statement`）用于 `statement_audited` 条目：只检查存在性与定义模块归属，不查询定理类型与公理，因为陈述文件不一定包含证明。
 
-只有证明模式使用档位，且把它当作允许的超集：`standard_only` 条目可以只用其中两条公理，放宽档位也不会导致失败。陈述模式完全不看公理。审计按条目进行，覆盖目录具名的声明。
+只有证明模式使用档位，且把它当作允许的超集：`standard_only` 条目可以只用其中两条公理，放宽档位也不会导致失败。陈述模式完全不看公理。批量审计把同一档位规则施加到每个核心模块的全部公开常量上，而不只限于目录具名的声明。
 
 ## 故障注入自测
 
@@ -66,7 +67,7 @@ python3 -B scripts/check_repo.py
 
 内核验证确认一个证明栖居某个类型，但对类型是否是"想要的那个化学"一无所知：空定义、没有任何物理系统满足的过强假设、符号写反的陈述，都能顺利通过内核。
 
-这个缺口本应由语义审查而非工具补上：每个陈述、每个假设结构、每次与文献的对照都要独立审查，且记录是 `statement_audited` 条目的必需字段。对 `proved` 条目，公开独立双模型语义审计记录保存在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)：拆仓后的当前核心目录中，全部 **377 / 377（100.0%）** 条 `core_library` `proved` 条目（覆盖全部 **7,661** 条已登记声明）均具当前有效的独立双模型语义审计且 **0 条 `stale`**（**173** 条 `verified_faithful`、**204** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审），台账同时保留 **127** 条已迁入 `chemlib` 的记录与 **23** 条已冻结迁入研究仓的记录（作为历史对照，拆仓前的早期 `0bedb18d` 快照覆盖 160 / 525 条，之后已完成全量审计与分仓）。详见 [`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md)。阅读结论时，请把假设结构当作定理的一部分：`M3-Marcus` 中的定理是关于透热（diabatic）零耦合模型的定理，不是关于电子转移的一般结论。
+这个缺口本应由语义审查而非工具补上：每个陈述、每个假设结构、每次与文献的对照都要独立审查，且记录是 `statement_audited` 条目的必需字段。对 `proved` 条目，公开独立双模型语义审计记录保存在 [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)：拆仓后的当前核心目录中，全部 **385 / 385（100.0%）** 条 `core_library` `proved` 条目（覆盖全部 **7,748** 条已登记声明）均具当前有效的独立双模型语义审计且 **0 条 `stale`**（**173** 条 `verified_faithful`、**204** 条 `verified_with_caveats`、**0** 条 `needs_revision`、**0** 条待审），台账同时保留 **127** 条已迁入 `chemlib` 的记录与 **23** 条已冻结迁入研究仓的记录（作为历史对照，拆仓前的早期 `0bedb18d` 快照覆盖 160 / 525 条，之后已完成全量审计与分仓）。详见 [`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md)。阅读结论时，请把假设结构当作定理的一部分：`M3-Marcus` 中的定理是关于透热（diabatic）零耦合模型的定理，不是关于电子转移的一般结论。
 
 ## 失败定位
 

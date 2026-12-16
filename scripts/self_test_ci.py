@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 
-from audit import internal_imports
+from audit import check_tail, internal_imports
 from docs_build import result_type, witness_result
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -126,7 +126,9 @@ def check_static(root, env, digest):
            "[audit] duplicate module: Example/Probe.lean", reject=True)
     collision.unlink()
     cases = [
-        (local, "import Mathlib.Init Papers.Example.Proof\n", "cross-layer import", f"[core import] {local}:1"),
+        (local, "import Mathlib.Init import Papers.Example.Proof\n", "cross-layer import", f"[core import] {local}:1"),
+        (local, "import\nPapers.Example\n", "multiline cross-layer import", f"[core import] {local}:1"),
+        (local, "import /-\ncomment\n-/ Mathlib\n", "comment before Mathlib", f"[bare Mathlib import] {local}:1"),
         (STATEMENT, changed, "changed conclusion",
          f"[statement-hash] {STATEMENT}: expected {digest}, actual {actual}"),
         (PROOF, proof.replace("True.intro", "by sorry"), "incomplete proof", f"[sorry] {PROOF}:2"),
@@ -167,13 +169,18 @@ def check_parsers():
     header = """/- /- import FormalChem.Hidden -/
 import Chemlib.Hidden
 -/
-public import FormalChem.A /- comment -/ Chemlib.B -- import FormalChem.Hidden
+module
+public import FormalChem.A /- comment -/ import Chemlib.B -- import FormalChem.Hidden
 -- import FormalChem.Hidden
 import Chemlib.C
 namespace FormalChem.Phantom
 """
     if list(internal_imports(header)) != ["FormalChem/A.lean", "Chemlib/B.lean", "Chemlib/C.lean"]:
         raise ValueError("incorrect import closure edges")
+    for source in ("import\nFormalChem.A", "import /-\ncomment\n-/ FormalChem.A",
+                   "import FormalChem.A\nnamespace FormalChem.B"):
+        if list(internal_imports(source)) != ["FormalChem/A.lean"]:
+            raise ValueError(f"incorrect import edges: {source}")
     accepted = ("M", "M ⊤ ⊥", "Nonempty (M ℝ)", "∃ (m : M ⊤) (x : Nat), True",
                 "∃ x, Nonempty (M x)", "True ∧ Nonempty M", "∀ x : ℝ, 0 < x → Nonempty (M x)",
                 "∀ (x : Real) (y : Nat), 0 < x → Nonempty (M x y)", "∀ x : ℤ, Nonempty M")
@@ -183,6 +190,27 @@ namespace FormalChem.Phantom
         if witness_result(result_type(value + " := by trivial", 0), {"M"}) != (value in accepted):
             raise ValueError(f"incorrect witness result: {value}")
     print("PASS import and witness parsers", flush=True)
+
+
+def check_superseded_vote():
+    entry = {"status": "proved", "path": str(PROOF),
+             "verified_declarations": [{"module": MODULE, "declarations": ["exampleProof"]}]}
+    first = {"record_id": "SA-example-v1", "entry_id": "example", "module": str(PROOF),
+             "audit_kind": "catalog_entry", "audited_commit": "a" * 40,
+             "audited_declarations": ["exampleProof"], "audited_declarations_count": 1,
+             "watched_files": [str(PROOF), "lake-manifest.json", "lean-toolchain"],
+             "auditors": {"gpt": "verified_faithful", "claude": "invalid"},
+             "verdict": "verified_faithful"}
+    second = dict(first, record_id="SA-example-v2", supersedes=first["record_id"],
+                  auditors={"gpt": "verified_faithful", "claude": "verified_faithful"})
+    try:
+        check_tail([json.dumps(first), json.dumps(second)], {}, lambda _: (entry, "import Init\n"))
+    except ValueError as error:
+        if str(error) != "invalid auditor vote: SA-example-v1":
+            raise
+    else:
+        raise ValueError("accepted an invalid superseded vote")
+    print("PASS invalid superseded audit vote", flush=True)
 
 
 def check_kernel(root, env):
@@ -197,9 +225,8 @@ def check_kernel(root, env):
         subprocess.run(["lake", "env", "lean", "-o", target, path], cwd=root, env=env, check=True)
 
     audit = ["bash", "scripts/verify_axioms.sh", "--no-build", "--profile", "standard_only", MODULE]
-    batch = [sys.executable, "-B", "-c",
-             "import sys; sys.path.insert(0, 'scripts'); import check_repo as c; "
-             "c.verify_kernel(c.validate_entries()[0])"]
+    setup = "import sys; sys.path.insert(0, 'scripts'); import check_repo as c; "
+    batch = [sys.executable, "-B", "-c", setup + "c.verify_kernel(c.validate_entries()[0])"]
     clean = "theorem exampleProof : True := True.intro\n"
     compile_module(PROOF, clean)
     expect(root, env, [*audit, "exampleProof"], "kernel control",
@@ -223,6 +250,13 @@ end
 """)
     expect(root, env, batch, "hidden section hypothesis",
            "invalid witness type: fake for ModelAssumptions", reject=True)
+    compile_module(PROOF, clean + "@[ext] structure HiddenAssumptions where\n  x : Nat\n")
+    expect(root, env, batch, "attributed structure without witness",
+           "ValueError: missing public witnesses: ['HiddenAssumptions']", reject=True)
+    # Omit the target as if source extraction missed it. Lean must still see it.
+    omitted = [sys.executable, "-B", "-c", setup + f"c.kernel_probe(['{MODULE}'], [], [], {{}})"]
+    expect(root, env, omitted, "omitted kernel witness target",
+           "missing public witness for HiddenAssumptions", reject=True)
 
 
 def main():
@@ -238,6 +272,7 @@ def main():
         env.update(TMPDIR=str(root), PYTHONDONTWRITEBYTECODE="1")
         env["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + env["PATH"]
         check_parsers()
+        check_superseded_vote()
         digest = prepare(root, env)
         check_static(root, env, digest)
         check_review(root, env)

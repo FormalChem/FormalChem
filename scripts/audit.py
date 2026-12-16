@@ -11,7 +11,7 @@ import tempfile
 
 import yaml
 
-from check_repo import lean_tokens
+from check_repo import canonical_path, lean_imports
 from migration import BASE, MAPS, QUALIFIED, Replay
 
 REGISTRY = "docs/SEMANTIC_AUDIT.md"
@@ -57,7 +57,7 @@ def blob(repo, rev, path):
 @lru_cache(None)
 def ancestor(repo, older, newer):
     for rev in (older, newer):
-        require(re.fullmatch("[0-9a-f]{40}", rev), f"invalid audit commit {rev}")
+        require(isinstance(rev, str) and re.fullmatch("[0-9a-f]{40}", rev), f"invalid audit commit {rev}")
     git(repo, "merge-base", "--is-ancestor", older, newer)
 
 
@@ -148,38 +148,31 @@ def check_manifest(before, after, rev, pin):
             "stale: invalid C-2 manifest delta")
 
 
-def declarations(row):
-    names = row["audited_declarations"]
-    require(len(set(names)) == len(names) == row["audited_declarations_count"], row["record_id"])
+def check_record(row):
+    """Check intrinsic fields even if a later record supersedes this one."""
+    rid = row["record_id"]
+    auditors = row.get("auditors")
+    require(isinstance(auditors, dict) and len(auditors) == 2,
+            f"expected two auditors: {rid}")
+    votes = auditors.values()
+    require(all(vote in VERDICTS for vote in votes), f"invalid auditor vote: {rid}")
+    require(max(votes, key=VERDICTS.index) == row.get("verdict"), f"invalid joint verdict: {rid}")
+    names = row.get("audited_declarations")
+    count = row.get("audited_declarations_count")
+    require(isinstance(names, list) and all(isinstance(n, str) for n in names)
+            and type(count) is int and len(set(names)) == len(names) == count,
+            f"invalid audited declarations: {rid}")
+    paths = row.get("watched_files")
+    require(isinstance(paths, list) and paths and all(map(canonical_path, paths))
+            and len(set(paths)) == len(paths), f"invalid watch set: {rid}")
     return set(names)
 
 
 def internal_imports(source):
-    """Read internal modules from the comment-free header, one import line at a time."""
-    tokens = iter(lean_tokens(source))
-    item = next(tokens, None)
-    while item:
-        word, offset = item
-        if word in {"prelude", "module", "private", "public", "meta"}:
-            item = next(tokens, None)
-            continue
-        if word != "import":
-            return
-        end = source.find("\n", offset)
-        if end < 0:
-            end = len(source)
-        item = next(tokens, None)
-        while item and item[1] < end:
-            parts = [item[0].strip("«»")]
-            item = next(tokens, None)
-            while item and item[1] < end and item[0] == ".":
-                item = next(tokens, None)
-                require(item and item[1] < end, "incomplete import")
-                parts.append(item[0].strip("«»"))
-                item = next(tokens, None)
-            if parts[0] in {"FormalChem", "Chemlib"} and len(parts) > 1:
-                require(all(re.fullmatch(r"[\w'!?]+", part) for part in parts), "invalid import")
-                yield "/".join(parts) + ".lean"
+    for parts, _, _ in lean_imports(source):
+        if parts[0] in {"FormalChem", "Chemlib"} and len(parts) > 1:
+            require(all(re.fullmatch(r"[\w'!?]+", part) for part in parts), "invalid import")
+            yield "/".join(parts) + ".lean"
 
 
 def import_graph(root, upstream):
@@ -205,10 +198,11 @@ def check_successor(record, previous, source):
     require(record["record_id"] == f"SA-{key}-v{version}", f"version gap: {key}")
     require(record.get("supersedes") == (previous["record_id"] if previous else None),
             f"invalid supersedes: {key}")
-    auditors = record["auditors"]
-    require(isinstance(auditors, dict) and len(auditors) == 2, f"expected two auditors: {key}")
+    require(record.get("audit_kind") == "catalog_entry", f"invalid audit kind: {key}")
+    names = check_record(record)
     families = set()
-    for auditor in auditors:
+    for auditor in record["auditors"]:
+        require(isinstance(auditor, str), f"invalid auditor: {key}")
         match = re.match(r"(claude|gpt|openai|gemini)(?:[-_. ]|$)", auditor, re.I)
         require(match, f"unknown auditor: {auditor}")
         family = match[1].lower()
@@ -217,6 +211,7 @@ def check_successor(record, previous, source):
     required = {MANIFEST, "lean-toolchain", record["module"], *internal_imports(source)}
     missing = required - set(record["watched_files"])
     require(not missing, f"incomplete watch set: {key}: {sorted(missing)}")
+    return names
 
 
 class Stale(ValueError):
@@ -227,6 +222,18 @@ def check_entry(entry, module, names):
     actual = {n for g in entry["verified_declarations"] for n in g["declarations"]}
     if entry["status"] != "proved" or module != entry["path"] or actual != names:
         raise Stale(f"stale catalog: {entry['id']}")
+
+
+def check_tail(blocks, pre_rows, snapshot):
+    """Replay every appended version against its own audited snapshot."""
+    predecessors = pre_rows.copy()
+    for block in blocks:
+        record = yaml.load(block, Loader=Loader)
+        key = record["entry_id"]
+        entry, source = snapshot(record)
+        names = check_successor(record, predecessors.get(key), source)
+        check_entry(entry, record["module"], names)
+        predecessors[key] = record
 
 
 def check_audit(root, entries, kernel, pre_audit=False):
@@ -389,9 +396,7 @@ def check_audit(root, entries, kernel, pre_audit=False):
     # that has left this repository: neither a transferred research entry nor an
     # upstream chemlib entry may gain a later local record. Their representative row
     # is frozen to the pre-split history and is re-checked here for exact equality.
-    predecessors = pre_rows.copy() if research else {}
-    for block in tail:
-        record = yaml.load(block, Loader=Loader)
+    def snapshot(record):
         record_id = record.get("record_id") or ""
         entry_id = record.get("entry_id")
         match = re.fullmatch(r"(SA-.+)-v[1-9]\d*", record_id)
@@ -402,9 +407,10 @@ def check_audit(root, entries, kernel, pre_audit=False):
         rev = record["audited_commit"]
         ancestor(root, rev, head)
         ancestor(root, first, rev)
-        check_entry(catalog(rev)[entry_id], record["module"], declarations(record))
-        check_successor(record, predecessors.get(entry_id), blob(root, rev, record["module"]).decode())
-        predecessors[entry_id] = record
+        return catalog(rev)[entry_id], blob(root, rev, record["module"]).decode()
+
+    if tail:
+        check_tail(tail, pre_rows, snapshot)
     for key in TRANSFERRED:
         require(rows.get(key) == pre_rows.get(key),
                 "transferred audit row drifted from frozen history")
@@ -475,15 +481,9 @@ def check_audit(root, entries, kernel, pre_audit=False):
     for key, row in rows.items():
         rev = row["audited_commit"]
         ancestor(root, rev, head)
-        votes = list(row["auditors"].values())
-        require(len(votes) == 2 and max(votes, key=VERDICTS.index) == row["verdict"],
-                f"invalid joint verdict: {key}")
-        names = declarations(row)
+        names = check_record(row)
         module = row["module"]
         paths = row["watched_files"]
-        require(paths and len(set(paths)) == len(paths) and
-                all(not Path(p).is_absolute() and ".." not in Path(p).parts for p in paths),
-                f"invalid watch set: {key}")
         transferred = key in TRANSFERRED
         if rev in origins:
             # Branch A. The audited blobs predate the split. Phase I always

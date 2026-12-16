@@ -41,19 +41,19 @@ FormalChem/                       Domain-oriented core library (this repository,
 An entry records `id`, `title`, `domain`, `kind`, `path`, `status` and `axioms`, plus the declarations that back its status:
 
 ```yaml
-- id: M2-GibbsPhaseRule
-  title: "Reacting Gibbs phase rule and coexistence manifolds"
-  domain: Thermodynamics
+- id: M2-ReactionBalancing
+  title: "Single-reaction balancing and network steady-state flux criteria"
+  domain: Foundations
   kind: core_library
-  path: FormalChem/Thermodynamics/GibbsPhaseRule.lean
+  path: FormalChem/Foundations/ReactionBalancing.lean
   status: proved
   axioms: standard_only
   verified_declarations:
-    - module: FormalChem.Thermodynamics.GibbsPhaseRule
+    - module: FormalChem.Foundations.ReactionBalancing
       declarations: [...]
 ```
 
-Every declaration named in `verified_declarations` must resolve to a `.lean` file inside the entry's own `path`—or inside its `proof_path`, when a statement and its proof live in different files, as they do for the two GAC adapter entries—and every such declaration is re-checked in the Lean kernel by `scripts/verify_axioms.sh`. Naming an upstream theorem from another module is rejected, which prevents an entry from claiming credit for code it does not own.
+Every declaration named in `verified_declarations` must resolve to a `.lean` file inside the entry's own `path`—or inside its `proof_path`, when a statement and its proof live in different files, as they do for the two GAC adapter entries. `scripts/check_repo.py` then re-checks the whole tree in the Lean kernel in one batched pass: it imports all 385 core modules, walks every public constant they own for an allowed axiom footprint, and binds each of the 245 premise structures to a same-file public witness of the right type. `scripts/verify_axioms.sh` remains the single-module command-line interface for one declaration group. Naming an upstream theorem from another module is rejected, which prevents an entry from claiming credit for code it does not own.
 
 ### Taxonomies
 
@@ -106,7 +106,7 @@ scripts/verify_axioms.sh  → Lean kernel axiom audit of named declarations
 
 Physical content is encoded as data, not as prose. Modules that rely on an approximation declare a structure or a parameter record—`ModelAssumptions` in several domains, `MMParams`, `VHTRates`, `FrumkinAdsorptionNetwork`, `MassAssumptions`, and so on—whose fields carry the regime restrictions and their proof obligations. Theorems then quantify over that structure, so a result is never silently conditioned on an unstated physical premise.
 
-Almost every proved `core_library` module in `FormalChem/` carries a Lean module docstring (`/-!`), and most explicitly reference or document `ModelAssumptions`; in the remaining files the assumptions are those visible in theorem signatures and parameter records. The domain catalogue in [`domains/README.md`](domains/README.md) collects them per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for the `proved` entries is 待核定—see [`AI-POLICY.md`](AI-POLICY.md).
+Almost every proved `core_library` module in `FormalChem/` carries a Lean module docstring (`/-!`), and most explicitly reference or document `ModelAssumptions`; in the remaining files the assumptions are those visible in theorem signatures and parameter records. The domain catalogue in [`domains/README.md`](domains/README.md) collects them per domain. This is the layer where chemistry can be wrong while Lean is right: a type-correct theorem about the wrong model is still wrong chemistry. Prose statements, assumption structures and the source literature are therefore required to pass review independent of the kernel check; the public record of those reviews for the `proved` entries is [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), which tracks every core `proved` entry entry by entry—see also [`AI-POLICY.md`](AI-POLICY.md).
 
 ## Axiom control
 

@@ -14,12 +14,14 @@ Ideal octahedral and tetrahedral crystal fields for the whole `d⁰`–`d¹⁰` 
 d orbitals split into a triplet and a doublet, electrons fill them by the Aufbau rule
 within each spin configuration, and the energy is the crystal-field stabilization
 energy plus a constant pairing cost `P` per pair. A single splitting parameter `Δ`
-(tetragonal `Δ` for the octahedral case, `Δt` for the tetrahedral one) enters, so the
-model is a one-parameter-plus-`P` bookkeeping device rather than a spectral
-calculation. `crossover_exists_iff` characterises spin crossover exactly: the high-spin
-and low-spin configurations differ in energy for `d⁴` through `d⁷` precisely when
-`Δ ≠ P`, and are degenerate at `Δ = P`; outside that range the two occupations coincide
-and the two energies agree identically.
+(octahedral crystal-field splitting `Δ`, with `Δt` for the tetrahedral case) enters, so
+the model is a one-parameter-plus-`P` bookkeeping device rather than a spectral
+calculation. `crossover_exists_iff` characterises the ideal octahedral high-spin and
+low-spin energy balance exactly: the two configurations differ in energy for `d⁴`
+through `d⁷` precisely when `Δ ≠ P`, and are degenerate at `Δ = P`; outside that range
+the two occupations coincide and the two energies agree identically. The statement is
+about that energy comparison alone, not about tetrahedral spin crossover, and not about
+the kinetics of interconversion between the two occupations.
 
 ## ModelAssumptions
 
@@ -119,6 +121,10 @@ theorem crossover_d7 (Δ P : ℝ) (_hΔ : 0 < Δ) (_hP : 0 < P) :
   norm_num [energyLS, energyHS, cfseO, hsOcc, lsOcc, pairCount]
   constructor <;> intro h <;> linarith only [h]
 
+/-- In an ideal octahedral field the high-spin and low-spin occupations of `dⁿ` differ
+in energy exactly for `n = 4, 5, 6, 7` with `Δ ≠ P`: the condition compares the two
+octahedral crystal-field energies only, and says nothing about tetrahedral spin crossover
+or about the kinetics of the interconversion. -/
 theorem crossover_exists_iff (Δ P : ℝ) (_hΔ : 0 < Δ) (_hP : 0 < P) (n : ℕ) (hn : n ≤ 10) :
     energyLS Δ P n ≠ energyHS Δ P n ↔ 4 ≤ n ∧ n ≤ 7 ∧ Δ ≠ P := by
   interval_cases n <;> norm_num [energyLS, energyHS, cfseO, hsOcc, lsOcc, pairCount]

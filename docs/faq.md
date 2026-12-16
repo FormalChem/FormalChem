@@ -24,7 +24,7 @@
 
 **What stops an entry from claiming a theorem it does not own?** Every declared theorem must live in the entry's own file path—or in its `proof_path`, when the statement and proof are separated—and must be defined in the module the catalog names. A declaration borrowed from Mathlib or another module is rejected.
 
-**Is the prose trustworthy?** The statuses and theorem sets are machine-checked against the catalog through `STATEMENTS.md` and `PROOFS.md`, so a drift there fails CI. Coverage tables and the domain catalogue are maintained by hand and reviewed, and the semantic reviews behind the entries already marked `proved` are not stored in this repository—that record is 待核定. If you find a claim the chemistry does not support, that is a bug of the first kind; please report it.
+**Is the prose trustworthy?** The statuses and theorem sets are machine-checked against the catalog through `STATEMENTS.md` and `PROOFS.md`, so a drift there fails CI. Coverage tables and the domain catalogue are maintained by hand and reviewed, and the semantic reviews behind the entries already marked `proved` are published in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md)—that ledger records the current audit state of all **385 / 385** core `proved` entries, keeping passing reviews and unresolved findings side by side; the Chinese edition is [`docs/zh-CN/SEMANTIC_AUDIT.md`](zh-CN/SEMANTIC_AUDIT.md). If you find a claim the chemistry does not support, that is a bug of the first kind; please report it.
 
 ## Using the repository
 

@@ -131,12 +131,16 @@ def registry_entries(path):
     return active
 
 
-def entry_path(value):
-    require(nonempty(value), "missing entry path")
+def canonical_path(value):
+    if not nonempty(value) or "\\" in value or "\0" in value:
+        return False
     path = PurePosixPath(value)
-    require(path.parts and not path.is_absolute() and ".." not in path.parts
-            and str(path) == value and "\\" not in value, "expected canonical relative path")
-    result = ROOT / path
+    return bool(path.parts) and not path.is_absolute() and ".." not in path.parts and str(path) == value
+
+
+def entry_path(value):
+    require(canonical_path(value), "expected canonical relative path")
+    result = ROOT / value
     require(result.resolve().is_relative_to(ROOT), "path leaves repository")
     return result
 
@@ -288,7 +292,7 @@ COMMENT = re.compile(r"/-|-/")
 INTERPOLATION = re.compile(r'\\.|["{]', re.S)
 
 
-def lean_tokens(source):
+def lean_tokens(source, *, header=False):
     pos = 0
     # A zero depth denotes literal text. Positive depths delimit embedded Lean terms.
     interpolation_depth = []
@@ -311,6 +315,8 @@ def lean_tokens(source):
         if token.startswith("--"):
             continue
         if token == "/-":
+            if header and source.startswith(("/-!", "/--"), match.start()):
+                return
             depth = 1
             for delimiter in COMMENT.finditer(source, pos):
                 depth += 1 if delimiter[0] == "/-" else -1
@@ -337,6 +343,36 @@ NAME_PART = re.compile(r"(?:[^\W\d][\w'!?]*|«[^»]+»)")
 DECLARATIONS = {"axiom", "theorem", "lemma", "def", "abbrev", "opaque", "instance",
                 "class", "structure", "inductive"}
 COMMANDS = DECLARATIONS | DECL_MODIFIERS | {"in", "end", "namespace", "section", "open", "attribute", "example"}
+
+
+def lean_imports(source):
+    """Yield one qualified module per import, independently of physical lines."""
+    tokens = iter(lean_tokens(source, header=True))
+    item = next(tokens, None)
+    while item:
+        word, offset = item
+        if word in {"module", "prelude", "public", "private", "meta"}:
+            item = next(tokens, None)
+            continue
+        if word != "import":
+            return
+        item = next(tokens, None)
+        import_all = False
+        while item and item[0] in {"public", "meta", "all"}:
+            import_all |= item[0] == "all"
+            item = next(tokens, None)
+        if not item or item[0] in COMMANDS or not NAME_PART.fullmatch(item[0]):
+            return
+        if item[0] == "import":
+            continue
+        parts = [item[0].strip("«»")]
+        item = next(tokens, None)
+        while item and item[0] == ".":
+            item = next(tokens, None)
+            require(item and NAME_PART.fullmatch(item[0]), "incomplete import")
+            parts.append(item[0].strip("«»"))
+            item = next(tokens, None)
+        yield parts, import_all, offset
 
 
 def attribute_list(tokens, start):
@@ -416,6 +452,14 @@ def targets_axiom(target, namespace, names):
 
 
 def lean_findings(source, core, attribute_scopes, names):
+    for parts, import_all, offset in lean_imports(source):
+        line = source.count("\n", 0, offset) + 1
+        if import_all:
+            yield "import all", line
+        if core and parts[0] in {"Papers", "Conjectures", "ComparatorChallenges", "GAC"}:
+            yield "core import", line
+        if core and parts == ["Mathlib"]:
+            yield "bare Mathlib import", line
     if core:
         for match in re.finditer(r"\b(stage[123]_[a-z0-9_]+|KT[123]\b|CAT-[A-Z]+-\d+)\b", source):
             yield "process marker", source.count("\n", 0, match.start()) + 1
@@ -439,20 +483,6 @@ def lean_findings(source, core, attribute_scopes, names):
                 j += 2
         elif word == "axiom" and attribute_scopes is None:
             issues.append(word)
-        elif word == "import" and i + 1 < len(tokens):
-            module = i + 1
-            if tokens[module] == "all":
-                issues.append("import all")
-                module += 1
-            if core and module < len(tokens):
-                end = module
-                while end < len(tokens) and "\n" not in source[offset:lexed[end][1]]:
-                    end += 1
-                for name in lean_names(tokens[module:end], 0):
-                    if name.split(".")[0] in {"Papers", "Conjectures", "ComparatorChallenges", "GAC"}:
-                        issues.append("core import")
-                    if name == "Mathlib":
-                        issues.append("bare Mathlib import")
         elif word == "@[" or (word == "attribute" and tokens[i + 1:i + 2] == ["["]):
             heads, end = attribute_list(tokens, i + (1 if word == "@[" else 2))
             issues.extend(name for name, _ in heads if name in {"csimp", "extern"})
@@ -642,6 +672,8 @@ run_cmd do
   let active := (← readLines "active").toList
   let expected := (← readLines "modules").map String.toName
   let mega := (← readLines "mega").map String.toName
+  let suffixes ← readLines "suffixes"
+  let mut structures : NameSet := {}
   let mut checked := 0
   if !expected.isEmpty then
     let mut seen : NameSet := {}
@@ -649,12 +681,16 @@ run_cmd do
       let some origin := owner env name | continue
       unless (`FormalChem).isPrefixOf origin do continue
       seen := seen.insert origin
+      if !isPrivateName name && isStructure env name then
+        if let .str _ short := name then
+          if suffixes.any (fun suffix => short.endsWith suffix) then
+            structures := structures.insert name
       match info with
       | .axiomInfo _ => throwError "forbidden local axiom {name} in {origin}"
       | .thmInfo _ | .defnInfo _ | .opaqueInfo _ => pure ()
       | _ => continue
       if isPrivateName name then continue
-      discard <| checkProfile env name (mega.contains origin) active
+      discard <| checkProfile env name (mega.contains name) active
       checked := checked + 1
     for m in expected do
       unless seen.contains m do throwError "no owned constants in {m}"
@@ -680,18 +716,24 @@ run_cmd do
     let [mod, target, decl] := line.splitOn "\t" | throwError "invalid witness request"
     let name := decl.toName
     let goal := target.toName
+    unless structures.contains goal do throwError "unexpected witness target {goal}"
+    structures := structures.erase goal
     let some info := env.find? name | throwError "unknown witness {name}"
     unless isStructure env goal && owner env goal == some mod.toName &&
         owner env name == some mod.toName && !isPrivateName name do
       throwError "invalid witness owner or visibility: {name} for {goal} in {mod}"
     unless witnesses goal info.type do throwError "invalid witness type: {name} for {goal}"
     bound := bound + 1
+  for goal in structures do
+    throwError "missing public witness for {goal}"
   IO.println s!"Kernel: {expected.size} modules, {checked} constants, {count} declarations, {bound} witnesses"
 """
 
 
-def kernel_probe(modules, declarations, witnesses, active, mega=()):
+def kernel_probe(modules, declarations, witnesses, active):
     """Share one Lean invocation between the whole-tree and single-module interfaces."""
+    from docs_build import LEDGER_SUFFIXES
+
     imports = sorted(set(modules) | {m for _, m, _ in declarations})
     require(imports and all(identifier(m) for m in imports), "invalid Lean module")
     source = "".join(f"import {m}\n" for m in imports) + KERNEL
@@ -700,7 +742,8 @@ def kernel_probe(modules, declarations, witnesses, active, mega=()):
             (Path(folder) / name).write_text("".join(line + "\n" for line in rows))
 
         write("modules", modules)
-        write("mega", mega)
+        write("mega", (name for mode, _, name in declarations if mode == "megatheorems"))
+        write("suffixes", LEDGER_SUFFIXES)
         write("active", ("\t".join(row) for row in active.items()))
         write("declarations", ("\t".join(row) for row in declarations))
         write("witnesses", ("\t".join(row) for row in witnesses))
@@ -719,7 +762,7 @@ def verify_kernel(entries):
     modules = sorted(".".join(p.relative_to(ROOT).with_suffix("").parts)
                      for p in (ROOT / "FormalChem").rglob("*.lean"))
     require(modules, "no local modules")
-    declarations, profiles = [], {}
+    declarations = []
     for entry in entries.values():
         if entry["status"] == "proved":
             mode, groups = entry["axioms"], entry["verified_declarations"]
@@ -730,15 +773,13 @@ def verify_kernel(entries):
         for group in groups:
             module = group["module"]
             declarations.extend((mode, module, name) for name in group["declarations"])
-            profiles.setdefault(module, set()).add(mode)
-    mega = {m for m, modes in profiles.items() if modes == {"megatheorems"}}
     structures = docs_build.Structures()
     candidates = docs_build.find_witnesses(structures)
     missing = {row["fqn"] for row in structures.rows} - candidates.keys()
     require(not missing, f"missing public witnesses: {sorted(missing)}")
     witnesses = [(row["file"].removesuffix(".lean").replace("/", "."), row["fqn"], candidates[row["fqn"]])
                  for row in structures.rows]
-    kernel_probe(modules, declarations, witnesses, registry_entries(ROOT / REGISTRY), mega)
+    kernel_probe(modules, declarations, witnesses, registry_entries(ROOT / REGISTRY))
     return True
 
 

@@ -407,7 +407,11 @@ def render_domain_summary(reg: Registry, domain: str, lang: str) -> str:
 LEDGER_SUFFIXES = ("Assumptions", "Hypotheses", "Premise", "Regularity")
 LEDGER_BASE = ".lake/packages/chemlib/Chemlib/Foundations/Premises.lean"
 
-_STRUCTURE = re.compile(r"^(\s*)structure\s+([A-Za-z_][\w'.]*)")
+_STRUCTURE = re.compile(
+    r"^(?P<indent>[ \t]*)(?:@\[(?:[^\[\]]|\[[^\]]*\])*\]\s*)*"
+    r"(?:(?P<visibility>private|protected|public)\s+)?"
+    r"(?:(?:noncomputable|unsafe|nonrec)\s+)*structure\s+(?P<name>[A-Za-z_][\w'.]*)(?P<header>.*)",
+    re.M)
 _NAMESPACE = re.compile(r"^namespace\s+([\w.]+)\s*$")
 _SECTION = re.compile(r"^(?:noncomputable\s+)?section(?:\s+[\w.]+)?\s*$")
 _END = re.compile(r"^end(?:\s+[\w.]+)?\s*$")
@@ -485,7 +489,11 @@ class Structures:
     def _scan(path: Path, suffix_only: bool = True) -> list[dict]:
         relative = path.relative_to(ROOT).as_posix()
         domain = relative.split("/")[1] if relative.startswith("FormalChem/") else "Foundations"
-        lines = strip_comments(path.read_text(encoding="utf-8")).splitlines()
+        code = strip_comments(path.read_text(encoding="utf-8"))
+        lines = code.splitlines()
+        # Match whole prefixes so a private modifier on its own line is not lost.
+        headers = {code.count("\n", 0, m.start("name")): m for m in _STRUCTURE.finditer(code)
+                   if m["visibility"] != "private"}
         found: list[dict] = []
         # `section ... end` blocks and `namespace ... end` blocks nest, so a
         # plain counter mislabels structures: the stack records each opener and
@@ -508,13 +516,12 @@ class Structures:
                     stack.pop()
                 index += 1
                 continue
-            match = _STRUCTURE.match(line)
-            if match:
-                indent, name = len(match.group(1)), match.group(2)
+            if match := headers.get(index):
+                indent, name = len(match["indent"]), match["name"]
                 if name.endswith(LEDGER_SUFFIXES) or not suffix_only:
                     namespaces = [part for entry in stack for part in entry]
                     found.append(Structures._record(
-                        line[match.end():], indent, name, lines, index,
+                        match["header"], indent, name, lines, index,
                         namespaces, domain, relative))
             index += 1
         return found
