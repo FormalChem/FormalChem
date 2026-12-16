@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:ComputationalChemistry:begin -->
-24 proved entries; 358 kernel-verified theorems in the `ComputationalChemistry` namespace.
+24 proved entries; 360 kernel-verified theorems in the `ComputationalChemistry` namespace.
 <!-- generated:domain-summary:ComputationalChemistry:end -->
 
 <!-- generated:domain-table:ComputationalChemistry:begin -->
@@ -12,7 +12,7 @@
 | `M3-Equivariance` | `FormalChem/ComputationalChemistry/Equivariance.lean` | 7 | 0 | For a translation- and $O(3)$-invariant potential energy surface, the conservative force field is $O(3)$-equivariant with zero net force $\sum_i F_i = 0$ and zero net torque $\sum_i r_i \times F_i = 0$ |
 | `M3-MolecularDynamics` | `FormalChem/ComputationalChemistry/MolecularDynamics.lean` | 14 | 0 | Velocity Verlet kick–drift–kick factorization: exact time reversal, symplecticity $D\Phi^\top J D\Phi = J$, unit Jacobian (Liouville volume preservation), and—for the harmonic oscillator under the step-size condition $h^2 k < 4m$—a conserved shadow energy with an all-time bounded energy error |
 | `M4-W2-ConformationalAveraging` | `FormalChem/ComputationalChemistry/ConformationalAveraging.lean` | 16 | 0 | Boltzmann conformational weights that are positive and normalized, bounds on ensemble averages and the partition function, free-energy bounds and additive behaviour under a uniform energy shift, and decay of high-energy contributions |
-| `M4-W6-MolecularMechanicsForceField` | `FormalChem/ComputationalChemistry/MolecularMechanicsForceField.lean` | 16 | 0 | Molecular-mechanics force fields and bonded topology |
+| `M4-W6-MolecularMechanicsForceField` | `FormalChem/ComputationalChemistry/MolecularMechanicsForceField.lean` | 17 | 0 | Molecular-mechanics force fields and bonded topology |
 | `M4-W9-PopulationAnalysis` | `FormalChem/ComputationalChemistry/PopulationAnalysis.lean` | 15 | 0 | Population analysis and charge partitioning |
 | `M4-W12-GeometryOptimization` | `FormalChem/ComputationalChemistry/GeometryOptimization.lean` | 16 | 0 | Potential-energy-surface optimisation and Hessian classification |
 | `M4-W12-NormalModesThermochemistry` | `FormalChem/ComputationalChemistry/NormalModesThermochemistry.lean` | 16 | 0 | Normal modes, zero-point energy and harmonic thermochemistry |
@@ -21,7 +21,7 @@
 | `M4-W12-GraphCanonicalization` | `FormalChem/ComputationalChemistry/GraphCanonicalization.lean` | 16 | 0 | Molecular graph canonicalisation and colour refinement |
 | `M4-W12-DistanceGeometryEmbedding` | `FormalChem/ComputationalChemistry/DistanceGeometryEmbedding.lean` | 16 | 0 | Distance geometry and bound smoothing for conformer generation |
 | `M4-W12-BasisSetSuperpositionError` | `FormalChem/ComputationalChemistry/BasisSetSuperpositionError.lean` | 15 | 0 | Basis-set superposition error and counterpoise correction |
-| `M4-W15-GaussianIntegrals` | `FormalChem/ComputationalChemistry/GaussianIntegrals.lean` | 15 | 0 | Gaussian basis functions and analytic integral evaluation |
+| `M4-W15-GaussianIntegrals` | `FormalChem/ComputationalChemistry/GaussianIntegrals.lean` | 16 | 0 | Gaussian basis functions and analytic integral evaluation |
 | `M4-W17-HartreeFockSCF` | `FormalChem/ComputationalChemistry/HartreeFockSCF.lean` | 15 | 0 | Hartree-Fock theory and the Roothaan-Hall self-consistent field equations |
 | `M4-W17-ConfigurationInteraction` | `FormalChem/ComputationalChemistry/ConfigurationInteraction.lean` | 15 | 0 | Configuration interaction and the variational determinant expansion |
 | `M4-W17-MollerPlessetPerturbation` | `FormalChem/ComputationalChemistry/MollerPlessetPerturbation.lean` | 15 | 0 | Second-order Moller-Plesset perturbation theory |

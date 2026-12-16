@@ -2,6 +2,7 @@ import FormalChem.ComputationalChemistry.Equivariance
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Chemlib.Structure.MolecularGraph
 
 /-!
@@ -328,5 +329,47 @@ theorem modelAssumptions_nonempty : ∃ P : ForceField 1, ModelAssumptions P 0 :
     exact lt_irrefl _
   refine ⟨P, ⟨?_, fun _ _ => le_rfl, fun _ _ => le_rfl⟩⟩
   constructor <;> rintro ⟨i, p⟩ h <;> simp [P, bonds, bends, torsions, nonbonded, hp] at h
+
+theorem diatomic_modelAssumptions_witness :
+    ∃ (P : ForceField 2) (r : Config (Fin 2)),
+      P.graph = ⊤ ∧ 0 < P.stretchK (0, 1) ∧ r 0 ≠ r 1 ∧
+      bondLength r (0, 1) ≠ P.restLength (0, 1) ∧
+      ModelAssumptions P r ∧ 0 < stretchEnergy P r := by
+  let P : ForceField 2 := ⟨⊤, fun _ => 1, fun _ => 2, 0, 0, 0, 0, 0⟩
+  let r : Config (Fin 2) := ![0, ![1, 0, 0]]
+  have hb : bonds P.graph = {(0, 1)} := by
+    ext ⟨i, j⟩
+    simp [bonds, P, SimpleGraph.top_adj]
+    omega
+  have ha : bends P.graph = ∅ := by
+    apply Finset.eq_empty_iff_forall_notMem.mpr
+    rintro ⟨i, j, k⟩
+    simp [bends, P, SimpleGraph.top_adj]
+    omega
+  have ht : torsions P.graph = ∅ := by
+    apply Finset.eq_empty_iff_forall_notMem.mpr
+    rintro ⟨i, j, k, l⟩
+    simp [torsions, P, SimpleGraph.top_adj]
+    omega
+  have hn : nonbonded P.graph = ∅ := by
+    apply Finset.eq_empty_iff_forall_notMem.mpr
+    rintro ⟨i, j⟩
+    simp [nonbonded, P, SimpleGraph.top_adj]
+    omega
+  have hlen : bondLength r (0, 1) = 1 := by
+    norm_num [bondLength, length3, r, dotProduct, Fin.sum_univ_succ]
+  have hreg : RegularAt P r := by
+    constructor <;> simp [hb, ha, ht, hn]
+    unfold bondLength length3
+    apply ContDiffAt.sqrt
+    · simp only [dotProduct, Fin.sum_univ_succ, Pi.sub_apply]
+      fun_prop
+    · norm_num [r, dotProduct, Fin.sum_univ_succ]
+  refine ⟨P, r, rfl, zero_lt_one, ?_, ?_, ⟨hreg, fun _ _ => zero_le_one, fun _ _ => le_rfl⟩, ?_⟩
+  · intro h
+    exact zero_ne_one (α := ℝ) (congrFun h 0)
+  · norm_num [hlen, P]
+  · rw [stretchEnergy, hb, Finset.sum_singleton, hlen]
+    norm_num [harmonic, P]
 
 end FormalChem.ComputationalChemistry.MolecularMechanicsForceField

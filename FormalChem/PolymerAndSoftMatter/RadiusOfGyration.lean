@@ -11,7 +11,7 @@ discrete model averages over the uniform path law of the freely jointed chain,
 including both the initial bead and the endpoint among its beads.
 
 Reference: M. Rubinstein and R. H. Colby, *Polymer Physics*, Oxford University
-Press (2003), Chapter 2. Catalog entry CAT-POLY-002.
+Press (2003), Chapter 2.
 -/
 
 namespace FormalChem.PolymerAndSoftMatter.RadiusOfGyration

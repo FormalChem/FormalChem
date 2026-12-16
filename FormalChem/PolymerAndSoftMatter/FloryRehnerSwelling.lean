@@ -18,13 +18,13 @@ the affine Gaussian strand energy and the Flory–Rehner junction contribution
 `-G log J / 2` per dry volume. This volume entropy supplies the linear elastic
 term in the solvent chemical potential.
 
-## Scope and Catalog Clarifications
+## Scope
 
-CAT-POLY-016, KT2 reverses the sign for the polymer volume fraction. For
-`χ ≤ 1/2` the unique equilibrium fraction increases strictly with χ, while
-the swelling ratio decreases strictly. A better solvent therefore gives
-greater swelling. Uniqueness follows by normalizing the chemical potential
-by the cube root of the polymer fraction.
+The polymer volume fraction is the reciprocal of the volume ratio and therefore decreases as
+solvent enters. For `χ ≤ 1/2` the unique equilibrium fraction increases strictly with χ,
+while the swelling ratio decreases strictly. A better solvent therefore gives greater
+swelling. Uniqueness follows by normalizing the chemical potential by the cube root of the
+polymer fraction.
 
 Reference: P. J. Flory and J. Rehner, Jr., J. Chem. Phys. 11 (1943), 521–526.
 -/

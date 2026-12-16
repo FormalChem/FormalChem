@@ -13,10 +13,8 @@ For the tracer, the second central moment integrates the spatial kernel
 give the weight `2 * (1-t)`. The mean residence time in these units is one.
 For first-order decay the same boundary conditions apply to steady concentration.
 
-stage2_catalog_fix: In CAT-CHE-018 KT1 replace “open-open” with “closed-closed
-(Danckwerts)”. In scope_notes assign the stated variance, CSTR limit and
-conversion interpolation to closed-closed conditions. The open-open variance
-in space-time units is `2/Pe + 8/Pe²`.
+The stated variance, CSTR limit and conversion interpolation are those of the closed-closed
+(Danckwerts) conditions. The open-open variance in space-time units is `2/Pe + 8/Pe²`.
 
 Reference: H. S. Fogler, *Elements of Chemical Reaction Engineering*, 5th ed.,
 chapter 16 (2016), and the companion web chapter 18, §18.4.

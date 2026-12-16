@@ -2,7 +2,7 @@ import FormalChem.SpectroscopyAndPhotochemistry.RamanScattering
 import Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy
 
 /-!
-# Raman depolarization ratios and vibrational symmetry classification (CAT-SPEC-024)
+# Raman depolarization ratios and vibrational symmetry classification
 
 ## ModelAssumptions
 

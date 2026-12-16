@@ -31,20 +31,17 @@ and the condensation threshold is `z ξ = 1` (monovalent `z = 1`: `ξ = 1`).
 * Manning osmotic coefficient `φ(ξ)`, its continuity, strict decrease and range, and the
   two saturation invariants above threshold.
 
-## stage2_catalog_fix
+## Osmotic coefficients above threshold
 
-Catalog KT3 for `CAT-POLY-021` reads: "the effective charge density is independent of the
-bare charge density above the condensation threshold, making the osmotic coefficient of the
-counterions independent of polymer charge density in that regime." Taken literally this is
-imprecise: the *total* Manning osmotic coefficient above threshold is `φ = 1 / (2 z ξ)`,
+Above the condensation threshold the *total* Manning osmotic coefficient is `φ = 1 / (2 z ξ)`,
 which with `ξ = ℓ_B / b` equals `b / (2 z ℓ_B)` and therefore *does* depend on the bare
-charge density `1 / b`. What is genuinely independent of `b` is (a) the osmotic coefficient
-read against the effective (renormalized) parameter, `φ_free = φ(ξ_eff) = 1/2` with
+charge density `1 / b`. What is independent of `b` is (a) the osmotic coefficient read
+against the effective (renormalized) parameter, `φ_free = φ(ξ_eff) = 1/2` with
 `z ξ_eff = 1` (`freeCounterionOsmotic_eq_half`, `freeCounterionOsmotic_indep_above`), and
 (b) the osmotic pressure per unit rod length `Π ∝ φ / (z b) = 1 / (2 z² ℓ_B)`
-(`osmoticPressurePerLength_eq`, `osmoticPressurePerLength_indep_of_b`). Suggested
-clarification: distinguish total `φ = 1/(2 z ξ)` from the uncondensed-counterion value
-`φ_free = 1/2` and from the per-length pressure coefficient `φ / (z b) = 1/(2 z² ℓ_B)`.
+(`osmoticPressurePerLength_eq`, `osmoticPressurePerLength_indep_of_b`). The total `φ`, the
+uncondensed-counterion coefficient `φ_free = 1/2` and the per-length pressure coefficient
+`φ / (z b) = 1/(2 z² ℓ_B)` are three distinct quantities.
 
 Reference: G. S. Manning, Limiting laws and counterion condensation in polyelectrolyte
 solutions I, J. Chem. Phys. 51 (1969), 924-933.

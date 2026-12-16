@@ -18,7 +18,7 @@ reference root gives the corresponding degree-zero concentration and degree-one 
 laws. Differentiating those laws gives the two Euler sums. Differentiating the balance
 in arbitrary directions gives both connectivity laws and the parameter response rule.
 
-CAT-BIO-005 qualification: differentiability and regularity alone do not specify the
+Qualification: differentiability and regularity alone do not specify the
 activity law. For inflow a² and outflow b x, the steady flux is a² and its two scaled
 activity derivatives sum to two at a = b = x = 1. The reduced Jacobian is −1 there.
 Only local branch regularity is used; stability and global uniqueness are unnecessary.

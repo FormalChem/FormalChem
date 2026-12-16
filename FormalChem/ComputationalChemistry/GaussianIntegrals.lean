@@ -28,7 +28,7 @@ Mixed derivatives of the resulting Boys expression generate arbitrary Cartesian
 angular momenta. The derivative under the integral is justified by integrable
 exponential bounds. The nuclear attraction for charge `Z` includes a factor `-Z`.
 
-## Catalogue scope (CAT-COMPCHEM-002)
+## Cost of the angular recurrence
 
 In a unit-cost arithmetic model with all predecessor integrals available, a horizontal
 transfer uses a fixed number of operations. A cold recurrence from zero also depends
@@ -782,7 +782,7 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) (N : Fin 4 → Fin 3 → 
   refine ⟨?_, cartesian_eri M.exponent M.positive M.center N⟩
   simpa [Fin.prod_univ_four, electron, mul_assoc] using (eri_shell M.exponent M.positive M.center N).1
 
-private theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := ⟨default⟩
+theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := ⟨default⟩
 
 /- The recursion defining angularDerivative has one level per list entry. For any proposed
 uniform bound c, a shell with c+1 quanta in one Cartesian direction exceeds it. -/

@@ -7,7 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Fick's laws and diffusivity in solids
 
 Callister and Rethwisch, *Materials Science and Engineering: An Introduction*,
-9th ed. (Wiley, 2014), Ch. 5. Catalog entry CAT-MAT-004.
+9th ed. (Wiley, 2014), Ch. 5.
 
 ## ModelAssumptions
 

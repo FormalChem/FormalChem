@@ -4,10 +4,15 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-! # Event counts for Polanyi–Wigner desorption
 
-Coverage counts occupied sites. A molecular event is counted once per adsorbate,
-whereas a recombination event is counted once per unordered occupied edge.
-The pair occupancy probability is taken to be θ² (mean-field assumption).
--/
+Coverage is a site fraction, not a molecule fraction. With `M` lattice sites, `N_occ`
+occupied sites and `m` sites held by one adsorbed molecule, the integer count `N_mol` of
+molecules and the fractional coverage `θ = N_occ / M` are tied by the site-conservation
+relation `N_occ = m * N_mol`; converting between them is a multiplication by `m` and a
+division by `M`, never a change of the physical population. A molecular event is counted
+once per adsorbate, freeing `m` sites, whereas a recombination event is counted once per
+unordered occupied edge and frees two. The recombinative channel is thus second order,
+and it takes the mean-field pair occupancy `θ²` as an input boundary: pair statistics
+correlated beyond the product of single-site occupancies are not derived here. -/
 
 namespace FormalChem.SurfaceAndCatalysis.PolanyiWigner
 
@@ -17,7 +22,12 @@ open Chemlib.Kinetics.ArrheniusLaw (arrhenius)
 
 noncomputable section
 
-/-- Each of the `M θ / m` molecules desorbs at rate `k`, freeing `m` sites. -/
+/-- Per-site rate for `m`-dentate molecular desorption, with `M` the number of lattice
+sites, `m` the number of sites one molecule occupies and `θ = N_occ / M` the fractional
+coverage of occupied sites. Site conservation gives `N_occ = m * N_mol`, so the lattice
+holds `M θ / m` molecules at coverage `θ`; each molecule desorbs at rate `k` and frees
+`m` sites, and dividing the freed sites per unit time by `M` leaves the first-order
+per-site rate `m · (k · (M θ / m)) / M = k θ`. -/
 def multidentateDesorptionRatePerSite (M m : ℕ) (k θ : ℝ) : ℝ :=
   (m : ℝ) * (k * ((M : ℝ) * θ / m)) / M
 
@@ -26,7 +36,19 @@ theorem multidentate_desorption_is_first_order {M m : ℕ} (hM : 0 < M) (hm : 0 
   unfold multidentateDesorptionRatePerSite
   field_simp
 
-/-- Each occupied edge reacts at rate `k_pair` and releases two sites. -/
+/-- The discrete site count and the mean-field coverage describe the same lattice:
+if the occupied sites satisfy `N_occ = m * N_mol` and the coverage is `θ = N_occ / M`,
+then the rate built from the integer molecule count, `m · (k · N_mol) / M`, equals both
+`multidentateDesorptionRatePerSite M m k θ` and `k θ`. -/
+theorem discrete_multidentate_desorption_rate {M m N_mol N_occ : ℕ} (hM : 0 < M) (hm : 0 < m)
+    (k θ : ℝ) (hocc : N_occ = m * N_mol) (hθ : θ = (N_occ : ℝ) / M) :
+    (m : ℝ) * (k * (N_mol : ℝ)) / M = multidentateDesorptionRatePerSite M m k θ ∧
+      (m : ℝ) * (k * (N_mol : ℝ)) / M = k * θ := by
+  rw [multidentate_desorption_is_first_order hM hm, and_self, hθ, hocc, Nat.cast_mul]
+  ring
+
+/-- Each occupied edge reacts at rate `k_pair` and releases two sites; the pair
+occupancy is the mean-field product `θ ^ 2` of the single-site coverage. -/
 def recombinativeRatePerSite {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k_pair θ : ℝ) : ℝ :=
   2 * ((G.edgeFinset.card : ℝ) * θ ^ 2) * k_pair / (Fintype.card V : ℝ)

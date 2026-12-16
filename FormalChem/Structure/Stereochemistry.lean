@@ -105,7 +105,12 @@ theorem achiral_even_is_planar (p : Fin 4 → Fin 3 → ℝ) (S : Matrix (Fin 3)
   simp only [Units.val_one, Int.cast_one, one_mul] at heq
   linarith
 
-/-- Exchanging two coordinate axes induces an odd permutation of a noncoplanar tetrahedron. -/
+/-- The witness behind the `meso` name: a regular tetrahedron, the four alternating cube
+vertices `(1,1,1)`, `(1,-1,-1)`, `(-1,1,-1)`, `(-1,-1,1)`, is invariant under the improper
+reflection `(x,y,z) ↦ (y,x,z)`, whose determinant is `-1` and which induces the odd vertex
+permutation `swap 1 2`, while the four vertices remain noncoplanar. This exhibits improper
+symmetry of an achiral tetrahedron; it is not a two-stereocentre meso compound carrying
+opposite configurations. -/
 theorem meso_example :
     ∃ (p : Fin 4 → Fin 3 → ℝ) (σ : Equiv.Perm (Fin 4)) (S : Matrix (Fin 3) (Fin 3) ℝ),
       S.det = -1 ∧ Equiv.Perm.sign σ = -1 ∧ (∀ i, S.mulVec (p i) = p (σ i)) ∧

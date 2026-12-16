@@ -41,7 +41,7 @@ FormalChem 旨在与 Lean 4 科学生态互操作，而不是把它切碎；同�
 | 上游 | 许可 | 状态 |
 |---|---|---|
 | [`leanprover-community/mathlib4`](https://github.com/leanprover-community/mathlib4) `v4.36.0` | Apache-2.0 | 固定基础；commit SHA 见 `lake-manifest.json`，预编译 oleans 经 `lake exe cache get` 获取 |
-| `openai/math` 与 `BitMiracle-AI/detailed-balance-gac` 的持久性（persistence）模块 | Apache-2.0 | 在 `vendor/openai-math-persistence/` 中按固定 commit SHA vendored；作为 `GACPersistence` 独立编译并被 CI 扫描；内核审计经由 `M1-B2` 登记的声明到达它 |
+| `openai/math` 与 `BitMiracle-AI/detailed-balance-gac` 的持久性（persistence）模块 | Apache-2.0 | 以 `GACPersistence` 形式 vendored 于伴随仓库 `FormalChem/FormalChem-Research`（归固定 commit SHA 与 `ATTRIBUTION.md` 记录），使用它的论文亦在该仓；不属于本核心库 |
 
 除此之外没有依赖。下文提到的其他项目均为**待评估**，描述依据其自身公开仓库。
 
@@ -52,10 +52,10 @@ FormalChem 旨在与 Lean 4 科学生态互操作，而不是把它切碎；同�
 - **物理 —— [`leanprover-community/physlib`](https://github.com/leanprover-community/physlib)**（Apache-2.0）。报告提供 `Physlib/Units`（七维 `ISQDimensionBase`）、晶体与 Bravais 格模块、量子信息熵，以及 `PhyslibAlpha/` 中的暂存凝聚态模块。`Physlib/Thermodynamics` 据报告较为精简，这也是化学热力学在 FormalChem 中作为优先方向、而非桥接对象的原因。
 - **量子化学 —— [`hyllios/lean_dft`](https://github.com/hyllios/lean_dft)**（Apache-2.0）。报告形式化了格点与连续 Hohenberg–Kohn 定理、Kohn–Sham 理论、Lieb 泛函、TDDFT、分子 Schrödinger Hamilton 量、HVZ/Zhislin 谱理论、Hartree–Fock 与格林函数。
 - **量子化学 —— [`the-matter-lab/fqchem`](https://github.com/the-matter-lab/fqchem)**（Apache-2.0）。报告形式化了 Rayleigh–Ritz 变分界、1-RDM $N$-可表示性、分子 Hohenberg–Kohn、VMC、AFQMC、MPS、VQE、ONIOM 与 qubitization。基础 DFT 有意不在本仓重做：FormalChem 自身量子化学工作聚焦界面电子结构、可表示性边界与近似边界审计，且只在上述政策满足后才桥接这些库。
-- **化学反应网络 —— [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean)**（MIT）。报告形式化了复平衡全局吸引子猜想，其中既有一般结论的声明，也有列出尚未完成证明路线的文档。FormalChem 未复现、未审计其任何声明，也不对其覆盖范围作超出其自身说明的刻画。`M1-B2`、`M1-GAC-Conjecture`、`M1-GAC-Comparator` 是基于 `ChemPaperLib` 抽象的独立工作；`crnt-lean` 作为先行工作致谢。
+- **化学反应网络 —— [`marpaia/crnt-lean`](https://github.com/marpaia/crnt-lean)**（MIT）。报告形式化了复平衡全局吸引子猜想，其中既有一般结论的声明，也有列出尚未完成证明路线的文档。FormalChem 未复现、未审计其任何声明，也不对其覆盖范围作超出其自身说明的刻画。`M1-B2`、`M1-GAC-Conjecture`、`M1-GAC-Comparator` 是基于本库自身抽象的独立工作；`crnt-lean` 作为先行工作致谢。
 - **数学基础 —— [`google-deepmind/formal-papers`](https://github.com/google-deepmind/formal-papers)**（Apache-2.0）。报告包含凸对偶、二部图谱与 Gibbs–Boltzmann 熵，与 `Thermodynamics`、`StatisticalMechanics`、`Structure`、`MaterialsAndSolidState` 相关。
 - **持久性（persistence）之外的 `openai/math`**（Apache-2.0）。其他产出（如关于 Kohn–Sham 系综可表示性的反例分析）作为动机性文献追踪，不是 Lean 依赖，也不在本仓验证。
-- **专门库**（Apache-2.0/MIT）。[`ATOMSLab/LeanLJ`](https://github.com/ATOMSLab/LeanLJ)、[`ATOMSLab/LeanDimensionalAnalysis`](https://github.com/ATOMSLab/LeanDimensionalAnalysis)、[`Oscario0/RealLike`](https://github.com/Oscario0/RealLike)、[`fractastical/leanbio`](https://github.com/fractastical/leanbio)、[`lean-dojo/PDEAtlas`](https://github.com/lean-dojo/PDEAtlas)、[`lean-dojo/SymLean`](https://github.com/lean-dojo/SymLean) 分别覆盖 Lennard-Jones 势、量纲分析、符号到 `Float` 求值、生物形式化，以及 PDE 与符号计算。`PDEAtlas` 是上述许可概括的部分例外：其 `NOTICE` 记录了部分分析模块系依作者单独许可随库分发、并不适用仓库许可，复用须遵循该文件。FormalChem 不重复实现独立的单题库，除非确有必要并入 `ChemPaperLib`。
+- **专门库**（Apache-2.0/MIT）。[`ATOMSLab/LeanLJ`](https://github.com/ATOMSLab/LeanLJ)、[`ATOMSLab/LeanDimensionalAnalysis`](https://github.com/ATOMSLab/LeanDimensionalAnalysis)、[`Oscario0/RealLike`](https://github.com/Oscario0/RealLike)、[`fractastical/leanbio`](https://github.com/fractastical/leanbio)、[`lean-dojo/PDEAtlas`](https://github.com/lean-dojo/PDEAtlas)、[`lean-dojo/SymLean`](https://github.com/lean-dojo/SymLean) 分别覆盖 Lennard-Jones 势、量纲分析、符号到 `Float` 求值、生物形式化，以及 PDE 与符号计算。`PDEAtlas` 是上述许可概括的部分例外：其 `NOTICE` 记录了部分分析模块系依作者单独许可随库分发、并不适用仓库许可，复用须遵循该文件。FormalChem 不重复实现独立的单题库，除非确有必要并入核心库（`Chemlib` 与 `FormalChem`）。
 
 ### 仅作参考与历史项目
 
@@ -85,12 +85,12 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 | **Milestone 3 Wave 1** —— 首批多域 | ComputationalChemistry（等变性、辛积分器）、AnalyticalChemistry（酸碱、Beer–Lambert、色谱）、PolymerAndSoftMatter（逐步增长、Flory–Huggins）、Biochemistry QSSA、Electrochemistry Marcus | **`proved`** |
 | **Milestone 3 Wave 2** —— 四个新顶层域 | ChemicalEngineering（反应器、输运、分离）、SpectroscopyAndPhotochemistry（选择定则、光物理）、NuclearAndRadiochemistry（衰变链、同位素与稳定性）、EnvironmentalAndGeochemistry（Pourbaix 与碳酸盐、大气与箱室模型） | **`proved`** |
 | **Milestone 3 Wave 3** —— 最后五域 | 覆盖 Structure、QuantumChemistry、StatisticalMechanics、MaterialsAndSolidState、OrganicAndInorganic；科学域覆盖至此完成 | **`proved`** |
-| **Track B1** —— 前沿论文套件 | `M4-A4` 四电子 OER/ORR 标度墙与 `M4-A5` 非理想复平衡 CRNT，以及 `Papers/` 下其余论文模块 | **`proved`** |
-| **Milestone 4** —— 地基目录批量毕业入 `ChemPaperLib/` | 第一版地基目录已关闭：范围内模块均已毕业进入 `ChemPaperLib/`，覆盖全部 20 个目录域，含 `Composition`、`OrganicAndInorganic` 与 `ComputationalChemistry`；`core_library` 成为库的主体 | **`proved`** |
+| **Track B1** —— 前沿论文套件 | `M4-A4` 四电子 OER/ORR 标度墙与 `M4-A5` 非理想复平衡 CRNT，以及同期其余论文模块；这些论文模块现已全部归入伴随仓库 `FormalChem/FormalChem-Research` | **`proved`** |
+| **Milestone 4** —— 地基目录批量毕业入 `ChemPaperLib/`（v0.4 的库目录；v0.5 已拆分为上游 `Chemlib/` 与本仓 `FormalChem/`） | 第一版地基目录已关闭：范围内模块均已毕业进入 `ChemPaperLib/`，覆盖全部 20 个目录域，含 `Composition`、`OrganicAndInorganic` 与 `ComputationalChemistry`；`core_library` 成为库的主体 | **`proved`** |
 | **前沿猜想套件与 `papers-v0.3`** | 已证猜想套件，含其伴随论文（永久 Zenodo DOI，见 [`papers-v0.3`](https://github.com/FormalChem/FormalChem/releases/tag/papers-v0.3)）与 GitHub 原生 `DERIVATION.md` 推导导读；完整索引见 [`docs/zh-CN/PAPERS.md`](PAPERS.md) | **`proved`** |
 | **猜想路线** —— 方晶格自回避行走 | `CONJ-SquareLatticeSAW`：方晶格自回避行走的 Nienhuis 标度猜想，以实指数与强渐近形式陈述，并附首批行走计数的健全性引理；其声明登记为已审 | **`statement_audited`** |
 | **Comparator 挑战** —— `statement_audited` 接口 | 以最小形式陈述、供独立重新证明的经典结论：Coulson–Rushbrooke 配对、Onsager 倒易关系、Brillouin 驻值性、一维 Ising 关联、Flory–Huggins 旋节线、Nernst–Planck 平衡与 Gale–Nikaido 单射性；声明登记为已审，包括尚未证明的一般命题与已证见证 | **`statement_audited`** |
-| **开放问题线** —— CRNT 全局吸引子 | 登记的复平衡全局吸引子猜想经 `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` 证出；其假设之外的推广是独立的候选问题，不是已登记目标 | **`proved`** |
+| **开放问题线** —— CRNT 全局吸引子 | 登记的复平衡全局吸引子猜想在伴随仓库 `FormalChem/FormalChem-Research` 中经 `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` 证出；其假设之外的推广是独立的候选问题，不是已登记目标 | **`proved`** |
 
 逐域结果与假设见 [`docs/zh-CN/domains/README.md`](domains/README.md)，伴随论文与 DOI 总表见 [`docs/zh-CN/PAPERS.md`](PAPERS.md)，定理级记录见 [`PROOFS.md`](../PROOFS.md)。
 
@@ -121,15 +121,15 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 猜想本身是关于有限质量作用网络、正速率、存在复平衡稳态，并对任意正初态量化的；结论中的相容类由该初态决定，用于证明的复平衡见证不必与它同类。该设定之外的问题——非弱可逆或非质量作用速率律、非复平衡网络、其他持久性概念——是**各自独立的推广问题**，不是同一陈述的未证情形；每一个都需要先给出精确命题，才谈得上任何状态断言。
 
-已登记的猜想由 `Papers/ComplexBalancedGAC/ComparatorAdapter.lean` 证明，该适配器消解的是 `Conjectures/ComplexBalancedGAC.lean` 中的陈述。超出其假设的推广各自属于候选问题：其中没有任何一项是已登记目标，此处也不对它们作任何主张。
+已登记的猜想在伴随仓库 `FormalChem/FormalChem-Research` 中证出（套件 `Papers/ComplexBalancedGAC`，消解 `Conjectures/ComplexBalancedGAC.lean` 中的陈述）。超出其假设的推广各自属于候选问题：其中没有任何一项是已登记目标，此处也不对它们作任何主张。
 
-其他域的候选开放问题见 `Conjectures/README.zh-CN.md`，并明确说明：清单条目是构想，不是关于文献的已验证判断。
+其他域的候选开放问题在伴随仓库 `FormalChem/FormalChem-Research` 中编目，并明确说明：清单条目是构想，不是关于文献的已验证判断。
 
 ---
 
 ## 长期覆盖目标
 
-分类层面的覆盖已完成，剩下的工作是深度。[`catalog/`](../../catalog/README.md) 最初发布 458 个模块（1,374 条 `key_theorems`），覆盖 20 个域——19 个化学域加上第一层的 `Composition` 接口域——第一版现已关闭：范围内模块均已毕业进入 `ChemPaperLib/`，其余标为超出范围，不再有待认领目标。含难度分级的记录保存在 [`catalog/README.md`](../../catalog/README.md)。每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及这些陈述成立所依据的假设。格式规范见 [`catalog/schema.yaml`](../../catalog/schema.yaml)。
+分类层面的覆盖已完成，剩下的工作是深度。[`catalog/`](../../catalog/README.md) 最初发布 458 个模块（1,374 条 `key_theorems`），覆盖 20 个域——19 个化学域加上第一层的 `Composition` 接口域——第一版现已关闭：范围内模块均已毕业进入 `ChemPaperLib/`（v0.4 的目录，v0.5 已拆分为上游 `Chemlib/` 与本仓 `FormalChem/`），其余标为超出范围，不再有待认领目标。含难度分级的记录保存在 [`catalog/README.md`](../../catalog/README.md)。每条给出目标路径、Lean 前置、三条目标陈述、一条一手参考文献，以及这些陈述成立所依据的假设。格式规范见 [`catalog/schema.yaml`](../../catalog/schema.yaml)。
 
 | 档 | 模块数 | 核心定理目标（每模块 3 条） | 预计内核验证声明数 |
 |---|---|---|---|
@@ -175,7 +175,7 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 - **故障注入自测（`scripts/self_test_ci.py`）。** 在临时目录搭建微型项目，用故意有缺陷的输入——被篡改的陈述、假证明、未授权公理、未登记陈述——跑检查器，使“检查器能拦住什么”是被演示出来的，而不是假设出来的。
 
 **计划中。**
-- **`ChemPaperLibAlpha` 暂存命名空间。** 实验模块受保护，稳定模块不得导入，并配以旁注文献 `annotations/`。
+- **实验模块的暂存命名空间。** 实验模块受保护，稳定模块不得导入，并配以旁注文献 `annotations/`。
 - **陈述签名检查与 `VacuityAudit`。** 对 `ComparatorChallenges/` 做 comparator 式的定义性签名比较，并检查 `ModelAssumptions` 假设可满足、非空泛。
 - **目录 schema `v0.4`。** 显式 `premise_gaps` 元数据，把剩余的建模或数学缺口写进目录，而不是留在审稿人的记忆里。
 - **域内自动化。** `chem_stoich`、`chem_thermo`、`chem_kinetics` 等 simp 集合，使重写可预测，不污染全局战术搜索。
@@ -186,9 +186,9 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 
 在核心证明库之外，配套工具与门户站点独立组织：
 
-**`ChemPaperLib/Composition/` —— 化学机理态射层。** 已在登记簿中启用，第一版地基目录目标均已毕业：一层 Lean 接口，用于组合反应机理，携带量纲、化学计量守恒与表面覆盖度单纯形约束，并沿机理态射输运轨迹。
+**`FormalChem/Composition/` —— 化学机理态射层。** 已在登记簿中启用，第一版地基目录目标均已毕业：一层 Lean 接口，用于组合反应机理，携带量纲、化学计量守恒与表面覆盖度单纯形约束，并沿机理态射输运轨迹。
 
-**`FormalChemGen` —— 配套仓。** [FormalChem/FormalChemGen](https://github.com/FormalChem/FormalChemGen) 已在本组织下以同许可建立，当前为 **v0.0 骨架**；它不属于证明基座，本仓也不依赖它。FormalChem 保持纯净 Lean 4 证明基座，不混入 Python、SMT 或仿真引擎：机理枚举、变异与数值仿真属于那个配套仓，消费 `ChemPaperLib` 而不是扩展它。这个切分是刻意的——证明基座要能一次坐下读完。
+**`FormalChemGen` —— 配套仓。** [FormalChem/FormalChemGen](https://github.com/FormalChem/FormalChemGen) 已在本组织下以同许可建立，当前为 **v0.0 骨架**；它不属于证明基座，本仓也不依赖它。FormalChem 保持纯净 Lean 4 证明基座，不混入 Python、SMT 或仿真引擎：机理枚举、变异与数值仿真属于那个配套仓，消费 `Chemlib` 与 `FormalChem` 而不是扩展它们。这个切分是刻意的——证明基座要能一次坐下读完。
 
 **社区门户。** 文档门户已上线 **[formalchem.github.io/website](https://formalchem.github.io/website/)**，基于本套信息架构构建——域矩阵、验证指南、伴随论文与结果索引——让读者按化学学科而不是按文件路径浏览。
 
@@ -199,5 +199,5 @@ FormalChem 不是公式卡片集、不是数值引擎，也不是对他人结果
 1. 先确定你走哪条路：**地基**（已知但尚未在本仓形式化的定理，或待建的核心模块）还是**问题**（经一手文献核验的真正开放问题）。两者对应不同的目录类型与完成标准，见 [`docs/zh-CN/CONTRIBUTING.md`](CONTRIBUTING.md#两条参与路径地基与问题)。
 2. 阅读 [`docs/zh-CN/CONTRIBUTING.md`](CONTRIBUTING.md)、[`docs/zh-CN/AI-POLICY.md`](AI-POLICY.md) 与 [`docs/zh-CN/architecture.md`](architecture.md)。
 3. 在 [`docs/zh-CN/domains/README.md`](domains/README.md) 中确认所属域，以及它已覆盖什么、[`catalog/domains/`](../../catalog/README.md) 中仍有哪些待认领目标。
-4. 对开放问题，先查 `Conjectures/README.zh-CN.md`；可能已有经审查的陈述覆盖它。
+4. 对开放问题，先在伴随仓库 `FormalChem/FormalChem-Research` 中查现有陈述；已有的经审查陈述可能已经覆盖它。
 5. 对核心模块，先开提案，写明目标域与 `ModelAssumptions` 边界，再开始证明。先议定陈述，比事后返工一个证明便宜。

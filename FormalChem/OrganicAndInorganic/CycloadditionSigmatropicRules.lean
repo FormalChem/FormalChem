@@ -194,7 +194,7 @@ theorem hydrogen_shift_one_three :
   rw [hydrogen_shift_supra_iff (by decide), hydrogen_shift_antara_iff (by decide)]
   decide
 
-/-- The eight-electron [1,7] example corrects the suprafacial example in CAT-ORG-015. -/
+/-- The eight-electron [1,7] shift is antarafacial, not suprafacial. -/
 theorem hydrogen_shift_one_seven :
     ¬ HydrogenShiftAllowed .supra 7 ∧ HydrogenShiftAllowed .antara 7 := by
   rw [hydrogen_shift_supra_iff (by decide), hydrogen_shift_antara_iff (by decide)]

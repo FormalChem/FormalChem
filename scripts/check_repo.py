@@ -9,7 +9,8 @@ import os
 import re
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
+import tempfile
+import tomllib
 from pathlib import Path, PurePosixPath
 
 import yaml
@@ -130,12 +131,16 @@ def registry_entries(path):
     return active
 
 
-def entry_path(value):
-    require(nonempty(value), "missing entry path")
+def canonical_path(value):
+    if not nonempty(value) or "\\" in value or "\0" in value:
+        return False
     path = PurePosixPath(value)
-    require(path.parts and not path.is_absolute() and ".." not in path.parts
-            and str(path) == value and "\\" not in value, "expected canonical relative path")
-    result = ROOT / path
+    return bool(path.parts) and not path.is_absolute() and ".." not in path.parts and str(path) == value
+
+
+def entry_path(value):
+    require(canonical_path(value), "expected canonical relative path")
+    result = ROOT / value
     require(result.resolve().is_relative_to(ROOT), "path leaves repository")
     return result
 
@@ -287,7 +292,7 @@ COMMENT = re.compile(r"/-|-/")
 INTERPOLATION = re.compile(r'\\.|["{]', re.S)
 
 
-def lean_tokens(source):
+def lean_tokens(source, *, header=False):
     pos = 0
     # A zero depth denotes literal text. Positive depths delimit embedded Lean terms.
     interpolation_depth = []
@@ -310,6 +315,8 @@ def lean_tokens(source):
         if token.startswith("--"):
             continue
         if token == "/-":
+            if header and source.startswith(("/-!", "/--"), match.start()):
+                return
             depth = 1
             for delimiter in COMMENT.finditer(source, pos):
                 depth += 1 if delimiter[0] == "/-" else -1
@@ -336,6 +343,36 @@ NAME_PART = re.compile(r"(?:[^\W\d][\w'!?]*|«[^»]+»)")
 DECLARATIONS = {"axiom", "theorem", "lemma", "def", "abbrev", "opaque", "instance",
                 "class", "structure", "inductive"}
 COMMANDS = DECLARATIONS | DECL_MODIFIERS | {"in", "end", "namespace", "section", "open", "attribute", "example"}
+
+
+def lean_imports(source):
+    """Yield one qualified module per import, independently of physical lines."""
+    tokens = iter(lean_tokens(source, header=True))
+    item = next(tokens, None)
+    while item:
+        word, offset = item
+        if word in {"module", "prelude", "public", "private", "meta"}:
+            item = next(tokens, None)
+            continue
+        if word != "import":
+            return
+        item = next(tokens, None)
+        import_all = False
+        while item and item[0] in {"public", "meta", "all"}:
+            import_all |= item[0] == "all"
+            item = next(tokens, None)
+        if not item or item[0] in COMMANDS or not NAME_PART.fullmatch(item[0]):
+            return
+        if item[0] == "import":
+            continue
+        parts = [item[0].strip("«»")]
+        item = next(tokens, None)
+        while item and item[0] == ".":
+            item = next(tokens, None)
+            require(item and NAME_PART.fullmatch(item[0]), "incomplete import")
+            parts.append(item[0].strip("«»"))
+            item = next(tokens, None)
+        yield parts, import_all, offset
 
 
 def attribute_list(tokens, start):
@@ -415,26 +452,37 @@ def targets_axiom(target, namespace, names):
 
 
 def lean_findings(source, core, attribute_scopes, names):
+    for parts, import_all, offset in lean_imports(source):
+        line = source.count("\n", 0, offset) + 1
+        if import_all:
+            yield "import all", line
+        if core and parts[0] in {"Papers", "Conjectures", "ComparatorChallenges", "GAC"}:
+            yield "core import", line
+        if core and parts == ["Mathlib"]:
+            yield "bare Mathlib import", line
+    if core:
+        for match in re.finditer(r"\b(stage[123]_[a-z0-9_]+|KT[123]\b|CAT-[A-Z]+-\d+)\b", source):
+            yield "process marker", source.count("\n", 0, match.start()) + 1
     lexed = list(lean_tokens(source))
     tokens = [word for word, _ in lexed]
+    plain = [word.strip("«»") for word in tokens]
     for i, (word, offset) in enumerate(lexed):
         issues = []
-        if word in {"sorry", "admit", "unsafe", "implemented_by", "native_decide"}:
-            issues.append(word)
+        if plain[i] in {"sorry", "admit", "unsafe", "implemented_by", "native_decide",
+                        "sorryAx", "Lean.ofReduceBool", "Lean.trustCompiler"}:
+            issues.append(plain[i])
+        elif (plain[i] == "Lean" and i + 2 < len(plain) and plain[i + 1] == "."
+              and plain[i + 2] in {"ofReduceBool", "trustCompiler"}):
+            issues.append("Lean." + plain[i + 2])
+        elif plain[i] == "decide":
+            j = i + 1
+            while j + 1 < len(plain) and plain[j] in {"+", "-"}:
+                if plain[j:j + 2] == ["+", "native"]:
+                    issues.append("decide +native")
+                    break
+                j += 2
         elif word == "axiom" and attribute_scopes is None:
             issues.append(word)
-        elif word == "import" and i + 1 < len(tokens):
-            module = i + 1
-            if tokens[module] == "all":
-                issues.append("import all")
-                module += 1
-            if core and module < len(tokens):
-                name = next(lean_names(tokens, module), "")
-                root = name.split(".")[0]
-                if root in {"Papers", "Conjectures", "ComparatorChallenges", "GAC"}:
-                    issues.append("core import")
-                if name == "Mathlib":
-                    issues.append("bare Mathlib import")
         elif word == "@[" or (word == "attribute" and tokens[i + 1:i + 2] == ["["]):
             heads, end = attribute_list(tokens, i + (1 if word == "@[" else 2))
             issues.extend(name for name, _ in heads if name in {"csimp", "extern"})
@@ -453,13 +501,41 @@ def lean_findings(source, core, attribute_scopes, names):
             yield issue, source.count("\n", 0, offset) + 1
 
 
-def check_modules():
+LINE_BASELINES = {
+    "FormalChem/QuantumChemistry/JahnTeller.lean": 2899,
+    "FormalChem/Dynamics/HopfBifurcation.lean": 3410,
+    "FormalChem/Dynamics/CenterManifold.lean": 2025,
+    "FormalChem/Kinetics/OscillatoryInstability.lean": 1809,
+    "FormalChem/Composition/PassiveNetworks.lean": 2174,
+    "FormalChem/Structure/TreeIsomorphism.lean": 1823,
+}
+
+
+def check_line_limits():
+    config = tomllib.loads((ROOT / "formalchem.toml").read_text())
+    limit = config["quality"]["hard_max_file_lines"]
+    require(limit == 1500, "expected hard_max_file_lines = 1500")
+    for path in sorted((ROOT / "FormalChem").rglob("*.lean")):
+        name = path.relative_to(ROOT).as_posix()
+        ceiling = LINE_BASELINES.get(name, limit)
+        with path.open(encoding="utf-8") as source:
+            count = sum(1 for _ in source)
+        require(count <= ceiling, f"line limit: {name}: {count} > {ceiling}")
+
+
+def check_modules(entries=None):
+    if entries is None:
+        entries, _ = validate_entries()
     local = ROOT / "FormalChem"
     upstream = ROOT / UPSTREAM / "Chemlib"
     require(upstream.is_dir(), "missing chemlib dependency, run lake resolve-deps")
+    registered = {entry["path"] for entry in entries.values()}
+    registered.update(entry["proof_path"] for entry in entries.values() if "proof_path" in entry)
     for path in sorted(local.rglob("*.lean")):
         relative = path.relative_to(local)
         require(not (upstream / relative).exists(), f"duplicate module: {relative}")
+        name = path.relative_to(ROOT).as_posix()
+        require(name in registered, f"unregistered module: {name}")
     require(not list(lean_tokens((ROOT / "FormalChem.lean").read_text())),
             "FormalChem.lean must be an empty facade")
 
@@ -535,45 +611,191 @@ def check_hygiene(paths):
     return good
 
 
+KERNEL = r"""
+import Lean
+open Lean
+
+private def owner (env : Environment) (name : Name) : Option Name := do
+  let idx ← env.getModuleIdxFor? name
+  env.header.moduleNames[idx.toNat]?
+
+-- Recognize only the ordinary real order and zero, not arbitrary local instances.
+private def positiveGuard (ty : Expr) (reals : List Nat) : Bool := Id.run do
+  unless ty.isAppOfArity `LT.lt 4 do return false
+  let args := ty.getAppArgs
+  unless args[0]!.isConstOf `Real && args[1]!.isConstOf `Real.instLT do return false
+  let .bvar idx := args[3]!.consumeMData | return false
+  let zero := args[2]!.consumeMData
+  unless reals.contains idx && zero.isAppOfArity `OfNat.ofNat 3 do return false
+  let zs := zero.getAppArgs
+  return zs[1]!.rawNatLit? == some 0 && zs[2]!.isAppOfArity `Zero.toOfNat0 2 &&
+    zs[2]!.appArg!.isConstOf `Real.instZero
+
+private partial def witnesses (target : Name) (type : Expr) (reals : List Nat := []) : Bool := Id.run do
+  let t := type.consumeMData
+  if t.isAppOf target then return true
+  if t.isAppOfArity `Nonempty 1 then return t.appArg!.consumeMData.isAppOf target
+  if t.isAppOfArity `And 2 then
+    return witnesses target t.appFn!.appArg! reals || witnesses target t.appArg! reals
+  let shifted := reals.map (· + 1)
+  if t.isAppOfArity `Exists 2 then
+    if t.appFn!.appArg!.consumeMData.isAppOf target then return true
+    let .lam _ _ body _ := t.appArg!.consumeMData | return false
+    return witnesses target body shifted
+  match t with
+  | .letE _ _ value body _ => return witnesses target (body.instantiate1 value) reals
+  | .forallE _ dom body _ =>
+    let d := dom.consumeMData
+    if d.isConstOf `Real then return witnesses target body (0 :: shifted)
+    if d.isConstOf `Nat || d.isConstOf `Int || positiveGuard d reals then
+      return witnesses target body shifted
+    return false
+  | _ => return false
+
+private def checkProfile (env : Environment) (name : Name) (mega : Bool)
+    (active : List String) : Elab.Command.CommandElabM (Array Name) := do
+  let axs ← collectAxioms name
+  for ax in axs do
+    if [`sorryAx, `Lean.ofReduceBool, `Lean.trustCompiler].contains ax then
+      throwError "{name} depends on forbidden axiom {ax}"
+    unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+      let some origin := owner env ax | throwError "missing defining module for {ax}"
+      unless mega && active.contains s!"{ax}\t{origin}" do
+        throwError "{name} depends on unapproved axiom {ax} from {origin}"
+  return axs
+
+set_option maxHeartbeats 0 in
+run_cmd do
+  let env ← getEnv
+  let dir := (← IO.getEnv "FORMALCHEM_AUDIT_DIR").get!
+  let readLines := fun (file : String) => IO.FS.lines (System.FilePath.mk dir / file)
+  let active := (← readLines "active").toList
+  let expected := (← readLines "modules").map String.toName
+  let mega := (← readLines "mega").map String.toName
+  let suffixes ← readLines "suffixes"
+  let mut structures : NameSet := {}
+  let mut checked := 0
+  if !expected.isEmpty then
+    let mut seen : NameSet := {}
+    for (name, info) in env.constants.map₁ do
+      let some origin := owner env name | continue
+      unless (`FormalChem).isPrefixOf origin do continue
+      seen := seen.insert origin
+      if !isPrivateName name && isStructure env name then
+        if let .str _ short := name then
+          if suffixes.any (fun suffix => short.endsWith suffix) then
+            structures := structures.insert name
+      match info with
+      | .axiomInfo _ => throwError "forbidden local axiom {name} in {origin}"
+      | .thmInfo _ | .defnInfo _ | .opaqueInfo _ => pure ()
+      | _ => continue
+      if isPrivateName name then continue
+      discard <| checkProfile env name (mega.contains name) active
+      checked := checked + 1
+    for m in expected do
+      unless seen.contains m do throwError "no owned constants in {m}"
+    for m in seen do
+      unless expected.contains m do throwError "unexpected owned module {m}"
+    if checked == 0 then throwError "no public declarations checked"
+  let mut count := 0
+  for line in ← readLines "declarations" do
+    let [mode, mod, decl] := line.splitOn "\t" | throwError "invalid declaration request"
+    let name := decl.toName
+    let some info := env.find? name | throwError "unknown declaration {name}"
+    let some origin := owner env name | throwError "missing defining module for {name}"
+    unless origin == mod.toName do throwError "{name} is defined in {origin}, expected {mod}"
+    if mode == "statement" then
+      IO.println s!"[statement] {name}"
+    else
+      unless info matches .thmInfo _ do throwError "{name} is not a theorem"
+      let axs ← checkProfile env name (mode == "megatheorems") active
+      if expected.isEmpty then IO.println s!"[{mode}] {name} {axs}"
+    count := count + 1
+  let mut bound := 0
+  for line in ← readLines "witnesses" do
+    let [mod, target, decl] := line.splitOn "\t" | throwError "invalid witness request"
+    let name := decl.toName
+    let goal := target.toName
+    unless structures.contains goal do throwError "unexpected witness target {goal}"
+    structures := structures.erase goal
+    let some info := env.find? name | throwError "unknown witness {name}"
+    unless isStructure env goal && owner env goal == some mod.toName &&
+        owner env name == some mod.toName && !isPrivateName name do
+      throwError "invalid witness owner or visibility: {name} for {goal} in {mod}"
+    unless witnesses goal info.type do throwError "invalid witness type: {name} for {goal}"
+    bound := bound + 1
+  for goal in structures do
+    throwError "missing public witness for {goal}"
+  IO.println s!"Kernel: {expected.size} modules, {checked} constants, {count} declarations, {bound} witnesses"
+"""
+
+
+def kernel_probe(modules, declarations, witnesses, active):
+    """Share one Lean invocation between the whole-tree and single-module interfaces."""
+    from docs_build import LEDGER_SUFFIXES
+
+    imports = sorted(set(modules) | {m for _, m, _ in declarations})
+    require(imports and all(identifier(m) for m in imports), "invalid Lean module")
+    source = "".join(f"import {m}\n" for m in imports) + KERNEL
+    with tempfile.TemporaryDirectory() as folder:
+        def write(name, rows):
+            (Path(folder) / name).write_text("".join(line + "\n" for line in rows))
+
+        write("modules", modules)
+        write("mega", (name for mode, _, name in declarations if mode == "megatheorems"))
+        write("suffixes", LEDGER_SUFFIXES)
+        write("active", ("\t".join(row) for row in active.items()))
+        write("declarations", ("\t".join(row) for row in declarations))
+        write("witnesses", ("\t".join(row) for row in witnesses))
+        env = dict(os.environ, FORMALCHEM_AUDIT_DIR=folder)
+        result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT, env=env,
+                                input=source, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    print(result.stdout, end="", flush=True)
+    summary = (rf"^Kernel: {len(modules)} modules, {'[1-9][0-9]*' if modules else '0'} constants, "
+               rf"{len(declarations)} declarations, {len(witnesses)} witnesses$")
+    require(result.returncode == 0 and re.search(summary, result.stdout, re.M), "incomplete kernel audit")
+
+
 def verify_kernel(entries):
-    commands = []
+    import docs_build
+
+    modules = sorted(".".join(p.relative_to(ROOT).with_suffix("").parts)
+                     for p in (ROOT / "FormalChem").rglob("*.lean"))
+    require(modules, "no local modules")
+    declarations = []
     for entry in entries.values():
         if entry["status"] == "proved":
-            args = ["--profile", entry["axioms"]]
-            groups = entry["verified_declarations"]
+            mode, groups = entry["axioms"], entry["verified_declarations"]
         elif entry["status"] == "statement_audited":
-            args = ["--check-statement"]
-            groups = entry["audited_declarations"]
+            mode, groups = "statement", entry["audited_declarations"]
         else:
             continue
         for group in groups:
-            cmd = [ROOT / "scripts/verify_axioms.sh", *args, group["module"], *group["declarations"]]
-            commands.append(cmd)
-
-    def audit(cmd):
-        return subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-
-    good = True
-    with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 2)) as pool:
-        # Replay each group's combined output in registry order, even after a failure.
-        for result in pool.map(audit, commands):
-            sys.stdout.buffer.write(result.stdout)
-            sys.stdout.buffer.flush()
-            if result.returncode:
-                good = False
-    return good
+            module = group["module"]
+            declarations.extend((mode, module, name) for name in group["declarations"])
+    structures = docs_build.Structures()
+    candidates = docs_build.find_witnesses(structures)
+    missing = {row["fqn"] for row in structures.rows} - candidates.keys()
+    require(not missing, f"missing public witnesses: {sorted(missing)}")
+    witnesses = [(row["file"].removesuffix(".lean").replace("/", "."), row["fqn"], candidates[row["fqn"]])
+                 for row in structures.rows]
+    kernel_probe(modules, declarations, witnesses, registry_entries(ROOT / REGISTRY))
+    return True
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, epilog=(
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False, epilog=(
         "Run python3 -B scripts/self_test_ci.py to exercise the checks with isolated faults "
         "(--fast for static checks only)."))
     parser.add_argument("--skip-axioms", action="store_true", help="run only static checks")
+    parser.add_argument("--pre-audit", action="store_true", help="list pending local audits outside CI")
     args = parser.parse_args()
+    if args.pre_audit and (os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS")):
+        raise ValueError("--pre-audit is forbidden in CI")
+    os.environ["PATH"] = str(Path.home() / ".elan/bin") + os.pathsep + os.environ["PATH"]
     files = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
                                     cwd=ROOT)
     paths = sorted({Path(os.fsdecode(p)) for p in files.split(b"\0") if p})
-    check_modules()
     hashes_ok = check_statement_hashes()
     if not check_hygiene(paths) or not hashes_ok:
         return 1
@@ -582,6 +804,8 @@ def main():
     good = True
     registered = registry_entries(ROOT / REGISTRY)
     entries, proved_files = validate_entries()
+    check_modules(entries)
+    check_line_limits()
     print("Registry, metadata and toolchain passed.", flush=True)
     if check_lean_sources(paths, proved_files, registered):
         print("Lean source scan passed.", flush=True)
@@ -595,7 +819,7 @@ def main():
             good = False
     if good:
         from audit import check_audit
-        check_audit(ROOT, entries, kernel=not args.skip_axioms)
+        check_audit(ROOT, entries, kernel=not args.skip_axioms, pre_audit=args.pre_audit)
     if not args.skip_axioms and not verify_kernel(entries):
         good = False
     return 0 if good else 1

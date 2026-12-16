@@ -11,6 +11,7 @@ import tempfile
 
 import yaml
 
+from check_repo import canonical_path, lean_imports
 from migration import BASE, MAPS, QUALIFIED, Replay
 
 REGISTRY = "docs/SEMANTIC_AUDIT.md"
@@ -56,7 +57,7 @@ def blob(repo, rev, path):
 @lru_cache(None)
 def ancestor(repo, older, newer):
     for rev in (older, newer):
-        require(re.fullmatch("[0-9a-f]{40}", rev), f"invalid audit commit {rev}")
+        require(isinstance(rev, str) and re.fullmatch("[0-9a-f]{40}", rev), f"invalid audit commit {rev}")
     git(repo, "merge-base", "--is-ancestor", older, newer)
 
 
@@ -147,19 +148,95 @@ def check_manifest(before, after, rev, pin):
             "stale: invalid C-2 manifest delta")
 
 
-def declarations(row):
-    names = row["audited_declarations"]
-    require(len(set(names)) == len(names) == row["audited_declarations_count"], row["record_id"])
+def check_record(row):
+    """Check intrinsic fields even if a later record supersedes this one."""
+    rid = row["record_id"]
+    auditors = row.get("auditors")
+    require(isinstance(auditors, dict) and len(auditors) == 2,
+            f"expected two auditors: {rid}")
+    votes = auditors.values()
+    require(all(vote in VERDICTS for vote in votes), f"invalid auditor vote: {rid}")
+    require(max(votes, key=VERDICTS.index) == row.get("verdict"), f"invalid joint verdict: {rid}")
+    names = row.get("audited_declarations")
+    count = row.get("audited_declarations_count")
+    require(isinstance(names, list) and all(isinstance(n, str) for n in names)
+            and type(count) is int and len(set(names)) == len(names) == count,
+            f"invalid audited declarations: {rid}")
+    paths = row.get("watched_files")
+    require(isinstance(paths, list) and paths and all(map(canonical_path, paths))
+            and len(set(paths)) == len(paths), f"invalid watch set: {rid}")
     return set(names)
+
+
+def internal_imports(source):
+    for parts, _, _ in lean_imports(source):
+        if parts[0] in {"FormalChem", "Chemlib"} and len(parts) > 1:
+            require(all(re.fullmatch(r"[\w'!?]+", part) for part in parts), "invalid import")
+            yield "/".join(parts) + ".lean"
+
+
+def import_graph(root, upstream):
+    return {path.relative_to(repo).as_posix(): set(internal_imports(path.read_text()))
+            for repo, folder in ((root, "FormalChem"), (upstream, "Chemlib"))
+            for path in (repo / folder).rglob("*.lean")}
+
+
+def closure(module, graph):
+    pending, seen = [module], set()
+    while pending:
+        path = pending.pop()
+        if path not in seen:
+            require(path in graph, f"missing internal module: {path}")
+            seen.add(path)
+            pending.extend(graph[path])
+    return seen
+
+
+def check_successor(record, previous, source):
+    key = record["entry_id"]
+    version = int(previous["record_id"].rsplit("-v", 1)[1]) + 1 if previous else 1
+    require(record["record_id"] == f"SA-{key}-v{version}", f"version gap: {key}")
+    require(record.get("supersedes") == (previous["record_id"] if previous else None),
+            f"invalid supersedes: {key}")
+    require(record.get("audit_kind") == "catalog_entry", f"invalid audit kind: {key}")
+    names = check_record(record)
+    families = set()
+    for auditor in record["auditors"]:
+        require(isinstance(auditor, str), f"invalid auditor: {key}")
+        match = re.match(r"(claude|gpt|openai|gemini)(?:[-_. ]|$)", auditor, re.I)
+        require(match, f"unknown auditor: {auditor}")
+        family = match[1].lower()
+        families.add("gpt" if family == "openai" else family)
+    require(len(families) == 2, f"expected distinct auditor families: {key}")
+    required = {MANIFEST, "lean-toolchain", record["module"], *internal_imports(source)}
+    missing = required - set(record["watched_files"])
+    require(not missing, f"incomplete watch set: {key}: {sorted(missing)}")
+    return names
+
+
+class Stale(ValueError):
+    """Current catalog or watched-file drift, eligible for local pre-audit."""
 
 
 def check_entry(entry, module, names):
     actual = {n for g in entry["verified_declarations"] for n in g["declarations"]}
-    require(entry["status"] == "proved" and module == entry["path"] and actual == names,
-            f"stale catalog: {entry['id']}")
+    if entry["status"] != "proved" or module != entry["path"] or actual != names:
+        raise Stale(f"stale catalog: {entry['id']}")
 
 
-def check_audit(root, entries, kernel):
+def check_tail(blocks, pre_rows, snapshot):
+    """Replay every appended version against its own audited snapshot."""
+    predecessors = pre_rows.copy()
+    for block in blocks:
+        record = yaml.load(block, Loader=Loader)
+        key = record["entry_id"]
+        entry, source = snapshot(record)
+        names = check_successor(record, predecessors.get(key), source)
+        check_entry(entry, record["module"], names)
+        predecessors[key] = record
+
+
+def check_audit(root, entries, kernel, pre_audit=False):
     upstream = root / ".lake/packages/chemlib"
     head = git(root, "rev-parse", "HEAD").decode().strip()
 
@@ -319,14 +396,21 @@ def check_audit(root, entries, kernel):
     # that has left this repository: neither a transferred research entry nor an
     # upstream chemlib entry may gain a later local record. Their representative row
     # is frozen to the pre-split history and is re-checked here for exact equality.
-    for block in tail:
-        record = yaml.load(block, Loader=Loader)
+    def snapshot(record):
         record_id = record.get("record_id") or ""
         entry_id = record.get("entry_id")
         match = re.fullmatch(r"(SA-.+)-v[1-9]\d*", record_id)
         key = entry_id if entry_id else (match[1] if match else record_id)
         require(key not in TRANSFERRED and key not in moved and entry_id not in TRANSFERRED,
                 "appended audit record shadows a transferred or upstream entry")
+        require(entry_id and entry_id in entries, f"unknown local entry: {record_id}")
+        rev = record["audited_commit"]
+        ancestor(root, rev, head)
+        ancestor(root, first, rev)
+        return catalog(rev)[entry_id], blob(root, rev, record["module"]).decode()
+
+    if tail:
+        check_tail(tail, pre_rows, snapshot)
     for key in TRANSFERRED:
         require(rows.get(key) == pre_rows.get(key),
                 "transferred audit row drifted from frozen history")
@@ -346,13 +430,20 @@ def check_audit(root, entries, kernel):
         return remote, dest
 
     @lru_cache(None)
+    def tracked(repo, end):
+        return set(git(repo, "ls-tree", "-r", "-z", "--name-only", end).decode().split("\0"))
+
+    @lru_cache(None)
     def unchanged(remote, path, rev, end=None, worktree=True):
         repo, default_end = (upstream, current) if remote else (root, head if first else None)
         end = default_end if end is None else end
         stale = path in changed(repo, rev, end)
         if worktree:
-            stale = stale or blob(repo, end, path) != (repo / path).read_bytes()
-        require(not stale, f"stale watched file: {path}")
+            stale = (stale or not (repo / path).is_file() or
+                     (end is not None and path not in tracked(repo, end)) or
+                     blob(repo, end, path) != (repo / path).read_bytes())
+        if stale:
+            raise Stale(f"stale watched file: {path}")
 
     # A lock change alone must never authorize a different migration.
     # This includes the previously unaudited NH3SynthesisDeepTheory statement.
@@ -378,20 +469,21 @@ def check_audit(root, entries, kernel):
     for path in table["non_lean_files"]:
         phase_one(BASE, path)
 
+    graph = import_graph(root, upstream)
+    active = {key for key, entry in entries.items()
+              if entry["status"] == "proved" and entry["path"].startswith("FormalChem/")}
+    require(not active & moved, "upstream entry present in local catalog")
+    pending = active - rows.keys()
+    require(pre_audit or not pending, f"missing local audits: {sorted(pending)}")
+    dependencies = {key: closure(entries[key]["path"], graph) for key in active}
     origins = {row["audited_commit"] for row in original.values()}
     post = 0
     for key, row in rows.items():
         rev = row["audited_commit"]
         ancestor(root, rev, head)
-        votes = list(row["auditors"].values())
-        require(len(votes) == 2 and max(votes, key=VERDICTS.index) == row["verdict"],
-                f"invalid joint verdict: {key}")
-        names = declarations(row)
+        names = check_record(row)
         module = row["module"]
         paths = row["watched_files"]
-        require(paths and len(set(paths)) == len(paths) and
-                all(not Path(p).is_absolute() and ".." not in Path(p).parts for p in paths),
-                f"invalid watch set: {key}")
         transferred = key in TRANSFERRED
         if rev in origins:
             # Branch A. The audited blobs predate the split. Phase I always
@@ -408,16 +500,8 @@ def check_audit(root, entries, kernel):
                              row["audited_declarations"], fqns, root)
             else:
                 check_entry((core if key in moved else local)[key], module, names)
-            for path in paths:
-                remote, dest = phase_one(rev, path)
-                # A transferred entry's own (local) watched file is frozen through the
-                # pre-split commit and has left the working tree, so no working-tree
-                # comparison is made. Any upstream file it watches still exists and is
-                # checked normally against the chemlib pin.
-                if transferred and not remote:
-                    unchanged(remote, dest, first, research_source, False)
-                else:
-                    unchanged(remote, dest, up_first if remote else first)
+            watched = {phase_one(rev, path) for path in paths}
+            start, up_start = first, up_first
         else:
             # Branch B. A refreshed audit starts at its own commit and reads
             # the upstream revision from that commit, never the migration pin.
@@ -428,22 +512,38 @@ def check_audit(root, entries, kernel):
                 f"incomplete watch set: {key}")
             check_entry(catalog(rev)[key], module, names)
             up_rev = upstream_rev(blob(root, rev, MANIFEST))
-            for path in paths:
-                remote = path.startswith("Chemlib/")
-                if transferred and not remote:
-                    unchanged(remote, path, rev, research_source, False)
-                else:
-                    unchanged(remote, path, up_rev if remote else rev)
+            watched = {(p.startswith("Chemlib/"), p) for p in paths}
+            start, up_start = rev, up_rev
             post += 1
-        if key not in moved:
+        if transferred or key in moved:
+            # Frozen research files left the working tree. Only their upstream
+            # watches continue through the current dependency checkout.
+            for remote, path in watched:
+                if transferred and not remote:
+                    unchanged(False, path, start, research_source, False)
+                else:
+                    unchanged(remote, path, up_start if remote else start)
             if transferred:
-                # Verified against the frozen pre-split catalog, never the pruned
-                # working tree the entry has left.
                 check_entry(catalog(research_source)[key], module, names)
-            else:
-                if first:
-                    check_entry(catalog(head)[key], module, names)
-                check_entry(entries[key], module, names)
+            continue
+
+        require(key in entries, f"missing local entry: {key}")
+        watched.update((p.startswith("Chemlib/"), p) for p in dependencies.get(key, ()))
+        try:
+            for remote, path in sorted(watched):
+                unchanged(remote, path, up_start if remote else start)
+            if first:
+                check_entry(catalog(head)[key], module, names)
+            check_entry(entries[key], module, names)
+        except Stale:
+            if not pre_audit or key not in active:
+                raise
+            pending.add(key)
+    if pre_audit:
+        print(f"Pre-audit: {len(pending)} pending local entries")
+        for key in sorted(pending):
+            print(f"  {key}")
+        return
     research_count = len(TRANSFERRED & rows.keys())
     local_count = len(rows) - len(moved) - research_count
     print(f"Audit: {len(moved)} chemlib-transferred, {research_count} research-transferred, "

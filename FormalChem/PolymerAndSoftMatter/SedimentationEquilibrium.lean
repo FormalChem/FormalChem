@@ -145,6 +145,13 @@ theorem chemicalPotential_const (mu0 n0 kT dm g nref z : ℝ) (hn : 0 < n0) (hnr
   rw [Real.log_div hn.ne' hnref.ne']
   ring
 
+theorem profile_zero_flux_of_pos_temp (mu0 n0 kT dm g nref z : ℝ) (hn : 0 < n0)
+    (hnref : 0 < nref) (hkT : 0 < kT) :
+    deriv (profile n0 kT dm g) z + (dm * g / kT) * profile n0 kT dm g z = 0 ∧
+      chemicalPotential mu0 kT dm g nref z (profile n0 kT dm g z) =
+        mu0 + kT * Real.log (n0 / nref) :=
+  ⟨profile_zero_flux n0 kT dm g z, chemicalPotential_const mu0 n0 kT dm g nref z hn hnref hkT⟩
+
 theorem profile_decay {n0 kT dm g z₁ z₂ : ℝ} (hn : 0 < n0) (hdm : 0 < dm) (hg : 0 < g)
     (hkT : 0 < kT) (hz : z₁ < z₂) : profile n0 kT dm g z₂ < profile n0 kT dm g z₁ := by
   unfold profile

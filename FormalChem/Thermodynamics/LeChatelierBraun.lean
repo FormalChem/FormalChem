@@ -11,7 +11,7 @@ where `M` is the Hessian at the equilibrium. Positive definiteness is the local
 stability hypothesis on the independent coordinates. Strict convexity alone
 can allow zero curvature at a point.
 
-**stage2_catalog_fix (CAT-THERMO-008, KT3).** For imposed primary displacement,
+For imposed primary displacement,
 relaxation at fixed secondary force reduces the primary stiffness from `A` to
 `S = A - B D⁻¹ Bᵀ`. For imposed primary force it increases the susceptibility
 from `A⁻¹` to `S⁻¹`. The constrained experiment fixes the secondary displacement.

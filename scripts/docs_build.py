@@ -27,6 +27,7 @@ Markdown files that carry a block, and it does not touch `formalization.yaml`.
 from __future__ import annotations
 
 import argparse
+from functools import cached_property
 import posixpath
 import re
 import sys
@@ -406,9 +407,13 @@ def render_domain_summary(reg: Registry, domain: str, lang: str) -> str:
 LEDGER_SUFFIXES = ("Assumptions", "Hypotheses", "Premise", "Regularity")
 LEDGER_BASE = ".lake/packages/chemlib/Chemlib/Foundations/Premises.lean"
 
-_STRUCTURE = re.compile(r"^(\s*)structure\s+([A-Za-z_][\w'.]*)")
+_STRUCTURE = re.compile(
+    r"^(?P<indent>[ \t]*)(?:@\[(?:[^\[\]]|\[[^\]]*\])*\]\s*)*"
+    r"(?:(?P<visibility>private|protected|public)\s+)?"
+    r"(?:(?:noncomputable|unsafe|nonrec)\s+)*structure\s+(?P<name>[A-Za-z_][\w'.]*)(?P<header>.*)",
+    re.M)
 _NAMESPACE = re.compile(r"^namespace\s+([\w.]+)\s*$")
-_SECTION = re.compile(r"^section(?:\s+[\w.]+)?\s*$")
+_SECTION = re.compile(r"^(?:noncomputable\s+)?section(?:\s+[\w.]+)?\s*$")
 _END = re.compile(r"^end(?:\s+[\w.]+)?\s*$")
 _FIELD = re.compile(
     r"^\s*([\w'?]+)"
@@ -455,39 +460,40 @@ class Structures:
 
     def __init__(self) -> None:
         self.rows: list[dict] = []
+        self._parents = {}
         for path in sorted((ROOT / "FormalChem").rglob("*.lean")):
-            self.rows.extend(self._scan(path))
-        # The shared premise base is not suffix-matched, because it usually
-        # carries the parent structures themselves; its field counts are what a
-        # child inherits, so they are scanned without the suffix filter.
-        base = ROOT / LEDGER_BASE
-        base_rows = self._scan(base, suffix_only=False)
-        for row in base_rows:
+            for row in self._scan(path, suffix_only=False):
+                self._parents[row["fqn"]] = row
+                if row["name"].endswith(LEDGER_SUFFIXES):
+                    self.rows.append(row)
+        for row in self._scan(ROOT / LEDGER_BASE, suffix_only=False):
             row["from_base"] = True
-        self.base = {row["fqn"]: row["nfields"] for row in base_rows}
-        # `extends` names a parent by its short name, and many domains declare
-        # a structure called `ModelAssumptions`, so candidates are indexed by
-        # name and resolved per domain first.
-        self._by_short: dict[str, list[dict]] = {}
-        for row in base_rows + self.rows:
-            self._by_short.setdefault(row["name"], []).append(row)
+            self._parents[row["fqn"]] = row
 
-    def _resolve(self, parent: str, domain: str) -> dict | None:
-        short = parent.rsplit(".", 1)[-1]
-        candidates = self._by_short.get(short, [])
-        for row in candidates:
-            if row["domain"] == domain and row.get("from_base"):
+    @cached_property
+    def witnesses(self):
+        return find_witnesses(self)
+
+    def _resolve(self, parent: str, child: str) -> dict | None:
+        # Resolve relative names in enclosing namespaces before consulting
+        # the opened Premises namespace. Never guess by domain or suffix.
+        prefix = child.rpartition(".")[0]
+        while prefix:
+            if row := self._parents.get(prefix + "." + parent):
                 return row
-        for row in candidates:
-            if row["domain"] == domain:
-                return row
-        return candidates[0] if len(candidates) == 1 else None
+            prefix = prefix.rpartition(".")[0]
+        return (self._parents.get(parent.removeprefix("_root_.")) or
+                self._parents.get("Chemlib.Foundations.Premises." + parent))
 
     @staticmethod
     def _scan(path: Path, suffix_only: bool = True) -> list[dict]:
         relative = path.relative_to(ROOT).as_posix()
-        domain = path.relative_to(ROOT / "FormalChem").parts[0] if suffix_only else "Foundations"
-        lines = strip_comments(path.read_text(encoding="utf-8")).splitlines()
+        domain = relative.split("/")[1] if relative.startswith("FormalChem/") else "Foundations"
+        code = strip_comments(path.read_text(encoding="utf-8"))
+        lines = code.splitlines()
+        # Match whole prefixes so a private modifier on its own line is not lost.
+        headers = {code.count("\n", 0, m.start("name")): m for m in _STRUCTURE.finditer(code)
+                   if m["visibility"] != "private"}
         found: list[dict] = []
         # `section ... end` blocks and `namespace ... end` blocks nest, so a
         # plain counter mislabels structures: the stack records each opener and
@@ -510,13 +516,12 @@ class Structures:
                     stack.pop()
                 index += 1
                 continue
-            match = _STRUCTURE.match(line)
-            if match:
-                indent, name = len(match.group(1)), match.group(2)
+            if match := headers.get(index):
+                indent, name = len(match["indent"]), match["name"]
                 if name.endswith(LEDGER_SUFFIXES) or not suffix_only:
                     namespaces = [part for entry in stack for part in entry]
                     found.append(Structures._record(
-                        line[match.end():], indent, name, lines, index,
+                        match["header"], indent, name, lines, index,
                         namespaces, domain, relative))
             index += 1
         return found
@@ -544,17 +549,21 @@ class Structures:
                 match = _FIELD.match(line)
                 if match:
                     fields.append((match.group(1), match.group(2).strip()))
-        propositional = [t == "Prop" or t.endswith(" Prop") for _n, t in fields]
-        kind = "prop" if fields and all(propositional) else "data"
-        # `extends` may continue onto following lines before `where`.
-        clause = header
-        cursor = start + 1
-        while ("where" not in clause and cursor < len(lines)
-               and lines[cursor].startswith(" ")):
-            clause += " " + lines[cursor]
-            cursor += 1
-        extends = re.search(r"\bextends\b(.*?)(?:\s+where\b|$)", clause)
-        parents = [parent.strip() for parent in extends.group(1).split(",")] if extends else []
+        clause = " ".join([header, *block]).partition("where")[0]
+        # Strip parameter groups before reading the result sort or the
+        # head of each (possibly named and parameterized) parent.
+        while True:
+            flat = re.sub(r"\([^()]*\)|\[[^\[\]]*\]|\{[^{}]*\}", " ", clause)
+            if flat == clause:
+                break
+            clause = flat
+        kind = "prop" if re.search(r":\s*Prop\b", clause.partition("extends")[0]) else "data"
+        parents = []
+        if "extends" in clause:
+            for item in clause.split("extends", 1)[1].split(","):
+                match = re.match(r"\s*(?:\w+\s*:\s*)?([\w'.]+)", item)
+                if match:
+                    parents.append(match[1])
         return {
             "fqn": ".".join(namespaces + [name]),
             "name": name,
@@ -577,16 +586,12 @@ class Structures:
         """
         total = 0
         for parent in row["extends"]:
-            short = parent.rsplit(".", 1)[-1]
-            if short in seen:
-                continue
-            parent_row = self._resolve(parent, row["domain"])
-            if parent_row is None:
-                total += self.base.get(short, 0)
+            parent_row = self._resolve(parent, row["fqn"])
+            if parent_row is None or parent_row["fqn"] in seen:
                 continue
             if parent_row.get("from_base"):
                 total += parent_row["nfields"]
-            total += self.inherited(parent_row, seen | {short})
+            total += self.inherited(parent_row, seen | {parent_row["fqn"]})
         return total
 
     def in_domain(self, domain: str) -> list[dict]:
@@ -595,6 +600,145 @@ class Structures:
     @property
     def domains(self) -> list[str]:
         return sorted({row["domain"] for row in self.rows})
+
+
+# Skip single-line let bindings in the result type before looking for the proof.
+_DECLARATION = re.compile(
+    r"^(?:public\s+)?(?:noncomputable\s+)?(?:theorem|lemma|def)\s+([\w'.]+)\s*:(?!=)\s*"
+    r"(?:let\s+[^\n]*\n\s*)*", re.M)
+_RESULT_TOKEN = re.compile(r":=|->|=>|[\w'.]+|\S")
+
+
+def result_type(code, start):
+    """Group arguments so named parameters and nested arrows stay inside their type."""
+    groups = [[]]
+    for match in _RESULT_TOKEN.finditer(code, start):
+        token = match[0]
+        if len(groups) == 1 and token in (":=", "where"):
+            return groups[0]
+        if token in ("(", "[", "{", "⟨"):
+            groups.append([])
+        elif token in (")", "]", "}", "⟩"):
+            if len(groups) == 1:
+                break
+            inner = groups.pop()
+            # Only parentheses can group an entire result type.
+            groups[-1].append(tuple(inner) if token == ")" else ())
+        else:
+            groups[-1].append(token)
+    return []
+
+
+def ungroup(tokens):
+    while len(tokens) == 1 and isinstance(tokens[0], tuple):
+        tokens = tokens[0]
+    return tokens
+
+
+def structure_application(tokens, names):
+    """The structure must be the type constructor, not an argument or operand."""
+    tokens = ungroup(tokens)
+    return bool(tokens) and tokens[0] in names and all(
+        isinstance(arg, tuple) or re.fullmatch(r"[\w'.]+|[!⊤⊥]", arg) for arg in tokens[1:])
+
+
+def witness_result(tokens, names, pos_reals=frozenset()):
+    """Recognize a constructed value, an inhabited type or an existential witness."""
+    if isinstance(tokens, str):
+        tokens = result_type(tokens + " :=", 0)
+    if isinstance(names, str):
+        names = {names}
+    tokens = ungroup(tokens)
+    if not tokens:
+        return False
+    head = tokens[0]
+    if head == "Exists" and len(tokens) == 2:
+        tokens = ungroup(tokens[1:])
+        if not tokens or tokens[0] != "fun":
+            return False
+    separator = "=>" if head == "Exists" else ","
+    if head in ("∃", "∀", "Exists") and separator in tokens:
+        end = tokens.index(separator)
+        binders = tokens[1:end]
+        if not all(isinstance(b, tuple) for b in binders):
+            binders = [binders]
+        bound = pos_reals
+        for binder in binders:
+            if head != "∀":
+                if ":" in binder and structure_application(binder[binder.index(":") + 1:], names):
+                    return True
+                continue
+            if ":" not in binder:
+                return False
+            colon = binder.index(":")
+            domain = ungroup(binder[colon + 1:])
+            if len(domain) != 1 or domain[0] not in {"ℝ", "Real", "ℕ", "Nat", "ℤ", "Int"}:
+                return False
+            variables = frozenset(binder[:colon])
+            bound = bound - variables
+            if domain[0] in ("ℝ", "Real"):
+                bound |= variables
+        return witness_result(tokens[end + 1:], names, bound)
+    # Reject arbitrary conditional witnesses (`False → Nonempty M`, `Nonempty M → Nonempty M`);
+    # only allow a strictly positive real domain guard `0 < x` for an outer `∀ x : ℝ`.
+    for i, token in enumerate(tokens):
+        if token in ("→", "->"):
+            lhs = ungroup(tokens[:i])
+            if len(lhs) == 3 and lhs[0] == "0" and lhs[1] == "<" and lhs[2] in pos_reals:
+                return witness_result(tokens[i + 1:], names, pos_reals)
+            return False
+        if token in ("∃", "∀"):
+            break
+        if token in ("↔", "∨", "⟷"):
+            return False
+    if "∧" in tokens:
+        i = tokens.index("∧")
+        return witness_result(tokens[:i], names, pos_reals) or witness_result(tokens[i + 1:], names, pos_reals)
+    if head == "Nonempty" and len(tokens) == 2:
+        return structure_application(tokens[1:], names)
+    return structure_application(tokens, names)
+
+
+def find_witnesses(structures=None) -> dict[str, str]:
+    """Select one public candidate per structure. Lean checks its full type and owner."""
+    if structures is None:
+        structures = Structures()
+    by_file = {}
+    for row in structures.rows:
+        by_file.setdefault(row["file"], []).append(row)
+    found = {}
+    for path, rows in by_file.items():
+        code = strip_comments((ROOT / path).read_text(encoding="utf-8"))
+        stack = []
+        offset = 0
+        for line in code.splitlines(keepends=True):
+            if ns := _NAMESPACE.match(line):
+                stack.append(ns[1])
+            elif _SECTION.match(line):
+                stack.append("")
+            elif _END.match(line) and stack:
+                stack.pop()
+            elif decl := _DECLARATION.match(code, offset):
+                name = decl[1]
+                if name.startswith("_root_."):
+                    name = name.removeprefix("_root_.")
+                else:
+                    name = ".".join(filter(None, [*stack, name]))
+                result = result_type(code, decl.end())
+                for row in rows:
+                    target = row["fqn"]
+                    namespace = ".".join(filter(None, stack))
+                    names = {target, "_root_." + target}
+                    while namespace:
+                        if target.startswith(namespace + "."):
+                            names.add(target[len(namespace) + 1:])
+                        namespace = namespace.rpartition(".")[0]
+                    # Prefer named witnesses over earlier generic constructions.
+                    if (target not in found or name.endswith(("_nonempty", "_witness"))) and \
+                            witness_result(result, names):
+                        found[target] = name
+            offset += len(line)
+    return found
 
 
 def structure_key(cell: str) -> str:
@@ -615,87 +759,96 @@ def ledger_counts(structures: Structures) -> dict[str, tuple[int, int, int]]:
 
 def render_ledger_summary(structures: Structures, lang: str, previous: str,
                           problems: list[str]) -> str:
-    """Refresh the columns the extraction reproduces; keep the judged ones.
-
-    Structures, modules and local fields are recomputed from `FormalChem`.
-    The propositional split, the inherited fields, the shared-base migrations
-    and the witnessed counts need elaboration or per-declaration judgement, so
-    they are carried over from the previous body, keyed by domain.
-    """
-    kept: dict[str, list[str]] = {}
-    total_kept: list[str] = []
-    for line in previous.splitlines():
-        cells = split_row(line)
-        if len(cells) < 9:
-            continue
-        if cells[0].startswith("**"):
-            total_kept = cells[4:]
-        else:
-            kept[cells[0].strip("`")] = cells[4:]
     headers = (label(lang, "Domain", "域"), label(lang, "Structures", "结构体"),
                label(lang, "Modules", "模块"), label(lang, "Local fields", "本地字段"),
                label(lang, "Inherited fields", "继承字段"), "data", "prop",
                label(lang, "Shared-base migrations", "共享底座迁移"),
                label(lang, "Witnessed structures", "有见证的结构体"))
     lines = ["| " + " | ".join(headers) + " |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
-    counts = ledger_counts(structures)
-    totals = [0, 0, 0]
-    for domain in sorted(counts):
-        rows, modules, fields = counts[domain]
-        totals[0] += rows
-        totals[1] += modules
-        totals[2] += fields
-        rest = kept.get(domain)
-        if rest is None:
-            problems.append(f"ledger summary: no judged columns for `{domain}`; "
-                            f"add the row by hand")
-            rest = ["—", "—", "—", "—", "—"]
-        lines.append(f"| `{domain}` | {number(rows)} | {number(modules)} | "
-                     f"{number(fields)} | " + " | ".join(rest) + " |")
+    by_domain = ledger_counts(structures)
+
+    def counts(rows, totals):
+        inherited = [structures.inherited(row) for row in rows]
+        witnessed = sum(row["fqn"] in structures.witnesses for row in rows)
+        values = [*totals, sum(inherited), sum(row["kind"] == "data" for row in rows),
+                  sum(row["kind"] == "prop" for row in rows), sum(n > 0 for n in inherited)]
+        return [*map(number, values), f"{witnessed}/{len(rows)}"]
+
+    for domain, totals in by_domain.items():
+        values = counts(structures.in_domain(domain), totals)
+        lines.append(f"| `{domain}` | " + " | ".join(values) + " |")
     total = label(lang, "**Total**", "**合计**")
-    rest = total_kept or ["—", "—", "—", "—", "—"]
-    lines.append(f"| {total} | **{number(totals[0])}** | **{number(totals[1])}** | "
-                 f"**{number(totals[2])}** | " + " | ".join(rest) + " |")
+    values = counts(structures.rows, map(sum, zip(*by_domain.values())))
+    lines.append(f"| {total} | " + " | ".join(f"**{v}**" for v in values) + " |")
     return "\n".join(lines)
 
 
 def render_ledger_table(structures: Structures, domain: str, lang: str,
-                        previous: str, problems: list[str]) -> str:
-    """Refresh a domain's per-structure rows, keeping the judged columns.
-
-    The row key is the qualified structure name. Line, `extends` and the local
-    field count are recomputed; the kind, tier, applicability, registered
-    declarations, falsification and validity window are carried over, and a
-    structure with no carried row is reported rather than invented.
-    """
-    kept: dict[str, list[str]] = {}
-    for line in previous.splitlines():
-        cells = split_row(line)
-        if len(cells) >= 11 and cells[1].startswith("`"):
-            kept[structure_key(cells[1])] = cells[2:3] + cells[6:11]
+                        previous: str, problems: list[str], reg: Registry | None = None) -> str:
+    """Preserve judged cells and refresh the source and registry columns."""
     headers = (label(lang, "#", "#"),
                label(lang, "Structure (FQN)", "结构体（全名）"),
                label(lang, "Kind", "类型"), label(lang, "Line", "行号"),
                label(lang, "Extends", "继承"), label(lang, "Fields", "字段"),
-               label(lang, "Tier", "档位"), label(lang, "Applicability", "适用范围"),
+               label(lang, "Witness", "见证"), label(lang, "Tier", "档位"), label(lang, "Applicability", "适用范围"),
                label(lang, "Registered module declarations", "登记模块声明"),
                label(lang, "Falsification", "被违反时"),
                label(lang, "Validity window", "适用范围窗口"))
     rows = sorted(structures.in_domain(domain), key=lambda row: (row["file"], row["line"]))
-    lines = ["| " + " | ".join(headers) + " |"]
-    lines.append("|---:|---|---|---:|---|---|---|---|---|---|---|")
+    expected = {row["fqn"] for row in rows}
+    kept = {}
+    lines = previous.strip().splitlines()
+    if len(lines) < 2 or tuple(split_row(lines[0])) not in (headers, headers[:6] + headers[7:]):
+        problems.append(f"ledger {domain}: invalid header")
+        return previous
+    width = len(split_row(lines[0]))
+    separator = lines[1].strip().strip("|").split("|")
+    if len(separator) != width or not all(re.fullmatch(r":?-+:?", c.strip()) for c in separator):
+        problems.append(f"ledger {domain}: invalid column separator")
+        return previous
+    for line in lines[2:]:
+        cells = split_row(line)
+        if len(cells) != width or not cells[1].startswith("`"):
+            problems.append(f"ledger {domain}: invalid row, expected {width} columns")
+            continue
+        key = structure_key(cells[1])
+        if key not in expected or key in kept:
+            problems.append(f"ledger {domain}: unexpected or duplicate FQN {key}")
+            continue
+        if width == 11:
+            # Legacy rows retained the witness but lost the validity window.
+            if cells[6] not in {"✓", "—", "✗"}:
+                problems.append(f"ledger {domain}: ambiguous legacy row {key}")
+                continue
+            cells.append("—")
+        kept[key] = cells
+    missing = expected - kept.keys()
+    if missing:
+        problems.append(f"ledger {domain}: missing rows {sorted(missing)}")
+        return previous
+
+    declarations = {}
+    for entry in (reg or Registry()).entries:
+        for group in entry.get("verified_declarations", []):
+            declarations.setdefault(group["module"], []).extend(group["declarations"])
+    lines = ["| " + " | ".join(headers) + " |", "|---:|---|---|---:|---|---|---|---|---|---|---|---|"]
     for index, row in enumerate(rows, start=1):
+        key = row["fqn"]
         names = row["field_names"]
         fields = f"{row['nfields']} · " + ", ".join(f"`{name}`" for name in names[:3])
         extends = ", ".join(f"`{parent}`" for parent in row["extends"]) or "—"
-        rest = kept.get(row["fqn"])
-        if rest is None:
-            problems.append(f"ledger {domain}: no judged columns for `{row['fqn']}`; "
-                            f"add the row by hand")
-            rest = ["—", "—", "—", "—", "—", "—"]
-        lines.append(f"| {index} | `{row['fqn']}` | " + " | ".join(rest[:1]) +
-                     f" | {row['line']} | {extends} | {fields} | " +
-                     " | ".join(rest[1:]) + " |")
+        witness = "✓" if key in structures.witnesses else "—"
+        if witness == "—":
+            problems.append(f"ledger {domain}: missing public witness for {key}")
+        module = row["file"].removesuffix(".lean").replace("/", ".")
+        decls = declarations.get(module, [])
+        registered = ", ".join(f"`{name}`" for name in decls[:3]) or "—"
+        if len(decls) > 3:
+            registered += f" (+{len(decls) - 3} more)"
+        cells = kept[key]
+        cells[:7] = [str(index), f"`{key}`", f"`{row['kind']}`", str(row["line"]), extends, fields, witness]
+        cells[9] = registered
+        lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 
@@ -783,7 +936,7 @@ def render(name: str, reg: Registry, lang: str, previous: str,
         return render_ledger_summary(structures(), lang, previous, problems)
     if name.startswith("ledger-table:"):
         return render_ledger_table(structures(), name.split(":", 1)[1], lang,
-                                   previous, problems)
+                                   previous, problems, reg)
     if name == "badges":
         return render_badges(reg, lang)
     if name == "stats":
@@ -916,6 +1069,7 @@ def build(check: bool) -> int:
             continue
 
         known = allowed(reg)
+        problems_before = len(problems)
         rebuilt = text
         for name, body, start, end in reversed(blocks):
             if name not in known:
@@ -923,7 +1077,7 @@ def build(check: bool) -> int:
             replacement = render(name, reg, lang, body, problems)
             marker = f"<!-- generated:{name}:begin -->\n{replacement}\n<!-- generated:{name}:end -->"
             rebuilt = rebuilt[:start] + marker + rebuilt[end:]
-        if rebuilt == text:
+        if rebuilt == text or (not check and len(problems) != problems_before):
             continue
         if check:
             stale += 1

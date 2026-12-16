@@ -10,9 +10,9 @@ Two hard spheres of radius `R` exclude ideal depletant centers from spheres of r
 `p`, the free-energy change is `-p` times this volume, relative to separated colloids.
 The physical domain is `2 * R ≤ r`, where `r` is the center distance.
 
-stage2_catalog_fix (CAT-POLY-018, KT2): Within the attraction range, the potential well
-depth is strictly increasing in depletant concentration; equivalently, the signed
-attractive potential is strictly decreasing in depletant concentration.
+Within the attraction range, the potential well depth is strictly increasing in depletant
+concentration; equivalently, the signed attractive potential is strictly decreasing in
+depletant concentration.
 
 Reference: S. Asakura and F. Oosawa, “On interaction between two bodies immersed in a
 solution of macromolecules”, J. Chem. Phys. 22 (1954), 1255–1256.

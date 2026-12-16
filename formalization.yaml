@@ -131,6 +131,7 @@ entries:
           - FormalChem.Thermodynamics.StoichiometryBridge.openSystem_full_element_conservation_on_compatClass
           - FormalChem.Thermodynamics.StoichiometryBridge.internal_conservation_of_closed_reservoir_and_electron
 
+          - FormalChem.Thermodynamics.StoichiometryBridge.openStoichiometry_conservation_witness
   - id: M2-LiebYngvason
     title: "Lieb–Yngvason axiomatic adiabatic entropy representation and affine uniqueness"
     domain: Thermodynamics
@@ -619,6 +620,7 @@ entries:
           - FormalChem.OrganicAndInorganic.CoordinationChemistry.eighteen_electron
           - FormalChem.OrganicAndInorganic.CoordinationChemistry.no_eighteen_of_odd
 
+          - FormalChem.OrganicAndInorganic.CoordinationChemistry.crossover_exists_iff
   - id: M4-W1-SolubilityProductPrecipitation
     title: "Solubility product equilibria, general common-ion convexity and selective precipitation criteria"
     domain: AnalyticalChemistry
@@ -795,6 +797,7 @@ entries:
           - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.gibbs_nonneg
           - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.modelAssumptions_nonempty
 
+          - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.profile_zero_flux_of_pos_temp
   - id: M4-W3-RigidRotor
     title: "Rigid rotor partition function, symmetry number and rotational heat capacity"
     domain: StatisticalMechanics
@@ -1392,6 +1395,7 @@ entries:
           - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.localMin_of_minimizing_sequence
           - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.modelAssumptions_nonempty
 
+          - FormalChem.ComputationalChemistry.MolecularMechanicsForceField.diatomic_modelAssumptions_witness
   - id: M4-W6-CellEfficiency
     title: "Voltage, faradaic and energy efficiency of electrochemical cells"
     domain: Electrochemistry
@@ -2831,6 +2835,7 @@ entries:
           - FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.comKineticEnergy_pos
           - FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.modelAssumptions_nonempty
 
+          - FormalChem.NuclearAndRadiochemistry.ReactionQValueThreshold.nonrelativistic_exothermic_witness
   - id: M4-W4-CurtinHammettPrinciple
     title: "Curtin-Hammett principle: conformational pre-equilibrium and product ratio"
     domain: OrganicAndInorganic
@@ -3019,6 +3024,7 @@ entries:
           - FormalChem.AnalyticalChemistry.CoulometricAnalysis.positive_background_bias
           - FormalChem.AnalyticalChemistry.CoulometricAnalysis.modelAssumptions_nonempty
 
+          - FormalChem.AnalyticalChemistry.CoulometricAnalysis.apparentAmount_gt_of_pos_background
   - id: M4-W11-EnergyChargeCoupling
     title: "Adenylate energy charge and thermodynamic coupling"
     domain: Biochemistry
@@ -3968,6 +3974,7 @@ entries:
           - FormalChem.ComputationalChemistry.GaussianIntegrals.boys_derivative
           - FormalChem.ComputationalChemistry.GaussianIntegrals.eri_horizontal_recurrences
 
+          - FormalChem.ComputationalChemistry.GaussianIntegrals.modelAssumptions_nonempty
   - id: M4-W15-BetheWeizsackerMassFormula
     title: "The Bethe-Weizsacker semi-empirical mass formula and beta stability"
     domain: NuclearAndRadiochemistry
@@ -11542,6 +11549,8 @@ entries:
           - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.twoColorBandAssumptions_nonempty
           - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.beamAssumptions_nonempty
           - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.parityAssumptions_nonempty
+          - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.nontrivial_bandAssumptions_witness
+          - FormalChem.SpectroscopyAndPhotochemistry.TwoPhotonAbsorption.nontrivial_twoColorBandAssumptions_witness
   - id: M5-W36-TreeIsomorphism
     title: "Unrooted tree canonical forms and linear-work rooted AHU canonicalization"
     domain: Structure
@@ -11835,6 +11844,7 @@ entries:
           - FormalChem.Dynamics.HopfBifurcation.spatial_suspension_data
           - FormalChem.Dynamics.HopfBifurcation.spatial_suspension_attracting
           - FormalChem.Dynamics.HopfBifurcation.flowAssumptions_nonempty
+          - FormalChem.Dynamics.HopfBifurcation.modelAssumptions_nonempty
   - id: M5-W38-UniformElectronGas
     title: "Uniform electron gas and Dirac exchange energy"
     domain: QuantumChemistry
@@ -11891,3 +11901,168 @@ entries:
           - FormalChem.QuantumChemistry.UniformElectronGas.exchange_second_derivative
           - FormalChem.QuantumChemistry.UniformElectronGas.gaussian_secondVariation
           - FormalChem.QuantumChemistry.UniformElectronGas.gaussian_exchange_second_derivative
+  - id: M5-W38-UnitsBridge
+    title: "SI units to symbolic premises bridge"
+    domain: Foundations
+    kind: core_library
+    path: FormalChem/Foundations/UnitsBridge.lean
+    status: proved
+    axioms: standard_only
+    notes: "Instantiates Chemlib.Foundations.Premises records from exact 2019 SI definitions in Chemlib.Foundations.Units."
+    verified_declarations:
+      - module: FormalChem.Foundations.UnitsBridge
+        declarations:
+          - FormalChem.Foundations.UnitsBridge.gasConstantOfUnits_R
+          - FormalChem.Foundations.UnitsBridge.boltzmannConstantOfUnits_kB
+          - FormalChem.Foundations.UnitsBridge.faradayConstantOfUnits_F
+          - FormalChem.Foundations.UnitsBridge.planckConstantOfUnits_h
+          - FormalChem.Foundations.UnitsBridge.thermalStateOf_T
+          - FormalChem.Foundations.UnitsBridge.thermalStateOf_R
+          - FormalChem.Foundations.UnitsBridge.thermalStateOfQuantity_value
+          - FormalChem.Foundations.UnitsBridge.gasConstantOfUnits_eq_avogadro_mul_boltzmann
+          - FormalChem.Foundations.UnitsBridge.faradayConstantOfUnits_eq_avogadro_mul_elementaryCharge
+          - FormalChem.Foundations.UnitsBridge.molarEnergy_eq_avogadro_mul_molecularEnergy
+          - FormalChem.Foundations.UnitsBridge.gasConstant_dimension_sub_boltzmann
+  - id: M5-W38-VanDeemterDerivation
+    title: "Dispersion-mixture derivation of the van Deemter plate-height law"
+    domain: AnalyticalChemistry
+    kind: core_library
+    path: FormalChem/AnalyticalChemistry/VanDeemterDerivation.lean
+    status: proved
+    axioms: standard_only
+    notes: "Derives the van Deemter plate-height decomposition from finite path-ensemble variance, longitudinal diffusion, and mass-transfer relaxation."
+    verified_declarations:
+      - module: FormalChem.AnalyticalChemistry.VanDeemterDerivation
+        declarations:
+          - FormalChem.AnalyticalChemistry.VanDeemterDerivation.finite_law_of_total_variance
+          - FormalChem.AnalyticalChemistry.VanDeemterDerivation.meanLength_pos
+          - FormalChem.AnalyticalChemistry.VanDeemterDerivation.totalVariance_eq_decomposition
+          - FormalChem.AnalyticalChemistry.VanDeemterDerivation.plateHeight_eq_vanDeemter
+          - FormalChem.AnalyticalChemistry.VanDeemterDerivation.derived_plateHeight_min_attainable
+          - FormalChem.AnalyticalChemistry.VanDeemterDerivation.existsUnique_plateHeight_eq_hMin
+          - FormalChem.AnalyticalChemistry.VanDeemterDerivation.plateHeight_strictAntiOn_of_zero_massTransfer
+          - FormalChem.AnalyticalChemistry.VanDeemterDerivation.derived_plateHeight_strictAnti_of_zero_massTransfer
+          - FormalChem.AnalyticalChemistry.VanDeemterDerivation.dispersionMixture_nonempty
+  - id: M5-W38-ControlReactionBridge
+    title: "Exothermic CSTR reaction balances and inward-box interface"
+    domain: Composition
+    kind: core_library
+    path: FormalChem/Composition/ControlReactionBridge.lean
+    status: proved
+    axioms: standard_only
+    notes: "Rational-to-real exothermic CSTR balance interface certifying Arrhenius rate enclosures and inward-pointing box faces."
+    verified_declarations:
+      - module: FormalChem.Composition.ControlReactionBridge
+        declarations:
+          - FormalChem.Composition.ControlReactionBridge.cstrField_mass
+          - FormalChem.Composition.ControlReactionBridge.cstrField_thermal
+          - FormalChem.Composition.ControlReactionBridge.cstr_kinetics_hypotheses
+          - FormalChem.Composition.ControlReactionBridge.cstr_rate_enclosure
+          - FormalChem.Composition.ControlReactionBridge.cstr_box_faces_inward
+          - FormalChem.Composition.ControlReactionBridge.cstrReactionInterface_nonempty
+          - FormalChem.Composition.ControlReactionBridge.cstr_example_box_nonempty
+          - FormalChem.Composition.ControlReactionBridge.cstr_example_faces_inward
+  - id: M5-W38-ExperimentalFalsification
+    title: "Monotone interval-window forward envelopes and experimental falsification"
+    domain: Composition
+    kind: core_library
+    path: FormalChem/Composition/ExperimentalFalsification.lean
+    status: proved
+    axioms: standard_only
+    notes: "Interval-window deviation bounds, forward envelopes, continuous realizability, and falsification theorems for Arrhenius, Nernst, Langmuir, and Henry models."
+    verified_declarations:
+      - module: FormalChem.Composition.ExperimentalFalsification
+        declarations:
+          - FormalChem.Composition.ExperimentalFalsification.forward_envelope_of_bounds
+          - FormalChem.Composition.ExperimentalFalsification.falsification_of_outside_bounds
+          - FormalChem.Composition.ExperimentalFalsification.MonotoneWindow.forward
+          - FormalChem.Composition.ExperimentalFalsification.MonotoneWindow.falsification
+          - FormalChem.Composition.ExperimentalFalsification.AntitoneWindow.forward
+          - FormalChem.Composition.ExperimentalFalsification.AntitoneWindow.falsification
+          - FormalChem.Composition.ExperimentalFalsification.MonotoneWindow.realizable_of_continuous
+          - FormalChem.Composition.ExperimentalFalsification.AntitoneWindow.realizable_of_continuous
+          - FormalChem.Composition.ExperimentalFalsification.arrhenius_energy_forward
+          - FormalChem.Composition.ExperimentalFalsification.arrhenius_energy_falsification
+          - FormalChem.Composition.ExperimentalFalsification.arrhenius_temp_forward
+          - FormalChem.Composition.ExperimentalFalsification.arrhenius_temp_falsification
+          - FormalChem.Composition.ExperimentalFalsification.nernst_forward
+          - FormalChem.Composition.ExperimentalFalsification.nernst_falsification
+          - FormalChem.Composition.ExperimentalFalsification.langmuir_forward
+          - FormalChem.Composition.ExperimentalFalsification.langmuir_falsification
+          - FormalChem.Composition.ExperimentalFalsification.henryActivityWindow_assumptions_on_Icc
+          - FormalChem.Composition.ExperimentalFalsification.henry_equilibrium_forward
+          - FormalChem.Composition.ExperimentalFalsification.henry_equilibrium_falsification
+          - FormalChem.Composition.ExperimentalFalsification.langmuir_window_witness
+  - id: M5-W38-MicroMacroBridges
+    title: "Microscopic-to-macroscopic adsorption, detailed balance, and lattice-osmotic bridges"
+    domain: Composition
+    kind: core_library
+    path: FormalChem/Composition/MicroMacroBridges.lean
+    status: proved
+    axioms: standard_only
+    notes: "Connects Arrhenius kinetics to Boltzmann Langmuir occupancy, Eyring saddles to detailed balance, and Flory-Huggins lattice free energy to osmotic pressure and Henry constants."
+    verified_declarations:
+      - module: FormalChem.Composition.MicroMacroBridges
+        declarations:
+          - FormalChem.Composition.MicroMacroBridges.langmuir_kinetic_eq_singleSite_boltzmann
+          - FormalChem.Composition.MicroMacroBridges.monomial_exp_eq_exp_complexEnergy
+          - FormalChem.Composition.MicroMacroBridges.detailedBalance_of_stoichiometric_energies
+          - FormalChem.Composition.MicroMacroBridges.detailedBalance_of_eyring_saddle
+          - FormalChem.Composition.MicroMacroBridges.detailedBalance_boltz_of_unitComplexes
+          - FormalChem.Composition.MicroMacroBridges.finiteLattice_osmoticPressure_tendsto
+          - FormalChem.Composition.MicroMacroBridges.osmoticPressure_secondDeriv_zero
+          - FormalChem.Composition.MicroMacroBridges.osmoticPressure_taylor_remainder_bound
+          - FormalChem.Composition.MicroMacroBridges.solutePotential_eq_freeEnergy_add
+          - FormalChem.Composition.MicroMacroBridges.soluteExcessPotential_tendsto_zero
+          - FormalChem.Composition.MicroMacroBridges.henryConstant_of_lattice_excess
+  - id: M5-W38-GraphGroupAdditivity
+    title: "First-shell molecular-graph derivation of Benson group additivity"
+    domain: OrganicAndInorganic
+    kind: core_library
+    path: FormalChem/OrganicAndInorganic/GraphGroupAdditivity.lean
+    status: proved
+    axioms: standard_only
+    notes: "Derives isomorphism-invariant Benson group occurrence multisets and additive property estimates from labelled first coordination shells."
+    verified_declarations:
+      - module: FormalChem.OrganicAndInorganic.GraphGroupAdditivity
+        declarations:
+          - FormalChem.OrganicAndInorganic.GraphGroupAdditivity.firstShell_map_iso
+          - FormalChem.OrganicAndInorganic.GraphGroupAdditivity.vertexEnv_map_iso
+          - FormalChem.OrganicAndInorganic.GraphGroupAdditivity.estimate_eq_vertexSum
+          - FormalChem.OrganicAndInorganic.GraphGroupAdditivity.composition_eq_vertexSum
+          - FormalChem.OrganicAndInorganic.GraphGroupAdditivity.occurrences_perm_of_iso
+          - FormalChem.OrganicAndInorganic.GraphGroupAdditivity.estimate_eq_of_iso
+          - FormalChem.OrganicAndInorganic.GraphGroupAdditivity.composition_eq_of_iso
+  - id: M5-W38-HammettMicroscopic
+    title: "Electrostatic-perturbation derivation of the Hammett relation"
+    domain: OrganicAndInorganic
+    kind: core_library
+    path: FormalChem/OrganicAndInorganic/HammettMicroscopic.lean
+    status: proved
+    axioms: standard_only
+    notes: "Derives local and global Hammett linear free-energy relations from substituent electrostatic perturbation of activation barriers."
+    verified_declarations:
+      - module: FormalChem.OrganicAndInorganic.HammettMicroscopic
+        declarations:
+          - FormalChem.OrganicAndInorganic.HammettMicroscopic.eq_affine_of_constant_slope
+          - FormalChem.OrganicAndInorganic.HammettMicroscopic.hasDerivAt_log10_seriesRate_zero
+          - FormalChem.OrganicAndInorganic.HammettMicroscopic.hammett_of_electrostatic_perturbation
+          - FormalChem.OrganicAndInorganic.HammettMicroscopic.hammett_of_electrostatic_perturbation_SI
+  - id: M5-W38-PolanyiWigner
+    title: "Lattice event-count derivation of Polanyi-Wigner desorption kinetics"
+    domain: SurfaceAndCatalysis
+    kind: core_library
+    path: FormalChem/SurfaceAndCatalysis/PolanyiWigner.lean
+    status: proved
+    axioms: standard_only
+    notes: "Derives first-order site-balance and regular-lattice second-order recombinative Polanyi-Wigner desorption rates and TPD ODEs."
+    verified_declarations:
+      - module: FormalChem.SurfaceAndCatalysis.PolanyiWigner
+        declarations:
+          - FormalChem.SurfaceAndCatalysis.PolanyiWigner.multidentate_desorption_is_first_order
+          - FormalChem.SurfaceAndCatalysis.PolanyiWigner.discrete_multidentate_desorption_rate
+          - FormalChem.SurfaceAndCatalysis.PolanyiWigner.twice_card_edges_eq_coordination_mul_card
+          - FormalChem.SurfaceAndCatalysis.PolanyiWigner.recombinative_desorption_is_second_order
+          - FormalChem.SurfaceAndCatalysis.PolanyiWigner.eyring_firstOrder_rate_eq_gibbsRate
+          - FormalChem.SurfaceAndCatalysis.PolanyiWigner.recombinative_tpd_ode
+          - FormalChem.SurfaceAndCatalysis.PolanyiWigner.desorption_lattice_nonempty

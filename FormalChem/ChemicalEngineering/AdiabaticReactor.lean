@@ -12,9 +12,9 @@ density, constant species heat capacities, zero reaction heat-capacity change,
 and no shaft work or heat transfer. Stability refers to the slope criterion
 for the scalar thermal balance with positive thermal inertia.
 
-stage2_catalog_fix: KT1: with ΔHᵣ = products minus reactants and ΔCₚ = 0,
-T = T₀ − (ΔHᵣ/Cₚ,tot) X. KT3: for Cₚ,tot > 0, the rise increases strictly
-with X only for ΔHᵣ < 0, when T − T₀ = |ΔHᵣ| X / Cₚ,tot; ΔHᵣ > 0 gives cooling.
+With ΔHᵣ = products minus reactants and ΔCₚ = 0, the energy balance reads
+T = T₀ − (ΔHᵣ/Cₚ,tot) X. For Cₚ,tot > 0 the rise increases strictly with X only for
+ΔHᵣ < 0, when T − T₀ = |ΔHᵣ| X / Cₚ,tot; ΔHᵣ > 0 gives cooling.
 -/
 
 namespace FormalChem.ChemicalEngineering.AdiabaticReactor

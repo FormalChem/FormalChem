@@ -677,6 +677,51 @@ theorem twoColorBandAssumptions_nonempty :
   obtain ⟨B⟩ := bandAssumptions_nonempty
   exact ⟨q, ⟨⟨B, B.gap, B.gap_pos, B.separated⟩⟩⟩
 
+theorem nontrivial_bandAssumptions_witness :
+    ∃ B : BandAssumptions exampleLevels.model,
+      0 < B.density exampleLevels.model.center ∧ Continuous B.density ∧
+        HasCompactSupport B.density := by
+  let ρ : ℝ → ℝ := fun E => max 0 (1 - 4 * |E - 2|)
+  have hc : Continuous ρ := by unfold ρ; fun_prop
+  have hs : Function.support ρ ⊆ Set.Icc (7 / 4) (9 / 4) := by
+    intro E hE
+    have h : |E - 2| < 1 / 4 := by
+      by_contra! h
+      exact hE (max_eq_left (by linarith : 1 - 4 * |E - 2| ≤ 0))
+    obtain ⟨hl, hu⟩ := abs_lt.mp h
+    exact ⟨by linarith, by linarith⟩
+  have hk := HasCompactSupport.of_support_subset_isCompact isCompact_Icc hs
+  let B : BandAssumptions exampleLevels.model := {
+    density := ρ
+    nonneg := fun _ => le_max_left _ _
+    measurable_density := hc.measurable
+    integrable_density := hc.integrable_of_hasCompactSupport hk
+    continuous_center := hc.continuousAt
+    bound := 1
+    bounded := fun E => max_le zero_le_one (sub_le_self _ (by positivity))
+    gap := 1 / 4
+    gap_pos := by norm_num
+    separated := by
+      intro E hE m
+      obtain ⟨hl, hu⟩ := hs hE
+      by_contra! h
+      obtain ⟨h₁, h₂⟩ := abs_lt.mp h
+      fin_cases m <;>
+        norm_num [ModelAssumptions.outer, ThreeLevelAssumptions.model, exampleLevels] at h₁ h₂ <;>
+        linarith }
+  refine ⟨B, ?_, hc, hk⟩
+  norm_num [B, ρ, ModelAssumptions.center, ThreeLevelAssumptions.model, exampleLevels]
+
+theorem nontrivial_twoColorBandAssumptions_witness :
+    ∃ (q : SecondColorAssumptions exampleLevels.model)
+      (B : TwoColorBandAssumptions exampleLevels.model q),
+      0 < B.density exampleLevels.model.center ∧ Continuous B.density ∧
+        HasCompactSupport B.density := by
+  obtain ⟨B, hpos, hc, hk⟩ := nontrivial_bandAssumptions_witness
+  let q : SecondColorAssumptions exampleLevels.model :=
+    ⟨exampleLevels.model.enter, exampleLevels.model.leave, exampleLevels.model.virtual⟩
+  exact ⟨q, ⟨B, B.gap, B.gap_pos, B.separated⟩, hpos, hc, hk⟩
+
 theorem beamAssumptions_nonempty : Nonempty BeamAssumptions :=
   ⟨⟨1, 1, zero_lt_one, zero_lt_one⟩⟩
 
