@@ -3,7 +3,7 @@
 *本页为英文页的中文镜像，条目一一对应；英文页为准。*
 
 
-本页记录 `FormalChem` 中每一个承载前提的结构体：它假设了什么、其所属模块登记了哪些声明、该假设在多大范围内成立、以及被违反时哪些结论失效。覆盖 20 个域、`FormalChem` **385 个模块中 228 个声明了前提结构体的模块里的 245 个结构体**（1,811 个基线字段：1,705 个本地显式字段 + 106 个继承自上游 `Chemlib/Foundations/Premises.lean` 共享前提底座的字段），全部 **245/245（100.0%）** 具备同文件公开零参数可满足性见证，**89/228（39.0%）** 个含前提模块带有结构化的 `## ModelAssumptions` 文档串小节。
+本页记录 `FormalChem` 中每一个承载前提的结构体：它假设了什么、其所属模块登记了哪些声明、该假设在多大范围内成立、以及被违反时哪些结论失效。覆盖 20 个域、`FormalChem` **387 个模块中 230 个声明了前提结构体的模块里的 247 个结构体**（1,852 个字段：1,746 个本地显式字段 + 106 个继承自上游 `Chemlib/Foundations/Premises.lean` 共享前提底座的字段），全部 **247/247（100.0%）** 具备同文件公开零参数可满足性见证，**91/230（39.6%）** 个含前提模块带有结构化的 `## ModelAssumptions` 文档串小节。
 
 域目录回答"每个域证了什么"；本页回答"这些结论在什么前提下成立、这些前提有多强"。两页互相链接，不互相复制。
 
@@ -37,11 +37,11 @@
 | 量纲常数 | `Foundations/Units.lean`（既有） | `Dimension`、`Quantity d`、`gasConstant`、`boltzmannConstant`、`faradayConstant`、`planckConstant`，以及它们的取值恒等式与正性定理 | 定义量纲、数值与常数之间的恒等式 |
 | 单位–前提桥接 | `Foundations/UnitsBridge.lean`（已启用） | `gasConstantOfUnits`、`boltzmannConstantOfUnits`、`faradayConstantOfUnits`、`planckConstantOfUnits`、`thermalStateOf`、`thermalStateOfQuantity` 及 SI 恒等式与量纲定理 | 在不改动既有定理签名的前提下，以 2019 SI 精确值实例化符号前提记录 |
 
-共享底座刻意**不**使用 `Quantity`：把继承字段计入后，1,811 个基线字段（1,705 个本地显式字段 + 106 个共享前提底座继承字段）中有 476 个的类型就是 `ℝ`（423 个本地字段 + 53 个经共享底座继承的字段），改动它们会改变每一条提及该字段的定理陈述。两种记录之间的一致性已由 `FormalChem/Foundations/UnitsBridge.lean` 在代码中机械桥接，并在账目（§4 域表的 `继承` 列、§6 迁移登记表的 `底座` 列）中记录。
+共享底座刻意**不**使用 `Quantity`：把继承字段计入后，1,852 个字段（1,746 个本地显式字段 + 106 个共享前提底座继承字段）中有 482 个的类型就是 `ℝ`（429 个本地字段 + 53 个经共享底座继承的字段），改动它们会改变每一条提及该字段的定理陈述。两种记录之间的一致性已由 `FormalChem/Foundations/UnitsBridge.lean` 与 `FormalChem/Foundations/DimensionalChains.lean` 在代码中机械桥接，并在账目（§4 域表的 `继承` 列、§6 迁移登记表的 `底座` 列）中记录。
 
 ### 1.3 互操作参考：`leanprover-community/physlib`
 
-`physlib` 只作为**互操作参考，不作为构建依赖**。`Chemlib/Foundations/Units.lean` 自足；引入外部库会让 385 个模块耦合到外部发布节奏与实例解析行为上。命名对应关系（量纲名、常数名、正性引理名）记录在适用条件文字中，使未来的对齐只是机械改名，而不是重新推导。
+`physlib` 只作为**互操作参考，不作为构建依赖**。`Chemlib/Foundations/Units.lean` 自足；引入外部库会让 387 个模块耦合到外部发布节奏与实例解析行为上。命名对应关系（量纲名、常数名、正性引理名）记录在适用条件文字中，使未来的对齐只是机械改名，而不是重新推导。
 
 ### 1.4 实验证伪接口
 
@@ -62,7 +62,7 @@
 3. 显式字段是块内最小缩进处、其顶层 `:` 把名称（可带绑定组）与类型分开的行；经 `extends` 继承的字段不计；
 4. 追踪命名空间，使嵌套结构体获得完整限定名。
 
-该协议复现 **228 个模块中的 245 个结构体、1,811 个基线字段（1,705 个本地显式字段 + 106 个共享前提底座继承字段）**，各域合计见 §2。另做两项一致性校验。第一，对 31 个继承共享前提底座的结构体，其本地字段数与继承字段数之和与该结构体记录的字段基线逐一相等，全库合计核对为 1,705 个本地字段 + 106 个继承字段 = 1,811。第二，38 个 `extends` 声明（31 个继承自 `Chemlib/Foundations/Premises.lean`，7 个继承自本地或上游库内记录）是唯一在子结构体处计数的情形；其余 207 个非继承结构体完全按其自身 `where` 块计数。1,811 个字段中（含 `Chemlib/Foundations/Premises.lean` 的 106 个继承字段），**553（30.5%）为形如 `0 < x` 的正性字段**（500 个本地字段加上 53 个继承正性字段），8 个为求和归一化字段（`∑ xᵢ = 1` 或其加权形式），25 个为正则性或正定性字段（`Continuous`、`ContDiff`、`Differentiable`、`Measurable`、`Integrable`、`Lipschitz`、凸性、`PosDef`、`IsHermitian`、`Orthonormal`、`LinearIndependent` 等），**476（26.3%）的类型为 `ℝ`**（423 个本地字段 + 53 个共享前提底座继承字段）。上述分类按字段类型的首个谓词计，各分类之间不互斥。
+该协议复现 **230 个模块中的 247 个结构体、1,852 个字段（1,746 个本地显式字段 + 106 个共享前提底座继承字段）**，各域合计见 §2。另做两项一致性校验。第一，对 31 个继承共享前提底座的结构体，其本地字段数与继承字段数之和与该结构体记录的字段数逐一相等，全库合计核对为 1,746 个本地字段 + 106 个继承字段 = 1,852。第二，38 个 `extends` 声明（31 个继承自 `Chemlib/Foundations/Premises.lean`，7 个继承自本地或上游库内记录）是唯一在子结构体处计数的情形；其余 209 个非继承结构体完全按其自身 `where` 块计数。1,852 个字段中（含 `Chemlib/Foundations/Premises.lean` 的 106 个继承字段），**571（30.8%）为形如 `0 < x` 的正性字段**（518 个本地字段加上 53 个继承正性字段），8 个为求和归一化字段（`∑ xᵢ = 1` 或其加权形式），25 个为正则性或正定性字段（`Continuous`、`ContDiff`、`Differentiable`、`Measurable`、`Integrable`、`Lipschitz`、凸性、`PosDef`、`IsHermitian`、`Orthonormal`、`LinearIndependent` 等），**482（26.0%）的类型为 `ℝ`**（429 个本地字段 + 53 个共享前提底座继承字段）。上述分类按字段类型的首个谓词计，各分类之间不互斥。
 
 ## 2. 全仓汇总
 
@@ -73,12 +73,12 @@
 | `AnalyticalChemistry` | 20 | 20 | 132 | 6 | 13 | 7 | 1 | 20/20 |
 | `Biochemistry` | 20 | 20 | 201 | 6 | 16 | 4 | 3 | 20/20 |
 | `ChemicalEngineering` | 13 | 13 | 111 | 0 | 9 | 4 | 0 | 13/13 |
-| `Composition` | 2 | 2 | 5 | 0 | 1 | 1 | 0 | 2/2 |
+| `Composition` | 3 | 3 | 18 | 0 | 2 | 1 | 0 | 3/3 |
 | `ComputationalChemistry` | 23 | 23 | 136 | 0 | 15 | 8 | 0 | 23/23 |
 | `Dynamics` | 9 | 6 | 46 | 0 | 8 | 1 | 0 | 9/9 |
 | `Electrochemistry` | 11 | 11 | 77 | 24 | 8 | 3 | 4 | 11/11 |
 | `EnvironmentalAndGeochemistry` | 15 | 15 | 121 | 8 | 6 | 9 | 2 | 15/15 |
-| `Foundations` | 10 | 10 | 39 | 0 | 5 | 5 | 0 | 10/10 |
+| `Foundations` | 11 | 11 | 67 | 0 | 6 | 5 | 0 | 11/11 |
 | `Kinetics` | 5 | 5 | 55 | 6 | 5 | 0 | 1 | 5/5 |
 | `MaterialsAndSolidState` | 8 | 8 | 43 | 2 | 4 | 4 | 1 | 8/8 |
 | `NuclearAndRadiochemistry` | 17 | 17 | 131 | 2 | 8 | 9 | 1 | 17/17 |
@@ -90,12 +90,12 @@
 | `Structure` | 10 | 9 | 26 | 0 | 3 | 7 | 0 | 10/10 |
 | `SurfaceAndCatalysis` | 9 | 9 | 78 | 10 | 8 | 1 | 3 | 9/9 |
 | `Thermodynamics` | 6 | 6 | 28 | 0 | 1 | 5 | 0 | 6/6 |
-| **合计** | **245** | **228** | **1,705** | **106** | **164** | **81** | **31** | **245/245** |
+| **合计** | **247** | **230** | **1,746** | **106** | **166** | **81** | **31** | **247/247** |
 <!-- generated:ledger-summary:end -->
 
-合计：**245 个结构体 / 228 个模块 / 1,811 个基线字段（1,705 个本地显式字段 + 106 个共享前提底座继承字段）**，其中数据型（`Type`）164 个、命题型（`: Prop`）81 个；38 个结构体使用 `extends`，其中 **31 个**继承共享前提底座 `Chemlib/Foundations/Premises.lean`（其余 7 个仅继承本地或上游库内记录）。本地字段共 **1,705** 个，另有 **106** 个字段经共享前提底座继承；`本地 + 继承 = 1,811`，与字段基线精确守恒。共享前提层提供六个基类——`PositiveTemperature`（`T`、`T_pos`）、`GasConstant`（`R`、`R_pos`）、`BoltzmannConstant`（`kB`、`kB_pos`）、`FaradayConstant`（`F`、`F_pos`）、`PlanckConstant`（`h`、`h_pos`）与组合记录 `ThermalState extends PositiveTemperature, GasConstant`——各自附带无条件的 `*_nonempty` 非空见证，并由 `FormalChem/Foundations/UnitsBridge.lean` 以 2019 SI 精确值实例化。
+合计：**247 个结构体 / 230 个模块 / 1,852 个字段（1,746 个本地显式字段 + 106 个共享前提底座继承字段）**，其中数据型（`Type`）166 个、命题型（`: Prop`）81 个；38 个结构体使用 `extends`，其中 **31 个**继承共享前提底座 `Chemlib/Foundations/Premises.lean`（其余 7 个仅继承本地或上游库内记录）。本地字段共 **1,746** 个，另有 **106** 个字段经共享前提底座继承；`本地 + 继承 = 1,852`。共享前提层提供六个基类——`PositiveTemperature`（`T`、`T_pos`）、`GasConstant`（`R`、`R_pos`）、`BoltzmannConstant`（`kB`、`kB_pos`）、`FaradayConstant`（`F`、`F_pos`）、`PlanckConstant`（`h`、`h_pos`）与组合记录 `ThermalState extends PositiveTemperature, GasConstant`——各自附带无条件的 `*_nonempty` 非空见证，并由 `FormalChem/Foundations/UnitsBridge.lean` 以 2019 SI 精确值实例化。
 
-“有见证的结构体”统计同文件内零前置参数的公开声明中构造、定义、实例化或断言存在该前提结构体居民的数目：**245 个中全部 245 个（100.0%）**，覆盖全部 **228 个含前提模块（100.0%）**（细目见 §5.2）。该总数由 **229** 个直接零参数 `ModelAssumptions` 见证以及其余具名前提结构体的 **16** 个直接零参数见证组成，全库剩余缺证结构体数为 **0**。
+“有见证的结构体”统计同文件内零前置参数的公开声明中构造、定义、实例化或断言存在该前提结构体居民的数目：**247 个中全部 247 个（100.0%）**，覆盖全部 **230 个含前提模块（100.0%）**（细目见 §5.2）。该总数由 **230** 个直接零参数 `ModelAssumptions` 见证以及其余具名前提结构体的 **17** 个直接零参数见证组成，全库剩余缺证结构体数为 **0**。
 
 ## 3. 三档分层
 
@@ -150,7 +150,7 @@
 - `行`——当前源码中的声明行号。
 - `继承`——父结构体；继承字段在父结构体处计数，此处不重复。
 - `字段`——本地显式字段数，后接前三个模型特有的字段名；若有继承字段，另以括号注明继承数。
-- `见证`——`✓` 表示存在同文件公开零参数可满足性见证（全部 245/245 个结构体均已见证）。
+- `见证`——`✓` 表示存在同文件公开零参数可满足性见证（全部 247/247 个结构体均已见证）。
 - `层级`——§3 的分类；结构体取其前提中的最高层级。
 - `适用条件`——前提成立的条件，包括 `x ∈ (0,1)` 一类的区间条件。
 - `同模块登记声明`——`formalization.yaml` 中该结构体所属模块登记的声明，并给出该模块的声明总数。其中的模型级定理在自己的类型签名中承载该前提——或作为显式的前提结构体参数，或像 `HenryLaw.pressure_eq_henry_mul_activity` 那样把正性与平衡假设逐条列出——因而前提进入其结论类型；同模块的辅助恒等式与基础定义可以不依赖该结构体。
@@ -245,7 +245,8 @@
 | # | 结构体（全名） | 类型 | 行号 | 继承 | 字段 | 见证 | 档位 | 适用范围 | 登记模块声明 | 被违反时 | 适用范围窗口 |
 |---:|---|---|---:|---|---|---|---|---|---|---|---|
 | 1 | `FormalChem.Composition.MarkovComposition.ModelAssumptions` | `prop` | 36 | — | 3 · `generator`, `positive`, `balance` | ✓ | Tier 2 | 生成元为真正的连续时间生成元，平稳权重严格为正，且满足细致平衡 | `FormalChem.Composition.MarkovComposition.diagonal_rate`, `FormalChem.Composition.MarkovComposition.transport_entry`, `FormalChem.Composition.MarkovComposition.identify` (+28 more) | 若某权重为零，链非遍历，组合系数在该状态上无定义；缺少细致平衡则组合代数不交换 | 良混合的 Markov 组合：模块间转移无记忆 |
-| 2 | `FormalChem.Composition.SignalFlowGraphs.ModelAssumptions` | `data` | 581 | — | 2 · `diagram`, `pivot` | ✓ | Tier 1 | 信号流图满足回路差矩阵 `1 − D` 可逆 | `FormalChem.Composition.SignalFlowGraphs.mem_ofMatrix`, `FormalChem.Composition.SignalFlowGraphs.mem_identity`, `FormalChem.Composition.SignalFlowGraphs.mem_comp` (+36 more) | 若 `1 − D` 奇异，Mason 增益公式出现除零，反馈系统在单位结构上存在极点 | 无；反馈回路的代数非退化条件 |
+| 2 | `FormalChem.Composition.MultiPointFalsification.TwoPointObservationAssumptions` | `data` | 42 | — | 13 · `x₁`, `x₂`, `y₁` | ✓ | Tier 2 | 两组严格有序的正输入、正观测值与非负确定性误差界 | `FormalChem.Composition.MultiPointFalsification.twoPointObservationAssumptions_nonempty`, `FormalChem.Composition.MultiPointFalsification.falsification_of_disjoint_param_intervals`, `FormalChem.Composition.MultiPointFalsification.affine_two_point_slope_bounds` (+21 more) | 若观测超出声明误差或物理参数在观测间漂移，不相交斜率/参数区间不能证伪底层物理定律 | 确定性闭区间误差带；对数与倒数变换要求下界严格为正 |
+| 3 | `FormalChem.Composition.SignalFlowGraphs.ModelAssumptions` | `data` | 581 | — | 2 · `diagram`, `pivot` | ✓ | Tier 1 | 信号流图满足回路差矩阵 `1 − D` 可逆 | `FormalChem.Composition.SignalFlowGraphs.mem_ofMatrix`, `FormalChem.Composition.SignalFlowGraphs.mem_identity`, `FormalChem.Composition.SignalFlowGraphs.mem_comp` (+36 more) | 若 `1 − D` 奇异，Mason 增益公式出现除零，反馈系统在单位结构上存在极点 | 无；反馈回路的代数非退化条件 |
 <!-- generated:ledger-table:Composition:end -->
 
 ### 4.5 ComputationalChemistry — 计算化学
@@ -347,13 +348,14 @@
 | 1 | `FormalChem.Foundations.BirkhoffVonNeumann.ModelAssumptions` | `data` | 29 | — | 4 · `matrix`, `nonnegative`, `rowSum` | ✓ | Tier 1 | 矩阵逐元素非负且每行每列之和均为 1（双随机矩阵） | `FormalChem.Foundations.BirkhoffVonNeumann.hallCondition`, `FormalChem.Foundations.BirkhoffVonNeumann.existsPositivePermutation`, `FormalChem.Foundations.BirkhoffVonNeumann.existsMatchingSubtraction` (+13 more) | 若不要求行、列归一化，矩阵退化为任意非负矩阵，凸分解定理失去可分解的概率单纯形 | 无；有限维归一化条件，无尺度参数 |
 | 2 | `FormalChem.Foundations.CauchyBinet.ModelAssumptions` | `prop` | 131 | — | 2 · `coordinates`, `independent` | ✓ | Tier 1 | 子式矩阵 `C` 恰为所选向量组 `v` 的坐标矩阵，且 `v` 在 ℝ 上线性无关 | `FormalChem.Foundations.CauchyBinet.cauchyBinet`, `FormalChem.Foundations.CauchyBinet.det_mul_transpose_eq_sum_sq`, `FormalChem.Foundations.CauchyBinet.det_transpose_mul_eq_sum_sq` (+13 more) | 若坐标与 `v` 脱钩，Cauchy–Binet 退化为无关矩阵间的代数恒等式；若 `v` 线性相关，Gram 型结论整体退化 | 无；结构性秩条件 |
 | 3 | `FormalChem.Foundations.DimensionalAnalysis.ModelAssumptions` | `data` | 75 | — | 4 · `k`, `n`, `D` | ✓ | Tier 2 | `k` 个基本量与 `n` 个物理量由有理指数矩阵 `D` 联系，且 `D` 行满秩 `k`（维度体系自洽、无冗余，满足 `k ≤ n`） | `FormalChem.Foundations.DimensionalAnalysis.zero_isDimensionless`, `FormalChem.Foundations.DimensionalAnalysis.isDimensionless_iff_mem_span`, `FormalChem.Foundations.DimensionalAnalysis.isDimensionless_add` (+14 more) | 若 `D` 降秩，维度体系不自洽，不存在非平凡无量纲组合，Buckingham 定理退化为 `n = k` 的平凡情形 | 要求 `k ≤ n` 且 rank(D) = k；独立无量纲群的个数为 n − k |
-| 4 | `FormalChem.Foundations.Gershgorin.ModelAssumptions` | `data` | 504 | — | 4 · `n`, `A`, `offdiag_nonneg` | ✓ | Tier 2 | 矩阵非对角元非负、列和均非正（连续时间生成元／Metzler 矩阵的符号结构） | `FormalChem.Foundations.Gershgorin.gershgorin_row`, `FormalChem.Foundations.Gershgorin.root_mem_row_disc`, `FormalChem.Foundations.Gershgorin.root_mem_col_disc` (+14 more) | 若非对角元出现负值，矩阵不再是 Metzler 矩阵，谱定位与稳定性结论不再适用于生成元动力学 | 仅符号结构条件；界随列和量级缩放 |
-| 5 | `FormalChem.Foundations.KKTDuality.ModelAssumptions` | `prop` | 362 | — | 3 · `convex`, `differentiable`, `slater` | ✓ | Tier 1 | 原问题目标函数在 ℝⁿ 上凸且可微，并满足 Slater 约束品性 | `FormalChem.Foundations.KKTDuality.feasible_convex`, `FormalChem.Foundations.KKTDuality.lagrangian_convex`, `FormalChem.Foundations.KKTDuality.lagrangian_le_objective` (+13 more) | 缺少凸性或可微性时 KKT 条件仅为必要条件而非充分条件；违反 Slater 条件可能出现对偶间隙 | 无；正则性与约束品性条件 |
-| 6 | `FormalChem.Foundations.Majorization.ModelAssumptions` | `data` | 355 | — | 6 · `x`, `mean`, `total` | ✓ | Tier 1 | 向量总和固定为 `n * mean`，可观测量凸且关于置换对称 | `FormalChem.Foundations.Majorization.majorizes_refl`, `FormalChem.Foundations.Majorization.majorizes_trans`, `FormalChem.Foundations.Majorization.majorizes_perm` (+13 more) | 缺少凸性或对称性即破坏优序关系：极值向量结论只在总量固定、可观测量为 Schur 凸时成立 | 无；归一化与对称性条件 |
-| 7 | `FormalChem.Foundations.MatrixInversionUpdate.ModelAssumptions` | `prop` | 174 | — | 2 · `base_det_ne`, `denominator_ne` | ✓ | Tier 1 | 基矩阵可逆（`det A ≠ 0`），且 Sherman–Morrison 分母 `1 + vᵀ A⁻¹ u` 非零 | `FormalChem.Foundations.MatrixInversionUpdate.block_ldu`, `FormalChem.Foundations.MatrixInversionUpdate.det_block_top`, `FormalChem.Foundations.MatrixInversionUpdate.det_block_bottom` (+13 more) | 若分母为零，秩一更新后的矩阵奇异，逆更新公式无解 | 无；代数非退化条件 |
-| 8 | `FormalChem.Foundations.SchurComplement.ModelAssumptions` | `prop` | 287 | — | 3 · `independent`, `dependentSymmetry`, `freeSymmetry` | ✓ | Tier 1 | 枢轴块 `P` 可逆，且两个对角块均为 Hermitian | `FormalChem.Foundations.SchurComplement.block_ldu`, `FormalChem.Foundations.SchurComplement.block_det_factorization`, `FormalChem.Foundations.SchurComplement.block_isUnit_iff` (+13 more) | 若 `P` 奇异，Schur 补无定义；对角块非 Hermitian 则破坏分块矩阵与其 Schur 补之间的惯性对应 | 无；代数正则性 |
-| 9 | `FormalChem.Foundations.SeparationAndTangent.ModelAssumptions` | `data` | 303 | — | 8 · `domain`, `energy`, `left` | ✓ | Tier 1 | 能量在定义域上凸，且两点位于定义域内部并满足 `left < right` | `FormalChem.Foundations.SeparationAndTangent.exists_projection_normal`, `FormalChem.Foundations.SeparationAndTangent.strict_separation_closed_point`, `FormalChem.Foundations.SeparationAndTangent.mem_iff_all_containing_halfspaces` (+13 more) | 在受限定义域上凸且取内点是端点处支撑超平面存在的前提；缺少内点条件时切线分离可能在边界处失效 | 无；凸性与内点条件 |
-| 10 | `FormalChem.Foundations.SylvesterInertia.ModelAssumptions` | `prop` | 288 | — | 3 · `symmetric`, `invertibleChange`, `pullback` | ✓ | Tier 1 | `A` 与 `B` 通过可逆矩阵 `P` 合同，且 `A` 为 Hermitian | `FormalChem.Foundations.SylvesterInertia.quadraticForm_congruence`, `FormalChem.Foundations.SylvesterInertia.positiveIndex_isGreatest`, `FormalChem.Foundations.SylvesterInertia.negativeIndex_isGreatest` (+13 more) | 若 `P` 奇异，合同变换不保持惯性；若 `A` 非 Hermitian，惯性无定义 | 无；代数结构条件 |
+| 4 | `FormalChem.Foundations.DimensionalChains.ModelAssumptions` | `data` | 228 | — | 28 · `T`, `T_pos`, `P` | ✓ | Tier 2 | 十四项相干 SI 单位正物理量，覆盖 Arrhenius、Nernst、Langmuir、Henry 与理想气体链条 | `FormalChem.Foundations.DimensionalChains.molarActivationRatio_eq_particle`, `FormalChem.Foundations.DimensionalChains.arrheniusRate_value`, `FormalChem.Foundations.DimensionalChains.nernstPotential_value` (+14 more) | 零脱附速率使 Langmuir 常数奇异，非正反应商使物理对数失效；同量纲内尺度错配（如 kJ 与 J）不被 `Quantity d` 单独拦截 | 相干 SI 单位及各被包装模型理想区间的正热力学/动力学输入 |
+| 5 | `FormalChem.Foundations.Gershgorin.ModelAssumptions` | `data` | 504 | — | 4 · `n`, `A`, `offdiag_nonneg` | ✓ | Tier 2 | 矩阵非对角元非负、列和均非正（连续时间生成元／Metzler 矩阵的符号结构） | `FormalChem.Foundations.Gershgorin.gershgorin_row`, `FormalChem.Foundations.Gershgorin.root_mem_row_disc`, `FormalChem.Foundations.Gershgorin.root_mem_col_disc` (+14 more) | 若非对角元出现负值，矩阵不再是 Metzler 矩阵，谱定位与稳定性结论不再适用于生成元动力学 | 仅符号结构条件；界随列和量级缩放 |
+| 6 | `FormalChem.Foundations.KKTDuality.ModelAssumptions` | `prop` | 362 | — | 3 · `convex`, `differentiable`, `slater` | ✓ | Tier 1 | 原问题目标函数在 ℝⁿ 上凸且可微，并满足 Slater 约束品性 | `FormalChem.Foundations.KKTDuality.feasible_convex`, `FormalChem.Foundations.KKTDuality.lagrangian_convex`, `FormalChem.Foundations.KKTDuality.lagrangian_le_objective` (+13 more) | 缺少凸性或可微性时 KKT 条件仅为必要条件而非充分条件；违反 Slater 条件可能出现对偶间隙 | 无；正则性与约束品性条件 |
+| 7 | `FormalChem.Foundations.Majorization.ModelAssumptions` | `data` | 355 | — | 6 · `x`, `mean`, `total` | ✓ | Tier 1 | 向量总和固定为 `n * mean`，可观测量凸且关于置换对称 | `FormalChem.Foundations.Majorization.majorizes_refl`, `FormalChem.Foundations.Majorization.majorizes_trans`, `FormalChem.Foundations.Majorization.majorizes_perm` (+13 more) | 缺少凸性或对称性即破坏优序关系：极值向量结论只在总量固定、可观测量为 Schur 凸时成立 | 无；归一化与对称性条件 |
+| 8 | `FormalChem.Foundations.MatrixInversionUpdate.ModelAssumptions` | `prop` | 174 | — | 2 · `base_det_ne`, `denominator_ne` | ✓ | Tier 1 | 基矩阵可逆（`det A ≠ 0`），且 Sherman–Morrison 分母 `1 + vᵀ A⁻¹ u` 非零 | `FormalChem.Foundations.MatrixInversionUpdate.block_ldu`, `FormalChem.Foundations.MatrixInversionUpdate.det_block_top`, `FormalChem.Foundations.MatrixInversionUpdate.det_block_bottom` (+13 more) | 若分母为零，秩一更新后的矩阵奇异，逆更新公式无解 | 无；代数非退化条件 |
+| 9 | `FormalChem.Foundations.SchurComplement.ModelAssumptions` | `prop` | 287 | — | 3 · `independent`, `dependentSymmetry`, `freeSymmetry` | ✓ | Tier 1 | 枢轴块 `P` 可逆，且两个对角块均为 Hermitian | `FormalChem.Foundations.SchurComplement.block_ldu`, `FormalChem.Foundations.SchurComplement.block_det_factorization`, `FormalChem.Foundations.SchurComplement.block_isUnit_iff` (+13 more) | 若 `P` 奇异，Schur 补无定义；对角块非 Hermitian 则破坏分块矩阵与其 Schur 补之间的惯性对应 | 无；代数正则性 |
+| 10 | `FormalChem.Foundations.SeparationAndTangent.ModelAssumptions` | `data` | 303 | — | 8 · `domain`, `energy`, `left` | ✓ | Tier 1 | 能量在定义域上凸，且两点位于定义域内部并满足 `left < right` | `FormalChem.Foundations.SeparationAndTangent.exists_projection_normal`, `FormalChem.Foundations.SeparationAndTangent.strict_separation_closed_point`, `FormalChem.Foundations.SeparationAndTangent.mem_iff_all_containing_halfspaces` (+13 more) | 在受限定义域上凸且取内点是端点处支撑超平面存在的前提；缺少内点条件时切线分离可能在边界处失效 | 无；凸性与内点条件 |
+| 11 | `FormalChem.Foundations.SylvesterInertia.ModelAssumptions` | `prop` | 288 | — | 3 · `symmetric`, `invertibleChange`, `pullback` | ✓ | Tier 1 | `A` 与 `B` 通过可逆矩阵 `P` 合同，且 `A` 为 Hermitian | `FormalChem.Foundations.SylvesterInertia.quadraticForm_congruence`, `FormalChem.Foundations.SylvesterInertia.positiveIndex_isGreatest`, `FormalChem.Foundations.SylvesterInertia.negativeIndex_isGreatest` (+13 more) | 若 `P` 奇异，合同变换不保持惯性；若 `A` 非 Hermitian，惯性无定义 | 无；代数结构条件 |
 <!-- generated:ledger-table:Foundations:end -->
 
 ### 4.10 Kinetics — 动力学
@@ -572,7 +574,7 @@
 
 ### 5.1 前提是否显式
 
-228 个前提模块中，**89 个带有结构化的 `## ModelAssumptions` 文档串小节（39.0%，精确值 39.04%）**；全仓 **385** 个 `FormalChem` 模块中共有 **133** 处这样的小节，其余 44 处属于不含前提结构体的模块。其余模块的前提集合在字段名与类型中可见，并在本账目 §4 中以文字汇总；无需改动源码即可使前提显式，因为它们已经被类型化。
+230 个前提模块中，**91 个带有结构化的 `## ModelAssumptions` 文档串小节（39.6%，精确值 39.57%）**；全仓 **387** 个 `FormalChem` 模块中共有 **135** 处这样的小节，其余 44 处属于不含前提结构体的模块。其余模块的前提集合在字段名与类型中可见，并在本账目 §4 中以文字汇总；无需改动源码即可使前提显式，因为它们已经被类型化。
 
 ### 5.2 前提集合是否可满足
 
@@ -580,13 +582,14 @@
 
 可满足性由同文件内零前置参数的公开声明作见证：该声明的陈述构造、定义或断言存在前提结构体的居民。按三种口径分别报告，三项均已达到 **100.0%**。
 
-**（1）`ModelAssumptions` 结构体口径。** 228 个模块中共有 229 个名为 `ModelAssumptions` 的结构体（`Dynamics`、`PolymerAndSoftMatter`、`QuantumChemistry`、`SpectroscopyAndPhotochemistry`、`Structure` 等域存在同一模块多个前提结构体的情形）。**全部 229 个（100.0%）具备同文件公开见证，无一缺证。**
+**（1）`ModelAssumptions` 结构体口径。** 230 个模块中共有 230 个名为 `ModelAssumptions` 的结构体（`Dynamics`、`PolymerAndSoftMatter`、`QuantumChemistry`、`SpectroscopyAndPhotochemistry`、`Structure` 等域存在同一模块多个前提结构体的情形）。**全部 230 个（100.0%）具备同文件公开见证，无一缺证。**
 
-- 全部 229 个均由零前置参数声明的直接构造给出：`Nonempty` 定理、存在见证定理（`∃ ..., ModelAssumptions ...`）、结论本身为 `ModelAssumptions` 项的定理、具体模型 `def`，以及一个匿名 `instance : Inhabited ModelAssumptions`。代表性实例包括 `instance : Inhabited ModelAssumptions`（`ComputationalChemistry/GaussianIntegrals:772`）；`def exampleModel : ModelAssumptions`（`Kinetics/Autocatalysis:651`、`OrganicAndInorganic/CyclohexaneConformersAndAValues:325`）；`def unitChain : ModelAssumptions`（`Chemlib/PolymerAndSoftMatter/FreelyJointedChain:330`）；`theorem modelAssumptions_nonempty : ModelAssumptions ...`（`MaterialsAndSolidState/SolidStateDiffusion:282`）与 `theorem modelAssumptions_satisfiable : ModelAssumptions ...`（`OrganicAndInorganic/SN2WaldenInversion:255`）；以及结论包含 `ModelAssumptions` 项的合取式定理（`Thermodynamics/DeDonderAffinity.reversible_isomerization:210`、`AnalyticalChemistry/PolyproticSpeciationAndTitration.separated_diprotic_counterexample:453`）。`Biochemistry/WymanLinkage` 同时给出 `def twoSiteExample` 与带 `[Nonempty ι]` 参数的 `modelAssumptions_nonempty`；`ComputationalChemistry/KernelMachineLearningPotentials` 则在零前置参数的 `theorem covariance_only_counterexample` 中给出该结构体的见证。
+- 全部 230 个均由零前置参数声明的直接构造给出：`Nonempty` 定理、存在见证定理（`∃ ..., ModelAssumptions ...`）、结论本身为 `ModelAssumptions` 项的定理、具体模型 `def`，以及一个匿名 `instance : Inhabited ModelAssumptions`。代表性实例包括 `instance : Inhabited ModelAssumptions`（`ComputationalChemistry/GaussianIntegrals:772`）；`def exampleModel : ModelAssumptions`（`Kinetics/Autocatalysis:651`、`OrganicAndInorganic/CyclohexaneConformersAndAValues:325`）；`def unitChain : ModelAssumptions`（`Chemlib/PolymerAndSoftMatter/FreelyJointedChain:330`）；`theorem modelAssumptions_nonempty : ModelAssumptions ...`（`MaterialsAndSolidState/SolidStateDiffusion:282`）与 `theorem modelAssumptions_satisfiable : ModelAssumptions ...`（`OrganicAndInorganic/SN2WaldenInversion:255`）；以及结论包含 `ModelAssumptions` 项的合取式定理（`Thermodynamics/DeDonderAffinity.reversible_isomerization:210`、`AnalyticalChemistry/PolyproticSpeciationAndTitration.separated_diprotic_counterexample:453`）。`Biochemistry/WymanLinkage` 同时给出 `def twoSiteExample` 与带 `[Nonempty ι]` 参数的 `modelAssumptions_nonempty`；`ComputationalChemistry/KernelMachineLearningPotentials` 则在零前置参数的 `theorem covariance_only_counterexample` 中给出该结构体的见证。
 - `Dynamics/HopfBifurcation.ModelAssumptions` 由零前置参数的公开定理 `modelAssumptions_nonempty : ∃ F, Nonempty (ModelAssumptions F)`（`:2008`）直接见证；公开构造子 `def radialFamily_model (d a b w c : ℝ) (hd : d ≠ 0) (ha : a ≠ 0) (hw : 0 < w) : ModelAssumptions (radialFamily d a b w c)`（`:1985`）为具体数据构造居民，零前置参数的公开定理 `supercritical_quintic`（`:2011`）、`subcritical_quintic`（`:2015`）与 `spatial_suspension_attracting`（`:3363`）以显式实参实例化该构造子。
 
-**（2）全部前提结构体口径。** **245** 个前提结构体中，**全部 245 个（100.0%）具备同文件公开见证**（含 229 个直接零参数 `ModelAssumptions` 见证以及其余具名前提结构体的 16 个直接零参数见证）。除 229 个 `ModelAssumptions` 结构体与此前已有见证的 3 个其他命名结构体（`Dynamics/CenterManifold.ODEAssumptions`、`Dynamics/CenterManifold.RateAssumptions`、`SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ThreeLevelAssumptions`）外，其余 **13** 个非 `ModelAssumptions` 结构体均已补充零参数公开见证定理并在 `formalization.yaml` 中登记：
+**（2）全部前提结构体口径。** **247** 个前提结构体中，**全部 247 个（100.0%）具备同文件公开见证**（含 230 个直接零参数 `ModelAssumptions` 见证以及其余具名前提结构体的 17 个直接零参数见证）。除 230 个 `ModelAssumptions` 结构体与此前已有见证的 3 个其他命名结构体（`Dynamics/CenterManifold.ODEAssumptions`、`Dynamics/CenterManifold.RateAssumptions`、`SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ThreeLevelAssumptions`）外，其余 **14** 个非 `ModelAssumptions` 结构体均已补充零参数公开见证定理并在 `formalization.yaml` 中登记：
 
+- `Composition/MultiPointFalsification.TwoPointObservationAssumptions` —— `twoPointObservationAssumptions_nonempty`；
 - `ComputationalChemistry/MolecularDynamics.MassAssumptions` —— `massAssumptions_nonempty`；
 - `Dynamics/HopfBifurcation.FlowAssumptions` —— `flowAssumptions_nonempty`；
 - `PolymerAndSoftMatter/ZimmDynamics.ZimmModeAssumptions`、`ZimmViscoelasticAssumptions` —— `zimmModeAssumptions_nonempty`、`zimmViscoelasticAssumptions_nonempty`；
@@ -596,7 +599,7 @@
 
 全库剩余缺少同文件公开零参数见证的前提结构体数为 **0**。
 
-**（3）模块口径。** **全部 228 个含前提模块（100.0%）** 中的每一个前提结构体均具备同文件公开零参数见证。
+**（3）模块口径。** **全部 230 个含前提模块（100.0%）** 中的每一个前提结构体均具备同文件公开零参数见证。
 
 ### 5.3 结论强度是否与前提匹配
 

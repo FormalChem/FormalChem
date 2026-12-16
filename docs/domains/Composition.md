@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Composition:begin -->
-14 proved entries; 368 kernel-verified theorems in the `Composition` namespace.
+15 proved entries; 392 kernel-verified theorems in the `Composition` namespace.
 <!-- generated:domain-summary:Composition:end -->
 
 <!-- generated:domain-table:Composition:begin -->
@@ -23,6 +23,7 @@
 | `M5-W38-ControlReactionBridge` | `FormalChem/Composition/ControlReactionBridge.lean` | 8 | 0 | Exothermic CSTR reaction balances and inward-box interface |
 | `M5-W38-ExperimentalFalsification` | `FormalChem/Composition/ExperimentalFalsification.lean` | 20 | 0 | Monotone interval-window forward envelopes and experimental falsification |
 | `M5-W38-MicroMacroBridges` | `FormalChem/Composition/MicroMacroBridges.lean` | 11 | 0 | Microscopic-to-macroscopic adsorption, detailed balance, and lattice-osmotic bridges |
+| `M5-W39-MultiPointFalsification` | `FormalChem/Composition/MultiPointFalsification.lean` | 24 | 0 | Box-free shared-parameter multi-point experimental falsification for Arrhenius, Nernst, Langmuir, and Henry laws |
 <!-- generated:domain-table:Composition:end -->
 
 *Assumptions.* The results concern the combinatorial bookkeeping of balanced reactions on free commutative monoids; they carry no thermodynamic content and assume no rate law.

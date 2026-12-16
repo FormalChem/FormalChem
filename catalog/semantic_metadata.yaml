@@ -3687,3 +3687,35 @@ entries:
       spreads over the residence time.
     - Longitudinal diffusion and mass-transfer coefficients are constant over the velocity range considered.
     - Stationary-phase heterogeneity enters only through the path-length variance, not through a resolved bed structure.
+  M5-W39-DimensionalChains:
+    record_id: SA-M5-W39-DimensionalChains-v1
+    derivation_depth: L1_constitutive
+    primary_theorem: FormalChem.Foundations.DimensionalChains.arrhenius_ratio_298K_308K_50kJ_bounds
+    rationale: Wraps five flagship scalar chemical laws (Arrhenius, Nernst, Langmuir, Henry, and Ideal Gas) in compile-time
+      SI Quantity d types while keeping underlying Chemlib ℝ kernels intact, and proves six sharp numerical interval brackets
+      directly from exact 2019 SI defining constants without floating-point trust.
+    caveats:
+    - Quantity d checks SI base-dimension exponents only (not unit scale prefixes such as kJ/mol vs J/mol or bar vs Pa), and
+      unguarded wrappers such as nernstPotential and langmuirKOfRates inherit Lean's x / 0 = 0 convention outside ModelAssumptions.
+    - Four of the five value-bridge theorems close by rfl on the underlying Chemlib kernels, while ModelAssumptions models nElec
+      as a continuous positive real and Henry mole fraction x > 0 without an upper bound x <= 1.
+    - The six 2019 SI bounds are interval enclosures at printed precision (with the Arrhenius ratio bracket resting on a degree-8
+      Real.exp_bound Taylor remainder rather than physical uncertainty) and inherit the idealization regimes of the wrapped Chemlib
+      laws.
+  M5-W39-MultiPointFalsification:
+    record_id: SA-M5-W39-MultiPointFalsification-v1
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.Composition.MultiPointFalsification.affine_three_point_falsification
+    rationale: Proves general closed-interval 1-parameter and box-free 2-parameter affine multi-point falsification theorems
+      and instantiates them across Arrhenius (log and linear bands), Nernst (2-point known-n, 2-point sign, and 3-point curvature),
+      Langmuir (above-one coverage, 2-point coverage, and reversed-order 3-point reciprocal uptake), and Henry laws, with paired
+      kernel-proved consistent witnesses and falsified synthetic benchmarks.
+    caveats:
+    - TwoPointObservationAssumptions (used only by its nonemptiness witness) and MultiPointRealizable are unbridged scaffolding
+      declarations; every falsification theorem states its scalar domain and error hypotheses directly.
+    - Falsification theorems assume deterministic inclusive worst-case error bands on untyped reals with strictly shared parameters,
+      some domain hypotheses are proof-irrelevant (making the statements slightly wider than the docstring domain), and langmuir_three_pressure_adsorbed_falsification
+      is phrased in reciprocal coordinates (1/p, 1/y).
+    - The paired concrete examples are synthetic regime benchmarks (with unitless normalized constants such as R = 1 outside the
+      298.15 K SI Nernst cases), and strict-monotonicity theorems (nernst_two_quotient_sign_falsification, langmuir_coverage_above_one_falsification)
+      falsify even at touching endpoints.

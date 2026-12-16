@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Foundations:begin -->
-17 proved entries; 256 kernel-verified theorems in the `Foundations` namespace.
+18 proved entries; 273 kernel-verified theorems in the `Foundations` namespace.
 <!-- generated:domain-summary:Foundations:end -->
 
 <!-- generated:domain-table:Foundations:begin -->
@@ -26,6 +26,7 @@
 | `M5-W24-LogarithmicNorm` | `FormalChem/Foundations/LogarithmicNorm.lean` | 17 | 0 | Logarithmic norm bounds for linear evolution |
 | `M5-W29-HoffmanWielandt` | `FormalChem/Foundations/HoffmanWielandt.lean` | 11 | 0 | Hoffman-Wielandt perturbation bound for eigenvalues |
 | `M5-W38-UnitsBridge` | `FormalChem/Foundations/UnitsBridge.lean` | 11 | 0 | SI units to symbolic premises bridge |
+| `M5-W39-DimensionalChains` | `FormalChem/Foundations/DimensionalChains.lean` | 17 | 0 | Dimensioned Quantity wrappers and 2019 SI numerical bounds for five flagship chemical laws |
 <!-- generated:domain-table:Foundations:end -->
 
 *Assumptions.* Stoichiometry is exact integer arithmetic with no thermodynamic content. The underlying cone and alternative results are stated over a linearly ordered field; the public balancing criteria use integer element matrices with natural-number coefficients and real separating certificates. Nothing here assumes a rate law.
