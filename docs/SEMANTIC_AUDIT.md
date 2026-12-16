@@ -27,29 +27,29 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
 
 ## Coverage Summary
 
-At **`v0.5.1`** (evaluated at **`d619f4c214b7f965dafdaea574a49d9c2761f45c`**, following the `v0.5.0` upstream core split [`SA-MIGRATION-v05`](#sa-migration-v05) and the companion research split [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)), **`FormalChem/FormalChem`** holds **385** active `core_library` `proved` entries covering **7,748** registered declarations (**385 / 385 = 100.0%** audited and passing: **172** `verified_faithful` + **213** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`) and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim above.
+At **`v0.5.2`** (evaluated at **`db2cdd373ee1318449f67a5e5af18f9abf85b54a`**, following the `v0.5.0` upstream core split [`SA-MIGRATION-v05`](#sa-migration-v05), the companion research split [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), and the Stage 1B schema v2 freeze at `94e9ea7b`), **`FormalChem/FormalChem`** holds **387** active `core_library` `proved` entries covering **7,789** registered declarations (**387 / 387 = 100.0%** audited and passing: **172** `verified_faithful` + **215** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`) and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim above.
 
-| Metric (`FormalChem/FormalChem`, post-split at `d619f4c214b7f965dafdaea574a49d9c2761f45c`) | Count | Share | Notes |
+| Metric (`FormalChem/FormalChem`, post-split at `db2cdd373ee1318449f67a5e5af18f9abf85b54a`) | Count | Share | Notes |
 |---|---:|---:|---|
-| Platform `proved` catalog denominator | **385** | 100.0% | 385 `core_library` (`FormalChem/*`, 7,748 registered declarations) |
-| Platform `proved` entries audited (retained, non-stale at `d619f4c214b7f965dafdaea574a49d9c2761f45c`) | **385** | **100.0%** | **385** passing + **0** `needs_revision` (**0** `stale`) |
-| Registered declarations audited (385 retained entries) | **7,748** | **100.0%** | 7,748 `core_library`; 100% FQN-matched to `formalization.yaml` |
-| `current` passing (`verified_faithful` + `verified_with_caveats`) | **385** | **100.0%** of audited (100.0% of platform) | **172** `verified_faithful` + **213** `verified_with_caveats` |
+| Platform `proved` catalog denominator | **387** | 100.0% | 387 `core_library` (`FormalChem/*`, 7,789 registered declarations) |
+| Platform `proved` entries audited (retained, non-stale at `db2cdd373ee1318449f67a5e5af18f9abf85b54a`) | **387** | **100.0%** | **387** passing + **0** `needs_revision` (**0** `stale`) |
+| Registered declarations audited (387 retained entries) | **7,789** | **100.0%** | 7,789 `core_library`; 100% FQN-matched to `formalization.yaml` |
+| `current` passing (`verified_faithful` + `verified_with_caveats`) | **387** | **100.0%** of audited (100.0% of platform) | **172** `verified_faithful` + **215** `verified_with_caveats` |
 | `needs_revision` (current, excluded from passing numerator) | **0** | **0.0%** of audited | **0** in `FormalChem/FormalChem` |
-| `pending` (remaining unaudited platform `proved` entries) | **0** | **0.0%** | **0** remaining unaudited entries across all 385 `core_library` modules |
+| `pending` (remaining unaudited platform `proved` entries) | **0** | **0.0%** | **0** remaining unaudited entries across all 387 `core_library` modules |
 | `partial_scope` | **0** | 0.0% | None |
-| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (including full transitive import closure and batched `map₁` kernel audit) |
+| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (including full transitive import closure, canonical `Expr` AST fingerprints, schema v2 provenance, and batched `map₁` kernel audit) |
 | Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls), excluded from platform numerator/denominator |
 | Transferred to companion `FormalChem/FormalChem-Research` | **23** | **100.0%** passing | **23** audited research records (out of **31** transferred research entries; **8** `statement_audited` entries unaudited), frozen at `SA-MIGRATION-RESEARCH-v1` |
-| `superseded` historical records preserved verbatim | **309** | — | All 319 pre-`v0.5.0` blocks and all 793 pre-research-split blocks preserved byte-for-byte verbatim |
-| Total appended YAML blocks in registry | **846** | — | 793 pre-research blocks + `SA-MIGRATION-RESEARCH-v1` (#794) + 52 `d619f4c2` dual-blind records (#795–#846) |
+| `superseded` historical records preserved verbatim | **309** | — | All 319 pre-`v0.5.0`, 793 pre-research-split, and 846 `v0.5.1` blocks preserved byte-for-byte verbatim |
+| Total appended YAML blocks in registry | **848** | — | 846 frozen `v0.5.1` blocks + 2 `db2cdd37` schema v2 dual-blind records (#847–#848) |
 
-### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `d619f4c214b7f965dafdaea574a49d9c2761f45c`)
+### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `db2cdd373ee1318449f67a5e5af18f9abf85b54a`)
 
 | Catalog Kind | Audited / Total Entries | Entry Coverage | Audited / Total Decls | Decl Coverage | `verified_faithful` | `verified_with_caveats` | `needs_revision` | Passing Rate (of Audited) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core_library` (`FormalChem/*`) | **385 / 385** | **100.0%** | **7,748 / 7,748** | **100.0%** | 172 | 213 | 0 | **100.0%** (385/385) |
-| **Total (`FormalChem/FormalChem` `proved`)** | **385 / 385** | **100.0%** | **7,748 / 7,748** | **100.0%** | **172** | **213** | **0** | **100.0%** (385/385) |
+| `core_library` (`FormalChem/*`) | **387 / 387** | **100.0%** | **7,789 / 7,789** | **100.0%** | 172 | 215 | 0 | **100.0%** (387/387) |
+| **Total (`FormalChem/FormalChem` `proved`)** | **387 / 387** | **100.0%** | **7,789 / 7,789** | **100.0%** | **172** | **215** | **0** | **100.0%** (387/387) |
 
 > **Historical Pre-Split Snapshot (`a6f0e447`, single-repo `ChemPaperLib` before PR #76 `M4-A7` and the `v0.5.0` split)**: Pre-split coverage stood at **160 / 525 (30.5%)** `proved` entries (**3,650 / 11,026 = 33.1%** registered declarations), with **153 / 160 (95.6%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **7** `needs_revision`, and **0** `stale` (including 39/39 Priority Baseline, 50/50 Top-50 Core Hubs, 126/126 `Chemlib` core entries now transferred to `FormalChem/chemlib@v0.5.0`, and 38/43 = 88.4% in the Stratified 10% random sample).
 
@@ -53520,4 +53520,115 @@ audited_declarations:
 - FormalChem.AnalyticalChemistry.VanDeemterDerivation.plateHeight_strictAntiOn_of_zero_massTransfer
 - FormalChem.AnalyticalChemistry.VanDeemterDerivation.derived_plateHeight_strictAnti_of_zero_massTransfer
 - FormalChem.AnalyticalChemistry.VanDeemterDerivation.dispersionMixture_nonempty
+```
+
+### SA-M5-W39-DimensionalChains-v1
+
+```yaml
+record_id: SA-M5-W39-DimensionalChains-v1
+audit_kind: catalog_entry
+entry_id: M5-W39-DimensionalChains
+module: FormalChem/Foundations/DimensionalChains.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/Foundations/DimensionalChains.lean
+- FormalChem/Foundations/UnitsBridge.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: db2cdd373ee1318449f67a5e5af18f9abf85b54a
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Quantity d checks SI base-dimension exponents only (not unit scale prefixes such as kJ/mol vs J/mol or bar vs Pa), and unguarded wrappers such as nernstPotential and langmuirKOfRates inherit Lean's x / 0 = 0 convention outside ModelAssumptions.
+- Four of the five value-bridge theorems close by rfl on the underlying Chemlib kernels, while ModelAssumptions models nElec as a continuous positive real and Henry mole fraction x > 0 without an upper bound x <= 1.
+- The six 2019 SI bounds are interval enclosures at printed precision (with the Arrhenius ratio bracket resting on a degree-8 Real.exp_bound Taylor remainder rather than physical uncertainty) and inherit the idealization regimes of the wrapped Chemlib laws.
+provenance:
+  independent_of_author: true
+  review_commit: db2cdd373ee1318449f67a5e5af18f9abf85b54a
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.Foundations.DimensionalChains.molarActivationRatio_eq_particle
+- FormalChem.Foundations.DimensionalChains.arrheniusRate_value
+- FormalChem.Foundations.DimensionalChains.nernstPotential_value
+- FormalChem.Foundations.DimensionalChains.langmuirCoverage_value
+- FormalChem.Foundations.DimensionalChains.langmuirAdsorbed_value
+- FormalChem.Foundations.DimensionalChains.henryConstantQ_value
+- FormalChem.Foundations.DimensionalChains.henryPressure_of_equilibrium
+- FormalChem.Foundations.DimensionalChains.idealGasQ_iff
+- FormalChem.Foundations.DimensionalChains.idealGasQ_iff_molar
+- FormalChem.Foundations.DimensionalChains.gasConstant_si_bounds
+- FormalChem.Foundations.DimensionalChains.faradayConstant_si_bounds
+- FormalChem.Foundations.DimensionalChains.thermalPotential_298_15K_bounds
+- FormalChem.Foundations.DimensionalChains.nernst_decade_drop_298_15K_bounds
+- FormalChem.Foundations.DimensionalChains.idealGas_molarVolume_273_15K_101325Pa_bounds
+- FormalChem.Foundations.DimensionalChains.arrhenius_ratio_298K_308K_50kJ_bounds
+- FormalChem.Foundations.DimensionalChains.modelAssumptions_nonempty
+- FormalChem.Foundations.DimensionalChains.modelAssumptions_bridge
+```
+
+### SA-M5-W39-MultiPointFalsification-v1
+
+```yaml
+record_id: SA-M5-W39-MultiPointFalsification-v1
+audit_kind: catalog_entry
+entry_id: M5-W39-MultiPointFalsification
+module: FormalChem/Composition/MultiPointFalsification.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- FormalChem/Composition/MultiPointFalsification.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: db2cdd373ee1318449f67a5e5af18f9abf85b54a
+scope: full_registered_decls
+derived_status: current
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- TwoPointObservationAssumptions (used only by its nonemptiness witness) and MultiPointRealizable are unbridged scaffolding declarations; every falsification theorem states its scalar domain and error hypotheses directly.
+- Falsification theorems assume deterministic inclusive worst-case error bands on untyped reals with strictly shared parameters, some domain hypotheses are proof-irrelevant (making the statements slightly wider than the docstring domain), and langmuir_three_pressure_adsorbed_falsification is phrased in reciprocal coordinates (1/p, 1/y).
+- The paired concrete examples are synthetic regime benchmarks (with unitless normalized constants such as R = 1 outside the 298.15 K SI Nernst cases), and strict-monotonicity theorems (nernst_two_quotient_sign_falsification, langmuir_coverage_above_one_falsification) falsify even at touching endpoints.
+provenance:
+  independent_of_author: true
+  review_commit: db2cdd373ee1318449f67a5e5af18f9abf85b54a
+audited_declarations_count: 24
+audited_declarations:
+- FormalChem.Composition.MultiPointFalsification.twoPointObservationAssumptions_nonempty
+- FormalChem.Composition.MultiPointFalsification.falsification_of_disjoint_param_intervals
+- FormalChem.Composition.MultiPointFalsification.affine_two_point_slope_bounds
+- FormalChem.Composition.MultiPointFalsification.affine_three_point_falsification
+- FormalChem.Composition.MultiPointFalsification.affine_three_point_symmetric_falsification
+- FormalChem.Composition.MultiPointFalsification.arrhenius_two_temp_Ea_bounds
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_log_falsification
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_linear_falsification
+- FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_falsification
+- FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_sign_falsification
+- FormalChem.Composition.MultiPointFalsification.nernst_three_quotient_falsification
+- FormalChem.Composition.MultiPointFalsification.langmuir_coverage_above_one_falsification
+- FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_coverage_falsification
+- FormalChem.Composition.MultiPointFalsification.langmuir_three_pressure_adsorbed_falsification
+- FormalChem.Composition.MultiPointFalsification.henry_two_activity_falsification
+- FormalChem.Composition.MultiPointFalsification.henry_two_equilibrium_falsification
+- FormalChem.Composition.MultiPointFalsification.nernst_298K_benchmark_consistent
+- FormalChem.Composition.MultiPointFalsification.nernst_298K_benchmark_falsified
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_benchmark_consistent
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_benchmark_falsified
+- FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_consistent
+- FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_falsified
+- FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_consistent
+- FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_falsified
 ```

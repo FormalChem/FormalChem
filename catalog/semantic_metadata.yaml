@@ -3695,11 +3695,13 @@ entries:
       SI Quantity d types while keeping underlying Chemlib ℝ kernels intact, and proves six sharp numerical interval brackets
       directly from exact 2019 SI defining constants without floating-point trust.
     caveats:
-    - Quantity d enforces SI dimensional homogeneity at compile time but cannot distinguish unit scales of the same dimension
-      (such as J vs kJ or Pa vs bar), which callers must convert to coherent SI inputs.
-    - The five wrapped laws inherit the idealization regimes of their underlying Chemlib models (temperature-independent
-      Arrhenius barrier, zero-current reversible Nernst cell, single-site monolayer Langmuir adsorption, ideal-dilute Henry
-      activity, and ideal gas equation).
+    - Quantity d checks SI base-dimension exponents only (not unit scale prefixes such as kJ/mol vs J/mol or bar vs Pa), and
+      unguarded wrappers such as nernstPotential and langmuirKOfRates inherit Lean's x / 0 = 0 convention outside ModelAssumptions.
+    - Four of the five value-bridge theorems close by rfl on the underlying Chemlib kernels, while ModelAssumptions models nElec
+      as a continuous positive real and Henry mole fraction x > 0 without an upper bound x <= 1.
+    - The six 2019 SI bounds are interval enclosures at printed precision (with the Arrhenius ratio bracket resting on a degree-8
+      Real.exp_bound Taylor remainder rather than physical uncertainty) and inherit the idealization regimes of the wrapped Chemlib
+      laws.
   M5-W39-MultiPointFalsification:
     record_id: SA-M5-W39-MultiPointFalsification-v1
     derivation_depth: L2_reduced_derivation
@@ -3709,8 +3711,11 @@ entries:
       Langmuir (above-one coverage, 2-point coverage, and reversed-order 3-point reciprocal uptake), and Henry laws, with paired
       kernel-proved consistent witnesses and falsified synthetic benchmarks.
     caveats:
-    - Observation errors are modeled as deterministic inclusive bounds rather than stochastic confidence intervals, so single
-      outliers outside the stated error bar invalidate a shared fit.
-    - Arrhenius multi-point falsification quantifies over all real activation energies (including nonpositive Ea), which strengthens
-      impossibility results, while the paired concrete examples are synthetic regime benchmarks rather than raw experimental
-      measurements.
+    - TwoPointObservationAssumptions (used only by its nonemptiness witness) and MultiPointRealizable are unbridged scaffolding
+      declarations; every falsification theorem states its scalar domain and error hypotheses directly.
+    - Falsification theorems assume deterministic inclusive worst-case error bands on untyped reals with strictly shared parameters,
+      some domain hypotheses are proof-irrelevant (making the statements slightly wider than the docstring domain), and langmuir_three_pressure_adsorbed_falsification
+      is phrased in reciprocal coordinates (1/p, 1/y).
+    - The paired concrete examples are synthetic regime benchmarks (with unitless normalized constants such as R = 1 outside the
+      298.15 K SI Nernst cases), and strict-monotonicity theorems (nernst_two_quotient_sign_falsification, langmuir_coverage_above_one_falsification)
+      falsify even at touching endpoints.
