@@ -2,7 +2,7 @@
 #
 # Tracks independent human domain-expert review progress for 30 high-impact
 # flagship derivations, physical-verifiability chains, and foundational bridges
-# across FormalChem (20 local entries) and pinned FormalChem/chemlib@v0.5.0
+# across FormalChem (20 local entries) and pinned FormalChem/chemlib@v0.5.1
 # (10 upstream entries). Machine-checked by scripts/check_repo.py.
 #
 # Dual-model semantic audits in docs/SEMANTIC_AUDIT.md are tracked separately;
