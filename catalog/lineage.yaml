@@ -1,0 +1,39 @@
+# FormalChem declarative cross-repository lineage mirror
+#
+# Authority note: Hard-coded immutable anchor constants in scripts/migration.py
+# and scripts/audit.py remain the security authority for CI replay. This file is
+# their machine-readable declarative mirror, verified bidirectionally by
+# scripts/audit.py (check_lineage) and consumed read-only by downstream tools
+# such as formalchem.github.io/build_catalog.py.
+schema_version: 1
+repositories:
+  chemlib:
+    repo: FormalChem/chemlib
+    url: https://github.com/FormalChem/chemlib.git
+    core_library: Chemlib
+    pinned_tag: v0.5.0
+    pinned_commit: bfd1d9fcc46d67267227fca396dc75a4eaf81e15
+  formalchem:
+    repo: FormalChem/FormalChem
+    core_library: FormalChem
+    toolchain: leanprover/lean4:v4.36.0
+    mathlib_rev: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+  research:
+    repo: FormalChem/FormalChem-Research
+    prefixes:
+      - Papers/
+      - Conjectures/
+      - ComparatorChallenges/
+  pde:
+    repo: FormalChem/FormalChem-PDE
+    standalone: true
+    toolchain: leanprover/lean4:v4.36.0
+    mathlib_rev: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+anchors:
+  v05_base_commit: 2bba3ddb9f57c41160c17241b1bb4ba2137c9399
+  pre_v05_blocks: 319
+  research_base_commit: 0839c4c5d7c4f2a8b8de4ff043fd7e34eef76fc5
+  pre_research_blocks: 793
+  transferred_entry_count: 31
+  v051_base_commit: 94e9ea7b45c7aa2481ddd4020a1e8368aaa4a05a
+  v051_frozen_blocks: 846

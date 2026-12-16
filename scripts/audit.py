@@ -23,12 +23,14 @@ URL = "https://github.com/FormalChem/chemlib.git"
 INFRA = "SA-INFRA-Premises"
 VERDICTS = ("verified_faithful", "verified_with_caveats", "needs_revision")
 BLOCK = re.compile(rb"^```ya?ml[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
+V05_HISTORY_LEN = 319
 # Frozen pre-split commit and its exact YAML-block count. These are hard-coded
 # (symmetric with BASE / 319) so the companion-repo split cannot be moved, and the
 # legitimate transferred set is always derived from the frozen catalog, never
 # trusted from the appended migration block itself.
 RESEARCH_BASE = "0839c4c5d7c4f2a8b8de4ff043fd7e34eef76fc5"
 RESEARCH_HISTORY_LEN = 793
+TRANSFERRED_ENTRY_COUNT = 31
 RESEARCH_PREFIXES = ("Papers/", "Conjectures/", "ComparatorChallenges/")
 V051_BASE = "94e9ea7b45c7aa2481ddd4020a1e8368aaa4a05a"
 V051_HISTORY_LEN = 846
@@ -141,20 +143,62 @@ def upstream_rev(data):
     return upstream_package(data)["rev"]
 
 
-def release_commit(upstream, pin):
+def check_lineage(root):
+    """Compare the complete parsed mirror with the replay anchors and local pins."""
+    lineage = yaml.load((root / "catalog/lineage.yaml").read_bytes(), Loader=Loader)
+    manifest = (root / MANIFEST).read_bytes()
+    package = upstream_package(manifest)
+    mathlib = [p for p in json.loads(manifest)["packages"] if p["name"] == "mathlib"]
+    require(len(mathlib) == 1 and nonempty(mathlib[0].get("rev")), "invalid mathlib dependency")
+    pins = {"toolchain": (root / "lean-toolchain").read_text().strip(), "mathlib_rev": mathlib[0]["rev"]}
+    catalog_pin = yaml.load((root / "formalization.yaml").read_bytes(), Loader=Loader)["upstream_rev"]
+    require(nonempty(catalog_pin), "invalid catalog upstream_rev")
+    expected = {
+        "schema_version": 1,
+        "anchors": {
+            "v05_base_commit": BASE, "pre_v05_blocks": V05_HISTORY_LEN,
+            "research_base_commit": RESEARCH_BASE, "pre_research_blocks": RESEARCH_HISTORY_LEN,
+            "transferred_entry_count": TRANSFERRED_ENTRY_COUNT,
+            "v051_base_commit": V051_BASE, "v051_frozen_blocks": V051_HISTORY_LEN,
+        },
+        "repositories": {
+            "chemlib": {"repo": "FormalChem/chemlib", "url": URL, "core_library": "Chemlib",
+                        "pinned_tag": catalog_pin, "pinned_commit": package["rev"]},
+            "formalchem": {"repo": "FormalChem/FormalChem", "core_library": "FormalChem", **pins},
+            "research": {"repo": "FormalChem/FormalChem-Research", "prefixes": list(RESEARCH_PREFIXES)},
+            "pde": {"repo": "FormalChem/FormalChem-PDE", "standalone": True, **pins},
+        },
+    }
+
+    def compare(actual, reference, path):
+        # YAML booleans must not compare equal to integer schema versions or counts.
+        require(type(actual) is type(reference), f"lineage mismatch: {path}")
+        if isinstance(reference, dict):
+            require(actual.keys() == reference.keys(), f"lineage keys mismatch: {path}")
+            for key, value in reference.items():
+                compare(actual[key], value, f"{path}.{key}")
+        else:
+            require(actual == reference, f"lineage mismatch: {path}")
+
+    compare(lineage, expected, "lineage")
+    return lineage
+
+
+def release_commit(upstream, pin, *, offline=False):
     tag = "refs/tags/" + pin
     local = subprocess.run(["git", "-C", upstream, "show-ref", "--verify", "--quiet", tag])
     if local.returncode == 0:
         require(git(upstream, "cat-file", "-t", tag).strip() == b"tag", "expected annotated tag")
         return git(upstream, "rev-parse", tag + "^{commit}").decode().strip()
     # Lake may materialize only the locked commit, without tag refs.
+    require(not offline, f"offline audit requires local chemlib tag {pin}")
     peeled = tag + "^{}"
     remote = git(upstream, "ls-remote", "--exit-code", "--tags", URL, peeled).decode().split()
     require(len(remote) == 2 and remote[1] == peeled, f"missing annotated tag {pin}")
     return remote[0]
 
 
-def current_dependency(root, upstream):
+def current_dependency(root, upstream, *, offline=False):
     require(not os.path.lexists(root / "lakefile.lean"), "competing lakefile.lean shadows lakefile.toml")
     require((root / "lakefile.toml").is_file(), "missing lakefile.toml")
     require(not os.path.lexists(upstream / "lakefile.lean"),
@@ -185,7 +229,7 @@ def current_dependency(root, upstream):
         resolved = pin
     else:
         git(upstream, "check-ref-format", "refs/tags/" + pin)
-        resolved = release_commit(upstream, pin)
+        resolved = release_commit(upstream, pin, offline=offline)
     require(resolved == package["rev"], "chemlib pin does not resolve to manifest revision")
     require(git(upstream, "rev-parse", "HEAD").decode().strip() == resolved,
             "chemlib checkout does not match manifest")
@@ -317,7 +361,8 @@ def check_tail(blocks, pre_rows, snapshot):
         predecessors[key] = record
 
 
-def check_audit(root, entries, kernel, pre_audit=False):
+def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
+    check_lineage(root)
     upstream = root / ".lake/packages/chemlib"
     head = git(root, "rev-parse", "HEAD").decode().strip()
 
@@ -327,7 +372,7 @@ def check_audit(root, entries, kernel, pre_audit=False):
 
     history = BLOCK.findall(blob(root, BASE, REGISTRY))
     blocks = BLOCK.findall((root / REGISTRY).read_bytes())
-    require(len(history) == 319 and blocks[:len(history)] == history and
+    require(len(history) == V05_HISTORY_LEN and blocks[:len(history)] == history and
             blocks == BLOCK.findall((root / MIRROR).read_bytes()), "changed bilingual audit history")
     require(is_ancestor(root, V051_BASE, head), "audit history does not descend from v0.5.1")
     frozen = BLOCK.findall(blob(root, V051_BASE, REGISTRY))
@@ -405,7 +450,7 @@ def check_audit(root, entries, kernel, pre_audit=False):
         pre_catalog = catalog(RESEARCH_BASE)
         expected_transferred = {eid for eid, entry in pre_catalog.items()
                                 if entry["path"].startswith(RESEARCH_PREFIXES)}
-        require(len(expected_transferred) == 31, "wrong transferred entry count")
+        require(len(expected_transferred) == TRANSFERRED_ENTRY_COUNT, "wrong transferred entry count")
         require(not any(pre_catalog[eid]["path"].startswith("FormalChem/")
                         for eid in expected_transferred),
                 "transferred set contains a core entry")
@@ -441,13 +486,13 @@ def check_audit(root, entries, kernel, pre_audit=False):
     before = blob(root, BASE, MANIFEST)
     after = blob(root, first, MANIFEST)
     if pin == "v0.5.0":
-        tagged = release_commit(upstream, pin)
+        tagged = release_commit(upstream, pin, offline=offline)
         if migration:
             require(tagged == up_first, "migration record does not match chemlib tag")
         else:
             up_first = tagged
     check_manifest(before, after, up_first, pin)
-    current = current_dependency(root, upstream)
+    current = current_dependency(root, upstream, offline=offline)
     if first:
         require(current == upstream_rev(blob(root, head, MANIFEST)), "uncommitted dependency drift")
     maps = []

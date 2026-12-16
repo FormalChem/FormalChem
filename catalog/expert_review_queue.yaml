@@ -1,0 +1,313 @@
+# FormalChem Top-30 human domain-expert review queue
+#
+# Tracks independent human domain-expert review progress for 30 high-impact
+# flagship derivations, physical-verifiability chains, and foundational bridges
+# across FormalChem (20 local entries) and pinned FormalChem/chemlib@v0.5.0
+# (10 upstream entries). Machine-checked by scripts/check_repo.py.
+#
+# Dual-model semantic audits in docs/SEMANTIC_AUDIT.md are tracked separately;
+# entries remain `queued` until reviewed and signed off by a human domain expert.
+schema_version: 1
+formalchem_targets:
+  - id: M5-W35-JahnTeller
+    repo: FormalChem/FormalChem
+    domain: QuantumChemistry
+    priority_tier: P0_flagship
+    selection_rationale: "Deep vibronic symmetry-breaking derivation across E x e and T x t modes; flagship L3 quantum-chemistry showcase."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M4-W17-JahnTellerTheorem
+    repo: FormalChem/FormalChem
+    domain: OrganicAndInorganic
+    priority_tier: P0_flagship
+    selection_rationale: "Coordination-complex Jahn-Teller distortion theorem complementing the vibronic Hamiltonian derivation."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W38-HopfBifurcation
+    repo: FormalChem/FormalChem
+    domain: Dynamics
+    priority_tier: P0_flagship
+    selection_rationale: "Flagship nonlinear dynamical-systems derivation for chemical oscillators (3,400+ LOC)."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W36-CenterManifold
+    repo: FormalChem/FormalChem
+    domain: Dynamics
+    priority_tier: P1_hub
+    selection_rationale: "Foundational invariant-manifold reduction theorem underpinning nonlinear chemical kinetics stability."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W37-OscillatoryInstability
+    repo: FormalChem/FormalChem
+    domain: Kinetics
+    priority_tier: P0_flagship
+    selection_rationale: "Chemical-network oscillatory instability conditions bridging stoichiometry and bifurcation theory."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M4-W16-BETIsotherm
+    repo: FormalChem/FormalChem
+    domain: SurfaceAndCatalysis
+    priority_tier: P0_flagship
+    selection_rationale: "Multilayer BET adsorption isotherm derived from layer-balance equations; widely cited catalysis benchmark."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W29-RRKMRate
+    repo: FormalChem/FormalChem
+    domain: Kinetics
+    priority_tier: P0_flagship
+    selection_rationale: "Microcanonical unimolecular RRKM rate theory connecting density of states to macroscopic rate constants."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M4-W16-RandlesSevcik
+    repo: FormalChem/FormalChem
+    domain: Electrochemistry
+    priority_tier: P0_flagship
+    selection_rationale: "Voltammetric peak current scaling and Duhamel-Abel kernel bounds for reversible planar diffusion."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M3-QSSA
+    repo: FormalChem/FormalChem
+    domain: Biochemistry
+    priority_tier: P0_flagship
+    selection_rationale: "Quantitative quasi-steady-state approximation residual bounds along full mass-action enzyme trajectories."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W33-FloryRehnerSwelling
+    repo: FormalChem/FormalChem
+    domain: PolymerAndSoftMatter
+    priority_tier: P1_hub
+    selection_rationale: "Crosslinked polymer network swelling equilibrium combining mixing and elastic free energies."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W38-UniformElectronGas
+    repo: FormalChem/FormalChem
+    domain: QuantumChemistry
+    priority_tier: P0_flagship
+    selection_rationale: "Dirac exchange energy density, Thomas-Fermi-Dirac virial scaling, and exchange-hole sum rules."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W39-DimensionalChains
+    repo: FormalChem/FormalChem
+    domain: Foundations
+    priority_tier: P0_flagship
+    selection_rationale: "Compile-time SI Quantity wrappers and exact 2019 SI numerical interval bounds for five flagship chemical laws."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W39-MultiPointFalsification
+    repo: FormalChem/FormalChem
+    domain: Composition
+    priority_tier: P0_flagship
+    selection_rationale: "Box-free shared-parameter multi-point experimental falsification across Arrhenius, Nernst, Langmuir, and Henry."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W38-MicroMacroBridges
+    repo: FormalChem/FormalChem
+    domain: Composition
+    priority_tier: P1_hub
+    selection_rationale: "Cross-scale kinetic-to-statistical-mechanics bridges (Langmuir Boltzmann, Eyring saddle, osmotic pressure)."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W38-ExperimentalFalsification
+    repo: FormalChem/FormalChem
+    domain: Composition
+    priority_tier: P1_hub
+    selection_rationale: "Single-point monotone/antitone parameter-window envelope and falsification interface."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W38-HammettMicroscopic
+    repo: FormalChem/FormalChem
+    domain: OrganicAndInorganic
+    priority_tier: P1_hub
+    selection_rationale: "Microscopic electrostatic-perturbation reduction of the empirical Hammett linear free-energy relation."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W38-PolanyiWigner
+    repo: FormalChem/FormalChem
+    domain: SurfaceAndCatalysis
+    priority_tier: P1_hub
+    selection_rationale: "Lattice event-count derivation of first-order and recombinative second-order Polanyi-Wigner desorption."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W38-VanDeemterDerivation
+    repo: FormalChem/FormalChem
+    domain: AnalyticalChemistry
+    priority_tier: P1_hub
+    selection_rationale: "Law-of-total-variance microscopic derivation of chromatographic van Deemter plate height."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W38-ControlReactionBridge
+    repo: FormalChem/FormalChem
+    domain: Composition
+    priority_tier: P1_hub
+    selection_rationale: "Exothermic CSTR reaction balance and inward-pointing invariant box safety certificate."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W34-PassiveNetworks
+    repo: FormalChem/FormalChem
+    domain: Composition
+    priority_tier: P1_hub
+    selection_rationale: "Passivity and dissipativity composition hub for coupled chemical-physical network subsystems."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+
+upstream_chemlib_targets:
+  - id: M4-W1-ArrheniusLaw
+    repo: FormalChem/chemlib
+    domain: Kinetics
+    priority_tier: P0_flagship
+    selection_rationale: "Core Arrhenius rate law, Boltzmann threshold and Kramers derivations; high fan-in across kinetics."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M4-W1-NernstEquation
+    repo: FormalChem/chemlib
+    domain: Electrochemistry
+    priority_tier: P0_flagship
+    selection_rationale: "Core reversible cell thermodynamics and electrochemical potential balance; high fan-in across electrochemistry."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M4-W1-LangmuirIsotherm
+    repo: FormalChem/chemlib
+    domain: SurfaceAndCatalysis
+    priority_tier: P0_flagship
+    selection_rationale: "Core single-site adsorption balance, grand-canonical derivation, and Lineweaver-Burk inversion."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M4-W5-HenryLaw
+    repo: FormalChem/chemlib
+    domain: ChemicalEngineering
+    priority_tier: P0_flagship
+    selection_rationale: "Core two-phase dilute-solute chemical potential equilibrium and infinite-dilution limit."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M1-ButlerVolmer
+    repo: FormalChem/chemlib
+    domain: Electrochemistry
+    priority_tier: P0_flagship
+    selection_rationale: "Foundational electrode-kinetics hub linking exchange current, transfer coefficients, and Tafel limits."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: Electrochemistry-TafelIdentifiability
+    repo: FormalChem/chemlib
+    domain: Electrochemistry
+    priority_tier: P0_flagship
+    selection_rationale: "Flagship mechanistic non-uniqueness and identifiability proof for steady-state Tafel measurements."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W19-BrillouinTheorem
+    repo: FormalChem/chemlib
+    domain: QuantumChemistry
+    priority_tier: P0_flagship
+    selection_rationale: "Core Hartree-Fock stationarity theorem and second-order singles coupling in electronic structure."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M4-W9-VibrationalNormalModes
+    repo: FormalChem/chemlib
+    domain: SpectroscopyAndPhotochemistry
+    priority_tier: P1_hub
+    selection_rationale: "Mass-weighted Hessian normal-mode decomposition and rigid-body zero-mode orthogonality."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M2-GibbsDuhem
+    repo: FormalChem/chemlib
+    domain: Thermodynamics
+    priority_tier: P0_flagship
+    selection_rationale: "Euler homogeneity and Gibbs-Duhem differential identity imported across phase-equilibrium modules."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
+  - id: M5-W26-ChemicalEquilibrium
+    repo: FormalChem/chemlib
+    domain: Thermodynamics
+    priority_tier: P1_hub
+    selection_rationale: "Strict convexity of Gibbs energy and existence-uniqueness of ideal chemical reaction equilibrium."
+    status: queued
+    reviewer: null
+    reviewed_commit: null
+    verdict: null
+    notes: ""
