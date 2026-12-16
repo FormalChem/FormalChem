@@ -322,7 +322,23 @@ def check_chemlib_upgrade(root, upstream, head, blocks, up_first, *, offline):
         ("upstream_catalog_sha256", blob(upstream, target, "formalization.yaml")),
     ):
         require(record.get(field) == hashlib.sha256(data).hexdigest(), f"unbound chemlib upgrade {field}")
-    return commit
+    bound_map = record.get("changed_watched_upstream_files")
+    require(isinstance(bound_map, dict) and bound_map, "missing changed_watched_upstream_files")
+    bound_files = set()
+    for path, digests in bound_map.items():
+        require(isinstance(path, str) and canonical_path(path)
+                and path.startswith("Chemlib/") and path.endswith(".lean"),
+                f"invalid changed_watched_upstream_files path: {path}")
+        require(isinstance(digests, dict) and digests.keys() == {"before_sha256", "after_sha256"},
+                f"invalid changed_watched_upstream_files entry: {path}")
+        expected_before = hashlib.sha256(blob(upstream, up_first, path)).hexdigest()
+        expected_after = hashlib.sha256(blob(upstream, target, path)).hexdigest()
+        require(expected_before != expected_after
+                and digests["before_sha256"] == expected_before
+                and digests["after_sha256"] == expected_after,
+                f"unbound changed upstream file: {path}")
+        bound_files.add(path)
+    return commit, bound_files
 
 
 def check_record(row):
@@ -423,6 +439,9 @@ def check_tail(blocks, pre_rows, snapshot, *, first_block=RESEARCH_HISTORY_LEN +
     predecessors = pre_rows.copy()
     for block_number, block in enumerate(blocks, start=first_block):
         record = yaml.load(block, Loader=Loader)
+        require(isinstance(record, dict) and record.get("audit_kind") == "catalog_entry"
+                and isinstance(record.get("entry_id"), str) and record["entry_id"],
+                f"expected catalog_entry at block {block_number}")
         if block_number > V051_HISTORY_LEN:
             check_evidence(record)
         key = record["entry_id"]
@@ -455,6 +474,7 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
     tail = []
     post_upgrade = []
     chemlib_upgrade_commit = None
+    bound_changed_upstream = set()
     # Only the uncommitted migration and its single source commit may lack
     # SA-MIGRATION-v05. Never infer a historical pin from a later HEAD.
     if blocks == history:
@@ -499,7 +519,7 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
             tail = blocks[RESEARCH_HISTORY_LEN + 1:CHEMLIB_V051_HISTORY_LEN]
         if len(blocks) > CHEMLIB_V051_HISTORY_LEN or (
                 head != CHEMLIB_V051_BASE and is_ancestor(root, CHEMLIB_V051_BASE, head)):
-            chemlib_upgrade_commit = check_chemlib_upgrade(
+            chemlib_upgrade_commit, bound_changed_upstream = check_chemlib_upgrade(
                 root, upstream, head, blocks, up_first, offline=offline)
             post_upgrade = blocks[CHEMLIB_V051_HISTORY_LEN + 1:]
         rows = latest(history + blocks[len(history) + 1:RESEARCH_HISTORY_LEN] + tail + post_upgrade)
@@ -687,6 +707,45 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
     dependencies = {key: closure(entries[key].get("proof_path", entries[key]["path"]), graph)
                     for key in active}
     origins = {row["audited_commit"] for row in original.values()}
+    if chemlib_upgrade_commit is not None:
+        # Verify changed_watched_upstream_files matches the exact immutable
+        # pre-upgrade watched upstream intersection at CHEMLIB_V051_BASE.
+        base_blocks = BLOCK.findall(blob(root, CHEMLIB_V051_BASE, REGISTRY))
+        base_rows = latest(
+            base_blocks[:len(history)]
+            + base_blocks[len(history) + 1:RESEARCH_HISTORY_LEN]
+            + base_blocks[RESEARCH_HISTORY_LEN + 1:]
+        )
+        base_entries = catalog(CHEMLIB_V051_BASE)
+        base_active = active_local(base_entries)
+        base_graph = {}
+        for p in git(root, "ls-tree", "-r", "-z", "--name-only", CHEMLIB_V051_BASE, "FormalChem").decode().split("\0"):
+            if p.endswith(".lean"):
+                base_graph[p] = set(internal_imports(blob(root, CHEMLIB_V051_BASE, p).decode()))
+        for p in git(upstream, "ls-tree", "-r", "-z", "--name-only", CHEMLIB_V051_TO_COMMIT, "Chemlib").decode().split("\0"):
+            if p.endswith(".lean"):
+                base_graph[p] = set(internal_imports(blob(upstream, CHEMLIB_V051_TO_COMMIT, p).decode()))
+        base_watched_up = set()
+        for bkey in base_active:
+            brow = base_rows[bkey]
+            if brow["audited_commit"] in origins:
+                for p in brow["watched_files"]:
+                    target_info = replay.paths.get(p, {})
+                    if target_info.get("repo") == "chemlib":
+                        base_watched_up.add(target_info.get("new_path", p))
+            else:
+                for p in brow["watched_files"]:
+                    if p.startswith("Chemlib/"):
+                        base_watched_up.add(p)
+            for p in closure(base_entries[bkey].get("proof_path", base_entries[bkey]["path"]), base_graph):
+                if p.startswith("Chemlib/"):
+                    base_watched_up.add(p)
+        changed_in_upgrade = {p for p in changed(upstream, up_first, CHEMLIB_V051_TO_COMMIT) if p.startswith("Chemlib/")}
+        expected_changed_watched = base_watched_up & changed_in_upgrade
+        require(bound_changed_upstream == expected_changed_watched,
+                "changed_watched_upstream_files set mismatch")
+    else:
+        changed_in_upgrade = set()
     post = 0
     for key, row in rows.items():
         rev = row["audited_commit"]
@@ -747,6 +806,8 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
                     unchanged(False, path, start, CHEMLIB_V051_BASE, worktree=False)
                     unchanged(False, path, chemlib_upgrade_commit, head, worktree=True)
                 elif crosses_upgrade and remote and path.startswith("Chemlib/"):
+                    if path in changed_in_upgrade:
+                        require(path in bound_changed_upstream, f"unbound changed upstream file: {path}")
                     unchanged(True, path, CHEMLIB_V051_TO_COMMIT, current, worktree=True)
                 else:
                     unchanged(remote, path, up_start if remote else start)
