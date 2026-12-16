@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -98,6 +99,89 @@ theorem unique_optimal_transfer (a b : Species) (h : 0 < a.eta + b.eta) (q : ℝ
     rw [transfer_complete_square a b h (optimalTransfer a b), transfer_complete_square a b h r,
       sub_self, zero_pow (by decide), mul_zero, sub_le_sub_iff_right]
     exact mul_nonneg h.le (sq_nonneg _)
+
+section LocalEnergy
+
+open Filter
+open scoped Topology Asymptotics
+
+variable {E : ℝ → ℝ} {N₀ μ η : ℝ}
+
+/-- The species energy is the quadratic Taylor polynomial in electron-number increment. -/
+theorem quadratic_taylor_remainder (hE : ContDiffAt ℝ 2 E N₀)
+    (hμ : deriv E N₀ = μ) (hη : iteratedDeriv 2 E N₀ = 2 * η) :
+    (fun h => E (N₀ + h) - energy ⟨E N₀, μ, η⟩ h) =o[𝓝 0] fun h => h ^ 2 := by
+  obtain ⟨s, hs, hEs⟩ := hE.contDiffOn le_rfl (by simp)
+  obtain ⟨r, hr, hrs⟩ := Metric.mem_nhds_iff.mp hs
+  have hN := Metric.mem_ball_self (x := N₀) hr
+  have ht := taylor_isLittleO (n := 2) (convex_ball N₀ r) hN (hEs.mono hrs)
+  rw [nhdsWithin_eq_nhds.mpr (Metric.ball_mem_nhds N₀ hr)] at ht
+  have hshift : Tendsto (fun h : ℝ => N₀ + h) (𝓝 0) (𝓝 N₀) := by
+    simpa using (tendsto_const_nhds (x := N₀)).add (tendsto_id (x := 𝓝 (0 : ℝ)))
+  refine (ht.comp_tendsto hshift).congr (fun h => ?_) (fun h => by simp)
+  simp only [Function.comp_apply, taylorWithinEval_succ, taylor_within_zero_eval,
+    iteratedDerivWithin_of_isOpen Metric.isOpen_ball hN, hη,
+    smul_eq_mul, energy]
+  norm_num [hμ]
+  ring
+
+private theorem quadratic_taylor_remainder_neg (hE : ContDiffAt ℝ 2 E N₀)
+    (hμ : deriv E N₀ = μ) (hη : iteratedDeriv 2 E N₀ = 2 * η) :
+    (fun h => E (N₀ - h) - energy ⟨E N₀, μ, η⟩ (-h)) =o[𝓝 0] fun h => h ^ 2 := by
+  have hn : Tendsto (fun h : ℝ => -h) (𝓝 0) (𝓝 0) := by
+    simpa using (tendsto_id (x := 𝓝 (0 : ℝ))).neg
+  simpa only [Function.comp_def, sub_eq_add_neg, neg_sq] using
+    (quadratic_taylor_remainder hE hμ hη).comp_tendsto hn
+
+/-- The centered difference tends to the electronegativity. For a quadratic,
+the unit step already gives Mulliken's `(I + A) / 2`. -/
+theorem finiteDiff_electronegativity_tendsto (hE : ContDiffAt ℝ 2 E N₀)
+    (hμ : deriv E N₀ = μ) :
+    Tendsto (fun h => (E (N₀ - h) - E (N₀ + h)) / (2 * h)) (𝓝[≠] 0) (𝓝 (-μ)) := by
+  have hd : HasDerivAt E μ N₀ := hμ ▸ (hE.differentiableAt (by norm_num)).hasDerivAt
+  have hm : HasDerivAt (fun h => E (N₀ - h)) (μ * -1) 0 :=
+    (show HasDerivAt E μ (N₀ - 0) by simpa using hd).comp 0 ((hasDerivAt_id' 0).const_sub N₀)
+  have hp : HasDerivAt (fun h => E (N₀ + h)) (μ * 1) 0 :=
+    (show HasDerivAt E μ (N₀ + 0) by simpa using hd).comp 0 ((hasDerivAt_id' 0).const_add N₀)
+  have ht := hasDerivAt_iff_tendsto_slope_zero.mp ((hm.sub hp).div_const 2)
+  rw [show (μ * -1 - μ * 1) / 2 = -μ by ring] at ht
+  refine ht.congr' (Eventually.of_forall fun h => ?_)
+  simp only [smul_eq_mul, Pi.sub_apply, zero_add, sub_zero, add_zero, sub_self, zero_div]
+  ring
+
+/-- The symmetric second difference measures half the curvature, the
+Parr–Pearson convention for absolute hardness. -/
+theorem finiteDiff_hardness_tendsto (hE : ContDiffAt ℝ 2 E N₀)
+    (hη : iteratedDeriv 2 E N₀ = 2 * η) :
+    Tendsto (fun h => (E (N₀ + h) - 2 * E N₀ + E (N₀ - h)) / (2 * h ^ 2))
+      (𝓝[≠] 0) (𝓝 η) := by
+  have hr := (quadratic_taylor_remainder hE rfl hη).add
+    (quadratic_taylor_remainder_neg hE rfl hη)
+  have ht := (hr.tendsto_div_nhds_zero.div_const 2).mono_left
+    (nhdsWithin_le_nhds (s := {0}ᶜ))
+  rw [zero_div] at ht
+  rw [← tendsto_sub_nhds_zero_iff]
+  refine ht.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with h hh
+  have hn : h ≠ 0 := hh
+  dsimp [energy]
+  field_simp
+  ring
+
+/-- Opposite electron-number increments give the quadratic interaction minimized
+in `unique_optimal_transfer` when the sum of the hardnesses is positive. -/
+theorem variational_interaction_secondOrder {EA EB : ℝ → ℝ} {NA NB μA μB ηA ηB : ℝ}
+    (hA : ContDiffAt ℝ 2 EA NA) (hμA : deriv EA NA = μA) (hηA : iteratedDeriv 2 EA NA = 2 * ηA)
+    (hB : ContDiffAt ℝ 2 EB NB) (hμB : deriv EB NB = μB) (hηB : iteratedDeriv 2 EB NB = 2 * ηB) :
+    (fun h => (EA (NA + h) - EA NA) + (EB (NB - h) - EB NB) -
+      transferEnergy ⟨EA NA, μA, ηA⟩ ⟨EB NB, μB, ηB⟩ h) =o[𝓝 0] fun h => h ^ 2 := by
+  have hr := (quadratic_taylor_remainder hA hμA hηA).add
+    (quadratic_taylor_remainder_neg hB hμB hηB)
+  refine hr.congr (fun h => ?_) (fun _ => rfl)
+  dsimp [transferEnergy, energy]
+  ring
+
+end LocalEnergy
 
 /-- The derivatives are the chemical potentials; their negatives are the electronegativities. -/
 theorem sanderson_equalization (a b : Species) (h : 0 < a.eta + b.eta) (q : ℝ) :

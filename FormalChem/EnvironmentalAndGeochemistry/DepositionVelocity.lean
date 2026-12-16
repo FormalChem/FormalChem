@@ -172,6 +172,22 @@ theorem modelAssumptions_bridge (m : ModelAssumptions H ra rb rc J C flux lower 
     (ht : 0 ≤ t) : C t = C 0 * Real.exp (-(velocity ra rb rc / H + J) * t) :=
   concentration_eq_exponential (column_firstOrderLoss m) ht
 
+theorem modelAssumptions_totalLoss_pos (m : ModelAssumptions H ra rb rc J C flux lower surface) :
+    0 < velocity ra rb rc / H + J :=
+  add_pos_of_pos_of_nonneg
+    (div_pos (velocity_pos m.aerodynamic_pos m.sublayer_pos m.surface_pos) m.height_pos)
+    m.photolysis_nonneg
+
+theorem modelAssumptions_tendsto_zero (m : ModelAssumptions H ra rb rc J C flux lower surface) :
+    Tendsto C atTop (𝓝 0) := by
+  have h := Real.tendsto_exp_atBot.comp
+    (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr (modelAssumptions_totalLoss_pos m)))
+  have hC := h.const_mul (C 0)
+  rw [mul_zero] at hC
+  apply hC.congr'
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+  exact (modelAssumptions_bridge m ht).symm
+
 /-- The exponential is a solution at every time, including the initial time. -/
 theorem exponential_hasDerivAt (C₀ k t : ℝ) :
     HasDerivAt (fun u => C₀ * Real.exp (-k * u))

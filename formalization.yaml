@@ -226,6 +226,9 @@ entries:
           - FormalChem.AnalyticalChemistry.BeerLambert.leftInvOLS_opNorm_le
           - FormalChem.AnalyticalChemistry.BeerLambert.recoverConc_leftInvOLS_min_residual
           - FormalChem.AnalyticalChemistry.BeerLambert.recoverConc_leftInvOLS_min_residual_eq_iff
+          - FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_unique
+          - FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_absorbance
+          - FormalChem.AnalyticalChemistry.BeerLambert.radiativeAttenuation_recoverConc
 
   - id: M3-StepGrowth
     title: "Carothers equation, Schulz–Flory dispersity and Flory–Stockmayer gelation threshold"
@@ -573,6 +576,11 @@ entries:
           - FormalChem.MaterialsAndSolidState.BandTheory.ssh_gap_opposite_sign
           - FormalChem.MaterialsAndSolidState.BandTheory.peierls_gap
           - FormalChem.MaterialsAndSolidState.BandTheory.sshGap_zero_iff
+          - FormalChem.MaterialsAndSolidState.BandTheory.tbHamiltonian_bloch_eigenstate
+          - FormalChem.MaterialsAndSolidState.BandTheory.sshCoupling_normSq_eq
+          - FormalChem.MaterialsAndSolidState.BandTheory.sshHamiltonian_bloch_sq
+          - FormalChem.MaterialsAndSolidState.BandTheory.sshHamiltonian_bloch_eigenstates
+          - FormalChem.MaterialsAndSolidState.BandTheory.sshGap_bloch_eigenvalues
 
   - id: M3-AromaticityAndPericyclic
     title: "Huckel 4n+2 aromaticity rule and Woodward-Hoffmann electrocyclic selection rules"
@@ -960,6 +968,8 @@ entries:
           - FormalChem.EnvironmentalAndGeochemistry.DarcyFlow.parallelConductivity_lt_max_of_ne
           - FormalChem.EnvironmentalAndGeochemistry.DarcyFlow.parallelConductivity_gt_seriesConductivity
           - FormalChem.EnvironmentalAndGeochemistry.DarcyFlow.modelAssumptions_nonempty
+          - FormalChem.EnvironmentalAndGeochemistry.DarcyFlow.darcy_of_hagenPoiseuille
+          - FormalChem.EnvironmentalAndGeochemistry.DarcyFlow.seepageVelocity_eq_hagenPoiseuille_meanVelocity
 
   - id: M4-W5-CauchyBinet
     title: "Cauchy-Binet formula and Gram determinant volumes"
@@ -1313,6 +1323,9 @@ entries:
           - FormalChem.Biochemistry.ProteinChargeIsoelectricPoint.isoelectricPoint_lt_add_basic
           - FormalChem.Biochemistry.ProteinChargeIsoelectricPoint.twoSite_isoelectricPoint_iff
           - FormalChem.Biochemistry.ProteinChargeIsoelectricPoint.modelAssumptions_nonempty
+          - FormalChem.Biochemistry.ProteinChargeIsoelectricPoint.deprotonated_of_massAction
+          - FormalChem.Biochemistry.ProteinChargeIsoelectricPoint.deprotonated_of_grandCanonical
+          - FormalChem.Biochemistry.ProteinChargeIsoelectricPoint.netCharge_of_grandCanonical_isoelectricPoint
 
   - id: M4-W6-ScatchardAnalysis
     title: "Scatchard transformation and its statistical limitations"
@@ -1638,6 +1651,9 @@ entries:
           - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.gauche_populations_equal
           - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.total_gauche_to_anti_ratio
           - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.modelAssumptions_nonempty
+          - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ModelAssumptions.toThermalState_R
+          - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ModelAssumptions.toThermalState_T
+          - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ModelAssumptions.thermalEnergy_pos
 
   - id: M4-W6-FirstLawCycle
     title: "First law, cyclic processes and path independence of internal energy"
@@ -1719,6 +1735,8 @@ entries:
           - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.multiplicative_error
           - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.multiplicative_strictMono
           - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.modelAssumptions_nonempty
+          - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.transmittance_of_radiativeAttenuation
+          - FormalChem.AnalyticalChemistry.PhotometricErrorPropagation.radiativeAttenuation_error_bound
 
   - id: M4-W10-StandardAdditionAndInternalStandard
     title: "Standard addition and internal standardization"
@@ -1881,6 +1899,8 @@ entries:
           - FormalChem.PolymerAndSoftMatter.SmoluchowskiCoagulation.monodisperse_unique
           - FormalChem.PolymerAndSoftMatter.SmoluchowskiCoagulation.meanSize_linear
           - FormalChem.PolymerAndSoftMatter.SmoluchowskiCoagulation.modelAssumptions_nonempty
+          - FormalChem.PolymerAndSoftMatter.SmoluchowskiCoagulation.ModelAssumptions.toPositiveTemperature_T
+          - FormalChem.PolymerAndSoftMatter.SmoluchowskiCoagulation.ModelAssumptions.kBT_pos
 
   - id: M4-W10-DopplerBroadening
     title: "Doppler broadening, Gaussian line shape and the Voigt profile"
@@ -2130,6 +2150,7 @@ entries:
           - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.apparentOrder_tendsto_high
           - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.modelAssumptions_nonempty
           - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.modelAssumptions_bridge
+          - FormalChem.SurfaceAndCatalysis.LangmuirHinshelwood.rate_eq_of_steadyAdsorptionODE
 
   - id: M4-W8-SiteBlocking
     title: "Site blocking by poisons and promoters"
@@ -2751,6 +2772,12 @@ entries:
           - FormalChem.Thermodynamics.VanDerWaals.reducedPressure_eq
           - FormalChem.Thermodynamics.VanDerWaals.corresponding_states
           - FormalChem.Thermodynamics.VanDerWaals.modelAssumptions_nonempty
+          - FormalChem.Thermodynamics.VanDerWaals.helmholtzFreeEnergy_hasDerivAt_volume
+          - FormalChem.Thermodynamics.VanDerWaals.pressure_eq_neg_deriv_helmholtz
+          - FormalChem.Thermodynamics.VanDerWaals.helmholtzFreeEnergy_hasDerivAt_temp
+          - FormalChem.Thermodynamics.VanDerWaals.helmholtz_legendre_internalEnergy
+          - FormalChem.Thermodynamics.VanDerWaals.vdwInternalEnergy_hasDerivAt_volume
+          - FormalChem.Thermodynamics.VanDerWaals.thermodynamic_internal_pressure
 
   - id: M4-W4-Gronwall
     title: "Integral Gronwall and Bihari-LaSalle comparison bounds for chemical ODEs"
@@ -3535,6 +3562,10 @@ entries:
           - FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_activation_to_ohmic_ratio
           - FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_ohmic_dominates
           - FormalChem.Electrochemistry.OverpotentialDecomposition.modelAssumptions_nonempty
+          - FormalChem.Electrochemistry.OverpotentialDecomposition.diffusionLayer_surface_eq
+          - FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_overpotential_of_diffusionLayer
+          - FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_of_potentialProfile
+          - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
 
   - id: M4-W12-CorrosionMixedPotential
     title: "Mixed-potential theory of corrosion"
@@ -3562,6 +3593,10 @@ entries:
           - FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_decreases_slope_iff
           - FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_slope_reversal
           - FormalChem.Electrochemistry.CorrosionMixedPotential.modelAssumptions_nonempty
+          - FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_strictMono
+          - FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_existsUnique_zero
+          - FormalChem.Electrochemistry.CorrosionMixedPotential.fullMixedPotential_between
+          - FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_sub_tafel_bound
 
   - id: M4-W14-NeutronActivationAnalysis
     title: "Neutron activation analysis and saturation factors"
@@ -4192,6 +4227,7 @@ entries:
           - FormalChem.Biochemistry.MembranePotentialGHK.permeability_monotonicity
           - FormalChem.Biochemistry.MembranePotentialGHK.reversal_without_donnan
           - FormalChem.Biochemistry.MembranePotentialGHK.modelAssumptions_nonempty
+          - FormalChem.Biochemistry.MembranePotentialGHK.ModelAssumptions.toFaradayConstant_F
 
   - id: M4-W15-ZeroOrderUltrasensitivity
     title: "Zero-order ultrasensitivity in covalent modification cycles"
@@ -4492,6 +4528,10 @@ entries:
           - FormalChem.OrganicAndInorganic.HSABHardness.hsab_matching_of_common_gap
           - FormalChem.OrganicAndInorganic.HSABHardness.hsab_exchange_counterexample
           - FormalChem.OrganicAndInorganic.HSABHardness.modelAssumptions_nonempty
+          - FormalChem.OrganicAndInorganic.HSABHardness.quadratic_taylor_remainder
+          - FormalChem.OrganicAndInorganic.HSABHardness.finiteDiff_electronegativity_tendsto
+          - FormalChem.OrganicAndInorganic.HSABHardness.finiteDiff_hardness_tendsto
+          - FormalChem.OrganicAndInorganic.HSABHardness.variational_interaction_secondOrder
 
   - id: M4-W16-WadeMingosClusterRules
     title: "Wade-Mingos rules for polyhedral boranes and transition-metal clusters"
@@ -5666,6 +5706,8 @@ entries:
           - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.fixedAffinity_deriv_pos_of_thermalEnergy_le
           - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.fixedAffinity_deriv_pos_eventually
           - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.modelAssumptions_nonempty
+          - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.reverse_pos_of_balance
+          - FormalChem.EnvironmentalAndGeochemistry.MineralDissolution.ModelAssumptions.of_forward_equilibrium
   - id: M5-W20-FugacityModel
     title: "Equilibrium fugacity partitioning among environmental compartments"
     domain: EnvironmentalAndGeochemistry
@@ -6524,6 +6566,8 @@ entries:
           - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.deposition_halfLife_iff
           - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.deposition_photolysis_lifetime
           - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_nonempty
+          - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_totalLoss_pos
+          - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_tendsto_zero
   - id: M5-W22-GasParticlePartitioning
     title: "Gas-particle partitioning of semivolatile organics"
     domain: EnvironmentalAndGeochemistry
@@ -9413,6 +9457,7 @@ entries:
           - FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps.criticalDeficit_rate_strictAnti
           - FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps.downstream_recovery
           - FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps.modelAssumptions_nonempty
+          - FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps.modelAssumptions_deficit_tendsto_zero
   - id: M5-W29-SilicateWeathering
     title: "Silicate weathering thermostat"
     domain: EnvironmentalAndGeochemistry
@@ -10429,6 +10474,8 @@ entries:
           - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.good_solvent_swelling_scaling
           - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.half_fraction_witness
           - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.unit_coupling_witness
+          - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.toPositiveTemperature_T
+          - FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.kBT_pos
   - id: M5-W33-BlockSpinRG
     title: "Block-spin renormalization, fixed points and scaling exponents"
     domain: StatisticalMechanics

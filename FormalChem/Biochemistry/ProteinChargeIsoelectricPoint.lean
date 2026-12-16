@@ -24,6 +24,28 @@ noncomputable section
 /-- Dissociated fraction from monoprotic equilibrium and site conservation. -/
 def deprotonated (k p : ℝ) : ℝ := alpha1 (hOfPH k) (hOfPH p)
 
+/-- Fractions of the two forms of a single site in acid dissociation equilibrium. -/
+structure SiteMassAction (H Ka HA A : ℝ) : Prop where
+  conservation : HA + A = 1
+  equilibrium : Ka * HA = H * A
+
+/-- At pH `p` and pKa `k`, proton activity and dissociation constant are
+`10 ^ (-p)` and `10 ^ (-k)`, respectively. -/
+theorem deprotonated_of_massAction {k p HA A : ℝ}
+    (h : SiteMassAction (hOfPH p) (hOfPH k) HA A) : A = deprotonated k p := by
+  simpa only [one_mul, deprotonated] using
+    (alpha_of_massAction_balance (hOfPH_pos k) (hOfPH_pos p)
+      h.equilibrium.symm h.conservation).2
+
+/-- The deprotonated state has weight one. Binding a proton costs energy ε
+and exchanges one proton with a reservoir at chemical potential μ. -/
+def siteGrandPartition (β ε μ : ℝ) : ℝ := 1 + Real.exp (-β * (ε - μ))
+
+/-- The relation β(ε − μ) = ln(10)(pH − pKa) calibrates the chemical potential
+against the site's pKa. It is an input to the two-state model. -/
+def SiteCalibration (β ε μ k p : ℝ) : Prop :=
+  β * (ε - μ) = Real.log 10 * (p - k)
+
 /-- Charge in elementary-charge units, counting protons lost from all sites. -/
 def netCharge (acids bases : List ℝ) (p : ℝ) : ℝ :=
   bases.length - ((bases ++ acids).map (fun k => deprotonated k p)).sum
@@ -72,6 +94,12 @@ theorem deprotonated_eq_sigmoid (k p : ℝ) :
   apply (eq_div_iff hden).2
   field_simp [hd]
   ring
+
+theorem deprotonated_of_grandCanonical {β ε μ k p : ℝ}
+    (h : SiteCalibration β ε μ k p) :
+    1 / siteGrandPartition β ε μ = deprotonated k p := by
+  unfold SiteCalibration at h
+  rw [siteGrandPartition, neg_mul, h, one_div, deprotonated_eq_sigmoid, Real.sigmoid_def]
 
 /-- Equivalently, sum protonated bases and subtract dissociated acids. -/
 theorem netCharge_eq_occupancySums (acids bases : List ℝ) (p : ℝ) :
@@ -182,6 +210,24 @@ theorem existsUnique_isoelectricPoint {acids bases : List ℝ} (ha : acids ≠ [
       (fun _ hx => hx.le))
     (((netCharge_tendsto_atBot acids bases).eventually (lt_mem_nhds hb')).mono (fun _ hx => hx.le))
   exact ⟨p, hp, fun q hq => (netCharge_strictAnti (by simp [hb])).injective (hq.trans hp.symm)⟩
+
+/-- Indexing by position keeps sites with identical pKa distinct. The fully protonated
+charge is the number of basic sites. Both site classes are needed for a finite zero. -/
+theorem netCharge_of_grandCanonical_isoelectricPoint {acids bases : List ℝ}
+    (ha : acids ≠ []) (hb : bases ≠ []) (β : ℝ)
+    (ε : Fin (bases ++ acids).length → ℝ) (μ : ℝ → ℝ)
+    (h : ∀ i p, SiteCalibration β (ε i) (μ p) (bases ++ acids)[i.val] p) :
+    let charge := fun p => (bases.length : ℝ) -
+      (List.ofFn fun i => 1 / siteGrandPartition β (ε i) (μ p)).sum
+    charge = netCharge acids bases ∧ ∃! p, charge p = 0 := by
+  intro charge
+  have heq : charge = netCharge acids bases := by
+    funext p
+    unfold charge netCharge
+    simp_rw [fun i => deprotonated_of_grandCanonical (h i p)]
+    rw [List.ofFn_getElem_eq_map (bases ++ acids) (fun k => deprotonated k p)]
+  rw [heq]
+  exact ⟨rfl, existsUnique_isoelectricPoint ha hb⟩
 
 theorem netCharge_pos_below {acids bases : List ℝ} (hs : bases ++ acids ≠ [])
     {p pI : ℝ} (hz : netCharge acids bases pI = 0) (hp : p < pI) :

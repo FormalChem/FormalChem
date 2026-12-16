@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -49,6 +50,56 @@ def IsCritical (a b R T V : ℝ) : Prop :=
   0 < T ∧ b < V ∧ deriv (pressure a b R T) V = 0 ∧ deriv (deriv (pressure a b R T)) V = 0
 
 variable {a b R T V : ℝ}
+
+/-- Configurational molar Helmholtz free energy, up to an arbitrary purely
+temperature-dependent ideal-gas kinetic term `c(T)`. The entropy and internal
+energy below likewise refer only to the configurational contribution. -/
+def helmholtzFreeEnergy (a b R T V : ℝ) : ℝ := -R * T * Real.log (V - b) - a / V
+
+/-- Configurational molar entropy. -/
+def vdwEntropy (b R V : ℝ) : ℝ := R * Real.log (V - b)
+
+/-- Configurational molar internal energy from the mean-field attraction. -/
+def vdwInternalEnergy (a V : ℝ) : ℝ := -a / V
+
+theorem helmholtzFreeEnergy_hasDerivAt_volume (hb : 0 < b) (hV : b < V) :
+    HasDerivAt (helmholtzFreeEnergy a b R T) (-pressure a b R T V) V := by
+  have hi := hasDerivAt_id V
+  have hlog := (hi.sub_const b).log (sub_pos.mpr hV).ne'
+  have hatt := (hasDerivAt_const V a).div hi (hb.trans hV).ne'
+  apply ((hlog.const_mul (-R * T)).sub hatt).congr_deriv
+  simp only [pressure, id_eq]
+  ring
+
+theorem pressure_eq_neg_deriv_helmholtz (hb : 0 < b) (hV : b < V) :
+    pressure a b R T V = -deriv (helmholtzFreeEnergy a b R T) V := by
+  rw [(helmholtzFreeEnergy_hasDerivAt_volume hb hV).deriv, neg_neg]
+
+theorem helmholtzFreeEnergy_hasDerivAt_temp :
+    HasDerivAt (fun t => helmholtzFreeEnergy a b R t V) (-vdwEntropy b R V) T := by
+  have h := ((hasDerivAt_id T).const_mul (-R)).mul_const (Real.log (V - b))
+  apply (h.sub_const (a / V)).congr_deriv
+  simp [vdwEntropy]
+
+theorem helmholtz_legendre_internalEnergy :
+    helmholtzFreeEnergy a b R T V + T * vdwEntropy b R V = vdwInternalEnergy a V := by
+  unfold helmholtzFreeEnergy vdwEntropy vdwInternalEnergy
+  ring
+
+theorem vdwInternalEnergy_hasDerivAt_volume (hV : V ≠ 0) :
+    HasDerivAt (vdwInternalEnergy a) (a / V ^ 2) V := by
+  apply ((hasDerivAt_const V (-a)).div (hasDerivAt_id V) hV).congr_deriv
+  simp
+
+/-- On the fluid branch, `T (∂p/∂T)ᵥ - p` equals the volume derivative of
+the internal energy. The temperature dependence alone is affine. -/
+theorem thermodynamic_internal_pressure (_hb : 0 < b) (_hV : b < V) :
+    T * deriv (fun t => pressure a b R t V) T - pressure a b R T V = a / V ^ 2 := by
+  have hp : HasDerivAt (fun t => pressure a b R t V) (R / (V - b)) T := by
+    simpa only [pressure, id_eq, mul_one] using
+      ((((hasDerivAt_id T).const_mul R).div_const (V - b)).sub_const (a / V ^ 2))
+  rw [hp.deriv, pressure]
+  ring
 
 theorem pressure_hasDerivAt (hb : 0 < b) (hV : b < V) :
     HasDerivAt (pressure a b R T) (2 * a / V ^ 3 - R * T / (V - b) ^ 2) V := by

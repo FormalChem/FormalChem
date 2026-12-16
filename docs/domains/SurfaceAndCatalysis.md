@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:SurfaceAndCatalysis:begin -->
-11 proved entries; 183 kernel-verified theorems in the `SurfaceAndCatalysis` namespace.
+11 proved entries; 184 kernel-verified theorems in the `SurfaceAndCatalysis` namespace.
 <!-- generated:domain-summary:SurfaceAndCatalysis:end -->
 
 <!-- generated:domain-table:SurfaceAndCatalysis:begin -->
@@ -12,7 +12,7 @@
 | `M4-W8-AdsorptionRelaxation` | `FormalChem/SurfaceAndCatalysis/AdsorptionRelaxation.lean` | 17 | 0 | Adsorption-desorption relaxation kinetics |
 | `M4-W8-AdsorptionVanHoff` | `FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean` | 18 | 0 | van 't Hoff temperature dependence of adsorption equilibrium |
 | `M4-W8-Deactivation` | `FormalChem/SurfaceAndCatalysis/Deactivation.lean` | 17 | 0 | First-order catalyst deactivation and time on stream |
-| `M4-W10-LangmuirHinshelwood` | `FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean` | 17 | 0 | Langmuir-Hinshelwood bimolecular surface kinetics |
+| `M4-W10-LangmuirHinshelwood` | `FormalChem/SurfaceAndCatalysis/LangmuirHinshelwood.lean` | 18 | 0 | Langmuir-Hinshelwood bimolecular surface kinetics |
 | `M4-W8-SiteBlocking` | `FormalChem/SurfaceAndCatalysis/SiteBlocking.lean` | 17 | 0 | Site blocking by poisons and promoters |
 | `M4-W15-DissociativeAdsorption` | `FormalChem/SurfaceAndCatalysis/DissociativeAdsorption.lean` | 16 | 0 | Dissociative Langmuir adsorption of diatomic molecules |
 | `M4-W16-BETIsotherm` | `FormalChem/SurfaceAndCatalysis/BETIsotherm.lean` | 16 | 0 | BET multilayer adsorption and monolayer capacity |

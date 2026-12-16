@@ -1,3 +1,4 @@
+import Chemlib.Foundations.Premises
 import Chemlib.StatisticalMechanics.BoltzmannGibbs
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -40,6 +41,23 @@ structure ModelAssumptions where
   gasConstant_pos : 0 < gasConstant
   temperature : ℝ
   temperature_pos : 0 < temperature
+
+def ModelAssumptions.toThermalState (M : ModelAssumptions) :
+    Chemlib.Foundations.Premises.ThermalState where
+  R := M.gasConstant
+  R_pos := M.gasConstant_pos
+  T := M.temperature
+  T_pos := M.temperature_pos
+
+theorem ModelAssumptions.toThermalState_R (M : ModelAssumptions) :
+    M.toThermalState.R = M.gasConstant := rfl
+
+theorem ModelAssumptions.toThermalState_T (M : ModelAssumptions) :
+    M.toThermalState.T = M.temperature := rfl
+
+theorem ModelAssumptions.thermalEnergy_pos (M : ModelAssumptions) :
+    0 < M.toThermalState.R * M.toThermalState.T :=
+  mul_pos M.toThermalState.R_pos M.toThermalState.T_pos
 
 def ethane (v x : ℝ) : ℝ := v / 2 * (1 - cos (3 * x))
 

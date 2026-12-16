@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Thermodynamics:begin -->
-21 proved entries; 427 kernel-verified theorems in the `Thermodynamics` namespace.
+21 proved entries; 433 kernel-verified theorems in the `Thermodynamics` namespace.
 <!-- generated:domain-summary:Thermodynamics:end -->
 
 <!-- generated:domain-table:Thermodynamics:begin -->
@@ -14,7 +14,7 @@
 | `M4-W5-ClausiusInequality` | `FormalChem/Thermodynamics/ClausiusInequality.lean` | 16 | 0 | Clausius inequality and entropy increase in isolated systems |
 | `M4-W6-FirstLawCycle` | `FormalChem/Thermodynamics/FirstLawCycle.lean` | 16 | 0 | First law, cyclic processes and path independence of internal energy |
 | `M4-W8-Thermochemistry` | `FormalChem/Thermodynamics/Thermochemistry.lean` | 16 | 0 | Hess's law and Kirchhoff's law for reaction enthalpies |
-| `M4-W9-VanDerWaals` | `FormalChem/Thermodynamics/VanDerWaals.lean` | 16 | 0 | Van der Waals equation, critical point and corresponding states |
+| `M4-W9-VanDerWaals` | `FormalChem/Thermodynamics/VanDerWaals.lean` | 22 | 0 | Van der Waals equation, critical point and corresponding states |
 | `M5-W19-HeatCapacityRelations` | `FormalChem/Thermodynamics/HeatCapacityRelations.lean` | 17 | 0 | Heat capacity relations and the isothermal compressibility identity |
 | `M5-W21-CarnotTheorems` | `FormalChem/Thermodynamics/CarnotTheorems.lean` | 23 | 0 | Carnot bound for cyclic heat engines with arbitrary working substance |
 | `M5-W21-ColligativeProperties` | `FormalChem/Thermodynamics/ColligativeProperties.lean` | 25 | 0 | Colligative properties from equality of solvent chemical potential |

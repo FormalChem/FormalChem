@@ -340,6 +340,18 @@ structure ModelAssumptions extends Chemlib.Foundations.Premises.BoltzmannConstan
   initialNumber_pos : 0 < initialNumber
   sticking_mem : sticking ∈ Icc 0 1
 
+def ModelAssumptions.toPositiveTemperature (M : ModelAssumptions) :
+    Chemlib.Foundations.Premises.PositiveTemperature where
+  T := M.temperature
+  T_pos := M.temperature_pos
+
+theorem ModelAssumptions.toPositiveTemperature_T (M : ModelAssumptions) :
+    M.toPositiveTemperature.T = M.temperature := rfl
+
+theorem ModelAssumptions.kBT_pos (M : ModelAssumptions) :
+    0 < M.kB * M.toPositiveTemperature.T :=
+  mul_pos M.kB_pos M.toPositiveTemperature.T_pos
+
 theorem modelAssumptions_bridge (M : ModelAssumptions) :
     let K := equalSphereKernel M.kB M.temperature M.viscosity M.radius M.trap
     K = 8 * M.kB * M.temperature / (3 * M.viscosity) ∧

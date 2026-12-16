@@ -1,5 +1,6 @@
 import Chemlib.Electrochemistry.TafelKinetics
 import Mathlib.Analysis.Calculus.Deriv.Inverse
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
@@ -127,6 +128,72 @@ theorem voltage_decomposition (K : Kinetics)
   have ha := (activation_inverse K i (metal - near - equilibrium standard scale surface)).2
   rw [hkin] at ha
   linarith [concentration_drop_eq_log_ratio standard scale hs hb, ohmic_drop_linear hl hc hflux]
+
+/-- The coordinate runs from the electrode to the bulk. With `c' = flux / D`,
+`c 0 = bulk - flux * δ / D`. Positive flux means surface consumption and negative
+flux means surface enrichment. -/
+structure SteadyDiffusionLayer (D δ bulk flux : ℝ) (c : ℝ → ℝ) : Prop where
+  continuous : ContinuousOn c (Set.Icc 0 δ)
+  bulk_boundary : c δ = bulk
+  fick_ode : ∀ x ∈ Set.Ioo 0 δ, HasDerivAt c (flux / D) x
+
+/-- Flux at which the surface concentration vanishes. -/
+def limitingFlux (D bulk δ : ℝ) : ℝ := D * bulk / δ
+
+/-- Ohm's law in a slab of uniform conductivity with current directed towards `L`. -/
+structure OhmicPotentialProfile (i κ L : ℝ) (φ : ℝ → ℝ) : Prop where
+  continuous : ContinuousOn φ (Set.Icc 0 L)
+  ohm_ode : ∀ x ∈ Set.Ioo 0 L, HasDerivAt φ (-i / κ) x
+
+private theorem endpoint_difference {u : ℝ → ℝ} {L d : ℝ} (hL : 0 < L)
+    (hc : ContinuousOn u (Set.Icc 0 L)) (hd : ∀ x ∈ Set.Ioo 0 L, HasDerivAt u d x) :
+    u L - u 0 = d * L := by
+  obtain ⟨_, _, he⟩ := exists_hasDerivAt_eq_slope u (fun _ => d) hL hc hd
+  rw [sub_zero, eq_div_iff hL.ne'] at he
+  exact he.symm
+
+theorem diffusionLayer_surface_eq {D δ bulk flux : ℝ} {c : ℝ → ℝ}
+    (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk) (h : SteadyDiffusionLayer D δ bulk flux c) :
+    c 0 = bulk * (1 - flux / limitingFlux D bulk δ) := by
+  have he := endpoint_difference hδ h.continuous h.fick_ode
+  rw [h.bulk_boundary] at he
+  rw [← sub_sub_cancel bulk (c 0), he, limitingFlux]
+  field_simp
+
+theorem concentration_overpotential_of_diffusionLayer (standard scale : ℝ)
+    {D δ bulk flux : ℝ} {c : ℝ → ℝ} (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk)
+    (h : SteadyDiffusionLayer D δ bulk flux c) (hf : flux < limitingFlux D bulk δ) :
+    0 < c 0 ∧ equilibrium standard scale (c 0) - equilibrium standard scale bulk =
+      scale * Real.log (1 - flux / limitingFlux D bulk δ) := by
+  have hlim : 0 < limitingFlux D bulk δ := div_pos (mul_pos hD hb) hδ
+  rw [diffusionLayer_surface_eq hD hδ hb h]
+  have hs := mul_pos hb (sub_pos.mpr ((div_lt_one hlim).mpr hf))
+  refine ⟨hs, ?_⟩
+  rw [concentration_drop_eq_log_ratio standard scale hs hb, mul_div_cancel_left₀ _ hb.ne']
+
+theorem ohmic_drop_of_potentialProfile {i κ L : ℝ} {φ : ℝ → ℝ}
+    (hκ : 0 < κ) (hL : 0 < L) (h : OhmicPotentialProfile i κ L φ) :
+    φ 0 - φ L = i * (L / κ) := by
+  rw [← neg_sub, endpoint_difference hL h.continuous h.ohm_ode]
+  field_simp
+
+/-- The two spatial profiles determine the concentration and ohmic terms in the
+terminal voltage. The interfacial current law supplies the activation term. -/
+theorem voltage_decomposition_of_transport (K : Kinetics)
+    {D δ bulk flux i κ L metal standard scale : ℝ} {c φ : ℝ → ℝ}
+    (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk) (hκ : 0 < κ) (hL : 0 < L)
+    (hd : SteadyDiffusionLayer D δ bulk flux c) (hf : flux < limitingFlux D bulk δ)
+    (ho : OhmicPotentialProfile i κ L φ)
+    (hkin : netAnodicCurrent K.i0 K.alpha K.f
+      (metal - φ 0 - equilibrium standard scale (c 0)) = i) :
+    metal - φ L = equilibrium standard scale bulk + activation K i +
+      scale * Real.log (1 - flux / limitingFlux D bulk δ) + i * (L / κ) := by
+  have hs := (concentration_overpotential_of_diffusionLayer standard scale hD hδ hb hd hf).1
+  have hflux : i = κ * ((φ 0 - φ L) / L) := by
+    rw [ohmic_drop_of_potentialProfile hκ hL ho]
+    field_simp
+  rw [voltage_decomposition K hs hb hL hκ hkin hflux, diffusionLayer_surface_eq hD hδ hb hd,
+    mul_div_cancel_left₀ _ hb.ne']
 
 theorem driven_losses_nonneg (K : Kinetics) {i scale surface bulk R : ℝ}
     (hi : 0 ≤ i) (hb : 0 < bulk) (hs : bulk ≤ surface) (hbScale : 0 ≤ scale) (hR : 0 ≤ R) :
