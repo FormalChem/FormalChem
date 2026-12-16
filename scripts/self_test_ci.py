@@ -366,7 +366,28 @@ def check_superseded_vote():
                 raise
         else:
             raise ValueError("accepted competing lakefile.lean")
-    print("PASS reject competing lakefile.lean", flush=True)
+        (dep_root / "lakefile.lean").unlink()
+        (dep_root / ".lake").mkdir()
+        (dep_root / ".lake/package-overrides.json").write_text(
+            json.dumps({"packages": [{"name": "chemlib", "type": "path", "dir": "../chemlib"}]})
+        )
+        try:
+            audit.current_dependency(dep_root, dep_root)
+        except ValueError as error:
+            if str(error) != "package-overrides.json is forbidden during audit":
+                raise
+        else:
+            raise ValueError("accepted .lake/package-overrides.json override")
+        (dep_root / ".lake/package-overrides.json").unlink()
+        with patch.dict(os.environ, {"LAKE_PKG_URL_MAP": json.dumps({"chemlib": "https://example.invalid"})}):
+            try:
+                audit.current_dependency(dep_root, dep_root)
+            except ValueError as error:
+                if str(error) != "LAKE_PKG_URL_MAP override is forbidden during audit":
+                    raise
+            else:
+                raise ValueError("accepted LAKE_PKG_URL_MAP override")
+    print("PASS reject competing lakefile.lean, package-overrides.json, and LAKE_PKG_URL_MAP", flush=True)
     # Reject non-descendant of V051_BASE in check_audit.
     entries_real = audit.inventory((ROOT / "formalization.yaml").read_bytes())
     with patch.object(audit, "is_ancestor", return_value=False):

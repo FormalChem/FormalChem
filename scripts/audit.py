@@ -155,10 +155,22 @@ def release_commit(upstream, pin):
 
 
 def current_dependency(root, upstream):
-    require(not (root / "lakefile.lean").exists(), "competing lakefile.lean shadows lakefile.toml")
+    require(not os.path.lexists(root / "lakefile.lean"), "competing lakefile.lean shadows lakefile.toml")
     require((root / "lakefile.toml").is_file(), "missing lakefile.toml")
-    require(not (upstream / "lakefile.lean").exists(), "competing upstream lakefile.lean shadows lakefile.toml")
+    require(not os.path.lexists(upstream / "lakefile.lean"),
+            "competing upstream lakefile.lean shadows lakefile.toml")
     require((upstream / "lakefile.toml").is_file(), "missing upstream lakefile.toml")
+    for base in (root, upstream):
+        overrides = base / ".lake/package-overrides.json"
+        require(not os.path.lexists(overrides),
+                "package-overrides.json is forbidden during audit")
+    url_map = os.environ.get("LAKE_PKG_URL_MAP", "").strip()
+    if url_map:
+        try:
+            parsed = json.loads(url_map)
+        except ValueError as exc:
+            raise ValueError("LAKE_PKG_URL_MAP override is forbidden during audit") from exc
+        require(parsed == {}, "LAKE_PKG_URL_MAP override is forbidden during audit")
     config = tomllib.loads((root / "lakefile.toml").read_text())
     deps = [dep for dep in config["require"] if dep["name"] == "chemlib"]
     require(len(deps) == 1 and deps[0].get("git") == URL
