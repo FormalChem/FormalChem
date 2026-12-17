@@ -50,9 +50,9 @@
 
 - **387 个核心库模块**（`FormalChem.*`）：387 条 proved 目录条目，每个模块对应一条已登记的 `core_library` 条目，全部纳入内核与见证审计。
 
-即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **387 条 proved `core_library` 条目、7,836 条内核验证定理**，
+即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **387 条 proved `core_library` 条目、7,897 条内核验证定理**，
 全部为 `standard_only` 公理档位。与 `chemlib@v0.6.0`（134 条 proved / 2,456 条定理）合计，审计核心栈共持有
-**521 条 proved 条目、10,292 条内核验证定理**。
+**521 条 proved 条目、10,353 条内核验证定理**。
 
 伴随论文、前沿公开猜想与经典硬定理挑战——31 条迁出的 `paper`/`conjecture`/`comparator` 目录条目——现已迁入伴随仓库
 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)，该仓自带独立的 `formalization.yaml`、

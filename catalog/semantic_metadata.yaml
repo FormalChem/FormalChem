@@ -281,16 +281,24 @@ entries:
       in the statements.
     caveats: []
   M4-W10-PhotolysisRate:
-    record_id: SA-M4-W10-PhotolysisRate-v1
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.frequency_eq_integral
-    rationale: The prescribed actinic flux, cross section and quantum yield define the band-integrated photolysis frequency,
-      and the first-order loss then gives the exponential decay, its e-folding time and the attenuation with optical depth.
+    record_id: SA-M4-W10-PhotolysisRate-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.chapmanProduction_eq_peak_iff
+    rationale: Derives the barometric density profile from hydrostatic-balance ODE uniqueness, slant optical depth from improper
+      overlying-column integration, actinic flux from slant-path Beer-Lambert radiative transfer ODE uniqueness, and the Chapman
+      production-rate peak at unit optical depth, alongside spectral band integration and first-order photolytic decay.
     caveats:
     - A locally optically thin absorber with a prescribed external light field; no multiple scattering, temperature dependence,
       secondary chemistry or product photolysis.
     - Cross section and yield may be held constant separately in each wavelength band.
     - Exponential attenuation over a whole spectrum uses one common optical depth.
+    - The Chapman-layer derivation assumes a monochromatic direct beam in a plane-parallel isothermal hydrostatic atmosphere
+      of constant scale height H, single absorbing species with constant cross section and quantum yield, positive zenith
+      cosine cos(theta) > 0, and no scattering, refraction, or Earth curvature, with the transfer ODE anchored at infinite
+      altitude.
+    - The Chapman peak characterization requires positive yield, incident flux, cross section, ground density, scale height,
+      and zenith cosine, and solves z = H * log(sigma * n0 * H / cos(theta)) on the real line (which lies below ground when
+      ground slant optical depth is below 1).
   M4-W10-PhotometricErrorPropagation:
     record_id: SA-M4-W10-PhotometricErrorPropagation-v2
     derivation_depth: L2_reduced_derivation
@@ -378,23 +386,33 @@ entries:
       and its shift with time and rate constants.
     caveats: []
   M4-W11-ErgunPackedBed:
-    record_id: SA-M4-W11-ErgunPackedBed-v1
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.ChemicalEngineering.ErgunPackedBed.ergunEquation
-    rationale: The hydraulic-diameter construction with the empirical resistance coefficients is taken as the pressure-gradient
-      law, and the module derives the conventional 150 and 1.75 form, the viscous and inertial crossover Reynolds number and
-      the monotonicity and convexity properties.
+    record_id: SA-M4-W11-ErgunPackedBed-v2
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.ChemicalEngineering.ErgunPackedBed.viscous_of_radialStokes
+    rationale: Derives the Blake-Kozeny viscous pressure-gradient scaling directly from HagenPoiseuille's radial Stokes BVP
+      and capillary-bundle mean velocity (at tortuosity-shape factor tau = 25/12) and combines it with kinetic head-loss scaling
+      (f_K = 7/3) to recover the Ergun friction law, crossover Reynolds number, and monotonicity/convexity properties.
     caveats:
     - A random packing of stationary uniform spheres at constant porosity with single-phase flow and no wall channelling.
-    - The viscous and inertial resistance coefficients are empirical constants, not derived from a pore-scale solution.
+    - The viscous scaling factor 32*tau is derived within an idealized capillary-bundle Poiseuille/radial Stokes BVP model
+      of tube radius D_h/2 and effective length tau*L, while the tortuosity-shape factor tau = 25/12, the inertial kinetic
+      head-loss coefficient f_K = 7/3, and the linear superposition dp = dp_v + dp_i remain empirical inputs not derived from
+      a pore-scale solution (viscous_of_radialStokes also carries a benign unused continuity hypothesis on radial shear flux).
     - Superficial speed is referred to the empty column area, so the interstitial speed is that value divided by porosity.
   M4-W11-IonSelectiveElectrodeSelectivity:
-    record_id: SA-M4-W11-IonSelectiveElectrodeSelectivity-v1
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.nikolskyEisenman
-    rationale: A steady-state Nernst membrane balance together with the empirical Nikolsky–Eisenman mixing rule is assumed,
-      and the module derives selectivity coefficients, interference potential errors and the IUPAC background detection limit.
-    caveats: []
+    record_id: SA-M4-W11-IonSelectiveElectrodeSelectivity-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_phaseBoundaryPotential
+    rationale: Derives the equal-valence binary Nikolsky-Eisenman phase-boundary potential, ion-exchange partition ratio,
+      membrane site fractions, and selectivity reciprocity directly from Chemlib interfacial ideal electrochemical-potential
+      equilibrium and site conservation, alongside calibration-slope and IUPAC detection-limit theorems.
+    caveats:
+    - The first-principles phase-boundary derivation (IonExchangeEquilibrium) covers binary ideal equal-valence ion exchange
+      (z_i = z_j = z != 0) with membrane activities proportional to site populations, complete site occupancy m_i + m_j =
+      c_site, and zero membrane diffusion potential; multi-ion and unequal-valence (z_i != z_j) Nikolsky-Eisenman exponents
+      remain empirical.
+    - Steady-state single-boundary response with a fixed internal reference potential absorbed into the intercept; drift,
+      response time, and ion-pair association are excluded.
   M4-W11-IsotopeDilutionMassSpectrometry:
     record_id: SA-M4-W11-IsotopeDilutionMassSpectrometry-v1
     derivation_depth: L2_reduced_derivation
@@ -496,7 +514,7 @@ entries:
       and peak yield are derived from that closed-form solution.
     caveats: []
   M4-W12-CorrosionMixedPotential:
-    record_id: SA-M4-W12-CorrosionMixedPotential-v3
+    record_id: SA-M4-W12-CorrosionMixedPotential-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_existsUnique_zero
     rationale: Full reversible two-couple Butler–Volmer net-current balance admits a unique mixed potential strictly between
@@ -506,9 +524,6 @@ entries:
       and no ohmic drop, mass transport or additional reactions.
     - The Tafel residual bound matches natural-log slopes a = (alpha_a f_a)^-1 and b = ((1 - alpha_c) f_c)^-1 and bounds only
       the omitted-branch current difference, not the mixed-potential shift.
-    - Public theorem modelAssumptions_bridge is omitted from formalization.yaml verified_declarations (20 of 21 public theorems
-      registered; pre-existing omission, kernel-verified with standard axioms only); the netAnodicCurrent-to-bvCurrent migration
-      is definitionally equivalent.
   M4-W12-DistanceGeometryEmbedding:
     record_id: SA-M4-W12-DistanceGeometryEmbedding-v1
     derivation_depth: L0_mathematical_foundation
@@ -588,7 +603,7 @@ entries:
     - Energies are in units with hbar = k_B = 1, and translation, free rigid rotation and electronic states act on separate
       labels.
   M4-W12-OverpotentialDecomposition:
-    record_id: SA-M4-W12-OverpotentialDecomposition-v3
+    record_id: SA-M4-W12-OverpotentialDecomposition-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
     rationale: Combining the global Butler–Volmer inverse with a 1D steady Fick diffusion boundary layer (limiting-flux concentration
@@ -599,9 +614,6 @@ entries:
       kinetics and conductivity; only the single oxidation-product activity varies.
     - The concentration term requires flux below the limiting flux, and migration, double-layer charging and concentration-dependent
       conductivity are excluded.
-    - Public theorem modelAssumptions_bridge is omitted from formalization.yaml verified_declarations (20 of 21 public theorems
-      registered; pre-existing omission, kernel-verified with standard axioms only); the netAnodicCurrent-to-bvCurrent migration
-      is definitionally equivalent.
     - In voltage_decomposition_of_transport, the mass-transport flux and interfacial/ohmic current density i are independent
       real parameters rather than coupled by Faraday's law.
   M4-W13-AcidBaseCatalysis:
@@ -1348,7 +1360,7 @@ entries:
       chord drawings characterise noninterleaving vertex orders.
     caveats: []
   M4-W2-ConformationalAveraging:
-    record_id: SA-M4-W2-ConformationalAveraging-v1
+    record_id: SA-M4-W2-ConformationalAveraging-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.ComputationalChemistry.ConformationalAveraging.freeEnergy_le_energy
     rationale: Boltzmann weights normalize by the partition function, so the ensemble average of an observable is a convex
@@ -1369,7 +1381,7 @@ entries:
     - The ordering compares only these three ideal configurations; global optimality of sphere packings is out of scope.
     - A conventional cell holds the equivalent of one, two or four whole spheres.
   M4-W2-IsotopeMixing:
-    record_id: SA-M4-W2-IsotopeMixing-v1
+    record_id: SA-M4-W2-IsotopeMixing-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.IsotopeMixing.delta_mixture_exact
     rationale: Extensive isotope amounts conserved under mixing put the blend in a stoichiometric compatibility class, so
@@ -1381,7 +1393,7 @@ entries:
       the same denominator content.
     - Delta mixing is exact because delta notation is an affine reparametrisation of the isotope ratio, not an approximation.
   M4-W2-SedimentationEquilibrium:
-    record_id: SA-M4-W2-SedimentationEquilibrium-v2
+    record_id: SA-M4-W2-SedimentationEquilibrium-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.freeEnergy_eq_iff
     rationale: Balancing the Stokes drift flux against the Einstein diffusive flux gives the exponential profile, and minimising
@@ -1543,18 +1555,23 @@ entries:
     - Strict monotonicity or anti-monotonicity on a window requires a signed stoichiometric heat-capacity difference there.
     - Hess additivity is stated for linear combinations of reaction stoichiometries sharing one reference enthalpy.
   M4-W6-CellEfficiency:
-    record_id: SA-M4-W6-CellEfficiency-v1
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.Electrochemistry.CellEfficiency.energyEfficiency_eq_voltage_mul_faradaic
-    rationale: Reversible voltage plus polarization losses for electrolysis and minus those losses for discharge are taken
-      as the voltage model, from which Faradaic, voltage and energy efficiencies factorize and their monotonicity and power
-      balances follow.
+    record_id: SA-M4-W6-CellEfficiency-v2
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_of_transport_kinetics
+    rationale: Couples steady-state Faradaic, voltage, and energy efficiencies directly to OverpotentialDecomposition's Butler-Volmer
+      kinetics, 1D steady Fick diffusion layer, and uniform ohmic slab potential profile, proving sub-unit energy efficiency
+      at positive current and ohmic peak power from the slab profile.
     caveats:
     - A steady-state cell with voltages as positive magnitudes oriented along the chosen reaction and currents and powers
       per unit area.
     - The side current represents parallel electrode reactions, so crossover, ageing, heat integration and auxiliary loads
       are omitted.
     - Efficiency bounds require nonnegative losses and a positive total current density.
+    - The transport-coupled efficiency theorems couple Butler-Volmer kinetics to a steady one-dimensional Fick diffusion layer
+      and uniform ohmic slab where mass-transport flux and current density i remain independent real parameters not coupled
+      by Faraday's law, requiring sub-limiting flux.
+    - The strict energy-efficiency bound below one requires positive current, positive reversible voltage, nonnegative overpotential
+      scale, and surface enrichment (flux <= 0); ohmicPower_of_potentialProfile includes only ohmic slab losses.
   M4-W6-ConductometricTitration:
     record_id: SA-M4-W6-ConductometricTitration-v1
     derivation_depth: L2_reduced_derivation
@@ -1930,7 +1947,7 @@ entries:
       spectrum supplying the ordering and slow-rate bounds.
     caveats: []
   M5-W19-NernstPlanck:
-    record_id: SA-M5-W19-NernstPlanck-v3
+    record_id: SA-M5-W19-NernstPlanck-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.NernstPlanck.equilibrium_nernst
     rationale: The electrochemical potential gradient with the Einstein relation gives the Nernst–Planck flux, whose vanishing
@@ -1940,9 +1957,6 @@ entries:
     - Dilute, isothermal, one-dimensional transport with the Einstein relation fixing the diffusivity.
     - Ideal solutions with local fields and current equal to charge times molar flux.
     - Transport-number and limiting-current statements assume the stated electroneutral or uniform-current conditions.
-    - Three compatibility projection aliases (ModelAssumptions.gas_pos, ModelAssumptions.temperature_pos, ModelAssumptions.faraday_pos)
-      are public theorems omitted from formalization.yaml verified_declarations (24 of 27 public theorems registered; pre-existing
-      omission, kernel-verified with standard axioms only).
   M5-W19-PointGroupOperations:
     record_id: SA-M5-W19-PointGroupOperations-v1
     derivation_depth: L0_mathematical_foundation
@@ -2079,12 +2093,21 @@ entries:
     - Hydrogen atoms occupy empty branches of size zero; stereochemical and fluxional distinctions are not counted.
     - The recurrences are combinatorial cycle-index identities and carry no thermochemical content.
   M5-W21-BellEvansPolanyi:
-    record_id: SA-M5-W21-BellEvansPolanyi-v2
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_affine_logEquilibrium
-    rationale: The forward barrier is postulated affine in reaction enthalpy with slope alpha, and the module derives the
-      reverse barrier, the equilibrium constant and the Bromsted exponent identities.
-    caveats: []
+    record_id: SA-M5-W21-BellEvansPolanyi-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticBarrier_bep_tangent_error
+    rationale: Derives the local Bell-Evans-Polanyi barrier, slope bounds in (0, 1), Hammond postulate derivative, and exact
+      quadratic tangent remainder from two intersecting equal-curvature harmonic diabatic parabolas, complementing the reaction-family
+      Arrhenius detailed-balance and Bronsted-exponent identities.
+    caveats:
+    - The local BEP derivation models the barrier as the crossing of two equal-curvature one-dimensional harmonic diabatic
+      parabolas with displaced minima, identifying the vertical energy offset with reaction enthalpy and neglecting electronic
+      coupling, anharmonicity, and nonadiabatic tunneling.
+    - The local tangent slope 1/2 + DeltaE / (2 * lam) lies strictly in (0, 1) only inside the normal region |DeltaE| < lam,
+      the linear tangent carries exact quadratic remainder (DeltaE - DeltaE_0)^2 / (4 * lam), and the Hammond statement gives
+      the crossing-coordinate rate 1 / (k * d) for k, d > 0.
+    - The Arrhenius and Bronsted theorems in the module still postulate a global affine forwardBarrier across the reaction
+      family with fixed prefactors and reaction entropy.
   M5-W21-CanonicalLabelling:
     record_id: SA-M5-W21-CanonicalLabelling-v1
     derivation_depth: L0_mathematical_foundation
@@ -2251,17 +2274,20 @@ entries:
     - Composition pushes the product decoration along the pushout quotient, so decorations are only as fine as that quotient.
     - Reaction decorations retain complexes and multiplicities only up to renaming transition indices.
   M5-W22-DepositionVelocity:
-    record_id: SA-M5-W22-DepositionVelocity-v2
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.fluxBalance_iff
-    rationale: Three given steady resistances (aerodynamic, sublayer and surface) with a zero compensation concentration determine
-      a unique downward flux, from which the deposition velocity, its bounds and its monotone response to each resistance
-      follow, and the mixed-layer budget gives the first-order removal law.
+    record_id: SA-M5-W22-DepositionVelocity-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.fluxBalance_of_diffusiveLayers
+    rationale: Derives aerodynamic and quasi-laminar layer resistances and the series FluxBalance deposition velocity from
+      continuous 1D steady variable-diffusivity K-theory transport layers via the Fundamental Theorem of Calculus, coupled
+      to the well-mixed column mass-balance ODE for atmospheric removal lifetimes.
     caveats:
     - A single surface with zero compensation concentration and steady resistances in series; downward flux is positive and
       mixing height and removal rates are constant.
-    - Parallel surface pathways are handled only through the stated equivalent-resistance condition, and the new vanishing
-      theorem uses the exponential solution on the nonnegative time axis.
+    - Parallel surface pathways are handled only through the stated equivalent-resistance condition, and the vanishing theorem
+      uses the exponential solution on the nonnegative time axis.
+    - The diffusive-layer derivation prescribes a uniform steady downward flux F across each layer with continuous positive
+      height-dependent K-theory diffusivity (without deriving flux constancy from divergence-free conservation or eddy diffusivity
+      from momentum equations) and retains a postulated linear surface uptake resistance F = C(z0) / rc.
   M5-W22-DonnanEquilibrium:
     record_id: SA-M5-W22-DonnanEquilibrium-v2
     derivation_depth: L3_first_principles
@@ -2270,18 +2296,23 @@ entries:
       give the Donnan product relation, a unique internal composition, the membrane potential and the osmotic excess.
     caveats: []
   M5-W22-DryingKinetics:
-    record_id: SA-M5-W22-DryingKinetics-v1
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.ChemicalEngineering.DryingKinetics.totalTime_eq
-    rationale: The constant-rate flux and the free-moisture-proportional falling-rate flux are given as the drying correlation,
-      and the module derives continuity at the critical moisture, the moisture trajectories and the integrated phase and total
-      times with their monotonicity.
+    record_id: SA-M5-W22-DryingKinetics-v2
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.ChemicalEngineering.DryingKinetics.slabMeanMoisture_satisfies_balance
+    rationale: Integrates the piecewise constant-rate and falling-rate moisture balance ODEs, links constant-rate drying to
+      interfacial wet-bulb heat-mass balance and Henry surface equilibrium, and constructively verifies that the leading 1D
+      Fickian slab diffusion eigenmode solves the diffusion PDE and its spatial mean satisfies the falling-rate balance ODE.
     caveats:
     - Fixed dry mass and exposed area with a positive transfer coefficient that increases strictly with air velocity.
     - The falling-rate flux is linear in free moisture below the critical moisture, with equilibrium moisture strictly below
       it.
     - The wet surface holds a fixed vapour pressure at a fixed air state, so no surface-temperature or humidity transient
       is modelled.
+    - WetBulbBalance is a purely algebraic steady heat-mass balance h (Tg - Twb) = lambda_v kp (ps - pb) without heat-mass
+      analogy closure or surface-temperature dynamics.
+    - The slab diffusion theorems constructively verify only the leading cosine eigenmode Xeq + A cos(pi x / (2 L)) exp(-pi^2
+      D t / (4 L^2)) matched to the lumped falling-rate ODE via (2/pi) A = critical - equilibrium and decay d v = pi^2 D /
+      (4 L^2), rather than solving general initial moisture profiles.
   M5-W22-EntropyProduction:
     record_id: SA-M5-W22-EntropyProduction-v1
     derivation_depth: L3_first_principles
@@ -3229,7 +3260,7 @@ entries:
       law for Forster transfer, together with the transfer efficiency.
     caveats: []
   M5-W31-SabatierOptimum:
-    record_id: SA-M5-W31-SabatierOptimum-v2
+    record_id: SA-M5-W31-SabatierOptimum-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.SurfaceAndCatalysis.SabatierOptimum.strict_global_maximum
     rationale: Two irreversible forward steps with fixed prefactors and affine barriers in the descriptor give a turnover
