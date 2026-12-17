@@ -12,7 +12,7 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - `infrastructure_module`：审计未登记为目录条目的基础依赖模块（`entry_id: null`，如 `ChemPaperLib/Foundations/Premises.lean`）；此类记录在文末单独成节，**绝不计入** `proved` 覆盖率的分子或分母。
 2. **只追加版本编号（`record_id`）**：
    - 目录条目使用 `SA-<entry_id>-v<n>`，基础设施模块使用 `SA-INFRA-<Module>-v<n>`；**既有记录永不原地修改**。
-   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`895d2657a9fece609ddbc9538e61ad7b2027a695`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
+   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
 3. **双条件失效规则**：
    - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空（对拆分前历史记录按 `SA-MIGRATION-v05` 锚定的有界确定性迁移回放判定）；**或**
@@ -28,18 +28,18 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 ## 覆盖率摘要
 
-在 **`v0.6.0` 上游核心锁定**（评估锚点 **`7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9`**，承接 `v0.5.0` 上游核心拆分 [`SA-MIGRATION-v05`](#sa-migration-v05)、伴随研究仓拆分 [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`94e9ea7b` 处的 Stage 1B schema v2 冻结、`03d4faae` 处的 Stage 4 推导深度与前提加固、`chemlib@v0.5.1` 升级 [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051)，以及上游核心锁定升级至 `chemlib@v0.6.0` [`SA-MIGRATION-CHEMLIB-v060`](#sa-migration-chemlib-v060) 及 11 条迁移后双盲复审），本仓 **`FormalChem/FormalChem`** 现持有 **387** 条活跃 `core_library` `proved` 条目、覆盖 **7,836** 条已登记声明（**387 / 387 = 100.0%** 已审并通过：**171** 条 `verified_faithful` + **216** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。**127** 条迁出 `chemlib` 的记录（`126` 条目录 + `SA-INFRA-Premises-v2`）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
+在 **`v0.6.0` 上游核心锁定**（评估锚点 **`7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9`**，承接 `v0.5.0` 上游核心拆分 [`SA-MIGRATION-v05`](#sa-migration-v05)、伴随研究仓拆分 [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`94e9ea7b` 处的 Stage 1B schema v2 冻结、`03d4faae` 处的 Stage 4 推导深度与前提加固、`chemlib@v0.5.1` 升级 [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051)，以及上游核心锁定升级至 `chemlib@v0.6.0` [`SA-MIGRATION-CHEMLIB-v060`](#sa-migration-chemlib-v060) 及 11 条迁移后双盲复审），本仓 **`FormalChem/FormalChem`** 现持有 **387** 条活跃 `core_library` `proved` 条目、覆盖 **7,836** 条已登记声明（**387 / 387 = 100.0%** 已审并通过：**166** 条 `verified_faithful` + **221** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。**127** 条迁出 `chemlib` 的记录（`126` 条目录 + `SA-INFRA-Premises-v2`）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
 
 | 指标（`FormalChem/FormalChem` 留仓口径，`7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9`） | 数量 | 占比 | 说明 |
 |---|---:|---:|---|
 | 本仓 `proved` 目录分母 | **387** | 100.0% | 387 条 `core_library`（`FormalChem/*`，共 7,836 条已登记声明） |
 | 本仓 `proved` 已审条目（留仓活跃，`7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9` 未失效） | **387** | **100.0%** | **387** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
 | 已审留仓条目覆盖已登记声明总数（387 个不同条目） | **7,836** | **100.0%** | 7,836 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
-| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **387** | 占已审 **100.0%**（占本仓 100.0%） | **171** 条 `verified_faithful` + **216** 条 `verified_with_caveats`（**39** 条活跃 Schema v2 记录） |
+| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **387** | 占已审 **100.0%**（占本仓 100.0%） | **166** 条 `verified_faithful` + **221** 条 `verified_with_caveats`（**39** 条活跃 Schema v2 记录） |
 | `needs_revision`（当前有效，不计入通过分子） | **0** | 占已审 **0.0%** | 本仓 `FormalChem/FormalChem` 共 **0** 条 |
 | `pending`（剩余未审计本仓 `proved` 条目） | **0** | **0.0%** | 全部 387 个 `core_library` 模块均为 **0** 条剩余待审 |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,836 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051` 与 `SA-MIGRATION-CHEMLIB-v060` 上游锁定密码学绑定及 11 条本地变更/下游/指纹变更条目强制复审，以及批量 `map₁` 内核审计） |
+| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,836 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051` 与 `SA-MIGRATION-CHEMLIB-v060` 上游锁定密码学绑定及 11 条本地变更/下游/指纹变更条目强制复审；其余 56 条传递导入闭包含 21 个已哈希绑定上游文件的条目本地源码与 AST 指纹均未变，沿用 `v0.5.1` 先例；以及批量 `map₁` 内核审计） |
 | 迁出至上游 `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** 通过 | **126** 条目录条目（**69** 条 `verified_faithful` + **57** 条 `verified_with_caveats`，2,300 条声明）+ `SA-INFRA-Premises-v2`（12 条声明）（已升级锁定至 `chemlib@v0.6.0`，上游扩展为 144 模块 / 134 条目录 / 2,456 条声明），不重复计入本仓分子分母 |
 | 迁出至伴随仓 `FormalChem/FormalChem-Research` | **23** | **100.0%** 通过 | **23** 条已审计研究记录（共迁出 **31** 条研究条目，含 **8** 条未审 `statement_audited`），于 `SA-MIGRATION-RESEARCH-v1` 冻结 |
 | `superseded`（原样保留历史替代记录） | **349** | — | 拆仓前全部 319 块、研究拆分前 793 块、`v0.5.1` 846 块、升级 `chemlib@v0.5.1` 前 877 块及升级 `chemlib@v0.6.0` 前 878 块 YAML 逐字节原样保留 |
@@ -49,8 +49,8 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 | 目录类别 | 已审 / 总条目 | 条目覆盖率 | 已审 / 总声明数 | 声明覆盖率 | `verified_faithful` | `verified_with_caveats` | `needs_revision` | 已审通过率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core_library`（`FormalChem/*`） | **387 / 387** | **100.0%** | **7,836 / 7,836** | **100.0%** | 171 | 216 | 0 | **100.0%**（387/387） |
-| **合计（`FormalChem/FormalChem` `proved`）** | **387 / 387** | **100.0%** | **7,836 / 7,836** | **100.0%** | **171** | **216** | **0** | **100.0%**（387/387） |
+| `core_library`（`FormalChem/*`） | **387 / 387** | **100.0%** | **7,836 / 7,836** | **100.0%** | 166 | 221 | 0 | **100.0%**（387/387） |
+| **合计（`FormalChem/FormalChem` `proved`）** | **387 / 387** | **100.0%** | **7,836 / 7,836** | **100.0%** | **166** | **221** | **0** | **100.0%**（387/387） |
 
 > **拆分前历史快照（`a6f0e447`，PR #76 `M4-A7` 与 `v0.5.0` 两仓拆分前的单仓 `ChemPaperLib` 口径）**：全仓独立双盲语义审计覆盖 **160 / 525（30.5%）** 条 `proved` 目录条目（**3,650 / 11,026 = 33.1%** 已登记声明），活跃通过率 **153 / 160（95.6%）**（**79** 条 `verified_faithful` + **74** 条 `verified_with_caveats`），**7** 条 `needs_revision`，**0** 条 `stale`（含 39/39 核心优先基线、50/50 Top-50 核心枢纽、126/126 已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目，以及分层 10% 随机抽检 38/43 = 88.4% 通过）。
 
@@ -55502,6 +55502,8 @@ auditors:
   gemini_4_neon: verified_with_caveats
 verdict: verified_with_caveats
 caveats:
+- One equipotential surface with two one-step Butler-Volmer couples, constant exchange currents and transfer coefficients, and no ohmic drop, mass transport or additional reactions.
+- The Tafel residual bound matches natural-log slopes a = (alpha_a f_a)^-1 and b = ((1 - alpha_c) f_c)^-1 and bounds only the omitted-branch current difference, not the mixed-potential shift.
 - Public theorem modelAssumptions_bridge is omitted from formalization.yaml verified_declarations (20 of 21 public theorems registered; pre-existing omission, kernel-verified with standard axioms only); the netAnodicCurrent-to-bvCurrent migration is definitionally equivalent.
 provenance:
   independent_of_author: true
@@ -55562,6 +55564,8 @@ auditors:
   gemini_4_neon: verified_with_caveats
 verdict: verified_with_caveats
 caveats:
+- Steady one-dimensional Fick diffusion layer and constant-conductivity ohmic slab with current-independent geometry, kinetics and conductivity; only the single oxidation-product activity varies.
+- The concentration term requires flux below the limiting flux, and migration, double-layer charging and concentration-dependent conductivity are excluded.
 - Public theorem modelAssumptions_bridge is omitted from formalization.yaml verified_declarations (20 of 21 public theorems registered; pre-existing omission, kernel-verified with standard axioms only); the netAnodicCurrent-to-bvCurrent migration is definitionally equivalent.
 - In voltage_decomposition_of_transport, the mass-transport flux and interfacial/ohmic current density i are independent real parameters rather than coupled by Faraday's law.
 provenance:
@@ -55619,6 +55623,9 @@ auditors:
   gemini_4_neon: verified_with_caveats
 verdict: verified_with_caveats
 caveats:
+- Dilute, isothermal, one-dimensional transport with the Einstein relation fixing the diffusivity.
+- Ideal solutions with local fields and current equal to charge times molar flux.
+- Transport-number and limiting-current statements assume the stated electroneutral or uniform-current conditions.
 - Three compatibility projection aliases (ModelAssumptions.gas_pos, ModelAssumptions.temperature_pos, ModelAssumptions.faraday_pos) are public theorems omitted from formalization.yaml verified_declarations (24 of 27 public theorems registered; pre-existing omission, kernel-verified with standard axioms only).
 provenance:
   independent_of_author: true
@@ -55782,10 +55789,13 @@ audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
 scope: chemlib_v060_migration_dual_blind_audit
 derived_status: fresh
 auditors:
-  claude_opus_5_5: verified_faithful
-  gemini_4_neon: verified_faithful
-verdict: verified_faithful
-caveats: []
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- One nonreacting trace solute equilibrating between an ideal gas and a homogeneous organic liquid at fixed temperature.
+- Surface adsorption is excluded and the liquid activity is gamma·x relative to the pure subcooled liquid.
+- Sensitivities vary one parameter at a time in fixed units.
 provenance:
   independent_of_author: true
   review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
@@ -55842,10 +55852,13 @@ audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
 scope: chemlib_v060_migration_dual_blind_audit
 derived_status: fresh
 auditors:
-  claude_opus_5_5: verified_faithful
-  gemini_4_neon: verified_faithful
-verdict: verified_faithful
-caveats: []
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- An isothermal homogeneous slab with constant component diffusivities and face concentrations in normalized ideal-dilute units.
+- Feed and permeate partial pressures refer to the membrane surfaces, so concentration polarisation is not modelled.
+- The mixed-stage calculation uses the retentate composition at the high-pressure face; cross-flow collection is a separate balance.
 provenance:
   independent_of_author: true
   review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
@@ -55902,10 +55915,13 @@ audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
 scope: chemlib_v060_migration_dual_blind_audit
 derived_status: fresh
 auditors:
-  claude_opus_5_5: verified_faithful
-  gemini_4_neon: verified_faithful
-verdict: verified_faithful
-caveats: []
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- A single electroactive species across a stagnant Nernst diffusion layer of fixed thickness between surface and well-stirred bulk.
+- Supporting electrolyte suppresses the field slope and convection, so only diffusion carries the flux.
+- The limiting current is the least upper bound of attainable currents, with the surface relation cs/cb = 1 - i/i_lim.
 provenance:
   independent_of_author: true
   review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
@@ -56033,10 +56049,13 @@ audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
 scope: chemlib_v060_migration_dual_blind_audit
 derived_status: fresh
 auditors:
-  claude_opus_5_5: verified_faithful
-  gemini_4_neon: verified_faithful
-verdict: verified_faithful
-caveats: []
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Rates are Arrhenius forms with a shared transition state and stoichiometric site energies.
+- The lattice free energy is treated in the thermodynamic (finite-lattice limit) sense for the osmotic pressure expansion.
+- The standard-state shift is an infinite-dilution statement and does not cover concentrated solutions.
 provenance:
   independent_of_author: true
   review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
@@ -56090,10 +56109,13 @@ audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
 scope: chemlib_v060_migration_dual_blind_audit
 derived_status: fresh
 auditors:
-  claude_opus_5_5: verified_faithful
-  gemini_4_neon: verified_faithful
-verdict: verified_faithful
-caveats: []
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- TwoPointObservationAssumptions (used only by its nonemptiness witness) and MultiPointRealizable are unbridged scaffolding declarations; every falsification theorem states its scalar domain and error hypotheses directly.
+- Falsification theorems assume deterministic inclusive worst-case error bands on untyped reals with strictly shared parameters, some domain hypotheses are proof-irrelevant (making the statements slightly wider than the docstring domain), and langmuir_three_pressure_adsorbed_falsification is phrased in reciprocal coordinates (1/p, 1/y).
+- The paired concrete examples are synthetic regime benchmarks (with unitless normalized constants such as R = 1 outside the 298.15 K SI Nernst cases), and strict-monotonicity theorems (nernst_two_quotient_sign_falsification, langmuir_coverage_above_one_falsification) falsify even at touching endpoints.
 provenance:
   independent_of_author: true
   review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
