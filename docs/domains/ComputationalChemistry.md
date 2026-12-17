@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:ComputationalChemistry:begin -->
-24 proved entries; 360 kernel-verified theorems in the `ComputationalChemistry` namespace.
+24 proved entries; 364 kernel-verified theorems in the `ComputationalChemistry` namespace.
 <!-- generated:domain-summary:ComputationalChemistry:end -->
 
 <!-- generated:domain-table:ComputationalChemistry:begin -->
@@ -11,7 +11,7 @@
 |---|---|---:|---:|---|
 | `M3-Equivariance` | `FormalChem/ComputationalChemistry/Equivariance.lean` | 7 | 0 | For a translation- and $O(3)$-invariant potential energy surface, the conservative force field is $O(3)$-equivariant with zero net force $\sum_i F_i = 0$ and zero net torque $\sum_i r_i \times F_i = 0$ |
 | `M3-MolecularDynamics` | `FormalChem/ComputationalChemistry/MolecularDynamics.lean` | 14 | 0 | Velocity Verlet kick–drift–kick factorization: exact time reversal, symplecticity $D\Phi^\top J D\Phi = J$, unit Jacobian (Liouville volume preservation), and—for the harmonic oscillator under the step-size condition $h^2 k < 4m$—a conserved shadow energy with an all-time bounded energy error |
-| `M4-W2-ConformationalAveraging` | `FormalChem/ComputationalChemistry/ConformationalAveraging.lean` | 16 | 0 | Boltzmann conformational weights that are positive and normalized, bounds on ensemble averages and the partition function, free-energy bounds and additive behaviour under a uniform energy shift, and decay of high-energy contributions |
+| `M4-W2-ConformationalAveraging` | `FormalChem/ComputationalChemistry/ConformationalAveraging.lean` | 20 | 0 | Boltzmann conformational weights that are positive and normalized, bounds on ensemble averages and the partition function, free-energy bounds and additive behaviour under a uniform energy shift, and decay of high-energy contributions |
 | `M4-W6-MolecularMechanicsForceField` | `FormalChem/ComputationalChemistry/MolecularMechanicsForceField.lean` | 17 | 0 | Molecular-mechanics force fields and bonded topology |
 | `M4-W9-PopulationAnalysis` | `FormalChem/ComputationalChemistry/PopulationAnalysis.lean` | 15 | 0 | Population analysis and charge partitioning |
 | `M4-W12-GeometryOptimization` | `FormalChem/ComputationalChemistry/GeometryOptimization.lean` | 16 | 0 | Potential-energy-surface optimisation and Hessian classification |

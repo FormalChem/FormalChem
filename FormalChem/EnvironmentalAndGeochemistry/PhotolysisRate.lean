@@ -2,14 +2,20 @@ import FormalChem.SpectroscopyAndPhotochemistry.Photophysics
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Photolysis by a prescribed actinic photon flux
+# Photolysis and the Chapman production layer
 
 Reference: Seinfeld and Pandis, Atmospheric Chemistry and Physics, 3rd ed.
-(2016), chapter 4. The absorber is optically thin locally. The external light
-field is prescribed; there is no multiple scattering, temperature dependence,
+(2016), chapter 4. The absorber is optically thin locally. For spectral bands the
+light field is prescribed; there is no multiple scattering, temperature dependence,
 secondary chemistry or photolysis of products. Cross section and yield may be
 held constant separately in each wavelength band. Exponential attenuation of a
 whole spectrum uses a common optical depth across that spectrum.
+
+In a plane-parallel isothermal atmosphere, hydrostatic balance determines
+the density profile. The improper integral of extinction along the incoming
+ray gives the slant optical depth. The Beer–Lambert transfer ODE and the
+incident flux at infinite altitude uniquely determine the actinic flux.
+The resulting Chapman production profile peaks at unit slant optical depth.
 -/
 
 namespace FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate
@@ -194,6 +200,150 @@ theorem modelAssumptions_bridge {s q : ℝ} (m : ModelAssumptions a b s q flux e
   rw [frequency_constant_band m.spectral]
   exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right m.crossSection_nonneg m.yield_fraction.2)
     hflux
+
+section Chapman
+
+open Filter
+open scoped Topology
+
+/-- Hydrostatic balance with constant scale height and density fixed at altitude zero. -/
+structure HydrostaticAtmosphere (H n0 : ℝ) (n : ℝ → ℝ) : Prop where
+  H_pos : 0 < H
+  ground : n 0 = n0
+  balance : ∀ z, HasDerivAt n (-(1 / H) * n z) z
+
+/-- Altitude increases toward the incident beam, so the flux derivative is positive
+for positive extinction and intensity. The boundary condition is at infinity. -/
+structure SlantRadiativeTransfer (F0 σ cosθ : ℝ) (n F : ℝ → ℝ) : Prop where
+  toa : Tendsto F atTop (𝓝 F0)
+  attenuation : ∀ z, HasDerivAt F ((σ / cosθ) * n z * F z) z
+
+/-- Number density at altitude `z` for scale height `H`. -/
+def barometricDensity (n0 H z : ℝ) : ℝ := n0 * Real.exp (-z / H)
+
+/-- Optical depth above `z` along a ray with zenith cosine `cosθ`. -/
+def slantOpticalDepth (σ n0 H cosθ z : ℝ) : ℝ :=
+  (σ * n0 * H / cosθ) * Real.exp (-z / H)
+
+/-- Direct actinic flux after attenuation through the overlying column. -/
+def chapmanActinicFlux (F0 σ n0 H cosθ z : ℝ) : ℝ :=
+  F0 * Real.exp (-slantOpticalDepth σ n0 H cosθ z)
+
+/-- Local volumetric production rate with quantum yield `q`. -/
+def chapmanProduction (q σ F0 n0 H cosθ z : ℝ) : ℝ :=
+  q * σ * chapmanActinicFlux F0 σ n0 H cosθ z * barometricDensity n0 H z
+
+variable {H n0 F0 σ cosθ q : ℝ} {n F : ℝ → ℝ}
+
+/-- Multiplication by the exponential integrating factor cancels the local rate. -/
+private theorem integratingFactor_const {f g r : ℝ → ℝ}
+    (hf : ∀ z, HasDerivAt f (r z * f z) z) (hg : ∀ z, HasDerivAt g (-r z) z)
+    (x y : ℝ) : f x * Real.exp (g x) = f y * Real.exp (g y) := by
+  have hd (z : ℝ) : HasDerivAt (fun u => f u * Real.exp (g u)) 0 z := by
+    convert (hf z).mul (hg z).exp using 1
+    ring
+  exact is_const_of_deriv_eq_zero (fun z => (hd z).differentiableAt)
+    (fun z => (hd z).deriv) x y
+
+/-- The ground density determines the profile on the entire altitude axis. -/
+theorem hydrostatic_density_unique (h : HydrostaticAtmosphere H n0 n) (z : ℝ) :
+    n z = barometricDensity n0 H z := by
+  have he := integratingFactor_const (g := fun u => u / H) (r := fun _ => -(1 / H))
+    h.balance (fun u => by simpa using (hasDerivAt_id' u).div_const H) z 0
+  rw [barometricDensity, neg_div, Real.exp_neg, ← div_eq_mul_inv,
+    eq_div_iff (Real.exp_pos _).ne']
+  simpa [h.ground] using he
+
+/-- Integrating extinction to the top of the atmosphere gives the slant column. -/
+theorem slantOpticalDepth_eq_integral (σ n0 cosθ z : ℝ) (hH : 0 < H) :
+    (∫ u in Ioi z, (σ / cosθ) * barometricDensity n0 H u) =
+      slantOpticalDepth σ n0 H cosθ z := by
+  have scale (u : ℝ) : -u / H = -(1 / H) * u := by ring
+  simp_rw [barometricDensity, scale]
+  rw [integral_const_mul, integral_const_mul,
+    integral_exp_mul_Ioi (neg_lt_zero.mpr (one_div_pos.mpr hH)), slantOpticalDepth, scale]
+  simp only [div_eq_mul_inv, inv_neg, inv_inv, one_mul]
+  ring
+
+/-- Raising the lower endpoint removes the local slant extinction. -/
+theorem slantOpticalDepth_hasDerivAt (σ n0 cosθ z : ℝ) (hH : H ≠ 0) :
+    HasDerivAt (slantOpticalDepth σ n0 H cosθ)
+      (-(σ / cosθ) * barometricDensity n0 H z) z := by
+  unfold slantOpticalDepth barometricDensity
+  convert (((hasDerivAt_id' z).neg.div_const H).exp.const_mul (σ * n0 * H / cosθ)) using 1
+  simp only [div_eq_mul_inv, Pi.neg_apply]
+  field_simp
+
+/-- The upper boundary flux fixes the constant of integration in the transfer ODE. -/
+theorem chapmanActinicFlux_unique (h : HydrostaticAtmosphere H n0 n)
+    (hf : SlantRadiativeTransfer F0 σ cosθ n F) (z : ℝ) :
+    F z = chapmanActinicFlux F0 σ n0 H cosθ z := by
+  let τ := slantOpticalDepth σ n0 H cosθ
+  have hd (u : ℝ) : HasDerivAt τ (-(σ / cosθ * n u)) u := by
+    rw [hydrostatic_density_unique h, ← neg_mul]
+    exact slantOpticalDepth_hasDerivAt σ n0 cosθ u h.H_pos.ne'
+  have decay := Real.tendsto_exp_atBot.comp
+    (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.mpr (one_div_pos.mpr h.H_pos)))
+  have ht : Tendsto τ atTop (𝓝 0) := by
+    have scale (u : ℝ) : -u / H = -(1 / H) * u := by ring
+    unfold τ slantOpticalDepth
+    simpa [scale, Function.comp_def] using
+      decay.const_mul (σ * n0 * H / cosθ)
+  have lim : Tendsto (fun u => F u * Real.exp (τ u)) atTop (𝓝 F0) := by
+    simpa using hf.toa.mul ht.rexp
+  have hc : Tendsto (fun _ : ℝ => F z * Real.exp (τ z)) atTop (𝓝 F0) :=
+    lim.congr (fun u => integratingFactor_const (r := fun v => σ / cosθ * n v)
+      hf.attenuation hd u z)
+  rw [chapmanActinicFlux, Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos _).ne']
+  exact tendsto_nhds_unique tendsto_const_nhds hc
+
+/-- Optical depth absorbs the density and absorption cross section into one variable. -/
+theorem chapmanProduction_eq_opticalDepth (q σ F0 n0 z : ℝ) (hH : H ≠ 0)
+    (hcos : cosθ ≠ 0) :
+    chapmanProduction q σ F0 n0 H cosθ z = (q * F0 * cosθ / H) *
+      slantOpticalDepth σ n0 H cosθ z * Real.exp (-slantOpticalDepth σ n0 H cosθ z) := by
+  unfold chapmanProduction chapmanActinicFlux slantOpticalDepth barometricDensity
+  field_simp
+
+private theorem chapman_shape (τ : ℝ) :
+    τ * Real.exp (-τ) ≤ (Real.exp 1)⁻¹ ∧
+      (τ * Real.exp (-τ) = (Real.exp 1)⁻¹ ↔ τ = 1) := by
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _),
+    div_eq_iff (Real.exp_pos _).ne', inv_mul_eq_div, ← Real.exp_sub]
+  refine ⟨by simpa using Real.add_one_le_exp (τ - 1), ?_⟩
+  constructor
+  · intro he
+    by_contra hn
+    exact (ne_of_lt (Real.add_one_lt_exp (sub_ne_zero.mpr hn))) (by simpa using he)
+  · rintro rfl
+    simp
+
+/-- Global production bound, including vanishing yield or incident flux. -/
+theorem chapmanProduction_le_peak (z : ℝ) (hq : 0 ≤ q) (hF : 0 ≤ F0)
+    (_hσ : 0 < σ) (_hn : 0 < n0) (hH : 0 < H) (hcos : 0 < cosθ) :
+    chapmanProduction q σ F0 n0 H cosθ z ≤ q * F0 * cosθ / (H * Real.exp 1) := by
+  rw [chapmanProduction_eq_opticalDepth q σ F0 n0 z hH.ne' hcos.ne', mul_assoc,
+    div_mul_eq_div_div, div_eq_mul_inv _ (Real.exp 1)]
+  exact mul_le_mul_of_nonneg_left (chapman_shape _).1 (by positivity)
+
+/-- Unit slant optical depth characterizes the peak and fixes its altitude. -/
+theorem chapmanProduction_eq_peak_iff (z : ℝ) (hq : 0 < q) (hF : 0 < F0)
+    (hσ : 0 < σ) (hn : 0 < n0) (hH : 0 < H) (hcos : 0 < cosθ) :
+    (chapmanProduction q σ F0 n0 H cosθ z = q * F0 * cosθ / (H * Real.exp 1) ↔
+      slantOpticalDepth σ n0 H cosθ z = 1) ∧
+    (slantOpticalDepth σ n0 H cosθ z = 1 ↔ z = H * Real.log (σ * n0 * H / cosθ)) := by
+  constructor
+  · rw [chapmanProduction_eq_opticalDepth q σ F0 n0 z hH.ne' hcos.ne', mul_assoc,
+      div_mul_eq_div_div, div_eq_mul_inv _ (Real.exp 1),
+      mul_right_inj' (by positivity : q * F0 * cosθ / H ≠ 0)]
+    exact (chapman_shape _).2
+  · have hp := div_pos (mul_pos (mul_pos hσ hn) hH) hcos
+    rw [slantOpticalDepth, neg_div, Real.exp_neg, ← div_eq_mul_inv,
+      div_eq_iff (Real.exp_pos _).ne', one_mul,
+      ← Real.log_injOn_pos.eq_iff (mem_Ioi.mpr hp) (mem_Ioi.mpr (Real.exp_pos (z / H))),
+      Real.log_exp, eq_div_iff hH.ne', mul_comm H, eq_comm]
+
+end Chapman
 
 end
 

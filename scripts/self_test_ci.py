@@ -461,9 +461,9 @@ def check_lineage_and_export(env):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
-    # Three of the eleven refreshed entries already had schema v2 provenance.
+    # Four of the fourteen refreshed entries already had schema v2 provenance.
     expect(ROOT, env, [*command, "--check-only"], "offline corpus",
-           "Corpus: 387 entries / 7836 declarations / v2=39", reject=False)
+           "Corpus: 387 entries / 7897 declarations / v2=49", reject=False)
 
 
 def check_chemlib_upgrade():
@@ -623,10 +623,15 @@ def check_chemlib_v060():
     }
     entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
     original = Path.read_bytes
+    kept_tail = b"".join(
+        b"\n```yaml\n" + raw + b"```\n"
+        for raw in audit.BLOCK.findall(original(ROOT / audit.REGISTRY))[audit.CHEMLIB_V060_HISTORY_LEN + 1:]
+        if yaml.safe_load(raw).get("entry_id") not in expected
+    )
 
     def without_reviews(file):
         if file in (ROOT / audit.REGISTRY, ROOT / audit.MIRROR):
-            return frozen + b"\n```yaml\n" + encoded + b"```\n"
+            return frozen + b"\n```yaml\n" + encoded + b"```\n" + kept_tail
         return original(file)
 
     with patch.object(Path, "read_bytes", without_reviews):
