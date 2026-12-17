@@ -52,10 +52,12 @@ structure ModelAssumptions extends Kinetics where
   conductivity_pos : 0 < conductivity
   nernstScale_pos : 0 < nernstScale
 
-private def current (K : Kinetics) := netAnodicCurrent K.i0 K.alpha K.f
+open Chemlib.Electrochemistry (bvCurrent)
+
+private def current (K : Kinetics) := bvCurrent K.i0 K.alpha K.f
 
 private theorem current_zero (K : Kinetics) : current K 0 = 0 := by
-  simp [current, netAnodicCurrent, Chemlib.Electrochemistry.bvForward, Chemlib.Electrochemistry.bvReverse]
+  simp [current, bvCurrent, Chemlib.Electrochemistry.bvForward, Chemlib.Electrochemistry.bvReverse]
 
 private def currentIso (K : Kinetics) : ℝ ≃o ℝ := by
   let p := K.alpha * K.f
@@ -68,7 +70,7 @@ private def currentIso (K : Kinetics) : ℝ ≃o ℝ := by
       (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left h hp)) K.i0_pos)
       (reverse_branch_strictAnti_overpotential K.i0_pos K.alpha_lt_one K.f_pos h)
   · have hc : Continuous (current K) := by
-      unfold current netAnodicCurrent Chemlib.Electrochemistry.bvForward Chemlib.Electrochemistry.bvReverse
+      unfold current bvCurrent Chemlib.Electrochemistry.bvForward Chemlib.Electrochemistry.bvReverse
       fun_prop
     apply hc.surjective
     · have hf := (Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop hp)).const_mul_atTop K.i0_pos
@@ -84,8 +86,8 @@ private def currentIso (K : Kinetics) : ℝ ≃o ℝ := by
 def activation (K : Kinetics) (i : ℝ) : ℝ := (currentIso K).symm i
 
 theorem activation_inverse (K : Kinetics) (i eta : ℝ) :
-    netAnodicCurrent K.i0 K.alpha K.f (activation K i) = i ∧
-      activation K (netAnodicCurrent K.i0 K.alpha K.f eta) = eta :=
+    bvCurrent K.i0 K.alpha K.f (activation K i) = i ∧
+      activation K (bvCurrent K.i0 K.alpha K.f eta) = eta :=
   ⟨(currentIso K).apply_symm_apply i, (currentIso K).symm_apply_apply eta⟩
 
 private theorem activation_zero (K : Kinetics) : activation K 0 = 0 := by
@@ -120,7 +122,7 @@ The two local constitutive laws determine the intervening drops. -/
 theorem voltage_decomposition (K : Kinetics)
     {i metal near far standard scale surface bulk length conductivity : ℝ}
     (hs : 0 < surface) (hb : 0 < bulk) (hl : 0 < length) (hc : 0 < conductivity)
-    (hkin : netAnodicCurrent K.i0 K.alpha K.f
+    (hkin : bvCurrent K.i0 K.alpha K.f
       (metal - near - equilibrium standard scale surface) = i)
     (hflux : i = conductivity * ((near - far) / length)) :
     metal - far = equilibrium standard scale bulk + activation K i +
@@ -184,7 +186,7 @@ theorem voltage_decomposition_of_transport (K : Kinetics)
     (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk) (hκ : 0 < κ) (hL : 0 < L)
     (hd : SteadyDiffusionLayer D δ bulk flux c) (hf : flux < limitingFlux D bulk δ)
     (ho : OhmicPotentialProfile i κ L φ)
-    (hkin : netAnodicCurrent K.i0 K.alpha K.f
+    (hkin : bvCurrent K.i0 K.alpha K.f
       (metal - φ 0 - equilibrium standard scale (c 0)) = i) :
     metal - φ L = equilibrium standard scale bulk + activation K i +
       scale * Real.log (1 - flux / limitingFlux D bulk δ) + i * (L / κ) := by
@@ -224,9 +226,9 @@ theorem driven_cell_voltage_decomposition (anode cathode : Kinetics)
     (hsC : 0 < surfaceC) (hbC : surfaceC ≤ bulkC)
     (hscaleA : 0 ≤ scaleA) (hscaleC : 0 ≤ scaleC)
     (hl : 0 < length) (hc : 0 < conductivity)
-    (hanode : netAnodicCurrent anode.i0 anode.alpha anode.f
+    (hanode : bvCurrent anode.i0 anode.alpha anode.f
       (metalA - solutionA - equilibrium standardA scaleA surfaceA) = i)
-    (hcathode : netAnodicCurrent cathode.i0 cathode.alpha cathode.f
+    (hcathode : bvCurrent cathode.i0 cathode.alpha cathode.f
       (metalC - solutionC - equilibrium standardC scaleC surfaceC) = -i)
     (hflux : i = conductivity * ((solutionA - solutionC) / length)) :
     let eqCell := equilibrium standardA scaleA bulkA - equilibrium standardC scaleC bulkC
@@ -323,7 +325,7 @@ theorem low_current_ohmic_dominates (K : Kinetics) {R : ℝ} (h : (K.i0 * K.f)�
 error tending to zero. The argument of the logarithm is dimensionless. -/
 theorem high_current_tafel_limit (K : Kinetics) :
     Tendsto (fun i => activation K i - Real.log (i / K.i0) / (K.alpha * K.f)) atTop (𝓝 0) := by
-  have ht := (netAnodicCurrent_ratio_tendsto_one (alpha := K.alpha) K.i0_pos K.f_pos).comp
+  have ht := (bvCurrent_ratio_tendsto_one (alpha := K.alpha) K.i0_pos K.f_pos).comp
     (currentIso K).symm.tendsto_atTop
   have hratio : Tendsto (fun i => i / Chemlib.Electrochemistry.bvForward K.i0 K.alpha K.f (activation K i)) atTop (𝓝 1) := by
     convert ht using 1

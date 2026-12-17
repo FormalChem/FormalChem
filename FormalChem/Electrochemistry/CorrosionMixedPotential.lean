@@ -176,16 +176,17 @@ theorem corrosionCurrent_slope_reversal :
 section ButlerVolmer
 
 open Filter Chemlib.Electrochemistry.TafelKinetics
+open Chemlib.Electrochemistry (bvCurrent bvForward bvReverse)
 
 /-- Both redox couples contribute their signed forward and reverse currents
 at the same surface potential. -/
 def fullNetCurrent (ia αa fa Ea ic αc fc Ec E : ℝ) : ℝ :=
-  netAnodicCurrent ia αa fa (E - Ea) + netAnodicCurrent ic αc fc (E - Ec)
+  bvCurrent ia αa fa (E - Ea) + bvCurrent ic αc fc (E - Ec)
 
 variable {αa fa Ea αc fc Ec : ℝ}
 
 private theorem couple_strictMono {i α f : ℝ} (hi : 0 < i) (hf : 0 < f)
-    (hα : 0 < α) (hα' : α < 1) : StrictMono (netAnodicCurrent i α f) := by
+    (hα : 0 < α) (hα' : α < 1) : StrictMono (bvCurrent i α f) := by
   intro x y hxy
   exact sub_lt_sub (mul_lt_mul_of_pos_left
     (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left hxy (mul_pos hα hf))) hi)
@@ -200,7 +201,7 @@ theorem fullNetCurrent_strictMono (hia : 0 < ia) (hic : 0 < ic) (hfa : 0 < fa) (
 
 private theorem couple_atTop {i α f : ℝ} (e : ℝ) (hi : 0 < i) (hf : 0 < f)
     (hα : 0 < α) (hα' : α < 1) :
-    Tendsto (fun x => netAnodicCurrent i α f (x - e)) atTop atTop := by
+    Tendsto (fun x => bvCurrent i α f (x - e)) atTop atTop := by
   have hd : Tendsto (fun x : ℝ => x - e) atTop atTop :=
     tendsto_atTop_add_const_right _ (-e) tendsto_id
   have hn := mul_neg_of_neg_of_pos (neg_lt_zero.mpr (sub_pos.mpr hα')) hf
@@ -210,7 +211,7 @@ private theorem couple_atTop {i α f : ℝ} (e : ℝ) (hi : 0 < i) (hf : 0 < f)
 
 private theorem couple_atBot {i α f : ℝ} (e : ℝ) (hi : 0 < i) (hf : 0 < f)
     (hα : 0 < α) (hα' : α < 1) :
-    Tendsto (fun x => netAnodicCurrent i α f (x - e)) atBot atBot := by
+    Tendsto (fun x => bvCurrent i α f (x - e)) atBot atBot := by
   have hd : Tendsto (fun x : ℝ => x - e) atBot atBot :=
     tendsto_atBot_add_const_right _ (-e) tendsto_id
   have hn := mul_neg_of_neg_of_pos (neg_lt_zero.mpr (sub_pos.mpr hα')) hf
@@ -225,8 +226,7 @@ theorem fullNetCurrent_existsUnique_zero (hia : 0 < ia) (hic : 0 < ic)
     (hαc : 0 < αc) (hαc' : αc < 1) :
     ∃! E, fullNetCurrent ia αa fa Ea ic αc fc Ec E = 0 := by
   have hc : Continuous (fullNetCurrent ia αa fa Ea ic αc fc Ec) := by
-    unfold fullNetCurrent netAnodicCurrent Chemlib.Electrochemistry.bvForward
-      Chemlib.Electrochemistry.bvReverse
+    unfold fullNetCurrent bvCurrent bvForward bvReverse
     fun_prop
   have ht := (couple_atTop Ea hia hfa hαa hαa').atTop_add_atTop (couple_atTop Ec hic hfc hαc hαc')
   have hb := (couple_atBot Ea hia hfa hαa hαa').atBot_add_atBot (couple_atBot Ec hic hfc hαc hαc')
@@ -235,7 +235,7 @@ theorem fullNetCurrent_existsUnique_zero (hia : 0 < ia) (hic : 0 < ic)
   exact (fullNetCurrent_strictMono (Ea := Ea) (Ec := Ec) hia hic hfa hfc hαa hαa' hαc hαc').injective
     (hx.trans hE.symm)
 
-private theorem couple_zero (i α f : ℝ) : netAnodicCurrent i α f 0 = 0 :=
+private theorem couple_zero (i α f : ℝ) : bvCurrent i α f 0 = 0 :=
   sub_eq_zero.mpr branches_intersect_at_zero
 
 theorem fullMixedPotential_between (hia : 0 < ia) (hic : 0 < ic) (hfa : 0 < fa) (hfc : 0 < fc)
@@ -249,7 +249,7 @@ theorem fullMixedPotential_between (hia : 0 < ia) (hic : 0 < ic) (hfa : 0 < fa) 
     exact couple_strictMono hic hfc hαc hαc' (sub_neg.mpr he)
   · apply hm.lt_iff_lt.mp
     rw [hE, fullNetCurrent, sub_self, couple_zero, add_zero]
-    exact netAnodicCurrent_pos hia hfa (sub_pos.mpr he)
+    exact bvCurrent_pos hia hfa (sub_pos.mpr he)
 
 /-- With the matching natural-log slopes, the Tafel approximation omits exactly
 the cathodic couple's forward branch and the anodic couple's reverse branch.
@@ -262,8 +262,8 @@ theorem fullNetCurrent_sub_tafel_bound (hia : 0 ≤ ia) (hic : 0 ≤ ic)
         ic * Real.exp (αc * fc * (E - Ec)) + ia * Real.exp (-(1 - αa) * fa * (E - Ea)) := by
   have he : fullNetCurrent ia αa fa Ea ic αc fc Ec E - netCurrent ia ic a b Ea Ec E =
       ic * Real.exp (αc * fc * (E - Ec)) - ia * Real.exp (-(1 - αa) * fa * (E - Ea)) := by
-    simp only [ha, hb, fullNetCurrent, netAnodicCurrent, netCurrent, partialCurrent,
-      Chemlib.Electrochemistry.bvForward, Chemlib.Electrochemistry.bvReverse, inv_inv, one_mul]
+    simp only [ha, hb, fullNetCurrent, bvCurrent, netCurrent, partialCurrent,
+      bvForward, bvReverse, inv_inv, one_mul]
     rw [show (1 - αc) * fc * (Ec - E) = -(1 - αc) * fc * (E - Ec) by ring]
     ring
   refine ⟨he, ?_⟩

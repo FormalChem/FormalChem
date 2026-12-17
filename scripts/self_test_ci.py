@@ -461,8 +461,9 @@ def check_lineage_and_export(env):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
+    # Three of the eleven refreshed entries already had schema v2 provenance.
     expect(ROOT, env, [*command, "--check-only"], "offline corpus",
-           "Corpus: 387 entries / 7836 declarations / v2=31", reject=False)
+           "Corpus: 387 entries / 7836 declarations / v2=39", reject=False)
 
 
 def check_chemlib_upgrade():
@@ -578,6 +579,71 @@ def check_chemlib_upgrade():
     else:
         raise ValueError("accepted post-upgrade block #879 without provenance")
     print("PASS post-upgrade block #879 schema v2 replay", flush=True)
+
+
+def check_chemlib_v060():
+    upstream = ROOT / ".lake/packages/chemlib"
+    head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
+    frozen = audit.blob(ROOT, audit.CHEMLIB_V060_BASE, audit.REGISTRY)
+    blocks = audit.BLOCK.findall(frozen)
+    record, _, _ = audit.chemlib_v060_snapshot(ROOT, upstream)
+    encoded = yaml.safe_dump(record, sort_keys=False).encode()
+    watched = record["changed_watched_upstream_files"].copy()
+    del watched["Chemlib/Thermodynamics/ChemicalPotential.lean"]
+    for field, value in (
+        ("changed_watched_upstream_files", watched),
+        ("changed_local_files", {}),
+        ("changed_fingerprint_declarations", record["changed_fingerprint_declarations"][1:]),
+        ("statement_fingerprints_after_sha256", "0" * 64),
+    ):
+        replacement = yaml.safe_dump({**record, field: value}).encode()
+        try:
+            audit.check_chemlib_v060(ROOT, upstream, head, blocks + [replacement], offline=True)
+        except ValueError as error:
+            if str(error) != f"unbound v0.6.0 {field}":
+                raise
+        else:
+            raise ValueError(f"accepted tampered v0.6.0 {field}")
+        print(f"PASS reject tampered v0.6.0 {field}", flush=True)
+
+    try:
+        check_tail([encoded], {}, lambda _: (None, ""), first_block=audit.CHEMLIB_V060_HISTORY_LEN + 2)
+    except ValueError as error:
+        if str(error) != "expected catalog_entry at block 880":
+            raise
+    else:
+        raise ValueError("accepted duplicate v0.6.0 migration")
+    print("PASS reject duplicate migration block at #880", flush=True)
+
+    expected = {
+        "M4-W12-CorrosionMixedPotential", "M4-W12-OverpotentialDecomposition", "M5-W19-NernstPlanck",
+        "M5-W20-FugacityModel", "M5-W22-DonnanEquilibrium", "M5-W22-GasParticlePartitioning",
+        "M5-W24-MembraneSeparation", "M5-W26-LimitingCurrent", "M5-W28-Bioaccumulation",
+        "M5-W38-MicroMacroBridges", "M5-W39-MultiPointFalsification",
+    }
+    entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
+    original = Path.read_bytes
+
+    def without_reviews(file):
+        if file in (ROOT / audit.REGISTRY, ROOT / audit.MIRROR):
+            return frozen + b"\n```yaml\n" + encoded + b"```\n"
+        return original(file)
+
+    with patch.object(Path, "read_bytes", without_reviews):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            audit.check_audit(ROOT, entries, kernel=False, pre_audit=True, offline=True)
+        pending = {line.strip() for line in output.getvalue().splitlines() if line.startswith("  ")}
+        if pending != expected:
+            raise ValueError(f"unexpected v0.6.0 pending difference: {sorted(pending ^ expected)}")
+        try:
+            audit.check_audit(ROOT, entries, kernel=False, offline=True)
+        except audit.Stale as error:
+            if str(error) not in {f"missing post-v0.6.0 audit: {key}" for key in expected}:
+                raise
+        else:
+            raise ValueError("accepted missing v0.6.0 reviews")
+    print("PASS reject missing v0.6.0 reviews (11 pending)", flush=True)
 
 
 def check_upgrade_watches():
@@ -706,6 +772,7 @@ def main():
         check_parsers()
         check_superseded_vote()
         check_chemlib_upgrade()
+        check_chemlib_v060()
         check_lineage_and_export(env)
         digest = prepare(root, env)
         check_static(root, env, digest)

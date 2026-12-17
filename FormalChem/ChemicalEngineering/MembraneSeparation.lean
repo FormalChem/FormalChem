@@ -420,7 +420,8 @@ theorem modelAssumptions_nonempty :
       (fun _ => Chemlib.ChemicalEngineering.FickDiffusion.slabFlux 1 1 (1 / 2 - 1 / 4))) := by
   refine ⟨⟨Chemlib.ChemicalEngineering.FickDiffusion.affineSolution zero_lt_one zero_lt_one,
     zero_lt_one, zero_lt_one, zero_lt_one, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩ <;>
-    norm_num [Chemlib.ChemicalEngineering.HenryLaw.Equilibrium]
+    norm_num [Chemlib.ChemicalEngineering.HenryLaw.Equilibrium,
+      Chemlib.Thermodynamics.ChemicalPotential.PhaseEquilibrium]
 
 end
 end FormalChem.ChemicalEngineering.MembraneSeparation

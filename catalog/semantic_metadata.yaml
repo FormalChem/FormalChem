@@ -496,7 +496,7 @@ entries:
       and peak yield are derived from that closed-form solution.
     caveats: []
   M4-W12-CorrosionMixedPotential:
-    record_id: SA-M4-W12-CorrosionMixedPotential-v2
+    record_id: SA-M4-W12-CorrosionMixedPotential-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_existsUnique_zero
     rationale: Full reversible two-couple Butler–Volmer net-current balance admits a unique mixed potential strictly between
@@ -506,6 +506,9 @@ entries:
       and no ohmic drop, mass transport or additional reactions.
     - The Tafel residual bound matches natural-log slopes a = (alpha_a f_a)^-1 and b = ((1 - alpha_c) f_c)^-1 and bounds only
       the omitted-branch current difference, not the mixed-potential shift.
+    - Public theorem modelAssumptions_bridge is omitted from formalization.yaml verified_declarations (20 of 21 public theorems
+      registered; pre-existing omission, kernel-verified with standard axioms only); the netAnodicCurrent-to-bvCurrent migration
+      is definitionally equivalent.
   M4-W12-DistanceGeometryEmbedding:
     record_id: SA-M4-W12-DistanceGeometryEmbedding-v1
     derivation_depth: L0_mathematical_foundation
@@ -585,7 +588,7 @@ entries:
     - Energies are in units with hbar = k_B = 1, and translation, free rigid rotation and electronic states act on separate
       labels.
   M4-W12-OverpotentialDecomposition:
-    record_id: SA-M4-W12-OverpotentialDecomposition-v2
+    record_id: SA-M4-W12-OverpotentialDecomposition-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
     rationale: Combining the global Butler–Volmer inverse with a 1D steady Fick diffusion boundary layer (limiting-flux concentration
@@ -596,6 +599,11 @@ entries:
       kinetics and conductivity; only the single oxidation-product activity varies.
     - The concentration term requires flux below the limiting flux, and migration, double-layer charging and concentration-dependent
       conductivity are excluded.
+    - Public theorem modelAssumptions_bridge is omitted from formalization.yaml verified_declarations (20 of 21 public theorems
+      registered; pre-existing omission, kernel-verified with standard axioms only); the netAnodicCurrent-to-bvCurrent migration
+      is definitionally equivalent.
+    - In voltage_decomposition_of_transport, the mass-transport flux and interfacial/ohmic current density i are independent
+      real parameters rather than coupled by Faraday's law.
   M4-W13-AcidBaseCatalysis:
     record_id: SA-M4-W13-AcidBaseCatalysis-v1
     derivation_depth: L2_reduced_derivation
@@ -1922,7 +1930,7 @@ entries:
       spectrum supplying the ordering and slow-rate bounds.
     caveats: []
   M5-W19-NernstPlanck:
-    record_id: SA-M5-W19-NernstPlanck-v2
+    record_id: SA-M5-W19-NernstPlanck-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.NernstPlanck.equilibrium_nernst
     rationale: The electrochemical potential gradient with the Einstein relation gives the Nernst–Planck flux, whose vanishing
@@ -1932,6 +1940,9 @@ entries:
     - Dilute, isothermal, one-dimensional transport with the Einstein relation fixing the diffusivity.
     - Ideal solutions with local fields and current equal to charge times molar flux.
     - Transport-number and limiting-current statements assume the stated electroneutral or uniform-current conditions.
+    - Three compatibility projection aliases (ModelAssumptions.gas_pos, ModelAssumptions.temperature_pos, ModelAssumptions.faraday_pos)
+      are public theorems omitted from formalization.yaml verified_declarations (24 of 27 public theorems registered; pre-existing
+      omission, kernel-verified with standard axioms only).
   M5-W19-PointGroupOperations:
     record_id: SA-M5-W19-PointGroupOperations-v1
     derivation_depth: L0_mathematical_foundation
@@ -1977,7 +1988,7 @@ entries:
       monotonicity, Lineweaver–Burk and IC50 statements.
     caveats: []
   M5-W20-FugacityModel:
-    record_id: SA-M5-W20-FugacityModel-v1
+    record_id: SA-M5-W20-FugacityModel-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.FugacityModel.unique_balancing_fugacity
     rationale: A closed level-I system with linear compartment capacities equalizes fugacity, so the balance determines a
@@ -2252,7 +2263,7 @@ entries:
     - Parallel surface pathways are handled only through the stated equivalent-resistance condition, and the new vanishing
       theorem uses the exponential solution on the nonnegative time axis.
   M5-W22-DonnanEquilibrium:
-    record_id: SA-M5-W22-DonnanEquilibrium-v1
+    record_id: SA-M5-W22-DonnanEquilibrium-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.DonnanEquilibrium.existsUnique_composition
     rationale: Equal electrochemical potentials of both mobile ions across the membrane combined with internal electroneutrality
@@ -2290,7 +2301,7 @@ entries:
     - Local Henry equilibrium at the interface and ideal-dilute activities in the liquid film.
     - Pressure and activity coordinates are converted at constant factors absorbed into the transport parameters.
   M5-W22-GasParticlePartitioning:
-    record_id: SA-M5-W22-GasParticlePartitioning-v1
+    record_id: SA-M5-W22-GasParticlePartitioning-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.partitionCoefficient_eq_pankow
     rationale: Modified Raoult's law for the absorbing organic liquid combined with the ideal-gas law and the particle mass
@@ -2596,7 +2607,7 @@ entries:
       bounds covering the full spinodal interval.
     - No critical fluctuation corrections are included, and the concrete example is a van der Waals fluid.
   M5-W24-MembraneSeparation:
-    record_id: SA-M5-W24-MembraneSeparation-v1
+    record_id: SA-M5-W24-MembraneSeparation-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.ChemicalEngineering.MembraneSeparation.idealSelectivity_factorization
     rationale: A constant-diffusivity solution-diffusion slab closed by Henry sorption, together with the stage-cut balance,
@@ -2734,7 +2745,7 @@ entries:
       attenuation.
     - Exchange, radiation damping and pulse imperfections are excluded.
   M5-W26-LimitingCurrent:
-    record_id: SA-M5-W26-LimitingCurrent-v1
+    record_id: SA-M5-W26-LimitingCurrent-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq
     rationale: With a supporting electrolyte the Nernst–Planck flux reduces to Fick's law in the stagnant layer, steady conservation
@@ -2866,7 +2877,7 @@ entries:
     - The commutator form needs a symmetric Hamiltonian and a dilation operator with the stated adjoint property.
     - The hydrogenic example uses atomic units and the kinetic Dirichlet form.
   M5-W28-Bioaccumulation:
-    record_id: SA-M5-W28-Bioaccumulation-v1
+    record_id: SA-M5-W28-Bioaccumulation-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.bcf_at_steady_state
     rationale: A one-compartment uptake–elimination balance with constant external concentration gives the steady state, the
@@ -3658,7 +3669,7 @@ entries:
     - Normal form computations use Cartesian coordinates with linear part (−ω y, ω x); center-manifold and suspension statements
       inherit the cutoff-flow hypotheses.
   M5-W38-MicroMacroBridges:
-    record_id: SA-M5-W38-MicroMacroBridges-v1
+    record_id: SA-M5-W38-MicroMacroBridges-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Composition.MicroMacroBridges.detailedBalance_of_stoichiometric_energies
     rationale: Boltzmann-weighted single-site occupancy and shared transition states are derived from microscopic energies,
@@ -3722,7 +3733,7 @@ entries:
       Real.exp_bound Taylor remainder rather than physical uncertainty) and inherit the idealization regimes of the wrapped
       Chemlib laws.
   M5-W39-MultiPointFalsification:
-    record_id: SA-M5-W39-MultiPointFalsification-v1
+    record_id: SA-M5-W39-MultiPointFalsification-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Composition.MultiPointFalsification.affine_three_point_falsification
     rationale: Proves general closed-interval 1-parameter and box-free 2-parameter affine multi-point falsification theorems
