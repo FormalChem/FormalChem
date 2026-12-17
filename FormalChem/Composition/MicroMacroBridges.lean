@@ -249,7 +249,7 @@ theorem henryConstant_of_lattice_excess {R T pRef gas pureLiq liq N χ : ℝ}
     (hstd : liq - pureLiq = R * T * (1 - N + N * χ)) :
     henryConstant R T pRef gas liq =
       henryConstant R T pRef gas pureLiq * Real.exp (1 - N + N * χ) := by
-  unfold henryConstant
+  unfold henryConstant Chemlib.Thermodynamics.ChemicalPotential.partitionConstant
   rw [mul_assoc, ← Real.exp_add]
   congr 2
   field_simp [hR.ne', hT.ne']

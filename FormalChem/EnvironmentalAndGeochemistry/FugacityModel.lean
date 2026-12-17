@@ -14,7 +14,7 @@ Reference: D. Mackay, *Multimedia Environmental Models: The Fugacity Approach*,
 
 namespace FormalChem.EnvironmentalAndGeochemistry.FugacityModel
 
-open Chemlib.ChemicalEngineering.HenryLaw
+open Chemlib.ChemicalEngineering.HenryLaw Chemlib.Thermodynamics.ChemicalPotential
 open scoped BigOperators
 
 variable {ι : Type*} [Fintype ι]

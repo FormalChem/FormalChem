@@ -358,7 +358,7 @@ theorem henry_two_activity_benchmark_consistent :
     ∃ gas liq : ℝ, |1 - henryConstant 1 300 100 gas liq * (1 / 100)| ≤ 1 / 100 ∧
       |10 - henryConstant 1 300 100 gas liq * (1 / 10)| ≤ 1 / 100 := by
   refine ⟨0, 0, ?_⟩
-  norm_num [henryConstant]
+  norm_num [henryConstant, Chemlib.Thermodynamics.ChemicalPotential.partitionConstant]
 
 theorem henry_two_activity_benchmark_falsified :
     ¬ ∃ gas liq : ℝ, |1 - henryConstant 1 300 100 gas liq * (1 / 100)| ≤ 1 / 100 ∧

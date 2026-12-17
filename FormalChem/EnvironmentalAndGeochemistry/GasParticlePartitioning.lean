@@ -277,8 +277,8 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
     x_range := ⟨by norm_num, by norm_num⟩
     f_range := ⟨by norm_num, by norm_num⟩
     tsp_pos := zero_lt_one, M_pos := zero_lt_one
-    pure_liquid := by simp [Equilibrium]
-    equilibrium := by simp [Equilibrium]
+    pure_liquid := by simp [Equilibrium, Chemlib.Thermodynamics.ChemicalPotential.PhaseEquilibrium]
+    equilibrium := by simp [Equilibrium, Chemlib.Thermodynamics.ChemicalPotential.PhaseEquilibrium]
     ideal_gas := by norm_num
     particle_balance := by norm_num
   }⟩
