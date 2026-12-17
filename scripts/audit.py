@@ -41,6 +41,13 @@ CHEMLIB_V051_TO_REV = "v0.5.1"
 CHEMLIB_V051_TO_TAG_SHA = "a9a3f678836853d66581bca3c4c57796463b78b5"
 CHEMLIB_V051_TO_COMMIT = "5debd7cb6a052fe1ea330214eb09087528eaf6f2"
 
+CHEMLIB_V060_BASE = "d7368944f816e6960d5b4783810c2f81294c4582"
+CHEMLIB_V060_HISTORY_LEN = 878
+CHEMLIB_V060_COMMIT = "7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9"
+CHEMLIB_V060_TO_REV = "v0.6.0"
+CHEMLIB_V060_TO_TAG_SHA = "da6ddabb741c03e96023d44b2eb323c5ad462254"
+CHEMLIB_V060_TO_COMMIT = "cf6637f064803613aa97284c0a5f6eecb193e7c9"
+
 
 def require(ok, message):
     if not ok:
@@ -198,6 +205,9 @@ def release_commit(upstream, pin, *, offline=False):
         if pin == CHEMLIB_V051_TO_REV:
             require(git(upstream, "rev-parse", tag).decode().strip() == CHEMLIB_V051_TO_TAG_SHA,
                     "changed chemlib v0.5.1 tag object")
+        if pin == CHEMLIB_V060_TO_REV:
+            require(git(upstream, "rev-parse", tag).decode().strip() == CHEMLIB_V060_TO_TAG_SHA,
+                    "changed chemlib v0.6.0 tag object")
         return git(upstream, "rev-parse", tag + "^{commit}").decode().strip()
     # Lake may materialize only the locked commit, without tag refs.
     require(not offline, f"offline audit requires local chemlib tag {pin}")
@@ -207,6 +217,8 @@ def release_commit(upstream, pin, *, offline=False):
     require(peeled in refs, f"missing annotated tag {pin}")
     if pin == CHEMLIB_V051_TO_REV:
         require(refs.get(tag) == CHEMLIB_V051_TO_TAG_SHA, "changed chemlib v0.5.1 tag object")
+    if pin == CHEMLIB_V060_TO_REV:
+        require(refs.get(tag) == CHEMLIB_V060_TO_TAG_SHA, "changed chemlib v0.6.0 tag object")
     return refs[peeled]
 
 
@@ -385,6 +397,96 @@ def closure(module, graph):
     return seen
 
 
+def chemlib_v060_snapshot(root, upstream):
+    """Derive the record and mandatory re-audits solely from pinned Git trees."""
+    base, commit = CHEMLIB_V060_BASE, CHEMLIB_V060_COMMIT
+    source, target = CHEMLIB_V051_TO_COMMIT, CHEMLIB_V060_TO_COMMIT
+    before, after = blob(root, base, MANIFEST), blob(root, commit, MANIFEST)
+    check_chemlib_bump_manifest(before, after, source, CHEMLIB_V051_TO_REV, target, CHEMLIB_V060_TO_REV)
+    delta = changed(root, base, commit)
+    require("lean-toolchain" not in delta, "changed v0.6.0 toolchain")
+    local = {p for p in delta if p.startswith("FormalChem/") and p.endswith(".lean")}
+    locks = [blob(root, rev, FINGERPRINT_LOCK) for rev in (base, commit)]
+    old, new = [json.loads(data, object_pairs_hook=unique_entries)["fingerprints"] for data in locks]
+    require(old.keys() == new.keys(), "added or removed v0.6.0 fingerprints")
+    names = sorted(n for n in old if old[n] != new[n])
+
+    # Include explicit historical watches (also those using pre-split paths).
+    blocks = BLOCK.findall(blob(root, base, REGISTRY))
+    rows = latest(blocks[:V05_HISTORY_LEN] + blocks[V05_HISTORY_LEN + 1:RESEARCH_HISTORY_LEN]
+                  + blocks[RESEARCH_HISTORY_LEN + 1:CHEMLIB_V051_HISTORY_LEN])
+    paths = json.loads(blob(root, base, MAPS[0]))["modules"]
+    entries = inventory(blob(root, base, "formalization.yaml"))
+    watched = {paths.get(p, {}).get("new_path", p)
+               for key in active_local(entries) for p in rows[key]["watched_files"]}
+    affected, covered = set(), set()
+    for rev, up in ((base, source), (commit, target)):
+        graph = {}
+        for repo, tree, folder in ((root, rev, "FormalChem"), (upstream, up, "Chemlib")):
+            files = git(repo, "ls-tree", "-r", "-z", "--name-only", tree, folder).decode().split("\0")
+            for path in files:
+                if path.endswith(".lean"):
+                    graph[path] = set(internal_imports(blob(repo, tree, path).decode()))
+        catalog = inventory(blob(root, rev, "formalization.yaml"))
+        for key in active_local(catalog):
+            entry = catalog[key]
+            deps = closure(entry.get("proof_path", entry["path"]), graph)
+            watched.update(deps)
+            declarations = {n for group in entry["verified_declarations"] for n in group["declarations"]}
+            hits = declarations.intersection(names)
+            covered.update(hits)
+            if hits or local & deps or entry["path"] in local:
+                affected.add(key)
+        if rev == base:
+            previous = set(graph)
+            previous_watches = watched.copy()
+    require(covered == set(names), "unmapped v0.6.0 fingerprint changes")
+    remote = {p for p in watched & changed(upstream, source, target)
+              if p.startswith("Chemlib/") and p.endswith(".lean")}
+
+    def digest(data):
+        return hashlib.sha256(data).hexdigest()
+
+    def bindings(repo, start, end, files):
+        return {p: {"before_sha256": digest(blob(repo, start, p)) if p in previous else None,
+                    "after_sha256": digest(blob(repo, end, p))} for p in sorted(files)}
+
+    return {
+        "record_id": "SA-MIGRATION-CHEMLIB-v060", "audit_kind": "migration",
+        "migration_commit": commit, "source_commit": base,
+        "upstream_repo": "FormalChem/chemlib",
+        "upstream_from_rev": CHEMLIB_V051_TO_REV, "upstream_from_commit": source,
+        "upstream_to_rev": CHEMLIB_V060_TO_REV, "upstream_to_tag_sha": CHEMLIB_V060_TO_TAG_SHA,
+        "upstream_to_commit": target,
+        "manifest_before_sha256": digest(before), "manifest_after_sha256": digest(after),
+        "statement_fingerprints_before_sha256": digest(locks[0]),
+        "statement_fingerprints_after_sha256": digest(locks[1]),
+        "changed_fingerprint_declarations": names,
+        "changed_local_files": bindings(root, base, commit, local),
+        "upstream_audit_sha256": digest(blob(upstream, target, REGISTRY)),
+        "upstream_catalog_sha256": digest(blob(upstream, target, "formalization.yaml")),
+        "changed_watched_upstream_files": bindings(upstream, source, target, remote),
+    }, affected, watched - previous_watches
+
+
+def check_chemlib_v060(root, upstream, head, blocks, *, offline):
+    index, base, commit = CHEMLIB_V060_HISTORY_LEN, CHEMLIB_V060_BASE, CHEMLIB_V060_COMMIT
+    frozen = BLOCK.findall(blob(root, base, REGISTRY))
+    require(len(frozen) == index and blocks[:index] == frozen, "changed pre-chemlib v0.6.0 audit history")
+    require(len(blocks) > index, "missing SA-MIGRATION-CHEMLIB-v060")
+    record = yaml.load(blocks[index], Loader=Loader)
+    ancestry = git(root, "rev-parse", commit + "^{commit}", commit + "^@").decode().splitlines()
+    require(ancestry == [commit, base] and is_ancestor(root, commit, head), "wrong v0.6.0 ancestry")
+    require(release_commit(upstream, CHEMLIB_V060_TO_REV, offline=offline) == CHEMLIB_V060_TO_COMMIT
+            and is_ancestor(upstream, CHEMLIB_V051_TO_COMMIT, CHEMLIB_V060_TO_COMMIT),
+            "invalid chemlib v0.6.0 release")
+    expected, affected, new_watches = chemlib_v060_snapshot(root, upstream)
+    require(isinstance(record, dict) and record.keys() == expected.keys(), "invalid v0.6.0 migration fields")
+    for field, value in expected.items():
+        require(record[field] == value, f"unbound v0.6.0 {field}")
+    return set(expected["changed_watched_upstream_files"]), affected, new_watches
+
+
 def check_successor(record, previous, source):
     key = record["entry_id"]
     version = int(previous["record_id"].rsplit("-v", 1)[1]) + 1 if previous else 1
@@ -472,7 +574,8 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
     original = latest(history)
     research = None
     tail = []
-    post_upgrade = []
+    bound_v060 = None
+    required_v060 = set()
     chemlib_upgrade_commit = None
     bound_changed_upstream = set()
     # Only the uncommitted migration and its single source commit may lack
@@ -521,8 +624,7 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
                 head != CHEMLIB_V051_BASE and is_ancestor(root, CHEMLIB_V051_BASE, head)):
             chemlib_upgrade_commit, bound_changed_upstream = check_chemlib_upgrade(
                 root, upstream, head, blocks, up_first, offline=offline)
-            post_upgrade = blocks[CHEMLIB_V051_HISTORY_LEN + 1:]
-        rows = latest(history + blocks[len(history) + 1:RESEARCH_HISTORY_LEN] + tail + post_upgrade)
+        rows = latest(history + blocks[len(history) + 1:RESEARCH_HISTORY_LEN] + tail)
 
     # The companion-repo split transfers a fixed set of accompanying papers,
     # frontier conjectures and comparator challenges out of the working tree while
@@ -639,8 +741,6 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
 
     if tail:
         predecessors = check_tail(tail, pre_rows, snapshot)
-        if post_upgrade:
-            check_tail(post_upgrade, predecessors, snapshot, first_block=CHEMLIB_V051_HISTORY_LEN + 2)
     for key in TRANSFERRED:
         require(rows.get(key) == pre_rows.get(key),
                 "transferred audit row drifted from frozen history")
@@ -702,8 +802,6 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
     graph = import_graph(root, upstream)
     active = active_local(entries)
     require(not active & moved, "upstream entry present in local catalog")
-    pending = active - rows.keys()
-    require(pre_audit or not pending, f"missing local audits: {sorted(pending)}")
     dependencies = {key: closure(entries[key].get("proof_path", entries[key]["path"]), graph)
                     for key in active}
     origins = {row["audited_commit"] for row in original.values()}
@@ -746,6 +844,22 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
                 "changed_watched_upstream_files set mismatch")
     else:
         changed_in_upgrade = set()
+    if len(blocks) > CHEMLIB_V060_HISTORY_LEN or (
+            head != CHEMLIB_V060_BASE and is_ancestor(root, CHEMLIB_V060_BASE, head)):
+        bound_v060, required_v060, new_watches = check_chemlib_v060(
+            root, upstream, head, blocks, offline=offline)
+        post_v060 = blocks[CHEMLIB_V060_HISTORY_LEN + 1:]
+        if post_v060:
+            def upgraded_snapshot(record):
+                require(is_ancestor(root, CHEMLIB_V060_COMMIT, record["audited_commit"]),
+                        f"pre-v0.6.0 audit: {record['entry_id']}")
+                return snapshot(record)
+
+            rows = check_tail(post_v060, predecessors, upgraded_snapshot,
+                              first_block=CHEMLIB_V060_HISTORY_LEN + 2)
+    require(current != CHEMLIB_V060_TO_COMMIT or bound_v060 is not None, "missing SA-MIGRATION-CHEMLIB-v060")
+    pending = active - rows.keys()
+    require(pre_audit or not pending, f"missing local audits: {sorted(pending)}")
     post = 0
     for key, row in rows.items():
         rev = row["audited_commit"]
@@ -800,8 +914,31 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
         watched.update((p.startswith("Chemlib/"), p) for p in dependencies.get(key, ()))
         crosses_upgrade = (chemlib_upgrade_commit is not None and up_start == up_first
                            and is_ancestor(root, start, CHEMLIB_V051_BASE))
+        crosses_v060 = bound_v060 is not None and is_ancestor(root, start, CHEMLIB_V060_BASE)
         try:
+            if key in required_v060 and not is_ancestor(root, CHEMLIB_V060_COMMIT, rev):
+                raise Stale(f"missing post-v0.6.0 audit: {key}")
             for remote, path in sorted(watched):
+                if crosses_v060 and not remote and path == MANIFEST:
+                    if crosses_upgrade:
+                        unchanged(False, path, start, CHEMLIB_V051_BASE, worktree=False)
+                    unchanged(False, path, chemlib_upgrade_commit if crosses_upgrade else start,
+                              CHEMLIB_V060_BASE, worktree=False)
+                    unchanged(False, path, CHEMLIB_V060_COMMIT, head, worktree=True)
+                    continue
+                # A dependency first reached via the v0.6.0 graph (e.g. Simplex
+                # via Occupancy) was outside the v0.5.1 watch set. Still check
+                # its entire v0.5.1..current delta unless explicitly bound.
+                if crosses_v060 and remote and path in new_watches and path not in bound_v060:
+                    unchanged(True, path, CHEMLIB_V051_TO_COMMIT, current, worktree=True)
+                    continue
+                if crosses_v060 and remote and path in bound_v060:
+                    if crosses_upgrade and path not in new_watches and path in changed_in_upgrade:
+                        require(path in bound_changed_upstream, f"unbound changed upstream file: {path}")
+                    if not crosses_upgrade:
+                        unchanged(True, path, up_start, CHEMLIB_V051_TO_COMMIT, worktree=False)
+                    unchanged(True, path, CHEMLIB_V060_TO_COMMIT, current, worktree=True)
+                    continue
                 if crosses_upgrade and not remote and path == MANIFEST:
                     unchanged(False, path, start, CHEMLIB_V051_BASE, worktree=False)
                     unchanged(False, path, chemlib_upgrade_commit, head, worktree=True)

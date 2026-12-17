@@ -28,29 +28,29 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 ## 覆盖率摘要
 
-在 **`v0.5.3`**（评估锚点 **`5126e9c57a2fdee0e6f668cb13de0d75926afd74`**，承接 `v0.5.0` 上游核心拆分 [`SA-MIGRATION-v05`](#sa-migration-v05)、伴随研究仓拆分 [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`94e9ea7b` 处的 Stage 1B schema v2 冻结、`03d4faae` 处的 Stage 4 推导深度与前提加固，以及上游核心锁定升级至 `chemlib@v0.5.1` [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051)），本仓 **`FormalChem/FormalChem`** 现持有 **387** 条活跃 `core_library` `proved` 条目、覆盖 **7,836** 条已登记声明（**387 / 387 = 100.0%** 已审并通过：**166** 条 `verified_faithful` + **221** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。**127** 条迁出 `chemlib` 的记录（`126` 条目录 + `SA-INFRA-Premises-v2`）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
+在 **`v0.6.0` 上游核心锁定**（评估锚点 **`7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9`**，承接 `v0.5.0` 上游核心拆分 [`SA-MIGRATION-v05`](#sa-migration-v05)、伴随研究仓拆分 [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`94e9ea7b` 处的 Stage 1B schema v2 冻结、`03d4faae` 处的 Stage 4 推导深度与前提加固、`chemlib@v0.5.1` 升级 [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051)，以及上游核心锁定升级至 `chemlib@v0.6.0` [`SA-MIGRATION-CHEMLIB-v060`](#sa-migration-chemlib-v060) 及 11 条迁移后双盲复审），本仓 **`FormalChem/FormalChem`** 现持有 **387** 条活跃 `core_library` `proved` 条目、覆盖 **7,836** 条已登记声明（**387 / 387 = 100.0%** 已审并通过：**171** 条 `verified_faithful` + **216** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。**127** 条迁出 `chemlib` 的记录（`126` 条目录 + `SA-INFRA-Premises-v2`）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
 
-| 指标（`FormalChem/FormalChem` 留仓口径，`5126e9c57a2fdee0e6f668cb13de0d75926afd74`） | 数量 | 占比 | 说明 |
+| 指标（`FormalChem/FormalChem` 留仓口径，`7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9`） | 数量 | 占比 | 说明 |
 |---|---:|---:|---|
 | 本仓 `proved` 目录分母 | **387** | 100.0% | 387 条 `core_library`（`FormalChem/*`，共 7,836 条已登记声明） |
-| 本仓 `proved` 已审条目（留仓活跃，`5126e9c57a2fdee0e6f668cb13de0d75926afd74` 未失效） | **387** | **100.0%** | **387** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
+| 本仓 `proved` 已审条目（留仓活跃，`7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9` 未失效） | **387** | **100.0%** | **387** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
 | 已审留仓条目覆盖已登记声明总数（387 个不同条目） | **7,836** | **100.0%** | 7,836 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
-| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **387** | 占已审 **100.0%**（占本仓 100.0%） | **166** 条 `verified_faithful` + **221** 条 `verified_with_caveats` |
+| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **387** | 占已审 **100.0%**（占本仓 100.0%） | **171** 条 `verified_faithful` + **216** 条 `verified_with_caveats`（**39** 条活跃 Schema v2 记录） |
 | `needs_revision`（当前有效，不计入通过分子） | **0** | 占已审 **0.0%** | 本仓 `FormalChem/FormalChem` 共 **0** 条 |
 | `pending`（剩余未审计本仓 `proved` 条目） | **0** | **0.0%** | 全部 387 个 `core_library` 模块均为 **0** 条剩余待审 |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,836 条逐字节不变的规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051` 对全部 43 个在 `v0.5.0→v0.5.1` 发生变动的受监上游 `Chemlib/*.lean` 文件逐文件绑定前后 SHA-256，以及批量 `map₁` 内核审计） |
-| 迁出至上游 `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** 通过 | **126** 条目录条目（**69** 条 `verified_faithful` + **57** 条 `verified_with_caveats`，2,300 条声明）+ `SA-INFRA-Premises-v2`（12 条声明）（已升级锁定至 `chemlib@v0.5.1`，上游扩展为 127 条目录 / 2,341 条声明），不重复计入本仓分子分母 |
+| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,836 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051` 与 `SA-MIGRATION-CHEMLIB-v060` 上游锁定密码学绑定及 11 条本地变更/下游/指纹变更条目强制复审，以及批量 `map₁` 内核审计） |
+| 迁出至上游 `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** 通过 | **126** 条目录条目（**69** 条 `verified_faithful` + **57** 条 `verified_with_caveats`，2,300 条声明）+ `SA-INFRA-Premises-v2`（12 条声明）（已升级锁定至 `chemlib@v0.6.0`，上游扩展为 144 模块 / 134 条目录 / 2,456 条声明），不重复计入本仓分子分母 |
 | 迁出至伴随仓 `FormalChem/FormalChem-Research` | **23** | **100.0%** 通过 | **23** 条已审计研究记录（共迁出 **31** 条研究条目，含 **8** 条未审 `statement_audited`），于 `SA-MIGRATION-RESEARCH-v1` 冻结 |
-| `superseded`（原样保留历史替代记录） | **338** | — | 拆仓前全部 319 块、研究拆分前 793 块、`v0.5.1` 846 块及升级 `chemlib@v0.5.1` 前 877 块 YAML 逐字节原样保留 |
-| 登记簿累计追加 YAML 块总数 | **878** | — | 846 块冻结 `v0.5.1` 记录 + 2 块 `db2cdd37` + 29 块 `03d4faae` schema v2 独立双盲记录（第 847–877 块）+ 1 块 `SA-MIGRATION-CHEMLIB-v051` 上游升级锚点（第 878 块） |
+| `superseded`（原样保留历史替代记录） | **349** | — | 拆仓前全部 319 块、研究拆分前 793 块、`v0.5.1` 846 块、升级 `chemlib@v0.5.1` 前 877 块及升级 `chemlib@v0.6.0` 前 878 块 YAML 逐字节原样保留 |
+| 登记簿累计追加 YAML 块总数 | **890** | — | 846 块冻结 `v0.5.1` 记录 + 2 块 `db2cdd37` + 29 块 `03d4faae` schema v2 独立双盲记录（第 847–877 块）+ `SA-MIGRATION-CHEMLIB-v051`（第 878 块）+ `SA-MIGRATION-CHEMLIB-v060`（第 879 块）+ 11 块 `7b7dcf99` schema v2 独立双盲记录（第 880–890 块） |
 
-### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`5126e9c57a2fdee0e6f668cb13de0d75926afd74`）
+### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9`）
 
 | 目录类别 | 已审 / 总条目 | 条目覆盖率 | 已审 / 总声明数 | 声明覆盖率 | `verified_faithful` | `verified_with_caveats` | `needs_revision` | 已审通过率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core_library`（`FormalChem/*`） | **387 / 387** | **100.0%** | **7,836 / 7,836** | **100.0%** | 166 | 221 | 0 | **100.0%**（387/387） |
-| **合计（`FormalChem/FormalChem` `proved`）** | **387 / 387** | **100.0%** | **7,836 / 7,836** | **100.0%** | **166** | **221** | **0** | **100.0%**（387/387） |
+| `core_library`（`FormalChem/*`） | **387 / 387** | **100.0%** | **7,836 / 7,836** | **100.0%** | 171 | 216 | 0 | **100.0%**（387/387） |
+| **合计（`FormalChem/FormalChem` `proved`）** | **387 / 387** | **100.0%** | **7,836 / 7,836** | **100.0%** | **171** | **216** | **0** | **100.0%**（387/387） |
 
 > **拆分前历史快照（`a6f0e447`，PR #76 `M4-A7` 与 `v0.5.0` 两仓拆分前的单仓 `ChemPaperLib` 口径）**：全仓独立双盲语义审计覆盖 **160 / 525（30.5%）** 条 `proved` 目录条目（**3,650 / 11,026 = 33.1%** 已登记声明），活跃通过率 **153 / 160（95.6%）**（**79** 条 `verified_faithful` + **74** 条 `verified_with_caveats`），**7** 条 `needs_revision`，**0** 条 `stale`（含 39/39 核心优先基线、50/50 Top-50 核心枢纽、126/126 已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目，以及分层 10% 随机抽检 38/43 = 88.4% 通过）。
 
@@ -55343,4 +55343,784 @@ changed_watched_upstream_files:
   Chemlib/Thermodynamics/OpenThermodynamics.lean:
     before_sha256: f8d5b3d5d116a263dc8777b431f2a2104f08007d93607fe97427178a7ad46e89
     after_sha256: 8852da6fdbbfe888b3db82c543b330321978510843aa1cabe6421c7208719d2e
+```
+
+### SA-MIGRATION-CHEMLIB-v060
+
+```yaml
+record_id: SA-MIGRATION-CHEMLIB-v060
+audit_kind: migration
+migration_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+source_commit: d7368944f816e6960d5b4783810c2f81294c4582
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.5.1
+upstream_from_commit: 5debd7cb6a052fe1ea330214eb09087528eaf6f2
+upstream_to_rev: v0.6.0
+upstream_to_tag_sha: da6ddabb741c03e96023d44b2eb323c5ad462254
+upstream_to_commit: cf6637f064803613aa97284c0a5f6eecb193e7c9
+manifest_before_sha256: 1bd93d146e501845caa14d36740c37dea80b7777a8f3cd3c296b7ba377639668
+manifest_after_sha256: 948b5d6fc07eac1c3469561398b0e108a27a23ec6fb8951a0c5633667f0c28b8
+statement_fingerprints_before_sha256: 0643cf7653248da9c0721f81380c5a547d51536a0990619f0affc94054fa8538
+statement_fingerprints_after_sha256: 04cbea8e3a958c7d0731a15afb4d3bc0616861bb3b872a7d302d07a5806f95e9
+changed_fingerprint_declarations:
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_hasDerivAt
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_hasDerivAt_thickness
+- FormalChem.Electrochemistry.NernstPlanck.binary_salt_flux_of_zero_current
+- FormalChem.Electrochemistry.NernstPlanck.flux_from_potential
+- FormalChem.Electrochemistry.NernstPlanck.ghk_flux
+- FormalChem.Electrochemistry.NernstPlanck.idealPotential_gradient
+- FormalChem.Electrochemistry.OverpotentialDecomposition.activation_inverse
+- FormalChem.Electrochemistry.OverpotentialDecomposition.driven_cell_voltage_decomposition
+- FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition
+- FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.own_capacity_hasDerivAt
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.own_volume_hasDerivAt
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.boundFraction_hasDerivAt_coefficient
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.boundFraction_hasDerivAt_tsp
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.log_pankowCoefficient_hasDerivAt
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.particleFraction_hasDerivAt_gamma
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.particleFraction_hasDerivAt_pressure
+changed_local_files:
+  FormalChem/ChemicalEngineering/MembraneSeparation.lean:
+    before_sha256: 1227ba22fb87210acbc35f0f538c767aa9fb111214a6c7bd1d3bc6bd9d72d49d
+    after_sha256: 01c9f21528569096844e49cc2edf6b04146ce33e7f784e6cb1192716b53b3c94
+  FormalChem/Composition/MicroMacroBridges.lean:
+    before_sha256: 71cd98a01f669a2e948d49a972ba5bba90d667b1ef827335ca220fb04e759ea7
+    after_sha256: 62c0c6b4d4f84079f830f78db78c3d952b1f20730876d98dfda0b3b5cdb579c2
+  FormalChem/Composition/MultiPointFalsification.lean:
+    before_sha256: 58030947a3eb1874ee1f3561e73593b0a314730dabb9b6497ca918252361cb10
+    after_sha256: b16f9f086e4c72a0e63fcaf1d4ad504b2bbecb00270b9c7e785360a3f7c2c374
+  FormalChem/Electrochemistry/CorrosionMixedPotential.lean:
+    before_sha256: 1e170ba4d805a1f26b29f08744118cca7741d5d3794c2393fb9c43549b1d3440
+    after_sha256: e33d80095c220e2641a3039e8f2d0802d47b13a3a3acd18e326491bc45c7c663
+  FormalChem/Electrochemistry/OverpotentialDecomposition.lean:
+    before_sha256: f9da01415aa62495ce38280aa3b3b4712690447a0cc414303525460f6c9c56df
+    after_sha256: 6b4e7e332d448681d728d00a67ae5f58e4c66d6938e91dc6606c332ed61f7c6e
+  FormalChem/EnvironmentalAndGeochemistry/FugacityModel.lean:
+    before_sha256: 4543c5403a2f3fa0a8aacd7cdca0f1673aab2c7cfc79702bee5250f68cde433e
+    after_sha256: 06e666a82bfbd5a59949e1324fbf9d5f1443b7e063f07ba8f333a562c45aa846
+  FormalChem/EnvironmentalAndGeochemistry/GasParticlePartitioning.lean:
+    before_sha256: ca26e7099aa45f65831a23a8a5da0fddcd834807d0e03882e1e236578283b1bb
+    after_sha256: 4add654075c6a7c8698c49d4dde49b06479ebeade4753e3b24c91068f41e22cd
+upstream_audit_sha256: 8b419e8c3a73108595f70b5cf21c7cd66d5b12b7bfd95f39c5d47751966ae23d
+upstream_catalog_sha256: a226141b78d9e9d5312a03184cdcc4bd4b668d1007ef240058b0e14a84449aaf
+changed_watched_upstream_files:
+  Chemlib/ChemicalEngineering/BubbleDewPoint.lean:
+    before_sha256: 7a5eb5ccd35933cf4627e09bfce9fe8b0a1d78f24df17ec810bad579c07337c2
+    after_sha256: ed076d6eeda050cb080d230edaa50f28132febb5fcff677e7773243018ee8ee9
+  Chemlib/ChemicalEngineering/FickDiffusion.lean:
+    before_sha256: 436871830d434ffa7030bc55145c5cf23c8d650ecca22056ba08b93e0eec0a50
+    after_sha256: 6c419eac9c5f9d02258ec858d8ce3c7c1ad7754494ed1d3ec6b4d6ad36d4723c
+  Chemlib/ChemicalEngineering/HenryLaw.lean:
+    before_sha256: a163e1daf82756d20b75cb14aba1a1433c3e322f8b4ec4484ce0cb4799003484
+    after_sha256: f747e01e82c8f4dba4a584489ca701957ffbc2c3881af0523c3d94e417b55a3e
+  Chemlib/ChemicalEngineering/Reactors.lean:
+    before_sha256: df6524422768b9859c2e9f7623f5c57d4b3bb38310fdb3fbd831458df0d8decf
+    after_sha256: 9630dd26325c2776170ec1199ebfac6f3a9b17e1624da432d02bdc66a0f63db2
+  Chemlib/ChemicalEngineering/Transport.lean:
+    before_sha256: b56ad562bdcc56fd81c7e9b07e8039c419313ce1fdb9236acf7ca76cfd6c4981
+    after_sha256: cdea9e26f820dbf03324ba23984ae4c34cfe373a562b3edb0d9ce7a355920c0a
+  Chemlib/Electrochemistry/ButlerVolmer.lean:
+    before_sha256: 5f174d918ca5eb719877e06a544499a47b4cb67062750b2d88c20979adb04485
+    after_sha256: 49d6892b418cd139f1c3d0531f4e5ef8c3bce2eb117367be3d879ec25021c620
+  Chemlib/Electrochemistry/DebyeHuckelActivity.lean:
+    before_sha256: 691dccb70e63674e7608d8eff5ce9edd591cc9eaf66fd6a7a628d8f078ba3b4b
+    after_sha256: 6e6d6152f80bda612ff83bcf7b22ae4e489bd17f4c9d39c3bbe9c8fba789bde7
+  Chemlib/Electrochemistry/ElectrochemicalPotential.lean:
+    before_sha256: 8e0bdf23ee209db86353f4edf3de49d041df217b85c09be0c97cf3b3f73bcd94
+    after_sha256: 0ea22e29a5aaf3db333c1d7839e5666d0022e7d639e463d2e01acd8431b18b7c
+  Chemlib/Electrochemistry/InterfaceKinetics.lean:
+    before_sha256: null
+    after_sha256: e3e9bda544e9f741821cd6e5b813fb9764b0f084ce4c667e02e5fa58cd2ec62c
+  Chemlib/Electrochemistry/NernstEquation.lean:
+    before_sha256: 65db32179f891f7fbccf1a3f310927f4c9e95ea88fb065008dda50189aca2e9c
+    after_sha256: 390f739ab92b3f0ec43d436e75463d6775c57c90802ae8e33f2a930240e6cd94
+  Chemlib/Electrochemistry/TafelKinetics.lean:
+    before_sha256: 4f71ec9d6181ae32d51b73e72adc6e4007a326f61b979cea2d1f7379637144ca
+    after_sha256: 3ace5d87a38777d5155612d94bf910916ad04c50c298682a1ae387fe49b6b6cb
+  Chemlib/MaterialsAndSolidState/EinsteinHeatCapacity.lean:
+    before_sha256: cacb7b42565886ef07ef935c39ab241b81805df522a598d8a4768ccf0a7a629d
+    after_sha256: 9c6f5485d3853b21345873885b0fdf508ec09a445459c1ce8dd44e3f5ee6f29a
+  Chemlib/SpectroscopyAndPhotochemistry/EinsteinCoefficients.lean:
+    before_sha256: 36eeb3c903e0d0ea955fcbd773287f072fdd37a376e681c542b698686e820f0e
+    after_sha256: ebed8096ac313052424a400977b8bfb66e99b5e6f4f2e28e30333427a7fb1d93
+  Chemlib/SpectroscopyAndPhotochemistry/RotationalSpectrum.lean:
+    before_sha256: 1efee36fb7b86b4edfcd04d2f32c923a9b87142ffff45384e9bdd1849d776c69
+    after_sha256: 1e82f0b4d9a958a750cb1aa5ebc6b57a152f872724a827e72f6d72638f0a5ad1
+  Chemlib/SpectroscopyAndPhotochemistry/VibrationalNormalModes.lean:
+    before_sha256: f09895780cdca160096051dfd1e4d1d1d05eeb25f0a8818990851c1ded464600
+    after_sha256: 7befeb3cafcbe0eb57212409b4be0f8a6b7d1b0af7c356293208a14498423d34
+  Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean:
+    before_sha256: null
+    after_sha256: bed0f70350438bddf4bd605f332a8ccc31c61ca809c1fbcdf164b6bb4a35cb04
+  Chemlib/SurfaceAndCatalysis/EleyRideal.lean:
+    before_sha256: aa118c06eba27b4526d7b49e5d0be2f0d5b7724a7daba37ab65e514c1d7e1dbe
+    after_sha256: 0ac31d8478a2d4d5c519564fb13529cc32da442a2e3f2762142f69aab9ad7b73
+  Chemlib/SurfaceAndCatalysis/EyringTST.lean:
+    before_sha256: 5c06adc03e67cf31fdd9d244b4b71482311e41b0b82e6d66f0ff1ecb2ca68ded
+    after_sha256: fe7b17726e40b971a7bebc75e1f04a31e53918f67610c0e6180f16e4c4b8317e
+  Chemlib/SurfaceAndCatalysis/Occupancy.lean:
+    before_sha256: null
+    after_sha256: 8ed94ef2ab14c0118bf958675e385610c5db88e0a52424ca66835ecf314d9f71
+  Chemlib/Thermodynamics/ChemicalPotential.lean:
+    before_sha256: null
+    after_sha256: 6e249f096557d9e658cfa3fc2ee4dd60f69ca061ad1cc41aa68137c5887d7bef
+  Chemlib/Thermodynamics/IdealSolutionMixing.lean:
+    before_sha256: d47b177b2e10967877c54654f13c355701681b27c3f71d3b60d2bbd2accdd3fd
+    after_sha256: c42cb5870eb455866c7f13a8c8e88b1c2497fad25dd66c1ba8824c27d6e11223
+```
+
+### SA-M4-W12-CorrosionMixedPotential-v3
+
+```yaml
+record_id: SA-M4-W12-CorrosionMixedPotential-v3
+supersedes: SA-M4-W12-CorrosionMixedPotential-v2
+audit_kind: catalog_entry
+entry_id: M4-W12-CorrosionMixedPotential
+module: FormalChem/Electrochemistry/CorrosionMixedPotential.lean
+watched_files:
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Electrochemistry/TafelKinetics.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Electrochemistry/CorrosionMixedPotential.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+scope: chemlib_v060_migration_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Public theorem modelAssumptions_bridge is omitted from formalization.yaml verified_declarations (20 of 21 public theorems registered; pre-existing omission, kernel-verified with standard axioms only); the netAnodicCurrent-to-bvCurrent migration is definitionally equivalent.
+provenance:
+  independent_of_author: true
+  review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.Electrochemistry.CorrosionMixedPotential.partialCurrent_pos
+- FormalChem.Electrochemistry.CorrosionMixedPotential.partialCurrent_log_ratio
+- FormalChem.Electrochemistry.CorrosionMixedPotential.netCurrent_zero_iff
+- FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_eq_common
+- FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_iff
+- FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_existsUnique
+- FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_inverse_slope_formula
+- FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_weightedMean_iff
+- FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_between_iff
+- FormalChem.Electrochemistry.CorrosionMixedPotential.equal_exchange_strictly_between
+- FormalChem.Electrochemistry.CorrosionMixedPotential.mixedPotential_outside_example
+- FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_formula
+- FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_increases_exchange
+- FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_decreases_slope_iff
+- FormalChem.Electrochemistry.CorrosionMixedPotential.corrosionCurrent_slope_reversal
+- FormalChem.Electrochemistry.CorrosionMixedPotential.modelAssumptions_nonempty
+- FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_strictMono
+- FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_existsUnique_zero
+- FormalChem.Electrochemistry.CorrosionMixedPotential.fullMixedPotential_between
+- FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_sub_tafel_bound
+```
+
+### SA-M4-W12-OverpotentialDecomposition-v3
+
+```yaml
+record_id: SA-M4-W12-OverpotentialDecomposition-v3
+supersedes: SA-M4-W12-OverpotentialDecomposition-v2
+audit_kind: catalog_entry
+entry_id: M4-W12-OverpotentialDecomposition
+module: FormalChem/Electrochemistry/OverpotentialDecomposition.lean
+watched_files:
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Electrochemistry/TafelKinetics.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Electrochemistry/OverpotentialDecomposition.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+scope: chemlib_v060_migration_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Public theorem modelAssumptions_bridge is omitted from formalization.yaml verified_declarations (20 of 21 public theorems registered; pre-existing omission, kernel-verified with standard axioms only); the netAnodicCurrent-to-bvCurrent migration is definitionally equivalent.
+- In voltage_decomposition_of_transport, the mass-transport flux and interfacial/ohmic current density i are independent real parameters rather than coupled by Faraday's law.
+provenance:
+  independent_of_author: true
+  review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.Electrochemistry.OverpotentialDecomposition.activation_inverse
+- FormalChem.Electrochemistry.OverpotentialDecomposition.activation_nonneg_iff
+- FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_drop_eq_log_ratio
+- FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_linear
+- FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition
+- FormalChem.Electrochemistry.OverpotentialDecomposition.driven_losses_nonneg
+- FormalChem.Electrochemistry.OverpotentialDecomposition.driven_cell_voltage_decomposition
+- FormalChem.Electrochemistry.OverpotentialDecomposition.interior_min_marginal_balance
+- FormalChem.Electrochemistry.OverpotentialDecomposition.constrained_min_counterexample
+- FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_activation_slope
+- FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_activation_dominates
+- FormalChem.Electrochemistry.OverpotentialDecomposition.low_current_ohmic_dominates
+- FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_tafel_limit
+- FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_activation_to_ohmic_ratio
+- FormalChem.Electrochemistry.OverpotentialDecomposition.high_current_ohmic_dominates
+- FormalChem.Electrochemistry.OverpotentialDecomposition.modelAssumptions_nonempty
+- FormalChem.Electrochemistry.OverpotentialDecomposition.diffusionLayer_surface_eq
+- FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_overpotential_of_diffusionLayer
+- FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_of_potentialProfile
+- FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
+```
+
+### SA-M5-W19-NernstPlanck-v3
+
+```yaml
+record_id: SA-M5-W19-NernstPlanck-v3
+supersedes: SA-M5-W19-NernstPlanck-v2
+audit_kind: catalog_entry
+entry_id: M5-W19-NernstPlanck
+module: FormalChem/Electrochemistry/NernstPlanck.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- FormalChem/Electrochemistry/NernstPlanck.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+scope: chemlib_v060_migration_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  gemini_4_neon: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Three compatibility projection aliases (ModelAssumptions.gas_pos, ModelAssumptions.temperature_pos, ModelAssumptions.faraday_pos) are public theorems omitted from formalization.yaml verified_declarations (24 of 27 public theorems registered; pre-existing omission, kernel-verified with standard axioms only).
+provenance:
+  independent_of_author: true
+  review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+audited_declarations_count: 24
+audited_declarations:
+- FormalChem.Electrochemistry.NernstPlanck.model_nonempty
+- FormalChem.Electrochemistry.NernstPlanck.idealPotential_gradient
+- FormalChem.Electrochemistry.NernstPlanck.flux_from_potential
+- FormalChem.Electrochemistry.NernstPlanck.stagnant_flux
+- FormalChem.Electrochemistry.NernstPlanck.equilibrium_slope
+- FormalChem.Electrochemistry.NernstPlanck.equilibrium_boltzmann
+- FormalChem.Electrochemistry.NernstPlanck.equilibrium_nernst
+- FormalChem.Electrochemistry.NernstPlanck.ghk_flux
+- FormalChem.Electrochemistry.NernstPlanck.transportNumbers_sum
+- FormalChem.Electrochemistry.NernstPlanck.transportNumber_nonneg
+- FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_eq
+- FormalChem.Electrochemistry.NernstPlanck.totalMigrationCurrent_eq
+- FormalChem.Electrochemistry.NernstPlanck.partialConductivity_eq_transportNumber_mul
+- FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_eq_transportNumber_mul
+- FormalChem.Electrochemistry.NernstPlanck.totalMigrationCurrent_ne_zero_iff
+- FormalChem.Electrochemistry.NernstPlanck.migrationCurrent_fraction
+- FormalChem.Electrochemistry.NernstPlanck.electroneutral_current
+- FormalChem.Electrochemistry.NernstPlanck.uniform_current
+- FormalChem.Electrochemistry.NernstPlanck.uniform_current_fraction
+- FormalChem.Electrochemistry.NernstPlanck.binary_conductivity
+- FormalChem.Electrochemistry.NernstPlanck.binary_salt_flux
+- FormalChem.Electrochemistry.NernstPlanck.binary_salt_flux_of_zero_current
+- FormalChem.Electrochemistry.NernstPlanck.zero_field_slab
+- FormalChem.Electrochemistry.NernstPlanck.limiting_current
+```
+
+### SA-M5-W20-FugacityModel-v2
+
+```yaml
+record_id: SA-M5-W20-FugacityModel-v2
+supersedes: SA-M5-W20-FugacityModel-v1
+audit_kind: catalog_entry
+entry_id: M5-W20-FugacityModel
+module: FormalChem/EnvironmentalAndGeochemistry/FugacityModel.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/EnvironmentalAndGeochemistry/FugacityModel.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+scope: chemlib_v060_migration_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_faithful
+  gemini_4_neon: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.fugacity_eq
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.common_fugacity_and_amounts
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.partition_coefficient
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.air_water_capacity_ratio
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.unique_balancing_fugacity
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.fugacity_of_balance
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.amount_of_balance
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.mass_fraction
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.mass_fraction_pos
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.mass_fractions_sum_one
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.fraction_independent_of_total
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.amount_independent_of_initial_distribution
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.strictMonoOn_own_capacity
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.strictMonoOn_own_volume
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.own_capacity_hasDerivAt
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.own_volume_hasDerivAt
+- FormalChem.EnvironmentalAndGeochemistry.FugacityModel.strictAntiOn_other_capacity
+```
+
+### SA-M5-W22-DonnanEquilibrium-v2
+
+```yaml
+record_id: SA-M5-W22-DonnanEquilibrium-v2
+supersedes: SA-M5-W22-DonnanEquilibrium-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-DonnanEquilibrium
+module: FormalChem/Electrochemistry/DonnanEquilibrium.lean
+watched_files:
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- FormalChem/Electrochemistry/DonnanEquilibrium.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+scope: chemlib_v060_migration_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_faithful
+  gemini_4_neon: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.Electrochemistry.DonnanEquilibrium.ionEquilibrium_iff_potential
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_from_both_ions
+- FormalChem.Electrochemistry.DonnanEquilibrium.valence_power_product
+- FormalChem.Electrochemistry.DonnanEquilibrium.symmetric_product
+- FormalChem.Electrochemistry.DonnanEquilibrium.equilibrium_composition
+- FormalChem.Electrochemistry.DonnanEquilibrium.composition_eq
+- FormalChem.Electrochemistry.DonnanEquilibrium.existsUnique_composition
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_formula
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_neg
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_hasDerivAt
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_strictAnti
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_eq_of_equilibrium
+- FormalChem.Electrochemistry.DonnanEquilibrium.explicit_ion_equilibria
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_eq_zero_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_bridge
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_formula
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_lt_iff_abs_lt
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_pos_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.osmoticExcess_eq_zero_iff
+- FormalChem.Electrochemistry.DonnanEquilibrium.partitionRatio_tendsto_one
+- FormalChem.Electrochemistry.DonnanEquilibrium.potential_tendsto_zero
+- FormalChem.Electrochemistry.DonnanEquilibrium.modelAssumptions_nonempty
+```
+
+### SA-M5-W22-GasParticlePartitioning-v2
+
+```yaml
+record_id: SA-M5-W22-GasParticlePartitioning-v2
+supersedes: SA-M5-W22-GasParticlePartitioning-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-GasParticlePartitioning
+module: FormalChem/EnvironmentalAndGeochemistry/GasParticlePartitioning.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/EnvironmentalAndGeochemistry/GasParticlePartitioning.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+scope: chemlib_v060_migration_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_faithful
+  gemini_4_neon: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.modified_raoult
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.partitionCoefficient_eq_pankow
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.partitionCoefficient_eq_density_form
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.partitionCoefficient_density_proportionality
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.fraction_of_mass_balance
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.equilibrium_boundFraction
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.boundFraction_mem_Ioo
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.boundFraction_half_iff
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.boundFraction_hasDerivAt_tsp
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.boundFraction_hasDerivAt_coefficient
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.boundFraction_strictMonoOn_tsp
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.boundFraction_strictMonoOn_coefficient
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.boundFraction_tendsto_tsp_zero
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.boundFraction_tendsto_tsp_atTop
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.particleFraction_hasDerivAt_pressure
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.particleFraction_hasDerivAt_gamma
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.particleFraction_strictAntiOn_pressure
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.particleFraction_strictAntiOn_gamma
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.particleFraction_strictMonoOn_organicFraction
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.particleFraction_tendsto_pressure_zero
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.particleFraction_tendsto_pressure_atTop
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.log_pankowCoefficient_hasDerivAt
+- FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.modelAssumptions_nonempty
+```
+
+### SA-M5-W24-MembraneSeparation-v2
+
+```yaml
+record_id: SA-M5-W24-MembraneSeparation-v2
+supersedes: SA-M5-W24-MembraneSeparation-v1
+audit_kind: catalog_entry
+entry_id: M5-W24-MembraneSeparation
+module: FormalChem/ChemicalEngineering/MembraneSeparation.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/ChemicalEngineering/MembraneSeparation.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+scope: chemlib_v060_migration_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_faithful
+  gemini_4_neon: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+audited_declarations_count: 24
+audited_declarations:
+- FormalChem.ChemicalEngineering.MembraneSeparation.sorption_eq
+- FormalChem.ChemicalEngineering.MembraneSeparation.modelAssumptions_bridge
+- FormalChem.ChemicalEngineering.MembraneSeparation.idealSelectivity_factorization
+- FormalChem.ChemicalEngineering.MembraneSeparation.permeance_ratio
+- FormalChem.ChemicalEngineering.MembraneSeparation.stageCut_balance
+- FormalChem.ChemicalEngineering.MembraneSeparation.stageCut_enrichment
+- FormalChem.ChemicalEngineering.MembraneSeparation.cumulativeFraction_eq
+- FormalChem.ChemicalEngineering.MembraneSeparation.cumulativeFraction_weighted
+- FormalChem.ChemicalEngineering.MembraneSeparation.cumulativeFraction_bounds
+- FormalChem.ChemicalEngineering.MembraneSeparation.cumulativeFraction_strictBounds
+- FormalChem.ChemicalEngineering.MembraneSeparation.wellerSteiner_of_fluxes
+- FormalChem.ChemicalEngineering.MembraneSeparation.wellerSteiner_iff_quadratic
+- FormalChem.ChemicalEngineering.MembraneSeparation.existsUnique_permeate
+- FormalChem.ChemicalEngineering.MembraneSeparation.permeateFraction_spec
+- FormalChem.ChemicalEngineering.MembraneSeparation.enrichment_lt_pressureRatio
+- FormalChem.ChemicalEngineering.MembraneSeparation.separationFactor_bounds
+- FormalChem.ChemicalEngineering.MembraneSeparation.pressureRatio_counterexample
+- FormalChem.ChemicalEngineering.MembraneSeparation.permeateFraction_strictMonoOn
+- FormalChem.ChemicalEngineering.MembraneSeparation.separationFactor_strictMonoOn
+- FormalChem.ChemicalEngineering.MembraneSeparation.permeateFraction_tendsto_atTop
+- FormalChem.ChemicalEngineering.MembraneSeparation.permeateFraction_tendsto_one
+- FormalChem.ChemicalEngineering.MembraneSeparation.separationFactor_tendsto_atTop
+- FormalChem.ChemicalEngineering.MembraneSeparation.separationFactor_tendsto_one
+- FormalChem.ChemicalEngineering.MembraneSeparation.modelAssumptions_nonempty
+```
+
+### SA-M5-W26-LimitingCurrent-v2
+
+```yaml
+record_id: SA-M5-W26-LimitingCurrent-v2
+supersedes: SA-M5-W26-LimitingCurrent-v1
+audit_kind: catalog_entry
+entry_id: M5-W26-LimitingCurrent
+module: FormalChem/Electrochemistry/LimitingCurrent.lean
+watched_files:
+- Chemlib/ChemicalEngineering/FickDiffusion.lean
+- Chemlib/ChemicalEngineering/Transport.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- FormalChem/Electrochemistry/LimitingCurrent.lean
+- FormalChem/Electrochemistry/NernstPlanck.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+scope: chemlib_v060_migration_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_faithful
+  gemini_4_neon: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+audited_declarations_count: 25
+audited_declarations:
+- FormalChem.Electrochemistry.LimitingCurrent.migration_vanishes
+- FormalChem.Electrochemistry.LimitingCurrent.toFick
+- FormalChem.Electrochemistry.LimitingCurrent.concentration_profile
+- FormalChem.Electrochemistry.LimitingCurrent.flux_eq
+- FormalChem.Electrochemistry.LimitingCurrent.faraday_current
+- FormalChem.Electrochemistry.LimitingCurrent.current_eq_massTransfer
+- FormalChem.Electrochemistry.LimitingCurrent.current_eq
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq_massTransfer
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq_current_zero
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_pos
+- FormalChem.Electrochemistry.LimitingCurrent.le_limiting_iff_surface_nonneg
+- FormalChem.Electrochemistry.LimitingCurrent.eq_limiting_iff_surface_zero
+- FormalChem.Electrochemistry.LimitingCurrent.surface_relation
+- FormalChem.Electrochemistry.LimitingCurrent.isLUB_limitingCurrent
+- FormalChem.Electrochemistry.LimitingCurrent.isGreatest_limitingCurrent
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_scale_bulk
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_strictMono_bulk
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_strictMono_diffusivity
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_strictAntiOn_thickness
+- FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_hasDerivAt_thickness
+- FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_eq_surface
+- FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_nonpos
+- FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_strictAntiOn
+- FormalChem.Electrochemistry.LimitingCurrent.concentrationOverpotential_tendsto_atBot
+```
+
+### SA-M5-W28-Bioaccumulation-v2
+
+```yaml
+record_id: SA-M5-W28-Bioaccumulation-v2
+supersedes: SA-M5-W28-Bioaccumulation-v1
+audit_kind: catalog_entry
+entry_id: M5-W28-Bioaccumulation
+module: FormalChem/EnvironmentalAndGeochemistry/Bioaccumulation.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/EnvironmentalAndGeochemistry/Bioaccumulation.lean
+- FormalChem/EnvironmentalAndGeochemistry/FugacityModel.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+scope: chemlib_v060_migration_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_faithful
+  gemini_4_neon: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+audited_declarations_count: 19
+audited_declarations:
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.steady_state_iff
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.bcf_at_steady_state
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.concentration_solves
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.integrating_factor_constant
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.solution_unique
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.uptake_from_below
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.clearance_from_above
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.tendsto_steady_state
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.depuration
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.depuration_half_life_iff
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.depuration_at_half_life
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.uptake_after_half_lives
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.uptake_at_half_life
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.dietary_bmf
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.trophic_profile
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.trophic_amplification_iff
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.equilibrium_bcf
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.factor_from_fugacities
+- FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.lipid_bmf_and_fugacity
+```
+
+### SA-M5-W38-MicroMacroBridges-v2
+
+```yaml
+record_id: SA-M5-W38-MicroMacroBridges-v2
+supersedes: SA-M5-W38-MicroMacroBridges-v1
+audit_kind: catalog_entry
+entry_id: M5-W38-MicroMacroBridges
+module: FormalChem/Composition/MicroMacroBridges.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Foundations/JensenConvexity.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/PolymerAndSoftMatter/FloryHuggins.lean
+- Chemlib/PolymerAndSoftMatter/OsmoticVirial.lean
+- Chemlib/QuantumChemistry/VariationalPrinciple.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- Chemlib/SurfaceAndCatalysis/EyringTST.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Composition/MicroMacroBridges.lean
+- FormalChem/Foundations/UnitsBridge.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+scope: chemlib_v060_migration_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_faithful
+  gemini_4_neon: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+audited_declarations_count: 11
+audited_declarations:
+- FormalChem.Composition.MicroMacroBridges.langmuir_kinetic_eq_singleSite_boltzmann
+- FormalChem.Composition.MicroMacroBridges.monomial_exp_eq_exp_complexEnergy
+- FormalChem.Composition.MicroMacroBridges.detailedBalance_of_stoichiometric_energies
+- FormalChem.Composition.MicroMacroBridges.detailedBalance_of_eyring_saddle
+- FormalChem.Composition.MicroMacroBridges.detailedBalance_boltz_of_unitComplexes
+- FormalChem.Composition.MicroMacroBridges.finiteLattice_osmoticPressure_tendsto
+- FormalChem.Composition.MicroMacroBridges.osmoticPressure_secondDeriv_zero
+- FormalChem.Composition.MicroMacroBridges.osmoticPressure_taylor_remainder_bound
+- FormalChem.Composition.MicroMacroBridges.solutePotential_eq_freeEnergy_add
+- FormalChem.Composition.MicroMacroBridges.soluteExcessPotential_tendsto_zero
+- FormalChem.Composition.MicroMacroBridges.henryConstant_of_lattice_excess
+```
+
+### SA-M5-W39-MultiPointFalsification-v2
+
+```yaml
+record_id: SA-M5-W39-MultiPointFalsification-v2
+supersedes: SA-M5-W39-MultiPointFalsification-v1
+audit_kind: catalog_entry
+entry_id: M5-W39-MultiPointFalsification
+module: FormalChem/Composition/MultiPointFalsification.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Composition/MultiPointFalsification.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+scope: chemlib_v060_migration_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_faithful
+  gemini_4_neon: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 7b7dcf990a27c21f3149fdaa98ecf0b4e43ca2f9
+audited_declarations_count: 24
+audited_declarations:
+- FormalChem.Composition.MultiPointFalsification.twoPointObservationAssumptions_nonempty
+- FormalChem.Composition.MultiPointFalsification.falsification_of_disjoint_param_intervals
+- FormalChem.Composition.MultiPointFalsification.affine_two_point_slope_bounds
+- FormalChem.Composition.MultiPointFalsification.affine_three_point_falsification
+- FormalChem.Composition.MultiPointFalsification.affine_three_point_symmetric_falsification
+- FormalChem.Composition.MultiPointFalsification.arrhenius_two_temp_Ea_bounds
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_log_falsification
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_linear_falsification
+- FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_falsification
+- FormalChem.Composition.MultiPointFalsification.nernst_two_quotient_sign_falsification
+- FormalChem.Composition.MultiPointFalsification.nernst_three_quotient_falsification
+- FormalChem.Composition.MultiPointFalsification.langmuir_coverage_above_one_falsification
+- FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_coverage_falsification
+- FormalChem.Composition.MultiPointFalsification.langmuir_three_pressure_adsorbed_falsification
+- FormalChem.Composition.MultiPointFalsification.henry_two_activity_falsification
+- FormalChem.Composition.MultiPointFalsification.henry_two_equilibrium_falsification
+- FormalChem.Composition.MultiPointFalsification.nernst_298K_benchmark_consistent
+- FormalChem.Composition.MultiPointFalsification.nernst_298K_benchmark_falsified
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_benchmark_consistent
+- FormalChem.Composition.MultiPointFalsification.arrhenius_three_temp_benchmark_falsified
+- FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_consistent
+- FormalChem.Composition.MultiPointFalsification.langmuir_two_pressure_benchmark_falsified
+- FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_consistent
+- FormalChem.Composition.MultiPointFalsification.henry_two_activity_benchmark_falsified
 ```

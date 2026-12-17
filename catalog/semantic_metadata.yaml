@@ -1,16 +1,3 @@
-# FormalChem structured semantic metadata (derivation depth, primary theorem, and structured caveats)
-#
-# derivation_depth classification rubric:
-#   - L0_mathematical_foundation: Pure mathematical, algebraic, geometric, graph-theoretic,
-#     or dynamical foundation used across chemistry without introducing a specific physical law.
-#   - L1_constitutive: Postulates an algebraic or empirical constitutive relation (e.g., a rate
-#     law, isotherm, or correlation) and proves algebraic/calculus properties and bounds from it.
-#   - L2_reduced_derivation: Starts from a reduced/lumped balance, nullcline, superposition
-#     kernel, or idealized phenomenological equation (e.g., constant-rate isothermal ODEs, Duhamel
-#     convolution, or quasi-steady-state reduction) and derives trajectories, scaling, or bounds.
-#   - L3_first_principles: Derives macroscopic or spectroscopic laws from fundamental governing
-#     equations, variational/symmetry principles, microscopic statistical mechanics, or general
-#     PDE/dynamical structure without postulating the target macroscopic law directly.
 schema_version: 1
 entries:
   M2-FBA:
@@ -496,16 +483,15 @@ entries:
       and peak yield are derived from that closed-form solution.
     caveats: []
   M4-W12-CorrosionMixedPotential:
-    record_id: SA-M4-W12-CorrosionMixedPotential-v2
+    record_id: SA-M4-W12-CorrosionMixedPotential-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_existsUnique_zero
     rationale: Full reversible two-couple Butler–Volmer net-current balance admits a unique mixed potential strictly between
       the two equilibrium potentials with an explicit exponential bound against the irreversible Tafel-branch closed form.
     caveats:
-    - One equipotential surface with two one-step Butler-Volmer couples, constant exchange currents and transfer coefficients,
-      and no ohmic drop, mass transport or additional reactions.
-    - The Tafel residual bound matches natural-log slopes a = (alpha_a f_a)^-1 and b = ((1 - alpha_c) f_c)^-1 and bounds only
-      the omitted-branch current difference, not the mixed-potential shift.
+    - Public theorem modelAssumptions_bridge is omitted from formalization.yaml verified_declarations (20 of 21 public theorems
+      registered; pre-existing omission, kernel-verified with standard axioms only); the netAnodicCurrent-to-bvCurrent migration
+      is definitionally equivalent.
   M4-W12-DistanceGeometryEmbedding:
     record_id: SA-M4-W12-DistanceGeometryEmbedding-v1
     derivation_depth: L0_mathematical_foundation
@@ -585,17 +571,18 @@ entries:
     - Energies are in units with hbar = k_B = 1, and translation, free rigid rotation and electronic states act on separate
       labels.
   M4-W12-OverpotentialDecomposition:
-    record_id: SA-M4-W12-OverpotentialDecomposition-v2
+    record_id: SA-M4-W12-OverpotentialDecomposition-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
     rationale: Combining the global Butler–Volmer inverse with a 1D steady Fick diffusion boundary layer (limiting-flux concentration
       drop) and a 1D constant-conductivity ohmic potential profile derives the terminal voltage decomposition and low/high-current
       regimes.
     caveats:
-    - Steady one-dimensional Fick diffusion layer and constant-conductivity ohmic slab with current-independent geometry,
-      kinetics and conductivity; only the single oxidation-product activity varies.
-    - The concentration term requires flux below the limiting flux, and migration, double-layer charging and concentration-dependent
-      conductivity are excluded.
+    - Public theorem modelAssumptions_bridge is omitted from formalization.yaml verified_declarations (20 of 21 public theorems
+      registered; pre-existing omission, kernel-verified with standard axioms only); the netAnodicCurrent-to-bvCurrent migration
+      is definitionally equivalent.
+    - In voltage_decomposition_of_transport, the mass-transport flux and interfacial/ohmic current density i are independent
+      real parameters rather than coupled by Faraday's law.
   M4-W13-AcidBaseCatalysis:
     record_id: SA-M4-W13-AcidBaseCatalysis-v1
     derivation_depth: L2_reduced_derivation
@@ -1922,16 +1909,16 @@ entries:
       spectrum supplying the ordering and slow-rate bounds.
     caveats: []
   M5-W19-NernstPlanck:
-    record_id: SA-M5-W19-NernstPlanck-v2
+    record_id: SA-M5-W19-NernstPlanck-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.NernstPlanck.equilibrium_nernst
     rationale: The electrochemical potential gradient with the Einstein relation gives the Nernst–Planck flux, whose vanishing
       at equilibrium yields the Boltzmann profile and the Nernst equation, and the migration currents then give transport
       numbers, partial conductivities and the limiting current.
     caveats:
-    - Dilute, isothermal, one-dimensional transport with the Einstein relation fixing the diffusivity.
-    - Ideal solutions with local fields and current equal to charge times molar flux.
-    - Transport-number and limiting-current statements assume the stated electroneutral or uniform-current conditions.
+    - Three compatibility projection aliases (ModelAssumptions.gas_pos, ModelAssumptions.temperature_pos, ModelAssumptions.faraday_pos)
+      are public theorems omitted from formalization.yaml verified_declarations (24 of 27 public theorems registered; pre-existing
+      omission, kernel-verified with standard axioms only).
   M5-W19-PointGroupOperations:
     record_id: SA-M5-W19-PointGroupOperations-v1
     derivation_depth: L0_mathematical_foundation
@@ -1977,7 +1964,7 @@ entries:
       monotonicity, Lineweaver–Burk and IC50 statements.
     caveats: []
   M5-W20-FugacityModel:
-    record_id: SA-M5-W20-FugacityModel-v1
+    record_id: SA-M5-W20-FugacityModel-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.FugacityModel.unique_balancing_fugacity
     rationale: A closed level-I system with linear compartment capacities equalizes fugacity, so the balance determines a
@@ -2252,7 +2239,7 @@ entries:
     - Parallel surface pathways are handled only through the stated equivalent-resistance condition, and the new vanishing
       theorem uses the exponential solution on the nonnegative time axis.
   M5-W22-DonnanEquilibrium:
-    record_id: SA-M5-W22-DonnanEquilibrium-v1
+    record_id: SA-M5-W22-DonnanEquilibrium-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.DonnanEquilibrium.existsUnique_composition
     rationale: Equal electrochemical potentials of both mobile ions across the membrane combined with internal electroneutrality
@@ -2290,15 +2277,12 @@ entries:
     - Local Henry equilibrium at the interface and ideal-dilute activities in the liquid film.
     - Pressure and activity coordinates are converted at constant factors absorbed into the transport parameters.
   M5-W22-GasParticlePartitioning:
-    record_id: SA-M5-W22-GasParticlePartitioning-v1
+    record_id: SA-M5-W22-GasParticlePartitioning-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.partitionCoefficient_eq_pankow
     rationale: Modified Raoult's law for the absorbing organic liquid combined with the ideal-gas law and the particle mass
       balance gives the Pankow partitioning coefficient, its density form and the bound fraction with its parameter sensitivities.
-    caveats:
-    - One nonreacting trace solute equilibrating between an ideal gas and a homogeneous organic liquid at fixed temperature.
-    - Surface adsorption is excluded and the liquid activity is gamma·x relative to the pure subcooled liquid.
-    - Sensitivities vary one parameter at a time in fixed units.
+    caveats: []
   M5-W22-LotkaVolterra:
     record_id: SA-M5-W22-LotkaVolterra-v1
     derivation_depth: L2_reduced_derivation
@@ -2596,17 +2580,12 @@ entries:
       bounds covering the full spinodal interval.
     - No critical fluctuation corrections are included, and the concrete example is a van der Waals fluid.
   M5-W24-MembraneSeparation:
-    record_id: SA-M5-W24-MembraneSeparation-v1
+    record_id: SA-M5-W24-MembraneSeparation-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.ChemicalEngineering.MembraneSeparation.idealSelectivity_factorization
     rationale: A constant-diffusivity solution-diffusion slab closed by Henry sorption, together with the stage-cut balance,
       gives the permeance, the ideal selectivity factorization, the enrichment bounds and the Weller–Steiner relations.
-    caveats:
-    - An isothermal homogeneous slab with constant component diffusivities and face concentrations in normalized ideal-dilute
-      units.
-    - Feed and permeate partial pressures refer to the membrane surfaces, so concentration polarisation is not modelled.
-    - The mixed-stage calculation uses the retentate composition at the high-pressure face; cross-flow collection is a separate
-      balance.
+    caveats: []
   M5-W24-TikhonovReduction:
     record_id: SA-M5-W24-TikhonovReduction-v2
     derivation_depth: L0_mathematical_foundation
@@ -2734,17 +2713,13 @@ entries:
       attenuation.
     - Exchange, radiation damping and pulse imperfections are excluded.
   M5-W26-LimitingCurrent:
-    record_id: SA-M5-W26-LimitingCurrent-v1
+    record_id: SA-M5-W26-LimitingCurrent-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.LimitingCurrent.limitingCurrent_eq
     rationale: With a supporting electrolyte the Nernst–Planck flux reduces to Fick's law in the stagnant layer, steady conservation
       makes the profile affine and the flux uniform, and the vapour-free surface limit yields the limiting current density
       as the least upper bound of attainable currents.
-    caveats:
-    - A single electroactive species across a stagnant Nernst diffusion layer of fixed thickness between surface and well-stirred
-      bulk.
-    - Supporting electrolyte suppresses the field slope and convection, so only diffusion carries the flux.
-    - The limiting current is the least upper bound of attainable currents, with the surface relation cs/cb = 1 - i/i_lim.
+    caveats: []
   M5-W26-McCabeThiele:
     record_id: SA-M5-W26-McCabeThiele-v2
     derivation_depth: L2_reduced_derivation
@@ -2866,7 +2841,7 @@ entries:
     - The commutator form needs a symmetric Hamiltonian and a dilation operator with the stated adjoint property.
     - The hydrogenic example uses atomic units and the kinetic Dirichlet form.
   M5-W28-Bioaccumulation:
-    record_id: SA-M5-W28-Bioaccumulation-v1
+    record_id: SA-M5-W28-Bioaccumulation-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.Bioaccumulation.bcf_at_steady_state
     rationale: A one-compartment uptake–elimination balance with constant external concentration gives the steady state, the
@@ -3658,16 +3633,13 @@ entries:
     - Normal form computations use Cartesian coordinates with linear part (−ω y, ω x); center-manifold and suspension statements
       inherit the cutoff-flow hypotheses.
   M5-W38-MicroMacroBridges:
-    record_id: SA-M5-W38-MicroMacroBridges-v1
+    record_id: SA-M5-W38-MicroMacroBridges-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Composition.MicroMacroBridges.detailedBalance_of_stoichiometric_energies
     rationale: Boltzmann-weighted single-site occupancy and shared transition states are derived from microscopic energies,
       detailed balance is obtained from stoichiometric and Eyring-saddle energy assignments, and the Flory–Huggins lattice
       free energy is carried to the osmotic pressure and the infinite-dilution standard-state shift.
-    caveats:
-    - Rates are Arrhenius forms with a shared transition state and stoichiometric site energies.
-    - The lattice free energy is treated in the thermodynamic (finite-lattice limit) sense for the osmotic pressure expansion.
-    - The standard-state shift is an infinite-dilution statement and does not cover concentrated solutions.
+    caveats: []
   M5-W38-PolanyiWigner:
     record_id: SA-M5-W38-PolanyiWigner-v1
     derivation_depth: L2_reduced_derivation
@@ -3722,19 +3694,11 @@ entries:
       Real.exp_bound Taylor remainder rather than physical uncertainty) and inherit the idealization regimes of the wrapped
       Chemlib laws.
   M5-W39-MultiPointFalsification:
-    record_id: SA-M5-W39-MultiPointFalsification-v1
+    record_id: SA-M5-W39-MultiPointFalsification-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.Composition.MultiPointFalsification.affine_three_point_falsification
     rationale: Proves general closed-interval 1-parameter and box-free 2-parameter affine multi-point falsification theorems
       and instantiates them across Arrhenius (log and linear bands), Nernst (2-point known-n, 2-point sign, and 3-point curvature),
       Langmuir (above-one coverage, 2-point coverage, and reversed-order 3-point reciprocal uptake), and Henry laws, with
       paired kernel-proved consistent witnesses and falsified synthetic benchmarks.
-    caveats:
-    - TwoPointObservationAssumptions (used only by its nonemptiness witness) and MultiPointRealizable are unbridged scaffolding
-      declarations; every falsification theorem states its scalar domain and error hypotheses directly.
-    - Falsification theorems assume deterministic inclusive worst-case error bands on untyped reals with strictly shared parameters,
-      some domain hypotheses are proof-irrelevant (making the statements slightly wider than the docstring domain), and langmuir_three_pressure_adsorbed_falsification
-      is phrased in reciprocal coordinates (1/p, 1/y).
-    - The paired concrete examples are synthetic regime benchmarks (with unitless normalized constants such as R = 1 outside
-      the 298.15 K SI Nernst cases), and strict-monotonicity theorems (nernst_two_quotient_sign_falsification, langmuir_coverage_above_one_falsification)
-      falsify even at touching endpoints.
+    caveats: []

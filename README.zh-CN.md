@@ -41,18 +41,18 @@
 
 ---
 
-## 本次发布内容（上游核心锁定 `chemlib@v0.5.1`）
+## 本次发布内容（上游核心锁定 `chemlib@v0.6.0`）
 
 下列每项数据均可在干净检出上按 [构建与验证](#构建与验证) 的命令复现，均非预测值。
 
-本仓库 **依赖 [`FormalChem/chemlib@v0.5.1`](https://github.com/FormalChem/chemlib/tree/v0.5.1)**——137 个经严格审计的模块、
-127 条 proved 目录条目、2,341 条内核验证定理——并在其上承载：
+本仓库 **依赖 [`FormalChem/chemlib@v0.6.0`](https://github.com/FormalChem/chemlib/tree/v0.6.0)**——144 个经严格审计的模块、
+134 条 proved 目录条目、2,456 条内核验证定理——并在其上承载：
 
 - **387 个核心库模块**（`FormalChem.*`）：387 条 proved 目录条目，每个模块对应一条已登记的 `core_library` 条目，全部纳入内核与见证审计。
 
 即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **387 条 proved `core_library` 条目、7,836 条内核验证定理**，
-全部为 `standard_only` 公理档位。与 `chemlib@v0.5.1`（127 条 proved / 2,341 条定理）合计，审计核心栈共持有
-**514 条 proved 条目、10,177 条内核验证定理**。
+全部为 `standard_only` 公理档位。与 `chemlib@v0.6.0`（134 条 proved / 2,456 条定理）合计，审计核心栈共持有
+**521 条 proved 条目、10,292 条内核验证定理**。
 
 伴随论文、前沿公开猜想与经典硬定理挑战——31 条迁出的 `paper`/`conjecture`/`comparator` 目录条目——现已迁入伴随仓库
 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)，该仓自带独立的 `formalization.yaml`、
@@ -64,7 +64,7 @@
 诚实透明是设计规则而非口号：双盲语义审计台账 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)
 **在公开场合同时保留通过的审查与未决的 `needs_revision` 发现**，适用边界如实保留、从不隐藏。
 
-工具链：Lean `v4.36.0`，`mathlib` 锁定于标签 `v4.36.0`，`chemlib` 锁定于标签 `v0.5.1`。
+工具链：Lean `v4.36.0`，`mathlib` 锁定于标签 `v4.36.0`，`chemlib` 锁定于标签 `v0.6.0`。
 全部依赖版本锁定在 [`lake-manifest.json`](lake-manifest.json)。
 
 ---
@@ -97,13 +97,13 @@
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` | `https://github.com/FormalChem/FormalChem.git` |
 | **Lake 包名** | `chemlib` | `formalchem` |
 | **Lean import 前缀** | `Chemlib.<Domain>.<Module>` | `FormalChem.<Domain>.<Module>` |
-| **锁定版本** | `rev = "v0.5.1"`（已发布） | `rev = "main"`（或锁定提交） |
+| **锁定版本** | `rev = "v0.6.0"`（已发布） | `rev = "main"`（或锁定提交） |
 
 ```toml
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.5.1"
+rev = "v0.6.0"
 
 # 仅当你消费仍留在本平台仓的孵化模块时才需要（v0.5 两仓切分合入 main 后可用 rev = "main"；待本仓 v0.5.0 标签发布后可固定为 rev = "v0.5.0"）：
 [[require]]
@@ -141,7 +141,7 @@ open Chemlib.Foundations.Units
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build FormalChem              # 构建 387 个核心库模块；自动解析 chemlib@v0.5.1
+lake build FormalChem              # 构建 387 个核心库模块；自动解析 chemlib@v0.6.0
 bash scripts/build_all.sh          # 构建核心库（单一目标）
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check
