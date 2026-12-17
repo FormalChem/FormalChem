@@ -1,4 +1,5 @@
 import Chemlib.Electrochemistry.NernstEquation
+import FormalChem.Electrochemistry.OverpotentialDecomposition
 
 /-!
 # Electrical efficiencies of a steady-state cell
@@ -14,11 +15,11 @@ Reference: A. J. Bard and L. R. Faulkner, Electrochemical Methods, 2nd ed., Ch. 
 
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Reversible cell voltage magnitude `reversible` (`V`, `reversible_pos : 0 < reversible`), target and side reaction current densities `target` and `side` (`A·m⁻²`, `target_nonneg : 0 ≤ target`, `side_nonneg : 0 ≤ side`), positive total current density `current` (`A·m⁻²`, `current_pos : 0 < current`, `current_balance : current = target + side`), and nonnegative activation, ohmic, and concentration overpotential magnitudes `activation`, `ohmic`, `concentration` (`V`, `activation_nonneg`, `ohmic_nonneg`, `concentration_nonneg`). Ohmic-discharge theorems additionally take positive area-specific resistance `resistance` (`Ω·m²`).
-- **Model choices**: Steady-state lumped electrochemical cell at fixed temperature and pressure with voltages oriented as positive magnitudes in the operating direction: driven electrolysis adds losses (`drivenVoltage = reversible + loss`) while discharge subtracts losses (`dischargeVoltage = reversible - loss`), total current splits exclusively into target and parallel side currents (`current = target + side`), and peak-power discharge uses a constant area-specific ohmic resistance (`ohmicPower`). Crossover, ageing, thermal integration, and auxiliary loads are excluded.
-- **Validity window**: Driven electrolysis efficiencies lie in `[0, 1]` for all dimensionless loss ratios `loss / reversible ≥ 0` and target fractions `target / current ∈ [0, 1]` (`faradaicEfficiency_mem_unitInterval`, `driven_voltageEfficiency_mem_unitInterval`, `driven_energyEfficiency_mem_unitInterval`, `modelAssumptions_bridge`), attaining unit efficiency if and only if `loss = 0 ∧ side = 0` (`driven_energyEfficiency_eq_one_iff`). Discharge voltage efficiency requires `0 ≤ loss ≤ reversible` (`discharge_voltageEfficiency_mem_unitInterval`), and ohmic discharge reaches its unique maximum power `reversible ^ 2 / (4 * resistance)` at `current = reversible / (2 * resistance)` (`ohmicPower_eq_peak_iff`).
-- **Failure modes**: Taking `current ≤ 0` removes the hypothesis `0 < current` of `faradaicEfficiency_mem_unitInterval`, `faradaicEfficiency_eq_one_iff`, `driven_energyEfficiency_mem_unitInterval`, and `driven_energyEfficiency_eq_one_iff` (with `current = 0` giving `0` via Lean's `x / 0 = 0`, without affecting `driven_voltageEfficiency_mem_unitInterval`); taking `reversible ≤ 0` removes `0 < reversible` from `driven_voltageEfficiency_mem_unitInterval`, `driven_energyEfficiency_mem_unitInterval`, and `driven_energyEfficiency_eq_one_iff` (without affecting `faradaicEfficiency`); negative `loss` or `side` violates the upper bound `≤ 1` and breaks `driven_energyEfficiency_eq_one_iff`; `loss > reversible` makes `dischargeVoltage < 0` and breaks `discharge_voltageEfficiency_mem_unitInterval`; and `target = 0` collapses `energyEfficiency` identically to `0`, removing `ht : 0 < target` from `energyEfficiency_strictAntiOn_overpotential` and `energyEfficiency_strictMonoOn_reversibleVoltage`. Outside `ModelAssumptions`, `drivenVoltage_nernst_eq_gibbs_add_loss`, `energyEfficiency_eq_voltage_mul_faradaic`, and `polarization_power_balance` hold unconditionally for all real parameters; `input_sub_useful_power` requires only `current = target + side`; `ohmicPower_peak_gap` and `ohmicPower_le_peak` hold for arbitrary real `reversible` and `current` given `0 < resistance` (with `ohmicPower_eq_peak_iff` adding only `0 < reversible`).
-- **Prerequisite structure**: `ModelAssumptions` (15 local fields; no parent).
+- **Dimensions and positivity**: Reversible cell voltage magnitude `reversible` (`V`, `reversible_pos : 0 < reversible`), target and side reaction current densities `target` and `side` (`A·m⁻²`, `target_nonneg : 0 ≤ target`, `side_nonneg : 0 ≤ side`), positive total current density `current` (`A·m⁻²`, `current_pos : 0 < current`, `current_balance : current = target + side`), and nonnegative activation, ohmic, and concentration overpotential magnitudes `activation`, `ohmic`, `concentration` (`V`, `activation_nonneg`, `ohmic_nonneg`, `concentration_nonneg`). Ohmic-discharge theorems additionally take positive area-specific resistance `resistance` (`Ω·m²`). The transport model uses positive diffusivity D, layer thickness δ, bulk activity, conductivity κ and slab length L, with area-specific resistance L / κ.
+- **Model choices**: Steady-state lumped electrochemical cell at fixed temperature and pressure with voltages oriented as positive magnitudes in the operating direction: driven electrolysis adds losses (`drivenVoltage = reversible + loss`) while discharge subtracts losses (`dischargeVoltage = reversible - loss`), total current splits exclusively into target and parallel side currents (`current = target + side`), and peak-power discharge uses a constant area-specific ohmic resistance (`ohmicPower`). Crossover, ageing, thermal integration, and auxiliary loads are excluded. The transport derivation couples Butler–Volmer kinetics to a steady one-dimensional Fick layer and an ohmic slab.
+- **Validity window**: Driven electrolysis efficiencies lie in `[0, 1]` for all dimensionless loss ratios `loss / reversible ≥ 0` and target fractions `target / current ∈ [0, 1]` (`faradaicEfficiency_mem_unitInterval`, `driven_voltageEfficiency_mem_unitInterval`, `driven_energyEfficiency_mem_unitInterval`, `modelAssumptions_bridge`), attaining unit efficiency if and only if `loss = 0 ∧ side = 0` (`driven_energyEfficiency_eq_one_iff`). Discharge voltage efficiency requires `0 ≤ loss ≤ reversible` (`discharge_voltageEfficiency_mem_unitInterval`), and ohmic discharge reaches its unique maximum power `reversible ^ 2 / (4 * resistance)` at `current = reversible / (2 * resistance)` (`ohmicPower_eq_peak_iff`). For positive bulk equilibrium voltage, nonnegative scale and nonpositive flux, the surface is enriched and positive current incurs a strictly positive ohmic loss, hence energy efficiency below one.
+- **Failure modes**: Taking `current ≤ 0` removes the hypothesis `0 < current` of `faradaicEfficiency_mem_unitInterval`, `faradaicEfficiency_eq_one_iff`, `driven_energyEfficiency_mem_unitInterval`, and `driven_energyEfficiency_eq_one_iff` (with `current = 0` giving `0` via Lean's `x / 0 = 0`, without affecting `driven_voltageEfficiency_mem_unitInterval`); taking `reversible ≤ 0` removes `0 < reversible` from `driven_voltageEfficiency_mem_unitInterval`, `driven_energyEfficiency_mem_unitInterval`, and `driven_energyEfficiency_eq_one_iff` (without affecting `faradaicEfficiency`); negative `loss` or `side` violates the upper bound `≤ 1` and breaks `driven_energyEfficiency_eq_one_iff`; `loss > reversible` makes `dischargeVoltage < 0` and breaks `discharge_voltageEfficiency_mem_unitInterval`; and `target = 0` collapses `energyEfficiency` identically to `0`, removing `ht : 0 < target` from `energyEfficiency_strictAntiOn_overpotential` and `energyEfficiency_strictMonoOn_reversibleVoltage`. Outside `ModelAssumptions`, `drivenVoltage_nernst_eq_gibbs_add_loss`, `energyEfficiency_eq_voltage_mul_faradaic`, and `polarization_power_balance` hold unconditionally for all real parameters; `input_sub_useful_power` requires only `current = target + side`; `ohmicPower_peak_gap` and `ohmicPower_le_peak` hold for arbitrary real `reversible` and `current` given `0 < resistance` (with `ohmicPower_eq_peak_iff` adding only `0 < reversible`). At or above the limiting flux, the surface activity ceases to be positive. Positive sub-limiting flux can give a negative concentration term.
+- **Prerequisite structure**: `ModelAssumptions` (15 local fields; no parent). The transport theorems separately use Kinetics, SteadyDiffusionLayer and OhmicPotentialProfile from OverpotentialDecomposition.
 -/
 
 namespace FormalChem.Electrochemistry.CellEfficiency
@@ -226,6 +227,87 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
     activation_nonneg := zero_le_one
     ohmic_nonneg := zero_le_one
     concentration_nonneg := zero_le_one }⟩
+
+section Transport
+
+open FormalChem.Electrochemistry.OverpotentialDecomposition
+open Chemlib.Electrochemistry (bvCurrent)
+
+/-- Interfacial kinetics and the two spatial profiles determine the terminal voltage. -/
+theorem drivenVoltage_of_transport_kinetics (K : Kinetics)
+    {D δ bulk flux i κ L metal standard scale : ℝ} {c φ : ℝ → ℝ}
+    (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk) (hκ : 0 < κ) (hL : 0 < L)
+    (hd : SteadyDiffusionLayer D δ bulk flux c) (hf : flux < limitingFlux D bulk δ)
+    (ho : OhmicPotentialProfile i κ L φ)
+    (hkin : bvCurrent K.i0 K.alpha K.f
+      (metal - φ 0 - equilibrium standard scale (c 0)) = i) :
+    metal - φ L = drivenVoltage (equilibrium standard scale bulk)
+      (overpotential (activation K i) (i * (L / κ))
+        (scale * Real.log (1 - flux / limitingFlux D bulk δ))) := by
+  rw [voltage_decomposition_of_transport K hD hδ hb hκ hL hd hf ho hkin,
+    drivenVoltage, overpotential]
+  ring
+
+/-- Surface enrichment and forward current leave at least the ohmic drop. -/
+private theorem ohmic_le_transport_loss (K : Kinetics) {D δ bulk flux i κ L scale : ℝ}
+    (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk) (hi : 0 ≤ i)
+    (hscale : 0 ≤ scale) (hflux : flux ≤ 0) :
+    i * (L / κ) ≤ overpotential (activation K i) (i * (L / κ))
+      (scale * Real.log (1 - flux / limitingFlux D bulk δ)) := by
+  have hp : 0 < limitingFlux D bulk δ := div_pos (mul_pos hD hb) hδ
+  have hr := div_nonpos_of_nonpos_of_nonneg hflux hp.le
+  exact le_add_of_nonneg_left ((activation_nonneg_iff K i).2 hi) |>.trans
+    (le_add_of_nonneg_right (mul_nonneg hscale (Real.log_nonneg (by linarith))))
+
+/-- Nonnegative current and surface enrichment bound the voltage efficiency. -/
+theorem driven_voltageEfficiency_of_transport_kinetics (K : Kinetics)
+    {D δ bulk flux i κ L metal standard scale : ℝ} {c φ : ℝ → ℝ}
+    (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk) (hκ : 0 < κ) (hL : 0 < L)
+    (hd : SteadyDiffusionLayer D δ bulk flux c) (hf : flux < limitingFlux D bulk δ)
+    (ho : OhmicPotentialProfile i κ L φ)
+    (hkin : bvCurrent K.i0 K.alpha K.f
+      (metal - φ 0 - equilibrium standard scale (c 0)) = i)
+    (hE : 0 < equilibrium standard scale bulk) (hi : 0 ≤ i)
+    (hscale : 0 ≤ scale) (hflux : flux ≤ 0) :
+    voltageEfficiency (equilibrium standard scale bulk) (metal - φ L) ∈ Set.Icc 0 1 := by
+  rw [drivenVoltage_of_transport_kinetics K hD hδ hb hκ hL hd hf ho hkin]
+  exact driven_voltageEfficiency_mem_unitInterval hE
+    ((mul_nonneg hi (div_pos hL hκ).le).trans
+      (ohmic_le_transport_loss K hD hδ hb hi hscale hflux))
+
+/-- At positive current the slab dissipates power even when the side current vanishes. -/
+theorem driven_energyEfficiency_of_transport_kinetics (K : Kinetics)
+    {D δ bulk flux i κ L metal standard scale : ℝ} {c φ : ℝ → ℝ}
+    (hD : 0 < D) (hδ : 0 < δ) (hb : 0 < bulk) (hκ : 0 < κ) (hL : 0 < L)
+    (hd : SteadyDiffusionLayer D δ bulk flux c) (hf : flux < limitingFlux D bulk δ)
+    (ho : OhmicPotentialProfile i κ L φ)
+    (hkin : bvCurrent K.i0 K.alpha K.f
+      (metal - φ 0 - equilibrium standard scale (c 0)) = i)
+    {target side : ℝ} (hE : 0 < equilibrium standard scale bulk)
+    (hscale : 0 ≤ scale) (hflux : flux ≤ 0) (ht : 0 ≤ target) (hs : 0 ≤ side)
+    (hi : 0 < i) (hbal : i = target + side) :
+    energyEfficiency (equilibrium standard scale bulk) (metal - φ L) target i ∈ Set.Icc 0 1 ∧
+    energyEfficiency (equilibrium standard scale bulk) (metal - φ L) target i < 1 := by
+  rw [drivenVoltage_of_transport_kinetics K hD hδ hb hκ hL hd hf ho hkin]
+  have hl := (mul_pos hi (div_pos hL hκ)).trans_le
+    (ohmic_le_transport_loss K hD hδ hb hi.le hscale hflux)
+  have hm := driven_energyEfficiency_mem_unitInterval hE hl.le ht hs hi hbal
+  exact ⟨hm, lt_of_le_of_ne hm.2 fun heq =>
+    hl.ne' ((driven_energyEfficiency_eq_one_iff hE hl.le hs hi hbal).mp heq).1⟩
+
+/-- The slab profile fixes the discharge power, peak and maximizing current density. -/
+theorem ohmicPower_of_potentialProfile {E_rev i κ L : ℝ} {φ : ℝ → ℝ}
+    (hE : 0 < E_rev) (hκ : 0 < κ) (hL : 0 < L) (ho : OhmicPotentialProfile i κ L φ) :
+    ohmicPower E_rev (L / κ) i = (E_rev - (φ 0 - φ L)) * i ∧
+    ohmicPower E_rev (L / κ) i ≤ E_rev ^ 2 * κ / (4 * L) ∧
+    (ohmicPower E_rev (L / κ) i = E_rev ^ 2 * κ / (4 * L) ↔ i = E_rev * κ / (2 * L)) := by
+  have hr := div_pos hL hκ
+  rw [ohmic_drop_of_potentialProfile hκ hL ho, mul_comm i (L / κ),
+    show E_rev ^ 2 * κ / (4 * L) = E_rev ^ 2 / (4 * (L / κ)) by field_simp,
+    show E_rev * κ / (2 * L) = E_rev / (2 * (L / κ)) by field_simp]
+  exact ⟨rfl, ohmicPower_le_peak hr E_rev i, (ohmicPower_eq_peak_iff hE hr i).2.2⟩
+
+end Transport
 
 end
 end FormalChem.Electrochemistry.CellEfficiency

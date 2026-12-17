@@ -3,14 +3,14 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:PolymerAndSoftMatter:begin -->
-18 proved entries; 441 kernel-verified theorems in the `PolymerAndSoftMatter` namespace.
+18 proved entries; 451 kernel-verified theorems in the `PolymerAndSoftMatter` namespace.
 <!-- generated:domain-summary:PolymerAndSoftMatter:end -->
 
 <!-- generated:domain-table:PolymerAndSoftMatter:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M3-StepGrowth` | `FormalChem/PolymerAndSoftMatter/StepGrowth.lean` | 31 | 0 | Carothers relation, Schulz–Flory distributions with dispersity $Đ = 1 + p$, Flory–Stockmayer gelation threshold $p_c = 1/(f-1)$ with diverging weight-average degree of polymerization, tree-cluster branching model |
-| `M4-W2-SedimentationEquilibrium` | `FormalChem/PolymerAndSoftMatter/SedimentationEquilibrium.lean` | 17 | 0 | The barometric sedimentation concentration profile and how its scale height depends on buoyant mass and temperature, the vanishing drift–diffusion flux at equilibrium, and the discrete free-energy-minimum characterization |
+| `M4-W2-SedimentationEquilibrium` | `FormalChem/PolymerAndSoftMatter/SedimentationEquilibrium.lean` | 27 | 0 | The barometric sedimentation concentration profile and how its scale height depends on buoyant mass and temperature, the vanishing drift–diffusion flux at equilibrium, and the discrete free-energy-minimum characterization |
 | `M4-W10-SmoluchowskiCoagulation` | `FormalChem/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean` | 18 | 0 | Smoluchowski coagulation of Brownian particles |
 | `M4-W16-MaierSaupeNematic` | `FormalChem/PolymerAndSoftMatter/MaierSaupeNematic.lean` | 15 | 0 | Maier-Saupe theory of the nematic transition |
 | `M5-W19-GaussianChainSpring` | `FormalChem/PolymerAndSoftMatter/GaussianChainSpring.lean` | 18 | 0 | Entropic elasticity of a Gaussian chain |

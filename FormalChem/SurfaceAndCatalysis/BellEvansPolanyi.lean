@@ -15,6 +15,13 @@ requires 0 < α < 1; thermodynamic consistency holds for any real α and β.
 
 Reference: M. G. Evans and M. Polanyi, *Inertia and driving force of chemical
 reactions*, Trans. Faraday Soc. 34 (1938), 11–24.
+
+A local BEP law follows from the crossing of two harmonic diabatic potential
+energy surfaces with equal positive curvature and displaced minima. The energy
+offset plays the role of the reaction enthalpy. The tangent slope lies between
+zero and one for offsets strictly within ± the reorganization energy. The
+quadratic remainder measures the error away from tangency. This construction
+neglects electronic coupling and does not predict nonadiabatic transition rates.
 -/
 
 namespace FormalChem.SurfaceAndCatalysis.BellEvansPolanyi
@@ -165,6 +172,60 @@ theorem logForwardRate_hasDerivAt_logReverseRate {α : ℝ} (hα : α ≠ 1) (β
     simpa using (hd.add_const β).div_const (1 - α)
   apply ((logForwardRate_hasDerivAt_enthalpy M α β _).comp y hi).congr_deriv
   field_simp [sub_ne_zero.mpr hα.symm, M.R_pos.ne', M.T_pos.ne']
+
+def reactantPES (k q : ℝ) : ℝ := (1 / 2) * k * q ^ 2
+
+def productPES (k d ΔE q : ℝ) : ℝ := (1 / 2) * k * (q - d) ^ 2 + ΔE
+
+def reorgEnergy (k d : ℝ) : ℝ := (1 / 2) * k * d ^ 2
+
+def crossingCoord (k d ΔE : ℝ) : ℝ := d / 2 + ΔE / (k * d)
+
+def diabaticBarrier (lam ΔE : ℝ) : ℝ := (lam + ΔE) ^ 2 / (4 * lam)
+
+theorem diabaticCrossing_iff {k d : ℝ} (hk : k ≠ 0) (hd : d ≠ 0) (ΔE q : ℝ) :
+    reactantPES k q = productPES k d ΔE q ↔ q = crossingCoord k d ΔE := by
+  rw [crossingCoord, ← sub_eq_iff_eq_add', eq_div_iff (mul_ne_zero hk hd)]
+  unfold reactantPES productPES
+  constructor <;> intro h <;> linarith only [h]
+
+theorem diabaticBarrier_eq_pes {k d : ℝ} (hk : k ≠ 0) (hd : d ≠ 0) (ΔE : ℝ) :
+    reactantPES k (crossingCoord k d ΔE) = diabaticBarrier (reorgEnergy k d) ΔE := by
+  unfold reactantPES crossingCoord diabaticBarrier reorgEnergy
+  field_simp
+  ring
+
+/-- For a positive displacement, raising the product minimum shifts the crossing toward it. -/
+theorem hammond_postulate_hasDerivAt {k d : ℝ} (hk : 0 < k) (hd : 0 < d) (ΔE : ℝ) :
+    HasDerivAt (crossingCoord k d) (1 / (k * d)) ΔE ∧ 0 < 1 / (k * d) :=
+  ⟨((hasDerivAt_id ΔE).div_const (k * d)).const_add (d / 2), by positivity⟩
+
+theorem diabaticBarrier_hasDerivAt {lam : ℝ} (hlam : lam ≠ 0) (ΔE : ℝ) :
+    HasDerivAt (diabaticBarrier lam) (1 / 2 + ΔE / (2 * lam)) ΔE := by
+  apply ((((hasDerivAt_id ΔE).const_add lam).pow 2).div_const (4 * lam)).congr_deriv
+  simp only [id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one]
+  field_simp
+  ring
+
+theorem diabaticBarrier_slope_mem_Ioo {lam ΔE : ℝ} (hlam : 0 < lam)
+    (hlo : -lam < ΔE) (hhi : ΔE < lam) :
+    1 / 2 + ΔE / (2 * lam) ∈ Set.Ioo 0 1 := by
+  constructor <;> field_simp <;> linarith
+
+theorem diabaticBarrier_bep_tangent_error {lam : ℝ} (hlam : lam ≠ 0) (ΔE₀ ΔE : ℝ) :
+    let α₀ := 1 / 2 + ΔE₀ / (2 * lam)
+    let β₀ := diabaticBarrier lam ΔE₀ - α₀ * ΔE₀
+    diabaticBarrier lam ΔE - forwardBarrier α₀ β₀ ΔE = (ΔE - ΔE₀) ^ 2 / (4 * lam) ∧
+      (0 < lam → 0 ≤ diabaticBarrier lam ΔE - forwardBarrier α₀ β₀ ΔE) := by
+  dsimp only
+  refine ⟨?_, ?_⟩
+  · unfold diabaticBarrier forwardBarrier
+    field_simp
+    ring
+  · intro hp
+    unfold diabaticBarrier forwardBarrier
+    field_simp
+    nlinarith [sq_nonneg (ΔE - ΔE₀)]
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨{ R := 1, R_pos := one_pos, T := 1, T_pos := one_pos, ΔS := 1,

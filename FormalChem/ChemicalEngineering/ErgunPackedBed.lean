@@ -10,6 +10,12 @@ on the empty column area, so the interstitial speed is u / e. The wetted area
 per bed volume is the solid fraction times the sphere area-to-volume ratio.
 The hydraulic-diameter resistance coefficients below are empirical: converting
 to particle diameter gives the conventional 150 and 1.75.
+
+The capillary bundle has tube radius half the hydraulic diameter and effective
+length τ times the bed length. Solving the radial Stokes boundary value problem
+with no slip and averaging over the cross section gives the viscous coefficient
+32 τ. The tortuosity and shape factor τ = 25/12 and the kinetic head-loss
+coefficient f_K = 7/3 are empirical inputs for the packed bed.
 -/
 
 namespace FormalChem.ChemicalEngineering.ErgunPackedBed
@@ -176,6 +182,65 @@ theorem gradient_strictConvex_velocity {e d mu rho : ℝ} (he : e ∈ Ioo 0 1)
   convert hgap using 1
   dsimp [k]
   linear_combination (norm := ring) (-((7 / 4 : ℝ) * (1 - e) * rho / (e^3 * d)) * (a * x^2 + b * y^2)) * hab
+
+private theorem hydraulicDiameter_pos {e d : ℝ} (he : e ∈ Ioo 0 1) (hd : 0 < d) :
+    0 < hydraulicDiameter e d := by
+  rw [hydraulicDiameter_eq]
+  have := he.1
+  have := sub_pos.mpr he.2
+  positivity
+
+theorem kozenyCarman_of_hagenPoiseuille {e d mu L τ dp u : ℝ}
+    (he : e ∈ Ioo 0 1) (hd : 0 < d) (hmu : 0 < mu) (hL : 0 < L) (hτ : 0 < τ)
+    (hv : HagenPoiseuille.meanVelocity dp mu (τ * L) (hydraulicDiameter e d / 2) = u / e) :
+    dp / L = 32 * τ * mu * (u / e) / hydraulicDiameter e d ^ 2 := by
+  rw [← hv, HagenPoiseuille.meanVelocity_eq_closedForm]
+  field_simp [(hydraulicDiameter_pos he hd).ne']
+  ring
+
+theorem viscous_of_hagenPoiseuille {e d mu L dp u : ℝ}
+    (he : e ∈ Ioo 0 1) (hd : 0 < d) (hmu : 0 < mu) (hL : 0 < L)
+    (hv : HagenPoiseuille.meanVelocity dp mu ((25 / 12) * L) (hydraulicDiameter e d / 2) =
+      u / e) :
+    dp / L = viscous e d mu u := by
+  rw [kozenyCarman_of_hagenPoiseuille he hd hmu hL (by norm_num : (0 : ℝ) < 25 / 12) hv,
+    viscous]
+  ring
+
+/-- The no-slip profile is determined on the entire radius, so its annular integral
+agrees with the Poiseuille flow rate. We allow only continuous radial fluxes. -/
+theorem viscous_of_radialStokes {e d mu L dp u : ℝ} {v_ax g : ℝ → ℝ}
+    (he : e ∈ Ioo 0 1) (hd : 0 < d) (hmu : 0 < mu) (hL : 0 < L) :
+    let R := hydraulicDiameter e d / 2
+    let L_eff := (25 / 12) * L
+    ContinuousOn v_ax (Icc 0 R) →
+    (∀ r ∈ Ioo 0 R, HasDerivAt v_ax (g r) r) →
+    ContinuousOn (fun r => r * mu * g r) (Icc 0 R) →
+    (∀ r ∈ Ioo 0 R, HasDerivAt (fun s => s * mu * g s) (r * -(dp / L_eff)) r) →
+    v_ax R = 0 →
+    (2 * Real.pi * ∫ r in (0 : ℝ)..R, r * v_ax r) / (Real.pi * R ^ 2) = u / e →
+    dp / L = viscous e d mu u := by
+  intro R L_eff hcont hderiv _hflux_cont hflux_ode hslip hmean
+  have hR : 0 < R := half_pos (hydraulicDiameter_pos he hd)
+  have hprofile := HagenPoiseuille.velocityProfile_eq_of_radialODE hmu
+    (show 0 < L_eff by unfold L_eff; positivity) hR hcont hderiv hflux_ode hslip
+  have hint : (∫ r in (0 : ℝ)..R, r * v_ax r) =
+      ∫ r in (0 : ℝ)..R, r * HagenPoiseuille.velocityProfile dp mu L_eff R r := by
+    apply intervalIntegral.integral_congr
+    intro r hr
+    rw [uIcc_of_le hR.le] at hr
+    exact congrArg (r * ·) (hprofile r hr)
+  rw [hint] at hmean
+  exact viscous_of_hagenPoiseuille he hd hmu hL hmean
+
+theorem ergun_of_poiseuille_and_kinetic {e d mu L dp_v dp_i rho u : ℝ}
+    (he : e ∈ Ioo 0 1) (hd : 0 < d) (hmu : 0 < mu) (hL : 0 < L)
+    (hv : HagenPoiseuille.meanVelocity dp_v mu ((25 / 12) * L)
+      (hydraulicDiameter e d / 2) = u / e)
+    (hi : dp_i / L = (7 / 3) * ((1 / 2) * rho * (u / e) ^ 2) / hydraulicDiameter e d) :
+    (dp_v + dp_i) / L = gradient e d mu rho u := by
+  rw [add_div, viscous_of_hagenPoiseuille he hd hmu hL hv, hi, gradient, inertial]
+  ring
 
 theorem modelAssumptions_bridge (m : ModelAssumptions) :
     0 < gradient m.e m.d m.mu m.rho m.u ∧

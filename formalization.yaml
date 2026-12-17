@@ -750,6 +750,10 @@ entries:
           - FormalChem.ComputationalChemistry.ConformationalAveraging.gap_decay
           - FormalChem.ComputationalChemistry.ConformationalAveraging.average_highEnergy_contribution
           - FormalChem.ComputationalChemistry.ConformationalAveraging.modelAssumptions_nonempty
+          - FormalChem.ComputationalChemistry.ConformationalAveraging.weight_lt_one_of_pos
+          - FormalChem.ComputationalChemistry.ConformationalAveraging.partition_le_card_mul
+          - FormalChem.ComputationalChemistry.ConformationalAveraging.average_shift
+          - FormalChem.ComputationalChemistry.ConformationalAveraging.modelAssumptions_bridge
 
   - id: M4-W2-IsotopeMixing
     title: "Two-endmember isotope mass balance"
@@ -777,6 +781,8 @@ entries:
           - FormalChem.EnvironmentalAndGeochemistry.IsotopeMixing.two_isotope_collinear
           - FormalChem.EnvironmentalAndGeochemistry.IsotopeMixing.fraction_from_delta
           - FormalChem.EnvironmentalAndGeochemistry.IsotopeMixing.modelAssumptions_nonempty
+          - FormalChem.EnvironmentalAndGeochemistry.IsotopeMixing.mix_idem
+          - FormalChem.EnvironmentalAndGeochemistry.IsotopeMixing.modelAssumptions_bridge
 
   - id: M4-W2-SedimentationEquilibrium
     title: "Sedimentation equilibrium of colloidal suspensions"
@@ -804,6 +810,16 @@ entries:
           - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.freeEnergy_sub_gibbs
           - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.gibbs_nonneg
           - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.modelAssumptions_nonempty
+          - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.profile_mono_n0
+          - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.profile_zero_flux
+          - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.profile_decay
+          - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.half_height
+          - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.eqProfile_pos
+          - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.log_eqProfile
+          - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.freeEnergy_term_sub
+          - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.freeEnergy_diff
+          - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.gibbs_eq_iff
+          - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.modelAssumptions_bridge
 
           - FormalChem.PolymerAndSoftMatter.SedimentationEquilibrium.profile_zero_flux_of_pos_temp
   - id: M4-W3-RigidRotor
@@ -1435,6 +1451,11 @@ entries:
           - FormalChem.Electrochemistry.CellEfficiency.ohmicPower_le_peak
           - FormalChem.Electrochemistry.CellEfficiency.ohmicPower_eq_peak_iff
           - FormalChem.Electrochemistry.CellEfficiency.modelAssumptions_nonempty
+          - FormalChem.Electrochemistry.CellEfficiency.modelAssumptions_bridge
+          - FormalChem.Electrochemistry.CellEfficiency.drivenVoltage_of_transport_kinetics
+          - FormalChem.Electrochemistry.CellEfficiency.driven_voltageEfficiency_of_transport_kinetics
+          - FormalChem.Electrochemistry.CellEfficiency.driven_energyEfficiency_of_transport_kinetics
+          - FormalChem.Electrochemistry.CellEfficiency.ohmicPower_of_potentialProfile
 
   - id: M4-W6-FaradayLaws
     title: "Faraday's laws of electrolysis"
@@ -1818,6 +1839,14 @@ entries:
           - FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.eFoldingTime_iff
           - FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.meanLifetime_eq_reciprocal
           - FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.modelAssumptions_nonempty
+          - FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.modelAssumptions_bridge
+          - FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.hydrostatic_density_unique
+          - FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.slantOpticalDepth_eq_integral
+          - FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.slantOpticalDepth_hasDerivAt
+          - FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.chapmanActinicFlux_unique
+          - FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.chapmanProduction_eq_opticalDepth
+          - FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.chapmanProduction_le_peak
+          - FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate.chapmanProduction_eq_peak_iff
 
   - id: M4-W8-BensonGroupAdditivity
     title: "Benson group additivity for ideal-gas thermochemistry"
@@ -2969,6 +2998,12 @@ entries:
           - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.mixedDecadeSlope
           - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.firstOrderInterference
           - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.modelAssumptions_nonempty
+          - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.modelAssumptions_bridge
+          - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_partition_ratio
+          - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_membrane_fractions
+          - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_phaseBoundaryPotential
+          - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchange_reciprocity
+          - FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity.ionExchangeEquilibrium_nonempty
 
   - id: M4-W11-IsotopeDilutionMassSpectrometry
     title: "Isotope dilution mass spectrometry and optimum blend isotope ratio"
@@ -3294,6 +3329,11 @@ entries:
           - FormalChem.ChemicalEngineering.ErgunPackedBed.gradient_strictAnti_porosity
           - FormalChem.ChemicalEngineering.ErgunPackedBed.gradient_strictConvex_velocity
           - FormalChem.ChemicalEngineering.ErgunPackedBed.modelAssumptions_nonempty
+          - FormalChem.ChemicalEngineering.ErgunPackedBed.modelAssumptions_bridge
+          - FormalChem.ChemicalEngineering.ErgunPackedBed.kozenyCarman_of_hagenPoiseuille
+          - FormalChem.ChemicalEngineering.ErgunPackedBed.viscous_of_hagenPoiseuille
+          - FormalChem.ChemicalEngineering.ErgunPackedBed.viscous_of_radialStokes
+          - FormalChem.ChemicalEngineering.ErgunPackedBed.ergun_of_poiseuille_and_kinetic
 
   - id: M4-W12-ConsecutiveReactions
     title: "Optimal time in consecutive first-order reactions"
@@ -3566,6 +3606,7 @@ entries:
           - FormalChem.Electrochemistry.OverpotentialDecomposition.concentration_overpotential_of_diffusionLayer
           - FormalChem.Electrochemistry.OverpotentialDecomposition.ohmic_drop_of_potentialProfile
           - FormalChem.Electrochemistry.OverpotentialDecomposition.voltage_decomposition_of_transport
+          - FormalChem.Electrochemistry.OverpotentialDecomposition.modelAssumptions_bridge
 
   - id: M4-W12-CorrosionMixedPotential
     title: "Mixed-potential theory of corrosion"
@@ -3597,6 +3638,7 @@ entries:
           - FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_existsUnique_zero
           - FormalChem.Electrochemistry.CorrosionMixedPotential.fullMixedPotential_between
           - FormalChem.Electrochemistry.CorrosionMixedPotential.fullNetCurrent_sub_tafel_bound
+          - FormalChem.Electrochemistry.CorrosionMixedPotential.modelAssumptions_bridge
 
   - id: M4-W14-NeutronActivationAnalysis
     title: "Neutron activation analysis and saturation factors"
@@ -5293,6 +5335,9 @@ entries:
           - FormalChem.Electrochemistry.NernstPlanck.binary_salt_flux_of_zero_current
           - FormalChem.Electrochemistry.NernstPlanck.zero_field_slab
           - FormalChem.Electrochemistry.NernstPlanck.limiting_current
+          - FormalChem.Electrochemistry.NernstPlanck.ModelAssumptions.gas_pos
+          - FormalChem.Electrochemistry.NernstPlanck.ModelAssumptions.temperature_pos
+          - FormalChem.Electrochemistry.NernstPlanck.ModelAssumptions.faraday_pos
   - id: M5-W19-BrownianLangevin
     title: "Langevin dynamics, Einstein relation and the Stokes-Einstein diffusivity"
     domain: StatisticalMechanics
@@ -5887,6 +5932,12 @@ entries:
           - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logReverseRate_enthalpyOfLogReverseRate
           - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.logForwardRate_hasDerivAt_logReverseRate
           - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.modelAssumptions_nonempty
+          - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticCrossing_iff
+          - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticBarrier_eq_pes
+          - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.hammond_postulate_hasDerivAt
+          - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticBarrier_hasDerivAt
+          - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticBarrier_slope_mem_Ioo
+          - FormalChem.SurfaceAndCatalysis.BellEvansPolanyi.diabaticBarrier_bep_tangent_error
   - id: M5-W21-CanonicalLabelling
     title: "Canonical labelling and the Morgan algorithm"
     domain: Structure
@@ -6495,6 +6546,12 @@ entries:
           - FormalChem.ChemicalEngineering.DryingKinetics.totalTime_strictAnti_velocity
           - FormalChem.ChemicalEngineering.DryingKinetics.totalTime_tendsto_at_equilibrium
           - FormalChem.ChemicalEngineering.DryingKinetics.modelAssumptions_nonempty
+          - FormalChem.ChemicalEngineering.DryingKinetics.constantRate_of_wetBulb
+          - FormalChem.ChemicalEngineering.DryingKinetics.slabMode_satisfies_diffusion_pde
+          - FormalChem.ChemicalEngineering.DryingKinetics.slabMode_zeroFlux_center
+          - FormalChem.ChemicalEngineering.DryingKinetics.slabMode_surface_equilibrium
+          - FormalChem.ChemicalEngineering.DryingKinetics.slabMeanMoisture_eq
+          - FormalChem.ChemicalEngineering.DryingKinetics.slabMeanMoisture_satisfies_balance
   - id: M5-W22-EntropyProduction
     title: "Local entropy production and the minimum entropy production principle"
     domain: Thermodynamics
@@ -6568,6 +6625,10 @@ entries:
           - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_nonempty
           - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_totalLoss_pos
           - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.modelAssumptions_tendsto_zero
+          - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.layerResistance_pos
+          - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.diffusiveLayer_flux_eq
+          - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.layerResistance_const
+          - FormalChem.EnvironmentalAndGeochemistry.DepositionVelocity.fluxBalance_of_diffusiveLayers
   - id: M5-W22-GasParticlePartitioning
     title: "Gas-particle partitioning of semivolatile organics"
     domain: EnvironmentalAndGeochemistry

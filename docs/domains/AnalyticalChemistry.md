@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:AnalyticalChemistry:begin -->
-23 proved entries; 378 kernel-verified theorems in the `AnalyticalChemistry` namespace.
+23 proved entries; 384 kernel-verified theorems in the `AnalyticalChemistry` namespace.
 <!-- generated:domain-summary:AnalyticalChemistry:end -->
 
 <!-- generated:domain-table:AnalyticalChemistry:begin -->
@@ -22,7 +22,7 @@
 | `M4-W10-StandardAdditionAndInternalStandard` | `FormalChem/AnalyticalChemistry/StandardAdditionAndInternalStandard.lean` | 16 | 0 | Standard addition and internal standardization |
 | `M4-W10-WeightedCalibrationRegression` | `FormalChem/AnalyticalChemistry/WeightedCalibrationRegression.lean` | 16 | 0 | Weighted least squares for heteroscedastic calibration |
 | `M4-W11-ComplexometricAndRedoxTitration` | `FormalChem/AnalyticalChemistry/ComplexometricAndRedoxTitration.lean` | 16 | 0 | Complexometric and redox titration feasibility |
-| `M4-W11-IonSelectiveElectrodeSelectivity` | `FormalChem/AnalyticalChemistry/IonSelectiveElectrodeSelectivity.lean` | 16 | 0 | Ion-selective electrode response and Nikolsky-Eisenman selectivity |
+| `M4-W11-IonSelectiveElectrodeSelectivity` | `FormalChem/AnalyticalChemistry/IonSelectiveElectrodeSelectivity.lean` | 22 | 0 | Ion-selective electrode response and Nikolsky-Eisenman selectivity |
 | `M4-W11-IsotopeDilutionMassSpectrometry` | `FormalChem/AnalyticalChemistry/IsotopeDilutionMassSpectrometry.lean` | 16 | 0 | Isotope dilution mass spectrometry and optimum blend isotope ratio |
 | `M4-W11-SignalAveragingAndFiltering` | `FormalChem/AnalyticalChemistry/SignalAveragingAndFiltering.lean` | 16 | 0 | Signal averaging, filtering and the matched filter |
 | `M4-W11-CoulometricAnalysis` | `FormalChem/AnalyticalChemistry/CoulometricAnalysis.lean` | 17 | 0 | Coulometric analysis and Faraday's law |

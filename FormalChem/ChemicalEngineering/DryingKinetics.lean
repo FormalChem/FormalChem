@@ -17,6 +17,13 @@ proportional to free moisture. Phase durations integrate the reciprocal flux
 from the final to the initial moisture, in the direction of positive elapsed time.
 
 Reference: Treybal, R. E., *Mass-Transfer Operations*, 3rd ed. (1980), McGraw-Hill, Ch. 7.
+
+At the wet-bulb temperature, convective heat supplies the latent heat of
+evaporation. For falling-rate drying we verify the first cosine mode of
+one-dimensional Fick diffusion in a slab with a symmetry plane and a surface
+at equilibrium. Its spatial mean solves the reduced moisture balance when
+the initial amplitude and decay rate match. The piecewise flux law remains
+a model assumption for general moisture profiles.
 -/
 
 namespace FormalChem.ChemicalEngineering.DryingKinetics
@@ -316,6 +323,94 @@ theorem totalTime_tendsto_at_equilibrium {v x₀ : ℝ} (hv : 0 < v) (h₀ : d.c
     (gt_mem_nhds d.critical_gt)] with x hx hxc
   rw [totalTime_eq d v h₀ ⟨hx, le_of_lt hxc⟩, Real.log_div hc.ne' (sub_pos.mpr hx).ne']
   rfl
+
+structure WetBulbBalance (h Tg Twb «λv» kp ps pb : ℝ) : Prop where
+  «λv_pos» : 0 < «λv»
+  energy_mass : h * (Tg - Twb) = «λv» * kp * (ps - pb)
+
+theorem constantRate_of_wetBulb (v h Tg Twb «λv» : ℝ)
+    (wb : WetBulbBalance h Tg Twb «λv» (d.transfer v) d.surface d.bulk) :
+    constantRate d v = h * (Tg - Twb) / «λv» := by
+  rw [eq_div_iff wb.«λv_pos».ne', wb.energy_mass, constantRate]
+  ring
+
+def slabDecayRate (D L : ℝ) : ℝ := Real.pi ^ 2 * D / (4 * L ^ 2)
+
+def slabMode (Xeq A D L x t : ℝ) : ℝ :=
+  Xeq + A * Real.cos (Real.pi * x / (2 * L)) * Real.exp (-slabDecayRate D L * t)
+
+def slabMeanMoisture (Xeq A D L t : ℝ) : ℝ :=
+  (1 / L) * ∫ x in (0 : ℝ)..L, slabMode Xeq A D L x t
+
+private theorem slabGradient (Xeq A D L x t : ℝ) :
+    HasDerivAt (fun y => slabMode Xeq A D L y t)
+      (A * (-sin (π * x / (2 * L)) * (π / (2 * L))) * exp (-slabDecayRate D L * t)) x := by
+  have h : HasDerivAt (fun y => π * y / (2 * L)) (π / (2 * L)) x := by
+    simpa using ((hasDerivAt_id x).const_mul π).div_const (2 * L)
+  exact ((h.cos.const_mul A).mul_const _).const_add Xeq
+
+/-- The time derivative is diffusivity times the spatial second derivative. -/
+theorem slabMode_satisfies_diffusion_pde (Xeq A D : ℝ) {L : ℝ} (hL : L ≠ 0) (x t : ℝ) :
+    let cxx := -(π / (2 * L)) ^ 2 * (slabMode Xeq A D L x t - Xeq)
+    HasDerivAt (slabMode Xeq A D L x) (D * cxx) t ∧
+      HasDerivAt (deriv (fun y => slabMode Xeq A D L y t)) cxx x := by
+  intro cxx
+  constructor
+  · apply ((((hasDerivAt_id t).const_mul (-slabDecayRate D L)).exp.const_mul
+      (A * cos (π * x / (2 * L)))).const_add Xeq).congr_deriv
+    simp only [cxx, slabMode, id_eq, add_sub_cancel_left]
+    rw [show slabDecayRate D L = D * (π / (2 * L)) ^ 2 by
+      unfold slabDecayRate
+      field_simp
+      ring]
+    ring
+  · rw [show deriv (fun y => slabMode Xeq A D L y t) = _ from
+      funext (fun y => (slabGradient Xeq A D L y t).deriv)]
+    have h := ((hasDerivAt_id x).const_mul π).div_const (2 * L)
+    apply (((h.sin.neg.mul_const (π / (2 * L))).const_mul A).mul_const
+      (exp (-slabDecayRate D L * t))).congr_deriv
+    simp only [cxx, slabMode, id_eq]
+    ring
+
+theorem slabMode_zeroFlux_center (Xeq A D : ℝ) {L : ℝ} (hL : L ≠ 0) (t : ℝ) :
+    HasDerivAt (fun x => slabMode Xeq A D L x t) 0 0 := by
+  apply (slabGradient Xeq A D L 0 t).congr_deriv
+  have _ := hL -- A nondegenerate slab has a well-defined spatial frequency.
+  simp
+
+theorem slabMode_surface_equilibrium (Xeq A D : ℝ) {L : ℝ} (hL : L ≠ 0) (t : ℝ) :
+    slabMode Xeq A D L L t = Xeq := by
+  rw [slabMode, mul_div_mul_right _ _ hL, Real.cos_pi_div_two]
+  ring
+
+theorem slabMeanMoisture_eq (Xeq A D : ℝ) {L : ℝ} (hL : L ≠ 0) (t : ℝ) :
+    slabMeanMoisture Xeq A D L t = Xeq + (2 / π) * A * exp (-slabDecayRate D L * t) := by
+  have hc : Continuous (fun x : ℝ => A * cos (π * x / (2 * L)) *
+      exp (-slabDecayRate D L * t)) := by fun_prop
+  have hi : (∫ x in (0 : ℝ)..L, cos (π * x / (2 * L))) = 2 * L / π := by
+    simp_rw [mul_div_right_comm π _ (2 * L)]
+    rw [intervalIntegral.integral_comp_mul_left Real.cos (div_ne_zero Real.pi_ne_zero
+       (mul_ne_zero (by norm_num) hL)), integral_cos,
+      show π / (2 * L) * L = π / 2 by field_simp, Real.sin_pi_div_two]
+    simp [smul_eq_mul, inv_div]
+  unfold slabMeanMoisture slabMode
+  rw [intervalIntegral.integral_add intervalIntegrable_const (hc.intervalIntegrable ..),
+    intervalIntegral.integral_const, smul_eq_mul, intervalIntegral.integral_mul_const,
+    intervalIntegral.integral_const_mul, hi]
+  field_simp [Real.pi_ne_zero]
+  ring
+
+theorem slabMeanMoisture_satisfies_balance {v A D L t : ℝ} (hv : 0 < v) (hD : 0 < D)
+    (hL : L ≠ 0) (ht : 0 ≤ t) (hA : (2 / π) * A = d.critical - d.equilibrium)
+    (hdecay : decay d v = slabDecayRate D L) :
+    BalanceAt d v (slabMeanMoisture d.equilibrium A D L) t := by
+  have _ := hD
+  have heq : slabMeanMoisture d.equilibrium A D L = fun s =>
+      d.equilibrium + (d.critical - d.equilibrium) * exp (-decay d v * (s - 0)) := by
+    funext s
+    rw [slabMeanMoisture_eq _ _ _ hL, hA, hdecay, sub_zero]
+  rw [heq]
+  exact exponential_balance d v 0 t ht hv
 
 theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨{ mass := 1, area := 1, equilibrium := 1, critical := 2, surface := 2, bulk := 1

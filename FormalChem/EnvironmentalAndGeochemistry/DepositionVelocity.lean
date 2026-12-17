@@ -6,7 +6,12 @@ import FormalChem.EnvironmentalAndGeochemistry.PhotolysisRate
 Reference: Seinfeld and Pandis, *Atmospheric Chemistry and Physics*, 3rd ed.
 (2016), Ch. 19. Downward flux is positive. A single surface with zero
 compensation concentration takes up a dilute pollutant through three steady
-resistances. In the mixed-layer model, height and removal rates are constant
+resistances. Integrating the one-dimensional steady diffusion equation
+through each atmospheric layer gives its resistance as the integral of
+reciprocal diffusivity. Turbulent and molecular diffusivities may vary
+with height and need not match at the interface.
+
+In the mixed-layer model, height and removal rates are constant
 and the deposition reference concentration equals the bulk concentration.
 -/
 
@@ -49,6 +54,61 @@ theorem fluxBalance_iff (ha : 0 < ra) (hb : 0 < rb) (hc : 0 < rc) :
     refine ⟨(eq_div_iff ha.ne').2 ?_, (eq_div_iff hb.ne').2 (by ring), (eq_div_iff hc.ne').2 rfl⟩
     rw [mul_add]
     linarith
+
+/-- Steady one-dimensional diffusion with upward altitude and downward flux.
+Adjacent layers can share a concentration profile and flux while using distinct diffusivities. -/
+structure DiffusiveLayer (z0 z1 F : ℝ) (K C : ℝ → ℝ) : Prop where
+  ordered : z0 < z1
+  C_cont : ContinuousOn C (Icc z0 z1)
+  K_cont : ContinuousOn K (Icc z0 z1)
+  K_pos : ∀ z ∈ Icc z0 z1, 0 < K z
+  fick_ode : ∀ z ∈ Ioo z0 z1, HasDerivAt C (F / K z) z
+
+/-- Resistance accumulated through a layer of height-dependent diffusivity. -/
+def layerResistance (K : ℝ → ℝ) (z0 z1 : ℝ) : ℝ := ∫ z in z0..z1, (K z)⁻¹
+
+section Diffusion
+
+variable {z0 z1 z2 : ℝ} {K Ka Kb C : ℝ → ℝ}
+
+/-- Positive diffusivity over a nondegenerate layer gives positive resistance. -/
+theorem layerResistance_pos (hz : z0 < z1) (hK_cont : ContinuousOn K (Icc z0 z1))
+    (hK_pos : ∀ z ∈ Icc z0 z1, 0 < K z) : 0 < layerResistance K z0 z1 := by
+  have hp (z : ℝ) (hz' : z ∈ Icc z0 z1) := inv_pos.mpr (hK_pos z hz')
+  exact intervalIntegral.integral_pos hz (hK_cont.inv₀ fun z h => (hK_pos z h).ne')
+    (fun z h => (hp z (Ioc_subset_Icc_self h)).le)
+    ⟨z0, left_mem_Icc.mpr hz.le, hp z0 (left_mem_Icc.mpr hz.le)⟩
+
+/-- Integrating Fick's law recovers the concentration drop and the common flux. -/
+theorem diffusiveLayer_flux_eq (h : DiffusiveLayer z0 z1 F K C) :
+    C z1 - C z0 = F * layerResistance K z0 z1 ∧
+      F = (C z1 - C z0) / layerResistance K z0 z1 := by
+  have hc : ContinuousOn (fun z => F / K z) (Icc z0 z1) :=
+    continuousOn_const.div h.K_cont fun z hz => (h.K_pos z hz).ne'
+  have drop := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le h.ordered.le
+    h.C_cont h.fick_ode (hc.intervalIntegrable_of_Icc h.ordered.le)
+  simp_rw [div_eq_mul_inv, intervalIntegral.integral_const_mul] at drop
+  exact ⟨drop.symm, (eq_div_iff (layerResistance_pos h.ordered h.K_cont h.K_pos).ne').2 drop⟩
+
+/-- Uniform diffusivity recovers thickness divided by diffusivity. -/
+theorem layerResistance_const (K0 z0 z1 : ℝ) :
+    layerResistance (fun _ => K0) z0 z1 = (z1 - z0) / K0 := by
+  simp [layerResistance, intervalIntegral.integral_const, div_eq_mul_inv]
+
+/-- Two layers carrying the same flux, followed by surface uptake, determine
+the deposition velocity relative to the upper concentration. -/
+theorem fluxBalance_of_diffusiveLayers (ha : DiffusiveLayer z1 z2 F Ka C)
+    (hb : DiffusiveLayer z0 z1 F Kb C) (hrc : 0 < rc) (huptake : F = C z0 / rc) :
+    FluxBalance (layerResistance Ka z1 z2) (layerResistance Kb z0 z1) rc
+      (C z2) F (C z1) (C z0) ∧
+    F = velocity (layerResistance Ka z1 z2) (layerResistance Kb z0 z1) rc * C z2 := by
+  have balance : FluxBalance (layerResistance Ka z1 z2) (layerResistance Kb z0 z1) rc
+      (C z2) F (C z1) (C z0) :=
+    ⟨(diffusiveLayer_flux_eq ha).2, (diffusiveLayer_flux_eq hb).2, huptake⟩
+  exact ⟨balance, ((fluxBalance_iff (layerResistance_pos ha.ordered ha.K_cont ha.K_pos)
+    (layerResistance_pos hb.ordered hb.K_cont hb.K_pos) hrc).mp balance).1⟩
+
+end Diffusion
 
 theorem existsUnique_fluxBalance (ha : 0 < ra) (hb : 0 < rb) (hc : 0 < rc) (Cz : ℝ) :
     ∃! p : ℝ × ℝ × ℝ, FluxBalance ra rb rc Cz p.1 p.2.1 p.2.2 := by

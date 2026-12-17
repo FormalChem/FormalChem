@@ -2,6 +2,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
+import Chemlib.Electrochemistry.ElectrochemicalPotential
 
 /-!
 # Ion-selective membrane electrodes at steady state
@@ -12,8 +13,13 @@ potential are absorbed into the intercept. The empirical Nikolsky-Eisenman
 mixing rule supplies an effective activity to the Nernst membrane balance.
 The background detection limit is the intersection of extrapolated calibration
 branches (IUPAC Recommendations 1994, term 4); it is distinct from a chosen
-error tolerance. Drift, response time and microscopic mixed-solution theory
-are outside this steady-state model.
+error tolerance. Drift and response time are outside this steady-state model.
+
+For two ions sharing a nonzero charge number z, ideal electrochemical
+equilibrium across the aqueous–membrane boundary and conservation of occupied
+sites give the mixing rule for either sign of z. Membrane activities are
+proportional to site populations in common standard units. The unequal-valence
+exponents for z_i ≠ z_j remain empirical.
 -/
 
 namespace FormalChem.AnalyticalChemistry.IonSelectiveElectrodeSelectivity
@@ -37,6 +43,107 @@ theorem modelAssumptions_nonempty :
 
 /-- Signed thermal voltage for a primary ion of charge number z. -/
 def nernstFactor (R T F : ℝ) (z : ℤ) : ℝ := R * T / ((z : ℝ) * F)
+
+section IonExchange
+
+open Chemlib.Electrochemistry.ElectrochemicalPotential
+open Chemlib.Thermodynamics.ChemicalPotential
+
+/-- Both ions equilibrate across the same potential step and fill all membrane sites. -/
+structure IonExchangeEquilibrium (R T F : ℝ) (z : ℤ)
+    (μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem φ_aq φ_mem c_site a_i a_j m_i m_j : ℝ) : Prop where
+  gasConstant_pos : 0 < R
+  temperature_pos : 0 < T
+  faraday_pos : 0 < F
+  charge_ne : z ≠ 0
+  sites_pos : 0 < c_site
+  aq_i_pos : 0 < a_i
+  aq_j_pos : 0 < a_j
+  mem_i_pos : 0 < m_i
+  mem_j_pos : 0 < m_j
+  site_balance : m_i + m_j = c_site
+  balance_i : idealElectrochem μ0_i_aq R T a_i z F φ_aq =
+    idealElectrochem μ0_i_mem R T m_i z F φ_mem
+  balance_j : idealElectrochem μ0_j_aq R T a_j z F φ_aq =
+    idealElectrochem μ0_j_mem R T m_j z F φ_mem
+
+/-- Relative preference of the membrane for ion j over ion i. -/
+def exchangeConstant (R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem : ℝ) : ℝ :=
+  Real.exp (((μ0_i_mem - μ0_i_aq) - (μ0_j_mem - μ0_j_aq)) / (R * T))
+
+/-- Standard transfer and site capacity contributions to the potential step. -/
+def phaseBoundaryIntercept (R T F : ℝ) (z : ℤ) (μ0_i_aq μ0_i_mem c_site : ℝ) : ℝ :=
+  (μ0_i_aq - μ0_i_mem - R * T * Real.log c_site) / ((z : ℝ) * F)
+
+variable {R T F : ℝ} {z : ℤ}
+  {μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem φ_aq φ_mem c_site a_i a_j m_i m_j : ℝ}
+  (h : IonExchangeEquilibrium R T F z μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem
+    φ_aq φ_mem c_site a_i a_j m_i m_j)
+
+include h in
+/-- Equal charge numbers cancel the electrical work in the difference of balances. -/
+theorem ionExchange_partition_ratio :
+    m_j / m_i = exchangeConstant R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem * (a_j / a_i) := by
+  have hi := h.balance_i
+  have hj := h.balance_j
+  unfold idealElectrochem electrochem chemicalPotential at hi hj
+  rw [← Real.exp_log (div_pos h.mem_j_pos h.mem_i_pos), exchangeConstant,
+    ← Real.exp_log (div_pos h.aq_j_pos h.aq_i_pos), ← Real.exp_add]
+  apply congrArg Real.exp
+  rw [Real.log_div h.mem_j_pos.ne' h.mem_i_pos.ne',
+    Real.log_div h.aq_j_pos.ne' h.aq_i_pos.ne', ← sub_eq_iff_eq_add,
+    eq_div_iff (mul_pos h.gasConstant_pos h.temperature_pos).ne']
+  linear_combination hi - hj
+
+include h in
+/-- Site conservation normalizes the two weighted activities. -/
+theorem ionExchange_membrane_fractions :
+    let K_ex := exchangeConstant R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem
+    m_i = c_site * a_i / (a_i + K_ex * a_j) ∧
+    m_j = c_site * (K_ex * a_j) / (a_i + K_ex * a_j) := by
+  intro K_ex
+  have hk : 0 < K_ex := Real.exp_pos _
+  have hd := (add_pos h.aq_i_pos (mul_pos hk h.aq_j_pos)).ne'
+  have hr := ionExchange_partition_ratio h
+  rw [← mul_div_assoc, div_eq_div_iff h.mem_i_pos.ne' h.aq_i_pos.ne'] at hr
+  rw [← h.site_balance, eq_div_iff hd, eq_div_iff hd]
+  constructor
+  · linear_combination -hr
+  · linear_combination hr
+
+include h in
+/-- The binary phase boundary obeys the signed Nernst law for either charge sign. -/
+theorem ionExchange_phaseBoundaryPotential :
+    φ_mem - φ_aq = phaseBoundaryIntercept R T F z μ0_i_aq μ0_i_mem c_site +
+      nernstFactor R T F z * Real.log
+        (a_i + exchangeConstant R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem * a_j) := by
+  have hi := h.balance_i
+  unfold idealElectrochem electrochem chemicalPotential at hi
+  have hk : 0 < exchangeConstant R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem := Real.exp_pos _
+  rw [(ionExchange_membrane_fractions h).1,
+    Real.log_div (mul_pos h.sites_pos h.aq_i_pos).ne'
+      (add_pos h.aq_i_pos (mul_pos hk h.aq_j_pos)).ne',
+    Real.log_mul h.sites_pos.ne' h.aq_i_pos.ne'] at hi
+  have hz : (z : ℝ) ≠ 0 := by exact_mod_cast h.charge_ne
+  rw [phaseBoundaryIntercept, nernstFactor, div_mul_eq_mul_div, ← add_div,
+    eq_div_iff (mul_ne_zero hz h.faraday_pos.ne')]
+  linear_combination -hi
+
+/-- Reversing the exchange reverses the sign of the transfer free energy. -/
+theorem ionExchange_reciprocity (R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem : ℝ) :
+    exchangeConstant R T μ0_i_aq μ0_i_mem μ0_j_aq μ0_j_mem *
+      exchangeConstant R T μ0_j_aq μ0_j_mem μ0_i_aq μ0_i_mem = 1 := by
+  unfold exchangeConstant
+  rw [← Real.exp_add, ← add_div, sub_add_sub_cancel, sub_self, zero_div, Real.exp_zero]
+
+/-- Identical transfer energies and aqueous activities give equal site populations. -/
+theorem ionExchangeEquilibrium_nonempty :
+    Nonempty (IonExchangeEquilibrium 1 1 1 1 0 0 0 0 0 (Real.log 2) 1 1 1 (1/2) (1/2)) := by
+  refine ⟨⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num, by norm_num, ?_, ?_⟩⟩ <;>
+    simp [idealElectrochem, electrochem, chemicalPotential, Real.log_inv]
+
+end IonExchange
 
 /-- Each interfering ion has the same charge sign as the primary ion. -/
 structure Interferent (z : ℤ) where
