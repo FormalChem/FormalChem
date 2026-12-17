@@ -28,24 +28,24 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 ## 覆盖率摘要
 
-在 **`v0.6.0` 上游核心锁定**（评估锚点 **`f26e8fd0c809edf9ede4f321904d073b1f3c6854`**，承接 `v0.5.0` 上游核心拆分 [`SA-MIGRATION-v05`](#sa-migration-v05)、伴随研究仓拆分 [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`94e9ea7b` 处的 Stage 1B schema v2 冻结、`03d4faae` 处的 Stage 4 推导深度与前提加固、`chemlib@v0.5.1` 升级 [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051)，以及上游核心锁定升级至 `chemlib@v0.6.0` [`SA-MIGRATION-CHEMLIB-v060`](#sa-migration-chemlib-v060) 及 11 条迁移后双盲复审，以及 `f26e8fd0` 处的注册补全与 L1 推导深化 14 条独立双盲审计），本仓 **`FormalChem/FormalChem`** 现持有 **387** 条活跃 `core_library` `proved` 条目、覆盖 **7,897** 条已登记声明（**387 / 387 = 100.0%** 已审并通过：**164** 条 `verified_faithful` + **223** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。**127** 条迁出 `chemlib` 的记录（`126` 条目录 + `SA-INFRA-Premises-v2`）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
+在 **`v0.7.0` 上游核心锁定**（评估锚点 **`12c287cc58a634ffd31b5329fe42074ba3699fed`**，承接 `v0.5.0` 上游核心拆分 [`SA-MIGRATION-v05`](#sa-migration-v05)、伴随研究仓拆分 [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`94e9ea7b` 处的 Stage 1B schema v2 冻结、`03d4faae` 处的 Stage 4 推导深度与前提加固、`chemlib@v0.5.1` 升级 [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051)、`chemlib@v0.6.0` 升级 [`SA-MIGRATION-CHEMLIB-v060`](#sa-migration-chemlib-v060) 及 11 条迁移后双盲复审、`f26e8fd0` 处的注册补全与 L1 推导深化 14 条独立双盲审计，以及零 AST 指纹漂移的 `chemlib@v0.7.0` 升级 [`SA-MIGRATION-CHEMLIB-v070`](#sa-migration-chemlib-v070)），本仓 **`FormalChem/FormalChem`** 现持有 **387** 条活跃 `core_library` `proved` 条目、覆盖 **7,897** 条已登记声明（**387 / 387 = 100.0%** 已审并通过：**164** 条 `verified_faithful` + **223** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。**127** 条迁出 `chemlib` 的记录（`126` 条目录 + `SA-INFRA-Premises-v2`）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
 
-| 指标（`FormalChem/FormalChem` 留仓口径，`f26e8fd0c809edf9ede4f321904d073b1f3c6854`） | 数量 | 占比 | 说明 |
+| 指标（`FormalChem/FormalChem` 留仓口径，`12c287cc58a634ffd31b5329fe42074ba3699fed`） | 数量 | 占比 | 说明 |
 |---|---:|---:|---|
 | 本仓 `proved` 目录分母 | **387** | 100.0% | 387 条 `core_library`（`FormalChem/*`，共 7,897 条已登记声明） |
-| 本仓 `proved` 已审条目（留仓活跃，`f26e8fd0c809edf9ede4f321904d073b1f3c6854` 未失效） | **387** | **100.0%** | **387** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
+| 本仓 `proved` 已审条目（留仓活跃，`12c287cc58a634ffd31b5329fe42074ba3699fed` 未失效） | **387** | **100.0%** | **387** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
 | 已审留仓条目覆盖已登记声明总数（387 个不同条目） | **7,897** | **100.0%** | 7,897 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
 | `current` 通过（`verified_faithful` + `verified_with_caveats`） | **387** | 占已审 **100.0%**（占本仓 100.0%） | **164** 条 `verified_faithful` + **223** 条 `verified_with_caveats`（**49** 条活跃 Schema v2 记录） |
 | `needs_revision`（当前有效，不计入通过分子） | **0** | 占已审 **0.0%** | 本仓 `FormalChem/FormalChem` 共 **0** 条 |
 | `pending`（剩余未审计本仓 `proved` 条目） | **0** | **0.0%** | 全部 387 个 `core_library` 模块均为 **0** 条剩余待审 |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,897 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051` 与 `SA-MIGRATION-CHEMLIB-v060` 上游锁定密码学绑定及 11 条本地变更/下游/指纹变更条目强制复审；其余 56 条传递导入闭包含 21 个已哈希绑定上游文件的条目本地源码与 AST 指纹均未变，沿用 `v0.5.1` 先例；以及批量 `map₁` 内核审计） |
-| 迁出至上游 `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** 通过 | **126** 条目录条目（**69** 条 `verified_faithful` + **57** 条 `verified_with_caveats`，2,300 条声明）+ `SA-INFRA-Premises-v2`（12 条声明）（已升级锁定至 `chemlib@v0.6.0`，上游扩展为 144 模块 / 134 条目录 / 2,456 条声明），不重复计入本仓分子分母 |
+| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,897 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051`、`SA-MIGRATION-CHEMLIB-v060` 与 `SA-MIGRATION-CHEMLIB-v070` 上游锁定密码学绑定；`v0.7.0` 升级期间本地源码与 7,897 条 AST 指纹均零变更，5 个受监视变动上游文件已于 `chemlib@v0.7.0` 完成独立双盲审计；以及批量 `map₁` 内核审计） |
+| 迁出至上游 `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** 通过 | **126** 条目录条目（**69** 条 `verified_faithful` + **57** 条 `verified_with_caveats`，2,300 条声明）+ `SA-INFRA-Premises-v2`（12 条声明）（已升级锁定至 `chemlib@v0.7.0`，上游扩展为 146 模块 / 136 条目录 / 2,540 条声明），不重复计入本仓分子分母 |
 | 迁出至伴随仓 `FormalChem/FormalChem-Research` | **23** | **100.0%** 通过 | **23** 条已审计研究记录（共迁出 **31** 条研究条目，含 **8** 条未审 `statement_audited`），于 `SA-MIGRATION-RESEARCH-v1` 冻结 |
-| `superseded`（原样保留历史替代记录） | **363** | — | 拆仓前全部 319 块、研究拆分前 793 块、`v0.5.1` 846 块、升级 `chemlib@v0.5.1` 前 877 块及升级 `chemlib@v0.6.0` 前 878 块 YAML 逐字节原样保留 |
-| 登记簿累计追加 YAML 块总数 | **904** | — | 846 块冻结 `v0.5.1` 记录 + 2 块 `db2cdd37` + 29 块 `03d4faae` schema v2 独立双盲记录（第 847–877 块）+ `SA-MIGRATION-CHEMLIB-v051`（第 878 块）+ `SA-MIGRATION-CHEMLIB-v060`（第 879 块）+ 11 块 `7b7dcf99` schema v2 独立双盲记录（第 880–890 块）+ 14 块 `f26e8fd0` schema v2 独立双盲记录（第 891–904 块） |
+| `superseded`（原样保留历史替代记录） | **363** | — | 拆仓前全部 319 块、研究拆分前 793 块、`v0.5.1` 846 块、升级 `chemlib@v0.5.1` 前 877 块、升级 `chemlib@v0.6.0` 前 878 块及升级 `chemlib@v0.7.0` 前 904 块 YAML 逐字节原样保留 |
+| 登记簿累计追加 YAML 块总数 | **905** | — | 846 块冻结 `v0.5.1` 记录 + 2 块 `db2cdd37` + 29 块 `03d4faae` schema v2 独立双盲记录（第 847–877 块）+ `SA-MIGRATION-CHEMLIB-v051`（第 878 块）+ `SA-MIGRATION-CHEMLIB-v060`（第 879 块）+ 11 块 `7b7dcf99` schema v2 独立双盲记录（第 880–890 块）+ 14 块 `f26e8fd0` schema v2 独立双盲记录（第 891–904 块）+ `SA-MIGRATION-CHEMLIB-v070`（第 905 块） |
 
-### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`f26e8fd0c809edf9ede4f321904d073b1f3c6854`）
+### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`12c287cc58a634ffd31b5329fe42074ba3699fed`）
 
 | 目录类别 | 已审 / 总条目 | 条目覆盖率 | 已审 / 总声明数 | 声明覆盖率 | `verified_faithful` | `verified_with_caveats` | `needs_revision` | 已审通过率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -56978,4 +56978,43 @@ audited_declarations:
 - FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_temperature_shift
 - FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_enthalpy_temperature_deriv
 - FormalChem.SurfaceAndCatalysis.SabatierOptimum.concrete_volcano
+```
+
+### SA-MIGRATION-CHEMLIB-v070
+
+```yaml
+record_id: SA-MIGRATION-CHEMLIB-v070
+audit_kind: migration
+migration_commit: 12c287cc58a634ffd31b5329fe42074ba3699fed
+source_commit: 754be7d0638d19bb9f6783ce63a5b307a5926ac2
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.6.0
+upstream_from_commit: cf6637f064803613aa97284c0a5f6eecb193e7c9
+upstream_to_rev: v0.7.0
+upstream_to_tag_sha: fa0786bf54092810a5f248c22f598cec2b87c3b8
+upstream_to_commit: 6c7681a4f189d4ee58decb3c118b008a1606d736
+manifest_before_sha256: 948b5d6fc07eac1c3469561398b0e108a27a23ec6fb8951a0c5633667f0c28b8
+manifest_after_sha256: 499c3606c564edd3f5cf70de32699ebac428e9a61ab5c1874178dda5bcabab08
+statement_fingerprints_before_sha256: e016c5b7d3c3037fec4ab57e35801076948de2087db757beee14c42a4774a705
+statement_fingerprints_after_sha256: e016c5b7d3c3037fec4ab57e35801076948de2087db757beee14c42a4774a705
+changed_fingerprint_declarations: []
+changed_local_files: {}
+upstream_audit_sha256: b82446e8e9be78d5e1b4f2e678c178058ee8113163c3eaebc10daa8960fdedd0
+upstream_catalog_sha256: 035279c1d09a0bdd01575ec72d421dda576b518e81d3aa4c783a52e040a885a9
+changed_watched_upstream_files:
+  Chemlib/ChemicalEngineering/HenryLaw.lean:
+    before_sha256: f747e01e82c8f4dba4a584489ca701957ffbc2c3881af0523c3d94e417b55a3e
+    after_sha256: 6a5ada77ef0b30945117aa8aebb30952c62ab8c928a18bdbd74e69e92a9fcefb
+  Chemlib/Electrochemistry/ButlerVolmer.lean:
+    before_sha256: 49d6892b418cd139f1c3d0531f4e5ef8c3bce2eb117367be3d879ec25021c620
+    after_sha256: 55bc6301553f22af3550bc6fc5c02316ea00b90fdb9f52910e719418b54ef8db
+  Chemlib/Electrochemistry/NernstEquation.lean:
+    before_sha256: 390f739ab92b3f0ec43d436e75463d6775c57c90802ae8e33f2a930240e6cd94
+    after_sha256: 819bac0b3dd9118a19faf68d09c071827fe245f423e0aed3b7a63275f4ff1f1f
+  Chemlib/Foundations/Units.lean:
+    before_sha256: 9b931f5193dcc29dcdbda1ee6d123431b42701490f849b09d8387499d60da6a7
+    after_sha256: a9909f3176acb8f4514d989631929a8901894f6613d05670cf7f0e860c543fc6
+  Chemlib/Meta/Attributes.lean:
+    before_sha256: null
+    after_sha256: b1b1661dbd979b4c8fa43cb9c4c8427a02df886a43d09a230f5d79a58641b8d3
 ```

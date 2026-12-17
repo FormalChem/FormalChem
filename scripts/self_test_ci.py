@@ -622,19 +622,14 @@ def check_chemlib_v060():
         "M5-W38-MicroMacroBridges", "M5-W39-MultiPointFalsification",
     }
     entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
-    original = Path.read_bytes
-    kept_tail = b"".join(
-        b"\n```yaml\n" + raw + b"```\n"
-        for raw in audit.BLOCK.findall(original(ROOT / audit.REGISTRY))[audit.CHEMLIB_V060_HISTORY_LEN + 1:]
-        if yaml.safe_load(raw).get("entry_id") not in expected
-    )
 
-    def without_reviews(file):
-        if file in (ROOT / audit.REGISTRY, ROOT / audit.MIRROR):
-            return frozen + b"\n```yaml\n" + encoded + b"```\n" + kept_tail
-        return original(file)
+    # Drop reviews during replay so the v0.7.0 frozen prefix remains intact.
+    def without_reviews(blocks, *args, **kwargs):
+        if kwargs.get("first_block") == audit.CHEMLIB_V060_HISTORY_LEN + 2:
+            blocks = [raw for raw in blocks if yaml.safe_load(raw).get("entry_id") not in expected]
+        return check_tail(blocks, *args, **kwargs)
 
-    with patch.object(Path, "read_bytes", without_reviews):
+    with patch.object(audit, "check_tail", without_reviews):
         output = io.StringIO()
         with redirect_stdout(output):
             audit.check_audit(ROOT, entries, kernel=False, pre_audit=True, offline=True)
@@ -649,6 +644,41 @@ def check_chemlib_v060():
         else:
             raise ValueError("accepted missing v0.6.0 reviews")
     print("PASS reject missing v0.6.0 reviews (11 pending)", flush=True)
+
+
+def check_chemlib_v070():
+    upstream = ROOT / ".lake/packages/chemlib"
+    head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
+    frozen = audit.blob(ROOT, audit.CHEMLIB_V070_BASE, audit.REGISTRY)
+    blocks = audit.BLOCK.findall(frozen)
+    record, _, _ = audit.chemlib_v070_snapshot(ROOT, upstream)
+    encoded = yaml.safe_dump(record, sort_keys=False).encode()
+    watched = record["changed_watched_upstream_files"].copy()
+    del watched["Chemlib/Meta/Attributes.lean"]
+    for field, value in (
+        ("changed_watched_upstream_files", watched),
+        ("statement_fingerprints_after_sha256", "0" * 64),
+        ("upstream_to_commit", audit.CHEMLIB_V060_TO_COMMIT),
+        ("manifest_after_sha256", "0" * 64),
+    ):
+        replacement = yaml.safe_dump({**record, field: value}).encode()
+        try:
+            audit.check_chemlib_v070(ROOT, upstream, head, blocks + [replacement], offline=True)
+        except ValueError as error:
+            if str(error) != f"unbound v0.7.0 {field}":
+                raise
+        else:
+            raise ValueError(f"accepted tampered v0.7.0 {field}")
+        print(f"PASS reject tampered v0.7.0 {field}", flush=True)
+
+    try:
+        check_tail([encoded], {}, lambda _: (None, ""), first_block=audit.CHEMLIB_V070_HISTORY_LEN + 2)
+    except ValueError as error:
+        if str(error) != "expected catalog_entry at block 906":
+            raise
+    else:
+        raise ValueError("accepted duplicate v0.7.0 migration")
+    print("PASS reject duplicate migration block at #906", flush=True)
 
 
 def check_upgrade_watches():
@@ -778,6 +808,7 @@ def main():
         check_superseded_vote()
         check_chemlib_upgrade()
         check_chemlib_v060()
+        check_chemlib_v070()
         check_lineage_and_export(env)
         digest = prepare(root, env)
         check_static(root, env, digest)

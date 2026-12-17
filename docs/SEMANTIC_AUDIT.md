@@ -27,24 +27,24 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
 
 ## Coverage Summary
 
-At **`v0.6.0` upstream core pin** (evaluated at **`f26e8fd0c809edf9ede4f321904d073b1f3c6854`**, following the `v0.5.0` upstream core split [`SA-MIGRATION-v05`](#sa-migration-v05), the companion research split [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), the Stage 1B schema v2 freeze at `94e9ea7b`, the Stage 4 derivation-depth and premise hardening at `03d4faae`, the `chemlib@v0.5.1` upgrade [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051), and the `chemlib@v0.6.0` upgrade [`SA-MIGRATION-CHEMLIB-v060`](#sa-migration-chemlib-v060) with 11 post-upgrade dual-blind re-audits, and Stage 5 registration completeness & L1 deepening at `f26e8fd0` with 14 dual-blind audits), **`FormalChem/FormalChem`** holds **387** active `core_library` `proved` entries covering **7,897** registered declarations (**387 / 387 = 100.0%** audited and passing: **164** `verified_faithful` + **223** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`) and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim above.
+At **`v0.7.0` upstream core pin** (evaluated at **`12c287cc58a634ffd31b5329fe42074ba3699fed`**, following the `v0.5.0` upstream core split [`SA-MIGRATION-v05`](#sa-migration-v05), the companion research split [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), the Stage 1B schema v2 freeze at `94e9ea7b`, the Stage 4 derivation-depth and premise hardening at `03d4faae`, the `chemlib@v0.5.1` upgrade [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051), the `chemlib@v0.6.0` upgrade [`SA-MIGRATION-CHEMLIB-v060`](#sa-migration-chemlib-v060) with 11 post-upgrade dual-blind re-audits, Stage 5 registration completeness & L1 deepening at `f26e8fd0` with 14 dual-blind audits, and the zero-AST-drift `chemlib@v0.7.0` upgrade [`SA-MIGRATION-CHEMLIB-v070`](#sa-migration-chemlib-v070)), **`FormalChem/FormalChem`** holds **387** active `core_library` `proved` entries covering **7,897** registered declarations (**387 / 387 = 100.0%** audited and passing: **164** `verified_faithful` + **223** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`) and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim above.
 
-| Metric (`FormalChem/FormalChem`, post-split at `f26e8fd0c809edf9ede4f321904d073b1f3c6854`) | Count | Share | Notes |
+| Metric (`FormalChem/FormalChem`, post-split at `12c287cc58a634ffd31b5329fe42074ba3699fed`) | Count | Share | Notes |
 |---|---:|---:|---|
 | Platform `proved` catalog denominator | **387** | 100.0% | 387 `core_library` (`FormalChem/*`, 7,897 registered declarations) |
-| Platform `proved` entries audited (retained, non-stale at `f26e8fd0c809edf9ede4f321904d073b1f3c6854`) | **387** | **100.0%** | **387** passing + **0** `needs_revision` (**0** `stale`) |
+| Platform `proved` entries audited (retained, non-stale at `12c287cc58a634ffd31b5329fe42074ba3699fed`) | **387** | **100.0%** | **387** passing + **0** `needs_revision` (**0** `stale`) |
 | Registered declarations audited (387 retained entries) | **7,897** | **100.0%** | 7,897 `core_library`; 100% FQN-matched to `formalization.yaml` |
 | `current` passing (`verified_faithful` + `verified_with_caveats`) | **387** | **100.0%** of audited (100.0% of platform) | **164** `verified_faithful` + **223** `verified_with_caveats` (**49** active Schema v2 records) |
 | `needs_revision` (current, excluded from passing numerator) | **0** | **0.0%** of audited | **0** in `FormalChem/FormalChem` |
 | `pending` (remaining unaudited platform `proved` entries) | **0** | **0.0%** | **0** remaining unaudited entries across all 387 `core_library` modules |
 | `partial_scope` | **0** | 0.0% | None |
-| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (full transitive import closure, 7,897 canonical `Expr` AST fingerprints, schema v2 provenance, `SA-MIGRATION-CHEMLIB-v051` and `SA-MIGRATION-CHEMLIB-v060` cryptographic upstream-pin bindings with mandatory re-audit of all 11 locally modified / downstream / fingerprint-shifted entries; the remaining 56 entries whose transitive import closure touches the 21 hash-bound upstream files have unchanged local source and AST fingerprints, consistent with the `v0.5.1` precedent; and batched `map₁` kernel audit) |
-| Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls) at `v0.5.0` split (expanded to 134 proved entries / 2,456 decls across 144 modules in pinned `chemlib@v0.6.0`), excluded from platform numerator/denominator |
+| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (full transitive import closure, 7,897 canonical `Expr` AST fingerprints, schema v2 provenance, `SA-MIGRATION-CHEMLIB-v051`, `SA-MIGRATION-CHEMLIB-v060`, and `SA-MIGRATION-CHEMLIB-v070` cryptographic upstream-pin bindings with 0 local source or AST fingerprint changes across the `v0.7.0` bump and all 5 changed watched upstream files dual-blind audited in `chemlib@v0.7.0`; and batched `map₁` kernel audit) |
+| Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls) at `v0.5.0` split (expanded to 136 proved entries / 2,540 decls across 146 modules in pinned `chemlib@v0.7.0`), excluded from platform numerator/denominator |
 | Transferred to companion `FormalChem/FormalChem-Research` | **23** | **100.0%** passing | **23** audited research records (out of **31** transferred research entries; **8** `statement_audited` entries unaudited), frozen at `SA-MIGRATION-RESEARCH-v1` |
-| `superseded` historical records preserved verbatim | **363** | — | All 319 pre-`v0.5.0`, 793 pre-research-split, 846 `v0.5.1`, 877 pre-`chemlib@v0.5.1`, and 878 pre-`chemlib@v0.6.0` blocks preserved byte-for-byte verbatim |
-| Total appended YAML blocks in registry | **904** | — | 846 frozen `v0.5.1` blocks + 2 `db2cdd37` + 29 `03d4faae` schema v2 records (#847–#877) + `SA-MIGRATION-CHEMLIB-v051` (#878) + `SA-MIGRATION-CHEMLIB-v060` (#879) + 11 `7b7dcf99` schema v2 dual-blind records (#880–#890) + 14 `f26e8fd0` schema v2 dual-blind records (#891–#904) |
+| `superseded` historical records preserved verbatim | **363** | — | All 319 pre-`v0.5.0`, 793 pre-research-split, 846 `v0.5.1`, 877 pre-`chemlib@v0.5.1`, 878 pre-`chemlib@v0.6.0`, and 904 pre-`chemlib@v0.7.0` blocks preserved byte-for-byte verbatim |
+| Total appended YAML blocks in registry | **905** | — | 846 frozen `v0.5.1` blocks + 2 `db2cdd37` + 29 `03d4faae` schema v2 records (#847–#877) + `SA-MIGRATION-CHEMLIB-v051` (#878) + `SA-MIGRATION-CHEMLIB-v060` (#879) + 11 `7b7dcf99` schema v2 dual-blind records (#880–#890) + 14 `f26e8fd0` schema v2 dual-blind records (#891–#904) + `SA-MIGRATION-CHEMLIB-v070` (#905) |
 
-### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `f26e8fd0c809edf9ede4f321904d073b1f3c6854`)
+### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `12c287cc58a634ffd31b5329fe42074ba3699fed`)
 
 | Catalog Kind | Audited / Total Entries | Entry Coverage | Audited / Total Decls | Decl Coverage | `verified_faithful` | `verified_with_caveats` | `needs_revision` | Passing Rate (of Audited) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -56977,4 +56977,43 @@ audited_declarations:
 - FormalChem.SurfaceAndCatalysis.SabatierOptimum.symmetric_temperature_shift
 - FormalChem.SurfaceAndCatalysis.SabatierOptimum.optimal_enthalpy_temperature_deriv
 - FormalChem.SurfaceAndCatalysis.SabatierOptimum.concrete_volcano
+```
+
+### SA-MIGRATION-CHEMLIB-v070
+
+```yaml
+record_id: SA-MIGRATION-CHEMLIB-v070
+audit_kind: migration
+migration_commit: 12c287cc58a634ffd31b5329fe42074ba3699fed
+source_commit: 754be7d0638d19bb9f6783ce63a5b307a5926ac2
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.6.0
+upstream_from_commit: cf6637f064803613aa97284c0a5f6eecb193e7c9
+upstream_to_rev: v0.7.0
+upstream_to_tag_sha: fa0786bf54092810a5f248c22f598cec2b87c3b8
+upstream_to_commit: 6c7681a4f189d4ee58decb3c118b008a1606d736
+manifest_before_sha256: 948b5d6fc07eac1c3469561398b0e108a27a23ec6fb8951a0c5633667f0c28b8
+manifest_after_sha256: 499c3606c564edd3f5cf70de32699ebac428e9a61ab5c1874178dda5bcabab08
+statement_fingerprints_before_sha256: e016c5b7d3c3037fec4ab57e35801076948de2087db757beee14c42a4774a705
+statement_fingerprints_after_sha256: e016c5b7d3c3037fec4ab57e35801076948de2087db757beee14c42a4774a705
+changed_fingerprint_declarations: []
+changed_local_files: {}
+upstream_audit_sha256: b82446e8e9be78d5e1b4f2e678c178058ee8113163c3eaebc10daa8960fdedd0
+upstream_catalog_sha256: 035279c1d09a0bdd01575ec72d421dda576b518e81d3aa4c783a52e040a885a9
+changed_watched_upstream_files:
+  Chemlib/ChemicalEngineering/HenryLaw.lean:
+    before_sha256: f747e01e82c8f4dba4a584489ca701957ffbc2c3881af0523c3d94e417b55a3e
+    after_sha256: 6a5ada77ef0b30945117aa8aebb30952c62ab8c928a18bdbd74e69e92a9fcefb
+  Chemlib/Electrochemistry/ButlerVolmer.lean:
+    before_sha256: 49d6892b418cd139f1c3d0531f4e5ef8c3bce2eb117367be3d879ec25021c620
+    after_sha256: 55bc6301553f22af3550bc6fc5c02316ea00b90fdb9f52910e719418b54ef8db
+  Chemlib/Electrochemistry/NernstEquation.lean:
+    before_sha256: 390f739ab92b3f0ec43d436e75463d6775c57c90802ae8e33f2a930240e6cd94
+    after_sha256: 819bac0b3dd9118a19faf68d09c071827fe245f423e0aed3b7a63275f4ff1f1f
+  Chemlib/Foundations/Units.lean:
+    before_sha256: 9b931f5193dcc29dcdbda1ee6d123431b42701490f849b09d8387499d60da6a7
+    after_sha256: a9909f3176acb8f4514d989631929a8901894f6613d05670cf7f0e860c543fc6
+  Chemlib/Meta/Attributes.lean:
+    before_sha256: null
+    after_sha256: b1b1661dbd979b4c8fa43cb9c4c8427a02df886a43d09a230f5d79a58641b8d3
 ```

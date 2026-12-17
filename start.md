@@ -41,12 +41,12 @@ Everything below runs on your own machine with a public clone. No credential is 
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build FormalChem              # build the core library modules; pulls chemlib@v0.6.0 automatically
+lake build FormalChem              # build the core library modules; pulls chemlib@v0.7.0 automatically
 python3 -B scripts/check_repo.py   # catalog sync, import closure, axiom profile, public hygiene
 ```
 
-`FormalChem/chemlib@v0.6.0` is already published; `FormalChem/FormalChem:main` provides
-`FormalChem.*` and `lake build FormalChem` resolves `FormalChem/chemlib@v0.6.0` automatically
+`FormalChem/chemlib@v0.7.0` is already published; `FormalChem/FormalChem:main` provides
+`FormalChem.*` and `lake build FormalChem` resolves `FormalChem/chemlib@v0.7.0` automatically
 from its Git URL and tag, so you
 do not clone or configure the core library separately. `check_repo.py`
 needs Python 3 with `PyYAML` (`python3 -B -m pip install pyyaml`); it re-checks declarations in
@@ -100,10 +100,9 @@ These apply to every contribution, with no exceptions and no privileged shortcut
 - **File length.** Target ≤ 1,000 lines per file; 1,500 lines is a hard ceiling that the
   linter enforces on promotion into `chemlib`.
 - **Do not touch the protected zone.** The `CODEOWNERS`-governed paths — governance documents,
-  `scripts/`, `review/`, `roadmap/`, the `lakefile.toml`/`lake-manifest.json`/`lean-toolchain`,
-  the `lakefile.toml`/`lake-manifest.json`/`lean-toolchain`, and `scripts/statement_hashes.json`
-  — require a human maintainer. (Statement-hash-locked paper, conjecture and comparator files now
-  live in the companion repository `FormalChem/FormalChem-Research`.)
+  `scripts/`, `review/`, `roadmap/`, `lakefile.toml`/`lake-manifest.json`/`lean-toolchain`, and
+  `scripts/statement_hashes.json` — require a human maintainer. (Statement-hash-locked paper,
+  conjecture and comparator files now live in the companion repository `FormalChem/FormalChem-Research`.)
 
 ---
 
