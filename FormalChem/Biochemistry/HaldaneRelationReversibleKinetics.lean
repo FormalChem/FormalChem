@@ -1,3 +1,4 @@
+import Chemlib.Kinetics.DetailedBalance
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic
 import Chemlib.Kinetics.MassAction
@@ -231,6 +232,13 @@ theorem enzymeNetwork_enzyme_conservation (k₁ km₁ k₂ km₂ : ℝ) (x : Fin
   change (_ - _) + (_ - _) = 0
   ring
 
+private theorem microscopic_equilibriumRatio {k₁ km₁ k₂ km₂ Et : ℝ}
+    (h₁ : 0 < k₁) (hm₁ : 0 < km₁) (h₂ : 0 < k₂) (hm₂ : 0 < km₂) (hEt : 0 < Et) :
+    equilibriumRatio (microscopicVf k₂ Et) (microscopicVr km₁ Et)
+      (microscopicKs k₁ km₁ k₂) (microscopicKp km₁ k₂ km₂) = elementaryKeq k₁ km₁ k₂ km₂ := by
+  unfold equilibriumRatio microscopicVf microscopicVr microscopicKs microscopicKp elementaryKeq
+  field_simp [h₁.ne', hm₁.ne', hm₂.ne', hEt.ne', (add_pos hm₁ h₂).ne']
+
 /-- Channel detailed balance determines the microscopic and macroscopic equilibrium ratios. -/
 theorem enzymeNetwork_detailedBalance_forces_haldane {k₁ km₁ k₂ km₂ Et : ℝ} {x : Fin 4 → ℝ}
     (h₁ : 0 < k₁) (hm₁ : 0 < km₁) (h₂ : 0 < k₂) (hm₂ : 0 < km₂) (hEt : 0 < Et)
@@ -238,15 +246,21 @@ theorem enzymeNetwork_detailedBalance_forces_haldane {k₁ km₁ k₂ km₂ Et :
     x spP / x spS = elementaryKeq k₁ km₁ k₂ km₂ ∧
     x spP / x spS = equilibriumRatio (microscopicVf k₂ Et) (microscopicVr km₁ Et)
       (microscopicKs k₁ km₁ k₂) (microscopicKp km₁ k₂ km₂) := by
-  have hb₁ := (hdb.2.2 0).2.2
-  have hb₂ := (hdb.2.2 2).2.2
-  simp [enzymeNetwork, enzymeRates, enzymeRev, Chemlib.Kinetics.monomial, Fin.prod_univ_four,
-    ← mul_assoc] at hb₁ hb₂
-  rw [mul_right_comm km₂] at hb₂
-  rw [haldane_relation]
-  exact ⟨detailedBalance_forces_Keq h₁ hm₁ h₂ hm₂ (hdb.1 spS) (hdb.1 spP)
-    (hdb.1 spE).ne' (hdb.1 spES).ne' hb₁ hb₂,
-    haldane_necessary h₁ hm₁ h₂ hm₂ hEt (hdb.1 spS) (hdb.1 spE) hb₁ hb₂⟩
+  have hk : Chemlib.Kinetics.PosRates (enzymeRates k₁ km₁ k₂ km₂) := by
+    intro r
+    fin_cases r <;> assumption
+  -- Binding followed by release cancels both enzyme species, leaving S → P.
+  have hs := Chemlib.Kinetics.DetailedBalance.channelDetailedBalance_logRatio_sum
+    enzymeNetwork hdb hk ![1, 0, 1, 0]
+  simp [Fin.sum_univ_four, enzymeRates, enzymeRev, dotProduct,
+    Chemlib.Kinetics.ReactionNetwork.rxnVec, enzymeNetwork] at hs
+  rw [microscopic_equilibriumRatio h₁ hm₁ h₂ hm₂ hEt, and_self]
+  unfold elementaryKeq
+  apply Real.log_injOn_pos (Set.mem_Ioi.mpr (div_pos (hdb.1 spP) (hdb.1 spS)))
+    (Set.mem_Ioi.mpr (div_pos (mul_pos h₁ h₂) (mul_pos hm₁ hm₂)))
+  rw [Real.log_div (hdb.1 spP).ne' (hdb.1 spS).ne', ← div_mul_div_comm,
+    Real.log_mul (div_pos h₁ hm₁).ne' (div_pos h₂ hm₂).ne', hs, sub_eq_neg_add]
+  rfl
 
 /-- Eliminating free and bound enzyme from the complex QSSA yields the reversible rate law. -/
 theorem reversibleRate_of_massAction_qssa {k₁ km₁ k₂ km₂ Et : ℝ} {x : Fin 4 → ℝ}
@@ -265,13 +279,6 @@ theorem reversibleRate_of_massAction_qssa {k₁ km₁ k₂ km₂ Et : ℝ} {x : 
   simp only [denominator, microscopicVf, microscopicVr, microscopicKs, microscopicKp, div_div_eq_mul_div]
   field_simp [hs.ne']
   linear_combination -(k₂ + km₂ * x spP) * hqssa
-
-private theorem microscopic_equilibriumRatio {k₁ km₁ k₂ km₂ Et : ℝ}
-    (h₁ : 0 < k₁) (hm₁ : 0 < km₁) (h₂ : 0 < k₂) (hm₂ : 0 < km₂) (hEt : 0 < Et) :
-    equilibriumRatio (microscopicVf k₂ Et) (microscopicVr km₁ Et)
-      (microscopicKs k₁ km₁ k₂) (microscopicKp km₁ k₂ km₂) = elementaryKeq k₁ km₁ k₂ km₂ := by
-  unfold equilibriumRatio microscopicVf microscopicVr microscopicKs microscopicKp elementaryKeq
-  field_simp [h₁.ne', hm₁.ne', hm₂.ne', hEt.ne', (add_pos hm₁ h₂).ne']
 
 /-- Zero product flux at complex QSSA characterizes the elementary equilibrium constant. -/
 theorem haldane_of_zero_qssa_flux {k₁ km₁ k₂ km₂ Et : ℝ} {x : Fin 4 → ℝ}

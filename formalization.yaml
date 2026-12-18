@@ -4256,6 +4256,8 @@ entries:
           - FormalChem.Biochemistry.AllostericMWCModel.twoSite_convex_region_iff
           - FormalChem.Biochemistry.AllostericMWCModel.sigmoidal_counterexample
           - FormalChem.Biochemistry.AllostericMWCModel.modelAssumptions_nonempty
+          - FormalChem.Biochemistry.AllostericMWCModel.partition_eq_bindingPolynomial
+          - FormalChem.Biochemistry.AllostericMWCModel.saturation_eq_fractionalOccupancy
 
   - id: M4-W15-MetabolicControlAnalysis
     title: "Metabolic control analysis: summation and connectivity theorems"

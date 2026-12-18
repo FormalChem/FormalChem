@@ -1,3 +1,4 @@
+import Chemlib.Biochemistry.ProteinLigandBindingAdair
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -374,6 +375,43 @@ theorem modelAssumptions_bridge (m : ModelAssumptions) :
   exact ⟨hpos, hlt, (hillSlope_gt_one_iff m.k m.affinity_nonneg m.ratio_pos.le m.activity_pos).2
     ⟨m.other_site, m.ratio_pos, m.affinities_differ⟩,
     (hillSlope_bounds m.k m.affinity_nonneg m.ratio_pos.le m.activity_pos).2⟩
+
+open Chemlib.Biochemistry.ProteinLigandBindingAdair
+
+/-- Each occupancy class combines the relaxed and tense binomial weights.
+The two conformations share a single equilibrium weight L for the whole protein. -/
+theorem partition_eq_bindingPolynomial (n : ℕ) (c L a : ℝ) :
+    partition n c L a =
+      bindingPolynomial n (fun i => (n.choose i : ℝ) * (1 + L * c ^ i)) a := by
+  unfold partition
+  rw [show (1 + a) ^ n = bindingPolynomial n (independentCoefficients n 1) a by
+        rw [independent_bindingPolynomial, one_mul],
+    ← independent_bindingPolynomial, bindingPolynomial_expansion, bindingPolynomial_expansion,
+    bindingPolynomial_expansion, Finset.mul_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp only [independentCoefficients, one_pow]
+  ring
+
+/-- MWC saturation is Adair fractional occupancy for the combined two-state weights,
+including at zero activity where the first moment vanishes. -/
+theorem saturation_eq_fractionalOccupancy (n : ℕ) (c L a : ℝ) :
+    saturation n c L a =
+      fractionalOccupancy n (fun i => (n.choose i : ℝ) * (1 + L * c ^ i)) a := by
+  let β := fun i => (n.choose i : ℝ) * (1 + L * c ^ i)
+  have hp : partition n c L = bindingPolynomial n β :=
+    funext (partition_eq_bindingPolynomial n c L)
+  unfold saturation fractionalOccupancy meanOccupancy
+  rw [hp, ← div_mul_eq_div_div, mul_comm (n : ℝ)]
+  by_cases ha : a = 0
+  · subst a
+    have hz : firstMomentSum n β 0 = 0 := by
+      unfold firstMomentSum weightedSum
+      apply Finset.sum_eq_zero
+      intro i _
+      cases i <;> simp
+    rw [zero_mul, hz]
+  · rw [(bindingPolynomial_hasDerivAt_firstMoment n β ha).deriv, mul_div_cancel₀ _ ha]
 
 end
 end FormalChem.Biochemistry.AllostericMWCModel

@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Biochemistry:begin -->
-24 proved entries; 391 kernel-verified theorems in the `Biochemistry` namespace.
+24 proved entries; 393 kernel-verified theorems in the `Biochemistry` namespace.
 <!-- generated:domain-summary:Biochemistry:end -->
 
 <!-- generated:domain-table:Biochemistry:begin -->
@@ -25,7 +25,7 @@
 | `M4-W11-EnzymeTemperatureOptimum` | `FormalChem/Biochemistry/EnzymeTemperatureOptimum.lean` | 16 | 0 | Enzyme temperature optima from Arrhenius activation and thermal inactivation |
 | `M4-W11-PhotosyntheticQuantumRequirement` | `FormalChem/Biochemistry/PhotosyntheticQuantumRequirement.lean` | 16 | 0 | Z-scheme stoichiometry and the thermodynamic photon requirement of photosynthesis |
 | `M4-W11-PHRateProfile` | `FormalChem/Biochemistry/PHRateProfile.lean` | 16 | 0 | pH-rate profiles and active-site ionisation |
-| `M4-W15-AllostericMWCModel` | `FormalChem/Biochemistry/AllostericMWCModel.lean` | 15 | 0 | The Monod-Wyman-Changeux two-state allosteric model |
+| `M4-W15-AllostericMWCModel` | `FormalChem/Biochemistry/AllostericMWCModel.lean` | 17 | 0 | The Monod-Wyman-Changeux two-state allosteric model |
 | `M4-W15-MetabolicControlAnalysis` | `FormalChem/Biochemistry/MetabolicControlAnalysis.lean` | 15 | 0 | Metabolic control analysis: summation and connectivity theorems |
 | `M4-W15-MembranePotentialGHK` | `FormalChem/Biochemistry/MembranePotentialGHK.lean` | 16 | 0 | Electrochemical potentials and the Goldman-Hodgkin-Katz equation |
 | `M4-W15-ZeroOrderUltrasensitivity` | `FormalChem/Biochemistry/ZeroOrderUltrasensitivity.lean` | 15 | 0 | Zero-order ultrasensitivity in covalent modification cycles |

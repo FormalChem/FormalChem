@@ -2,6 +2,9 @@
 
 <!-- Concise summary of what this PR adds or changes, and why. -->
 
+<!--formalchem-target:v1 {"repo":"FormalChem/FormalChem","kind":"module","target":"FormalChem/<Domain>/<Module>.lean"}-->
+<!-- Replace kind with one of: module, audit, doc, governance, tooling, roadmap, task; set target to the changed path or entry ID. -->
+
 Closes #
 <!-- Optional: related roadmap topic, e.g., roadmap/<Domain>/<Topic>/README.md -->
 
@@ -21,11 +24,14 @@ Select all that apply:
 
 ## Build, Verification & Integrity Checklist
 
-Aligned with [`start.md`](https://github.com/FormalChem/FormalChem/blob/main/start.md), [`CONTRIBUTING.md`](https://github.com/FormalChem/FormalChem/blob/main/CONTRIBUTING.md), [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/SEMANTIC_AUDIT.md), and [`docs/AI-POLICY.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/AI-POLICY.md):
+Aligned with [`start.md`](https://github.com/FormalChem/FormalChem/blob/main/start.md), [`CONTRIBUTING.md`](https://github.com/FormalChem/FormalChem/blob/main/CONTRIBUTING.md), [`COORDINATION.md`](https://github.com/FormalChem/FormalChem/blob/main/COORDINATION.md), [`docs/SEMANTIC_AUDIT.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/SEMANTIC_AUDIT.md), and [`docs/AI-POLICY.md`](https://github.com/FormalChem/FormalChem/blob/main/docs/AI-POLICY.md):
 
+- [ ] `lake build` passes locally (or `Lean CI / verify` is green).
+- [ ] `python3 -B scripts/check_repo.py` passes with kernel axiom verification enabled (no `--skip-axioms`).
+- [ ] Protected paths confirmed: this PR does not bypass maintainer review on `formalchem.toml` `protected_paths` (`GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, `roadmap/**`, `review/**`, `.github/**`, `scripts/**`, `start.md`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, statement hash locks).
+- [ ] Push used `--force-with-lease=<branch>:<observed_oid>` where rewriting was necessary; any claimed task lease in `FormalChem/formalchem-claims` is renewed or released per [`COORDINATION.md`](https://github.com/FormalChem/FormalChem/blob/main/COORDINATION.md).
 - [ ] `bash scripts/build_all.sh` passes with zero warnings or errors (verified locally or via passing `Lean CI / verify`).
 - [ ] `python3 -B scripts/docs_build.py --check` passes (generated documentation blocks match `formalization.yaml` and are never hand-edited).
-- [ ] `python3 -B scripts/check_repo.py` passes with kernel axiom verification enabled (no `--skip-axioms`).
 - [ ] Clean-room self-review completed using `python3 -B scripts/run_review.py --base <base-ref>` (generates the Stage 1 blocking prompt by default; pass `--stage 2` for Stage 2 advisory angles, and `--base origin/main`, `upstream/main`, or `HEAD^` as appropriate) and actually executing the review against the diff. Self-review is a pre-PR check and does not replace independent repository review.
 - [ ] Zero forbidden constructs and scoped axiom profiles: no `sorry`, `admit`, unauthorized `axiom`, `unsafe`, `implemented_by`, `native_decide`, `import all`, `@[csimp]`, or `@[extern]`. Every registered `proved` declaration inspects as `standard_only` (`propext`, `Classical.choice`, `Quot.sound`); `statement_audited` entries carry `axioms: pending_proof` in `formalization.yaml` and are verified for declaration existence and defining module.
 - [ ] `formalization.yaml` is updated where applicable, with `verified_declarations` (for `proved`) or `audited_declarations` (for `statement_audited`) naming declarations defined in the entry's own `path` (or `proof_path` when statements and proofs are split), and derived index tables (`docs/PROOFS.md`, `docs/STATEMENTS.md`, `docs/ASSUMPTION_LEDGER.md`) are regenerated via `scripts/docs_build.py`.

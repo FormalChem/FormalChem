@@ -1,3 +1,4 @@
+import Chemlib.NuclearAndRadiochemistry.RadiationAttenuation
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -105,20 +106,8 @@ def HomogeneousRemoval (transmission : ℝ → ℝ) (mu : ℝ) : Prop :=
 theorem transmission_of_removal {transmission : ℝ → ℝ} {mu x : ℝ}
     (removal : HomogeneousRemoval transmission mu) (hx : 0 ≤ x) :
     transmission x = Real.exp (-(mu * x)) := by
-  let f := fun y => transmission y * Real.exp (mu * y)
-  have hd (y : ℝ) (hy : y ∈ Set.Ici 0) : HasDerivWithinAt f 0 (Set.Ici 0) y := by
-    have he : HasDerivAt (fun z : ℝ => Real.exp (mu * z)) (Real.exp (mu * y) * mu) y := by
-      simpa using ((hasDerivAt_id y).const_mul mu).exp
-    convert (removal.2 y hy).mul he.hasDerivWithinAt using 1
-    ring
-  have bound := (convex_Ici (0 : ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le
-    hd (fun _ _ => le_refl ‖(0 : ℝ)‖)
-    (show (0 : ℝ) ∈ Set.Ici 0 from le_refl (0 : ℝ)) (show x ∈ Set.Ici 0 from hx)
-  have heq : f x = f 0 := sub_eq_zero.mp (norm_le_zero_iff.mp (by simpa using bound))
-  have hone : transmission x * Real.exp (mu * x) = 1 := by
-    simpa [f, removal.1] using heq
-  rw [Real.exp_neg, ← one_div]
-  exact (eq_div_iff (Real.exp_pos _).ne').2 hone
+  exact Chemlib.NuclearAndRadiochemistry.RadiationAttenuation.normalized_intensity_eq_exp_of_within
+    removal.1 removal.2 hx
 
 theorem transmission_bounds {transmission : ℝ → ℝ} {mu x : ℝ}
     (removal : HomogeneousRemoval transmission mu) (hmu : 0 ≤ mu) (hx : 0 ≤ x) :
