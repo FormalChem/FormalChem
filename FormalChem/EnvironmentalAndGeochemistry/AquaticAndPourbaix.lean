@@ -1,3 +1,6 @@
+import Chemlib.Thermodynamics.ChemicalPotential
+import Chemlib.Electrochemistry.ElectrochemicalPotential
+import Chemlib.Electrochemistry.NernstEquation
 import Mathlib.Analysis.Convex.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -13,24 +16,28 @@ import Mathlib.Tactic.Positivity
 
 ## ModelAssumptions
 
-The coordinates are electrode potential (Eh) and pH, in that order. At fixed oxidation
-and coordination states each species has affine free energy. Intercepts include fixed
-activity corrections. Equilibrium selects the global minimum over a finite nonempty
-species family and ignores kinetic metastability. A predominance domain may be empty
-or unbounded. Domains overlap exactly where species share the global minimum.
-
-At unit activities the hydrogen and oxygen boundaries have the same Nernst slope
-`−R T ln(10) / F` (about −0.0592 V per pH unit at 25 °C). The oxygen standard
-potential exceeds the hydrogen standard potential.
-
-For a closed dilute carbonate system with unit activity coefficients, take positive
-dissociation constants (physically K₁ > K₂), hydrogen concentration h and total
-inorganic carbon concentration C_T. In standard concentration units h = 10^(−pH).
-The carbonate alkalinity is Alk_C = C_T(α₁ + 2α₂): the Bjerrum fractions are
-dimensionless and bicarbonate and carbonate contribute one and two equivalents per
-mole. This gives equivalents per volume; the extra factor h in the original task
-would introduce another concentration factor. The Revelle derivative follows the
-curve of fixed positive carbonate alkalinity L, with C = C_T and S = [CO₂*] = C α₀.
+- **Dimensions and positivity**: Activities are positive and dimensionless. With molar energies, R
+  in J/(mol·K), T in K and F in C/mol, potentials are in volts. Physical R, T and F are positive.
+- **Model choices**: The coordinates are electrode potential (Eh) and pH, in that order. At fixed
+  oxidation and coordination states each species has affine free energy. Intercepts include fixed
+  activity corrections. Equilibrium selects the global minimum over a finite nonempty species
+  family and ignores kinetic metastability. A predominance domain may be empty or unbounded.
+  Domains overlap exactly where species share the global minimum.
+- **Validity window**: At unit gas and water activities the hydrogen and oxygen boundaries have
+  the same Nernst slope `−R T ln(10) / F` (about −0.0592 V per pH unit at 25 °C). Each
+  half-reaction consumes one proton per electron. Fixed contributions enter the effective standard
+  potentials, with oxygen above hydrogen. For a closed dilute carbonate system with unit activity
+  coefficients, take positive dissociation constants (physically K₁ > K₂), hydrogen concentration
+  h and total inorganic carbon concentration C_T. In standard concentration units h = 10^(−pH).
+  The carbonate alkalinity is Alk_C = C_T(α₁ + 2α₂): the Bjerrum fractions are dimensionless and
+  bicarbonate and carbonate contribute one and two equivalents per mole. Alkalinity therefore has
+  units of equivalents per volume. The Revelle derivative follows the curve of fixed positive
+  carbonate alkalinity L, with C = C_T and S = [CO₂*] = C α₀.
+- **Failure modes**: Variable activity coefficients change the concentration laws. Gas exchange
+  breaks the closed carbon balance. Equal energies alone do not imply global predominance.
+- **Prerequisite structure**: Ideal chemical potentials and electron electrochemical balance give
+  the affine energy and water lines. Two mass-action equations and carbon conservation determine
+  the Bjerrum fractions. No additional assumption structure is required.
 -/
 
 namespace FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix
@@ -304,6 +311,107 @@ theorem revelle_gt_one (hk : 0 < K1) (hj : 0 < K2) (hh : 0 < h) :
     1 < revelleFactor K1 K2 h := by
   rw [revelleFactor_eq_closed, lt_add_iff_pos_right]
   positivity
+
+open Chemlib.Thermodynamics Chemlib.Electrochemistry
+
+theorem proton_chemicalPotential_pH (muH0 R T pH : ℝ) :
+    ChemicalPotential.chemicalPotential muH0 R T ((10 : ℝ) ^ (-pH)) =
+      muH0 - R * T * Real.log 10 * pH := by
+  rw [ChemicalPotential.chemicalPotential, Real.log_rpow (by norm_num : (0 : ℝ) < 10)]
+  ring
+
+theorem pourbaixG_of_electrochem_reaction
+    {muProd0 muReact0 muH0 R T aProd aReact n m F muE phiAlpha phiBeta pH : ℝ}
+    (hProd : 0 < aProd) (hReact : 0 < aReact) :
+    (ChemicalPotential.chemicalPotential muProd0 R T aProd -
+      ChemicalPotential.chemicalPotential muReact0 R T aReact -
+      m * ChemicalPotential.chemicalPotential muH0 R T ((10 : ℝ) ^ (-pH))) +
+      n * (ElectrochemicalPotential.electrochem muE (-1) F phiAlpha -
+        ElectrochemicalPotential.electrochem muE (-1) F phiBeta) =
+    pourbaixG ((muProd0 - muReact0 - m * muH0) + R * T * Real.log (aProd / aReact))
+      (n * F) (m * (R * T * Real.log 10)) (phiBeta - phiAlpha, pH) := by
+  rw [proton_chemicalPotential_pH, Real.log_div hProd.ne' hReact.ne']
+  unfold ChemicalPotential.chemicalPotential ElectrochemicalPotential.electrochem pourbaixG
+  dsimp
+  ring
+
+theorem waterBoundary_of_electrochem_balance
+    {R T F muH0 muE phiAlpha phiBeta pH : ℝ} {n : ℕ+} (hF : F ≠ 0)
+    (hbal : NernstEquation.reactionGibbs (fun _ : Unit => -((n : ℕ) : ℤ))
+        (fun _ => ChemicalPotential.chemicalPotential muH0 R T ((10 : ℝ) ^ (-pH))) +
+      ((n : ℕ) : ℝ) * (ElectrochemicalPotential.electrochem muE (-1) F phiAlpha -
+        ElectrochemicalPotential.electrochem muE (-1) F phiBeta) = 0) :
+    phiBeta - phiAlpha = EH2
+      (NernstEquation.cellPotentialOfGibbs
+        (NernstEquation.standardReactionGibbs (fun _ : Unit => -((n : ℕ) : ℤ)) (fun _ => muH0))
+        (n : ℕ) F)
+      (R * T * Real.log 10 / F) pH := by
+  have hn : ((n : ℕ) : ℝ) ≠ 0 := by exact_mod_cast n.pos.ne'
+  have ha : ∀ _ : Unit, 0 < (10 : ℝ) ^ (-pH) :=
+    fun _ => Real.rpow_pos_of_pos (by norm_num) _
+  rw [NernstEquation.nernst_of_ideal_electrochem_balance
+    (mu0 := fun _ : Unit => muH0) (a := fun _ => (10 : ℝ) ^ (-pH)) ha
+    (mul_ne_zero hn hF) hbal, NernstEquation.nernst, EH2,
+    ChemicalPotential.log_reactionQuotientInt _ _ ha]
+  simp only [Fintype.sum_unique, Int.cast_neg, Int.cast_natCast,
+    Real.log_rpow (by norm_num : (0 : ℝ) < 10)]
+  congr 1
+  field_simp
+
+theorem waterBoundary_EO2_of_electrochem_balance
+    {R T F muH0 muE phiAlpha phiBeta pH : ℝ} {n : ℕ+} (hF : F ≠ 0)
+    (hbal : NernstEquation.reactionGibbs (fun _ : Unit => -((n : ℕ) : ℤ))
+        (fun _ => ChemicalPotential.chemicalPotential muH0 R T ((10 : ℝ) ^ (-pH))) +
+      ((n : ℕ) : ℝ) * (ElectrochemicalPotential.electrochem muE (-1) F phiAlpha -
+        ElectrochemicalPotential.electrochem muE (-1) F phiBeta) = 0) :
+    phiBeta - phiAlpha = EO2
+      (NernstEquation.cellPotentialOfGibbs
+        (NernstEquation.standardReactionGibbs (fun _ : Unit => -((n : ℕ) : ℤ)) (fun _ => muH0))
+        (n : ℕ) F)
+      (R * T * Real.log 10 / F) pH := by
+  exact waterBoundary_of_electrochem_balance (n := n) (muH0 := muH0)
+    (R := R) (T := T) (pH := pH) (muE := muE) hF hbal
+
+theorem predominance_boundary_of_equal_gibbs
+    {a₁ a₂ b₁ b₂ c₁ c₂ E pH : ℝ} (hb : b₁ ≠ b₂)
+    (heq : pourbaixG a₁ b₁ c₁ (E, pH) = pourbaixG a₂ b₂ c₂ (E, pH)) :
+    E = (a₂ - a₁) / (b₁ - b₂) - ((c₁ - c₂) / (b₁ - b₂)) * pH := by
+  have hd := sub_ne_zero.mpr hb
+  simp only [pourbaixG] at heq
+  field_simp
+  linear_combination heq
+
+theorem bjerrum_of_dissociation_equilibria
+    {K1 K2 h co2 bicarb carb CT : ℝ} (hk1 : 0 < K1) (hk2 : 0 < K2) (hh : 0 < h)
+    (h1 : h * bicarb = K1 * co2) (h2 : h * carb = K2 * bicarb)
+    (hbal : co2 + bicarb + carb = CT) :
+    co2 = CT * alpha0 K1 K2 h ∧ bicarb = CT * alpha1 K1 K2 h ∧ carb = CT * alpha2 K1 K2 h := by
+  have hd := (denom_pos hk1 hk2 hh).ne'
+  have hc : co2 = CT * alpha0 K1 K2 h := by
+    rw [alpha0, ← mul_div_assoc, eq_div_iff hd]
+    unfold carbDenom
+    linear_combination h ^ 2 * hbal - (h + K2) * h1 - h * h2
+  have hb : bicarb = CT * alpha1 K1 K2 h := by
+    apply mul_left_cancel₀ hh.ne'
+    rw [h1, hc, alpha0, alpha1]
+    ring
+  refine ⟨hc, hb, mul_left_cancel₀ hh.ne' ?_⟩
+  rw [h2, hb, alpha1, alpha2]
+  ring
+
+theorem dissociation_of_chemicalPotential_eq
+    {muCO2 muH muBicarb R T h co2 bicarb : ℝ}
+    (hR : 0 < R) (hT : 0 < T) (hh : 0 < h) (hco2 : 0 < co2) (hb : 0 < bicarb)
+    (heq : ChemicalPotential.chemicalPotential muCO2 R T co2 =
+      ChemicalPotential.chemicalPotential muH R T h +
+        ChemicalPotential.chemicalPotential muBicarb R T bicarb) :
+    h * bicarb = Real.exp ((muCO2 - muH - muBicarb) / (R * T)) * co2 := by
+  unfold ChemicalPotential.chemicalPotential at heq
+  have he : (muCO2 - muH - muBicarb) / (R * T) = Real.log (h * bicarb / co2) := by
+    rw [Real.log_div (mul_pos hh hb).ne' hco2.ne', Real.log_mul hh.ne' hb.ne',
+      div_eq_iff (mul_pos hR hT).ne']
+    linear_combination heq
+  rw [he, Real.exp_log (div_pos (mul_pos hh hb) hco2), div_mul_cancel₀ _ hco2.ne']
 
 end
 end FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix

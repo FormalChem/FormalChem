@@ -1,4 +1,7 @@
+import Chemlib.Kinetics.FirstOrderRateLaws
+import FormalChem.Electrochemistry.FaradayLaws
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic
 
 /-!
@@ -11,6 +14,25 @@ current in the same direction can give positive bias.
 
 Reference: Bard and Faulkner, Electrochemical Methods: Fundamentals and
 Applications, 2nd ed. (2001), Ch. 1.
+
+## ModelAssumptions
+
+- **Dimensions and positivity**: The electron count `z` is dimensionless. The ideal run
+  assumes positive `z`, Faraday constant `F` (C·mol⁻¹) and initial amount `n` (mol).
+  Integrating current (A) over time (s) gives charge (C).
+- **Model choices**: Both currents are interval integrable. The ideal run assumes
+  exhaustive analyte charge and zero net background charge. The separate kinetic
+  model takes the remaining amount to satisfy `n′ = -k n` and sets `I = -z F n′`.
+- **Validity window**: Physical elapsed times are nonnegative. The finite-time balance
+  holds for any real endpoint and constant rate coefficient `k` (s⁻¹). For positive
+  `k` and positive initial amount, first-order depletion reaches completion only
+  in the limit as time tends to infinity.
+- **Failure modes**: Residual analyte reduces the charge by `z F n(T)`. A positive
+  net background charge raises the inferred amount by that charge divided by `z F`.
+  A zero rate leaves the initial amount unchanged.
+- **Prerequisite structure**: `ModelAssumptions` has seven local fields and no parent.
+  The kinetic results use `FirstOrderRateLaws.IsSolution` and the current balance.
+  The reaction extent formula uses `FaradayLaws.ModelAssumptions`.
 -/
 
 namespace FormalChem.AnalyticalChemistry.CoulometricAnalysis
@@ -80,6 +102,51 @@ theorem potentiostatic_amount_limit (z : ℕ) (F initial : ℝ) (hp : 0 < rate) 
     Tendsto (fun t => apparentAmount z F (charge (potentiostaticCurrent initial rate) t))
       atTop (𝓝 ((initial / rate) / ((z : ℝ) * F))) :=
   (potentiostatic_charge_limit initial hp).div_const _
+
+theorem potentiostaticCurrent_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k : ℝ}
+    (hode : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution k n)
+    (I : ℝ → ℝ) (hcur : ∀ t, I t = (z : ℝ) * F * (-deriv n t)) (t : ℝ) :
+    I t = potentiostaticCurrent ((z : ℝ) * F * k * n 0) k t := by
+  rw [hcur, (hode t).deriv, Chemlib.Kinetics.FirstOrderRateLaws.integrated_rate_law hode t,
+    potentiostaticCurrent]
+  ring
+
+theorem finiteTime_charge_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k T : ℝ}
+    (hode : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution k n)
+    (I : ℝ → ℝ) (hcur : ∀ t, I t = (z : ℝ) * F * (-deriv n t)) :
+    charge I T = faradayCharge z F (n 0 - n T) := by
+  have hn : Continuous n := continuous_iff_continuousAt.mpr fun t => (hode t).continuousAt
+  have hd : Continuous (deriv n) := by
+    rw [show deriv n = fun t => -k * n t from funext fun t => (hode t).deriv]
+    exact continuous_const.mul hn
+  rw [charge, funext hcur, intervalIntegral.integral_const_mul, intervalIntegral.integral_neg,
+    intervalIntegral.integral_deriv_eq_sub (fun t _ => (hode t).differentiableAt)
+      (hd.intervalIntegrable 0 T), neg_sub, faradayCharge]
+
+theorem exhaustive_charge_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k : ℝ}
+    (hk : 0 < k) (hode : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution k n)
+    (I : ℝ → ℝ) (hcur : ∀ t, I t = (z : ℝ) * F * (-deriv n t)) :
+    Tendsto (charge I) atTop (𝓝 (faradayCharge z F (n 0))) := by
+  have decay := Chemlib.Kinetics.FirstOrderRateLaws.concentration_tendsto_zero hode hk
+  rw [show charge I = fun T => faradayCharge z F (n 0 - n T) from
+    funext fun _ => finiteTime_charge_of_depletion_ode hode I hcur]
+  simpa only [faradayCharge, sub_zero] using
+    ((tendsto_const_nhds (x := n 0)).sub decay).const_mul ((z : ℝ) * F)
+
+theorem exhaustive_amount_of_depletion_ode {n : ℝ → ℝ} {z : ℕ} {F k : ℝ}
+    (hz : 0 < z) (hF : 0 < F) (hk : 0 < k)
+    (hode : Chemlib.Kinetics.FirstOrderRateLaws.IsSolution k n)
+    (I : ℝ → ℝ) (hcur : ∀ t, I t = (z : ℝ) * F * (-deriv n t)) :
+    Tendsto (fun T => apparentAmount z F (charge I T)) atTop (𝓝 (n 0)) := by
+  have h := (exhaustive_charge_of_depletion_ode hk hode I hcur).div_const ((z : ℝ) * F)
+  rwa [show faradayCharge z F (n 0) / ((z : ℝ) * F) = n 0 from
+    (faraday_amount_iff hz hF).2 rfl] at h
+
+theorem faradayCharge_of_faradayLaws {z : ℕ} {M T : ℝ} {I : ℝ → ℝ}
+    (run : FormalChem.Electrochemistry.FaradayLaws.ModelAssumptions z M I 0 T) :
+    charge I T = faradayCharge z Chemlib.Foundations.Units.faradayConstant.value
+      (FormalChem.Electrochemistry.FaradayLaws.extent run.productRate 0 T) :=
+  FormalChem.Electrochemistry.FaradayLaws.charge_eq_faraday_mul_extent run
 
 variable {analyte background : ℝ → ℝ}
 

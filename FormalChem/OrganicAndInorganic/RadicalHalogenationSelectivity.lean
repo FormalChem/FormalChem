@@ -2,6 +2,7 @@ import Chemlib.Foundations.Premises
 import Chemlib.Kinetics.ArrheniusLaw
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Radical halogenation at competing C-H sites
@@ -11,13 +12,14 @@ barrier interpolates between a common early barrier and a late barrier shifted b
 bond dissociation energy. The intercept absorbs the reference energy. Both energies use molar R*T units.
 
 Each abstraction yields one product at fixed site abundance and common integrated radical exposure.
+
 ## ModelAssumptions
 
-- **Dimensions and positivity**: Inherited `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`) and `T` (`K`, `T_pos : 0 < T`); `chlorine` and `bromine` carry positive Arrhenius prefactors (`chlorine_pos`, `bromine_pos`, rate-constant units such as `m³·mol⁻¹·s⁻¹` or `s⁻¹`) and molar intercepts (`J·mol⁻¹`). Dimensionless Hammond sensitivities `alphaCl`, `alphaBr` satisfy `alphaCl_pos : 0 < alphaCl`, `alpha_lt : alphaCl < alphaBr`, and `alphaBr_lt_one : alphaBr < 1`, and molar C–H bond dissociation energies `primary`, `secondary`, `tertiary` (`J·mol⁻¹`) satisfy `tertiary_lt` and `secondary_lt`.
-- **Model choices**: Within each halogen series, competing C–H sites share one Arrhenius prefactor and early-barrier intercept (`Halogen`, `siteRate`), while `barrier` interpolates linearly with bond dissociation energy. Bulk product yields (`amount`) assume mass action under a common integrated radical exposure and omit steric, polar, diffusion, and chain-termination effects.
-- **Validity window**: Interior transition-state sensitivity `0 < alpha < 1` with positive thermal scale `R * T` and ordered bond energies `tertiary < secondary < primary`; the endpoint limits are `selectivity_limit_zero` (`alpha → 0`) and `selectivity_limit_one` (`alpha → 1`), with strict interior bracketing in `selectivity_bounds`.
-- **Failure modes**: Dropping `alpha_lt` or the bond-energy ordering breaks `bromination_more_selective` and `modelAssumptions_bridge`, and violating `0 < alpha < 1` breaks `partial_barrier_shift` and `selectivity_bounds`. Even without sensitivity or bond-energy ordering, `selectivity_eq_exp`, `hammond_log`, and `hammond_log10` still hold for positive prefactor. Bulk product odds also require a positive reference yield.
-- **Prerequisite structure**: `ModelAssumptions` (14 local fields; `extends ThermalState`).
+- **Dimensions and positivity**: In the rate equations, `T` denotes elapsed time (s), `temp` denotes temperature (K), and integrated radical concentration has units of mol·s·m⁻³. Inherited `R` (`J·mol⁻¹·K⁻¹`, `R_pos : 0 < R`) and `T` (`K`, `T_pos : 0 < T`); `chlorine` and `bromine` carry positive Arrhenius prefactors (`chlorine_pos`, `bromine_pos`, rate-constant units such as `m³·mol⁻¹·s⁻¹` or `s⁻¹`) and molar intercepts (`J·mol⁻¹`). Dimensionless Hammond sensitivities `alphaCl`, `alphaBr` satisfy `alphaCl_pos : 0 < alphaCl`, `alpha_lt : alphaCl < alphaBr`, and `alphaBr_lt_one : alphaBr < 1`, and molar C–H bond dissociation energies `primary`, `secondary`, `tertiary` (`J·mol⁻¹`) satisfy `tertiary_lt` and `secondary_lt`.
+- **Model choices**: Within each halogen series, competing C–H sites share one Arrhenius prefactor and early-barrier intercept (`Halogen`, `siteRate`), while `barrier` interpolates linearly with bond dissociation energy. The parallel channels start at zero and obey P′ = s k rad(t) for fixed site abundance s and rate constant k. Bulk product yields (`amount`) assume mass action under a common integrated radical exposure and omit steric, polar, diffusion, and chain-termination effects.
+- **Validity window**: The radical concentration is continuous and nonnegative over a positive duration, with positive concentration somewhere. For fixed positive sensitivity and ordered bonds, per-site enrichment decreases with temperature and tends to one at high temperature. Interior transition-state sensitivity `0 < alpha < 1` with positive thermal scale `R * T` and ordered bond energies `tertiary < secondary < primary`; the endpoint limits are `selectivity_limit_zero` (`alpha → 0`) and `selectivity_limit_one` (`alpha → 1`), with strict interior bracketing in `selectivity_bounds`.
+- **Failure modes**: Dropping `alpha_lt` or the bond-energy ordering breaks `bromination_more_selective` and `modelAssumptions_bridge`, and violating `0 < alpha < 1` breaks `partial_barrier_shift` and `selectivity_bounds`. Even without sensitivity or bond-energy ordering, `selectivity_eq_exp`, `hammond_log`, and `hammond_log10` still hold for positive prefactor. Bulk product odds require positive integrated exposure and an active reference channel. Site depletion or unequal exposure invalidates the common-factor cancellation.
+- **Prerequisite structure**: `ModelAssumptions` (14 local fields; `extends ThermalState`). The rate equations and exposure conditions are explicit theorem hypotheses.
 -/
 
 namespace FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity
@@ -98,6 +100,61 @@ theorem product_ratio_eq_weighted_exp {h : Halogen} (hp : 0 < h.prefactor)
   rw [product_ratio_with_sites he (mul_nonneg he.le (mul_nonneg hs (rate_pos hp _ _ _ _).le))
     (mul_pos he (mul_pos ht (rate_pos hp _ _ _ _)))]
   exact congrArg ((s / t) * ·) (selectivity_eq_exp hp alpha R T b d)
+
+/-- Integrating one channel gives its yield at the common radical exposure. -/
+theorem yield_eq_amount_of_parallel_ode {P rad : ℝ → ℝ} {s k T : ℝ} (hT : 0 ≤ T)
+    (hP0 : P 0 = 0) (hrad : ContinuousOn rad (Set.Icc 0 T))
+    (hode : ∀ t ∈ Set.Icc 0 T, HasDerivAt P (s * k * rad t) t) :
+    P T = amount (∫ t in 0..T, rad t) s k := by
+  have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt (f := P)
+    (a := 0) (b := T) (by rwa [Set.uIcc_of_le hT])
+    ((hrad.intervalIntegrable_of_Icc hT).const_mul (s * k))
+  rw [intervalIntegral.integral_const_mul, hP0, sub_zero, mul_comm] at hi
+  exact hi.symm
+
+/-- The common exposure cancels between two parallel channels. -/
+theorem selectivity_of_parallel_ode {P₁ P₂ rad : ℝ → ℝ} {s₁ s₂ k₁ k₂ T : ℝ}
+    (hT : 0 < T) (hP₁0 : P₁ 0 = 0) (hP₂0 : P₂ 0 = 0)
+    (hrad : ContinuousOn rad (Set.Icc 0 T)) (hnonneg : ∀ t ∈ Set.Ioc 0 T, 0 ≤ rad t)
+    (hpos : ∃ t ∈ Set.Icc 0 T, 0 < rad t) (hs₂ : 0 < s₂) (hk₂ : 0 < k₂)
+    (hode₁ : ∀ t ∈ Set.Icc 0 T, HasDerivAt P₁ (s₁ * k₁ * rad t) t)
+    (hode₂ : ∀ t ∈ Set.Icc 0 T, HasDerivAt P₂ (s₂ * k₂ * rad t) t) :
+    P₁ T / P₂ T = (s₁ / s₂) * (k₁ / k₂) := by
+  have he := intervalIntegral.integral_pos hT hrad hnonneg hpos
+  rw [yield_eq_amount_of_parallel_ode hT.le hP₁0 hrad hode₁,
+    yield_eq_amount_of_parallel_ode hT.le hP₂0 hrad hode₂, amount, amount,
+    div_mul_div_comm, div_eq_div_iff (mul_pos he (mul_pos hs₂ hk₂)).ne' (mul_pos hs₂ hk₂).ne']
+  ring
+
+/-- Arrhenius rates separate multiplicity and barrier effects in the measured yields. -/
+theorem bulk_ratio_of_parallel_ode_arrhenius {h : Halogen} (hp : 0 < h.prefactor)
+    {P₁ P₂ rad : ℝ → ℝ} {s₁ s₂ alpha R temp b₁ b₂ T : ℝ}
+    (hT : 0 < T) (hP₁0 : P₁ 0 = 0) (hP₂0 : P₂ 0 = 0)
+    (hrad : ContinuousOn rad (Set.Icc 0 T)) (hnonneg : ∀ t ∈ Set.Ioc 0 T, 0 ≤ rad t)
+    (hpos : ∃ t ∈ Set.Icc 0 T, 0 < rad t) (hs₂ : 0 < s₂)
+    (hode₁ : ∀ t ∈ Set.Icc 0 T, HasDerivAt P₁ (s₁ * siteRate h alpha R temp b₁ * rad t) t)
+    (hode₂ : ∀ t ∈ Set.Icc 0 T, HasDerivAt P₂ (s₂ * siteRate h alpha R temp b₂ * rad t) t) :
+    P₁ T / P₂ T = (s₁ / s₂) * Real.exp (alpha * (b₂ - b₁) / (R * temp)) := by
+  rw [selectivity_of_parallel_ode hT hP₁0 hP₂0 hrad hnonneg hpos hs₂
+    (rate_pos hp _ _ _ _) hode₁ hode₂, ← selectivity_eq_exp hp]
+  rfl
+
+/-- Heating reduces the enrichment of the weaker bond. -/
+theorem selectivity_strictAntiOn_temp {h : Halogen} (hp : 0 < h.prefactor)
+    {alpha R b d : ℝ} (ha : 0 < alpha) (hR : 0 < R) (hbd : b < d) :
+    StrictAntiOn (fun temp => selectivity h alpha R temp b d) (Set.Ioi 0) := by
+  intro x hx y _ hxy
+  simp only [selectivity_eq_exp hp, Real.exp_lt_exp]
+  exact div_lt_div_of_pos_left (mul_pos ha (sub_pos.mpr hbd)) (mul_pos hR hx)
+    (mul_lt_mul_of_pos_left hxy hR)
+
+/-- At high temperature the per-site rates approach equal odds. -/
+theorem selectivity_tendsto_one_atTop_temp {h : Halogen} (hp : 0 < h.prefactor)
+    {R : ℝ} (hR : 0 < R) (alpha b d : ℝ) :
+    Tendsto (fun temp => selectivity h alpha R temp b d) atTop (𝓝 1) := by
+  simpa only [selectivity_eq_exp hp, Real.exp_zero, id_eq] using
+    ((tendsto_const_nhds (x := alpha * (d - b))).div_atTop
+      (tendsto_id.const_mul_atTop hR)).rexp
 
 /-- The physical interpolation coefficient is the slope in natural-log units. -/
 theorem hammond_log {h : Halogen} (hp : 0 < h.prefactor) (alpha R T b d : ℝ) :
