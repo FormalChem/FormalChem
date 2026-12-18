@@ -5,7 +5,7 @@ status = "open"
 difficulty = "Hard"
 target_module = "FormalChem/QuantumChemistry/KohnShamSelfConsistency.lean"
 suggested_file = "Suggested.lean"
-claim_key = "author/roadmap/kohn-sham-self-consistency"
+issue_number = 102
 prerequisites = [
   "Mathlib.LinearAlgebra.Matrix.PosDef",
   "Mathlib.LinearAlgebra.Matrix.Trace",

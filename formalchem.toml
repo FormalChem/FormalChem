@@ -27,6 +27,7 @@ protected_paths = [
   "review/**",
   ".github/**",
   "scripts/**",
+  "tools/**",
   "start.md",
   "scripts/statement_hashes.json",
   "catalog/v05_module_map.json",

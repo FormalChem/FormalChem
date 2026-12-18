@@ -5,7 +5,7 @@ status = "open"
 difficulty = "Hard"
 target_module = "FormalChem/Kinetics/PersistenceAndGlobalAttractor.lean"
 suggested_file = "Suggested.lean"
-claim_key = "author/roadmap/persistence-and-global-attractor"
+issue_number = 103
 prerequisites = [
   "Chemlib.Kinetics.Network",
   "Chemlib.Kinetics.MassAction",

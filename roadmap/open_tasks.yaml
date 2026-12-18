@@ -2,7 +2,7 @@ schema_version: 1
 # Machine-readable task board for FormalChem/FormalChem.
 # Each task is scoped for 1-2 days of focused work by a human or AI-assisted contributor.
 # Tasks mirror docs/GETTING_STARTED_TASKS.md and the active roadmap topics under roadmap/.
-# Claim a task by acquiring its claim_key in FormalChem/formalchem-claims; see COORDINATION.md.
+# Claim on GitHub Issues #102–#126 or run `formalchem claim acquire TASK-XX`.
 
 tasks:
 - id: TASK-01
@@ -11,7 +11,7 @@ tasks:
   domain: QuantumChemistry
   difficulty: advanced
   estimated_effort: 1-2 days
-  claim_key: author/tasks/task-01
+  issue_number: 102
   target_files:
   - roadmap/QuantumChemistry/KohnShamSelfConsistency/Suggested.lean
   - FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
@@ -21,14 +21,14 @@ tasks:
   - claimable
   - quantum-chemistry
   - roadmap
-  suggested_body: 'Implement the first bounded step of the Kohn-Sham self-consistency roadmap topic (roadmap/QuantumChemistry/KohnShamSelfConsistency/README.md): formalize the finite-basis ensemble density-matrix domain and Euler-Lagrange minimizer conditions, and (optionally in a follow-up PR) damped-iteration descent and the two-site SCF counterexample. Zero sorry, standard_only axioms, five-point ## ModelAssumptions docstring. Acceptance: `lake build FormalChem.QuantumChemistry.HohenbergKohnAndHuckel && lake build FormalChem.QuantumChemistry.RoothaanHall && python3 -B scripts/check_repo.py`. Claim with `formalchem claim acquire author/tasks/task-01`.'
+  suggested_body: 'Implement the first bounded step of the Kohn-Sham self-consistency roadmap topic (roadmap/QuantumChemistry/KohnShamSelfConsistency/README.md): formalize the finite-basis ensemble density-matrix domain and Euler-Lagrange minimizer conditions, and (optionally in a follow-up PR) damped-iteration descent and the two-site SCF counterexample. Zero sorry, standard_only axioms, five-point ## ModelAssumptions docstring. Acceptance: `lake build FormalChem.QuantumChemistry.HohenbergKohnAndHuckel && lake build FormalChem.QuantumChemistry.RoothaanHall && python3 -B scripts/check_repo.py`. Claim on GitHub issue #102 (or via `formalchem claim acquire TASK-01`).'
 - id: TASK-02
   title: 'CRNT: persistence and global attractor lemmas for weakly reversible networks'
   category: roadmap_suggested
   domain: ChemicalReactionNetworks
   difficulty: advanced
   estimated_effort: 1-2 days
-  claim_key: author/tasks/task-02
+  issue_number: 103
   target_files:
   - roadmap/ChemicalReactionNetworks/PersistenceAndGlobalAttractor/Suggested.lean
   - FormalChem/Dynamics/GlobalAttractor.lean
@@ -52,7 +52,7 @@ tasks:
 
     `lake build FormalChem.Dynamics.GlobalAttractor && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-02`.
+    Claim on GitHub issue #103 (or via `formalchem claim acquire TASK-02`).
 
     '
 - id: TASK-03
@@ -61,7 +61,7 @@ tasks:
   domain: Thermodynamics
   difficulty: advanced
   estimated_effort: 1-2 days
-  claim_key: author/tasks/task-03
+  issue_number: 104
   target_files:
   - roadmap/Thermodynamics/OnsagerMicroscopicDerivation/Suggested.lean
   - FormalChem/Thermodynamics/OnsagerReciprocity.lean
@@ -82,7 +82,7 @@ tasks:
 
     `lake build FormalChem.Thermodynamics.OnsagerReciprocity && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-03`.
+    Claim on GitHub issue #104 (or via `formalchem claim acquire TASK-03`).
 
     '
 - id: TASK-04
@@ -91,7 +91,7 @@ tasks:
   domain: AnalyticalChemistry
   difficulty: starter
   estimated_effort: 1 day
-  claim_key: author/tasks/task-04
+  issue_number: 105
   target_files:
   - FormalChem/AnalyticalChemistry/ComplexometricAndRedoxTitration.lean
   acceptance_command: lake build FormalChem.AnalyticalChemistry.ComplexometricAndRedoxTitration && python3 -B scripts/check_repo.py --skip-axioms
@@ -112,7 +112,7 @@ tasks:
 
     `lake build FormalChem.AnalyticalChemistry.ComplexometricAndRedoxTitration && python3 -B scripts/check_repo.py --skip-axioms`.
 
-    Claim with `formalchem claim acquire author/tasks/task-04`.
+    Claim on GitHub issue #105 (or via `formalchem claim acquire TASK-04`).
 
     '
 - id: TASK-05
@@ -121,7 +121,7 @@ tasks:
   domain: QuantumChemistry
   difficulty: starter
   estimated_effort: 1 day
-  claim_key: author/tasks/task-05
+  issue_number: 106
   target_files:
   - FormalChem/QuantumChemistry/CoupledCluster.lean
   acceptance_command: lake build FormalChem.QuantumChemistry.CoupledCluster && python3 -B scripts/check_repo.py --skip-axioms
@@ -140,7 +140,7 @@ tasks:
 
     `lake build FormalChem.QuantumChemistry.CoupledCluster && python3 -B scripts/check_repo.py --skip-axioms`.
 
-    Claim with `formalchem claim acquire author/tasks/task-05`.
+    Claim on GitHub issue #106 (or via `formalchem claim acquire TASK-05`).
 
     '
 - id: TASK-06
@@ -149,7 +149,7 @@ tasks:
   domain: StatisticalMechanics
   difficulty: starter
   estimated_effort: 1 day
-  claim_key: author/tasks/task-06
+  issue_number: 107
   target_files:
   - FormalChem/StatisticalMechanics/NonequilibriumWork.lean
   acceptance_command: lake build FormalChem.StatisticalMechanics.NonequilibriumWork && python3 -B scripts/check_repo.py --skip-axioms
@@ -168,7 +168,7 @@ tasks:
 
     `lake build FormalChem.StatisticalMechanics.NonequilibriumWork && python3 -B scripts/check_repo.py --skip-axioms`.
 
-    Claim with `formalchem claim acquire author/tasks/task-06`.
+    Claim on GitHub issue #107 (or via `formalchem claim acquire TASK-06`).
 
     '
 - id: TASK-07
@@ -177,7 +177,7 @@ tasks:
   domain: PolymerAndSoftMatter
   difficulty: starter
   estimated_effort: 1 day
-  claim_key: author/tasks/task-07
+  issue_number: 108
   target_files:
   - FormalChem/PolymerAndSoftMatter/FloryExponent.lean
   acceptance_command: lake build FormalChem.PolymerAndSoftMatter.FloryExponent && python3 -B scripts/check_repo.py --skip-axioms
@@ -196,7 +196,7 @@ tasks:
 
     `lake build FormalChem.PolymerAndSoftMatter.FloryExponent && python3 -B scripts/check_repo.py --skip-axioms`.
 
-    Claim with `formalchem claim acquire author/tasks/task-07`.
+    Claim on GitHub issue #108 (or via `formalchem claim acquire TASK-07`).
 
     '
 - id: TASK-08
@@ -205,7 +205,7 @@ tasks:
   domain: SurfaceAndCatalysis
   difficulty: starter
   estimated_effort: 1 day
-  claim_key: author/tasks/task-08
+  issue_number: 109
   target_files:
   - FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
   acceptance_command: lake build FormalChem.SurfaceAndCatalysis.BETIsotherm && python3 -B scripts/check_repo.py --skip-axioms
@@ -224,7 +224,7 @@ tasks:
 
     `lake build FormalChem.SurfaceAndCatalysis.BETIsotherm && python3 -B scripts/check_repo.py --skip-axioms`.
 
-    Claim with `formalchem claim acquire author/tasks/task-08`.
+    Claim on GitHub issue #109 (or via `formalchem claim acquire TASK-08`).
 
     '
 - id: TASK-09
@@ -233,7 +233,7 @@ tasks:
   domain: Biochemistry
   difficulty: starter
   estimated_effort: 1 day
-  claim_key: author/tasks/task-09
+  issue_number: 110
   target_files:
   - FormalChem/Biochemistry/AllostericMWCModel.lean
   acceptance_command: lake build FormalChem.Biochemistry.AllostericMWCModel && python3 -B scripts/check_repo.py --skip-axioms
@@ -252,7 +252,7 @@ tasks:
 
     `lake build FormalChem.Biochemistry.AllostericMWCModel && python3 -B scripts/check_repo.py --skip-axioms`.
 
-    Claim with `formalchem claim acquire author/tasks/task-09`.
+    Claim on GitHub issue #110 (or via `formalchem claim acquire TASK-09`).
 
     '
 - id: TASK-10
@@ -261,7 +261,7 @@ tasks:
   domain: Thermodynamics
   difficulty: intermediate
   estimated_effort: 1 day
-  claim_key: author/tasks/task-10
+  issue_number: 111
   target_files:
   - FormalChem/Thermodynamics/VanDerWaals.lean
   acceptance_command: lake build FormalChem.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py
@@ -281,7 +281,7 @@ tasks:
 
     `lake build FormalChem.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-10`.
+    Claim on GitHub issue #111 (or via `formalchem claim acquire TASK-10`).
 
     '
 - id: TASK-11
@@ -290,7 +290,7 @@ tasks:
   domain: Electrochemistry
   difficulty: intermediate
   estimated_effort: 1-2 days
-  claim_key: author/tasks/task-11
+  issue_number: 112
   target_files:
   - FormalChem/Electrochemistry/DonnanEquilibrium.lean
   acceptance_command: lake build FormalChem.Electrochemistry.DonnanEquilibrium && python3 -B scripts/check_repo.py
@@ -308,7 +308,7 @@ tasks:
 
     `lake build FormalChem.Electrochemistry.DonnanEquilibrium && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-11`.
+    Claim on GitHub issue #112 (or via `formalchem claim acquire TASK-11`).
 
     '
 - id: TASK-12
@@ -317,7 +317,7 @@ tasks:
   domain: OrganicAndInorganic
   difficulty: intermediate
   estimated_effort: 1 day
-  claim_key: author/tasks/task-12
+  issue_number: 113
   target_files:
   - FormalChem/OrganicAndInorganic/CurtinHammettPrinciple.lean
   acceptance_command: lake build FormalChem.OrganicAndInorganic.CurtinHammettPrinciple && python3 -B scripts/check_repo.py
@@ -335,7 +335,7 @@ tasks:
 
     `lake build FormalChem.OrganicAndInorganic.CurtinHammettPrinciple && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-12`.
+    Claim on GitHub issue #113 (or via `formalchem claim acquire TASK-12`).
 
     '
 - id: TASK-13
@@ -344,7 +344,7 @@ tasks:
   domain: Thermodynamics
   difficulty: intermediate
   estimated_effort: 1-2 days
-  claim_key: author/tasks/task-13
+  issue_number: 114
   target_files:
   - FormalChem/Thermodynamics/VanDerWaals.lean
   acceptance_command: lake build FormalChem.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py
@@ -364,7 +364,7 @@ tasks:
 
     `lake build FormalChem.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-13`.
+    Claim on GitHub issue #114 (or via `formalchem claim acquire TASK-13`).
 
     '
 - id: TASK-14
@@ -373,7 +373,7 @@ tasks:
   domain: QuantumChemistry
   difficulty: intermediate
   estimated_effort: 1-2 days
-  claim_key: author/tasks/task-14
+  issue_number: 115
   target_files:
   - FormalChem/QuantumChemistry/RoothaanHall.lean
   acceptance_command: lake build FormalChem.QuantumChemistry.RoothaanHall && python3 -B scripts/check_repo.py
@@ -393,7 +393,7 @@ tasks:
 
     `lake build FormalChem.QuantumChemistry.RoothaanHall && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-14`.
+    Claim on GitHub issue #115 (or via `formalchem claim acquire TASK-14`).
 
     '
 - id: TASK-15
@@ -402,7 +402,7 @@ tasks:
   domain: SurfaceAndCatalysis
   difficulty: starter
   estimated_effort: 1 day
-  claim_key: author/tasks/task-15
+  issue_number: 116
   target_files:
   - FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
   acceptance_command: lake build FormalChem.SurfaceAndCatalysis.BETIsotherm && python3 -B scripts/check_repo.py
@@ -419,7 +419,7 @@ tasks:
 
     `lake build FormalChem.SurfaceAndCatalysis.BETIsotherm && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-15`.
+    Claim on GitHub issue #116 (or via `formalchem claim acquire TASK-15`).
 
     '
 - id: TASK-16
@@ -428,7 +428,7 @@ tasks:
   domain: SurfaceAndCatalysis
   difficulty: intermediate
   estimated_effort: 1 day
-  claim_key: author/tasks/task-16
+  issue_number: 117
   target_files:
   - FormalChem/Composition/ExperimentalFalsification.lean
   - FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
@@ -450,7 +450,7 @@ tasks:
 
     `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-16`.
+    Claim on GitHub issue #117 (or via `formalchem claim acquire TASK-16`).
 
     '
 - id: TASK-17
@@ -459,7 +459,7 @@ tasks:
   domain: Thermodynamics
   difficulty: intermediate
   estimated_effort: 1 day
-  claim_key: author/tasks/task-17
+  issue_number: 118
   target_files:
   - FormalChem/Composition/ExperimentalFalsification.lean
   - FormalChem/Thermodynamics/ClausiusInequality.lean
@@ -479,7 +479,7 @@ tasks:
 
     `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-17`.
+    Claim on GitHub issue #118 (or via `formalchem claim acquire TASK-17`).
 
     '
 - id: TASK-18
@@ -488,7 +488,7 @@ tasks:
   domain: Kinetics
   difficulty: intermediate
   estimated_effort: 1 day
-  claim_key: author/tasks/task-18
+  issue_number: 119
   target_files:
   - FormalChem/Composition/ExperimentalFalsification.lean
   - FormalChem/Kinetics/EnzymeInhibition.lean
@@ -508,7 +508,7 @@ tasks:
 
     `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-18`.
+    Claim on GitHub issue #119 (or via `formalchem claim acquire TASK-18`).
 
     '
 - id: TASK-19
@@ -517,7 +517,7 @@ tasks:
   domain: AnalyticalChemistry
   difficulty: intermediate
   estimated_effort: 1 day
-  claim_key: author/tasks/task-19
+  issue_number: 120
   target_files:
   - FormalChem/Composition/ExperimentalFalsification.lean
   - FormalChem/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean
@@ -537,7 +537,7 @@ tasks:
 
     `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-19`.
+    Claim on GitHub issue #120 (or via `formalchem claim acquire TASK-19`).
 
     '
 - id: TASK-20
@@ -546,7 +546,7 @@ tasks:
   domain: SurfaceAndCatalysis
   difficulty: intermediate
   estimated_effort: 1 day
-  claim_key: author/tasks/task-20
+  issue_number: 121
   target_files:
   - FormalChem/Composition/ExperimentalFalsification.lean
   - FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
@@ -566,7 +566,7 @@ tasks:
 
     `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-20`.
+    Claim on GitHub issue #121 (or via `formalchem claim acquire TASK-20`).
 
     '
 - id: TASK-21
@@ -575,7 +575,7 @@ tasks:
   domain: Foundations
   difficulty: intermediate
   estimated_effort: 1-2 days
-  claim_key: author/tasks/task-21
+  issue_number: 122
   target_files:
   - FormalChem/Foundations/CauchyBinet.lean
   acceptance_command: lake build FormalChem.Foundations.CauchyBinet && python3 -B scripts/check_repo.py
@@ -593,7 +593,7 @@ tasks:
 
     `lake build FormalChem.Foundations.CauchyBinet && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-21`.
+    Claim on GitHub issue #122 (or via `formalchem claim acquire TASK-21`).
 
     '
 - id: TASK-22
@@ -602,7 +602,7 @@ tasks:
   domain: Foundations
   difficulty: intermediate
   estimated_effort: 1-2 days
-  claim_key: author/tasks/task-22
+  issue_number: 123
   target_files:
   - FormalChem/Foundations/HoffmanWielandt.lean
   acceptance_command: lake build FormalChem.Foundations.HoffmanWielandt && python3 -B scripts/check_repo.py
@@ -620,7 +620,7 @@ tasks:
 
     `lake build FormalChem.Foundations.HoffmanWielandt && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-22`.
+    Claim on GitHub issue #123 (or via `formalchem claim acquire TASK-22`).
 
     '
 - id: TASK-23
@@ -629,7 +629,7 @@ tasks:
   domain: Foundations
   difficulty: intermediate
   estimated_effort: 1-2 days
-  claim_key: author/tasks/task-23
+  issue_number: 124
   target_files:
   - FormalChem/Foundations/Gershgorin.lean
   acceptance_command: lake build FormalChem.Foundations.Gershgorin && python3 -B scripts/check_repo.py
@@ -647,7 +647,7 @@ tasks:
 
     `lake build FormalChem.Foundations.Gershgorin && python3 -B scripts/check_repo.py`.
 
-    Claim with `formalchem claim acquire author/tasks/task-23`.
+    Claim on GitHub issue #124 (or via `formalchem claim acquire TASK-23`).
 
     '
 - id: TASK-24
@@ -656,7 +656,7 @@ tasks:
   domain: QuantumChemistry
   difficulty: advanced
   estimated_effort: 1-2 days
-  claim_key: author/tasks/task-24
+  issue_number: 125
   target_files:
   - FormalChem/QuantumChemistry/JahnTeller.lean
   acceptance_command: lake build FormalChem.QuantumChemistry.JahnTeller && python3 -B scripts/check_repo.py
@@ -664,14 +664,14 @@ tasks:
   - claimable
   - performance
   - quantum-chemistry
-  suggested_body: 'Profile and reduce elaboration time in FormalChem/QuantumChemistry/JahnTeller.lean, the slowest module reported in docs/verification.md (decide tactic hotspot), by replacing slow tactics with term proofs while keeping every registered declaration signature and standard_only axiom profile unchanged. Report before/after `lake env lean -Dprofiler=true` timings in the PR. Acceptance: `lake build FormalChem.QuantumChemistry.JahnTeller && python3 -B scripts/check_repo.py`. Claim with `formalchem claim acquire author/tasks/task-24`.'
+  suggested_body: 'Profile and reduce elaboration time in FormalChem/QuantumChemistry/JahnTeller.lean, the slowest module reported in docs/verification.md (decide tactic hotspot), by replacing slow tactics with term proofs while keeping every registered declaration signature and standard_only axiom profile unchanged. Report before/after `lake env lean -Dprofiler=true` timings in the PR. Acceptance: `lake build FormalChem.QuantumChemistry.JahnTeller && python3 -B scripts/check_repo.py`. Claim on GitHub issue #125 (or via `formalchem claim acquire TASK-24`).'
 - id: TASK-25
   title: 'Build performance: reduce elaboration cost of StereoisomerCounting'
   category: build_performance
   domain: Structure
   difficulty: advanced
   estimated_effort: 1-2 days
-  claim_key: author/tasks/task-25
+  issue_number: 126
   target_files:
   - FormalChem/Structure/StereoisomerCounting.lean
   acceptance_command: lake build FormalChem.Structure.StereoisomerCounting && python3 -B scripts/check_repo.py
@@ -679,4 +679,4 @@ tasks:
   - claimable
   - performance
   - structure
-  suggested_body: 'Profile and reduce elaboration time in FormalChem/Structure/StereoisomerCounting.lean, the second slowest module reported in docs/verification.md (type-checking hotspot), by restructuring proof terms while keeping every registered declaration signature and standard_only axiom profile unchanged. Report before/after `lake env lean -Dprofiler=true` timings in the PR. Acceptance: `lake build FormalChem.Structure.StereoisomerCounting && python3 -B scripts/check_repo.py`. Claim with `formalchem claim acquire author/tasks/task-25`.'
+  suggested_body: 'Profile and reduce elaboration time in FormalChem/Structure/StereoisomerCounting.lean, the second slowest module reported in docs/verification.md (type-checking hotspot), by restructuring proof terms while keeping every registered declaration signature and standard_only axiom profile unchanged. Report before/after `lake env lean -Dprofiler=true` timings in the PR. Acceptance: `lake build FormalChem.Structure.StereoisomerCounting && python3 -B scripts/check_repo.py`. Claim on GitHub issue #126 (or via `formalchem claim acquire TASK-25`).'

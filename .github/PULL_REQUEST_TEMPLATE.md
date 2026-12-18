@@ -20,7 +20,7 @@ Select all that apply:
 - [ ] Semantic audit (`docs/SEMANTIC_AUDIT.md`)
 - [ ] Governance, roadmap, or review rubrics (`GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, `start.md`, `roadmap/`, `review/`)
 - [ ] Documentation (`docs/`, root Markdown)
-- [ ] Tooling / CI (`scripts/`, `.github/`)
+- [ ] Tooling / CI (`scripts/`, `.github/`, `tools/`)
 
 ## Build, Verification & Integrity Checklist
 
@@ -28,8 +28,8 @@ Aligned with [`start.md`](https://github.com/FormalChem/FormalChem/blob/main/sta
 
 - [ ] `lake build` passes locally (or `Lean CI / verify` is green).
 - [ ] `python3 -B scripts/check_repo.py` passes with kernel axiom verification enabled (no `--skip-axioms`).
-- [ ] Protected paths confirmed: this PR does not bypass maintainer review on `formalchem.toml` `protected_paths` (`GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, `roadmap/**`, `review/**`, `.github/**`, `scripts/**`, `start.md`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, statement hash locks).
-- [ ] Push used `--force-with-lease=<branch>:<observed_oid>` where rewriting was necessary; any claimed task lease in `FormalChem/formalchem-claims` is renewed or released per [`COORDINATION.md`](https://github.com/FormalChem/FormalChem/blob/main/COORDINATION.md).
+- [ ] Protected paths confirmed: this PR does not bypass maintainer review on `formalchem.toml` `protected_paths` (`GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, `roadmap/**`, `review/**`, `.github/**`, `scripts/**`, `tools/**`, `start.md`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, statement hash locks).
+- [ ] Push used `--force-with-lease=<branch>:<observed_oid>` where rewriting was necessary; any claimed task has a claim comment on its GitHub Issue (`#102`–`#126`) that is released via `formalchem claim release <TARGET>` or an Issue comment per [`COORDINATION.md`](https://github.com/FormalChem/FormalChem/blob/main/COORDINATION.md).
 - [ ] `bash scripts/build_all.sh` passes with zero warnings or errors (verified locally or via passing `Lean CI / verify`).
 - [ ] `python3 -B scripts/docs_build.py --check` passes (generated documentation blocks match `formalization.yaml` and are never hand-edited).
 - [ ] Clean-room self-review completed using `python3 -B scripts/run_review.py --base <base-ref>` (generates the Stage 1 blocking prompt by default; pass `--stage 2` for Stage 2 advisory angles, and `--base origin/main`, `upstream/main`, or `HEAD^` as appropriate) and actually executing the review against the diff. Self-review is a pre-PR check and does not replace independent repository review.
