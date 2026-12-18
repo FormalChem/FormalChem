@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/worker"))
 
 from formalchem_worker.claims import Claims, MARKER
-from formalchem_worker.cli import main
+from formalchem_worker.cli import main, parser
 from formalchem_worker.repo import run
 
 
@@ -66,6 +66,22 @@ class Offline(unittest.TestCase):
         self.assertEqual([r["state"] for r in rows], ["claimed", "unclaimed"])
         self.assertEqual(json.loads(self.invoke("status", "--owner", "a", "--json")), rows[:1])
 
+    def test_status_strict_five_fields_and_multiple_markers(self):
+        incomplete = {"body": MARKER + json.dumps({"action": "claim", "owner": "a"}) + "-->"}
+        self.issue["comments"] = [incomplete]
+        rows = json.loads(self.invoke("status", "--json"))
+        self.assertEqual(rows[0]["state"], "unclaimed")
+        mixed = {"body": MARKER + "malformed-->\n" + marker("claim", "alice")["body"]}
+        self.issue["comments"] = [mixed]
+        rows = json.loads(self.invoke("status", "--json"))
+        self.assertEqual(rows[0]["state"], "claimed")
+        self.assertEqual(rows[0]["owner"], "alice")
+
+    def test_cli_status_accepts_repo_without_abbrev(self):
+        parsed = parser().parse_args(["status", "--repo", str(ROOT)])
+        self.assertEqual(parsed.repo, str(ROOT))
+        self.assertEqual(parsed.repo_slug, "FormalChem/FormalChem")
+
     def test_resolution(self):
         claims = Claims()
         for target in ("TASK-01", "102", "#102"):
@@ -103,6 +119,15 @@ class Offline(unittest.TestCase):
             self.assertEqual(execute.call_args_list[-1].args[0], ["python3", "-B", "scripts/check_repo.py"])
             self.assertEqual(len(self.posts), 2)
 
+    def test_work_without_worker_command_claims_only(self):
+        args = ("work", "--repo", str(ROOT), "--target", "TASK-01", "--owner", "b", "--json")
+        with patch("formalchem_worker.work.subprocess.run") as execute:
+            res = json.loads(self.invoke(*args))
+        self.assertEqual(res["action"], "claim")
+        self.assertTrue(res["acceptance_command"])
+        execute.assert_not_called()
+        self.assertEqual(len(self.posts), 1)
+
     def test_review_real_scoreboard(self):
         sha = "a" * 40
 
@@ -118,7 +143,8 @@ class Offline(unittest.TestCase):
             self.assertNotIn("--post", args)
             return run(*args, **kwargs)
 
-        with patch("formalchem_worker.review.head", return_value=sha), \
+        with patch("formalchem_worker.review.head", return_value=(sha, "main")), \
+                patch("formalchem_worker.review.verify_trusted_scripts", return_value="main"), \
                 patch("formalchem_worker.review.run", side_effect=review_run), \
                 patch.object(Path, "read_text", return_value="prompt"), \
                 patch.dict(os.environ, FORMALCHEM_PYTHON=sys.executable):
@@ -130,12 +156,29 @@ class Offline(unittest.TestCase):
     def test_review_refuses_changed_head(self):
         manifest = dict(target_commit="old", selected_rubrics=[dict(stage=1, angle="scope")])
         responses = [json.dumps(manifest), json.dumps(dict(verdict="pass", summary="ok", findings=[]))]
-        with patch("formalchem_worker.review.head", side_effect=["old", "new"]), \
+        with patch("formalchem_worker.review.head", side_effect=[("old", "main"), ("new", "main")]), \
+                patch("formalchem_worker.review.verify_trusted_scripts", return_value="main"), \
                 patch("formalchem_worker.review.run", side_effect=responses), \
                 patch.object(Path, "read_text", return_value="prompt"):
             error = self.invoke("review", "12", "--repo", str(ROOT), "--post",
                                 "--reviewer-command", "reviewer", code=1)
         self.assertIn("head changed", error)
+
+    def test_review_refuses_modified_review_script(self):
+        def fake_git(*args, **kwargs):
+            if args[:2] == ("git", "rev-parse"):
+                return "deadbeef\n"
+            if args[:2] == ("git", "status"):
+                return ""
+            if args[:2] == ("git", "diff"):
+                return "scripts/run_review.py\n"
+            raise AssertionError(f"Should not execute untrusted command: {args}")
+
+        with patch("formalchem_worker.review.head", return_value=("a" * 40, "main")), \
+                patch("formalchem_worker.review.run", side_effect=fake_git):
+            error = self.invoke("review", "12", "--repo", str(ROOT), "--reviewer-command",
+                                "reviewer", "--signing-key", "secret", code=1)
+        self.assertIn("untrusted review code", error)
 
 
 if __name__ == "__main__":

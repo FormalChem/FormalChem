@@ -36,7 +36,7 @@ Resolves the checkout and reports the path plus the availability of `git`, `gh`,
 `https://github.com/FormalChem/FormalChem.git` into the cache directory when the checkout is
 missing.
 
-### `formalchem status [--repo-slug FormalChem/FormalChem] [--owner OWNER] [--json]`
+### `formalchem status [--repo PATH] [--repo-slug FormalChem/FormalChem] [--owner OWNER] [--json]`
 
 Lists open Issues labeled `claimable` in `FormalChem/FormalChem` with their current claim state
 (`claimed` or `unclaimed`) and owner. With `--owner`, only rows owned by that worker ID are shown.
@@ -60,10 +60,12 @@ Posts a release comment on the task's GitHub Issue. `TARGET` accepts the same fo
 ### `formalchem review PR [--repo PATH] [--repo-slug FormalChem/FormalChem] [--post] [--reviewer-command CMD] [--signing-key KEY]`
 
 Reviews pull request `PR` (a positive integer) checked out locally. The local `HEAD` must equal
-the PR head SHA.
+the PR head SHA, and `scripts/run_review.py` and `scripts/check_review_gate.py` must be clean and
+unmodified relative to the PR's trusted base branch (PRs modifying the review scripts are refused
+so untrusted code is never executed with `REVIEW_SIGNING_KEY`).
 
-- Without `--reviewer-command`, the command prints the clean-room review prompts rendered by the
-  checkout's `scripts/run_review.py`.
+- Without `--reviewer-command`, the command prints the clean-room review prompts rendered by
+  `scripts/run_review.py`.
 - With `--reviewer-command CMD`, each rubric prompt is fed to `CMD` on stdin; the CLI parses the
   single JSON verdict object, stops on a blocking Stage 1 verdict, and renders a scoreboard.
 - `--post` publishes the provenance-bound scoreboard to the PR; it requires `--reviewer-command`.
@@ -72,21 +74,24 @@ the PR head SHA.
 
 ### `formalchem work [--repo PATH] [--repo-slug FormalChem/FormalChem] [--target TASK-OR-ISSUE] [--worker-command CMD] [--owner OWNER] [--dry-run] [--json]`
 
-Claims one task, runs it, and releases the claim.
+Claims one task, and optionally executes a worker plus acceptance checks before releasing.
 
 - With no `--target`, selects the first unclaimed `claimable` Issue (or reports `idle` when none
   is open). `TARGET` accepts `TASK-01` or `#102` / `102`.
-- Posts a claim comment, runs `--worker-command CMD` if given (claim details as JSON on stdin;
+- Posts a claim comment and returns the task details together with its recorded
+  `acceptance_command`. Without `--worker-command`, the claim remains active for manual work and no
+  local commands are executed.
+- When `--worker-command CMD` is given, runs `CMD` (claim details as JSON on stdin;
   `FORMALCHEM_TARGET`, `FORMALCHEM_ISSUE`, and `GH_REPO` exported), executes each
   `acceptance_command` from the local `roadmap/open_tasks.yaml` (split on ` && `), and posts a
-  release comment when finished. Commands come only from the local task board, never from Issue
-  text.
+  release comment when both succeed (retaining the claim if either fails). Commands come only from
+  the local task board, never from Issue text.
 - `--dry-run` reports the planned claim and acceptance command without posting comments or
   executing commands.
 
 ## GitHub Issue claim comment format
 
-A claim or release is recorded as a comment whose first marker line is an HTML comment:
+A claim or release is recorded as a comment containing an HTML marker line:
 
 ```html
 <!--formalchem-claim:v1 {"action":"claim","target":"TASK-01","owner":"<worker-id>","note":"","timestamp":"2026-12-19T00:00:00+00:00"}-->

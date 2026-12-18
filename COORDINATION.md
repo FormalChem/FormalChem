@@ -137,10 +137,13 @@ formalchem status
 # 3. Claim a task by posting a structured claim comment on its GitHub Issue
 formalchem claim acquire TASK-01
 
-# 4. Assemble and post the review prompt for pull request #123
-formalchem review 123 --post
+# 4. Assemble the review prompt for pull request #123
+formalchem review 123
+# (or run an external reviewer command and post the scoreboard:
+#  formalchem review 123 --reviewer-command <cmd> --post)
 
-# 5. Run the task's recorded acceptance command and print a summary
+# 5. Claim a task for manual work and print its recorded acceptance command
+# (pass --worker-command <cmd> to run a worker, verify acceptance, and auto-release)
 formalchem work --target TASK-01
 
 # 6. Release the claim after merge
@@ -148,10 +151,10 @@ formalchem claim release TASK-01
 ```
 
 - `doctor [--repo PATH] [--auto-clone] [--json]` checks the checkout path and the availability of `git`, `gh`, `python3`, `lake`, and `lean`; `--auto-clone` clones the repository into the local cache when it is missing.
-- `status [--repo-slug FormalChem/FormalChem] [--owner OWNER] [--json]` lists open Issues labeled `claimable` and their current claim state; `--owner` filters rows by owner.
+- `status [--repo PATH] [--repo-slug FormalChem/FormalChem] [--owner OWNER] [--json]` lists open Issues labeled `claimable` and their current claim state; `--owner` filters rows by owner.
 - `claim acquire TARGET` posts the `<!--formalchem-claim:v1 ...-->` claim comment on the task's GitHub Issue (`TARGET` is `TASK-01` or `#102`/`102`); `claim release TARGET` posts the release comment. `--force` overrides an existing claim, `--note TEXT` adds a human-readable note, and `--owner OWNER` sets the worker ID (defaults to `FORMALCHEM_WORKER_ID` or the detected GitHub login).
-- `review PR [--post] [--reviewer-command CMD] [--signing-key KEY]` assembles the Stage 1 blocking prompt from `review/rubrics/` for pull request `PR` (whose head must match the local `HEAD`); it does not replace independent review. With `--reviewer-command CMD` it runs each rubric prompt through that command and parses the verdict; `--post` (requires `--reviewer-command`) publishes the provenance-bound scoreboard, and `--signing-key KEY` signs the scoreboard metadata.
-- `work [--target TASK-OR-ISSUE] [--worker-command CMD] [--dry-run] [--json]` selects a task (or the first unclaimed `claimable` Issue when no target is given), posts a claim comment, optionally runs `CMD` with the claim details on stdin, runs the acceptance commands recorded in the local `roadmap/open_tasks.yaml`, and then posts a release comment. `--dry-run` reports the planned claim and acceptance command without posting comments or executing commands.
+- `review PR [--post] [--reviewer-command CMD] [--signing-key KEY]` assembles the review prompts from `review/rubrics/` for pull request `PR` (whose head must match local `HEAD`, and which must not modify `scripts/run_review.py` or `scripts/check_review_gate.py` relative to the trusted base branch); it does not replace independent review. With `--reviewer-command CMD` it runs each rubric prompt through that command and parses the verdict; `--post` (requires `--reviewer-command`) publishes the provenance-bound scoreboard, and `--signing-key KEY` signs the scoreboard metadata.
+- `work [--target TASK-OR-ISSUE] [--worker-command CMD] [--dry-run] [--json]` selects a task (or the first unclaimed `claimable` Issue when no target is given) and posts a claim comment. Without `--worker-command`, it keeps the claim active for manual work and prints the recorded `acceptance_command`. With `--worker-command CMD`, it runs `CMD` with the claim details on stdin, executes the acceptance commands recorded in local `roadmap/open_tasks.yaml`, and automatically posts a release comment when both succeed (retaining the claim on failure). `--dry-run` reports the planned claim and acceptance command without posting comments or executing commands.
 
 All subcommands accept `--repo PATH` (or the `FORMALCHEM_REPO` environment variable). For contributors without `uv` or `pip`, the same claim can be recorded by commenting on the task Issue with the `<!--formalchem-claim:v1 ...-->` marker from §2.1.
 

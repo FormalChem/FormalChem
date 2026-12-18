@@ -9,26 +9,43 @@ DEFAULT = "FormalChem/FormalChem"
 MARKER = "<!--formalchem-claim:v1 "
 
 
+def _valid_event(event):
+    return (
+        isinstance(event, dict)
+        and event.get("action") in ("claim", "release")
+        and isinstance(event.get("target"), str)
+        and bool(event["target"].strip())
+        and isinstance(event.get("owner"), str)
+        and bool(event["owner"].strip())
+        and isinstance(event.get("note"), str)
+        and isinstance(event.get("timestamp"), str)
+        and bool(event["timestamp"].strip())
+    )
+
+
 def status(issue):
     """Use GitHub comment order, never a contributor's clock."""
     row = dict(number=issue["number"], title=issue["title"], state="unclaimed", owner=None)
     for comment in reversed(issue["comments"]):
-        body = next((line.lstrip() for line in comment["body"].splitlines()
-                     if line.lstrip().startswith(MARKER)), None)
-        if body is None:
+        matched = None
+        for line in reversed(comment["body"].splitlines()):
+            stripped = line.lstrip()
+            if not stripped.startswith(MARKER):
+                continue
+            raw, end, _ = stripped[len(MARKER):].partition("-->")
+            if not end:
+                continue
+            try:
+                event = json.loads(raw)
+            except ValueError:
+                continue
+            if _valid_event(event):
+                matched = event
+                break
+        if matched is None:
             continue
-        raw, end, _ = body[len(MARKER):].partition("-->")
-        if not end:
-            continue
-        try:
-            event = json.loads(raw)
-        except ValueError:
-            continue
-        if (not isinstance(event, dict) or event.get("action") not in ("claim", "release")
-                or not isinstance(event.get("owner"), str) or not event["owner"].strip()):
-            continue
-        if event["action"] == "claim":
-            row.update(state="claimed", owner=event["owner"])
+        if matched["action"] == "claim":
+            row.update(state="claimed", owner=matched["owner"])
         break
     return row
 

@@ -114,7 +114,7 @@ public repository, with explicit coordination and an adversarial, provenance-che
   (`<!--formalchem-target:v1 ...-->`), scoreboard provenance, and protected paths; `[COOP]`
   conventions cover GitHub Issue task claiming and duplicate-work avoidance.
 - **[`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)** — **25 claimable 1–2 day tasks**
-  (`TASK-01` … `TASK-25`), each with a `claim_key`, target files, an acceptance command, and a
+  (`TASK-01` … `TASK-25`), each with an `issue_number`, target files, an acceptance command, and a
   suggested PR body. Each task is published as a GitHub Issue (**`#102`–`#126`**) in this
   repository. They mirror the three active roadmap topics under `roadmap/`, each with a
   non-compiled `Suggested.lean` signature sketch and a `metadata.toml`:
@@ -257,7 +257,7 @@ contributor workflow — from picking a target to promoting upstream — is in [
 - [`review/README.md`](review/README.md) — the two-stage short-circuit adversarial review system; [`review/rubrics/_common.md`](review/rubrics/_common.md) defines the shared untrusted-evidence protocol and single-JSON verdict format.
 - [`docs/AI-POLICY.md`](docs/AI-POLICY.md) — the integrity rules for AI-assisted formalization.
 - [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) — concrete, ready-to-claim tasks across six tracks.
-- [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) — 25 claimable 1–2 day tasks (`claim_key`, target files, acceptance command).
+- [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) — 25 claimable 1–2 day tasks (`issue_number`, target files, acceptance command).
 - [`roadmap/README.md`](roadmap/README.md) — maintainer-curated research topics (3 active topics with `Suggested.lean` + `metadata.toml`).
 
 ### Reference indices

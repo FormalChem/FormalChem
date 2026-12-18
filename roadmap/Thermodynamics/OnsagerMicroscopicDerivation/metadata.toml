@@ -5,7 +5,7 @@ status = "open"
 difficulty = "Hard"
 target_module = "FormalChem/Thermodynamics/OnsagerMicroscopicDerivation.lean"
 suggested_file = "Suggested.lean"
-claim_key = "author/roadmap/onsager-microscopic-derivation"
+issue_number = 104
 prerequisites = [
   "Mathlib.LinearAlgebra.Matrix.Notation",
   "Mathlib.Basic.Real.Basic",

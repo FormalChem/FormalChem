@@ -71,7 +71,7 @@ There are four authoritative task pools. Pick from whichever matches your skills
    **25 claimable 1–2 day tasks** (`TASK-01` … `TASK-25`) spanning `roadmap_suggested`,
    `model_assumptions`, `premise_migration`, `regime_boundary`,
    `experimental_falsification`, `mathlib_upstream`, and `build_performance`. Each task records a
-   `claim_key`, target files, an acceptance command, and a suggested PR body, mirrors
+   `issue_number`, target files, an acceptance command, and a suggested PR body, mirrors
    [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md), and is published as a GitHub
    Issue (**`#102`–`#126`**) in this repository.
 2. **Maintainer-curated topics** — `roadmap/<Domain>/<Topic>/`. There are **3 active topics**, each
@@ -114,7 +114,7 @@ abandoned (see `COORDINATION.md` §2.1).
 Before you write code, **open or comment on a GitHub Issue using the templates in
 `.github/ISSUE_TEMPLATE/`** (`module-or-bridge-proposal`, `semantic-audit-claim`, or
 `statement-or-doc-bug`) so your claim is visible and two people do not formalize the same
-target. Attach the task ID or `claim_key` when claiming from `roadmap/open_tasks.yaml`. Check that
+target. Attach the task ID or issue number when claiming from `roadmap/open_tasks.yaml`. Check that
 every `Chemlib.*` prerequisite you depend on is already proved, and read the
 scope notes — they state the physical regime and are part of the contract, not commentary.
 

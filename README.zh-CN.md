@@ -85,7 +85,7 @@ FormalChem 面向人类研究者与 AI 编码 Agent 在同一公开仓库并行�
 - **[`COORDINATION.md`](COORDINATION.md)**——协作契约。`[HARD]` 不变量涵盖租约校验推送、内核验证、机器可读 PR 目标标记
   （`<!--formalchem-target:v1 ...-->`）、评分板溯源与受保护路径；`[COOP]` 约定涵盖基于 GitHub Issue 的任务认领与重复工作规避。
 - **[`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)**——**25 条可认领的 1–2 天任务**（`TASK-01` … `TASK-25`），
-  每项任务包含 `claim_key`、目标文件、验收命令与建议 PR 正文，并分别发布为本仓库的 GitHub Issue（**`#102`–`#126`**）。
+  每项任务包含对应 `issue_number`、目标文件、验收命令与建议 PR 正文，并分别发布为本仓库的 GitHub Issue（**`#102`–`#126`**）。
   任务与 `roadmap/` 下 3 个活跃专题对应，
   每个专题均含不参与编译的 `Suggested.lean` 签名骨架与 `metadata.toml`：
   `QuantumChemistry/KohnShamSelfConsistency`、`ChemicalReactionNetworks/PersistenceAndGlobalAttractor`、
@@ -213,7 +213,7 @@ python3 -B scripts/self_test_ci.py
 - [`review/README.md`](review/README.md) —— 两阶段短路式对抗审查体系；[`review/rubrics/_common.md`](review/rubrics/_common.md) 规定共用的不可信证据协议与单 JSON 裁决格式。
 - [`docs/zh-CN/AI-POLICY.md`](docs/zh-CN/AI-POLICY.md)（英文 [`docs/AI-POLICY.md`](docs/AI-POLICY.md)）—— AI 辅助形式化的诚信规则。
 - [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) —— 六轨道可认领入门任务。
-- [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) —— 25 条可认领的 1–2 天任务（含 `claim_key`、目标文件与验收命令）。
+- [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) —— 25 条可认领的 1–2 天任务（含 `issue_number`、目标文件与验收命令）。
 - [`roadmap/README.md`](roadmap/README.md) —— 维护者主控的研究专题（3 个活跃专题，均含 `Suggested.lean` 与 `metadata.toml`）。
 
 ### 参考索引

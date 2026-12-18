@@ -6,7 +6,7 @@ FormalChem has closed its Version 1 foundation catalog (**0** active targets rem
 
 This guide organizes concrete, ready-to-claim tasks into **six tracks** by background and Lean experience so you can pick up a self-contained contribution in five minutes.
 
-> **Fast claim path.** The machine-readable task board [`roadmap/open_tasks.yaml`](../roadmap/open_tasks.yaml) lists **25 claimable 1–2 day tasks** (`TASK-01` … `TASK-25`), each with a `claim_key`, target files, an acceptance command, and a suggested PR body. Every task is published as a GitHub Issue **`#102`–`#126`** in [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem/issues). Claim a task by commenting on its Issue, or use the in-repo CLI under [`tools/worker/`](../tools/worker/README.md), which posts a structured `<!--formalchem-claim:v1 ...-->` claim comment on the corresponding Issue:
+> **Fast claim path.** The machine-readable task board [`roadmap/open_tasks.yaml`](../roadmap/open_tasks.yaml) lists **25 claimable 1–2 day tasks** (`TASK-01` … `TASK-25`), each with an `issue_number`, target files, an acceptance command, and a suggested PR body. Every task is published as a GitHub Issue **`#102`–`#126`** in [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem/issues). Claim a task by commenting on its Issue, or use the in-repo CLI under [`tools/worker/`](../tools/worker/README.md), which posts a structured `<!--formalchem-claim:v1 ...-->` claim comment on the corresponding Issue:
 >
 > ```bash
 > uv tool install "git+https://github.com/FormalChem/FormalChem.git#subdirectory=tools/worker"
