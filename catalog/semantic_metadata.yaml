@@ -242,7 +242,7 @@ entries:
       achiral_of_duplicate_ligand_label_bridge) are definitional aliases or direct delegation to Chemlib.Structure.TetrahedralChirality
       and do not construct an orthogonal improper spatial symmetry.
   M4-W1-HaldaneRelationReversibleKinetics:
-    record_id: SA-M4-W1-HaldaneRelationReversibleKinetics-v1
+    record_id: SA-M4-W1-HaldaneRelationReversibleKinetics-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.haldane_relation
     rationale: Detailed balance of the four-state reversible Michaelis–Menten network is imposed and the module derives the
@@ -948,7 +948,7 @@ entries:
       and the second-order rate law is an algebraic quasi-equilibrium flux balance rather than a full dynamical
       trajectory proof.
   M4-W15-AllostericMWCModel:
-    record_id: SA-M4-W15-AllostericMWCModel-v2
+    record_id: SA-M4-W15-AllostericMWCModel-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Biochemistry.AllostericMWCModel.hillSlope_formula
     rationale: The concerted two-state model supplies an explicit binding partition function, from which the relaxed fraction,
@@ -1115,7 +1115,7 @@ entries:
       measure, and its self-consistency plus a Maxwell construction give the first-order isotropic-nematic transition.
     caveats: []
   M4-W16-PathwayThermodynamicFeasibility:
-    record_id: SA-M4-W16-PathwayThermodynamicFeasibility-v1
+    record_id: SA-M4-W16-PathwayThermodynamicFeasibility-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Biochemistry.PathwayThermodynamicFeasibility.fluxFeasible_iff_cycleFree
     rationale: Ideal-solution chemical potentials give the Gibbs driving force, the loop-freedom cycle law characterizes when
@@ -1768,7 +1768,7 @@ entries:
       the standardized three-sigma limits with rational bounds on the tail, run-rule probabilities and CUSUM drift identities.'
     caveats: []
   M4-W7-RadiationDoseShielding:
-    record_id: SA-M4-W7-RadiationDoseShielding-v1
+    record_id: SA-M4-W7-RadiationDoseShielding-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.transmission_of_removal
     rationale: Dose quantities are defined by weighted absorbed energy, while fluence, decay and shielding follow from a steady
@@ -2870,7 +2870,7 @@ entries:
       critical temperature and the susceptibility amplitudes on both branches.
     caveats: []
   M5-W26-RouseDynamics:
-    record_id: SA-M5-W26-RouseDynamics-v2
+    record_id: SA-M5-W26-RouseDynamics-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.PolymerAndSoftMatter.RouseDynamics.discrete_terminal_moduli
     rationale: Connectivity eigenmodes and modal relaxation times give the stress relaxation sum and the terminal storage
@@ -2933,7 +2933,7 @@ entries:
       orders are omitted.
     - Real transition integrals only, as appropriate for a real restricted reference.
   M5-W27-RubberElasticity:
-    record_id: SA-M5-W27-RubberElasticity-v2
+    record_id: SA-M5-W27-RubberElasticity-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.PolymerAndSoftMatter.RubberElasticity.networkEnergy_eq_neoHookean
     rationale: Elastically active Gaussian strands are assumed to follow the principal stretches affinely, which turns the
@@ -3088,7 +3088,7 @@ entries:
     - The continuum rate requires the spectral weight to be continuous at the initial energy.
     - The long-time behaviour of the exact amplitude is not analysed.
   M5-W29-FloryExponent:
-    record_id: SA-M5-W29-FloryExponent-v1
+    record_id: SA-M5-W29-FloryExponent-v2
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.PolymerAndSoftMatter.FloryExponent.floryRadius_three
     rationale: Minimising the Gaussian stretching energy against the excluded-volume contact term over a variational size
@@ -3433,7 +3433,7 @@ entries:
       states, the T-cubed law and the sound-speed monotonicity bounds.
     caveats: []
   M5-W33-FloryRehnerSwelling:
-    record_id: SA-M5-W33-FloryRehnerSwelling-v3
+    record_id: SA-M5-W33-FloryRehnerSwelling-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.existsUnique_equilibrium
     rationale: Mixing and affine elastic free energies of an isotropically swollen network are minimised, giving a unique
@@ -3454,7 +3454,7 @@ entries:
       field, so critical fluctuations and higher-order field corrections are omitted.
     - The Weiss model assumes a single scalar order parameter and exchange K = k T_c, with positive quartic coefficient.
   M5-W33-ReptationDynamics:
-    record_id: SA-M5-W33-ReptationDynamics-v2
+    record_id: SA-M5-W33-ReptationDynamics-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.PolymerAndSoftMatter.ReptationDynamics.scaling_renewal_cubic
     rationale: A Gaussian chain confined to a fixed primitive path is combined with a first-Dirichlet tube renewal time, giving
@@ -3497,7 +3497,7 @@ entries:
     - Distillate fractions are nonnegative and sum to one, so the second Underwood equation is evaluated at an active key
       interval.
   M5-W33-ZimmDynamics:
-    record_id: SA-M5-W33-ZimmDynamics-v2
+    record_id: SA-M5-W33-ZimmDynamics-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.PolymerAndSoftMatter.ZimmDynamics.kirkwood_formula
     rationale: Preaveraging the Oseen mobility gives the Kirkwood diffusivity and its radius decomposition, and the normal-mode

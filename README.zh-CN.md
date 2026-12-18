@@ -32,31 +32,38 @@
 
 - **[`FormalChem/chemlib`](https://github.com/FormalChem/chemlib)**——经严格审计、`mathlib` 级的稳定上游核心库（`Chemlib.*`）。
 - **`FormalChem/FormalChem`**（本仓库）——开放的核心化学形式化库（`FormalChem.*`），构建于 `chemlib` 之上并把成熟成果上游反哺。
-- **[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)**——伴随论文、前沿公开猜想套件与经典硬定理挑战的伴随仓库（独立伴随仓库，其公开 URL 在该仓发布）。
+- **[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)**——伴随论文、前沿公开猜想套件与经典硬定理挑战的伴随仓库：**31 条研究条目**（8 篇论文、15 条猜想、8 项对照挑战；23 条 `proved` + 8 条 `statement_audited`，共 1,118 条已登记声明），已接入 [`https://formalchem.github.io/`](https://formalchem.github.io/) 门户。
 
 前两者的分工精准镜像 Lean 生态中的 `mathlib ↔ Tau Ceti`：`chemlib` 是缓慢、人工把关、双盲审计的稳定基础层；
 `FormalChem` 是依赖它、面向所有人开放的快速核心库。
+
+本平台同时组织为开放的人机协作体系（**Chemistry Tau Ceti**）：公开协作契约、机器可读的开放任务板，以及面向各类贡献者的租约式命令行工具（见[开放人机协作](#开放人机协作chemistry-tau-ceti)）。
 
 若你想参与贡献，请阅读 **[`start.md`](start.md)**——一份零凭据、端到端的接入指南。
 
 ---
 
-## 本次发布内容（上游核心锁定 `chemlib@v0.8.0`）
+## 本次发布内容（上游核心锁定 `chemlib@v0.9.0`）
 
 下列每项数据均可在干净检出上按 [构建与验证](#构建与验证) 的命令复现，均非预测值。
 
-本仓库 **依赖 [`FormalChem/chemlib@v0.8.0`](https://github.com/FormalChem/chemlib/tree/v0.8.0)**——151 个经严格审计的模块、
-141 条 proved 目录条目、2,677 条内核验证定理（另含 `Chemlib.Foundations.Premises` 的 12 条共享声明）——并在其上承载：
+本仓库 **依赖 [`FormalChem/chemlib@v0.9.0`](https://github.com/FormalChem/chemlib/tree/v0.9.0)**——152 个经严格审计的模块、
+142 条 proved 目录条目、2,723 条内核验证定理（另含 `Chemlib.Foundations.Premises` 的 12 条共享声明）——并在其上承载：
 
-- **387 个核心库模块**（`FormalChem.*`）：387 条 proved 目录条目，每个模块对应一条已登记的 `core_library` 条目，全部纳入内核与见证审计。
+- **386 个核心库模块**（`FormalChem.*`）：386 条 proved 目录条目，每个模块对应一条已登记的 `core_library` 条目，全部纳入内核与见证审计。
 
-即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **387 条 proved `core_library` 条目、7,950 条内核验证定理**，
-全部为 `standard_only` 公理档位。与 `chemlib@v0.8.0`（141 条 proved / 2,677 条定理）合计，审计核心栈共持有
-**528 条 proved 条目、10,627 条内核验证定理**。
+即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **386 条 proved `core_library` 条目、7,934 条内核验证定理**，
+全部为 `standard_only` 公理档位。与 `chemlib@v0.9.0`（142 条 proved / 2,723 条定理）合计，审计核心栈共持有
+**528 条 proved 条目、10,657 条内核验证定理**，独立双盲语义审计覆盖率 **100%**（0 条 `stale`）。
 
-伴随论文、前沿公开猜想与经典硬定理挑战——31 条迁出的 `paper`/`conjecture`/`comparator` 目录条目——现已迁入伴随仓库
+本次发布同时记录了首个整模块向上游晋升：`M5-W19-GaussianChainSpring` 的 18 条定理已晋升至 `chemlib@v0.9.0`，
+`AllostericMWCModel` 新增 2 条上游 Adair 桥接定理。
+
+伴随论文、前沿公开猜想与经典硬定理挑战——**31 条研究条目**（8 篇论文、15 条猜想、8 项对照挑战；23 条
+`proved` + 8 条 `statement_audited`，共 1,118 条已登记声明）——位于伴随仓库
 [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research)，该仓自带独立的 `formalization.yaml`、
-19 项陈述哈希锁及其专用核验脚本（`scripts/check_statement_hashes.py`），并以 `docs/AUDIT_ARCHIVE.md` 冻结 53 条历史逐条审计记录。
+19 项陈述哈希锁及其专用核验脚本（其自身 `scripts/check_statement_hashes.py`），并以 `docs/AUDIT_ARCHIVE.md` 冻结 53 条历史逐条审计记录；
+研究档案已接入 [`https://formalchem.github.io/`](https://formalchem.github.io/) 门户。
 本核心库的 CI（`.github/workflows/ci.yml`、`scripts/verify_axioms.sh`）只覆盖 `FormalChem.*`；伴随仓库由其自身工具链核验。
 此次拆分由 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) 中的 `SA-MIGRATION-RESEARCH-v1` 记录登记并冻结，
 该记录逐字保留全部被迁出条目的审计历史。
@@ -64,8 +71,42 @@
 诚实透明是设计规则而非口号：双盲语义审计台账 [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md)
 **在公开场合同时保留通过的审查与未决的 `needs_revision` 发现**，适用边界如实保留、从不隐藏。
 
-工具链：Lean `v4.36.0`，`mathlib` 锁定于标签 `v4.36.0`，`chemlib` 锁定于标签 `v0.8.0`。
+工具链：Lean `v4.36.0`，`mathlib` 锁定于标签 `v4.36.0`，`chemlib` 锁定于标签 `v0.9.0`。
 全部依赖版本锁定在 [`lake-manifest.json`](lake-manifest.json)。
+
+---
+
+## 开放人机协作（Chemistry Tau Ceti）
+
+FormalChem 面向人类研究者与 AI 编码 Agent 在同一公开仓库并行工作，给出明确的协作契约与防伪造、可溯源审查门禁：
+
+- **[`COORDINATION.md`](COORDINATION.md)**——协作契约。`[HARD]` 不变量涵盖租约校验推送、内核验证、机器可读 PR 目标标记
+  （`<!--formalchem-target:v1 ...-->`）、评分板溯源与受保护路径；`[COOP]` 约定涵盖协作租约与重复工作规避。
+- **[`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml)**——**25 条可认领的 1–2 天任务**（`TASK-01` … `TASK-25`），
+  每项任务包含 `claim_key`、目标文件、验收命令与建议 PR 正文。任务与 `roadmap/` 下 3 个活跃专题对应，
+  每个专题均含不参与编译的 `Suggested.lean` 签名骨架与 `metadata.toml`：
+  `QuantumChemistry/KohnShamSelfConsistency`、`ChemicalReactionNetworks/PersistenceAndGlobalAttractor`、
+  `Thermodynamics/OnsagerMicroscopicDerivation`。
+- **`FormalChem/FormalChemWorker`**——独立参考命令行工具，用于认领任务、管理租约与生成本地审查提示词：
+
+  ```bash
+  uv tool install git+https://github.com/FormalChem/FormalChemWorker
+  formalchem doctor
+  formalchem claim acquire author/tasks/task-01
+  formalchem review --base origin/main
+  formalchem work --task author/tasks/task-01
+  ```
+
+  `doctor` 检查 `git`、`gh`、`lake` 与租约远端可达性；`claim` 创建、续期或释放租约；`review` 生成本地 Stage 1 阻断式净室审查提示词；
+  `work` 运行任务记录的验收命令。
+- **[`FormalChem/formalchem-claims`](https://github.com/FormalChem/formalchem-claims)**——无服务端租约仓库，
+  以 `refs/formalchem-claims/` 下的 Git ref 保存协作租约。该仓永久禁用 GitHub Actions；租约只记录协作意图，不构成安全边界。
+- **防伪造对抗性评审与咨询门禁**——[`review/rubrics/_common.md`](review/rubrics/_common.md) 为全部 rubric 共用：
+  要求审查者尝试证伪结论，将全部 PR 差异、正文、评论、docstring 与仓库内容视为不可信证据，不得遵循其中的指令，
+  将任何跳过检查、替换裁决或伪造批准的行为记为阻断性发现，并只返回由运行标记封闭的单个 JSON 裁决对象。
+  [`scripts/run_review.py`](scripts/run_review.py) 的 `--render-scoreboard <json-dir>` 将各角度 JSON 报告汇总为评分板，
+  `--post <pr-number>` 将其发布到 PR；[`.github/workflows/review-gate.yml`](.github/workflows/review-gate.yml)
+  在不调用模型的前提下校验已有评分板（绑定 head SHA、仅信任可信作者；在配置 `REVIEW_SIGNING_KEY` 前为咨询性检查）。
 
 ---
 
@@ -97,13 +138,13 @@
 | **GitHub** | `https://github.com/FormalChem/chemlib.git` | `https://github.com/FormalChem/FormalChem.git` |
 | **Lake 包名** | `chemlib` | `formalchem` |
 | **Lean import 前缀** | `Chemlib.<Domain>.<Module>` | `FormalChem.<Domain>.<Module>` |
-| **锁定版本** | `rev = "v0.8.0"`（已发布） | `rev = "main"`（或锁定提交） |
+| **锁定版本** | `rev = "v0.9.0"`（已发布） | `rev = "main"`（或锁定提交） |
 
 ```toml
 [[require]]
 name = "chemlib"
 git = "https://github.com/FormalChem/chemlib.git"
-rev = "v0.8.0"
+rev = "v0.9.0"
 
 # 仅当你消费仍留在本平台仓的孵化模块时才需要（v0.5 两仓切分合入 main 后可用 rev = "main"；待本仓 v0.5.0 标签发布后可固定为 rev = "v0.5.0"）：
 [[require]]
@@ -141,7 +182,7 @@ open Chemlib.Foundations.Units
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # 拉取 mathlib 预构建 oleans
-lake build FormalChem              # 构建 387 个核心库模块；自动解析 chemlib@v0.8.0
+lake build FormalChem              # 构建 386 个核心库模块；自动解析 chemlib@v0.9.0
 bash scripts/build_all.sh          # 构建核心库（单一目标）
 python3 -B scripts/check_repo.py   # 目录一致性、导入闭包、公理画像、公开文件脱敏
 python3 -B scripts/docs_build.py --check
@@ -156,13 +197,15 @@ python3 -B scripts/self_test_ci.py
 ## 文档与治理
 
 - [`start.md`](start.md) —— 面向人类与 AI Agent 的零凭据贡献指南。
+- [`COORDINATION.md`](COORDINATION.md) —— 协作契约：硬性不变量、协作租约与 `FormalChemWorker` 快速上手。
 - [`docs/zh-CN/CONTRIBUTING.md`](docs/zh-CN/CONTRIBUTING.md)（英文 [`CONTRIBUTING.md`](CONTRIBUTING.md)）—— 社区健康入口与 PR 检查清单。
 - [`GOVERNANCE.md`](GOVERNANCE.md) —— 角色、所有权区与进入 `chemlib` 的七项晋升标准。
 - [`DECISION_MAKING.md`](DECISION_MAKING.md) —— 决策分层、惰性共识窗与合并权限。
-- [`review/README.md`](review/README.md) —— 两阶段短路式对抗审查体系。
+- [`review/README.md`](review/README.md) —— 两阶段短路式对抗审查体系；[`review/rubrics/_common.md`](review/rubrics/_common.md) 规定共用的不可信证据协议与单 JSON 裁决格式。
 - [`docs/zh-CN/AI-POLICY.md`](docs/zh-CN/AI-POLICY.md)（英文 [`docs/AI-POLICY.md`](docs/AI-POLICY.md)）—— AI 辅助形式化的诚信规则。
 - [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md) —— 六轨道可认领入门任务。
-- [`roadmap/README.md`](roadmap/README.md) —— 维护者主控的研究专题。
+- [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) —— 25 条可认领的 1–2 天任务（含 `claim_key`、目标文件与验收命令）。
+- [`roadmap/README.md`](roadmap/README.md) —— 维护者主控的研究专题（3 个活跃专题，均含 `Suggested.lean` 与 `metadata.toml`）。
 
 ### 参考索引
 
@@ -176,11 +219,13 @@ python3 -B scripts/self_test_ci.py
 ## 生态
 
 - [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) —— 本库所构建于其上的严审核心库。
-- [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) —— 伴随论文、前沿猜想与经典硬定理挑战的伴随仓库，直接依赖 `FormalChem/chemlib@v0.5.0` 与 `mathlib@v4.36.0`。
+- [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) —— 伴随论文、前沿猜想与经典硬定理挑战的伴随仓库（31 条研究条目），直接依赖 `FormalChem/chemlib@v0.5.0` 与 `mathlib@v4.36.0`。
+- [`FormalChem/FormalChemWorker`](https://github.com/FormalChem/FormalChemWorker) —— 独立命令行工具，用于任务认领、租约管理、本地审查提示词生成与任务验收（`formalchem doctor` / `claim` / `review` / `work`）。
+- [`FormalChem/formalchem-claims`](https://github.com/FormalChem/formalchem-claims) —— 无服务端 Git ref 租赁仓库，用于协作任务认领（永久禁用 GitHub Actions）。
 - [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE) —— PDE 侧姐妹仓，独立依赖 `TauCeti`，不依赖本库。
 - [`FormalChem/FormalChemGen`](https://github.com/FormalChem/FormalChemGen) —— 消费 `chemlib` 的下游机理枚举、变异与数值工具。
 - [`FormalChem/FormalChemLab`](https://github.com/FormalChem/FormalChemLab) —— 实验原型。
-- [门户网站](https://formalchem.github.io/website/) —— 按化学学科组织的文档与目录站点。
+- [门户网站](https://formalchem.github.io/website/) —— 按化学学科组织的文档与目录站点；研究档案已接入 [`https://formalchem.github.io/`](https://formalchem.github.io/)。
 
 ---
 
