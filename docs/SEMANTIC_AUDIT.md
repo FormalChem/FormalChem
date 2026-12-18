@@ -11,7 +11,7 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
    - `infrastructure_module`: audits an unregistered foundational dependency module (`entry_id: null`, e.g., `ChemPaperLib/Foundations/Premises.lean`). Infrastructure records live in their own section at the end of this document and are **never** counted in the `proved` coverage numerator or denominator.
 2. **Append-only versioning (`record_id`)**:
    - Catalog records use `SA-<entry_id>-v<n>` and infrastructure records use `SA-INFRA-<Module>-v<n>`. Existing records are **never edited in place**.
-   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. Starting at `v0.5.0` (migration commit `59f2109f4c61c52f5e3d5be3102707cbade25d00`), **`scripts/check_repo.py` (`scripts/audit.py`) machine-verifies this ledger in CI** (checking `SA-MIGRATION-v05`, byte-identical preservation of all 319 prior YAML blocks, EN/zh-CN YAML parity, Category C-2 manifest delta, and zero-stale watched-file replay across both repositories). The Coverage Summary below is evaluated at **`f26e8fd0c809edf9ede4f321904d073b1f3c6854`** (with the pre-split `a6f0e447` totals preserved clearly as a historical snapshot).
+   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. Starting at `v0.5.0` (migration commit `59f2109f4c61c52f5e3d5be3102707cbade25d00`), **`scripts/check_repo.py` (`scripts/audit.py`) machine-verifies this ledger in CI** (checking `SA-MIGRATION-v05`, byte-identical preservation of all 319 prior YAML blocks, EN/zh-CN YAML parity, Category C-2 manifest delta, and zero-stale watched-file replay across both repositories). The Coverage Summary below is evaluated at **`acac4857689624f5072d1f110b5be39605800162`** (with the pre-split `a6f0e447` totals preserved clearly as a historical snapshot).
 3. **Dual-condition staleness invalidation rules**:
    - Under these rules, a latest record becomes `stale` (and is removed from the `current` passing numerator upon recomputation) if **either**:
      1. **Watched-file diff**: `git diff --name-only <audited_commit>..HEAD -- <watched_files>` is non-empty (modulo the bounded deterministic `v0.5.0` migration replay anchored by `SA-MIGRATION-v05` for pre-split records); **or**
@@ -27,29 +27,29 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
 
 ## Coverage Summary
 
-At **`v0.7.0` upstream core pin** (evaluated at **`12c287cc58a634ffd31b5329fe42074ba3699fed`**, following the `v0.5.0` upstream core split [`SA-MIGRATION-v05`](#sa-migration-v05), the companion research split [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), the Stage 1B schema v2 freeze at `94e9ea7b`, the Stage 4 derivation-depth and premise hardening at `03d4faae`, the `chemlib@v0.5.1` upgrade [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051), the `chemlib@v0.6.0` upgrade [`SA-MIGRATION-CHEMLIB-v060`](#sa-migration-chemlib-v060) with 11 post-upgrade dual-blind re-audits, Stage 5 registration completeness & L1 deepening at `f26e8fd0` with 14 dual-blind audits, and the zero-AST-drift `chemlib@v0.7.0` upgrade [`SA-MIGRATION-CHEMLIB-v070`](#sa-migration-chemlib-v070)), **`FormalChem/FormalChem`** holds **387** active `core_library` `proved` entries covering **7,897** registered declarations (**387 / 387 = 100.0%** audited and passing: **164** `verified_faithful` + **223** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`) and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim above.
+At **Stage 6 L1 derivation deepening** (evaluated at **`acac4857689624f5072d1f110b5be39605800162`**, following the `v0.5.0` upstream core split [`SA-MIGRATION-v05`](#sa-migration-v05), the companion research split [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), the Stage 1B schema v2 freeze at `94e9ea7b`, the Stage 4 derivation-depth and premise hardening at `03d4faae`, the `chemlib@v0.5.1` upgrade [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051), the `chemlib@v0.6.0` upgrade [`SA-MIGRATION-CHEMLIB-v060`](#sa-migration-chemlib-v060) with 11 post-upgrade dual-blind re-audits, Stage 5 registration completeness & L1 deepening at `f26e8fd0` with 14 dual-blind audits, the zero-AST-drift `chemlib@v0.7.0` upgrade [`SA-MIGRATION-CHEMLIB-v070`](#sa-migration-chemlib-v070), and Stage 6 L1 deepening at `acac4857` with 7 dual-blind audits), **`FormalChem/FormalChem`** holds **387** active `core_library` `proved` entries covering **7,939** registered declarations (**387 / 387 = 100.0%** audited and passing: **160** `verified_faithful` + **227** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`) and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim above.
 
-| Metric (`FormalChem/FormalChem`, post-split at `12c287cc58a634ffd31b5329fe42074ba3699fed`) | Count | Share | Notes |
+| Metric (`FormalChem/FormalChem`, post-split at `acac4857689624f5072d1f110b5be39605800162`) | Count | Share | Notes |
 |---|---:|---:|---|
-| Platform `proved` catalog denominator | **387** | 100.0% | 387 `core_library` (`FormalChem/*`, 7,897 registered declarations) |
-| Platform `proved` entries audited (retained, non-stale at `12c287cc58a634ffd31b5329fe42074ba3699fed`) | **387** | **100.0%** | **387** passing + **0** `needs_revision` (**0** `stale`) |
-| Registered declarations audited (387 retained entries) | **7,897** | **100.0%** | 7,897 `core_library`; 100% FQN-matched to `formalization.yaml` |
-| `current` passing (`verified_faithful` + `verified_with_caveats`) | **387** | **100.0%** of audited (100.0% of platform) | **164** `verified_faithful` + **223** `verified_with_caveats` (**49** active Schema v2 records) |
+| Platform `proved` catalog denominator | **387** | 100.0% | 387 `core_library` (`FormalChem/*`, 7,939 registered declarations) |
+| Platform `proved` entries audited (retained, non-stale at `acac4857689624f5072d1f110b5be39605800162`) | **387** | **100.0%** | **387** passing + **0** `needs_revision` (**0** `stale`) |
+| Registered declarations audited (387 retained entries) | **7,939** | **100.0%** | 7,939 `core_library`; 100% FQN-matched to `formalization.yaml` |
+| `current` passing (`verified_faithful` + `verified_with_caveats`) | **387** | **100.0%** of audited (100.0% of platform) | **160** `verified_faithful` + **227** `verified_with_caveats` (**55** active Schema v2 records) |
 | `needs_revision` (current, excluded from passing numerator) | **0** | **0.0%** of audited | **0** in `FormalChem/FormalChem` |
 | `pending` (remaining unaudited platform `proved` entries) | **0** | **0.0%** | **0** remaining unaudited entries across all 387 `core_library` modules |
 | `partial_scope` | **0** | 0.0% | None |
-| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (full transitive import closure, 7,897 canonical `Expr` AST fingerprints, schema v2 provenance, `SA-MIGRATION-CHEMLIB-v051`, `SA-MIGRATION-CHEMLIB-v060`, and `SA-MIGRATION-CHEMLIB-v070` cryptographic upstream-pin bindings with 0 local source or AST fingerprint changes across the `v0.7.0` bump and all 5 changed watched upstream files dual-blind audited in `chemlib@v0.7.0`; and batched `map₁` kernel audit) |
+| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (full transitive import closure, 7,939 canonical `Expr` AST fingerprints, schema v2 provenance, `SA-MIGRATION-CHEMLIB-v051`, `SA-MIGRATION-CHEMLIB-v060`, and `SA-MIGRATION-CHEMLIB-v070` cryptographic upstream-pin bindings; Stage 6 7-entry heterogeneous dual-blind re-audits anchored to `acac4857`; and batched `map₁` kernel audit) |
 | Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls) at `v0.5.0` split (expanded to 136 proved entries / 2,540 decls across 146 modules in pinned `chemlib@v0.7.0`), excluded from platform numerator/denominator |
 | Transferred to companion `FormalChem/FormalChem-Research` | **23** | **100.0%** passing | **23** audited research records (out of **31** transferred research entries; **8** `statement_audited` entries unaudited), frozen at `SA-MIGRATION-RESEARCH-v1` |
-| `superseded` historical records preserved verbatim | **363** | — | All 319 pre-`v0.5.0`, 793 pre-research-split, 846 `v0.5.1`, 877 pre-`chemlib@v0.5.1`, 878 pre-`chemlib@v0.6.0`, and 904 pre-`chemlib@v0.7.0` blocks preserved byte-for-byte verbatim |
-| Total appended YAML blocks in registry | **905** | — | 846 frozen `v0.5.1` blocks + 2 `db2cdd37` + 29 `03d4faae` schema v2 records (#847–#877) + `SA-MIGRATION-CHEMLIB-v051` (#878) + `SA-MIGRATION-CHEMLIB-v060` (#879) + 11 `7b7dcf99` schema v2 dual-blind records (#880–#890) + 14 `f26e8fd0` schema v2 dual-blind records (#891–#904) + `SA-MIGRATION-CHEMLIB-v070` (#905) |
+| `superseded` historical records preserved verbatim | **370** | — | All 319 pre-`v0.5.0`, 793 pre-research-split, 846 `v0.5.1`, 877 pre-`chemlib@v0.5.1`, 878 pre-`chemlib@v0.6.0`, 904 pre-`chemlib@v0.7.0`, and 905 pre-Stage-6 blocks preserved byte-for-byte verbatim |
+| Total appended YAML blocks in registry | **912** | — | 846 frozen `v0.5.1` blocks + 2 `db2cdd37` + 29 `03d4faae` schema v2 records (#847–#877) + `SA-MIGRATION-CHEMLIB-v051` (#878) + `SA-MIGRATION-CHEMLIB-v060` (#879) + 11 `7b7dcf99` schema v2 dual-blind records (#880–#890) + 14 `f26e8fd0` schema v2 dual-blind records (#891–#904) + `SA-MIGRATION-CHEMLIB-v070` (#905) + 7 `acac4857` Stage 6 schema v2 dual-blind records (#906–#912) |
 
-### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `12c287cc58a634ffd31b5329fe42074ba3699fed`)
+### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `acac4857689624f5072d1f110b5be39605800162`)
 
 | Catalog Kind | Audited / Total Entries | Entry Coverage | Audited / Total Decls | Decl Coverage | `verified_faithful` | `verified_with_caveats` | `needs_revision` | Passing Rate (of Audited) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core_library` (`FormalChem/*`) | **387 / 387** | **100.0%** | **7,897 / 7,897** | **100.0%** | 164 | 223 | 0 | **100.0%** (387/387) |
-| **Total (`FormalChem/FormalChem` `proved`)** | **387 / 387** | **100.0%** | **7,897 / 7,897** | **100.0%** | **164** | **223** | **0** | **100.0%** (387/387) |
+| `core_library` (`FormalChem/*`) | **387 / 387** | **100.0%** | **7,939 / 7,939** | **100.0%** | 160 | 227 | 0 | **100.0%** (387/387) |
+| **Total (`FormalChem/FormalChem` `proved`)** | **387 / 387** | **100.0%** | **7,939 / 7,939** | **100.0%** | **160** | **227** | **0** | **100.0%** (387/387) |
 
 > **Historical Pre-Split Snapshot (`a6f0e447`, single-repo `ChemPaperLib` before PR #76 `M4-A7` and the `v0.5.0` split)**: Pre-split coverage stood at **160 / 525 (30.5%)** `proved` entries (**3,650 / 11,026 = 33.1%** registered declarations), with **153 / 160 (95.6%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **7** `needs_revision`, and **0** `stale` (including 39/39 Priority Baseline, 50/50 Top-50 Core Hubs, 126/126 `Chemlib` core entries now transferred to `FormalChem/chemlib@v0.5.0`, and 38/43 = 88.4% in the Stratified 10% random sample).
 
@@ -57016,4 +57016,424 @@ changed_watched_upstream_files:
   Chemlib/Meta/Attributes.lean:
     before_sha256: null
     after_sha256: b1b1661dbd979b4c8fa43cb9c4c8427a02df886a43d09a230f5d79a58641b8d3
+```
+
+### SA-M3-AquaticAndPourbaix-v2
+
+```yaml
+record_id: SA-M3-AquaticAndPourbaix-v2
+supersedes: SA-M3-AquaticAndPourbaix-v1
+audit_kind: catalog_entry
+entry_id: M3-AquaticAndPourbaix
+module: FormalChem/EnvironmentalAndGeochemistry/AquaticAndPourbaix.lean
+watched_files:
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/EnvironmentalAndGeochemistry/AquaticAndPourbaix.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: acac4857689624f5072d1f110b5be39605800162
+scope: derivation_depth_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Equilibrium predominance uses affine species free energies over a finite nonempty species family with fixed activity corrections, selecting the global minimum and ignoring kinetic metastability; domains may be empty, unbounded, or overlap where species tie.
+- Water-boundary and Pourbaix-line derivations assume ideal chemical potentials, reversible electrochemical balance, and one proton per electron; the oxygen boundary reuses the hydrogen-line balance with fixed species contributions absorbed into an effective standard potential, and oxygen-above-hydrogen ordering is not proved.
+- Carbonate buffering assumes a closed dilute system with unit activity coefficients, positive dissociation constants (physically K1 > K2), pure carbonate alkalinity C_T(alpha1 + 2*alpha2) omitting [OH-]-[H+] and borate alkalinity, and fixed positive alkalinity for the Revelle derivative.
+- 'Some algebraic statements extend beyond the physical domain via totalized division: alpha_crossovers omits positivity guards on K1 and K2, waterWindow theorems leave the Nernst slope s0 unconstrained, and revelleFactor_eq_closed is definitional.'
+provenance:
+  independent_of_author: true
+  review_commit: acac4857689624f5072d1f110b5be39605800162
+audited_declarations_count: 28
+audited_declarations:
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.pourbaix_continuous
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_closed
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_convex
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_cover
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_can_be_empty
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_unbounded
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterWindow_conv
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterWindow_width
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.triplePoint_unique
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.triplePoint_stable_requires_global_lowest
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha_pos
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha_sum_one
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha0_strictAnti_pH
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha2_strictMono_pH
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha1_max_iff
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.alpha_crossovers
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.carbAlk_fixedAlkCT
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.fixedAlkCT_hasDerivAt
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.revelleFactor_eq_closed
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.revelleFactor_eq_implicit
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.revelle_gt_one
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.proton_chemicalPotential_pH
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.pourbaixG_of_electrochem_reaction
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterBoundary_of_electrochem_balance
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterBoundary_EO2_of_electrochem_balance
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominance_boundary_of_equal_gibbs
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.bjerrum_of_dissociation_equilibria
+- FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.dissociation_of_chemicalPotential_eq
+```
+
+### SA-M4-W6-FaradayLaws-v2
+
+```yaml
+record_id: SA-M4-W6-FaradayLaws-v2
+supersedes: SA-M4-W6-FaradayLaws-v1
+audit_kind: catalog_entry
+entry_id: M4-W6-FaradayLaws
+module: FormalChem/Electrochemistry/FaradayLaws.lean
+watched_files:
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Meta/Attributes.lean
+- FormalChem/Electrochemistry/FaradayLaws.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: acac4857689624f5072d1f110b5be39605800162
+scope: derivation_depth_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Each branch run is a single-pathway stoichiometric electrolysis whose entire branch current drives one reaction; parallel pathways are represented only as an explicit finite sum of branch currents plus a separate integrable capacitive current, without competitive kinetics, double-layer dynamics, chemical dissolution, or non-stoichiometric deposits.
+- Integrated extents, charges, and masses are signed oriented interval integrals; Faradaic efficiencies require positive total charge and a common sign convention, while derivative and multi-pathway laws require continuous current or product rate and an integrable capacitive current.
+- The multi-pathway efficiency sum is at most one only for nonnegative net capacitive charge and equals one exactly when that net capacitive charge vanishes; branch efficiencies are bookkeeping ratios rather than mechanistic selectivities.
+- The dimensional bridge verifies coherent SI base dimensions for M*Q/(z*F) = mass and adds no unit conversions or positivity beyond ModelAssumptions.
+provenance:
+  independent_of_author: true
+  review_commit: acac4857689624f5072d1f110b5be39605800162
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.Electrochemistry.FaradayLaws.electronRate_eq_stoich
+- FormalChem.Electrochemistry.FaradayLaws.passedCharge_add_adjacent
+- FormalChem.Electrochemistry.FaradayLaws.passedCharge_constant
+- FormalChem.Electrochemistry.FaradayLaws.current_eq_faraday_mul_rate
+- FormalChem.Electrochemistry.FaradayLaws.charge_eq_faraday_mul_extent
+- FormalChem.Electrochemistry.FaradayLaws.faradayFirstLaw
+- FormalChem.Electrochemistry.FaradayLaws.depositedMass_scales_with_charge
+- FormalChem.Electrochemistry.FaradayLaws.depositedMass_lt_of_charge_lt
+- FormalChem.Electrochemistry.FaradayLaws.equalCharge_mass_cross_mul
+- FormalChem.Electrochemistry.FaradayLaws.faradaySecondLaw
+- FormalChem.Electrochemistry.FaradayLaws.series_charge_eq
+- FormalChem.Electrochemistry.FaradayLaws.series_electron_amount_eq
+- FormalChem.Electrochemistry.FaradayLaws.efficiency_mem_unitInterval
+- FormalChem.Electrochemistry.FaradayLaws.efficiency_eq_one_iff
+- FormalChem.Electrochemistry.FaradayLaws.efficiency_singlePathway
+- FormalChem.Electrochemistry.FaradayLaws.modelAssumptions_nonempty
+- FormalChem.Electrochemistry.FaradayLaws.passedCharge_hasDerivAt
+- FormalChem.Electrochemistry.FaradayLaws.depositedMass_hasDerivAt
+- FormalChem.Electrochemistry.FaradayLaws.multiPathway_charge_conservation
+- FormalChem.Electrochemistry.FaradayLaws.multiPathway_efficiency_sum_le_one
+- FormalChem.Electrochemistry.FaradayLaws.multiPathway_efficiency_sum_eq_one_iff
+- FormalChem.Electrochemistry.FaradayLaws.faradayMass_dim
+- FormalChem.Electrochemistry.FaradayLaws.depositedMassQuantity_eq_faradayFirstLaw
+```
+
+### SA-M4-W11-CoulometricAnalysis-v3
+
+```yaml
+record_id: SA-M4-W11-CoulometricAnalysis-v3
+supersedes: SA-M4-W11-CoulometricAnalysis-v2
+audit_kind: catalog_entry
+entry_id: M4-W11-CoulometricAnalysis
+module: FormalChem/AnalyticalChemistry/CoulometricAnalysis.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- FormalChem/AnalyticalChemistry/CoulometricAnalysis.lean
+- FormalChem/Electrochemistry/FaradayLaws.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: acac4857689624f5072d1f110b5be39605800162
+scope: derivation_depth_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The kinetic depletion chain assumes a closed, well-mixed, isothermal, first-order lumped depletion law n' = -k*n with constant k rather than spatial Cottrell diffusion; for positive k, exhaustion occurs only as T -> infinity, and finite-time charge retains the residual term z*F*n(T).
+- The instantaneous relation I = -z*F*n' attributes all current to analyte consumption (100% current efficiency, excluding capacitive, background, and side-reaction currents); apparent-amount recovery additionally requires positive z and F, and physical elapsed times are nonnegative.
+- The ideal exhaustive ModelAssumptions assumes zero net background charge and analyte charge equal to z*F*n; background-bias theorems require an added background current, with positive bias tied to positive net background charge.
+- The Faraday cross-module identity is a definitional consistency bridge (charge on 0..T equals passedCharge) and introduces no independent kinetic mechanism.
+provenance:
+  independent_of_author: true
+  review_commit: acac4857689624f5072d1f110b5be39605800162
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.faraday_amount_iff
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.charge_constant
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.constantCurrent_completion_iff
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.completionTime_strictAnti
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.potentiostatic_charge
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.potentiostatic_charge_limit
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.potentiostatic_amount_limit
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.charge_add
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.currentEfficiency_eq_one_iff
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.absolute_amount_iff_unitEfficiency
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.apparentElectronNumber_eq_div_efficiency
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.apparentElectronNumber_gt_of_efficiency_lt_one
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.apparentAmount_gt_of_efficiency_lt_one
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.amount_bias_eq_background
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.positive_background_bias
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.modelAssumptions_nonempty
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.apparentAmount_gt_of_pos_background
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.potentiostaticCurrent_of_depletion_ode
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.finiteTime_charge_of_depletion_ode
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.exhaustive_charge_of_depletion_ode
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.exhaustive_amount_of_depletion_ode
+- FormalChem.AnalyticalChemistry.CoulometricAnalysis.faradayCharge_of_faradayLaws
+```
+
+### SA-M5-W24-KohlrauschConductivity-v3
+
+```yaml
+record_id: SA-M5-W24-KohlrauschConductivity-v3
+supersedes: SA-M5-W24-KohlrauschConductivity-v2
+audit_kind: catalog_entry
+entry_id: M5-W24-KohlrauschConductivity
+module: FormalChem/Electrochemistry/KohlrauschConductivity.lean
+watched_files:
+- Chemlib/ComputationalChemistry/ImplicitSolvationContinuum.lean
+- Chemlib/Electrochemistry/DebyeHuckelActivity.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/PolymerAndSoftMatter/StokesEinstein.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/StatisticalMechanics/RandomWalkDiffusion.lean
+- FormalChem/Electrochemistry/KohlrauschConductivity.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: acac4857689624f5072d1f110b5be39605800162
+scope: derivation_depth_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The Stokes drag balance, Nernst-Einstein, and Walden-product chain assumes isolated spherical ions in a Newtonian solvent with linear Stokes drag, thermal equilibrium, and fixed positive effective hydrodynamic radii a_i, charges z_i, and stoichiometry nu_i at infinite dilution, excluding ion-ion correlations, ion pairing, and solvation changes.
+- Walden-product viscosity invariance holds only at infinite dilution for fixed a_i, z_i, and nu_i; changes in solvation or effective radius break the invariance, and the upstream harmonic-trap stiffness cancels from the final identities.
+- The Onsager limiting law retains supplied first-order phenomenological relaxation and electrophoretic responses linear in inverse Debye length (kappa proportional to sqrt(c)); hydrodynamic derivation of these coefficients, high-field (Wien) effects, and higher-order screening terms are excluded.
+provenance:
+  independent_of_author: true
+  review_commit: acac4857689624f5072d1f110b5be39605800162
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.Electrochemistry.KohlrauschConductivity.conductivity_div_concentration
+- FormalChem.Electrochemistry.KohlrauschConductivity.independent_migration
+- FormalChem.Electrochemistry.KohlrauschConductivity.binary_independent_migration
+- FormalChem.Electrochemistry.KohlrauschConductivity.weak_electrolyte_difference
+- FormalChem.Electrochemistry.KohlrauschConductivity.transport_number_tendsto
+- FormalChem.Electrochemistry.KohlrauschConductivity.limiting_transport_numbers_sum
+- FormalChem.Electrochemistry.KohlrauschConductivity.screening_along_dilution
+- FormalChem.Electrochemistry.KohlrauschConductivity.molarSum_corrected
+- FormalChem.Electrochemistry.KohlrauschConductivity.debye_huckel_onsager
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsagerLine_hasDerivAt
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsagerConductivity_hasDerivAt
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsager_slopes_neg
+- FormalChem.Electrochemistry.KohlrauschConductivity.slope_from_ionic_parameters
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsager_physical_bounds
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsagerLine_strictAntiOn
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsagerConductivity_strictAntiOn
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsager_ratio_tendsto
+- FormalChem.Electrochemistry.KohlrauschConductivity.onsager_normalized_decrement
+- FormalChem.Electrochemistry.KohlrauschConductivity.electricalMobility_of_force_balance
+- FormalChem.Electrochemistry.KohlrauschConductivity.nernstEinstein_mobility_eq
+- FormalChem.Electrochemistry.KohlrauschConductivity.nernstEinstein_ionConductivity
+- FormalChem.Electrochemistry.KohlrauschConductivity.nernstEinstein_molarSum
+- FormalChem.Electrochemistry.KohlrauschConductivity.walden_product_invariant
+```
+
+### SA-M4-W7-RedoxIndicatorTransition-v2
+
+```yaml
+record_id: SA-M4-W7-RedoxIndicatorTransition-v2
+supersedes: SA-M4-W7-RedoxIndicatorTransition-v1
+audit_kind: catalog_entry
+entry_id: M4-W7-RedoxIndicatorTransition
+module: FormalChem/AnalyticalChemistry/RedoxIndicatorTransition.lean
+watched_files:
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/AnalyticalChemistry/RedoxIndicatorTransition.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: acac4857689624f5072d1f110b5be39605800162
+scope: derivation_depth_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The potential and oxidized-fraction derivations assume an ideal reversible two-state Ox + n e <-> Red indicator at fixed temperature, medium, and formal potential determined by the standard Gibbs energy of the couple; unequal activity coefficients, intermediates, kinetic lag, and indicator consumption are excluded.
+- The visual transition band relies on empirical colour-ratio thresholds [1/10, 10] and the corresponding oxidized-fraction window [1/11, 10/11]; spectra, mixed-colour perception, and perceptual variability are outside the model.
+- Endpoint existence and overlap assume an externally supplied continuous monotone titration potential-volume segment.
+provenance:
+  independent_of_author: true
+  review_commit: acac4857689624f5072d1f110b5be39605800162
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_eq_log_ratio
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_strictMonoOn
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_at_equal_activities
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.lower_threshold_potential
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.upper_threshold_potential
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_in_band_iff
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.transitionRange_eq_interval
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.one_electron_transitionRange
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.threshold_midpoint
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.transitionWidth_eq
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.transitionWidth_pos
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.transitionWidth_inverse_electron_count
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.two_electron_half_width
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.endpoint_overlap_iff
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.endpoint_on_monotone_segment_iff
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.modelAssumptions_nonempty
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_of_electrochem_balance
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_of_ratio
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_at_formalPotential
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_hasDerivAt
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_max_slope_iff
+- FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.mem_transitionRange_iff_oxFraction
+```
+
+### SA-M4-W14-RadicalHalogenationSelectivity-v3
+
+```yaml
+record_id: SA-M4-W14-RadicalHalogenationSelectivity-v3
+supersedes: SA-M4-W14-RadicalHalogenationSelectivity-v2
+audit_kind: catalog_entry
+entry_id: M4-W14-RadicalHalogenationSelectivity
+module: FormalChem/OrganicAndInorganic/RadicalHalogenationSelectivity.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- FormalChem/OrganicAndInorganic/RadicalHalogenationSelectivity.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: acac4857689624f5072d1f110b5be39605800162
+scope: derivation_depth_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Within each halogen series, competing sites share one Arrhenius prefactor and early-barrier intercept with an activation barrier affine in bond dissociation energy; Hammond sensitivities satisfy 0 < alpha < 1 with ordered tertiary < secondary < primary bond energies.
+- Parallel-channel yields follow P' = s*k*rad(t) with constant site abundance s and rate constant k over a common continuous nonnegative radical exposure rad(t) of positive integral; site depletion, differential radical consumption, steric/polar/diffusion effects, and chain termination are excluded, and the parallel-ODE ratio requires a positive reference channel.
+- Algebraic exponential and logarithmic identities extend to zero thermal scale via Lean's totalized division (including bulk_ratio_of_parallel_ode_arrhenius, which omits explicit R*temp > 0), whereas physical monotonicity, bounds, and temperature limits require positive thermal scales; the legacy product-ratio API guards aggregate yields rather than componentwise site and rate signs.
+provenance:
+  independent_of_author: true
+  review_commit: acac4857689624f5072d1f110b5be39605800162
+audited_declarations_count: 21
+audited_declarations:
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_fractions
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_ratio_with_sites
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_ratio_eq_rate_ratio_iff
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_eq_exp
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.product_ratio_eq_weighted_exp
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.hammond_log
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.hammond_log10
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.uncorrected_log10_iff
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.partial_barrier_shift
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.tertiary_secondary_primary_rates
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_strictMono
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_limit_zero
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_limit_one
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_bounds
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.bromination_more_selective
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.modelAssumptions_nonempty
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.yield_eq_amount_of_parallel_ode
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_of_parallel_ode
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.bulk_ratio_of_parallel_ode_arrhenius
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_strictAntiOn_temp
+- FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_tendsto_one_atTop_temp
+```
+
+### SA-M4-W7-AlkaneConformationalAnalysis-v4
+
+```yaml
+record_id: SA-M4-W7-AlkaneConformationalAnalysis-v4
+supersedes: SA-M4-W7-AlkaneConformationalAnalysis-v3
+audit_kind: catalog_entry
+entry_id: M4-W7-AlkaneConformationalAnalysis
+module: FormalChem/OrganicAndInorganic/AlkaneConformationalAnalysis.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- FormalChem/OrganicAndInorganic/AlkaneConformationalAnalysis.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: acac4857689624f5072d1f110b5be39605800162
+scope: derivation_depth_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Torsional profiles and torque laws are fitted rigid-rotor Fourier model inputs (with positive barrier and 0 < s < b, zeroed at staggered ethane and anti butane) without ab initio derivation, absolute barrier calibration, or solvent and dispersion corrections.
+- Canonical results sample only the three discrete staggered conformers (one anti at pi and two gauche at +/-pi/3 at energy 9s/10) with equal intrawell partition factors, omitting continuous torsional-well integration and vibrational, rotational, and translational entropy contributions.
+- The strictly positive heat capacity is the three-level configurational rotamer contribution in units of R for positive splitting s > 0, and the temperature limits (1/3 as T -> infinity and 1 as T -> 0+) pertain to this discrete three-state ensemble; s = 0 removes the heat capacity, unequal intrawell factors shift populations, and s >= b can make the torque factor vanish.
+provenance:
+  independent_of_author: true
+  review_commit: acac4857689624f5072d1f110b5be39605800162
+audited_declarations_count: 26
+audited_declarations:
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_periodic
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_derivatives
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_stationary_curvature
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_global_minima
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_global_maxima
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_periodic
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_derivatives
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_stationary_iff
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_anti_unique_minimum
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_gauche_minima
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_eclipsed_maxima
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.populations_sum_one
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.anti_to_gauche_ratio
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.gauche_populations_equal
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.total_gauche_to_anti_ratio
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.modelAssumptions_nonempty
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ModelAssumptions.toThermalState_R
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ModelAssumptions.toThermalState_T
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ModelAssumptions.thermalEnergy_pos
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_eq_work_integral
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_eq_work_integral
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_partitionFunction_eq
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_meanEnergy_eq
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_heatCapacity_pos
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_anti_tendsto_highT
+- FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_anti_tendsto_lowT
 ```

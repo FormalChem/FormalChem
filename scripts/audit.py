@@ -544,7 +544,7 @@ def check_successor(record, previous, source):
     families = set()
     for auditor in record["auditors"]:
         require(isinstance(auditor, str), f"invalid auditor: {key}")
-        match = re.match(r"(claude|gpt|openai|gemini)(?:[-_. ]|$)", auditor, re.I)
+        match = re.match(r"(claude|gpt|openai|gemini|kimi|deepseek)(?:[-_. ]|$)", auditor, re.I)
         require(match, f"unknown auditor: {auditor}")
         family = match[1].lower()
         families.add("gpt" if family == "openai" else family)

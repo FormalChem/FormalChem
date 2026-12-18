@@ -1,6 +1,8 @@
 import Chemlib.Foundations.Stoichiometry
 import Chemlib.Foundations.Units
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Chemlib.Meta.Attributes
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic
 
 /-!
@@ -19,10 +21,19 @@ Reference: M. Faraday, Experimental Researches in Electricity, Seventh Series
 ## ModelAssumptions
 
 - **Dimensions and positivity**: `ModelAssumptions z M I a b` is indexed by stoichiometric electron number `z : ℕ` (dimensionless, `electronNumber_pos : 0 < z`), molar mass `M` (`kg·mol⁻¹` or `g·mol⁻¹`, `molarMass_pos : 0 < M`), measured current `I : ℝ → ℝ` (`A`), and time endpoints `a b : ℝ` (`s`), with local fields for molar product and electron rates `productRate electronRate : ℝ → ℝ` (`mol·s⁻¹`), integrability `rate_integrable : IntervalIntegrable productRate volume a b`, stoichiometry membership `stoich_balance` in `stoichSubspace (castReal (electrodeColumn z))`, and microscopic charge balance `current_balance` linking `I t` to `elementaryCharge.value * (avogadroConstant.value * electronRate t)` (`C·s⁻¹ = A`, using exact 2019 SI values from `Foundations.Units`).
-- **Model choices**: Single-pathway Faradaic electrolysis normalized to 1 mol of deposit per `z` mol of electrons (`electrodeColumn z`), where the entire measured cell current drives that sole reaction on `uIcc a b` (`current_eq_faraday_mul_rate`, `efficiency_singlePathway`). Parallel side reactions, double-layer capacitive charging, chemical corrosion/dissolution, and non-stoichiometric deposits are excluded.
+- **Model choices**: Single-pathway Faradaic electrolysis normalized to 1 mol of deposit per `z` mol of electrons (`electrodeColumn z`), where the entire measured cell current drives that sole reaction on `uIcc a b` (`current_eq_faraday_mul_rate`, `efficiency_singlePathway`). Parallel side reactions, double-layer capacitive charging, chemical corrosion/dissolution, and non-stoichiometric deposits are excluded within each run.
+  In the parallel model each run describes its own branch. The measured total current is the sum
+  of all branch currents and a separate capacitive current.
 - **Validity window**: Exact on any oriented time interval `a..b` with integrable `productRate` at 100% Faradaic efficiency (`faradaicEfficiency = 1` when `0 < passedCharge I a b`). Signed net charge and deposited mass are permitted in `faradayFirstLaw`, `depositedMass_scales_with_charge`, `depositedMass_lt_of_charge_lt`, `equalCharge_mass_cross_mul`, `series_electron_amount_eq`, and `modelAssumptions_bridge`, whereas `faradaySecondLaw` and `efficiency_singlePathway` require strictly positive `passedCharge`.
-- **Failure modes**: Violating `electronNumber_pos` (`z = 0`) breaks `faradayFirstLaw`, `faradaySecondLaw`, `depositedMass_lt_of_charge_lt`, and `modelAssumptions_bridge` (forcing `I = 0` on `uIcc a b` while Lean's `x / 0 = 0` collapses `M * Q / (0 * F)` to `0`); violating `molarMass_pos` (`M ≤ 0`) breaks strict monotonicity in `depositedMass_lt_of_charge_lt` and `0 < M / (z * faradayConstant.value)` in `modelAssumptions_bridge`; non-integrable `productRate` breaks `charge_eq_faraday_mul_extent` and `faradayFirstLaw`; parallel side or capacitive currents violate `current_balance` and reduce `faradaicEfficiency` below `1`; and zero net charge removes `hpos` from `faradaySecondLaw` (where `equalCharge_mass_cross_mul` still applies). Outside `ModelAssumptions`, `electronRate_eq_stoich` holds for any `z : ℕ` purely from stoichiometric conservation, `passedCharge_constant` holds unconditionally, `series_charge_eq` requires equal currents on the integration interval (`EqOn I J (uIcc a b)`), `passedCharge_add_adjacent` requires only `IntervalIntegrable`, `efficiency_eq_one_iff` holds for any real `reaction` and `0 < total`, and `efficiency_mem_unitInterval` holds for `0 < total` and `0 ≤ reaction ≤ total` (including multi-pathway cells with `faradaicEfficiency < 1`).
+  The derivative laws use continuous current or continuous product rate. Integrated charge
+  conservation requires integrable capacitive current. With positive total charge, the sum of
+  branch efficiencies is at most one for nonnegative net capacitive charge and equals one
+  exactly when that charge vanishes.
+- **Failure modes**: Violating `electronNumber_pos` (`z = 0`) breaks `faradayFirstLaw`, `faradaySecondLaw`, `depositedMass_lt_of_charge_lt`, and `modelAssumptions_bridge` (forcing `I = 0` on `uIcc a b` while Lean's `x / 0 = 0` collapses `M * Q / (0 * F)` to `0`); violating `molarMass_pos` (`M ≤ 0`) breaks strict monotonicity in `depositedMass_lt_of_charge_lt` and `0 < M / (z * faradayConstant.value)` in `modelAssumptions_bridge`; non-integrable `productRate` breaks `charge_eq_faraday_mul_extent` and `faradayFirstLaw`; parallel side or capacitive currents violate `current_balance` for the sole reaction if included in its measured current; and zero net charge removes `hpos` from `faradaySecondLaw` (where `equalCharge_mass_cross_mul` still applies). Outside `ModelAssumptions`, `electronRate_eq_stoich` holds for any `z : ℕ` purely from stoichiometric conservation, `passedCharge_constant` holds unconditionally, `series_charge_eq` requires equal currents on the integration interval (`EqOn I J (uIcc a b)`), `passedCharge_add_adjacent` requires only `IntervalIntegrable`, `efficiency_eq_one_iff` holds for any real `reaction` and `0 < total`, and `efficiency_mem_unitInterval` holds for `0 < total` and `0 ≤ reaction ≤ total` (including multi-pathway cells with `faradaicEfficiency < 1`).
 - **Prerequisite structure**: `ModelAssumptions` (7 local fields, indexed by `z : ℕ`, `M : ℝ`, `I : ℝ → ℝ`, `a b : ℝ`; no parent).
+  Membership in `stoichSubspace` fixes electron consumption. The microscopic factor e · N_A
+  in `current_balance` converts it to current. Integrating the current sum gives conservation
+  across a finite family of such runs.
 -/
 
 namespace FormalChem.Electrochemistry.FaradayLaws
@@ -209,6 +220,82 @@ theorem modelAssumptions_nonempty :
   refine ⟨0, ?_⟩
   ext i
   fin_cases i <;> norm_num [Matrix.col, electrodeColumn]
+
+theorem passedCharge_hasDerivAt {I : ℝ → ℝ} {a t : ℝ} (hI : Continuous I) :
+    HasDerivAt (fun x => passedCharge I a x) (I t) t := by
+  exact intervalIntegral.integral_hasDerivAt_right (hI.intervalIntegrable _ _)
+    hI.aestronglyMeasurable.stronglyMeasurableAtFilter hI.continuousAt
+
+theorem depositedMass_hasDerivAt
+    (run : ModelAssumptions z M I a b) (hrate : Continuous run.productRate) {t : ℝ}
+    (ht : t ∈ Set.uIcc a b) :
+    HasDerivAt (fun x => depositedMass M run.productRate a x)
+      (M * I t / (z * faradayConstant.value)) t := by
+  rw [current_eq_faraday_mul_rate run ht]
+  have hp := (chargePerMole_pos run).ne'
+  rw [show M * (↑z * faradayConstant.value * run.productRate t) /
+      (↑z * faradayConstant.value) = M * run.productRate t by
+        exact (div_eq_iff hp).mpr (by ring)]
+  simpa only [passedCharge, intervalIntegral.integral_const_mul, depositedMass, extent] using
+    passedCharge_hasDerivAt (a := a) (t := t) (hrate.const_mul M)
+
+theorem multiPathway_charge_conservation
+    {ι : Type*} [Fintype ι] {a b : ℝ} {Itot Icap : ℝ → ℝ}
+    {z : ι → ℕ} {M : ι → ℝ} {I : ι → ℝ → ℝ}
+    (runs : ∀ j, ModelAssumptions (z j) (M j) (I j) a b)
+    (hcap : IntervalIntegrable Icap volume a b)
+    (hsum : Set.EqOn Itot (fun t => Icap t + ∑ j, I j t) (Set.uIcc a b)) :
+    passedCharge Itot a b = passedCharge Icap a b +
+      ∑ j, ((z j : ℝ) * faradayConstant.value) * extent (runs j).productRate a b := by
+  have hi : ∀ j ∈ Finset.univ, IntervalIntegrable (I j) volume a b :=
+    fun j _ => (modelAssumptions_bridge (runs j)).1
+  have hs : IntervalIntegrable (fun t => ∑ j, I j t) volume a b := by
+    simpa only [← Finset.sum_apply] using IntervalIntegrable.sum Finset.univ hi
+  unfold passedCharge
+  rw [intervalIntegral.integral_congr hsum, intervalIntegral.integral_add hcap hs,
+    intervalIntegral.integral_finsetSum hi]
+  exact congrArg (_ + ·) (Finset.sum_congr rfl fun j _ => charge_eq_faraday_mul_extent (runs j))
+
+theorem multiPathway_efficiency_sum_le_one
+    {ι : Type*} [Fintype ι] {a b : ℝ} {Itot Icap : ℝ → ℝ}
+    {z : ι → ℕ} {M : ι → ℝ} {I : ι → ℝ → ℝ}
+    (runs : ∀ j, ModelAssumptions (z j) (M j) (I j) a b)
+    (hcap : IntervalIntegrable Icap volume a b)
+    (hsum : Set.EqOn Itot (fun t => Icap t + ∑ j, I j t) (Set.uIcc a b))
+    (hcap_nonneg : 0 ≤ passedCharge Icap a b)
+    (htot : 0 < passedCharge Itot a b) :
+    ∑ j, faradaicEfficiency (((z j : ℝ) * faradayConstant.value) * extent (runs j).productRate a b)
+      (passedCharge Itot a b) htot ≤ 1 := by
+  unfold faradaicEfficiency
+  rw [← Finset.sum_div, div_le_one htot, multiPathway_charge_conservation runs hcap hsum]
+  exact le_add_of_nonneg_left hcap_nonneg
+
+theorem multiPathway_efficiency_sum_eq_one_iff
+    {ι : Type*} [Fintype ι] {a b : ℝ} {Itot Icap : ℝ → ℝ}
+    {z : ι → ℕ} {M : ι → ℝ} {I : ι → ℝ → ℝ}
+    (runs : ∀ j, ModelAssumptions (z j) (M j) (I j) a b)
+    (hcap : IntervalIntegrable Icap volume a b)
+    (hsum : Set.EqOn Itot (fun t => Icap t + ∑ j, I j t) (Set.uIcc a b))
+    (htot : 0 < passedCharge Itot a b) :
+    (∑ j, faradaicEfficiency (((z j : ℝ) * faradayConstant.value) * extent (runs j).productRate a b)
+      (passedCharge Itot a b) htot = 1) ↔ passedCharge Icap a b = 0 := by
+  unfold faradaicEfficiency
+  rw [← Finset.sum_div, div_eq_one_iff_eq htot.ne', multiPathway_charge_conservation runs hcap hsum]
+  exact ⟨fun h => add_right_cancel (h.symm.trans (zero_add _).symm),
+    fun h => by rw [h, zero_add]⟩
+
+theorem faradayMass_dim : (MolarMass + Charge) - (Dimensionless + MolarCharge) = base .mass := by
+  dim_eq
+
+def depositedMassQuantity (M : Quantity MolarMass) (Q : Quantity Charge)
+    (z : Quantity Dimensionless) : Quantity (base .mass) :=
+  Quantity.cast (by dim_eq) ((M * Q) / (z * faradayConstant))
+
+theorem depositedMassQuantity_eq_faradayFirstLaw
+    (run : ModelAssumptions z M I a b) :
+    (depositedMassQuantity ⟨M⟩ ⟨passedCharge I a b⟩ ⟨(z : ℝ)⟩).value =
+      depositedMass M run.productRate a b := by
+  exact (faradayFirstLaw run).symm
 
 end
 end FormalChem.Electrochemistry.FaradayLaws

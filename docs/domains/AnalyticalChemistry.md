@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:AnalyticalChemistry:begin -->
-23 proved entries; 384 kernel-verified theorems in the `AnalyticalChemistry` namespace.
+23 proved entries; 395 kernel-verified theorems in the `AnalyticalChemistry` namespace.
 <!-- generated:domain-summary:AnalyticalChemistry:end -->
 
 <!-- generated:domain-table:AnalyticalChemistry:begin -->
@@ -16,7 +16,7 @@
 | `M4-W6-DetectionLimitsFiguresOfMerit` | `FormalChem/AnalyticalChemistry/DetectionLimitsFiguresOfMerit.lean` | 16 | 0 | Detection limits and figures of merit for a linear calibration |
 | `M4-W6-KineticMethodsOfAnalysis` | `FormalChem/AnalyticalChemistry/KineticMethodsOfAnalysis.lean` | 16 | 0 | Kinetic methods of analysis: initial-rate and fixed-time determinations |
 | `M4-W7-QualityControlCharts` | `FormalChem/AnalyticalChemistry/QualityControlCharts.lean` | 16 | 0 | Statistical quality control charts for analytical measurement |
-| `M4-W7-RedoxIndicatorTransition` | `FormalChem/AnalyticalChemistry/RedoxIndicatorTransition.lean` | 16 | 0 | Redox indicator transition ranges and end-point detection |
+| `M4-W7-RedoxIndicatorTransition` | `FormalChem/AnalyticalChemistry/RedoxIndicatorTransition.lean` | 22 | 0 | Redox indicator transition ranges and end-point detection |
 | `M4-W10-MethodValidationStatistics` | `FormalChem/AnalyticalChemistry/MethodValidationStatistics.lean` | 16 | 0 | Statistical comparison of analytical methods: bias, precision and outliers |
 | `M4-W10-PhotometricErrorPropagation` | `FormalChem/AnalyticalChemistry/PhotometricErrorPropagation.lean` | 18 | 0 | Photometric error propagation and the optimum transmittance |
 | `M4-W10-StandardAdditionAndInternalStandard` | `FormalChem/AnalyticalChemistry/StandardAdditionAndInternalStandard.lean` | 16 | 0 | Standard addition and internal standardization |
@@ -25,7 +25,7 @@
 | `M4-W11-IonSelectiveElectrodeSelectivity` | `FormalChem/AnalyticalChemistry/IonSelectiveElectrodeSelectivity.lean` | 22 | 0 | Ion-selective electrode response and Nikolsky-Eisenman selectivity |
 | `M4-W11-IsotopeDilutionMassSpectrometry` | `FormalChem/AnalyticalChemistry/IsotopeDilutionMassSpectrometry.lean` | 16 | 0 | Isotope dilution mass spectrometry and optimum blend isotope ratio |
 | `M4-W11-SignalAveragingAndFiltering` | `FormalChem/AnalyticalChemistry/SignalAveragingAndFiltering.lean` | 16 | 0 | Signal averaging, filtering and the matched filter |
-| `M4-W11-CoulometricAnalysis` | `FormalChem/AnalyticalChemistry/CoulometricAnalysis.lean` | 17 | 0 | Coulometric analysis and Faraday's law |
+| `M4-W11-CoulometricAnalysis` | `FormalChem/AnalyticalChemistry/CoulometricAnalysis.lean` | 22 | 0 | Coulometric analysis and Faraday's law |
 | `M4-W15-PolyproticSpeciationAndTitration` | `FormalChem/AnalyticalChemistry/PolyproticSpeciationAndTitration.lean` | 16 | 0 | Polyprotic acid speciation, charge balance and titration curves |
 | `M4-W15-IsotopePatternMassSpectrometry` | `FormalChem/AnalyticalChemistry/IsotopePatternMassSpectrometry.lean` | 16 | 0 | Isotope patterns in mass spectrometry |
 | `M4-W16-FourierTransformInstrumentation` | `FormalChem/AnalyticalChemistry/FourierTransformInstrumentation.lean` | 15 | 0 | Fourier-transform instrumentation: sampling, resolution and apodization |

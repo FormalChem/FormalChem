@@ -58,18 +58,24 @@ entries:
       full matrix annihilates every flux in a compatibility class.
     caveats: []
   M3-AquaticAndPourbaix:
-    record_id: SA-M3-AquaticAndPourbaix-v1
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominanceDomain_cover
-    rationale: Affine free energies per species make each Pourbaix predominance domain closed, convex and jointly covering,
-      and the water window, the Nernst slope and the closed dilute carbonate fractions follow from the supplied dissociation
-      constants.
+    record_id: SA-M3-AquaticAndPourbaix-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterBoundary_of_electrochem_balance
+    rationale: Derives Pourbaix affine free-energy coefficients, water-stability Nernst slopes, and carbonate dissociation
+      equilibria from ideal chemical potentials and electron electrochemical-potential balance, yielding closed convex covering
+      predominance domains, Bjerrum fractions, and the Revelle buffering factor.
     caveats:
-    - Fixed oxidation and coordination states with affine species free energies and fixed activity corrections, selecting
-      the global minimum and ignoring kinetic metastability.
-    - Predominance domains may be empty or unbounded and overlap exactly where species share the global minimum.
-    - Carbonate buffering assumes a closed dilute system with unit activity coefficients and positive dissociation constants,
-      physically K₁ > K₂.
+    - Equilibrium predominance uses affine species free energies over a finite nonempty species family with fixed activity
+      corrections, selecting the global minimum and ignoring kinetic metastability; domains may be empty, unbounded, or overlap
+      where species tie.
+    - Water-boundary and Pourbaix-line derivations assume ideal chemical potentials, reversible electrochemical balance, and
+      one proton per electron; the oxygen boundary reuses the hydrogen-line balance with fixed species contributions absorbed
+      into an effective standard potential, and oxygen-above-hydrogen ordering is not proved.
+    - Carbonate buffering assumes a closed dilute system with unit activity coefficients, positive dissociation constants
+      (physically K1 > K2), pure carbonate alkalinity C_T(alpha1 + 2*alpha2) omitting [OH-]-[H+] and borate alkalinity, and
+      fixed positive alkalinity for the Revelle derivative.
+    - 'Some algebraic statements extend beyond the physical domain via totalized division: alpha_crossovers omits positivity
+      guards on K1 and K2, waterWindow theorems leave the Nernst slope s0 unconstrained, and revelleFactor_eq_closed is definitional.'
   M3-AromaticityAndPericyclic:
     record_id: SA-M3-AromaticityAndPericyclic-v1
     derivation_depth: L3_first_principles
@@ -352,12 +358,23 @@ entries:
     - Equimolar metal and ligand totals at a single conditional stability constant.
     - 'Equilibrium only: electrode kinetics, indicator transition widths and kinetic hindrance lie outside the model.'
   M4-W11-CoulometricAnalysis:
-    record_id: SA-M4-W11-CoulometricAnalysis-v2
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.AnalyticalChemistry.CoulometricAnalysis.faraday_amount_iff
-    rationale: Faraday's law is taken as the exhaustive-electrolysis premise, and the module derives the apparent-amount identity,
-      current-integral formulae, completion times and the bias from background and non-unit current efficiency.
-    caveats: []
+    record_id: SA-M4-W11-CoulometricAnalysis-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.AnalyticalChemistry.CoulometricAnalysis.exhaustive_amount_of_depletion_ode
+    rationale: Derives exponential potentiostatic current decay, finite-time charge balance, and exhaustive-electrolysis charge
+      and amount recovery from a lumped first-order depletion ODE coupled to instantaneous Faradaic current, alongside Faraday-law
+      consistency and background/efficiency bias bounds.
+    caveats:
+    - The kinetic depletion chain assumes a closed, well-mixed, isothermal, first-order lumped depletion law n' = -k*n with
+      constant k rather than spatial Cottrell diffusion; for positive k, exhaustion occurs only as T -> infinity, and finite-time
+      charge retains the residual term z*F*n(T).
+    - The instantaneous relation I = -z*F*n' attributes all current to analyte consumption (100% current efficiency, excluding
+      capacitive, background, and side-reaction currents); apparent-amount recovery additionally requires positive z and F,
+      and physical elapsed times are nonnegative.
+    - The ideal exhaustive ModelAssumptions assumes zero net background charge and analyte charge equal to z*F*n; background-bias
+      theorems require an added background current, with positive bias tied to positive net background charge.
+    - The Faraday cross-module identity is a definitional consistency bridge (charge on 0..T equals passedCharge) and introduces
+      no independent kinetic mechanism.
   M4-W11-EffectivenessNTU:
     record_id: SA-M4-W11-EffectivenessNTU-v1
     derivation_depth: L3_first_principles
@@ -893,16 +910,23 @@ entries:
       tag distinguishes all four ligands.
     - Face descriptors require non-coplanar coordinates; coplanar frames have no defined face.
   M4-W14-RadicalHalogenationSelectivity:
-    record_id: SA-M4-W14-RadicalHalogenationSelectivity-v2
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.bromination_more_selective
-    rationale: Within each halogen series an Arrhenius prefactor is shared and the barrier is postulated affine in the bond
-      dissociation energy, after which the module derives the selectivity ratios, bounds and the bromine-over-chlorine comparison.
+    record_id: SA-M4-W14-RadicalHalogenationSelectivity-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.bulk_ratio_of_parallel_ode_arrhenius
+    rationale: Derives trajectory-independent kinetic selectivity from parallel competing radical-abstraction ODEs with a
+      common radical exposure, combining them with shared-prefactor Arrhenius rates and affine Hammond barriers to prove temperature
+      anti-monotonicity, the high-temperature unit limit, and bromine-over-chlorine selectivity.
     caveats:
-    - Shared Arrhenius prefactor per halogen series with an early-barrier intercept and a linear barrier shift in the bond
-      dissociation energy.
-    - Hammond sensitivities satisfy 0 < alpha < 1 with ordered tertiary < secondary < primary bond energies.
-    - Bulk yields assume mass action at fixed radical exposure, omitting steric, polar, diffusion and chain-termination effects.
+    - Within each halogen series, competing sites share one Arrhenius prefactor and early-barrier intercept with an activation
+      barrier affine in bond dissociation energy; Hammond sensitivities satisfy 0 < alpha < 1 with ordered tertiary < secondary
+      < primary bond energies.
+    - Parallel-channel yields follow P' = s*k*rad(t) with constant site abundance s and rate constant k over a common continuous
+      nonnegative radical exposure rad(t) of positive integral; site depletion, differential radical consumption, steric/polar/diffusion
+      effects, and chain termination are excluded, and the parallel-ODE ratio requires a positive reference channel.
+    - Algebraic exponential and logarithmic identities extend to zero thermal scale via Lean's totalized division (including
+      bulk_ratio_of_parallel_ode_arrhenius, which omits explicit R*temp > 0), whereas physical monotonicity, bounds, and temperature
+      limits require positive thermal scales; the legacy product-ratio API guards aggregate yields rather than componentwise
+      site and rate signs.
   M4-W14-SN2WaldenInversion:
     record_id: SA-M4-W14-SN2WaldenInversion-v2
     derivation_depth: L2_reduced_derivation
@@ -1613,17 +1637,23 @@ entries:
       for an unknown sample.
     - Matrix effects and multiplicative noise are outside the model.
   M4-W6-FaradayLaws:
-    record_id: SA-M4-W6-FaradayLaws-v1
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.Electrochemistry.FaradayLaws.faradayFirstLaw
-    rationale: The electrode reaction is normalized to one mole of deposit with a stoichiometric electron column, so the charge–extent
-      balance gives Faraday's first law, the mass–charge proportionality, the second law and the series identity.
+    record_id: SA-M4-W6-FaradayLaws-v2
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.Electrochemistry.FaradayLaws.multiPathway_charge_conservation
+    rationale: Derives Faraday first and second laws, differential charge and deposition rates, parallel multi-pathway charge
+      conservation with capacitive current accounting, and SI dimensional coherence from stoichiometric electron-rate balance,
+      F = N_A * e, and interval integration.
     caveats:
-    - A single-pathway electrode reaction; side reactions and capacitive charging are neglected and the total cell current
-      is used.
-    - Integrated rates and masses are signed net changes over the stated time interval.
-    - Faradaic efficiency is the ratio of reaction charge to positive total charge, so efficiencies require the same sign
-      convention.
+    - Each branch run is a single-pathway stoichiometric electrolysis whose entire branch current drives one reaction; parallel
+      pathways are represented only as an explicit finite sum of branch currents plus a separate integrable capacitive current,
+      without competitive kinetics, double-layer dynamics, chemical dissolution, or non-stoichiometric deposits.
+    - Integrated extents, charges, and masses are signed oriented interval integrals; Faradaic efficiencies require positive
+      total charge and a common sign convention, while derivative and multi-pathway laws require continuous current or product
+      rate and an integrable capacitive current.
+    - The multi-pathway efficiency sum is at most one only for nonnegative net capacitive charge and equals one exactly when
+      that net capacitive charge vanishes; branch efficiencies are bookkeeping ratios rather than mechanistic selectivities.
+    - The dimensional bridge verifies coherent SI base dimensions for M*Q/(z*F) = mass and adds no unit conversions or positivity
+      beyond ModelAssumptions.
   M4-W6-FirstLawCycle:
     record_id: SA-M4-W6-FirstLawCycle-v1
     derivation_depth: L3_first_principles
@@ -1677,12 +1707,23 @@ entries:
       carries additive error.
     - The statistical part treats the free concentration as exact and only the bound reading as noisy.
   M4-W7-AlkaneConformationalAnalysis:
-    record_id: SA-M4-W7-AlkaneConformationalAnalysis-v3
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.total_gauche_to_anti_ratio
-    rationale: Rigid-rotor torsional profiles are fitted model inputs, and the module proves their stationary structure and
-      integrates the restoring torque to obtain the Boltzmann rotamer populations.
-    caveats: []
+    record_id: SA-M4-W7-AlkaneConformationalAnalysis-v4
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_heatCapacity_pos
+    rationale: Recovers the ethane and butane torsional potentials by integrating the quasi-static applied torque from staggered/anti
+      references and derives the three-state canonical Boltzmann partition function, mean conformational energy, strictly
+      positive Schottky heat capacity, and high/low-temperature anti-population limits.
+    caveats:
+    - Torsional profiles and torque laws are fitted rigid-rotor Fourier model inputs (with positive barrier and 0 < s < b,
+      zeroed at staggered ethane and anti butane) without ab initio derivation, absolute barrier calibration, or solvent and
+      dispersion corrections.
+    - Canonical results sample only the three discrete staggered conformers (one anti at pi and two gauche at +/-pi/3 at energy
+      9s/10) with equal intrawell partition factors, omitting continuous torsional-well integration and vibrational, rotational,
+      and translational entropy contributions.
+    - The strictly positive heat capacity is the three-level configurational rotamer contribution in units of R for positive
+      splitting s > 0, and the temperature limits (1/3 as T -> infinity and 1 as T -> 0+) pertain to this discrete three-state
+      ensemble; s = 0 removes the heat capacity, unequal intrawell factors shift populations, and s >= b can make the torque
+      factor vanish.
   M4-W7-BirkhoffVonNeumann:
     record_id: SA-M4-W7-BirkhoffVonNeumann-v1
     derivation_depth: L0_mathematical_foundation
@@ -1736,12 +1777,20 @@ entries:
     - Homogeneous mixing with a chemical recovery that does not discriminate between isotopes.
     - Specific activities are per unit mass and use a constant molar mass and Avogadro constant.
   M4-W7-RedoxIndicatorTransition:
-    record_id: SA-M4-W7-RedoxIndicatorTransition-v1
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.transitionRange_eq_interval
-    rationale: The Nernst potential–ratio map at a fixed formal potential and the two empirical colour thresholds are taken
-      as premises, and the module derives the transition interval, its width and the end-point overlap criterion.
-    caveats: []
+    record_id: SA-M4-W7-RedoxIndicatorTransition-v2
+    derivation_depth: L3_first_principles
+    primary_theorem: FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_of_electrochem_balance
+    rationale: Derives the redox-indicator Nernst potential directly from ideal chemical potentials and reversible electron
+      electrochemical-potential balance, then establishes the logistic oxidized-fraction curve, its unique maximum-slope inflection
+      at the formal potential, and equivalence between the potential transition band and the [1/11, 10/11] oxidized-fraction
+      window.
+    caveats:
+    - The potential and oxidized-fraction derivations assume an ideal reversible two-state Ox + n e <-> Red indicator at fixed
+      temperature, medium, and formal potential determined by the standard Gibbs energy of the couple; unequal activity coefficients,
+      intermediates, kinetic lag, and indicator consumption are excluded.
+    - The visual transition band relies on empirical colour-ratio thresholds [1/10, 10] and the corresponding oxidized-fraction
+      window [1/11, 10/11]; spectra, mixed-colour perception, and perceptual variability are outside the model.
+    - Endpoint existence and overlap assume an externally supplied continuous monotone titration potential-volume segment.
   M4-W7-SolubilityProduct:
     record_id: SA-M4-W7-SolubilityProduct-v1
     derivation_depth: L2_reduced_derivation
@@ -2591,13 +2640,21 @@ entries:
       form at saturation.
     - Curvature and solute scaling statements fix temperature, surface tension and solute composition.
   M5-W24-KohlrauschConductivity:
-    record_id: SA-M5-W24-KohlrauschConductivity-v2
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.Electrochemistry.KohlrauschConductivity.debye_huckel_onsager
-    rationale: Independent ionic migration gives the limiting molar conductivity, and the two first-order responses—solvent
-      backflow and relaxation-field reduction—are supplied as given coefficients, yielding the Debye–Hückel–Onsager law, its
-      slope and its monotonicity.
-    caveats: []
+    record_id: SA-M5-W24-KohlrauschConductivity-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.Electrochemistry.KohlrauschConductivity.nernstEinstein_molarSum
+    rationale: Derives ionic electrical mobility, the Nernst-Einstein single-ion and molar limiting conductivities, and Walden-product
+      viscosity invariance from Stokes drag balance and the Einstein relation, combined with independent migration and first-order
+      Debye-Huckel-Onsager relaxation and backflow responses.
+    caveats:
+    - The Stokes drag balance, Nernst-Einstein, and Walden-product chain assumes isolated spherical ions in a Newtonian solvent
+      with linear Stokes drag, thermal equilibrium, and fixed positive effective hydrodynamic radii a_i, charges z_i, and
+      stoichiometry nu_i at infinite dilution, excluding ion-ion correlations, ion pairing, and solvation changes.
+    - Walden-product viscosity invariance holds only at infinite dilution for fixed a_i, z_i, and nu_i; changes in solvation
+      or effective radius break the invariance, and the upstream harmonic-trap stiffness cancels from the final identities.
+    - The Onsager limiting law retains supplied first-order phenomenological relaxation and electrophoretic responses linear
+      in inverse Debye length (kappa proportional to sqrt(c)); hydrodynamic derivation of these coefficients, high-field (Wien)
+      effects, and higher-order screening terms are excluded.
   M5-W24-KramersEscape:
     record_id: SA-M5-W24-KramersEscape-v2
     derivation_depth: L3_first_principles

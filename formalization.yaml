@@ -443,6 +443,13 @@ entries:
           - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.revelleFactor_eq_closed
           - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.revelleFactor_eq_implicit
           - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.revelle_gt_one
+          - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.proton_chemicalPotential_pH
+          - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.pourbaixG_of_electrochem_reaction
+          - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterBoundary_of_electrochem_balance
+          - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.waterBoundary_EO2_of_electrochem_balance
+          - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.predominance_boundary_of_equal_gibbs
+          - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.bjerrum_of_dissociation_equilibria
+          - FormalChem.EnvironmentalAndGeochemistry.AquaticAndPourbaix.dissociation_of_chemicalPotential_eq
 
   - id: M3-AtmosphericAndBoxModels
     title: "Atmospheric photostationary states and open box models"
@@ -1258,6 +1265,12 @@ entries:
           - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.endpoint_overlap_iff
           - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.endpoint_on_monotone_segment_iff
           - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.modelAssumptions_nonempty
+          - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.potential_of_electrochem_balance
+          - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_of_ratio
+          - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_at_formalPotential
+          - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_hasDerivAt
+          - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.oxFraction_max_slope_iff
+          - FormalChem.AnalyticalChemistry.RedoxIndicatorTransition.mem_transitionRange_iff_oxFraction
 
   - id: M4-W6-DegreeOfReductionBalance
     title: "Degree of reduction and theoretical biomass yields"
@@ -1483,6 +1496,13 @@ entries:
           - FormalChem.Electrochemistry.FaradayLaws.efficiency_eq_one_iff
           - FormalChem.Electrochemistry.FaradayLaws.efficiency_singlePathway
           - FormalChem.Electrochemistry.FaradayLaws.modelAssumptions_nonempty
+          - FormalChem.Electrochemistry.FaradayLaws.passedCharge_hasDerivAt
+          - FormalChem.Electrochemistry.FaradayLaws.depositedMass_hasDerivAt
+          - FormalChem.Electrochemistry.FaradayLaws.multiPathway_charge_conservation
+          - FormalChem.Electrochemistry.FaradayLaws.multiPathway_efficiency_sum_le_one
+          - FormalChem.Electrochemistry.FaradayLaws.multiPathway_efficiency_sum_eq_one_iff
+          - FormalChem.Electrochemistry.FaradayLaws.faradayMass_dim
+          - FormalChem.Electrochemistry.FaradayLaws.depositedMassQuantity_eq_faradayFirstLaw
 
   - id: M4-W7-SolubilityProduct
     title: "Solubility product and common-ion precipitation"
@@ -1675,6 +1695,13 @@ entries:
           - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ModelAssumptions.toThermalState_R
           - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ModelAssumptions.toThermalState_T
           - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ModelAssumptions.thermalEnergy_pos
+          - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.butane_eq_work_integral
+          - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.ethane_eq_work_integral
+          - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_partitionFunction_eq
+          - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_meanEnergy_eq
+          - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_heatCapacity_pos
+          - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_anti_tendsto_highT
+          - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_anti_tendsto_lowT
 
   - id: M4-W6-FirstLawCycle
     title: "First law, cyclic processes and path independence of internal energy"
@@ -3087,6 +3114,11 @@ entries:
           - FormalChem.AnalyticalChemistry.CoulometricAnalysis.modelAssumptions_nonempty
 
           - FormalChem.AnalyticalChemistry.CoulometricAnalysis.apparentAmount_gt_of_pos_background
+          - FormalChem.AnalyticalChemistry.CoulometricAnalysis.potentiostaticCurrent_of_depletion_ode
+          - FormalChem.AnalyticalChemistry.CoulometricAnalysis.finiteTime_charge_of_depletion_ode
+          - FormalChem.AnalyticalChemistry.CoulometricAnalysis.exhaustive_charge_of_depletion_ode
+          - FormalChem.AnalyticalChemistry.CoulometricAnalysis.exhaustive_amount_of_depletion_ode
+          - FormalChem.AnalyticalChemistry.CoulometricAnalysis.faradayCharge_of_faradayLaws
   - id: M4-W11-EnergyChargeCoupling
     title: "Adenylate energy charge and thermodynamic coupling"
     domain: Biochemistry
@@ -3939,6 +3971,11 @@ entries:
           - FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_bounds
           - FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.bromination_more_selective
           - FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.modelAssumptions_nonempty
+          - FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.yield_eq_amount_of_parallel_ode
+          - FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_of_parallel_ode
+          - FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.bulk_ratio_of_parallel_ode_arrhenius
+          - FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_strictAntiOn_temp
+          - FormalChem.OrganicAndInorganic.RadicalHalogenationSelectivity.selectivity_tendsto_one_atTop_temp
 
   - id: M4-W14-ChelateEffect
     title: "Chelate and macrocyclic effects as translational-entropy effects"
@@ -7670,6 +7707,11 @@ entries:
           - FormalChem.Electrochemistry.KohlrauschConductivity.onsagerConductivity_strictAntiOn
           - FormalChem.Electrochemistry.KohlrauschConductivity.onsager_ratio_tendsto
           - FormalChem.Electrochemistry.KohlrauschConductivity.onsager_normalized_decrement
+          - FormalChem.Electrochemistry.KohlrauschConductivity.electricalMobility_of_force_balance
+          - FormalChem.Electrochemistry.KohlrauschConductivity.nernstEinstein_mobility_eq
+          - FormalChem.Electrochemistry.KohlrauschConductivity.nernstEinstein_ionConductivity
+          - FormalChem.Electrochemistry.KohlrauschConductivity.nernstEinstein_molarSum
+          - FormalChem.Electrochemistry.KohlrauschConductivity.walden_product_invariant
   - id: M5-W24-WarburgImpedance
     title: "Warburg impedance of semi-infinite diffusion"
     domain: Electrochemistry

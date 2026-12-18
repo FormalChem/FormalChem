@@ -1,4 +1,6 @@
 import Chemlib.Electrochemistry.DebyeHuckelActivity
+import Chemlib.Foundations.Units
+import Chemlib.PolymerAndSoftMatter.StokesEinstein
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
@@ -13,6 +15,21 @@ are outside the model.
 
 Reference: J. O'M. Bockris and A. K. N. Reddy, *Modern Electrochemistry*,
 vol. 1 (1970), ch. 4.
+
+## ModelAssumptions
+
+- **Dimensions and positivity:** Viscosity `eta` (Pa·s), Stokes radius `a` (m), temperature
+  (K) and trap stiffness (N/m) are positive. Drift speed divided by field magnitude
+  (V/m) gives electrical mobility (m²/(V·s)). Valence is signed and dimensionless.
+- **Model choices:** Independent ions experience linear Stokes drag. The Einstein
+  relation connects their mechanical mobility to diffusion at thermal equilibrium.
+- **Validity window:** The Walden product is viscosity independent at infinite dilution
+  for fixed Stokes radii `a`, charges and stoichiometry. The Onsager correction retains
+  only terms linear in inverse screening length near infinite dilution.
+- **Failure modes:** Changes in solvation can change the radii and hence the Walden
+  product. Ion pairing and correlated motion can invalidate independent migration.
+- **Premise structure:** The transport identities take positivity and force balance
+  as explicit hypotheses. `FirstOrderResponse` supplies the two finite-density corrections.
 -/
 
 namespace FormalChem.Electrochemistry.KohlrauschConductivity
@@ -34,6 +51,60 @@ def conductivity (F : ℝ) (z m u : ι → ℝ) : ℝ :=
 /-- Sum of single-ion molar conductivities per mole of formula units. -/
 def molarSum (F : ℝ) (z ν u : ι → ℝ) : ℝ :=
   ∑ i, ν i * ionConductivity F (z i) (u i)
+
+section
+
+open Chemlib.Foundations.Units Chemlib.PolymerAndSoftMatter.StokesEinstein
+
+/-- Unsigned drift mobility of an ion with charge magnitude `|z| * e`. -/
+def electricalMobility (z e eta a : ℝ) : ℝ := |z| * e * mobility eta a
+
+theorem electricalMobility_of_force_balance {z e E eta a v : ℝ}
+    (heta : 0 < eta) (ha : 0 < a) (hE : 0 < E) (hbal : stokesDrag eta a v = |z| * e * E) :
+    v / E = electricalMobility z e eta a := by
+  rw [terminalVelocity_eq_mobility_mul_force heta ha hbal, div_eq_iff hE.ne', electricalMobility]
+  ring
+
+theorem nernstEinstein_mobility_eq {z e kB T eta a kappa : ℝ}
+    (hkB : 0 < kB) (hT : 0 < T) (heta : 0 < eta) (ha : 0 < a) (hkappa : 0 < kappa) :
+    electricalMobility z e eta a =
+      |z| * e * diffusionCoefficient kB T eta a kappa / (kB * T) := by
+  rw [stokesEinstein hkappa, electricalMobility, mobility, dragCoefficient]
+  field_simp
+
+theorem nernstEinstein_ionConductivity {z T eta a kappa : ℝ}
+    (hT : 0 < T) (heta : 0 < eta) (ha : 0 < a) (hkappa : 0 < kappa) :
+    ionConductivity faradayConstant.value z (electricalMobility z elementaryCharge.value eta a) =
+      z ^ 2 * faradayConstant.value ^ 2 *
+        diffusionCoefficient boltzmannConstant.value T eta a kappa / (gasConstant.value * T) := by
+  rw [ionConductivity, nernstEinstein_mobility_eq boltzmannConstant_pos hT heta ha hkappa,
+    gasConstant_value_eq, faradayConstant_value_eq, ← sq_abs z]
+  field_simp [avogadroConstant_pos, boltzmannConstant_pos]
+
+theorem nernstEinstein_molarSum {T eta kappa : ℝ}
+    (hT : 0 < T) (heta : 0 < eta) (hkappa : 0 < kappa) (z ν a : ι → ℝ) (ha : ∀ i, 0 < a i) :
+    molarSum faradayConstant.value z ν (fun i => electricalMobility (z i) elementaryCharge.value eta (a i)) =
+      (faradayConstant.value ^ 2 / (gasConstant.value * T)) *
+        ∑ i, ν i * z i ^ 2 * diffusionCoefficient boltzmannConstant.value T eta (a i) kappa := by
+  rw [molarSum, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [nernstEinstein_ionConductivity hT heta (ha i) hkappa]
+  ring
+
+/-- At fixed hydrodynamic radii the limiting Walden product is independent of viscosity. -/
+theorem walden_product_invariant (F e : ℝ) (z ν a : ι → ℝ) {eta : ℝ}
+    (heta : 0 < eta) (ha : ∀ i, 0 < a i) :
+    molarSum F z ν (fun i => electricalMobility (z i) e eta (a i)) * eta =
+      ∑ i, ν i * z i ^ 2 * F * e / (6 * Real.pi * a i) := by
+  rw [molarSum, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [ionConductivity, electricalMobility, mobility, dragCoefficient, ← sq_abs (z i)]
+  have hai := ha i
+  field_simp [hai.ne']
+
+end
 
 theorem conductivity_div_concentration (F : ℝ) (z ν u : ι → ℝ) {c : ℝ} (hc : c ≠ 0) :
     conductivity F z (fun i => ν i * c) u / c = molarSum F z ν u := by
