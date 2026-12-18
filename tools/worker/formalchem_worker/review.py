@@ -4,13 +4,12 @@ from pathlib import Path
 import re
 import shlex
 import shutil
-import subprocess
 import sys
 import tempfile
 
-from .repo import run
+from .repo import CommandError, run
 
-TRUSTED_SCRIPTS = ("scripts/run_review.py", "scripts/check_review_gate.py")
+TRUSTED_PATHS = ("scripts", "formalchem.toml")
 
 
 def unique(pairs):
@@ -55,20 +54,20 @@ def trusted_base(repo, base_ref):
         try:
             run("git", "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}", cwd=repo)
             return ref
-        except subprocess.CalledProcessError:
+        except CommandError:
             continue
     raise ValueError(f"Cannot locate trusted base ref for {base_ref!r}; fetch the default branch first")
 
 
 def verify_trusted_scripts(repo, base_ref):
     base = trusted_base(repo, base_ref)
-    dirty = run("git", "status", "--porcelain", "--", *TRUSTED_SCRIPTS, cwd=repo).strip()
+    dirty = run("git", "status", "--porcelain", "--untracked-files=all", "--", *TRUSTED_PATHS, cwd=repo).strip()
     if dirty:
-        raise ValueError("Refusing to execute modified local review scripts")
-    diff = run("git", "diff", "--name-only", f"{base}..HEAD", "--", *TRUSTED_SCRIPTS, cwd=repo).strip()
+        raise ValueError("Refusing to execute review scripts with dirty or untracked files under scripts/ or formalchem.toml")
+    diff = run("git", "diff", "--name-only", f"{base}..HEAD", "--", *TRUSTED_PATHS, cwd=repo).strip()
     if diff:
         raise ValueError(
-            "PR modifies trusted review scripts; refusing to execute untrusted review code with credentials"
+            "PR modifies scripts/ or formalchem.toml; refusing to execute untrusted review code with credentials"
         )
     return base
 
@@ -78,11 +77,12 @@ def review(repo, pr, slug, post=False, reviewer_command=None, signing_key=None):
         raise ValueError("--post requires --reviewer-command")
     sha, base_ref = head(repo, pr, slug)
     base = verify_trusted_scripts(repo, base_ref)
-    # run_review.py uses the checkout's Python environment (including PyYAML).
+    # run_review.py uses the checkout's Python environment (including PyYAML); -E ignores PYTHON* env vars.
     python = os.getenv("FORMALCHEM_PYTHON") or shutil.which("python3") or sys.executable
-    script = [python, "-B", repo / "scripts/run_review.py"]
-    env = dict(os.environ, GH_REPO=slug)
-    env.pop("REVIEW_SIGNING_KEY", None)
+    script = [python, "-B", "-E", repo / "scripts/run_review.py"]
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("REVIEW_SIGNING_KEY", "PYTHONPATH", "PYTHONSTARTUP", "PYTHONHOME")}
+    env["GH_REPO"] = slug
     if not reviewer_command:
         print(run(*script, "--base", base, cwd=repo, env=env))
         return
@@ -104,10 +104,12 @@ def review(repo, pr, slug, post=False, reviewer_command=None, signing_key=None):
             (results / (filename + ".json")).write_text(json.dumps(report), encoding="utf-8")
             if parsed["verdict"] == "block":
                 break
+        # Re-verify HEAD and trusted scripts after running external reviewer_command, before injecting credentials.
+        if head(repo, pr, slug)[0] != sha:
+            raise ValueError("PR head changed during review")
+        verify_trusted_scripts(repo, base_ref)
         args = [*script, "--render-scoreboard", results]
         if post:
-            if head(repo, pr, slug)[0] != sha:
-                raise ValueError("PR head changed during review")
             args.extend(["--post", str(pr)])
         key = signing_key if signing_key is not None else os.getenv("REVIEW_SIGNING_KEY", "")
         print(run(*args, cwd=repo, env=dict(env, REVIEW_SIGNING_KEY=key)))

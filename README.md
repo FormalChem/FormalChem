@@ -140,7 +140,9 @@ public repository, with explicit coordination and an adversarial, provenance-che
   `status` lists open `claimable` task Issues and their claims; `claim acquire` posts a structured
   `<!--formalchem-claim:v1 ...-->` claim comment on the task Issue and `claim release` posts its
   release; `review <PR>` assembles the Stage 1 blocking clean-room prompt for a pull request;
-  `work` runs the task's recorded acceptance command. Claims live in the Issue thread — there is
+  `work` claims a task for manual work and prints its recorded acceptance command (or, with
+  `--worker-command <cmd>`, runs the worker and acceptance checks and releases the claim on
+  success). Claims live in the Issue thread — there is
   no separate lease repository; conflicts are resolved manually in the Issue.
 - **Anti-forgery adversarial review and consultation gate** —
   [`review/rubrics/_common.md`](review/rubrics/_common.md) is shared by every rubric: reviewers are

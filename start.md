@@ -101,7 +101,7 @@ formalchem doctor                                    # check the checkout and gi
 formalchem status                                    # list open claimable task Issues and current claims
 formalchem claim acquire TASK-01                     # post claim comment on issue #102
 formalchem review 123                                # assemble the local Stage 1 blocking review prompt for PR #123
-formalchem work --target TASK-01                     # run the task's recorded acceptance command
+formalchem work --target TASK-01                     # claim for manual work and print acceptance command (add --worker-command to run & auto-release)
 formalchem claim release TASK-01                     # release the claim after merge
 ```
 

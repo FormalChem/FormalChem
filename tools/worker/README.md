@@ -60,9 +60,10 @@ Posts a release comment on the task's GitHub Issue. `TARGET` accepts the same fo
 ### `formalchem review PR [--repo PATH] [--repo-slug FormalChem/FormalChem] [--post] [--reviewer-command CMD] [--signing-key KEY]`
 
 Reviews pull request `PR` (a positive integer) checked out locally. The local `HEAD` must equal
-the PR head SHA, and `scripts/run_review.py` and `scripts/check_review_gate.py` must be clean and
-unmodified relative to the PR's trusted base branch (PRs modifying the review scripts are refused
-so untrusted code is never executed with `REVIEW_SIGNING_KEY`).
+the PR head SHA, and `scripts/` and `formalchem.toml` must be clean (no dirty or untracked files)
+and unmodified relative to the PR's trusted base branch both before prompt generation and before
+scoreboard signing (PRs modifying `scripts/` or `formalchem.toml` are refused so untrusted code is
+never executed with `REVIEW_SIGNING_KEY`).
 
 - Without `--reviewer-command`, the command prints the clean-room review prompts rendered by
   `scripts/run_review.py`.

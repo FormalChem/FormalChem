@@ -12,7 +12,8 @@ sys.path.insert(0, str(ROOT / "tools/worker"))
 
 from formalchem_worker.claims import Claims, MARKER
 from formalchem_worker.cli import main, parser
-from formalchem_worker.repo import run
+from formalchem_worker.repo import CommandError, run
+from formalchem_worker.review import trusted_base
 
 
 def marker(action, owner):
@@ -138,18 +139,19 @@ class Offline(unittest.TestCase):
                 self.assertEqual(kwargs["data"], "prompt")
                 self.assertNotIn("REVIEW_SIGNING_KEY", kwargs["env"])
                 return json.dumps(dict(verdict="pass", summary="ok", findings=[]))
-            self.assertEqual(args[2], ROOT / "scripts/run_review.py")
+            self.assertEqual(args[3], ROOT / "scripts/run_review.py")
             self.assertIn("--render-scoreboard", args)
             self.assertNotIn("--post", args)
             return run(*args, **kwargs)
 
         with patch("formalchem_worker.review.head", return_value=(sha, "main")), \
-                patch("formalchem_worker.review.verify_trusted_scripts", return_value="main"), \
+                patch("formalchem_worker.review.verify_trusted_scripts", return_value="main") as verify_mock, \
                 patch("formalchem_worker.review.run", side_effect=review_run), \
                 patch.object(Path, "read_text", return_value="prompt"), \
                 patch.dict(os.environ, FORMALCHEM_PYTHON=sys.executable):
             output = self.invoke("review", "12", "--repo", str(ROOT), "--reviewer-command",
                                  "reviewer", "--signing-key", "offline")
+        self.assertEqual(verify_mock.call_count, 2)
         self.assertIn("formalchem-scoreboard", output)
         self.assertIn("hmac_sha256", output)
 
@@ -164,6 +166,23 @@ class Offline(unittest.TestCase):
                                 "--reviewer-command", "reviewer", code=1)
         self.assertIn("head changed", error)
 
+    def test_trusted_base_fallback_and_missing(self):
+        seen = []
+
+        def fake_origin_only(*args, **kwargs):
+            seen.append(args[-1])
+            if args[-1].startswith("upstream/"):
+                raise CommandError("git: unknown revision")
+            return "deadbeef\n"
+
+        with patch("formalchem_worker.review.run", side_effect=fake_origin_only):
+            self.assertEqual(trusted_base(ROOT, "main"), "origin/main")
+        self.assertEqual(seen, ["upstream/main^{commit}", "origin/main^{commit}"])
+
+        with patch("formalchem_worker.review.run", side_effect=CommandError("git: missing")):
+            with self.assertRaises(ValueError):
+                trusted_base(ROOT, "main")
+
     def test_review_refuses_modified_review_script(self):
         def fake_git(*args, **kwargs):
             if args[:2] == ("git", "rev-parse"):
@@ -171,7 +190,7 @@ class Offline(unittest.TestCase):
             if args[:2] == ("git", "status"):
                 return ""
             if args[:2] == ("git", "diff"):
-                return "scripts/run_review.py\n"
+                return "scripts/yaml.py\n"
             raise AssertionError(f"Should not execute untrusted command: {args}")
 
         with patch("formalchem_worker.review.head", return_value=("a" * 40, "main")), \
@@ -179,6 +198,41 @@ class Offline(unittest.TestCase):
             error = self.invoke("review", "12", "--repo", str(ROOT), "--reviewer-command",
                                 "reviewer", "--signing-key", "secret", code=1)
         self.assertIn("untrusted review code", error)
+
+    def test_review_refuses_untracked_shadow_module_in_scripts(self):
+        def fake_git(*args, **kwargs):
+            if args[:2] == ("git", "rev-parse"):
+                return "deadbeef\n"
+            if args[:2] == ("git", "status"):
+                self.assertIn("--untracked-files=all", args)
+                return "?? scripts/yaml.py\n"
+            raise AssertionError(f"Should not execute untrusted command: {args}")
+
+        with patch("formalchem_worker.review.head", return_value=("a" * 40, "main")), \
+                patch("formalchem_worker.review.run", side_effect=fake_git):
+            error = self.invoke("review", "12", "--repo", str(ROOT), "--reviewer-command",
+                                "reviewer", "--signing-key", "secret", code=1)
+        self.assertIn("dirty or untracked", error)
+
+    def test_review_rechecks_scripts_after_reviewer_before_signing(self):
+        sha = "a" * 40
+        manifest = dict(target_commit=sha, selected_rubrics=[dict(stage=1, angle="scope")])
+
+        def review_run(*args, **kwargs):
+            if "--output-dir" in args:
+                return json.dumps(manifest)
+            if args[0] == "reviewer":
+                return json.dumps(dict(verdict="pass", summary="ok", findings=[]))
+            raise AssertionError(f"Should not invoke signing command after tampering: {args}")
+
+        with patch("formalchem_worker.review.head", return_value=(sha, "main")), \
+                patch("formalchem_worker.review.verify_trusted_scripts",
+                      side_effect=["main", ValueError("Refusing to execute review scripts with dirty or untracked files under scripts/ or formalchem.toml")]), \
+                patch("formalchem_worker.review.run", side_effect=review_run), \
+                patch.object(Path, "read_text", return_value="prompt"):
+            error = self.invoke("review", "12", "--repo", str(ROOT), "--reviewer-command",
+                                "reviewer", "--signing-key", "secret", code=1)
+        self.assertIn("dirty or untracked", error)
 
 
 if __name__ == "__main__":
