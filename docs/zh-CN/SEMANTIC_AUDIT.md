@@ -12,14 +12,14 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - `infrastructure_module`：审计未登记为目录条目的基础依赖模块（`entry_id: null`，如 `ChemPaperLib/Foundations/Premises.lean`）；此类记录在文末单独成节，**绝不计入** `proved` 覆盖率的分子或分母。
 2. **只追加版本编号（`record_id`）**：
    - 目录条目使用 `SA-<entry_id>-v<n>`，基础设施模块使用 `SA-INFRA-<Module>-v<n>`；**既有记录永不原地修改**。
-   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`acac4857689624f5072d1f110b5be39605800162`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
+   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`5348b08ea193f06f3853b4ed4d70269bb7d39120`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
 3. **双条件失效规则**：
    - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空（对拆分前历史记录按 `SA-MIGRATION-v05` 锚定的有界确定性迁移回放判定）；**或**
      2. **声明集合漂移**（`catalog_entry` 强制）：该条目在目标 `HEAD` 的 `formalization.yaml` 中完整 `verified_declarations` 全名（FQN）集合与记录冻结的 `audited_declarations`（拆分前记录经 `catalog/v05_fqn_map.json` 映射）存在任意增、删或改名。
    - **当前快照非失效核验（`895d2657` / `SA-MIGRATION-v05`）**：对本仓 `FormalChem/FormalChem` 保留的全部 **400** 条活跃目录记录（17 条拆分前留仓 + 8 条 `51a94198` 迁移后链接刷新 + 1 条 `v0.5.0` 后全量 `v2` 复审 `SA-M4-A7-v2` 于 `672c6ae9` + 7 条 `v0.5.0` 后独立双盲复审于 `14f1c6b9` + 280 条 `v0.5.0` 后活跃独立双盲 `v1` 审计于 `086c7b7d` + 8 条 `v0.5.0` 后活跃独立双盲 `v2` 复审于 `58ddca38` + 7 条 `v0.5.0` 后独立双盲 `v2` 复审于 `596cd270` + 72 条 `v0.5.0` 后独立双盲 `v2`/`v3` 复审与下游刷新于 `895d2657`，覆盖全部 20 个 `core_library` 领域与 `M1-GAC-Comparator`），以及迁入 [`FormalChem/chemlib@v0.5.0`](https://github.com/FormalChem/chemlib/tree/v0.5.0)（`bfd1d9fcc46d67267227fca396dc75a4eaf81e15`）维护的全部 **127** 条记录（`126` 条目录 + `SA-INFRA-Premises-v2`），`scripts/check_repo.py` 实测均为 **0 `stale`**（`Audit: 127 transferred, 400 local, 383 post-migration, 0 stale`）。全部 **265** 条历史替代记录原样保留为 `superseded`。（拆分前 `a6f0e447` 历史备注：`M4-A6`［`Papers/NH3SynthesisMechanisms`］监听 `32cb8005` 的 18 个套件文件，PR #71 新增的 `README.zh-CN.md` 与 `paper/*` 留待后续专门手稿审计。）
 4. **双盲汇总口径与只读审计边界**：
-   - 每个被审对象均在其记录的 `audited_commit` 上（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`、`77c4469cf3285981e6071408a87be529886de6ec`、`620b4b4ba67f82766f1aef1448e9a852e3248c7c`、`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`、`32cb800535f7c9bd7d490d3f010ecb3dfa157940`、`0bedb18d6cedbf4528bdcb960b84d7171f237ed8`、`a6f0e4470e54b9083764becb2a1c4a9040cddfb7`、`51a94198b640658185770b8952a129af34107c2b`、`e026ef25f9dd85b5f789b6a0e67d4844372c9755`、`672c6ae915b760fd28c4d01bfcbe316356f39d4a`、`14f1c6b90795e066556b10f9e1c593685c7464dc`、`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`、`58ddca3855e2df463bd864c4e728633019508e4e`、`596cd270f23e738e45bf0afa1081368dff9f88e4` 或 `895d2657a9fece609ddbc9538e61ad7b2027a695`；其中锚定于 cherry-pick 提交 `596cd270` 的 7 条 `v2` 记录，两位审稿人实际实审于原提交 `2659b0832b86481765563759ff890c2feb2f4b81`，且所涉全部 15 个 `watched_files` 与 7 条目录条目已在 `596cd270` 上逐字节核验一致；锚定于 `895d2657` 的 72 条记录中，63 条修订复审与 7 条拆分后下游刷新实际实审于 cherry-pick 前提交 `26910552630ad2dc57e58d3b66e29d478a876e80` / `e93bde0cbc60471aad338d52d9ecc9de1d644561`（其中 `FokkerPlanck`、`MeanFieldLimit`、`SemiconductorCarriers` 承接 `58ddca38`），所涉全部监听文件与目录条目均已在 `895d2657` 上逐字节核验一致，而 2 条拆分前下游刷新（`AdiabaticReactor`、`KamkeComparison`）则直接在 `895d2657` 上完成实审）由两个不同模型家族的异构模型（例如 `v0.5.0` 之前及链接刷新记录使用 **Claude Opus 5.5** + **GPT-6.2-Astra**，`v0.5.0` 之后的新增审计与复审如 `SA-M4-A7-v1`、`SA-M4-A7-v2`、`14f1c6b9` 复审、`086c7b7d` 扩展 `v1` 审计、`58ddca38` `v2` 复审、`596cd270` `v2` 复审及 `895d2657` `v2`/`v3` 复审使用 **Gemini 4 Neon** + **GPT-6.2-Astra**）在互不阅读彼此结论的前提下独立完成语义审查。
+   - 每个被审对象均在其记录的 `audited_commit` 上（`9708f5725fdf3bb79ce22c5a1eb7e00e973fd4da`、`77c4469cf3285981e6071408a87be529886de6ec`、`620b4b4ba67f82766f1aef1448e9a852e3248c7c`、`d3ab711339b6e37f6b96b70b94b4a8cf55a583b0`、`32cb800535f7c9bd7d490d3f010ecb3dfa157940`、`0bedb18d6cedbf4528bdcb960b84d7171f237ed8`、`a6f0e4470e54b9083764becb2a1c4a9040cddfb7`、`51a94198b640658185770b8952a129af34107c2b`、`e026ef25f9dd85b5f789b6a0e67d4844372c9755`、`672c6ae915b760fd28c4d01bfcbe316356f39d4a`、`14f1c6b90795e066556b10f9e1c593685c7464dc`、`086c7b7d619e1ad06ccfa0586fdeb0467392b0fa`、`58ddca3855e2df463bd864c4e728633019508e4e`、`596cd270f23e738e45bf0afa1081368dff9f88e4` `895d2657a9fece609ddbc9538e61ad7b2027a695` 或 `5348b08ea193f06f3853b4ed4d70269bb7d39120`；其中锚定于 cherry-pick 提交 `596cd270` 的 7 条 `v2` 记录，两位审稿人实际实审于原提交 `2659b0832b86481765563759ff890c2feb2f4b81`，且所涉全部 15 个 `watched_files` 与 7 条目录条目已在 `596cd270` 上逐字节核验一致；锚定于 `895d2657` 的 72 条记录中，63 条修订复审与 7 条拆分后下游刷新实际实审于 cherry-pick 前提交 `26910552630ad2dc57e58d3b66e29d478a876e80` / `e93bde0cbc60471aad338d52d9ecc9de1d644561`（其中 `FokkerPlanck`、`MeanFieldLimit`、`SemiconductorCarriers` 承接 `58ddca38`），所涉全部监听文件与目录条目均已在 `895d2657` 上逐字节核验一致，而 2 条拆分前下游刷新（`AdiabaticReactor`、`KamkeComparison`）则直接在 `895d2657` 上完成实审）由两个不同模型家族的异构模型（例如 `v0.5.0` 之前及链接刷新记录使用 **Claude Opus 5.5** + **GPT-6.2-Astra**，`v0.5.0` 之后的新增审计与复审如 `SA-M4-A7-v1`、`SA-M4-A7-v2`、`14f1c6b9` 复审、`086c7b7d` 扩展 `v1` 审计、`58ddca38` `v2` 复审、`596cd270` `v2` 复审、`895d2657` `v2`/`v3` 复审使用 **Gemini 4 Neon** + **GPT-6.2-Astra**，锚定 `5348b08e` 的 `chemlib@v0.8.0` 采用复审使用 **Claude Opus 5.5** + **Kimi K3.1 Pro**）在互不阅读彼此结论的前提下独立完成语义审查。
    - 每条记录原样保留双方独立结论（如 `auditors.claude_opus_5_5` 或 `auditors.gemini_4_neon` 配对 `auditors.gpt_6_2_astra`），联合结论 `verdict` 按保守原则取较严者（`needs_revision` > `verified_with_caveats` > `verified_faithful`）。
    - 对全部已登记的 `catalog_entry` 记录，其 `standard_only` 公理档位来自仓库 CI 在 `audited_commit` 上的校验结果（`scripts/check_repo.py` → `scripts/verify_axioms.sh`）。各双盲语义审稿会话均未触发项目重构建，也未重跑 `scripts/verify_axioms.sh`；此外，在首批试点（5 条目录条目 + `Foundations/Premises.lean`）中，GPT-6.2-Astra 会话额外执行了只读 `lean --stdin` `#print axioms` 查询以及针对 `ChemPaperLib.Foundations.Premises` 命名空间全部 108 个常量的 `Lean.collectAxioms` 扫描（6 次调用均退出 `0`，观测公理并集均为 `{propext, Classical.choice, Quot.sound}`）。
 5. **常设 `watched_files` 与新套件准入政策**：
@@ -28,29 +28,29 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 ## 覆盖率摘要
 
-在 **Stage 6 `L1` 推导深化**（评估锚点 **`acac4857689624f5072d1f110b5be39605800162`**，承接 `v0.5.0` 上游核心拆分 [`SA-MIGRATION-v05`](#sa-migration-v05)、伴随研究仓拆分 [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`94e9ea7b` 处的 Stage 1B schema v2 冻结、`03d4faae` 处的 Stage 4 推导深度与前提加固、`chemlib@v0.5.1` 升级 [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051)、`chemlib@v0.6.0` 升级 [`SA-MIGRATION-CHEMLIB-v060`](#sa-migration-chemlib-v060) 及 11 条迁移后双盲复审、`f26e8fd0` 处的注册补全与 L1 推导深化 14 条独立双盲审计、零 AST 指纹漂移的 `chemlib@v0.7.0` 升级 [`SA-MIGRATION-CHEMLIB-v070`](#sa-migration-chemlib-v070)，以及 `acac4857` 处的 Stage 6 `L1` 深化 7 条独立双盲审计），本仓 **`FormalChem/FormalChem`** 现持有 **387** 条活跃 `core_library` `proved` 条目、覆盖 **7,939** 条已登记声明（**387 / 387 = 100.0%** 已审并通过：**160** 条 `verified_faithful` + **227** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。**127** 条迁出 `chemlib` 的记录（`126` 条目录 + `SA-INFRA-Premises-v2`）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
+在 **`chemlib@v0.8.0` 升级与升级后双盲复审**（评估锚点 **`5348b08ea193f06f3853b4ed4d70269bb7d39120`**，承接 `v0.5.0` 上游核心拆分 [`SA-MIGRATION-v05`](#sa-migration-v05)、伴随研究仓拆分 [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`94e9ea7b` 处的 Stage 1B schema v2 冻结、`03d4faae` 处的 Stage 4 推导深度与前提加固、`chemlib@v0.5.1` 升级 [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051)、`chemlib@v0.6.0` 升级 [`SA-MIGRATION-CHEMLIB-v060`](#sa-migration-chemlib-v060) 及 11 条迁移后双盲复审、`f26e8fd0` 处的注册补全与 L1 推导深化 14 条独立双盲审计、零 AST 指纹漂移的 `chemlib@v0.7.0` 升级 [`SA-MIGRATION-CHEMLIB-v070`](#sa-migration-chemlib-v070)、`acac4857` 处的 Stage 6 `L1` 深化 7 条独立双盲审计、零指纹漂移的 `chemlib@v0.8.0` 升级 [`SA-MIGRATION-CHEMLIB-v080`](#sa-migration-chemlib-v080)（`a25865fb`），以及 `5348b08e` 处受影响本地条目的 7 条独立双盲复审），本仓 **`FormalChem/FormalChem`** 现持有 **387** 条活跃 `core_library` `proved` 条目、覆盖 **7,950** 条已登记声明（**387 / 387 = 100.0%** 已审并通过：**160** 条 `verified_faithful` + **227** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。**127** 条迁出 `chemlib` 的记录（`126` 条目录 + `SA-INFRA-Premises-v2`）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
 
-| 指标（`FormalChem/FormalChem` 留仓口径，`acac4857689624f5072d1f110b5be39605800162`） | 数量 | 占比 | 说明 |
+| 指标（`FormalChem/FormalChem` 留仓口径，`5348b08ea193f06f3853b4ed4d70269bb7d39120`） | 数量 | 占比 | 说明 |
 |---|---:|---:|---|
-| 本仓 `proved` 目录分母 | **387** | 100.0% | 387 条 `core_library`（`FormalChem/*`，共 7,939 条已登记声明） |
-| 本仓 `proved` 已审条目（留仓活跃，`acac4857689624f5072d1f110b5be39605800162` 未失效） | **387** | **100.0%** | **387** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
-| 已审留仓条目覆盖已登记声明总数（387 个不同条目） | **7,939** | **100.0%** | 7,939 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
+| 本仓 `proved` 目录分母 | **387** | 100.0% | 387 条 `core_library`（`FormalChem/*`，共 7,950 条已登记声明） |
+| 本仓 `proved` 已审条目（留仓活跃，`5348b08ea193f06f3853b4ed4d70269bb7d39120` 未失效） | **387** | **100.0%** | **387** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
+| 已审留仓条目覆盖已登记声明总数（387 个不同条目） | **7,950** | **100.0%** | 7,950 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
 | `current` 通过（`verified_faithful` + `verified_with_caveats`） | **387** | 占已审 **100.0%**（占本仓 100.0%） | **160** 条 `verified_faithful` + **227** 条 `verified_with_caveats`（**55** 条活跃 Schema v2 记录） |
 | `needs_revision`（当前有效，不计入通过分子） | **0** | 占已审 **0.0%** | 本仓 `FormalChem/FormalChem` 共 **0** 条 |
 | `pending`（剩余未审计本仓 `proved` 条目） | **0** | **0.0%** | 全部 387 个 `core_library` 模块均为 **0** 条剩余待审 |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,939 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051`、`SA-MIGRATION-CHEMLIB-v060` 与 `SA-MIGRATION-CHEMLIB-v070` 上游锁定密码学绑定、锚定 `acac4857` 的 Stage 6 7 条异构双盲复审，以及批量 `map₁` 内核审计） |
-| 迁出至上游 `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** 通过 | **126** 条目录条目（**69** 条 `verified_faithful` + **57** 条 `verified_with_caveats`，2,300 条声明）+ `SA-INFRA-Premises-v2`（12 条声明）（已升级锁定至 `chemlib@v0.7.0`，上游扩展为 146 模块 / 136 条目录 / 2,540 条声明），不重复计入本仓分子分母 |
+| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,950 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051`、`SA-MIGRATION-CHEMLIB-v060`、`SA-MIGRATION-CHEMLIB-v070` 与 `SA-MIGRATION-CHEMLIB-v080` 上游锁定密码学绑定、锚定 `acac4857` 的 Stage 6 7 条异构双盲复审、锚定 `5348b08e` 的 `chemlib@v0.8.0` 采用 7 条异构双盲复审，以及批量 `map₁` 内核审计） |
+| 迁出至上游 `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** 通过 | **126** 条目录条目（**69** 条 `verified_faithful` + **57** 条 `verified_with_caveats`，2,300 条声明）+ `SA-INFRA-Premises-v2`（12 条声明）（已升级锁定至 `chemlib@v0.8.0`，上游扩展为 151 模块 / 141 条目录 / 2,677 条声明），不重复计入本仓分子分母 |
 | 迁出至伴随仓 `FormalChem/FormalChem-Research` | **23** | **100.0%** 通过 | **23** 条已审计研究记录（共迁出 **31** 条研究条目，含 **8** 条未审 `statement_audited`），于 `SA-MIGRATION-RESEARCH-v1` 冻结 |
-| `superseded`（原样保留历史替代记录） | **370** | — | 拆仓前全部 319 块、研究拆分前 793 块、`v0.5.1` 846 块、升级 `chemlib@v0.5.1` 前 877 块、升级 `chemlib@v0.6.0` 前 878 块、升级 `chemlib@v0.7.0` 前 904 块及 Stage 6 前 905 块 YAML 逐字节原样保留 |
-| 登记簿累计追加 YAML 块总数 | **912** | — | 846 块冻结 `v0.5.1` 记录 + 2 块 `db2cdd37` + 29 块 `03d4faae` schema v2 独立双盲记录（第 847–877 块）+ `SA-MIGRATION-CHEMLIB-v051`（第 878 块）+ `SA-MIGRATION-CHEMLIB-v060`（第 879 块）+ 11 块 `7b7dcf99` schema v2 独立双盲记录（第 880–890 块）+ 14 块 `f26e8fd0` schema v2 独立双盲记录（第 891–904 块）+ `SA-MIGRATION-CHEMLIB-v070`（第 905 块）+ 7 块 `acac4857` Stage 6 schema v2 独立双盲记录（第 906–912 块） |
+| `superseded`（原样保留历史替代记录） | **377** | — | 拆仓前全部 319 块、研究拆分前 793 块、`v0.5.1` 846 块、升级 `chemlib@v0.5.1` 前 877 块、升级 `chemlib@v0.6.0` 前 878 块、升级 `chemlib@v0.7.0` 前 904 块、Stage 6 前 905 块及 `chemlib@v0.8.0` 采用复审前 912 块 YAML 逐字节原样保留 |
+| 登记簿累计追加 YAML 块总数 | **920** | — | 846 块冻结 `v0.5.1` 记录 + 2 块 `db2cdd37` + 29 块 `03d4faae` schema v2 独立双盲记录（第 847–877 块）+ `SA-MIGRATION-CHEMLIB-v051`（第 878 块）+ `SA-MIGRATION-CHEMLIB-v060`（第 879 块）+ 11 块 `7b7dcf99` schema v2 独立双盲记录（第 880–890 块）+ 14 块 `f26e8fd0` schema v2 独立双盲记录（第 891–904 块）+ `SA-MIGRATION-CHEMLIB-v070`（第 905 块）+ 7 块 `acac4857` Stage 6 schema v2 独立双盲记录（第 906–912 块）+ `SA-MIGRATION-CHEMLIB-v080`（第 913 块）+ 7 块 `5348b08e` schema v2 独立双盲记录（第 914–920 块） |
 
-### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`acac4857689624f5072d1f110b5be39605800162`）
+### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`5348b08ea193f06f3853b4ed4d70269bb7d39120`）
 
 | 目录类别 | 已审 / 总条目 | 条目覆盖率 | 已审 / 总声明数 | 声明覆盖率 | `verified_faithful` | `verified_with_caveats` | `needs_revision` | 已审通过率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core_library`（`FormalChem/*`） | **387 / 387** | **100.0%** | **7,939 / 7,939** | **100.0%** | 160 | 227 | 0 | **100.0%**（387/387） |
-| **合计（`FormalChem/FormalChem` `proved`）** | **387 / 387** | **100.0%** | **7,939 / 7,939** | **100.0%** | **160** | **227** | **0** | **100.0%**（387/387） |
+| `core_library`（`FormalChem/*`） | **387 / 387** | **100.0%** | **7,950 / 7,950** | **100.0%** | 160 | 227 | 0 | **100.0%**（387/387） |
+| **合计（`FormalChem/FormalChem` `proved`）** | **387 / 387** | **100.0%** | **7,950 / 7,950** | **100.0%** | **160** | **227** | **0** | **100.0%**（387/387） |
 
 > **拆分前历史快照（`a6f0e447`，PR #76 `M4-A7` 与 `v0.5.0` 两仓拆分前的单仓 `ChemPaperLib` 口径）**：全仓独立双盲语义审计覆盖 **160 / 525（30.5%）** 条 `proved` 目录条目（**3,650 / 11,026 = 33.1%** 已登记声明），活跃通过率 **153 / 160（95.6%）**（**79** 条 `verified_faithful` + **74** 条 `verified_with_caveats`），**7** 条 `needs_revision`，**0** 条 `stale`（含 39/39 核心优先基线、50/50 Top-50 核心枢纽、126/126 已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目，以及分层 10% 随机抽检 38/43 = 88.4% 通过）。
 
@@ -57437,4 +57437,488 @@ audited_declarations:
 - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_heatCapacity_pos
 - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_anti_tendsto_highT
 - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_anti_tendsto_lowT
+```
+
+### SA-MIGRATION-CHEMLIB-v080
+
+```yaml
+record_id: SA-MIGRATION-CHEMLIB-v080
+audit_kind: migration
+migration_commit: a25865fba9dae287f97545b585b1f9f30e9a251c
+source_commit: 65a8545fda2d5d5983f6d3131cfa7adf88ffe62f
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.7.0
+upstream_from_commit: 6c7681a4f189d4ee58decb3c118b008a1606d736
+upstream_to_rev: v0.8.0
+upstream_to_tag_sha: cf227cbe370e7711c5670a5c1acb07b348418271
+upstream_to_commit: bd75aacaa93c8647214971d64c22e63a3b01c59a
+manifest_before_sha256: 499c3606c564edd3f5cf70de32699ebac428e9a61ab5c1874178dda5bcabab08
+manifest_after_sha256: 2f89a69a700a6b4943d17c0dcf987eecc9877e2786ef49619b48ca575445033a
+statement_fingerprints_before_sha256: 1468fd1b5ebe7c2144a6096b45fb31088281b278db24ef42bb7d3bc8e290e3cd
+statement_fingerprints_after_sha256: 1468fd1b5ebe7c2144a6096b45fb31088281b278db24ef42bb7d3bc8e290e3cd
+changed_fingerprint_declarations: []
+changed_local_files: {}
+upstream_audit_sha256: 5db642828cf7e0b4833a37e83eefe418eef16b9ba625c2341b72ba5674b09b27
+upstream_catalog_sha256: 670e27402027e683b6d0f9c0c49f8e759ff5f964dfa146338a7400f89f3fc567
+changed_watched_upstream_files:
+  Chemlib/Electrochemistry/InterfaceKinetics.lean:
+    before_sha256: e3e9bda544e9f741821cd6e5b813fb9764b0f084ce4c667e02e5fa58cd2ec62c
+    after_sha256: 882c7394c7b599aa49b502de0fcbcc46989dd573bb4ff329226ceb39d46f6bfd
+  Chemlib/Foundations/Units.lean:
+    before_sha256: a9909f3176acb8f4514d989631929a8901894f6613d05670cf7f0e860c543fc6
+    after_sha256: c4a5bc0a49884b78b4684897af600d139e06f9f3a24e213db3697f5834bd02cd
+  Chemlib/Kinetics/ArrheniusLaw.lean:
+    before_sha256: 69e2825a7d7869ec855956903e22340c5dddadc739c5752974cfb8770e640869
+    after_sha256: 50351d98fe8512887055fad553435e61d9a77cd178d4aa879f8a979c6a2be00a
+  Chemlib/StatisticalMechanics/BoltzmannGibbs.lean:
+    before_sha256: c7b2a9a548cd8ad985c2274adc058392c1daa50e4b8d094ac0650bb98ed4cf8b
+    after_sha256: b8eee6c84cd938b324368bb47382e7f724bd593a268db0f53efb40228d87eab0
+  Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean:
+    before_sha256: bed0f70350438bddf4bd605f332a8ccc31c61ca809c1fbcdf164b6bb4a35cb04
+    after_sha256: 3311ea74d77a5435e92da026a82a4eb061b0245b33245fb88b6c5062031ea422
+  Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean:
+    before_sha256: d71cd976999452f8ad74ba79024bb66e11b32b6cec18a0ffda5a4075cda75981
+    after_sha256: b09c9b79e7e804294dd589b10a00d80221c07c68a8aec0e693491b67169441c6
+  Chemlib/Thermodynamics/ChemicalPotential.lean:
+    before_sha256: 6e249f096557d9e658cfa3fc2ee4dd60f69ca061ad1cc41aa68137c5887d7bef
+    after_sha256: 27b50d1de3d6ed55d392a606e91a2b88a23b6df75707a4fd690b058cf1810ed3
+  Chemlib/Thermodynamics/IdealSolutionMixing.lean:
+    before_sha256: c42cb5870eb455866c7f13a8c8e88b1c2497fad25dd66c1ba8824c27d6e11223
+    after_sha256: 93f63c12d58f8be85c4743169e3713a7c441c2fb07255777f310254831153140
+```
+
+### SA-M3-Stereochemistry-v3
+
+```yaml
+record_id: SA-M3-Stereochemistry-v3
+supersedes: SA-M3-Stereochemistry-v2
+audit_kind: catalog_entry
+entry_id: M3-Stereochemistry
+module: FormalChem/Structure/Stereochemistry.lean
+watched_files:
+- Chemlib/Structure/TetrahedralChirality.lean
+- FormalChem/Structure/Stereochemistry.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+scope: chemlib_v080_adoption_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The geometry models a single rigid four-site tetrahedral centre; multicentre diastereomers
+  and meso compounds, bond relaxation, and full molecular point-group classification
+  are outside scope.
+- meso_example is a one-centre improper-symmetry witness rather than an IUPAC multicentre
+  meso compound, and reflection theorems assume only det S = -1 rather than orthogonality;
+  orbit-stabilizer results act on abstract Fin 4 sites.
+- The four new Chemlib bridge theorems (orientMat_eq_chemlib, orient_eq_chemlib, diffDet_eq_chemlib,
+  achiral_of_duplicate_ligand_label_bridge) are definitional aliases or direct delegation
+  to Chemlib.Structure.TetrahedralChirality and do not construct an orthogonal improper
+  spatial symmetry.
+provenance:
+  independent_of_author: true
+  review_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Structure.Stereochemistry.orient_perm
+- FormalChem.Structure.Stereochemistry.orient_eq_diffDet
+- FormalChem.Structure.Stereochemistry.orient_reflection
+- FormalChem.Structure.Stereochemistry.orient_perm_iff_even
+- FormalChem.Structure.Stereochemistry.chiralSign_wellDefined
+- FormalChem.Structure.Stereochemistry.achiral_even_is_planar
+- FormalChem.Structure.Stereochemistry.meso_example
+- FormalChem.Structure.Stereochemistry.orient_eq_zero_of_affine_dependent
+- FormalChem.Structure.Stereochemistry.orbit_stabilizer_general
+- FormalChem.Structure.Stereochemistry.orbit_stabilizer_label_preserving
+- FormalChem.Structure.Stereochemistry.orbit_stabilizer
+- FormalChem.Structure.Stereochemistry.stabilizer_card
+- FormalChem.Structure.Stereochemistry.orientMat_eq_chemlib
+- FormalChem.Structure.Stereochemistry.orient_eq_chemlib
+- FormalChem.Structure.Stereochemistry.diffDet_eq_chemlib
+- FormalChem.Structure.Stereochemistry.achiral_of_duplicate_ligand_label_bridge
+```
+
+### SA-M4-W14-ProchiralityAndStereotopicFaces-v3
+
+```yaml
+record_id: SA-M4-W14-ProchiralityAndStereotopicFaces-v3
+supersedes: SA-M4-W14-ProchiralityAndStereotopicFaces-v2
+audit_kind: catalog_entry
+entry_id: M4-W14-ProchiralityAndStereotopicFaces
+module: FormalChem/OrganicAndInorganic/ProchiralityAndStereotopicFaces.lean
+watched_files:
+- Chemlib/Structure/TetrahedralChirality.lean
+- FormalChem/OrganicAndInorganic/ProchiralityAndStereotopicFaces.lean
+- FormalChem/Structure/Stereochemistry.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+scope: chemlib_v080_adoption_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The replacement-test classification is formulated for rigid nondegenerate four-site
+  tetrahedral frames and permutation subgroups of S4; conformational flexibility,
+  multicentre stereochemistry, and explicit CIP priority-tree computation are outside
+  scope.
+- replacement_trichotomy takes constitutional equivalence as an explicit witness hypothesis
+  with K supplied as an abstract subgroup parameter, and Re/Si assignment uses the
+  stipulated viewing and priority orientation with coplanar frames undefined.
+provenance:
+  independent_of_author: true
+  review_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.marked_match_iff
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.homotopic_iff_proper
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.mirror_superposition_iff_improper
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.enantiotopic_iff_improper_only
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.diastereotopic_iff_separate_orbits
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.replacement_trichotomy
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.enantiotopic_replacements_chiral
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.prochiral_parent_symmetries
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.prochiral_unique_enantiotopic_pair
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.modelAssumptions_realized
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.whole_scaffold_counterexample
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.face_undefined_iff_coplanar
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.proper_frame_preserves_face
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.improper_frame_exchanges_faces
+- FormalChem.OrganicAndInorganic.ProchiralityAndStereotopicFaces.reflection_exchanges_re_si
+```
+
+### SA-M4-W14-SN2WaldenInversion-v3
+
+```yaml
+record_id: SA-M4-W14-SN2WaldenInversion-v3
+supersedes: SA-M4-W14-SN2WaldenInversion-v2
+audit_kind: catalog_entry
+entry_id: M4-W14-SN2WaldenInversion
+module: FormalChem/OrganicAndInorganic/SN2WaldenInversion.lean
+watched_files:
+- Chemlib/Structure/TetrahedralChirality.lean
+- FormalChem/OrganicAndInorganic/SN2WaldenInversion.lean
+- FormalChem/Structure/Stereochemistry.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+scope: chemlib_v080_adoption_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The reaction path uses an idealized one-dimensional symmetric quartic double-well
+  umbrella model with three equal-radius spectator bonds and excludes solvent-cage
+  dynamics, frontside retention, and competing SN1/E2 channels.
+- CIP priority permutations are supplied as independent inputs rather than computed
+  from ligand structures, and the second-order rate law is an algebraic quasi-equilibrium
+  flux balance rather than a full dynamical trajectory proof.
+provenance:
+  independent_of_author: true
+  review_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.transition_energy_strict_max
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.backside_axial_collinear
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.axial_sites_straddle_carbon
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.equatorial_gram_of_balance
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.trigonalBipyramid_iff_planar_crossing
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.transitionState_trigonalBipyramid
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.frame_determinant
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.walden_inversion
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.descriptor_inverts_iff_same_parity
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.priority_swap_retains_R
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.encounter_flux_factorizes
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.activated_concentration
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.second_order_rate_law
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.independent_concentration_scaling
+- FormalChem.OrganicAndInorganic.SN2WaldenInversion.modelAssumptions_satisfiable
+```
+
+### SA-M5-W22-ValenceConstraints-v2
+
+```yaml
+record_id: SA-M5-W22-ValenceConstraints-v2
+supersedes: SA-M5-W22-ValenceConstraints-v1
+audit_kind: catalog_entry
+entry_id: M5-W22-ValenceConstraints
+module: FormalChem/Structure/ValenceConstraints.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Kinetics/StoichCore.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Structure/ChemicalGraph.lean
+- Chemlib/Structure/DegreeSequences.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Structure/ValenceConstraints.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+scope: chemlib_v080_adoption_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The local valence model enforces fixed neutral integer valence caps (C=4, N=3, O=2,
+  X=1) on finite simple heavy-atom skeletons and excludes electronic structure, radicals,
+  hypervalence, and charge-dependent valence adjustments.
+- The bond-order bridges (totalBondOrder_eq_degreeSequence_of_single, excessBondOrder_eq_zero_of_single,
+  implicitHydrogens_eq_chemlib_of_single) require every edge to have bond order one
+  and do not establish analogous equalities for multiple bonds.
+- degreeOfUnsaturation_eq_rank_add_excess is an arithmetic identity valid without
+  connectivity, while interpreting E + 1 - V as independent cycle rank still requires
+  connected-skeleton hypotheses.
+provenance:
+  independent_of_author: true
+  review_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.Structure.ValenceConstraints.handshaking
+- FormalChem.Structure.ValenceConstraints.carbon_maxDegree_le_four
+- FormalChem.Structure.ValenceConstraints.valence_balance
+- FormalChem.Structure.ValenceConstraints.implicitHydrogens_eq
+- FormalChem.Structure.ValenceConstraints.carbon_edge_bound
+- FormalChem.Structure.ValenceConstraints.carbon_hydrogens_even
+- FormalChem.Structure.ValenceConstraints.tree_edge_count
+- FormalChem.Structure.ValenceConstraints.alkane_formula
+- FormalChem.Structure.ValenceConstraints.connected_vertex_bound
+- FormalChem.Structure.ValenceConstraints.connectedCycleRank_eq_cycleRank
+- FormalChem.Structure.ValenceConstraints.connectedCycleRank_zero_iff_tree
+- FormalChem.Structure.ValenceConstraints.carbon_hydrogens_add_twice_rank
+- FormalChem.Structure.ValenceConstraints.carbon_hydrogens_of_rank
+- FormalChem.Structure.ValenceConstraints.sum_incidentExcess
+- FormalChem.Structure.ValenceConstraints.organic_formula_balance
+- FormalChem.Structure.ValenceConstraints.twice_dbe_eq
+- FormalChem.Structure.ValenceConstraints.nitrogen_rule
+- FormalChem.Structure.ValenceConstraints.modelAssumptions_nonempty
+- FormalChem.Structure.ValenceConstraints.organicModelAssumptions_nonempty
+- FormalChem.Structure.ValenceConstraints.totalBondOrder_eq_degreeSequence_of_single
+- FormalChem.Structure.ValenceConstraints.excessBondOrder_eq_zero_of_single
+- FormalChem.Structure.ValenceConstraints.implicitHydrogens_eq_chemlib_of_single
+- FormalChem.Structure.ValenceConstraints.degreeOfUnsaturation_eq_rank_add_excess
+```
+
+### SA-M5-W28-ChiralityCriterion-v3
+
+```yaml
+record_id: SA-M5-W28-ChiralityCriterion-v3
+supersedes: SA-M5-W28-ChiralityCriterion-v2
+audit_kind: catalog_entry
+entry_id: M5-W28-ChiralityCriterion
+module: FormalChem/Structure/ChiralityCriterion.lean
+watched_files:
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Structure/TetrahedralChirality.lean
+- FormalChem/Structure/AutomorphismActions.lean
+- FormalChem/Structure/ChiralityCriterion.lean
+- FormalChem/Structure/PointGroupOperations.lean
+- FormalChem/Structure/Stereochemistry.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+scope: chemlib_v080_adoption_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.Structure.ChiralityCriterion.properSubgroup_eq_intersection
+- FormalChem.Structure.ChiralityCriterion.improper_mul_improper
+- FormalChem.Structure.ChiralityCriterion.proper_mul_improper
+- FormalChem.Structure.ChiralityCriterion.improper_mul_proper
+- FormalChem.Structure.ChiralityCriterion.normal_index_two_of_improper
+- FormalChem.Structure.ChiralityCriterion.card_eq_twice_proper
+- FormalChem.Structure.ChiralityCriterion.superimposable_image_iff
+- FormalChem.Structure.ChiralityCriterion.achiral_iff_exists_improper
+- FormalChem.Structure.ChiralityCriterion.chiral_iff_symmetryGroup_le_SO3
+- FormalChem.Structure.ChiralityCriterion.tetrahedron_edge_squared
+- FormalChem.Structure.ChiralityCriterion.tetrahedron_orientation
+- FormalChem.Structure.ChiralityCriterion.tetrahedron_affineIndependent
+- FormalChem.Structure.ChiralityCriterion.tetrahedron_affineSpan
+- FormalChem.Structure.ChiralityCriterion.distinct_labels_symmetryGroup
+- FormalChem.Structure.ChiralityCriterion.distinct_labels_chiral
+- FormalChem.Structure.ChiralityCriterion.edgeReflection_apply
+- FormalChem.Structure.ChiralityCriterion.edgeReflection_permutes_vertices
+- FormalChem.Structure.ChiralityCriterion.improper_tetrahedral_permutation_odd
+- FormalChem.Structure.ChiralityCriterion.equal_labels_reflection_mem
+- FormalChem.Structure.ChiralityCriterion.equal_labels_achiral
+```
+
+### SA-M5-W35-StereoisomerCounting-v3
+
+```yaml
+record_id: SA-M5-W35-StereoisomerCounting-v3
+supersedes: SA-M5-W35-StereoisomerCounting-v2
+audit_kind: catalog_entry
+entry_id: M5-W35-StereoisomerCounting
+module: FormalChem/Structure/StereoisomerCounting.lean
+watched_files:
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Structure/TetrahedralChirality.lean
+- FormalChem/Structure/AutomorphismActions.lean
+- FormalChem/Structure/ChiralityCriterion.lean
+- FormalChem/Structure/PointGroupOperations.lean
+- FormalChem/Structure/PolyaEnumeration.lean
+- FormalChem/Structure/Stereochemistry.lean
+- FormalChem/Structure/StereoisomerCounting.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+scope: chemlib_v080_adoption_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+audited_declarations_count: 29
+audited_declarations:
+- FormalChem.Structure.StereoisomerCounting.mirror_fibre
+- FormalChem.Structure.StereoisomerCounting.mirror_eq_iff
+- FormalChem.Structure.StereoisomerCounting.mirror_multiplicity
+- FormalChem.Structure.StereoisomerCounting.orbit_decomposition
+- FormalChem.Structure.StereoisomerCounting.stereoisomer_counts
+- FormalChem.Structure.StereoisomerCounting.improper_burnside
+- FormalChem.Structure.StereoisomerCounting.chiral_stereoisomer_count
+- FormalChem.Structure.StereoisomerCounting.spatial_model
+- FormalChem.Structure.StereoisomerCounting.tetrahedral_achiral_iff
+- FormalChem.Structure.StereoisomerCounting.octahedral_determinant
+- FormalChem.Structure.StereoisomerCounting.octahedral_conjugacy
+- FormalChem.Structure.StereoisomerCounting.group_orders
+- FormalChem.Structure.StereoisomerCounting.octRotationGroup_characterization
+- FormalChem.Structure.StereoisomerCounting.octRotationGroup_order
+- FormalChem.Structure.StereoisomerCounting.rotation_indices
+- FormalChem.Structure.StereoisomerCounting.tetra_rotation_index
+- FormalChem.Structure.StereoisomerCounting.tetra_full_index
+- FormalChem.Structure.StereoisomerCounting.oct_rotation_index
+- FormalChem.Structure.StereoisomerCounting.oct_full_index
+- FormalChem.Structure.StereoisomerCounting.tetra_reflection_index
+- FormalChem.Structure.StereoisomerCounting.composition_coefficient
+- FormalChem.Structure.StereoisomerCounting.tetrahedral_compositions
+- FormalChem.Structure.StereoisomerCounting.octahedral_binary
+- FormalChem.Structure.StereoisomerCounting.octahedral_multiligand
+- FormalChem.Structure.StereoisomerCounting.tetrahedral_spatial_fibre
+- FormalChem.Structure.StereoisomerCounting.octahedral_all_cis_pair
+- FormalChem.Structure.StereoisomerCounting.tetrahedral_palette
+- FormalChem.Structure.StereoisomerCounting.octahedral_binary_geometry
+- FormalChem.Structure.StereoisomerCounting.octahedral_binary_total
+```
+
+### SA-M5-W39-DimensionalChains-v2
+
+```yaml
+record_id: SA-M5-W39-DimensionalChains-v2
+supersedes: SA-M5-W39-DimensionalChains-v1
+audit_kind: catalog_entry
+entry_id: M5-W39-DimensionalChains
+module: FormalChem/Foundations/DimensionalChains.lean
+watched_files:
+- Chemlib/ChemicalEngineering/HenryLaw.lean
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/Dynamics/ScalarFlows.lean
+- Chemlib/Electrochemistry/ButlerVolmer.lean
+- Chemlib/Electrochemistry/ElectrochemicalPotential.lean
+- Chemlib/Electrochemistry/InterfaceKinetics.lean
+- Chemlib/Electrochemistry/Marcus.lean
+- Chemlib/Electrochemistry/NernstEquation.lean
+- Chemlib/Foundations/DimensionalLaws.lean
+- Chemlib/Foundations/Premises.lean
+- Chemlib/Foundations/Stoichiometry.lean
+- Chemlib/Foundations/UnitSystems.lean
+- Chemlib/Foundations/Units.lean
+- Chemlib/Kinetics/ArrheniusLaw.lean
+- Chemlib/Kinetics/FirstOrderRateLaws.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Kinetics/Network.lean
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Meta/Automation.lean
+- Chemlib/Meta/Positivity.lean
+- Chemlib/StatisticalMechanics/BoltzmannGibbs.lean
+- Chemlib/StatisticalMechanics/EnsembleCore.lean
+- Chemlib/StatisticalMechanics/Equipartition.lean
+- Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean
+- Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean
+- Chemlib/Thermodynamics/ChemicalEquilibrium.lean
+- Chemlib/Thermodynamics/ChemicalPotential.lean
+- Chemlib/Thermodynamics/ClapeyronEquation.lean
+- Chemlib/Thermodynamics/GibbsDuhem.lean
+- Chemlib/Thermodynamics/GibbsHelmholtz.lean
+- Chemlib/Thermodynamics/GibbsPhaseRule.lean
+- Chemlib/Thermodynamics/MaxwellRelations.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- Chemlib/Thermodynamics/PhaseCoexistence.lean
+- FormalChem/Foundations/DimensionalChains.lean
+- FormalChem/Foundations/UnitsBridge.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+scope: chemlib_v080_adoption_dual_blind_audit
+derived_status: fresh
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Quantity d tracks SI base-dimension exponents rather than unit prefixes such as
+  kJ/mol or bar; callers must use coherent SI magnitudes unless converting explicitly
+  through UnitSystems, and unguarded wrappers inherit Lean x / 0 = 0 outside ModelAssumptions.
+- ModelAssumptions treats nElec as a continuous positive real and imposes no upper
+  bound x <= 1 on Henry mole fraction; the three new bridge theorems are definitional
+  or dimensionless-unit compatibility equalities over delegated Chemlib kernels.
+- The six 2019 SI bounds are printed-precision mathematical enclosures (with the Arrhenius
+  ratio using a degree-8 Real.exp_bound estimate) rather than measurement uncertainties,
+  and inherit the idealization regimes of the wrapped Chemlib laws.
+provenance:
+  independent_of_author: true
+  review_commit: 5348b08ea193f06f3853b4ed4d70269bb7d39120
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.Foundations.DimensionalChains.molarActivationRatio_eq_particle
+- FormalChem.Foundations.DimensionalChains.arrheniusRate_value
+- FormalChem.Foundations.DimensionalChains.nernstPotential_value
+- FormalChem.Foundations.DimensionalChains.langmuirCoverage_value
+- FormalChem.Foundations.DimensionalChains.langmuirAdsorbed_value
+- FormalChem.Foundations.DimensionalChains.henryConstantQ_value
+- FormalChem.Foundations.DimensionalChains.henryPressure_of_equilibrium
+- FormalChem.Foundations.DimensionalChains.idealGasQ_iff
+- FormalChem.Foundations.DimensionalChains.idealGasQ_iff_molar
+- FormalChem.Foundations.DimensionalChains.gasConstant_si_bounds
+- FormalChem.Foundations.DimensionalChains.faradayConstant_si_bounds
+- FormalChem.Foundations.DimensionalChains.thermalPotential_298_15K_bounds
+- FormalChem.Foundations.DimensionalChains.nernst_decade_drop_298_15K_bounds
+- FormalChem.Foundations.DimensionalChains.idealGas_molarVolume_273_15K_101325Pa_bounds
+- FormalChem.Foundations.DimensionalChains.arrhenius_ratio_298K_308K_50kJ_bounds
+- FormalChem.Foundations.DimensionalChains.modelAssumptions_nonempty
+- FormalChem.Foundations.DimensionalChains.modelAssumptions_bridge
+- FormalChem.Foundations.DimensionalChains.idealGasQ_iff_dimensionalLaws
+- FormalChem.Foundations.DimensionalChains.nernstPotential_eq_dimensionalLaws
+- FormalChem.Foundations.DimensionalChains.toUnits_molarActivationRatio
 ```

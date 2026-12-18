@@ -1,5 +1,6 @@
 import Chemlib.Structure.DegreeSequences
 import Chemlib.Structure.MolecularGraph
+import Chemlib.Structure.ChemicalGraph
 
 /-! # Coordination number, degree bounds and molecular formula constraints
 
@@ -202,5 +203,49 @@ theorem modelAssumptions_nonempty :
 theorem organicModelAssumptions_nonempty :
     Nonempty (OrganicModelAssumptions (⊥ : SimpleGraph (Fin 1)) (fun _ => .carbon) (fun _ => 0)) :=
   ⟨⟨fun v => by simp [degreeSequence, incidentExcess]⟩⟩
+
+section ChemicalGraphBridge
+
+open Chemlib.Structure
+
+variable {E V : Type*} [Fintype V]
+
+theorem totalBondOrder_eq_degreeSequence_of_single
+    (M : ChemicalGraph.LabeledMolecularGraph E V) [DecidableRel M.graph.Adj]
+    (hs : ∀ e ∈ M.graph.edgeSet, M.bondOrder e = 1) (v : V) :
+    ChemicalGraph.totalBondOrder M v = degreeSequence M.graph v := by
+  calc
+    _ = M.graph.degree v := by
+      rw [← M.graph.card_neighborFinset_eq_degree, card_eq_sum_ones]
+      exact sum_congr rfl fun u hu => hs _ ((M.graph.mem_neighborFinset _ _).mp hu)
+    _ = degreeSequence M.graph v := by
+      unfold degreeSequence
+      congr 1
+      exact Subsingleton.elim _ _
+
+theorem excessBondOrder_eq_zero_of_single
+    (M : ChemicalGraph.LabeledMolecularGraph E V) [DecidableRel M.graph.Adj]
+    (hs : ∀ e ∈ M.graph.edgeSet, M.bondOrder e = 1) :
+    ChemicalGraph.excessBondOrder M = 0 := by
+  exact sum_eq_zero fun e he => Nat.sub_eq_zero_of_le (hs e (M.graph.mem_edgeFinset.mp he)).le
+
+variable (M : ChemicalGraph.LabeledMolecularGraph ChemicalGraph.OrganicElement V)
+  [DecidableRel M.graph.Adj]
+
+theorem implicitHydrogens_eq_chemlib_of_single
+    (hs : ∀ e ∈ M.graph.edgeSet, M.bondOrder e = 1) :
+    ChemicalGraph.implicitHydrogens M =
+      implicitHydrogens M.graph (fun v => (M.elem v).neutralValence) := by
+  simp only [ChemicalGraph.implicitHydrogens, implicitHydrogens,
+    totalBondOrder_eq_degreeSequence_of_single M hs]
+
+theorem degreeOfUnsaturation_eq_rank_add_excess :
+    ChemicalGraph.degreeOfUnsaturation M =
+      connectedCycleRank M.graph + ChemicalGraph.excessBondOrder M := by
+  unfold ChemicalGraph.degreeOfUnsaturation connectedCycleRank
+  congr 5
+  exact Subsingleton.elim _ _
+
+end ChemicalGraphBridge
 
 end FormalChem.Structure.ValenceConstraints

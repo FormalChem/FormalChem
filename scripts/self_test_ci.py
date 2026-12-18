@@ -2,7 +2,7 @@
 """Run the repository checks on a temporary project with one fault at a time."""
 
 import argparse
-from contextlib import redirect_stdout
+from contextlib import contextmanager, redirect_stdout
 import hashlib
 import io
 import json
@@ -436,7 +436,7 @@ def check_superseded_vote():
     print("PASS reject audit history not descending from v0.5.1", flush=True)
 
 
-def check_lineage_and_export(env):
+def check_lineage_and_export(env, staged):
     lineage = audit.check_lineage(ROOT)
     print("PASS repository lineage", flush=True)
     original = Path.read_bytes
@@ -461,9 +461,22 @@ def check_lineage_and_export(env):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
-    # One of the seven Stage 6 refreshed entries (AlkaneConformationalAnalysis) already had schema v2 provenance.
-    expect(ROOT, env, [*command, "--check-only"], "offline corpus",
-           "Corpus: 387 entries / 7939 declarations / v2=55", reject=False)
+    # One of the seven chemlib@v0.8.0 refreshed entries (DimensionalChains) already had schema v2 provenance.
+    expected = "Corpus: 387 entries / 7950 declarations / v2=61"
+    if staged:
+        expect(ROOT, env, [*command, "--check-only"], "reject incomplete corpus",
+               "[corpus] missing SA-MIGRATION-CHEMLIB-v080", reject=True)
+        # The subprocess cannot see the in-memory record. Run the same CLI with it.
+        import export_corpus
+        output = io.StringIO()
+        with patch.dict(os.environ, env), patch.object(sys, "argv", command[2:] + ["--check-only"]):
+            with redirect_stdout(output):
+                export_corpus.main()
+        if expected not in output.getvalue().splitlines():
+            raise ValueError(output.getvalue())
+        print(f"PASS offline corpus with staged migration: {expected}", flush=True)
+    else:
+        expect(ROOT, env, [*command, "--check-only"], "offline corpus", expected, reject=False)
 
 
 def check_chemlib_upgrade():
@@ -681,6 +694,73 @@ def check_chemlib_v070():
     print("PASS reject duplicate migration block at #906", flush=True)
 
 
+def check_chemlib_v080():
+    upstream = ROOT / ".lake/packages/chemlib"
+    head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
+    frozen = audit.blob(ROOT, audit.CHEMLIB_V080_BASE, audit.REGISTRY)
+    blocks = audit.BLOCK.findall(frozen)
+    record, _, _ = audit.chemlib_v080_snapshot(ROOT, upstream)
+    encoded = yaml.safe_dump(record, sort_keys=False).encode()
+    try:
+        audit.check_chemlib_v080(ROOT, upstream, head, blocks, offline=True)
+    except ValueError as error:
+        if str(error) != "missing SA-MIGRATION-CHEMLIB-v080":
+            raise
+    else:
+        raise ValueError("accepted missing v0.8.0 migration")
+    print("PASS reject missing v0.8.0 migration", flush=True)
+    watched = record["changed_watched_upstream_files"].copy()
+    del watched["Chemlib/Foundations/Units.lean"]
+    for field, value in (
+        ("changed_watched_upstream_files", watched),
+        ("statement_fingerprints_after_sha256", "0" * 64),
+        ("upstream_to_commit", audit.CHEMLIB_V070_TO_COMMIT),
+        ("manifest_after_sha256", "0" * 64),
+    ):
+        replacement = yaml.safe_dump({**record, field: value}).encode()
+        try:
+            audit.check_chemlib_v080(ROOT, upstream, head, blocks + [replacement], offline=True)
+        except ValueError as error:
+            if str(error) != f"unbound v0.8.0 {field}":
+                raise
+        else:
+            raise ValueError(f"accepted tampered v0.8.0 {field}")
+        print(f"PASS reject tampered v0.8.0 {field}", flush=True)
+
+    try:
+        check_tail([encoded], {}, lambda _: (None, ""), first_block=audit.CHEMLIB_V080_HISTORY_LEN + 2)
+    except ValueError as error:
+        if str(error) != "expected catalog_entry at block 914":
+            raise
+    else:
+        raise ValueError("accepted duplicate v0.8.0 migration")
+    print("PASS reject duplicate migration block at #914", flush=True)
+    return encoded
+
+
+@contextmanager
+def migration_fixture(encoded):
+    # Only the exact lock commit precedes publication of the bilingual record.
+    # All later revisions must exercise the actual registries.
+    head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
+    if (head != audit.CHEMLIB_V080_COMMIT or
+            len(audit.BLOCK.findall((ROOT / audit.REGISTRY).read_bytes())) != audit.CHEMLIB_V080_HISTORY_LEN):
+        yield False
+        return
+
+    original = Path.read_bytes
+
+    def with_migration(file):
+        data = original(file)
+        if file in (ROOT / audit.REGISTRY, ROOT / audit.MIRROR):
+            return data + b"\n```yaml\n" + encoded + b"```\n"
+        return data
+
+    print("Using in-memory v0.8.0 migration at lock commit", flush=True)
+    with patch.object(Path, "read_bytes", with_migration):
+        yield True
+
+
 def check_upgrade_watches():
     # Exercise production replay on the real frozen commits. Inject only the
     # worktree bytes, leaving the dependency checkout and Git history intact.
@@ -807,15 +887,18 @@ def main():
         check_parsers()
         check_superseded_vote()
         check_chemlib_upgrade()
-        check_chemlib_v060()
         check_chemlib_v070()
-        check_lineage_and_export(env)
+        encoded = check_chemlib_v080()
+        with migration_fixture(encoded) as staged:
+            check_chemlib_v060()
+            check_lineage_and_export(env, staged)
+            if not args.fast:
+                check_upgrade_watches()
         digest = prepare(root, env)
         check_static(root, env, digest)
         if not args.fast:
             check_kernel(root, env)
             check_large_type(env)
-            check_upgrade_watches()
         check_review(root, env)
 
 

@@ -3,7 +3,7 @@ project: FormalChem
 core_library: FormalChem
 upstream_core_library: Chemlib
 upstream_repo: FormalChem/chemlib
-upstream_rev: v0.7.0
+upstream_rev: v0.8.0
 license: Apache-2.0
 lean_version: "4.36.0"
 toolchain: "leanprover/lean4:v4.36.0"
@@ -507,6 +507,10 @@ entries:
           - FormalChem.Structure.Stereochemistry.orbit_stabilizer_label_preserving
           - FormalChem.Structure.Stereochemistry.orbit_stabilizer
           - FormalChem.Structure.Stereochemistry.stabilizer_card
+          - FormalChem.Structure.Stereochemistry.orientMat_eq_chemlib
+          - FormalChem.Structure.Stereochemistry.orient_eq_chemlib
+          - FormalChem.Structure.Stereochemistry.diffDet_eq_chemlib
+          - FormalChem.Structure.Stereochemistry.achiral_of_duplicate_ligand_label_bridge
 
   - id: M3-HohenbergKohnAndHuckel
     title: "Discrete Hohenberg-Kohn theorems and cyclic/open-chain Huckel eigenmodes"
@@ -6459,6 +6463,10 @@ entries:
           - FormalChem.Structure.ValenceConstraints.nitrogen_rule
           - FormalChem.Structure.ValenceConstraints.modelAssumptions_nonempty
           - FormalChem.Structure.ValenceConstraints.organicModelAssumptions_nonempty
+          - FormalChem.Structure.ValenceConstraints.totalBondOrder_eq_degreeSequence_of_single
+          - FormalChem.Structure.ValenceConstraints.excessBondOrder_eq_zero_of_single
+          - FormalChem.Structure.ValenceConstraints.implicitHydrogens_eq_chemlib_of_single
+          - FormalChem.Structure.ValenceConstraints.degreeOfUnsaturation_eq_rank_add_excess
   - id: M5-W22-ParallelReactions
     title: "Parallel competing reactions and product branching selectivity"
     domain: Kinetics
@@ -12244,6 +12252,9 @@ entries:
           - FormalChem.Foundations.DimensionalChains.arrhenius_ratio_298K_308K_50kJ_bounds
           - FormalChem.Foundations.DimensionalChains.modelAssumptions_nonempty
           - FormalChem.Foundations.DimensionalChains.modelAssumptions_bridge
+          - FormalChem.Foundations.DimensionalChains.idealGasQ_iff_dimensionalLaws
+          - FormalChem.Foundations.DimensionalChains.nernstPotential_eq_dimensionalLaws
+          - FormalChem.Foundations.DimensionalChains.toUnits_molarActivationRatio
   - id: M5-W39-MultiPointFalsification
     title: "Box-free shared-parameter multi-point experimental falsification for Arrhenius, Nernst, Langmuir, and Henry laws"
     domain: Composition

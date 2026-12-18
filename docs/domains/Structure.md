@@ -3,13 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Structure:begin -->
-22 proved entries; 445 kernel-verified theorems in the `Structure` namespace.
+22 proved entries; 453 kernel-verified theorems in the `Structure` namespace.
 <!-- generated:domain-summary:Structure:end -->
 
 <!-- generated:domain-table:Structure:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
-| `M3-Stereochemistry` | `FormalChem/Structure/Stereochemistry.lean` | 12 | 0 | Handedness from the oriented volume of four ligand positions, permutation parity effects, and orbits of a finite point group acting on the four sites |
+| `M3-Stereochemistry` | `FormalChem/Structure/Stereochemistry.lean` | 16 | 0 | Handedness from the oriented volume of four ligand positions, permutation parity effects, and orbits of a finite point group acting on the four sites |
 | `M4-W8-CayleyPrufer` | `FormalChem/Structure/CayleyPrufer.lean` | 16 | 0 | Cayley formula and Prufer sequences for trees |
 | `M4-W8-WienerIndex` | `FormalChem/Structure/WienerIndex.lean` | 16 | 0 | Wiener index of trees and extremal values |
 | `M4-W9-PolyaEnumeration` | `FormalChem/Structure/PolyaEnumeration.lean` | 16 | 0 | Polya enumeration theorem and cycle index polynomials |
@@ -18,7 +18,7 @@
 | `M5-W19-PointGroupOperations` | `FormalChem/Structure/PointGroupOperations.lean` | 26 | 0 | Point-group operations as orthogonal transformations |
 | `M5-W21-CanonicalLabelling` | `FormalChem/Structure/CanonicalLabelling.lean` | 14 | 0 | Canonical labelling and the Morgan algorithm |
 | `M5-W21-AlkaneIsomers` | `FormalChem/Structure/AlkaneIsomers.lean` | 18 | 0 | Counting alkane constitutional isomers by cycle index |
-| `M5-W22-ValenceConstraints` | `FormalChem/Structure/ValenceConstraints.lean` | 19 | 0 | Coordination number, degree bounds and molecular formula constraints |
+| `M5-W22-ValenceConstraints` | `FormalChem/Structure/ValenceConstraints.lean` | 23 | 0 | Coordination number, degree bounds and molecular formula constraints |
 | `M5-W23-MolecularSpanningTrees` | `FormalChem/Structure/MolecularSpanningTrees.lean` | 23 | 0 | Matrix-tree theorem for molecular skeletons |
 | `M5-W23-ConnectivityIndex` | `FormalChem/Structure/ConnectivityIndex.lean` | 16 | 0 | Randic connectivity index and its bounds |
 | `M5-W28-CharacterTables` | `FormalChem/Structure/CharacterTables.lean` | 39 | 0 | Character tables and projection operators |
