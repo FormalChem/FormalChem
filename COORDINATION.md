@@ -57,7 +57,7 @@ Automated review scoreboards posted on a PR are recognized only when they contai
 and a metadata payload:
 
 ```html
-<!--formalchem-meta:v1 {"pr":123,"head_sha":"<sha>","overall":"...","stages":{...},"angles":{...},"summary":"...","findings_sha256":"...","hmac_sha256":"..."}-->
+<!--formalchem-meta:v1 {"pr":123,"head_sha":"<sha>","overall":"...","stages":[1],"angles":["scope"],"summary":"...","findings_sha256":"...","hmac_sha256":"..."}-->
 ```
 
 The following provenance rules apply:
@@ -70,7 +70,7 @@ The following provenance rules apply:
 
 ### 1.5 Protected paths and final merge authority
 
-- Paths listed in `formalchem.toml` under `protected_paths` (including `GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, `roadmap/**`, `review/**`, `.github/**`, `scripts/**`, `start.md`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, and the statement hash locks) require explicit human maintainer review and merge.
+- Paths listed in `formalchem.toml` under `protected_paths` (including `GOVERNANCE.md`, `DECISION_MAKING.md`, `COORDINATION.md`, `formalchem.toml`, `roadmap/**`, `review/**`, `.github/**`, `scripts/**`, `start.md`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, and the statement hash locks) require explicit human maintainer review and merge.
 - Automated contributors, including AI-assisted contributors, may open pull requests against protected paths but never self-merge them.
 - **Maintainers retain final merge authority** over every pull request, regardless of automated checks, scoreboard status, or AI review output. A passing scoreboard is necessary evidence, never a substitute for maintainer judgment.
 

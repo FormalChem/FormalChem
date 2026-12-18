@@ -1038,11 +1038,6 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
                 "wrong upstream audit transfer")
 
     bound_v090, required_v090, new_watches_v090, promoted_v090 = None, set(), set(), set()
-    if len(blocks) > CHEMLIB_V090_HISTORY_LEN or (
-            head != CHEMLIB_V090_BASE and is_ancestor(root, CHEMLIB_V090_BASE, head)):
-        bound_v090, required_v090, new_watches_v090, promoted_v090 = check_chemlib_v090(
-            root, upstream, head, blocks, offline=offline)
-    require(current != CHEMLIB_V090_TO_COMMIT or bound_v090 is not None, "missing SA-MIGRATION-CHEMLIB-v090")
     toolchain_migrations = toolchain_blocks(root, blocks, head)
 
     # Records appended after the pinned migration block must never shadow an entry
@@ -1058,7 +1053,8 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
                 "appended audit record shadows a transferred or upstream entry")
         require(not post_promotion or entry_id not in promoted_v090,
                 "appended audit record shadows a promoted entry")
-        require(entry_id and (entry_id in entries or entry_id in promoted_v090),
+        require(entry_id and (entry_id in entries
+                or (not post_promotion and entry_id in catalog(CHEMLIB_V090_BASE))),
                 f"unknown local entry: {record_id}")
         rev = record["audited_commit"]
         ancestor(root, rev, head)
@@ -1210,15 +1206,20 @@ def check_audit(root, entries, kernel, pre_audit=False, *, offline=False):
             rows = check_tail(post_v080, rows, v080_snapshot,
                               first_block=CHEMLIB_V080_HISTORY_LEN + 2)
     require(current != CHEMLIB_V080_TO_COMMIT or bound_v080 is not None, "missing SA-MIGRATION-CHEMLIB-v080")
-    post_v090 = blocks[CHEMLIB_V090_HISTORY_LEN + 1:]
-    if post_v090:
-        def v090_snapshot(record):
-            require(is_ancestor(root, CHEMLIB_V090_COMMIT, record["audited_commit"]),
-                    f"pre-v0.9.0 audit: {record['entry_id']}")
-            return snapshot(record, post_promotion=True)
+    if len(blocks) > CHEMLIB_V090_HISTORY_LEN or (
+            head != CHEMLIB_V090_BASE and is_ancestor(root, CHEMLIB_V090_BASE, head)):
+        bound_v090, required_v090, new_watches_v090, promoted_v090 = check_chemlib_v090(
+            root, upstream, head, blocks, offline=offline)
+        post_v090 = blocks[CHEMLIB_V090_HISTORY_LEN + 1:]
+        if post_v090:
+            def v090_snapshot(record):
+                require(is_ancestor(root, CHEMLIB_V090_COMMIT, record["audited_commit"]),
+                        f"pre-v0.9.0 audit: {record['entry_id']}")
+                return snapshot(record, post_promotion=True)
 
-        rows = check_tail(post_v090, rows, v090_snapshot, first_block=CHEMLIB_V090_HISTORY_LEN + 2,
-                          toolchain_migrations=toolchain_migrations)
+            rows = check_tail(post_v090, rows, v090_snapshot, first_block=CHEMLIB_V090_HISTORY_LEN + 2,
+                              toolchain_migrations=toolchain_migrations)
+    require(current != CHEMLIB_V090_TO_COMMIT or bound_v090 is not None, "missing SA-MIGRATION-CHEMLIB-v090")
     require(promoted_v090 <= rows.keys(), "missing promoted audit")
     pending = active - rows.keys()
     require(pre_audit or not pending, f"missing local audits: {sorted(pending)}")

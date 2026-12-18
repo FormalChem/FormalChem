@@ -3,7 +3,7 @@
 *本页为英文页的中文镜像，条目一一对应；英文页为准。*
 
 
-本页记录 `FormalChem` 中每一个承载前提的结构体：它假设了什么、其所属模块登记了哪些声明、该假设在多大范围内成立、以及被违反时哪些结论失效。覆盖 20 个域、`FormalChem` **387 个模块中 230 个声明了前提结构体的模块里的 247 个结构体**（1,852 个字段：1,746 个本地显式字段 + 106 个继承自上游 `Chemlib/Foundations/Premises.lean` 共享前提底座的字段），全部 **247/247（100.0%）** 具备同文件公开零参数可满足性见证，**93/230（40.4%）** 个含前提模块带有结构化的 `## ModelAssumptions` 文档串小节。
+本页记录 `FormalChem` 中每一个承载前提的结构体：它假设了什么、其所属模块登记了哪些声明、该假设在多大范围内成立、以及被违反时哪些结论失效。覆盖 20 个域、`FormalChem` **386 个模块中 229 个声明了前提结构体的模块里的 246 个结构体**（1,843 个字段：1,745 个本地显式字段 + 98 个继承自上游 `Chemlib/Foundations/Premises.lean` 共享前提底座的字段），全部 **246/246（100.0%）** 具备同文件公开零参数可满足性见证，**92/229（40.2%）** 个含前提模块带有结构化的 `## ModelAssumptions` 文档串小节。
 
 域目录回答"每个域证了什么"；本页回答"这些结论在什么前提下成立、这些前提有多强"。两页互相链接，不互相复制。
 
@@ -37,11 +37,11 @@
 | 量纲常数 | `Foundations/Units.lean`（既有） | `Dimension`、`Quantity d`、`gasConstant`、`boltzmannConstant`、`faradayConstant`、`planckConstant`，以及它们的取值恒等式与正性定理 | 定义量纲、数值与常数之间的恒等式 |
 | 单位–前提桥接 | `Foundations/UnitsBridge.lean`（已启用） | `gasConstantOfUnits`、`boltzmannConstantOfUnits`、`faradayConstantOfUnits`、`planckConstantOfUnits`、`thermalStateOf`、`thermalStateOfQuantity` 及 SI 恒等式与量纲定理 | 在不改动既有定理签名的前提下，以 2019 SI 精确值实例化符号前提记录 |
 
-共享底座刻意**不**使用 `Quantity`：把继承字段计入后，1,852 个字段（1,746 个本地显式字段 + 106 个共享前提底座继承字段）中有 482 个的类型就是 `ℝ`（429 个本地字段 + 53 个经共享底座继承的字段），改动它们会改变每一条提及该字段的定理陈述。两种记录之间的一致性已由 `FormalChem/Foundations/UnitsBridge.lean` 与 `FormalChem/Foundations/DimensionalChains.lean` 在代码中机械桥接，并在账目（§4 域表的 `继承` 列、§6 迁移登记表的 `底座` 列）中记录。
+共享底座刻意**不**使用 `Quantity`：把继承字段计入后，1,843 个字段（1,745 个本地显式字段 + 98 个共享前提底座继承字段）中有 477 个的类型就是 `ℝ`（428 个本地字段 + 49 个经共享底座继承的字段），改动它们会改变每一条提及该字段的定理陈述。两种记录之间的一致性已由 `FormalChem/Foundations/UnitsBridge.lean` 与 `FormalChem/Foundations/DimensionalChains.lean` 在代码中机械桥接，并在账目（§4 域表的 `继承` 列、§6 迁移登记表的 `底座` 列）中记录。
 
 ### 1.3 互操作参考：`leanprover-community/physlib`
 
-`physlib` 只作为**互操作参考，不作为构建依赖**。`Chemlib/Foundations/Units.lean` 自足；引入外部库会让 387 个模块耦合到外部发布节奏与实例解析行为上。命名对应关系（量纲名、常数名、正性引理名）记录在适用条件文字中，使未来的对齐只是机械改名，而不是重新推导。
+`physlib` 只作为**互操作参考，不作为构建依赖**。`Chemlib/Foundations/Units.lean` 自足；引入外部库会让 386 个模块耦合到外部发布节奏与实例解析行为上。命名对应关系（量纲名、常数名、正性引理名）记录在适用条件文字中，使未来的对齐只是机械改名，而不是重新推导。
 
 ### 1.4 实验证伪接口
 
@@ -62,7 +62,7 @@
 3. 显式字段是块内最小缩进处、其顶层 `:` 把名称（可带绑定组）与类型分开的行；经 `extends` 继承的字段不计；
 4. 追踪命名空间，使嵌套结构体获得完整限定名。
 
-该协议复现 **230 个模块中的 247 个结构体、1,852 个字段（1,746 个本地显式字段 + 106 个共享前提底座继承字段）**，各域合计见 §2。另做两项一致性校验。第一，对 31 个继承共享前提底座的结构体，其本地字段数与继承字段数之和与该结构体记录的字段数逐一相等，全库合计核对为 1,746 个本地字段 + 106 个继承字段 = 1,852。第二，38 个 `extends` 声明（31 个继承自 `Chemlib/Foundations/Premises.lean`，7 个继承自本地或上游库内记录）是唯一在子结构体处计数的情形；其余 209 个非继承结构体完全按其自身 `where` 块计数。1,852 个字段中（含 `Chemlib/Foundations/Premises.lean` 的 106 个继承字段），**571（30.8%）为形如 `0 < x` 的正性字段**（518 个本地字段加上 53 个继承正性字段），8 个为求和归一化字段（`∑ xᵢ = 1` 或其加权形式），25 个为正则性或正定性字段（`Continuous`、`ContDiff`、`Differentiable`、`Measurable`、`Integrable`、`Lipschitz`、凸性、`PosDef`、`IsHermitian`、`Orthonormal`、`LinearIndependent` 等），**482（26.0%）的类型为 `ℝ`**（429 个本地字段 + 53 个共享前提底座继承字段）。上述分类按字段类型的首个谓词计，各分类之间不互斥。
+该协议复现 **229 个模块中的 246 个结构体、1,843 个字段（1,745 个本地显式字段 + 98 个共享前提底座继承字段）**，各域合计见 §2。另做两项一致性校验。第一，对 28 个继承共享前提底座的结构体，其本地字段数与继承字段数之和与该结构体记录的字段数逐一相等，全库合计核对为 1,745 个本地字段 + 98 个继承字段 = 1,843。第二，37 个 `extends` 声明（28 个继承自 `Chemlib/Foundations/Premises.lean`，9 个继承自本地或上游库内记录）是唯一在子结构体处计数的情形；其余 209 个非继承结构体完全按其自身 `where` 块计数。1,843 个字段中（含 `Chemlib/Foundations/Premises.lean` 的 98 个继承字段），**567（30.8%）为形如 `0 < x` 的正性字段**（518 个本地字段加上 49 个继承正性字段），8 个为求和归一化字段（`∑ xᵢ = 1` 或其加权形式），25 个为正则性或正定性字段（`Continuous`、`ContDiff`、`Differentiable`、`Measurable`、`Integrable`、`Lipschitz`、凸性、`PosDef`、`IsHermitian`、`Orthonormal`、`LinearIndependent` 等），**477（25.9%）的类型为 `ℝ`**（428 个本地字段 + 49 个共享前提底座继承字段）。上述分类按字段类型的首个谓词计，各分类之间不互斥。
 
 ## 2. 全仓汇总
 
@@ -93,9 +93,9 @@
 | **合计** | **246** | **229** | **1,745** | **98** | **165** | **81** | **28** | **246/246** |
 <!-- generated:ledger-summary:end -->
 
-合计：**247 个结构体 / 230 个模块 / 1,852 个字段（1,746 个本地显式字段 + 106 个共享前提底座继承字段）**，其中数据型（`Type`）166 个、命题型（`: Prop`）81 个；38 个结构体使用 `extends`，其中 **31 个**继承共享前提底座 `Chemlib/Foundations/Premises.lean`（其余 7 个仅继承本地或上游库内记录）。本地字段共 **1,746** 个，另有 **106** 个字段经共享前提底座继承；`本地 + 继承 = 1,852`。共享前提层提供六个基类——`PositiveTemperature`（`T`、`T_pos`）、`GasConstant`（`R`、`R_pos`）、`BoltzmannConstant`（`kB`、`kB_pos`）、`FaradayConstant`（`F`、`F_pos`）、`PlanckConstant`（`h`、`h_pos`）与组合记录 `ThermalState extends PositiveTemperature, GasConstant`——各自附带无条件的 `*_nonempty` 非空见证，并由 `FormalChem/Foundations/UnitsBridge.lean` 以 2019 SI 精确值实例化。
+合计：**246 个结构体 / 229 个模块 / 1,843 个字段（1,745 个本地显式字段 + 98 个共享前提底座继承字段）**，其中数据型（`Type`）165 个、命题型（`: Prop`）81 个；37 个结构体使用 `extends`，其中 **28 个**继承共享前提底座 `Chemlib/Foundations/Premises.lean`（其余 9 个仅继承本地或上游库内记录）。本地字段共 **1,745** 个，另有 **98** 个字段经共享前提底座继承；`本地 + 继承 = 1,843`。共享前提层提供六个基类——`PositiveTemperature`（`T`、`T_pos`）、`GasConstant`（`R`、`R_pos`）、`BoltzmannConstant`（`kB`、`kB_pos`）、`FaradayConstant`（`F`、`F_pos`）、`PlanckConstant`（`h`、`h_pos`）与组合记录 `ThermalState extends PositiveTemperature, GasConstant`——各自附带无条件的 `*_nonempty` 非空见证，并由 `FormalChem/Foundations/UnitsBridge.lean` 以 2019 SI 精确值实例化。
 
-“有见证的结构体”统计同文件内零前置参数的公开声明中构造、定义、实例化或断言存在该前提结构体居民的数目：**247 个中全部 247 个（100.0%）**，覆盖全部 **230 个含前提模块（100.0%）**（细目见 §5.2）。该总数由 **230** 个直接零参数 `ModelAssumptions` 见证以及其余具名前提结构体的 **17** 个直接零参数见证组成，全库剩余缺证结构体数为 **0**。
+“有见证的结构体”统计同文件内零前置参数的公开声明中构造、定义、实例化或断言存在该前提结构体居民的数目：**246 个中全部 246 个（100.0%）**，覆盖全部 **229 个含前提模块（100.0%）**（细目见 §5.2）。该总数由 **229** 个直接零参数 `ModelAssumptions` 见证以及其余具名前提结构体的 **17** 个直接零参数见证组成，全库剩余缺证结构体数为 **0**。
 
 ## 3. 三档分层
 
@@ -108,7 +108,7 @@
 - 数学正则性：`Continuous`、`ContDiff`、`DifferentiableAt`、`Measurable`、`Integrable`、凸性与凹性、`Lipschitz`；
 - 正定、对称与正交归一（`PosDef`、`PosSemidef`、`IsHermitian`、`Orthonormal`、`LinearIndependent`）。
 
-规模：正性字段 553 处（500 个本地字段加上 53 个共享前提底座继承正性字段），求和归一化字段 8 处，正则性或正定性字段 25 处。
+规模：正性字段 549 处（500 个本地字段加上 49 个共享前提底座继承正性字段），求和归一化字段 8 处，正则性或正定性字段 25 处。
 
 ### 3.2 第 2 层：有界区间的近似与本构模型
 
@@ -150,7 +150,7 @@
 - `行`——当前源码中的声明行号。
 - `继承`——父结构体；继承字段在父结构体处计数，此处不重复。
 - `字段`——本地显式字段数，后接前三个模型特有的字段名；若有继承字段，另以括号注明继承数。
-- `见证`——`✓` 表示存在同文件公开零参数可满足性见证（全部 247/247 个结构体均已见证）。
+- `见证`——`✓` 表示存在同文件公开零参数可满足性见证（全部 246/246 个结构体均已见证）。
 - `层级`——§3 的分类；结构体取其前提中的最高层级。
 - `适用条件`——前提成立的条件，包括 `x ∈ (0,1)` 一类的区间条件。
 - `同模块登记声明`——`formalization.yaml` 中该结构体所属模块登记的声明，并给出该模块的声明总数。其中的模型级定理在自己的类型签名中承载该前提——或作为显式的前提结构体参数，或像 `HenryLaw.pressure_eq_henry_mul_activity` 那样把正性与平衡假设逐条列出——因而前提进入其结论类型；同模块的辅助恒等式与基础定义可以不依赖该结构体。
@@ -573,7 +573,7 @@
 
 ### 5.1 前提是否显式
 
-230 个前提模块中，**93 个带有结构化的 `## ModelAssumptions` 文档串小节（40.4%，精确值 40.43%）**；全仓 **387** 个 `FormalChem` 模块中共有 **138** 处这样的小节，其余 45 处属于不含前提结构体的模块。其余模块的前提集合在字段名与类型中可见，并在本账目 §4 中以文字汇总；无需改动源码即可使前提显式，因为它们已经被类型化。
+229 个前提模块中，**92 个带有结构化的 `## ModelAssumptions` 文档串小节（40.2%，精确值 40.17%）**；全仓 **386** 个 `FormalChem` 模块中共有 **137** 处这样的小节，其余 45 处属于不含前提结构体的模块。其余模块的前提集合在字段名与类型中可见，并在本账目 §4 中以文字汇总；无需改动源码即可使前提显式，因为它们已经被类型化。
 
 ### 5.2 前提集合是否可满足
 
@@ -581,12 +581,12 @@
 
 可满足性由同文件内零前置参数的公开声明作见证：该声明的陈述构造、定义或断言存在前提结构体的居民。按三种口径分别报告，三项均已达到 **100.0%**。
 
-**（1）`ModelAssumptions` 结构体口径。** 230 个模块中共有 230 个名为 `ModelAssumptions` 的结构体（`Dynamics`、`PolymerAndSoftMatter`、`QuantumChemistry`、`SpectroscopyAndPhotochemistry`、`Structure` 等域存在同一模块多个前提结构体的情形）。**全部 230 个（100.0%）具备同文件公开见证，无一缺证。**
+**（1）`ModelAssumptions` 结构体口径。** 229 个模块中共有 229 个名为 `ModelAssumptions` 的结构体（`Dynamics`、`PolymerAndSoftMatter`、`QuantumChemistry`、`SpectroscopyAndPhotochemistry`、`Structure` 等域存在同一模块多个前提结构体的情形）。**全部 229 个（100.0%）具备同文件公开见证，无一缺证。**
 
-- 全部 230 个均由零前置参数声明的直接构造给出：`Nonempty` 定理、存在见证定理（`∃ ..., ModelAssumptions ...`）、结论本身为 `ModelAssumptions` 项的定理、具体模型 `def`，以及一个匿名 `instance : Inhabited ModelAssumptions`。代表性实例包括 `instance : Inhabited ModelAssumptions`（`ComputationalChemistry/GaussianIntegrals:772`）；`def exampleModel : ModelAssumptions`（`Kinetics/Autocatalysis:651`、`OrganicAndInorganic/CyclohexaneConformersAndAValues:325`）；`def unitChain : ModelAssumptions`（`Chemlib/PolymerAndSoftMatter/FreelyJointedChain:330`）；`theorem modelAssumptions_nonempty : ModelAssumptions ...`（`MaterialsAndSolidState/SolidStateDiffusion:282`）与 `theorem modelAssumptions_satisfiable : ModelAssumptions ...`（`OrganicAndInorganic/SN2WaldenInversion:255`）；以及结论包含 `ModelAssumptions` 项的合取式定理（`Thermodynamics/DeDonderAffinity.reversible_isomerization:210`、`AnalyticalChemistry/PolyproticSpeciationAndTitration.separated_diprotic_counterexample:453`）。`Biochemistry/WymanLinkage` 同时给出 `def twoSiteExample` 与带 `[Nonempty ι]` 参数的 `modelAssumptions_nonempty`；`ComputationalChemistry/KernelMachineLearningPotentials` 则在零前置参数的 `theorem covariance_only_counterexample` 中给出该结构体的见证。
+- 全部 229 个均由零前置参数声明的直接构造给出：`Nonempty` 定理、存在见证定理（`∃ ..., ModelAssumptions ...`）、结论本身为 `ModelAssumptions` 项的定理、具体模型 `def`，以及一个匿名 `instance : Inhabited ModelAssumptions`。代表性实例包括 `instance : Inhabited ModelAssumptions`（`ComputationalChemistry/GaussianIntegrals:772`）；`def exampleModel : ModelAssumptions`（`Kinetics/Autocatalysis:651`、`OrganicAndInorganic/CyclohexaneConformersAndAValues:325`）；`def unitChain : ModelAssumptions`（`Chemlib/PolymerAndSoftMatter/FreelyJointedChain:330`）；`theorem modelAssumptions_nonempty : ModelAssumptions ...`（`MaterialsAndSolidState/SolidStateDiffusion:282`）与 `theorem modelAssumptions_satisfiable : ModelAssumptions ...`（`OrganicAndInorganic/SN2WaldenInversion:255`）；以及结论包含 `ModelAssumptions` 项的合取式定理（`Thermodynamics/DeDonderAffinity.reversible_isomerization:210`、`AnalyticalChemistry/PolyproticSpeciationAndTitration.separated_diprotic_counterexample:453`）。`Biochemistry/WymanLinkage` 同时给出 `def twoSiteExample` 与带 `[Nonempty ι]` 参数的 `modelAssumptions_nonempty`；`ComputationalChemistry/KernelMachineLearningPotentials` 则在零前置参数的 `theorem covariance_only_counterexample` 中给出该结构体的见证。
 - `Dynamics/HopfBifurcation.ModelAssumptions` 由零前置参数的公开定理 `modelAssumptions_nonempty : ∃ F, Nonempty (ModelAssumptions F)`（`:2008`）直接见证；公开构造子 `def radialFamily_model (d a b w c : ℝ) (hd : d ≠ 0) (ha : a ≠ 0) (hw : 0 < w) : ModelAssumptions (radialFamily d a b w c)`（`:1985`）为具体数据构造居民，零前置参数的公开定理 `supercritical_quintic`（`:2011`）、`subcritical_quintic`（`:2015`）与 `spatial_suspension_attracting`（`:3363`）以显式实参实例化该构造子。
 
-**（2）全部前提结构体口径。** **247** 个前提结构体中，**全部 247 个（100.0%）具备同文件公开见证**（含 230 个直接零参数 `ModelAssumptions` 见证以及其余具名前提结构体的 17 个直接零参数见证）。除 230 个 `ModelAssumptions` 结构体与此前已有见证的 3 个其他命名结构体（`Dynamics/CenterManifold.ODEAssumptions`、`Dynamics/CenterManifold.RateAssumptions`、`SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ThreeLevelAssumptions`）外，其余 **14** 个非 `ModelAssumptions` 结构体均已补充零参数公开见证定理并在 `formalization.yaml` 中登记：
+**（2）全部前提结构体口径。** **246** 个前提结构体中，**全部 246 个（100.0%）具备同文件公开见证**（含 229 个直接零参数 `ModelAssumptions` 见证以及其余具名前提结构体的 17 个直接零参数见证）。除 229 个 `ModelAssumptions` 结构体与此前已有见证的 3 个其他命名结构体（`Dynamics/CenterManifold.ODEAssumptions`、`Dynamics/CenterManifold.RateAssumptions`、`SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ThreeLevelAssumptions`）外，其余 **14** 个非 `ModelAssumptions` 结构体均已补充零参数公开见证定理并在 `formalization.yaml` 中登记：
 
 - `Composition/MultiPointFalsification.TwoPointObservationAssumptions` —— `twoPointObservationAssumptions_nonempty`；
 - `ComputationalChemistry/MolecularDynamics.MassAssumptions` —— `massAssumptions_nonempty`；
@@ -598,7 +598,7 @@
 
 全库剩余缺少同文件公开零参数见证的前提结构体数为 **0**。
 
-**（3）模块口径。** **全部 230 个含前提模块（100.0%）** 中的每一个前提结构体均具备同文件公开零参数见证。
+**（3）模块口径。** **全部 229 个含前提模块（100.0%）** 中的每一个前提结构体均具备同文件公开零参数见证。
 
 ### 5.3 结论强度是否与前提匹配
 
@@ -608,7 +608,7 @@
 
 ## 6. 共享前提迁移登记
 
-本表列出当前 `FormalChem` 中直接或传递继承上游共享底座 `Chemlib/Foundations/Premises.lean` 的 31 个活跃结构体（共继承 106 个底座字段，与 §2 汇总表一致）。在 `v0.5.0` 拆仓中已上移至上游的共享底座模块（如 `HenryLaw`、`NernstEquation`、`ArrheniusLaw`、`EyringTST`、`IdealSolutionMixing` 等）现由 `FormalChem/chemlib` 维护。
+本表列出当前 `FormalChem` 中直接或传递继承上游共享底座 `Chemlib/Foundations/Premises.lean` 的 28 个活跃结构体（共继承 98 个底座字段，与 §2 汇总表一致）。在 `v0.5.0` 拆仓中已上移至上游的共享底座模块（如 `HenryLaw`、`NernstEquation`、`ArrheniusLaw`、`EyringTST`、`IdealSolutionMixing` 等）现由 `FormalChem/chemlib` 维护；`GaussianChainSpring` 于 `v0.9.0` 整模块晋升至 `FormalChem/chemlib`，`RubberElasticity` 与 `FloryRehnerSwelling` 改为通过上游 `Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean` 传递继承 `BoltzmannConstant`，因此本地追踪的结构体数为 28 条，序号重新连续编为 1–28。
 
 | # | 域／模块 | 结构体 | 继承方式 | 保留本地字段 | 继承底座字段 | 父结构体 | 字段对账 | 状态 |
 |---:|---|---|---|---:|---:|---|---|---|
@@ -627,22 +627,19 @@
 | 13 | `NuclearAndRadiochemistry/MossbauerRecoilFreeFraction` | `ModelAssumptions` | 直接继承 | `12` | `2` | `BoltzmannConstant` | 12 + 2 = 14 | 已启用 |
 | 14 | `OrganicAndInorganic/CyclohexaneConformersAndAValues` | `ModelAssumptions` | 直接继承 | `6` | `4` | `ThermalState` | 6 + 4 = 10 | 已启用 |
 | 15 | `OrganicAndInorganic/RadicalHalogenationSelectivity` | `ModelAssumptions` | 直接继承 | `14` | `4` | `ThermalState` | 14 + 4 = 18 | 已启用 |
-| 16 | `PolymerAndSoftMatter/FloryRehnerSwelling` | `ModelAssumptions` | 传递继承 | `6` | `2` | `RubberElasticity.ModelAssumptions` | 6 + 2 = 8 | 已启用 |
-| 18 | `PolymerAndSoftMatter/RubberElasticity` | `ModelAssumptions` | 传递继承 | `6` | `2` | `GaussianChainSpring.ModelAssumptions` | 6 + 2 = 8 | 已启用 |
-| 19 | `PolymerAndSoftMatter/SmoluchowskiCoagulation` | `ModelAssumptions` | 直接继承 | `12` | `2` | `BoltzmannConstant` | 12 + 2 = 14 | 已启用 |
-| 20 | `PolymerAndSoftMatter/ZimmDynamics` | `ModelAssumptions` | 直接＋传递继承 | `4` | `4` | `GaussianChainSpring.ModelAssumptions` + `PositiveTemperature` | 4 + 4 = 8 | 已启用 |
-| 21 | `SpectroscopyAndPhotochemistry/RamanScattering` | `ModelAssumptions` | 直接继承 | `4` | `2` | `BoltzmannConstant` | 4 + 2 = 6 | 已启用 |
-| 22 | `StatisticalMechanics/BrownianLangevin` | `ModelAssumptions` | 直接继承 | `10` | `2` | `PositiveTemperature` | 10 + 2 = 12 | 已启用 |
-| 23 | `StatisticalMechanics/DebyeModel` | `ModelAssumptions` | 直接继承 | `8` | `2` | `BoltzmannConstant` | 8 + 2 = 10 | 已启用 |
-| 24 | `StatisticalMechanics/EinsteinSolid` | `ModelAssumptions` | 直接继承 | `6` | `2` | `BoltzmannConstant` | 6 + 2 = 8 | 已启用 |
-| 25 | `StatisticalMechanics/KineticTheory` | `ModelAssumptions` | 直接继承 | `8` | `2` | `PositiveTemperature` | 8 + 2 = 10 | 已启用 |
-| 26 | `StatisticalMechanics/PlanckRadiation` | `ModelAssumptions` | 直接继承 | `6` | `4` | `PositiveTemperature` + `PlanckConstant` | 6 + 4 = 10 | 已启用 |
-| 27 | `StatisticalMechanics/RigidRotor` | `ModelAssumptions` | 直接继承 | `4` | `4` | `ThermalState` | 4 + 4 = 8 | 已启用 |
-| 28 | `StatisticalMechanics/StructureFactor` | `ModelAssumptions` | 直接继承 | `17` | `4` | `PositiveTemperature` + `BoltzmannConstant` | 17 + 4 = 21 | 已启用 |
-| 29 | `SurfaceAndCatalysis/AdsorptionVanHoff` | `ModelAssumptions` | 直接继承 | `5` | `2` | `GasConstant` | 5 + 2 = 7 | 已启用 |
-| 30 | `SurfaceAndCatalysis/BellEvansPolanyi` | `ModelAssumptions` | 直接继承 | `6` | `4` | `ThermalState` | 6 + 4 = 10 | 已启用 |
-| 31 | `SurfaceAndCatalysis/SabatierOptimum` | `ModelAssumptions` | 直接继承 | `12` | `4` | `ThermalState` | 12 + 4 = 16 | 已启用 |
-
+| 16 | `PolymerAndSoftMatter/SmoluchowskiCoagulation` | `ModelAssumptions` | 直接继承 | `12` | `2` | `BoltzmannConstant` | 12 + 2 = 14 | 已启用 |
+| 17 | `PolymerAndSoftMatter/ZimmDynamics` | `ModelAssumptions` | 直接继承 | `4` | `2` | `PositiveTemperature`（另含上游 `GaussianChainSpring.ModelAssumptions`） | 4 + 2 = 6 | 已启用 |
+| 18 | `SpectroscopyAndPhotochemistry/RamanScattering` | `ModelAssumptions` | 直接继承 | `4` | `2` | `BoltzmannConstant` | 4 + 2 = 6 | 已启用 |
+| 19 | `StatisticalMechanics/BrownianLangevin` | `ModelAssumptions` | 直接继承 | `10` | `2` | `PositiveTemperature` | 10 + 2 = 12 | 已启用 |
+| 20 | `StatisticalMechanics/DebyeModel` | `ModelAssumptions` | 直接继承 | `8` | `2` | `BoltzmannConstant` | 8 + 2 = 10 | 已启用 |
+| 21 | `StatisticalMechanics/EinsteinSolid` | `ModelAssumptions` | 直接继承 | `6` | `2` | `BoltzmannConstant` | 6 + 2 = 8 | 已启用 |
+| 22 | `StatisticalMechanics/KineticTheory` | `ModelAssumptions` | 直接继承 | `8` | `2` | `PositiveTemperature` | 8 + 2 = 10 | 已启用 |
+| 23 | `StatisticalMechanics/PlanckRadiation` | `ModelAssumptions` | 直接继承 | `6` | `4` | `PositiveTemperature` + `PlanckConstant` | 6 + 4 = 10 | 已启用 |
+| 24 | `StatisticalMechanics/RigidRotor` | `ModelAssumptions` | 直接继承 | `4` | `4` | `ThermalState` | 4 + 4 = 8 | 已启用 |
+| 25 | `StatisticalMechanics/StructureFactor` | `ModelAssumptions` | 直接继承 | `17` | `4` | `PositiveTemperature` + `BoltzmannConstant` | 17 + 4 = 21 | 已启用 |
+| 26 | `SurfaceAndCatalysis/AdsorptionVanHoff` | `ModelAssumptions` | 直接继承 | `5` | `2` | `GasConstant` | 5 + 2 = 7 | 已启用 |
+| 27 | `SurfaceAndCatalysis/BellEvansPolanyi` | `ModelAssumptions` | 直接继承 | `6` | `4` | `ThermalState` | 6 + 4 = 10 | 已启用 |
+| 28 | `SurfaceAndCatalysis/SabatierOptimum` | `ModelAssumptions` | 直接继承 | `12` | `4` | `ThermalState` | 12 + 4 = 16 | 已启用 |
 ## 7. 维护
 
 - `formalization.yaml` 仍是声明的唯一机器可读来源；本账目引用它，不把它的数据复制成第二来源。

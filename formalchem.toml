@@ -21,6 +21,7 @@ short_circuit_on_block = true
 protected_paths = [
   "GOVERNANCE.md",
   "DECISION_MAKING.md",
+  "COORDINATION.md",
   "formalchem.toml",
   "roadmap/**",
   "review/**",

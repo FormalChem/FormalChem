@@ -3,7 +3,7 @@
 *English is authoritative; the Chinese page mirrors this one entry by entry.*
 
 
-This ledger records, for every premise-bearing structure in `FormalChem`, what the structure assumes, which declarations its own module registers, how far the assumption holds, and what fails when it is violated. It covers **247 structures declared in 230 of the 387 modules** of `FormalChem` (1,852 fields: 1,746 local explicit plus 106 inherited from the shared premise base in the upstream `Chemlib/Foundations/Premises.lean`) across 20 domains, with **247/247 (100.0%)** public zero-binder satisfiability witnesses and **93/230 (40.4%)** structured `## ModelAssumptions` docstring sections.
+This ledger records, for every premise-bearing structure in `FormalChem`, what the structure assumes, which declarations its own module registers, how far the assumption holds, and what fails when it is violated. It covers **246 structures declared in 229 of the 386 modules** of `FormalChem` (1,843 fields: 1,745 local explicit plus 98 inherited from the shared premise base in the upstream `Chemlib/Foundations/Premises.lean`) across 20 domains, with **246/246 (100.0%)** public zero-binder satisfiability witnesses and **92/229 (40.2%)** structured `## ModelAssumptions` docstring sections.
 
 The domain catalogue answers *what has been proved in each domain*; this page answers *under which premises those results hold, and how strong those premises are*. The two documents cross-reference each other and do not duplicate content.
 
@@ -37,11 +37,11 @@ Constants appear in two distinct forms, and the ledger keeps them apart:
 | Dimensional constant | `Chemlib/Foundations/Units.lean` (upstream, existing) | `Dimension`, `Quantity d`, `gasConstant`, `boltzmannConstant`, `faradayConstant`, `planckConstant` with their value identities and positivity theorems | Defines dimensions, magnitudes and the identities between constants |
 | Units–premises bridge | `FormalChem/Foundations/UnitsBridge.lean` (this repository, active) | `gasConstantOfUnits`, `boltzmannConstantOfUnits`, `faradayConstantOfUnits`, `planckConstantOfUnits`, `thermalStateOf`, `thermalStateOfQuantity`, plus SI identity and dimension theorems | Instantiates symbolic premise records from exact 2019 SI values without changing theorem types |
 
-The shared base deliberately does **not** use `Quantity`: counting inherited fields, 482 of the 1,852 fields (1,746 local explicit + 106 inherited base fields) have type `ℝ` — 429 local plus 53 inherited through the premise base — and changing them would alter every theorem statement that mentions them. Consistency between the two registers is established mechanically in `FormalChem/Foundations/UnitsBridge.lean` and `FormalChem/Foundations/DimensionalChains.lean`, and recorded in the `Extends` column of the domain tables (§4) and the `Base` column of the migration register (§6).
+The shared base deliberately does **not** use `Quantity`: counting inherited fields, 477 of the 1,843 fields (1,745 local explicit + 98 inherited base fields) have type `ℝ` — 428 local plus 49 inherited through the premise base — and changing them would alter every theorem statement that mentions them. Consistency between the two registers is established mechanically in `FormalChem/Foundations/UnitsBridge.lean` and `FormalChem/Foundations/DimensionalChains.lean`, and recorded in the `Extends` column of the domain tables (§4) and the `Base` column of the migration register (§6).
 
 ### 1.3 Interoperability reference: `leanprover-community/physlib`
 
-`physlib` is kept as an **interoperability reference, not a build dependency**. `Chemlib/Foundations/Units.lean` is self-contained, and adding an external library would couple 387 modules to an external release cadence and instance-resolution behaviour. The naming correspondences (dimension names, constant names, positivity lemma names) are recorded in the applicability text so that a future alignment is a mechanical renaming rather than a re-derivation.
+`physlib` is kept as an **interoperability reference, not a build dependency**. `Chemlib/Foundations/Units.lean` is self-contained, and adding an external library would couple 386 modules to an external release cadence and instance-resolution behaviour. The naming correspondences (dimension names, constant names, positivity lemma names) are recorded in the applicability text so that a future alignment is a mechanical renaming rather than a re-derivation.
 
 ### 1.4 Experimental falsification interface
 
@@ -62,7 +62,7 @@ The ledger was produced by a read-only scan of `FormalChem/**/*.lean` with comme
 3. an explicit field is a line at the block's minimal indentation whose top-level `:` separates a name (with optional binder groups) from a type; fields inherited through `extends` are not counted;
 4. namespaces are tracked so that nested structures receive their full qualified names.
 
-The protocol reproduces **247 structures in 230 modules with 1,852 fields (1,746 local explicit + 106 inherited base fields)**, with per-domain totals as listed in §2. Two consistency checks were applied. First, for each of the 31 structures that inherit from the shared premise base, the local field count plus the inherited count reproduces the recorded field count exactly, and the library-wide totals reconcile as 1,746 local + 106 inherited = 1,852. Second, the 38 `extends` declarations (31 inheriting from `Chemlib/Foundations/Premises.lean` and 7 from local or upstream library records) are the only structures whose count is measured at the child; the remaining 209 non-inheriting structures are counted wholly from their own `where` block. Of the 1,852 fields (including the 106 inherited from `Chemlib/Foundations/Premises.lean`), **571 (30.8%) are positivity fields of the form `0 < x`** (518 among the local fields plus 53 inherited positivity fields), 8 are summation-normalization fields (`∑ xᵢ = 1` or its weighted forms), 25 are regularity or definiteness fields (`Continuous`, `ContDiff`, `Differentiable`, `Measurable`, `Integrable`, `Lipschitz`, convexity, `PosDef`, `IsHermitian`, `Orthonormal`, `LinearIndependent`, and so on), and **482 (26.0%) have type `ℝ`** (429 local plus 53 inherited). A field is classified by the first predicate in its type, so the categories are not mutually exclusive.
+The protocol reproduces **246 structures in 229 modules with 1,843 fields (1,745 local explicit + 98 inherited base fields)**, with per-domain totals as listed in §2. Two consistency checks were applied. First, for each of the 28 structures that inherit from the shared premise base, the local field count plus the inherited count reproduces the recorded field count exactly, and the library-wide totals reconcile as 1,745 local + 98 inherited = 1,843. Second, the 37 `extends` declarations (28 inheriting from `Chemlib/Foundations/Premises.lean` and 9 from local or upstream library records) are the only structures whose count is measured at the child; the remaining 209 non-inheriting structures are counted wholly from their own `where` block. Of the 1,843 fields (including the 98 inherited from `Chemlib/Foundations/Premises.lean`), **567 (30.8%) are positivity fields of the form `0 < x`** (518 among the local fields plus 49 inherited positivity fields), 8 are summation-normalization fields (`∑ xᵢ = 1` or its weighted forms), 25 are regularity or definiteness fields (`Continuous`, `ContDiff`, `Differentiable`, `Measurable`, `Integrable`, `Lipschitz`, convexity, `PosDef`, `IsHermitian`, `Orthonormal`, `LinearIndependent`, and so on), and **477 (25.9%) have type `ℝ`** (428 local plus 49 inherited). A field is classified by the first predicate in its type, so the categories are not mutually exclusive.
 
 ## 2. Repository-wide summary
 
@@ -93,9 +93,9 @@ The protocol reproduces **247 structures in 230 modules with 1,852 fields (1,746
 | **Total** | **246** | **229** | **1,745** | **98** | **165** | **81** | **28** | **246/246** |
 <!-- generated:ledger-summary:end -->
 
-Totals: **247 structures / 230 modules / 1,852 fields (1,746 local explicit + 106 inherited base fields)**, of which 166 are data-valued (`Type`) and 81 proposition-valued (`: Prop`); 38 structures use `extends`, **31** of them inheriting from the shared premise base `Chemlib/Foundations/Premises.lean` (the other 7 extend local or upstream library records only). There are **1,746 local fields** plus **106 fields inherited** through the shared premise base; `local + inherited = 1,852`. The shared premise layer supplies six base structures—`PositiveTemperature` (`T`, `T_pos`), `GasConstant` (`R`, `R_pos`), `BoltzmannConstant` (`kB`, `kB_pos`), `FaradayConstant` (`F`, `F_pos`), `PlanckConstant` (`h`, `h_pos`) and the composite `ThermalState extends PositiveTemperature, GasConstant`—each with an unconditional `*_nonempty` witness, and `FormalChem/Foundations/UnitsBridge.lean` instantiates them from exact 2019 SI values.
+Totals: **246 structures / 229 modules / 1,843 fields (1,745 local explicit + 98 inherited base fields)**, of which 165 are data-valued (`Type`) and 81 proposition-valued (`: Prop`); 37 structures use `extends`, **28** of them inheriting from the shared premise base `Chemlib/Foundations/Premises.lean` (the other 9 extend local or upstream library records only). There are **1,745 local fields** plus **98 fields inherited** through the shared premise base; `local + inherited = 1,843`. The shared premise layer supplies six base structures—`PositiveTemperature` (`T`, `T_pos`), `GasConstant` (`R`, `R_pos`), `BoltzmannConstant` (`kB`, `kB_pos`), `FaradayConstant` (`F`, `F_pos`), `PlanckConstant` (`h`, `h_pos`) and the composite `ThermalState extends PositiveTemperature, GasConstant`—each with an unconditional `*_nonempty` witness, and `FormalChem/Foundations/UnitsBridge.lean` instantiates them from exact 2019 SI values.
 
-The `Witnessed structures` column counts premise structures for which a zero-parameter public declaration in the same file asserts, defines, or instantiates an inhabitant: **247 of 247 (100.0%)** across all **230 of 230 (100.0%)** premise-bearing modules (detailed in §5.2). That total comprises **230** direct zero-parameter `ModelAssumptions` witnesses and **17** direct zero-parameter witnesses for the remaining named premise structures, leaving **0** unwitnessed premise structures across the library.
+The `Witnessed structures` column counts premise structures for which a zero-parameter public declaration in the same file asserts, defines, or instantiates an inhabitant: **246 of 246 (100.0%)** across all **229 of 229 (100.0%)** premise-bearing modules (detailed in §5.2). That total comprises **229** direct zero-parameter `ModelAssumptions` witnesses and **17** direct zero-parameter witnesses for the remaining named premise structures, leaving **0** unwitnessed premise structures across the library.
 
 ## 3. Three-tier classification
 
@@ -108,7 +108,7 @@ A premise is Tier 1 when it is not a model choice but a basic property of the qu
 - mathematical regularity: `Continuous`, `ContDiff`, `DifferentiableAt`, `Measurable`, `Integrable`, convexity and concavity, `Lipschitz`;
 - positive-definiteness, symmetry and orthonormality (`PosDef`, `PosSemidef`, `IsHermitian`, `Orthonormal`, `LinearIndependent`).
 
-Scale: 553 positivity fields (500 local plus 53 inherited base fields), 8 summation-normalization fields, 25 regularity or definiteness fields.
+Scale: 549 positivity fields (500 local plus 49 inherited base fields), 8 summation-normalization fields, 25 regularity or definiteness fields.
 
 ### 3.2 Tier 2 — bounded-regime approximations and constitutive models
 
@@ -150,7 +150,7 @@ Additional cross-layer bridges proved in `FormalChem/` complement the table abov
 - `Line` — declaration line in the live source.
 - `Extends` — parent structures; inherited fields are counted at the parent and are not repeated here.
 - `Fields` — the local explicit field count followed by the first three model-specific field names; inherited fields, where present, are noted in parentheses.
-- `Witness` — `✓` indicates a same-file public zero-binder satisfiability witness (all 247/247 structures are witnessed).
+- `Witness` — `✓` indicates a same-file public zero-binder satisfiability witness (all 246/246 structures are witnessed).
 - `Tier` — the classification of §3; a structure receives the highest tier among its premises.
 - `Applicability` — the conditions under which the premises hold, including window conditions such as `x ∈ (0,1)`.
 - `Registered module declarations` — the declarations registered for this structure's module in `formalization.yaml`, with the total count for that module. Model-level theorems in that list carry the premise in their own type signature — either as an explicit premise-structure argument or as positivity and equilibrium hypotheses listed directly, as in `HenryLaw.pressure_eq_henry_mul_activity` — so the premise appears in the type of their conclusion; auxiliary identities and basic definitions of the same module need not depend on the structure.
@@ -573,7 +573,7 @@ The review answers three questions per module: is every physical premise explici
 
 ### 5.1 Are the premises explicit?
 
-Of the 230 premise-bearing modules, **93 carry a structured `## ModelAssumptions` docstring section (40.4%, exact 40.43%)**; the repository as a whole has **138** such sections across **387** `FormalChem` modules, the remaining 45 belonging to modules that carry no premise structure. In the remaining modules the premise set is visible in the field names and types and is summarized in prose in §4 of this ledger; no source change is required to make the premises explicit, because they are already typed.
+Of the 229 premise-bearing modules, **92 carry a structured `## ModelAssumptions` docstring section (40.2%, exact 40.17%)**; the repository as a whole has **137** such sections across **386** `FormalChem` modules, the remaining 45 belonging to modules that carry no premise structure. In the remaining modules the premise set is visible in the field names and types and is summarized in prose in §4 of this ledger; no source change is required to make the premises explicit, because they are already typed.
 
 ### 5.2 Is the premise set satisfiable?
 
@@ -581,12 +581,12 @@ Of the 230 premise-bearing modules, **93 carry a structured `## ModelAssumptions
 
 Satisfiability is witnessed by a same-file public declaration that takes no parameters and whose statement constructs, defines or asserts the existence of an inhabitant of the premise structure. Three bases are reported separately; all three are now at **100.0%**.
 
-**(1) `ModelAssumptions` structures.** The 230 modules declare 230 structures named `ModelAssumptions` (several domains—`Dynamics`, `PolymerAndSoftMatter`, `QuantumChemistry`, `SpectroscopyAndPhotochemistry`, `Structure`—declare more than one premise structure per module). **All 230 (100.0%) carry a same-file public witness; none is left without one.**
+**(1) `ModelAssumptions` structures.** The 229 modules declare 229 structures named `ModelAssumptions` (several domains—`Dynamics`, `PolymerAndSoftMatter`, `QuantumChemistry`, `SpectroscopyAndPhotochemistry`, `Structure`—declare more than one premise structure per module). **All 229 (100.0%) carry a same-file public witness; none is left without one.**
 
-- All 230 rest on a direct zero-parameter declaration: a `Nonempty` theorem, an existential witness theorem (`∃ ..., ModelAssumptions ...`), a theorem whose conclusion is itself a `ModelAssumptions` term, a concrete model `def`, or an anonymous `instance : Inhabited ModelAssumptions`. Representative forms include `instance : Inhabited ModelAssumptions` (`ComputationalChemistry/GaussianIntegrals:772`); `def exampleModel : ModelAssumptions` (`Kinetics/Autocatalysis:651`, `OrganicAndInorganic/CyclohexaneConformersAndAValues:325`); `def unitChain : ModelAssumptions` (`Chemlib/PolymerAndSoftMatter/FreelyJointedChain:330`); `theorem modelAssumptions_nonempty : ModelAssumptions ...` (`MaterialsAndSolidState/SolidStateDiffusion:282`) and `theorem modelAssumptions_satisfiable : ModelAssumptions ...` (`OrganicAndInorganic/SN2WaldenInversion:255`); and conjunction theorems asserting an inhabitant (`Thermodynamics/DeDonderAffinity.reversible_isomerization:210`, `AnalyticalChemistry/PolyproticSpeciationAndTitration.separated_diprotic_counterexample:453`). `Biochemistry/WymanLinkage` carries both `def twoSiteExample` and a parameterised `modelAssumptions_nonempty [Nonempty ι]`, and `ComputationalChemistry/KernelMachineLearningPotentials` witnesses the structure inside the zero-parameter `theorem covariance_only_counterexample`.
+- All 229 rest on a direct zero-parameter declaration: a `Nonempty` theorem, an existential witness theorem (`∃ ..., ModelAssumptions ...`), a theorem whose conclusion is itself a `ModelAssumptions` term, a concrete model `def`, or an anonymous `instance : Inhabited ModelAssumptions`. Representative forms include `instance : Inhabited ModelAssumptions` (`ComputationalChemistry/GaussianIntegrals:772`); `def exampleModel : ModelAssumptions` (`Kinetics/Autocatalysis:651`, `OrganicAndInorganic/CyclohexaneConformersAndAValues:325`); `def unitChain : ModelAssumptions` (`Chemlib/PolymerAndSoftMatter/FreelyJointedChain:330`); `theorem modelAssumptions_nonempty : ModelAssumptions ...` (`MaterialsAndSolidState/SolidStateDiffusion:282`) and `theorem modelAssumptions_satisfiable : ModelAssumptions ...` (`OrganicAndInorganic/SN2WaldenInversion:255`); and conjunction theorems asserting an inhabitant (`Thermodynamics/DeDonderAffinity.reversible_isomerization:210`, `AnalyticalChemistry/PolyproticSpeciationAndTitration.separated_diprotic_counterexample:453`). `Biochemistry/WymanLinkage` carries both `def twoSiteExample` and a parameterised `modelAssumptions_nonempty [Nonempty ι]`, and `ComputationalChemistry/KernelMachineLearningPotentials` witnesses the structure inside the zero-parameter `theorem covariance_only_counterexample`.
 - `Dynamics/HopfBifurcation.ModelAssumptions` is witnessed directly by the zero-parameter public theorem `modelAssumptions_nonempty : ∃ F, Nonempty (ModelAssumptions F)` (`:2008`); the public constructor `def radialFamily_model (d a b w c : ℝ) (hd : d ≠ 0) (ha : a ≠ 0) (hw : 0 < w) : ModelAssumptions (radialFamily d a b w c)` (`:1985`) builds an inhabitant for concrete data, and the zero-parameter public theorems `supercritical_quintic` (`:2011`), `subcritical_quintic` (`:2015`) and `spatial_suspension_attracting` (`:3363`) instantiate it at explicit arguments.
 
-**(2) All premise structures.** Of the **247** premise structures, **247 (100.0%) carry a same-file public witness** (230 direct zero-parameter `ModelAssumptions` witnesses and 17 direct zero-parameter witnesses for the remaining named premise structures). Alongside the 230 `ModelAssumptions` structures and the three previously witnessed non-`ModelAssumptions` structures (`Dynamics/CenterManifold.ODEAssumptions`, `Dynamics/CenterManifold.RateAssumptions`, `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ThreeLevelAssumptions`), the remaining **14** non-`ModelAssumptions` structures are witnessed by dedicated zero-parameter public theorems registered in `formalization.yaml`:
+**(2) All premise structures.** Of the **246** premise structures, **246 (100.0%) carry a same-file public witness** (229 direct zero-parameter `ModelAssumptions` witnesses and 17 direct zero-parameter witnesses for the remaining named premise structures). Alongside the 229 `ModelAssumptions` structures and the three previously witnessed non-`ModelAssumptions` structures (`Dynamics/CenterManifold.ODEAssumptions`, `Dynamics/CenterManifold.RateAssumptions`, `SpectroscopyAndPhotochemistry/TwoPhotonAbsorption.ThreeLevelAssumptions`), the remaining **14** non-`ModelAssumptions` structures are witnessed by dedicated zero-parameter public theorems registered in `formalization.yaml`:
 
 - `Composition/MultiPointFalsification.TwoPointObservationAssumptions` — `twoPointObservationAssumptions_nonempty`;
 - `ComputationalChemistry/MolecularDynamics.MassAssumptions` — `massAssumptions_nonempty`;
@@ -598,7 +598,7 @@ Satisfiability is witnessed by a same-file public declaration that takes no para
 
 **Zero** premise structures remain without a same-file public zero-binder witness.
 
-**(3) Modules.** **All 230 of the 230 premise-bearing modules (100.0%)** have every premise structure witnessed by a same-file public zero-binder declaration.
+**(3) Modules.** **All 229 of the 229 premise-bearing modules (100.0%)** have every premise structure witnessed by a same-file public zero-binder declaration.
 
 ### 5.3 Is the conclusion strength matched to the premises?
 
@@ -608,7 +608,7 @@ The audit looks for conclusions phrased unconditionally that rest on a Tier-2 pr
 
 ## 6. Shared-premise migration register
 
-The 31 active `FormalChem` structures inheriting directly or transitively from the shared premise base `Chemlib/Foundations/Premises.lean` (106 inherited base fields total, matching §2). Earlier shared-base structures that moved upstream in `v0.5.0` (such as `HenryLaw`, `NernstEquation`, `ArrheniusLaw`, `EyringTST`, and `IdealSolutionMixing`) are now maintained in `FormalChem/chemlib`.
+The 28 active `FormalChem` structures inheriting directly or transitively from the shared premise base `Chemlib/Foundations/Premises.lean` (98 inherited base fields total, matching §2). Earlier shared-base structures that moved upstream in `v0.5.0` (such as `HenryLaw`, `NernstEquation`, `ArrheniusLaw`, `EyringTST`, and `IdealSolutionMixing`) are now maintained in `FormalChem/chemlib`; `GaussianChainSpring` was promoted to `FormalChem/chemlib` in `v0.9.0`, and `RubberElasticity` and `FloryRehnerSwelling` now inherit `BoltzmannConstant` transitively through the upstream `Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean`, so the locally tracked count is 28 structures with rows renumbered 1–28.
 
 | # | Domain / module | Structure | Inheritance | Retained local fields | Inherited base fields | Parent(s) | Field accounting | Status |
 |---:|---|---|---|---:|---:|---|---|---|
@@ -627,22 +627,19 @@ The 31 active `FormalChem` structures inheriting directly or transitively from t
 | 13 | `NuclearAndRadiochemistry/MossbauerRecoilFreeFraction` | `ModelAssumptions` | direct | `12` | `2` | `BoltzmannConstant` | 12 + 2 = 14 | active |
 | 14 | `OrganicAndInorganic/CyclohexaneConformersAndAValues` | `ModelAssumptions` | direct | `6` | `4` | `ThermalState` | 6 + 4 = 10 | active |
 | 15 | `OrganicAndInorganic/RadicalHalogenationSelectivity` | `ModelAssumptions` | direct | `14` | `4` | `ThermalState` | 14 + 4 = 18 | active |
-| 16 | `PolymerAndSoftMatter/FloryRehnerSwelling` | `ModelAssumptions` | transitive | `6` | `2` | `RubberElasticity.ModelAssumptions` | 6 + 2 = 8 | active |
-| 18 | `PolymerAndSoftMatter/RubberElasticity` | `ModelAssumptions` | transitive | `6` | `2` | `GaussianChainSpring.ModelAssumptions` | 6 + 2 = 8 | active |
-| 19 | `PolymerAndSoftMatter/SmoluchowskiCoagulation` | `ModelAssumptions` | direct | `12` | `2` | `BoltzmannConstant` | 12 + 2 = 14 | active |
-| 20 | `PolymerAndSoftMatter/ZimmDynamics` | `ModelAssumptions` | direct + transitive | `4` | `4` | `GaussianChainSpring.ModelAssumptions` + `PositiveTemperature` | 4 + 4 = 8 | active |
-| 21 | `SpectroscopyAndPhotochemistry/RamanScattering` | `ModelAssumptions` | direct | `4` | `2` | `BoltzmannConstant` | 4 + 2 = 6 | active |
-| 22 | `StatisticalMechanics/BrownianLangevin` | `ModelAssumptions` | direct | `10` | `2` | `PositiveTemperature` | 10 + 2 = 12 | active |
-| 23 | `StatisticalMechanics/DebyeModel` | `ModelAssumptions` | direct | `8` | `2` | `BoltzmannConstant` | 8 + 2 = 10 | active |
-| 24 | `StatisticalMechanics/EinsteinSolid` | `ModelAssumptions` | direct | `6` | `2` | `BoltzmannConstant` | 6 + 2 = 8 | active |
-| 25 | `StatisticalMechanics/KineticTheory` | `ModelAssumptions` | direct | `8` | `2` | `PositiveTemperature` | 8 + 2 = 10 | active |
-| 26 | `StatisticalMechanics/PlanckRadiation` | `ModelAssumptions` | direct | `6` | `4` | `PositiveTemperature` + `PlanckConstant` | 6 + 4 = 10 | active |
-| 27 | `StatisticalMechanics/RigidRotor` | `ModelAssumptions` | direct | `4` | `4` | `ThermalState` | 4 + 4 = 8 | active |
-| 28 | `StatisticalMechanics/StructureFactor` | `ModelAssumptions` | direct | `17` | `4` | `PositiveTemperature` + `BoltzmannConstant` | 17 + 4 = 21 | active |
-| 29 | `SurfaceAndCatalysis/AdsorptionVanHoff` | `ModelAssumptions` | direct | `5` | `2` | `GasConstant` | 5 + 2 = 7 | active |
-| 30 | `SurfaceAndCatalysis/BellEvansPolanyi` | `ModelAssumptions` | direct | `6` | `4` | `ThermalState` | 6 + 4 = 10 | active |
-| 31 | `SurfaceAndCatalysis/SabatierOptimum` | `ModelAssumptions` | direct | `12` | `4` | `ThermalState` | 12 + 4 = 16 | active |
-
+| 16 | `PolymerAndSoftMatter/SmoluchowskiCoagulation` | `ModelAssumptions` | direct | `12` | `2` | `BoltzmannConstant` | 12 + 2 = 14 | active |
+| 17 | `PolymerAndSoftMatter/ZimmDynamics` | `ModelAssumptions` | direct | `4` | `2` | `PositiveTemperature` (+ upstream `GaussianChainSpring.ModelAssumptions`) | 4 + 2 = 6 | active |
+| 18 | `SpectroscopyAndPhotochemistry/RamanScattering` | `ModelAssumptions` | direct | `4` | `2` | `BoltzmannConstant` | 4 + 2 = 6 | active |
+| 19 | `StatisticalMechanics/BrownianLangevin` | `ModelAssumptions` | direct | `10` | `2` | `PositiveTemperature` | 10 + 2 = 12 | active |
+| 20 | `StatisticalMechanics/DebyeModel` | `ModelAssumptions` | direct | `8` | `2` | `BoltzmannConstant` | 8 + 2 = 10 | active |
+| 21 | `StatisticalMechanics/EinsteinSolid` | `ModelAssumptions` | direct | `6` | `2` | `BoltzmannConstant` | 6 + 2 = 8 | active |
+| 22 | `StatisticalMechanics/KineticTheory` | `ModelAssumptions` | direct | `8` | `2` | `PositiveTemperature` | 8 + 2 = 10 | active |
+| 23 | `StatisticalMechanics/PlanckRadiation` | `ModelAssumptions` | direct | `6` | `4` | `PositiveTemperature` + `PlanckConstant` | 6 + 4 = 10 | active |
+| 24 | `StatisticalMechanics/RigidRotor` | `ModelAssumptions` | direct | `4` | `4` | `ThermalState` | 4 + 4 = 8 | active |
+| 25 | `StatisticalMechanics/StructureFactor` | `ModelAssumptions` | direct | `17` | `4` | `PositiveTemperature` + `BoltzmannConstant` | 17 + 4 = 21 | active |
+| 26 | `SurfaceAndCatalysis/AdsorptionVanHoff` | `ModelAssumptions` | direct | `5` | `2` | `GasConstant` | 5 + 2 = 7 | active |
+| 27 | `SurfaceAndCatalysis/BellEvansPolanyi` | `ModelAssumptions` | direct | `6` | `4` | `ThermalState` | 6 + 4 = 10 | active |
+| 28 | `SurfaceAndCatalysis/SabatierOptimum` | `ModelAssumptions` | direct | `12` | `4` | `ThermalState` | 12 + 4 = 16 | active |
 ## 7. Maintenance
 
 - `formalization.yaml` remains the single machine-readable source for declarations; this ledger cites it and never duplicates its data as an independent source.
