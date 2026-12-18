@@ -1,3 +1,16 @@
+# FormalChem structured semantic metadata (derivation depth, primary theorem, and structured caveats)
+#
+# derivation_depth classification rubric:
+#   - L0_mathematical_foundation: Pure mathematical, algebraic, geometric, graph-theoretic,
+#     or dynamical foundation used across chemistry without introducing a specific physical law.
+#   - L1_constitutive: Postulates an algebraic or empirical constitutive relation (e.g., a rate
+#     law, isotherm, or correlation) and proves algebraic/calculus properties and bounds from it.
+#   - L2_reduced_derivation: Starts from a reduced/lumped balance, nullcline, superposition
+#     kernel, or idealized phenomenological equation (e.g., constant-rate isothermal ODEs, Duhamel
+#     convolution, or quasi-steady-state reduction) and derives trajectories, scaling, or bounds.
+#   - L3_first_principles: Derives macroscopic or spectroscopic laws from fundamental governing
+#     equations, variational/symmetry principles, microscopic statistical mechanics, or general
+#     PDE/dynamical structure without postulating the target macroscopic law directly.
 schema_version: 1
 entries:
   M2-FBA:
