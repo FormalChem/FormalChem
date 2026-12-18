@@ -1,9 +1,6 @@
-import Chemlib.Foundations.Units
-import Chemlib.Foundations.Premises
-import Chemlib.Kinetics.ArrheniusLaw
-import Chemlib.Electrochemistry.NernstEquation
-import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
-import Chemlib.ChemicalEngineering.HenryLaw
+import Chemlib.Foundations.DimensionalLaws
+import Chemlib.Foundations.UnitSystems
+import Chemlib.Meta.Automation
 import FormalChem.Foundations.UnitsBridge
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic
@@ -35,7 +32,9 @@ import Mathlib.Tactic
 
 namespace FormalChem.Foundations.DimensionalChains
 
-open Chemlib.Foundations.Units
+open Chemlib.Foundations
+open Chemlib.Foundations.Units hiding Dimensionless Pressure InversePressure Frequency MolarVolume
+  AdsorptionRateConst
 open Chemlib.Kinetics Chemlib.Electrochemistry Chemlib.SurfaceAndCatalysis
 open Chemlib.ChemicalEngineering
 
@@ -43,105 +42,93 @@ noncomputable section
 
 abbrev Temperature : Dimension := base .temperature
 abbrev Amount : Dimension := base .amount
-def Dimensionless : Dimension := 0
-def Pressure : Dimension := base .mass - base .length - 2 • base .time
-def InversePressure : Dimension := -Pressure
-def Frequency : Dimension := -base .time
-def MolarVolume : Dimension := Volume - base .amount
-def AdsorptionRateConst : Dimension := Frequency - Pressure
-
-private def ratio {d : Dimension} (x y : Quantity d) : Quantity Dimensionless :=
-  Quantity.cast (sub_self d) (x / y)
-
-private def scale {d : Dimension} (q : Quantity d) (s : Quantity Dimensionless) : Quantity d :=
-  Quantity.cast (add_zero d) (q * s)
-
-private def expQ (x : Quantity Dimensionless) : Quantity Dimensionless := ⟨Real.exp x.value⟩
+def Dimensionless : Dimension := Units.Dimensionless
+def Pressure : Dimension := Units.Pressure
+def InversePressure : Dimension := Units.InversePressure
+def Frequency : Dimension := Units.Frequency
+def MolarVolume : Dimension := Units.MolarVolume
+def AdsorptionRateConst : Dimension := Units.AdsorptionRateConst
 
 /-- Thermal energy per mole, in J/mol. -/
 def molarThermalEnergy (T : Quantity Temperature) : Quantity MolarEnergy :=
-  Quantity.cast (by unfold MolarEntropy Entropy MolarEnergy Energy Temperature; abel)
-    (gasConstant * T)
+  DimensionalLaws.molarThermalEnergy T
 
 def molarActivationRatio (Ea : Quantity MolarEnergy) (T : Quantity Temperature) :
     Quantity Dimensionless :=
-  ratio Ea (molarThermalEnergy T)
+  DimensionalLaws.molarActivationRatio Ea T
 
 /-- Convert a molar barrier to joules per particle. -/
 def particleEnergy (Ea : Quantity MolarEnergy) : Quantity Energy :=
-  Quantity.cast (by unfold MolarEnergy Energy ReciprocalAmount; abel) (Ea / avogadroConstant)
+  DimensionalLaws.particleEnergy Ea
 
 def particleActivationRatio (Ea : Quantity Energy) (T : Quantity Temperature) :
     Quantity Dimensionless :=
-  ratio Ea (Quantity.cast (sub_add_cancel _ _) (boltzmannConstant * T))
+  DimensionalLaws.particleActivationRatio Ea T
 
 theorem molarActivationRatio_eq_particle (Ea : Quantity MolarEnergy) (T : Quantity Temperature) :
-    molarActivationRatio Ea T = particleActivationRatio (particleEnergy Ea) T := by
-  apply Quantity.ext
-  change Ea.value / (gasConstant.value * T.value) =
-    Ea.value / avogadroConstant.value / (boltzmannConstant.value * T.value)
-  rw [gasConstant_value_eq, mul_assoc, div_div]
+    molarActivationRatio Ea T = particleActivationRatio (particleEnergy Ea) T :=
+  DimensionalLaws.molarActivationRatio_eq_particleEnergy Ea T
 
 def arrheniusRate (A : Quantity Frequency) (Ea : Quantity MolarEnergy) (T : Quantity Temperature) :
     Quantity Frequency :=
-  scale A (expQ ⟨-(molarActivationRatio Ea T).value⟩)
+  DimensionalLaws.arrheniusRate A Ea T
 
 theorem arrheniusRate_value (A : Quantity Frequency) (Ea : Quantity MolarEnergy)
     (T : Quantity Temperature) :
     (arrheniusRate A Ea T).value =
-      ArrheniusLaw.arrhenius A.value Ea.value gasConstant.value T.value := rfl
+      ArrheniusLaw.arrhenius A.value Ea.value gasConstant.value T.value :=
+  DimensionalLaws.arrheniusRate_value A Ea T
 
 /-- One-electron thermal voltage in volts. -/
 def thermalPotential (T : Quantity Temperature) : Quantity ElectricPotential :=
-  Quantity.cast (by unfold MolarEnergy MolarCharge Charge ElectricPotential; abel)
-    (molarThermalEnergy T / faradayConstant)
+  DimensionalLaws.thermalPotential T
 
 def nernstPotential (E0 : Quantity ElectricPotential) (T : Quantity Temperature)
     (nElec Q : Quantity Dimensionless) : Quantity ElectricPotential :=
-  E0 - scale (Quantity.cast (sub_zero _) (thermalPotential T / nElec)) ⟨Real.log Q.value⟩
+  DimensionalLaws.nernstPotential E0 T nElec Q
 
 theorem nernstPotential_value (E0 : Quantity ElectricPotential) (T : Quantity Temperature)
     (nElec Q : Quantity Dimensionless) :
     (nernstPotential E0 T nElec Q).value =
       NernstEquation.nernst E0.value gasConstant.value T.value nElec.value faradayConstant.value
-        Q.value := by
-  change E0.value - gasConstant.value * T.value / faradayConstant.value / nElec.value *
-    Real.log Q.value = _
-  rw [div_div, mul_comm faradayConstant.value, NernstEquation.nernst]
+        Q.value :=
+  DimensionalLaws.nernstPotential_value E0 T nElec Q
 
 def langmuirKOfRates (ka : Quantity AdsorptionRateConst) (kd : Quantity Frequency) :
     Quantity InversePressure :=
-  Quantity.cast (by unfold AdsorptionRateConst InversePressure; abel) (ka / kd)
+  DimensionalLaws.langmuirKOfRates ka kd
 
 def langmuirCoverage (K : Quantity InversePressure) (p : Quantity Pressure) :
     Quantity Dimensionless :=
-  let loading : Quantity Dimensionless := Quantity.cast (neg_add_cancel Pressure) (K * p)
-  ratio loading (⟨1⟩ + loading)
+  DimensionalLaws.langmuirCoverage K p
 
 def langmuirAdsorbed (nMax : Quantity Amount) (K : Quantity InversePressure)
     (p : Quantity Pressure) : Quantity Amount :=
-  scale nMax (langmuirCoverage K p)
+  DimensionalLaws.langmuirAdsorbed nMax K p
 
 theorem langmuirCoverage_value (K : Quantity InversePressure) (p : Quantity Pressure) :
-    (langmuirCoverage K p).value = LangmuirIsotherm.coverage K.value p.value := rfl
+    (langmuirCoverage K p).value = LangmuirIsotherm.coverage K.value p.value :=
+  DimensionalLaws.langmuirCoverage_value K p
 
 theorem langmuirAdsorbed_value (nMax : Quantity Amount) (K : Quantity InversePressure)
     (p : Quantity Pressure) :
     (langmuirAdsorbed nMax K p).value =
-      LangmuirIsotherm.adsorbedAmount nMax.value K.value p.value := rfl
+      LangmuirIsotherm.adsorbedAmount nMax.value K.value p.value :=
+  DimensionalLaws.langmuirAdsorbed_value nMax K p
 
 /-- Henry constant in the pressure per unit mole fraction convention. -/
 def henryConstantQ (T : Quantity Temperature) (pRef : Quantity Pressure)
     (gas liq : Quantity MolarEnergy) : Quantity Pressure :=
-  scale pRef (expQ (ratio (liq - gas) (molarThermalEnergy T)))
+  DimensionalLaws.henryConstantQ T pRef gas liq
 
 def henryPressure (H : Quantity Pressure) (x : Quantity Dimensionless) : Quantity Pressure :=
-  scale H x
+  DimensionalLaws.henryPressure H x
 
 theorem henryConstantQ_value (T : Quantity Temperature) (pRef : Quantity Pressure)
     (gas liq : Quantity MolarEnergy) :
     (henryConstantQ T pRef gas liq).value =
-      HenryLaw.henryConstant gasConstant.value T.value pRef.value gas.value liq.value := rfl
+      HenryLaw.henryConstant gasConstant.value T.value pRef.value gas.value liq.value :=
+  DimensionalLaws.henryConstantQ_value T pRef gas liq
 
 /-- The ideal-dilute liquid has activity `x`. -/
 theorem henryPressure_of_equilibrium {T : Quantity Temperature} {pRef p : Quantity Pressure}
@@ -153,25 +140,22 @@ theorem henryPressure_of_equilibrium {T : Quantity Temperature} {pRef p : Quanti
   Quantity.ext (HenryLaw.pressure_eq_henry_mul_activity gasConstant_pos hT hpRef hp hx heq)
 
 def totalVolume (n : Quantity Amount) (Vm : Quantity MolarVolume) : Quantity Volume :=
-  Quantity.cast (by unfold Amount MolarVolume; abel) (n * Vm)
+  DimensionalLaws.totalVolume n Vm
 
 /-- Compare pressure work and thermal energy as quantities in joules. -/
 def IdealGasQ (P : Quantity Pressure) (V : Quantity Volume) (n : Quantity Amount)
     (T : Quantity Temperature) : Prop :=
-  (Quantity.cast (by unfold Pressure Volume Energy; abel) (P * V) : Quantity Energy) =
-    Quantity.cast (by unfold Amount MolarEnergy Energy; abel) (n * molarThermalEnergy T)
+  DimensionalLaws.IdealGas P V n T
 
 theorem idealGasQ_iff (P : Quantity Pressure) (V : Quantity Volume) (n : Quantity Amount)
     (T : Quantity Temperature) :
-    IdealGasQ P V n T ↔ P.value * V.value = n.value * gasConstant.value * T.value := by
-  rw [mul_assoc]
-  exact ⟨fun h => congrArg Quantity.value h, fun h => Quantity.ext h⟩
+    IdealGasQ P V n T ↔ P.value * V.value = n.value * gasConstant.value * T.value :=
+  DimensionalLaws.idealGas_iff P V n T
 
 theorem idealGasQ_iff_molar (P : Quantity Pressure) (Vm : Quantity MolarVolume)
     (n : Quantity Amount) (T : Quantity Temperature) (hn : n.value ≠ 0) :
-    IdealGasQ P (totalVolume n Vm) n T ↔ P.value * Vm.value = gasConstant.value * T.value := by
-  rw [idealGasQ_iff, totalVolume, Quantity.cast_value, Quantity.mul_value,
-    mul_left_comm, mul_assoc n.value, mul_right_inj' hn]
+    IdealGasQ P (totalVolume n Vm) n T ↔ P.value * Vm.value = gasConstant.value * T.value :=
+  DimensionalLaws.idealGas_iff_molar P Vm n T hn
 
 /-! ## Bounds from exact SI values -/
 
@@ -192,7 +176,8 @@ theorem faradayConstant_si_bounds :
 theorem thermalPotential_298_15K_bounds :
     0.025692 < (thermalPotential ⟨298.15⟩).value ∧
       (thermalPotential ⟨298.15⟩).value < 0.025693 := by
-  norm_num [thermalPotential, molarThermalEnergy, gasConstant_exact, faradayConstant_exact]
+  norm_num [thermalPotential, DimensionalLaws.thermalPotential, DimensionalLaws.molarThermalEnergy,
+    gasConstant_exact, faradayConstant_exact]
 
 /-- Magnitude of the potential decrease for a tenfold quotient increase at one electron. -/
 theorem nernst_decade_drop_298_15K_bounds :
@@ -209,7 +194,7 @@ theorem nernst_decade_drop_298_15K_bounds :
 theorem idealGas_molarVolume_273_15K_101325Pa_bounds :
     0.022413 < (molarThermalEnergy ⟨273.15⟩).value / 101325 ∧
       (molarThermalEnergy ⟨273.15⟩).value / 101325 < 0.022415 := by
-  norm_num [molarThermalEnergy, gasConstant_exact]
+  norm_num [molarThermalEnergy, DimensionalLaws.molarThermalEnergy, gasConstant_exact]
 
 theorem arrhenius_ratio_298K_308K_50kJ_bounds (A : Quantity Frequency) (hA : 0 < A.value) :
     1.9255 < (arrheniusRate A ⟨50000⟩ ⟨308⟩).value / (arrheniusRate A ⟨50000⟩ ⟨298⟩).value ∧
@@ -260,7 +245,7 @@ theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
   ⟨{ T := ⟨298.15⟩, T_pos := by norm_num
      P := ⟨101325⟩, P_pos := by norm_num
      V := ⟨gasConstant.value * 298.15 / 101325⟩
-     V_pos := div_pos (mul_pos gasConstant_pos (by norm_num)) (by norm_num)
+     V_pos := by change 0 < gasConstant.value * 298.15 / 101325; chemlib_auto
      nMol := ⟨1⟩, nMol_pos := zero_lt_one
      nElec := ⟨2⟩, nElec_pos := by norm_num
      Q := ⟨10⟩, Q_pos := by norm_num
@@ -304,6 +289,23 @@ theorem modelAssumptions_bridge (M : ModelAssumptions) :
   · rw [idealGasQ_iff, div_eq_div_iff M.nMol_pos.ne' M.P_pos.ne', mul_comm M.V.value,
       mul_comm _ M.nMol.value, mul_assoc]
     rfl
+
+theorem idealGasQ_iff_dimensionalLaws (P : Quantity Pressure) (V : Quantity Volume)
+    (n : Quantity Amount) (T : Quantity Temperature) :
+    IdealGasQ P V n T ↔ DimensionalLaws.IdealGas P V n T := Iff.rfl
+
+theorem nernstPotential_eq_dimensionalLaws (E0 : Quantity ElectricPotential)
+    (T : Quantity Temperature) (nElec Q : Quantity Dimensionless) :
+    nernstPotential E0 T nElec Q = DimensionalLaws.nernstPotential E0 T nElec Q := rfl
+
+theorem toUnits_molarActivationRatio (u : UnitSystems.UnitScale)
+    (Ea : Quantity MolarEnergy) (T : Quantity Temperature) :
+    UnitSystems.toUnits u (molarActivationRatio Ea T) =
+      (DimensionalLaws.particleActivationRatio (particleEnergy Ea) T).value := by
+  rw [molarActivationRatio_eq_particle, UnitSystems.toUnits]
+  have h : UnitSystems.dimScale u Dimensionless = 1 := UnitSystems.dimScale_zero u
+  rw [h, div_one]
+  rfl
 
 end
 end FormalChem.Foundations.DimensionalChains

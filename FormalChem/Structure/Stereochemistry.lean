@@ -8,6 +8,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Chemlib.Structure.TetrahedralChirality
 
 /-! # Orientation of a tetrahedral stereocenter
 
@@ -166,5 +167,26 @@ theorem stabilizer_card (b : Fin 4) :
   have h := orbit_stabilizer b
   rw [horbit] at h
   omega
+
+section TetrahedralChiralityBridge
+
+open Chemlib.Structure
+
+theorem orientMat_eq_chemlib (p : Fin 4 → Fin 3 → ℝ) :
+    orientMat p = TetrahedralChirality.orientMat p := rfl
+
+theorem orient_eq_chemlib (p : Fin 4 → Fin 3 → ℝ) :
+    orient p = TetrahedralChirality.orient p := rfl
+
+theorem diffDet_eq_chemlib (p : Fin 4 → Fin 3 → ℝ) :
+    diffDet p = TetrahedralChirality.diffDet p := rfl
+
+theorem achiral_of_duplicate_ligand_label_bridge {L : Type*} (ligands : Fin 4 → L)
+    {i j : Fin 4} (hij : i ≠ j) (hlab : ligands i = ligands j) :
+    ∃ σ : Equiv.Perm (Fin 4), Equiv.Perm.sign σ = -1 ∧
+      (∀ k, ligands (σ k) = ligands k) ∧ ∀ p, orient (p ∘ σ) = -orient p :=
+  TetrahedralChirality.achiral_of_duplicate_ligand_label ligands hij hlab
+
+end TetrahedralChiralityBridge
 
 end FormalChem.Structure.Stereochemistry

@@ -57438,3 +57438,51 @@ audited_declarations:
 - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_anti_tendsto_highT
 - FormalChem.OrganicAndInorganic.AlkaneConformationalAnalysis.rotamer_anti_tendsto_lowT
 ```
+
+### SA-MIGRATION-CHEMLIB-v080
+
+```yaml
+record_id: SA-MIGRATION-CHEMLIB-v080
+audit_kind: migration
+migration_commit: a25865fba9dae287f97545b585b1f9f30e9a251c
+source_commit: 65a8545fda2d5d5983f6d3131cfa7adf88ffe62f
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.7.0
+upstream_from_commit: 6c7681a4f189d4ee58decb3c118b008a1606d736
+upstream_to_rev: v0.8.0
+upstream_to_tag_sha: cf227cbe370e7711c5670a5c1acb07b348418271
+upstream_to_commit: bd75aacaa93c8647214971d64c22e63a3b01c59a
+manifest_before_sha256: 499c3606c564edd3f5cf70de32699ebac428e9a61ab5c1874178dda5bcabab08
+manifest_after_sha256: 2f89a69a700a6b4943d17c0dcf987eecc9877e2786ef49619b48ca575445033a
+statement_fingerprints_before_sha256: 1468fd1b5ebe7c2144a6096b45fb31088281b278db24ef42bb7d3bc8e290e3cd
+statement_fingerprints_after_sha256: 1468fd1b5ebe7c2144a6096b45fb31088281b278db24ef42bb7d3bc8e290e3cd
+changed_fingerprint_declarations: []
+changed_local_files: {}
+upstream_audit_sha256: 5db642828cf7e0b4833a37e83eefe418eef16b9ba625c2341b72ba5674b09b27
+upstream_catalog_sha256: 670e27402027e683b6d0f9c0c49f8e759ff5f964dfa146338a7400f89f3fc567
+changed_watched_upstream_files:
+  Chemlib/Electrochemistry/InterfaceKinetics.lean:
+    before_sha256: e3e9bda544e9f741821cd6e5b813fb9764b0f084ce4c667e02e5fa58cd2ec62c
+    after_sha256: 882c7394c7b599aa49b502de0fcbcc46989dd573bb4ff329226ceb39d46f6bfd
+  Chemlib/Foundations/Units.lean:
+    before_sha256: a9909f3176acb8f4514d989631929a8901894f6613d05670cf7f0e860c543fc6
+    after_sha256: c4a5bc0a49884b78b4684897af600d139e06f9f3a24e213db3697f5834bd02cd
+  Chemlib/Kinetics/ArrheniusLaw.lean:
+    before_sha256: 69e2825a7d7869ec855956903e22340c5dddadc739c5752974cfb8770e640869
+    after_sha256: 50351d98fe8512887055fad553435e61d9a77cd178d4aa879f8a979c6a2be00a
+  Chemlib/StatisticalMechanics/BoltzmannGibbs.lean:
+    before_sha256: c7b2a9a548cd8ad985c2274adc058392c1daa50e4b8d094ac0650bb98ed4cf8b
+    after_sha256: b8eee6c84cd938b324368bb47382e7f724bd593a268db0f53efb40228d87eab0
+  Chemlib/StatisticalMechanics/HarmonicOscillatorEnsemble.lean:
+    before_sha256: bed0f70350438bddf4bd605f332a8ccc31c61ca809c1fbcdf164b6bb4a35cb04
+    after_sha256: 3311ea74d77a5435e92da026a82a4eb061b0245b33245fb88b6c5062031ea422
+  Chemlib/SurfaceAndCatalysis/LangmuirIsotherm.lean:
+    before_sha256: d71cd976999452f8ad74ba79024bb66e11b32b6cec18a0ffda5a4075cda75981
+    after_sha256: b09c9b79e7e804294dd589b10a00d80221c07c68a8aec0e693491b67169441c6
+  Chemlib/Thermodynamics/ChemicalPotential.lean:
+    before_sha256: 6e249f096557d9e658cfa3fc2ee4dd60f69ca061ad1cc41aa68137c5887d7bef
+    after_sha256: 27b50d1de3d6ed55d392a606e91a2b88a23b6df75707a4fd690b058cf1810ed3
+  Chemlib/Thermodynamics/IdealSolutionMixing.lean:
+    before_sha256: c42cb5870eb455866c7f13a8c8e88b1c2497fad25dd66c1ba8824c27d6e11223
+    after_sha256: 93f63c12d58f8be85c4743169e3713a7c441c2fb07255777f310254831153140
+```
