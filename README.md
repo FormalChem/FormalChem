@@ -59,10 +59,10 @@ This repository **depends on [`FormalChem/chemlib@v0.7.0`](https://github.com/Fo
 - **387 core library modules** (`FormalChem.*`): 387 proved catalog entries, one registered
   `core_library` entry per module, so every module is covered by the kernel and witness audits.
 
-That is **387 proved `core_library` entries across 7,897 kernel-verified theorems** registered in
+That is **387 proved `core_library` entries across 7,939 kernel-verified theorems** registered in
 this repository's [`formalization.yaml`](formalization.yaml), every one in the `standard_only`
 axiom profile. Combined with `chemlib@v0.7.0` (136 proved entries / 2,540 theorems), the audited core
-stack holds **523 proved entries across 10,437 kernel-verified theorems**.
+stack holds **523 proved entries across 10,479 kernel-verified theorems**.
 
 The accompanying papers, frontier open conjectures and comparator challenges — the 31 transferred
 `paper`/`conjecture`/`comparator` catalog entries — now live in the companion repository

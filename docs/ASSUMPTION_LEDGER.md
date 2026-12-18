@@ -3,7 +3,7 @@
 *English is authoritative; the Chinese page mirrors this one entry by entry.*
 
 
-This ledger records, for every premise-bearing structure in `FormalChem`, what the structure assumes, which declarations its own module registers, how far the assumption holds, and what fails when it is violated. It covers **247 structures declared in 230 of the 387 modules** of `FormalChem` (1,852 fields: 1,746 local explicit plus 106 inherited from the shared premise base in the upstream `Chemlib/Foundations/Premises.lean`) across 20 domains, with **247/247 (100.0%)** public zero-binder satisfiability witnesses and **91/230 (39.6%)** structured `## ModelAssumptions` docstring sections.
+This ledger records, for every premise-bearing structure in `FormalChem`, what the structure assumes, which declarations its own module registers, how far the assumption holds, and what fails when it is violated. It covers **247 structures declared in 230 of the 387 modules** of `FormalChem` (1,852 fields: 1,746 local explicit plus 106 inherited from the shared premise base in the upstream `Chemlib/Foundations/Premises.lean`) across 20 domains, with **247/247 (100.0%)** public zero-binder satisfiability witnesses and **93/230 (40.4%)** structured `## ModelAssumptions` docstring sections.
 
 The domain catalogue answers *what has been proved in each domain*; this page answers *under which premises those results hold, and how strong those premises are*. The two documents cross-reference each other and do not duplicate content.
 
@@ -574,7 +574,7 @@ The review answers three questions per module: is every physical premise explici
 
 ### 5.1 Are the premises explicit?
 
-Of the 230 premise-bearing modules, **91 carry a structured `## ModelAssumptions` docstring section (39.6%, exact 39.57%)**; the repository as a whole has **135** such sections across **387** `FormalChem` modules, the remaining 44 belonging to modules that carry no premise structure. In the remaining modules the premise set is visible in the field names and types and is summarized in prose in §4 of this ledger; no source change is required to make the premises explicit, because they are already typed.
+Of the 230 premise-bearing modules, **93 carry a structured `## ModelAssumptions` docstring section (40.4%, exact 40.43%)**; the repository as a whole has **138** such sections across **387** `FormalChem` modules, the remaining 45 belonging to modules that carry no premise structure. In the remaining modules the premise set is visible in the field names and types and is summarized in prose in §4 of this ledger; no source change is required to make the premises explicit, because they are already typed.
 
 ### 5.2 Is the premise set satisfiable?
 
