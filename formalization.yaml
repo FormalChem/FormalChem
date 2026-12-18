@@ -3,7 +3,7 @@ project: FormalChem
 core_library: FormalChem
 upstream_core_library: Chemlib
 upstream_repo: FormalChem/chemlib
-upstream_rev: v0.8.0
+upstream_rev: v0.9.0
 license: Apache-2.0
 lean_version: "4.36.0"
 toolchain: "leanprover/lean4:v4.36.0"
@@ -5312,35 +5312,6 @@ entries:
           - FormalChem.Structure.Planarity.k33_subdivision_not_planar
           - FormalChem.Structure.Planarity.fan_straight_line
           - FormalChem.Structure.Planarity.model_exists
-  - id: M5-W19-GaussianChainSpring
-    title: "Entropic elasticity of a Gaussian chain"
-    domain: PolymerAndSoftMatter
-    kind: core_library
-    path: FormalChem/PolymerAndSoftMatter/GaussianChainSpring.lean
-    status: proved
-    axioms: standard_only
-    notes: "Ideal Gaussian chain with no finite extensibility and no excluded volume. Excludes the Langevin correction at large extension, where the force diverges; the linear regime is r much less than the contour length. Reference: Rubinstein, M. and Colby, R. H., Polymer Physics (2003), Oxford University Press, Ch. 2."
-    verified_declarations:
-      - module: FormalChem.PolymerAndSoftMatter.GaussianChainSpring
-        declarations:
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.modelAssumptions_nonempty
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.density_pos
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.spherical_density
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.density_normalized
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.gaussian_mean_square
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.gaussian_matches_chain
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.multiplicity_eq
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.entropy_eq
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.stretching_work
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.stretching_work_pos
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.freeEnergy_hasDerivAt
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.force_eq
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.stiffness_eq
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.force_linear
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.stiffness_decreases
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.force_temperature_hasDerivAt
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.force_temperature_deriv_pos
-          - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.force_temperature_strictMono
   - id: M5-W19-NernstPlanck
     title: "Nernst-Planck transport and transport numbers"
     domain: Electrochemistry

@@ -32,6 +32,8 @@ and Z > c². Constraint release, tube dilation and polydispersity are excluded.
 
 namespace FormalChem.PolymerAndSoftMatter.ReptationDynamics
 
+open Chemlib.PolymerAndSoftMatter
+
 open Real Set MeasureTheory Filter
 open scoped Topology
 noncomputable section

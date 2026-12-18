@@ -1,4 +1,4 @@
-import FormalChem.PolymerAndSoftMatter.GaussianChainSpring
+import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 import Chemlib.Dynamics.Flow
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Probability.Moments.Variance
@@ -24,6 +24,8 @@ M. Rubinstein and R. H. Colby, Polymer Physics, chapter 8.
 -/
 
 namespace FormalChem.PolymerAndSoftMatter.RouseDynamics
+
+open Chemlib.PolymerAndSoftMatter
 
 open Real Filter Set MeasureTheory Matrix
 open scoped Topology BigOperators

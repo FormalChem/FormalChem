@@ -1971,13 +1971,6 @@ entries:
     rationale: The stationary Ornstein-Uhlenbeck velocity covariance is integrated over the observation square, giving the
       mean-square displacement, the Green-Kubo diffusivity and the Stokes-Einstein relation.
     caveats: []
-  M5-W19-GaussianChainSpring:
-    record_id: SA-M5-W19-GaussianChainSpring-v1
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.PolymerAndSoftMatter.GaussianChainSpring.force_linear
-    rationale: The isotropic Gaussian endpoint density matched to the freely jointed second moment gives the entropy loss
-      on stretching, whose free-energy derivative is the linear entropic force and stiffness.
-    caveats: []
   M5-W19-GouyChapman:
     record_id: SA-M5-W19-GouyChapman-v1
     derivation_depth: L3_first_principles
