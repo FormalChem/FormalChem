@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:PolymerAndSoftMatter:begin -->
-18 proved entries; 451 kernel-verified theorems in the `PolymerAndSoftMatter` namespace.
+17 proved entries; 433 kernel-verified theorems in the `PolymerAndSoftMatter` namespace.
 <!-- generated:domain-summary:PolymerAndSoftMatter:end -->
 
 <!-- generated:domain-table:PolymerAndSoftMatter:begin -->
@@ -13,7 +13,6 @@
 | `M4-W2-SedimentationEquilibrium` | `FormalChem/PolymerAndSoftMatter/SedimentationEquilibrium.lean` | 27 | 0 | The barometric sedimentation concentration profile and how its scale height depends on buoyant mass and temperature, the vanishing drift–diffusion flux at equilibrium, and the discrete free-energy-minimum characterization |
 | `M4-W10-SmoluchowskiCoagulation` | `FormalChem/PolymerAndSoftMatter/SmoluchowskiCoagulation.lean` | 18 | 0 | Smoluchowski coagulation of Brownian particles |
 | `M4-W16-MaierSaupeNematic` | `FormalChem/PolymerAndSoftMatter/MaierSaupeNematic.lean` | 15 | 0 | Maier-Saupe theory of the nematic transition |
-| `M5-W19-GaussianChainSpring` | `FormalChem/PolymerAndSoftMatter/GaussianChainSpring.lean` | 18 | 0 | Entropic elasticity of a Gaussian chain |
 | `M5-W20-RadiusOfGyration` | `FormalChem/PolymerAndSoftMatter/RadiusOfGyration.lean` | 12 | 0 | Radius of gyration of an ideal chain |
 | `M5-W23-PersistenceLength` | `FormalChem/PolymerAndSoftMatter/PersistenceLength.lean` | 18 | 0 | Persistence length of a worm-like chain |
 | `M5-W23-DepletionInteraction` | `FormalChem/PolymerAndSoftMatter/DepletionInteraction.lean` | 19 | 0 | Depletion interaction in colloid-polymer mixtures |

@@ -1,0 +1,19 @@
+id = "onsager-microscopic-derivation"
+title = "Microscopic Derivation of Onsager–Casimir Reciprocal Relations"
+domain = "Thermodynamics"
+status = "open"
+difficulty = "Hard"
+target_module = "FormalChem/Thermodynamics/OnsagerMicroscopicDerivation.lean"
+suggested_file = "Suggested.lean"
+claim_key = "author/roadmap/onsager-microscopic-derivation"
+prerequisites = [
+  "Mathlib.LinearAlgebra.Matrix.Notation",
+  "Mathlib.Basic.Real.Basic",
+  "Mathlib.Tactic.FinCases",
+  "Mathlib.Tactic.NormNum",
+]
+references = [
+  "Onsager (1931), Reciprocal Relations in Irreversible Processes I and II",
+  "Casimir (1945), On Onsager’s Principle of Microscopic Reversibility",
+]
+acceptance_checks = ["lake build", "python3 -B scripts/check_repo.py"]

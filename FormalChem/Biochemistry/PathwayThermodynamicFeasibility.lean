@@ -1,3 +1,5 @@
+import Chemlib.Foundations.MotzkinTransposition
+import Chemlib.Kinetics.DetailedBalance
 import Chemlib.Kinetics.MassAction
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -64,29 +66,19 @@ theorem netConversion_energy (A : J → I → ℝ) (w : J → ℝ) (mu : I → �
   change _ = mu ⬝ᵥ ∑ j, w j • A j
   simp only [dotProduct_sum, dotProduct_smul, smul_eq_mul]
 
+omit [Fintype I] in
+private theorem columnMap_eq_zero_iff (A : J → I → ℝ) (w : J → ℝ) :
+    columnMap A w = 0 ↔ ∀ i, ∑ j, w j * A j i = 0 := by
+  change (∑ j, w j • A j) = 0 ↔ _
+  simp only [funext_iff, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
+
 /-- Additive Wegscheider criterion, applicable in particular to log equilibrium
 constants: the energy data come from species potentials iff every cycle sum vanishes. -/
 theorem potential_iff_cycleLaw (A : J → I → ℝ) (g : J → ℝ) :
     (∃ mu : I → ℝ, ∀ j, g j = mu ⬝ᵥ A j) ↔
       ∀ w, columnMap A w = 0 → ∑ j, w j * g j = 0 := by
-  classical
-  constructor
-  · rintro ⟨mu, h⟩ w hw
-    simp only [h, netConversion_energy, hw, dotProduct_zero]
-  · intro h
-    have hg : dotProductEquiv ℝ J g ∈ (columnMap A).ker.dualAnnihilator := by
-      apply (Submodule.mem_dualAnnihilator _).mpr
-      intro w hw
-      change g ⬝ᵥ w = 0
-      rw [dotProduct_comm]
-      exact h w hw
-    rw [← LinearMap.range_dualMap_eq_dualAnnihilator_ker] at hg
-    obtain ⟨f, hf⟩ := hg
-    obtain ⟨mu, rfl⟩ := (dotProductEquiv ℝ I).surjective f
-    refine ⟨mu, fun j => ?_⟩
-    have he := LinearMap.congr_fun hf (Pi.single j 1)
-    change mu ⬝ᵥ columnMap A (Pi.single j 1) = g ⬝ᵥ Pi.single j 1 at he
-    simpa only [ReactionNetwork.columnMap_single, dotProduct_single_one] using he.symm
+  simpa only [columnMap_eq_zero_iff, dotProduct, mul_comm] using
+    DetailedBalance.logCycle_iff_potential_matrix A g
 
 /-- A cycle respects every active direction and balances every species. -/
 def CycleFree (A : J → I → ℝ) : Prop :=
@@ -94,43 +86,11 @@ def CycleFree (A : J → I → ℝ) : Prop :=
 
 private theorem downhill_iff_cycleFree (A : J → I → ℝ) :
     (∃ mu : I → ℝ, ∀ j, mu ⬝ᵥ A j < 0) ↔ CycleFree A := by
-  classical
-  constructor
-  · rintro ⟨mu, hm⟩ w hw hz
-    have hsum := netConversion_energy A w (-mu)
-    rw [hz, dotProduct_zero] at hsum
-    simp only [neg_dotProduct] at hsum
-    have hterm := (Finset.sum_eq_zero_iff_of_nonneg
-      (fun j _ => mul_nonneg (hw j) (neg_nonneg.mpr (hm j).le))).mp hsum
-    exact funext fun j => (mul_eq_zero.mp (hterm j (Finset.mem_univ _))).resolve_right
-      (neg_ne_zero.mpr (hm j).ne)
-  · intro h
-    let mass := dotProductEquiv ℝ J (1 : J → ℝ)
-    let simplex := Set.Icc (0 : J → ℝ) 1 ∩ mass ⁻¹' ({1} : Set ℝ)
-    have hconv : Convex ℝ simplex :=
-      (convex_Icc _ _).inter ((convex_singleton (1 : ℝ)).linear_preimage mass)
-    have hcompact : IsCompact simplex := isCompact_Icc.inter_right
-      (isClosed_singleton.preimage mass.continuous_of_finiteDimensional)
-    have hout : 0 ∉ columnMap A '' simplex := by
-      rintro ⟨w, hw, hz⟩
-      have he := h w hw.1.1 hz
-      have hone : mass w = 1 := hw.2
-      simp [he] at hone
-    obtain ⟨f, b, hfb, hb⟩ := geometric_hahn_banach_closed_point
-      (hconv.linear_image (columnMap A))
-      (hcompact.image (columnMap A).continuous_of_finiteDimensional).isClosed hout
-    obtain ⟨mu, hmu⟩ := (dotProductEquiv ℝ I).surjective f.toLinearMap
-    refine ⟨mu, fun j => ?_⟩
-    have hs : Pi.single j (1 : ℝ) ∈ simplex := by
-      refine ⟨⟨fun i => ?_, fun i => ?_⟩, ?_⟩
-      · simp [Pi.single_apply]; split <;> norm_num
-      · simp [Pi.single_apply]; split <;> norm_num
-      · change (1 : J → ℝ) ⬝ᵥ Pi.single j 1 = 1
-        simp
-    have hj := hfb (A j) ⟨_, hs, ReactionNetwork.columnMap_single A j⟩
-    have he := LinearMap.congr_fun hmu (A j)
-    change mu ⬝ᵥ A j = f (A j) at he
-    simpa only [he, map_zero] using hj.trans hb
+  simp only [CycleFree, columnMap_eq_zero_iff]
+  simp only [funext_iff, Pi.zero_apply, dotProduct, mul_comm]
+  simpa only [Matrix.of_apply, mul_comm] using
+    Chemlib.Foundations.MotzkinTransposition.exists_strict_negative_iff_cycleFree
+      (Matrix.of fun i j => A j i)
 
 /-- With free positive activities and consistent standard energies, loop freedom
 is necessary and sufficient, including for an empty active support. -/

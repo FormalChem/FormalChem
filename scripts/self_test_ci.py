@@ -461,20 +461,21 @@ def check_lineage_and_export(env, staged):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
-    # One of the seven chemlib@v0.8.0 refreshed entries (DimensionalChains) already had schema v2 provenance.
-    expected = "Corpus: 387 entries / 7950 declarations / v2=61"
+    # Two MWC declarations and nine first-time v2 reviews (FloryRehnerSwelling already has v2).
+    expected = "Corpus: 386 entries / 7934 declarations / v2=70"
     if staged:
         expect(ROOT, env, [*command, "--check-only"], "reject incomplete corpus",
-               "[corpus] missing SA-MIGRATION-CHEMLIB-v080", reject=True)
-        # The subprocess cannot see the in-memory record. Run the same CLI with it.
-        import export_corpus
+               "[corpus] missing SA-MIGRATION-CHEMLIB-v090", reject=True)
+        # The migration alone cannot stand in for the six independent reviews.
+        entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
         output = io.StringIO()
-        with patch.dict(os.environ, env), patch.object(sys, "argv", command[2:] + ["--check-only"]):
-            with redirect_stdout(output):
-                export_corpus.main()
-        if expected not in output.getvalue().splitlines():
-            raise ValueError(output.getvalue())
-        print(f"PASS offline corpus with staged migration: {expected}", flush=True)
+        with redirect_stdout(output):
+            audit.check_audit(ROOT, entries, kernel=False, pre_audit=True, offline=True)
+        pending = {line.strip() for line in output.getvalue().splitlines() if line.startswith("  ")}
+        if not V090_AFFECTED <= pending:
+            raise ValueError(f"unexpected pending reviews: {sorted(pending ^ V090_AFFECTED)}")
+        print(f"PASS staged v0.9.0 requires six polymer reviews ({len(pending)} pending)", flush=True)
+        return pending
     else:
         expect(ROOT, env, [*command, "--check-only"], "offline corpus", expected, reject=False)
 
@@ -594,7 +595,7 @@ def check_chemlib_upgrade():
     print("PASS post-upgrade block #879 schema v2 replay", flush=True)
 
 
-def check_chemlib_v060():
+def check_chemlib_v060(staged_pending=None):
     upstream = ROOT / ".lake/packages/chemlib"
     head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
     frozen = audit.blob(ROOT, audit.CHEMLIB_V060_BASE, audit.REGISTRY)
@@ -647,8 +648,12 @@ def check_chemlib_v060():
         with redirect_stdout(output):
             audit.check_audit(ROOT, entries, kernel=False, pre_audit=True, offline=True)
         pending = {line.strip() for line in output.getvalue().splitlines() if line.startswith("  ")}
-        if pending != expected:
-            raise ValueError(f"unexpected v0.6.0 pending difference: {sorted(pending ^ expected)}")
+        baseline = staged_pending or set()
+        if pending != expected | baseline:
+            raise ValueError(f"unexpected v0.6.0 pending difference: {sorted(pending ^ (expected | baseline))}")
+        if baseline:
+            print("PASS missing v0.6.0 reviews add 11 pending", flush=True)
+            return
         try:
             audit.check_audit(ROOT, entries, kernel=False, offline=True)
         except audit.Stale as error:
@@ -739,12 +744,152 @@ def check_chemlib_v080():
 
 
 @contextmanager
+def rejected(message, error_type=ValueError):
+    try:
+        yield
+    except error_type as error:
+        if str(error) != message:
+            raise
+    else:
+        raise ValueError(f"expected rejection: {message}")
+    print(f"PASS reject {message}", flush=True)
+
+
+def check_pde_lineage():
+    lineage = audit.check_lineage(ROOT)
+    repos = lineage["repositories"]
+    toolchain = repos["formalchem"]["toolchain"] + "-probe"
+    repos["formalchem"]["toolchain"] = toolchain
+    original = Path.read_bytes
+
+    def modified(file):
+        if file == ROOT / "catalog/lineage.yaml":
+            return json.dumps(lineage).encode()
+        return original(file)
+
+    with patch.object(Path, "read_bytes", modified), patch.object(Path, "read_text", return_value=toolchain):
+        audit.check_lineage(ROOT)
+        print("PASS independent PDE pins", flush=True)
+        for field in ("toolchain", "mathlib_rev"):
+            previous = repos["pde"][field]
+            repos["pde"][field] += "-probe"
+            with rejected(f"lineage mismatch: lineage.repositories.pde.{field}"):
+                audit.check_lineage(ROOT)
+            repos["pde"][field] = previous
+
+
+def check_toolchain_migrations():
+    # Use an actual single-parent pair for ancestry and isolate the synthetic Git blobs/diff.
+    source, target = audit.CHEMLIB_V090_BASE, audit.CHEMLIB_V090_COMMIT
+    watched = str(PROOF)
+    lock = str(FINGERPRINT_LOCK)
+
+    def digest(data):
+        return hashlib.sha256(data).hexdigest()
+
+    def replay(fault=None):
+        row = {"record_id": "SA-MIGRATION-TOOLCHAIN-v1", "audit_kind": "migration",
+               "migration_type": "toolchain", "source_commit": source, "migration_commit": target,
+               "changed_files": {}, "changed_fingerprint_declarations": [MODULE]}
+        trees = {}
+        for rev, side, direction in ((source, "before", "from"), (target, "after", "to")):
+            after = rev == target
+            upgrade = after and fault != "empty"
+            tag, pin = ("v4.37.0", "b" * 40) if upgrade else ("v4.36.0", "a" * 40)
+            chain = "leanprover/lean4:" + tag
+            packages = [{"name": "mathlib", "rev": pin, "inputRev": tag}]
+            if after and fault == "manifest":
+                packages.append({"name": "unexpected"})
+            name = "other" if after and fault == "lakefile" else "formalchem"
+            lake = f'name = "{name}"\nversion = "1"\n[[require]]\nname = "mathlib"\nrev = "{tag}"'
+            tree = trees[rev] = {
+                "lean-toolchain": chain.encode(), "lakefile.toml": lake.encode(),
+                audit.MANIFEST: json.dumps({"packages": packages}).encode(),
+                lock: json.dumps({"fingerprints": {MODULE: digest(side.encode())}}).encode(),
+                watched: b"modified" if after and fault == "watch" else b"original",
+            }
+            row[f"toolchain_{side}"] = chain
+            row[f"mathlib_{direction}_input_rev"] = tag
+            row[f"mathlib_{direction}_commit"] = pin
+            for field, path in (("toolchain", "lean-toolchain"), ("lakefile", "lakefile.toml"),
+                                ("manifest", audit.MANIFEST), ("statement_fingerprints", lock)):
+                row[f"{field}_{side}_sha256"] = digest(tree[path])
+        delta = {p for p in trees[source] if trees[source][p] != trees[target][p]}
+        for path in delta - audit.CURRENT_CONFIG:
+            row["changed_files"][path] = {"before_sha256": digest(trees[source][path]),
+                                          "after_sha256": digest(trees[target][path])}
+        if fault == "fingerprints":
+            row["changed_fingerprint_declarations"] = []
+        if fault == "files":
+            row["changed_files"].clear()
+
+        original_git = audit.git
+
+        def git(repo, command, *args):
+            if command == "diff":
+                return b"".join(p.encode() + b"\0" for p in delta)
+            if command == "ls-tree":
+                return b"100644 blob"
+            return original_git(repo, command, *args)
+
+        def blob(repo, rev, path):
+            return trees[rev][str(path)]
+
+        with patch.object(audit, "git", git), patch.object(audit, "blob", blob):
+            validated = audit.validate_toolchain_migrations([row], source, ROOT, head=target)
+            previous = {"existing": {"record_id": "SA-existing-v1"}}
+            rows = check_tail([yaml.safe_dump(row)], previous, None, first_block=1,
+                              toolchain_migrations={0: validated[0]})
+            if rows != previous:
+                raise ValueError("toolchain migration changed predecessors")
+            audit.check_toolchain_watch(watched, validated)
+
+    replay()
+    print("PASS toolchain migration replay", flush=True)
+    for fault, message in (("manifest", "unauthorized manifest change"),
+                           ("lakefile", "unauthorized lakefile change"), ("empty", "empty migration"),
+                           ("files", "incomplete changed_files"),
+                           ("fingerprints", "invalid changed_fingerprint_declarations")):
+        with rejected(message):
+            replay(fault)
+    with rejected(f"stale watched file: {watched}", audit.Stale):
+        replay("watch")
+
+
+V090_AFFECTED = {"M5-W26-RouseDynamics", "M5-W27-RubberElasticity", "M5-W29-FloryExponent",
+                 "M5-W33-FloryRehnerSwelling", "M5-W33-ReptationDynamics", "M5-W33-ZimmDynamics"}
+
+
+def check_chemlib_v090():
+    upstream = ROOT / ".lake/packages/chemlib"
+    head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
+    blocks = audit.BLOCK.findall(audit.blob(ROOT, audit.CHEMLIB_V090_BASE, audit.REGISTRY))
+    record, affected, watches, promoted = audit.chemlib_v090_snapshot(ROOT, upstream)
+    key = "M5-W19-GaussianChainSpring"
+    entry = record["promoted_entries"][key]
+    names = entry["removed_declarations"]
+    if (promoted != {key} or len(names) != 18 or affected != V090_AFFECTED
+            or record["changed_local_files"][entry["from_module"]]["after_sha256"] is not None):
+        raise ValueError("unexpected v0.9.0 promotions or affected entries")
+    encoded = yaml.safe_dump(record, sort_keys=False).encode()
+    result = audit.check_chemlib_v090(ROOT, upstream, head, blocks + [encoded], offline=True)
+    if result != (set(record["changed_watched_upstream_files"]), affected, watches, promoted):
+        raise ValueError("incorrect v0.9.0 migration replay")
+    print("PASS v0.9.0 promotion (18 declarations, six affected entries)", flush=True)
+    for forged in ({key: dict(entry, removed_declarations=names[:-1])}, {key: entry, "bogus": entry}):
+        block = yaml.safe_dump(dict(record, promoted_entries=forged)).encode()
+        with rejected("unbound v0.9.0 promoted_entries"):
+            audit.check_chemlib_v090(ROOT, upstream, head, blocks + [block], offline=True)
+    return encoded
+
+
+@contextmanager
 def migration_fixture(encoded):
     # Only the exact lock commit precedes publication of the bilingual record.
     # All later revisions must exercise the actual registries.
     head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
-    if (head != audit.CHEMLIB_V080_COMMIT or
-            len(audit.BLOCK.findall((ROOT / audit.REGISTRY).read_bytes())) != audit.CHEMLIB_V080_HISTORY_LEN):
+    if (head != audit.CHEMLIB_V090_COMMIT or
+            len(audit.BLOCK.findall((ROOT / audit.REGISTRY).read_bytes())) != audit.CHEMLIB_V090_HISTORY_LEN):
         yield False
         return
 
@@ -756,12 +901,12 @@ def migration_fixture(encoded):
             return data + b"\n```yaml\n" + encoded + b"```\n"
         return data
 
-    print("Using in-memory v0.8.0 migration at lock commit", flush=True)
+    print("Using in-memory v0.9.0 migration at lock commit", flush=True)
     with patch.object(Path, "read_bytes", with_migration):
         yield True
 
 
-def check_upgrade_watches():
+def check_upgrade_watches(staged_pending=None):
     # Exercise production replay on the real frozen commits. Inject only the
     # worktree bytes, leaving the dependency checkout and Git history intact.
     entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
@@ -785,6 +930,11 @@ def check_upgrade_watches():
             pending = {line.strip() for line in output.getvalue().splitlines() if line.startswith("  ")}
             if not expected or not expected <= pending:
                 raise ValueError(f"drift escaped active watches: {target.name}")
+            if staged_pending:
+                if not expected - staged_pending:
+                    raise ValueError(f"no fresh entries for {target.name}")
+                print(f"PASS {target.name}: {len(pending)} pending", flush=True)
+                continue
             try:
                 audit.check_audit(ROOT, entries, kernel=False)
             except audit.Stale as error:
@@ -888,12 +1038,15 @@ def main():
         check_superseded_vote()
         check_chemlib_upgrade()
         check_chemlib_v070()
-        encoded = check_chemlib_v080()
+        check_chemlib_v080()
+        check_pde_lineage()
+        check_toolchain_migrations()
+        encoded = check_chemlib_v090()
         with migration_fixture(encoded) as staged:
-            check_chemlib_v060()
-            check_lineage_and_export(env, staged)
+            staged_pending = check_lineage_and_export(env, staged)
+            check_chemlib_v060(staged_pending)
             if not args.fast:
-                check_upgrade_watches()
+                check_upgrade_watches(staged_pending)
         digest = prepare(root, env)
         check_static(root, env, digest)
         if not args.fast:

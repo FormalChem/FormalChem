@@ -1,0 +1,19 @@
+id = "kohn-sham-self-consistency"
+title = "Finite-Basis Kohn–Sham Self-Consistency and Representability Boundaries"
+domain = "QuantumChemistry"
+status = "open"
+difficulty = "Hard"
+target_module = "FormalChem/QuantumChemistry/KohnShamSelfConsistency.lean"
+suggested_file = "Suggested.lean"
+claim_key = "author/roadmap/kohn-sham-self-consistency"
+prerequisites = [
+  "Mathlib.LinearAlgebra.Matrix.PosDef",
+  "Mathlib.LinearAlgebra.Matrix.Trace",
+  "Mathlib.Analysis.Calculus.Deriv.Basic",
+]
+references = [
+  "Lieb (1983)",
+  "Cancès and Le Bris (2000)",
+  "Cancès, Chakir and Maday (2010)",
+]
+acceptance_checks = ["lake build", "python3 -B scripts/check_repo.py"]

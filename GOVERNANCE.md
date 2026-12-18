@@ -48,20 +48,20 @@ Each Working Group advises on shared abstractions, premise consolidation, naming
 
 FormalChem governs all research, incubation, and stable library code within a single repository using a **three-zone ownership boundary** (declared in [`formalchem.toml`](formalchem.toml) and enforced by repository CI and branch-protection rules).
 
-> **Transitional State (`v0.4` → `v0.5`)**: In the current `v0.4` repository layout, all verified core library modules reside under the single root `ChemPaperLib/`, and `formalization.yaml` declares `core_library: ChemPaperLib`. In `v0.5`, the core library splits into two unidirectional layers—the audited, linter-clean stable core **`Chemlib/`** (default package target) and the high-throughput incubation layer **`ChemlibAlpha/`**—while keeping `Papers/`, `Conjectures/`, and `ComparatorChallenges/` as top-level research directories. Until that split lands, `ChemPaperLib/` acts as the transitional core directory, and all governance rules below apply proactively to new contributions and upcoming promotions.
+> **Current layout**: The stable audited core library now lives in the separate repository [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) (`Chemlib.*`), consumed as a pinned Lake dependency. The open core chemistry library (`FormalChem.*`) resides under `FormalChem/` in this repository, and the companion research tracks (papers, open conjectures, and comparator challenges) live in [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research). Historical migration notes that mention the earlier `ChemPaperLib/` and `ChemlibAlpha/` directories describe the `v0.4` → `v0.5` transition and are retained only for provenance; neither directory exists in the current tree.
 
 ### Zone 1 — Maintainer-Governed Specifications, Governance, and Infrastructure
 
-- **Paths**: `GOVERNANCE.md`, `DECISION_MAKING.md`, `formalchem.toml`, `roadmap/`, `review/`, `.github/`, `scripts/`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `scripts/statement_hashes.json`, the megatheorem registry (`ChemPaperLib/Megatheorems/registry.yaml`, migrating to `Chemlib/Megatheorems/registry.yaml` in `v0.5`), and future namespace migration maps (`catalog/v05_*_map.json`).
+- **Paths**: `GOVERNANCE.md`, `DECISION_MAKING.md`, `COORDINATION.md`, `formalchem.toml`, `roadmap/`, `review/`, `.github/`, `scripts/`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `scripts/statement_hashes.json`, and the namespace migration maps (`catalog/v05_*_map.json`). The megatheorem registry lives upstream in `FormalChem/chemlib` (`Chemlib/Megatheorems/registry.yaml`).
 - **Write and merge authority**: Changes require explicit human Maintainer review and merge. Automated contributors may propose changes via pull requests, never self-merge them.
 - **Rationale**: Separating specification, rubric, and verification-harness ownership from proof generation prevents circular self-approval and protects the trusted computing base of the repository.
 
-### Zone 2 — Audited Stable Core (`Chemlib/`, transitioning from audited `ChemPaperLib/`)
+### Zone 2 — Audited Stable Core (`FormalChem/chemlib`)
 
-- **Paths**: `Chemlib/` (and `Chemlib.lean`) once established in `v0.5`; during `v0.4`, modules in `ChemPaperLib/` designated for core promotion.
+- **Paths**: `Chemlib/` (and `Chemlib.lean`) in the upstream repository [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib), pinned by `lakefile.toml` and `lake-manifest.json` in this repository.
 - **Role**: Provides the lean, reusable, cross-domain Lean 4 chemistry library shipped as the default package target.
 - **Write and merge authority**: Open to pull requests from any contributor (human or AI-assisted), subject to Core Reviewer / Working Group review and all seven promotion criteria in Section 4.
-- **Import invariant**: Strictly downward-closed. `Chemlib/` **must never** import `ChemlibAlpha/`, `Papers/`, `Conjectures/`, `ComparatorChallenges/`, or vendored persistence libraries, and must never use bare `import Mathlib`.
+- **Import invariant**: Strictly downward-closed. `Chemlib/` **must never** import `FormalChem.*` or the companion research tracks (`Papers/`, `Conjectures/`, `ComparatorChallenges/` in `FormalChem/FormalChem-Research`), or vendored persistence libraries, and must never use bare `import Mathlib`.
 
 ### Zone 3 — High-Throughput Incubation and Frontier Research
 
@@ -72,9 +72,9 @@ FormalChem governs all research, incubation, and stable library code within a si
 
 ---
 
-## 4. Promotion Criteria: `ChemlibAlpha` → `Chemlib`
+## 4. Promotion Criteria: `FormalChem/` → `FormalChem/chemlib`
 
-No module may enter or remain in `Chemlib/` unless it satisfies **all seven hard requirements** simultaneously. Partial compliance keeps the module in `ChemlibAlpha/`.
+No module may enter or remain in `Chemlib/` unless it satisfies **all seven hard requirements** simultaneously. Partial compliance keeps the module in the open core library under `FormalChem/`.
 
 1. **Independent Dual-Blind Semantic Audit (Zero `needs_revision`, Zero `stale`)**
    - The module has a current, append-only audit record in [`docs/SEMANTIC_AUDIT.md`](docs/SEMANTIC_AUDIT.md) produced by **two independent heterogeneous model families** operating in clean-room sessions without cross-reading and without author history (additional human domain-expert review is encouraged and may supplement, but does not waive, the two-model-family dual-blind audit requirement for `Chemlib/` promotion).
@@ -86,7 +86,7 @@ No module may enter or remain in `Chemlib/` unless it satisfies **all seven hard
 
 3. **Downward Closure and Unidirectional Imports**
    - Every transitive internal dependency of the module also resides in `Chemlib/`.
-   - Zero imports from `ChemlibAlpha/`, `Papers/`, `Conjectures/`, `ComparatorChallenges/`, or vendored persistence packages, and zero bare `import Mathlib`.
+   - Zero imports from `FormalChem/`, the companion research tracks (`Papers/`, `Conjectures/`, `ComparatorChallenges/`), or vendored persistence packages, and zero bare `import Mathlib`.
 
 4. **Explicit Typed Physical Premises, Non-Vacuity Witness, and Five-Point `## ModelAssumptions` Docstring**
    - Every premise-bearing structure (`*Assumptions`, `*Hypotheses`, `*Premise`, `*Regularity`) declared in the module is accompanied by a same-file public zero-argument satisfiability witness proving the hypotheses are jointly non-vacuous.
@@ -105,7 +105,7 @@ No module may enter or remain in `Chemlib/` unless it satisfies **all seven hard
 
 ### Demotion and Regression Policy
 
-If a subsequent change introduces an unresolved `needs_revision` audit finding, violates downward closure, or breaks standard linter compliance in `Chemlib/`, maintainers may either block the PR or—if an existing defect is discovered post-merge—remediate it immediately or demote the affected module (together with any dependent modules) back to `ChemlibAlpha/` until all seven criteria are restored.
+If a subsequent change introduces an unresolved `needs_revision` audit finding, violates downward closure, or breaks standard linter compliance in `Chemlib/`, maintainers may either block the PR or—if an existing defect is discovered post-merge—remediate it immediately or demote the affected module (together with any dependent modules) back to the open core library under `FormalChem/` until all seven criteria are restored.
 
 ---
 

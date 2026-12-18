@@ -1,4 +1,4 @@
-import FormalChem.PolymerAndSoftMatter.GaussianChainSpring
+import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -15,6 +15,8 @@ Reference: P.-G. de Gennes, *Scaling Concepts in Polymer Physics* (1979), Ch. I.
 -/
 
 namespace FormalChem.PolymerAndSoftMatter.FloryExponent
+
+open Chemlib.PolymerAndSoftMatter
 
 open Real Set Filter
 

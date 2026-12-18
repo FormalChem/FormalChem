@@ -1,0 +1,19 @@
+id = "persistence-and-global-attractor"
+title = "Persistence and Global Attractor Extensions for Chemical Reaction Networks"
+domain = "ChemicalReactionNetworks"
+status = "open"
+difficulty = "Hard"
+target_module = "FormalChem/Kinetics/PersistenceAndGlobalAttractor.lean"
+suggested_file = "Suggested.lean"
+claim_key = "author/roadmap/persistence-and-global-attractor"
+prerequisites = [
+  "Chemlib.Kinetics.Network",
+  "Chemlib.Kinetics.MassAction",
+  "Chemlib.Kinetics.RelaxationStability",
+  "Chemlib.Dynamics.Flow",
+]
+references = [
+  "Anderson (2011), A proof of the Global Attractor Conjecture in the single linkage class case",
+  "Craciun, Nazarov and Pantea (2013), Persistence and permanence of mass-action and power-law dynamical systems",
+]
+acceptance_checks = ["lake build", "python3 -B scripts/check_repo.py"]

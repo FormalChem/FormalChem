@@ -11,7 +11,7 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
    - `infrastructure_module`: audits an unregistered foundational dependency module (`entry_id: null`, e.g., `ChemPaperLib/Foundations/Premises.lean`). Infrastructure records live in their own section at the end of this document and are **never** counted in the `proved` coverage numerator or denominator.
 2. **Append-only versioning (`record_id`)**:
    - Catalog records use `SA-<entry_id>-v<n>` and infrastructure records use `SA-INFRA-<Module>-v<n>`. Existing records are **never edited in place**.
-   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. Starting at `v0.5.0` (migration commit `59f2109f4c61c52f5e3d5be3102707cbade25d00`), **`scripts/check_repo.py` (`scripts/audit.py`) machine-verifies this ledger in CI** (checking `SA-MIGRATION-v05`, byte-identical preservation of all 319 prior YAML blocks, EN/zh-CN YAML parity, Category C-2 manifest delta, and zero-stale watched-file replay across both repositories). The Coverage Summary below is evaluated at **`5348b08ea193f06f3853b4ed4d70269bb7d39120`** (with the pre-split `a6f0e447` totals preserved clearly as a historical snapshot).
+   - Each record's `derived_status` (`current`, `stale`, or `superseded`) is a derived view defined against a target commit `HEAD` and the append log: any older version `v<k>` (`k < n`) derives `superseded`; the latest version `v<n>` derives `stale` if either staleness condition triggers, and `current` otherwise. Starting at `v0.5.0` (migration commit `59f2109f4c61c52f5e3d5be3102707cbade25d00`), **`scripts/check_repo.py` (`scripts/audit.py`) machine-verifies this ledger in CI** (checking `SA-MIGRATION-v05`, byte-identical preservation of all 319 prior YAML blocks, EN/zh-CN YAML parity, Category C-2 manifest delta, and zero-stale watched-file replay across both repositories). The Coverage Summary below is evaluated at **`62d575a7593324d4c2df3412621e2146f56b69f6`** (with the pre-split `a6f0e447` totals preserved clearly as a historical snapshot).
 3. **Dual-condition staleness invalidation rules**:
    - Under these rules, a latest record becomes `stale` (and is removed from the `current` passing numerator upon recomputation) if **either**:
      1. **Watched-file diff**: `git diff --name-only <audited_commit>..HEAD -- <watched_files>` is non-empty (modulo the bounded deterministic `v0.5.0` migration replay anchored by `SA-MIGRATION-v05` for pre-split records); **or**
@@ -27,29 +27,29 @@ Lean's kernel verifies that a proof inhabits a type; it cannot verify that the t
 
 ## Coverage Summary
 
-At the **`chemlib@v0.8.0` upgrade and post-upgrade dual-blind re-audit** (evaluated at **`5348b08ea193f06f3853b4ed4d70269bb7d39120`**, following the `v0.5.0` upstream core split [`SA-MIGRATION-v05`](#sa-migration-v05), the companion research split [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), the Stage 1B schema v2 freeze at `94e9ea7b`, the Stage 4 derivation-depth and premise hardening at `03d4faae`, the `chemlib@v0.5.1` upgrade [`SA-MIGRATION-CHEMLIB-v051`](#sa-migration-chemlib-v051), the `chemlib@v0.6.0` upgrade [`SA-MIGRATION-CHEMLIB-v060`](#sa-migration-chemlib-v060) with 11 post-upgrade dual-blind re-audits, Stage 5 registration completeness & L1 deepening at `f26e8fd0` with 14 dual-blind audits, the zero-AST-drift `chemlib@v0.7.0` upgrade [`SA-MIGRATION-CHEMLIB-v070`](#sa-migration-chemlib-v070), Stage 6 L1 deepening at `acac4857` with 7 dual-blind audits, the zero-fingerprint-drift `chemlib@v0.8.0` upgrade [`SA-MIGRATION-CHEMLIB-v080`](#sa-migration-chemlib-v080) at `a25865fb`, and 7 dual-blind re-audits at `5348b08e` of the affected local entries), **`FormalChem/FormalChem`** holds **387** active `core_library` `proved` entries covering **7,950** registered declarations (**387 / 387 = 100.0%** audited and passing: **160** `verified_faithful` + **227** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`) and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim above.
+At the **`chemlib@v0.9.0` upgrade, first upstream full-module promotion (`M5-W19-GaussianChainSpring`), and post-upgrade dual-blind re-audit** (evaluated at **`62d575a7593324d4c2df3412621e2146f56b69f6`**, following [`SA-MIGRATION-v05`](#sa-migration-v05), [`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1), `SA-MIGRATION-CHEMLIB-v051` through `SA-MIGRATION-CHEMLIB-v080`, [`SA-MIGRATION-CHEMLIB-v090`](#sa-migration-chemlib-v090) at `9608ecea`, and 10 dual-blind re-audits at `62d575a7` covering the 6 polymer consumers and 4 bridged leaf modules), **`FormalChem/FormalChem`** holds **386** active `core_library` `proved` entries covering **7,934** registered declarations (**386 / 386 = 100.0%** audited and passing: **157** `verified_faithful` + **229** `verified_with_caveats`, **0** `needs_revision`, **0** `stale`, **0** `pending`). Historical records for **127** `v0.5.0` `chemlib`-transferred entries (`126` catalog + `SA-INFRA-Premises-v2`), **1** `v0.9.0` promoted entry (`M5-W19-GaussianChainSpring`), and **23** `FormalChem-Research`-transferred audited entries remain preserved verbatim below.
 
-| Metric (`FormalChem/FormalChem`, post-split at `5348b08ea193f06f3853b4ed4d70269bb7d39120`) | Count | Share | Notes |
+| Metric (`FormalChem/FormalChem`, post-split at `62d575a7593324d4c2df3412621e2146f56b69f6`) | Count | Share | Notes |
 |---|---:|---:|---|
-| Platform `proved` catalog denominator | **387** | 100.0% | 387 `core_library` (`FormalChem/*`, 7,950 registered declarations) |
-| Platform `proved` entries audited (retained, non-stale at `5348b08ea193f06f3853b4ed4d70269bb7d39120`) | **387** | **100.0%** | **387** passing + **0** `needs_revision` (**0** `stale`) |
-| Registered declarations audited (387 retained entries) | **7,950** | **100.0%** | 7,950 `core_library`; 100% FQN-matched to `formalization.yaml` |
-| `current` passing (`verified_faithful` + `verified_with_caveats`) | **387** | **100.0%** of audited (100.0% of platform) | **160** `verified_faithful` + **227** `verified_with_caveats` (**55** active Schema v2 records) |
+| Platform `proved` catalog denominator | **386** | 100.0% | 386 `core_library` (`FormalChem/*`, 7,934 registered declarations) |
+| Platform `proved` entries audited (retained, non-stale at `62d575a7593324d4c2df3412621e2146f56b69f6`) | **386** | **100.0%** | **386** passing + **0** `needs_revision` (**0** `stale`) |
+| Registered declarations audited (386 retained entries) | **7,934** | **100.0%** | 7,934 `core_library`; 100% FQN-matched to `formalization.yaml` |
+| `current` passing (`verified_faithful` + `verified_with_caveats`) | **386** | **100.0%** of audited (100.0% of platform) | **157** `verified_faithful` + **229** `verified_with_caveats` (**70** active Schema v2 records) |
 | `needs_revision` (current, excluded from passing numerator) | **0** | **0.0%** of audited | **0** in `FormalChem/FormalChem` |
-| `pending` (remaining unaudited platform `proved` entries) | **0** | **0.0%** | **0** remaining unaudited entries across all 387 `core_library` modules |
+| `pending` (remaining unaudited platform `proved` entries) | **0** | **0.0%** | **0** remaining unaudited entries across all 386 `core_library` modules |
 | `partial_scope` | **0** | 0.0% | None |
-| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (full transitive import closure, 7,950 canonical `Expr` AST fingerprints, schema v2 provenance, `SA-MIGRATION-CHEMLIB-v051`, `SA-MIGRATION-CHEMLIB-v060`, `SA-MIGRATION-CHEMLIB-v070`, and `SA-MIGRATION-CHEMLIB-v080` cryptographic upstream-pin bindings; Stage 6 7-entry heterogeneous dual-blind re-audits anchored to `acac4857`; 7-entry `chemlib@v0.8.0` adoption dual-blind re-audits anchored to `5348b08e`; and batched `map₁` kernel audit) |
-| Transferred upstream to `FormalChem/chemlib@v0.5.0` | **127** | **100.0%** passing | **126** catalog entries (**69** `verified_faithful` + **57** `verified_with_caveats`, 2,300 decls) + `SA-INFRA-Premises-v2` (12 decls) at `v0.5.0` split (expanded to 141 proved entries / 2,677 decls across 151 modules in pinned `chemlib@v0.8.0`), excluded from platform numerator/denominator |
+| `stale` | **0** | 0.0% | Machine-verified by `scripts/check_repo.py` (full transitive import closure, 7,934 canonical `Expr` AST fingerprints, schema v2 provenance, `SA-MIGRATION-CHEMLIB-v051` through `SA-MIGRATION-CHEMLIB-v090` cryptographic upstream-pin and promotion bindings, 10-entry `chemlib@v0.9.0` adoption and bridge dual-blind re-audits anchored to `62d575a7`, and batched `map₁` kernel audit) |
+| Transferred / promoted upstream to `FormalChem/chemlib` | **128** | **100.0%** passing | **127** at `v0.5.0` split (**126** catalog + `SA-INFRA-Premises-v2`) + **1** full-module promotion at `v0.9.0` (`M5-W19-GaussianChainSpring`, 18 decls); upstream `chemlib@v0.9.0` holds 152 modules / 142 proved entries / 2,723 decls, excluded from platform numerator/denominator |
 | Transferred to companion `FormalChem/FormalChem-Research` | **23** | **100.0%** passing | **23** audited research records (out of **31** transferred research entries; **8** `statement_audited` entries unaudited), frozen at `SA-MIGRATION-RESEARCH-v1` |
-| `superseded` historical records preserved verbatim | **377** | — | All 319 pre-`v0.5.0`, 793 pre-research-split, 846 `v0.5.1`, 877 pre-`chemlib@v0.5.1`, 878 pre-`chemlib@v0.6.0`, 904 pre-`chemlib@v0.7.0`, 905 pre-Stage-6, and 912 pre-`chemlib@v0.8.0` adoption re-audit blocks preserved byte-for-byte verbatim |
-| Total appended YAML blocks in registry | **920** | — | 846 frozen `v0.5.1` blocks + 2 `db2cdd37` + 29 `03d4faae` schema v2 records (#847–#877) + `SA-MIGRATION-CHEMLIB-v051` (#878) + `SA-MIGRATION-CHEMLIB-v060` (#879) + 11 `7b7dcf99` schema v2 dual-blind records (#880–#890) + 14 `f26e8fd0` schema v2 dual-blind records (#891–#904) + `SA-MIGRATION-CHEMLIB-v070` (#905) + 7 `acac4857` Stage 6 schema v2 dual-blind records (#906–#912) + `SA-MIGRATION-CHEMLIB-v080` (#913) + 7 `5348b08e` schema v2 dual-blind records (#914–#920) |
+| `superseded` historical records preserved verbatim | **387** | — | All 920 pre-`chemlib@v0.9.0` YAML blocks preserved byte-for-byte verbatim |
+| Total appended YAML blocks in registry | **931** | — | 920 pre-`v0.9.0` blocks + `SA-MIGRATION-CHEMLIB-v090` (#921) + 10 `62d575a7` schema v2 dual-blind records (#922–#931) |
 
-### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `5348b08ea193f06f3853b4ed4d70269bb7d39120`)
+### Coverage Breakdown by Catalog Kind (`FormalChem/FormalChem`, `status: proved`, at `62d575a7593324d4c2df3412621e2146f56b69f6`)
 
 | Catalog Kind | Audited / Total Entries | Entry Coverage | Audited / Total Decls | Decl Coverage | `verified_faithful` | `verified_with_caveats` | `needs_revision` | Passing Rate (of Audited) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core_library` (`FormalChem/*`) | **387 / 387** | **100.0%** | **7,950 / 7,950** | **100.0%** | 160 | 227 | 0 | **100.0%** (387/387) |
-| **Total (`FormalChem/FormalChem` `proved`)** | **387 / 387** | **100.0%** | **7,950 / 7,950** | **100.0%** | **160** | **227** | **0** | **100.0%** (387/387) |
+| `core_library` (`FormalChem/*`) | **386 / 386** | **100.0%** | **7,934 / 7,934** | **100.0%** | 157 | 229 | 0 | **100.0%** (386/386) |
+| **Total (`FormalChem/FormalChem` `proved`)** | **386 / 386** | **100.0%** | **7,934 / 7,934** | **100.0%** | **157** | **229** | **0** | **100.0%** (386/386) |
 
 > **Historical Pre-Split Snapshot (`a6f0e447`, single-repo `ChemPaperLib` before PR #76 `M4-A7` and the `v0.5.0` split)**: Pre-split coverage stood at **160 / 525 (30.5%)** `proved` entries (**3,650 / 11,026 = 33.1%** registered declarations), with **153 / 160 (95.6%)** passing (**79** `verified_faithful` + **74** `verified_with_caveats`), **7** `needs_revision`, and **0** `stale` (including 39/39 Priority Baseline, 50/50 Top-50 Core Hubs, 126/126 `Chemlib` core entries now transferred to `FormalChem/chemlib@v0.5.0`, and 38/43 = 88.4% in the Stratified 10% random sample).
 
@@ -57920,4 +57920,672 @@ audited_declarations:
 - FormalChem.Foundations.DimensionalChains.idealGasQ_iff_dimensionalLaws
 - FormalChem.Foundations.DimensionalChains.nernstPotential_eq_dimensionalLaws
 - FormalChem.Foundations.DimensionalChains.toUnits_molarActivationRatio
+```
+
+### `SA-MIGRATION-CHEMLIB-v090`
+
+```yaml
+record_id: SA-MIGRATION-CHEMLIB-v090
+audit_kind: migration
+migration_commit: 9608eceaf13949fdd4ab2c3b0d9b5fd38421b173
+source_commit: 28eee321db696fe512e762e9d81a77e002ce4385
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.8.0
+upstream_from_commit: bd75aacaa93c8647214971d64c22e63a3b01c59a
+upstream_to_rev: v0.9.0
+upstream_to_tag_sha: cc4389fd983a85f69c05eb0756a830dcdbfe9f92
+upstream_to_commit: 7a75cc2b696e15d3e837b1cf373fad49d7f3a7e9
+manifest_before_sha256: 2f89a69a700a6b4943d17c0dcf987eecc9877e2786ef49619b48ca575445033a
+manifest_after_sha256: b413863aec1c1f519e3d229723546bd7681c8794a6beae4f8de5f43ed78b9ed3
+statement_fingerprints_before_sha256: ff7e479b529afb0bca9b42c47430a30e2e545709d71318ec8429a87dc754b2b3
+statement_fingerprints_after_sha256: 57180896429755241c0716dd67a1cb3391cc413ffbd43674e11508fc33a5f713
+changed_fingerprint_declarations:
+- FormalChem.PolymerAndSoftMatter.FloryExponent.elasticEnergy_eq_stretching_work
+- FormalChem.PolymerAndSoftMatter.FloryExponent.gaussian_freeEnergy_strict_minimum
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.kBT_pos
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.discrete_rouse_limit
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.discrete_rouse_to_renewal
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.gaussian_step_diffusion
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.longest_relaxation_limit
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.spring_eq
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.networkEnergy_eq_neoHookean
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.shearModulus_eq_molar
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.shearModulus_pos
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.flory_fox
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.longest_time_size
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.mark_houwink
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.rouse_ratio_scaling
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.rouse_ratio_scaling
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.gaussian_inverse_distance
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.worked_example
+changed_local_files:
+  FormalChem/PolymerAndSoftMatter/FloryExponent.lean:
+    before_sha256: 6f99387ed8e7663bb7d66162b9eb92d0a7b7ce02205b8c50a10ccfdde0e49a33
+    after_sha256: ddb324d8d91b3281bda710ce5b021f337dd65cb365f27b184f039bc19c84bcf6
+  FormalChem/PolymerAndSoftMatter/GaussianChainSpring.lean:
+    before_sha256: e3a4e725a4058afbfec3a3623a5f602037a8cc5453c1b69f4ea90452083f705f
+    after_sha256: null
+  FormalChem/PolymerAndSoftMatter/ReptationDynamics.lean:
+    before_sha256: d6d3cf1cfa60dd6d692a998647aa61f29613c048a217dcee0ce8413f5b69a65a
+    after_sha256: b16843c2a001a3f79930ea35b3b4ea29364a1615f66a127a51fcdc8bbf290f96
+  FormalChem/PolymerAndSoftMatter/RouseDynamics.lean:
+    before_sha256: 403fd8b9d423260ed4a35ca2e0a13a916749a2c6e3421ec0ed93798e3fa1d93b
+    after_sha256: 9b250daa7731ac8716f858e632849ec311846307c05cb4c850be8d45000ff9c0
+  FormalChem/PolymerAndSoftMatter/RubberElasticity.lean:
+    before_sha256: d82809e9e92de0f5bca15e32461dc0b99a49254f40b3a68a10ca98328d8b889d
+    after_sha256: 2881e2bdc4ad9ca9fc67f1de9be750be41606b4849ad5e9729d89cbb7bfc559c
+  FormalChem/PolymerAndSoftMatter/ZimmDynamics.lean:
+    before_sha256: 82939fa1888fc73e91df1c2737a321f5681118c49c23996d0ac61476994ae1bf
+    after_sha256: 5b9fb253a386f7ca8e5d3e7845854c305b026f7a773ee8cc08b1cf112886ca6d
+upstream_audit_sha256: 7c18ca0d1319ab4adb537afdc63693debea90c12fe2ccd6e52a3cdba07c6af51
+upstream_catalog_sha256: f0366bf4fd3247fbb4be33be3f43e681e2682d29ee741670443bd54eaf0b4cbb
+changed_watched_upstream_files:
+  Chemlib/ChemicalEngineering/BubbleDewPoint.lean:
+    before_sha256: ed076d6eeda050cb080d230edaa50f28132febb5fcff677e7773243018ee8ee9
+    after_sha256: 56ab56588ea89117c1e5f95150a6f4889271e45cb1587bb425c89e3fe11601fb
+  Chemlib/ChemicalEngineering/FickDiffusion.lean:
+    before_sha256: 6c419eac9c5f9d02258ec858d8ce3c7c1ad7754494ed1d3ec6b4d6ad36d4723c
+    after_sha256: e1b6d915b31f69a3865be27a2039d6f507ff430bc46fa634e761773b88a69b53
+  Chemlib/Dynamics/Flow.lean:
+    before_sha256: e175bae607cf7dfba5cd9d8708fdcc934acb52cda31e954b1c0ba6bd7ba217ba
+    after_sha256: 6e99ad6a30bc2213367027e77e3ad53da9c8e2637a7ccf605f6a1229df9ce091
+  Chemlib/Electrochemistry/ElectrochemicalPotential.lean:
+    before_sha256: 0ea22e29a5aaf3db333c1d7839e5666d0022e7d639e463d2e01acd8431b18b7c
+    after_sha256: 15d23c93de82a3ce746a7195ba1c32c6066c432bc57ccc07d676be4d752035f3
+  Chemlib/Foundations/UnitSystems.lean:
+    before_sha256: c5d8d47dbb8d40d60be9a40afa6048c59807f151564a3f2bb4de6c6eb66ac939
+    after_sha256: 42d4e02e051055f746a6ca89729771a354b34690295858964682e310d5711c1d
+  Chemlib/Kinetics/MassAction.lean:
+    before_sha256: eb66f10c4fc645e2cb11e61c4d8e55d46b46bcb1f9c1f1ecedfb272cda7e4d9d
+    after_sha256: 5f2a5b5306237fecfbe440d61003c8bf80000ac6e27fa04c7877a350e7434faf
+  Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean:
+    before_sha256: null
+    after_sha256: d461250d98ca966d1b1feb00e04389a81ce6e29651c3f19870f3d2df8dcd6a8b
+  Chemlib/Structure/MolecularGraph.lean:
+    before_sha256: 6fecbe40f8b4d7a9182d49d868e5029a0cc41f821f9168426be77cfc96f8f994
+    after_sha256: 66b1e4b1d1ec10216e7aaea22801b21ffc0c6c6ee351d0aeabbd5d567f090071
+promoted_entries:
+  M5-W19-GaussianChainSpring:
+    from_module: FormalChem/PolymerAndSoftMatter/GaussianChainSpring.lean
+    to_module: Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean
+    removed_declarations:
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.density_normalized
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.density_pos
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.entropy_eq
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.force_eq
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.force_linear
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.force_temperature_deriv_pos
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.force_temperature_hasDerivAt
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.force_temperature_strictMono
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.freeEnergy_hasDerivAt
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.gaussian_matches_chain
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.gaussian_mean_square
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.modelAssumptions_nonempty
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.multiplicity_eq
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.spherical_density
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.stiffness_decreases
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.stiffness_eq
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.stretching_work
+    - FormalChem.PolymerAndSoftMatter.GaussianChainSpring.stretching_work_pos
+```
+
+### `SA-M4-W1-HaldaneRelationReversibleKinetics-v2` (FormalChem/Biochemistry/HaldaneRelationReversibleKinetics.lean)
+
+```yaml
+record_id: SA-M4-W1-HaldaneRelationReversibleKinetics-v2
+audit_kind: catalog_entry
+entry_id: M4-W1-HaldaneRelationReversibleKinetics
+module: FormalChem/Biochemistry/HaldaneRelationReversibleKinetics.lean
+watched_files:
+- Chemlib/Kinetics/DetailedBalance.lean
+- Chemlib/Kinetics/MassAction.lean
+- Chemlib/Thermodynamics/OpenThermodynamics.lean
+- FormalChem/Biochemistry/HaldaneRelationReversibleKinetics.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+scope: v090_chemlib_upgrade_and_bridge_dual_blind_refresh
+derived_status: current
+supersedes: SA-M4-W1-HaldaneRelationReversibleKinetics-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_256k: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- Single-substrate, single-product reversible Michaelis-Menten mechanism with rapid-equilibrium binding and ideal activities at fixed temperature and pH.
+- The Haldane identity follows from detailed balance on the assumed four-state kinetic network rather than an arbitrary empirical mechanism.
+provenance:
+  independent_of_author: true
+  review_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.rateLaw_eq_ratio
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.denominator_pos
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.reversibleRate_eq_zero_iff
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.equilibriumRatio_pos
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.haldane_relation
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.detailedBalance_forces_Keq
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.haldane_necessary
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.rate_strictMonoOn_S
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.rate_strictAntiOn_P
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.rate_le_Vf
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.rate_scale_invariant
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.haldane_reverse
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.rate_sign_iff_below_equilibrium
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.rate_eq_zero_iff_product_ratio
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.specificity_pos
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.enzymeNetwork_enzyme_conservation
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.enzymeNetwork_detailedBalance_forces_haldane
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.reversibleRate_of_massAction_qssa
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.haldane_of_zero_qssa_flux
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.qssa_entropyProduction_nonneg
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.haldane_of_chemicalPotential_balance
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.firstPrinciples_haldane_witness
+- FormalChem.Biochemistry.HaldaneRelationReversibleKinetics.modelAssumptions_nonempty
+```
+
+### `SA-M4-W7-RadiationDoseShielding-v2` (FormalChem/NuclearAndRadiochemistry/RadiationDoseShielding.lean)
+
+```yaml
+record_id: SA-M4-W7-RadiationDoseShielding-v2
+audit_kind: catalog_entry
+entry_id: M4-W7-RadiationDoseShielding
+module: FormalChem/NuclearAndRadiochemistry/RadiationDoseShielding.lean
+watched_files:
+- Chemlib/NuclearAndRadiochemistry/RadiationAttenuation.lean
+- FormalChem/NuclearAndRadiochemistry/RadiationDoseShielding.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+scope: v090_chemlib_upgrade_and_bridge_dual_blind_refresh
+derived_status: current
+supersedes: SA-M4-W7-RadiationDoseShielding-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_256k: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.absorbedDose_of_energy_derivative
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.absorbedDose_uniform
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.equivalentDose_single
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.effectiveDose_uniform
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.effectiveDose_bounds
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.fluence_of_sphere_balance
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.fluence_inverse_square
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.doseRate_inverse_square
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.doseRate_double_distance
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.transmission_of_removal
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.transmission_bounds
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.shieldedRate_with_buildup
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.primaryRate_le_shieldedRate
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.exposureDose_constant
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.time_distance_shielding
+- FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding.modelAssumptions_nonempty
+```
+
+### `SA-M4-W15-AllostericMWCModel-v3` (FormalChem/Biochemistry/AllostericMWCModel.lean)
+
+```yaml
+record_id: SA-M4-W15-AllostericMWCModel-v3
+audit_kind: catalog_entry
+entry_id: M4-W15-AllostericMWCModel
+module: FormalChem/Biochemistry/AllostericMWCModel.lean
+watched_files:
+- Chemlib/Biochemistry/ProteinLigandBindingAdair.lean
+- FormalChem/Biochemistry/AllostericMWCModel.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+scope: v090_chemlib_upgrade_and_bridge_dual_blind_refresh
+derived_status: current
+supersedes: SA-M4-W15-AllostericMWCModel-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_256k: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- The Adair bridge theorems rewrite the MWC partition and saturation with combined two-state occupancy-class coefficients C(n, i) * (1 + L * c^i) as algebraic identities over real parameters without Adair positivity or normalization assumptions.
+- They do not conflate concerted two-state MWC cooperativity with independent-site Adair binding.
+provenance:
+  independent_of_author: true
+  review_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+audited_declarations_count: 17
+audited_declarations:
+- FormalChem.Biochemistry.AllostericMWCModel.relaxedFraction_formula
+- FormalChem.Biochemistry.AllostericMWCModel.saturation_formula
+- FormalChem.Biochemistry.AllostericMWCModel.saturation_odds
+- FormalChem.Biochemistry.AllostericMWCModel.hillSlope_formula
+- FormalChem.Biochemistry.AllostericMWCModel.saturation_mem_unitInterval
+- FormalChem.Biochemistry.AllostericMWCModel.hillSlope_bounds
+- FormalChem.Biochemistry.AllostericMWCModel.hillSlope_gt_one_iff
+- FormalChem.Biochemistry.AllostericMWCModel.saturation_shift_iff
+- FormalChem.Biochemistry.AllostericMWCModel.effectiveL_bias
+- FormalChem.Biochemistry.AllostericMWCModel.half_saturation_iff
+- FormalChem.Biochemistry.AllostericMWCModel.median_activity_counterexample
+- FormalChem.Biochemistry.AllostericMWCModel.twoSite_curvature
+- FormalChem.Biochemistry.AllostericMWCModel.twoSite_convex_region_iff
+- FormalChem.Biochemistry.AllostericMWCModel.sigmoidal_counterexample
+- FormalChem.Biochemistry.AllostericMWCModel.modelAssumptions_nonempty
+- FormalChem.Biochemistry.AllostericMWCModel.partition_eq_bindingPolynomial
+- FormalChem.Biochemistry.AllostericMWCModel.saturation_eq_fractionalOccupancy
+```
+
+### `SA-M4-W16-PathwayThermodynamicFeasibility-v2` (FormalChem/Biochemistry/PathwayThermodynamicFeasibility.lean)
+
+```yaml
+record_id: SA-M4-W16-PathwayThermodynamicFeasibility-v2
+audit_kind: catalog_entry
+entry_id: M4-W16-PathwayThermodynamicFeasibility
+module: FormalChem/Biochemistry/PathwayThermodynamicFeasibility.lean
+watched_files:
+- Chemlib/Foundations/MotzkinTransposition.lean
+- Chemlib/Kinetics/DetailedBalance.lean
+- Chemlib/Kinetics/MassAction.lean
+- FormalChem/Biochemistry/PathwayThermodynamicFeasibility.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+scope: v090_chemlib_upgrade_and_bridge_dual_blind_refresh
+derived_status: current
+supersedes: SA-M4-W16-PathwayThermodynamicFeasibility-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_256k: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Two Mathlib imports remain unused after delegating the duality proofs to Chemlib.Foundations.MotzkinTransposition and Chemlib.Kinetics.DetailedBalance; theorem statements and semantics are unchanged.
+provenance:
+  independent_of_author: true
+  review_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+audited_declarations_count: 16
+audited_declarations:
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.gibbs_from_massAction
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.gibbs_eq_potential
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.netConversion_energy
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.potential_iff_cycleLaw
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.fluxFeasible_iff_cycleFree
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.linearPath_energy
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.dissipation_zero_criterion
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.reversible_dissipation
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.stalled_counterexample
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.zeroLoopEnergy_counterexample
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.concentrationWindow_iff
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.mdf_attained
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.concentrationMargin_iff_le_mdf
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.mdf_weighted_bound
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.modelAssumptions_nonempty
+- FormalChem.Biochemistry.PathwayThermodynamicFeasibility.modelAssumptions_nonempty_witness
+```
+
+### `SA-M5-W26-RouseDynamics-v3` (FormalChem/PolymerAndSoftMatter/RouseDynamics.lean)
+
+```yaml
+record_id: SA-M5-W26-RouseDynamics-v3
+audit_kind: catalog_entry
+entry_id: M5-W26-RouseDynamics
+module: FormalChem/PolymerAndSoftMatter/RouseDynamics.lean
+watched_files:
+- Chemlib/Dynamics/Flow.lean
+- Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean
+- FormalChem/PolymerAndSoftMatter/RouseDynamics.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+scope: v090_chemlib_upgrade_and_bridge_dual_blind_refresh
+derived_status: current
+supersedes: SA-M5-W26-RouseDynamics-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_256k: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- Free-draining Gaussian chain with N beads, free ends, and independent local friction, with terminal exponents 2 and 1 for the finite chain.
+- Replacing the mode sum by a continuum integral on (0, infinity) gives exponent 1/2 for both moduli and represents only the intermediate window between the longest and microscopic relaxation rates.
+provenance:
+  independent_of_author: true
+  review_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+audited_declarations_count: 31
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.connectivity_apply
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.cosine_eigenvector
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.eigenvalue_zero
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.mode_zero
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.eigenvalue_strictMono
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.eigenvalue_lt_four
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.cosine_orthogonal
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.mode_ne_zero
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.cosine_modes_span
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.eigenvalue_pos
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.spring_eq
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.modal_drift
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.longest_relaxation
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.mode_trajectory
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.relaxation_rate
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.relaxation_spectrum_limit
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.longest_relaxation_limit
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.center_of_mass_diffusion
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.center_of_mass_variance
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.mode_time_correlation
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.shear_autocorrelation
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.stress_relaxation_sum
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.viscosity_integral
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.inverse_spectrum_limit
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.viscosity_per_bead_limit
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.maxwell_transform
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.storage_terminal
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.loss_terminal
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.discrete_terminal_moduli
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.quartic_integrals
+- FormalChem.PolymerAndSoftMatter.RouseDynamics.continuum_dynamic_moduli
+```
+
+### `SA-M5-W27-RubberElasticity-v3` (FormalChem/PolymerAndSoftMatter/RubberElasticity.lean)
+
+```yaml
+record_id: SA-M5-W27-RubberElasticity-v3
+audit_kind: catalog_entry
+entry_id: M5-W27-RubberElasticity
+module: FormalChem/PolymerAndSoftMatter/RubberElasticity.lean
+watched_files:
+- Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean
+- FormalChem/PolymerAndSoftMatter/RubberElasticity.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+scope: v090_chemlib_upgrade_and_bridge_dual_blind_refresh
+derived_status: current
+supersedes: SA-M5-W27-RubberElasticity-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_256k: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- Affine deformation of elastically active Gaussian strands with explicit volume-preservation and positive-stretch hypotheses.
+- Uniaxial loading assumes equal transverse stretches, and entanglements and finite extensibility are excluded.
+provenance:
+  independent_of_author: true
+  review_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+audited_declarations_count: 28
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.modelAssumptions_nonempty
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.shearModulus_pos
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.shearModulus_eq_molar
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.shearModulus_strictMono_density
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.networkEnergy_eq_neoHookean
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.neoHookean_nonneg
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.neoHookean_eq_zero_iff
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.networkEnergy_minimum
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.uniaxial_incompressible
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.neoHookean_uniaxial
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.uniaxialEnergy_hasDerivAt
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.trueStress_eq
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.nominalStress_hasDerivAt
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.nominalStress_strictMonoOn
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.trueStress_strictMonoOn
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.nominalStress_sign
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.trueStress_sign
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.uniaxialEnergy_strictConvexOn
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.youngModulus
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.poissonRatio
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.hookean_limit
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.molar_scaling
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.modulus_temperature_strictMono
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.modulus_molarMass_strictAntiOn
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.stress_temperature_strictMono
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.stress_molarMass_strictAntiOn
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.uniaxialEntropy_eq
+- FormalChem.PolymerAndSoftMatter.RubberElasticity.adiabatic_extension_heats
+```
+
+### `SA-M5-W29-FloryExponent-v2` (FormalChem/PolymerAndSoftMatter/FloryExponent.lean)
+
+```yaml
+record_id: SA-M5-W29-FloryExponent-v2
+audit_kind: catalog_entry
+entry_id: M5-W29-FloryExponent
+module: FormalChem/PolymerAndSoftMatter/FloryExponent.lean
+watched_files:
+- Chemlib/PolymerAndSoftMatter/GaussianChainSpring.lean
+- FormalChem/PolymerAndSoftMatter/FloryExponent.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+scope: v090_chemlib_upgrade_and_bridge_dual_blind_refresh
+derived_status: current
+supersedes: SA-M5-W29-FloryExponent-v1
+auditors:
+  claude_opus_5_5: verified_faithful
+  kimi_k3_256k: verified_faithful
+verdict: verified_faithful
+caveats: []
+provenance:
+  independent_of_author: true
+  review_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+audited_declarations_count: 18
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.FloryExponent.modelAssumptions_nonempty
+- FormalChem.PolymerAndSoftMatter.FloryExponent.elasticEnergy_eq_stretching_work
+- FormalChem.PolymerAndSoftMatter.FloryExponent.floryRadius_pos
+- FormalChem.PolymerAndSoftMatter.FloryExponent.floryRadius_balance
+- FormalChem.PolymerAndSoftMatter.FloryExponent.freeEnergy_strictConvexOn
+- FormalChem.PolymerAndSoftMatter.FloryExponent.critical_iff
+- FormalChem.PolymerAndSoftMatter.FloryExponent.freeEnergy_strict_minimum
+- FormalChem.PolymerAndSoftMatter.FloryExponent.gaussian_freeEnergy_strict_minimum
+- FormalChem.PolymerAndSoftMatter.FloryExponent.floryExponent_dimensions
+- FormalChem.PolymerAndSoftMatter.FloryExponent.floryRadius_three
+- FormalChem.PolymerAndSoftMatter.FloryExponent.swelling_power_law
+- FormalChem.PolymerAndSoftMatter.FloryExponent.swelling_eq_fixman
+- FormalChem.PolymerAndSoftMatter.FloryExponent.swelling_tendsto_atTop
+- FormalChem.PolymerAndSoftMatter.FloryExponent.swelling_eventually_gt_one
+- FormalChem.PolymerAndSoftMatter.FloryExponent.idealEnergyRatio_eq_fixman
+- FormalChem.PolymerAndSoftMatter.FloryExponent.crossoverLength_formula
+- FormalChem.PolymerAndSoftMatter.FloryExponent.idealEnergyRatio_at_crossover
+- FormalChem.PolymerAndSoftMatter.FloryExponent.crossover_regimes
+```
+
+### `SA-M5-W33-FloryRehnerSwelling-v4` (FormalChem/PolymerAndSoftMatter/FloryRehnerSwelling.lean)
+
+```yaml
+record_id: SA-M5-W33-FloryRehnerSwelling-v4
+audit_kind: catalog_entry
+entry_id: M5-W33-FloryRehnerSwelling
+module: FormalChem/PolymerAndSoftMatter/FloryRehnerSwelling.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- Chemlib/PolymerAndSoftMatter/FloryHuggins.lean
+- FormalChem/PolymerAndSoftMatter/FloryRehnerSwelling.lean
+- FormalChem/PolymerAndSoftMatter/RubberElasticity.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+scope: v090_chemlib_upgrade_and_bridge_dual_blind_refresh
+derived_status: current
+supersedes: SA-M5-W33-FloryRehnerSwelling-v3
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_256k: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- Homogeneous neutral network swelling isotropically in pure solvent with additive polymer and solvent volumes, excluding ionic and polydispersity effects.
+- Uniqueness of equilibrium swelling requires an interaction parameter chi of at most 1/2.
+provenance:
+  independent_of_author: true
+  review_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+audited_declarations_count: 27
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.modelAssumptions_nonempty
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.coupling_monomer_count
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.affine_energy_from_network
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.mixingEnergy_hasDerivAt
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.elasticEnergy_hasDerivAt
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.totalEnergy_hasDerivAt
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.stationary_iff
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.molarTotalEnergy_hasDerivAt
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.model_pressure_balance
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.mixingDensity_from_chains
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.normalized_residual_strictAntiOn
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.existsUnique_equilibrium
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.equilibrium_spec
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.stable_equilibrium
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.stable_branch_interaction_derivative
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.equilibrium_strictMonoOn_interaction
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.equilibrium_strictMonoOn_coupling
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.swellingRatio_strictAntiOn_interaction
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.good_solvent_scaling
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.theta_solvent_scaling
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.good_solvent_scaling_monomer_count
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.theta_solvent_scaling_monomer_count
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.good_solvent_swelling_scaling
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.half_fraction_witness
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.unit_coupling_witness
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.toPositiveTemperature_T
+- FormalChem.PolymerAndSoftMatter.FloryRehnerSwelling.ModelAssumptions.kBT_pos
+```
+
+### `SA-M5-W33-ReptationDynamics-v3` (FormalChem/PolymerAndSoftMatter/ReptationDynamics.lean)
+
+```yaml
+record_id: SA-M5-W33-ReptationDynamics-v3
+audit_kind: catalog_entry
+entry_id: M5-W33-ReptationDynamics
+module: FormalChem/PolymerAndSoftMatter/ReptationDynamics.lean
+watched_files:
+- FormalChem/PolymerAndSoftMatter/ReptationDynamics.lean
+- FormalChem/PolymerAndSoftMatter/RouseDynamics.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+scope: v090_chemlib_upgrade_and_bridge_dual_blind_refresh
+derived_status: current
+supersedes: SA-M5-W33-ReptationDynamics-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_256k: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- Monodisperse Gaussian chain reptating along a fixed primitive path with additive friction, excluding constraint release and contour-length fluctuations.
+- The two tube-renewal conventions differ by the exact prefactor pi^2 / (6 Z) versus 1 / (3 Z).
+provenance:
+  independent_of_author: true
+  review_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+audited_declarations_count: 37
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.strand_mesh
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.primitive_path
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.tube_diffusion_from_rouse
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.renewal_cubic
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.scaling_renewal_cubic
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.discrete_rouse_limit
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.renewal_eq_three_strands_rouse
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.discrete_rouse_to_renewal
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.gaussian_step_diffusion
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.terminal_step_diffusion
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.terminal_step_ratio
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.terminal_step_slower_iff
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.crossing_step_diffusion
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.crossing_step_inverse_square
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.crossing_step_slower
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.odd_inverse_square
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.odd_inverse_fourth
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.survival_series
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.survival_initial
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.survival_strictAnti
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.survival_exp_bound
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.survival_tendsto_zero
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.viscosity_integral
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.viscosity_cubic
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.corrected_viscosity
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.clf_log_slope
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.clf_exponent_gt_three
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.clf_exponent_strictAnti
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.clf_exponent_limit
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.worked_example
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.initial_interior
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.tube_heat_equation
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.absorbing_ends
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.uniform_sine_coefficient
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.amplitude_from_initial_projection
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.survival_is_spatial_average
+- FormalChem.PolymerAndSoftMatter.ReptationDynamics.uniform_initial_trace
+```
+
+### `SA-M5-W33-ZimmDynamics-v3` (FormalChem/PolymerAndSoftMatter/ZimmDynamics.lean)
+
+```yaml
+record_id: SA-M5-W33-ZimmDynamics-v3
+audit_kind: catalog_entry
+entry_id: M5-W33-ZimmDynamics
+module: FormalChem/PolymerAndSoftMatter/ZimmDynamics.lean
+watched_files:
+- Chemlib/Foundations/Premises.lean
+- FormalChem/PolymerAndSoftMatter/RouseDynamics.lean
+- FormalChem/PolymerAndSoftMatter/ZimmDynamics.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+scope: v090_chemlib_upgrade_and_bridge_dual_blind_refresh
+derived_status: current
+supersedes: SA-M5-W33-ZimmDynamics-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_256k: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- Preaveraged Oseen pair mobility with isotropic equilibrium averaging and independent uniform orientations in the dilute single-chain limit without entanglement or concentration effects.
+- The normal-mode approximation treats a cosine mode as a collectively moving subchain without asserting simultaneous diagonalization of finite Oseen and connectivity matrices.
+provenance:
+  independent_of_author: true
+  review_commit: 62d575a7593324d4c2df3412621e2146f56b69f6
+audited_declarations_count: 45
+audited_declarations:
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.oseen_preaverage
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.hydrodynamicRadius_pos_of_pairSum_pos
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.center_of_mass_variance
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.kirkwood_formula
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.kirkwood_radius_decomposition
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.kirkwoodDiffusivity_beadMobility
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.fixman_kirkwood_product
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.fixman_kirkwood_inequality
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.fixman_kirkwood_eq_of_uniform_rows
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.fixman_kirkwood_eq_iff_uniform_rows
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.contour_radius_scaling
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.gaussian_inverse_distance
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.gaussian_radius_ratio
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.nondraining_limit
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.stokes_einstein_limit
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.pairSum_by_separation
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.discrete_radius_scaling
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.discrete_diffusion_scaling
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.zimm_spectrum
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.cosine_mode_rate
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.zimm_spectrum
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.cosine_mode_rate
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.longest_time_size
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.longest_mode
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.rouse_ratio_scaling
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.faster_than_rouse
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.rouse_ratio_scaling
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.faster_than_rouse
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.eventually_shorter
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.mode_weights_summable
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.zetaSum_pos
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.integrated_stress
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.intrinsic_viscosity
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmModeAssumptions.viscosity_mode_sum
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmViscoelasticAssumptions.viscosity_eq
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmViscoelasticAssumptions.intrinsic_viscosity_limit
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ZimmViscoelasticAssumptions.mark_houwink
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.floryFactor_pos
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.flory_fox
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.ModelAssumptions.mark_houwink
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.solvent_exponents
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.worked_example
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.modelAssumptions_nonempty
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.zimmModeAssumptions_nonempty
+- FormalChem.PolymerAndSoftMatter.ZimmDynamics.zimmViscoelasticAssumptions_nonempty
 ```

@@ -39,6 +39,8 @@ Reference: B. H. Zimm, J. Chem. Phys. 24 (1956), 269–278.
 
 namespace FormalChem.PolymerAndSoftMatter.ZimmDynamics
 
+open Chemlib.PolymerAndSoftMatter
+
 open Real Filter Set MeasureTheory
 open scoped BigOperators Topology Matrix
 noncomputable section

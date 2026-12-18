@@ -2,15 +2,27 @@
 
 > 中文版： [`zh-CN/GETTING_STARTED_TASKS.md`](zh-CN/GETTING_STARTED_TASKS.md)。英文页为准；两页在同一次提交内维护。
 
-FormalChem has closed its Version 1 foundation catalog (**0** active targets remaining) and, following the split of the stable core into [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) and the research tracks into [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research), holds **385 proved `core_library` entries** (**7,748** kernel-verified theorems under `standard_only` axioms with zero `sorry` across **385** Lean modules and **20** active chemistry domains (**22** registered domain namespaces in [`formalization.yaml`](../formalization.yaml))). All **385 / 385 (100.0%)** entries currently carry passing dual-model independent semantic audits (**172** `verified_faithful`, **213** `verified_with_caveats`, **0** `needs_revision`, **0** unaudited, **0** `stale`). That makes the next highest-leverage work **upgrading `verified_with_caveats` entries, assumption clarity, physical depth, Mathlib upstreaming, frontier suites in `FormalChem-Research`, and build optimization**.
+FormalChem has closed its Version 1 foundation catalog (**0** active targets remaining) and, following the split of the stable core into [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) and the research tracks into [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research), holds **386 proved `core_library` entries** (**7,934** kernel-verified theorems under `standard_only` axioms with zero `sorry` across **386** Lean modules and **20** active chemistry domains (**22** registered domain namespaces in [`formalization.yaml`](../formalization.yaml))). All **386 / 386 (100.0%)** entries currently carry passing dual-model independent semantic audits (**157** `verified_faithful`, **229** `verified_with_caveats`, **0** `needs_revision`, **0** unaudited, **0** `stale`). That makes the next highest-leverage work **upgrading `verified_with_caveats` entries, assumption clarity, physical depth, Mathlib upstreaming, frontier suites in `FormalChem-Research`, and build optimization**.
 
 This guide organizes concrete, ready-to-claim tasks into **six tracks** by background and Lean experience so you can pick up a self-contained contribution in five minutes.
+
+> **Fast claim path.** The machine-readable task board [`roadmap/open_tasks.yaml`](../roadmap/open_tasks.yaml) lists **25 claimable 1–2 day tasks** (`TASK-01` … `TASK-25`), each with a `claim_key`, target files, an acceptance command, and a suggested PR body. Cooperative Git-ref leases live in [`FormalChem/formalchem-claims`](https://github.com/FormalChem/formalchem-claims) (GitHub Actions are permanently disabled there; leases record intent and are not a security boundary). Use the independent CLI [`FormalChem/FormalChemWorker`](https://github.com/FormalChem/FormalChemWorker) to claim a task, run the local review prompt, and execute its acceptance command:
+>
+> ```bash
+> uv tool install git+https://github.com/FormalChem/FormalChemWorker
+> formalchem doctor                               # check git, gh, lake, and claims-remote reachability
+> formalchem claim acquire author/tasks/task-01   # lease the task by claim_key
+> formalchem review --base origin/main            # assemble the local Stage 1 blocking review prompt
+> formalchem work --task author/tasks/task-01     # run the task's recorded acceptance command
+> ```
+>
+> See [`COORDINATION.md`](../COORDINATION.md) for the full collaboration contract and lease rules.
 
 ## Pick a track in 5 minutes
 
 | Track | Best suited for | Lean required? | Typical first PR | Where to start |
 |---|---|---|---|---|
-| **[1. Semantic Fidelity Audits](#track-1--semantic-fidelity-audits)** | Chemists, physicists, reviewers | **None** | Upgrade one of the **213** `verified_with_caveats` entries to `verified_faithful` or audit a newly proposed `FormalChem/` module in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) | Browse the **213** `verified_with_caveats` entries in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) (currently **0** `needs_revision`, **0** unaudited) |
+| **[1. Semantic Fidelity Audits](#track-1--semantic-fidelity-audits)** | Chemists, physicists, reviewers | **None** | Upgrade one of the **229** `verified_with_caveats` entries to `verified_faithful` or audit a newly proposed `FormalChem/` module in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) | Browse the **229** `verified_with_caveats` entries in [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md) (currently **0** `needs_revision`, **0** unaudited) |
 | **[2. `## ModelAssumptions` Docstrings & Blueprints](#track-2---modelassumptions-module-docstrings--blueprint-proposals)** | Chemists, students, Lean newcomers | Minimal (docstring / Markdown) | Add 5-point `## ModelAssumptions` to 1–3 modules or open a blueprint issue | Browse [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §4 |
 | **[3. Lean 4 Modules & Cross-Layer Bridges](#track-3--starter-to-advanced-lean-4-modules--cross-layer-bridges)** | Lean 4 / Mathlib users | Starter to advanced | Migrate a premise record onto `Foundations/Premises.lean`, add a falsification window, or prove a deeper reduction | [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §3.4 & §6 |
 | **[4. Upstreaming Math Lemmas to Mathlib](#track-4--upstreaming-general-math-lemmas-to-mathlib)** | Mathlib contributors | Intermediate | Extract 1 of the 5 pure-math gaps into a Mathlib PR (or evaluate 2 dimensional-analysis wrappers on Zulip) | [`FormalChem/Foundations/`](../FormalChem/Foundations/) |
@@ -38,10 +50,10 @@ Every contribution—whether from core maintainers, external domain scientists, 
 
 ### What to audit
 
-- **Full core semantic audit coverage (385 / 385 = 100.0% entries; 7,748 / 7,748 = 100.0% declarations; 0 `stale`).** In [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), all **385 / 385 (100.0%)** core `proved` entries hold current independent dual-model blind semantic audits: **172** `verified_faithful`, **213** `verified_with_caveats`, **0** `needs_revision`, **0** unaudited, and **0** `stale` (historical records for the **127** `chemlib`-transferred entries and **23** `FormalChem-Research`-transferred entries remain archived in the same ledger).
+- **Full core semantic audit coverage (386 / 386 = 100.0% entries; 7,934 / 7,934 = 100.0% declarations; 0 `stale`).** In [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md), all **386 / 386 (100.0%)** core `proved` entries hold current independent dual-model blind semantic audits: **157** `verified_faithful`, **229** `verified_with_caveats`, **0** `needs_revision`, **0** unaudited, and **0** `stale` (historical records for the **127** `chemlib`-transferred entries and **23** `FormalChem-Research`-transferred entries remain archived in the same ledger).
 - **Next open audit targets (0 `needs_revision`, 0 unaudited).** Focus new semantic-audit PRs on:
   1. Checking [`SEMANTIC_AUDIT.md`](SEMANTIC_AUDIT.md#actionable-needs_revision-queue-0) — currently **0** open `needs_revision` items; if new items appear, resolve them and append dual-blind `v(n+1)` re-audits;
-  2. Strengthening assumptions, docstrings, or proofs on any of the **213 `verified_with_caveats` `core_library` entries** in `FormalChem/` (listed in [`domains/README.md`](domains/README.md)) and re-auditing toward `verified_faithful`;
+  2. Strengthening assumptions, docstrings, or proofs on any of the **229 `verified_with_caveats` `core_library` entries** in `FormalChem/` (listed in [`domains/README.md`](domains/README.md)) and re-auditing toward `verified_faithful`;
   3. Auditing newly proposed core modules upon admission.
 - **Admission expectation for new suites.** Newly ingested frontier suites and flagship entries are expected to carry independent dual-blind semantic audit records upon admission so audit coverage does not regress as the catalog expands.
 
@@ -96,7 +108,7 @@ Because the Version 1 foundation catalog is closed (**0** active targets), new f
 
 ### Starter Lean 4 tasks
 
-1. **Shared-premise `extends` migrations onto [`Chemlib/Foundations/Premises.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Foundations/Premises.lean).**
+1. **Shared-premise `extends` migrations onto [`Chemlib/Foundations/Premises.lean`](https://github.com/FormalChem/chemlib/blob/v0.9.0/Chemlib/Foundations/Premises.lean).**
    - `Foundations/Premises.lean` provides `PositiveTemperature`, `GasConstant`, `BoltzmannConstant`, `FaradayConstant`, `PlanckConstant`, and `ThermalState`. Currently **37** model structures inherit from it.
    - For the next batch of shared-premise migrations, inspect [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md) §6 (starting with `Electrochemistry/DonnanEquilibrium`, currently marked `registered`) and §4 for remaining `ModelAssumptions` records that redeclare local `T`, `R`, `kB`, `F`, or `h` alongside positivity proofs.
    - **Contract:** preserve all public theorem types and names identically (add compatibility projection aliases if existing code expects names such as `temperature_pos` or `gas_pos`), update the local/inherited field accounting in [`ASSUMPTION_LEDGER.md`](ASSUMPTION_LEDGER.md), and verify zero `sorry` under `standard_only`.
@@ -131,7 +143,7 @@ Several foundational theorems in [`FormalChem/Foundations/`](../FormalChem/Found
 | 2 | [`FormalChem/Foundations/HoffmanWielandt.lean`](../FormalChem/Foundations/HoffmanWielandt.lean) | `HoffmanWielandt.doublyStochastic_maximum` (with `doublyStochastic_rearrangement`) | Compact (~35 lines) doubly-stochastic convex-combination extension combining Mathlib's Birkhoff–von Neumann theorem and permutation rearrangement inequality; slice does not depend on `WeylInequalities`. |
 | 3 | [`FormalChem/Foundations/Gershgorin.lean`](../FormalChem/Foundations/Gershgorin.lean) | `Gershgorin.separated_row_discs_count`, `Gershgorin.separated_col_discs_count`, `Gershgorin.real_symm_posDef_of_strict_dominant` | Second Gershgorin eigenvalue-counting theorem via off-diagonal homotopy and positive definiteness of strictly diagonally dominant real symmetric matrices **with positive diagonal entries** (`∑_{j≠i} \|Aᵢⱼ\| < Aᵢᵢ`, since `[-1]` is strictly diagonally dominant without being positive definite; splits cleanly into 2 PRs; strip compartmental kinetics section). |
 | 4 | [`FormalChem/Foundations/Majorization.lean`](../FormalChem/Foundations/Majorization.lean) | `Majorization.reachable_of_majorizes` | Hardy–Littlewood–Pólya T-transform reachability, Schur convexity, and Karamata's inequality (~280 lines); directly advances the `## TODO` in Mathlib's `Analysis/Convex/Birkhoff.lean`. |
-| 5 | [`Chemlib/Foundations/MotzkinTransposition.lean`](https://github.com/FormalChem/chemlib/blob/v0.5.0/Chemlib/Foundations/MotzkinTransposition.lean) | `MotzkinTransposition.motzkin_transposition` | Matrix Motzkin transposition theorem (paired with `Farkas.farkas_le` and Gordan/Tucker/Stiemke corollaries; ~250–350 lines; Mathlib currently has only geometric cone separation). |
+| 5 | [`Chemlib/Foundations/MotzkinTransposition.lean`](https://github.com/FormalChem/chemlib/blob/v0.9.0/Chemlib/Foundations/MotzkinTransposition.lean) | `MotzkinTransposition.motzkin_transposition` | Matrix Motzkin transposition theorem (paired with `Farkas.farkas_le` and Gordan/Tucker/Stiemke corollaries; ~250–350 lines; Mathlib currently has only geometric cone separation). |
 | 6 | [`FormalChem/Foundations/DimensionalAnalysis.lean`](../FormalChem/Foundations/DimensionalAnalysis.lean) | `DimensionalAnalysis.piGroupCount_eq` | *To evaluate for upstream API demand:* Buckingham $\pi$ group count `n - D.rank` (derived directly from Mathlib's `LinearMap.finrank_range_add_finrank_ker`); generalize `ℚ` to `[Field K]` and assess bundling with candidate #7 if a general dimensional-kernel API is desired upstream. |
 | 7 | [`FormalChem/Foundations/DimensionalAnalysis.lean`](../FormalChem/Foundations/DimensionalAnalysis.lean) | `DimensionalAnalysis.isDimensionless_iff_mem_span` | *To evaluate for upstream API demand:* dimensionless-subspace span characterization (derived via `Submodule.mem_span_range_iff_exists_fun`); assess together with candidate #6 as a compact matrix-kernel reparameterization API (~150–200 lines). |
 
@@ -150,7 +162,7 @@ Several foundational theorems in [`FormalChem/Foundations/`](../FormalChem/Found
 **Lean required: Intermediate to advanced.**
 
 These three tracks now live in the companion repository
-[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research), which depends directly on `FormalChem/chemlib@v0.5.0` and `mathlib@v4.36.0`:
+[`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research), which depends directly on `FormalChem/chemlib@v0.5.0` and `mathlib@v4.36.0`. It currently holds **31 research entries** (8 papers, 15 conjectures, 8 comparator challenges; 23 `proved` + 8 `statement_audited`, 1,118 registered declarations), integrated into the portal at [`https://formalchem.github.io/`](https://formalchem.github.io/).
 
 1. **Formalized paper or standard-model suites (`Papers/<Slug>/`).** Contribute a self-contained
    zero-`sorry` formalization of one published paper or one standard chemical model, with a

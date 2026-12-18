@@ -1,0 +1,682 @@
+schema_version: 1
+# Machine-readable task board for FormalChem/FormalChem.
+# Each task is scoped for 1-2 days of focused work by a human or AI-assisted contributor.
+# Tasks mirror docs/GETTING_STARTED_TASKS.md and the active roadmap topics under roadmap/.
+# Claim a task by acquiring its claim_key in FormalChem/formalchem-claims; see COORDINATION.md.
+
+tasks:
+- id: TASK-01
+  title: 'Kohn-Sham: ensemble minimizers, damped iteration, and two-site SCF counterexample'
+  category: roadmap_suggested
+  domain: QuantumChemistry
+  difficulty: advanced
+  estimated_effort: 1-2 days
+  claim_key: author/tasks/task-01
+  target_files:
+  - roadmap/QuantumChemistry/KohnShamSelfConsistency/Suggested.lean
+  - FormalChem/QuantumChemistry/HohenbergKohnAndHuckel.lean
+  - FormalChem/QuantumChemistry/RoothaanHall.lean
+  acceptance_command: lake build FormalChem.QuantumChemistry.HohenbergKohnAndHuckel && lake build FormalChem.QuantumChemistry.RoothaanHall && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - quantum-chemistry
+  - roadmap
+  suggested_body: 'Implement the first bounded step of the Kohn-Sham self-consistency roadmap topic (roadmap/QuantumChemistry/KohnShamSelfConsistency/README.md): formalize the finite-basis ensemble density-matrix domain and Euler-Lagrange minimizer conditions, and (optionally in a follow-up PR) damped-iteration descent and the two-site SCF counterexample. Zero sorry, standard_only axioms, five-point ## ModelAssumptions docstring. Acceptance: `lake build FormalChem.QuantumChemistry.HohenbergKohnAndHuckel && lake build FormalChem.QuantumChemistry.RoothaanHall && python3 -B scripts/check_repo.py`. Claim with `formalchem claim acquire author/tasks/task-01`.'
+- id: TASK-02
+  title: 'CRNT: persistence and global attractor lemmas for weakly reversible networks'
+  category: roadmap_suggested
+  domain: ChemicalReactionNetworks
+  difficulty: advanced
+  estimated_effort: 1-2 days
+  claim_key: author/tasks/task-02
+  target_files:
+  - roadmap/ChemicalReactionNetworks/PersistenceAndGlobalAttractor/Suggested.lean
+  - FormalChem/Dynamics/GlobalAttractor.lean
+  acceptance_command: lake build FormalChem.Dynamics.GlobalAttractor && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - kinetics
+  - dynamics
+  - roadmap
+  suggested_body: 'Implement one bounded lemma from the persistence and global attractor roadmap
+
+    topic (roadmap/ChemicalReactionNetworks/PersistenceAndGlobalAttractor/README.md):
+
+    formalize a known persistence criterion (for example critical-siphon exclusion
+
+    or low-dimensional weakly reversible persistence) while keeping open
+
+    conjectures strictly separated and unaxiomatized. Zero sorry, standard_only
+
+    axioms. Acceptance:
+
+    `lake build FormalChem.Dynamics.GlobalAttractor && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-02`.
+
+    '
+- id: TASK-03
+  title: 'Onsager: microscopic detailed-balance generator and correlation reversal'
+  category: roadmap_suggested
+  domain: Thermodynamics
+  difficulty: advanced
+  estimated_effort: 1-2 days
+  claim_key: author/tasks/task-03
+  target_files:
+  - roadmap/Thermodynamics/OnsagerMicroscopicDerivation/Suggested.lean
+  - FormalChem/Thermodynamics/OnsagerReciprocity.lean
+  acceptance_command: lake build FormalChem.Thermodynamics.OnsagerReciprocity && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - thermodynamics
+  - roadmap
+  suggested_body: 'First step of the Onsager-Casimir microscopic derivation topic: formalize the
+
+    finite-state reversible Markov generator with extended detailed balance and
+
+    prove the equilibrium time-correlation reversal identity. Reuse
+
+    Chemlib.Foundations.Premises where k_B or temperature enters. Zero sorry,
+
+    standard_only axioms. Acceptance:
+
+    `lake build FormalChem.Thermodynamics.OnsagerReciprocity && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-03`.
+
+    '
+- id: TASK-04
+  title: 'ModelAssumptions: AnalyticalChemistry batch (ComplexometricAndRedoxTitration)'
+  category: model_assumptions
+  domain: AnalyticalChemistry
+  difficulty: starter
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-04
+  target_files:
+  - FormalChem/AnalyticalChemistry/ComplexometricAndRedoxTitration.lean
+  acceptance_command: lake build FormalChem.AnalyticalChemistry.ComplexometricAndRedoxTitration && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - good first issue
+  - analytical-chemistry
+  - documentation
+  suggested_body: 'Add the five-point `## ModelAssumptions` section to the module docstring of
+
+    `FormalChem/AnalyticalChemistry/ComplexometricAndRedoxTitration.lean`:
+
+    (1) structure name and local/inherited fields, (2) encoded idealizations,
+
+    (3) validity regime and dimensionless window, (4) failure modes, (5)
+
+    regime-independent results. Do not change any theorem statement. Acceptance:
+
+    `lake build FormalChem.AnalyticalChemistry.ComplexometricAndRedoxTitration && python3 -B scripts/check_repo.py --skip-axioms`.
+
+    Claim with `formalchem claim acquire author/tasks/task-04`.
+
+    '
+- id: TASK-05
+  title: 'ModelAssumptions: QuantumChemistry batch (CoupledCluster)'
+  category: model_assumptions
+  domain: QuantumChemistry
+  difficulty: starter
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-05
+  target_files:
+  - FormalChem/QuantumChemistry/CoupledCluster.lean
+  acceptance_command: lake build FormalChem.QuantumChemistry.CoupledCluster && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - good first issue
+  - quantum-chemistry
+  - documentation
+  suggested_body: 'Add the five-point `## ModelAssumptions` section to the module docstring of
+
+    `FormalChem/QuantumChemistry/CoupledCluster.lean`, covering the local
+
+    `ModelAssumptions` and `PerturbationModelAssumptions` structures. State unit
+
+    conventions explicitly. Acceptance:
+
+    `lake build FormalChem.QuantumChemistry.CoupledCluster && python3 -B scripts/check_repo.py --skip-axioms`.
+
+    Claim with `formalchem claim acquire author/tasks/task-05`.
+
+    '
+- id: TASK-06
+  title: 'ModelAssumptions: StatisticalMechanics batch (NonequilibriumWork)'
+  category: model_assumptions
+  domain: StatisticalMechanics
+  difficulty: starter
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-06
+  target_files:
+  - FormalChem/StatisticalMechanics/NonequilibriumWork.lean
+  acceptance_command: lake build FormalChem.StatisticalMechanics.NonequilibriumWork && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - good first issue
+  - statistical-mechanics
+  - documentation
+  suggested_body: 'Add the five-point `## ModelAssumptions` section to the module docstring of
+
+    `FormalChem/StatisticalMechanics/NonequilibriumWork.lean`, covering both
+
+    `ModelAssumptions` structures (measure-space and finite-state variants).
+
+    Acceptance:
+
+    `lake build FormalChem.StatisticalMechanics.NonequilibriumWork && python3 -B scripts/check_repo.py --skip-axioms`.
+
+    Claim with `formalchem claim acquire author/tasks/task-06`.
+
+    '
+- id: TASK-07
+  title: 'ModelAssumptions: PolymerAndSoftMatter batch (FloryExponent)'
+  category: model_assumptions
+  domain: PolymerAndSoftMatter
+  difficulty: starter
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-07
+  target_files:
+  - FormalChem/PolymerAndSoftMatter/FloryExponent.lean
+  acceptance_command: lake build FormalChem.PolymerAndSoftMatter.FloryExponent && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - good first issue
+  - polymer-soft-matter
+  - documentation
+  suggested_body: 'Add the five-point `## ModelAssumptions` section to the module docstring of
+
+    `FormalChem/PolymerAndSoftMatter/FloryExponent.lean`, documenting the
+
+    self-avoiding walk and excluded-volume idealizations and the regime where the
+
+    Flory exponent applies. Acceptance:
+
+    `lake build FormalChem.PolymerAndSoftMatter.FloryExponent && python3 -B scripts/check_repo.py --skip-axioms`.
+
+    Claim with `formalchem claim acquire author/tasks/task-07`.
+
+    '
+- id: TASK-08
+  title: 'ModelAssumptions: SurfaceAndCatalysis batch (BETIsotherm)'
+  category: model_assumptions
+  domain: SurfaceAndCatalysis
+  difficulty: starter
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-08
+  target_files:
+  - FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+  acceptance_command: lake build FormalChem.SurfaceAndCatalysis.BETIsotherm && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - good first issue
+  - surface-catalysis
+  - documentation
+  suggested_body: 'Add the five-point `## ModelAssumptions` section to the module docstring of
+
+    `FormalChem/SurfaceAndCatalysis/BETIsotherm.lean`, documenting the multilayer
+
+    adsorption idealizations and the low-pressure applicability window.
+
+    Acceptance:
+
+    `lake build FormalChem.SurfaceAndCatalysis.BETIsotherm && python3 -B scripts/check_repo.py --skip-axioms`.
+
+    Claim with `formalchem claim acquire author/tasks/task-08`.
+
+    '
+- id: TASK-09
+  title: 'ModelAssumptions: Biochemistry batch (AllostericMWCModel)'
+  category: model_assumptions
+  domain: Biochemistry
+  difficulty: starter
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-09
+  target_files:
+  - FormalChem/Biochemistry/AllostericMWCModel.lean
+  acceptance_command: lake build FormalChem.Biochemistry.AllostericMWCModel && python3 -B scripts/check_repo.py --skip-axioms
+  labels:
+  - claimable
+  - good first issue
+  - biochemistry
+  - documentation
+  suggested_body: 'Add the five-point `## ModelAssumptions` section to the module docstring of
+
+    `FormalChem/Biochemistry/AllostericMWCModel.lean`, documenting the concerted
+
+    allosteric assumptions, conformational equilibrium regime, and failure modes.
+
+    Acceptance:
+
+    `lake build FormalChem.Biochemistry.AllostericMWCModel && python3 -B scripts/check_repo.py --skip-axioms`.
+
+    Claim with `formalchem claim acquire author/tasks/task-09`.
+
+    '
+- id: TASK-10
+  title: 'Shared premises: migrate VanDerWaals onto Chemlib GasConstant'
+  category: premise_migration
+  domain: Thermodynamics
+  difficulty: intermediate
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-10
+  target_files:
+  - FormalChem/Thermodynamics/VanDerWaals.lean
+  acceptance_command: lake build FormalChem.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - thermodynamics
+  - premises
+  suggested_body: 'Migrate the gas-constant premise in `FormalChem/Thermodynamics/VanDerWaals.lean`
+
+    to inherit `Chemlib.Foundations.Premises.GasConstant` instead of a local `R`
+
+    field, preserving all public theorem names and types (add compatibility
+
+    projections if needed). Update `docs/ASSUMPTION_LEDGER.md` accounting. Zero
+
+    sorry, standard_only axioms. Acceptance:
+
+    `lake build FormalChem.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-10`.
+
+    '
+- id: TASK-11
+  title: 'Shared premises: migrate DonnanEquilibrium onto Chemlib ThermalState'
+  category: premise_migration
+  domain: Electrochemistry
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  claim_key: author/tasks/task-11
+  target_files:
+  - FormalChem/Electrochemistry/DonnanEquilibrium.lean
+  acceptance_command: lake build FormalChem.Electrochemistry.DonnanEquilibrium && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - electrochemistry
+  - premises
+  suggested_body: 'Migrate `FormalChem/Electrochemistry/DonnanEquilibrium.lean` (listed in
+
+    docs/ASSUMPTION_LEDGER.md as the next shared-premise migration candidate) to
+
+    inherit `Chemlib.Foundations.Premises.ThermalState` and the shared constant
+
+    records where applicable, preserving public theorem types. Acceptance:
+
+    `lake build FormalChem.Electrochemistry.DonnanEquilibrium && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-11`.
+
+    '
+- id: TASK-12
+  title: 'Shared premises: migrate CurtinHammettPrinciple onto Chemlib BoltzmannConstant'
+  category: premise_migration
+  domain: OrganicAndInorganic
+  difficulty: intermediate
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-12
+  target_files:
+  - FormalChem/OrganicAndInorganic/CurtinHammettPrinciple.lean
+  acceptance_command: lake build FormalChem.OrganicAndInorganic.CurtinHammettPrinciple && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - organic-inorganic
+  - premises
+  suggested_body: 'Replace the local `kB` premise in
+
+    `FormalChem/OrganicAndInorganic/CurtinHammettPrinciple.lean` with
+
+    `Chemlib.Foundations.Premises.BoltzmannConstant`, preserving public theorem
+
+    signatures and updating the assumption ledger. Acceptance:
+
+    `lake build FormalChem.OrganicAndInorganic.CurtinHammettPrinciple && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-12`.
+
+    '
+- id: TASK-13
+  title: 'Regime boundary: finite counterexample for VanDerWaals ideal-gas limit'
+  category: regime_boundary
+  domain: Thermodynamics
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  claim_key: author/tasks/task-13
+  target_files:
+  - FormalChem/Thermodynamics/VanDerWaals.lean
+  acceptance_command: lake build FormalChem.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - thermodynamics
+  - counterexample
+  suggested_body: 'Add an explicit finite numerical counterexample showing that dropping the
+
+    dilute-gas or non-interacting premise in
+
+    `FormalChem/Thermodynamics/VanDerWaals.lean` falsifies the module''s main
+
+    ideal-gas conclusion, together with a regime-boundary witness theorem.
+
+    Acceptance:
+
+    `lake build FormalChem.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-13`.
+
+    '
+- id: TASK-14
+  title: 'Regime boundary: RoothaanHall non-convergence witness for naive SCF'
+  category: regime_boundary
+  domain: QuantumChemistry
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  claim_key: author/tasks/task-14
+  target_files:
+  - FormalChem/QuantumChemistry/RoothaanHall.lean
+  acceptance_command: lake build FormalChem.QuantumChemistry.RoothaanHall && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - quantum-chemistry
+  - counterexample
+  suggested_body: 'Formalize an explicit two-site finite counterexample in
+
+    `FormalChem/QuantumChemistry/RoothaanHall.lean` showing that dropping the
+
+    spectral-gap or small-coupling premise allows naive undamped SCF iteration to
+
+    oscillate, documenting the regime boundary in `## ModelAssumptions`.
+
+    Acceptance:
+
+    `lake build FormalChem.QuantumChemistry.RoothaanHall && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-14`.
+
+    '
+- id: TASK-15
+  title: 'Regime boundary: BETIsotherm finite counterexample outside low-pressure window'
+  category: regime_boundary
+  domain: SurfaceAndCatalysis
+  difficulty: starter
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-15
+  target_files:
+  - FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+  acceptance_command: lake build FormalChem.SurfaceAndCatalysis.BETIsotherm && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - good first issue
+  - surface-catalysis
+  - counterexample
+  suggested_body: 'Add a concrete finite counterexample to `FormalChem/SurfaceAndCatalysis/BETIsotherm.lean`
+
+    showing that the BET linearization fails outside its stated pressure window or
+
+    when multilayer assumptions are dropped. Acceptance:
+
+    `lake build FormalChem.SurfaceAndCatalysis.BETIsotherm && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-15`.
+
+    '
+- id: TASK-16
+  title: 'ExperimentalFalsification: van ''t Hoff law instantiation'
+  category: experimental_falsification
+  domain: SurfaceAndCatalysis
+  difficulty: intermediate
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-16
+  target_files:
+  - FormalChem/Composition/ExperimentalFalsification.lean
+  - FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean
+  acceptance_command: lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - composition
+  - surface-catalysis
+  - falsification
+  suggested_body: 'Add a `MonotoneWindow`/`AntitoneWindow` forward-envelope and falsification
+
+    instantiation for the van ''t Hoff adsorption law in
+
+    `FormalChem/Composition/ExperimentalFalsification.lean`, reusing
+
+    `FormalChem/SurfaceAndCatalysis/AdsorptionVanHoff.lean` and without hardcoding
+
+    external datasets. Acceptance:
+
+    `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-16`.
+
+    '
+- id: TASK-17
+  title: 'ExperimentalFalsification: Clausius-Clapeyron law instantiation'
+  category: experimental_falsification
+  domain: Thermodynamics
+  difficulty: intermediate
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-17
+  target_files:
+  - FormalChem/Composition/ExperimentalFalsification.lean
+  - FormalChem/Thermodynamics/ClausiusInequality.lean
+  acceptance_command: lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - composition
+  - thermodynamics
+  - falsification
+  suggested_body: 'Add a forward-envelope and falsification instantiation of the
+
+    Clausius-Clapeyron vapor-pressure relation in
+
+    `FormalChem/Composition/ExperimentalFalsification.lean`, using generic
+
+    monotonicity windows and no hardcoded experimental datasets. Acceptance:
+
+    `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-17`.
+
+    '
+- id: TASK-18
+  title: 'ExperimentalFalsification: Michaelis-Menten saturation instantiation'
+  category: experimental_falsification
+  domain: Kinetics
+  difficulty: intermediate
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-18
+  target_files:
+  - FormalChem/Composition/ExperimentalFalsification.lean
+  - FormalChem/Kinetics/EnzymeInhibition.lean
+  acceptance_command: lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - composition
+  - kinetics
+  - falsification
+  suggested_body: 'Instantiate `MonotoneWindow` for Michaelis-Menten substrate saturation in
+
+    `FormalChem/Composition/ExperimentalFalsification.lean`, reusing the kinetics
+
+    definitions in `FormalChem/Kinetics/EnzymeInhibition.lean`, and prove the
+
+    corresponding falsification theorem. Acceptance:
+
+    `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-18`.
+
+    '
+- id: TASK-19
+  title: 'ExperimentalFalsification: Debye-Huckel limiting-slope instantiation'
+  category: experimental_falsification
+  domain: AnalyticalChemistry
+  difficulty: intermediate
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-19
+  target_files:
+  - FormalChem/Composition/ExperimentalFalsification.lean
+  - FormalChem/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean
+  acceptance_command: lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - composition
+  - analytical-chemistry
+  - falsification
+  suggested_body: 'Add a forward-envelope and falsification instantiation for the Debye-Huckel
+
+    limiting law in `FormalChem/Composition/ExperimentalFalsification.lean`, reusing
+
+    `FormalChem/AnalyticalChemistry/ActivityCoefficientsDebyeHuckel.lean` and stating
+
+    the ionic-strength validity window explicitly. Acceptance:
+
+    `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-19`.
+
+    '
+- id: TASK-20
+  title: 'ExperimentalFalsification: BET low-pressure window instantiation'
+  category: experimental_falsification
+  domain: SurfaceAndCatalysis
+  difficulty: intermediate
+  estimated_effort: 1 day
+  claim_key: author/tasks/task-20
+  target_files:
+  - FormalChem/Composition/ExperimentalFalsification.lean
+  - FormalChem/SurfaceAndCatalysis/BETIsotherm.lean
+  acceptance_command: lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - composition
+  - surface-catalysis
+  - falsification
+  suggested_body: 'Add a BET low-pressure-window falsification instantiation to
+
+    `FormalChem/Composition/ExperimentalFalsification.lean`, using the coverage
+
+    definitions in `FormalChem/SurfaceAndCatalysis/BETIsotherm.lean` and generic
+
+    monotone-window theorems. Acceptance:
+
+    `lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-20`.
+
+    '
+- id: TASK-21
+  title: 'Mathlib upstream: prepare CauchyBinet.lean PR draft'
+  category: mathlib_upstream
+  domain: Foundations
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  claim_key: author/tasks/task-21
+  target_files:
+  - FormalChem/Foundations/CauchyBinet.lean
+  acceptance_command: lake build FormalChem.Foundations.CauchyBinet && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - foundations
+  - mathlib
+  suggested_body: 'Extract the pure-math Cauchy-Binet identity from
+
+    `FormalChem/Foundations/CauchyBinet.lean` into a standalone Mathlib-ready
+
+    draft with Mathlib conventions and minimal imports, without modifying local
+
+    public signatures. Report the upstream PR link or draft location. Acceptance:
+
+    `lake build FormalChem.Foundations.CauchyBinet && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-21`.
+
+    '
+- id: TASK-22
+  title: 'Mathlib upstream: prepare HoffmanWielandt.lean PR draft'
+  category: mathlib_upstream
+  domain: Foundations
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  claim_key: author/tasks/task-22
+  target_files:
+  - FormalChem/Foundations/HoffmanWielandt.lean
+  acceptance_command: lake build FormalChem.Foundations.HoffmanWielandt && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - foundations
+  - mathlib
+  suggested_body: 'Extract `HoffmanWielandt.doublyStochastic_maximum` and its rearrangement
+
+    corollary from `FormalChem/Foundations/HoffmanWielandt.lean` into a compact
+
+    Mathlib-ready draft independent of `WeylInequalities`, following the upstream
+
+    checklist in docs/GETTING_STARTED_TASKS.md. Acceptance:
+
+    `lake build FormalChem.Foundations.HoffmanWielandt && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-22`.
+
+    '
+- id: TASK-23
+  title: 'Mathlib upstream: prepare Gershgorin.lean PR draft'
+  category: mathlib_upstream
+  domain: Foundations
+  difficulty: intermediate
+  estimated_effort: 1-2 days
+  claim_key: author/tasks/task-23
+  target_files:
+  - FormalChem/Foundations/Gershgorin.lean
+  acceptance_command: lake build FormalChem.Foundations.Gershgorin && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - foundations
+  - mathlib
+  suggested_body: 'Extract the Gershgorin eigenvalue-counting and strict diagonal dominance
+
+    positive-definiteness results from `FormalChem/Foundations/Gershgorin.lean`
+
+    into a Mathlib-ready draft (strip the compartmental kinetics section) with
+
+    positive diagonal entries stated explicitly. Acceptance:
+
+    `lake build FormalChem.Foundations.Gershgorin && python3 -B scripts/check_repo.py`.
+
+    Claim with `formalchem claim acquire author/tasks/task-23`.
+
+    '
+- id: TASK-24
+  title: 'Build performance: reduce elaboration cost of JahnTeller'
+  category: build_performance
+  domain: QuantumChemistry
+  difficulty: advanced
+  estimated_effort: 1-2 days
+  claim_key: author/tasks/task-24
+  target_files:
+  - FormalChem/QuantumChemistry/JahnTeller.lean
+  acceptance_command: lake build FormalChem.QuantumChemistry.JahnTeller && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - performance
+  - quantum-chemistry
+  suggested_body: 'Profile and reduce elaboration time in FormalChem/QuantumChemistry/JahnTeller.lean, the slowest module reported in docs/verification.md (decide tactic hotspot), by replacing slow tactics with term proofs while keeping every registered declaration signature and standard_only axiom profile unchanged. Report before/after `lake env lean -Dprofiler=true` timings in the PR. Acceptance: `lake build FormalChem.QuantumChemistry.JahnTeller && python3 -B scripts/check_repo.py`. Claim with `formalchem claim acquire author/tasks/task-24`.'
+- id: TASK-25
+  title: 'Build performance: reduce elaboration cost of StereoisomerCounting'
+  category: build_performance
+  domain: Structure
+  difficulty: advanced
+  estimated_effort: 1-2 days
+  claim_key: author/tasks/task-25
+  target_files:
+  - FormalChem/Structure/StereoisomerCounting.lean
+  acceptance_command: lake build FormalChem.Structure.StereoisomerCounting && python3 -B scripts/check_repo.py
+  labels:
+  - claimable
+  - performance
+  - structure
+  suggested_body: 'Profile and reduce elaboration time in FormalChem/Structure/StereoisomerCounting.lean, the second slowest module reported in docs/verification.md (type-checking hotspot), by restructuring proof terms while keeping every registered declaration signature and standard_only axiom profile unchanged. Report before/after `lake env lean -Dprofiler=true` timings in the PR. Acceptance: `lake build FormalChem.Structure.StereoisomerCounting && python3 -B scripts/check_repo.py`. Claim with `formalchem claim acquire author/tasks/task-25`.'

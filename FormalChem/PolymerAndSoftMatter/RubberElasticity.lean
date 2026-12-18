@@ -1,4 +1,4 @@
-import FormalChem.PolymerAndSoftMatter.GaussianChainSpring
+import Chemlib.PolymerAndSoftMatter.GaussianChainSpring
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.MeanInequalities
 
@@ -19,6 +19,8 @@ Ch. 4, eqs. (4.9), (4.18), and Ch. 5.
 -/
 
 namespace FormalChem.PolymerAndSoftMatter.RubberElasticity
+
+open Chemlib.PolymerAndSoftMatter
 
 open Chemlib.PolymerAndSoftMatter.FreelyJointedChain (mean endpoint squaredLength Path component_second_moment)
 open Finset Filter Set
