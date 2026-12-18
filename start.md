@@ -41,12 +41,12 @@ Everything below runs on your own machine with a public clone. No credential is 
 ```bash
 git clone https://github.com/FormalChem/FormalChem.git && cd FormalChem
 lake exe cache get                 # fetch prebuilt mathlib oleans
-lake build FormalChem              # build the core library modules; pulls chemlib@v0.7.0 automatically
+lake build FormalChem              # build the core library modules; pulls chemlib@v0.8.0 automatically
 python3 -B scripts/check_repo.py   # catalog sync, import closure, axiom profile, public hygiene
 ```
 
-`FormalChem/chemlib@v0.7.0` is already published; `FormalChem/FormalChem:main` provides
-`FormalChem.*` and `lake build FormalChem` resolves `FormalChem/chemlib@v0.7.0` automatically
+`FormalChem/chemlib@v0.8.0` is already published; `FormalChem/FormalChem:main` provides
+`FormalChem.*` and `lake build FormalChem` resolves `FormalChem/chemlib@v0.8.0` automatically
 from its Git URL and tag, so you
 do not clone or configure the core library separately. `check_repo.py`
 needs Python 3 with `PyYAML` (`python3 -B -m pip install pyyaml`); it re-checks declarations in

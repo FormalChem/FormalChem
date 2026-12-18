@@ -461,8 +461,8 @@ def check_lineage_and_export(env, staged):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
-    # One of the seven Stage 6 refreshed entries (AlkaneConformationalAnalysis) already had schema v2 provenance.
-    expected = "Corpus: 387 entries / 7939 declarations / v2=55"
+    # One of the seven chemlib@v0.8.0 refreshed entries (DimensionalChains) already had schema v2 provenance.
+    expected = "Corpus: 387 entries / 7950 declarations / v2=61"
     if staged:
         expect(ROOT, env, [*command, "--check-only"], "reject incomplete corpus",
                "[corpus] missing SA-MIGRATION-CHEMLIB-v080", reject=True)
