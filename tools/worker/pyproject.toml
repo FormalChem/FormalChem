@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "formalchem-worker"
+version = "0.2.0"
+requires-python = ">=3.10"
+dependencies = []
+license = {text = "Apache-2.0"}
+
+[project.urls]
+Repository = "https://github.com/FormalChem/FormalChem"
+
+[project.scripts]
+formalchem = "formalchem_worker.cli:main"
+
+[tool.setuptools]
+packages = ["formalchem_worker"]

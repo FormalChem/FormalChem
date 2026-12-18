@@ -1,0 +1,64 @@
+import os
+from pathlib import Path
+import subprocess
+
+
+class CommandError(RuntimeError):
+    pass
+
+
+def run(*args, cwd=None, data=None, env=None):
+    result = subprocess.run(args, cwd=cwd, input=data, text=True, capture_output=True, env=env)
+    if result.returncode:
+        reason = result.stderr.strip() or result.stdout.strip() or f"exit {result.returncode}"
+        raise CommandError(f"{args[0]}: {reason}")
+    return result.stdout
+
+
+def valid(path):
+    return all((path / name).is_file() for name in ("scripts/run_review.py", "formalization.yaml"))
+
+
+def discover(repo=None, auto_clone=False):
+    selected = repo or os.getenv("FORMALCHEM_REPO")
+    if selected:
+        path = Path(selected).expanduser().resolve()
+    else:
+        try:
+            top = Path(run("git", "rev-parse", "--show-toplevel").strip())
+        except CommandError:
+            pass
+        else:
+            if valid(top):
+                return top
+        path = Path.home() / ".cache/formalchem-worker/FormalChem"
+        if not path.exists() and auto_clone:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            run("git", "clone", "https://github.com/FormalChem/FormalChem.git", path)
+    if not valid(path):
+        raise ValueError(f"No FormalChem checkout at {path}. Set --repo or FORMALCHEM_REPO, "
+                         "or use --auto-clone with no override for a missing cache.")
+    return path
+
+
+def tool_path():
+    # elan may be installed outside the PATH inherited by GUI applications.
+    return os.pathsep.join((os.environ.get("PATH", os.defpath), str(Path.home() / ".elan/bin")))
+
+
+def tasks(repo):
+    """Read the board's three plain scalar fields without importing a YAML library."""
+    path = repo / "roadmap/open_tasks.yaml"
+    if not path.is_file():
+        return {}
+    board = {}
+    task = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("- id: "):
+            task = line[6:].strip()
+            board[task] = {}
+        elif task and line.startswith("  issue_number: "):
+            board[task]["number"] = int(line.split(":", 1)[1])
+        elif task and line.startswith("  acceptance_command: "):
+            board[task]["acceptance_command"] = line.split(":", 1)[1].strip()
+    return board

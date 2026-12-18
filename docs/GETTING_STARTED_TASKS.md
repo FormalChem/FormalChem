@@ -6,17 +6,20 @@ FormalChem has closed its Version 1 foundation catalog (**0** active targets rem
 
 This guide organizes concrete, ready-to-claim tasks into **six tracks** by background and Lean experience so you can pick up a self-contained contribution in five minutes.
 
-> **Fast claim path.** The machine-readable task board [`roadmap/open_tasks.yaml`](../roadmap/open_tasks.yaml) lists **25 claimable 1–2 day tasks** (`TASK-01` … `TASK-25`), each with a `claim_key`, target files, an acceptance command, and a suggested PR body. Cooperative Git-ref leases live in [`FormalChem/formalchem-claims`](https://github.com/FormalChem/formalchem-claims) (GitHub Actions are permanently disabled there; leases record intent and are not a security boundary). Use the independent CLI [`FormalChem/FormalChemWorker`](https://github.com/FormalChem/FormalChemWorker) to claim a task, run the local review prompt, and execute its acceptance command:
+> **Fast claim path.** The machine-readable task board [`roadmap/open_tasks.yaml`](../roadmap/open_tasks.yaml) lists **25 claimable 1–2 day tasks** (`TASK-01` … `TASK-25`), each with a `claim_key`, target files, an acceptance command, and a suggested PR body. Every task is published as a GitHub Issue **`#102`–`#126`** in [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem/issues). Claim a task by commenting on its Issue, or use the in-repo CLI under [`tools/worker/`](../tools/worker/README.md), which posts a structured `<!--formalchem-claim:v1 ...-->` claim comment on the corresponding Issue:
 >
 > ```bash
-> uv tool install git+https://github.com/FormalChem/FormalChemWorker
-> formalchem doctor                               # check git, gh, lake, and claims-remote reachability
-> formalchem claim acquire author/tasks/task-01   # lease the task by claim_key
-> formalchem review --base origin/main            # assemble the local Stage 1 blocking review prompt
-> formalchem work --task author/tasks/task-01     # run the task's recorded acceptance command
+> uv tool install "git+https://github.com/FormalChem/FormalChem.git#subdirectory=tools/worker"
+> # or, from a clone of this repository: pip install -e tools/worker
+> formalchem doctor                        # check the checkout and git, gh, python3, lake, lean
+> formalchem status                        # list open claimable task Issues and current claims
+> formalchem claim acquire TASK-01         # post claim comment on issue #102
+> formalchem review 123                    # assemble the local Stage 1 blocking review prompt for PR #123
+> formalchem work --target TASK-01         # run the task's recorded acceptance command
+> formalchem claim release TASK-01         # release the claim after merge
 > ```
 >
-> See [`COORDINATION.md`](../COORDINATION.md) for the full collaboration contract and lease rules.
+> Claims live in the Issue thread and are not a security boundary; conflicts are resolved manually in the Issue. See [`COORDINATION.md`](../COORDINATION.md) for the full collaboration contract and claim rules.
 
 ## Pick a track in 5 minutes
 

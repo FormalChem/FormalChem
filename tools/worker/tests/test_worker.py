@@ -1,0 +1,142 @@
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "tools/worker"))
+
+from formalchem_worker.claims import Claims, MARKER
+from formalchem_worker.cli import main
+from formalchem_worker.repo import run
+
+
+def marker(action, owner):
+    data = dict(action=action, owner=owner, target="TASK-01", timestamp="2026-12-19", note="")
+    return {"body": MARKER + json.dumps(data) + "-->"}
+
+
+class Offline(unittest.TestCase):
+    def setUp(self):
+        self.issue = dict(number=102, title="[TASK-01] example", state="OPEN", body="text", comments=[])
+        self.issues = [self.issue]
+        self.posts = []
+        gh = patch("formalchem_worker.claims.run", side_effect=self.github)
+        self.calls = gh.start()
+        self.addCleanup(gh.stop)
+
+    def github(self, *args, **kwargs):
+        self.assertEqual(args[:2], ("gh", "issue"))
+        self.assertIn("FormalChem/FormalChem", args)
+        if args[2] == "list":
+            self.assertIn("claimable", args)
+            self.assertIn("open", args)
+            return json.dumps(self.issues)
+        self.assertEqual(args[3], "102")
+        if args[2] == "view":
+            return json.dumps(self.issue)
+        self.assertEqual(args[2], "comment")
+        body = kwargs["data"]
+        self.posts.append(body)
+        self.issue["comments"].append({"body": body})
+        return "url"
+
+    def invoke(self, *args, code=0):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            actual = main(list(args))
+        self.assertEqual(actual, code, err.getvalue())
+        return err.getvalue() if code else out.getvalue()
+
+    def test_doctor(self):
+        with patch("formalchem_worker.cli.shutil.which", side_effect=lambda name, path: name):
+            result = json.loads(self.invoke("doctor", "--repo", str(ROOT), "--json"))
+        self.assertEqual(result["repo"], str(ROOT))
+        self.assertEqual(set(result), {"repo", "git", "gh", "lake", "lean", "python3"})
+
+    def test_status(self):
+        self.issue["comments"] = [marker("claim", "a"), {"body": MARKER + "bad-->"}]
+        self.issue["comments"][0]["body"] = "Taking this task.\n" + self.issue["comments"][0]["body"]
+        self.issues.append(dict(self.issue, number=103, comments=[marker("claim", "a"), marker("release", "a")]))
+        rows = json.loads(self.invoke("status", "--json"))
+        self.assertEqual([r["state"] for r in rows], ["claimed", "unclaimed"])
+        self.assertEqual(json.loads(self.invoke("status", "--owner", "a", "--json")), rows[:1])
+
+    def test_resolution(self):
+        claims = Claims()
+        for target in ("TASK-01", "102", "#102"):
+            self.assertEqual(claims.resolve(target, ROOT), 102)
+        self.calls.assert_not_called()
+        with patch.dict(os.environ, FORMALCHEM_REPO=""), patch(
+                "formalchem_worker.claims.discover", side_effect=ValueError):
+            self.assertEqual(claims.resolve("TASK-01"), 102)
+        self.assertIn("[TASK-01]", self.calls.call_args.args)
+
+    def test_acquire_conflict_force_release(self):
+        args = ("claim", "acquire", "TASK-01", "--repo", str(ROOT), "--owner")
+        result = json.loads(self.invoke(*args, "a", "--note", "a --> b", "--json"))
+        self.assertIn(result["timestamp"], self.posts[0])
+        self.assertIn("a claimed TASK-01", self.posts[0])
+        self.assertEqual(json.loads(self.posts[0][len(MARKER):].split("-->")[0])["note"], "a --> b")
+        self.assertIn("already claimed by a", self.invoke(*args, "b", code=1))
+        self.assertEqual(len(self.posts), 1)
+        self.invoke(*args, "b", "--force")
+        self.invoke("claim", "release", "#102", "--owner", "b")
+        self.assertIn('"action":"release"', self.posts[-1])
+        self.assertEqual(json.loads(self.invoke("status", "--json"))[0]["state"], "unclaimed")
+
+    def test_work(self):
+        self.issues.insert(0, dict(self.issue, number=101, comments=[marker("claim", "a")]))
+        args = ("work", "--repo", str(ROOT), "--owner", "b", "--worker-command", "worker -q", "--json")
+        with patch("formalchem_worker.work.subprocess.run") as execute:
+            plan = json.loads(self.invoke(*args, "--dry-run"))
+            self.assertEqual(plan["number"], 102)
+            self.assertFalse(self.posts)
+            execute.assert_not_called()
+            self.invoke(*args)
+            self.assertEqual(execute.call_args_list[0].args[0], ["worker", "-q"])
+            self.assertEqual(execute.call_args_list[0].kwargs["cwd"], ROOT)
+            self.assertEqual(execute.call_args_list[-1].args[0], ["python3", "-B", "scripts/check_repo.py"])
+            self.assertEqual(len(self.posts), 2)
+
+    def test_review_real_scoreboard(self):
+        sha = "a" * 40
+
+        def review_run(*args, **kwargs):
+            if "--output-dir" in args:
+                return json.dumps(dict(target_commit=sha, selected_rubrics=[dict(stage=1, angle="scope")]))
+            if args[0] == "reviewer":
+                self.assertEqual(kwargs["data"], "prompt")
+                self.assertNotIn("REVIEW_SIGNING_KEY", kwargs["env"])
+                return json.dumps(dict(verdict="pass", summary="ok", findings=[]))
+            self.assertEqual(args[2], ROOT / "scripts/run_review.py")
+            self.assertIn("--render-scoreboard", args)
+            self.assertNotIn("--post", args)
+            return run(*args, **kwargs)
+
+        with patch("formalchem_worker.review.head", return_value=sha), \
+                patch("formalchem_worker.review.run", side_effect=review_run), \
+                patch.object(Path, "read_text", return_value="prompt"), \
+                patch.dict(os.environ, FORMALCHEM_PYTHON=sys.executable):
+            output = self.invoke("review", "12", "--repo", str(ROOT), "--reviewer-command",
+                                 "reviewer", "--signing-key", "offline")
+        self.assertIn("formalchem-scoreboard", output)
+        self.assertIn("hmac_sha256", output)
+
+    def test_review_refuses_changed_head(self):
+        manifest = dict(target_commit="old", selected_rubrics=[dict(stage=1, angle="scope")])
+        responses = [json.dumps(manifest), json.dumps(dict(verdict="pass", summary="ok", findings=[]))]
+        with patch("formalchem_worker.review.head", side_effect=["old", "new"]), \
+                patch("formalchem_worker.review.run", side_effect=responses), \
+                patch.object(Path, "read_text", return_value="prompt"):
+            error = self.invoke("review", "12", "--repo", str(ROOT), "--post",
+                                "--reviewer-command", "reviewer", code=1)
+        self.assertIn("head changed", error)
+
+
+if __name__ == "__main__":
+    unittest.main()

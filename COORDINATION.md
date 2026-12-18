@@ -70,7 +70,7 @@ The following provenance rules apply:
 
 ### 1.5 Protected paths and final merge authority
 
-- Paths listed in `formalchem.toml` under `protected_paths` (including `GOVERNANCE.md`, `DECISION_MAKING.md`, `COORDINATION.md`, `formalchem.toml`, `roadmap/**`, `review/**`, `.github/**`, `scripts/**`, `start.md`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, and the statement hash locks) require explicit human maintainer review and merge.
+- Paths listed in `formalchem.toml` under `protected_paths` (including `GOVERNANCE.md`, `DECISION_MAKING.md`, `COORDINATION.md`, `formalchem.toml`, `roadmap/**`, `review/**`, `.github/**`, `scripts/**`, `tools/**`, `start.md`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, and the statement hash locks) require explicit human maintainer review and merge.
 - Automated contributors, including AI-assisted contributors, may open pull requests against protected paths but never self-merge them.
 - **Maintainers retain final merge authority** over every pull request, regardless of automated checks, scoreboard status, or AI review output. A passing scoreboard is necessary evidence, never a substitute for maintainer judgment.
 
@@ -78,76 +78,82 @@ The following provenance rules apply:
 
 ## 2. `[COOP]` Invariants
 
-### 2.1 Cooperative Git-ref leases in `FormalChem/formalchem-claims`
+### 2.1 Task claiming through GitHub Issues
 
-The repository [`FormalChem/formalchem-claims`](https://github.com/FormalChem/formalchem-claims) hosts lightweight coordination leases stored as Git refs. It is a coordination service only:
+Open tasks from [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) are published as GitHub Issues in `FormalChem/FormalChem` — currently **issues `#102`–`#126`** for `TASK-01` … `TASK-25`. Claims are recorded directly on the corresponding Issue; there is no separate lease repository.
 
-> **Not a security boundary.** Git-ref leases record intent so two contributors can see who is working on what. They do not enforce access control, cannot prevent a determined actor from writing refs, and must never be relied on to protect secrets, code, or branch state. Enforcement lives in `[HARD]` §1.
+> **Not a security boundary.** A claim comment records intent so two contributors can see who is working on what. It does not enforce access control; enforcement lives in `[HARD]` §1.
 
-**Ref namespace**
+**Claiming a task**
 
-- Branch/PR leases: `refs/formalchem-claims/branch/<pr>`
-- Author/topic/task leases: `refs/formalchem-claims/author/<topic>/<task-id>`
+- Comment on the task Issue stating that you are claiming it, together with your planned scope, or
+- run `formalchem claim acquire TASK-01` (also accepts `#102` or `102`), which posts a structured claim comment on the corresponding Issue:
 
-**Operations**
+  ```html
+  <!--formalchem-claim:v1 {"action":"claim","target":"TASK-01","owner":"<worker-id>","note":"","timestamp":"<ISO-8601 UTC>"}-->
+  ```
 
-| Operation | Command pattern |
-|---|---|
-| First creation | `git push --force-with-lease=<ref>: <remote> <ref>` (empty expected OID means "must not exist yet") |
-| Renewal | `git push --force-with-lease=<ref>:<observed_oid> <remote> <ref>` |
-| Takeover (after expiry) | `git push --force-with-lease=<ref>:<observed_oid> <remote> <ref>` using the expired ref's observed OID |
-| Release | delete the ref with `--force-with-lease=<ref>:<observed_oid>` |
-| Cleanup | remove refs whose lease has expired and whose owner is inactive |
+  The payload is a JSON object with `action` (`"claim"` or `"release"`), `target` (the task ID or Issue target as given), `owner` (the claiming worker ID, by default the detected GitHub login), an optional `note`, and the UTC `timestamp`; a release comment uses `"action":"release"`. The CLI posts the payload on its own HTML-comment line, followed by a human-readable status line and any note.
 
-**Lease validity**
+- Manual comments containing the same `<!--formalchem-claim:v1 ...-->` marker are equivalent to claims posted by the CLI, and are read by `formalchem status`, `formalchem claim`, and `formalchem work`. The most recent valid marker comment on an open Issue labeled `claimable` determines the current claim state.
 
-- Default TTL: **1500 s**.
-- Maximum TTL: clamped to **3600 s** on write, regardless of the requested value.
-- Clock skew guard: a lease whose `committer_ts > now + 300 s` (future-dated by more than five minutes) is treated as invalid.
-- Expired leases may be taken over; active leases must not be overwritten without the owner's agreement recorded on the issue or PR.
-- **Fork fallback**: a first-time contributor without write access to `formalchem-claims` may fall back to `--fork-repo` mode, recording the lease in their own fork; the claim is then mirrored in the GitHub issue or PR comment so maintainers can see it.
-- **Offline wait**: when the claims remote is unreachable, clients wait up to **600 s** before proceeding without a lease and noting the offline fallback in the issue or PR.
+**Conflict resolution**
 
-The leases are maintained by `FormalChemWorker` (§3); manual `git push` of lease refs is allowed but must follow the same `--force-with-lease=<ref>:<observed_oid>` pattern.
+- Issue comments are first-come, first-served by GitHub comment order; the latest valid claim or release marker on a task Issue owns the task.
+- If two contributors claim the same task, resolve it manually in the Issue: the existing claimant keeps the task unless they agree to hand it over or split the scope.
+- `formalchem claim acquire TARGET --force` posts a claim comment that overrides an earlier claim; use it only after the existing owner has agreed in the Issue.
+- Release a claim with `formalchem claim release TASK-01` (which posts a release marker comment) or with an explicit comment on the Issue as soon as work is merged or abandoned.
+- **No independent lease repository.** Claims live in the Issue thread. If external multi-party concurrent claiming later produces real collisions, a dedicated lease repository may be reintroduced on demand.
 
 ### 2.2 Avoiding duplicate work
 
-- Before starting a task from [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) or a roadmap topic, check for an open issue or lease referencing the same `claim_key`.
-- Announce scope in the issue before writing proofs, per [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- Release leases as soon as work is merged or abandoned.
+- Before starting a task from [`roadmap/open_tasks.yaml`](roadmap/open_tasks.yaml) or a roadmap topic, check the task Issue (`#102`–`#126`) for an existing claim comment, or run `formalchem status`.
+- Announce scope in the Issue before writing proofs, per [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Release the claim as soon as work is merged or abandoned.
 
 ---
 
-## 3. `FormalChemWorker` Quickstart (One Minute)
+## 3. `tools/worker/` Quickstart (One Minute)
 
-`FormalChemWorker` is the reference CLI for claiming tasks, running the local review prompt, and coordinating leases.
+`tools/worker/` is the in-repo reference CLI (Python package `formalchem_worker`, console command `formalchem`) for inspecting tasks, claiming them via GitHub Issues, running the local review prompt, and executing acceptance commands. See [`tools/worker/README.md`](tools/worker/README.md) for the full command reference.
+
+Install it from the `tools/worker` subdirectory of this repository:
 
 ```bash
-uv tool install git+https://github.com/FormalChem/FormalChemWorker
+uv tool install "git+https://github.com/FormalChem/FormalChem.git#subdirectory=tools/worker"
+# or, from a clone of FormalChem/FormalChem:
+pip install -e tools/worker
 ```
 
 Then, from a clone of `FormalChem/FormalChem`:
 
 ```bash
-# 1. Verify local tooling, git remote, and gh authentication
+# 1. Verify local tooling (git, gh, lake) and repository state
 formalchem doctor
 
-# 2. Acquire the lease for a task from roadmap/open_tasks.yaml (by claim_key)
-formalchem claim acquire author/tasks/task-01
+# 2. List open task Issues and their current claim state
+formalchem status
 
-# 3. Generate and run the pre-PR review prompt against your diff
-formalchem review --base origin/main
+# 3. Claim a task by posting a structured claim comment on its GitHub Issue
+formalchem claim acquire TASK-01
 
-# 4. Run the task's acceptance command and report status
-formalchem work --task author/tasks/task-01
+# 4. Assemble and post the review prompt for pull request #123
+formalchem review 123 --post
+
+# 5. Run the task's recorded acceptance command and print a summary
+formalchem work --target TASK-01
+
+# 6. Release the claim after merge
+formalchem claim release TASK-01
 ```
 
-- `doctor` checks `git`, `gh`, `lake`, and the claims remote reachability (including the offline-wait behaviour in §2.1).
-- `claim` creates, renews, or releases Git-ref leases; `claim release` removes the lease ref after merge.
-- `review` assembles the Stage 1 blocking prompt from `review/rubrics/` for a clean-room self-review; it does not replace independent review.
-- `work` runs the acceptance command recorded for the task and prints a summary you can paste into the PR.
+- `doctor [--repo PATH] [--auto-clone] [--json]` checks the checkout path and the availability of `git`, `gh`, `python3`, `lake`, and `lean`; `--auto-clone` clones the repository into the local cache when it is missing.
+- `status [--repo-slug FormalChem/FormalChem] [--owner OWNER] [--json]` lists open Issues labeled `claimable` and their current claim state; `--owner` filters rows by owner.
+- `claim acquire TARGET` posts the `<!--formalchem-claim:v1 ...-->` claim comment on the task's GitHub Issue (`TARGET` is `TASK-01` or `#102`/`102`); `claim release TARGET` posts the release comment. `--force` overrides an existing claim, `--note TEXT` adds a human-readable note, and `--owner OWNER` sets the worker ID (defaults to `FORMALCHEM_WORKER_ID` or the detected GitHub login).
+- `review PR [--post] [--reviewer-command CMD] [--signing-key KEY]` assembles the Stage 1 blocking prompt from `review/rubrics/` for pull request `PR` (whose head must match the local `HEAD`); it does not replace independent review. With `--reviewer-command CMD` it runs each rubric prompt through that command and parses the verdict; `--post` (requires `--reviewer-command`) publishes the provenance-bound scoreboard, and `--signing-key KEY` signs the scoreboard metadata.
+- `work [--target TASK-OR-ISSUE] [--worker-command CMD] [--dry-run] [--json]` selects a task (or the first unclaimed `claimable` Issue when no target is given), posts a claim comment, optionally runs `CMD` with the claim details on stdin, runs the acceptance commands recorded in the local `roadmap/open_tasks.yaml`, and then posts a release comment. `--dry-run` reports the planned claim and acceptance command without posting comments or executing commands.
 
-For contributors without `uv`, the same operations can be performed with `git push --force-with-lease` against the refs in §2.1.
+All subcommands accept `--repo PATH` (or the `FORMALCHEM_REPO` environment variable). For contributors without `uv` or `pip`, the same claim can be recorded by commenting on the task Issue with the `<!--formalchem-claim:v1 ...-->` marker from §2.1.
 
 ---
 
@@ -157,5 +163,5 @@ For contributors without `uv`, the same operations can be performed with `git pu
 2. `lake build` passes.
 3. `python3 -B scripts/check_repo.py` passes with kernel axioms enabled.
 4. Protected paths are acknowledged and left to maintainer merge.
-5. A lease was acquired for claimed work and released after merge.
+5. A claim was posted on the task Issue and released after merge.
 6. `python3 -B scripts/check_repo.py` hygiene rules pass (no local paths, credentials, or internal references).

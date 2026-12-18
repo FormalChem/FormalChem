@@ -13,18 +13,21 @@ If you only want to *use* the library, read the [`README.md`](README.md) and
 
 ---
 
-## 1. Two repositories, two trust models
+## 1. Four repositories, distinct trust models
 
-FormalChem spans three repositories. Know which one you are working in before you start. This guide
-is for the open core library, `FormalChem/FormalChem`.
+FormalChem spans four repositories, with a documentation portal alongside. Know which one you are
+working in before you start. This guide is for the open core library, `FormalChem/FormalChem`.
 
-| | [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) | [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem) (this repository) | [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) |
-|---|---|---|---|
-| **Role** | Strictly audited, `mathlib`-grade stable core library | Open human + AI-agent core chemistry formalization library | Accompanying papers, frontier conjectures, comparator challenges |
-| **Namespace** | `Chemlib.*` | `FormalChem.*` | `Papers.*`, `Conjectures.*`, `ComparatorChallenges.*` |
-| **You interact with it by** | Importing it (`import Chemlib.<Domain>.<Module>`) and, when a result is ready, promoting into it | Proposing and merging new core modules here | Importing this core library; sending paper/conjecture/comparator work there |
-| **Merge cadence** | Slow, human-gated, dual-blind audited | High-throughput, open to everyone, rubric-reviewed | Research-paced, dual-blind reviewed |
-| **Where to send a new PR** | Only a promotion of an already-incubated, audited result | **Core modules, here by default** | Paper, conjecture or comparator work |
+| | [`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) | [`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem) (this repository) | [`FormalChem/FormalChem-Research`](https://github.com/FormalChem/FormalChem-Research) | [`FormalChem/FormalChem-PDE`](https://github.com/FormalChem/FormalChem-PDE) |
+|---|---|---|---|---|
+| **Role** | Strictly audited, `mathlib`-grade stable core library | Open human + AI-agent core chemistry formalization library; houses `tools/worker/` | Accompanying papers, frontier conjectures, comparator challenges | Independent continuum PDE sister repository |
+| **Namespace** | `Chemlib.*` | `FormalChem.*` | `Papers.*`, `Conjectures.*`, `ComparatorChallenges.*` | `FormalChemPDE.*` |
+| **You interact with it by** | Importing it (`import Chemlib.<Domain>.<Module>`) and, when a result is ready, promoting into it | Proposing and merging new core modules here | Importing this core library; sending paper/conjecture/comparator work there | Working in its own repository on the independent PDE track |
+| **Dependencies** | `mathlib` only | `chemlib` (pinned) + `mathlib` | `chemlib@v0.5.0` + `mathlib@v4.36.0` | `mathlib` + `TauCeti`; not on `chemlib` or `FormalChem` |
+| **Merge cadence** | Slow, human-gated, dual-blind audited | High-throughput, open to everyone, rubric-reviewed | Research-paced, dual-blind reviewed | Independent track |
+| **Where to send a new PR** | Only a promotion of an already-incubated, audited result | **Core modules, here by default** | Paper, conjecture or comparator work | Continuum PDE work |
+
+The documentation and catalog portal lives at [`formalchem.github.io`](https://formalchem.github.io/).
 
 New contributions land in **`FormalChem/FormalChem`** first. The core library `chemlib` only
 accepts results that have already matured here and cleared every promotion criterion in
@@ -59,7 +62,8 @@ the Lean kernel, so a full pass takes a while. A green `lake build` plus a clean
 
 Before you write code, read the collaboration contract [`COORDINATION.md`](COORDINATION.md): it
 separates `[HARD]` repository invariants (lease-checked pushes, kernel verification, the PR target
-marker, scoreboard provenance, protected paths) from `[COOP]` lease conventions.
+marker, scoreboard provenance, protected paths) from `[COOP]` GitHub Issue task-claiming
+conventions.
 
 There are four authoritative task pools. Pick from whichever matches your skills and time.
 
@@ -67,8 +71,9 @@ There are four authoritative task pools. Pick from whichever matches your skills
    **25 claimable 1–2 day tasks** (`TASK-01` … `TASK-25`) spanning `roadmap_suggested`,
    `model_assumptions`, `premise_migration`, `regime_boundary`,
    `experimental_falsification`, `mathlib_upstream`, and `build_performance`. Each task records a
-   `claim_key`, target files, an acceptance command, and a suggested PR body, mirroring
-   [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md).
+   `claim_key`, target files, an acceptance command, and a suggested PR body, mirrors
+   [`docs/GETTING_STARTED_TASKS.md`](docs/GETTING_STARTED_TASKS.md), and is published as a GitHub
+   Issue (**`#102`–`#126`**) in this repository.
 2. **Maintainer-curated topics** — `roadmap/<Domain>/<Topic>/`. There are **3 active topics**, each
    with a `README.md` stating the target, its primary references, and the acceptance conditions,
    plus a non-compiled `Suggested.lean` signature sketch and a `metadata.toml`:
@@ -82,31 +87,34 @@ There are four authoritative task pools. Pick from whichever matches your skills
    foundation targets, each with a target path, prerequisites, target statements, a primary
    reference, and the assumptions under which the statements hold.
 
-### Claim with `FormalChemWorker`
+### Claim a task through GitHub Issues and `tools/worker/`
 
-[`FormalChem/FormalChemWorker`](https://github.com/FormalChem/FormalChemWorker) is the independent
-CLI for task claims, leases, and the local review prompt:
+Open tasks are tracked as GitHub Issues **`#102`–`#126`** in this repository. Claim a task by
+commenting on its Issue, or use the in-repo CLI under [`tools/worker/`](tools/worker/README.md),
+which posts a structured `<!--formalchem-claim:v1 ...-->` claim comment on the corresponding Issue:
 
 ```bash
-uv tool install git+https://github.com/FormalChem/FormalChemWorker
-formalchem doctor                               # check git, gh, lake, and claims-remote reachability
-formalchem claim acquire author/tasks/task-01   # acquire the lease for a task's claim_key
-formalchem review --base origin/main            # assemble the local Stage 1 blocking review prompt
-formalchem work --task author/tasks/task-01     # run the task's recorded acceptance command
+uv tool install "git+https://github.com/FormalChem/FormalChem.git#subdirectory=tools/worker"
+# or, from a clone of this repository: pip install -e tools/worker
+
+formalchem doctor                                    # check the checkout and git, gh, python3, lake, lean
+formalchem status                                    # list open claimable task Issues and current claims
+formalchem claim acquire TASK-01                     # post claim comment on issue #102
+formalchem review 123                                # assemble the local Stage 1 blocking review prompt for PR #123
+formalchem work --target TASK-01                     # run the task's recorded acceptance command
+formalchem claim release TASK-01                     # release the claim after merge
 ```
 
-Leases are cooperative Git refs in the serverless repository
-[`FormalChem/formalchem-claims`](https://github.com/FormalChem/formalchem-claims) (GitHub Actions
-are permanently disabled there); they record intent and are not a security boundary. Contributors
-without write access to the claims repository can use the `--fork-repo` fallback and mirror the
-claim in the issue or PR comment (see `COORDINATION.md` §2.1), or apply the same
-`git push --force-with-lease=<ref>:<observed_oid>` pattern manually. Release the lease with
-`formalchem claim release <claim_key>` after merge.
+`claim acquire` accepts a task ID (`TASK-01`) or an Issue target (`#102` / `102`). Claims live in
+the Issue thread and are not a security boundary; if two contributors claim the same task, resolve
+it manually in the Issue. There is no separate lease repository — release the claim with
+`formalchem claim release <TARGET>` or a comment on the Issue as soon as work is merged or
+abandoned (see `COORDINATION.md` §2.1).
 
 Before you write code, **open or comment on a GitHub Issue using the templates in
 `.github/ISSUE_TEMPLATE/`** (`module-or-bridge-proposal`, `semantic-audit-claim`, or
 `statement-or-doc-bug`) so your claim is visible and two people do not formalize the same
-target. Attach the task's `claim_key` when claiming from `roadmap/open_tasks.yaml`. Check that
+target. Attach the task ID or `claim_key` when claiming from `roadmap/open_tasks.yaml`. Check that
 every `Chemlib.*` prerequisite you depend on is already proved, and read the
 scope notes — they state the physical regime and are part of the contract, not commentary.
 
