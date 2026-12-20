@@ -107,13 +107,20 @@ entries:
     - The inverse problem ranges over all real concentration vectors rather than the nonnegative orthant,
       and the slab attenuation ODE assumes a homogeneous medium with only boundary-face continuity.
   M3-CoordinationChemistry:
-    record_id: SA-M3-CoordinationChemistry-v2
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.OrganicAndInorganic.CoordinationChemistry.crossover_exists_iff
-    rationale: A one-parameter crystal-field splitting plus a constant pairing cost is postulated as the
-      energy bookkeeping device, and the module compares high-spin and low-spin occupations across d0
-      to d10.
-    caveats: []
+    record_id: SA-M3-CoordinationChemistry-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.OrganicAndInorganic.CoordinationChemistry.spinCrossover_half_iff
+    rationale: Constructs traceless 5D octahedral and tetrahedral crystal-field matrices, proves unique
+      level weights from trace zero plus splitting gap, and derives two-state Boltzmann spin-crossover
+      thermodynamics (half-spin temperature T_1/2, strict temperature monotonicity, and low-/high-temperature
+      limits).
+    caveats:
+    - Crystal-field splitting gaps Delta, Delta_t, pairing energy P, and spin-state degeneracies remain
+      empirical inputs; Racah parameters, covalency, spin-orbit coupling, and Jahn-Teller distortions
+      are excluded.
+    - The spin-crossover fraction models a two-state canonical ensemble with temperature-independent energies
+      and degeneracies and no cooperative intermolecular interactions; positive transition temperature
+      requires E_LS < E_HS and g_LS < g_HS.
   M3-Crystallography:
     record_id: SA-M3-Crystallography-v1
     derivation_depth: L0_mathematical_foundation
@@ -315,13 +322,18 @@ entries:
     - Sums run over all positive cluster sizes without a cutoff, unordered pairs are counted once, and
       indices denote n+1 monomers.
   M4-W10-StandardAdditionAndInternalStandard:
-    record_id: SA-M4-W10-StandardAdditionAndInternalStandard-v2
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.amount_bias
-    rationale: A linear working-range response with the spike sharing the native analyte sensitivity is
-      assumed, and the module derives the extrapolated intercept, the blank-induced bias of the recovered
-      amount and the matrix-factor invariance of the ratio methods.
-    caveats: []
+    record_id: SA-M4-W10-StandardAdditionAndInternalStandard-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.ols_intercept_recovers_amount
+    rationale: Derives exact ordinary least-squares slope and intercept recovery for affine multi-spike
+      standard addition, unbiasedness and sigma^2/(alpha*k)^2 variance propagation for the blank-corrected
+      additive-noise estimator, and exact common-random-gain cancellation for the internal-standard ratio.
+    caveats:
+    - The OLS slope and intercept recovery theorems assume an exact noiseless affine calibration response
+      on a finite spike design with positive centered sum of squares.
+    - standardAdditionEstimator assumes known blank and matrix sensitivity with additive zero-mean finite-variance
+      noise on a single reading, while internalStandardEstimator assumes an exact common positive multiplicative
+      gain with no independent channel noise or drift.
   M4-W10-WeightedCalibrationRegression:
     record_id: SA-M4-W10-WeightedCalibrationRegression-v1
     derivation_depth: L0_mathematical_foundation
@@ -964,18 +976,21 @@ entries:
       Hill slope and its bounds are derived.
     caveats: []
   M4-W15-BetheWeizsackerMassFormula:
-    record_id: SA-M4-W15-BetheWeizsackerMassFormula-v2
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.pairedBinding_integer_max_iff
-    rationale: The semi-empirical liquid-drop binding energy is postulated with fitted coefficients, and
-      the module proves concavity, integer maximisation of the smooth and pairing-split parabolas, and
-      the beta-stability comparisons.
+    record_id: SA-M4-W15-BetheWeizsackerMassFormula-v3
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.liquidDrop_smoothBinding_eq
+    rationale: Derives the incompressible uniform-sphere volume and A^(2/3) surface terms, the 3Q^2/(20*pi*eps*R)
+      Coulomb self-energy by concentric-shell integration, and the symmetric two-species 3D Fermi-gas
+      minimum and quadratic asymmetry coefficient, identifying smoothBinding with these assembled liquid-drop
+      terms while keeping pairing empirical.
     caveats:
-    - Smooth spherical liquid-drop parametrisation with pairing proportional to 1/sqrt(A); shell, deformation
-      and residual neutron-proton corrections are omitted.
-    - Beta stability concerns the smooth binding parabola with integer feasibility and ties, not a shell-corrected
-      mass table.
-    - 'Reaction rates and barriers are outside the model: only binding differences at fixed mass are compared.'
+    - The liquid-drop assembly uses an incompressible uniform sphere of density rho, surface tension sigma,
+      a uniformly charged sphere, and a two-species three-dimensional free Fermi gas expanded to second
+      order in delta = N - Z; bulk binding density, surface tension, radius constant, and pairing remain
+      empirical inputs.
+    - liquidDropCoefficients sets pairing := 0 as a placeholder unused by smoothBinding, so bindingEnergy
+      with those coefficients omits pairing; deformation, shell corrections, and reaction rates lie outside
+      the liquid-drop model.
   M4-W15-DissociativeAdsorption:
     record_id: SA-M4-W15-DissociativeAdsorption-v2
     derivation_depth: L2_reduced_derivation
@@ -1098,17 +1113,17 @@ entries:
       variational charge-transfer energy.
     caveats: []
   M4-W16-IrvingWilliamsSeries:
-    record_id: SA-M4-W16-IrvingWilliamsSeries-v3
+    record_id: SA-M4-W16-IrvingWilliamsSeries-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.series_iff
     rationale: An octahedral crystal-field stabilisation combined with an inverse-radius ionic baseline
       gives the double-hump LFSE profile and the exact conditions for the Irving-Williams stability order.
     caveats:
-    - Octahedral crystal-field model with a constant ligand-minus-water splitting gain across d5 to d10.
-    - The ionic baseline uses an inverse-radius law with strictly decreasing radii from d5 to d10, and
-      d9 carries a net Jahn-Teller stabilisation treated as input.
-    - The strict zinc drop needs a quantitative margin over the ionic increment, so the ordering has no
-      universal positive lower bound.
+    - Octahedral high-spin crystal-field stabilization weights combine with an inverse-radius ionic baseline,
+      a constant ligand-minus-water splitting gain across d5-d10, and a net d9 Jahn-Teller stabilization
+      input; covalency, vibronic coupling, and coordination-geometry changes are excluded.
+    - The Ni-Cu and Cu-Zn orderings require explicit positive margin hypotheses (nickelMargin, zincMargin),
+      so the Zn drop has no universal positive lower bound when the margin fails.
   M4-W16-KramersDegeneracy:
     record_id: SA-M4-W16-KramersDegeneracy-v1
     derivation_depth: L3_first_principles
@@ -1404,18 +1419,19 @@ entries:
       factor from the Gaussian displacement variance of a harmonic Debye mode spectrum.
     caveats: []
   M4-W18-NuclearShellModel:
-    record_id: SA-M4-W18-NuclearShellModel-v1
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.NuclearAndRadiochemistry.NuclearShellModel.magic_numbers_exact
-    rationale: A finite modified oscillator with fixed coefficient values is postulated to give the illustrative
-      Mayer-Jensen ordering, and the module then counts occupations, gaps and separation energies within
-      that fixed spectrum.
+    record_id: SA-M4-W18-NuclearShellModel-v2
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.NuclearAndRadiochemistry.NuclearShellModel.spinOrbitOp_eigenvalue
+    rationale: Derives total angular-momentum su(2) closure, the operator identity 2*L.S = J^2 - L^2 -
+      S^2, and spin-orbit eigenvalues l/2 and -(l+1)/2 on simultaneous Casimir eigenstates from Chemlib.QuantumChemistry.AngularMomentum,
+      and proves the 3D harmonic-oscillator shell capacity combinatorially from nonnegative integer triples
+      times spin-1/2 degeneracy.
     caveats:
-    - Fixed modified-oscillator coefficients are chosen to reproduce an illustrative level ordering; their
-      magnitudes matter for the major gaps.
-    - One nucleon species in a spherical field with deformation, pairing and collective excitations excluded.
-    - Binding energies are differences of independent-particle ground-state sums, and excitations are
-      particle-hole promotions in the fixed field.
+    - The operator-level spin-orbit eigenvalue theorems are conditional on commuting Cartesian L and S
+      components and a simultaneous Casimir eigenvector for L^2, S^2 (s = 1/2), and J^2 (j = l +/- 1/2).
+    - Magic-number reproduction still uses a stipulated modified-oscillator energy ordering with empirical
+      Woods-Saxon/spin-orbit parameters on the truncated N = 0..6 basis; deformation, pairing, and residual
+      interactions are excluded.
   M4-W18-OrganometallicCatalyticCycle:
     record_id: SA-M4-W18-OrganometallicCatalyticCycle-v1
     derivation_depth: L3_first_principles
@@ -1635,18 +1651,21 @@ entries:
       and feasible-yield bounds are derived.
     caveats: []
   M4-W6-DetectionLimitsFiguresOfMerit:
-    record_id: SA-M4-W6-DetectionLimitsFiguresOfMerit-v1
-    derivation_depth: L1_constitutive
-    primary_theorem: FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.detectionLimit_eq
-    rationale: A linear calibration with constant absolute noise is assumed, and the module derives sensitivity,
-      the signal-to-noise criterion, the 3σ and 10σ limits, their ratio and the Gaussian blank false-positive
-      tails.
+    record_id: SA-M4-W6-DetectionLimitsFiguresOfMerit-v2
+    derivation_depth: L2_reduced_derivation
+    primary_theorem: FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.currie_detectionLimit_symmetric_errors
+    rationale: Derives the standardized Gaussian blank false-positive tail and strict monotonicity, detection
+      power 1/2 at the critical limit L_C, Currie's symmetric-error detection limit L_D = 2*L_C, a distribution-free
+      Chebyshev exceedance bound, and 1/sqrt(n) replicate-mean convergence from an affine additive-noise
+      calibration model.
     caveats:
-    - The absolute noise is constant across the linear working range, whose upper end is set by a net-signal
-      ceiling.
-    - The three- and ten-standard-deviation criteria are one-sided cutoffs without a stated detection
-      power or an interval for an unknown sample.
-    - Matrix effects and multiplicative noise are outside the model.
+    - Gaussian false-positive, detection-power, and Currie symmetric-error theorems assume affine calibration
+      with positive slope and constant additive zero-mean Gaussian noise; matrix effects, heteroscedastic/multiplicative
+      noise, calibration-parameter uncertainty, and confidence intervals for unknown concentrations are
+      excluded.
+    - The distribution-free Chebyshev blank bound 1/k^2 requires only zero mean and finite variance, and
+      replicate-mean limit theorems assume pairwise independent constant-variance measurements with positive
+      replicate count.
   M4-W6-FaradayLaws:
     record_id: SA-M4-W6-FaradayLaws-v2
     derivation_depth: L2_reduced_derivation

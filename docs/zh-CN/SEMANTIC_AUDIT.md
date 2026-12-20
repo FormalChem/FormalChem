@@ -68655,3 +68655,304 @@ changed_watched_upstream_files:
     before_sha256: a15882288ab34af2397556fc5854afcf091d738c6ad2fb3bf076c5d21ec9e920
     after_sha256: aa2809dda8a9b26ac495e5cdf88c899db8f5003452730ddeb31c0fcd54ef2785
 ```
+
+## Wave C 双盲重审——诚实 L1 → L2 模型推导升级（+40 条定理）
+
+针对锚点提交 `e69c38e1` 的独立双盲语义审计（Claude Opus 5.5 + DeepSeek-V4.1-Flash），覆盖全部 6 个受影响目录条目（5 个由 `L1_constitutive` 升级至 `L2_reduced_derivation` 的模块及 1 个传递导入模块 `M4-W16-IrvingWilliamsSeries`）。
+
+```yaml
+record_id: SA-M3-CoordinationChemistry-v3
+audit_kind: catalog_entry
+entry_id: M3-CoordinationChemistry
+module: FormalChem/OrganicAndInorganic/CoordinationChemistry.lean
+watched_files:
+- FormalChem/OrganicAndInorganic/CoordinationChemistry.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: e69c38e1d45711e2d9b4be4c88878a2c06458935
+scope: Wave C L1 -> L2 model-derived upgrade and full-module dual-blind semantic audit (23 declarations)
+derived_status: current
+supersedes: SA-M3-CoordinationChemistry-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Crystal-field splitting gaps Delta, Delta_t, pairing energy P, and spin-state degeneracies remain empirical inputs; Racah parameters, covalency, spin-orbit coupling, and Jahn-Teller distortions are excluded.
+- The spin-crossover fraction models a two-state canonical ensemble with temperature-independent energies and degeneracies and no cooperative intermolecular interactions; positive transition temperature requires E_LS < E_HS and g_LS < g_HS.
+provenance:
+  independent_of_author: true
+  review_commit: e69c38e1d45711e2d9b4be4c88878a2c06458935
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.barycenter_oct
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.barycenter_tet
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.barycenter_general
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.cfseO_eq
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.hsOcc_values
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.hsOcc_capacity
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.crossover_d4
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.crossover_d5
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.crossover_d6
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.crossover_d7
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.cfseHS_extremum
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.cfseLS_extremum
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.eighteen_electron
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.no_eighteen_of_odd
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.crossover_exists_iff
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.octCrystalField_trace
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.tetCrystalField_trace
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.octahedral_levels_unique
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.tetrahedral_levels_unique
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.spinCrossover_half_iff
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.spinCrossover_strictMono
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.spinCrossover_tendsto_lowT
+- FormalChem.OrganicAndInorganic.CoordinationChemistry.spinCrossover_tendsto_highT
+```
+
+```yaml
+record_id: SA-M4-W10-StandardAdditionAndInternalStandard-v3
+audit_kind: catalog_entry
+entry_id: M4-W10-StandardAdditionAndInternalStandard
+module: FormalChem/AnalyticalChemistry/StandardAdditionAndInternalStandard.lean
+watched_files:
+- FormalChem/AnalyticalChemistry/StandardAdditionAndInternalStandard.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: e69c38e1d45711e2d9b4be4c88878a2c06458935
+scope: Wave C L1 -> L2 model-derived upgrade and full-module dual-blind semantic audit (22 declarations)
+derived_status: current
+supersedes: SA-M4-W10-StandardAdditionAndInternalStandard-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The OLS slope and intercept recovery theorems assume an exact noiseless affine calibration response on a finite spike design with positive centered sum of squares.
+- standardAdditionEstimator assumes known blank and matrix sensitivity with additive zero-mean finite-variance noise on a single reading, while internalStandardEstimator assumes an exact common positive multiplicative gain with no independent channel noise or drift.
+provenance:
+  independent_of_author: true
+  review_commit: e69c38e1d45711e2d9b4be4c88878a2c06458935
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_increment
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.spikeSlope_eq
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.xIntercept_eq
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_zero_iff
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.blank_free_xIntercept
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.matrix_factor_invariance
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.amount_bias
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.nonzero_blank_bias
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.blank_subtraction_recovers_amount
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.channel_gain_scaling
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_ratio_cancel
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_ratio_gain_invariant
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_ratio_response_factor
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.signal_ratio_linear
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.ratio_recovers_amount
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.ols_slope_recovers_sensitivity
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.ols_intercept_recovers_amount
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.standardAddition_estimator_unbiased
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.standardAddition_estimator_variance
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.internalStandard_randomGain_invariance
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.internalStandard_estimator_exact
+- FormalChem.AnalyticalChemistry.StandardAdditionAndInternalStandard.internalStandard_estimator_variance_zero
+```
+
+```yaml
+record_id: SA-M4-W15-BetheWeizsackerMassFormula-v3
+audit_kind: catalog_entry
+entry_id: M4-W15-BetheWeizsackerMassFormula
+module: FormalChem/NuclearAndRadiochemistry/BetheWeizsackerMassFormula.lean
+watched_files:
+- Chemlib/NuclearAndRadiochemistry/IsotopeAndStability.lean
+- FormalChem/NuclearAndRadiochemistry/BetheWeizsackerMassFormula.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: e69c38e1d45711e2d9b4be4c88878a2c06458935
+scope: Wave C L1 -> L2 model-derived upgrade and full-module dual-blind semantic audit (26 declarations)
+derived_status: current
+supersedes: SA-M4-W15-BetheWeizsackerMassFormula-v2
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The liquid-drop assembly uses an incompressible uniform sphere of density rho, surface tension sigma, a uniformly charged sphere, and a two-species three-dimensional free Fermi gas expanded to second order in delta = N - Z; bulk binding density, surface tension, radius constant, and pairing remain empirical inputs.
+- liquidDropCoefficients sets pairing := 0 as a placeholder unused by smoothBinding, so bindingEnergy with those coefficients omits pairing; deformation, shell corrections, and reaction rates lie outside the liquid-drop model.
+provenance:
+  independent_of_author: true
+  review_commit: e69c38e1d45711e2d9b4be4c88878a2c06458935
+audited_declarations_count: 26
+audited_declarations:
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.modelAssumptions_satisfiable
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.massDefect_five_terms
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.smoothBinding_strictConcave
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.smoothBinding_vertex_gap
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.smoothBinding_integer_max_iff
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.pairing_isobar_branches
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.pairedBinding_integer_max_iff
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.evenEven_beats_oddOdd_iff
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.pairing_counterexample
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.atomicMass_valley_difference
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.specificBinding_eq
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.specificBinding_strictMono_below_peak
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.specificBinding_strictAnti_above_peak
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.specificBinding_unique_peak
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fusion_fission_binding_trends
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.sphere_volume
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.sphere_area
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.surface_energy
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.enclosed_charge_deriv
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.sphere_coulomb_integral
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.nuclear_coulomb_energy
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fermiEnergy_strict_min
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fermiEnergy_stationary
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fermiEnergy_second_deriv
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.fermi_quadratic_term
+- FormalChem.NuclearAndRadiochemistry.BetheWeizsackerMassFormula.liquidDrop_smoothBinding_eq
+```
+
+```yaml
+record_id: SA-M4-W16-IrvingWilliamsSeries-v4
+audit_kind: catalog_entry
+entry_id: M4-W16-IrvingWilliamsSeries
+module: FormalChem/OrganicAndInorganic/IrvingWilliamsSeries.lean
+watched_files:
+- FormalChem/OrganicAndInorganic/CoordinationChemistry.lean
+- FormalChem/OrganicAndInorganic/IrvingWilliamsSeries.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: e69c38e1d45711e2d9b4be4c88878a2c06458935
+scope: Wave C transitive dependency (CoordinationChemistry) full-module dual-blind re-audit (15 declarations)
+derived_status: current
+supersedes: SA-M4-W16-IrvingWilliamsSeries-v3
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Octahedral high-spin crystal-field stabilization weights combine with an inverse-radius ionic baseline, a constant ligand-minus-water splitting gain across d5-d10, and a net d9 Jahn-Teller stabilization input; covalency, vibronic coupling, and coordination-geometry changes are excluded.
+- The Ni-Cu and Cu-Zn orderings require explicit positive margin hypotheses (nickelMargin, zincMargin), so the Zn drop has no universal positive lower bound when the margin fails.
+provenance:
+  independent_of_author: true
+  review_commit: e69c38e1d45711e2d9b4be4c88878a2c06458935
+audited_declarations_count: 15
+audited_declarations:
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.lfse_double_hump
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.corrected_residual
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.endpoint_residuals
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.positive_manganese_deviation_impossible
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.ionic_step_pos
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.early_step_identity
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.nickel_copper_iff
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.copper_zinc_iff
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.series_iff
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.weak_field_boundary
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.reversed_field_counterexample
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.enhanced_field_counterexample
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.series_of_assumptions
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.modelAssumptions_satisfiable
+- FormalChem.OrganicAndInorganic.IrvingWilliamsSeries.distortion_obstructs_affine_residual
+```
+
+```yaml
+record_id: SA-M4-W18-NuclearShellModel-v2
+audit_kind: catalog_entry
+entry_id: M4-W18-NuclearShellModel
+module: FormalChem/NuclearAndRadiochemistry/NuclearShellModel.lean
+watched_files:
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- FormalChem/NuclearAndRadiochemistry/NuclearShellModel.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: e69c38e1d45711e2d9b4be4c88878a2c06458935
+scope: Wave C L1 -> L2 model-derived upgrade and full-module dual-blind semantic audit (22 declarations)
+derived_status: current
+supersedes: SA-M4-W18-NuclearShellModel-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- The operator-level spin-orbit eigenvalue theorems are conditional on commuting Cartesian L and S components and a simultaneous Casimir eigenvector for L^2, S^2 (s = 1/2), and J^2 (j = l +/- 1/2).
+- Magic-number reproduction still uses a stipulated modified-oscillator energy ordering with empirical Woods-Saxon/spin-orbit parameters on the truncated N = 0..6 basis; deformation, pairing, and residual interactions are excluded.
+provenance:
+  independent_of_author: true
+  review_commit: e69c38e1d45711e2d9b4be4c88878a2c06458935
+audited_declarations_count: 22
+audited_declarations:
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillator_degeneracy
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillator_closures
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.subshell_capacity
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.aligned_eigenvalue
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.opposed_eigenvalue
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.spinOrbit_splitting
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.aligned_energy_lt
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.intruder_shift_strictAnti
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.orbital_energy_formula
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.ordered_spectrum
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.magic_numbers_exact
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.separation_energy_jump
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.first_excitation_gap
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.closed_shell_signatures
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.model_exists
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.totalAngularMomentum_cartesian
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.two_mul_spinOrbitOp_eq_casimir_diff
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.spinOrbitOp_eigenvalue
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.spinOrbitOp_eigenvalue_aligned
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.spinOrbitOp_eigenvalue_opposed
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillatorTriples_card
+- FormalChem.NuclearAndRadiochemistry.NuclearShellModel.oscillatorCapacity_eq_two_mul_triples
+```
+
+```yaml
+record_id: SA-M4-W6-DetectionLimitsFiguresOfMerit-v2
+audit_kind: catalog_entry
+entry_id: M4-W6-DetectionLimitsFiguresOfMerit
+module: FormalChem/AnalyticalChemistry/DetectionLimitsFiguresOfMerit.lean
+watched_files:
+- FormalChem/AnalyticalChemistry/DetectionLimitsFiguresOfMerit.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: e69c38e1d45711e2d9b4be4c88878a2c06458935
+scope: Wave C L1 -> L2 model-derived upgrade and full-module dual-blind semantic audit (23 declarations)
+derived_status: current
+supersedes: SA-M4-W6-DetectionLimitsFiguresOfMerit-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  deepseek_v4_1_flash: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Gaussian false-positive, detection-power, and Currie symmetric-error theorems assume affine calibration with positive slope and constant additive zero-mean Gaussian noise; matrix effects, heteroscedastic/multiplicative noise, calibration-parameter uncertainty, and confidence intervals for unknown concentrations are excluded.
+- The distribution-free Chebyshev blank bound 1/k^2 requires only zero mean and finite variance, and replicate-mean limit theorems assume pairwise independent constant-variance measurements with positive replicate count.
+provenance:
+  independent_of_author: true
+  review_commit: e69c38e1d45711e2d9b4be4c88878a2c06458935
+audited_declarations_count: 23
+audited_declarations:
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.gaussianBlank_upperTail
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.signalToNoise_linear
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.analyticalSensitivity_eq
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.criterion_iff
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.detectionLimit_eq
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.quantificationLimit_eq
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.quantificationLimit_proportional
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.limit_times_sensitivity
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.relativeSD_at_detectionLimit
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.relativeSD_at_quantificationLimit
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.replicateMean_variance
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.replicateMean_sd
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.detectionLimit_replicateMean
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.linearRange_eq_interval
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.linearRange_foldSpan
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.modelAssumptions_nonempty
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.gaussianBlank_falsePositive_eq
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.gaussianBlank_falsePositive_strictAnti
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.gaussian_detectionPower_at_criticalLimit
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.currie_detectionLimit_symmetric_errors
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.chebyshev_blank_exceedance_bound
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.detectionLimit_replicateMean_strictAnti
+- FormalChem.AnalyticalChemistry.DetectionLimitsFiguresOfMerit.detectionLimit_replicateMean_tendsto_zero
+```

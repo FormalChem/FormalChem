@@ -54,9 +54,9 @@
 
 - **362 个核心库模块**（`FormalChem.*`）：362 条 proved 目录条目，每个模块对应一条已登记的 `core_library` 条目，全部纳入内核与见证审计。
 
-即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **362 条 proved `core_library` 条目、7,391 条内核验证定理**，
+即本仓库 [`formalization.yaml`](formalization.yaml) 登记的 **362 条 proved `core_library` 条目、7,431 条内核验证定理**，
 全部为 `standard_only` 公理档位。与 `chemlib@v0.17.0`（175 条 proved / 3,378 条定理）合计，审计核心栈共持有
-**537 条 proved 条目、10,769 条内核验证定理**，独立双盲语义审计覆盖率 **100%**（0 条 `stale`）。
+**537 条 proved 条目、10,809 条内核验证定理**，独立双盲语义审计覆盖率 **100%**（0 条 `stale`）。
 
 向上游 `chemlib` 整模块晋升现累计 25 个模块（共 503 条登记定理）：`M5-W19-GaussianChainSpring`（18 条，
 `chemlib@v0.9.0`）、`M2-KineticsBridge` / `M2-ThermoBridge` / `M5-W38-UnitsBridge`（25 条，
