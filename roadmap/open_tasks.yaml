@@ -263,13 +263,13 @@ tasks:
   estimated_effort: 1 day
   issue_number: 111
   target_files:
-  - FormalChem/Thermodynamics/VanDerWaals.lean
-  acceptance_command: lake build FormalChem.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py
+  - Chemlib/Thermodynamics/VanDerWaals.lean (FormalChem/chemlib)
+  acceptance_command: lake build Chemlib.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py
   labels:
   - claimable
   - thermodynamics
   - premises
-  suggested_body: 'Migrate the gas-constant premise in `FormalChem/Thermodynamics/VanDerWaals.lean`
+  suggested_body: 'Migrate the gas-constant premise in `Chemlib/Thermodynamics/VanDerWaals.lean (FormalChem/chemlib)`
 
     to inherit `Chemlib.Foundations.Premises.GasConstant` instead of a local `R`
 
@@ -279,7 +279,7 @@ tasks:
 
     sorry, standard_only axioms. Acceptance:
 
-    `lake build FormalChem.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py`.
+    `lake build Chemlib.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py`.
 
     Claim on GitHub issue #111 (or via `formalchem claim acquire TASK-10`).
 
@@ -346,8 +346,8 @@ tasks:
   estimated_effort: 1-2 days
   issue_number: 114
   target_files:
-  - FormalChem/Thermodynamics/VanDerWaals.lean
-  acceptance_command: lake build FormalChem.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py
+  - Chemlib/Thermodynamics/VanDerWaals.lean (FormalChem/chemlib)
+  acceptance_command: lake build Chemlib.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py
   labels:
   - claimable
   - thermodynamics
@@ -356,13 +356,13 @@ tasks:
 
     dilute-gas or non-interacting premise in
 
-    `FormalChem/Thermodynamics/VanDerWaals.lean` falsifies the module''s main
+    `Chemlib/Thermodynamics/VanDerWaals.lean (FormalChem/chemlib)` falsifies the module''s main
 
     ideal-gas conclusion, together with a regime-boundary witness theorem.
 
     Acceptance:
 
-    `lake build FormalChem.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py`.
+    `lake build Chemlib.Thermodynamics.VanDerWaals && python3 -B scripts/check_repo.py`.
 
     Claim on GitHub issue #114 (or via `formalchem claim acquire TASK-13`).
 
