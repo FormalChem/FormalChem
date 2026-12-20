@@ -1,5 +1,5 @@
 import FormalChem.Composition.HypergraphCategory
-import FormalChem.Composition.SignalFlowGraphs
+import Chemlib.Composition.SignalFlowGraphs
 import Chemlib.Dynamics.DetailedBalance
 import Mathlib.LinearAlgebra.Matrix.Dual
 import Mathlib.LinearAlgebra.Dual.Lemmas

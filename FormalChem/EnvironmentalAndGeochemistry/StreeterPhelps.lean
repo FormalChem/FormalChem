@@ -1,5 +1,5 @@
 import Chemlib.Dynamics.Flow
-import FormalChem.EnvironmentalAndGeochemistry.ContaminantTransport
+import Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
 import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
@@ -19,6 +19,7 @@ and downstream inputs. Following Streeter and Phelps, *Public Health Bulletin* 1
 namespace FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps
 
 open Real Set Filter Chemlib.Dynamics
+open Chemlib.EnvironmentalAndGeochemistry
 open scoped Topology
 
 noncomputable section

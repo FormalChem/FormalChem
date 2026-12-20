@@ -43,7 +43,7 @@ namespace FormalChem.Composition.PassiveNetworks
 
 noncomputable section
 
-open Matrix
+open Matrix Chemlib.Composition
 open scoped Matrix
 open SignalFlowGraphs (Signal)
 

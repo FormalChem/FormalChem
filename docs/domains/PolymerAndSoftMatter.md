@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:PolymerAndSoftMatter:begin -->
-17 proved entries; 433 kernel-verified theorems in the `PolymerAndSoftMatter` namespace.
+16 proved entries; 402 kernel-verified theorems in the `PolymerAndSoftMatter` namespace.
 <!-- generated:domain-summary:PolymerAndSoftMatter:end -->
 
 <!-- generated:domain-table:PolymerAndSoftMatter:begin -->
@@ -19,7 +19,6 @@
 | `M5-W25-DLVOColloids` | `FormalChem/PolymerAndSoftMatter/DLVOColloids.lean` | 25 | 0 | Derjaguin-Landau-Verwey-Overbeek colloid stability |
 | `M5-W25-OnsagerNematic` | `FormalChem/PolymerAndSoftMatter/OnsagerNematic.lean` | 27 | 0 | Onsager theory of the isotropic-nematic transition |
 | `M5-W25-ManningCondensation` | `FormalChem/PolymerAndSoftMatter/ManningCondensation.lean` | 32 | 0 | Manning counterion condensation on polyelectrolytes |
-| `M5-W26-RouseDynamics` | `FormalChem/PolymerAndSoftMatter/RouseDynamics.lean` | 31 | 0 | Rouse model of unentangled polymer dynamics |
 | `M5-W27-RubberElasticity` | `FormalChem/PolymerAndSoftMatter/RubberElasticity.lean` | 28 | 0 | Affine network model of rubber elasticity |
 | `M5-W28-MarkHouwink` | `FormalChem/PolymerAndSoftMatter/MarkHouwink.lean` | 23 | 0 | Mark-Houwink intrinsic viscosity scaling |
 | `M5-W29-FloryExponent` | `FormalChem/PolymerAndSoftMatter/FloryExponent.lean` | 18 | 0 | Flory exponent from excluded-volume balance |

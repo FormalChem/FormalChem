@@ -1,5 +1,6 @@
 import Chemlib.Foundations.Premises
 import Chemlib.ChemicalEngineering.HenryLaw
+import Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 
 /-!
 # Absorptive gas–particle partitioning
@@ -25,6 +26,7 @@ namespace FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning
 open Chemlib.Foundations.Premises
 
 open Chemlib.ChemicalEngineering.HenryLaw Filter Set Topology
+open Chemlib.SurfaceAndCatalysis.LangmuirIsotherm
 noncomputable section
 
 /-- Observations and phase balances for one equilibrium state. -/
@@ -89,14 +91,14 @@ theorem partitionCoefficient_density_proportionality (m : ModelAssumptions) {rho
   ring
 
 /-- Fraction of the total solute associated with particles, as a function of Kp and TSP. -/
-def boundFraction (K tsp : ℝ) : ℝ := K * tsp / (1 + K * tsp)
+abbrev boundFraction (K tsp : ℝ) : ℝ := Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage K tsp
 
 variable {K tsp cg cp total R T f M gamma pL : ℝ}
 
 theorem fraction_of_mass_balance (hg : 0 < cg)
     (hTotal : total = cg + cp) (hPart : cp = K * tsp * cg) :
     cp / total = boundFraction K tsp := by
-  rw [hTotal, hPart, ← one_add_mul, mul_div_mul_right _ _ hg.ne', boundFraction]
+  rw [hTotal, hPart, ← one_add_mul, mul_div_mul_right _ _ hg.ne', boundFraction, coverage]
 
 /-- Combine the measured phase inventories with conservation in a single equilibrium state. -/
 theorem equilibrium_boundFraction (m : ModelAssumptions) (hTotal : total = m.cg + m.cp) :
@@ -106,17 +108,16 @@ theorem equilibrium_boundFraction (m : ModelAssumptions) (hTotal : total = m.cg 
   rw [← partitionCoefficient_eq_pankow m, partitionCoefficient]
   field_simp [hg.ne', m.tsp_pos.ne']
 
-theorem boundFraction_mem_Ioo (hK : 0 < K) (hs : 0 < tsp) : boundFraction K tsp ∈ Ioo 0 1 := by
-  unfold boundFraction
-  exact ⟨by positivity, (div_lt_one (by positivity)).2 (lt_one_add _)⟩
+theorem boundFraction_mem_Ioo (hK : 0 < K) (hs : 0 < tsp) : boundFraction K tsp ∈ Ioo 0 1 :=
+  ⟨coverage_pos hK hs, coverage_lt_one hK hs⟩
 
 theorem boundFraction_half_iff (hK : 0 < K) (hs : 0 < tsp) :
     boundFraction K tsp = 1 / 2 ↔ K * tsp = 1 := by
-  rw [boundFraction, div_eq_div_iff (by positivity) (by norm_num)]
+  rw [boundFraction, coverage, div_eq_div_iff (by positivity) (by norm_num)]
   constructor <;> intro h <;> linarith
 
 private theorem fraction_swap (a b : ℝ) : boundFraction a b = boundFraction b a := by
-  simp only [boundFraction, mul_comm a b]
+  simp only [boundFraction, coverage, mul_comm a b]
 
 theorem boundFraction_hasDerivAt_tsp (hK : 0 < K) (hs : 0 < tsp) :
     HasDerivAt (boundFraction K) (K / (1 + K * tsp) ^ 2) tsp ∧ 0 < K / (1 + K * tsp) ^ 2 := by
@@ -132,40 +133,23 @@ theorem boundFraction_hasDerivAt_coefficient (hK : 0 < K) (hs : 0 < tsp) :
   rw [show (fun k => boundFraction k tsp) = boundFraction tsp from funext fun k => fraction_swap k tsp]
   exact boundFraction_hasDerivAt_tsp hs hK
 
-private theorem increasing_of_positive_slope {g : ℝ → ℝ}
-    (h : ∀ x, 0 < x → ∃ d, HasDerivAt g d x ∧ 0 < d) : StrictMonoOn g (Ioi 0) := by
-  apply strictMonoOn_of_deriv_pos (convex_Ioi 0)
-  · intro x hx
-    obtain ⟨_, hd, _⟩ := h x hx
-    exact hd.continuousAt.continuousWithinAt
-  · intro x hx
-    obtain ⟨_, hd, hpos⟩ := h x (interior_subset hx)
-    rwa [hd.deriv]
-
 theorem boundFraction_strictMonoOn_tsp (hK : 0 < K) : StrictMonoOn (boundFraction K) (Ioi 0) :=
-  increasing_of_positive_slope fun _ hs => ⟨_, boundFraction_hasDerivAt_tsp hK hs⟩
+  coverage_strictMonoOn hK
 
 theorem boundFraction_strictMonoOn_coefficient (hs : 0 < tsp) :
-    StrictMonoOn (fun k => boundFraction k tsp) (Ioi 0) :=
-  increasing_of_positive_slope fun _ hK => ⟨_, boundFraction_hasDerivAt_coefficient hK hs⟩
+    StrictMonoOn (fun k => boundFraction k tsp) (Ioi 0) := by
+  rw [show (fun k => boundFraction k tsp) = boundFraction tsp from funext fun k => fraction_swap k tsp]
+  exact coverage_strictMonoOn hs
 
 private theorem fraction_continuousAt_zero (K : ℝ) : ContinuousAt (boundFraction K) 0 := by
-  unfold boundFraction
+  unfold boundFraction coverage
   fun_prop (disch := norm_num)
 
 theorem boundFraction_tendsto_tsp_zero (K : ℝ) : Tendsto (boundFraction K) (𝓝[>] 0) (𝓝 0) := by
   simpa [boundFraction] using (fraction_continuousAt_zero K).tendsto.mono_left nhdsWithin_le_nhds
 
-theorem boundFraction_tendsto_tsp_atTop (hK : 0 < K) : Tendsto (boundFraction K) atTop (𝓝 1) := by
-  have hd : Tendsto (fun s : ℝ => 1 + K * s) atTop atTop :=
-    tendsto_atTop_add_const_left _ _ (tendsto_id.const_mul_atTop hK)
-  have h := (tendsto_inv_atTop_zero.comp hd).const_sub 1
-  rw [sub_zero] at h
-  apply h.congr'
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with s hs
-  change 1 - (1 + K * s)⁻¹ = K * s / (1 + K * s)
-  field_simp [show 1 + K * s ≠ 0 by positivity]
-  ring
+theorem boundFraction_tendsto_tsp_atTop (hK : 0 < K) : Tendsto (boundFraction K) atTop (𝓝 1) :=
+  coverage_tendsto_one hK
 
 /-- Substitute the equilibrium coefficient into the mass-balance fraction. -/
 def particleFraction (R T f M gamma pL tsp : ℝ) : ℝ :=

@@ -1,4 +1,4 @@
-import FormalChem.Composition.SignalFlowGraphs
+import Chemlib.Composition.SignalFlowGraphs
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Free
 
@@ -27,6 +27,7 @@ namespace FormalChem.Composition.GraphicalLinearAlgebra
 
 noncomputable section
 
+open Chemlib.Composition
 open SignalFlowGraphs
 open scoped Matrix
 

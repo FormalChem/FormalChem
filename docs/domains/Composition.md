@@ -3,13 +3,12 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Composition:begin -->
-15 proved entries; 392 kernel-verified theorems in the `Composition` namespace.
+14 proved entries; 353 kernel-verified theorems in the `Composition` namespace.
 <!-- generated:domain-summary:Composition:end -->
 
 <!-- generated:domain-table:Composition:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
-| `M5-W20-SignalFlowGraphs` | `FormalChem/Composition/SignalFlowGraphs.lean` | 39 | 0 | Signal flow graphs and the categories-in-control framework |
 | `M5-W22-DecoratedCospans` | `FormalChem/Composition/DecoratedCospans.lean` | 17 | 0 | Decorated cospans as a syntax for open systems |
 | `M5-W27-HypergraphCategory` | `FormalChem/Composition/HypergraphCategory.lean` | 11 | 0 | Hypergraph categories and Frobenius interconnection |
 | `M5-W27-GraphicalLinearAlgebra` | `FormalChem/Composition/GraphicalLinearAlgebra.lean` | 37 | 0 | Graphical linear algebra and interacting Hopf algebras |

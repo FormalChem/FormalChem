@@ -1139,15 +1139,6 @@ entries:
     - Single isolated spin with an isotropic scalar shielding constant smaller than one and a positive gyromagnetic ratio.
     - No tensor structure, spin-spin coupling or relaxation term is present in the model.
     - The Lamb diamagnetic reading is a positive-weight shell sum over an electron density rather than a computed shielding tensor.
-  M4-W5-DarcyFlow:
-    record_id: SA-M4-W5-DarcyFlow-v3
-    derivation_depth: L2_reduced_derivation
-    primary_theorem: FormalChem.EnvironmentalAndGeochemistry.DarcyFlow.darcy_of_hagenPoiseuille
-    rationale: Summing pore-scale laminar Hagen–Poiseuille tube flows over a parallel capillary bundle derives macroscopic Darcy hydraulic conductivity, discharge and seepage velocity, alongside affine steady head profiles and series/parallel bounds.
-    caveats:
-    - Darcy's law is restricted to steady, isothermal, single-phase laminar flow of an incompressible fluid with constant density and viscosity through a homogeneous isotropic saturated medium; turbulent, unsaturated, transient-head, and reactive-transport regimes are excluded.
-    - The series and parallel equivalent conductivities are one-dimensional averages for two ideal layers that neglect cross-layer flow near interfaces, and seepage velocity is taken as the mean pore velocity q/θ.
-    - The microscopic conductivity derivation assumes identical straight parallel cylindrical pores governed by Hagen–Poiseuille flow at low Reynolds number.
   M4-W5-Gershgorin:
     record_id: SA-M4-W5-Gershgorin-v2
     derivation_depth: L0_mathematical_foundation
@@ -1453,15 +1444,6 @@ entries:
     primary_theorem: FormalChem.Structure.PointGroupOperations.det_rotation
     rationale: Rodrigues rotations, reflections and inversion are verified to be orthogonal, and their determinants, traces and composition rules are computed algebraically.
     caveats: []
-  M5-W20-ContaminantTransport:
-    record_id: SA-M5-W20-ContaminantTransport-v3
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.EnvironmentalAndGeochemistry.ContaminantTransport.retardedADE_of_massBalance
-    rationale: Conserving aqueous plus sorbed mass with instantaneous linear equilibrium reduces the advective–dispersive balance to a retarded equation with retardation at least one, whose step solution gives the front velocity and the arrival time.
-    caveats:
-    - Transport is one-dimensional in a saturated homogeneous medium with constant porosity, Darcy discharge, and hydrodynamic dispersion; transient flow, multidimensional flow, and spatial heterogeneity are excluded.
-    - Sorption is linear, instantaneous, and at equilibrium with a single constant distribution coefficient; conservative transport excludes rate-limited or nonlinear sorption, decay, and biodegradation.
-    - The analytical front assumes an infinite medium with an initial concentration step, and arrival time denotes passage of the half-concentration midpoint C0/2 rather than first breakthrough.
   M5-W20-EinsteinSolid:
     record_id: SA-M5-W20-EinsteinSolid-v2
     derivation_depth: L3_first_principles
@@ -1506,15 +1488,6 @@ entries:
     primary_theorem: FormalChem.PolymerAndSoftMatter.RadiusOfGyration.gaussianRadiusSq_eq
     rationale: The finite-configuration pair identity and the Gaussian contour kernel give the squared radius of gyration, its scaling and the discrete freely jointed average.
     caveats: []
-  M5-W20-SignalFlowGraphs:
-    record_id: SA-M5-W20-SignalFlowGraphs-v1
-    derivation_depth: L0_mathematical_foundation
-    primary_theorem: FormalChem.Composition.SignalFlowGraphs.eval_transfer
-    rationale: Linear relations over a field are composed, tensored and fed back to form a symmetric monoidal structure, and the transfer matrix of a signal flow diagram is extracted by eliminating the cut wires under an invertibility hypothesis.
-    caveats:
-    - Port banks are finite and ordered and every generator is linear over the same field; the wire order is that of Fin.append.
-    - Transfer-matrix extraction requires the internal pivot to be a unit, so loops that are not solvable in this sense are excluded.
-    - Relations allow arbitrary loops, so the framework is a semantics for diagrams rather than a stability analysis.
   M5-W20-SolidStateDiffusion:
     record_id: SA-M5-W20-SolidStateDiffusion-v3
     derivation_depth: L2_reduced_derivation
@@ -2084,20 +2057,6 @@ entries:
     - Binary mixture of constant relative volatility under constant molar overflow.
     - A single saturated-liquid feed, whose operating-line intersection is the equilibrium pinch at minimum reflux.
     - The graphical recursion counts the first equilibrium contact as stage one and resolves only whole stages.
-  M5-W26-MeanFieldMagnetization:
-    record_id: SA-M5-W26-MeanFieldMagnetization-v1
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.StatisticalMechanics.MeanFieldMagnetization.lattice_phase_diagram
-    rationale: The Bragg-Williams free energy and its self-consistency stationarity give the mean-field order parameter, its critical temperature and the susceptibility amplitudes on both branches.
-    caveats: []
-  M5-W26-RouseDynamics:
-    record_id: SA-M5-W26-RouseDynamics-v3
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.PolymerAndSoftMatter.RouseDynamics.discrete_terminal_moduli
-    rationale: Connectivity eigenmodes and modal relaxation times give the stress relaxation sum and the terminal storage and loss exponents of the finite free-draining chain.
-    caveats:
-    - Free-draining Gaussian chain with N beads, free ends, and independent local friction, with terminal exponents 2 and 1 for the finite chain.
-    - Replacing the mode sum by a continuum integral on (0, infinity) gives exponent 1/2 for both moduli and represents only the intermediate window between the longest and microscopic relaxation rates.
   M5-W27-DebyeModel:
     record_id: SA-M5-W27-DebyeModel-v2
     derivation_depth: L3_first_principles

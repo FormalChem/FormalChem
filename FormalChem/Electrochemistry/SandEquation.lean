@@ -24,7 +24,7 @@ namespace FormalChem.Electrochemistry.SandEquation
 
 open Filter Real Set
 open scoped Topology
-open FormalChem.EnvironmentalAndGeochemistry.ContaminantTransport
+open Chemlib.EnvironmentalAndGeochemistry.ContaminantTransport
   (erfc erfc_zero erfc_hasDerivAt erfc_tendsto_atTop)
 
 noncomputable section
