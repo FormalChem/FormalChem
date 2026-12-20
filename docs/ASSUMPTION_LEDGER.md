@@ -630,6 +630,6 @@ The 26 active `FormalChem` structures inheriting directly or transitively from t
 
 - `formalization.yaml` remains the single machine-readable source for declarations; this ledger cites it and never duplicates its data as an independent source.
 - Regenerating the tables is a read-only operation: re-run the extraction protocol of §1.5 and compare the structure count, the per-domain field totals and the module set. Any difference is a change in the premise surface and must be reviewed as such.
-- Adding a structure requires an entry here before the module is registered in a domain: an unnamed or unrecorded premise cannot be audited.
+- Adding a structure requires an entry here before the module is registered in a domain: an unnamed or unrecorded premise cannot be audited. Declare a new premise structure only when substantive theorems consume it directly, downstream modules depend on it, or it packages coupled physical/regularity constraints; for simple scalar positivity (`0 < x`), state hypotheses directly in theorem types or reuse `Chemlib.Foundations.Premises` without adding a forwarding `modelAssumptions_bridge` wrapper.
 - Changing a Tier-2 premise requires updating three cells — `Applicability`, `Registered module declarations`, `Falsification` — in the same change.
 - Tier-3 entries whose gap is closed move to Tier 2 and record the new derivation in the audit table.
