@@ -3706,15 +3706,18 @@ entries:
       the model.
     - All statements are simple-graph identities and carry no thermochemical calibration.
   M5-W38-HammettMicroscopic:
-    record_id: SA-M5-W38-HammettMicroscopic-v1
+    record_id: SA-M5-W38-HammettMicroscopic-v2
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.OrganicAndInorganic.HammettMicroscopic.hammett_of_electrostatic_perturbation
     rationale: The Hammett relation is derived by linearising the electrostatic barrier response of a reaction series about
       zero substituent constant, with the global form requiring a constant sensitivity.
     caveats:
-    - Barrier response linearised in the electrostatic perturbation, with a constant substituent sensitivity.
-    - The global Hammett relation additionally needs the slope to be constant across the series.
-    - Entropic and solvation contributions are absorbed into the reference constant.
+    - hasDerivAt_log10_seriesRate_zero gives only the local first derivative of log10(k/k0) at sigma = 0, with nonlinear phi
+      and E_mol entering only through their derivatives at that point.
+    - The global identities in hammett_of_electrostatic_perturbation and its SI specialization require constant derivatives
+      (affine response) of phi and E_mol on all of R.
+    - 'Entropy and solvation changes are not modeled separately: sigma-independent contributions are folded into the Arrhenius
+      prefactor A and reference rate; the SI theorem fixes N_A, R, and k_B to exact 2019 SI constants via Chemlib.Foundations.UnitsBridge.'
   M5-W38-HopfBifurcation:
     record_id: SA-M5-W38-HopfBifurcation-v3
     derivation_depth: L3_first_principles
@@ -3728,16 +3731,21 @@ entries:
     - Normal form computations use Cartesian coordinates with linear part (−ω y, ω x); center-manifold and suspension statements
       inherit the cutoff-flow hypotheses.
   M5-W38-MicroMacroBridges:
-    record_id: SA-M5-W38-MicroMacroBridges-v2
+    record_id: SA-M5-W38-MicroMacroBridges-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Composition.MicroMacroBridges.detailedBalance_of_stoichiometric_energies
     rationale: Boltzmann-weighted single-site occupancy and shared transition states are derived from microscopic energies,
       detailed balance is obtained from stoichiometric and Eyring-saddle energy assignments, and the Flory–Huggins lattice
       free energy is carried to the osmotic pressure and the infinite-dilution standard-state shift.
     caveats:
-    - Rates are Arrhenius forms with a shared transition state and stoichiometric site energies.
-    - The lattice free energy is treated in the thermodynamic (finite-lattice limit) sense for the osmotic pressure expansion.
-    - The standard-state shift is an infinite-dilution statement and does not cover concentrated solutions.
+    - The Arrhenius-to-Boltzmann Langmuir identity assumes first-order Arrhenius adsorption and desorption, the ideal-gas
+      chemical-potential relation mu = mu0 + (R*T)*log(p/p0), and the energy bookkeeping mu0 - eps = Ed - Ea.
+    - 'Channel detailed balance is taken at the complex-energy level: detailedBalance_of_stoichiometric_energies assumes channel
+      balance directly, detailedBalance_of_eyring_saddle specializes to Eyring rates with shared saddle energy, and detailedBalance_boltz_of_unitComplexes
+      requires single-species unit-multiplicity complexes.'
+    - The Flory-Huggins osmotic-pressure expansion uses the finite-lattice thermodynamic limit (k -> infinity) with osmoticPressure_taylor_remainder_bound
+      restricted to 0 <= c and vBar * c < 1, and the Henry-constant standard-state shift holds in the infinite-dilution limit
+      (phi -> 0+).
   M5-W38-PolanyiWigner:
     record_id: SA-M5-W38-PolanyiWigner-v1
     derivation_depth: L2_reduced_derivation
@@ -3769,21 +3777,19 @@ entries:
     - Longitudinal diffusion and mass-transfer coefficients are constant over the velocity range considered.
     - Stationary-phase heterogeneity enters only through the path-length variance, not through a resolved bed structure.
   M5-W39-DimensionalChains:
-    record_id: SA-M5-W39-DimensionalChains-v2
+    record_id: SA-M5-W39-DimensionalChains-v3
     derivation_depth: L1_constitutive
     primary_theorem: FormalChem.Foundations.DimensionalChains.arrhenius_ratio_298K_308K_50kJ_bounds
     rationale: Wraps five flagship scalar chemical laws (Arrhenius, Nernst, Langmuir, Henry, and Ideal Gas) in compile-time
       SI Quantity d types while keeping underlying Chemlib ℝ kernels intact, and proves six sharp numerical interval brackets
       directly from exact 2019 SI defining constants without floating-point trust.
     caveats:
-    - Quantity d tracks SI base-dimension exponents rather than unit prefixes such as kJ/mol or bar; callers must use coherent
-      SI magnitudes unless converting explicitly through UnitSystems, and unguarded wrappers inherit Lean x / 0 = 0 outside
-      ModelAssumptions.
-    - ModelAssumptions treats nElec as a continuous positive real and imposes no upper bound x <= 1 on Henry mole fraction;
-      the three new bridge theorems are definitional or dimensionless-unit compatibility equalities over delegated Chemlib
-      kernels.
-    - The six 2019 SI bounds are printed-precision mathematical enclosures (with the Arrhenius ratio using a degree-8 Real.exp_bound
-      estimate) rather than measurement uncertainties, and inherit the idealization regimes of the wrapped Chemlib laws.
+    - Quantity d tracks SI base-dimension exponents only, not unit prefixes such as kJ/mol or bar; callers must supply coherent
+      SI magnitudes unless converting explicitly through UnitSystems, and unguarded wrappers inherit Lean totalized division
+      outside ModelAssumptions.
+    - ModelAssumptions treats nElec as a continuous positive real and imposes no upper bound x <= 1 on the Henry-law mole
+      fraction; wrapped laws inherit the idealization regimes of the corresponding Chemlib theorems.
+    - The six 2019 SI interval bounds are outward-rounded mathematical enclosures rather than experimental measurement uncertainties.
   M5-W39-MultiPointFalsification:
     record_id: SA-M5-W39-MultiPointFalsification-v2
     derivation_depth: L2_reduced_derivation
