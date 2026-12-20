@@ -1691,14 +1691,13 @@ entries:
     - Local Henry equilibrium at the interface and ideal-dilute activities in the liquid film.
     - Pressure and activity coordinates are converted at constant factors absorbed into the transport parameters.
   M5-W22-GasParticlePartitioning:
-    record_id: SA-M5-W22-GasParticlePartitioning-v2
+    record_id: SA-M5-W22-GasParticlePartitioning-v3
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.GasParticlePartitioning.partitionCoefficient_eq_pankow
     rationale: Modified Raoult's law for the absorbing organic liquid combined with the ideal-gas law and the particle mass balance gives the Pankow partitioning coefficient, its density form and the bound fraction with its parameter sensitivities.
     caveats:
-    - One nonreacting trace solute equilibrating between an ideal gas and a homogeneous organic liquid at fixed temperature.
-    - Surface adsorption is excluded and the liquid activity is gamma·x relative to the pure subcooled liquid.
-    - Sensitivities vary one parameter at a time in fixed units.
+    - Models equilibrium absorptive partitioning of a nonreacting trace solute between an ideal gas and a homogeneous organic liquid at fixed temperature, with surface adsorption excluded and liquid nonideality represented by a constant activity coefficient.
+    - The Pankow partition coefficient assumes homogeneous absorbing mass without particle size distributions, composition heterogeneity, or mass-transfer kinetics, and sensitivity theorems vary one parameter at a time.
   M5-W22-LotkaVolterra:
     record_id: SA-M5-W22-LotkaVolterra-v1
     derivation_depth: L2_reduced_derivation
@@ -2073,14 +2072,12 @@ entries:
     - Optical results assume a vacuum interface, normal incidence, unit relative permeability and collisionless carriers.
     - The Einstein relation uses local classical Boltzmann equilibrium with zero net particle flux.
   M5-W27-GraphicalLinearAlgebra:
-    record_id: SA-M5-W27-GraphicalLinearAlgebra-v1
+    record_id: SA-M5-W27-GraphicalLinearAlgebra-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Composition.GraphicalLinearAlgebra.complete
     rationale: The matrix presentation of the two Hopf PROPs is developed through span and cospan normal forms, the Hopf, Frobenius and mixed interaction laws are verified on circuits, and completeness is proved for the matrix semantics.
     caveats:
-    - Signals are finite ordered banks over a single field and every linear map is a matrix in the standard bases.
-    - Completeness is claimed for the matrix (span and cospan) presentation, not for an arbitrary circuit syntax.
-    - Converse means relational converse, including for noninvertible maps.
+    - Covers finite ordered signal banks and linear relations over an arbitrary field; soundness and completeness apply to the matrix presentation of graphical linear algebra, while nonlinear diagrams and algorithmic complexity are outside scope.
   M5-W27-HypergraphCategory:
     record_id: SA-M5-W27-HypergraphCategory-v1
     derivation_depth: L0_mathematical_foundation
@@ -2280,11 +2277,13 @@ entries:
     rationale: An Arrhenius dissolution rate multiplied by runoff and a direct CO₂ factor couples to a logarithmic climate law, and the resulting steady-state quadratic with a Lyapunov descent gives a unique physical equilibrium and global convergence of the carbon–climate dynamics.
     caveats: []
   M5-W29-StreeterPhelps:
-    record_id: SA-M5-W29-StreeterPhelps-v3
+    record_id: SA-M5-W29-StreeterPhelps-v4
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.EnvironmentalAndGeochemistry.StreeterPhelps.deficit_distinct
     rationale: First-order BOD oxidation and first-order reaeration give coupled linear balances whose explicit oxygen-deficit solution, including the equal-rate limit, yields the travel-time profile, the critical sag and its parameter sensitivities.
-    caveats: []
+    caveats:
+    - Models a fully mixed plug-flow parcel at constant positive velocity with no longitudinal dispersion and constant first-order deoxygenation and reaeration rates; photosynthesis, sediment oxygen demand, downstream inputs, and temperature-dependent rates are excluded.
+    - Interior critical-sag time, peak deficit, and sensitivity theorems assume the rising-deficit regime a*z < d*l, while monotone recovery covers d*l <= a*z.
   M5-W29-SurfaceComplexation:
     record_id: SA-M5-W29-SurfaceComplexation-v2
     derivation_depth: L2_reduced_derivation
@@ -2498,11 +2497,13 @@ entries:
     - Existence, attainment and differentiability of the constrained search are separate hypotheses, and degenerate kinetic minimisers need not give strict correlation inequalities.
     - The exchange kernel uses a single same-spin block; unrestricted exchange sums such blocks.
   M5-W33-CottrellResponse:
-    record_id: SA-M5-W33-CottrellResponse-v4
+    record_id: SA-M5-W33-CottrellResponse-v5
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.CottrellResponse.cottrell_current
     rationale: The planar potential-step diffusion problem is solved as an error-function profile with zero surface concentration and bulk far-field value, and its surface flux gives the Cottrell current with inverse-square-root time decay, its integrated charge and the Faraday identity.
-    caveats: []
+    caveats:
+    - Models an instantaneous diffusion-limited potential step clamping surface concentration to zero on a planar semi-infinite electrode with constant diffusivity and one electroactive species; finite kinetics, charging, migration, convection, and finite-domain effects are excluded.
+    - The inverse-square-root current divergence as t -> 0+ is an integrable short-time idealization, and the initial trace applies at strictly positive distance with a discontinuity at the space-time corner.
   M5-W33-DebyeHeatCapacity:
     record_id: SA-M5-W33-DebyeHeatCapacity-v2
     derivation_depth: L3_first_principles
@@ -2518,21 +2519,21 @@ entries:
     - Homogeneous neutral network swelling isotropically in pure solvent with additive polymer and solvent volumes, excluding ionic and polydispersity effects.
     - Uniqueness of equilibrium swelling requires an interaction parameter chi of at most 1/2.
   M5-W33-LandauTheory:
-    record_id: SA-M5-W33-LandauTheory-v2
+    record_id: SA-M5-W33-LandauTheory-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.LandauTheory.weiss_equilibrium_heatCapacity_jump
     rationale: Fourth-order Taylor expansion of the microscopic Weiss mean-field log-cosh free energy derives the Landau critical coefficients, scaling amplitudes and exact unapproximated heat-capacity jump 3k/2 across the transition.
     caveats:
-    - The Landau quartic polynomial is the local Taylor truncation of the Weiss mean-field log-cosh free energy in a uniform field, so critical fluctuations and higher-order field corrections are omitted.
-    - The Weiss model assumes a single scalar order parameter and exchange K = k T_c, with positive quartic coefficient.
+    - Models continuous second-order phase transitions with a scalar real order parameter and a quartic Landau expansion (constant positive quartic term and linear temperature dependence of the quadratic term), excluding sixth-order terms, first-order transitions, and spatial fluctuations.
+    - The reference free energy is constant, so entropy and heat capacity represent only the ordering contribution and the heat-capacity jump is formulated via one-sided limits at the transition.
   M5-W33-ReptationDynamics:
-    record_id: SA-M5-W33-ReptationDynamics-v3
+    record_id: SA-M5-W33-ReptationDynamics-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.PolymerAndSoftMatter.ReptationDynamics.scaling_renewal_cubic
     rationale: A Gaussian chain confined to a fixed primitive path is combined with a first-Dirichlet tube renewal time, giving the cubic-in-N renewal, viscosity and diffusion scalings.
     caveats:
-    - Monodisperse Gaussian chain reptating along a fixed primitive path with additive friction, excluding constraint release and contour-length fluctuations.
-    - The two tube-renewal conventions differ by the exact prefactor pi^2 / (6 Z) versus 1 / (3 Z).
+    - Models a monodisperse Gaussian chain reptating in a fixed tube with additive friction and absorbing ends; constraint release, tube dilation, and polydispersity are excluded.
+    - Center-of-mass diffusivity treats tube renewal as one 3D random-walk step whose prefactor depends on the renewal-time convention (first Dirichlet mode versus mean-square crossing time), and the finite-Z contour-length slope applies to the specified phenomenological correction with Z > c^2.
   M5-W33-RotatingDisk:
     record_id: SA-M5-W33-RotatingDisk-v3
     derivation_depth: L3_first_principles
@@ -2558,13 +2559,13 @@ entries:
     - Components with equal volatilities are grouped, and no volatility lies between the heavy and light keys.
     - Distillate fractions are nonnegative and sum to one, so the second Underwood equation is evaluated at an active key interval.
   M5-W33-ZimmDynamics:
-    record_id: SA-M5-W33-ZimmDynamics-v3
+    record_id: SA-M5-W33-ZimmDynamics-v4
     derivation_depth: L2_reduced_derivation
     primary_theorem: FormalChem.PolymerAndSoftMatter.ZimmDynamics.kirkwood_formula
     rationale: Preaveraging the Oseen mobility gives the Kirkwood diffusivity and its radius decomposition, and the normal-mode approximation then yields the mode spectrum and Mark-Houwink scaling.
     caveats:
-    - Preaveraged Oseen pair mobility with isotropic equilibrium averaging and independent uniform orientations in the dilute single-chain limit without entanglement or concentration effects.
-    - The normal-mode approximation treats a cosine mode as a collectively moving subchain without asserting simultaneous diagonalization of finite Oseen and connectivity matrices.
+    - Uses preaveraged isotropic Oseen mobility and continuum cosine-mode scaling approximations rather than exact simultaneous diagonalization of finite hydrodynamic and connectivity matrices.
+    - Models a single dilute unentangled chain with independent equally weighted Maxwell stress modes decaying at twice the coordinate rate; Kirkwood diffusivity is the short-time coefficient including self friction, and infinite-mode integrated results require nu > 1/3.
   M5-W34-CoulsonFormula:
     record_id: SA-M5-W34-CoulsonFormula-v2
     derivation_depth: L3_first_principles
@@ -2578,17 +2579,21 @@ entries:
     rationale: The Gibbs composition differential with stoichiometric species rates gives the reaction affinity, and the entropy balance decomposes dissipation into affinity times extent rate.
     caveats: []
   M5-W34-LatticeGas:
-    record_id: SA-M5-W34-LatticeGas-v2
+    record_id: SA-M5-W34-LatticeGas-v3
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.StatisticalMechanics.LatticeGas.partition_correspondence
     rationale: Mapping occupied sites to Ising spins turns the lattice-gas Hamiltonian into the Ising one, giving the partition, coverage, Langmuir limit and Weiss/Frumkin condensation.
-    caveats: []
+    caveats:
+    - Finite-graph lattice-gas/Ising partition, coverage, and noninteracting Langmuir identities are exact, whereas the attractive coexistence pressure jump and discontinuous isotherm belong to the homogeneous Weiss mean-field variational model rather than an exact finite-lattice phase transition.
+    - Assumes single site occupancy, pairwise nearest-neighbour attraction, and a grand-canonical ideal reservoir; spatial fluctuations, inhomogeneity, and longer-range interactions are excluded.
   M5-W34-MarkovComposition:
-    record_id: SA-M5-W34-MarkovComposition-v1
+    record_id: SA-M5-W34-MarkovComposition-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Composition.MarkovComposition.blackBox_serial
     rationale: Open Markov processes with finite apexes and zero-row-sum generators are composed serially and in parallel, with the resulting actions, steady states, detailed balance and black-boxed boundary relations proved functorial.
-    caveats: []
+    caveats:
+    - Models finite-state time-independent real continuous-time generators whose open-system semantics records steady-state boundary populations and signed currents as a linear relation rather than transient evolution.
+    - Reversibility and dissipation results require an explicitly supplied strictly positive reference weight satisfying pairwise detailed balance; probability normalization, nonnegativity, and irreducibility are not imposed.
   M5-W34-MatchingPolynomial:
     record_id: SA-M5-W34-MatchingPolynomial-v1
     derivation_depth: L0_mathematical_foundation
@@ -2596,14 +2601,13 @@ entries:
     rationale: Matching counts of edge subsets define the acyclic polynomial, which is shown to equal the adjacency characteristic polynomial exactly for acyclic graphs.
     caveats: []
   M5-W34-PassiveNetworks:
-    record_id: SA-M5-W34-PassiveNetworks-v1
+    record_id: SA-M5-W34-PassiveNetworks-v2
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Composition.PassiveNetworks.Network.kcl_iff_minimizes
     rationale: 'Weighted incidence and Dirichlet-form theory of finite resistive networks: power nonnegativity, the Green identity, KCL as a variational minimum, boundary-current uniqueness, reciprocity and passivity, together with the complex behaviour of RL graphs.'
     caveats:
-    - Finite real port banks with an oriented weighted incidence matrix; zero conductances, parallel edges and floating internal components are allowed.
-    - Internal potentials may be nonunique while boundary currents are unique, so only the terminal relation is claimed.
-    - The complex extension retains full RMS phasors including reactive currents in ideal inductors, and the minimum-power principle is asserted for purely resistive graphs.
+    - Models finite linear time-invariant resistive or positive-semidefinite Gram networks and single-frequency sinusoidal steady-state series RL networks using RMS phasors; capacitors, nonlinear/time-varying elements, and transient or broadband response are outside scope.
+    - Internal potentials may be nonunique on floating internal components while boundary currents stay unique; the 1-Lipschitz Dirichlet contraction holds for real resistive networks and is explicitly shown to fail for feasible single-frequency AC states.
   M5-W34-RuleSchemes:
     record_id: SA-M5-W34-RuleSchemes-v1
     derivation_depth: L0_mathematical_foundation
@@ -2716,13 +2720,13 @@ entries:
     caveats:
     - Six statement fingerprints changed solely because IsPeriodicOrbit now resolves to Chemlib.Dynamics.BendixsonDulac.IsPeriodicOrbit, a 1:1 upstream promotion of the retired local structure; the module source blob is unchanged.
   M5-W37-SandEquation:
-    record_id: SA-M5-W37-SandEquation-v4
+    record_id: SA-M5-W37-SandEquation-v5
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.SandEquation.sand_product_independent
     rationale: Constant-current chronopotentiometry on the half-line is solved in closed form, and the first zero of the surface concentration gives the Sand transition time, whose product with the square root of the current density is independent of the imposed current.
     caveats:
-    - The model assumes semi-infinite one-dimensional planar Fickian diffusion of a single electroactive species with constant diffusivity under a constant current density; migration, convection, double-layer charging, homogeneous reactions, finite-domain confinement, and secondary electrode processes are excluded.
-    - The physical single-species diffusion regime ends at the transition time (first zero of surface concentration); negative concentrations beyond it are only mathematical continuation.
+    - Models constant-current chronopotentiometry with semi-infinite one-dimensional planar Fickian diffusion of a single electroactive species at constant diffusivity; migration, convection, double-layer charging, homogeneous reactions, finite-domain confinement, and secondary processes are excluded.
+    - Physical single-species validity ends at the Sand transition time where surface concentration vanishes uniquely; negative surface concentrations afterward are only the analytical continuation.
   M5-W37-ThomasFermi:
     record_id: SA-M5-W37-ThomasFermi-v1
     derivation_depth: L3_first_principles
