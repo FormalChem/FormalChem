@@ -1,5 +1,5 @@
 import FormalChem.MaterialsAndSolidState.DebyeHeatCapacity
-import FormalChem.Thermodynamics.HeatCapacityRelations
+import Chemlib.Thermodynamics.HeatCapacityRelations
 
 /-!
 # Quasi-harmonic Grüneisen thermal expansion
@@ -390,9 +390,9 @@ end Debye
 
 section Helmholtz
 
-open Chemlib.Thermodynamics FormalChem.Thermodynamics
+open Chemlib.Thermodynamics
 open MaxwellRelations (Field State pressure firstPartial_eq_deriv secondPartial_eq_deriv)
-open HeatCapacityRelations (cv cp toTP VolumeBranch)
+open Chemlib.Thermodynamics.HeatCapacityRelations (cv cp toTP VolumeBranch)
 
 /-- Static and vibrational contributions to the same Helmholtz potential. -/
 def totalHelmholtz (U₀ g θ : ℝ → ℝ) (x : State) : ℝ :=
@@ -402,7 +402,7 @@ variable {U₀ g θ : ℝ → ℝ} {v : Field} {x : State}
 
 local notation "F" => totalHelmholtz U₀ g θ
 local notation "B" => bulkModulus (pressure F) (Prod.fst x) (Prod.snd x)
-local notation "α" => HeatCapacityRelations.expansion F v x
+local notation "α" => Chemlib.Thermodynamics.HeatCapacityRelations.expansion F v x
 local notation "γ" => gruneisen θ (Prod.snd x)
 
 private theorem pressure_differentiable (hF : ContDiffAt ℝ 2 F x) :
@@ -411,29 +411,29 @@ private theorem pressure_differentiable (hF : ContDiffAt ℝ 2 F x) :
     (hF.fderiv_right (m := 1) (by decide)).differentiableAt_one).neg
 
 private theorem total_compressibility (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F v x) :
-    HeatCapacityRelations.isothermalCompressibility F v x = 1 / B := by
-  rw [HeatCapacityRelations.isothermalCompressibility_eq_inverse_slope hF c,
+    Chemlib.Thermodynamics.HeatCapacityRelations.isothermalCompressibility F v x = 1 / B := by
+  rw [Chemlib.Thermodynamics.HeatCapacityRelations.isothermalCompressibility_eq_inverse_slope hF c,
     secondPartial_eq_deriv _ _ (pressure_differentiable hF), bulkModulus]
   ring
 
 /-- At fixed volume the static energy has zero caloric derivative. -/
 private theorem vibrational_capacity (hF : ContDiffAt ℝ 2 F x) :
     HasDerivAt (fun t => internalEnergy g θ t x.2) (cv F x) x.1 := by
-  have hs : DifferentiableAt ℝ (HeatCapacityRelations.entropy F) x :=
+  have hs : DifferentiableAt ℝ (Chemlib.Thermodynamics.HeatCapacityRelations.entropy F) x :=
     (((ContinuousLinearMap.apply ℝ ℝ (1, 0)).differentiableAt).comp x
       (hF.fderiv_right (m := 1) (by decide)).differentiableAt_one).neg
   have he := (hF.differentiableAt (by decide)).add (differentiableAt_fst.mul hs)
-  change DifferentiableAt ℝ (HeatCapacityRelations.internalEnergy F) x at he
+  change DifferentiableAt ℝ (Chemlib.Thermodynamics.HeatCapacityRelations.internalEnergy F) x at he
   have hd := he.hasFDerivAt.comp_hasDerivAt (f := fun t => (t, x.2)) x.1
     ((hasDerivAt_id x.1).prodMk (hasDerivAt_const x.1 x.2))
-  rw [HeatCapacityRelations.cv_eq_internalEnergy_partial hF]
+  rw [Chemlib.Thermodynamics.HeatCapacityRelations.cv_eq_internalEnergy_partial hF]
   apply (hd.sub_const (U₀ x.2)).congr_of_eventuallyEq
   have hnear := (continuous_id.prodMk continuous_const).continuousAt
     (hF.eventually (by decide))
   filter_upwards [hnear] with t ht
   change ContDiffAt ℝ 2 F (t, x.2) at ht
-  change internalEnergy g θ t x.2 = HeatCapacityRelations.internalEnergy F (t, x.2) - U₀ x.2
-  simp only [HeatCapacityRelations.internalEnergy, HeatCapacityRelations.entropy, Pi.neg_apply,
+  change internalEnergy g θ t x.2 = Chemlib.Thermodynamics.HeatCapacityRelations.internalEnergy F (t, x.2) - U₀ x.2
+  simp only [Chemlib.Thermodynamics.HeatCapacityRelations.internalEnergy, Chemlib.Thermodynamics.HeatCapacityRelations.entropy, Pi.neg_apply,
     firstPartial_eq_deriv _ _ (ht.differentiableAt (by decide)), totalHelmholtz, internalEnergy,
     deriv_const_add]
   ring
@@ -466,7 +466,7 @@ theorem helmholtz_volumetric_formula (hF : ContDiffAt ℝ 2 F x) (c : VolumeBran
     rw [secondPartial_eq_deriv _ _ (ht.differentiableAt (by decide))]
     simp only [totalHelmholtz, thermalPressure, deriv_fun_add hU hvib, neg_add]
   have hα : α = expansion q x.1 := by
-    rw [HeatCapacityRelations.expansion, firstPartial_eq_deriv _ _ hv, expansion, hq]
+    rw [Chemlib.Thermodynamics.HeatCapacityRelations.expansion, firstPartial_eq_deriv _ _ hv, expansion, hq]
   rw [hα]
   have h := volumetric_formula (P := pressure F) (v := q)
     (by simpa only [hq] using pressure_differentiable hF) (hv.comp x.1 hline) hp
@@ -483,7 +483,7 @@ theorem helmholtz_capacity_difference (hF : ContDiffAt ℝ 2 F x) (c : VolumeBra
   have ha := helmholtz_volumetric_formula hF c hT hV hB hθ hU hd hg
   rw [ha]
   apply capacity_difference hB hV
-  rw [HeatCapacityRelations.mayer_identity hF c hV.ne', total_compressibility hF c, ha, div_div_eq_mul_div, div_one]
+  rw [Chemlib.Thermodynamics.HeatCapacityRelations.mayer_identity hF c hV.ne', total_compressibility hF c, ha, div_div_eq_mul_div, div_one]
   ring
 
 /-- In a stable state the derivative-defined heat capacity ratio is at least one. -/
@@ -495,16 +495,16 @@ theorem helmholtz_capacity_ratio (hF : ContDiffAt ℝ 2 F x) (c : VolumeBranch F
   constructor
   · apply (div_eq_iff hC.ne').2
     linarith only [helmholtz_capacity_difference hF c hT hV hB hθ hU hd hg]
-  · exact HeatCapacityRelations.one_le_heatCapacityRatio hF c hT hV hC
+  · exact Chemlib.Thermodynamics.HeatCapacityRelations.one_le_heatCapacityRatio hF c hT hV hC
       (total_compressibility hF c ▸ one_div_pos.mpr hB)
 
 end Helmholtz
 
 section QuadraticExample
 
-open Chemlib.Thermodynamics FormalChem.Thermodynamics
+open Chemlib.Thermodynamics
 open MaxwellRelations (Field State pressure secondPartial_eq_deriv)
-open HeatCapacityRelations (cp cv VolumeBranch)
+open Chemlib.Thermodynamics.HeatCapacityRelations (cp cv VolumeBranch)
 
 /-- For an inverse-volume scale and quadratic profile the isobar is
 `v(T,p) = T²/2 - p`. At unit temperature and volume both expansion and
@@ -513,7 +513,7 @@ theorem quadratic_helmholtz_example :
     let F := totalHelmholtz (fun w => w ^ 2 / 2) (fun y => -(y ^ 2 / 2)) (fun w => w⁻¹)
     let v : Field := fun z => z.1 ^ 2 / 2 - z.2
     let x : State := (1, 1)
-    VolumeBranch F v x ∧ HeatCapacityRelations.expansion F v x = 1 ∧ cv F x = 1 ∧
+    VolumeBranch F v x ∧ Chemlib.Thermodynamics.HeatCapacityRelations.expansion F v x = 1 ∧ cv F x = 1 ∧
       cp F v x - cv F x = 1 ∧ cp F v x / cv F x = 2 := by
   let U₀ := fun w : ℝ => w ^ 2 / 2
   let g := fun y : ℝ => -(y ^ 2 / 2)
@@ -583,17 +583,17 @@ theorem quadratic_helmholtz_example :
   have hBpos := hB.symm ▸ zero_lt_one
   have hγ : gruneisen θ x.2 = 1 := inverse_volume_example hV
   have ha := helmholtz_volumetric_formula hF.contDiffAt c hT hV hBpos hθ hU hdθ hg'
-  change HeatCapacityRelations.expansion F v x = volumetric (gruneisen θ x.2)
+  change Chemlib.Thermodynamics.HeatCapacityRelations.expansion F v x = volumetric (gruneisen θ x.2)
     (bulkModulus (pressure F) x.1 x.2) x.2 (cv F x) at ha
   rw [hγ, hB, hC] at ha
   norm_num [volumetric, x] at ha
   refine ⟨c, ha, hC, ?_, ?_⟩
   · calc
-      cp F v x - cv F x = gruneisen θ x.2 * HeatCapacityRelations.expansion F v x *
+      cp F v x - cv F x = gruneisen θ x.2 * Chemlib.Thermodynamics.HeatCapacityRelations.expansion F v x *
           x.1 * cv F x := helmholtz_capacity_difference hF.contDiffAt c hT hV hBpos hθ hU hdθ hg'
       _ = 1 := by rw [hγ, ha, hC]; norm_num [x]
   · calc
-      cp F v x / cv F x = 1 + gruneisen θ x.2 * HeatCapacityRelations.expansion F v x * x.1 :=
+      cp F v x / cv F x = 1 + gruneisen θ x.2 * Chemlib.Thermodynamics.HeatCapacityRelations.expansion F v x * x.1 :=
         (helmholtz_capacity_ratio hF.contDiffAt c hT hV hBpos (hC.symm ▸ zero_lt_one)
           hθ hU hdθ hg').1
       _ = 2 := by rw [hγ, ha]; norm_num [x]

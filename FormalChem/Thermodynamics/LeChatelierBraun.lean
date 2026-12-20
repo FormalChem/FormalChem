@@ -1,4 +1,4 @@
-import FormalChem.Thermodynamics.HeatCapacityRelations
+import Chemlib.Thermodynamics.HeatCapacityRelations
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
@@ -217,7 +217,7 @@ theorem two_coordinate_bounds {a b d : ℝ} (h : (responseMatrix a b d).PosDef) 
   · simpa [responseMatrix, scalarBlock, Ring.inverse_eq_inv, toBlocks₁₁] using
       congrFun (congrFun he 0) 0
 
-open Chemlib.Thermodynamics.MaxwellRelations HeatCapacityRelations Filter
+open Chemlib.Thermodynamics.MaxwellRelations Chemlib.Thermodynamics.HeatCapacityRelations Filter
 open scoped Topology
 
 variable {F v : Field} {x : State}

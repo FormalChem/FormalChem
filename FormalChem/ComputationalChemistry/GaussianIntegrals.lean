@@ -1,3 +1,4 @@
+import Chemlib.QuantumChemistry.GaussianIntegrals
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
@@ -50,27 +51,31 @@ namespace FormalChem.ComputationalChemistry.GaussianIntegrals
 
 noncomputable section
 open MeasureTheory Real Set Filter
+open Chemlib.QuantumChemistry.GaussianIntegrals (distanceSq reducedExponent boys_pos)
 open scoped BigOperators
 
 abbrev Point := Fin 3 → ℝ
 
-def separationSq (A B : Point) : ℝ := ∑ i, (A i - B i)^2
+abbrev separationSq (A B : Point) : ℝ :=
+  distanceSq A B
 
 def gaussian (a : ℝ) (A x : Point) : ℝ := exp (-a * separationSq x A)
 
 def productCenter (a b : ℝ) (A B : Point) : Point :=
   fun i => (a * A i + b * B i) / (a + b)
 
-def reduced (a b : ℝ) := a * b / (a + b)
+abbrev reduced (a b : ℝ) :=
+  reducedExponent a b
 
 def pairFactor (a b : ℝ) (A B : Point) := gaussian (reduced a b) A B
 
 def mass (p : ℝ) := (√(π / p)) ^ 3
 
-def boys (m : ℕ) (T : ℝ) := ∫ t in (0:ℝ)..1, t^(2*m) * exp (-T*t^2)
+abbrev boys (m : ℕ) (T : ℝ) :=
+  Chemlib.QuantumChemistry.GaussianIntegrals.boys m T
 
 @[fun_prop] private theorem sep_cont : Continuous fun z : Point × Point => separationSq z.1 z.2 := by
-  unfold separationSq
+  unfold separationSq distanceSq
   fun_prop
 
 private theorem sep_zero {x A : Point} (hx : x ≠ A) : 0 < separationSq x A := by
@@ -86,7 +91,7 @@ theorem productCenter_on_segment {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (A B : Po
 theorem gaussian_product {a b : ℝ} (hp : a+b ≠ 0) (A B x : Point) :
     gaussian a A x * gaussian b B x =
       pairFactor a b A B * gaussian (a+b) (productCenter a b A B) x := by
-  unfold pairFactor gaussian separationSq productCenter reduced
+  unfold pairFactor gaussian separationSq distanceSq productCenter reduced reducedExponent
   rw [← Real.exp_add, ← Real.exp_add]
   congr 1
   simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
@@ -96,7 +101,7 @@ theorem gaussian_product {a b : ℝ} (hp : a+b ≠ 0) (A B x : Point) :
   ring
 
 private theorem mass_eval (p : ℝ) (P : Point) : (∫ x, gaussian p P x) = mass p := by
-  simp only [gaussian, separationSq, Finset.mul_sum, Real.exp_sum]
+  simp only [gaussian, separationSq, distanceSq, Finset.mul_sum, Real.exp_sum]
   rw [integral_fintype_prod_volume_eq_prod (fun i (t : ℝ) => exp (-p*(t-P i)^2))]
   simp_rw [integral_sub_right_eq_self (fun t : ℝ => exp (-p*t^2)), integral_gaussian]
   simp [mass]
@@ -114,40 +119,19 @@ def moment (i j : ℕ) (a b A B : ℝ) :=
 
 private theorem cart_eq (n : Fin 3 → ℕ) (a : ℝ) (A x : Point) :
     cartesian n a A x = ∏ i, (x i - A i)^n i * exp (-a*(x i-A i)^2) := by
-  simp only [cartesian, gaussian, separationSq, Finset.mul_sum, Real.exp_sum, Finset.prod_mul_distrib]
+  simp only [cartesian, gaussian, separationSq, distanceSq, Finset.mul_sum, Real.exp_sum, Finset.prod_mul_distrib]
 
-theorem boys_zero (m : ℕ) : boys m 0 = 1 / (2*(m:ℝ)+1) := by
-  simp [boys, integral_pow]
+theorem boys_zero (m : ℕ) : boys m 0 = 1 / (2*(m:ℝ)+1) :=
+  Chemlib.QuantumChemistry.GaussianIntegrals.boys_zero m
 
 theorem boys_recurrence (m : ℕ) (T : ℝ) :
-    2*T*boys (m+1) T = (2*(m:ℝ)+1)*boys m T - exp (-T) := by
-  let g := fun (n : ℕ) (x : ℝ) => x^(2*n) * exp (-T*x^2)
-  have hg (n) : Continuous (g n) := by dsimp [g]; fun_prop
-  have hd (x : ℝ) : HasDerivAt (fun y : ℝ => y^(2*m+1) * exp (-T*y^2))
-      ((2*(m:ℝ)+1)*g m x - (2*T)*g (m+1) x) x := by
-    have he := (((hasDerivAt_id x).pow 2).const_mul (-T)).exp
-    convert ((hasDerivAt_pow (2*m+1) x).mul he) using 1
-    · rfl
-    · simp [g, pow_add, Nat.mul_add]; ring
-  have H := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := 1)
-    (fun x _ => hd x) (((continuous_const.mul (hg m)).sub
-      (continuous_const.mul (hg (m+1)))).intervalIntegrable ..)
-  rw [intervalIntegral.integral_sub (f := fun x => (2*(m:ℝ)+1)*g m x)
-    (g := fun x => (2*T)*g (m+1) x) ((continuous_const.mul (hg m)).intervalIntegrable ..)
-    ((continuous_const.mul (hg (m+1))).intervalIntegrable ..),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at H
-  simp only [one_pow, mul_one, one_mul, zero_pow (Nat.succ_ne_zero _), zero_mul, sub_zero] at H
-  change 2*T*(∫ x in 0..1, g (m+1) x) = (2*(m:ℝ)+1)*(∫ x in 0..1, g m x) - exp (-T)
-  linarith
+    2*T*boys (m+1) T = (2*(m:ℝ)+1)*boys m T - exp (-T) :=
+  Chemlib.QuantumChemistry.GaussianIntegrals.boys_recurrence m T
 
 theorem coulomb_laplace {s : ℝ} (hs : 0 < s) :
     (√s)⁻¹ = (2/√π) * ∫ u in Ioi (0:ℝ), exp (-s*u^2) := by
   rw [integral_gaussian_Ioi, Real.sqrt_div Real.pi_pos.le]
   field_simp
-
-private theorem boys_pos (m : ℕ) (T : ℝ) : 0 < boys m T := by
-  apply intervalIntegral.intervalIntegral_pos_of_pos_on (Continuous.intervalIntegrable (by fun_prop) ..)
-    (fun x hx => mul_pos (pow_pos hx.1 _) (exp_pos _)) zero_lt_one
 
 private def laplaceMass (p d u : ℝ) := exp (-(reduced p (u^2))*d) * mass (p+u^2)
 
@@ -184,14 +168,17 @@ private theorem laplaceMass_eval {p : ℝ} (hp : 0 < p) (d : ℝ) :
   have H := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi
     (fun x (_ : x ∈ Ioi 0) => (hd x).hasDerivWithinAt) hinj.injOn (fun t => exp (-(p*d)*t^2))
   rw [himg, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one] at H
-  simp only [boys, Nat.mul_zero, pow_zero, one_mul]
+  have hboys : boys 0 (p*d) = ∫ t in (0:ℝ)..1, exp (-(p*d)*t^2) := by
+    change (∫ t in (0:ℝ)..1, t^(2*0:ℕ) * exp (-(p*d)*t^2)) = _
+    simp
+  rw [hboys]
   rw [H, ← integral_const_mul]
   apply setIntegral_congr_fun measurableSet_Ioi
   intro u _
   simp only [laplaceMass, J, f, abs_of_pos (hpos u), smul_eq_mul, mass, Real.sqrt_div Real.pi_pos.le]
   have hu := Real.sq_sqrt (hq u).le
   have he : -(reduced p (u^2))*d = -(p*d)*(u/√(p+u^2))^2 := by
-    unfold reduced
+    unfold reduced reducedExponent
     rw [div_pow, hu]
     ring
   rw [he]
@@ -218,7 +205,7 @@ private theorem potential_eval {p : ℝ} (hp : 0 < p) (P C : Point) :
     rfl
   have hi : Integrable k (μ.prod volume) := by
     apply (integrable_prod_iff (Continuous.aestronglyMeasurable (by
-      dsimp [k, gaussian, separationSq]; fun_prop))).2
+      dsimp [k, gaussian, separationSq, distanceSq]; fun_prop))).2
     constructor
     · filter_upwards with u
       apply Integrable.of_integral_ne_zero
@@ -261,23 +248,23 @@ private theorem twoBody_eval {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (P Q : Point)
   have hshift (r y : Point) :
       k (r,y) = coulomb r 0 * (gaussian p (P-r) y * gaussian q Q y) := by
     have hs : separationSq (r+y) P = separationSq y (P-r) := by
-      unfold separationSq
+      unfold separationSq distanceSq
       apply Finset.sum_congr rfl
       intro i _
       simp only [Pi.add_apply, Pi.sub_apply]; ring
-    have hr : separationSq (r+y) y = separationSq r 0 := by simp [separationSq]
+    have hr : separationSq (r+y) y = separationSq r 0 := by simp [separationSq, distanceSq]
     simp only [k, twoBody, gaussian, coulomb, hs, hr]; ring
   have hi (r : Point) : (∫ y, k (r,y)) =
       mass (p+q) * (gaussian (reduced p q) (P-Q) r * coulomb r 0) := by
     simp_rw [hshift, integral_const_mul, overlap hp hq]
     have hs : separationSq Q (P-r) = separationSq r (P-Q) := by
-      unfold separationSq
+      unfold separationSq distanceSq
       apply Finset.sum_congr rfl
       intro i _
       simp only [Pi.sub_apply]; ring
     simp only [pairFactor, gaussian, hs]; ring
   have hmeas : Measurable (twoBody p q P Q) := by
-    unfold twoBody coulomb gaussian separationSq
+    unfold twoBody coulomb gaussian separationSq distanceSq
     fun_prop
   have hint : Integrable k (volume.prod volume) := by
     apply (integrable_prod_iff (f := k) ((hmeas.comp (by fun_prop : Measurable
@@ -318,7 +305,7 @@ theorem four_center_eri {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
   let P := productCenter a b A B
   let Q := productCenter c d C D
   have hs : separationSq 0 (P-Q) = separationSq P Q := by
-    unfold separationSq
+    unfold separationSq distanceSq
     apply Finset.sum_congr rfl
     intro i _
     simp only [Pi.zero_apply, Pi.sub_apply]; ring
@@ -429,7 +416,7 @@ private theorem tilt_shell {k : ℕ} {X : Type*} (x : Fin k → X → Point) (K 
     (a : Fin k → ℝ) (ha : ∀ j, 0 < a j) (A : Fin k → Point) (u : Source k) (z : X) :
     tilt (disp x A) (shellWeight x K a A) u z =
     sourceFactor a u * shellWeight x K a (shiftedCenter a A u) z := by
-  unfold tilt shellWeight gaussian sourceFactor disp shiftedCenter separationSq
+  unfold tilt shellWeight gaussian sourceFactor disp shiftedCenter separationSq distanceSq
   simp_rw [← Real.exp_sum]
   rw [Fintype.sum_prod_type]
   have he : (∑ j, -(a j) * ∑ i, (x j z i-A j i)^2) +
@@ -587,7 +574,7 @@ private theorem axis_pair_eval (r s : ℝ[X]) {a b : ℝ} (ha : 0 < a) (hb : 0 <
   let g := fun x : ℝ => q.eval x * exp (-(a+b)*x^2)
   have he (t : ℝ) : axisFunction r a A t * axisFunction s b B t = K*g (t-P) := by
     have h : -a*(t-A)^2 + -b*(t-B)^2 = -(reduced a b)*(B-A)^2 + -(a+b)*(t-P)^2 := by
-      dsimp [reduced,P]; field_simp [(add_pos ha hb).ne']; ring
+      dsimp [reduced, reducedExponent, P]; field_simp [(add_pos ha hb).ne']; ring
     have h' := congrArg Real.exp h
     simp only [Real.exp_add] at h'
     simp only [axisFunction, K, g, q, eval_mul, eval_comp, eval_add, eval_X, eval_C]

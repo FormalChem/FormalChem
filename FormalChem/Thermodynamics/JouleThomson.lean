@@ -1,5 +1,5 @@
 import Chemlib.Thermodynamics.MaxwellRelations
-import FormalChem.Thermodynamics.VanDerWaals
+import Chemlib.Thermodynamics.VanDerWaals
 
 /-!
 # Joule–Thomson throttling at fixed composition
@@ -17,8 +17,8 @@ Reference: M. W. Zemansky and R. H. Dittman, *Heat and Thermodynamics*,
 
 - **Premise structure**: `ModelAssumptions (G : Field) (θ : ℝ → ℝ) (lo hi H₀ : ℝ) : Prop` (no parent; 5 local fields: endpoint continuity `continuous : ContinuousOn θ (Icc lo hi)`, constant enthalpy `enthalpy_eq : ∀ p ∈ Icc lo hi, gibbsEnthalpy G (θ p, p) = H₀`, interior smoothness `smooth : ∀ p ∈ Ioo lo hi, ContDiffAt ℝ 2 G (θ p, p)`, interior differentiability `temperature_diff : ∀ p ∈ Ioo lo hi, DifferentiableAt ℝ θ p`, and nonzero interior isobaric heat capacity `capacity_ne : ∀ p ∈ Ioo lo hi, heatCapacity G (θ p, p) ≠ 0`, with `State = ℝ × ℝ` representing `(T, p)` in `(K, Pa)`, `G` and `gibbsEnthalpy` in `J` or `J·mol⁻¹`, `heatCapacity` in `J·K⁻¹` or `J·mol⁻¹·K⁻¹`, and `coefficient` in `K·Pa⁻¹`).
 - **Physical idealizations**: Models steady adiabatic throttling of a single-phase, fixed-composition fluid with negligible kinetic and potential energy changes as a regular isenthalp `T = θ(p)` in `(T, p)` Gibbs coordinates (`isenthalpic_slope`, `ModelAssumptions`), using `C²` smoothness of `G` to invoke Maxwell symmetry (`entropy_pressure_partial`, `enthalpy_pressure_partial`); fluid-specific theorems assume locally ideal-gas (`idealGas_responses`, `idealGas_throttling`), truncated second-virial (`virial_responses`, `virial_vanDerWaals_inversion`), or single-branch van der Waals (`vanDerWaals_inversion`) equations of state, excluding two-phase throttling and phase boundaries.
-- **Validity regime**: Applies on any regular single-phase pressure interval `[lo, hi]` with `heatCapacity ≠ 0`, strictly cooling on pressure drop when `lo < hi` and `0 < coefficient` on `(lo, hi)` (`pressureDrop_cools`) and strictly heating when `lo < hi` and `coefficient < 0` on `(lo, hi)` (`pressureDrop_heats`, whereas at `lo = hi` open-interval sign hypotheses hold vacuously with `θ lo = θ hi`); for a van der Waals fluid (`VanDerWaals.ModelAssumptions a b R`) on the physical branch `b < V` (dimensionless `b / V ∈ (0, 1)`), `inversionPressure` peaks uniquely at `V = 3 * b` with `p = a / (3 * b^2)` (`inversionPressure_maximum`), and given a critical-point proof `hc : VanDerWaals.IsCritical a b R Tc Vc` attains `9 * p_c` and `T = 3 * T_c` (`inversionPeak_critical_ratios`), while `inversionTemperature` stays strictly below its dilute upper limit `2 * a / (R * b) = 2 * T_B` (`inversionTemperature_lt_dilute_limit`, `inversionTemperature_dilute_limit`, `virial_boyle_iff`, `virial_vanDerWaals_inversion`).
-- **Failure modes**: Violating `capacity_ne` (`heatCapacity G z = 0`) makes `coefficient G z` collapse to `0` by division-by-zero totalization, so `isenthalpic_slope`, `inversion_iff` (which fails whenever `z.1 * ∂V/∂T ≠ V`), `virial_responses`, `virial_vanDerWaals_inversion`, `inversion_iff_pressure_partials`, `vanDerWaals_inversion`, `pressureDrop_cools`, and `pressureDrop_heats` no longer apply; losing `ContDiffAt ℝ 2 G` at a phase transition or critical singularity invalidates `entropy_pressure_partial`, `enthalpy_pressure_partial`, and `isenthalpic_slope`; breaking `continuous`, `enthalpy_eq`, or `temperature_diff` removes `pressureDrop_cools`, `pressureDrop_heats`, and `idealGas_throttling`; and violating `b < V` or `VanDerWaals.ModelAssumptions` breaks `vanDerWaals_inversion`, `inversionPressure_maximum`, `inversionPeak_critical_ratios`, and `inversionTemperature_lt_dilute_limit`.
+- **Validity regime**: Applies on any regular single-phase pressure interval `[lo, hi]` with `heatCapacity ≠ 0`, strictly cooling on pressure drop when `lo < hi` and `0 < coefficient` on `(lo, hi)` (`pressureDrop_cools`) and strictly heating when `lo < hi` and `coefficient < 0` on `(lo, hi)` (`pressureDrop_heats`, whereas at `lo = hi` open-interval sign hypotheses hold vacuously with `θ lo = θ hi`); for a van der Waals fluid (`Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R`) on the physical branch `b < V` (dimensionless `b / V ∈ (0, 1)`), `inversionPressure` peaks uniquely at `V = 3 * b` with `p = a / (3 * b^2)` (`inversionPressure_maximum`), and given a critical-point proof `hc : Chemlib.Thermodynamics.VanDerWaals.IsCritical a b R Tc Vc` attains `9 * p_c` and `T = 3 * T_c` (`inversionPeak_critical_ratios`), while `inversionTemperature` stays strictly below its dilute upper limit `2 * a / (R * b) = 2 * T_B` (`inversionTemperature_lt_dilute_limit`, `inversionTemperature_dilute_limit`, `virial_boyle_iff`, `virial_vanDerWaals_inversion`).
+- **Failure modes**: Violating `capacity_ne` (`heatCapacity G z = 0`) makes `coefficient G z` collapse to `0` by division-by-zero totalization, so `isenthalpic_slope`, `inversion_iff` (which fails whenever `z.1 * ∂V/∂T ≠ V`), `virial_responses`, `virial_vanDerWaals_inversion`, `inversion_iff_pressure_partials`, `vanDerWaals_inversion`, `pressureDrop_cools`, and `pressureDrop_heats` no longer apply; losing `ContDiffAt ℝ 2 G` at a phase transition or critical singularity invalidates `entropy_pressure_partial`, `enthalpy_pressure_partial`, and `isenthalpic_slope`; breaking `continuous`, `enthalpy_eq`, or `temperature_diff` removes `pressureDrop_cools`, `pressureDrop_heats`, and `idealGas_throttling`; and violating `b < V` or `Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions` breaks `vanDerWaals_inversion`, `inversionPressure_maximum`, `inversionPeak_critical_ratios`, and `inversionTemperature_lt_dilute_limit`.
 - **Regime-independent results**: `entropy_pressure_partial` and `enthalpy_pressure_partial` require only local `ContDiffAt ℝ 2 G z` (and `gibbsChart_enthalpy_response` requires only `ContDiffAt ℝ 2 U x` and `ChartAt (tp U) q x`), `inversion_iff` requires only `heatCapacity G z ≠ 0`, and `isenthalpic_slope`, `idealGas_responses`, `idealGas_thermal_expansion`, `virial_responses`, `virial_vanDerWaals_inversion`, `inversion_iff_pressure_partials`, and `vanDerWaals_inversion` are pointwise results independent of the interval record `ModelAssumptions`; moreover, `virial_boyle_iff` requires only `b ≠ 0`, `R ≠ 0`, `t ≠ 0`, and `inversionTemperature_dilute_limit` holds unconditionally for all real `a`, `b`, `R`.
 -/
 
@@ -300,25 +300,25 @@ def inversionPressure (a b V : ℝ) : ℝ := (a / b ^ 2) * (2 * b / V - 3 * (b /
 
 /-- Exact inversion locus on a physical, differentiable van der Waals branch. -/
 theorem vanDerWaals_inversion (hG : ContDiffAt ℝ 2 G z) (hc : heatCapacity G z ≠ 0)
-    {a b R : ℝ} (M : VanDerWaals.ModelAssumptions a b R) (hV : b < volume G z)
+    {a b R : ℝ} (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hV : b < volume G z)
     (heos : ∀ᶠ t in 𝓝 z.1, (z.2 + a / volume G (t, z.2) ^ 2) *
       (volume G (t, z.2) - b) = R * t) :
     coefficient G z = 0 ↔ z.1 = inversionTemperature a b R (volume G z) ∧
       z.2 = inversionPressure a b (volume G z) := by
   let V := volume G z
-  let P : Field := fun x => VanDerWaals.pressure a b R x.1 x.2
+  let P : Field := fun x => Chemlib.Thermodynamics.VanDerWaals.pressure a b R x.1 x.2
   have hv : V ≠ 0 := (M.excludedVolume_pos.trans hV).ne'
   have hd : V - b ≠ 0 := (sub_pos.mpr hV).ne'
   have hP : DifferentiableAt ℝ P (z.1, V) := by
-    dsimp only [P, VanDerWaals.pressure]
+    dsimp only [P, Chemlib.Thermodynamics.VanDerWaals.pressure]
     fun_prop (disch := first | exact hd | exact pow_ne_zero 2 hv)
   have hpt : firstPartial P (z.1, V) = R / (V - b) := by
     rw [firstPartial_eq_deriv _ _ hP]
-    simpa only [P, VanDerWaals.pressure, mul_one, id_eq] using
+    simpa only [P, Chemlib.Thermodynamics.VanDerWaals.pressure, mul_one, id_eq] using
       ((((hasDerivAt_id z.1).const_mul R).div_const (V - b)).sub_const (a / V ^ 2)).deriv
   have hpv : secondPartial P (z.1, V) = 2 * a / V ^ 3 - R * z.1 / (V - b) ^ 2 := by
     rw [secondPartial_eq_deriv _ _ hP]
-    exact (VanDerWaals.pressure_hasDerivAt M.excludedVolume_pos hV).deriv
+    exact (Chemlib.Thermodynamics.VanDerWaals.pressure_hasDerivAt M.excludedVolume_pos hV).deriv
   have hnv : firstPartial P (z.1, V) ≠ 0 := hpt ▸ div_ne_zero M.gasConstant_pos.ne' hd
   have hslice : ContinuousAt (fun t => volume G (t, z.2)) z.1 := by
     exact (partial_regular hG (0, 1)).continuousAt.comp
@@ -338,7 +338,7 @@ theorem vanDerWaals_inversion (hG : ContDiffAt ℝ 2 G z) (hc : heatCapacity G z
     constructor <;> intro he <;> linear_combination -he
   rw [ht]
   refine ⟨fun h => ⟨h, ?_⟩, And.left⟩
-  have hp : VanDerWaals.pressure a b R z.1 V = z.2 := hbranch.self_of_nhds
+  have hp : Chemlib.Thermodynamics.VanDerWaals.pressure a b R z.1 V = z.2 := hbranch.self_of_nhds
   rw [← hp, h]
   change R * inversionTemperature a b R V / (V - b) - a / V ^ 2 = inversionPressure a b V
   unfold inversionTemperature inversionPressure
@@ -346,7 +346,7 @@ theorem vanDerWaals_inversion (hG : ContDiffAt ℝ 2 G z) (hc : heatCapacity G z
   ring
 
 /-- The peak is unique; completing the square in reciprocal volume gives the bound. -/
-theorem inversionPressure_maximum {a b R V : ℝ} (M : VanDerWaals.ModelAssumptions a b R)
+theorem inversionPressure_maximum {a b R V : ℝ} (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R)
     (hV : b < V) :
     inversionPressure a b V ≤ a / (3 * b ^ 2) ∧
     (inversionPressure a b V = a / (3 * b ^ 2) ↔ V = 3 * b) := by
@@ -363,11 +363,11 @@ theorem inversionPressure_maximum {a b R V : ℝ} (M : VanDerWaals.ModelAssumpti
 
 /-- Peak pressure and temperature expressed in the critical constants of the same EOS. -/
 theorem inversionPeak_critical_ratios {a b R Tc Vc : ℝ}
-    (M : VanDerWaals.ModelAssumptions a b R) (hc : VanDerWaals.IsCritical a b R Tc Vc) :
-    inversionPressure a b (3 * b) = 9 * VanDerWaals.pressure a b R Tc Vc ∧
+    (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hc : Chemlib.Thermodynamics.VanDerWaals.IsCritical a b R Tc Vc) :
+    inversionPressure a b (3 * b) = 9 * Chemlib.Thermodynamics.VanDerWaals.pressure a b R Tc Vc ∧
     inversionTemperature a b R (3 * b) = 8 * a / (9 * R * b) ∧
     inversionTemperature a b R (3 * b) = 3 * Tc := by
-  rw [VanDerWaals.critical_pressure M hc, ((VanDerWaals.isCritical_iff M).1 hc).1]
+  rw [Chemlib.Thermodynamics.VanDerWaals.critical_pressure M hc, ((Chemlib.Thermodynamics.VanDerWaals.isCritical_iff M).1 hc).1]
   unfold inversionPressure inversionTemperature
   constructor
   · field_simp [M.excludedVolume_pos.ne']
@@ -395,7 +395,7 @@ theorem inversionTemperature_dilute_limit (a b R : ℝ) :
       ((hv.const_mul 2).sub ((hv.pow 2).const_mul 3))
 
 theorem inversionTemperature_lt_dilute_limit {a b R V : ℝ}
-    (M : VanDerWaals.ModelAssumptions a b R) (hV : b < V) :
+    (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hV : b < V) :
     inversionTemperature a b R V < 2 * a / (R * b) := by
   have hv := M.excludedVolume_pos.trans hV
   have hx := div_pos M.excludedVolume_pos hv

@@ -1,4 +1,4 @@
-import FormalChem.Thermodynamics.HeatCapacityRelations
+import Chemlib.Thermodynamics.HeatCapacityRelations
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Topology.Order.LiminfLimsup
 
@@ -135,20 +135,20 @@ theorem capacity_tendsto_of_monotone_near (h : EntropyIntegral S C s) (hn : ∀ 
 /-- Along a regular stable path of states, the Mayer inequality squeezes the
 isochoric capacity between zero and the isobaric capacity. -/
 theorem cp_cv_tendsto_zero {F v : Chemlib.Thermodynamics.MaxwellRelations.Field} {w : ℝ → ℝ}
-    (h : EntropyIntegral S (fun t => HeatCapacityRelations.cp F v (t, w t)) s)
-    (stable : ∀ t > 0, ContDiffAt ℝ 2 F (t, w t) ∧ HeatCapacityRelations.VolumeBranch F v (t, w t) ∧
-      0 < w t ∧ 0 < HeatCapacityRelations.isothermalCompressibility F v (t, w t) ∧
-      0 ≤ HeatCapacityRelations.cv F (t, w t))
-    (regular : (∃ c, Tendsto (fun t => HeatCapacityRelations.cp F v (t, w t)) (𝓝[>] 0) (𝓝 c)) ∨
-      ∃ d > 0, MonotoneOn (fun t => HeatCapacityRelations.cp F v (t, w t)) (Ioo 0 d) ∨
-        AntitoneOn (fun t => HeatCapacityRelations.cp F v (t, w t)) (Ioo 0 d)) :
-    Tendsto (fun t => HeatCapacityRelations.cp F v (t, w t)) (𝓝[>] 0) (𝓝 0) ∧
-    Tendsto (fun t => HeatCapacityRelations.cv F (t, w t)) (𝓝[>] 0) (𝓝 0) := by
+    (h : EntropyIntegral S (fun t => Chemlib.Thermodynamics.HeatCapacityRelations.cp F v (t, w t)) s)
+    (stable : ∀ t > 0, ContDiffAt ℝ 2 F (t, w t) ∧ Chemlib.Thermodynamics.HeatCapacityRelations.VolumeBranch F v (t, w t) ∧
+      0 < w t ∧ 0 < Chemlib.Thermodynamics.HeatCapacityRelations.isothermalCompressibility F v (t, w t) ∧
+      0 ≤ Chemlib.Thermodynamics.HeatCapacityRelations.cv F (t, w t))
+    (regular : (∃ c, Tendsto (fun t => Chemlib.Thermodynamics.HeatCapacityRelations.cp F v (t, w t)) (𝓝[>] 0) (𝓝 c)) ∨
+      ∃ d > 0, MonotoneOn (fun t => Chemlib.Thermodynamics.HeatCapacityRelations.cp F v (t, w t)) (Ioo 0 d) ∨
+        AntitoneOn (fun t => Chemlib.Thermodynamics.HeatCapacityRelations.cp F v (t, w t)) (Ioo 0 d)) :
+    Tendsto (fun t => Chemlib.Thermodynamics.HeatCapacityRelations.cp F v (t, w t)) (𝓝[>] 0) (𝓝 0) ∧
+    Tendsto (fun t => Chemlib.Thermodynamics.HeatCapacityRelations.cv F (t, w t)) (𝓝[>] 0) (𝓝 0) := by
   have bounds (t : ℝ) (ht : 0 < t) := by
     obtain ⟨hf, hc, hv, hk, hn⟩ := stable t ht
-    exact And.intro hn (HeatCapacityRelations.cv_le_cp hf hc ht hv hk)
+    exact And.intro hn (Chemlib.Thermodynamics.HeatCapacityRelations.cv_le_cp hf hc ht hv hk)
   have hn (t : ℝ) (ht : 0 < t) := (bounds t ht).1.trans (bounds t ht).2
-  have hp : Tendsto (fun t => HeatCapacityRelations.cp F v (t, w t)) (𝓝[>] 0) (𝓝 0) := by
+  have hp : Tendsto (fun t => Chemlib.Thermodynamics.HeatCapacityRelations.cp F v (t, w t)) (𝓝[>] 0) (𝓝 0) := by
     rcases regular with ⟨c, hc⟩ | ⟨d, hd, hm⟩
     · simpa only [capacity_limit_eq_zero h hn hc] using hc
     · exact capacity_tendsto_of_monotone_near h hn hd hm

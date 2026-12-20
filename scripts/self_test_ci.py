@@ -461,23 +461,35 @@ def check_lineage_and_export(env, staged):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
-    # HammettMicroscopic gains provenance, the other two importers already have it.
-    expected = "Corpus: 383 entries / 7909 declarations / v2=72"
+    # Three promotions remove 57 declarations and one v2 entry. Eleven reviews gain provenance.
+    expected = "Corpus: 380 entries / 7852 declarations / v2=82"
     if staged:
         expect(ROOT, env, [*command, "--check-only"], "reject incomplete corpus",
-               "[corpus] missing SA-MIGRATION-CHEMLIB-v0110", reject=True)
-        # The migration alone cannot stand in for the three importer reviews.
-        entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
-        output = io.StringIO()
-        with redirect_stdout(output):
-            audit.check_audit(ROOT, entries, kernel=False, pre_audit=True, offline=True)
-        pending = {line.strip() for line in output.getvalue().splitlines() if line.startswith("  ")}
-        if pending != V0110_AFFECTED:
-            raise ValueError(f"unexpected pending reviews: {sorted(pending ^ V0110_AFFECTED)}")
-        print(f"PASS staged v0.11.0 requires three importer reviews ({len(pending)} pending)", flush=True)
-        return pending
+               "[corpus] missing SA-MIGRATION-CHEMLIB-v0120", reject=True)
     else:
         expect(ROOT, env, [*command, "--check-only"], "offline corpus", expected, reject=False)
+
+    # Exercise the migration-only state even after the reviews have been published.
+    entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
+
+    def check_missing_reviews(first_block, omitted, expected_pending):
+        def without_reviews(blocks, *args, **kwargs):
+            if kwargs.get("first_block") == first_block:
+                blocks = [raw for raw in blocks if yaml.safe_load(raw).get("entry_id") not in omitted]
+            return check_tail(blocks, *args, **kwargs)
+
+        output = io.StringIO()
+        with patch.object(audit, "check_tail", without_reviews), redirect_stdout(output):
+            audit.check_audit(ROOT, entries, kernel=False, pre_audit=True, offline=True)
+        pending = {line.strip() for line in output.getvalue().splitlines() if line.startswith("  ")}
+        if pending != expected_pending:
+            raise ValueError(f"unexpected pending reviews: {sorted(pending ^ expected_pending)}")
+        print(f"PASS missing reviews from block {first_block} ({len(pending)} pending)", flush=True)
+
+    baseline = V0120_AFFECTED if staged else set()
+    check_missing_reviews(audit.CHEMLIB_V0110_FROZEN_BLOCKS + 2, V0110_AFFECTED, V0110_AFFECTED | baseline)
+    check_missing_reviews(audit.CHEMLIB_V0120_FROZEN_BLOCKS + 2, V0120_AFFECTED, V0120_AFFECTED)
+    return baseline or None
 
 
 def check_chemlib_upgrade():
@@ -890,6 +902,8 @@ def check_chemlib_v0110():
     upstream = ROOT / ".lake/packages/chemlib"
     head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
     blocks = audit.BLOCK.findall(audit.blob(ROOT, audit.CHEMLIB_V0110_BASE, audit.REGISTRY))
+    with rejected(f"missing {audit.CHEMLIB_V0110_RECORD}"):
+        audit.check_chemlib_v0110(ROOT, upstream, head, blocks, offline=True)
     record, affected, watches = audit.chemlib_v0110_snapshot(ROOT, upstream)
     promoted = record["promoted_entries"]
     counts = {key: len(entry["removed_declarations"]) for key, entry in promoted.items()}
@@ -920,13 +934,63 @@ def check_chemlib_v0110():
     return encoded
 
 
+V0120_AFFECTED = {
+    "M3-Stereochemistry", "M4-W14-ProchiralityAndStereotopicFaces", "M4-W14-SN2WaldenInversion",
+    "M4-W15-GaussianIntegrals", "M4-W2-ConformationalAveraging", "M5-W23-EnsembleEquivalence",
+    "M5-W23-FreeEnergyPerturbation", "M5-W24-JouleThomson", "M5-W24-MaxwellConstruction",
+    "M5-W24-VirialExpansion", "M5-W27-LeChatelierBraun", "M5-W28-ChiralityCriterion",
+    "M5-W29-ThirdLawNernst", "M5-W30-GlobalAttractor", "M5-W30-PoincareBendixson",
+    "M5-W35-StereoisomerCounting", "M5-W36-CenterManifold", "M5-W37-GruneisenExpansion",
+    "M5-W37-OscillatoryInstability", "M5-W38-HopfBifurcation",
+}
+
+
+def check_chemlib_v0120():
+    upstream = ROOT / ".lake/packages/chemlib"
+    head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
+    blocks = audit.BLOCK.findall(audit.blob(ROOT, audit.CHEMLIB_V0120_BASE, audit.REGISTRY))
+    with rejected(f"missing {audit.CHEMLIB_V0120_RECORD}"):
+        audit.check_chemlib_v0120(ROOT, upstream, head, blocks, offline=True)
+    with rejected("changed pre-chemlib v0.12.0 audit history"):
+        audit.check_chemlib_v0120(ROOT, upstream, head, blocks[:-1] + [b"{}"], offline=True)
+    record, affected, watches = audit.chemlib_v0120_snapshot(ROOT, upstream)
+    promoted = record["promoted_entries"]
+    counts = {key: len(entry["removed_declarations"]) for key, entry in promoted.items()}
+    local = record["changed_local_files"]
+    remote = record["changed_watched_upstream_files"]
+    if (counts != {"M5-W20-LaSalle": 18, "M5-W19-HeatCapacityRelations": 17, "M4-W9-VanDerWaals": 22}
+            or affected != V0120_AFFECTED or len(local) != 17 or len(remote) != 10
+            or any(local[entry["from_module"]]["after_sha256"] is not None
+                   or remote[entry["to_module"]]["before_sha256"] is not None for entry in promoted.values())):
+        raise ValueError(f"unexpected v0.12.0 promotions or affected entries: {sorted(affected ^ V0120_AFFECTED)}")
+    encoded = yaml.safe_dump(record, sort_keys=False).encode()
+    result = audit.check_chemlib_v0120(ROOT, upstream, head, blocks + [encoded], offline=True)
+    if result != (set(remote), affected, watches, set(promoted)):
+        raise ValueError("incorrect v0.12.0 migration replay")
+    print("PASS v0.12.0 promotions (57 declarations, 20 affected entries)", flush=True)
+    entry = promoted["M5-W20-LaSalle"]
+    forged = dict(entry, removed_declarations=entry["removed_declarations"][:-1])
+    for field, value in (
+        ("promoted_entries", {**promoted, "M5-W20-LaSalle": forged}),
+        ("promoted_entries", {k: v for k, v in promoted.items() if k != "M4-W9-VanDerWaals"}),
+        ("changed_local_files", {p: v for p, v in local.items() if p != "FormalChem/Structure/Stereochemistry.lean"}),
+        ("changed_watched_upstream_files", {p: v for p, v in remote.items() if p != "Chemlib/Thermodynamics/All.lean"}),
+        ("changed_fingerprint_declarations", record["changed_fingerprint_declarations"] + ["unknown"]),
+        ("upstream_to_tag_sha", audit.CHEMLIB_V0120_TO_COMMIT),
+    ):
+        block = yaml.safe_dump({**record, field: value}).encode()
+        with rejected(f"unbound v0.12.0 {field}"):
+            audit.check_chemlib_v0120(ROOT, upstream, head, blocks + [block], offline=True)
+    return encoded
+
+
 @contextmanager
 def migration_fixture(encoded):
     # Only the exact lock commit precedes publication of the bilingual record.
     # All later revisions must exercise the actual registries.
     head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
-    if (head != audit.CHEMLIB_V0110_COMMIT or
-            len(audit.BLOCK.findall((ROOT / audit.REGISTRY).read_bytes())) != audit.CHEMLIB_V0110_FROZEN_BLOCKS):
+    if (head != audit.CHEMLIB_V0120_COMMIT or
+            len(audit.BLOCK.findall((ROOT / audit.REGISTRY).read_bytes())) != audit.CHEMLIB_V0120_FROZEN_BLOCKS):
         yield False
         return
 
@@ -938,7 +1002,7 @@ def migration_fixture(encoded):
             return data + b"\n```yaml\n" + encoded + b"```\n"
         return data
 
-    print("Using in-memory v0.11.0 migration at lock commit", flush=True)
+    print("Using in-memory v0.12.0 migration at lock commit", flush=True)
     with patch.object(Path, "read_bytes", with_migration):
         yield True
 
@@ -1079,7 +1143,8 @@ def main():
         check_pde_lineage()
         check_toolchain_migrations()
         check_chemlib_v090()
-        encoded = check_chemlib_v0110()
+        check_chemlib_v0110()
+        encoded = check_chemlib_v0120()
         with migration_fixture(encoded) as staged:
             staged_pending = check_lineage_and_export(env, staged)
             check_chemlib_v060(staged_pending)

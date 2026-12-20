@@ -1,4 +1,4 @@
-import FormalChem.Thermodynamics.VanDerWaals
+import Chemlib.Thermodynamics.VanDerWaals
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -33,10 +33,10 @@ def vdwBoyle (a b R : ℝ) : ℝ := a / (R * b)
 variable {a b R T ρ θ : ℝ}
 
 theorem compressibility_pressure_eq (hRT : R * T ≠ 0) (hρ : ρ ≠ 0) (hx : b * ρ < 1) :
-    compressibility (VanDerWaals.pressure a b R T (1 / ρ)) (1 / ρ) R T = vdwZ a b R T ρ := by
+    compressibility (Chemlib.Thermodynamics.VanDerWaals.pressure a b R T (1 / ρ)) (1 / ρ) R T = vdwZ a b R T ρ := by
   have hd := (sub_pos.mpr hx).ne'
   have hV : 1 / ρ - b = (1 - b * ρ) / ρ := by field_simp
-  rw [compressibility, VanDerWaals.pressure, hV, vdwZ]
+  rw [compressibility, Chemlib.Thermodynamics.VanDerWaals.pressure, hV, vdwZ]
   field_simp [hρ, hd, (mul_ne_zero_iff.mp hRT).1, (mul_ne_zero_iff.mp hRT).2]
 
 theorem vdwZ_zero : vdwZ a b R T 0 = 1 := by simp [vdwZ]
@@ -62,13 +62,13 @@ theorem vdwExpansion (h₀ : 0 ≤ b * ρ) (h₁ : b * ρ < 1) :
   rw [(vdwTail_hasSum h₀ h₁).tsum_eq]
   ring
 
-theorem vdwSecond_at_boyle (M : VanDerWaals.ModelAssumptions a b R) :
+theorem vdwSecond_at_boyle (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) :
     vdwSecond a b R (vdwBoyle a b R) = 0 := by
   unfold vdwSecond vdwBoyle
   field_simp [M.attraction_pos.ne', M.excludedVolume_pos.ne', M.gasConstant_pos.ne']
   ring
 
-theorem vdwSecond_sign (M : VanDerWaals.ModelAssumptions a b R) (hT : 0 < T) :
+theorem vdwSecond_sign (M : Chemlib.Thermodynamics.VanDerWaals.ModelAssumptions a b R) (hT : 0 < T) :
     (vdwSecond a b R T < 0 ↔ T < vdwBoyle a b R) ∧
     (0 < vdwSecond a b R T ↔ vdwBoyle a b R < T) := by
   obtain ⟨_, hb, hR⟩ := M

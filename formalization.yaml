@@ -3,7 +3,7 @@ project: FormalChem
 core_library: FormalChem
 upstream_core_library: Chemlib
 upstream_repo: FormalChem/chemlib
-upstream_rev: v0.11.0
+upstream_rev: v0.12.0
 license: Apache-2.0
 lean_version: 4.36.0
 toolchain: leanprover/lean4:v4.36.0
@@ -2678,38 +2678,6 @@ entries:
     - FormalChem.Structure.PolyaEnumeration.benzene_fixed_pairs
     - FormalChem.Structure.PolyaEnumeration.benzene_disubstitution_orbits
     - FormalChem.Structure.PolyaEnumeration.modelAssumptions_nonempty
-- id: M4-W9-VanDerWaals
-  title: Van der Waals equation, critical point and corresponding states
-  domain: Thermodynamics
-  kind: core_library
-  path: FormalChem/Thermodynamics/VanDerWaals.lean
-  status: proved
-  axioms: standard_only
-  verified_declarations:
-  - module: FormalChem.Thermodynamics.VanDerWaals
-    declarations:
-    - FormalChem.Thermodynamics.VanDerWaals.pressure_hasDerivAt
-    - FormalChem.Thermodynamics.VanDerWaals.pressure_deriv_hasDerivAt
-    - FormalChem.Thermodynamics.VanDerWaals.isCritical_iff
-    - FormalChem.Thermodynamics.VanDerWaals.existsUnique_criticalPoint
-    - FormalChem.Thermodynamics.VanDerWaals.critical_pressure
-    - FormalChem.Thermodynamics.VanDerWaals.critical_constants_iff
-    - FormalChem.Thermodynamics.VanDerWaals.critical_compressibility
-    - FormalChem.Thermodynamics.VanDerWaals.supercritical_deriv_neg
-    - FormalChem.Thermodynamics.VanDerWaals.supercritical_strictAntiOn
-    - FormalChem.Thermodynamics.VanDerWaals.subcritical_deriv_pos
-    - FormalChem.Thermodynamics.VanDerWaals.subcritical_spinodal_interval
-    - FormalChem.Thermodynamics.VanDerWaals.reducedVolume_gt_third
-    - FormalChem.Thermodynamics.VanDerWaals.corresponding_states_equation
-    - FormalChem.Thermodynamics.VanDerWaals.reducedPressure_eq
-    - FormalChem.Thermodynamics.VanDerWaals.corresponding_states
-    - FormalChem.Thermodynamics.VanDerWaals.modelAssumptions_nonempty
-    - FormalChem.Thermodynamics.VanDerWaals.helmholtzFreeEnergy_hasDerivAt_volume
-    - FormalChem.Thermodynamics.VanDerWaals.pressure_eq_neg_deriv_helmholtz
-    - FormalChem.Thermodynamics.VanDerWaals.helmholtzFreeEnergy_hasDerivAt_temp
-    - FormalChem.Thermodynamics.VanDerWaals.helmholtz_legendre_internalEnergy
-    - FormalChem.Thermodynamics.VanDerWaals.vdwInternalEnergy_hasDerivAt_volume
-    - FormalChem.Thermodynamics.VanDerWaals.thermodynamic_internal_pressure
 - id: M4-W4-Gronwall
   title: Integral Gronwall and Bihari-LaSalle comparison bounds for chemical ODEs
   domain: Dynamics
@@ -5401,35 +5369,6 @@ entries:
     - FormalChem.Structure.PointGroupOperations.trace_conjugate
     - FormalChem.Structure.PointGroupOperations.rotation_pow
     - FormalChem.Structure.PointGroupOperations.cyclic_rotation_pow
-- id: M5-W19-HeatCapacityRelations
-  title: Heat capacity relations and the isothermal compressibility identity
-  domain: Thermodynamics
-  kind: core_library
-  path: FormalChem/Thermodynamics/HeatCapacityRelations.lean
-  status: proved
-  axioms: standard_only
-  notes: 'Smooth equations of state with positive temperature and nonzero isothermal compressibility. No microcanonical or
-    quantum corrections. Reference: Callen, Thermodynamics and an Introduction to Thermostatistics, 2nd ed. (1985), Ch. 3'
-  verified_declarations:
-  - module: FormalChem.Thermodynamics.HeatCapacityRelations
-    declarations:
-    - FormalChem.Thermodynamics.HeatCapacityRelations.entropy_volume_eq_pressure_temperature
-    - FormalChem.Thermodynamics.HeatCapacityRelations.entropy_isobar_chainRule
-    - FormalChem.Thermodynamics.HeatCapacityRelations.pressure_implicit_partials
-    - FormalChem.Thermodynamics.HeatCapacityRelations.isothermalCompressibility_eq_inverse_slope
-    - FormalChem.Thermodynamics.HeatCapacityRelations.pressure_temperature_eq_expansion_div_compressibility
-    - FormalChem.Thermodynamics.HeatCapacityRelations.mayer_identity
-    - FormalChem.Thermodynamics.HeatCapacityRelations.cv_eq_internalEnergy_partial
-    - FormalChem.Thermodynamics.HeatCapacityRelations.cv_eq_neg_temperature_mul_curvature
-    - FormalChem.Thermodynamics.HeatCapacityRelations.thermal_stability_iff
-    - FormalChem.Thermodynamics.HeatCapacityRelations.mechanical_stability_iff
-    - FormalChem.Thermodynamics.HeatCapacityRelations.cv_le_cp
-    - FormalChem.Thermodynamics.HeatCapacityRelations.one_le_heatCapacityRatio
-    - FormalChem.Thermodynamics.HeatCapacityRelations.one_lt_heatCapacityRatio
-    - FormalChem.Thermodynamics.HeatCapacityRelations.cp_mul_adiabaticCompressibility
-    - FormalChem.Thermodynamics.HeatCapacityRelations.idealGas_pressure
-    - FormalChem.Thermodynamics.HeatCapacityRelations.idealGas_volumeBranch
-    - FormalChem.Thermodynamics.HeatCapacityRelations.idealGas_cp_sub_cv
 - id: M5-W19-GouyChapman
   title: Gouy-Chapman diffuse layer and Grahame equation
   domain: Electrochemistry
@@ -5612,39 +5551,6 @@ entries:
     - FormalChem.Composition.SignalFlowGraphs.SFG.rewrite_sound
     - FormalChem.Composition.SignalFlowGraphs.SFG.semanticsFunctor_eval
     - FormalChem.Composition.SignalFlowGraphs.modelAssumptions_nonempty
-- id: M5-W20-LaSalle
-  title: Lyapunov functions and the LaSalle invariance principle
-  domain: Dynamics
-  kind: core_library
-  path: FormalChem/Dynamics/LaSalle.lean
-  status: proved
-  axioms: standard_only
-  notes: 'Autonomous real-time flows (supplied via ModelAssumptions as a complete Flow on E) with differentiable Lyapunov
-    observables and compact forward confinement or compact sublevel sets. Non-claims: no construction algorithm for Lyapunov
-    functions and no converse Lyapunov theorem (the linear quadratic stability and exponential-decay theorems take a positive
-    definite Lyapunov pair P, Q solving A^T P + P A = -Q as input). Reference: LaSalle, J.P., Some extensions of Liapunov''s
-    second method, IRE Transactions on Circuit Theory 7 (1960), 520-527.'
-  verified_declarations:
-  - module: FormalChem.Dynamics.LaSalle
-    declarations:
-    - FormalChem.Dynamics.LaSalle.invariantCore_greatest
-    - FormalChem.Dynamics.LaSalle.energy_antitone
-    - FormalChem.Dynamics.LaSalle.sublevel_forwardInvariant
-    - FormalChem.Dynamics.LaSalle.omega_connected
-    - FormalChem.Dynamics.LaSalle.omega_energy_constant
-    - FormalChem.Dynamics.LaSalle.laSalle_invariance
-    - FormalChem.Dynamics.LaSalle.bounded_orbit_approaches_invariantCore
-    - FormalChem.Dynamics.LaSalle.lyapunov_asymptotic_stability
-    - FormalChem.Dynamics.LaSalle.orbit_globalForward
-    - FormalChem.Dynamics.LaSalle.sublevel_asymptoticallyStable
-    - FormalChem.Dynamics.LaSalle.quadratic_positiveDefinite
-    - FormalChem.Dynamics.LaSalle.quadratic_orbitalDerivative
-    - FormalChem.Dynamics.LaSalle.quadratic_orbitalDerivative_neg
-    - FormalChem.Dynamics.LaSalle.quadratic_bounds
-    - FormalChem.Dynamics.LaSalle.quadratic_compact_sublevel
-    - FormalChem.Dynamics.LaSalle.quadratic_confinement
-    - FormalChem.Dynamics.LaSalle.quadratic_exponential_decay
-    - FormalChem.Dynamics.LaSalle.modelAssumptions_nonempty
 - id: M5-W20-BendixsonDulac
   title: Bendixson-Dulac negative criterion for planar flows
   domain: Dynamics
