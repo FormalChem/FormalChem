@@ -25,12 +25,6 @@ def balances (k l : ℝ) (z : State) : State :=
 def IsSolution (c k l : ℝ) (x : ℝ → State) : Prop :=
   IsGlobalForwardSolution (balances k l) ![c, 0, 0] x
 
-structure ModelAssumptions (c k l : ℝ) (x : ℝ → State) : Prop where
-  feed_pos : 0 < c
-  first_pos : 0 < k
-  second_pos : 0 < l
-  solution : IsSolution c k l x
-
 /-- A strict maximum among all physically admissible times. -/
 def PeaksAt (x : ℝ → State) (u : ℝ) : Prop :=
   0 ≤ u ∧ ∀ t ≥ 0, t ≠ u → x t 1 < x u 1
@@ -377,16 +371,6 @@ theorem peak_concentration_scaled (h : IsSolution c k l x) (hc : 0 < c) (hk : 0 
     congr 2
     · simp
     · field_simp [hk.ne', sub_ne_zero.mpr hne]
-
-theorem modelAssumptions_bridge (m : ModelAssumptions c k l x) :
-    ∃ u > 0, PeaksAt x u ∧ x u 1 = c * peakYield (l / k) := by
-  obtain ⟨u, hu, hpeak⟩ := existsPeak m.solution m.feed_pos m.first_pos m.second_pos
-  exact ⟨u, hu, hpeak,
-    peak_concentration_scaled m.solution m.feed_pos m.first_pos m.second_pos hpeak⟩
-
-theorem modelAssumptions_nonempty :
-    Nonempty (ModelAssumptions 1 1 2 (solution_exists 1 1 2).choose) :=
-  ⟨⟨zero_lt_one, zero_lt_one, by norm_num, (solution_exists 1 1 2).choose_spec⟩⟩
 
 end
 end FormalChem.ChemicalEngineering.ConsecutiveReactions

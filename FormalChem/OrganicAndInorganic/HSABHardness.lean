@@ -304,29 +304,6 @@ theorem hsab_exchange_counterexample :
   refine ⟨⟨0, -5, 2⟩, ⟨0, -3, 1⟩, ⟨0, -2, 2⟩, ⟨0, -1, 1⟩, ?_⟩
   norm_num [exchangeFreeEnergy, stabilization, transferEnergy, optimalTransfer, energy, chi]
 
-structure ModelAssumptions where
-  acceptor : Species
-  donor : Species
-  acceptor_gap : affinity acceptor < ionization acceptor
-  donor_gap : affinity donor < ionization donor
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions := by
-  exact ⟨⟨⟨0, -5, 2⟩, ⟨0, -1, 1⟩, by norm_num [affinity, ionization, energy],
-    by norm_num [affinity, ionization, energy]⟩⟩
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    let a := m.acceptor
-    let b := m.donor
-    (∀ q, transferEnergy a b (optimalTransfer a b) ≤ transferEnergy a b q) ∧
-      deriv (energy a) (optimalTransfer a b) = deriv (energy b) (-optimalTransfer a b) ∧
-      stabilization a b ≤ 0 := by
-  have pos (s : Species) (hg : affinity s < ionization s) : 0 < s.eta := by
-    rw [pearson_hardness]
-    exact div_pos (sub_pos.mpr hg) (by norm_num)
-  have hp := add_pos (pos _ m.acceptor_gap) (pos _ m.donor_gap)
-  exact ⟨(unique_optimal_transfer _ _ hp _).2 rfl, (sanderson_equalization _ _ hp _).2 rfl,
-    (stabilization_energy _ _ hp).2.1⟩
-
 end
 
 end FormalChem.OrganicAndInorganic.HSABHardness

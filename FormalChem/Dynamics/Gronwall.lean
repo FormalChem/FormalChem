@@ -46,19 +46,6 @@ def biharyQuadratic (c0 Cq t : ℝ) : ℝ := c0 / (1 - Cq * c0 * t)
 /-- Finite-time singularity of the quadratic comparison solution. -/
 def blowUpTime (c0 Cq : ℝ) : ℝ := 1 / (Cq * c0)
 
-/-- Data for Gronwall and Bihari comparison bounds on chemical rate equations. -/
-structure ModelAssumptions where
-  δ : ℝ
-  δ_nonneg : 0 ≤ δ
-  K : ℝ
-  K_nonneg : 0 ≤ K
-  ε : ℝ
-  ε_nonneg : 0 ≤ ε
-  c0 : ℝ
-  c0_pos : 0 < c0
-  Cq : ℝ
-  Cq_pos : 0 < Cq
-
 private theorem primitive_on_interval {f : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hf : ContinuousOn f (Icc 0 T)) :
     ContinuousOn (fun t => ∫ s in (0 : ℝ)..t, f s) (Icc 0 T) ∧
@@ -381,22 +368,6 @@ theorem biharyQuadratic_integral_bound {u : ℝ → ℝ} {c0 Cq T : ℝ} (hc0 : 
     (fun x hx => mul_le_mul_of_nonneg_left (pow_le_pow_left₀
       (hnonneg x (Ico_subset_Icc_self hx)) (h x (Ico_subset_Icc_self hx)) 2) hCq.le) t ht)
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    gronwallBound M.δ M.K M.ε 0 = M.δ ∧
-      (∀ t : ℝ, 0 ≤ t →
-        |gronwallBound M.δ M.K M.ε t| ≤ (M.δ + M.ε * t) * Real.exp (M.K * t)) ∧
-      biharyQuadratic M.c0 M.Cq 0 = M.c0 ∧
-      0 < blowUpTime M.c0 M.Cq := by
-  refine ⟨gronwallBound_x0 _ _ _, ?_, biharyQuadratic_init _ _, blowUpTime_pos M.c0_pos M.Cq_pos⟩
-  intro t ht
-  have hmono := gronwallBound_mono M.δ_nonneg M.ε_nonneg M.K_nonneg ht
-  rw [gronwallBound_x0] at hmono
-  rw [abs_of_nonneg (M.δ_nonneg.trans hmono)]
-  exact gronwallBound_le_affine_exp M.ε_nonneg M.K_nonneg
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, zero_le_one, 1, zero_le_one, 1, zero_le_one, 1, zero_lt_one, 1, zero_lt_one⟩⟩
 
 end FormalChem.Dynamics.Gronwall

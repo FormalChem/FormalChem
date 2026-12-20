@@ -9,7 +9,7 @@ affine series, energy differences from a shared transition state give the
 reverse law in the reverse free-energy coordinate. At fixed T * Delta-S,
 changing to reaction enthalpy shifts only the intercept.
 
-## ModelAssumptions
+## Physical scope
 
 The two diabatic parabolas have the same positive force constant and distinct
 minima. The reference reaction free energy lies strictly between minus and
@@ -25,19 +25,6 @@ open Chemlib.Electrochemistry.Marcus
 open scoped Topology Asymptotics
 
 noncomputable section
-
-/-- Parameters of a normal-regime reference crossing. -/
-structure ModelAssumptions where
-  k : ℝ
-  qR : ℝ
-  qP : ℝ
-  gRef : ℝ
-  force_pos : 0 < k
-  distinct_minima : qR ≠ qP
-  normal_ref : -reorgEnergy k qR qP < gRef ∧ gRef < reorgEnergy k qR qP
-
-private theorem model_inhabited : Nonempty ModelAssumptions :=
-  ⟨⟨2, 0, 1, 0, by norm_num, by norm_num, by norm_num [reorgEnergy]⟩⟩
 
 variable {lam : ℝ}
 
@@ -145,24 +132,6 @@ theorem affine_enthalpy_iff {ι : Type*} (enthalpy activation : ι → ℝ) (tDe
   simp only [mul_sub]
   constructor <;> intro h i <;> linarith only [h i]
 
-/-- At any actual crossing, the normal reference slope and quadratic error agree
-with the barrier obtained directly from the two diabatic surfaces. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) (g q : ℝ)
-    (crossing : G_R m.k m.qR q = G_P m.k m.qP g q) :
-    let lam := reorgEnergy m.k m.qR m.qP
-    let a := transferCoeff lam m.gRef
-    (0 < a ∧ a < 1) ∧ HasDerivAt (marcusBarrier lam) a m.gRef ∧
-      (G_R m.k m.qR q - G_R m.k m.qR m.qR) -
-        (marcusBarrier lam m.gRef + a * (g - m.gRef)) = (g - m.gRef) ^ 2 / (4 * lam) := by
-  have hlam := reorgEnergy_pos m.force_pos m.distinct_minima
-  refine ⟨(normal_slope_iff hlam _).2 m.normal_ref, hasDerivAt_marcusBarrier hlam _, ?_⟩
-  rw [(crossing_iff_eq_qTS m.force_pos m.distinct_minima g q).mp crossing,
-    marcusBarrier_from_parabolas m.force_pos m.distinct_minima]
-  exact tangent_remainder hlam _ _
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  model_inhabited
 
 end FormalChem.OrganicAndInorganic.BellEvansPolanyiRelation

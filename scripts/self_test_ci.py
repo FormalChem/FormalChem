@@ -462,7 +462,7 @@ def check_lineage_and_export(env, staged):
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
     # Only CharacterTables and JahnTeller add provenance to the 105 existing v2 entries.
-    expected = "Corpus: 362 entries / 7449 declarations / v2=107"
+    expected = "Corpus: 362 entries / 7391 declarations / v2=147"
     if staged:
         expect(ROOT, env, [*command, "--check-only"], "reject incomplete corpus",
                "[corpus] missing SA-MIGRATION-CHEMLIB-v0160", reject=True)

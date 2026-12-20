@@ -9,7 +9,7 @@ An instantaneous planar source releases mass `M` per unit area at the origin of
 an infinite homogeneous medium. J. Crank, *The Mathematics of Diffusion*,
 2nd ed., Oxford University Press (1975), Ch. 2.
 
-## ModelAssumptions
+## Physical scope
 
 The released mass per unit area and the constant diffusivity are strictly
 positive. Space is the real line and the solution is evaluated at positive times.
@@ -22,11 +22,6 @@ open scoped Topology
 open Chemlib.ChemicalEngineering.FickDiffusion
 
 noncomputable section
-
-/-- Physical parameters of the planar release on the infinite line. -/
-structure ModelAssumptions (M D : ℝ) : Prop where
-  mass_pos : 0 < M
-  diffusivity_pos : 0 < D
 
 /-- Concentration at position `x` and time `t` after an instantaneous release. -/
 def concentration (M D x t : ℝ) : ℝ :=
@@ -292,19 +287,6 @@ theorem tendsto_at_infty (M x : ℝ) (hD : 0 < D) :
   simp only [mul_zero, zero_mul] at h
   exact h.congr (fun t => (split_time M x t hD).symm)
 
-/-- Conservation and initial localization of the classical diffusion solution. -/
-theorem modelAssumptions_bridge (h : ModelAssumptions M D) (ht : 0 < t) (x : ℝ)
-    {ε : ℝ} (hε : 0 < ε) :
-    deriv (concentration M D x) t =
-        D * deriv (fun y => deriv (fun z => concentration M D z t) y) x ∧
-      (∫ y, concentration M D y t) = M ∧
-      Tendsto (fun s => ∫ y in Ioo (-ε) ε, concentration M D y s) (𝓝[>] 0) (𝓝 M) :=
-  ⟨diffusion_equation M x h.diffusivity_pos ht, mass_conservation M h.diffusivity_pos ht,
-    tendsto_local_mass h.mass_pos h.diffusivity_pos hε⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1) :=
-  ⟨⟨zero_lt_one, zero_lt_one⟩⟩
 
 end FormalChem.EnvironmentalAndGeochemistry.TransientDiffusion

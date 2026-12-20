@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:SpectroscopyAndPhotochemistry:begin -->
-19 proved entries; 503 kernel-verified theorems in the `SpectroscopyAndPhotochemistry` namespace.
+19 proved entries; 501 kernel-verified theorems in the `SpectroscopyAndPhotochemistry` namespace.
 <!-- generated:domain-summary:SpectroscopyAndPhotochemistry:end -->
 
 <!-- generated:domain-table:SpectroscopyAndPhotochemistry:begin -->
@@ -11,8 +11,8 @@
 |---|---|---:|---:|---|
 | `M3-SelectionRules` | `FormalChem/SpectroscopyAndPhotochemistry/SelectionRules.lean` | 30 | 0 | Rule of mutual exclusion for groups with a central involution: with the IR operator anticommuting and the Raman operator commuting with inversion, the two transition matrix elements for the *same pair of inversion eigenstates* cannot both be non-zero; Morse oscillator with finitely many bound levels and the Birge–Sponer dissociation sum |
 | `M3-Photophysics` | `FormalChem/SpectroscopyAndPhotochemistry/Photophysics.lean` | 21 | 0 | Jablonski quantum-yield conservation and Stern–Volmer quenching; Lorentzian lineshape from a single damped coherence with $\mathrm{FWHM} = 2/T_2$; weak-excitation Bloch steady-state absorption and dispersion |
-| `M4-W5-ChemicalShift` | `FormalChem/SpectroscopyAndPhotochemistry/ChemicalShift.lean` | 16 | 0 | Nuclear shielding, chemical shift and field-independent ppm scale |
-| `M4-W10-DopplerBroadening` | `FormalChem/SpectroscopyAndPhotochemistry/DopplerBroadening.lean` | 16 | 0 | Doppler broadening, Gaussian line shape and the Voigt profile |
+| `M4-W5-ChemicalShift` | `FormalChem/SpectroscopyAndPhotochemistry/ChemicalShift.lean` | 15 | 0 | Nuclear shielding, chemical shift and field-independent ppm scale |
+| `M4-W10-DopplerBroadening` | `FormalChem/SpectroscopyAndPhotochemistry/DopplerBroadening.lean` | 15 | 0 | Doppler broadening, Gaussian line shape and the Voigt profile |
 | `M5-W21-RamanScattering` | `FormalChem/SpectroscopyAndPhotochemistry/RamanScattering.lean` | 27 | 0 | Raman scattering, Stokes-anti-Stokes ratio and polarizability selection rule |
 | `M5-W21-FranckCondon` | `FormalChem/SpectroscopyAndPhotochemistry/FranckCondon.lean` | 23 | 0 | Franck-Condon factors, vertical transitions and the reflection principle |
 | `M5-W21-TwoLevelRabi` | `FormalChem/SpectroscopyAndPhotochemistry/TwoLevelRabi.lean` | 21 | 0 | Two-level Rabi oscillation and the rotating wave approximation |

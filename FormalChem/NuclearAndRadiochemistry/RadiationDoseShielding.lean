@@ -154,57 +154,6 @@ theorem time_distance_shielding {flux transmission : ℝ → ℝ} {source mu r�
     doseRate_inverse_square balance h₀ hr]
   ring
 
-/-- Physical inputs for one stationary single-energy exposure. -/
-structure ModelAssumptions where
-  source : ℝ
-  source_nonneg : 0 ≤ source
-  flux : ℝ → ℝ
-  sphere_balance : SphereBalance flux source
-  mu : ℝ
-  mu_nonneg : 0 ≤ mu
-  transmission : ℝ → ℝ
-  removal : HomogeneousRemoval transmission mu
-  conversion : ℝ
-  conversion_nonneg : 0 ≤ conversion
-  scatter : ℝ
-  scatter_nonneg : 0 ≤ scatter
-
-/-- The physical model gives the combined estimate and bounds on its primary component. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) {r₀ r x duration : ℝ}
-    (h₀ : 0 < r₀) (hr : 0 < r) (hx : 0 ≤ x) (hd : 0 ≤ duration) :
-    let rate := doseRate M.conversion M.flux r
-    let dose := exposureDose (fun _ => shieldedRate rate (M.transmission x) M.scatter) duration
-    dose = duration * doseRate M.conversion M.flux r₀ * (r₀ / r) ^ 2 *
-      Real.exp (-(M.mu * x)) * buildupFactor M.scatter ∧
-    0 ≤ duration * (rate * M.transmission x) ∧
-    duration * (rate * M.transmission x) ≤ duration * rate ∧
-    duration * (rate * M.transmission x) ≤ dose := by
-  dsimp only
-  have ht := transmission_bounds M.removal M.mu_nonneg hx
-  have hi : 0 ≤ doseRate M.conversion M.flux r := by
-    rw [doseRate, fluence_of_sphere_balance M.sphere_balance hr]
-    exact mul_nonneg M.conversion_nonneg (div_nonneg M.source_nonneg (by positivity))
-  refine ⟨time_distance_shielding M.sphere_balance h₀ hr M.removal hx _ _ _,
-    mul_nonneg hd (mul_nonneg hi ht.1.le), ?_, ?_⟩
-  · exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hi ht.2) hd
-  · rw [exposureDose_constant]
-    exact mul_le_mul_of_nonneg_left (primaryRate_le_shieldedRate hi ht.1.le M.scatter_nonneg) hd
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    source := 0
-    source_nonneg := le_rfl
-    flux := fun _ => 0
-    sphere_balance := fun _ _ => zero_mul _
-    mu := 0
-    mu_nonneg := le_rfl
-    transmission := fun _ => 1
-    removal := ⟨rfl, fun x _ => by simpa using (hasDerivAt_const x (1 : ℝ)).hasDerivWithinAt⟩
-    conversion := 1
-    conversion_nonneg := zero_le_one
-    scatter := 0
-    scatter_nonneg := le_rfl }⟩
 
 end FormalChem.NuclearAndRadiochemistry.RadiationDoseShielding

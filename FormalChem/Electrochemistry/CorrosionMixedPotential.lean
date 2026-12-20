@@ -8,13 +8,13 @@ are positive potential increments per natural-log unit (multiply by log 10 for
 volts per decade). Currents use a common density unit. The cathodic branch is
 given as a magnitude and enters the net current with a minus sign.
 
-## ModelAssumptions
+## Physical scope
 
-- **Dimensions and positivity**: Anodic and cathodic exchange current densities `ia` and `ic` (common current-density units, e.g., `A·m⁻²`, `ia_pos : 0 < ia`, `ic_pos : 0 < ic`), natural-logarithm Tafel slopes `a` and `b` (`V`, multiply by `Real.log 10` for `V·dec⁻¹`, `a_pos : 0 < a`, `b_pos : 0 < b`), and equilibrium potentials `ea` and `ec` (`V`, unconstrained in sign or ordering).
-- **Model choices**: Couples one irreversible anodic Tafel branch and one irreversible cathodic Tafel branch (`partialCurrent`, `netCurrent`) on a single uniform equipotential surface at zero net external current (`netCurrent = 0`). Reverse Butler–Volmer branches near `ea` or `ec`, solution ohmic drop, mass-transport limiting currents, passive films, and additional redox couples are excluded.
-- **Validity window**: Existence, uniqueness, and closed-form mixed-potential/corrosion-current formulas (`mixedPotential_existsUnique`, `mixedPotential_iff`, `mixedPotential_inverse_slope_formula`, `corrosionCurrent_formula`, `modelAssumptions_bridge`) hold for all `ia, ic, a, b > 0` and all real `ea, ec`, even when `E` falls outside `[ea, ec]` (`mixedPotential_outside_example`). Physically, dropping reverse Butler–Volmer terms requires large dimensionless drives `(E - ea) / a` and `(ec - E) / b`; `ea ≤ E ≤ ec` holds if and only if `-(ec - ea) / b ≤ Real.log (ic / ia) ≤ (ec - ea) / a` (`mixedPotential_between_iff`), with strict containment guaranteed when `ic = ia` and `ea < ec` (`equal_exchange_strictly_between`, and weighted-mean equality characterized by `mixedPotential_weightedMean_iff`).
-- **Failure modes**: Violating `ia_pos` or `ic_pos` (`ia ≤ 0` or `ic ≤ 0`) removes the hypotheses of `mixedPotential_iff`, `mixedPotential_existsUnique`, `corrosionCurrent_formula`, and `modelAssumptions_bridge` (and causes Lean's totalized `Real.log (ic / ia)` to evaluate on nonpositive ratios rather than tracking a genuine current balance); violating `a_pos` or `b_pos` (`a = 0` or `b = 0`) triggers Lean's `d / 0 = 0` in `partialCurrent`, removing the corresponding branch's exponential sensitivity and the hypotheses of `mixedPotential_iff` and `mixedPotential_existsUnique` (setting both slopes to `0` makes `netCurrent` independent of `E`, whereas a single zero Tafel slope can still yield a unique mixed potential, e.g., `ia = ic = b = 1`, `a = ea = ec = 0` gives `1 - exp (-E) = 0` uniquely at `E = 0`). Furthermore, raising the anodic Tafel slope `a` strictly reduces `dissolutionCurrent` if and only if `0 < (ec - ea) + b * Real.log (ic / ia)` (`corrosionCurrent_decreases_slope_iff`), and can increase it when `(ec - ea) + b * Real.log (ic / ia) < 0` (`corrosionCurrent_slope_reversal`). Outside `ModelAssumptions`, `netCurrent_zero_iff` holds unconditionally for all real parameters, `partialCurrent_pos` requires only `0 < ia`, `corrosionCurrent_eq_common` requires `0 < ia` and `netCurrent ia ic a b ea ec E = 0`, `partialCurrent_log_ratio` requires only `0 < ia` and `0 < r`, and the concrete counterexamples `mixedPotential_outside_example` and `corrosionCurrent_slope_reversal` are unconditional.
-- **Prerequisite structure**: `ModelAssumptions` (10 local fields; no parent).
+Both exchange current densities and both Tafel slopes must be positive.
+The equilibrium potentials may have either sign or ordering. The Tafel
+approximation requires large anodic and cathodic drives so that reverse
+currents are negligible. The mixed potential need not lie between the two
+equilibrium potentials (see `mixedPotential_between_iff`).
 -/
 
 namespace FormalChem.Electrochemistry.CorrosionMixedPotential
@@ -274,32 +274,6 @@ theorem fullNetCurrent_sub_tafel_bound (hia : 0 ≤ ia) (hic : 0 ≤ ic)
 
 end ButlerVolmer
 
-/-- Parameters of two independent reactions on a single equipotential surface. -/
-structure ModelAssumptions where
-  ia : ℝ
-  ic : ℝ
-  a : ℝ
-  b : ℝ
-  ea : ℝ
-  ec : ℝ
-  ia_pos : 0 < ia
-  ic_pos : 0 < ic
-  a_pos : 0 < a
-  b_pos : 0 < b
-
-private theorem model_inhabited : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, 1, 0, 1, zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    ∃! E, netCurrent m.ia m.ic m.a m.b m.ea m.ec E = 0 ∧
-      0 < dissolutionCurrent m.ia m.a m.ea E := by
-  obtain ⟨E, h, hu⟩ := mixedPotential_existsUnique (ea := m.ea) (ec := m.ec)
-    m.ia_pos m.ic_pos m.a_pos m.b_pos
-  exact ⟨E, ⟨h, partialCurrent_pos m.ia_pos⟩, fun x hx => hu x hx.1⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  model_inhabited
 
 end FormalChem.Electrochemistry.CorrosionMixedPotential

@@ -56,14 +56,6 @@ def fwhm (ν₀ c k T m : ℝ) : ℝ :=
 def voigt (s g : ℝ) : ℝ → ℝ :=
   gaussian s ⋆[ContinuousLinearMap.mul ℝ ℝ, volume] lorentzian g
 
-structure ModelAssumptions (ν₀ c k T m g : ℝ) : Prop where
-  center_pos : 0 < ν₀
-  lightSpeed_pos : 0 < c
-  boltzmann_pos : 0 < k
-  temperature_pos : 0 < T
-  mass_pos : 0 < m
-  homogeneousWidth_pos : 0 < g
-
 private theorem integral_standardNormal : ∫ x, standardNormal x = 1 := by
   have heq : standardNormal = ProbabilityTheory.gaussianPDFReal 0 1 := by
     ext x
@@ -257,21 +249,6 @@ theorem voigt_tendsto_lorentzian {g : ℝ} (hg : 0 < g) (x : ℝ) :
     exact inv_le_one_of_one_le₀ (by nlinarith [sq_nonneg (y / g)])
   exact narrow_kernel_limit standardNormal _ integral_standardNormal hc _ hb x
 
-/-- Positive physical parameters give normalized pure and combined lines;
-the measured Doppler FWHM is determined by the thermal velocity variance. -/
-theorem modelAssumptions_bridge {ν₀ c k T m g : ℝ} (h : ModelAssumptions ν₀ c k T m g) :
-    0 < dopplerSigma ν₀ c k T m ∧
-    (∫ ν, dopplerLine ν₀ (dopplerSigma ν₀ c k T m) ν) = 1 ∧
-    (∫ x, voigt (dopplerSigma ν₀ c k T m) g x) = 1 ∧
-    fwhm ν₀ c k T m = 2 * ν₀ * √(2 * k * T * log 2 / (m * c ^ 2)) := by
-  obtain ⟨hν, hc, hk, hT, hm, hg⟩ := h
-  have hs : 0 < dopplerSigma ν₀ c k T m :=
-    mul_pos (div_pos hν hc) (sqrt_pos.2 (div_pos (mul_pos hk hT) hm))
-  exact ⟨hs, dopplerLine_integral ν₀ hs, voigt_integral hs hg, fwhm_eq hc hk hT hm⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty (ModelAssumptions 1 1 1 1 1 1) :=
-  ⟨⟨one_pos, one_pos, one_pos, one_pos, one_pos, one_pos⟩⟩
 
 end FormalChem.SpectroscopyAndPhotochemistry.DopplerBroadening

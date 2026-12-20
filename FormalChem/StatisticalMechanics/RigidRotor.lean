@@ -1,4 +1,3 @@
-import Chemlib.Foundations.Premises
 import Chemlib.StatisticalMechanics.Equipartition
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Normed.Group.Tannery
@@ -26,8 +25,6 @@ statements.
 -/
 
 namespace FormalChem.StatisticalMechanics.RigidRotor
-
-open Chemlib.Foundations.Premises
 
 noncomputable section
 open Filter Topology
@@ -88,17 +85,6 @@ noncomputable def rotClassicalHeatCapacity (R sigma theta T : ℝ) : ℝ :=
 noncomputable def rotationalEnergyPerMolecule (k T : ℝ) : ℝ :=
   Chemlib.StatisticalMechanics.Equipartition.dofEnergy k T 1 +
     Chemlib.StatisticalMechanics.Equipartition.dofEnergy k T 1
-
-/-- Data for a linear rigid rotor with a distinguished molecular frame. -/
-structure ModelAssumptions extends ThermalState where
-  theta : ℝ
-  theta_pos : 0 < theta
-  sigma : ℕ
-  sigma_pos : 0 < sigma
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{ T := 1, T_pos := one_pos, R := 1, R_pos := one_pos
-     theta := 1, theta_pos := one_pos, sigma := 1, sigma_pos := one_pos }⟩
 
 theorem rotorLevel_zero (theta : ℝ) : rotorLevel theta 0 = 0 := by
   simp [rotorLevel]
@@ -528,18 +514,6 @@ theorem rotClassicalHeatCapacity_eq {R sigma theta T : ℝ} (hR : 0 < R) (hs : 0
   apply HasDerivAt.deriv
   apply (hasDerivAt_id T).congr_of_eventuallyEq
   filter_upwards [lt_mem_nhds hT] with s hs' using classical_energy hs ht hs'
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < rotPartitionQuantum M.theta M.T ∧
-      0 < rotHeatCapacityOverR M.theta M.T ∧
-      0 < rotClassicalHeatCapacity M.R (M.sigma : ℝ) M.theta M.T ∧
-      rotEntropyOverR M.T (M.sigma : ℝ) M.theta =
-        rotEntropyOverR M.T 1 M.theta - Real.log M.sigma ∧
-      rotClassicalHeatCapacity M.R (M.sigma : ℝ) M.theta M.T = M.R := by
-  have hc := rotClassicalHeatCapacity_eq M.R_pos (show (0 : ℝ) < M.sigma by exact_mod_cast M.sigma_pos)
-    M.theta_pos M.T_pos
-  exact ⟨rotPartitionQuantum_pos M.theta_pos M.T_pos, rotHeatCapacityOverR_pos M.theta_pos M.T_pos,
-    hc.symm ▸ M.R_pos, rotEntropy_symmetry_shift _ M.sigma_pos M.T_pos M.theta_pos, hc⟩
 
 end
 end FormalChem.StatisticalMechanics.RigidRotor

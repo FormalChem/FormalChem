@@ -3,7 +3,7 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:ChemicalEngineering:begin -->
-16 proved entries; 346 kernel-verified theorems in the `ChemicalEngineering` namespace.
+16 proved entries; 342 kernel-verified theorems in the `ChemicalEngineering` namespace.
 <!-- generated:domain-summary:ChemicalEngineering:end -->
 
 <!-- generated:domain-table:ChemicalEngineering:begin -->
@@ -13,9 +13,9 @@
 | `M4-W5-ReactionEnthalpy` | `FormalChem/ChemicalEngineering/ReactionEnthalpy.lean` | 17 | 0 | Kirchhoff law and Hess law for reaction enthalpies |
 | `M4-W6-ConversionSelectivity` | `FormalChem/ChemicalEngineering/ConversionSelectivity.lean` | 16 | 0 | Conversion, yield and selectivity relations |
 | `M4-W9-ResidenceTimeDistribution` | `FormalChem/ChemicalEngineering/ResidenceTimeDistribution.lean` | 16 | 0 | Residence time distributions of ideal reactors |
-| `M4-W11-EffectivenessNTU` | `FormalChem/ChemicalEngineering/EffectivenessNTU.lean` | 16 | 0 | Effectiveness-NTU relations for heat exchangers |
-| `M4-W11-ErgunPackedBed` | `FormalChem/ChemicalEngineering/ErgunPackedBed.lean` | 21 | 0 | Ergun equation for flow through packed beds |
-| `M4-W12-ConsecutiveReactions` | `FormalChem/ChemicalEngineering/ConsecutiveReactions.lean` | 16 | 0 | Optimal time in consecutive first-order reactions |
+| `M4-W11-EffectivenessNTU` | `FormalChem/ChemicalEngineering/EffectivenessNTU.lean` | 15 | 0 | Effectiveness-NTU relations for heat exchangers |
+| `M4-W11-ErgunPackedBed` | `FormalChem/ChemicalEngineering/ErgunPackedBed.lean` | 19 | 0 | Ergun equation for flow through packed beds |
+| `M4-W12-ConsecutiveReactions` | `FormalChem/ChemicalEngineering/ConsecutiveReactions.lean` | 15 | 0 | Optimal time in consecutive first-order reactions |
 | `M4-W12-EquilibriumConversion` | `FormalChem/ChemicalEngineering/EquilibriumConversion.lean` | 16 | 0 | Equilibrium conversion for reversible reactions |
 | `M4-W16-PinchAnalysis` | `FormalChem/ChemicalEngineering/PinchAnalysis.lean` | 15 | 0 | Pinch analysis targets for heat exchanger networks |
 | `M5-W22-FilmTheory` | `FormalChem/ChemicalEngineering/FilmTheory.lean` | 18 | 0 | Two-film theory and overall mass-transfer coefficients |

@@ -35,15 +35,6 @@ noncomputable section
 open Filter Set
 open scoped Topology
 
-/-- Positive dimensionless activities and saturation parameters. -/
-structure ModelAssumptions where
-  r : ℝ
-  a : ℝ
-  b : ℝ
-  activity_pos : 0 < r
-  kinase_constant_pos : 0 < a
-  phosphatase_constant_pos : 0 < b
-
 /-- Steady state equates the two normalized Michaelis–Menten velocities. -/
 def RateBalance (r a b w : ℝ) : Prop :=
   r * (1 - w) / (a + (1 - w)) = w / (b + w)
@@ -128,14 +119,6 @@ theorem unique_physical_root {r a b : ℝ} (hr : 0 < r) (ha : 0 < a) (hb : 0 < b
   refine ⟨(root_spec hr ha hb).1, fun w hw => ⟨fun h => ?_, fun h => h ▸ (root_spec hr ha hb).2⟩⟩
   apply (activity_mono ha hb).injOn hw (root_spec hr ha hb).1
   rw [(balance_iff_activity ha hb hw).1 h, root_activity hr ha hb]
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    ∃! w, w ∈ Ioo 0 1 ∧ RateBalance m.r m.a m.b w := by
-  obtain ⟨hw, hu⟩ := unique_physical_root m.activity_pos m.kinase_constant_pos m.phosphatase_constant_pos
-  exact ⟨_, ⟨hw, (hu _ hw).2 rfl⟩, fun w h => (hu w h.1).1 h.2⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, one_pos, one_pos, one_pos⟩⟩
 
 theorem response_strictMonoOn {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     StrictMonoOn (fun r => wStar r a b) (Ioi 0) := by

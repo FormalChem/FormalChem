@@ -19,20 +19,6 @@ namespace FormalChem.NuclearAndRadiochemistry.RadiochemicalYield
 
 open Chemlib.NuclearAndRadiochemistry.RadiocarbonDating (activity)
 
-/-- Parameters of a calibrated single-nuclide separation and assay. -/
-structure ModelAssumptions where
-  initial : ℝ
-  rate : ℝ
-  elapsed : ℝ
-  recovery : ℝ
-  efficiency : ℝ
-  initial_pos : 0 < initial
-  rate_pos : 0 < rate
-  elapsed_nonneg : 0 ≤ elapsed
-  recovery_pos : 0 < recovery
-  recovery_le_one : recovery ≤ 1
-  efficiency_pos : 0 < efficiency
-
 /-- Observed rate for a detector of constant efficiency and a single recovery fraction. -/
 def countRate (initial rate elapsed recovery efficiency : ℝ) : ℝ :=
   efficiency * (recovery * activity initial rate elapsed)
@@ -191,34 +177,5 @@ theorem isotopeDilution_unknownMass {spikeMass unknownMass spikeSpecific measure
   have balance := (div_eq_iff (by positivity : spikeMass + unknownMass ≠ 0)).mp assay
   field_simp
   linarith
-
-/-- For admissible assays the uncorrected yield is in the physical range and division
-by the measured recovery and efficiency gives the surviving feed activity. -/
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    let counts := countRate m.initial m.rate m.elapsed m.recovery m.efficiency
-    0 < yieldRatio counts m.efficiency m.initial ∧
-      yieldRatio counts m.efficiency m.initial ≤ 1 ∧
-      counts / m.efficiency / m.recovery = activity m.initial m.rate m.elapsed := by
-  dsimp only
-  rw [uncorrectedYield_eq m.initial_pos m.efficiency_pos]
-  have survival : Real.exp (-(m.rate * m.elapsed)) ≤ 1 :=
-    Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg m.rate_pos.le m.elapsed_nonneg))
-  exact ⟨mul_pos m.recovery_pos (Real.exp_pos _),
-    (mul_le_of_le_one_right m.recovery_pos.le survival).trans m.recovery_le_one,
-    trueActivity_of_measured m.recovery_pos m.efficiency_pos⟩
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    initial := 1
-    rate := 1
-    elapsed := 0
-    recovery := 1
-    efficiency := 1
-    initial_pos := zero_lt_one
-    rate_pos := zero_lt_one
-    elapsed_nonneg := le_rfl
-    recovery_pos := zero_lt_one
-    recovery_le_one := le_rfl
-    efficiency_pos := zero_lt_one }⟩
 
 end FormalChem.NuclearAndRadiochemistry.RadiochemicalYield

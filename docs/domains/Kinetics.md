@@ -3,14 +3,14 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Kinetics:begin -->
-16 proved entries; 397 kernel-verified theorems in the `Kinetics` namespace.
+16 proved entries; 395 kernel-verified theorems in the `Kinetics` namespace.
 <!-- generated:domain-summary:Kinetics:end -->
 
 <!-- generated:domain-table:Kinetics:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
-| `M4-W13-AcidBaseCatalysis` | `FormalChem/Kinetics/AcidBaseCatalysis.lean` | 16 | 0 | General acid-base catalysis and the Bronsted relation |
-| `M4-W13-RadicalPolymerization` | `FormalChem/Kinetics/RadicalPolymerization.lean` | 16 | 0 | Radical polymerization kinetics and kinetic chain length |
+| `M4-W13-AcidBaseCatalysis` | `FormalChem/Kinetics/AcidBaseCatalysis.lean` | 15 | 0 | General acid-base catalysis and the Bronsted relation |
+| `M4-W13-RadicalPolymerization` | `FormalChem/Kinetics/RadicalPolymerization.lean` | 15 | 0 | Radical polymerization kinetics and kinetic chain length |
 | `M5-W20-EnzymeInhibition` | `FormalChem/Kinetics/EnzymeInhibition.lean` | 23 | 0 | Competitive and noncompetitive enzyme inhibition |
 | `M5-W21-StochasticSimulation` | `FormalChem/Kinetics/StochasticSimulation.lean` | 41 | 0 | Gillespie stochastic simulation algorithm and the chemical master equation |
 | `M5-W22-ParallelReactions` | `FormalChem/Kinetics/ParallelReactions.lean` | 15 | 0 | Parallel competing reactions and product branching selectivity |

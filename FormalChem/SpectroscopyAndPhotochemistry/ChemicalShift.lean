@@ -8,7 +8,7 @@ import Mathlib.Tactic
 /-!
 # Nuclear shielding, chemical shift and the field-independent ppm scale
 
-## ModelAssumptions
+## Physical scope
 
 A single isolated spin sits in a uniform applied field `B0`. Its nucleus carries an
 isotropic shielding constant `sigma`, taken smaller than one, so that the local field
@@ -70,17 +70,6 @@ def lambDiamagneticShielding {n : ℕ} (c : ℝ) (w r rho : Fin n → ℝ) : ℝ
 electron density sampled on radial shells. -/
 def densityLarmorFreq {n : ℕ} (c : ℝ) (w r rho : Fin n → ℝ) (gamma B0 : ℝ) : ℝ :=
   larmorFreq gamma (lambDiamagneticShielding c w r rho) B0
-
-/-- Standard parameters of an isolated shielded spin and its reference standard. -/
-structure ModelAssumptions where
-  gamma : ℝ
-  gamma_pos : 0 < gamma
-  B0 : ℝ
-  B0_pos : 0 < B0
-  sigma : ℝ
-  sigma_lt_one : sigma < 1
-  sigmaRef : ℝ
-  sigmaRef_lt_one : sigmaRef < 1
 
 /-- Shielding reduces the applied field without changing its sign, so the local field is
 positive and smaller than the applied field. -/
@@ -285,25 +274,5 @@ theorem shiftPPM_change_reference {sigma sigmaRef sigmaRef₂ : ℝ}
   unfold shiftPPMOfShielding
   field_simp
   ring
-
-/-- The model is internally consistent: the Larmor frequency at the stated shielding is
-positive, the frequency-based shift equals the shielding-based shift, and a nucleus
-shielded less than the reference has a positive shift. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < larmorFreq M.gamma M.sigma M.B0 ∧
-      shiftPPM M.gamma M.sigma M.B0 M.sigmaRef =
-        shiftPPMOfShielding M.sigma M.sigmaRef ∧
-      (0 < shiftPPMOfShielding M.sigma M.sigmaRef ↔ M.sigma < M.sigmaRef) := by
-  have hres : 0 < 1 - M.sigmaRef := by linarith [M.sigmaRef_lt_one]
-  refine ⟨?_, shiftPPM_eq_shielding M.gamma_pos.ne' M.B0_pos.ne' hres.ne', ?_⟩
-  · have hgamma : 0 < M.gamma / twoPi :=
-      div_pos M.gamma_pos (by unfold twoPi; positivity)
-    have hfield : 0 < localField M.sigma M.B0 :=
-      mul_pos (by linarith [M.sigma_lt_one]) M.B0_pos
-    exact mul_pos hgamma hfield
-  · exact shiftPPM_pos_iff M.sigmaRef_lt_one
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, one_pos, 1, one_pos, 0, zero_lt_one, 0, zero_lt_one⟩⟩
 
 end FormalChem.SpectroscopyAndPhotochemistry.ChemicalShift

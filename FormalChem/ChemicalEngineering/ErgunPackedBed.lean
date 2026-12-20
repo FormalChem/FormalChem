@@ -43,18 +43,6 @@ def frictionFactor (e d mu rho u : ℝ) : ℝ :=
 
 def frictionLaw (r : ℝ) : ℝ := 150 / r + 7 / 4
 
-structure ModelAssumptions where
-  e : ℝ
-  d : ℝ
-  mu : ℝ
-  rho : ℝ
-  u : ℝ
-  porosity : e ∈ Ioo 0 1
-  diameter_pos : 0 < d
-  viscosity_pos : 0 < mu
-  density_pos : 0 < rho
-  speed_pos : 0 < u
-
 theorem hydraulicDiameter_eq (e d : ℝ) :
     hydraulicDiameter e d = 2 * e * d / (3 * (1 - e)) := by
   simp [hydraulicDiameter, div_eq_mul_inv, mul_inv_rev]
@@ -243,16 +231,6 @@ theorem ergun_of_poiseuille_and_kinetic {e d mu L dp_v dp_i rho u : ℝ}
   rw [add_div, viscous_of_hagenPoiseuille he hd hmu hL hv, hi, gradient, inertial]
   ring
 
-theorem modelAssumptions_bridge (m : ModelAssumptions) :
-    0 < gradient m.e m.d m.mu m.rho m.u ∧
-      frictionFactor m.e m.d m.mu m.rho m.u = frictionLaw (particleRe m.e m.d m.mu m.rho m.u) :=
-  ⟨gradient_pos m.porosity m.diameter_pos m.viscosity_pos m.density_pos m.speed_pos,
-   frictionFactor_eq m.porosity m.diameter_pos m.density_pos m.speed_pos⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1 / 2, 1, 1, 1, 1, by constructor <;> norm_num,
-    zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one⟩⟩
 
 end FormalChem.ChemicalEngineering.ErgunPackedBed

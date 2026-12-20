@@ -232,40 +232,6 @@ theorem rigid_product_degenerate_iff (u v : ℝ) :
   · rintro (rfl | rfl) ⟨g, hg⟩ <;> cases g <;>
       simp [rigid_product_iff, sidesRealize] at hg
 
-/-- Nonzero in-phase invariant and reversed transverse channels; a positive excitation gap. -/
-structure ModelAssumptions where
-  invariantWeight : ℝ
-  transverseWeight : ℝ
-  excitationGap : ℝ
-  invariant_pos : 0 < invariantWeight
-  transverse_pos : 0 < transverseWeight
-  gap_pos : 0 < excitationGap
-
-private theorem assumptions_inhabited : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, 1, one_pos, one_pos, one_pos⟩⟩
-
-theorem modelAssumptions_bridge (m : ModelAssumptions) (front back : Site)
-    (frontPriority backPriority : PriorityLigand) :
-    let strength := overlapStrength m.invariantWeight m.transverseWeight
-    (strength (chairDihedral front back) = strength π ↔ front = .axial ∧ back = .axial) ∧
-    (∀ theta, ¬ IsAnti theta → -strength π / m.excitationGap < -strength theta / m.excitationGap) ∧
-    ((∃! g, IsAnti (chairDihedral front back) ∧ chairProduct frontPriority backPriority g) ↔
-      front = .axial ∧ back = .axial) := by
-  refine ⟨chair_overlap_maximal_iff_transDiaxial m.invariant_pos m.transverse_pos front back,
-    fun _ h => anti_energy_shift_strict m.invariant_pos m.transverse_pos m.gap_pos h, ?_⟩
-  constructor
-  · rintro ⟨g, ⟨ha, _⟩, _⟩
-    exact (chair_anti_iff_transDiaxial front back).mp ha
-  · intro hsites
-    have ha := (chair_anti_iff_transDiaxial front back).mpr hsites
-    simp only [ha, true_and]
-    apply rigid_product_existsUnique
-    · cases frontPriority <;> simp [frontRetainedAngle, frontAngle, sin_pi_sub]
-    · cases backPriority <;> simp [backRetainedAngle, backAngle]
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  assumptions_inhabited
 
 end FormalChem.OrganicAndInorganic.E2AntiPeriplanarElimination

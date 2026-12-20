@@ -66,27 +66,6 @@ def eutecticAlphaFraction (c0 cAlpha cEutectic cBeta : ℝ) : ℝ :=
   (cBeta - cEutectic) / (cBeta - cAlpha) *
     eutecticMicroconstituentFraction c0 cAlpha cEutectic
 
-/-- Hypothesis bundle for a hypoeutectic binary alloy with constant terminal phase
-compositions. -/
-structure ModelAssumptions where
-  /-- Composition of the `alpha` solid at the eutectic temperature, the maximum
-  solubility of solute in `alpha`. -/
-  cAlpha : ℝ
-  /-- Eutectic composition. -/
-  cEutectic : ℝ
-  /-- Composition of the `beta` solid at the eutectic temperature. -/
-  cBeta : ℝ
-  /-- Overall alloy composition. -/
-  c0 : ℝ
-  /-- The tie line of the eutectic isotherm is nondegenerate on the `alpha` side. -/
-  hAlphaEutectic : cAlpha < cEutectic
-  /-- The tie line of the eutectic isotherm is nondegenerate on the `beta` side. -/
-  hEutecticBeta : cEutectic < cBeta
-  /-- The alloy lies to the right of the maximum `alpha` solubility. -/
-  hAlphaAlloy : cAlpha < c0
-  /-- The alloy is hypoeutectic. -/
-  hAlloyEutectic : c0 < cEutectic
-
 /-- The two microconstituent fractions determined just above the eutectic isotherm sum
 to one. -/
 theorem microconstituentFractions_sum {c0 cAlpha cEutectic : ℝ}
@@ -236,48 +215,6 @@ theorem proeutecticFraction_lt_totalAlphaFraction {c0 cAlpha cEutectic cBeta : �
   have hpos := eutecticAlphaFraction_pos hA0 hAE hEB
   linarith
 
-/-- All hypotheses of the model are consumed: the microconstituent fractions are
-normalised, lie strictly inside the unit interval, and the total `alpha` fraction below
-the isotherm exceeds the proeutectic fraction. -/
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    proeutecticFraction M.c0 M.cAlpha M.cEutectic +
-        eutecticMicroconstituentFraction M.c0 M.cAlpha M.cEutectic = 1 ∧
-      0 < proeutecticFraction M.c0 M.cAlpha M.cEutectic ∧
-      proeutecticFraction M.c0 M.cAlpha M.cEutectic < 1 ∧
-      0 < eutecticMicroconstituentFraction M.c0 M.cAlpha M.cEutectic ∧
-      eutecticMicroconstituentFraction M.c0 M.cAlpha M.cEutectic < 1 ∧
-      totalAlphaFraction M.c0 M.cAlpha M.cBeta =
-        proeutecticFraction M.c0 M.cAlpha M.cEutectic +
-          eutecticAlphaFraction M.c0 M.cAlpha M.cEutectic M.cBeta ∧
-      proeutecticFraction M.c0 M.cAlpha M.cEutectic <
-        totalAlphaFraction M.c0 M.cAlpha M.cBeta := by
-  have hsum := microconstituentFractions_sum (c0 := M.c0) M.hAlphaEutectic.ne
-  have hproLe := proeutecticFraction_le_one M.hAlphaAlloy.le M.hAlphaEutectic
-  have heuLe := eutecticMicroconstituent_le_one M.hAlloyEutectic.le M.hAlphaEutectic
-  have heuPos : 0 < eutecticMicroconstituentFraction M.c0 M.cAlpha M.cEutectic := by
-    unfold eutecticMicroconstituentFraction Chemlib.Thermodynamics.LeverRule.leverFractionV
-    exact div_pos (sub_pos.mpr M.hAlphaAlloy) (sub_pos.mpr M.hAlphaEutectic)
-  have hproPos : 0 < proeutecticFraction M.c0 M.cAlpha M.cEutectic := by
-    unfold proeutecticFraction Chemlib.Thermodynamics.LeverRule.leverFractionL
-    exact div_pos (sub_pos.mpr M.hAlloyEutectic) (sub_pos.mpr M.hAlphaEutectic)
-  exact ⟨hsum, hproPos, by linarith, heuPos, by linarith,
-    totalAlphaFraction_decomposition (c0 := M.c0) (cAlpha := M.cAlpha)
-      (cEutectic := M.cEutectic) (cBeta := M.cBeta) M.hAlphaEutectic.ne
-      (M.hAlphaEutectic.trans M.hEutecticBeta).ne,
-    proeutecticFraction_lt_totalAlphaFraction M.hAlphaAlloy M.hAlphaEutectic
-      M.hEutecticBeta⟩
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨{
-    cAlpha := 0
-    cEutectic := 1 / 2
-    cBeta := 1
-    c0 := 1 / 4
-    hAlphaEutectic := by norm_num
-    hEutecticBeta := by norm_num
-    hAlphaAlloy := by norm_num
-    hAlloyEutectic := by norm_num }⟩
 
 end FormalChem.MaterialsAndSolidState.LeverRule

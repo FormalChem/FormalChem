@@ -418,35 +418,6 @@ private def twoReadLaw : ReadNoise 2 (Fin 4) 1 where
       subst j
       norm_num [Fin.sum_univ_four, hi]
 
-/-- Physical scales and an actual finite detector-noise law for the interferometer. -/
-structure ModelAssumptions where
-  channels : ℕ
-  channels_pos : 0 < channels
-  maxPath : ℝ
-  path_pos : 0 < maxPath
-  dwell : ℝ
-  dwell_pos : 0 < dwell
-  detectorVariance : ℝ
-  variance_pos : 0 < detectorVariance
-  outcomes : ℕ
-  detector : ReadNoise channels (Fin outcomes) detectorVariance
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨2, by decide, 1, by norm_num, 1, by norm_num, 1, by norm_num, 4, twoReadLaw⟩⟩
-
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    let _ : NeZero M.channels := ⟨M.channels_pos.ne'⟩
-    (∀ (a : ZMod M.channels → ℂ) (k : ZMod M.channels),
-      ‖a k‖ / sqrt (decodedPower M.detector a k) =
-        sqrt M.channels * (‖a k‖ / sqrt M.detectorVariance)) ∧
-    (boxLine M.maxPath (π/M.maxPath) = 0 ∧
-      ∀ w : ℝ, |w| < π/M.maxPath → 0 < boxLine M.maxPath w) ∧
-    ∀ f g : ℝ, (∀ n : ℤ, tone g (n*M.dwell) = tone f (n*M.dwell)) ↔
-      ∃ m : ℤ, g = m/M.dwell + f ∨ g = m/M.dwell - f := by
-  let _ : NeZero M.channels := ⟨M.channels_pos.ne'⟩
-  exact ⟨fun a k => (fellgett_detector_snr M.variance_pos M.detector a k).2,
-    boxLine_first_null M.path_pos, sampled_cosine_alias_iff M.dwell_pos⟩
-
 end
 
 end FormalChem.AnalyticalChemistry.FourierTransformInstrumentation

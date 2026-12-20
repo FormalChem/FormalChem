@@ -64,16 +64,6 @@ noncomputable def boltzmannRatio (EF EU R : ℝ) (b : ℝ) : ℝ :=
 constant, the slope being taken with respect to the inverse temperature. -/
 def vanTHoffEnthalpy (slope R : ℝ) : ℝ := -R * slope
 
-/-- Data for a two-state equilibrium under linear free-energy extrapolation. -/
-structure ModelAssumptions where
-  dG0 : ℝ
-  m : ℝ
-  m_pos : 0 < m
-  RT : ℝ
-  RT_pos : 0 < RT
-  C : ℝ
-  C_nonneg : 0 ≤ C
-
 /-- The folded fraction follows from the two-state normalisation and the Boltzmann population
 ratio instead of being postulated. -/
 theorem foldedFractionFromConstant_eq_population {pF pU K : ℝ} (hsum : pF + pU = 1)
@@ -197,18 +187,6 @@ theorem vanTHoffEnthalpy_eq_calorimetric {EF EU R : ℝ} (hR : R ≠ 0) :
     vanTHoffEnthalpy (-((EF - EU) / R)) R = calorimetricEnthalpy EF EU := by
   simpa only [vanTHoff_slope.deriv] using enthalpy_from_log_deriv (EF := EF) (EU := EU) hR 1
 
-theorem modelAssumptions_bridge (M : ModelAssumptions) :
-    0 < foldedFraction (foldingFreeEnergy M.dG0 M.m M.C) M.RT ∧
-      foldedFraction (foldingFreeEnergy M.dG0 M.m M.C) M.RT < 1 ∧
-      StrictAnti (fun C => foldedFraction (foldingFreeEnergy M.dG0 M.m C) M.RT) ∧
-      foldedFraction (foldingFreeEnergy M.dG0 M.m M.C) M.RT ≤ foldedFraction M.dG0 M.RT := by
-  have hanti := foldedFraction_strictAnti_denaturant (dG0 := M.dG0) M.m_pos M.RT_pos
-  refine ⟨foldedFraction_pos _ _, foldedFraction_lt_one _ _, hanti, ?_⟩
-  simpa [foldingFreeEnergy] using hanti.antitone M.C_nonneg
-
 end
-
-theorem modelAssumptions_nonempty : Nonempty ModelAssumptions :=
-  ⟨⟨1, 1, zero_lt_one, 1, zero_lt_one, 1, zero_le_one⟩⟩
 
 end FormalChem.Biochemistry.TwoStateProteinFolding
