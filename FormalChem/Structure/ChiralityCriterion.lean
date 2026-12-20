@@ -151,7 +151,7 @@ def tetrahedron (label : Fin 4 → L) : Configuration (Fin 4) L where
 
 theorem tetrahedron_orientation : Stereochemistry.orient vertices = -16 := by
   rw [Stereochemistry.orient_eq_diffDet]
-  norm_num [Stereochemistry.diffDet, vertices, Matrix.det_fin_three]
+  norm_num [Stereochemistry.diffDet, Chemlib.Structure.TetrahedralChirality.diffDet, vertices, Matrix.det_fin_three]
 
 theorem tetrahedron_affineIndependent : AffineIndependent ℝ vertices := by
   rw [affineIndependent_iff_of_fintype]

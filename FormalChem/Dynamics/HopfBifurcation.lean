@@ -1,5 +1,5 @@
 import FormalChem.Dynamics.CenterManifold
-import FormalChem.Dynamics.BendixsonDulac
+import Chemlib.Dynamics.BendixsonDulac
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
@@ -22,6 +22,7 @@ noncomputable section
 
 namespace FormalChem.Dynamics.HopfBifurcation
 
+open Chemlib.Dynamics
 open Filter Set Function
 open scoped Topology ContDiff
 

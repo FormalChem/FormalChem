@@ -8,7 +8,7 @@ import Mathlib.LinearAlgebra.Matrix.Symmetric
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import Mathlib.Tactic.LinearCombination
-import FormalChem.Thermodynamics.ClausiusInequality
+import Chemlib.Thermodynamics.ClausiusInequality
 
 /-!
 # Local entropy production and the minimum entropy production principle
@@ -27,6 +27,7 @@ transport coefficient in the linear regime.
 
 namespace FormalChem.Thermodynamics.EntropyProduction
 
+open Chemlib.Thermodynamics
 open Matrix Set MeasureTheory
 open scoped BigOperators Matrix
 noncomputable section

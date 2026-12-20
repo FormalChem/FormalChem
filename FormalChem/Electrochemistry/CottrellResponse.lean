@@ -28,6 +28,7 @@ Reference: Bard and Faulkner, *Electrochemical Methods*, 2nd ed., Ch. 5.
 
 namespace FormalChem.Electrochemistry.CottrellResponse
 
+open Chemlib.Electrochemistry
 open Filter Real Set MeasureTheory
 open scoped Topology
 open FormalChem.EnvironmentalAndGeochemistry.ContaminantTransport

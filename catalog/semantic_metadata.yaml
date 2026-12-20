@@ -1149,12 +1149,6 @@ entries:
     - Single isolated spin with an isotropic scalar shielding constant smaller than one and a positive gyromagnetic ratio.
     - No tensor structure, spin-spin coupling or relaxation term is present in the model.
     - The Lamb diamagnetic reading is a positive-weight shell sum over an electron density rather than a computed shielding tensor.
-  M4-W5-ClausiusInequality:
-    record_id: SA-M4-W5-ClausiusInequality-v1
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.Thermodynamics.ClausiusInequality.finite_cycle_clausius
-    rationale: Kelvin-Planck and Carnot auxiliaries reduce every multi-bath cycle to a single reference bath, giving the finite and integral Clausius inequalities and entropy increase in isolated systems.
-    caveats: []
   M4-W5-DarcyFlow:
     record_id: SA-M4-W5-DarcyFlow-v2
     derivation_depth: L2_reduced_derivation
@@ -1468,48 +1462,18 @@ entries:
     - Non-reacting, non-adsorbing tracer at steady volumetric flow and constant density.
     - A unit inlet pulse sets the initial tracer inventory to one.
     - Plug flow is a pure delay and each mixed tank is perfectly mixed, so the moments exclude any dead volume or bypass.
-  M5-W19-BrownianLangevin:
-    record_id: SA-M5-W19-BrownianLangevin-v2
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.StatisticalMechanics.BrownianLangevin.stokes_einstein
-    rationale: The stationary Ornstein-Uhlenbeck velocity covariance is integrated over the observation square, giving the mean-square displacement, the Green-Kubo diffusivity and the Stokes-Einstein relation.
-    caveats: []
   M5-W19-GouyChapman:
     record_id: SA-M5-W19-GouyChapman-v1
     derivation_depth: L3_first_principles
     primary_theorem: FormalChem.Electrochemistry.GouyChapman.grahame
     rationale: The symmetric-electrolyte Poisson–Boltzmann equation in the diffuse layer is solved in closed form with the wall potential as boundary data, giving the Grahame surface-charge law, its differential capacitance and the decay rate of the potential.
     caveats: []
-  M5-W19-LindemannFalloff:
-    record_id: SA-M5-W19-LindemannFalloff-v1
-    derivation_depth: L2_reduced_derivation
-    primary_theorem: FormalChem.Kinetics.LindemannFalloff.effectiveRate_eq
-    rationale: In the strong-collision model the momentary excited-state balance gives the Lindemann effective rate as a function of bath concentration, whose limits reproduce first-order and second-order behaviour, with the exact two-rate relaxation spectrum supplying the ordering and slow-rate bounds.
-    caveats: []
-  M5-W19-NernstPlanck:
-    record_id: SA-M5-W19-NernstPlanck-v4
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.Electrochemistry.NernstPlanck.equilibrium_nernst
-    rationale: The electrochemical potential gradient with the Einstein relation gives the Nernst–Planck flux, whose vanishing at equilibrium yields the Boltzmann profile and the Nernst equation, and the migration currents then give transport numbers, partial conductivities and the limiting current.
-    caveats:
-    - Dilute, isothermal, one-dimensional transport with the Einstein relation fixing the diffusivity.
-    - Ideal solutions with local fields and current equal to charge times molar flux.
-    - Transport-number and limiting-current statements assume the stated electroneutral or uniform-current conditions.
   M5-W19-PointGroupOperations:
     record_id: SA-M5-W19-PointGroupOperations-v1
     derivation_depth: L0_mathematical_foundation
     primary_theorem: FormalChem.Structure.PointGroupOperations.det_rotation
     rationale: Rodrigues rotations, reflections and inversion are verified to be orthogonal, and their determinants, traces and composition rules are computed algebraically.
     caveats: []
-  M5-W20-BendixsonDulac:
-    record_id: SA-M5-W20-BendixsonDulac-v1
-    derivation_depth: L0_mathematical_foundation
-    primary_theorem: FormalChem.Dynamics.BendixsonDulac.bendixson_no_periodicOrbit
-    rationale: The planar divergence theorem gives vanishing boundary flux on a periodic orbit, so a signed divergence on an invariant region with the Dulac factor rescaling excludes periodic orbits, and the mass-action application inherits that obstruction.
-    caveats:
-    - Planar flows with continuously differentiable vector fields; the rectangle divergence formula is the only analytic input.
-    - General periodic orbits require the Jordan interior and Green formula as explicit geometric hypotheses.
-    - The limit-set conclusions take the Poincaré–Bendixson classification as a hypothesis rather than proving it.
   M5-W20-ContaminantTransport:
     record_id: SA-M5-W20-ContaminantTransport-v2
     derivation_depth: L3_first_principles

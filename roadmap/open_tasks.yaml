@@ -462,7 +462,7 @@ tasks:
   issue_number: 118
   target_files:
   - FormalChem/Composition/ExperimentalFalsification.lean
-  - FormalChem/Thermodynamics/ClausiusInequality.lean
+  - Chemlib/Thermodynamics/ClausiusInequality.lean
   acceptance_command: lake build FormalChem.Composition.ExperimentalFalsification && python3 -B scripts/check_repo.py
   labels:
   - claimable

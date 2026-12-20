@@ -35,9 +35,6 @@ abbrev orient (p : Fin 4 → Fin 3 → ℝ) : ℝ :=
 abbrev diffDet (p : Fin 4 → Fin 3 → ℝ) : ℝ :=
   TetrahedralChirality.diffDet p
 
--- Preserve determinant expansion for downstream `norm_num [diffDet, Matrix.det_fin_three]`.
-attribute [simp] TetrahedralChirality.diffDet
-
 /-- Sites equivalent to a given ligand site under the group action. -/
 abbrev LigandOrbit (G : Type*) [Group G] [MulAction G (Fin 4)] (i : Fin 4) : Set (Fin 4) :=
   TetrahedralChirality.LigandOrbit G i
@@ -87,7 +84,8 @@ theorem meso_example :
     funext k
     fin_cases i <;> fin_cases k <;>
       norm_num [p, S, Equiv.swap_apply_def, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-  · have h : diffDet p = -16 := by norm_num [diffDet, p, Matrix.det_fin_three]
+  · have h : diffDet p = -16 := by
+      norm_num [diffDet, TetrahedralChirality.diffDet, p, Matrix.det_fin_three]
     rw [orient_eq_diffDet, h]
     norm_num
 

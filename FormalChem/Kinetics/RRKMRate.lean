@@ -1,5 +1,5 @@
 import Chemlib.Foundations.Premises
-import FormalChem.Kinetics.LindemannFalloff
+import Chemlib.Kinetics.LindemannFalloff
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Prod
 
@@ -22,6 +22,7 @@ R. A. Marcus, J. Chem. Phys. 20 (1952), 359–364.
 
 namespace FormalChem.Kinetics.RRKMRate
 
+open Chemlib.Kinetics
 open Chemlib.Foundations.Premises
 
 noncomputable section

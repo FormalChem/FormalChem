@@ -1,4 +1,4 @@
-import FormalChem.Dynamics.BendixsonDulac
+import Chemlib.Dynamics.BendixsonDulac
 import Chemlib.Dynamics.LaSalle
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
@@ -45,7 +45,8 @@ Reference: Perko, *Differential Equations and Dynamical Systems*, Chapter 3.
 
 namespace FormalChem.Dynamics.PoincareBendixson
 
-open Set Filter Topology Chemlib.Dynamics.FirstIntegrals BendixsonDulac Chemlib.Dynamics.LaSalle
+open Set Filter Topology Chemlib.Dynamics.FirstIntegrals
+open Chemlib.Dynamics.BendixsonDulac Chemlib.Dynamics.LaSalle
 
 noncomputable section
 

@@ -1,4 +1,4 @@
-import FormalChem.Electrochemistry.NernstPlanck
+import Chemlib.Electrochemistry.NernstPlanck
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Order.Filter.AtTopBot.Field

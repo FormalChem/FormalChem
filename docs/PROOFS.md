@@ -3,7 +3,7 @@
 中文说明见 [`docs/zh-CN/README.md`](zh-CN/README.md)；本索引只维护一份，以免双语副本发生偏差。
 
 <!-- generated:totals:begin -->
-> **Current verified totals:** 7,852 kernel-verified theorems across 380 proved core-library entries, all in the `standard_only` axiom profile.
+> **Current verified totals:** 7,751 kernel-verified theorems across 375 proved core-library entries, all in the `standard_only` axiom profile.
 <!-- generated:totals:end -->
 
 Every entry listed here uses the `standard_only` profile. Every in-scope Version 1 foundation catalog module graduated into `ChemPaperLib/` at the v0.4 layout ([`v0.4.0`](https://github.com/FormalChem/FormalChem/tree/v0.4.0/ChemPaperLib)); v0.5 split that directory into the upstream [`Chemlib/`](https://github.com/FormalChem/chemlib) library and this repository's `FormalChem/`. The three that did not—neutron diffusion and criticality, point kinetics with delayed neutrons, and isotope cascade enrichment—are marked out of scope, so the active catalog carries no target.
