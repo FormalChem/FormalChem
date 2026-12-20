@@ -150,7 +150,7 @@ Additional cross-layer bridges proved in `FormalChem/` complement the table abov
 - `Line` — declaration line in the live source.
 - `Extends` — parent structures; inherited fields are counted at the parent and are not repeated here.
 - `Fields` — the local explicit field count followed by the first three model-specific field names; inherited fields, where present, are noted in parentheses.
-- `Witness` — `✓` indicates a same-file public zero-binder satisfiability witness (all 246/246 structures are witnessed).
+- `Witness` — `✓` indicates a same-file public zero-binder satisfiability witness (all 234/234 structures are witnessed).
 - `Tier` — the classification of §3; a structure receives the highest tier among its premises.
 - `Applicability` — the conditions under which the premises hold, including window conditions such as `x ∈ (0,1)`.
 - `Registered module declarations` — the declarations registered for this structure's module in `formalization.yaml`, with the total count for that module. Model-level theorems in that list carry the premise in their own type signature — either as an explicit premise-structure argument or as positivity and equilibrium hypotheses listed directly, as in `HenryLaw.pressure_eq_henry_mul_activity` — so the premise appears in the type of their conclusion; auxiliary identities and basic definitions of the same module need not depend on the structure.

@@ -28,29 +28,29 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 ## 覆盖率摘要
 
-在 **`chemlib@v0.15.0` 升级、5 项上游整模块晋升（`M5-W20-SignalFlowGraphs`、`M5-W26-MeanFieldMagnetization`、`M5-W26-RouseDynamics`、`M4-W5-DarcyFlow`、`M5-W20-ContaminantTransport`）与 1 项原地去重（`M5-W22-GasParticlePartitioning`）** 节点（评估于 **`2daef48a034343800102bc2acd1a542f838e4ffb`**，衔接 [`SA-MIGRATION-v05`](#sa-migration-v05)、[`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`SA-MIGRATION-CHEMLIB-v051` 至 `SA-MIGRATION-CHEMLIB-v0140`、锚定 `2daef48a` 的 [`SA-MIGRATION-CHEMLIB-v0150`](#sa-migration-chemlib-v0150) 及 11 条全模块独立双盲复审），**`FormalChem/FormalChem`** 现持有 **364** 条活跃 `core_library` `proved` 条目、覆盖 **7,491** 条登记声明（**364 / 364 = 100.0%** 已审通过：**139** 条 `verified_faithful` + **225** 条 `verified_with_caveats`，**0** 条 `needs_revision`，**0** 条 `stale`，**0** 条 `pending`）。迁出至 `chemlib` 的 **150** 条历史记录（`v0.5.0` 127 条 + `v0.9.0` 1 条 + `v0.11.0` 3 条 + `v0.12.0` 3 条 + `v0.13.0` 5 条 + `v0.14.0` 6 条 + `v0.15.0` 5 条）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
+在 **`chemlib@v0.16.0` 升级与 2 项上游整模块晋升（`M4-W4-AutomorphismActions`、`M5-W19-PointGroupOperations`）** 节点（评估于 **`b58e04087527bee6f3e9248cf8ca8c0cd644cf44`**，衔接 [`SA-MIGRATION-v05`](#sa-migration-v05)、[`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`SA-MIGRATION-CHEMLIB-v051` 至 `SA-MIGRATION-CHEMLIB-v0150`、锚定 `b58e0408` 的 [`SA-MIGRATION-CHEMLIB-v0160`](#sa-migration-chemlib-v0160) 及 4 条全模块独立双盲复审），**`FormalChem/FormalChem`** 现持有 **362** 条活跃 `core_library` `proved` 条目、覆盖 **7,449** 条登记声明（**362 / 362 = 100.0%** 已审通过：**137** 条 `verified_faithful` + **225** 条 `verified_with_caveats`，**0** 条 `needs_revision`，**0** 条 `stale`，**0** 条 `pending`）。迁出至 `chemlib` 的 **152** 条历史记录（`v0.5.0` 127 条 + `v0.9.0` 1 条 + `v0.11.0` 3 条 + `v0.12.0` 3 条 + `v0.13.0` 5 条 + `v0.14.0` 6 条 + `v0.15.0` 5 条 + `v0.16.0` 2 条）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
 
-| 指标（`FormalChem/FormalChem` 留仓口径，`2daef48a034343800102bc2acd1a542f838e4ffb`） | 数量 | 占比 | 说明 |
+| 指标（`FormalChem/FormalChem` 留仓口径，`b58e04087527bee6f3e9248cf8ca8c0cd644cf44`） | 数量 | 占比 | 说明 |
 |---|---:|---:|---|
-| 本仓 `proved` 目录分母 | **364** | 100.0% | 364 条 `core_library`（`FormalChem/*`，共 7,491 条已登记声明） |
-| 本仓 `proved` 已审条目（留仓活跃，`2daef48a034343800102bc2acd1a542f838e4ffb` 未失效） | **364** | **100.0%** | **364** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
-| 已审留仓条目覆盖已登记声明总数（364 个不同条目） | **7,491** | **100.0%** | 7,491 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
-| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **364** | 占已审 **100.0%**（占本仓 100.0%） | **139** 条 `verified_faithful` + **225** 条 `verified_with_caveats`（**105** 条活跃 Schema v2 记录） |
+| 本仓 `proved` 目录分母 | **362** | 100.0% | 362 条 `core_library`（`FormalChem/*`，共 7,449 条已登记声明） |
+| 本仓 `proved` 已审条目（留仓活跃，`b58e04087527bee6f3e9248cf8ca8c0cd644cf44` 未失效） | **362** | **100.0%** | **362** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
+| 已审留仓条目覆盖已登记声明总数（362 个不同条目） | **7,449** | **100.0%** | 7,449 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
+| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **362** | 占已审 **100.0%**（占本仓 100.0%） | **137** 条 `verified_faithful` + **225** 条 `verified_with_caveats`（**107** 条活跃 Schema v2 记录） |
 | `needs_revision`（当前有效，不计入通过分子） | **0** | 占已审 **0.0%** | 本仓 `FormalChem/FormalChem` 共 **0** 条 |
-| `pending`（剩余未审计本仓 `proved` 条目） | **0** | **0.0%** | 全部 364 个 `core_library` 模块均为 **0** 条剩余待审 |
+| `pending`（剩余未审计本仓 `proved` 条目） | **0** | **0.0%** | 全部 362 个 `core_library` 模块均为 **0** 条剩余待审 |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,491 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051` 至 `SA-MIGRATION-CHEMLIB-v0150` 上游锁定与整模块晋升密码学绑定、锚定 `2daef48a` 的 11 条全模块异构双盲复审，以及批量 `map₁` 内核审计） |
-| 迁出 / 晋升至上游 `FormalChem/chemlib` | **150** | **100.0%** 通过 | `v0.5.0` 拆仓 **127** 条 + `v0.9.0` **1** 条 + `v0.11.0` **3** 条 + `v0.12.0` **3** 条 + `v0.13.0` **5** 条 + `v0.14.0` **6** 条 + `v0.15.0` 晋升 **5** 条（`M5-W20-SignalFlowGraphs`、`M5-W26-MeanFieldMagnetization`、`M5-W26-RouseDynamics`、`M4-W5-DarcyFlow`、`M5-W20-ContaminantTransport`，142 条声明）；上游 `chemlib@v0.15.0` 现含 189 模块 / 173 条目录 / 3,368 条声明，不重复计入本仓分子分母 |
+| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,449 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051` 至 `SA-MIGRATION-CHEMLIB-v0160` 上游锁定与整模块晋升密码学绑定、锚定 `b58e0408` 的 4 条全模块异构双盲复审，以及批量 `map₁` 内核审计） |
+| 迁出 / 晋升至上游 `FormalChem/chemlib` | **152** | **100.0%** 通过 | `v0.5.0` 拆仓 **127** 条 + `v0.9.0` **1** 条 + `v0.11.0` **3** 条 + `v0.12.0` **3** 条 + `v0.13.0` **5** 条 + `v0.14.0` **6** 条 + `v0.15.0` **5** 条 + `v0.16.0` 晋升 **2** 条（`M4-W4-AutomorphismActions`、`M5-W19-PointGroupOperations`，42 条声明）；上游 `chemlib@v0.16.0` 现含 191 模块 / 175 条目录 / 3,410 条声明，不重复计入本仓分子分母 |
 | 迁出至伴随仓 `FormalChem/FormalChem-Research` | **23** | **100.0%** 通过 | **23** 条已审计研究记录（共迁出 **31** 条研究条目，含 **8** 条未审 `statement_audited`），于 `SA-MIGRATION-RESEARCH-v1` 冻结 |
-| `superseded`（原样保留历史替代记录） | **470** | — | `chemlib@v0.15.0` 之前全部 1,009 块 YAML 逐字节原样保留 |
-| 登记簿累计追加 YAML 块总数 | **1,021** | — | 1,009 块历史记录 + `SA-MIGRATION-CHEMLIB-v0150`（第 1,010 块）+ 11 块 `2daef48a` schema v2 全模块独立双盲记录（第 1,011–1,021 块） |
+| `superseded`（原样保留历史替代记录） | **474** | — | `chemlib@v0.16.0` 之前全部 1,021 块 YAML 逐字节原样保留 |
+| 登记簿累计追加 YAML 块总数 | **1,026** | — | 1,021 块历史记录 + `SA-MIGRATION-CHEMLIB-v0160`（第 1,022 块）+ 4 块 `b58e0408` schema v2 全模块独立双盲记录（第 1,023–1,026 块） |
 
-### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`2daef48a034343800102bc2acd1a542f838e4ffb`）
+### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`b58e04087527bee6f3e9248cf8ca8c0cd644cf44`）
 
 | 目录类别 | 已审 / 总条目 | 条目覆盖率 | 已审 / 总声明数 | 声明覆盖率 | `verified_faithful` | `verified_with_caveats` | `needs_revision` | 已审通过率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core_library`（`FormalChem/*`） | **364 / 364** | **100.0%** | **7,491 / 7,491** | **100.0%** | 139 | 225 | 0 | **100.0%**（364/364） |
-| **合计（`FormalChem/FormalChem` `proved`）** | **364 / 364** | **100.0%** | **7,491 / 7,491** | **100.0%** | **139** | **225** | **0** | **100.0%**（364/364） |
+| `core_library`（`FormalChem/*`） | **362 / 362** | **100.0%** | **7,449 / 7,449** | **100.0%** | 137 | 225 | 0 | **100.0%**（362/362） |
+| **合计（`FormalChem/FormalChem` `proved`）** | **362 / 362** | **100.0%** | **7,449 / 7,449** | **100.0%** | **137** | **225** | **0** | **100.0%**（362/362） |
 
 > **拆分前历史快照（`a6f0e447`，PR #76 `M4-A7` 与 `v0.5.0` 两仓拆分前的单仓 `ChemPaperLib` 口径）**：全仓独立双盲语义审计覆盖 **160 / 525（30.5%）** 条 `proved` 目录条目（**3,650 / 11,026 = 33.1%** 已登记声明），活跃通过率 **153 / 160（95.6%）**（**79** 条 `verified_faithful` + **74** 条 `verified_with_caveats`），**7** 条 `needs_revision`，**0** 条 `stale`（含 39/39 核心优先基线、50/50 Top-50 核心枢纽、126/126 已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目，以及分层 10% 随机抽检 38/43 = 88.4% 通过）。
 
@@ -65392,4 +65392,474 @@ audited_declarations:
 - FormalChem.Electrochemistry.SandEquation.surface_neg_after
 - FormalChem.Electrochemistry.SandEquation.surface_zero_iff
 - FormalChem.Electrochemistry.SandEquation.worked_example
+```
+
+## `SA-MIGRATION-CHEMLIB-v0160`（`chemlib@v0.16.0` 升级与 2 模块分子对称性链晋升）
+
+将 `FormalChem/FormalChem` 自 `chemlib@v0.15.0`（`d6ba692b`）升级至 `chemlib@v0.16.0`（`eac04d67`，附注标签 `a38a70bb`），并在锁提交 `b58e0408` 退役 `FormalChem/Structure/AutomorphismActions.lean` 与 `FormalChem/Structure/PointGroupOperations.lean`（共 42 条登记声明）的密码学绑定记录。
+
+```yaml
+record_id: SA-MIGRATION-CHEMLIB-v0160
+audit_kind: migration
+migration_commit: b58e04087527bee6f3e9248cf8ca8c0cd644cf44
+source_commit: 1b8f3c13ff228514462ed340e314a22e8b54e332
+upstream_repo: FormalChem/chemlib
+upstream_from_rev: v0.15.0
+upstream_from_commit: d6ba692b134a1d75637751524593e57ff482ab59
+upstream_to_rev: v0.16.0
+upstream_to_tag_sha: a38a70bb1b829b80db3176f4ae65530c38d7175f
+upstream_to_commit: eac04d6772915ba18385161d47f0ad8a4ca57dd6
+manifest_before_sha256: 90eed15474e66d4dae0e9031b253a0d5ac6f5cace555f4eb1be274aa28915b32
+manifest_after_sha256: a47039dc9b228d340b1c5a0a0b3badb4cda9be18143908133e332923c040c7e5
+statement_fingerprints_before_sha256: 0fa63763c33d8cfe27162b969ca97ce1cb9d2b7ed6783eceb60e68b74febeacd
+statement_fingerprints_after_sha256: df6df4d375b49ae62867cdeefe7048e6a746b75bda69e0b9cb2d22e44d136c61
+changed_fingerprint_declarations:
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.cartesian_action
+- FormalChem.Structure.CharacterTables.c3v_axis_unit
+- FormalChem.Structure.CharacterTables.c3v_faithful
+- FormalChem.Structure.CharacterTables.c3v_generators
+- FormalChem.Structure.CharacterTables.c3v_mirror
+- FormalChem.Structure.CharacterTables.c3v_mirror_trace
+- FormalChem.Structure.CharacterTables.c3v_rotation
+- FormalChem.Structure.ChiralityCriterion.achiral_iff_exists_improper
+- FormalChem.Structure.ChiralityCriterion.card_eq_twice_proper
+- FormalChem.Structure.ChiralityCriterion.chiral_iff_symmetryGroup_le_SO3
+- FormalChem.Structure.ChiralityCriterion.distinct_labels_symmetryGroup
+- FormalChem.Structure.ChiralityCriterion.edgeReflection_apply
+- FormalChem.Structure.ChiralityCriterion.edgeReflection_permutes_vertices
+- FormalChem.Structure.ChiralityCriterion.equal_labels_reflection_mem
+- FormalChem.Structure.ChiralityCriterion.improper_mul_improper
+- FormalChem.Structure.ChiralityCriterion.improper_mul_proper
+- FormalChem.Structure.ChiralityCriterion.improper_tetrahedral_permutation_odd
+- FormalChem.Structure.ChiralityCriterion.normal_index_two_of_improper
+- FormalChem.Structure.ChiralityCriterion.properSubgroup_eq_intersection
+- FormalChem.Structure.ChiralityCriterion.proper_mul_improper
+- FormalChem.Structure.ChiralityCriterion.superimposable_image_iff
+- FormalChem.Structure.ChiralityCriterion.tetrahedron_affineIndependent
+- FormalChem.Structure.ChiralityCriterion.tetrahedron_affineSpan
+- FormalChem.Structure.ChiralityCriterion.tetrahedron_edge_squared
+- FormalChem.Structure.StereoisomerCounting.spatial_model
+changed_local_files:
+  FormalChem/Structure/AutomorphismActions.lean:
+    before_sha256: 5c926484cc6e53ce03d108a8669433080a89aef90713a50956a9be8a64c0c572
+    after_sha256: null
+  FormalChem/Structure/CharacterTables.lean:
+    before_sha256: 1166f5affc3572d7d9f95885d312d4becee0b175d1c14141373d295fd105ffc5
+    after_sha256: 646ea3e863c8e03bb16c7e73a469ab83a432feb76729129200bd60f050cf1283
+  FormalChem/Structure/ChiralityCriterion.lean:
+    before_sha256: 786256670639395e1082c1de17b110e766ea96a8dfa5a15efb10a3778663cfd8
+    after_sha256: e7128f35d093107ab8172ddccad10a72c20b663d420f87451d3c3ccc94a44829
+  FormalChem/Structure/PointGroupOperations.lean:
+    before_sha256: cc8227010e01913ef419aabe551e0f613a4bfe9131869a5625638e7afb0ed39b
+    after_sha256: null
+  FormalChem/Structure/StereoisomerCounting.lean:
+    before_sha256: f776655fb1cfc036d5c534aab40b4af53e4c266ef1862fc2123b8be1c0f1b46f
+    after_sha256: 3f1c6a6ef5cefc788ee0d3ce648ebe0c6a3464916c867fe668dbd8b55cd0c5f9
+upstream_audit_sha256: b1372862006c395e86c7f837197aaa1f8059a01056ea2b6a038c0a32d97c7dcc
+upstream_catalog_sha256: 6e484b4eb36afa9c53e5973a0edd5738606da29119dafe22f54795ebd8070a04
+changed_watched_upstream_files:
+  Chemlib/Structure/All.lean:
+    before_sha256: a00862f6bccdb2adcac1e22422511ac521d831ade64a13f64542ea04350f9014
+    after_sha256: 024855b85ad60a8eaa69f991b9196a0a83cd5b10198ef229808a9c2c2f99051c
+  Chemlib/Structure/AutomorphismActions.lean:
+    before_sha256: null
+    after_sha256: d4bce41bb810b239be9511323a8e97d7edb08cc2650f4190d51d6e360e268d24
+  Chemlib/Structure/PointGroupOperations.lean:
+    before_sha256: null
+    after_sha256: 081fa2cdc8bf3e0fbc6873ad968dee97819a3b315ea9a7748fc6fec9381eb9da
+promoted_entries:
+  M4-W4-AutomorphismActions:
+    from_module: FormalChem/Structure/AutomorphismActions.lean
+    to_module: Chemlib/Structure/AutomorphismActions.lean
+    removed_declarations:
+    - FormalChem.Structure.AutomorphismActions.C6_automorphism_card_eq_twelve
+    - FormalChem.Structure.AutomorphismActions.C6_automorphism_card_ge_six
+    - FormalChem.Structure.AutomorphismActions.C6_edgeOrbit_card_eq_six
+    - FormalChem.Structure.AutomorphismActions.C6_vertexStabilizer_card_mul
+    - FormalChem.Structure.AutomorphismActions.edgeOrbitCount_pos
+    - FormalChem.Structure.AutomorphismActions.edgeOrbit_card_dvd_group_and_le
+    - FormalChem.Structure.AutomorphismActions.finRotate_isAut_C6_and_vertexTransitive
+    - FormalChem.Structure.AutomorphismActions.graphAut_mul
+    - FormalChem.Structure.AutomorphismActions.mem_edgeSet_map_iff
+    - FormalChem.Structure.AutomorphismActions.modelAssumptions_nonempty
+    - FormalChem.Structure.AutomorphismActions.orbitCount_mul_stabilizerChain_index_product
+    - FormalChem.Structure.AutomorphismActions.orbit_card_dvd_group
+    - FormalChem.Structure.AutomorphismActions.orbit_eq_of_mem
+    - FormalChem.Structure.AutomorphismActions.refinedLabel_eq_of_mem_orbit
+    - FormalChem.Structure.AutomorphismActions.stabilizerChain_index_product
+    - FormalChem.Structure.AutomorphismActions.vertexOrbitCount_eq_one_iff_vertexTransitive
+  M5-W19-PointGroupOperations:
+    from_module: FormalChem/Structure/PointGroupOperations.lean
+    to_module: Chemlib/Structure/PointGroupOperations.lean
+    removed_declarations:
+    - FormalChem.Structure.PointGroupOperations.cyclic_rotation_pow
+    - FormalChem.Structure.PointGroupOperations.det_eq_one_or_neg_one
+    - FormalChem.Structure.PointGroupOperations.det_improperRotation
+    - FormalChem.Structure.PointGroupOperations.det_inversion
+    - FormalChem.Structure.PointGroupOperations.det_reflection
+    - FormalChem.Structure.PointGroupOperations.det_rotation
+    - FormalChem.Structure.PointGroupOperations.improperRotation_orthogonal
+    - FormalChem.Structure.PointGroupOperations.inverse_eq_transpose
+    - FormalChem.Structure.PointGroupOperations.inversion_orthogonal
+    - FormalChem.Structure.PointGroupOperations.mem_properRotations
+    - FormalChem.Structure.PointGroupOperations.orthogonal_preserves_distance
+    - FormalChem.Structure.PointGroupOperations.orthogonal_preserves_dot
+    - FormalChem.Structure.PointGroupOperations.orthogonal_preserves_norm
+    - FormalChem.Structure.PointGroupOperations.properRotations_index
+    - FormalChem.Structure.PointGroupOperations.properRotations_normal
+    - FormalChem.Structure.PointGroupOperations.reflection_orthogonal
+    - FormalChem.Structure.PointGroupOperations.rotation_mul
+    - FormalChem.Structure.PointGroupOperations.rotation_orthogonal
+    - FormalChem.Structure.PointGroupOperations.rotation_pow
+    - FormalChem.Structure.PointGroupOperations.trace_conjugate
+    - FormalChem.Structure.PointGroupOperations.trace_identity
+    - FormalChem.Structure.PointGroupOperations.trace_improperRotation
+    - FormalChem.Structure.PointGroupOperations.trace_inversion
+    - FormalChem.Structure.PointGroupOperations.trace_reflection
+    - FormalChem.Structure.PointGroupOperations.trace_rotation
+    - FormalChem.Structure.PointGroupOperations.trace_similarity
+```
+
+### `SA-M5-W28-CharacterTables-v2`（FormalChem/Structure/CharacterTables.lean）
+
+锚定 `b58e0408` 的全模块独立双盲语义审计（Claude Opus 5.5 + Kimi K3.1 Pro）。
+
+```yaml
+record_id: SA-M5-W28-CharacterTables-v2
+audit_kind: catalog_entry
+entry_id: M5-W28-CharacterTables
+module: FormalChem/Structure/CharacterTables.lean
+watched_files:
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Structure/AutomorphismActions.lean
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Structure/PointGroupOperations.lean
+- FormalChem/Structure/CharacterTables.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: b58e04087527bee6f3e9248cf8ca8c0cd644cf44
+scope: v0.16.0 upstream promotion (PointGroupOperations) and full-module dual-blind semantic audit
+derived_status: current
+supersedes: SA-M5-W28-CharacterTables-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_faithful
+verdict: verified_with_caveats
+caveats:
+- "Finite-dimensional complex representations of finite groups only; continuous point groups (C\u221Ev, D\u221Eh), projective/spinor double groups, and real/quaternionic Frobenius-Schur classifications are outside the model."
+- The spatial C3v example is an ideal rigid trigonal pyramid with three equivalent ligands on the positive coordinate axes and principal axis along (1,1,1); internal ligand geometry and geometric distortions are not represented.
+provenance:
+  independent_of_author: true
+  review_commit: b58e04087527bee6f3e9248cf8ca8c0cd644cf44
+audited_declarations_count: 39
+audited_declarations:
+- FormalChem.Structure.CharacterTables.character_conjugate
+- FormalChem.Structure.CharacterTables.character_identity
+- FormalChem.Structure.CharacterTables.character_inverse
+- FormalChem.Structure.CharacterTables.character_multiplicity
+- FormalChem.Structure.CharacterTables.first_orthogonality
+- FormalChem.Structure.CharacterTables.irreducible_criterion
+- FormalChem.Structure.CharacterTables.irrep_index_eq_iff
+- FormalChem.Structure.CharacterTables.row_orthogonality
+- FormalChem.Structure.CharacterTables.class_function_expansion
+- FormalChem.Structure.CharacterTables.character_basis_apply
+- FormalChem.Structure.CharacterTables.number_of_irreps
+- FormalChem.Structure.CharacterTables.second_orthogonality
+- FormalChem.Structure.CharacterTables.projector_formula
+- FormalChem.Structure.CharacterTables.projector_equivariant
+- FormalChem.Structure.CharacterTables.projector_on_irrep
+- FormalChem.Structure.CharacterTables.projector_on_subrepresentation
+- FormalChem.Structure.CharacterTables.projector_range
+- FormalChem.Structure.CharacterTables.projector_idempotent
+- FormalChem.Structure.CharacterTables.projector_orthogonal
+- FormalChem.Structure.CharacterTables.projector_complete
+- FormalChem.Structure.CharacterTables.regular_character
+- FormalChem.Structure.CharacterTables.character_decomposition
+- FormalChem.Structure.CharacterTables.regular_multiplicity
+- FormalChem.Structure.CharacterTables.regular_decomposition
+- FormalChem.Structure.CharacterTables.sum_squared_dimensions
+- FormalChem.Structure.CharacterTables.c3v_faithful
+- FormalChem.Structure.CharacterTables.c3v_nonabelian
+- FormalChem.Structure.CharacterTables.c3v_mirror
+- FormalChem.Structure.CharacterTables.c3v_mirror_trace
+- FormalChem.Structure.CharacterTables.c3v_axis_unit
+- FormalChem.Structure.CharacterTables.c3v_rotation
+- FormalChem.Structure.CharacterTables.c3v_generators
+- FormalChem.Structure.CharacterTables.c3v_invariant_plane
+- FormalChem.Structure.CharacterTables.c3v_conjugacy_classes
+- FormalChem.Structure.CharacterTables.c3v_character_entries
+- FormalChem.Structure.CharacterTables.c3v_rows_orthonormal
+- FormalChem.Structure.CharacterTables.c3v_rows_irreducible
+- FormalChem.Structure.CharacterTables.c3v_degree_sum
+- FormalChem.Structure.CharacterTables.c3v_table_exhaustive
+```
+
+### `SA-M5-W28-ChiralityCriterion-v6`（FormalChem/Structure/ChiralityCriterion.lean）
+
+锚定 `b58e0408` 的全模块独立双盲语义审计（Claude Opus 5.5 + Kimi K3.1 Pro）。
+
+```yaml
+record_id: SA-M5-W28-ChiralityCriterion-v6
+audit_kind: catalog_entry
+entry_id: M5-W28-ChiralityCriterion
+module: FormalChem/Structure/ChiralityCriterion.lean
+watched_files:
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Structure/AutomorphismActions.lean
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Structure/PointGroupOperations.lean
+- Chemlib/Structure/TetrahedralChirality.lean
+- FormalChem/Structure/ChiralityCriterion.lean
+- FormalChem/Structure/Stereochemistry.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: b58e04087527bee6f3e9248cf8ca8c0cd644cf44
+scope: v0.16.0 upstream promotion (PointGroupOperations) and full-module dual-blind semantic audit
+derived_status: current
+supersedes: SA-M5-W28-ChiralityCriterion-v5
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Configurations are rigid finite labelled point sets in centroid coordinates without bond-graph constraints; the tetrahedral example describes an ideal four-ligand centre without internal ligand geometry or conformational dynamics.
+- Improper symmetry is expressed algebraically as an orthogonal operation of determinant -1; the module does not prove an axis-angle factorization into improperRotation or classify three-dimensional point groups.
+provenance:
+  independent_of_author: true
+  review_commit: b58e04087527bee6f3e9248cf8ca8c0cd644cf44
+audited_declarations_count: 20
+audited_declarations:
+- FormalChem.Structure.ChiralityCriterion.properSubgroup_eq_intersection
+- FormalChem.Structure.ChiralityCriterion.improper_mul_improper
+- FormalChem.Structure.ChiralityCriterion.proper_mul_improper
+- FormalChem.Structure.ChiralityCriterion.improper_mul_proper
+- FormalChem.Structure.ChiralityCriterion.normal_index_two_of_improper
+- FormalChem.Structure.ChiralityCriterion.card_eq_twice_proper
+- FormalChem.Structure.ChiralityCriterion.superimposable_image_iff
+- FormalChem.Structure.ChiralityCriterion.achiral_iff_exists_improper
+- FormalChem.Structure.ChiralityCriterion.chiral_iff_symmetryGroup_le_SO3
+- FormalChem.Structure.ChiralityCriterion.tetrahedron_edge_squared
+- FormalChem.Structure.ChiralityCriterion.tetrahedron_orientation
+- FormalChem.Structure.ChiralityCriterion.tetrahedron_affineIndependent
+- FormalChem.Structure.ChiralityCriterion.tetrahedron_affineSpan
+- FormalChem.Structure.ChiralityCriterion.distinct_labels_symmetryGroup
+- FormalChem.Structure.ChiralityCriterion.distinct_labels_chiral
+- FormalChem.Structure.ChiralityCriterion.edgeReflection_apply
+- FormalChem.Structure.ChiralityCriterion.edgeReflection_permutes_vertices
+- FormalChem.Structure.ChiralityCriterion.improper_tetrahedral_permutation_odd
+- FormalChem.Structure.ChiralityCriterion.equal_labels_reflection_mem
+- FormalChem.Structure.ChiralityCriterion.equal_labels_achiral
+```
+
+### `SA-M5-W35-StereoisomerCounting-v7`（FormalChem/Structure/StereoisomerCounting.lean）
+
+锚定 `b58e0408` 的全模块独立双盲语义审计（Claude Opus 5.5 + Kimi K3.1 Pro）。
+
+```yaml
+record_id: SA-M5-W35-StereoisomerCounting-v7
+audit_kind: catalog_entry
+entry_id: M5-W35-StereoisomerCounting
+module: FormalChem/Structure/StereoisomerCounting.lean
+watched_files:
+- Chemlib/Meta/Attributes.lean
+- Chemlib/Structure/AutomorphismActions.lean
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Structure/PointGroupOperations.lean
+- Chemlib/Structure/PolyaEnumeration.lean
+- Chemlib/Structure/TetrahedralChirality.lean
+- FormalChem/Structure/ChiralityCriterion.lean
+- FormalChem/Structure/Stereochemistry.lean
+- FormalChem/Structure/StereoisomerCounting.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: b58e04087527bee6f3e9248cf8ca8c0cd644cf44
+scope: v0.16.0 upstream promotion (PointGroupOperations) and full-module dual-blind semantic audit
+derived_status: current
+supersedes: SA-M5-W35-StereoisomerCounting-v6
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Ligand sites are rigid vertices of ideal regular tetrahedra or octahedra with interchangeable monodentate ligand types; chelation, geometric distortions, and internal ligand structure are not represented.
+- Rotation-orbit totals count enantiomers separately while full-symmetry totals count each enantiomeric pair once; fluxional rearrangements, energetic stability, and absolute configuration labels are outside the model.
+provenance:
+  independent_of_author: true
+  review_commit: b58e04087527bee6f3e9248cf8ca8c0cd644cf44
+audited_declarations_count: 29
+audited_declarations:
+- FormalChem.Structure.StereoisomerCounting.mirror_fibre
+- FormalChem.Structure.StereoisomerCounting.mirror_eq_iff
+- FormalChem.Structure.StereoisomerCounting.mirror_multiplicity
+- FormalChem.Structure.StereoisomerCounting.orbit_decomposition
+- FormalChem.Structure.StereoisomerCounting.stereoisomer_counts
+- FormalChem.Structure.StereoisomerCounting.improper_burnside
+- FormalChem.Structure.StereoisomerCounting.chiral_stereoisomer_count
+- FormalChem.Structure.StereoisomerCounting.spatial_model
+- FormalChem.Structure.StereoisomerCounting.tetrahedral_achiral_iff
+- FormalChem.Structure.StereoisomerCounting.octahedral_determinant
+- FormalChem.Structure.StereoisomerCounting.octahedral_conjugacy
+- FormalChem.Structure.StereoisomerCounting.group_orders
+- FormalChem.Structure.StereoisomerCounting.octRotationGroup_characterization
+- FormalChem.Structure.StereoisomerCounting.octRotationGroup_order
+- FormalChem.Structure.StereoisomerCounting.rotation_indices
+- FormalChem.Structure.StereoisomerCounting.tetra_rotation_index
+- FormalChem.Structure.StereoisomerCounting.tetra_full_index
+- FormalChem.Structure.StereoisomerCounting.oct_rotation_index
+- FormalChem.Structure.StereoisomerCounting.oct_full_index
+- FormalChem.Structure.StereoisomerCounting.tetra_reflection_index
+- FormalChem.Structure.StereoisomerCounting.composition_coefficient
+- FormalChem.Structure.StereoisomerCounting.tetrahedral_compositions
+- FormalChem.Structure.StereoisomerCounting.octahedral_binary
+- FormalChem.Structure.StereoisomerCounting.octahedral_multiligand
+- FormalChem.Structure.StereoisomerCounting.tetrahedral_spatial_fibre
+- FormalChem.Structure.StereoisomerCounting.octahedral_all_cis_pair
+- FormalChem.Structure.StereoisomerCounting.tetrahedral_palette
+- FormalChem.Structure.StereoisomerCounting.octahedral_binary_geometry
+- FormalChem.Structure.StereoisomerCounting.octahedral_binary_total
+```
+
+### `SA-M5-W35-JahnTeller-v2`（FormalChem/QuantumChemistry/JahnTeller.lean）
+
+锚定 `b58e0408` 的全模块独立双盲语义审计（Claude Opus 5.5 + Kimi K3.1 Pro）。
+
+```yaml
+record_id: SA-M5-W35-JahnTeller-v2
+audit_kind: catalog_entry
+entry_id: M5-W35-JahnTeller
+module: FormalChem/QuantumChemistry/JahnTeller.lean
+watched_files:
+- Chemlib/Meta/Attributes.lean
+- Chemlib/QuantumChemistry/AngularMomentum.lean
+- Chemlib/QuantumChemistry/PerturbationSeries.lean
+- Chemlib/QuantumChemistry/SpinHalf.lean
+- Chemlib/Structure/AutomorphismActions.lean
+- Chemlib/Structure/BurnsideOrbits.lean
+- Chemlib/Structure/MolecularGraph.lean
+- Chemlib/Structure/PointGroupOperations.lean
+- FormalChem/OrganicAndInorganic/JahnTellerTheorem.lean
+- FormalChem/QuantumChemistry/DegeneratePerturbation.lean
+- FormalChem/QuantumChemistry/JahnTeller.lean
+- FormalChem/Structure/CharacterTables.lean
+- lake-manifest.json
+- lean-toolchain
+audited_commit: b58e04087527bee6f3e9248cf8ca8c0cd644cf44
+scope: v0.16.0 transitive dependency (PointGroupOperations) and full-module dual-blind semantic audit
+derived_status: current
+supersedes: SA-M5-W35-JahnTeller-v1
+auditors:
+  claude_opus_5_5: verified_with_caveats
+  kimi_k3_1_pro: verified_with_caveats
+verdict: verified_with_caveats
+caveats:
+- Energies are projected adiabatic surfaces of a spin-free harmonic model with linear coupling to one vibrational irreducible representation and positive stiffness; full dynamical vibronic coupling, spin-orbit/Kramers double groups, and anharmonic warping are excluded.
+- General selection theorems assume absolutely irreducible orbital blocks (or real-irreducible blocks in the real variant), a faithful orthogonal point-group action on a noncollinear configuration, and a free nuclear orbit; non-free-orbit coverage uses Frobenius reciprocity plus explicit C3v (X3), C3, and Td (AX4) constructions rather than an exhaustive point-group/Wyckoff classification.
+- "Strict first-order splitting requires a nonzero physical electronic derivative in an active direction (character theory guarantees only a nonzero space of allowed couplings), and the linear-molecule bend theorem assumes half-turn evenness of the linear coupling rather than deriving it from axial C\u221Ev/D\u221Eh representations."
+provenance:
+  independent_of_author: true
+  review_commit: b58e04087527bee6f3e9248cf8ca8c0cd644cf44
+audited_declarations_count: 99
+audited_declarations:
+- FormalChem.QuantumChemistry.JahnTeller.tensor_character_split
+- FormalChem.QuantumChemistry.JahnTeller.symmetric_square_character
+- FormalChem.QuantumChemistry.JahnTeller.symmetric_square_dimension
+- FormalChem.QuantumChemistry.JahnTeller.coupling_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.symmetric_square_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.symmetry_allowed_iff
+- FormalChem.QuantumChemistry.JahnTeller.nontotal_conjugation_trace
+- FormalChem.QuantumChemistry.JahnTeller.nontotal_trace_zero
+- FormalChem.QuantumChemistry.JahnTeller.nontotal_displacement_lowers_symmetry
+- FormalChem.QuantumChemistry.JahnTeller.invariant_tensor_iff_scalar
+- FormalChem.QuantumChemistry.JahnTeller.totally_symmetric_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.c3v_symmetric_square
+- FormalChem.QuantumChemistry.JahnTeller.c3v_coupling_multiplicities
+- FormalChem.QuantumChemistry.JahnTeller.c3v_planar_coupling
+- FormalChem.QuantumChemistry.JahnTeller.branch_derivative
+- FormalChem.QuantumChemistry.JahnTeller.projected_branches
+- FormalChem.QuantumChemistry.JahnTeller.positive_ray_descent
+- FormalChem.QuantumChemistry.JahnTeller.secular_slope
+- FormalChem.QuantumChemistry.JahnTeller.adapted_row_slope
+- FormalChem.QuantumChemistry.JahnTeller.strict_splitting
+- FormalChem.QuantumChemistry.JahnTeller.harmonic_instability
+- FormalChem.QuantumChemistry.JahnTeller.traceless_dimension
+- FormalChem.QuantumChemistry.JahnTeller.splitting_channel_iff
+- FormalChem.QuantumChemistry.JahnTeller.vibrational_selection
+- FormalChem.QuantumChemistry.JahnTeller.jahn_teller_instability
+- FormalChem.QuantumChemistry.JahnTeller.orbital_block_properties
+- FormalChem.QuantumChemistry.JahnTeller.real_displacement_ray
+- FormalChem.QuantumChemistry.JahnTeller.doublet_covariance
+- FormalChem.QuantumChemistry.JahnTeller.doublet_eigenvalues
+- FormalChem.QuantumChemistry.JahnTeller.doublet_cone
+- FormalChem.QuantumChemistry.JahnTeller.doublet_trough
+- FormalChem.QuantumChemistry.JahnTeller.linear_bend_parity
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.noncommuting_of_degenerate
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.rigid_multiplicities
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_site_embedding
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_embedding
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.regular_cartesian_character
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.cartesian_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_character
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.vibrational_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.geometry_selection
+- FormalChem.QuantumChemistry.JahnTeller.FreeOrbit.real_geometry_selection
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.equilateral_nonlinear
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.spatial_permutation
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.cartesian_action
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.rigid_independent
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_dimension
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.shape_equivariant
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_invariant
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_iff_orthogonal
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.rigid_actions
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.displacement_characters
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_character
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.mode_dimensions
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.internal_normal_coordinates
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_radial
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.breathing_fixed
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.doublet_invariant
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.active_multiplicities
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.geometry_selection
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.real_internal_iff
+- FormalChem.QuantumChemistry.JahnTeller.Triangle.nonlinear_instability
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.permutation_character
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_induced_character
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.orbit_reciprocity
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.single_orbit
+- FormalChem.QuantumChemistry.JahnTeller.OrbitStabilizer.vibration_multiplicity
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.operator_coordinates
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.split_of_nonzero
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.equivariant_displacement
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_direction
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.conjugate_pair_splitting
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_order
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_real_irreducible
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.complexification_action
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_complex_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_coupling_covariant
+- FormalChem.QuantumChemistry.JahnTeller.RealDoublet.cyclic_internal_splitting
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.orthogonal
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.position_covariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.nonlinear
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.stabilizer_orders
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.no_free_orbit
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.faithful
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.regular_vertices
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.full_vertex_symmetry
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.vibration_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.symmetric_square_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.doublet_irreducible
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.polar_irreducible
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.active_embeddings
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_dimensions
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_injective
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.strain_covariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internalMode_equivariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.derivative_covariant
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.internal_splitting
+- FormalChem.QuantumChemistry.JahnTeller.Tetrahedral.real_vibration_decomposition
+- FormalChem.QuantumChemistry.JahnTeller.modelAssumptions_nonempty
 ```
