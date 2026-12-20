@@ -461,17 +461,16 @@ def check_lineage_and_export(env, staged):
     command = [sys.executable, "-B", "scripts/export_corpus.py"]
     expect(ROOT, env, [*command, "--out", "scripts"], "reject in-repository corpus",
            "[corpus] --out must be outside the repository", reject=True)
-    # Only CharacterTables and JahnTeller add provenance to the 105 existing v2 entries.
     expected = "Corpus: 362 entries / 7391 declarations / v2=147"
+    entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
     if staged:
         expect(ROOT, env, [*command, "--check-only"], "reject incomplete corpus",
-               "[corpus] missing SA-MIGRATION-CHEMLIB-v0160", reject=True)
+               f"[corpus] missing {audit.CHEMLIB_V0170_RECORD}", reject=True)
+        audit.check_audit(ROOT, entries, kernel=False, offline=True)
     else:
         expect(ROOT, env, [*command, "--check-only"], "offline corpus", expected, reject=False)
 
     # Exercise the migration-only state even after the reviews have been published.
-    entries = audit.inventory((ROOT / "formalization.yaml").read_bytes())
-
     def check_missing_reviews(first_block, omitted, expected_pending):
         omitted = omitted & entries.keys()
 
@@ -492,8 +491,6 @@ def check_lineage_and_export(env, staged):
             }.get(first_block)
             if version:
                 errors = {f"missing post-{version} audit: {key}" for key in omitted}
-                # At the lock commit a pending v0.16.0 review can be encountered first.
-                errors.update(f"missing post-v0.16.0 audit: {key}" for key in baseline - omitted)
                 try:
                     audit.check_audit(ROOT, entries, kernel=False, offline=True)
                 except audit.Stale as error:
@@ -506,7 +503,7 @@ def check_lineage_and_export(env, staged):
             raise ValueError(f"unexpected pending reviews: {sorted(pending ^ expected_pending)}")
         print(f"PASS missing reviews from block {first_block} ({len(pending)} pending)", flush=True)
 
-    baseline = V0160_AFFECTED if staged else set()
+    baseline = V0170_AFFECTED if staged else set()
     check_missing_reviews(audit.CHEMLIB_V0110_FROZEN_BLOCKS + 2, V0110_AFFECTED,
                           (V0110_AFFECTED & entries.keys()) | baseline)
     check_missing_reviews(audit.CHEMLIB_V0120_FROZEN_BLOCKS + 2, V0120_AFFECTED,
@@ -517,7 +514,7 @@ def check_lineage_and_export(env, staged):
                           (V0140_AFFECTED & entries.keys()) | baseline)
     check_missing_reviews(audit.CHEMLIB_V0150_FROZEN_BLOCKS + 2, V0150_AFFECTED,
                           (V0150_AFFECTED & entries.keys()) | baseline)
-    check_missing_reviews(audit.CHEMLIB_V0160_FROZEN_BLOCKS + 2, V0160_AFFECTED, V0160_AFFECTED)
+    check_missing_reviews(audit.CHEMLIB_V0160_FROZEN_BLOCKS + 2, V0160_AFFECTED, V0160_AFFECTED | baseline)
     return baseline or None
 
 
@@ -1242,13 +1239,54 @@ def check_chemlib_v0160():
     return encoded
 
 
+V0170_AFFECTED = set()
+
+
+def check_chemlib_v0170():
+    upstream = ROOT / ".lake/packages/chemlib"
+    head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
+    blocks = audit.BLOCK.findall(audit.blob(ROOT, audit.CHEMLIB_V0170_BASE, audit.REGISTRY))
+    with rejected(f"missing {audit.CHEMLIB_V0170_RECORD}"):
+        audit.check_chemlib_v0170(ROOT, upstream, head, blocks, offline=True)
+    with rejected("changed pre-chemlib v0.17.0 audit history"):
+        audit.check_chemlib_v0170(ROOT, upstream, head, blocks[:-1] + [b"{}"], offline=True)
+    record, affected, watches = audit.chemlib_v0170_snapshot(ROOT, upstream)
+    remote = record["changed_watched_upstream_files"]
+    if ("promoted_entries" in record or affected != V0170_AFFECTED or len(remote) != 45
+            or record["changed_local_files"] != {} or record["changed_fingerprint_declarations"] != []
+            or record["statement_fingerprints_before_sha256"] != record["statement_fingerprints_after_sha256"]):
+        raise ValueError("unexpected v0.17.0 upstream or local changes")
+    encoded = yaml.safe_dump(record, sort_keys=False).encode()
+    result = audit.check_chemlib_v0170(ROOT, upstream, head, blocks + [encoded], offline=True)
+    if result != (set(remote), set(), watches):
+        raise ValueError("incorrect v0.17.0 migration replay")
+    target = next(iter(remote))
+    for field, value in (
+        ("changed_watched_upstream_files", {p: v for p, v in remote.items() if p != target}),
+        ("changed_watched_upstream_files", {**remote, target: dict(remote[target], after_sha256="0" * 64)}),
+        ("changed_local_files", {"FormalChem/Unknown.lean": {}}),
+        ("changed_fingerprint_declarations", ["unknown"]),
+        ("statement_fingerprints_before_sha256", "0" * 64),
+        ("statement_fingerprints_after_sha256", "0" * 64),
+        ("upstream_to_tag_sha", audit.CHEMLIB_V0170_TO_COMMIT),
+    ):
+        block = yaml.safe_dump({**record, field: value}).encode()
+        with rejected(f"unbound v0.17.0 {field}"):
+            audit.check_chemlib_v0170(ROOT, upstream, head, blocks + [block], offline=True)
+    with rejected("invalid v0.17.0 migration fields"):
+        block = yaml.safe_dump(dict(record, promoted_entries={})).encode()
+        audit.check_chemlib_v0170(ROOT, upstream, head, blocks + [block], offline=True)
+    print("PASS v0.17.0 migration (45 upstream files, 0 affected entries)", flush=True)
+    return encoded
+
+
 @contextmanager
 def migration_fixture(encoded):
     # Only the exact lock commit precedes publication of the bilingual record.
     # All later revisions must exercise the actual registries.
     head = audit.git(ROOT, "rev-parse", "HEAD").decode().strip()
-    if (head != audit.CHEMLIB_V0160_COMMIT or
-            len(audit.BLOCK.findall((ROOT / audit.REGISTRY).read_bytes())) != audit.CHEMLIB_V0160_FROZEN_BLOCKS):
+    if (head != audit.CHEMLIB_V0170_COMMIT or
+            len(audit.BLOCK.findall((ROOT / audit.REGISTRY).read_bytes())) != audit.CHEMLIB_V0170_FROZEN_BLOCKS):
         yield False
         return
 
@@ -1260,7 +1298,7 @@ def migration_fixture(encoded):
             return data + b"\n```yaml\n" + encoded + b"```\n"
         return data
 
-    print("Using in-memory v0.16.0 migration at lock commit", flush=True)
+    print("Using in-memory v0.17.0 migration at lock commit", flush=True)
     with patch.object(Path, "read_bytes", with_migration):
         yield True
 
@@ -1406,7 +1444,8 @@ def main():
         check_chemlib_v0130()
         check_chemlib_v0140()
         check_chemlib_v0150()
-        encoded = check_chemlib_v0160()
+        check_chemlib_v0160()
+        encoded = check_chemlib_v0170()
         with migration_fixture(encoded) as staged:
             staged_pending = check_lineage_and_export(env, staged)
             check_chemlib_v060(staged_pending)
