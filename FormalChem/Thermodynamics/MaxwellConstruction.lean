@@ -1,4 +1,4 @@
-import FormalChem.Thermodynamics.VanDerWaals
+import Chemlib.Thermodynamics.VanDerWaals
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
@@ -317,7 +317,7 @@ theorem existsUnique_equal_lobes (h : Loop p f a s t b) :
 
 /-! ## A subcritical van der Waals fluid -/
 
-open VanDerWaals
+open Chemlib.Thermodynamics.VanDerWaals
 
 /-- A rational subcritical isotherm with a positive lower spinodal pressure. -/
 def examplePressure : ℝ → ℝ := pressure 361 (36 / 19) 1 50

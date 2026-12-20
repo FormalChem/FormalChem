@@ -1,5 +1,5 @@
 import FormalChem.Dynamics.BendixsonDulac
-import FormalChem.Dynamics.LaSalle
+import Chemlib.Dynamics.LaSalle
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.Complex.Circle
@@ -18,7 +18,7 @@ The local coordinates come from the inverse function theorem for the joint C¹ f
 
 ## ModelAssumptions
 
-`LaSalle.ModelAssumptions` supplies a complete real-time flow solving the autonomous ODE.
+`Chemlib.Dynamics.LaSalle.ModelAssumptions` supplies a complete real-time flow solving the autonomous ODE.
 The planar theorems also assume joint C¹ dependence on time and initial state. Forward
 precompactness gives a nonempty compact omega-limit set via `omega_properties`.
 `poincare_bendixson` only needs the limit set itself to be nonempty, compact and free of
@@ -45,7 +45,7 @@ Reference: Perko, *Differential Equations and Dynamical Systems*, Chapter 3.
 
 namespace FormalChem.Dynamics.PoincareBendixson
 
-open Set Filter Topology Chemlib.Dynamics.FirstIntegrals BendixsonDulac LaSalle
+open Set Filter Topology Chemlib.Dynamics.FirstIntegrals BendixsonDulac Chemlib.Dynamics.LaSalle
 
 noncomputable section
 

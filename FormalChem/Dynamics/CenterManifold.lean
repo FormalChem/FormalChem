@@ -1,5 +1,5 @@
 import FormalChem.Dynamics.StableManifold
-import FormalChem.Dynamics.LaSalle
+import Chemlib.Dynamics.LaSalle
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
@@ -601,7 +601,7 @@ full and reduced equilibria. The stability equivalence also gives instability
 by negation, and the conjunction gives asymptotic stability. -/
 theorem reduction [FiniteDimensional ℝ X] (r : RateAssumptions M) {h : X → Y}
     (g : CenterGraph M h) (hl : LipschitzWith 1 h) :
-    (LaSalle.StableAt M.flow 0 ↔ LaSalle.StableAt (reducedFlow M g) 0) ∧
+    (Chemlib.Dynamics.LaSalle.StableAt M.flow 0 ↔ Chemlib.Dynamics.LaSalle.StableAt (reducedFlow M g) 0) ∧
     (LocallyAttracting M.flow ↔ LocallyAttracting (reducedFlow M g)) := by
   let R := reducedFlow M g
   have graph_bd (x : X) : ‖(x,h x)‖ = ‖x‖ := max_eq_left (graph_norm hl g.zero x)
@@ -758,7 +758,7 @@ theorem ode_centerManifold [FiniteDimensional ℝ X] [FiniteDimensional ℝ Y]
     ∃ (h : X →ᵇ Y) (g : CenterGraph o.model h), LipschitzWith 1 h ∧
       (∀ z t, 0 ≤ t → ‖(o.flow t z).2 - h (o.flow t z).1‖ ≤
         Real.exp (-(r.α-2*r.L)*t)*‖z.2-h z.1‖) ∧
-      (LaSalle.StableAt o.flow 0 ↔ LaSalle.StableAt (reducedFlow o.model g) 0) ∧
+      (Chemlib.Dynamics.LaSalle.StableAt o.flow 0 ↔ Chemlib.Dynamics.LaSalle.StableAt (reducedFlow o.model g) 0) ∧
       (LocallyAttracting o.flow ↔ LocallyAttracting (reducedFlow o.model g)) := by
   obtain ⟨h,hl,g⟩ := exists_centerGraph o.model
   exact ⟨h,g,hl,exponential_attraction r g hl,reduction r g hl⟩
@@ -856,7 +856,7 @@ theorem quadratic_residual :
 
 private theorem cubic_instability (Φ : Flow ℝ ℝ) (V : ℝ → ℝ)
     (ode : ∀ x t, HasDerivAt (Φ · x) (V (Φ t x)) t)
-    (cubic : (fun x => V x-x^3) =O[𝓝 0] (fun x : ℝ => x^5)) : ¬ LaSalle.StableAt Φ 0 := by
+    (cubic : (fun x => V x-x^3) =O[𝓝 0] (fun x : ℝ => x^5)) : ¬ Chemlib.Dynamics.LaSalle.StableAt Φ 0 := by
   obtain ⟨K,hK,err⟩ := isBigO_iff'.mp cubic
   have cont : Continuous (fun x : ℝ => K*x^2) := by fun_prop
   have small := cont.continuousAt (x := 0) |>.eventually_lt_const (by norm_num : K*(0:ℝ)^2 < 1/2)
@@ -908,7 +908,7 @@ theorem quadratic_reduction (M : ModelAssumptions ℝ ℝ) (r : RateAssumptions 
     ∃ (h : ℝ →ᵇ ℝ) (g : CenterGraph M h),
       ((fun x => h x-x^2) =O[𝓝 0] (fun x : ℝ => x^4)) ∧
       ((fun x => (velocity M (x,h x)).1-x^3) =O[𝓝 0] (fun x : ℝ => x^5)) ∧
-      ¬ LaSalle.StableAt (reducedFlow M g) 0 ∧ ¬ LaSalle.StableAt M.flow 0 := by
+      ¬ Chemlib.Dynamics.LaSalle.StableAt (reducedFlow M g) 0 ∧ ¬ Chemlib.Dynamics.LaSalle.StableAt M.flow 0 := by
   obtain ⟨h,hl,g⟩ := exists_centerGraph M
   let φ (x : ℝ) := x^2
   have phi0 : φ 0 = 0 := by norm_num [φ]
@@ -1043,7 +1043,7 @@ theorem center_positive_multiplier {E : Type*} [NormedAddCommGroup E] [NormedSpa
 
 /-- Lyapunov stability together with attraction of a neighborhood of zero. -/
 def AsymptoticallyStable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (Φ : Flow ℝ V) : Prop := LaSalle.StableAt Φ 0 ∧ LocallyAttracting Φ
+    (Φ : Flow ℝ V) : Prop := Chemlib.Dynamics.LaSalle.StableAt Φ 0 ∧ LocallyAttracting Φ
 
 theorem asymptoticallyStable_reduction {X Y : Type*} [NormedAddCommGroup X]
     [InnerProductSpace ℝ X] [FiniteDimensional ℝ X] [NormedAddCommGroup Y]
@@ -1181,7 +1181,7 @@ private theorem symmetric_gronwall {V : Type*} [NormedAddCommGroup V] [NormedSpa
 
 
 
-private theorem leading_fixed {V : ℝ → ℝ} (m : LaSalle.ModelAssumptions V) {k : ℕ}
+private theorem leading_fixed {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.ModelAssumptions V) {k : ℕ}
     (hk : 2 ≤ k) {c : ℝ} (approx : (fun x => V x-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1)))
     (t : ℝ) : m.flow t 0 = 0 := by
   obtain ⟨K,hK,err⟩ := isBigO_iff'.mp approx
@@ -1217,7 +1217,7 @@ private theorem leading_fixed {V : ℝ → ℝ} (m : LaSalle.ModelAssumptions V)
 
 section Scalar
 
-variable {V : ℝ → ℝ} (m : LaSalle.ModelAssumptions V)
+variable {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.ModelAssumptions V)
 
 private theorem limit_equilibrium {x l : ℝ} (lim : Tendsto (m.flow · x) atTop (𝓝 l)) : V l = 0 := by
   have fix (s : ℝ) : m.flow s l = l := by
@@ -1339,7 +1339,7 @@ private theorem inward_stable (fixed : ∀ t, m.flow t 0 = 0) {R : ℝ} (hR : 0 
   · exact ⟨R,hR,fun x hx => (result x hx.le).2⟩
 
 private theorem outward_unstable {R σ : ℝ} (hR : 0 < R) (unit : σ*σ = 1)
-    (escape : ∀ x, 0 < σ*x → σ*x < R → ∃ t ≥ 0, R ≤ σ*m.flow t x) : ¬ LaSalle.StableAt m.flow 0 := by
+    (escape : ∀ x, 0 < σ*x → σ*x < R → ∃ t ≥ 0, R ≤ σ*m.flow t x) : ¬ Chemlib.Dynamics.LaSalle.StableAt m.flow 0 := by
   intro stable
   obtain ⟨δ,hδ,bd⟩ := stable R hR
   let v := (min δ R)/2
@@ -1377,7 +1377,7 @@ private theorem leading_sign {V : ℝ → ℝ} {c : ℝ} (hc : c ≠ 0) {k : ℕ
 
 /-- For each signed half-axis the leading coefficient determines convergence
 to zero or finite escape to the boundary of a fixed neighborhood. -/
-theorem leadingOrder_halfAxis {V : ℝ → ℝ} (m : LaSalle.ModelAssumptions V)
+theorem leadingOrder_halfAxis {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.ModelAssumptions V)
     {k : ℕ} (hk : 2 ≤ k) {c : ℝ} (hc : c ≠ 0)
     (approx : (fun x => V x-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1))) :
     ∃ R > (0:ℝ), ∀ σ : ℝ, σ*σ = 1 →
@@ -1413,11 +1413,11 @@ theorem leadingOrder_halfAxis {V : ℝ → ℝ} (m : LaSalle.ModelAssumptions V)
     linarith [(abs_lt.mp v).1]
 
 /-- Classification of scalar equilibria by the first nonzero term. -/
-theorem leadingOrder_stability {V : ℝ → ℝ} (m : LaSalle.ModelAssumptions V)
+theorem leadingOrder_stability {V : ℝ → ℝ} (m : Chemlib.Dynamics.LaSalle.ModelAssumptions V)
     {k : ℕ} (hk : 2 ≤ k) {c : ℝ} (hc : c ≠ 0)
     (approx : (fun x => V x-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1))) :
     (Odd k → c < 0 → AsymptoticallyStable m.flow) ∧
-    ((0 < c ∨ Even k) → ¬ LaSalle.StableAt m.flow 0) := by
+    ((0 < c ∨ Even k) → ¬ Chemlib.Dynamics.LaSalle.StableAt m.flow 0) := by
   have fixed := leading_fixed m hk approx
   obtain ⟨R,hR,H⟩ := leadingOrder_halfAxis m hk hc approx
   constructor
@@ -1443,7 +1443,7 @@ theorem carr_finiteDeterminacy {Y : Type*} [NormedAddCommGroup Y] [InnerProductS
     {c : ℝ} (hc : c ≠ 0) (defect : graphResidual M φ =O[𝓝 0] (fun x => ‖x‖^(k+1)))
     (leading : (fun x => (velocity M (x,φ x)).1-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1))) :
     (Odd k → c < 0 → AsymptoticallyStable M.flow) ∧
-    ((0 < c ∨ Even k) → ¬ LaSalle.StableAt M.flow 0) := by
+    ((0 < c ∨ Even k) → ¬ Chemlib.Dynamics.LaSalle.StableAt M.flow 0) := by
   obtain ⟨h,hl,g⟩ := exists_centerGraph M
   have graph := carr_approximation r g hl φ reg φ0 flat (k+1) (by omega) defect
   have shift : (fun x => (velocity M (x,h x)).1-(velocity M (x,φ x)).1)
@@ -1457,7 +1457,7 @@ theorem carr_finiteDeterminacy {Y : Type*} [NormedAddCommGroup Y] [InnerProductS
   have order : (fun x => h x-φ x) =O[𝓝 0] (fun x : ℝ => x^(k+1)) :=
     (show (fun x => h x-φ x) =O[𝓝 0] (fun x : ℝ => ‖x^(k+1)‖) by simpa only [norm_pow] using graph).of_norm_right
   have exactField : (fun x => (velocity M (x,h x)).1-c*x^k) =O[𝓝 0] (fun x : ℝ => x^(k+1)) :=  ((shift.trans order).add leading).congr_left (fun x => by ring)
-  let m : LaSalle.ModelAssumptions (fun x => (velocity M (x,h x)).1) :=
+  let m : Chemlib.Dynamics.LaSalle.ModelAssumptions (fun x => (velocity M (x,h x)).1) :=
     ⟨reducedFlow M g,reducedFlow_solves M g⟩
   have classif := leadingOrder_stability m hk hc exactField
   exact ⟨fun odd neg => (asymptoticallyStable_reduction r g hl).mpr (classif.1 odd neg),
@@ -1769,14 +1769,14 @@ private theorem flat_plus_lipschitz : LipschitzWith 3 (flatVelocity 1) := by
 The inward flow is asymptotically stable. Every positive outward orbit
 is strictly increasing and tends to positive infinity. -/
 theorem flatVelocity_counterexample :
-    ∃ (minus : LaSalle.ModelAssumptions (flatVelocity (-1)))
-      (plus : LaSalle.ModelAssumptions (flatVelocity 1)),
+    ∃ (minus : Chemlib.Dynamics.LaSalle.ModelAssumptions (flatVelocity (-1)))
+      (plus : Chemlib.Dynamics.LaSalle.ModelAssumptions (flatVelocity 1)),
       (∀ n, iteratedDeriv n (flatVelocity (-1)) 0 = iteratedDeriv n (flatVelocity 1) 0) ∧
-      AsymptoticallyStable minus.flow ∧ ¬ LaSalle.StableAt plus.flow 0 ∧
+      AsymptoticallyStable minus.flow ∧ ¬ Chemlib.Dynamics.LaSalle.StableAt plus.flow 0 ∧
       ∀ x > 0, StrictMonoOn (plus.flow · x) (Ici 0) ∧ Tendsto (plus.flow · x) atTop atTop := by
   obtain ⟨Φ,d⟩ := scalar_flow _ 3 flat_plus_lipschitz (by simp [flatVelocity])
-  let plus : LaSalle.ModelAssumptions (flatVelocity 1) := ⟨Φ,d⟩
-  let minus : LaSalle.ModelAssumptions (flatVelocity (-1)) :=
+  let plus : Chemlib.Dynamics.LaSalle.ModelAssumptions (flatVelocity 1) := ⟨Φ,d⟩
+  let minus : Chemlib.Dynamics.LaSalle.ModelAssumptions (flatVelocity (-1)) :=
     ⟨Φ.reverse,fun z t => by
       simpa [Flow.reverse_apply,flatVelocity,Function.comp_def] using!
         (d z (-t)).scomp t (hasDerivAt_neg t)⟩

@@ -1923,18 +1923,6 @@ entries:
     - Non-reacting, non-adsorbing tracer at steady volumetric flow and constant density.
     - A unit inlet pulse sets the initial tracer inventory to one.
     - Plug flow is a pure delay and each mixed tank is perfectly mixed, so the moments exclude any dead volume or bypass.
-  M4-W9-VanDerWaals:
-    record_id: SA-M4-W9-VanDerWaals-v2
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.Thermodynamics.VanDerWaals.pressure_eq_neg_deriv_helmholtz
-    rationale: Differentiating the configurational mean-field Helmholtz free energy with respect to volume and temperature
-      derives the van der Waals equation of state, entropy, internal energy and internal pressure a/V^2, followed by critical
-      constants and corresponding states.
-    caveats:
-    - The Helmholtz free energy is a configurational mean-field ansatz defined only up to an arbitrary temperature-only ideal-gas
-      term, so entropy and internal energy are configurational contributions.
-    - Only the homogeneous single-phase branch b < V is treated; critical fluctuations and phase coexistence remain outside
-      the module.
   M5-W19-BrownianLangevin:
     record_id: SA-M5-W19-BrownianLangevin-v2
     derivation_depth: L3_first_principles
@@ -1950,16 +1938,6 @@ entries:
       wall potential as boundary data, giving the Grahame surface-charge law, its differential capacitance and the decay rate
       of the potential.
     caveats: []
-  M5-W19-HeatCapacityRelations:
-    record_id: SA-M5-W19-HeatCapacityRelations-v1
-    derivation_depth: L3_first_principles
-    primary_theorem: FormalChem.Thermodynamics.HeatCapacityRelations.mayer_identity
-    rationale: Second derivatives of the Helmholtz potential in temperature-volume coordinates, transported to a local pressure
-      branch, give the Maxwell identities, the compressibility relation and Mayer's identity.
-    caveats:
-    - Fixed composition with a local volume branch in temperature-pressure coordinates.
-    - Both differentiations use the same branch, so points on or beyond a spinodal are excluded.
-    - Stability statements assume positive temperature and positive volume.
   M5-W19-LindemannFalloff:
     record_id: SA-M5-W19-LindemannFalloff-v1
     derivation_depth: L2_reduced_derivation
@@ -2038,18 +2016,6 @@ entries:
       argument with an affine Gronwall barrier yields strict and ordinary Kamke comparison, ordered solutions and ordered
       limits.
     caveats: []
-  M5-W20-LaSalle:
-    record_id: SA-M5-W20-LaSalle-v2
-    derivation_depth: L0_mathematical_foundation
-    primary_theorem: FormalChem.Dynamics.LaSalle.laSalle_invariance
-    rationale: A nonincreasing orbital derivative confines forward orbits to sublevel sets, compactness makes the omega-limit
-      set invariant and connected with the observable constant there, and positive definiteness upgrades this to asymptotic
-      stability of the linear application.
-    caveats:
-    - For LaSalle's principle only the chosen forward orbit must stay in a compact set with nonpositive orbital derivative.
-    - Asymptotic stability needs a positive-definite observable with compact sublevels and strictly negative derivative away
-      from the equilibrium.
-    - The linear application assumes a positive-definite Lyapunov matrix pair; no converse or robustness margin is claimed.
   M5-W20-LowdinOrthogonalization:
     record_id: SA-M5-W20-LowdinOrthogonalization-v1
     derivation_depth: L0_mathematical_foundation

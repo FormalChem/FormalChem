@@ -1,4 +1,4 @@
-import FormalChem.Dynamics.LaSalle
+import Chemlib.Dynamics.LaSalle
 import Mathlib.Topology.MetricSpace.Thickening
 
 /-!
@@ -331,7 +331,7 @@ section DifferentialEquations
 variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {f : Y → Y}
 
 /-- Restrict a complete ODE flow from the LaSalle module to forward time. -/
-def forwardSemiflow (m : LaSalle.ModelAssumptions f) : Semiflow Y where
+def forwardSemiflow (m : Chemlib.Dynamics.LaSalle.ModelAssumptions f) : Semiflow Y where
   toFun t x := m.flow t x
   cont' := by
     change Continuous (fun p : ℝ≥0 × Y => m.flow (p.1 : ℝ) p.2)
@@ -340,16 +340,16 @@ def forwardSemiflow (m : LaSalle.ModelAssumptions f) : Semiflow Y where
   map_zero' x := m.flow.map_zero_apply x
 
 /-- LaSalle's differential criterion supplies the energy inequality for a semiflow. -/
-theorem laSalle_nonincreasing (m : LaSalle.ModelAssumptions f) {V : Y → ℝ}
-    (hV : Differentiable ℝ V) (hd : ∀ x, LaSalle.orbitalDerivative f V x ≤ 0)
+theorem laSalle_nonincreasing (m : Chemlib.Dynamics.LaSalle.ModelAssumptions f) {V : Y → ℝ}
+    (hV : Differentiable ℝ V) (hd : ∀ x, Chemlib.Dynamics.LaSalle.orbitalDerivative f V x ≤ 0)
     (t : ℝ≥0) (x : Y) : V (forwardSemiflow m t x) ≤ V x :=
-  LaSalle.sublevel_forwardInvariant m hV hd (V x) t.coe_nonneg
-    (show x ∈ LaSalle.sublevel V (V x) from (le_refl (V x)))
+  Chemlib.Dynamics.LaSalle.sublevel_forwardInvariant m hV hd (V x) t.coe_nonneg
+    (show x ∈ Chemlib.Dynamics.LaSalle.sublevel V (V x) from (le_refl (V x)))
 
 end DifferentialEquations
 
 /-- The scalar dissipative equation x' = -x, with its full real-time solutions. -/
-def decayModel : LaSalle.ModelAssumptions (fun x : ℝ => -x) where
+def decayModel : Chemlib.Dynamics.LaSalle.ModelAssumptions (fun x : ℝ => -x) where
   flow := {
     toFun := fun t x => Real.exp (-t) * x
     cont' := by unfold Function.uncurry; fun_prop
@@ -397,7 +397,7 @@ private theorem decay_lyapunov : StrictLyapunov decaySemiflow (fun x => x ^ 2) :
   · intro x
     have hd : HasDerivAt (fun y : ℝ => y ^ 2) (2 * x) x := by
       simpa using (hasDerivAt_pow 2 x)
-    rw [LaSalle.orbitalDerivative, hd.hasFDerivAt.fderiv]
+    rw [Chemlib.Dynamics.LaSalle.orbitalDerivative, hd.hasFDerivAt.fderiv]
     change -x * (2 * x) ≤ 0
     nlinarith [sq_nonneg x]
   · intro x hx

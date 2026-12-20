@@ -3,14 +3,13 @@
 > Part of the [domain catalogue](README.md); this page is English-only — the catalogue index is mirrored in [`../zh-CN/domains/README.md`](../zh-CN/domains/README.md).
 
 <!-- generated:domain-summary:Dynamics:begin -->
-15 proved entries; 341 kernel-verified theorems in the `Dynamics` namespace.
+14 proved entries; 323 kernel-verified theorems in the `Dynamics` namespace.
 <!-- generated:domain-summary:Dynamics:end -->
 
 <!-- generated:domain-table:Dynamics:begin -->
 | Entry | Module | Verified theorems | Audited declarations | Content |
 |---|---|---:|---:|---|
 | `M4-W4-Gronwall` | `FormalChem/Dynamics/Gronwall.lean` | 17 | 0 | Integral Gronwall and Bihari-LaSalle comparison bounds for chemical ODEs |
-| `M5-W20-LaSalle` | `FormalChem/Dynamics/LaSalle.lean` | 18 | 0 | Lyapunov functions and the LaSalle invariance principle |
 | `M5-W20-BendixsonDulac` | `FormalChem/Dynamics/BendixsonDulac.lean` | 16 | 0 | Bendixson-Dulac negative criterion for planar flows |
 | `M5-W20-KamkeComparison` | `FormalChem/Dynamics/KamkeComparison.lean` | 14 | 0 | Kamke comparison theorem for cooperative systems |
 | `M5-W21-HartmanGrobman` | `FormalChem/Dynamics/HartmanGrobman.lean` | 19 | 0 | Hartman-Grobman linearization theorem |

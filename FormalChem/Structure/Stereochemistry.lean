@@ -1,13 +1,3 @@
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.GroupTheory.Perm.Sign
-import Mathlib.GroupTheory.GroupAction.Basic
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 import Chemlib.Structure.TetrahedralChirality
 
 /-! # Orientation of a tetrahedral stereocenter
@@ -28,83 +18,56 @@ import Chemlib.Structure.TetrahedralChirality
 
 noncomputable section
 
+open Chemlib.Structure
 open scoped BigOperators Classical Matrix
 
 namespace FormalChem.Structure.Stereochemistry
 
 /-- Homogeneous coordinates with one ligand per row and a leading column of ones. -/
-def orientMat (p : Fin 4 → Fin 3 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
-  Matrix.of fun i j => if h : j = 0 then 1 else p i (j.pred h)
+abbrev orientMat (p : Fin 4 → Fin 3 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  TetrahedralChirality.orientMat p
 
 /-- Six times the signed volume of the ordered tetrahedron. -/
-def orient (p : Fin 4 → Fin 3 → ℝ) : ℝ := (orientMat p).det
+abbrev orient (p : Fin 4 → Fin 3 → ℝ) : ℝ :=
+  TetrahedralChirality.orient p
 
 /-- Determinant of the three displacement rows based at ligand zero. -/
-def diffDet (p : Fin 4 → Fin 3 → ℝ) : ℝ :=
-  Matrix.det (Matrix.of fun i : Fin 3 => fun k : Fin 3 => p i.succ k - p 0 k)
+abbrev diffDet (p : Fin 4 → Fin 3 → ℝ) : ℝ :=
+  TetrahedralChirality.diffDet p
+
+-- Preserve determinant expansion for downstream `norm_num [diffDet, Matrix.det_fin_three]`.
+attribute [simp] TetrahedralChirality.diffDet
 
 /-- Sites equivalent to a given ligand site under the group action. -/
-def LigandOrbit (G : Type*) [Group G] [MulAction G (Fin 4)] (i : Fin 4) : Set (Fin 4) :=
-  MulAction.orbit G i
+abbrev LigandOrbit (G : Type*) [Group G] [MulAction G (Fin 4)] (i : Fin 4) : Set (Fin 4) :=
+  TetrahedralChirality.LigandOrbit G i
 
 theorem orient_perm (p : Fin 4 → Fin 3 → ℝ) (σ : Equiv.Perm (Fin 4)) :
     orient (p ∘ σ) = (Equiv.Perm.sign σ : ℤ) * orient p :=
-  Matrix.det_permute σ (orientMat p)
+  TetrahedralChirality.orient_perm p σ
 
-theorem orient_eq_diffDet (p : Fin 4 → Fin 3 → ℝ) : orient p = diffDet p := by
-  -- Subtract the base row from each other row, then expand down the first column.
-  let A : Matrix (Fin 4) (Fin 4) ℝ := Matrix.of <| Fin.cases (orientMat p 0)
-    (fun i => Fin.cases 0 (fun k => p i.succ k - p 0 k))
-  have hdet : A.det = orient p := by
-    apply Matrix.det_eq_of_forall_row_eq_smul_add_const (Fin.cases 0 (fun _ => -1)) 0 rfl
-    intro i j
-    refine Fin.cases ?_ (fun u => ?_) i
-    · simp [A]
-    · refine Fin.cases ?_ (fun v => ?_) j <;> simp [A, orientMat, sub_eq_add_neg]
-  rw [← hdet, Matrix.det_succ_column_zero, Fin.sum_univ_succ]
-  simp [A, orientMat, diffDet, Matrix.submatrix, Fin.zero_succAbove]
+theorem orient_eq_diffDet (p : Fin 4 → Fin 3 → ℝ) : orient p = diffDet p :=
+  TetrahedralChirality.orient_eq_diffDet p
 
 theorem orient_reflection (p : Fin 4 → Fin 3 → ℝ) (S : Matrix (Fin 3) (Fin 3) ℝ)
-    (hS : S.det = -1) : orient (fun i => S.mulVec (p i)) = -orient p := by
-  let D : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i k => p i.succ k - p 0 k
-  have transform : (Matrix.of fun (i k : Fin 3) =>
-      S.mulVec (p i.succ) k - S.mulVec (p 0) k) = D * Sᵀ := by
-    ext i k
-    change (S.mulVec (p i.succ) - S.mulVec (p 0)) k = (D * Sᵀ) i k
-    rw [← Matrix.mulVec_sub, Matrix.mul_apply_eq_vecMul, Matrix.vecMul_transpose]
-    rfl
-  rw [orient_eq_diffDet, orient_eq_diffDet, diffDet, transform, Matrix.det_mul,
-    Matrix.det_transpose, hS, mul_neg_one]
-  rfl
+    (hS : S.det = -1) : orient (fun i => S.mulVec (p i)) = -orient p :=
+  TetrahedralChirality.orient_reflection p S hS
 
 theorem orient_perm_iff_even (p : Fin 4 → Fin 3 → ℝ) (h : orient p ≠ 0)
     (σ : Equiv.Perm (Fin 4)) :
-    (orient (p ∘ σ) = orient p ↔ Equiv.Perm.sign σ = 1) := by
-  rw [orient_perm]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with he | ho
-  · simp [he]
-  · norm_num [ho]
-    intro heq
-    exact h (by linarith)
+    (orient (p ∘ σ) = orient p ↔ Equiv.Perm.sign σ = 1) :=
+  TetrahedralChirality.orient_perm_iff_even p h σ
 
 theorem chiralSign_wellDefined (p : Fin 4 → Fin 3 → ℝ) (h : orient p ≠ 0)
     (σ : Equiv.Perm (Fin 4)) :
-    (0 < orient (p ∘ σ) ↔ 0 < orient p) ↔ Equiv.Perm.sign σ = 1 := by
-  rw [orient_perm]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with he | ho
-  · simp [he]
-  · rcases lt_or_gt_of_ne h with hn | hp
-    · simp [ho, hn, not_lt_of_gt hn]
-    · simp [ho, hp, not_lt_of_gt hp]
+    (0 < orient (p ∘ σ) ↔ 0 < orient p) ↔ Equiv.Perm.sign σ = 1 :=
+  TetrahedralChirality.chiralSign_wellDefined p h σ
 
 theorem achiral_even_is_planar (p : Fin 4 → Fin 3 → ℝ) (S : Matrix (Fin 3) (Fin 3) ℝ)
     (σ : Equiv.Perm (Fin 4)) (hS : S.det = -1)
     (hcomm : ∀ i, S.mulVec (p i) = p (σ i))
-    (heven : Equiv.Perm.sign σ = 1) : orient p = 0 := by
-  have heq := orient_reflection p S hS
-  rw [show (fun i => S.mulVec (p i)) = p ∘ σ from funext hcomm, orient_perm, heven] at heq
-  simp only [Units.val_one, Int.cast_one, one_mul] at heq
-  linarith
+    (heven : Equiv.Perm.sign σ = 1) : orient p = 0 :=
+  TetrahedralChirality.achiral_even_is_planar p S σ hS hcomm heven
 
 /-- The witness behind the `meso` name: a regular tetrahedron, the four alternating cube
 vertices `(1,1,1)`, `(1,-1,-1)`, `(-1,1,-1)`, `(-1,-1,1)`, is invariant under the improper
@@ -130,29 +93,22 @@ theorem meso_example :
 
 theorem orient_eq_zero_of_affine_dependent (p : Fin 4 → Fin 3 → ℝ)
     (h : ∃ c : Fin 4 → ℝ, c ≠ 0 ∧ (∑ i, c i) = 0 ∧ ∀ k, ∑ i, c i * p i k = 0) :
-    orient p = 0 := by
-  obtain ⟨c, hc, hsum, hpos⟩ := h
-  apply Matrix.exists_vecMul_eq_zero_iff.mp
-  refine ⟨c, hc, funext fun j => ?_⟩
-  refine Fin.cases ?_ (fun k => ?_) j
-  · simpa [Matrix.vecMul, dotProduct, orientMat] using hsum
-  · simpa [Matrix.vecMul, dotProduct, orientMat] using hpos k
+    orient p = 0 :=
+  TetrahedralChirality.orient_eq_zero_of_affine_dependent p h
 
 theorem orbit_stabilizer_general (G : Type*) [Group G] [Fintype G] [MulAction G (Fin 4)]
     (b : Fin 4) :
     Fintype.card (MulAction.orbit G b) * Fintype.card (MulAction.stabilizer G b) =
       Fintype.card G :=
-  MulAction.card_orbit_mul_card_stabilizer_eq_card_group G b
+  TetrahedralChirality.orbit_stabilizer_general G b
 
 theorem orbit_stabilizer_label_preserving (G L : Type*) [Group G] [Fintype G]
     [MulAction G (Fin 4)] (label : Fin 4 → L)
     (hlabel : ∀ (g : G) (i : Fin 4), label (g • i) = label i) (b : Fin 4) :
     (∀ i ∈ MulAction.orbit G b, label i = label b) ∧
       Fintype.card (MulAction.orbit G b) * Fintype.card (MulAction.stabilizer G b) =
-        Fintype.card G := by
-  refine ⟨?_, orbit_stabilizer_general G b⟩
-  rintro _ ⟨g, rfl⟩
-  exact hlabel g b
+        Fintype.card G :=
+  TetrahedralChirality.orbit_stabilizer_label_preserving G L label hlabel b
 
 theorem orbit_stabilizer (b : Fin 4) :
     Fintype.card (MulAction.orbit (Equiv.Perm (Fin 4)) b) *
@@ -169,8 +125,6 @@ theorem stabilizer_card (b : Fin 4) :
   omega
 
 section TetrahedralChiralityBridge
-
-open Chemlib.Structure
 
 theorem orientMat_eq_chemlib (p : Fin 4 → Fin 3 → ℝ) :
     orientMat p = TetrahedralChirality.orientMat p := rfl

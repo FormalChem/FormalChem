@@ -1,3 +1,4 @@
+import Chemlib.StatisticalMechanics.FinsetEnsemble
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -21,6 +22,7 @@ outside the model.
 namespace FormalChem.ComputationalChemistry.ConformationalAveraging
 
 noncomputable section
+open Chemlib.StatisticalMechanics
 
 open Finset
 open scoped BigOperators
@@ -35,89 +37,68 @@ structure ModelAssumptions (ι : Type*) [Fintype ι] where
   nonempty : Nonempty ι
 
 /-- Boltzmann weight of one conformer. -/
-noncomputable def weight (E : ι → ℝ) (kT : ℝ) (i : ι) : ℝ := Real.exp (-(E i) / kT)
+abbrev weight (E : ι → ℝ) (kT : ℝ) (i : ι) : ℝ :=
+  FinsetEnsemble.boltzmannWeight E kT i
 
 /-- Partition function of the ensemble. -/
-noncomputable def partition (E : ι → ℝ) (kT : ℝ) : ℝ := ∑ i, weight E kT i
+abbrev partition (E : ι → ℝ) (kT : ℝ) : ℝ :=
+  FinsetEnsemble.fintypePartition E kT
 
 /-- Boltzmann average of an observable over the ensemble. -/
-noncomputable def average (O E : ι → ℝ) (kT : ℝ) : ℝ :=
-  (∑ i, O i * weight E kT i) / partition E kT
+abbrev average (O E : ι → ℝ) (kT : ℝ) : ℝ :=
+  FinsetEnsemble.fintypeAverage O E kT
 
 /-- Ensemble free energy. -/
-noncomputable def freeEnergy (E : ι → ℝ) (kT : ℝ) : ℝ := -kT * Real.log (partition E kT)
+abbrev freeEnergy (E : ι → ℝ) (kT : ℝ) : ℝ :=
+  FinsetEnsemble.fintypeFreeEnergy E kT
 
 omit [Fintype ι] in
 theorem weight_pos (E : ι → ℝ) (kT : ℝ) (i : ι) : 0 < weight E kT i :=
-  Real.exp_pos _
+  FinsetEnsemble.boltzmannWeight_pos E kT i
 
 omit [Fintype ι] in
 theorem weight_ratio {E : ι → ℝ} {kT : ℝ} (i j : ι) :
-    weight E kT i / weight E kT j = Real.exp (-(E i - E j) / kT) := by
-  unfold weight
-  rw [← Real.exp_sub]
-  congr 1
-  ring
+    weight E kT i / weight E kT j = Real.exp (-(E i - E j) / kT) :=
+  FinsetEnsemble.boltzmannWeight_ratio i j
 
 omit [Fintype ι] in
 theorem weight_le_of_energy_le {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) {i j : ι}
-    (h : E i ≤ E j) : weight E kT j ≤ weight E kT i := by
-  unfold weight
-  refine Real.exp_le_exp.mpr ?_
-  rw [div_le_div_iff_of_pos_right hkT, neg_le_neg_iff]
-  exact h
+    (h : E i ≤ E j) : weight E kT j ≤ weight E kT i :=
+  FinsetEnsemble.boltzmannWeight_le_of_energy_le hkT h
 
 omit [Fintype ι] in
 theorem weight_lt_one_of_pos {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) {i : ι} (h : 0 < E i) :
-    weight E kT i < 1 := by
-  unfold weight
-  rw [Real.exp_lt_one_iff]
-  exact div_neg_of_neg_of_pos (by linarith) hkT
+    weight E kT i < 1 :=
+  FinsetEnsemble.boltzmannWeight_lt_one_of_pos hkT h
 
 theorem partition_antitone {E E' : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) (h : ∀ i, E i ≤ E' i) :
     partition E' kT ≤ partition E kT := by
-  unfold partition
+  unfold partition FinsetEnsemble.fintypePartition
   refine Finset.sum_le_sum fun i _ => ?_
-  unfold weight
+  unfold FinsetEnsemble.boltzmannWeight
   exact Real.exp_le_exp.mpr (by
     rw [div_le_div_iff_of_pos_right hkT, neg_le_neg_iff]
     exact h i)
 
 theorem partition_pos {E : ι → ℝ} {kT : ℝ} (hne : Nonempty ι) :
-    0 < partition E kT := by
-  unfold partition
-  exact Finset.sum_pos (fun i _ => weight_pos E kT i) ⟨hne.some, Finset.mem_univ _⟩
+    0 < partition E kT :=
+  FinsetEnsemble.fintypePartition_pos hne
 
 theorem partition_ge_lowest {E : ι → ℝ} {kT : ℝ} (i₀ : ι) :
-    weight E kT i₀ ≤ partition E kT := by
-  unfold partition
-  exact Finset.single_le_sum (f := fun i => weight E kT i)
-    (fun i _ => (weight_pos E kT i).le) (Finset.mem_univ i₀)
+    weight E kT i₀ ≤ partition E kT :=
+  FinsetEnsemble.fintypePartition_ge_lowest i₀
 
 theorem freeEnergy_le_energy {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) (hne : Nonempty ι)
-    (i₀ : ι) : freeEnergy E kT ≤ E i₀ := by
-  have _hZ : 0 < partition E kT := partition_pos hne
-  have hle : weight E kT i₀ ≤ partition E kT := partition_ge_lowest i₀
-  have hlog : Real.log (weight E kT i₀) ≤ Real.log (partition E kT) :=
-    Real.log_le_log (weight_pos E kT i₀) hle
-  have hw : Real.log (weight E kT i₀) = -(E i₀) / kT := by
-    unfold weight
-    rw [Real.log_exp]
-  unfold freeEnergy
-  rw [hw] at hlog
-  have : -kT * Real.log (partition E kT) ≤ -kT * (-(E i₀) / kT) :=
-    mul_le_mul_of_nonpos_left hlog (by linarith)
-  have heq : -kT * (-(E i₀) / kT) = E i₀ := by
-    field_simp
-  linarith [this, heq.le, heq.ge]
+    (i₀ : ι) : freeEnergy E kT ≤ E i₀ :=
+  FinsetEnsemble.fintypeFreeEnergy_le_energy hkT hne i₀
 
 theorem partition_le_card_mul {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT)
     {i₀ : ι} (hmin : ∀ i, E i₀ ≤ E i) :
     partition E kT ≤ (Fintype.card ι : ℝ) * Real.exp (-(E i₀) / kT) := by
-  unfold partition
+  unfold partition FinsetEnsemble.fintypePartition
   calc ∑ i, weight E kT i ≤ ∑ _i : ι, Real.exp (-(E i₀) / kT) := by
         refine Finset.sum_le_sum fun i _ => ?_
-        unfold weight
+        unfold weight FinsetEnsemble.boltzmannWeight
         exact Real.exp_le_exp.mpr (by
           rw [div_le_div_iff_of_pos_right hkT, neg_le_neg_iff]
           exact hmin i)
@@ -144,18 +125,16 @@ theorem freeEnergy_ge_min {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) (hne : None
       E i₀ - kT * Real.log (Fintype.card ι) := by
     field_simp [hkT.ne']
     ring
-  unfold freeEnergy
+  unfold freeEnergy FinsetEnsemble.fintypeFreeEnergy
   linarith [hmul, heq]
 
 theorem weights_sum_one {E : ι → ℝ} {kT : ℝ} (hne : Nonempty ι) :
-    (∑ i, weight E kT i / partition E kT) = 1 := by
-  have hZ : partition E kT ≠ 0 := (partition_pos hne).ne'
-  rw [← Finset.sum_div]
-  exact div_self hZ
+    (∑ i, weight E kT i / partition E kT) = 1 :=
+  FinsetEnsemble.fintypeWeights_sum_one hne
 
 theorem partition_shift (E : ι → ℝ) (kT c : ℝ) :
     partition (fun i => E i + c) kT = Real.exp (-c / kT) * partition E kT := by
-  unfold partition weight
+  unfold partition FinsetEnsemble.fintypePartition FinsetEnsemble.boltzmannWeight
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [← Real.exp_add]
@@ -174,45 +153,32 @@ theorem average_shift (O E : ι → ℝ) (kT c : ℝ) (hne : Nonempty ι) :
       rw [← Real.exp_add]
       congr 1
       ring
-    unfold weight
+    unfold weight FinsetEnsemble.boltzmannWeight
     dsimp only
     rw [hexp]
     ring
-  unfold average
-  rw [hnum, partition_shift]
+  unfold average FinsetEnsemble.fintypeAverage
+  rw [hnum, show FinsetEnsemble.fintypePartition _ _ = _ from partition_shift E kT c]
   field_simp
 
 theorem freeEnergy_shift (E : ι → ℝ) (kT c : ℝ) (hkT : 0 < kT) (hne : Nonempty ι) :
     freeEnergy (fun i => E i + c) kT = freeEnergy E kT + c := by
   have hZ : 0 < partition E kT := partition_pos hne
   have he : 0 < Real.exp (-c / kT) := Real.exp_pos _
-  unfold freeEnergy
-  rw [partition_shift, Real.log_mul he.ne' hZ.ne', Real.log_exp]
+  unfold freeEnergy FinsetEnsemble.fintypeFreeEnergy
+  rw [show FinsetEnsemble.fintypePartition _ _ = _ from partition_shift E kT c,
+    Real.log_mul he.ne' hZ.ne', Real.log_exp]
   field_simp
   ring
 
 theorem average_const (E : ι → ℝ) (kT c : ℝ) (hne : Nonempty ι) :
-    average (fun _ => c) E kT = c := by
-  have hZ : 0 < partition E kT := partition_pos hne
-  unfold average
-  rw [← Finset.mul_sum, ← partition]
-  field_simp
+    average (fun _ => c) E kT = c :=
+  FinsetEnsemble.fintypeAverage_const E kT c hne
 
 theorem average_bounds {E O : ι → ℝ} {kT m M : ℝ} (hne : Nonempty ι)
     (hm : ∀ i, m ≤ O i) (hM : ∀ i, O i ≤ M) :
-    m ≤ average O E kT ∧ average O E kT ≤ M := by
-  have hZ : 0 < partition E kT := partition_pos hne
-  have hw : ∀ i, 0 ≤ weight E kT i := fun i => (weight_pos E kT i).le
-  have hsum : ∑ i, weight E kT i = partition E kT := rfl
-  constructor
-  · rw [average, le_div_iff₀ hZ]
-    calc m * partition E kT = ∑ i, m * weight E kT i := by rw [← Finset.mul_sum, hsum]
-      _ ≤ ∑ i, O i * weight E kT i :=
-        Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hm i) (hw i)
-  · rw [average, div_le_iff₀ hZ]
-    calc ∑ i, O i * weight E kT i ≤ ∑ i, M * weight E kT i :=
-          Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hM i) (hw i)
-      _ = M * partition E kT := by rw [← Finset.mul_sum, hsum]
+    m ≤ average O E kT ∧ average O E kT ≤ M :=
+  FinsetEnsemble.fintypeAverage_bounds hne hm hM
 
 omit [Fintype ι] in
 theorem gap_decay {E : ι → ℝ} {kT : ℝ} (hkT : 0 < kT) (i₀ i : ι) (Δ : ℝ)

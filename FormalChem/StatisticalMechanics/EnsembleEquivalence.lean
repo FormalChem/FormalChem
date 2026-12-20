@@ -1,4 +1,4 @@
-import Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
+import Chemlib.StatisticalMechanics.FinsetEnsemble
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import Mathlib.Analysis.SpecialFunctions.Stirling
@@ -19,6 +19,7 @@ Reference: T. L. Hill, *Statistical Mechanics*, Chapter 2 (1956).
 namespace FormalChem.StatisticalMechanics.EnsembleEquivalence
 
 noncomputable section
+open Chemlib.StatisticalMechanics
 
 open Filter Real Chemlib.StatisticalMechanics.MicrocanonicalEnsemble
 open scoped Topology
@@ -30,59 +31,30 @@ variable {α : Type*} [Fintype α] [Nonempty α] (E : α → ℝ)
 /-- Unnormalized canonical sum of an observable. -/
 def weightedSum (f : α → ℝ) (b : ℝ) : ℝ := ∑ i, f i * exp (-b * E i)
 
-def partition (b : ℝ) : ℝ := ∑ i, exp (-b * E i)
+abbrev partition (b : ℝ) : ℝ := FinsetEnsemble.partition Finset.univ b E
 
 def meanEnergy (b : ℝ) : ℝ := weightedSum E E b / partition E b
 
 def variance (b : ℝ) : ℝ :=
   weightedSum E (fun i => (E i - meanEnergy E b) ^ 2) b / partition E b
 
-private theorem partition_pos (b : ℝ) : 0 < partition E b :=
-  Finset.sum_pos (fun _ _ => exp_pos _) Finset.univ_nonempty
-
 omit [Nonempty α] in
-private theorem weighted_deriv (f : α → ℝ) (b : ℝ) :
-    HasDerivAt (weightedSum E f) (-weightedSum E (fun i => f i * E i) b) b := by
-  unfold weightedSum
-  rw [← Finset.sum_neg_distrib]
-  apply HasDerivAt.fun_sum
-  intro i _
-  convert (((hasDerivAt_id b).neg.mul_const (E i)).exp.const_mul (f i)) using 1 <;>
-    simp [Pi.neg_apply]
-  ring
-
-omit [Nonempty α] in
-private theorem partition_deriv (b : ℝ) :
-    HasDerivAt (partition E) (-weightedSum E E b) b := by
-  have hd := weighted_deriv E (fun _ => 1) b
-  rw [show weightedSum E (fun _ => 1) = partition E by funext t; simp [weightedSum, partition]] at hd
-  simpa only [one_mul] using hd
+private theorem expectation_eq (f : α → ℝ) (b : ℝ) :
+    FinsetEnsemble.expectation Finset.univ b E f = weightedSum E f b / partition E b := by
+  unfold FinsetEnsemble.expectation FinsetEnsemble.weight weightedSum
+  rw [Finset.sum_div]
+  exact Finset.sum_congr rfl fun i _ => by rw [div_mul_eq_mul_div, mul_comm]
 
 theorem logPartition_hasDerivAt (b : ℝ) :
     HasDerivAt (fun t => log (partition E t)) (-meanEnergy E b) b := by
-  simpa [meanEnergy, neg_div] using (partition_deriv E b).log (partition_pos E b).ne'
-
-private theorem variance_moments (b : ℝ) :
-    variance E b = weightedSum E (fun i => E i ^ 2) b / partition E b - meanEnergy E b ^ 2 := by
-  have expand (i : α) : (E i - meanEnergy E b) ^ 2 * exp (-b * E i) =
-      E i ^ 2 * exp (-b * E i) - 2 * meanEnergy E b * (E i * exp (-b * E i)) +
-        meanEnergy E b ^ 2 * exp (-b * E i) := by ring
-  simp only [variance, weightedSum, expand, Finset.sum_add_distrib, Finset.sum_sub_distrib,
-    ← Finset.mul_sum]
-  change (weightedSum E (fun i => E i ^ 2) b - 2 * meanEnergy E b * weightedSum E E b + meanEnergy E b ^ 2 * partition E b) /
-      partition E b = weightedSum E (fun i => E i ^ 2) b / partition E b - meanEnergy E b ^ 2
-  unfold meanEnergy
-  field_simp [(partition_pos E b).ne']
-  ring
+  simpa only [expectation_eq, meanEnergy] using
+    FinsetEnsemble.log_partition_hasDerivAt_beta Finset.univ_nonempty E b
 
 theorem meanEnergy_hasDerivAt (b : ℝ) :
     HasDerivAt (meanEnergy E) (-variance E b) b := by
-  convert (weighted_deriv E E b).div (partition_deriv E b) (partition_pos E b).ne' using 1
-  · rfl
-  rw [variance_moments]
-  simp only [sq, meanEnergy]
-  field_simp [(partition_pos E b).ne']
-  ring
+  simpa only [FinsetEnsemble.variance_eq_centered Finset.univ_nonempty, expectation_eq,
+    variance, meanEnergy] using!
+    FinsetEnsemble.expectation_energy_hasDerivAt_beta Finset.univ_nonempty E b
 
 theorem logPartition_second_deriv (b : ℝ) :
     deriv (deriv (fun t => log (partition E t))) b = variance E b := by
@@ -108,7 +80,7 @@ omit [Nonempty α] in
 theorem partition_product (N : ℕ) (b : ℝ) :
     partition (totalEnergy E N) b = partition E b ^ N := by
   classical
-  simp only [partition, totalEnergy, Finset.mul_sum, Real.exp_sum]
+  simp only [partition, FinsetEnsemble.partition, totalEnergy, Finset.mul_sum, Real.exp_sum]
   rw [← Fintype.prod_sum (fun (_ : Fin N) (i : α) => exp (-b * E i))]
   simp
 
@@ -153,7 +125,8 @@ theorem chebyshev_density {N : ℕ} (hN : 0 < N) (b : ℝ) {ε : ℝ} (hε : 0 <
   have hm : meanEnergy A b = N * meanEnergy E b := meanEnergy_product E N b
   have hv := variance_product E N b
   change variance A b = _ at hv
-  rw [variance, div_eq_iff (partition_pos A b).ne'] at hv
+  have hZ := FinsetEnsemble.partition_pos Finset.univ_nonempty b A
+  rw [variance, div_eq_iff hZ.ne'] at hv
   have bound (x : Fin N → α) :
       (if ε ≤ |A x / N - meanEnergy E b| then exp (-b * A x) else 0) * ((N : ℝ) * ε) ^ 2
       ≤ (A x - meanEnergy A b) ^ 2 * exp (-b * A x) := by
@@ -174,7 +147,7 @@ theorem chebyshev_density {N : ℕ} (hN : 0 < N) (b : ℝ) {ε : ℝ} (hε : 0 <
   rw [hv] at h
   unfold deviationProbability
   change _ / partition A b ≤ _
-  apply (div_le_div_iff₀ (partition_pos A b) (mul_pos hn (sq_pos_of_pos hε))).2
+  apply (div_le_div_iff₀ hZ (mul_pos hn (sq_pos_of_pos hε))).2
   apply le_of_mul_le_mul_left (a := (N : ℝ)) _ hn
   nlinarith only [h]
 
@@ -182,7 +155,7 @@ theorem chebyshev_tendsto (b : ℝ) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun N => deviationProbability E N b ε) atTop (𝓝 0) := by
   have hp (N : ℕ) : 0 ≤ deviationProbability E N b ε := by
     unfold deviationProbability
-    apply div_nonneg _ (partition_pos _ _).le
+    apply div_nonneg _ (FinsetEnsemble.partition_pos Finset.univ_nonempty _ _).le
     exact Finset.sum_nonneg fun _ _ => by split_ifs <;> positivity
   apply squeeze_zero' (Eventually.of_forall hp) (g := fun N : ℕ => variance E b / (N * ε ^ 2))
   · filter_upwards [eventually_gt_atTop 0] with N hN using chebyshev_density E hN b hε
@@ -198,7 +171,7 @@ def freeEnergy (b : ℝ) : ℝ := -log (partition E b) / b
 
 theorem canonical_entropy_formula (b : ℝ) :
     canonicalEntropy E b = log (partition E b) + b * meanEnergy E b := by
-  have hz := (partition_pos E b).ne'
+  have hz : partition E b ≠ 0 := (FinsetEnsemble.partition_pos Finset.univ_nonempty b E).ne'
   have term (i : α) : exp (-b * E i) / partition E b * log (exp (-b * E i) / partition E b) =
       ((-b) * (E i * exp (-b * E i)) - log (partition E b) * exp (-b * E i)) / partition E b := by
     rw [log_div (exp_pos _).ne' hz, log_exp]
@@ -322,7 +295,7 @@ theorem partition_by_shells {α : Type*} [Fintype α] (E : α → ℝ) (b : ℝ)
     partition E b = levelPartition (Finset.univ.image E)
       (fun e => (energyShell Finset.univ E e).card) b := by
   classical
-  unfold partition levelPartition
+  unfold partition FinsetEnsemble.partition levelPartition
   have hm : ∀ i ∈ Finset.univ, E i ∈ Finset.univ.image E := fun _ hi => Finset.mem_image_of_mem E hi
   rw [← Finset.sum_fiberwise_of_maps_to hm (fun i => exp (-b * E i))]
   apply Finset.sum_congr rfl
@@ -415,7 +388,7 @@ private theorem canonical_support {α : Type*} [Fintype α] [Nonempty α] (E : �
       change 0 ≤ deriv (deriv f) x
       rw [logPartition_second_deriv]
       unfold variance weightedSum
-      exact div_nonneg (Finset.sum_nonneg fun _ _ => by positivity) (partition_pos E x).le
+      exact div_nonneg (Finset.sum_nonneg fun _ _ => by positivity) (FinsetEnsemble.partition_pos Finset.univ_nonempty x E).le
   obtain h | rfl | h := lt_trichotomy b t
   · have hs := hc.le_slope_of_hasDerivAt (Set.mem_univ b) (Set.mem_univ t) h (logPartition_hasDerivAt E b)
     rw [slope_def_field, le_div_iff₀ (sub_pos.mpr h)] at hs
@@ -580,7 +553,7 @@ theorem binary_shell_entropy {n k : ℕ} (hk : k ≤ n) :
 def binaryEnergy (occupied : Bool) : ℝ := if occupied then 1 else 0
 
 private theorem binary_partition (b : ℝ) : partition binaryEnergy b = 1 + exp (-b) := by
-  simp [partition, binaryEnergy, add_comm]
+  simp [partition, FinsetEnsemble.partition, binaryEnergy, add_comm]
 
 private theorem binary_mean (b : ℝ) : meanEnergy binaryEnergy b = exp (-b) / (1 + exp (-b)) := by
   simp [meanEnergy, weightedSum, binaryEnergy, binary_partition]
