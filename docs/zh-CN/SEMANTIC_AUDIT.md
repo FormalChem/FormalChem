@@ -12,7 +12,7 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
    - `infrastructure_module`：审计未登记为目录条目的基础依赖模块（`entry_id: null`，如 `ChemPaperLib/Foundations/Premises.lean`）；此类记录在文末单独成节，**绝不计入** `proved` 覆盖率的分子或分母。
 2. **只追加版本编号（`record_id`）**：
    - 目录条目使用 `SA-<entry_id>-v<n>`，基础设施模块使用 `SA-INFRA-<Module>-v<n>`；**既有记录永不原地修改**。
-   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`51fbf53afa129ee06636a14ca5d40d80628e4437`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
+   - 每条记录的 `derived_status`（`current`、`stale` 或 `superseded`）是按目标提交 `HEAD` 与追加日志定义的派生视图：存在更高版本 `v<n>` 时旧版本 `v<k>`（`k < n`）派生为 `superseded`；最新版本 `v<n>` 触发下方任一失效条件即派生为 `stale`，否则为 `current`。自 `v0.5.0`（迁移提交 `59f2109f4c61c52f5e3d5be3102707cbade25d00`）起，**`scripts/check_repo.py`（`scripts/audit.py`）已在 CI 中自动解析并机检本登记簿**（强校验 `SA-MIGRATION-v05`、全部 319 块历史 YAML 逐字节不变、中英文 YAML 块逐字节一致、类别 C-2 manifest 差分以及两仓零失效回放）。下方覆盖率摘要在 **`4585da219a7cefe9033811e30604c1cccb4ef924`** 处计算（拆分前 `a6f0e447` 的全仓数据标明为历史快照保留）。
 3. **双条件失效规则**：
    - 按上述规则，只要满足以下**任一**条件，最新记录即转为 `stale`，并在重算时移出 `current` 通过分子：
      1. **监听文件变动**：`git diff --name-only <audited_commit>..HEAD -- <watched_files>` 非空（对拆分前历史记录按 `SA-MIGRATION-v05` 锚定的有界确定性迁移回放判定）；**或**
@@ -28,29 +28,29 @@ Lean 内核验证证明是否栖居目标类型，但无法判断该类型是否
 
 ## 覆盖率摘要
 
-在 **`chemlib@v0.11.0` 升级与三项上游整模块晋升（`M2-KineticsBridge`、`M2-ThermoBridge`、`M5-W38-UnitsBridge`）**（评估锚点 **`51fbf53afa129ee06636a14ca5d40d80628e4437`**，承接 [`SA-MIGRATION-v05`](#sa-migration-v05)、[`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`SA-MIGRATION-CHEMLIB-v051` 至 `SA-MIGRATION-CHEMLIB-v0100`、[`SA-MIGRATION-CHEMLIB-v0110`](#sa-migration-chemlib-v0110)（`51fbf53a`），以及 `51fbf53a` 处覆盖 3 个下游导入方的独立双盲复审），本仓 **`FormalChem/FormalChem`** 现持有 **383** 条活跃 `core_library` `proved` 条目、覆盖 **7,909** 条已登记声明（**383 / 383 = 100.0%** 已审并通过：**155** 条 `verified_faithful` + **228** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。**127** 条 `v0.5.0` 迁出 `chemlib` 的记录（`126` 条目录 + `SA-INFRA-Premises-v2`）、**1** 条 `v0.9.0` 晋升记录（`M5-W19-GaussianChainSpring`）、**3** 条 `v0.11.0` 晋升记录（`M2-KineticsBridge`、`M2-ThermoBridge`、`M5-W38-UnitsBridge`）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
+在 **`chemlib@v0.12.0` 升级、三项上游整模块晋升（`M5-W20-LaSalle`、`M5-W19-HeatCapacityRelations`、`M4-W9-VanDerWaals`）与五模块原地去重**（评估锚点 **`4585da219a7cefe9033811e30604c1cccb4ef924`**，承接 [`SA-MIGRATION-v05`](#sa-migration-v05)、[`SA-MIGRATION-RESEARCH-v1`](#sa-migration-research-v1)、`SA-MIGRATION-CHEMLIB-v051` 至 `SA-MIGRATION-CHEMLIB-v0110`、[`SA-MIGRATION-CHEMLIB-v0120`](#sa-migration-chemlib-v0120)（`4585da21`），以及 `4585da21` 处覆盖 20 个受影响条目的独立双盲复审），本仓 **`FormalChem/FormalChem`** 现持有 **380** 条活跃 `core_library` `proved` 条目、覆盖 **7,852** 条已登记声明（**380 / 380 = 100.0%** 已审并通过：**153** 条 `verified_faithful` + **227** 条 `verified_with_caveats`，**0** 条 `needs_revision`、**0** 条 `stale`、**0** 条 `pending`）。**127** 条 `v0.5.0` 迁出 `chemlib` 的记录（`126` 条目录 + `SA-INFRA-Premises-v2`）、**1** 条 `v0.9.0` 晋升记录（`M5-W19-GaussianChainSpring`）、**3** 条 `v0.11.0` 晋升记录（`M2-KineticsBridge`、`M2-ThermoBridge`、`M5-W38-UnitsBridge`）、**3** 条 `v0.12.0` 晋升记录（`M5-W20-LaSalle`、`M5-W19-HeatCapacityRelations`、`M4-W9-VanDerWaals`）与 **23** 条迁出 `FormalChem-Research` 的已审计研究记录均按原文完整冻结保留。
 
-| 指标（`FormalChem/FormalChem` 留仓口径，`51fbf53afa129ee06636a14ca5d40d80628e4437`） | 数量 | 占比 | 说明 |
+| 指标（`FormalChem/FormalChem` 留仓口径，`4585da219a7cefe9033811e30604c1cccb4ef924`） | 数量 | 占比 | 说明 |
 |---|---:|---:|---|
-| 本仓 `proved` 目录分母 | **383** | 100.0% | 383 条 `core_library`（`FormalChem/*`，共 7,909 条已登记声明） |
-| 本仓 `proved` 已审条目（留仓活跃，`51fbf53afa129ee06636a14ca5d40d80628e4437` 未失效） | **383** | **100.0%** | **383** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
-| 已审留仓条目覆盖已登记声明总数（383 个不同条目） | **7,909** | **100.0%** | 7,909 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
-| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **383** | 占已审 **100.0%**（占本仓 100.0%） | **155** 条 `verified_faithful` + **228** 条 `verified_with_caveats`（**72** 条活跃 Schema v2 记录） |
+| 本仓 `proved` 目录分母 | **380** | 100.0% | 380 条 `core_library`（`FormalChem/*`，共 7,852 条已登记声明） |
+| 本仓 `proved` 已审条目（留仓活跃，`4585da219a7cefe9033811e30604c1cccb4ef924` 未失效） | **380** | **100.0%** | **380** 条通过 + **0** 条 `needs_revision`（**0** 条 `stale`） |
+| 已审留仓条目覆盖已登记声明总数（380 个不同条目） | **7,852** | **100.0%** | 7,852 条 `core_library`；与 `formalization.yaml` 100% FQN 精确一致 |
+| `current` 通过（`verified_faithful` + `verified_with_caveats`） | **380** | 占已审 **100.0%**（占本仓 100.0%） | **153** 条 `verified_faithful` + **227** 条 `verified_with_caveats`（**82** 条活跃 Schema v2 记录） |
 | `needs_revision`（当前有效，不计入通过分子） | **0** | 占已审 **0.0%** | 本仓 `FormalChem/FormalChem` 共 **0** 条 |
-| `pending`（剩余未审计本仓 `proved` 条目） | **0** | **0.0%** | 全部 383 个 `core_library` 模块均为 **0** 条剩余待审 |
+| `pending`（剩余未审计本仓 `proved` 条目） | **0** | **0.0%** | 全部 380 个 `core_library` 模块均为 **0** 条剩余待审 |
 | `partial_scope`（局部审查） | **0** | 0.0% | 无 |
-| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,909 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051` 至 `SA-MIGRATION-CHEMLIB-v0110` 上游锁定与整模块晋升密码学绑定、锚定 `51fbf53a` 的 3 条导入方异构双盲复审，以及批量 `map₁` 内核审计） |
-| 迁出 / 晋升至上游 `FormalChem/chemlib` | **131** | **100.0%** 通过 | `v0.5.0` 拆仓 **127** 条（**126** 条目录 + `SA-INFRA-Premises-v2`）+ `v0.9.0` 晋升 **1** 条（`M5-W19-GaussianChainSpring`，18 条声明）+ `v0.11.0` 晋升 **3** 条（`M2-KineticsBridge`、`M2-ThermoBridge`、`M5-W38-UnitsBridge`，25 条声明）；上游 `chemlib@v0.11.0` 现含 169 模块 / 153 条目录 / 2,922 条声明，不重复计入本仓分子分母 |
+| `stale`（已失效） | **0** | 0.0% | 由 `scripts/check_repo.py` 机检验通（含全传递导入闭包、7,852 条规范 `Expr` AST 指纹、schema v2 溯源、`SA-MIGRATION-CHEMLIB-v051` 至 `SA-MIGRATION-CHEMLIB-v0120` 上游锁定与整模块晋升密码学绑定、锚定 `4585da21` 的 20 条异构双盲复审，以及批量 `map₁` 内核审计） |
+| 迁出 / 晋升至上游 `FormalChem/chemlib` | **134** | **100.0%** 通过 | `v0.5.0` 拆仓 **127** 条（**126** 条目录 + `SA-INFRA-Premises-v2`）+ `v0.9.0` 晋升 **1** 条（`M5-W19-GaussianChainSpring`，18 条声明）+ `v0.11.0` 晋升 **3** 条（`M2-KineticsBridge`、`M2-ThermoBridge`、`M5-W38-UnitsBridge`，25 条声明）+ `v0.12.0` 晋升 **3** 条（`M5-W20-LaSalle`、`M5-W19-HeatCapacityRelations`、`M4-W9-VanDerWaals`，57 条声明）；上游 `chemlib@v0.12.0` 现含 173 模块 / 157 条目录 / 3,007 条声明，不重复计入本仓分子分母 |
 | 迁出至伴随仓 `FormalChem/FormalChem-Research` | **23** | **100.0%** 通过 | **23** 条已审计研究记录（共迁出 **31** 条研究条目，含 **8** 条未审 `statement_audited`），于 `SA-MIGRATION-RESEARCH-v1` 冻结 |
-| `superseded`（原样保留历史替代记录） | **392** | — | `chemlib@v0.11.0` 之前全部 934 块 YAML 逐字节原样保留 |
-| 登记簿累计追加 YAML 块总数 | **938** | — | 934 块历史记录 + `SA-MIGRATION-CHEMLIB-v0110`（第 935 块）+ 3 块 `51fbf53a` schema v2 独立双盲记录（第 936–938 块） |
+| `superseded`（原样保留历史替代记录） | **412** | — | `chemlib@v0.12.0` 之前全部 938 块 YAML 逐字节原样保留 |
+| 登记簿累计追加 YAML 块总数 | **959** | — | 938 块历史记录 + `SA-MIGRATION-CHEMLIB-v0120`（第 939 块）+ 20 块 `4585da21` schema v2 独立双盲记录（第 940–959 块） |
 
-### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`51fbf53afa129ee06636a14ca5d40d80628e4437`）
+### 按目录类别统计（`FormalChem/FormalChem` 本仓 `status: proved`，`4585da219a7cefe9033811e30604c1cccb4ef924`）
 
 | 目录类别 | 已审 / 总条目 | 条目覆盖率 | 已审 / 总声明数 | 声明覆盖率 | `verified_faithful` | `verified_with_caveats` | `needs_revision` | 已审通过率 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `core_library`（`FormalChem/*`） | **383 / 383** | **100.0%** | **7,909 / 7,909** | **100.0%** | 155 | 228 | 0 | **100.0%**（383/383） |
-| **合计（`FormalChem/FormalChem` `proved`）** | **383 / 383** | **100.0%** | **7,909 / 7,909** | **100.0%** | **155** | **228** | **0** | **100.0%**（383/383） |
+| `core_library`（`FormalChem/*`） | **380 / 380** | **100.0%** | **7,852 / 7,852** | **100.0%** | 153 | 227 | 0 | **100.0%**（380/380） |
+| **合计（`FormalChem/FormalChem` `proved`）** | **380 / 380** | **100.0%** | **7,852 / 7,852** | **100.0%** | **153** | **227** | **0** | **100.0%**（380/380） |
 
 > **拆分前历史快照（`a6f0e447`，PR #76 `M4-A7` 与 `v0.5.0` 两仓拆分前的单仓 `ChemPaperLib` 口径）**：全仓独立双盲语义审计覆盖 **160 / 525（30.5%）** 条 `proved` 目录条目（**3,650 / 11,026 = 33.1%** 已登记声明），活跃通过率 **153 / 160（95.6%）**（**79** 条 `verified_faithful` + **74** 条 `verified_with_caveats`），**7** 条 `needs_revision`，**0** 条 `stale`（含 39/39 核心优先基线、50/50 Top-50 核心枢纽、126/126 已迁入 `FormalChem/chemlib@v0.5.0` 的稳定核心条目，以及分层 10% 随机抽检 38/43 = 88.4% 通过）。
 
